@@ -317,8 +317,8 @@ class Person:
         self.ctx.close()
 
     def who(self):
-        """The handle signed in here, as /social/you says it, or None."""
-        r = self.ctx.request.get(BASE + "/social/you", max_redirects=0)
+        """The handle signed in here, as /you says it, or None."""
+        r = self.ctx.request.get(BASE + "/you", max_redirects=0)
         if r.status != 200:
             return None
         m = re.search(r'<p class="page-sub">@([A-Za-z0-9_]+)</p>', r.text())
@@ -397,17 +397,17 @@ def join(p, link, name, handle, age=True):
     p.pg.fill("#joinHandle", handle)
     if age:
         p.pg.check("#joinAge")
-    said = press(p, "form[data-passkey] button[type=submit]", "/social/join")
+    said = press(p, "form[data-passkey] button[type=submit]", "/join")
     said["state"] = state
     # JOINING LANDS ON THE FIRST STEPS (the owner's "All yes", Nov 29: first.py), signed in.
-    if said["path"] == "/social/first":
+    if said["path"] == "/first":
         p.handle = handle
     return said
 
 
 def signin(p):
-    p.pg.goto(BASE + "/social/signin")
-    return press(p, "[data-passkey=signin]", "/social/signin")
+    p.pg.goto(BASE + "/signin")
+    return press(p, "[data-passkey=signin]", "/signin")
 
 
 def text_of(pg, sel):
@@ -424,8 +424,8 @@ def sign_out_here(p, everywhere=False):
     """Press You's Sign out (or Sign out everywhere) and land wherever the site
     sends: a sign-out that does not happen shows red in its own row, rather
     than stopping the suite while it waits for a page that never comes."""
-    p.pg.goto(BASE + "/social/you")
-    sel = "form[action$='/social/signout" + ("/everywhere" if everywhere else "") + "'] button"
+    p.pg.goto(BASE + "/you")
+    sel = "form[action$='/signout" + ("/everywhere" if everywhere else "") + "'] button"
     try:
         with p.pg.expect_navigation(timeout=15000):
             p.pg.click(sel, timeout=5000)
@@ -457,7 +457,7 @@ def admin(b):
         return _admin["p"]
     p = Person(b)
     if not db("select id from social_people limit 1"):
-        said = join(p, BASE + "/social/join#" + FIRST, "Mira Okafor", "mira")
+        said = join(p, BASE + "/join#" + FIRST, "Mira Okafor", "mira")
     else:
         link, _ = cli("invite")
         said = join(p, link, "Admin Person", "admin_" + secrets.token_hex(3))
@@ -536,9 +536,9 @@ with sync_playwright() as p_:
     if part(1, "the first person: the first invite, while nobody is here, makes an admin, once"):
         nobody = not db("select id from social_people limit 1")
         stranger = Person(b)
-        stranger.pg.goto(BASE + "/social/join#" + "x" * len(FIRST))
+        stranger.pg.goto(BASE + "/join#" + "x" * len(FIRST))
         wrong = link_state(stranger.pg)
-        stranger.pg.goto(BASE + "/social/join#" + FIRST)
+        stranger.pg.goto(BASE + "/join#" + FIRST)
         right = link_state(stranger.pg)
         check("with nobody here, the first-invite code opens the join form, saying this account will look after the"
               " site; a code that is not it gets the kind card that the link does not work",
@@ -553,23 +553,23 @@ with sync_playwright() as p_:
         # never an admin, nobody's join.
         rows = db("select handle, is_admin, display_name from social_people where handle_key != 'blooby'")
         his = db("select is_admin from social_people where handle_key = 'blooby'")
-        inv = owner.ctx.request.get(BASE + "/social/invites", max_redirects=0)
+        inv = owner.ctx.request.get(BASE + "/invites", max_redirects=0)
         bar = owner.pg.evaluate("() => [...document.querySelectorAll('nav.nav > a, nav.nav > button')]"
                                 ".map(e => e.querySelector('.tab-name') ? e.querySelector('.tab-name').textContent.trim() : e.getAttribute('aria-label'))")
         check("joining with it makes the first person an admin: a resident passkey for this address made with the"
               " person verified, signed in on the first steps, You in the bar, and Invites theirs to open",
-              said.get("path") == "/social/first" and len(made) == 1 and made[0]["isResidentCredential"]
+              said.get("path") == "/first" and len(made) == 1 and made[0]["isResidentCredential"]
               and made[0]["rpId"] == "localhost" and rows == [("mira", 1, "Mira Okafor")] and his in ([], [(0,)])
               and inv.status == 200 and bar[-1:] == ["You"] and owner.who() == "mira",
               f"landed {said.get('path')} {said.get('say')!r}; credentials {[(c['rpId'], c['isResidentCredential']) for c in made]};"
               f" people {rows}; invites {inv.status}; bar {bar}")
         late = Person(b)
-        late.pg.goto(BASE + "/social/join#" + FIRST)
+        late.pg.goto(BASE + "/join#" + FIRST)
         again = link_state(late.pg)
         c = Client()
-        c.get("/social/signin")
-        st_check, j_check = c.post("/social/join/check", {"code": FIRST})
-        st_opt, j_opt = c.post("/social/join/options", {"code": FIRST, "name": "Late", "handle": "late_one", "age13": True})
+        c.get("/signin")
+        st_check, j_check = c.post("/join/check", {"code": FIRST})
+        st_opt, j_opt = c.post("/join/options", {"code": FIRST, "name": "Late", "handle": "late_one", "age13": True})
         check("never again: once somebody is here the code is a link that does not work, in a new browser too"
               " (the check answers 404, a join begun with it 410), and nobody else is made",
               again and again["gone"] and not again["ok"] and st_check == 404 and st_opt == 410
@@ -589,22 +589,22 @@ with sync_playwright() as p_:
         owner = admin(b)
         link, said_cli = cli("invite")
         check("`flask social invite` prints a whole join link on the address it is given, its code after the #",
-              bool(link) and link.startswith(BASE + "/social/join#") and len(code_of(link)) >= 20,
+              bool(link) and link.startswith(BASE + "/join#") and len(code_of(link)) >= 20,
               f"{link!r} {said_cli[-120:] if said_cli else ''}")
         p = Person(b)
         young = join(p, link, "Sam Young", "sam_young", age=False)
         check("the page asks kindly for 13 or older before any passkey is made, and makes none without it",
-              young.get("path") == "/social/join" and "13" in young["errs"].get("age13", "")
+              young.get("path") == "/join" and "13" in young["errs"].get("age13", "")
               and "welcome to look around" in young["errs"].get("age13", "") and not p.creds(),
               f"{young}; credentials {len(p.creds())}")
         c = Client()
-        c.get("/social/signin")
+        c.get("/signin")
         code = code_of(link)
-        st_age, j_age = c.post("/social/join/options", {"code": code, "name": "Sam", "handle": "sam_young", "age13": False})
-        st_bad, j_bad = c.post("/social/join/options", {"code": code, "name": "Sam", "handle": "9lives", "age13": True})
-        st_res, j_res = c.post("/social/join/options", {"code": code, "name": "Sam", "handle": "Admin", "age13": True})
-        st_tak, j_tak = c.post("/social/join/options", {"code": code, "name": "Sam", "handle": "MIRA", "age13": True})
-        st_nam, j_nam = c.post("/social/join/options", {"code": code, "name": "‮evil", "handle": "sam_ok", "age13": True})
+        st_age, j_age = c.post("/join/options", {"code": code, "name": "Sam", "handle": "sam_young", "age13": False})
+        st_bad, j_bad = c.post("/join/options", {"code": code, "name": "Sam", "handle": "9lives", "age13": True})
+        st_res, j_res = c.post("/join/options", {"code": code, "name": "Sam", "handle": "Admin", "age13": True})
+        st_tak, j_tak = c.post("/join/options", {"code": code, "name": "Sam", "handle": "MIRA", "age13": True})
+        st_nam, j_nam = c.post("/join/options", {"code": code, "name": "‮evil", "handle": "sam_ok", "age13": True})
         fields = lambda j: (j or {}).get("fields", {}) if isinstance(j, dict) else {}
         check("the server has the last word: no 13-or-older, a handle that does not start with a letter, one kept"
               " for the site, one taken however it is written, a name with an invisible control: each refused",
@@ -619,7 +619,7 @@ with sync_playwright() as p_:
         p.pg.fill("#joinName", "Sam Young")
         p.pg.fill("#joinHandle", "Mira")
         p.pg.check("#joinAge")
-        taken = press(p, "form[data-passkey] button[type=submit]", "/social/join")
+        taken = press(p, "form[data-passkey] button[type=submit]", "/join")
         check("a handle somebody has is said under its field, kindly, with the handle in it",
               "@Mira" in taken["errs"].get("handle", "") and "Try another" in taken["errs"].get("handle", ""),
               str(taken))
@@ -630,7 +630,7 @@ with sync_playwright() as p_:
                    " where i.code_hash = ?", (hashed(code),))
         check("a good join makes a resident passkey with the person verified, signs in on the first steps with You in"
               " the bar, and spends the invite on them",
-              good.get("path") == "/social/first" and len(made) == 1 and made[0]["isResidentCredential"]
+              good.get("path") == "/first" and len(made) == 1 and made[0]["isResidentCredential"]
               and bar[-1:] == ["You"] and p.who() == "sam_young" and spent == [(1, "sam_young")],
               f"{good}; credentials {len(made)}; bar {bar}; spent {spent}")
         # WHAT JOINING AGREES TO (the owner's "all yes" to A, Nov 12): the line
@@ -660,7 +660,7 @@ with sync_playwright() as p_:
               f"line {line}; row {agreed} (Terms {TERMS_VERSION})")
         desk = Person(b, screen="desk")
         desk.ctx.add_cookies([pw_cookie(p.cookie())])
-        desk.pg.goto(BASE + "/social/")
+        desk.pg.goto(BASE + "/")
         rail = desk.pg.evaluate("""() => { const y = document.querySelector('nav.nav .tab-you'); if (!y) return null;
             const r = y.getBoundingClientRect(), n = document.querySelector('nav.nav').getBoundingClientRect();
             return { who: y.querySelector('.tab-who') ? y.querySelector('.tab-who').innerText.replace(/\\s+/g, ' ').trim() : null,
@@ -668,10 +668,10 @@ with sync_playwright() as p_:
         # You leads to the person's own profile since piece 3 (the account
         # page is its gear's, Settings); verify_socialprofile holds the rest.
         check("on a desk the rail's foot is You: the person's name and @handle, leading to their profile",
-              bool(rail) and rail["who"] == "Sam Young @sam_young" and rail["href"] == "/social/@sam_young"
+              bool(rail) and rail["who"] == "Sam Young @sam_young" and rail["href"] == "/@sam_young"
               and rail["foot"] < 60, str(rail))
         desk.close()
-        nonadmin = p.ctx.request.get(BASE + "/social/invites", max_redirects=0)
+        nonadmin = p.ctx.request.get(BASE + "/invites", max_redirects=0)
         check("somebody who joined by invite is not an admin: Invites is a 404 to them",
               nonadmin.status == 404, str(nonadmin.status))
         _admin["member"] = p
@@ -684,7 +684,7 @@ with sync_playwright() as p_:
         join(u, used, "Used Once", "used_once")
         expired, _ = cli("invite")
         revoked, _ = cli("invite")
-        owner.pg.goto(BASE + "/social/invites")
+        owner.pg.goto(BASE + "/invites")
         rid = db("select public_id from social_invites where code_hash = ?", (hashed(code_of(revoked)),))[0][0]
         owner.pg.click(f"form[action$='/invites/{rid}/revoke'] button")
         owner.pg.wait_for_load_state()
@@ -694,23 +694,23 @@ with sync_playwright() as p_:
            (hashed(code_of(expired)),), write=True)
         ran_out = db("select count(*) from social_invites where code_hash = ? and used_at is null",
                      (hashed(code_of(expired)),))[0][0]
-        never = BASE + "/social/join#" + secrets.token_urlsafe(16)
+        never = BASE + "/join#" + secrets.token_urlsafe(16)
         rec_used, _ = cli("recover", "used_once")
         rv = Person(b)
         rv.pg.goto(rec_used)
         link_state(rv.pg)
-        press(rv, "[data-passkey=recover]", "/social/recover")
+        press(rv, "[data-passkey=recover]", "/recover")
         rv.close()
         seen, answers = {}, {}
         look = Person(b)
         c = Client()
-        c.get("/social/signin")
+        c.get("/signin")
         for name, link in (("used", used), ("expired", expired), ("revoked", revoked), ("never made", never),
                            ("recovery used", rec_used)):
-            look.pg.goto(BASE + "/social/signin")
+            look.pg.goto(BASE + "/signin")
             look.pg.goto(link)
             seen[name] = link_state(look.pg)
-            path = "/social/recover/check" if "/recover" in link else "/social/join/check"
+            path = "/recover/check" if "/recover" in link else "/join/check"
             answers[name] = c.post(path, {"code": code_of(link)})
         words = {s["words"] for s in seen.values() if s}
         check("used, run out, revoked, never made, and a spent recovery link: each shows the one kind card"
@@ -722,13 +722,13 @@ with sync_playwright() as p_:
         check("and the server answers each the same, 404 {\"error\": \"gone\"}: nothing tells a used code from one never made",
               all(st == 404 and j == {"error": "gone"} for st, j in answers.values()),
               str(answers))
-        st_o, j_o = c.post("/social/join/options", {"code": code_of(used), "name": "Again", "handle": "again_x", "age13": True})
+        st_o, j_o = c.post("/join/options", {"code": code_of(used), "name": "Again", "handle": "again_x", "age13": True})
         check("a join begun on a spent invite is refused (410), and no person is made",
               st_o == 410 and not db("select id from social_people where handle_key = 'again_x'"), f"{st_o} {j_o}")
         # NO LINK AT ALL (the owner's yes to the four small fixes, Dec 11): the join page opened bare was told
         # "doesn't work anymore", about a link they never had. Now the truth, kindly, in the invites' own words.
-        look.pg.goto(BASE + "/social/signin")
-        look.pg.goto(BASE + "/social/join")
+        look.pg.goto(BASE + "/signin")
+        look.pg.goto(BASE + "/join")
         link_state(look.pg)
         bare = look.pg.evaluate("""() => { const n = document.querySelector('[data-link-none]'), g = document.querySelector('[data-link-gone]'),
             ok = document.querySelector('[data-link-ok]'), c = document.querySelector('[data-link]');
@@ -741,7 +741,7 @@ with sync_playwright() as p_:
               bare["none"] and not bare["gone"] and not bare["ok"] and bare["named"] == "noneTitle"
               and bare["words"].startswith("Blooby is invite-only for now A friend on Blooby can send you a link.")
               and "Looking around is for everyone, and so is making a drawing." in bare["words"]
-              and bare["links"] == [["Look around Blooby", "/social/"], ["Sign in", "/social/signin"]],
+              and bare["links"] == [["Look around Blooby", "/"], ["Sign in", "/signin"]],
               json.dumps(bare))
         look.close()
         u.close()
@@ -755,26 +755,26 @@ with sync_playwright() as p_:
         # The sign-in page gives a signed-out browser a session id of its own
         # (its form's token is bound to it); the person is what must be gone.
         held = session_data((p.cookie() or {}).get("value", "")) or {}
-        p.pg.goto(BASE + "/social/")
+        p.pg.goto(BASE + "/")
         bar = p.pg.evaluate("() => [...document.querySelectorAll('nav.nav > a, nav.nav > button')].map(e => (e.querySelector('.tab-name') || e).textContent.trim())")
         was = session_data(before["value"]) if before else {}
         check("Sign out (a button) ends this browser's sign-in: the cookie no longer carries the person, the page"
               " says so kindly, the bar says Sign in, and You sends to the sign-in page",
-              said.get("path") == "/social/first" and (was or {}).get("p", "").startswith("site:") and "p" not in held
+              said.get("path") == "/first" and (was or {}).get("p", "").startswith("site:") and "p" not in held
               and held.get("s") != (was or {}).get("s") and "signed out" in note
               and bar[-1:] == ["Sign in"] and p.who() is None,
               f"joined {said.get('path')}; cookie before {was} after {held}; note {note!r}; bar {bar}")
-        p.pg.goto(BASE + "/social/signin")
+        p.pg.goto(BASE + "/signin")
         # THE SITE SAYS ITS OWN NAME (Nov 12: after the site became Blooby, two
         # places it names itself still said Skribl): sign-in's heading, signed
         # out, and the Invites line on Settings, for whoever runs the site.
         title = text_of(p.pg, "#siTitle").strip()
         boss = admin(b)
-        boss.pg.goto(BASE + "/social/you")
+        boss.pg.goto(BASE + "/you")
         running = text_of(boss.pg, "#runTitle").strip()
-        boss.pg.goto(BASE + "/social/running")
+        boss.pg.goto(BASE + "/running")
         invites = (boss.pg.evaluate("""() => { const r = [...document.querySelectorAll('[aria-labelledby=runNeeds] .key')]
-            .find(k => k.querySelector('a.btn') && new URL(k.querySelector('a.btn').href).pathname === '/social/invites');
+            .find(k => k.querySelector('a.btn') && new URL(k.querySelector('a.btn').href).pathname === '/invites');
             return r ? r.querySelector('.key-meta').textContent : ''; }""") or "").strip()
         check("where the site names itself it says Blooby, never Skribl: sign-in's heading, Settings' Running Blooby and its"
               " Invites line",
@@ -789,9 +789,9 @@ with sync_playwright() as p_:
         auth = p.creds()[0]["signCount"]
         check("Sign in with a passkey, nothing typed (the passkey says whose it is): signed in on Home, and the sign"
               " count stored is the authenticator's, which went up",
-              back.get("path") == "/social/" and p.who() == "nadia" and stored == [(auth,)] and auth >= 2,
+              back.get("path") == "/" and p.who() == "nadia" and stored == [(auth,)] and auth >= 2,
               f"{back}; stored {stored}; authenticator {auth}")
-        replay = p.ctx.request.post(BASE + "/social/signout/everywhere", form={"csrf": pre_token},
+        replay = p.ctx.request.post(BASE + "/signout/everywhere", form={"csrf": pre_token},
                                     headers={"Origin": BASE}, max_redirects=0)
         check("signing in made a new session id (no fixation): the cookie's id is not the one from before, and a"
               " token from before no longer works (403, still signed in)",
@@ -802,7 +802,7 @@ with sync_playwright() as p_:
         sign_out_here(p)
         cloned = signin(p)
         check("an authenticator whose count did not go up (a copied key) is refused, kindly, and nobody is signed in",
-              cloned.get("path") == "/social/signin" and "didn’t check out" in cloned["say"] and p.who() is None,
+              cloned.get("path") == "/signin" and "didn’t check out" in cloned["say"] and p.who() is None,
               str(cloned))
         db("update social_passkeys set sign_count = 0 where person_id = (select id from social_people where handle_key = 'nadia')", write=True)
         # USER VERIFICATION IS REQUIRED BY THE SERVER, not only asked of the
@@ -816,7 +816,7 @@ with sync_playwright() as p_:
             navigator.credentials.get = (o) => { if (o && o.publicKey) o.publicKey.userVerification = 'discouraged'; return get(o); }; })();""")
         unverified = signin(lazy)
         check("a passkey answered without the person verified (no Face ID, no PIN) is refused by the server",
-              unverified.get("path") == "/social/signin" and lazy.who() is None and "didn’t check out" in unverified["say"],
+              unverified.get("path") == "/signin" and lazy.who() is None and "didn’t check out" in unverified["say"],
               str(unverified))
         lazy.close()
         # SOMEBODY WITH NO PASSKEY HERE YET (the owner's first evening, Nov
@@ -826,7 +826,7 @@ with sync_playwright() as p_:
         nothing = signin(stranger)
         check("Sign in with no passkey here yet says where joining starts: \"Haven’t joined yet? Open the invite"
               " link you were sent.\"",
-              nothing.get("path") == "/social/signin" and stranger.who() is None and not stranger.creds()
+              nothing.get("path") == "/signin" and stranger.who() is None and not stranger.creds()
               and "Haven’t joined yet? Open the invite link you were sent." in nothing["say"],
               str(nothing))
         stranger.close()
@@ -974,32 +974,32 @@ with sync_playwright() as p_:
         if "member" not in _admin:
             _admin["member"], _ = new_member(b, "sam_young", "Sam Young")
         member = _admin["member"]
-        owner.pg.goto(BASE + "/social/invites")
-        owner.pg.click("form[action$='/social/invites'] button[type=submit]")
+        owner.pg.goto(BASE + "/invites")
+        owner.pg.click("form[action$='/invites'] button[type=submit]")
         owner.pg.wait_for_load_state()
         join_link = owner.pg.input_value("[data-made-link]")
         listed_join = owner.pg.evaluate("() => [...document.querySelectorAll('.links .key-name')].map(e => e.textContent.trim())")
-        owner.pg.goto(BASE + "/social/invites")
+        owner.pg.goto(BASE + "/invites")
         owner.pg.fill("#recHandle", "@" + member.handle)
-        owner.pg.click("form[action$='/social/invites/recover'] button[type=submit]")
+        owner.pg.click("form[action$='/invites/recover'] button[type=submit]")
         owner.pg.wait_for_load_state()
         rec_link = owner.pg.input_value("[data-made-link]")
         rec_title = text_of(owner.pg, "#madeTitle")
         listed_rec = owner.pg.evaluate("() => [...document.querySelectorAll('.links .key-name')].map(e => e.textContent.trim())")
-        owner.pg.goto(BASE + "/social/invites")
+        owner.pg.goto(BASE + "/invites")
         shown_again = owner.pg.evaluate("(c) => document.body.innerHTML.includes(c)", code_of(rec_link))
         rows = db("select kind, julianday(expires_at) - julianday(created_at), for_person_id is not null from social_invites"
                   " where code_hash in (?, ?)", (hashed(code_of(join_link)), hashed(code_of(rec_link))))
         check("an admin makes a join link (once, 14 days) and a recovery link for a named person (once, an hour):"
               " each shown once, its code after the #, listed as waiting, never shown again",
-              join_link.startswith(BASE + "/social/join#") and rec_link.startswith(BASE + "/social/recover#")
+              join_link.startswith(BASE + "/join#") and rec_link.startswith(BASE + "/recover#")
               and f"@{member.handle}" in rec_title and "Invite link" in listed_join
               and f"Sign-in link for @{member.handle}" in listed_rec and not shown_again
               and sorted((k, round(d * 24, 2), f) for k, d, f in rows) == [("join", 336.0, 0), ("recover", 1.0, 1)],
               f"join {join_link[:60]}; recovery {rec_link[:60]} {rec_title!r}; waiting {listed_rec}; again {shown_again}; rows {rows}")
         _admin["rec_link"] = rec_link
         owner.pg.fill("#recHandle", "nobody_here")
-        owner.pg.click("form[action$='/social/invites/recover'] button[type=submit]")
+        owner.pg.click("form[action$='/invites/recover'] button[type=submit]")
         owner.pg.wait_for_load_state()
         unknown = text_of(owner.pg, ".note")
         check("a recovery link for a handle nobody has makes nothing, and says so kindly",
@@ -1020,11 +1020,11 @@ with sync_playwright() as p_:
             is read off its header and taken out of both before they are
             laid side by side. Nothing else is taken out."""
             out = []
-            for method, hidden, missing in (("GET", "/social/invites", "/social/no-such-page"),
-                                            ("POST", "/social/invites", "/social/no-such-page"),
-                                            ("POST", "/social/invites/recover", "/social/no-such/page"),
-                                            ("GET, as a browser", "/social/invites", "/social/no-such-page"),
-                                            ("GET, as a browser", "/social/reports", "/social/no-such/page")):
+            for method, hidden, missing in (("GET", "/invites", "/no-such-page"),
+                                            ("POST", "/invites", "/no-such-page"),
+                                            ("POST", "/invites/recover", "/no-such/page"),
+                                            ("GET, as a browser", "/invites", "/no-such-page"),
+                                            ("GET, as a browser", "/reports", "/no-such/page")):
                 if method == "GET":
                     a, m = req.get(BASE + hidden, max_redirects=0), req.get(BASE + missing, max_redirects=0)
                 elif method == "GET, as a browser":
@@ -1050,10 +1050,10 @@ with sync_playwright() as p_:
                             sorted(k for k in set(ha) | set(hm) if ha.get(k) != hm.get(k))))
             return out
 
-        member.pg.goto(BASE + "/social/you")
+        member.pg.goto(BASE + "/you")
         member_token = member.pg.get_attribute("meta[name=social-csrf]", "content")
         stranger = Person(b)
-        stranger.pg.goto(BASE + "/social/signin")
+        stranger.pg.goto(BASE + "/signin")
         stranger_token = stranger.pg.get_attribute("meta[name=social-csrf]", "content")
         as_member = same_as_missing(member.ctx.request, member_token)
         as_stranger = same_as_missing(stranger.ctx.request, stranger_token)
@@ -1075,18 +1075,18 @@ with sync_playwright() as p_:
                                        " on k.person_id = p.id group by p.id")}
         link, _ = cli("recover", "rosa")
         check("`flask social recover HANDLE` prints a recovery link for that person (for the admin who lost every"
-              " passkey: Render's shell)", bool(link) and link.startswith(BASE + "/social/recover#"), str(link))
+              " passkey: Render's shell)", bool(link) and link.startswith(BASE + "/recover#"), str(link))
         fresh = Person(b)
         fresh.pg.goto(link)
         st = link_state(fresh.pg)
-        got = press(fresh, "[data-passkey=recover]", "/social/recover")
+        got = press(fresh, "[data-passkey=recover]", "/recover")
         after = {h: n for h, n in db("select p.handle, count(k.id) from social_people p left join social_passkeys k"
                                       " on k.person_id = p.id group by p.id")}
         handle_bytes = db("select user_handle from social_people where handle_key = 'rosa'")[0][0]
         made = fresh.creds()
         check("in a browser with no passkey, the link names whose account it is for, makes a passkey there, and signs"
               " in as them: Rosa has one more, nobody else has any more, and the new passkey carries her account's handle",
-              st and st["ok"] and st["handle"] == "@rosa" and got.get("path") == "/social/you" and fresh.who() == "rosa"
+              st and st["ok"] and st["handle"] == "@rosa" and got.get("path") == "/you" and fresh.who() == "rosa"
               and after["rosa"] == before["rosa"] + 1
               and all(after[h] == n for h, n in before.items() if h != "rosa")
               and len(made) == 1 and base64.b64decode(made[0]["userHandle"]) == handle_bytes,
@@ -1098,7 +1098,7 @@ with sync_playwright() as p_:
         again.close()
         sign_out_here(fresh)
         back = signin(fresh)
-        check("and the new passkey signs Rosa in on its own", back.get("path") == "/social/" and fresh.who() == "rosa",
+        check("and the new passkey signs Rosa in on its own", back.get("path") == "/" and fresh.who() == "rosa",
               str(back))
         _admin["rosa"] = (target, fresh)
 
@@ -1110,17 +1110,17 @@ with sync_playwright() as p_:
             fresh = Person(b)
             fresh.pg.goto(link)
             link_state(fresh.pg)
-            press(fresh, "[data-passkey=recover]", "/social/recover")
+            press(fresh, "[data-passkey=recover]", "/recover")
             _admin["rosa"] = (target, fresh)
         target, fresh = _admin["rosa"]
         pg = target.pg
-        pg.goto(BASE + "/social/you")
+        pg.goto(BASE + "/you")
         # Your passkeys' own list: Signing out's devices wear the same rows (N7).
         names = pg.evaluate("() => [...document.querySelectorAll('ul.keys:not(.devices) .key-name')].map(e => e.textContent.trim())")
         pg.click(".key:first-child .key-more summary >> text=Rename")
         pg.fill(".key:first-child .key-form input[name=nickname]", "Rosa's phone")
         pg.click(".key:first-child .key-form button[type=submit]")
-        pg.wait_for_url("**/social/you?note=renamed")
+        pg.wait_for_url("**/you?note=renamed")
         renamed = pg.evaluate("() => [...document.querySelectorAll('ul.keys:not(.devices) .key-name')].map(e => e.textContent.trim())")
         check("a passkey is renamed in place, and the list says the new name",
               len(names) == 2 and renamed[0] == "Rosa's phone", f"{names} -> {renamed}")
@@ -1131,7 +1131,7 @@ with sync_playwright() as p_:
             others = db("select k.public_id from social_passkeys k join social_people p on p.id = k.person_id where p.handle_key = 'kai'")
         token = pg.get_attribute("meta[name=social-csrf]", "content")
         if others:
-            foreign = pg.request.post(BASE + f"/social/you/passkeys/{others[0][0]}/remove", form={"csrf": token},
+            foreign = pg.request.post(BASE + f"/you/passkeys/{others[0][0]}/remove", form={"csrf": token},
                                       headers={"Origin": BASE}, max_redirects=0)
             still = db("select count(*) from social_passkeys where public_id = ?", (others[0][0],))[0][0]
         else:
@@ -1142,20 +1142,20 @@ with sync_playwright() as p_:
                     " where p.handle_key = 'rosa' order by k.id desc limit 1")[0]
         pg.click(f".key:has(form[action$='/{second[0]}/remove']) .key-more summary >> text=Remove")
         pg.click(f"form[action$='/{second[0]}/remove'] button[type=submit]")
-        pg.wait_for_url("**/social/you?note=removed")
+        pg.wait_for_url("**/you?note=removed")
         left = db("select count(*) from social_passkeys k join social_people p on p.id = k.person_id where p.handle_key = 'rosa'")[0][0]
         sign_out_here(fresh)
         gone = signin(fresh)
         check("one of two is removed: gone from the list and the table, and that passkey no longer signs anybody in"
               " (the page says the passkey is not on an account here anymore)",
-              left == 1 and gone.get("path") == "/social/signin" and "isn’t on an account here anymore" in gone["say"]
+              left == 1 and gone.get("path") == "/signin" and "isn’t on an account here anymore" in gone["say"]
               and fresh.who() is None, f"left {left}; signing in with it: {gone}")
-        pg.goto(BASE + "/social/you")
+        pg.goto(BASE + "/you")
         last = pg.evaluate("() => ({ remove: document.querySelectorAll('form[action$=\"/remove\"]').length,"
                            " note: (document.querySelector('.key-last') || {}).textContent || '' })")
         only = db("select k.public_id from social_passkeys k join social_people p on p.id = k.person_id where p.handle_key = 'rosa'")[0][0]
         token = pg.get_attribute("meta[name=social-csrf]", "content")
-        forced = pg.request.post(BASE + f"/social/you/passkeys/{only}/remove", form={"csrf": token},
+        forced = pg.request.post(BASE + f"/you/passkeys/{only}/remove", form={"csrf": token},
                                  headers={"Origin": BASE}, max_redirects=0)
         kept = db("select count(*) from social_passkeys where public_id = ?", (only,))[0][0]
         check("the last passkey stays: it has no Remove, the page says why, and a remove sent anyway is turned away"
@@ -1179,17 +1179,17 @@ with sync_playwright() as p_:
         drafts_before = bee.ctx.request.get(BASE + "/api/drafts")
         sign_out_here(a, everywhere=True)
         note = text_of(a.pg, ".note")
-        bee.pg.goto(BASE + "/social/you")
+        bee.pg.goto(BASE + "/you")
         bee_at = bee.pg.url
         drafts_after = bee.ctx.request.get(BASE + "/api/drafts")
         thief = b.new_context(**DESK, extra_http_headers={"X-Forwarded-For": address()})
         thief.add_cookies([pw_cookie(copied)])
-        stolen = thief.request.get(BASE + "/social/you", max_redirects=0)
+        stolen = thief.request.get(BASE + "/you", max_redirects=0)
         check("Sign out everywhere, pressed in one browser, signs out that browser (it says so) and another browser"
               " signed in by its own passkey, on the site and to Skribl (its drafts list answers 401 now), and a cookie"
               " copied before it is nobody's",
-              both.get("path") == "/social/" and drafts_before.status == 200 and "everywhere" in note
-              and "/social/signin" in bee_at and drafts_after.status == 401 and stolen.status == 303
+              both.get("path") == "/" and drafts_before.status == 200 and "everywhere" in note
+              and "/signin" in bee_at and drafts_after.status == 401 and stolen.status == 303
               and a.who() is None,
               f"B signed in {both.get('path')}; drafts before {drafts_before.status} after {drafts_after.status};"
               f" note {note!r}; B now {bee_at}; copied cookie {stolen.status}")
@@ -1204,8 +1204,8 @@ with sync_playwright() as p_:
         pid = db("select id, public_id from social_people where handle_key = 'zoe'")[0]
         # An admin, so there are invite links of theirs to see go with them.
         db("update social_people set is_admin = 1 where id = ?", (pid[0],), write=True)
-        p.pg.goto(BASE + "/social/invites")
-        p.pg.click("form[action$='/social/invites'] button[type=submit]")
+        p.pg.goto(BASE + "/invites")
+        p.pg.click("form[action$='/invites'] button[type=submit]")
         p.pg.wait_for_load_state()
         made = p.pg.input_value("[data-made-link]")
         link, _ = cli("recover", "zoe")
@@ -1239,7 +1239,7 @@ with sync_playwright() as p_:
         check("(setup) Zoe's draft, her two drawings in no post (one shown, one private) and her kept paper, and"
               " Ivy's own drawing and draft, each saved through Skribl's own API",
               kept == [201, 201, 201, 201, 201, 201], str(kept))
-        p.pg.goto(BASE + "/social/you/delete")
+        p.pg.goto(BASE + "/you/delete")
         page = p.pg.evaluate("() => document.querySelector('main').innerText.replace(/\\s+/g, ' ')")
         studio = p.pg.evaluate("() => [...document.querySelectorAll('main a.btn')].filter(a =>"
                                " a.textContent.trim() === 'Open your Studio').map(a => a.getAttribute('href'))")
@@ -1251,16 +1251,16 @@ with sync_playwright() as p_:
               and "Your drafts in the Studio (1)" in page and "Your drawings that aren’t in a post (2)" in page
               and "Want a copy of something first?" in page
               and "Open it in your Studio and export it from the Pad before you go. Nothing of yours is left behind."
-              in page and studio == ["/social/studio"] and "stay" not in page, f"{studio} {page[:600]}")
+              in page and studio == ["/studio"] and "stay" not in page, f"{studio} {page[:600]}")
         p.pg.fill("#delConfirm", "zoey")
-        p.pg.click("form[action$='/social/you/delete'] button[type=submit]")
+        p.pg.click("form[action$='/you/delete'] button[type=submit]")
         p.pg.wait_for_load_state()
         wrong = text_of(p.pg, ".err")
         still = db("select count(*) from social_people where id = ?", (pid[0],))[0][0]
         check("a handle typed wrong deletes nothing and says what to type, kindly",
               "Type @zoe to confirm" in wrong and still == 1, f"{wrong!r} {still}")
         p.pg.fill("#delConfirm", "@zoe")
-        p.pg.click("form[action$='/social/you/delete'] button[type=submit]")
+        p.pg.click("form[action$='/you/delete'] button[type=submit]")
         p.pg.wait_for_load_state()
         title = text_of(p.pg, "h1")
         left = {t: db(f"select count(*) from {t} where {w}", a)[0][0] for t, w, a in (
@@ -1275,7 +1275,7 @@ with sync_playwright() as p_:
               " are gone from Skribl's tables; Ivy's own drawing and draft stay",
               all(v == 0 for v in skribl_left.values()) and ivys == [1, 1], f"left {skribl_left}; Ivy's {ivys}")
         ivy.close()
-        p.pg.goto(BASE + "/social/signin")
+        p.pg.goto(BASE + "/signin")
         after = signin(p)
         dead = Person(b)
         dead.pg.goto(made)
@@ -1284,7 +1284,7 @@ with sync_playwright() as p_:
         check("the right handle deletes for real: the person, their passkey, the invite they came in by, the links"
               " they made and the recovery link for them are gone from the tables; their passkey signs nobody in, and"
               " the link they made no longer works",
-              "deleted" in title and all(v == 0 for v in left.values()) and after.get("path") == "/social/signin"
+              "deleted" in title and all(v == 0 for v in left.values()) and after.get("path") == "/signin"
               and "isn’t on an account here anymore" in after["say"] and p.who() is None
               and dead_link and dead_link["gone"],
               f"{title!r}; left {left}; signing in {after}; their invite {dead_link}")
@@ -1294,17 +1294,17 @@ with sync_playwright() as p_:
     if part(11, "limits: sign-ins, joins and link checks per address; tries per invite"):
         def burst(path, body_fn, n, xff=None):
             c = Client(xff=xff)
-            c.get("/social/signin")
+            c.get("/signin")
             codes = [c.post(path, body_fn(i))[0] for i in range(n)]
             return codes
-        s = burst("/social/signin/options", lambda i: {}, 31)
-        other = burst("/social/signin/options", lambda i: {}, 1)
+        s = burst("/signin/options", lambda i: {}, 31)
+        other = burst("/signin/options", lambda i: {}, 1)
         check("sign-ins begun from one address: 30 in an hour, then 429; another address is not held up",
               s[:30] == [200] * 30 and s[30] == 429 and other == [200], f"{s[25:]} other {other}")
-        j = burst("/social/join/options", lambda i: {"code": secrets.token_urlsafe(16), "name": "x", "handle": "xyz_abc", "age13": True}, 21)
+        j = burst("/join/options", lambda i: {"code": secrets.token_urlsafe(16), "name": "x", "handle": "xyz_abc", "age13": True}, 21)
         check("joins begun from one address: 20 in an hour (each a link that does not work: 410), then 429",
               j[:20] == [410] * 20 and j[20] == 429, str(j[15:]))
-        look = burst("/social/join/check", lambda i: {"code": secrets.token_urlsafe(16)}, 61)
+        look = burst("/join/check", lambda i: {"code": secrets.token_urlsafe(16)}, 61)
         check("links checked from one address: 60 in an hour, then 429 (guessing codes is slow, and they are 128 bits)",
               look[:60] == [404] * 60 and look[60] == 429, str(look[55:]))
         link, _ = cli("invite")
@@ -1312,35 +1312,35 @@ with sync_playwright() as p_:
         tries = []
         for i in range(13):
             c = Client()
-            c.get("/social/signin")
-            tries.append(c.post("/social/join/check", {"code": code})[0])
+            c.get("/signin")
+            tries.append(c.post("/join/check", {"code": code})[0])
         check("one invite tried from thirteen addresses: 12 in an hour, then 429, wherever the tries come from",
               tries[:12] == [200] * 12 and tries[12] == 429, str(tries))
         lim = Person(b)
-        lim.pg.goto(BASE + "/social/signin")
+        lim.pg.goto(BASE + "/signin")
         tok = lim.pg.get_attribute("meta[name=social-csrf]", "content")
         for _ in range(30):
-            lim.ctx.request.post(BASE + "/social/signin/options", data="{}", headers={
+            lim.ctx.request.post(BASE + "/signin/options", data="{}", headers={
                 "Content-Type": "application/json", "X-Social-CSRF": tok, "Origin": BASE})
-        held = press(lim, "[data-passkey=signin]", "/social/signin")
+        held = press(lim, "[data-passkey=signin]", "/signin")
         check("and past it, the page says so kindly (wait a little), and no passkey is asked for",
-              held.get("path") == "/social/signin" and "Wait a little" in held["say"], str(held))
+              held.get("path") == "/signin" and "Wait a little" in held["say"], str(held))
         lim.close()
 
     # ------------------------------------------------------------------ 12
     if part(12, "a state-changing request without the token, or from another origin, is refused"):
         c = Client()
-        c.get("/social/signin")
+        c.get("/signin")
         other = Client()
-        other.get("/social/signin")
-        none = c.post("/social/signin/options", {}, token=False)
-        theirs = c.post("/social/signin/options", {}, token=other.token)
+        other.get("/signin")
+        none = c.post("/signin/options", {}, token=False)
+        theirs = c.post("/signin/options", {}, token=other.token)
         c.origin = "https://evil.example"
-        foreign = c.post("/social/signin/options", {})
+        foreign = c.post("/signin/options", {})
         c.origin = None
-        cross = c.post("/social/signin/options", {}, headers={"Sec-Fetch-Site": "cross-site"})
+        cross = c.post("/signin/options", {}, headers={"Sec-Fetch-Site": "cross-site"})
         c.origin = BASE
-        right = c.post("/social/signin/options", {})
+        right = c.post("/signin/options", {})
         check("the passkey ceremonies refuse a post with no token, with another browser's token, from another"
               " origin, or that a browser says is cross-site (403 {\"error\": \"stale\"}); with this page's token"
               " and origin it is answered",
@@ -1352,39 +1352,39 @@ with sync_playwright() as p_:
         keys = db("select count(*) from social_passkeys k join social_people p on p.id = k.person_id where p.handle_key = 'omar'")[0][0]
         kid = db("select k.public_id from social_passkeys k join social_people p on p.id = k.person_id where p.handle_key = 'omar'")[0][0]
         outs = {}
-        for path, form in (("/social/signout/everywhere", {}), ("/social/you/delete", {"confirm": "omar"}),
-                           (f"/social/you/passkeys/{kid}/rename", {"nickname": "hijacked"})):
+        for path, form in (("/signout/everywhere", {}), ("/you/delete", {"confirm": "omar"}),
+                           (f"/you/passkeys/{kid}/rename", {"nickname": "hijacked"})):
             r = p.ctx.request.post(BASE + path, form=form, headers={"Origin": BASE}, max_redirects=0)
             outs[path] = (r.status, "didn’t go through" in r.text())
-        p.pg.goto(BASE + "/social/you")
+        p.pg.goto(BASE + "/you")
         good_token = p.pg.get_attribute("meta[name=social-csrf]", "content")
-        r = p.ctx.request.post(BASE + "/social/signout/everywhere", form={"csrf": good_token},
+        r = p.ctx.request.post(BASE + "/signout/everywhere", form={"csrf": good_token},
                                headers={"Origin": "https://evil.example"}, max_redirects=0)
         outs["everywhere, this page's token, another origin"] = (r.status, "didn’t go through" in r.text())
         # WHATEVER A BODY SAYS IS ANSWERED, NEVER A 500: a number for a name,
         # a list for a handle, no answer or the wrong shape of one where a
         # passkey's answer goes, and more than the site takes at all.
         m = Client()
-        m.get("/social/signin")
+        m.get("/signin")
         link, _ = cli("invite")
         odd = {}
-        odd["name and handle not text"] = m.post("/social/join/options", {"code": code_of(link), "name": 5,
+        odd["name and handle not text"] = m.post("/join/options", {"code": code_of(link), "name": 5,
                                                                            "handle": ["x"], "age13": True})
-        m.post("/social/signin/options", {})
-        odd["no answer"] = m.post("/social/signin/verify", {"credential": None})
-        m.post("/social/signin/options", {})
-        odd["an answer that is a string"] = m.post("/social/signin/verify", {"credential": "x"})
-        m.post("/social/join/options", {"code": code_of(link), "name": "Odd", "handle": "odd_one", "age13": True})
-        odd["a list for a new passkey"] = m.post("/social/join/verify", {"code": code_of(link), "credential": [1, 2]})
-        m.post("/social/join/options", {"code": code_of(link), "name": "Odd", "handle": "odd_one", "age13": True})
-        odd["no new passkey"] = m.post("/social/join/verify", {"code": code_of(link)})
-        odd["65 KiB"] = m.post("/social/signin/options", {"pad": "x" * (65 * 1024)})
+        m.post("/signin/options", {})
+        odd["no answer"] = m.post("/signin/verify", {"credential": None})
+        m.post("/signin/options", {})
+        odd["an answer that is a string"] = m.post("/signin/verify", {"credential": "x"})
+        m.post("/join/options", {"code": code_of(link), "name": "Odd", "handle": "odd_one", "age13": True})
+        odd["a list for a new passkey"] = m.post("/join/verify", {"code": code_of(link), "credential": [1, 2]})
+        m.post("/join/options", {"code": code_of(link), "name": "Odd", "handle": "odd_one", "age13": True})
+        odd["no new passkey"] = m.post("/join/verify", {"code": code_of(link)})
+        odd["65 KiB"] = m.post("/signin/options", {"pad": "x" * (65 * 1024)})
         # Saying no length (chunked), a body is read only to 64 KiB, as a
         # WSGI server cuts it there: a good invite's code sent past that is
         # never read, so it does not count (the check answers as for no code).
         odd["a good code past 64 KiB, no length said"] = (
-            m.post_chunked("/social/join/check", {"pad": "x" * (65 * 1024), "code": code_of(link)}), None)
-        odd["the same code, short"] = m.post("/social/join/check", {"code": code_of(link)})
+            m.post_chunked("/join/check", {"pad": "x" * (65 * 1024), "code": code_of(link)}), None)
+        odd["the same code, short"] = m.post("/join/check", {"code": code_of(link)})
         want = {"name and handle not text": (400, {"name": "name_empty", "handle": "handle_shape"}),
                 "no answer": (400, "failed"), "an answer that is a string": (400, "failed"),
                 "a list for a new passkey": (400, "failed"), "no new passkey": (400, "failed"), "65 KiB": (413, None),
@@ -1405,9 +1405,9 @@ with sync_playwright() as p_:
     # ------------------------------------------------------------------ 13
     if part(13, "the cookie: HttpOnly, SameSite=Lax, path /, Secure over HTTPS, 30 days, signed"):
         c = Client()
-        st, heads, _ = c._req("GET", "/social/signin")
+        st, heads, _ = c._req("GET", "/signin")
         plain = heads.get("Set-Cookie", "")
-        st, heads2, _ = Client()._req("GET", "/social/signin", headers={"X-Forwarded-Proto": "https"})
+        st, heads2, _ = Client()._req("GET", "/signin", headers={"X-Forwarded-Proto": "https"})
         tls = heads2.get("Set-Cookie", "")
         flags = lambda s: {x.strip().split("=")[0].lower() for x in s.split(";")[1:]}
         check("its cookie is social_session, HttpOnly, SameSite=Lax, path /; not Secure over plain http (a local"
@@ -1431,7 +1431,7 @@ with sync_playwright() as p_:
             + "." + ck["value"].split(".", 1)[1]
         forged = b.new_context(**DESK, extra_http_headers={"X-Forwarded-For": address()})
         forged.add_cookies([pw_cookie(bad)])
-        f = forged.request.get(BASE + "/social/you", max_redirects=0)
+        f = forged.request.get(BASE + "/you", max_redirects=0)
         forged.close()
         check("signed in, it lasts 30 days, HttpOnly and Lax in the browser too, and it is signed: one rewritten to"
               " name somebody else (with their own generation) signs nobody in",
@@ -1937,7 +1937,7 @@ with sync_playwright() as p_:
                 got = {}
                 if port and g.poll() is None:
                     gb = f"http://127.0.0.1:{port}"
-                    for path in ("/skribl-pad", "/social/", "/social/signin"):
+                    for path in ("/skribl-pad", "/", "/signin"):
                         try:
                             with urllib.request.urlopen(gb + path, timeout=60) as r:
                                 got[path] = r.status
@@ -1945,10 +1945,10 @@ with sync_playwright() as p_:
                             got[path] = e.code
                     gc = Client()
                     gc.op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(gc.jar), _NoRedirect())
-                    req = urllib.request.Request(gb + "/social/signin", headers={"Host": f"localhost:{port}"})
+                    req = urllib.request.Request(gb + "/signin", headers={"Host": f"localhost:{port}"})
                     with gc.op.open(req, timeout=60) as r:
                         tok = re.search(r'name="social-csrf" content="([^"]+)"', r.read().decode()).group(1)
-                    req = urllib.request.Request(gb + "/social/signin/options", data=b"{}", method="POST",
+                    req = urllib.request.Request(gb + "/signin/options", data=b"{}", method="POST",
                                                  headers={"Host": f"localhost:{port}", "Origin": f"http://localhost:{port}",
                                                           "Content-Type": "application/json", "X-Social-CSRF": tok})
                     try:
@@ -1981,7 +1981,7 @@ with sync_playwright() as p_:
               " tables up to date once before any worker, says so, and serves: the Pad, the site, a sign-in begun",
               "social: the site's tables are up to date" in log_ok and want <= n5
               and s5.get("social_alembic_version") == [heads]
-              and got_ok.get("/skribl-pad") == 200 and got_ok.get("/social/signin") == 200
+              and got_ok.get("/skribl-pad") == 200 and got_ok.get("/signin") == 200
               and (got_ok.get("options") or (0,))[0] == 200,
               f"served {got_ok}; stamps {s5}; log: {[l for l in log_ok.splitlines() if 'social:' in l][:2]}")
         con = sqlite3.connect(d5)
@@ -2006,7 +2006,7 @@ with sync_playwright() as p_:
         check("a site chain that fails does not take the demo down: it is logged loudly (alembic's own words, no"
               " database address), the Pad and the site's pages are served, and a sign-in begun is a kind 503 (resting)",
               bool(said) and "deadbeef0000" in said and d6 not in log_bad and got_bad.get("/skribl-pad") == 200
-              and got_bad.get("/social/") == 200 and got_bad.get("options") == (503, "resting"),
+              and got_bad.get("/") == 200 and got_bad.get("options") == (503, "resting"),
               f"served {got_bad}; said {said[-200:]!r}")
         spec = __import__("importlib.util").util.spec_from_file_location("gconf_probe", ROOT / "gunicorn.conf.py")
         gconf = __import__("importlib.util").util.module_from_spec(spec)
@@ -2024,8 +2024,8 @@ with sync_playwright() as p_:
         # Somebody asking for a way back in (B02), so Invites lists the ask;
         # let go at the end, as nothing after this section expects one.
         asker = Client()
-        asker.get("/social/signin")
-        asker.post("/social/signin/ask", {"handle": member_handle, "note": "New phone. It’s Sam, from the drawing class."})
+        asker.get("/signin")
+        asker.post("/signin/ask", {"handle": member_handle, "note": "New phone. It’s Sam, from the drawing class."})
         looks = {}
         for screen in ("phone", "desk"):
             for scheme in ("light", "dark"):
@@ -2033,7 +2033,7 @@ with sync_playwright() as p_:
                 # Signed out: sign-in (with a note), a join page with its
                 # fields' messages showing, a link that does not work, the
                 # kind pages.
-                v.pg.goto(BASE + "/social/signin?out=all")
+                v.pg.goto(BASE + "/signin?out=all")
                 v.pg.wait_for_timeout(400)
                 looks[(screen, scheme, "signin")] = v.pg.evaluate(READ)
                 # Its sheet for a way back in, open (B02): its words, its two
@@ -2048,14 +2048,14 @@ with sync_playwright() as p_:
                 v.pg.click("form[data-passkey] button[type=submit]")
                 v.pg.wait_for_timeout(300)
                 looks[(screen, scheme, "join")] = v.pg.evaluate(READ)
-                v.pg.goto(BASE + "/social/join#" + secrets.token_urlsafe(16))
+                v.pg.goto(BASE + "/join#" + secrets.token_urlsafe(16))
                 link_state(v.pg)
                 looks[(screen, scheme, "gone")] = v.pg.evaluate(READ)
                 rec, _ = cli("recover", member_handle)
                 v.pg.goto(rec)
                 link_state(v.pg)
                 looks[(screen, scheme, "recover")] = v.pg.evaluate(READ)
-                v.pg.goto(BASE + "/social/")
+                v.pg.goto(BASE + "/")
                 v.pg.wait_for_timeout(400)
                 looks[(screen, scheme, "home, signed out")] = v.pg.evaluate(READ)
                 # A form sent without its token: the kind page that says so.
@@ -2065,7 +2065,7 @@ with sync_playwright() as p_:
                 # begun, and "Execution context was destroyed").
                 with v.pg.expect_navigation(wait_until="load", timeout=30000):
                     v.pg.evaluate("() => { const f = document.createElement('form'); f.method = 'post';"
-                                  " f.action = '/social/signout/everywhere'; document.body.appendChild(f); f.submit(); }")
+                                  " f.action = '/signout/everywhere'; document.body.appendChild(f); f.submit(); }")
                 v.pg.wait_for_timeout(200)
                 looks[(screen, scheme, "stale")] = v.pg.evaluate(READ)
                 v.close()
@@ -2074,20 +2074,20 @@ with sync_playwright() as p_:
                 # the delete confirm with a wrong handle.
                 w = Person(b, screen=screen, scheme=scheme)
                 w.ctx.add_cookies([pw_cookie(owner.cookie())])
-                w.pg.goto(BASE + "/social/you?note=added")
+                w.pg.goto(BASE + "/you?note=added")
                 w.pg.wait_for_timeout(300)
                 w.pg.evaluate("() => document.querySelectorAll('.key-more').forEach(d => d.open = true)")
                 looks[(screen, scheme, "you")] = w.pg.evaluate(READ)
-                w.pg.goto(BASE + "/social/invites")
-                w.pg.click("form[action$='/social/invites'] button[type=submit]")
+                w.pg.goto(BASE + "/invites")
+                w.pg.click("form[action$='/invites'] button[type=submit]")
                 w.pg.wait_for_load_state()
                 looks[(screen, scheme, "invites")] = w.pg.evaluate(READ)
-                w.pg.goto(BASE + "/social/you/delete")
+                w.pg.goto(BASE + "/you/delete")
                 w.pg.fill("#delConfirm", "not-it")
-                w.pg.click("form[action$='/social/you/delete'] button[type=submit]")
+                w.pg.click("form[action$='/you/delete'] button[type=submit]")
                 w.pg.wait_for_load_state()
                 looks[(screen, scheme, "delete")] = w.pg.evaluate(READ)
-                w.pg.goto(BASE + "/social/")
+                w.pg.goto(BASE + "/")
                 w.pg.wait_for_timeout(400)
                 looks[(screen, scheme, "home, signed in")] = w.pg.evaluate(READ)
                 w.close()
@@ -2115,7 +2115,7 @@ with sync_playwright() as p_:
         staled = {f"{k[0]} {k[1]}": v.get("where") for k, v in looks.items() if k[2] == "stale"}
         check("...and the form sent without its token is read where it lands, on the kind page at its own address,"
               " never the page it was sent from (phone and desk, light and dark)",
-              len(staled) == 4 and all(w == "/social/signout/everywhere" for w in staled.values()), json.dumps(staled))
+              len(staled) == 4 and all(w == "/signout/everywhere" for w in staled.values()), json.dumps(staled))
         db("delete from social_way_back_asks", write=True)
 
     # ------------------------------------------------------------------ 16
@@ -2183,11 +2183,11 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
     if part(18, "a passkey is made and used only at the site's own address"):
         other = f"elsewhere.test:{PORT}"
         far = Client(origin=f"http://{other}")
-        far.get("/social/signin", headers={"Host": other})
-        st_far, body_far = far.post("/social/signin/options", {}, headers={"Host": other})[:2]
+        far.get("/signin", headers={"Host": other})
+        st_far, body_far = far.post("/signin/options", {}, headers={"Host": other})[:2]
         home = Client()
-        home.get("/social/signin")
-        st_home, body_home = home.post("/social/signin/options", {})[:2]
+        home.get("/signin")
+        st_home, body_home = home.post("/signin/options", {})[:2]
         jfar = body_far if isinstance(body_far, dict) else {}
         jhome = body_home if isinstance(body_home, dict) else {}
         check("a passkey is begun only at the site's own address (SKRIBL_SOCIAL_HOSTS): from another, no ceremony,"
@@ -2230,13 +2230,13 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
                 return False
 
         def card(p):
-            p.pg.goto(BASE + "/social/you")
+            p.pg.goto(BASE + "/you")
             p.pg.wait_for_load_state()
             return p.pg.evaluate(CARD)
 
         def make(p):
-            p.pg.goto(BASE + "/social/you")
-            if not tap(p.pg, "form[action$='/social/you/invite'] button[type=submit]"):
+            p.pg.goto(BASE + "/you")
+            if not tap(p.pg, "form[action$='/you/invite'] button[type=submit]"):
                 return None
             return p.pg.evaluate(CARD)
 
@@ -2246,8 +2246,8 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
 
         def check_code(code):
             c = Client()
-            c.get("/social/join")
-            st, j = c.post("/social/join/check", {"code": code})
+            c.get("/join")
+            st, j = c.post("/join/check", {"code": code})
             return st, (j if isinstance(j, dict) else {})
 
         c0 = card(theo)
@@ -2264,12 +2264,12 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
         row1 = db("select kind, julianday(expires_at) - julianday(created_at) from social_invites where code_hash = ?",
                   (hashed(code_of(link1)),))
         again = card(theo)
-        owner.pg.goto(BASE + "/social/invites")
+        owner.pg.goto(BASE + "/invites")
         listed = owner.pg.evaluate("() => [...document.querySelectorAll('.links .key-name')].map(e => e.textContent.trim())")
         check("Make an invite link: the link shown once, in the card, its code after the #; two left and the one"
               " waiting, with Take back; kept as a join link for 14 days; not shown again; on the owner's Invites"
               " as \"Invite link from @theo19\"",
-              link1.startswith(BASE + "/social/join#") and m1["subs"][1].startswith("You have 2 invites.")
+              link1.startswith(BASE + "/join#") and m1["subs"][1].startswith("You have 2 invites.")
               and len(m1["waiting"]) == 1 and [(k, round(d * 24, 2)) for k, d in row1] == [("join", 336.0)]
               and again and not again["link"] and code_of(link1) not in theo.pg.content()
               and "Invite link from @theo19" in listed,
@@ -2296,7 +2296,7 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
         c2 = card(theo)
         check("Lou joins with it: Theo still has two to give, and his card says \"Lou Grant joined with one of"
               " yours\"",
-              said.get("path") == "/social/first" and c2 and c2["subs"][0].startswith("You have 2 invites.")
+              said.get("path") == "/first" and c2 and c2["subs"][0].startswith("You have 2 invites.")
               and any(s.startswith("Lou Grant joined with one of yours,") for s in c2["subs"]) and not c2["waiting"],
               json.dumps({"joined": said.get("path"), "card": c2}))
 
@@ -2314,10 +2314,10 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
 
         made = [make(theo), make(theo)]
         full = card(theo)
-        theo.pg.goto(BASE + "/social/you")
-        token = theo.pg.evaluate("() => (document.querySelector('form[action$=\"/social/you/invite\"] input[name=csrf]')"
+        theo.pg.goto(BASE + "/you")
+        token = theo.pg.evaluate("() => (document.querySelector('form[action$=\"/you/invite\"] input[name=csrf]')"
                                  " || document.querySelector('input[name=csrf]')).value")
-        r = theo.ctx.request.post(BASE + "/social/you/invite", form={"csrf": token},
+        r = theo.ctx.request.post(BASE + "/you/invite", form={"csrf": token},
                                   headers={"Origin": BASE, "X-Forwarded-For": theo.xff}, max_redirects=0)
         held_rows = theo_links()
         check("three at most: with one used and two waiting, the card says all three are given and offers no button;"
@@ -2328,13 +2328,13 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
               json.dumps({"card": full, "asked": [r.status, r.headers.get("location")], "held": held_rows}))
 
         waiting_ids = [a.rsplit("/", 2)[-2] for a in (full or {}).get("waiting", [])]
-        kit.pg.goto(BASE + "/social/you")
+        kit.pg.goto(BASE + "/you")
         ktoken = kit.pg.evaluate("() => document.querySelector('input[name=csrf]').value")
-        rk = kit.ctx.request.post(BASE + f"/social/you/invite/{waiting_ids[0]}/back" if waiting_ids else BASE + "/social/you",
+        rk = kit.ctx.request.post(BASE + f"/you/invite/{waiting_ids[0]}/back" if waiting_ids else BASE + "/you",
                                   form={"csrf": ktoken}, headers={"Origin": BASE, "X-Forwarded-For": kit.xff}, max_redirects=0)
         kept = len(theo_links())
-        owner.pg.goto(BASE + "/social/invites")
-        revoked = bool(waiting_ids) and tap(owner.pg, f"form[action$='/social/invites/{waiting_ids[0]}/revoke'] button")
+        owner.pg.goto(BASE + "/invites")
+        revoked = bool(waiting_ids) and tap(owner.pg, f"form[action$='/invites/{waiting_ids[0]}/revoke'] button")
         after_owner = card(theo)
         codes = [code_of((m or {}).get("link") or "") for m in made]
         gone = [check_code(c)[0] for c in codes]
@@ -2347,9 +2347,9 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
         live = next((c for c, g in zip(codes, gone) if g == 200), "")
         db("update social_people set taken_down_at = ? where handle_key = 'theo19'", ("2026-01-01 00:00:00",), write=True)
         st_down, _ = check_code(live)
-        theo.pg.goto(BASE + "/social/you")
+        theo.pg.goto(BASE + "/you")
         n_before = len(theo_links())
-        r2 = theo.ctx.request.post(BASE + "/social/you/invite", form={"csrf": token},
+        r2 = theo.ctx.request.post(BASE + "/you/invite", form={"csrf": token},
                                    headers={"Origin": BASE, "X-Forwarded-For": theo.xff}, max_redirects=0)
         n_after = len(theo_links())
         db("update social_people set taken_down_at = null where handle_key = 'theo19'", write=True)
@@ -2362,13 +2362,13 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
         # TWO AT THE VERY SAME INSTANT, at the edge (one left): never past three.
         import threading
         cookie = "; ".join(f"{c['name']}={c['value']}" for c in theo.ctx.cookies(BASE))
-        theo.pg.goto(BASE + "/social/you")
+        theo.pg.goto(BASE + "/you")
         t2 = theo.pg.evaluate("() => document.querySelector('input[name=csrf]').value")
         gate = threading.Barrier(2)
         codes_got = []
 
         def at_once():
-            req = urllib.request.Request(BASE + "/social/you/invite", data=urllib.parse.urlencode({"csrf": t2}).encode(),
+            req = urllib.request.Request(BASE + "/you/invite", data=urllib.parse.urlencode({"csrf": t2}).encode(),
                                          method="POST", headers={"Cookie": cookie, "Origin": BASE, "X-Forwarded-For": theo.xff,
                                                                  "Content-Type": "application/x-www-form-urlencoded"})
             gate.wait()
@@ -2426,7 +2426,7 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
                 return False
         db("delete from social_way_back_asks", write=True)
         v = Person(b, screen="phone")
-        v.pg.goto(BASE + "/social/signin")
+        v.pg.goto(BASE + "/signin")
         v.pg.wait_for_timeout(400)
         line = v.pg.evaluate("""() => { const p = document.querySelector('.si-lost'), x = p && p.querySelector('[data-ask]');
             if (!x) return null; const r = x.getBoundingClientRect();
@@ -2473,28 +2473,28 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
               and kept == [("ana20", "New phone. It’s Ana, from the drawing class.")], json.dumps([sent, kept]))
         v.close()
         c = Client()
-        c.get("/social/signin")
-        nobody = c.post("/social/signin/ask", {"handle": "nobody_here_20", "note": "hello"})
-        again = c.post("/social/signin/ask", {"handle": "@ana20", "note": "a second note"})
-        bare = c.post("/social/signin/ask", {"handle": "", "note": ""})
+        c.get("/signin")
+        nobody = c.post("/signin/ask", {"handle": "nobody_here_20", "note": "hello"})
+        again = c.post("/signin/ask", {"handle": "@ana20", "note": "a second note"})
+        bare = c.post("/signin/ask", {"handle": "", "note": ""})
         check("the same answer for any handle, so no answer says who has one: asked, for a handle nobody has (nothing"
               " kept) and for Ana again (her open ask stays as it was, what she wrote too); no handle at all is asked for",
               nobody == (200, {"asked": True}) and again == (200, {"asked": True}) and asks() == kept
               and bare[0] == 400 and (bare[1] or {}).get("error") == "handle", json.dumps([nobody, again, bare]))
-        limited = c.post("/social/signin/ask", {"handle": "bo20", "note": ""})
+        limited = c.post("/signin/ask", {"handle": "bo20", "note": ""})
         d = Client()
-        d.get("/social/signin")
-        fine = d.post("/social/signin/ask", {"handle": "bo20", "note": "Bo here"})
+        d.get("/signin")
+        fine = d.post("/signin/ask", {"handle": "bo20", "note": "Bo here"})
         check("three asks an hour from one address, then 429 and nothing kept; another address is not held up",
               limited[0] == 429 and fine == (200, {"asked": True}) and [h for h, _ in asks()] == ["ana20", "bo20"],
               json.dumps([limited[0], fine, asks()]))
-        owner.pg.goto(BASE + "/social/you")
+        owner.pg.goto(BASE + "/you")
         owner.pg.wait_for_load_state()
         said = (text_of(owner.pg, "#runTitle + .panel-sub") or "").strip()
-        bo.pg.goto(BASE + "/social/you")
+        bo.pg.goto(BASE + "/you")
         bo.pg.wait_for_load_state()
         members = bo.pg.evaluate("() => document.body.innerText.includes('asking for a way back in')")
-        owner.pg.goto(BASE + "/social/invites")
+        owner.pg.goto(BASE + "/invites")
         owner.pg.wait_for_load_state()
         listed = owner.pg.evaluate("""() => { const s = document.querySelector('[aria-labelledby=askListTitle]'); if (!s) return null;
             const panels = [...document.querySelectorAll('.acct > section.panel')];
@@ -2520,33 +2520,33 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
         made = owner.pg.evaluate("() => ({ title: (document.querySelector('#madeTitle') || {}).textContent || null,"
                                  " link: (document.querySelector('[data-made-link]') || {}).value || null })")
         if not press_on(owner.pg, ".ask-row:has-text('@bo20') form[action$='/not-now'] button"):
-            owner.pg.goto(BASE + "/social/invites")
+            owner.pg.goto(BASE + "/invites")
         gone_panel = owner.pg.locator("[aria-labelledby=askListTitle]").count()
         check("Make a sign-in link makes Ana's (\"Here’s the sign-in link for @ana20\", shown once) and her ask goes; Not"
               " now lets Bo's go with nothing made; with none left, no heading is left over nothing",
-              made["title"] == "Here’s the sign-in link for @ana20" and "/social/recover#" in (made["link"] or "")
+              made["title"] == "Here’s the sign-in link for @ana20" and "/recover#" in (made["link"] or "")
               and links(ana_id) == before + 1 and links(bo_id) == 0 and asks() == [] and gone_panel == 0,
               json.dumps([made, links(ana_id), links(bo_id), asks(), gone_panel]))
         e = Client()
-        e.get("/social/signin")
-        e.post("/social/signin/ask", {"handle": "bo20", "note": ""})
+        e.get("/signin")
+        e.post("/signin/ask", {"handle": "bo20", "note": ""})
         had = len(asks())
         sign_out_here(bo)
         back = signin(bo)
         check("back in by a passkey, an ask of theirs goes by itself (Bo asked again, then signed in)",
-              had == 1 and back.get("path") == "/social/" and asks() == [], json.dumps([had, back, asks()]))
-        e.post("/social/signin/ask", {"handle": "ana20", "note": ""})
+              had == 1 and back.get("path") == "/" and asks() == [], json.dumps([had, back, asks()]))
+        e.post("/signin/ask", {"handle": "ana20", "note": ""})
         had = len(asks())
-        ana.pg.goto(BASE + "/social/you/delete")
+        ana.pg.goto(BASE + "/you/delete")
         ana.pg.fill("#delConfirm", "@ana20")
-        ana.pg.click("form[action$='/social/you/delete'] button[type=submit]")
+        ana.pg.click("form[action$='/you/delete'] button[type=submit]")
         ana.pg.wait_for_load_state()
         check("...and with them: an ask of theirs goes with their account", had == 1 and asks() == [],
               json.dumps([had, asks()]))
         # SAID BY THE CODE, NOT LEFT TO THE CASCADE: on a copy of the database,
         # with SQLite's cascade off (SKRIBL_SQLITE_FOREIGN_KEYS=0, the
         # documented opt-out), deleting Bo takes the ask he made again.
-        e.post("/social/signin/ask", {"handle": "bo20", "note": ""})
+        e.post("/signin/ask", {"handle": "bo20", "note": ""})
         copy = os.path.join(TMP, "asks-copy.db")
         src, dst = sqlite3.connect(DB), sqlite3.connect(copy)
         src.backup(dst)
@@ -2640,7 +2640,7 @@ with app.app_context():
             """Settings' Signing out as drawn: the line under its title, each
             row's name, its line, whether it is this device's and its button,
             what it asks, and the panel's wide buttons."""
-            pg.goto(BASE + "/social/you")
+            pg.goto(BASE + "/you")
             return pg.evaluate("""() => { const t = document.getElementById('outTitle'); if (!t) return null;
               const s = t.closest('section'), sub = s.querySelector(':scope > .panel-sub');
               const one = (e, q) => { const x = e.querySelector(q); return x ? x.textContent.trim() : null; };
@@ -2682,7 +2682,7 @@ with app.app_context():
         check(f"joining on an iPhone ({far[0]}, {far[1]:+d} minutes from UTC) makes one row: phone, iPhone, Safari,"
               " signed in and last here on its own day, not UTC's; its cookie carries its offset (z), and the row"
               " keeps nothing else: no browser's words, no address, no time of day",
-              joined.get("path") == "/social/first" and z == far[1] and len(mine) == 1
+              joined.get("path") == "/first" and z == far[1] and len(mine) == 1
               and mine[0][1:7] == ("phone", "iPhone", "Safari", str(local_day(far[1])), str(local_day(far[1])), 0)
               and local_day(far[1]) != datetime.now(timezone.utc).date()
               and cols == ["id", "public_id", "person_id", "mark", "kind", "device", "browser", "signed_in_on",
@@ -2717,7 +2717,7 @@ with app.app_context():
         check("a second device listed on both: on the phone \"You’re signed in on these 2.\", this phone first and the"
               " Windows computer · Edge \"Signed in today\" with a Sign out; on the computer, \"This computer · signed"
               " in today\" and Sign out of this computer, the iPhone with its Sign out",
-              at.get("path") == "/social/" and two and two["sub"] == "You’re signed in on these 2."
+              at.get("path") == "/" and two and two["sub"] == "You’re signed in on these 2."
               and [(r["name"], r["meta"], r["here"], r["button"]) for r in two["rows"]]
               == [("iPhone · Safari", "This phone · signed in today", True, None),
                   ("Windows computer · Edge", "Signed in today", False, "Sign out")]
@@ -2741,19 +2741,19 @@ with app.app_context():
                " likes, follows, reposts, letters, badge, created_at) select id, ?, 'k', 'a', session_gen, ?, 1, 1, 0, 0,"
                " 0, 1, 1, '2026-12-20 00:00:00' from social_people where handle_key = 'nell'", (ep, mk), write=True)
         drafts_before = pc.ctx.request.get(BASE + "/api/drafts").status
-        ph.pg.goto(BASE + "/social/you")
+        ph.pg.goto(BASE + "/you")
         ph.pg.click("ul.devices li.key:not([data-here]) summary")
         with ph.pg.expect_navigation(timeout=15000):
             ph.pg.click("ul.devices li.key:not([data-here]) form button[type=submit]")
         note = text_of(ph.pg, ".note")
-        pc.pg.goto(BASE + "/social/you")
+        pc.pg.goto(BASE + "/you")
         pc_at = pc.pg.url
         drafts_after = pc.ctx.request.get(BASE + "/api/drafts").status
         after = rows_of("nell")
         check("Sign out there signs the computer out: Settings says \"Signed out there. Coming back takes your"
               " passkey.\", the computer's next page is the sign-in page and Skribl's drafts answer it 401, its row is"
               " ended, and the phone is still signed in",
-              note == "Signed out there. Coming back takes your passkey." and "/social/signin" in pc_at
+              note == "Signed out there. Coming back takes your passkey." and "/signin" in pc_at
               and drafts_before == 200 and drafts_after == 401 and [r[6] for r in after] == [0, 1]
               and ph.who() == "nell" and pc.who() is None,
               f"note {note!r}; computer at {pc_at}; drafts {drafts_before} then {drafts_after}; ended {[r[6] for r in after]}")
@@ -2770,9 +2770,9 @@ with app.app_context():
         ivo, _ = new_member(b, "ivo", "Ivo Brandt")
         ivo_row = rows_of("ivo")[0][0]
         tok = ph.pg.get_attribute("meta[name=social-csrf]", "content")
-        r_other = ph.ctx.request.post(BASE + f"/social/signins/{ivo_row}/out", form={"csrf": tok},
+        r_other = ph.ctx.request.post(BASE + f"/signins/{ivo_row}/out", form={"csrf": tok},
                                       headers={"Origin": BASE}, max_redirects=0)
-        r_bare = ph.ctx.request.post(BASE + f"/social/signins/{ivo_row}/out", form={"csrf": "nope"},
+        r_bare = ph.ctx.request.post(BASE + f"/signins/{ivo_row}/out", form={"csrf": "nope"},
                                      headers={"Origin": BASE}, max_redirects=0)
         check("a row of somebody else's, posted from my own Settings with its token, signs nobody out (back to Settings,"
               " their row live, they still signed in); without the token the form is refused (403)",
@@ -2785,7 +2785,7 @@ with app.app_context():
         sign_out_here(ivo)
         thief = b.new_context(**DESK, extra_http_headers={"X-Forwarded-For": address()})
         thief.add_cookies([pw_cookie(copied)])
-        stolen = thief.request.get(BASE + "/social/you", max_redirects=0)
+        stolen = thief.request.get(BASE + "/you", max_redirects=0)
         thief.close()
         check("Sign out here ends this sign-in's row, so a copy of its cookie taken before is nobody's (sent to sign in)",
               [r[6] for r in rows_of("ivo")] == [1] and stolen.status == 303, f"rows {rows_of('ivo')}; copy {stolen.status}")
@@ -2822,12 +2822,12 @@ with app.app_context():
         check("...and the phone lists it: \"Signed in <that day> · last here today\", read on the phone's own day",
               mac.get("meta") == f"Signed in {said_day(utc_then, today_ph)} · last here {said_day(datetime.now(timezone.utc).date(), today_ph)}",
               json.dumps(mac))
-        ph.pg.goto(BASE + "/social/you")
+        ph.pg.goto(BASE + "/you")
         ph.pg.click("ul.devices li.key:not([data-here]) summary")
         with ph.pg.expect_navigation(timeout=15000):
             ph.pg.click("ul.devices li.key:not([data-here]) form button[type=submit]")
-        out1 = was.ctx.request.get(BASE + "/social/you", max_redirects=0).status
-        again = was.ctx.request.get(BASE + "/social/you", max_redirects=0).status
+        out1 = was.ctx.request.get(BASE + "/you", max_redirects=0).status
+        again = was.ctx.request.get(BASE + "/you", max_redirects=0).status
         check("...signed out from the phone, it is out, and stays out: its ended row is not made again",
               out1 == 303 and again == 303 and len(rows_of("nell")) == len(made) and rows_of("nell")[-1][6] == 1,
               f"{out1} {again}; rows {[r[1:7] for r in rows_of('nell')]}")
@@ -2840,7 +2840,7 @@ with app.app_context():
         db("update social_signins set signed_in_on = ?, seen_on = ? where public_id = ?",
            (str(utc_then), str(utc_then + timedelta(days=1)), pc2_id), write=True)
         mid = panel(ph.pg)
-        pc2.pg.goto(BASE + "/social/")
+        pc2.pg.goto(BASE + "/")
         moved = db("select seen_on from social_signins where public_id = ?", (pc2_id,))[0][0]
         late = panel(ph.pg)
         row_mid = next((r for r in (mid or {}).get("rows", []) if r["name"] == "Windows computer · Edge"), {})

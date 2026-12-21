@@ -109,8 +109,9 @@ try:
     plist = pages.group(1) if pages else ""
     check("it answers for the Pad, Flip and the library, by url_for",
           all(f'"{p}"' in plist for p in ("/skribl-pad", "/flip", "/library")), plist)
-    check("...and for nothing that holds anyone's data: no API, no post, no media",
-          not any(x in plist for x in ("/api", "/s/", "/media")), plist)
+    check("...and for nothing that holds anyone's data: no API, no post, no media, and not the top of the address,"
+          " which is Blooby's Home (Dec 21), somebody's own page",
+          not any(x in plist for x in ("/api", "/s/", "/media", '"/"')), plist)
 
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -204,6 +205,31 @@ try:
         check("the next load is fresh again, not the copy that carried it through",
               pg.evaluate(NONCE) not in (last, None))
         check("no page errors", not errs, "; ".join(errs[:2]))
+
+        # THE TOP WAS THE PAD'S UNTIL DEC 21, and the worker from then kept the last page opened there, as it keeps
+        # the Pad's. It is Blooby's Home now: somebody's own feed. The worker that takes over lets such a copy go,
+        # and keeps none of its own, though the top is in its folder and it stands behind every page there.
+        print("\nTHE TOP — Blooby's Home is nobody's to keep")
+        tctx = b.new_context(viewport={"width": 390, "height": 844})
+        tctx.add_init_script("Object.defineProperty(navigator, 'standalone', { get: () => true });")
+        hp = tctx.new_page()
+        hp.goto(BASE + "/healthz")
+        hp.evaluate("""async () => { const c = await caches.open('skribl-pages-v1');
+            for (const p of ['/', '/skribl-pad']) await c.put(p, new Response('<p>kept before</p>')); }""")
+        hp.goto(BASE + "/flip", wait_until="load")
+        hp.evaluate("() => navigator.serviceWorker.ready.then(r => new Promise(res => { const w = r.active;"
+                    " if (w.state === 'activated') res(); else w.addEventListener('statechange', () => w.state === 'activated' && res()); }))")
+        KEPT = """async () => (await (await caches.open('skribl-pages-v1')).keys()).map(r => new URL(r.url).pathname).sort()"""
+        let_go = hp.evaluate(KEPT)
+        hp.goto(BASE + "/", wait_until="load")
+        behind = hp.evaluate("() => !!navigator.serviceWorker.controller")
+        hp.wait_for_timeout(600)          # a copy is stored after the page is handed over
+        after = hp.evaluate(KEPT)
+        check("a copy of the top kept by the worker before is let go as the new one takes over, and the Pad's is not",
+              "/" not in let_go and "/skribl-pad" in let_go, str(let_go))
+        check("...and Home, opened with the worker behind it, is not kept", behind and "/" not in after,
+              f"controlled {behind}; kept {after}")
+        tctx.close()
 
         print("\nSTAYING CURRENT — the build, the menu's Reload, the pill, the pull")
         with urllib.request.urlopen(BASE + "/build.json", timeout=10) as r:

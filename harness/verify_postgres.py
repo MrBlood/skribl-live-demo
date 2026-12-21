@@ -172,7 +172,7 @@ for _ in range(120):
         err = (proc.stderr.read() or b"").decode()[-300:]
         skip(f"gunicorn exited during startup: {err}")
     try:
-        urllib.request.urlopen(base + "/", timeout=1); ready = True; break
+        urllib.request.urlopen(base + "/skribl-pad", timeout=1); ready = True; break
     except urllib.error.HTTPError:
         ready = True; break
     except Exception:

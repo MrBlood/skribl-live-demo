@@ -9,7 +9,7 @@ everything the site says of them is made from it.
    that holds it (the `blooby` handle, `window.BloobySplash`, a file name)
    is left alone, as the brief asks.
 2. THE HOMEPAGE AS SENT. The page a link's preview reads, at a home address
-   ("/", as blooby.app serves it) and at /social/: one title, "Blooby — Draw,
+   ("/", the page itself since Dec 21): one title, "Blooby — Draw,
    Animate & Share"; one meta description; its Open Graph and Twitter card
    tags from the same values, og:url the public website; the visible
    headline, "Drawings that draw themselves". Then the pages' tabs: "Gallery
@@ -146,10 +146,10 @@ check("the site's templates, its Python and its scripts type neither name where 
       not typed, ", ".join(typed[:8]))
 _brand = (ROOT / "social" / "brand.py").read_text(encoding="utf-8")
 check("social/brand.py holds the five values, each its own: app_name, mascot_name, public_website, tagline and"
-      " title_suffix; and the feed's two, flows_name and flows_preview_name",
+      " title_suffix; and the feed's two names, flows_name and flows_preview_name, and its address under each",
       all(re.search(rf"^\s+{k}: str = ", _brand, re.M)
           for k in ("app_name", "mascot_name", "public_website", "tagline", "title_suffix",
-                    "flows_name", "flows_preview_name")), _brand[:120])
+                    "flows_name", "flows_preview_name", "flows_address", "flows_preview_address")), _brand[:120])
 _typo = [m.group(0) for p in (ROOT / "social" / "templates" / "social").glob("*.html")
          for m in re.finditer(r"brand\.([a-z_]+)", p.read_text(encoding="utf-8"))
          if m.group(1) not in ("app_name", "mascot_name", "public_website", "tagline", "title_suffix",
@@ -244,18 +244,16 @@ def homepage_ok(page, title=TITLE, description=DESCRIPTION, name="Blooby"):
 
 
 hop = client.get("/", base_url=f"http://{HOME}")
-root, social_home = read("/"), read("/social/")
-check("the homepage as blooby.app sends it (\"/\" at a home address, which goes to /social/, as a link's preview"
-      " follows it): one title, \"Blooby — Draw, Animate & Share\"; one meta description, the brief's; Open Graph and"
+root, was = read("/"), client.get("/social/", base_url=f"http://{HOME}")
+check("the homepage as blooby.app sends it (\"/\" at a home address, the page itself, nothing to follow on the way;"
+      " its old address goes on to it): one title, \"Blooby — Draw, Animate & Share\"; one meta description, the brief's; Open Graph and"
       " Twitter card tags from the same title and description, og:site_name Blooby and og:url the public website",
-      hop.status_code == 302 and hop.headers.get("Location", "").endswith("/social/") and homepage_ok(root),
-      f"/ {hop.status_code} -> {hop.headers.get('Location')}; "
+      hop.status_code == 200 and was.status_code == 302 and was.headers.get("Location") == "/" and homepage_ok(root),
+      f"/ {hop.status_code}; /social/ {was.status_code} -> {was.headers.get('Location')}; "
       + json.dumps({k: root[k] for k in ("status", "titles", "meta")})[:500])
 check("...the visible headline, \"Drawings that draw themselves\" (its last two words under the hand's flourish)",
       root["h1"] == HEADLINE and 'class="hand-words">draw themselves<' in root["html"], repr(root["h1"]))
-check("...and the same at /social/, the site's own address for it", homepage_ok(social_home)
-      and social_home["h1"] == HEADLINE, json.dumps({k: social_home[k] for k in ("status", "titles")}))
-gallery, signin = read("/social/explore"), read("/social/signin")
+gallery, signin = read("/explore"), read("/signin")
 manifest = client.get("/social/manifest.webmanifest", base_url=f"http://{HOME}").get_json() or {}
 check("the pages' tabs say \"<page> — Blooby\": \"Gallery — Blooby\" (the brief's example), \"Sign in — Blooby\"; and"
       " no page but Home carries Home's description or previews",
@@ -275,7 +273,7 @@ check("Skribl's own Pad at the site's address wears the product's name (app.py's
 print("\n3 — EITHER NAME ALONE")
 _kept = brand.BRAND
 brand.BRAND = brand.Brand(app_name="Doodlo")
-r2, sg2, gal2, pad2 = read("/"), read("/social/signin"), read("/social/explore"), read("/skribl-pad")
+r2, sg2, gal2, pad2 = read("/"), read("/signin"), read("/explore"), read("/skribl-pad")
 man2 = client.get("/social/manifest.webmanifest", base_url=f"http://{HOME}").get_json() or {}
 check("the product's name changed alone (\"Doodlo\"): the homepage's title, description and previews say it",
       homepage_ok(r2, title="Doodlo — Draw, Animate & Share",
@@ -291,7 +289,7 @@ check("...while the mascot stays Blooby: \"Play Blooby drawing his card\" on the
       r2["labels"] == ["Play Blooby drawing his card"] and sg2["labels"] == ["Play Blooby drawing his card"],
       f"{r2['labels']} {sg2['labels']}")
 brand.BRAND = brand.Brand(mascot_name="Doodle")
-r3, sg3 = read("/"), read("/social/signin")
+r3, sg3 = read("/"), read("/signin")
 check("the mascot's name changed alone (\"Doodle\"): he is Doodle drawing his card, on the homepage and on sign-in",
       r3["labels"] == ["Play Doodle drawing his card"] and sg3["labels"] == ["Play Doodle drawing his card"],
       f"{r3['labels']} {sg3['labels']}")
@@ -408,14 +406,19 @@ def ways(html):
     return out
 
 
+#: The feed's address under each name (the owner, Dec 21: "I noticed the address still says /flows not /bloobtoob").
+ADDRESS = {"Flows": "/flows", "BloobToob": "/bloobtoob"}
+
+
 def seen(value, signed_in=True):
-    """Home, the Gallery, Search and the viewer as a page draws them, the switch as given."""
+    """Home, the Gallery, Search and the viewer (at the address of the name in force) as a page draws them, the
+    switch as given."""
     switch(value)
     c = app.test_client()
     if signed_in:
         c.set_cookie(COOKIE, toob_cookie, domain=HOME)
     got = {k: c.get(p, base_url=f"http://{HOME}") for k, p in
-           (("home", "/social/"), ("gallery", "/social/explore"), ("search", "/social/search"), ("view", "/social/flows"))}
+           (("home", "/"), ("gallery", "/explore"), ("search", "/search"), ("view", ADDRESS["BloobToob" if value is True else "Flows"]))}
     html = {k: r.get_data(as_text=True) for k, r in got.items()}
     vh = html["view"]
     h1 = re.search(r'<h1 class="sr">([^<]*)</h1>', vh)
@@ -435,9 +438,10 @@ def seen(value, signed_in=True):
 
 def all_ways(name, mk):
     """The way in as it should be, named and marked as given: at the top and in the rail of Home and Search, your
-    pick on Home (no show said); of the Gallery, Everyone, as its chip opened."""
-    mine = [("top", "/social/flows", name, mk), ("rail", "/social/flows", name, mk)]
-    every = [("top", "/social/flows?show=everyone", name, mk), ("rail", "/social/flows?show=everyone", name, mk)]
+    pick on Home (no show said); of the Gallery, Everyone, as its chip opened. At the address of that name."""
+    at = ADDRESS[name]
+    mine = [("top", at, name, mk), ("rail", at, name, mk)]
+    every = [("top", at + "?show=everyone", name, mk), ("rail", at + "?show=everyone", name, mk)]
     return {"home": mine, "gallery": every, "search": mine}
 
 
@@ -464,14 +468,31 @@ check("the switch on (a Python True): the way in at the top and in the rail is B
       and on["title"] == "BloobToob — Blooby" and on["h1"] == "BloobToob", json.dumps(on)[:700])
 c5 = app.test_client()
 c5.set_cookie(COOKIE, toob_cookie, domain=HOME)
-old_hop = c5.get("/social/watch?show=everyone", base_url=f"http://{HOME}")
-more = c5.get("/social/flows/more?show=everyone", base_url=f"http://{HOME}")
-old_more = c5.get("/social/watch/more?show=everyone", base_url=f"http://{HOME}")
-check("...and the addresses do not move: the old /social/watch still lands on /social/flows with what it asked for,"
-      " and both pages' next answer",
-      old_hop.status_code == 302 and old_hop.headers.get("Location", "").endswith("/social/flows?show=everyone")
-      and more.status_code == 200 and old_more.status_code == 200 and "html" in (more.get_json() or {}),
-      f"{old_hop.status_code} {old_hop.headers.get('Location')} {more.status_code} {old_more.status_code}")
+
+
+def hops(*paths):
+    """Where each address goes on to (or None), asked signed in at the site's address."""
+    got = {p: c5.get(p, base_url=f"http://{HOME}") for p in paths}
+    return {p: (r.status_code, r.headers.get("Location")) for p, r in got.items()}
+
+
+switch(True)
+old_hop = hops("/watch?show=everyone", "/flows?show=everyone&start=abc", "/social/flows?show=everyone", "/bloobtoob")
+more = {p: c5.get(p + "/more?show=everyone", base_url=f"http://{HOME}") for p in ("/bloobtoob", "/flows", "/watch")}
+check("...and its address is the name's: /bloobtoob is the page (the owner, Dec 21), and /flows and /watch, its addresses"
+      " before, land on it with what they asked for (the show, and the drawing to start on); a page left open at any"
+      " of the three still gets its next drawings",
+      old_hop == {"/watch?show=everyone": (302, "/bloobtoob?show=everyone"),
+                  "/flows?show=everyone&start=abc": (302, "/bloobtoob?show=everyone&start=abc"),
+                  "/social/flows?show=everyone": (302, "/flows?show=everyone"), "/bloobtoob": (200, None)}
+      and all(r.status_code == 200 and "html" in (r.get_json() or {}) for r in more.values()),
+      f"{json.dumps(old_hop)} {[r.status_code for r in more.values()]}")
+switch(ABSENT)
+back_hop = hops("/bloobtoob?show=everyone&start=abc", "/watch?show=everyone", "/flows")
+check("...and the one line that takes the name back takes the address back too: /flows is the page again, and"
+      " /bloobtoob lands on it with what it asked for",
+      back_hop == {"/bloobtoob?show=everyone&start=abc": (302, "/flows?show=everyone&start=abc"),
+                   "/watch?show=everyone": (302, "/flows?show=everyone"), "/flows": (200, None)}, json.dumps(back_hop))
 almost = {repr(v): seen(v) for v in ("true", "True", 1, "1", "yes")}
 check("nothing but a Python True turns it on: \"true\", \"True\", 1, \"1\" and \"yes\" all say Flows",
       all(v["home"] == off["home"] and v["gallery"] == off["gallery"] and v["name"] == "Flows" and v["h1"] == "Flows"
@@ -480,7 +501,7 @@ out_on = seen(True, signed_in=False)
 out_off = seen(ABSENT, signed_in=False)
 check("signed out, either way: no way in at the top or in the rail of any page, no tip, and the viewer sends you Home",
       all(v["home"] == [] and v["gallery"] == [] and v["search"] == [] and v["tip"] == [] and v["status"][3] == 302
-          and (v["view_to"] or "").rstrip("/").endswith("/social") for v in (out_on, out_off)),
+          and v["view_to"] == "/" for v in (out_on, out_off)),
       json.dumps({"on": out_on, "off": out_off})[:400])
 again = seen(ABSENT)
 keys5 = ("home", "gallery", "search", "tip", "chips", "row", "name", "title", "h1")
@@ -558,7 +579,7 @@ try:
             ctx.add_cookies([{"name": COOKIE, "value": toob_cookie, "url": BASE6}])
             pg = ctx.new_page()
             pg.on("pageerror", lambda e: errs6.append(str(e)))
-            pg.goto(BASE6 + "/social/")
+            pg.goto(BASE6 + "/")
             pg.wait_for_timeout(250)
             fits[f"bar {width}"] = pg.evaluate(BAR)
             ctx.close()
@@ -571,12 +592,12 @@ try:
                 ctx.add_cookies([{"name": COOKIE, "value": toob_cookie, "url": BASE6}])
                 pg = ctx.new_page()
                 pg.on("pageerror", lambda e: errs6.append(str(e)))
-                pg.goto(BASE6 + "/social/")
+                pg.goto(BASE6 + "/")
                 pg.wait_for_timeout(250)
                 fits[f"row {face} {width}"] = pg.evaluate(ROW)
                 # each of the three, as the chip says it: Following is its widest word
                 for show in ("following", "everyone", "moving"):
-                    pg.goto(BASE6 + f"/social/flows?show={show}")
+                    pg.goto(BASE6 + f"/bloobtoob?show={show}")
                     pg.wait_for_timeout(250)
                     tops[f"{face} {width} {show}"] = pg.evaluate(TOP)
                 ctx.close()
@@ -588,11 +609,11 @@ try:
                 ctx.add_cookies([{"name": COOKIE, "value": toob_cookie, "url": BASE6}])
                 pg = ctx.new_page()
                 pg.on("pageerror", lambda e: errs6.append(str(e)))
-                pg.goto(BASE6 + "/social/flows?show=everyone")
+                pg.goto(BASE6 + "/bloobtoob?show=everyone")
                 pg.wait_for_timeout(250)
                 tops[f"{face} {width} everyone"] = pg.evaluate(TOP)
                 if width == 1280:
-                    pg.goto(BASE6 + "/social/")
+                    pg.goto(BASE6 + "/")
                     pg.wait_for_timeout(200)
                     fits[f"desk tab {face}"] = pg.evaluate("() => { const t = document.querySelector('.nav .tab-tv'), g = t && t.previousElementSibling;"
                                                            " return t ? [getComputedStyle(t).display, g && g.getAttribute('href')] : null; }")
@@ -604,7 +625,7 @@ try:
             ctx.add_init_script(NO_TIP)
             ctx.add_cookies([{"name": COOKIE, "value": toob_cookie, "url": BASE6}])
             pg = ctx.new_page()
-            pg.goto(BASE6 + "/social/flows?show=everyone")
+            pg.goto(BASE6 + "/bloobtoob?show=everyone")
             pg.wait_for_timeout(400)
             spots = pg.evaluate("""() => { const c = (e, p) => getComputedStyle(e)[p], name = document.querySelector('.wt-name'),
                 back = document.querySelector('.wt-back'), n = name.getBoundingClientRect(), k = back.querySelector('svg').getBoundingClientRect();
@@ -641,7 +662,7 @@ check("THE TV AT THE TOP OF A PHONE, beside the ☰ (the owner's A, Dec 19), on 
       all(bar_ok(fits.get(f"bar {w}")) for w in (320, 360, 375, 402)),
       json.dumps({k: v for k, v in fits.items() if k.startswith("bar")})[:700])
 check("...and on a desk the rail has BloobToob's tab, drawn, under the Gallery",
-      all(fits.get(f"desk tab {f}") == ["flex", "/social/explore"] for f in ("site", "dejavu")),
+      all(fits.get(f"desk tab {f}") == ["flex", "/explore"] for f in ("site", "dejavu")),
       json.dumps({k: v for k, v in fits.items() if k.startswith("desk")}))
 
 
@@ -722,7 +743,7 @@ try:
         ctx.add_cookies([{"name": COOKIE, "value": toob_cookie, "url": BASE7}])
         pg = ctx.new_page()
         pg.on("pageerror", lambda e: errs7.append(str(e)))
-        pg.goto(BASE7 + "/social/")
+        pg.goto(BASE7 + "/")
         pg.wait_for_timeout(150)
         tip7["early"] = pg.evaluate(TIPW)
         pg.wait_for_timeout(1300)
@@ -730,10 +751,10 @@ try:
         pg.touchscreen.tap(120, 28)     # the top's empty middle-left, between the TV and the wordmark
         pg.wait_for_timeout(500)
         tip7["tapped"] = pg.evaluate(TIPW)
-        pg.goto(BASE7 + "/social/")
+        pg.goto(BASE7 + "/")
         pg.wait_for_timeout(1500)
         tip7["again"] = pg.evaluate(TIPW)
-        pg.goto(BASE7 + "/social/explore")
+        pg.goto(BASE7 + "/explore")
         pg.wait_for_timeout(1500)
         tip7["gallery"] = pg.evaluate(TIPW)
         ctx.close()
@@ -741,7 +762,7 @@ try:
         ctx = b7.new_context(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True)
         ctx.add_cookies([{"name": COOKIE, "value": toob_cookie, "url": BASE7}])
         pg = ctx.new_page()
-        pg.goto(BASE7 + "/social/explore")
+        pg.goto(BASE7 + "/explore")
         pg.wait_for_timeout(1500)
         tip7["alone_up"] = pg.evaluate(TIPW)
         pg.wait_for_timeout(6500)
@@ -751,7 +772,7 @@ try:
         ctx = b7.new_context(viewport={"width": 1280, "height": 860})
         ctx.add_cookies([{"name": COOKIE, "value": toob_cookie, "url": BASE7}])
         pg = ctx.new_page()
-        pg.goto(BASE7 + "/social/")
+        pg.goto(BASE7 + "/")
         pg.wait_for_timeout(1500)
         tip7["desk"] = pg.evaluate(TIPW)
         ctx.close()
@@ -761,7 +782,7 @@ try:
         ctx.add_cookies([{"name": COOKIE, "value": toob_cookie, "url": BASE7}])
         pg = ctx.new_page()
         pg.on("pageerror", lambda e: errs7.append(str(e)))
-        pg.goto(BASE7 + "/social/flows?show=everyone")
+        pg.goto(BASE7 + "/bloobtoob?show=everyone")
         pg.wait_for_timeout(400)
         chip7["at_first"] = pg.evaluate(CHIPW)
         pg.tap("[data-wt-chip]")
@@ -808,19 +829,19 @@ check("...a touch anywhere puts it away; a reload never shows it again, nor does
       and T.get("alone_later", {}).get("hidden") is True and T.get("desk", {}).get("hidden") is True
       and T["desk"].get("kept") is None, json.dumps({k: T.get(k) for k in ("tapped", "again", "gallery", "alone_up", "alone_later", "desk")})[:700])
 C = chip7
-three = [["Following", "/social/flows?show=following", False, False], ["Everyone", "/social/flows?show=everyone", True, True],
-         ["Moving", "/social/flows?show=moving", False, False]]
+three = [["Following", "/bloobtoob?show=following", False, False], ["Everyone", "/bloobtoob?show=everyone", True, True],
+         ["Moving", "/bloobtoob?show=moving", False, False]]
 check("THE CHIP: closed at first; a tap opens Following, Everyone and Moving under it, each going there, the one you"
       " are on (Everyone) marked and ticked; a tap anywhere else closes them and goes nowhere",
       C.get("at_first", {}).get("open") == "false" and C["at_first"]["hidden"] is True
       and C.get("opened", {}).get("open") == "true" and C["opened"]["hidden"] is False and C["opened"]["items"] == three
-      and C.get("outside", {}).get("open") == "false" and C["outside"]["url"] == "/social/flows?show=everyone",
+      and C.get("outside", {}).get("open") == "false" and C["outside"]["url"] == "/bloobtoob?show=everyone",
       json.dumps({k: C.get(k) for k in ("at_first", "opened", "outside")})[:700])
 check("...a keyboard: ↓ on the chip opens them on the one you are on, ↓ moves to the next, Esc closes them and goes"
       " back to the chip; picking Moving goes there, and the chip says Moving; no page error",
       C.get("key_open", {}).get("open") == "true" and C["key_open"]["focus"] == "Everyone"
       and C.get("key_next", {}).get("focus") == "Moving" and C.get("escaped", {}).get("open") == "false"
-      and C["escaped"]["focus"] == "chip" and C.get("picked", {}).get("url") == "/social/flows?show=moving"
+      and C["escaped"]["focus"] == "chip" and C.get("picked", {}).get("url") == "/bloobtoob?show=moving"
       and C["picked"]["said"] == "Moving" and not errs7,
       json.dumps({k: C.get(k) for k in ("key_open", "key_next", "escaped", "picked")})[:600] + f" errors: {errs7[:2]}")
 

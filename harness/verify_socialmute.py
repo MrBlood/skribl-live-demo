@@ -364,7 +364,7 @@ def member(b, handle, name):
     """Somebody who joined through an invite (the first through the first
     invite code), signed in, in a browser of their own."""
     p = Person(b)
-    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    link = (BASE + "/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
     pg = p.pg
     pg.goto(link)
     pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
@@ -402,15 +402,15 @@ def make_post(who, words, seed=0, art=False):
     instead, `words` its title (the Gallery holds art alone since the art
     posts plan's step 3)."""
     c = who.client()
-    c.get("/social/")
+    c.get("/")
     said = {"art": True, "title": words} if art else {"words": words}
-    st, j = c.post_json("/social/posts", {**said, "payload": drawing(seed=seed)})
+    st, j = c.post_json("/posts", {**said, "payload": drawing(seed=seed)})
     return j.get("post") if st == 200 and isinstance(j, dict) else None
 
 
 def make_drawing(who, title, seed=0, vis="public"):
     """A drawing from the Pad (shown in the gallery when public): its skribl's public id, or None."""
-    who.pg.goto(BASE + "/social/")
+    who.pg.goto(BASE + "/")
     st, sid = who.pg.evaluate(PAD, [title, vis, seed])
     return sid if st == 201 else None
 
@@ -427,24 +427,24 @@ def give_face(who, seed):
 def say_on(who, post_id, words, answer_to=None):
     """A comment (or an answer) as the box sends one: its public id, or None."""
     c = who.client()
-    c.get(f"/social/p/{post_id}")
+    c.get(f"/p/{post_id}")
     body = {"words": words}
     if answer_to:
         body["answer_to"] = answer_to
-    st, j = c.post_json(f"/social/p/{post_id}/comments", body)
+    st, j = c.post_json(f"/p/{post_id}/comments", body)
     return j.get("comment") if st == 200 and isinstance(j, dict) else None
 
 
 def like(who, post_id, liked=True):
     c = who.client()
-    c.get(f"/social/p/{post_id}")
-    return c.post_json(f"/social/p/{post_id}/like", {"liked": liked})[0]
+    c.get(f"/p/{post_id}")
+    return c.post_json(f"/p/{post_id}/like", {"liked": liked})[0]
 
 
 def follow(who, handle, following=True):
     c = who.client()
-    c.get(f"/social/@{handle}")
-    return c.post_json(f"/social/@{handle}/follow", {"following": following})
+    c.get(f"/@{handle}")
+    return c.post_json(f"/@{handle}/follow", {"following": following})
 
 
 def mute(who, handle, raw=None, token=None, origin=BASE, page=None):
@@ -452,31 +452,31 @@ def mute(who, handle, raw=None, token=None, origin=BASE, page=None):
     the token from a page that carries one for everybody."""
     c = who.client() if who is not None else Client()
     c.origin = origin
-    c.get(page or f"/social/@{handle}")
+    c.get(page or f"/@{handle}")
     if not c.token:
-        c.get("/social/")
-    return c.post_json(f"/social/@{handle}/mute", raw if raw is not None else {}, token=token)
+        c.get("/")
+    return c.post_json(f"/@{handle}/mute", raw if raw is not None else {}, token=token)
 
 
 def unmute(who, handle, token=None, origin=BASE):
     c = who.client() if who is not None else Client()
     c.origin = origin
-    c.get(f"/social/@{handle}")
+    c.get(f"/@{handle}")
     if not c.token:
-        c.get("/social/")
-    return c.post_json(f"/social/@{handle}/unmute", {}, token=token)
+        c.get("/")
+    return c.post_json(f"/@{handle}/unmute", {}, token=token)
 
 
 def block(who, handle):
     c = who.client()
-    c.get("/social/")
-    return c.post_json(f"/social/@{handle}/block", {})[0]
+    c.get("/")
+    return c.post_json(f"/@{handle}/block", {})[0]
 
 
 def unblock(who, handle):
     c = who.client()
-    c.get("/social/")
-    return c.post_json(f"/social/@{handle}/unblock", {})[0]
+    c.get("/")
+    return c.post_json(f"/@{handle}/unblock", {})[0]
 
 
 def mutes_of(muter=None, muted=None):
@@ -1078,13 +1078,13 @@ with app.app_context():
             rec.append((statement, params))
     event.listen(db.engine, "before_cursor_execute", keep)
     calls = {}
-    with app.test_request_context("/social/"):
+    with app.test_request_context("/"):
         rec.clear()
         M.muted_ids(who)
         M.muted_authors(who.public_id)
         calls["ids"] = list(rec)
         out["same_read"] = len(rec) == 1
-    with app.test_request_context("/social/"):
+    with app.test_request_context("/"):
         rec.clear()
         M.muted_people(who)
         calls["people"] = list(rec)
@@ -1101,7 +1101,7 @@ with app.app_context():
         engine = db.engine
         event.listen(engine, "before_cursor_execute", count)
         with app.app_context():
-            page = app.test_client(use_cookies=False).get("/social/", headers={"Cookie": sys.argv[2], "X-Forwarded-For": "10.250.1.1"})
+            page = app.test_client(use_cookies=False).get("/", headers={"Cookie": sys.argv[2], "X-Forwarded-For": "10.250.1.1"})
         event.remove(engine, "before_cursor_execute", count)
         html = page.get_data(as_text=True)
         return {"status": page.status_code, "reads": len(seen), "mutes": sum(1 for s in seen if "social_mutes" in s),
@@ -1147,22 +1147,22 @@ with sync_playwright() as p:
             rows, inks = {}, {}
             for screen in ("phone", "desk"):
                 ctx, pg = browser_as(b, ann, screen=screen)
-                go(pg, "/social/@ben")
+                go(pg, "/@ben")
                 open_sheet(pg, "[data-person-menu]", "personSheet")
                 rows[(screen, "person")] = pg.evaluate(ACTS, "#personSheet")
-                go(pg, "/social/", wait=500)
+                go(pg, "/", wait=500)
                 to(pg, f'.post-card[data-post="{bp}"]', 120)
                 open_sheet(pg, f'.post-card[data-post="{bp}"] [data-post-menu]', "postSheet")
                 rows[(screen, "card")] = pg.evaluate(ACTS, "#postSheet")
                 inks[screen] = {r["name"]: ink_mid(pg, r["icon"]) for r in rows[(screen, "card")]}
                 pg.keyboard.press("Escape")
                 pg.wait_for_timeout(500)
-                go(pg, f"/social/p/{bp}")
+                go(pg, f"/p/{bp}")
                 open_sheet(pg, ".post-page .post-row .post-more", "postSheet")
                 rows[(screen, "page")] = pg.evaluate(ACTS, "#postSheet")
                 # Their drawing shown outside a post has its ⋯ on its own page:
                 # Home is posts only since the map's step 3.
-                go(pg, f"/social/b/{bs}")
+                go(pg, f"/b/{bs}")
                 open_sheet(pg, ".post-page .post-row .post-more", "postSheet")
                 rows[(screen, "drawing")] = pg.evaluate(ACTS, "#postSheet")
                 close_ctx(ctx, pg)
@@ -1209,10 +1209,10 @@ with sync_playwright() as p:
                   ok_lines and eye_ok, f"{lined[:2]}; ink middles {json.dumps(inks)}")
             mute(ann, "ben")
             ctx, pg = browser_as(b, ann)
-            go(pg, "/social/@ben")
+            go(pg, "/@ben")
             open_sheet(pg, "[data-person-menu]", "personSheet")
             mp = pg.evaluate(ACTS, "#personSheet")
-            go(pg, f"/social/p/{bp}")
+            go(pg, f"/p/{bp}")
             open_sheet(pg, ".post-page .post-row .post-more", "postSheet")
             mq = pg.evaluate(ACTS, "#postSheet")
             close_ctx(ctx, pg)
@@ -1225,7 +1225,7 @@ with sync_playwright() as p:
                   and um["muted"] == "true",
                   json.dumps([(r["name"], r["say"]) for r in (mp or [])[:1] + ([um] if um else [])]))
             ctx, pg = browser_as(b, ann)
-            go(pg, "/social/", wait=500)
+            go(pg, "/", wait=500)
             to(pg, f'.post-card[data-post="{ap}"]', 120)
             open_sheet(pg, f'.post-card[data-post="{ap}"] [data-post-menu]', "postSheet")
             own_card = [r["name"] for r in pg.evaluate(ACTS, "#postSheet")]
@@ -1233,7 +1233,7 @@ with sync_playwright() as p:
             # your posts, and on Likes other people's, whose ⋯ is Home's): no
             # ⋯ of yours, nothing that would mute you, and your own post's ⋯
             # there as on Home.
-            go(pg, "/social/@ann")
+            go(pg, "/@ann")
             own_page = pg.evaluate("() => ({ more: !!document.querySelector('[data-person-menu]'),"
                                    " self: document.documentElement.outerHTML.includes('Mute @ann') })")
             to(pg, f'[data-prof-list] .post-card[data-post="{ap}"]', 120)
@@ -1241,10 +1241,10 @@ with sync_playwright() as p:
             own_page["card"] = [r["name"] for r in pg.evaluate(ACTS, "#postSheet")]
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, None)
-            go(pg, "/social/@ben")
+            go(pg, "/@ben")
             open_sheet(pg, "[data-person-menu]", "personSheet")
             out_person = [r["name"] for r in pg.evaluate(ACTS, "#personSheet")]
-            go(pg, f"/social/p/{bp}")
+            go(pg, f"/p/{bp}")
             open_sheet(pg, ".post-page .post-row .post-more", "postSheet")
             out_post = [r["name"] for r in pg.evaluate(ACTS, "#postSheet")]
             close_ctx(ctx, pg)
@@ -1276,7 +1276,7 @@ with sync_playwright() as p:
             d1 = make_post(dan, "Section 2, Dan's first")
             d2 = make_post(dan, "Section 2, Dan's second")
             ctx, pg = browser_as(b, cal)
-            go(pg, "/social/", wait=500)
+            go(pg, "/", wait=500)
             before = pg.evaluate(FEED)
             to(pg, f'.post-card[data-post="{d2}"]', 120)
             open_sheet(pg, f'.post-card[data-post="{d2}"] [data-post-menu]', "postSheet")
@@ -1317,7 +1317,7 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
             unmute(cal, "dan")
             ctx, pg = browser_as(b, cal)
-            go(pg, "/social/", wait=500)
+            go(pg, "/", wait=500)
             to(pg, f'.post-card[data-post="{d2}"]', 120)
             opener = f'.post-card[data-post="{d2}"] [data-post-menu]'
             open_sheet(pg, opener, "postSheet")
@@ -1338,7 +1338,7 @@ with sync_playwright() as p:
                   f"kept {mutes_of('cal', 'dan')}; feed back {back_feed == before} (rooms {rooms});"
                   f" toast {st2 and (st2['words'], st2['undo'])}; focus {focus}")
             ctx, pg = browser_as(b, cal, screen="desk")
-            go(pg, "/social/", wait=500)
+            go(pg, "/", wait=500)
             to(pg, f'.post-card[data-post="{d1}"]', 160)
             open_sheet(pg, f'.post-card[data-post="{d1}"] [data-post-menu]', "postSheet")
             tap_mute(pg, "#postSheet [data-act=mute]", after=1300)
@@ -1370,7 +1370,7 @@ with sync_playwright() as p:
             for tag, scheme, reduced in (("light", "light", False), ("dark", "dark", False), ("reduced", "light", True)):
                 unmute(fay, "gil")
                 ctx, pg = browser_as(b, fay, scheme=scheme, reduced=reduced)
-                go(pg, "/social/", wait=600)
+                go(pg, "/", wait=600)
                 to(pg, f'.post-card[data-post="{gp}"]', 120)
                 open_sheet(pg, f'.post-card[data-post="{gp}"] [data-post-menu]', "postSheet")
                 fr = record(pg, CARD_GET, ["gil"], 1300, lambda: press(pg, "#postSheet [data-act=mute]"))
@@ -1415,11 +1415,11 @@ with sync_playwright() as p:
             jay_c, kip_c = jay.client(), kip.client()
 
             def theirs():
-                return [tok.sub("", jay_c.get(p)[1]) for p in ("/social/@jay", "/social/", "/social/activity")] + \
-                       [tok.sub("", kip_c.get("/social/@jay")[1])]
+                return [tok.sub("", jay_c.get(p)[1]) for p in ("/@jay", "/", "/activity")] + \
+                       [tok.sub("", kip_c.get("/@jay")[1])]
             seen_before = theirs()
             ctx, pg = browser_as(b, ida)
-            go(pg, "/social/@jay")
+            go(pg, "/@jay")
             more = pg.evaluate("() => { const r = document.querySelector('[data-person-menu]').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }")
             open_sheet(pg, "[data-person-menu]", "personSheet")
             fr = record(pg, LINE_GET, None, 1300, lambda: press(pg, "#personSheet [data-safety=mute]"))
@@ -1443,21 +1443,21 @@ with sync_playwright() as p:
                   " view of Jay's page, are the same before the mute and after it",
                   seen_before == seen_after and "You muted" not in seen_after[0],
                   f"same: {[x == y for x, y in zip(seen_before, seen_after)]}")
-            go(pg, "/social/@jay", wait=1200)
+            go(pg, "/@jay", wait=1200)
             line2 = pg.evaluate(LINE)
-            go(pg, "/social/@jay/gallery", wait=600)
+            go(pg, "/@jay/gallery", wait=600)
             listed = pg.evaluate("(id) => !!document.querySelector('[data-prof-list] .gal-tile[data-drawing=\"' + id + '\"]')", js)
-            go(pg, "/social/@jay", wait=600)
+            go(pg, "/@jay", wait=600)
             open_sheet(pg, "[data-person-menu]", "personSheet")
             acts = pg.evaluate(ACTS, "#personSheet")
             pg.keyboard.press("Escape")
             pg.wait_for_timeout(500)
             c = ida.client()
-            pages = {p: c.get(p)[0] for p in (f"/social/p/{jp1}", f"/social/b/{js}", f"/s/{js}")}
+            pages = {p: c.get(p)[0] for p in (f"/p/{jp1}", f"/b/{js}", f"/s/{js}")}
             # NO MORE FROM ON A POST'S PAGE, muted or not (the Calm Post Page, Nov
             # 20): his other post is not offered there. Until then this row asked
             # that More from kept him; what you go to still stays, on his page.
-            his_page = c.get(f"/social/p/{jp1}")[1]
+            his_page = c.get(f"/p/{jp1}")[1]
             more_from = jp2 in his_page or "More from" in his_page or 'class="more-from"' in his_page
             payload = c.get_json(f"/api/skribls/{js}")[0]
             check("loaded muted, their page says so and their ⋯ says Unmute @jay first; what you go to stays: Jay's"
@@ -1481,13 +1481,13 @@ with sync_playwright() as p:
                   and acts3 and acts3[0]["name"] == "Mute @jay",
                   json.dumps({"shut": shut, "gone": gone, "toast": st3 and st3["words"], "row": acts3 and acts3[0]["name"]}))
             ctx, pg = browser_as(b, ida, reduced=True)
-            go(pg, "/social/@jay")
+            go(pg, "/@jay")
             open_sheet(pg, "[data-person-menu]", "personSheet")
             frr = record(pg, LINE_GET, None, 1300, lambda: press(pg, "#personSheet [data-safety=mute]"))
             rr, rt = judge_room(frr, True), judge_toast(frr, True)
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, ida, screen="desk")
-            go(pg, "/social/@jay")
+            go(pg, "/@jay")
             dl = pg.evaluate(LINE)
             close_ctx(ctx, pg)
             unmute(ida, "jay")
@@ -1506,7 +1506,7 @@ with sync_playwright() as p:
             mp = make_post(mox, "Section 5, Mox's")
             follow(lee, "mox")
             ctx, pg = browser_as(b, lee)
-            go(pg, "/social/@mox")
+            go(pg, "/@mox")
             open_sheet(pg, "[data-person-menu]", "personSheet")
             tap_mute(pg, "#personSheet [data-safety=mute]", after=1300)
             st = pg.evaluate(TOAST)
@@ -1518,7 +1518,7 @@ with sync_playwright() as p:
                   and follows_of("lee", "mox") == [(None,)] and btn == [True, "Following Mox Orr"]
                   and mutes_of("lee", "mox") == [("lee", "mox")],
                   json.dumps({"toast": st and st["words"], "follow": follows_of("lee", "mox"), "button": btn}))
-            st_m, own = mox.client().get("/social/@mox")
+            st_m, own = mox.client().get("/@mox")
             m = re.search(r"data-follow-counts>(.*?)</p>", own, re.S)
             said = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", m.group(1))).strip() if m else None
             lst = re.search(r'data-list="followers"[^>]*>(.*?)</ul>', own, re.S)
@@ -1526,10 +1526,10 @@ with sync_playwright() as p:
             check("nothing changes on Mox's side: his own page still says “1 follower”, and his list of who follows him"
                   " names Lee", st_m == 200 and said == "1 follower" and listed == ["@lee"], f"{said!r}; listed {listed}")
             c = lee.client()
-            c.get("/social/")
-            _, f1 = c.get_json("/social/feed?show=following")
+            c.get("/")
+            _, f1 = c.get_json("/home/more?show=following")
             unmute(lee, "mox")
-            _, f2 = c.get_json("/social/feed?show=following")
+            _, f2 = c.get_json("/home/more?show=following")
             check("Mox's posts stay out of Home's Following too, while he is muted; unmuted, they are back",
                   isinstance(f1, dict) and mp not in f1.get("html", "") and isinstance(f2, dict) and mp in f2.get("html", ""),
                   f"muted: in Following {isinstance(f1, dict) and mp in f1.get('html', '')}; unmuted:"
@@ -1561,8 +1561,8 @@ with sync_playwright() as p:
 
             def walk(c, show):
                 """Home's `show`, walked page after page with Load more: [(handle, key)] and each page's size."""
-                c.get("/social/")
-                _, j = c.get_json(f"/social/feed?show={show}")
+                c.get("/")
+                _, j = c.get_json(f"/home/more?show={show}")
                 seen, sizes = [], []
                 while isinstance(j, dict):
                     got = [(h, "p:" + pid) for pid, h in card.findall(j.get("html", ""))]
@@ -1570,7 +1570,7 @@ with sync_playwright() as p:
                     sizes.append(len(got))
                     if not j.get("next") or len(sizes) > 30:
                         break
-                    _, j = c.get_json("/social/feed?before=" + urllib.parse.quote(j["next"]))
+                    _, j = c.get_json("/home/more?before=" + urllib.parse.quote(j["next"]))
                 return seen, sizes
             n_all, n_sizes = walk(nat.client(), "everyone")
             q_all, _ = walk(qin.client(), "everyone")
@@ -1598,16 +1598,16 @@ with sync_playwright() as p:
                 """The Gallery walked with Load more: [(handle, post or drawing)] and each page's size (every
                 skribl since Nov 14: a drawing shown outside a post is a tile too)."""
                 qs = f"show={show}&sort={sort}" + ("&q=" + urllib.parse.quote(q) if q else "")
-                c.get("/social/explore")
-                _, j = c.get_json("/social/explore/more?" + qs)
+                c.get("/explore")
+                _, j = c.get_json("/explore/more?" + qs)
                 seen, sizes = [], []
                 while isinstance(j, dict):
-                    got = re.findall(r'<a class="gal-tile" href="/social/[pb]/([^"]+)"[^>]*data-handle="([^"]+)"', j.get("html", ""))
+                    got = re.findall(r'<a class="gal-tile" href="/[pb]/([^"]+)"[^>]*data-handle="([^"]+)"', j.get("html", ""))
                     seen += [(h, pid) for pid, h in got]
                     sizes.append(len(got))
                     if not j.get("next") or len(sizes) > 30:
                         break
-                    _, j = c.get_json("/social/explore/more?" + qs + "&before=" + urllib.parse.quote(j["next"]))
+                    _, j = c.get_json("/explore/more?" + qs + "&before=" + urllib.parse.quote(j["next"]))
                 return seen, sizes
             for i in range(3):      # past a page of the Gallery's 24 for Nat, with this section alone
                 make_post(pia, f"Section 6, Pia's more {i}", seed=50 + i, art=True)
@@ -1641,14 +1641,14 @@ with sync_playwright() as p:
                   json.dumps({q or "new": [len(set(o_draws) & set(a[1])), len(set(o_draws) & set(b_[1]))]
                               for q, (a, b_) in got.items()}))
             st, mine = listing(nc, "&visibility=public&user_id=" + urllib.parse.quote(public_id("ozz")))
-            pages = {p: nc.get(p)[0] for p in ("/social/@ozz", f"/social/p/{o_posts[0]}", f"/social/b/{o_draws[0]}",
+            pages = {p: nc.get(p)[0] for p in ("/@ozz", f"/p/{o_posts[0]}", f"/b/{o_draws[0]}",
                                                f"/s/{o_draws[0]}")}
             # His first post's page offers nothing else of his (no More from since
             # the Calm Post Page, Nov 20: until then his three newest stood there,
             # his last post and both drawings, kept through the mute).
-            more_page = nc.get(f"/social/p/{o_posts[0]}")[1]
+            more_page = nc.get(f"/p/{o_posts[0]}")[1]
             more_from = ("More from" in more_page
-                         or any(f"/social/{k}/{x}" in more_page for k, x in (("p", o_posts[2]), ("b", o_draws[0]), ("b", o_draws[1]))))
+                         or any(f"/{k}/{x}" in more_page for k, x in (("p", o_posts[2]), ("b", o_draws[0]), ("b", o_draws[1]))))
             pay = nc.get_json(f"/api/skribls/{o_draws[0]}")[0]
             check("what you go to stays open, a mute hides no page: their page's listing (narrowed to them) holds their"
                   " drawings; their page answers, and their post's page (with no More from: nothing else of theirs on"
@@ -1681,21 +1681,21 @@ with sync_playwright() as p:
             c3 = say_on(sam, snail, "Slow and steady.")
             mute(rae, "sam")
             ctx, pg = browser_as(b, rae)
-            go(pg, f"/social/p/{cat}", wait=600)
+            go(pg, f"/p/{cat}", wait=600)
             to(pg, "#comments", 60)
             folds = {f["id"]: f for f in pg.evaluate(FOLDS)}
             count = pg.evaluate("() => (document.querySelector('[data-cm-count]') || {}).textContent")
             # Bluesky's way (the comment thread): Sam's reply is the first under Rae's comment, so it folds in the
             # conversation followed down under it, and in the list on her comment's own page; Tia's reply to Sam's
             # comment is on his comment's own (open to her: a mute hides no page).
-            go(pg, f"/social/c/{c1}", wait=600)
+            go(pg, f"/c/{c1}", wait=600)
             to(pg, "#comments", 60)
             on_page = {f["id"]: f for f in pg.evaluate(FOLDS)}
-            go(pg, f"/social/c/{c2}", wait=600)
+            go(pg, f"/c/{c2}", wait=600)
             under = pg.evaluate(SHOWN, f"c-{a3}")
-            go(pg, f"/social/p/{snail}", wait=600)
+            go(pg, f"/p/{snail}", wait=600)
             own = {f["id"]: f for f in pg.evaluate(FOLDS)}
-            go(pg, "/social/", wait=500)
+            go(pg, "/", wait=500)
             home_count = pg.evaluate("(id) => { const a = document.querySelector('.post-card[data-post=\"' + id + '\"] .post-count'); return a ? a.getAttribute('aria-label') : null; }", cat)
             fa, fc = on_page.get(f"c-{a1}"), folds.get(f"c-{c2}")
             check("on a post you read, their comment is one quiet line in its place, “Someone you muted said something."
@@ -1724,13 +1724,13 @@ with sync_playwright() as p:
                   under and not under["quiet"] and under["painted"] and fc and fc["more"] == "1" and count == "5"
                   and home_count == "5 comments",
                   f"Tia's reply {under}; their comment's {fc and fc['more']!r}; count {count!r}; Home's card {home_count!r}")
-            go(pg, f"/social/c/{c1}", wait=600)
+            go(pg, f"/c/{c1}", wait=600)
             to(pg, f"#c-{a1}", 300)
             fr = record(pg, SHOW_GET, [f"c-{a1}"], 900, lambda: press(pg, f"#c-{a1} [data-cm-show]"))
             shown_j = judge_show(fr, False)
             pg.wait_for_timeout(300)
             after = pg.evaluate(SHOWN, f"c-{a1}")
-            go(pg, f"/social/c/{c1}", wait=600)
+            go(pg, f"/c/{c1}", wait=600)
             again = pg.evaluate(SHOWN, f"c-{a1}")
             close_ctx(ctx, pg)
             check("Show opens it for this visit, read on every frame: its room opens (no frame more than 30% of the way,"
@@ -1741,7 +1741,7 @@ with sync_playwright() as p:
                   and after["words"] == "Ha, I counted too." and again and again["quiet"],
                   json.dumps({"show": shown_j, "after": after, "reloaded": again}))
             ctx, pg = browser_as(b, rae, reduced=True)
-            go(pg, f"/social/c/{c1}", wait=600)
+            go(pg, f"/c/{c1}", wait=600)
             to(pg, f"#c-{a1}", 300)
             frr = record(pg, SHOW_GET, [f"c-{a1}"], 900, lambda: press(pg, f"#c-{a1} [data-cm-show]"))
             close_ctx(ctx, pg)
@@ -1753,7 +1753,7 @@ with sync_playwright() as p:
             for i in range(20):
                 say_on(tia, long, f"Newer {i}")
             ctx, pg = browser_as(b, rae)
-            go(pg, f"/social/p/{long}", wait=600)
+            go(pg, f"/p/{long}", wait=600)
             first = pg.evaluate("(id) => !!document.getElementById(id)", f"c-{old}")
             press(pg, "[data-cm-next]")
             pg.wait_for_function("(id) => !!document.getElementById(id)", arg=f"c-{old}", timeout=10000)
@@ -1787,14 +1787,14 @@ with sync_playwright() as p:
             mute(uma, "vic")
             db_write("update social_people set activity_seen_at = null where handle_key = 'uma'")
             ctx, pg = browser_as(b, uma)
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             quiet = [r for s in pg.evaluate(ROWS) for r in s["rows"]]
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             say_on(vic, up, "Vic again, while muted.")
-            go(pg, "/social/")
+            go(pg, "/")
             dark_dot = pg.evaluate(DOT, ".top-bell")
             say_on(wes, up, "Wes says something.")
-            go(pg, "/social/")
+            go(pg, "/")
             lit = pg.evaluate(DOT, ".top-bell")
             check("Activity leaves out everything of somebody you muted: their comment on your post, their answer to you,"
                   " their like and their follow; a group they were in says the rest (“Wes liked your post”)",
@@ -1804,7 +1804,7 @@ with sync_playwright() as p:
                   " comment still lights it",
                   dark_dot is False and lit is True, f"after Vic's: {dark_dot}; after Wes's: {lit}")
             unmute(uma, "vic")
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             back_rows = [r for s in pg.evaluate(ROWS) for r in s["rows"]]
             close_ctx(ctx, pg)
             want = ["Vic said something on your post", "Vic replied to your comment", "Vic followed you"]
@@ -1829,17 +1829,17 @@ with sync_playwright() as p:
             follow(yan, "xia")
             mute(xia, "yan")
             ctx, pg = browser_as(b, xia)
-            go(pg, "/social/", wait=500)
+            go(pg, "/", wait=500)
             card = pg.evaluate("(id) => { const c = document.querySelector('.post-card[data-post=\"' + id + '\"]'); if (!c) return null;"
                                " const n = c.querySelector('.lk-n'); return { likes: n ? n.textContent.trim() : '0',"
                                " comments: c.querySelector('.post-count').getAttribute('aria-label') }; }", zp)
-            go(pg, f"/social/p/{zp}", wait=600)
+            go(pg, f"/p/{zp}", wait=600)
             page = pg.evaluate("() => { const n = document.querySelector('.post-page .post-row .lk-n');"
                                " return { likes: n ? n.textContent.trim() : '0', comments: (document.querySelector('[data-cm-count]') || {}).textContent,"
                                " folded: document.querySelectorAll('.cm.is-quiet').length }; }")
-            go(pg, f"/social/p/{xp}", wait=600)
+            go(pg, f"/p/{xp}", wait=600)
             by = pg.evaluate("() => { const a = document.querySelector('[data-like-by]'); return a ? a.textContent.replace(/\\s+/g, ' ').trim() : null; }")
-            go(pg, "/social/@xia")
+            go(pg, "/@xia")
             fby = pg.evaluate("() => { const a = document.querySelector('[data-follow-counts]'); return a ? a.textContent.replace(/\\s+/g, ' ').trim() : null; }")
             # A count that is not there (nobody counted) reads as this row's red.
             if pg.locator("[data-follows-open=followers]").count():
@@ -1871,7 +1871,7 @@ with sync_playwright() as p:
             time.sleep(0.05)
             mute(abe, "cyd")
             ctx, pg = browser_as(b, abe)
-            go(pg, "/social/you")
+            go(pg, "/you")
             s1 = pg.evaluate(SETTINGS)
             check("Settings has Muted just above Blocked, “You see less of them. They aren’t told, and nothing changes for"
                   " them.”, the people you muted newest first in the Blocked panel's own rows: face, name, @handle and"
@@ -1880,10 +1880,10 @@ with sync_playwright() as p:
                   and s1["sub"] == "You see less of them. They aren’t told, and nothing changes for them."
                   and [(r["name"], r["handle"]) for r in s1["rows"]] == [("Cyd Ford", "@cyd"), ("Bea Earl", "@bea")]
                   and all(r["face"] and r["btn"] == "Unmute" and r["h"] >= 44 and all(r["lands"]) for r in s1["rows"])
-                  and s1["rows"][0]["label"] == "Unmute @cyd" and s1["rows"][0]["form"] == "/social/@cyd/unmute",
+                  and s1["rows"][0]["label"] == "Unmute @cyd" and s1["rows"][0]["form"] == "/@cyd/unmute",
                   json.dumps(s1))
             dctx, dpg = browser_as(b, dov)
-            go(dpg, "/social/you")
+            go(dpg, "/you")
             s0 = dpg.evaluate(SETTINGS)
             close_ctx(dctx, dpg)
             check("with nobody muted it says so in its own words: “Nobody. If you mute someone, they’re listed here, and"
@@ -1902,10 +1902,10 @@ with sync_playwright() as p:
                   and [r["handle"] for r in s2["rows"]] == ["@bea"],
                   f"{url}; note {s2.get('note')!r}; rows {[r['handle'] for r in s2.get('rows', [])]}; kept {mutes_of('abe')}")
             block(abe, "bea")
-            go(pg, "/social/you")
+            go(pg, "/you")
             s3 = pg.evaluate(SETTINGS)
             unblock(abe, "bea")
-            go(pg, "/social/you")
+            go(pg, "/you")
             s4 = pg.evaluate(SETTINGS)
             close_ctx(ctx, pg)
             check("somebody muted and then blocked is listed under Blocked alone; unblocked, they are under Muted again,"
@@ -1937,12 +1937,12 @@ with sync_playwright() as p:
                   and s3 == 403 and j3.get("error") == "stale" and u1 == 401 and u2 == 403 and mutes_of("eli") == [],
                   f"{s1} {j1}; {s2} {j2}; {s3} {j3}; unmute {u1} {u2}; kept {mutes_of('eli')}")
             s4, j4 = mute(eli, "eli")
-            s5, j5 = mute(eli, "nobody_here", page="/social/")
+            s5, j5 = mute(eli, "nobody_here", page="/")
             block(gus, "eli")
-            s6, j6 = mute(eli, "gus", page="/social/")
-            s7, j7 = mute(gus, "eli", page="/social/")
+            s6, j6 = mute(eli, "gus", page="/")
+            s7, j7 = mute(gus, "eli", page="/")
             db_write("update social_people set taken_down_at = datetime('now') where handle_key = 'ivo'")
-            s8, j8 = mute(eli, "ivo", page="/social/")
+            s8, j8 = mute(eli, "ivo", page="/")
             db_write("update social_people set taken_down_at = null where handle_key = 'ivo'")
             check("yourself, nobody by that name, a block either way, somebody taken down: “gone” (404), nothing kept",
                   all(st == 404 and isinstance(j, dict) and j.get("error") == "gone"
@@ -1950,14 +1950,14 @@ with sync_playwright() as p:
                   and mutes_of("eli") == [] and mutes_of("gus") == [],
                   f"self {s4}; nobody {s5}; blocked {s6}/{s7}; taken down {s8}; kept {mutes_of('eli') + mutes_of('gus')}")
             c = fox.client()
-            c.get("/social/@hap")
-            got = [c.post_json(f"/social/@hap/{'mute' if i % 2 == 0 else 'unmute'}", {})[0] for i in range(61)]
+            c.get("/@hap")
+            got = [c.post_json(f"/@hap/{'mute' if i % 2 == 0 else 'unmute'}", {})[0] for i in range(61)]
             check("the limit: sixty mutes and unmutes an hour a person, the sixty-first refused (429), and the last kept is"
                   " the sixtieth's (an unmute)",
                   got[:60] == [200] * 60 and got[60] == 429 and mutes_of("fox", "hap") == [],
                   f"{got.count(200)} kept, then {got[60:]}; rows {mutes_of('fox', 'hap')}")
             ctx, pg = browser_as(b, hap)
-            go(pg, "/social/@ivo")
+            go(pg, "/@ivo")
             open_sheet(pg, "[data-person-menu]", "personSheet")
             block(ivo, "hap")
             tap_mute(pg, "#personSheet [data-safety=mute]", after=1400)
@@ -1984,7 +1984,7 @@ with sync_playwright() as p:
             # (.mu-act) that Quiet this post and Hide from my post wear too.
             marks = ("data-muted", "data-mute-toasts", "mutes.js", "Mute @", "data-mute-line")
             nobody = Client()
-            out = {p: [m for m in marks if m in nobody.get(p)[1]] for p in ("/social/", "/social/@kai", f"/social/p/{kp}")}
+            out = {p: [m for m in marks if m in nobody.get(p)[1]] for p in ("/", "/@kai", f"/p/{kp}")}
             check("signed out there is no mute anywhere: no row, no toast, no script, on somebody's page, a post's page"
                   " and Home", not any(out.values()), json.dumps(out))
             c = jon.client()
@@ -1992,13 +1992,13 @@ with sync_playwright() as p:
             # since the map's step 4 its tabs hold Home's cards (on Likes,
             # other people's posts), so the cards' ⋯, its toast and its
             # script are there, as on Home.
-            own_text = c.get("/social/@jon")[1]
+            own_text = c.get("/@jon")[1]
             own = [m for m in ("Mute @jon", "data-mute-line", "data-person-menu") if m in own_text]
             own_cards = [m for m in ("data-mute-toasts", "mutes.js") if m in own_text]
             block(jon, "kai")
-            blocked = [m for m in marks if m in c.get("/social/@kai")[1]]
+            blocked = [m for m in marks if m in c.get("/@kai")[1]]
             unblock(jon, "kai")
-            home = [m for m in ("data-mute-toasts", "mutes.js") if m in c.get("/social/")[1]]
+            home = [m for m in ("data-mute-toasts", "mutes.js") if m in c.get("/")[1]]
             check("your own page mutes nobody of itself (no Mute @you, no line, no ⋯ of yours; its cards' ⋯ and toast are"
                   " Home's), and the page of somebody you blocked has none of it (Unblock is there); signed in, Home"
                   " carries the toast and its script",
@@ -2188,25 +2188,25 @@ with sync_playwright() as p:
                     unmute(ada, "bix")
                     unmute(ada, "cob")
                     ctx, pg = browser_as(b, ada, screen=screen, scheme=scheme)
-                    go(pg, "/social/", wait=500)
+                    go(pg, "/", wait=500)
                     to(pg, f'.post-card[data-post="{bxp}"]', 120)
                     open_sheet(pg, f'.post-card[data-post="{bxp}"] [data-post-menu]', "postSheet")
                     look(pg, tag, "a post's ⋯", NEW_ROW, "#postSheet", [".mu-act"])
                     tap_mute(pg, "#postSheet [data-act=mute]", after=1300)
                     look(pg, tag, "the toast", NEW_TOAST, None, [".mu-undo"])
-                    go(pg, "/social/@bix", wait=600)
+                    go(pg, "/@bix", wait=600)
                     look(pg, tag, "their page, muted", NEW_LINE, None, [".mu-unmute"])
                     open_sheet(pg, "[data-person-menu]", "personSheet")
                     look(pg, tag, "their ⋯, Unmute", NEW_ROW, "#personSheet", [".mu-act"])
                     pg.keyboard.press("Escape")
                     pg.wait_for_timeout(500)
-                    go(pg, f"/social/c/{dc}", wait=600)          # Bix's reply, in the list on Ada's comment's page
+                    go(pg, f"/c/{dc}", wait=600)          # Bix's reply, in the list on Ada's comment's page
                     to(pg, "#comments", 60)
                     look(pg, tag, "the fold", NEW_FOLD, None, [".cm-fold-line"])
-                    go(pg, "/social/you")
+                    go(pg, "/you")
                     to(pg, "#mutedTitle", 100)
                     look(pg, tag, "Settings, Muted", NEW_SET, None, [".mu-list .btn"])
-                    go(pg, "/social/@cob", wait=600)
+                    go(pg, "/@cob", wait=600)
                     open_sheet(pg, "[data-person-menu]", "personSheet")
                     look(pg, tag, "their ⋯, Mute", NEW_ROW, "#personSheet", [".mu-act"])
                     tap_mute(pg, "#personSheet [data-safety=mute]", after=1300)
@@ -2214,7 +2214,7 @@ with sync_playwright() as p:
                     tap_mute(pg, "[data-mute-undo]", path_end="/unmute", after=1000)
                     look(pg, tag, "the Unmuted toast", NEW_TOAST)
                     db_write("update social_people set activity_seen_at = null where handle_key = 'ada'")
-                    go(pg, "/social/activity", wait=500)
+                    go(pg, "/activity", wait=500)
                     look(pg, tag, "Activity, quiet", [])
                     close_ctx(ctx, pg)
             unmute(ada, "bix")
@@ -2261,8 +2261,8 @@ with sync_playwright() as p:
             gp = make_post(gus, "Section 16, a post")
             ctx, pg = browser_as(b, gus)
             seen16 = {}
-            for path in ("/social/", f"/social/p/{gp}", f"/social/p/{gp}/draw-backs", "/social/activity", "/social/explore",
-                         "/social/search", "/social/you", "/social/@gus"):
+            for path in ("/", f"/p/{gp}", f"/p/{gp}/draw-backs", "/activity", "/explore",
+                         "/search", "/you", "/@gus"):
                 go(pg, path, wait=500)
                 seen16[path] = pg.evaluate("""() => ({ boxes: document.querySelectorAll('[data-site-toasts]').length,
                   toasts: document.querySelectorAll('.mu-toast').length, api: !!window.SocialToast,
@@ -2270,7 +2270,7 @@ with sync_playwright() as p:
             one = all(v == {"boxes": 1, "toasts": 1, "api": True, "mutes": v["mutes"]} for v in seen16.values())
             without = [k for k, v in seen16.items() if not v["mutes"]]
             rose = {}
-            for path in (f"/social/p/{gp}/draw-backs", "/social/activity", "/social/explore"):
+            for path in (f"/p/{gp}/draw-backs", "/activity", "/explore"):
                 go(pg, path, wait=500)
                 pg.evaluate("() => { window.__undone = 0; SocialToast.rise('Section 16, a toast', { undo: () => { window.__undone = 1; } }); }")
                 pg.wait_for_timeout(700)

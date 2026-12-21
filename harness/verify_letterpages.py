@@ -102,7 +102,7 @@ def follow_both(a, b):
 
 def send(frm, body):
     c, h = frm
-    r = c.post("/social/letters", data=json.dumps(body), content_type="application/json", headers=h)
+    r = c.post("/letters", data=json.dumps(body), content_type="application/json", headers=h)
     return (r.get_json(silent=True) or {}).get("letter")
 
 
@@ -215,7 +215,7 @@ mark(with_kip, opened_at=utcnow())
 with app.app_context():
     db.session.add(Block(blocker_id=ana_id, blocked_id=kip_id))
     db.session.commit()
-st, html = page(ANA, "/social/letters")
+st, html = page(ANA, "/letters")
 shown = ROW.findall(html)
 want = list(reversed(with_mira + with_theo[:30]))
 check("EVERY SHEET IN REACH: Ana's 60 with Mira, then 150 with Theo (the newest 120 deleted from her side), then"
@@ -230,7 +230,7 @@ print("\n2 — A WRITTEN-BACK SHEET IS ONE ROW")
 first = send(THEO, {"to": "ana", "payload": PAD})
 second = send(ANA, {"written_on": first, "payload": BACK})
 third = send(THEO, {"written_on": second, "payload": BACK})
-st, html = page(ANA, "/social/letters")
+st, html = page(ANA, "/letters")
 shown = ROW.findall(html)
 check("A WRITTEN-BACK SHEET IS ONE ROW: a letter written back on twice shows once, as its newest, first; the two"
       " inside it take no place (91 rows: the 90 and the sheet)",
@@ -243,13 +243,13 @@ mark([x for x in (first, third) if x], opened_at=utcnow())   # opened, so the do
 print("\n3 — A PAGE AT A TIME, ON LETTERS")
 more_mira = many(M, A, 39)
 mark(more_mira, opened_at=utcnow())
-st, html = page(ANA, "/social/letters")
+st, html = page(ANA, "/letters")
 first_page = ROW.findall(html)
 nxt = (NEXT.search(html) or [None, None])[1]
 gone_between = first_page[50] if len(first_page) > 50 else None   # a page too short reads red below, not a crash
 if gone_between:
     mark([gone_between], recipient_deleted_at=utcnow(), sender_deleted_at=utcnow())   # gone between the two pages
-st2, frag, nxt2 = more(ANA, "/social/letters/more?before=" + (nxt or ""))
+st2, frag, nxt2 = more(ANA, "/letters/more?before=" + (nxt or ""))
 second_page = ROW.findall(frag)
 want_all = [third] + list(reversed(more_mira)) + list(reversed(with_mira + with_theo[:30]))
 check("A PAGE AT A TIME: 130 sheets, Letters shows 100 and Load more; its next page holds the other 30, none twice"
@@ -264,10 +264,10 @@ print("\n4 — THE TWO OF YOU, A PAGE AT A TIME")
 long = many(T, A, 100) + many(A, T, 100)
 mark(long, opened_at=utcnow())
 with counting() as n:
-    st, html = page(ANA, "/social/letters/@theo")
+    st, html = page(ANA, "/letters/@theo")
 sheets = SHEET.findall(html)
 loaded_first = n[0]
-got, pages, most = walk(ANA, "/social/letters/@theo", "/social/letters/@theo/more", SHEET)
+got, pages, most = walk(ANA, "/letters/@theo", "/letters/@theo/more", SHEET)
 want = [x for x in [third] + list(reversed(long)) + list(reversed(with_theo[:30])) if x != gone_between]
 # A page reads one sheet more than it shows, and each drawing's own check
 # (readable(), the letter's visibility) reads its letter: about two a sheet.

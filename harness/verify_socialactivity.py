@@ -316,7 +316,7 @@ def member(b, handle, name):
     """Somebody who joined through an invite (the first through the first
     invite code), signed in, in a browser of their own."""
     p = Person(b)
-    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    link = (BASE + "/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
     pg = p.pg
     pg.goto(link)
     pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
@@ -359,14 +359,14 @@ LIBRARY_DELETE = """async (id) => {
 def make_post(who, words, seed=0):
     """A post as Home's composer sends one: its public id, or None."""
     c = who.client()
-    c.get("/social/")
-    st, j = c.post_json("/social/posts", {"words": words, "payload": drawing(seed=seed)})
+    c.get("/")
+    st, j = c.post_json("/posts", {"words": words, "payload": drawing(seed=seed)})
     return j.get("post") if st == 200 and isinstance(j, dict) else None
 
 
 def make_drawing(who, title, seed=0, vis="public"):
     """A drawing from the Pad (shown in the gallery when public): its skribl's public id, or None."""
-    who.pg.goto(BASE + "/social/")
+    who.pg.goto(BASE + "/")
     st, sid = who.pg.evaluate(PAD, [title, vis, seed])
     return sid if st == 201 else None
 
@@ -386,26 +386,26 @@ def comment(who, on, words, answer_to=None, payload=None):
     (("p", id)) or a drawing (("s", id)): its public id, or None."""
     c = who.client()
     kind, oid = on
-    c.get(f"/social/{kind if kind == 'p' else 'b'}/{oid}")
+    c.get(f"/{kind if kind == 'p' else 'b'}/{oid}")
     body = {"words": words}
     if answer_to:
         body["answer_to"] = answer_to
     if payload is not None:
         body["payload"] = payload
-    st, j = c.post_json(f"/social/{kind if kind == 'p' else 'b'}/{oid}/comments", body)
+    st, j = c.post_json(f"/{kind if kind == 'p' else 'b'}/{oid}/comments", body)
     return j.get("comment") if st == 200 and isinstance(j, dict) else None
 
 
 def delete_comment(who, cid):
     c = who.client()
-    c.get("/social/")
-    return c.post_json(f"/social/c/{cid}/delete", {})[0]
+    c.get("/")
+    return c.post_json(f"/c/{cid}/delete", {})[0]
 
 
 def block(who, handle):
     c = who.client()
-    c.get("/social/")
-    return c.post_json(f"/social/@{handle}/block", {})[0]
+    c.get("/")
+    return c.post_json(f"/@{handle}/block", {})[0]
 
 
 def skribl_of(post):
@@ -699,28 +699,28 @@ with sync_playwright() as p:
             post = make_post(ann, "Section 1, a quiet snail", seed=11)
             got = {}
             ctx, pg = browser_as(b, ann)
-            for page, path in (("home", "/social/"), ("explore", "/social/explore")):
+            for page, path in (("home", "/"), ("explore", "/explore")):
                 go(pg, path)
                 got[page] = {"bell": pg.evaluate(BELL, ".top-bell"), "bar": pg.evaluate(PLACES)}
-            go(pg, f"/social/p/{post}")
+            go(pg, f"/p/{post}")
             got["post"] = pg.evaluate(BELL, ".top-bell")
-            go(pg, "/social/@ann")
+            go(pg, "/@ann")
             got["profile"] = pg.evaluate(BELL, ".top-bell")
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             got["activity bar"] = pg.evaluate("() => [...document.querySelectorAll('nav.nav [aria-current]')].filter(e => e.getClientRects().length).length")
             close_ctx(ctx, pg)
             nctx, npg = browser_as(b, None)
-            go(npg, "/social/explore")
+            go(npg, "/explore")
             signed_out = {"bell": npg.evaluate(BELL, ".top-bell"),
                           "signin": npg.evaluate("() => { const a = document.querySelector('.top-signin'); if (!a) return null;"
                                                  " const r = a.getBoundingClientRect(), t = document.querySelector('body > .top').getBoundingClientRect();"
                                                  " return { right: Math.round(innerWidth - r.right), mid: Math.round((r.top + r.height / 2 - (t.top + t.height / 2)) * 10) / 10 }; }")}
             close_ctx(nctx, npg)
             dctx, dpg = browser_as(b, ann, screen="desk")
-            go(dpg, "/social/")
+            go(dpg, "/")
             desk = {"rail": dpg.evaluate(PLACES), "act": dpg.evaluate(BELL, "nav.nav .tab-activity"),
                     "top": dpg.evaluate(BELL, ".top-bell")}
-            go(dpg, "/social/activity")
+            go(dpg, "/activity")
             desk["lit"] = dpg.evaluate(BELL, "nav.nav .tab-activity")
             desk["current"] = dpg.evaluate("() => [...document.querySelectorAll('nav.nav [aria-current]')].map(e => e.className)")
             close_ctx(dctx, dpg)
@@ -729,7 +729,7 @@ with sync_playwright() as p:
                   " signed out: a 44px link to Activity, painted, drawn in our pen (not filled), named Activity, on the"
                   " top's middle; the bar keeps its five places (Home, Gallery, Make, Search, You)",
                   all(x and x["w"] >= 44 and x["h"] >= 44 and x["hit"] and x["pen"] and not x["filled"]
-                      and x["href"] == "/social/activity" and x["label"] == "Activity" and x["right"] <= 16
+                      and x["href"] == "/activity" and x["label"] == "Activity" and x["right"] <= 16
                       and abs(x["mid"]) <= 1 for x in bells)
                   and signed_out["signin"] and signed_out["signin"]["right"] <= 16 and abs(signed_out["signin"]["mid"]) <= 1
                   and got["home"]["bar"] == ["Home", "Gallery", "Make", "Search", "You"]
@@ -745,7 +745,7 @@ with sync_playwright() as p:
                   desk["rail"] == ["brand", "Home", "Gallery", "BloobToob", "Search", "Activity", "Letters", "Make", "How it works",
                                    "Settings", "You"] and desk["act"]
                   and desk["act"]["pen"] and not desk["act"]["filled"] and desk["act"]["h"] >= 52
-                  and desk["act"]["href"] == "/social/activity" and desk["act"]["hit"] and desk["top"] is None,
+                  and desk["act"]["href"] == "/activity" and desk["act"]["hit"] and desk["top"] is None,
                   f"rail {desk['rail']}; Activity {desk['act']}; top {desk['top']}")
             check("on Activity's own page its place is lit on a desk (the bell filled and standing in its ring, no line under"
                   " its name, the page you are on), a phone's bar marks no place, and with nothing new there is no dot anywhere",
@@ -767,12 +767,12 @@ with sync_playwright() as p:
             seen = {}
             for scheme in ("light", "dark"):
                 ctx, pg = browser_as(b, bea, scheme=scheme)
-                for page, path in (("home", "/social/"), ("explore", "/social/explore")):
+                for page, path in (("home", "/"), ("explore", "/explore")):
                     go(pg, path)
                     seen[("phone", scheme, page)] = pg.evaluate(BELL, ".top-bell")
                 close_ctx(ctx, pg)
                 dctx, dpg = browser_as(b, bea, screen="desk", scheme=scheme)
-                for page, path in (("home", "/social/"), ("post", f"/social/p/{post}"), ("profile", "/social/@cyd")):
+                for page, path in (("home", "/"), ("post", f"/p/{post}"), ("profile", "/@cyd")):
                     go(dpg, path)
                     seen[("desk", scheme, page)] = dpg.evaluate(BELL, "nav.nav .tab-activity")
                 close_ctx(dctx, dpg)
@@ -801,14 +801,14 @@ with sync_playwright() as p:
             # Opened: the dot goes. On the desk's Activity page the rail's fades
             # once the page is there, read on every frame from its first.
             dctx, dpg = browser_as(b, bea, screen="desk", init=FRAMES)
-            go(dpg, "/social/activity", wait=2600)
+            go(dpg, "/activity", wait=2600)
             rail_frames = dpg.evaluate("() => window.__frames.map(f => f.dot)")
             stamped = seen_at("bea")
-            go(dpg, "/social/")
+            go(dpg, "/")
             after_desk = dpg.evaluate(BELL, "nav.nav .tab-activity")
             close_ctx(dctx, dpg)
             ctx, pg = browser_as(b, bea)
-            go(pg, "/social/")
+            go(pg, "/")
             after_phone = pg.evaluate(BELL, ".top-bell")
             close_ctx(ctx, pg)
             ops = [o for o in rail_frames if o is not None]
@@ -823,7 +823,7 @@ with sync_playwright() as p:
             # frame, with the way there held back so the page stays to be read.
             comment(cyd, ("p", post), "Section 2, and again")
             ctx, pg = browser_as(b, bea)
-            go(pg, "/social/")
+            go(pg, "/")
             before = pg.evaluate(BELL, ".top-bell")
             pg.evaluate("""() => { document.addEventListener('click', e => { if (e.target.closest('.top-bell')) e.preventDefault(); }, true);
               window.__dots = []; const d = document.querySelector('.top-bell .act-dot'), t0 = performance.now();
@@ -866,18 +866,18 @@ with sync_playwright() as p:
                     " there for a cup of tea and a long talk about the mountains behind it, the thin ones far away.")
             c_long = comment(fay, ("p", pst2), long)
             ctx, pg = browser_as(b, dan)
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             secs = pg.evaluate(ROWS)
             close_ctx(ctx, pg)
             rows = {r["href"].split("#c-")[-1]: r for s in secs for r in s["rows"]}
             want = {
-                c_said: ("Eli said something on your post", f"/social/p/{pst}#c-{c_said}", skribl_of(pst), "“That spiral is so good.”"),
-                c_drew: ("Gus commented with a drawing", f"/social/p/{pst}#c-{c_drew}", skribl_of_comment(c_drew), None),
+                c_said: ("Eli said something on your post", f"/p/{pst}#c-{c_said}", skribl_of(pst), "“That spiral is so good.”"),
+                c_drew: ("Gus commented with a drawing", f"/p/{pst}#c-{c_drew}", skribl_of_comment(c_drew), None),
                 # A reply opens the page of what it answers, where it is one of that one's own (the comment
                 # thread: one level, everywhere).
-                c_ans: ("Fay replied to your comment", f"/social/c/{c_dan}#c-{c_ans}", skribl_of(q), "“Ha, I counted too.”"),
-                c_ansd: ("Hal replied with a drawing", f"/social/c/{c_dan}#c-{c_ansd}", skribl_of_comment(c_ansd), "“For you”"),
-                c_on_s: ("Eli said something on your post", f"/social/b/{sid}#c-{c_on_s}", sid, "“That wave!”"),
+                c_ans: ("Fay replied to your comment", f"/c/{c_dan}#c-{c_ans}", skribl_of(q), "“Ha, I counted too.”"),
+                c_ansd: ("Hal replied with a drawing", f"/c/{c_dan}#c-{c_ansd}", skribl_of_comment(c_ansd), "“For you”"),
+                c_on_s: ("Eli said something on your post", f"/b/{sid}#c-{c_on_s}", sid, "“That wave!”"),
             }
             bad = {}
             for cid, (say_, href, pic, peek) in want.items():
@@ -918,20 +918,20 @@ with sync_playwright() as p:
 
             def as_(who, path, body):
                 c = who.client()
-                c.get("/social/")
+                c.get("/")
                 return c.post_json(path, body)
-            st_r = as_(eli, f"/social/p/{ip}/repost", {"reposted": True})[0]
-            st_q, jq = as_(gus, "/social/posts", {"words": "Gus on Ivy's", "quote": ip})
+            st_r = as_(eli, f"/p/{ip}/repost", {"reposted": True})[0]
+            st_q, jq = as_(gus, "/posts", {"words": "Gus on Ivy's", "quote": ip})
             qp = jq.get("post") if isinstance(jq, dict) else None
             BADGED = "() => [...document.querySelectorAll('.act-row')].map(a => !!a.querySelector('.act-badge.rp-badge svg'))"
             ctx, pg = browser_as(b, ivy)
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             got = [r for s in pg.evaluate(ROWS) for r in s["rows"]]
             badges = pg.evaluate(BADGED)
             close_ctx(ctx, pg)
-            as_(eli, f"/social/p/{ip}/repost", {"reposted": False})
+            as_(eli, f"/p/{ip}/repost", {"reposted": False})
             ctx, pg = browser_as(b, ivy)
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             after = [r["say"] for s in pg.evaluate(ROWS) for r in s["rows"]]
             close_ctx(ctx, pg)
             mine_r = [(r["say"], r["href"], r["peek"], poster(skribl_of(ip)) in (r["pic"] or "")) for r in got]
@@ -939,8 +939,8 @@ with sync_playwright() as p:
                   " picture), \"Gus quoted your post\" to his quote, his words under it in quotes, each face wearing"
                   " the repost arrows; Undo repost takes its row away",
                   st_r == 200 and st_q == 200 and sorted(mine_r) == sorted([
-                      ("Eli reposted your post", f"/social/p/{ip}", None, True),
-                      ("Gus quoted your post", f"/social/p/{qp}", "“Gus on Ivy's”", True)])
+                      ("Eli reposted your post", f"/p/{ip}", None, True),
+                      ("Gus quoted your post", f"/p/{qp}", "“Gus on Ivy's”", True)])
                   and badges == [True, True] and after == ["Gus quoted your post"],
                   json.dumps([mine_r, badges, after]))
             # MENTIONS (the mentions mock, the owner's "All yes", Nov 15): "Hal
@@ -950,7 +950,7 @@ with sync_playwright() as p:
             mp = make_post(hal, "Section 3, for @ivy", seed=39)
             mc = comment(hal, ("p", pst2), "@ivy look at this cottage")
             ctx, pg = browser_as(b, ivy)
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             got_m = [r for s in pg.evaluate(ROWS) for r in s["rows"] if r["say"] == "Hal mentioned you"]
             m_badges = pg.evaluate("() => [...document.querySelectorAll('a.act-row')].filter(a => /mentioned you/.test(a.textContent))"
                                    ".map(a => (a.querySelector('.mn-badge > .fo-disc') || {}).textContent || null)")
@@ -959,8 +959,8 @@ with sync_playwright() as p:
                   " post (its small picture) or to the comment on its page, his face wearing an @ on the follow badge's"
                   " disc",
                   sorted((r["href"], r["peek"], r["isNew"]) for r in got_m) == sorted([
-                      (f"/social/p/{mp}", "“Section 3, for @ivy”", True),
-                      (f"/social/p/{pst2}#c-{mc}", "“@ivy look at this cottage”", True)])
+                      (f"/p/{mp}", "“Section 3, for @ivy”", True),
+                      (f"/p/{pst2}#c-{mc}", "“@ivy look at this cottage”", True)])
                   and any(poster(skribl_of(mp)) in (r["pic"] or "") for r in got_m) and m_badges == ["@", "@"],
                   json.dumps([got_m, m_badges])[:700])
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
@@ -991,11 +991,11 @@ with sync_playwright() as p:
             ivy_ans = comment(ivy, ("p", m2), "Ivy answers Moe", answer_to=moe_top)
             j_to_ivy = comment(jon, ("p", m2), "Jon answers Ivy's answer", answer_to=ivy_ans)
             ctx, pg = browser_as(b, ivy)
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             secs = pg.evaluate(ROWS)
             new = section_named(secs, "New")
             by = {r["href"]: r for r in new}
-            row1 = by.get(f"/social/p/{r1}#c-{g1[2]}")
+            row1 = by.get(f"/p/{r1}#c-{g1[2]}")
             check("three since you last looked on one post are one row: \"Lou and 2 others said something on your post\","
                   " the newest face in front and the next behind, the newest words, opening the newest",
                   row1 is not None and row1["say"] == "Lou and 2 others said something on your post"
@@ -1003,9 +1003,9 @@ with sync_playwright() as p:
                   and row1["peek"] == "“Lou on r1, the newest”"
                   and not any(r["href"].endswith(g1[0]) or r["href"].endswith(g1[1]) for r in new),
                   f"{row1}; New: {[r['say'] for r in new]}")
-            row2 = by.get(f"/social/p/{r2}#c-{k2}")
-            row3 = by.get(f"/social/c/{mine}#c-{k_ans}")      # a reply opens the page of what it answers
-            row4 = by.get(f"/social/c/{mine}#c-{l_drw}")
+            row2 = by.get(f"/p/{r2}#c-{k2}")
+            row3 = by.get(f"/c/{mine}#c-{k_ans}")      # a reply opens the page of what it answers
+            row4 = by.get(f"/c/{mine}#c-{l_drw}")
             check("two are \"Kai and Jon\"; replies to your comment from two people are one row (\"Kai and Jon replied"
                   " to your comment\", opening the newest); a drawn reply beside them keeps its own row",
                   row2 is not None and row2["say"] == "Kai and Jon said something on your post"
@@ -1013,18 +1013,18 @@ with sync_playwright() as p:
                   and row4 is not None and row4["say"] == "Lou replied with a drawing" and row4["faces"] == [poster(fl)],
                   f"two {row2 and row2['say']}; answers {row3 and row3['say']}; drawing {row4 and row4['say']};"
                   f" New: {[r['say'] for r in new]}")
-            row5 = by.get(f"/social/c/{ivy_ans}#c-{j_to_ivy}")
+            row5 = by.get(f"/c/{ivy_ans}#c-{j_to_ivy}")
             to = db("select t.handle, par.public_id from social_comments c join social_people t on t.id = c.to_person_id"
                     " join social_comments par on par.id = c.parent_id where c.public_id = ?", (j_to_ivy or "",))
             check("a reply to your reply (it sits under your reply, in somebody else's conversation) reaches you as \"Jon"
                   " replied to your comment\": its row keeps whom it answers, and the comment its conversation hangs under",
                   row5 is not None and row5["say"] == "Jon replied to your comment" and to == [("ivy", moe_top)],
                   f"row {row5 and row5['say']}; whom and under {to}")
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             again = pg.evaluate(ROWS)
             close_ctx(ctx, pg)
             early = section_named(again, "Earlier")
-            r1_rows = [r["say"] for r in early if r["href"].startswith(f"/social/p/{r1}#")]
+            r1_rows = [r["say"] for r in early if r["href"].startswith(f"/p/{r1}#")]
             check("once looked, Earlier keeps a row for each, as it was said (no \"and 2 others\" there), and nothing is new",
                   sorted(r1_rows) == ["Jon said something on your post", "Kai said something on your post",
                                       "Lou said something on your post"]
@@ -1048,19 +1048,19 @@ with sync_playwright() as p:
 
             def like(who, post):
                 c = who.client()
-                c.get("/social/")
-                return c.post_json(f"/social/p/{post}/like", {"liked": True})[0]
+                c.get("/")
+                return c.post_json(f"/p/{post}/like", {"liked": True})[0]
             liked = [like(mab, z1), like(wil, z1), like(mab, z3)]
             comment(mab, ("p", z2), "Mab on z2")
             w2 = comment(wil, ("p", z2), "Wil on z2, the newest")
             w4 = comment(wil, ("p", z4), "Wil on z4")
             ctx, pg = browser_as(b, zoe)
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             zrows = {r["href"]: r for r in section_named(pg.evaluate(ROWS), "New")}
             whole = pg.evaluate(WHOLE)
             close_ctx(ctx, pg)
-            pair_h, pair_c = zrows.get(f"/social/p/{z1}#liked") or {}, zrows.get(f"/social/p/{z2}#c-{w2}") or {}
-            one_h, one_c = zrows.get(f"/social/p/{z3}#liked") or {}, zrows.get(f"/social/p/{z4}#c-{w4}") or {}
+            pair_h, pair_c = zrows.get(f"/p/{z1}#liked") or {}, zrows.get(f"/p/{z2}#c-{w2}") or {}
+            one_h, one_c = zrows.get(f"/p/{z3}#liked") or {}, zrows.get(f"/p/{z4}#c-{w4}") or {}
             check("two faces not drawn yet sharing a row stay plain, under a heart (\"Wil and Mab liked your post\") or"
                   " not (\"Wil and Mab said something on your post\"); one alone says its initial (\"M\", \"W\")",
                   liked == [200, 200, 200] and pair_h.get("say") == "Wil and Mab liked your post"
@@ -1089,24 +1089,24 @@ with sync_playwright() as p:
             c1 = comment(ola, ("p", post), "Section 5, the first")
             before = seen_at("ned")
             ctx, pg = browser_as(b, ned)
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             first = pg.evaluate(ROWS)
             stamped = seen_at("ned")
             pg.wait_for_timeout(1500)
             still = pg.evaluate(ROWS)
             c2 = comment(pia, ("p", post), "Section 5, the second")
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             second = pg.evaluate(ROWS)
-            go(pg, "/social/")
+            go(pg, "/")
             bell = pg.evaluate(BELL, ".top-bell")
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             third = pg.evaluate(ROWS)
             close_ctx(ctx, pg)
             new2, early2 = section_named(second, "New"), section_named(second, "Earlier")
             check("New then Earlier: a dot on each new row (in --new-dot) and none on an earlier one, newest first in each",
                   [s["sec"] for s in second] == ["New", "Earlier"]
-                  and [r["href"] for r in new2] == [f"/social/p/{post}#c-{c2}"]
-                  and [r["href"] for r in early2] == [f"/social/p/{post}#c-{c1}"]
+                  and [r["href"] for r in new2] == [f"/p/{post}#c-{c2}"]
+                  and [r["href"] for r in early2] == [f"/p/{post}#c-{c1}"]
                   and all(r["isNew"] and r["mark"] == LIGHT_DOT for r in new2)
                   and all(not r["isNew"] and r["mark"] in ("rgba(0, 0, 0, 0)", "transparent") for r in early2),
                   f"{[(s['sec'], [(r['say'], r['isNew'], r['mark']) for r in s['rows']]) for s in second]}")
@@ -1151,8 +1151,8 @@ with sync_playwright() as p:
             # Read under Earlier, where each comment is a row of its own (New
             # groups them): the first look marks them seen.
             ctx, pg = browser_as(b, qin)
-            go(pg, "/social/activity")
-            go(pg, "/social/activity")
+            go(pg, "/activity")
+            go(pg, "/activity")
             all_there = {r["href"].split("#c-")[-1] for s in pg.evaluate(ROWS) for r in s["rows"]}
             # Then each is hidden, taken down, deleted or gone.
             block(qin, "ray")
@@ -1163,7 +1163,7 @@ with sync_playwright() as p:
             wes_del = delete_comment(qin, wes_c)
             db_write("update social_posts set taken_down_at = datetime('now') where public_id = ?", (zpost,))
             cora_del = pp["cora"].pg.evaluate(LIBRARY_DELETE, dsid)
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             left = {r["href"].split("#c-")[-1] for s in pg.evaluate(ROWS) for r in s["rows"]}
             check("before anything is hidden every one of them is a row (the instrument sees them), and yourself never is:"
                   " neither your own comment nor your answer to it",
@@ -1186,11 +1186,11 @@ with sync_playwright() as p:
             # is shown, a dot; with only an answer on a drawing gone, none. As if
             # never looked, everything is new.
             db_write("update social_people set activity_seen_at = null where handle_key = 'qin'")
-            go(pg, "/social/")
+            go(pg, "/")
             with_gil = pg.evaluate(BELL, ".top-bell")
             delete_comment(pp["gil"], gil_c)
             db_write("update social_people set activity_seen_at = null where handle_key = 'qin'")
-            go(pg, "/social/")
+            go(pg, "/")
             hidden_only = pg.evaluate(BELL, ".top-bell")
             close_ctx(ctx, pg)
             check("the dot agrees: something shown is new, a dot; with only what is hidden, taken down, deleted or gone new,"
@@ -1214,7 +1214,7 @@ with sync_playwright() as p:
             target = comment(jem, ("p", post), "Section 7, look at the light on the water")
             comment(ike, ("p", post), "Thank you, Jem!", answer_to=target)
             ctx, pg = browser_as(b, ike, init=FRAMES)
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             tap_row(pg, "look at the light on the water")
             pg.wait_for_timeout(3600)
             frames = pg.evaluate("() => window.__frames")
@@ -1233,7 +1233,7 @@ with sync_playwright() as p:
             # the page arrives, can come a frame after the comment is there).
             ys = [f["y"] for f in lit]
             check("a tap on a row opens its comment on its page (#c-<id>), in view above the bar and painted there",
-                  where["url"] == f"/social/p/{post}#c-{target}" and where["seen"] and where["painted"],
+                  where["url"] == f"/p/{post}#c-{target}" and where["seen"] and where["painted"],
                   json.dumps(where))
             check("it glows a moment in the note's tint (the comment alone, not the answer under it) and the tint fades,"
                   " read on every frame: whole at first, part-way over many frames, gone; nothing moves meanwhile",
@@ -1247,7 +1247,7 @@ with sync_playwright() as p:
             for i in range(21):
                 comment(kit if i % 2 else jem, ("p", post), f"Section 7, a newer one {i}")
             ctx, pg = browser_as(b, ike, init=FRAMES)
-            pg.goto(BASE + f"/social/p/{post}#c-{target}")
+            pg.goto(BASE + f"/p/{post}#c-{target}")
             ready(pg)
             pg.wait_for_timeout(4200)
             frames = pg.evaluate("() => window.__frames")
@@ -1266,18 +1266,18 @@ with sync_playwright() as p:
             sid = make_drawing(ike, "Section 7, a drawing", seed=72)
             on_s = comment(kit, ("s", sid), "Section 7, on the drawing")
             ctx, pg = browser_as(b, ike, init=FRAMES)
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             tap_row(pg, "Section 7, on the drawing")
             pg.wait_for_timeout(1500)
             frames = pg.evaluate("() => window.__frames")
             url = pg.evaluate("() => location.pathname + location.hash")
             close_ctx(ctx, pg)
             check("a comment on a drawing shown outside a post opens on the drawing's own page, and glows there too",
-                  url == f"/social/b/{sid}#c-{on_s}" and any(f["landed"] and f["op"] >= 0.97 for f in frames),
+                  url == f"/b/{sid}#c-{on_s}" and any(f["landed"] and f["op"] >= 0.97 for f in frames),
                   f"{url}; landed {[f.get('op') for f in frames if f['landed']][:3]}")
             # UNDER REDUCE MOTION: put there, and the tint fades where it sits.
             ctx, pg = browser_as(b, ike, reduced=True, init=FRAMES)
-            pg.goto(BASE + f"/social/p/{post}#c-{target}")
+            pg.goto(BASE + f"/p/{post}#c-{target}")
             ready(pg)
             pg.wait_for_timeout(4200)
             frames = pg.evaluate("() => window.__frames")
@@ -1312,7 +1312,7 @@ with sync_playwright() as p:
                 return seen
 
             ctx, pg = browser_as(b, max_, init=PLAYS)
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             tap_row(pg, "Here you go")
             ready(pg)
             at_drawing = watch(pg)
@@ -1327,7 +1327,7 @@ with sync_playwright() as p:
                   f"asked {asked}; answer {[s.get(drawn_sk, {}).get('state') for s in at_drawing][:8]}; post's"
                   f" {[s.get(own_sk, {}).get('state') for s in at_drawing][:4]}; sound {sound}")
             ctx, pg = browser_as(b, max_, init=PLAYS)
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             tap_row(pg, "Section 8, words alone")
             ready(pg)
             at_words = watch(pg)
@@ -1338,7 +1338,7 @@ with sync_playwright() as p:
                   f"asked {asked}; post's {[s.get(own_sk, {}).get('state') for s in at_words][:6]}; answer's"
                   f" {[s.get(drawn_sk, {}).get('state') for s in at_words][:4]}")
             ctx, pg = browser_as(b, max_, reduced=True, init=PLAYS)
-            pg.goto(BASE + f"/social/p/{post}#c-{drawn}")
+            pg.goto(BASE + f"/p/{post}#c-{drawn}")
             ready(pg)
             calm = watch(pg, 3000)
             asked = pg.evaluate("() => window.__plays")
@@ -1356,7 +1356,7 @@ with sync_playwright() as p:
             got = {}
             for screen in ("phone", "desk"):
                 ctx, pg = browser_as(b, sky, screen=screen)
-                go(pg, "/social/activity")
+                go(pg, "/activity")
                 got[screen] = pg.evaluate("""() => { const s = document.querySelector('.act-empty'); if (!s) return null;
                   const i = s.querySelector('img.si-icon'), ir = i ? i.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 },
                         b = s.querySelector('.btn'), br = b.getBoundingClientRect(),
@@ -1414,10 +1414,10 @@ with sync_playwright() as p:
                     db_write("update social_people set activity_seen_at = (select created_at from social_comments"
                              " where public_id = ?) where handle_key = 'tom'", (old,))
                     ctx, pg = browser_as(b, tom, screen=screen, scheme=scheme)
-                    go(pg, "/social/")
+                    go(pg, "/")
                     seen[(screen, scheme, "home")] = pg.evaluate(READ, "header.top, nav.nav")
                     dots[(screen, scheme, "bell")] = pg.evaluate(BELL, ".top-bell" if screen == "phone" else "nav.nav .tab-activity")
-                    go(pg, "/social/activity")
+                    go(pg, "/activity")
                     seen[(screen, scheme, "activity")] = pg.evaluate(READ, "main, header.top, nav.nav")
                     secs = pg.evaluate(ROWS)
                     rows[(screen, scheme)] = [(r["h"], r["isNew"], r["mark"]) for s in secs for r in s["rows"]]
@@ -1428,13 +1428,13 @@ with sync_playwright() as p:
                       const g = rgba(getComputedStyle(document.body).backgroundColor), c = rgba(getComputedStyle(m).backgroundColor),
                             a = [0, 1, 2].map(k => c[k] * c[3] + g[k] * (1 - c[3]));
                       const p = lum(a), q = lum(g); return Math.round((Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05) * 100) / 100; }""")
-                    pg.goto(BASE + f"/social/c/{mine}#c-{land}")       # a reply lands on the page of what it answers
+                    pg.goto(BASE + f"/c/{mine}#c-{land}")       # a reply lands on the page of what it answers
                     ready(pg)
                     pg.wait_for_timeout(250)
                     tints[(screen, scheme)] = pg.evaluate(ON_TINT, land)
                     close_ctx(ctx, pg)
                     ectx, epg = browser_as(b, sky, screen=screen, scheme=scheme)
-                    go(epg, "/social/activity")
+                    go(epg, "/activity")
                     seen[(screen, scheme, "empty")] = epg.evaluate(READ, "main, header.top, nav.nav")
                     close_ctx(ectx, epg)
             low = [(" ".join(k), v["low"]) for k, v in seen.items() if v["low"]]
@@ -1590,7 +1590,7 @@ with sync_playwright() as p:
             comment(lin, ("p", pa), "Section 13, on the quiet one")
             comment(lin, ("p", pb), "Section 13, on the kept one")
             ctx, pg = browser_as(b, kai)
-            go(pg, "/social/?show=everyone", wait=800)
+            go(pg, "/?show=everyone", wait=800)
             pg.click(f'.post-card[data-post="{pa}"] [data-post-menu]')
             pg.wait_for_timeout(700)
             row = pg.evaluate("""() => { const b = document.querySelector('#postSheet [data-act="quiet"]');
@@ -1599,21 +1599,21 @@ with sync_playwright() as p:
             pg.wait_for_timeout(900)
             toast = pg.evaluate("() => { const t = document.querySelector('.mu-toast'); return t && !t.hidden ? t.querySelector('[data-mute-said]').textContent : null; }")
             kept = db("select count(*) from social_quiet_posts q join social_posts p on p.id = q.post_id where p.public_id = ?", (pa,))[0][0]
-            go(pg, "/social/activity", wait=900)
+            go(pg, "/activity", wait=900)
             said = [r["peek"] for sec in pg.evaluate(ROWS) for r in sec["rows"]]
             comment(lin, ("p", pa), "Section 13, later on the quiet one")
-            go(pg, "/social/", wait=600)
+            go(pg, "/", wait=600)
             lit_quiet = pg.evaluate("() => !!document.querySelector('.top-bell .act-dot, [data-activity] .act-dot')")
             comment(lin, ("p", pb), "Section 13, later on the kept one")
-            go(pg, "/social/", wait=600)
+            go(pg, "/", wait=600)
             lit_kept = pg.evaluate("() => !!document.querySelector('.top-bell .act-dot, [data-activity] .act-dot')")
-            go(pg, "/social/?show=everyone", wait=800)
+            go(pg, "/?show=everyone", wait=800)
             pg.click(f'.post-card[data-post="{pa}"] [data-post-menu]')
             pg.wait_for_timeout(700)
             again_words = pg.evaluate("() => document.querySelector('#postSheet [data-act=\"quiet\"] [data-quiet-name]').textContent")
             pg.click('#postSheet [data-act="quiet"]')
             pg.wait_for_timeout(900)
-            go(pg, "/social/activity", wait=900)
+            go(pg, "/activity", wait=900)
             back = [r["peek"] for sec in pg.evaluate(ROWS) for r in sec["rows"]]
             close_ctx(ctx, pg)
             check("every post's ⋯ offers Quiet this post; tapped, the toast says so and it is kept",

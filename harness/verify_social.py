@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The site's frame, at /social (docs/SOCIAL-SITE.md, phase 1, piece 1).
+"""The site's frame (docs/SOCIAL-SITE.md, phase 1, piece 1), at the top of
+its address since Dec 21 (at /social until then).
 
 The owner's "all yes" on phase 1's mocks (Nov 10): A, Sketchbook; a bar
 along the bottom of a phone and a rail down the left of a desk; Make as a
@@ -8,11 +9,14 @@ draws his card above the newest skribls. social/ is that frame, plugged into
 the demo's own app beside Skribl (one Skribl, shared), and this suite asks
 what it promises, through the demo's own server:
 
-  1. IT IS THERE, AND ONLY WHEN WANTED: /social answers with the site's page;
-     SKRIBL_SOCIAL=0 leaves it out, and a site that cannot start is logged
-     and left out, the demo's own pages answering either way. At the top of
-     its own domain (SKRIBL_SOCIAL_HOME_HOSTS) it opens the site's Home,
-     while the demo's name keeps the Pad.
+  1. IT IS THERE, AT THE TOP, AND ONLY WHEN WANTED: "/" is the site's Home,
+     at every address the app answers at; SKRIBL_SOCIAL=0 leaves it out, the
+     Pad at the top as when Skribl stood alone, and a site that cannot start
+     is logged and left out, the top going on to the Pad. No address is
+     claimed twice: each one, the site's, Skribl's and the app's, answers for
+     whoever made it. And every address the site's pages had at /social goes
+     on to where that page is now, never anywhere else, whatever it is asked
+     with; the site's own files, its worker and its manifest stay there.
   2. THE BAR AND THE RAIL: on a touch phone the bar holds Home, Gallery
      (Explore's place, its name since the map's step 3), Make, Search (since
      Nov 22, the owner's "Yes to all" to round two of "Blooby and Search")
@@ -90,7 +94,7 @@ from pathlib import Path
 from assertions import make_check
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001").rstrip("/")
-SITE = BASE + "/social"
+SITE = BASE
 ROOT = Path(__file__).resolve().parents[1]
 PART = os.environ.get("SOCIAL_PART", "")
 results = []
@@ -147,22 +151,61 @@ with app.test_request_context():
     pad, flip = url_for("skribl.skribl_editor"), url_for("skribl.skribl_flip")
 # The top of each address, and the site there: the site's own domain
 # (SKRIBL_SOCIAL_HOME_HOSTS) and the demo's name, as Render serves both.
+def whose(r):
+    t = r.get_data(as_text=True)
+    return "Home" if "/social/static/social.css" in t and "data-hello-label" in t else \
+        "the Pad" if "/static/skribl/app.js" in t and "/social/static/" not in t else None
 tops = {{}}
 for h in ("blooby.example", "blooby.example:8443", "skribl-live-demo.onrender.com"):
     r = c.get("/", base_url="https://" + h)
-    tops[h] = [r.status_code, r.headers.get("Location"), c.get("/social/", base_url="https://" + h).status_code]
+    tops[h] = [r.status_code, r.headers.get("Location"), whose(r)]
+# Whoever made an address answers at it: every rule asked for by an address of
+# its own, with every verb it takes, and whose page came back.
+from werkzeug.routing import AnyConverter, IntegerConverter, PathConverter
+stolen, asked = [], 0
+at = app.url_map.bind("blooby.example")
+for r in app.url_map.iter_rules():
+    vals = {{}}
+    for name, conv in r._converters.items():
+        vals[name] = (sorted(conv.items)[0] if isinstance(conv, AnyConverter) else "zz/yy" if isinstance(conv, PathConverter)
+                      else 7 if isinstance(conv, IntegerConverter) else "zz9")
+    path = r.build(vals, append_unknown=False)[1]
+    for m in sorted(r.methods - {{"OPTIONS"}}):
+        asked += 1
+        got = at.match(path, method=m)[0]
+        if got != r.endpoint:
+            stolen.append(f"{{m}} {{path}}: {{r.endpoint}}'s, answered by {{got}}")
 # Where Skribl moved (SKRIBL_SOCIAL_MOVED_HOSTS): each page asked of a fresh
 # browser at the demo's name, so Skribl's own app's cookie is never carried
 # from one ask to the next; and at the site's own address.
 moved = {{}}
-for p_ in ("/", pad + "?draft=x", flip, "/library", "/gallery", "/s/AAAAAAAAAAA", pad + "?app=1",
-           pad + "?compose=1", "/api/skribls?limit=1"):
+for p_ in ("/", "/?tab=x", pad + "?draft=x", flip, "/library", "/gallery", "/s/AAAAAAAAAAA", pad + "?app=1",
+           "/?app=1", pad + "?compose=1", "/api/skribls?limit=1", "/explore"):
     r = app.test_client().get(p_, base_url="https://skribl-live-demo.onrender.com")
     moved[p_] = [r.status_code, r.headers.get("Location")]
-r = app.test_client().get(pad, base_url="https://blooby.example")
-moved["at home"] = [r.status_code, r.headers.get("Location")]
-print("RESULT " + json.dumps({{"social": c.get("/social/").status_code,
-    "explore": c.get("/social/explore").status_code, "pad": c.get(pad).status_code,
+for name, p_ in (("at home", pad), ("at home, the top", "/")):
+    r = app.test_client().get(p_, base_url="https://blooby.example")
+    moved[name] = [r.status_code, r.headers.get("Location")]
+# The addresses the site's pages had at /social: (status, where it goes on to,
+# what a browser may keep of it).
+def goes(path, method="GET", **kw):
+    r = c.open(path, method=method, **kw)
+    return [r.status_code, r.headers.get("Location"), r.headers.get("Cache-Control")]
+olds = {{f"{{m}} {{p_}}": goes(p_, m, **kw) for m, p_, kw in (
+    ("GET", "/social", {{}}), ("GET", "/social/", {{}}), ("GET", "/social/explore?sort=hot&q=a%20b%26c", {{}}),
+    ("GET", "/social/@Mira", {{}}), ("GET", "/social/p/abc_-9?x=%2Fy", {{}}), ("GET", "/social/letters/@mira", {{}}),
+    ("GET", "/social/feed?before=t1&show=everyone", {{}}), ("HEAD", "/social/studio", {{}}),
+    ("GET", "/social/no-such-page", {{}}), ("GET", "/social/caf%C3%A9", {{}}),
+    ("POST", "/social/posts", {{"data": b"x" * 300000}}), ("POST", "/social/@mira/follow", {{}}),
+    ("DELETE", "/social/anything", {{}}),
+    # never another site's address: two slashes, or a slash and a backslash, open one to a browser
+    ("GET", "/social//evil.example/x", {{}}), ("GET", "/social/%2F%2Fevil.example", {{}}),
+    ("GET", "/social/%5Cevil.example", {{}}), ("GET", "/social/%5C%2F%5Cevil.example", {{}}),
+    ("GET", "/social/x%0d%0aSet-Cookie:a=b", {{}}))}}
+stays = {{p_: goes(p_)[:2] for p_ in ("/social/static/social.css", "/social/sw.js", "/social/manifest.webmanifest")}}
+print("RESULT " + json.dumps({{"social": c.get("/").status_code, "stolen": stolen, "asked": asked,
+    "olds": olds, "stays": stays,
+    "explore": c.get("/explore").status_code, "pad": c.get(pad).status_code,
     "flip": c.get(flip).status_code, "mounted": "social" in app.blueprints,
     "pad_url": pad, "flip_url": flip, "tops": tops, "moved": moved}}))
 """
@@ -188,7 +231,7 @@ _K = {"broke": ("broke.html", 500, {}), "stale": ("stale.html", 403, {"hide_nav"
 def _kind(name):
     f, st, kw = _K[name]
     return _pg(f, st, here=name, **kw)
-_a.add_url_rule("/social/__kind/<name>", endpoint="social.__kind", view_func=_kind)
+_a.add_url_rule("/__kind/<name>", endpoint="social.__kind", view_func=_kind)
 with _a.app_context():
     _db.create_all()
 _t = _a.test_client()
@@ -206,7 +249,7 @@ def _look(src):
             "top": im.getpixel((w // 2, round(h * 0.035))), "ink": ink}
 _out = {}
 for _n in _K:
-    _r = _t.get("/social/__kind/" + _n, headers={"Accept": "text/html"})
+    _r = _t.get("/__kind/" + _n, headers={"Accept": "text/html"})
     _h = _r.get_data(as_text=True)
     _m = _re.findall(r'<img class="si-icon" src="([^"]+)"([^>]*)>', _h)
     _out[_n] = {"status": _r.status_code, "imgs": [[s, a] for s, a in _m],
@@ -237,8 +280,8 @@ with _a.app_context():
 _t = _a.test_client()
 for _how, _fn in (("plain", _plain), ("after a refused write", _refused)):
     _a.view_functions["social.how"] = _fn
-    _r = _t.get("/social/how", headers={"Accept": "text/html,application/xhtml+xml,*/*;q=0.8"})
-    _s = _t.get("/social/how", headers={"Accept": "*/*"})
+    _r = _t.get("/how", headers={"Accept": "text/html,application/xhtml+xml,*/*;q=0.8"})
+    _s = _t.get("/how", headers={"Accept": "*/*"})
     _out[_how] = {"status": _r.status_code, "page": _r.get_data(as_text=True),
                   "script": _s.status_code, "script_body": _s.get_data(as_text=True)}
 print("RESULT " + _j.dumps(_out))
@@ -538,9 +581,9 @@ with sync_playwright() as p:
         shape = pg.evaluate("""() => ({ at: location.pathname, title: document.title,
             nav: !!document.querySelector('nav.nav'), make: !!document.getElementById('composeSheet'),
             sheet: [...document.querySelectorAll('link[rel=stylesheet]')].map(l => new URL(l.href).pathname) })""")
-        check("/social answers with the site's own page: its frame, its Make (the member's, signed out too, since"
+        check("the top answers with the site's own page: its frame, its Make (the member's, signed out too, since"
               " Dec 9) and its own stylesheet; its tab, the homepage's title (the naming brief, Dec 16)",
-              resp is not None and resp.status == 200 and shape["at"] == "/social/"
+              resp is not None and resp.status == 200 and shape["at"] == "/"
               and shape["title"] == "Blooby \u2014 Draw, Animate & Share"
               and shape["nav"] and shape["make"] and "/social/static/social.css" in shape["sheet"],
               f"status {resp.status if resp else None}; {json.dumps(shape)[:240]}")
@@ -548,34 +591,64 @@ with sync_playwright() as p:
         mounted, _ = ask_app()
         off, _ = ask_app({"SKRIBL_SOCIAL": "0"})
         broken, said = ask_app(prelude="sys.modules['social'] = None   # the package cannot be imported")
-        check("the demo's own app mounts the site: /social/ and /social/explore 200, the Pad and Flip 200",
+        check("the demo's own app mounts the site at the top: / and /explore 200, the Pad and Flip 200",
               bool(mounted) and mounted["mounted"] and mounted["social"] == 200 and mounted["explore"] == 200
-              and mounted["pad"] == 200 and mounted["flip"] == 200, json.dumps(mounted))
-        check("SKRIBL_SOCIAL=0 leaves the site out (404), and the Pad and Flip answer as before",
-              bool(off) and not off["mounted"] and off["social"] == 404 and off["explore"] == 404
-              and off["pad"] == 200 and off["flip"] == 200, json.dumps(off))
-        check("a site that cannot start is logged and left out: 404, the demo's own pages answering",
-              bool(broken) and not broken["mounted"] and broken["social"] == 404 and broken["pad"] == 200
-              and "the site at /social did not start" in said,
-              f"{json.dumps(broken)}; log: {said.strip().splitlines()[0] if said.strip() else ''!r}")
-        # THE SITE AT THE TOP OF ITS OWN DOMAIN (blooby.app, the owner's yes,
-        # Nov 11): / there opens the site's Home, the demo's name keeps the Pad.
+              and mounted["pad"] == 200 and mounted["flip"] == 200,
+              json.dumps({k_: v for k_, v in (mounted or {}).items() if k_ not in ("olds", "stolen")}))
+        check("SKRIBL_SOCIAL=0 leaves the site out (its pages 404, its old addresses too), and the Pad and Flip answer"
+              " as before",
+              bool(off) and not off["mounted"] and off["explore"] == 404 and off["olds"]["GET /social/"][0] == 404
+              and off["pad"] == 200 and off["flip"] == 200, json.dumps({k_: v for k_, v in (off or {}).items() if k_ != "olds"}))
+        check("a site that cannot start is logged and left out: its pages 404, the demo's own pages answering",
+              bool(broken) and not broken["mounted"] and broken["explore"] == 404 and broken["pad"] == 200
+              and "the site did not start" in said,
+              f"{json.dumps({k_: v for k_, v in (broken or {}).items() if k_ != 'olds'})}; log: {said.strip().splitlines()[0] if said.strip() else ''!r}")
+        # THE TOP IS THE SITE'S HOME (the owner, Dec 21: "One house at blooby.app"), at every address the app answers
+        # at: until then it was a redirect to /social/ at the site's own address and the Pad at any other.
         homed, _ = ask_app({"SKRIBL_SOCIAL_HOME_HOSTS": "Blooby.Example, "})
         homed_off, _ = ask_app({"SKRIBL_SOCIAL_HOME_HOSTS": "blooby.example", "SKRIBL_SOCIAL": "0"})
         homed_broken, _ = ask_app({"SKRIBL_SOCIAL_HOME_HOSTS": "blooby.example"},
                                   prelude="sys.modules['social'] = None   # the package cannot be imported")
         tops, plain, gone, failed = [(g or {}).get("tops") or {} for g in (homed, mounted, homed_off, homed_broken)]
         demo = "skribl-live-demo.onrender.com"
-        check("the top of an address SKRIBL_SOCIAL_HOME_HOSTS names opens the site's Home (302, any case, its port"
-              " or none) and the site answers there; the demo's own name keeps the Pad at its top and the site at"
-              " /social; unset, every top is the Pad; with the site left out, on purpose or failing to start,"
-              " nobody is sent to it",
-              all(tops.get(h, [None])[:2] == [302, "/social/"] for h in ("blooby.example", "blooby.example:8443"))
-              and all((tops.get(h) or [0, 0, 0])[2] == 200 for h in tops) and len(tops) == 3
-              and tops.get(demo, [None])[:2] == [200, None]
-              and len(plain) == 3 and all(v[:2] == [200, None] for v in plain.values())
-              and all(len(g) == 3 and all(v[:2] == [200, None] for v in g.values()) for g in (gone, failed)),
+        check("the top of every address is the site's Home, the page itself with nothing to follow on the way, whether"
+              " or not SKRIBL_SOCIAL_HOME_HOSTS names it (its port or none); with the site left out on purpose it is"
+              " the Pad, as when Skribl stood alone; and with a site that did not start it goes on to the Pad",
+              all(len(g) == 3 and all(v == [200, None, "Home"] for v in g.values()) for g in (tops, plain))
+              and len(gone) == 3 and all(v == [200, None, "the Pad"] for v in gone.values())
+              and len(failed) == 3 and all(v[:2] == [302, "/skribl-pad"] for v in failed.values()),
               f"named {tops}; unset {plain}; site left out {gone}; site that cannot start {failed}")
+        check("no address is claimed twice: every one the site, Skribl and the app make, asked for by every verb it"
+              " takes, is answered by whoever made it (at the top the first one made wins, and the other is there and"
+              " never seen)", bool(mounted) and mounted["asked"] > 200 and mounted["stolen"] == [],
+              f"{(mounted or {}).get('asked')} asked; {(mounted or {}).get('stolen')}")
+        # EVERY OLD ADDRESS LANDS (social/addresses.py): the same page, what it was asked with kept.
+        olds, stays = (mounted or {}).get("olds") or {}, (mounted or {}).get("stays") or {}
+        want_olds = {"GET /social": [302, "/"], "GET /social/": [302, "/"],
+                     "GET /social/explore?sort=hot&q=a%20b%26c": [302, "/explore?sort=hot&q=a%20b%26c"],
+                     "GET /social/@Mira": [302, "/@Mira"], "GET /social/p/abc_-9?x=%2Fy": [302, "/p/abc_-9?x=%2Fy"],
+                     "GET /social/letters/@mira": [302, "/letters/@mira"],
+                     "GET /social/feed?before=t1&show=everyone": [302, "/home/more?before=t1&show=everyone"],
+                     "HEAD /social/studio": [302, "/studio"], "GET /social/no-such-page": [302, "/no-such-page"],
+                     "GET /social/caf%C3%A9": [302, "/caf%C3%A9"],
+                     "POST /social/posts": [307, "/posts"], "POST /social/@mira/follow": [307, "/@mira/follow"],
+                     "DELETE /social/anything": [307, "/anything"]}
+        wrong = {k_: olds.get(k_) for k_, v in want_olds.items() if (olds.get(k_) or [])[:2] != v}
+        check("an address a page of the site's had at /social goes on to where it is now, what it was asked with kept:"
+              " a page 302, and what is sent 307, whole, however large (a page left open posts to the old one); Home's"
+              " next page to its new name; and no browser keeps the way (no-store), so the deploy before this one can"
+              " be put back", not wrong and all(v[2] == "no-store" for v in olds.values() if v[0] in (302, 307)),
+              json.dumps({"wrong": wrong, "kept": {k_: v for k_, v in olds.items() if v[0] in (302, 307) and v[2] != "no-store"}}))
+        off_site = {k_: v for k_, v in olds.items() if v[1] and not re.match(r"/(?![/\\\\])", v[1])}
+        tricks = {k_: v[:2] for k_, v in olds.items() if "evil" in k_ or "%0d" in k_}
+        check("...and never to another site, whatever is written after it: slashes and backslashes in every order, and"
+              " a line of its own", not off_site and len(tricks) == 5
+              and all(v[0] in (302, 404) and "\n" not in (v[1] or "") and "\r" not in (v[1] or "") for v in tricks.values()),
+              json.dumps(tricks))
+        check("the site's own files, its service worker and its manifest are still where they were (/social/...): nobody"
+              " types them, a device's nudges are held under the worker's folder, and the top has Skribl's own",
+              stays == {p_: [200, None] for p_ in ("/social/static/social.css", "/social/sw.js",
+                                                   "/social/manifest.webmanifest")}, json.dumps(stays))
         # WHERE SKRIBL MOVED (the owner's yes, Dec 13, to the Pad mock's table: "The demo's address points to
         # blooby.app"; "Old drawing links keep working"): at an address SKRIBL_SOCIAL_MOVED_HOSTS names, Skribl's
         # own pages send a browser on to the same page at the site's address; nothing else moves.
@@ -583,17 +656,20 @@ with sync_playwright() as p:
                              "SKRIBL_SOCIAL_MOVED_HOSTS": "Skribl-Live-Demo.onrender.com, "})
         mv, still = (moving or {}).get("moved") or {}, (homed or {}).get("moved") or {}
         pad_, flip_ = (moving or {}).get("pad_url") or "/skribl-pad", (moving or {}).get("flip_url") or "/flip"
-        sent = {p_: "https://blooby.example" + p_ for p_ in ("/", pad_ + "?draft=x", flip_, "/library", "/gallery")}
+        sent = {p_: "https://blooby.example" + p_ for p_ in ("/", "/?tab=x", pad_ + "?draft=x", flip_, "/library",
+                                                             "/gallery")}
         check("at an address SKRIBL_SOCIAL_MOVED_HOSTS names (the demo's own name, once blooby.app is the site's"
-              " home), Skribl's own pages send a browser on to the same page at the site's address, its path and"
-              " query kept (302): the top, the Pad, Flip, the Library and the Gallery; a drawing's link, Skribl's"
-              " own app (?app=1), a composer's Pad and the API answer there as ever; at the site's address nothing"
-              " moves; unset, nothing moves anywhere",
+              " home), the top and Skribl's own pages send a browser on to the same page at the site's address, its"
+              " path and query kept (302): the top (the site's Home since Dec 21), the Pad, Flip, the Library and the"
+              " Gallery; a drawing's link, Skribl's own app (?app=1), a composer's Pad, the API and the site's other"
+              " pages (somebody's passkey may still be that address's) answer there as ever; at the site's address"
+              " nothing moves; unset, nothing moves anywhere",
               all(mv.get(p_) == [302, to] for p_, to in sent.items())
               and all((mv.get(p_) or [302])[0] != 302 for p_ in ("/s/AAAAAAAAAAA", pad_ + "?app=1",
-                                                                  pad_ + "?compose=1", "/api/skribls?limit=1"))
-              and mv.get("at home") == [200, None]
-              and len(still) == 10 and all(v[0] != 302 for v in still.values()),
+                                                                  pad_ + "?compose=1", "/api/skribls?limit=1", "/explore"))
+              and mv.get("/?app=1") == [302, pad_]
+              and mv.get("at home") == [200, None] and mv.get("at home, the top") == [200, None]
+              and len(still) == 14 and all(v[0] != 302 for v in still.values()),
               json.dumps({"moving": mv, "unset": still}))
         DOORS = (mounted or {}).get("pad_url"), (mounted or {}).get("flip_url")
     else:
@@ -619,7 +695,7 @@ with sync_playwright() as p:
                                const c = getComputedStyle(d).color; d.remove(); return c; };
           const root = getComputedStyle(document.documentElement);
           const brand = probe(root.getPropertyValue('--brand').trim()), ink = probe(root.getPropertyValue('--blooby-ink').trim());
-          return Object.fromEntries([['Home', '/social/'], ['Explore', '/social/explore']].map(([nm, h]) => {
+          return Object.fromEntries([['Home', '/'], ['Explore', '/explore']].map(([nm, h]) => {
             const s = document.querySelector('nav.nav a[href$="' + h + '"] svg.ic');
             const out = { pen: !!s && s.classList.contains('pen-ic'), filled: !!s && !!s.querySelector('[fill="currentColor"]') };
             if (nm === 'Explore' && s) {
@@ -640,7 +716,7 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(500)
                 items = pg.evaluate(BAR)
                 pens = {name: pg.evaluate(RINGP, f'nav.nav a[href$="{href}"] .ring')
-                        for name, href in (("Home", "/social/"), ("Gallery", "/social/explore"))}
+                        for name, href in (("Home", "/"), ("Gallery", "/explore"))}
                 old_lines[(screen, page)] = pg.evaluate("() => document.querySelectorAll('nav.nav .pen-line').length")
                 top = pg.evaluate("() => { const a = document.querySelector('body > .top .brand'); if (!a || !a.getClientRects().length) return null;"
                                   " const r = a.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }")
@@ -921,8 +997,8 @@ with sync_playwright() as p:
                 if via == "tap":
                     pg.goto(SITE + "/")
                     pg.wait_for_timeout(800)
-                    pg.tap('nav.nav a.tab[href$="/social/explore"]')
-                    pg.wait_for_url("**/social/explore", timeout=15000)
+                    pg.tap('nav.nav a.tab[href$="/explore"]')
+                    pg.wait_for_url("**/explore", timeout=15000)
                 else:
                     pg.goto(SITE + "/explore")
                 pg.wait_for_timeout(1700)
@@ -1006,7 +1082,7 @@ with sync_playwright() as p:
     alone = None
     if part(3, "Make with two doors, on a site without accounts"):
         alone = without_accounts()
-        ALONE = (alone or "http://127.0.0.1:9") + "/social"
+        ALONE = alone or "http://127.0.0.1:9"
         shapes = {}
         for path in ("/", "/explore"):
             try:
@@ -1017,7 +1093,7 @@ with sync_playwright() as p:
             except Exception as exc:  # noqa: BLE001
                 st, body = str(exc).splitlines()[0][:60], ""
             shapes[path] = {"status": st, "two doors": 'id="makeSheet"' in body, "doors": body.count('class="make-door"'),
-                            "composer": 'id="composeSheet"' in body, "sign in": "/social/signin" in body}
+                            "composer": 'id="composeSheet"' in body, "sign in": "/signin" in body}
         check("a site without accounts (no session handed to init_social) answers its pages, Home and the Gallery, and"
               " its Make is the sheet with two doors: no composer, no way to sign in (from #1260 to Dec 9 every page"
               " there was a 500, and nothing asked)",

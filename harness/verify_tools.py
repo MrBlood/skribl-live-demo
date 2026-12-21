@@ -92,7 +92,7 @@ with sync_playwright() as _b1:
     for _want_on in (True, False):
         _c1 = _br1.new_context(viewport={"width": 1100, "height": 900})
         _p1 = _c1.new_page()
-        _p1.goto(BASE + "/", wait_until="load"); _p1.wait_for_timeout(700)
+        _p1.goto(BASE + "/skribl-pad", wait_until="load"); _p1.wait_for_timeout(700)
         _p1.evaluate("() => localStorage.clear()")
         _p1.reload(wait_until="load"); _p1.wait_for_timeout(700)
         _p1.click("#tuneBtn"); _p1.wait_for_timeout(300)
@@ -264,7 +264,7 @@ with sync_playwright() as _b3:
     _br3 = _b3.chromium.launch()
     _c3 = _br3.new_context(viewport={"width": 1200, "height": 950})
     _p3 = _c3.new_page()
-    _p3.goto(BASE + "/", wait_until="load"); _p3.wait_for_timeout(800)
+    _p3.goto(BASE + "/skribl-pad", wait_until="load"); _p3.wait_for_timeout(800)
     _p3.evaluate("() => localStorage.clear()")
     _p3.reload(wait_until="load"); _p3.wait_for_timeout(800)
     _p3.click("#tuneBtn"); _p3.wait_for_timeout(250)
@@ -320,7 +320,7 @@ with sync_playwright() as _b4:
     _br4 = _b4.chromium.launch()
     _c4 = _br4.new_context(viewport={"width": 1100, "height": 900})
     _p4 = _c4.new_page()
-    _p4.goto(BASE + "/", wait_until="load"); _p4.wait_for_timeout(800)
+    _p4.goto(BASE + "/skribl-pad", wait_until="load"); _p4.wait_for_timeout(800)
     _p4.evaluate("() => localStorage.clear()")
     _p4.reload(wait_until="load"); _p4.wait_for_timeout(800)
     # No idle Record button (a stroke arms the take). This suite measures
@@ -668,7 +668,7 @@ with sync_playwright() as _b8:
     _br8 = _b8.chromium.launch()
     _c8 = _br8.new_context(viewport={"width": 1200, "height": 950})
     _p8 = _c8.new_page()
-    _p8.goto(BASE + "/", wait_until="load"); _p8.wait_for_timeout(800)
+    _p8.goto(BASE + "/skribl-pad", wait_until="load"); _p8.wait_for_timeout(800)
     _p8.evaluate("() => localStorage.clear()")
     _p8.reload(wait_until="load"); _p8.wait_for_timeout(800)
     _p8.evaluate("() => { if (!recording) beginRecording(false); }"); _p8.wait_for_timeout(300)
@@ -983,7 +983,7 @@ with sync_playwright() as _bk2:
     #    was reflected again.
     _ck2p = _brk2.new_context(viewport={"width": 1100, "height": 860})
     _pk2p = _ck2p.new_page()
-    _pk2p.goto(BASE + "/", wait_until="load"); _pk2p.wait_for_timeout(900)
+    _pk2p.goto(BASE + "/skribl-pad", wait_until="load"); _pk2p.wait_for_timeout(900)
     _k2pad = _pk2p.evaluate("""() => {
       const run = []; for (let i = 0; i < 30; i++) run.push({x: 60 + i*5, y: 120 + (i%4)*6,
         size: 6 + (i%3)*2, color: '#ff3366', erase: false, t: i*8, start: i === 0});
@@ -1023,7 +1023,7 @@ with sync_playwright() as _b10:
     _br10 = _b10.chromium.launch()
     _c10 = _br10.new_context(viewport={"width": 1100, "height": 900})
     _p10 = _c10.new_page()
-    _p10.goto(BASE + "/", wait_until="load"); _p10.wait_for_timeout(800)
+    _p10.goto(BASE + "/skribl-pad", wait_until="load"); _p10.wait_for_timeout(800)
     _p10.evaluate("() => localStorage.clear()")
     _p10.reload(wait_until="load"); _p10.wait_for_timeout(800)
     _p10.evaluate("() => { if (!recording) beginRecording(false); }"); _p10.wait_for_timeout(300)
@@ -1264,7 +1264,7 @@ if _SELECT_TOOL_ON_PAD:
     _br12 = _b12.chromium.launch()
     _c12 = _br12.new_context(viewport={"width": 1200, "height": 950})
     _p12 = _c12.new_page()
-    _p12.goto(BASE + "/", wait_until="load"); _p12.wait_for_timeout(900)
+    _p12.goto(BASE + "/skribl-pad", wait_until="load"); _p12.wait_for_timeout(900)
     _p12.evaluate("() => localStorage.clear()")
     _p12.reload(wait_until="load"); _p12.wait_for_timeout(900)
     _p12.evaluate("() => { if (!recording) beginRecording(false); }"); _p12.wait_for_timeout(300)
@@ -1409,7 +1409,7 @@ with sync_playwright() as _b14:
     _br14 = _b14.chromium.launch()
     _c14 = _br14.new_context(viewport={"width": 900, "height": 900}, has_touch=True)
     _p14 = _c14.new_page()
-    _p14.goto(BASE + "/", wait_until="load"); _p14.wait_for_timeout(800)
+    _p14.goto(BASE + "/skribl-pad", wait_until="load"); _p14.wait_for_timeout(800)
     _p14.evaluate("() => localStorage.clear()")
     _p14.set_input_files("#musicInput", _TCWAV)
     _p14.wait_for_timeout(3000)
@@ -1591,7 +1591,7 @@ with sync_playwright() as _b15:
     _br15 = _b15.chromium.launch()
     _c15 = _br15.new_context(viewport={"width": 390, "height": 800}, has_touch=True)
     _p15 = _c15.new_page()
-    _p15.goto(BASE + "/", wait_until="load"); _p15.wait_for_timeout(800)
+    _p15.goto(BASE + "/skribl-pad", wait_until="load"); _p15.wait_for_timeout(800)
     _p15.evaluate("() => localStorage.clear()")
 
     _p15.click("#menuBtn"); _p15.wait_for_timeout(500)
@@ -1769,7 +1769,7 @@ with sync_playwright() as _b17:
     _br17 = _b17.chromium.launch()
     _c17 = _br17.new_context(viewport={"width": 1100, "height": 900})
     _p17 = _c17.new_page()
-    _p17.goto(BASE + "/", wait_until="load"); _p17.wait_for_timeout(900)
+    _p17.goto(BASE + "/skribl-pad", wait_until="load"); _p17.wait_for_timeout(900)
     _p17.evaluate("() => localStorage.clear()")
 
     _pay = {}

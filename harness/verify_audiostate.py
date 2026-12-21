@@ -293,7 +293,7 @@ with sync_playwright() as browser_ctx:
     # Pad (parity): same, Preview Loop.
     pg = b.new_page(viewport={"width": 1280, "height": 900})
     pg.add_init_script(HANG)
-    pg.goto(BASE + "/", wait_until="load"); pg.wait_for_timeout(700)
+    pg.goto(BASE + "/skribl-pad", wait_until="load"); pg.wait_for_timeout(700)
     browsing.pad_drawer(pg, "music"); pg.wait_for_timeout(300)
     pg.set_input_files("#musicInput", {"name": "t.wav", "mimeType": "audio/wav", "buffer": AUD}); pg.wait_for_timeout(2500)
     pg.evaluate("() => { window.__ev = []; document.getElementById('previewLoopBtn').click(); }")

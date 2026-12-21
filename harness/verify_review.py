@@ -349,7 +349,7 @@ def server(**env_extra):
             if proc.poll() is not None:
                 raise RuntimeError(f"test server exited during startup with {proc.returncode}")
             try:
-                urllib.request.urlopen(base + "/", timeout=1); ready = True; break
+                urllib.request.urlopen(base + "/skribl-pad", timeout=1); ready = True; break
             except urllib.error.HTTPError:
                 ready = True; break
             except Exception:
@@ -712,7 +712,7 @@ for ext in (".mp3", ".wav", ".flac"):
 # Anti-drift: the browser's allow-list must agree with the server's.
 with sync_playwright() as p3:
     br3 = p3.chromium.launch(); pg3 = br3.new_context().new_page()
-    pg3.goto(BASE + "/", wait_until="load"); pg3.wait_for_timeout(900)
+    pg3.goto(BASE + "/skribl-pad", wait_until="load"); pg3.wait_for_timeout(900)
     client_audio = set(pg3.evaluate("() => [...SKRIBL_AUDIO_MIMES]"))
     client_image = set(pg3.evaluate("() => [...SKRIBL_IMAGE_MIMES]"))
     br3.close()
@@ -757,7 +757,7 @@ check("a complete canvasSize is accepted",
 print("\nR6#3/#4/#5/#6 — one format policy across MIME, extension and accept=")
 with sync_playwright() as p4:
     br4 = p4.chromium.launch(); pg4 = br4.new_context().new_page()
-    pg4.goto(BASE + "/", wait_until="load"); pg4.wait_for_timeout(900)
+    pg4.goto(BASE + "/skribl-pad", wait_until="load"); pg4.wait_for_timeout(900)
     c_audio = set(pg4.evaluate("() => [...SKRIBL_AUDIO_MIMES]"))
     c_image = set(pg4.evaluate("() => [...SKRIBL_IMAGE_MIMES]"))
     # File.type is empty for drag-and-drop and many platform file providers.
@@ -1115,7 +1115,7 @@ with sync_playwright() as p9:
     br9 = p9.chromium.launch(); ctx9 = br9.new_context()
     pad9 = ctx9.new_page(); e9 = []
     pad9.on("pageerror", lambda e: e9.append(str(e)))
-    pad9.goto(BASE + "/", wait_until="load"); pad9.wait_for_timeout(1000)
+    pad9.goto(BASE + "/skribl-pad", wait_until="load"); pad9.wait_for_timeout(1000)
 
     check("the shared media lib is loaded (no per-file copies)",
           pad9.evaluate("() => typeof SkriblMedia === 'object' && typeof SkriblMedia.decodeCheckImage === 'function'"))
@@ -1289,7 +1289,7 @@ with sync_playwright() as p10:
 
     pd10 = ctx10.new_page(); pe10 = []
     pd10.on("pageerror", lambda e: pe10.append(str(e)))
-    pd10.goto(BASE + "/", wait_until="load"); pd10.wait_for_timeout(1000)
+    pd10.goto(BASE + "/skribl-pad", wait_until="load"); pd10.wait_for_timeout(1000)
     pd10.evaluate(f"() => {{ window.__wav = ({_WAV_JS})(); }}")
     pd10.evaluate("""async () => { const dt = new DataTransfer();
         dt.items.add(new File([window.__wav], 'ok.wav', {type:'audio/wav'}));
@@ -1304,7 +1304,7 @@ with sync_playwright() as p10:
 print("\nR10#4 — the image fallback releases its object URL on timeout")
 with sync_playwright() as p11:
     br11 = p11.chromium.launch(); pg11 = br11.new_context().new_page()
-    pg11.goto(BASE + "/", wait_until="load"); pg11.wait_for_timeout(800)
+    pg11.goto(BASE + "/skribl-pad", wait_until="load"); pg11.wait_for_timeout(800)
     leak = pg11.evaluate("""async () => {
         const realBitmap = window.createImageBitmap;
         const realCreate = URL.createObjectURL, realRevoke = URL.revokeObjectURL;

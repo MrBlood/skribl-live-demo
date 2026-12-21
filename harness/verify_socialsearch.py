@@ -351,7 +351,7 @@ def member(b, handle, name):
     """Somebody who joined through an invite (the first through the first
     invite code), signed in, in a browser of their own."""
     p = Person(b)
-    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    link = (BASE + "/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
     pg = p.pg
     pg.goto(link)
     pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
@@ -375,28 +375,28 @@ def make_post(who, words, seed=0, art=False):
     instead (its title for its words): since the art posts plan's step 3 the
     Gallery holds art alone, and Search every drawing."""
     c = who.client()
-    c.get("/social/")
+    c.get("/")
     body = {"art": True, "title": words} if art else {"words": words}
-    st, j = c.post_json("/social/posts", {**body, "payload": drawing(seed=seed)})
+    st, j = c.post_json("/posts", {**body, "payload": drawing(seed=seed)})
     return j.get("post") if st == 200 and isinstance(j, dict) else None
 
 
 def act(who, path, body=None):
     c = who.client()
-    c.get("/social/")
+    c.get("/")
     return c.post_json(path, body if body is not None else {})[0]
 
 
 def follow(who, handle, on=True):
-    return act(who, f"/social/@{handle}/follow", {"following": on})
+    return act(who, f"/@{handle}/follow", {"following": on})
 
 
 def block(who, handle):
-    return act(who, f"/social/@{handle}/block")
+    return act(who, f"/@{handle}/block")
 
 
 def mute(who, handle):
-    return act(who, f"/social/@{handle}/mute")
+    return act(who, f"/@{handle}/mute")
 
 
 def ready(pg):
@@ -539,7 +539,7 @@ def rows_of(html):
     own row))]."""
     out = []
     for li in re.findall(r'<li class="fp-row">(.*?)</li>', html or "", re.S):
-        h = re.search(r'<a class="fp-who" href="/social/@([^"]+)"', li)
+        h = re.search(r'<a class="fp-who" href="/@([^"]+)"', li)
         btn = re.search(r'<button class="btn fo-btn( is-following)?"[^>]*?(data-follow-out)?[ >]', li)
         state = None
         if btn:
@@ -553,7 +553,7 @@ def found(client, q, pages=False):
     page's own script asks: [handle, ...] (and the pages' sizes and the
     cursors, with `pages`)."""
     got, sizes, cursors = [], [], []
-    st, j, _ = client.get_json("/social/explore/more?who=people&q=" + urllib.parse.quote(q))
+    st, j, _ = client.get_json("/explore/more?who=people&q=" + urllib.parse.quote(q))
     while isinstance(j, dict) and st == 200:
         rows = [h for h, _ in rows_of(j.get("html"))]
         got += rows
@@ -561,7 +561,7 @@ def found(client, q, pages=False):
         if not j.get("next") or len(sizes) > 20:
             break
         cursors.append(j["next"])
-        st, j, _ = client.get_json("/social/explore/more?who=people&q=" + urllib.parse.quote(q)
+        st, j, _ = client.get_json("/explore/more?who=people&q=" + urllib.parse.quote(q)
                                    + "&before=" + urllib.parse.quote(j["next"]))
     return (got, sizes, cursors) if pages else got
 
@@ -705,13 +705,13 @@ with sync_playwright() as p:
             lay = {}
             for screen in ("phone", "desk"):
                 ctx, pg = browser_as(b, mira, screen, "light")
-                go(pg, "/social/explore?q=pa", wait=500)
+                go(pg, "/explore?q=pa", wait=500)
                 lay[(screen, "pa")] = pg.evaluate(LAYOUT)
-                go(pg, "/social/explore", wait=500)
+                go(pg, "/explore", wait=500)
                 lay[(screen, "none")] = pg.evaluate(LAYOUT)
-                go(pg, "/social/explore?q=pa&show=following", wait=500)
+                go(pg, "/explore?q=pa&show=following", wait=500)
                 lay[(screen, "pills")] = pg.evaluate(LAYOUT)
-                go(pg, "/social/explore?q=pa&sort=moving", wait=500)
+                go(pg, "/explore?q=pa&sort=moving", wait=500)
                 lay[(screen, "moving")] = pg.evaluate(LAYOUT)
                 close_ctx(ctx, pg)
             boxes = {" ".join(k): v and v["box"] for k, v in lay.items()}
@@ -734,7 +734,7 @@ with sync_playwright() as p:
                   " follows, then Pam Lee and Patti Sun), \"See all\" since there are more (to the people alone,"
                   " ?q=pa&who=people), then the \"Drawings\" heading and the tiles, top to bottom, phone and desk",
                   all(o["heads"] == [["People", "seen"], ["Drawings", "seen"]] and o["rows"] == three
-                      and o["all"] == ["See all people›", "/social/explore?q=pa&who=people"] and o["tiles"] >= 1
+                      and o["all"] == ["See all people›", "/explore?q=pa&who=people"] and o["tiles"] >= 1
                       and o["down"] for o in order.values()) and len(order) == 2, json.dumps(order))
             plain = {s: lay[(s, "none")] for s in ("phone", "desk")}
             check("no search, the Gallery as it was: no People, no \"See all\", the drawings' heading for a screen"
@@ -758,9 +758,9 @@ with sync_playwright() as p:
             for screen in ("phone", "desk"):
                 for scheme in ("light", "dark"):
                     ctx, pg = browser_as(b, mira, screen, scheme)
-                    go(pg, "/social/explore?q=pa", wait=500)
+                    go(pg, "/explore?q=pa", wait=500)
                     rows[(screen, scheme)] = [pg.evaluate(ROW, i) for i in range(3)]
-                    go(pg, "/social/explore?q=mira", wait=500)
+                    go(pg, "/explore?q=mira", wait=500)
                     rows[(screen, scheme, "mine")] = [pg.evaluate(ROW, 0), pg.evaluate("() => document.querySelectorAll('.fp-row').length")]
                     close_ctx(ctx, pg)
             ok = {}
@@ -800,7 +800,7 @@ with sync_playwright() as p:
             for screen in ("phone", "desk"):
                 ctx, pg = browser_as(b, mira, screen, "light")
                 for where in ("face", "name", "ground"):
-                    go(pg, "/social/explore?q=pa", wait=400)
+                    go(pg, "/explore?q=pa", wait=400)
                     pt = pg.evaluate("""(where) => { const li = document.querySelectorAll('.fp-row')[1]; li.scrollIntoView({ block: 'center' });
                       const f = li.querySelector('.face-ring').getBoundingClientRect(), n = li.querySelector('.fp-words b').getBoundingClientRect(),
                             w = li.querySelector('.fp-words').getBoundingClientRect(), b = li.querySelector('.fo-btn').getBoundingClientRect(),
@@ -818,11 +818,11 @@ with sync_playwright() as p:
                 close_ctx(ctx, pg)
             check("a tap anywhere on a row but Follow opens their page: on the face, on the name, on the row's ground"
                   " between the words and Follow (a touch on a phone, a click on a desk)",
-                  len(opened) == 6 and all(v == "/social/@pam" for v in opened.values()), json.dumps(opened))
+                  len(opened) == 6 and all(v == "/@pam" for v in opened.values()), json.dumps(opened))
             # FOLLOW, AS ON THEIR PAGE: the second row's (Pam's) Follow, on a phone.
             fo = {}
             ctx, pg = browser_as(b, mira, "phone", "light")
-            go(pg, "/social/explore?q=pa", wait=500)
+            go(pg, "/explore?q=pa", wait=500)
             btn = pg.locator(".fp-row").nth(1).locator(".fo-btn")
             before = db("select count(*) from social_follows f join social_people a on a.id = f.follower_id join social_people"
                         " o on o.id = f.followed_id where a.handle_key = 'mira' and o.handle_key = 'pam' and f.ended_at is null")[0][0]
@@ -837,7 +837,7 @@ with sync_playwright() as p:
             # Follow is this row's red, not a later step's stop.
             check("a tap on Follow follows them and the page stays: Pam's button turns to Following (\"Following Pam"
                   " Lee\"), the others as they were, the site keeps it, the address the same",
-                  before == 0 and fo["db"] == 1 and fo["path"] == "/social/explore?q=pa"
+                  before == 0 and fo["db"] == 1 and fo["path"] == "/explore?q=pa"
                   and fo["after"] == [["@theo", True, "Following Theo Park"], ["@pam", True, "Following Pam Lee"],
                                       ["@patti", False, "Follow Patti Sun"]], json.dumps(fo))
             try:
@@ -863,7 +863,7 @@ with sync_playwright() as p:
                   and fo.get("back") == [False, "Follow Pam Lee"] and fo["db2"] == 0, json.dumps(fo))
             # SIGNED OUT: a search typed in the box, then Follow.
             ctx, pg = browser_as(b, None, "phone", "light")
-            go(pg, "/social/explore", wait=400)
+            go(pg, "/explore", wait=400)
             search_box(pg, "pa")
             out = {"rows": [h for h, _ in rows_of(pg.evaluate("() => document.querySelector('[data-gal-swap]').innerHTML"))]}
             press(pg, pg.locator(".fp-row").nth(0).locator(".fo-btn"))
@@ -876,10 +876,10 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
             check("signed out, the search finds people too, and Follow raises \"Follow Pam?\" (\"Sign in, and Pam’s new"
                   " posts show first on your Home.\"), Sign in coming back to the search as it is now"
-                  " (next=/social/explore?q=pa, typed after the page came); nothing followed",
+                  " (next=/explore?q=pa, typed after the page came); nothing followed",
                   out["rows"] == ["@pam", "@theo", "@patti"] and out["sheet"] and out["sheet"][0]
                   and out["sheet"][1] == "Follow Pam?" and out["sheet"][2] == "Sign in, and Pam’s new posts show first on your Home."
-                  and out["sheet"][3] == "/social/signin?next=" + urllib.parse.quote("/social/explore?q=pa", safe="")
+                  and out["sheet"][3] == "/signin?next=" + urllib.parse.quote("/explore?q=pa", safe="")
                   and out["kept"] == 0, json.dumps(out))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(3, exc)
@@ -924,7 +924,7 @@ with sync_playwright() as p:
             ctx, pg = browser_as(b, mira, "desk", "light")
             # The search typed into the Gallery's box, as a person types it: its
             # address follows it (replaced, not a new step back).
-            go(pg, "/social/explore", wait=500)
+            go(pg, "/explore", wait=500)
             search_box(pg, "kiwi")
             first = pg.evaluate(LAYOUT)
             with pg.expect_navigation(timeout=8000):
@@ -935,7 +935,7 @@ with sync_playwright() as p:
             check("See all is this page asked for the people alone (?q=kiwi&who=people): its heading \"People\", the"
                   " box holding the search, no pills (they change drawings), the first twenty and Load more",
                   first and [r[0] for r in first["rows"]] == ["@kiwi07", "@kk2", "@kiwi01"]
-                  and alone and alone["path"] == "/social/explore?q=kiwi&who=people" and alone["h1"] == "People"
+                  and alone and alone["path"] == "/explore?q=kiwi&who=people" and alone["h1"] == "People"
                   and alone["title"] == "People \u2014 Blooby" and alone["box"][5] == "kiwi" and alone["pills"] is False
                   and len(alone["rows"]) == 20 and alone["more"] is True and not alone["tiles"],
                   json.dumps({"first": first and first["rows"], "alone": alone and {k: alone[k] for k in
@@ -967,11 +967,11 @@ with sync_playwright() as p:
             back = pg.evaluate(LAYOUT)
             check("the back button goes back to the Gallery's search as it was left, typed: ?q=kiwi, the box holding"
                   " it, People (Kiwi 07 first) and then Drawings",
-                  back and back["path"] == "/social/explore?q=kiwi" and back["box"][5] == "kiwi"
+                  back and back["path"] == "/explore?q=kiwi" and back["box"][5] == "kiwi"
                   and [r[0] for r in back["rows"]] == ["@kiwi07", "@kk2", "@kiwi01"] and back["heads"][1][:2] == ["Drawings", "seen"],
                   json.dumps(back and {k: back[k] for k in ("path", "rows", "heads")}))
             # A NEW SEARCH ON SEE ALL, and an emptied box.
-            go(pg, "/social/explore?q=kiwi&who=people", wait=400)
+            go(pg, "/explore?q=kiwi&who=people", wait=400)
             search_box(pg, "kiwi t")
             twins = pg.evaluate(LAYOUT)
             pg.fill("[data-gal-q]", "")
@@ -982,7 +982,7 @@ with sync_playwright() as p:
             check("a new search on See all brings its own rows and its own address (\"kiwi t\": the two Kiwi Twins);"
                   " an emptied box keeps the rows it has (nothing to find), and the address with them",
                   twins and [r[0] for r in twins["rows"]] == ["@kiwitwa", "@kiwitwb"]
-                  and twins["path"] == "/social/explore?q=kiwi%20t&who=people" and twins["more"] is False
+                  and twins["path"] == "/explore?q=kiwi%20t&who=people" and twins["more"] is False
                   and emptied and [r[0] for r in emptied["rows"]] == ["@kiwitwa", "@kiwitwb"]
                   and emptied["path"] == twins["path"] and not emptied["tiles"],
                   json.dumps({"twins": twins and [twins["rows"], twins["path"]],
@@ -1007,8 +1007,8 @@ with sync_playwright() as p:
             jorge, mc = w["jorge"], w["mira"].client()
             before = {q: found(mc, q) for q in ("jorge", "rivas", "jri")}
             jc = jorge.client()
-            jc.get("/social/you/edit")
-            st, _ = jc.post_form("/social/you/edit", {"name": "Lola Brooks", "bio": ""})
+            jc.get("/you/edit")
+            st, _ = jc.post_form("/you/edit", {"name": "Lola Brooks", "bio": ""})
             after = {q: found(mc, q) for q in ("jorge", "rivas", "jri", "brooks", "lola")}
             check("a name changed in Edit profile is found by its new words at once and never by its old: Jorge Rivas,"
                   " now Lola Brooks, is found by \"brooks\" and \"lola\", and by \"jorge\" and \"rivas\" no more; her"
@@ -1074,7 +1074,7 @@ with app.app_context():
             rec.append((statement, params))
     event.listen(db.engine, "before_cursor_execute", keep)
     calls = {}
-    with app.test_request_context("/social/explore"):
+    with app.test_request_context("/explore"):
         for name, call in (("the people you follow", lambda: P.followed(me, "kiwi")),
                            ("everybody else", lambda: P.others(me, "kiwi")),
                            ("signed out", lambda: P.others(None, "kiwi"))):
@@ -1093,12 +1093,12 @@ with app.app_context():
     h = {"Cookie": sys.argv[2], "X-Forwarded-For": "10.250.1.5"}
     pages = {}
     nxt = None
-    for name, path in (("the Gallery, pa", "/social/explore?q=pa"), ("the Gallery, kiwi", "/social/explore?q=kiwi"),
-                       ("See all, kiwi", "/social/explore?q=kiwi&who=people"),
-                       ("Load more, kiwi", "/social/explore/more?q=kiwi&who=people&before="),
-                       ("a search typed, kiwi", "/social/explore/more?q=kiwi")):
+    for name, path in (("the Gallery, pa", "/explore?q=pa"), ("the Gallery, kiwi", "/explore?q=kiwi"),
+                       ("See all, kiwi", "/explore?q=kiwi&who=people"),
+                       ("Load more, kiwi", "/explore/more?q=kiwi&who=people&before="),
+                       ("a search typed, kiwi", "/explore/more?q=kiwi")):
         if path.endswith("before="):
-            first = client.get("/social/explore/more?q=kiwi&who=people", headers=h).get_json()
+            first = client.get("/explore/more?q=kiwi&who=people", headers=h).get_json()
             path += first["next"]
         seen.clear()
         event.listen(db.engine, "before_cursor_execute", count)
@@ -1161,7 +1161,7 @@ with app.app_context():
             seen = {}
             for screen in ("phone", "desk"):
                 ctx, pg = browser_as(b, w["mira"], screen, "light")
-                go(pg, "/social/explore", wait=500)
+                go(pg, "/explore", wait=500)
                 pg.focus("[data-gal-q]")
                 pg.wait_for_timeout(200)
                 y0 = pg.evaluate("() => scrollY")
@@ -1196,9 +1196,9 @@ with app.app_context():
             for screen in ("phone", "desk"):
                 for scheme in ("light", "dark"):
                     tag = f"{screen} {scheme}"
-                    for who, path, name in ((w["mira"], "/social/explore?q=pa", "the Gallery, signed in"),
-                                            (None, "/social/explore?q=pa", "the Gallery, signed out"),
-                                            (w["mira"], "/social/explore?q=kiwi&who=people", "See all")):
+                    for who, path, name in ((w["mira"], "/explore?q=pa", "the Gallery, signed in"),
+                                            (None, "/explore?q=pa", "the Gallery, signed out"),
+                                            (w["mira"], "/explore?q=kiwi&who=people", "See all")):
                         ctx, pg = browser_as(b, who, screen, scheme)
                         go(pg, path, wait=500)
                         if name == "the Gallery, signed in":
@@ -1272,7 +1272,7 @@ with app.app_context():
             for screen in ("phone", "desk"):
                 for who in (w["mira"], None):
                     ctx, pg = browser_as(b, who, screen, "light")
-                    for path in ("/social/", "/social/search"):
+                    for path in ("/", "/search"):
                         go(pg, path, wait=500)
                         v = pg.evaluate(PLACES12)
                         pg.evaluate(TABS12, 0)
@@ -1312,10 +1312,10 @@ with app.app_context():
                 s_ = next((x for x in v["seen"] if x["name"] == "Search"), None)
                 lit[" ".join(k)] = {"href": s_ and s_["href"], "lens": s_ and s_["lens"],
                                     "current": [x["name"] for x in v["seen"] if x["current"] == "page"]}
-            check("Search's place leads to /social/search, and is the place lit on its own page alone (its magnifier's"
+            check("Search's place leads to /search, and is the place lit on its own page alone (its magnifier's"
                   " line heavier there, 2.9 to the 2.1 it is drawn in elsewhere); on Home, Home is lit and Search is not",
-                  len(lit) == 8 and all(x["href"] == "/social/search" for x in lit.values())
-                  and all((x["current"] == ["Search"] and x["lens"] == 2.9) if k.endswith("/social/search")
+                  len(lit) == 8 and all(x["href"] == "/search" for x in lit.values())
+                  and all((x["current"] == ["Search"] and x["lens"] == 2.9) if k.endswith("/search")
                           else (x["current"] == ["Home"] and x["lens"] == 2.1) for k, x in lit.items()),
                   json.dumps(lit))
             rail = {}
@@ -1395,7 +1395,7 @@ with app.app_context():
             mira = w["mira"]
             KEY = "blooby.search.v1.mira"
             ctx, pg = browser_as(b, mira, "phone", "light")
-            go(pg, "/social/search", wait=500)
+            go(pg, "/search", wait=500)
             first = pg.evaluate(PAGE13)
             check("Search, nothing searched yet: its title and heading Search, the Gallery's box in Search's words"
                   " (\"Search people, posts and drawings\": B13, section 14; 16px or more, 44px tall,"
@@ -1410,19 +1410,19 @@ with app.app_context():
                   json.dumps(first))
             search_box(pg, "pa")
             typed = pg.evaluate(PAGE13)
-            go(pg, "/social/explore?q=pa", wait=500)
+            go(pg, "/explore?q=pa", wait=500)
             gallery = pg.evaluate(PAGE13)
-            go(pg, "/social/search?q=pa", wait=500)
-            art13, post13 = f"/social/p/{w['art']}", f"/social/p/{w['post']}"
+            go(pg, "/search?q=pa", wait=500)
+            art13, post13 = f"/p/{w['art']}", f"/p/{w['post']}"
             check("typed (\"pa\", key by key): the people the Gallery's box finds, in its order (Theo Park first, whom"
                   " Mira follows), See all to Search's own people alone, then every drawing found: the art the"
                   " Gallery's box finds and, beside it, a post's drawing, which the Gallery (art alone) does not hold;"
                   " the address says the search; the quiet line gone",
                   typed["people"] == ["@theo", "@pam", "@patti"] and typed["people"] == gallery["people"]
-                  and typed["all"] == "/social/search?q=pa&who=people" and gallery["tiles"]
+                  and typed["all"] == "/search?q=pa&who=people" and gallery["tiles"]
                   and all(t in typed["tiles"] for t in gallery["tiles"]) and art13 in gallery["tiles"]
                   and post13 in typed["tiles"] and post13 not in gallery["tiles"]
-                  and typed["path"] == "/social/search?q=pa" and typed["none"] is None and not typed["recent"],
+                  and typed["path"] == "/search?q=pa" and typed["none"] is None and not typed["recent"],
                   json.dumps({"search": {k: typed[k] for k in ("people", "all", "tiles", "path", "none", "recent")},
                               "gallery": {k: gallery[k] for k in ("people", "all", "tiles")}}))
             # Kept: words searched with the keyboard's Search, and a person opened from what was found.
@@ -1435,17 +1435,17 @@ with app.app_context():
                 press(pg, pg.locator("[data-fp-box] .fp-row .fp-who", has_text="@pam").first)
             pg.wait_for_function("() => document.readyState === 'complete'", timeout=15000)
             opened = [pg.evaluate("() => location.pathname"), pg.evaluate(KEPT13, KEY)]
-            go(pg, "/social/search", wait=500)
+            go(pg, "/search", wait=500)
             back = pg.evaluate(PAGE13)
             check("kept on the phone: the words searched with the keyboard's Search (\"pa\"), then Pam Lee opened from"
                   " what was found goes to the top; back on Search, Recent shows them newest first (Pam Lee, her face"
                   " and @handle, a link to her page; then \"pa\" in a name's size but not its weight), an × on each"
                   " named for what it takes away, 44px and painted; Clear all, 44px tall; no quiet line",
-                  after_enter == [{"t": "q", "q": "pa"}] and opened[0] == "/social/@pam"
+                  after_enter == [{"t": "q", "q": "pa"}] and opened[0] == "/@pam"
                   and [r.get("t") + ":" + (r.get("h") or r.get("q")) for r in (opened[1] or [])] == ["p:pam", "q:pa"]
                   and back["recent"] and [r["words"] for r in back["rows"]] == ["Pam Lee @pam", "pa"]
-                  and back["rows"][0]["href"] == "/social/@pam" and back["rows"][0]["face"] in ("picture", "circle")
-                  and back["rows"][1]["href"] == "/social/search?q=pa" and back["rows"][1]["weight"] == "400"
+                  and back["rows"][0]["href"] == "/@pam" and back["rows"][0]["face"] in ("picture", "circle")
+                  and back["rows"][1]["href"] == "/search?q=pa" and back["rows"][1]["weight"] == "400"
                   and back["rows"][0]["weight"] == "600"
                   and [r["label"] for r in back["rows"]] == ["Remove Pam Lee from recent searches", "Remove “pa” from recent searches"]
                   and all(r["x"] == [44, 44] and r["xHit"] and r["h"] >= 64 for r in back["rows"])
@@ -1465,11 +1465,11 @@ with app.app_context():
             check("a recent search tapped searches again here, in place (the page never leaves): the box says it, the"
                   " address says it, the people found show, and it goes back to the top of the list; the box emptied,"
                   " the list is back and what was found is gone",
-                  again["stay"] and again["box"][5] == "pa" and again["path"] == "/social/search?q=pa"
+                  again["stay"] and again["box"][5] == "pa" and again["path"] == "/search?q=pa"
                   and again["people"] == ["@theo", "@pam", "@patti"] and not again["recent"]
                   and [r.get("h") or r.get("q") for r in (kept_again or [])] == ["pa", "pam"]
                   and emptied["stay"] and emptied["recent"] and [r["words"] for r in emptied["rows"]] == ["pa", "Pam Lee @pam"]
-                  and not emptied["people"] and not emptied["tiles"] and emptied["path"] == "/social/search" and not emptied["nones"],
+                  and not emptied["people"] and not emptied["tiles"] and emptied["path"] == "/search" and not emptied["nones"],
                   json.dumps({"again": {k: again[k] for k in ("stay", "box", "path", "people", "recent")}, "kept": kept_again,
                               "emptied": {k: emptied[k] for k in ("stay", "recent", "rows", "people", "tiles", "path", "nones")}}))
             # An × takes one away; Clear all the rest.
@@ -1502,18 +1502,18 @@ with app.app_context():
                   and shown_ten == [f"word {i:02d}" for i in range(12, 2, -1)], json.dumps({"kept": ten, "shown": shown_ten}))
             # A face whose picture cannot be had (a phone offline; here an address with nothing there): the empty
             # circle. (A face gone from the site is never this: its address answers with Skribl's blank paper.)
-            pg.evaluate("(k) => localStorage.setItem(k, JSON.stringify([{ t: 'p', h: 'pam', n: 'Pam Lee', u: '/social/@pam',"
+            pg.evaluate("(k) => localStorage.setItem(k, JSON.stringify([{ t: 'p', h: 'pam', n: 'Pam Lee', u: '/@pam',"
                         " f: '/static/skribl/no-such-face.png', v: {} }]))", KEY)
-            go(pg, "/social/search", wait=900)
+            go(pg, "/search", wait=900)
             gone_face = pg.evaluate(PAGE13)["rows"]
             check("a recent person whose face picture cannot be had (a phone offline) shows the empty circle, never a"
                   " broken picture", [r["face"] for r in gone_face] == ["circle"], json.dumps(gone_face))
             close_ctx(ctx, pg)
             # Each person's own: nobody's list is not Mira's, and the Gallery has none.
             ctx, pg = browser_as(b, None, "phone", "light")
-            go(pg, "/social/search", wait=500)
+            go(pg, "/search", wait=500)
             nobody = pg.evaluate(PAGE13)
-            go(pg, "/social/explore", wait=500)
+            go(pg, "/explore", wait=500)
             search_box(pg, "pa")
             pg.fill("[data-gal-q]", "")
             pg.dispatch_event("[data-gal-q]", "input")
@@ -1524,13 +1524,13 @@ with app.app_context():
                   " the Gallery is as it was, no recent searches there, and its emptied box brings its art back",
                   nobody["key"] == "blooby.search.v1" and nobody["none"] == ["Find people, posts and drawings.", True]
                   and not nobody["recent"] and gal_empty["key"] is None and not gal_empty["recent"] and gal_empty["none"] is None
-                  and len(gal_empty["tiles"]) >= 1 and gal_empty["path"] == "/social/explore",
+                  and len(gal_empty["tiles"]) >= 1 and gal_empty["path"] == "/explore",
                   json.dumps({"nobody": {k: nobody[k] for k in ("key", "none", "recent")},
                               "gallery": {k: gal_empty[k] for k in ("key", "recent", "none", "path")} | {"tiles": len(gal_empty["tiles"])}}))
             # A phone that keeps nothing (storage refused): the quiet line, and searching works.
             ERR0 = len(ERRS)
             ctx, pg = browser_as(b, mira, "phone", "light", init=REFUSE13)
-            go(pg, "/social/search", wait=500)
+            go(pg, "/search", wait=500)
             refused = pg.evaluate(PAGE13)
             search_box(pg, "pa")
             pg.keyboard.press("Enter")
@@ -1546,9 +1546,9 @@ with app.app_context():
             kind = {}
             for screen in ("phone", "desk"):
                 ctx, pg = browser_as(b, mira, screen, "light")
-                go(pg, "/social/search", wait=400)
+                go(pg, "/search", wait=400)
                 pg.evaluate("(k) => localStorage.setItem(k, JSON.stringify([{ t: 'q', q: 'kiwi' }, { t: 'q', q: 'pa' }]))", KEY)
-                go(pg, "/social/search", wait=500)
+                go(pg, "/search", wait=500)
                 pg.focus("[data-gal-q]")
                 pg.evaluate(FRAMES13, 2400)
                 pg.keyboard.type("pa", delay=25)
@@ -1578,13 +1578,13 @@ with app.app_context():
             for screen in ("phone", "desk"):
                 for scheme in ("light", "dark"):
                     ctx, pg = browser_as(b, mira, screen, scheme)
-                    go(pg, "/social/search", wait=400)
+                    go(pg, "/search", wait=400)
                     pg.evaluate("(k) => localStorage.removeItem(k)", KEY)
                     for name, setup in (("the quiet line", None), ("the list", "list"), ("what is found", "pa")):
                         if setup == "list":
-                            pg.evaluate("(k) => localStorage.setItem(k, JSON.stringify([{ t: 'p', h: 'pam', n: 'Pam Lee', u: '/social/@pam' },"
+                            pg.evaluate("(k) => localStorage.setItem(k, JSON.stringify([{ t: 'p', h: 'pam', n: 'Pam Lee', u: '/@pam' },"
                                         " { t: 'q', q: 'a cat sleeping' }]))", KEY)
-                        go(pg, "/social/search" + ("?q=pa" if setup == "pa" else ""), wait=500)
+                        go(pg, "/search" + ("?q=pa" if setup == "pa" else ""), wait=500)
                         got = pg.evaluate(READ, "main")
                         tag = f"{screen} {scheme} {name}"
                         reads[tag] = [got["read"], got["lowest"]]
@@ -1616,8 +1616,8 @@ with app.app_context():
 
             def words14(who, words, **more):
                 c = who.client()
-                c.get("/social/")
-                st, j = c.post_json("/social/posts", {"words": words, **more})
+                c.get("/")
+                st, j = c.post_json("/posts", {"words": words, **more})
                 return j.get("post") if st == 200 and isinstance(j, dict) else None
 
             older = [words14(kip, f"Zephyr note {i}") for i in range(21)]
@@ -1644,7 +1644,7 @@ with app.app_context():
                        box: (document.querySelector('[data-gal-q]') || {}).placeholder || null,
                        nones: [...document.querySelectorAll('[data-gal-none]')].filter(n => !n.hidden).map(n => n.getAttribute('data-gal-none')) }; }"""
             ctx, pg = browser_as(b, ana)
-            go(pg, "/social/search?q=zephyr", wait=600)
+            go(pg, "/search?q=zephyr", wait=600)
             sec = pg.evaluate(SEC14)
             close_ctx(ctx, pg)
             check("Search \"zephyr\": People, then \"Posts\" with two of Home's own cards, the newest first (Nat's, then"
@@ -1653,13 +1653,13 @@ with app.app_context():
                   all(older) and sec is not None
                   and sec["order"] == ["people", "posts", "h2:Drawings"] and sec["head"] == "Posts"
                   and sec["cards"] == [nat_post, quoted]
-                  and sec["all"] == ["See all posts›", "/social/search?q=zephyr&who=posts"]
+                  and sec["all"] == ["See all posts›", "/search?q=zephyr&who=posts"]
                   and drawn in sec["tiles"] and not {down, muted, blocked} & set(sec["cards"] + sec["tiles"])
                   and ref == {"mute": 200, "block": 200},
                   json.dumps({"section": sec, "ref": ref, "want": want_all[:3]}))
             # SEE ALL, its own page: every one, newest first, twenty, then Load more.
             ctx, pg = browser_as(b, ana)
-            go(pg, "/social/search?q=zephyr&who=posts", wait=600)
+            go(pg, "/search?q=zephyr&who=posts", wait=600)
             ALL14 = """() => ({ title: document.title, h1: (document.querySelector('.page-title') || {}).textContent,
               top: (document.querySelector('.top-title') || {}).textContent, back: (document.querySelector('.top-back') || {}).getAttribute && document.querySelector('.top-back').getAttribute('href'),
               who: (document.querySelector('[data-gal-find] input[name="who"]') || {}).value || null,
@@ -1675,7 +1675,7 @@ with app.app_context():
             check("See all, its own page: \"Posts\" at its top with the way back to the search, the box keeping to"
                   " posts, Home's own list of cards: twenty, newest first, then Load more brings the rest in order",
                   first["title"] == "Posts \u2014 Blooby" and first["h1"] == "Posts" and first["top"] == "Posts"
-                  and first["back"] == "/social/search?q=zephyr" and first["who"] == "posts" and first["feed"]
+                  and first["back"] == "/search?q=zephyr" and first["who"] == "posts" and first["feed"]
                   and first["cards"] == want_all[:20] and first["more"]
                   and after["cards"] == want_all and not after["more"],
                   json.dumps({"first": dict(first, cards=len(first["cards"])), "after": dict(after, cards=len(after["cards"])),
@@ -1684,7 +1684,7 @@ with app.app_context():
             q1 = words14(lu, "A quokka on the road")
             q2 = words14(nat, "Quokka smiles")
             ctx, pg = browser_as(b, ana)
-            go(pg, "/social/search", wait=500)
+            go(pg, "/search", wait=500)
             search_box(pg, "quokka")
             typed = pg.evaluate(SEC14)
             press(pg, pg.locator(".sp-list > .post-card [data-post-menu]").first)
@@ -1700,11 +1700,11 @@ with app.app_context():
                   json.dumps({"typed": typed, "sheet": sheet}))
             # THE GALLERY IS ART, as it was: no Posts there, and its box keeps its words. Signed out, Search the same.
             ctx, pg = browser_as(b, ana)
-            go(pg, "/social/explore?q=zephyr", wait=600)
+            go(pg, "/explore?q=zephyr", wait=600)
             gal = pg.evaluate(SEC14)
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, None)
-            go(pg, "/social/search?q=zephyr", wait=600)
+            go(pg, "/search?q=zephyr", wait=600)
             out = pg.evaluate(SEC14)
             close_ctx(ctx, pg)
             check("the Gallery is art, as it was: no Posts on its search, its box \"Search people and drawings\"; signed out,"
@@ -1737,7 +1737,7 @@ with app.app_context():
             looks = {}
             for screen, scheme in (("phone", "light"), ("phone", "dark"), ("desk", "light")):
                 ctx, pg = browser_as(b, ana, screen, scheme)
-                go(pg, "/social/search?q=zephyr", wait=600)
+                go(pg, "/search?q=zephyr", wait=600)
                 looks[f"{screen}/{scheme}"] = pg.evaluate(LOOK14)
                 close_ctx(ctx, pg)
             check("its look, as mocked: See all People's own small violet words (16px, 600), 44px, inside the screen,"

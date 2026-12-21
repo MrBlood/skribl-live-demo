@@ -337,7 +337,7 @@ def member(b, handle, name):
     """Somebody who joined through an invite (the first through the first
     invite code), signed in, in a browser of their own."""
     p = Person(b)
-    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    link = (BASE + "/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
     pg = p.pg
     pg.goto(link)
     pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
@@ -373,27 +373,27 @@ PAD = """async ([title, vis, seed]) => {
 def make_post(who, words, seed=0, payload=None):
     """A post as Home's composer sends one: its public id, or None."""
     c = who.client()
-    c.get("/social/")
-    st, j = c.post_json("/social/posts", {"words": words, "payload": payload or drawing(seed=seed)})
+    c.get("/")
+    st, j = c.post_json("/posts", {"words": words, "payload": payload or drawing(seed=seed)})
     return j.get("post") if st == 200 and isinstance(j, dict) else None
 
 
 def make_drawing(who, title, seed=0, vis="public"):
     """A drawing from the Pad (shown in the gallery when public): its skribl's public id, or None."""
-    who.pg.goto(BASE + "/social/")
+    who.pg.goto(BASE + "/")
     st, sid = who.pg.evaluate(PAD, [title, vis, seed])
     return sid if st == 201 else None
 
 
 def page_of(on):
     kind, oid = on
-    return f"/social/{'p' if kind == 'p' else 'b'}/{oid}"
+    return f"/{'p' if kind == 'p' else 'b'}/{oid}"
 
 
 def block(who, handle):
     c = who.client()
-    c.get("/social/")
-    return c.post_json(f"/social/@{handle}/block", {})[0]
+    c.get("/")
+    return c.post_json(f"/@{handle}/block", {})[0]
 
 
 def skribl_of(post):
@@ -440,14 +440,14 @@ def poster_of(post_or_sid, small=False):
 def edit(who, post, body, token=None):
     """Edit post's Save, as the site's pages send it: (status, answer)."""
     c = who.client()
-    c.get("/social/")
-    return c.post_json(f"/social/p/{post}/edit", body, token=token)
+    c.get("/")
+    return c.post_json(f"/p/{post}/edit", body, token=token)
 
 
 def edit_info(who, post):
     c = who.client()
-    c.get("/social/")
-    st, text = c._req("GET", f"/social/p/{post}/edit")
+    c.get("/")
+    st, text = c._req("GET", f"/p/{post}/edit")
     try:
         return st, json.loads(text)
     except ValueError:
@@ -507,11 +507,11 @@ def lines(k=4, n=12, seed=0):
 def art_post(who, title, payload=None, seed=0):
     """An art post as the Post sheet sends one: (status, answer)."""
     c = who.client()
-    c.get("/social/")
+    c.get("/")
     body = {"art": True, "payload": payload or drawing(seed=seed)}
     if title is not None:
         body["title"] = title
-    return c.post_json("/social/posts", body)
+    return c.post_json("/posts", body)
 
 
 # WHERE MEDIA ARE KEPT APART (SKRIBL_MEDIA_BACKEND=local here; R2 on the live site's plan), a drawing names
@@ -812,13 +812,13 @@ with sync_playwright() as p:
             # REFUSED
             st_other, j_other = edit(ana, post, {"words": "Mine now"})
             c = kit.client()
-            c.get("/social/")
-            st_tok, _ = c.post_json(f"/social/p/{post}/edit", {"words": "No token"}, token="")
-            st_out, _ = Client().post_json(f"/social/p/{post}/edit", {"words": "Nobody"})
+            c.get("/")
+            st_tok, _ = c.post_json(f"/p/{post}/edit", {"words": "No token"}, token="")
+            st_out, _ = Client().post_json(f"/p/{post}/edit", {"words": "Nobody"})
             st_long, j_long = edit(kit, post, {"words": "x" * 600})
             c2 = kit.client()
-            c2.get("/social/")
-            st_w, j_w = c2.post_json("/social/posts", {"words": "Words alone, for now."})
+            c2.get("/")
+            st_w, j_w = c2.post_json("/posts", {"words": "Words alone, for now."})
             words_only = j_w.get("post") if isinstance(j_w, dict) else None
             st_empty, j_empty = edit(kit, words_only, {"words": "   "})
             st_info_other, _ = edit_info(ana, post)
@@ -831,7 +831,7 @@ with sync_playwright() as p:
                   f"other {st_other} {j_other}; token {st_tok}; out {st_out}; long {st_long} {j_long}; "
                   f"empty {st_empty} {j_empty}; info {st_info_other}")
             # MENTIONS, AS THE WORDS SAY NOW
-            st_m, j_m = c2.post_json("/social/posts", {"words": "Drawn with @ana today."})
+            st_m, j_m = c2.post_json("/posts", {"words": "Drawn with @ana today."})
             mpost = j_m.get("post")
             first = mentions_of(mpost)
             time.sleep(1.1)
@@ -893,8 +893,8 @@ with sync_playwright() as p:
                   f"{post_row(art)} {sk_row(a1) and sk_row(a1)['title']}")
             # A DRAW-BACK KEEPS THE DRAWING IT ANSWERED
             cb = ben.client()
-            cb.get("/social/")
-            st_db, j_db = cb.post_json("/social/posts", {"words": "", "draw_back": art, "payload": drawing(n=20, seed=11)})
+            cb.get("/")
+            st_db, j_db = cb.post_json("/posts", {"words": "", "draw_back": art, "payload": drawing(n=20, seed=11)})
             back = j_db.get("post") if isinstance(j_db, dict) else None
             answered = post_row(back)["on"] if back else None
             st_ae2, j_ae2 = edit(ana, art, {"payload": drawing(n=61, seed=13), "title": "Moon cat at night"})
@@ -944,8 +944,8 @@ with sync_playwright() as p:
                   json.dumps(lst)[:500])
             # DELETED, EVERY VERSION GOES
             cdel = kit.client()
-            cdel.get("/social/")
-            st_x, _ = cdel.post_json(f"/social/p/{post}/delete", {})
+            cdel.get("/")
+            st_x, _ = cdel.post_json(f"/p/{post}/delete", {})
             check("the post deleted: every version of its drawing goes",
                   st_x == 200 and sk_row(old_sid) is None and sk_row(new_sid) is None,
                   f"{st_x} old {sk_row(old_sid)} new {sk_row(new_sid) and sk_row(new_sid)['id']}")
@@ -958,13 +958,13 @@ with sync_playwright() as p:
         try:
             post2 = make_post(kit, "A cat at the window.", seed=31)
             ctx, pg = browser_as(b, kit, "phone", "light")
-            go(pg, "/social/")
+            go(pg, "/")
             make_open(pg)
             pg.fill("#composeSheet [data-compose-words]", "My own post, half written")
             pg.wait_for_timeout(700)
             press(pg, "#composeSheet [data-compose-cancel]")
             pg.wait_for_timeout(800)
-            go(pg, f"/social/p/{post2}")
+            go(pg, f"/p/{post2}")
             open_menu(pg)
             rows = pg.evaluate(ROWS)
             # THE MENU ON THE PHONE. It fitted when Edit post came in (843px of 874, 7 to spare); Copy drawing
@@ -997,7 +997,7 @@ with sync_playwright() as p:
                   and say_ == "Change the drawing, words or wrap. Hearts and comments stay.",
                   f"{rows} {json.dumps(fit)} {say_!r}")
             ctx2, pg2 = browser_as(b, ana, "phone", "light")
-            go(pg2, f"/social/p/{post2}")
+            go(pg2, f"/p/{post2}")
             open_menu(pg2)
             rows2 = pg2.evaluate(ROWS)
             close_ctx(ctx2, pg2)
@@ -1060,7 +1060,7 @@ with sync_playwright() as p:
                   " version",
                   loaded == n0 and grew > loaded and post_row(post2)["words"] == "A cat at the window, at night."
                   and sid1 != sid0 and strokes_of(sk_row(sid1)["payload"]) > n0 and "edited" in meta
-                  and pg.url.rstrip("/").endswith(f"/social/p/{post2}"),
+                  and pg.url.rstrip("/").endswith(f"/p/{post2}"),
                   f"posted {n0} loaded {loaded} grew {grew}; {sid0} -> {sid1}; meta {meta!r}; {pg.url}")
             # WRAP IT AGAIN, INSIDE THE EDIT
             open_menu(pg)
@@ -1089,7 +1089,7 @@ with sync_playwright() as p:
             s0 = post_row(art3)["skribl"]
             n0 = strokes_of(sk_row(s0)["payload"])
             ctx, pg = browser_as(b, ana, "phone", "light")
-            go(pg, f"/social/p/{art3}")
+            go(pg, f"/p/{art3}")
             open_menu(pg)
             press(pg, "#postSheet [data-act=edit]")
             fe, fr = frame_of(pg, "#composePad")
@@ -1128,9 +1128,9 @@ with sync_playwright() as p:
                   and "Moon cat, at night" in head and "edited" in meta, f"{s0} -> {s1}; {head!r} {meta!r}")
             # WITH A DRAW-BACK ON IT, THE LINE SAYS IT KEEPS WHAT IT ANSWERED
             cb = ben.client()
-            cb.get("/social/")
-            cb.post_json("/social/posts", {"words": "", "draw_back": art3, "payload": drawing(n=20, seed=43)})
-            go(pg, f"/social/p/{art3}")
+            cb.get("/")
+            cb.post_json("/posts", {"words": "", "draw_back": art3, "payload": drawing(n=20, seed=43)})
+            go(pg, f"/p/{art3}")
             open_menu(pg)
             press(pg, "#postSheet [data-act=edit]")
             fe, fr = frame_of(pg, "#composePad")
@@ -1149,7 +1149,7 @@ with sync_playwright() as p:
             flip3 = jf.get("post")
             pages = len(FLIPDOC.get("frames") or [])
             ctx, pg = browser_as(b, ana, "phone", "light")
-            go(pg, f"/social/p/{flip3}")
+            go(pg, f"/p/{flip3}")
             open_menu(pg)
             press(pg, "#postSheet [data-act=edit]")
             fe, fr = frame_of(pg, "#composeFlip")
@@ -1174,7 +1174,7 @@ with sync_playwright() as p:
         try:
             post4 = make_post(kit, "Four lines, one of them a stray.", payload=lines(4, 12, seed=51))
             ctx, pg = browser_as(b, kit, "phone", "light")
-            go(pg, f"/social/p/{post4}")
+            go(pg, f"/p/{post4}")
             open_menu(pg)
             press(pg, "#postSheet [data-act=edit]")
             editing_open(pg)
@@ -1224,7 +1224,7 @@ with sync_playwright() as p:
             stf, jf = art_post(ana, "Bounce again", payload=FLIPDOC)
             flip4 = jf.get("post")
             ctx, pg = browser_as(b, ana, "phone", "light")
-            go(pg, f"/social/p/{flip4}")
+            go(pg, f"/p/{flip4}")
             open_menu(pg)
             press(pg, "#postSheet [data-act=edit]")
             fe, fr = frame_of(pg, "#composeFlip")
@@ -1259,7 +1259,7 @@ with sync_playwright() as p:
                                                                thumbnailLarge=png_data((40, 120, 200), (160, 120))))
             o5 = post_row(orig5)
             ctx, pg = browser_as(b, kit, "phone", "light")
-            go(pg, f"/social/p/{orig5}")
+            go(pg, f"/p/{orig5}")
             press(pg, ".post-page [data-repost-menu]")
             pg.wait_for_function("() => !document.getElementById('repostSheet').hidden", timeout=10000)
             pg.wait_for_timeout(500)
@@ -1310,18 +1310,18 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
             # NEVER SOMEBODY ELSE'S, NEVER A DRAW-BACK
             ctx, pg = browser_as(b, ana, "phone", "light")
-            go(pg, f"/social/p/{orig5}")
+            go(pg, f"/p/{orig5}")
             press(pg, ".post-page [data-repost-menu]")
             pg.wait_for_function("() => !document.getElementById('repostSheet').hidden", timeout=10000)
             pg.wait_for_timeout(400)
             theirs5 = pg.evaluate(RP)
             close_ctx(ctx, pg)
             cb = ben.client()
-            cb.get("/social/")
-            _, jb = cb.post_json("/social/posts", {"words": "", "draw_back": orig5, "payload": drawing(n=20, seed=63)})
+            cb.get("/")
+            _, jb = cb.post_json("/posts", {"words": "", "draw_back": orig5, "payload": drawing(n=20, seed=63)})
             back5 = jb.get("post") if isinstance(jb, dict) else None
             ctx, pg = browser_as(b, ben, "phone", "light")
-            go(pg, f"/social/p/{back5}")
+            go(pg, f"/p/{back5}")
             press(pg, ".post-page [data-repost-menu]")
             pg.wait_for_function("() => !document.getElementById('repostSheet').hidden", timeout=10000)
             pg.wait_for_timeout(400)
@@ -1329,9 +1329,9 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
             st_o, _ = edit_info(ana, orig5)
             c5 = ben.client()
-            c5.get("/social/")
-            st_b, _, _ = raw(f"/social/p/{back5}/again", who=ben)
-            st_a, _, _ = raw(f"/social/p/{orig5}/again", who=ana)
+            c5.get("/")
+            st_b, _, _ = raw(f"/p/{back5}/again", who=ben)
+            st_a, _, _ = raw(f"/p/{orig5}/again", who=ana)
             check("never on somebody else's drawing, nor on a draw-back (it holds somebody else's lines too): no row, and"
                   " the copy refused",
                   "Post again" not in theirs5 and "Post again" not in backs5 and back5 and st_b == 404 and st_a == 404,
@@ -1526,10 +1526,10 @@ with sync_playwright() as p:
             st7, _ = edit(ana, e_post, {"words": "A quiet line, changed."})
             n_post = make_post(ana, "A quiet line, left as it is.", seed=72)
             c7 = ana.client()
-            c7.get("/social/")
+            c7.get("/")
             arts7 = []
             for t7, sd7 in (("Note cat", 73), ("Plain cat", 74)):
-                s7, j7 = c7.post_json("/social/posts", {"art": True, "title": t7, "payload": drawing(seed=sd7)})
+                s7, j7 = c7.post_json("/posts", {"art": True, "title": t7, "payload": drawing(seed=sd7)})
                 arts7.append(j7.get("post") if s7 == 200 and isinstance(j7, dict) else None)
             e_art, n_art = arts7
             db_write("update social_posts set edited_at = created_at where public_id = ?", (e_art or "",))
@@ -1537,10 +1537,10 @@ with sync_playwright() as p:
             for scheme in ("light", "dark"):
                 ctx, pg = browser_as(b, ana, "phone", scheme)
                 want = None
-                for where, path, sel in (("art", "/social/", card(e_art)), ("art, not edited", None, card(n_art)),
+                for where, path, sel in (("art", "/", card(e_art)), ("art, not edited", None, card(n_art)),
                                          ("post", None, card(e_post)), ("post, not edited", None, card(n_post)),
-                                         ("page", f"/social/p/{e_post}", ".post-page .post-meta"),
-                                         ("page, not edited", f"/social/p/{n_post}", ".post-page .post-meta")):
+                                         ("page", f"/p/{e_post}", ".post-page .post-meta"),
+                                         ("page, not edited", f"/p/{n_post}", ".post-page .post-meta")):
                     if path:
                         go(pg, path, wait=500)
                         want = pg.evaluate(TINT7)

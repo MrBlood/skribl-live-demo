@@ -246,7 +246,7 @@ with sync_playwright() as p:
     # The Pad's Post is disabled until a take exists: draw on #canvas and stop
     # the recording, the way verify_sheetfit's author() does.
     pg3 = b.new_page()
-    pg3.goto(f"{BASE}/", wait_until="load")
+    pg3.goto(f"{BASE}/skribl-pad", wait_until="load")
     pg3.wait_for_timeout(1500)
     box = pg3.locator("#canvas").bounding_box()
     cx, cy = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2

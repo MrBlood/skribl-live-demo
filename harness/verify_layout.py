@@ -716,7 +716,7 @@ with sync_playwright() as p:
     # Empty canvas: the guard must NOT fire. A dialog that appears when there is
     # nothing to lose teaches people to dismiss it unread.
     pg = ctx.new_page()
-    pg.goto(BASE + "/", wait_until="load")
+    pg.goto(BASE + "/skribl-pad", wait_until="load")
     open_flip_entry(pg)
     check("empty canvas — Flip navigates with no confirm",
           "/flip" in pg.url, f"landed on {pg.url}")
@@ -725,7 +725,7 @@ with sync_playwright() as p:
     # Strokes only: still no confirm. Pad's autosave keeps strokes, so there is
     # nothing to lose and the guard is correct to stay silent.
     pg = ctx.new_page()
-    pg.goto(BASE + "/", wait_until="load")
+    pg.goto(BASE + "/skribl-pad", wait_until="load")
     draw_a_stroke(pg)
     open_flip_entry(pg)
     check("strokes but no media — Flip still navigates (autosave keeps strokes)",
@@ -736,7 +736,7 @@ with sync_playwright() as p:
     # draft is durable, and the guard staying silent is the point — a confirm
     # here would be v2's mistake wearing v3's clothes.
     pg = ctx.new_page()
-    pg.goto(BASE + "/", wait_until="load")
+    pg.goto(BASE + "/skribl-pad", wait_until="load")
     draw_a_stroke(pg)
     pg.set_input_files("#photoInput", str(_png_path))
     pg.wait_for_timeout(900)
@@ -755,7 +755,7 @@ with sync_playwright() as p:
         "  if (k === 'skribl_autosave_v1') { const e = new Error('quota');"
         "  e.name = 'QuotaExceededError'; throw e; }"
         "  return _si.apply(this, arguments); };")
-    pg.goto(BASE + "/", wait_until="load")
+    pg.goto(BASE + "/skribl-pad", wait_until="load")
     draw_a_stroke(pg)
     pg.wait_for_timeout(1500)
     before = pg.url
@@ -850,14 +850,14 @@ with sync_playwright() as p:
         for _i in range(30 * 44100):
             _v = int(12000 * _m.sin(2 * _m.pi * 220 * _i / 44100)); _buf += _st.pack("<hh", _v, _v)
         _w.writeframes(bytes(_buf))
-    pg = ctx.new_page(); pg.goto(BASE + "/", wait_until="load"); draw_a_stroke(pg)
+    pg = ctx.new_page(); pg.goto(BASE + "/skribl-pad", wait_until="load"); draw_a_stroke(pg)
     pg.evaluate("() => { const orig = SkriblDraftStore.put.bind(SkriblDraftStore); SkriblDraftStore.put = (k, v) => new Promise(r => setTimeout(() => r(orig(k, v)), 800)); }")
     pg.set_input_files("#musicInput", str(_wav)); pg.wait_for_timeout(300)
     open_flip_entry(pg); pg.wait_for_timeout(2500)
     check("Pad: a write still landing when Flip is tapped does not raise the sheet — it lands, and Flip opens",
           "/flip" in pg.url, f"landed on {pg.url}")
     pg.close()
-    pg = ctx.new_page(); pg.goto(BASE + "/", wait_until="load"); draw_a_stroke(pg)
+    pg = ctx.new_page(); pg.goto(BASE + "/skribl-pad", wait_until="load"); draw_a_stroke(pg)
     pg.evaluate("() => { SkriblDraftStore.put = (k, v) => new Promise(() => {}); }")
     pg.set_input_files("#musicInput", str(_wav)); pg.wait_for_timeout(300)
     before = pg.url; open_flip_entry(pg); pg.wait_for_timeout(2500)

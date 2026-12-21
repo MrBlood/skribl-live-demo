@@ -309,7 +309,7 @@ def member(b, handle, name, **kw):
     """Somebody who joined through an invite (the first through the first
     invite code), signed in, in a browser of their own."""
     p = Person(b, **kw)
-    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    link = (BASE + "/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
     pg = p.pg
     pg.goto(link)
     pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
@@ -344,12 +344,12 @@ def make_post(who, words, gallery=False, seed=0, art=False):
     `words` its title (the Gallery holds art alone since the art posts
     plan's step 3)."""
     c = who.client()
-    c.get("/social/")
+    c.get("/")
     body = drawing(seed=seed)
     if gallery:
         body["visibility"] = "public"
     said = {"art": True, "title": words} if art else {"words": words}
-    return c.post_json("/social/posts", {**said, "payload": body})
+    return c.post_json("/posts", {**said, "payload": body})
 
 
 READ = """(sel) => {
@@ -423,7 +423,7 @@ THANKS = "Thanks. The people who run this site will look at it."
 def pad(who, title, vis="public", seed=0, card=False):
     """A drawing posted from the Pad on its own page (not a post), as `who`;
     with a share card (a real picture) when `card`."""
-    who.pg.goto(BASE + "/social/")
+    who.pg.goto(BASE + "/")
     return who.pg.evaluate(PAD, [title, vis, seed, card])
 
 
@@ -447,7 +447,7 @@ def skribl_report(b, public_id, reason, note=None):
 
 
 def home(pg):
-    pg.goto(BASE + "/social/")
+    pg.goto(BASE + "/")
     pg.wait_for_timeout(600)
     return pg.evaluate(CARDS)
 
@@ -459,12 +459,12 @@ def gallery_of(c, sort="new", key="handle"):
     every skribl, Nov 14), in order."""
     out, nxt = [], None
     for _ in range(40):
-        _, text = c._req("GET", "/social/explore/more?sort=" + sort + ("&before=" + urllib.parse.quote(nxt) if nxt else ""))
+        _, text = c._req("GET", "/explore/more?sort=" + sort + ("&before=" + urllib.parse.quote(nxt) if nxt else ""))
         try:
             j = json.loads(text)
         except ValueError:
             break
-        for pid, h in re.findall(r'<a class="gal-tile" href="/social/[pb]/([^"]+)"[^>]*data-handle="([^"]+)"', j.get("html", "")):
+        for pid, h in re.findall(r'<a class="gal-tile" href="/[pb]/([^"]+)"[^>]*data-handle="([^"]+)"', j.get("html", "")):
             out.append(h if key == "handle" else pid)
         nxt = j.get("next")
         if not nxt:
@@ -475,7 +475,7 @@ def gallery_of(c, sort="new", key="handle"):
 def on_home(pg, post):
     """Whether one post's card is on this person's Home (by its id: a
     person's other posts are not this one)."""
-    pg.goto(BASE + "/social/")
+    pg.goto(BASE + "/")
     pg.wait_for_timeout(600)
     return pg.evaluate("(id) => !!document.querySelector('.post-card[data-post=\"' + id + '\"]')", post)
 
@@ -513,10 +513,10 @@ with sync_playwright() as p:
         mira = someone(b, "mira", "Mira Okafor")
         juno = someone(b, "juno", "Juno Park")
         pg = mira.pg
-        pg.goto(BASE + "/social/@mira")
+        pg.goto(BASE + "/@mira")
         pg.wait_for_timeout(600)
         own_more = pg.evaluate("() => !!document.querySelector('[data-person-menu]')")
-        pg.goto(BASE + "/social/@juno")
+        pg.goto(BASE + "/@juno")
         pg.wait_for_function("() => !!window.SocialSafety", timeout=15000)
         pg.click("[data-person-menu]")
         pg.wait_for_function(OPEN, arg="personSheet", timeout=10000)
@@ -552,8 +552,8 @@ with sync_playwright() as p:
         check("Send with no reason picked says so (\"Pick a reason first.\") and files nothing",
               unpicked == "Pick a reason first." and unpicked_rows == 0, f"{unpicked!r}; {unpicked_rows} row(s)")
         c = mira.client()
-        c.get("/social/@juno")
-        again = c.post_json("/social/report", {"kind": "person", "target": "juno", "reason": "abuse", "note": None})[0]
+        c.get("/@juno")
+        again = c.post_json("/report", {"kind": "person", "target": "juno", "reason": "abuse", "note": None})[0]
         rows2 = db("select count(*) from social_reports where kind = 'person' and target = ?", (jpub,))[0][0]
         check("it lands in the site's queue: about them (their public id), the reason and the note, who sent it,"
               " open; it says thanks; a second report of them by the same person writes nothing more",
@@ -561,7 +561,7 @@ with sync_playwright() as p:
               and said == THANKS and done == "Done" and again == 202 and rows2 == 1,
               f"rows {rows}; said {said!r}; button {done!r}; again {again}, {rows2} row(s)")
         nctx, npg = browser_as(b, None)
-        npg.goto(BASE + "/social/@juno")
+        npg.goto(BASE + "/@juno")
         npg.wait_for_function("() => !!window.SocialSafety", timeout=15000)
         npg.click("[data-person-menu]")
         npg.wait_for_function(OPEN, arg="personSheet", timeout=10000)
@@ -584,8 +584,8 @@ with sync_playwright() as p:
         st1, j1 = make_post(juno, "Section 1, a post to report", seed=11)
         p1 = j1.get("post") if isinstance(j1, dict) else None
         drawn = {}
-        for path, sheets in (("/social/@juno", ("personReportSheet",)),
-                             (f"/social/p/{p1}", ("reportSheet", "commentReportSheet")),
+        for path, sheets in (("/@juno", ("personReportSheet",)),
+                             (f"/p/{p1}", ("reportSheet", "commentReportSheet")),
                              ("/gallery", ("reportSheet",))):
             pg.goto(BASE + path)
             pg.wait_for_timeout(400)
@@ -608,7 +608,7 @@ with sync_playwright() as p:
         post = j.get("post") if isinstance(j, dict) else None
         st_d, shown = pad(juno, "Section 2, a drawing", "public", 22)
         pg = mira.pg
-        pg.goto(BASE + f"/social/p/{post}")
+        pg.goto(BASE + f"/p/{post}")
         pg.wait_for_function("() => !!window.SocialSheet && document.readyState === 'complete'", timeout=15000)
         pg.click("[data-post-menu] >> visible=true")
         pg.wait_for_function(OPEN, arg="postSheet", timeout=10000)
@@ -625,7 +625,7 @@ with sync_playwright() as p:
         jid, _ = pid_of("juno")
         mid, _ = pid_of("mira")
         prow = db("select kind, about_id, reason, note, reporter_id from social_reports where target = ?", (post,))
-        pg.goto(BASE + f"/social/b/{shown}")
+        pg.goto(BASE + f"/b/{shown}")
         pg.wait_for_function("() => !!window.SocialSheet && document.readyState === 'complete'", timeout=15000)
         pg.click("[data-post-menu] >> visible=true")
         pg.wait_for_function(OPEN, arg="postSheet", timeout=10000)
@@ -658,19 +658,19 @@ with sync_playwright() as p:
         st2, j2 = make_post(mira, "Section 3, mine", seed=32)
         mine = j2.get("post") if isinstance(j2, dict) else None
         c = mira.client()
-        c.get("/social/")
+        c.get("/")
         base = {"kind": "post", "target": post, "reason": "spam", "note": None}
         ans = {
-            "no token": c.post_json("/social/report", base, token=False)[0],
-            "a kind not in the set": c.post_json("/social/report", dict(base, kind="everything"))[0],
-            "a reason not in the set": c.post_json("/social/report", dict(base, reason="fake"))[0],
-            "a person's reason for a post": c.post_json("/social/report", dict(base, reason="under13"))[0],
-            "a note too long": c.post_json("/social/report", dict(base, note="x" * 301))[1],
-            "a hidden character": c.post_json("/social/report", dict(base, note="hello‮world"))[1],
-            "your own post": c.post_json("/social/report", dict(base, target=mine))[0],
-            "yourself": c.post_json("/social/report", {"kind": "person", "target": "mira", "reason": "fake"})[0],
-            "a post not there": c.post_json("/social/report", dict(base, target="nothinghere"))[0],
-            "nobody by that name": c.post_json("/social/report", {"kind": "person", "target": "nobodyhere", "reason": "fake"})[0],
+            "no token": c.post_json("/report", base, token=False)[0],
+            "a kind not in the set": c.post_json("/report", dict(base, kind="everything"))[0],
+            "a reason not in the set": c.post_json("/report", dict(base, reason="fake"))[0],
+            "a person's reason for a post": c.post_json("/report", dict(base, reason="under13"))[0],
+            "a note too long": c.post_json("/report", dict(base, note="x" * 301))[1],
+            "a hidden character": c.post_json("/report", dict(base, note="hello‮world"))[1],
+            "your own post": c.post_json("/report", dict(base, target=mine))[0],
+            "yourself": c.post_json("/report", {"kind": "person", "target": "mira", "reason": "fake"})[0],
+            "a post not there": c.post_json("/report", dict(base, target="nothinghere"))[0],
+            "nobody by that name": c.post_json("/report", {"kind": "person", "target": "nobodyhere", "reason": "fake"})[0],
         }
         n = db("select count(*) from social_reports where target in (?, ?)", (post, mine))[0][0]
         check("a report is refused kindly without the page's token (403), with a kind or reason not in its set (400),"
@@ -683,8 +683,8 @@ with sync_playwright() as p:
               f"{ans}; rows {n}")
         theo = someone(b, "theo", "Theo Lind")
         tc = theo.client()
-        tc.get("/social/")
-        got = [tc.post_json("/social/report", {"kind": "person", "target": "juno", "reason": "fake"})[0] for _ in range(31)]
+        tc.get("/")
+        got = [tc.post_json("/report", {"kind": "person", "target": "juno", "reason": "fake"})[0] for _ in range(31)]
         check("reports are limited per person (30 an hour): the 31st is refused kindly (429), the 30 before it taken",
               got[:30] == [202] * 30 and got[30] == 429, f"{got.count(202)} taken, then {got[30:]}")
 
@@ -706,11 +706,11 @@ with sync_playwright() as p:
                 " or (follower_id = ? and followed_id = ?)")
         for x, y in ((ada, "ben"), (ben, "ada")):
             fc = x.client()
-            fc.get(f"/social/@{y}")
-            fc.post_json(f"/social/@{y}/follow", {"following": True})
+            fc.get(f"/@{y}")
+            fc.post_json(f"/@{y}/follow", {"following": True})
         followed = db(pair, (aid, nid, nid, aid))
         pg = ada.pg
-        pg.goto(BASE + "/social/@ben")
+        pg.goto(BASE + "/@ben")
         pg.wait_for_function("() => !!window.SocialSafety", timeout=15000)
         pg.click("[data-person-menu]")
         pg.wait_for_function(OPEN, arg="personSheet", timeout=10000)
@@ -734,7 +734,7 @@ with sync_playwright() as p:
               ask == {"title": "Block @ben?",
                       "lede": "You won’t see each other’s posts or drawings, and they can’t see your profile. They aren’t"
                               " told. You can unblock them in Settings.", "go": "Block"}
-              and prof["at"] == "/social/@ben"
+              and prof["at"] == "/@ben"
               and prof["note"] == "You blocked @ben. You won’t see each other’s posts or drawings, and they can’t see your profile."
               and prof["unblock"] and not prof["skribls"] and not prof["more"] and rows == [(aid, nid)],
               f"asked {ask}; profile {prof}; rows {rows}")
@@ -742,18 +742,18 @@ with sync_playwright() as p:
         again = []
         for x, y in ((ada, "ben"), (ben, "ada")):
             fc = x.client()
-            fc.get("/social/")
-            again.append(fc.post_json(f"/social/@{y}/follow", {"following": True})[0])
+            fc.get("/")
+            again.append(fc.post_json(f"/@{y}/follow", {"following": True})[0])
         check("a block ends a follow between them, both ways (each followed the other; neither does now), and neither"
               " can follow the other while it stands (follows)",
               followed == [(2,)] and left == [(0,)] and again == [404, 404] and db(pair, (aid, nid, nid, aid)) == [(0,)],
               f"before {followed}; after {left}; again {again}")
         after = {"ada's home": home(ada.pg), "ben's home": home(ben.pg)}
-        pages = {"ada at ben's post": status(ada.pg, f"/social/p/{ben_post}"),
-                 "ada at ben's drawing": status(ada.pg, f"/social/b/{ben_d}"),
-                 "ben at ada's post": status(ben.pg, f"/social/p/{ada_post}"),
-                 "ben at ada's drawing": status(ben.pg, f"/social/b/{ada_d}"),
-                 "ben at ada's profile": status(ben.pg, "/social/@ada")}
+        pages = {"ada at ben's post": status(ada.pg, f"/p/{ben_post}"),
+                 "ada at ben's drawing": status(ada.pg, f"/b/{ben_d}"),
+                 "ben at ada's post": status(ben.pg, f"/p/{ada_post}"),
+                 "ben at ada's drawing": status(ben.pg, f"/b/{ada_d}"),
+                 "ben at ada's profile": status(ben.pg, "/@ada")}
         nobody = ben.pg.evaluate("() => document.title")
         check("then neither sees the other on Home (before, each sees the other's post there, and not their drawing"
               " shown outside a post: Home is posts only), nor their post's page or drawing's page (gone, as a deleted"
@@ -774,7 +774,7 @@ with sync_playwright() as p:
         cyd = someone(b, "cyd", "Cyd Mbeki")
         st5, j5 = make_post(ben, "Section 4, Ben again", seed=45)
         cpg = cyd.pg
-        cpg.goto(BASE + "/social/")
+        cpg.goto(BASE + "/")
         cpg.wait_for_function("() => !!window.SocialSafety && !!window.SocialSheet", timeout=15000)
         card = f".post-card[data-post='{j5.get('post')}']"
         cpg.click(f"{card} [data-post-menu]")
@@ -792,7 +792,7 @@ with sync_playwright() as p:
               cacts == ["Bookmark", "Copy link", "Copy drawing link", "Share…", "Quiet this post", "Mute @ben",
                         "Report this post", "Block @ben"]
               and ctitle == "Block @ben?"
-              and cafter["url"] == "/social/?note=blocked"
+              and cafter["url"] == "/?note=blocked"
               and cafter["note"] == "Blocked. You won’t see each other’s posts or drawings. You can unblock them in Settings."
               and "ben" not in cafter["cards"],
               f"sheet {cacts}; title {ctitle!r}; after {cafter}")
@@ -805,15 +805,15 @@ with sync_playwright() as p:
         nid, bpub = pid_of("ben")
         if not db("select 1 from social_blocks where blocker_id = ? and blocked_id = ?", (aid, nid)):
             c = ada.client()
-            c.get("/social/@ben")
-            c.post_json("/social/@ben/block", {})
+            c.get("/@ben")
+            c.post_json("/@ben/block", {})
         st, ben_d = pad(ben, "Section 5, Ben's drawing", "public", 51, card=True)
         st2, ada_d = pad(ada, "Section 5, Ada's drawing", "public", 52)
-        ada.pg.goto(BASE + "/social/explore")
+        ada.pg.goto(BASE + "/explore")
         ada.pg.wait_for_timeout(500)
         a_list = [i["id"] for i in (api(ada.pg, "/api/skribls?limit=100")[1] or {}).get("items", [])]
         a_by = (api(ada.pg, f"/api/skribls?limit=100&user_id={bpub}")[1] or {}).get("items", [])
-        ben.pg.goto(BASE + "/social/explore")
+        ben.pg.goto(BASE + "/explore")
         ben.pg.wait_for_timeout(500)
         b_list = [i["id"] for i in (api(ben.pg, "/api/skribls?limit=100")[1] or {}).get("items", [])]
         b_own = [i["id"] for i in (api(ben.pg, f"/api/skribls?limit=100&user_id={bpub}")[1] or {}).get("items", [])]
@@ -830,7 +830,7 @@ with sync_playwright() as p:
         # listing alone reads the same without the filter; the log does not.
         warned = "the listing held posts the visibility policy refuses" in open(LOG).read()
         nctx, npg = browser_as(b, None)
-        npg.goto(BASE + "/social/explore")
+        npg.goto(BASE + "/explore")
         npg.wait_for_timeout(400)
         n_list = [i["id"] for i in (api(npg, "/api/skribls?limit=100")[1] or {}).get("items", [])]
         n_page = status(npg, f"/s/{ben_d}")
@@ -858,12 +858,12 @@ with sync_playwright() as p:
         st, j = make_post(fay, "Section 6, Fay's post", seed=61)
         fay_post = j.get("post")
         c = eve.client()
-        c.get("/social/")
-        c.post_json("/social/@fay/block", {})
+        c.get("/")
+        c.post_json("/@fay/block", {})
         time.sleep(0.05)
-        c.post_json("/social/@gus/block", {})
+        c.post_json("/@gus/block", {})
         pg = eve.pg
-        pg.goto(BASE + "/social/you")
+        pg.goto(BASE + "/you")
         pg.wait_for_timeout(600)
         listed = pg.evaluate("() => [...document.querySelectorAll('.blocked-row')].map(r => r.querySelector('.blocked-who').innerText.replace(/\\s+/g, ' ').trim())")
         said = pg.evaluate("() => { const t = document.getElementById('blockedTitle'); return t ? t.nextElementSibling.textContent : null; }")
@@ -871,24 +871,24 @@ with sync_playwright() as p:
             pg.click(".blocked-row:has-text('@fay') button")
         back = pg.evaluate("() => ({ url: location.pathname + location.search, note: (document.querySelector('.note') || {}).textContent,"
                            " rows: document.querySelectorAll('.blocked-row').length })")
-        again = {"eve's home has fay": "fay" in home(eve.pg), "fay at eve": status(fay.pg, "/social/@eve"),
-                 "eve at fay's post": status(eve.pg, f"/social/p/{fay_post}")}
+        again = {"eve's home has fay": "fay" in home(eve.pg), "fay at eve": status(fay.pg, "/@eve"),
+                 "eve at fay's post": status(eve.pg, f"/p/{fay_post}")}
         check("Settings lists the people you blocked, newest first, each with Unblock, in the mock's words; Unblock comes"
               " back to Settings saying so, and they see each other again",
               listed == ["Gus Oyelaran @gus", "Fay Imre @fay"] and said == "You and they don’t see each other. They aren’t told."
-              and back["url"] == "/social/you?note=unblocked"
+              and back["url"] == "/you?note=unblocked"
               and back["note"] == "Unblocked. You’ll see each other’s posts and drawings again." and back["rows"] == 1
               and again == {"eve's home has fay": True, "fay at eve": 200, "eve at fay's post": 200},
               f"listed {listed}; said {said!r}; back {back}; again {again}")
         gc = gus.client()
-        gc.get("/social/")
-        lift = gc.post_json("/social/@eve/unblock", {})
+        gc.get("/")
+        lift = gc.post_json("/@eve/unblock", {})
         still = db("select count(*) from social_blocks b join social_people p on p.id = b.blocked_id where p.handle = 'gus'")[0][0]
-        gus_at = status(gus.pg, "/social/@eve")
+        gus_at = status(gus.pg, "/@eve")
         # Recorded, never a stop: a block already gone leaves no Unblock to press.
         lifted, stopped = None, None
         try:
-            pg.goto(BASE + "/social/@gus")
+            pg.goto(BASE + "/@gus")
             pg.wait_for_function("() => !!document.querySelector('form[data-unblock]')", timeout=10000)
             pg.wait_for_timeout(300)
             pg.click("form[data-unblock] button")
@@ -906,15 +906,15 @@ with sync_playwright() as p:
         hal = someone(b, "hal", "Hal Brandt")
         ivy = someone(b, "ivy", "Ivy Novak")
         c = hal.client()
-        c.get("/social/")
+        c.get("/")
         nc = Client()
-        nc.get("/social/@ivy")              # a profile carries the page's token for anybody
-        ans = {"no token": c.post_json("/social/@ivy/block", {}, token=False)[0],
-               "signed out": nc.post_json("/social/@ivy/block", {})[0],
-               "yourself": c.post_json("/social/@hal/block", {})[0],
-               "nobody by that name": c.post_json("/social/@nobodyhere/block", {})[0],
-               "once": c.post_json("/social/@ivy/block", {})[0],
-               "twice": c.post_json("/social/@ivy/block", {})[0]}
+        nc.get("/@ivy")              # a profile carries the page's token for anybody
+        ans = {"no token": c.post_json("/@ivy/block", {}, token=False)[0],
+               "signed out": nc.post_json("/@ivy/block", {})[0],
+               "yourself": c.post_json("/@hal/block", {})[0],
+               "nobody by that name": c.post_json("/@nobodyhere/block", {})[0],
+               "once": c.post_json("/@ivy/block", {})[0],
+               "twice": c.post_json("/@ivy/block", {})[0]}
         hid, _ = pid_of("hal")
         iid, ipub = pid_of("ivy")
         n = db("select count(*) from social_blocks where blocker_id = ?", (hid,))[0][0]
@@ -922,7 +922,7 @@ with sync_playwright() as p:
               " name (404); twice is still one",
               ans == {"no token": 403, "signed out": 401, "yourself": 404, "nobody by that name": 404, "once": 200,
                       "twice": 200} and n == 1, f"{ans}; rows {n}")
-        got = [c.post_json("/social/@ivy/unblock", {})[0] for _ in range(60)]
+        got = [c.post_json("/@ivy/unblock", {})[0] for _ in range(60)]
         # The four tries above that reached the limit (yourself, nobody, once,
         # twice) are counted; the one without a token never got that far.
         check("blocks and unblocks are limited per person (60 an hour, the four tries above among them): the 61st is"
@@ -930,14 +930,14 @@ with sync_playwright() as p:
               429 in got and got.index(429) == 56 and set(got[:56]) == {200},
               f"{got.count(200)} taken, first refused at {got.index(429) if 429 in got else None}")
         ivc = ivy.client()
-        ivc.get("/social/")
+        ivc.get("/")
         # Ivy reports Hal first: once a block stands, he is not hers to report.
-        ivc.post_json("/social/report", {"kind": "person", "target": "hal", "reason": "abuse"})
-        ivc.post_json("/social/@hal/block", {})
+        ivc.post_json("/report", {"kind": "person", "target": "hal", "reason": "abuse"})
+        ivc.post_json("/@hal/block", {})
         mc = someone(b, "mira", "Mira Okafor").client()
-        mc.get("/social/@ivy")
-        mc.post_json("/social/report", {"kind": "person", "target": "ivy", "reason": "abuse"})
-        ivy.pg.goto(BASE + "/social/you/delete")
+        mc.get("/@ivy")
+        mc.post_json("/report", {"kind": "person", "target": "ivy", "reason": "abuse"})
+        ivy.pg.goto(BASE + "/you/delete")
         ivy.pg.wait_for_timeout(400)
         ivy.pg.fill("input[name=confirm]", "ivy")
         with ivy.pg.expect_navigation(timeout=15000):
@@ -985,13 +985,13 @@ with sync_playwright() as p:
         juno = someone(b, "juno", "Juno Park")
         kai = someone(b, "kai", "Kai Ferro")
         kc = mira.client()
-        kc.get("/social/")
-        kc.post_json("/social/@kai/block", {})
+        kc.get("/")
+        kc.post_json("/@kai/block", {})
         seen = {}
         for screen in ("phone", "desk"):
             for scheme in ("light", "dark"):
                 cctx, cpg = browser_as(b, mira, screen=screen, scheme=scheme)
-                cpg.goto(BASE + "/social/@juno")
+                cpg.goto(BASE + "/@juno")
                 cpg.wait_for_function("() => !!window.SocialSafety", timeout=15000)
                 cpg.click("[data-person-menu]")
                 cpg.wait_for_function(OPEN, arg="personSheet", timeout=10000)
@@ -1009,10 +1009,10 @@ with sync_playwright() as p:
                 cpg.wait_for_function(OPEN, arg="blockSheet", timeout=10000)
                 cpg.wait_for_timeout(450)
                 seen[(screen, scheme, "block")] = cpg.evaluate(READ, "#blockSheet")
-                cpg.goto(BASE + "/social/@kai")
+                cpg.goto(BASE + "/@kai")
                 cpg.wait_for_timeout(700)
                 seen[(screen, scheme, "blocked profile")] = cpg.evaluate(READ, "main")
-                cpg.goto(BASE + "/social/you")
+                cpg.goto(BASE + "/you")
                 cpg.wait_for_timeout(600)
                 cpg.evaluate("() => document.getElementById('blockedTitle').scrollIntoView({ block: 'center' })")
                 cpg.wait_for_timeout(300)
@@ -1049,35 +1049,35 @@ with sync_playwright() as p:
         lee_post = j.get("post")
         st_d, lee_d = pad(lee, "Section 10, Lee's drawing", "public", 102, card=True)
         oc = ora.client()
-        oc.get("/social/")
+        oc.get("/")
         # The oldest first: a child's safety must lead the page for its reason,
         # not for being the newest.
-        sent = [oc.post_json("/social/report", {"kind": "drawing", "target": lee_d, "reason": "child_safety"})[0]]
+        sent = [oc.post_json("/report", {"kind": "drawing", "target": lee_d, "reason": "child_safety"})[0]]
         sent.append(skribl_report(b, lee_d, "spam", "From a Gallery card"))
         nc = Client()
-        nc.get(f"/social/p/{lee_post}")         # a post's page carries the page's token for anybody
-        sent.append(nc.post_json("/social/report", {"kind": "post", "target": lee_post, "reason": "abuse"})[0])
+        nc.get(f"/p/{lee_post}")         # a post's page carries the page's token for anybody
+        sent.append(nc.post_json("/report", {"kind": "post", "target": lee_post, "reason": "abuse"})[0])
         time.sleep(0.05)
-        sent.append(oc.post_json("/social/report", {"kind": "post", "target": lee_post, "reason": "abuse", "note": "Mean words"})[0])
+        sent.append(oc.post_json("/report", {"kind": "post", "target": lee_post, "reason": "abuse", "note": "Mean words"})[0])
         time.sleep(0.05)
-        sent.append(oc.post_json("/social/report", {"kind": "person", "target": "lee", "reason": "impersonation"})[0])
+        sent.append(oc.post_json("/report", {"kind": "person", "target": "lee", "reason": "impersonation"})[0])
         nctx, npg = browser_as(b, None)
-        anon = status(npg, "/social/reports")
-        anon_run = status(npg, "/social/running")
+        anon = status(npg, "/reports")
+        anon_run = status(npg, "/running")
         close_ctx(nctx, npg)
-        not_admin = status(ora.pg, "/social/reports")
-        not_admin_run = status(ora.pg, "/social/running")
-        status(ora.pg, "/social/you")
+        not_admin = status(ora.pg, "/reports")
+        not_admin_run = status(ora.pg, "/running")
+        status(ora.pg, "/you")
         ora_panel = ora.pg.evaluate("() => !!document.getElementById('runTitle')")
         pg = mira.pg
-        pg.goto(BASE + "/social/you")
+        pg.goto(BASE + "/you")
         pg.wait_for_timeout(500)
         # RUNNING BLOOBY (FUTURE.md 6ay, 19; the mock's B, Dec 20): Settings
         # gives an admin one panel in the place of Reports' and Invites', and
         # says what needs them there; its page holds both.
         panel = pg.evaluate("() => { const t = document.getElementById('runTitle'); return t ? t.nextElementSibling.textContent : null; }")
         old_panels = pg.evaluate("() => !!(document.getElementById('repTitle') || document.getElementById('invTitle'))")
-        run_st = status(pg, "/social/running")
+        run_st = status(pg, "/running")
         run_row = pg.evaluate("""() => { const r = document.querySelector('[aria-labelledby=runNeeds] .key'); if (!r) return null;
             const a = r.querySelector('a.btn'); return { name: r.querySelector('.key-name').textContent.trim(),
             go: a && a.textContent.trim(), href: a && new URL(a.href).pathname }; }""")
@@ -1085,7 +1085,7 @@ with sync_playwright() as p:
         # suite asked for already): a figure, never "No pages asked for".
         pace_row = pg.evaluate("""() => [...document.querySelectorAll('[aria-labelledby=runHealth] .key-name')]
             .map(e => e.textContent.trim()).find(t => t.startsWith('Pages') || t.startsWith('No pages')) || null""")
-        pg.goto(BASE + "/social/reports")
+        pg.goto(BASE + "/reports")
         pg.wait_for_timeout(800)
         # What is painted: a blur is a computed filter, a control is one with a box.
         CARD = """c => ({ kind: c.dataset.kind,
@@ -1108,7 +1108,7 @@ with sync_playwright() as p:
         check("Running Blooby is an admin's too: anybody else, signed in or not, meets the 404 and no panel in Settings;"
               " its page says the same count first, See taking you to Your Reports",
               run_st == 200 and anon_run == 404 and not_admin_run == 404 and ora_panel is False
-              and run_row == {"name": "3 reports open", "go": "See", "href": "/social/reports"},
+              and run_row == {"name": "3 reports open", "go": "See", "href": "/reports"},
               f"admin {run_st}; signed out {anon_run}; not an admin {not_admin_run}, panel {ora_panel}; first row {run_row}")
         check("Running Blooby says how quickly pages answer, from the pages it has answered: a figure in seconds",
               bool(pace_row) and re.fullmatch(r"Pages answer in (under 0\.1 s|about \d+\.\d s)", pace_row) is not None,
@@ -1151,10 +1151,10 @@ with sync_playwright() as p:
         lee_sk = db("select skribl_id from social_posts where public_id = ?", (lee_post,))[0][0]
         st_d, lee_d = pad(lee, "Section 11, Lee's drawing", "public", 112, card=True)
         oc = ora.client()
-        oc.get("/social/")
-        oc.post_json("/social/report", {"kind": "post", "target": lee_post, "reason": "abuse"})
-        oc.post_json("/social/report", {"kind": "person", "target": "lee", "reason": "fake"})
-        oc.post_json("/social/report", {"kind": "drawing", "target": lee_d, "reason": "child_safety"})
+        oc.get("/")
+        oc.post_json("/report", {"kind": "post", "target": lee_post, "reason": "abuse"})
+        oc.post_json("/report", {"kind": "person", "target": "lee", "reason": "fake"})
+        oc.post_json("/report", {"kind": "drawing", "target": lee_d, "reason": "child_safety"})
         on_skribl = [skribl_report(b, lee_sk, "abuse"), skribl_report(b, lee_d, "spam")]
         pg = mira.pg
 
@@ -1163,7 +1163,7 @@ with sync_playwright() as p:
                       " where p.public_id = ?", (public_id,))
 
         def answer(kind, target, how):
-            pg.goto(BASE + "/social/reports")
+            pg.goto(BASE + "/reports")
             pg.wait_for_timeout(500)
             card = f"[data-rep][data-kind='{kind}'][data-target='{target}']"
             if how == "down" and pg.evaluate("(s) => !!document.querySelector(s + ' [data-unveil]')", card):
@@ -1178,22 +1178,22 @@ with sync_playwright() as p:
         kept_rows = db("select state, handled_by_id is not null from social_reports where kind = 'person' and target = ?", (lee_pub,))
         check("Keep it closes a thing's reports, saying who answered and when, and hides nothing",
               kept == "Kept. Its reports are closed." and kept_rows and all(r == ("kept", 1) for r in kept_rows)
-              and status(ora.pg, "/social/@lee") == 200, f"said {kept!r}; rows {kept_rows}")
+              and status(ora.pg, "/@lee") == 200, f"said {kept!r}; rows {kept_rows}")
         before = on_home(ora.pg, lee_post)
         gal_before = lee_post in gallery_of(ora.client(), key="post")
         down = answer("post", lee_post, "down")
         rows = db("select state from social_reports where kind = 'post' and target = ?", (lee_post,))
         seen = {"on ora's home before": before, "on ora's home": on_home(ora.pg, lee_post),
-                "ora at the post": status(ora.pg, f"/social/p/{lee_post}"),
+                "ora at the post": status(ora.pg, f"/p/{lee_post}"),
                 "ora at its drawing's link": status(ora.pg, f"/s/{lee_sk}"),
                 "kept": bool(db("select 1 from social_posts where public_id = ?", (lee_post,))),
                 "withheld": db("select visibility from skribl_posts where public_id = ?", (lee_sk,))[0][0],
                 "skribl's report": skribl_states(lee_sk)}
         lpg = lee.pg
-        lpg.goto(BASE + "/social/")
+        lpg.goto(BASE + "/")
         lpg.wait_for_timeout(600)
         lee_home = lpg.evaluate("(id) => { const c = document.querySelector('.post-card[data-post=\"' + id + '\"]'); return c ? (c.querySelector('.post-down') || {}).textContent || '' : null; }", lee_post)
-        lpg.goto(BASE + f"/social/p/{lee_post}")
+        lpg.goto(BASE + f"/p/{lee_post}")
         lpg.wait_for_timeout(500)
         lee_page = lpg.evaluate("() => (document.querySelector('.post-down') || {}).textContent || ''")
         NOTE = "Taken down: it broke the rules. Only you can see it."
@@ -1217,23 +1217,23 @@ with sync_playwright() as p:
         sk_rows = skribl_states(lee_d)
         left = pg.evaluate("(ts) => ts.filter(t => document.querySelector('[data-rep][data-target=\"' + t + '\"]'))",
                            [lee_post, lee_d, lee_pub])
-        lpg.goto(BASE + f"/social/b/{lee_d}")
+        lpg.goto(BASE + f"/b/{lee_d}")
         lpg.wait_for_timeout(500)
         lee_d_page = lpg.evaluate("() => (document.querySelector('.post-down') || {}).textContent || ''")
         check("a drawing reported for a child's safety, opened and taken down, is withheld in Skribl and gone for everybody"
               " else; its maker sees the note on its page; what Skribl's report took (a Gallery card's) is closed with it, and nothing answered"
               " stays on Your Reports",
               dn.startswith("Taken down.") and db("select visibility from skribl_posts where public_id = ?", (lee_d,))[0][0] == "withheld"
-              and status(ora.pg, f"/social/b/{lee_d}") == 404 and lee_d_page == NOTE
+              and status(ora.pg, f"/b/{lee_d}") == 404 and lee_d_page == NOTE
               and db("select state from social_reports where target = ?", (lee_d,)) == [("taken_down",)]
               and sk_rows == [("closed",)] and on_skribl == [202, 202] and left == [],
               f"said {dn!r}; Skribl's reports {on_skribl}, now {sk_rows}; still on Your Reports {left};"
               f" page {lee_d_page!r}")
         mc = mira.client()
-        mc.get("/social/reports")
-        oc.get("/social/")
-        guard = {"no token": mc._req("POST", "/social/reports/down", body=None, headers={})[0],
-                 "not an admin": oc._req("POST", "/social/reports/keep", body=None,
+        mc.get("/reports")
+        oc.get("/")
+        guard = {"no token": mc._req("POST", "/reports/down", body=None, headers={})[0],
+                 "not an admin": oc._req("POST", "/reports/keep", body=None,
                                          headers={"X-Social-CSRF": oc.token or ""})[0]}
         check("its answers need an admin (anybody else: 404) and the page's token (403)",
               guard == {"no token": 403, "not an admin": 404}, f"{guard}")
@@ -1248,29 +1248,29 @@ with sync_playwright() as p:
         st_d, zoe_d = pad(zoe, "Section 12, Zoe's drawing", "public", 122)
         z_before = "zoe" in gallery_of(ora.client())
         oc = ora.client()
-        oc.get("/social/")
-        oc.post_json("/social/report", {"kind": "person", "target": "zoe", "reason": "fake"})
+        oc.get("/")
+        oc.post_json("/report", {"kind": "person", "target": "zoe", "reason": "fake"})
         zpub = pid_of("zoe")[1]
         pg = mira.pg
-        pg.goto(BASE + "/social/reports")
+        pg.goto(BASE + "/reports")
         pg.wait_for_timeout(500)
         with pg.expect_navigation(timeout=15000):
             pg.click(f"[data-rep][data-kind='person'][data-target='{zpub}'] form[action$=down] button")
         nctx, npg = browser_as(b, None)
-        npg.goto(BASE + "/social/explore")
+        npg.goto(BASE + "/explore")
         npg.wait_for_timeout(400)
-        others = {"ora: profile": status(ora.pg, "/social/@zoe"), "ora: post": status(ora.pg, f"/social/p/{zoe_post}"),
-                  "ora: drawing": status(ora.pg, f"/social/b/{zoe_d}"), "ora: home": "zoe" in home(ora.pg),
+        others = {"ora: profile": status(ora.pg, "/@zoe"), "ora: post": status(ora.pg, f"/p/{zoe_post}"),
+                  "ora: drawing": status(ora.pg, f"/b/{zoe_d}"), "ora: home": "zoe" in home(ora.pg),
                   "signed out: listing": zoe_d in [i["id"] for i in (api(npg, "/api/skribls?limit=100")[1] or {}).get("items", [])],
                   "signed out: link page": status(npg, f"/s/{zoe_d}")}
         close_ctx(nctx, npg)
         zpg = zoe.pg
-        zpg.goto(BASE + "/social/@zoe")
+        zpg.goto(BASE + "/@zoe")
         zpg.wait_for_timeout(500)
         own = zpg.evaluate("() => (document.querySelector('.prof-down') || {}).textContent || ''")
         posted = make_post(zoe, "Section 12, after", seed=123)
         words = zpg.evaluate("() => { const w = document.querySelector('[data-word=taken_down]'); return w ? w.textContent : null; }") \
-            if zpg.goto(BASE + "/social/") else None
+            if zpg.goto(BASE + "/") else None
         check("taken down, a person is nobody to everybody else: their profile, posts and drawings, on the site's pages and"
               " Skribl's, signed in or out",
               others == {"ora: profile": 404, "ora: post": 404, "ora: drawing": 404, "ora: home": False,
@@ -1303,7 +1303,7 @@ with sync_playwright() as p:
         st2, c = pad(kim, "Section 13, a child's safety", "public", 132)
         st3, d = pad(kim, "Section 13, to close", "public", 133)
         nctx, npg = browser_as(b, None)
-        npg.goto(BASE + "/social/explore")
+        npg.goto(BASE + "/explore")
         npg.wait_for_timeout(400)
         npg.evaluate("""async ([a, c, d]) => { await fetch('/api/skribls?limit=1', { credentials: 'same-origin' });
           const tok = decodeURIComponent((document.cookie.match(/(?:^|; )skribl_csrf=([^;]+)/) || [])[1] || '');
@@ -1356,22 +1356,22 @@ with sync_playwright() as p:
         lee_post = j.get("post")
         st_d, lee_d = pad(lee, "Section 14, Lee's drawing", "public", 142, card=True)
         oc = ora.client()
-        oc.get("/social/")
-        oc.post_json("/social/report", {"kind": "drawing", "target": lee_d, "reason": "child_safety", "note": "Please look"})
-        oc.post_json("/social/report", {"kind": "post", "target": lee_post, "reason": "spam", "note": "Again and again"})
+        oc.get("/")
+        oc.post_json("/report", {"kind": "drawing", "target": lee_d, "reason": "child_safety", "note": "Please look"})
+        oc.post_json("/report", {"kind": "post", "target": lee_post, "reason": "spam", "note": "Again and again"})
         seen = {}
         for screen in ("phone", "desk"):
             for scheme in ("light", "dark"):
                 cctx, cpg = browser_as(b, mira, screen=screen, scheme=scheme)
-                cpg.goto(BASE + "/social/reports")
+                cpg.goto(BASE + "/reports")
                 cpg.wait_for_timeout(700)
                 seen[(screen, scheme, "reports")] = cpg.evaluate(READ, "main")
-                cpg.goto(BASE + "/social/you")
+                cpg.goto(BASE + "/you")
                 cpg.wait_for_timeout(500)
                 cpg.evaluate("() => document.getElementById('runTitle').scrollIntoView({ block: 'center' })")
                 cpg.wait_for_timeout(300)
                 seen[(screen, scheme, "settings")] = cpg.evaluate(READ, "main")
-                cpg.goto(BASE + "/social/running")
+                cpg.goto(BASE + "/running")
                 cpg.wait_for_timeout(500)
                 seen[(screen, scheme, "running")] = cpg.evaluate(READ, "main")
                 close_ctx(cctx, cpg)
@@ -1384,7 +1384,7 @@ with sync_playwright() as p:
         for screen in ("phone", "desk"):
             for scheme in ("light", "dark"):
                 cctx, cpg = browser_as(b, lee, screen=screen, scheme=scheme)
-                cpg.goto(BASE + f"/social/p/{lee_post}")
+                cpg.goto(BASE + f"/p/{lee_post}")
                 cpg.wait_for_timeout(700)
                 seen[(screen, scheme, "a post taken down")] = cpg.evaluate(READ, "main")
                 close_ctx(cctx, cpg)
@@ -1409,7 +1409,7 @@ with sync_playwright() as p:
         mira = admin(b)
         PILLS = "() => [...document.querySelectorAll('.legal-nav a')].map(a => [a.textContent, new URL(a.href).pathname, a.getAttribute('aria-current')])"
         HEADS = "() => [...document.querySelectorAll('.legal h2')].map(h => h.textContent)"
-        RULES = [("/social/terms", "Terms"), ("/social/privacy", "Privacy"), ("/social/rules", "Community rules")]
+        RULES = [("/terms", "Terms"), ("/privacy", "Privacy"), ("/rules", "Community rules")]
         WANT_HEADS = {
             "Terms": ["Your drawings are yours", "Who can join", "Be kind", "When something is reported"],
             "Privacy": ["What we keep", "What we don’t do", "Who sees what", "When you leave"],
@@ -1438,7 +1438,7 @@ with sync_playwright() as p:
         joined = jpg.evaluate(FOOT)
         close_ctx(jctx, jpg)
         pg = mira.pg
-        pg.goto(BASE + "/social/you")
+        pg.goto(BASE + "/you")
         pg.wait_for_timeout(500)
         settings = pg.evaluate(FOOT)
         want = [[n, path] for path, n in RULES]
@@ -1451,7 +1451,7 @@ with sync_playwright() as p:
         for screen in ("phone", "desk"):
             for scheme in ("light", "dark"):
                 cctx, cpg = browser_as(b, None, screen=screen, scheme=scheme)
-                for path in ("/social/terms", "/social/privacy", "/social/rules"):
+                for path in ("/terms", "/privacy", "/rules"):
                     cpg.goto(BASE + path)
                     cpg.wait_for_timeout(400)
                     seen[(screen, scheme, path.rsplit("/", 1)[1])] = cpg.evaluate(READ, "main")

@@ -41,7 +41,11 @@ own keys, as a browser would open it, and its signature checked.
      44px, nothing wider than the screen; phone (touch) and desk, light and
      dark.
   8. THE SERVICE WORKER: a push delivered to the real push-sw.js shows the
-     nudge (its title, words, tag and link), and only the site's own link.
+     nudge (its title, words, tag and link), and only the site's own link; a
+     tap moves a window of the site's that is open, never the Pad's; and a
+     device turned on where Skribl's own worker holds the top is still kept
+     under the site's own (both since the pages went to the top, Dec 21, out
+     of the worker's folder).
   9. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 Not tested here: a real push service (Apple's, Google's) and a real phone; the
@@ -323,7 +327,7 @@ class Person:
 
     def client(self):
         c = Client(cookies=self.ctx.cookies(BASE), xff=self.xff)
-        c.get("/social/")
+        c.get("/")
         return c
 
     def id(self):
@@ -336,7 +340,7 @@ _people = {}
 def member(b, handle, name):
     """Somebody who joined through an invite, signed in, in a browser of their own."""
     p = Person(b)
-    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    link = (BASE + "/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
     pg = p.pg
     pg.goto(link)
     pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
@@ -352,19 +356,19 @@ def member(b, handle, name):
 
 
 def make_post(who, words, seed=0):
-    st, j = who.client().post_json("/social/posts", {"words": words, "payload": drawing(seed=seed)})
+    st, j = who.client().post_json("/posts", {"words": words, "payload": drawing(seed=seed)})
     return j.get("post") if st == 200 and isinstance(j, dict) else None
 
 
 def comment(who, post, words, answer_to=None, payload=None):
     c = who.client()
-    c.get(f"/social/p/{post}")
+    c.get(f"/p/{post}")
     body = {"words": words}
     if answer_to:
         body["answer_to"] = answer_to
     if payload is not None:
         body["payload"] = payload
-    st, j = c.post_json(f"/social/p/{post}/comments", body)
+    st, j = c.post_json(f"/p/{post}/comments", body)
     return j.get("comment") if st == 200 and isinstance(j, dict) else None
 
 
@@ -385,7 +389,7 @@ def device(name, where=None):
 
 def subscribe(who, name):
     endpoint, keys = device(name)
-    st, j = who.client().post_json("/social/push/subscribe", {"endpoint": endpoint, "keys": keys})
+    st, j = who.client().post_json("/push/subscribe", {"endpoint": endpoint, "keys": keys})
     return endpoint, st, j
 
 
@@ -430,7 +434,7 @@ def signed(cap, endpoint):
     parts = urllib.parse.urlsplit(endpoint)
     now = time.time()
     ok = (h == {"typ": "JWT", "alg": "ES256"} and c.get("aud") == f"{parts.scheme}://{parts.netloc}"
-          and now < c.get("exp", 0) <= now + 86400 and c.get("sub") == BASE + "/social/")
+          and now < c.get("exp", 0) <= now + 86400 and c.get("sub") == BASE + "/")
     return ok, {"head": h, "claims": c, "k": k}
 
 
@@ -473,6 +477,7 @@ STUB = """(() => {
     unsubscribe() { try { localStorage.removeItem(KEPT); } catch (e) {} return Promise.resolve(true); } });
   PushManager.prototype.subscribe = function (opts) {
     window.__subscribed = (window.__subscribed || 0) + 1;
+    window.__subscribedOn = this;
     try { localStorage.setItem(KEPT, '1'); } catch (e) {}
     return Promise.resolve(fake(opts));
   };
@@ -608,7 +613,7 @@ with sync_playwright() as p:
     bea = member(b, "bea", "Bea Moss")
     cyd = member(b, "cyd", "Cyd Fern")
     dov = member(b, "dov", "Dov Reed")
-    KEY = re.search(r'<meta name="social-push" content="([^"]+)"', ann.client().get("/social/you")[1])
+    KEY = re.search(r'<meta name="social-push" content="([^"]+)"', ann.client().get("/you")[1])
     KEY = KEY.group(1) if KEY else ""
 
     # ------------------------------------------------------------------ 1
@@ -652,9 +657,11 @@ with sync_playwright() as p:
                   one == again and one != other and key_for(SECRET, pem) == own_pub and len(unb64(one)) == 65,
                   f"{one[:12]}… {other[:12]}…")
             check("a page of somebody signed in hands out that key (base.html's social-push meta), the service"
-                  " worker's address and the site's own folder as its scope", KEY == one and
+                  " worker's address and its scope, the folder the site's own files are in (which a device's nudges"
+                  " are held under, so it did not move when the pages went to the top, Dec 21), and Home's address,"
+                  " which its asks go from", KEY == one and
                   re.search(r'<meta name="social-push" content="[^"]+" data-mark="[0-9a-f]{16}" data-sw="/social/sw.js"'
-                            r' data-scope="/social/">', ann.client().get("/social/")[1]) is not None, KEY[:16])
+                            r' data-scope="/social/" data-at="/">', ann.client().get("/")[1]) is not None, KEY[:16])
             names = [push.service_of(e) for e in ("https://web.push.apple.com/QGx", "https://fcm.googleapis.com/fcm/send/a",
                                                   "https://updates.push.services.mozilla.com/wpush/v2/x",
                                                   "https://wns2-par02p.notify.windows.com/w/?token=x",
@@ -662,7 +669,7 @@ with sync_playwright() as p:
             check("a test nudge names whose push service answered: Apple, Google, Mozilla, Microsoft, else \"the push"
                   " service\" (a host that only ends like one is nobody's)",
                   names == ["Apple", "Google", "Mozilla", "Microsoft", "the push service", "the push service"], str(names))
-            st, text = Client().get("/social/")
+            st, text = Client().get("/")
             check("a page for somebody signed out hands out nothing of the kind, nor push.js",
                   st == 200 and "social-push" not in text and "push.js" not in text, str(st))
             with urllib.request.urlopen(BASE + "/social/sw.js", timeout=10) as r:
@@ -698,7 +705,7 @@ with sync_playwright() as p:
                                 ("the stand-in's lookalike", CAP_ORIGIN.replace("127.0.0.1", "127.0.0.2") + "/ep/x"),
                                 ("the stand-in on another port", f"http://127.0.0.1:{free_port()}/ep/x"),
                                 ("no address", None)):
-                st2, j2 = c.post_json("/social/push/subscribe", {"endpoint": where, "keys": keys})
+                st2, j2 = c.post_json("/push/subscribe", {"endpoint": where, "keys": keys})
                 refused[what] = (st2, j2.get("error") if isinstance(j2, dict) else j2)
             check("any other address is refused (400, endpoint): http, another port, a name in it, a host that only"
                   " ends like a push service's, a host of its own, the stand-in's lookalike and its other ports,"
@@ -710,7 +717,7 @@ with sync_playwright() as p:
             took = []
             for where in ok_hosts:
                 _, k2 = device("real-" + str(len(took)), where)
-                st3, _ = c.post_json("/social/push/subscribe", {"endpoint": where, "keys": k2})
+                st3, _ = c.post_json("/push/subscribe", {"endpoint": where, "keys": k2})
                 took.append(st3)
             check("the push services browsers use are taken: Apple's, Google's, Mozilla's and Microsoft's (https)",
                   took == [200, 200, 200, 200], str(took))
@@ -719,30 +726,30 @@ with sync_playwright() as p:
                              ("a key not a point", {"p256dh": b64(b"\x05" + os.urandom(64)), "auth": keys["auth"]}),
                              ("a secret too long", {"p256dh": keys["p256dh"], "auth": b64(os.urandom(32))}),
                              ("no keys", None)):
-                st4, j4 = c.post_json("/social/push/subscribe", {"endpoint": f"{CAP_ORIGIN}/ep/ann-bad", "keys": k3})
+                st4, j4 = c.post_json("/push/subscribe", {"endpoint": f"{CAP_ORIGIN}/ep/ann-bad", "keys": k3})
                 bad[what] = (st4, j4.get("error") if isinstance(j4, dict) else j4)
             check("keys that are not a device's are refused (400, keys)", all(v == (400, "keys") for v in bad.values()),
                   json.dumps(bad))
             body = {"endpoint": f"{CAP_ORIGIN}/ep/ann-guard", "keys": keys}
-            st5, _ = c.post_json("/social/push/subscribe", body, token="")
+            st5, _ = c.post_json("/push/subscribe", body, token="")
             other = Client(cookies=ann.ctx.cookies(BASE), xff=ann.xff, origin="https://elsewhere.example")
-            other.get("/social/")
-            st6, _ = other.post_json("/social/push/subscribe", body)
+            other.get("/")
+            st6, _ = other.post_json("/push/subscribe", body)
             nobody = Client()
-            nobody.get("/social/signin")         # a signed-out page with its own token
-            st7, _ = nobody.post_json("/social/push/subscribe", body)
+            nobody.get("/signin")         # a signed-out page with its own token
+            st7, _ = nobody.post_json("/push/subscribe", body)
             check("without the page's token, or from another origin, it is refused (403); signed out, 401; and"
                   " nothing is kept", (st5, st6, st7) == (403, 403, 401) and row_of(body["endpoint"]) is None,
                   str((st5, st6, st7)))
             guarded = {}
-            for path in ("/social/push/state", "/social/push/prefs", "/social/push/unsubscribe"):
+            for path in ("/push/state", "/push/prefs", "/push/unsubscribe"):
                 guarded[path] = (nobody.post_json(path, {"endpoint": ep})[0],
                                  c.post_json(path, {"endpoint": ep}, token="")[0])
             check("its state, its switches and turning it off are as guarded (signed out: 401; no token: 403), and"
                   " the device is still there", all(v == (401, 403) for v in guarded.values())
                   and row_of(ep) is not None, json.dumps(guarded))
             again = {"p256dh": b64(DEVICES["/ep/ann-1"][1]), "auth": b64(DEVICES["/ep/ann-1"][2])}
-            st9, j9 = c.post_json("/social/push/subscribe", {"endpoint": ep, "keys": again})
+            st9, j9 = c.post_json("/push/subscribe", {"endpoint": ep, "keys": again})
             check("the same device handed over again is still one device", st9 == 200 and
                   db("select count(*) from social_push_subscriptions where endpoint = ?", (ep,))[0][0] == 1, str(st9))
             for where in ok_hosts:
@@ -771,7 +778,7 @@ with sync_playwright() as p:
                   " under it", one.get("title") == "Bea said something on your post"
                   and one.get("body") == "“Love the little curl of smoke”", f"{one.get('title')!r} {one.get('body')!r}")
             check("a tap opens the comment where it shows (Activity's own link), and it carries the site's icon",
-                  one.get("url") == f"/social/p/{POST1}#c-{c1}" and str(one.get("icon", "")).startswith("/social/static/blooby-icon-192"),
+                  one.get("url") == f"/p/{POST1}#c-{c1}" and str(one.get("icon", "")).startswith("/social/static/blooby-icon-192"),
                   f"{one.get('url')} {one.get('icon')}")
             check("it is signed as the site: a VAPID JWT (ES256) that verifies with its own key, the page's key, for"
                   " the push service's origin, good for no more than a day, from the site's own address", ok_sig
@@ -810,78 +817,78 @@ with sync_playwright() as p:
                   and str(four.get("url", "")).endswith(f"#c-{drawn}") and four.get("badge") == 3,
                   f"{four.get('title')!r} {four.get('body')!r} {four.get('url')}")
             n5 = len(CAPTURED)
-            st, _ = bea.client().post_json("/social/posts", {"words": "Look at this @ann, a cottage",
+            st, _ = bea.client().post_json("/posts", {"words": "Look at this @ann, a cottage",
                                                              "payload": drawing(seed=6)})
             five = (nudges(E1, n5) or [{}])[0]
             check("a mention: \"Bea mentioned you\", their words, the number four", st == 200
                   and five.get("title") == "Bea mentioned you" and five.get("body") == "“Look at this @ann, a cottage”"
                   and five.get("badge") == 4, f"{st} {five.get('title')!r} {five.get('badge')}")
             n6 = len(CAPTURED)
-            st_l, _ = bea.client().post_json(f"/social/p/{POST1}/like", {"liked": True})
-            st_f, _ = bea.client().post_json("/social/@ann/follow", {"following": True})
-            st_r, _ = cyd.client().post_json(f"/social/p/{POST2}/repost", {"reposted": True})
+            st_l, _ = bea.client().post_json(f"/p/{POST1}/like", {"liked": True})
+            st_f, _ = bea.client().post_json("/@ann/follow", {"following": True})
+            st_r, _ = cyd.client().post_json(f"/p/{POST2}/repost", {"reposted": True})
             check("a like, a follow and a repost wait quietly in Activity: their switches start off",
                   (st_l, st_f, st_r) == (200, 200, 200) and quiet(E1, n6, wait=2.0) == [], str((st_l, st_f, st_r)))
             c = ann.client()
-            st_p, j_p = c.post_json("/social/push/prefs", {"endpoint": E1, "kind": "likes", "on": True})
+            st_p, j_p = c.post_json("/push/prefs", {"endpoint": E1, "kind": "likes", "on": True})
             n7 = len(CAPTURED)
-            cyd.client().post_json(f"/social/p/{POST1}/like", {"liked": True})
+            cyd.client().post_json(f"/p/{POST1}/like", {"liked": True})
             six = (nudges(E1, n7) or [{}])[0]
             check("with Likes switched on for this device, a like buzzes it: \"Cyd and Bea liked your post\" (the"
                   " number still four: likes never light the dot)", st_p == 200 and (j_p.get("on") or {}).get("likes") is True
                   and six.get("title") == "Cyd and Bea liked your post" and six.get("badge") == 4,
                   f"{st_p} {six.get('title')!r} {six.get('badge')}")
-            c.post_json("/social/push/prefs", {"endpoint": E1, "kind": "badge", "on": False})
+            c.post_json("/push/prefs", {"endpoint": E1, "kind": "badge", "on": False})
             n8 = len(CAPTURED)
             comment(dov, POST1, "Hello from Dov")
             seven = (nudges(E1, n8) or [{}])[0]
             check("with the number switched off, a nudge leaves the icon's number alone (badge null)",
                   "badge" in seven and seven.get("badge") is None, str(seven.get("badge")))
-            st_x, j_x = c.post_json("/social/push/prefs", {"endpoint": E1, "kind": "everything", "on": True})
-            st_y, j_y = c.post_json("/social/push/prefs", {"endpoint": E1, "kind": "likes", "on": "yes"})
+            st_x, j_x = c.post_json("/push/prefs", {"endpoint": E1, "kind": "everything", "on": True})
+            st_y, j_y = c.post_json("/push/prefs", {"endpoint": E1, "kind": "likes", "on": "yes"})
             check("a switch that is not one, or a choice that is not on or off, is refused (400)",
                   (st_x, st_y) == (400, 400), str((st_x, st_y)))
-            c.post_json("/social/push/prefs", {"endpoint": E1, "kind": "badge", "on": True})
-            c.post_json("/social/push/prefs", {"endpoint": E1, "kind": "likes", "on": False})
+            c.post_json("/push/prefs", {"endpoint": E1, "kind": "badge", "on": True})
+            c.post_json("/push/prefs", {"endpoint": E1, "kind": "likes", "on": False})
             # SEND ME A TEST NUDGE (the owner's yes, Nov 18): one to this device
             # now, and what its push service answered.
             n10 = len(CAPTURED)
-            st_t, j_t = c.post_json("/social/push/test", {"endpoint": E1, "device": "phone"})
+            st_t, j_t = c.post_json("/push/test", {"endpoint": E1, "device": "phone"})
             test = (nudges(E1, n10) or [{}])[0]
             check("a test nudge goes to this device at once, sealed and signed as any: \"Hello from Blooby\", \"Nudges"
                   " work on this phone.\", opening Settings, where it was sent from (never Activity, which has nothing"
                   " of it), the number on the icon left alone; and the page is told its push service took it (201)",
                   st_t == 200 and j_t == {"ok": True, "who": "the push service", "status": 201}
                   and test.get("title") == "Hello from Blooby" and test.get("body") == "Nudges work on this phone."
-                  and test.get("url") == "/social/you" and test.get("tag") == "test" and "badge" in test
+                  and test.get("url") == "/you" and test.get("tag") == "test" and "badge" in test
                   and test.get("badge") is None and signed(test.get("_cap", {"headers": {}}), E1)[0],
                   f"{st_t} {j_t} {str({k: v for k, v in test.items() if k != '_cap'})[:200]}")
             n11 = len(CAPTURED)
-            c.post_json("/social/push/test", {"endpoint": E1, "device": "<b>toaster</b>"})
+            c.post_json("/push/test", {"endpoint": E1, "device": "<b>toaster</b>"})
             other = (nudges(E1, n11) or [{}])[0]
             check("a device word it does not know is never said: \"Nudges work here.\"",
                   other.get("body") == "Nudges work here.", repr(other.get("body")))
             refuse, rk = device("refused", f"{CAP_ORIGIN}/refuse/ann")
             gone_t, gk = device("gone-test", f"{CAP_ORIGIN}/gone/ann-test")
-            c.post_json("/social/push/subscribe", {"endpoint": refuse, "keys": rk})
-            c.post_json("/social/push/subscribe", {"endpoint": gone_t, "keys": gk})
-            st_r, j_r = c.post_json("/social/push/test", {"endpoint": refuse})
-            st_g, j_g = c.post_json("/social/push/test", {"endpoint": gone_t})
+            c.post_json("/push/subscribe", {"endpoint": refuse, "keys": rk})
+            c.post_json("/push/subscribe", {"endpoint": gone_t, "keys": gk})
+            st_r, j_r = c.post_json("/push/test", {"endpoint": refuse})
+            st_g, j_g = c.post_json("/push/test", {"endpoint": gone_t})
             check("one its push service refuses says so with the service's own word (403, BadJwtToken), and the device"
                   " stays; one the service says is gone (410) is taken away, and the page is told",
                   st_r == 200 and j_r == {"ok": False, "who": "the push service", "status": 403, "reason": "BadJwtToken"}
                   and row_of(refuse) is not None and st_g == 200 and j_g.get("gone") is True and row_of(gone_t) is None,
                   f"{st_r} {j_r}; {st_g} {j_g}")
             db_write("delete from social_push_subscriptions where endpoint = ?", (refuse,))
-            st_o, _ = bea.client().post_json("/social/push/test", {"endpoint": E1})
-            st_n, _ = c.post_json("/social/push/test", {"endpoint": E1}, token="")
+            st_o, _ = bea.client().post_json("/push/test", {"endpoint": E1})
+            st_n, _ = c.post_json("/push/test", {"endpoint": E1}, token="")
             nob = Client()
-            nob.get("/social/signin")
-            st_s, _ = nob.post_json("/social/push/test", {"endpoint": E1})
+            nob.get("/signin")
+            st_s, _ = nob.post_json("/push/test", {"endpoint": E1})
             check("a test nudge only to your own device (somebody else's: 404), with the page's token (403), signed in"
                   " (401)", (st_o, st_n, st_s) == (404, 403, 401), str((st_o, st_n, st_s)))
             used = 4                       # Ann's four above; the refusals without a token never count
-            lim = [c.post_json("/social/push/test", {"endpoint": E1})[0] for _ in range(20)]
+            lim = [c.post_json("/push/test", {"endpoint": E1})[0] for _ in range(20)]
             check("test nudges are limited a person: 20 an hour (each one asks the push service), then 429",
                   lim.count(200) == 20 - used and lim[20 - used:] == [429] * used, str(lim))
         except Exception as exc:  # noqa: BLE001
@@ -893,7 +900,7 @@ with sync_playwright() as p:
             if row_of(E1) is None:
                 subscribe(ann, "ann-1")
             POST3 = make_post(ann, "Clouds over the hill", seed=3)
-            st_m, _ = ann.client().post_json("/social/@dov/mute", {})
+            st_m, _ = ann.client().post_json("/@dov/mute", {})
             n0 = len(CAPTURED)
             comment(bea, POST3, "What a sky")
             first = nudges(E1, n0)
@@ -916,8 +923,8 @@ with sync_playwright() as p:
             gone, keys = device("x", f"{CAP_ORIGIN}/gone/ann")
             lost, keys2 = device("y", f"{CAP_ORIGIN}/lost/ann")
             c = ann.client()
-            c.post_json("/social/push/subscribe", {"endpoint": gone, "keys": keys})
-            c.post_json("/social/push/subscribe", {"endpoint": lost, "keys": keys2})
+            c.post_json("/push/subscribe", {"endpoint": gone, "keys": keys})
+            c.post_json("/push/subscribe", {"endpoint": lost, "keys": keys2})
             POST4 = make_post(ann, "Rain on the roof", seed=4)
             n0 = len(CAPTURED)
             comment(bea, POST4, "Pitter patter")
@@ -944,7 +951,7 @@ with sync_playwright() as p:
                      " mentions, likes, follows, reposts, badge, created_at) values (?, ?, ?, ?, 1, ?, 1, 1, 0, 0, 0, 1,"
                      " '2026-11-18 00:00:00')", (eve.id(), elsewhere, keys["p256dh"], keys["auth"], "f" * 64))
             c = eve.client()
-            st_out = c.post_form("/social/signout", {})
+            st_out = c.post_form("/signout", {})
             check("signing out here takes this browser's device with it, and leaves one another browser made",
                   st == 200 and st_out == 303 and row_of(here) is None and row_of(elsewhere) is not None,
                   f"{st} {st_out} {row_of(here)} {row_of(elsewhere) is not None}")
@@ -954,7 +961,7 @@ with sync_playwright() as p:
             db_write("insert into social_push_subscriptions (person_id, endpoint, p256dh, auth, gen, browser, replies,"
                      " mentions, likes, follows, reposts, badge, created_at) values (?, ?, ?, ?, 1, ?, 1, 1, 0, 0, 0, 1,"
                      " '2026-11-18 00:00:00')", (fay.id(), f_else, keys["p256dh"], keys["auth"], "f" * 64))
-            st_all = fay.client().post_form("/social/signout/everywhere", {})
+            st_all = fay.client().post_form("/signout/everywhere", {})
             check("Sign out everywhere takes every device of theirs", st_all == 303 and row_of(f_here) is None
                   and row_of(f_else) is None, f"{st_all}")
             # A device from before Sign out everywhere (an older generation), as
@@ -974,21 +981,21 @@ with sync_playwright() as p:
                   " away", quiet(old, n0, wait=0.5) == [] and row_of(old) is None, str(row_of(old)))
             if row_of(E1) is None:
                 subscribe(ann, "ann-1")
-            st_s, j_s = cyd.client().post_json("/social/push/state", {"endpoint": E1})
+            st_s, j_s = cyd.client().post_json("/push/state", {"endpoint": E1})
             check("another account signed in on a device (it asks the device's state, as push.js does each new"
                   " sign-in) stops it being the last one's: it says nothing is on, and the device is let go",
                   st_s == 200 and j_s.get("on") is None and row_of(E1) is None, f"{st_s} {j_s}")
             _, k1 = device("ann-1")
             subscribe(ann, "ann-1")
-            ann.client().post_json("/social/push/prefs", {"endpoint": E1, "kind": "likes", "on": True})
-            st_t, j_t = cyd.client().post_json("/social/push/subscribe",
+            ann.client().post_json("/push/prefs", {"endpoint": E1, "kind": "likes", "on": True})
+            st_t, j_t = cyd.client().post_json("/push/subscribe",
                                                {"endpoint": E1, "keys": {"p256dh": b64(DEVICES["/ep/ann-1"][1]),
                                                                           "auth": b64(DEVICES["/ep/ann-1"][2])}})
             row = row_of(E1)
             check("and one who turns nudges on there takes it, starting at the dot's rule again (Ann's Likes switch"
                   " does not come with it)", st_t == 200 and row is not None and row[0] == cyd.id()
                   and tuple(row[1:8]) == DEFAULTS and row[10] is None, str(row))
-            st_u, _ = cyd.client().post_json("/social/push/unsubscribe", {"endpoint": E1})
+            st_u, _ = cyd.client().post_json("/push/unsubscribe", {"endpoint": E1})
             check("turning it off there lets it go", st_u == 200 and row_of(E1) is None, str(st_u))
             gil = member(b, "gil", "Gil Ward")
             g_here, _, _ = subscribe(gil, "gil-here")
@@ -1008,8 +1015,8 @@ with sync_playwright() as p:
                   " everybody else's", out.get("fk") == 0 and out.get("had") == 1 and out.get("left") == 0
                   and out.get("others", 0) >= 1 and out.get("kept") == out.get("others"), json.dumps(out))
             c = gil.client()
-            c.get("/social/you/delete")
-            st_d = c.post_form("/social/you/delete", {"confirm": "gil"})
+            c.get("/you/delete")
+            st_d = c.post_form("/you/delete", {"confirm": "gil"})
             check("an account deleted takes its devices with it", st_d in (200, 303) and row_of(g_here) is None
                   and not db("select id from social_people where handle_key = 'gil'"), f"{st_d} {row_of(g_here)}")
             subscribe(ann, "ann-1")
@@ -1029,7 +1036,7 @@ with sync_playwright() as p:
                     stub = STUB % (json.dumps(ep_h), json.dumps(keys["p256dh"]), json.dumps(keys["auth"]))
                     # Asked: a device that can be nudged and was never asked.
                     ctx, pg = browser_as(b, hal, screen, scheme, init=[stub])
-                    st = go(pg, "/social/activity", wait=900)
+                    st = go(pg, "/activity", wait=900)
                     card = pg.evaluate("""() => { const f = document.querySelector('[data-push-ask]');
                       const s = f && f.querySelector('.push-ask'); const r = s && s.getBoundingClientRect();
                       const word = f && f.querySelector('[data-push-device]');
@@ -1064,14 +1071,14 @@ with sync_playwright() as p:
                     check(f"{look}: Not now glides the card away (its room closing over many frames, no step a"
                           " jump), and says so on this device for good", g["frames"] >= 6 and g["step"] < g["way"] * 0.5
                           and gone == [True, "1"], f"{g} {gone}")
-                    go(pg, "/social/activity", wait=900)
+                    go(pg, "/activity", wait=900)
                     check(f"{look}: Activity does not ask again on this device",
                           pg.evaluate("() => document.querySelector('[data-push-ask]').hidden") is True, "")
                     close_ctx(ctx, pg)
                     # Turn on, from the card: the permission granted, the
                     # service worker made, the device kept.
                     ctx, pg = browser_as(b, hal, screen, scheme, init=[stub], grant=True)
-                    go(pg, "/social/activity", wait=900)
+                    go(pg, "/activity", wait=900)
                     shown = pg.evaluate("() => !document.querySelector('[data-push-ask]').hidden")
                     pg.click("[data-push-on]")
                     pg.wait_for_function("() => document.querySelector('[data-push-ask]').hidden", timeout=10000)
@@ -1083,24 +1090,24 @@ with sync_playwright() as p:
                           and reg["scope"] == BASE + "/social/" and str(reg["script"]).endswith("/social/sw.js")
                           and pg.evaluate("() => window.__subscribed") == 1 and row is not None
                           and tuple(row[1:8]) == DEFAULTS, f"{shown} {reg} {row}")
-                    go(pg, "/social/activity", wait=900)
+                    go(pg, "/activity", wait=900)
                     check(f"{look}: once this device is nudged, Activity does not ask",
                           pg.evaluate("() => document.querySelector('[data-push-ask]').hidden") is True, "")
                     # A NEW SIGN-IN on this device: its pages ask the site once
                     # about the device (it follows the sign-in), then never again.
                     asked = []
                     pg.on("request", lambda r: asked.append(r.url) if r.url.endswith("/push/state") else None)
-                    go(pg, "/social/explore", wait=900)
+                    go(pg, "/explore", wait=900)
                     quiet_page = len(asked)
                     pg.evaluate("() => localStorage.setItem('blooby.push.mark', 'a sign-in before')")
-                    go(pg, "/social/explore", wait=900)
+                    go(pg, "/explore", wait=900)
                     once = len(asked) - quiet_page
-                    go(pg, "/social/explore", wait=900)
+                    go(pg, "/explore", wait=900)
                     check(f"{look}: a page of a new sign-in asks the site about this device once (so it follows the"
                           " sign-in, or stops being the last one's), and a page of the same sign-in asks nothing",
                           quiet_page == 0 and once == 1 and len(asked) == 1, f"{quiet_page} {once} {len(asked)}")
                     # Settings: a row a kind, Theme's switch, the dot's rule pressed.
-                    go(pg, "/social/you", wait=1200)
+                    go(pg, "/you", wait=1200)
                     pan = pg.evaluate("""() => { const f = document.querySelector('[data-push-panel]');
                       const rows = [...f.querySelectorAll('.push-row')].map(r => [r.querySelector('.push-name').textContent,
                         r.querySelector('.panel-sub').textContent,
@@ -1192,9 +1199,9 @@ with sync_playwright() as p:
                     # Settings before it is on: Turn on, and the rows glide in.
                     db_write("delete from social_push_subscriptions where endpoint = ?", (ep_h,))
                     ctx, pg = browser_as(b, hal, screen, scheme, init=[stub], grant=True)
-                    go(pg, "/social/you", wait=1200)
+                    go(pg, "/you", wait=1200)
                     pg.evaluate("() => localStorage.removeItem('suite.push.sub')")
-                    go(pg, "/social/you", wait=1200)
+                    go(pg, "/you", wait=1200)
                     off = pg.evaluate("""() => { const f = document.querySelector('[data-push-panel]');
                       const t = f.querySelector('[data-push-when="off"]');
                       const shown = [...f.querySelectorAll('[data-push-when]')].filter(e => e.getClientRects().length
@@ -1211,18 +1218,18 @@ with sync_playwright() as p:
                     close_ctx(ctx, pg)
                     if screen == "phone" and scheme == "light":
                         ctx, pg = browser_as(b, hal, screen, scheme, init=[stub, DENIED])
-                        go(pg, "/social/activity", wait=900)
+                        go(pg, "/activity", wait=900)
                         asked = pg.evaluate("() => document.querySelector('[data-push-ask]').hidden")
-                        go(pg, "/social/you", wait=900)
+                        go(pg, "/you", wait=900)
                         told = pg.evaluate("() => { const t = document.querySelector('[data-push-when=\"denied\"]');"
                                            " return [t.hidden, t.textContent]; }")
                         check("told no: Activity does not ask, and Settings says where to allow it",
                               asked is True and told[0] is False and "allow notifications for this site" in told[1], str(told))
                         close_ctx(ctx, pg)
                         ctx, pg = browser_as(b, hal, screen, scheme, init=[NO_PUSH], ua=IPHONE_UA)
-                        go(pg, "/social/activity", wait=900)
+                        go(pg, "/activity", wait=900)
                         asked = pg.evaluate("() => document.querySelector('[data-push-ask]').hidden")
-                        go(pg, "/social/you", wait=900)
+                        go(pg, "/you", wait=900)
                         home = pg.evaluate("() => { const t = document.querySelector('[data-push-when=\"install\"]');"
                                            " return [t.hidden, t.querySelector('.panel-text').textContent,"
                                            " document.querySelector('#pushTitle').textContent]; }")
@@ -1237,14 +1244,14 @@ with sync_playwright() as p:
                               f"{home} {steps}")
                         close_ctx(ctx, pg)
                         ctx, pg = browser_as(b, hal, "desk", scheme, init=[NO_PUSH])
-                        go(pg, "/social/you", wait=900)
+                        go(pg, "/you", wait=900)
                         none = pg.evaluate("() => document.querySelector('[data-push-panel]').hidden")
                         check("a browser that cannot be nudged shows nothing about it in Settings", none is True, "")
                         close_ctx(ctx, pg)
                         # Told no, the state is known at once: put there as the
                         # page is drawn, never gliding in under the reader.
                         ctx, pg = browser_as(b, hal, "desk", scheme, init=[stub, DENIED, DCL])
-                        pg.goto(BASE + "/social/you")
+                        pg.goto(BASE + "/you")
                         pg.wait_for_function("() => window.__dcl !== undefined")
                         hs = pg.evaluate(FRAMES_JS, ["[data-push-panel]", 500])
                         check("a state known at once (told no) is there from the first frame the page is ready, at"
@@ -1261,7 +1268,7 @@ with sync_playwright() as p:
             ep_i, keys = device("ivy-sw")
             stub = STUB % (json.dumps(ep_i), json.dumps(keys["p256dh"]), json.dumps(keys["auth"]))
             ctx, pg = browser_as(b, ivy, "desk", "light", init=[stub], grant=True)
-            go(pg, "/social/activity", wait=900)
+            go(pg, "/activity", wait=900)
             pg.click("[data-push-on]")
             pg.wait_for_function("() => document.querySelector('[data-push-ask]').hidden", timeout=10000)
             cdp = ctx.new_cdp_session(pg)
@@ -1274,7 +1281,7 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(100)
             rid = next((r["registrationId"] for r in regs if r.get("scopeURL") == BASE + "/social/"), None)
             data = {"title": "Bea replied to your comment", "body": "“It is a lovely cat”",
-                    "url": "/social/p/abc#c-def", "tag": "answer:/social/p/abc", "icon": "/social/static/blooby-icon-192.png",
+                    "url": "/p/abc#c-def", "tag": "answer:/p/abc", "icon": "/social/static/blooby-icon-192.png",
                     "badge": 2}
             cdp.send("ServiceWorker.deliverPushMessage", {"origin": BASE, "registrationId": rid, "data": json.dumps(data)})
             shown = None
@@ -1287,7 +1294,7 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(100)
             check("a nudge handed to the service worker is shown at once: its title, its words, its tag, and the"
                   " link a tap opens, on the site", shown == [{"title": data["title"], "body": data["body"],
-                                                                "tag": data["tag"], "url": BASE + "/social/p/abc#c-def"}],
+                                                                "tag": data["tag"], "url": BASE + "/p/abc#c-def"}],
                   json.dumps(shown))
             cdp.send("ServiceWorker.deliverPushMessage", {"origin": BASE, "registrationId": rid, "data": json.dumps(
                 dict(data, body="The newest", url="https://elsewhere.example/phish"))})
@@ -1299,12 +1306,87 @@ with sync_playwright() as p:
                     break
                 pg.wait_for_timeout(100)
             check("the same tag takes the last one's place (one shown, the newest), and a link off the site opens"
-                  " the site's Home instead", shown == [{"body": "The newest", "url": BASE + "/social/"}],
+                  " the site's Home instead (by its old address, which goes on to it)",
+                  shown == [{"body": "The newest", "url": BASE + "/social/"}],
                   json.dumps(shown))
-            go(pg, "/social/activity", wait=900)
+            go(pg, "/activity", wait=900)
             left = pg.evaluate("""async () => { const r = await navigator.serviceWorker.getRegistration('/social/');
               return r ? (await r.getNotifications()).length : -1; }""")
             check("opening Activity puts away the nudges already shown: everything in them is seen", left == 0, str(left))
+
+            # A TAP, WITH A WINDOW OPEN. No page of the site's is in the worker's folder since they went to the top
+            # (Dec 21), so it may move none by itself: it asks, and a page of the site's says it can go. A tap here is
+            # the worker's own handler, handed a nudge; the two things a browser lets only a real tap do (open a
+            # window, bring one forward) are noted instead of done.
+            sw_ = next((w for w in ctx.service_workers if w.url.endswith("/social/sw.js")), None)
+            sw_.evaluate("""() => { self.__opened = []; self.__front = [];
+              self.clients.openWindow = u => { self.__opened.push(u); return Promise.resolve(null); };
+              WindowClient.prototype.focus = function () { self.__front.push(this.url); return Promise.resolve(this); }; }""")
+
+            def tap(url):
+                return sw_.evaluate("""async (url) => { self.__opened = []; self.__front = [];
+                  const e = new Event('notificationclick');
+                  let held = Promise.resolve();
+                  e.notification = { close() {}, data: { url: new URL(url, self.location.origin).href } };
+                  e.waitUntil = p => { held = p; };
+                  self.dispatchEvent(e); await held;
+                  return { opened: self.__opened, front: self.__front.length }; }""", url)
+
+            def landed(page, path, ms=5000):
+                try:
+                    page.wait_for_url(BASE + path, timeout=ms)
+                except Exception:
+                    pass
+                return page.url
+            go(pg, "/explore")
+            one_ = tap("/activity")
+            at_ = landed(pg, "/activity")
+            check("a nudge tapped with a page of the site open: that window goes to what the nudge is about and comes"
+                  " forward, and no new one opens", at_ == BASE + "/activity" and one_ == {"opened": [], "front": 1},
+                  f"{at_} {one_}")
+            pg.wait_for_function("() => document.readyState === 'complete' && !!window.SocialSheet", timeout=15000)
+            again_ = tap("/activity")
+            check("...and one already there only comes forward", again_ == {"opened": [], "front": 1}, str(again_))
+            pad = ctx.new_page()
+            pad.goto(BASE + "/skribl-pad")
+            pad.wait_for_function("() => !!(window.__skriblBoot && window.__skriblBoot.pad)", timeout=15000)
+            both_ = tap("/explore")
+            at_ = landed(pg, "/explore")
+            check("with the Pad open beside it, the site's window is the one that goes, whichever was in front last,"
+                  " and the Pad stays as it is", at_ == BASE + "/explore" and pad.url == BASE + "/skribl-pad"
+                  and both_ == {"opened": [], "front": 1}, f"{at_} {pad.url} {both_}")
+            pg.goto("about:blank")
+            alone_ = tap("/activity")
+            pad.wait_for_timeout(300)
+            check("with only the Pad open, a new window opens and the drawing is never taken away",
+                  pad.url == BASE + "/skribl-pad" and alone_ == {"opened": [BASE + "/activity"], "front": 0},
+                  f"{pad.url} {alone_}")
+            close_ctx(ctx, pg)
+
+            # TURN ON, WITH SKRIBL'S OWN WORKER THERE (the Pad opened in the Home Screen app keeps itself for a day
+            # with no signal: lib/offline.js): its folder is the top, so it is the worker of every page of the
+            # site's, and it knows nothing of nudges. This device's are the site's own worker's.
+            db_write("delete from social_push_subscriptions where endpoint = ?", (ep_i,))
+            ctx, pg = browser_as(b, ivy, "phone", "light", init=[stub], grant=True)
+            go(pg, "/activity", wait=300)
+            pg.evaluate("""async () => { await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+              await navigator.serviceWorker.ready; }""")
+            go(pg, "/activity", wait=900)
+            pg.click("[data-push-on]")
+            try:
+                pg.wait_for_function("() => document.querySelector('[data-push-ask]').hidden", timeout=8000)
+            except Exception:
+                pass
+            on_ = pg.evaluate("""async () => { const mine = await navigator.serviceWorker.getRegistration('/social/');
+              const top = await navigator.serviceWorker.getRegistration('/');
+              return { asks: window.__subscribed || 0, mine: !!mine && window.__subscribedOn === mine.pushManager,
+                       skribls: !!top && window.__subscribedOn === top.pushManager, top: top && new URL(top.scope).pathname,
+                       mineAt: mine && new URL(mine.scope).pathname,
+                       gone: document.querySelector('[data-push-ask]').hidden }; }""")
+            check("turned on where Skribl's own worker already holds the top (the Pad in the Home Screen app): the"
+                  " nudges are held under the site's own worker, never Skribl's, which would show nobody any of them",
+                  on_ == {"asks": 1, "mine": True, "skribls": False, "top": "/", "mineAt": "/social/", "gone": True}
+                  and row_of(ep_i) is not None, json.dumps(on_))
             close_ctx(ctx, pg)
         except Exception as exc:  # noqa: BLE001
             stopped(8, exc)

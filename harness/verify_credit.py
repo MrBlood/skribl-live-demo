@@ -192,7 +192,7 @@ def member(b, handle, name):
     """The first person, joined through the first invite, signed in."""
     p = Person(b)
     pg = p.pg
-    pg.goto(BASE + "/social/join#" + FIRST)
+    pg.goto(BASE + "/join#" + FIRST)
     pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
                          timeout=15000)
     pg.fill("#joinName", name)

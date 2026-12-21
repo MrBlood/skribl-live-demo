@@ -26,7 +26,7 @@ so every visit downloaded every tile's picture again.
    and no If-None-Match gets a 304.
 5. THE DEPLOYMENT'S OPT-IN: `public, max-age=300`, with an ETag now, and a
    304 on asking again.
-6. BOTH HANDS (/social/hands/picture, the site's): the same rule. Both
+6. BOTH HANDS (/hands/picture, the site's): the same rule. Both
    hands as anybody is shown them are kept and asked again; as only their
    author still sees them (taken down), kept by nobody; refused across a
    block, never a 304.
@@ -265,7 +265,7 @@ PICS = {k: png(rgb) for k, rgb in {"one": (124, 92, 255), "two": (40, 160, 90), 
                                     "his": (210, 210, 90)}.items()}
 SK = {}
 for _k in ("one", "two", "three", "four", "five", "six", "hers"):
-    _st, _j = send(ANA, "/social/posts", {"words": f"Drawing {_k}", "payload": drawing(PICS[_k])})
+    _st, _j = send(ANA, "/posts", {"words": f"Drawing {_k}", "payload": drawing(PICS[_k])})
     SK[_k] = skribl_of(_j.get("post"))
     SK[_k + ":post"] = _j.get("post")
 check("the instrument: seven of Ana's drawings posted, each with its own picture",
@@ -367,7 +367,7 @@ check("each picture its own ETag: another drawing's differs", _other[2] and _oth
 
 # ---------------------------------------------------------------------- 3
 print("\n3 — NEVER A 304 FOR WHAT IT WOULD NOT SHOW")
-_st_block, _ = send(ANA, "/social/@cyd/block", {})
+_st_block, _ = send(ANA, "/@cyd/block", {})
 _cy = ask(CY[0], P1, TAG)
 _anon_still = ask(ANON, P1, TAG)
 check("Ana blocks Cy: Cy's ask with the ETag gets the blank, never a 304; signed out it is still a 304",
@@ -402,7 +402,7 @@ check("Ana's own private drawing, to Ana: `private, no-store` with no ETag; with
 _own, _own2 = ask(ANA[0], THREE), ask(ANA[0], THREE, _tag_three)
 check("her own taken-down drawing, to her: kept by nobody, never a 304",
       nobody(_own, PICS["three"]) and nobody(_own2, PICS["three"]), json.dumps([show(_own), show(_own2)]))
-_st_l, _j_l = send(ANA, "/social/letters", {"to": "dee", "payload": drawing(PICS["letter"])})
+_st_l, _j_l = send(ANA, "/letters", {"to": "dee", "payload": drawing(PICS["letter"])})
 with app.app_context():
     _letter_sk = db.session.execute(sa.select(Letter.skribl_id).where(Letter.public_id == str(_j_l.get("letter")))).scalar()
 _L = f"/s/{_letter_sk}/poster"
@@ -441,11 +441,11 @@ print("\n6 — BOTH HANDS, BY THE SAME RULE")
 _ans = drawing(PICS["his"], n=60)
 _ans["thumbnail"], _ans["thumbnailOwn"] = data_url(PICS["both"]), data_url(PICS["his"])
 _ans["frames"][0]["strokes"] = [dict(p, color="#ff5c8a") for p in _ans["frames"][0]["strokes"]]
-_st_h, _j_h = send(BO, "/social/posts", {"words": "", "draw_back": SK["hers:post"], "payload": _ans})
+_st_h, _j_h = send(BO, "/posts", {"words": "", "draw_back": SK["hers:post"], "payload": _ans})
 with app.app_context():
     _row = db.session.execute(sa.select(Post.skribl_id, Post.two_hands, Post.id)
                               .where(Post.public_id == str(_j_h.get("post")))).first()
-H = f"/social/hands/picture/{_row[0] if _row else '_'}"
+H = f"/hands/picture/{_row[0] if _row else '_'}"
 _h1 = ask(ANON, H)
 _h2 = ask(ANON, H, _h1[2])
 _hb = ask(BO[0], H)
@@ -468,7 +468,7 @@ check("his answer taken down: to Bo, its author, both hands kept by nobody, neve
 # ---------------------------------------------------------------------- 7
 print("\n7 — THE SMALL ONE")
 SMALL = {"card": png((124, 92, 255), w=120, h=64), "small": png((124, 92, 255), w=60, h=32)}
-_st7, _j7 = send(ANA, "/social/posts", {"words": "With its small one", "payload": drawing(SMALL["card"], small=SMALL["small"])})
+_st7, _j7 = send(ANA, "/posts", {"words": "With its small one", "payload": drawing(SMALL["card"], small=SMALL["small"])})
 S7 = skribl_of(_j7.get("post"))
 _s1, _st7s = heard(ANON, f"/s/{S7}/poster?w=s")
 _whole7, _path7, _kept7 = read_whole(_st7s), read_by_path(_st7s), read_kept(_st7s)
@@ -506,14 +506,14 @@ check("?w=s by the same rule: a private drawing's small one to a stranger, with 
       fallback(_priv7), json.dumps(show(_priv7)))
 _bad, _big = drawing(SMALL["card"], small="data:text/plain;base64,aGVsbG8="), drawing(SMALL["card"])
 _big["thumbnailSmall"] = "data:image/png;base64," + "A" * 2_800_000
-_stb, _jb = send(ANA, "/social/posts", {"words": "", "payload": _bad})
-_stg, _jg = send(ANA, "/social/posts", {"words": "", "payload": _big})
+_stb, _jb = send(ANA, "/posts", {"words": "", "payload": _bad})
+_stg, _jg = send(ANA, "/posts", {"words": "", "payload": _big})
 check("the small one is an image, capped as the card is: one that is not an image, and one past the card's cap,"
       " are refused (a no, never a 500)", 400 <= _stb < 500 and 400 <= _stg < 500,
       json.dumps({"not an image": [_stb, str(_jb)[:120]], "past the cap": [_stg, str(_jg)[:120]]}))
 _noise = png(None, w=400, h=250)
 _heavy = drawing(SMALL["card"], small=_noise)
-_sth, _jh = send(ANA, "/social/posts", {"words": "", "payload": _heavy})
+_sth, _jh = send(ANA, "/posts", {"words": "", "payload": _heavy})
 check("a small one of 300 KB posts: walked as an image, as the card is, never counted in the payload's remainder"
       " (256 KB) as a key the schema does not know", len(_noise) > 256_000 and _sth == 200,
       json.dumps({"bytes": len(_noise), "post": _sth, "said": str(_jh)[:160]}))
@@ -527,7 +527,7 @@ print("\n7b — THE SHARP ONE")
 SHARP = png((255, 140, 0), w=96, h=64)
 _d7l = drawing(SMALL["card"])
 _d7l["thumbnailLarge"] = data_url(SHARP)
-_st7l, _j7l = send(ANA, "/social/posts", {"words": "With its sharp one", "payload": _d7l})
+_st7l, _j7l = send(ANA, "/posts", {"words": "With its sharp one", "payload": _d7l})
 S7L = skribl_of(_j7l.get("post"))
 _l1, _st7l_s = heard(ANON, f"/s/{S7L}/poster?w=l")
 _whole7l, _path7l, _kept7l = read_whole(_st7l_s), read_by_path(_st7l_s), read_kept(_st7l_s)
@@ -557,8 +557,8 @@ check("in no envelope: the player's GET and Skribl's read_payload leave the smal
 with app.app_context():
     db.session.execute(sa.update(Person).where(Person.id == ana_id).values(face_id=S7, face_w=300, face_h=200))
     db.session.commit()
-_page = ANON.get(f"/social/p/{_j7.get('post')}").get_data(as_text=True)
-_prof = ANON.get("/social/@ana").get_data(as_text=True)
+_page = ANON.get(f"/p/{_j7.get('post')}").get_data(as_text=True)
+_prof = ANON.get("/@ana").get_data(as_text=True)
 _faces = re.findall(r'<img class="skribl-face-still" src="([^"]+)"', _page)
 _big_face = re.search(r'class="prof-face face-ring">.*?<img class="skribl-face-still" src="([^"]+)"', _prof, re.S)
 check("the site's faces (48px or less) ask for the small one; the profile's big face for the card",
@@ -606,7 +606,7 @@ check("a drawn comment's still (48px tall) and an Activity row's picture (50px) 
 # THE ANSWERS LINE'S TILE (Draw-backs on Home, the owner's 2, Nov 29): what
 # one person added, cut close, which their editor makes as they post a
 # draw-back (`thumbnailTile`, lib/postedcard.js tile) and the site keeps
-# beside the post (AnswerTile), served at /social/p/<id>/tile by the same
+# beside the post (AnswerTile), served at /p/<id>/tile by the same
 # rule as every preview. Never in Skribl's stored drawing.
 print("\n8 — THE ANSWERS LINE'S TILE, BY THE SAME RULE")
 from social.models import AnswerTile  # noqa: E402
@@ -629,7 +629,7 @@ def kept_tile(post):
                                   .where(Post.public_id == str(post or ""))).scalar()
 
 
-_st8, _j8 = send(DEE, "/social/posts", {"words": "", "draw_back": SK["hers:post"], "payload": answer(TILE)})
+_st8, _j8 = send(DEE, "/posts", {"words": "", "draw_back": SK["hers:post"], "payload": answer(TILE)})
 P8 = _j8.get("post")
 with app.test_request_context("/"):
     _rp8 = read_payload(skribl_of(P8)) or {}
@@ -643,7 +643,7 @@ check("kept beside the post: Dee's draw-back keeps its tile (AnswerTile, the pic
                   "stored": sorted(_raw8)[:12]}))
 _plain8 = drawing(PICS["one"], n=40)
 _plain8["thumbnailTile"] = data_url(TILE)
-_st8p, _j8p = send(ANA, "/social/posts", {"words": "Not a draw-back", "payload": _plain8})
+_st8p, _j8p = send(ANA, "/posts", {"words": "Not a draw-back", "payload": _plain8})
 with app.app_context():
     _raw8p = db.session.execute(sa.select(SkriblPost.payload_json)
                                 .where(SkriblPost.public_id == str(skribl_of(_j8p.get("post"))))).scalar() or {}
@@ -651,32 +651,32 @@ check("a post that is not a draw-back, sent with a tile anyway (anybody's own cl
       " nothing in Skribl's stored drawing", _st8p == 200 and kept_tile(_j8p.get("post")) is None
       and _raw8p and "thumbnailTile" not in _raw8p,
       json.dumps({"post": _st8p, "kept": kept_tile(_j8p.get("post")) is not None, "stored": sorted(_raw8p)[:12]}))
-T8 = f"/social/p/{P8}/tile"
+T8 = f"/p/{P8}/tile"
 _t1 = ask(ANON, T8)
 _t2 = ask(ANON, T8, _t1[2])
 _tb = ask(BO[0], T8)
 check("served by the poster's rule: signed out, kept and asked again, a 304 with its ETag; signed in, the same",
       kept(_t1, TILE) and again(_t2, _t1[2]) and kept(_tb, TILE),
       json.dumps({"signed out": show(_t1), "again": show(_t2), "bo": show(_tb)}))
-_st8n, _j8n = send(BO, "/social/posts", {"words": "", "draw_back": SK["hers:post"], "payload": answer()})
-_tn = ask(ANON, f"/social/p/{_j8n.get('post')}/tile")
+_st8n, _j8n = send(BO, "/posts", {"words": "", "draw_back": SK["hers:post"], "payload": answer()})
+_tn = ask(ANON, f"/p/{_j8n.get('post')}/tile")
 check("a draw-back with no tile (an editor from before): its own drawing's small card, by the poster's own rules",
       _st8n == 200 and kept_tile(_j8n.get("post")) is None and _tn[0] == 302
       and f"/s/{skribl_of(_j8n.get('post'))}/poster" in (_tn[4] or "") and "w=s" in (_tn[4] or ""),
       json.dumps({"post": _st8n, "kept": kept_tile(_j8n.get("post")), "tile": show(_tn)}))
-_nd = ask(ANON, f"/social/p/{SK['one:post']}/tile")
+_nd = ask(ANON, f"/p/{SK['one:post']}/tile")
 check("a post that is not a draw-back has no tile: not found", _nd[0] == 404, json.dumps(show(_nd)))
 _send8 = {"an SVG": "data:image/svg+xml;base64," + base64.b64encode(b"<svg/>").decode(),
           "not an image": "data:text/plain;base64,aGVsbG8=", "past its cap": "data:image/png;base64," + "A" * 100_000,
           "a number": 12, "a list": ["x"], "broken base64": "data:image/png;base64,%%%"}
-_got8 = {k: send(BO, "/social/posts", {"words": "", "draw_back": SK["hers:post"], "payload": answer(v)})
+_got8 = {k: send(BO, "/posts", {"words": "", "draw_back": SK["hers:post"], "payload": answer(v)})
          for k, v in _send8.items()}
 check("what is not a small picture is not kept, and the draw-back still posts (never a 500): an SVG, not an image,"
       " past its cap, a number, a list, broken base64",
       all(st == 200 and kept_tile(j.get("post")) is None for st, j in _got8.values()),
       json.dumps({k: [st, kept_tile(j.get("post")) is not None] for k, (st, j) in _got8.items()}))
 _tc0 = ask(CY[0], T8)
-_send_block, _ = send(DEE, "/social/@cyd/block", {})
+_send_block, _ = send(DEE, "/@cyd/block", {})
 _tc = ask(CY[0], T8, _tc0[2])
 check("across a block: shown to Cy before; once Dee blocks him, her tile, even with the ETag he was given, is not"
       " found, never a 304", kept(_tc0, TILE) and _send_block == 200 and _tc[0] == 404,
@@ -710,7 +710,7 @@ import social.posts as _site_posts  # noqa: E402
 
 def from_before(payload):
     """Post `payload` as Ana, then take its kept row away: (skribl id, row id)."""
-    st, j = send(ANA, "/social/posts", {"words": "From before", "payload": payload})
+    st, j = send(ANA, "/posts", {"words": "From before", "payload": payload})
     sk = skribl_of(j.get("post"))
     with app.app_context():
         pid = db.session.execute(sa.select(SkriblPost.id).where(SkriblPost.public_id == str(sk))).scalar()
@@ -808,7 +808,7 @@ with app.app_context():
     db.session.commit()
 _pictures._ready.clear()
 try:
-    _st9n, _j9n = send(ANA, "/social/posts", {"words": "No table", "payload": drawing(PICS["five"])})
+    _st9n, _j9n = send(ANA, "/posts", {"words": "No table", "payload": drawing(PICS["five"])})
     O4 = skribl_of(_j9n.get("post"))
     _a9, _st_a9 = heard(ANON, f"/s/{O4}/poster")
     _cards9 = ask(ANON, f"/s/{O4}/card.png")

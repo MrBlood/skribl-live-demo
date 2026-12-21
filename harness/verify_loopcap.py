@@ -162,7 +162,7 @@ with sync_playwright() as p:
     pad = ctx.new_page()
     pad_errors = []
     pad.on("pageerror", lambda e: pad_errors.append(str(e)))
-    pad.goto(BASE + "/", wait_until="load"); pad.wait_for_timeout(700)
+    pad.goto(BASE + "/skribl-pad", wait_until="load"); pad.wait_for_timeout(700)
     pad.evaluate("() => localStorage.clear()")
     pad.reload(wait_until="load"); pad.wait_for_timeout(700)
     pad.set_input_files("#musicInput", LONG); pad.wait_for_timeout(6000)

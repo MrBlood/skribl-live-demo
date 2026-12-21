@@ -73,7 +73,7 @@ Chromium's virtual authenticator for the site's people.
      above Settings on a desktop, and there for visitors too", opening
      "Blooby's own short page, with Pad's and Flip's help at the bottom").
      THE DOOR: the ☰'s first row, with its mark, as tall as the others,
-     opening /social/how, for a visitor too; on a desk a tab in the rail
+     opening /how, for a visitor too; on a desk a tab in the rail
      above Settings (above Sign in before that), lit on its own page; a
      phone's bar keeps its five. THE PAGE: its head and three parts, nothing
      past the screen. THE EXAMPLES: three of Skribl's in-post player, each a
@@ -335,7 +335,7 @@ def member(b, handle, name):
     if handle in _people:
         return _people[handle]
     p = Person(b)
-    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    link = (BASE + "/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
     pg = p.pg
     pg.goto(link)
     pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
@@ -483,16 +483,17 @@ with sync_playwright() as pw:
                   st == 200 and ctype.startswith("application/manifest+json"), f"{st} {ctype}")
             check("its name and short name are Blooby, the name under the icon (the owner's pick: blooby.app's name)",
                   man.get("name") == "Blooby" and man.get("short_name") == "Blooby", json.dumps(man)[:300])
-            check("it opens on Home, the site's own (start_url and id are Home's address), standalone: full screen, no browser bar",
-                  man.get("start_url") == "/social/" and man.get("id") == "/social/" and man.get("display") == "standalone",
+            check("it opens on Home, the top of the address, standalone: full screen, no browser bar; and it is known"
+                  " by the address its first ones opened on, so an app already on a Home Screen is this one (Dec 21)",
+                  man.get("start_url") == "/" and man.get("id") == "/social/" and man.get("display") == "standalone",
                   f"{man.get('start_url')} {man.get('id')} {man.get('display')}")
             g = site_ground() or {}
             check("its colours are the site's dark ground, social.SITE_GROUND (the Home Screen's splash and bar)",
                   bool(g) and man.get("theme_color") == g.get("dark") and man.get("background_color") == g.get("dark"),
                   f"{man.get('theme_color')} {man.get('background_color')} {g}")
             post = None
-            pages = {"Home": "/social/", "a post's page": "/social/p/abcdefghijk", "the Pad": "/skribl-pad",
-                     "Flip": "/flip", "the Library": "/library", "the Gallery": "/social/explore"}
+            pages = {"Home": "/", "a post's page": "/p/abcdefghijk", "the Pad": "/skribl-pad",
+                     "Flip": "/flip", "the Library": "/library", "the Gallery": "/explore"}
             scope = man.get("scope") or ""
             inside = {k: v.startswith(scope) for k, v in pages.items()}
             check("its scope is the folder the site and Skribl's pages share (/ here): Home, a post, the Gallery, the Pad,"
@@ -509,8 +510,8 @@ with sync_playwright() as pw:
                   set(sizes) == {"192x192", "512x512"} and all(sizes.values())
                   and all("/social/static/blooby-home-" in (i[0] or "") for i in icons), json.dumps(icons))
             from social import shared_folder
-            cases = {("/social/", "/skribl-pad"): "/", ("/app/social/", "/app/flip", "/app/library"): "/app/",
-                     ("/social/", "/social/explore"): "/social/", ("/social/?next=/a/b", "/skribl-pad"): "/",
+            cases = {("/", "/skribl-pad"): "/", ("/app/", "/app/flip", "/app/library"): "/app/",
+                     ("/", "/explore"): "/", ("/?next=/a/b", "/skribl-pad"): "/",
                      ("/a/b/c/", "/a/b/d"): "/a/b/", ("/skribl-pad",): "/", ("/app/flip", "/app/flip"): "/app/"}
             got = {" ".join(k): shared_folder(*k) for k in cases}
             check("shared_folder: the deepest folder its addresses share, on other mounts too (a page is not a folder;"
@@ -525,8 +526,8 @@ with sync_playwright() as pw:
             g = site_ground() or {}
             ctx, pg = browser_as(b, mira)
             heads = {}
-            for name, path in (("Home", "/social/"), ("the Gallery", "/social/explore"), ("a profile", "/social/@mira"),
-                               ("Activity", "/social/activity"), ("Settings", "/social/you"), ("nobody", "/social/@nosuch_person")):
+            for name, path in (("Home", "/"), ("the Gallery", "/explore"), ("a profile", "/@mira"),
+                               ("Activity", "/activity"), ("Settings", "/you"), ("nobody", "/@nosuch_person")):
                 pg.goto(BASE + path)
                 heads[name] = pg.evaluate("""() => ({
                   manifest: [...document.querySelectorAll('link[rel=manifest]')].map(l => l.getAttribute('href')),
@@ -534,7 +535,7 @@ with sync_playwright() as pw:
                   icon: [...document.querySelectorAll('link[rel=icon]')].map(l => l.getAttribute('href')) })""")
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b)
-            for name, path in (("signed out: Home", "/social/"), ("sign in", "/social/signin")):
+            for name, path in (("signed out: Home", "/"), ("sign in", "/signin")):
                 pg.goto(BASE + path)
                 heads[name] = pg.evaluate("""() => ({
                   manifest: [...document.querySelectorAll('link[rel=manifest]')].map(l => l.getAttribute('href')),
@@ -549,7 +550,7 @@ with sync_playwright() as pw:
                   " Screen's, Gw2 (blooby-home-180), and its page icon the waving Blooby (blooby-icon-192): the site's own"
                   " files, not Skribl's", all(ok.values()),
                   json.dumps({k: v for k, v in heads.items() if not ok[k]} or ok)[:600])
-            st, _, raw = get("/social/signin")
+            st, _, raw = get("/signin")
             metas = re.findall(r'<meta name="theme-color"[^>]*>', raw.decode("utf-8", "replace"))
             want = [f'<meta name="theme-color" content="{g.get("light")}" media="(prefers-color-scheme: light)" data-light="{g.get("light")}" data-dark="{g.get("dark")}">',
                     f'<meta name="theme-color" content="{g.get("dark")}" media="(prefers-color-scheme: dark)" data-light="{g.get("light")}" data-dark="{g.get("dark")}">']
@@ -664,10 +665,10 @@ with sync_playwright() as pw:
             # isn't there (verify_social 11 reads every kind card).
             fresh = member(b, "pip_new", "Pip New")
             seen = {}
-            for who, name, path in ((None, "sign in", "/social/signin"), (None, "joining", "/social/join"),
-                                    (None, "recovery", "/social/recover"), (None, "nobody there", "/social/@nosuch_person"),
-                                    (None, "a post not there", "/social/p/abcdefghijk"),
-                                    (fresh, "Activity, nothing yet", "/social/activity")):
+            for who, name, path in ((None, "sign in", "/signin"), (None, "joining", "/join"),
+                                    (None, "recovery", "/recover"), (None, "nobody there", "/@nosuch_person"),
+                                    (None, "a post not there", "/p/abcdefghijk"),
+                                    (fresh, "Activity, nothing yet", "/activity")):
                 ctx, pg = browser_as(b, who)
                 pg.goto(BASE + path)
                 pg.wait_for_timeout(700)
@@ -697,7 +698,7 @@ with sync_playwright() as pw:
                                         ("installed (display standalone)", mira, ANDROID_UA, (DISPLAY_STANDALONE, SPLASHED)),
                                         ("Android, no offer", mira, ANDROID_UA, ())):
                 ctx, pg = browser_as(b, who, ua=ua, init=init)
-                go(pg, "/social/")
+                go(pg, "/")
                 open_menu(pg)
                 got[name] = pg.evaluate(ROWS)
                 close_ctx(ctx, pg)
@@ -727,14 +728,14 @@ with sync_playwright() as pw:
                   json.dumps({k: [got[k]["skribl"], got[k]["rows"]] for k in got}))
             # A desk: the ☰ is a phone's; neither row shows (and the ☰ is not there to open).
             ctx, pg = browser_as(b, mira, screen="desk")
-            go(pg, "/social/")
+            go(pg, "/")
             desk = pg.evaluate("""() => ({ add: !document.getElementById('siteAddHome').hidden, reload: !document.getElementById('siteReload').hidden,
               menu: !!document.querySelector('[data-site-menu]') && document.querySelector('[data-site-menu]').getClientRects().length > 0 })""")
             close_ctx(ctx, pg)
             check("a desk: neither row (and no ☰ to open)", not desk["add"] and not desk["reload"] and not desk["menu"], json.dumps(desk))
             # Android, once Chrome offers its own install: the row asks Chrome, once, and Chrome's own bar is kept away.
             ctx, pg = browser_as(b, mira, ua=ANDROID_UA)
-            go(pg, "/social/")
+            go(pg, "/")
             pg.evaluate("""() => { const e = new Event('beforeinstallprompt', { cancelable: true }); window.__asked = 0;
               e.prompt = () => { window.__asked++; return Promise.resolve(); }; window.dispatchEvent(e); window.__kept = e.defaultPrevented; }""")
             open_menu(pg)
@@ -746,7 +747,7 @@ with sync_playwright() as pw:
                      "menu": pg.evaluate("document.getElementById('siteMenu').classList.contains('is-open')")}
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, mira, ua=ANDROID_UA)
-            go(pg, "/social/")
+            go(pg, "/")
             pg.evaluate("""() => { const e = new Event('beforeinstallprompt', { cancelable: true }); e.prompt = () => Promise.resolve();
               window.dispatchEvent(e); window.dispatchEvent(new Event('appinstalled')); }""")
             gone = pg.evaluate("document.getElementById('siteAddHome').hidden")
@@ -765,7 +766,7 @@ with sync_playwright() as pw:
             glides = {}
             for reduced in (False, True):
                 ctx, pg = browser_as(b, mira, ua=IPHONE_UA, reduced=reduced)
-                go(pg, "/social/")
+                go(pg, "/")
                 open_menu(pg)
                 pg.evaluate("""() => { window.__sf = []; const s = document.querySelector('#homeSteps .make-sheet'), t0 = performance.now();
                   const step = () => { const w = document.getElementById('homeSteps'), r = s.getBoundingClientRect();
@@ -841,7 +842,7 @@ with sync_playwright() as pw:
                   and g1["n"] >= 2 and abs(g1["moved"]) < 1, json.dumps(glides))
             # Reload, from the Home Screen: the page comes again, from the server.
             ctx, pg = browser_as(b, mira, ua=IPHONE_UA, init=(STANDALONE, SPLASHED))
-            go(pg, "/social/")
+            go(pg, "/")
             pg.evaluate("() => { window.__before = 1; }")
             open_menu(pg)
             try:
@@ -854,7 +855,7 @@ with sync_playwright() as pw:
               type: (performance.getEntriesByType('navigation')[0] || {}).type, at: location.pathname })""")
             close_ctx(ctx, pg)
             check("from the Home Screen, Reload loads the page again (a reload, the same page)",
-                  again == {"before": False, "type": "reload", "at": "/social/"}, json.dumps(again))
+                  again == {"before": False, "type": "reload", "at": "/"}, json.dumps(again))
         except Exception as exc:  # noqa: BLE001
             stopped(5, exc)
 
@@ -865,7 +866,7 @@ with sync_playwright() as pw:
             res = {}
             for scheme in ("light", "dark"):
                 ctx, pg = browser_as(b, mira, scheme=scheme, ua=IPHONE_UA)
-                go(pg, "/social/")
+                go(pg, "/")
                 open_menu(pg)
                 menu = pg.evaluate(READ, "#siteMenu .make-sheet")
                 hs = pg.evaluate("""() => { const r = e => Math.round(e.getBoundingClientRect().height * 10) / 10;
@@ -943,7 +944,7 @@ with sync_playwright() as pw:
 
             # ITS PICTURES, as the page names them: the word is the site's hello, Blooby his strip, and the head
             # asks for the same two.
-            st, _, body = get("/social/")
+            st, _, body = get("/")
             html = body.decode("utf-8")
             def named(pat):
                 m = re.search(pat, html)
@@ -1048,7 +1049,7 @@ with sync_playwright() as pw:
             asked = []
             pg.on("request", lambda r: asked.append(r.url.split("/")[-1]) if "splash-jump" in r.url else None)
             tab = {}
-            for path in ("/social/", "/social/explore"):
+            for path in ("/", "/explore"):
                 pg.goto(BASE + path)
                 pg.wait_for_function("() => document.readyState === 'complete'")
                 pg.wait_for_timeout(300)
@@ -1114,7 +1115,7 @@ with sync_playwright() as pw:
               return [w, p]; }"""
             SEEN = "try { localStorage.setItem('blooby.splash.v1', '1'); } catch (e) {}"
             ctx, pg = browser_as(b, mira, ua=IPHONE_UA, init=(STANDALONE, FIRST_PAINT, ON_AT))
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             pg.evaluate(WATCH_SPLASH, dict(DOT, until=8000))
             # the word's moments, from when the show comes up (once its pictures are here): the dark, the word
             # drawing itself, its period falling, the period at rest; then a look once he has landed
@@ -1137,7 +1138,7 @@ with sync_playwright() as pw:
             on_at = pg.evaluate("() => window.__onAt || null")
             light_css = pg.evaluate("""() => { const el = document.getElementById('bloobySplash');
               return getComputedStyle(el).getPropertyValue('--splash-light').trim(); }""")
-            pg.goto(BASE + "/social/explore")
+            pg.goto(BASE + "/explore")
             pg.wait_for_function("() => document.readyState === 'complete'")
             pg.wait_for_timeout(300)
             next_page = pg.evaluate("() => document.documentElement.className")
@@ -1267,7 +1268,7 @@ with sync_playwright() as pw:
             def held_still(screen, scale=None):
                 c2, p2 = browser_as(b, mira, screen=screen, scale=scale, ua=IPHONE_UA, init=(STANDALONE, SEEN))
                 p2.clock.install()
-                p2.goto(BASE + "/social/")
+                p2.goto(BASE + "/")
                 p2.wait_for_function("() => " + JUMPS + ".length === 3", timeout=8000, polling=50)
                 # a tenth of a second on (by then the clock has moved past now; no beat of the show falls in it),
                 # in seconds, as Playwright's Python takes it
@@ -1447,7 +1448,7 @@ with sync_playwright() as pw:
             # the period blinks (the owner, Dec 5: "maybe on second film the blush period could just blink?"): shut
             # and no wider than the dot. Quicker: gone by 4.4 s.
             ctx, pg = browser_as(b, mira, ua=IPHONE_UA, init=(STANDALONE, SEEN))
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             pg.evaluate(WATCH_SPLASH, dict(DOT, until=4800))
             pg.wait_for_function("() => document.getElementById('bloobySplash').classList.contains('is-on')")
             pg.wait_for_timeout(60)
@@ -1477,7 +1478,7 @@ with sync_playwright() as pw:
             LAUNCHED = "try { sessionStorage.setItem('blooby.splash.launch', '1'); } catch (e) {}"
             CLS = "() => document.documentElement.className"
             ctx, pg = browser_as(b, None, ua=IPHONE_UA, init=(SEEN, LAUNCHED))
-            pg.goto(BASE + "/social/?splash=again")
+            pg.goto(BASE + "/?splash=again")
             pg.evaluate(WATCH_SPLASH, dict(DOT, until=7800))
             r_cls = pg.evaluate(CLS)
             r_ink = [None, None]
@@ -1493,12 +1494,12 @@ with sync_playwright() as pw:
             r_after = pg.evaluate(CLS)
             pg.reload()
             r_reload = pg.evaluate(CLS)
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             pg.wait_for_timeout(300)
             r_plain = pg.evaluate(CLS)
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, None, screen="desk", init=(SEEN,))
-            pg.goto(BASE + "/social/?splash=again")
+            pg.goto(BASE + "/?splash=again")
             r_desk = pg.evaluate(CLS)
             close_ctx(ctx, pg)
             replay = [f for f in fr if f["shown"]]
@@ -1517,7 +1518,7 @@ with sync_playwright() as pw:
 
             # A TAP LETS IT GO AT ONCE, fading.
             ctx, pg = browser_as(b, mira, ua=IPHONE_UA, init=(STANDALONE,))
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             pg.evaluate(WATCH_SPLASH, dict(DOT, until=1600))
             pg.wait_for_timeout(500)
             pg.touchscreen.tap(201, 437)
@@ -1532,7 +1533,7 @@ with sync_playwright() as pw:
             # REDUCE MOTION: the lamp and its light come up gently on Blooby still in his last pose and on the word
             # whole, then the fade.
             ctx, pg = browser_as(b, mira, ua=IPHONE_UA, init=(STANDALONE,), reduced=True)
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             pg.evaluate(WATCH_SPLASH, dict(DOT, until=2600))
             pg.wait_for_function("() => document.getElementById('bloobySplash').classList.contains('is-on')")
             pg.wait_for_timeout(150)
@@ -1560,7 +1561,7 @@ with sync_playwright() as pw:
             for what, pat in (("the word's drawing", "**/brand/blooby-hello.json*"), ("his strip", "**/brand/blooby-splash-jump.webp*")):
                 ctx, pg = browser_as(b, mira, ua=IPHONE_UA, init=(STANDALONE,))
                 pg.route(pat, lambda route: route.fulfill(status=404, body="no"))
-                pg.goto(BASE + "/social/")
+                pg.goto(BASE + "/")
                 pg.evaluate(WATCH_SPLASH, dict(DOT, until=1400))
                 pg.wait_for_timeout(1500)
                 fr = pg.evaluate("() => window.__sp")
@@ -1573,7 +1574,7 @@ with sync_playwright() as pw:
 
             # THE PAGE'S OWN DRAWING WAITS: Home's first visit draws Blooby's card, signed out, not under the splash.
             ctx, pg = browser_as(b, None, ua=IPHONE_UA, init=(STANDALONE,))
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             pg.evaluate("""() => { window.__card = []; const t0 = performance.now(); const step = () => {
                 const sp = document.documentElement.classList.contains('is-splashing');
                 const p = (window.SkriblInline && SkriblInline.players ? SkriblInline.players() : []).find(x => x.el && x.el.id === 'helloCard');
@@ -1627,7 +1628,7 @@ with sync_playwright() as pw:
             hx = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
             app_rows, tab_rows = {}, {}
             for scheme in ("light", "dark"):
-                for path in ("/social/", "/social/explore"):
+                for path in ("/", "/explore"):
                     ctx, pg = browser_as(b, mira, scheme=scheme, ua=IPHONE_UA, init=(STANDALONE, SPLASHED))
                     go(pg, path)
                     ground = pg.evaluate("() => getComputedStyle(document.body).getPropertyValue('--page').trim()")
@@ -1638,7 +1639,7 @@ with sync_playwright() as pw:
                                                     "below": sorted(rows[8])[:3]}
                     close_ctx(ctx, pg)
                 ctx, pg = browser_as(b, mira, scheme=scheme, ua=IPHONE_UA)
-                go(pg, "/social/")
+                go(pg, "/")
                 pg.evaluate(UNDER)
                 pg.wait_for_timeout(200)
                 tab_rows[scheme] = [sorted(r)[:2] for r in top_rows(pg)[:6]]
@@ -1654,7 +1655,7 @@ with sync_playwright() as pw:
 
             # UNDER THE SHEETS, AND OUT OF THE HEADER'S WAY: the ☰'s scrim dims it; the ☰ takes a tap at its own top.
             ctx, pg = browser_as(b, mira, scheme="light", ua=IPHONE_UA, init=(STANDALONE, SPLASHED))
-            go(pg, "/social/")
+            go(pg, "/")
             ground = hx(pg.evaluate("() => getComputedStyle(document.body).getPropertyValue('--page').trim()"))
             hit = pg.evaluate("""() => { const m = document.querySelector('[data-site-menu]'); const r = m.getBoundingClientRect();
               const at = document.elementFromPoint(r.x + r.width / 2, r.top + 1); return { top: r.top, mine: !!at && !!at.closest('[data-site-menu]') }; }""")
@@ -1701,7 +1702,7 @@ with sync_playwright() as pw:
             door = {}
             for key, who in (("signed in", mira), ("a visitor", None)):
                 ctx, pg = browser_as(b, who)
-                go(pg, "/social/")
+                go(pg, "/")
                 open_menu(pg)
                 door[key] = pg.evaluate("""() => { const rows = [...document.querySelectorAll('#siteMenu .post-acts > .post-act, #siteMenu .post-acts > form > .post-act')].filter(e => e.getClientRects().length);
                   const r0 = rows[0], r = r0.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
@@ -1717,8 +1718,8 @@ with sync_playwright() as pw:
                   " site's own page; signed in above Settings, a visitor above Sign in; a phone's bar keeps its five places;"
                   " the page it opens has no ☰ of its own",
                   door["signed in"]["rows"][:2] == ["How it works", "Settings"] and door["a visitor"]["rows"][:2] == ["How it works", "Sign in"]
-                  and all(d["href"] == "/social/how" and d["h"] == 56 and set(d["hs"]) == {56} and d["mark"] and d["hit"]
-                          and d["lands"] == ["/social/how", "How it works \u2014 Blooby", False] for d in door.values())
+                  and all(d["href"] == "/how" and d["h"] == 56 and set(d["hs"]) == {56} and d["mark"] and d["hit"]
+                          and d["lands"] == ["/how", "How it works \u2014 Blooby", False] for d in door.values())
                   and door["signed in"]["bar"] == ["Home", "Gallery", "Make", "Search", "You"]
                   and door["a visitor"]["bar"] == ["Home", "Gallery", "Make", "Search", "Sign in"],
                   json.dumps(door))
@@ -1734,7 +1735,7 @@ with sync_playwright() as pw:
             rail = {}
             for key, who in (("signed in", mira), ("a visitor", None)):
                 ctx, pg = browser_as(b, who, screen="desk")
-                go(pg, "/social/")
+                go(pg, "/")
                 rail[key] = pg.evaluate(RAIL)
                 # By its tab where the tab is there to press; a rail without
                 # one fails its own row above, and the page is gone to anyway.
@@ -1743,7 +1744,7 @@ with sync_playwright() as pw:
                         pg.click("nav.nav .tab-how")
                     pg.wait_for_function("() => document.readyState === 'complete'", timeout=15000)
                 else:
-                    go(pg, "/social/how")
+                    go(pg, "/how")
                 # Its ring is read off the paint (verify_social 2's way), so the page is let come in first: its own
                 # fade (0.28s) over, and the ring drawn (0.15s, then 0.17s).
                 pg.wait_for_timeout(700)
@@ -1753,13 +1754,13 @@ with sync_playwright() as pw:
             check("on a desk the rail has How it works above Settings (above Sign in for a visitor), a 52px row painted and"
                   " to the page, 8px over the next as Settings is over You, the rail's foot where it was; not lit on Home",
                   rail["signed in"]["tabs"][-3:-1] == ["How it works", "Settings"] and rail["a visitor"]["tabs"][-2:] == ["How it works", "Sign in"]
-                  and all(rail[k]["h"] == 52 and rail[k]["href"] == "/social/how" and rail[k]["gap"] == 8 and rail[k]["hit"]
+                  and all(rail[k]["h"] == 52 and rail[k]["href"] == "/how" and rail[k]["gap"] == 8 and rail[k]["hit"]
                           and rail[k]["here"] is None and not rail[k]["filled"] and not rail[k]["line"] and rail[k]["foot"] == 20
                           for k in ("signed in", "a visitor")),
                   json.dumps({k: rail[k] for k in ("signed in", "a visitor")}))
             check("...and on its own page its place is lit, as Home's is on Home: marked the page, its mark filled and"
                   " standing in its ring, no line under its name",
-                  all(rail[k]["at"] == "/social/how" and rail[k]["here"] == "page" and rail[k]["filled"] and rail[k]["line"]
+                  all(rail[k]["at"] == "/how" and rail[k]["here"] == "page" and rail[k]["filled"] and rail[k]["line"]
                       and not rail[k]["wordLine"]
                       for k in ("signed in, on its page", "a visitor, on its page")),
                   json.dumps({k: rail[k] for k in rail if "on its page" in k}))
@@ -1791,7 +1792,7 @@ with sync_playwright() as pw:
             held = []
             ctx, pg = browser_as(b, mira)
             ctx.route(FILES, lambda route: held.append(route))
-            pg.goto(BASE + "/social/how")
+            pg.goto(BASE + "/how")
             pg.wait_for_function("() => !!document.querySelector('.how-pic .skribl-inline') && document.readyState === 'complete'", timeout=15000)
             pg.wait_for_timeout(600)
             before = pg.evaluate(PAGE)
@@ -1842,7 +1843,7 @@ with sync_playwright() as pw:
                   [e["playing"] for e in after["ex"]] == [True, False, False] and tapped == [False, True, False],
                   json.dumps({"as it opens": [e["playing"] for e in after["ex"]], "after a tap on the second": tapped}))
             ctx, pg = browser_as(b, mira, reduced=True)
-            go(pg, "/social/how")
+            go(pg, "/how")
             pg.wait_for_function("() => document.querySelectorAll('.how-pic.is-in').length === 3", timeout=20000)
             pg.wait_for_timeout(1800)
             still = pg.evaluate(PAGE)
@@ -1853,7 +1854,7 @@ with sync_playwright() as pw:
             # The files do not come: one line, and Try again.
             ctx, pg = browser_as(b, mira)
             ctx.route(FILES, lambda route: route.abort())
-            go(pg, "/social/how", wait=1500)
+            go(pg, "/how", wait=1500)
             failed = pg.evaluate("""() => { const s = document.querySelector('[data-how-say]'), bt = s.querySelector('button'), r = bt.getBoundingClientRect();
               return { shown: !s.hidden, words: s.querySelector('[role=status]').textContent.trim(), button: bt.textContent.trim(), h: Math.round(r.height),
                        in: document.querySelectorAll('.how-pic.is-in').length }; }""")
@@ -1879,7 +1880,7 @@ with sync_playwright() as pw:
               tag: r.tagName, words: [...r.querySelectorAll('.how-words b, .how-words span')].map(e => e.textContent), href: r.getAttribute('href'),
               go: !!r.querySelector('svg'), h: Math.round(r.getBoundingClientRect().height), make: r.hasAttribute('data-make') })))"""
             ctx, pg = browser_as(b, mira)
-            go(pg, "/social/how")
+            go(pg, "/how")
             rows_in = pg.evaluate(ROWS11)
             # The first row, whatever it is: Post a drawing.
             pg.evaluate("() => document.querySelector('.how-rows .how-row').scrollIntoView({ block: 'center' })")
@@ -1889,7 +1890,7 @@ with sync_playwright() as pw:
                                " seen: getComputedStyle(document.querySelector('#composeSheet .make-sheet')).visibility })")
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, None)
-            go(pg, "/social/how")
+            go(pg, "/how")
             rows_out = pg.evaluate(ROWS11)
             note = pg.evaluate("() => { const n = document.querySelector('.how-out'), a = n && n.querySelector('a'); return n ? [n.querySelector('span').textContent.trim(),"
                                " a.getAttribute('href'), a.textContent.trim(), Math.round(a.getBoundingClientRect().height)] : null; }")
@@ -1901,15 +1902,15 @@ with sync_playwright() as pw:
                   " each going where it is done: Post a drawing opens the composer on this page, focus in it; the"
                   " two about answering go to Home's Everyone; Draw your face to your profile; a letter to Letters",
                   [r["words"] for r in rows_in[0]] == ask and all(r["h"] >= 60 and r["go"] for r in rows_in[0])
-                  and [(r["tag"], r["href"], r["make"]) for r in rows_in[0]] == [("BUTTON", None, True), ("A", "/social/?tab=everyone", False),
-                                                                             ("A", "/social/?tab=everyone", False), ("A", "/social/@mira", False),
-                                                                             ("A", "/social/letters", False)]
-                  and made == {"open": True, "at": "/social/how", "focus": True, "seen": "visible"},
+                  and [(r["tag"], r["href"], r["make"]) for r in rows_in[0]] == [("BUTTON", None, True), ("A", "/?tab=everyone", False),
+                                                                             ("A", "/?tab=everyone", False), ("A", "/@mira", False),
+                                                                             ("A", "/letters", False)]
+                  and made == {"open": True, "at": "/how", "focus": True, "seen": "visible"},
                   json.dumps({"rows": rows_in[0], "Post a drawing": made})[:700])
             check("a visitor reads the same five as plain lines, nothing to tap and no chevron, and one line under them says"
                   " why, with Sign in beside it, a 44px button",
                   [r["words"] for r in rows_out[0]] == ask and all(r["tag"] == "DIV" and not r["go"] and r["href"] is None for r in rows_out[0])
-                  and note == ["You’ll need an account for these, and Blooby is by invite for now.", "/social/signin", "Sign in", 44],
+                  and note == ["You’ll need an account for these, and Blooby is by invite for now.", "/signin", "Sign in", 44],
                   json.dumps({"rows": [(r["tag"], r["go"]) for r in rows_out[0]], "note": note}))
             # Named for the tools since item 16 of "totally integrated" (the owner's yes, Dec 13): How it works, both ways.
             tools = [["How the Pad works", "Pens, colour, music and replay speed"], ["How Flip works", "Pages that move"]]
@@ -1945,7 +1946,7 @@ with sync_playwright() as pw:
                 """The Pad's and Flip's rows pressed by `who` (None, a visitor): what the page and the editor say."""
                 out = {}
                 ctx, pg = browser_as(b, who)
-                go(pg, "/social/how")
+                go(pg, "/how")
                 for kind, path, wrap_id in (("pad", "/skribl-pad", "composePad"), ("flip", "/flip", "composeFlip")):
                     got = out[kind] = {"wrap": wrap_id}
                     try:
@@ -1980,10 +1981,10 @@ with sync_playwright() as pw:
 
             def tool_ok(v, at):
                 u, i, a, g = v.get("up") or {}, v.get("in") or {}, v.get("after") or {}, v.get("again") or {}
-                return bool(u == {"at": "/social/how", "sheet": True, "sheetSeen": False, "editor": v["wrap"], "front": True, "attached": None,
+                return bool(u == {"at": "/how", "sheet": True, "sheetSeen": False, "editor": v["wrap"], "front": True, "attached": None,
                                   "focus": "the editor"}
                             and i.get("at") == at + "?compose=1" and i.get("help") and i.get("home") and i.get("add", "").startswith("Add")
-                            and a == {"at": "/social/how", "sheet": False, "sheetSeen": False, "editor": None, "front": False, "attached": None,
+                            and a == {"at": "/how", "sheet": False, "sheetSeen": False, "editor": None, "front": False, "attached": None,
                                       "focus": "the row"}
                             and g.get("help") and g.get("home") and g.get("mark") == i.get("mark") and not v.get("stopped"))
             check("signed in, The Pad and Flip open that editor INSIDE A POST with its own How it works showing, on its home:"
@@ -1998,7 +1999,7 @@ with sync_playwright() as pw:
             # inside), the editor stays, and its own × is still the way back.
             closed = {}
             ctx, pg = browser_as(b, mira)
-            go(pg, "/social/how")
+            go(pg, "/how")
             for kind, path, wrap_id in (("pad", "/skribl-pad", "composePad"), ("flip", "/flip", "composeFlip")):
                 got = closed[kind] = {}
                 try:
@@ -2026,7 +2027,7 @@ with sync_playwright() as pw:
                 except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
                     got["stopped"] = str(exc).splitlines()[0][:200]
             close_ctx(ctx, pg)
-            BACK11 = {"at": "/social/how", "sheet": False, "sheetSeen": False, "editor": None, "front": False, "attached": None,
+            BACK11 = {"at": "/how", "sheet": False, "sheetSeen": False, "editor": None, "front": False, "attached": None,
                       "focus": "the row"}
             check("...and How it works, closed as it is read (its ×, Escape), takes the editor away with it: back on this"
                   " page, nothing attached, focus on the row; closed by something it offers to try, the editor stays, its"
@@ -2051,7 +2052,7 @@ with sync_playwright() as pw:
                 for screen in ("phone", "desk"):
                     for scheme in ("light", "dark"):
                         ctx, pg = browser_as(b, who, screen=screen, scheme=scheme, reduced=True)
-                        go(pg, "/social/how")
+                        go(pg, "/how")
                         pg.wait_for_function("() => document.querySelectorAll('.how-pic.is-in').length === 3", timeout=20000)
                         pg.wait_for_timeout(500)
                         top = pg.evaluate(READ, ".how")
@@ -2105,7 +2106,7 @@ with sync_playwright() as pw:
             # IN A BROWSER TAB (Nov 27): in the Home Screen app the page never scrolls now (section 16, its frame),
             # so there is no page for the fault to make the bar ride, and nothing to ask; the asking stays for a tab.
             # The keyboard put away before the page changes is the app's (app=True).
-            def phone(path="/social/", y=300, init=(), who=mira, app=False):
+            def phone(path="/", y=300, init=(), who=mira, app=False):
                 ctx, pg = browser_as(b, who, ua=IPHONE_UA, init=((STANDALONE, SPLASHED) if app else (SPLASHED,)) + (STUCK,) + tuple(init))
                 go(pg, path)
                 if y is not None:
@@ -2209,7 +2210,7 @@ with sync_playwright() as pw:
             close_ctx(ctx, pg)
 
             # NEVER WHILE WORDS ARE TYPED: the Gallery's search box has the keyboard, really.
-            ctx, pg = phone("/social/explore")
+            ctx, pg = phone("/explore")
             pg.evaluate("() => { document.querySelector('[data-gal-q]').focus({ preventScroll: true }); window.__vv({ short: 336 }); }")
             pg.wait_for_timeout(REST)
             typed = pg.evaluate("() => ({ asked: window.__asked.map(a => a.dy), on: document.activeElement.getAttribute('aria-label') })")
@@ -2251,7 +2252,7 @@ with sync_playwright() as pw:
 
             # NEVER ON A DESK (a mouse's pointer); NEVER ON A PAGE THAT CANNOT SCROLL.
             ctx, pg = browser_as(b, mira, screen="desk", init=(STUCK,))
-            go(pg, "/social/")
+            go(pg, "/")
             pg.evaluate(TALL, 300)
             pg.wait_for_timeout(400)
             fine = pg.evaluate("() => !matchMedia('(pointer: coarse)').matches")
@@ -2259,7 +2260,7 @@ with sync_playwright() as pw:
             pg.wait_for_timeout(REST)
             desk = pg.evaluate(ASKED)
             close_ctx(ctx, pg)
-            ctx, pg = phone("/social/you/edit", y=None)
+            ctx, pg = phone("/you/edit", y=None)
             fits = pg.evaluate("() => document.scrollingElement.scrollHeight <= innerHeight + 1")
             pg.evaluate("() => window.__vv({ short: 336 })")
             pg.wait_for_timeout(REST)
@@ -2300,7 +2301,7 @@ with sync_playwright() as pw:
             # click would move the focus by itself and this row would hold nothing.
             ctx, pg = phone(y=None, init=(ORDER,), app=True)
             held = []
-            pg.route("**/social/posts", lambda r: held.append(r))
+            pg.route("**/posts", lambda r: held.append(r))
             new_url = pg.evaluate("() => document.getElementById('composeSheet').getAttribute('data-post-new')")
             pg.click("nav.nav [data-make]")
             pg.wait_for_function("() => document.getElementById('composeSheet').classList.contains('is-open')", timeout=5000)
@@ -2317,21 +2318,21 @@ with sync_playwright() as pw:
             for r in held:
                 r.continue_()
             try:
-                pg.wait_for_url(re.compile(r"/social/p/"), timeout=15000)
+                pg.wait_for_url(re.compile(r"/p/"), timeout=15000)
             except PWTimeout:
                 pass
             pg.wait_for_timeout(300)
             posted = pg.evaluate("() => ({ here: location.pathname, order: JSON.parse(sessionStorage.getItem('__order') || '[]') })")
             check("Post puts the keyboard away as it is pressed: the words had it, and while the post is still on its way "
                   "(held back: the sheet open with its words, Post busy, the page not yet changed) they have lost it; and the post goes",
-                  new_url.endswith("/social/posts") and before == "composeWords" and waiting == 1 and mid["on"] != "composeWords"
-                  and mid["open"] and mid["busy"] == "true" and mid["here"] == "/social/" and mid["words"] == "the bar stays down"
-                  and posted["here"].startswith("/social/p/") and posted["order"][:1] == ["blur composeWords"],
+                  new_url.endswith("/posts") and before == "composeWords" and waiting == 1 and mid["on"] != "composeWords"
+                  and mid["open"] and mid["busy"] == "true" and mid["here"] == "/" and mid["words"] == "the bar stays down"
+                  and posted["here"].startswith("/p/") and posted["order"][:1] == ["blur composeWords"],
                   json.dumps({"url": new_url, "before": before, "held": waiting, "mid": mid, "after": posted}))
             close_ctx(ctx, pg)
 
             # 2. A form that really goes (Edit profile's Save): put away as it goes, before the page does.
-            ctx, pg = phone("/social/you/edit", y=None, init=(ORDER,), app=True)
+            ctx, pg = phone("/you/edit", y=None, init=(ORDER,), app=True)
             pg.click("#editName")
             pg.keyboard.type("!")
             pg.keyboard.press("Backspace")
@@ -2345,7 +2346,7 @@ with sync_playwright() as pw:
             close_ctx(ctx, pg)
 
             # 3. A search that stays on its page keeps its keyboard; and a page left with a field in hand lets it go as it goes.
-            ctx, pg = phone("/social/explore", y=None, init=(ORDER,), app=True)
+            ctx, pg = phone("/explore", y=None, init=(ORDER,), app=True)
             pg.click("[data-gal-q]")
             pg.keyboard.type("ca")
             pg.keyboard.press("Enter")
@@ -2357,7 +2358,7 @@ with sync_playwright() as pw:
             pg.wait_for_timeout(300)
             leaving = pg.evaluate("() => JSON.parse(sessionStorage.getItem('__order') || '[]')")
             check("a search that stays on its page keeps its keyboard (the Gallery's: its submit is its own, nothing loses focus)",
-                  kept["on"] == "Search people and drawings" and kept["order"] == ["submit"] and kept["here"] == "/social/explore",
+                  kept["on"] == "Search people and drawings" and kept["order"] == ["submit"] and kept["here"] == "/explore",
                   json.dumps(kept))
             check("...and a page left with a field still in hand lets the keyboard go as it goes",
                   leaving == ["pagehide", "blur q"], json.dumps(leaving))
@@ -2401,18 +2402,18 @@ with sync_playwright() as pw:
               return out; }"""
             mira = member(b, "mira", "Mira Lopez")
             ctx, pg = browser_as(b, mira, ua=IPHONE_UA, init=(STANDALONE, SPLASHED))
-            go(pg, "/social/")
+            go(pg, "/")
             said = pg.evaluate("""async () => { const t = document.querySelector('meta[name="social-csrf"]').content;
-              const r = await fetch('/social/posts', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': t },
+              const r = await fetch('/posts', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': t },
                 body: JSON.stringify({ words: 'Words to hold and copy' }) }); return r.status; }""")
-            go(pg, "/social/", wait=900)
+            go(pg, "/", wait=900)
             home = pg.evaluate(HELD)
             pg.click("nav.nav .tab-make")
             pg.wait_for_timeout(900)
             making = pg.evaluate(HELD)
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, mira, screen="desk")
-            go(pg, "/social/", wait=900)
+            go(pg, "/", wait=900)
             desk = pg.evaluate(HELD)
             close_ctx(ctx, pg)
             got = {"phone": home, "phone, Make open": making, "desk": desk}
@@ -2468,11 +2469,11 @@ with sync_playwright() as pw:
             for reduced in (False, True):
                 ctx, pg = browser_as(b, pia, reduced=reduced)
                 cdp = ctx.new_cdp_session(pg)
-                go(pg, "/social/")
+                go(pg, "/")
                 pg.evaluate("""async () => { const t = document.querySelector('meta[name="social-csrf"]').content;
-                  await fetch('/social/posts', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': t },
+                  await fetch('/posts', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': t },
                     body: JSON.stringify({ words: 'A post to press on' }) }); }""")
-                go(pg, "/social/", wait=900)
+                go(pg, "/", wait=900)
                 for name, sel in KINDS.items():
                     rest = pg.evaluate(READ14, sel)
                     # MAIN RED AFTER #1152 (run 46197549458, PostgreSQL 6/7): Make, read first and right after
@@ -2498,7 +2499,7 @@ with sync_playwright() as pw:
                             if len(mids) >= 2:
                                 break
                 if not reduced:
-                    go(pg, "/social/@vik", wait=700)
+                    go(pg, "/@vik", wait=700)
                     fo = ".prof .fo-btn, .fo-btn"
                     rest = pg.evaluate(READ14, fo)
                     force(pg, cdp, fo, ["active"])
@@ -2511,7 +2512,7 @@ with sync_playwright() as pw:
             for screen in ("desk", "phone"):
                 ctx, pg = browser_as(b, pia, screen=screen)
                 cdp = ctx.new_cdp_session(pg)
-                go(pg, "/social/", wait=700)
+                go(pg, "/", wait=700)
                 pg.click("nav.nav .tab-make")
                 pg.wait_for_timeout(900)
                 sel = "#composeSheet .btn-primary"
@@ -2559,7 +2560,7 @@ with sync_playwright() as pw:
               return bs.map((b, i) => ({ t: b.textContent.trim(), on: b.getAttribute('aria-pressed') === 'true',
                 w: getComputedStyle(b).fontWeight, bold: b.getAttribute('data-bold'),
                 grow: Math.round((w7[i] - w0[i]) * 100) / 100 })); })"""
-            PAGES15 = (("/social/", ".fo-seg"), ("/social/explore", ".fo-seg"), ("/social/you", ".theme-switch"))
+            PAGES15 = (("/", ".fo-seg"), ("/explore", ".fo-seg"), ("/you", ".theme-switch"))
             pia = member(b, "pia15", "Pia Strand")
             seen15, names15 = {}, {}
             for screen in ("phone", "desk"):
@@ -2590,9 +2591,9 @@ with sync_playwright() as pw:
             check("...and every option keeps the room its own word needs in bold: each label forced to 700, no box grows"
                   " (a pill's options carry their word in data-bold; Settings' thirds are their own and need none)",
                   bool(opts) and all(o["grow"] <= 0.05 for _, o in opts)
-                  and all(o["bold"] == o["t"] for k, o in opts if not k.startswith("/social/you")),
+                  and all(o["bold"] == o["t"] for k, o in opts if not k.startswith("/you")),
                   json.dumps([(k, o["t"], o["bold"], o["grow"]) for k, o in opts
-                              if o["grow"] > 0.05 or (not k.startswith("/social/you") and o["bold"] != o["t"])][:8]))
+                              if o["grow"] > 0.05 or (not k.startswith("/you") and o["bold"] != o["t"])][:8]))
             check("...and the room is never read: each option's name, as the accessibility tree has it, is its word alone",
                   bool(names15) and all(v == k.split(" ", 1)[1] for k, v in names15.items()), json.dumps(names15)[:700])
         except Exception as exc:  # noqa: BLE001
@@ -2611,10 +2612,10 @@ with sync_playwright() as pw:
         try:
             mira = member(b, "mira", "Mira Lopez")
             POST16 = """async ([words, on]) => { const t = document.querySelector('meta[name="social-csrf"]').content;
-              const r = await fetch(on ? '/social/p/' + on + '/comments' : '/social/posts', { method: 'POST', credentials: 'same-origin',
+              const r = await fetch(on ? '/p/' + on + '/comments' : '/posts', { method: 'POST', credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': t }, body: JSON.stringify({ words }) });
               return r.status; }"""
-            go(mira.pg, "/social/")
+            go(mira.pg, "/")
             made16 = [mira.pg.evaluate(POST16, [f"Section 16, a line of the feed, number {k}. Long enough to take two lines on a phone.", None])
                       for k in range(18)]
             FRAME16 = """() => { const h = document.documentElement, b = document.body, nav = document.querySelector('body > .nav');
@@ -2624,13 +2625,13 @@ with sync_playwright() as pw:
                        win: Math.round(scrollY), y: Math.round(b.scrollTop), foot: r ? Math.round(r.bottom * 10) / 10 : null }; }"""
             # In the app (iOS's own say, and the splash already seen this launch), and in a browser tab.
             actx, apg = browser_as(b, mira, ua=IPHONE_UA, init=(STANDALONE, SPLASHED))
-            go(apg, "/social/?show=everyone", wait=900)
+            go(apg, "/?show=everyone", wait=900)
             a_rest = apg.evaluate(FRAME16)
             apg.evaluate("() => { document.body.scrollTop = 600; }")
             apg.wait_for_timeout(300)
             a_down = apg.evaluate(FRAME16)
             tctx, tpg = browser_as(b, mira, ua=IPHONE_UA)
-            go(tpg, "/social/?show=everyone", wait=900)
+            go(tpg, "/?show=everyone", wait=900)
             tpg.evaluate("() => window.scrollTo(0, 600)")
             tpg.wait_for_timeout(300)
             t_down = tpg.evaluate(FRAME16)
@@ -2651,11 +2652,11 @@ with sync_playwright() as pw:
             # listening for unload turned it off before, and Chromium says so as a console error.)
             nob = pw.chromium.launch(args=["--disable-features=BackForwardCache"])
             bctx, bpg = browser_as(nob, mira, ua=IPHONE_UA, init=(STANDALONE, SPLASHED))
-            go(bpg, "/social/?show=everyone", wait=900)
+            go(bpg, "/?show=everyone", wait=900)
             bpg.evaluate("() => { document.body.scrollTop = 640; }")
             bpg.wait_for_timeout(400)
             there = bpg.evaluate("() => Math.round(document.body.scrollTop)")
-            go(bpg, "/social/explore", wait=600)
+            go(bpg, "/explore", wait=600)
             bpg.go_back(wait_until="load")
             bpg.wait_for_timeout(1600)
             back16 = bpg.evaluate("""() => ({ y: Math.round(document.body.scrollTop), win: Math.round(scrollY),
@@ -2665,7 +2666,7 @@ with sync_playwright() as pw:
             check("in the app, Back puts you where you were: Home scrolled 640px in its frame, a page away and Back (loaded"
                   " again, not from the browser's memory), and the frame is at 640 again",
                   there == 640 and back16["how"] == "back_forward" and abs(back16["y"] - 640) <= 2 and back16["win"] == 0
-                  and back16["at"] == "/social/?show=everyone", json.dumps({"there": there, "back": back16}))
+                  and back16["at"] == "/?show=everyone", json.dumps({"there": there, "back": back16}))
             # HOME TAPPED ON HOME GOES TO THE TOP, gliding, and nowhere else (the page is the same page: a mark left on
             # it is still there); a tap on an iPhone's clock does this for a page that scrolls itself, never a frame.
             apg.evaluate("() => { document.body.scrollTop = 900; window.__still16 = 1; }")
@@ -2682,7 +2683,7 @@ with sync_playwright() as pw:
             between = sorted({y for y in glide16 if isinstance(y, int) and 0 < y < 900})
             check("in the app, Home tapped while on Home glides the frame to the top and goes nowhere else: the same page"
                   " (its mark kept), at 0, passing through the places between",
-                  home16["still"] and home16["y"] == 0 and home16["at"] == "/social/" and len(between) >= 3
+                  home16["still"] and home16["y"] == 0 and home16["at"] == "/" and len(between) >= 3
                   and all(isinstance(y, int) for y in glide16) and glide16 == sorted(glide16, reverse=True),
                   json.dumps({"home": home16, "frames": len(glide16), "between": between[:6]}))
             # THE PLACE UNDER A SWAP: Home's Following and Everyone change the feed while it can't be seen, the page
@@ -2714,7 +2715,7 @@ with sync_playwright() as pw:
             seen19 = {}
             for name, init in (("a tab", ()), ("Blooby's own app", (STANDALONE, SPLASHED))):
                 ctx, pg = browser_as(b, mira, ua=IPHONE_UA, init=init)
-                go(pg, "/social/")
+                go(pg, "/")
                 open_menu(pg)
                 seen19[name] = dict(pg.evaluate(ROWS), held=pg.evaluate(
                     "() => [!!document.getElementById('siteAddSkribl'), !!document.getElementById('skriblSteps'),"
@@ -2742,16 +2743,16 @@ with sync_playwright() as pw:
             mira = member(b, "mira", "Mira Lopez")
             nora = member(b, "nora", "Nora Reyes")
             MAKE17 = """async ([body, on]) => { const t = document.querySelector('meta[name="social-csrf"]').content;
-              const r = await fetch(on ? '/social/p/' + on + '/comments' : '/social/posts', { method: 'POST', credentials: 'same-origin',
+              const r = await fetch(on ? '/p/' + on + '/comments' : '/posts', { method: 'POST', credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': t }, body: JSON.stringify(body) });
               const j = await r.json().catch(() => ({})); return [r.status, j.post || j.comment || j.id || null]; }"""
             DRAWN17 = {"version": 2, "schemaVersion": 2, "playbackMode": "replay", "canvasSize": {"cssWidth": 816, "cssHeight": 612},
                        "frames": [{"strokes": [{"x": 300 + i * 8, "y": 300 + (i % 7) * 9, "color": "#7c5cff", "size": 8,
                                                 "t": i * 30, "start": i == 0} for i in range(30)], "strokeGroups": [30]}]}
-            go(nora.pg, "/social/")
+            go(nora.pg, "/")
             st_post, post17 = nora.pg.evaluate(MAKE17, [{"words": "Section 17: a drawing to answer", "payload": DRAWN17}, None])
             st_cm, cm17 = nora.pg.evaluate(MAKE17, [{"words": "Section 17, a comment"}, post17])
-            go(mira.pg, "/social/")
+            go(mira.pg, "/")
             st_art, art17 = mira.pg.evaluate(MAKE17, [{"art": True, "title": "Section 17 art", "payload": DRAWN17}, None])
             cm_url = db("select public_id from social_comments order by id desc limit 1")
             TIP17 = r"""async ([sel, ms]) => {
@@ -2780,16 +2781,16 @@ with sync_playwright() as pw:
                        size: cs.fontSize }; }"""
             # What each page shows and what each icon says (the mock's table).
             SCENE17 = [
-                ("/social/?show=everyone", [(".brand", "Home"), (f'.post-card[data-post="{post17}"] .post-count[data-tip="Comment"]', "Comment"),
+                ("/?show=everyone", [(".brand", "Home"), (f'.post-card[data-post="{post17}"] .post-count[data-tip="Comment"]', "Comment"),
                                             (f'.post-card[data-post="{post17}"] .rp-btn', "Repost"),
                                             (f'.post-card[data-post="{post17}"] .lk-heart', "Like"),
                                             (f'.post-card[data-post="{post17}"] .db-pen', "Draw back"),
                                             (f'.post-card[data-post="{post17}"] .post-more', "More")]),
-                (f"/social/p/{post17}", [(".cm-dots", "More"), ('.cm-list .lk-heart, .cm-body .lk-heart, li .lk-heart', "Like")]),
-                (f"/social/c/{cm_url[0][0] if cm_url else 'none'}", [('.cm-row .post-count[data-tip="Reply"]', "Reply"),
+                (f"/p/{post17}", [(".cm-dots", "More"), ('.cm-list .lk-heart, .cm-body .lk-heart, li .lk-heart', "Like")]),
+                (f"/c/{cm_url[0][0] if cm_url else 'none'}", [('.cm-row .post-count[data-tip="Reply"]', "Reply"),
                                                                        ('.cm-row .post-more[data-tip="More"]', "More")]),
-                ("/social/@nora", [(".fo-btn", "Follow")]),
-                ("/social/@mira/gallery", [(".gal-eye", "In the Gallery")]),
+                ("/@nora", [(".fo-btn", "Follow")]),
+                ("/@mira/gallery", [(".gal-eye", "In the Gallery")]),
             ]
             seen17, early17 = {}, {}
             for scheme in ("light", "dark"):
@@ -2829,7 +2830,7 @@ with sync_playwright() as pw:
             # The ones that had the browser's tip (a drawing's Full screen and Repeat) say theirs in the same tip now,
             # and a key's focus shows a tip at once.
             ctx, pg = browser_as(b, mira, screen="desk", scheme="light")
-            go(pg, f"/social/p/{post17}", wait=900)
+            go(pg, f"/p/{post17}", wait=900)
             pg.mouse.move(2, 2)
             at = pg.evaluate(TIP17, [".skribl-inline-loop", 0])
             full17 = None
@@ -2855,7 +2856,7 @@ with sync_playwright() as pw:
                   json.dumps({"repeat": full17, "keyed": keyed17}))
             # A phone: no hover, so none; a tap is a tap, and a hold shows no tip either.
             ctx, pg = browser_as(b, mira)
-            go(pg, "/social/?show=everyone", wait=700)
+            go(pg, "/?show=everyone", wait=700)
             at = pg.evaluate(TIP17, [f'.post-card[data-post="{post17}"] .db-pen', 0])
             phone17 = {}
             if "at" in at:
@@ -2887,13 +2888,13 @@ with sync_playwright() as pw:
             nora = member(b, "nora", "Nora Reyes")
             FORCE18 = "window.__skriblLearnForce = true;"
             MAKE18 = """async ([body, on]) => { const t = document.querySelector('meta[name="social-csrf"]').content;
-              const r = await fetch(on ? '/social/p/' + on + '/comments' : '/social/posts', { method: 'POST', credentials: 'same-origin',
+              const r = await fetch(on ? '/p/' + on + '/comments' : '/posts', { method: 'POST', credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': t }, body: JSON.stringify(body) });
               const j = await r.json().catch(() => ({})); return [r.status, j.post || null]; }"""
             DRAWN18 = {"version": 2, "schemaVersion": 2, "playbackMode": "replay", "canvasSize": {"cssWidth": 816, "cssHeight": 612},
                        "frames": [{"strokes": [{"x": 300 + i * 8, "y": 300 + (i % 7) * 9, "color": "#7c5cff", "size": 8,
                                                 "t": i * 30, "start": i == 0} for i in range(30)], "strokeGroups": [30]}]}
-            go(nora.pg, "/social/")
+            go(nora.pg, "/")
             st18, post18 = nora.pg.evaluate(MAKE18, [{"words": "Section 18: a drawing to answer", "payload": DRAWN18}, None])
             # THE TABLE'S WORDS (the mock's, as the owner said yes to them): each icon's card, its name and its sentence.
             TABLE = {
@@ -2943,7 +2944,7 @@ with sync_playwright() as pw:
 
             # 1. THE WORDS: every card the page hands Skribl, its name and its sentence the table's.
             ctx, pg = browser_as(b, mira, screen="desk", init=(FORCE18,))
-            go(pg, "/social/?show=everyone", wait=700)
+            go(pg, "/?show=everyone", wait=700)
             host18 = pg.evaluate("() => { const e = document.getElementById('skriblLearnHost');"
                                  " return JSON.parse(e.content ? e.content.textContent : e.textContent); }")
             module18 = pg.evaluate("() => !!(window.SkriblLearnCard && SkriblLearnCard.host)")
@@ -2953,7 +2954,7 @@ with sync_playwright() as pw:
             check("every card says the table's words: its icon's name and one kind sentence, each of the table's icons with"
                   " one; More is How it works; the module takes them as a host's",
                   module18 and not wrong18 and {c["name"] for c in host18["cards"]} == set(TABLE)
-                  and host18["more"] == "/social/how",
+                  and host18["more"] == "/how",
                   json.dumps({"wrong": wrong18, "names": sorted({c["name"] for c in host18["cards"]} ^ set(TABLE)),
                               "more": host18.get("more"), "host": module18}))
             # THE EYE'S WORDS BY KIND (B00 A, the owner's "All yes", Dec 16): on her own Gallery tab, a post's eye
@@ -2963,7 +2964,7 @@ with sync_playwright() as pw:
             tok_e = next((c["value"] for c in pg.context.cookies(BASE) if c["name"] == "skribl_csrf"), "")
             lone_e = pg.request.post(BASE + "/api/skribls", headers={"Content-Type": "application/json", "X-Skribl-CSRF": tok_e},
                                      data=json.dumps(dict(DRAWN18, title="Section 18: a drawing outside a post", visibility="public")))
-            go(pg, "/social/@mira/gallery", wait=800)
+            go(pg, "/@mira/gallery", wait=800)
             eyes18 = pg.evaluate("""() => { const out = {};
               for (const [k, s] of [['post', '.gal-tile[data-post] ~ [data-tip="In the Gallery"]'],
                                     ['drawing', '.gal-tile[data-drawing] ~ [data-tip="In the Gallery"]']]) {
@@ -2982,14 +2983,14 @@ with sync_playwright() as pw:
                       "post": "Show it in the Gallery, or keep it out. Either way it stays on Home and on your page.",
                       "drawing": "Show this drawing in the Gallery, or keep it to its link."},
                   json.dumps({"made": [st_e, lone_e.status], "eyes": eyes18, "tiles": tiles18}))
-            go(pg, "/social/?show=everyone", wait=700)
+            go(pg, "/?show=everyone", wait=700)
             # 2. A DESK: rest on the pen; the tip first, then at two seconds its card grows out of it.
             desk18 = {}
             for scheme in ("light", "dark"):
                 if scheme == "dark":
                     close_ctx(ctx, pg)
                     ctx, pg = browser_as(b, mira, screen="desk", scheme="dark", init=(FORCE18,))
-                    go(pg, "/social/?show=everyone", wait=700)
+                    go(pg, "/?show=everyone", wait=700)
                 pen = pg.query_selector(f'.post-card[data-post="{post18}"] .db-pen')
                 pen.scroll_into_view_if_needed()
                 pg.wait_for_timeout(200)
@@ -3025,7 +3026,7 @@ with sync_playwright() as pw:
             phone18 = {}
             for scheme in ("light", "dark"):
                 ctx, pg = browser_as(b, mira, scheme=scheme, init=(FORCE18,))
-                go(pg, "/social/?show=everyone", wait=700)
+                go(pg, "/?show=everyone", wait=700)
                 sel = f'.post-card[data-post="{post18}"] .lk-heart'
                 held(pg, ctx, sel)
                 card = pg.evaluate(CARD18)
@@ -3042,7 +3043,7 @@ with sync_playwright() as pw:
                 phone18[scheme] = {"card": card, "pressed": pressed, "closed": closed, "back": back, "bar": bar, "where": where}
                 close_ctx(ctx, pg)
             ctx, pg = browser_as(b, mira, init=(FORCE18,))
-            go(pg, "/social/?show=everyone", wait=700)
+            go(pg, "/?show=everyone", wait=700)
             sel = f'.post-card[data-post="{post18}"] .lk-heart'
             pg.tap(sel)
             pg.wait_for_timeout(800)
@@ -3055,7 +3056,7 @@ with sync_playwright() as pw:
                     if not (v["card"] and v["card"]["name"] == "Like" and v["card"]["line"] == TABLE["Like"] and v["card"]["ok"]
                             and v["card"]["arrow"] <= 1 and v["pressed"] == "false" and v["closed"] and v["back"]
                             and v["bar"] and v["bar"]["name"] == "Gallery" and v["bar"]["line"] == TABLE["Gallery"]
-                            and v["bar"]["arrow"] <= 1 and v["where"] == "/social/")}
+                            and v["bar"]["arrow"] <= 1 and v["where"] == "/")}
             check("a phone, light and dark: held half a second, the heart's card opens over it (its name, its sentence, More"
                   " and Got it; its arrow on the heart) and the lift does not like it; Got it puts it away and gives the"
                   " heart its focus back, as the editors' cards do; held, the bar's Gallery opens its card and does not"
@@ -3069,7 +3070,7 @@ with sync_playwright() as pw:
                   len(inks) == 4 and all(all(x is not None and x >= 4.5 for x in v) for v in inks.values()), json.dumps(inks))
             # 4. MORE is How it works; and THE SWITCH: the editors' Help cards, off, keeps every card shut.
             ctx, pg = browser_as(b, mira, init=(FORCE18,))
-            go(pg, "/social/?show=everyone", wait=700)
+            go(pg, "/?show=everyone", wait=700)
             held(pg, ctx, f'.post-card[data-post="{post18}"] .rp-btn')
             more18 = None
             if pg.evaluate("() => !!document.querySelector('.lc-more')"):
@@ -3079,9 +3080,9 @@ with sync_playwright() as pw:
                     more18 = urllib.parse.urlsplit(pg.url).path
                 except Exception:  # noqa: BLE001 -- More that goes nowhere is the row's to say
                     more18 = "nowhere"
-            go(pg, "/social/?show=everyone", wait=700)
+            go(pg, "/?show=everyone", wait=700)
             pg.evaluate("() => localStorage.setItem('skribl.learncard.off.v1', '1')")
-            go(pg, "/social/?show=everyone", wait=700)
+            go(pg, "/?show=everyone", wait=700)
             held(pg, ctx, f'.post-card[data-post="{post18}"] .db-pen')
             off18 = {"hold": pg.evaluate("() => !!document.querySelector('.lc-card')"),
                      "on": pg.evaluate("() => SkriblLearnCard.on()")}
@@ -3089,11 +3090,11 @@ with sync_playwright() as pw:
             close_ctx(ctx, pg)
             check("More goes to How it works; and with the editors' Help cards off (one switch, its one key), a hold opens no"
                   " card here either",
-                  more18 == "/social/how" and off18 == {"hold": False, "on": False}, json.dumps({"more": more18, "off": off18}))
+                  more18 == "/how" and off18 == {"hold": False, "on": False}, json.dumps({"more": more18, "off": off18}))
             # A MOUSE KEEPS ITS OWN MENU on a link that has a card (the mark, the rail's tabs): Open in a new tab is
             # the mouse's; only a finger's long press is kept from the system's.
             ctx, pg = browser_as(b, mira, screen="desk", init=(FORCE18,))
-            go(pg, "/social/?show=everyone", wait=700)
+            go(pg, "/?show=everyone", wait=700)
             pg.evaluate("() => { window.__cm = []; window.addEventListener('contextmenu', e => window.__cm.push(e.defaultPrevented)); }")
             pg.locator(".brand >> visible=true").first.click(button="right")
             pg.locator('.tab[href$="/explore"] >> visible=true').first.click(button="right")
@@ -3120,39 +3121,39 @@ with sync_playwright() as pw:
               seen: localStorage.getItem('blooby.splash.v1') })"""
             FIRST20 = ["is-splash-first", "is-splashing"]
             ctx, pg = browser_as(b, None, screen="desk", scheme="dark", init=(PERSON20,))
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             first20 = pg.evaluate(READ20)
             painted20 = pg.evaluate("""() => { const s = document.getElementById('bloobySplash');
               return !!s && getComputedStyle(s).display !== 'none' && s.getBoundingClientRect().width >= innerWidth - 1; }""")
             pg.wait_for_function("() => !document.documentElement.classList.contains('is-splashing')", timeout=12000)
             after20 = pg.evaluate(READ20)
             later = ctx.new_page()
-            later.goto(BASE + "/social/")
+            later.goto(BASE + "/")
             later20 = later.evaluate(READ20)
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, None, screen="desk", init=(PERSON20,))
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             pg.wait_for_timeout(1200)
             pg.mouse.click(640, 430)
             pg.wait_for_timeout(900)
             skipped20 = pg.evaluate(READ20)
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, None, screen="desk", init=(PERSON20,))
-            pg.goto(BASE + "/social/explore")
+            pg.goto(BASE + "/explore")
             elsewhere20 = pg.evaluate(READ20)
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             home20 = pg.evaluate(READ20)
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, None, screen="phone", init=(PERSON20,))
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             phone20 = pg.evaluate(READ20)
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, None, screen="desk")
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             bot20 = pg.evaluate(READ20)
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, None, screen="desk", init=("window.__bloobySplashDesk = true;",))
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             asked20 = pg.evaluate(READ20)
             close_ctx(ctx, pg)
             check("A PERSON'S FIRST VISIT TO HOME ON A DESK (the owner, Dec 11: \"It should show blooby with spotlight on first"

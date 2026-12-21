@@ -1021,7 +1021,7 @@ with _sp204() as _p:
     _AUD = wav_bytes()
     for pw in (340, 363, 375, 390, 1280):
         mp = _b.new_page(viewport={"width": pw, "height": 844})
-        mp.goto(BASE + "/", wait_until="load"); waits.settle(mp, 700)
+        mp.goto(BASE + "/skribl-pad", wait_until="load"); waits.settle(mp, 700)
         browsing.pad_drawer(mp, "music"); mp.wait_for_timeout(300)
         mp.set_input_files("#musicInput", {"name": "t.wav", "mimeType": "audio/wav", "buffer": _AUD}); mp.wait_for_timeout(1500)
         mp.evaluate("() => { const t = document.querySelector('#musicDoors .dp-tile[data-dp=\"exact\"]'); if (t && t.getAttribute('aria-expanded') !== 'true') t.click(); }")
@@ -1246,7 +1246,7 @@ with _sp204() as _p:
     # Menu verbiage aligned across editors + Clear all in BOTH menus.
     # (pg was closed above; open a fresh Pad page for the Pad-side checks.)
     pg = _b.new_page(viewport={"width": 1280, "height": 900})
-    pg.goto(BASE + "/", wait_until="load"); waits.settle(pg, 600)
+    pg.goto(BASE + "/skribl-pad", wait_until="load"); waits.settle(pg, 600)
     # Every row, tile and button the menu holds, its pages and the rows that
     # move into Your drafts included (the ⋯ menu after v323).
     _ITEMS = "(sel) => [...document.querySelectorAll(sel + ' :is(.menu-item, .menu-tile, .menu-start)')].map(b => b.textContent.replace(/\\s+/g,' ').trim())"
@@ -1396,7 +1396,7 @@ with _sp204() as _p:
                     + Math.abs(d[i+2] - bb) + Math.abs(d[i+3] - ba) > 24) n++;
             }}
             return n; }}""")
-    dp = _b.new_page(viewport={"width": 1280, "height": 900}); dp.goto(BASE + "/", wait_until="load"); waits.settle(dp, 600)
+    dp = _b.new_page(viewport={"width": 1280, "height": 900}); dp.goto(BASE + "/skribl-pad", wait_until="load"); waits.settle(dp, 600)
     dp.set_input_files("#draftInput", {"name": "replay.skribl", "mimeType": "application/json", "buffer": _gal}); dp.wait_for_timeout(1400)
     # No backslash inside the f-string expression: legal only from Python 3.12,
     # a SyntaxError that kills the whole suite on 3.11.
@@ -1436,7 +1436,7 @@ with _sp204() as _p:
     # and the button toggled loop internally but never lit — it read as dead.
     # Post the galaxy, open the real player, press Repeat, check the fill.
     import json as _json, re as _re
-    _pp = _b.new_page(viewport={"width": 1280, "height": 900}); _pp.goto(BASE + "/", wait_until="load"); waits.settle(_pp, 600)
+    _pp = _b.new_page(viewport={"width": 1280, "height": 900}); _pp.goto(BASE + "/skribl-pad", wait_until="load"); waits.settle(_pp, 600)
     _pp.set_input_files("#draftInput", {"name": "g.skribl", "mimeType": "application/json", "buffer": _gal}); _pp.wait_for_timeout(1200)
     _payload = _pp.evaluate("() => JSON.stringify(serializeSkribl())")
     _resp = _pp.evaluate("""async (body) => { const r = await fetch('/api/skribls', {method:'POST', headers:{'Content-Type':'application/json'}, body}); return {status: r.status, text: await r.text()}; }""", _payload)
@@ -1465,7 +1465,7 @@ with _sp204() as _p:
     # and the header overflowed. Pills must never wrap; Post keeps its short
     # label until ~720px where the long one genuinely fits.
     for pw in (641, 660, 700):
-        _n = _b.new_page(viewport={"width": pw, "height": 900}); _n.goto(BASE + "/", wait_until="load"); waits.settle(_n, 600)
+        _n = _b.new_page(viewport={"width": pw, "height": 900}); _n.goto(BASE + "/skribl-pad", wait_until="load"); waits.settle(_n, 600)
         _bb = _n.locator("#canvas").bounding_box(); _n.mouse.move(_bb["x"] + 200, _bb["y"] + 200); _n.mouse.down()   # arms the take (v288)
         for _i in range(1, 10): _n.mouse.move(_bb["x"] + 200 + _i * 12, _bb["y"] + 200 + _i * 7)
         _n.mouse.up(); _n.wait_for_timeout(300); _n.click("#recordBtn"); _n.wait_for_timeout(450)
@@ -1719,7 +1719,7 @@ with _sp204() as _p:
     # for air nobody can see.
     for pw in (320, 375, 390, 430):
         _floor = 4 if pw <= 340 else 8
-        _h = _b.new_page(viewport={"width": pw, "height": 844}); _h.goto(BASE + "/", wait_until="load"); waits.settle(_h, 700)
+        _h = _b.new_page(viewport={"width": pw, "height": 844}); _h.goto(BASE + "/skribl-pad", wait_until="load"); waits.settle(_h, 700)
         _g = _h.evaluate(_HDR)
         check(f"V210 header@{pw}: on first load the cluster clears the brand (or the wordmark collapsed)",
               _g["gap"] >= _floor, f"gap {_g['gap']}px (floor {_floor}), words shown {_g['wordsShown']}")
@@ -2076,7 +2076,7 @@ with sync_playwright() as _b13:
     _br13 = waits.instrument(_b13.chromium.launch())
     _c13 = _br13.new_context(viewport={"width": 900, "height": 900})
     _p13 = _c13.new_page()
-    _p13.goto(BASE + "/", wait_until="load"); waits.settle(_p13, 700)
+    _p13.goto(BASE + "/skribl-pad", wait_until="load"); waits.settle(_p13, 700)
     _p13.evaluate("() => localStorage.clear()")
     _p13.evaluate("() => { if (!recording) beginRecording(false); }"); _p13.wait_for_timeout(350)   # v288: no idle Record button
     _baseline = _p13.evaluate(_HDR)

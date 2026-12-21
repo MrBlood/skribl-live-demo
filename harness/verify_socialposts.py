@@ -62,7 +62,7 @@ authenticator for the site's people and a real pen in Skribl's real Pad.
  12. EVERY CARD OPENS ITS POST (the owner's "I thought on card?", Nov 13):
      Cal's tap map of Home's cards and of Skribl's own Gallery cards where a
      host says they open its page (Skribl's /gallery, its section given the
-     address the site's pages gave theirs, /social/b/__ID__: no page of the
+     address the site's pages gave theirs, /b/__ID__: no page of the
      site holds Skribl's section since the first visit became the Gallery's
      six, Nov 14; Explore's was until the map's step 3, a profile's until its
      step 4; how the section says it is verify_hostseams'), on a touch phone
@@ -70,7 +70,7 @@ authenticator for the site's people and a real pen in Skribl's real Pad.
      ground, and an exact tap on every part of the ground opens the card's
      page (a post's, a drawing's, or Skribl's own for one by somebody not on
      the site); a finger on the drawing plays it, on the name opens the
-     person, on the ground opens the page, followed; /social/b/<id>'s ways
+     person, on the ground opens the page, followed; /b/<id>'s ways
      on; the line's own controls; on a desk Ctrl and the middle button, a
      drag, the title a keyboard's link; the ⋯; and Skribl's own /gallery,
      with no address said, as it was.
@@ -98,7 +98,7 @@ authenticator for the site's people and a real pen in Skribl's real Pad.
      the box 16px: phone and desk, light and dark.
  14. THE FIRST VISIT, B (the owner's "Your picks", Nov 14): Home signed out
      keeps its welcome; under "Fresh from everyone" the six newest tiles of
-     the Gallery of everyone (the first six /social/explore shows signed
+     the Gallery of everyone (the first six /explore shows signed
      out, read against the database), every skribl (a drawing shown outside
      a post among them, opening its own page; never one kept link-only, a
      face or one by somebody not on the site, each newer than the six), none
@@ -144,7 +144,7 @@ authenticator for the site's people and a real pen in Skribl's real Pad.
      with no drawing in it and more behind, a later batch with nothing to
      show, a slide with no player: Flows asks on, and the drawings come; the
      post it opened on, sent again further on, is shown once. The server's
-     answers are shaped for each case (the page and /social/flows/more
+     answers are shaped for each case (the page and /bloobtoob/more
      intercepted); the client's own paging is what is read.
  31. PLAYS ON THE TILE'S LINE (the owner's B, Nov 30, and "yes to both";
      on the tile's own line under the name since the owner's L3, Dec 6):
@@ -480,7 +480,7 @@ def member(b, handle, name, **kw):
     """Somebody who joined through an invite (the first through the first
     invite code), signed in, in a browser of their own."""
     p = Person(b, **kw)
-    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    link = (BASE + "/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
     pg = p.pg
     pg.goto(link)
     pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
@@ -564,25 +564,25 @@ def make_post(who, words, gallery=False, flip=False, seed=0, size=(816, 612), ca
     """A post as the composer sends one: (status, answer). `card`: with a
     share card (share_card), as the editors' Add hands one back."""
     c = who.client()
-    c.get("/social/")
+    c.get("/")
     body = drawing(seed=seed, flip=flip, size=size)
     if card:
         body["thumbnail"] = share_card(*size)
     if gallery:
         body["visibility"] = "public"
         body["caption"] = "From the gallery tick"
-    return c.post_json("/social/posts", {"words": words, "payload": body})
+    return c.post_json("/posts", {"words": words, "payload": body})
 
 
 def make_art(who, title, seed=0, size=(816, 612), card=False):
     """Art as the Post sheet will send it (the map, part three): (status, answer). Since step 3 the Gallery is art,
     so a section that needs a drawing in the Gallery posts one of these."""
     c = who.client()
-    c.get("/social/")
+    c.get("/")
     body = drawing(seed=seed, size=size)
     if card:
         body["thumbnail"] = share_card(*size)
-    return c.post_json("/social/posts", {"art": True, "title": title, "payload": body})
+    return c.post_json("/posts", {"art": True, "title": title, "payload": body})
 
 
 def post_row(public_id):
@@ -878,11 +878,11 @@ WAYS = """(key) => {
 # each part of the ground can be tapped for what it does. Off the card (past
 # its round corners) is not the card's.
 # WHERE A HOST SAYS SKRIBL'S CARDS OPEN, as the site's pages said it (app.py's
-# card_url: /social/b/__ID__) on the section's root, put there as the page is
+# card_url: /b/__ID__) on the section's root, put there as the page is
 # read, before gallery.js (deferred) reads it: what a host's page sends, which
 # verify_hostseams holds, here for gallery.js to act on (section 12).
 SITE_OPENS = """(() => { const put = () => { const r = document.getElementById('skriblGallery');
-    if (r && !r.hasAttribute('data-skribl-open')) r.setAttribute('data-skribl-open', '/social/b/__ID__'); return !!r; };
+    if (r && !r.hasAttribute('data-skribl-open')) r.setAttribute('data-skribl-open', '/b/__ID__'); return !!r; };
   if (put()) return; const o = new MutationObserver(() => { if (put()) o.disconnect(); });
   o.observe(document, { childList: true, subtree: true }); })();"""
 
@@ -945,8 +945,8 @@ with sync_playwright() as p:
         mira = someone(b, "mira", "Mira Okafor")
         pg = mira.pg
         sent = []
-        pg.on("request", lambda r: sent.append(r.url) if r.method == "POST" and r.url.endswith("/social/posts") else None)
-        pg.goto(BASE + "/social/")
+        pg.on("request", lambda r: sent.append(r.url) if r.method == "POST" and r.url.endswith("/posts") else None)
+        pg.goto(BASE + "/")
         pg.wait_for_timeout(500)
         home = pg.evaluate("""() => ({ box: document.querySelectorAll('[data-compose-row], [data-compose-go]').length,
           none: (document.querySelector('[data-feed-none]') || {}).textContent || null,
@@ -961,7 +961,7 @@ with sync_playwright() as p:
         pg.wait_for_timeout(300)
         said = pg.evaluate("() => document.querySelector('#composeSheet [data-compose-say]').textContent")
         nctx, npg = browser_as(b, None)
-        npg.goto(BASE + "/social/")
+        npg.goto(BASE + "/")
         npg.wait_for_timeout(400)
         nobody = npg.evaluate("() => ({ hello: !!document.querySelector('.hello'), box: !!document.querySelector('[data-compose-row]'),"
                               " composer: !!document.getElementById('composeSheet') })")
@@ -980,7 +980,7 @@ with sync_playwright() as p:
     if part(2, "composing from Home: the Pad over the composer, Add hands the drawing back, Edit and Remove; Flip opens Flip"):
         mira = someone(b, "mira", "Mira Okafor")
         pg = mira.pg
-        pg.goto(BASE + "/social/")
+        pg.goto(BASE + "/")
         pg.wait_for_timeout(500)
         pg.click("nav.nav .tab-make")
         pg.wait_for_timeout(700)
@@ -1049,7 +1049,7 @@ with sync_playwright() as p:
     if part(3, "posting: one post, its row and its skribl together; its page plays by itself"):
         mira = someone(b, "mira", "Mira Okafor")
         pg = mira.pg
-        pg.goto(BASE + "/social/")
+        pg.goto(BASE + "/")
         pg.wait_for_timeout(500)
         pg.click("nav.nav .tab-make")
         pg.wait_for_timeout(700)
@@ -1077,7 +1077,7 @@ with sync_playwright() as p:
         check("Post sends the words and the drawing as one post: the post's own page, its row (the words as typed,"
               " the person), its skribl through create_post (unlisted without the tick, its title the first words,"
               " no caption, the person its author)",
-              url.startswith("/social/p/") and row is not None and row[0] == "Day 12. The beard took longer than the skull.\nWatch it at 2×."
+              url.startswith("/p/") and row is not None and row[0] == "Day 12. The beard took longer than the skull.\nWatch it at 2×."
               and row[2] == "mira" and sk is not None and sk[0] == "unlisted"
               and sk[1] == "Day 12. The beard took longer than the skull." and not sk[2]
               and sk[3] == db("select public_id from social_people where handle = 'mira'")[0][0],
@@ -1154,7 +1154,7 @@ with sync_playwright() as p:
             dpg.wait_for_timeout(900)
             gone3[screen] = dpg.evaluate("""(others) => { const page = document.querySelector('.post-page');
               return { section: document.querySelectorAll('.more-from, .more-grid, .more-tile, #moreTitle').length,
-                       links: others.filter(id => !!page.querySelector('a[href="/social/p/' + id + '"]')).length,
+                       links: others.filter(id => !!page.querySelector('a[href="/p/' + id + '"]')).length,
                        said: /More from/.test(document.body.innerText),
                        last: page.lastElementChild ? page.lastElementChild.id || page.lastElementChild.className : null }; }""", others)
             close_ctx(dctx, dpg)
@@ -1176,7 +1176,7 @@ with sync_playwright() as p:
             made.append(j.get("post") if isinstance(j, dict) else None)
             time.sleep(0.01)
         pg = juno.pg
-        pg.goto(BASE + "/social/")
+        pg.goto(BASE + "/")
         pg.wait_for_timeout(1200)
         first = pg.evaluate("""() => [...document.querySelectorAll('.post-card')].map(c => ({ id: c.getAttribute('data-post'),
           name: c.querySelector('.post-name').textContent, href: c.querySelector('.post-name').getAttribute('href'),
@@ -1206,7 +1206,7 @@ with sync_playwright() as p:
         check("Home's feed is everyone's posts, newest first, a page of 20: each name links to its person's page,"
               " its time is said (now), and every drawing waits for a tap",
               len(first) == 20 and [c["id"] for c in first] == newest
-              and all(c["href"] in ("/social/@mira", "/social/@juno") for c in first)
+              and all(c["href"] in ("/@mira", "/@juno") for c in first)
               and all(c["when"] in ("now",) or c["when"].endswith("m") for c in first)
               and idle and all(s != "playing" for s in idle),
               f"{len(first)} cards; first {first[:2]}; idle {set(idle)}")
@@ -1227,7 +1227,7 @@ with sync_playwright() as p:
         pid = j.get("post") if isinstance(j, dict) else None
         skid = post_row(pid)[1] if pid else None
         pg = mira.pg
-        pg.goto(BASE + f"/social/p/{pid}")
+        pg.goto(BASE + f"/p/{pid}")
         pg.wait_for_timeout(800)
         pg.click(".post-page .post-row [data-post-menu]")
         pg.wait_for_timeout(600)
@@ -1238,7 +1238,7 @@ with sync_playwright() as p:
         pg.keyboard.press("Escape")
         pg.wait_for_timeout(500)
         jp = juno.pg
-        jp.goto(BASE + f"/social/p/{pid}")
+        jp.goto(BASE + f"/p/{pid}")
         jp.wait_for_timeout(800)
         jp.click(".post-page .post-row [data-post-menu]")
         jp.wait_for_timeout(600)
@@ -1270,7 +1270,7 @@ with sync_playwright() as p:
                        "Quiet this post", "Back to your Studio", "Delete post"]
               and theirs == ["Bookmark", "Copy link", "Copy drawing link", "Share…", "Quiet this post", "Mute @mira",
                              "Report this post", "Block @mira"]
-              and (copied == "Link copied." or copied.startswith("Here’s the link to copy: " + BASE + f"/social/p/{pid}")),
+              and (copied == "Link copied." or copied.startswith("Here’s the link to copy: " + BASE + f"/p/{pid}")),
               f"mine {mine}; theirs {theirs}; copied {copied!r}")
         check("Report this post rises as a sheet of its own with the Gallery's reasons and A child's safety, none"
               " picked for them (Send says \"Pick a reason first.\" and files nothing); sends"
@@ -1288,7 +1288,7 @@ with sync_playwright() as p:
         # its row can say red (the calibration's "Delete without asking").
         ask, kept = {"open": False, "title": None}, False
         try:
-            pg.goto(BASE + f"/social/p/{pid}")
+            pg.goto(BASE + f"/p/{pid}")
             pg.wait_for_timeout(700)
             pg.click(".post-page .post-row [data-post-menu]")
             pg.wait_for_timeout(600)
@@ -1310,12 +1310,12 @@ with sync_playwright() as p:
             ask["stopped"] = str(exc).splitlines()[0][:100]
         pg.wait_for_timeout(600)
         home = pg.evaluate("() => ({ url: location.pathname + location.search, note: (document.querySelector('.note') || {}).textContent })")
-        st404, _ = mira.client().get(f"/social/p/{pid}")
+        st404, _ = mira.client().get(f"/p/{pid}")
         check("Delete post asks once (Keep it keeps it); then the words and the drawing both go, Home says so,"
               " and the post's address is a kind not-found",
               ask["open"] and ask["title"] == "Delete this post?" and "stopped" not in ask and kept
               and post_row(pid) is None and skribl_row(skid) is None
-              and home["url"] == "/social/?note=deleted" and home["note"] == "Your post is gone, its drawing with it."
+              and home["url"] == "/?note=deleted" and home["note"] == "Your post is gone, its drawing with it."
               and st404 == 404,
               f"ask {ask}; kept {kept}; after {home}; page {st404}")
 
@@ -1324,25 +1324,25 @@ with sync_playwright() as p:
         mira = someone(b, "mira", "Mira Okafor")
         juno = someone(b, "juno", "Juno Park")
         c = mira.client()
-        c.get("/social/")
+        c.get("/")
         nb = Client()
-        nb.get("/social/signin")
+        nb.get("/signin")
         answers = {
-            "no token": c.post_json("/social/posts", {"words": "x", "payload": drawing()}, token=False)[0],
-            "signed out": nb.post_json("/social/posts", {"words": "x", "payload": drawing()})[0],
-            "too many words": c.post_json("/social/posts", {"words": "w" * 501, "payload": drawing()})[1],
-            "hidden character": c.post_json("/social/posts", {"words": "hi‮you", "payload": drawing()})[1],
-            "nothing": c.post_json("/social/posts", {"words": "  "})[1],
-            "not a drawing": c.post_json("/social/posts", {"words": "x", "payload": "a drawing"})[1],
+            "no token": c.post_json("/posts", {"words": "x", "payload": drawing()}, token=False)[0],
+            "signed out": nb.post_json("/posts", {"words": "x", "payload": drawing()})[0],
+            "too many words": c.post_json("/posts", {"words": "w" * 501, "payload": drawing()})[1],
+            "hidden character": c.post_json("/posts", {"words": "hi‮you", "payload": drawing()})[1],
+            "nothing": c.post_json("/posts", {"words": "  "})[1],
+            "not a drawing": c.post_json("/posts", {"words": "x", "payload": "a drawing"})[1],
         }
         big = drawing(n=1800, seed=9)
-        st_big, j_big = c.post_json("/social/posts", {"words": "A long drawing", "payload": big})
+        st_big, j_big = c.post_json("/posts", {"words": "A long drawing", "payload": big})
         size_big = len(json.dumps({"words": "A long drawing", "payload": big}))
         st, j = make_post(mira, "Not Juno's to delete", seed=60)
         pid = j.get("post")
         jc = juno.client()
-        jc.get("/social/")
-        st_other, j_other = jc.post_json(f"/social/p/{pid}/delete", {})
+        jc.get("/")
+        st_other, j_other = jc.post_json(f"/p/{pid}/delete", {})
         check("a post is refused kindly without the page's token (403), signed out (401), with too many words or a"
               " hidden character, with nothing said or drawn, or with a drawing that is not one (400, each its own"
               " words), and nothing is posted; a post's body"
@@ -1358,9 +1358,9 @@ with sync_playwright() as p:
         counts = []
         tess = someone(b, "tess", "Tess Moreau")
         tc = tess.client()
-        tc.get("/social/")
+        tc.get("/")
         for i in range(41):
-            counts.append(tc.post_json("/social/posts", {"words": f"{i}", "payload": drawing(n=6, seed=i)})[0])
+            counts.append(tc.post_json("/posts", {"words": f"{i}", "payload": drawing(n=6, seed=i)})[0])
         check("posting is limited per person (40 an hour): the 41st is refused kindly (429), the 40 before it posted",
               counts[:40] == [200] * 40 and counts[40] == 429,
               f"{counts.count(200)} posted, then {counts[40:]}")
@@ -1370,9 +1370,9 @@ with sync_playwright() as p:
             st, j = make_post(nell, f"Nell's {i}", seed=80 + i)
             ids.append(post_row(j["post"])[1])
         ncl = nell.client()
-        _, page = ncl.get("/social/you/delete")
+        _, page = ncl.get("/you/delete")
         listed = "Your posts (2): their words and their drawings" in page
-        ncl._req("POST", "/social/you/delete", headers={"Content-Type": "application/x-www-form-urlencoded"},
+        ncl._req("POST", "/you/delete", headers={"Content-Type": "application/x-www-form-urlencoded"},
                  raw=urllib.parse.urlencode({"csrf": ncl.token, "confirm": "nell"}).encode())
         gone = not db("select id from social_posts where skribl_id in (?, ?)", tuple(ids)) \
             and all(skribl_row(i) is None for i in ids)
@@ -1390,10 +1390,10 @@ with sync_playwright() as p:
         for screen in ("phone", "desk"):
             for scheme in ("light", "dark"):
                 ctx, cpg = browser_as(b, mira, screen, scheme, reduced=True)
-                cpg.goto(BASE + "/social/")
+                cpg.goto(BASE + "/")
                 cpg.wait_for_timeout(700)
                 seen[(screen, scheme, "home")] = cpg.evaluate(READ, "main")
-                cpg.goto(BASE + f"/social/p/{pid}")
+                cpg.goto(BASE + f"/p/{pid}")
                 cpg.wait_for_timeout(800)
                 seen[(screen, scheme, "post")] = cpg.evaluate(READ, None)
                 cpg.click("[data-post-menu] >> visible=true")
@@ -1445,14 +1445,14 @@ with sync_playwright() as p:
         CARD9 = re.compile(r'<article class="post-card" data-post="([^"]+)"[^>]*?data-skribl="([^"]+)"')
 
         def pad(who_pg, title, vis="public", seed=0):
-            who_pg.goto(BASE + "/social/")
+            who_pg.goto(BASE + "/")
             return who_pg.evaluate(PAD, [title, vis, seed])
 
         def home_walk(cl, show="everyone", before=None):
             """Home's `show` as `cl` is sent it (the pill's first page, or Load
             more's from `before`), walked to its end with Load more: [(post, its
             drawing)] in order, or None where a page did not answer."""
-            path = "/social/feed?" + ("before=" + urllib.parse.quote(before) if before else "show=" + show)
+            path = "/home/more?" + ("before=" + urllib.parse.quote(before) if before else "show=" + show)
             seen = []
             for _ in range(80):
                 st_, text = cl._req("GET", path)
@@ -1465,7 +1465,7 @@ with sync_playwright() as p:
                 seen += CARD9.findall(j.get("html") or "")
                 if not j.get("next"):
                     return seen
-                path = "/social/feed?before=" + urllib.parse.quote(j["next"])
+                path = "/home/more?before=" + urllib.parse.quote(j["next"])
             return seen
 
         # What Mira shows: a post, a drawing from the Pad shown in the gallery
@@ -1510,8 +1510,8 @@ with sync_playwright() as p:
         follows9 = []
         for x, y in ((sora, "noor"), (noor, "sora")):
             fc = x.client()
-            fc.get(f"/social/@{y}")
-            follows9.append(fc.post_json(f"/social/@{y}/follow", {"following": True})[0])
+            fc.get(f"/@{y}")
+            follows9.append(fc.post_json(f"/@{y}/follow", {"following": True})[0])
         st_pb, jb = make_post(noor, "Section 9, Noor's post before", seed=93)
         p_before = jb.get("post") if isinstance(jb, dict) else None
         time.sleep(0.02)
@@ -1532,7 +1532,7 @@ with sync_playwright() as p:
                  "Sora's Everyone": home_walk(sora.client(), "everyone"),
                  "Juno's Everyone": home_walk(juno.client(), "everyone"),
                  "signed out": home_walk(Client(), "everyone")}
-        st_h, noor_home = noor.client().get("/social/")
+        st_h, noor_home = noor.client().get("/")
         bad9 = {k: [x for x in (v or []) if x[0] not in posts9 or x[1] in not_posts] for k, v in walks.items()}
         out_walk = [x[0] for x in walks["signed out"] or []]
         check("HOME SHOWS POSTS ONLY: a drawing shown in the gallery from the Pad outside a post is on nobody's Home,"
@@ -1560,32 +1560,32 @@ with sync_playwright() as p:
         gal9 = {}
         for name, cl, show in (("signed out", Client(), "everyone"), ("Sora's Everyone", sora.client(), "everyone"),
                                ("Sora's Following", sora.client(), "following")):
-            st_, text = cl._req("GET", "/social/explore/more?sort=new&show=" + show)
+            st_, text = cl._req("GET", "/explore/more?sort=new&show=" + show)
             try:
                 gal9[name] = json.loads(text).get("html") or ""
             except (ValueError, AttributeError):
                 gal9[name] = ""
-        own9 = {"signed out": Client().get(f"/social/b/{lone}"), "Sora": sora.client().get(f"/social/b/{lone}")}
+        own9 = {"signed out": Client().get(f"/b/{lone}"), "Sora": sora.client().get(f"/b/{lone}")}
         listed9 = {}
         for name, who_ in (("signed out", None), ("Sora", sora)):
             ctx, cpg = browser_as(b, who_)
             try:
-                cpg.goto(BASE + "/social/@noor/gallery")
+                cpg.goto(BASE + "/@noor/gallery")
                 cpg.wait_for_function("(s) => !!document.querySelector(s)",
-                                      arg=f'[data-prof-list] .gal-tile[data-drawing="{lone}"][href="/social/b/{lone}"]',
+                                      arg=f'[data-prof-list] .gal-tile[data-drawing="{lone}"][href="/b/{lone}"]',
                                       timeout=12000)
                 listed9[name] = True
             except Exception:  # noqa: BLE001 -- not listed is the row's red
                 listed9[name] = False
             close_ctx(ctx, cpg)
-        in_gal = [k for k, h in gal9.items() if f'<a class="gal-tile" href="/social/b/{lone}"' in h
+        in_gal = [k for k, h in gal9.items() if f'<a class="gal-tile" href="/b/{lone}"' in h
                   and f"/s/{lone}/poster" in h]
-        post_there = [k for k, h in gal9.items() if f'href="/social/p/{p_after}"' in h]
-        words_there = [k for k, h in gal9.items() if f'href="/social/p/{p_before}"' in h]
+        post_there = [k for k, h in gal9.items() if f'href="/p/{p_after}"' in h]
+        words_there = [k for k, h in gal9.items() if f'href="/p/{p_before}"' in h]
         check("...and in the Gallery of everyone (every skribl, since Nov 14: signed out, and a follower's Everyone and"
               " Following), a tile opening its own page, beside the art posted after it (the post before it, words and"
               " a drawing, is not there: the Gallery is art); and nothing is lost: it keeps its"
-              " own page (/social/b/<id>), signed in and out, and its maker's Gallery holds it, a tile opening that"
+              " own page (/b/<id>), signed in and out, and its maker's Gallery holds it, a tile opening that"
               " page, signed in and out",
               made9 and len(in_gal) == 3 and len(post_there) == 3 and not words_there
               and all(st_ == 200 and f'data-skribl="{lone}"' in html_ and 'data-kind="s"' in html_
@@ -1605,7 +1605,7 @@ with sync_playwright() as p:
             at9 = datetime.fromisoformat(str(when9)).replace(tzinfo=timezone.utc)
             old_cursor = base64.urlsafe_b64encode(f"{int(at9.timestamp() * 1_000_000)}.s{lone}".encode()).rstrip(b"=").decode()
         carried = home_walk(Client(), before=old_cursor) if old_cursor else None
-        st_f, text_f = sora.client()._req("GET", "/social/feed?before=" + urllib.parse.quote("f." + (old_cursor or "")))
+        st_f, text_f = sora.client()._req("GET", "/home/more?before=" + urllib.parse.quote("f." + (old_cursor or "")))
         try:
             first_f = [x[0] for x in CARD9.findall(json.loads(text_f).get("html") or "")][:1]
         except (ValueError, AttributeError):
@@ -1624,7 +1624,7 @@ with sync_playwright() as p:
         # the Pad after every second one (made above), read back page by page
         # through the button.
         pg = mira.pg
-        pg.goto(BASE + "/social/")
+        pg.goto(BASE + "/")
         pg.wait_for_timeout(800)
         for _ in range(12):
             nxt = pg.evaluate("() => { const b = document.querySelector('[data-feed-next]'); return !!b && !b.hidden; }")
@@ -1642,7 +1642,7 @@ with sync_playwright() as p:
               " twenty-four posts in order and none of the drawings",
               all(made) and all(drawn) and [x for x in got if x in made] == want and len(got) == len(set(got))
               and len(got) > 20 and not ({c["skribl"] for c in allc} & set(drawn))
-              and all((c["url"] or "").startswith("/social/p/") for c in allc),
+              and all((c["url"] or "").startswith("/p/") for c in allc),
               f"Ines's {[x for x in got if x in made][:3]} want {want[:3]}; {len(got)} cards, {len(set(got))} different;"
               f" drawings among them {len({c['skribl'] for c in allc} & set(drawn))}")
 
@@ -1651,7 +1651,7 @@ with sync_playwright() as p:
         # the page must not offer now.
         st_a, another = pad(mira.pg, "", "public", 5)
         jp = juno.pg
-        jp.goto(BASE + f"/social/b/{shown}")
+        jp.goto(BASE + f"/b/{shown}")
         jp.wait_for_timeout(1500)
         # PLAYED BY ITSELF: playing, or (repeat off to start since Nov 15) a
         # short drawing already played through and resting on its end.
@@ -1660,17 +1660,17 @@ with sync_playwright() as p:
         page = jp.evaluate("""() => ({ at: location.pathname, kind: document.querySelector('.post-page').getAttribute('data-kind'),
           words: (document.querySelector('.post-page .post-words') || {}).textContent || '',
           more: document.querySelectorAll('.more-from, .more-tile').length + (/More from/.test(document.body.innerText) ? 1 : 0),
-          links: [...document.querySelectorAll('.post-page a[href^="/social/b/"], .post-page a[href^="/social/p/"]')].map(a => a.getAttribute('href')) })""")
+          links: [...document.querySelectorAll('.post-page a[href^="/b/"], .post-page a[href^="/p/"]')].map(a => a.getAttribute('href')) })""")
         playing = jp.evaluate(STATE)
         OPEN = "(id) => document.getElementById(id).classList.contains('is-open')"
         jp.click("[data-post-menu] >> visible=true")
         jp.wait_for_function(OPEN, arg="postSheet", timeout=10000)
         theirs = jp.evaluate("() => [...document.querySelectorAll('#postSheet .post-act')].filter(b => !b.hidden).map(b => (b.querySelector('.mu-words b') || b).textContent.trim())")
         jp.keyboard.press("Escape")
-        to_post = jp.goto(BASE + f"/social/b/{g_skribl}")
+        to_post = jp.goto(BASE + f"/b/{g_skribl}")
         landed = jp.evaluate("() => location.pathname")
         mp = mira.pg
-        mp.goto(BASE + f"/social/b/{shown}")
+        mp.goto(BASE + f"/b/{shown}")
         mp.wait_for_function("() => !!window.SocialSheet && document.readyState === 'complete'", timeout=15000)
         mp.wait_for_timeout(400)
         mp.click("[data-post-menu] >> visible=true")
@@ -1693,36 +1693,36 @@ with sync_playwright() as p:
               " drawing and her post are not offered on it: the Calm Post Page, Nov 20); its ⋯ says Report to anybody"
               " else and Delete post to its author, asked once in the drawing's own words (it goes from her page too:"
               " Home never had it), and then it is gone (Home says so); a post's drawing's page is the post's",
-              page["at"] == f"/social/b/{shown}" and page["kind"] == "s"
+              page["at"] == f"/b/{shown}" and page["kind"] == "s"
               and page["words"].strip() == "Section 9, shown from the Pad"
               and (playing[:1] == ["playing"] or played[:1] == [True])
               and bool(another) and bool(g_post) and page["more"] == 0
-              and f"/social/b/{another}" not in page["links"] and f"/social/p/{g_post}" not in page["links"]
+              and f"/b/{another}" not in page["links"] and f"/p/{g_post}" not in page["links"]
               and theirs == ["Bookmark", "Copy link", "Copy drawing link", "Share…", "Mute @mira", "Report this post", "Block @mira"]
-              and landed == f"/social/p/{g_post}"
+              and landed == f"/p/{g_post}"
               and mine == ["Bookmark", "Copy link", "Copy drawing link", "Share…", "Delete post"] and ask.get("open")
               and "stopped" not in ask
               and ask.get("lede") == ["The drawing goes for good, from your page too. This can’t be undone."]
-              and after["url"] == "/social/?note=deleted_drawing" and after["note"] == "Your drawing is gone." and gone,
+              and after["url"] == "/?note=deleted_drawing" and after["note"] == "Your drawing is gone." and gone,
               f"page {page}; players {playing}, played {played}; theirs {theirs}; a post's drawing lands {landed}; mine {mine};"
               f" ask {ask}; after {after}; gone {gone}")
 
         # The guards.
         st_k, sid_k = pad(mira.pg, "Section 9, for the guards", "public", 9)
         c = juno.client()
-        c.get("/social/")
-        not_mine = c.post_json(f"/social/b/{sid_k}/delete", {})[0]
+        c.get("/")
+        not_mine = c.post_json(f"/b/{sid_k}/delete", {})[0]
         mc = mira.client()
-        mc.get("/social/")
-        no_token = mc.post_json(f"/social/b/{sid_k}/delete", {}, token=False)[0]
-        a_posts = mc.post_json(f"/social/b/{g_skribl}/delete", {})[0]
-        pages = {k: c.get(f"/social/b/{v}")[0] for k, v in (("unlisted", kept), ("nobody's", nobodys), ("none", "nope0000000"))}
+        mc.get("/")
+        no_token = mc.post_json(f"/b/{sid_k}/delete", {}, token=False)[0]
+        a_posts = mc.post_json(f"/b/{g_skribl}/delete", {})[0]
+        pages = {k: c.get(f"/b/{v}")[0] for k, v in (("unlisted", kept), ("nobody's", nobodys), ("none", "nope0000000"))}
         # ITS MAKER'S OWN, kept unlisted (link-only: hidden from the Gallery, the
         # eye on her Gallery tab, since Nov 14), opens for her alone, as her
         # Gallery tab shows it to her.
-        pages["unlisted, hers"] = mc.get(f"/social/b/{kept}")[0]
+        pages["unlisted, hers"] = mc.get(f"/b/{kept}")[0]
         # One by somebody not on the site has no page here, so since every card
-        # opens /social/b/<id> (section 12) it goes on to Skribl's own (a 302).
+        # opens /b/<id> (section 12) it goes on to Skribl's own (a 302).
         check("a drawing's Delete needs the page's token (403), is its author's alone (somebody else's: 404, the"
               " drawing kept), and never takes a post's drawing without the post (404); a drawing's page is a kind"
               " 404 for one kept unlisted (to anybody but its maker, whose own it is) and none, and one by somebody"
@@ -1748,17 +1748,17 @@ with sync_playwright() as p:
         worded = j.get("post") if isinstance(j, dict) else None
         st, j = make_post(juno, "", seed=302)
         bare = j.get("post") if isinstance(j, dict) else None
-        juno.pg.goto(BASE + "/social/")
+        juno.pg.goto(BASE + "/")
         st_s, shown = juno.pg.evaluate(PAD, ["Section 10, a drawing's own title", "public", 303])
         mc = mira.client()
-        mc.get(f"/social/p/{worded}")
-        commented = mc.post_json(f"/social/p/{worded}/comments", {"words": "Section 10, one comment"})[0]
-        want_page = {worded: f"/social/p/{worded}", bare: f"/social/p/{bare}"}
+        mc.get(f"/p/{worded}")
+        commented = mc.post_json(f"/p/{worded}/comments", {"words": "Section 10, one comment"})[0]
+        want_page = {worded: f"/p/{worded}", bare: f"/p/{bare}"}
         seen = {}
         for screen in ("phone", "desk"):
             for scheme in ("light", "dark"):
                 ctx, cpg = browser_as(b, mira, screen, scheme)
-                cpg.goto(BASE + "/social/")
+                cpg.goto(BASE + "/")
                 cpg.wait_for_timeout(800)
                 for key in (worded, bare, shown):
                     seen[(screen, scheme, key)] = cpg.evaluate(WAYS, key or "")
@@ -1791,7 +1791,7 @@ with sync_playwright() as p:
                 bad_open.append(f"{tag} words: {x}")
             if key == bare and w["words"] is not None:
                 bad_open.append(f"{tag}: words where there are none {w['words']}")
-            person = f"/social/@{'juno'}"
+            person = f"/@{'juno'}"
             if not (big(w["face"]) and w["face"]["href"] == person):
                 bad_person.append(f"{tag} face: {w['face']}")
             # THE NAME'S LINK IS AS WIDE AS THE NAME AND THE @HANDLE, WHICHEVER RUNS ON FURTHER (the owner, Nov
@@ -1899,7 +1899,7 @@ with sync_playwright() as p:
             ctx.add_init_script(SHARE)
 
             def home():
-                cpg.goto(BASE + "/social/")
+                cpg.goto(BASE + "/")
                 cpg.wait_for_function("() => !!window.SocialSheet && !!window.SocialWhen && document.readyState === 'complete'",
                                       timeout=15000)
                 cpg.wait_for_timeout(300)
@@ -1914,7 +1914,7 @@ with sync_playwright() as p:
 
             def landed(wait=2500):
                 try:
-                    cpg.wait_for_function("() => location.pathname !== '/social/'", timeout=wait)
+                    cpg.wait_for_function("() => location.pathname !== '/'", timeout=wait)
                 except Exception:  # noqa: BLE001 -- staying is an answer
                     pass
                 cpg.wait_for_timeout(200)
@@ -1996,7 +1996,7 @@ with sync_playwright() as p:
             except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is its rows' red
                 r["stopped"] = str(exc).splitlines()[0][:160]
             close_ctx(ctx, cpg)
-        page, people = f"/social/p/{card}", "/social/@juno"
+        page, people = f"/p/{card}", "/@juno"
         ok_open = all(r.get("ground") == ("card", page) and r.get("words", (None, None))[1] == page
                       and r.get("count", (None, None))[1] in (page, page + "#say") for r in res.values())
         # NO OPEN › (the owner's "completely remove open", Nov 19): the card's
@@ -2008,7 +2008,7 @@ with sync_playwright() as p:
               " verify_socialcomments 34 holds the box): a touch on a phone, a click on a desk",
               bool(card) and ok_open,
               f"{ {s: {k: r.get(k) for k in ('ground', 'words', 'count', 'stopped')} for s, r in res.items()} }")
-        want_drawing = (("drawing", "playing", "/social/"), ("drawing", "paused", "/social/"))
+        want_drawing = (("drawing", "playing", "/"), ("drawing", "paused", "/"))
         check("a tap on the drawing plays it and a second pauses it, and the page stays, even at its top edge under the"
               " time on a card with no words: the drawing never opens the post; phone and desk",
               bool(bare_sid) and all(r.get("drawing") == want_drawing for r in res.values()),
@@ -2039,8 +2039,8 @@ with sync_playwright() as p:
                                   and abs(v["Al's lines"]["link"] - v["Al's lines"]["handle"]) <= 0.5
                                   and v["Al's lines"]["ghost"] == [f'"@{al.handle}"', "hidden", "0px"]
                                   and all(abs(x) <= 0.5 for x in v["Al's lines"]["starts"])
-                                  and v["Al, past the name"] == ("card", f"/social/p/{short}")
-                                  and all((v[k] or (None, None))[1] == "/social/@" + al.handle
+                                  and v["Al, past the name"] == ("card", f"/p/{short}")
+                                  and all((v[k] or (None, None))[1] == "/@" + al.handle
                                           for k in ("Al, end of the handle", "Al, right of the name"))
                                   for v in als.values()), f"{als}")
         ils = {s_: {k: r.get(k) for k in ("Il's lines", "Il, end of the handle", "Il, past the name")} for s_, r in res.items()}
@@ -2050,17 +2050,17 @@ with sync_playwright() as p:
               bool(narrow) and all((v["Il's lines"] or {}).get("link") == 44 and 0 < v["Il's lines"]["name"] < 30
                                    and 0 < v["Il's lines"]["handle"] < 40
                                    and all(abs(x) <= 0.5 for x in v["Il's lines"]["starts"])
-                                   and v["Il, past the name"] == ("card", f"/social/p/{narrow}")
-                                   and (v["Il, end of the handle"] or (None, None))[1] == "/social/@" + il.handle
+                                   and v["Il, past the name"] == ("card", f"/p/{narrow}")
+                                   and (v["Il, end of the handle"] or (None, None))[1] == "/@" + il.handle
                                    for v in ils.values()), f"{ils}")
         check("⋯ and the repost do their own job and the page stays: ⋯ opens its sheet, the repost its own (Share is in"
               " the ⋯ since the reposts mock): phone and desk",
-              all(r.get("more") == (True, "/social/") and r.get("repost") == (True, "/social/") for r in res.values()),
+              all(r.get("more") == (True, "/") and r.get("repost") == (True, "/") for r in res.values()),
               f"{ {s: {k: r.get(k) for k in ('more', 'repost')} for s, r in res.items()} }")
         sel = res.get("desk", {}).get("select") or ("", None)
         check("pressing on a card's words and pulling selects them and opens nothing: a click that ends a selection is not"
               " a tap (desk)",
-              sel[0].strip() == "Section 11, a card to tap" and sel[1] == "/social/", f"{sel}")
+              sel[0].strip() == "Section 11, a card to tap" and sel[1] == "/", f"{sel}")
 
     # ------------------------------------------------------------------ 12
     # EVERY CARD OPENS ITS POST (the owner, Nov 13, from the phone: "Show me
@@ -2080,7 +2080,7 @@ with sync_playwright() as p:
     # its ground, followed to where it lands (exact: a phone's own targeting
     # moves a tap that lands near a control onto it, which is the phone's
     # doing, not the page's); and a finger's tap on the drawing, the name and
-    # the ground. Then /social/b/<id>'s three ways on, the line's controls, and
+    # the ground. Then /b/<id>'s three ways on, the line's controls, and
     # on a desk Ctrl, the middle button, a drag, a keyboard and the ⋯.
     if part(12, "every card opens its post: the tap map of Home's cards and Skribl's where a host says"):
         mira = someone(b, "mira", "Mira Okafor")
@@ -2092,7 +2092,7 @@ with sync_playwright() as p:
         st_f, jf = make_post(juno, "Section 12, a Flip shown in the gallery", gallery=True, flip=True, seed=125)
         f_post = jf.get("post") if isinstance(jf, dict) else None
         f_sid = (post_row(f_post) or (None, None))[1] if f_post else None
-        juno.pg.goto(BASE + "/social/")
+        juno.pg.goto(BASE + "/")
         st_l, lone = juno.pg.evaluate(PAD, ["Section 12, a drawing on its own", "public", 122])
         nb_ctx, nb_pg = browser_as(b, None)
         nb_pg.goto(BASE + "/skribl-pad")
@@ -2101,20 +2101,20 @@ with sync_playwright() as p:
         st_u, unlisted = nb_pg.evaluate(PAD, ["Section 12, nobody's, kept unlisted", "unlisted", 124])
         close_ctx(nb_ctx, nb_pg)
         made = bool(g_sid and f_sid and lone and nobodys and unlisted) and [st_l, st_n, st_u] == [201, 201, 201]
-        to_post, to_lone, to_skribl = f"/social/p/{g_post}", f"/social/b/{lone}", f"/s/{nobodys}"
-        to_flip = f"/social/p/{f_post}"
+        to_post, to_lone, to_skribl = f"/p/{g_post}", f"/b/{lone}", f"/s/{nobodys}"
+        to_flip = f"/p/{f_post}"
         TILE = '#skriblGallery .tile[data-id="{}"]'
         # Each card as somebody meets it: signed in (Mira) on Home; signed out
         # on Skribl's own Gallery, everybody's, the site's people's and not,
         # its section given the address the site's pages gave Skribl's cards
-        # (app.py's card_url, /social/b/__ID__) as a host's page gives it,
+        # (app.py's card_url, /b/__ID__) as a host's page gives it,
         # read by gallery.js. No page of the site holds Skribl's section any
         # more: the first visit's was the last, the Gallery's six since Nov 14
         # (section 14). The drawing on its own is a tile on its maker's
         # Gallery tab (verify_socialprofile 16); Home shows posts only.
         G12 = "Skribl's /gallery, a host's address said"
-        CARDS = [("Home", "/social/", f'.post-card[data-post="{g_post}"]', g_sid, to_post, mira),
-                 ("Home", "/social/", f'.post-card[data-post="{f_post}"]', f_sid, to_flip, mira),
+        CARDS = [("Home", "/", f'.post-card[data-post="{g_post}"]', g_sid, to_post, mira),
+                 ("Home", "/", f'.post-card[data-post="{f_post}"]', f_sid, to_flip, mira),
                  (G12, "/gallery", TILE.format(g_sid), g_sid, to_post, None),
                  (G12, "/gallery", TILE.format(f_sid), f_sid, to_flip, None),
                  (G12, "/gallery", TILE.format(lone), lone, to_lone, None),
@@ -2223,24 +2223,24 @@ with sync_playwright() as p:
               f"{ {r['label']: r.get('drawing') for r in cards12 if r.get('drawing') != ('playing', r['path'])} }")
         check("...a finger's tap on the name opens the person's page (on the card by somebody not on the site,"
               " 'Anonymous' names nobody: it is the card's ground, and opens the card)",
-              made and all(r.get("person") == ("/social/@juno" if r["want"] != to_skribl else r["want"])
+              made and all(r.get("person") == ("/@juno" if r["want"] != to_skribl else r["want"])
                            for r in cards12),
               f"{ {r['label']: r.get('person') for r in cards12} }")
         check("...and a finger's tap on the ground opens the right page, followed: a post's drawing its post"
-              " (/social/p/…), one on its own its page (/social/b/…), one by somebody not on the site Skribl's own"
+              " (/p/…), one on its own its page (/b/…), one by somebody not on the site Skribl's own"
               " page for it (/s/…); on Home in the face's column beside the row, on a Gallery card at its time",
               made and all(r.get("finger") == r["want"] for r in cards12),
               f"{ {r['label']: r.get('finger') for r in cards12 if r.get('finger') != r['want']} }")
 
-        # /social/b/<id>, WHERE EVERY GALLERY CARD ON THE SITE OPENS: a post's
+        # /b/<id>, WHERE EVERY GALLERY CARD ON THE SITE OPENS: a post's
         # drawing goes on to its post for anybody who may see the post, and is
         # as gone as the post to anybody it is hidden from (here a block), without
         # naming it; one by somebody not on the site goes to Skribl's own page
         # for it; one of theirs kept unlisted is a kind 404, as before.
         kit = someone(b, "kit", "Kit Vale")
         kc = kit.client()
-        kc.get("/social/")
-        blocked = kc.post_json("/social/@juno/block", {})[0]
+        kc.get("/")
+        blocked = kc.post_json("/@juno/block", {})[0]
 
         def where(cookies, path):
             op = urllib.request.build_opener(_NoRedirect())
@@ -2254,10 +2254,10 @@ with sync_playwright() as p:
 
         def jar(who):
             return "; ".join(f"{c['name']}={c['value']}" for c in who.ctx.cookies(BASE))
-        on = {"mira": where(jar(mira), f"/social/b/{g_sid}"), "nobody": where(None, f"/social/b/{g_sid}"),
-              "kit": where(jar(kit), f"/social/b/{g_sid}"), "theirs": where(None, f"/social/b/{nobodys}"),
-              "unlisted": where(None, f"/social/b/{unlisted}"), "lone": where(None, f"/social/b/{lone}")}
-        check("/social/b/<id> takes a post's drawing on to its post for anybody who may see it, signed in or not; to"
+        on = {"mira": where(jar(mira), f"/b/{g_sid}"), "nobody": where(None, f"/b/{g_sid}"),
+              "kit": where(jar(kit), f"/b/{g_sid}"), "theirs": where(None, f"/b/{nobodys}"),
+              "unlisted": where(None, f"/b/{unlisted}"), "lone": where(None, f"/b/{lone}")}
+        check("/b/<id> takes a post's drawing on to its post for anybody who may see it, signed in or not; to"
               " somebody the post is hidden from (a block) it is a kind 404 that names no post; one by somebody not on"
               " the site goes to Skribl's own page for it; one of theirs kept unlisted is a kind 404; one on its own"
               " is its own page",
@@ -2275,7 +2275,7 @@ with sync_playwright() as p:
         line = {}
         try:
             sel = f'.post-card[data-post="{g_post}"]'
-            ready(cpg, "/social/", sel)
+            ready(cpg, "/", sel)
             # A card's line waits until its drawing is first played (the calm
             # card, Nov 13): played and paused, it is open, as for a person.
             cpg.evaluate("(s) => SkriblInline.mount(document.querySelector(s + ' .post-art'))[0].toggle()", sel)
@@ -2296,7 +2296,7 @@ with sync_playwright() as p:
               return null; }""", sel)
             if gap:
                 cpg.mouse.click(*gap)
-            line["between"] = (bool(gap), follow(cpg, "/social/", 900),
+            line["between"] = (bool(gap), follow(cpg, "/", 900),
                                cpg.evaluate("(s) => document.querySelector(s + ' .rl-speed').getAttribute('aria-expanded')", sel))
             cpg.locator(sel + ' .rl-chips button[data-r="2"]').tap()
             cpg.wait_for_timeout(300)
@@ -2304,7 +2304,7 @@ with sync_playwright() as p:
             cpg.locator(sel + " .skribl-inline-line .skribl-inline-loop").tap()
             cpg.wait_for_timeout(300)
             line["loop"] = cpg.evaluate("(s) => document.querySelector(s + ' .skribl-inline-line .skribl-inline-loop').getAttribute('aria-pressed')", sel)
-            line["at"] = follow(cpg, "/social/", 600)
+            line["at"] = follow(cpg, "/", 600)
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
             line["stopped"] = str(exc).splitlines()[0][:160]
         close_ctx(ctx, cpg)
@@ -2312,9 +2312,9 @@ with sync_playwright() as p:
               " their taps: the speed opens its choices (a tap between two"
               " of them opens nothing and leaves them open) and takes one (2×), the loop (off to start since Nov 15)"
               " starts repeating, and the page stays",
-              made and line.get("chips") == "true" and line.get("between") == (True, "/social/", "true")
+              made and line.get("chips") == "true" and line.get("between") == (True, "/", "true")
               and line.get("speed", "").startswith("2") and line.get("loop") == "true"
-              and line.get("at") == "/social/", f"{line}")
+              and line.get("at") == "/", f"{line}")
 
         # ON A DESK: Ctrl (as ⌘ is on a Mac) and the middle button open the card
         # in a new tab and leave this page be; a drag that selects a card's words
@@ -2341,7 +2341,7 @@ with sync_playwright() as p:
 
         try:
             hsel, esel = f'.post-card[data-post="{g_post}"]', TILE.format(lone)
-            for name_, ctx_, pg_, path, sel in (("home", ctx, cpg, "/social/", hsel), ("gallery", octx, opg, "/gallery", esel)):
+            for name_, ctx_, pg_, path, sel in (("home", ctx, cpg, "/", hsel), ("gallery", octx, opg, "/gallery", esel)):
                 ready(pg_, path, sel)
                 xy = pg_.evaluate(SPOT12, [sel, "ground"])
 
@@ -2387,8 +2387,8 @@ with sync_playwright() as p:
         close_ctx(octx, opg)
         check("on a desk, Ctrl or the middle button opens the card in a new tab and this page stays: Home's card (in"
               " the face's column beside its row) and a Gallery card of Skribl's where a host says (at its time)",
-              made and all(desk.get(k) == (w, p_) for k, w, p_ in (("home ctrl", to_post, "/social/"),
-                                                                  ("home middle", to_post, "/social/"),
+              made and all(desk.get(k) == (w, p_) for k, w, p_ in (("home ctrl", to_post, "/"),
+                                                                  ("home middle", to_post, "/"),
                                                                   ("gallery ctrl", to_lone, "/gallery"),
                                                                   ("gallery middle", to_lone, "/gallery"))),
               f"{ {k: desk.get(k) for k in ('home ctrl', 'home middle', 'gallery ctrl', 'gallery middle', 'stopped')} }")
@@ -2430,7 +2430,7 @@ with sync_playwright() as p:
         check("a Gallery card's ⋯ where a host says: Open goes to the card's page in this tab (followed, a post's drawing its"
               " post), and Copy link and Share… give the card's address",
               made and menu12.get("Open") == to_post
-              and menu12.get("Copy link") == BASE + f"/social/b/{g_sid}" and menu12.get("Share") == BASE + f"/social/b/{g_sid}",
+              and menu12.get("Copy link") == BASE + f"/b/{g_sid}" and menu12.get("Share") == BASE + f"/b/{g_sid}",
               f"{menu12}")
 
         # SKRIBL'S OWN /gallery IS AS IT WAS: the site says nothing for Skribl's
@@ -2519,9 +2519,9 @@ with sync_playwright() as p:
             c = clients.get(who.handle)
             if c is None:
                 c = clients[who.handle] = who.client()
-                c.get("/social/")
+                c.get("/")
             body["thumbnail"] = card_of(*size, paper=paper)
-            st, j = c.post_json("/social/posts", {"art": True, "title": words, "payload": body} if art
+            st, j = c.post_json("/posts", {"art": True, "title": words, "payload": body} if art
                                 else {"words": words, "payload": body})
             time.sleep(0.012)
             return (j.get("post") if st == 200 and isinstance(j, dict) else None)
@@ -2546,7 +2546,7 @@ with sync_playwright() as p:
         for i in range(24):
             fill.append(share(ivy, f"{G13} filler {i:02d}", timed(2000 + i, 10 + i)))
             if i == 7:
-                ivy.pg.goto(BASE + "/social/")
+                ivy.pg.goto(BASE + "/")
                 _, d13 = ivy.pg.evaluate(PAD, [f"{G13} Ivy's drawing between posts", "public", 135])
                 time.sleep(0.012)
         p_a = share(gwen, f"{G13} lighthouse at dusk", timed(15015, 1))
@@ -2562,12 +2562,12 @@ with sync_playwright() as p:
         # Pad on its own), one she kept link-only, her face, and one by somebody
         # not on the site. Since Nov 14 the first is a tile, opening its own
         # page (the Gallery is every skribl); the other three never are.
-        gwen.pg.goto(BASE + "/social/")
+        gwen.pg.goto(BASE + "/")
         _, lone13 = gwen.pg.evaluate(PAD, [f"{G13} shown outside a post", "public", 131])
         _, kept13 = gwen.pg.evaluate(PAD, [f"{G13} kept link-only", "unlisted", 132])
         fc = gwen.client()
-        fc.get("/social/you/edit")
-        _, fj = fc.post_json("/social/you/face", {"payload": drawing(seed=133, size=(707, 707))})
+        fc.get("/you/edit")
+        _, fj = fc.post_json("/you/face", {"payload": drawing(seed=133, size=(707, 707))})
         face13 = fj.get("face") if isinstance(fj, dict) else None
         nb_ctx, nb_pg = browser_as(b, None)
         nb_pg.goto(BASE + "/skribl-pad")
@@ -2582,20 +2582,20 @@ with sync_playwright() as p:
         w_g = share(gwen, f"{G13} words with a lighthouse", timed(15015, 41), art=False)
         w_i = share(ivy, f"{G13} words under a dark sky", timed(3900000, 44, bg="#101418"), paper=DARK_PAPER, art=False)
         hc = hugo.client()
-        hc.get(f"/social/p/{p_a}")
-        _, bj = hc.post_json("/social/posts", {"words": "", "draw_back": p_a, "payload": timed(4000, 45)})
+        hc.get(f"/p/{p_a}")
+        _, bj = hc.post_json("/posts", {"words": "", "draw_back": p_a, "payload": timed(4000, 45)})
         back13 = bj.get("post") if isinstance(bj, dict) else None
         for who, post_id, like, say_ in ((quin, w_g, True, None), (hugo, w_g, True, "Lovely light"),
                                          (gwen, w_i, False, "So dark, so good"), (quin, p_a, True, None)):
             c = who.client()
-            c.get(f"/social/p/{post_id}")
+            c.get(f"/p/{post_id}")
             if like:
-                c.post_json(f"/social/p/{post_id}/like", {"liked": True})
+                c.post_json(f"/p/{post_id}/like", {"liked": True})
             if say_:
-                c.post_json(f"/social/p/{post_id}/comments", {"words": say_})
+                c.post_json(f"/p/{post_id}/comments", {"words": say_})
         qc = quin.client()
-        qc.get("/social/@galgwen")
-        followed = qc.post_json("/social/@galgwen/follow", {"following": True})[0]
+        qc.get("/@galgwen")
+        followed = qc.post_json("/@galgwen/follow", {"following": True})[0]
         # PLAYS: Gwen's 4:3 played by three this week, Hugo's by two, Ivy's dark
         # one by one this week and by five eight days ago (outside the window).
         # And Gwen's drawing shown outside a post by two this week, as many as
@@ -2625,10 +2625,10 @@ with sync_playwright() as p:
             shown outside a post by its skribl's, their drawings' skribls, page sizes, cursors)."""
             qs = "&".join(x for x in (f"show={show}", f"sort={sort}", "q=" + urllib.parse.quote(q) if q else "") if x)
             posts, sids, sizes, cursors = [], [], [], []
-            st_, j = getj(cl, "/social/explore/more?" + qs)
+            st_, j = getj(cl, "/explore/more?" + qs)
             while isinstance(j, dict):
-                pairs = re.findall(r'<a class="gal-tile" href="/social/([pb])/([^"]+)"', j.get("html", ""))
-                HREF13.update({x: f"/social/{k}/{x}" for k, x in pairs})
+                pairs = re.findall(r'<a class="gal-tile" href="/([pb])/([^"]+)"', j.get("html", ""))
+                HREF13.update({x: f"/{k}/{x}" for k, x in pairs})
                 got = [x for _, x in pairs]
                 posts += got
                 sids += re.findall(r'class="gal-plate"[^>]*><img src="[^"]*/s/([A-Za-z0-9_-]+)/poster"', j.get("html", ""))
@@ -2636,7 +2636,7 @@ with sync_playwright() as p:
                 if not j.get("next") or len(sizes) > 40:
                     break
                 cursors.append(j["next"])
-                st_, j = getj(cl, "/social/explore/more?" + qs + "&before=" + urllib.parse.quote(j["next"]))
+                st_, j = getj(cl, "/explore/more?" + qs + "&before=" + urllib.parse.quote(j["next"]))
             return posts, sids, sizes, cursors
 
         # The database's own Gallery, both kinds in one order (time, a drawing
@@ -2660,9 +2660,9 @@ with sync_playwright() as p:
         oracle = [r[0] for r in oracle_rows]
         maker13 = {r[0]: r[1] for r in oracle_rows}
         anon = Client()
-        anon.get("/social/explore")
+        anon.get("/explore")
         q_cl = quin.client()
-        q_cl.get("/social/explore")
+        q_cl.get("/explore")
         a_posts, a_sids, a_sizes, a_curs = walk(anon)
         q_posts, q_sids, q_sizes, q_curs = walk(q_cl)
         not_posts = {kept13, face13, nobody13}
@@ -2676,8 +2676,8 @@ with sync_playwright() as p:
               made13 and bool(lone13 and d13 and kept13 and face13 and nobody13 and w_g and w_i and back13)
               and a_posts == oracle and q_posts == oracle and not ({w_g, w_i, back13} & set(a_posts + q_posts))
               and all(m in oracle for m in mine13) and [x for x in oracle if x in mine13] == mine13
-              and HREF13.get(lone13) == f"/social/b/{lone13}" and HREF13.get(d13) == f"/social/b/{d13}"
-              and HREF13.get(p_a) == f"/social/p/{p_a}"
+              and HREF13.get(lone13) == f"/b/{lone13}" and HREF13.get(d13) == f"/b/{d13}"
+              and HREF13.get(p_a) == f"/p/{p_a}"
               and not (not_posts & set(a_sids)) and not (not_posts & set(q_sids)) and {lone13, d13} <= set(a_sids)
               and len(a_sids) == len(a_posts) and set(a_sids) >= {sid.get("a"), sid.get("flip"), sid.get("b")},
               f"made {made13}; signed out {len(a_posts)} of {len(oracle)} (same {a_posts == oracle}), signed in"
@@ -2810,10 +2810,10 @@ with sync_playwright() as p:
         geo, geo_s = {}, {}
         for screen in ("phone", "desk"):
             ctx, cpg = browser_as(b, quin, screen, "light")
-            cpg.goto(BASE + "/social/explore?q=" + urllib.parse.quote(G13))
+            cpg.goto(BASE + "/explore?q=" + urllib.parse.quote(G13))
             cpg.wait_for_timeout(700)
             geo[screen] = cpg.evaluate(GEO_ART, [p_a, p_flip, p_b, p_c])
-            cpg.goto(BASE + "/social/search?q=" + urllib.parse.quote(G13 + " words"))
+            cpg.goto(BASE + "/search?q=" + urllib.parse.quote(G13 + " words"))
             cpg.wait_for_timeout(700)
             geo_s[screen] = cpg.evaluate(GEO_POST, [w_g, w_i])
             close_ctx(ctx, cpg)
@@ -2825,13 +2825,13 @@ with sync_playwright() as p:
               " apart and rows 30px apart on both (the tiles of Nov 21, 20px and 22px, are Search's now), each one link"
               " to its post, the drawing's box 650 x 486",
               cols.get("phone") == (2, 18, 30) and cols.get("desk") == (3, 18, 30)
-              and all(abs(t["ratio"] - 650 / 486) <= 0.003 and t["link"].startswith("a /social/p/")
+              and all(abs(t["ratio"] - 650 / 486) <= 0.003 and t["link"].startswith("a /p/")
                       for sc in geo for t in geo[sc]["tiles"].values()) and all(len(geo[sc]["tiles"]) == 4 for sc in geo),
               f"{cols}; ratios {[t['ratio'] for t in geo.get('phone', {}).get('tiles', {}).values()]}")
         # What the player's own play button says at rest, on Home (Hugo follows
         # nobody: Everyone), for the same drawings.
         ctx, cpg = browser_as(b, hugo, "phone", "light")
-        cpg.goto(BASE + "/social/")
+        cpg.goto(BASE + "/")
         cpg.wait_for_timeout(1200)
         player_says = cpg.evaluate("""(ids) => Object.fromEntries(ids.map(id => { const c = document.querySelector('.post-card[data-post="' + id + '"]');
           const s = c && c.querySelector('.skribl-inline-play span'); return [id, s ? s.textContent.trim() : null]; }))""",
@@ -2892,7 +2892,7 @@ with sync_playwright() as p:
         # its height and centred; read off the paint, on a desk.
         cut = []
         ctx, cpg = browser_as(b, quin, "desk", "light")
-        cpg.goto(BASE + "/social/explore?q=" + urllib.parse.quote(G13))
+        cpg.goto(BASE + "/explore?q=" + urllib.parse.quote(G13))
         for key, size in ((p_a, (816, 612)), (p_b, (531, 944))):
             sel = f'.gal-tile[data-post="{key}"]'
             try:
@@ -2945,7 +2945,7 @@ with sync_playwright() as p:
         PAPER_RGB = (246, 242, 234)
         p_n = share(hugo, f"{NIGHT} a tall one in the dark", timed(4000, 7, size=(531, 944), bg="#0d0f14"),
                     size=(531, 944), paper=NIGHT_RGB)
-        hugo.pg.goto(BASE + "/social/")
+        hugo.pg.goto(BASE + "/")
         _, d_n = hugo.pg.evaluate(PAD_ON, [f"{NIGHT} shown outside a post", "#0d0f14", 531, 944, 136])
         near_ = lambda c, t: abs(c[0] - t[0]) + abs(c[1] - t[1]) + abs(c[2] - t[2]) <= 12
 
@@ -2971,14 +2971,14 @@ with sync_playwright() as p:
                 and near_(got.get("right", (0, 0, 0, 1)), NIGHT_RGB)
         grounds = {}
         ctx, cpg = browser_as(b, quin, "desk", "light")
-        cpg.goto(BASE + "/social/explore?q=" + urllib.parse.quote(NIGHT))
+        cpg.goto(BASE + "/explore?q=" + urllib.parse.quote(NIGHT))
         grounds["gallery, dark"] = bars_of(cpg, f'.gal-tile[data-post="{p_n}"]')
-        cpg.goto(BASE + "/social/explore?q=" + urllib.parse.quote(G13))
+        cpg.goto(BASE + "/explore?q=" + urllib.parse.quote(G13))
         grounds["gallery, tall paper"] = bars_of(cpg, f'.gal-tile[data-post="{p_b}"]')
         cpg.wait_for_selector(f'.gal-tile[data-post="{p_a}"]', timeout=15000)
         grounds["gallery, 4:3 paper"] = cpg.evaluate("""(s) => { const pic = document.querySelector(s + ' .gal-pic');
           return [getComputedStyle(pic).backgroundColor, pic.getAttribute('style')]; }""", f'.gal-tile[data-post="{p_a}"]')
-        cpg.goto(BASE + "/social/@galhugo/gallery")
+        cpg.goto(BASE + "/@galhugo/gallery")
         grounds["his Gallery tab, a post"] = bars_of(cpg, f'.gal-tile[data-post="{p_n}"]')
         grounds["his Gallery tab, outside a post"] = bars_of(cpg, f'.gal-tile[data-drawing="{d_n}"]')
         # (More from on a post's page wore it too, both kinds, until the Calm
@@ -3016,7 +3016,7 @@ with sync_playwright() as p:
             ctx, cpg = browser_as(b, quin, screen, "light")
             try:
                 for spot in ("drawing", "title", "artist", "corner", "between"):
-                    cpg.goto(BASE + "/social/explore?q=" + urllib.parse.quote(G13))
+                    cpg.goto(BASE + "/explore?q=" + urllib.parse.quote(G13))
                     cpg.wait_for_selector(tsel, timeout=10000)
                     xy = cpg.evaluate(SPOTS, tsel)[spot]
                     if screen == "phone":
@@ -3024,22 +3024,22 @@ with sync_playwright() as p:
                     else:
                         cpg.mouse.click(*xy)
                     try:
-                        cpg.wait_for_url(lambda u: "/social/p/" in u, timeout=5000)
+                        cpg.wait_for_url(lambda u: "/p/" in u, timeout=5000)
                     except Exception:  # noqa: BLE001 -- staying is the row's red
                         pass
                     taps[(screen, spot)] = urllib.parse.urlsplit(cpg.url).path
-                cpg.goto(BASE + "/social/explore?q=" + urllib.parse.quote(G13))
+                cpg.goto(BASE + "/explore?q=" + urllib.parse.quote(G13))
                 cpg.wait_for_selector(tsel, timeout=10000)
                 tmaps[screen] = (cpg.evaluate(TAPMAP, [tsel, 4]) or {}).get("keys")
                 if screen == "desk":
-                    cpg.goto(BASE + "/social/explore?q=" + urllib.parse.quote(G13))
+                    cpg.goto(BASE + "/explore?q=" + urllib.parse.quote(G13))
                     cpg.wait_for_selector(tsel, timeout=10000)
                     cpg.focus("[data-gal-q]")
                     cpg.keyboard.press("Tab")
                     focus = cpg.evaluate("() => { const a = document.activeElement; return a ? [a.className, a.getAttribute('href')] : null; }")
                     cpg.keyboard.press("Enter")
                     try:
-                        cpg.wait_for_url(lambda u: "/social/p/" in u or "/social/b/" in u, timeout=5000)
+                        cpg.wait_for_url(lambda u: "/p/" in u or "/b/" in u, timeout=5000)
                     except Exception:  # noqa: BLE001 -- staying is the row's red
                         pass
                     taps[("desk", "keyboard")] = (focus, urllib.parse.urlsplit(cpg.url).path)
@@ -3050,12 +3050,12 @@ with sync_playwright() as p:
         check("a tap anywhere on art's tile opens its post: a touch on a phone and a click on a desk, on the drawing, its"
               " title, its artist's line, a corner and the room between the drawing and the title; every 4px of the tile"
               " is its one link; and from the search box Tab reaches the first tile and Enter opens it",
-              all(taps.get((s, k)) == f"/social/p/{p_a}" for s in ("phone", "desk")
+              all(taps.get((s, k)) == f"/p/{p_a}" for s in ("phone", "desk")
                   for k in ("drawing", "title", "artist", "corner", "between"))
               and all(m and set(m) == {"own|a.gal-tile"} for m in tmaps.values()) and len(tmaps) == 2
               and taps.get(("desk", "keyboard")) == (["gal-tile", HREF13.get(first_tile[0])],
                                                      HREF13.get(first_tile[0])) if first_tile else False,
-              f"taps { {f'{s} {k}': v for (s, k), v in taps.items() if v != f'/social/p/{p_a}'} }; maps {tmaps}")
+              f"taps { {f'{s} {k}': v for (s, k), v in taps.items() if v != f'/p/{p_a}'} }; maps {tmaps}")
 
         # THE PILL: a tap on Following, read on every frame (light and dark, and
         # under Reduce Motion): the tint glides and starts before the tiles
@@ -3100,7 +3100,7 @@ with sync_playwright() as p:
             tag = scheme + (" reduced" if reduced else "")
             ctx, cpg = browser_as(b, quin, "phone", scheme, reduced=reduced)
             try:
-                cpg.goto(BASE + "/social/explore")
+                cpg.goto(BASE + "/explore")
                 cpg.wait_for_selector("[data-gal-pick][data-pill]", timeout=10000)
                 cpg.wait_for_timeout(400)
                 cpg.evaluate(GFRAMES, [1500])
@@ -3151,7 +3151,7 @@ def keep(conn, cursor, statement, params, context, executemany):
     if statement.lstrip().upper().startswith("SELECT") and ("FROM social_posts" in statement or "skribl_shared" in statement):
         seen.append((statement, params))
 out = {}
-with app.test_request_context("/social/explore"):
+with app.test_request_context("/explore"):
     for sort in ("new", "hot"):
         seen.clear()
         event.listen(db.engine, "before_cursor_execute", keep)
@@ -3191,7 +3191,7 @@ print("PLAN " + json.dumps(out))
         for screen in ("phone", "desk"):
             for scheme in ("light", "dark"):
                 ctx, cpg = browser_as(b, quin, screen, scheme, reduced=True)
-                cpg.goto(BASE + "/social/explore?q=" + urllib.parse.quote(G13))
+                cpg.goto(BASE + "/explore?q=" + urllib.parse.quote(G13))
                 cpg.wait_for_timeout(700)
                 seen13[(screen, scheme)] = cpg.evaluate(READ, "main")
                 dsel = f'.gal-tile[data-post="{p_c}"]'
@@ -3228,7 +3228,7 @@ print("PLAN " + json.dumps(out))
     # ------------------------------------------------------------------ 14
     # THE FIRST VISIT, B (the owner's "Your picks", Nov 14): Home signed out
     # keeps its welcome; under "Fresh from everyone" the six newest tiles of
-    # the Gallery of everyone, as /social/explore shows them signed out, then
+    # the Gallery of everyone, as /explore shows them signed out, then
     # "See the whole Gallery ›" (the small violet words, 44px) to it: where
     # Skribl's own Gallery section was, every public skribl, drawings by
     # people not on the site among them. Oda shares eight posts; then, newer
@@ -3240,19 +3240,19 @@ print("PLAN " + json.dumps(out))
         F14 = "fv" + secrets.token_hex(3)
         oda = someone(b, "fvoda", "Oda Wren")
         oc = oda.client()
-        oc.get("/social/")
+        oc.get("/")
         made14 = []
         for i in range(8):
             # Art (since step 3 the Gallery is art: the map, part three).
-            st_, j_ = oc.post_json("/social/posts", {"art": True, "title": f"{F14} post {i}", "payload": drawing(seed=140 + i)})
+            st_, j_ = oc.post_json("/posts", {"art": True, "title": f"{F14} post {i}", "payload": drawing(seed=140 + i)})
             made14.append(j_.get("post") if st_ == 200 and isinstance(j_, dict) else None)
             time.sleep(0.012)
-        oda.pg.goto(BASE + "/social/")
+        oda.pg.goto(BASE + "/")
         _, lone14 = oda.pg.evaluate(PAD, [f"{F14} shown outside a post", "public", 141])
         _, kept14 = oda.pg.evaluate(PAD, [f"{F14} kept link-only", "unlisted", 142])
         fc14 = oda.client()
-        fc14.get("/social/you/edit")
-        _, fj14 = fc14.post_json("/social/you/face", {"payload": drawing(seed=143, size=(707, 707))})
+        fc14.get("/you/edit")
+        _, fj14 = fc14.post_json("/you/face", {"payload": drawing(seed=143, size=(707, 707))})
         face14 = fj14.get("face") if isinstance(fj14, dict) else None
         nb_ctx, nb_pg = browser_as(b, None)
         nb_pg.goto(BASE + "/skribl-pad")
@@ -3281,14 +3281,14 @@ print("PLAN " + json.dumps(out))
         firsts = {}
         for screen in ("phone", "desk"):
             ctx, cpg = browser_as(b, None, screen, "light")
-            cpg.goto(BASE + "/social/")
+            cpg.goto(BASE + "/")
             cpg.wait_for_timeout(700)
             firsts[screen] = cpg.evaluate(FV)
             close_ctx(ctx, cpg)
         anon14 = Client()
-        st_e, text_e = anon14._req("GET", "/social/explore/more?show=everyone&sort=new")
+        st_e, text_e = anon14._req("GET", "/explore/more?show=everyone&sort=new")
         try:
-            explore6 = [x for _, x in re.findall(r'<a class="gal-tile" href="/social/([pb])/([^"]+)"',
+            explore6 = [x for _, x in re.findall(r'<a class="gal-tile" href="/([pb])/([^"]+)"',
                                                   json.loads(text_e).get("html", ""))][:6]
         except ValueError:
             explore6 = []
@@ -3309,7 +3309,7 @@ print("PLAN " + json.dumps(out))
         shown14 = {re.sub(r"^.*/s/([A-Za-z0-9_-]+)/poster.*$", r"\1", x or "") for v in firsts.values() for x in v.get("srcs", [])}
         want14 = [lone14] + list(reversed(made14))[:5]
         check("THE FIRST VISIT keeps its welcome (Blooby's card, Make a drawing), and under \"Fresh from everyone\" the six"
-              " newest tiles of the Gallery of everyone: the first six /social/explore shows signed out, read against the"
+              " newest tiles of the Gallery of everyone: the first six /explore shows signed out, read against the"
               " database itself, phone and desk; six at most though more are shared",
               made_ok and all(v.get("welcome") and v.get("heading") == "Fresh from everyone" and v.get("inOrder")
                               and v.get("tiles") == explore6 == oracle14 for v in firsts.values())
@@ -3319,7 +3319,7 @@ print("PLAN " + json.dumps(out))
         check("...art (since step 3), the drawing Oda showed outside a post among it, the newest, a tile opening its own"
               " page; never one kept link-only, a face, or one by somebody not on the site, though each is newer than the"
               " six; and nothing of Skribl's own Gallery section on the page",
-              made_ok and all(v.get("drawings") == [f"/social/b/{lone14}"] and not v.get("skribls") for v in firsts.values())
+              made_ok and all(v.get("drawings") == [f"/b/{lone14}"] and not v.get("skribls") for v in firsts.values())
               and not ((not14 - {lone14}) & shown14) and lone14 in shown14 and len(shown14) == 6,
               f"tiles of drawings outside a post {[v.get('drawings') for v in firsts.values()]}; Skribl's section"
               f" {[v.get('skribls') for v in firsts.values()]}; never-shown ones shown {sorted((not14 - {lone14}) & shown14)}")
@@ -3328,7 +3328,7 @@ print("PLAN " + json.dumps(out))
         for screen in ("phone", "desk"):
             ctx, cpg = browser_as(b, None, screen, "light")
             try:
-                cpg.goto(BASE + "/social/")
+                cpg.goto(BASE + "/")
                 cpg.locator(".fresh-more a").scroll_into_view_if_needed(timeout=5000)
                 with cpg.expect_navigation(timeout=15000):
                     if screen == "phone":
@@ -3342,16 +3342,16 @@ print("PLAN " + json.dumps(out))
             close_ctx(ctx, cpg)
         check("...then \"See the whole Gallery ›\" (the › hidden from a screen reader), in the small violet words"
               " (--accent-ink, 600, 16px), centred, 44px tall, a tap on a phone and a click on a desk landing on the Gallery",
-              lk14.get("words") == "See the whole Gallery" and lk14.get("hidden") == "›" and lk14.get("href") == "/social/explore"
+              lk14.get("words") == "See the whole Gallery" and lk14.get("hidden") == "›" and lk14.get("href") == "/explore"
               and lk14.get("ink") == lk14.get("accent") and lk14.get("weight") == "600" and lk14.get("size") == 16
               and lk14.get("h", 0) >= 44 and abs(lk14.get("mid", 99)) <= 1
-              and all(v == ("/social/explore", "Gallery") for v in went.values()) and len(went) == 2,
+              and all(v == ("/explore", "Gallery") for v in went.values()) and len(went) == 2,
               f"{lk14}; landed {went}")
         seen14 = {}
         for screen in ("phone", "desk"):
             for scheme in ("light", "dark"):
                 ctx, cpg = browser_as(b, None, screen, scheme, reduced=True)
-                cpg.goto(BASE + "/social/")
+                cpg.goto(BASE + "/")
                 cpg.wait_for_timeout(700)
                 got = {"read": 0, "low": [], "small": [], "lowest": 99}
                 for at in ("h2.sec", ".fresh .gal-tile:nth-of-type(3)", ".fresh-more a"):
@@ -3435,17 +3435,17 @@ print("PLAN " + json.dumps(out))
                     "canvasSize": {"cssWidth": size[0], "cssHeight": size[1]},
                     "frames": [dict({"strokes": pts, "strokeGroups": [30], "background": {"color": bg}}, **page)]}
         c15 = sol.client()
-        c15.get("/social/")
+        c15.get("/")
 
         def share15(words, body):
             # Art, titled with `words` (since step 3 the Gallery is art: the map, part three).
-            st_, j_ = c15.post_json("/social/posts", {"art": True, "title": words, "payload": body})
+            st_, j_ = c15.post_json("/posts", {"art": True, "title": words, "payload": body})
             time.sleep(0.012)
             return j_.get("post") if st_ == 200 and isinstance(j_, dict) else None
         TALL = (531, 944)
         p_four = share15(f"{T15} on paper", dict(body15((816, 612), "#f6f2ea", 1), thumbnail=card15(816, 612, paper_marks)))
         p_plain = share15(f"{T15} plain, in the dark", dict(body15(TALL, "#0d0f14", 2), thumbnail=card15(*TALL, plain_lines)))
-        sol.pg.goto(BASE + "/social/")
+        sol.pg.goto(BASE + "/")
         _, d_snap = sol.pg.evaluate("""async (body) => {
           await fetch('/api/skribls?limit=1', { credentials: 'same-origin' });
           const tok = (document.cookie.match(/(?:^|; )skribl_csrf=([^;]+)/) || [])[1] || '';
@@ -3529,9 +3529,9 @@ print("PLAN " + json.dumps(out))
         GROUND15 = {"photo": DARK15, "snap": PAPER15, "plain": DARK15}
         read15 = {}
         for screen in ("phone", "desk"):
-            for where, who, path, sels in (("the Gallery", noa, "/social/explore?q=" + urllib.parse.quote(T15), TILE),
-                                           ("Sol's Gallery tab", noa, "/social/@fillsol/gallery", TILE),
-                                           ("the first visit", None, "/social/", TILE)):
+            for where, who, path, sels in (("the Gallery", noa, "/explore?q=" + urllib.parse.quote(T15), TILE),
+                                           ("Sol's Gallery tab", noa, "/@fillsol/gallery", TILE),
+                                           ("the first visit", None, "/", TILE)):
                 ctx, cpg = browser_as(b, who, screen, "light")
                 cpg.goto(BASE + path)
                 cpg.wait_for_timeout(600)
@@ -3576,10 +3576,10 @@ print("PLAN " + json.dumps(out))
         top15 = {}
         for screen in ("phone", "desk"):
             for scheme in ("light", "dark"):
-                for where, who, path, root in (("the Gallery", noa, "/social/explore?q=" + urllib.parse.quote(T15), "[data-gal-grid]"),
-                                               ("Sol's Gallery tab", noa, "/social/@fillsol/gallery", "[data-prof-list]"),
-                                               ("her own Gallery tab", sol, "/social/@fillsol/gallery", "[data-prof-list]"),
-                                               ("the first visit", None, "/social/", "[data-fresh]")):
+                for where, who, path, root in (("the Gallery", noa, "/explore?q=" + urllib.parse.quote(T15), "[data-gal-grid]"),
+                                               ("Sol's Gallery tab", noa, "/@fillsol/gallery", "[data-prof-list]"),
+                                               ("her own Gallery tab", sol, "/@fillsol/gallery", "[data-prof-list]"),
+                                               ("the first visit", None, "/", "[data-fresh]")):
                     ctx, cpg = browser_as(b, who, screen, scheme)
                     cpg.goto(BASE + path)
                     cpg.wait_for_timeout(600)
@@ -3619,7 +3619,7 @@ print("PLAN " + json.dumps(out))
         for screen in ("phone", "desk"):
             for scheme in ("light", "dark"):
                 ctx, cpg = browser_as(b, sol, screen, scheme)
-                cpg.goto(BASE + "/social/@fillsol/gallery")
+                cpg.goto(BASE + "/@fillsol/gallery")
                 sel = TILE["photo"]
                 try:
                     cpg.locator(sel).scroll_into_view_if_needed(timeout=5000)
@@ -3644,7 +3644,7 @@ print("PLAN " + json.dumps(out))
         # on a picture reads hidden as every other does; read off the paint
         # beside the plate, then shown again.
         ctx, cpg = browser_as(b, sol, "phone", "light")
-        cpg.goto(BASE + "/social/@fillsol/gallery")
+        cpg.goto(BASE + "/@fillsol/gallery")
         cpg.wait_for_timeout(600)
         sel, cellsel = TILE["photo"], f'.gal-cell:has({TILE["photo"]})'
         fade15 = {"shown": sides(cpg, sel)}
@@ -3690,15 +3690,15 @@ print("PLAN " + json.dumps(out))
             _, jb = make_post(ben, "Ben's, for the ⋯ sheets", seed=162)
             mine16, theirs16 = ja.get("post"), jb.get("post")
             bc = ben.client()
-            bc.get(f"/social/p/{mine16}")
-            stc, jc = bc.post_json(f"/social/p/{mine16}/comments", {"words": "Ben says hello"})
+            bc.get(f"/p/{mine16}")
+            stc, jc = bc.post_json(f"/p/{mine16}/comments", {"words": "Ben says hello"})
             # (name, page, what opens it, its wrap's id, a menu sheet?, a phone's alone?)
-            SHEETS16 = (("the ☰", "/social/", ("[data-site-menu]",), "siteMenu", True, True),
-                        ("your post's ⋯", f"/social/p/{mine16}", (".post-page .post-row [data-post-menu]",), "postSheet", True, False),
-                        ("their post's ⋯", f"/social/p/{theirs16}", (".post-page .post-row [data-post-menu]",), "postSheet", True, False),
-                        ("a comment's ⋯", f"/social/p/{mine16}", (".cm:not([data-mine]) [data-cm-menu]",), "commentSheet", True, False),
-                        ("a person's ⋯", "/social/@ben", ("[data-person-menu]",), "personSheet", True, False),
-                        ("Report's reasons", f"/social/p/{theirs16}",
+            SHEETS16 = (("the ☰", "/", ("[data-site-menu]",), "siteMenu", True, True),
+                        ("your post's ⋯", f"/p/{mine16}", (".post-page .post-row [data-post-menu]",), "postSheet", True, False),
+                        ("their post's ⋯", f"/p/{theirs16}", (".post-page .post-row [data-post-menu]",), "postSheet", True, False),
+                        ("a comment's ⋯", f"/p/{mine16}", (".cm:not([data-mine]) [data-cm-menu]",), "commentSheet", True, False),
+                        ("a person's ⋯", "/@ben", ("[data-person-menu]",), "personSheet", True, False),
+                        ("Report's reasons", f"/p/{theirs16}",
                          (".post-page .post-row [data-post-menu]", "#postSheet [data-act=report]"), "reportSheet", False, False))
             # Your own post that can be drawn back on has a card between the two since Her say (Nov 20): "Who can
             # draw back", Settings' pill in it (verify_socialdrawback 12 holds what it does).
@@ -3861,7 +3861,7 @@ print("PLAN " + json.dumps(out))
             px3 = []
             ctx, cpg = browser_as(b, ana, "phone", "dark", reduced=True, scale=3)
             try:
-                open16(cpg, "/social/", ("[data-site-menu]",), "siteMenu")
+                open16(cpg, "/", ("[data-site-menu]",), "siteMenu")
                 got3 = cpg.evaluate(ONECARD, "#siteMenu .make-sheet")
                 px3 = [r_["line"]["px"] if isinstance(r_["line"], dict) else r_["line"]
                        for L in (got3 or {}).get("lists", []) for r_ in L["rows"][1:]]
@@ -3906,7 +3906,7 @@ print("PLAN " + json.dumps(out))
                 ctx, cpg = browser_as(b, ana, screen_, "light")
                 try:
                     cpg.set_viewport_size(vp)
-                    open16(cpg, f"/social/p/{mine16}", (".post-page .post-row [data-post-menu]",), "postSheet")
+                    open16(cpg, f"/p/{mine16}", (".post-page .post-row [data-post-menu]",), "postSheet")
                     first = cpg.evaluate(TALL16, "#postSheet .make-sheet")
                     if screen_ == "desk":
                         cpg.mouse.move(vp["width"] / 2, vp["height"] / 2)
@@ -3992,8 +3992,8 @@ print("PLAN " + json.dumps(out))
             # Art of its own on the Gallery's wall, and a post of its own for Search's tiles (since step 3 the
             # Gallery is art, and a post's tile is Search's), so the section reads both when it runs alone.
             ec17 = ed.client()
-            ec17.get("/social/")
-            st17, _ = ec17.post_json("/social/posts", {"art": True, "title": "Edges, one screen pixel.", "payload": drawing(seed=170)})
+            ec17.get("/")
+            st17, _ = ec17.post_json("/posts", {"art": True, "title": "Edges, one screen pixel.", "payload": drawing(seed=170)})
             st17w, _ = make_post(ed, "Edges in Search, one screen pixel.", gallery=True)
             edges, lift, wall_lift = {}, None, None
             for scheme in ("light", "dark"):
@@ -4001,13 +4001,13 @@ print("PLAN " + json.dumps(out))
                 # A POST IN A FEED IS A SHEET since the owner's "The sheets look right" (Nov 28): no card round it
                 # (section 25). The card the site still draws (--card, its ring --card-edge, its lift --card-drop)
                 # is read where a post's card on Home was: Settings' first panel, Theme.
-                for path, sels in (("/social/you", [".theme-panel"]), ("/social/explore", [".gal-find input", ".fo-seg", ".gal-pic"]),
-                                   ("/social/search?q=" + urllib.parse.quote("Edges in Search"), [".gal-pic"])):
+                for path, sels in (("/you", [".theme-panel"]), ("/explore", [".gal-find input", ".fo-seg", ".gal-pic"]),
+                                   ("/search?q=" + urllib.parse.quote("Edges in Search"), [".gal-pic"])):
                     pg.goto(BASE + path)
                     pg.wait_for_timeout(900)
                     im = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
                     for sel in sels:
-                        key = ("search " if path.startswith("/social/search") else "") + sel
+                        key = ("search " if path.startswith("/search") else "") + sel
                         r = pg.evaluate(BOX, sel)
                         if not r:
                             edges[f"{scheme} {key}"] = None
@@ -4021,7 +4021,7 @@ print("PLAN " + json.dumps(out))
                                 lift = _shade(pg, im, sel, r, 0.5, "var(--card-line)")
                             else:
                                 wall_lift = _shade(pg, im, sel, r, 0.5, "var(--card-line)")
-                    if path == "/social/explore":
+                    if path == "/explore":
                         r = pg.evaluate(BOX, "nav.nav")
                         x6, y = 6, round(r[1] * 3)
                         page, inside = im.getpixel((x6, y - 9)), im.getpixel((x6, y + 12))
@@ -4090,13 +4090,13 @@ print("PLAN " + json.dumps(out))
             stc17, j17 = make_post(ed, "A drawing's edge, one screen pixel.", seed=17, card=True)
             pid17 = j17.get("post") if isinstance(j17, dict) else None
             ec = ed.client()
-            ec.get(f"/social/p/{pid17}")
-            stcm, _ = ec.post_json(f"/social/p/{pid17}/comments", {"words": "Drawn back.", "payload": drawing(seed=21)})
+            ec.get(f"/p/{pid17}")
+            stcm, _ = ec.post_json(f"/p/{pid17}/comments", {"words": "Drawn back.", "payload": drawing(seed=21)})
             art, lifts = {}, {}
             for scheme in ("light", "dark"):
                 ctx, pg = browser_as(b, ed, screen="phone", scheme=scheme, scale=3)
-                for path, sels in (("/social/", [".post-card .post-art .skribl-inline"]),
-                                   (f"/social/p/{pid17}", [".post-page .post-art .skribl-inline", ".cm-art .skribl-inline"])):
+                for path, sels in (("/", [".post-card .post-art .skribl-inline"]),
+                                   (f"/p/{pid17}", [".post-page .post-art .skribl-inline", ".cm-art .skribl-inline"])):
                     pg.goto(BASE + path)
                     pg.wait_for_timeout(900)
                     for sel in sels:
@@ -4129,7 +4129,7 @@ print("PLAN " + json.dumps(out))
                             got = f"{got} and {mech}"
                         art[f"{scheme} {sel}"] = got
                         # The lift: what its shadow paints under it, past its ring.
-                        where = "a comment's" if ".cm-art" in sel else "on a sheet" if path == "/social/" else "on the page"
+                        where = "a comment's" if ".cm-art" in sel else "on a sheet" if path == "/" else "on the page"
                         lifts[f"{scheme} {where}"] = _shade(pg, im, sel, r, 0.3, "var(--draw-edge)")
                         hide.evaluate("s => s.remove()")
                 close_ctx(ctx, pg)
@@ -4158,7 +4158,7 @@ print("PLAN " + json.dumps(out))
             per = {}
             for dpr in DENS:
                 ctx, pg = browser_as(b, ed, screen="phone", scheme="light", scale=dpr)
-                for path in ("/social/", "/skribl-pad", "/gallery", "/library"):
+                for path in ("/", "/skribl-pad", "/gallery", "/library"):
                     pg.goto(BASE + path)
                     pg.wait_for_timeout(350)
                     h = pg.evaluate(HAIR)
@@ -4172,7 +4172,7 @@ print("PLAN " + json.dumps(out))
             for dpr in (1.25, 1.5, 1.75, 2.625, 2.75):
                 for scheme in ("light", "dark"):
                     ctx, pg = browser_as(b, ed, screen="phone", scheme=scheme, scale=dpr)
-                    pg.goto(BASE + "/social/you")
+                    pg.goto(BASE + "/you")
                     pg.wait_for_timeout(900)
                     im = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
                     r = pg.evaluate(BOX, ".theme-panel")
@@ -4211,11 +4211,11 @@ print("PLAN " + json.dumps(out))
             st18, j18 = make_post(fs, "A slow snail, full screen.", seed=18, card=True)
             pid18 = j18.get("post") if isinstance(j18, dict) else None
             c18 = fs.client()
-            c18.get(f"/social/p/{pid18}")
-            stc, _ = c18.post_json(f"/social/p/{pid18}/comments", {"words": "And an answer, drawn.", "payload": drawing(seed=19)})
+            c18.get(f"/p/{pid18}")
+            stc, _ = c18.post_json(f"/p/{pid18}/comments", {"words": "And an answer, drawn.", "payload": drawing(seed=19)})
             ctx, pg = browser_as(b, fs)
             ctx.add_init_script(NO_FS)
-            pg.goto(BASE + f"/social/p/{pid18}")
+            pg.goto(BASE + f"/p/{pid18}")
             pg.wait_for_function("() => { const b = document.querySelector('.post-page [data-skribl-inline]'); return !!(b && b._skriblInline && b._skriblInline.state().loaded); }", timeout=20000)
             pg.wait_for_timeout(500)
             BTN = """(s) => { const b = document.querySelector(s); if (!b) return null; const r = b.getBoundingClientRect();
@@ -4440,7 +4440,7 @@ print("PLAN " + json.dumps(out))
             # and time, and the next post's drawing. Played first, as a card's
             # line waits for that; then its full-screen button.
             card18 = f'article.post-card[data-post="{pid18}"]'
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             pg.wait_for_function("(s) => { const b = document.querySelector(s + ' [data-skribl-inline]'); return !!(b && b._skriblInline); }",
                                  arg=card18, timeout=20000)
             pg.evaluate("(s) => document.querySelector(s + ' [data-skribl-inline]').scrollIntoView({ block: 'center' })", card18)
@@ -4551,7 +4551,7 @@ print("PLAN " + json.dumps(out))
             # at the call itself), so the focus is the editor's.
             ctx, pg = browser_as(b, fs, "desk")
             desk = {}
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             pg.wait_for_function("(s) => { const b = document.querySelector(s + ' [data-skribl-inline]'); return !!(b && b._skriblInline); }",
                                  arg=card18, timeout=20000)
             pg.evaluate("(s) => document.querySelector(s + ' [data-skribl-inline]').scrollIntoView({ block: 'center' })", card18)
@@ -4600,8 +4600,8 @@ print("PLAN " + json.dumps(out))
             make_art(wo, "A drawing to stand beside it.", seed=19, card=True)
             ctx, pg = browser_as(b, wo)
             sent = []
-            pg.on("request", lambda r: sent.append(r.url) if r.method == "POST" and r.url.endswith("/social/posts") else None)
-            pg.goto(BASE + "/social/explore")
+            pg.on("request", lambda r: sent.append(r.url) if r.method == "POST" and r.url.endswith("/posts") else None)
+            pg.goto(BASE + "/explore")
             pg.wait_for_timeout(700)
             pg.locator("nav.nav .tab-make").first.tap(force=True)
             pg.wait_for_timeout(700)
@@ -4615,19 +4615,19 @@ print("PLAN " + json.dumps(out))
                 pass
             pg.wait_for_timeout(700)
             at = pg.url
-            pid = at.split("#")[0].rstrip("/").split("/")[-1] if "/social/p/" in at else None
+            pid = at.split("#")[0].rstrip("/").split("/")[-1] if "/p/" in at else None
             page = pg.evaluate("""() => ({ words: ((document.querySelector('.post-page .post-words') || {}).textContent || '').trim(),
                 art: !!document.querySelector('.post-page .post-art, .post-page [data-skribl-inline]'),
                 comments: !!document.querySelector('#comments') })""")
             row = db("select skribl_id, is_quote, words from social_posts where public_id = ?", (pid,)) if pid else []
-            pg.goto(BASE + "/social/@wordy")
+            pg.goto(BASE + "/@wordy")
             pg.wait_for_timeout(900)
             card = pg.evaluate("""(pid) => { const c = document.querySelector('.post-card[data-post="' + pid + '"]'); if (!c) return null;
                 const d = [...document.querySelectorAll('.post-card')].find(x => x !== c && x.querySelector('.post-art'));
                 return { words: ((c.querySelector('.post-words') || {}).textContent || '').trim(), art: !!c.querySelector('.post-art, [data-skribl-inline]'),
                          row: !!c.querySelector('.post-row'), h: Math.round(c.getBoundingClientRect().height),
                          drawn: d ? Math.round(d.getBoundingClientRect().height) : null }; }""", pid)
-            pg.goto(BASE + "/social/explore")
+            pg.goto(BASE + "/explore")
             pg.wait_for_timeout(900)
             tiles = pg.evaluate("""(pid) => ({ n: document.querySelectorAll('.gal-tile').length,
                 it: [...document.querySelectorAll('.gal-tile')].some(t => (t.getAttribute('href') || '').includes('/p/' + pid)) })""", pid)
@@ -4685,22 +4685,22 @@ print("PLAN " + json.dumps(out))
             faces20, rooms20 = {}, {}
             for scheme in ("light", "dark"):
                 ctx, pg = browser_as(b, op, "phone", scheme)
-                pg.goto(BASE + "/social/")
+                pg.goto(BASE + "/")
                 pg.wait_for_timeout(700)
                 faces20[f"card {scheme}"] = pg.evaluate(FACE20, f'.post-card[data-post="{p20}"] .post-face > .face-ring')
-                pg.goto(BASE + f"/social/p/{p20}")
+                pg.goto(BASE + f"/p/{p20}")
                 pg.wait_for_timeout(700)
                 faces20[f"page {scheme}"] = pg.evaluate(FACE20, ".post-page .post-head .post-face > .face-ring")
-                pg.goto(BASE + "/social/explore")
+                pg.goto(BASE + "/explore")
                 pg.wait_for_timeout(700)
                 rooms20[f"phone {scheme}"] = pg.evaluate(ROOM20)
                 # A post's tile is Search's since step 3 (the Gallery is art, and art's tile has no face).
-                pg.goto(BASE + "/social/search?q=" + urllib.parse.quote("Section 20, no face"))
+                pg.goto(BASE + "/search?q=" + urllib.parse.quote("Section 20, no face"))
                 pg.wait_for_timeout(700)
                 faces20[f"tile {scheme}"] = pg.evaluate(FACE20, f'.gal-tile[data-post="{p20}"] .gal-by .face-ring')
                 close_ctx(ctx, pg)
             ctx, pg = browser_as(b, op, "desk", "light")
-            pg.goto(BASE + "/social/explore")
+            pg.goto(BASE + "/explore")
             pg.wait_for_timeout(700)
             rooms20["desk light"] = pg.evaluate(ROOM20)
             close_ctx(ctx, pg)
@@ -4758,7 +4758,7 @@ print("PLAN " + json.dumps(out))
                 page_.goto(BASE + start)
                 page_.wait_for_load_state("load")
                 page_.wait_for_timeout(500)
-                link = page_.locator(f'a[href^="/social/p/{p21}"]').locator("visible=true").first
+                link = page_.locator(f'a[href^="/p/{p21}"]').locator("visible=true").first
                 link.scroll_into_view_if_needed(timeout=8000)
                 with page_.expect_navigation(timeout=15000):
                     link.click()
@@ -4767,57 +4767,57 @@ print("PLAN " + json.dumps(out))
                 return at(page_)
 
             came, back = {}, {}
-            for name, start in (("the Gallery", "/social/explore"), ("her profile", "/social/@wrenb"), ("Home", "/social/")):
+            for name, start in (("the Gallery", "/explore"), ("her profile", "/@wrenb"), ("Home", "/")):
                 came[name] = into_post(pg, start)
                 back[name] = arrow(pg)
             check("a post's arrow goes where you were: opened from the Gallery it brings you back to the Gallery, from a"
                   " profile to the profile, from Home to Home (it went to Home whatever you had come from)",
-                  bool(p21) and all(v == f"/social/p/{p21}" for v in came.values())
-                  and back == {"the Gallery": "/social/explore", "her profile": "/social/@wrenb", "Home": "/social/"},
+                  bool(p21) and all(v == f"/p/{p21}" for v in came.values())
+                  and back == {"the Gallery": "/explore", "her profile": "/@wrenb", "Home": "/"},
                   f"opened {came}; the arrow then {back}")
             # Activity's arrow: opened by the bell from the Gallery, back on the Gallery.
-            pg.goto(BASE + "/social/explore")
+            pg.goto(BASE + "/explore")
             pg.wait_for_load_state("load")
             pg.wait_for_timeout(400)
             with pg.expect_navigation(timeout=15000):
-                pg.locator('body > .top a[href$="/social/activity"]').first.click()
+                pg.locator('body > .top a[href$="/activity"]').first.click()
             pg.wait_for_load_state("load")
             act_at = at(pg)
             act_back = arrow(pg)
             check("Activity's arrow the same: opened by the bell on the Gallery, it brings you back to the Gallery",
-                  act_at == "/social/activity" and act_back == "/social/explore", f"at {act_at}; the arrow then {act_back}")
+                  act_at == "/activity" and act_back == "/explore", f"at {act_at}; the arrow then {act_back}")
             # OPENED FROM ANYWHERE ELSE, THE ARROW'S OWN ADDRESS: cold; a new tab opened from this site (the page
             # you came from is this site's, but there is nothing behind you to go back to); and from another site
             # (a page behind you, and it is not ours: the arrow never leads out of the site).
-            pg.goto(BASE + f"/social/p/{p21}")
+            pg.goto(BASE + f"/p/{p21}")
             pg.wait_for_load_state("load")
             names = pg.evaluate("() => ({ says: document.querySelector('a.top-back').getAttribute('aria-label'),"
                                 " box: (r => [Math.round(r.width), Math.round(r.height)])(document.querySelector('a.top-back').getBoundingClientRect()) })")
             cold = arrow(pg)
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             pg.wait_for_load_state("load")
             with ctx.expect_page(timeout=15000) as pop:
-                pg.evaluate("(u) => { window.open(u); }", f"/social/p/{p21}")
+                pg.evaluate("(u) => { window.open(u); }", f"/p/{p21}")
             tab = pop.value
             tab.wait_for_load_state("load")
             tab.wait_for_timeout(300)
             tab_from = tab.evaluate("() => [document.referrer.replace(location.origin, ''), history.length]")
             new_tab = arrow(tab)
             tab.close()
-            pg.goto("data:text/html," + urllib.parse.quote(f'<a id="x" href="{BASE}/social/p/{p21}">a link somebody sent</a>'))
+            pg.goto("data:text/html," + urllib.parse.quote(f'<a id="x" href="{BASE}/p/{p21}">a link somebody sent</a>'))
             with pg.expect_navigation(timeout=15000):
                 pg.click("#x")
             pg.wait_for_load_state("load")
             sent_from = pg.evaluate("() => [document.referrer, history.length]")
             sent = arrow(pg)
-            pg.goto(BASE + "/social/activity")
+            pg.goto(BASE + "/activity")
             pg.wait_for_load_state("load")
             names["activity"] = pg.evaluate("() => document.querySelector('a.top-back').getAttribute('aria-label')")
             close_ctx(ctx, pg)
             check("opened from anywhere else it is the arrow's own address, Home: a post opened cold; one opened in a new"
                   " tab from this site, with nothing behind it to go back to; and one come to from another site, which"
                   " the arrow never leads back out to",
-                  cold == "/social/" and new_tab == "/social/" and tab_from == ["/social/", 1] and sent == "/social/"
+                  cold == "/" and new_tab == "/" and tab_from == ["/", 1] and sent == "/"
                   and sent_from[0] == "" and sent_from[1] >= 2,
                   f"cold {cold}; a new tab (came from {tab_from}) {new_tab}; from another site (came from {sent_from}) {sent}")
             check("the arrow says \"Back\" on a post and on Activity (it said \"Back to Home\"), and is 44px to press",
@@ -4844,17 +4844,17 @@ print("PLAN " + json.dumps(out))
 
             # SEE ALL, the people alone, the Gallery's and Search's (Nov 22, owed from part two: it kept the ☰ and the
             # bell, and a phone's Home Screen app had no way back from it): "People" beside the arrow.
-            inner = {"Settings": "/social/you", "Edit profile": "/social/you/edit", "Delete account": "/social/you/delete", "How it works": "/social/how",
-                     "Community rules": "/social/rules", "Privacy": "/social/privacy", "Terms": "/social/terms", "@kitm": "/social/@kitm",
-                     "the Gallery's See all": "/social/explore?q=kit&who=people", "Search's See all": "/social/search?q=kit&who=people"}
+            inner = {"Settings": "/you", "Edit profile": "/you/edit", "Delete account": "/you/delete", "How it works": "/how",
+                     "Community rules": "/rules", "Privacy": "/privacy", "Terms": "/terms", "@kitm": "/@kitm",
+                     "the Gallery's See all": "/explore?q=kit&who=people", "Search's See all": "/search?q=kit&who=people"}
             titles = {"the Gallery's See all": "People", "Search's See all": "People"}
             tops = {name: top_of(pg, path) for name, path in inner.items()}
-            roots = {name: top_of(pg, path) for name, path in (("Home", "/social/"), ("the Gallery", "/social/explore"), ("Search", "/social/search"),
-                                                                  ("your own profile", "/social/@wrenb"))}
-            post_top = top_of(pg, f"/social/p/{p21}")
-            homes = {"Settings": "/social/@wrenb", "Edit profile": "/social/@wrenb", "Delete account": "/social/you", "How it works": "/social/",
-                     "Community rules": "/social/", "Privacy": "/social/", "Terms": "/social/", "@kitm": "/social/",
-                     "the Gallery's See all": "/social/explore?q=kit", "Search's See all": "/social/search?q=kit"}
+            roots = {name: top_of(pg, path) for name, path in (("Home", "/"), ("the Gallery", "/explore"), ("Search", "/search"),
+                                                                  ("your own profile", "/@wrenb"))}
+            post_top = top_of(pg, f"/p/{p21}")
+            homes = {"Settings": "/@wrenb", "Edit profile": "/@wrenb", "Delete account": "/you", "How it works": "/",
+                     "Community rules": "/", "Privacy": "/", "Terms": "/", "@kitm": "/",
+                     "the Gallery's See all": "/explore?q=kit", "Search's See all": "/search?q=kit"}
             # the heading the top has taken the place of is not shown on a phone; Delete account's is the question the
             # page asks, and a profile's is the person's name, so those two stay
             stays = {"Delete account": "Delete your account?", "@kitm": "Kit Moreau"}
@@ -4874,28 +4874,28 @@ print("PLAN " + json.dumps(out))
                   f" roots {json.dumps({k: v['arrow'] for k, v in roots.items()})}")
             # WHERE THEY GO: where you were; opened cold, the screen each belongs to.
             went = {}
-            pg.goto(BASE + "/social/@wrenb")
+            pg.goto(BASE + "/@wrenb")
             pg.wait_for_load_state("load")
             with pg.expect_navigation(timeout=15000):
-                pg.locator('a[href$="/social/you/edit"]').locator("visible=true").first.click()
+                pg.locator('a[href$="/you/edit"]').locator("visible=true").first.click()
             pg.wait_for_load_state("load")
             went["Edit profile, from your profile"] = arrow(pg)
             with pg.expect_navigation(timeout=15000):
-                pg.locator('body > .top a[href$="/social/you"]').first.click()
+                pg.locator('body > .top a[href$="/you"]').first.click()
             pg.wait_for_load_state("load")
             with pg.expect_navigation(timeout=15000):
-                pg.locator('a[href$="/social/you/delete"]').locator("visible=true").first.click()
+                pg.locator('a[href$="/you/delete"]').locator("visible=true").first.click()
             pg.wait_for_load_state("load")
             went["Delete account, from Settings"] = arrow(pg)
             went["Settings, from your profile"] = arrow(pg)
-            pg.goto(BASE + f"/social/p/{p21}")
+            pg.goto(BASE + f"/p/{p21}")
             pg.wait_for_load_state("load")
-            pg.evaluate("(u) => { location.href = u; }", "/social/@kitm")
-            pg.wait_for_function("() => location.pathname === '/social/@kitm'", timeout=15000)
+            pg.evaluate("(u) => { location.href = u; }", "/@kitm")
+            pg.wait_for_function("() => location.pathname === '/@kitm'", timeout=15000)
             pg.wait_for_load_state("load")
             went["a profile, from a post"] = arrow(pg)
-            for name, path in (("Edit profile, cold", "/social/you/edit"), ("Delete account, cold", "/social/you/delete"), ("Settings, cold", "/social/you"),
-                               ("a profile, cold", "/social/@kitm"), ("How it works, cold", "/social/how")):
+            for name, path in (("Edit profile, cold", "/you/edit"), ("Delete account, cold", "/you/delete"), ("Settings, cold", "/you"),
+                               ("a profile, cold", "/@kitm"), ("How it works, cold", "/how")):
                 tab = ctx.new_page()
                 tab.goto(BASE + path)
                 tab.wait_for_load_state("load")
@@ -4903,8 +4903,8 @@ print("PLAN " + json.dumps(out))
                 tab.close()
             # See all's arrow: back to the search it came from, its words there; opened cold, that search's address.
             went_all = {}
-            for name, start, path in (("the Gallery's See all, from its search", "/social/explore?q=kit", "/social/explore?q=kit&who=people"),
-                                      ("Search's See all, from its search", "/social/search?q=kit", "/social/search?q=kit&who=people")):
+            for name, start, path in (("the Gallery's See all, from its search", "/explore?q=kit", "/explore?q=kit&who=people"),
+                                      ("Search's See all, from its search", "/search?q=kit", "/search?q=kit&who=people")):
                 pg.goto(BASE + start)
                 pg.wait_for_load_state("load")
                 pg.evaluate("(u) => { location.href = u; }", path)
@@ -4912,7 +4912,7 @@ print("PLAN " + json.dumps(out))
                 pg.wait_for_load_state("load")
                 arrow(pg)
                 went_all[name] = pg.evaluate("() => [location.pathname + location.search, (document.querySelector('[data-gal-q]') || {}).value]")
-            for name, path in (("the Gallery's See all, cold", "/social/explore?q=kit&who=people"), ("Search's See all, cold", "/social/search?q=kit&who=people")):
+            for name, path in (("the Gallery's See all, cold", "/explore?q=kit&who=people"), ("Search's See all, cold", "/search?q=kit&who=people")):
                 tab = ctx.new_page()
                 tab.goto(BASE + path)
                 tab.wait_for_load_state("load")
@@ -4924,35 +4924,35 @@ print("PLAN " + json.dumps(out))
                   " opened from Settings back to Settings, Settings opened by your profile's gear back to your profile, a"
                   " profile opened from a post back to the post; opened cold, to the screen it belongs to (Edit profile"
                   " and Settings to your profile, Delete account to Settings, a profile and How it works to Home)",
-                  went == {"Edit profile, from your profile": "/social/@wrenb", "Delete account, from Settings": "/social/you",
-                           "Settings, from your profile": "/social/@wrenb", "a profile, from a post": f"/social/p/{p21}",
-                           "Edit profile, cold": "/social/@wrenb", "Delete account, cold": "/social/you",
-                           "Settings, cold": "/social/@wrenb", "a profile, cold": "/social/", "How it works, cold": "/social/"},
+                  went == {"Edit profile, from your profile": "/@wrenb", "Delete account, from Settings": "/you",
+                           "Settings, from your profile": "/@wrenb", "a profile, from a post": f"/p/{p21}",
+                           "Edit profile, cold": "/@wrenb", "Delete account, cold": "/you",
+                           "Settings, cold": "/@wrenb", "a profile, cold": "/", "How it works, cold": "/"},
                   json.dumps(went))
             check("...and See all, the Gallery's and Search's, goes back to the search it came from, its words still in the"
                   " box; opened cold, to that search's own address",
-                  went_all == {"the Gallery's See all, from its search": ["/social/explore?q=kit", "kit"],
-                               "Search's See all, from its search": ["/social/search?q=kit", "kit"],
-                               "the Gallery's See all, cold": ["/social/explore?q=kit", "kit"],
-                               "Search's See all, cold": ["/social/search?q=kit", "kit"]},
+                  went_all == {"the Gallery's See all, from its search": ["/explore?q=kit", "kit"],
+                               "Search's See all, from its search": ["/search?q=kit", "kit"],
+                               "the Gallery's See all, cold": ["/explore?q=kit", "kit"],
+                               "Search's See all, cold": ["/search?q=kit", "kit"]},
                   json.dumps(went_all))
             # A DOOR SCREEN keeps the mark in the middle and has the arrow at the top's start; A DESK shows no arrow
             # anywhere (it has no top bar, and the browser has Back) and shows the headings.
             nctx, npg = browser_as(b, None)
-            door = top_of(npg, "/social/signin")
-            out_how = top_of(npg, "/social/how")
+            door = top_of(npg, "/signin")
+            out_how = top_of(npg, "/how")
             close_ctx(nctx, npg)
             dctx, dpg = browser_as(b, wren, "desk")
-            desk = {name: top_of(dpg, path) for name, path in (("Settings", "/social/you"), ("How it works", "/social/how"), ("@kitm", "/social/@kitm"),
-                                                                 ("See all", "/social/search?q=kit&who=people"))}
+            desk = {name: top_of(dpg, path) for name, path in (("Settings", "/you"), ("How it works", "/how"), ("@kitm", "/@kitm"),
+                                                                 ("See all", "/search?q=kit&who=people"))}
             close_ctx(dctx, dpg)
             nd, ndp = browser_as(b, None, "desk")
-            desk["Sign in"] = top_of(ndp, "/social/signin")
+            desk["Sign in"] = top_of(ndp, "/signin")
             close_ctx(nd, ndp)
             check("a door screen (Sign in) has the arrow at the same place with the mark still in the middle, and How it"
                   " works keeps its arrow and its name before you sign in; on a desk no arrow shows anywhere and the"
                   " headings do (Settings, How it works, a profile, See all, Sign in)",
-                  door["arrow"] == post_top["arrow"] and door["mark"] and door["to"] == "/social/" and door["h1shows"]
+                  door["arrow"] == post_top["arrow"] and door["mark"] and door["to"] == "/" and door["h1shows"]
                   and out_how["arrow"] == post_top["arrow"] and out_how["title"] == "How it works"
                   and all(v["arrow"] is None and v["h1shows"] for v in desk.values()),
                   f"Sign in {[door['arrow'], door['mark'], door['to']]}; signed out, How it works {[out_how['arrow'], out_how['title']]};"
@@ -4997,11 +4997,11 @@ print("PLAN " + json.dumps(out))
             marks = {}
             for scheme in ("light", "dark"):
                 mctx, mpg = browser_as(b, None, "phone", scheme, scale=2)
-                for name, path in (("Sign in", "/social/signin"), ("Join", "/social/join"), ("a link to add a passkey", "/social/recover")):
+                for name, path in (("Sign in", "/signin"), ("Join", "/join"), ("a link to add a passkey", "/recover")):
                     marks[f"{name}, {scheme}"] = mark_of(mpg, path)
                 close_ctx(mctx, mpg)
             mctx, mpg = browser_as(b, None, "desk", "light", scale=2)
-            desk_mark = mark_of(mpg, "/social/signin")
+            desk_mark = mark_of(mpg, "/signin")
             close_ctx(mctx, mpg)
             check("on a phone the mark's INK is in the middle of the screen on every door screen (Sign in, Join, a link to"
                   " add a passkey; light and dark), within a pixel, over a heading that is; on a desk it starts where the"
@@ -5020,7 +5020,7 @@ print("PLAN " + json.dumps(out))
             for who21, tag21 in ((wren, "signed in"), (None, "signed out")):
                 for scheme in ("light", "dark"):
                     hctx, hpg = browser_as(b, who21, "phone", scheme, scale=2)
-                    for name21, path21 in (("Home", "/social/"), ("the Gallery", "/social/explore"), ("Search", "/social/search")):
+                    for name21, path21 in (("Home", "/"), ("the Gallery", "/explore"), ("Search", "/search")):
                         got21 = mark_of(hpg, path21)
                         got21["sides"] = hpg.evaluate(SIDES21)
                         homes[f"{name21}, {tag21}, {scheme}"] = got21
@@ -5058,9 +5058,9 @@ print("PLAN " + json.dumps(out))
             for who21, tag21 in ((None, "signed out"), (wren, "signed in")):
                 for screen21 in ("phone", "desk"):
                     lctx, lpg = browser_as(b, who21, screen21)
-                    for name21, path21 in (("never one", "/social/no-such-page"), ("a level deeper", "/social/no/such/page"),
-                                           ("a slash too many", "/social/explore/"),
-                                           ("a form's own address", f"/social/@{wren.handle}/follow")):
+                    for name21, path21 in (("never one", "/no-such-page"), ("a level deeper", "/no/such/page"),
+                                           ("a slash too many", "/explore/"),
+                                           ("a form's own address", f"/@{wren.handle}/follow")):
                         resp21 = lpg.goto(BASE + path21)
                         lpg.wait_for_load_state("load")
                         got21 = lpg.evaluate(LOST21)
@@ -5075,9 +5075,9 @@ print("PLAN " + json.dumps(out))
                     lost[f"its way home, {tag21}, {screen21}"] = {"at": home21}
                     close_ctx(lctx, lpg)
             bad_lost = {k: v for k, v in lost.items() if not (
-                v.get("at") == "/social/" if k.startswith("its way home") else
+                v.get("at") == "/" if k.startswith("its way home") else
                 (v.get("status") == 404 and v.get("card") and v["title"] == "That page isn’t here" and "Blooby" in v["words"]
-                 and v["home"] == "/social/" and v["homePainted"] and v["tall"] >= 44 and v["icon"] and v["nav"]
+                 and v["home"] == "/" and v["homePainted"] and v["tall"] >= 44 and v["icon"] and v["nav"]
                  and v["lit"] == 0 and v["wide"] <= 0))}
             check("a wrong address is a kind page with a way out, where it was a bare \"Not Found\": an address that was"
                   " never one, one a level deeper, a real page's with a slash too many and a form's own address, gone to"
@@ -5089,18 +5089,32 @@ print("PLAN " + json.dumps(out))
             # And the route that catches a wrong address takes nothing from a right one: the site's root without its
             # slash still goes to it, and a real page still answers.
             rq21 = wren.ctx.request
-            asks21 = {"a fetch": rq21.get(BASE + "/social/no-such-page", max_redirects=0),
-                      "a fetch for JSON": rq21.get(BASE + "/social/no-such-page", headers={"Accept": "application/json"}, max_redirects=0),
-                      "a POST": rq21.post(BASE + "/social/no-such-page", form={"a": "b"}, headers={"Origin": BASE}, max_redirects=0),
-                      "a DELETE": rq21.delete(BASE + "/social/no-such-page", headers={"Origin": BASE}, max_redirects=0),
+            asks21 = {"a fetch": rq21.get(BASE + "/no-such-page", max_redirects=0),
+                      "a fetch for JSON": rq21.get(BASE + "/no-such-page", headers={"Accept": "application/json"}, max_redirects=0),
+                      "a POST": rq21.post(BASE + "/no-such-page", form={"a": "b"}, headers={"Origin": BASE}, max_redirects=0),
+                      "a DELETE": rq21.delete(BASE + "/no-such-page", headers={"Origin": BASE}, max_redirects=0),
                       # more than the site reads from a form (64 KiB): a wrong address reads nothing, so it is
                       # still the 404 it was, never "too large"
-                      "a POST of 100 KiB": rq21.post(BASE + "/social/no-such-page", data="x" * 102400, max_redirects=0,
+                      "a POST of 100 KiB": rq21.post(BASE + "/no-such-page", data="x" * 102400, max_redirects=0,
                                                      headers={"Origin": BASE, "Content-Type": "text/plain"}),
                       "a sheet that is not there": rq21.get(BASE + "/social/static/no-such.css", headers={"Accept": "text/css,*/*;q=0.1"}, max_redirects=0)}
             # "BEFORE" IS THE APP'S OWN 404, which is what a wrong address under the site was: the same words and the
-            # same headers as an address outside the site still gets (all but the date and the length).
-            app21 = rq21.get(BASE + "/zz-no-such-surface", max_redirects=0)
+            # same headers as one that is not the site's still gets (all but the date and the length). The site is at
+            # the top since Dec 21, so what is not its own is the app's: a file its static folder has not got.
+            app21 = rq21.get(BASE + "/static/zz-no-such-file", max_redirects=0)
+            # AND WHAT IS SOMEBODY ELSE'S HERE, asked with a verb they have not got, says so as it always did (405,
+            # and which it takes): the site answers a wrong address on every verb, and must not answer for them.
+            theirs21 = {f"{m21} {p21}": (r21.status, sorted(x.strip() for x in (r21.headers.get("allow") or "").split(",") if x.strip()),
+                                         "nonce-" in r21.headers.get("content-security-policy", ""))
+                        for m21, p21 in (("POST", "/skribl-pad"), ("POST", "/api/skribls/AAAAAAAAAAA"), ("GET", "/api/skribls/AAAAAAAAAAA/report"),
+                                         ("DELETE", "/healthz"))
+                        for r21 in (rq21.fetch(BASE + p21, method=m21, max_redirects=0, headers={"Origin": BASE}),)}
+            check("an address of Skribl's or the app's asked with a verb it has not got still says 405 and which it takes,"
+                  " never the site's wrong address",
+                  theirs21 == {"POST /skribl-pad": (405, ["GET", "HEAD", "OPTIONS"], False),
+                               "POST /api/skribls/AAAAAAAAAAA": (405, ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "PUT"], False),
+                               "GET /api/skribls/AAAAAAAAAAA/report": (405, ["OPTIONS", "POST"], False),
+                               "DELETE /healthz": (405, ["GET", "HEAD", "OPTIONS"], False)}, str(theirs21))
 
             def heads21(r):
                 return {k: v for k, v in r.headers.items() if k not in ("date", "set-cookie", "content-length")}
@@ -5108,15 +5122,15 @@ print("PLAN " + json.dumps(out))
                           "as the app's": k != "a fetch" or (r.text() == app21.text() and heads21(r) == heads21(app21)),
                           "differs": sorted(h for h in set(heads21(r)) | set(heads21(app21)) if heads21(r).get(h) != heads21(app21).get(h)) if k == "a fetch" else []}
                       for k, r in asks21.items()}
-            root21 = rq21.get(BASE + "/social", max_redirects=0)
-            real21 = rq21.get(BASE + "/social/explore", headers={"Accept": "text/html"}, max_redirects=0)
+            root21 = rq21.get(BASE + "/social", max_redirects=0)        # Home's address before, without its slash
+            real21 = rq21.get(BASE + "/explore", headers={"Accept": "text/html"}, max_redirects=0)
             check("...and what is not a person going there reads what it read before: a script's fetch, a fetch for JSON, a"
                   " POST, a DELETE, a POST of 100 KiB and a stylesheet that is not there each get the bare 404, with no"
                   " card and none of the page's headers (a fetch's, word for word and header for header what an address"
-                  " outside the site gets); the site's root without its slash still goes to it, and a real page still"
-                  " answers",
+                  " of the app's that is not there gets); Home's old address, without its slash too, still goes to it,"
+                  " and a real page still answers",
                   all(v["status"] == 404 and not v["card"] and not v["nonce"] and v["as the app's"] for v in bare21.values())
-                  and app21.status == 404 and root21.status in (301, 308) and root21.headers.get("location", "").endswith("/social/")
+                  and app21.status == 404 and root21.status == 302 and root21.headers.get("location") == "/"
                   and real21.status == 200 and "si-card" not in real21.text(),
                   f"{json.dumps(bare21)}; the root {root21.status} {root21.headers.get('location')}; a real page {real21.status}")
         except Exception as exc:  # noqa: BLE001
@@ -5142,7 +5156,7 @@ print("PLAN " + json.dumps(out))
             # A POST'S TILE IS SEARCH'S since step 3 (the map, part three): a profile's Gallery and the Gallery are
             # art on the wall, no tile behind it (verify_socialart 8). The tiles of Nov 21 are read where they are:
             # Search's grid, and Make's "Use one you made".
-            SEARCH22 = "/social/search?q=" + urllib.parse.quote("Section 22, tile")
+            SEARCH22 = "/search?q=" + urllib.parse.quote("Section 22, tile")
             ids22 = [j.get("post") for st, j in made22 if st == 200 and isinstance(j, dict)]
             # somebody else, with three drawings shared outside a post: what Make's "Use one you made" lists under
             # Drawings (and somebody to look at Sol's profile, whose grid is then tiles alone, with no eyes)
@@ -5289,7 +5303,7 @@ print("PLAN " + json.dumps(out))
                 seen22[scheme + ", somebody else's"] = tiles(pg, ".gal-grid[data-gal-grid]")
                 if scheme == "light":
                     # Make's "Use one you made": the same grid on a sheet's paper, its tile the paper's own step.
-                    pg.goto(BASE + "/social/")
+                    pg.goto(BASE + "/")
                     pg.wait_for_load_state("load")
                     pg.click("nav.nav .tab-make")
                     pg.wait_for_timeout(700)
@@ -5359,8 +5373,8 @@ print("PLAN " + json.dumps(out))
             dpg.wait_for_timeout(900)
             d5 = tiles(dpg, ".gal-grid[data-gal-grid]")
             c22 = sol.client()
-            c22.get("/social/")
-            gone22 = c22.post_json(f"/social/p/{ids22[0]}/delete", {})[0] if ids22 else None
+            c22.get("/")
+            gone22 = c22.post_json(f"/p/{ids22[0]}/delete", {})[0] if ids22 else None
             dpg.goto(BASE + SEARCH22)
             dpg.wait_for_load_state("load")
             dpg.wait_for_timeout(900)
@@ -5438,9 +5452,9 @@ print("PLAN " + json.dumps(out))
             art23 = [make_art(cris, f"Section 23, art {i}", seed=235 + i) for i in range(3)]
             ids23 = [j.get("post") for st, j in made23 if st == 200 and isinstance(j, dict)]
             oc23 = odo.client()
-            oc23.get("/social/")
-            said23 = [oc23.post_json(f"/social/p/{ids23[0]}/comments", {"words": "Section 23, a comment"})[0],
-                      oc23.post_json(f"/social/p/{ids23[0]}/comments", {"words": "Section 23, drawn", "payload": drawing(seed=239)})[0]]
+            oc23.get("/")
+            said23 = [oc23.post_json(f"/p/{ids23[0]}/comments", {"words": "Section 23, a comment"})[0],
+                      oc23.post_json(f"/p/{ids23[0]}/comments", {"words": "Section 23, drawn", "payload": drawing(seed=239)})[0]]
             # A shadow's layers as the browser resolved them: [{ inset, x, y, blur, spread, a }] (a: its colour's alpha).
             LAYERS23 = """const layers23 = v => { if (!v || v === 'none') return []; const parts = []; let depth = 0, cur = '';
                 for (const ch of v) { if (ch === '(') depth++; if (ch === ')') depth--; if (ch === ',' && !depth) { parts.push(cur); cur = ''; } else cur += ch; }
@@ -5500,10 +5514,10 @@ print("PLAN " + json.dumps(out))
                     # under it a moment, once, with the toast's one shadow (below, the sheet's things that float);
                     # this person has seen it, as everybody has after that first moment.
                     cctx.add_init_script("try { localStorage.setItem('blooby.tvTip', '1'); } catch (e) {}")
-                    for name, path in (("Home", "/social/?show=everyone"), ("a post", f"/social/p/{ids23[0]}"), ("the Gallery", "/social/explore"),
-                                       ("your profile", "/social/@crisv/gallery"), ("Settings", "/social/you"),
+                    for name, path in (("Home", "/?show=everyone"), ("a post", f"/p/{ids23[0]}"), ("the Gallery", "/explore"),
+                                       ("your profile", "/@crisv/gallery"), ("Settings", "/you"),
                                        # A POST'S TILE IS SEARCH'S since step 3 (the Gallery and a profile's are the wall).
-                                       ("Search", "/social/search?q=" + urllib.parse.quote("Section 23, post"))):
+                                       ("Search", "/search?q=" + urllib.parse.quote("Section 23, post"))):
                         cpg.goto(BASE + path)
                         cpg.wait_for_load_state("load")
                         cpg.wait_for_timeout(900)
@@ -5535,13 +5549,13 @@ print("PLAN " + json.dumps(out))
                         if screen == "phone" and name == "Settings":
                             heights[scheme]["a card"] = cpg.evaluate(OF23, ".panel")     # a card the site still draws
                     if screen == "phone":
-                        cpg.goto(BASE + "/social/?show=everyone")
+                        cpg.goto(BASE + "/?show=everyone")
                         cpg.wait_for_load_state("load")
                         cpg.wait_for_timeout(600)
                         cpg.evaluate("() => window.SocialToast && window.SocialToast.rise('Section 23', { plain: true })")
                         cpg.wait_for_timeout(700)
                         floats[scheme] = {"a toast": cpg.evaluate(OF23, ".mu-toast")}
-                        cpg.goto(BASE + "/social/?show=everyone")
+                        cpg.goto(BASE + "/?show=everyone")
                         cpg.wait_for_load_state("load")
                         cpg.wait_for_timeout(600)
                         cpg.locator("nav.nav .tab-make").tap()
@@ -5625,11 +5639,11 @@ print("PLAN " + json.dumps(out))
             st24, j24 = make_post(colm, "Section 24, a drawing in the column", seed=24, card=True)
             pd24 = j24.get("post") if st24 == 200 and isinstance(j24, dict) else None
             cc = cora.client()
-            cc.get(f"/social/p/{pd24}")
-            rst24, _ = cc.post_json(f"/social/p/{pd24}/repost", {"reposted": True})
-            qst24, qj24 = cc.post_json("/social/posts", {"words": "Section 24, a quote in the column", "quote": pd24})
+            cc.get(f"/p/{pd24}")
+            rst24, _ = cc.post_json(f"/p/{pd24}/repost", {"reposted": True})
+            qst24, qj24 = cc.post_json("/posts", {"words": "Section 24, a quote in the column", "quote": pd24})
             qd24 = qj24.get("post") if qst24 == 200 and isinstance(qj24, dict) else None
-            fst24, _ = cc.post_json("/social/@colm/follow", {"following": True})    # Home opens on Following
+            fst24, _ = cc.post_json("/@colm/follow", {"following": True})    # Home opens on Following
             COLS = r"""(sel) => { const c = document.querySelector(sel); if (!c) return null;
               const ink = e => { if (!e) return null; const r = document.createRange(); r.selectNodeContents(e);
                                  const b = r.getBoundingClientRect(); return b.width ? Math.round(b.left * 100) / 100 : null; };
@@ -5650,11 +5664,11 @@ print("PLAN " + json.dumps(out))
             cols24, page24 = {}, {}
             for screen in ("phone", "desk"):
                 ctx, pg = browser_as(b, cora, screen=screen)
-                pg.goto(BASE + "/social/")
+                pg.goto(BASE + "/")
                 pg.wait_for_timeout(900)
                 cols24[(screen, "repost")] = pg.evaluate(COLS, f'.post-card[data-post="{pd24}"]')
                 cols24[(screen, "quote")] = pg.evaluate(COLS, f'.post-card[data-post="{qd24}"]')
-                pg.goto(BASE + f"/social/p/{pd24}")
+                pg.goto(BASE + f"/p/{pd24}")
                 pg.wait_for_timeout(900)
                 page24[screen] = pg.evaluate(r"""() => { const p = document.querySelector('.post-page'); if (!p) return null;
                   const ink = e => { if (!e) return null; const r = document.createRange(); r.selectNodeContents(e);
@@ -5743,14 +5757,14 @@ print("PLAN " + json.dumps(out))
                 for scheme in ("light", "dark"):
                     tag = f"{screen} {scheme}"
                     ctx, pg = browser_as(b, sv, screen=screen, scheme=scheme, scale=3 if screen == "phone" else 2)
-                    pg.goto(BASE + "/social/")
+                    pg.goto(BASE + "/")
                     pg.wait_for_timeout(900)
                     sh = pg.evaluate(SHEET, ids25)
                     sheet25[tag] = sh
                     if sh:
                         ink = rgb3(sh["line"])
                         paint25[tag] = [line_paint(pg, sh["cards"][i - 1]["box"], sh["cards"][i]["box"], ink) for i in (1, 2)]
-                    pg.goto(BASE + f"/social/p/{ids25[0]}")
+                    pg.goto(BASE + f"/p/{ids25[0]}")
                     pg.wait_for_timeout(900)
                     page25[tag] = pg.evaluate("() => { const e = document.querySelector('.post-page .post-art .skribl-inline'); return e ? getComputedStyle(e).boxShadow : null; }")
                     close_ctx(ctx, pg)
@@ -5801,10 +5815,10 @@ print("PLAN " + json.dumps(out))
             LBL = "(sel) => { const e = document.querySelector(sel); return e ? e.getAttribute('aria-label') : null; }"
             seen26 = {}
             for pid in (pd, pf):
-                pg.goto(BASE + f"/social/p/{pid}")
+                pg.goto(BASE + f"/p/{pid}")
                 pg.wait_for_timeout(700)
                 seen26[("page", pid)] = pg.evaluate(LBL, ".post-page .post-art .skribl-inline")
-            pg.goto(BASE + "/social/?show=everyone")
+            pg.goto(BASE + "/?show=everyone")
             pg.wait_for_timeout(900)
             for pid in (pd, pf):
                 seen26[("home", pid)] = pg.evaluate(LBL, f'.post-card[data-post="{pid}"] .post-art .skribl-inline')
@@ -5832,7 +5846,7 @@ print("PLAN " + json.dumps(out))
             wat = someone(b, "watcher", "Wat Cher")
             wa = someone(b, "watcha", "Ada Watch")
             c27 = wa.client()
-            c27.get("/social/")
+            c27.get("/")
 
             def timed(n, step, seed):
                 """A drawing that plays n points `step` ms apart, one stroke (no pause to skip)."""
@@ -5840,39 +5854,39 @@ print("PLAN " + json.dumps(out))
                 for i, pt in enumerate(body["frames"][0]["strokes"]):
                     pt["t"] = i * step
                 return body
-            st_w, jw = c27.post_json("/social/posts", {"words": "Section 27, words then a drawing", "payload": timed(160, 50, 271)})
-            st_a, ja = c27.post_json("/social/posts", {"words": "Section 27, words alone"})
+            st_w, jw = c27.post_json("/posts", {"words": "Section 27, words then a drawing", "payload": timed(160, 50, 271)})
+            st_a, ja = c27.post_json("/posts", {"words": "Section 27, words alone"})
             alone = (ja or {}).get("post")
             # 75 seconds of playing, no speed picked: Fit.
-            st_l, jl = c27.post_json("/social/posts", {"words": "Section 27, a long one", "payload": timed(1500, 50, 272)})
-            st_n, jn = c27.post_json("/social/posts", {"words": "Section 27, the newest", "payload": timed(200, 50, 273)})
+            st_l, jl = c27.post_json("/posts", {"words": "Section 27, a long one", "payload": timed(1500, 50, 272)})
+            st_n, jn = c27.post_json("/posts", {"words": "Section 27, the newest", "payload": timed(200, 50, 273)})
             newest, longp, first = (jn or {}).get("post"), (jl or {}).get("post"), (jw or {}).get("post")
             # Signed out: Home.
             anon = urllib.request.build_opener(_NoRedirect)
             try:
-                anon.open(BASE + "/social/flows", timeout=20)
+                anon.open(BASE + "/bloobtoob", timeout=20)
                 out_st = 200
             except urllib.error.HTTPError as e:
                 out_st, out_to = e.code, e.headers.get("Location", "")
             ctx, pg = browser_as(b, wat)
             global stage27
-            pg.goto(BASE + "/social/?show=everyone")
+            pg.goto(BASE + "/?show=everyone")
             pg.wait_for_timeout(700)
             # THE WAY IN, AT THE TOP (the owner's "All yes", Dec 19, to the top-bar mock): the TV beside the ☰ on Home
             # and the Gallery, named for the feed (it was a chip in Home's row and by the Gallery's title, Nov 28 on).
             TVW = ("() => { const a = document.querySelector('header.top .top-tv');"
                    " return a ? [a.getAttribute('href'), a.getAttribute('aria-label'), document.querySelectorAll('.wt-go').length] : null; }")
             home_go, home_word, home_chips = pg.evaluate(TVW) or (None, None, None)
-            pg.goto(BASE + "/social/explore")
+            pg.goto(BASE + "/explore")
             pg.wait_for_timeout(500)
             gal_go, gal_word, gal_chips = pg.evaluate(TVW) or (None, None, None)
             old_st, old_to = None, ""
             try:
-                urllib.request.build_opener(_NoRedirect).open(BASE + "/social/watch?show=everyone&start=abc", timeout=20)
+                urllib.request.build_opener(_NoRedirect).open(BASE + "/watch?show=everyone&start=abc", timeout=20)
                 old_st = 200
             except urllib.error.HTTPError as e:
                 old_st, old_to = e.code, e.headers.get("Location", "")
-            pg.goto(BASE + "/social/flows?show=everyone")
+            pg.goto(BASE + "/bloobtoob?show=everyone")
             pg.wait_for_timeout(1500)
             named = pg.evaluate("() => ({ title: document.title, h1: (document.querySelector('h1') || {}).textContent || null,"
                                 " pill: (document.querySelector('.wt-pill') || {getAttribute: () => null}).getAttribute('aria-label') })")
@@ -5927,7 +5941,7 @@ print("PLAN " + json.dumps(out))
                 pass
             stage27 = ("opened", pg.url)
             opened = pg.url.replace(BASE, "")
-            if "/social/p/" in opened:
+            if "/p/" in opened:
                 pg.go_back()
                 pg.wait_for_timeout(1500)
             stage27 = ("back", pg.url)
@@ -5957,7 +5971,7 @@ print("PLAN " + json.dumps(out))
             # THE CHIP'S THREE KEEP IT ALL SHOWING (the owner's "All yes", Dec 19, to the top-bar mock): on a phone
             # what you are watching is one chip; open, nothing steps back however long it plays; closed again (a tap
             # elsewhere, which does nothing more), quiet comes two seconds on as before. The long one, so it plays on.
-            pg.goto(BASE + f"/social/flows?show=everyone&start={longp}")
+            pg.goto(BASE + f"/bloobtoob?show=everyone&start={longp}")
             pg.wait_for_timeout(1200)
             stage27 = ("chip", pg.url)
             pg.tap("[data-wt-chip]")
@@ -5970,7 +5984,7 @@ print("PLAN " + json.dumps(out))
             # and so does a swipe up (a quick drag upward on the drawing).
             into = {}
             for how in ("key", "swipe"):
-                pg.goto(BASE + f"/social/p/{first}")
+                pg.goto(BASE + f"/p/{first}")
                 pg.wait_for_timeout(1200)
                 pg.click(".post-page .skribl-inline-full")
                 pg.wait_for_timeout(900)
@@ -5984,7 +5998,7 @@ print("PLAN " + json.dumps(out))
                     pg.mouse.move(r[0], r[1] - 90, steps=4)
                     pg.mouse.up()
                 try:
-                    pg.wait_for_url(re.compile(r"/social/flows"), timeout=8000)
+                    pg.wait_for_url(re.compile(r"/bloobtoob"), timeout=8000)
                 except Exception:  # noqa: BLE001 -- not gone is the row's red
                     pass
                 pg.wait_for_timeout(1200)
@@ -5993,7 +6007,7 @@ print("PLAN " + json.dumps(out))
             # A DESK: the card is 760px wide in the middle; the room beside it opens the post too (watch.js gives it
             # the card's own click, so posts.js opens it by Home's rule), and a pointer says so.
             dctx, dpg = browser_as(b, wat, "desk")
-            dpg.goto(BASE + "/social/flows?show=everyone")
+            dpg.goto(BASE + "/bloobtoob?show=everyone")
             dpg.wait_for_timeout(1200)
             stage27 = ("desk", dpg.url)
             d_on, side, d_cursor = dpg.evaluate("""() => { const s = document.querySelector('.wt-slide.is-on'), c = s.querySelector('.post-card').getBoundingClientRect();
@@ -6006,23 +6020,23 @@ print("PLAN " + json.dumps(out))
             d_opened = dpg.url.replace(BASE, "")
             close_ctx(dctx, dpg)
             check("from a post's full screen, ↓ or a swipe up carries on into Flows, which opens on that post",
-                  all(v["url"] == f"/social/flows?start={first}" and v["on"] == first for v in into.values()), json.dumps(into))
-            ok_in = (out_st in (301, 302, 303) and out_to.endswith("/social/") and home_go and home_go.startswith("/social/flows")
-                     and gal_go == "/social/flows?show=everyone" and home_chips == 0 and gal_chips == 0)
+                  all(v["url"] == f"/bloobtoob?start={first}" and v["on"] == first for v in into.values()), json.dumps(into))
+            ok_in = (out_st in (301, 302, 303) and out_to.endswith("/") and home_go and home_go.startswith("/bloobtoob")
+                     and gal_go == "/bloobtoob?show=everyone" and home_chips == 0 and gal_chips == 0)
             check("the way in: the TV at the top of Home and the Gallery, beside the ☰ (the owner's \"All yes\", Dec 19; a chip"
                   " in Home's row and by the Gallery's title before, and none left), the Gallery's opening Everyone; signed"
                   " out, the feed is Home",
                   ok_in, f"signed out {out_st}; Home {home_go!r}; Gallery {gal_go!r}; chips {home_chips} {gal_chips}")
             # CALLED BLOOBTOOB, LIVE (the owner, Dec 16: "I want bloobtoob live"; the name on trial in the notes
             # v3, Flows from Nov 28 until then): app.py turns social/brand.py's switch on, so both chips and the
-            # page say BloobToob; the addresses stay /social/flows. verify_brand 5 holds the switch both ways.
+            # page say BloobToob; its address is /bloobtoob since Dec 21. verify_brand 5 holds the switch both ways.
             check("CALLED BLOOBTOOB (the owner, Dec 16, Flows before): the TV on Home and on the Gallery is named BloobToob, the page is"
                   " \"BloobToob \u2014 Blooby\" (its heading BloobToob, its pill \"Show posts from\", Home's own words), and"
                   " Watch's old address lands on the feed with what it asked for",
                   (home_word or "").strip() == "BloobToob" and (gal_word or "").strip() == "BloobToob"
                   and named["title"] == "BloobToob \u2014 Blooby"
                   and named["h1"] == "BloobToob" and named["pill"] == "Show posts from" and old_st in (301, 302, 303)
-                  and old_to.endswith("/social/flows?show=everyone&start=abc"),
+                  and old_to.endswith("/bloobtoob?show=everyone&start=abc"),
                   json.dumps({"home": home_word, "gallery": gal_word, **named, "old": [old_st, old_to]}))
             check("Flows holds the posts with a drawing, newest first (never words alone), each its own card, snapped one"
                   " a screen; the site's bar and top step aside (drawn, not shown) and Make stays on the page for Draw back;"
@@ -6037,18 +6051,18 @@ print("PLAN " + json.dumps(out))
             check("two seconds into playing it goes quiet: whose it is, the words and the row step back, the line stays",
                   quiet["quiet"] and quiet["head"] == 0 and quiet["line"] == 1, json.dumps(quiet))
             check("quiet, the first touch off the drawing only brings everything back: it keeps playing, and stays on Flows",
-                  quiet["quiet"] and not woken["quiet"] and woken["states"][0] == "playing" and woken["url"] == "/social/flows"
+                  quiet["quiet"] and not woken["quiet"] and woken["states"][0] == "playing" and woken["url"] == "/bloobtoob"
                   and woken["on"] == quiet["on"], json.dumps(woken))
             check("quiet, a touch on the drawing pauses it, brings everything back and opens nothing",
-                  requiet["quiet"] and tapped["states"][0] != "playing" and not tapped["quiet"] and tapped["url"] == "/social/flows",
+                  requiet["quiet"] and tapped["states"][0] != "playing" and not tapped["quiet"] and tapped["url"] == "/bloobtoob",
                   json.dumps({"quiet before": requiet["quiet"], **tapped}))
             check("HOME'S TAPS (the owner, Nov 29): everything showing, a touch on the space under the drawing opens its post,"
                   " as a card's ground does on Home; Back comes to the same drawing, the address saying which",
-                  bool(was) and opened == f"/social/p/{was}" and back["on"] == was and back["url"] == "/social/flows"
+                  bool(was) and opened == f"/p/{was}" and back["on"] == was and back["url"] == "/bloobtoob"
                   and f"start={was}" in back_url,
                   json.dumps({"was": was, "opened": opened, "back": back_url, "back_on": back["on"]}))
             check("on a desk the room beside the card opens the post too, and a pointer says so there",
-                  bool(d_on) and d_opened == f"/social/p/{d_on}" and d_cursor == "pointer",
+                  bool(d_on) and d_opened == f"/p/{d_on}" and d_cursor == "pointer",
                   json.dumps({"on": d_on, "opened": d_opened, "cursor": d_cursor}))
             check("↓ moves to the next drawing, which plays from its start; the one left pauses",
                   moved["on"] == moved["ids"][1] and moved["states"][1] == "playing" and moved["states"][0] != "playing",
@@ -6060,7 +6074,7 @@ print("PLAN " + json.dumps(out))
             check("THE CHIP (Dec 19): its three open, nothing steps back two seconds and more into playing; closed by a tap"
                   " elsewhere, which opens nothing, quiet comes as before",
                   chip_open["open"] == "true" and chip_open["states"][0] == "playing" and not chip_open["quiet"]
-                  and chip_shut["open"] == "false" and chip_shut["quiet"] and chip_shut["url"] == "/social/flows",
+                  and chip_shut["open"] == "false" and chip_shut["quiet"] and chip_shut["url"] == "/bloobtoob",
                   json.dumps({"open": chip_open, "shut": chip_shut})[:700])
             check("at the end it waits: \"Swipe up\" or \"↓ for the next\" under the drawing's own Watch again, nothing moves on",
                   end["hint"] and end["on"] == carried["on"], json.dumps({"hint": end["hint"], "on": end["on"], "was": carried["on"]}))
@@ -6077,14 +6091,14 @@ print("PLAN " + json.dumps(out))
         try:
             lay = someone(b, "watchlay", "Lay Out")
             c28 = lay.client()
-            c28.get("/social/")
-            two = c28.post_json("/social/posts", {"words": "Section 28, mirror on: one wing, and the other draws itself.",
+            c28.get("/")
+            two = c28.post_json("/posts", {"words": "Section 28, mirror on: one wing, and the other draws itself.",
                                                   "payload": drawing(n=40, seed=281)})[1]
-            four = c28.post_json("/social/posts", {"words": "Section 28, weird. on the pad the eraser is a hollow circle. one the"
+            four = c28.post_json("/posts", {"words": "Section 28, weird. on the pad the eraser is a hollow circle. one the"
                                                    " post it's a big glowing dot, and it draws itself again",
                                                    "payload": drawing(n=40, seed=282)})[1]
             # A tall one (3:4), one line of words: its height is what the drawing's room holds back from the column.
-            tall = c28.post_json("/social/posts", {"words": "Section 28, a tall one", "payload": drawing(n=40, seed=283, size=(612, 816))})[1]
+            tall = c28.post_json("/posts", {"words": "Section 28, a tall one", "payload": drawing(n=40, seed=283, size=(612, 816))})[1]
             WT28 = r"""() => {
               const s = [...document.querySelectorAll('.wt-slide')].find(x => Math.abs(x.getBoundingClientRect().top) < 5);
               if (!s) return null;
@@ -6125,7 +6139,7 @@ print("PLAN " + json.dumps(out))
                 cdp = ctx.new_cdp_session(pg)
                 if safe != (0, 0):
                     cdp.send("Emulation.setSafeAreaInsetsOverride", {"insets": {"top": safe[0], "bottom": safe[1], "left": 0, "right": 0}})
-                pg.goto(BASE + "/social/flows?show=everyone")
+                pg.goto(BASE + "/bloobtoob?show=everyone")
                 pg.wait_for_function("() => document.readyState === 'complete' && !!document.querySelector('.wt-slide')", timeout=15000)
                 pg.wait_for_timeout(900)
                 for which in ("tall", "four", "two"):
@@ -6164,17 +6178,17 @@ print("PLAN " + json.dumps(out))
             nb = someone(b, "newbo", "Bo Pen")
             nx = someone(b, "newxo", "Xo Far")          # nobody Nia follows: Following puts theirs below the people she does
             cv = nv.client()
-            cv.get("/social/")
+            cv.get("/")
             for h in ("newann", "newbo"):
-                cv.post_json(f"/social/@{h}/follow", {"following": True})
-            cv.post_json("/social/home/show", {"show": "following"})
+                cv.post_json(f"/@{h}/follow", {"following": True})
+            cv.post_json("/home/show", {"show": "following"})
             make_post(nb, "Section 29, Bo's first", seed=290)
             olds = [(make_post(na, f"Section 29, Ann's older {i}", seed=291 + i)[1] or {}).get("post") for i in range(4)]
             ctx, pg = browser_as(b, nv, "phone")
             # The page's own clock, so "the moment she comes back" can come again without waiting out the 15
             # seconds that keep two asks from going a moment apart (follows.js, AGAIN): moved on before each ask.
             ctx.clock.install()
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             pg.wait_for_function("() => document.readyState === 'complete' && !!window.SocialHomeNew", timeout=15000)
             pg.wait_for_timeout(500)
             ASK29 = "() => document.dispatchEvent(new Event('visibilitychange'))"
@@ -6202,7 +6216,7 @@ print("PLAN " + json.dumps(out))
             new_b = (make_post(nb, "Section 29, Bo's new one", seed=296)[1] or {}).get("post")
             make_post(nx, "Section 29, Xo's, not followed", seed=297)
             # Her own repost, newer than all of them, is not news to her.
-            rp29 = cv.post_json(f"/social/p/{olds[0]}/repost", {"reposted": True})[0]
+            rp29 = cv.post_json(f"/p/{olds[0]}/repost", {"reposted": True})[0]
             new_a2 = (make_post(na, "Section 29, Ann's second new one", seed=300)[1] or {}).get("post")
             ask29()
             pg.wait_for_timeout(1500)
@@ -6246,8 +6260,8 @@ print("PLAN " + json.dumps(out))
             pg.evaluate("() => scrollTo(0, 700)")
             pg.wait_for_timeout(500)
             cw = nb.client()
-            cw.get("/social/")
-            cw.post_json("/social/posts", {"words": "Section 29, Bo's words alone"})
+            cw.get("/")
+            cw.post_json("/posts", {"words": "Section 29, Bo's words alone"})
             ask29()
             pg.wait_for_timeout(1500)
             one = pg.evaluate(PILL29)
@@ -6309,10 +6323,10 @@ print("PLAN " + json.dumps(out))
             pg.tap("[data-home-new]")
             pg.wait_for_timeout(1500)
             cx = nx.client()
-            cx.get("/social/")
+            cx.get("/")
             for i in range(10):
-                cx.post_json("/social/posts", {"words": f"Section 29, Xo's words {i}"})
-            last_x = json.loads(cx.get("/social/feed?show=everyone")[1]).get("html", "")
+                cx.post_json("/posts", {"words": f"Section 29, Xo's words {i}"})
+            last_x = json.loads(cx.get("/home/more?show=everyone")[1]).get("html", "")
             last_x = re.search(r'data-post="([^"]+)"', last_x)
             old29 = base64.urlsafe_b64encode(b"1000000.pAAAAAAAAAAA").rstrip(b"=").decode()
             pg.evaluate("t => { document.querySelector('[data-feed]').setAttribute('data-feed-top', t); scrollTo(0, 0); window.__stay29 = 2; }", old29)
@@ -6335,13 +6349,13 @@ print("PLAN " + json.dumps(out))
             nc = someone(b, "newcy", "Cy Watch")
             nd = someone(b, "newdee", "Dee Quiet")
             cc = nc.client()
-            cc.get("/social/")
-            cc.post_json("/social/@newdee/follow", {"following": True})
-            cy_top = json.loads(cc.get("/social/feed?show=following")[1]).get("top")
+            cc.get("/")
+            cc.post_json("/@newdee/follow", {"following": True})
+            cy_top = json.loads(cc.get("/home/more?show=following")[1]).get("top")
             dee = (make_post(nd, "Section 29, Dee's first", seed=302)[1] or {}).get("post")
             make_post(nx, "Section 29, Xo's under Cy's caught up", seed=303)
-            cc.post_json("/social/posts", {"words": "Section 29, Cy's own"})
-            cy = json.loads(cc.get(f"/social/home/new?show=following&since={cy_top}&cards=1")[1])
+            cc.post_json("/posts", {"words": "Section 29, Cy's own"})
+            cy = json.loads(cc.get(f"/home/new?show=following&since={cy_top}&cards=1")[1])
             check("on Following, the top of it: the one new drawing is Dee's, over \"caught up\" (never Xo's, under it,"
                   " nor Cy's own), and it comes in where it is, not Home afresh",
                   cy_top and cy.get("n") == 1 and len(cy.get("faces") or []) == 1 and dee and f'data-post="{dee}"' in cy.get("html", "")
@@ -6350,16 +6364,16 @@ print("PLAN " + json.dumps(out))
             # LIGHT BY ITSELF (main red after #1159: every Home left open asks it once a minute, and each person's
             # own page in the suites sits on Home): the ask brings no cards and writes nothing; the tap's has them.
             tries = db("select count(*) from social_rate_events")[0][0]
-            light = [json.loads(cc.get(f"/social/home/new?show=following&since={cy_top}")[1]) for _ in range(3)]
+            light = [json.loads(cc.get(f"/home/new?show=following&since={cy_top}")[1]) for _ in range(3)]
             tries_after = db("select count(*) from social_rate_events")[0][0]
-            tap = json.loads(cc.get(f"/social/home/new?show=following&since={cy_top}&cards=1")[1])
+            tap = json.loads(cc.get(f"/home/new?show=following&since={cy_top}&cards=1")[1])
             check("the ask each minute is light: Dee's one new drawing said, no cards in it, and nothing written for it"
                   " (three asks, the tries kept the same); the tap's ask has her card",
                   all(j.get("n") == 1 and "html" not in j for j in light) and tries_after == tries
                   and dee and f'data-post="{dee}"' in (tap.get("html") or ""),
                   json.dumps({"light": [sorted(j) for j in light], "tries": [tries, tries_after], "tap": sorted(tap)}))
-            out_st = Client().get("/social/home/new?since=x")[0]
-            junk = cv.get("/social/home/new?show=following&since=not-a-token")
+            out_st = Client().get("/home/new?since=x")[0]
+            junk = cv.get("/home/new?show=following&since=not-a-token")
             check("asked signed out: 401; a token it can't read: nothing new",
                   out_st == 401 and junk[0] == 200 and json.loads(junk[1]).get("n") == 0, f"{out_st} {junk[0]} {junk[1][:80]}")
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
@@ -6371,13 +6385,13 @@ print("PLAN " + json.dumps(out))
         # end began to play. A first batch with no drawing in it and more behind (four of Home's pages of words alone)
         # left a blank page, the end's words hidden for the more there was; a later batch with none left the last
         # drawing as the end; a slide whose player never came asked for nothing. And the post Flows opened on, first,
-        # came again in its own place. The page and /social/flows/more are answered as each case needs (the cards
+        # came again in its own place. The page and /bloobtoob/more are answered as each case needs (the cards
         # are the real server's): what is read is the client's own paging.
         try:
             fl = someone(b, "flowpage", "Flo Page")
             cf = fl.client()
-            cf.get("/social/")
-            made30 = [cf.post_json("/social/posts", {"words": f"Section 30, drawing {i}", "payload": drawing(seed=3000 + i)})
+            cf.get("/")
+            made30 = [cf.post_json("/posts", {"words": f"Section 30, drawing {i}", "payload": drawing(seed=3000 + i)})
                       for i in range(3)]
             # KEEP WATCHING (the owner's yes to the four small fixes, Dec 11): the end of Moving or Following says
             # which list ended and offers Everyone (the site's purple button), Back to Home under it; the end of
@@ -6385,20 +6399,20 @@ print("PLAN " + json.dumps(out))
             ends = {}
             for show in ("moving", "following", "everyone"):
                 ectx, epg = browser_as(b, fl)
-                epg.goto(BASE + "/social/flows?show=" + show)
+                epg.goto(BASE + "/bloobtoob?show=" + show)
                 epg.wait_for_timeout(600)
                 ends[show] = epg.evaluate("""() => { const l = document.querySelector('[data-wt-last]'); if (!l) return null;
                     return { end: l.querySelector('.wt-none').getAttribute('data-end'),
                              links: [...l.querySelectorAll('a')].map(a => [a.textContent.trim(), new URL(a.href).pathname + new URL(a.href).search,
                                                                           a.classList.contains('btn-primary')]) }; }""")
                 close_ctx(ectx, epg)
-            home = urllib.parse.urlparse(BASE + "/social/").path
+            home = urllib.parse.urlparse(BASE + "/").path
             check("the end of Moving or Following says which list ended and offers Keep watching: Everyone (the purple"
                   " button) with Back to Home under it; the end of Everyone is as it was, Back to Home alone",
                   ends["moving"] == {"end": "That’s every drawing in Moving for now.",
-                                     "links": [["Keep watching: Everyone", "/social/flows?show=everyone", True], ["Back to Home", home, False]]}
+                                     "links": [["Keep watching: Everyone", "/bloobtoob?show=everyone", True], ["Back to Home", home, False]]}
                   and ends["following"] == {"end": "That’s every drawing in Following for now.",
-                                            "links": [["Keep watching: Everyone", "/social/flows?show=everyone", True], ["Back to Home", home, False]]}
+                                            "links": [["Keep watching: Everyone", "/bloobtoob?show=everyone", True], ["Back to Home", home, False]]}
                   and ends["everyone"] == {"end": "That’s every drawing here for now.", "links": [["Back to Home", home, False]]},
                   json.dumps(ends))
             SLIDE = re.compile(r'<section class="wt-slide" aria-roledescription="drawing">.*?</section>', re.S)
@@ -6433,9 +6447,9 @@ print("PLAN " + json.dumps(out))
                     else:
                         route.fulfill(status=200, content_type="application/json", body=json.dumps(got))
 
-                pg.route(lambda u: "/social/flows/more" in u, on_more)
-                pg.route(lambda u: "/social/flows" in u and "/social/flows/more" not in u, on_page)
-                pg.goto(BASE + "/social/flows?show=everyone")
+                pg.route(lambda u: "/bloobtoob/more" in u, on_more)
+                pg.route(lambda u: "/bloobtoob" in u and "/bloobtoob/more" not in u, on_page)
+                pg.goto(BASE + "/bloobtoob?show=everyone")
                 pg.wait_for_timeout(2500)
                 seen = pg.evaluate(FL)
                 close_ctx(ctx, pg)
@@ -6508,9 +6522,9 @@ print("PLAN " + json.dumps(out))
                 for s in sl[1:]:
                     html = html.replace(s, "", 1)
                 route.fulfill(response=resp, body=start_page(html))
-            pg.route(lambda u: "/social/flows/more" in u, on_more4)
-            pg.route(lambda u: "/social/flows" in u and "/social/flows/more" not in u, on_page4)
-            pg.goto(BASE + f"/social/flows?show=everyone&start={want[-1]}")
+            pg.route(lambda u: "/bloobtoob/more" in u, on_more4)
+            pg.route(lambda u: "/bloobtoob" in u and "/bloobtoob/more" not in u, on_page4)
+            pg.goto(BASE + f"/bloobtoob?show=everyone&start={want[-1]}")
             pg.wait_for_timeout(2500)
             once = pg.evaluate(FL)
             close_ctx(ctx, pg)
@@ -6532,7 +6546,7 @@ print("PLAN " + json.dumps(out))
         # STEP 3 (Dec 8) the Gallery is art alone, whose tile is its title and its artist's line with no plays (round
         # three's b, as approved; Cal asked the owner whether to bring the plays back): a post's tile, and this line,
         # are Search's, so they are read there, and the wall is read for having none.
-        SEARCH31 = "/social/search?q=" + urllib.parse.quote("Section 31")
+        SEARCH31 = "/search?q=" + urllib.parse.quote("Section 31")
         try:
             pl = someone(b, "playschip", "Pia Lays")
             views31 = {"none": 0, "one": 1, "some": 312, "lots": 1_234_567}
@@ -6658,7 +6672,7 @@ print("PLAN " + json.dumps(out))
             first31 = pg.evaluate("() => window.__f31 || []")
             # 6. A TILE A PAGE ADDS (Search's, as the box is typed in; until step 3 the Gallery's Following pill): read
             # before its first frame.
-            pg.goto(BASE + "/social/search")
+            pg.goto(BASE + "/search")
             pg.wait_for_timeout(600)
             pg.evaluate("""(id) => { window.__f32 = []; let n = 0; const tick = () => {
                 const there = !!document.querySelector('.gal-tile[data-post="' + id + '"] .gal-line:not(.__old)');
@@ -6697,7 +6711,7 @@ print("PLAN " + json.dumps(out))
                        artist: (t.querySelector(':scope > .gal-artist') || {}).textContent || null,
                        plays: !!t.querySelector('.gal-plays'), line: !!t.querySelector('.gal-line'), label: t.getAttribute('aria-label') }; }"""
             wall31 = {}
-            for name, url in (("new", "/social/explore"), ("hot", "/social/explore?sort=hot"), ("her tab", "/social/@playschip/gallery")):
+            for name, url in (("new", "/explore"), ("hot", "/explore?sort=hot"), ("her tab", "/@playschip/gallery")):
                 ctx, pg = page31(402, url=url)
                 wall31[name] = pg.evaluate(WALL31, art31)
                 close_ctx(ctx, pg)
@@ -6740,7 +6754,7 @@ print("PLAN " + json.dumps(out))
 
             # 9. THE SAME NUMBER ON ITS OWN PAGE (read last: opening it plays the drawing, which is a play of its own).
             # Until step 3 her Gallery tab said it too; it is a wall now (7).
-            ctx, pg = page31(402, url=f"/social/p/{ids31['some']}")
+            ctx, pg = page31(402, url=f"/p/{ids31['some']}")
             meta31 = pg.evaluate("() => (document.querySelector('.post-meta') || {}).textContent || ''")
             close_ctx(ctx, pg)
             check("the same number on the post's own page under its drawing",
@@ -6758,14 +6772,14 @@ print("PLAN " + json.dumps(out))
         try:
             wr = someone(b, "wrapper", "Wren Apper")
             c32 = wr.client()
-            c32.get("/social/")
+            c32.get("/")
 
             def wrapped32(words, seed, paper, flip=False):
                 body = drawing(seed=seed, flip=flip)
                 body["wrap"] = {"paper": paper}
                 body["wrapPaper"] = paper_png(816, 612)
                 body["thumbnail"] = wrapped_card(816, 612)
-                st, j = c32.post_json("/social/posts", {"words": words, "payload": body})
+                st, j = c32.post_json("/posts", {"words": words, "payload": body})
                 return j.get("post") if st == 200 and isinstance(j, dict) else None
             # Lowest on Home first: the paper that draws itself waits below the fold until it is scrolled to.
             draws32 = wrapped32("Section 32, it draws itself", 3202,
@@ -6790,7 +6804,7 @@ print("PLAN " + json.dumps(out))
                        poster: !!a.querySelector('.skribl-inline-poster'), state: a._skriblInline ? a._skriblInline.state().state : null }; }""".replace("ON32", ON32)
             # 1. AT REST ON HOME: the plain card as it was, the wrapped one with its paper and tag.
             ctx, pg = browser_as(b, wr)
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             pg.wait_for_function("(id) => { const a = ON32; return !!(a && a.querySelector('.wrap-paper')); }".replace("ON32", ON32),
                                  arg=post32, timeout=15000)
             plain = pg.evaluate(READ32, plain32)
@@ -6852,7 +6866,7 @@ print("PLAN " + json.dumps(out))
             page = {}
             for name, pid in (("plain", plain32), ("wrapped", post32)):
                 ctx, pg = browser_as(b, wr)
-                pg.goto(BASE + f"/social/p/{pid}")
+                pg.goto(BASE + f"/p/{pid}")
                 pg.wait_for_timeout(1500)
                 page[name] = pg.evaluate(READ32.replace(ON32, ON_PAGE), pid)
                 if name == "wrapped":
@@ -6887,7 +6901,7 @@ print("PLAN " + json.dumps(out))
             ctx, pg = browser_as(b, wr)
             pg.add_init_script("delete Element.prototype.requestFullscreen; delete Element.prototype.webkitRequestFullscreen;"
                                " Object.defineProperty(document, 'fullscreenEnabled', { value: false });")
-            pg.goto(BASE + f"/social/p/{post32}")
+            pg.goto(BASE + f"/p/{post32}")
             pg.wait_for_timeout(1500)
             pg.click(".skribl-inline-line .skribl-inline-full")
             seen = []
@@ -6912,7 +6926,7 @@ print("PLAN " + json.dumps(out))
             # 7. WITHOUT lib/wrapopen.js (it does not come): a wrapped card still plays at a tap, as any card does.
             ctx, pg = browser_as(b, wr)
             pg.route(lambda u: "/lib/wrapopen.js" in u, lambda r: r.abort())
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             pg.wait_for_timeout(1500)
             mid = pg.evaluate("(id) => { const a = ON32; a.scrollIntoView({ block: 'center' }); return true; }".replace("ON32", ON32), post32)
             pg.wait_for_timeout(300)
@@ -6934,7 +6948,7 @@ print("PLAN " + json.dumps(out))
                 if (d[i + 3] > 200 && Math.abs(d[i] - 246) + Math.abs(d[i + 1] - 242) + Math.abs(d[i + 2] - 234) > 30) n++;
               return n / Math.max(1, cv.width * cv.height); }""".replace("ON32", ON32)
             ctx, pg = browser_as(b, wr)
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             pg.wait_for_function("(id) => { const a = ON32; return !!(a && a.querySelector('.wrap-paper')); }".replace("ON32", ON32),
                                  arg=draws32, timeout=15000)
             pg.wait_for_timeout(1200)
@@ -6967,7 +6981,7 @@ print("PLAN " + json.dumps(out))
                   json.dumps({"coming off": off, "drawn": grew[-1]}))
             # 10. UNDER REDUCE MOTION it is there finished, faded in, within a second of coming into view.
             ctx, pg = browser_as(b, wr, reduced=True)
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             pg.wait_for_function("(id) => { const a = ON32; return !!(a && a.querySelector('.wrap-paper')); }".replace("ON32", ON32),
                                  arg=draws32, timeout=15000)
             pg.wait_for_timeout(1200)
@@ -6981,7 +6995,7 @@ print("PLAN " + json.dumps(out))
                   json.dumps({"reduced": still_ink, "drawn": grew[-1]}))
             # 11. A SEE-THROUGH ONE rests finished on a card: its drawing is not there to show through until it plays.
             ctx, pg = browser_as(b, wr)
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             pg.wait_for_function("(id) => { const a = ON32; return !!(a && a.querySelector('.wrap-paper')); }".replace("ON32", ON32),
                                  arg=thru32, timeout=15000)
             pg.evaluate("(id) => ON32.scrollIntoView({ block: 'center' })".replace("ON32", ON32), thru32)
@@ -7014,7 +7028,7 @@ print("PLAN " + json.dumps(out))
             flows = {}
             for name, pid in (("plain", plain32), ("wrapped", post32)):
                 ctx, pg = browser_as(b, wr)
-                pg.goto(BASE + f"/social/flows?show=everyone&start={pid}")
+                pg.goto(BASE + f"/bloobtoob?show=everyone&start={pid}")
                 pg.wait_for_timeout(1800)
                 flows[name] = pg.evaluate("""(id) => { const a = document.querySelector('.is-on [data-skribl-inline]')
                   || document.querySelector('[data-skribl-inline]'); if (!a || !a._skriblInline) return null;
@@ -7040,10 +7054,10 @@ print("PLAN " + json.dumps(out))
                        tagShown: !!(o && getComputedStyle(o).display !== 'none') }; }"""
             landed = {}
             for name, body in (("plain", drawing(seed=3205)), ("wrapped", wrapped_body32(3204))):
-                stc, jc = c32.post_json(f"/social/p/{plain32}/comments", {"words": "", "payload": body})
+                stc, jc = c32.post_json(f"/p/{plain32}/comments", {"words": "", "payload": body})
                 cid = jc.get("comment") if stc == 200 and isinstance(jc, dict) else None
                 ctx, pg = browser_as(b, wr)
-                pg.goto(BASE + f"/social/p/{plain32}#c-{cid}")
+                pg.goto(BASE + f"/p/{plain32}#c-{cid}")
                 pg.wait_for_timeout(2000)
                 landed[name] = pg.evaluate(BOX32, f"#c-{cid} > .cm-main .cm-art [data-skribl-inline]") if cid else None
                 close_ctx(ctx, pg)
@@ -7056,12 +7070,12 @@ print("PLAN " + json.dumps(out))
             reader = someone(b, "wrapreader", "Rita Reader")
             for x_, y_ in ((wr, reader), (reader, wr)):
                 cx = x_.client()
-                cx.get(f"/social/@{y_.handle}")
-                cx.post_json(f"/social/@{y_.handle}/follow", {"following": True})
-            stl, jl = c32.post_json("/social/letters", {"to": reader.handle, "payload": wrapped_body32(3206)})
+                cx.get(f"/@{y_.handle}")
+                cx.post_json(f"/@{y_.handle}/follow", {"following": True})
+            stl, jl = c32.post_json("/letters", {"to": reader.handle, "payload": wrapped_body32(3206)})
             lid = jl.get("letter") if stl == 200 and isinstance(jl, dict) else None
             ctx, pg = browser_as(b, reader)
-            pg.goto(BASE + f"/social/letters/@{wr.handle}")
+            pg.goto(BASE + f"/letters/@{wr.handle}")
             pg.wait_for_timeout(2000)
             sel = f'.lt-sheet[data-letter="{lid}"]'
             lt = pg.evaluate(BOX32, sel + " [data-skribl-inline]") if lid else None
@@ -7076,7 +7090,7 @@ print("PLAN " + json.dumps(out))
             # above): a tap takes the paper off, its pages begin a third of the way in, and it is open for good.
             flip32 = wrapped32("Section 32, a Flip", 3207, {"see": 0, "off": "lift"}, flip=True)
             ctx, pg = browser_as(b, wr)
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             pg.wait_for_function("(id) => { const a = ON32; return !!(a && a.querySelector('.wrap-paper')); }".replace("ON32", ON32),
                                  arg=flip32, timeout=15000)
             frest = pg.evaluate(READ32, flip32)
@@ -7141,7 +7155,7 @@ print("PLAN " + json.dumps(out))
                 return [(a_[0] + (z_[0] - a_[0]) * i / n_, a_[1] + (z_[1] - a_[1]) * i / n_) for i in range(n_ + 1)]
 
             def ready32(pg):
-                pg.goto(BASE + "/social/")
+                pg.goto(BASE + "/")
                 pg.wait_for_function("(id) => { const a = ON32; return !!(a && a.querySelector('.wrap-paper')); }".replace("ON32", ON32),
                                      arg=peel32, timeout=15000)
                 try:   # its corner, laid once its paper is here; none is the rows' red, never a stop
@@ -7233,7 +7247,7 @@ print("PLAN " + json.dumps(out))
             long_body["wrap"] = {"paper": {"see": 0}}
             long_body["wrapPaper"] = paper_png(816, 612)
             long_body["thumbnail"] = wrapped_card(816, 612)
-            st_l, j_l = c32.post_json("/social/posts", {"words": "Section 32, it took a while", "payload": long_body})
+            st_l, j_l = c32.post_json("/posts", {"words": "Section 32, it took a while", "payload": long_body})
             long32 = j_l.get("post") if st_l == 200 and isinstance(j_l, dict) else None
             TAG32 = """(id) => { const a = ON32; if (!a) return null; const p = a.querySelector('.wrap-open'), pill = a.querySelector('.wrap-open-tag'),
                 sp = a.querySelector('.wrap-open-says'), gr = a.querySelector('.wrap-grip'), play = a.querySelector('.skribl-inline-play span:last-child');
@@ -7253,7 +7267,7 @@ print("PLAN " + json.dumps(out))
                 weight: sp ? getComputedStyle(sp).fontWeight : null, open: getComputedStyle(pill).fontWeight,
                 label: a.getAttribute('aria-label') }; }""".replace("ON32", ON32)
             ctx, pg = browser_as(b, wr)
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             tags32 = {}
             for name_, pid_ in (("lifts", post32), ("peels", peel32), ("long", long32), ("flip", flip32), ("plain", plain32)):
                 try:
@@ -7296,7 +7310,7 @@ print("PLAN " + json.dumps(out))
         try:
             gv = someone(b, "giver", "Gia Ver")
             c33 = gv.client()
-            c33.get("/social/")
+            c33.get("/")
 
             def wav33(secs, hz, rate=22050, amp=9000, ch=1):
                 n = int(secs * rate)
@@ -7316,7 +7330,7 @@ print("PLAN " + json.dumps(out))
                     body["music"] = {"data": music, "name": "steady.wav"}
                 if tune:
                     body["wrapPaperTune"] = tune
-                st, j = c33.post_json("/social/posts", {"words": words, "payload": body})
+                st, j = c33.post_json("/posts", {"words": words, "payload": body})
                 return j.get("post") if st == 200 and isinstance(j, dict) else None
             TUNE33, MUSIC33 = wav33(4, 880), wav33(9, 330)
             # A TUNE AS A PHONE'S DRAWER MAKES IT: the stretch is posted as 16-bit WAV in the song's own channels at
@@ -7429,8 +7443,8 @@ registerProcessor('skr-rec', SkrRec);"""
                         res = route.fetch()
                         route.fulfill(response=res, body=re.sub(r"(?m)^<body(?=[\s>])", '<body style="padding-top:4000px"',
                                                                 res.text(), count=1))
-                    pg.route(BASE + "/social/", room)
-                pg.goto(BASE + "/social/")
+                    pg.route(BASE + "/", room)
+                pg.goto(BASE + "/")
                 return ctx, pg, asked
 
             def tap33(pg, pid):
@@ -7784,7 +7798,7 @@ registerProcessor('skr-rec', SkrRec);"""
         try:
             pe = someone(b, "peeler", "Pia Peel")
             c34 = pe.client()
-            c34.get("/social/")
+            c34.get("/")
 
             def post34(words, seed, paper, flip=False):
                 body = drawing(seed=seed, flip=flip)
@@ -7793,7 +7807,7 @@ registerProcessor('skr-rec', SkrRec);"""
                     body["wrapPaper"] = paper_png(816, 612)
                     body["thumbnail"] = wrapped_card(816, 612)
                 # Art, titled with `words` (since step 3 the Gallery is art: the map, part three).
-                st, j = c34.post_json("/social/posts", {"art": True, "title": words, "payload": body})
+                st, j = c34.post_json("/posts", {"art": True, "title": words, "payload": body})
                 return j.get("post") if st == 200 and isinstance(j, dict) else None
             ids34 = {"peel": post34("Section 34, it peels", 3401, {"see": 0}),
                      "lift": post34("Section 34, it lifts", 3402, {"see": 0, "off": "lift"}),
@@ -7851,7 +7865,7 @@ registerProcessor('skr-rec', SkrRec);"""
             seen34 = {}
             for screen, scheme in (("phone", "light"), ("phone", "dark"), ("desk", "light")):
                 ctx, pg = browser_as(b, pe, screen, scheme)
-                pg.goto(BASE + "/social/explore")
+                pg.goto(BASE + "/explore")
                 pg.wait_for_timeout(1200)
                 tiles = {}
                 for k in ("peel", "lift", "plain", "flip"):
@@ -7928,7 +7942,7 @@ registerProcessor('skr-rec', SkrRec);"""
             for screen in ("phone", "desk"):
                 for scheme in ("light", "dark"):
                     ctx, pg = browser_as(b, fl, screen=screen, scheme=scheme)
-                    for where, path in (("Home", "/social/"), ("the Gallery", "/social/explore")):
+                    for where, path in (("Home", "/"), ("the Gallery", "/explore")):
                         pg.goto(BASE + path)
                         pg.wait_for_timeout(500)
                         rows35[f"{where}, {screen} {scheme}"] = pg.evaluate(WAY35)
@@ -7965,12 +7979,12 @@ registerProcessor('skr-rec', SkrRec);"""
 
             sh = someone(b, "sha36", "Shay Ito")
             c36 = sh.client()
-            c36.get("/social/")
+            c36.get("/")
             body_a, body_b = drawing(seed=36), drawing(seed=37)
             body_a.update(thumbnail=share_card(816, 612), thumbnailLarge=sharp_png(1600, 1200))
             body_b.update(thumbnail=share_card(816, 612))
-            st_a, j_a = c36.post_json("/social/posts", {"words": "sharp36 with its sharp one", "payload": body_a})
-            st_b, j_b = c36.post_json("/social/posts", {"words": "sharp36 from before", "payload": body_b})
+            st_a, j_a = c36.post_json("/posts", {"words": "sharp36 with its sharp one", "payload": body_a})
+            st_b, j_b = c36.post_json("/posts", {"words": "sharp36 from before", "payload": body_b})
             keys36 = {"sharp": j_a.get("post") if isinstance(j_a, dict) else None,
                       "before": j_b.get("post") if isinstance(j_b, dict) else None}
             REST36 = """(key) => { const c = document.querySelector('.post-card[data-post="' + key + '"]');
@@ -7982,7 +7996,7 @@ registerProcessor('skr-rec', SkrRec);"""
                        off: +Math.max(Math.abs(r.left - b.left - bw), Math.abs(r.top - b.top - bw),
                                       Math.abs(r.right - b.right + bw), Math.abs(r.bottom - b.bottom + bw)).toFixed(2) }; }"""
             ctx, pg = browser_as(b, sh, "phone", "light", scale=3)
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             rest36, paint36 = {}, {}
             for k, key in keys36.items():
                 sel = f'.post-card[data-post="{key}"] .skribl-inline'

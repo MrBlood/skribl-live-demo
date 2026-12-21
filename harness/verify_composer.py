@@ -231,6 +231,11 @@ def drawing(n=40, seed=0, flip=False, size=(816, 612)):
     return body
 
 
+#: Is this page one of the site's (it wears the site's stylesheet), rather than the Pad's, Flip's or none? Their
+#: addresses do not say since Dec 21: the site is at the top, as they are.
+ON_THE_SITE = "() => !!document.querySelector('link[rel=stylesheet][href*=\"/social/static/social.css\"]')"
+
+
 class Person:
     """One browser with its own passkey, from an address of its own."""
 
@@ -253,8 +258,8 @@ class Person:
 
     def api(self, method, path, body=None, token=True):
         """A request as this person from their own page (its token, its Origin)."""
-        if not self.pg.url.startswith(BASE + "/social"):
-            self.pg.goto(BASE + "/social/explore")
+        if not self.pg.evaluate(ON_THE_SITE):
+            self.pg.goto(BASE + "/explore")
         return self.pg.evaluate("""async ([m, p, b, t]) => {
           const tok = t ? ((document.querySelector('meta[name="social-csrf"]') || {}).content || '') : '';
           const h = { 'Content-Type': 'application/json' }; if (tok) h['X-Social-CSRF'] = tok;
@@ -328,7 +333,7 @@ def someone(b, handle, name):
     if handle in _people:
         return _people[handle]
     p = Person(b)
-    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    link = (BASE + "/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
     pg = p.pg
     pg.goto(link)
     pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
@@ -674,9 +679,9 @@ with sync_playwright() as p:
     if part(1, "one Make, everywhere: the bar and the rail open the composer on every page; Home has no box of its own"):
         try:
             mira = someone(b, "mira", "Mira Okafor")
-            st, made = mira.api("POST", "/social/posts", {"words": "Section 1's post", "payload": drawing(seed=1)})
+            st, made = mira.api("POST", "/posts", {"words": "Section 1's post", "payload": drawing(seed=1)})
             post_url = (made or {}).get("go")
-            pages = ["/social/", "/social/explore", "/social/activity", "/social/@mira", post_url or "/social/", "/social/you"]
+            pages = ["/", "/explore", "/activity", "/@mira", post_url or "/", "/you"]
             where = {}
             for screen in ("phone", "desk"):
                 ctx, pg = browser_as(b, mira, screen)
@@ -722,7 +727,7 @@ with sync_playwright() as p:
             for screen in ("phone", "desk"):
                 ctx, pg = browser_as(b, mira, screen)
                 try:
-                    go(pg, "/social/")
+                    go(pg, "/")
                     open_composer(pg, screen)
                     calm[screen] = pg.evaluate(CALM)
                     if screen == "phone":
@@ -753,7 +758,7 @@ with sync_playwright() as p:
             rests = {}
             for screen in ("phone", "desk"):
                 ctx, pg = browser_as(b, mira, screen)
-                go(pg, "/social/explore")
+                go(pg, "/explore")
                 open_composer(pg, screen)
                 rests[screen] = pg.evaluate(SHEET)
                 close_ctx(ctx, pg)
@@ -768,7 +773,7 @@ with sync_playwright() as p:
             # is the first thing under the header, nothing of a box is in the page, and the bar's Make opens the
             # composer, the field focused.
             ctx, pg = browser_as(b, mira)
-            go(pg, "/social/")
+            go(pg, "/")
             home = pg.evaluate("""() => { const top = document.querySelector('body > .top').getBoundingClientRect().bottom,
                 pill = document.querySelector('[data-home-pill]'), card = document.querySelector('.post-card');
               const p = pill && pill.getBoundingClientRect(), c = card && card.getBoundingClientRect();
@@ -786,8 +791,8 @@ with sync_playwright() as p:
                   and home["card"] is not None and 0 <= home["card"] <= 24 and by_make["open"] and by_make["focus"] == "the sheet",
                   f"Home {home}; by Make {by_make and {k: by_make[k] for k in ('open', 'focus')}}")
             nctx, npg = browser_as(b, None)
-            go(npg, "/social/")
-            raw = urllib.request.urlopen(BASE + "/social/explore", timeout=20).read().decode()
+            go(npg, "/")
+            raw = urllib.request.urlopen(BASE + "/explore", timeout=20).read().decode()
             press(npg, "nav.nav .tab-make")
             npg.wait_for_timeout(700)
             nobody = npg.evaluate("""() => { const c = document.getElementById('composeSheet');
@@ -805,7 +810,7 @@ with sync_playwright() as p:
         try:
             mira = someone(b, "mira", "Mira Okafor")
             ctx, pg = browser_as(b, mira)
-            go(pg, "/social/explore")
+            go(pg, "/explore")
             frames = pg.evaluate(GLIDE, ["nav.nav .tab-make", 900])
             rest = pg.evaluate(SHEET)
             up = glide(frames, rest["top"], 874)
@@ -832,7 +837,7 @@ with sync_playwright() as p:
                       for x in (a, z)) and focus == "Yours",
                   f"to Yours {a}; back {z}; focus {focus!r}")
             ctx, pg = browser_as(b, mira, "desk")
-            go(pg, "/social/explore")
+            go(pg, "/explore")
             frames = pg.evaluate(GLIDE, ["nav.nav .tab-make", 700])
             rest = pg.evaluate(SHEET)
             seen = [f for f in frames if f[1] > 0.02]
@@ -843,7 +848,7 @@ with sync_playwright() as p:
                   f"tops while seen {tops[:3]}…{tops[-2:]}, rests {rest['top']}; opacities {len({round(f[1], 2) for f in frames})}")
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, mira, reduced=True)
-            go(pg, "/social/explore")
+            go(pg, "/explore")
             frames = pg.evaluate(GLIDE, ["nav.nav .tab-make", 700])
             still = pg.evaluate(SHEET)
             gone = pg.evaluate(GLIDE, ["Cancel", 700])
@@ -870,8 +875,8 @@ with sync_playwright() as p:
                 for scheme in ("light", "dark"):
                     ctx, pg = browser_as(b, mira, screen, scheme)
                     sent = []
-                    pg.on("request", lambda r: sent.append(r.url) if r.method == "POST" and r.url.endswith("/social/posts") else None)
-                    go(pg, "/social/explore")
+                    pg.on("request", lambda r: sent.append(r.url) if r.method == "POST" and r.url.endswith("/posts") else None)
+                    go(pg, "/explore")
                     open_composer(pg, screen)
                     look = pg.evaluate(PARTS)
                     tap(pg, "#composeSheet [data-compose-post]", screen)
@@ -922,7 +927,7 @@ with sync_playwright() as p:
                   " where you type), though the site's text boxes wear theirs (#934); phone and desk, light and dark",
                   len(looks) == 4 and not ringed, json.dumps(ringed)[:600])
             kctx, kpg = browser_as(b, mira, init=KEYBOARD)
-            go(kpg, "/social/explore")
+            go(kpg, "/explore")
             open_composer(kpg)
             before_kb = kpg.evaluate(ON_KEYBOARD, "#composeSheet")
             kpg.evaluate("() => window.__keyboard(336)")
@@ -948,7 +953,7 @@ with sync_playwright() as p:
                   f"before {before_kb}; on a 336px keyboard {on_kb}; after {off_kb}; zoomed, the tools at {zoomed}")
             # A keyboard that passes through a size and says nothing once it rests (the owner's iPhone, Nov 14).
             kctx, kpg = browser_as(b, mira, init=KEYBOARD)
-            go(kpg, "/social/explore")
+            go(kpg, "/explore")
             open_composer(kpg)
             kpg.evaluate("() => window.__keyboard(780)")
             kpg.wait_for_timeout(450)
@@ -972,7 +977,7 @@ with sync_playwright() as p:
             # is not to be taken off twice: the sheet fills what is left, its foot on the keyboard. Read after
             # the second reading's timers have run out, so the layout viewport's own change is what is heard.
             kctx, kpg = browser_as(b, mira, init=KEYBOARD)
-            go(kpg, "/social/explore")
+            go(kpg, "/explore")
             open_composer(kpg)
             kpg.evaluate("() => window.__keyboard(336)")
             kpg.wait_for_timeout(2600)
@@ -991,7 +996,7 @@ with sync_playwright() as p:
             # NO HOP ON THE WAY: Chrome shrinking the page a moment after the visual viewport, the sheet's foot read
             # on every frame never rises above the keyboard (the page's own change is taken at once, not glided to).
             kctx, kpg = browser_as(b, mira, init=KEYBOARD)
-            go(kpg, "/social/explore")
+            go(kpg, "/explore")
             open_composer(kpg)
             kpg.wait_for_timeout(2600)
             kpg.evaluate(FOOT_WATCH, "#composeSheet")
@@ -1016,7 +1021,7 @@ with sync_playwright() as p:
         try:
             mira = someone(b, "mira", "Mira Okafor")
             ctx, pg = browser_as(b, mira)
-            go(pg, "/social/@mira")
+            go(pg, "/@mira")
             open_composer(pg)
             tap(pg, "#composeSheet [data-compose-open=pad]")
             fr = editor_frame(pg, "skribl-pad")
@@ -1104,15 +1109,15 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
             check("Post sends the words and the drawing as one post and lands on its page: its row (the words as typed), its"
                   " skribl through create_post (unlisted without the tick, titled by the words, the person its author)",
-                  url.startswith("/social/p/") and row and row[0][0] == "Day 12. The beard took longer than the skull."
+                  url.startswith("/p/") and row and row[0][0] == "Day 12. The beard took longer than the skull."
                   and row[0][2] == "mira" and sk and sk[0][0] == "unlisted" and sk[0][1] == row[0][0]
                   and sk[0][2] == db("select public_id from social_people where handle = 'mira'")[0][0],
                   f"url {url}; row {row}; skribl {sk}")
             rctx, rpg = browser_as(b, mira, reduced=True)
-            go(rpg, "/social/explore")
+            go(rpg, "/explore")
             open_composer(rpg)
             sid = mira.skribl("Still, please", seed=4)
-            rpg.goto(BASE + "/social/explore")
+            rpg.goto(BASE + "/explore")
             rpg.wait_for_timeout(500)
             open_composer(rpg)
             yours(rpg, which="drawings")
@@ -1137,20 +1142,20 @@ with sync_playwright() as p:
             loose = ana.skribl("A slow snail", "public", seed=1)
             hidden = ana.skribl("Kept to its link", "unlisted", seed=2)
             theirs = ben.skribl("Ben's drawing", "public", seed=3)
-            st, made = ana.api("POST", "/social/posts", {"words": "Ana's post", "payload": drawing(seed=5)})
+            st, made = ana.api("POST", "/posts", {"words": "Ana's post", "payload": drawing(seed=5)})
             in_post = db("select skribl_id from social_posts where public_id = ?", ((made or {}).get("post"),))
             in_post = in_post[0][0] if in_post else None
-            ana.pg.goto(BASE + "/social/@ana")
+            ana.pg.goto(BASE + "/@ana")
             ana.pg.wait_for_timeout(400)
-            face_st, face = ana.api("POST", "/social/you/face", {"payload": drawing(seed=6)})
-            st_c, cm = ben.api("POST", f"/social/p/{(made or {}).get('post')}/comments", {"words": "", "payload": drawing(seed=7)})
-            ana_answer_st, _ = ana.api("POST", f"/social/p/{(made or {}).get('post')}/comments",
+            face_st, face = ana.api("POST", "/you/face", {"payload": drawing(seed=6)})
+            st_c, cm = ben.api("POST", f"/p/{(made or {}).get('post')}/comments", {"words": "", "payload": drawing(seed=7)})
+            ana_answer_st, _ = ana.api("POST", f"/p/{(made or {}).get('post')}/comments",
                                        {"words": "A drawing back", "payload": drawing(seed=8)})
             ana_cm = db("select c.skribl_id from social_comments c join social_people p on p.id = c.person_id"
                         " where p.handle = 'ana' and c.skribl_id is not null")
             extra = [ana.skribl(f"Older {i}", "public", seed=10 + i) for i in range(24)]
             ctx, pg = browser_as(b, ana)
-            go(pg, "/social/explore")
+            go(pg, "/explore")
             open_composer(pg)
             tap(pg, "#composeSheet [data-compose-yours]")
             pg.wait_for_timeout(1500)
@@ -1242,8 +1247,8 @@ with sync_playwright() as p:
                   and got["focus"] == "Edit drawing",
                   f"attached {got['att']}; views {got['views']}; player {state}; focus {got['focus']}")
             asked = {}
-            for who_, path in ((None, "/social/make/yours?tab=drafts"), (ana, "/social/make/yours?tab=nope"),
-                               (ben, "/social/make/yours?tab=drafts"), (ben, "/social/make/yours?tab=drawings")):
+            for who_, path in ((None, "/make/yours?tab=drafts"), (ana, "/make/yours?tab=nope"),
+                               (ben, "/make/yours?tab=drafts"), (ben, "/make/yours?tab=drawings")):
                 if who_ is None:
                     try:
                         with urllib.request.urlopen(BASE + path, timeout=20) as r:
@@ -1252,7 +1257,7 @@ with sync_playwright() as p:
                         asked["nobody"] = e.code
                 else:
                     c2, p2 = browser_as(b, who_)
-                    go(p2, "/social/explore")
+                    go(p2, "/explore")
                     asked[f"{who_.handle} {path[-6:]}"] = p2.evaluate("""async (u) => { const r = await fetch(u, { credentials: 'same-origin' });
                       const j = await r.json().catch(() => ({})); return [r.status, (j.html || '').match(/data-pick-(?:draft|drawing)="[^"]+"/g) || []]; }""", path)
                     close_ctx(c2, p2)
@@ -1274,25 +1279,25 @@ with sync_playwright() as p:
             dee = someone(b, "dee", "Dee Park")
             eli = someone(b, "eli", "Eli Stone")
             sid = cy.skribl("A slow snail", "public", seed=1)
-            dee.pg.goto(BASE + "/social/b/" + sid)
+            dee.pg.goto(BASE + "/b/" + sid)
             dee.pg.wait_for_timeout(400)
-            like_st = dee.api("POST", f"/social/b/{sid}/like", {"liked": True, "at_ms": 900})[0]
-            c_st, c_j = dee.api("POST", f"/social/b/{sid}/comments", {"words": "Love the shell."})
-            eli.pg.goto(BASE + "/social/b/" + sid)
+            like_st = dee.api("POST", f"/b/{sid}/like", {"liked": True, "at_ms": 900})[0]
+            c_st, c_j = dee.api("POST", f"/b/{sid}/comments", {"words": "Love the shell."})
+            eli.pg.goto(BASE + "/b/" + sid)
             eli.pg.wait_for_timeout(300)
-            a_st = eli.api("POST", f"/social/b/{sid}/comments", {"words": "Same!", "answer_to": (c_j or {}).get("comment")})[0]
-            e_like = eli.api("POST", f"/social/b/{sid}/like", {"liked": True})[0]
+            a_st = eli.api("POST", f"/b/{sid}/comments", {"words": "Same!", "answer_to": (c_j or {}).get("comment")})[0]
+            e_like = eli.api("POST", f"/b/{sid}/like", {"liked": True})[0]
             # ITS BOOKMARKS (bookmarks, Nov 14): Dee's and Eli's, kept on the drawing.
-            marks_st = [dee.api("POST", f"/social/b/{sid}/bookmark", {"bookmarked": True})[0],
-                        eli.api("POST", f"/social/b/{sid}/bookmark", {"bookmarked": True})[0]]
+            marks_st = [dee.api("POST", f"/b/{sid}/bookmark", {"bookmarked": True})[0],
+                        eli.api("POST", f"/b/{sid}/bookmark", {"bookmarked": True})[0]]
             before_marks = db("select id, person_id, created_at, owner_id from social_bookmarks where drawing_id = ? order by id", (sid,))
             before_likes = db("select id, person_id, at_ms, created_at, owner_id from social_likes where drawing_id = ? order by id", (sid,))
             before_cms = db("select id, person_id, parent_id, words, created_at, owner_id from social_comments where drawing_id = ? order by id", (sid,))
             # Cy has seen Activity since: the dot is dark.
-            go(cy.pg, "/social/activity", 600)
+            go(cy.pg, "/activity", 600)
             skribls_before = db("select count(*) from skribl_posts")[0][0]
             ctx, pg = browser_as(b, cy)
-            go(pg, "/social/explore")
+            go(pg, "/explore")
             open_composer(pg)
             yours(pg, which="drawings")
             tap(pg, f"#composeSheet [data-pick-drawing='{sid}']")
@@ -1313,7 +1318,7 @@ with sync_playwright() as p:
             check("an older drawing posted through Yours is the post's drawing, nothing new made in Skribl; its two hearts (the"
                   " moment 0:00.9 kept), its comment and the answer under it, and its two bookmarks are the post's now, each"
                   " its person, its time, its owner and its answer as they were, and none is left on the drawing",
-                  url.startswith("/social/p/") and row and row[0][1] == sid and row[0][2] == "A slow snail for a slow Saturday."
+                  url.startswith("/p/") and row and row[0][1] == sid and row[0][2] == "A slow snail for a slow Saturday."
                   and db("select count(*) from skribl_posts")[0][0] == skribls_before
                   and like_st == 200 and e_like == 200 and c_st == 200 and a_st == 200
                   and len(before_likes) == 2 and after_likes == before_likes
@@ -1328,7 +1333,7 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
             old = {}
             for who_ in (dee, None):
-                req = urllib.request.Request(BASE + "/social/b/" + sid,
+                req = urllib.request.Request(BASE + "/b/" + sid,
                                              headers={"Cookie": "; ".join(f"{c['name']}={c['value']}" for c in who_.ctx.cookies(BASE))} if who_ else {})
 
                 class _No(urllib.request.HTTPRedirectHandler):
@@ -1339,9 +1344,9 @@ with sync_playwright() as p:
                     old[who_.handle if who_ else "nobody"] = None
                 except urllib.error.HTTPError as e:
                     old[who_.handle if who_ else "nobody"] = [e.code, e.headers.get("Location")]
-            refused = [dee.api("POST", f"/social/b/{sid}/like", {"liked": False})[0],
-                       dee.api("POST", f"/social/b/{sid}/comments", {"words": "Late"})[0],
-                       dee.api("POST", f"/social/b/{sid}/bookmark", {"bookmarked": True})[0]]
+            refused = [dee.api("POST", f"/b/{sid}/like", {"liked": False})[0],
+                       dee.api("POST", f"/b/{sid}/comments", {"words": "Late"})[0],
+                       dee.api("POST", f"/b/{sid}/bookmark", {"bookmarked": True})[0]]
             check("the post's page holds the conversation (Dee's comment, counted 1 by its talk cloud, Eli's reply"
                   " followed down under it: Bluesky's way; its small label says \"2 comments\"); the drawing's old page sends Dee and nobody signed in to the post (a"
                   " redirect), and its old like, comment and bookmark addresses take nothing new",
@@ -1351,50 +1356,50 @@ with sync_playwright() as p:
                   f"page {page}; old page {old}; old addresses {refused}")
             # A post with words is Search's since the art posts plan's step 3 (the Gallery is art alone): its tile
             # there, and neither it nor the drawing it was on the wall.
-            found = urllib.request.urlopen(BASE + "/social/search?q=" + urllib.parse.quote("slow snail"), timeout=20).read().decode()
+            found = urllib.request.urlopen(BASE + "/search?q=" + urllib.parse.quote("slow snail"), timeout=20).read().decode()
             tiles_of = re.findall(r'<a class="gal-tile" href="([^"]+)"[^>]*aria-label="([^"]*)"', found)
             ours = [t for t in tiles_of if t[0] == url or t[0].endswith("/b/" + sid)]
-            wall = urllib.request.urlopen(BASE + "/social/explore", timeout=20).read().decode()
+            wall = urllib.request.urlopen(BASE + "/explore", timeout=20).read().decode()
             on_wall = [h for h in re.findall(r'<a class="gal-tile" href="([^"]+)"', wall) if h == url or h.endswith("/b/" + sid)]
             check("Search shows it once, as the post, with the one conversation's counts (2 likes, 2 comments); the"
                   " Gallery, art alone, holds neither the post nor the drawing it was",
                   len(ours) == 1 and ours[0][0] == url and "2 likes" in ours[0][1] and "2 comments" in ours[0][1]
                   and not on_wall, f"{ours}; on the wall {on_wall}")
             actx, apg = browser_as(b, cy)
-            go(apg, "/social/explore")
+            go(apg, "/explore")
             dot = apg.evaluate("() => (document.querySelector('a[data-activity]') || {}).getAttribute ? document.querySelector('a[data-activity]').getAttribute('aria-label') || 'Activity' : null")
-            go(apg, "/social/activity")
+            go(apg, "/activity")
             links = apg.evaluate("() => [...document.querySelectorAll('a.act-row')].map(a => a.getAttribute('href')).filter(Boolean)")
             close_ctx(actx, apg)
             check("Activity names the post now: the rows for Dee's and Eli's words open the post's page, none the drawing's"
                   " old one; nothing is new again (the bell's dot stays dark, the times kept)",
-                  any(l.startswith(url) for l in links) and not any("/social/b/" in l for l in links)
+                  any(l.startswith(url) for l in links) and not any("/b/" in l for l in links)
                   and dot in ("Activity",),
                   f"links {links}; the bell says {dot!r}")
             # One kept to its link (the eye's hidden): posted, it stays out of the Gallery.
             sid2 = cy.skribl("Kept to its link", "unlisted", seed=2)
-            st2, j2 = cy.api("POST", "/social/posts", {"words": "", "skribl": sid2})
+            st2, j2 = cy.api("POST", "/posts", {"words": "", "skribl": sid2})
             hid = db("select gallery_hidden_at from social_posts where skribl_id = ?", (sid2,))
-            gal = urllib.request.urlopen(BASE + "/social/explore", timeout=20).read().decode()
+            gal = urllib.request.urlopen(BASE + "/explore", timeout=20).read().decode()
             check("one kept to its link (hidden from the Gallery) stays hidden from it as a post, as the eye said",
                   st2 == 200 and hid and hid[0][0] is not None and (j2 or {}).get("go", "?") not in gal and sid2 not in gal,
                   f"{st2} {j2}; hidden {hid}")
             # THE SAME TRANSACTION: a move that fails takes the post with it.
             sid3 = cy.skribl("Moved or nothing", "public", seed=3)
-            dee.pg.goto(BASE + "/social/b/" + sid3)
+            dee.pg.goto(BASE + "/b/" + sid3)
             dee.pg.wait_for_timeout(300)
-            dee.api("POST", f"/social/b/{sid3}/like", {"liked": True})
-            dee.api("POST", f"/social/b/{sid3}/comments", {"words": "Wait for it"})
-            dee.api("POST", f"/social/b/{sid3}/bookmark", {"bookmarked": True})
+            dee.api("POST", f"/b/{sid3}/like", {"liked": True})
+            dee.api("POST", f"/b/{sid3}/comments", {"words": "Wait for it"})
+            dee.api("POST", f"/b/{sid3}/bookmark", {"bookmarked": True})
             db("create trigger composer_no_move before update on social_likes begin select raise(abort, 'no move'); end")
             try:
-                st3, j3 = cy.api("POST", "/social/posts", {"words": "Half?", "skribl": sid3})
+                st3, j3 = cy.api("POST", "/posts", {"words": "Half?", "skribl": sid3})
             finally:
                 db("drop trigger composer_no_move")
             stayed = db("select (select count(*) from social_posts where skribl_id = ?), (select count(*) from social_likes where drawing_id = ?),"
                         " (select count(*) from social_comments where drawing_id = ?), (select count(*) from social_bookmarks where drawing_id = ?)",
                         (sid3, sid3, sid3, sid3))[0]
-            st4, j4 = cy.api("POST", "/social/posts", {"words": "Whole", "skribl": sid3})
+            st4, j4 = cy.api("POST", "/posts", {"words": "Whole", "skribl": sid3})
             moved = db("select (select count(*) from social_likes where drawing_id = ?), (select count(*) from social_comments where drawing_id = ?),"
                        " (select count(*) from social_bookmarks where drawing_id = ?)", (sid3, sid3, sid3))[0]
             check("in the same transaction as the post: a move refused by the database leaves no post and nothing moved (the"
@@ -1402,22 +1407,22 @@ with sync_playwright() as p:
                   st3 >= 500 and stayed == (0, 1, 1, 1) and st4 == 200 and moved == (0, 0, 0),
                   f"refused {st3} {j3}; then post, likes, comments {stayed}; again {st4}, left on the drawing {moved}")
             # Guards.
-            st_post, j_post = cy.api("POST", "/social/posts", {"words": "", "skribl": sid})
+            st_post, j_post = cy.api("POST", "/posts", {"words": "", "skribl": sid})
             mine_d = eli.skribl("Eli's", "public", seed=5)
-            g = {"somebody else's": cy.api("POST", "/social/posts", {"words": "", "skribl": mine_d}),
+            g = {"somebody else's": cy.api("POST", "/posts", {"words": "", "skribl": mine_d}),
                  "in a post": (st_post, j_post),
-                 "beside a new one": cy.api("POST", "/social/posts", {"words": "", "skribl": sid2, "payload": drawing()}),
-                 "no token": cy.api("POST", "/social/posts", {"words": "", "skribl": sid}, token=False),
-                 "nothing": cy.api("POST", "/social/posts", {"words": "", "skribl": "nope"})}
-            cy.pg.goto(BASE + "/social/@cyra")
+                 "beside a new one": cy.api("POST", "/posts", {"words": "", "skribl": sid2, "payload": drawing()}),
+                 "no token": cy.api("POST", "/posts", {"words": "", "skribl": sid}, token=False),
+                 "nothing": cy.api("POST", "/posts", {"words": "", "skribl": "nope"})}
+            cy.pg.goto(BASE + "/@cyra")
             cy.pg.wait_for_timeout(300)
-            fst, fj = cy.api("POST", "/social/you/face", {"payload": drawing(seed=9)})
-            g["a face"] = cy.api("POST", "/social/posts", {"words": "", "skribl": (fj or {}).get("face")})
-            n_st, n_j = cy.api("POST", f"/social/p/{pid}/comments", {"words": "", "payload": drawing(seed=6)})
+            fst, fj = cy.api("POST", "/you/face", {"payload": drawing(seed=9)})
+            g["a face"] = cy.api("POST", "/posts", {"words": "", "skribl": (fj or {}).get("face")})
+            n_st, n_j = cy.api("POST", f"/p/{pid}/comments", {"words": "", "payload": drawing(seed=6)})
             cm_sk = db("select skribl_id from social_comments where public_id = ?", ((n_j or {}).get("comment"),))
-            g["a comment's drawing"] = cy.api("POST", "/social/posts", {"words": "", "skribl": cm_sk[0][0] if cm_sk else "x"})
+            g["a comment's drawing"] = cy.api("POST", "/posts", {"words": "", "skribl": cm_sk[0][0] if cm_sk else "x"})
             try:
-                req = urllib.request.Request(BASE + "/social/posts", data=json.dumps({"words": "", "skribl": sid}).encode(),
+                req = urllib.request.Request(BASE + "/posts", data=json.dumps({"words": "", "skribl": sid}).encode(),
                                              method="POST", headers={"Content-Type": "application/json", "Origin": BASE})
                 urllib.request.urlopen(req, timeout=20)
                 g["nobody"] = (200, None)
@@ -1445,7 +1450,7 @@ with sync_playwright() as p:
             for screen in ("phone", "desk"):
                 for scheme in ("light", "dark"):
                     ctx, pg = browser_as(b, fay, screen, scheme)
-                    go(pg, "/social/explore")
+                    go(pg, "/explore")
                     open_composer(pg, screen)
                     out[f"{screen} {scheme} empty"] = pg.evaluate(CENSUS, "#composeSheet .make-sheet")
                     yours(pg, screen)
@@ -1476,7 +1481,7 @@ with sync_playwright() as p:
         try:
             quinn = someone(b, "quinn", "Quinn Ash")
             rae = someone(b, "rae", "Rae Bloom")
-            st, made = quinn.api("POST", "/social/posts", {"words": "Quinn's to be quoted", "payload": drawing(seed=91)})
+            st, made = quinn.api("POST", "/posts", {"words": "Quinn's to be quoted", "payload": drawing(seed=91)})
             qp = (made or {}).get("post")
             qsid = quinn.skribl("Quinn's drawing, outside a post", seed=92)
             OPEN = """() => { const w = document.getElementById('composeSheet'), q = w.querySelector('[data-compose-quote]');
@@ -1493,8 +1498,8 @@ with sync_playwright() as p:
             for screen in ("phone", "desk"):
                 ctx, pg = browser_as(b, rae, screen=screen, scheme="light" if screen == "phone" else "dark")
                 sent = []
-                pg.on("request", lambda r: sent.append(r.post_data) if r.method == "POST" and r.url.endswith("/social/posts") else None)
-                go(pg, f"/social/p/{qp}", wait=900)
+                pg.on("request", lambda r: sent.append(r.post_data) if r.method == "POST" and r.url.endswith("/posts") else None)
+                go(pg, f"/p/{qp}", wait=900)
                 tap(pg, ".post-page > .post-row .rp-btn", screen)
                 pg.wait_for_timeout(700)
                 tap(pg, '#repostSheet [data-rp="quote"]', screen)
@@ -1544,7 +1549,7 @@ with sync_playwright() as p:
             check("Post sends the words and the quote ({words, quote}) and lands on the new post: a quote of words alone"
                   " (no drawing of its own), quoting Quinn's",
                   posted.get("sent") and unkeyed(posted["sent"][-1]) == {"words": "Rae's words on Quinn's, phone", "quote": qp}
-                  and posted["at"].startswith("/social/p/") and new != qp
+                  and posted["at"].startswith("/p/") and new != qp
                   and row == [(1, qp, None, "Rae's words on Quinn's, phone")],
                   json.dumps([posted, row]))
             mk = got.get(("desk", "make")) or {}
@@ -1555,8 +1560,8 @@ with sync_playwright() as p:
             # A DRAWING SHOWN OUTSIDE A POST: Quote alone, sending quote_drawing.
             ctx, pg = browser_as(b, rae)
             sent = []
-            pg.on("request", lambda r: sent.append(r.post_data) if r.method == "POST" and r.url.endswith("/social/posts") else None)
-            go(pg, f"/social/b/{qsid}", wait=900)
+            pg.on("request", lambda r: sent.append(r.post_data) if r.method == "POST" and r.url.endswith("/posts") else None)
+            go(pg, f"/b/{qsid}", wait=900)
             tap(pg, ".post-page > .post-row .rp-btn", "phone")
             pg.wait_for_timeout(700)
             rows_ = pg.evaluate("() => [...document.querySelectorAll('#repostSheet .post-act')].filter(b => !b.hidden).map(b => b.getAttribute('data-rp'))")
@@ -1590,7 +1595,7 @@ with sync_playwright() as p:
         try:
             hana = someone(b, "hana", "Hana Bell")
             ctx, pg = browser_as(b, hana)
-            go(pg, "/social/")
+            go(pg, "/")
             open_composer(pg)
             tap(pg, "#composeSheet [data-compose-open=pad]")
             fr = editor_frame(pg, "skribl-pad")
@@ -1646,7 +1651,7 @@ with sync_playwright() as p:
             check("Make yours, in the Pad the composer opened: Your hand opens over that Pad, three frames deep (the page,"
                   " the composer's Pad, Your hand), saying \"Your drawing is waiting in your post.\"; the page, the sheet and"
                   " the composer's frame are where they were, the Pad still at compose=1 with every stroke and Add its button",
-                  before["strokes"] > 20 and up["host"] == {"at": "/social/", "sheet": True, "pad": True, "src": "/skribl-pad?compose=1",
+                  before["strokes"] > 20 and up["host"] == {"at": "/", "sheet": True, "pad": True, "src": "/skribl-pad?compose=1",
                                                             "attached": None}
                   and up["pad"] == dict(before, hand=True, text=False) and up["depth"] == 2
                   and up["hand"] == {"at": "/skribl-pad?letters=1&back=pad&over=1", "over": "post",
@@ -1672,7 +1677,7 @@ with sync_playwright() as p:
             nell = someone(b, "nell", "Nell Ortiz")
             ctx, pg = browser_as(b, nell, "desk", "dark")
             pg.set_viewport_size({"width": 1366, "height": 768})
-            go(pg, "/social/")
+            go(pg, "/")
             open_composer(pg, "desk")
             tap(pg, "#composeSheet [data-compose-open=pad]", "desk")
             fr = editor_frame(pg, "skribl-pad")
@@ -1713,7 +1718,7 @@ with sync_playwright() as p:
                        signin: a ? a.getAttribute('href') : null,
                        make: document.getElementById('composeSheet').classList.contains('is-open'),
                        att: !!(window.SocialComposer && SocialComposer.attached()) }; }"""
-            SIGNIN = "/social/signin?next=/social/?make%3Dkept"
+            SIGNIN = "/signin?next=/?make%3Dkept"
             gil = someone(b, "gil", "Gil Ortega")
             # Counted once the person is there: the site's first person to join gets Blooby's welcome post.
             posts_before = db("select count(*) from social_posts")[0][0]
@@ -1745,7 +1750,7 @@ with sync_playwright() as p:
 
             # Home's button, signed out: the member's Make, without a face or Yours.
             ctx, pg = browser_as(b, None)
-            go(pg, "/social/")
+            go(pg, "/")
             home = pg.evaluate("""() => { const m = document.querySelector('.hello .cta [data-make]');
               return m ? { words: m.textContent.trim(), controls: m.getAttribute('aria-controls') } : null; }""")
             press(pg, ".hello .cta [data-make]")
@@ -1791,7 +1796,7 @@ with sync_playwright() as p:
                   and kept == {"words": "Hello, nobody yet.", "drawing": True}, f"{draw_ask} kept {kept}")
             # Signed in, at the address Sign in comes back to.
             sign_in(ctx)
-            go(pg, "/social/?make=kept", wait=1800)
+            go(pg, "/?make=kept", wait=1800)
             back = pg.evaluate("""() => ({ at: location.pathname + location.search,
               open: document.getElementById('composeSheet').classList.contains('is-open'),
               words: document.querySelector('#composeSheet [data-compose-words]').value,
@@ -1801,22 +1806,22 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
             check("signed in at Sign in's address: Make opens on what was kept signed out, the words and the drawing, under"
                   " the member's own key; the address forgets the ask, and the signed-out copy is gone",
-                  back["at"] == "/social/" and back["open"] and back["words"] == "Hello, nobody yet." and back["att"]
+                  back["at"] == "/" and back["open"] and back["words"] == "Hello, nobody yet." and back["att"]
                   and (back["keep"] or "").startswith("site:") and left is None, f"{back} left {left}")
             # A member's own kept words are never put over: theirs come back, the signed-out copy waits.
             ctx, pg = browser_as(b, None)
-            go(pg, "/social/")
+            go(pg, "/")
             press(pg, ".hello .cta [data-make]")
             pg.wait_for_timeout(800)
             pg.fill("#composeSheet [data-compose-words]", "Signed out words.")
             press(pg, "#composeSheet [data-compose-post]")
             pg.wait_for_timeout(800)
             sign_in(ctx)
-            go(pg, "/social/", wait=1200)
+            go(pg, "/", wait=1200)
             open_composer(pg)
             pg.fill("#composeSheet [data-compose-words]", "Mine, from before.")
             pg.wait_for_timeout(900)
-            go(pg, "/social/?make=kept", wait=1800)
+            go(pg, "/?make=kept", wait=1800)
             theirs = pg.evaluate("() => document.querySelector('#composeSheet [data-compose-words]').value")
             waiting = pg.evaluate(KEPT_OUT)
             close_ctx(ctx, pg)
@@ -1826,7 +1831,7 @@ with sync_playwright() as p:
                   f"{theirs!r} {waiting}")
             # Post as art, signed out: the drawing kept in Make, the Pad put away, the ask.
             ctx, pg = browser_as(b, None)
-            go(pg, "/social/")
+            go(pg, "/")
             press(pg, ".hello .cta [data-make]")
             pg.wait_for_timeout(800)
             drawing_in(pg, as_art=True)
@@ -1846,7 +1851,7 @@ with sync_playwright() as p:
             flipdoc = json.loads((ROOT / "skribl/static/help/demos/flip-bounce.json").read_text())
             flipdoc.pop("thumbnail", None)
             ctx, pg = browser_as(b, None)
-            go(pg, "/social/")
+            go(pg, "/")
             press(pg, ".hello .cta [data-make]")
             pg.wait_for_timeout(800)
             press(pg, "#composeSheet [data-compose-open=flip]")
@@ -1873,7 +1878,7 @@ with sync_playwright() as p:
                   and db("select count(*) from social_posts")[0][0] == posts_before, f"{flip_ask} flip away {flip_away} sheet {flip_sheet}")
             # Its words, read off the paint, light and dark.
             ctx, pg = browser_as(b, None, scheme="dark")
-            go(pg, "/social/")
+            go(pg, "/")
             press(pg, ".hello .cta [data-make]")
             pg.wait_for_timeout(800)
             pg.fill("#composeSheet [data-compose-words]", "Dark words.")
@@ -1899,7 +1904,7 @@ with sync_playwright() as p:
         try:
             nell = someone(b, "nell", "Nell Ortiz")
             ctx, pg = browser_as(b, nell)
-            go(pg, "/social/@nell")
+            go(pg, "/@nell")
             open_composer(pg)
             pg.fill("#composeWords", "Kept through a reload \U0001F3A8")
             tap(pg, "#composeSheet [data-compose-open=pad]")
@@ -1958,9 +1963,9 @@ with sync_playwright() as p:
             pg.fill("#composeWords", "Section 12, posted and forgotten")
             pg.wait_for_timeout(600)
             tap(pg, "#composeSheet [data-compose-post]")
-            pg.wait_for_url(re.compile(r"/social/p/"), timeout=15000)
+            pg.wait_for_url(re.compile(r"/p/"), timeout=15000)
             pg.wait_for_timeout(800)
-            go(pg, "/social/@nell")
+            go(pg, "/@nell")
             pg.wait_for_timeout(800)
             open_composer(pg)
             after_post = pg.evaluate("() => ({ words: document.getElementById('composeWords').value, att: SocialComposer.attached() })")
@@ -1968,7 +1973,7 @@ with sync_playwright() as p:
                   str(after_post))
             # A RETRY POSTS ONCE: the first Post reaches the server and its answer never comes back (the page hears a
             # network failure); Post again finds the post it made. Two posts by one key are never made.
-            go(pg, "/social/@nell")
+            go(pg, "/@nell")
             open_composer(pg)
             pg.fill("#composeWords", "Section 12, sent once though pressed twice")
             pg.wait_for_timeout(600)
@@ -1981,18 +1986,18 @@ with sync_playwright() as p:
                     route.abort()          # ...and the page never hears
                 else:
                     route.continue_()
-            pg.route(re.compile(r"/social/posts$"), lose_answer)
+            pg.route(re.compile(r"/posts$"), lose_answer)
             tap(pg, "#composeSheet [data-compose-post]")
             pg.wait_for_timeout(1500)
             said_lost = pg.evaluate("() => document.querySelector('[data-compose-say]').textContent")
             tap(pg, "#composeSheet [data-compose-post]")
-            pg.wait_for_url(re.compile(r"/social/p/"), timeout=15000)
-            pg.unroute(re.compile(r"/social/posts$"))
+            pg.wait_for_url(re.compile(r"/p/"), timeout=15000)
+            pg.unroute(re.compile(r"/posts$"))
             landed = pg.url.rsplit("/", 1)[-1]
             twice = db("select public_id from social_posts where words = ?", ("Section 12, sent once though pressed twice",))
-            k1 = nell.api("POST", "/social/posts", {"words": "Section 12, by its key", "key": "sectiontwelvekey01"})
-            k2 = nell.api("POST", "/social/posts", {"words": "Section 12, by its key", "key": "sectiontwelvekey01"})
-            kbad = nell.api("POST", "/social/posts", {"words": "Section 12, a bad key", "key": "no spaces!"})[0]
+            k1 = nell.api("POST", "/posts", {"words": "Section 12, by its key", "key": "sectiontwelvekey01"})
+            k2 = nell.api("POST", "/posts", {"words": "Section 12, by its key", "key": "sectiontwelvekey01"})
+            kbad = nell.api("POST", "/posts", {"words": "Section 12, a bad key", "key": "no spaces!"})[0]
             bykey = db("select count(*) from social_posts where words = ?", ("Section 12, by its key",))[0][0]
             check("a retry posts once: the first Post made the post but its answer was lost (the sheet said it didn't"
                   " go); Post again lands on that same post, and one post was made; through the route, a second ask with"
@@ -2003,7 +2008,7 @@ with sync_playwright() as p:
                   and bykey == 1 and kbad == 400,
                   f"said {said_lost!r}; landed {landed}; rows {twice}; by key {k1} then {k2}, {bykey} row(s); bad key {kbad}")
             # CTRL+ENTER POSTS (the Bluesky diagnostic, Nov 28); Enter alone is a new line.
-            go(pg, "/social/@nell")
+            go(pg, "/@nell")
             open_composer(pg)
             pg.fill("#composeWords", "Section 12, two lines")
             pg.focus("#composeWords")
@@ -2014,12 +2019,12 @@ with sync_playwright() as p:
                 pg.keyboard.press("Control+Enter")
             keyed = db("select words from social_posts where words like 'Section 12, two lines%'")
             check("Ctrl+Enter posts from the words, as Post does; Enter alone is a new line",
-                  two == "Section 12, two lines\nand posted from the keys" and "/social/p/" in pg.url
+                  two == "Section 12, two lines\nand posted from the keys" and "/p/" in pg.url
                   and keyed == [("Section 12, two lines\nand posted from the keys",)], f"{two!r}; {pg.url}; {keyed}")
             # A QUOTE IS KEPT TOO: Quote on her own post, words, put away, the page reloaded; the sheet opened by a
             # script (Make itself is a post of your own and lets a quote go, as it always did) holds the quote again.
             qp = landed
-            go(pg, f"/social/p/{qp}", wait=900)
+            go(pg, f"/p/{qp}", wait=900)
             tap(pg, ".post-page > .post-row .rp-btn")
             pg.wait_for_timeout(600)
             tap(pg, '#repostSheet [data-rp="quote"]')

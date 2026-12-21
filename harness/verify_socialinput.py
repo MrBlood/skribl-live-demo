@@ -14,7 +14,7 @@ double, and the letters' recipient for a name that is not a string.
 
 1. THROUGH THE REAL ROUTES, EVERY PLACE: every malformed value at every place
    of an answer, drawn back on a Pad drawing and on a Flip (POST
-   /social/posts), and written back on a letter (POST /social/letters); each
+   /posts), and written back on a letter (POST /letters); each
    answered below 500. And one of each kind at every place of a drawing
    posted on its own, sent as a drawn comment and kept as a face, which go to
    Skribl whole. In process with Flask's test client: two people who follow
@@ -167,20 +167,20 @@ T, TH = signed_in(theo)
 
 # ---------------------------------------------------------------------- 1
 print("\n1 — THROUGH THE REAL ROUTES, EVERY PLACE")
-st_pad, j_pad = send(A, AH, "/social/posts", {"words": "A cat", "payload": PAD})
-st_flip, j_flip = send(A, AH, "/social/posts", {"words": "A flip", "payload": FLIP})
-st_letter, j_letter = send(A, AH, "/social/letters", {"to": "theo", "payload": PAD})
-ok_answer = send(T, TH, "/social/posts", {"draw_back": j_pad.get("post"), "payload": PAD})
-ok_back = send(T, TH, "/social/letters", {"written_on": j_letter.get("letter"), "payload": PAD})
+st_pad, j_pad = send(A, AH, "/posts", {"words": "A cat", "payload": PAD})
+st_flip, j_flip = send(A, AH, "/posts", {"words": "A flip", "payload": FLIP})
+st_letter, j_letter = send(A, AH, "/letters", {"to": "theo", "payload": PAD})
+ok_answer = send(T, TH, "/posts", {"draw_back": j_pad.get("post"), "payload": PAD})
+ok_back = send(T, TH, "/letters", {"written_on": j_letter.get("letter"), "payload": PAD})
 check("the instrument: a Pad drawing, a Flip and a letter posted; a good answer drawn back and written back",
       st_pad == 200 and st_flip == 200 and st_letter == 200 and ok_answer[0] == 200 and ok_back[0] == 200,
       f"pad {st_pad} flip {st_flip} letter {st_letter} {j_letter.get('error')}; draw back {ok_answer[0]} "
       f"{ok_answer[1].get('error')}; write back {ok_back[0]} {ok_back[1].get('error')}")
 
 for label, url, key, target, base in (
-        ("drawn back on a Pad drawing", "/social/posts", "draw_back", j_pad.get("post"), PAD),
-        ("drawn back on a Flip", "/social/posts", "draw_back", j_flip.get("post"), FLIP),
-        ("written back on a letter", "/social/letters", "written_on", j_letter.get("letter"), PAD)):
+        ("drawn back on a Pad drawing", "/posts", "draw_back", j_pad.get("post"), PAD),
+        ("drawn back on a Flip", "/posts", "draw_back", j_flip.get("post"), FLIP),
+        ("written back on a letter", "/letters", "written_on", j_letter.get("letter"), PAD)):
     broke, tried, said = [], 0, {}
     for what, answer in answers(base):
         tried += 1
@@ -191,9 +191,9 @@ for label, url, key, target, base in (
     check(f"every malformed answer {label}: below 500 (a no, or a drawing that holds)", tried > 500 and not broke,
           f"{tried} sent, answers {dict(sorted(said.items()))}; {len(broke)} at 500: {broke[:4]}")
 
-for label, url in (("posted on its own", "/social/posts"),
-                   ("sent as a drawn comment", f"/social/p/{j_pad.get('post')}/comments"),
-                   ("kept as a face", "/social/you/face")):
+for label, url in (("posted on its own", "/posts"),
+                   ("sent as a drawn comment", f"/p/{j_pad.get('post')}/comments"),
+                   ("kept as a face", "/you/face")):
     broke, tried, said = [], 0, {}
     for what, drawing in answers(PAD, KINDS):
         tried += 1
@@ -209,10 +209,10 @@ print("\n2 — WHAT SKRIBL STORES")
 for label, stored in (("a pause rule that is a list", put(PAD, ("pauseMode",), [])),
                       ("a pause rule that is an object", put(PAD, ("pauseMode",), {"a": 1})),
                       ("a recolour's number past a double", put(PAD, ("frames", 0, "recolors", 0, "k"), 10 ** 400))):
-    st, j = send(A, AH, "/social/posts", {"words": "Stored", "payload": stored})
-    stl, jl = send(A, AH, "/social/letters", {"to": "theo", "payload": stored})
-    back = send(T, TH, "/social/posts", {"draw_back": j.get("post"), "payload": PAD}) if st == 200 else (None, {})
-    wrote = send(T, TH, "/social/letters", {"written_on": jl.get("letter"), "payload": PAD}) if stl == 200 else (None, {})
+    st, j = send(A, AH, "/posts", {"words": "Stored", "payload": stored})
+    stl, jl = send(A, AH, "/letters", {"to": "theo", "payload": stored})
+    back = send(T, TH, "/posts", {"draw_back": j.get("post"), "payload": PAD}) if st == 200 else (None, {})
+    wrote = send(T, TH, "/letters", {"written_on": jl.get("letter"), "payload": PAD}) if stl == 200 else (None, {})
     check(f"a drawing Skribl stores with {label}: kept, then drawn back on and written back on below 500",
           st == 200 and stl == 200 and back[0] is not None and back[0] < 500 and wrote[0] is not None
           and wrote[0] < 500,
@@ -223,9 +223,9 @@ for label, stored in (("a pause rule that is a list", put(PAD, ("pauseMode",), [
 print("\n3 — A LETTER'S RECIPIENT THAT IS NOT A NAME")
 got = {}
 for to in (5, ["theo"], {"handle": "theo"}, True, 1e999):
-    st, j = send(A, AH, "/social/letters", {"to": to, "payload": PAD})
+    st, j = send(A, AH, "/letters", {"to": to, "payload": PAD})
     got[repr(to)] = (st, j.get("error"))
-nobody = send(A, AH, "/social/letters", {"to": "nobody_here", "payload": PAD})
+nobody = send(A, AH, "/letters", {"to": "nobody_here", "payload": PAD})
 check("a recipient that is a number, a list, an object or true: \"not_friends\", as for nobody by that name",
       all(v == (403, "not_friends") for v in got.values()) and nobody[0] == 403
       and nobody[1].get("error") == "not_friends", f"{got}; nobody {nobody[0]} {nobody[1].get('error')}")

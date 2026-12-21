@@ -319,7 +319,7 @@ def member(b, handle, name):
     """Somebody who joined through an invite (the first through the first
     invite code), signed in, in a browser of their own."""
     p = Person(b)
-    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    link = (BASE + "/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
     pg = p.pg
     pg.goto(link)
     pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
@@ -355,27 +355,27 @@ PAD = """async ([title, vis, seed]) => {
 def make_post(who, words, seed=0, payload=None):
     """A post as Home's composer sends one: its public id, or None."""
     c = who.client()
-    c.get("/social/")
-    st, j = c.post_json("/social/posts", {"words": words, "payload": payload or drawing(seed=seed)})
+    c.get("/")
+    st, j = c.post_json("/posts", {"words": words, "payload": payload or drawing(seed=seed)})
     return j.get("post") if st == 200 and isinstance(j, dict) else None
 
 
 def make_drawing(who, title, seed=0, vis="public"):
     """A drawing from the Pad (shown in the gallery when public): its skribl's public id, or None."""
-    who.pg.goto(BASE + "/social/")
+    who.pg.goto(BASE + "/")
     st, sid = who.pg.evaluate(PAD, [title, vis, seed])
     return sid if st == 201 else None
 
 
 def page_of(on):
     kind, oid = on
-    return f"/social/{'p' if kind == 'p' else 'b'}/{oid}"
+    return f"/{'p' if kind == 'p' else 'b'}/{oid}"
 
 
 def block(who, handle):
     c = who.client()
-    c.get("/social/")
-    return c.post_json(f"/social/@{handle}/block", {})[0]
+    c.get("/")
+    return c.post_json(f"/@{handle}/block", {})[0]
 
 
 def skribl_of(post):
@@ -456,7 +456,7 @@ def mark(who, on, kept=True, raw=None, token=None, origin=BASE):
     c.origin = origin
     c.get(page_of(on))
     if not c.token:
-        c.get("/social/")      # a page they cannot open: the token from one they can
+        c.get("/")      # a page they cannot open: the token from one they can
     return c.post_json(page_of(on) + "/bookmark", raw if raw is not None else {"bookmarked": kept}, token=token)
 
 
@@ -646,7 +646,7 @@ with app.app_context():
             rec.append((statement, params))
     event.listen(db.engine, "before_cursor_execute", keep)
     calls = {}
-    with app.test_request_context("/social/"):
+    with app.test_request_context("/"):
         for name, call in (("list", lambda: B.marked_page(me)),
                            ("marked", lambda: B.marked(me, posts=[row.id], drawings=["nothing"]))):
             rec.clear()
@@ -663,7 +663,7 @@ with app.app_context():
         if "social_bookmarks" in statement:
             seen.append(statement.split()[0])
     event.listen(db.engine, "before_cursor_execute", count)
-    page = app.test_client(use_cookies=False).get("/social/", headers={"Cookie": home_as, "X-Forwarded-For": "10.250.1.2"})
+    page = app.test_client(use_cookies=False).get("/", headers={"Cookie": home_as, "X-Forwarded-For": "10.250.1.2"})
     event.remove(db.engine, "before_cursor_execute", count)
     out["reads"] = seen
     out["cards"] = page.get_data(as_text=True).count('class="post-card"')
@@ -693,7 +693,7 @@ with sync_playwright() as p:
             rows = {}
             for screen in ("phone", "desk"):
                 ctx, pg = browser_as(b, kai, screen=screen)
-                go(pg, "/social/", wait=500)
+                go(pg, "/", wait=500)
                 to(pg, card(p1), 120)
                 open_sheet(pg, card(p1) + " [data-post-menu]")
                 rows[(screen, "their card")] = pg.evaluate(ROWS)
@@ -702,10 +702,10 @@ with sync_playwright() as p:
                 to(pg, card(k1), 120)
                 open_sheet(pg, card(k1) + " [data-post-menu]")
                 rows[(screen, "your own card")] = pg.evaluate(ROWS)
-                go(pg, f"/social/p/{p1}")
+                go(pg, f"/p/{p1}")
                 open_sheet(pg, PAGE_MENU)
                 rows[(screen, "a post's page")] = pg.evaluate(ROWS)
-                go(pg, f"/social/b/{d1}")
+                go(pg, f"/b/{d1}")
                 open_sheet(pg, PAGE_MENU)
                 rows[(screen, "a drawing's page")] = pg.evaluate(ROWS)
                 close_ctx(ctx, pg)
@@ -749,11 +749,11 @@ with sync_playwright() as p:
             l1 = make_drawing(kai, "Section 1, Kai's link-only drawing", seed=12, vis="unlisted")
             downs = {}
             ctx, pg = browser_as(b, kai)
-            go(pg, f"/social/p/{t1}")
+            go(pg, f"/p/{t1}")
             downs["taken down"] = (pg.evaluate("() => !!document.querySelector('.post-page .post-down')"), None)
             open_sheet(pg, PAGE_MENU)
             downs["taken down"] = (downs["taken down"][0], [r["name"] for r in pg.evaluate(ROWS)["cards"][0]])
-            go(pg, f"/social/b/{l1}")
+            go(pg, f"/b/{l1}")
             open_sheet(pg, PAGE_MENU)
             downs["link-only"] = (True, [r["name"] for r in pg.evaluate(ROWS)["cards"][0]])
             close_ctx(ctx, pg)
@@ -763,7 +763,7 @@ with sync_playwright() as p:
                                                  for v in downs.values()),
                   json.dumps(downs))
             ctx, pg = browser_as(b, kai)
-            go(pg, "/social/", wait=500)
+            go(pg, "/", wait=500)
             to(pg, card(p1), 120)
             row = pg.evaluate("(s) => [...document.querySelector(s + ' .post-row').children].map(k => k.classList.contains('db-pen') ? 'db-pen' : [...k.classList].find(c => /^(post|lk|rp)-/.test(c)))"
                               " .concat([document.querySelectorAll(s + ' .post-row .ic-mark').length + ' ribbons'])", card(p1))
@@ -784,7 +784,7 @@ with sync_playwright() as p:
             make_post(pia, "Section 2, Pia's next, so the first sits lower")
             d2 = make_drawing(pia, "Section 2, Pia's drawing", seed=21)
             ctx, pg = browser_as(b, kai, screen="phone", scheme="light")
-            go(pg, "/social/", wait=500)
+            go(pg, "/", wait=500)
             # Its ⋯ low on the screen, just where the toast rises: the next
             # press is the one the toast must keep clear of.
             pg.evaluate("(s) => { const m = document.querySelector(s + ' [data-post-menu]'); const r = m.getBoundingClientRect();"
@@ -842,7 +842,7 @@ with sync_playwright() as p:
                   f"gone {gone} {t_gone}; back {back} {t_undo}; focus {focus}")
             # A DRAWING SHOWN OUTSIDE A POST, on its own page, on a desk in dark.
             ctx, pg = browser_as(b, kai, screen="desk", scheme="dark")
-            go(pg, f"/social/b/{d2}")
+            go(pg, f"/b/{d2}")
             open_sheet(pg, PAGE_MENU)
             press_mark(pg)
             dt1 = pg.evaluate(TOAST)
@@ -937,10 +937,10 @@ with sync_playwright() as p:
             # THE LIMIT: 120 an hour, a person, keeping and taking away alike.
             ozzy = someone(b, "ozzy", "Ozzy Tate")
             c = ozzy.client()
-            c.get(f"/social/p/{p3}")
+            c.get(f"/p/{p3}")
             codes = []
             for i in range(125):
-                st, _ = c.post_json(f"/social/p/{p3}/bookmark", {"bookmarked": i % 2 == 0})
+                st, _ = c.post_json(f"/p/{p3}/bookmark", {"bookmarked": i % 2 == 0})
                 codes.append(st)
                 if st == 429:
                     break
@@ -957,11 +957,11 @@ with sync_playwright() as p:
             p4 = make_post(pia, "Section 4, Pia's")
             before = db("select count(*) from social_bookmarks")[0][0]
             outs = {}
-            for screen, path, opener in (("phone", f"/social/p/{p4}", PAGE_MENU),
-                                         ("desk", "/social/@pia", card(p4) + " [data-post-menu]")):
+            for screen, path, opener in (("phone", f"/p/{p4}", PAGE_MENU),
+                                         ("desk", "/@pia", card(p4) + " [data-post-menu]")):
                 ctx, pg = browser_as(b, None, screen=screen)
                 go(pg, path)
-                if path.startswith("/social/@"):
+                if path.startswith("/@"):
                     to(pg, card(p4), 120)
                 open_sheet(pg, opener)
                 first = [r["name"] for r in pg.evaluate(ROWS)["cards"][0]][:1]
@@ -983,7 +983,7 @@ with sync_playwright() as p:
                 outs[screen] = {"first": first, "sheet": sheet, "back": back, "path": path}
                 close_ctx(ctx, pg)
             after = db("select count(*) from social_bookmarks")[0][0]
-            nxt = lambda pth: ["/social/signin", pth]
+            nxt = lambda pth: ["/signin", pth]
             check("signed out, the ⋯ shows Bookmark first; a tap raises “Bookmark this post?” in a sheet's paper (“Sign"
                   " in, and it’s kept for you on your page, where only you can see it.”), Not now | Sign in, focus on Not"
                   " now, the ⋯ gone down: on a post's page (a phone) and a profile's card (a desk)",
@@ -1012,17 +1012,17 @@ with sync_playwright() as p:
             p5 = make_post(rae, "Section 5, Rae's")
             d5 = make_drawing(rae, "Section 5, Rae's drawing", seed=51)
             rc = rae.client()
-            st_a, act0 = rc.get("/social/activity")
+            st_a, act0 = rc.get("/activity")
             rows0 = act0.count('class="act-row')
             mark(sam, ("p", p5))
             mark(tia, ("p", p5))
             mark(sam, ("s", d5))
-            st_b, act1 = rc.get("/social/activity")
-            _, home1 = rc.get("/social/")
+            st_b, act1 = rc.get("/activity")
+            _, home1 = rc.get("/")
             srcs = {}
             for name, cl in (("Rae, its maker", rae.client()), ("Sam, who kept it", sam.client()),
                              ("Tia, who kept it", tia.client()), ("nobody", Client())):
-                for path in (f"/social/p/{p5}", f"/social/b/{d5}", "/social/@rae"):
+                for path in (f"/p/{p5}", f"/b/{d5}", "/@rae"):
                     srcs[(name, path)] = cl.get(path)[1]
             def counted(src):
                 txt = re.sub(r"<[^>]+>", " ", src)
@@ -1031,7 +1031,7 @@ with sync_playwright() as p:
             marked_in = {f"{k[0]} {k[1]}": v.count("data-marked") for k, v in srcs.items()}
             mine_only = all(n == 0 for (who, path), n in ((k, srcs[k].count("data-marked")) for k in srcs)
                             if who in ("Rae, its maker", "nobody")) and all(
-                srcs[(w, f"/social/p/{p5}")].count("data-marked") == 1 for w in ("Sam, who kept it", "Tia, who kept it"))
+                srcs[(w, f"/p/{p5}")].count("data-marked") == 1 for w in ("Sam, who kept it", "Tia, who kept it"))
             check("nobody is told: the maker's Activity holds no row more for it (posts and drawings kept by two people)"
                   " and the bell wears no dot",
                   st_a == 200 and st_b == 200 and act1.count('class="act-row') == rows0 and "act-dot" not in home1,
@@ -1082,27 +1082,27 @@ with sync_playwright() as p:
             block(bea, "eli")
             block(fay, "bea")
             mc = bea.client()
-            mc.get("/social/@hal")
-            mc.post_json("/social/@hal/mute", {})
+            mc.get("/@hal")
+            mc.post_json("/@hal/mute", {})
             # Ivy hides one from the Gallery (link-only) and deletes another in
             # Skribl's own Library, not through the site: their rows stay.
             ic_ = ivy.client()
-            ic_.get(f"/social/b/{dl}")
-            st_l, _ = ic_.post_json(f"/social/b/{dl}/gallery", {"gallery": False})
-            ivy.pg.goto(BASE + "/social/")
+            ic_.get(f"/b/{dl}")
+            st_l, _ = ic_.post_json(f"/b/{dl}/gallery", {"gallery": False})
+            ivy.pg.goto(BASE + "/")
             st_x = ivy.pg.evaluate("""async (id) => { await fetch('/api/skribls?limit=1', { credentials: 'same-origin' });
               const tok = (document.cookie.match(/(?:^|; )skribl_csrf=([^;]+)/) || [])[1] || '';
               const r = await fetch('/api/skribls/' + id, { method: 'DELETE', credentials: 'same-origin',
                 headers: { 'X-Skribl-CSRF': decodeURIComponent(tok) } }); return r.status; }""", dx)
             ctx, pg = browser_as(b, bea, screen="phone")
-            go(pg, "/social/@bea/bookmarks", wait=500)
+            go(pg, "/@bea/bookmarks", wait=500)
             got = pg.evaluate(PANEL)
             close_ctx(ctx, pg)
             want = [po, "b-" + dd, pb, pa]
             check("your Bookmarks, on your own page's tab: what you kept as Home's cards, posts and a drawing shown"
                   " outside a post (its card opening its own page), newest kept first",
                   kept == [200] * 10 and got and got["tab"] == "bookmarks" and got["chosen"] == "bookmarks"
-                  and got["ids"] == want and got["urls"][1] == f"/social/b/{dd}" and got["marked"] == len(want)
+                  and got["ids"] == want and got["urls"][1] == f"/b/{dd}" and got["marked"] == len(want)
                   and got["heading"] == "Your bookmarks",
                   f"kept {kept}; got {got and got['ids']} want {want}; urls {got and got['urls']}; marked"
                   f" {got and got['marked']}; heading {got and got['heading']}")
@@ -1125,7 +1125,7 @@ with sync_playwright() as p:
                          " where public_id = ?) and person_id = (select id from social_people where handle_key = 'joy')",
                          (f"2026-11-14 10:{i:02d}:00.000000", pid))
             ctx, pg = browser_as(b, joy, screen="desk")
-            go(pg, "/social/@joy/bookmarks", wait=500)
+            go(pg, "/@joy/bookmarks", wait=500)
             first = pg.evaluate(PANEL)
             # Load more, when there is one to press (none is the row's own red).
             if first and first["more"]:
@@ -1145,7 +1145,7 @@ with sync_playwright() as p:
                   f" {len(second['ids']) if second else None} more {second and second['more']}")
             kit = someone(b, "kit", "Kit Hale")
             ctx, pg = browser_as(b, kit)
-            go(pg, "/social/@kit/bookmarks")
+            go(pg, "/@kit/bookmarks")
             empty = pg.evaluate(PANEL)
             close_ctx(ctx, pg)
             check("with nothing kept, the tab's own words: “Nothing bookmarked yet. Tap ⋯ on a post you want to come back"
@@ -1170,10 +1170,10 @@ with sync_playwright() as p:
             mark(ora, ("p", p7))
             mark(pip, ("s", d7))
             c = ora.client()
-            c.get(f"/social/p/{p7}")
-            sd, _ = c.post_json(f"/social/p/{p7}/delete", {})
-            c.get(f"/social/b/{d7}")
-            sdd, _ = c.post_json(f"/social/b/{d7}/delete", {})
+            c.get(f"/p/{p7}")
+            sd, _ = c.post_json(f"/p/{p7}/delete", {})
+            c.get(f"/b/{d7}")
+            sdd, _ = c.post_json(f"/b/{d7}/delete", {})
             left7 = db("select post_id, drawing_id from social_bookmarks where owner_id = (select id from social_people"
                        " where handle_key = 'ora')")
             check("a post deleted through its ⋯ goes with its bookmarks, and a drawing deleted from its own page with"
@@ -1186,8 +1186,8 @@ with sync_playwright() as p:
             mark(qua, ("p", p7b))
             mark(rex, ("p", p7c))
             c = qua.client()
-            c.get("/social/you/delete")
-            st, _ = c.post_form("/social/you/delete", {"confirm": "qua"})
+            c.get("/you/delete")
+            st, _ = c.post_form("/you/delete", {"confirm": "qua"})
             orphans = db("select count(*) from social_bookmarks k where k.person_id not in (select id from social_people)"
                          " or k.owner_id not in (select id from social_people)")
             check("an account deleted goes with its bookmarks and every bookmark on what it made",
@@ -1369,13 +1369,13 @@ with sync_playwright() as p:
                     tag = f"{screen}/{scheme}"
                     got = []
                     ctx, pg = browser_as(b, val, screen=screen, scheme=scheme)
-                    go(pg, f"/social/p/{p9}")
+                    go(pg, f"/p/{p9}")
                     open_sheet(pg, PAGE_MENU)
                     paints[(tag, "filled")] = ribbon_paint(pg, "#postSheet [data-act=bookmark]")
                     got.append(("the ⋯, Remove bookmark", pg.evaluate(READ, "#postSheet")))
                     pg.keyboard.press("Escape")
                     pg.wait_for_timeout(500)
-                    go(pg, f"/social/p/{p9b}")
+                    go(pg, f"/p/{p9b}")
                     open_sheet(pg, PAGE_MENU)
                     paints[(tag, "empty")] = ribbon_paint(pg, "#postSheet [data-act=bookmark]")
                     got.append(("the ⋯, Bookmark", pg.evaluate(READ, "#postSheet")))
@@ -1388,15 +1388,15 @@ with sync_playwright() as p:
                     got.append(("the toast", pg.evaluate(READ, ".mu-toasts")))
                     pg.evaluate("() => document.querySelectorAll('.mu-toast, .mu-toast *').forEach(e => e.style.pointerEvents = '')")
                     press_mark(pg, ".mu-toast [data-mute-undo]", after=400)
-                    go(pg, "/social/@val/bookmarks", wait=500)
+                    go(pg, "/@val/bookmarks", wait=500)
                     got.append(("your Bookmarks", pg.evaluate(READ)))
                     close_ctx(ctx, pg)
                     ctx, pg = browser_as(b, uma, screen=screen, scheme=scheme)
-                    go(pg, "/social/@uma/bookmarks")
+                    go(pg, "/@uma/bookmarks")
                     got.append(("your Bookmarks, empty", pg.evaluate(READ)))
                     close_ctx(ctx, pg)
                     ctx, pg = browser_as(b, None, screen=screen, scheme=scheme)
-                    go(pg, f"/social/p/{p9}")
+                    go(pg, f"/p/{p9}")
                     open_sheet(pg, PAGE_MENU)
                     press(pg, "#postSheet [data-act=bookmark]")
                     pg.wait_for_timeout(800)

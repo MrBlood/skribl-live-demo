@@ -373,7 +373,7 @@ def member(b, handle, name):
     """Somebody who joined through an invite (the first through the first
     invite code), signed in, in a browser of their own."""
     p = Person(b)
-    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    link = (BASE + "/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
     pg = p.pg
     pg.goto(link)
     pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
@@ -409,27 +409,27 @@ PAD = """async ([title, vis, seed]) => {
 def make_post(who, words, seed=0, payload=None):
     """A post as Home's composer sends one: its public id, or None."""
     c = who.client()
-    c.get("/social/")
-    st, j = c.post_json("/social/posts", {"words": words, "payload": payload or drawing(seed=seed)})
+    c.get("/")
+    st, j = c.post_json("/posts", {"words": words, "payload": payload or drawing(seed=seed)})
     return j.get("post") if st == 200 and isinstance(j, dict) else None
 
 
 def make_drawing(who, title, seed=0, vis="public"):
     """A drawing from the Pad (shown in the gallery when public): its skribl's public id, or None."""
-    who.pg.goto(BASE + "/social/")
+    who.pg.goto(BASE + "/")
     st, sid = who.pg.evaluate(PAD, [title, vis, seed])
     return sid if st == 201 else None
 
 
 def page_of(on):
     kind, oid = on
-    return f"/social/{'p' if kind == 'p' else 'b'}/{oid}"
+    return f"/{'p' if kind == 'p' else 'b'}/{oid}"
 
 
 def block(who, handle):
     c = who.client()
-    c.get("/social/")
-    return c.post_json(f"/social/@{handle}/block", {})[0]
+    c.get("/")
+    return c.post_json(f"/@{handle}/block", {})[0]
 
 
 def skribl_of(post):
@@ -506,16 +506,16 @@ def repost(who, post, on=True, raw=None, token=None, origin=BASE):
     """A repost made (or undone) as the sheet sends one: (status, answer)."""
     c = who.client() if who is not None else Client()
     c.origin = origin
-    c.get(f"/social/p/{post}")
+    c.get(f"/p/{post}")
     if not c.token:
-        c.get("/social/")      # a page they cannot open: the token from one they can
-    return c.post_json(f"/social/p/{post}/repost", raw if raw is not None else {"reposted": on}, token=token)
+        c.get("/")      # a page they cannot open: the token from one they can
+    return c.post_json(f"/p/{post}/repost", raw if raw is not None else {"reposted": on}, token=token)
 
 
 def quote(who, words, post=None, drawing=None, payload=None, extra=None):
     """A quote as the composer sends one: (its address or None, status, answer)."""
     c = who.client()
-    c.get("/social/")
+    c.get("/")
     body = {"words": words}
     if post is not None:
         body["quote"] = post
@@ -524,7 +524,7 @@ def quote(who, words, post=None, drawing=None, payload=None, extra=None):
     if payload is not None:
         body["payload"] = payload
     body.update(extra or {})
-    st, j = c.post_json("/social/posts", body)
+    st, j = c.post_json("/posts", body)
     return (j.get("post") if st == 200 and isinstance(j, dict) else None), st, j
 
 
@@ -545,16 +545,16 @@ def with_poster(payload):
 
 def act(who, path, body=None):
     c = who.client()
-    c.get("/social/")
+    c.get("/")
     return c.post_json(path, body if body is not None else {})[0]
 
 
 def follow(who, handle, on=True):
-    return act(who, f"/social/@{handle}/follow", {"following": on})
+    return act(who, f"/@{handle}/follow", {"following": on})
 
 
 def mute(who, handle):
-    return act(who, f"/social/@{handle}/mute")
+    return act(who, f"/@{handle}/mute")
 
 
 def reposts_of(post):
@@ -573,7 +573,7 @@ def quote_row(post):
 
 def stat_n(who, post):
     """How many reposts and quotes a post's own page counts on its repost arrow, as `who` reads it."""
-    text = who.client().get(f"/social/p/{post}")[1]
+    text = who.client().get(f"/p/{post}")[1]
     at = text.find('class="post-page')
     m = re.search(r'class="rp-btn[^"]*"[^>]*aria-label="Repost(?:ed)?(?:, (\d+) reposts?)?"', text[at:]) if at >= 0 else None
     return int(m.group(1) or 0) if m else None
@@ -894,7 +894,7 @@ with app.app_context():
             rec.append((statement, params))
     event.listen(db.engine, "before_cursor_execute", keep)
     calls = {}
-    with app.test_request_context("/social/"):
+    with app.test_request_context("/"):
         for name, call in (("stats", lambda: R.stats(me, posts=posts, drawings=["nothing"])),
                            ("their posts tab", lambda: R.reposts_before(None, 20, me, person=me)),
                            ("activity reposts", lambda: A._reposts(me, frozenset(), None)),
@@ -911,7 +911,7 @@ with app.app_context():
         if "social_reposts" in statement or "GROUP BY social_posts.quoted_" in statement:
             seen.append(" ".join(statement.split())[:90])
     event.listen(db.engine, "before_cursor_execute", count)
-    page = app.test_client(use_cookies=False).get("/social/", headers={"Cookie": sys.argv[2], "X-Forwarded-For": "10.250.1.3"})
+    page = app.test_client(use_cookies=False).get("/", headers={"Cookie": sys.argv[2], "X-Forwarded-For": "10.250.1.3"})
     event.remove(db.engine, "before_cursor_execute", count)
     print(json.dumps({"plans": plans, "sent": {k: len(v) for k, v in calls.items()}, "reads": seen,
                       "cards": page.get_data(as_text=True).count('class="post-card"')}))
@@ -924,13 +924,13 @@ with app.app_context():
 def say_on(who, post, words, answer_to=None, payload=None):
     """A comment (or a reply) on a post as the box sends one: its public id, or None."""
     c = who.client()
-    c.get(f"/social/p/{post}")
+    c.get(f"/p/{post}")
     body = {"words": words}
     if answer_to:
         body["answer_to"] = answer_to
     if payload is not None:
         body["payload"] = payload
-    st, j = c.post_json(f"/social/p/{post}/comments", body)
+    st, j = c.post_json(f"/p/{post}/comments", body)
     return j.get("comment") if st == 200 and isinstance(j, dict) else None
 
 
@@ -938,10 +938,10 @@ def on_c(who, cid, what, body=None, token=None, raw=None):
     """A comment's repost or bookmark (`what`) as its sheet sends one, or its
     deleting: (status, answer). Signed out with `who` None."""
     c = who.client() if who is not None else Client()
-    c.get(f"/social/c/{cid}")
+    c.get(f"/c/{cid}")
     if not c.token:
-        c.get("/social/")      # a page they cannot open: the token from one they can
-    return c.post_json(f"/social/c/{cid}/{what}", raw if raw is not None else (body if body is not None else {}),
+        c.get("/")      # a page they cannot open: the token from one they can
+    return c.post_json(f"/c/{cid}/{what}", raw if raw is not None else (body if body is not None else {}),
                        token=token)
 
 
@@ -1073,7 +1073,7 @@ with app.app_context():
     out = {"fk": fk}
     r0, b0 = n(Repost, Repost.comment_id == c_id), n(Bookmark, Bookmark.comment_id == c_id)
     # Committed inside the request: the app rolls back at its end (app.py).
-    with app.test_request_context("/social/"):
+    with app.test_request_context("/"):
         retire([c_id], "deleted")
         db.session.commit()
     out["reposts"] = [r0, n(Repost, Repost.comment_id == c_id)]
@@ -1101,14 +1101,14 @@ with sync_playwright() as p:
             for screen in ("phone", "desk"):
                 for who in (kai, pia):
                     ctx, pg = browser_as(b, who, screen=screen)
-                    go(pg, "/social/", wait=500)
+                    go(pg, "/", wait=500)
                     to(pg, card(p1) + " .post-row", 300)
                     seen[(screen, who.handle, "card")] = pg.evaluate(ROW, card(p1))
                     to(pg, card(z1) + " .post-row", 300)
                     seen[(screen, who.handle, "zero")] = pg.evaluate(ROW, card(z1))
-                    go(pg, f"/social/p/{p1}")
+                    go(pg, f"/p/{p1}")
                     seen[(screen, who.handle, "page")] = pg.evaluate(ROW, ".post-page")
-                    go(pg, f"/social/b/{d1}")
+                    go(pg, f"/b/{d1}")
                     seen[(screen, who.handle, "drawing")] = pg.evaluate(ROW, ".post-page")
                     close_ctx(ctx, pg)
             kids = {" ".join(k): (v or {}).get("kids") for k, v in seen.items()}
@@ -1158,7 +1158,7 @@ with sync_playwright() as p:
             fit, wide = {}, {}
             for scheme in ("light", "dark"):
                 ctx, pg = browser_as(b, kai, screen="phone", scheme=scheme)
-                go(pg, "/social/", wait=500)
+                go(pg, "/", wait=500)
                 to(pg, card(h1) + " .post-row", 300)
                 faces = ["the page's own"] + pg.evaluate("""(faces) => faces.filter((f) => { const x = document.createElement('canvas').getContext('2d'), t = '120 130 140 Open';
                   x.font = '15px monospace'; const a = x.measureText(t).width; x.font = '15px "' + f + '", monospace'; return Math.abs(x.measureText(t).width - a) > 0.5; })""", FACES)
@@ -1198,7 +1198,7 @@ with sync_playwright() as p:
             sheets, pens = {}, {}
             for screen in ("phone", "desk"):
                 ctx, pg = browser_as(b, kai, screen=screen, scheme="dark" if screen == "desk" else "light")
-                go(pg, "/social/", wait=500)
+                go(pg, "/", wait=500)
                 pens[screen] = pg.evaluate(PEN)
                 to(pg, card(p2), 140)
                 open_rp(pg, card(p2) + " .rp-btn")
@@ -1206,20 +1206,20 @@ with sync_playwright() as p:
                 pg.keyboard.press("Escape")
                 pg.wait_for_timeout(500)
                 repost(kai, p2)
-                go(pg, "/social/", wait=500)
+                go(pg, "/", wait=500)
                 to(pg, card(p2), 140)
                 open_rp(pg, card(p2) + " .rp-btn")
                 sheets[(screen, "yours")] = pg.evaluate(SHEET)
                 pg.keyboard.press("Escape")
                 pg.wait_for_timeout(500)
                 repost(kai, p2, on=False)
-                go(pg, f"/social/b/{d2}")
+                go(pg, f"/b/{d2}")
                 open_rp(pg, PAGE_ROW + " .rp-btn")
                 sheets[(screen, "a drawing")] = pg.evaluate(SHEET)
                 close_ctx(ctx, pg)
                 # The same drawing to its maker: Post it where Repost would be.
                 ctx, pg = browser_as(b, pia, screen=screen, scheme="dark" if screen == "desk" else "light")
-                go(pg, f"/social/b/{d2}")
+                go(pg, f"/b/{d2}")
                 open_rp(pg, PAGE_ROW + " .rp-btn")
                 sheets[(screen, "your drawing")] = pg.evaluate(SHEET)
                 close_ctx(ctx, pg)
@@ -1255,7 +1255,7 @@ with sync_playwright() as p:
             # SIGNED OUT: the small sheet that says how; nothing is done.
             out = {}
             ctx, pg = browser_as(b, None)
-            go(pg, f"/social/p/{p2}")
+            go(pg, f"/p/{p2}")
             out["door"] = pg.evaluate("() => { const b = document.querySelector('.post-page > .post-row .rp-btn');"
                                       " return b ? [b.hasAttribute('data-repost-out'), b.getAttribute('aria-controls')] : null; }")
             press(pg, PAGE_ROW + " .rp-btn")
@@ -1273,7 +1273,7 @@ with sync_playwright() as p:
                   out["door"] == [True, "repostOutSheet"] and (out["sheet"] or {}).get("open")
                   and out["sheet"]["title"] == "Repost this post?"
                   and out["sheet"]["lede"] == "Sign in to show it to the people who follow you, or quote it with your own words."
-                  and out["sheet"]["acts"] == ["Not now", "Sign in"] and out["sheet"]["next"] == f"/social/p/{p2}"
+                  and out["sheet"]["acts"] == ["Not now", "Sign in"] and out["sheet"]["next"] == f"/p/{p2}"
                   and out["sheet"]["focus"] == "Not now" and reposts_of(p2) == [],
                   json.dumps(out))
             # IT GLIDES, read on every frame: up from below the screen (a phone),
@@ -1281,7 +1281,7 @@ with sync_playwright() as p:
             glides = {}
             for reduced in (False, True):
                 ctx, pg = browser_as(b, kai, reduced=reduced)
-                go(pg, "/social/", wait=500)
+                go(pg, "/", wait=500)
                 to(pg, card(p2), 140)
                 pg.evaluate("""() => { window.__sf = []; const s = document.querySelector('#repostSheet .make-sheet'), t0 = performance.now();
                   const step = () => { const r = s.getBoundingClientRect(), w = document.getElementById('repostSheet');
@@ -1321,7 +1321,7 @@ with sync_playwright() as p:
                        sheet: document.getElementById('repostSheet').classList.contains('is-open'),
                        focus: document.activeElement === b, toast: !!t && !t.hidden && t.classList.contains('is-up') }; }"""
             ctx, pg = browser_as(b, kai)
-            go(pg, "/social/", wait=500)
+            go(pg, "/", wait=500)
             to(pg, card(p3), 160)
             held = []
             pg.route("**/repost", lambda r: held.append(r))
@@ -1355,7 +1355,7 @@ with sync_playwright() as p:
                   grew > 4 and len(steps) >= 4 and all(s_ > 0 for s_ in steps) and hop <= grew / 3 and os_ and os_[0] < 0.5
                   and os_[-1] == 1, json.dumps({"grew": round(grew, 1), "steps": len(steps), "hop": round(hop, 1),
                                                 "o": [round(x, 2) for x in os_[:3]] + [os_[-1] if os_ else None]}))
-            go(pg, "/social/", wait=500)
+            go(pg, "/", wait=500)
             again = pg.evaluate(STATE, card(p3))
             to(pg, card(p3), 160)
             open_rp(pg, card(p3) + " .rp-btn")
@@ -1411,7 +1411,7 @@ with sync_playwright() as p:
             for ms in (60, 110, 160):
                 pq = make_post(pia, f"Section 3, Pia's, refused at {ms} ms")
                 ctx, pg = browser_as(b, kai)
-                go(pg, "/social/", wait=500)
+                go(pg, "/", wait=500)
                 to(pg, card(pq), 160)
                 pg.route("**/repost", holding(ms))
                 open_rp(pg, card(pq) + " .rp-btn")
@@ -1423,7 +1423,7 @@ with sync_playwright() as p:
                   " back and no count stays", all(v == [False, None] for v in stuck.values()), json.dumps(stuck))
             # UNDER REDUCE MOTION nothing grows: the count fades where it sits.
             ctx, pg = browser_as(b, kai, reduced=True)
-            go(pg, "/social/", wait=500)
+            go(pg, "/", wait=500)
             to(pg, card(p3), 160)
             open_rp(pg, card(p3) + " .rp-btn")
             pg.evaluate(FRAMES, card(p3))
@@ -1479,7 +1479,7 @@ with sync_playwright() as p:
             check("taken down, nothing new (403); your own repost undone even once a block stands between you (200),"
                   " none left", down_new[0] == 403 and undo_blocked[0] == 200 and reposts_of(p4) == [],
                   json.dumps([down_new, undo_blocked]))
-            act(pia, "/social/@kai/unblock")
+            act(pia, "/@kai/unblock")
             # QUOTES: what may be quoted is what may be reposted (a drawing too).
             qs = {"a drawing kept link-only": quote(kai, "q", drawing=l4), "a post taken down": quote(kai, "q", post=t4),
                   "a post whose maker blocked him": quote(kai, "q", post=o4), "two at once": quote(kai, "q", post=p4, drawing=d4),
@@ -1497,8 +1497,8 @@ with sync_playwright() as p:
             # THE LIMIT: 120 an hour, making and undoing alike.
             lia = someone(b, "lia", "Lia Holm")
             c = lia.client()
-            c.get(f"/social/p/{p4}")
-            codes = [c.post_json(f"/social/p/{p4}/repost", {"reposted": i % 2 == 0})[0] for i in range(125)]
+            c.get(f"/p/{p4}")
+            codes = [c.post_json(f"/p/{p4}/repost", {"reposted": i % 2 == 0})[0] for i in range(125)]
             check("the limit: 120 an hour, making and undoing alike, then refused (429)",
                   429 not in codes[:120] and set(codes[120:]) == {429},
                   f"first 429 at {codes.index(429) if 429 in codes else None}")
@@ -1517,18 +1517,18 @@ with sync_playwright() as p:
             stamp(j1, 3600)
             follow(vic, "mira")
             repost(mira, j1)
-            act(juno, f"/social/p/{j1}/like", {"liked": True})
+            act(juno, f"/p/{j1}/like", {"liked": True})
             LINE = r"""(post) => { const c = document.querySelector('.post-card[data-post="' + post + '"]'), l = c && c.querySelector(':scope > .rp-by');
               if (!l) return null; const s = getComputedStyle(l), ic = l.querySelector('svg');
               return { color: s.color, size: s.fontSize, weight: s.fontWeight, icon: ic ? Math.round(ic.getBoundingClientRect().width) : null,
                        d: ic ? [...ic.querySelectorAll('path')].map(p => p.getAttribute('d')) : [],
                        ink2: (() => { const e = document.createElement('i'); e.style.color = 'var(--ink-2)'; document.body.append(e); const v = getComputedStyle(e).color; e.remove(); return v; })(),
                        likes: (c.querySelector('.lk-heart .lk-n') || {}).textContent || null }; }"""
-            EVERYONE = r"""async () => { const r = await fetch('/social/feed?show=everyone', { credentials: 'same-origin' }); const j = await r.json();
+            EVERYONE = r"""async () => { const r = await fetch('/home/more?show=everyone', { credentials: 'same-origin' }); const j = await r.json();
               const box = document.createElement('div'); box.innerHTML = j.html;
               return [...box.querySelectorAll('.post-card')].map(c => [c.getAttribute('data-post'), !!c.querySelector('.rp-by')]); }"""
             ctx, pg = browser_as(b, vic)
-            go(pg, "/social/", wait=600)
+            go(pg, "/", wait=600)
             feed = pg.evaluate(FEED)
             line = pg.evaluate(LINE, j1)
             every = pg.evaluate(EVERYONE)
@@ -1558,7 +1558,7 @@ with sync_playwright() as p:
             stamp_repost(j2, "theo", 900)
             repost(wes, t2)
             ctx, pg = browser_as(b, wes)
-            go(pg, "/social/", wait=600)
+            go(pg, "/", wait=600)
             feed = pg.evaluate(FEED)
             close_ctx(ctx, pg)
             js = [c for c in feed if c["post"] == j2]
@@ -1590,8 +1590,8 @@ with sync_playwright() as p:
             block(bea, "uma")
             db_write("update social_posts set taken_down_at = strftime('%Y-%m-%d %H:%M:%f000', 'now') where public_id = ?", (k3,))
             c = juno.client()
-            c.get(f"/social/p/{g3}")
-            c.post_json(f"/social/p/{g3}/delete", {})
+            c.get(f"/p/{g3}")
+            c.post_json(f"/p/{g3}/delete", {})
             PARTS = r"""() => { let part = 'following';
               return [...document.querySelector('[data-feed]').children].map(c => {
                 if (c.classList.contains('fo-caught')) { part = 'fresh'; return null; }
@@ -1599,7 +1599,7 @@ with sync_playwright() as p:
                 const by = c.querySelector(':scope > .rp-by'); return [c.getAttribute('data-post'), by ? by.textContent.trim() : null, part]; })
                 .filter(Boolean); }"""
             ctx, pg = browser_as(b, uma)
-            go(pg, "/social/", wait=600)
+            go(pg, "/", wait=600)
             feed = pg.evaluate(PARTS)
             close_ctx(ctx, pg)
             ids = [c[0] for c in feed]
@@ -1642,11 +1642,11 @@ with sync_playwright() as p:
                   (c.querySelector(':scope > .rp-by') || {}).textContent || null] : ['~' + (c.className || c.tagName)]); };
               out.push(read(document.querySelector('[data-feed]').innerHTML));
               next = document.querySelector('[data-feed-next]').getAttribute('data-feed-next');
-              while (next && n++ < 6) { const r = await fetch('/social/feed?before=' + encodeURIComponent(next), { credentials: 'same-origin' });
+              while (next && n++ < 6) { const r = await fetch('/home/more?before=' + encodeURIComponent(next), { credentials: 'same-origin' });
                 const j = await r.json(); out.push(read(j.html)); next = j.next; }
               return out; }"""
             ctx, pg = browser_as(b, lou)
-            go(pg, "/social/", wait=600)
+            go(pg, "/", wait=600)
             pages = pg.evaluate(PAGES)
             close_ctx(ctx, pg)
             flat = [x for pg_ in pages for x in pg_]
@@ -1692,13 +1692,13 @@ with sync_playwright() as p:
                 const by = c.querySelector(':scope > .rp-by'); return [c.getAttribute('data-post'), by ? by.textContent.trim() : null]; });
               const out = [read(document.querySelector('[data-prof-list]'))];
               let next = document.querySelector('[data-prof-next]').getAttribute('data-prof-next'), n = 0;
-              while (next && n++ < 6) { const r = await fetch('/social/@' + handle + '/more?tab=posts&before=' + encodeURIComponent(next), { credentials: 'same-origin' });
+              while (next && n++ < 6) { const r = await fetch('/@' + handle + '/more?tab=posts&before=' + encodeURIComponent(next), { credentials: 'same-origin' });
                 const j = await r.json(); const box = document.createElement('div'); box.innerHTML = j.html; out.push(read(box)); next = j.next; }
               return out; }"""
             seen = {}
             for who in (vic, zoe):
                 ctx, pg = browser_as(b, who)
-                go(pg, "/social/@zoe", wait=600)
+                go(pg, "/@zoe", wait=600)
                 seen[who.handle] = pg.evaluate(TAB, "zoe")
                 close_ctx(ctx, pg)
             times = sorted([(50000 + i * 600, pid) for i, pid in enumerate(own)]
@@ -1748,7 +1748,7 @@ with sync_playwright() as p:
                 art: !!art, artBefore: !!art && !!(art.compareDocumentPosition(q) & Node.DOCUMENT_POSITION_FOLLOWING),
                 ownWords: (c.querySelector('.post-words') || {}).textContent || null }; }"""
             ctx, pg = browser_as(b, kai)
-            go(pg, "/social/", wait=900)
+            go(pg, "/", wait=900)
             got = {k: pg.evaluate(SMALL, v) for k, v in (("words", q7), ("long", ql), ("drawing", qd), ("of a drawing", qs))}
             to(pg, card(q7) + " .qt-card", 160)
             pg.wait_for_timeout(600)
@@ -1764,7 +1764,7 @@ with sync_playwright() as p:
                   " inside it, one link to her post: her name and @handle, her words, her drawing as the Gallery's still"
                   " picture painted (its poster loaded, the drawing's own purple on the screen), its ▶ saying \"drawn"
                   " in\"",
-                  st == 200 and g and g.get("tag") == "A" and g.get("href") == f"/social/p/{j7}" and g.get("name") == "Juno"
+                  st == 200 and g and g.get("tag") == "A" and g.get("href") == f"/p/{j7}" and g.get("name") == "Juno"
                   and (g.get("sub") or "").startswith("@juno") and g.get("words") == "My first one here!" and not g.get("art")
                   and g.get("img") and g["img"][0] and g["img"][1] > 0 and (g.get("dur") or "").startswith("drawn in ")
                   and g.get("ownWords") == "The way the tree leans into the hill. Look at this one."
@@ -1776,8 +1776,8 @@ with sync_playwright() as p:
             gd, gs = got["drawing"], got["of a drawing"]
             check("a quote with a drawing of its own: the drawing first, playing in Skribl's player, then the original"
                   " small; a quote of a drawing shown outside a post: small, one link to its own page",
-                  gd and gd.get("art") and gd.get("artBefore") and gd.get("href") == f"/social/p/{j7}"
-                  and gs and gs.get("href") == f"/social/b/{d7}" and gs.get("img") and gs["img"][1] > 0,
+                  gd and gd.get("art") and gd.get("artBefore") and gd.get("href") == f"/p/{j7}"
+                  and gs and gs.get("href") == f"/b/{d7}" and gs.get("img") and gs["img"][1] > 0,
                   json.dumps([gd, gs])[:600])
             # A TAP OPENS THE ORIGINAL.
             landed = None
@@ -1787,11 +1787,11 @@ with sync_playwright() as p:
                     press(pg, card(q7) + " .qt-card .qt-words")
                 landed = urllib.parse.urlparse(pg.url).path
             close_ctx(ctx, pg)
-            check("a tap on the small card opens the original's page (not the quote's)", landed == f"/social/p/{j7}", landed)
+            check("a tap on the small card opens the original's page (not the quote's)", landed == f"/p/{j7}", landed)
             # THE ORIGINAL'S COUNT: reposts and quotes.
             repost(kai, j7)
             ctx, pg = browser_as(b, ivy)
-            go(pg, f"/social/p/{j7}")
+            go(pg, f"/p/{j7}")
             n7 = pg.evaluate(ROW, ".post-page")
             close_ctx(ctx, pg)
             check("the original's row counts its reposts and quotes: Kai's repost and Rook's two quotes, 3",
@@ -1804,18 +1804,18 @@ with sync_playwright() as p:
             j10 = make_post(juno, "Section 7, Juno's, taken down")
             q10, _, _ = quote(rook, "Quoting one taken down", post=j10)
             c = juno.client()
-            c.get(f"/social/p/{j8}")
-            c.post_json(f"/social/p/{j8}/delete", {})
+            c.get(f"/p/{j8}")
+            c.post_json(f"/p/{j8}/delete", {})
             block(ivy, "kai")
             db_write("update social_posts set taken_down_at = strftime('%Y-%m-%d %H:%M:%f000', 'now') where public_id = ?", (j10,))
             gone = {}
             ctx, pg = browser_as(b, kai)
             for k, v in (("deleted", q8), ("a block", q9), ("taken down", q10)):
-                go(pg, f"/social/p/{v}")
+                go(pg, f"/p/{v}")
                 gone[k] = pg.evaluate(SMALL, v)
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, rook)
-            go(pg, f"/social/p/{q9}")
+            go(pg, f"/p/{q9}")
             gone["a block, to Rook"] = pg.evaluate(SMALL, q9)
             close_ctx(ctx, pg)
             check("a quote outlives what it quotes: deleted, hidden from Kai by a block, or taken down, its small card"
@@ -1823,11 +1823,11 @@ with sync_playwright() as p:
                   " ever; the quote itself still a quote",
                   all(v and v.get("gone") and v["tag"] == "P" and v["href"] is None and v["text"] == "This post is gone."
                       for k, v in gone.items() if k != "a block, to Rook")
-                  and (gone["a block, to Rook"] or {}).get("href") == f"/social/p/{j9}"
+                  and (gone["a block, to Rook"] or {}).get("href") == f"/p/{j9}"
                   and quote_row(q8)[:2] == (1, None), json.dumps(gone)[:700])
             # THE QUOTE'S OWN PAGE, on a desk: the original small where a drawing would be.
             ctx, pg = browser_as(b, kai, screen="desk")
-            go(pg, f"/social/p/{q7}")
+            go(pg, f"/p/{q7}")
             place = pg.evaluate("""() => { const q = document.querySelector('.post-page > .qt-card'), h = document.querySelector('.post-page > .post-head');
               if (!q || !h) return null; const a = q.getBoundingClientRect(), b = h.getBoundingClientRect();
               return { left: a.left < b.left, beside: a.right <= b.left, top: Math.round(a.top - b.top), auto: document.querySelector('.post-page').hasAttribute('data-autoplay') }; }""")
@@ -1851,11 +1851,11 @@ with sync_playwright() as p:
             ctx, pg = browser_as(b, kai)
             for k, v in (("2 deep, a drawing", c1), ("3 deep, a drawing", c2), ("2 deep, a post's drawing", c3),
                          ("through Ivy, to Kai", c8)):
-                go(pg, f"/social/p/{v}")
+                go(pg, f"/p/{v}")
                 leads[k] = pg.evaluate(SMALL, v)
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, rook)
-            go(pg, f"/social/p/{c8}")
+            go(pg, f"/p/{c8}")
             leads["through Ivy, to Rook"] = pg.evaluate(SMALL, c8)
             close_ctx(ctx, pg)
             pic = lambda g: bool(g and g.get("img") and g["img"][0] and g["img"][1] > 0 and (g.get("dur") or "").startswith("drawn in "))
@@ -1863,9 +1863,9 @@ with sync_playwright() as p:
                   " (the owner's \"all yes\", Nov 16, A): Lark's quote of Rook's quote of Juno's drawing, Moth's a quote"
                   " further, and Lark's quote of Rook's quote of Juno's post (her post's drawing), each its picture"
                   " painted with \"drawn in\", the small card still the quoted post's, one link to it",
-                  pic(leads["2 deep, a drawing"]) and leads["2 deep, a drawing"].get("href") == f"/social/p/{qs}"
-                  and pic(leads["3 deep, a drawing"]) and leads["3 deep, a drawing"].get("href") == f"/social/p/{c1}"
-                  and pic(leads["2 deep, a post's drawing"]) and leads["2 deep, a post's drawing"].get("href") == f"/social/p/{q7}",
+                  pic(leads["2 deep, a drawing"]) and leads["2 deep, a drawing"].get("href") == f"/p/{qs}"
+                  and pic(leads["3 deep, a drawing"]) and leads["3 deep, a drawing"].get("href") == f"/p/{c1}"
+                  and pic(leads["2 deep, a post's drawing"]) and leads["2 deep, a post's drawing"].get("href") == f"/p/{q7}",
                   json.dumps(leads)[:900])
             check("...and the chain ends at a post its viewer may not see: Moth's quote of Lark's quote of Ivy's shows"
                   " Kai, whom Ivy blocked, Lark's words and no drawing; Rook, whom nobody blocked, the drawing",
@@ -1873,7 +1873,7 @@ with sync_playwright() as p:
                   and leads["through Ivy, to Kai"].get("words") == "Lark quotes Ivy's"
                   and pic(leads["through Ivy, to Rook"]),
                   json.dumps({k: leads[k] for k in ("through Ivy, to Kai", "through Ivy, to Rook")})[:700])
-            st_q, raw = moth.client().get(f"/social/p/{qs}/quoted")
+            st_q, raw = moth.client().get(f"/p/{qs}/quoted")
             try:
                 made = json.loads(raw).get("html") or ""
             except ValueError:
@@ -1893,7 +1893,7 @@ with sync_playwright() as p:
             nel = someone(b, "nel", "Nel Cho")
             a8 = make_post(ada, "Section 8, Ada's")
             ctx, pg = browser_as(b, ada)
-            go(pg, "/social/activity", wait=400)        # seen: everything before is old now
+            go(pg, "/activity", wait=400)        # seen: everything before is old now
             close_ctx(ctx, pg)
             repost(mira, a8)
             q8, _, _ = quote(rook, "Rook's words on Ada's", post=a8)
@@ -1902,28 +1902,28 @@ with sync_playwright() as p:
               badge: !!r.querySelector('.rp-badge svg'), pic: !!r.querySelector('.act-pic[style*="background-image"]') }))"""
             DOT = "() => { const b = document.querySelector('.top-bell'); return b ? b.getAttribute('aria-label') : null; }"
             ctx, pg = browser_as(b, ada)
-            go(pg, "/social/", wait=400)
+            go(pg, "/", wait=400)
             dot = pg.evaluate(DOT)
-            go(pg, "/social/activity", wait=400)
+            go(pg, "/activity", wait=400)
             rows = pg.evaluate(ROWS)
             close_ctx(ctx, pg)
             rp = [r for r in rows if r["say"] == "Mira reposted your post"]
             qt = [r for r in rows if r["say"] == "Rook quoted your post"]
             check("Ada's Activity: \"Mira reposted your post\", new, wearing the arrows, the post's small picture, to her"
                   " post; \"Rook quoted your post\", his words under it in quotes, to his quote",
-                  len(rp) == 1 and rp[0]["href"] == f"/social/p/{a8}" and rp[0]["isNew"] and rp[0]["badge"] and rp[0]["pic"]
-                  and len(qt) == 1 and qt[0]["href"] == f"/social/p/{q8}" and qt[0]["peek"] == "“Rook’s words on Ada’s”".replace("’", "'")
+                  len(rp) == 1 and rp[0]["href"] == f"/p/{a8}" and rp[0]["isNew"] and rp[0]["badge"] and rp[0]["pic"]
+                  and len(qt) == 1 and qt[0]["href"] == f"/p/{q8}" and qt[0]["peek"] == "“Rook’s words on Ada’s”".replace("’", "'")
                   and qt[0]["badge"], json.dumps(rows)[:700])
             check("neither lights the bell's dot (nothing to answer)", dot == "Activity", dot)
             repost(nel, a8)
             ctx, pg = browser_as(b, ada)
-            go(pg, "/social/activity", wait=400)
+            go(pg, "/activity", wait=400)
             rows2 = pg.evaluate(ROWS)
             close_ctx(ctx, pg)
             repost(mira, a8, on=False)
             mute(ada, "rook")
             ctx, pg = browser_as(b, ada)
-            go(pg, "/social/activity", wait=400)
+            go(pg, "/activity", wait=400)
             rows3 = pg.evaluate(ROWS)
             close_ctx(ctx, pg)
             says2 = [r["say"] for r in rows2]
@@ -1950,10 +1950,10 @@ with sync_playwright() as p:
             qd9, _, _ = quote(ola, "Ola on Pia's drawing", drawing=d9)
             before = (reposts_of(p9), quote_row(q9)[:4], quote_row(qd9)[:4])
             c = pia.client()
-            c.get(f"/social/p/{p9}")
-            st1 = c.post_json(f"/social/p/{p9}/delete", {})[0]
-            c.get(f"/social/b/{d9}")
-            st2 = c.post_json(f"/social/b/{d9}/delete", {})[0]
+            c.get(f"/p/{p9}")
+            st1 = c.post_json(f"/p/{p9}/delete", {})[0]
+            c.get(f"/b/{d9}")
+            st2 = c.post_json(f"/b/{d9}/delete", {})[0]
             after = (db("select count(*) from social_reposts r join social_posts s on s.id = r.post_id where s.public_id = ?", (p9,))[0][0],
                      quote_row(q9)[:4], quote_row(qd9)[:4])
             check("deleting a post through its route takes its reposts, and its quotes let go of it (still quotes,"
@@ -1970,8 +1970,8 @@ with sync_playwright() as p:
             gid = db("select id from social_people where handle_key = 'gus'")[0][0]
             had = (db("select count(*) from social_reposts where person_id = ? or owner_id = ?", (gid, gid))[0][0],)
             gc = gus.client()
-            gc.get("/social/you/delete")
-            gst = gc.post_form("/social/you/delete", {"confirm": "gus"})[0]
+            gc.get("/you/delete")
+            gst = gc.post_form("/you/delete", {"confirm": "gus"})[0]
             left = (db("select count(*) from social_reposts where person_id = ? or owner_id = ?", (gid, gid))[0][0],
                     quote_row(qg)[:4], bool(db("select 1 from social_people where id = ?", (gid,))))
             check("deleting an account takes its reposts and every repost of what it owned, and the quotes of what it"
@@ -2139,8 +2139,8 @@ with sync_playwright() as p:
             q11, _, _ = quote(rook, "Section 11, Rook's quote", post=j11)
             qg11, _, _ = quote(rook, "Section 11, Rook's quote of one gone", post=gone11)
             c = juno.client()
-            c.get(f"/social/p/{gone11}")
-            c.post_json(f"/social/p/{gone11}/delete", {})
+            c.get(f"/p/{gone11}")
+            c.post_json(f"/p/{gone11}/delete", {})
             # Each read where it is painted: the line, and the card's own ground
             # just before its words (between the arrows and them); the lit
             # arrows, and the ground just before the repost's own box.
@@ -2223,7 +2223,7 @@ with sync_playwright() as p:
                 for scheme in ("light", "dark"):
                     tag = f"{screen} {scheme}"
                     ctx, pg = browser_as(b, cal, screen=screen, scheme=scheme)
-                    go(pg, "/social/", wait=700)
+                    go(pg, "/", wait=700)
                     to(pg, card(j11), 160)
                     pg.wait_for_timeout(300)
                     bx = pg.evaluate(BOXES, [j11, "line"])
@@ -2244,14 +2244,14 @@ with sync_playwright() as p:
                     got.append(("the repost sheet", pg.evaluate(READ, "#repostSheet")))
                     close_ctx(ctx, pg)
                     ctx, pg = browser_as(b, None, screen=screen, scheme=scheme)
-                    go(pg, f"/social/p/{j11}")
+                    go(pg, f"/p/{j11}")
                     press(pg, PAGE_ROW + " .rp-btn")
                     pg.wait_for_timeout(800)
                     got.append(("the signed-out sheet", pg.evaluate(READ, "#repostOutSheet")))
                     # THE QUOTE ON ITS POST'S OWN PAGE, the well (A, Nov 28; a card from the
                     # owner's "Yes to B", Nov 15): its words on it, its lilac read off the
                     # paint, and the face by the name.
-                    go(pg, f"/social/p/{q11}")
+                    go(pg, f"/p/{q11}")
                     to(pg, ".post-page > .qt-card", 120)
                     got.append(("a quote on its own page", pg.evaluate(READ, ".post-page > .qt-card")))
                     pwells[tag] = qt_well(pg, ".post-page > .qt-card")
@@ -2380,8 +2380,8 @@ with sync_playwright() as p:
             gone13 = make_post(juno, "Section 13, to be deleted", seed=133)
             qg13, _, _ = quote(rook, "Section 13, Rook quotes one gone", post=gone13)
             c = juno.client()
-            c.get(f"/social/p/{gone13}")
-            c.post_json(f"/social/p/{gone13}/delete", {})
+            c.get(f"/p/{gone13}")
+            c.post_json(f"/p/{gone13}/delete", {})
             repost(mira, j13)
             pile_on(jt13, 3, 2, 0)
             for h in ("juno", "rook", "mira"):
@@ -2440,22 +2440,22 @@ with sync_playwright() as p:
                 for scheme in ("light", "dark"):
                     tag = f"{screen} {scheme}"
                     ctx, pg = browser_as(b, kai, screen=screen, scheme=scheme)
-                    for path_ in ("/social/", f"/social/p/{jt13}", f"/social/p/{qq13}", "/social/@rook", "/social/you?note=unblocked",
-                                  "/social/explore", "/social/explore?q=juno&who=people"):
+                    for path_ in ("/", f"/p/{jt13}", f"/p/{qq13}", "/@rook", "/you?note=unblocked",
+                                  "/explore", "/explore?q=juno&who=people"):
                         go(pg, path_, wait=700)
                         found += pg.evaluate(JUST, f"{tag} {path_}")
                         dinge += pg.evaluate(DINGE, f"{tag} {path_}")
                         seen += 1
                     close_ctx(ctx, pg)
                     ctx, pg = browser_as(b, juno, screen=screen, scheme=scheme)
-                    go(pg, "/social/activity", wait=900)
-                    found += pg.evaluate(JUST, f"{tag} /social/activity")
-                    dinge += pg.evaluate(DINGE, f"{tag} /social/activity")
+                    go(pg, "/activity", wait=900)
+                    found += pg.evaluate(JUST, f"{tag} /activity")
+                    dinge += pg.evaluate(DINGE, f"{tag} /activity")
                     close_ctx(ctx, pg)
                     ctx, pg = browser_as(b, None, screen=screen, scheme=scheme)
-                    go(pg, "/social/", wait=900)
-                    found += pg.evaluate(JUST, f"{tag} signed out /social/")
-                    dinge += pg.evaluate(DINGE, f"{tag} signed out /social/")
+                    go(pg, "/", wait=900)
+                    found += pg.evaluate(JUST, f"{tag} signed out /")
+                    dinge += pg.evaluate(DINGE, f"{tag} signed out /")
                     close_ctx(ctx, pg)
                     seen += 2
             check("just a border: on Home, a post, a quote of a quote, a person, Settings, the Gallery, people search,"
@@ -2486,7 +2486,7 @@ with sync_playwright() as p:
             say_on(esme, p14, "Section 14, Esme's reply", answer_to=c14)
             li = f"#c-{c14}"
             ctx, pg = browser_as(b, esme)
-            go(pg, f"/social/p/{p14}", wait=600)
+            go(pg, f"/p/{p14}", wait=600)
             row0 = pg.evaluate(CROW, li)
             check("a comment's row in its list: Reply, Repost, the heart, ⋯, in that order; the repost 44px, its arrows"
                   " 18px, in the row's second ink, none counted at none",
@@ -2519,7 +2519,7 @@ with sync_playwright() as p:
                        on: (q && q.querySelector('.qt-on') || {}).textContent || null }; }""")
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, esme)
-            go(pg, f"/social/c/{c14}", wait=500)
+            go(pg, f"/c/{c14}", wait=500)
             page_row = pg.evaluate(CROW, ".cm-page")
             page_sheet = None
             try:
@@ -2529,7 +2529,7 @@ with sync_playwright() as p:
                 pass
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, None)
-            go(pg, f"/social/p/{p14}", wait=500)
+            go(pg, f"/p/{p14}", wait=500)
             to(pg, li, 200)
             press(pg, li + " .cm-acts .rp-btn")
             pg.wait_for_function("() => { const w = document.getElementById('repostOutSheet'); return !!w && w.classList.contains('is-open') && !w.hidden; }",
@@ -2575,7 +2575,7 @@ with sync_playwright() as p:
             c15 = say_on(iris, p15, "Section 15, Iris's comment")
             li = f"#c-{c15}"
             ctx, pg = browser_as(b, jude)
-            go(pg, f"/social/p/{p15}", wait=600)
+            go(pg, f"/p/{p15}", wait=600)
             to(pg, li, 200)
             open_sheet(pg, li + " [data-cm-menu]", "commentSheet")
             rows0 = pg.evaluate(SHEET_UP, "commentSheet")
@@ -2592,9 +2592,9 @@ with sync_playwright() as p:
             rows1 = pg.evaluate(SHEET_UP, "commentSheet")
             pg.keyboard.press("Escape")
             pg.wait_for_timeout(500)
-            go(pg, "/social/@jude/bookmarks", wait=700)
+            go(pg, "/@jude/bookmarks", wait=700)
             kc = pg.evaluate(CCARD, c15)
-            go(pg, f"/social/p/{p15}", wait=600)
+            go(pg, f"/p/{p15}", wait=600)
             to(pg, li, 200)
             open_sheet(pg, li + " [data-cm-menu]", "commentSheet")
             with pg.expect_response(lambda r: r.url.endswith("/bookmark") and r.request.method == "POST", timeout=8000):
@@ -2608,7 +2608,7 @@ with sync_playwright() as p:
             back = c_marks(c15)
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, None)
-            go(pg, f"/social/p/{p15}", wait=500)
+            go(pg, f"/p/{p15}", wait=500)
             to(pg, li, 200)
             open_sheet(pg, li + " [data-cm-menu]", "commentSheet")
             press(pg, '#commentSheet [data-cm-act="bookmark"]')
@@ -2623,9 +2623,9 @@ with sync_playwright() as p:
                   and rows1 and rows1["rows"][0] == "Remove bookmark", json.dumps([kept, t_kept, li_marked, rows1]))
             check("kept in Bookmarks as its card: the way to it (Hugo's post), Iris's name and words, the row, no"
                   " \"reposted\" line; no Open ›, its time the link to its own page",
-                  kc and kc["order"] == ["way", "head", "words", "row"] and kc["way"] == [f"/social/p/{p15}"]
+                  kc and kc["order"] == ["way", "head", "words", "row"] and kc["way"] == [f"/p/{p15}"]
                   and kc["name"] == "Iris Fox" and kc["words"] == "Section 15, Iris's comment" and kc["by"] is None
-                  and kc["open"] is None and kc["when"] == f"/social/c/{c15}", json.dumps(kc))
+                  and kc["open"] is None and kc["when"] == f"/c/{c15}", json.dumps(kc))
             check("Remove bookmark takes it away and the toast says so, with Undo, which puts it back",
                   t_gone and t_gone["words"] == REMOVED and t_gone["undo"] and gone == [] and back == ["jude"],
                   json.dumps([t_gone, gone, back]))
@@ -2656,7 +2656,7 @@ with sync_playwright() as p:
             for screen in ("phone", "desk"):
                 for scheme in ("light", "dark"):
                     ctx, pg = browser_as(b, nia, screen=screen, scheme=scheme)
-                    go(pg, "/social/", wait=900)
+                    go(pg, "/", wait=900)
                     seen[f"{screen} {scheme}"] = [pg.evaluate(CCARD, c16), pg.evaluate(CCARD, r16)]
                     close_ctx(ctx, pg)
             cc, rc = seen["phone light"]
@@ -2664,23 +2664,23 @@ with sync_playwright() as p:
                   " reposted\" at its top, then the way to it (Kip's post), then her face, name and words, then the row:"
                   " its replies (1), repost, heart and ⋯ (no Open ›: its time is the link to its own page)",
                   cc and cc["order"] == ["by", "way", "head", "words", "row"] and cc["by"] == "Otto Brand reposted"
-                  and cc["way"] == [f"/social/p/{p16}"] and cc["name"] == "Lena Park" and cc["words"] == "Section 16, Lena's comment"
-                  and cc["row"] == ["replies", "repost", "heart", "more"] and cc["replies"] == "1" and cc["cloud"] == f"/social/c/{c16}#say"
-                  and cc["open"] is None and cc["when"] == f"/social/c/{c16}" and cc["url"] == f"/social/c/{c16}", json.dumps(cc))
+                  and cc["way"] == [f"/p/{p16}"] and cc["name"] == "Lena Park" and cc["words"] == "Section 16, Lena's comment"
+                  and cc["row"] == ["replies", "repost", "heart", "more"] and cc["replies"] == "1" and cc["cloud"] == f"/c/{c16}#say"
+                  and cc["open"] is None and cc["when"] == f"/c/{c16}" and cc["url"] == f"/c/{c16}", json.dumps(cc))
             whos = {k_: (v[0] or {}).get("who") for k_, v in seen.items()}
             check("a comment's card stops the person's tap at their name too (the owner, Nov 21): its name's link as wide"
                   " as the longer of the name and the @handle (44px at the least) and no wider, the @handle said again"
                   " beside the name to be measured (in the @handle's own size, not shown, no height), the @handle's last"
                   " letter the person's, and a tap 12px past the link on the card's own ground: phone and desk, light"
                   " and dark",
-                  len(whos) == 4 and all(w and w["profile"] == "/social/@lena" and w["end"] == w["profile"] and w["past"] == "card"
+                  len(whos) == 4 and all(w and w["profile"] == "/@lena" and w["end"] == w["profile"] and w["past"] == "card"
                                          and abs(w["link"] - max(44, w["text"], w["handle"])) <= 0.5
                                          and w["ghost"] == ['"@lena"', w["ghost"][2], w["ghost"][2], "hidden", "0px"] for w in whos.values()),
                   json.dumps(whos)[:700])
             check("a drawn reply's card: the way two steps (Kip's post, then Lena's comment), then Milo, his words and his"
                   " drawing as a post's card has one, its line waiting for the first play",
                   rc and rc["order"] == ["by", "way", "head", "words", "art", "row"] and rc["by"] == "Pax Reed reposted"
-                  and rc["way"] == [f"/social/p/{p16}", f"/social/c/{c16}"] and rc["waits"], json.dumps(rc))
+                  and rc["way"] == [f"/p/{p16}", f"/c/{c16}"] and rc["waits"], json.dumps(rc))
             joins = {k: [(v or {}).get("line") for v in pair] for k, pair in seen.items()}
             good = lambda ln: bool(ln) and abs(ln["centre"] - ln["face"]) < 0.5 and all(abs(w - ln["face"]) < 0.5 for w in ln["way"]) \
                 and 0 <= ln["bottom"] - ln["top"] <= 0.1
@@ -2689,19 +2689,19 @@ with sync_playwright() as p:
                   " and dark, a comment's and a reply's",
                   all(good(ln) for pair in joins.values() for ln in pair), json.dumps(joins)[:900])
             ctx, pg = browser_as(b, nia)
-            go(pg, "/social/", wait=700)
+            go(pg, "/", wait=700)
             to(pg, ccard(c16) + " .post-words", 200)
             with pg.expect_navigation(timeout=8000):
                 press(pg, ccard(c16) + " .post-words")
             landed = urllib.parse.urlparse(pg.url).path
             close_ctx(ctx, pg)
-            check("a tap on its words opens its own page", landed == f"/social/c/{c16}", landed)
+            check("a tap on its words opens its own page", landed == f"/c/{c16}", landed)
             # ITS HEART KEEPS NO MOMENT (a comment's, step 2): no dot on its drawing's line though it plays.
             CMARKS = r"""(sel) => { const art = document.querySelector(sel + ' > .post-art');
               const p = art && window.SkriblInline ? SkriblInline.mount(art)[0] : null;
               return p ? { marks: p.marks ? p.marks().length : null, playing: !!(p.playhead && p.playhead().playing) } : null; }"""
             ctx, pg = browser_as(b, nia)
-            go(pg, "/social/", wait=700)
+            go(pg, "/", wait=700)
             to(pg, ccard(r16) + " .post-art", 120)
             pg.evaluate("(sel) => { const art = document.querySelector(sel + ' > .post-art'); SkriblInline.mount(art)[0].play(); }", ccard(r16))
             pg.wait_for_timeout(500)
@@ -2722,16 +2722,16 @@ with sync_playwright() as p:
             # ONCE A PAGE, THE NEWEST; THEIR POSTS TAB; EVERYONE.
             on_c(pax, c16, "repost", {"reposted": True})
             ctx, pg = browser_as(b, nia)
-            go(pg, "/social/", wait=700)
+            go(pg, "/", wait=700)
             twice = pg.evaluate("(cid) => [...document.querySelectorAll('[data-feed] > .post-card[data-kind=\"c\"]')].filter(c => c.getAttribute('data-post') === cid).map(c => (c.querySelector('.rp-by') || {}).textContent.trim())", c16)
-            EVERY = r"""async () => { const r = await fetch('/social/feed?show=everyone', { credentials: 'same-origin' }); const j = await r.json();
+            EVERY = r"""async () => { const r = await fetch('/home/more?show=everyone', { credentials: 'same-origin' }); const j = await r.json();
               const box = document.createElement('div'); box.innerHTML = j.html; return box.querySelectorAll('.post-card[data-kind="c"]').length; }"""
             every = pg.evaluate(EVERY)
-            go(pg, "/social/@otto", wait=700)
+            go(pg, "/@otto", wait=700)
             tab = pg.evaluate(CCARD, c16)
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, otto)
-            go(pg, "/social/@otto", wait=700)
+            go(pg, "/@otto", wait=700)
             own_tab = pg.evaluate(CCARD, c16)
             close_ctx(ctx, pg)
             check("reposted by Otto and then Pax, Lena's comment is one card on Nia's Home, the newest (\"Pax Reed"
@@ -2743,26 +2743,26 @@ with sync_playwright() as p:
             # MUTED, BLOCKED, TAKEN DOWN.
             mute(nia, "pax")
             ctx, pg = browser_as(b, nia)
-            go(pg, "/social/", wait=700)
+            go(pg, "/", wait=700)
             muted = [pg.evaluate(CCARD, c16), pg.evaluate(CCARD, r16)]
             close_ctx(ctx, pg)
             on_c(otto, r16, "repost", {"reposted": True})
             ctx, pg = browser_as(b, nia)
-            go(pg, "/social/", wait=700)
+            go(pg, "/", wait=700)
             unblocked = pg.evaluate(CCARD, r16)
             close_ctx(ctx, pg)
             block(lena, "nia")
             ctx, pg = browser_as(b, nia)
-            go(pg, "/social/", wait=700)
+            go(pg, "/", wait=700)
             blocked = [pg.evaluate(CCARD, c16), pg.evaluate(CCARD, r16)]
             close_ctx(ctx, pg)
             quill = someone(b, "quill", "Quill Moss")
             follow(quill, "otto")
             ctx, pg = browser_as(b, quill)
-            go(pg, "/social/", wait=700)
+            go(pg, "/", wait=700)
             before_down = pg.evaluate(CCARD, c16)
             db_write("update social_comments set taken_down_at = strftime('%Y-%m-%d %H:%M:%f000', 'now') where public_id = ?", (c16,))
-            go(pg, "/social/", wait=700)
+            go(pg, "/", wait=700)
             after_down = pg.evaluate(CCARD, c16)
             close_ctx(ctx, pg)
             check("Pax muted: his repost of Milo's reply leaves Nia's Home, and Lena's comment shows as Otto's repost",
@@ -2784,13 +2784,13 @@ with sync_playwright() as p:
             for i in range(5):
                 stamp(make_post(rhea, f"Section 16, Rhea's post {i}"), 3990 - i * 300)
             WALK = r"""async () => { let out = [], next = null, guard = 0;
-              do { const r = await fetch('/social/feed?show=following' + (next ? '&before=' + encodeURIComponent(next) : ''), { credentials: 'same-origin' });
+              do { const r = await fetch('/home/more?show=following' + (next ? '&before=' + encodeURIComponent(next) : ''), { credentials: 'same-origin' });
                    const j = await r.json(); const box = document.createElement('div'); box.innerHTML = j.html || '';
                    out.push(...[...box.querySelectorAll('.post-card')].map(c => (c.getAttribute('data-kind') || 'p') + ':' + c.getAttribute('data-post')));
                    next = j.next; } while (next && ++guard < 12);
               return out; }"""
             ctx, pg = browser_as(b, sage)
-            go(pg, "/social/", wait=500)
+            go(pg, "/", wait=500)
             walked = pg.evaluate(WALK)
             close_ctx(ctx, pg)
             got_c = [k[2:] for k in walked if k.startswith("c:")]
@@ -2815,30 +2815,30 @@ with sync_playwright() as p:
             q17, st1, j1 = quote(wren, "Section 17, Wren quotes Ulla", extra={"quote_comment": c17})
             qr, st2, _ = quote(wren, "Section 17, Wren quotes Vera's drawing", extra={"quote_comment": r17})
             ctx, pg = browser_as(b, tate)
-            go(pg, f"/social/p/{q17}", wait=500)
+            go(pg, f"/p/{q17}", wait=500)
             g1 = pg.evaluate(SMALLC, q17)
-            go(pg, f"/social/p/{qr}", wait=900)
+            go(pg, f"/p/{qr}", wait=900)
             g2 = pg.evaluate(SMALLC, qr)
             close_ctx(ctx, pg)
             check("a quote of a comment: Wren's own words, Ulla's comment small inside, one link to its own page: her"
                   " name and @handle, \"On Tate’s post\" under the name, her words",
-                  st1 == 200 and g1 and g1["tag"] == "A" and g1["href"] == f"/social/c/{c17}" and g1["name"] == "Ulla Berg"
+                  st1 == 200 and g1 and g1["tag"] == "A" and g1["href"] == f"/c/{c17}" and g1["name"] == "Ulla Berg"
                   and (g1["sub"] or "").startswith("@ulla") and g1["on"] == "On Tate’s post" and g1["onUnderName"]
                   and g1["words"] == "Section 17, Ulla's comment", json.dumps([st1, j1 if st1 != 200 else None, g1])[:600])
             check("a drawn reply quoted: its still picture loaded, its ▶ saying \"drawn in\", one link to its own page",
-                  st2 == 200 and g2 and g2["href"] == f"/social/c/{r17}" and g2["img"] and g2["img"][0] and g2["img"][1] > 0
+                  st2 == 200 and g2 and g2["href"] == f"/c/{r17}" and g2["img"] and g2["img"][0] and g2["img"][1] > 0
                   and (g2["dur"] or "").startswith("drawn in "), json.dumps(g2)[:500])
-            st_q, raw = wren.client().get(f"/social/c/{c17}/quoted")
+            st_q, raw = wren.client().get(f"/c/{c17}/quoted")
             try:
                 made = json.loads(raw).get("html") or ""
             except ValueError:
                 made = ""
-            check("Make shows it as the quote will: the composer's small card (/social/c/<id>/quoted), \"On Tate’s"
+            check("Make shows it as the quote will: the composer's small card (/c/<id>/quoted), \"On Tate’s"
                   " post\" in it, no link", st_q == 200 and 'class="qt-on"' in made and "On Tate’s post" in made
                   and made.lstrip().startswith('<div class="qt-card"'), f"{st_q} {made[:300]}")
             on_c(vera, c17, "repost", {"reposted": True})
             ctx, pg = browser_as(b, tate)
-            go(pg, f"/social/p/{p17}", wait=500)
+            go(pg, f"/p/{p17}", wait=500)
             n17 = pg.evaluate(CROW, f"#c-{c17}")
             close_ctx(ctx, pg)
             check("the comment's row counts its reposts and quotes: Vera's repost and Wren's quote, 2",
@@ -2852,11 +2852,11 @@ with sync_playwright() as p:
             gone = {}
             ctx, pg = browser_as(b, tate)
             for k, v in (("deleted", q17b), ("a place now", q17), ("a block", qr)):
-                go(pg, f"/social/p/{v}", wait=400)
+                go(pg, f"/p/{v}", wait=400)
                 gone[k] = pg.evaluate(SMALLC, v)
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, wren)
-            go(pg, f"/social/p/{qr}", wait=400)
+            go(pg, f"/p/{qr}", wait=400)
             to_wren = pg.evaluate(SMALLC, qr)
             close_ctx(ctx, pg)
             check("a quote outlives what it quotes: deleted, kept only as a place, or hidden by a block, its small card"
@@ -2865,7 +2865,7 @@ with sync_playwright() as p:
                   st_del == 200 and st_place == 200
                   and all(v and v["gone"] and v["tag"] == "P" and v["href"] is None and v["text"] == "This comment is gone."
                           for v in gone.values())
-                  and to_wren and to_wren["href"] == f"/social/c/{r17}"
+                  and to_wren and to_wren["href"] == f"/c/{r17}"
                   and c_quoted(q17b) == (0, None) and c_quoted(q17) == (0, None), json.dumps([gone, to_wren and to_wren["href"],
                                                                                               c_quoted(q17b), c_quoted(q17)])[:800])
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
@@ -2955,16 +2955,16 @@ with sync_playwright() as p:
               isNew: r.classList.contains('is-new'), badge: !!r.querySelector('.rp-badge svg') }))"""
             DOT = "() => { const b = document.querySelector('.top-bell'); return b ? !!b.querySelector('.act-dot') : null; }"
             ctx, pg = browser_as(b, cy)
-            go(pg, "/social/", wait=400)
+            go(pg, "/", wait=400)
             dot = pg.evaluate(DOT)
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, cy, screen="desk")
-            go(pg, "/social/activity", wait=400)
+            go(pg, "/activity", wait=400)
             rail = pg.evaluate("() => { const a = document.querySelector('nav.nav a.tab-activity'); return a ? !!a.querySelector('.act-dot') : null; }")
             rows = pg.evaluate(ROWS)
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, di)
-            go(pg, "/social/activity", wait=400)
+            go(pg, "/activity", wait=400)
             di_rows = pg.evaluate(ROWS)
             close_ctx(ctx, pg)
             rp_rows = [r for r in rows if "reposted your comment" in r["say"]]
@@ -2974,19 +2974,19 @@ with sync_playwright() as p:
                   " words under it, to her quote",
                   [r["say"] for r in rp_rows] == ["Flo and 2 others reposted your comment"] and rp_rows[0]["isNew"]
                   and rp_rows[0]["badge"] and rp_rows[0]["peek"] == "“Section 19, Cy's comment”"
-                  and rp_rows[0]["href"] == f"/social/p/{p19}#c-{c19}"
-                  and [r["say"] for r in qt_rows] == ["Flo quoted your comment"] and qt_rows[0]["href"] == f"/social/p/{q19}"
+                  and rp_rows[0]["href"] == f"/p/{p19}#c-{c19}"
+                  and [r["say"] for r in qt_rows] == ["Flo quoted your comment"] and qt_rows[0]["href"] == f"/p/{q19}"
                   and qt_rows[0]["peek"] == "“Section 19, Flo quotes Cy”" and qt_rows[0]["badge"], json.dumps(rows)[:800])
             dr = [r for r in di_rows if "reposted your comment" in r["say"]]
             check("Di's reply reposted: \"Ed reposted your comment\", opening Cy's comment's page, where her reply is",
-                  [r["say"] for r in dr] == ["Ed reposted your comment"] and dr[0]["href"] == f"/social/c/{c19}#c-{r19}",
+                  [r["say"] for r in dr] == ["Ed reposted your comment"] and dr[0]["href"] == f"/c/{c19}#c-{r19}",
                   json.dumps(di_rows)[:500])
             check("neither lights the bell's dot, nor fades one on Activity's own page", dot is False and rail is False,
                   json.dumps([dot, rail]))
             on_c(flo, c19, "repost", {"reposted": False})
             mute(cy, "edr")
             ctx, pg = browser_as(b, cy)
-            go(pg, "/social/activity", wait=400)
+            go(pg, "/activity", wait=400)
             rows2 = [r["say"] for r in pg.evaluate(ROWS) if "your comment" in r["say"]]
             close_ctx(ctx, pg)
             check("Undo repost takes Flo's away and Ed, muted, leaves it: \"Di reposted your comment\"; Flo's quote stays",
@@ -3035,8 +3035,8 @@ with sync_playwright() as p:
             on_c(jo, cg, "repost", {"reposted": True})
             on_c(jo, cg, "bookmark", {"bookmarked": True})
             jc = jo.client()
-            jc.get("/social/you/delete")
-            jst = jc.post_form("/social/you/delete", {"confirm": "jow"})[0]
+            jc.get("/you/delete")
+            jst = jc.post_form("/you/delete", {"confirm": "jow"})[0]
             check("deleting an account: its comment's reposts go and its quote lets go (0), and the reposts and bookmarks"
                   " it made of comments go",
                   c_reposts(cj) == [] and c_quoted(qj) == (0, None) and c_reposts(cg) == [] and c_marks(cg) == []
@@ -3187,11 +3187,11 @@ with sync_playwright() as p:
                 """Its ground is said, and every pixel read is that colour, on each of the three sides."""
                 return (not g.get("why") and g["shown"] and g["said"] == colour
                         and all(is20(side, colour) for side in g["px"].values()))
-            where20 = {"Home's card": ("/social/", 'article.post-card[data-post="{p}"] .post-art .skribl-inline'),
-                       "the post's own page": ("/social/p/{p}", ".post-page .post-art .skribl-inline"),
-                       "a drawn comment's bubble": ("/social/p/" + str(p20["on paper"]), ".cm-art .skribl-inline"),
-                       "the comment's own page": ("/social/c/" + str(c20), ".post-art .skribl-inline"),
-                       "the comment's card, reposted": ("/social/@" + fay.handle, 'article.cm-card[data-post="' + str(c20) + '"] .post-art .skribl-inline')}
+            where20 = {"Home's card": ("/", 'article.post-card[data-post="{p}"] .post-art .skribl-inline'),
+                       "the post's own page": ("/p/{p}", ".post-page .post-art .skribl-inline"),
+                       "a drawn comment's bubble": ("/p/" + str(p20["on paper"]), ".cm-art .skribl-inline"),
+                       "the comment's own page": ("/c/" + str(c20), ".post-art .skribl-inline"),
+                       "the comment's card, reposted": ("/@" + fay.handle, 'article.cm-card[data-post="' + str(c20) + '"] .post-art .skribl-inline')}
             read20, none20 = {}, {}
             for scheme20 in ("light", "dark"):
                 ectx, epg = browser_as(b, eve, "phone", scheme20, scale=3)
@@ -3204,7 +3204,7 @@ with sync_playwright() as p:
                     path20, sel20 = where20[place20]
                     go(epg, path20, wait=500)
                     read20[f"{place20}, {scheme20}"] = (edge20(epg, sel20), DARK20)
-                go(epg, "/social/", wait=500)
+                go(epg, "/", wait=500)
                 none20[scheme20] = edge20(epg, where20["Home's card"][1].replace("{p}", str(p20["no ground said"])))
                 close_ctx(ectx, epg)
             bad20 = {k_: {"said": g.get("said"), "why": g.get("why"), "shown": g.get("shown"), "px": g.get("px")}
@@ -3248,7 +3248,7 @@ with sync_playwright() as p:
             got21 = {}
             for screen in ("phone", "desk"):
                 ctx, pg = browser_as(b, ines, screen=screen, scheme="dark" if screen == "desk" else "light")
-                go(pg, f"/social/b/{d21}")
+                go(pg, f"/b/{d21}")
                 open_rp(pg, PAGE_ROW + " .rp-btn")
                 press(pg, '#repostSheet [data-rp="post"]')
                 try:
@@ -3275,7 +3275,7 @@ with sync_playwright() as p:
                   got21.get("closed") == {"open": False, "onRepost": True}, json.dumps(got21.get("closed")))
             # Posted, with words: a post of hers holding that drawing; its page goes to the post.
             ctx, pg = browser_as(b, ines, screen="phone")
-            go(pg, f"/social/b/{d21}")
+            go(pg, f"/b/{d21}")
             open_rp(pg, PAGE_ROW + " .rp-btn")
             press(pg, '#repostSheet [data-rp="post"]')
             pg.wait_for_function(ATT21, timeout=8000)
@@ -3284,7 +3284,7 @@ with sync_playwright() as p:
                 press(pg, "#composeSheet [data-compose-post]")
             pg.wait_for_timeout(400)
             went = urllib.parse.urlparse(pg.url).path
-            go(pg, f"/social/b/{d21}")
+            go(pg, f"/b/{d21}")
             then = urllib.parse.urlparse(pg.url).path
             close_ctx(ctx, pg)
             made = db("select p.public_id, p.words, pe.handle from social_posts p join social_people pe on pe.id = p.person_id"
@@ -3292,7 +3292,7 @@ with sync_playwright() as p:
             check("...posted with her words, it is a post of hers holding that drawing, she lands on it, and the"
                   " drawing's own page is the post's now",
                   len(made) == 1 and made[0][1] == "My morning cat, posted" and made[0][2] == "ines"
-                  and went == f"/social/p/{made[0][0]}" and then == went,
+                  and went == f"/p/{made[0][0]}" and then == went,
                   json.dumps({"made": made, "went": went, "then": then}))
         except Exception as exc:  # noqa: BLE001
             stopped(21, exc)
@@ -3307,24 +3307,24 @@ with sync_playwright() as p:
             xan = someone(b, "xan", "Xan Pell")
             p22 = make_post(vea, "Section 22, Vea's")
             c = vea.client()
-            c.get("/social/")
+            c.get("/")
             nobody_c = Client()
-            nobody_c.get("/social/")
-            ref = {"signed out": nobody_c.post_json(f"/social/p/{p22}/quote-by", {"by": "nobody"})[0],
-                   "not hers": act(wim, f"/social/p/{p22}/quote-by", {"by": "nobody"}),
-                   "not a choice": act(vea, f"/social/p/{p22}/quote-by", {"by": "friends"}),
-                   "not there": act(vea, "/social/p/nothing0000/quote-by", {"by": "nobody"})}
+            nobody_c.get("/")
+            ref = {"signed out": nobody_c.post_json(f"/p/{p22}/quote-by", {"by": "nobody"})[0],
+                   "not hers": act(wim, f"/p/{p22}/quote-by", {"by": "nobody"}),
+                   "not a choice": act(vea, f"/p/{p22}/quote-by", {"by": "friends"}),
+                   "not there": act(vea, "/p/nothing0000/quote-by", {"by": "nobody"})}
             check("who can quote refused, nothing changed: signed out (no token, 403), not hers or not there 404, not a"
                   " choice 400",
                   ref == {"signed out": 403, "not hers": 404, "not a choice": 400, "not there": 404}
                   and db("select quote_by from social_posts where public_id = ?", (p22,)) == [(None,)], json.dumps(ref))
-            st_n = c.post_json(f"/social/p/{p22}/quote-by", {"by": "nobody"})
+            st_n = c.post_json(f"/p/{p22}/quote-by", {"by": "nobody"})
             q_n, q_w = quote(wim, "Wim on Vea's, nobody", post=p22), quote(vea, "Vea on her own", post=p22)
             small = wim.client()
-            small.get("/social/")
-            card_n = small.get(f"/social/p/{p22}/quoted")[0]
+            small.get("/")
+            card_n = small.get(f"/p/{p22}/quoted")[0]
             rp_n = repost(wim, p22)
-            page_w = wim.client().get(f"/social/p/{p22}")[1]
+            page_w = wim.client().get(f"/p/{p22}")[1]
             m = re.search(r'<article[^>]*class="post-page[^"]*"[^>]*>', page_w) or re.search(r'data-post="%s"[^>]*>' % p22, page_w)
             check("Nobody: a quote of it refused (403, quote_closed), its small card too, its maker's own made; a"
                   " repost as ever; and Quote is not offered (no data-quoted on it)",
@@ -3332,10 +3332,10 @@ with sync_playwright() as p:
                   and q_w[0] is not None and rp_n[0] == 200 and m is not None and "data-quoted" not in m.group(0),
                   json.dumps({"set": st_n, "wim": q_n[1:], "vea": q_w[1], "card": card_n, "repost": rp_n[0],
                               "tag": m.group(0)[:300] if m else None}))
-            c.post_json(f"/social/p/{p22}/quote-by", {"by": "follow"})
+            c.post_json(f"/p/{p22}/quote-by", {"by": "follow"})
             follow(vea, "wim")
             q_f, q_x = quote(wim, "Wim, followed", post=p22), quote(xan, "Xan, not followed", post=p22)
-            c.post_json(f"/social/p/{p22}/quote-by", {"by": "everyone"})
+            c.post_json(f"/p/{p22}/quote-by", {"by": "everyone"})
             q_e = quote(xan, "Xan, everyone", post=p22)
             check("People I follow: the one she follows quotes it, another not (403); Everyone again: anyone",
                   q_f[0] is not None and q_x[1] == 403 and q_e[0] is not None
@@ -3343,7 +3343,7 @@ with sync_playwright() as p:
                   json.dumps({"followed": q_f[1], "not": q_x[1], "everyone": q_e[1]}))
             # HER PILL, in her own post's ⋯: pressed as the post says, a tap sends it.
             ctx, pg = browser_as(b, vea)
-            go(pg, f"/social/p/{p22}")
+            go(pg, f"/p/{p22}")
             open_sheet(pg, ".post-page .post-more")
             pill = pg.evaluate("""() => { const k = document.querySelector('#postSheet [data-quote-by-card]');
               if (!k || k.hidden) return null; const on = k.querySelector('[data-choice][aria-pressed="true"]');
@@ -3354,7 +3354,7 @@ with sync_playwright() as p:
             after = db("select quote_by from social_posts where public_id = ?", (p22,))
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, wim)
-            go(pg, f"/social/p/{p22}")
+            go(pg, f"/p/{p22}")
             open_sheet(pg, ".post-page .post-more")
             theirs = pg.evaluate("() => { const k = document.querySelector('#postSheet [data-quote-by-card]'); return !!k && !k.hidden; }")
             close_ctx(ctx, pg)
@@ -3362,13 +3362,13 @@ with sync_playwright() as p:
                   " another's ⋯ on her post has no such pill",
                   pill == {"on": "everyone", "say": "Anyone on Blooby can quote this.", "title": "Who can quote"}
                   and after == [("nobody",)] and theirs is False, json.dumps({"pill": pill, "after": after, "theirs": theirs}))
-            c.post_json(f"/social/p/{p22}/quote-by", {"by": "everyone"})
+            c.post_json(f"/p/{p22}/quote-by", {"by": "everyone"})
             # TAKE MY DRAWING OUT: on Xan's quote of her post, hers alone.
             qx = q_e[0]
-            ref_d = {"the quote's maker": act(xan, f"/social/p/{qx}/detach", {"out": True}),
-                     "another": act(wim, f"/social/p/{qx}/detach", {"out": True}),
-                     "not a yes or a no": act(vea, f"/social/p/{qx}/detach", {"out": "yes"}),
-                     "not a quote": act(vea, f"/social/p/{p22}/detach", {"out": True})}
+            ref_d = {"the quote's maker": act(xan, f"/p/{qx}/detach", {"out": True}),
+                     "another": act(wim, f"/p/{qx}/detach", {"out": True}),
+                     "not a yes or a no": act(vea, f"/p/{qx}/detach", {"out": "yes"}),
+                     "not a quote": act(vea, f"/p/{p22}/detach", {"out": True})}
             n_before = stat_n(vea, p22)
             check("take my drawing out refused but to the one quoted: the quote's maker, another, a post that is not"
                   " a quote of hers 404; not a yes or a no 400",
@@ -3376,7 +3376,7 @@ with sync_playwright() as p:
                   and db("select quote_detached_at from social_posts where public_id = ?", (qx,)) == [(None,)],
                   json.dumps(ref_d))
             ctx, pg = browser_as(b, vea)
-            go(pg, f"/social/p/{qx}")
+            go(pg, f"/p/{qx}")
             open_sheet(pg, ".post-page .post-more")
             row = pg.evaluate("""() => { const r = document.querySelector('#postSheet [data-act="detach"]');
               return r && !r.hidden && r.getClientRects().length ? r.textContent.trim() : null; }""")
@@ -3386,7 +3386,7 @@ with sync_playwright() as p:
             toast = pg.evaluate("() => { const t = document.querySelector('[data-site-toasts]'); return t ? t.innerText.replace(/\\s+/g, ' ').trim() : null; }")
             out_db = db("select quote_detached_at is not null from social_posts where public_id = ?", (qx,))
             n_out = stat_n(vea, p22)
-            go(pg, f"/social/p/{qx}")
+            go(pg, f"/p/{qx}")
             kept = pg.evaluate("() => { const q = document.querySelector('.post-page [data-quote-card]'); return q && q.textContent.trim(); }")
             open_sheet(pg, ".post-page .post-more")
             row2 = pg.evaluate("() => { const r = document.querySelector('#postSheet [data-act=\"detach\"]'); return r && !r.hidden ? r.textContent.trim() : null; }")
@@ -3394,14 +3394,14 @@ with sync_playwright() as p:
             pg.wait_for_timeout(2200)              # its card asked of the quote's page: taken out before this page came
             back = pg.evaluate("() => { const q = document.querySelector('.post-page [data-quote-card]'); return q && q.tagName + ' ' + (q.getAttribute('href') || ''); }")
             close_ctx(ctx, pg)
-            xan_sees = xan.client().get(f"/social/p/{qx}")[1]
+            xan_sees = xan.client().get(f"/p/{qx}")[1]
             check("on a quote of her post, her ⋯ says \"Take my drawing out\"; a tap: the small card is a note (\"The"
                   " drawing was taken out by its artist.\"), the toast says so, kept after a reload, and the quote counts"
                   " no more on her post; then \"Put my drawing back\" brings the card back",
                   row == "Take my drawing out" and note == "The drawing was taken out by its artist."
                   and toast is not None and "Your drawing is out of their quote." in toast and out_db == [(1,)]
                   and n_out == n_before - 1 and kept == note and row2 == "Put my drawing back"
-                  and back == f"A /social/p/{p22}"
+                  and back == f"A /p/{p22}"
                   and db("select quote_detached_at from social_posts where public_id = ?", (qx,)) == [(None,)]
                   and "Xan, everyone" in xan_sees,
                   json.dumps({"row": row, "note": note, "toast": toast, "db": out_db, "n": [n_before, n_out], "kept": kept,
@@ -3414,12 +3414,12 @@ with sync_playwright() as p:
         try:
             yan = someone(b, "yan", "Yan Rho")
             c = yan.client()
-            c.get("/social/you")
-            ref = {"not which": c.post_json("/social/you/new-posts", {"which": "likes", "by": "nobody"})[0],
-                   "not a choice": c.post_json("/social/you/new-posts", {"which": "quote", "by": "friends"})[0],
-                   "signed out": Client().post_json("/social/you/new-posts", {"which": "quote", "by": "nobody"})[0]}
+            c.get("/you")
+            ref = {"not which": c.post_json("/you/new-posts", {"which": "likes", "by": "nobody"})[0],
+                   "not a choice": c.post_json("/you/new-posts", {"which": "quote", "by": "friends"})[0],
+                   "signed out": Client().post_json("/you/new-posts", {"which": "quote", "by": "nobody"})[0]}
             ctx, pg = browser_as(b, yan)
-            go(pg, "/social/you")
+            go(pg, "/you")
             pills = pg.evaluate("""() => [...document.querySelectorAll('[data-new-posts] [data-np]')].map(k => {
               const on = k.querySelector('[data-choice][aria-pressed="true"]'); return [k.getAttribute('data-np'), on && on.getAttribute('data-choice')]; })""")
             title = pg.evaluate("() => (document.querySelector('#npTitle') || {}).textContent")
@@ -3428,7 +3428,7 @@ with sync_playwright() as p:
             pg.locator('[data-np="quote"] [data-choice="follow"]').click()
             pg.wait_for_timeout(900)
             kept = db("select new_drawback_by, new_quote_by from social_people where handle_key = 'yan'")
-            go(pg, "/social/you")
+            go(pg, "/you")
             again = pg.evaluate("""() => [...document.querySelectorAll('[data-new-posts] [data-np]')].map(k => {
               const on = k.querySelector('[data-choice][aria-pressed="true"]'); return on && on.getAttribute('data-choice'); })""")
             start = pg.evaluate("() => (document.getElementById('composeSheet') || { getAttribute: () => null }).getAttribute('data-who-start')")
@@ -3445,8 +3445,8 @@ with sync_playwright() as p:
             # A TAP THAT NEVER REACHES THE SITE: the pill goes back, and the panel says so in the site's own words
             # (social/words.py, written by the page as data-network; you.js keeps no copy of its own).
             ctx, pg = browser_as(b, yan)
-            go(pg, "/social/you")
-            pg.route("**/social/you/new-posts", lambda r: r.abort())
+            go(pg, "/you")
+            pg.route("**/you/new-posts", lambda r: r.abort())
             pg.locator('[data-np="quote"] [data-choice="everyone"]').click()
             pg.wait_for_timeout(900)
             lost = pg.evaluate("""() => { const s = document.querySelector('[data-np-say]');
@@ -3459,8 +3459,8 @@ with sync_playwright() as p:
                   json.dumps(lost))
             p_said = make_post(yan, "Section 23, nothing said")
             c2 = yan.client()
-            c2.get("/social/")
-            st, j = c2.post_json("/social/posts", {"words": "Section 23, Everyone said", "payload": drawing(seed=3),
+            c2.get("/")
+            st, j = c2.post_json("/posts", {"words": "Section 23, Everyone said", "payload": drawing(seed=3),
                                                    "drawback_by": "everyone"})
             p_open = j.get("post") if st == 200 and isinstance(j, dict) else None
             rows = {p: db("select drawback_by, quote_by from social_posts where public_id = ?", (p,)) for p in (p_said, p_open)}

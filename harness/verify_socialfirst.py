@@ -305,7 +305,7 @@ def member(b, handle, name):
     """Somebody who joined through an invite (the first through the first invite code), signed in, in a browser of
     their own; where the join landed is kept (`landed`)."""
     p = Person(b)
-    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    link = (BASE + "/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
     pg = p.pg
     pg.goto(link)
     pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
@@ -334,11 +334,11 @@ def person(handle):
 def make_post(who, words, payload=None, **extra):
     """A post as Home's composer sends one: its public id, or None."""
     c = who.client()
-    c.get("/social/")
+    c.get("/")
     body = {"words": words, **extra}
     if payload is not None:
         body["payload"] = payload
-    st, j = c.post_json("/social/posts", body)
+    st, j = c.post_json("/posts", body)
     return j.get("post") if st == 200 and isinstance(j, dict) else None
 
 
@@ -551,11 +551,11 @@ with sync_playwright() as p:
     if part(1, "joining lands on the first steps: three screens, the first your face"):
         try:
             ctx, pg = browser_as(b, nell)
-            go(pg, "/social/first", wait=600)
+            go(pg, "/first", wait=600)
             s1 = pg.evaluate(SEEN)
             close_ctx(ctx, pg)
-            check("joining lands on the first steps (/social/first), not Home",
-                  nell.landed == "/social/first", nell.landed)
+            check("joining lands on the first steps (/first), not Home",
+                  nell.landed == "/first", nell.landed)
             check("three screens: your face, three artists, Blooby; the first in view, the others not",
                   s1["names"] == ["face", "artists", "blooby"] and s1["at"] == 1 and s1["shown"] == 1, json.dumps(s1))
             check("the first says \"Hi Nell.\" and \"Start with your face. Just a few lines will do.\", with the face sheet's own"
@@ -581,9 +581,9 @@ with sync_playwright() as p:
             seen2 = {}
             for who in (nell, nico):
                 ctx, pg = browser_as(b, who)
-                go(pg, "/social/first?step=2", wait=400)
+                go(pg, "/first?step=2", wait=400)
                 seen2[who.handle] = pg.evaluate(SEEN)
-                go(pg, "/social/first?step=2", wait=400)
+                go(pg, "/first?step=2", wait=400)
                 seen2[who.handle + " again"] = pg.evaluate(SEEN)
                 close_ctx(ctx, pg)
             want = {who.handle: ["@" + h for h in expected_three(POOL, person(who.handle)[1])] for who in (nell, nico)}
@@ -612,7 +612,7 @@ with sync_playwright() as p:
     if part(3, "moving: a glide out and in, the address, focus, Back and Forward; Reduce Motion in place; no script"):
         try:
             ctx, pg = browser_as(b, nell)
-            go(pg, "/social/first", wait=500)
+            go(pg, "/first", wait=500)
             fr3 = pg.evaluate(FRAMES, ["[data-fs-step]:not([hidden]) a[data-fs-go]", 900])
             pg.wait_for_timeout(300)
             s2 = pg.evaluate(SEEN)
@@ -627,7 +627,7 @@ with sync_playwright() as p:
                   and not any(f[0] > 0.02 and f[1] > 0.02 for f in fr3),
                   json.dumps({"out": out[:14], "in": inn[:14]}))
             check("then the address says ?step=2, step 2 alone is in view, and focus is on its title, \"Watch three artists.\"",
-                  s2["url"] == "/social/first?step=2" and s2["at"] == 2 and s2["shown"] == 1
+                  s2["url"] == "/first?step=2" and s2["at"] == 2 and s2["shown"] == 1
                   and s2["title"] == "Watch three artists." and "fs-title" in (s2["focus"] or ""), json.dumps(s2))
             pg.click("[data-fs-step]:not([hidden]) .fs-back")
             pg.wait_for_timeout(700)
@@ -639,12 +639,12 @@ with sync_playwright() as p:
             pg.wait_for_timeout(700)
             back_browser = pg.evaluate(SEEN)
             check("Back (the step's arrow) goes to the step before; Forward on again; the browser's Back the same",
-                  back_arrow["at"] == 1 and back_arrow["url"] in ("/social/first", "/social/first?step=1")
-                  and fwd["at"] == 2 and fwd["url"] == "/social/first?step=2"
+                  back_arrow["at"] == 1 and back_arrow["url"] in ("/first", "/first?step=1")
+                  and fwd["at"] == 2 and fwd["url"] == "/first?step=2"
                   and back_browser["at"] == 1, json.dumps([back_arrow["url"], fwd["url"], back_browser["url"]]))
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, nell, reduced=True)
-            go(pg, "/social/first", wait=400)
+            go(pg, "/first", wait=400)
             frr = pg.evaluate(FRAMES, ["[data-fs-step]:not([hidden]) a[data-fs-go]", 500])
             mid = [x for f in frr for x in f if 0.02 < x < 0.98]
             close_ctx(ctx, pg)
@@ -652,16 +652,16 @@ with sync_playwright() as p:
             check("under Reduce Motion one takes the other's place where it stands: no frame part-way, none with nothing shown",
                   not mid and not blank and frr[-1][1] == 1 and frr[-1][0] == -1, json.dumps(frr[:6]))
             ctx, pg = browser_as(b, nell, scripts=False)
-            go(pg, "/social/first", wait=200)
+            go(pg, "/first", wait=200)
             pg.click("[data-fs-step]:not([hidden]) a[data-fs-go]")
             ready(pg)
             plain = pg.evaluate("() => location.pathname + location.search")
             ctx.close()
-            st3, html3, _ = nell.client().get("/social/first?step=3")
+            st3, html3, _ = nell.client().get("/first?step=3")
             shown3 = re.findall(r'<section class="fs" data-fs-step="(\d)"[^>]*?( hidden)?>', html3)
             check("without the script every step is its own address: Not now is a link to ?step=2, and ?step=3 is served"
                   " with the third alone shown",
-                  plain == "/social/first?step=2" and st3 == 200 and shown3 == [("1", " hidden"), ("2", " hidden"), ("3", "")],
+                  plain == "/first?step=2" and st3 == 200 and shown3 == [("1", " hidden"), ("2", " hidden"), ("3", "")],
                   json.dumps({"went": plain, "served": shown3}))
         except Exception as exc:  # noqa: BLE001
             stopped(3, exc)
@@ -670,7 +670,7 @@ with sync_playwright() as p:
     if part(4, "the drawings play one after another; a step left stops its own; Reduce Motion, none"):
         try:
             ctx, pg = browser_as(b, nell)
-            pg.goto(BASE + "/social/first?step=2", wait_until="domcontentloaded")
+            pg.goto(BASE + "/first?step=2", wait_until="domcontentloaded")
             seq = []
             t0 = time.time()
             while time.time() - t0 < 9:
@@ -683,7 +683,7 @@ with sync_playwright() as p:
                     order.append(on[0])
             both = [s for s in seq if s.count("playing") > 1]
             # Left the moment the first starts (1.6 s each): anything still drawing 0.4 s on was left playing.
-            pg.goto(BASE + "/social/first?step=2", wait_until="domcontentloaded")
+            pg.goto(BASE + "/first?step=2", wait_until="domcontentloaded")
             pg.wait_for_function("() => [...document.querySelectorAll('[data-fs-step=\"2\"] [data-skribl-inline]')]"
                                  ".some(e => e._skriblInline && e._skriblInline.state().state === 'playing')", timeout=10000)
             playing_then = pg.evaluate(STATES)
@@ -696,7 +696,7 @@ with sync_playwright() as p:
             check("the step left stops its own: back on step 1 (no drawing of its own to take over), nothing plays on step 2",
                   "playing" in playing_then and "playing" not in left, json.dumps({"as it left": playing_then, "after": left}))
             ctx, pg = browser_as(b, nell, reduced=True)
-            go(pg, "/social/first?step=2", wait=1500)
+            go(pg, "/first?step=2", wait=1500)
             still = pg.evaluate(STATES)
             close_ctx(ctx, pg)
             check("under Reduce Motion none starts by itself", "playing" not in still, json.dumps(still))
@@ -707,10 +707,10 @@ with sync_playwright() as p:
             artist4 = {"juno": juno, "theo": theo, "ana": ana, "bochen": bo, "olddraw": old}[first4]
             sk4 = post_row(art[first4])[2]
             actx, apg = browser_as(b, artist4)
-            go(apg, "/social/", wait=300)
+            go(apg, "/", wait=300)
             put_on = apg.evaluate(WRAP4, [sk4, {"paper": {"see": 0}}, True])
             ctx, pg = browser_as(b, nell)
-            pg.goto(BASE + "/social/first?step=2", wait_until="domcontentloaded")
+            pg.goto(BASE + "/first?step=2", wait_until="domcontentloaded")
             seq4 = []
             t0 = time.time()
             while time.time() - t0 < 7:
@@ -737,10 +737,10 @@ with sync_playwright() as p:
     if part(5, "Blooby's own account: made once, his card resting on its still, drawn back on; his face the icon"):
         try:
             ctx, pg = browser_as(b, nell)
-            go(pg, "/social/first?step=3", wait=600)
+            go(pg, "/first?step=3", wait=600)
             s5 = pg.evaluate(SEEN)
             close_ctx(ctx, pg)
-            nell.client().get("/social/first?step=3")
+            nell.client().get("/first?step=3")
             him = db("select id, public_id, display_name, bio from social_people where handle_key = 'blooby'")
             keys = db("select count(*) from social_passkeys p join social_people q on q.id = p.person_id where q.handle_key = 'blooby'")
             card = db("select id, person_id, skribl_id, words, undrawable from social_posts where public_id = 'hiblooby'")
@@ -771,7 +771,7 @@ with sync_playwright() as p:
             # His card is the site's first post (made when the first person joined: every join comes through the
             # steps), so it is deep in Home by now; his page's Posts hold it as the feed's own card.
             ctx, pg = browser_as(b, nell)
-            go(pg, "/social/@blooby", wait=500)
+            go(pg, "/@blooby", wait=500)
             on_page = pg.evaluate("() => { const i = document.querySelector('.prof-face img.face-blooby'); return i ? i.getAttribute('src') : null; }")
             on_card = pg.evaluate("() => { const c = document.querySelector('.post-card[data-post=\"hiblooby\"]');"
                                   " const i = c && c.querySelector('.post-face img.face-blooby'); return i ? i.getAttribute('src') : null; }")
@@ -785,7 +785,7 @@ with sync_playwright() as p:
             for i in range(5):
                 draw_back(hands[i % len(hands)], "hiblooby", 200 + i)
             nico5 = someone(b, "nico", "Nico Vale")
-            st5, html5, _ = nico5.client().get("/social/first?step=2")
+            st5, html5, _ = nico5.client().get("/first?step=2")
             shown5 = re.findall(r'<span class="fs-me-words"><b>[^<]*</b><span>(@[^<]+)</span>', html5)
             want5 = ["@" + h for h in expected_three(POOL, person("nico")[1])]
             check("never one of the artists, however drawn back on (five hellos on his card): the three are still the"
@@ -800,7 +800,7 @@ with sync_playwright() as p:
             nia = someone(b, "nia", "Nia Moss")
             ctx, pg = browser_as(b, nia)
             pg.add_init_script(TOASTS)
-            go(pg, "/social/first?step=3", wait=500)
+            go(pg, "/first?step=3", wait=500)
             pg.click("[data-fs-step]:not([hidden]) [data-drawback]")
             fe = pg.wait_for_selector("#composePad .facepad-frame", state="attached", timeout=15000)
             pg.wait_for_function("() => document.querySelector('#composePad').classList.contains('is-ready')", timeout=30000)
@@ -826,11 +826,11 @@ with sync_playwright() as p:
             check("Draw back opens the composer and the Pad on his card; drawn and posted, the hello is a draw-back on his card",
                   len(hello) == 1, json.dumps(hello))
             check("...and it lands on Home, the address without its note, which says \"Welcome to Blooby.\"",
-                  landed == "/social/" and "Welcome to Blooby." in said, json.dumps({"landed": landed, "said": said}))
+                  landed == "/" and "Welcome to Blooby." in said, json.dumps({"landed": landed, "said": said}))
             check("once: a reload says nothing", "Welcome to Blooby." not in again, json.dumps(again))
             ctx, pg = browser_as(b, nia)
             pg.add_init_script(TOASTS)
-            go(pg, "/social/first?step=3", wait=300)
+            go(pg, "/first?step=3", wait=300)
             with pg.expect_navigation(timeout=15000):
                 pg.click("[data-fs-step]:not([hidden]) .fs-not")
             ready(pg)
@@ -838,7 +838,7 @@ with sync_playwright() as p:
             ended = [pg.evaluate("() => location.pathname + location.search"), pg.evaluate("() => window.__toasts || []")]
             close_ctx(ctx, pg)
             check("Not now on the last step ends the same: Home, \"Welcome to Blooby.\"",
-                  ended[0] == "/social/" and "Welcome to Blooby." in ended[1], json.dumps(ended))
+                  ended[0] == "/" and "Welcome to Blooby." in ended[1], json.dumps(ended))
         except Exception as exc:  # noqa: BLE001
             stopped(6, exc)
 
@@ -847,7 +847,7 @@ with sync_playwright() as p:
         try:
             noor = someone(b, "noor", "Noor Ash")
             ctx, pg = browser_as(b, noor)
-            go(pg, "/social/first", wait=500)
+            go(pg, "/first", wait=500)
             try:
                 with pg.expect_file_chooser(timeout=4000) as fc:
                     pg.click("[data-fs-step]:not([hidden]) .fs-doors [data-face-trace]")
@@ -884,7 +884,7 @@ with sync_playwright() as p:
             shown_name = after["names"][after["at"] - 1] if after["at"] and after["at"] <= len(after["names"]) else None
             check("Draw your face opens the Pad's face mode over the steps; drawn and kept, it lands on the next screen, the"
                   " artists (\"Watch three artists.\"), not past it, the face kept",
-                  after["url"] == "/social/first?step=1" and shown_name == "artists" and after["title"] == "Watch three artists."
+                  after["url"] == "/first?step=1" and shown_name == "artists" and after["title"] == "Watch three artists."
                   and bool(person("noor")[2]),
                   json.dumps({"url": after["url"], "at": after["at"], "screen": shown_name, "title": after["title"],
                               "face": person("noor")[2]}))
@@ -895,31 +895,31 @@ with sync_playwright() as p:
     if part(8, "who sees which: signed out, Home; with a face, from the artists; with no artist, face and Blooby"):
         try:
             try:
-                urllib.request.build_opener(_NoRedirect()).open(BASE + "/social/first", timeout=20)
+                urllib.request.build_opener(_NoRedirect()).open(BASE + "/first", timeout=20)
                 out8 = (200, "")
             except urllib.error.HTTPError as e:
                 out8 = (e.code, e.headers.get("Location") or "")
-            check("signed out, the first steps are Home", out8[0] in (302, 303) and out8[1].endswith("/social/"), json.dumps(out8))
+            check("signed out, the first steps are Home", out8[0] in (302, 303) and out8[1].endswith("/"), json.dumps(out8))
             noor = someone(b, "noor", "Noor Ash")
             if not person("noor")[2]:
                 db_write("update social_people set face_id = 'x', face_w = 707, face_h = 707 where handle_key = 'noor'")
-            st8, html8, _ = noor.client().get("/social/first")
+            st8, html8, _ = noor.client().get("/first")
             names8 = re.findall(r'data-fs-name="(\w+)"', html8)
             check("somebody with a face starts at the artists: two steps, \"Step 1 of 2\"",
                   st8 == 200 and names8 == ["artists", "blooby"] and "Step 1 of 2" in html8, json.dumps(names8))
             ola = someone(b, "ola", "Ola Quill")
             c8 = ola.client()
-            c8.get("/social/")
+            c8.get("/")
             for h in POOL:
-                c8.post_json(f"/social/@{h}/block", {"blocked": True})
-            st9, html9, _ = c8.get("/social/first")
+                c8.post_json(f"/@{h}/block", {"blocked": True})
+            st9, html9, _ = c8.get("/first")
             names9 = re.findall(r'data-fs-name="(\w+)"', html9)
             pia = someone(b, "pia", "Pia Lund")
             c9 = pia.client()
-            c9.get("/social/")
+            c9.get("/")
             for h in ("juno", "theo"):
-                c9.post_json(f"/social/@{h}/block", {"blocked": True})
-            st10, html10, _ = c9.get("/social/first?step=2")
+                c9.post_json(f"/@{h}/block", {"blocked": True})
+            st10, html10, _ = c9.get("/first?step=2")
             shown10 = re.findall(r'<span class="fs-me-words"><b>[^<]*</b><span>(@[^<]+)</span>', html10)
             check("a block either way keeps an artist out of the nine, and the rest fill the three: two blocked, the other"
                   " three shown",
