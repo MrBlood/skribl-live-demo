@@ -362,6 +362,11 @@ for suite in "$@"; do
   # run named (release_run.near_budget(), above 80% on CI), before any run
   # cut it off. 900s for it alone. A hang still ends here. ITS NEXT SECTION
   # BELONGS IN A SUITE OF ITS OWN: a budget is raised once.
+  # verify_socialdrawback measured 530s on CI (main's runs after #1430, #1431
+  # and #1432; harness/shard.py, re-weighed Dec 20), 88% of its 600: named by
+  # release_run.near_budget() the day the table was measured again, before any
+  # run cut it off. 900s for it alone. A hang still ends here. ITS NEXT
+  # SECTION BELONGS IN A SUITE OF ITS OWN: a budget is raised once.
   budget=600
   [ "$suite" = "verify_contrast.py" ] && budget=1500
   [ "$suite" = "verify_contrastdark.py" ] && budget=1500
@@ -370,6 +375,7 @@ for suite in "$@"; do
   [ "$suite" = "verify_socialposts2.py" ] && budget=900
   [ "$suite" = "verify_socialcomments.py" ] && budget=900
   [ "$suite" = "verify_parity.py" ] && budget=900
+  [ "$suite" = "verify_socialdrawback.py" ] && budget=900
   t0="$(date +%s%N)"
   setsid timeout -k 15 "$budget" python3 "$suite" >"$log" 2>&1 &
   suite_pid=$!

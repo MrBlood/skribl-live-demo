@@ -70157,3 +70157,33 @@ skips a point past its deadline: both rows red.
 WHAT IT DOES TO FLIP: shared, the same module: Flip's pages worked out
 ahead, and a page that draws itself, keep to their few ms a frame the same
 way.
+
+## After v331 -- Nine CI shards, the table re-weighed (main after #1432: a shard cut at its hour, Dec 20 evening)
+
+FOUND reading main's run after #1432 (50708439112): sqlite 4/8 cut at its
+60 minutes in verify_viewedges, every suite before it green. Its runner took
+5 minutes to install Chromium (22 seconds on its neighbours) and its suites
+54.5. Not a defect, and not only the box: across main's last three runs
+(after #1430, #1431 and #1432) the eight shards took 43 to 58 minutes, so a
+slow runner's install was all it took. The table in harness/shard.py had
+drifted again: verify_socialart weighed 60 s and took 311, verify_socialdrawback
+410 and 530, the contrast census's dark half 850 and 961, and twenty-five
+suites of 30 s or more counted as SMALL.
+
+FIXED, by the record's own rule ("splitting, not budgeting"; the Nov 20 and
+Dec 6 entries): the table re-weighed from those three runs, the slowest of
+each suite's six readings (both databases), every suite of 30 s or more.
+Eight shards would come to 54.5 minutes at their slowest, no room for a slow
+install; nine come to 48.5. Nine shards of two databases plus the mp4,
+Firefox and WebKit jobs is 21 jobs, one more than a free account runs at
+once: the last to start waits a minute or two for a smoke job to finish.
+Free either way (a public repository, standard runners).
+
+AND ONE BUDGET RAISED ONCE: verify_socialdrawback took 530 s of its 600
+(88%), the one suite release_run.near_budget() names with the new table.
+900 s for it alone, with the note that its next section belongs in a suite
+of its own (run_harness.sh).
+
+CHECKS: verify_docs's CI SHARDS section reads the matrix and the run lines
+(1..9, "/9"), and every suite in exactly one shard; `shard.py --check 9`.
+WORKING-AGREEMENTS says eighteen shards.
