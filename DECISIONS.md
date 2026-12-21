@@ -70833,7 +70833,16 @@ MAIN (every job read; a measuring red run again before it is believed):
     passed (24/24) and its attestation was kept: apt fetching ffmpeg from
     Ubuntu's mirror crawled (its own step's comment has seen 8 and 17
     minutes before). The box.
-- AFTER THIS ENTRY'S MERGE: RUNNING at the time of writing, NOT READ.
+- AFTER #1447 (4bb11e1, this entry's merge): every job green but SQLite
+  8/9, verify_tools 165/166, "INK flip: it swells as you slow ... never
+  wider than its slow width" (the swell still rising at its fourth point,
+  11.6 against 10.9 in its first three: the ramp a point late as the pen's
+  events came). Green here alone (166/166) and on CI's re-run (1:34 PM):
+  the box. Main watch's issue #1448 opened at 12:47 PM and closed itself
+  with the re-run.
+- AFTER THE LAST DOCS PULL REQUEST (docs/NEXT-SESSION.md's pointer and
+  these lines): read before the session closed, every job; how it went is
+  in Cal's last message to the owner.
 - ISSUE #1445 ("main is red at fbdac24", opened by main watch): closes
   itself when a later push to main is green on every job. It closed at
   11:28 AM, with #1444's run green on its re-run.
@@ -70950,9 +70959,9 @@ THE OWNER'S OWN STEPS (checked today where a session can check):
   live demo").
 - Y1, Render's Health Check Path: DONE (found already set, Dec 20).
 
-THE NEXT SESSION'S FIRST JOB: read main's run after this entry's merge,
-every job (a measuring red run again before it is believed, and wait for a
-re-run to START before merging anything: a merge replaces a waiting run);
+THE NEXT SESSION'S FIRST JOB: read main's newest run, every job (a
+measuring red run again before it is believed, and wait for a re-run to
+START before merging anything: a merge replaces a waiting run);
 then ask the owner the starter's "what's next" (above), one question at a
 time.
 
