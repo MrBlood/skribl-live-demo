@@ -314,9 +314,27 @@ def register_security(bp, skribl_version, player_target="_blank", home=None):
         if bp.skribl_csrf and not _a_file():
             bp.skribl_csrf[0]()
 
+    # ONLY A PAGE OR THE API HANDS OUT THE TOKEN (Dec 21). A drawing's picture
+    # (its poster, its share card, or the answer that sends a drawing with no
+    # picture on to the blank one) is the same for everybody, as a file is, and
+    # it went on handing out a fresh token after #1435 stopped the files doing
+    # it. On a person's first page after signing in, every picture there was
+    # asked for with the token from before (bound to nobody, so not sound for
+    # them), and each answered with a new token of its own, landing after the
+    # page had loaded; a post made with the token the page read a moment
+    # earlier then went with a cookie that no longer matched it, and was
+    # refused (main after #1442 and #1446: a person made with no face). The
+    # files used to answer first and settle the cookie before any picture was
+    # asked for. Now only an answer a page or a script reads its token from
+    # sets it: a page (HTML) or the API (JSON), and never a redirect, whose
+    # destination answers for itself. verify_csrf, "A PICTURE SETS NO COOKIE".
+    def _hands_out_the_token(resp):
+        return (resp.mimetype in ("text/html", "application/json")
+                and not 300 <= resp.status_code < 400)
+
     @bp.after_request
     def _issue_csrf(resp):
-        if bp.skribl_csrf and not _a_file():
+        if bp.skribl_csrf and not _a_file() and _hands_out_the_token(resp):
             resp = bp.skribl_csrf[1](resp)
         return resp
 

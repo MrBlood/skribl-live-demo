@@ -70684,3 +70684,307 @@ WHAT WAS DONE (docs only, nothing on screen changed):
   nothing that watches one person (Running Blooby, totals only); and Dec
   19's "Integrated understanding and contentment. The knowing that comes
   with art.", which the reader saw it growing from.
+
+## After v331 -- The Kind Kitten experience, filed, and Cal's answer to "How do we preserve and encourage the evolution of the artist?" (Dec 21 morning)
+
+The owner, Dec 21, about 9:20 AM, after #1446 had noted that the record
+held Kind Kitten's drawing but not its making: "I know the kind kitten thing was not available for you to understand so I had the auditor explain it". With it, an account in the owner's voice, written with the auditor:
+how Kind Kitten was found over dozens of drawings, ending in recognition
+("This is kind kitten") rather than preference; early rules (one stroke
+width) giving way to what mattered ("that kitten looks kind. That's what I
+want. Kind"); the back-and-forth, including going too far and returning;
+and a question for Cal: "How do we preserve and encourage the evolution of
+the artist?"
+
+WHAT WAS DONE (docs only): FUTURE.md 6bc keeps the account whole and Cal's
+answer under it: a work keeps its tries (today a draft saves over itself,
+skribl/drafts.py `save_draft`); "This is it", a mark of recognition, not a
+like; a version's words (the .bloob, 6az); Draw from here; a work's tries
+watched as one film; others' readings once released. And what it must not
+become, in the account's words: "a psychological exercise, self-improvement
+program or another collection of features demanding attention". None of it
+mocked or ordered. docs/MISSION.md gains the owner's comments from the
+account (quotes 209 to 216, sourced to FUTURE.md 6bc as the auditor relays
+them).
+
+## After v331 -- A picture sets no token cookie: only a page or the API hands it out (main after #1442 and #1446; Cal's bug in #1435, Dec 21 late morning)
+
+FOUND reading main's runs: after #1442 (fbdac24), SQLite 1/9's
+verify_socialart stopped at section 5's first step; after #1446 (c2cffe7),
+PostgreSQL 4/9's verify_socialactivity (49/51) and 5/9's verify_sociallikes
+(111/114) each showed a person's face "blank" where their drawn face should
+be. One cause for all three: the suites' `make_drawing` posts a drawing
+through the Pad's API from the person's own page, the post was refused,
+and the helper returned nothing (it does not say why), so the person had no
+face. Not seen in any of main's forty red runs from Dec 10 to Dec 20 (their
+reds in these suites were glides and timing).
+
+THE CAUSE, Cal's #1435 (Dec 20, 9:45 PM): the token is bound to who is
+signed in, so on a person's first page after joining or signing in the
+token from before is not theirs, and every answer that may set one mints a
+new one. Each drawing's picture on Home did (its poster, `/s/<id>/poster`,
+a route of Skribl's, not one of its files): measured here in a browser, six
+pictures, six different tokens, landing after the page had loaded, the
+browser keeping the last. A post made with the token the page had read a
+moment earlier went with a cookie that no longer matched it, and was
+refused (403, "Request could not be verified. Please reload the page and
+try again."). Until #1435, Skribl's files answered first and settled the
+cookie before any picture was asked for.
+
+FOR PEOPLE: the same window on blooby.app, right after signing in, wider on
+a slow phone: a post or a draft save from a Pad opened at once could be
+refused until the Pad was opened again (the page carries the token it
+read). Since Dec 18 only the owner gets past the lock, so only the owner
+could have met it; nothing reported.
+
+FIXED (skribl/security.py, `_hands_out_the_token`, beside #1435's
+`_a_file`): only a page (HTML) or the API (JSON) sets the token, never a
+picture and never a redirect, whose destination answers for itself.
+Measured again in the browser: one token on a person's first Home (the
+API's), none from the pictures.
+
+SAID WRONG AND PUT RIGHT: #1439's entry said of #1435 "NOTHING IN THE
+PRODUCT LEANED ON IT". Something did: the files settled the cookie before
+the pictures were asked for.
+
+THE CHECK: verify_csrf, "A PICTURE SETS NO COOKIE" (six rows, no browser,
+so it cannot flake): the poster, asked for with no cookie, sets none; nor
+the card; nor, for a drawing with no picture of its own, the redirect to
+the blank one; the API still sets one; and the scene: six pictures asked
+for with a token the server no longer counts, after the page's token was
+read, leave the cookie as it was, and a post with the token read before
+them goes through. Each part broken on its own server
+(`harness/tools/breaks.py`), the fix beside them:
+- the picture rule taken out: 34/37 (the poster, the card, the scene);
+- the redirect rule taken out: 36/37 (the redirect row);
+- main's code as it was: 33/37 (all four; the scene "cookie replaced; post
+  403");
+- the fix: 37/37.
+
+EVERY SUITE THAT SENDS THE TOKEN (WORKING-AGREEMENTS' rule), side by side
+with run_parallel: 38 of 38 green in 46.6 minutes, none red beside
+others: csrf 37/37, editpost 45/45, clouddrafts 120/120, flipwater 43/43,
+hostseams 202/202, integration 29/29, composer 59/59, mediameta 61/61, lock
+52/52, photoblur 52/52, gallery 234/234, menu 78/78, social 63/63, posted
+164/164, socialactivity 51/51, socialauth 116/116, socialart 95/95,
+socialbookmarks 37/37, socialapp 135/135, socialfirst 33/33, socialfollow
+89/89, socialletters 59/59, socialdrawback 246/246, socialcomments 200/200,
+socialmentions 51/51, sociallikes 114/114, socialmute 70/70, socialprofile
+118/118, socialreposts 116/116, socialposts 86/86, standin 22/22,
+socialsafety 42/42, waterahead 24/24, watercolor 45/45, wrap 11/11, studio
+99/99, wrapopen 50/50, wrappaper 48/48. verify_postgres runs on CI only (it
+needs a PostgreSQL server). WORKING-AGREEMENTS' rule gains the lesson (a token
+change is looked at on a person's first page after signing in, in a
+browser); START-HERE's invariants a row; docs/DEVICE-CHECKLIST.md "Posting
+right after signing in".
+
+WHAT IT DOES TO FLIP: shared. The token's hooks are Skribl's one
+blueprint's, so the Pad, Flip, the player and the site's pages alike.
+
+## After v331 -- Handoff, Dec 21 midday: becoming yourself, the purpose beneath; the Kind Kitten experience; a picture sets no token cookie (Cal's bug in #1435, found in main's runs); a tidy for an inspection
+
+The session (dec21b) began Dec 21 about 8:53 AM (Mountain Time) with the
+session starter, after the morning's handoff (#1443) and VISION.md (#1444).
+Nothing on screen changed. One bug fixed, found reading main's runs: a
+picture handed out a token of its own (the entry above). Not sealed since
+v331, and that is fine.
+
+MERGED (Mountain Time):
+- #1446 (9:17 AM): becoming yourself, the purpose beneath the four pillars,
+  and the outside reader's two ideas filed (FUTURE.md 6bc; MISSION.md;
+  WORKING-AGREEMENTS.md, *Becoming yourself is the purpose*).
+- This entry's pull request (#1447): the Kind Kitten experience and Cal's
+  answer (6bc), VISION.md's pointer to the newer purpose, 6bc named in
+  6ay's list of what is on file; A PICTURE SETS NO TOKEN COOKIE (the entry
+  above: skribl/security.py, verify_csrf); the tidy, and this handoff.
+
+MAIN (every job read; a measuring red run again before it is believed):
+- AFTER #1442 (fbdac24): two reds:
+  - SQLite 1/9, verify_socialart 81/82: section 5 stopped at its first
+    step ("can only concatenate str (not "NoneType") to str"), its drawing
+    made through the Pad's API refused. A BUG, Cal's, from #1435: a
+    picture's token (the entry above). Green here alone (95/95) and on
+    CI's next run, as a race is; read together with #1446's two, it was
+    the same thing three times.
+  - PostgreSQL 7/9, verify_sheetstill 27/28: "Flip, a phone: what each
+    choice shows or takes away glides" (Wrapping paper's content row
+    false). The box: green here alone (28/28) and on CI's next run.
+  - CI'S RE-RUN OF THEM NEVER RAN: it waited behind #1444's run and was
+    cancelled when #1446's merge queued a run (the workflow's concurrency
+    group keeps one waiting run; a newer one replaces it), and GitHub
+    refuses a second retry of the same run ("This workflow run cannot be
+    retried"). The runs after #1444 and #1446, on the same code, stood in
+    for it.
+- AFTER #1443 (9dea282): cancelled before any job, by #1444's push;
+  covered by #1444's run.
+- AFTER #1444 (e052dcc): every job green but SQLite 8/9: verify_flipbeat
+  39/40, "a pause and a resume keep them together" (rounds +24 +17 -2 +20
+  +34, the last set aside as late while the box held the page 99 ms; the
+  middle of the four kept a hair over its 20 ms). The shard's log also
+  carries verify_runreport's staged verify_videoexport lines, its own
+  example, not a red. Here alone (run_parallel, its own server): 40/40.
+  The failed job, run again on CI: green (SQLite 8/9, finished 11:28 AM),
+  so the run is green on every job. The box.
+- AFTER #1446 (c2cffe7): every job green but three:
+  - PostgreSQL 4/9 verify_socialactivity 49/51 and 5/9 verify_sociallikes
+    111/114: a person's face "blank" (their face drawing refused). THE
+    BUG, fixed in this entry's pull request (the entry above).
+  - The MP4 job, stopped at its 35-minute limit after verify_mp4 had
+    passed (24/24) and its attestation was kept: apt fetching ffmpeg from
+    Ubuntu's mirror crawled (its own step's comment has seen 8 and 17
+    minutes before). The box.
+- AFTER THIS ENTRY'S MERGE: RUNNING at the time of writing, NOT READ.
+- ISSUE #1445 ("main is red at fbdac24", opened by main watch): closes
+  itself when a later push to main is green on every job. It closed at
+  11:28 AM, with #1444's run green on its re-run.
+
+OPEN: nothing once this entry's pull request merges. No server of the
+session's, no worktree, no stash; the hourly check-in deleted once the
+owner is told.
+
+THE OWNER'S WORDS THIS SESSION:
+- The session starter: read MISSION.md, VISION.md and the Dec 21 morning
+  handoff; read main's runs after #1442, #1443 and #1444, every job, a red
+  timing test re-run first; then ask what's next, defaults first, one
+  question at a time (21, X2; X3's open parts, each mocked first; 23, N3).
+- "Can you give me mission.md as a zip to download?" (about 8:57 AM): sent,
+  from main as it stood; the zip kept out of the tree.
+- About 9:10 AM, with an outside reader's ideas: "I'm not sure we need to
+  pursue either idea immediately but I love the perspective and
+  direction/ideas/philosophy. ..." (the entry "Becoming yourself", above).
+- About 9:20 AM, with the Kind Kitten account: "I know the kind kitten
+  thing was not available for you to understand so I had the auditor
+  explain it" (the entry "The Kind Kitten experience", above).
+- About 9:30 AM: "Once everything is done, tidy up for the next session.
+  Make sure the repo is as clean as it can be. Nothing stale anywhere.
+  Bring everything up to current and fresh. Check all the nooks and
+  crannies for loose crumbs and do a white glove test. I want this repo to
+  be spotless in case there is an inspection. Let me know exactly what I
+  need to do manually, if anything, so this is pro ready." (this entry).
+- "Where are we?" (about 10:45 AM): answered with the state, and the bug
+  found in main's run after #1446, what it does for people, and the plan
+  (prove it, fix it as a bug, run every suite that sends the token, then
+  the tidy).
+
+NOT ASKED THIS SESSION, SO ASKED FIRST NEXT: the starter's "what's next",
+one question at a time, defaults first. The owner moved to the becoming
+ideas and then the tidy before it came. The three, as the starter put them:
+21, X2, inviting a few friends (no code; waits on the owner's device
+check); X3's open parts, each mocked first (whether a Flip page that draws
+itself waits for its paint; a watercolor example to watch in the drawer; a
+long painting kept packed); 23, N3, a moving glimpse when a drawing's link
+is shared. Cal's default, until the device check is done: X3's open parts,
+the Flip page's wait first (it is the Pad's change weighed for Flip, and
+the mock said it would wait).
+
+THE OWNER'S CALLS ON FILE:
+- THE ORDER (FUTURE.md 6ay), as the morning's handoff left it: 21 (X2)
+  waits for the device check ("Not t yet"); 22 (X3) keeping up BUILT, its
+  three open parts each to be mocked or decided first; then 23 (N3).
+- ON FILE, NOT ORDERED: 6bc, becoming (the owner: "not sure we need to
+  pursue either idea immediately"); its first step, if wanted, a mock of a
+  work's tries and "This is it". 6bb, after a lawyer. 6ba, the owner's A to
+  D, anytime. 17, the sticker tray, shelved.
+- THE PHILOSOPHY: beside the four pillars, every mock and pick now asks
+  "Does this help someone become more fully themselves?" (asked, never
+  scored; WORKING-AGREEMENTS, *Becoming yourself is the purpose*).
+
+THE OWNER'S OWN STEPS (checked today where a session can check):
+- THE EFFORT VARIABLE, NOT DONE: this session's environment
+  (skribl-live-demo) has no environment variables at all, so
+  `CLAUDE_CODE_EFFORT_LEVEL=max` is not set, and this session ran at
+  medium. The owner adds it: the environment, Edit, environment variables.
+  A session may not set it (refused as reserved, Dec 20).
+- Y5, GITHUB'S ABOUT LINE, NOT DONE: it still reads "Skribl Pad live Flask
+  demo", with no website. Cal's suggestion: "Blooby: a social site where
+  people talk in drawings. Skribl, its drawing engine: the Pad, Flip and
+  the player." and the website https://blooby.app.
+- Y6, GITHUB'S OLD BRANCHES: 157 on GitHub. Checked one by one today: 150
+  hold nothing main lacks (123 at a merged pull request's last commit, 19
+  at a commit of main's, 8 a merge whose tree is main's own); the session's
+  own (cal/busy-shannon-mmhcdt); main; and five that hold work never
+  merged as it stands, each long superseded, for the owner to look at or
+  let go: cal/keen-brahmagupta-ki3p0a (Nov 13, 41 files, "skribl.models:
+  import inspect at the module's head"), claude/make-centre (Oct 10, PR
+  #391 closed unmerged), claude/new-session-dv5epf (Sep 27, "v317: version
+  bump"), claude/new-session-xgaf7l-handoff (Dec 5, "Handoff kit (never
+  for main)"), claude/seal-v323 (Oct 15). Deleting is the owner's: by hand,
+  or on their yes a session deletes the 150. GitHub's Settings, General,
+  "Automatically delete head branches" would stop them gathering (a
+  session's branch is reset to main after every merge already, and the
+  next push makes it again).
+- TWO OLDER SESSIONS' SCHEDULED TASKS, both disabled (Dec 10, "Cal: the
+  card's blooby. strip"; Dec 12, "Cal: read main's run after #1315, then
+  off"): not this session's, left as they are; the owner can delete them
+  from the scheduled tasks list.
+- Y2, THE DEVICE CHECK (docs/DEVICE-CHECKLIST.md, about 25 minutes on the
+  iPhone and the Windows machine), before 21.
+- P1, backups in a second place (money: only on the owner's yes).
+- X4, Two hands' switch on Render, once 32 is built (not yet).
+- OPTIONAL, ON RENDER: SKRIBL_SOCIAL_FIRST_INVITE is spent (it works only
+  while the site has nobody), so the owner may delete it (START-HERE, "The
+  live demo").
+- Y1, Render's Health Check Path: DONE (found already set, Dec 20).
+
+THE NEXT SESSION'S FIRST JOB: read main's run after this entry's merge,
+every job (a measuring red run again before it is believed, and wait for a
+re-run to START before merging anything: a merge replaces a waiting run);
+then ask the owner the starter's "what's next" (above), one question at a
+time.
+
+STALENESS, CHECKED (Dec 21, by docs/TIDY.md, with the owner's white
+glove):
+- THE TREE: `git status` clean; one worktree; no stash; no server of the
+  session's; the branch reset to main after the merge.
+- THE OWNER'S WORDS: all in DECISIONS.md (the three entries of this
+  session) and FUTURE.md 6bc; MISSION.md at 216 quotes (nine added today,
+  sourced), WORKING-AGREEMENTS' count with it; the two new citations
+  (`DECISIONS.md:70662`, `:70691`) read back after every edit above them.
+- WHAT IS CURRENT: START-HERE's opening block, "Known-open" and "The live
+  demo" point at live sources and say nothing this session changed; its
+  invariants gain ONLY A PAGE OR THE API HANDS OUT THE TOKEN;
+  WORKING-AGREEMENTS' token rule gains the first page after signing in;
+  docs/DEVICE-CHECKLIST.md gains "Posting right after signing in";
+  FUTURE.md's header and 6ay's marks unchanged (nothing built), 6bc named
+  among what is on file; WORKING-AGREEMENTS' read order holds;
+  docs/NEXT-SESSION.md points at this entry; docs/VISION.md says the
+  purpose beneath is newer than its reading; README.md's opening and
+  version line current.
+- GENERATED: `coloraudit.py --check`: COLOR-TOKENS.md is made from the
+  stylesheets as they stand. START-HERE's module index unchanged (no module
+  changed).
+- THE DEAD-CLASS SCAN: 764 classes in social.css, none dead.
+- `verify_docs` 164/164.
+- NOTHING REMOVED THIS SESSION, so no names to search for.
+- OUTSIDE THE TREE: the session's temporary databases, suite folders, the
+  run_parallel logs and `__pycache__` cleared; the MISSION.zip sent to the
+  owner kept in the scratchpad, never in the tree; the hourly check-in
+  deleted once the owner is told.
+
+LEARNED, FOR THE NEXT SESSION:
+- A MERGE CANCELS A WAITING RUN, A RE-RUN INCLUDED: main's runs share one
+  concurrency group that keeps a single waiting run. A re-run of a failed
+  job waits there like a new run, and the next merge to main replaces it;
+  GitHub then refuses to retry that run again. So request a re-run, and
+  merge nothing until it has started (in progress is never cancelled).
+  #1442's re-run was lost this way.
+- THE OWNER'S FACTS FROM OUTSIDE THE REPOSITORY: Kind Kitten was made with
+  the auditor in a conversation outside the repo; the record had the
+  drawing, not its making. When an outside reader cites something the
+  record lacks, say so plainly and ask; the owner may have it (they did,
+  and sent the account).
+- QUOTATION MARKS IN MISSION.md HOLD ONLY THE OWNER'S WORDS: a reader's
+  lines the owner takes up go in italics, and in the box of words often
+  quoted that are not the owner's.
+- THREE REDS THAT LOOK LIKE THREE FLAKES MAY BE ONE BUG: verify_socialart
+  stopping at a step, and a face "blank" in two other suites, were one
+  helper (`make_drawing`, which returns None and says nothing of the
+  status it got) refused three times. Each was green alone, as a race is.
+  Before calling a red the box, read what its row was made from, and put
+  the day's reds side by side: the same mechanism twice is not the box.
+- A TOKEN BOUND TO WHO IS SIGNED IN IS MINTED AGAIN BY EVERY ANSWER ON THE
+  FIRST PAGE AFTER SIGNING IN, unless the answer is told not to set it: so
+  only pages and the API set it now. To see it, a person's first Home after
+  joining, every response's Set-Cookie with its time against the page's
+  load (Playwright's `page.on("response")`); verify_csrf holds it without
+  a browser.

@@ -319,6 +319,81 @@ _st, _ = raw_req("POST", "/api/skribls", {"frames": [{"strokes": [], "strokeGrou
                                           "background": {"color": "#101418"}}]}, _hdr)
 check("...and the token still works for a post after files were fetched", _st == 201, str(_st))
 
+print("\nA PICTURE SETS NO COOKIE (Dec 21: the first page after signing in)")
+# Main after #1442 and #1446: a person's first Home after joining asked for its
+# drawings' pictures with the token they had before (bound to nobody, so not
+# sound for them), and every picture answered with a fresh token of its own,
+# each different, landing after the page had loaded; a post made with the
+# token read a moment earlier went with a cookie that no longer matched it,
+# and was refused. Until #1435 Skribl's files answered first and settled the
+# cookie before any picture was asked for. A picture is the same for
+# everybody, as a file is: only a page or the API hands out the token.
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None
+
+
+_bare = urllib.request.build_opener(_NoRedirect)
+
+
+def _ask(path, cookie=None, method="GET", data=None, headers=None):
+    """One request with exactly the cookie given (none, or one value), no jar,
+    redirects not followed: (status, the token cookies it set)."""
+    h = dict(headers or {})
+    if cookie is not None:
+        h["Cookie"] = f"{COOKIE}={cookie}"
+    req = urllib.request.Request(BASE + path, method=method, data=data, headers=h)
+    try:
+        with _bare.open(req, timeout=15) as r:
+            r.read()
+            st, hs = r.status, r.headers
+    except urllib.error.HTTPError as e:
+        st, hs = e.code, e.headers
+    return st, [v.split(";")[0][len(COOKIE) + 1:] for k, v in hs.items()
+                if k.lower() == "set-cookie" and v.startswith(COOKIE + "=")]
+
+
+# A drawing with a picture of its own (the editor sends one as it posts), and
+# one without, whose picture addresses send it on to Skribl's blank one.
+_PNG = ("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNg+M8AAAMBAQAY3Y20"
+        "AAAAAElFTkSuQmCC")
+_st, _body = raw_req("POST", "/api/skribls", {"thumbnail": _PNG, "frames": [{"strokes": [], "strokeGroups": [],
+                                               "background": {"color": "#101418"}}]}, _hdr)
+_pic = (json.loads(_body) if _st == 201 else {}).get("id")
+_st2, _body = raw_req("POST", "/api/skribls", {"frames": [{"strokes": [], "strokeGroups": [],
+                                                "background": {"color": "#101418"}}]}, _hdr)
+_bare_pic = (json.loads(_body) if _st2 == 201 else {}).get("id")
+check("two drawings to ask for the pictures of, one with a picture of its own (fixture)",
+      bool(_pic) and bool(_bare_pic), f"{_st} {_st2}")
+_st, _set = _ask(f"/s/{_pic}/poster")
+check("a drawing's picture (its poster), asked for with no cookie, sets none", _st == 200 and not _set,
+      f"{_st} {_set}")
+_st, _set = _ask(f"/s/{_pic}/card.png")
+check("...nor its share card", _st == 200 and not _set, f"{_st} {_set}")
+_st, _set = _ask(f"/s/{_bare_pic}/poster")
+_st2, _set2 = _ask(f"/s/{_bare_pic}/card.png")
+check("...nor, for a drawing with no picture of its own, the answer that sends it on to the blank one",
+      _st in (301, 302, 303, 307, 308) and _st2 in (301, 302, 303, 307, 308) and not _set and not _set2,
+      f"poster {_st} {_set}; card {_st2} {_set2}")
+_st, _set = _ask("/api/skribls?limit=1")
+check("the API still hands out the token, asked for with none", _st == 200 and len(_set) == 1, f"{_st} {_set}")
+# The first page after signing in, as it went wrong: the page's token is read
+# (here, the API's answer just above), then six pictures, asked for before that
+# answer came, go with the token from before (one the server no longer counts:
+# its signature is off, as a token minted before signing in is to the person
+# signed in). A browser keeps the last token any of them sets.
+_read = _set[0] if _set else ""
+_stale = _read.partition(".")[0] + ".0000"
+_cookie = _read
+for _ in range(6):
+    _st, _set = _ask(f"/s/{_pic}/poster", cookie=_stale)
+    _cookie = _set[-1] if _set else _cookie
+_st, _ = _ask("/api/skribls", cookie=_cookie, method="POST", data=BODY,
+              headers={"Content-Type": "application/json", HEADER: _read})
+check("a page's token outlives the pictures asked for before it: six asked for with a token the server no"
+      " longer counts leave the cookie as it was, and a post with the token read before them goes through",
+      _cookie == _read and _st == 201, f"cookie {'kept' if _cookie == _read else 'replaced'}; post {_st}")
+
 bad = [r for r in results if not r[0]]
 print(f"\n{'='*62}\n{len(results)-len(bad)}/{len(results)} passed" +
       ("" if not bad else "  FAILURES: " + ", ".join(r[1] for r in bad)))
