@@ -70707,12 +70707,77 @@ mocked or ordered. docs/MISSION.md gains the owner's comments from the
 account (quotes 209 to 216, sourced to FUTURE.md 6bc as the auditor relays
 them).
 
-## After v331 -- Handoff, Dec 21 late morning: becoming yourself, the purpose beneath; the Kind Kitten experience; main's runs after #1442 and #1444 read and re-run; a tidy for an inspection
+## After v331 -- A picture sets no token cookie: only a page or the API hands it out (main after #1442 and #1446; Cal's bug in #1435, Dec 21 late morning)
+
+FOUND reading main's runs: after #1442 (fbdac24), SQLite 1/9's
+verify_socialart stopped at section 5's first step; after #1446 (c2cffe7),
+PostgreSQL 4/9's verify_socialactivity (49/51) and 5/9's verify_sociallikes
+(111/114) each showed a person's face "blank" where their drawn face should
+be. One cause for all three: the suites' `make_drawing` posts a drawing
+through the Pad's API from the person's own page, the post was refused,
+and the helper returned nothing (it does not say why), so the person had no
+face. Not seen in any of main's forty red runs from Dec 10 to Dec 20 (their
+reds in these suites were glides and timing).
+
+THE CAUSE, Cal's #1435 (Dec 20, 9:45 PM): the token is bound to who is
+signed in, so on a person's first page after joining or signing in the
+token from before is not theirs, and every answer that may set one mints a
+new one. Each drawing's picture on Home did (its poster, `/s/<id>/poster`,
+a route of Skribl's, not one of its files): measured here in a browser, six
+pictures, six different tokens, landing after the page had loaded, the
+browser keeping the last. A post made with the token the page had read a
+moment earlier went with a cookie that no longer matched it, and was
+refused (403, "Request could not be verified. Please reload the page and
+try again."). Until #1435, Skribl's files answered first and settled the
+cookie before any picture was asked for.
+
+FOR PEOPLE: the same window on blooby.app, right after signing in, wider on
+a slow phone: a post or a draft save from a Pad opened at once could be
+refused until the Pad was opened again (the page carries the token it
+read). Since Dec 18 only the owner gets past the lock, so only the owner
+could have met it; nothing reported.
+
+FIXED (skribl/security.py, `_hands_out_the_token`, beside #1435's
+`_a_file`): only a page (HTML) or the API (JSON) sets the token, never a
+picture and never a redirect, whose destination answers for itself.
+Measured again in the browser: one token on a person's first Home (the
+API's), none from the pictures.
+
+SAID WRONG AND PUT RIGHT: #1439's entry said of #1435 "NOTHING IN THE
+PRODUCT LEANED ON IT". Something did: the files settled the cookie before
+the pictures were asked for.
+
+THE CHECK: verify_csrf, "A PICTURE SETS NO COOKIE" (six rows, no browser,
+so it cannot flake): the poster, asked for with no cookie, sets none; nor
+the card; nor, for a drawing with no picture of its own, the redirect to
+the blank one; the API still sets one; and the scene: six pictures asked
+for with a token the server no longer counts, after the page's token was
+read, leave the cookie as it was, and a post with the token read before
+them goes through. Each part broken on its own server
+(`harness/tools/breaks.py`), the fix beside them:
+- the picture rule taken out: 34/37 (the poster, the card, the scene);
+- the redirect rule taken out: 36/37 (the redirect row);
+- main's code as it was: 33/37 (all four; the scene "cookie replaced; post
+  403");
+- the fix: 37/37.
+
+EVERY SUITE THAT SENDS THE TOKEN (WORKING-AGREEMENTS' rule), side by side
+with run_parallel: @@BATTERY@@ verify_postgres runs on CI only (it needs
+a PostgreSQL server). WORKING-AGREEMENTS' rule gains the lesson (a token
+change is looked at on a person's first page after signing in, in a
+browser); START-HERE's invariants a row; docs/DEVICE-CHECKLIST.md "Posting
+right after signing in".
+
+WHAT IT DOES TO FLIP: shared. The token's hooks are Skribl's one
+blueprint's, so the Pad, Flip, the player and the site's pages alike.
+
+## After v331 -- Handoff, Dec 21 midday: becoming yourself, the purpose beneath; the Kind Kitten experience; a picture sets no token cookie (Cal's bug in #1435, found in main's runs); a tidy for an inspection
 
 The session (dec21b) began Dec 21 about 8:53 AM (Mountain Time) with the
 session starter, after the morning's handoff (#1443) and VISION.md (#1444).
-Docs only: nothing on screen changed, no code. Not sealed since v331, and
-that is fine.
+Nothing on screen changed. One bug fixed, found reading main's runs: a
+picture handed out a token of its own (the entry above). Not sealed since
+v331, and that is fine.
 
 MERGED (Mountain Time):
 - #1446 (9:17 AM): becoming yourself, the purpose beneath the four pillars,
@@ -70720,19 +70785,20 @@ MERGED (Mountain Time):
   WORKING-AGREEMENTS.md, *Becoming yourself is the purpose*).
 - This entry's pull request (#1447): the Kind Kitten experience and Cal's
   answer (6bc), VISION.md's pointer to the newer purpose, 6bc named in
-  6ay's list of what is on file, the tidy, and this handoff.
+  6ay's list of what is on file; A PICTURE SETS NO TOKEN COOKIE (the entry
+  above: skribl/security.py, verify_csrf); the tidy, and this handoff.
 
 MAIN (every job read; a measuring red run again before it is believed):
-- AFTER #1442 (fbdac24): two reds, each green since on the same code, so
-  the box both times:
+- AFTER #1442 (fbdac24): two reds:
   - SQLite 1/9, verify_socialart 81/82: section 5 stopped at its first
     step ("can only concatenate str (not "NoneType") to str"), its drawing
-    made through the Pad's API answered something other than 201
-    (`make_drawing` returns None and does not say the status). Green here
-    alone (95/95, run_parallel, its own server) and on CI's next run.
+    made through the Pad's API refused. A BUG, Cal's, from #1435: a
+    picture's token (the entry above). Green here alone (95/95) and on
+    CI's next run, as a race is; read together with #1446's two, it was
+    the same thing three times.
   - PostgreSQL 7/9, verify_sheetstill 27/28: "Flip, a phone: what each
     choice shows or takes away glides" (Wrapping paper's content row
-    false). Green here alone (28/28) and on CI's next run.
+    false). The box: green here alone (28/28) and on CI's next run.
   - CI'S RE-RUN OF THEM NEVER RAN: it waited behind #1444's run and was
     cancelled when #1446's merge queued a run (the workflow's concurrency
     group keeps one waiting run; a newer one replaces it), and GitHub
@@ -70748,7 +70814,14 @@ MAIN (every job read; a measuring red run again before it is believed):
   carries verify_runreport's staged verify_videoexport lines, its own
   example, not a red. Here alone (run_parallel, its own server): 40/40.
   The failed job, run again on CI: @@RERUN@@
-- AFTER #1446 (c2cffe7): @@C2C@@
+- AFTER #1446 (c2cffe7): every job green but three:
+  - PostgreSQL 4/9 verify_socialactivity 49/51 and 5/9 verify_sociallikes
+    111/114: a person's face "blank" (their face drawing refused). THE
+    BUG, fixed in this entry's pull request (the entry above).
+  - The MP4 job, stopped at its 35-minute limit after verify_mp4 had
+    passed (24/24) and its attestation was kept: apt fetching ffmpeg from
+    Ubuntu's mirror crawled (its own step's comment has seen 8 and 17
+    minutes before). The box.
 - AFTER THIS ENTRY'S MERGE: @@LAST@@
 - ISSUE #1445 ("main is red at fbdac24", opened by main watch): closes
   itself when a later push to main is green on every job. @@ISSUE@@
@@ -70774,6 +70847,10 @@ THE OWNER'S WORDS THIS SESSION:
   crannies for loose crumbs and do a white glove test. I want this repo to
   be spotless in case there is an inspection. Let me know exactly what I
   need to do manually, if anything, so this is pro ready." (this entry).
+- "Where are we?" (about 10:45 AM): answered with the state, and the bug
+  found in main's run after #1446, what it does for people, and the plan
+  (prove it, fix it as a bug, run every suite that sends the token, then
+  the tidy).
 
 NOT ASKED THIS SESSION, SO ASKED FIRST NEXT: the starter's "what's next",
 one question at a time, defaults first. The owner moved to the becoming
@@ -70850,7 +70927,10 @@ glove):
   sourced), WORKING-AGREEMENTS' count with it; the two new citations
   (`DECISIONS.md:70662`, `:70691`) read back after every edit above them.
 - WHAT IS CURRENT: START-HERE's opening block, "Known-open" and "The live
-  demo" point at live sources and say nothing this session changed;
+  demo" point at live sources and say nothing this session changed; its
+  invariants gain ONLY A PAGE OR THE API HANDS OUT THE TOKEN;
+  WORKING-AGREEMENTS' token rule gains the first page after signing in;
+  docs/DEVICE-CHECKLIST.md gains "Posting right after signing in";
   FUTURE.md's header and 6ay's marks unchanged (nothing built), 6bc named
   among what is on file; WORKING-AGREEMENTS' read order holds;
   docs/NEXT-SESSION.md points at this entry; docs/VISION.md says the
@@ -70882,7 +70962,15 @@ LEARNED, FOR THE NEXT SESSION:
 - QUOTATION MARKS IN MISSION.md HOLD ONLY THE OWNER'S WORDS: a reader's
   lines the owner takes up go in italics, and in the box of words often
   quoted that are not the owner's.
-- IF verify_socialart's SECTION 5 STOPS AGAIN at its first step, have
-  `make_drawing` say the status it got before anything else (it returns
-  None silently today); once in many runs, it was not worth a change on a
-  docs day.
+- THREE REDS THAT LOOK LIKE THREE FLAKES MAY BE ONE BUG: verify_socialart
+  stopping at a step, and a face "blank" in two other suites, were one
+  helper (`make_drawing`, which returns None and says nothing of the
+  status it got) refused three times. Each was green alone, as a race is.
+  Before calling a red the box, read what its row was made from, and put
+  the day's reds side by side: the same mechanism twice is not the box.
+- A TOKEN BOUND TO WHO IS SIGNED IN IS MINTED AGAIN BY EVERY ANSWER ON THE
+  FIRST PAGE AFTER SIGNING IN, unless the answer is told not to set it: so
+  only pages and the API set it now. To see it, a person's first Home after
+  joining, every response's Set-Cookie with its time against the page's
+  load (Playwright's `page.on("response")`); verify_csrf holds it without
+  a browser.

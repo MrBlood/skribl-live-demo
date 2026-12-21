@@ -466,7 +466,12 @@ that local run is what justifies CI's PR-side trim.
   hooks) runs each suite that sends `X-Skribl-CSRF` (grep for it), not the
   ones the change suggests: a client may have taken its token from wherever
   it happened to be set. (Main red after #1435: verify_editpost's client had
-  taken the token a Skribl file set in passing.)
+  taken the token a Skribl file set in passing.) AND IT IS LOOKED AT ON A
+  PERSON'S FIRST PAGE AFTER SIGNING IN, in a browser with its pictures
+  loading: the token from before is not theirs, so every answer that may set
+  one sets a new one, and the browser keeps the last. (Main red after #1442
+  and #1446, #1435's too: each picture's token replaced the one the page had
+  read, and its post was refused; a person made with no face.)
 - All work goes on the branch the session names; it is reused across PRs.
 
 **A TEXT CONTROL UNDER 16px MAKES iOS MAGNIFY THE PAGE.** Every `input`,

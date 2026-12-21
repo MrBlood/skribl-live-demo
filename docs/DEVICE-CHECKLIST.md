@@ -259,6 +259,21 @@ WebKit on Cal's box).
       ahead of or behind the brush: say which page and which speed, and
       whether a song plays with it.
 
+## Posting right after signing in (Dec 21)
+
+In the Home Screen app, on the phone's own network (not Wi-Fi) if you can:
+a slow network is where this went wrong.
+
+- [ ] Sign out, sign in again, and as soon as Home shows, tap Make → Draw,
+      draw a line and post it → it posts. Before the fix a post made this
+      soon could be refused ("Request could not be verified. Please reload
+      the page and try again.") until the Pad was opened again, because
+      each drawing's picture on Home handed out a token of its own as it
+      loaded (#1447).
+- [ ] If a post or a draft save is ever refused right after signing in:
+      say how soon after signing in it was, and whether opening the Pad
+      again let it through.
+
 ## Blooby on the Home Screen
 
 Open Blooby from its Home Screen icon for these.
