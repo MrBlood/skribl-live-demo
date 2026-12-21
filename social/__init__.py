@@ -361,6 +361,7 @@ def init_social(app, *, session=None, url_prefix="", skribl_blueprint="skribl"):
     pages from it. Everything that can fail is asked before the blueprint is
     registered, so a site that does not start leaves the app as it was.
     """
+    url_prefix = url_prefix or ""
     if skribl_blueprint not in app.blueprints:
         raise RuntimeError(
             "init_social(app) needs Skribl mounted on the same app first: call "

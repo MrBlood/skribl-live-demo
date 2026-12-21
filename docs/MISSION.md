@@ -131,14 +131,14 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-216 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+217 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
 one added Dec 12 (the Studio), three Dec 13 (blooby.app only), three Dec 19
 (a drawing's words, the .bloob; tidying before a new session; a key for a
 certificate of authenticity), three Dec 20 (questions about direction:
 the sticker tray, an admin page, the order of work; section 7, 19 to 21),
-and nine Dec 21 (becoming yourself, the purpose beneath, and the
-owner's comments while Kind Kitten was found, relayed by the auditor;
-section 1).
+and ten Dec 21 (becoming yourself, the purpose beneath, and the
+owner's comments while Kind Kitten was found, relayed by the auditor; one
+house at blooby.app; section 1).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold. The other files are edited above their lines, so
 a `FUTURE.md:2398` or a `WORKING-AGREEMENTS.md:93` is read at the commit of
@@ -252,6 +252,7 @@ a DECISIONS.md line.
 
 - "Skribl needs to be separate but integrated.  No things that are totally different.  It needs to run on same engine so it's consistent but feel separate (studio).  Also, I never want to lose functionality but I don't want redundancy or two separate things performing same function but differently?" — Dec 13, 5:40 AM, over the map of every place — `WORKING-AGREEMENTS.md:313`
 - "Yes, blooby.app only" — Dec 13, 6:02 AM, to Cal's "is blooby.app our only home, with skribls.net off the table?" — `WORKING-AGREEMENTS.md:318`
+- "blooby.me is someone else's.  One house at blooby.app with bloobtoob forwarding in for now." — Dec 21, about 4:10 PM, to Cal's plan of one house with several front doors: every page of Blooby's at the top of blooby.app, BloobToob at /bloobtoob, bloobtoob.com sent there — `FUTURE.md` 6bd
 
 #### Skribl stands on its own (until Dec 13, when blooby.app became the one home)
 

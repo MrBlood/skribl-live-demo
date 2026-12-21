@@ -379,7 +379,7 @@ code they describe changes; a config check before a release) and not its maratho
 ## Start here (read order for a new session)
 
 0. **`docs/MISSION.md`**: what we're doing here, in the owner's own words:
-   the mission, the vibe, every principle, and 216 of their quotes with their
+   the mission, the vibe, every principle, and 217 of their quotes with their
    sources. Read it first, and be ready to say it back to the owner. Then the
    newest "Handoff" entry at the bottom of `DECISIONS.md`: where things stand.
 1. **`START-HERE.md`**: the session primer and the tree's current state. Its
@@ -472,6 +472,14 @@ that local run is what justifies CI's PR-side trim.
   one sets a new one, and the browser keeps the last. (Main red after #1442
   and #1446, #1435's too: each picture's token replaced the one the page had
   read, and its post was refused; a person made with no face.)
+- **A NEW ADDRESS RUNS `verify_social`** (SOCIAL_PART=1 is enough): the site
+  and Skribl share the top of blooby.app since Dec 21, and where two rules
+  want one address the second is there and never seen, with nothing said. The
+  check asks every address whose page comes back. In the harness, "/" is
+  Blooby's Home; the Pad is asked for at its own address, /skribl-pad.
+- **NOTHING ON THE SITE'S PAGES MAY LEAN ON ITS SERVICE WORKER BEING THEIRS**
+  (`serviceWorker.ready`, `controller`, a worker's `navigate()`): its folder
+  is /social/, the pages are at the top, and the worker there is Skribl's.
 - All work goes on the branch the session names; it is reused across PRs.
 
 **A TEXT CONTROL UNDER 16px MAKES iOS MAGNIFY THE PAGE.** Every `input`,
