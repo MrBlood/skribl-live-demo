@@ -2108,7 +2108,7 @@ let authorSpeed;
 // every drawing played before the pick existed. The drawing's own: a new one
 // starts at Once (editor_menu.js resetAll), and Undo brings the pick back
 // with the drawing (loadSkribl).
-let authorLoop = false;
+let authorLoop;
 // WRAP, A MOMENT (DECISIONS.md, "Wrap, mocked", answer 1): how many of the
 // drawing's points show before Play, at the end of a line; 0 is the finished
 // drawing. Chosen on the Post sheet (editor_post.js), kept with the drawing
@@ -3146,7 +3146,7 @@ function loadSkribl(data, said) {
   // this browser happens to be set.
   if (data.pauseMode) setPauseMode(data.pauseMode);
   authorSpeed = data.playSpeed;   // and where its author wants a viewer to start
-  authorLoop = data.playLoop === true;   // and whether it plays on a loop
+  authorLoop = !!data.playLoop;   // and whether it plays on a loop
   takes = data.takes || [];       // and when each of its takes began (the sittings)
   // Adopt the loaded draft's name into the tab (blank leaves the auto-default).
   if (window.SkriblName && data.title && !/^Untitled Skribl$/.test(data.title)) window.SkriblName.set(data.title);
@@ -4097,7 +4097,7 @@ function showPlayerError(msg, canRetry) {
   // finished drawing; the button ships unlit to match, and turns it on.
   // UNLESS ITS ARTIST PICKED ON A LOOP (the Post sheet's Plays, Dec 20:
   // `playLoop: true`): then it starts lit, and the button still stops it.
-  let loop = data.playLoop === true;
+  let loop = !!data.playLoop;
   let strokeComp = null; // wet/dry stroke compositor for low-opacity replay (flag-gated)
   let muted = false;
   let _fade = null;      // the controls stepping back in full screen (below)
@@ -4669,14 +4669,9 @@ function showPlayerError(msg, canRetry) {
     _fsExit.addEventListener('click', _full.close);
   }
 
-  const syncLoopBtn = () => {
-    pLoop.classList.toggle('active', loop);
-    pLoop.setAttribute('aria-pressed', loop ? 'true' : 'false');
-  };
-  if (pLoop) {
-    if (loop) syncLoopBtn();   // the artist's On a loop, lit from the start
-    pLoop.addEventListener('click', () => { loop = !loop; syncLoopBtn(); });
-  }
+  // Lit as the loop is, from the start (the artist's On a loop) and at each tap.
+  const syncLoop = () => { pLoop.classList.toggle('active', loop); pLoop.setAttribute('aria-pressed', loop); };
+  if (pLoop) { syncLoop(); pLoop.addEventListener('click', () => { loop = !loop; syncLoop(); }); }
   // Mute toggle — gate on the wrapper's hasAudio flag, NOT on audioEl, because
   // audioEl is created async by loadSkribl() and is still null here. audioStart()
   // applies the muted state whenever playback actually begins.

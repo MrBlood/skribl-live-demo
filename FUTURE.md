@@ -2988,9 +2988,10 @@ which the code and the suites cite.
     Cal's yes; the owner's "All yes" to mocking it. MOCKED Dec 20
     (https://claude.ai/artifact/HDW1eV3PmrrypcubFz5Dvn: a Plays switch, Once
     or On a loop, under "Viewers start at" in the Post sheet the Pad and Flip
-    share, and so in Edit post's "Save your changes"); its three questions
-    wait for the owner. (Today a Pad replay plays once, its loop the viewer's
-    own: the owner's "don't automatically start with loop on", Nov 15.)
+    share, and so in Edit post's "Save your changes"). BUILT Dec 20
+    (DECISIONS.md, "Loop as your pick, built"; the owner's "All yes" to its
+    three questions: the switch, Flip too, and loops everywhere it plays in
+    place). Once is still where every drawing starts.
 
 3. Artists first: the Studio, and a drawing's words.
 40. Back to your Studio (the owner, Dec 20, of their Kind Kitten: "Move it

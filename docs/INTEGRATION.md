@@ -548,7 +548,11 @@ Either way there are two buttons, beside the scrubber or on the drawing:
   Off, the replay plays once and rests on its last frame — and stops the music
   with it, in the same call, so a finished drawing can never be left with a
   loop playing under it. A Flip's forever stretch is its animation and plays on
-  either way.
+  either way. ON TO START WHERE ITS ARTIST PICKED ON A LOOP (the Post sheet's
+  Plays, Dec 20): a payload with `playLoop: true` starts with Loop pressed, on
+  `/s/<id>` as in a post, and the viewer can still stop it. A host that calls
+  the player's `setLoop()` itself (a card it plays once) keeps its word over
+  the payload's. The server takes `playLoop` as `true` or not at all.
 
 **A feed of your own people's drawings** (after v330: the Skribl site's Home
 showed every drawing its people showed, made in its post box or not, until

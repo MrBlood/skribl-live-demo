@@ -189,6 +189,7 @@ BATCHES = [
     ["verify_fullsmart.py"],               # measures — what is painted under every full screen's bar; posts to the shared server
     ["verify_onefull.py"],                 # measures — the Gallery's and Library's full screen against the link page's; posts to the shared server
     ["verify_replayspeed.py"],             # measures — progress over wall time at each speed; posts to the shared server
+    ["verify_plays.py"],                   # measures — a drawing on a loop still playing past its end, read off its players; posts to the shared server
     ["verify_padrepeat.py"],               # measures — each round read on every frame, the music's starts; posts to the shared server
     ["verify_postmoment.py"],              # measures — the posted moment read on every frame; posts to the shared server
     ["verify_wrap.py"],                    # the Post sheet's Wrap row, the picture and the link page at rest; posts to the shared server
