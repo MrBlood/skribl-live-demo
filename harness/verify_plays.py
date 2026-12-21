@@ -109,16 +109,15 @@ def draw_on_pad(pg):
 
 
 def open_sheet(pg):
-    pg.evaluate("() => { const o = document.getElementById('postOverlay'); if (!o.hidden) document.querySelector('#postOverlay [data-post-close], #postCloseBtn')?.click(); }")
-    pg.wait_for_timeout(300)
     pg.click("#postBtn")
     pg.wait_for_timeout(700)
-    pg.evaluate("() => document.getElementById('postPlays').scrollIntoView({ block: 'center' })")
+    # Never waits on a row that is not there: a missing row is a red row, not a stop.
+    pg.evaluate("() => document.getElementById('postPlays')?.scrollIntoView({ block: 'center' })")
     pg.wait_for_timeout(150)
 
 
 def tap(pg, which):
-    pg.click(f"#postPlaysSeg button[data-plays='{which}']")
+    pg.evaluate("(w) => document.querySelector('#postPlaysSeg button[data-plays=\"' + w + '\"]')?.click()", which)
     pg.wait_for_timeout(500)
 
 
@@ -178,14 +177,14 @@ with sync_playwright() as p:
         check(f"[{label}] ...untouched, the drawing carries no loop: Once is what every drawing already is",
               pg.evaluate("() => !('playLoop' in serializeSkribl()) && !('playLoop' in JSON.parse(JSON.stringify(serializeAutosave())))"))
         tap(pg, "loop")
-        row = pg.evaluate(ROW)
+        row = pg.evaluate(ROW) or {}
         got = pg.evaluate("() => [serializeSkribl().playLoop, JSON.parse(JSON.stringify(serializeAutosave())).playLoop]")
         check(f"[{label}] On a loop: lit, the line says it draws itself again until somebody stops it, and the drawing"
               " carries playLoop: true (what it posts, and its autosave)",
-              row["buttons"] == ["Once", "On a loop*"] and row["line"] == PAD_LOOP and got == [True, True], f"{row} {got}")
+              row.get("buttons") == ["Once", "On a loop*"] and row.get("line") == PAD_LOOP and got == [True, True], f"{row} {got}")
         tap(pg, "once")
         check(f"[{label}] ...and Once again takes it away", pg.evaluate("() => !('playLoop' in serializeSkribl())")
-              and pg.evaluate(ROW)["line"] == PAD_ONCE)
+              and (pg.evaluate(ROW) or {}).get("line") == PAD_ONCE)
         if label == "phone":
             tap(pg, "loop")
             sent = []
@@ -206,7 +205,7 @@ with sync_playwright() as p:
             pg.wait_for_timeout(600)
             open_sheet(pg)
             check("the page again (its autosave): the sheet says On a loop, as it was left",
-                  pg.evaluate(ROW)["buttons"] == ["Once", "On a loop*"], str(pg.evaluate(ROW)))
+                  (pg.evaluate(ROW) or {}).get("buttons") == ["Once", "On a loop*"], str(pg.evaluate(ROW)))
             # NEW SKRIBL: a new drawing plays once; Undo brings the pick back with the drawing.
             pg.keyboard.press("Escape")
             pg.wait_for_timeout(400)
@@ -222,13 +221,13 @@ with sync_playwright() as p:
             pg.evaluate("(d) => loadSkribl(d)", drawing(extra={"playLoop": True}))
             pg.wait_for_timeout(500)
             open_sheet(pg)
-            a = pg.evaluate(ROW)["buttons"]
+            a = (pg.evaluate(ROW) or {}).get("buttons")
             pg.keyboard.press("Escape")
             pg.wait_for_timeout(400)
             pg.evaluate("(d) => loadSkribl(d)", drawing())
             pg.wait_for_timeout(500)
             open_sheet(pg)
-            z = pg.evaluate(ROW)["buttons"]
+            z = (pg.evaluate(ROW) or {}).get("buttons")
             check("a posted drawing opened again (Edit post's way in): On a loop if it was, Once if not",
                   a == ["Once", "On a loop*"] and z == ["Once*", "On a loop"], f"{a} / {z}")
         check(f"[{label}] no page error", not errs, "; ".join(errs)[:200])
@@ -248,10 +247,10 @@ with sync_playwright() as p:
           row and row["buttons"] == ["Once*", "On a loop"] and row["painted"] and row["line"] == FLIP_ONCE
           and row["afterSpeed"] is None, str(row))
     tap(pg, "loop")
-    row = pg.evaluate(ROW)
+    row = pg.evaluate(ROW) or {}
     got = pg.evaluate("() => [serializeFlip().playLoop]")
     check("...On a loop plays again from page 1, and the animation carries playLoop: true (its autosave and drafts too)",
-          row["buttons"] == ["Once", "On a loop*"] and row["line"] == FLIP_LOOP and got == [True], f"{row} {got}")
+          row.get("buttons") == ["Once", "On a loop*"] and row.get("line") == FLIP_LOOP and got == [True], f"{row} {got}")
     sent = []
     pg.on("request", lambda r: sent.append(r) if r.method == "POST" and r.url.endswith("/api/skribls") else None)
     with pg.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/api/skribls")) as resp:
@@ -267,9 +266,9 @@ with sync_playwright() as p:
     # A FOREVER STRETCH loops whatever the pick says: the switch steps aside.
     pg.evaluate("() => { docLoop = { from: 1, to: 2, forever: true }; }")
     open_sheet(pg)
-    row = pg.evaluate(ROW)
+    row = pg.evaluate(ROW) or {}
     check("a Flip whose pages loop forever asks nothing: the switch is not painted, and the line says why",
-          not row["painted"] and row["tall"] == 0 and row["line"] == FOREVER, str(row))
+          row.get("painted") is False and row.get("tall") == 0 and row.get("line") == FOREVER, str(row))
     pg.keyboard.press("Escape")
     pg.wait_for_timeout(400)
     pg.evaluate("() => { docLoop = null; }")
