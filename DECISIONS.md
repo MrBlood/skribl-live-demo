@@ -70210,3 +70210,29 @@ at all: a page sets the token's (the instrument sees a Set-Cookie); a file
 at its busted address, as a page names it, sets none; nor at its plain
 address; and the token still posts after files were fetched. Main's code: the
 two file rows red (29/31, in a worktree); the fix: 31/31.
+
+## After v331 -- Two invites made at the same instant: neither answered with the resting page (main after #1431, Dec 20 evening)
+
+FOUND re-running main's red job after #1431 (sqlite 7/8, attempt 2): its
+verify_text red was green alone (a slow frame), and verify_socialauth went
+red instead, 115/116: "two made at the very same instant with one left ...
+neither answered with the resting page", answers [303, 503], three held. It
+had passed eight times in the runs read today. Not the box: a race the box's
+timing found.
+
+THE RACE (social/accounts.py `you_invite`, a member's Invite a friend): the
+link is written, then counted, and one past three is taken back out
+(security.over's rule). The reads before the write already ended first ("a
+double tap's second answered with the resting page"), but the count and the
+taking back shared one transaction. Two made at the same instant, both
+counting four, both took theirs back: each read, then asked to write, and
+SQLite fails one of two such at once ("database is locked"), the resting
+page. Three were held, so the limit itself was never broken.
+
+FIXED: the count's read ends before the taking back, each on its own, as
+security.over has it. At the edge both may now be taken back, and the page
+says so plainly (`twice`), as the code's note always said.
+
+SHOWN BOTH WAYS, the race widened in a worktree (a pause between the count
+and the taking back, calibration only): main's code [303, 503], three held,
+red, as on CI; the fix [303, 303], two held, green.
