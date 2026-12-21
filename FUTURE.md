@@ -2863,6 +2863,9 @@ painted line's new colour"). Next:
   now, the water worked out a frame's few ms at a time, so on a big or a
   long painting it can trail the ink and catch up. And a watercolor example
   to watch in the drawer, drawn through the real Pad to the replay's bar.
+  Measured and mocked Dec 20 (6ay, 22): a long wet painting's water is more
+  work than a 16x replay's length on this box, so the choice is what a
+  viewer sees when a phone cannot keep up.
 - WITH STEP 3, A LONG PAINTING KEPT PACKED. Past 20,000 points the editors
   keep their autosave packed (lib/pointpack.js), and a water line is not
   packable yet: pack() refuses what it cannot describe, by design, so a
@@ -2970,7 +2973,11 @@ which the code and the suites cite.
 
 2. Pad first: watching a drawing come alive.
 22. X3 Watercolor, step 3: 8x and 16x keeping up, an example to watch, a
-    long painting kept packed (6ax).
+    long painting kept packed (6ax). KEEPING UP MEASURED AND MOCKED Dec 20
+    (https://claude.ai/artifact/FWCpbqLkBRTpsM4bEsGmGu; DECISIONS.md,
+    "Watercolor at 16x, measured and mocked"): Cal's pick B, a helper thread
+    working the paint out from when the drawing opens, and the brush waiting
+    for the paint when it must. Two questions wait for the owner.
 23. N3 A moving glimpse when a drawing's link is shared.
 24. X5 Draw along with anyone (6am, idea 6).
 41. Save to Photos (the owner, Dec 20: "Where is it exporting the .png
