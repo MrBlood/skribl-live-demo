@@ -3057,6 +3057,11 @@ authenticity, after a lawyer (6ag).
 Anytime, the owner's pick: 6ba, what BloobToob shows beside the Gallery's
 eye (A to D).
 
+On file, not ordered (Dec 21: "not sure we need to pursue either idea
+immediately"): 6bc, becoming (the Studio as a place of becoming, "Draw from
+here", "What stayed with you?", and Cal's answer on keeping how a work was
+found, its first step a mock of a work's tries and "This is it").
+
 The owner's own steps, at any time: X4 Two hands' switch on Render, once
 item 32 is built (gone over Dec 17; the owner: "I'm afraid I'll forget to
 finish if we flip it"); Y5 GitHub's About line (the owner sets it). Before

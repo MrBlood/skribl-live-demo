@@ -1,7 +1,7 @@
 # Next session: where the handoff is
 
 The handoff is the newest "Handoff" entry at the bottom of `DECISIONS.md`
-(as of Dec 21: "Handoff, Dec 21 morning"), and how to work is
+(as of Dec 21: "Handoff, Dec 21 late morning"), and how to work is
 `WORKING-AGREEMENTS.md`. Read `docs/MISSION.md` first, then that entry, then
 `START-HERE.md`, as WORKING-AGREEMENTS' read order says.
 

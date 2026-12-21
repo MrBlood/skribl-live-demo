@@ -70706,3 +70706,182 @@ program or another collection of features demanding attention". None of it
 mocked or ordered. docs/MISSION.md gains the owner's comments from the
 account (quotes 209 to 216, sourced to FUTURE.md 6bc as the auditor relays
 them).
+
+## After v331 -- Handoff, Dec 21 late morning: becoming yourself, the purpose beneath; the Kind Kitten experience; main's runs after #1442 and #1444 read and re-run; a tidy for an inspection
+
+The session (dec21b) began Dec 21 about 8:53 AM (Mountain Time) with the
+session starter, after the morning's handoff (#1443) and VISION.md (#1444).
+Docs only: nothing on screen changed, no code. Not sealed since v331, and
+that is fine.
+
+MERGED (Mountain Time):
+- #1446 (9:17 AM): becoming yourself, the purpose beneath the four pillars,
+  and the outside reader's two ideas filed (FUTURE.md 6bc; MISSION.md;
+  WORKING-AGREEMENTS.md, *Becoming yourself is the purpose*).
+- This entry's pull request (#1447): the Kind Kitten experience and Cal's
+  answer (6bc), VISION.md's pointer to the newer purpose, 6bc named in
+  6ay's list of what is on file, the tidy, and this handoff.
+
+MAIN (every job read; a measuring red run again before it is believed):
+- AFTER #1442 (fbdac24): two reds, each green since on the same code, so
+  the box both times:
+  - SQLite 1/9, verify_socialart 81/82: section 5 stopped at its first
+    step ("can only concatenate str (not "NoneType") to str"), its drawing
+    made through the Pad's API answered something other than 201
+    (`make_drawing` returns None and does not say the status). Green here
+    alone (95/95, run_parallel, its own server) and on CI's next run.
+  - PostgreSQL 7/9, verify_sheetstill 27/28: "Flip, a phone: what each
+    choice shows or takes away glides" (Wrapping paper's content row
+    false). Green here alone (28/28) and on CI's next run.
+  - CI'S RE-RUN OF THEM NEVER RAN: it waited behind #1444's run and was
+    cancelled when #1446's merge queued a run (the workflow's concurrency
+    group keeps one waiting run; a newer one replaces it), and GitHub
+    refuses a second retry of the same run ("This workflow run cannot be
+    retried"). The runs after #1444 and #1446, on the same code, stood in
+    for it.
+- AFTER #1443 (9dea282): cancelled before any job, by #1444's push;
+  covered by #1444's run.
+- AFTER #1444 (e052dcc): every job green but SQLite 8/9: verify_flipbeat
+  39/40, "a pause and a resume keep them together" (rounds +24 +17 -2 +20
+  +34, the last set aside as late while the box held the page 99 ms; the
+  middle of the four kept a hair over its 20 ms). The shard's log also
+  carries verify_runreport's staged verify_videoexport lines, its own
+  example, not a red. The failed job, run again: @@RERUN@@
+- AFTER #1446 (c2cffe7): @@C2C@@
+- AFTER THIS ENTRY'S MERGE: @@LAST@@
+- ISSUE #1445 ("main is red at fbdac24", opened by main watch): closes
+  itself when a later push to main is green on every job. @@ISSUE@@
+
+OPEN: @@OPEN@@
+
+THE OWNER'S WORDS THIS SESSION:
+- The session starter: read MISSION.md, VISION.md and the Dec 21 morning
+  handoff; read main's runs after #1442, #1443 and #1444, every job, a red
+  timing test re-run first; then ask what's next, defaults first, one
+  question at a time (21, X2; X3's open parts, each mocked first; 23, N3).
+- "Can you give me mission.md as a zip to download?" (about 8:57 AM): sent,
+  from main as it stood; the zip kept out of the tree.
+- About 9:10 AM, with an outside reader's ideas: "I'm not sure we need to
+  pursue either idea immediately but I love the perspective and
+  direction/ideas/philosophy. ..." (the entry "Becoming yourself", above).
+- About 9:20 AM, with the Kind Kitten account: "I know the kind kitten
+  thing was not available for you to understand so I had the auditor
+  explain it" (the entry "The Kind Kitten experience", above).
+- About 9:30 AM: "Once everything is done, tidy up for the next session.
+  Make sure the repo is as clean as it can be. Nothing stale anywhere.
+  Bring everything up to current and fresh. Check all the nooks and
+  crannies for loose crumbs and do a white glove test. I want this repo to
+  be spotless in case there is an inspection. Let me know exactly what I
+  need to do manually, if anything, so this is pro ready." (this entry).
+
+NOT ASKED THIS SESSION, SO ASKED FIRST NEXT: the starter's "what's next",
+one question at a time, defaults first. The owner moved to the becoming
+ideas and then the tidy before it came. The three, as the starter put them:
+21, X2, inviting a few friends (no code; waits on the owner's device
+check); X3's open parts, each mocked first (whether a Flip page that draws
+itself waits for its paint; a watercolor example to watch in the drawer; a
+long painting kept packed); 23, N3, a moving glimpse when a drawing's link
+is shared. Cal's default, until the device check is done: X3's open parts,
+the Flip page's wait first (it is the Pad's change weighed for Flip, and
+the mock said it would wait).
+
+THE OWNER'S CALLS ON FILE:
+- THE ORDER (FUTURE.md 6ay), as the morning's handoff left it: 21 (X2)
+  waits for the device check ("Not t yet"); 22 (X3) keeping up BUILT, its
+  three open parts each to be mocked or decided first; then 23 (N3).
+- ON FILE, NOT ORDERED: 6bc, becoming (the owner: "not sure we need to
+  pursue either idea immediately"); its first step, if wanted, a mock of a
+  work's tries and "This is it". 6bb, after a lawyer. 6ba, the owner's A to
+  D, anytime. 17, the sticker tray, shelved.
+- THE PHILOSOPHY: beside the four pillars, every mock and pick now asks
+  "Does this help someone become more fully themselves?" (asked, never
+  scored; WORKING-AGREEMENTS, *Becoming yourself is the purpose*).
+
+THE OWNER'S OWN STEPS (checked today where a session can check):
+- THE EFFORT VARIABLE, NOT DONE: this session's environment
+  (skribl-live-demo) has no environment variables at all, so
+  `CLAUDE_CODE_EFFORT_LEVEL=max` is not set, and this session ran at
+  medium. The owner adds it: the environment, Edit, environment variables.
+  A session may not set it (refused as reserved, Dec 20).
+- Y5, GITHUB'S ABOUT LINE, NOT DONE: it still reads "Skribl Pad live Flask
+  demo", with no website. Cal's suggestion: "Blooby: a social site where
+  people talk in drawings. Skribl, its drawing engine: the Pad, Flip and
+  the player." and the website https://blooby.app.
+- Y6, GITHUB'S OLD BRANCHES: 157 on GitHub. Checked one by one today: 150
+  hold nothing main lacks (123 at a merged pull request's last commit, 19
+  at a commit of main's, 8 a merge whose tree is main's own); the session's
+  own (cal/busy-shannon-mmhcdt); main; and five that hold work never
+  merged as it stands, each long superseded, for the owner to look at or
+  let go: cal/keen-brahmagupta-ki3p0a (Nov 13, 41 files, "skribl.models:
+  import inspect at the module's head"), claude/make-centre (Oct 10, PR
+  #391 closed unmerged), claude/new-session-dv5epf (Sep 27, "v317: version
+  bump"), claude/new-session-xgaf7l-handoff (Dec 5, "Handoff kit (never
+  for main)"), claude/seal-v323 (Oct 15). Deleting is the owner's: by hand,
+  or on their yes a session deletes the 150. GitHub's Settings, General,
+  "Automatically delete head branches" would stop them gathering (a
+  session's branch is reset to main after every merge already, and the
+  next push makes it again).
+- TWO OLDER SESSIONS' SCHEDULED TASKS, both disabled (Dec 10, "Cal: the
+  card's blooby. strip"; Dec 12, "Cal: read main's run after #1315, then
+  off"): not this session's, left as they are; the owner can delete them
+  from the scheduled tasks list.
+- Y2, THE DEVICE CHECK (docs/DEVICE-CHECKLIST.md, about 25 minutes on the
+  iPhone and the Windows machine), before 21.
+- P1, backups in a second place (money: only on the owner's yes).
+- X4, Two hands' switch on Render, once 32 is built (not yet).
+- OPTIONAL, ON RENDER: SKRIBL_SOCIAL_FIRST_INVITE is spent (it works only
+  while the site has nobody), so the owner may delete it (START-HERE, "The
+  live demo").
+- Y1, Render's Health Check Path: DONE (found already set, Dec 20).
+
+THE NEXT SESSION'S FIRST JOB: read main's run after this entry's merge,
+every job (a measuring red run again before it is believed, and wait for a
+re-run to START before merging anything: a merge replaces a waiting run);
+then ask the owner the starter's "what's next" (above), one question at a
+time.
+
+STALENESS, CHECKED (Dec 21, by docs/TIDY.md, with the owner's white
+glove):
+- THE TREE: `git status` clean; one worktree; no stash; no server of the
+  session's; the branch reset to main after the merge.
+- THE OWNER'S WORDS: all in DECISIONS.md (the three entries of this
+  session) and FUTURE.md 6bc; MISSION.md at 216 quotes (nine added today,
+  sourced), WORKING-AGREEMENTS' count with it; the two new citations
+  (`DECISIONS.md:70662`, `:70691`) read back after every edit above them.
+- WHAT IS CURRENT: START-HERE's opening block, "Known-open" and "The live
+  demo" point at live sources and say nothing this session changed;
+  FUTURE.md's header and 6ay's marks unchanged (nothing built), 6bc named
+  among what is on file; WORKING-AGREEMENTS' read order holds;
+  docs/NEXT-SESSION.md points at this entry; docs/VISION.md says the
+  purpose beneath is newer than its reading; README.md's opening and
+  version line current.
+- GENERATED: `coloraudit.py --check`: COLOR-TOKENS.md is made from the
+  stylesheets as they stand. START-HERE's module index unchanged (no module
+  changed).
+- THE DEAD-CLASS SCAN: 764 classes in social.css, none dead.
+- `verify_docs` 164/164.
+- NOTHING REMOVED THIS SESSION, so no names to search for.
+- OUTSIDE THE TREE: the session's temporary databases, suite folders, the
+  run_parallel logs and `__pycache__` cleared; the MISSION.zip sent to the
+  owner kept in the scratchpad, never in the tree; the hourly check-in
+  deleted once the owner is told.
+
+LEARNED, FOR THE NEXT SESSION:
+- A MERGE CANCELS A WAITING RUN, A RE-RUN INCLUDED: main's runs share one
+  concurrency group that keeps a single waiting run. A re-run of a failed
+  job waits there like a new run, and the next merge to main replaces it;
+  GitHub then refuses to retry that run again. So request a re-run, and
+  merge nothing until it has started (in progress is never cancelled).
+  #1442's re-run was lost this way.
+- THE OWNER'S FACTS FROM OUTSIDE THE REPOSITORY: Kind Kitten was made with
+  the auditor in a conversation outside the repo; the record had the
+  drawing, not its making. When an outside reader cites something the
+  record lacks, say so plainly and ask; the owner may have it (they did,
+  and sent the account).
+- QUOTATION MARKS IN MISSION.md HOLD ONLY THE OWNER'S WORDS: a reader's
+  lines the owner takes up go in italics, and in the box of words often
+  quoted that are not the owner's.
+- IF verify_socialart's SECTION 5 STOPS AGAIN at its first step, have
+  `make_drawing` say the status it got before anything else (it returns
+  None silently today); once in many runs, it was not worth a change on a
+  docs day.
