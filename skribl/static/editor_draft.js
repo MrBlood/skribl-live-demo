@@ -377,7 +377,8 @@ function serializeAutosave() {
     // TYPED name only, so a blank one still takes a fresh date name on save.
     title: ((document.getElementById('skriblName') || {}).value || '').trim() || undefined,
     pauseMode: pauseMode,
-    playSpeed: authorSpeed || undefined
+    playSpeed: authorSpeed || undefined,
+    playLoop: authorLoop || undefined   // ...and Plays, On a loop (the Post sheet)
   });
 }
 
@@ -1047,6 +1048,7 @@ function restoreAutosave(data) {
   if (data.title && window.SkriblName) window.SkriblName.set(data.title);
   if (data.pauseMode) { setPauseMode(data.pauseMode); if (window._skriblSyncPauseSeg) window._skriblSyncPauseSeg(); }
   if (data.playSpeed) authorSpeed = data.playSpeed;
+  authorLoop = data.playLoop === true;
   takes = cleanTakes(data.takes);   // when each take began (the sittings)
   // Its own canvas before anything is painted, as loadSkribl and Flip's restore
   // do, so every stroke lands where it was drawn. An autosave from before it
@@ -1677,6 +1679,9 @@ function serializeSkribl() {
     playbackMode: 'replay', // 1 frame ⇒ timed replay
     pauseMode: pauseMode,   // how idle gaps replay; see PAUSE_CAPS
     playSpeed: authorSpeed || 'auto',   // where a viewer starts; see lib/replayline.js fromPost
+    // PLAYS, ON A LOOP (the Post sheet's pick, lib/postsheet.js): only when
+    // picked, so Once is what every drawing without it already is.
+    ...(authorLoop ? { playLoop: true } : {}),
     // What shows before Play: the moment (wrapAt) and the wrapping paper
     // (lib/wrappaper.js keep(): a ready-made one by name, one of yours by id,
     // a new one whole), so a draft reopens wrapped. A post sends the paper's

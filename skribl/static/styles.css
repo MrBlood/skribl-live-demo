@@ -4734,14 +4734,15 @@ body.player-mode #canvasEmptyHint { display: none !important; }
   #postSheet .post-body { padding: 4px 16px 12px; }
   #postSheet .post-as { margin: 4px 16px 8px; }
   #postSheet .post-preview { --post-cap: 300px; }
-  /* The Pad's sheet carries "Viewers start at" (about 96px), and the preview
-     gives that height back on a short desk window, so everything but the Wrap
-     row fits a 1280x800 screen without scrolling (verify_sheetfit); the Wrap
-     row is the one short scroll to Post ("Wrap, mocked", 1). 569 is everything
-     else in the sheet (545 since its words went up to the menu's sizes) and
-     the 24px it keeps clear of the window; 160 is as small as a preview stays
-     readable. */
-  #postSheet:has(.post-speed) .post-preview { --post-cap: max(160px, min(300px, calc(100dvh - 569px))); }
+  /* The Pad's sheet carries "Viewers start at" (about 96px) and Plays (about
+     86px, Dec 20), and the preview gives that height back on a short desk
+     window, so everything but the Wrap row fits a 1280x800 screen without
+     scrolling (verify_sheetfit); the Wrap row is the one short scroll to Post
+     ("Wrap, mocked", 1). 591 is everything else in the sheet (567 with Plays,
+     in Inter; 560 in CI's DejaVu Sans) and the 24px it keeps clear of the
+     window; 160 is as small as a preview stays readable. Flip's sheet, with
+     Plays and no speed row, fits under its 300px preview. */
+  #postSheet:has(.post-speed) .post-preview { --post-cap: max(160px, min(300px, calc(100dvh - 591px))); }
   #postSheet .post-submit { padding: 14px; font-size: 15px; margin: 4px 12px 8px; }
 }
 
@@ -4822,9 +4823,13 @@ body.player-mode #canvasEmptyHint { display: none !important; }
 
 /* WHERE A VIEWER STARTS (the Pad's Post sheet): the editors' own segmented
    pill, full width, and one line under it saying what the choice does. */
-.post-speed .seg { display: flex; width: 100%; --seg-h: 44px; }   /* opted in: a tap target, measured here */
-.post-speed .seg > button { flex: 1 1 0; min-width: 0; padding: 0 6px; white-space: nowrap; }
+:is(.post-speed, .post-plays) .seg { display: flex; width: 100%; --seg-h: 44px; }   /* opted in: a tap target, measured here */
+:is(.post-speed, .post-plays) .seg > button { flex: 1 1 0; min-width: 0; padding: 0 6px; white-space: nowrap; }
 .post-speed-hint { font-size: 13px; font-weight: 400; color: var(--text-muted); line-height: 1.35; }
+/* PLAYS, ONCE OR ON A LOOP (lib/postsheet.js syncPlays): "Viewers start at"'s
+   own shape. A Flip whose pages loop forever has nothing to ask, and the
+   switch steps aside for the line that says so. */
+.post-plays .seg[hidden] { display: none; }
 /* WRAP, A MOMENT (DECISIONS.md, "Wrap, mocked", answer 1; lib/postsheet.js):
    the Pad's slider between a step back and a step on, each a 44px control in
    the sheet's own control ground and edge; Flip's pages in a strip, the chosen

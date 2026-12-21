@@ -231,6 +231,10 @@ else:
 # A PHONE IS A TOUCH PHONE (WORKING-AGREEMENTS): is_mobile and has_touch.
 PHONE = dict(viewport={"width": 402, "height": 874}, device_scale_factor=1, is_mobile=True, has_touch=True)
 DESK = dict(viewport={"width": 1280, "height": 860}, device_scale_factor=1)
+# A DESK WHERE THE PAD'S SHEET IS SHORTER THAN ITS ROOM, for the switch's glide (section 7's 9): since Plays (Dec 20)
+# put its row under the speed's, the sheet in a post box is as tall as an 860px window lets it be, and Post stays put
+# there as on a phone; what is read is Post riding the sheet's foot, so the window is taller.
+DESK_TALL = dict(viewport={"width": 1280, "height": 1000}, device_scale_factor=1)
 ERRS = []
 WATCH = ("document.addEventListener('securitypolicyviolation', e => "
          "(window.__csp = window.__csp || []).push(e.violatedDirective + ' ' + e.blockedURI));")
@@ -363,7 +367,7 @@ class Person:
 def browser_as(b, who, screen="phone", scheme="light", reduced=False, init=None):
     kw = {"reduced_motion": "reduce"} if reduced else {}
     ctx = b.new_context(color_scheme=scheme, extra_http_headers={"X-Forwarded-For": who.xff if who else address()},
-                        **(PHONE if screen == "phone" else DESK), **kw)
+                        **({"phone": PHONE, "desk-tall": DESK_TALL}.get(screen, DESK)), **kw)
     ctx.add_init_script(WATCH)
     for s in ([init] if isinstance(init, str) else (init or [])):
         ctx.add_init_script(s)
@@ -1304,7 +1308,7 @@ with sync_playwright() as p:
 
             glide7 = {}
             for kind, screen, scheme in (("pad", "phone", "light"), ("pad", "desk", "dark"), ("flip", "phone", "light")):
-                ctx, pg = browser_as(b, ana7, screen, scheme)
+                ctx, pg = browser_as(b, ana7, "desk-tall" if screen == "desk" else screen, scheme)
                 go(pg, "/social/")
                 make_open(pg, screen)
                 fr = editor7(pg, kind)

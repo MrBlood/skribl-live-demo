@@ -1139,11 +1139,24 @@ def _validate_play_speed(v):
     return "'playSpeed' must be 'auto', 'drawn', 'fit' or one of 0.25, 0.5, 1, 2, 4, 8, 16."
 
 
+# PLAYS, ON A LOOP: the artist's pick (the Post sheet's Plays; inlineplayer.js
+# starts its ⟲ pressed). True, or left out: absent is Once, as every drawing
+# played before the pick existed, and one way to say each keeps the schema
+# meaning something (a 1 or a "yes" is refused, not read as a loop).
+def _validate_play_loop(v):
+    if v is None or v is True:
+        return None
+    return "'playLoop' must be true, or left out."
+
+
 def _validate_payload_complexity(payload):
     """Bytes are capped elsewhere; this caps STRUCTURE. Returns an error or None."""
     speed_error = _validate_play_speed(payload.get("playSpeed"))
     if speed_error:
         return speed_error
+    loop_error = _validate_play_loop(payload.get("playLoop"))
+    if loop_error:
+        return loop_error
     cs = payload.get("canvasSize")
     if cs is not None:
         # "huge", [], {}, and half-specified objects used to pass. The client

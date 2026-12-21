@@ -479,8 +479,15 @@ with sync_playwright() as sp:
     # load before it and the player never does. Nothing to spend first: the
     # one read has to be in app.js, where the ground is first painted.
     # 170,958 measured, 6 B under the target line.
+    # And RAISED, in both places together, by Plays, once or on a loop (the
+    # owner's "All yes", Dec 20), +93 B: app.js's link page starts its Loop
+    # lit for a drawing its artist put on a loop (`playLoop`), and loadSkribl
+    # reads the pick for the editors, as it reads the speed. Spent first: the
+    # Loop button's two writes became one function, its state written as the
+    # boolean it is (+153 B before). 171,051 measured, 6 B under the target
+    # line.
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 170_958,
+          lean_total <= 171_051,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
@@ -731,7 +738,7 @@ with sync_playwright() as sp:
     # AND 55 B MORE for a new drawing's ground from its first frame (Dec 20):
     # app.js's bgColor reads lib/canvasground.js's first, so the Pad no
     # longer comes up black in the light theme.
-    _target = 170_964
+    _target = 171_057
     _margin = _target - lean_total
     check(f"REACHES the {_target:,} target (strip + whitespace collapse; 153,800 once its debt is paid)",
           lean_total <= _target,

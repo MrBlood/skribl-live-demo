@@ -209,6 +209,31 @@ Signed in, in the Home Screen app, in the light theme.
       Settings at the top. The lock reads on; "Pages answer in about …"
       shows a figure after a few taps around the site.
 
+## Signed-in devices, Back to your Studio, Save to Photos and Plays (Dec 20, afternoon and evening)
+
+Signed in, in the Home Screen app, with Blooby signed in on the Windows
+computer too.
+
+- [ ] Settings → Signing out lists this iPhone first ("This iPhone", no
+      button) and the Windows computer under it with the day it signed in.
+      Tap the computer's Sign out → "Sign out of the Windows computer?" →
+      Sign out there → it leaves the list, and the computer's next page
+      asks for the passkey (#1424).
+- [ ] Your own posted drawing → `⋯` → Back to your Studio → the sheet names
+      it and says what goes → Move it back → the Studio, the drawing there as
+      a draft; it is gone from Home and your page (#1425, #1428).
+- [ ] In the Pad, `⋯` → Export → PNG → the sheet says "Your picture is
+      ready" with its picture → Save to Photos → the phone's own sheet →
+      Save Image → it is in Photos. The same for a video (Save Video) and a
+      GIF; close the phone's sheet without choosing → the Export sheet still
+      waits; Flip the same (#1427).
+- [ ] Post a short drawing with Plays → On a loop (under "Viewers start
+      at") → on Home it draws itself again and again, its ∞ lit; tap the ∞
+      → it stops at its end. Edit post on a drawing that plays once → Plays
+      → On a loop → Save your changes → it loops on Home. In BloobToob it
+      keeps playing until you swipe on. A Flip the same, from its first page
+      (#1431).
+
 ## Blooby on the Home Screen
 
 Open Blooby from its Home Screen icon for these.

@@ -58,6 +58,9 @@
       const b = speedSeg.querySelector('button[data-speed="' + cur + '"]');
       return b ? b.textContent.trim() : null;
     },
+    // PLAYS, ONCE OR ON A LOOP (lib/postsheet.js syncPlays): app.js's
+    // authorLoop, which serializeSkribl() posts as `playLoop`.
+    plays: { get: () => authorLoop, set: (on) => { authorLoop = !!on; } },
     // Draw on it (Wrap, step 2; lib/drawpaper.js): the drawing, faint under
     // a wrapping paper's pen.
     under: () => serializeSkribl(),

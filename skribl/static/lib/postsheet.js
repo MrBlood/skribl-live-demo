@@ -723,11 +723,35 @@
     // would put the caret in the box and, on a phone, bring up the keyboard.
     if (capGrip) capGrip.addEventListener('click', function (e) { e.preventDefault(); });
 
+    /* PLAYS, ONCE OR ON A LOOP (the owner's "All yes", Dec 20; the row in
+     * _skribl_post.html). The artist's pick, which the editor keeps with the
+     * drawing (cfg.plays: get and set, and forever for a Flip whose pages
+     * already loop forever: that one loops whatever the pick says, so there
+     * the line says so and the switch steps aside). The line under it is the
+     * editor's words for the choice, and its height glides as the line under
+     * "Viewers start at" does (settle, below). */
+    var playsRow = $('postPlays'), playsSeg = $('postPlaysSeg'), playsHint = $('postPlaysHint');
+    function syncPlays() {
+      if (!playsRow || !cfg.plays) return;
+      var forever = !!(cfg.plays.forever && cfg.plays.forever()), on = !!cfg.plays.get();
+      playsSeg.hidden = forever;
+      playsSeg.querySelectorAll('button').forEach(function (b) {
+        b.classList.toggle('on', (b.dataset.plays === 'loop') === on);
+      });
+      playsHint.textContent = playsHint.getAttribute(forever ? 'data-forever' : on ? 'data-loop' : 'data-once');
+    }
+    if (playsSeg) playsSeg.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b || !cfg.plays || b.classList.contains('on')) return;
+      settle([playsHint], function () { cfg.plays.set(b.dataset.plays === 'loop'); syncPlays(); });
+    });
+
     function open() {
       setState('idle');
       if (cfg.onOpen) cfg.onOpen();
       syncSoundMark();
       syncPublicSub();
+      syncPlays();
       unfoldGalleryCaption(false);
       // Ask before creating server state, not after — see lib/recoverykey.js.
       if (window.SkriblRecoveryKey) window.SkriblRecoveryKey.warnIfVolatile(sheet);

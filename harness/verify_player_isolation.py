@@ -1228,7 +1228,13 @@ with sync_playwright() as sp:
     #   lib/canvasground.js's first, which the editors load before it and the
     #   player never does; the read has to be where the ground is first
     #   painted. 170,958 measured, as there.
-    BYTES_RATCHET, BYTES_TARGET = 170_958, 153_800
+    # RAISED (Plays, once or on a loop: the owner's "All yes", Dec 20), with
+    #   verify_jsstrip's line, +93 B -- app.js's link page starts its Loop lit
+    #   for a drawing its artist put on a loop (`playLoop`), and loadSkribl
+    #   reads the pick for the editors, as it reads the speed. Spent first:
+    #   the Loop button's two writes became one function, its state written
+    #   as the boolean it is (+153 B before). 171,051 measured, as there.
+    BYTES_RATCHET, BYTES_TARGET = 171_051, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:

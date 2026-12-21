@@ -1001,8 +1001,13 @@
      * Start with it off by default"): a replay plays once and rests on the
      * finished drawing, as the Pad's own Repeat starts off, and ⟲ repeats
      * this one drawing. A Flip's forever stretch is its animation and plays
-     * on either way (frame(), below). */
-    var looping = false;
+     * on either way (frame(), below).
+     * UNLESS ITS ARTIST PICKED ON A LOOP (the Post sheet's Plays, the owner's
+     * "All yes", Dec 20): a payload with `playLoop: true` starts with ⟲
+     * pressed (adopt), and the viewer can still stop it. Once anybody has
+     * set it on this player (the viewer's ⟲, a page's own control, a host
+     * that plays a card once), that stands over the payload's. */
+    var looping = false, loopSet;
 
     var me = {
       el: el,
@@ -1404,6 +1409,9 @@
         rate = choice === 'fit' ? Math.max(1, totalMs / 30000) : choice;
       }
 
+      /* THE ARTIST'S PLAYS (above, `looping`): On a loop starts ⟲ pressed,
+       * unless somebody has already said otherwise here. */
+      if (!loopSet) looping = !!payload.playLoop, applyLoop();
       if (durText) durText.textContent = fmt(totalMs);
       if (durEl) durEl.hidden = false;
       if (lineUI) {
@@ -2058,6 +2066,7 @@
 
     function setLooping(on) {
       looping = !!on;
+      loopSet = true;
       applyLoop();
       /* Turning it back ON while the replay is sitting finished starts it
        * again — otherwise the button appears to do nothing until the next tap,

@@ -160,6 +160,10 @@ MEASURED = {
     # Dec 17, the drawer stays open while you draw: about 75 seconds here,
     # whole (both editors, desk and phone); CI runs slower.
     "verify_drawerstays.py": 150,
+    # Dec 20, Plays (once or on a loop): about a minute here, whole (the Pad
+    # on a phone and a desk, Flip, four players waited past their ends, two
+    # link pages); CI runs slower.
+    "verify_plays.py": 120,
 }
 SMALL = 11          # every other suite: the rest averaged 11 seconds
 

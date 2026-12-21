@@ -69906,3 +69906,102 @@ and quotes of it will say it’s gone." The owner: "Yes, change the sheet's
 wording". Done (`_post.html` #studioSheet, both its named and its "It"
 words); verify_studio 22 reads the new line word for word, and read the old
 one red against it.
+
+## After v331 -- Main red after Back to your Studio: the feed's name typed as a fallback (Dec 20, evening)
+
+FOUND about 4:52 PM, reading main's run after #1425 (7c709f6) on the way to
+Loop: `verify_brand` red in two shards (SQLite 1/8 and PostgreSQL 1/8,
+35/36: "the site's templates ... type neither name where a person reads
+it", at `_post.html`), and `verify_sheetstill` on PostgreSQL 6/8 (a glide on
+a phone, 27/28: the intermittent one green on its re-run after #1422).
+Main's watch opened #1429. The cause was Cal's: Back to your Studio's sheet
+set its feed's name as `flows_ui.name if flows_ui is defined else 'Flows'`,
+a typed name as a fallback nobody should ever see, and verify_brand reads
+every site template for one. `flows_ui` is in every page that has a person
+(social/__init__.py's context), so the sheet asks it alone. Not caught
+before it merged because verify_brand was not among the suites run for a
+template that is not on every page.
+
+FIXED in #1430 (merged 5:02 PM): verify_brand 36/36, verify_studio 99/99,
+side by side. WORKING-AGREEMENTS.md has the rule it taught: A NAME IN THE
+SITE'S WORDS RUNS `verify_brand`.
+
+## After v331 -- Loop as your pick, built (FUTURE.md 6ay, 42; Dec 20 evening)
+
+The owner, about 4:50 PM, before answering the mock's three questions:
+"What are the loop choices". Cal said them again in plain words (the
+switch, Plays: Once or On a loop, in the Post sheet and Edit post; Flip
+too; it loops everywhere the drawing plays in place, anyone watching free
+to stop it), and the owner: "All yes". Then, about 5:00 PM, while it was
+being built: "Finish everything your working on, then tidy up and get us
+ready for a new session after we are clean and done here".
+
+BUILT, as mocked (https://claude.ai/artifact/HDW1eV3PmrrypcubFz5Dvn):
+- THE SWITCH: Plays, Once (lit) or On a loop, under "Viewers start at" in
+  the Post sheet both editors share (`_skribl_post.html` `plays_row`, its
+  behaviour once in `lib/postsheet.js` syncPlays, each editor's
+  `cfg.plays`), so in Edit post's "Save your changes" too, and in a
+  drawing added to a post. The line under it in the editor's own words:
+  the Pad's "Plays once, then rests on the finished drawing." / "Draws
+  itself again, until somebody stops it."; Flip's "Plays once, then rests
+  on its last page." / "Plays again from page 1, until somebody stops it."
+  (the mock's "from its first page" took two lines on a phone, one word
+  alone on the second; "Page 1" is how Flip names its pages).
+- THE DRAWING KEEPS IT: `playLoop: true` in what it posts, its draft and its
+  autosave, and nothing for Once (Once is what every drawing already is).
+  The server takes `true` or nothing ("'playLoop' must be true, or left
+  out."); a draw-back keeps the answer's pick, as it keeps its speed. A new
+  drawing plays once (the Pad's and Flip's New Skribl; Flip's Clear all
+  pages keeps it, as it keeps the ground), and Undo brings the pick back
+  with the drawing.
+- THE PLAYERS: every player that plays it in place starts with its ⟲
+  pressed for a drawing on a loop (`inlineplayer.js` adopt: Home, a post's
+  page, your page, the Gallery, BloobToob, the Studio), and the link page
+  its Loop lit (`app.js`); the viewer's tap still stops it, and their word
+  stands when the same drawing comes round again in that player. A page
+  that sets a player's loop itself (Home's hello, a face, a card it plays
+  once, How it works' looping cards) keeps its word over the drawing's. In
+  BloobToob a drawing on a loop plays on until you swipe on: it never
+  says it ended.
+- A FLIP WHOSE PAGES LOOP FOREVER asks nothing: the switch steps aside and
+  the line says "Forever, because of the Loop on its pages. Anyone watching
+  can stop it." (Cal's words; the mock said only that it would say so).
+- THE DESK SHEET STILL FITS: the preview's reserve on a desk went from 569
+  to 591px (everything else in the sheet is 567 with Plays in Inter, 560 in
+  CI's DejaVu Sans), so everything but Wrap still fits a 1280x800 window
+  (the picture there 209px, from 231). Flip's sheet fits under its 300px
+  picture as it was. verify_sheetstill's window for the scrollbar's room
+  went from 1000 to 1100px tall: at 1000 the Pad's sheet no longer fit at
+  rest, and the bar was there before Wrapping paper was asked to bring it.
+  verify_socialart's switch glide (section 7) reads its desk at 1000px tall
+  too: at 860 the Pad's sheet in a post box is now as tall as the window
+  lets it be, and Post stays put there, as on a phone, by design.
+- THE PLAYERS' BUDGETS: the link page's, +93 B (verify_player_isolation
+  and verify_jsstrip, raised together): app.js's Loop starting lit, and
+  loadSkribl reading the pick for the editors; spent first, the Loop
+  button's two writes became one function (+153 B before). The in-post
+  player's, +82 B (verify_inline): adopt reading the pick unless a page or
+  the viewer has set the loop; spent first, a flag left undefined for
+  false (+101 B before).
+
+CHECKS: verify_plays (32 rows, new): the server's answer to each value and
+what a post keeps; a draw-back's three ways of being composed; the Pad's
+sheet on a phone and a desk (the row painted under the speed's, its words,
+what each choice writes, Post sending it and the post keeping it, the
+page again from its autosave, New Skribl and its Undo, a post opened again
+as Edit post opens it); Flip's (its words, its post, a forever loop asking
+nothing, New Skribl and Undo); the players played past their ends (a loop
+still playing and never saying it ended, the other saying so; the viewer's
+⟲; a page that plays a card once); the link page lit and still playing, its
+Loop stopping it. Each part broken in a copy of the tree on a server of its
+own, 16 of 16 red: the server taking anything; a draw-back dropping it; no
+row on the Pad (first a crash, now red rows: a missing row is a red row,
+never a stop); the switch doing nothing; the Pad never posting it; the
+autosave forgetting; a new drawing keeping it; a post opened again
+forgetting; Flip never posting it; Flip asking under a forever loop; Flip's
+new animation keeping it; the player ignoring the pick; the pick
+overruling everyone; the link page starting unlit; Flip's words on the
+Pad; Flip's Undo forgetting.
+
+NOT TESTED HERE: a real iPhone (no WebKit); BloobToob swiped by a finger
+with a loop playing; the words in Segoe UI or SF. On the device checklist.

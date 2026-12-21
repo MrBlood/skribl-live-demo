@@ -907,6 +907,8 @@ function serializeFlip(opts){
     ...(_validLoop() ? { loop: docLoop } : {}),
     // The page underneath, on the same terms.
     ...(_validUnder() ? { under: docUnder } : {}),
+    // ...and Plays, On a loop (the Post sheet's pick), only when picked.
+    ...(docPlaysLoop ? { playLoop: true } : {}),
     // The artist's wrap, the page shown before Play (wrapFrame), and its
     // wrapping paper (lib/wrappaper.js keep(): a ready-made one by name, one
     // of yours by id, a new one whole, and the gift's tune), so a draft
@@ -1498,6 +1500,7 @@ function applyPayload(d){
   // The loop comes back as written, and only if the lib accepts it for these
   // pages; anything else reads as no loop, as an unparseable hold reads as 1.
   docLoop = (d.loop && window.SkriblHold && window.SkriblHold.loopOf(d.loop, frames.length)) ? d.loop : null;
+  docPlaysLoop = d.playLoop === true;   // ...and whether the whole of it plays on a loop (Plays)
   docUnder = (d.under && window.SkriblHold && window.SkriblHold.underOf && window.SkriblHold.underOf(d.under, frames.length)) ? d.under : null;
   wrapFrame = (d.wrap && Number.isInteger(d.wrap.page) && d.wrap.page >= 0 && d.wrap.page < frames.length) ? frames[d.wrap.page] : null;
   // ...and its wrapping paper (Wrap, step 2): a draft or a backup opens wrapped
@@ -4954,6 +4957,13 @@ let playPaused=false, playDueAt=0, playStepFn=null, pausedRemain=0, pausedReveal
    every player walk pages in the same order. `playPlan` is that plan, fixed
    for the length of one playback. */
 let docLoop = null, playPlan = null;
+/* PLAYS, ONCE OR ON A LOOP (the Post sheet's pick, lib/postsheet.js): the
+   whole animation again from its first page, as a post's ∞ plays it, when
+   the artist picks On a loop. The document's own: written as `playLoop: true`
+   and only then, so Once is what every Flip without it already is; a new
+   Skribl starts at Once (clearAllPages), and Undo brings it back. A forever
+   stretch (docLoop) loops whatever this says. */
+let docPlaysLoop = false;
 /* THE PAGE UNDERNEATH (lib/holdtiming.js underOf): `docUnder` is the
    document's, as written; _validUnder() is it checked against these pages.
    drawUnderPage() is the one place this file puts it on a canvas -- after the
@@ -7501,7 +7511,7 @@ function buildSharePayload(){
   // substitutes 'Untitled Skribl' for an empty title, so sending '' is safe.
   const _t=document.getElementById('postTitleInput');
   const _c=document.getElementById('postCaptionInput');
-  const _payload = { version:2, schemaVersion:2, playbackMode: frames.length>1?'flip':'replay', fps:fps, ...(subdiv > 1 ? {subdiv:subdiv} : {}), ...(beatBars != null ? {beat:{bars:beatBars}} : {}), ...(_validLoop() ? {loop:docLoop} : {}), ...(_validUnder() ? {under:docUnder} : {}), ...(wrapRaw() ? {wrap:wrapRaw()} : {}), frames:writeFrames(outFrames), canvasSize:{cssWidth:CW,cssHeight:CH,dpr:1},
+  const _payload = { version:2, schemaVersion:2, playbackMode: frames.length>1?'flip':'replay', fps:fps, ...(subdiv > 1 ? {subdiv:subdiv} : {}), ...(beatBars != null ? {beat:{bars:beatBars}} : {}), ...(_validLoop() ? {loop:docLoop} : {}), ...(_validUnder() ? {under:docUnder} : {}), ...(docPlaysLoop ? {playLoop:true} : {}), ...(wrapRaw() ? {wrap:wrapRaw()} : {}), frames:writeFrames(outFrames), canvasSize:{cssWidth:CW,cssHeight:CH,dpr:1},
            title: (_t ? _t.value : '').trim(), caption: (_c ? _c.value : '').trim() };
   // WHEN IT WAS WORKED ON (flipTakes), as the Pad's post sends its takes: the
   // server counts the sittings, keeps how many and over how long, and lets
@@ -7844,6 +7854,11 @@ var postUI = window.SkriblPostSheet ? window.SkriblPostSheet.attach({
   cancel: () => { if(_shareAbort) _shareAbort.abort(); },
   // Make another, on the posted card: the ⋯ menu's New Skribl, its Undo with it.
   another: () => { if(playing) stop(); newSkriblWithUndo(); if(window.SkriblWrapPaper) SkriblWrapPaper.none(); },
+  // PLAYS, ONCE OR ON A LOOP (lib/postsheet.js syncPlays): docPlaysLoop, which
+  // the payload carries as `playLoop`. A forever stretch on its pages loops
+  // whatever it says, so there the sheet says so and asks nothing.
+  plays: { get: () => docPlaysLoop, set: (on) => { docPlaysLoop = !!on; scheduleSave(); },
+           forever: () => { const l = _validLoop(); return !!(l && l.forever); } },
   // Wrap it again: closing the sheet is the way back (lib/rewrap.js).
   rewrapClosed: () => { if(window.SkriblRewrap) SkriblRewrap.back(); },
   // The poster page, the one the share card shows (posterPage), on the
@@ -13098,8 +13113,11 @@ function clearAllPages(opts){
                         // A new Skribl is a new title; Undo brings the old one back (v317).
                         name: (window.SkriblName && window.SkriblName.reset) ? window.SkriblName.reset() : null,
                         // ...and its wrapping paper: a new Skribl starts unwrapped.
-                        paper: window.SkriblWrapPaper ? window.SkriblWrapPaper.keep() : null };
+                        paper: window.SkriblWrapPaper ? window.SkriblWrapPaper.keep() : null,
+                        // ...and Plays: a new Skribl plays once.
+                        plays: docPlaysLoop };
   if(window.SkriblWrapPaper) window.SkriblWrapPaper.none();
+  if(withMedia) docPlaysLoop = false;   // New Skribl; Clear all pages keeps it, as it keeps the ground
   /* THE SUBDIVISION BELONGS TO THE DOCUMENT, so it goes when the document does.
      subdiv only ever grew: a cleared page kept the finer time grid of the pages
      that are gone, which spends the insert budget on nothing and leaves the
@@ -13171,6 +13189,7 @@ function restoreClear(){
   if(window.SkriblSavedDrafts) window.SkriblSavedDrafts.resume(clearFramesBackup.draftId);   // and the saved draft it was
   if(clearFramesBackup.paper && window.SkriblWrapPaper) window.SkriblWrapPaper.restore(clearFramesBackup.paper);   // and its paper
   flipTakes = clearFramesBackup.takes || []; flipBefore = !!clearFramesBackup.before;   // and its sittings
+  docPlaysLoop = !!clearFramesBackup.plays;   // and whether it plays on a loop
   clearFramesBackup=null; redoStack.length=0; actionLog.length=0;
   document.getElementById('clearUndo').disabled=true;
   if(_db) dbConform();   // drawing back: on her pages, as it was drawn there

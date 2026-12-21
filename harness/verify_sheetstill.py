@@ -57,7 +57,9 @@ check = make_check(results, with_detail=True)
 # bar's row's, and Make's own sheet there is verify_socialart's section 7.
 DESK = dict(viewport={"width": 1280, "height": 1200}, device_scale_factor=1)
 # THE BAR'S WINDOW: the Pad's own sheet just fits at rest, so Wrapping paper brings the bar and A moment takes it.
-BARS = dict(viewport={"width": 1280, "height": 1000}, device_scale_factor=1)
+# 1100 since Plays (Dec 20) put its row under the speed's: at 1000 the sheet no longer fit at rest (1014 in 976,
+# DejaVu Sans; 1022 in Inter), and the bar was there before Wrapping paper was asked to bring it.
+BARS = dict(viewport={"width": 1280, "height": 1100}, device_scale_factor=1)
 PHONE = dict(viewport={"width": 402, "height": 874}, device_scale_factor=1, is_mobile=True, has_touch=True)
 ED = {"Pad": ("/", "#canvas"), "Flip": ("/flip", "#pad")}
 
