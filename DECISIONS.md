@@ -70813,7 +70813,8 @@ MAIN (every job read; a measuring red run again before it is believed):
   middle of the four kept a hair over its 20 ms). The shard's log also
   carries verify_runreport's staged verify_videoexport lines, its own
   example, not a red. Here alone (run_parallel, its own server): 40/40.
-  The failed job, run again on CI: @@RERUN@@
+  The failed job, run again on CI: green (SQLite 8/9, finished 11:28 AM),
+  so the run is green on every job. The box.
 - AFTER #1446 (c2cffe7): every job green but three:
   - PostgreSQL 4/9 verify_socialactivity 49/51 and 5/9 verify_sociallikes
     111/114: a person's face "blank" (their face drawing refused). THE
@@ -70824,7 +70825,8 @@ MAIN (every job read; a measuring red run again before it is believed):
     minutes before). The box.
 - AFTER THIS ENTRY'S MERGE: @@LAST@@
 - ISSUE #1445 ("main is red at fbdac24", opened by main watch): closes
-  itself when a later push to main is green on every job. @@ISSUE@@
+  itself when a later push to main is green on every job. It closed at
+  11:28 AM, with #1444's run green on its re-run.
 
 OPEN: @@OPEN@@
 
