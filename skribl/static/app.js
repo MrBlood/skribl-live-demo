@@ -3145,8 +3145,7 @@ function loadSkribl(data, said) {
   // so the player replays it the way it was posted rather than the way
   // this browser happens to be set.
   if (data.pauseMode) setPauseMode(data.pauseMode);
-  authorSpeed = data.playSpeed;   // and where its author wants a viewer to start
-  authorLoop = !!data.playLoop;   // and whether it plays on a loop
+  authorSpeed = data.playSpeed; authorLoop = !!data.playLoop;   // where its author wants a viewer to start, and Plays
   takes = data.takes || [];       // and when each of its takes began (the sittings)
   // Adopt the loaded draft's name into the tab (blank leaves the auto-default).
   if (window.SkriblName && data.title && !/^Untitled Skribl$/.test(data.title)) window.SkriblName.set(data.title);
