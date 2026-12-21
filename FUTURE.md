@@ -3061,6 +3061,8 @@ On file, not ordered (Dec 21: "not sure we need to pursue either idea
 immediately"): 6bc, becoming (the Studio as a place of becoming, "Draw from
 here", "What stayed with you?", and Cal's answer on keeping how a work was
 found, its first step a mock of a work's tries and "This is it").
+Asked first next session (Dec 21: "Should we wait until next session?"):
+6bd, Blooby at the top of blooby.app, then BloobToob's address.
 
 The owner's own steps, at any time: X4 Two hands' switch on Render, once
 item 32 is built (gone over Dec 17; the owner: "I'm afraid I'll forget to
@@ -3564,6 +3566,48 @@ prompts asking how you feel. The Studio never pushes; it keeps, and the
 artist comes back when they want to. The first step, if the owner ever
 wants one, would be 1 and 2 together, mocked: a work's tries and "This is
 it".
+
+## 6bd. Blooby at the top of blooby.app, and BloobToob's address (owner, Dec 21: "I noticed the address still says /flows not /bloobtoob")
+
+The owner, Dec 21, early afternoon, in order (each kept on one line, as typed):
+
+"I noticed the address still says /flows not /bloobtoob"
+
+"Should it be at /bloobtoob or /social/bloobtoob?"
+
+"Should we wait until next session?  We were trying to clean up for a fresh session"
+
+WHERE IT STANDS: BloobToob's address is /social/flows (and /social/watch
+lands there), kept so on Dec 16 while its name was on trial (DECISIONS.md,
+"BloobToob, live": "The addresses stay /social/flows"). Every page of
+Blooby is at /social/... since Nov 11 ("its pages at /social/... for now",
+the owner's "all yes"), and blooby.app's top sends a visitor to the site's
+Home (302, because "for now" is the owner's word). Skribl's own pages share
+the top: /flip, /skribl-pad, /s/<id>, /api/..., and its old /library and
+/gallery, still answering old links.
+
+CAL'S READING, until the owner says otherwise:
+- BloobToob's address should say BloobToob, its old addresses landing on
+  it with what they asked for (as /watch did on Nov 28), and following the
+  name in force (social/brand.py `flows_ui`), so the one line that takes
+  the name back takes the address back too.
+- But first the bigger question the owner's own raises: whether Nov 11's
+  "for now" is over. Since Dec 13 (blooby.app only) Blooby is the product,
+  so its pages could live at the top (blooby.app/@mira, blooby.app/studio,
+  blooby.app/bloobtoob), every /social/... address landing on its new one.
+  Deciding that first moves BloobToob's address once, not twice.
+- What a move to the top touches, for the plan: every Blooby address and
+  the links already shared; Skribl's pages at the top (a page of Blooby's
+  and one of Skribl's must never want the same address); the lock's splash;
+  the passkeys (the same host, so untouched); and every suite that names a
+  /social/ address.
+- WAITED FOR on the owner's "Should we wait until next session?" (Cal: yes;
+  nothing is broken, old links work, only the owner gets past the lock, and
+  deciding the top first saves a second move). The next session asks
+  first: the top of blooby.app, as a plan with its addresses before and
+  after (A, everything at the top; B, /social stays and BloobToob's address
+  alone moves), Cal's pick said with it; then BloobToob's address in
+  whichever is picked.
 
 ## 7. The honest state
 

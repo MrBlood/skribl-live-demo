@@ -70797,6 +70797,11 @@ MERGED (Mountain Time):
   answer (6bc), VISION.md's pointer to the newer purpose, 6bc named in
   6ay's list of what is on file; A PICTURE SETS NO TOKEN COOKIE (the entry
   above: skribl/security.py, verify_csrf); the tidy, and this handoff.
+- #1449 (1:40 PM): docs/NEXT-SESSION.md names the handoff as it is; main
+  after #1447 and the branches tried, here.
+- The last docs pull request (about 2:45 PM): 6bd, the owner's question
+  about BloobToob's address, waited for; MISSION.md's header names the
+  commit each day's citations are read at; these lines.
 
 MAIN (every job read; a measuring red run again before it is believed):
 - AFTER #1442 (fbdac24): two reds:
@@ -70840,9 +70845,11 @@ MAIN (every job read; a measuring red run again before it is believed):
   events came). Green here alone (166/166) and on CI's re-run (1:34 PM):
   the box. Main watch's issue #1448 opened at 12:47 PM and closed itself
   with the re-run.
-- AFTER THE LAST DOCS PULL REQUEST (docs/NEXT-SESSION.md's pointer and
-  these lines): read before the session closed, every job; how it went is
-  in Cal's last message to the owner.
+- AFTER #1449 (a8a0f14: NEXT-SESSION's pointer, main after #1447 here):
+  every job green the first time, finished 2:32 PM.
+- AFTER THE LAST DOCS PULL REQUEST (6bd, the address question; MISSION's
+  commits; these lines): read before the session closed, every job; how it
+  went is in Cal's last message to the owner.
 - ISSUE #1445 ("main is red at fbdac24", opened by main watch): closes
   itself when a later push to main is green on every job. It closed at
   11:28 AM, with #1444's run green on its re-run.
@@ -70887,9 +70894,19 @@ THE OWNER'S WORDS THIS SESSION:
   the owner's computer, with their own sign-in), and "Let me know when
   we're clean and what I need to do by hand.. when everything is done."
   (this entry's last report).
+- Early afternoon, three in a row: "I noticed the address still says /flows
+  not /bloobtoob", "Should it be at /bloobtoob or /social/bloobtoob?" and
+  "Should we wait until next session? We were trying to clean up for a
+  fresh session" (Cal: yes, wait; FUTURE.md 6bd has why, and what the next
+  session asks first).
 
-NOT ASKED THIS SESSION, SO ASKED FIRST NEXT: the starter's "what's next",
-one question at a time, defaults first. The owner moved to the becoming
+ASKED FIRST NEXT, one question at a time, defaults first:
+- FIRST, FUTURE.md 6bd (the owner's, Dec 21, waited for): whether
+  Blooby's pages move to the top of blooby.app (Nov 11's "for now"), as a
+  plan with its addresses before and after, Cal's pick said with it; then
+  BloobToob's address in whichever is picked (/bloobtoob or
+  /social/bloobtoob, its old ones landing on it).
+- THEN the starter's "what's next" (not asked this session). The owner moved to the becoming
 ideas and then the tidy before it came. The three, as the starter put them:
 21, X2, inviting a few friends (no code; waits on the owner's device
 check); X3's open parts, each mocked first (whether a Flip page that draws
@@ -71006,6 +71023,12 @@ LEARNED, FOR THE NEXT SESSION:
   drawing, not its making. When an outside reader cites something the
   record lacks, say so plainly and ask; the owner may have it (they did,
   and sent the account).
+- MISSION.md'S file:line SOURCES ARE READ AT THEIR DAY'S COMMIT, now named
+  in its header: FUTURE.md and WORKING-AGREEMENTS.md are edited above
+  their lines, so by Dec 21 only 15 of 97 still read right at HEAD, and all
+  97 at their day's commit (checked with a short script: each cited line's
+  words against its bullet's quote, at each of MISSION.md's commits). New
+  citations of those files name a section, not a line.
 - QUOTATION MARKS IN MISSION.md HOLD ONLY THE OWNER'S WORDS: a reader's
   lines the owner takes up go in italics, and in the box of words often
   quoted that are not the owner's.
