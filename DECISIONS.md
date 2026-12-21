@@ -70553,7 +70553,8 @@ After #1436 (19c7023, the first on nine shards) and #1437 (0d67589): shard
 After #1439 (6246f43): every job green, shards 43 to 50 minutes; #1429 and
 #1438 closed themselves. After #1440 (a845cfd, X3): every job green
 (finished 7:21 AM; shards 43 to 50 minutes; verify_waterahead 15/15 on
-both databases). After #1441 (d519e7b): MAIN_1441. After #1442
+both databases). After #1441 (d519e7b, Flip's half): every
+job green (finished 8:10 AM; shards 43 to 50 minutes). After #1442
 (fbdac24) and this entry's merge: RUNNING at the time of writing, NOT READ.
 
 OPEN: this entry's pull request, nothing else. No server of the session's,
