@@ -70684,3 +70684,25 @@ WHAT WAS DONE (docs only, nothing on screen changed):
   nothing that watches one person (Running Blooby, totals only); and Dec
   19's "Integrated understanding and contentment. The knowing that comes
   with art.", which the reader saw it growing from.
+
+## After v331 -- The Kind Kitten experience, filed, and Cal's answer to "How do we preserve and encourage the evolution of the artist?" (Dec 21 morning)
+
+The owner, Dec 21, about 9:20 AM, after #1446 had noted that the record
+held Kind Kitten's drawing but not its making: "I know the kind kitten thing was not available for you to understand so I had the auditor explain it". With it, an account in the owner's voice, written with the auditor:
+how Kind Kitten was found over dozens of drawings, ending in recognition
+("This is kind kitten") rather than preference; early rules (one stroke
+width) giving way to what mattered ("that kitten looks kind. That's what I
+want. Kind"); the back-and-forth, including going too far and returning;
+and a question for Cal: "How do we preserve and encourage the evolution of
+the artist?"
+
+WHAT WAS DONE (docs only): FUTURE.md 6bc keeps the account whole and Cal's
+answer under it: a work keeps its tries (today a draft saves over itself,
+skribl/drafts.py `save_draft`); "This is it", a mark of recognition, not a
+like; a version's words (the .bloob, 6az); Draw from here; a work's tries
+watched as one film; others' readings once released. And what it must not
+become, in the account's words: "a psychological exercise, self-improvement
+program or another collection of features demanding attention". None of it
+mocked or ordered. docs/MISSION.md gains the owner's comments from the
+account (quotes 209 to 216, sourced to FUTURE.md 6bc as the auditor relays
+them).

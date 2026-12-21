@@ -3242,10 +3242,10 @@ CAL'S NOTES, until the owner says otherwise:
   person's choices (6ap, Nov 29). The two can live together (6ap is a
   person's own answers, asked; the Studio would read nothing), but it is
   the owner's to weigh when either comes up.
-- KIND KITTEN: the reader's example of the owner "discovering what kindness
-  looked like" making it is the reader's; the record holds the drawing
-  (Kind Kitten Embrace, an art post, Dec 13 and Dec 20), not how it was
-  made.
+- KIND KITTEN: the reader's example is told whole below ("The Kind Kitten
+  experience", the owner's account through the auditor, Dec 21); this
+  repository's record held only the drawing (Kind Kitten Embrace, an art
+  post, Dec 13 and Dec 20).
 - THE TABLE BELOW (Pad: expression, and the rest) is the reader's way of
   seeing it, not a list of decided names or features.
 
@@ -3378,6 +3378,187 @@ THE READER'S TEXT, AS THE OWNER SENT IT (its table set as Markdown, its quotatio
 > Connection provides the opportunity.
 >
 > Becoming yourself is the purpose.
+
+### The Kind Kitten experience (Dec 21, the owner's account, written with the auditor)
+
+The owner, Dec 21, about 9:20 AM: "I know the kind kitten thing was not
+available for you to understand so I had the auditor explain it". The
+account is in the owner's voice, written with the auditor (the independent
+developer Kind Kitten was made with, in a conversation outside this
+repository), and kept whole below. The owner's comments quoted in it are
+theirs, as relayed there; the record here has no other copy of them.
+
+> The Kind Kitten experience — for Cal
+>
+> Cal, I want to describe an experience I had with the auditor/independent developer while developing Kind Kitten, because I think there's something fundamental here that we could bring into Blooby.
+>
+> The experience took place over an extended creative conversation. We exchanged drawings, explored variations, created .skribl files, experimented with them in Blooby, and brought the results back into the conversation.
+>
+> I began with a relatively simple ambition. I wanted to create a drawing of a kitten that embodied kindness.
+>
+> I didn't know exactly what that looked like.
+>
+> But I knew when it felt right.
+>
+> The process of discovery
+>
+> We explored dozens of drawings. Some were elaborate, some psychedelic, some minimalist. We experimented with single continuous strokes, different thicknesses, expressions, proportions, colors and compositions.
+>
+> Throughout the process, I kept responding instinctively.
+>
+> Some of my actual comments were:
+>
+> "Make it sloppier therefore more artistic."
+>
+> "Do kind kitten 7 simpler. Fewer strokes no need for the heart and fluff.. simpler"
+>
+> "I love it. I erased the nose/mouth."
+>
+> "Are the eyes kind in the dark one? What subtle way could we make the cat kinder (it's pretty darn good)"
+>
+> We explored ten different expressions. Eventually, I recognized something.
+>
+> "This is kind kitten"
+>
+> That moment is important.
+>
+> There is a profound difference between saying "I like this drawing" and saying "This is Kind Kitten."
+>
+> One expresses preference. The other expresses recognition.
+>
+> I had discovered something that existed somewhere inside my imagination but that I couldn't previously articulate.
+>
+> The discovery of my own aesthetic
+>
+> Interestingly, some of the rules I had established early in the process became less important as I discovered what I was actually looking for.
+>
+> I had insisted on uniform stroke thickness. Later, when comparing versions, I said:
+>
+> "I know it's not single width, but that kitten looks kind. That's what I want. Kind"
+>
+> The artistic exploration had revealed something about my own priorities.
+>
+> Kindness mattered more to me than geometric consistency. Expression mattered more than perfection.
+>
+> Later, I wanted the drawing to look more human. I wanted the replay to include little mistakes, corrections and natural imperfections.
+>
+> When we incorporated the kitten into the KK monogram, I wanted the letters to accommodate the kitten. I wanted the negative space to feel like the letters were hugging it.
+>
+> All these decisions were revealing my personality, my values and my understanding of beauty.
+>
+> I was discovering myself through the process of creating something.
+>
+> The creative relationship
+>
+> Another important part of the experience was the back-and-forth.
+>
+> * I expressed an idea.
+> * Something appeared that I hadn't anticipated.
+> * I responded emotionally.
+> * My response changed the direction.
+> * We explored another possibility.
+> * I recognized something worth preserving.
+> * We went further.
+> * Sometimes we went too far and returned to an earlier version.
+>
+> It was a continuing conversation between imagination, expression, observation, intuition and discovery.
+>
+> The unsuccessful drawings were valuable. They helped me understand what I was searching for.
+>
+> Even the frustration was part of the discovery.
+>
+> What this means for Blooby
+>
+> Skribl already captures the physical process of creating a drawing.
+>
+> Could Blooby also preserve the evolution of a creative idea?
+>
+> Imagine being able to revisit the entire development of Kind Kitten.
+>
+> * The original inspiration.
+> * The discarded drawings.
+> * The different directions explored.
+> * The moments of recognition.
+> * The thoughts and feelings accompanying each version.
+> * The contributions of other artists.
+> * The eventual emergence of something that feels authentically yours.
+>
+> Imagine being able to return to any point in that creative history and explore an entirely different possibility.
+>
+> Imagine revisiting it five years later and discovering that your understanding of kindness has changed.
+>
+> Imagine another artist responding to your interpretation of kindness with their own.
+>
+> The .skribl could preserve the creative performance. The .bloob could preserve the accompanying thoughts, intentions, reflections and discoveries. The Studio could preserve the relationships between them.
+>
+> Self-actualization and individuation
+>
+> This is where I see a deeper human purpose for Blooby.
+>
+> Art gives us an opportunity to encounter parts of ourselves that we cannot always access through conscious thought or ordinary language.
+>
+> Through experimentation, we discover our preferences.
+>
+> Through imperfection, we discover our humanity.
+>
+> Through creative decisions, we discover our values.
+>
+> Through other people's interpretations, we discover different perspectives.
+>
+> Through revisiting our own work, we discover how we have changed.
+>
+> And through the freedom to explore without judgment, we become more comfortable expressing who we genuinely are.
+>
+> I would love for Blooby to facilitate this experience naturally, without turning it into a psychological exercise, self-improvement program or another collection of features demanding attention.
+>
+> It should happen quietly, organically and intuitively through the act of making art.
+>
+> The knowing that comes with art.
+>
+> That phrase already exists in our mission. I think the Kind Kitten experience is a tangible example of what it means.
+>
+> The question I would leave with you, Cal
+>
+> We have developed a way to preserve the evolution of a drawing.
+>
+> How do we preserve and encourage the evolution of the artist?
+
+CAL'S ANSWER TO THE QUESTION (Dec 21; ideas, none mocked or ordered,
+"not sure we need to pursue either idea immediately"):
+
+Skribl keeps how a drawing was made. To keep how an artist grows, the
+Studio would keep how a work was found: its tries, the moment it was
+recognised, and the way back to any of them. Each piece below is small,
+and quiet, and all of it lives inside the Studio, seen by nobody until
+release.
+1. A WORK KEEPS ITS TRIES. Today a draft saves over itself (it keeps its
+   sittings, not its versions). A work could keep each version you set
+   aside ("kind kitten 7"), so going too far and returning is a tap, and
+   nothing is ever lost: the failed tries are part of it ("The
+   unsuccessful drawings were valuable").
+2. "THIS IS IT": RECOGNITION, NOT A LIKE. One quiet mark the artist puts on
+   the version that is the one, the moment of "This is kind kitten". Not a
+   count, not shown to anybody; it is what the Studio opens on, and the
+   others gather behind it.
+3. A VERSION'S WORDS. A line with each try, what you were after or felt
+   ("fewer strokes, no fluff"): the .bloob (6az), small at first.
+4. DRAW FROM HERE. Any moment of any try begins a new one (idea 1 above),
+   so a work's tries become a little family tree, like the draw-back family
+   tree the owner asked about (Nov 27).
+5. WATCH HOW IT WAS FOUND. A work's tries played one after another as one
+   film, the way 6am's idea 10 plays a conversation: the journey, not only
+   the arrival. And coming back years later, it is all there.
+6. OTHERS' READINGS. Once released, draw-backs already answer it; "What
+   stayed with you?" (idea 2) would let someone answer with what it meant
+   to them.
+
+AND WHAT IT MUST NOT BECOME, in the owner's words above: "a psychological
+exercise, self-improvement program or another collection of features
+demanding attention". So: no scores, no streaks, no "a year ago" nudges, no
+prompts asking how you feel. The Studio never pushes; it keeps, and the
+artist comes back when they want to. The first step, if the owner ever
+wants one, would be 1 and 2 together, mocked: a work's tries and "This is
+it".
 
 ## 7. The honest state
 

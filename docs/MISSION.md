@@ -131,12 +131,14 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-208 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+216 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
 one added Dec 12 (the Studio), three Dec 13 (blooby.app only), three Dec 19
 (a drawing's words, the .bloob; tidying before a new session; a key for a
 certificate of authenticity), three Dec 20 (questions about direction:
 the sticker tray, an admin page, the order of work; section 7, 19 to 21),
-and one Dec 21 (becoming yourself, the purpose beneath; section 1).
+and nine Dec 21 (becoming yourself, the purpose beneath, and the
+owner's comments while Kind Kitten was found, relayed by the auditor;
+section 1).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold.
 
@@ -199,6 +201,16 @@ bottom, so its numbers hold.
 
 - Sending an outside reader's ideas (self-discovery through making art: the Studio as a place of becoming, and "What stayed with you?"): "I'm not sure we need to pursue either idea immediately but I love the perspective and direction/ideas/philosophy.  Read the attached ideas and make note, file them, and incorporate the philosophy." — Dec 21, about 9:10 AM — `DECISIONS.md:70662`
   - The reader saw it growing from the owner's own Dec 19 words, "Integrated understanding and contentment. The knowing that comes with art." (section 5, *Pace, handoffs and fresh sessions*). The ideas wait in `FUTURE.md` 6bc; the philosophy, in the reader's words the owner took up (theirs, so in italics): *Powerful, playful, simple and kind describe the experience. Art provides the medium. Connection provides the opportunity. Becoming yourself is the purpose.*
+
+- "I know the kind kitten thing was not available for you to understand so I had the auditor explain it" — Dec 21, about 9:20 AM — `DECISIONS.md:70691`
+  - The account (in the owner's voice, written with the auditor, kept whole in `FUTURE.md` 6bc) quotes the owner's own comments while Kind Kitten was found, over dozens of drawings made with the auditor outside this repository (undated there; before Dec 13, when Kind Kitten Embrace was on Home):
+  - "Make it sloppier therefore more artistic." — `FUTURE.md` 6bc
+  - "Do kind kitten 7 simpler. Fewer strokes no need for the heart and fluff.. simpler" — `FUTURE.md` 6bc
+  - "I love it. I erased the nose/mouth." — `FUTURE.md` 6bc
+  - "Are the eyes kind in the dark one? What subtle way could we make the cat kinder (it's pretty darn good)" — `FUTURE.md` 6bc
+  - "This is kind kitten": recognition, the account says, not preference — `FUTURE.md` 6bc
+  - "I know it's not single width, but that kitten looks kind. That's what I want. Kind" — `FUTURE.md` 6bc
+  - The question it leaves with Cal, and Cal's answer, are in 6bc too: "How do we preserve and encourage the evolution of the artist?"
 
 #### Pad and Flip: siblings that must not drift
 
