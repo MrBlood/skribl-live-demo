@@ -140,7 +140,13 @@ and nine Dec 21 (becoming yourself, the purpose beneath, and the
 owner's comments while Kind Kitten was found, relayed by the auditor;
 section 1).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
-bottom, so its numbers hold.
+bottom, so its numbers hold. The other files are edited above their lines, so
+a `FUTURE.md:2398` or a `WORKING-AGREEMENTS.md:93` is read at the commit of
+the day it was gathered (`git show 34ebff6b:FUTURE.md | sed -n 2398p`): Dec 1
+`34ebff6b`; Dec 12 `a20b6eb5`; Dec 13 `ed379353`; the Dec 19 quotes' FUTURE.md
+lines, settled Dec 20, `f7a6aa01`. Checked Dec 21: all ninety-seven such
+citations read right there. Dec 21's own name a section (`FUTURE.md` 6bc) or
+a DECISIONS.md line.
 
 ### How to read this
 
