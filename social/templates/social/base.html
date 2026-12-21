@@ -142,7 +142,7 @@
 {# NUDGES (push notifications; the owner's "All yes", Nov 18), for somebody
    signed in: the key a device subscribes with, the service worker, and this
    sign-in's mark (push.py, push.js). #}
-{% if push %}<meta name="social-push" content="{{ push.key }}" data-mark="{{ push.mark }}" data-sw="{{ push.sw }}" data-scope="{{ push.scope }}">{% endif %}
+{% if push %}<meta name="social-push" content="{{ push.key }}" data-mark="{{ push.mark }}" data-sw="{{ push.sw }}" data-scope="{{ push.scope }}" data-at="{{ push.at }}">{% endif %}
 {# BLOOBY ON THE HOME SCREEN (the owner, Nov 15): the site's own icon, his
    name and its own manifest (social/__init__.py, manifest): Blooby, opening
    on Home, full screen, with Skribl's Pad, Flip and Library inside it. The

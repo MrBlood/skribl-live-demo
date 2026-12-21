@@ -1,13 +1,15 @@
 """FLOWS: drawings full screen, one after another, each drawing itself (the
 owner's "all yes", Nov 28, to the Watch mock's B; DECISIONS.md, "Watch").
 CALLED FLOWS (the owner, Nov 28: "Let's call the watch, reel, shorts thing
-we're doing.. call it flows I think that sounds cool"): every word a person
-reads and its address say Flows; this module and its names keep the word it
-was built under (watch.py, watch.js, watch.html, .wt-*, body.watching).
+we're doing.. call it flows I think that sounds cool"), AND BLOOBTOOB SINCE
+DEC 16 (brand.py, flows_ui): every word a person reads and its address say
+the name in force; this module and its names keep the word it was built under
+(watch.py, watch.js, watch.html, .wt-*, body.watching), and this file says
+Flows for the feed itself, whichever name is on it.
 Watch is still the drawing's own (Watch again, the Pad's Watch).
 
 From the Bluesky diagnostic: Bluesky's full-screen video feed, remade for
-replays. A page of its own, `/social/flows`, showing the posts of Home's
+replays. A page of its own, /bloobtoob, showing the posts of Home's
 Following or Everyone (?show=, else the viewer's own pick, follows.home_shows)
 that have a drawing, each as its post's own card (posts.cards, _post.html
 post_card), so the heart, the comments, Draw back, the ⋯ and every sheet are
@@ -16,19 +18,25 @@ plays the one in view and moves on only when it is swiped. ?start=<post>
 opens on that post, Home's after it (a post's full screen carries on into
 Flows by a swipe up: lib/postfull.js, the post's `next`).
 
-    /social/flows          the page (signed in; anybody else is sent to Home)
-    /social/flows/more     the next page, {html, next}: its cards, drawings only
-    /social/watch          its address before Nov 28: Flows, its ?show and
-                           ?start kept (a link from before still lands)
+    /bloobtoob         the page (signed in; anybody else is sent to Home): the
+                       address of the name in force (brand.py, flows_address
+                       and flows_preview_address)
+    /bloobtoob/more    the next page, {html, next}: its cards, drawings only
+    /flows, /watch     its addresses before (Dec 21, and Nov 28): on to the
+                       one in force, their ?show and ?start kept (a link from
+                       before still lands), and their /more still answers a
+                       page left open. Were the name taken back, /flows is the
+                       page again and /bloobtoob lands on it.
 
 Nothing is stored and nothing is new in the database: it reads Home's own
 pages (follows.home_items), and a page that holds no drawing is skipped over,
 at most a few pages at a time, so the list never comes back empty while more
 is there.
 """
-from flask import jsonify, redirect, render_template, request, url_for
+from flask import current_app, jsonify, redirect, render_template, request, url_for
 
 from .accounts import _page, _rests
+from .brand import current as brand_now, flows_ui
 from .models import HOME_FEEDS
 from .security import current_person
 
@@ -87,16 +95,33 @@ def seen_card(public_id, me):
 
 def register(bp):
     """Add Flows' routes to the site's blueprint."""
+    # Its two addresses, one of them in force: the switch may be turned after
+    # this runs (brand.PREVIEW), so both are here and each request asks which.
+    named = "/<any({}):feed>".format(", ".join(
+        f'"{a}"' for a in (brand_now().flows_address, brand_now().flows_preview_address)))
 
-    @bp.get("/flows")
+    @bp.url_defaults
+    def _its_address(endpoint, values):
+        """Its links say the address in force, whoever makes them."""
+        if endpoint in ("social.watch", "social.watch_more"):
+            values.setdefault("feed", flows_ui(current_app.config).address)
+
+    def _on():
+        """On to the address in force, with what it was asked for."""
+        return redirect(url_for("social.watch", **{k: request.args[k] for k in ("show", "start")
+                                                   if request.args.get(k)}))
+
+    @bp.get(named)
     @_rests()
-    def watch():
+    def watch(feed):
         """Flows: the posts of Home's Following or Everyone with a drawing,
         one at a time over the whole screen (watch.js)."""
         from .follows import home_shows
         me = current_person()
         if me is None:
             return redirect(url_for("social.home"))
+        if feed != flows_ui(current_app.config).address:
+            return _on()
         show = request.args.get("show")
         if show not in HOME_FEEDS:
             show = home_shows(me)
@@ -110,13 +135,12 @@ def register(bp):
     def watch_was():
         """Flows' address before it was called Flows (Nov 28): a link from
         then lands there, with what it asked for."""
-        keep = {k: request.args[k] for k in ("show", "start") if request.args.get(k)}
-        return redirect(url_for("social.watch", **keep))
+        return _on()
 
-    @bp.get("/watch/more")          # a page opened before the name, still asking
-    @bp.get("/flows/more")          # first, so url_for says this one
+    @bp.get("/watch/more", defaults={"feed": None})     # a page opened before the name, still asking
+    @bp.get(named + "/more")
     @_rests(json_answer=True)
-    def watch_more():
+    def watch_more(feed):
         """The next of Flows' drawings, {html, next}, from Home's cursor."""
         from .follows import is_following_cursor
         me = current_person()

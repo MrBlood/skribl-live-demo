@@ -6,7 +6,9 @@ site will do instead: own the Flask app, own the database, own the secret key,
 and register the blueprint.
 
 The blueprint is registered with no url_prefix and the default static_url_path,
-so every URL this serves is identical to v131's. Moving Skribl under /skribl is
+so every URL of Skribl's here is identical to v131's but one: the top, "/", is
+Blooby's Home since Dec 21 ("One house at blooby.app"), and the Pad's own
+address is /skribl-pad, as it always was too. Moving Skribl under /skribl is
 a one-line change here — see init_skribl's arguments — and requires no edit to
 any template, any client script, or any route.
 """
@@ -92,7 +94,7 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(-
 {% with brand_sweep=65 %}{% include 'skribl/_skribl_brand_mark.html' %}{% endwith %}
 {% if who %}
 <h1>You\u2019re signed in as {{ who }}.</h1>
-<a class="go" href="/">Open Skribl Pad</a>
+<a class="go" href="{{ pad }}">Open Skribl Pad</a>
 <form method="post" action="/demo-logout"><button class="quiet" type="submit">Sign out</button></form>
 {% else %}
 <h1>Sign in</h1>
@@ -285,7 +287,7 @@ def create_app():
     if _demo_id.startswith(_SITE_PERSON_PREFIX):
         raise RuntimeError(
             f"SKRIBL_DEMO_IDENTITY may not start with {_SITE_PERSON_PREFIX!r}: that is how the "
-            "site at /social names its people (docs/SOCIAL-SITE.md), and a drawing's author "
+            "site names its people (docs/SOCIAL-SITE.md), and a drawing's author "
             "must never be two people. Pick another handle.")
     # Said only when the demo does boot: with CSRF off it refuses just below,
     # and the log said it would run anonymous first (after v326, the server
@@ -355,7 +357,7 @@ def create_app():
                 g.csp_nonce = secrets.token_urlsafe(16)
                 resp = app.response_class(render_template_string(
                     _SIGNIN_PAGE, who=_demo_shown if current_user_id() else None, note=note,
-                    nonce=g.csp_nonce,
+                    nonce=g.csp_nonce, pad=url_for("skribl.skribl_editor"),
                     icon=url_for("skribl.static", filename="apple-touch-icon.png")),
                     status=status, mimetype="text/html")
                 resp.headers["Cache-Control"] = "no-store"
@@ -377,7 +379,7 @@ def create_app():
                     return _signin_page(403, "That key didn\u2019t match. Try again?")
                 session["skribl_demo"] = _demo_mark
                 session.permanent = True
-                return redirect("/", 303)
+                return redirect(url_for("skribl.skribl_editor"), 303)
 
             @app.route("/demo-logout", methods=["GET", "POST"])
             def demo_logout():
@@ -424,7 +426,7 @@ def create_app():
     # ---- ONE SKRIBL, SHARED: the site's people post as themselves ----------
     #
     # docs/SOCIAL-SITE.md, phase 1, piece 2. While somebody is signed in to the
-    # site at /social, the Pad and Flip post as them (Skribl's current user is
+    # site, the Pad and Flip post as them (Skribl's current user is
     # their public id, "site:..."); while nobody is, the demo's own stand-in
     # identity is asked, as before, so the owner's /demo-login still works.
     # Only where CSRF is on: the site's sign-in is a cookie, and Skribl rightly
@@ -449,9 +451,8 @@ def create_app():
         # off today), where the owner reads the log; quietly elsewhere (the
         # harness's shared server runs with it off on purpose).
         (app.logger.warning if _looks_like_production() else app.logger.info)(
-            "the site at %s signs people in, but SKRIBL_CSRF_PROTECT is off, so Skribl "
-            "is not told who they are: the Pad and Flip post as nobody until it is 1.",
-            SOCIAL_PATH)
+            "the site signs people in, but SKRIBL_CSRF_PROTECT is off, so Skribl "
+            "is not told who they are: the Pad and Flip post as nobody until it is 1.")
 
     # Media backend. 'inline' (default) is v131: base64 data URLs stay inside
     # payload_json. 'local' externalises them to content-addressed files served
@@ -506,13 +507,17 @@ def create_app():
                        # itself; a host names its own (docs/INTEGRATION.md).
                        home_url=os.environ.get("SKRIBL_HOME_URL") or None,
                        home_label=os.environ.get("SKRIBL_HOME_LABEL") or None,
-                       # THIS demo is a standalone site, so it wants Skribl on
-                       # its homepage. A host application embedding Skribl does
-                       # not, and the default is False for exactly that reason.
-                       index_route=True)
+                       # The top is the site's Home (_mount_social), so
+                       # Skribl is mounted without its own, as any host with a
+                       # homepage mounts it. With the site left out on purpose
+                       # this is Skribl standing alone, and the Pad is its
+                       # homepage.
+                       index_route=not _site_on)
 
     # The site, beside Skribl in this same app (see _mount_social below).
     _mount_social(app)
+    if _site_on and "social" not in app.blueprints:
+        _top_without_the_site(app)
     _health(app)
 
     # WHO DREW IT: the site names its own people (name and handle), the demo
@@ -613,11 +618,13 @@ def create_app():
     return app
 
 
-# ---- THE SITE, AT /social ----------------------------------------------------
+# ---- THE SITE, AT THE TOP ----------------------------------------------------
 #
 # docs/SOCIAL-SITE.md: the Skribl social site is its own package, social/, a
-# host of Skribl through the same public seams any host uses. The owner's yes
-# (Nov 10): it lives on the demo at /social until it has a domain, and it
+# host of Skribl through the same public seams any host uses. It is at the top
+# of the address (the owner, Dec 21: "One house at blooby.app"); from Nov 10
+# to then its pages were at /social/..., and each of those still lands on its
+# page (social/addresses.py). It
 # SHARES this app's Skribl -- one Skribl, one database -- so a drawing made in
 # the Pad is a skribl on the site. Hence init_social(app) on this app, after
 # init_skribl, and not a second app beside it the way the stand-in below is.
@@ -631,7 +638,6 @@ def create_app():
 # demo never depends on it. init_social asks everything that can fail before
 # it registers anything, so a site left out leaves the app as it was.
 # SKRIBL_SOCIAL=0 leaves it out on purpose.
-SOCIAL_PATH = "/social"
 #: social.PERSON_PREFIX, said here too because the demo checks its own
 #: identity against it whether or not the site starts (verify_socialauth
 #: holds the two equal).
@@ -643,15 +649,13 @@ def _mount_social(app):
         return
     try:
         import social
-        social.init_social(app, session=lambda: db.session, url_prefix=SOCIAL_PATH)
+        social.init_social(app, session=lambda: db.session)
         # So `flask init-db` (and the harness's fresh databases) make the
         # site's tables beside Skribl's; a deploy migrates them instead.
         social.attach_to_metadata(db.metadata)
     except Exception:
-        app.logger.exception("the site at %s did not start; the demo runs without it",
-                             SOCIAL_PATH)
+        app.logger.exception("the site did not start; the demo runs without it")
         return
-    _site_at_root(app)
     _site_brand(app)
     _site_cards(app)
     _site_gallery(app)
@@ -733,26 +737,19 @@ def _at_home(host, homes):
     return host.rstrip(".") in homes or bare.rstrip(".") in homes
 
 
-def _site_at_root(app):
-    """THE SITE AT THE TOP OF ITS OWN DOMAIN (the owner's "all yes", Nov 11:
-    blooby.app opens the site's Home, its pages at /social/... for now). A
-    request for / at an address SKRIBL_SOCIAL_HOME_HOSTS names goes to the
-    site's Home, and every other address keeps the demo's own / (the Pad): the
-    demo keeps its name. Unset, nothing changes. Only once the site has
-    started, so a site left out sends nobody to a 404. 302, not 301: "for now"
-    is the owner's word, and a browser keeps a 301 for good."""
-    homes = _site_homes()
-    if not homes:
-        return
-    from flask import redirect, request, url_for
+def _top_without_the_site(app):
+    """THE TOP WHEN THE SITE DID NOT START: on to the Pad, so an address
+    somebody types still opens something. (With the site it is Blooby's Home,
+    the site's own page; with the site left out on purpose, SKRIBL_SOCIAL=0,
+    it is the Pad itself.) Never kept by a browser: the next start may have
+    the site."""
+    from flask import redirect, url_for
 
-    @app.before_request
-    def _home_at_root():
-        if request.path != "/":
-            return None
-        if _at_home(request.host, homes):
-            return redirect(url_for("social.home"), 302)
-        return None
+    @app.get("/")
+    def top():
+        resp = redirect(url_for("skribl.skribl_editor"), 302)
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
 
 
 #: The site's hello, in the site's own files (social/static), drawn through
@@ -775,8 +772,8 @@ def _site_brand(app):
     (social/_blooby_mark.html) in place of skribl's, named Blooby, and their
     first open says the site's hello, remembered by its own key. Every other
     address, the demo's own name among them, gets nothing, which is Skribl as
-    it is. No setting of its own: the addresses where the site is at the top.
-    Only once the site has started, as _site_at_root."""
+    it is. No setting of its own: the site's own addresses.
+    Only once the site has started, as the lines that call it say."""
     homes = _site_homes()
     if not homes:
         return
@@ -903,7 +900,7 @@ def _site_cards(app):
     made it the site's own tabs: no page of the site holds Skribl's section
     now, and this answers for any that does again), a card of
     Skribl's Gallery opens the drawing's page on the site,
-    /social/b/<id>, which goes on to the post where the drawing is a post's
+    /b/<id>, which goes on to the post where the drawing is a post's
     (social/posts.py, bloob_page). Through the seam Skribl gives any host for
     this (skribl.set_card_url, docs/INTEGRATION.md "Where a Gallery card
     opens"), asked per request: Skribl's own pages (/gallery) get nothing,
@@ -1015,7 +1012,12 @@ def _site_moved(app):
     docs/INTEGRATION.md "Where Skribl moved"); a drawing's link there keeps
     playing, the API answers, and Skribl's own app, the old icon, stays where
     it is. Nothing set, nothing moves. Only once the site has started, as the
-    site's other seams."""
+    site's other seams.
+
+    THE TOP GOES ON TOO, as it did while it was Skribl's: it is the site's
+    Home since Dec 21, which Skribl's own rule no longer reaches, so it is
+    said here (in Skribl's own app, on to its Pad: no icon opens the top, and
+    that app has no way back from another address)."""
     order = [h.strip().lower().rstrip(".") for h in os.environ.get("SKRIBL_SOCIAL_HOME_HOSTS", "").split(",")
              if h.strip()]
     moved = {h.strip().lower().rstrip(".") for h in os.environ.get("SKRIBL_SOCIAL_MOVED_HOSTS", "").split(",")
@@ -1023,7 +1025,19 @@ def _site_moved(app):
     if not order or not moved:
         return
     home = order[0]
-    from flask import request, url_for
+    from flask import redirect, request, url_for
+    from skribl.brand import in_own_app
+
+    @app.before_request
+    def _the_top_goes_on():
+        if request.path != "/" or request.method not in ("GET", "HEAD"):
+            return None
+        there = where()
+        if there is None:
+            return None
+        if in_own_app():
+            return redirect(url_for("skribl.skribl_editor"), 302)
+        return redirect(there["href"] + request.full_path.rstrip("?"), 302)
 
     def where():
         if not _at_home(request.host, moved):
@@ -1153,7 +1167,7 @@ def _site_lock(app):
             return None
         if homes and not _at_home(request.host, homes):
             return "elsewhere" if request.method in ("GET", "HEAD") else "refused"
-        if lock.is_open(request.endpoint):
+        if lock.is_open(request.endpoint, request.view_args, request.method):
             return None
         if lock.may_pass():
             g.blooby_lock_passed = True

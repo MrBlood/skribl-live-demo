@@ -9,13 +9,13 @@ PHASE 1, PIECE 1: THE FRAME, READ-ONLY. The Sketchbook look the owner said
 "all yes" to (Nov 10), the bar along the bottom of a phone and the rail down
 the left of a desk, and three things to do there:
 
-    /social/            Home. For now the first visit, for everyone: Blooby
+    /                   Home. For now the first visit, for everyone: Blooby
                         draws his card, "Drawings that draw themselves", Make a
                         skribl and Look around, and under it the Gallery of
                         everyone's six newest (since Nov 14, gallery.py; the
                         newest public skribls, Skribl's own section, until
                         then).
-    /social/explore     Explore, the Gallery of everyone (since the map's step
+    /explore            Explore, the Gallery of everyone (since the map's step
                         3, gallery.py): the site's own posts as their
                         drawings, Following | Everyone, New and Hot, a search.
     Make                a small sheet with two doors, Draw into Skribl's Pad
@@ -126,7 +126,7 @@ names.
 
     import skribl, social
     skribl.init_skribl(app, session=lambda: db.session, ...)
-    social.init_social(app, session=lambda: db.session)   # after it; at /social
+    social.init_social(app, session=lambda: db.session)   # after it; at the top
 
 The demo's app.py does exactly this (SKRIBL_SOCIAL=0 leaves the site out).
 """
@@ -138,7 +138,9 @@ import secrets
 
 from flask import (Blueprint, abort, current_app, g, has_app_context, has_request_context,
                    jsonify, render_template, request, url_for)
+from werkzeug.exceptions import MethodNotAllowed
 
+from . import addresses
 from .brand import current as brand_now, flows_ui
 from .models import PERSON_PREFIX, attach_to_metadata
 
@@ -274,10 +276,10 @@ SITE_GROUND = {"light": "#f7f5fa", "dark": "#0f1218"}
 
 
 def shared_folder(*urls):
-    """The deepest folder all of URLS sit in: "/social/" and "/skribl-pad"
-    share "/", and "/app/social/" and "/app/flip" share "/app/". A URL's last
-    part is its page, never a folder of its own ("/social/" is the folder
-    "/social/"; "/flip" is a page in "/")."""
+    """The deepest folder all of URLS sit in: "/" and "/skribl-pad" share
+    "/", and "/app/site/" and "/app/flip" share "/app/". A URL's last part is
+    its page, never a folder of its own ("/app/site/" is the folder
+    "/app/site/"; "/flip" is a page in "/")."""
     parts = [u.split("?", 1)[0].split("/")[:-1] for u in urls]
     common = []
     for segs in zip(*parts):
@@ -338,9 +340,16 @@ def page_nonce():
 SITE_MAX_BODY = 64 * 1024
 
 
-def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="skribl"):
+def init_social(app, *, session=None, url_prefix="", skribl_blueprint="skribl"):
     """Register the site on `app`, where Skribl is mounted already. Returns
     the blueprint.
+
+    `url_prefix` is where its pages are: nothing, the top of the app's
+    address ("One house at blooby.app", the owner, Dec 21: "/" is Home, so
+    Skribl is mounted without its own, index_route=False), or a folder
+    ("/community"), and then everything of the site's is in it. At the top
+    its own files, and its pages' old addresses, are in a folder all the
+    same (addresses.py).
 
     `session` is a callable returning the host's SQLAlchemy session (the one
     Skribl was handed): with it the site has accounts and its own tables;
@@ -362,6 +371,13 @@ def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="sk
         raise RuntimeError(
             "init_social(app) needs the template globals init_skribl() adds "
             f"({', '.join(missing)} missing); was Skribl mounted with init_skribl?")
+    # THE TOP IS ONE PAGE'S. Two rules for "/" and the first one made wins, with
+    # nothing said: Home would be there and never seen.
+    if not url_prefix.strip("/") and any(r.rule == "/" for r in app.url_map.iter_rules()):
+        raise RuntimeError(
+            "init_social(app) puts Home at the top of the address, and something already "
+            "answers \"/\" there. Mount Skribl without its own (init_skribl(app, ..., "
+            "index_route=False)), or give the site a folder (url_prefix=\"/community\").")
     site = None
     if session is not None:
         # Passkeys are checked by py_webauthn (constraints.txt); without it
@@ -372,8 +388,15 @@ def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="sk
         from .security import Site
         site = Site(app, session, url_prefix)
 
+    # THE FOLDER THE SITE'S OWN FILES ARE IN (addresses.py): the site's own
+    # where it has one, else FOLDER, the top's /static, /sw.js and
+    # /manifest.webmanifest being the app's and Skribl's.
+    files = "" if url_prefix.strip("/") else addresses.FOLDER
     bp = Blueprint("social", __name__, url_prefix=url_prefix,
-                   template_folder="templates", static_folder="static")
+                   template_folder="templates", static_folder="static",
+                   static_url_path=files + "/static")
+    if files:
+        addresses.register(bp)
 
     # THE SITE'S OWN FILES, BUSTED BY THEIR CONTENT, the way skribl_asset()
     # busts Skribl's: a changed file gets a new ?v=, so a phone never runs
@@ -424,15 +447,20 @@ def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="sk
     # Nov 13; harness/tools/blooby.py site-icon draws it into the site's
     # static files). Skribl's manifest and icons stay Skribl's: added from the
     # Pad, the app is Skribl, on the white star, and opens the Pad.
-    @bp.get("/manifest.webmanifest")
+    @bp.get(files + "/manifest.webmanifest")
     def manifest():
         """The site's web app manifest: the product's name (social/brand.py),
         opening on Home, full screen."""
         home_url = url_for("social.home")
+        # WHAT THE APP IS KNOWN BY, never opened: the folder this manifest is
+        # in, which was Home's own address when the first ones were added to
+        # a Home Screen. A browser that keeps an installed app up to date
+        # finds it by this, so it stays though Home is at the top now.
+        known_by = url_for("social.manifest").rsplit("/", 1)[0] + "/"
         skribl_pages = [url_for(skribl_blueprint + e)
                         for e in (".skribl_editor", ".skribl_flip", ".skribl_library")]
         resp = jsonify({
-            "id": home_url,
+            "id": known_by,
             "name": brand_now().app_name,
             "short_name": brand_now().app_name,
             "start_url": home_url,
@@ -479,7 +507,7 @@ def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="sk
         letters.register(bp, skribl_blueprint)
         mutes.register(bp)
         activity.register(bp, skribl_blueprint)
-        push.register(bp, skribl_blueprint)
+        push.register(bp, skribl_blueprint, files)
         safety.register(bp)
         watch.register(bp)
         first.register(bp, skribl_blueprint)
@@ -502,8 +530,9 @@ def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="sk
             a whole drawing, a Flip's music included, up to POST_MAX_BODY;
             so is a drawing answer (phase 2, comments), on a post or on a
             drawing."""
-            if request.endpoint == "social.lost":
-                return None          # a wrong address reads nothing: its 404 is its answer, as before
+            if request.endpoint in ("social.lost", "social.was"):
+                return None          # a wrong address reads nothing: its 404 is its answer, as before;
+                #                      and an old one keeps nothing: what was sent goes on to where it lands
             if request.method == "POST":
                 cap = {"social.face_save": profiles.FACE_MAX_BODY,
                        "social.post_new": posts.POST_MAX_BODY,
@@ -583,8 +612,11 @@ def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="sk
                 # key a device subscribes with, the service worker, and this
                 # sign-in's mark (push.js asks /push/state once a new one).
                 from .push import page_mark, public_key
-                ctx["push"] = {"key": public_key(), "mark": page_mark(),
-                               "sw": url_for("social.push_worker"), "scope": url_for("social.home")}
+                worker = url_for("social.push_worker")
+                # `scope`, the worker's own folder, which its devices' nudges
+                # are held under; `at`, Home's address, which its asks go from.
+                ctx["push"] = {"key": public_key(), "mark": page_mark(), "sw": worker,
+                               "scope": worker.rsplit("/", 1)[0] + "/", "at": url_for("social.home")}
             # Activity's dot (notifications): asked only by a page that shows
             # the bell or the rail, and then once a request.
             ctx["activity_dot"] = dot_for_request
@@ -619,9 +651,19 @@ def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="sk
     # WHAT ROUTING GIVES UP FOR IT, and it is said: an address the site has
     # under another verb (a form's address gone to by hand, a page posted to)
     # used to answer 405 and answers 404 now, as a page that is not there.
+    #
+    # AT THE TOP IT ANSWERS FOR THE WHOLE ADDRESS, the only house there: a
+    # wrong address anywhere on it is the kind page. Not for an address that
+    # is somebody else's in this app, asked with a verb they have not got
+    # (Skribl's API above all): that is 405, and which verbs it takes, as it
+    # was before the site was at the top.
     @bp.route("/<path:rest>", endpoint="lost", provide_automatic_options=False,
               methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
     def _lost(rest):
+        theirs = addresses.answered_elsewhere()
+        if theirs:
+            g.social_hidden = True          # not the site's: its headers are the app's
+            raise MethodNotAllowed(valid_methods=theirs)
         g.social_lost = True
         abort(404)
 

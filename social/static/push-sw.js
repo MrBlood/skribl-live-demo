@@ -1,6 +1,9 @@
 /* BLOOBY'S SERVICE WORKER, for nudges alone (push notifications; the
- * owner's "All yes" to Blooby's Nudges, Nov 18; social/push.py). Served at
- * the site's own folder (/sw.js there), so it may speak for the site's pages.
+ * owner's "All yes" to Blooby's Nudges, Nov 18; social/push.py). Served from
+ * the folder the site's own files are in, which is its scope. The site's
+ * pages are not in it (they are at the top of the address since Dec 21, where
+ * the scope is Skribl's own worker's), so it is no page's controller, and
+ * nothing here may ask for a page as one: see A TAP.
  * It keeps nothing and fetches nothing: no page or file passes through it, so
  * the site loads exactly as it would without it.
  *
@@ -14,8 +17,14 @@
  *
  * A TAP (notificationclick) opens what it is about, the row's own link in
  * Activity: a window of the site already open goes there and comes forward,
- * else a new one opens (on an iPhone, the Home Screen app). Only the site's
- * own pages: anything else opens Home.
+ * else a new one opens (on an iPhone, the Home Screen app). A worker may move
+ * only the pages it controls (WindowClient.navigate), and it controls none, so
+ * it ASKS: every window of this address is asked whether it can go there, the
+ * site's own pages say yes (push.js), and the first of them, in the browser's
+ * order, is told to go and brought forward. The Pad and Flip say nothing, so
+ * a drawing being drawn is never taken away, and a window that says nothing
+ * soon (asleep, or its page signed out) is passed over. Only the site's own
+ * pages: anything else opens Home, by its old address, which goes on to it.
  *
  * The words a nudge says come from the site, Activity's own, so a nudge and
  * its row always match; nothing here says anything. */
@@ -53,6 +62,20 @@ self.addEventListener('push', function (e) {
   e.waitUntil(Promise.all(jobs));
 });
 
+/* How long a window has to say it can go: its page answers at once if it is
+   awake, and a browser lets a tap open a window for only a moment after it. */
+var ANSWER = 300;
+
+/* Can this window go there? Its page's own answer, or no. */
+function can(client) {
+  return new Promise(function (res) {
+    var line = new MessageChannel();
+    var late = setTimeout(function () { res(false); }, ANSWER);
+    line.port1.onmessage = function () { clearTimeout(late); res(true); };
+    try { client.postMessage({ nudge: 'can' }, [line.port2]); } catch (err) { clearTimeout(late); res(false); }
+  });
+}
+
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   var url = here(e.notification.data && e.notification.data.url);
@@ -61,13 +84,11 @@ self.addEventListener('notificationclick', function (e) {
     for (i = 0; i < list.length; i++) {
       if (list[i].url === url && list[i].focus) return list[i].focus();
     }
-    for (i = 0; i < list.length; i++) {
-      var c = list[i];
-      if (c.navigate && c.url.indexOf(self.registration.scope) === 0) {
-        return c.navigate(url).then(function (w) { return w ? w.focus() : self.clients.openWindow(url); },
-                                    function () { return self.clients.openWindow(url); });
-      }
-    }
-    return self.clients.openWindow(url);
+    return Promise.all(list.map(can)).then(function (said) {
+      var c = list[said.indexOf(true)];
+      if (!c) return self.clients.openWindow(url);
+      c.postMessage({ nudge: 'go', url: url });
+      return c.focus ? c.focus() : undefined;
+    });
   }));
 });

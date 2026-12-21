@@ -34,6 +34,15 @@ And the full-screen feed's name (the owner's developer notes v3, Dec 16:
                       Blooby's hand at the viewer's top (since Dec 19), only
                       where the app's config says BLOOBTOOB_PREVIEW is True
                       (flows_ui, below). Off, nothing of it shows.
+  flows_address, flows_preview_address
+                      its page's address under each of them, "flows" and
+                      "bloobtoob" (the owner, Dec 21: "I noticed the address
+                      still says /flows not /bloobtoob"). The one of the name
+                      in force is the page and the other lands on it
+                      (watch.py), so taking the name back takes the address
+                      back too. Values of their own, not made from the names:
+                      a name may gain a space or change its mind, and an
+                      address people have shared must not move with it
 
 Server and client read the same values: templates through the `brand`
 global and `flows_ui` (social/__init__.py), scripts through what the page
@@ -61,6 +70,8 @@ class Brand:
     title_suffix: str = "Draw, Animate & Share"
     flows_name: str = "Flows"
     flows_preview_name: str = "BloobToob"
+    flows_address: str = "flows"
+    flows_preview_address: str = "bloobtoob"
 
     def page_title(self, label):
         """A page's tab: "Gallery — Blooby"."""
@@ -125,17 +136,20 @@ PREVIEW = "BLOOBTOOB_PREVIEW"
 
 @dataclass(frozen=True)
 class FlowsUI:
-    """The full-screen feed's way in as a page draws it: its name, and
-    whether that is the name on trial (its TV at the top and in the rail,
-    base.html; its name in Blooby's hand at the viewer's top, watch.html)."""
+    """The full-screen feed's way in as a page draws it: its name, its
+    address (watch.py), and whether they are the name on trial's (its TV at
+    the top and in the rail, base.html; its name in Blooby's hand at the
+    viewer's top, watch.html)."""
     preview: bool
     name: str
+    address: str
 
 
 def flows_ui(config):
     """The feed's name from an app's config: the name on trial where
-    config[PREVIEW] is True, else Flows. Routes, filters and who may see
-    what are not this module's: only the words and the mark change."""
+    config[PREVIEW] is True, else Flows. Filters and who may see what are
+    not this module's: only the words, the mark and the address change."""
     preview = config.get(PREVIEW) is True
     now = current()
-    return FlowsUI(preview, now.flows_preview_name if preview else now.flows_name)
+    return FlowsUI(preview, now.flows_preview_name if preview else now.flows_name,
+                   now.flows_preview_address if preview else now.flows_address)

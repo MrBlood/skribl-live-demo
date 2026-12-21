@@ -19,7 +19,10 @@ unless BLOOBY_LOCK is 0.
   anybody's), the sign-in page and its passkey ceremony, the way back in for a
   lost passkey (a one-time link's page and its ceremony, and the sign-in
   page's ask for one), signing out, the two apps' manifests and service
-  workers, and the deploy's health check. Everything else is closed: every
+  workers, and the deploy's health check; and the address any of those had
+  before the site was at the top (addresses.py: the owner's own bookmark of
+  the sign-in page, a one-time link already sent), which goes on to it.
+  Everything else is closed: every
   page, every drawing's link and picture, the Pad and Flip, the API, invites
   and joining, the stand-in at /host.
 - WHAT A VISITOR SEES (page): the splash the Blooby app opens with, played
@@ -41,6 +44,8 @@ unless BLOOBY_LOCK is 0.
 verify_lock.py holds all of it.
 """
 from flask import current_app, jsonify, make_response, render_template, request
+
+from . import addresses
 
 #: The endpoints anybody may reach while the site is locked (see above).
 OPEN = frozenset({
@@ -70,8 +75,14 @@ UNSEEN = "noindex, nofollow"
 SOON = "Coming soon."
 
 
-def is_open(endpoint):
-    """Whether anybody may reach this endpoint while the site is locked."""
+def is_open(endpoint, args=None, method="GET"):
+    """Whether anybody may reach this endpoint (with the `args` in its
+    address, by this verb) while the site is locked. An address from before
+    the site was at the top is as open as the page it leads to, and a closed
+    one gives the splash as every closed page does, never saying where it
+    would have led."""
+    if endpoint == "social.was":
+        endpoint = addresses.leads_to((args or {}).get("rest"), method)
     return endpoint in OPEN
 
 

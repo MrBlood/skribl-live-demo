@@ -38,11 +38,23 @@ var PAGE_CACHE = 'skribl-pages-v1';
 var FILE_CACHE = 'skribl-files-v1';
 
 self.addEventListener('install', function () { self.skipWaiting(); });
+/* A NEW WORKER LETS GO OF WHAT IS NOT ITS OWN TO KEEP: caches of a shape
+   before this one, and any page kept that is no longer one of PAGES. The top
+   of an address was the Pad's where Skribl stood alone; a host that later puts
+   its own homepage there has somebody's own page under that address, and the
+   worker from before had kept a copy of it. */
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
     return Promise.all(keys.filter(function (k) {
       return k.indexOf('skribl-') === 0 && k !== PAGE_CACHE && k !== FILE_CACHE;
     }).map(function (k) { return caches.delete(k); }));
+  }).then(function () {
+    return caches.open(PAGE_CACHE);
+  }).then(function (c) {
+    return c.keys().then(function (reqs) {
+      return Promise.all(reqs.filter(function (r) { return !isPage(new URL(r.url)); })
+        .map(function (r) { return c.delete(r); }));
+    });
   }));
 });
 

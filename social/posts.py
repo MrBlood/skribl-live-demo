@@ -1779,7 +1779,7 @@ def register(bp, skribl_blueprint="skribl"):
         return jsonify({"ok": True, "post": row.public_id,
                         "go": url_for("social.post_page", public_id=row.public_id)})
 
-    @bp.get("/feed")
+    @bp.get("/home/more")          # /feed until Dec 21: at the top that is Skribl's own page (addresses.RENAMED)
     @_rests(json_answer=True)
     def feed_more():
         """The next page of the feed, as its cards (Load more), or the first
