@@ -70833,7 +70833,16 @@ MAIN (every job read; a measuring red run again before it is believed):
     passed (24/24) and its attestation was kept: apt fetching ffmpeg from
     Ubuntu's mirror crawled (its own step's comment has seen 8 and 17
     minutes before). The box.
-- AFTER THIS ENTRY'S MERGE: RUNNING at the time of writing, NOT READ.
+- AFTER #1447 (4bb11e1, this entry's merge): every job green but SQLite
+  8/9, verify_tools 165/166, "INK flip: it swells as you slow ... never
+  wider than its slow width" (the swell still rising at its fourth point,
+  11.6 against 10.9 in its first three: the ramp a point late as the pen's
+  events came). Green here alone (166/166) and on CI's re-run (1:34 PM):
+  the box. Main watch's issue #1448 opened at 12:47 PM and closed itself
+  with the re-run.
+- AFTER THE LAST DOCS PULL REQUEST (docs/NEXT-SESSION.md's pointer and
+  these lines): read before the session closed, every job; how it went is
+  in Cal's last message to the owner.
 - ISSUE #1445 ("main is red at fbdac24", opened by main watch): closes
   itself when a later push to main is green on every job. It closed at
   11:28 AM, with #1444's run green on its re-run.
@@ -70865,6 +70874,19 @@ THE OWNER'S WORDS THIS SESSION:
   found in main's run after #1446, what it does for people, and the plan
   (prove it, fix it as a bug, run every suite that sends the token, then
   the tidy).
+- "When will that be?" (about 12:05 PM): about 12:45 PM for #1447's run;
+  then "I want to be white glove clean": so the run after the last merge
+  is read in the session too, not left to the next.
+- "Yes" (about 12:15 PM), to "delete the 150 old branches on GitHub that
+  hold nothing main doesn't already have?": tried, and refused (below,
+  Y6). Then "It asked me about the deletes and I said yes, try again"
+  (the owner had allowed the one command; GitHub's gate refused it after),
+  "Is there a command I can run to delete them all at once? Walk me
+  through it" (walked through, PowerShell, three lines), "Nevermind. There
+  must be a way for you to do it" (the one proper way: Remote Control on
+  the owner's computer, with their own sign-in), and "Let me know when
+  we're clean and what I need to do by hand.. when everything is done."
+  (this entry's last report).
 
 NOT ASKED THIS SESSION, SO ASKED FIRST NEXT: the starter's "what's next",
 one question at a time, defaults first. The owner moved to the becoming
@@ -70904,12 +70926,23 @@ THE OWNER'S OWN STEPS (checked today where a session can check):
   at a commit of main's, 8 a merge whose tree is main's own); the session's
   own (cal/busy-shannon-mmhcdt); main; and five that hold work never
   merged as it stands, each long superseded, for the owner to look at or
-  let go: cal/keen-brahmagupta-ki3p0a (Nov 13, 41 files, "skribl.models:
+  let go (the 150 TRIED Dec 21 on the owner's "Yes": the session's gate
+  refused both ways, the API's "Write access to this GitHub API path is
+  not permitted through this proxy" and git's push, 403; a cloud session
+  changes only its own branch, deliberately, and is not to go around it;
+  the list sent to the owner as branches-to-delete.txt): cal/keen-brahmagupta-ki3p0a (Nov 13, 41 files, "skribl.models:
   import inspect at the module's head"), claude/make-centre (Oct 10, PR
   #391 closed unmerged), claude/new-session-dv5epf (Sep 27, "v317: version
   bump"), claude/new-session-xgaf7l-handoff (Dec 5, "Handoff kit (never
-  for main)"), claude/seal-v323 (Oct 15). Deleting is the owner's: by hand,
-  or on their yes a session deletes the 150. GitHub's Settings, General,
+  for main)"), claude/seal-v323 (Oct 15). Deleting is the owner's: on
+  the Windows machine in PowerShell, in an empty folder made with `git
+  init`, one push with every name, `git push
+  https://github.com/MrBlood/skribl-live-demo.git --delete (Get-Content
+  branches-to-delete.txt)` (not tried here: no Windows on this box); or,
+  once the owner shares a folder through
+  Remote Control (the Claude desktop app, Settings, Claude Code, Remote
+  Control), a session asks to use it and runs that push there with the
+  owner's own sign-in. GitHub's Settings, General,
   "Automatically delete head branches" would stop them gathering (a
   session's branch is reset to main after every merge already, and the
   next push makes it again).
@@ -70926,9 +70959,9 @@ THE OWNER'S OWN STEPS (checked today where a session can check):
   live demo").
 - Y1, Render's Health Check Path: DONE (found already set, Dec 20).
 
-THE NEXT SESSION'S FIRST JOB: read main's run after this entry's merge,
-every job (a measuring red run again before it is believed, and wait for a
-re-run to START before merging anything: a merge replaces a waiting run);
+THE NEXT SESSION'S FIRST JOB: read main's newest run, every job (a
+measuring red run again before it is believed, and wait for a re-run to
+START before merging anything: a merge replaces a waiting run);
 then ask the owner the starter's "what's next" (above), one question at a
 time.
 
