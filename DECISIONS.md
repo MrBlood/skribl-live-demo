@@ -70746,7 +70746,8 @@ MAIN (every job read; a measuring red run again before it is believed):
   +34, the last set aside as late while the box held the page 99 ms; the
   middle of the four kept a hair over its 20 ms). The shard's log also
   carries verify_runreport's staged verify_videoexport lines, its own
-  example, not a red. The failed job, run again: @@RERUN@@
+  example, not a red. Here alone (run_parallel, its own server): 40/40.
+  The failed job, run again on CI: @@RERUN@@
 - AFTER #1446 (c2cffe7): @@C2C@@
 - AFTER THIS ENTRY'S MERGE: @@LAST@@
 - ISSUE #1445 ("main is red at fbdac24", opened by main watch): closes
