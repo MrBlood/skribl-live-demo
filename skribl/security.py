@@ -301,14 +301,22 @@ def register_security(bp, skribl_version, player_target="_blank", home=None):
                 # (create_blueprint(home_url=...)): {"url", "label"} or None.
                 "skribl_home": home}
 
+    # A FILE SETS NO COOKIE (Dec 20). Skribl's own files went through these
+    # hooks like its pages, so a file asked for without the cookie answered
+    # with a fresh one. A file is the same for everybody, and a CDN in front
+    # (Render's edge keeps the common ones since Dec 20) may keep its answer
+    # whole for the next person, cookie and all. Pages and the API keep theirs.
+    def _a_file():
+        return request.endpoint == f"{bp.name}.static"
+
     @bp.before_request
     def _prepare_csrf():
-        if bp.skribl_csrf:
+        if bp.skribl_csrf and not _a_file():
             bp.skribl_csrf[0]()
 
     @bp.after_request
     def _issue_csrf(resp):
-        if bp.skribl_csrf:
+        if bp.skribl_csrf and not _a_file():
             resp = bp.skribl_csrf[1](resp)
         return resp
 

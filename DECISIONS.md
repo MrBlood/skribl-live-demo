@@ -70187,3 +70187,26 @@ of its own (run_harness.sh).
 CHECKS: verify_docs's CI SHARDS section reads the matrix and the run lines
 (1..9, "/9"), and every suite in exactly one shard; `shard.py --check 9`.
 WORKING-AGREEMENTS says eighteen shards.
+
+## After v331 -- Skribl's files set no cookie (the small fix on file since Dec 20 midday)
+
+ON FILE since the Dec 20 midday handoff: "Skribl's static files set the
+`skribl_csrf` cookie on an answer to a request without one; a file should
+set none." The token's hooks (security.py, `_prepare_csrf` and
+`_issue_csrf`) ran for the blueprint's files as for its pages, so a file
+asked for with no cookie, as a first visit asks, answered with a fresh token.
+A file is the same for everybody, and since Dec 20 Render's edge keeps the
+common files (edge caching on, the owner's pick): an edge that kept such an
+answer whole could hand one person's token, or nobody's, to the next, over a
+signed-in person's own (whose posts would then be refused until a page set a
+new one). Not seen on the live site; the cause is gone either way.
+
+FIXED: the two hooks skip the blueprint's own files
+(`request.endpoint == f"{bp.name}.static"`). Pages and the API keep the token
+as before.
+
+CHECKS: verify_csrf, "A FILE SETS NO COOKIE", four rows, asked with no cookie
+at all: a page sets the token's (the instrument sees a Set-Cookie); a file
+at its busted address, as a page names it, sets none; nor at its plain
+address; and the token still posts after files were fetched. Main's code: the
+two file rows red (29/31, in a worktree); the fix: 31/31.
