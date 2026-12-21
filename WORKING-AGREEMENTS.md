@@ -442,6 +442,12 @@ that local run is what justifies CI's PR-side trim.
   `social/brand.py` (`brand`, and `flows_ui` for the feed), and the suite
   reads every file for one typed out. (Main red after #1425: a sheet's
   fallback for the feed's name.)
+- **WHERE SKRIBL'S TOKEN COMES FROM RUNS EVERY SUITE THAT SENDS IT**: a
+  change to what sets or reads the `skribl_csrf` cookie (skribl/security.py's
+  hooks) runs each suite that sends `X-Skribl-CSRF` (grep for it), not the
+  ones the change suggests: a client may have taken its token from wherever
+  it happened to be set. (Main red after #1435: verify_editpost's client had
+  taken the token a Skribl file set in passing.)
 - All work goes on the branch the session names; it is reused across PRs.
 
 **A TEXT CONTROL UNDER 16px MAKES iOS MAGNIFY THE PAGE.** Every `input`,

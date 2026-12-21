@@ -70302,3 +70302,26 @@ WAITING FOR THE OWNER, defaults first, "all yes" a whole answer:
 NOT TESTED HERE: a real iPhone (no WebKit; the owner's iPhone 17 is probably
 faster than this box); the helper needs Web Workers that can draw (Safari
 16.4 and later), an older phone keeping today's way.
+
+## After v331 -- Main red after Skribl's files set no cookie: a check's client took the token a file had set (Dec 20, late evening)
+
+FOUND reading main's run after #1436 (19c7023, the first on nine shards):
+every job green but sqlite 2/9 and postgresql 2/9, both verify_editpost
+44/45, "a drawing Blooby's post holds is never changed here ... refused",
+answered 403 "Request could not be verified" in place of its 404. The cause
+was Cal's #1435. The check's client sends the browser's cookies as they
+stood, and Kit's browser had only ever been on the site's pages, whose
+Skribl files set the token in passing until #1435; a file sets none now, so
+the client sent no cookie for the token its page carried. Not caught before
+it merged: of the forty-odd suites that send `X-Skribl-CSRF`, the ten run
+for #1435 did not include it.
+
+NOTHING IN THE PRODUCT LEANED ON IT: Skribl's pages set the token, a site
+page holding a piece of Skribl gets it from `skribl_csrf()` (its own hook
+sets the cookie), and the Studio asks Skribl's list for it.
+
+FIXED in the check: Kit's browser opens the Pad first, as a person's would,
+and the client takes its cookies after. Section 6 on main as it was: 7/8,
+red; with the fix, 8/8. Every other suite in that run was green with #1435.
+WORKING-AGREEMENTS has the rule it taught: WHERE SKRIBL'S TOKEN COMES FROM
+RUNS EVERY SUITE THAT SENDS IT.
