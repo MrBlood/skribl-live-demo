@@ -3769,6 +3769,16 @@ function showPlayerError(msg, canRetry) {
   // (lib/watercolor.js, SKRIBL_WATERCOLOR): most have none.
   if (!window.SkriblWatercolor && window.SKRIBL_WATERCOLOR
       && [data].concat(data.frames || []).some(f => (f.strokes || []).some((q, k) => (q.start || !k) && q.pen === 'water'))) await fetchJs(window.SKRIBL_WATERCOLOR);
+  // A PAINTING'S PICTURE WAITS FOR ITS PAINT TOO (X3): its water comes from a
+  // helper thread a moment after its ink, so the post's picture goes once
+  // both are there (rest, below, or Play), never over bare paper.
+  let paintIn;
+  const many = data.playbackMode === 'flip' && (data.frames || []).length > 1;
+  if (inkWhole && window.SkriblWatercolor && SkriblWatercolor.has(data.strokes) && !many) {
+    const go = inkWhole; let n = 0;
+    inkWhole = () => { if (++n > 1 && inkWhole) go(); };
+    paintIn = () => { paintIn = null; if (inkWhole) inkWhole(); };
+  }
   // Restore all state and paint the finished drawing as the poster frame
   // (under the post's own picture, in slices, when playerPre showed one).
   loadSkribl(data);
@@ -3791,10 +3801,11 @@ function showPlayerError(msg, canRetry) {
   // ITS WATER (lib/watercolor.js track): resting as the drawing rests, dried
   // out (or as it stood at its wrap), worked out a frame's few ms at a time.
   // A Flip's pages carry their own (drawFlipFrame, pageWater), not page 1's under all.
-  timeline.water = data.playbackMode === 'flip' && (data.frames || []).length > 1 ? null : waterFor(strokes, timeline);
+  timeline.water = many ? null : waterFor(strokes, timeline);
   if (timeline.water) {
     water = timeline.water; layWater();
     const rest = () => {
+      if (paintIn && (timeline.water.played || timeline.water.laid())) paintIn();
       if (timeline.water.played) return;   // a replay or a seek drives it now (waterStep)
       const w = timeline.water, until = performance.now() + 12;
       const done = wrapPoints() ? w.reach(wrapPoints(), until) : w.end(until);

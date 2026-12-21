@@ -21,6 +21,11 @@ pictures it sends, and its clock goes no further than its paint.
           starts at); once the first picture is there, the brush never ahead
           of its paint, and the clock held while the paint was behind; the
           replay to its end, on the engine's own water worked out whole.
+          At rest, before Play: the drawing as it rests first, its picture
+          sent as it grows, before any of the replay's; the post's picture
+          goes only once the paint is there.
+  playnow Play pressed before the drawing at rest is whole: the replay's
+          paint comes first (the helper told), and the replay ends.
   nowork  The same with no Worker: the water on the page's own thread, the
           clock still held, the replay to its end on the same water.
   feed    The in-post player (/feed): one helper for the post that plays, the
@@ -163,12 +168,21 @@ def WATCH(noworker=False):
     the water after the hold and its answer, the frames the clock was held,
     and when a post's replay ended. With noworker, a browser with no Worker."""
     return r"""(() => {
-  const X = window.__WA = { made: 0, gone: 0, pics: [], asks: [], held: 0, ended: 0 };
+  const X = window.__WA = { made: 0, gone: 0, pics: [], asks: [], held: 0, ended: 0, rests: [], poster: [] };
+  // The link page's post picture: shown, or going; with the water layer's paint at that moment.
+  document.addEventListener('DOMContentLoaded', () => {
+    const box = document.getElementById('playerPoster'); if (!box) return;
+    const paint = () => { const c = document.querySelector('canvas.water-layer'); let n = 0;
+      if (c && c.width) { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 16) if (d[i]) n++; } return n; };
+    const log = () => X.poster.push([performance.now(), box.isConnected && !box.hidden && !box.classList.contains('gone'), paint()]);
+    log(); const mo = new MutationObserver(log); mo.observe(box, { attributes: true }); mo.observe(box.parentNode, { childList: true });
+  });
   const OW = window.Worker;
   if (%s) window.Worker = undefined;
   else if (OW) window.Worker = function (u) { X.made++; const w = new OW(u);
     w.addEventListener('message', (e) => { const d = e.data || {}; if (d.t === 'pic') X.pics.push([performance.now(), d.ms, d.gen, !!d.dry]);
-      if (d.t === 'page') X.pages = (X.pages || 0) + 1; });
+      if (d.t === 'page') X.pages = (X.pages || 0) + 1;
+      if (d.t === 'rest') X.rests.push([performance.now(), !!d.part]); });
     const t = w.terminate.bind(w); w.terminate = () => { X.gone++; t(); }; return w; };
   document.addEventListener('skribl:ended', () => { X.ended = performance.now(); });
   setInterval(() => { const W = window.SkriblWatercolor; if (!W || W.__wa) return; W.__wa = true; const fo = W.follow, ho = W.hold;
@@ -311,7 +325,7 @@ with sync_playwright() as pw:
         pg.close()
 
     sid = None
-    if part("link") or part("nowork") or part("feed") or part("pad"):
+    if part("link") or part("playnow") or part("nowork") or part("feed") or part("pad"):
         sid = post(ctx0, COLD["strokes"], COLD["groups"], "cold", "Wet sky")
         ink = [{"x": 120 + 40 * k, "y": 200 + 30 * (k % 3), "size": 6, "t": 40 * k, "color": "#7c5cff"} for k in range(12)]
         ink[0].update(start=True)
@@ -343,6 +357,12 @@ with sync_playwright() as pw:
         before = pg.evaluate("() => ({ made: window.__WA.made, pics: window.__WA.pics.filter(p => !p[3]).map(p => p[1]) })")
         spaced = [bq - aq for aq, bq in zip(before["pics"], before["pics"][1:])]
         check("one helper thread, started as the page has the drawing, before Play", before["made"] == 1, str(before["made"]))
+        rx = pg.evaluate("() => ({ rests: window.__WA.pics.length ? window.__WA.rests.filter(r => r[0] < window.__WA.pics[0][0]).length : window.__WA.rests.length, last: window.__WA.rests.filter(r => !r[1]).length, poster: window.__WA.poster })")
+        check("at rest, the drawing as it rests comes first, its picture as it grows (two or more on the way), before any of the replay's",
+              rx["rests"] >= 3 and rx["last"] == 1, json.dumps({k: rx[k] for k in ("rests", "last")}))
+        went = next((b for a, b in zip(rx["poster"], rx["poster"][1:]) if a[1] and not b[1]), None)
+        check("...and the post's picture goes only once the paint is there (the moment it starts to go, the water layer has paint)",
+              went is not None and went[2] > 1000, json.dumps(rx["poster"][:6]))
         check("...its pictures ahead before Play, a frame's place apart at the drawing's 16x (its head start at the speed it starts at)",
               len(before["pics"]) >= 5 and min(spaced) >= 1000 / 60 * 16 - 1,
               f"{len(before['pics'])} pictures, {round(max(before['pics'] or [0]))} ms of the replay ahead, spaced {round(min(spaced or [0]), 1)} ms")
@@ -354,6 +374,19 @@ with sync_playwright() as pw:
         end = pg.evaluate(f"() => ({PIC})(water)")
         check("...the replay comes to its end, on the engine's own water, pixel for pixel; one thread all along",
               ended and end == COLD["mine"] and x["made"] == 1, f"ended {ended}, {end} vs {COLD['mine']}, threads {x['made']}")
+        ctx.close()
+
+    # ------------------------------------------------------------------ playnow
+    if part("playnow") and sid:
+        print("\nPLAYNOW — the link page, Play pressed before the drawing at rest is whole")
+        ctx, pg = link_page(False)
+        until(pg, "() => window.__WA.rests.length > 0", 20)
+        ended = play_to_end(pg)
+        x = pg.evaluate("() => ({ rests: window.__WA.rests, pics: window.__WA.pics.map(p => p[0]) })")
+        whole = next((r[0] for r in x["rests"] if not r[1]), None)
+        check("Play pressed before the drawing at rest is whole: the replay's paint comes first, and the replay ends",
+              x["pics"] and (whole is None or x["pics"][0] < whole) and ended,
+              json.dumps({"first replay picture": x["pics"][0] if x["pics"] else None, "rest whole": whole, "ended": ended}))
         ctx.close()
 
     # ------------------------------------------------------------------ nowork

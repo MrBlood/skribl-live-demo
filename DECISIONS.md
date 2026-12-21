@@ -70468,3 +70468,49 @@ its own server, the unbroken tree beside them 7/7:
   after the last page, every page made again here).
 The feed's player and Flip's own Play ask the same `ahead`;
 verify_flipwater's players and play rows run through it.
+
+## After v331 -- A painting's link page shows its paint at rest again (a bug in #1440, found re-reading it; Dec 21 morning)
+
+FOUND re-reading X3 after it merged, before anyone met it: on a painting's
+link page at rest, before Play, the paper stood bare for 17 to 19 s (the
+mock's 94-second landscape, at 16x and at 1x), then the paint came all at
+once. Before #1440 it showed in under half a second and filled in as the
+water worked, a frame's 12 ms at a time on the page's own thread. The
+cause was #1440's: the helper worked out the replay's head start before the
+drawing at rest, and sent the resting picture only whole. And the post's
+picture goes when the ink is whole, which for a painting is at once (a
+water line lays no ink), so its fade went over bare paper. Render deploys
+main, so blooby.app had it from 6:30 AM.
+
+FIXED (#1442: lib/watercolor.js, the helper; app.js `paintIn`):
+- At rest the helper works out the drawing as it rests first, its picture
+  sent as it grows (every 200 ms of its work), then the replay's head
+  start; once Play is pressed it is told, and the replay's pictures come
+  first.
+- The post's picture goes once the paint's first picture is there as well
+  as the ink, never over bare paper (with no helper, the page's own thread
+  lays it at once, as before).
+
+MEASURED (the same landscape, read every 25 ms): the paint at 0.38 s, the
+post's picture going in that same moment, the paint filling in over twenty
+steps; before #1440, 0.33 s, the same moment.
+
+THE CHECK, verify_waterahead (three rows: at rest, the drawing as it rests
+first and as it grows; the post's picture going only over paint; Play
+pressed before the rest is whole, the replay's paint first), each break on
+its own server (`harness/tools/breaks.py`), the unbroken tree beside them,
+9/9 and 3/3:
+- the drawing at rest after the head start, as before the fix: the at-rest
+  row and the post's picture's;
+- the drawing at rest sent only whole: the at-rest row;
+- the post's picture not held for the paint: its row; and the helper
+  saying it has a picture before it has one: the same row;
+- the helper not told that Play was pressed: the Play-at-once row.
+
+THE BYTES: +348 B to the players' script (171,900: verify_player_isolation
+and verify_jsstrip together), trimmed first from +420 (a Flip's test said
+once for both its uses; the page's own thread's water given `laid()` in
+lib/watercolor.js).
+
+WHAT IT DOES TO FLIP: nothing new; a Flip's link page lays no single water
+(its pages carry their own), and its post picture goes as before.

@@ -1242,7 +1242,14 @@ with sync_playwright() as sp:
     #   first: the two holds folded into one function with the anchor's move
     #   passed in, the helper reading the speed as it starts in place of a
     #   call for it (+688 B before). 171,552 measured, as there.
-    BYTES_RATCHET, BYTES_TARGET = 171_552, 153_800
+    # RAISED again (Dec 21, the fix after X3: a painting's link page stood
+    #   blank at rest while its helper worked), +348 B, with verify_jsstrip's
+    #   line: the post's picture waits for the paint's first picture as well
+    #   as the ink (app.js paintIn), so it never goes over bare paper. Spent
+    #   first: a Flip's test said once for both its uses (`many`), the
+    #   tracks given laid() in lib/watercolor.js (+420 B before). 171,900
+    #   measured.
+    BYTES_RATCHET, BYTES_TARGET = 171_900, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:
