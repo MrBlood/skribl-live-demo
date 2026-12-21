@@ -1390,10 +1390,10 @@
          * worked through as the replay goes, and dried out at its end; on a
          * helper thread where there is one (helper, X3), from here on: a post
          * fetches its drawing as it starts to play. */
-        var WO = { w: Math.round(size.w), h: Math.round(size.h), paper: grainOf(payload, f0), rate: rate,
+        var WO = { w: Math.round(size.w), h: Math.round(size.h), paper: grainOf(payload, f0), rate: function () { return rate; },
                    ground: (f0.background && f0.background.color) || (payload.background || {}).color || '#ffffff' };
         timeline.water = global.SkriblWatercolor && global.SkriblWatercolor.has(f0.strokes || [])
-          ? (global.SkriblWatercolor.helper && global.SkriblWatercolor.helper(f0.strokes, WO, timeline)) || global.SkriblWatercolor.track(f0.strokes, WO) : null;
+          ? global.SkriblWatercolor.helper(f0.strokes, WO, timeline) || global.SkriblWatercolor.track(f0.strokes, WO) : null;
         /* WHERE A VIEWER STARTS: the author's pick, `playSpeed`. The same
          * rule as lib/replayline.js fromPost() -- 'fit' or 'auto' over a
          * minute of drawing lands the whole replay in about 30 seconds and
@@ -1410,7 +1410,6 @@
         if (!picked) choice = viewerStart(ps === 'fit' || (ps === 'auto' && dm > 60000) ? 'fit'
           : [0.25, 0.5, 1, 2, 4, 8, 16].indexOf(ps) >= 0 ? ps : 1, !!flipFrames);
         rate = choice === 'fit' ? Math.max(1, totalMs / 30000) : choice;
-        if (timeline.water && timeline.water.pace) timeline.water.pace(rate);
       }
 
       /* THE ARTIST'S PLAYS (above, `looping`): On a loop starts ⟲ pressed,
@@ -2114,7 +2113,7 @@
       if (songClk) { var t = songClk.at(lap + at) - lap; elapsed += t - at; at = t; }
       /* THE BRUSH WAITS FOR THE PAINT (lib/watercolor.js hold, X3), unless
        * the drawing's song keeps the clock. */
-      if (!led && timeline && timeline.water && global.SkriblWatercolor.hold) { var hw = global.SkriblWatercolor.hold(timeline, at, rate); if (hw < at) { t0 += (at - hw) / rate; at = hw; } }
+      if (!led && timeline && timeline.water) { var hw = global.SkriblWatercolor.hold(timeline, at, rate); if (hw < at) { t0 += (at - hw) / rate; at = hw; } }
       /* The marks this frame passed, up to the end of a pass; a pass that
        * comes round goes on from its start (its stretch's, for a forever
        * loop), as the playhead does. */

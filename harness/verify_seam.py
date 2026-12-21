@@ -519,9 +519,15 @@ if _marker in _appjs:
     # and the duration both ask it). PLAYER code in the player: the link
     # page's replay keeps the second too. Removed before asking: the helper
     # folded from four lines to two, its note above it, 1873 -> 1871.
+    #
+    # 1871 -> 1873 at X3, watercolor at 16x (the owner's "Yes to cal's
+    # picks", Dec 21), measured 1873: waterHold +2, the replay's clock held
+    # where the paint is, the anchor's move passed in. PLAYER code in the
+    # player: the link page's replay waits for its paint. Removed before
+    # asking: the two holds folded into one function, 1876 -> 1873.
     check("the player's reachable set has not ballooned",
-          _player_lines <= 1871,
-          f"{_player_lines} lines reachable against a ceiling of 1,871")
+          _player_lines <= 1873,
+          f"{_player_lines} lines reachable against a ceiling of 1,873")
     # THIS ASSERTION USED TO READ `_editor_lines > _player_lines`, under the
     # name "a split is still worth doing". It was a TODO wearing a test's
     # clothes: it could only pass while the work was OUTSTANDING, and it went

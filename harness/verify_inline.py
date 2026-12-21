@@ -2062,7 +2062,14 @@ with sync_playwright() as sp:
     #   set it on that player (loopSet). Spent first: a flag left undefined
     #   for false, the pick read as the boolean the server keeps (+101 B
     #   before). 96,299 B measured.
-    EMBED_RATCHET = 96_299
+    # RAISED (X3, watercolor at 16x: the owner's "Yes to cal's picks", Dec
+    #   21), +387 B: inlineplayer.js asks its drawing's water of a helper
+    #   thread (adopt, the speed read as the helper starts), holds its clock
+    #   where the paint is unless the drawing's song keeps it (frame, `led`),
+    #   and lets the helper go when the post settles. Spent first: a guard
+    #   the module makes needless, and the speed asked as the helper starts
+    #   in place of a call for it (+501 B before). 96,686 B measured.
+    EMBED_RATCHET = 96_686
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone

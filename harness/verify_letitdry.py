@@ -519,7 +519,7 @@ with sync_playwright() as pw:
         pg.evaluate("() => document.getElementById('recordBtn').click()")
         pg.wait_for_timeout(900)
         pg.evaluate("""() => { setPreviewSpeed(1); window.__w1 = []; const k = strokes.findIndex(q => q.wc && q.wc.do === 'done');
-          const tick = () => { if (playing && playTimeline && playTimeline.water) { const w = playTimeline.water.water;
+          const tick = () => { if (playing && playTimeline && playTimeline.water) { const w = playTimeline.water.water || playTimeline.water;
             window.__w1.push([performance.now(), (performance.now() - playStart) * replayRate, w.level(), w.busy(), w.moving()]); }
             if (!window.__w1done) requestAnimationFrame(tick); };
           window.__w1k = k; requestAnimationFrame(tick); document.getElementById('playBtn').click(); }""")

@@ -1234,7 +1234,15 @@ with sync_playwright() as sp:
     #   reads the pick for the editors, as it reads the speed. Spent first:
     #   the Loop button's two writes became one function, its state written
     #   as the boolean it is (+153 B before). 171,051 measured, as there.
-    BYTES_RATCHET, BYTES_TARGET = 171_051, 153_800
+    # RAISED (X3, watercolor at 16x: the owner's "Yes to cal's picks", Dec
+    #   21), with verify_jsstrip's line, +501 B -- app.js asks a replay's
+    #   water of a helper thread (waterFor, given the replay's timeline) and
+    #   holds the replay's clock where the paint is (waterHold: the link
+    #   page's and the Pad's Play's), unless a song keeps the clock. Spent
+    #   first: the two holds folded into one function with the anchor's move
+    #   passed in, the helper reading the speed as it starts in place of a
+    #   call for it (+688 B before). 171,552 measured, as there.
+    BYTES_RATCHET, BYTES_TARGET = 171_552, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:

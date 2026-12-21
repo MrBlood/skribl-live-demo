@@ -103,12 +103,13 @@ function drawWater() { if (window.SkriblWatercolor) SkriblWatercolor.paint(canva
 // Given the replay's timeline, on a helper thread where there is one (X3:
 // lib/watercolor.js helper); a file's (no timeline) stays on this one, exact.
 function waterFor(list, tl) {
-  const W = window.SkriblWatercolor, lg = getCanvasLogicalSize(), o = { w: Math.round(lg.width), h: Math.round(lg.height), paper: bgGrain || '', ground: bgColor, rate: replayRate };
-  return W && W.has(list) ? (tl && W.helper && W.helper(list, o, tl)) || W.track(list, o) : null;
+  const W = window.SkriblWatercolor, lg = getCanvasLogicalSize(), o = { w: Math.round(lg.width), h: Math.round(lg.height), paper: bgGrain || '', ground: bgColor, rate: () => replayRate };
+  return W && W.has(list) ? (tl && W.helper(list, o, tl)) || W.track(list, o) : null;
 }
-// THE BRUSH WAITS FOR THE PAINT (X3, the owner's yes, Dec 21): how far a
-// replay's clock may go this frame; a song keeping the clock never waits.
-function waterHold(tl, ms) { return tl.water && SkriblWatercolor.hold ? SkriblWatercolor.hold(tl, ms, replayRate) : ms; }
+// THE BRUSH WAITS FOR THE PAINT (X3, the owner's yes, Dec 21): as far as a
+// replay's clock may go this frame, its anchor moved on by what it waits
+// (`on`); a replay whose song keeps the clock does not ask.
+function waterHold(tl, ms, on) { const h = SkriblWatercolor.hold(tl, ms, replayRate); if (h < ms) on((ms - h) / replayRate); return h; }
 function waterStep(tl, i, ms) { if (tl.water) { SkriblWatercolor.follow(tl, i, ms); drawWater(); } }
 // After a replay's last point the water dries out; true once dry.
 // A Flip's page's water in this player (lib/watercolor.js pageWater, pageDraws): its size, paper and ground.
@@ -1999,7 +2000,7 @@ function stopPlayback() {
   // synchronous, flicker-free redraw.)
   if (strokes.length) clearAndRestore(() => paintStrokesStatic(strokes));
   // The Pad's own water again, as it stands (editor_draw.js), or none.
-  if (water && water.seek) { if (water.sleep) water.sleep(); water = window._skriblPadWater ? window._skriblPadWater() : null; layWater(); }
+  if (water && water.seek) { water.sleep && water.sleep(); water = window._skriblPadWater ? window._skriblPadWater() : null; layWater(); }
   updateDrawingTimeLabels();   // restore the duration badge to the total length
 }
 
@@ -2190,8 +2191,7 @@ function editorReplayFrame() {
   // along the drawing's own timeline. The badge and the scrub bar therefore keep
   // reading in the drawing's time, which is what the author is judging.
   let elapsed = (performance.now() - playStart) * replayRate;
-  const held = audioEl && musicEnabled ? elapsed : waterHold(playTimeline, elapsed);
-  if (held < elapsed) { playStart += (elapsed - held) / replayRate; elapsed = held; }
+  if (playTimeline.water && !(audioEl && musicEnabled)) elapsed = waterHold(playTimeline, elapsed, d => playStart += d);
   if (durationBadge && !durationBadge.hidden) {
     // Written when its second changes, not every frame: each write is a
     // mutation the header's fit (initBrandFit) answers with a layout.
@@ -4450,10 +4450,7 @@ function showPlayerError(msg, canRetry) {
       rafId = requestAnimationFrame(frame);
       return;
     }
-    if (timeline.water && !(paSource && musicRate() === replayRate)) {
-      const held = waterHold(timeline, elapsed);
-      if (held < elapsed) { segStart += (elapsed - held) / replayRate; elapsed = held; }
-    }
+    if (timeline.water && !(paSource && musicRate() === replayRate)) elapsed = waterHold(timeline, elapsed, d => segStart += d);
     // The copies a later scrub starts from are taken as playback passes them.
     idx = replayStep(seekCache, timeline, idx, elapsed, strokeComp);
     setProgress(totalMs ? elapsed / totalMs : 1);
@@ -4741,7 +4738,6 @@ function showPlayerError(msg, canRetry) {
      is also what picks up the new playbackRate. */
   const _drawn = isFlip ? 0 : SkriblReplayLine.drawnMs(strokes);
   setReplayRate(isFlip ? 1 : SkriblReplayLine.fromPost(authorSpeed, _drawn), totalMs);
-  if (timeline.water && timeline.water.pace) timeline.water.pace(replayRate);   // its helper's head start, at the speed it starts at
   SkriblReplayLine.attach(document.getElementById('playerLine'), {
     choice: () => replayChoice, playMs: () => totalMs, drawnMs: () => _drawn, madeMs: () => madeOverMs, fit: !isFlip,
     song: () => !!post.hasAudio, songPick: () => songPick,

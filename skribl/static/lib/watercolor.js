@@ -1120,14 +1120,15 @@
    *   var tr = SkriblWatercolor.helper(strokes, { w, h, paper, ground, rate }, timeline)
    *
    * with the replay's timeline (its entries' `i` and `playT`, as follow reads
-   * them); null where no helper is to be had (no Worker, no water, this file
-   * not loaded by a script of its own), and the player keeps track()'s. It
-   * answers where the players ask a track (follow, finish, hold, draw, ended,
-   * at; reach and end for the drawing at rest), and:
+   * them), and `rate` a function answering the player's speed; null where no
+   * helper is to be had (no Worker, no water, this file not loaded by a
+   * script of its own), and the player keeps track()'s. Its thread starts at
+   * the first ask, at the speed asked then (a link page's at rest comes the
+   * frame after it knows the author's pick: its head start, at that speed).
+   * It answers where the players ask a track (follow, finish, hold, draw,
+   * ended, at; reach and end for the drawing at rest), and:
    *   tr.sleep()   its thread goes (a feed's post settled, the Pad's Play
    *                stopped); asked again, it starts again where it is asked.
-   *   tr.pace(r)   the speed the player starts at, once it knows it (the
-   *                author's pick): the pictures ahead start again at it.
    *
    * THE PICTURES: the water worked out along the replay's own clock, a
    * picture (the layer's pixels, a pixel a cell, as draw lays them) at each
@@ -1152,11 +1153,12 @@
     var cx = cv.getContext('2d'), plan = [], q;
     for (q = 0; q < tl.length; q++) plan.push([tl[q].i | 0, tl[q].playT]);
     var wk = null, fall = null, ftl = null, gen = 0, pics = [], px = null, fresh = false, k = 0, newest = -1, cur = {},
-        endIn = false, endShown = false, last = 0, rate = opts.rate || 1, rest = null, restDone = false, restAsked = -2;
+        endIn = false, endShown = false, last = 0, rate = 1, rest = null, restDone = false, restAsked = -2;
     function step() { return Math.max(1, 1000 / 60 * rate); }
     function post(m, t) { if (wk) try { wk.postMessage(m, t || []); } catch (e) { takeOver(); } }
     function start() {
       if (wk || fall) return;
+      if (typeof opts.rate === 'function') rate = opts.rate() || 1;
       try { wk = new global.Worker(SRC); } catch (e) { wk = null; takeOver(); return; }
       wk.onmessage = got;
       wk.onerror = function (e) { if (e && e.preventDefault) e.preventDefault(); takeOver(); };
@@ -1254,11 +1256,8 @@
       if (!restDone) restAsked = -2;
     }
     var me = {
-      helper: true, has: true, played: false, water: null,
+      helper: true, has: true, played: false, water: null, size: { w: o.w, h: o.h, cols: cols, rows: rows },
       want: want, room: room, finish: finish, draw: draw, sleep: sleep,
-      // The speed a player starts at, known once it has the drawing: before
-      // Play the pictures start again a frame apart at it (its head start).
-      pace: function (r) { if (!r || r === rate || fall) return; rate = r; post({ t: 'rate', r: r }); if (!me.played) seekTo(last); },
       ended: function () { return fall ? fall.ended() : me.played ? endShown : restDone; },
       at: function () { return fall ? fall.at() : k; },
       // The water of the picture laid, as its engine says it (the level the
@@ -1271,7 +1270,6 @@
       toward: function () { return true; }, seek: function () {}, reset: function () {},
       saved: function () { return 0; }
     };
-    start();
     return me;
   }
 
