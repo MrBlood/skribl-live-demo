@@ -1082,7 +1082,14 @@ def register(bp):
         code, inv = make_invite(sess, "join", created_by_id=person.id)
         made_id = inv.id
         sess.commit()
-        if member_invites(sess, person)["held"] > MEMBER_INVITES:
+        held = member_invites(sess, person)["held"]
+        # AND THE COUNT'S READ ENDS BEFORE THE TAKING BACK (main after #1431,
+        # Dec 20): two made at the same instant that both count past three
+        # both take theirs back, and a take-back in the count's own
+        # transaction waited on the other's, so SQLite failed one at once,
+        # the resting page. Each now on its own, as security.over has it.
+        sess.commit()
+        if held > MEMBER_INVITES:
             sess.execute(sa.delete(Invite).where(Invite.id == made_id))
             sess.commit()
             return redirect(url_for("social.you", note="twice"), 303)
