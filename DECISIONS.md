@@ -70128,3 +70128,32 @@ LEARNED, FOR THE NEXT SESSION:
   missing control a red row (verify_plays' first round).
 - A POST'S REQUEST BODY IS GZIPPED (lib/posted.js): read it with
   `request.post_data_buffer` and gunzip, never `post_data`.
+
+## After v331 -- The water keeps its deadline between points (a bug found measuring X3, Dec 20 evening)
+
+FOUND measuring X3 (watercolor keeping up at 16x, FUTURE.md 6ay, 22): a
+replay's frame asks the water for its few ms (`follow`, 8 ms), and the water
+asked its deadline only after a step. A point a step or less after the one
+before is laid in one step and answers "done", so a frame behind on its
+water ran on through a whole line of points: on a long painting's wet sky,
+150 to 330 ms at 8x and 16x (the replay frozen), 22 to 34 ms at 1x. Every
+player has it, and Flip's pages worked out ahead (`warm`, `pageDraws`: the
+same `reach`).
+
+FIXED (`lib/watercolor.js` track's reach): the deadline is asked after each
+point laid too. Steps are steps: the water is the same however the asks are
+dealt. A frame now keeps to its few ms (the worst at 16x, 37 ms: a wet sky's
+one step), so a fast replay behind on its water stays smooth, and trails
+more for it: up to 6.8 s at 16x on X3's test painting, from 5.3 s with the
+freezes. Keeping up is X3's own question, mocked
+(https://claude.ai/artifact/FWCpbqLkBRTpsM4bEsGmGu).
+
+CHECKS: verify_watercolor ENGINE 8, two rows: a water line of 61 points 30
+ms apart, asked past its deadline, lays one point an ask (main's code laid
+61 of 61 in its first ask: red, in a worktree on a server of its own), and
+the water laid a point an ask is the water asked whole. A wrong fix that
+skips a point past its deadline: both rows red.
+
+WHAT IT DOES TO FLIP: shared, the same module: Flip's pages worked out
+ahead, and a page that draws itself, keep to their few ms a frame the same
+way.

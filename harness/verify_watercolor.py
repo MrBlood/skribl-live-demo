@@ -11,7 +11,10 @@ it again from the drawing's points, so the replay is the painting.
           shown red three ways (points at their own times, not the water's
           earliest; Done only setting the paint; points 7 ms off); an hour
           of dry paper skipped is the hour stepped; undo's kept water puts
-          the paper back; a take's drying leaves the clock where it was.
+          the paper back; a take's drying leaves the clock where it was; a
+          frame's deadline is kept between points, not only inside a step
+          (a frame behind ran on through a whole line, Dec 20), and the
+          water laid a point an ask is the water asked whole.
   source  The water's own path uses no sine, cosine, tangent, hypot or random
           (approximated differently by each browser's engine): only the
           colours, which never feed back, use pow, log and exp.
@@ -180,6 +183,19 @@ ENGINE = r"""() => {
   check('SkriblWatercolor.has finds a water line only at a line\'s first point', W.has(P1.strokes) && !W.has([{ start: true }, { pen: 'water' }]) && W.has([{ pen: 'water' }]));
   // 7. the paints are the server's
   check('the paints are the fourteen the server knows (validation.py WATER_PAINTS), each with its own words', W.PAINTS.length === 14 && W.PAINTS.every(p => p.say && p.name), W.PAINTS.map(p => p.id).join(','));
+  // 8. THE DEADLINE BETWEEN POINTS (Dec 20): a line whose points are a step or less apart, each laid in
+  //    one step of water, done in time; a frame's ask past its deadline lays one, not the whole line (a
+  //    frame behind on its water ran on through a wet sky's line for a third of a second at 16x)
+  const fine = Array.from({ length: 61 }, (_, i) => Object.assign({ x: 30 + 5 * i, y: 80 + (i % 4), size: 36, t: 30 * i, color: 'rgba(79, 163, 214, 0.55)' }, i ? {} : { start: true, pen: 'water', wc: WET }));
+  const D = W.track(fine, OPTS);
+  D.reach(fine.length, performance.now() - 1);
+  const laid = D.at();
+  let asks = 1;
+  while (!D.reach(fine.length, performance.now() - 1) && asks < 1e5) asks++;
+  check('a frame\'s deadline is kept between points too: past it, one ask lays one point of a line, not the whole line (each point its one step of water, each step done in time), and asked again it goes on to the end',
+        laid <= 2 && D.at() === fine.length && asks >= fine.length - 2, laid + ' of ' + fine.length + ' points laid by the first ask; ' + asks + ' asks in all');
+  for (let g = 0; g < 1e5 && !D.end(); g++);
+  check('...and the water it paints, a point an ask, is the water asked whole', print(D.water) === print(replay(fine).water), print(D.water));
   return { results: R, paints: W.PAINTS.map(p => p.id), tins: W.PALETTES.map(t => t.id + ':' + t.paints.join('+')) };
 }"""
 PRINT = """(wc) => { const s = wc.snapshot(); let h = 2166136261 >>> 0;

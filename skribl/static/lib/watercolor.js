@@ -797,6 +797,12 @@
         if (phase === 3) { if (!wc.settle(until)) return false; }
         if (f & LAST) wc.lift();
         next++; phase = 0;
+        // THE DEADLINE BETWEEN POINTS TOO (Dec 20): a point a step or less
+        // after the one before is laid in one step, and a step asks its
+        // deadline only after it, so a frame behind on its water ran on
+        // through a whole line of points (a third of a second, a wet sky at
+        // 16x). Past it, it stops here, a point laid: it is asked again.
+        if (until && next < k && global.performance && global.performance.now() > until) return false;
       }
       return true;
     }
