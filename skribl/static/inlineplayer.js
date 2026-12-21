@@ -1007,7 +1007,7 @@
      * pressed (adopt), and the viewer can still stop it. Once anybody has
      * set it on this player (the viewer's ⟲, a page's own control, a host
      * that plays a card once), that stands over the payload's. */
-    var looping = false, loopSet = false;
+    var looping = false, loopSet;
 
     var me = {
       el: el,
@@ -1411,7 +1411,7 @@
 
       /* THE ARTIST'S PLAYS (above, `looping`): On a loop starts ⟲ pressed,
        * unless somebody has already said otherwise here. */
-      if (!loopSet) { looping = payload.playLoop === true; applyLoop(); }
+      if (!loopSet) looping = !!payload.playLoop, applyLoop();
       if (durText) durText.textContent = fmt(totalMs);
       if (durEl) durEl.hidden = false;
       if (lineUI) {

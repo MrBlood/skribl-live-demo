@@ -2056,7 +2056,13 @@ with sync_playwright() as sp:
     #   claim of the iPhone's audio session when sound starts on. Spent
     #   first: its comments, which the served file does not carry (-19 B of
     #   the code they sat in). 96,217 B measured.
-    EMBED_RATCHET = 96_217
+    # RAISED (Plays, once or on a loop: the owner's "All yes", Dec 20), +82 B:
+    #   inlineplayer.js starts a drawing its artist put on a loop with its
+    #   loop pressed (adopt reads `playLoop`), unless a page or the viewer has
+    #   set it on that player (loopSet). Spent first: a flag left undefined
+    #   for false, the pick read as the boolean the server keeps (+101 B
+    #   before). 96,299 B measured.
+    EMBED_RATCHET = 96_299
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone
