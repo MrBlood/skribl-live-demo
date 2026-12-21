@@ -234,6 +234,24 @@ computer too.
       keeps playing until you swipe on. A Flip the same, from its first page
       (#1431).
 
+## Watercolor at 16x (Dec 21)
+
+In the Home Screen app. Safari's helper threads are not tested here (no
+WebKit on Cal's box).
+
+- [ ] In the Pad, paint for a minute with Watercolor: Wet paper, a few wide
+      wet sweeps across the sheet, Let it dry, more on top. Play at 16x →
+      the paint stays with the brush, never an empty sheet with the bar
+      running on; in the wet parts the bar slows instead. Stop part way,
+      Play again → it starts clean from the first stroke.
+- [ ] Post it at 16x → open its link → look at it a few seconds, then Play
+      → it plays closer to 16x than with Play pressed at once, and ends on
+      the drawing as posted. On Home, play it, then play another post → the
+      painting goes back to rest.
+- [ ] If a painting's replay ever stops and never ends, or its paint shows
+      ahead of or behind the brush: say which page and which speed, and
+      whether a song plays with it.
+
 ## Blooby on the Home Screen
 
 Open Blooby from its Home Screen icon for these.

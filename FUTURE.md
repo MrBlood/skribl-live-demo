@@ -2859,13 +2859,15 @@ painted line's new colour"). Next:
   before the pages turn (`SkriblWatercolor.warm`), about 160ms a painted
   page on Cal's box. A post could carry its pages' pictures (a format
   change, the owner's call) if the wait shows on a phone.
-- STEP 3, THE FAST REPLAYS AND AN EXAMPLE. 8x and 16x keeping up: they play
-  now, the water worked out a frame's few ms at a time, so on a big or a
-  long painting it can trail the ink and catch up. And a watercolor example
-  to watch in the drawer, drawn through the real Pad to the replay's bar.
-  Measured and mocked Dec 20 (6ay, 22): a long wet painting's water is more
-  work than a 16x replay's length on this box, so the choice is what a
-  viewer sees when a phone cannot keep up.
+- STEP 3, THE FAST REPLAYS AND AN EXAMPLE. 8x and 16x keeping up: BUILT
+  Dec 21 for the Pad's Play, the link page and the feed's player
+  (DECISIONS.md, "Watercolor at 16x, built"; the owner's "Yes to cal's
+  picks" to the mock's B): a long wet painting's water is more work than a
+  16x replay is long, so a helper thread works the paint out from the
+  moment the drawing is open, and the brush waits for its paint. Next, a
+  painted Flip's pages through the same helper (they are worked out ahead
+  on the screen's own thread today). And a watercolor example to watch in
+  the drawer, drawn through the real Pad to the replay's bar.
 - WITH STEP 3, A LONG PAINTING KEPT PACKED. Past 20,000 points the editors
   keep their autosave packed (lib/pointpack.js), and a water line is not
   packable yet: pack() refuses what it cannot describe, by design, so a
@@ -2973,11 +2975,13 @@ which the code and the suites cite.
 
 2. Pad first: watching a drawing come alive.
 22. X3 Watercolor, step 3: 8x and 16x keeping up, an example to watch, a
-    long painting kept packed (6ax). KEEPING UP MEASURED AND MOCKED Dec 20
-    (https://claude.ai/artifact/FWCpbqLkBRTpsM4bEsGmGu; DECISIONS.md,
-    "Watercolor at 16x, measured and mocked"): Cal's pick B, a helper thread
-    working the paint out from when the drawing opens, and the brush waiting
-    for the paint when it must. Two questions wait for the owner.
+    long painting kept packed (6ax). KEEPING UP BUILT Dec 21 (DECISIONS.md,
+    "Watercolor at 16x, built"; the owner's "Yes to cal's picks" to
+    https://claude.ai/artifact/FWCpbqLkBRTpsM4bEsGmGu): a helper thread
+    works the paint out from when the drawing opens, and the brush waits
+    for its paint, in the Pad's Play, the link page and the feed's player.
+    Next: a painted Flip's pages through the helper; then the example to
+    watch, and a long painting kept packed.
 23. N3 A moving glimpse when a drawing's link is shared.
 24. X5 Draw along with anyone (6am, idea 6).
 41. Save to Photos (the owner, Dec 20: "Where is it exporting the .png
