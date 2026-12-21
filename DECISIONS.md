@@ -70005,3 +70005,126 @@ Pad; Flip's Undo forgetting.
 
 NOT TESTED HERE: a real iPhone (no WebKit); BloobToob swiped by a finger
 with a loop playing; the words in Segoe UI or SF. On the device checklist.
+
+## After v331 -- Handoff, Dec 20 evening: signed-in devices, Back to your Studio, Save to Photos, Loop as your pick; main's run after Loop to read first
+
+The session (dec20) began Dec 20 about 11:55 AM (Mountain Time) with the
+session starter, after the midday handoff (#1422, 11:37 AM). The owner, about 5:00 PM: "Finish everything your working
+on, then tidy up and get us ready for a new session after we are clean and
+done here". Not sealed since v331, and that is fine.
+
+MERGED (each with its own entry above; Mountain Time):
+- #1424 (1:33 PM): your signed-in devices (N7, 6ay 20).
+- #1425 (3:33 PM): Back to your Studio (6ay 40).
+- #1427 (4:03 PM): Save to Photos (6ay 41).
+- #1428 (4:38 PM): Back to your Studio's sheet says what goes, whole.
+- #1430 (5:02 PM): main red after #1425, the feed's name typed as a
+  fallback, fixed.
+- #1431 (6:27 PM): Plays, once or on a loop (6ay 42).
+- This entry's pull request: the tidy and the handoff.
+
+MAIN: after #1424 (c2da276) every job green (finished 3:43 PM). After #1425
+(7c709f6): verify_brand red in SQLite 1/8 and PostgreSQL 1/8 (the feed's
+name typed in Back to your Studio's sheet: Cal's, fixed in #1430), and
+verify_sheetstill on PostgreSQL 6/8 (the intermittent glide). After #1427:
+cancelled by #1428's. After #1428 (6a3da07): only verify_brand, the same,
+every other job green (finished 5:37 PM). After #1430 (8e4e96e), read about
+6:40 PM: verify_brand green; SQLite 6/8 red with verify_sheetstill (27/28,
+"Pad, a phone: what each choice shows ... glides") and verify_socialprofile
+(117/118, the flourish read on every frame), both measuring suites that
+went red the same way under CI's load earlier today and green on their
+re-runs (after #1422 and #1424); not re-run here, because the run after
+#1431 runs both again. After #1431 (d0bee31, Loop): RUNNING at the time of
+writing, NOT READ. Main's watch opened #1429 ("main is red at 7c709f6"); it
+closes itself on a green run. This entry's merge starts one more after
+#1431's: docs only.
+
+OPEN: this entry's pull request, nothing else. No server of the session's,
+no worktree, no stash. The hourly check-in is deleted once the owner is
+told. Two older sessions' check-ins (Dec 10, Dec 12) sit disabled on the
+account: not this session's, left as they are.
+
+THE OWNER'S WORDS THIS SESSION are in the entries above: N7's "Yes to all";
+of their Kind Kitten, "How do I make it so people can't see this post on
+home or bloobtoob", "Pick what?", "Move it back as a draft", "Yes for kind
+kitten question"; "I forgot to turn loop on and edit doesn't let me. Should
+it?", "What are the loop choices", "All yes"; "Where is it exporting the
+.png to?", "yes, put save to photos on the list. Mock that", "All yes";
+"What happens to reposts of a release that is called back to drafts", "Yes,
+change the sheet's wording". Asked and answered in the chat, not decided:
+"What's next", "What is next on the list", and "List all the ideas we've
+talked about doing. Order in size of work required from least to most"
+(answered from FUTURE.md; the order of work stays 6ay's, by what matters).
+
+THE OWNER'S CALLS ON FILE:
+- THE ORDER (FUTURE.md 6ay): 20 (N7), 40, 41 and 42 BUILT. Next is 21, X2,
+  friends invited (no code), once the owner's device check is done (Y2,
+  docs/DEVICE-CHECKLIST.md, now with today's four); then 22, X3 watercolor
+  step 3.
+- X3, MEASURED HERE AND PAUSED (no code yet): a long painting (3,024 water
+  steps), each step's work on this box: cold paper 0.74 ms, hemp 1.79 ms.
+  With half of each 60 Hz frame for the water, cold paper keeps about 650
+  steps a second (8x needs 240, 16x 480: it keeps up), hemp about 270 (it
+  keeps up at 8x and trails at 16x). The step already works only inside the
+  water's active box. The way to make 16x keep up on hemp is undecided:
+  work it out ahead in a worker, give the water more of each frame while it
+  plays fast, or tiles. Mock or measure before choosing; a phone is slower
+  than this box.
+- THE OWNER'S OWN STEPS (as before): the effort variable; Y2, the device
+  check; P1, backups in a second place (money: only on the owner's yes);
+  Y5, GitHub's About line; Y6, GitHub's old branches; X4's switch once 32 is
+  built.
+- A SMALL FIX ON FILE (as before): Skribl's static files set the
+  `skribl_csrf` cookie on an answer to a request without one; a file should
+  set none.
+
+THE NEXT SESSION'S FIRST JOB: read main's runs after #1431 (Loop) and
+after this entry's merge, every job; a red in a measuring suite runs again
+(rerun-failed-jobs) before it is believed, and #1429 closes on a green. Then ask the owner about 21 (X2, the friends: no code) and, if
+they want code next, 22 (X3): its measure is above.
+
+STALENESS, CHECKED (Dec 20, by docs/TIDY.md):
+- START-HERE: the playSpeed row says Plays (`playLoop`, verify_plays);
+  "Known-open" and the opening block point at live sources, unchanged.
+- FUTURE.md 6ay: 20, 40, 41 and 42 BUILT, each with its entry. 21 (X2) is
+  next, then 22 (X3, measured, above).
+- WORKING-AGREEMENTS: one rule added (a name in the site's words runs
+  verify_brand). MISSION.md: 207 quotes, unchanged (nothing said today was
+  about the mission).
+- docs/DEVICE-CHECKLIST.md: today's four (signed-in devices, Back to your
+  Studio, Save to Photos, Plays).
+- docs/NEXT-SESSION.md points at this entry. docs/COLOR-TOKENS.md made
+  again (`coloraudit.py --emit`): styles.css's stamp only, no colour.
+- The dead-class scan: 764 classes, none dead. `verify_docs` 164/164.
+- Outside the tree: no server of the session's running; its temporary
+  databases, suite folders, logs and `__pycache__` cleared (/tmp 878 to
+  269 MB). The calibration worktrees went with their runs (`git worktree
+  list` shows one).
+
+LEARNED, FOR THE NEXT SESSION:
+- A NAME IN THE SITE'S WORDS RUNS verify_brand (#1430; now in
+  WORKING-AGREEMENTS): a fallback nobody should see is still a name typed.
+- A NEW ROW IN THE POST SHEET MOVES THREE WINDOWS: the desk's preview
+  reserve (styles.css `:has(.post-speed)`, the Pad's; verify_sheetfit at
+  1280x800), verify_sheetstill's BARS (the sheet just fitting at rest), and
+  verify_socialart's desk for the switch's glide (DESK_TALL, the sheet
+  shorter than its room). Each one's premise is a sheet of a given height:
+  measure the new height in Inter and in CI's DejaVu Sans, then move the
+  window, never the claim.
+- THE PLAYERS HAVE THREE BUDGETS, AND THE PR'S SMOKE HOLDS A FOURTH: the
+  link page's JS bytes (verify_player_isolation and verify_jsstrip
+  together), the in-post player's (verify_inline's EMBED_RATCHET), and
+  verify_seam's count of every line (comments too) of the app.js functions
+  the player can reach (1,871). Trim first, then raise with a note where
+  each says what it pays for.
+- THE BRANCH AFTER A SQUASH MERGE: `git reset --soft origin/main` keeps the
+  uncommitted work when the trees are the same; the remote branch then
+  holds only merged work, and `--force-with-lease=<branch>:<its sha>` is the
+  push.
+- CALIBRATION IN WORKTREES: `git worktree add --detach <dir> HEAD`, the
+  break applied there, `harness/bootstrap.sh /tmp/skribl-venv <port>` from
+  that copy, the suite run from its harness with SKRIBL_BASE, three at a
+  time. A suite that crashes on a broken part is not yet red: make a
+  missing control a red row (verify_plays' first round).
+- A POST'S REQUEST BODY IS GZIPPED (lib/posted.js): read it with
+  `request.post_data_buffer` and gunzip, never `post_data`.
