@@ -325,7 +325,7 @@ with sync_playwright() as pw:
         pg.close()
 
     sid = None
-    if part("link") or part("nowork") or part("feed") or part("pad"):
+    if part("link") or part("playnow") or part("nowork") or part("feed") or part("pad"):
         sid = post(ctx0, COLD["strokes"], COLD["groups"], "cold", "Wet sky")
         ink = [{"x": 120 + 40 * k, "y": 200 + 30 * (k % 3), "size": 6, "t": 40 * k, "color": "#7c5cff"} for k in range(12)]
         ink[0].update(start=True)
