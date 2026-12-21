@@ -1435,6 +1435,10 @@ with sync_playwright() as p:
             # because Blooby's post holding it has to follow it to its new id, and only Blooby writes that.
             post6 = make_post(kit, "Mine, in a post.", seed=73)
             held6 = post_row(post6)["skribl"]
+            # Skribl's token as a person's browser holds it: from one of Skribl's pages. The client below
+            # sends the browser's cookies as they stand, and until #1435 a Skribl file the site's pages
+            # load had set one in passing; a file sets none now (DECISIONS.md, "Skribl's files set no cookie").
+            kit.pg.goto(BASE + "/skribl-pad")
             ck = kit.client()
             ck.get("/skribl-pad")
             m6 = re.search(r'SKRIBL_CSRF_TOKEN = "([^"]+)"', ck._req("GET", "/skribl-pad")[1] or "")
