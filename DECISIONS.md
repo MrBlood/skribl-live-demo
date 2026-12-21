@@ -70236,3 +70236,69 @@ says so plainly (`twice`), as the code's note always said.
 SHOWN BOTH WAYS, the race widened in a worktree (a pause between the count
 and the taking back, calibration only): main's code [303, 503], three held,
 red, as on CI; the fix [303, 303], two held, green.
+
+## After v331 -- Watercolor at 16x, measured and mocked (X3, FUTURE.md 6ay, 22; Dec 20 evening)
+
+The owner, at the session's start (the session called dec21, begun Dec 20
+about 8:05 PM, Mountain Time): "22 is X3, watercolor keeping up at 16x: the
+Handoff has the Dec 20 measure (hemp paper falls behind at 16x). Measure or
+mock the ways to fix it, recommend one, and wait for my yes."
+
+MEASURED HERE (a 2.3 GHz server core, Chromium): a 94-second landscape made
+by the Pad's own rules (the suite's pad(): each point at the water's
+earliest), on the 4:3 canvas (204 x 153 cells): a wet-in-wet sky over Wet
+paper, a glow dropped in, hills with a tilt, a tree of 34 dabs, a path,
+clear water, dry-brush darks and white highlights, three Let it dry and a
+Done. 3,508 points, about 4,550 steps of water (1,700 of them drying).
+Played with Tight pauses (the default): 64 s at 1x, 8 s at 8x, 4 s at 16x.
+Replayed in a real frame loop, the water followed as every player follows it.
+
+DEC 20'S NOTE WAS TOO KIND. It counted 30 steps a second of drawing (480 a
+second at 16x) at 1.8 ms each. But a replay keeps 50 ms of each pause while
+the water dries through all of it, and a Let it dry or a Done dries more
+again: this painting needs about 1,140 steps a second at 16x, and its wet
+sky (the whole sheet wet) costs about 11 ms a step. The whole painting is
+about 7 s of water work on this box against a 4 s replay. Cold press falls
+behind too, not just hemp.
+
+AT 16x (the paint's worst lag behind the brush; when the painting is whole):
+- Now: 5.3 s behind, whole at 8.9 s, frames frozen up to 330 ms (a bug,
+  fixed in #1433: the water's deadline between points).
+- The freeze fixed alone: 6.8 s behind, whole at 10.4 s, smooth.
+- More of each frame (13 ms, not 8): 5.7 s behind, half the frames late.
+- A cheaper step, the same water: tried (two passes' sweeps folded into
+  others, a closure taken out); the same water on all seven papers, cell
+  for cell, and no faster (1.0 to 1.1x). Much faster would be WebAssembly,
+  a project of its own.
+- A, a helper (a Web Worker) working the water out on its own thread, the
+  speed kept: 3.6 s behind, whole at 6.9 s, no frame late; with Play pressed
+  after a 1 s look at the drawing, 2.6 s; after 3 s, 0.7 s and on time.
+- B, the helper, and the brush waits for the paint: never more than 0.3 s
+  apart (a Let it dry's drying); the 4 s replay takes 7.6 s (about 8x), or
+  4.6 s after a 3 s look. At 8x: 10.4 s for 8, in step after a 3 s look.
+- A phone half as fast (simulated, the helper's every step twice as long;
+  not a real phone): A 12.6 s behind (10.4 after a look); B takes 14 s.
+
+THE MOCK (https://claude.ai/artifact/FWCpbqLkBRTpsM4bEsGmGu): four films of
+the painting at 16x side by side (now; A; B; B after a 3 s look), a ring
+where the brush is (a water line lays no ink: its paint is the line), the
+bars of the numbers above. Every word on it 5.3:1 or more, light and dark,
+phone and desk.
+
+CAL'S PICK, B: in a watercolor replay the paint is the line, so a brush
+ahead of its paint is an empty sheet and a bar already finished (the films'
+first row); slower but in step is still the performance, and the slow parts
+are the wet ones, the blooms. WHAT IT DOES TO FLIP: shared, one module; the
+same helper makes a painted Flip's pages ahead (today on the screen's own
+thread), and a page that draws itself waits for its paint the same way.
+NOTED FOR THE BUILD: with a song playing with the drawing, the song keeps
+the clock, so there the paint catches up (as A).
+
+WAITING FOR THE OWNER, defaults first, "all yes" a whole answer:
+1. Fast replays of a painting: B, the brush waits for the paint, the helper
+   keeping the wait short (default), or A, the speed kept.
+2. While the brush waits, nothing new on the screen, the bar's pace saying
+   it (default), or a quiet "catching up" beside the speed.
+NOT TESTED HERE: a real iPhone (no WebKit; the owner's iPhone 17 is probably
+faster than this box); the helper needs Web Workers that can draw (Safari
+16.4 and later), an older phone keeping today's way.
