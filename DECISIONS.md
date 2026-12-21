@@ -70334,8 +70334,8 @@ The owner, Dec 21 about 4:40 AM, to the mock
 keeping the wait short; and while it waits nothing new on the screen, the
 bar's pace saying it.
 
-BUILT (lib/watercolor.js `helper` and `hold`; app.js `waterFor` and
-`waterHold`; inlineplayer.js):
+BUILT (#1440: lib/watercolor.js `helper` and `hold`; app.js `waterFor`
+and `waterHold`; inlineplayer.js):
 - EVERY REPLAY OF A PAINTING WORKS ITS WATER OUT ON A THREAD OF ITS OWN:
   the Pad's Play, the link page and the feed's player. The helper is a Web
   Worker that is lib/watercolor.js loaded again (its address from the

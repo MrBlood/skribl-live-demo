@@ -243,11 +243,11 @@ WebKit on Cal's box).
       wet sweeps across the sheet, Let it dry, more on top. Play at 16x →
       the paint stays with the brush, never an empty sheet with the bar
       running on; in the wet parts the bar slows instead. Stop part way,
-      Play again → it starts clean from the first stroke.
+      Play again → it starts clean from the first stroke (#1440).
 - [ ] Post it at 16x → open its link → look at it a few seconds, then Play
       → it plays closer to 16x than with Play pressed at once, and ends on
       the drawing as posted. On Home, play it, then play another post → the
-      painting goes back to rest.
+      painting goes back to rest (#1440).
 - [ ] If a painting's replay ever stops and never ends, or its paint shows
       ahead of or behind the brush: say which page and which speed, and
       whether a song plays with it.
