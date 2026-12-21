@@ -436,6 +436,12 @@ that local run is what justifies CI's PR-side trim.
   TOGETHER**: they hold the same script budget, each in its own copy, and the
   first also weighs the link page's HTML. A budget raised in one is raised in
   both. (Main red after #1321.)
+- **A NAME IN THE SITE'S WORDS RUNS `verify_brand`**: the product's, the
+  mascot's or the full-screen feed's, in a template, the site's Python or its
+  scripts, even as a fallback nobody should ever see. Each is said from
+  `social/brand.py` (`brand`, and `flows_ui` for the feed), and the suite
+  reads every file for one typed out. (Main red after #1425: a sheet's
+  fallback for the feed's name.)
 - All work goes on the branch the session names; it is reused across PRs.
 
 **A TEXT CONTROL UNDER 16px MAKES iOS MAGNIFY THE PAGE.** Every `input`,
