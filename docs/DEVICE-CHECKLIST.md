@@ -251,7 +251,7 @@ WebKit on Cal's box).
 - [ ] In Flip, paint five or six pages with Watercolor (Wet paper on each,
       a few wide sweeps), post it, open its link and press Play at once →
       the page stays easy to scroll while it gets ready, then the pages
-      turn, each with its paint (FLIPPR).
+      turn, each with its paint (#1441).
 - [ ] If a painting's replay ever stops and never ends, or its paint shows
       ahead of or behind the brush: say which page and which speed, and
       whether a song plays with it.

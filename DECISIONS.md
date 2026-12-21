@@ -70427,7 +70427,7 @@ said of Flip: the same helper makes a painted Flip's pages ahead (then on
 the screen's own thread), and a page that draws itself waits for its paint
 the same way. The first half is built here; the second waits (below).
 
-BUILT (#FLIPPR: lib/watercolor.js `ahead`, and the helper's own side):
+BUILT (#1441: lib/watercolor.js `ahead`, and the helper's own side):
 before a painted Flip plays (the link page, the feed's player, Flip's own
 Play), every page's dried picture is worked out ahead, so no page waits on
 its first showing, and Play waits for the last of them. Past its first few
