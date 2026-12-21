@@ -203,6 +203,16 @@ PRINT = """(wc) => { const s = wc.snapshot(); let h = 2166136261 >>> 0;
   ['H', 'S', 'R', 'B', 'E', 'RUN'].forEach(k => eat(s[k]));
   s.paints.forEach(p => { h ^= p.p; h = Math.imul(h, 16777619) >>> 0; eat(p.P); eat(p.D); eat(p.U); });
   return (h >>> 0).toString(16) + '/' + s.steps + '/' + s.held; }"""
+# A REPLAY'S WATER, READ AS IT IS LAID (X3: a replay's water is worked out on a
+# helper thread, whose engine this page cannot read): drawn a pixel a cell on a
+# canvas of its own, as every player lays it, and printed. The Pad's own (an
+# engine), a replay's track and a helper's pictures all draw.
+PIC = """(w) => { const z = w && (w.size || (w.water && w.water.size)); if (!z || !w.draw) return null;
+  const cols = z.cols, rows = z.rows, c = document.createElement('canvas'); c.width = cols; c.height = rows; const x = c.getContext('2d');
+  x.setTransform(cols / z.w, 0, 0, rows / z.h, 0, 0); w.draw(x);
+  const d = x.getImageData(0, 0, cols, rows).data; let h = 2166136261 >>> 0, inked = 0;
+  for (let i = 0; i < d.length; i++) { h ^= d[i]; h = Math.imul(h, 16777619) >>> 0; if ((i & 3) === 3 && d[i]) inked++; }
+  return (h >>> 0).toString(16) + '/' + inked; }"""
 FRESH = """() => { const lg = getCanvasLogicalSize();
   const tr = SkriblWatercolor.track(strokes, { w: Math.round(lg.width), h: Math.round(lg.height), paper: bgGrain || '', ground: bgColor });
   tr.reach(strokes.length); tr.end(); return tr.water; }"""
@@ -491,13 +501,14 @@ with sync_playwright() as pw:
         mid = [a for a in partway if a and 0 < a[0] < a[1] and a[2] < a[3]]   # the replay partway, and its water with it
         check("its Play works the water through as it replays: with the replay partway, the water is partway (not all at the end)",
               len(mid) >= 2, json.dumps(partway[:12]))
-        play = pg.evaluate(f"() => playTimeline && playTimeline.water ? ({PRINT})(playTimeline.water.water) : null")
+        play = pg.evaluate(f"() => playTimeline && playTimeline.water ? ({PIC})(playTimeline.water) : null")
+        livepic = pg.evaluate(f"() => ({PIC})(PW.wc)")
         again = pg.evaluate(f"() => ({PRINT})(PW.wc) + (water === PW.wc ? '' : ' (not shown)')")
         ink = pg.evaluate("""() => { const c = document.getElementById('canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
           let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 20) n++; return n; }""")
         check("its Play paints the same water, the Pad's own is shown again after, and the finished drawing laid again"
-              " after Play puts no ink where the water lines are", play == live and again == live and ink == 0,
-              f"{live} {play} {again}; ink pixels {ink}")
+              " after Play puts no ink where the water lines are (its Play's as laid, its picture the Pad's)",
+              play == livepic and again == live and ink == 0, f"{live} {livepic} {play} {again}; ink pixels {ink}")
         payload = pg.evaluate("""() => { const lg = getCanvasLogicalSize();
           return { version: 2, schemaVersion: 2, playbackMode: 'replay', canvasSize: { cssWidth: Math.round(lg.width), cssHeight: Math.round(lg.height) },
             frames: [{ strokes: SkriblPointWrite.frames([{ strokes }])[0].strokes, strokeGroups: strokeGroups.slice(), background: { color: bgColor, grain: bgGrain || '' } }],
@@ -517,7 +528,7 @@ with sync_playwright() as pw:
                 if lp.evaluate("() => typeof water !== 'undefined' && !!water && !!water.ended && water.ended()"):
                     break
                 lp.wait_for_timeout(100)
-            link = lp.evaluate(f"() => typeof water !== 'undefined' && water && water.water ? ({PRINT})(water.water) : null")
+            link = lp.evaluate(f"() => typeof water !== 'undefined' && water ? ({PIC})(water) : null")
             lp.close()
             fp = ctx.new_page()
             watch(fp, "feed")
@@ -533,10 +544,10 @@ with sync_playwright() as pw:
                     break
                 fp.wait_for_timeout(100)
             fmid = [a for a in fpart if a and a[2] == 'playing' and 0 < a[0] < len(payload["frames"][0]["strokes"])]
-            feed = fp.evaluate(f"(id) => {{ const p = SkriblInline.find(id), w = p && p.water(); return w ? ({PRINT})(w.water) : null; }}", sid)
+            feed = fp.evaluate(f"(id) => {{ const p = SkriblInline.find(id), w = p && p.water(); return w ? ({PIC})(w) : null; }}", sid)
             fp.close()
-        check("posted: the link page at rest and the feed's player played to its end paint the same water as the Pad, cell"
-              " for cell", sid and link == live and feed == live, f"{sid} pad {live} link {link} feed {feed}")
+        check("posted: the link page at rest and the feed's player played to its end lay the same water as the Pad, pixel"
+              " for pixel (each on its helper thread)", sid and link == livepic and feed == livepic, f"{sid} pad {livepic} link {link} feed {feed}")
         check("...and the feed's player works the water through as it replays: partway, the water is partway",
               sid and len(fmid) >= 2, json.dumps(fpart[:12]) if sid else "not posted")
         ctx.close()

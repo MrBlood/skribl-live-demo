@@ -486,8 +486,16 @@ with sync_playwright() as sp:
     # Loop button's two writes became one function, its state written as the
     # boolean it is (+153 B before). 171,051 measured, 6 B under the target
     # line.
+    # And RAISED, in both places together, by X3, watercolor at 16x (the
+    # owner's "Yes to cal's picks", Dec 21), +501 B: app.js asks a replay's
+    # water of a helper thread (waterFor, given the replay's timeline) and
+    # holds the replay's clock where the paint is (waterHold, the link page's
+    # and the Pad's Play's) unless a song keeps the clock. Spent first: the
+    # two holds folded into one function with the anchor's move passed in,
+    # the helper reading the speed as it starts in place of a call for it
+    # (+688 B before). 171,552 measured, 6 B under the target line.
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 171_051,
+          lean_total <= 171_552,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
@@ -738,7 +746,12 @@ with sync_playwright() as sp:
     # AND 55 B MORE for a new drawing's ground from its first frame (Dec 20):
     # app.js's bgColor reads lib/canvasground.js's first, so the Pad no
     # longer comes up black in the light theme.
-    _target = 171_057
+    #
+    # AND 501 B MORE for X3, watercolor at 16x (the owner's "Yes to cal's
+    # picks", Dec 21): a replay's water asked of a helper thread, and the
+    # replay's clock held where the paint is (app.js waterFor, waterHold),
+    # spent first as verify_player_isolation's line says (+688 B before).
+    _target = 171_558
     _margin = _target - lean_total
     check(f"REACHES the {_target:,} target (strip + whitespace collapse; 153,800 once its debt is paid)",
           lean_total <= _target,

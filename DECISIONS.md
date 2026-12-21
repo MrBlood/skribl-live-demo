@@ -70325,3 +70325,97 @@ and the client takes its cookies after. Section 6 on main as it was: 7/8,
 red; with the fix, 8/8. Every other suite in that run was green with #1435.
 WORKING-AGREEMENTS has the rule it taught: WHERE SKRIBL'S TOKEN COMES FROM
 RUNS EVERY SUITE THAT SENDS IT.
+
+## After v331 -- Watercolor at 16x, built: a helper thread, and the brush waits for its paint (X3, FUTURE.md 6ay, 22; Dec 21 morning)
+
+The owner, Dec 21 about 4:40 AM, to the mock
+(https://claude.ai/artifact/FWCpbqLkBRTpsM4bEsGmGu) and its two questions:
+"1. Yes to cal's picks." So B, the brush waits for the paint, a helper
+keeping the wait short; and while it waits nothing new on the screen, the
+bar's pace saying it.
+
+BUILT (#1440: lib/watercolor.js `helper` and `hold`; app.js `waterFor`
+and `waterHold`; inlineplayer.js):
+- EVERY REPLAY OF A PAINTING WORKS ITS WATER OUT ON A THREAD OF ITS OWN:
+  the Pad's Play, the link page and the feed's player. The helper is a Web
+  Worker that is lib/watercolor.js loaded again (its address from the
+  script that loaded it), so both threads run the same water. It starts at
+  the first ask: the link page's, at rest, the frame after it knows the
+  author's speed, so its head start is at that speed; the Pad's and the
+  feed's at Play.
+- ITS PICTURES: the water along the replay's own clock, a picture a frame's
+  place apart at the replay's speed (the layer's pixels, a pixel a cell,
+  handed over whole, not copied), never more than 45 ahead of the last one
+  laid (90 was no better); where the water has not moved, a word that it
+  stands as before. Past the last point the paper dries out, a picture
+  every six steps, laid one a frame. A second copy of the water, with no
+  saved states, works out the drawing at rest (a player's poster, its
+  wrap) once the replay's pictures are ahead. It works in slices of 40 ms:
+  slices of 10 ms lost about a quarter of the thread to the browser's 4 ms
+  floor on nested timers.
+- THE BRUSH WAITS FOR THE PAINT: each frame a player asks how far its clock
+  may go (`hold`) and goes no further than the newest picture, its anchor
+  moved on by what it waited. A song that keeps the clock is not asked:
+  there the paint catches up, as before.
+- A SEEK (a scrub back, Watch again, a jump ahead) starts the helper from
+  its nearest saved state; a slower speed too, so the pictures stay a frame
+  apart.
+- WITHOUT A HELPER (no Worker, or a thread that fails) the water goes on on
+  the page's own thread, a frame's few ms at a time, as before, and the
+  brush still waits for it.
+- LET GO: a post put back at rest (another post plays) and the Pad's Play
+  stopped end the thread; asked again, it starts where it is asked.
+- The files (the GIF, the videos) keep the water on the page's own thread,
+  exact, as before.
+
+MEASURED HERE, the mock's 94-second landscape at 16x (a 4 s replay, Tight
+pauses), this morning, when this box ran slower than the evening before
+(the mock's B took 7.6 s then):
+- the link page: 12.1 to 13.6 s with Play pressed at once, 9.6 to 9.8 s
+  after a 3 s look; no frame over 33 ms; the brush never ahead of its paint.
+- the feed's player: 11.3 to 12.1 s; the Pad's Play: 10.6 to 11.5 s.
+- no Worker: 17.7 s, some frames long.
+- the helper's last picture is the engine's own water, no value apart, on
+  cold press and hemp.
+
+WHAT IT DOES TO FLIP: shared, one module. A painted Flip's pages are worked
+out ahead on the screen's own thread today (`ahead`, `warm`); through the
+same helper is next (FUTURE.md 6ay, 22).
+
+THE CHECK, `verify_waterahead` (new): a 16-second wet painting (Wet paper,
+a wet sky, Let it dry, hills and dabs, posted wet), its water about five
+seconds' work here against a replay under a second at 16x, so the brush has
+to wait. Each part broken on its own server (a worktree, a fresh database),
+the unbroken tree beside them 15/15:
+- no helper at all: every row about the helper, 12 of 15;
+- the brush runs ahead of a helper's paint (`hold` answers the clock): the
+  link page's, the feed's and the Pad's rows;
+- the helper started at 1x, the speed not read as it starts: the head start
+  (pictures 16.7 ms apart, not 266.7);
+- a feed's post at rest keeps its thread: the feed's let go; the Pad's Play
+  stopped keeps it: the Pad's row;
+- a seek back ignored: the seek back (the end shown, not the point's water);
+- no end picture: the link page's end (never ended);
+- no fallback for a failing thread: its row (5,049 starts, never ended);
+- the link page not holding: its row and its no-Worker row; the feed or
+  the Pad's Play not holding: that player's row;
+- the page's own thread not holding: the no-Worker row;
+- blank pictures (the pixels not brought up to date): the engine's three
+  water rows and the link page's end.
+
+FOUND WRITING IT: the feed's `skribl:ended` says the replay's last point is
+reached; the paper dries on after it, a picture a frame, as it did before
+X3. The check read the picture at the event and went red once in three
+runs with the box busy; it waits for the drying now, as the link page's row
+does. The product was right.
+
+THE BYTES: app.js +501 to the players' script (171,552:
+verify_player_isolation and verify_jsstrip together), inlineplayer.js +387
+to the embed (96,686: verify_inline), the link page's player 1,873
+reachable lines (+2: verify_seam); lib/watercolor.js is fetched only for a
+drawing with paint in it.
+
+NOT TESTED HERE: a real iPhone (no WebKit here). The helper draws on no
+canvas (it hands over the water's pixels), so a Safari with Web Workers
+runs it, and one without keeps the page's own thread, held. A song that
+keeps the clock on a painting: the paint catches up there.
