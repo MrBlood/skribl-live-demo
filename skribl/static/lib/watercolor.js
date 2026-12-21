@@ -848,6 +848,7 @@
       flags: flags, first: first,
       saved: function () { return cps.length; },
       at: function () { return next; }, ended: function () { return ended; },
+      laid: function () { return true; },   // this thread lays it as it works (a helper's: helper)
       draw: function (ctx) { if (wc) wc.draw(ctx); },
       time: function (k) { return k < n ? at[k] : sum; }
     };
@@ -1199,12 +1200,12 @@
       try { wk = new global.Worker(SRC); } catch (e) { wk = null; takeOver(); return; }
       wk.onmessage = got;
       wk.onerror = function (e) { if (e && e.preventDefault) e.preventDefault(); takeOver(); };
-      post({ t: 'init', strokes: strokes, opts: o, plan: plan, rate: rate, cap: CAP, gen: gen, from: last });
+      post({ t: 'init', strokes: strokes, opts: o, plan: plan, rate: rate, cap: CAP, gen: gen, from: last, playing: me.played });
       if (restAsked > -2 && !restDone) post({ t: 'rest', k: restAsked });
     }
     function got(e) {
       var d = e.data || {};
-      if (d.t === 'rest') { rest = d.px; restDone = true; if (!me.played) fresh = true; return; }
+      if (d.t === 'rest') { rest = d.px; restDone = !d.part; if (!me.played) fresh = true; return; }
       if (d.t === 'fail') { takeOver(); return; }
       if (d.t !== 'pic' || d.gen !== gen) return;
       pics.push(d);
@@ -1240,7 +1241,7 @@
       if (took) post({ t: 'used', gen: gen, n: took });
     }
     function want(i, ms) {
-      if (!me.played) { me.played = true; cx.clearRect(0, 0, cols, rows); fresh = !!px; if (fall) fall.played = true; }
+      if (!me.played) { me.played = true; cx.clearRect(0, 0, cols, rows); fresh = !!px; if (fall) fall.played = true; post({ t: 'play' }); }
       if (fall) { var g = followTo(ftl, i, ms, now() + 8); fall.got = g; fall.gotMs = ms; return g; }
       start();
       if (fall) return want(i, ms);
@@ -1296,6 +1297,8 @@
       helper: true, has: true, played: false, water: null, size: { w: o.w, h: o.h, cols: cols, rows: rows },
       want: want, room: room, finish: finish, draw: draw, sleep: sleep,
       ended: function () { return fall ? fall.ended() : me.played ? endShown : restDone; },
+      // Whether it has a picture to lay yet (a link page's post picture waits for it).
+      laid: function () { return !!fall || !!(me.played ? px : rest); },
       at: function () { return fall ? fall.at() : k; },
       // The water of the picture laid, as its engine says it (the level the
       // drying goes by, busy, moving): a replay's water read on this thread.
@@ -1318,7 +1321,7 @@
    * ms at a time so a seek or a speed is heard between slices. */
   function worker() {
     var TL = null, R = null, strokes = null, o = null, cap = CAP, rate = 1, gen = 0, next = 0, ahead = 0,
-        pDone = true, dry = false, mark = '', rK = -2, rDone = true, busy = false, F = null, fo = null, fi = 0, fwc = null, ftr = null;
+        pDone = true, dry = false, mark = '', rK = -2, rDone = true, rAt = -1e9, playing = false, busy = false, F = null, fo = null, fi = 0, fwc = null, ftr = null;
     function search(ms) {
       var lo = 0, hi = TL.length;
       while (lo < hi) { var m = (lo + hi) >> 1; if (TL[m].playT <= ms) lo = m + 1; else hi = m; }
@@ -1358,16 +1361,23 @@
       global.postMessage({ t: 'page', i: fi, px: px.buffer, cols: fwc.size.cols, rows: fwc.size.rows }, [px.buffer]);
       fi++; ftr = fwc = null;
     }
+    // R: the drawing at rest, its picture sent as it comes (a slice every
+    // 200 ms of work, `part`) and when it is whole, as a player at rest laid
+    // it a frame at a time before the helper (Dec 21: a painting's link page
+    // stood blank until all of it was done, after the replay's head start).
     function onR(until) {
-      if (!(rK >= 0 ? R.reach(rK, until) : R.end(until))) return;
-      rDone = true;
+      var done = rK >= 0 ? R.reach(rK, until) : R.end(until);
+      if (!done && now() - rAt < 200) return;
+      rAt = now();
+      if (done) rDone = true;
       var px = R.water.pixels().slice();
-      global.postMessage({ t: 'rest', px: px.buffer }, [px.buffer]);
+      global.postMessage({ t: 'rest', px: px.buffer, part: !done }, [px.buffer]);
     }
     function loop() {
       busy = false;
       var t0 = now(), until = t0 + 40;
       while (now() < until) {
+        if (R && !rDone && !playing) { onR(until); continue; }   // at rest, what the page shows first
         if (TL && !pDone && ahead < cap) { if (!onP(until)) break; continue; }
         if (R && !rDone) { onR(until); continue; }
         if (F && fi < F.length) { onF(until); continue; }
@@ -1379,19 +1389,21 @@
       var d = e.data || {};
       try {
         if (d.t === 'init') {
-          strokes = d.strokes; o = d.opts; cap = d.cap || CAP; rate = d.rate || 1; gen = d.gen || 0; next = d.from || 0;
+          strokes = d.strokes; o = d.opts; cap = d.cap || CAP; rate = d.rate || 1; gen = d.gen || 0; next = d.from || 0; playing = !!d.playing;
           TL = d.plan.map(function (p) { return { i: p[0], playT: p[1] }; });
           TL.water = track(strokes, o);
           pDone = !TL.water.water; dry = false; ahead = 0; mark = '';
         } else if (d.t === 'rest') {
           if (!R) R = track(strokes, { w: o.w, h: o.h, paper: o.paper, ground: o.ground, keep: 0 });
-          if (rK !== d.k) { rK = d.k; rDone = false; }
+          if (rK !== d.k) { rK = d.k; rDone = false; rAt = -1e9; }
         } else if (d.t === 'seek' && TL) {
           gen = d.gen; next = d.ms; ahead = 0; dry = false; mark = ''; pDone = !TL.water.water;
         } else if (d.t === 'used') {
           if (d.gen === gen) ahead = Math.max(0, ahead - d.n);
         } else if (d.t === 'rate') {
           rate = d.r || 1;
+        } else if (d.t === 'play') {
+          playing = true;
         } else if (d.t === 'pages') {
           F = d.pages; fo = d.opts; fi = 0; ftr = fwc = null;
         }

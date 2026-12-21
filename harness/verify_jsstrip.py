@@ -495,7 +495,7 @@ with sync_playwright() as sp:
     # the helper reading the speed as it starts in place of a call for it
     # (+688 B before). 171,552 measured, 6 B under the target line.
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 171_552,
+          lean_total <= 171_900,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
@@ -751,7 +751,11 @@ with sync_playwright() as sp:
     # picks", Dec 21): a replay's water asked of a helper thread, and the
     # replay's clock held where the paint is (app.js waterFor, waterHold),
     # spent first as verify_player_isolation's line says (+688 B before).
-    _target = 171_558
+    #
+    # AND 348 B MORE for the fix after X3 (Dec 21): a painting's post picture
+    # waits for its paint as well as its ink (app.js paintIn), spent first as
+    # verify_player_isolation's line says (+420 B before).
+    _target = 171_906
     _margin = _target - lean_total
     check(f"REACHES the {_target:,} target (strip + whitespace collapse; 153,800 once its debt is paid)",
           lean_total <= _target,
