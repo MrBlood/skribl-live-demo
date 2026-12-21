@@ -70762,8 +70762,18 @@ them goes through. Each part broken on its own server
 - the fix: 37/37.
 
 EVERY SUITE THAT SENDS THE TOKEN (WORKING-AGREEMENTS' rule), side by side
-with run_parallel: @@BATTERY@@ verify_postgres runs on CI only (it needs
-a PostgreSQL server). WORKING-AGREEMENTS' rule gains the lesson (a token
+with run_parallel: 38 of 38 green in 46.6 minutes, none red beside
+others: csrf 37/37, editpost 45/45, clouddrafts 120/120, flipwater 43/43,
+hostseams 202/202, integration 29/29, composer 59/59, mediameta 61/61, lock
+52/52, photoblur 52/52, gallery 234/234, menu 78/78, social 63/63, posted
+164/164, socialactivity 51/51, socialauth 116/116, socialart 95/95,
+socialbookmarks 37/37, socialapp 135/135, socialfirst 33/33, socialfollow
+89/89, socialletters 59/59, socialdrawback 246/246, socialcomments 200/200,
+socialmentions 51/51, sociallikes 114/114, socialmute 70/70, socialprofile
+118/118, socialreposts 116/116, socialposts 86/86, standin 22/22,
+socialsafety 42/42, waterahead 24/24, watercolor 45/45, wrap 11/11, studio
+99/99, wrapopen 50/50, wrappaper 48/48. verify_postgres runs on CI only (it
+needs a PostgreSQL server). WORKING-AGREEMENTS' rule gains the lesson (a token
 change is looked at on a person's first page after signing in, in a
 browser); START-HERE's invariants a row; docs/DEVICE-CHECKLIST.md "Posting
 right after signing in".
@@ -70823,12 +70833,14 @@ MAIN (every job read; a measuring red run again before it is believed):
     passed (24/24) and its attestation was kept: apt fetching ffmpeg from
     Ubuntu's mirror crawled (its own step's comment has seen 8 and 17
     minutes before). The box.
-- AFTER THIS ENTRY'S MERGE: @@LAST@@
+- AFTER THIS ENTRY'S MERGE: RUNNING at the time of writing, NOT READ.
 - ISSUE #1445 ("main is red at fbdac24", opened by main watch): closes
   itself when a later push to main is green on every job. It closed at
   11:28 AM, with #1444's run green on its re-run.
 
-OPEN: @@OPEN@@
+OPEN: nothing once this entry's pull request merges. No server of the
+session's, no worktree, no stash; the hourly check-in deleted once the
+owner is told.
 
 THE OWNER'S WORDS THIS SESSION:
 - The session starter: read MISSION.md, VISION.md and the Dec 21 morning
