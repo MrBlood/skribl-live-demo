@@ -1850,6 +1850,13 @@ stays a sleep.
   drawing; at the demo's name Skribl's own; its search; a mute narrowing it;
   Skribl's Gallery page there in its own tiles); no page, console or CSP
   errors. `SOCIALART_PART=<n>[,<m>]` runs those sections.
+- `verify_facepace.py` — how fast your profile picture draws (docs/SOCIAL-SITE.md
+  section 149), on a server of its own: the row in Your face (2, 3 or 5 seconds,
+  its size, its words, light and dark, a phone, a narrow one and a desk); a tap
+  kept with the account and the face drawing again in that time, with nothing
+  fetched; a visitor seeing it, for a face drawn in a second and one drawn in a
+  minute; Reduce Motion; what is refused, and one that did not reach the account.
+  `PACE_PART=<n>[,<m>]` runs those sections.
 - `verify_keepdrawing.py` — nothing somebody is making is lost when its page
   goes (docs/SOCIAL-SITE.md section 147; docs/INTEGRATION.md, "Keep what is
   being drawn"), on a server of its own, with a finger on a phone in Skribl's

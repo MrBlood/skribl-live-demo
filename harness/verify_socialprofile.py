@@ -1721,12 +1721,13 @@ with sync_playwright() as p_:
         start = next((t for t, i in film if i > 0.03 * top), None)
         end = next((t for t, i in film if i >= 0.97 * top), None)
         took = (end - start) if start is not None and end is not None else None
-        want = (state.get("total") or 0) / 4000.0
-        check("at about 4x: the drawing's own time over four, measured on the paint from its first ink to its last,"
-              " and the player says 4",
-              state.get("speed") == "4" and state.get("rate") == "4" and took is not None and want > 1.2
-              and abs(took - want) <= 0.35 * want + 0.25,
-              f"drawn {state.get('total')} ms, so {want:.2f} s at 4x; took {took}; rate {state.get('rate')}")
+        # Three seconds, where everybody starts (the owner, Dec 21: "Also add choose how fast your profile pic draws";
+        # verify_facepace has the choice itself). It drew at four times its pace before.
+        rate = (state.get("total") or 0) / 3000.0
+        check("in three seconds, whatever it took to draw, where nobody picked otherwise: measured on the paint from its"
+              " first ink to its last, and the player's own rate is the drawing's time over three",
+              took is not None and rate > 0.2 and abs(float(state.get("rate") or 0) - rate) <= 0.02 and 1.9 <= took <= 3.6,
+              f"drawn {state.get('total')} ms, so {rate:.2f}x; took {took}; rate {state.get('rate')}")
         check("once: it rests, finished (the same picture a second later, as much ink as the drawing's most), was"
               " fetched once and does not loop; it starts nothing else and nothing stops it",
               len(rest) == 2 and rest[0] == rest[1] and rest[0] >= 0.97 * top and state.get("state") == "paused"
