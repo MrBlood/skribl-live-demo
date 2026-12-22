@@ -1346,14 +1346,26 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
   // No draft to come back to is a new drawing: it starts on the theme's
   // ground, Paper in the light theme (lib/canvasground.js). A restored draft
   // kept its own above, and a backup or a post opened later brings its own.
-  // While it is still blank, it follows the theme if that changes.
+  // While it is still blank, it follows the theme if that changes, and
+  // Watercolor's Paper as that brush is picked and put down.
   if (window.SkriblCanvasGround) {
-    if (!saved) setCanvasGround(window.SkriblCanvasGround.start());
+    if (!saved) setCanvasGround(window.SkriblCanvasGround.open());
     window.SkriblCanvasGround.follow({
       ground: () => bgColor,
-      blank: () => !hasContent && !strokes.length && !photoBg && !pendingPhotoMeta,
+      // A face's photo is a guide, never part of it (editor_face.js); words
+      // typed and not yet written are on the canvas already (New Skribl's test).
+      blank: () => !hasContent && !strokes.length && (!photoBg || !!window.SKRIBL_FACE) && !pendingPhotoMeta
+        && !(window.SkriblText && window.SkriblText.words && window.SkriblText.words()),
+      past: () => [...undoStack, ...redoStack, clearBackup],
       set: setCanvasGround
     });
+    // "Undo clear" (app.js restoreClear) brings a drawing back on its ground too.
+    const undoClear = document.getElementById('clearUndoBtn');
+    let cleared = null;
+    if (undoClear) {
+      undoClear.addEventListener('click', () => { cleared = clearBackup; }, true);
+      undoClear.addEventListener('click', () => window.SkriblCanvasGround.turned(null, cleared));
+    }
   }
 
   // Triggers: schedule an autosave whenever the drawing meaningfully changes.

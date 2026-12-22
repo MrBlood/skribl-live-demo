@@ -255,6 +255,7 @@ undoBtn.addEventListener('click', () => {
   if (recording && !strokes.length && !restored) unwindEmptyTake();
   syncStateAfterHistoryChange(restored);
   if (undoStack.length === 0) undoBtn.disabled = true;
+  groundTurned(redoStack[redoStack.length - 1], prev);
 });
 
 redoBtn.addEventListener('click', () => {
@@ -272,7 +273,13 @@ redoBtn.addEventListener('click', () => {
   if (window.SkriblPadRecolor) SkriblPadRecolor.settle();   // as undo, above
   syncStateAfterHistoryChange(next.hasContent === undefined ? strokes.length > 0 : next.hasContent);
   if (redoStack.length === 0) redoBtn.disabled = true;
+  groundTurned(undoStack[undoStack.length - 1], next);
 });
+// What comes back is on the ground it was on, should Watercolor's Paper or
+// the theme have moved the blank canvas in between (lib/canvasground.js).
+function groundTurned(gone, come) {
+  if (window.SkriblCanvasGround) window.SkriblCanvasGround.turned(gone, come);
+}
 
 const helpItem = document.getElementById('helpItem');     // "How it works" — moved into the ⋯ menu
 const helpDrawer = document.getElementById('helpDrawer');

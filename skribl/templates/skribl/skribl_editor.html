@@ -667,7 +667,7 @@
   <script src="{{ skribl_asset('lib/hints.js') }}" defer></script>
   {% if not compose and not letters %}<script src="{{ skribl_asset('lib/homescreen.js') }}" defer></script>{% endif %}
   <script src="{{ skribl_asset('lib/theme.js') }}" defer></script>
-  {# lib/canvasground.js: a new drawing starts on Paper in the light theme, the dark canvas in the dark. #}
+  {# lib/canvasground.js: a new drawing starts on Paper in the light theme, the dark canvas in the dark; and on Paper while Watercolor is the brush. #}
   <script src="{{ skribl_asset('lib/canvasground.js') }}" defer></script>
   {# lib/paperpick.js: those papers, said on a new drawing's empty canvas (the owner's B). #}
   {% if not (face or paper or tune or letters) %}<script src="{{ skribl_asset('lib/paperpick.js') }}" defer></script>{% endif %}

@@ -26,7 +26,8 @@
  *       never also a tap. A readout rides above the button while it moves.
  *
  * Brush shapes come from lib/brushes.js presets when it is loaded, so the
- * sample and the real stroke cannot disagree about how wide a marker is.
+ * sample and the real stroke cannot disagree about how wide a marker is; and
+ * Watercolor's colour is its paint's (lib/watercolor.js), never the pen's.
  */
 (function () {
   'use strict';
@@ -54,6 +55,7 @@
   var NIB = 'M -3.9 -7 L 3.9 -7 L 5.3 0.8 C 4.6 5.4 2.3 9.8 0 14.4 C -2.3 9.8 -4.6 5.4 -5.3 0.8 Z';
   var COLLAR = 'M -4.4 -10.6 L 4.4 -10.6 L 4.4 -8.3 L -4.4 -8.3 Z';
   var TIP = 14.4;
+  var CLEAR_WATER = '#8db4ec';   // Watercolor's clear water has no paint: a pale blue that shows on both docks
 
   function paint(c, s) {
     if (!c || !c.getContext) return;
@@ -66,10 +68,17 @@
     x.setTransform(dpr, 0, 0, dpr, 0, 0);
     x.clearRect(0, 0, w, h);
     var ink = s.color || '#ffffff';
+    /* WATERCOLOR LAYS ITS PAINT, NOT THE PEN'S COLOUR, so its paint is what the
+     * button shows (the owner's yes, Dec 22: it stayed the pen's violet over a
+     * paint that was not): the paint picked, or the two mixed, as its dot shows
+     * it (lib/paintrow.js), and clear water a pale blue. Its see-through is its
+     * own; the pen's opacity is not. */
+    var W = window.SkriblWatercolor, B = window.SkriblBrush, wet = s.brush === 'watercolor' && W && B && B.water;
+    if (wet) { var paints = B.water().p; ink = paints.length ? W.hex(paints, 0.7) : CLEAR_WATER; }
     var nibInk = '';
     try { nibInk = getComputedStyle(c).getPropertyValue('--pen-nib').trim(); } catch (e) {}
     var p = preset(s.brush || 'pen');
-    var op = typeof s.opacity === 'number' ? s.opacity : 1;
+    var op = typeof s.opacity === 'number' && !wet ? s.opacity : 1;
     var cx = w * 0.64, cy = h * 0.40;
 
     // The line just drawn, off the tip: width follows size (capped, so a
@@ -175,6 +184,9 @@
         if (e.target && e.target.closest && e.target.closest(o.scope)) repaint();
       });
     });
+    // A brush or a paint picked says so: the paints are drawn again as one is
+    // picked (lib/paintrow.js), so the press ends on a dot that has left the page.
+    ['skribl:brush', 'skribl:paint'].forEach(function (ev) { document.addEventListener(ev, repaint); });
     window.addEventListener('resize', repaint);
     // The nib's colour comes from CSS: it changes with the theme and when
     // another tool is selected (a keyboard shortcut is not a click in scope).

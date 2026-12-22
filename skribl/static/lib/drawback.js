@@ -453,6 +453,8 @@
     // picture, which its own backdrop paints (so its tiles, its card and its
     // Fill see it too) and its post leaves out (hers stay hers).
     var host = window.SkriblDrawBackHost || null;
+    // Her paper is never moved, by the theme or by Watercolor's (lib/canvasground.js).
+    if (window.SkriblCanvasGround) window.SkriblCanvasGround.keep();
     if (host && host.lay) host.lay({ payload: payload, size: size, ground: groundOf(payload), grain: grainOf(payload), photo: photoOf(payload) });
     else {
       // Her shape and her paper, before anything is drawn (app.js, editor_draft.js).

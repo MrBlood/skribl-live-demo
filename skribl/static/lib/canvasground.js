@@ -19,7 +19,19 @@
  * Comparing with the ground the old theme starts on instead would move a
  * hand-picked one that happens to match: Paper picked in the dark theme went
  * dark again after a trip to light and back. A restored draft was given
- * nothing, so it never follows. */
+ * nothing, so it never follows.
+ *
+ * WATERCOLOR BRINGS ITS PAPER (the owner, Dec 22: "When I started up, went to
+ * draw and couldn't see anything, noticed it was set on watercolor with dark
+ * color?", and "Yes" to A). Its paint is see-through, so on the dark canvas a
+ * line is all but gone (ultramarine 1.01 to 1), and the brush is remembered
+ * from one day to the next. So while Watercolor is the brush in the hand, the
+ * ground a new drawing starts on is Paper in the dark theme too, by the very
+ * rule above: the page opening on nothing, New Skribl, and a blank canvas
+ * still on the ground it was given when the brush is picked, back to the
+ * theme's when the brush is put down again. A drawing on its way in keeps the
+ * theme's until it brings its own; and what Undo or Redo brings back comes
+ * back on the ground it was on (turned(), below). */
 (function (global) {
   'use strict';
 
@@ -27,17 +39,40 @@
   var PAPER = '#f6f2ea';   // the draw drawer's Paper swatch
 
   function groundFor(theme) { return theme === 'light' ? PAPER : DARK; }
+  function themes() { return groundFor(global.SkriblTheme ? global.SkriblTheme.get() : 'dark'); }
+
+  /* Whether Watercolor is the brush in the hand (lib/brushes.js). The letter
+   * sheet draws with the pen whichever brush was kept (editor_letters.js). */
+  function water() {
+    var B = global.SkriblBrush;
+    return !global.SKRIBL_LETTERS && !!(B && B.name && B.name() === 'watercolor');
+  }
+  function groundNow() { return water() ? PAPER : themes(); }
+
+  /* The ground the page opens on. A drawing on its way in brings its own: a
+   * draft (noted beside it, lib/chromefit.js), one the address asks for, one a
+   * host holds, a post being edited or wrapped again. KEEP IN STEP with
+   * _skribl_fit_early.html, which lays Watercolor's Paper before anything
+   * paints, so the canvas never comes up dark and turns. */
+  function opening() {
+    var F = global.SkriblChromeFit, L = global.location || {}, flip = global.document && global.document.getElementById('pad');
+    var comes = global.SKRIBL_REWRAP || global.SKRIBL_REEDIT || /[?&]draft=/.test(L.search || '') || /^#skribl=/.test(L.hash || '')
+      || (F && F.noted && F.noted(flip ? 'flip' : 'pad'));
+    return comes ? themes() : groundNow();
+  }
 
   /* The ground this file last gave the page's canvas, or null if it has
    * given none. One editor to a page, so one value. */
-  var given = null;
+  var given = null, bare = null;   // `bare`: the last it gave a BLANK canvas
 
-  /* The ground for a drawing started now, in the theme the chrome is wearing. */
-  function start() {
-    var T = global.SkriblTheme;
-    given = groundFor(T ? T.get() : 'dark');
-    return given;
-  }
+  /* The ground for a drawing started now, in the theme the chrome is wearing
+   * and with the brush in the hand; and the page's own first one, with no
+   * draft to restore. */
+  function start() { given = bare = groundNow(); return given; }
+  function open() { given = bare = opening(); return given; }
+  /* Somebody's own ground is on the canvas (her paper, under a draw-back:
+   * lib/drawback.js): never moved. */
+  function keep() { given = null; }
 
   /* A ground the person picks is theirs: a swatch or the custom colour. Both
    * editors build their swatches from the draw drawer's one template
@@ -51,19 +86,48 @@
     }, true);
   }
 
-  /* follow({ ground, blank, set }): ground() is the canvas's colour now,
-   * blank() whether there is nothing on it, set(hex) paints a new one. */
+  /* follow({ ground, blank, set, past }): ground() is the canvas's colour now,
+   * blank() whether there is nothing on it, set(hex) paints a new one, past()
+   * what Undo, Redo and Undo clear could still bring back. */
+  var on = null, was = typeof WeakMap === 'function' ? new WeakMap() : null;
   function follow(o) {
+    if (!o) return;
+    on = o;
     var T = global.SkriblTheme;
-    if (!T || !T.onChange || !o) return;
-    T.onChange(function (now) {
-      var want = groundFor(now);
-      if (!given || want === given) return;
-      if (String(o.ground() || '').toLowerCase() === given && o.blank()) {
-        given = want;
-        o.set(want);
-      }
-    });
+    if (T && T.onChange) T.onChange(function () { look(false); });
+    if (global.document) global.document.addEventListener('skribl:brush', function () { look(true); });
+  }
+  function look(glides) {
+    var want = groundNow();
+    if (!given || want === given) return;
+    if (String(on.ground() || '').toLowerCase() !== given || !on.blank()) return;
+    (on.past ? on.past() : []).forEach(keptOn);
+    given = bare = want;
+    var el = glides && (global.document.querySelector('.canvas-wrap') || global.document.getElementById('pad'));
+    var from = el && global.getComputedStyle(el).backgroundColor;
+    on.set(want);
+    if (el && el.animate && !still()) el.animate([{ backgroundColor: from }, { backgroundColor: want }], { duration: GLIDE, easing: 'ease' });
+  }
+  /* A brush picked turns the canvas kindly, never in one frame: from the
+   * colour it is painted in to the new one, as its edge already glides
+   * (styles.css .canvas-wrap). Reduce Motion: at once. */
+  var GLIDE = 300;
+  function still() {
+    try { return global.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
+
+  /* WHAT COMES BACK, COMES BACK ON ITS OWN GROUND. A line undone on the dark
+   * canvas, then Watercolor picked: the canvas, blank, is Paper; Redo, and the
+   * line is on the dark again, as it was drawn. turned(gone, come) is each
+   * editor's word once its Undo or its Redo has run: `gone` what it put away,
+   * `come` what it brought back (an object each, or none). Nothing moves once
+   * a ground has been picked by hand. */
+  function keptOn(it) { if (was && given && it && typeof it === 'object' && !was.has(it)) was.set(it, given); }
+  function turned(gone, come) {
+    if (!given || !on || !was) return;
+    keptOn(gone);
+    var g = on.blank() ? bare : come && typeof come === 'object' ? was.get(come) : null;
+    if (g && g !== given) { given = g; on.set(g); }
   }
 
   /* THE THEME'S GROUND FROM THE FIRST FRAME (Dec 20, found filming M1's mock
@@ -82,7 +146,7 @@
    * fade in from the dark canvas's when app.js gives it its ground; the
    * stylesheet wears them before any script (styles.css, .light-bg). Flip's
    * canvas has no .canvas-wrap. */
-  var first = groundFor(global.SkriblTheme ? global.SkriblTheme.get() : 'dark');
+  var first = opening();
   if (global.document) {
     var sw = global.document.querySelectorAll('.bg-swatch[data-bg]');
     for (var i = 0; i < sw.length; i++) {
@@ -92,5 +156,6 @@
     if (wrap && first === PAPER) wrap.classList.add('light-bg');
   }
 
-  global.SkriblCanvasGround = { DARK: DARK, PAPER: PAPER, first: first, groundFor: groundFor, start: start, follow: follow };
+  global.SkriblCanvasGround = { DARK: DARK, PAPER: PAPER, first: first, groundFor: groundFor, start: start, open: open, keep: keep,
+                                follow: follow, turned: turned };
 })(window);

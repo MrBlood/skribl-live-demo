@@ -103,7 +103,9 @@
       }
       // ON A DARK PAPER (the owner's yes, Dec 16, to the Flip mock's A): its
       // paints are see-through, so there they barely show, as on black. Said
-      // once, here, while the paper is dark; nothing changes by itself.
+      // once, here, while the paper is dark. A canvas with nothing on it, its
+      // colour never picked, is Paper already (lib/canvasground.js, Dec 22);
+      // this is for the dark paper somebody drew on or chose.
       if (darkPaper()) say.appendChild(el('span', 'paint-dark', 'On a dark paper it shows faintly, as on black. Paper and White show it best.'));
       if (share) {
         share.hidden = !m;
@@ -115,7 +117,10 @@
         }
       }
     }
-    function all() { paintDots(); paintTins(); words(); }
+    function all() {
+      paintDots(); paintTins(); words();
+      try { document.dispatchEvent(new CustomEvent('skribl:paint')); } catch (e) {}   // the pen button wears it (lib/penswoosh.js)
+    }
     /* Whether the drawing's paper is dark: each editor marks a light one on
        its canvas (.light-bg: the Pad's .canvas-wrap, Flip's #zoomLayer). */
     var grounds = ['.canvas-wrap', '#zoomLayer'].map(function (q) { return document.querySelector(q); }).filter(Boolean);
