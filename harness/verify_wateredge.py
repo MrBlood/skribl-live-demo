@@ -83,6 +83,10 @@ with sync_playwright() as pw:
         got = pg.evaluate("() => { const out = {}; for (const p of ['', 'cold', 'rough', 'hemp', 'sketch', 'parch']) out[p || 'plain'] = edges(go([{ pts: straight(60, 90, 420, 120), size: 24 }], { paper: p }), 24, 96); return out; }")
         check("...and on every paper (Sketch's buckles under it, so it wanders more there)", all(v["rule"] < (0.28 if k == "sketch" else 0.125) for k, v in got.items()), json.dumps(got))
 
+        got = pg.evaluate("""() => { const out = []; for (const z of [1, 1.43, 2.8]) { const c = document.createElement('canvas'); c.width = Math.round(480 * z); c.height = Math.round(240 * z); const x = c.getContext('2d'); x.fillStyle = '#d9d4cc'; x.fillRect(0, 0, c.width, c.height); x.scale(z, z); go([{ pts: straight(60, 90, 420, 120), size: 15 }, { pts: straight(60, 150, 420, 165), size: 36, p: [['ultra', 1]] }], { ground: '#d9d4cc' }).draw(x);
+          const d = x.getImageData(0, 0, c.width, c.height).data; let lit = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 0xd9 + 3 || d[i + 1] > 0xd4 + 3 || d[i + 2] > 0xcc + 3) lit++; out.push([z, lit]); } return out; }""")
+        check("stretched to the screen, at three sizes, nothing along an edge is lighter than the paper", all(g[1] == 0 for g in got), json.dumps(got))
+
     # ----------------------------------------------------------------- round
     if part("round"):
         print("\nROUND, AND AS WIDE")

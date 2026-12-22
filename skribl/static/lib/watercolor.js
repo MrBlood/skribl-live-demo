@@ -685,10 +685,13 @@
       }
       return [bx0, by0, bx1, by1];
     }
+    /* A pixel a cell, stretched over the drawing: smoothly, and never 'high',
+     * whose stretching overshoots at an edge (light dashes along the outside of
+     * every line, Dec 22). */
     function lay(ctx) {
       ctx.save();
       ctx.imageSmoothingEnabled = true;
-      if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+      if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'medium';
       ctx.drawImage(off, 0, 0, w, h);
       ctx.restore();
     }
@@ -962,7 +965,7 @@
   function pageKey(strokes, o) { return o.w + 'x' + o.h + ':' + (o.paper || '') + ':' + o.ground + ':' + strokes.length + ':' + geo(strokes, strokes.length); }
   function lay2(ctx, cv, o) {
     ctx.save(); ctx.imageSmoothingEnabled = true;
-    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'medium';
     ctx.drawImage(cv, 0, 0, o.w, o.h); ctx.restore();
   }
   // only: lay it if it is made (warm), never make it here; false if not laid.
@@ -1464,7 +1467,7 @@
       if (fresh) { cx.putImageData(new global.ImageData(new Uint8ClampedArray(src), cols, rows), 0, 0); fresh = false; }
       ctx.save();
       ctx.imageSmoothingEnabled = true;
-      if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+      if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'medium';
       ctx.drawImage(cv, 0, 0, o.w, o.h);
       ctx.restore();
     }

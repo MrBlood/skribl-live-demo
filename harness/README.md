@@ -1338,6 +1338,14 @@ stays a sleep.
   partway as each replays); Undo, Redo, a reload, a new paper and Mirror.
   `WATERCOLOR_ONLY=engine,source,server,pad,trip,history` runs a part.
   Fifteen breaks, each red by its own row.
+- `verify_wateredge.py` — the edge of a wet place, and where a brush starts
+  (DECISIONS.md, "Watercolor's edges, smooth"): how far a line's edge strays
+  from its own straight line, at five sizes, on three slopes and six papers;
+  a dab round, a line as wide as its brush, a dark rim even along a slope; a
+  drip, wet paper, a dry brush and a wash as they were; and a page opened or a
+  new drawing, on the Pad and on Flip, never starting on clear water.
+  `WATEREDGE_PART=slope,round,rim,same,water` runs a part; `WATEREDGE_JS=<file>`
+  measures another watercolor.js with the same ruler.
 - `verify_flipwater.py` — watercolor, step 2 (DECISIONS.md, "Watercolor,
   step 2"): a page's water without a screen (a page has no takes, a page's
   picture whole however long a pause, the work-ahead making the very pictures

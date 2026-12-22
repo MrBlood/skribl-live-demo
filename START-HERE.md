@@ -1070,7 +1070,7 @@ rather than a shared rule.
 | `tooltip.js` | Pad+Flip+library+gallery+host gallery | Styled tooltips, replacing the browser's. |
 | `videorecord.js` | Pad+Flip | The video both editors make where WebCodecs cannot make an MP4: ONE exporter. |
 | `watchfull.js` | Pad+Flip | Full screen in the editors: the drawing as big as the screen goes, while it plays. |
-| `watercolor.js` | Pad+Flip+player+in-post | Watercolor: water that flows across the paper and carries its colour, worked out as it dries (WATERCOLOR, step 1: the owner's "All yes", Dec 16, to the mock of Dec 13; DECISIONS.md, "Watercolor"). |
+| `watercolor.js` | Pad+Flip+player+in-post | Watercolor: water that flows across the paper and carries its colour, worked out as it dries (WATERCOLOR, step 1: the owner's "All yes", Dec 16, to the mock of Dec 13; DECISIONS.md, "Watercolor"). A cell of its grid may be partly wet, by how much of it the brush covered, so an edge is smooth (Dec 22; `verify_wateredge`). |
 | `wetsign.js` | Pad+Flip | THE PAINT IS STILL MOVING: the drop, and Let it dry (the owner's "All yes", Dec 16, to the alive-canvas mock). |
 | `wrapopen.js` | player+in-post | THE PAPER COMES OFF (Wrap, step 3; DECISIONS.md, "Wrap, mocked", answers 5, 7 and 8), one module for every player that shows a wrapped drawing. |
 | `wrappaper.js` | Pad+Flip | WRAPPING PAPER (Wrap, step 2; DECISIONS.md, "Wrap, mocked", answer 2), one module for both editors. |
