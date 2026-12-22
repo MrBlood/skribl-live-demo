@@ -287,10 +287,28 @@
   var vStage = document.getElementById('learnViewerStage');
   var vTitle = document.getElementById('learnViewerTitle');
   var vPlayer = null, vVideo = null, vFrom = null;
+  // AN EXAMPLE WITH A SONG (Follow the music's: data-song). In the row it is
+  // silent, as they all are, and its song is not fetched. Opened, it is heard,
+  // whatever the switch on the posts says, which goes back to what it was
+  // after: opening it is asking to.
+  var SOUND = 'skribl.inline.sound', wasSound;
+  function sung(card, payload) {
+    var url = card.getAttribute('data-song'), f0 = payload.frames[0];
+    if (!url) return payload;
+    var f = Object.assign({}, f0, { music: Object.assign({}, f0.music, { data: url }) });
+    return Object.assign({}, payload, { frames: [f].concat(payload.frames.slice(1)) });
+  }
+  function loud(on) {
+    try {
+      if (on) { wasSound = sessionStorage.getItem(SOUND); window.SkriblInline.setSoundOn(true); }
+      else if (wasSound !== undefined) { window.SkriblInline.setSoundOn(wasSound === '1'); if (wasSound === null) sessionStorage.removeItem(SOUND); wasSound = undefined; }
+    } catch (e) {}
+  }
   function closeViewer() {
     if (!viewerOpen || !viewer) return;
     viewerOpen = false;
     if (vPlayer) { try { vPlayer.pause(); } catch (e) {} vPlayer = null; }
+    loud(false);
     if (vVideo) { vVideo.pause(); vVideo = null; }
     vStage.innerHTML = '';
     viewer.hidden = true;
@@ -339,7 +357,8 @@
     var box = vStage.querySelector('.skribl-inline');
     loadPlayer().then(function () { return start(card); }).then(function () {
       if (!viewerOpen || !box || !card._learnPayload || !window.SkriblInline) return;
-      var p = window.SkriblInline.attach(box, card._learnPayload, { ambient: true });
+      if (card.hasAttribute('data-song')) loud(true);
+      var p = window.SkriblInline.attach(box, sung(card, card._learnPayload), { ambient: true });
       if (!p) return;
       p.setLoop(true);
       vPlayer = p;

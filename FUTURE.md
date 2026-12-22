@@ -2998,7 +2998,10 @@ which the code and the suites cite.
     owner's "All yes to your picks" to
     https://claude.ai/artifact/4D8LZAN3tJPkBrw7BpzaGR): the bird. Of the
     jellyfish: "I like the jellyfish too so maybe you can use that somewhere
-    too." So 22 is all in.
+    too." So 22 is all in. The jellyfish has its place, BUILT Dec 22 ("The
+    jellyfish"; the owner, of
+    https://claude.ai/artifact/Y4XwJNK1qfv8vas3WaxnqY: "Yes on jelly"): it is
+    Follow the music's example, painting itself to a waltz of its own.
 43. How fast your profile picture draws, the artist's pick (the owner, Dec
     21: "Also add choose how fast your profile pic draws"; 6be). MOCKED the
     same evening (https://claude.ai/artifact/PuQh9kLVQLcEDv39QCemkM); the
@@ -3802,6 +3805,10 @@ THE FIRST PART, BUILT Dec 22 (DECISIONS.md, "Follow the music"; the owner,
 about 4:30 AM: "Music yes to your picks."): all three ways in the one switch.
 Next here, in the order above: a full song (2, 3 and 6 with it), then the
 video (4, 5).
+WHAT IT LEAVES READY for a full song: the fit takes any length up to fifteen
+minutes, with a line put anywhere in it, and a drawing's video is exactly as
+long as its music. What a full song still needs: the loop's twenty seconds
+lifted, a way to keep it and send it that is not a WAV, and an answer to 2.
 IT WAS MOCKED (Dec 21, near midnight; with sound:
 https://claude.ai/artifact/8xBGga19nSPLvcDHkVkDV4), 1 above alone. How it works'
 cat and a tune written for it (ours: eight bars at 100, four quiet and four

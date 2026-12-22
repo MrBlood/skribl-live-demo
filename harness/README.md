@@ -551,8 +551,8 @@ stays a sleep.
   the join, smooth restart and all; Hear the loop's fallback is the baked
   clip, at 1x whatever the replay's speed; an edge let go off the timeline is
   saved; a new track starts the timeline where its loop belongs, not where
-  the last song's view was widened to; Fit my drawing (it was Match Drawing
-  Time) counts each page at its own length and is off on an empty Flip; the
+  the last song's view was widened to; As long as my drawing (it was Match
+  Drawing Time) counts each page at its own length and is off on an empty Flip; the
   switch silences Play and a preview, brings Play's music back, and a
   switched-off track stays in a Pad draft, its autosave and its reopening; a
   new track starts at 1x; a photo named song.mp3 is refused by its type; and

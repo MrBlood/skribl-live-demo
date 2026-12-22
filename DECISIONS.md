@@ -72110,3 +72110,134 @@ both checks were sharpened until they did not. `verify_soundfade.py`'s recorder 
 
 NOT TESTED HERE: a real iPhone, whose sound may run a little behind its clock.
 docs/DEVICE-CHECKLIST.md, "Follow the music".
+
+## After v331 -- The jellyfish, Follow the music's example (Dec 22, morning)
+
+THE OWNER, of the three watercolors mocked for How it works, about 4:30 AM: "I like
+the jellyfish too so maybe you can use that somewhere too." Follow the music needed an
+example, and none could be seen: a card with its name and nothing in time to show. So
+the jellyfish, painting itself to a slow waltz written for it, shown with its sound and
+where it would sit (https://claude.ai/artifact/Y4XwJNK1qfv8vas3WaxnqY). At 5:46 AM:
+"Yes. Did you use the bird for watercolor and the jelly for music", then "Yes on
+jelly". That is it: the bird for Watercolor, the jelly for music.
+
+- THE SAME JELLYFISH, as painted through the Pad on Dec 21 (its plan,
+  `harness/tools/art/watercolor-jellyfish.json`), with Follow the music on: 19.2
+  seconds, once through its waltz; 22 of its 26 lines on a beat or halfway to the next.
+- ITS TUNE is made of sums (`harness/tools/art/jellyfish_tune.py`): eight bars in
+  three, 75 beats a minute, nobody's song but this one's. Skribl's own ear, asked
+  cold, heard 75.04 and in three.
+- SILENT IN THE ROW, as every example is, and its song is not fetched there. Opened,
+  it is heard: a tap on it is asking to. The switch on the posts goes back to what it
+  was once it is closed (`lib/helplearn.js`, `data-song`).
+- A FLAC, not an mp3: exact to the sample. An mp3 carries a moment of silence at its
+  start that some browsers keep, and its beats would come that much late. 349 KB,
+  fetched only when it is opened.
+- THE PAD'S ALONE, for Flip has no Follow the music.
+
+- THE MUSIC DRAWER'S EIGHT FILMS MADE AGAIN (`harness/tools/make_help_clips.py music
+  hear click snap length beat restart exact`): they showed the drawer without Follow
+  the music's card, and Length's still said "Fit my drawing".
+
+THE CHECK (`verify_helpdemos`, six rows): the example names a place for each of its
+lines and carries no song; in the row it plays silent, its song not fetched in the
+page's whole life; opened, the song is heard and the two go together; closed, the
+switch is as it was; on Flip there is none. SHOWN RED, each on its own server: a row
+that sings, one opened silent, a switch left on, the card on Flip too. THE FIRST OF
+THEM GOT THROUGH: its row began listening for the song's request after the row had
+long been loaded. It asks of the page's whole life now, and the break is caught.
+
+NOT TESTED HERE: a real iPhone. docs/DEVICE-CHECKLIST.md, "The jellyfish".
+
+## After v331 -- Handoff, Dec 22 morning: a bird for Watercolor, Follow the music, and a jellyfish that swims in time with it
+
+The same session as the night before (dec21d), from midnight on (Mountain Time),
+wrapped up on the owner's word, given at 5:49 AM. Not sealed since v331, and that is
+fine.
+
+MERGED since the last handoff, all Dec 22, Mountain Time, each live on blooby.app a
+minute or two after:
+- #1461, 1:57 AM. Three red rows on main after #1458: one the app's (a painted page's
+  first dot), two the checks'.
+- #1462, 4:42 AM. How it works' Watercolor has something to watch: the bird ("All yes
+  to your picks").
+- #1463, 6:10 AM. FOLLOW THE MUSIC: a drawing fitted to its song ("Music yes to your
+  picks").
+- The pull request with this handoff in it: Follow the music's example, the jellyfish
+  ("Yes on jelly"), the music drawer's films made again, and this tidy.
+No table, no migration, nothing in the install.
+
+THE RUNS, every job read:
+- THE BRANCH: Follow the music, 51054685591, all 21 jobs. Its reds were known and mended
+  before it ended (the players' four ceilings, and three names How it works had yet to
+  say), but one, which it found: the new card's height, and a ring drawn soft under it.
+  What came after it there was run by suite here (#1463 says which).
+- MAIN: after #1461, 51016315557, green (issue #1460 closed itself). After #1462,
+  51048551842, green. After #1463, 51065836877, stopped by hand so that the last one
+  could begin at once. THE LAST ONE, after this handoff, holds all of it: read it
+  first, unless Cal's last message says it was read.
+
+WAITING FOR THE OWNER, one at a time, in plain words, the default first (none is a yes
+until it is said):
+1. THE TWO DEVELOPER DEMOS, blooby.app/feed and /host/ (FUTURE.md 6bd). Default: both
+   go on to Home there, before the lock comes off.
+2. THE GALLERY'S ADDRESS, /explore (6bd). Default: leave it until the name is settled.
+3. FROM "LOOK HARDER": a piece opened from the Studio saves itself as it is changed,
+   as a new drawing does (today it asks at the way out). Default: yes.
+BLOOBTOOB.COM IS BOUGHT, at Cloudflare as blooby.app is, and is NOT to be pointed
+anywhere until the owner says so ("Not necessary to point here yet though"; 6bd has
+how).
+THE MUSIC, BY EAR: Follow the music has been measured here, never heard on the owner's
+iPhone. docs/DEVICE-CHECKLIST.md has the few taps, with the jellyfish's and the bird's.
+
+THE ORDER AFTER THOSE (FUTURE.md 6ay): the rest of 6bf, a full song and then the video,
+each mocked first; 21, friends, once the device check is done; 23.
+
+THE OWNER'S WORDS THIS MORNING, in order (whole where they are filed):
+- about 4:30 AM, "All yes to your picks.  I like the jellyfish too so maybe you can use
+  that somewhere too.  Music yes to your picks.  Bloobtoob is cloudflare so same.  Not
+  necessary to point here yet though".
+- about 4:59 AM, "How long before all processes are done".
+- 5:46 AM, "Yes. Did you use the bird for watercolor and the jelly for music", then
+  "Yes on jelly".
+- 5:49 AM, "Once all processes are finished, tidy up and white glove for a new session.
+  Finish everything you're doing and make sure all loose ends are tied up.  Let me know
+  when we're good".
+
+THE OWNER'S OWN STEPS, unchanged: the name searched before friends come; GitHub's old
+branches, this session's merged ones among them; the effort variable; P1, backups,
+which is money; the first-invite variable on Render, spent.
+
+STALENESS, CHECKED (docs/TIDY.md):
+- THE TREE: `git status` clean, one worktree, no stash, no server.
+- WHAT IS CURRENT: 6ay's 42 and 44; 6bf, with what its first part leaves ready for a
+  full song; 6bd (bloobtoob.com, at Cloudflare); START-HERE's row and rule for the fit;
+  docs/INTEGRATION.md (`follow`, `intime`); docs/NEXT-SESSION.md, whose opening message
+  is this handoff's list.
+- A NAME CHANGED: "Fit my drawing" is "As long as my drawing" (and "my flip"). Searched,
+  and put right wherever it still spoke; the music drawer's eight films in How it works
+  made again.
+- docs/COLOR-TOKENS.md made again: no new token. The dead-class scan prints nothing.
+  `verify_docs` 164/164. MISSION.md stays at 220 quotes: this morning's words were picks.
+- OUTSIDE THE TREE: this session's servers stopped, its worktrees gone, its temporary
+  databases and folders cleared; the hourly check-in deleted once the owner was told.
+  An older session's scheduled task, if one is listed, is not this one's.
+
+LEARNED, FOR THE NEXT SESSION:
+- READ A FEATURE ONCE MORE, COLD, WHILE ITS RUN RUNS, and ask of each place it shows
+  "what happens a moment later?". Follow the music was green everywhere when a second
+  reading found seven things no suite had asked: a long drawing starting out of time, a
+  drag that left its song behind, a song that began again as the drawing ended.
+- A SOUND IS CHECKED BY RECORDING IT. `harness/soundtap.py` keeps what reaches the
+  speakers; "the song stops with the drawing" was true in the code and 50 ms wrong in
+  the ear.
+- A CHECK THAT AIMS AT THE EXACT PLACE CANNOT SEE A SNAP. Put the finger beside the
+  beat, by less than half the distance to the next: on a phone's strip two half beats
+  are 4 px apart, and 5 px off was the next one.
+- THE PLAYER'S CEILINGS ARE FOUR, not two: its bytes (`verify_player_isolation` and
+  `verify_jsstrip`), a host's (`verify_inline`), and the lines of app.js it reaches
+  (`verify_seam`, in the quick check). WORKING-AGREEMENTS says so now.
+- A NEW CONTROL IN A DRAWER HAS TO BE NAMED IN HOW IT WORKS (`verify_helpclaims` reads
+  every one of them). It is in WORKING-AGREEMENTS now too.
+- A SONG FOR AN EXAMPLE is a page of Python that adds up sums
+  (`harness/tools/art/jellyfish_tune.py`), kept as a FLAC, exact to the sample.

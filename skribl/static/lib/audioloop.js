@@ -53,8 +53,8 @@
    * on, both ends move together, by the same number of frames and CUT_MS at
    * most either way, to where the loop's first samples come nearest the
    * song's own next ones after its last, over every channel. ONE MOVE FOR
-   * BOTH ENDS keeps the loop's length, so Fit my drawing and whole bars stay
-   * exact: moving each end to its own quiet moment, as the step 2 mock drew
+   * BOTH ENDS keeps the loop's length, so As long as my drawing and whole bars
+   * stay exact: moving each end to its own quiet moment, as the step 2 mock drew
    * it, changed the length by up to ten thousandths, and a loop that goes
    * round for minutes hears that as drift.
    * THE NEAREST CLEAN JOIN, NOT THE CLEANEST. A note comes round to the same

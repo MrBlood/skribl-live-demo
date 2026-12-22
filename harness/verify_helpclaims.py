@@ -379,10 +379,10 @@ CLAIMS = {
                        "verify_music.py::Smooth restart carries a playing Hear the loop over to the new join",
                        "verify_musicdoors.py::Smooth restart's switch turns the fold on at its last length, and off"],
     "As long as my drawing": ["probe:loop_window",
-                       "verify_music.py::Fit my drawing sets the loop to the replay's length",
+                       "verify_music.py::As long as my drawing sets the loop to the replay's length",
                        "verify_musicdoors.py::Fit counts the smooth restart: what is heard is as long as the drawing"],
     "As long as my flip": ["probe:loop_window",
-                         "verify_music.py::Fit my flip counts each page at its own length",
+                         "verify_music.py::As long as my flip counts each page at its own length",
                          "verify_musicdoors.py::Whole song loops all of a short song, and a long one's first 20 seconds"],
     "Hear the restart": ["verify_audio.py::no click at the seam",
                          "verify_music.py::Hear the restart plays the join, smooth restart and all"],
@@ -833,7 +833,7 @@ DRAWING_S = {"/skribl-pad": "() => getPlaybackDuration() / 1000", "/flip": "() =
 
 
 def probe_loop_window(b, nm, path):
-    """Fit my drawing makes what is heard exactly as long as the drawing plays."""
+    """As long as my drawing makes what is heard exactly as long as the drawing plays."""
     ctx, pg, errs = fresh(b, path)
     if path == "/flip":
         for i in range(11):

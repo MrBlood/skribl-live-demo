@@ -21,7 +21,7 @@
    its path (verify_compose). #}
 {% from 'skribl/_skribl_music_glyph.html' import music_glyph %}
 {% set kind = kind|default('pad') -%}
-{#- "flip": Play with my flip, Your flip, Fit my flip. It was "animation", and
+{#- "flip": Play with my flip, Your flip, As long as my flip. It was "animation", and
     Flip's "with my animation" ran past Play's round end on 380-390px phones. -#}
 {% set work = 'flip' if kind == 'flip' else 'drawing' -%}
 {% if kind == 'flip' -%}
@@ -70,7 +70,7 @@
       its length, Hear the restart and Cut on silence; Exact times, Start and
       End of loop typed or stepped. It was one view and More (#fineTuneToggle;
       DECISIONS.md, "The music drawer, streamlined"), and before that three
-      levels. The ids stay: Match Drawing Time is Fit my drawing, Test Seam is
+      levels. The ids stay: Match Drawing Time is As long as my drawing, Test Seam is
       Hear the restart, Preview Loop is Hear the loop, Crossfade is Smooth
       restart's length. -#}
   <div id="musicDetail" class="music-detail" data-door="none" hidden>
@@ -219,7 +219,7 @@
           <button type="button" class="dp-tile" data-dp="restart" aria-expanded="false" aria-controls="musicDoorRestart"><span class="dp-art mt-door-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7c5 0 6 10 11 10h7"/><path d="M3 17c5 0 6-10 11-10h7"/></svg></span><span class="dp-k">Restart</span> <span class="dp-v"></span></button>
           <button type="button" class="dp-tile" data-dp="exact" aria-expanded="false" aria-controls="musicDoorExact"><span class="dp-art mt-door-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V10M10 3h4M18.5 6.5l1-1"/></svg></span><span class="dp-k">Exact</span> <span class="dp-v"></span></button>
         </div>
-        {#- LENGTH: Skribl's pick, Fit my {{ work }} and Whole song, the draw
+        {#- LENGTH: Skribl's pick, As long as my {{ work }} and Whole song, the draw
             drawer's three choices, the one the loop is lit. Skribl's pick
             carries Skribl's mark, the two stars, which the Length tile's
             picture wears while the loop is the pick; it is the way back to it

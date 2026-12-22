@@ -50,7 +50,8 @@
  * 4, 8, 16 or 32 beats (3, 6, 12 or 24 for a song in three): where the
  * editor asks for the drawing's length
  * (`fitsByDefault`, the Pad), the count nearest the drawing (the owner's
- * pick; Fit my drawing makes it exact), else the most that fit the 20s. The
+ * pick; As long as my drawing makes it exact), else the most that fit the
+ * 20s. The
  * beat heard is the song's beat at once, marked heard, so the beat count,
  * Snap to the beat and "a bar" use it and the beat line says "heard by
  * Skribl"; a tap makes it the taps'. Until it has listened (it reads a few
@@ -76,8 +77,8 @@
  * A SMOOTH RESTART MAKES THE LOOP SHORTER. The crossfade folds the loop's end
  * over its start (lib/audioloop.js), so what is heard comes round sooner than
  * the stretch selected, by the crossfade's length. "Fits your drawing", the
- * lengths the lines say and Fit my drawing all count what is heard. Match
- * Drawing Time did not, so with a crossfade set it fell short of the drawing.
+ * lengths the lines say and As long as my drawing all count what is heard.
+ * Match Drawing Time did not, so with a crossfade set it fell short of the drawing.
  *
  * THE PAIR THAT PLAYS (owner: "How do I test the loop without having it show
  * me drawing?"): Play with my drawing presses the editor's Play, and Hear the
@@ -145,7 +146,7 @@
  *   pageArt(n)          optional (Flip): page n's little picture for the lane,
  *                       and laneHeight(box, base), the lane's height for it
  *   changed()           the editor's autosave
- *   drawingSeconds()    the drawing's length, for Fit my drawing
+ *   drawingSeconds()    the drawing's length, for As long as my drawing
  *   fitsByDefault       Skribl's pick is as long as the drawing (the Pad)
  *   fitted()            optional: Skribl has listened and the loop is as
  *                       long as the drawing (the Pad's toast says so)
@@ -1225,7 +1226,7 @@
       if (pickText && pickText._html !== html) { pickText.innerHTML = html; pickText._html = html; }
     }
 
-    /* ---- LENGTH: Skribl's pick, Fit my drawing and Whole song. ------------
+    /* ---- LENGTH: Skribl's pick, As long as my drawing and Whole song. -----
      * The draw drawer's three choices in the Length door, the one the loop is
      * lit, as the door's tile says. Where two are the same loop (the Pad's
      * pick without ears is as long as the drawing, a short song's is the
@@ -1237,10 +1238,11 @@
      * beats); Fit the drawing's; Whole song the song's, or its first 20s.
      * While a song a draft brought back is heard again, the pick waits,
      * listening: until then it is the one without ears.
-     * Fit my drawing: what is heard as long as the drawing, its start kept
-     * unless that would run it past the song's end (it was Match Drawing
-     * Time). Whole song: the song from its top, or the longest loop there is
-     * when the song is longer than that. */
+     * As long as my drawing: what is heard as long as the drawing, its start
+     * kept unless that would run it past the song's end (it was Match Drawing
+     * Time, then Fit my drawing until Dec 22, when Follow the music came to
+     * fit the drawing). Whole song: the song from its top, or the longest
+     * loop there is when the song is longer than that. */
     var pickCard = $('musicPickCard'), pickSub = $('musicPickSub');
     var fit = $('matchDrawingBtn'), fitSub = $('musicFitSub');
     var whole = $('musicWholeBtn'), wholeName = $('musicWholeName'), wholeSub = $('musicWholeSub');
@@ -1811,7 +1813,7 @@
      * The editor's own Play, so the drawing replays with its music exactly as
      * Play plays it (and Play shows the whole drawing, lib/drawerdetent.js
      * revealTop). It follows the editor's Play however that is pressed. With
-     * nothing to replay it waits, as Fit my drawing does: Hear the loop,
+     * nothing to replay it waits, as As long as my drawing does: Hear the loop,
      * beside it, plays the music on its own. */
     var play = $('musicPlayBtn');
     function drawn(secs) {
@@ -2282,7 +2284,7 @@
      * A clean cut clicks where the loop's last sample jumps to its first. On,
      * both ends move together, a few thousandths at most, to where the end
      * runs into the start without the jump; the loop keeps its length, so
-     * Fit my drawing and whole bars stay exact. On for a new song. Its words
+     * As long as my drawing and whole bars stay exact. On for a new song. Its words
      * say what it moved, from the same arithmetic as the bake; with a smooth
      * restart there is nothing to cut, and they say that. Whatever plays
      * takes the new cut, as a new smooth restart does. */

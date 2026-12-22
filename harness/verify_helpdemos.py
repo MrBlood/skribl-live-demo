@@ -256,6 +256,20 @@ check("the Watercolor example is paint on a watercolor paper: a score of lines o
       and WC["background"].get("grain") == "cold" and 12 <= _secs <= 30,
       f"{len(_paint)} lines of paint, {sorted({p[0] for w in _paint for p in w['p']})}, dried {len(_dries)} times, on {WC['background'].get('grain')}, {_secs:.1f} s")
 
+# ---- 1f. the Follow the music example follows its music -----------------------
+# (The owner, Dec 22: "I like the jellyfish too so maybe you can use that somewhere
+# too"; harness/tools/make_watercolor.py, its tune harness/tools/art/jellyfish_tune.py.)
+print("\nTHE FOLLOW THE MUSIC EXAMPLE -- a jellyfish, in time with its waltz")
+JF = json.loads((DEMOS / "jellyfish.json").read_text())["frames"][0]
+_at, _ms = JF["music"]["follow"]["at"], JF["music"]["follow"]["ms"]
+_starts, _n = [a / 1000 for a in _at[::2]], sum(1 for i, q in enumerate(JF["strokes"]) if not i or q.get("start"))
+_beat = 60 / JF["music"]["tempo"]["bpm"]
+_on = [abs(s / (_beat / 2) - round(s / (_beat / 2))) * _beat / 2 < 0.003 for s in _starts]
+check("the jellyfish names a place for every one of its lines, the first with the music, the last done as it ends, eight in ten on a beat or halfway to the next",
+      len(_at) == 2 * _n and _starts[0] == 0 and _ms - 1000 <= _at[-1] <= _ms and sum(_on) >= 0.8 * _n, f"{_n} lines, {sum(_on)} so, the last done at {_at[-1]} of {_ms}")
+check("...and carries no song of its own: its card names the file, fetched when it is opened", not JF["music"].get("data") and (DEMOS / "jellyfish.flac").stat().st_size < 400_000,
+      f"{(DEMOS / 'jellyfish.flac').stat().st_size:,} bytes beside it")
+
 # ---- 1d. the Text example's words are the Text tool's own ---------------------
 # How it works' Text card (the owner: "1 2 and 3", the second an example for
 # Text) is a speech bubble drawn with the pen, then "hello!" written in it by
@@ -440,6 +454,36 @@ with sync_playwright() as p:
                 break
         check(f"{name}: the Watercolor card, beside Brush's, plays, and what comes in on it is paint",
               w1["after"] == "brushes" and w2["state"] == "playing" and w2["engine"] and w2["n"] > max(120, 2 * w1["n"]), f"{w1} then {w2}")
+        # THE JELLYFISH, the Pad's: silent in the row, its song not even fetched; opened, its
+        # song is heard and it keeps time with it; closed, the posts' sound switch is as it was.
+        jf = pg.locator("#helpWatch .learn-card[data-demo-name=jellyfish]")
+        if name == "Pad":
+            def asked():                    # of the page's whole life, not from here on: the row is long loaded
+                return sum(u.endswith("/jellyfish.flac") for u in fetched)
+            jf.scroll_into_view_if_needed()
+            for _ in range(40):
+                pg.wait_for_timeout(200)
+                j1 = pg.evaluate("() => { const p = document.querySelector('#helpWatch .learn-card[data-demo-name=jellyfish]')._learnPlayer; return p ? [p.state().state, p.state().totalMs, p.state().elapsedMs] : null; }")
+                if j1 and j1[0] == "playing" and j1[2] > 600:
+                    break
+            quiet = asked()
+            pg.evaluate("() => { sessionStorage.removeItem('skribl.inline.sound'); const g = AudioBufferSourceNode.prototype.start; window.__songs = []; AudioBufferSourceNode.prototype.start = function (...a) { __songs.push([this.context, a[1] || 0, a[0], this.buffer.duration]); return g.apply(this, a); }; }")
+            jf.locator(".learn-stage").click()
+            for _ in range(40):
+                pg.wait_for_timeout(200)
+                if pg.evaluate("() => __songs.length"):
+                    break
+            pg.wait_for_timeout(1500)
+            j2 = pg.evaluate("""() => { const p = document.querySelector('#learnViewerStage .skribl-inline')._skriblInline, s = window.__songs[__songs.length - 1]; if (!s) return null;
+                return { song: s[3], muted: p.state().muted, drawing: Math.round(p.state().elapsedMs), heard: Math.round((s[1] + s[0].currentTime - s[2]) * 1000), late: Math.round(((s[0].baseLatency || 0) + (s[0].outputLatency || 0)) * 1000) }; }""")
+            pg.locator("#learnViewerClose").click()
+            pg.wait_for_timeout(300)
+            check(f"{name}: the jellyfish plays silent in the row, its song not fetched, as long as its waltz", j1 and j1[0] == "playing" and j1[1] == 19200 and not quiet, f"{j1}, asked {quiet}")
+            check(f"{name}: ...opened, its song is heard and the two go together", bool(j2) and asked() == 1 and not j2["muted"] and abs(j2["song"] - 19.2) < 0.01
+                  and abs(((j2["drawing"] - j2["heard"] + j2["late"] + 9600) % 19200) - 9600) < 120, str(j2))
+            check(f"{name}: ...and closed, the posts' sound switch is as it was", pg.evaluate("() => sessionStorage.getItem('skribl.inline.sound')") is None)
+        else:
+            check(f"{name}: no jellyfish, for Flip has no Follow the music", jf.count() == 0)
         pg.evaluate(HOME_TOP)
         pg.wait_for_timeout(300)
 
