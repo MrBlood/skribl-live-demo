@@ -1,6 +1,5 @@
-/* The ground a new drawing starts on: Paper in the light theme, the dark
- * canvas in the dark one. The owner, of the mock (both editors, phone and
- * desk): "Do Paper." Shared by the Pad (editor_draft.js, editor_menu.js) and
+/* The ground a new drawing starts on: Paper in the light theme, the dark canvas in the dark one, and Paper in both while Watercolor is the brush.
+ * The owner, of the mock (both editors, phone and desk): "Do Paper." Shared by the Pad (editor_draft.js, editor_menu.js) and
  * Flip (flip.js); the player never loads it, because a posted Skribl carries
  * its own ground.
  *

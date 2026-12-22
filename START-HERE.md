@@ -940,7 +940,7 @@ rather than a shared rule.
 | `book.js` | Pad+Flip | The little book: what Ask's "New here?" opens (owner, after v323: the little book mock, "Yes to all as long as it's kind"; piece three of the help in four layers, FUTURE.md 6p). |
 | `brushes.js` | Pad+Flip | Brushes — presets expressed entirely through per-point size and colour. |
 | `brushfield.js` | Flip | The arithmetic behind tools that act on ink already on the page. |
-| `canvasground.js` | Pad+Flip | The ground a new drawing starts on: Paper in the light theme, the dark canvas in the dark one; Paper in both while Watercolor is the brush. |
+| `canvasground.js` | Pad+Flip | The ground a new drawing starts on: Paper in the light theme, the dark canvas in the dark one, and Paper in both while Watercolor is the brush. |
 | `canvassizes.js` | Pad+Flip+library+in-post | Canvas presets — the one table both editors read. |
 | `canvaszoom.js` | Pad+Flip | The canvas magnifier: zoom, pan, the HUD, its grip, wheel and Space-drag. |
 | `capmore.js` | Pad+Flip+player+gallery+host gallery | A CAPTION AT TWO LINES, AND A "MORE" WHERE THERE IS MORE. |
@@ -1020,7 +1020,7 @@ rather than a shared rule.
 | `paperdraws.js` | player+in-post | A PAPER THAT DRAWS ITSELF (Wrap, step 3, Before Play; DECISIONS.md, "Wrap, mocked", answer 6), on the link page and on a card (the in-post player). |
 | `paperpick.js` | Pad+Flip | The papers on a new drawing's empty canvas, said: a tap is the draw drawer's own pick, and a stroke that starts on one is a stroke (THE PAPER, SAID: the owner's B, Dec 11; DECISIONS.md, "The paper, said"). |
 | `pendingcards.js` | Pad+Flip | The file rows of the Photo and Music drawers -- the drop area until a file is added, then the file itself and its bin -- with the "re-add your file" cards and the tab dots that hint media is waiting: one implementation for both editors. |
-| `penswoosh.js` | Pad+Flip | The pen SWOOSH — the pen button drawn as the stroke it will make, in Watercolor's paint while that is the brush. |
+| `penswoosh.js` | Pad+Flip | The pen SWOOSH — the pen button drawn as the stroke it will make. |
 | `photoblur.js` | Pad+Flip+player+library+in-post | A background photo's blur, in the drawing's own pixels and with no rim at its edges, wherever it shows. |
 | `photofit.js` | Pad+Flip+player+library+in-post | Photo fit geometry — the part both editors and the player must agree on. |
 | `pillfit.js` | Pad+Flip | The autosave pill yields to the controls it would sit on. |

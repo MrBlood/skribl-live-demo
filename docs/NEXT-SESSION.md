@@ -34,7 +34,8 @@ list from the newest handoff:
 
     THEN ASK ME, one at a time, your default first and why, in plain words:
     1. How Follow the music sounds on my iPhone: give me its few taps
-       (docs/DEVICE-CHECKLIST.md), the jellyfish with it.
+       (docs/DEVICE-CHECKLIST.md), the jellyfish with it; and whether
+       Watercolor opens on Paper and Blooby lands on his stage.
     2. The two old demo pages, blooby.app/feed and blooby.app/host/, before
        the lock comes off.
     3. The Gallery's address, /explore.
