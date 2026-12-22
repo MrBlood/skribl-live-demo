@@ -171,6 +171,14 @@
     m = f && /^(\d+)x(\d+)x(\d+)$/.exec(f.getAttribute('data-skribl-coming') || '');
     return m && +m[1] && +m[2] && +m[1] <= 4096 && +m[2] <= 4096 ? { w: +m[1], h: +m[2], pages: +m[3], ink: true } : null;
   }
+  /* ...and an empty canvas's words are held back until it is in: html.skribl-coming, asked for before anything paints
+     (_skribl_fit_early.html) and let go by editor_compose.js when the drawing arrives, or after five seconds. */
+  function hold() {
+    var c = coming();
+    if (c) { global.document.documentElement.classList.add('skribl-coming'); setTimeout(arrived, 5000); }
+    return c;
+  }
+  function arrived() { global.document.documentElement.classList.remove('skribl-coming'); }
   function noted(kind) {
     if (global.SKRIBL_COMPOSE) return coming();
     if (global.SKRIBL_LETTERS) return null;
@@ -181,5 +189,5 @@
   }
 
   global.SkriblChromeFit = { watch: watch, span: span, columnWidth: columnWidth, reach: reach, roomOf: roomOf, startShape: startShape,
-                             padShape: padShape, note: note, noted: noted, coming: coming };
+                             padShape: padShape, note: note, noted: noted, coming: coming, hold: hold, arrived: arrived };
 })(window);
