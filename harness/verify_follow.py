@@ -153,6 +153,9 @@ with sync_playwright() as pw:
               all(g["off"] <= 0.002 for g in got.values()) and sum(g["half"] >= 0.5 for g in got.values()) >= 8, json.dumps({k: [g["off"], g["half"]] for k, g in got.items()}))
         check("...and the hand is its own: inside a line every point keeps its place, and no line is drawn slower than six tenths of its pace",
               all(g["odd"] < 0.6 and g["pace"][0] >= 0.58 for g in got.values()), json.dumps({k: [g["odd"], g["pace"]] for k, g in got.items()}))
+        slow = {k: read(v, length=40.0) for k, v in pg.evaluate(FIT, [["pen", "shape", "text", "brushes"], {"len": 40, "start": 0, "tempo": T120, "near": 1}]).items()}
+        check("...and a quick little one in forty seconds of music is drawn at no crawl and is done as the music ends all the same, the wait before its last line", all(g["last"] <= 0.76 and g["pace"][0] >= 0.58 and g["order"] for g in slow.values()),
+              json.dumps({k: [g["n"], g["last"], g["pace"]] for k, g in slow.items()}))
         even = pg.evaluate(FIT, [["cat"], {"len": 16, "start": 0, "tempo": T120, "near": 0}])["cat"]
         k = [((even["at"][2 * i]) / 1000) / o[0] for i, o in enumerate(even["own"]) if o[0] > 0.5]
         check("at 0% it is the hand's own timing, all of it stretched by one number", max(k) / min(k) < 1.002 and even["ms"] == 16000, f"{min(k):.4f} to {max(k):.4f}")
@@ -395,6 +398,7 @@ with sync_playwright() as pw:
           free: q('musicInTimeFree').disabled, stems: q('musicTimeline')._painted.stems.length, tip: !!h && h.classList.contains('on') && +getComputedStyle(h).opacity > 0.5, tipIn: !!r && r.left >= 0 && r.right <= innerWidth && r.top >= 0, undo: !q('musicUndo').disabled, redo: !q('musicRedo').disabled, y: scrollY, hint: q('musicInTimeHint').innerText }; }"""
         was = pg.evaluate(NOW)
         x, y, to = pg.evaluate(AT, [18, 8.0])
+        to += 5                                         # near the beat, as a finger is: it lands on it
         touch("touchStart", x, y)
         for i in range(1, 13):
             touch("touchMove", x + (to - x) * i / 12, y)

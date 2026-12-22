@@ -72047,7 +72047,7 @@ every line in order, with room for each to be drawn, and the set that moves them
 from an even stretch wins. Where there is no room the hand hurries a little more.
 Three thousand lines go in runs that share a place.
 
-FOUR THINGS A SECOND READING FOUND, before it went out:
+SEVEN THINGS A SECOND READING FOUND, before it went out:
 - A DRAWING THAT TOOK OVER A MINUTE starts on Fit when its artist leaves the speed on
   Auto, so one that followed its music would have started out of time with it. Auto
   starts one in time (`lib/replayline.js` `fromPost`), and the Post sheet says so.
@@ -72059,6 +72059,19 @@ FOUR THINGS A SECOND READING FOUND, before it went out:
 - A POST'S PAGE KNOWS IT IS IN TIME before its drawing has come, so its words do not
   change as it does. And one whose lines were counted for another drawing plays as
   drawn, and does not say it is in time.
+- ON THE PAD, A DRAG OF THE REPLAY'S BAR MOVED THE DRAWING AND LEFT THE SONG, and from
+  there on neither was in time with the other. The song is begun again where the
+  drawing is taken: a drag, a key, a new speed (`editor_music.js` `padInTime`).
+- AND THE PAD KEPT THE PAGE'S CLOCK, where a link's player and the feed's keep the
+  song's as it is HEARD (`lib/holdtiming.js` `songClock`): on headphones a fifth of a
+  second behind, its lines would have come that much before their beats, on the one
+  screen where they are set. It keeps the song's now, for a drawing that follows it;
+  within 3 ms of each other here, dragged, paused and at twice the speed.
+- THE SONG BEGAN AGAIN AS THE DRAWING ENDED. One that follows its music is done just as
+  the loop comes round, and the song was stopped once it was: 50 ms of the next first
+  beat reached the speakers of a link (recorded; more on a phone, more again on
+  Bluetooth). It is told to end on its last beat, half a second before it gets there
+  (`lib/audioloop.js` `fadeOut`'s `by`), on the Pad, a link and the feed.
 
 A DRAW-BACK HAS THE SONG WITHOUT THE FIT. Theirs opens it as an overture of a few
 seconds (Nov 19), then yours; their lines' places on the song would be neither.
