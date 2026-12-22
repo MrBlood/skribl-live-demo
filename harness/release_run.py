@@ -271,6 +271,7 @@ BATCHES = [
     ["verify_papers.py"],                  # measures — the paper's grain read off the paint, every surface it shows on
     ["verify_penpaper.py"],                # measures — the pens on the papers read off the paint, every painter
     ["verify_watercolor.py"],              # measures — the water read off its own state, every painter, partway too
+    ["verify_wateredge.py"],               # the edge of a wet place, on the engine alone; and never a start on clear water
     ["verify_flipwater.py"],               # measures — each Flip page's water read off its paint, every player and file
     ["verify_waterpaper.py"],              # measures — every ground a canvas is painted in, from the first frame, and its glide as the brush is picked
     ["verify_letitdry.py"],                # measures — the drop's breath and the drying's time-lapse, on the clock
