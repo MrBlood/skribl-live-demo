@@ -1767,11 +1767,7 @@ function recolorRepaint(pts, comp) {
 // paint, fading (`a`, how much shows). Reduce Motion has no fade.
 function inkOff(comp) { recolorRepaint([], comp); }
 let _ink = 1;
-function inkShown(a) {
-  if (a === _ink) return;
-  _ink = a;
-  for (const c of [canvas, canvas.__water]) if (c) c.style.opacity = a < 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches ? a : '';
-}
+function inkShown(a) { if (a !== _ink) for (const c of [canvas, canvas.__water]) if (c) c.style.opacity = (_ink = a) < 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches ? a : ''; }
 
 // How long the replay is: as long as its music when it follows it, or lies under
 // a whole song (editor_music.js padFollowMs); or, asked for its `own`, the

@@ -520,8 +520,11 @@ with sync_playwright() as sp:
     # yes", Dec 22), +1,470 B: a song played from its own buffer and found
     # behind its mark, a drawing's rest under it, a Flip's rounds, the song's
     # end (verify_player_isolation says what each file took). 175,588 measured.
+    # And RAISED, in both places together, by a short drawing that draws itself
+    # again under one (the same "All yes"), +1,400 B: its list laid that many
+    # times, and its ink taken off and faded between. 176,988 measured.
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 175_588,
+          lean_total <= 176_988,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
@@ -791,7 +794,10 @@ with sync_playwright() as sp:
     # played from its own buffer, found behind its mark, and what a drawing and
     # a Flip do under it (verify_player_isolation's line says what each file
     # took), spent first (+1,560 B before).
-    _target = 175_594
+    #
+    # AND 1,400 B MORE for a short drawing that draws itself again under one
+    # (the same "All yes"), spent first as verify_player_isolation's line says.
+    _target = 176_994
     _margin = _target - lean_total
     check(f"REACHES the {_target:,} target (strip + whitespace collapse; 153,800 once its debt is paid)",
           lean_total <= _target,
