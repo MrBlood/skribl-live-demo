@@ -71693,3 +71693,34 @@ Studio saves itself only when Save is pressed.
 NOT TESTED HERE: Safari and the Home Screen app; docs/DEVICE-CHECKLIST.md has the
 taps. THE TELL: the Pad, a wrapping paper, swipe the app away, open it, Post: it
 is still wrapped.
+
+## After v331 -- A long painting is saved packed (X3's third open part, FUTURE.md 6ax; Dec 21, night)
+
+A long drawing is saved packed (`lib/pointpack.js`, v322): four characters a point
+where plain words are seventy. The packer could not describe a line of
+watercolor, whose first point carries its paint and its brush, and refused what
+it could not describe, by design; so one line of paint left the whole drawing
+plain. FUTURE.md had it as a painting that "can fill the browser's storage". It
+was worse: past about 75,000 points the write does not fit at all, and nothing
+was saved. Found by putting one there: a painting of 120,000 points, 0
+characters kept, on the Pad and on Flip.
+
+NOW a line of paint is packed with the rest: that painting is 485,458 characters
+(8,512,447 as plain words), a painted Flip of the same length 492,001, every
+point and every brush back as it was.
+
+HOW: each different paint and brush, or moment of the paper's, once, in words
+(`w`), its place there after the line's flags. A PACK WITH PAINT IN IT IS VERSION
+2, so a page from before it (another tab, a phone with no network) refuses it
+whole and moves it aside as one it cannot read; as version 1 it would have been
+laid down as ink and saved so. A drawing with no paint is version 1, unit for
+unit what it was.
+
+PAD AND FLIP: shared. Nothing on any screen.
+
+THE CHECK: `verify_sharedrules` (a hundred of its three hundred random drawings
+painted; what it refuses; the versions; a plain pack's units pinned), 107/107;
+`verify_drafts`'s LONG part, three new rows. SHOWN RED (`breaks.py`): paint
+refused as before, four rows in both; paint in version 1, the suite stops at it;
+one brush for every line; paint forgotten coming back; paint on a line of ink
+let through.

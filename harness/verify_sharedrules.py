@@ -473,27 +473,34 @@ with sync_playwright() as p:
     pk = _kp.evaluate("""() => {
       const W = window.SkriblPointWrite, P = window.SkriblPointPack; let s = 11;
       const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-      let trips = 0, off = 0, first = null;
+      let trips = 0, off = 0, first = null, painted = 0, versions = {};
+      // A line of paint: its brush, or a moment of the paper's (lib/watercolor.js).
+      const paint = () => rnd() < 0.2 ? { do: ['wet', 'dry', 'done'][Math.floor(rnd() * 3)] } : rnd() < 0.1 ? { do: 'tilt', a: Math.floor(rnd() * 60) }
+        : { p: rnd() < 0.2 ? [] : rnd() < 0.5 ? [['ultra', 1]] : [['rose', Math.round(rnd() * 98 + 1) / 100], ['sap', 0.4]], w: 1 + rnd() * 11, b: Math.floor(rnd() * 100), g: 10 + Math.floor(rnd() * 90), e: rnd() * 100 };
+      const same = (a, b) => a === b || (a && b && typeof a === 'object' && JSON.stringify(a) === JSON.stringify(b));
       for (let trial = 0; trial < 300; trial++) {
-        const pts = [], groups = [], ng = 1 + Math.floor(rnd() * 40);
+        const pts = [], groups = [], ng = 1 + Math.floor(rnd() * 40), wet = trial % 3 === 0;
+        let paints = 0;
         for (let g = 0; g < ng; g++) {
-          const len = Math.floor(rnd() * 60), er = rnd() < 0.2;
+          const len = Math.floor(rnd() * 60), water = wet && rnd() < 0.5, er = !water && rnd() < 0.2;
           const col = ['#7c5cff', '#000', 'rgba(1,2,3,0.5)', '#ffffff'][Math.floor(rnd() * 4)];
           groups.push(len);
           for (let j = 0; j < len; j++) {
             const q = { x: (rnd() - 0.2) * 5000 / 3, y: (rnd() - 0.2) * 5000 / 7, color: col, size: rnd() * 40,
                         t: rnd() < 0.5 ? Math.floor(rnd() * 9e6) : rnd() * 9e6, erase: er };
             if (j === 0 && rnd() < 0.9) q.start = true;
+            if (j === 0 && water) { q.pen = 'water'; q.wc = paint(); paints++; }
             pts.push(q);
           }
         }
         const packed = P.pack(pts, groups);
         if (!packed) { off++; first = first || { trial, why: 'refused a drawing it should pack' }; continue; }
+        painted += paints > 0; versions[packed.v + (paints ? ' paint' : '')] = 1;
         const back = P.unpack(JSON.parse(JSON.stringify(packed))), want = pts.map(W.point);
         let bad = JSON.stringify(back.groups) !== JSON.stringify(groups) || back.points.length !== want.length;
         for (let q = 0; q < want.length && !bad; q++)
           for (const k of new Set([...Object.keys(want[q]), ...Object.keys(back.points[q])]))
-            if (want[q][k] !== back.points[q][k]) { bad = true; first = first || { trial, q, k, want: want[q][k], got: back.points[q][k] }; }
+            if (!same(want[q][k], back.points[q][k])) { bad = true; first = first || { trial, q, k, want: want[q][k], got: back.points[q][k] }; }
         if (bad) off++; else trips++;
       }
       const b0 = { x: 1.234, y: 5.678, color: '#000', size: 3, t: 10, start: true }, b1 = { x: 2, y: 6, color: '#000', size: 3, t: 20 };
@@ -504,20 +511,29 @@ with sync_playwright() as p:
         'a NaN': [[b0, Object.assign({}, b1, { x: NaN })], [2]],
         'a number written as a string': [[b0, Object.assign({}, b1, { y: '6' })], [2]],
         'groups that do not add up': [[b0, b1], [3]],
+        'paint on a line of ink': [[Object.assign({ wc: { do: 'wet' } }, b0), b1], [2]],
+        'a water line with no paint': [[Object.assign({ pen: 'water' }, b0), b1], [2]],
+        'paint past the first point of a line': [[Object.assign({ pen: 'water', wc: { do: 'wet' } }, b0), Object.assign({ wc: { do: 'wet' } }, b1)], [2]],
         'erase on half a stroke': [[Object.assign({}, b0, { erase: true }), b1], [2]] };
       const refused = {}; for (const k in refuse) refused[k] = P.pack(refuse[k][0], refuse[k][1]) === null;
-      const good = P.pack([b0, b1], [2]);
+      const good = P.pack([b0, b1], [2]), wetOne = P.pack([Object.assign({ pen: 'water', wc: { do: 'wet' } }, b0), b1], [2]);
       const breaks = { 'cut short': Object.assign({}, good, { s: good.s.slice(0, -1) }),
         'a character from outside the form': Object.assign({}, good, { s: 'A' + good.s }),
         'a count that does not match': Object.assign({}, good, { n: 3 }),
-        'another version': Object.assign({}, good, { v: 2 }),
+        'another version': Object.assign({}, good, { v: 3 }), 'the painted version with no paint in it': Object.assign({}, good, { v: 2 }),
+        'a paint it does not hold': Object.assign({}, wetOne, { w: [] }), 'paint in the version without it': Object.assign({}, wetOne, { v: 1 }),
         'units left over': Object.assign({}, good, { s: good.s + String.fromCharCode(0x0100) }) };
       const threw = {}; for (const k in breaks) { try { P.unpack(breaks[k]); threw[k] = false; } catch (e) { threw[k] = true; } }
       const wide = P.pack([{ x: -99999.99, y: 4096, color: '#000', size: 0, t: 7.2e7, start: true }, b1], [2]).s;
       let lo = 0xFFFF, hi = 0; for (const c of wide + good.s) { lo = Math.min(lo, c.charCodeAt(0)); hi = Math.max(hi, c.charCodeAt(0)); }
-      return { trips, off, first, refused, threw, lo, hi }; }""")
+      return { trips, off, first, refused, threw, lo, hi, painted, versions: Object.keys(versions).sort(),
+               plain: [good.v, 'w' in good, [...good.s].map(c => c.charCodeAt(0) - 256).join(' ')] }; }""")
     check("a packed drawing comes back exactly as the rule writes it (300 random drawings, through JSON)",
           pk["trips"] == 300 and pk["off"] == 0, f'{pk["trips"]} exact, {pk["off"]} off: {pk["first"]}')
+    check("...a hundred of them with watercolor in, each line's paint whole; those alone in the version an older page refuses"
+          " (it would have read the paint as ink), and one with none unit for unit what it was",
+          pk["painted"] >= 80 and pk["versions"] == ["1", "2 paint"] and pk["plain"] == [1, False, "4 0 4 246 1136 600 20 154 64 0 20"],
+          f'{pk["painted"]} painted, versions {pk["versions"]}, a plain one {pk["plain"]}')
     check("...and what the form cannot describe is refused, never approximated",
           all(pk["refused"].values()), str({k: v for k, v in pk["refused"].items() if not v}) or str(pk["refused"]))
     check("...and a damaged packed drawing throws rather than reading as a smaller one",
