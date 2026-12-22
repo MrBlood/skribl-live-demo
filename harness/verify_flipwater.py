@@ -550,9 +550,9 @@ with sync_playwright() as pw:
         check("the Pad's MP4 and WebM: the same, frame by frame, each ending on the drawing dried at its own size (pixel for pixel)",
               grows(mp4) and grows(webm) and mp4H[-1] == ends["mp4"] and webmH[-1] == ends["webm"],
               f"{mp4[:2]}..{mp4[-2:]} last {mp4H[-1:]} end {ends['mp4']}; {webm[:2]}..{webm[-2:]} last {webmH[-1:]} end {ends['webm']}")
-        hold = webmH[-21:]
+        hold = webmH[pg.evaluate("() => { const t = buildPlaybackTimeline(); return Math.ceil(t[t.length - 1].playT * 30 / 1000); }"):]   # every frame after its last line is done
         check("...and the paint dries over the hold, not at once: the WebM's hold shows it wet, part way and dry (three or more pictures)",
-              len(set(hold)) >= 3 and hold[-1] == ends["webm"], f"{len(set(hold))} different in its last 21 frames")
+              len(set(hold)) >= 3 and hold[-1] == ends["webm"], f"{len(set(hold))} different in its last {len(hold)} frames")
         check("the Pad's PNG carries the paint, as the drawing rests", pngBlue == rest, f"{pngBlue} rest {rest}")
         pctx.close()
         # Flip
