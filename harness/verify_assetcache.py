@@ -18,6 +18,7 @@ In-process, so the caches can be inspected directly; cache-size and byte-length
 assertions rather than wall-clock ones, because a timing threshold on shared CI
 is a flake generator.
 """
+import os
 import pathlib
 import re
 import sys
@@ -201,6 +202,54 @@ check(f"after it, every page's files are already done: serving all {len(set().un
       "adds nothing to either cache and redoes nothing",
       not added and not redone and len(s3) >= len(lexed),
       f"{len(added)} added ({', '.join(added[:4])}), {len(redone)} redone; strip {len(s3)}, gzip {len(g3)}")
+print("\nANOTHER BLUEPRINT'S FILES, PACKED THE SAME — security.pack_static, as the site asks for it")
+# The site's own scripts and styles are written in comments as these are, and went
+# out with every word of them until Dec 21 (the owner's phone, on data: "Load times
+# are long"): its stylesheet, which every page waits for, 90 KB on the wire where it
+# is 29. Asked of a host with the site mounted as the demo mounts it, its frame alone.
+import social                                                     # noqa: E402
+app4 = Flask("site_host")
+app4.config.update(SQLALCHEMY_DATABASE_URI="sqlite:///" + os.path.join(tempfile.mkdtemp(), "packs.db"), SECRET_KEY="harness-packs")
+_d4 = SQLAlchemy()
+_d4.init_app(app4)
+skribl.init_skribl(app4, session=lambda: _d4.session)
+social.init_social(app4)
+c4 = app4.test_client()
+sbp = app4.blueprints["social"]
+SITE = ROOT / "social" / "static"
+s4 = app4.extensions["skribl"].setdefault("strip_cache", {})
+g4 = app4.extensions["skribl"].setdefault("gzip_cache", {})
+with app4.test_request_context():
+    names4 = {n: skribl.asset_url(sbp, n) for n in ("social.css", "social.js", "compose.js", "blooby-home-180.png")}
+seen4 = {}
+for n, u in names4.items():
+    disk = (SITE / n).read_bytes()
+    whole, small, false_ = c4.get(u), c4.get(u, headers=GZIP), c4.get(u.split("?")[0] + "?v=00000000")
+    seen4[n] = {"disk": len(disk), "whole": len(whole.data), "sent": len(small.data), "how": small.headers.get("Content-Encoding"),
+                "kept": small.headers.get("Cache-Control"), "false": false_.data == disk and "immutable" not in (false_.headers.get("Cache-Control") or ""),
+                "same": whole.data == disk}
+_text4 = [n for n in names4 if n.endswith((".css", ".js"))]
+check("the site's scripts and styles go out without their comments and compressed, kept for a year by their content",
+      all(seen4[n]["whole"] < 0.75 * seen4[n]["disk"] and seen4[n]["how"] == "gzip" and seen4[n]["sent"] < 0.45 * seen4[n]["whole"]
+          and "immutable" in seen4[n]["kept"] for n in _text4), str(seen4))
+check("...a picture is kept as long and sent as it is; a made-up ?v= gets the file on disk and no promise",
+      seen4["blooby-home-180.png"]["same"] and seen4["blooby-home-180.png"]["how"] is None
+      and "immutable" in seen4["blooby-home-180.png"]["kept"] and all(v["false"] for v in seen4.values()), str(seen4["blooby-home-180.png"]))
+_pg4 = c4.get("/", headers=GZIP)
+check("...and its pages are left as they are: packing is for its files, a page is the host's",
+      _pg4.status_code == 200 and _pg4.mimetype == "text/html" and "Content-Encoding" not in _pg4.headers, f"{_pg4.status_code} {dict(_pg4.headers)}"[:300])
+s4.clear(); g4.clear()
+site_disk = [f for f in SITE.rglob("*") if f.is_file() and not f.name.startswith(".")]
+n_site = sum(1 for f in site_disk if f.suffix in (".js", ".css") or _sec._COMPRESSIBLE.match(mimetypes.guess_type(f.name)[0] or ""))
+n4 = skribl.warm_assets(app4)
+held = {k[0].rsplit("/static/", 1)[-1] for k in s4}
+check(f"warm_assets does the site's files too ({n_either} and {n_site}), every script and style of it ready before the first visitor",
+      n4 == n_either + n_site and n_site > 20
+      and all(str(f.relative_to(SITE)) in held for f in site_disk if f.suffix in (".js", ".css")), f"asked for {n4}; {len(held)} held")
+check("...and both caches still sit above every file of the two together",
+      _sec._STRIP_CACHE_MAX > n_lex + n_site and _sec._GZIP_CACHE_MAX > n_zip + n_site, f"{n_lex} + {n_site}, {n_zip} + {n_site}")
+
+
 def _quiet(target):
     try:
         return skribl.warm_assets(target)
