@@ -437,6 +437,16 @@
       var w = tile.clientWidth, cs = global.getComputedStyle(tile);
       return w - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
     }
+    // ...measured once, and only while the drawer is open: shut, a tile has no
+    // width, and the less than nothing it came to was kept, so every word
+    // "fitted" from then on ("31.21-4..." cut off on a phone, for any song
+    // whose beat was heard, or that a draft brought back, with the drawer shut).
+    // It opens on a sync, which picks the words again (the observer below).
+    function roomOfTile(tile) {
+      var k = tile.dataset.dp;
+      if (!(tileRoom[k] > 0)) tileRoom[k] = room(tile);
+      return tileRoom[k];
+    }
     // Whether `s` fits `v`'s room: measured once for each shape of words
     // (every digit is as wide as any other) and each width of tile.
     function fitsIn(v, s, r) {
@@ -450,7 +460,7 @@
       return fitsMemo[key];
     }
     function timesFor(v, tile, a, b) {
-      var r = tileRoom[tile.dataset.dp] || (tileRoom[tile.dataset.dp] = room(tile)), s = '';
+      var r = roomOfTile(tile), s = '';
       for (var d = 2; d >= 0; d--) {
         s = a.toFixed(d) + '\u2013' + b.toFixed(d);
         if (!(r > 0) || fitsIn(v, s, r)) break;
@@ -458,7 +468,7 @@
       return s;
     }
     function tempoFor(v, tile, tp) {
-      var r = tileRoom[tile.dataset.dp] || (tileRoom[tile.dataset.dp] = room(tile)), n = bpmSays(tp);
+      var r = roomOfTile(tile), n = bpmSays(tp);
       var all = [n + ' \u00b7 ' + bpmFrom(tp), n + ' bpm'];
       for (var i = 0; i < all.length; i++) if (!(r > 0) || fitsIn(v, all[i], r)) return all[i];
       return n;

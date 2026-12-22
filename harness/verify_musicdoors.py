@@ -580,6 +580,28 @@ with sync_playwright() as pw:
               all(same(s["doors"], s["pair"]) and same(s["doors"], s["timeline"]) and same(s["open"], s["doors"])
                   and max(s["tiles"]) - min(s["tiles"]) <= 0.5 for s in span.values()),
               "; ".join(f"{dev}: {s}" for dev, s in span.items()))
+    # AND WITH THE DRAWER SHUT WHILE THEY WERE CHOSEN: a song whose beat is heard,
+    # or that a draft brings back, before the drawer is opened. A shut tile has
+    # no width, and what it measured then was kept, so on a phone the times and
+    # the beat stayed cut off ("12.25-2...", "100 . he...") however often the
+    # drawer was opened.
+    for _n, _p in eds("words"):
+        c = waits.instrument(b.new_context(**PHONE))
+        pg = c.new_page()
+        browsing.goto(pg, BASE, _p)
+        pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide && window.SkriblHints.hide()")
+        pg.set_input_files("#musicInput", LONG)
+        pg.wait_for_function("() => !!currentAudioBuffer && Math.abs(audioDuration - 30) < 0.2", timeout=20000)
+        pg.wait_for_function("() => !document.querySelector('#musicDoors .dp-tile[data-dp=\"beat\"]').classList.contains('listening')", timeout=20000)
+        pg.evaluate("() => { musicTempo = { bpm: 100, phase: 0, heard: true }; trimStart = 12.25; trimEnd = 28.5; updateTrimUI(); }")
+        shut = pg.evaluate("() => document.getElementById('musicPanel').hidden")
+        browsing.pad_drawer(pg, "music")
+        waits.settle(pg, 500)
+        rows = pg.evaluate(TWORDS)
+        check(f"{_n}: a song that came while the drawer was shut: opened on a phone, every tile's word is inside it",
+              shut and all(r[2] for r in rows) and rows[1][1] in ("100 \u00b7 heard", "100 bpm", "100") and rows[3][1].startswith("12."),
+              f"shut {shut}; " + ", ".join(f"{r[1]!r}{'' if r[2] else ' CUT'}" for r in rows))
+        c.close()
     for _n, _p in eds("words"):
         c, pg, _ = editor(b, _n, _p)
         a = pg.evaluate(SAID)

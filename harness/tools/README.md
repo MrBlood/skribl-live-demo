@@ -24,6 +24,7 @@ the editor recorded. All of these need the local server.
 | `blooby.py` | Blooby, the mascot (built from Flip's waving loop), his trading card, and the app's Home Screen icons (`blooby.py icon skribl/static`) |
 | `make_art.py`, `make_flip.py` | draw them and save `skribl/static/help/demos/<name>.json` (`make_flip.py blooby-card`: the trading card that waves -- the card kept under, Blooby's wave looped Forever) |
 | `make_watercolor.py` | paints How it works' Watercolor example through the real Pad with a pen, from its plan (`art/watercolor-*.json`: each line's paints, brush, points, pressure and moment, and when the paper is dried), and saves `demos/watercolor.json`. The water keeps time with the hand, so it says how the time it took compares with the plan's and saves nothing past a tenth over |
+| `art/night_song.py`, `art/night.py` | a whole song made of sums, and the drawing made for it, for the whole-song mock (FUTURE.md 6bf); nothing in the app uses them yet |
 | `make_help_clips.py` | the screen clips, filmed from the real app in both themes |
 | `review_art.py` | posts a drawing locally and renders it in the player, before anyone else sees it |
 

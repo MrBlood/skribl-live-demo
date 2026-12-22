@@ -72345,3 +72345,76 @@ LEARNED, FOR THE NEXT SESSION:
   every one of them). It is in WORKING-AGREEMENTS now too.
 - A SONG FOR AN EXAMPLE is a page of Python that adds up sums
   (`harness/tools/art/jellyfish_tune.py`), kept as a FLAC, exact to the sample.
+
+## After v331 -- The music drawer's tiles keep their words inside them (bug fix, found making the whole-song mock; Dec 22, morning)
+
+On a phone the drawer's four tiles cut their words off: "31.21-4..." under Exact, "100 · he..."
+under Beat. It was there for any song whose beat was heard, or that a draft brought back, while
+the drawer was shut, and it stayed however often the drawer was opened.
+
+The tile picks the longest words that fit its room (the times to the hundredth, the tenth or the
+second; the beat with where it came from, or alone), and its room is measured once and kept. Shut, a
+tile has no width: less its padding, that came to less than nothing, which was kept, and against it
+every word "fitted". Its room is kept only once there is one now (`lib/musicdrawer.js`
+`roomOfTile`); the drawer opens on a sync, which picks the words again. The Pad and Flip, one drawer.
+
+HELD: `verify_musicdoors` words, two rows (a song added on a phone with the drawer shut, then
+opened, on each editor), red on the drawer as it was: '100 · heard' and '12.25–28.50' cut; "100
+bpm" and "12.3–28.5" now. The first try called its helper `roomFor`, a name the Beats row's own
+helper had further down, and the later one won: the check said so at once.
+
+## After v331 -- A whole song, mocked (FUTURE.md 6bf, its second part; Dec 22, morning; waiting on the owner)
+
+THE OWNER, Dec 21: "Also maybe a full song?", then "They will be original songs!  20 sec loop is
+arbitrary to save room, but full song seems cool and make drawing fit with music" (whole in 6bf). It
+was the next thing on the list the session opened with (docs/NEXT-SESSION.md).
+
+THE MOCK, with sound: https://claude.ai/artifact/QccVcCCekbMSWifWdBURTi. A song written for it, 1:39,
+"Lights on the water" (`harness/tools/art/night_song.py`), and a drawing made for the song, a little
+house by the water at night (`harness/tools/art/night.py`, 131 lines, drawn through the real Pad with
+a pen). It plays whole beside "now" (twenty seconds going round); then How it works' cat, 14 seconds,
+under the same song three ways; then the drawer on the real page, light and dark, phone and desk.
+
+FOUR PICKS, WAITING, each with its default ("all yes" is a whole answer):
+1. WHOLE SONG takes Longest loop's place, the third card under Length, for any song up to ten
+   minutes. No new control: the drawer's words say "1:39 · the whole song".
+2. TAP A LINE ON YOUR DRAWING to choose it, then move it. The one new thing to do.
+3. A SHORT DRAWING DRAWS ITSELF AGAIN, on the beat, a row on the card saying how many times
+   ("Draws itself · 5 times", 38 px, only when the drawing is short); one time is all through the
+   song, slowly; with Follow the music off it is drawn once, then rests while the song plays on.
+4. ONE LINE where music is added: "A song you made, or one you're allowed to use".
+AND AN IDEA OF CAL'S, offered under them: DRAW TO IT. The loop can play while you draw today, but the
+Pad does not keep where in the song each line fell; the song would start with the first line, and the
+hand be in time because it heard it. Asked: mock that next, before the video?
+
+WHAT THE MOCK TAUGHT:
+- LIFTING THE LIMIT NEARLY DOES IT. With `MAX_LOOP_SECONDS` lifted in a copy of the page, the drawer
+  took the whole song and Follow the music fitted a drawing to it, unchanged.
+- THE ARTIST'S MARKS ARE WHAT MAKE IT A MUSIC VIDEO. Left to itself the drawing's lights came on at
+  0:45, as the chorus was ending. With five lines put by hand, where the verse, the chorus, the
+  second verse, the last chorus and the end begin (9.6, 28.8, 48.0, 67.2, 86.4 s), they come on with
+  it; of the 131, 84 start on a beat, 40 halfway, 7 on a quarter.
+- A LINE IN THE STRIP IS 2.4 PIXELS WIDE for that drawing on a 402 px phone, at the strip's full
+  width: no finger takes it. Hence pick 2; Recolor already finds a tapped line (`lib/recolor.js`).
+- A SHORT DRAWING STRETCHED OVER A LONG SONG STANDS STILL. The cat's 33 lines over 1:39 wait up to
+  8.7 seconds for the next. Drawn again every eight bars (19.2 s, the last three beats to look at
+  her) she keeps 0.99 to 1.23 of her own pace.
+- SKRIBL'S EAR HEARD THE SONG at 100.003, in four. Where its parts change it does not hear well
+  enough to promise (a first try found the big changes and missed the gentle ones), so the mock does
+  not say it can.
+- IT WEIGHS WHAT A LOOP WEIGHS. This song kept at 128 kbit/s in stereo is 1.6 MB; the twenty-second
+  loop as it is posted (a WAV, one voice) is 1.8. Three and a half minutes: 3.4 MB.
+
+FOR THE BUILD, none of it decided:
+- KEEPING IT: a WAV of it would be 8.7 MB. An mp3 or m4a small enough could stay as the artist made
+  it; anything else squeezed on the phone, where the MP4 export's own AAC encoder already runs
+  (`lib/mp4export.js`). A loop stays a WAV: a squeezed one clicks as it comes round
+  (`lib/postedaudio.js`).
+- PLAYING IT: a song is held whole in memory once decoded, 74 MB for three and a half minutes and
+  212 for ten, so a link and the feed should play it as it arrives.
+- WHERE IT ENDS: the last line belongs on the last sound. This song's last chord is at 1:33.6 of a
+  file of 1:39.2, and today's fit goes by the file.
+- A DRAWING THAT DRAWS ITSELF AGAIN INSIDE ONE SONG is new to every player: its replay's list goes
+  round where the song does not.
+- The Restart door has nothing to do for a song that does not come round. Flip: the same drawer; its
+  pages go round under the whole song, on its beat, as they do.

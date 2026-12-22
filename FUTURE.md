@@ -3813,6 +3813,13 @@ WHAT IT LEAVES READY for a full song: the fit takes any length up to fifteen
 minutes, with a line put anywhere in it, and a drawing's video is exactly as
 long as its music. What a full song still needs: the loop's twenty seconds
 lifted, a way to keep it and send it that is not a WAV, and an answer to 2.
+THE SECOND PART, A WHOLE SONG, MOCKED Dec 22, with sound
+(https://claude.ai/artifact/QccVcCCekbMSWifWdBURTi; DECISIONS.md, "A whole
+song, mocked"): waiting on the owner's four picks (Whole song under Length; a
+line chosen by tapping it on the drawing; a short drawing drawing itself
+again; one line about whose song it is), and on whether DRAW TO IT, the song
+playing as you draw and each line kept where it fell in it, is mocked before
+the video.
 IT WAS MOCKED (Dec 21, near midnight; with sound:
 https://claude.ai/artifact/8xBGga19nSPLvcDHkVkDV4), 1 above alone. How it works'
 cat and a tune written for it (ours: eight bars at 100, four quiet and four
