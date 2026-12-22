@@ -16,7 +16,7 @@ themselves.
 The rows:
 
   THE VIEW AND THE DOORS. A new drawer opens on the view, its four doors shut.
-  Each door opens its own group (Length: Skribl's pick, Fit my drawing, Whole
+  Each door opens its own group (Length: Skribl's pick, As long as my drawing, Whole
   song, Lock the length; Beat: Tap the beat; Restart: Smooth restart, the
   Restart view, its length, Hear the restart, Cut on silence; Exact times: the
   two times and Each press), and what a shut door holds is `hidden` (so out of
@@ -753,7 +753,7 @@ with sync_playwright() as pw:
               t["s"] == 1 and t["e"] == 3 and t["xf"] == 0, str(t))
         c.close()
 
-    print("\nMUSIC DOORS — Fit my drawing and Whole song")
+    print("\nMUSIC DOORS — As long as my drawing and Whole song")
     for _n, _p in eds("picks"):
         c, pg, _ = editor(b, _n, _p, door="length")
         secs = pg.evaluate(DRAWING[_n])

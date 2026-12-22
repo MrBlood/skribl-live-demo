@@ -46,7 +46,7 @@
        data-tool: the cards sit before the dock in the page, so anything
        looking for "the [data-tool=eraser]" found a card (main went red on
        verify_pointerpad after #304). #}
-    {% macro learn_card(demo, title, line, group, n=None, tool=None, clip=None, shape=None, tall=False) -%}
+    {% macro learn_card(demo, title, line, group, n=None, tool=None, clip=None, shape=None, tall=False, song=None) -%}
     {% if clip %}
     {# A screen clip (harness/tools/make_help_clips.py), one per theme so it
        matches the app around it; lib/helplearn.js picks and plays it. Its
@@ -64,7 +64,7 @@
             data-poster-light="{{ skribl_asset('help/clips/' ~ clip ~ '-light.jpg') }}">
       <div class="learn-stage" role="button" tabindex="0" aria-label="Watch {{ title }} full screen"><video class="learn-video" muted playsinline loop preload="none" aria-hidden="true"></video></div>
     {% else %}
-    <figure class="learn-card" data-group="{{ group }}" data-demo="{{ skribl_asset('help/demos/' ~ demo ~ '.json') }}" data-demo-name="{{ demo }}"{% if tool %} data-learn-tool="{{ tool }}"{% endif %}>
+    <figure class="learn-card" data-group="{{ group }}" data-demo="{{ skribl_asset('help/demos/' ~ demo ~ '.json') }}" data-demo-name="{{ demo }}"{% if tool %} data-learn-tool="{{ tool }}"{% endif %}{% if song %} data-song="{{ skribl_asset('help/demos/' ~ song) }}"{% endif %}>
       <div class="learn-stage" role="button" tabindex="0" aria-label="Watch {{ title }} full screen">{{ skribl_inline_draft(controls=false, progress=false, shaped=false) }}</div>
     {% endif %}
       <figcaption class="learn-cap">
@@ -126,6 +126,14 @@
              one control used on the drawer with a song whose beat Skribl heard,
              the tall phone screen as Add music's. Flip's photo is filmed on Flip;
              the Pad's is in its extras. #}
+          {% if not is_flip %}
+          {# FOLLOW THE MUSIC, a drawing doing it (the owner, Dec 22: "I like the
+             jellyfish too so maybe you can use that somewhere too"): the
+             jellyfish, painted, its lines on the beat of a slow waltz written
+             for it. Silent in the row as every example is; its song is fetched
+             and heard once it is opened (`song`; lib/helplearn.js). #}
+          {{ learn_card('jellyfish', 'Follow the music', 'Its lines start on the beat. Open it to hear.', 'media', song='jellyfish.flac') }}
+          {% endif %}
           {{ learn_card(None, 'Hear the loop', 'Just the music, round and round, as it loops under your ' ~ ('animation.' if is_flip else 'drawing.'), 'media', clip='hear', shape='screen', tall=True) }}
           {{ learn_card(None, 'Beat click', 'A soft tick on each beat while the loop plays. Never in your post.', 'media', clip='click', shape='screen', tall=True) }}
           {{ learn_card(None, 'Snap to the beat', 'Drag an end of the loop and it lands on a beat.', 'media', clip='snap', shape='screen', tall=True) }}

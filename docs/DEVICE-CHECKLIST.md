@@ -263,6 +263,13 @@ In the Home Screen app, sound on, a song of your own if you have one.
 - [ ] Post it, open its link → it plays in time, and says so: "in time with its
       music".
 
+## The jellyfish (Dec 22)
+
+- [ ] In the Pad, ⋯, How it works, along the examples to Follow the music, after
+      Recolor → a jellyfish paints itself, with no sound. Tap it → it fills the
+      screen and you hear its waltz, its lines starting on the beat. Close it →
+      the sound stops.
+
 ## A watercolor to watch (Dec 22)
 
 - [ ] In the Pad, ⋯, How it works, along the examples to Watercolor, after

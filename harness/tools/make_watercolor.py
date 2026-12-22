@@ -12,6 +12,12 @@ where they fall. Nothing is pasted: the Pad's own brush is set to each line's pa
 its own buttons dry the paper, the pen goes in as Chrome's own pen input with its
 pressure, and what is saved is what the Pad recorded, on its own clock.
 
+A PLAN WITH A SONG (`song`: its file beside the examples, its beat) follows it: once
+painted, the song goes into the Pad's own music drawer with Follow the music on, and
+what is saved says where each line goes (`follow`), as a post of it would. The song
+itself is not in the example: its card names it, and it is fetched when it is opened
+(lib/helplearn.js). The jellyfish's is `art/jellyfish_tune.py`'s.
+
 THE WATER KEEPS TIME WITH THE HAND, so the painting is only itself at its own pace:
 the pen's moves are sent without waiting for each to be answered (a page busy with
 its water answers late), and the run says how the time it took compares with the
@@ -37,9 +43,12 @@ BRUSH = """(wc) => { const B = SkriblBrush; if (B.name() !== 'watercolor') B.set
 PEN = "([c, s]) => { if (SkriblBrush.name() !== 'pen') SkriblBrush.setBrush('pen'); color = c; size = s; }"
 PAPER = """([g, paper]) => { bgColor = g; canvasWrap.style.backgroundColor = g; bgGrain = paper; markGround(); layGrain();
   setTool('pen'); SkriblPressure.setEnabled(true); if (typeof smoothing !== 'undefined') smoothing = 0; }"""
+SING = """([bpm, bar]) => { trimStart = 0; trimEnd = audioDuration; loopCrossfadeMs = 0; loopCutOnSilence = false; musicTempo = { bpm: bpm, phase: 0, bar: bar };
+  musicFollow = { near: 100 }; updateTrimUI(); syncMusicDrawer(); }"""
 SAVE = """() => { if (recording) endRecordingTake(); const p = serializeSkribl();
   for (const k of ['draftId', 'createdAt', 'updatedAt', 'title', 'userId']) delete p[k];
-  for (const f of p.frames) delete f.baseSnapshot; return p; }"""
+  delete p.music;
+  for (const f of p.frames) { delete f.baseSnapshot; if (f.music) { delete f.music.data; delete f.music.name; } } return p; }"""
 
 
 async def paint(plan):
@@ -97,6 +106,12 @@ async def paint(plan):
             pen("mouseReleased", x, y, 0)
         await asyncio.gather(*sent)
         await page.wait_for_timeout(300)
+        if plan.get("song"):
+            await page.evaluate("() => { if (recording) endRecordingTake(); }")
+            await page.set_input_files("#musicInput", str(DEMOS / plan["song"]["file"]))
+            await page.wait_for_function("() => !!currentAudioBuffer && audioDuration > 0")
+            await page.wait_for_timeout(1500)      # heard: its own beat goes over what the ears made of it
+            await page.evaluate(SING, [plan["song"]["bpm"], plan["song"]["bar"]])
         doc = await page.evaluate(SAVE)
         await b.close()
         return doc, errs

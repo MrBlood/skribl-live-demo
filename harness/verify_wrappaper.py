@@ -93,7 +93,7 @@ WHAT IS ASKED, AND HOW IT IS READ
     with Wrapping paper; Add a tune's layer is the music drawer alone, what
     is painted read, not where it sits (no canvas, dock, tabs, menu or the
     canvas's Tune; "Opening music" over it; no switch, Play with my drawing,
-    Fit my drawing, Restart door or drawing's lane; the row "Plays once");
+    As long as my drawing, Restart door or drawing's lane; the row "Plays once");
     Hear the tune plays its stretch once and stops by itself, where the
     Pad's Hear the loop goes round; no smooth restart is set there for a
     song that gets one on the Pad. Use this tune: the card, its name and
@@ -542,7 +542,7 @@ with sync_playwright() as p:
               hear: musicHearLabel.textContent.trim(), use: postBtn.innerText.trim(), lane: musicTimeline._painted ? musicTimeline._painted.lane : null })""")
             check("Opening music is a line only with Wrapping paper, and Add a tune opens the music drawer alone: \"Opening music\""
                   " over it, the drop and the song, no canvas, dock, tabs, menu or Tune; chosen, Hear the tune and Use this"
-                  " tune, and no switch, Play with my drawing, Fit my drawing, Restart door or drawing's lane; the row says"
+                  " tune, and no switch, Play with my drawing, As long as my drawing, Restart door or drawing's lane; the row says"
                   " Plays once (what is painted, read where it is painted)",
                   not moment and all(line.values()) and line_words == ["Opening music", "Add a tune"]
                   and bare[".tune-lead-title"] and bare["#musicUploadBtn"]

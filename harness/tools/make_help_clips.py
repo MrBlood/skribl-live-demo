@@ -1253,7 +1253,7 @@ def clip_snap(page, rec):
 
 
 def clip_length(page, rec):
-    """Length: Fit my drawing, Whole song, and back to Skribl's pick."""
+    """Length: As long as my drawing, Whole song, and back to Skribl's pick."""
     music_ready(page)
     rec.start(); page.wait_for_timeout(500)
     door(page, "length")

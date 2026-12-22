@@ -454,7 +454,13 @@ that local run is what justifies CI's PR-side trim.
 - **WHAT THE PLAYER LOADS RUNS `verify_player_isolation` AND `verify_jsstrip`
   TOGETHER**: they hold the same script budget, each in its own copy, and the
   first also weighs the link page's HTML. A budget raised in one is raised in
-  both. (Main red after #1321.)
+  both. (Main red after #1321.) AND `verify_seam`, which counts the lines of
+  app.js the link page reaches, and `verify_inline`, which holds what a post's
+  own player costs a host: four ceilings, each raised with its reason. (#1463's
+  quick check, red on the third.)
+- **A NEW CONTROL IN A DRAWER OR A BAR RUNS `verify_helpclaims`**: it reads the
+  name of every one of them and asks that How it works describes it. (#1463,
+  caught here with three.)
 - **A NAME IN THE SITE'S WORDS RUNS `verify_brand`**: the product's, the
   mascot's or the full-screen feed's, in a template, the site's Python or its
   scripts, even as a fallback nobody should ever see. Each is said from
