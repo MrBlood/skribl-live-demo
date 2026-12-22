@@ -322,8 +322,6 @@ Signed in, in the Home Screen app.
       takes you, the drawing is there when you come back to it.
 - [ ] Post one → Make → Draw is empty again.
 
-
-
 ## How fast your profile picture draws (Dec 21)
 
 - [ ] Your page → the pen on your face → Draws in → tap 2, 3 and 5 seconds → the
