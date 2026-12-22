@@ -86,7 +86,7 @@
   var HALF = 0.22, HALF_LONG = 0.7, QUARTER = 1.6, BAR = 0.25;   // what a place off the beat costs, in beats moved, squared; a bar's first beat gives a long line this back
   var REACH = 6;                 // beats
   var MAX_TIMES = 99, LONG = 60, AIM = 30, MAX_SECS = 900;
-  var MAX_TURNS = 99, MAX_LAID = 200000;   // lib/holdtiming.js's own
+  function caps() { return global.SkriblHold || { MAX_TURNS: 99, MAX_LAID: 200000 }; }   // how many times, and how long a list: its rule, and the server's
 
   function lines(tl, pts) {
     var out = [], cur = null, i, p, q;
@@ -166,7 +166,8 @@
     return least - (B ? B.bar : Math.min(1.5, least / 4));
   }
   function turnsMost(secs, o) {
-    for (var n = Math.min(MAX_TURNS, Math.max(1, Math.ceil(o.len))); n > 1; n--) if (drawnIn(o, n) >= Math.max(0.5, secs / 2) && !(o.points * n > MAX_LAID)) return n;
+    var C = caps();
+    for (var n = Math.min(C.MAX_TURNS, Math.max(1, Math.ceil(o.len))); n > 1; n--) if (drawnIn(o, n) >= Math.max(0.5, secs / 2) && !(o.points * n > C.MAX_LAID)) return n;
     return 1;
   }
   // Left to itself no time through is shorter than four bars (or 7.5 seconds with
@@ -325,7 +326,7 @@
     if (!raw || typeof raw !== 'object') return null;
     var out = { near: isFinite(+raw.near) && raw.near != null ? Math.max(0, Math.min(100, Math.round(+raw.near))) : 100 }, t = +raw.times;
     if (t >= 1 && t <= MAX_TIMES) out.times = Math.round(t);
-    if (+raw.turns >= 1 && +raw.turns <= MAX_TURNS) out.turns = Math.round(+raw.turns);
+    if (+raw.turns >= 1 && +raw.turns <= caps().MAX_TURNS) out.turns = Math.round(+raw.turns);
     if (Array.isArray(raw.marks)) {
       var m = raw.marks.filter(function (x) { return Array.isArray(x) && x[0] > 0 && x[1] >= 0 && isFinite(x[0]) && isFinite(x[1]); })
         .map(function (x) { return x[3] >= 1 ? [Math.round(x[0]), +x[1], 0, Math.round(x[3])] : x[2] >= 1 ? [Math.round(x[0]), +x[1], Math.round(x[2])] : [Math.round(x[0]), +x[1]]; });
