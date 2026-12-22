@@ -3727,12 +3727,12 @@ The owner, Dec 21, about 7:30 PM, while the lost-drawing mend was being built
 
 "Also maybe a full song?  So people can do videos with it?  Expand size of finish product to be full size song and art (and other media undefined) for a video production."
 
-And about 7:45 PM, to Cal's first answer (a loop of up to twenty seconds
+And about 7:35 PM, to Cal's first answer (a loop of up to twenty seconds
 today; a whole song posted on Blooby wanting the lawyer's word first):
 
 "They will be original songs!  20 sec loop is arbitrary to save room, but full song seems cool and make drawing fit with music"
 
-And a few minutes after that:
+And a minute after that:
 
 "The drawing fitting the sample is key"
 
