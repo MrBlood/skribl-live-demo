@@ -71421,7 +71421,19 @@ was read. A second and a half, then the door opens; what comes later goes in,
 and words typed meanwhile stay.
 
 THE CHECK: `verify_keepdrawing` (new, 41 rows in eleven parts, its own server:
-its docstring says each). @@KEEPRED@@
+its docstring says each). SHOWN RED (`harness/tools/breaks.py`, each break on a
+server of its own; the control green): 21 of 21 caught. The host never saying
+what an editor is for, all eight doors; a going page's note without the drawing,
+the last line and the store that never answers; saving only as the page goes,
+the tab that dies; one key for every door, two rows; the person left out of the
+key, the next person's row; the shape in the frame's address again, part 4 (its
+second opening never comes); a draw-back sharing Make's place, part 4; lines
+drawn after Add written over; an art edit emptying Make; nothing ever let go,
+part 5; no photo and no song, both; the undone line forgotten; a comment not
+kept, and one kept once posted; Edit post's words not kept; a profile written
+over a newer one; a draft changed since written over; its shape not said, all
+four of part 9; a quiet shelf holding the door shut; words typed meanwhile lost;
+no drawing with no network.
 
 THE PAGE'S COST: a host's composer +1.4 KB (`verify_inline`'s ledger); a
 composing editor one script more, 5.1 KB, inside its first-open budget.
