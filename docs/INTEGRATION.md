@@ -3026,6 +3026,28 @@ around your Flask app (middleware), pass the Flask app itself; for anything
 that is not a Flask app with Skribl mounted it does nothing and returns 0.
 Skribl's own `gunicorn.conf.py` does this and logs the count and the time.
 
+### Your own scripts and styles, sent the same way (`pack_static`)
+
+If your site's files are written in comments as Skribl's are, they go out with
+every word of them. `skribl.pack_static(app, bp)` gives a blueprint of yours
+what Skribl's own files get: a year in the browser's cache under a `?v=` of
+their content, their comments taken out and compressed once per version, and
+`warm_assets` doing theirs with Skribl's. Call it before you register the
+blueprint, and name the files by their content:
+
+```python
+from skribl import asset_url, pack_static
+
+pack_static(app, bp)
+app.register_blueprint(bp)
+# in your templates' context: lambda name: asset_url(bp, name)
+```
+
+Your files alone: your pages leave as you made them. A file asked for without
+its `?v=`, or with one that is not its content, is served as it is on disk, and
+one the lexer cannot read is sent whole rather than guessed at. The Skribl site
+does this: its stylesheet went from 90 KB on the wire to 29.
+
 Plus one module-level seam:
 
 ```python

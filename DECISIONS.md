@@ -71356,3 +71356,43 @@ LEARNED, FOR THE NEXT SESSION:
   quarter pixel. Why the list is behind was not looked into. It is
   optional; whoever next needs it makes the list again (the full sweep, 17
   minutes).
+
+## After v331 -- Blooby's own files, lighter on phone data (the owner, Dec 21, evening)
+
+THE OWNER, about 8:27 PM: "It's so slow to respond.  Load times are long".
+Cal timed the live site from outside (pages in a tenth of a second) and asked
+which was slow, Blooby or the chat. The owner, 8:32 PM, with a picture of
+Running Blooby ("Pages answer in under 0.1 s", the slowest of the hour 1.0 s):
+"I don't have internet so it's data, but the response time seems good". So the
+server is quick, and what it sends has to cross a phone's data.
+
+WEIGHED ON THE WIRE, from the live site: `social.css` 95 KB, `social.js` 23 KB,
+every script and style of the site's 295 KB, with 946 KB to read once unpacked.
+Half of that is our own comments. Skribl's files have had theirs taken out on
+the way since v315 (`skribl/jsstrip.py`: a real lexer, the file on disk keeping
+every word); the site's never went through it. On a line of 1.5 Mb/s a first
+Home took 6.8 s to show its first drawing here, and 0.3 s once the files were
+kept. A phone asks for a file again only when its content changes, which on a
+day of many merges is most of them, several times.
+
+AS BUILT: the packing is one function now (`security.pack`), Skribl's own
+answer through it word for word, and `skribl.pack_static(app, bp)` gives it to
+another blueprint's files: the site asks for its own (`social/__init__.py`).
+295 KB to 140 on the wire (gzip), `social.css` 90 to 29, `social.js` 23 to 10;
+946 KB to 534 to read. `warm_assets` does them before the first visitor, with
+Skribl's (245 files; 212 before). The pages themselves leave as they were.
+
+NOTHING ON A SCREEN CHANGES. Pad and Flip: not theirs; theirs were already so.
+
+THE CHECKS: `verify_assetcache`, six rows on another blueprint's files (packed,
+kept a year, a made-up ?v= refused its promise, pages untouched, warmed, inside
+the caches' caps); `verify_jsstrip`, every script of the site's compiled by
+Chromium after the strip, and every stylesheet, Skribl's and the site's, read by
+the browser rule for rule before and after; `verify_hostconfig`, gunicorn's own
+count. @@LIGHTRED@@
+
+LEARNED:
+- A SPEED WORRY IS ASKED ABOUT IN TWO WORDS: whose, and on what. The owner's
+  one line ("it's data") was worth more than an hour of timing the server.
+- THE SECOND STYLESHEET NEVER GOT WHAT THE FIRST ONE HAD. When a file of a kind
+  is added beside another, ask what the first one is given on its way out.
