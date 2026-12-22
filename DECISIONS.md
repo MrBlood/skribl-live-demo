@@ -72212,9 +72212,19 @@ WHAT CHANGED, on the Pad and Flip, one file (`lib/canvasground.js`):
   is a guide, not the face). The letter sheet, which draws with the pen, is as it was.
 
 HELD: `verify_waterpaper.py`, seven parts, each on both editors; every ground the canvas is
-painted in is read from the first frame. 36 breaks, each on its own server, each caught: three
-slipped by at first (the author's own draft hid two of them; a drawing opened over the canvas
-had no row), and the checks were made sharper until they did not.
+painted in is read from the first frame. 36 breaks, each on its own server, each caught:
+- opening: the early Paper gone, its edge and ink gone, or laid over a draft, one asked for or
+  one already posted; the brush not asked by the script that follows it, or asked over each of
+  those; the letter sheet given Paper;
+- picking: the brush unheard; no glide; a glide under Reduce Motion; New Skribl on the theme's;
+- left alone: a hand's pick unheard; a line, a photo, typed words (each editor's), a drawing
+  opened, her paper, not asked about; a face's guide taken for the face;
+- coming back: each editor's Undo, Redo and Undo clear unwired, Flip's keys, what is pending
+  not noted, everything brought back on the dark, or whatever the canvas is on;
+- the button: the pen's violet, the brush or the paint unheard, one paint for two, the pen's
+  opacity.
+Three slipped by at first (the author's own draft hid two of them; a drawing opened over the
+canvas had no row), and the checks were made sharper until they did not.
 
 ## After v331 -- Handoff, Dec 22 morning: a bird for Watercolor, Follow the music, and a jellyfish that swims in time with it
 
@@ -72233,10 +72243,9 @@ minute or two after:
 - #1464, 6:36 AM. Follow the music's example, the jellyfish ("Yes on jelly"), the music
   drawer's films made again, and this tidy with its handoff.
 - #1465, 6:43 AM: the color table, made again from the stylesheet as it ended.
-- #1466. On the splash Blooby lands on the stage, not over it (the owner saw him
-  hover: 8 units too high since Nov 15). The whole battery ran on it and #1467 together, on their
-  branch, claude/watercolor-brings-paper, before either was merged: that tree is main's.
-- #1467, with it. WATERCOLOR BRINGS ITS PAPER ("Yes" to A), on the Pad and Flip, and
+- #1466, 8:31 AM. On the splash Blooby lands on the stage, not over it (the owner saw
+  him hover: 8 units too high since Nov 15).
+- #1467, right after. WATERCOLOR BRINGS ITS PAPER ("Yes" to A), on the Pad and Flip, and
   the pen button wears the paint.
 No table, no migration, nothing in the install.
 
@@ -72248,8 +72257,13 @@ THE RUNS, every job read:
 - MAIN: after #1461, 51016315557, green (issue #1460 closed itself). After #1462,
   51048551842, green. After #1463, 51065836877, and after #1464, 51071144727, stopped by
   hand so that the last one could begin at once. After #1465, 51072637927, green, 22
-  jobs of 22. THE LAST ONE, after #1467, holds all of it: read it first, unless Cal's last message
-  says it was read.
+  jobs of 22.
+- #1466 AND #1467 TOGETHER, before either was merged: 51084572334, on
+  claude/watercolor-brings-paper, 18 jobs green of 21. Its reds: `verify_surfaces` on both
+  databases (a helper of one name in both editors; the Pad did not need its own, and it
+  went), and one timing row of `verify_firstlook` on one database (114 ms where its line was
+  102; green on the other, and here alone, 43/43).
+- MAIN'S LAST ONE, after #1467: read it first, unless Cal's last message says it was read.
 
 WAITING FOR THE OWNER, one at a time, in plain words, the default first (none is a yes
 until it is said):
