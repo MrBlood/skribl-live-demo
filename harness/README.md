@@ -1032,8 +1032,8 @@ stays a sleep.
 - `verify_soundfade.py` — no click where the sound starts or stops (the
   owner: "All yes" to a 5 ms fade on Play, Stop and the sound switch).
   Asked of what reaches the speakers: before any page script, every
-  connection to a context's output is led through a recorder that passes the
-  sound on and keeps a copy, so what is read is everything the page plays,
+  connection to a context's output is led through a recorder (`soundtap.py`,
+  verify_follow's too) that passes the sound on and keeps a copy, so what is read is everything the page plays,
   after every gain. The song is a steady level, half of full scale, no
   crossfade, so an unfaded edge steps the whole level in one sample. At each
   edge the biggest one-sample step is a fiftieth of the level at most, and

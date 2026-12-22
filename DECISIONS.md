@@ -72163,8 +72163,9 @@ minute or two after:
   to your picks").
 - #1463, 6:10 AM. FOLLOW THE MUSIC: a drawing fitted to its song ("Music yes to your
   picks").
-- The pull request with this handoff in it: Follow the music's example, the jellyfish
-  ("Yes on jelly"), the music drawer's films made again, and this tidy.
+- #1464, 6:36 AM. Follow the music's example, the jellyfish ("Yes on jelly"), the music
+  drawer's films made again, and this tidy with its handoff.
+- #1465, right after: the color table, made again from the stylesheet as it ended.
 No table, no migration, nothing in the install.
 
 THE RUNS, every job read:
@@ -72173,9 +72174,9 @@ THE RUNS, every job read:
   say), but one, which it found: the new card's height, and a ring drawn soft under it.
   What came after it there was run by suite here (#1463 says which).
 - MAIN: after #1461, 51016315557, green (issue #1460 closed itself). After #1462,
-  51048551842, green. After #1463, 51065836877, stopped by hand so that the last one
-  could begin at once. THE LAST ONE, after this handoff, holds all of it: read it
-  first, unless Cal's last message says it was read.
+  51048551842, green. After #1463, 51065836877, and after #1464, 51071144727, stopped by
+  hand so that the last one could begin at once. THE LAST ONE, after #1465, holds all
+  of it: read it first, unless Cal's last message says it was read.
 
 WAITING FOR THE OWNER, one at a time, in plain words, the default first (none is a yes
 until it is said):
