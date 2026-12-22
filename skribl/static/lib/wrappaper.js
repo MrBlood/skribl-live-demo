@@ -455,9 +455,11 @@
     return f || t ? f + ':' + t : '';
   }
   function keep(o) {
-    // One whose picture is still on its way in is chosen all the same: a save
-    // in that moment (a reload's own, a page put away) must not drop it.
-    if (!cur) return null;
+    // WHAT IS STILL ON ITS WAY IN IS CHOSEN ALL THE SAME (Dec 21): a save in
+    // that moment (a reload's own, a page put away) must not write it away. A
+    // quick record whose bytes have yet to come back is kept as it was said...
+    if (o && o.media === false && owed && owed.at === gen) return owed.p;
+    if (!cur) return null;   // ...and a paper whose picture is loading, by its name
     var p = asIs();
     if (cur.name === 'new' && freshP) p.fresh = { picture: freshP.picture, thumb: freshP.thumb, drawing: freshP.drawing };
     else if (cur.id) p.mine = cur.id;
@@ -469,7 +471,9 @@
     }
     return p;
   }
+  var owed = null;   // { p, at }: a quick record restored, and gen() then, until merge() has its bytes
   function restoreKept(p) {
+    owed = p.left ? { p: p, at: gen } : null;
     seeN = Math.max(0, Math.min(100, p.see | 0));
     offW = offOf(p);
     beforeW = beforeOf(p);

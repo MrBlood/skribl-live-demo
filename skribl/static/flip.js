@@ -1113,8 +1113,16 @@ function saveNow(){
   if (!hasMedia) {
     // Nothing to spill: the lite payload IS the full payload, so this is one
     // synchronous write and no IndexedDB round trip.
+    //
+    // UNLESS ITS BYTES ARE ON THEIR WAY BACK (Dec 21): a page put away before a
+    // restore's read had landed was written as having none in the store, and
+    // the next one never looked for them, so a photo, a song or a drawn paper
+    // was gone while its bytes sat there. The record says they are, until the
+    // read lands.
     try {
-      slotWrite(JSON.stringify(serializeFlip({ recipes: true, pack: true })));
+      const rec = serializeFlip({ media: !_mediaFetchPending, recipes: true, pack: true });
+      if (_mediaFetchPending) rec.mediaInIdb = true;
+      slotWrite(JSON.stringify(rec));
       // 'saved' when this write omitted nothing AND nothing is waiting; amber
       // when a media record IS waiting to be re-added.
       //

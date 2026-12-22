@@ -157,20 +157,16 @@ function storeMediaBytes(kind) {
    (app.js wrapAt) and the wrapping paper ride in the quick record, and what a
    paper weighs (a new one's picture and recording, its tune) goes to IndexedDB
    beside the photo, once each time the wrap changes. Read back, it is laid on
-   the paper it was left out of (lib/wrappaper.js merge). UNTIL IT IS, the
-   record is written with the wrap as it was kept, so a save in between does not
-   write it away. */
-let _wrapComing = null, _wrapStored = null;
+   the paper it was left out of (lib/wrappaper.js merge), and until it is, that
+   module says the paper as it was kept, so a save in between writes the same. */
+let _wrapStored = null;   // the bytes the store has, as text; undefined when a write failed
 function wrapKept() {
-  if (_wrapComing) return _wrapComing;
   const W = window.SkriblWrapPaper, at = wrapPoints(), paper = W ? W.keep({ media: false }) : null;
   return at || paper ? { ...(at ? { at: at } : {}), ...(paper ? { paper: paper } : {}) } : undefined;
 }
 function storeWrapBytes() {
-  const W = window.SkriblWrapPaper, S = window.SkriblDraftStore;
-  if (!W || !S || PAD_DRAFT_OFF || _wrapComing) return;
-  const text = W.whole();
-  if (text === _wrapStored) return;
+  const W = window.SkriblWrapPaper, S = window.SkriblDraftStore, text = W ? W.whole() : null;
+  if (!S || PAD_DRAFT_OFF || text === _wrapStored) return;
   _wrapStored = text;
   (text ? S.put('pad:wrap', { json: text }) : S.del('pad:wrap')).catch((e) => {
     if (_wrapStored === text) _wrapStored = undefined;   // the next save tries again
@@ -184,10 +180,8 @@ function bringWrapBack(w) {
   W.restore(lite);
   if (!lite || !lite.left || !S) return;
   const at = W.gen();
-  _wrapComing = w;
   S.get('pad:wrap').then((r) => { if (r && r.json && W.merge(lite, JSON.parse(r.json), at)) _wrapStored = r.json; })
-    .catch((e) => console.error('[skribl] the wrapping paper: could not be read: ' + _errName(e)))
-    .then(() => { _wrapComing = null; scheduleAutosave(); });
+    .catch((e) => console.error('[skribl] the wrapping paper: could not be read: ' + _errName(e)));
 }
 /* A DOCUMENT OPENED IS THE ONLY DOCUMENT (v317 review). Opening a saved draft,
    a backup, or Undo's snapshot went through loadSkribl, which reset the canvas
