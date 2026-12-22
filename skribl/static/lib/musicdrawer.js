@@ -853,8 +853,8 @@
       letGo: function (kind, which, zoomed) { if (kind === 'end') snap(which, 0, zoomed); else onBeat(); changed(); },
       // A line held in the lane, while the drawing follows its music: where it
       // is let go is where it goes (null: tapped where it was put, let go).
-      line: h.follow ? { on: function () { return !!following(); }, art: h.lineArt, marks: marksNow, put: markLine, places: placesNow,
-        pick: function (n) { inHand = n; syncInTime(h.drawingSeconds()); if (tl) tl.showLine(n); }, picked: function () { return inHand; },
+      line: h.follow ? { on: function () { return !!following(); }, art: h.lineArt, says: moment, marks: marksNow, put: markLine, places: placesNow,
+        pick: function (n) { takeLine(n); if (tl) tl.showLine(n); }, picked: function () { return inHand; },
         done: function () { changed(); sync(); } } : null,
       // The taller box keeps Hear the loop where the thumb is, and the
       // timeline's top under the header.
@@ -2192,7 +2192,10 @@
     var ftTimes = $('musicInTimeTimes'), ftTimesRow = $('musicInTimeTimesRow'), ftFewer = $('musicInTimeFewer'), ftRound = $('musicInTimeAgain');
     // The line tapped or held last, counted from 0, and its row: where it is,
     // a step either way (to the next half beat with Snap on, else what Each
-    // press is), and Let go, once it was put somewhere.
+    // press is), and Let go, once it was put somewhere. ONE CHOICE, HOWEVER IT
+    // IS MADE: in the strip, by the arrows, or by a tap on the line itself on a
+    // finished drawing (h.lineTap says it can be; editor_music.js), and
+    // wherever it was made the drawing lights it (h.lineLit).
     var inHand = null, ftLine = $('musicInTimeLine'), ftAt = $('musicInTimeAt'), ftEarlier = $('musicInTimeEarlier'), ftLater = $('musicInTimeLater'), ftFree = $('musicInTimeFree'), ftPick = $('musicInTimePick');
     function following() { var f = h.follow ? h.follow() : null; return f && !f.off && !!FT && h.enabled() ? f : null; }
     function timesNow(len, secs) { var f = following(); return f ? Math.min(FT.most(len), f.times || FT.timesFor(secs, len)) : 1; }
@@ -2243,12 +2246,26 @@
       var o = loopIs(), S = FT.slots({ len: o.len, start: o.start, tempo: tempo() }, timesNow(o.len, h.drawingSeconds()));
       return S ? S.filter(function (s) { return s.w < 2; }).map(function (s) { return s.t; }) : null;
     }
+    // A line's moment, said: 29.40s in a loop, 1:29.40 in a song.
+    function moment(t) {
+      if (!isSong(h.trim())) return t.toFixed(2) + 's';
+      var c = Math.round(t * 100), s = c % 6000;
+      return Math.floor(c / 6000) + ':' + (s < 1000 ? '0' : '') + (s / 100).toFixed(2);
+    }
     // Where each line is now, as the lane has it.
     function lineAt(n) {
       var m = h.lane().marks.filter(function (q) { return q[4] === n; })[0];
       return m ? m[0] : null;
     }
     function lineCount() { return h.lane().marks.reduce(function (k, q) { return q[4] != null ? Math.max(k, q[4] + 1) : k; }, 0); }
+    // `n` chosen, or none (null): the strip rings it, the row says where it is,
+    // and the drawing lights it.
+    function takeLine(n) {
+      if (n != null && !following()) return;
+      inHand = n;
+      syncInTime(h.drawingSeconds());
+      if (tl) { if (inHand != null) tl.seeLine(inHand); else tl.draw(); }
+    }
     function nudgeLine(dir) {
       var t = inHand > 0 ? lineAt(inHand) : null, P = placesNow(), step = stepNow(), to;
       if (t == null) return;
@@ -2258,14 +2275,14 @@
       markLine(inHand, to);
       changed();
       sync();
-      if (tl) tl.showLine(inHand);
+      if (tl) { tl.seeLine(inHand); tl.showLine(inHand); }
     }
     function chooseLine(n) {
       var c = lineCount();
       if (!following() || c < 2) return;
       inHand = n < 1 ? c - 1 : n >= c ? 1 : n;
       sync();
-      if (tl) tl.showLine(inHand);
+      if (tl) { tl.seeLine(inHand); tl.showLine(inHand); }
     }
     // Turned off, what it opened folds away as it unfolded, then leaves.
     var folded = false;
@@ -2282,13 +2299,14 @@
       if (!ftCard) return;
       var show = !!FT && !!h.follow && h.hasTrack() && h.enabled() && secs > 0, f = show ? following() : null, len = show ? heard(h.trim(), h.crossfade()) : 0;
       if (ftCard.hidden === show) ftCard.hidden = !show;
-      if (!show) return;
+      if (!f) inHand = null;
+      if (!show) { if (h.lineLit) h.lineLit(null); return; }
       setOn(ftOn, !!f);
       var beat = !!tempo(), put = f && f.marks ? marksNow() : {}, marks = Object.keys(put).length;
       var says = !f ? 'Your ' + work + ' keeps its own pace' + (isSong(h.trim()) && len > secs ? ', then rests while the song plays on.' : '.') : !beat ? 'It lasts as long as the music.'
         : f.near ? 'It lasts as long, and its lines start on the beat.' : 'It lasts as long, at your own timing.';
       if (ftSub.textContent !== says) ftSub.textContent = says;
-      if (!f) { inHand = null; if (!ftMore.hidden) foldMore(); return; }
+      if (!f) { if (h.lineLit) h.lineLit(null); if (!ftMore.hidden) foldMore(); return; }
       if (ftMore.hidden || folded) { folded = false; if (ftMore.getAnimations) ftMore.getAnimations().forEach(function (a) { a.cancel(); }); ftMore.hidden = false; glideIn(ftMore, 'y'); }
       if (ftNearRow.hidden === beat) ftNearRow.hidden = !beat;
       if (+ftNear.value !== f.near) ftNear.value = f.near;
@@ -2300,16 +2318,18 @@
       if (ftTimes.textContent !== n + (n === 1 ? ' time' : ' times')) ftTimes.textContent = n + (n === 1 ? ' time' : ' times');
       ftFewer.disabled = n <= 1;
       ftRound.disabled = n >= FT.most(len);
-      var at = inHand > 0 ? lineAt(inHand) : null;
+      var at = inHand != null ? lineAt(inHand) : null, first = inHand === 0;
       if (at == null) inHand = null;
+      if (h.lineLit) h.lineLit(inHand);
       if (ftLine.hidden === (at != null)) ftLine.hidden = at == null;
       if (at != null) {
-        var name = 'Line ' + (inHand + 1) + ' \u00b7 ' + at.toFixed(2) + 's', placed = put[inHand] != null;
+        var name = 'Line ' + (inHand + 1) + ' \u00b7 ' + moment(at), placed = put[inHand] != null;
         if (ftAt.textContent !== name) ftAt.textContent = name;
         ftFree.disabled = !placed;
+        ftEarlier.disabled = ftLater.disabled = first;
       }
-      var hint = at != null ? '' : marks ? marks === 1 ? 'One line is where you put it.' : marks + ' lines are where you put them.'
-        : 'Want a line at a certain moment? Drag it there, in the strip above.';
+      var hint = at != null ? first ? 'Your first line starts the music, so it stays.' : '' : marks ? marks === 1 ? 'One line is where you put it.' : marks + ' lines are where you put them.'
+        : 'Want a line at a certain moment? ' + (h.lineTap && h.lineTap() ? 'Tap it on your ' + work + '.' : 'Drag it there, in the strip above.');
       if (ftHint.textContent !== hint) { ftHint.textContent = hint; }
       if (ftHint.hidden === !!hint) ftHint.hidden = !hint;
     }
@@ -2463,6 +2483,10 @@
       previewing: function () { return pv.on; },
       door: function () { return open; },
       tempo: tempo,
+      // The drawing's lines, while it follows its music, and the one chosen.
+      lines: function () { return following() ? lineCount() : 0; },
+      line: function () { return inHand; },
+      takeLine: takeLine,
       binned: binned
     };
   }

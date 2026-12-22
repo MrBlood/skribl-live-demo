@@ -31,7 +31,10 @@ const _mediaTabs = (window.SkriblMediaTabs && _padDrawerCtl) ? window.SkriblMedi
   ctl: _padDrawerCtl, button: 'mediaOpenBtn', strip: 'mediaTabs',
   dot: 'mediaTabDot', sources: ['photoTabDot', 'musicTabDot']
 }) : null;
-function syncMediaTabs(name) { if (_mediaTabs) _mediaTabs.sync(name); }
+function syncMediaTabs(name) {
+  if (_mediaTabs) _mediaTabs.sync(name);
+  if (name !== 'music') padLinesDown();   // a line chosen for its moment (editor_music.js)
+}
 // On a desk, a drawer beside the drawing; the stage and the dock slide
 // (lib/drawers.js side). Said here, not in app.js's config: the link player
 // loads the machine and has no drawer to put beside anything.

@@ -752,6 +752,9 @@ function startDraw(e) {
     window.SkriblText.press(e, getPos(e));
     return;
   }
+  // A LINE CHOSEN FOR ITS MOMENT IN THE SONG (editor_music.js, TAP A LINE ON
+  // THE DRAWING): above the lock, as Recolor is, for it lays no ink.
+  if (padLinePress(e)) return;
   // Post-record lock: the completed replay can't be drawn over. The visible
   // answer is the on-canvas "+ Keep drawing" pill — nudge it so the eye lands on
   // the way forward, right where the press just failed; the toast explains.
