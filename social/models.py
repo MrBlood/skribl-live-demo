@@ -86,6 +86,21 @@ class SocialBase(DeclarativeBase):
     nothing else, which is what social/migrations/env.py migrates."""
 
 
+#: HOW LONG A DRAWN FACE MAY TAKE to draw itself for a visitor, in seconds, and
+#: where everybody starts (Person.face_secs). Five at the most: "Real time could
+#: be a long time. A few choices, but longest should be 4 or 5 seconds right?"
+#: (the owner, Dec 21).
+FACE_SECS = (2, 3, 5)
+FACE_SECS_FIRST = 3
+
+
+def face_secs(person):
+    """How many seconds this person's face takes to draw itself: their pick, or
+    where everybody starts."""
+    kept = getattr(person, "face_secs", None)
+    return kept if kept in FACE_SECS else FACE_SECS_FIRST
+
+
 def first_name(name):
     """What the site calls a person in a sentence ("Ana’s comment", "Reply
     to Ana", "Drew back on Ana’s"): the first word of their name, or the
@@ -165,6 +180,12 @@ class Person(SocialBase):
     face_id = sa.Column(sa.String(32), nullable=True)
     face_w = sa.Column(sa.Integer(), nullable=True)
     face_h = sa.Column(sa.Integer(), nullable=True)
+    #: HOW LONG IT TAKES TO DRAW ITSELF for whoever opens their profile, in
+    #: seconds (Your face; the owner, Dec 21: "Also add choose how fast your
+    #: profile pic draws", then "Your picks!"): one of FACE_SECS, kept with the
+    #: person and not the drawing, so a new face keeps it. None is where
+    #: everybody starts, FACE_SECS_FIRST (face_secs, below, reads it).
+    face_secs = sa.Column(sa.Integer(), nullable=True)
     #: TAKEN DOWN by an admin (piece 5, Your Reports): when. Their profile is
     #: nobody's to everybody else and all they made is hidden; they can still
     #: sign in, see their own with the note, and delete their account. None

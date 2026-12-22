@@ -299,7 +299,7 @@
       doorCloses: false,
       ownTouch: '.face-scroll, .face-stage, .face-size',
       first: function () { return firstIn(currentStep()); },
-      onOpen: function () { drawLead(); },
+      onOpen: function () { drawLead(); if (pillThere) pillThere(); },
       onSettled: function () { go('doors', true); }
     });
 
@@ -308,6 +308,7 @@
        fresh copy of the template's (lib/face.js's once, the profile's own
        player); under Reduce Motion, and when the sheet opens on another
        step, the still stays. */
+    var pillThere = null;         // the pill's tint, put where its choice is once the sheet has a size (below)
     var leadMe = wrap.querySelector('[data-face-lead]');
     var leadOnce = wrap.querySelector('template[data-face-once]');
     function drawLead() {
@@ -318,6 +319,48 @@
       leadMe.appendChild(leadOnce.content.cloneNode(true));
       window.SkriblFace.mount(leadMe);
     }
+
+    /* HOW LONG IT TAKES TO DRAW (the owner, Dec 21: "Also add choose how fast
+       your profile pic draws"). A tap is the change, as Settings' Watching: the
+       pill moves, the line says it, and the face above draws again at that pace
+       with the drawing it already has (SkriblFace.again). Kept with the account;
+       one that did not reach it goes back, and says why. */
+    (function pace() {
+      var row = wrap.querySelector('[data-face-pace]'), SW = window.SocialSwitch;
+      if (!row || !SW) return;
+      var sw = row.querySelector('[data-pace-switch]'), says = row.querySelector('[data-pace-say]');
+      var pressed = sw.querySelector('button[aria-pressed="true"]'), on = pressed ? pressed.getAttribute('data-choice') : '';
+      var kept = on, last = 0;
+      function to(want) {
+        on = want;
+        SW.press(sw, want, false);
+        SW.says(says, want);
+        var once = leadOnce && leadOnce.content.querySelector('[data-skribl-face]');
+        if (once) once.setAttribute('data-skribl-secs', want);
+        var face = leadMe && leadMe.querySelector('[data-skribl-face]');
+        if (!(window.SkriblFace && window.SkriblFace.again && face && window.SkriblFace.again(face, want))) drawLead();
+      }
+      SW.watch(sw);
+      pillThere = function () { SW.press(sw, on, true); };
+      sw.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('button[data-choice]') : null;
+        if (!b) return;
+        var want = b.getAttribute('data-choice'), mine = ++last;
+        sayIn('doors', '');
+        to(want);                                  // the one lit, tapped again, draws it again
+        if (want === kept) return;
+        fetch(row.getAttribute('data-face-pace'), {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': token },
+          body: JSON.stringify({ secs: +want })
+        }).then(function (r) { return r.ok ? '' : 'pace_failed'; }, function () { return 'network'; }).then(function (bad) {
+          if (!bad) { kept = want; return; }
+          if (mine !== last) return;               // another was picked since: its answer is the one
+          to(kept);
+          sayIn('doors', say(bad));
+        });
+      });
+    })();
 
     function stepEl(name) { return wrap.querySelector('.face-step[data-step="' + name + '"]'); }
     function currentStep() { return steps.filter(function (s) { return !s.hidden; })[0] || steps[0]; }

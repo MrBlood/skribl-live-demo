@@ -4,8 +4,9 @@
     profile.js reads cannot drift between the two (moved here from
     profile.html as they were).
 
-    face_doors(who)        the doors: the face you have, or Draw your face,
-                           then Trace a photo and Use one you made
+    face_doors(who, pace)  the doors: the face you have, or Draw your face,
+                           then Trace a photo and Use one you made; `pace`,
+                           with how long the face takes to draw (the sheet's)
     face_overlays(who, face_compose, then=None)
                            the Pad over the page and the face sheet; `then`,
                            where a face kept goes next (profile.js; else the
@@ -17,7 +18,7 @@
 {% from 'skribl/_skribl_inline_player.html' import skribl_inline_draft %}
 {% import 'social/_icons.html' as ic %}
 
-{% macro face_doors(who) -%}
+{% macro face_doors(who, pace=False) -%}
 {#  YOUR FACE FIRST (the owner's "all yes" on mock C, after v330: "the 4
     in a column look kinda weak"). The face you have leads, big, and
     draws itself again each time the sheet rises (the template's own
@@ -30,7 +31,25 @@
   <span class="face-lead-me" data-face-lead>{{ skribl_face(who.face_id, size=84, canvas_w=who.face_w, canvas_h=who.face_h, bp=skribl_bp) }}</span>
   <span class="make-words"><b>Edit this face</b><span>Add to it, undo or erase, then fit it in the circle.</span></span>
 </button>
-<template data-face-once>{{ skribl_face(who.face_id, play='once', size=84, speed=4, most=3, canvas_w=who.face_w, canvas_h=who.face_h, bp=skribl_bp) }}</template>
+<template data-face-once>{{ skribl_face(who.face_id, play='once', size=84, secs=who|face_secs, canvas_w=who.face_w, canvas_h=who.face_h, bp=skribl_bp) }}</template>
+{%- if pace %}
+{%- set now = who|face_secs %}
+{#  HOW LONG IT TAKES TO DRAW, for everybody who opens your profile (the
+    owner, Dec 21: "Also add choose how fast your profile pic draws"; to 2,
+    3 or 5 seconds, "Your picks!"), under the face it is about: the site's
+    one pill (Settings' Watching, its pieces and its line). A tap is the
+    change, and the face above draws again at that pace (profile.js). #}
+<div class="face-pace who-block" data-face-pace="{{ url_for('social.face_pace') }}">
+  <p class="who-head" id="facePaceTitle">{{ ic.speed() }}<span>Draws in</span></p>
+  <div class="theme-switch who-switch" role="group" aria-labelledby="facePaceTitle" data-pace-switch>
+    <span class="theme-pill" aria-hidden="true"></span>
+    {%- for s in FACE_SECS %}
+    <button type="button" data-choice="{{ s }}" aria-pressed="{{ 'true' if s == now else 'false' }}" data-bold="{{ s }} seconds">{{ s }} seconds</button>
+    {%- endfor %}
+  </div>
+  <p class="who-say" data-pace-say role="status"{% for s in FACE_SECS %} data-says-{{ s }}="Everyone who opens your profile sees it draw in {{ s }} seconds."{% endfor %}>Everyone who opens your profile sees it draw in {{ now }} seconds.</p>
+</div>
+{%- endif %}
 <div class="face-ways">
   <button class="make-door face-way" type="button" data-face-open>
     <span class="make-ic is-pen">{{ ic.face_new() }}</span>
@@ -94,7 +113,7 @@
     <div class="make-grip" data-make-close aria-hidden="true"></div>
     <div class="face-step" data-step="doors">
       <h2 class="make-title" id="faceSheetTitle">Your face</h2>
-      {{ face_doors(who) }}
+      {{ face_doors(who, pace=True) }}
       <input class="face-input" type="file" accept="image/jpeg,image/png,image/gif,image/webp" data-face-photo hidden>
       <p class="say face-say" data-face-say role="status" hidden></p>
       <button class="btn btn-wide make-cancel" type="button" data-make-close>Cancel</button>
@@ -145,6 +164,7 @@
   <span data-word="signed_out">You’ve been signed out. Sign in again to keep your face.</span>
   <span data-word="too_big">That drawing is too big to keep as a face. Try one without a photo under it?</span>
   <span data-word="network">{{ site_words.network }}</span>
+  <span data-word="pace_failed">That didn’t change. Try again?</span>
   <span data-word="copied">Link copied.</span>
   <span data-word="copy_by_hand">Here’s the link to copy: {url}</span>
   <span data-word="list_failed">Your drawings didn’t load. Try again?</span>

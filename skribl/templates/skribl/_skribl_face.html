@@ -47,6 +47,10 @@
     be had, the still picture fades in where it would have drawn; with no
     script at all, after a moment on its own (face.css).
 
+    `secs`: draw in exactly this many seconds, however long it took to draw
+    (somebody's own pick for theirs; the Skribl site asks 2, 3 or 5), in place
+    of `speed` and `most`.
+
     `small`: the poster's small one (/s/<id>/poster?w=s, the card at half its
     size; the card itself for a drawing posted before there was one), for a
     face drawn at 80px or less: the small card's middle square is 243px, three
@@ -114,14 +118,14 @@
 --skribl-face-w: {{ '%.4f'|format(120000 / side) }}%; --skribl-face-x: {{ '%.4f'|format(-100 * (x + (dw - m) / 2 + 3) / side) }}%; --skribl-face-y: {{ '%.4f'|format(-100 * (y + (dh - m) / 2 + 3) / side) }}%
 {%- endmacro %}
 
-{% macro skribl_face(public_id, play='still', size=None, speed=4, most=5, canvas_w=None, canvas_h=None, alt='', bp='skribl', small=False) -%}
+{% macro skribl_face(public_id, play='still', size=None, speed=4, most=5, canvas_w=None, canvas_h=None, alt='', bp='skribl', small=False, secs=None) -%}
 {%- set once = play == 'once' -%}
 {%- set tag = 'div' if once else 'span' -%}
 <{{ tag }} class="skribl-face{% if once %} is-once{% endif %}" data-skribl-face data-play="{{ 'once' if once else 'still' }}"
 {%- if alt %} role="img" aria-label="{{ alt }}"{% else %} aria-hidden="true"{% endif %}
 {%- if once %}
      data-skribl-id="{{ public_id }}" data-skribl-api="{{ url_for(bp ~ '.create_skribl') }}"
-     data-skribl-speed="{{ speed }}" data-skribl-most="{{ most }}"
+     data-skribl-speed="{{ speed }}" data-skribl-most="{{ most }}"{% if secs %} data-skribl-secs="{{ secs }}"{% endif %}
 {%- endif %}
      style="{% if size %}--skribl-face-size: {{ size|int }}px; {% endif %}{{ _skribl_face_frame(canvas_w, canvas_h) }}">
 <img class="skribl-face-still" src="{{ url_for(bp ~ '.skribl_poster', public_id=public_id, w='s') if small else url_for(bp ~ '.skribl_poster', public_id=public_id) }}" alt=""

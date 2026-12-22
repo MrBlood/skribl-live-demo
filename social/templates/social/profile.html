@@ -102,7 +102,7 @@
   <section class="prof" aria-labelledby="profName">
     <div class="prof-face face-ring">
       {% if who.face_id %}
-      {{ skribl_face(who.face_id, play='once', canvas_w=who.face_w, canvas_h=who.face_h,
+      {{ skribl_face(who.face_id, play='once', secs=who|face_secs, canvas_w=who.face_w, canvas_h=who.face_h,
                      alt=who.display_name ~ '’s face, drawn by ' ~ who.display_name, bp=skribl_bp) }}
       {#- YOUR FACE'S PEN (the owner's idea, Dec 12, and "All yes" to its
           mock: the pen, and a tap anywhere on the face): Change my face is

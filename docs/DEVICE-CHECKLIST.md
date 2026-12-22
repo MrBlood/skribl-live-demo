@@ -322,6 +322,12 @@ Signed in, in the Home Screen app.
       takes you, the drawing is there when you come back to it.
 - [ ] Post one → Make → Draw is empty again.
 
+## How fast your profile picture draws (Dec 21)
+
+- [ ] Your page → the pen on your face → Draws in → tap 2, 3 and 5 seconds → the
+      face above draws again at each. Pick one, close it, open your page again →
+      it draws at that pace, and on the Windows computer too.
+
 ## Blooby on the Home Screen
 
 Open Blooby from its Home Screen icon for these.

@@ -18,6 +18,8 @@
  *   stop. It plays once (no loop) at data-skribl-speed (4×), or faster where
  *   that would take longer than data-skribl-most seconds (5), so a face drawn
  *   in a minute and one drawn for an hour are both a hello of a few seconds.
+ *   Or in exactly data-skribl-secs seconds, whatever it took to draw, where
+ *   the page says so (a person's own pick for their face).
  *   It starts from the empty circle (the still picture held unseen: is-held),
  *   its drawing fades in on the first frame (is-live), and it rests finished.
  *   The engine's own rule for a box scrolled out of view holds: it waits
@@ -35,6 +37,10 @@
  *
  * Faces put in the page later: SkriblFace.mount(container), as
  * SkriblInline.mount() is for posts. Each face is started once.
+ * SkriblFace.again(face, secs) draws one that has been drawn here once more, in
+ * that many seconds, with the drawing it already has (nothing is fetched): for
+ * the page where somebody picks how long theirs takes. False where there is
+ * nothing to draw (a still face, Reduce Motion, one that never came).
  */
 (function (global) {
   'use strict';
@@ -81,8 +87,6 @@
     face.classList.add('is-held');
     withEngine(function (SI) {
       if (!SI || !global.fetch || !api || !id || !box) { stillInstead(face); return; }
-      var speed = +face.getAttribute('data-skribl-speed') || 4;
-      var most = +face.getAttribute('data-skribl-most') || 0;
       global.fetch(trimmed(api) + '/' + encodeURIComponent(id), { credentials: 'same-origin' })
         .then(function (r) {
           if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -102,17 +106,35 @@
               else stillInstead(face);
               return;
             }
-            var rate = speed;
-            if (most > 0 && s.totalMs > 0 && s.totalMs / rate > most * 1000) rate = s.totalMs / (most * 1000);
-            player.setLoop(false);
-            player.setRate(rate);
-            player.play();
-            face.setAttribute('data-skribl-rate', String(Math.round(rate * 100) / 100));
+            face._skriblPlayer = player;
+            run(face, player, s.totalMs);
             face.classList.add('is-live');
           })();
         })
         .catch(function () { stillInstead(face); });
     });
+  }
+
+  /* From where it is to its end, at the pace the page asked for. */
+  function run(face, player, total) {
+    var secs = +face.getAttribute('data-skribl-secs') || 0;
+    var most = +face.getAttribute('data-skribl-most') || 0;
+    var rate = +face.getAttribute('data-skribl-speed') || 4;
+    if (secs > 0 && total > 0) rate = total / (secs * 1000);
+    else if (most > 0 && total > 0 && total / rate > most * 1000) rate = total / (most * 1000);
+    player.setLoop(false);
+    player.setRate(rate);
+    player.play();
+    face.setAttribute('data-skribl-rate', String(Math.round(rate * 100) / 100));
+  }
+
+  function again(face, secs) {
+    var player = face && face._skriblPlayer;
+    if (!player || reduced()) return false;
+    face.setAttribute('data-skribl-secs', secs);
+    player.seek(0);
+    run(face, player, player.state().totalMs);
+    return true;
   }
 
   function mount(root) {
@@ -130,7 +152,7 @@
     }
   }
 
-  global.SkriblFace = { mount: mount };
+  global.SkriblFace = { mount: mount, again: again };
 
   if (doc) {
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { mount(); });

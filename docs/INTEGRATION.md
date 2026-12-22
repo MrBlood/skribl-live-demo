@@ -2082,6 +2082,12 @@ composer is a form", above).
   player's engine, so the page loads `skribl_inline_assets()` too (in either
   order), and it fetches the drawing itself (`GET /api/skribls/<id>`, a counted
   play). A drawing that cannot be had leaves the still picture in its place.
+- `secs=3` draws it in exactly that many seconds, however long it took to draw,
+  in place of `speed` and `most`: for a person who picks how long theirs takes.
+  On the page where they pick, `SkriblFace.again(face, secs)` draws one already
+  drawn there once more, in that time, with the drawing it has (nothing is
+  fetched, no play counted); false where there is nothing to draw (a still face,
+  Reduce Motion).
 - `small=True` shows the poster's small one (`/s/<id>/poster?w=s`, below),
   for a face drawn at 80px or less: its middle square is 243px, three pixels
   a point for a circle of 81. Leave it out for a bigger face, or one your CSS
