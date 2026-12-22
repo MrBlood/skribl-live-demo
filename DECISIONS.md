@@ -72430,5 +72430,5 @@ A drawing ends on a frame, and the check timed it with a stopwatch from outside.
 It reads THE PLAYER'S OWN CLOCK now (`TOOK`): how far the drawing had got against how long it had been
 going, the last time it was seen drawing, which is 5000, 2000 and 3000 to the millisecond; held to
 within 50 ms, where the stopwatch had 200. And it still has to be done by then, but for as long as a
-frame was truly held. SHOWN RED (`breaks.py`), each in both rows that time a face: a pace a thirtieth
-slow, the pick not heard, a face that never ends.
+frame was truly held. SHOWN RED (`breaks.py`), each on its own server beside an unbroken one: a pace a
+thirtieth slow and a face that never ends, in both rows that time one; the pick not heard, in the tap's.
