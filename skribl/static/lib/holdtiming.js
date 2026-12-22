@@ -146,7 +146,8 @@
    * between them. ONLY THE CLOCK MOVES, as at another speed: the points keep
    * the times they were drawn at, and everything that reads the timeline (the
    * bar, the scrub, the water, a file) follows by itself. After its last line
-   * the picture rests until `ms`: an entry that paints nothing (`rest`).
+   * the picture rests until `ms`: an entry that paints nothing (`rest`). The
+   * list says it was laid (`follows`), for whoever tells a viewer so.
    * One that does not name every line, or says no times, is not this drawing's,
    * and it plays as drawn. skribl/validation.py _follow_times is its other
    * copy, for the line under a post, held to this one by verify_follow. */
@@ -166,6 +167,7 @@
     }
     for (i = b + 1; i < n; i++) tl[i].playT = at[2 * m - 1] + T[i] - T[b];   // a moment after the last line
     q = tl[n - 1];
+    tl.follows = true;
     if (ms > q.playT) tl.push({ x: q.x, y: q.y, color: q.color, size: q.size, pen: q.pen, i: q.i, playT: ms, rest: true });
     return tl;
   }

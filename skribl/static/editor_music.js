@@ -59,6 +59,8 @@ if (window.SkriblMusicDrawer) padDrawer = window.SkriblMusicDrawer.wire({
   // FOLLOW THE MUSIC (below): the setting, and a line as the lane shows it held.
   follow: _giftTune ? undefined : () => musicFollow,
   setFollow: (f) => { musicFollow = f; padFollowSaid(); },
+  // The lines put somewhere that are there: { line: second of the replay }.
+  linesPut: () => { const f = padFollowOn() ? padFollow(buildPlaybackTimeline(true)) : null; return (f && f.put) || {}; },
   lineArt: (n) => padLineArt(n),
   changed: () => { if (typeof scheduleAutosave === 'function') scheduleAutosave(); },
   // The replay's length at 1x, pauses as Pauses replays them: the hand's own,
@@ -105,7 +107,7 @@ function padFollowSong() {
 function padFollowMs(own) {
   if (!padFollowOn()) return 0;
   const s = padFollowSong();
-  return s ? Math.round(s.len * (musicFollow.times || SkriblMusicFit.timesFor(own / 1000, s.len)) * 1000) : musicFollow.ms || 0;
+  return s ? Math.round(s.len * Math.min(SkriblMusicFit.most(s.len), musicFollow.times || SkriblMusicFit.timesFor(own / 1000, s.len)) * 1000) : musicFollow.ms || 0;
 }
 function padFollowKey() {
   if (!padFollowOn()) return '';
@@ -120,9 +122,7 @@ function padFollow(tl) {
   if (!s) return musicFollow.at ? musicFollow : null;
   const end = tl[tl.length - 1], key = [tl.length, end.playT, end.x, end.y, padFollowKey()].join(' ');
   if (key !== _followedKey) {
-    const marks = {};
-    (musicFollow.marks || []).forEach((m) => { marks[m[0]] = m[1]; });
-    _followed = SkriblMusicFit.fit(SkriblMusicFit.lines(tl, strokes), { len: s.len, start: s.start, tempo: s.tempo, times: musicFollow.times, near: musicFollow.near / 100, marks: marks });
+    _followed = SkriblMusicFit.fit(SkriblMusicFit.lines(tl, strokes), { len: s.len, start: s.start, tempo: s.tempo, times: musicFollow.times, near: musicFollow.near / 100, marks: musicFollow.marks });
     _followedKey = key;
   }
   return _followed;

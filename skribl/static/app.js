@@ -1811,6 +1811,7 @@ function beginRecording(continueTake) {
     preRecordSnapshot = drawingPixels().toDataURL();
     unrecordedInk = false;
     strokes = []; strokeGroups = []; recolors = [];   // their lines are base now
+    if (musicFollow && musicFollow.marks) { musicFollow = Object.assign({}, musicFollow); delete musicFollow.marks; }   // ...and so are the ones put somewhere in its song
   }
   // continueTake: keep existing strokes/strokeGroups AND the original base so the
   // new take appends on top. Never re-snapshot the base mid-Skribl, or the prior
@@ -3698,7 +3699,7 @@ function showPlayerError(msg, canRetry) {
     madeOverMs = (line && line.over) || 0;
     sittingFracs = line && line.begins && line.play ? line.begins.map(v => v / line.play) : null;
     if (line && window.SkriblReplayLine) SkriblReplayLine.attach(document.getElementById('playerLine'), {
-      choice: () => SkriblReplayLine.fromPost(line.speed, line.drawn), playMs: () => line.play, drawnMs: () => line.drawn, inTime: () => !!line.intime,
+      choice: () => SkriblReplayLine.fromPost(line.speed, line.drawn, line.intime), playMs: () => line.play, drawnMs: () => line.drawn, inTime: () => !!line.intime,
       madeMs: () => madeOverMs });
     // Re-fit on a turn of the phone while the data is still coming (the same
     // listener initPlayer adds later, so it is added once).
@@ -4766,9 +4767,9 @@ function showPlayerError(msg, canRetry) {
      The audio is restarted at the position the drawing is actually at, which
      is also what picks up the new playbackRate. */
   const _drawn = isFlip ? 0 : SkriblReplayLine.drawnMs(strokes);
-  setReplayRate(isFlip ? 1 : SkriblReplayLine.fromPost(authorSpeed, _drawn), totalMs);
+  setReplayRate(isFlip ? 1 : SkriblReplayLine.fromPost(authorSpeed, _drawn, timeline.follows), totalMs);
   SkriblReplayLine.attach(document.getElementById('playerLine'), {
-    choice: () => replayChoice, playMs: () => totalMs, drawnMs: () => _drawn, madeMs: () => madeOverMs, fit: !isFlip, inTime: () => !!(musicFollow && musicFollow.at),
+    choice: () => replayChoice, playMs: () => totalMs, drawnMs: () => _drawn, madeMs: () => madeOverMs, fit: !isFlip, inTime: () => !!timeline.follows,
     song: () => !!post.hasAudio, songPick: () => songPick,
     pickSong: (p) => { songPick = p; if (running) paStartAtElapsed(elapsedBase + segElapsed()); },
     pick: (c) => {

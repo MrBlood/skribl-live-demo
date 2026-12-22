@@ -1388,7 +1388,7 @@
         }
         /* FOLLOW THE MUSIC: its lines where its song's settings put them. */
         var song = f0.music || payload.music;
-        if (song && song.follow && global.SkriblHold) { global.SkriblHold.lay(timeline, song.follow); follows = !!song.follow.at; }
+        if (song && song.follow && global.SkriblHold) follows = !!global.SkriblHold.lay(timeline, song.follow).follows;
         totalMs = timeline.length ? timeline[timeline.length - 1].playT : 0;
         /* ITS WATER (lib/watercolor.js track), for a drawing that has some:
          * worked through as the replay goes, and dried out at its end; on a
@@ -1400,8 +1400,8 @@
           ? global.SkriblWatercolor.helper(f0.strokes, WO, timeline) || global.SkriblWatercolor.track(f0.strokes, WO) : null;
         /* WHERE A VIEWER STARTS: the author's pick, `playSpeed`. The same
          * rule as lib/replayline.js fromPost() -- 'fit' or 'auto' over a
-         * minute of drawing lands the whole replay in about 30 seconds and
-         * never slower than as drawn; a listed rate is that rate; anything
+         * minute of drawing (one that follows its music aside) lands the whole
+         * replay in about 30 seconds and never slower than as drawn; a listed rate is that rate; anything
          * else, and every post from before it existed, plays as drawn --
          * written out here rather than loaded, to stay off a host's byte
          * budget. "A minute of drawing" is the artist's time: every positive
@@ -1411,7 +1411,7 @@
         drawnMs = dm;
         if (RL && timeline.length > 1) clockFn = RL.clockMap(timeline, st);
         /* A speed the viewer picked before the drawing arrived is theirs. */
-        if (!picked) choice = viewerStart(ps === 'fit' || (ps === 'auto' && dm > 60000) ? 'fit'
+        if (!picked) choice = viewerStart(ps === 'fit' || (ps === 'auto' && dm > 60000 && !follows) ? 'fit'
           : [0.25, 0.5, 1, 2, 4, 8, 16].indexOf(ps) >= 0 ? ps : 1, !!flipFrames);
         rate = choice === 'fit' ? Math.max(1, totalMs / 30000) : choice;
       }
@@ -2487,7 +2487,7 @@
       /* The listing knows whether there is sound, so mute holds its place
        * from the first paint and the row does not change at the first tap. */
       if (info && typeof info.sound === 'boolean') mark('is-silent', !info.sound && !giftSrc);
-      if (info) { choice = viewerStart(RL.fromPost(info.speed, info.drawn), pagesN > 1); rate = RL.rate(choice, info.play); }
+      if (info) { choice = viewerStart(RL.fromPost(info.speed, info.drawn, info.intime), pagesN > 1); rate = RL.rate(choice, info.play); }
       /* A host's marks, given with the post (skribl_inline marks=...), so
        * they are on the line from its first paint. */
       try { marks = [].concat(JSON.parse(el.getAttribute('data-skribl-marks')) || []); } catch (e) {}

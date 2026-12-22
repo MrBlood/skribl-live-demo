@@ -181,15 +181,21 @@ def _follow_of(payload):
     return follow
 
 
+def _lines_of(pts, moments):
+    """Where each line of a replay starts: a `start`, or a recolour's moment,
+    which the replay never draws through."""
+    broken = set(moments)
+    return [i for i, p in enumerate(pts) if not i or (isinstance(p, dict) and p.get("start")) or i in broken]
+
+
 def _follow_times(play_t, play, pts, moments, follow):
     """lib/holdtiming.js lay(), for the timing only: (play_t, play) with each
-    line where the drawing's music has it. A line is a `start` to the next, or
-    to a recolour's moment, which the replay never draws through."""
-    at, ms, broken = follow["at"], float(follow["ms"]), set(moments)
-    lines = [i for i, p in enumerate(pts) if not i or (isinstance(p, dict) and p.get("start")) or i in broken]
+    line where the drawing's music has it, or None for a `follow` that does
+    not name every line, which is not this drawing's."""
+    at, ms, lines = follow["at"], float(follow["ms"]), _lines_of(pts, moments)
     m = len(at) // 2
     if m != len(lines):
-        return play_t, play
+        return None
     out = list(play_t)
     for k in range(m):
         a, b = lines[k], (lines[k + 1] if k + 1 < m else len(pts)) - 1
@@ -251,7 +257,7 @@ def _play_times(payload):
     play = play_t[-1] + _RECOLOR_RUN_MS * (len(moments) - j)   # the runs after the last point
     follow = _follow_of(payload)
     if follow:
-        play_t, play = _follow_times(play_t, play, pts, moments, follow)
+        play_t, play = _follow_times(play_t, play, pts, moments, follow) or (play_t, play)
     return pts, drawn, play_t, play, moments
 
 
@@ -323,7 +329,8 @@ def _payload_line(payload):
         speed = None
     line = {"drawn": int(round(drawn)), "play": int(round(play)),
             "speed": speed, "shape": shape}
-    if _follow_of(payload):
+    follow = _follow_of(payload)
+    if follow and len(follow["at"]) == 2 * len(_lines_of(pts, moments)):
         line["intime"] = True      # it follows its music: "in time with its music" (lib/replayline.js)
     return line
 
@@ -1192,8 +1199,11 @@ def _validate_play_loop(v):
 # FOLLOW THE MUSIC: a song's `follow` (lib/musicfit.js). `at` and `ms` are what a
 # player reads; `near`, `times` and `marks` are how the artist set it, so an
 # edit opens on it; `off` is a draft's (its settings kept, its lines its own).
+# `marks`: [line, the second of the song it was put at, which time round (from 0,
+# left out for the first)].
 MAX_FOLLOW_MS = 15 * 60 * 1000
 MAX_FOLLOW_MARKS = 500
+MAX_SONG_SECONDS = 24 * 60 * 60
 
 
 def _validate_follow(v):
@@ -1226,9 +1236,10 @@ def _validate_follow(v):
         if not isinstance(marks, list) or len(marks) > MAX_FOLLOW_MARKS:
             return f"'music.follow.marks' must be a list of at most {MAX_FOLLOW_MARKS}."
         for m in marks:
-            if not (isinstance(m, list) and len(m) == 2 and num(m[0], 0, MAX_TOTAL_POINTS)
-                    and float(m[0]).is_integer() and num(m[1], 0, MAX_FOLLOW_MS / 1000)):
-                return "'music.follow.marks' must be pairs: a line, and its second."
+            if not (isinstance(m, list) and len(m) in (2, 3) and num(m[0], 0, MAX_TOTAL_POINTS)
+                    and float(m[0]).is_integer() and num(m[1], 0, MAX_SONG_SECONDS)
+                    and (len(m) == 2 or (num(m[2], 0, 999) and float(m[2]).is_integer()))):
+                return "'music.follow.marks' must be a line, its second of the song and which time round."
     return None
 
 

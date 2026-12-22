@@ -2944,7 +2944,7 @@ body.drawers-beside .drawer-side .mt-pick-vs .mt-pick-sep { display: none; }
 .mt-door-spark { position: absolute; left: calc(50% + 9px); top: 1px; line-height: 0; }
 .dp-art.mt-door-art .mt-door-spark svg { width: 12px; height: 12px; }
 .mt-doors .dp-tile .dp-v { font-variant-numeric: tabular-nums; }
-.mt-lengths .dp-choice { padding: 9px 4px 10px; }
+.mt-lengths .dp-choice { padding: 9px 4px 10px; justify-content: center; }   /* one name wraps on a phone: the others sit in the middle beside it */
 .mt-lengths .dp-v .mt-spark { width: 12px; height: 12px; margin-right: 3px; vertical-align: -1px; }
 .mt-lengths .dp-choice:disabled { cursor: default; }
 .mt-lengths .dp-choice:disabled .dp-k { color: var(--text-secondary); }

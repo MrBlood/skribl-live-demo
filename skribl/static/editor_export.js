@@ -196,6 +196,16 @@
     if (window.SkriblNib) window.SkriblNib.paint(ctx, p, sx, sy);
   }
 
+  /* Where a file's drawing is done, and how long its last picture holds: `hold`
+   * ms, or, for one that follows its music, what is left of its last beat
+   * (lib/holdtiming.js lay()), so the file ends exactly as its music does and
+   * the two come round together. */
+  function fileEnds(timeline, hold) {
+    const n = timeline.length, ends = n ? timeline[n - 1].playT || 0 : 0;
+    if (!timeline.follows) return [ends, hold];
+    const drawn = n > 1 && timeline[n - 1].rest ? timeline[n - 2].playT : ends;
+    return [drawn, Math.max(1, ends - drawn)];
+  }
   /* ITS WATER IN A FILE (lib/watercolor.js; watercolor, step 2): the
    * replay's own (app.js waterFor), where the replay stands at each frame,
    * worked out exactly (follow), not a frame's few ms, so the file is the
@@ -203,16 +213,6 @@
    * its last point (dryOver), so it ends on the drawing as it rests, as the
    * replay does; laid over the paper and the photo, under the ink. Null for
    * a drawing with no watercolor. */
-  // Where a file's drawing is done and how long its last picture holds: `hold`
-  // ms, or, for one that follows its music, what is left of its last beat
-  // (lib/holdtiming.js lay()), so the file ends exactly as the music does and
-  // both come round together.
-  function fileEnds(timeline, hold) {
-    const n = timeline.length, last = n ? timeline[n - 1] : null;
-    if (!last || !last.rest || n < 2) return [last ? last.playT || 0 : 0, hold];
-    const drawn = timeline[n - 2].playT;
-    return [drawn, last.playT - drawn];
-  }
   function fileWater(timeline, totalMs, holdMs) {
     timeline.water = (typeof waterFor === 'function') ? waterFor(strokes) : null;
     if (!timeline.water) return null;

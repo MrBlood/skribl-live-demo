@@ -2137,7 +2137,7 @@
     // press is), and Let go, once it was put somewhere.
     var inHand = null, ftLine = $('musicInTimeLine'), ftAt = $('musicInTimeAt'), ftEarlier = $('musicInTimeEarlier'), ftLater = $('musicInTimeLater'), ftFree = $('musicInTimeFree'), ftPick = $('musicInTimePick');
     function following() { var f = h.follow ? h.follow() : null; return f && !f.off && !!FT && h.enabled() ? f : null; }
-    function timesNow(len, secs) { var f = following(); return f ? f.times || FT.timesFor(secs, len) : 1; }
+    function timesNow(len, secs) { var f = following(); return f ? Math.min(FT.most(len), f.times || FT.timesFor(secs, len)) : 1; }
     // The setting written plainly: nothing kept that says nothing.
     function tidy(f) {
       if (!f) return null;
@@ -2155,23 +2155,34 @@
       h.refresh();
     }
     function followed(ch) { setFollow(ch); changed(); sync(); }
-    // A line put at `t` seconds of the replay, or let go (null). While a
-    // finger holds it every step shows; the step is kept once it lifts.
+    function loopIs() { return { len: heard(h.trim(), h.crossfade()), start: h.trim().start }; }
+    // A line put at `t` seconds of the replay, or let go (null), and never past
+    // another that was put. While a finger holds it every step shows; the step
+    // is kept once it lifts.
     function markLine(n, t) {
       var f = followOf();
       if (!f) return;
-      var m = f.marks.filter(function (x) { return x[0] !== n; });
-      if (t != null) m.push([n, Math.round(t * 1000) / 1000]);
+      var m = f.marks.filter(function (x) { return x[0] !== n; }), put = t != null ? marksNow() : null;
+      if (put) {
+        t = Math.max(t, FT.room(n));
+        for (var k in put) {
+          if (+k < n) t = Math.max(t, put[k] + FT.room(n - k));
+          else if (+k > n) t = Math.min(t, put[k] - FT.room(k - n));
+        }
+        m.push(FT.mark(n, t, loopIs()));
+      }
       m.sort(function (a, b) { return a[0] - b[0]; });
       setFollow({ marks: m });
       if (tl) tl.draw();
       syncInTime(h.drawingSeconds());
     }
-    function marksNow() { var o = {}, f = following(); ((f && f.marks) || []).forEach(function (x) { o[x[0]] = x[1]; }); return o; }
+    // Where the lines put somewhere are, in seconds of the replay: the ones the
+    // loop has room for (one whose moment it leaves out waits for it).
+    function marksNow() { return following() && h.linesPut ? h.linesPut() : {}; }
     // The replay's beats and half beats, in seconds, while Snap is on.
     function placesNow() {
       if (!snapOn()) return null;
-      var len = heard(h.trim(), h.crossfade()), S = FT.slots({ len: len, start: h.trim().start, tempo: tempo() }, timesNow(len, h.drawingSeconds()));
+      var o = loopIs(), S = FT.slots({ len: o.len, start: o.start, tempo: tempo() }, timesNow(o.len, h.drawingSeconds()));
       return S ? S.filter(function (s) { return s.w < 2; }).map(function (s) { return s.t; }) : null;
     }
     // Where each line is now, as the lane has it.
@@ -2215,7 +2226,7 @@
       if (ftCard.hidden === show) ftCard.hidden = !show;
       if (!show) return;
       setOn(ftOn, !!f);
-      var beat = !!tempo(), marks = f && f.marks ? f.marks.length : 0;
+      var beat = !!tempo(), put = f && f.marks ? marksNow() : {}, marks = Object.keys(put).length;
       var says = !f ? 'Your ' + work + ' keeps its own pace.' : !beat ? 'It lasts as long as the music.'
         : f.near ? 'It lasts as long, and its lines start on the beat.' : 'It lasts as long, at your own timing.';
       if (ftSub.textContent !== says) ftSub.textContent = says;
@@ -2230,12 +2241,12 @@
       if (ftTimesRow.hidden === many) ftTimesRow.hidden = !many;
       if (ftTimes.textContent !== n + (n === 1 ? ' time' : ' times')) ftTimes.textContent = n + (n === 1 ? ' time' : ' times');
       ftFewer.disabled = n <= 1;
-      ftRound.disabled = n >= 99;
+      ftRound.disabled = n >= FT.most(len);
       var at = inHand > 0 ? lineAt(inHand) : null;
       if (at == null) inHand = null;
       if (ftLine.hidden === (at != null)) ftLine.hidden = at == null;
       if (at != null) {
-        var name = 'Line ' + (inHand + 1) + ' \u00b7 ' + at.toFixed(2) + 's', placed = marksNow()[inHand] != null;
+        var name = 'Line ' + (inHand + 1) + ' \u00b7 ' + at.toFixed(2) + 's', placed = put[inHand] != null;
         if (ftAt.textContent !== name) ftAt.textContent = name;
         ftFree.disabled = !placed;
       }
@@ -2262,8 +2273,8 @@
     }
     [[ftFewer, -1], [ftRound, 1]].forEach(function (pr) {
       if (pr[0]) pr[0].addEventListener('click', function () {
-        var n = timesNow(heard(h.trim(), h.crossfade()), h.drawingSeconds()) + pr[1];
-        if (following() && n >= 1 && n <= 99) followed({ times: n });
+        var len = heard(h.trim(), h.crossfade()), n = timesNow(len, h.drawingSeconds()) + pr[1];
+        if (following() && n >= 1 && n <= FT.most(len)) followed({ times: n });
       });
     });
 

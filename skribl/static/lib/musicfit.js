@@ -16,8 +16,10 @@
  *                             [{ s, e, tail }], in seconds. `tail`: what has to
  *                             stay clear after it (a Let it dry's second, a
  *                             recolour's moment, lib/recolorplay.js)
- *   fit(lines, o)             { at, ms, times }: each line's start and end in
- *                             ms, what lib/holdtiming.js lay() lays a replay by.
+ *   fit(lines, o)             { at, ms, times, put }: each line's start and end in
+ *                             ms, what lib/holdtiming.js lay() lays a replay by;
+ *                             and { line: second of the replay } of the marks it
+ *                             kept.
  *       o.len     how long the music takes to go round, in seconds, as heard
  *       o.times   how many times it goes round; left out, timesFor()
  *       o.tempo   { bpm, phase, bar } (lib/musicdrawer.js tempoFrom), or null:
@@ -26,11 +28,20 @@
  *       o.near    0 to 1: 0 the hand's own timing, stretched evenly to the
  *                 music; 1 right on the beat; between, that far from one to the
  *                 other
- *       o.marks   { line: second }: lines the artist put somewhere. Never the
- *                 first, which starts the music
+ *       o.marks   lines the artist put somewhere, as saved: [line, second,
+ *                 round], the second of the SONG it was put at (so it stays on
+ *                 the drum it was put on when an end of the loop moves) and
+ *                 which time round, from 0 (left out for the first). One whose
+ *                 second is outside the loop waits. Never the first line, which
+ *                 starts the music
  *   timesFor(secs, len)       how many times round keeps nearest the pace it was
  *                             drawn at (a drawing over a minute: about half a
- *                             minute of music, as Fit plays it)
+ *                             minute of music, as Fit plays it), and most(len),
+ *                             the most it may (15 minutes in all)
+ *   mark(n, t, o)             line n put at `t` seconds of the replay, as saved
+ *   room(k)                   how close a mark may come to one k lines away
+ *   moved(follow, by, len)    the settings for the loop cut out of its song: its
+ *                             marks `by` seconds on, those outside it left behind
  *   from(raw)                 the settings as saved, or null
  *
  * HOW THE BEATS ARE GIVEN OUT: all together, not one line after another. Every
@@ -52,7 +63,7 @@
   var CLEAR = 0.035;             // seconds between a line's end and the next one's start
   var HALF = 0.22, HALF_LONG = 0.7, QUARTER = 1.6, BAR = 0.25;   // what a place off the beat costs, in beats moved, squared; a bar's first beat gives a long line this back
   var REACH = 6;                 // beats
-  var MAX_TIMES = 99, LONG = 60, AIM = 30;
+  var MAX_TIMES = 99, LONG = 60, AIM = 30, MAX_SECS = 900;
 
   function lines(tl, pts) {
     var out = [], cur = null, i, p, q;
@@ -70,8 +81,29 @@
     return out;
   }
 
+  function most(len) { return Math.max(1, Math.min(MAX_TIMES, Math.floor(MAX_SECS / len))); }
   function timesFor(secs, len) {
-    return len > 0 ? Math.max(1, Math.min(MAX_TIMES, Math.round((secs > LONG ? AIM : secs) / len))) : 1;
+    return len > 0 ? Math.max(1, Math.min(most(len), Math.round((secs > LONG ? AIM : secs) / len))) : 1;
+  }
+
+  function mark(n, t, o) {
+    var r = Math.floor((t + 1e-6) / o.len), s = Math.round((o.start + t - r * o.len) * 1e4) / 1e4;
+    return r > 0 ? [n, s, r] : [n, s];
+  }
+  // The replay's second for a mark, or null while its moment is outside the loop.
+  function when(m, o) {
+    var t = m[1] - (o.start || 0);
+    return t > -1e-3 && t < o.len + 1e-3 ? Math.max(0, t) + (m[2] || 0) * o.len : null;
+  }
+  function room(k) { return k > 8 ? 0.1 : 0.05; }
+  function moved(f, by, len) {
+    var o = {}, k;
+    for (k in f) o[k] = f[k];
+    if (f.marks) {
+      o.marks = f.marks.map(function (m) { var c = m.slice(); c[1] = Math.round((m[1] + by) * 1e4) / 1e4; return c; }).filter(function (m) { return m[1] >= 0 && m[1] <= len; });
+      if (!o.marks.length) delete o.marks;
+    }
+    return o;
   }
 
   /* Every place a line may start, in order: { t, w, bar }. w: 0 on a beat, 1
@@ -95,17 +127,18 @@
   }
 
   function fit(L, o) {
-    var n = L.length, times = o.times > 0 ? Math.min(MAX_TIMES, Math.round(o.times)) : timesFor(n ? L[n - 1].e + L[n - 1].tail : 0, o.len);
+    var n = L.length, times = o.times > 0 ? Math.min(most(o.len), Math.round(o.times)) : timesFor(n ? L[n - 1].e + L[n - 1].tail : 0, o.len);
     var all = o.len * times, S = slots(o, times), p = S ? 60 / o.tempo.bpm : 0;
     if (!n || !(o.len > 0)) return null;
-    var end = all - Math.min(p || 0.6, all / 8), last = L[n - 1].e + L[n - 1].tail, marks = o.marks || {}, near = o.near == null ? 1 : Math.max(0, Math.min(1, o.near));
+    var end = all - Math.min(p || 0.6, all / 8), last = L[n - 1].e + L[n - 1].tail, marks = {}, near = o.near == null ? 1 : Math.max(0, Math.min(1, o.near));
+    (o.marks || []).forEach(function (m) { var t = when(m, o); if (t != null) marks[m[0]] = t; });
 
     /* 1. EVENLY, between the marks: the first line with the music, the last
        done as the rest begins, a marked one where it was put. */
     var pin = [{ i: 0, d: L[0].s, t: 0 }], i, put = {};
     Object.keys(marks).map(Number).sort(function (a, b) { return a - b; }).forEach(function (k) {
       var was = pin[pin.length - 1], t = marks[k];
-      if (!(k > 0 && k < n) || !(t >= was.t + 0.05 * (k - was.i > 8 ? 2 : 1)) || !(t < all - 0.05)) return;
+      if (!(k > 0 && k < n) || !(t >= was.t + room(k - was.i) - 1e-6) || !(t < all - 0.049)) return;
       pin.push({ i: k, d: L[k].s, t: t });
       put[k] = t;
     });
@@ -136,7 +169,7 @@
       out.push(a, b);
       was = b;
     }
-    return { at: out, ms: Math.max(Math.round(all * 1000), was), times: times };
+    return { at: out, ms: Math.max(Math.round(all * 1000), was), times: times, put: put };
   }
 
   /* The lines as they are placed: one each, or, past three quarters of the
@@ -209,7 +242,7 @@
     return out;
   }
 
-  /* The settings as saved ({ near, times, marks: [[line, second]], off }), and
+  /* The settings as saved ({ near, times, marks, off }), and
      where they put its lines the last time ({ at, ms }), or null. */
   function from(raw) {
     if (!raw || typeof raw !== 'object') return null;
@@ -217,7 +250,7 @@
     if (t >= 1 && t <= MAX_TIMES) out.times = Math.round(t);
     if (Array.isArray(raw.marks)) {
       var m = raw.marks.filter(function (x) { return Array.isArray(x) && x[0] > 0 && x[1] >= 0 && isFinite(x[0]) && isFinite(x[1]); })
-        .map(function (x) { return [Math.round(x[0]), +x[1]]; });
+        .map(function (x) { return x[2] >= 1 ? [Math.round(x[0]), +x[1], Math.round(x[2])] : [Math.round(x[0]), +x[1]]; });
       if (m.length) out.marks = m;
     }
     if (raw.off === true) out.off = true;
@@ -225,7 +258,7 @@
     return out;
   }
 
-  var api = { lines: lines, fit: fit, timesFor: timesFor, slots: slots, from: from };
+  var api = { lines: lines, fit: fit, timesFor: timesFor, most: most, slots: slots, mark: mark, room: room, moved: moved, from: from };
   if (typeof window !== 'undefined') window.SkriblMusicFit = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 }(typeof window !== 'undefined' ? window : this));

@@ -267,13 +267,14 @@
     // go now, with the view's own ease; a drawing that itself changed is as it
     // is at once, as it always was. `lane` is what is shown, `laneGoal` where
     // it is on its way to (the same list once it is there).
-    var laneGoal = null, laneTo = 0;
+    // `lanePut`: its lines put somewhere (h.line.marks), read when it changes.
+    var laneGoal = null, laneTo = 0, lanePut = null;
     function laneNow() {
       var k = h.laneKey ? h.laneKey() : '';
       if (lane === null || k !== laneKey) {
         laneKey = k;
         var was = lane, next = h.lane ? h.lane() : null, secs = next && next.seconds > 0 ? next.seconds : 0;
-        laneGoal = next; laneTo = secs;
+        laneGoal = next; laneTo = secs; lanePut = h.line && h.line.on() ? h.line.marks() : null;
         if (h.line && was && next && view && was.marks.length === next.marks.length && next.marks.length && !h.still()) {
           lane = { seconds: was.seconds, marks: next.marks.map(function (m, i) { var a = was.marks[i]; return [a[0], a[1], m[2], m[3], m[4]]; }) };
         } else { lane = next; laneSecs = secs; }
@@ -601,7 +602,7 @@
       if (laneH > 0 && Dd > 0) {
         // The lines of a drawing that follows its music (h.line): the ones put
         // somewhere, the one tapped, the one in hand.
-        var hand = h.line && h.line.on(), put = hand ? h.line.marks() : null, picked = hand ? h.line.picked() : null;
+        var hand = h.line && h.line.on(), put = hand ? lanePut : null, picked = hand ? h.line.picked() : null;
         var inHand = held && held.kind === 'line' && held.shown ? held.n : null, stems = [];
         var first = laneBox(a0, Math.max(a1, a0 + 8));
         var marks = ln && ln.marks || [], again = ln && ln.again, numbered = marks.length && marks[0][2] != null;

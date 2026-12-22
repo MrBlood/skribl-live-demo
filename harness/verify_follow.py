@@ -154,11 +154,17 @@ with sync_playwright() as pw:
         full = pg.evaluate(FIT, [["cat"], {"len": 16, "start": 0, "tempo": T120, "near": 1}])["cat"]
         check("...and at 50% each line is halfway from one to the other", all(abs(h - (a + c) / 2) <= 1.5 for h, a, c in zip(half["at"][::2], even["at"][::2], full["at"][::2])),
               json.dumps([max(abs(h - (a + c) / 2) for h, a, c in zip(half["at"][::2], even["at"][::2], full["at"][::2]))]))
-        put = pg.evaluate(FIT, [["cat"], {"len": 16, "start": 0, "tempo": T120, "near": 1, "marks": {"18": 7.913, "27": 12.5}}])["cat"]
+        put = pg.evaluate(FIT, [["cat"], {"len": 16, "start": 0, "tempo": T120, "near": 1, "marks": [[18, 7.913], [27, 12.5]]}])["cat"]
         g = read({**put, "at": [x for i, x in enumerate(put["at"]) if i // 2 not in (18,)], "own": [x for i, x in enumerate(put["own"]) if i != 18]})
         check("a line put somewhere is there to the millisecond, on a beat or not, and the rest fit round it on theirs, in order",
               put["at"][36] == 7913 and put["at"][54] == 12500 and g["order"] and g["off"] <= 0.002 and all(x <= y for x, y in zip(put["at"], put["at"][1:])),
               json.dumps([put["at"][36], put["at"][54], g["off"]]))
+        where = pg.evaluate("""() => { const F = SkriblMusicFit, own = buildPlaybackTimeline(true), L = F.lines(own, strokes), T = { bpm: 120, phase: 0 }, M = [[18, 9]];
+          const at = (o) => { const r = F.fit(L, Object.assign({ tempo: T, near: 1, marks: M }, o)); return [r.at[36], r.put[18] == null ? null : +r.put[18].toFixed(3)]; };
+          const again = F.mark(18, 21.25, { start: 2, len: 8 }), g = F.fit(L, { len: 8, start: 2, times: 3, tempo: T, near: 1, marks: [again] });
+          return [at({ len: 16, start: 0 }), at({ len: 15, start: 1 }), at({ len: 6, start: 10 }), again, g.at[36], F.moved({ near: 5, marks: M.concat([[20, 15]]) }, -2, 12), F.most(20)]; }""")
+        check("...and stays on its moment of the song: the loop's start a second later, it is a second sooner in the drawing; its moment cut out of the loop, it waits; and the third time round is the third",
+              where[0] == [9000, 9] and where[1] == [8000, 8] and where[2][1] is None and where[3] == [18, 7.25, 2] and where[4] == 21250 and where[5] == {"near": 5, "marks": [[18, 7]]} and where[6] == 45, json.dumps(where))
         w = pg.evaluate(FIT, [["cat"], {"len": 6.3, "times": 3, "start": 2.2, "tempo": {"bpm": 90, "phase": 0.4, "bar": 3}, "near": 1}])["cat"]
         first = 0.4 + math.ceil((2.2 - 0.4) / (2 / 3)) * (2 / 3) - 2.2
         g = read(w, p=2 / 3, phase=first, length=6.3)
@@ -238,8 +244,13 @@ with sync_playwright() as pw:
         pg.evaluate(PLAY)
         pg.wait_for_function("() => window.__e > 0", timeout=20000)
         p, e = pg.evaluate("() => [window.__p, window.__e]")
-        gap = sorted(abs(x[3] - x[0]) for x in p[10:] if x[3] is not None)
-        check("played, the music and the drawing go together all the way and end together", gap and gap[len(gap) * 95 // 100] < 40 and 3950 <= e <= 4500, f"apart by {gap[len(gap) // 2]:.0f} ms as a rule, {gap[len(gap) * 95 // 100]:.0f} at the 95th; ended after {e:.0f} ms of 4000")
+        # Sound a tenth of a second behind its picture is not noticed (ITU-R BT.1359 has it at
+        # 125 ms); on a busy box the song's first sample can be some of that late, and stays so.
+        gap = [x[0] - x[3] for x in p[10:] if x[3] is not None]
+        mid = lambda v: sorted(v)[len(v) // 2]  # noqa: E731
+        q = max(1, len(gap) // 4)
+        check("played, the music and the drawing go together all the way and end together", len(gap) > 40 and -45 < mid(gap) < 100 and abs(mid(gap[-q:]) - mid(gap[:q])) < 15 and 3950 <= e <= 4500,
+              f"the music {mid(gap):.0f} ms behind; {mid(gap[-q:]) - mid(gap[:q]):+.0f} ms of that come on the way; ended after {e:.0f} ms of 4000")
         pg.evaluate("() => { trimEnd = 16; musicFollow = { near: 100 }; updateTrimUI(); syncMusicDrawer(); }")
         pg.evaluate("() => { const s = document.getElementById('musicInTimeNear'); s.value = 0; s.dispatchEvent(new Event('input', { bubbles: true })); }")
         pg.wait_for_timeout(300)
@@ -248,6 +259,19 @@ with sync_playwright() as pw:
         check("the slider all the way back is the hand's own timing, stretched by one number", zero["sub"] == "It lasts as long, at your own timing." and max(k) / min(k) < 1.003 and z["end"] == 16000, f"{min(k):.3f} to {max(k):.3f}; {zero['sub']}")
         pg.evaluate("() => { trimEnd = 4; updateTrimUI(); syncMusicDrawer(); }")
         many = pg.evaluate(SAY)
+        # A drag of the slider, as a pointer makes it: many moves, one step.
+        pg.wait_for_timeout(900)
+        was = pg.evaluate("() => musicFollow.near")
+        r = pg.evaluate("() => { const s = document.getElementById('musicInTimeNear'); s.scrollIntoView({ block: 'center' }); const r = s.getBoundingClientRect(); return [r.left, r.width, r.top + r.height / 2]; }")
+        pg.mouse.move(r[0] + r[1] * 0.02, r[2]); pg.mouse.down()
+        for i in range(1, 9):
+            pg.mouse.move(r[0] + r[1] * 0.08 * i, r[2]); pg.wait_for_timeout(30)
+        pg.mouse.up()
+        pg.wait_for_timeout(900)
+        slid = pg.evaluate("() => musicFollow.near")
+        pg.click("#musicUndo")
+        pg.wait_for_timeout(400)
+        check("a slide of the slider is one step to its Undo, however many moves it took", was == 0 and slid > 40 and pg.evaluate("() => musicFollow.near") == 0, json.dumps([was, slid, pg.evaluate("() => musicFollow.near")]))
         pg.click("#musicInTimeFewer")
         pg.wait_for_timeout(200)
         fewer, f = pg.evaluate(SAY), pg.evaluate(LINES)
@@ -308,6 +332,34 @@ with sync_playwright() as pw:
         pg.wait_for_timeout(300)
         free = pg.evaluate(NOW)
         check("Let go, it is where the beat has it again", free["marks"] is None and free["at"] == was["at"] and free["stems"] == 0, json.dumps([free["marks"], free["at"]["18"], was["at"]["18"]]))
+        # Two lines put somewhere, and a third dragged at them: it stops beside the nearer.
+        pg.evaluate("() => { musicFollow = { near: 100, marks: [[18, 8]] }; syncMusicDrawer(); }")
+        pg.wait_for_timeout(600)
+        x, y, to = pg.evaluate(AT, [22, 6.0])
+        touch("touchStart", x, y)
+        for i in range(1, 13):
+            touch("touchMove", x + (to - x) * i / 12, y)
+            pg.wait_for_timeout(20)
+        touch("touchEnd")
+        pg.wait_for_timeout(500)
+        beside = pg.evaluate(NOW)
+        check("a line dragged at one put before it stops beside it, and that one stays", beside["at"]["18"] == 8 and 8.04 <= beside["at"]["22"] <= 8.06 and beside["stems"] == 2, json.dumps([beside["marks"], beside["at"]["18"], beside["at"]["22"]]))
+        AFRESH = "(f) => { musicFollow = null; syncMusicDrawer(); musicFollow = f; updateTrimUI(); syncMusicDrawer(); }"   # no line tapped or held
+        pg.evaluate("() => { trimStart = 1; }")
+        pg.evaluate(AFRESH, {"near": 100, "marks": [[18, 8]]})
+        pg.wait_for_timeout(700)
+        later = pg.evaluate(NOW)
+        pg.evaluate("() => { trimStart = 9; updateTrimUI(); syncMusicDrawer(); }")
+        pg.wait_for_timeout(700)
+        outside = pg.evaluate(NOW)
+        pg.evaluate("() => { trimStart = 0; updateTrimUI(); syncMusicDrawer(); }")
+        pg.wait_for_timeout(700)
+        home = pg.evaluate(NOW)
+        check("the loop's start moved, a line put on a drum is on that drum still; with its moment out of the loop it has no stem and nothing says it is there; and it is back when that is",
+              later["at"]["18"] == 7 and later["stems"] == 1 and outside["stems"] == 0 and "Drag it there" in outside["hint"] and home["at"]["18"] == 8 and home["stems"] == 1 and "where you put it" in home["hint"],
+              json.dumps([later["at"]["18"], later["stems"], outside["stems"], outside["hint"], home["at"]["18"], home["stems"], home["hint"]]))
+        pg.evaluate(AFRESH, {"near": 100})
+        pg.wait_for_timeout(600)
         x, y, _ = pg.evaluate(AT, [5, None])
         touch("touchStart", x, y)
         for i in range(1, 9):
@@ -396,6 +448,7 @@ with sync_playwright() as pw:
         pg.on("request", lambda q: sent.append(q.post_data_buffer) if q.method == "POST" and q.url.rstrip("/").endswith("/api/skribls") else None)
         pg.click("#postBtn")
         pg.wait_for_timeout(500)
+        hint = pg.evaluate("() => document.getElementById('postSpeedHint').textContent")
         pg.click("#postSubmitBtn")
         for _ in range(60):
             if sent:
@@ -404,7 +457,8 @@ with sync_playwright() as pw:
         body = sent[0] if sent else b""
         payload = json.loads(gzip.decompress(body) if body[:2] == b"\x1f\x8b" else body) if body else None
         song = ((payload or {}).get("frames") or [{}])[0].get("music") or {}
-        check("a post says where each line goes, with its beat as it falls in the clip", bool(payload) and len(song.get("follow", {}).get("at", [])) == 66 and song["follow"]["ms"] == 12000 and song.get("tempo", {}).get("phase") == -2 and song.get("trimStart") == 0, json.dumps({k: (v if k not in ("data", "follow") else len(str(v))) for k, v in song.items()}))
+        check("the Post sheet says how it will start: in time with its music", hint == "In time with its music. Anyone watching can change it.", hint)
+        check("a post says where each line goes, with its beat and its own marks as they fall in the clip", bool(payload) and song["follow"].get("marks") == [[18, 6]] and len(song.get("follow", {}).get("at", [])) == 66 and song["follow"]["ms"] == 12000 and song.get("tempo", {}).get("phase") == -2 and song.get("trimStart") == 0, json.dumps({k: (v if k not in ("data", "follow") else len(str(v))) for k, v in song.items()}))
 
         def send(d):
             tok = next((k["value"] for k in ctx.cookies(BASE) if k["name"] == "skribl_csrf"), "")
@@ -414,8 +468,10 @@ with sync_playwright() as pw:
         code, r = send(payload)
         sid = r.get("id")
         check("...and is taken", code in (200, 201) and bool(sid), f"{code} {str(r)[:200]}")
+        page = ctx.request.get(BASE + "/s/" + sid).text()
+        check("...and its page knows it is in time before the drawing has come", '"intime": true' in page or '"intime":true' in page or "&#34;intime&#34;: true" in page or "&#34;intime&#34;:true" in page, str("intime" in page))
         bad = []
-        for ch in ({"at": [0, 5, 3, 9]}, {"ms": -4}, {"ms": None}, {"near": 140}, {"marks": [[1]]}, {"at": [0, 1, 2]}, {"times": 0}, {"off": "yes"}):
+        for ch in ({"at": [0, 5, 3, 9]}, {"ms": -4}, {"ms": None}, {"near": 140}, {"marks": [[1]]}, {"at": [0, 1, 2]}, {"times": 0}, {"off": "yes"}, {"marks": [[2, 1, -1]]}):
             d = json.loads(json.dumps(payload))
             f = d["frames"][0]["music"]["follow"]
             for k, v in ch.items():
@@ -449,6 +505,40 @@ with sync_playwright() as pw:
         st = fp.evaluate(ROW, sid)
         check("in the feed it says so before it is played and while it plays, and lasts as long as its music", "in time with its music" in early[0] and "in time with its music" in st[0] and st[1] == 12000, json.dumps([early, st]))
         fp.close()
+        # A LONG DRAWING, over a minute, left on Auto: any other starts on Fit.
+        slow = json.loads(json.dumps(payload))
+        slow["playSpeed"] = "auto"
+        for p in slow["frames"][0]["strokes"]:
+            p["t"] = p["t"] * 6
+        slow["title"] = "In time, long"
+        plain = json.loads(json.dumps(slow))
+        plain["title"] = "Long, its own pace"
+        del plain["frames"][0]["music"]["follow"]
+        other = json.loads(json.dumps(slow))
+        other["title"] = "Another drawing's fit"
+        other["frames"][0]["music"]["follow"]["at"] = other["frames"][0]["music"]["follow"]["at"][:40]
+        got = {}
+        for name, d in (("follows", slow), ("own", plain), ("another's", other)):
+            code, r = send(d)
+            lp = ctx.new_page()
+            lp.goto(BASE + "/s/" + r["id"])
+            lp.wait_for_function("() => typeof strokes !== 'undefined' && strokes.length > 0", timeout=20000)
+            lp.wait_for_timeout(500)
+            got[name] = lp.evaluate("() => [replayChoice, document.querySelector('.replay-line').innerText.replace(/\\s+/g, ' ')]")
+            lp.goto(BASE + "/feed")
+            lp.wait_for_function("(id) => window.SkriblInline && SkriblInline.find(id)", arg=r["id"], timeout=20000)
+            words = "(id) => SkriblInline.find(id).el.parentElement.innerText.replace(/\\s+/g, ' ').slice(0, 200)"
+            got[name].append(lp.evaluate(words, r["id"]))
+            lp.evaluate("(id) => { const p = SkriblInline.find(id); p.el.scrollIntoView(); p.play(); }", r["id"])
+            lp.wait_for_function("(id) => SkriblInline.find(id).state().state === 'playing'", arg=r["id"], timeout=20000)
+            lp.wait_for_timeout(300)
+            got[name].append(lp.evaluate(words, r["id"]))
+            lp.close()
+        T = "in time with its music"
+        check("a drawing of over a minute left on Auto starts in time with its music, on its page and in the feed, before it plays and as it does",
+              got["follows"][0] == 1 and all(T in w for w in got["follows"][1:]), json.dumps(got["follows"]))
+        check("...where one at its own pace starts on Fit, and one with another drawing's fit is that and says no such thing",
+              all(got[k][0] == "fit" and all("Fit" in w and T not in w for w in got[k][1:]) for k in ("own", "another's")), json.dumps([got["own"], got["another's"]]))
         ed = ctx.new_page()
         ed.goto(BASE + "/skribl-pad")
         ed.wait_for_function("() => typeof loadSkribl === 'function' && !!window.SkriblMusicFit")
@@ -456,7 +546,7 @@ with sync_playwright() as pw:
         ed.evaluate("(d) => { loadSkribl(d, false); }", got["skribl"])
         ed.wait_for_function("() => !!currentAudioBuffer", timeout=20000)
         ed.wait_for_timeout(700)
-        check("opened to be edited, it is as it was set, fitted to the same beats", ed.evaluate("() => musicFollow && musicFollow.near === 100 && JSON.stringify(musicFollow.marks) === '[[18,8]]'") and max(abs(x - y) for x, y in zip(ed.evaluate(LINES)["all"], full["all"])) < 3,
+        check("opened to be edited, it is as it was set, fitted to the same beats", ed.evaluate("() => musicFollow && musicFollow.near === 100 && JSON.stringify(musicFollow.marks) === '[[18,6]]'") and max(abs(x - y) for x, y in zip(ed.evaluate(LINES)["all"], full["all"])) < 3,
               json.dumps([ed.evaluate("() => musicFollow && [musicFollow.near, musicFollow.marks]"), ed.evaluate(LINES)["end"]]))
         ed.close()
         # A DRAW-BACK on it (social/drawback.py join), the two as the site joins them.

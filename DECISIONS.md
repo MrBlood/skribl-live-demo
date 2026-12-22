@@ -72047,11 +72047,25 @@ every line in order, with room for each to be drawn, and the set that moves them
 from an even stretch wins. Where there is no room the hand hurries a little more.
 Three thousand lines go in runs that share a place.
 
+FOUR THINGS A SECOND READING FOUND, before it went out:
+- A DRAWING THAT TOOK OVER A MINUTE starts on Fit when its artist leaves the speed on
+  Auto, so one that followed its music would have started out of time with it. Auto
+  starts one in time (`lib/replayline.js` `fromPost`), and the Post sheet says so.
+- A LINE PUT SOMEWHERE IS PUT ON A MOMENT OF THE SONG, not a second of the drawing: put
+  on a drum, it is on that drum still when an end of the loop moves. With its moment
+  cut out of the loop it waits, and nothing says it is there.
+- A DRAGGED LINE STOPS BESIDE ONE THAT WAS PUT; it had slid past, been refused and
+  jumped back.
+- A POST'S PAGE KNOWS IT IS IN TIME before its drawing has come, so its words do not
+  change as it does. And one whose lines were counted for another drawing plays as
+  drawn, and does not say it is in time.
+
 A DRAW-BACK HAS THE SONG WITHOUT THE FIT. Theirs opens it as an overture of a few
 seconds (Nov 19), then yours; their lines' places on the song would be neither.
 
 THE WORDS: "Fit my drawing", under Length, sets the MUSIC'S length, so it is "As long
-as my drawing" now, and "As long as my flip" on Flip, one drawer.
+as my drawing" now, and "As long as my flip" on Flip, one drawer. Its name takes two
+lines, so the two beside it have their words in the middle.
 A SAVED VIDEO OR GIF ENDS AS ITS MUSIC DOES, to the frame, so both come round
 together: its picture rests for what is left of the last beat, where any other holds
 it six or seven tenths of a second more and the song began again under it

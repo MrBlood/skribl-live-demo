@@ -2,7 +2,7 @@
  *
  *   SkriblReplayLine.RATES                     the speeds offered, ¼× to 16×
  *   SkriblReplayLine.rate(choice, playMs)      a choice ('fit' or a rate) -> a number
- *   SkriblReplayLine.fromPost(v, drawnMs)      the author's pick in a post -> a choice
+ *   SkriblReplayLine.fromPost(v, drawnMs, inTime)   the author's pick in a post -> a choice
  *   SkriblReplayLine.drawnMs(points)           how long it took to draw
  *   SkriblReplayLine.madeOver(ms)              "over 3 weeks": the sittings' span, or ''
  *   SkriblReplayLine.attach(host, opts)        the line, its speed button and the speeds
@@ -60,10 +60,12 @@
 
   /* The post's `playSpeed`: 'auto', 'drawn', 'fit' or one of RATES. Anything
      else, and a post from before it existed, plays as drawn -- which is
-     exactly how every post played until now. */
-  function fromPost(v, drawnMs) {
+     exactly how every post played until now. One that follows its music
+     (`inTime`) is as long as the music however long it took, so Auto starts
+     it in time with it. */
+  function fromPost(v, drawnMs, inTime) {
     if (v === 'fit' || RATES.indexOf(v) >= 0) return v;
-    return v === 'auto' && drawnMs > AUTO_MS ? 'fit' : 1;
+    return v === 'auto' && drawnMs > AUTO_MS && !inTime ? 'fit' : 1;
   }
 
   function drawnMs(pts) {
