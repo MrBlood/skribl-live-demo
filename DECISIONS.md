@@ -71389,7 +71389,9 @@ kept a year, a made-up ?v= refused its promise, pages untouched, warmed, inside
 the caches' caps); `verify_jsstrip`, every script of the site's compiled by
 Chromium after the strip, and every stylesheet, Skribl's and the site's, read by
 the browser rule for rule before and after; `verify_hostconfig`, gunicorn's own
-count. @@LIGHTRED@@
+count. SHOWN RED (`breaks.py`, the
+control 25 of 25): the site never asking, three rows; its pages packed too, that
+row; not warmed, that row; any ?v= believed, seven.
 
 LEARNED:
 - A SPEED WORRY IS ASKED ABOUT IN TWO WORDS: whose, and on what. The owner's
