@@ -457,13 +457,12 @@ with sync_playwright() as p:
     mean = total / max(1, cells)
     check("the picture and the ink it gives way to look alike, cell by cell (16px cells)",
           shown and left and mean <= 6 and worst <= 40, f"mean {mean:.1f}, worst cell {worst:.1f} of 255, {cells} cells")
-    # THE FRAME'S SHADE, AT THE EDGE. The canvas has the frame's vignette over
-    # its ground and under its ink; a flat picture can only have it over all of
-    # it, so it wears it at 0.6 (styles.css), where the edge reads the same:
-    # bare it was lighter by 14.5, at full strength darker by 9.
+    # THE FRAME'S LINE, AT THE EDGE. The canvas has the frame's one-pixel line
+    # over its ground and under its ink; a flat picture can only have it over
+    # all of it, and wears it so (styles.css), where the edge reads the same.
     em = sum(d for d, _ in edge) / max(1, len(edge))
     es = sum(s_ for _, s_ in edge) / max(1, len(edge))
-    check("...and at the edge, where the frame shades both: neither lighter nor darker than the ink's",
+    check("...and at the edge, where the frame's line is over both: neither lighter nor darker than the ink's",
           shown and left and edge and em <= 7.5 and abs(es) <= 4,
           f"edge ring of {len(edge)} cells: mean difference {em:.1f}, picture minus ink {es:+.1f} of 255")
     ops = [o for t, o in f["op"] if f.get("fade") is not None and t >= f["fade"]]

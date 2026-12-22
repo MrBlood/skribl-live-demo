@@ -11,11 +11,10 @@
  *          left (its tooth's hills brighter, its valleys darker), with a
  *          paper's fibres or mottle. Under the photo and the ink. Solid,
  *          because a see-through one is made for the colour under it, and
- *          on a screen the frame's vignette darkens that colour toward the
- *          edges: the hills, near white, kept their light while the valleys
- *          took the shade, and the edges went blotchy. So on a paper the
- *          vignette steps aside (the paper's own light is its depth) and
- *          the frame's one-pixel edge is drawn over it (lay, below).
+ *          whatever else a screen puts there shows in its valleys alone (the
+ *          frame's inner shade did, until it went, Dec 21: the hills, near
+ *          white, kept their light and the edges went blotchy). So it covers
+ *          the frame's one-pixel edge, which is drawn over it (lay, below).
  *   over   the valleys' shadow, black and see-through, over everything:
  *          ink sits IN the paper. Only shadow, so it never lightens a line
  *          (a dark line on a light paper is not whitened on a hill).
