@@ -35,9 +35,11 @@ appeared at particular widths — the crop needed a viewport WIDER than the app
 column, which no fixture had.
 """
 import base64
+import json
 import math
 import struct
 import sys
+import urllib.request
 import zlib
 
 from playwright.sync_api import sync_playwright
@@ -269,37 +271,61 @@ with sync_playwright() as p:
               "and a sampler that reads only the stroke canvas cannot see it")
         _pg.close()
 
-    # A LIGHT CANVAS KEEPS LIGHT EDGES WHILE A TAKE RECORDS. The Pad's recording
-    # state swapped box-shadow wholesale and came after .light-bg, so White and
-    # Paper got the dark canvas's grey vignette back with the first stroke --
-    # found mocking Paper for the light theme. Asked of the PAINT, not the
-    # style: one screenshot of the canvas, its edge band read against its own
-    # middle at the same height, above the scribble. No baseline enters it, so
-    # no font or GPU difference can either.
-    print("\nVISUAL — a light canvas keeps light edges while a take records (Pad)")
-    for _name, _hex in (("Paper", "#f6f2ea"), ("White", "#ffffff")):
-        _pg = b.new_page(viewport={"width": 402, "height": 874})
-        _pg.goto(BASE + "/skribl-pad", wait_until="load"); _pg.wait_for_timeout(700)
-        _pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
-        _pg.evaluate("(hex) => document.querySelector(`.bg-swatch[data-bg=\"${hex}\"]`).click()", _hex)
-        _pg.wait_for_timeout(200)
-        scribble(_pg)                  # the first stroke starts a take
-        _pg.wait_for_timeout(600)      # past the box-shadow's 0.3s transition
-        _w = _pg.evaluate("""() => { const w = document.querySelector('.canvas-wrap'), r = w.getBoundingClientRect();
-            return { recording: w.classList.contains('recording'), light: w.classList.contains('light-bg'),
-                     x: r.left, y: r.top, w: r.width, h: r.height }; }""")
-        _shot = base64.b64encode(_pg.screenshot(clip={"x": _w["x"], "y": _w["y"], "width": _w["w"], "height": _w["h"]})).decode()
-        _lum = _pg.evaluate("""async (b64) => {
-            const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
-            const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-            const x = c.getContext('2d'); x.drawImage(img, 0, 0);
-            const L = (px, py) => { const d = x.getImageData(px, py, 1, 1).data; return 0.2126 * d[0] + 0.7152 * d[1] + 0.0722 * d[2]; };
-            const y = Math.round(img.height * 0.18);
-            return { edge: Math.round((L(10, y) + L(img.width - 11, y)) / 2), middle: Math.round(L(Math.round(img.width / 2), y)) }; }""", _shot)
-        check(f"Pad on {_name}: while a take records, the canvas's edge stays within 18 levels of its middle",
-              _w["recording"] and _w["light"] and _lum["middle"] - _lum["edge"] <= 18,
-              f"{_w['recording']=} {_w['light']=} {_lum}")
+    # THE GROUND IS ONE COLOUR, TO THE EDGE (the owner, Dec 21: "Is the canvas
+    # shadow too strong?", "I like with no shadow", and yes to none inside and a
+    # tiny bit outside). A shade lay 70px inside the Pad's edge, next to nothing
+    # on Paper and Dark and mud on a colour, 1.47 to 1 from Skribl purple's
+    # middle to its corner; the first stroke of a take changed it for another.
+    # Asked of the PAINT: one screenshot of the frame, its corner (inside the
+    # curve), its side at 4px and at 24px, and the ends of its top and foot, each
+    # the middle's colour to the level. On a colour as on Paper and Dark, at
+    # rest and while a take records, on the Pad, Flip and the link page.
+    print("\nVISUAL — the canvas's ground is one colour, to the edge")
+    _GROUND = """async ([b64, s]) => {
+        const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+        const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+        const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+        const W = img.width, H = img.height, at = (a, b) => Array.from(x.getImageData(Math.round(a), Math.round(b), 1, 1).data.slice(0, 3));
+        const mid = at(W / 2, H * 0.12), spots = { corner: at(9 * s, 9 * s), side: at(4 * s, H * 0.3), in24: at(24 * s, H * 0.3),
+          right: at(W - 4 * s, H * 0.3), foot: at(W * 0.12, H - 4 * s), top: at(W * 0.88, 4 * s) };
+        let off = 0; for (const k in spots) spots[k].forEach((v, i) => { off = Math.max(off, Math.abs(v - mid[i])); });
+        return { mid: mid, spots: spots, off: off }; }"""
+    _SET = """(hex) => { const b = document.querySelector(`.bg-swatch[data-bg="${hex}"]`); if (b) { b.click(); return; }
+        const i = document.getElementById('customBgInput'); i.value = hex; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }"""
+    _GROUNDS = (("Paper", "#f6f2ea"), ("Dark", "#0d0f14"), ("Skribl purple", "#7c5cff"))
+
+    def _ground_of(q, sel):
+        q.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
+        _f = q.evaluate("(s) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height }; }", sel)
+        return q.evaluate(_GROUND, [base64.b64encode(q.screenshot(clip=_f)).decode(), 2])
+
+    _want = lambda hexc: [int(hexc[i:i + 2], 16) for i in (1, 3, 5)]
+    for _scheme in ("light", "dark"):
+        _kw = dict(viewport={"width": 402, "height": 874}, device_scale_factor=2, color_scheme=_scheme, reduced_motion="reduce")
+        _seen = {}
+        for _route, _sel in (("/skribl-pad", ".canvas-wrap"), ("/flip", ".flip-wrap")):
+            _pg = b.new_page(**_kw)
+            _pg.goto(BASE + _route, wait_until="load"); _pg.wait_for_timeout(700)
+            for _name, _hex in _GROUNDS:
+                _pg.evaluate(_SET, _hex); _pg.wait_for_timeout(450)
+                _seen[f"{_route} {_name}"] = (_hex, _ground_of(_pg, _sel))
+            if _route == "/skribl-pad":
+                scribble(_pg)                  # the first stroke starts a take
+                _pg.wait_for_timeout(600)
+                _rec = _pg.evaluate("() => document.querySelector('.canvas-wrap').classList.contains('recording')")
+                _seen["/skribl-pad Skribl purple, recording"] = ("#7c5cff" if _rec else "", _ground_of(_pg, _sel))
+            _pg.close()
+        _id = json.loads(urllib.request.urlopen(urllib.request.Request(BASE + "/api/skribls", headers={"Content-Type": "application/json"}, data=json.dumps({
+            "version": 2, "schemaVersion": 2, "playbackMode": "replay", "title": "Edge", "canvasSize": {"cssWidth": 816, "cssHeight": 612},
+            "frames": [{"strokes": [{"x": 380 + i * 3, "y": 300, "color": "#ffffff", "size": 5, "t": i * 20, **({"start": True} if not i else {})} for i in range(20)],
+                        "strokeGroups": [20], "background": {"color": "#7c5cff"}}]}).encode()), timeout=30).read())["id"]
+        _pg = b.new_page(**_kw)
+        _pg.goto(f"{BASE}/s/{_id}", wait_until="load"); _pg.wait_for_timeout(1800)
+        _seen["the link page, Skribl purple"] = ("#7c5cff", _ground_of(_pg, ".canvas-wrap"))
         _pg.close()
+        _off = {k: v for k, (h, v) in _seen.items() if not h or v["off"] > 1 or max(abs(a - c) for a, c in zip(v["mid"], _want(h))) > 1}
+        check(f"{_scheme}: the ground is the colour picked, one colour from its middle to its corner and its edges, on the Pad, Flip and the link"
+              " page: Paper, Dark and Skribl purple, and while a take records", len(_seen) == 8 and not _off, str(_off or {k: v["off"] for k, (h, v) in _seen.items()}))
 
     # THE CANVAS'S EDGE, ONE SCREEN PIXEL, THE PAD'S ON BOTH (the owner, Nov 15,
     # "The edges", B). On a phone's 3x screen the Pad's light canvas wore three
@@ -310,7 +336,10 @@ with sync_playwright() as p:
     # the edge counted as the screen pixels between the page's run and the
     # ground's run that stand 5% apart from both. Light and dark, on Paper and
     # on the dark ground, through the real ground swatch. A dark ground on the
-    # light page is its own edge (no line stands apart from both there).
+    # light page is its own edge (no line stands apart from both there). THE
+    # LINE IS THE FRAME'S OWN, inside its box; outside it since Dec 21 falls one
+    # close shadow (--canvas-drop), read apart: on the page alone, darkest at
+    # the foot, gone within 3px, the same on the Pad and Flip.
     print("\nVISUAL — the canvas's edge is one screen pixel, the Pad's on Flip too")
     _EDGE = """async ([b64, w, h]) => {
         const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
@@ -323,9 +352,12 @@ with sync_playwright() as p:
         const band = (pts, page, ground) => pts.map(([a, b]) => px(a, b)).filter(p => cr(p, page) >= 1.05 && cr(p, ground) >= 1.05);
         // the frame's left side at its middle, and its top at its middle; the clip starts 12 screen px outside
         const midY = Math.round(img.height / 2), midX = Math.round(img.width / 2);
-        const side = band([...Array(24).keys()].map(i => [4 + i, midY]), px(0, midY), px(40, midY));
-        const top = band([...Array(24).keys()].map(i => [midX, 4 + i]), px(midX, 0), px(midX, 40));
-        return { side: side.length, top: top.length, sidePx: side[0] || null, topPx: top[0] || null }; }"""
+        const side = band([...Array(16).keys()].map(i => [12 + i, midY]), px(0, midY), px(40, midY));
+        const top = band([...Array(16).keys()].map(i => [midX, 12 + i]), px(midX, 0), px(midX, 40));
+        // outside the frame, from its edge out: at its side, and at its foot (a third along, clear of what sits under it)
+        const lum = (a, b) => px(a, b).reduce((s, v) => s + v, 0) / 3, fx = Math.round(img.width * 0.3);
+        const drop = { side: [...Array(12).keys()].map(i => Math.round(lum(11 - i, midY))), foot: [...Array(12).keys()].map(i => Math.round(lum(fx, img.height - 12 + i))) };
+        return { side: side.length, top: top.length, sidePx: side[0] || null, topPx: top[0] || null, drop: drop }; }"""
 
     def _edge_of(route, scheme, ground):
         _c = b.new_context(viewport={"width": 402, "height": 874}, device_scale_factor=3, is_mobile=True,
@@ -358,6 +390,14 @@ with sync_playwright() as p:
           all(_flip[k]["side"] == _pad[k]["side"] and _flip[k]["top"] == _pad[k]["top"]
               and (_pad[k]["side"] == 0 or _near(_flip[k]["sidePx"], _pad[k]["sidePx"])) for k in _pad),
           str(_flip))
+
+    _fall = lambda d: (d["foot"][-1] - d["foot"][0] >= 4 and d["side"][-1] - d["side"][0] >= 2 and d["foot"][0] <= d["side"][0]
+                       and all(q >= p for p, q in zip(d["foot"], d["foot"][1:])) and all(abs(d[k][9] - d[k][-1]) <= 1 for k in d))
+    check("outside its line falls one close shadow, on the page alone: darkest at the foot, gone within 3px, the same on the Pad and Flip to"
+          " 2 levels, light and dark",
+          all(_fall(v["drop"]) for v in list(_pad.values()) + list(_flip.values()))
+          and all(max(abs(p - q) for part in ("side", "foot") for p, q in zip(_pad[k]["drop"][part], _flip[k]["drop"][part])) <= 2 for k in _pad),
+          str({k: v["drop"] for k, v in _pad.items()}) + " / Flip " + str({k: v["drop"] for k, v in _flip.items()}))
 
     # IN FULL SCREEN THE DRAWING IS THE SCREEN: Flip's frame ring steps aside
     # with the rest of the frame, read off the screen's own left edge, through

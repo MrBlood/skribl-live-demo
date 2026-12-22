@@ -338,7 +338,7 @@ _PIXEL = """async (b64) => {
 def painted(pg, label, fy=0.22):
     """The colour on SCREEN at the middle of the canvas, fy of the way down —
     above the line the checks draw through the middle, and clear of the
-    vignette at the edges. A screenshot, because what covers the ground is the
+    edges. A screenshot, because what covers the ground is the
     screen's business: its rect or its style would say what it should be."""
     b = pg.locator(GROUND_EL[label]).bounding_box()
     x, y = b["x"] + b["width"] / 2, b["y"] + b["height"] * fy
@@ -1518,8 +1518,9 @@ with sync_playwright() as _pr:
 # is up; and on a real open, standalone and as the post box, the canvas
 # must start no box-shadow transition at all (transitionrun events,
 # recorded from before the page parses, read after). The dark theme's row
-# shows the edges read are the theme's own: the dark canvas keeps its
-# vignette there.
+# shows the edges read are the theme's own: the dark canvas has its light
+# line there. (Since later that night the edges are the line and the close
+# shadow outside it, with no shade inside, on every ground.)
 _TRANS = """(() => { const t = []; window.__edgeRuns = t;
   document.addEventListener('transitionrun', e => {
     if (e.target && e.target.classList && e.target.classList.contains('canvas-wrap') && e.propertyName === 'box-shadow') t.push(Math.round(e.elapsedTime * 1000));
@@ -1550,12 +1551,12 @@ with sync_playwright() as _pr:
             if _scheme == "light":
                 if _path == "/skribl-pad":
                     check("light: with every script held back, a new drawing's Pad canvas already wears Paper's edges and its words' dark ink, the same as once it is up",
-                          _held == _up and "0.4)" not in _held, f"held back: {_held}; up: {_up}")
+                          _held == _up and "rgba(0, 0, 0, 0.22)" in _held, f"held back: {_held}; up: {_up}")
                 check(f"light: the Pad's canvas starts no edge fade as it comes up ({_path})",
                       _runs == [], f"box-shadow transitions run: {len(_runs)}")
             elif _path == "/skribl-pad":
-                check("dark: the dark canvas keeps its own vignette, held back and up (the edges read are the theme's own)",
-                      _held == _up and "0.4)" in _held, f"held back: {_held}; up: {_up}")
+                check("dark: the dark canvas has its own light line, held back and up (the edges read are the theme's own)",
+                      _held == _up and "rgba(255, 255, 255, 0.18)" in _held and "0.22)" not in _held, f"held back: {_held}; up: {_up}")
     _br.close()
 
 bad = [r for r in results if not r[0]]
