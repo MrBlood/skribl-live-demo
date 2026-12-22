@@ -71760,26 +71760,31 @@ worked twice, and nobody waits for steps alone: a page with its picture and not
 its steps (Draw on chosen afterwards) gets them behind the Flip as it plays.
 - WHAT IT COSTS: a frame of such a page 0.1 to 0.3 ms, where it was 10 to 13; the
   work ahead about a tenth more on the heaviest page (11.7 s to 12.9 here, a mean
-  of four turns each); 4 to 10 MB a page, 96 at the most for all, the oldest let go.
+  of four turns each); 4 to 18 MB a page
+  (a soaked sheet the most), 96 at the most for all, the oldest let go, and a page's
+  own as soon as it is worked out again.
 
 FOUND ON THE WAY:
 - MY OWN, by checking that what was compared had paint in it: the steps took the
   changed cells before the picture at rest could, and a page worked out on its own
   thread rested blank. "No value apart" between two empty pictures is no check.
+- MY OWN AGAIN, on a last reading before it merged: a page changed over and over in
+  Flip kept each set of its steps until the 96 MB were full, 18 MB at a time.
 - OLDER: a page drawn on while the helper worked was given the old one's picture
   under the new one's name. Each is told by what it was when it was sent now.
 
 PAD: nothing; it has no pages. FLIP, the link page, the feed's player: all three,
 one module. A file (the GIF, the videos) is exact, as it was.
 
-THE CHECK: `verify_waterahead`, its new part `self` (ten rows): the paint at six
+THE CHECK: `verify_waterahead`, its new part `self` (eleven rows): the paint at six
 points of a wet painting against the water a file works out there, no value apart,
 going on and coming back, on the helper and with no Worker; its drying; its rest;
 a page changed meanwhile; nobody kept waiting; a posted one's link page, every
-frame. SHOWN RED (`breaks.py`), eight of eight, the control 10 of 10: the
+frame. SHOWN RED (`breaks.py`), nine of nine, the control green: the
 steps never kept, seven rows; a blank picture at rest; never coming back; ahead of
 its brush; the old page's under the new one's name; Play waiting for steps alone;
-never drying; none kept on the page's own thread.
+never drying; none kept on the page's own thread; a changed page's old steps kept
+beside its new.
 
 NOT TESTED HERE: a real iPhone. THE TELL: in Flip, a page painted on Wet paper
 with Draw on; play it: the paint is right behind the brush.

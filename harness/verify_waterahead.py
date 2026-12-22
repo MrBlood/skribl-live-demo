@@ -550,6 +550,7 @@ with sync_playwright() as pw:
           const rest = (s) => read(() => W.pageWater(x, s, o, true));
           const out = {};
           if (mode === 'behind') W.warm([st], o, 0, {});          // its picture at rest, worked out before anybody said it draws itself
+          if (mode === 'again') { for (let i = 0; i < 3; i++) { W.known([f], o); W.warm([st], o, 0, {}); (out.kept = out.kept || []).push(W.steps()); const q = st[st.length - 1]; st.push(Object.assign({}, q, { x: q.x - 9, t: q.t + 16 })); } return out; }
           let went = 0; const t0 = performance.now();
           const h = W.ahead([f], [], () => o, () => { went = performance.now(); });
           if (mode === 'behind') { out.waits = !!h; const due = () => { read(() => W.pageDraws(x, st, 30, o)); return W.drew().kept; };
@@ -585,6 +586,10 @@ with sync_playwright() as pw:
         pg = engine_page(ctx0, HOLD)
         r = pg.evaluate(SELF, "behind")
         pg.close()
+        pg = engine_page(ctx0, HOLD)
+        g = pg.evaluate(SELF, "again")["kept"]
+        pg.close()
+        check("a page changed and worked out again keeps its new steps and lets its old ones go", [x[0] for x in g] == [1, 1, 1] and g[0][1] > 1e6 and g[2][1] < 1.2 * g[0][1], json.dumps(g))
         check("a page that has its picture and not its steps keeps nobody waiting: Play goes at once, and the steps come behind it", r["waits"] is False and r["kept"], json.dumps(r))
         ep = engine_page(ctx0, HOLD)
         wet = ep.evaluate("() => { const P = WApaint('cold'); return { strokes: P.strokes, strokeGroups: P.groups }; }")

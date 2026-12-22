@@ -1006,10 +1006,12 @@
   }
   function newRun(k, wc) { return { k: k, cols: wc.size.cols, rows: wc.size.rows, steps: [], bytes: 0, at: 0, dry: 0, on: false, cv: null }; }
   function addStep(run) { return function (b) { run.steps.push(b); run.bytes += b.px.byteLength; }; }
+  function letGo(run) { var i = kept.indexOf(run); if (i >= 0) { kept.splice(i, 1); keptBytes -= run.bytes; } run.steps = null; }
   function keepRun(st, run) {
     if (!run || !run.steps.length) return;
+    if (runs.get(st)) letGo(runs.get(st));   // its own, from before it changed
     runs.set(st, run); kept.push(run); keptBytes += run.bytes;
-    while (keptBytes > RUN_BYTES && kept.length > 1) { var old = kept.shift(); keptBytes -= old.bytes; old.steps = null; }
+    while (keptBytes > RUN_BYTES && kept.length > 1) letGo(kept[0]);
   }
   /* The steps up to `to` (a count of points; past the last, its drying) on the
    * run's own small picture: on from where it stands, or from the last whole
@@ -1568,7 +1570,7 @@
 
   global.SkriblWatercolor = {
     create: create, track: track, has: has, picture: picture, pageWater: pageWater, pageDraws: pageDraws, known: known, warm: warm, ahead: ahead, mix: mix, geo: geo,
-    made: function () { return made; }, drew: function () { return drew; }, PAINTS: PAINTS, PALETTES: PALETTES, WATER: WATER, SETTINGS: SETTINGS, hex: hex,
+    made: function () { return made; }, drew: function () { return drew; }, steps: function () { return [kept.length, keptBytes]; }, PAINTS: PAINTS, PALETTES: PALETTES, WATER: WATER, SETTINGS: SETTINGS, hex: hex,
     CELL: CELL, HZ: HZ, layer: layer, paint: paint, follow: follow, finish: finish, dryOver: dryOver,
     helper: helper, hold: hold
   };
