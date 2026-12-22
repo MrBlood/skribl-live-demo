@@ -92,6 +92,13 @@
  *                                            drawing laid in (a host's Edit
  *                                            post: Wrap it again, inside it;
  *                                            a Change under a draw-back)
+ *   host   -> editor skribl:compose:keep     {key, since} what this editor is
+ *                                            for: what was drawn for it and
+ *                                            never handed over is laid in
+ *                                            (lib/composekeep.js), and from
+ *                                            here it is kept as it is drawn
+ *   editor -> host   skribl:compose:laid     it is in, or there was none: the
+ *                                            editor can be shown
  *
  * `lines` on done is {start, before, paper}: where a viewer starts and what
  * shows before Play, each in a few words or null, and its wrapping paper ('',
@@ -206,6 +213,10 @@
      * person chose art: the host posts it and answers, so the sheet stays as
      * it is (Posting…) rather than being put away. */
     deliver: function (payload, preview) {
+      /* Kept as it stands while the host has it, until the host says it is
+         finished with (lib/composekeep.js): a comment not yet posted can still
+         lose its page. */
+      if (global.SkriblKeep) global.SkriblKeep.handed();
       var media = global.SkriblPayload
         ? global.SkriblPayload.currentFrameMedia(payload)
         : (payload && payload.frames && payload.frames[0]) || null;
@@ -484,7 +495,19 @@
       errand = true;   // closed as it is read, the editor goes back (below)
       return;
     }
+    /* WHAT IT IS FOR, KEPT AS IT IS DRAWN (lib/composekeep.js). Said after a
+       re-edit's `load`, so what was drawn since goes over it. */
+    if (d && d.type === 'skribl:compose:keep') {
+      var laid = function () { arrived(); send('skribl:compose:laid'); };
+      if (global.SkriblKeep) global.SkriblKeep.start(d.key, +d.since || 0, laid);
+      else laid();
+      return;
+    }
     if (!d || d.type !== 'skribl:compose:load' || !d.payload) return;
+    /* OPENED AGAIN (`again`: the frame was never let go) AND DRAWN ON SINCE THE
+       HOST LAST HAD IT: put away without Add, the lines drawn since are still
+       here, and the host's copy is not laid over them. */
+    if (d.again && global.SkriblKeep && global.SkriblKeep.ahead()) return;
     /* A TAKE HANDED BACK BY DONE (below) ends here, out of sight and without
        its "Saved" toast, before the drawing is laid in again (Edit drawing,
        or a Change under it): the Pad comes up as after any Done, Keep
@@ -508,7 +531,12 @@
          padUndoAfterLoad). Flip's own load keeps each page's lines undoable. */
       if (typeof global.padUndoAfterLoad === 'function') global.padUndoAfterLoad();
     }
+    if (global.SkriblKeep) global.SkriblKeep.settle();   // the host's drawing, not a change of the person's
+    arrived();
   });
+  /* The drawing the frame was said to be waiting for is in, or there was none:
+     the empty canvas's words are its own again (lib/chromefit.js hold). */
+  function arrived() { if (global.SkriblChromeFit && global.SkriblChromeFit.arrived) global.SkriblChromeFit.arrived(); }
 
   /* ADD IS NEVER GREYED OUT HERE (owner, mock A2). Standalone, a dimmed Post
    * from first paint says "this is where posting will happen". Opened from a

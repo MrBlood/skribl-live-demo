@@ -71357,6 +71357,196 @@ LEARNED, FOR THE NEXT SESSION:
   optional; whoever next needs it makes the list again (the full sweep, 17
   minutes).
 
+## After v331 -- Kept while it is made: nothing you are drawing or writing on Blooby is lost when its page goes (Dec 21, evening)
+
+WHERE IT CAME FROM. The move to the top of the address was read cold (Dec 21,
+two entries up), and the reader found something the move had not made: a drawing
+being made in the Pad over a page went when that page did. FUTURE.md 6bd filed
+it as a fix to make without asking ("nothing is lost"). The owner, at 7:26 PM,
+as the first finds were being told: "You are finding so many things, maybe look
+harder?" So every place a person draws or writes on the site was opened, half
+filled, and its page taken away.
+
+WHAT WAS LOST, each done by hand on the version before (a lab of its own server,
+real pens, a phone): a drawing under way at EVERY door that opens the Pad or
+Flip over a page (Make's Draw and Flip, a comment's, a letter, a letter back, a
+draw-back, your face), by a reload, a link, a nudge tapped (the Home Screen app
+has one window), or the phone putting the app away. And with the page still
+there: what Make was holding, by a draw-back begun meanwhile; a finished
+draw-back, by anything else begun; Make's words and its drawing, by editing a
+piece of art and putting it away; Make's Draw could go on "drawing back" on
+somebody from before. And what was typed: a comment, Edit post's words, Edit
+profile's.
+
+WHY THE PAD KEPT NOTHING THERE. v315's rule: the author's own draft must never
+land in somebody's post, nor a post's drawing over the draft. Both still hold.
+What was missing was a third place, that is neither.
+
+AS BUILT:
+- SKRIBL'S HALF, `lib/composekeep.js` (new; composing editors alone load it).
+  The host names what the editor is for (`lib/composehost.js` `keep(key)`), and
+  the drawing is kept under that name as it is drawn, by the editor's own
+  autosave (its lines, what was undone, its takes, its paper; a long one packed),
+  its photo and song beside it. Opened for the same again it is laid in as a
+  host's own copy is: finished, Keep drawing on it, Undo reaching its lines.
+- A NOTE IN localStorage IS THE WORD ON IT, and the drawing itself is in
+  IndexedDB. The note is what lets a host say "posted" as it leaves the page,
+  when a store may not answer in time. And a page that is GOING writes the
+  drawing into the note, since a write to IndexedDB can die with its page and
+  one to localStorage cannot; the next write takes it out again.
+- THE SITE'S HALF: every use of an editor has a name (`over.keep`), and the
+  person is in it. `window.SocialKept` (social.js) is one shelf for what the
+  pages hold themselves; Make's own kept post (since Nov 28) is on it, and each
+  draw-back has a place of its own there, so neither puts the other away.
+- IT COMES UP QUIETLY. Filmed first: "Draw anything" flashed for four frames
+  before the lines came. The editor starts in the drawing's own shape, its empty
+  words held back, as its own page does for a draft.
+- NOTHING NEW ON ANY SCREEN, and one question fewer: switching from the Pad to
+  Flip over a page asked whether to leave the drawing; kept, it waits, so
+  nothing is asked. The diagnostic's "Keep or discard?" (section 60) is not
+  needed any more.
+
+PAD AND FLIP: shared, one module, each handing it how it writes itself down.
+
+FOUND BY ITS OWN CHECK, before anybody met it: the drawing's shape was first
+said in the frame's address, after the #. An address that differs only after its
+# does not load again, so Make's Draw after a draw-back opened on an editor that
+never said it was ready: a veil for good. It is said on the frame itself now
+(`data-skribl-coming`), which also adds no step for Back.
+
+FOUND READING IT AGAIN: a shelf that never answers (an iPhone's IndexedDB has
+gone quiet for a page's whole life, v317) would have held Make, Edit post and a
+draw-back shut for good, and a slow one could have been written over before it
+was read. A second and a half, then the door opens; what comes later goes in,
+and words typed meanwhile stay.
+
+THE CHECK: `verify_keepdrawing` (new, 41 rows in eleven parts, its own server:
+its docstring says each). SHOWN RED (`harness/tools/breaks.py`, each break on a
+server of its own; the control green): 21 of 21 caught. The host never saying
+what an editor is for, all eight doors; a going page's note without the drawing,
+the last line and the store that never answers; saving only as the page goes,
+the tab that dies; one key for every door, two rows; the person left out of the
+key, the next person's row; the shape in the frame's address again, part 4 (its
+second opening never comes); a draw-back sharing Make's place, part 4; lines
+drawn after Add written over; an art edit emptying Make; nothing ever let go,
+part 5; no photo and no song, both; the undone line forgotten; a comment not
+kept, and one kept once posted; Edit post's words not kept; a profile written
+over a newer one; a draft changed since written over; its shape not said, all
+four of part 9; a quiet shelf holding the door shut; words typed meanwhile lost;
+no drawing with no network.
+
+THE PAGE'S COST: a host's composer +1.4 KB (`verify_inline`'s ledger); a
+composing editor one script more, 5.1 KB, inside its first-open budget.
+
+LEFT, AND SAID: a post's title and caption typed in the editor's own Post sheet,
+and words typed in Text and not yet written, go with the page; so does a
+wrapping paper being drawn in its own layer. NOT KEPT on purpose: a report's
+words (somebody else may use the phone).
+
+NOT TESTED HERE: Safari and the Home Screen app. docs/DEVICE-CHECKLIST.md has
+the few taps. THE TELL: Make, Draw, a few lines, swipe the app away, open it,
+Make, Draw: they are there.
+
+LEARNED:
+- AN IFRAME WHOSE ADDRESS CHANGES ONLY AFTER ITS # IS NOT LOADED AGAIN.
+- A CHECK THAT WALKS ONE DOOR AFTER ANOTHER ON ONE PAGE finds what a check of
+  each door on a fresh page cannot.
+- WORDS IN A STARTER ARE CAL'S. "Nothing should be lost" was written by the last
+  session for the owner to paste, and went into nine files as the owner's own
+  before it was looked up.
+
+## After v331 -- The canvas's edge: no shade inside, one close shadow outside (the owner, Dec 21, evening)
+
+THE OWNER, in order: about 7:42 PM, "Is the canvas shadow too strong?"; about
+7:58 PM, to Cal's yes and a mock of now, none and lighter, "I like with no
+shadow, but does a tiny bit make it look more luxe?"; about 8:07 PM, to a
+second mock and Cal's pick ("none inside, a tiny bit outside ... the Pad, Flip
+and a drawing's own page would all match"), "I think you are absolutely right",
+taken as the yes and said back so. The mock:
+https://claude.ai/artifact/12SdtFKkfdgK5NAdUR9veB (both questions on one page).
+
+WHAT IT WAS: a shade inside the Pad's canvas, 70px in from the edge, 6% black
+on a light ground and 40% on a dark one (60px at 35% while a take recorded, so
+the first stroke changed it for another), and a drawing's link page, the same
+frame. Screen only: it was never in what is posted. Flip never had it.
+
+WHY IT SEEMED FINE UNTIL NOW: it was measured twice, on Paper and Dark, the two
+grounds a new drawing starts on. The Nov 21 mock's pick was to take it off
+(1.07 to 1 from middle to corner on Paper, 1.03 on Dark); that mock's nine
+calls were withdrawn after "shadows are good if they add crispness, not if they
+are too big", and Four Looks' 2 (Nov 22, "All yes") kept it by name. NOBODY HAD
+LOOKED AT A COLOUR OF THE PERSON'S OWN, where 40% black is not a shade but mud,
+and any ground under 60% luminance got it. Measured on the paint, a phone at
+3x, the corner against the middle:
+
+    coral #ff7a59     1.56 to 1 (255,122,89 to 201,96,70)
+    leaf #2f9e6b      1.52
+    Skribl purple     1.47 (124,92,255 to 97,72,201); a desk 1.55
+    dark purple       1.11
+    Paper, White      1.07
+    navy              1.07
+    Dark              1.03
+    (now: 1.00, every one)
+
+AS BUILT (styles.css, flip.css; the player's sheet emitted again):
+- THE EDGE IS THE LINE (`--canvas-ring`, one screen pixel, as it was) AND
+  NOTHING LIES ON THE DRAWING'S GROUND, at rest or while a take records: the
+  recording state's own shades are gone with it, and the faint second line
+  along the top of a dark canvas.
+- OUTSIDE IT, `--canvas-drop`: `0 1px 2px var(--glass-drop)`, the close shadow
+  the menu's sheet already casts, value for value (same role, same token). A
+  sheet of paper lying on the page. In dark it is all but gone and the line
+  does the work. The Pad, Flip and the link page wear the same one; none in
+  full screen, where the drawing's ground is the screen's.
+- THE FRAME'S MASK WENT, for a layer of its own (`isolation: isolate`). The
+  mask was a belt against an old Safari letting a moving layer (the zoom) out
+  of a rounded corner, and a mask cuts away whatever its element casts outside
+  itself, so the Pad alone would have had no shadow. Flip never had the mask
+  and clips the same layer. Asked where it can be: `webkit_smoke` (CI's WebKit)
+  has a photo zoomed in on both editors and reads the four corners, and the
+  shadow beside the frame.
+- THE LINK PAGE'S POSTER wears the frame's line at full strength (it was 0.6,
+  a middle way found for the shade under the ink and over the picture).
+- `updateVignette()` is `markGround()`: what it does is mark a light ground.
+
+PAD AND FLIP: shared. Flip gains the outside shadow; everything else about its
+edge was already this. THE LINK PAGE the same. The feed's player, the Gallery,
+the Library and full screen never had the shade and have not changed.
+
+THE CHECKS:
+- `verify_visual`, THE GROUND IS ONE COLOUR, TO THE EDGE (new, one row a
+  theme): the corner, both sides, the top and the foot against the middle, to
+  one level of 255, on Paper, Dark and Skribl purple, on the Pad, Flip and the
+  link page, and on the Pad while a take records. It replaces the row that let
+  a light canvas's edge fall 18 levels while recording.
+- `verify_visual`, the canvas's edge: the line is read inside the frame's own
+  box; and a new row for what falls outside it (darkest at the foot, gone within
+  3px, the same on the Pad and Flip to 2 levels, light and dark).
+- `verify_theme` 6: the first frame's edges are the ground's own line.
+- `verify_contrast`'s `CRISP_KEPT` is one shorter: the canvas is on it no more.
+- `webkit_smoke`, THE CANVAS'S CORNERS (new, four rows).
+
+SHOWN RED, each break laid over the served stylesheet with the two sections run
+again (five of five without one): the shade back on a dark ground, Paper's 6%
+back, a shade while a take records, and the link page's alone, each the two
+rows about the ground; the frame's mask back, Flip without its shadow, and a
+big shadow outside (6px down, 18 soft), each the row about what falls outside.
+CI'S WEBKIT, on the branch: 17 of 17, the four new rows with it (a photo stays
+inside every corner on both editors, with the shadow beside the frame at 240
+of 255 where the page is 247).
+
+AGAINST THE FOUR. Powerful: the colour picked is the colour seen, right to the
+edge, and it is what is posted. Simple: one line does the separating. Playful:
+a bright ground stays bright. Kind: clean paper to draw on. And does it help
+someone become more fully themselves? It is their colour now, not ours.
+
+NOT TESTED HERE: Safari on an iPhone, SF and Segoe UI.
+THE TELL: pick a bright background in the Pad; its corners are as bright as its
+middle, and there is a hair of shadow under its bottom edge.
+
+LEARNED: A SHADE IS MEASURED ON EVERY GROUND IT CAN LIE ON, not on the two a
+new drawing starts with. A see-through black is a different thing on each.
+
 ## After v331 -- Blooby's own files, lighter on phone data (the owner, Dec 21, evening)
 
 THE OWNER, about 8:27 PM: "It's so slow to respond.  Load times are long".

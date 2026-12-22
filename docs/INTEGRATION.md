@@ -1176,6 +1176,35 @@ the frame, so removing a Skribl does not leave the next pad press reopening it
 Pad draft neither appears in a post nor is overwritten by one);
 and the origin is checked inbound and targeted outbound, never `'*'`.
 
+**Keep what is being drawn** (Dec 21). What is on the canvas and not added yet
+lives in the frame alone, so a reload, a link followed, or a phone putting your
+page away takes it with it. Say what the editor is for before you open it, and
+it is kept on the person's own device as it is drawn:
+
+```js
+pad.keep(me.id + '/reply-to-' + post.id);   // first: whose it is, and what for
+pad.setPayload(draft, 'pad', draftAt);      // then what you hold for it, and when you were handed it
+pad.open();
+// ...posted, sent, or taken out:
+pad.forget(me.id + '/reply-to-' + post.id);
+```
+
+Opened for the same thing again, on this page or a later one, the editor comes
+up with the drawing as it was left: its lines with their timing, what was
+undone, its photo and its song. The words are yours and nobody else reads them.
+Three rules: **say `keep()` first**, since a new key lets go of what the handle
+held for the last one (one thing's drawing is never shown at another); **put the
+person in the key**, or two people who sign in on one browser meet each other's
+drawings; and **`forget()` once it is posted**, or it is offered again. Put away
+with its × it stays. `setPayload`'s third argument (a time, in milliseconds)
+lets the newer win: what was drawn after you were handed your copy, and never
+added, comes back over it. Nothing leaves the device; it is kept for a
+fortnight, two dozen drawings at most (`lib/composekeep.js`, which only a
+composing editor loads). An editor on another origin than your page keeps
+nothing, and neither does one you name no key for: both work as they did. Name
+the handle's editor (`create({ editor: 'flip', ... })`) when `src` is Flip's, so
+a drawing on its way in is waited for in its own shape.
+
 It does NOT post. Posting is yours — you write your own row and store the id on
 it, or you skip the browser entirely and call `create_post()` server-side (see
 below). A module that posted for you would have to guess which.
@@ -1273,8 +1302,10 @@ post their own, keeps the sheet.
 **One button, both editors.** Your composer needs one Skribl button, not two.
 The Pad opens; its ⋯ menu's "Flip Mode" row, while composing, opens Flip in
 the same frame, in compose mode, and Flip's "Skribl Pad" row comes back.
-Either one ends in "Add to post" and hands back a payload; switching with
-unadded work on the canvas asks first, because compose mode keeps no draft.
+Either one ends in "Add to post" and hands back a payload. Switching with
+unadded work on the canvas asks first, unless you asked for it to be kept (KEEP
+WHAT IS BEING DRAWN, below): then it waits in the editor it is in, and nothing
+is asked.
 The frame can therefore hold either editor, so the handshake names it (`ready`
 and `done` carry `editor: 'pad' | 'flip'`) and `composehost.js` hands a drawing
 back only to the editor that made it — a one-page animation and a Pad drawing

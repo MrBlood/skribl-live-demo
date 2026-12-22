@@ -690,6 +690,8 @@
   {# The menu's Pad | Flip switch glides before it goes (lib/editorswitch.js); it hears the tap after each editor's leave guard. #}
   <script src="{{ skribl_asset('lib/editorswitch.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/draftstore.js') }}" defer></script>
+  {# Kept while it is drawn, over a host's page (lib/composekeep.js, Dec 21). Compose only. #}
+  {% if compose and not letters %}<script src="{{ skribl_asset('lib/composekeep.js') }}" defer></script>{% endif %}
   <script src="{{ skribl_asset('lib/othertab.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/savedrafts.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/holdtiming.js') }}" defer></script>

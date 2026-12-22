@@ -15,9 +15,12 @@
    draft (lib/chromefit.js note: the size, Flip's page count, and whether there
    is ink), and this lays the canvas out in that shape, which the Pad then
    starts in (app.js); with ink on it, the words are not shown, since they
-   would only go when the drawing comes. A site's post box keeps no draft, so
-   it starts as a new drawing: the template's word for that here, since the
-   page's own (SKRIBL_COMPOSE, which noted() reads) comes after this script.
+   would only go when the drawing comes. A site's post box keeps no draft: it
+   starts as a new drawing, unless one is on its way in from the host, whose
+   shape is said on the frame (lib/chromefit.js coming). It comes by a message,
+   after the editor's own scripts have run, so the words are held back until it
+   is in, and no longer than five seconds (its hold; editor_compose.js lets them
+   go).
 
    KEEP IN STEP with the sums it mirrors; verify_identity's first-frame rows
    read the canvas on every frame from the first paint and fail on a move. #}
@@ -26,7 +29,7 @@
   var root = document.documentElement;
   try {
     var fit = window.SkriblChromeFit, sizes = window.SkriblCanvasSizes;
-    var note = {% if compose %}null{% else %}(fit && fit.noted) ? fit.noted('{{ kind }}') : null{% endif %};
+    var note = {% if compose %}(fit && fit.hold) ? fit.hold() : null;{% else %}(fit && fit.noted) ? fit.noted('{{ kind }}') : null;{% endif %}
     var num = function (v) { return parseFloat(v) || 0; };
     // The words off a canvas with a drawing coming, at once: a frame drawn before this one styled them (unseen, the
     // canvas not yet shown), and the class alone would fade them out over it for 0.3 s once it showed.

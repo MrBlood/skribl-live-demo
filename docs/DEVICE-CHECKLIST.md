@@ -209,6 +209,15 @@ Signed in, in the Home Screen app, in the light theme.
       Settings at the top. The lock reads on; "Pages answer in about …"
       shows a figure after a few taps around the site.
 
+## The canvas's edge (Dec 21)
+
+- [ ] In the Pad, pick a bright background of your own → its corners are as
+      bright as its middle, with one thin line round it and a hair of shadow
+      under its bottom edge. The same in Flip, and on the drawing's own page.
+- [ ] Put a photo behind the drawing and zoom in → it stays inside the
+      canvas's round corners, in the Pad and in Flip (the frame's old mask,
+      which held it there in an old Safari, is gone).
+
 ## Signed-in devices, Back to your Studio, Save to Photos and Plays (Dec 20, afternoon and evening)
 
 Signed in, in the Home Screen app, with Blooby signed in on the Windows
@@ -283,9 +292,10 @@ have changed; anything that has is a bug.
       in, full screen, with no browser bar. Tap through to your page, the
       Studio, BloobToob and a post, and back by the arrows → each arrow goes
       where you were.
-- [ ] In Safari, open an address from before, `blooby.app/social/studio` →
-      your Studio (or the sign-in page, then your Studio), and the address
-      says `blooby.app/studio`.
+- [ ] In Safari, sign in at `blooby.app/signin` (while the lock is on, anybody
+      not signed in meets only the splash, at every other address), then open
+      an address from before, `blooby.app/social/studio` → your Studio, and the
+      address says `blooby.app/studio`.
 - [ ] Settings → Send me a test nudge, then lock the phone → it arrives as it
       did before, and nothing asked you to turn nudges on again. Tap it →
       Blooby opens on Settings.
@@ -296,6 +306,21 @@ have changed; anything that has is a bug.
       new tab instead, until the browser has fetched the new worker).
 - [ ] Not signed in (a private window), `blooby.app`, `blooby.app/studio` and
       `blooby.app/social/studio` → the splash and "Coming soon.", all three.
+
+## Nothing you are making is lost (Dec 21)
+
+Signed in, in the Home Screen app.
+
+- [ ] Make → Draw, draw a few lines, then swipe the app away without pressing
+      Done. Open Blooby → Make → Draw → your lines are there, Undo takes the
+      last one out, and Play draws them as you did.
+- [ ] The same in a comment's Draw, a draw-back (theirs still faint under your
+      pen) and a letter. Each opens on its own, never on another's.
+- [ ] Type a comment without posting it, swipe the app away, open the post
+      again → the words are in the box when you open it.
+- [ ] With the Pad open in the middle of a drawing, tap a nudge → wherever it
+      takes you, the drawing is there when you come back to it.
+- [ ] Post one → Make → Draw is empty again.
 
 ## Blooby on the Home Screen
 

@@ -29,4 +29,6 @@
     visibility: hidden; animation: skribl-fit-late 0s linear 4s forwards;
   }
   @keyframes skribl-fit-late { to { visibility: visible; } }
+  {# Over a host's page, a drawing on its way in: the empty canvas's words wait for it (_skribl_fit_early.html). #}
+  {% if compose %}html.skribl-coming :is(#canvasEmptyHint, #flipEmptyHint) { opacity: 0 !important; transition: none !important; }{% endif %}
 </style>
