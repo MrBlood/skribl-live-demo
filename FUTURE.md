@@ -3671,7 +3671,10 @@ changed, for the owner to pick:
 - A DRAWING BEING MADE IN THE PAD OVER A PAGE (Make's Draw, a comment's, a
   letter's) IS NOT KEPT if that page goes: a reload, or on a phone a nudge
   tapped, the app having one window. The Pad's own page keeps its drawing.
-  Cal's default: mend it, as a fix ("nothing is lost").
+  Cal's default: mend it, as a fix ("nothing is lost"). MENDED the same
+  evening, and everything else a person makes on the site with it (the owner:
+  "You are finding so many things, maybe look harder?"): DECISIONS.md, "Kept
+  while it is made"; docs/SOCIAL-SITE.md section 147.
 
 ## 6be. How fast your profile picture draws (owner, Dec 21: "Also add choose how fast your profile pic draws") — NOT YET MOCKED
 

@@ -71357,6 +71357,92 @@ LEARNED, FOR THE NEXT SESSION:
   optional; whoever next needs it makes the list again (the full sweep, 17
   minutes).
 
+## After v331 -- Kept while it is made: nothing you are drawing or writing on Blooby is lost when its page goes (Dec 21, evening)
+
+WHERE IT CAME FROM. The move to the top of the address was read cold (Dec 21,
+two entries up), and the reader found something the move had not made: a drawing
+being made in the Pad over a page went when that page did. FUTURE.md 6bd filed
+it as a fix to make without asking ("nothing is lost"). The owner, at 7:26 PM,
+as the first finds were being told: "You are finding so many things, maybe look
+harder?" So every place a person draws or writes on the site was opened, half
+filled, and its page taken away.
+
+WHAT WAS LOST, each done by hand on the version before (a lab of its own server,
+real pens, a phone): a drawing under way at EVERY door that opens the Pad or
+Flip over a page (Make's Draw and Flip, a comment's, a letter, a letter back, a
+draw-back, your face), by a reload, a link, a nudge tapped (the Home Screen app
+has one window), or the phone putting the app away. And with the page still
+there: what Make was holding, by a draw-back begun meanwhile; a finished
+draw-back, by anything else begun; Make's words and its drawing, by editing a
+piece of art and putting it away; Make's Draw could go on "drawing back" on
+somebody from before. And what was typed: a comment, Edit post's words, Edit
+profile's.
+
+WHY THE PAD KEPT NOTHING THERE. v315's rule: the author's own draft must never
+land in somebody's post, nor a post's drawing over the draft. Both still hold.
+What was missing was a third place, that is neither.
+
+AS BUILT:
+- SKRIBL'S HALF, `lib/composekeep.js` (new; composing editors alone load it).
+  The host names what the editor is for (`lib/composehost.js` `keep(key)`), and
+  the drawing is kept under that name as it is drawn, by the editor's own
+  autosave (its lines, what was undone, its takes, its paper; a long one packed),
+  its photo and song beside it. Opened for the same again it is laid in as a
+  host's own copy is: finished, Keep drawing on it, Undo reaching its lines.
+- A NOTE IN localStorage IS THE WORD ON IT, and the drawing itself is in
+  IndexedDB. The note is what lets a host say "posted" as it leaves the page,
+  when a store may not answer in time. And a page that is GOING writes the
+  drawing into the note, since a write to IndexedDB can die with its page and
+  one to localStorage cannot; the next write takes it out again.
+- THE SITE'S HALF: every use of an editor has a name (`over.keep`), and the
+  person is in it. `window.SocialKept` (social.js) is one shelf for what the
+  pages hold themselves; Make's own kept post (since Nov 28) is on it, and each
+  draw-back has a place of its own there, so neither puts the other away.
+- IT COMES UP QUIETLY. Filmed first: "Draw anything" flashed for four frames
+  before the lines came. The editor starts in the drawing's own shape, its empty
+  words held back, as its own page does for a draft.
+- NOTHING NEW ON ANY SCREEN, and one question fewer: switching from the Pad to
+  Flip over a page asked whether to leave the drawing; kept, it waits, so
+  nothing is asked. The diagnostic's "Keep or discard?" (section 60) is not
+  needed any more.
+
+PAD AND FLIP: shared, one module, each handing it how it writes itself down.
+
+FOUND BY ITS OWN CHECK, before anybody met it: the drawing's shape was first
+said in the frame's address, after the #. An address that differs only after its
+# does not load again, so Make's Draw after a draw-back opened on an editor that
+never said it was ready: a veil for good. It is said on the frame itself now
+(`data-skribl-coming`), which also adds no step for Back.
+
+FOUND READING IT AGAIN: a shelf that never answers (an iPhone's IndexedDB has
+gone quiet for a page's whole life, v317) would have held Make, Edit post and a
+draw-back shut for good, and a slow one could have been written over before it
+was read. A second and a half, then the door opens; what comes later goes in,
+and words typed meanwhile stay.
+
+THE CHECK: `verify_keepdrawing` (new, 41 rows in eleven parts, its own server:
+its docstring says each). @@KEEPRED@@
+
+THE PAGE'S COST: a host's composer +1.4 KB (`verify_inline`'s ledger); a
+composing editor one script more, 5.1 KB, inside its first-open budget.
+
+LEFT, AND SAID: a post's title and caption typed in the editor's own Post sheet,
+and words typed in Text and not yet written, go with the page; so does a
+wrapping paper being drawn in its own layer. NOT KEPT on purpose: a report's
+words (somebody else may use the phone).
+
+NOT TESTED HERE: Safari and the Home Screen app. docs/DEVICE-CHECKLIST.md has
+the few taps. THE TELL: Make, Draw, a few lines, swipe the app away, open it,
+Make, Draw: they are there.
+
+LEARNED:
+- AN IFRAME WHOSE ADDRESS CHANGES ONLY AFTER ITS # IS NOT LOADED AGAIN.
+- A CHECK THAT WALKS ONE DOOR AFTER ANOTHER ON ONE PAGE finds what a check of
+  each door on a fresh page cannot.
+- WORDS IN A STARTER ARE CAL'S. "Nothing should be lost" was written by the last
+  session for the owner to paste, and went into nine files as the owner's own
+  before it was looked up.
+
 ## After v331 -- The canvas's edge: no shade inside, one close shadow outside (the owner, Dec 21, evening)
 
 THE OWNER, in order: about 7:44 PM, "Is the canvas shadow too strong?"; about
