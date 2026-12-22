@@ -71683,7 +71683,13 @@ says this is a fresh one"). They stayed until now, which a reload used to clear.
 PAD AND FLIP: shared, but for each one's own save.
 
 THE CHECK: `verify_keepsheet` (new, 21 rows in six parts, its own server).
-@@SHEETRED@@
+SHOWN RED (`breaks.py`), sixteen of sixteen, each in the row it should be, the
+controls 12 of 12 and 5 of 5: the Pad's wrap left out; the moment forgotten;
+saved only as the page goes; its bytes never stored, and carried in the record;
+written away while coming back; Flip saying the store has none; the caption not
+kept; the name taken for words; New leaving them; posted words kept; Text's words
+forgotten; no wrap over a page; the paper with no door, with one door for every
+drawing, and kept once used.
 
 LEFT, AND SAID: words typed in Text on a canvas with nothing drawn yet go when the
 app is put away (an empty canvas keeps no draft); a music file picked in the
