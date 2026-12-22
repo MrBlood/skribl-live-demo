@@ -356,3 +356,13 @@ def fade_at_body(browser, base, path, hold_ms=300, **context):
         return pg.evaluate("() => window.__fadeAtBody || null")
     finally:
         ctx.close()
+
+
+# THE PAD'S VIDEO IS SEEN BEFORE IT IS MADE (the owner's "all yes", Dec 22): Video
+# opens its page, one deeper in the Export sheet (lib/videopage.js), and Make the
+# video makes it. A promise in the page: the sheet up if it is not, Video, its page
+# ready, Make. Flip's Video makes its file at once, as it did.
+MAKE_VIDEO = """(async () => { const g = (i) => document.getElementById(i), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  if (g('exportOverlay').hidden || !g('exportOverlay').classList.contains('open')) { g('exportItem').click(); await wait(300); }
+  g('exportVideo').click(); for (let i = 0; i < 600 && (g('videoPage').hidden || !g('videoFoot').textContent); i++) await wait(25);
+  await wait(120); g('videoMake').click(); })()"""

@@ -869,7 +869,7 @@ with sync_playwright() as pw:
         FILM = """async () => { window.SkriblCredit = null; const M = window.SkriblMp4 || (window.SkriblMp4 = {}); M.prepare = async (w, h) => ({ w: w - w % 2, h: h - h % 2 }); M.aacSupported = async () => true;
           const done = new Promise(ok => { M.encode = async (o) => { const N = Math.round(o.durationSec * 30), at = Math.round(N / 2); o.drawFrame(at, false);   // the one frame: what is due by then is laid at once
             const c = o.canvas, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 300) n++; ok([o.durationSec, n, o.audio ? o.audio.duration : null]); return new ArrayBuffer(8); }; });
-          document.getElementById('exportVideo').click(); return Promise.race([done, new Promise(r => setTimeout(() => r('late'), 12000))]); }"""
+          """ + browsing.MAKE_VIDEO + """; return Promise.race([done, new Promise(r => setTimeout(() => r('late'), 12000))]); }"""
         on = pg.evaluate(FILM)
         pg.wait_for_timeout(500)
         pg.evaluate("() => { musicFollow = null; }")

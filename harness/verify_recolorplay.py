@@ -354,7 +354,7 @@ with sync_playwright() as pw:
     if shutil.which("ffmpeg"):
         c, q = pad_with(D)
         with q.expect_download(timeout=60000) as dl:
-            q.evaluate("() => { document.getElementById('exportItem').click(); setTimeout(() => document.getElementById('exportVideo').click(), 300); }")
+            q.evaluate("() => { " + browsing.MAKE_VIDEO + "; }")
         tmp = tempfile.mkdtemp()
         subprocess.run(["ffmpeg", "-loglevel", "error", "-i", dl.value.path(), "-vsync", "0", os.path.join(tmp, "f%04d.png")], check=True)
         vid = [Image.open(p).convert("RGB") for p in sorted(glob.glob(os.path.join(tmp, "f*.png")))]
@@ -417,7 +417,7 @@ with sync_playwright() as pw:
     if shutil.which("ffmpeg"):
         c, q = pad_with(D)
         with q.expect_download(timeout=60000) as dl:
-            q.evaluate("() => { document.getElementById('exportItem').click(); setTimeout(() => document.getElementById('exportVideo').click(), 300); }")
+            q.evaluate("() => { " + browsing.MAKE_VIDEO + "; }")
         tmp = tempfile.mkdtemp()
         subprocess.run(["ffmpeg", "-loglevel", "error", "-i", dl.value.path(), "-vsync", "0", os.path.join(tmp, "f%04d.png")], check=True)
         r = bead_reads([Image.open(p).convert("RGB") for p in sorted(glob.glob(os.path.join(tmp, "f*.png")))])
@@ -437,7 +437,7 @@ with sync_playwright() as pw:
           for (let f = 0; f < n; f++) { await o.drawFrame(f, f === n - 1); window.__frames.push(o.canvas.toDataURL('image/png')); }
           return new ArrayBuffer(8); } }); }""")
     with q.expect_download(timeout=60000):
-        q.evaluate("() => { document.getElementById('exportItem').click(); setTimeout(() => document.getElementById('exportVideo').click(), 300); }")
+        q.evaluate("() => { " + browsing.MAKE_VIDEO + "; }")
     r = bead_reads([_png_rgb(u) for u in q.evaluate("() => window.__frames")])
     check("the MP4 path's frames (the desk's Chrome and Edge) carry it the same way", bead_ok(r), bead_say(r))
     c.close()

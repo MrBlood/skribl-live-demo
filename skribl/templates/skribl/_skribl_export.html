@@ -118,7 +118,7 @@
     {%- set credit = skribl_brand.credit if skribl_brand else none %}
     {%- if credit %}
     <div class="export-gif-toggle export-end" id="exportEnd" data-credit-label="{{ credit.label }}"
-         data-credit-who="{{ credit.who or '' }}" data-credit-icon="{{ credit.icon }}">
+         data-credit-who="{{ credit.who or '' }}" data-credit-name="{{ credit.name or '' }}" data-credit-icon="{{ credit.icon }}">
       <span class="export-optlbl" id="exportEndLbl">Ending</span>
       <div class="gif-seg" role="group" aria-labelledby="exportEndLbl">
         <button type="button" class="gif-seg-btn active" data-end="credit" aria-pressed="true">Credit</button>
@@ -161,6 +161,31 @@
         <span class="seg export-loops-seg" id="exportLoopsSeg" role="group" aria-labelledby="exportLoopsLbl"><span class="seg-slider"></span><button type="button" data-loops="1">1</button><button type="button" data-loops="2" class="on">2</button><button type="button" data-loops="3">3</button><button type="button" data-loops="song" hidden>Song</button></span>
         <span class="export-optnote" id="exportLoopsNote"></span>
       </div>
+    </div>
+{% else %}
+    {# YOUR VIDEO (the owner's "all yes", Dec 22, to the video's mock and its
+       four picks): one page deeper than the formats, where Video was a tap that
+       started making it. The video itself, playing with its song, in the shape
+       it will have; its shape, its drawing's size, its name; then Make the
+       video. The page is lib/videopage.js's and what it shows and makes is
+       editor_video.js's film, both loaded when Video is first tapped. #}
+    <div class="vid" id="videoPage" hidden>
+      <div class="menu-page-head"><button type="button" class="menu-back" id="videoBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><h2 class="menu-page-title">Your video</h2></div>
+      <div class="vid-stage" id="videoStage"><canvas id="videoCanvas" role="button" tabindex="0" aria-label="Play your video" width="2" height="2"></canvas><span class="vid-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg></span></div>
+      <div class="vid-time"><span id="videoNow">0:00</span><input type="range" class="slider" id="videoSeek" min="0" max="1000" value="0" aria-label="Where you are in the video"><span id="videoAll">0:00</span></div>
+      <div class="dp-choices vid-shapes" role="group" aria-label="Shape">
+        {%- for key, name, w, h in [('drawn', 'As drawn', 28, 21), ('tall', 'Tall', 13, 23), ('wide', 'Wide', 31, 18), ('square', 'Square', 21, 21)] %}
+        <button type="button" class="dp-choice" data-shape="{{ key }}" aria-pressed="false"><svg class="vid-ic" viewBox="0 0 34 24" width="34" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="{{ (34 - w) / 2 + 1 }}" y="{{ (24 - h) / 2 + 1 }}" width="{{ w - 2 }}" height="{{ h - 2 }}" rx="3"/></svg><span class="dp-k">{{ name }}</span></button>
+        {%- endfor %}
+      </div>
+      <div class="vid-card">
+        <div class="crossfade-row"><label class="crossfade-label" for="videoSize">Size</label><input type="range" class="slider" id="videoSize" min="100" max="300" value="100" step="1"><span class="crossfade-val" id="videoSizeVal">100%</span></div>
+        <div class="mt-switch"><span class="mt-switch-words"><span class="mt-k">Its name at the start</span> <span class="mt-v">Its name and yours, in your hand.</span></span><button type="button" class="layer-toggle" id="videoName" role="switch" aria-checked="false" aria-label="Its name at the start"><span class="layer-toggle-knob"></span></button></div>
+        <div class="vid-names" id="videoNames" hidden><input type="text" class="export-nameinput" id="videoWords" maxlength="60" autocomplete="off" aria-label="Its name" placeholder="Its name"><input type="text" class="export-nameinput" id="videoBy" maxlength="40" autocomplete="off" aria-label="Your name" placeholder="Your name"></div>
+      </div>
+      {# (While it is made, the sheet's own progress stands here in their place.) #}
+      <div class="vid-act" id="videoAct"><button type="button" class="post-submit" id="videoMake">Make the video</button>
+      <p class="export-end-note vid-foot" id="videoFoot"></p></div>
     </div>
 {% endif %}
     <div class="export-progress" id="exportProgress" hidden>

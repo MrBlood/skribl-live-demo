@@ -261,7 +261,7 @@ with sync_playwright() as p:
                 _draw(pg, "#pad", 90 + i * 15, 100)
             pg.evaluate("() => openExportSheet()")
         pg.wait_for_timeout(1200)
-        pg.evaluate("() => document.getElementById('exportVideo').click()")
+        pg.evaluate("() => { " + browsing.MAKE_VIDEO + "; }" if editor == "Pad" else "() => document.getElementById('exportVideo').click()")
         try:
             pg.wait_for_function("() => window.__exports.length > 0", timeout=90000)
             got = pg.evaluate(INSPECT)

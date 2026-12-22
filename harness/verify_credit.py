@@ -341,6 +341,9 @@ def export(pg, editor, button, how="credit", bg="color", timeout=180000):
     pg.evaluate("() => { window.__blob = null; }")
     with pg.expect_download(timeout=timeout) as d:
         pg.click(button)
+        if editor == "pad" and button == "#exportVideo":     # seen first, then made (browsing.py MAKE_VIDEO)
+            pg.wait_for_function("() => !document.getElementById('videoPage').hidden && !!document.getElementById('videoFoot').textContent", timeout=20000)
+            pg.click("#videoMake")
     data = open(d.value.path(), "rb").read()
     pg.wait_for_timeout(900)
     return data, d.value.suggested_filename

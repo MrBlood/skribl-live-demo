@@ -72760,3 +72760,45 @@ song taken away, or a drawing opened over it, nothing, and it threw; with anothe
 whose length was not known yet, and its loop would have been set from that. Years older than the whole
 song. Each asks now whether it is still the song (app.js, editor_music.js, flip.js). No heavier: the
 same lines said shorter. verify_audiostate, BUG C, both ways on all three.
+
+## The video: seen first, in four shapes, always sharp, its name written at the start (the owner's "all yes", Dec 22, about 3:00 PM)
+
+THE OWNER, to the mock's four picks said again in the chat ("The video, mocked", above): "all yes".
+
+BUILT, the Pad's (Flip's next, on the same page):
+- VIDEO OPENS "YOUR VIDEO", one page deeper in the Export sheet, where it had started making a file at
+  the tap. The video itself, playing with its song; its shape; Size; its name; Make the video. Back goes
+  to the formats. Changed in nothing it is one more tap, and the drawing's own shape, as ever.
+- FOUR SHAPES: As drawn, Tall, Wide, Square. The drawing whole in the middle, its paper (colour and
+  grain) carried on to the frame's edges. The frame glides from one to the next while it plays. Size,
+  100 to 300%, or two fingers; a drag, or the arrow keys, place it.
+- 1080 THE SHORT WAY from every device, or 1920 the long way where that is less (an H.264 encoder's
+  level 4.0 is that and no more; the iPhone's own size had asked twice it). The drawing is drawn again at
+  the size it is shown, up to four dots to a unit, never stretched.
+- ITS NAME AT THE START, off until turned on: the drawing's name, or its song's, and the artist's (the
+  site says it, skribl/brand.py `credit` `name`), each a box to type in. In their own letters where they
+  have drawn them, Skribl's where not (lib/textwrite.js). It writes itself over two bars, stays, and is
+  gone by the fifth; with no song, over four seconds. An edge of the paper goes under each line, so it
+  reads over a drawing or a photo. Turned on, it writes itself there and then.
+- IN TALL the name and the credit sit under the drawing, clear of what video apps lay over the foot.
+- KEPT for the next one, on this device: the shape, whether the name is on, and whose it is.
+
+ONE FILM (editor_video.js). The page and the file are painted by one function, so what is seen is what
+is saved; the two copies of the exporter's frame, one for each kind of file, are gone. It can be put at
+any moment, forwards or back.
+
+LIGHTER, NOT HEAVIER. None of it is there until Video is tapped, and the Pad's own exporter, which every
+first open had carried, went with it: a first open of the Pad is 1.8 KB less, and one file fewer.
+
+FOUND ON THE WAY: a watercolor put straight at its end skipped the painting of it (each frame of a file
+comes after the last, so no file ever had); a drag on the picture with nowhere to go was taken for a
+tap.
+
+WEIGHED: Flip has its own frames and its own Size and Pages, and its Video still makes its file at once;
+the page takes an editor's film as a hook, and Flip's is next. A post is untouched: it plays live.
+Powerful, a finished piece; playful, it writes itself; simple, one page; kind, no wait to find it wrong.
+
+THE CHECK, verify_videopage: the page and what it asks for; the four frames to a hundredth; the glide;
+Size, a drag, two fingers, the keys; its song and the bar; the name; the file against the page, frame by
+frame, on a phone and a desk; every kind of ink against the picture Skribl saves; stopped, by the cross
+and by Back. Not tested here: a real iPhone, Safari, how long a phone takes, and how big its file is.

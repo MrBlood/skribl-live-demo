@@ -786,6 +786,14 @@ stays a sleep.
   file, with paint and a line recoloured); one nothing can make small, said
   kindly; what the server takes.
   `WHOLESONG_PART=choose|small|post|flip|again|file|turns|kind|server`.
+- `verify_videopage.py` — Your video (the owner's "all yes", Dec 22, to the
+  video's mock): Export's Video opens a page and makes nothing, and what it needs
+  comes at that tap; the four frames, the drawing whole in the middle of each and
+  its paper to the corners; the glide; Size, a drag, two fingers, the keys, and a
+  sheet that is not swiped away by them; its song in time, and the bar; its name,
+  written, gone, typed, kept; the file against the page, frame by frame, at 1x and
+  2x; every kind of ink against the picture Skribl saves; stopped. The encoder is
+  stood in for: `verify_mp4` makes real files on CI. `VIDEOPAGE_PART`.
 - `verify_musicundo.py` — the music drawer's own Undo and Redo, the bin's
   Undo and the ends' reach (the owner: "shouldn't there be an undo button on
   the editor ... and maybe a redo button too?"; of the mock, "All yes"), on

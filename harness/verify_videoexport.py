@@ -359,8 +359,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(300)
 
     def pad_export_trigger():
-        return """() => { document.getElementById('exportItem').click();
-            setTimeout(() => document.getElementById('exportVideo').click(), 300); }"""
+        return "() => { " + browsing.MAKE_VIDEO + "; }"
 
     pg.evaluate(NO_MP4)
     with pg.expect_download(timeout=30000) as dl:

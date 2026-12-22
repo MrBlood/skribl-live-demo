@@ -4605,6 +4605,42 @@ body.player-mode #canvasEmptyHint { display: none !important; }
 .export-ready-say { display: block; margin: 10px 16px 4px; text-align: center; }
 .export-ready-other { justify-content: center; min-height: 48px; margin-top: 4px; }
 
+/* YOUR VIDEO (lib/videopage.js; the owner's "all yes", Dec 22): one page deeper
+   in the Export sheet, in the drawers' own dress: the four shapes are choices
+   (.dp-choice), Size a slider's row, its name a switch's, on one card. The
+   stage keeps its height whatever the shape, so nothing under it moves. */
+.export-sheet.is-video > :not(.menu-handle, .vid, .export-progress, .export-ready) { display: none; }
+.vid[hidden], .is-ready > .vid { display: none; }
+.vid > .menu-page-head { padding: 0 0 6px; margin-left: -4px; }
+.vid-stage { position: relative; height: min(280px, 36vh); display: grid; place-items: center; }
+.vid-stage canvas { display: block; border-radius: 10px; box-shadow: var(--card-ring); cursor: pointer; touch-action: pan-y; }
+.vid-stage canvas.is-free { cursor: grab; touch-action: none; }
+.vid-stage canvas:focus-visible { outline: 2px solid var(--ui-hi); outline-offset: 2px; }
+.vid-play { position: absolute; left: 50%; top: 50%; box-sizing: border-box; width: 52px; height: 52px; margin: -26px; display: grid; place-items: center;
+  border-radius: 50%; border: 2px solid rgba(124, 92, 255, 0.65); background: #fff; color: #7c5cff; pointer-events: none; transition: opacity .2s ease; }
+.vid-play svg { width: 22px; height: 22px; translate: -2.43%; }
+.vid.is-playing .vid-play, .vid.is-making .vid-play { opacity: 0; }
+.vid-time { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 36px; padding: 0 2px;
+  font-size: 13px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.vid-shapes { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 4px; }
+.dp-choices.vid-shapes > .dp-choice { gap: 5px; padding: 9px 2px; color: var(--text-secondary); }
+.dp-choices.vid-shapes > .dp-choice:not(.active) { background: var(--menu-card); box-shadow: var(--card-ring), var(--menu-card-drop); }
+.dp-choice.active > .vid-ic { color: var(--seg-on-ink); }
+.vid-card { margin-top: 12px; padding: 2px 14px; background: var(--menu-card); border: 1px solid var(--menu-card-line); border-radius: 16px; }
+.vid-card .crossfade-row { margin: 8px 0; }
+.vid-card .crossfade-label { min-width: 40px; }
+.vid-card .slider-nudge-btn { background: var(--menu-card); border: 1px solid transparent; box-shadow: var(--card-ring); border-radius: var(--r-control); }
+.vid-card .mt-switch { padding: 10px 0; border-top: 1px solid var(--menu-card-rule); }
+.vid-names { display: grid; grid-template-columns: minmax(0, 1fr) 30%; gap: 8px; padding-bottom: 12px; }
+.vid-names[hidden] { display: none; }
+.vid-names .export-nameinput { width: 100%; box-sizing: border-box; background: var(--menu-paper); }
+.vid-act { position: relative; min-height: 90px; }
+.vid-act > .post-submit { display: block; box-sizing: border-box; width: 100%; min-height: 48px; margin: 12px 0 0; }
+.vid-foot { display: block; min-height: 18px; text-align: center; margin: 10px 4px 2px; font-variant-numeric: tabular-nums; }
+.vid.is-making > :not(.menu-page-head, .vid-stage, .vid-act) { opacity: .5; pointer-events: none; }
+.vid.is-making > .vid-act > :not(.export-progress) { visibility: hidden; }
+.vid-act > .export-progress { position: absolute; inset: 12px 0 0; padding: 4px 14px 0; }
+
 /* A ROW ON IT: nothing of its own behind its words, a tint under a pointer. */
 .export-opt {
   display: flex;
