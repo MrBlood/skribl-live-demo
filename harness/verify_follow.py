@@ -28,6 +28,8 @@ What it holds, on How it works' own examples, drawn with a real pen:
          speed says that; edited, it is as it was set; what the server refuses; a
          draw-back on it has their song and is fitted to nothing (theirs is its
          overture, then yours, as every draw-back plays).
+  file   A SAVED VIDEO follows it too, and ends as its music does, to the frame, where
+         one that follows nothing holds its last picture a moment longer.
   flip   No card on Flip (its Beat turns its pages in time) or for a gift's tune.
 
 FOLLOW_PART=<part>[,<part>] runs those alone."""
@@ -464,6 +466,24 @@ with sync_playwright() as pw:
             m = both["frames"][0]["music"]
             check(f"a draw-back on it ({name}) has their song, fitted to nothing", bool(m) and bool(m.get("data")) and "follow" not in m, str(sorted(m or {})))
         check("...and theirs is as it was", got["skribl"]["frames"][0]["music"].get("follow") is not None)
+        ctx.close()
+
+    # ------------------------------------------------------------------ file
+    if part("file"):
+        print("\nA SAVED VIDEO")
+        ctx, pg = pad(b, on=True)
+        # The encoder stood in for: what it was asked for, and the drawing on its canvas at half way.
+        FILM = """async () => { window.SkriblCredit = null; const M = window.SkriblMp4 || (window.SkriblMp4 = {}); M.prepare = async (w, h) => ({ w: w - w % 2, h: h - h % 2 }); M.aacSupported = async () => true;
+          const done = new Promise(ok => { M.encode = async (o) => { const N = Math.round(o.durationSec * 30), at = Math.round(N / 2); o.drawFrame(at, false);   // the one frame: what is due by then is laid at once
+            const c = o.canvas, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 300) n++; ok([o.durationSec, n, o.audio ? o.audio.duration : null]); return new ArrayBuffer(8); }; });
+          document.getElementById('exportVideo').click(); return Promise.race([done, new Promise(r => setTimeout(() => r('late'), 12000))]); }"""
+        on = pg.evaluate(FILM)
+        pg.wait_for_timeout(500)
+        pg.evaluate("() => { musicFollow = null; }")
+        off = pg.evaluate(FILM)
+        check("a saved video is as long as its music, to the frame; one that follows nothing is its drawing and a moment more",
+              on != "late" and off != "late" and abs(on[0] - 16) < 0.034 and abs(off[0] - 14.4) < 0.06, json.dumps([on, off]))
+        check("...and half way through it, less of the drawing is there: it is in the music's time", on != "late" and off != "late" and 0 < on[1] < off[1] * 1.02 and on[1] != off[1], json.dumps([on[1], off[1]]))
         ctx.close()
 
     # ------------------------------------------------------------------ flip

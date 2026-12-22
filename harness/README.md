@@ -772,7 +772,8 @@ stays a sleep.
   times round, the music and the drawing together as it plays; a line held by a
   finger, its row and the keyboard's way, Undo and Redo; kept through a reload, a
   backup and the bin; posted, in the feed, edited, and what the server refuses;
-  none on Flip. `FOLLOW_PART=fit|lay|pad|hold|kept|post|flip`.
+  a saved video as long as its music; none on Flip.
+  `FOLLOW_PART=fit|lay|pad|hold|kept|post|file|flip`.
 - `verify_musicundo.py` — the music drawer's own Undo and Redo, the bin's
   Undo and the ends' reach (the owner: "shouldn't there be an undo button on
   the editor ... and maybe a redo button too?"; of the mock, "All yes"), on

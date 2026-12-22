@@ -72052,6 +72052,10 @@ seconds (Nov 19), then yours; their lines' places on the song would be neither.
 
 THE WORDS: "Fit my drawing", under Length, sets the MUSIC'S length, so it is "As long
 as my drawing" now, and "As long as my flip" on Flip, one drawer.
+A SAVED VIDEO OR GIF ENDS AS ITS MUSIC DOES, to the frame, so both come round
+together: its picture rests for what is left of the last beat, where any other holds
+it six or seven tenths of a second more and the song began again under it
+(`editor_export.js` `fileEnds`).
 FLIP HAS NO CARD: its Beat turns its pages in time already. A page that draws itself
 could follow the beat after. PAD: the switch. The link page, the feed's player and
 every file: by the one list.

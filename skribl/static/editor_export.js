@@ -203,6 +203,16 @@
    * its last point (dryOver), so it ends on the drawing as it rests, as the
    * replay does; laid over the paper and the photo, under the ink. Null for
    * a drawing with no watercolor. */
+  // Where a file's drawing is done and how long its last picture holds: `hold`
+  // ms, or, for one that follows its music, what is left of its last beat
+  // (lib/holdtiming.js lay()), so the file ends exactly as the music does and
+  // both come round together.
+  function fileEnds(timeline, hold) {
+    const n = timeline.length, last = n ? timeline[n - 1] : null;
+    if (!last || !last.rest || n < 2) return [last ? last.playT || 0 : 0, hold];
+    const drawn = timeline[n - 2].playT;
+    return [drawn, last.playT - drawn];
+  }
   function fileWater(timeline, totalMs, holdMs) {
     timeline.water = (typeof waterFor === 'function') ? waterFor(strokes) : null;
     if (!timeline.water) return null;
@@ -284,8 +294,7 @@
 
       const enc = G.GIFEncoder();
       const fps = 15, delay = Math.round(1000 / fps);
-      const totalMs = timeline[timeline.length - 1].playT || 0;
-      const holdMs = 600;
+      const [totalMs, holdMs] = fileEnds(timeline, 600);
       const totalFrames = Math.max(1, Math.ceil(((totalMs + holdMs) / 1000) * fps));
       const fw = fileWater(timeline, totalMs, holdMs);
       const fmt = transparent ? 'rgba4444' : 'rgb565';
@@ -524,8 +533,7 @@
       }
       const layerAt = exportRecolor(timeline, strokeCanvas, sctx, sDot, sLine, drawBase);
 
-      const totalMs = timeline[timeline.length - 1].playT || 0;
-      const holdMs = 700;
+      const [totalMs, holdMs] = fileEnds(timeline, 700);
       const fw = fileWater(timeline, totalMs, holdMs);
       // THE CREDIT AT THE END (I28; lib/exportcredit.js): after the hold, the
       // finished drawing settles and the line comes in, the music fading out
@@ -613,10 +621,10 @@
       const rec = document.createElement('canvas');
       rec.width = w; rec.height = h;
       const rctx = rec.getContext('2d');
-      const fps = 30, HOLD_MS = 700;
+      const fps = 30;
       // Compressed timeline so export matches preview (capped idle gaps).
       const timeline = buildPlaybackTimeline();
-      const totalMs = timeline.length ? timeline[timeline.length - 1].playT : 0;
+      const [totalMs, HOLD_MS] = fileEnds(timeline, 700);
       const want = wantsMusic();
       const loop = want ? await exportLoop() : null;
 
