@@ -71681,7 +71681,10 @@ THE CHECK: `verify_waterahead`, its new part `self` (ten rows): the paint at six
 points of a wet painting against the water a file works out there, no value apart,
 going on and coming back, on the helper and with no Worker; its drying; its rest;
 a page changed meanwhile; nobody kept waiting; a posted one's link page, every
-frame. @@SELFRED@@
+frame. SHOWN RED (`breaks.py`), eight of eight, the control 10 of 10: the
+steps never kept, seven rows; a blank picture at rest; never coming back; ahead of
+its brush; the old page's under the new one's name; Play waiting for steps alone;
+never drying; none kept on the page's own thread.
 
 NOT TESTED HERE: a real iPhone. THE TELL: in Flip, a page painted on Wet paper
 with Draw on; play it: the paint is right behind the brush.
