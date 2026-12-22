@@ -187,19 +187,16 @@ def _follow_times(play_t, play, pts, moments, follow):
     to a recolour's moment, which the replay never draws through."""
     at, ms, broken = follow["at"], float(follow["ms"]), set(moments)
     lines = [i for i, p in enumerate(pts) if not i or (isinstance(p, dict) and p.get("start")) or i in broken]
-    m, n = len(at) // 2, len(pts)
-    if m > len(lines):
+    m = len(at) // 2
+    if m != len(lines):
         return play_t, play
-    out, after = list(play_t), play - play_t[-1]
-    b = 0
+    out = list(play_t)
     for k in range(m):
-        a, b = lines[k], (lines[k + 1] if k + 1 < len(lines) else n) - 1
+        a, b = lines[k], (lines[k + 1] if k + 1 < m else len(pts)) - 1
         s, e, span = float(at[2 * k]), float(at[2 * k + 1]), play_t[b] - play_t[a]
         for i in range(a, b + 1):
             out[i] = s + ((e - s) * (play_t[i] - play_t[a]) / span if span > 0 else 0)
-    for i in range(b + 1, n):
-        out[i] = ms + play_t[i] - play_t[b]
-    return out, max(ms, (float(at[2 * m - 1]) if m == len(lines) else out[-1]) + after)
+    return out, max(ms, float(at[-1]) + play - play_t[-1])
 
 
 def _play_times(payload):

@@ -13,8 +13,8 @@ What it holds, on How it works' own examples, drawn with a real pen:
          loop that starts off the beat, a song with no beat, three thousand lines.
   lay    ONE REPLAY EVERYWHERE. The Pad, the link page and the server (the line
          under a post, skribl/validation.py) put every point at the same time: with
-         recolours, with each Pauses, with lines past the ones it names (a
-         draw-back's); one that names too many plays as drawn.
+         recolours, with each Pauses; one that names fewer lines than there are,
+         or more, is not this drawing's, and it plays as drawn.
   pad    THE SWITCH. Its card is there with a song and a drawing. On, the replay is
          as long as the music, and the music and the drawing go together all the
          way; the drawing's own times are untouched; off, the replay is the one it
@@ -26,7 +26,8 @@ What it holds, on How it works' own examples, drawn with a real pen:
   kept   Reloaded, in a backup, through New and its Undo, and through the bin's.
   post   POSTED: the link page and the feed play it in time and say so; another
          speed says that; edited, it is as it was set; what the server refuses; a
-         draw-back on it plays theirs in time and yours after.
+         draw-back on it has their song and is fitted to nothing (theirs is its
+         overture, then yours, as every draw-back plays).
   flip   No card on Flip (its Beat turns its pages in time) or for a gift's tune.
 
 FOLLOW_PART=<part>[,<part>] runs those alone."""
@@ -182,7 +183,7 @@ with sync_playwright() as pw:
         FITS = """([d, o]) => { loadSkribl(d, false); recolors = d.frames[0].recolors || []; return SkriblMusicFit.fit(SkriblMusicFit.lines(buildPlaybackTimeline(true), strokes), o); }"""
         rows = {}
         for name, change in (("cat", {}), ("cat, two recolours", {"recolors": [{"k": 0, "n": 500, "lines": [{"g": 3, "to": "#7c5cff", "was": "#1f1b2e"}]}, {"k": 1, "n": 726, "lines": [{"g": 5, "to": "#7c5cff", "was": "#1f1b2e"}]}]}),
-                             ("pug, Trim", {"pauseMode": "trim"}), ("watercolor, Keep", {"pauseMode": "keep"}), ("skull, lines past the ones named", {"cut": 20}), ("scene, more named than there are", {"add": 6})):
+                             ("pug, Trim", {"pauseMode": "trim"}), ("watercolor, Keep", {"pauseMode": "keep"}), ("skull, fewer named than there are", {"cut": 20}), ("scene, more named than there are", {"add": 6})):
             d = demo(name.split(",")[0])
             d["frames"][0]["recolors"] = change.get("recolors", [])
             if change.get("pauseMode"):
@@ -200,10 +201,10 @@ with sync_playwright() as pw:
             st = d["frames"][0]["strokes"]
             ends = [i for i in range(len(st)) if not i or st[i].get("start") or i == len(st) - 1 or st[i + 1].get("start")]
             rows[name] = [round(max(abs(js["by"][i] - py[i]) for i in ends), 3), round(max(abs(x - y) for x, y in zip(js["by"], py)), 1), round(abs(js["end"] - play), 3), round(play), round(_play_times(plain)[3]), _payload_line(d).get("intime")]
-        check("every point is at the same time in the player and on the server, the replay as long: recolours in it, Trim, Keep, and lines past the ones it names after its music",
+        check("every point is at the same time in the player and on the server, the replay as long: recolours in it, Trim, Keep",
               all(r[0] < 0.01 and r[1] < 45 and r[2] < 1 for k, r in rows.items()), json.dumps(rows))
-        check("...a drawing that follows it is as long as its music; one with lines after it, longer; one that names more lines than there are plays as it was drawn",
-              rows["cat"][3] == 16000 and rows["pug, Trim"][3] == 32000 and rows["skull, lines past the ones named"][3] > 16000 and rows["scene, more named than there are"][3] == rows["scene, more named than there are"][4],
+        check("...a drawing that follows it is as long as its music, going round as often as it takes; one that names fewer lines than there are, or more, plays as it was drawn",
+              rows["cat"][3] == 16000 and rows["pug, Trim"][3] == 32000 and all(rows[k][3] == rows[k][4] for k in ("skull, fewer named than there are", "scene, more named than there are")),
               json.dumps({k: r[3:5] for k, r in rows.items()}))
         ctx.close()
 
@@ -456,6 +457,13 @@ with sync_playwright() as pw:
         check("opened to be edited, it is as it was set, fitted to the same beats", ed.evaluate("() => musicFollow && musicFollow.near === 100 && JSON.stringify(musicFollow.marks) === '[[18,8]]'") and max(abs(x - y) for x, y in zip(ed.evaluate(LINES)["all"], full["all"])) < 3,
               json.dumps([ed.evaluate("() => musicFollow && [musicFollow.near, musicFollow.marks]"), ed.evaluate(LINES)["end"]]))
         ed.close()
+        # A DRAW-BACK on it (social/drawback.py join), the two as the site joins them.
+        from social import drawback  # noqa: E402
+        his = {"version": 2, "schemaVersion": 2, "pauseMode": "tight", "frames": [{"strokes": [{"x": 10, "y": 10, "t": 0, "size": 4, "color": "#7c5cff", "start": True}, {"x": 90, "y": 60, "t": 400, "size": 4, "color": "#7c5cff"}], "strokeGroups": [2]}]}
+        for name, both in (("joined", drawback.join(got["skribl"], his)), ("his alone", drawback.view(got["skribl"], drawback.own(got["skribl"], his), "his"))):
+            m = both["frames"][0]["music"]
+            check(f"a draw-back on it ({name}) has their song, fitted to nothing", bool(m) and bool(m.get("data")) and "follow" not in m, str(sorted(m or {})))
+        check("...and theirs is as it was", got["skribl"]["frames"][0]["music"].get("follow") is not None)
         ctx.close()
 
     # ------------------------------------------------------------------ flip

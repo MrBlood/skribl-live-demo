@@ -336,6 +336,7 @@ BATCHES = [
     # Step 3: Skribl's ears, the pick on the beat heard.
     ["verify_musicears.py"],               # measures — the loop and the beat marks read on every frame, a reload's autosave
     # The loop's own Undo and Redo, the bin's Undo, the ends' reach.
+    ["verify_follow.py"],                  # measures — a strip's blocks gliding read on every frame, a song and its drawing's clock side by side, a line held by touch
     ["verify_musicundo.py"],               # measures — a nudge 40ms into a settle's 200ms glide, the draft's store as it saves
     # A song's text and its bytes made and kept off the page (the owner: "do
     # the song speed for both editors"), and the page doing both without a worker.
