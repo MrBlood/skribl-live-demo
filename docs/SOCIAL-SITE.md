@@ -987,8 +987,9 @@ words in a line under it; on a desk it glides open under that conversation
 ("Answer Theo…"), and if that is below what the screen shows the page glides
 down to it. Answer again, Esc or Post puts it away. Posted, the box goes as
 the comment comes (on a desk in step), and the comment glows a moment in
-Activity's landing tint. On a desk the comments sit beside the drawing, under
-Share. Home's card says how many beside the plays ("3 comments", a way to
+Activity's landing tint. On a desk the comments sit beside the drawing, in
+a panel at the page's right edge on the menu's ground, the drawing in the middle
+of what is left and staying put while they are read (Dec 22). Home's card says how many beside the plays ("3 comments", a way to
 them), and at none its icon alone, named "Comment" (below).
 
 **On every drawing** (the owner's yes, Nov 12: "Comments on every drawing,

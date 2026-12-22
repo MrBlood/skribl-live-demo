@@ -3115,16 +3115,50 @@ a.post-face { text-decoration: none; }
   position: absolute; left: var(--plate-x); top: var(--plate-y);
   display: block; width: var(--plate-w); max-width: none; height: auto;
 }
+/* A DESK: THE DRAWING IN THE MIDDLE, THE TALK IN A PANEL AT THE EDGE (the
+   owner, Dec 22, of their own desk: "it looks like the canvas is pushed right
+   while the far right column is much closer to the canvas column", then "I
+   guess E on the spacing", to five ways drawn at their window's size). The
+   two columns had sat together in the middle of the page, 1100px at most,
+   with 40 between them and whatever was left outside: at 1504 wide, 120 to
+   the drawing's left, 61 to its right, 98 past the words.
+   Now the words and what people say are a panel at the page's right edge, on
+   the menu's own ground with its own edge, 340px of words with 24 either
+   side; the drawing is in the middle of all that is left, and as tall as 76%
+   of the window (780px at most; the player's own ceiling is 70% and 640). It
+   stays put while the panel is read, so you can watch and read at once. A
+   quote of words alone has the original there, as wide as it was. A tall
+   drawing's line keeps 420px, room for its buttons.
+   A PAGE WITH NOTHING TO SHOW (a post of words alone, a comment's own page)
+   is as it was: its words where they were, no panel.
+   What a page says when something fails (.say) was under all of it, and is at
+   the window's foot now, under the drawing, in the toast's place and dress. */
 @media (min-width: 900px) {
-  .post-page { grid-template-columns: minmax(0, 1fr) 340px; column-gap: 40px; align-items: start; }
-  .post-page > .post-art { grid-column: 1; grid-row: 1 / span 8; margin-top: 0; }
-  .post-page > :not(.post-art) { grid-column: 2; }
-  /* A quote of words alone: the original, small, where the drawing would be. */
-  .post-page[data-no-art] > .qt-card { grid-column: 1; grid-row: 1 / span 8; margin-top: 0; }
-  /* The comment you opened: its drawing beside every row, its band in the
-     words' column. */
-  .cm-page > .post-art { grid-row: 1 / -1; }
-  .cm-page::before { grid-column: 2; }
+  .post-page { --say-col: 2; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 40px; align-items: start; }
+  .post-page > :not(.post-art), .cm-page::before { grid-column: var(--say-col); }
+  .main:has(> .col > .post-page > :is(.post-art, .qt-card)) { padding-bottom: 0; }
+  .col:has(> .post-page > :is(.post-art, .qt-card)) { max-width: none; padding: 0; }
+  .post-page:has(> :is(.post-art, .qt-card)) {
+    --say-col: 3; --page-tall: min(76vh, 780px); --page-art: calc(100vw - 701px);
+    position: relative; isolation: isolate; box-sizing: border-box; min-height: 100vh; padding: 32px 0;
+    grid-template-columns: minmax(0, 1fr) 24px 340px 24px; grid-template-rows: repeat(12, auto) 1fr; column-gap: 0;
+  }
+  .cm-page:has(> .post-art) { grid-template-rows: repeat(8, auto) 1fr; }
+  .post-page:has(> :is(.post-art, .qt-card)) > .comments { padding-bottom: 32px; }   /* 64 under the talk, 32 under the drawing: no scrollbar for a drawing alone */
+  .post-page:has(> :is(.post-art, .qt-card))::after {
+    content: ""; position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; width: 388px;
+    background: var(--nav-bg); border-left: 1px solid transparent; box-shadow: calc(-1 * var(--edge)) 0 0 0 var(--nav-line);
+  }
+  .post-page > .post-art, .post-page[data-no-art] > .qt-card {
+    grid-column: 1; grid-row: 1 / -1; position: sticky; top: 32px; justify-self: center; margin-top: 0;
+    width: min(100% - 48px, max(420px, var(--page-tall) * var(--art-w) / var(--art-h)));
+  }
+  .post-page[data-no-art] > .qt-card { width: min(100% - 48px, 664px); }
+  .post-page > .post-art .skribl-inline.is-shaped:not(.is-immersive) { width: min(100%, var(--page-tall) * var(--skribl-ar, 1.7778)); }
+  .post-page:has(> :is(.post-art, .qt-card)) ~ .say {
+    position: sticky; z-index: 5; bottom: 28px; width: fit-content; max-width: min(460px, 100% - 436px); margin: 0 auto 28px; translate: -194px;
+    padding: 14px 18px; border-radius: 18px; background: var(--card); box-shadow: 0 0 0 var(--edge) var(--card-edge), var(--float-drop);
+  }
 }
 
 /* COMMENTS (phase 2; the comments mock, and the owner's "all yes on both",
@@ -3186,15 +3220,18 @@ a.post-face { text-decoration: none; }
    13px under the post's drawing and is never over it. --art-w and --art-h
    are the page's drawing's shape (post.html, comment.html; a page with no
    drawing of its own, the Pad's 4:3), --ar the comment's (_comments.html),
-   and 70vh and 640px are the player's own ceiling for a drawing's height
-   (inlineplayer.css, .is-shaped), which the page's drawing keeps to too. */
-.post-page { --art-w: 4; --art-h: 3; --page-art: calc(100vw - 32px); --cm-room: calc(100vw - 116px); }
+   and --page-tall the page's own ceiling for a drawing's height: the
+   player's, 70vh and 640px (inlineplayer.css, .is-shaped), or on a desk
+   beside the panel 76vh and 780px (above, where its width is said too: the
+   248px rail and the scrollbar, the 388px panel, 24 either side). */
+.post-page { --art-w: 4; --art-h: 3; --page-art: calc(100vw - 32px); --page-tall: min(70vh, 640px); --cm-room: calc(100vw - 116px); }
 @media (min-width: 900px) {
-  .post-page { --page-art: calc(min(100vw - 265px, 1100px) - 436px); --cm-room: 256px; }
+  .post-page:not(:has(> :is(.post-art, .qt-card))) { --page-art: calc(min(100vw - 265px, 1100px) - 436px); }
+  .post-page { --cm-room: 256px; }
 }
 .cm-art {
   --ar: 1.77778;
-  --cm-rest: min(var(--cm-room, 100%), calc(min(var(--page-art, 100vw) * var(--art-h, 3) / var(--art-w, 4), 70vh, 640px) * var(--ar)));
+  --cm-rest: min(var(--cm-room, 100%), calc(min(var(--page-art, 100vw) * var(--art-h, 3) / var(--art-w, 4), var(--page-tall, min(70vh, 640px))) * var(--ar)));
   margin: 8px 0 3px; max-width: 100%; width: var(--cm-rest); transition: width 0.3s;
 }
 /* Played once, the line is no longer waiting (Skribl's line_waits), and the

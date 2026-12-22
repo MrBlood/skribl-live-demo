@@ -72657,3 +72657,49 @@ can hand a viewer a list without end.
 
 NOT FLIP'S: its pages go round under a song already. `verify_wholesong` holds
 it (its `turns` part).
+
+## A post's page on a desk: the drawing in the middle, the talk in a panel at the edge (the owner's "I guess E on the spacing", Dec 22, 2:26 PM)
+
+THE OWNER, Dec 22, of a post's page on their own desk, with a picture of it: "it looks like the canvas is
+pushed right while the far right column is much closer to the canvas column. are the columns different
+widths? how are the widths calculated and the placement. I also notice on the HOME there is no right
+column and the spacing looks better. explain to me why things are the way they are." It was: the two
+columns sat together in the middle of the page, 1100px at most, 40 between them, and whatever was over
+was left outside. At their window, 1504 wide, 120 to the drawing's left, 61 to its right, 98 past the
+words. Every check looked at 1280 wide, where the page fills its room and the gaps come out even.
+
+FIVE WAYS, DRAWN AT THEIR WINDOW'S SIZE (they asked for it: "can you make an artifact and show me
+different possibilities"; https://claude.ai/artifact/UjwL4GJLifjZ7fwrSwu4pq): A the gaps made even; B one
+column, as Home; C a bigger drawing; D the comments in a panel at the edge; E both C and D, Cal's pick.
+"I guess E on the spacing".
+
+BUILT (social/static/social.css, "A DESK: THE DRAWING IN THE MIDDLE"; from 900px wide):
+- THE PANEL: 388px at the page's right edge, the menu's own ground and edge, 340 of words with 24 either
+  side, down to the window's foot. Letters lays its list the same way.
+- THE DRAWING in the middle of all that is left, the same room either side to half a pixel at every
+  width, as tall as 76% of the window (780px at most) or as wide as its room less 24 either side. At
+  their window a 4:3 drawing goes from 664 by 498 to 820 by 615 (805 by 604 beside a scrollbar), at 1920
+  by 950 to 963 by 722. No window shows any drawing smaller than it did.
+- IT STAYS PUT while the comments are read, its line with it: watch and read at once. It used to scroll
+  off the top.
+- A QUOTE of words alone has its original in the middle, as wide as it was.
+- A comment's own page with a drawing of its own is laid the same way.
+LEFT AS THEY WERE, AND THE OWNER TO BE ASKED: a post of words alone and a comment's own page have nothing
+to put in the middle; their words stand at the right with nothing beside them, as before. Cal's pick:
+down the middle, as Home. Phones and tablets on end are unchanged (473 boxes read on one page, the same).
+
+FOUND WHILE LOOKING, AND MENDED:
+- FULL SCREEN kept the page's new size at first (830 across in a 1504 window): the rule is not for the
+  drawing in full screen now (`.is-immersive`).
+- SHOWN BIGGER THAN IT WAS DRAWN, IT WENT SOFT. The in-post player painted a drawing at its own 816
+  however large it was shown; at 1920 wide that is 960 across. It paints as many dots as it is shown at
+  now, never more than the two a point it already kept to (skribl/static/inlineplayer.js adopt()).
+  Everywhere a drawing is shown larger than it was drawn is sharper for it.
+- WHAT THE PAGE SAYS WHEN SOMETHING FAILS was under everything, and the panel reaches the window's foot, so
+  it would have been out of sight. It is in the window now, under the drawing, in the toast's dress.
+- No scrollbar for nothing: 32 under a drawing, 64 under the talk.
+
+THE CHECK (verify_socialcomments 57): the gaps, the size and the whole drawing at 1280, 1504 and 1920
+wide, three shapes, light and dark; the panel's place, ground and foot; the drawing after a scroll; a
+heart whose answer never comes; full screen; the dots; the pages with nothing to show; a phone and a
+tablet.

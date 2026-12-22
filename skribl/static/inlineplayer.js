@@ -1251,8 +1251,11 @@
        * pixel is half again the memory and paint for each. One player alone
        * on the screen may name its own (attach's dpr): the first hello sits
        * on whole screen pixels and draws a whole number of pixels to each,
-       * so no engine shrinks it by an odd amount (lib/hello.js). */
-      var dpr = me.dpr || Math.min(global.devicePixelRatio || 1, 2);
+       * so no engine shrinks it by an odd amount (lib/hello.js). SHOWN
+       * BIGGER THAN IT WAS DRAWN (a post's own page on a wide desk), it is
+       * painted that much bigger, within the same two: 816 pixels spread
+       * over 963 were soft. */
+      var dpr = me.dpr || Math.min((global.devicePixelRatio || 1) * Math.max(1, Math.min(el.clientWidth / size.w, el.clientHeight / size.h)), 2);
       pixelRatio = dpr;
       canvas.width = Math.round(size.w * dpr);
       canvas.height = Math.round(size.h * dpr);
