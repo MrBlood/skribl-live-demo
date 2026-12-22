@@ -1,7 +1,7 @@
 # Next session: where the handoff is
 
 The handoff is the newest "Handoff" entry at the bottom of `DECISIONS.md`
-(as of Dec 21: "Handoff, Dec 21 evening"), and how to work is
+(as of Dec 21, near midnight: "Handoff, Dec 21 night"), and how to work is
 `WORKING-AGREEMENTS.md`. Read `docs/MISSION.md` first, then that entry, then
 `START-HERE.md`, as WORKING-AGREEMENTS' read order says.
 
@@ -12,7 +12,7 @@ it points to the entry instead.
 
 ## How to begin
 
-The first message of the session after Dec 21's evening, whole (the owner:
+The first message of the session after Dec 21's night, whole (the owner:
 "comprehensive starter chat"). For a later one, keep its shape and take its
 list from the newest handoff:
 
@@ -20,8 +20,7 @@ list from the newest handoff:
 
     READ FIRST, in this order: docs/MISSION.md, docs/VISION.md,
     WORKING-AGREEMENTS.md, then in DECISIONS.md the newest Handoff ("Handoff,
-    Dec 21 evening") and the entry above it ("Blooby at the top of
-    blooby.app"), then FUTURE.md 6ay (the order), 6bd and 6be, then
+    Dec 21 night"), then FUTURE.md 6ay (the order) and 6bf (the music), then
     START-HERE.md.
 
     THEN, before asking me anything:
@@ -29,27 +28,27 @@ list from the newest handoff:
        something runs again alone before you believe it. Fix a real one and
        tell me.
     2. Look at blooby.app from outside: strangers should see only the
-       "Coming soon." splash, and blooby.app/social/manifest.webmanifest
-       should say "start_url":"/".
+       "Coming soon." splash.
     3. Tell me in a few plain sentences what we're doing here and where we
        are.
 
-    THEN ASK ME, one at a time, your default first and why, in plain words:
-    1. How the move to the top looks on my iPhone (docs/DEVICE-CHECKLIST.md,
-       "Blooby at the top of its address"). Give me the few taps to try.
-    2. Where I bought bloobtoob.com, then walk me through forwarding it to
+    THEN ASK ME, one at a time, your default first and why, in plain words,
+    with the link beside it:
+    1. The painting for How it works
+       (https://claude.ai/artifact/4D8LZAN3tJPkBrw7BpzaGR). The bird is
+       ready to go in.
+    2. The drawing fitted to its music, with sound
+       (https://claude.ai/artifact/8xBGga19nSPLvcDHkVkDV4). Build it on my
+       yes.
+    3. Where I bought bloobtoob.com, then walk me through forwarding it to
        https://blooby.app/bloobtoob.
-    3. The two old demo pages, blooby.app/feed and blooby.app/host/, before
+    4. The two old demo pages, blooby.app/feed and blooby.app/host/, before
        the lock comes off.
-    4. The Gallery's address, /explore.
+    5. The Gallery's address, /explore.
+    6. Whether a piece opened from the Studio should save itself.
 
-    MEND WITHOUT ASKING: a drawing I'm making in the Pad over a page is lost
-    if that page goes. Nothing should be lost. Mock it first only if words
-    or buttons appear.
-
-    THEN MOCK, in this order: how fast your profile picture draws (6be, item
-    43), then watercolor's three open parts (item 22). Inviting friends (21)
-    waits for my device check.
+    Inviting friends (21) waits for my device check: give me its few taps
+    when I say I'm ready.
 
     HOW WE WORK: talk like a warm friend, plain and short, the answer first.
     Mountain Time. Read the record before you recommend a change. Mock

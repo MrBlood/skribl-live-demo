@@ -6,8 +6,8 @@ what it found, is `docs/COLOR-AUDIT.md`.
 **A snapshot, and nothing keeps it in step.** It is these stylesheets as they stood (a content stamp is
 the first eight of the file's SHA-256, the `?v=` its link carries):
 
-- `social/static/social.css`, content stamp `26b9ad50`
-- `skribl/static/styles.css`, content stamp `eadef970`
+- `social/static/social.css`, content stamp `0ef7bd8e`
+- `skribl/static/styles.css`, content stamp `96621100`
 
 `python3 harness/tools/coloraudit.py --check docs/COLOR-TOKENS.md` says in a second, with no browser,
 whether either has changed since. Making it again needs a running copy and a browser (the command is in
@@ -55,9 +55,9 @@ which properties read the token, and how often.
 | `--pic-mark-ring` | `rgb(255 255 255 / 0.5)` | `oklch(100.0% 0.000 none / 0.5)` | `rgb(255 255 255 / 0.5)` | `oklch(100.0% 0.000 none / 0.5)` | ring or shadow ×1 |
 | `--pic-mark-ink` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#ffffff` | `oklch(100.0% 0.000 none)` | icon ×1 |
 | `--draw-edge` | `#dbd5ed` | `oklch(88.6% 0.032 296)` | `#3f375e` | `oklch(36.4% 0.066 292)` | ring or shadow ×3 |
-| `--card` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#231e3b` | `oklch(25.6% 0.054 290)` | fill ×18; ring or shadow ×3; feeds `--card-edge`, `--card-edge-hc`, `--menu-card` |
+| `--card` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#231e3b` | `oklch(25.6% 0.054 290)` | fill ×19; ring or shadow ×3; feeds `--card-edge`, `--card-edge-hc`, `--menu-card` |
 | `--card-line` | `rgb(124 92 255 / 0.34)` | `oklch(59.9% 0.230 286 / 0.34)` | `rgb(167 146 255 / 0.26)` | `oklch(72.4% 0.155 291 / 0.26)` | ring or shadow ×13; feeds `--card-ring`, `--menu-card-edge`, `--menu-card-line` |
-| `--card-edge` | `#d2c8ff` | `oklch(85.9% 0.077 294)` | `#453c6e` | `oklch(39.0% 0.083 290)` | ring or shadow ×18; edge ×3; feeds `--line` |
+| `--card-edge` | `#d2c8ff` | `oklch(85.9% 0.077 294)` | `#453c6e` | `oklch(39.0% 0.083 290)` | ring or shadow ×19; edge ×3; feeds `--line` |
 | `--quote-page` | `#e8e3fb` | `oklch(92.7% 0.033 295)` | `#201b3c` | `oklch(24.7% 0.061 288)` | fill ×2 |
 | `--sheet-line` | `#ad99fd` | `oklch(74.1% 0.142 292)` | `#7155e8` | `oklch(56.1% 0.212 286)` | fill ×5 |
 | `--quote-face` | `#d9cfff` | `oklch(87.8% 0.066 295)` | `#332a58` | `oklch(32.0% 0.080 290)` | fill ×1 |
@@ -240,7 +240,7 @@ None.
 | `--brand-ink` | `#4a33c2` | `oklch(44.7% 0.209 281)` | `#9179ff` | `oklch(66.2% 0.191 288)` | text ×1 |
 | `--header-rim` | `rgb(255 255 255 / 0.9)` | `oklch(100.0% 0.000 none / 0.9)` | `rgb(0 0 0 / 0.55)` | `oklch(0.0% 0.000 none / 0.55)` | ring or shadow ×1; feeds `--glass` |
 | `--glass-fill` | `rgb(234 238 244 / 0.78)` | `oklch(94.8% 0.009 258 / 0.78)` | `rgb(23 26 34 / 0.78)` | `oklch(21.8% 0.016 269 / 0.78)` | fill ×4 |
-| `--glass-drop` | `rgb(20 24 40 / 0.14)` | `oklch(21.3% 0.032 273 / 0.14)` | `rgb(0 0 0 / 0.5)` | `oklch(0.0% 0.000 none / 0.5)` | feeds `--glass` |
+| `--glass-drop` | `rgb(20 24 40 / 0.14)` | `oklch(21.3% 0.032 273 / 0.14)` | `rgb(0 0 0 / 0.5)` | `oklch(0.0% 0.000 none / 0.5)` | feeds `--canvas-drop`, `--glass` |
 | `--menu-paper` | `#f3f0ff` | `oklch(96.2% 0.020 295)` | `#17142a` | `oklch(20.7% 0.043 288)` | fill ×23; feeds `--menu-paper-edge` |
 | `--menu-card` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#231e3b` | `oklch(25.6% 0.054 290)` | fill ×51; ring or shadow ×2; feeds `--menu-card-edge` |
 | `--menu-card-line` | `rgb(124 92 255 / 0.34)` | `oklch(59.9% 0.230 286 / 0.34)` | `rgb(167 146 255 / 0.26)` | `oklch(72.4% 0.155 291 / 0.26)` | fill ×8; ring or shadow ×2; edge ×2 |
@@ -295,6 +295,7 @@ None.
 | `--fill-drop` | `inset 0 1 0 #ffffff at 0.32`; `inset 0 -1 0 #241078 at 0.34`; `0 1 2 #3c288c at 0.36` | `inset 0 1 0 #ffffff at 0.32`; `inset 0 -1 0 #241078 at 0.34`; `0 1 2 #3c288c at 0.36` | ring or shadow ×3 |
 | `--menu-card-drop` | `0 1 0 #3c288c at 0.13` | `inset 0 1 0 #ffffff at 0.07` | ring or shadow ×14 |
 | `--chip-lift` | `0 1 0 #3c288c at 0.14`; `0 12 22 -12 #1e1450 at 0.45` | `inset 0 1 0 #ffffff at 0.08`; `0 12 22 -12 #000000 at 0.8` | ring or shadow ×15 |
+| `--canvas-drop` | `0 1 2 #141828 at 0.14` | `0 1 2 #000000 at 0.5` | ring or shadow ×1 |
 | `--card-ring` | `0 0 0 1 #d2c8ff` | `0 0 0 1 #453c6e` | ring or shadow ×35 |
 | `--paper-ring` | `0 0 0 1 #cbbeff` | `0 0 0 1 #3c3561` | ring or shadow ×8 |
 
@@ -396,9 +397,9 @@ Exact copies: 17 of the site's 71 colour tokens.
 
 | Stylesheet | Tokens | Colours written into rules | color-mix() | Gradients | Shadow lines | of them soft (blur over 2.5px) | Forced-colours blocks | More-contrast blocks |
 |---|---|---|---|---|---|---|---|---|
-| `social/static/social.css` | 129 | 13 | 16 | 9 | 95 | 0 | 7 | 1 |
-| `skribl/static/styles.css` | 169 | 216 | 41 | 21 | 168 | 30 | 3 | 1 |
-| `skribl/static/flip.css` | 8 | 31 | 1 | 0 | 30 | 3 | 0 | 0 |
+| `social/static/social.css` | 129 | 13 | 16 | 9 | 96 | 0 | 7 | 1 |
+| `skribl/static/styles.css` | 170 | 212 | 41 | 20 | 165 | 30 | 3 | 1 |
+| `skribl/static/flip.css` | 8 | 31 | 1 | 0 | 31 | 3 | 0 | 0 |
 | `skribl/static/inlineplayer.css` | 1 | 56 | 7 | 2 | 5 | 2 | 0 | 0 |
 | `skribl/static/pagemenu.css` | 20 | 1 | 4 | 0 | 5 | 0 | 0 | 0 |
 

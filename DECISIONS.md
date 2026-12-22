@@ -71682,7 +71682,7 @@ says this is a fresh one"). They stayed until now, which a reload used to clear.
 
 PAD AND FLIP: shared, but for each one's own save.
 
-THE CHECK: `verify_keepsheet` (new, 21 rows in six parts, its own server).
+THE CHECK: `verify_keepsheet` (new, 18 rows in six parts, its own server).
 SHOWN RED (`breaks.py`), sixteen of sixteen, each in the row it should be, the
 controls 12 of 12 and 5 of 5: the Pad's wrap left out; the moment forgotten;
 saved only as the page goes; its bytes never stored, and carried in the record;
@@ -71788,3 +71788,121 @@ beside its new.
 
 NOT TESTED HERE: a real iPhone. THE TELL: in Flip, a page painted on Wet paper
 with Draw on; play it: the paint is right behind the brush.
+
+## After v331 -- Handoff, Dec 21 night: nothing you make on Blooby is lost, the canvas's edge, lighter on phone data, your face's pace, a painting saved and kept up with, and the drawing fitted to its music, mocked
+
+The session (dec21d) began Dec 21 at 7:02 PM (Mountain Time) with the starter in
+docs/NEXT-SESSION.md, and ran at max effort. Not sealed since v331, and that is
+fine.
+
+MERGED, all Dec 21, Mountain Time, each live on blooby.app a minute or two after:
+- #1452, 9:14 PM. The canvas's edge: no shade inside, one tiny close shadow
+  outside ("I think you are absolutely right").
+- #1453, 9:20 PM. What is being drawn or written over a page of the site is kept
+  when that page goes, at every door ("maybe look harder?").
+- #1454, 9:55 PM. The site's own files half as heavy on phone data.
+- #1455, 9:56 PM. How fast your profile picture draws: 2, 3 or 5 seconds,
+  everybody starting at 3 ("Your picks!").
+- #1456, 10:54 PM. What is put on the Post sheet, and typed in Text, is kept with
+  the drawing.
+- #1457, 10:55 PM. A long painting is saved, as a long drawing is.
+- #1458, 11:45 PM. A Flip's painted page that draws itself has its paint right
+  behind its brush.
+- This tidy, with this handoff. No table, no migration, nothing in the install.
+
+THE RUNS, every job read:
+- THE BRANCHES: #1452 to #1455 together, 50968699483, 21 of 21. #1456 and #1457
+  together, 50976785614, 21 of 21. #1458, 50982892777, 21 of 21;
+  what came after it there (three lines, and main joined in) was run by suite here.
+- MAIN: after #1451, 50949637735, green (the job the last handoff left). After
+  #1452, 50970180557, green. After #1455, 50976428423, green. After #1456,
+  50985279732, green. The ones between were set aside by GitHub for the one that
+  came after (a run waiting its turn gives way to a newer): nothing went red. THE
+  LAST ONE, after this tidy, holds all of it: read it first, unless Cal's last
+  message says it was read.
+
+WAITING FOR THE OWNER, one at a time, in plain words, the default first (none is a
+yes until it is said):
+1. THE PAINTING FOR HOW IT WORKS (6ay 22, its last part):
+   https://claude.ai/artifact/4D8LZAN3tJPkBrw7BpzaGR. Cal's pick: the bird.
+   READY TO GO IN on the branch claude/watercolor-example: the card after
+   Brush's, the painting, its rows (`verify_helpdemos`), and the tool that paints
+   it again with a pen (`harness/tools/make_watercolor.py`). All of How it works'
+   suites were green with it. On a yes: join main, take out the two plans not
+   picked (`harness/tools/art/watercolor-*.json`), write its entry, merge on
+   green. The jellyfish or the dusk instead: `--plan watercolor-jellyfish` (or
+   `-dusk`), and the same.
+2. THE DRAWING FITTED TO ITS MUSIC (FUTURE.md 6bf, its first part):
+   https://claude.ai/artifact/8xBGga19nSPLvcDHkVkDV4, with sound. Cal's pick: all
+   three ways in one switch, Follow the music, starting on the beat.
+3. BLOOBTOOB.COM: where was it bought? Then forwarding it to
+   https://blooby.app/bloobtoob, temporary (the evening handoff has how).
+4. THE TWO DEVELOPER DEMOS, blooby.app/feed and /host/ (6bd). Default: both go
+   on to Home there, before the lock comes off.
+5. THE GALLERY'S ADDRESS, /explore (6bd). Default: leave it until the name is
+   settled.
+6. FROM "LOOK HARDER": a piece opened from the Studio saves itself as it is
+   changed, as a new drawing does (today it asks at the way out). Default: yes.
+THE MOVE ON THE OWNER'S iPHONE: their picture of Running Blooby (8:32 PM) was at
+the new address, and "the response time seems good"; the rest of its lines in
+docs/DEVICE-CHECKLIST.md are still theirs to try, with tonight's.
+
+THE ORDER AFTER THOSE (FUTURE.md 6ay): 22's example and the music, as they are
+picked; 21, friends, once the device check is done; 23.
+STILL LOST, small, and said in the record: words typed in Text over an empty
+canvas; a tune's file chosen and not used; a drawing under way signed out and
+never added, over a sign-in.
+
+THE OWNER'S WORDS THIS SESSION, in order (whole where they are filed):
+- 7:26 PM, "You are finding so many things, maybe look harder?"
+- 7:30 to 7:36 PM, the full song, the original songs, "The drawing fitting the
+  sample is key" (FUTURE.md 6bf).
+- 7:44 PM, "Is the canvas shadow too strong?"; 7:58 PM, "I like with no shadow,
+  but does a tiny bit make it look more luxe?"; 8:07 PM, "I think you are
+  absolutely right".
+- 7:48 PM, "Study the previous conversation to remember what we are doing here."
+- 8:27 PM, "It's so slow to respond.  Load times are long"; 8:32 PM, "I don't
+  have internet so it's data, but the response time seems good".
+- 8:36 PM, "Real time could be a long time.  A few choices, but longest should be
+  4 or 5 seconds right?"; 8:42 PM, "Your picks!"
+
+THE OWNER'S OWN STEPS: as the evening handoff has them (the name searched before
+friends come; GitHub's old branches; the effort variable; P1, backups, which is
+money; the first-invite variable on Render, spent). NEW, all holding nothing main
+lacks, so the owner's to delete with the rest: tonight's merged branches, and
+claude/kept-and-edge, claude/four-together, claude/two-more and
+claude/kept-too-next, which only joined others to be run together.
+
+STALENESS, CHECKED (docs/TIDY.md):
+- THE TREE: `git status` clean, one worktree, no stash, no server.
+- WHAT IS CURRENT: 6ay's marks; 6be BUILT; 6bf's first part mocked; START-HERE's
+  rows for each new file; docs/NEXT-SESSION.md pointing here.
+- CORRECTED WHERE IT WAS SAID: `verify_keepsheet` has 18 rows, not 21 (the
+  closing row counted once a part); the song idea's times.
+- docs/COLOR-TOKENS.md made again: the canvas's edge has a token of its own
+  (`--canvas-drop`), and Skribl's sheets have fewer shadows than before.
+- NOTHING LEFT BEHIND: the dead-class scan prints nothing. `verify_docs` 164/164.
+  MISSION.md at 220 quotes, WORKING-AGREEMENTS with it.
+- OUTSIDE THE TREE: this session's servers stopped, its worktrees gone, its
+  temporary databases and folders cleared; the hourly check-in deleted once the
+  owner was told.
+
+LEARNED, FOR THE NEXT SESSION:
+- THE QUICK CHECK IS READ ON EVERY PUSH. #1453's was red for an hour while Cal
+  read only the full run's jobs; it was a real rule (`verify_pagewide`).
+- "NO VALUE APART" BETWEEN TWO EMPTY PICTURES IS NO CHECK. Ask first that there is
+  something in both: the painted page's blank rest was found that way.
+- TO RUN SEVERAL PULL REQUESTS ON ONE BATTERY: join them on a branch of their own
+  and dispatch it. When they land one by one, main's tree is the one that ran
+  (`git diff` says so), and what came after is only the record.
+- A MERGE OF TWO RECORDS IS DONE BY HAND, OR BY A SCRIPT THAT TOUCHES ONLY .md.
+  Cal's script once "kept both" of a piece of code; caught before it was pushed.
+- A MOCK OF TIME HAS TO BE HEARD AND TOUCHED. The music one plays the real cat to
+  a real tune: a tune made of sums (a page of Python: a kick, a pluck, a pad, eight
+  bars, what rings past the end wrapped round to the start), so it is nobody's
+  song. The real Pad heard its beat, and was shown the fitted cat by giving each
+  point the time the fit gives it, so the drawer's own lane drew the picture.
+- READ YOUR OWN CHANGE ONCE MORE, COLD, WHILE ITS RUN RUNS. The painted page's was
+  green everywhere and held three pages' worth of steps for one; no suite asked.
+- A DRAWING'S BLOCKS ARE ALREADY IN THE MUSIC DRAWER (lib/musictimeline.js, the
+  lane): the fit needs no new picture, only their places.

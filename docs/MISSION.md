@@ -131,14 +131,16 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-217 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+220 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
 one added Dec 12 (the Studio), three Dec 13 (blooby.app only), three Dec 19
 (a drawing's words, the .bloob; tidying before a new session; a key for a
 certificate of authenticity), three Dec 20 (questions about direction:
 the sticker tray, an admin page, the order of work; section 7, 19 to 21),
-and ten Dec 21 (becoming yourself, the purpose beneath, and the
+ten Dec 21 (becoming yourself, the purpose beneath, and the
 owner's comments while Kind Kitten was found, relayed by the auditor; one
-house at blooby.app; section 1).
+house at blooby.app; section 1), and three more that evening (a full song
+with the drawing fitted to it, section 6; the canvas's edge, section 3;
+"maybe look harder?", section 5).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold. The other files are edited above their lines, so
 a `FUTURE.md:2398` or a `WORKING-AGREEMENTS.md:93` is read at the commit of
@@ -376,6 +378,7 @@ a DECISIONS.md line.
 - "Can the underline on tabs draw itself really fast instead of sliding? Same with home, gallery, you?" — Nov 14 — `DECISIONS.md:39603`
 - Of another site's comments beside Blooby's: "take a look at this comment format. does it look like it would work for what we are doing? ours looks a little sloppy?" — Nov 17 — `DECISIONS.md:45789`
 - "How hard would it be to add text to the pad?", then "Can't we have our own font" — Oct 31 — `FUTURE.md:1692`
+- Of the canvas's edge, shown now, none and lighter ("Is the canvas shadow too strong?"): "I like with no shadow, but does a tiny bit make it look more luxe?", then, to none inside and one tiny close one outside: "I think you are absolutely right" — Dec 21, evening — `DECISIONS.md:71461`
 - "Every user should have their own font, right? That they can edit?" — Nov 1 — `FUTURE.md:1724`
 
 **What these add up to**
@@ -517,6 +520,7 @@ a DECISIONS.md line.
 - "The centering script/harness should be used whenever checking buttons in the future," — (undated) — `WORKING-AGREEMENTS.md:472`
   - Then: "make the centring check take a couple minutes at most. I can visually tell when things look off if need be." — (undated; after v321) — `DECISIONS.md:16070`
   - And: "It really hasn't found too many actual problems" — (at the v322 seal) — `DECISIONS.md:16130`
+- As places where a drawing could be lost kept being found: "You are finding so many things, maybe look harder?" — Dec 21, evening — `DECISIONS.md:71366`
 - Of the v321 preflight: "taxing but effective" — (undated; WORKING-AGREEMENTS does not name the speaker, but it sits in the section that comes *from the owner, in their words where possible*) — `WORKING-AGREEMENTS.md:323`
 - After the v329 seal took half the day: "is there a way to make this more efficient?", then "yes, do 1, 2 and 4 after the seal", and "we don't need to seal so frequently." — (undated; after v329) — `DECISIONS.md:21858`
 - "finish up and take one last look at efficiency." — (undated; after v329) — `DECISIONS.md:26639`
@@ -548,6 +552,7 @@ a DECISIONS.md line.
 - "Let's call the watch, reel, shorts thing we're doing.. call it flows I think that sounds cool" — Nov 28, the night it shipped — `DECISIONS.md:56091`
 - "Maybe a ranking system that has a compatibility algorithm? If there were multiple questions and question categories we could develop a simple algorithm about that person and who they are compatible with based on their choices (over time a profile is created). Maybe edited after a certain amount of time." — Nov 29, evening — `FUTURE.md:2398`
 - Of Draw Together, getting to know someone by drawing: "File this as an idea to explore later" — Nov 29 — `FUTURE.md:2321`
+- Of songs under drawings: "Also maybe a full song?  So people can do videos with it?  Expand size of finish product to be full size song and art (and other media undefined) for a video production.", then "They will be original songs!  20 sec loop is arbitrary to save room, but full song seems cool and make drawing fit with music", and a minute later "The drawing fitting the sample is key" — Dec 21, evening — `FUTURE.md` 6bf
 - Of a friend's list of ideas for Blooby: "make a note of the good ideas" — Dec 1 — `FUTURE.md:2464`
 - Of Blooby's card as a Flip: "I think the idea brings up layers." — (undated; after v319) — `FUTURE.md:701`
 - "can we do multiple loops?" — (undated; after #353) — `FUTURE.md:727`
@@ -560,6 +565,7 @@ a DECISIONS.md line.
 - The rare thing (the performance, not the picture) could one day pay artists, as a co-op.
 - Wherever Skribl lives it should load so fast that you don't notice.
 - New ideas are written down and explored later, not built until they are mocked and chosen.
+- A song can lead: the drawing fitted to the music, and one day a video an artist could release.
 
 ---
 
