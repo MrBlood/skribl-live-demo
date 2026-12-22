@@ -1754,6 +1754,19 @@
         }
         if (typeof o.caption === 'string') { captionInput.value = o.caption; updateCharCount(); }
       },
+      // NEW TAKES THEM, as it takes the words in Text's box (the owner's
+      // iPhone, Nov 22: "If I start new, any text I typed stays in the box and
+      // says this is a fresh one"), and its Undo brings them back (typed).
+      forget: function () {
+        var o = {};
+        if (filled === null && titleInput.value) o.title = titleInput.value;
+        if (captionInput.value) o.caption = captionInput.value;
+        titleInput.value = captionInput.value = '';
+        filled = typedUnder = null;
+        typedIn = false;
+        updateCharCount();
+        return o.title || o.caption ? o : null;
+      },
       rewrap: rewrap,
       rewrapSaving: rewrapSaving,
       edit: edit,

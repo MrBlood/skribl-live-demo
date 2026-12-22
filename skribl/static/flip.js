@@ -13215,9 +13215,10 @@ function newSkriblWithUndo(preset){
   // ...and the words typed in Text's box, not yet written, as the Pad's New
   // takes them (lib/textwrite.js forget); its Undo brings them back.
   const words = window.SkriblText && window.SkriblText.forget ? window.SkriblText.forget() : '';
+  const post = postUI ? postUI.forget() : null;   // ...and the Post sheet's title and caption
   clearAllPages({ media: true });
   if(preset && preset.id!==currentSizeId() && !_db){ applyCanvasSize(preset.w, preset.h); syncCanvasSeg(); }
-  const undo = ()=>{ const ok = restoreClear(); if(words && window.SkriblText) window.SkriblText.restore(words); return ok || !!words; };
+  const undo = ()=>{ const ok = restoreClear(); if(words && window.SkriblText) window.SkriblText.restore(words); if(post) postUI.typed(post); return ok || !!words; };
   if(window.SkriblNewUndo) window.SkriblNewUndo.offer({ say: chip, undo: undo, redo: ()=>newSkriblWithUndo(preset) });
 }
 
