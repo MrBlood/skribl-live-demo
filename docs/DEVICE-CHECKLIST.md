@@ -243,6 +243,26 @@ computer too.
       keeps playing until you swipe on. A Flip the same, from its first page
       (#1431).
 
+## Follow the music (Dec 22)
+
+In the Home Screen app, sound on, a song of your own if you have one.
+
+- [ ] In the Pad, draw something for a quarter of a minute, then the music
+      drawer, add a song → under the wave, Follow the music. Turn it on → the
+      lines in the strip glide to fit the song, and the line under it says your
+      drawing lasts as long.
+- [ ] Play with my drawing → lines start on the beat, and the last one is done
+      as the music comes round. Listen for the drawing being early or late: it
+      should feel exactly on it. (A phone's own sound can run a little late;
+      say so if it does.)
+- [ ] Rest a finger on a line's block in the strip → its picture shows above
+      your finger. Drag it to a beat → it goes with you, lands on the beat, and
+      stands on a stem. − and + under it move it a little. Let go → it is
+      back with the rest.
+- [ ] Slide a finger down over the strip → the page scrolls, and no line moves.
+- [ ] Post it, open its link → it plays in time, and says so: "in time with its
+      music".
+
 ## A watercolor to watch (Dec 22)
 
 - [ ] In the Pad, ⋯, How it works, along the examples to Watercolor, after

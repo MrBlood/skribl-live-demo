@@ -71998,3 +71998,65 @@ paper, twenty lines of it at least, dried and painted over more than once, in un
 half a minute; and on the Pad and on Flip its card, after Brush's, plays, and what
 comes in is paint. Shown red as it was written: the first try looked for the water in
 a layer of its own, where a card has one canvas, and saw none.
+
+## After v331 -- Follow the music: a drawing fitted to its song (FUTURE.md 6bf, its first part; Dec 22, morning)
+
+THE OWNER, Dec 21, from 7:30 PM: "Also maybe a full song?", then "They will be
+original songs! ... make drawing fit with music", then "The drawing fitting the
+sample is key". Mocked that night with sound, How it works' cat drawn to a tune
+written for it, four ways (https://claude.ai/artifact/8xBGga19nSPLvcDHkVkDV4; what
+it taught: FUTURE.md 6bf). Dec 22, about 4:30 AM: "Music yes to your picks." So:
+ALL THREE WAYS IN ONE SWITCH, Follow the music, in the Pad's music drawer under the
+wave, starting on the beat.
+
+WHAT IT DOES. The drawing lasts exactly as long as its music. Its first line starts
+with the music, its last is done as it ends, and the picture rests on the last beat.
+Lines start on a beat, or halfway to the next when they come quickly, and a quarter
+of the way only when they must. WHAT GIVES IS THE PAUSES, NOT THE HAND: inside a line
+every point keeps its place, and no line is drawn slower than six tenths of its pace
+(one line that is the whole drawing takes all of the music). On the beat, a slider,
+goes from the hand's own timing to right on it. A line held in the strip goes where
+the finger puts it and the rest fit round it. Off, the replay is the one it was,
+point for point.
+
+WHAT THE BUILD ADDED TO THE MOCK, none of it another button to learn:
+- A HELD LINE SHOWS ITS PICTURE over the finger, that line in full on the faint
+  rest. A block is a few pixels, and on a phone the drawing is scrolled away.
+- A LINE'S OWN ROW once one is tapped or held: which it is and when, - and + (to the
+  next half beat with Snap on), and Let go. It is the exact way, and the way without
+  a finger: Choose a line, there when it has the keyboard's focus, and the arrows.
+- GOES ROUND, how many times, only for a drawing longer than its music by half of it
+  again. Left alone it is what keeps nearest the pace it was drawn at; a drawing of
+  more than a minute, about half a minute of music, as Fit plays one.
+- ONE LINE THAT SAYS SO until a line is put somewhere: "Want a line at a certain
+  moment? Drag it there, in the strip above."
+
+HOW, AND WHY IT REACHES EVERYWHERE. Every replay begins as a list of the drawing's
+points and when each plays, and the bar, the scrub, the water, a recolour's moment, a
+GIF and a video all read that list. So the fit is in ONE PLACE, where the list is
+made (`lib/holdtiming.js` `lay()`), and the points keep the times they were drawn at.
+The Pad works out where the lines go (`lib/musicfit.js`), from the drawing, the loop
+and its beat as they stand, and keeps it in the song's own settings beside its tempo
+(`follow`: how it was set, and each line's start and end). A post, a draft and a
+backup carry it with the song; a player reads the times and never loads the engine;
+an edit opens on it as it was set. The server's copy (`skribl/validation.py`
+`_follow_times`) is for the line under a post: its length, its bar's shape, and that
+it says "in time with its music" before it plays.
+THE BEATS ARE GIVEN OUT TOGETHER, not one line after another: every place is tried for
+every line in order, with room for each to be drawn, and the set that moves them least
+from an even stretch wins. Where there is no room the hand hurries a little more.
+Three thousand lines go in runs that share a place.
+
+A DRAW-BACK HAS THE SONG WITHOUT THE FIT. Theirs opens it as an overture of a few
+seconds (Nov 19), then yours; their lines' places on the song would be neither.
+
+THE WORDS: "Fit my drawing", under Length, sets the MUSIC'S length, so it is "As long
+as my drawing" now, and "As long as my flip" on Flip, one drawer.
+FLIP HAS NO CARD: its Beat turns its pages in time already. A page that draws itself
+could follow the beat after. PAD: the switch. The link page, the feed's player and
+every file: by the one list.
+
+@@RED@@
+
+NOT TESTED HERE: a real iPhone, whose sound may run a little behind its clock.
+docs/DEVICE-CHECKLIST.md, "Follow the music".

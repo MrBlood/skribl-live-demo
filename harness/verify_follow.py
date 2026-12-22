@@ -309,7 +309,7 @@ with sync_playwright() as pw:
         x, y, _ = pg.evaluate(AT, [5, None])
         touch("touchStart", x, y)
         for i in range(1, 9):
-            touch("touchMove", x + i * 0.4, y - i * 14)
+            touch("touchMove", x + i * 0.4, y + i * 14)      # the way there is room to go: up the page
             pg.wait_for_timeout(16)
         touch("touchEnd")
         pg.wait_for_timeout(500)
