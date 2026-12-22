@@ -468,9 +468,11 @@
 
 {# WATCHING (Settings; N4, the owner's "All yes, build it", Dec 19, to its
    mock), its rows' heads in the set's line: where a drawing starts, a dial
-   with its needle; sound, a speaker with two waves. #}
-{% macro speed() -%}
-{{ _svg('<path d="M4.6 17.5a8 8 0 1 1 14.8 0"/><path d="M12 14.5l4-4.5"/>') }}
+   with its needle; sound, a speaker with two waves. `fit`: the dial at a
+   sheet's one height, for a row in one (Your face's Draws in). #}
+{% macro speed(fit=false) -%}
+{{ _svg('<path d="M4.49 17.6a8.115 8.115 0 1 1 15.02 0"/><path d="M12 14.56l4.06-4.56"/>' if fit
+        else '<path d="M4.6 17.5a8 8 0 1 1 14.8 0"/><path d="M12 14.5l4-4.5"/>') }}
 {%- endmacro %}
 
 {% macro sound() -%}
