@@ -1480,11 +1480,11 @@ check("`how` (item 16): where the host has a How it works of its own, the Pad's 
 # gives one, both editors' Export sheet holds Ending, Credit first, its line saying the credit's words, and the row
 # carries them for the files (lib/exportcredit.js; what the files hold is verify_credit's); without one, and at any
 # other address, none of it; a wrong one is refused at once.
-_CR = {"label": "Example", "icon": "/static/example/icon.png", "who": "@sam"}
+_CR = {"label": "Example", "icon": "/static/example/icon.png", "who": "@sam", "name": "Sam Lee"}
 _cr_host = _brand_host(_for_host(dict(_BRAND, credit=_CR)))
 _cr_out = _brand_host(_for_host(dict(_BRAND, credit={"label": "Example", "icon": "/static/example/icon.png"})))
 _cr_row = (r'<div class="export-gif-toggle export-end" id="exportEnd" data-credit-label="([^"]*)"\s+'
-           r'data-credit-who="([^"]*)" data-credit-icon="([^"]*)">')
+           r'data-credit-who="([^"]*)" data-credit-name="([^"]*)" data-credit-icon="([^"]*)">')
 _cr_say = r'id="exportEndNote"><span data-end-says="credit">(.*?)</span>'
 _cr_got = {k: _re.findall(_cr_row, _page(_cr_host, r)[1]) for k, r in (("pad", "/skribl-pad"), ("flip", "/flip"))}
 _cr_words = {"signed in": _re.findall(_cr_say, _page(_cr_host, "/skribl-pad")[1]),
@@ -1497,16 +1497,18 @@ for _what, _ans in (("not a mapping", "Example"), ("no icon", {"label": "Example
                     ("an icon off this site", {"label": "Example", "icon": "https://x.example/i.png"}),
                     ("a label past 40", {"label": "x" * 41, "icon": "/i.png"}),
                     ("a who on two lines", {"label": "Example", "icon": "/i.png", "who": "@sam\n@eve"}),
+                    ("a name past 40", {"label": "Example", "icon": "/i.png", "who": "@sam", "name": "x" * 41}),
                     ("a key it does not take", {"label": "Example", "icon": "/i.png", "href": "/x"})):
     _code, _html = _page(_brand_host(_for_host(dict(_BRAND, credit=_ans))), "/skribl-pad")
     if _code != 500:
         _cr_refused.append(_what)
 check("`credit` (I28): where the host gives one, the Pad's and Flip's Export hold Ending with its words (\"drawn on"
-      " Example · @sam\", or \"drawn on Example\" for nobody signed in) and the row carries them for the files;"
+      " Example · @sam\", or \"drawn on Example\" for nobody signed in) and the row carries them for the files,"
+      " with the name a video's opening writes;"
       " without one, at any other address, and with no brand, none of it; not a mapping, no icon, an icon off this"
-      " site, a label past 40, a who on two lines or a key it does not take is refused",
-      _cr_got == {"pad": [("Example", "@sam", "/static/example/icon.png")],
-                  "flip": [("Example", "@sam", "/static/example/icon.png")]}
+      " site, a label or a name past 40, a who on two lines or a key it does not take is refused",
+      _cr_got == {"pad": [("Example", "@sam", "Sam Lee", "/static/example/icon.png")],
+                  "flip": [("Example", "@sam", "Sam Lee", "/static/example/icon.png")]}
       and _cr_words == {"signed in": ["Video and GIF end with <b>drawn on Example · @sam</b>, after the drawing."],
                         "signed out": ["Video and GIF end with <b>drawn on Example</b>, after the drawing."]}
       and _cr_none == {"no credit": False, "alone": False, "no brand": False} and not _cr_refused,

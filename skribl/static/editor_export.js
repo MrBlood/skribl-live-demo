@@ -99,6 +99,9 @@
   }
   function closeExport() {
     overlay.classList.remove('open');
+    // The video's page goes with the sheet, its song at once (a file being made goes on).
+    if (videoPage && videoPage.isOpen()) setTimeout(() => { if (!overlay.classList.contains('open')) videoPage.close(); }, 350);
+    if (videoPage) videoPage.hush();
     // A file waiting for Save to Photos goes with the sheet (lib/savefile.js).
     if (window.SkriblSaveFile) window.SkriblSaveFile.reset();
     // Restore focus now rather than on the 350ms timer: the sheet is already
@@ -152,14 +155,15 @@
      layer, the colour running along its line while it runs.
      AND ONE DRAWN AGAIN UNDER ITS SONG STARTS ON BARE PAPER (lib/holdtiming.js
      lay()): `wipe` takes this layer's ink off, as the screen's own is. */
-  function exportRecolor(timeline, strokeCanvas, sctx, sDot, sLine, drawBase) {
+  function exportRecolor(timeline, strokeCanvas, sctx, sDot, sLine, drawBase, unit) {
+    unit = unit || (() => window.devicePixelRatio || 1);   // the layer's dots to a unit of the drawing
     const repaint = (pts, comp) => {
       if (comp) comp.finish();
       sctx.save(); sctx.setTransform(1, 0, 0, 1, 0, 0);
       sctx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
       sctx.restore();
       drawBase();
-      const c2 = strokeCompositor(sctx, strokeCanvas);
+      const c2 = strokeCompositor(sctx, strokeCanvas, unit());
       const dot = c2 ? c2.dotFn : sDot, line = c2 ? c2.lineFn : sLine;
       let pen;   // a line's pen, from its first point (app.js penOn)
       for (let k = 0; k < pts.length; k++) {
@@ -172,8 +176,7 @@
     };
     timeline.wipe = (comp) => repaint([], comp);
     if (!timeline.rc || !window.SkriblRecolorPlay) return () => strokeCanvas;
-    const dpr = window.devicePixelRatio || 1;
-    const rc = timeline.rc = SkriblRecolorPlay.player({ canvas: strokeCanvas, overlay: false, unit: () => dpr, repaint });
+    const rc = timeline.rc = SkriblRecolorPlay.player({ canvas: strokeCanvas, overlay: false, unit, repaint });
     return (ms) => rc.compose(ms) || strokeCanvas;
   }
   // A file's layers, its paint and its ink, as much of them as show at `ms`: the
@@ -225,7 +228,8 @@
         if (ms <= totalMs) W.follow(timeline, ti, ms, true);
         else W.dryOver(timeline, (ms - totalMs) / (holdMs * 2 / 3));
       },
-      lay: (c, w, h) => { c.save(); c.setTransform(w / lg.width, 0, 0, h / lg.height, 0, 0); timeline.water.draw(c); c.restore(); }
+      // Over the whole of a w by h file, or where the video's page has put the drawing ({ k, x, y }).
+      lay: (c, w, h) => { const a = w.k ? w : { k: w / lg.width, y: 0, x: 0 }; c.save(); c.setTransform(a.k, 0, 0, w.k || h / lg.height, a.x, a.y); timeline.water.draw(c); c.restore(); }
     };
   }
 
@@ -445,8 +449,9 @@
     // fetching it. exportViaWebCodecsMp4() does the real load, on the click.
     if (!(window.Mp4Muxer || (window.SKRIBL_VENDOR && window.SKRIBL_VENDOR.mp4muxer))) return false;
     if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') return false;
-    const px = drawingPixelSize(), w = px.w & ~1, h = px.h & ~1;
-    if (!(await pickAvcCodec(w, h))) return false;
+    // At the size the video will be, near enough to choose a word (lib/videopage.js sizeOf).
+    const k = Math.min(1080 / Math.min(authoredW, authoredH), 1920 / Math.max(authoredW, authoredH));
+    if (!(await pickAvcCodec(Math.round(authoredW * k / 2) * 2, Math.round(authoredH * k / 2) * 2))) return false;
     // If the Skribl has music, MP4 needs AAC too — else the export falls back to
     // MediaRecorder, so don't promise MP4 in the label.
     const hasAudio = !!(audioEl && (audioEl._objectUrl || audioEl.src)) && (typeof musicEnabled === 'undefined' ? true : musicEnabled);
@@ -482,253 +487,40 @@
     } catch (e) { return null; }
   }
 
-  async function exportViaWebCodecsMp4() {
-    // ---- capability pre-check (NO UI side effects; false ⇒ clean fallback) ----
-    const px = drawingPixelSize();
-    const ready = await window.SkriblMp4.prepare(px.w, px.h);
-    if (!ready) return false;
-    const w = ready.w, h = ready.h;
-    const timeline = buildPlaybackTimeline();
-    if (!timeline.length) return false;
-
-    // Audio: only if the Skribl has enabled music. If it does but we can't
-    // AAC-encode, decline so the MediaRecorder fallback keeps the audio rather
-    // than us shipping a silent MP4.
-    const hasAudio = wantsMusic();
-    let audioBuf = null, useAudio = false;
-    if (hasAudio) {
-      audioBuf = await exportLoop(window.SkriblMp4.song);
-      try { useAudio = !!audioBuf && await aacSupported(audioBuf.sampleRate, audioBuf.numberOfChannels); }
-      catch (e) { useAudio = false; }
-      if (!useAudio) return false;
-    }
-
-    // ---- commit: from here we own the export UI ----
-    _exportAbort = false;
-    videoBtn.disabled = true; pngBtn.disabled = true;
-    progress.hidden = false; progressFill.style.width = '0%'; progressLabel.textContent = 'Preparing…';
-    const cleanup = () => { videoBtn.disabled = false; pngBtn.disabled = false; };
-
-    try {
-      // Offscreen frame renderer (mirrors renderFrameUpTo in the MediaRecorder path).
-      const rec = document.createElement('canvas'); rec.width = w; rec.height = h;
-      const rctx = rec.getContext('2d');
-      const strokeCanvas = document.createElement('canvas'); strokeCanvas.width = w; strokeCanvas.height = h;
-      const sctx = strokeCanvas.getContext('2d');
-      const dpr = window.devicePixelRatio || 1; sctx.scale(dpr, dpr);
-      const sDot = (x, y, c, s, er, pen) => { if (!er && penOn(sctx, pen, c, s, x, y)) return; sctx.globalCompositeOperation = er ? 'destination-out' : 'source-over'; sctx.beginPath(); sctx.arc(x, y, s / 2, 0, Math.PI * 2); sctx.fillStyle = er ? 'rgba(0,0,0,1)' : c; sctx.fill(); sctx.globalCompositeOperation = 'source-over'; };
-      const sLine = (x1, y1, x2, y2, c, s, er, pen) => { if (!er && penOn(sctx, pen, c, s, x1, y1, x2, y2)) return; sctx.globalCompositeOperation = er ? 'destination-out' : 'source-over'; sctx.beginPath(); sctx.moveTo(x1, y1); sctx.lineTo(x2, y2); sctx.strokeStyle = er ? 'rgba(0,0,0,1)' : c; sctx.lineWidth = s; sctx.lineCap = 'round'; sctx.lineJoin = 'round'; sctx.stroke(); sctx.globalCompositeOperation = 'source-over'; };
-      const comp = strokeCompositor(sctx, strokeCanvas);
-      function composite() {
-        rctx.fillStyle = bgColor || '#0d0f14'; rctx.fillRect(0, 0, w, h);
-        grainInto(rctx, 'under', w, h);
-        if (photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg.src) {
-          rctx.save(); rctx.globalAlpha = (photoOpacityVal_ != null ? photoOpacityVal_ : 1);
-          drawPhotoFitted(rctx, photoBgImg, w, h, photoFit, photoOffsetX, photoOffsetY, photoZoom);
-          rctx.restore();
-        }
-        layInk(rctx, timeline, at, () => { if (fw) fw.lay(rctx, w, h); rctx.drawImage(layerAt(at), 0, 0, w, h); });
-        grainInto(rctx, 'over', w, h);
-        exportNib(rctx, at < totalMs ? nibOf(timeline, ti) : null, dpr, dpr);
-      }
-
-      // Seed the pre-record base drawing, if any.
-      let baseImg = null, at = 0;
-      const drawBase = () => { if (baseImg) { try { sctx.drawImage(baseImg, 0, 0, w / dpr, h / dpr); } catch (e) {} } };
-      if (preRecordSnapshot) {
-        await new Promise((res) => { const im = new Image(); im.onload = () => { baseImg = im; drawBase(); res(); }; im.onerror = () => res(); im.src = preRecordSnapshot; });
-      }
-      const layerAt = exportRecolor(timeline, strokeCanvas, sctx, sDot, sLine, drawBase);
-
-      const [totalMs, holdMs] = fileEnds(timeline, 700);
-      const fw = fileWater(timeline, totalMs, holdMs);
-      // THE CREDIT AT THE END (I28; lib/exportcredit.js): after the hold, the
-      // finished drawing settles and the line comes in, the music fading out
-      // under it to the file's last sample.
-      const ending = window.SkriblCredit ? await window.SkriblCredit.ready(window.SkriblCredit.from(document)) : null;
-      const endAt = totalMs + holdMs;
-      let ti = 0, pic = null;
-      const buffer = await window.SkriblMp4.encode({
-        ready, canvas: rec, durationSec: (endAt + (ending ? window.SkriblCredit.MS : 0)) / 1000, audio: useAudio ? audioBuf : null,
-        level: ending ? (sec) => window.SkriblCredit.gain(sec * 1000 - endAt) : null,
-        once: useAudio && SkriblPostedAudio.isLong(_loopNow()),
-        drawFrame: (f, isLast) => {
-          const elapsed = f * (1000 / 30);
-          if (ending && elapsed > endAt) {
-            if (!pic) {
-              // The finished drawing, as the hold has shown it, finished.
-              if (comp) { comp.finish(); comp.present(); }
-              composite();
-              pic = document.createElement('canvas'); pic.width = w; pic.height = h;
-              pic.getContext('2d').drawImage(rec, 0, 0);
-            }
-            window.SkriblCredit.paint(rctx, w, h, elapsed - endAt, { credit: ending, picture: pic, paper: bgColor || '#0d0f14' });
-            return;
-          }
-          if (comp) { ti = replayTimelineToCanvas(timeline, ti, elapsed, comp.dotFn, comp.lineFn, comp); comp.present(); }
-          else { ti = replayTimelineToCanvas(timeline, ti, elapsed, sDot, sLine); }
-          if (isLast && comp) { comp.finish(); comp.present(); }
-          at = elapsed;
-          if (fw) fw.at(ti, elapsed);
-          composite();
-        },
-        aborted: () => _exportAbort,
-        progress: (frac, label) => { progressFill.style.width = Math.min(100, frac * 100) + '%'; if (label) progressLabel.textContent = label; },
-      });
-      if (!buffer) {
-        progress.hidden = true; cleanup(); showToast('Export cancelled', null);
-        return true;
-      }
-      const waits = handOver(new Blob([buffer], { type: 'video/mp4' }), (window.SkriblName ? window.SkriblName.exportName('mp4') : 'skribl.mp4'));
-      cleanup();
-      if (!waits) { showToast('MP4 exported', null); setTimeout(closeExport, 800); }
-      return true;
-    } catch (err) {
-      console.error('WebCodecs MP4 export failed:', err);
-      showToast('MP4 failed — using standard video', null);
-      progress.hidden = true;
-      cleanup();
-      return false;    // let the caller fall back to the MediaRecorder export
-    }
-  }
-
-  // ---- Video export ----
+  /* ---- YOUR VIDEO (the owner's "all yes", Dec 22, to the video's mock) ----
+   * Video opened its file at the tap; it opens the page the video is seen on
+   * now (lib/videopage.js), one deeper than the formats. That page, what paints
+   * it and what makes the file (editor_video.js) come at the first tap, so a
+   * first open of the Pad does not carry them. This is what they need of here. */
+  let videoPage = null;
+  const forVideo = {
+    sheet: sheet, recolor: exportRecolor, layInk: layInk, nib: exportNib, fileEnds: fileEnds, fileWater: fileWater, photo: drawPhotoFitted,
+    wantsMusic: wantsMusic, loop: exportLoop, handOver: handOver, close: closeExport, aborted: () => _exportAbort,
+    // The sheet's own progress, in the page's foot while a video is made there.
+    begin: () => { _exportAbort = false; videoBtn.disabled = pngBtn.disabled = true; document.getElementById('videoAct').appendChild(progress); progress.hidden = false; progressFill.style.width = '0%'; progressLabel.textContent = 'Preparing\u2026'; },
+    progress: (part, label) => { progressFill.style.width = Math.min(100, part * 100) + '%'; if (label) progressLabel.textContent = label; },
+    cancel: () => { _exportAbort = true; },
+    idle: () => { progress.hidden = true; }, end: () => { videoBtn.disabled = pngBtn.disabled = false; progress.hidden = true; sheet.appendChild(progress); },
+    back: () => { videoBtn.focus({ preventScroll: true }); }
+  };
   videoBtn.addEventListener('click', async () => {
     if (!strokes.length) return;
-    if (typeof MediaRecorder === 'undefined') {
-      showToast('Video export not supported on this browser', null);
-      return;
-    }
-    // Stop any live playback, and the music drawer's preview (Preview Loop or
-    // Test Seam, one preview in lib/musicdrawer.js), so live audio doesn't
-    // overlap the export.
+    // Stop any live playback, and the music drawer's preview (one preview in
+    // lib/musicdrawer.js), so live audio doesn't overlap the video's.
     stopPlayback();
     stopLoopPreview();
-
-    // Prefer a real MP4 (H.264/AAC) via WebCodecs + muxer when available. Returns
-    // false (cleanly, no UI left dangling) if unsupported or on failure, so we
-    // fall through to the MediaRecorder path below — never worse than today.
+    videoBtn.setAttribute('aria-busy', 'true');
     try {
-      const okMp4 = await exportViaWebCodecsMp4();
-      if (okMp4) return;
-    } catch (e) { /* fall through to MediaRecorder */ }
-
-    // THE WEBM (or Safari's MediaRecorder MP4) is lib/videorecord.js's
-    // recordVideo(), the one exporter Flip uses too (the v321 audit's
-    // SK-AUD-001/002/003: the two copies had drifted, and neither refused an
-    // empty recording). The Pad says only what is its own: how many frames,
-    // how to paint one -- the replay's timeline up to that frame's moment,
-    // then the finished drawing held for 0.7s -- and which loop plays under.
-    videoBtn.disabled = true; pngBtn.disabled = true;
-    progress.hidden = false;
-    progressFill.style.width = '0%';
-    progressLabel.textContent = 'Preparing…';
-    const release = () => { videoBtn.disabled = false; pngBtn.disabled = false; };
-    try {
-      const { w, h } = drawingPixelSize();
-      const rec = document.createElement('canvas');
-      rec.width = w; rec.height = h;
-      const rctx = rec.getContext('2d');
-      const fps = 30;
-      // Compressed timeline so export matches preview (capped idle gaps).
-      const timeline = buildPlaybackTimeline();
-      const [totalMs, HOLD_MS] = fileEnds(timeline, 700);
-      const want = wantsMusic();
-      const loop = want ? await exportLoop() : null;
-
-      // Offscreen canvas that accumulates strokes during export (so we don't disturb the live one)
-      const strokeCanvas = document.createElement('canvas');
-      strokeCanvas.width = w; strokeCanvas.height = h;
-      const sctx = strokeCanvas.getContext('2d');
-      const dpr = window.devicePixelRatio || 1;
-      sctx.scale(dpr, dpr);
-      function sDot(x,y,c,s,erase,pen){ if (!erase && penOn(sctx, pen, c, s, x, y)) return; sctx.globalCompositeOperation = erase?'destination-out':'source-over'; sctx.beginPath(); sctx.arc(x,y,s/2,0,Math.PI*2); sctx.fillStyle = erase?'rgba(0,0,0,1)':c; sctx.fill(); sctx.globalCompositeOperation='source-over'; }
-      function sLine(x1,y1,x2,y2,c,s,erase,pen){ if (!erase && penOn(sctx, pen, c, s, x1, y1, x2, y2)) return; sctx.globalCompositeOperation = erase?'destination-out':'source-over'; sctx.beginPath(); sctx.moveTo(x1,y1); sctx.lineTo(x2,y2); sctx.strokeStyle = erase?'rgba(0,0,0,1)':c; sctx.lineWidth=s; sctx.lineCap='round'; sctx.lineJoin='round'; sctx.stroke(); sctx.globalCompositeOperation='source-over'; }
-      function renderFrame() {
-        // Composite: bg + photo + the strokes drawn so far
-        rctx.fillStyle = bgColor || '#0d0f14';
-        rctx.fillRect(0, 0, w, h);
-        grainInto(rctx, 'under', w, h);
-        if (photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg.src) {
-          rctx.save();
-          rctx.globalAlpha = photoOpacityVal_ != null ? photoOpacityVal_ : 1;
-          drawPhotoFitted(rctx, photoBgImg, w, h, photoFit, photoOffsetX, photoOffsetY, photoZoom);
-          rctx.restore();
-        }
-        layInk(rctx, timeline, at, () => { if (fw) fw.lay(rctx, w, h); rctx.drawImage(layerAt(at), 0, 0, w, h); });
-        grainInto(rctx, 'over', w, h);
-        exportNib(rctx, at < totalMs ? nibOf(timeline, idx) : null, dpr, dpr);
-      }
-      // The pre-record base drawing, if any, goes under the strokes first.
-      let baseImg = null, at = 0;
-      const drawBase = () => { if (baseImg) sctx.drawImage(baseImg, 0, 0, w / dpr, h / dpr); };
-      if (preRecordSnapshot) {
-        await new Promise((res) => { const im = new Image(); im.onload = () => { baseImg = im; drawBase(); res(); }; im.onerror = res; im.src = preRecordSnapshot; });
-      }
-      const layerAt = exportRecolor(timeline, strokeCanvas, sctx, sDot, sLine, drawBase);
-      // Wet/dry compositor for low-opacity strokes, targeting the export stroke
-      // layer. Seeds dry from strokeCanvas (base already painted). Flag-gated.
-      const comp = strokeCompositor(sctx, strokeCanvas);
-      let idx = 0, finished = false;
-      const drawn = Math.ceil(totalMs * fps / 1000) + 1;
-      const fw = fileWater(timeline, totalMs, HOLD_MS);
-      // THE CREDIT AT THE END (I28; lib/exportcredit.js): after the hold, its
-      // frames, and the music fading out under them.
-      const ending = window.SkriblCredit ? await window.SkriblCredit.ready(window.SkriblCredit.from(document)) : null;
-      const held = drawn + Math.round(HOLD_MS * fps / 1000);
-      const endFrames = ending ? Math.round(window.SkriblCredit.MS * fps / 1000) : 0;
-      let pic = null;
-      progressLabel.textContent = 'Recording…';
-      _exportAbort = false;
-      window.SkriblVideoRecord.recordVideo({
-        canvas: rec, fps, frames: held + endFrames, music: loop, once: want && SkriblPostedAudio.isLong(_loopNow()),
-        fade: ending ? { from: held, gain: window.SkriblCredit.gain } : null,
-        draw: (k) => {
-          if (ending && k >= held) {
-            if (!pic) { pic = document.createElement('canvas'); pic.width = w; pic.height = h; pic.getContext('2d').drawImage(rec, 0, 0); }
-            window.SkriblCredit.paint(rctx, w, h, (k - held + 1) * 1000 / fps, { credit: ending, picture: pic, paper: bgColor || '#0d0f14' });
-            return;
-          }
-          if (k < drawn) {
-            at = Math.min(totalMs, k * 1000 / fps);
-            if (comp) { idx = replayTimelineToCanvas(timeline, idx, at, comp.dotFn, comp.lineFn, comp); comp.present(); }
-            else idx = replayTimelineToCanvas(timeline, idx, at, sDot, sLine);
-          } else if (!finished) {
-            at = Infinity;   // the finished drawing, held
-            finished = true;
-            if (comp) { comp.finish(); comp.present(); }
-          }
-          if (fw) fw.at(idx, k < drawn ? Math.min(totalMs, k * 1000 / fps) : totalMs + (k - drawn + 1) * 1000 / fps);
-          renderFrame();
-        },
-        progress: (f) => { progressFill.style.width = Math.min(100, f * 100) + '%'; },
-        cancelled: () => _exportAbort,
-        cancel: () => { release(); progress.hidden = true; },
-        done: (blob, ext, info) => {
-          const waits = handOver(blob, window.SkriblName ? window.SkriblName.exportName(ext) : 'skribl.' + ext);
-          progressLabel.textContent = 'Done!';
-          progressFill.style.width = '100%';
-          // Said either way: without its music is worth knowing before it is saved.
-          if (!waits || (want && (!loop || info.withoutMusic))) {
-            showToast(want && (!loop || info.withoutMusic) ? 'Video exported, without its music: this browser could not add it' : 'Video exported', null);
-          }
-          release();
-          if (!waits) setTimeout(closeExport, 800);
-        },
-        fail: (why) => {
-          release();
-          progress.hidden = true;
-          showToast(why === 'start' ? 'Video export not supported here'
-            : 'The video came out empty, so nothing was saved. Try again.', null);
-        },
-      });
-    } catch (err) {
-      // Any failure in setup must not leave the export sheet stuck with
-      // disabled buttons.
-      showToast('Video export failed', null);
-      release();
-      progress.hidden = true;
-    }
+      await Promise.all(['videopage', 'video', 'videorecord'].map((n) => skriblLoadVendor(n)));
+      if (!videoPage) videoPage = window.SkriblPadVideo(forVideo);
+    } catch (e) {
+      showToast('That didn\u2019t load. Check your connection and try again.', null);
+      return;
+    } finally { videoBtn.removeAttribute('aria-busy'); }
+    if (!overlay.classList.contains('open')) return;   // put away while it came
+    await videoPage.open();
+    const back = document.getElementById('videoBack');
+    if (back && videoPage.isOpen()) back.focus({ preventScroll: true });
   });
 
   function downloadBlob(blob, filename) {

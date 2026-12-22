@@ -512,7 +512,7 @@ with sync_playwright() as pw:
         # The encoder stood in for (this browser has no H.264): what it was asked for.
         FILM = """async () => { window.SkriblCredit = null; const M = window.SkriblMp4, was = [M.prepare, M.aacSupported, M.encode]; M.prepare = async (w, h) => ({ w: w - w % 2, h: h - h % 2 }); M.aacSupported = async () => true;
           const done = new Promise(ok => { M.encode = async (o) => { const c = o.audio && o.audio.getChannelData(0); ok({ secs: o.durationSec, once: !!o.once, len: o.audio && o.audio.length / o.audio.sampleRate, ch: o.audio && o.audio.numberOfChannels, made: !!(o.audio && o.audio instanceof AudioBuffer), first: c ? c.buffer === currentAudioBuffer.getChannelData(0).buffer : null }); return new ArrayBuffer(8); }; });
-          document.getElementById('exportVideo').click(); const r = await Promise.race([done, new Promise(r => setTimeout(() => r('late'), 12000))]); [M.prepare, M.aacSupported, M.encode] = was; return r; }"""
+          """ + browsing.MAKE_VIDEO + """; const r = await Promise.race([done, new Promise(r => setTimeout(() => r('late'), 12000))]); [M.prepare, M.aacSupported, M.encode] = was; return r; }"""
         on = pg.evaluate(FILM)
         check("a saved video is as long as the song, which plays once, both its channels, read where it is", on != "late" and abs(on["secs"] - SECS) < 0.034 and on["once"] and abs(on["len"] - SECS) < 0.001 and on["ch"] == 2 and not on["made"], json.dumps(on))
         pg.wait_for_timeout(300)
@@ -649,7 +649,7 @@ with sync_playwright() as pw:
         # A SAVED VIDEO: its own frames, the encoder stood in for.
         FRAMES = """async (at) => { window.SkriblCredit = null; const M = window.SkriblMp4, was = [M.prepare, M.aacSupported, M.encode]; M.prepare = async (w, h) => ({ w: w - w % 2, h: h - h % 2 }); M.aacSupported = async () => true;
           const done = new Promise(ok => { M.encode = async (o) => { const out = [], want = at.map(ms => Math.round(ms * 30 / 1000)), n = Math.ceil(o.durationSec * 30); for (let f = 0; f < n; f++) { o.drawFrame(f, f === n - 1); if (want.includes(f)) { const [pic, ground] = __over(o.canvas); out.push({ pic, ground }); } if (f % 300 === 0) await new Promise(r => setTimeout(r)); } ok({ n, out }); return new ArrayBuffer(8); }; });
-          document.getElementById('exportVideo').click(); const r = await Promise.race([done, new Promise(r => setTimeout(() => r('late'), 40000))]); [M.prepare, M.aacSupported, M.encode] = was; return r; }"""
+          """ + browsing.MAKE_VIDEO + """; const r = await Promise.race([done, new Promise(r => setTimeout(() => r('late'), 40000))]); [M.prepare, M.aacSupported, M.encode] = was; return r; }"""
         want = [U, turns[1] - 600, turns[1] - 200, turns[1] + 67, turns[1] + U]
         film = pg.evaluate(FRAMES, want)
         v = film["out"] if film != "late" else []

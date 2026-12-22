@@ -226,14 +226,21 @@ OFFERS = """async () => { const t = ['video/webm;codecs=vp9,opus', 'video/webm;c
 
 
 def export(pg, opener):
-    """The editor's own Export sheet, Video: the bytes it downloads. When none
-    comes, it prints what the page said instead and what it logged, and puts
-    the stalled export away so the steps after it still run."""
+    """The editor's own Export sheet, Video: the bytes it downloads. Where it is
+    seen first (the Pad since Dec 22: lib/videopage.js) it is seen here too, then
+    Make the video. When none comes, it prints what the page said instead and
+    what it logged, and puts the stalled export away so the steps after it still
+    run."""
     pg.evaluate("(id) => document.getElementById(id).click()", opener)
     pg.wait_for_selector("#exportVideo", state="visible", timeout=5000)
     try:
         with pg.expect_download(timeout=60000) as dl:
             pg.click("#exportVideo")
+            if pg.evaluate("() => !!document.getElementById('videoPage')"):
+                pg.wait_for_function("() => !document.getElementById('videoPage').hidden && !!document.getElementById('videoFoot').textContent", timeout=15000)
+                pg.wait_for_timeout(300)
+                print(f"    seen first: {pg.inner_text('#videoFoot')}, {pg.evaluate(INK, '#videoCanvas')} ink samples in its picture")
+                pg.click("#videoMake")
     except Exception as e:
         print(f"    the page says: {pg.evaluate(SAID)}")
         for line in LOGS.get(id(pg), [])[-6:] or ["nothing"]:

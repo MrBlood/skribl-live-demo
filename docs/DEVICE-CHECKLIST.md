@@ -292,6 +292,28 @@ the silent switch ON for the first step.
       from Photos.
 - [ ] In Flip, a song, Length → Whole song → its pages go round until it ends.
 
+## Your video (Dec 22)
+
+The same drawing and song as above, in the Pad on the iPhone.
+
+- [ ] ⋯, Export, Video. A page opens, "Your video", with the finished drawing and a
+      play button. Nothing is being made yet.
+- [ ] Tap the picture. It plays with its song. With the phone's silent switch ON it
+      is heard all the same.
+- [ ] While it plays, tap Tall, Wide, Square, As drawn. The frame glides each time and
+      the song goes on.
+- [ ] Tall, then two fingers on the picture, apart: the drawing grows. One finger moves
+      it. The sheet stays put (a drag down on the picture must not close it).
+- [ ] Turn on Its name at the start. The song's name and yours write themselves under
+      the drawing. Type another word: it is that word that is written.
+- [ ] Make the video. The bar fills where the button was. How long does it take? Then
+      Save to Photos, and play it there full screen: sharp, its song in time, its name,
+      the credit under the drawing at the end.
+- [ ] Once more, and tap the cross half way: it stops, and nothing is saved.
+
+- [ ] On the computer, the same → the file is 1440 by 1080 as drawn (right-click it,
+      Properties, Details).
+
 ## The jellyfish (Dec 22)
 
 - [ ] In the Pad, ⋯, How it works, along the examples to Follow the music, after

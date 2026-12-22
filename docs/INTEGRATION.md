@@ -2676,7 +2676,9 @@ Your own places, with or without a mark (places alone need no `label`):
   without. The Export sheet then has Ending, Credit or None, Credit first,
   with a line saying what the files will do. Never on a PNG. Without it there
   is no such row, and every file ends as it always has
-  (`lib/exportcredit.js`).
+  (`lib/exportcredit.js`). `"name"` beside `who` (1 to 40: "Ana") is the name
+  they go by, which a video from the Pad offers to write at its start, in
+  their hand, unless they type another (`lib/videopage.js`).
 
 Each `href` is a path on your site. In Skribl's own app (below) none of this
 counts unless you say `own_app`: its ☰, its Library and Gallery, and a

@@ -888,7 +888,7 @@ def _site_brand(app):
         if mark:
             from social.security import current_person
             me = current_person()
-            out["credit"] = {"label": app_name, "icon": mark, **({"who": "@" + me.handle} if me is not None else {})}
+            out["credit"] = {"label": app_name, "icon": mark, **({"who": "@" + me.handle, "name": (me.display_name or "").strip()[:40].strip() or None} if me is not None else {})}
         return out
 
     skribl.set_brand_resolver(brand, app=app)

@@ -18,7 +18,12 @@
    SKRIBL'S EARS COME THIS WAY TOO (Dec 22). Nothing is there to hear before a
    song is added, so a first open does not wait for them: lib/musicdrawer.js
    asks for lib/musicears.js once the page has loaded and is idle, or as a song
-   is added sooner. A whole song needed the room (verify_firstopen). #}
+   is added sooner. A whole song needed the room (verify_firstopen).
+
+   AND YOUR VIDEO (the same day): the page a video is seen on (lib/videopage.js)
+   and what paints and makes it (editor_video.js, the Pad's; lib/videorecord.js
+   where the browser makes no MP4), asked for by the first tap on Video. The
+   Pad's own exporter was in every first open before. #}
 <script nonce="{{ csp_nonce }}">
   // Content-busted URLs, resolved server-side. Presence here means the file is
   // deployed and reachable — which is exactly what the export sheet needs to
@@ -26,7 +31,10 @@
   window.SKRIBL_VENDOR = {
     gifenc: {{ skribl_asset('gifenc.min.js') | tojson }},
     mp4muxer: {{ skribl_asset('mp4-muxer.min.js') | tojson }},
-    ears: {{ skribl_asset('lib/musicears.js') | tojson }}
+    ears: {{ skribl_asset('lib/musicears.js') | tojson }},
+    videopage: {{ skribl_asset('lib/videopage.js') | tojson }},
+    video: {{ skribl_asset('editor_video.js') | tojson }},
+    videorecord: {{ skribl_asset('lib/videorecord.js') | tojson }}
   };
 
   // Load a vendored library once, on demand. Repeat calls share the in-flight

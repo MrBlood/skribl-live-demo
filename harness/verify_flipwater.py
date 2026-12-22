@@ -58,6 +58,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from assertions import make_check  # noqa: E402
+import browsing  # noqa: E402
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 results = []
@@ -472,7 +473,7 @@ with sync_playwright() as pw:
     # ------------------------------------------------------------------ files
     if part("files"):
         print("\nFILES — every frame each export makes")
-        STANDS = """async () => { await skriblLoadVendor('gifenc'); """ + BLUE + """
+        STANDS = """async () => { await skriblLoadVendor('gifenc'); if (!window.SkriblVideoRecord) await skriblLoadVendor('videorecord'); """ + BLUE + """
           // each frame as the encoder is handed it: its paint (blue) and its pixels in a number (H)
           window.__gif = []; window.__gifH = []; const real = window.gifenc, q = real.quantize;
           window.gifenc = Object.assign({}, real, { quantize: (d, n, o) => { window.__gif.push(window.__blue(d)); window.__gifH.push(window.__hash(d)); return q(d, n, o); } });
@@ -503,8 +504,9 @@ with sync_playwright() as pw:
           for (let g = 0; g < 1e5 && !tr.reach(strokes.length); g++); for (let g = 0; g < 1e5 && !tr.end(); g++);
           const o = document.createElement('canvas'); o.width = wh[0]; o.height = wh[1]; const x = o.getContext('2d'); x.fillStyle = bgColor; x.fillRect(0, 0, o.width, o.height);
           x.save(); x.setTransform(o.width / lg.width, 0, 0, o.height / lg.height, 0, 0); tr.draw(x); x.restore(); return window.__cvHash(o); }"""
-        sizes = pg.evaluate("""() => { const px = drawingPixelSize(), lw = px.w / px.dpr, lh = px.h / px.dpr, sc = Math.min(1, 480 / Math.max(lw, lh));
-          return { gif: [Math.max(2, Math.round(lw * sc)), Math.max(2, Math.round(lh * sc))], mp4: [px.w & ~1, px.h & ~1], webm: [px.w, px.h] }; }""")
+        # (a video is 1080 the short way, whatever the screen: lib/videopage.js sizeOf)
+        sizes = pg.evaluate("""async () => { await skriblLoadVendor('videopage'); const px = drawingPixelSize(), lw = px.w / px.dpr, lh = px.h / px.dpr, sc = Math.min(1, 480 / Math.max(lw, lh)), v = SkriblVideo.sizeOf('drawn', lw, lh);
+          return { gif: [Math.max(2, Math.round(lw * sc)), Math.max(2, Math.round(lh * sc))], mp4: v, webm: v }; }""")
         ends = {k: pg.evaluate(END, v) for k, v in sizes.items()}
         rest = pg.evaluate("""() => { const lg = getCanvasLogicalSize(), px = drawingPixelSize(), o = document.createElement('canvas'); o.width = px.w; o.height = px.h;
           const x = o.getContext('2d'); x.fillStyle = bgColor; x.fillRect(0, 0, o.width, o.height); padWaterPicture(x, o.width, o.height, 0); return window.__cvBlue(o); }""")
@@ -515,21 +517,23 @@ with sync_playwright() as pw:
             pg.wait_for_timeout(100)
         gif = pg.evaluate("() => window.__gif")
         gifH = pg.evaluate("() => window.__gifH")
-        pg.evaluate("() => document.getElementById('exportVideo').click()")
-        for _ in range(150):
+        pg.evaluate("() => { " + browsing.MAKE_VIDEO + "; }")   # seen first, then made
+        for _ in range(300):
             pg.wait_for_timeout(100)
             if pg.evaluate("() => window.__mp4.length > 0 && !document.getElementById('exportVideo').disabled"):
                 break
         mp4 = pg.evaluate("() => window.__mp4")
         mp4H = pg.evaluate("() => window.__mp4H")
         pg.evaluate("() => { window.SkriblMp4.prepare = async () => null; }")   # no MP4 here: the click comes to the WebM
-        pg.evaluate("() => document.getElementById('exportVideo').click()")
-        for _ in range(150):
+        pg.wait_for_timeout(1300)   # the sheet goes once the first is saved
+        pg.evaluate("() => { " + browsing.MAKE_VIDEO + "; }")
+        for _ in range(300):
             pg.wait_for_timeout(100)
             if pg.evaluate("() => window.__webm.length > 0 && !document.getElementById('exportVideo').disabled"):
                 break
         webm = pg.evaluate("() => window.__webm")
         webmH = pg.evaluate("() => window.__webmH")
+        pg.wait_for_timeout(1300)
         with pg.expect_download(timeout=20000) as dl:
             pg.evaluate("() => document.getElementById('exportPng').click()")
         png = Path(dl.value.path()).read_bytes()
@@ -546,9 +550,9 @@ with sync_playwright() as pw:
         check("the Pad's MP4 and WebM: the same, frame by frame, each ending on the drawing dried at its own size (pixel for pixel)",
               grows(mp4) and grows(webm) and mp4H[-1] == ends["mp4"] and webmH[-1] == ends["webm"],
               f"{mp4[:2]}..{mp4[-2:]} last {mp4H[-1:]} end {ends['mp4']}; {webm[:2]}..{webm[-2:]} last {webmH[-1:]} end {ends['webm']}")
-        hold = webmH[-21:]
+        hold = webmH[pg.evaluate("() => { const t = buildPlaybackTimeline(); return Math.ceil(t[t.length - 1].playT * 30 / 1000); }"):]   # every frame after its last line is done
         check("...and the paint dries over the hold, not at once: the WebM's hold shows it wet, part way and dry (three or more pictures)",
-              len(set(hold)) >= 3 and hold[-1] == ends["webm"], f"{len(set(hold))} different in its last 21 frames")
+              len(set(hold)) >= 3 and hold[-1] == ends["webm"], f"{len(set(hold))} different in its last {len(hold)} frames")
         check("the Pad's PNG carries the paint, as the drawing rests", pngBlue == rest, f"{pngBlue} rest {rest}")
         pctx.close()
         # Flip

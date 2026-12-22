@@ -11,7 +11,7 @@ the colour actually under it, so a new paper could pass both while a line on
 it did not. This suite does, on Pad and Flip, light and dark, a phone and a
 desk, for each surface a person can open:
 
-  the menu (main, New, Settings), Your drafts, Export, Report a problem,
+  the menu (main, New, Settings), Your drafts, Export, Your video, Report a problem,
   Post, How it works (Ask's home, its answers, an answer; lib/ask.js), the
   little book and Draw along (lib/book.js, lib/drawalong.js), Tune (and
   Flip's with Beat as the speed, its round's choices open), the shape picker, Text's drawer (and its Speed), the dock's drawers, a button's card, a Show me step and the
@@ -105,7 +105,7 @@ FLIP_ONLY = SHELF + ("Tune, with Beat",)                          # nor pages to
 DESK_ONLY = ("A loop",)   # Flip's page bar is a desk's: a touch phone's compact layout has none
 PAPER = ("the menu", "New", "Settings", "Your drafts", "Export", "Report a problem", "Post",
          "Post, posted", "Post, the reason", "Ask", "Ask, its answers", "Ask, an answer", "The little book",
-         "Your drafts, three saved")
+         "Your drafts, three saved", "Your video")
 # The sheets whose lists of choices are one card (the owner's "B, equal
 # lines", Nov 14), read by ONE CARD below.
 ONECARD = ("the menu", "Export", "Your drafts, three saved", "Ask")
@@ -669,6 +669,15 @@ def surfaces(name, ids, q, canvas, btn):
             q.wait_for_timeout(wait)
         return f
 
+    # The Pad's, one page deeper than Export's formats (lib/videopage.js), its name on so its two boxes are there, and still.
+    def video():
+        via(ids["export"])()
+        q.click("#exportVideo")
+        q.wait_for_function("() => !document.getElementById('videoPage').hidden && !!document.getElementById('videoFoot').textContent", timeout=15000)
+        q.click("#videoName"); q.wait_for_timeout(700)
+        q.evaluate("() => { if (document.getElementById('videoPage').classList.contains('is-playing')) document.getElementById('videoCanvas').dispatchEvent(new KeyboardEvent('keydown', { key: ' ' })); }")
+        q.wait_for_timeout(400)
+
     def post():
         bx = q.locator(canvas).bounding_box()
         cx, cy = bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2
@@ -1012,6 +1021,7 @@ def surfaces(name, ids, q, canvas, btn):
                ("Name every button", names, ".lc-tags"),
                ("Your drafts, a row's menu", drafts_menu, "#savedDraftsSheet"),
                ("Your drafts, three saved", drafts_saved, "#savedDraftsSheet"))
+            + ((("Your video", video, "#exportSheet"),) if name == "Pad" else ())
             + (("How it works, its tips", tips, "#helpDrawer .help-drawer-inner"),)
             + ((("A loop", a_loop, "#pagebar"), ("Playing", playing, "#flipSpeeds"),
                 ("Moving the artwork", moving, "#movebar")) if name == "Flip" else ()))

@@ -87,7 +87,9 @@ and, any of them with or without the five above, the host's own places:
                    Flip (I28): `label` (1 to 40, the name it was drawn on:
                    "drawn on <label>"), `icon` (a path on this site to a
                    square picture, beside the words) and, for somebody signed
-                   in, `who` (1 to 40, how the host names them: "@ana"). The
+                   in, `who` (1 to 40, how the host names them: "@ana") and
+                   `name` (1 to 40, the name they go by, "Ana": what a video's
+                   opening writes for them unless they type another). The
                    Export sheet then offers Ending, Credit or None, Credit
                    first, and the files end with it (lib/exportcredit.js); a
                    PNG never. Without it there is no such row, and every file
@@ -249,16 +251,16 @@ def _place(key, got):
 
 def _credit(got):
     """The host's credit for the end of a file (`credit`), checked: its label
-    and icon, and whom it names when somebody is signed in."""
+    and icon, and whom it names, and by what name, when somebody is signed in."""
     if not isinstance(got, Mapping):
         raise TypeError(f"brand resolver: `credit` is a mapping of label, icon and who, not {type(got).__name__}")
-    if not {"label", "icon"} <= set(got) or set(got) - {"label", "icon", "who"}:
-        raise ValueError("brand resolver: `credit` takes `label` and `icon`, and `who` for somebody signed in; "
+    if not {"label", "icon"} <= set(got) or set(got) - {"label", "icon", "who", "name"}:
+        raise ValueError("brand resolver: `credit` takes `label` and `icon`, and `who` and `name` for somebody signed in; "
                          f"got {sorted(got)}")
-    out = {"label": None, "icon": _path(got["icon"], "credit icon"), "who": None}
-    for name in ("label", "who"):
+    out = {"label": None, "icon": _path(got["icon"], "credit icon"), "who": None, "name": None}
+    for name in ("label", "who", "name"):
         v = got.get(name)
-        if name == "who" and v is None:
+        if name != "label" and v is None:
             continue
         if (not isinstance(v, str) or not 1 <= len(v.strip()) <= 40
                 or any(ord(c) < 32 or ord(c) == 127 for c in v)):
