@@ -205,7 +205,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(3100)   # restore at boot (v294) + IDB get + DataTransfer re-add + image decode
     photo = pg.evaluate("() => { const img = document.getElementById('photoBgImg');"
                         " return img ? { shown: img.style.display !== 'none',"
-                        " hasSrc: !!img.src && img.src.length > 40, name: img._fileName || null } : null; }")
+                        " hasSrc: /^(blob|data):/.test(img.src || ''), name: img._fileName || null } : null; }")
     check("after restore, the photo is BACK — bytes, not a re-add card",
           bool(photo and photo["shown"] and photo["hasSrc"] and photo["name"] == "pin.png"),
           str(photo))

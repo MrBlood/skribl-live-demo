@@ -8,7 +8,9 @@
  * 1. OPENING OFFLINE. Registers Skribl's service worker (the /sw.js route,
  *    skribl/templates/skribl/sw.js), which keeps the last copy of each editor
  *    page and the files it loaded, and answers from them only when the network
- *    fails. On an iPhone the Home Screen copy keeps its own storage, apart from
+ *    fails. Where the folder it is served from is a host's whole site, it is
+ *    registered once for each of Skribl's own pages there instead, so no page
+ *    of the host's ever wakes it (routes.py worker_scopes). On an iPhone the Home Screen copy keeps its own storage, apart from
  *    Safari's, so a worker registered in a Safari tab would never reach it
  *    anyway; and a worker answers requests before the page's own interception
  *    sees them, which is what turned red every suite that blocks or fakes a
@@ -53,11 +55,13 @@
 
   // 1. Opening offline.
   var swUrl = me.getAttribute('data-sw');
-  var scope = me.getAttribute('data-scope');
+  var scopes = (me.getAttribute('data-scope') || '').split(' ').filter(Boolean);
   function register() {
-    if (!nav.serviceWorker || !swUrl || !scope) return;
-    nav.serviceWorker.register(swUrl, { scope: scope }).catch(function () {
-      /* Never load-bearing: without it the page works exactly as before. */
+    if (!nav.serviceWorker || !swUrl) return;
+    scopes.forEach(function (scope) {
+      nav.serviceWorker.register(swUrl, { scope: scope }).catch(function () {
+        /* Never load-bearing: without it the page works exactly as before. */
+      });
     });
   }
 

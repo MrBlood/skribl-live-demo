@@ -2235,7 +2235,7 @@ with sync_playwright() as sp:
           _stored == "ok",
           f"{_stored} — without it the page below is a bare editor and the "
           f"assertion would pass for the wrong reason")
-    _hp.goto(BASE + "/#skribl=" + _pid, wait_until="load")
+    _hp.goto(BASE + "/skribl-pad#skribl=" + _pid, wait_until="load")
     _hp.reload(wait_until="load")      # a hash-only navigation re-runs nothing
     _hp.wait_for_timeout(1800)
     _hash = _hp.evaluate("""

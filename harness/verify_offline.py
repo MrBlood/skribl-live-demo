@@ -136,8 +136,12 @@ try:
         pg.wait_for_function(BOOTED, timeout=10000)
         scope = pg.evaluate("""() => Promise.race([navigator.serviceWorker.ready.then(r => r.scope),
             new Promise(res => setTimeout(() => res(null), 8000))])""")
-        check("opened as the Home Screen app, the Pad registers the worker, scoped to the mount point",
-              scope == BASE + "/", repr(scope))
+        SCOPES = """() => navigator.serviceWorker.getRegistrations().then(r => r.map(x => new URL(x.scope).pathname).sort())"""
+        behind = pg.evaluate(SCOPES)
+        check("opened as the Home Screen app, the Pad registers the worker behind each page it answers for, the Pad, Flip"
+              " and the Library, and behind nothing else: the folder it is served from is Blooby's whole site, and a"
+              " worker there would be woken by every page of it",
+              scope == BASE + "/skribl-pad" and behind == ["/flip", "/library", "/skribl-pad"], f"{scope!r} {behind}")
         seen = []
         for _ in range(3):
             pg.goto(BASE + "/skribl-pad", wait_until="load")
@@ -206,9 +210,9 @@ try:
               pg.evaluate(NONCE) not in (last, None))
         check("no page errors", not errs, "; ".join(errs[:2]))
 
-        # THE TOP WAS THE PAD'S UNTIL DEC 21, and the worker from then kept the last page opened there, as it keeps
-        # the Pad's. It is Blooby's Home now: somebody's own feed. The worker that takes over lets such a copy go,
-        # and keeps none of its own, though the top is in its folder and it stands behind every page there.
+        # THE TOP WAS THE PAD'S UNTIL DEC 21, and the worker from then stood behind the whole address and kept the last
+        # page opened there, as it keeps the Pad's. It is Blooby's Home now: somebody's own feed. The worker that
+        # takes over lets such a copy go, and its place behind everything with it.
         print("\nTHE TOP — Blooby's Home is nobody's to keep")
         tctx = b.new_context(viewport={"width": 390, "height": 844})
         tctx.add_init_script("Object.defineProperty(navigator, 'standalone', { get: () => true });")
@@ -216,19 +220,31 @@ try:
         hp.goto(BASE + "/healthz")
         hp.evaluate("""async () => { const c = await caches.open('skribl-pages-v1');
             for (const p of ['/', '/skribl-pad']) await c.put(p, new Response('<p>kept before</p>')); }""")
-        hp.goto(BASE + "/flip", wait_until="load")
-        hp.evaluate("() => navigator.serviceWorker.ready.then(r => new Promise(res => { const w = r.active;"
-                    " if (w.state === 'activated') res(); else w.addEventListener('statechange', () => w.state === 'activated' && res()); }))")
         KEPT = """async () => (await (await caches.open('skribl-pages-v1')).keys()).map(r => new URL(r.url).pathname).sort()"""
-        let_go = hp.evaluate(KEPT)
-        hp.goto(BASE + "/", wait_until="load")
-        behind = hp.evaluate("() => !!navigator.serviceWorker.controller")
-        hp.wait_for_timeout(600)          # a copy is stored after the page is handed over
-        after = hp.evaluate(KEPT)
+        # Where the one before stood: the browser finds the new worker there, as it does on any page of the address.
+        hp.evaluate("() => navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(() => null)")
+        for _ in range(60):
+            left_, let_go = hp.evaluate(SCOPES), hp.evaluate(KEPT)
+            if "/" not in left_ and "/" not in let_go:
+                break
+            hp.wait_for_timeout(100)
         check("a copy of the top kept by the worker before is let go as the new one takes over, and the Pad's is not",
               "/" not in let_go and "/skribl-pad" in let_go, str(let_go))
-        check("...and Home, opened with the worker behind it, is not kept", behind and "/" not in after,
-              f"controlled {behind}; kept {after}")
+        check("...and it takes itself away from behind the whole address, where it is no longer asked to stand",
+              "/" not in left_, str(left_))
+        hp.goto(BASE + "/flip", wait_until="load")
+        for _ in range(60):
+            now_ = hp.evaluate(SCOPES)
+            if len(now_) == 3:
+                break
+            hp.wait_for_timeout(100)
+        hp.goto(BASE + "/", wait_until="load")
+        stands = hp.evaluate("() => !!navigator.serviceWorker.controller")
+        hp.wait_for_timeout(600)          # a copy is stored after the page is handed over
+        after = hp.evaluate(KEPT)
+        check("...so Home has no worker behind it, once the Pad and Flip have been opened in the app, and no copy of it is kept",
+              now_ == ["/flip", "/library", "/skribl-pad"] and stands is False and "/" not in after,
+              f"standing behind {now_}; behind Home {stands}; kept {after}")
         tctx.close()
 
         print("\nSTAYING CURRENT — the build, the menu's Reload, the pill, the pull")

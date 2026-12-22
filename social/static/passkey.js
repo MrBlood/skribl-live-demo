@@ -18,7 +18,7 @@
  * A join form's fields are checked as each is left, the message clears as
  * soon as the field changes, and the server has the last word.
  *
- * A LINK'S CODE IS AFTER THE # (/social/join#code, /social/recover#code), so
+ * A LINK'S CODE IS AFTER THE # (/join#code, /recover#code), so
  * it reaches no server log. A link page ([data-link]) reads it, posts it to
  * the page's check address, and then either fades its form in (a recovery
  * link names whose account it is for) or shows the kind "doesn't work

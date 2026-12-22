@@ -644,6 +644,19 @@ def register_routes(bp, *, index_route=False):
         resp.mimetype = "application/manifest+json"
         return resp
 
+    def worker_scopes():
+        """WHAT SKRIBL'S SERVICE WORKER STANDS BEHIND (lib/offline.js asks for
+        each, sw.js knows them): the folder Skribl is mounted in, where that
+        folder is Skribl's own. Mounted at the root of a host with a homepage
+        (index_route False, no folder), the folder is the host's whole site,
+        and a worker behind every page of it would be woken by each one for
+        nothing; there it stands behind its own pages alone, a scope each."""
+        folder = url_for(".skribl_sw")[:-len("sw.js")]
+        if index_route or bp.url_prefix:
+            return [folder]
+        return [url_for(".skribl_editor"), url_for(".skribl_flip"), url_for(".skribl_library")]
+    bp.skribl_worker_scopes = worker_scopes
+
     @bp.get("/sw.js")
     def skribl_sw():
         """The service worker that opens the editors with no signal (network first, always)."""
@@ -661,7 +674,7 @@ def register_routes(bp, *, index_route=False):
         # The folder every asset_url points into: url_for of a one-character
         # name, less the name.
         static_prefix = url_for(".static", filename="_")[:-1]
-        resp = make_response(render_template("skribl/sw.js", pages=pages,
+        resp = make_response(render_template("skribl/sw.js", pages=pages, scopes=worker_scopes(),
                                              static_prefix=static_prefix))
         resp.mimetype = "text/javascript"
         resp.headers["Cache-Control"] = "no-cache"

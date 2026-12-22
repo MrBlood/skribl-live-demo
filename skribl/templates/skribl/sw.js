@@ -33,6 +33,8 @@
 'use strict';
 
 var PAGES = {{ pages | tojson }};
+/* What it is asked to stand behind now (routes.py worker_scopes). */
+var SCOPES = {{ scopes | tojson }};
 var STATIC = {{ static_prefix | tojson }};
 var PAGE_CACHE = 'skribl-pages-v1';
 var FILE_CACHE = 'skribl-files-v1';
@@ -42,7 +44,10 @@ self.addEventListener('install', function () { self.skipWaiting(); });
    before this one, and any page kept that is no longer one of PAGES. The top
    of an address was the Pad's where Skribl stood alone; a host that later puts
    its own homepage there has somebody's own page under that address, and the
-   worker from before had kept a copy of it. */
+   worker from before had kept a copy of it. AND ITS PLACE, where that is no
+   longer one it is asked to stand in: the one from before stood behind the
+   whole address, and now takes itself away, the pages it answers for having
+   one each (lib/offline.js, as each is next opened). */
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
     return Promise.all(keys.filter(function (k) {
@@ -55,6 +60,8 @@ self.addEventListener('activate', function (e) {
       return Promise.all(reqs.filter(function (r) { return !isPage(new URL(r.url)); })
         .map(function (r) { return c.delete(r); }));
     });
+  }).then(function () {
+    if (SCOPES.indexOf(new URL(self.registration.scope).pathname) < 0) return self.registration.unregister();
   }));
 });
 

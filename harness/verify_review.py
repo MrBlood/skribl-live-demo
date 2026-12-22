@@ -1082,7 +1082,7 @@ with sync_playwright() as p7:
         inp.dispatchEvent(new Event('change'));
         await new Promise(r => setTimeout(r, 1500));
         const img = document.getElementById('photoBgImg');
-        return { applied: !!(img && img.src && img.src.length > 30 && !img.hidden),
+        return { applied: !!(img && /^(blob|data):/.test(img.src || '') && !img.hidden),
                  toast: (document.getElementById('toast')||{}).textContent || '' }; }""", _PNG_B64)
     check("a bad file selected through the picker is NOT applied to the canvas",
           applied["applied"] is False, str(applied))
@@ -1134,7 +1134,7 @@ with sync_playwright() as p9:
         window.__gate['a.png'](null);
         await new Promise(r => setTimeout(r, 600));
         const afterA = (document.getElementById('photoBgImg')||{}).src || '';
-        return { bApplied: afterB.length > 30, stable: afterB === afterA }; }""")
+        return { bApplied: /^(blob|data):/.test(afterB), stable: afterB === afterA }; }""")
     check("the newer selection is applied", race["bApplied"], str(race))
     check("a slower older decode does NOT overwrite it", race["stable"], str(race))
 
@@ -1154,8 +1154,10 @@ with sync_playwright() as p9:
         window.__gate['a.png'](null);
         await new Promise(r => setTimeout(r, 700));
         const img = document.getElementById('photoBgImg');
-        return !(img && img.src && img.src.length > 30); }""")
-    check("clicking the REAL Remove control invalidates a pending decode", removal is True)
+        return { photo: /^(blob|data):/.test(img ? img.src || '' : ''), src: (img && img.src || '').slice(0, 60) }; }""")
+    # A PHOTO IS A blob: OR data: ADDRESS, never "a long one": an <img> emptied (src = '') says the PAGE'S own address,
+    # and /skribl-pad's was over the 30 letters this asked for, so the photo gone read as the photo still there.
+    check("clicking the REAL Remove control invalidates a pending decode", removal["photo"] is False, str(removal))
 
     print("\nR9#3 — all four real inputs, driven end to end")
     def drive(page, input_id, fname, mime, bad=True):
@@ -1171,13 +1173,13 @@ with sync_playwright() as p9:
     pad9.reload(); pad9.wait_for_timeout(900)
     pad9.evaluate("(b) => { window.__realpng = Uint8Array.from(atob(b), c => c.charCodeAt(0)); }", _PNG)
     drive(pad9, "photoInput", "bad.png", "image/png")
-    st = pad9.evaluate("""() => ({ applied: !!((document.getElementById('photoBgImg')||{}).src||'').match(/.{30,}/),
+    st = pad9.evaluate("""() => ({ applied: /^(blob|data):/.test((document.getElementById('photoBgImg')||{}).src||''),
                                    toast: (document.getElementById('toast')||{}).textContent || '' })""")
     check("Pad photoInput: malformed rejected and nothing retained", st["applied"] is False, str(st)[:80])
     check("Pad photoInput: user told why", "could not be opened" in st["toast"], st["toast"][:50])
     drive(pad9, "photoInput", "ok.png", "image/png", bad=False)
     check("Pad photoInput: a valid image IS accepted",
-          pad9.evaluate("() => (((document.getElementById('photoBgImg')||{}).src)||'').length > 30"))
+          pad9.evaluate("() => /^(blob|data):/.test((document.getElementById('photoBgImg')||{}).src || '')"))
     # failed replacement must leave the good one alone
     good = pad9.evaluate("() => (document.getElementById('photoBgImg')||{}).src")
     drive(pad9, "photoInput", "bad2.png", "image/png")

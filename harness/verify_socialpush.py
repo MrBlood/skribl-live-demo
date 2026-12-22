@@ -43,9 +43,9 @@ own keys, as a browser would open it, and its signature checked.
   8. THE SERVICE WORKER: a push delivered to the real push-sw.js shows the
      nudge (its title, words, tag and link), and only the site's own link; a
      tap moves a window of the site's that is open, never the Pad's; and a
-     device turned on where Skribl's own worker holds the top is still kept
-     under the site's own (both since the pages went to the top, Dec 21, out
-     of the worker's folder).
+     device turned on beside Skribl's own worker is kept under the site's
+     (both since the pages went to the top, Dec 21, out of the worker's
+     folder).
   9. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 Not tested here: a real push service (Apple's, Google's) and a real phone; the
@@ -1364,13 +1364,13 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
 
             # TURN ON, WITH SKRIBL'S OWN WORKER THERE (the Pad opened in the Home Screen app keeps itself for a day
-            # with no signal: lib/offline.js): its folder is the top, so it is the worker of every page of the
-            # site's, and it knows nothing of nudges. This device's are the site's own worker's.
+            # with no signal: lib/offline.js). It knows nothing of nudges, so this device's are the site's own
+            # worker's; and no page of the site's has a worker behind it, its own or Skribl's.
             db_write("delete from social_push_subscriptions where endpoint = ?", (ep_i,))
-            ctx, pg = browser_as(b, ivy, "phone", "light", init=[stub], grant=True)
-            go(pg, "/activity", wait=300)
-            pg.evaluate("""async () => { await navigator.serviceWorker.register('/sw.js', { scope: '/' });
-              await navigator.serviceWorker.ready; }""")
+            ctx, pg = browser_as(b, ivy, "phone", "light", grant=True, init=[
+                stub, "Object.defineProperty(navigator, 'standalone', { get: () => true });"])
+            pg.goto(BASE + "/skribl-pad")
+            pg.wait_for_function("() => navigator.serviceWorker.getRegistrations().then(r => r.length === 3)", timeout=15000)
             go(pg, "/activity", wait=900)
             pg.click("[data-push-on]")
             try:
@@ -1378,14 +1378,16 @@ with sync_playwright() as p:
             except Exception:
                 pass
             on_ = pg.evaluate("""async () => { const mine = await navigator.serviceWorker.getRegistration('/social/');
-              const top = await navigator.serviceWorker.getRegistration('/');
+              const all = await navigator.serviceWorker.getRegistrations();
               return { asks: window.__subscribed || 0, mine: !!mine && window.__subscribedOn === mine.pushManager,
-                       skribls: !!top && window.__subscribedOn === top.pushManager, top: top && new URL(top.scope).pathname,
-                       mineAt: mine && new URL(mine.scope).pathname,
+                       mineAt: mine && new URL(mine.scope).pathname, all: all.map(r => new URL(r.scope).pathname).sort(),
+                       behind: !!navigator.serviceWorker.controller,
                        gone: document.querySelector('[data-push-ask]').hidden }; }""")
-            check("turned on where Skribl's own worker already holds the top (the Pad in the Home Screen app): the"
-                  " nudges are held under the site's own worker, never Skribl's, which would show nobody any of them",
-                  on_ == {"asks": 1, "mine": True, "skribls": False, "top": "/", "mineAt": "/social/", "gone": True}
+            check("turned on once the Pad has been opened in the Home Screen app, its own worker there: the nudges are"
+                  " held under the site's worker, never Skribl's, which would show nobody any of them; and neither"
+                  " stands behind a page of the site's",
+                  on_ == {"asks": 1, "mine": True, "mineAt": "/social/", "behind": False, "gone": True,
+                          "all": ["/flip", "/library", "/skribl-pad", "/social/"]}
                   and row_of(ep_i) is not None, json.dumps(on_))
             close_ctx(ctx, pg)
         except Exception as exc:  # noqa: BLE001

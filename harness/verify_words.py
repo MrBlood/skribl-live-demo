@@ -83,7 +83,7 @@ def page(b, path, view=DESK, signed=False):
         def as_signed(route):
             r = route.fetch()
             route.fulfill(response=r, body=r.text().replace("signedIn: false", "signedIn: true", 1))
-        pg.route(re.compile(r"/(flip)?(\?.*)?$"), as_signed)
+        pg.route(re.compile(r"/(skribl-pad|flip)(\?.*)?$"), as_signed)
     browsing.goto(pg, BASE, path)
     pg.wait_for_timeout(1200)
     return pg

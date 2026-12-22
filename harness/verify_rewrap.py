@@ -159,7 +159,7 @@ with sync_playwright() as p:
         print("\nTHE PAD: Wrap it again, on the standalone Skribl")
         ctx = b.new_context(**PHONE)
         pg = ctx.new_page()
-        goto(pg, BASE, "/")
+        goto(pg, BASE, "/skribl-pad")
         pg.evaluate("(d) => loadSkribl(d)", CAT)
         pg.wait_for_timeout(1000)
         pid = post_from(pg, "Wrapped again")

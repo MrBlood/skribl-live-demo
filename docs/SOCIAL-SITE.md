@@ -7943,9 +7943,12 @@ now." `social/addresses.py`, `social/__init__.py` (`init_social`'s
   (section 19's push.js and push-sw.js); the Pad and Flip never answer, so a
   drawing being drawn is never taken away.
 - **Skribl's own worker** (/sw.js, in the Home Screen app, for drawing with no
-  signal) stands behind every page at the top now, answers for the Pad, Flip
-  and the Library alone, and lets go of any copy of the top it kept while that
-  was the Pad.
+  signal) stood behind the whole address, which is every page of the site's
+  now, each of which would have woken it for nothing. It stands behind the
+  Pad, Flip and the Library alone (`skribl/routes.py` `worker_scopes`); the one
+  already on a phone takes itself away the next time the browser looks for a
+  newer one, and lets go of any copy of the top it kept while that was the
+  Pad.
 - **bloobtoob.com**, the owner's, forwards to blooby.app/bloobtoob where the
   name was bought; nothing here knows of it.
 
@@ -7953,6 +7956,6 @@ Checks: `verify_social` section 1 (the top, no address claimed twice, every
 old one, never another site's), `verify_lock` (the old addresses under it, and
 signing in from one), `verify_socialpush` section 8 (a tap with a window open,
 with the Pad's alone, and turning on beside Skribl's worker), `verify_offline`
-(the top is nobody's to keep), `verify_socialposts` section 21 (405 for what
+(Skribl's worker behind its own pages alone; the top is nobody's to keep), `verify_socialposts` section 21 (405 for what
 is Skribl's), `verify_socialapp` (the manifest), `verify_brand` section 5
 (BloobToob's address, the switch both ways).

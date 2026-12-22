@@ -136,7 +136,7 @@ TAG = "social %d" % int(time.time() * 1000)
 # Flip, from url_for: what the doors must open. A temporary database and no
 # stand-in, so nothing here touches a file the server under test uses.
 APP = r"""
-import json, sys
+import json, re, sys
 {prelude}
 from flask import url_for
 from app import app, db
@@ -205,6 +205,7 @@ olds = {{f"{{m}} {{p_}}": goes(p_, m, **kw) for m, p_, kw in (
 stays = {{p_: goes(p_)[:2] for p_ in ("/social/static/social.css", "/social/sw.js", "/social/manifest.webmanifest")}}
 print("RESULT " + json.dumps({{"social": c.get("/").status_code, "stolen": stolen, "asked": asked,
     "olds": olds, "stays": stays,
+    "worker": (re.search(r'data-scope="([^"]*)"', c.get(pad).get_data(as_text=True)) or [None, None])[1],
     "explore": c.get("/explore").status_code, "pad": c.get(pad).status_code,
     "flip": c.get(flip).status_code, "mounted": "social" in app.blueprints,
     "pad_url": pad, "flip_url": flip, "tops": tops, "moved": moved}}))
@@ -686,6 +687,10 @@ with sync_playwright() as p:
               " types them, a device's nudges are held under the worker's folder, and the top has Skribl's own",
               stays == {p_: [200, None] for p_ in ("/social/static/social.css", "/social/sw.js",
                                                    "/social/manifest.webmanifest")}, json.dumps(stays))
+        check("Skribl's own service worker stands behind Skribl's pages alone where the top is the site's, and behind the"
+              " whole address where Skribl stands alone (SKRIBL_SOCIAL=0)",
+              (mounted or {}).get("worker") == "/skribl-pad /flip /library" and (off or {}).get("worker") == "/",
+              f"{(mounted or {}).get('worker')!r} {(off or {}).get('worker')!r}")
         # ANOTHER HOST'S MOUNT (init_social's url_prefix): in a folder, everything of the site's is in it, its files
         # too, and nothing of the top is claimed; at a top something already answers, the site does not start.
         far = mounted_elsewhere()

@@ -3259,18 +3259,21 @@ page from your framing header.
 before and after Skribl is mounted.
 
 **Skribl registers a service worker when it runs as a Home Screen app,
-scoped to where you mount it.** Opened from the Home Screen (standalone), the
-Pad, Flip and the library register `/sw.js` at the blueprint's mount point, so
+scoped to what is Skribl's.** Opened from the Home Screen (standalone), the
+Pad, Flip and the library register `/sw.js`, so
 they open without a signal. In an ordinary browser tab nothing is registered. It answers only two kinds of request: a navigation to the Pad, Flip or
 the library, which goes to the network first, every time, and is answered from
 the last copy only when the network fails; and Skribl's content-hashed static
 files. Everything else, your pages included, passes through untouched, as if no
 worker were there. Mounted under a prefix, the worker's scope is the prefix and
-it never sees your pages. Mounted at your site's root (`index_route=True`), its
-scope is your whole origin, and it still answers nothing of yours. A site with
-a service worker of its own at the root should mount Skribl under a prefix:
-one scope holds one worker. `verify_offline.py` pins what it answers, and that
-a signal always means a fresh page.
+it never sees your pages. Mounted at your site's root beside a homepage of
+yours, it is registered once for each of its own pages (`/skribl-pad`, `/flip`,
+`/library`), so it never stands behind a page of yours, and a service worker of
+your own may have the root. Only with `index_route=True`, where the root is
+Skribl's, is its scope your whole origin. One registered for the whole origin
+before (every root mount was, until Dec 21) takes itself away as it updates.
+`verify_offline.py` pins what it answers, where it stands, and that a signal
+always means a fresh page.
 
 ## Configuration
 
