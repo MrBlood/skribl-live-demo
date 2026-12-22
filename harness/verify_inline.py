@@ -2086,10 +2086,11 @@ with sync_playwright() as sp:
     #   drawing, and a long song let go when its post goes back to rest (80 MB
     #   of a phone's memory for three and a half minutes). 99,653 B measured.
     # RAISED (a short drawing draws itself again under a whole song, the same
-    #   "All yes"), +1,233 B: its list laid that many times (lib/holdtiming.js,
-    #   +913), and here (+320) its ink taken off and faded over its own ground.
-    #   100,886 B measured.
-    EMBED_RATCHET = 100_886
+    #   "All yes"), +1,263 B: its list laid that many times (lib/holdtiming.js,
+    #   +913), the artist's own clock starting over with each
+    #   (lib/replayline.js, +30), and here (+320) its ink taken off and faded
+    #   over its own ground. 100,916 B measured.
+    EMBED_RATCHET = 100_916
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone
