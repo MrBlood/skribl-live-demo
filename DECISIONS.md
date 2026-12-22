@@ -71682,7 +71682,7 @@ says this is a fresh one"). They stayed until now, which a reload used to clear.
 
 PAD AND FLIP: shared, but for each one's own save.
 
-THE CHECK: `verify_keepsheet` (new, 21 rows in six parts, its own server).
+THE CHECK: `verify_keepsheet` (new, 18 rows in six parts, its own server).
 SHOWN RED (`breaks.py`), sixteen of sixteen, each in the row it should be, the
 controls 12 of 12 and 5 of 5: the Pad's wrap left out; the moment forgotten;
 saved only as the page goes; its bytes never stored, and carried in the record;

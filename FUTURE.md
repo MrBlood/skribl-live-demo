@@ -3720,7 +3720,7 @@ or 5 seconds), nothing longer, everybody starting at 3 (DECISIONS.md):
 4. Flip: not yet. A face is drawn in the Pad until I10, animated profile
    pictures (6ay, 36), and then it is asked again.
 
-## 6bf. A full song, the drawing fitted to it, and a video you could release (owner, Dec 21: "Also maybe a full song?") — FILED, NOT YET MOCKED
+## 6bf. A full song, the drawing fitted to it, and a video you could release (owner, Dec 21: "Also maybe a full song?") — FILED; THE DRAWING FITTED TO THE MUSIC MOCKED Dec 21, the owner's pick to come
 
 The owner, Dec 21, about 7:30 PM, while the lost-drawing mend was being built
 (each kept on one line, as typed):
@@ -3784,6 +3784,37 @@ FOR THE MOCK, NONE DECIDED:
 5. The other media, one at a time: a photo, a clip, words in your own hand.
 6. One plain line where a song is added: that it is yours, or yours to use (the
    lawyer's note asks what the rules should say).
+
+THE FIRST PART, MOCKED (Dec 21, near midnight; with sound:
+https://claude.ai/artifact/8xBGga19nSPLvcDHkVkDV4), 1 above alone. How it works'
+cat and a tune written for it (ours: eight bars at 100, four quiet and four
+full), played four ways over a strip like the drawer's: Now; As long as the
+music; On the beat; Your own marks (a line's block dragged to a moment, the rest
+fitting round it; her eyes begin as the drums come in). CAL'S PICK: all three as
+one switch, FOLLOW THE MUSIC, under the wave in the Pad's music drawer, starting
+on the beat; a slider from the hand's own timing to right on it; the marks by
+dragging in the drawing's lane, where a finger does nothing today. Off, the
+drawing is as it was drawn. Nothing is built before a plain yes.
+- WHAT GIVES IS THE PAUSES, NOT THE HAND. The cat's 33 lines onto 32 beats: 22
+  start on a beat, 8 halfway between two, 3 on a quarter (the claws), the last
+  whisker on the last beat; inside a line the pace stays between 0.74 and 1.01
+  of as drawn, where an even stretch is 0.74 all through.
+- ONE ENGINE FOR ALL THREE: a mark at each end is as long as the music; one a
+  line is on the beat; the artist's own are the rest. Each line's start goes to
+  the nearest place in order with room for it to be drawn (a beat, a half where
+  they crowd, a quarter only when they must), chosen all together. It is
+  `fitLines` in the page's own script, about forty lines, tried on the cat.
+- WHAT WOULD TRAVEL in a post is where its lines go, never new times for its
+  points: "the stored t values are the artifact" (lib/replayline.js).
+- THE DRAWER: 87px taller with the switch, 53 more when it is on. "Fit my
+  drawing", under Length, sets the music's length, so it would become "As long
+  as my drawing". A post's line: "Drawn in 14 sec · in time with its music",
+  the viewer's speeds as they are.
+- FOR THE BUILD: a long drawing over a short loop (how many times round); a
+  drawing with fewer lines than beats; Let it dry's second and watercolor's
+  water, which keeps time with the hand; the song's pill at other speeds; the
+  link page and the feed's player with the Pad. FLIP: its Beat turns its pages
+  in time already; a page that draws itself could follow the beat after.
 
 ## 7. The honest state
 
