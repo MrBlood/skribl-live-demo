@@ -54,7 +54,7 @@ def main():
     breaks = [b for b in spec["breaks"] if not pick or b["name"] in pick]
     venv = os.environ.get("VENV", "/tmp/skribl-venv")
     port0 = int(os.environ.get("PORT0", "5201"))
-    logs = Path(os.environ.get("LOGS", spec_path.parent / "breaks-logs"))
+    logs = Path(os.environ.get("LOGS", spec_path.parent / "breaks-logs")).resolve()
     logs.mkdir(parents=True, exist_ok=True)
     wts = logs / "worktrees"
     wts.mkdir(exist_ok=True)

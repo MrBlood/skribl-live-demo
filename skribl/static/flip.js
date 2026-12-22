@@ -6599,13 +6599,24 @@ var grainRow = window.SkriblGrainRow ? window.SkriblGrainRow.attach({
 if(grainRow) grainRow.show(bgGrain);   // a draft restored before the row was made
 customBgInput.addEventListener('input',e=>{ setBg(e.target.value,true); });
 // A Flip with nothing on any page follows the theme while it is still blank
-// (lib/canvasground.js), as the Pad's canvas does.
+// (lib/canvasground.js), as the Pad's canvas does, and is on Watercolor's Paper
+// while that brush is in the hand.
 if(window.SkriblCanvasGround) window.SkriblCanvasGround.follow({
   ground: ()=>bgColor,
-  // ...and never while drawing back, whose paper is hers (lib/drawback.js).
-  blank: ()=>!_db && !bgImage && !pendingPhotoMeta && frames.every(f=>!f.strokes || !f.strokes.length),
+  // ...and never while drawing back, whose paper is hers (lib/drawback.js),
+  // nor over words typed and not yet written.
+  blank: ()=>!_db && !bgImage && !pendingPhotoMeta && frames.every(f=>!f.strokes || !f.strokes.length)
+    && !(window.SkriblText && window.SkriblText.words && window.SkriblText.words()),
+  past: ()=>[...redoStack, ...actionLog],   // a clear's backup keeps its own ground (restoreClear)
   set: (hex)=>setBg(hex,false)
 });
+// Undo and Redo, the buttons and the keys: what comes back is on the ground it
+// was on (lib/canvasground.js turned(), as the Pad's say).
+function groundTurned(from, to, act){
+  const come = from[from.length-1];
+  act();
+  if(window.SkriblCanvasGround) window.SkriblCanvasGround.turned(to[to.length-1], come);
+}
 
 /* ---- smoothing: stabilizer strength baked into the captured points (Pad parity) ---- */
 const smoothSeg=document.getElementById('smoothSeg');
@@ -13087,8 +13098,8 @@ function parseOffsetEntry(text){
   input.addEventListener('blur', commitEntry);
 })();
 
-bindEl('undo', 'click',()=>{ disarmAll(); undoStroke(); });
-bindEl('redo', 'click',()=>{ disarmAll(); redoStroke(); });
+bindEl('undo', 'click',()=>{ disarmAll(); groundTurned(actionLog, redoStack, undoStroke); });
+bindEl('redo', 'click',()=>{ disarmAll(); groundTurned(redoStack, actionLog, redoStroke); });
 /* Delete-all lives in the draw menu now; destructive → same two-tap arm as frame delete. */
 // CLEAR SEMANTICS (review #5/#9), stated once here because the old code did
 // neither thing consistently: **Clear removes PAGES ONLY.** Music, background
@@ -13344,8 +13355,8 @@ KeyRegistry.register({surface:'flip', label:'grid', keys:['g'],
   scope:()=>!playing && !moveMode});
 window.addEventListener('keydown', e=>{
   if(_typingEl(e.target)) return;
-  if((e.ctrlKey||e.metaKey) && (e.key.toLowerCase()==='y' || (e.shiftKey && e.key.toLowerCase()==='z'))){ e.preventDefault(); redoStroke(); return; }
-  if((e.ctrlKey||e.metaKey) && !e.shiftKey && e.key.toLowerCase()==='z'){ e.preventDefault(); undoStroke(); return; }
+  if((e.ctrlKey||e.metaKey) && (e.key.toLowerCase()==='y' || (e.shiftKey && e.key.toLowerCase()==='z'))){ e.preventDefault(); groundTurned(redoStack, actionLog, redoStroke); return; }
+  if((e.ctrlKey||e.metaKey) && !e.shiftKey && e.key.toLowerCase()==='z'){ e.preventDefault(); groundTurned(actionLog, redoStack, undoStroke); return; }
   // Space = play / stop (when not magnified — Space pans the zoomed canvas instead),
   // unless a control reached by keyboard owns it: then Space presses that button
   // or flips that switch, as WAI-ARIA expects (SkriblCanvasZoom.ownsSpace). Once
@@ -13662,7 +13673,7 @@ if (!restored && !FLIP_NO_DRAFT && shapeNote) shapeNote.note('flip', null);
 // No draft to come back to is a new Flip: it starts on the theme's ground,
 // Paper in the light theme (lib/canvasground.js), as the Pad's does. A
 // restored draft brought its own, and is never moved by the theme.
-if(!restored && window.SkriblCanvasGround) bgColor = window.SkriblCanvasGround.start();
+if(!restored && window.SkriblCanvasGround) bgColor = window.SkriblCanvasGround.open();
 onionEl.classList.toggle('active', onion); onionEl.setAttribute('aria-checked', String(onion));
 if(onionGroup){ onionGroup.hidden=false; const _r=document.getElementById('tuneOnionRow'); if(_r) _r.classList.toggle('muted', !onion); }
 syncCanvasSeg();

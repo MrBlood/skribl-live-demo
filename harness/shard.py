@@ -98,7 +98,7 @@ MEASURED = {
     "verify_example.py": 40, "verify_exportui.py": 90, "verify_fill.py": 40,
     "verify_firstlook.py": 40, "verify_fix.py": 60, "verify_flipbeat.py": 180,
     "verify_flipedges.py": 60, "verify_flipmeta.py": 90, "verify_flipopen.py": 50,
-    "verify_flipspeed.py": 60, "verify_flipwater.py": 160, "verify_fullfade.py": 180,
+    "verify_flipspeed.py": 60, "verify_flipwater.py": 160, "verify_waterpaper.py": 70, "verify_fullfade.py": 180,
     "verify_fullsmart.py": 120, "verify_galib.py": 250, "verify_gallery.py": 170,
     "verify_hello.py": 160, "verify_help.py": 50, "verify_helpclaims.py": 110,
     "verify_helpdemos.py": 260, "verify_hold.py": 60, "verify_hostconfig.py": 60,

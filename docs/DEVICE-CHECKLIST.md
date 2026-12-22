@@ -370,6 +370,18 @@ Signed in, in the Home Screen app.
       face above draws again at each. Pick one, close it, open your page again →
       it draws at that pace, and on the Windows computer too.
 
+## Watercolor brings its paper (Dec 22)
+
+Your phone in dark mode. The tell for the new build: with Watercolor picked, the
+pen button at the bottom is in your paint's colour, not violet.
+
+- [ ] The Pad with nothing on it: tap the pen button, Brush, Watercolor → the canvas
+      turns to Paper, gently. Pick Pen → it goes back to dark. Pick Watercolor again.
+- [ ] Swipe the app away and open the Pad → it opens on Paper at once, never dark
+      first, and what you paint shows. The same in Flip.
+- [ ] Draw one line with the Pen on the dark canvas, then pick Watercolor → the canvas
+      stays dark: a drawing is never moved.
+
 ## Blooby on the Home Screen
 
 Open Blooby from its Home Screen icon for these.

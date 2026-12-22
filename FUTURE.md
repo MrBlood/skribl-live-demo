@@ -3034,6 +3034,10 @@ which the code and the suites cite.
     fitting the sample is key"; Dec 22: "Music yes to your picks."). BUILT
     Dec 22 (DECISIONS.md, "Follow the music"). A full song next, then the
     video.
+45. WATERCOLOR BRINGS ITS PAPER (the owner, Dec 22: "went to draw and couldn't
+    see anything, noticed it was set on watercolor with dark color?", then
+    "Yes" to A). BUILT Dec 22, on the Pad and Flip (DECISIONS.md, "Watercolor
+    brings its paper"): a new or a blank canvas is Paper while it is the brush.
 
 3. Artists first: the Studio, and a drawing's words.
 40. Back to your Studio (the owner, Dec 20, of their Kind Kitten: "Move it

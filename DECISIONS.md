@@ -72171,6 +72171,61 @@ on white), at every pose, on a phone and a desk, against the middles of his shad
 the pool: within 2 units standing, 90 and more over them at the top of the jump. Red on the
 old place (7.6 above, on the phone; 7.5 on the desk), green now (0.4).
 
+## After v331 -- Watercolor brings its paper (the owner's "Yes", Dec 22, about 7:03 AM)
+
+The owner, a little before 7 AM: "When I started up, went to draw and couldn't see
+anything, noticed it was set on watercolor with dark color?  Is it normal to start on
+water color on dark canvas?" It was, and it was nobody's choice. The Pad keeps the last
+brush from one day to the next (a first visit has the Pen); a new drawing in the dark
+theme starts on the dark canvas ("Do Paper."); and Watercolor's paint is see-through, as
+paint is. Each is right alone. Together: a line of ultramarine on that canvas measured
+1.01 to 1, cerulean 2.0, where the Pen's violet is 4.4; and the Pen button went on showing
+the pen's violet over a paint that was not.
+
+Mocked at once, on the phone and the desk (https://claude.ai/artifact/9UoiW4dWUGESUVMrhSbDJp):
+now; A, Watercolor brings its paper; B, every day starts with the Pen. A was Cal's pick, "Shall
+I do A?", and "Yes".
+
+WHAT CHANGED, on the Pad and Flip, one file (`lib/canvasground.js`):
+
+- WHILE WATERCOLOR IS THE BRUSH IN THE HAND, A NEW DRAWING'S GROUND IS PAPER in the dark
+  theme too: the page opening on nothing, New Skribl, and a blank canvas when the brush is
+  picked. Put the brush down on a canvas still blank and it goes back to the theme's. It
+  glides there in 0.3 s (at once under Reduce Motion). On Paper that ultramarine is 2.1 to 1.
+- BY THE THEME'S OWN RULE, so nothing a person chose or made is moved: not once there is a
+  line or a photo or typed words, not once a colour has been picked by hand (even the one the
+  canvas already had), not a draft brought back, not her paper under a draw-back. The words
+  under the drawer's paints for a dark paper ("it shows faintly, as on black", the owner's
+  yes, Dec 16) stay, for the dark paper somebody drew on or chose. That day's "nothing changes
+  by itself" has this one exception, by this yes.
+- FROM THE FIRST FRAME. The script that lays the canvas out before anything paints
+  (`_skribl_fit_early.html`) lays Watercolor's Paper too, with its edge and its words' ink, or
+  the Pad would have come up dark and turned ("it starts black and fades in paper fast", the
+  owner, Dec 20, of the light theme). A drawing on its way in (a draft, one the address asks
+  for, one a host holds, one already posted) is waited for on the theme's canvas, as before.
+- UNDO AND REDO KEEP A LINE ON THE GROUND IT WAS DRAWN ON. A blank canvas can have a line
+  undone behind it: drawn on the dark, undone, Watercolor picked, and Redo would have brought
+  a pale line back on Paper. What comes back brings its ground, and a drawing cleared does too.
+- THE PEN BUTTON WEARS THE PAINT (`lib/penswoosh.js`): the paint picked, or the two mixed, as
+  its dot in the drawer shows it, and a pale blue for clear water; never the pen's opacity.
+- The last brush is still remembered, and a face with a photo to trace is Paper too (the photo
+  is a guide, not the face). The letter sheet, which draws with the pen, is as it was.
+
+HELD: `verify_waterpaper.py`, seven parts, each on both editors; every ground the canvas is
+painted in is read from the first frame. 36 breaks, each on its own server, each caught:
+- opening: the early Paper gone, its edge and ink gone, or laid over a draft, one asked for or
+  one already posted; the brush not asked by the script that follows it, or asked over each of
+  those; the letter sheet given Paper;
+- picking: the brush unheard; no glide; a glide under Reduce Motion; New Skribl on the theme's;
+- left alone: a hand's pick unheard; a line, a photo, typed words (each editor's), a drawing
+  opened, her paper, not asked about; a face's guide taken for the face;
+- coming back: each editor's Undo, Redo and Undo clear unwired, Flip's keys, what is pending
+  not noted, everything brought back on the dark, or whatever the canvas is on;
+- the button: the pen's violet, the brush or the paint unheard, one paint for two, the pen's
+  opacity.
+Three slipped by at first (the author's own draft hid two of them; a drawing opened over the
+canvas had no row), and the checks were made sharper until they did not.
+
 ## After v331 -- Handoff, Dec 22 morning: a bird for Watercolor, Follow the music, and a jellyfish that swims in time with it
 
 The same session as the night before (dec21d), from midnight on (Mountain Time),
@@ -72187,7 +72242,11 @@ minute or two after:
   picks").
 - #1464, 6:36 AM. Follow the music's example, the jellyfish ("Yes on jelly"), the music
   drawer's films made again, and this tidy with its handoff.
-- #1465, right after: the color table, made again from the stylesheet as it ended.
+- #1465, 6:43 AM: the color table, made again from the stylesheet as it ended.
+- #1466, 8:31 AM. On the splash Blooby lands on the stage, not over it (the owner saw
+  him hover: 8 units too high since Nov 15).
+- #1467, right after. WATERCOLOR BRINGS ITS PAPER ("Yes" to A), on the Pad and Flip, and
+  the pen button wears the paint.
 No table, no migration, nothing in the install.
 
 THE RUNS, every job read:
@@ -72197,8 +72256,14 @@ THE RUNS, every job read:
   What came after it there was run by suite here (#1463 says which).
 - MAIN: after #1461, 51016315557, green (issue #1460 closed itself). After #1462,
   51048551842, green. After #1463, 51065836877, and after #1464, 51071144727, stopped by
-  hand so that the last one could begin at once. THE LAST ONE, after #1465, holds all
-  of it: read it first, unless Cal's last message says it was read.
+  hand so that the last one could begin at once. After #1465, 51072637927, green, 22
+  jobs of 22.
+- #1466 AND #1467 TOGETHER, before either was merged: 51084572334, on
+  claude/watercolor-brings-paper, 18 jobs green of 21. Its reds: `verify_surfaces` on both
+  databases (a helper of one name in both editors; the Pad did not need its own, and it
+  went), and one timing row of `verify_firstlook` on one database (114 ms where its line was
+  102; green on the other, and here alone, 43/43).
+- MAIN'S LAST ONE, after #1467: read it first, unless Cal's last message says it was read.
 
 WAITING FOR THE OWNER, one at a time, in plain words, the default first (none is a yes
 until it is said):
@@ -72231,6 +72296,13 @@ THE OWNER'S WORDS THIS MORNING, in order (whole where they are filed):
 - 5:49 AM, "Once all processes are finished, tidy up and white glove for a new session.
   Finish everything you're doing and make sure all loose ends are tied up.  Let me know
   when we're good".
+- a little before 7 AM, "When I started up, went to draw and couldn't see anything, noticed
+  it was set on watercolor with dark color?  Is it normal to start on water color on dark
+  canvas?", and at about 7:03, to "Shall I do A?", "Yes".
+- about 7:08 AM, "Also, on the splash screen, Blooby is not on the stage, he jumps and lands
+  but it looks like he is hovering?".
+- about 7:13 AM, "When your done, tidy up and white glove for new session. We've compacted
+  conversation twice already".
 
 THE OWNER'S OWN STEPS, unchanged: the name searched before friends come; GitHub's old
 branches, this session's merged ones among them; the effort variable; P1, backups,
@@ -72252,6 +72324,10 @@ STALENESS, CHECKED (docs/TIDY.md):
   An older session's scheduled task, if one is listed, is not this one's.
 
 LEARNED, FOR THE NEXT SESSION:
+- WHAT IS REMEMBERED MEETS TOMORROW. The last brush kept, the dark canvas in the dark
+  theme and a see-through paint were each right, and together a person opened the Pad and
+  could not see their own line. When a choice is kept from one day to the next, open the
+  app the next day with it, in both themes.
 - READ A FEATURE ONCE MORE, COLD, WHILE ITS RUN RUNS, and ask of each place it shows
   "what happens a moment later?". Follow the music was green everywhere when a second
   reading found seven things no suite had asked: a long drawing starting out of time, a

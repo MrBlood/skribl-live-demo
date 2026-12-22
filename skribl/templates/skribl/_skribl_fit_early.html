@@ -23,7 +23,11 @@
    go).
 
    KEEP IN STEP with the sums it mirrors; verify_identity's first-frame rows
-   read the canvas on every frame from the first paint and fail on a move. #}
+   read the canvas on every frame from the first paint and fail on a move.
+
+   AND WATERCOLOR'S PAPER (lib/canvasground.js opening(), which says when and
+   why; keep the two in step): with it the brush kept and nothing on its way
+   in, the canvas is Paper before anything paints, in the dark theme too. #}
 <script nonce="{{ csp_nonce }}">
 (function () {
   var root = document.documentElement;
@@ -31,6 +35,17 @@
     var fit = window.SkriblChromeFit, sizes = window.SkriblCanvasSizes;
     var note = {% if compose %}(fit && fit.hold) ? fit.hold() : null;{% else %}(fit && fit.noted) ? fit.noted('{{ kind }}') : null;{% endif %}
     var num = function (v) { return parseFloat(v) || 0; };
+    var water = false;
+    {% if not (rewrap or reedit) %}try { water = !note && !/[?&]draft=/.test(location.search) && localStorage.getItem('skribl_brush') === 'watercolor'; } catch (e) { /* the theme's ground */ }{% endif %}
+    // The ground on `el`, and the light canvas's edges and ink on `lit` at once, for the same reason as the words' below.
+    var paper = function (el, lit) {
+      if (!water || !lit) return;
+      el.style.backgroundColor = '#f6f2ea';
+      lit.style.transition = 'none';
+      lit.classList.add('light-bg');
+      void getComputedStyle(lit).boxShadow;
+      lit.style.transition = '';
+    };
     // The words off a canvas with a drawing coming, at once: a frame drawn before this one styled them (unseen, the
     // canvas not yet shown), and the class alone would fade them out over it for 0.3 s once it showed.
     var quiet = function (id) {
@@ -55,6 +70,7 @@
       strip.appendChild(tile);
     }
     if (note && note.ink) quiet('flipEmptyHint');
+    paper(pad, document.getElementById('zoomLayer'));
     // sizeStage(), at rest: the chrome's heights, then the slack in the column.
     var px = function (sel) { var el = document.querySelector(sel); return el ? el.offsetHeight : 0; };
     var h = Math.max(220, window.innerHeight - (px('.header') + px('.tune-shell') + px('.flip-tools') + px('.flip-chip') + px('.strip-wrap') + 30));
@@ -105,6 +121,7 @@
     if (!area || !wrap || !canvas) return;
     if (document.body.classList.contains('player-mode') || /^#skribl=/.test(location.hash)) return;
     if (note && note.ink) quiet('canvasEmptyHint');
+    paper(wrap, wrap);
     // resizeCanvas(): the drawing's shape, its own if there is a draft.
     var W = 0, H = 0;
     if (note) { W = note.w; H = note.h; }
