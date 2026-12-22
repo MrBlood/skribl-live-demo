@@ -3157,7 +3157,7 @@ a.post-face { text-decoration: none; }
   .post-page > .post-art .skribl-inline.is-shaped:not(.is-immersive) { width: min(100%, var(--page-tall) * var(--skribl-ar, 1.7778)); }
   .post-page:has(> :is(.post-art, .qt-card)) ~ .say {
     position: sticky; z-index: 5; bottom: 28px; width: fit-content; max-width: min(460px, 100% - 436px); margin: 0 auto 28px; translate: -194px;
-    padding: 14px 18px; border-radius: 18px; background: var(--card); box-shadow: 0 0 0 var(--edge) var(--card-edge), var(--float-drop);
+    padding: 14px 18px; border-radius: 18px; background: var(--card); box-shadow: 0 0 0 var(--edge) var(--card-edge);
   }
 }
 
