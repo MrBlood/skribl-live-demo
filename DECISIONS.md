@@ -72647,7 +72647,9 @@ Motion. The dot is gone while it rests.
 A LINE GOES WHERE YOU PUT IT, THAT ONCE. Lines count on through every time, so
 one tapped on the drawing is chosen in the time through the strip is looking
 at, and moved there alone: the window may light with the last chorus and
-nowhere else. The first line of each time starts it, and stays.
+nowhere else. The first line of each time starts it, and stays. A mark says its
+line and its time through, not a place in the long list, so it is that line's
+still when the drawing gains another.
 
 Ninety-nine times at the most, and no longer a list than a phone can hold, here
 and on the server; past that a drawing plays as it was drawn, so nothing posted

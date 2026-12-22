@@ -654,7 +654,7 @@ with sync_playwright() as pw:
         pg.evaluate("() => { padDrawer.takeLine(null); musicFollow = { near: 100 }; updateTrimUI(); syncMusicDrawer(); }"); browsing.pad_drawer(pg, "music"); pg.wait_for_timeout(500)
         was = pg.evaluate("() => padFollowKept().follow.at")
         n = 2 * L + 12
-        pg.evaluate("(m) => { musicFollow = { near: 100, marks: [m] }; updateTrimUI(); syncMusicDrawer(); }", [n, 41.0]); pg.wait_for_timeout(500)
+        pg.evaluate("(m) => { musicFollow = { near: 100, marks: [m] }; updateTrimUI(); syncMusicDrawer(); }", [12, 41.0, 0, 2]); pg.wait_for_timeout(500)
         now = pg.evaluate("() => padFollowKept().follow.at")
         others = [k for k in range(4) if k != 2 and was[2 * k * L:2 * (k + 1) * L] != now[2 * k * L:2 * (k + 1) * L]]
         check("a line put at a moment of the third time is there to the millisecond, and the other times are as they were", now[2 * n] == 41000 and others == [], json.dumps([was[2 * n], now[2 * n], others]))
@@ -663,12 +663,21 @@ with sync_playwright() as pw:
         pg.evaluate("(n) => padDrawer.takeLine(n)", 3 * L); pg.wait_for_timeout(300)
         first = pg.evaluate("() => [document.getElementById('musicInTimeHint').textContent, document.getElementById('musicInTimeLater').disabled, padDrawer.lines(), padDrawer.turnSeen()]")
         check("...it is lit on the drawing and its row says that moment; the line that starts a time stays", lit[0] and lit[1].endswith("0:41.00") and first[0] == "Your first line starts each time, so it stays." and first[1] and first[2] == L and first[3] == 3, json.dumps([lit, first]))
+        # Moved by its row it is kept as that line's of that time, so it is that line's still when the drawing gains another; and drawn fewer times, it waits.
+        pg.evaluate("(n) => padDrawer.takeLine(n)", n); pg.wait_for_timeout(200)
+        pg.evaluate("() => document.getElementById('musicInTimeLater').click()"); pg.wait_for_timeout(400)      # (the sheet that said Posted is over it)
+        mk = pg.evaluate("() => musicFollow.marks")
+        gains = pg.evaluate("""() => { const z = strokes[strokes.length - 1], t = z.t + 400; [0, 40, 80].forEach((d, i) => strokes.push({ x: z.x + d / 4, y: z.y + d / 4, t: t + d, color: '#7c5cff', size: 6, start: !i })); strokeGroups.push(3); updateTrimUI(); syncMusicDrawer();
+          const N = strokes.filter((p, i) => !i || p.start).length, at = padFollowKept().follow.at; return { N, there: at[2 * (2 * N + 12)] }; }""")
+        pg.evaluate("() => { musicFollow.turns = 1; updateTrimUI(); syncMusicDrawer(); }"); pg.wait_for_timeout(300)
+        waits_ = pg.evaluate("() => [Object.keys(padFollow(buildPlaybackTimeline(true)).put).length, musicFollow.marks.length]")
+        check("...moved a step by its row it is that line's, in that time, still when the drawing gains a line; and drawn once it waits", len(mk) == 1 and mk[0][0] == 12 and mk[0][3] == 2 and mk[0][1] > 41 and gains["N"] == L + 1 and abs(gains["there"] - mk[0][1] * 1000) <= 1 and waits_ == [0, 1], json.dumps([mk, gains, waits_]))
         # Kept, and no more of it than a phone can hold.
         kept = pg.evaluate("() => { musicFollow.turns = 3; const k = padFollowKept().follow, r = SkriblMusicFit.from(JSON.parse(JSON.stringify(k))); return [k.turns, r.turns, k.at.length]; }")
         guard = pg.evaluate("() => { const own = buildPlaybackTimeline(true), n = own.filter((p, i) => !p.rc && (!i || p.start)).length, mk = k => ({ ms: 6e5, at: Array.from({ length: 2 * n * k }, (_, i) => i) }), a = SkriblHold.lay(buildPlaybackTimeline(true), mk(99)), z = SkriblHold.lay(buildPlaybackTimeline(true), mk(100)); return [(a.turns || []).length, !!z.turns, z.length === own.length, SkriblHold.MAX_TURNS, SkriblHold.MAX_LAID]; }")
         from skribl import validation as V
-        check("how many is kept with it; ninety-nine times at the most, here and on the server, and one that asks for more plays as it was drawn", kept[:2] == [3, 3] and kept[2] == 6 * L and guard[:3] == [98, False, True] and guard[3:] == [V.MAX_FOLLOW_TURNS, V.MAX_FOLLOW_LAID]
-              and V._validate_follow({"turns": 4}) is None and all(V._validate_follow({"turns": x}) for x in (0, 100, 1.5, "4")), json.dumps([kept, guard]))
+        check("how many is kept with it; ninety-nine times at the most, here and on the server, and one that asks for more plays as it was drawn", kept[:2] == [3, 3] and kept[2] == 6 * gains["N"] and guard[:3] == [98, False, True] and guard[3:] == [V.MAX_FOLLOW_TURNS, V.MAX_FOLLOW_LAID]
+              and V._validate_follow({"turns": 4}) is None and all(V._validate_follow({"turns": x}) for x in (0, 100, 1.5, "4")) and V._validate_follow({"marks": [[12, 41.0, 0, 2]]}) is None and V._validate_follow({"marks": [[12, 41.0, 0, 2, 1]]}), json.dumps([kept, guard]))
         ctx.close()
 
         # WITH PAINT, and with a line recoloured: each time starts as the first did.

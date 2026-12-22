@@ -1263,10 +1263,10 @@ def _validate_follow(v):
         if not isinstance(marks, list) or len(marks) > MAX_FOLLOW_MARKS:
             return f"'music.follow.marks' must be a list of at most {MAX_FOLLOW_MARKS}."
         for m in marks:
-            if not (isinstance(m, list) and len(m) in (2, 3) and num(m[0], 0, MAX_TOTAL_POINTS)
+            if not (isinstance(m, list) and len(m) in (2, 3, 4) and num(m[0], 0, MAX_TOTAL_POINTS)
                     and float(m[0]).is_integer() and num(m[1], 0, MAX_SONG_SECONDS)
-                    and (len(m) == 2 or (num(m[2], 0, 999) and float(m[2]).is_integer()))):
-                return "'music.follow.marks' must be a line, its second of the song and which time round."
+                    and all(num(x, 0, 999) and float(x).is_integer() for x in m[2:])):
+                return "'music.follow.marks' must be a line, its second of the song, which time round, and which time it is drawn."
     return None
 
 

@@ -36,13 +36,16 @@
  *                 starts the music
  *       o.turns   how many times the drawing draws itself in it (below); left
  *                 out, once. `at` then names every line that many times over,
- *                 and a mark, or a line in `put`, counts on through them all:
- *                 line 3 the second time is 3 and as many as there are lines
+ *                 and a line in `put` counts on through them all: line 3 the
+ *                 second time is 3 and as many as there are lines. A mark says
+ *                 its line and its time through ([3, second, 0, 1]), so it
+ *                 stays that line's when the drawing gains another
  *   timesFor(secs, len)       how many times round keeps nearest the pace it was
  *                             drawn at (a drawing over a minute: about half a
  *                             minute of music, as Fit plays it), and most(len),
  *                             the most it may (15 minutes in all)
- *   mark(n, t, o)             line n put at `t` seconds of the replay, as saved
+ *   mark(n, t, o, k)          line n put at `t` seconds of the replay, as saved;
+ *                             k: which time through, from 0
  *   room(k)                   how close a mark may come to one k lines away
  *   begins(o, n)              where each of n times through begins, in seconds;
  *                             stretch(o, n, k), time k's { from, len } to draw in
@@ -106,9 +109,9 @@
     return len > 0 ? Math.max(1, Math.min(most(len), Math.round((secs > LONG ? AIM : secs) / len))) : 1;
   }
 
-  function mark(n, t, o) {
+  function mark(n, t, o, k) {
     var r = Math.floor((t + 1e-6) / o.len), s = Math.round((o.start + t - r * o.len) * 1e4) / 1e4;
-    return r > 0 ? [n, s, r] : [n, s];
+    return k > 0 ? [n, s, 0, k] : r > 0 ? [n, s, r] : [n, s];
   }
   // The replay's second for a mark, or null while its moment is outside the loop.
   function when(m, o) {
@@ -190,7 +193,7 @@
       var s = stretch(o, n, k), q = {};
       for (j in o) q[j] = o[j];
       q.turns = 0; q.times = 1; q.start = o.start + s.from; q.len = s.len;
-      q.marks = (o.marks || []).filter(function (m) { return Math.floor(m[0] / N) === k; }).map(function (m) { return [m[0] % N, m[1]]; });
+      q.marks = (o.marks || []).filter(function (m) { return (m[3] || 0) === k; }).map(function (m) { return [m[0], m[1]]; });
       g = fit(L, q);
       if (!g) return null;
       g.at.forEach(function (t) { at.push(Math.round(s.from * 1000) + t); });
@@ -205,7 +208,7 @@
     var all = o.len * times, S = slots(o, times), p = S ? 60 / o.tempo.bpm : 0;
     if (!n || !(o.len > 0)) return null;
     var end = all - Math.min(p || 0.6, all / 8), last = L[n - 1].e + L[n - 1].tail, marks = {}, near = o.near == null ? 1 : Math.max(0, Math.min(1, o.near));
-    (o.marks || []).forEach(function (m) { var t = when(m, o); if (t != null) marks[m[0]] = t; });
+    (o.marks || []).forEach(function (m) { var t = m[3] > 0 ? null : when(m, o); if (t != null) marks[m[0]] = t; });   // one put in a later time through waits for it
 
     /* 1. EVENLY, between the marks: the first line with the music, the last
        done as the rest begins, a marked one where it was put. */
@@ -325,7 +328,7 @@
     if (+raw.turns >= 1 && +raw.turns <= MAX_TURNS) out.turns = Math.round(+raw.turns);
     if (Array.isArray(raw.marks)) {
       var m = raw.marks.filter(function (x) { return Array.isArray(x) && x[0] > 0 && x[1] >= 0 && isFinite(x[0]) && isFinite(x[1]); })
-        .map(function (x) { return x[2] >= 1 ? [Math.round(x[0]), +x[1], Math.round(x[2])] : [Math.round(x[0]), +x[1]]; });
+        .map(function (x) { return x[3] >= 1 ? [Math.round(x[0]), +x[1], 0, Math.round(x[3])] : x[2] >= 1 ? [Math.round(x[0]), +x[1], Math.round(x[2])] : [Math.round(x[0]), +x[1]]; });
       if (m.length) out.marks = m;
     }
     if (raw.off === true) out.off = true;

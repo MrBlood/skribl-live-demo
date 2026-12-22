@@ -2255,18 +2255,19 @@
     function markLine(n, t) {
       var f = followOf();
       if (!f) return;
-      var m = f.marks.filter(function (x) { return x[0] !== n; }), put = t != null ? marksNow() : null;
+      var turns = turnsNow(), per = lineCount() / turns, turn = Math.floor(n / per);
+      var m = f.marks.filter(function (x) { return x[0] !== n - turn * per || (x[3] || 0) !== turn; }), put = t != null ? marksNow() : null;
       if (put) {
-        var turns = turnsNow(), per = lineCount() / turns, turn = Math.floor(n / per), own = turns > 1 ? FT.stretch(songFit(), turns, turn) : null;
+        var own = turns > 1 ? FT.stretch(songFit(), turns, turn) : null;
         t = Math.max(own ? own.from : 0, own ? Math.min(t, own.from + own.len - 0.06) : t);
         t = Math.max(t, (own ? own.from : 0) + FT.room(n - turn * per));
         for (var k in put) {
           if (+k < n) t = Math.max(t, put[k] + FT.room(n - k));
           else if (+k > n) t = Math.min(t, put[k] - FT.room(k - n));
         }
-        m.push(FT.mark(n, t, loopIs()));
+        m.push(FT.mark(n - turn * per, t, loopIs(), turn));
       }
-      m.sort(function (a, b) { return a[0] - b[0]; });
+      m.sort(function (a, b) { return (a[3] || 0) - (b[3] || 0) || a[0] - b[0]; });
       setFollow({ marks: m });
       if (tl) tl.draw();
       syncInTime(h.drawingSeconds());

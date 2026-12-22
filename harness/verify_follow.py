@@ -218,7 +218,7 @@ with sync_playwright() as pw:
             if change.get("add"):
                 fit["at"] += [fit["ms"]] * (2 * change["add"])
             d["frames"][0]["music"] = {"follow": {"near": 100, "at": fit["at"], "ms": fit["ms"]}}
-            js, (_, _, py, play, _) = pg.evaluate(LAY, d), _play_times(d)
+            js, (_, _, py, play, *_) = pg.evaluate(LAY, d), _play_times(d)
             plain = {**d, "frames": [{**d["frames"][0], "music": None}]}
             # A line's two ends are exact; between them a bundle of points that came together is spread out
             # over what was before it by the players (holdtiming.js untie), and is one moment to the server.
