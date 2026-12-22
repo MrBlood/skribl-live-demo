@@ -281,10 +281,17 @@ print("\nWARM — each worker does the file work before its first visitor")
 import mimetypes                                   # noqa: E402
 import time                                        # noqa: E402
 from skribl.security import _COMPRESSIBLE          # noqa: E402
-_static = os.path.join(ROOT, "skribl", "static")
-_expected = sum(1 for _r, _d, _fs in os.walk(_static) for _f in _fs
-                if not _f.startswith(".")
-                and (_f.endswith((".js", ".css")) or _COMPRESSIBLE.match(mimetypes.guess_type(_f)[0] or "")))
+
+
+def _to_pack(*under):
+    """The files a warm-up asks for, under these static folders."""
+    return sum(1 for u in under for _r, _d, _fs in os.walk(os.path.join(ROOT, u, "static")) for _f in _fs
+               if not _f.startswith(".")
+               and (_f.endswith((".js", ".css")) or _COMPRESSIBLE.match(mimetypes.guess_type(_f)[0] or "")))
+
+
+_expected = _to_pack("skribl", "social")     # the demo's: Skribl's, and the site's beside them (security.pack_static)
+_beside_n = _to_pack("skribl")               # the stand-in at /host has Skribl alone
 _glog = tempfile.NamedTemporaryFile("w+", suffix=".log", delete=False)
 _gp = subprocess.Popen([sys.executable, "-m", "gunicorn", "-b", "127.0.0.1:0", "--no-control-socket",
                         "--log-level", "info", "app:app"], cwd=ROOT, stdout=_glog, stderr=subprocess.STDOUT,
@@ -361,9 +368,9 @@ check(f"gunicorn, started as the host starts it, has each worker strip and compr
       bool(_warm) and int(_warm.group(1)) == _expected and "warming the files failed" not in _gtxt,
       (f"{_warm.group(1)} files in {_warm.group(2)} s" if _warm
        else "no warm-up line: " + " | ".join(_gtxt.strip().splitlines()[-3:])[-300:]))
-check(f"...and the stand-in beside it (/host) has every file done too ({_expected}), on a thread of its own "
+check(f"...and the stand-in beside it (/host) has every file done too ({_beside_n}), on a thread of its own "
       f"once the demo's are",
-      bool(_warm and _beside) and int(_beside.group(1)) == _expected and _beside.group(2) == "/host"
+      bool(_warm and _beside) and int(_beside.group(1)) == _beside_n and _beside.group(2) == "/host"
       and _gtxt.find(_beside.group(0)) > _gtxt.find(_warm.group(0)) and "/host's files failed" not in _gtxt,
       (f"{_beside.group(1)} files for {_beside.group(2)} in {_beside.group(3)} s" if _beside
        else "no stand-in warm-up line: " + " | ".join(_gtxt.strip().splitlines()[-3:])[-300:]))

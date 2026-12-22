@@ -59,7 +59,7 @@ from .moving import claim as moving_claim
 from .moving import read as moving_read
 from .studiolink import set_studio
 from .routes import register_routes
-from .security import register_security
+from .security import pack_static, register_security
 from .views import count_play, purge_views
 
 __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
@@ -148,8 +148,11 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # docs/INTEGRATION.md "A person who leaves").
            "author_skribls", "delete_author",
            # Speed: do every file's strip-and-compress before the first
-           # visitor (gunicorn.conf.py calls it in each worker).
-           "warm_assets",
+           # visitor (gunicorn.conf.py calls it in each worker); and give a
+           # host's own scripts and styles the same treatment
+           # (security.pack_static, with asset_url for their addresses;
+           # docs/INTEGRATION.md).
+           "warm_assets", "pack_static", "asset_url",
            # A host's brand on Skribl's own editors, per request: its mark at
            # the top of the Pad and Flip, the label that names it, and a
            # first-open hello of its own (skribl/brand.py, docs/INTEGRATION.md
@@ -248,7 +251,8 @@ def warm_assets(app, tick=None):
     a page builds (asset_url) with gzip accepted. Only that makes the keys and
     the bytes certainly the ones a visitor's request will find; a second copy
     of the strip-and-compress logic would drift from it. A host's own request
-    hooks run for each GET as they do for any visitor's.
+    hooks run for each GET as they do for any visitor's. AND EVERY BLUEPRINT
+    WHOSE FILES ARE PACKED BESIDE THEM (security.pack_static), Skribl's first.
 
     `tick` is called after each file: gunicorn's worker.notify, so a warm-up
     longer than its worker timeout is not taken for a hung worker. Returns the
@@ -260,15 +264,16 @@ def warm_assets(app, tick=None):
     if bp is None or not hasattr(app, "test_client"):
         return 0
     names = []
-    for root, dirs, files in os.walk(bp.static_folder):
-        dirs[:] = sorted(d for d in dirs if not d.startswith("."))
-        for f in sorted(files):
-            if f.startswith("."):
-                continue
-            if f.endswith((".js", ".css")) or _COMPRESSIBLE.match(mimetypes.guess_type(f)[0] or ""):
-                names.append(os.path.relpath(os.path.join(root, f), bp.static_folder).replace(os.sep, "/"))
+    for each in (bp, *app.extensions.get("skribl", {}).get("packs", ())):
+        for root, dirs, files in os.walk(each.static_folder):
+            dirs[:] = sorted(d for d in dirs if not d.startswith("."))
+            for f in sorted(files):
+                if f.startswith("."):
+                    continue
+                if f.endswith((".js", ".css")) or _COMPRESSIBLE.match(mimetypes.guess_type(f)[0] or ""):
+                    names.append((each, os.path.relpath(os.path.join(root, f), each.static_folder).replace(os.sep, "/")))
     with app.test_request_context():
-        urls = [asset_url(bp, n) for n in names]
+        urls = [asset_url(each, n) for each, n in names]
     client = app.test_client()
     for u in urls:
         client.get(u, headers={"Accept-Encoding": "gzip"})
