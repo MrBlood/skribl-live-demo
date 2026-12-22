@@ -4603,13 +4603,12 @@ were gone.
   character, so an emoji is one), "10 over" past the limit, and Post says it
   is a little long.
 
-Not yet: a draw-back kept through a reload reopens Edit drawing without
-theirs faint under the pen (the posted answer is joined as ever). Drawing
-back, Make, or a quote begun while something is kept puts the kept drawing
-away as it always did within one page; asking first ("Keep or discard?")
-is the diagnostic's next item, to be mocked.
+Its two "not yet"s are done (section 147): a draw-back kept through a reload
+has theirs under the pen again; and nothing kept is put away by something else
+begun, so there is nothing to ask ("Keep or discard?", the diagnostic's next
+item, was to be mocked, and is not needed).
 
-`verify_composer` 12 holds it.
+`verify_composer` 12 holds it, and `verify_keepdrawing`.
 
 ## 61. Built: whose drawing it is, to a screen reader (Nov 28)
 
@@ -7969,3 +7968,47 @@ is Skribl's), `verify_socialapp` (the manifest), `verify_brand` section 5
 breaking its part, and the whole was rehearsed over the version before it and
 put back: DECISIONS.md, "Blooby at the top of blooby.app, and BloobToob at
 /bloobtoob".
+
+## 147. Nothing you are making is lost when its page goes (Dec 21)
+
+Found by the cold read of that day's move to the top of the address: a drawing
+being made in the Pad over a page (Make's Draw, a comment's, a letter's) went
+with the page, by a reload, a link, or a nudge tapped on a phone, whose app has
+one window. The owner, as it was being mended: "You are finding so many things,
+maybe look harder?" So every place a person draws or writes on the site was
+opened, half filled, and its page taken away.
+
+- **A drawing under way is kept as it is drawn**, on the device, for this
+  person, under what it is for (Skribl's `lib/composekeep.js`, asked for through
+  `lib/composehost.js` `keep`; the site's `over.keep`, `social.js`). Each door
+  has its own: Make's Draw and Flip; a comment on this page; a letter to one
+  person, and one written back; a draw-back on one post; a saved draft opened in
+  a post; a posted drawing being edited; a new face, and the one you have. Open
+  that door again and the Pad comes up with it, Undo and timing whole, theirs
+  under the pen where there was one. One door's is never shown at another, nor
+  to somebody else signed in on the same browser, nor in the Pad's own page.
+- **What the site's own pages hold is kept on one shelf** (`window.SocialKept`,
+  `social.js`; IndexedDB `blooby-compose`, the store Make has used since section
+  60): Make's post; a draw-back on each post, by itself; a comment's words and
+  the finished drawing in its box; Edit post's words, until Cancel or Save; Edit
+  profile's fields, until Cancel or Save, and never over a profile changed
+  since. All for a fortnight.
+- **Nothing is put away by something else.** A draw-back begun while Make holds
+  something, and the other way round, each waits whole for its own door; so does
+  what Make holds while a post, or a piece of art, is edited. A finished
+  draw-back put away unposted is in its sheet when its pen is pressed again.
+- **It is let go of** once it is posted, sent, saved or taken out with Remove.
+- **It comes up quietly**: the editor starts in the drawing's own shape with the
+  empty canvas's words held back until it is in, so nothing flashes or jumps.
+- **A shelf that is slow, or never answers** (an iPhone's has gone quiet for a
+  page's whole life), holds no door shut: a second and a half, and then the door
+  opens without it; what comes later goes in if nothing else is there, and words
+  typed meanwhile stay, under it.
+
+Nothing new is on any screen, and nothing leaves the device. NOT KEPT, on
+purpose: a report's words (somebody else may use the phone), a passkey's name, a
+search. Signed out, Make keeps under the device's own key (`~out`) as it did.
+
+`verify_keepdrawing` holds it (its docstring says each part); `verify_composer`
+12 and `verify_socialletters` hold what was there before. How each row was shown
+red: DECISIONS.md, "Kept while it is made".

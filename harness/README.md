@@ -1850,6 +1850,20 @@ stays a sleep.
   drawing; at the demo's name Skribl's own; its search; a mute narrowing it;
   Skribl's Gallery page there in its own tiles); no page, console or CSP
   errors. `SOCIALART_PART=<n>[,<m>]` runs those sections.
+- `verify_keepdrawing.py` — nothing somebody is making is lost when its page
+  goes (docs/SOCIAL-SITE.md section 147; docs/INTEGRATION.md, "Keep what is
+  being drawn"), on a server of its own, with a finger on a phone in Skribl's
+  real Pad and Flip over the site's pages, and then the page taken away
+  (reloaded, gone to another, or with no word at all): every door opened again
+  with its drawing point for point, theirs under the pen where there was one;
+  the last line, as the pen lifts; a store that never answers; one door's never
+  at another, nor for another person, nor on the Pad's own page; what Make holds
+  whole through a draw-back and an edit; let go once posted, sent or taken out,
+  with nothing left on the device; a photo, a song, an undone line, 24,000
+  points; words too (a comment's, Edit post's, Edit profile's); a saved draft
+  opened in a post; the empty canvas's words never flashing on the way; a slow
+  shelf and no network; no page, console or CSP errors. `KEEP_PART=<n>[,<m>]`
+  runs those sections.
 - `verify_editpost.py` — Edit post (docs/SOCIAL-SITE.md section 88;
   docs/INTEGRATION.md, "Changing a posted drawing"), through the demo's own
   app on a server of its own with the two-hands switch on: saving (words,
