@@ -30,8 +30,18 @@
  * that is not on its first point), is not guessed at: pack() returns null and
  * the caller writes JSON as before.
  *
- * THE FORM. Per stroke: its length, its colour (an index into `pal`) and its
- * flags. Per point: the change in x, y and size (in hundredths) and in t (in
+ * A LINE OF PAINT TOO (Dec 21; until then one line of watercolor left the whole
+ * drawing plain, and a long painting filled the storage a long drawing fits in
+ * seventeen times over). Its first point says its paint and its brush, or which
+ * of the paper's moments it is (`wc`, beside the pen `water`): kept in `w` as
+ * JSON, each different one once, its place there following the line's flags.
+ * SUCH A PACK IS VERSION 2, so a page from before it refuses it whole and moves
+ * it aside as one it cannot read; read as version 1 its paint would have been
+ * laid down as ink, and saved so. With no paint a pack is version 1, unit for
+ * unit what it was.
+ *
+ * THE FORM. Per stroke: its length, its colour (an index into `pal`), its
+ * flags and, for paint, its index into `w`. Per point: the change in x, y and size (in hundredths) and in t (in
  * milliseconds) from the point before it in the stroke. Each number is
  * zigzag-coded and written as base-16384 digits, one UTF-16 code unit each,
  * offset into U+0100..U+80FF: no character JSON must escape, no surrogate,
@@ -43,13 +53,13 @@
 (function () {
   'use strict';
 
-  var V = 1;
+  var V = 1, V_PAINT = 2;
   var BASE = 0x0100;          // first code unit used: no control characters, no '"' or '\\'
   var DIGIT = 1 << 14;        // 16384 values a digit; a digit at or past it says "more follow"
   // The highest unit written is BASE + 2 * DIGIT - 1 = U+80FF, below the
   // surrogates (U+D800..U+DFFF).
-  var KEYS = { x: 1, y: 1, size: 1, t: 1, color: 1, start: 1, erase: 1, pen: 1 };
-  var PEN_FLAG = { ink: 4, pencil: 8 };
+  var KEYS = { x: 1, y: 1, size: 1, t: 1, color: 1, start: 1, erase: 1, pen: 1, wc: 1 };
+  var PEN_FLAG = { ink: 4, pencil: 8, water: 16 };
 
   function zig(v) { return v >= 0 ? v * 2 : -v * 2 - 1; }
   function unzig(u) { return u % 2 ? -(u + 1) / 2 : u / 2; }
@@ -75,6 +85,8 @@
       if (typeof p.erase !== 'undefined' && typeof p.erase !== 'boolean') return false;
       if ('start' in p && (p.start !== true || j !== 0)) return false;
       if ('pen' in p && (j !== 0 || !PEN_FLAG[p.pen])) return false;
+      // Paint is a water line's, and a water line has its paint.
+      if ('wc' in p ? j !== 0 || p.pen !== 'water' || !p.wc || typeof p.wc !== 'object' : p.pen === 'water') return false;
     }
     return true;
   }
@@ -88,7 +100,7 @@
       total += g;
     }
     if (total !== points.length) return null;
-    var units = [], pal = [], palIx = {}, at = 0;
+    var units = [], pal = [], palIx = {}, w = [], wIx = {}, at = 0;
     function put(v) {
       var u = zig(v);
       while (u >= DIGIT) { units.push(BASE + DIGIT + (u % DIGIT)); u = Math.floor(u / DIGIT); }
@@ -103,6 +115,11 @@
       if (c === undefined) { c = pal.length; pal.push(p0.color); palIx[p0.color] = c; }
       put(c);
       put((p0.erase ? 1 : 0) | (p0.start === true ? 2 : 0) | (PEN_FLAG[p0.pen] || 0));
+      if (p0.pen === 'water') {
+        var paint = JSON.stringify(p0.wc), k0 = wIx[paint];
+        if (k0 === undefined) { k0 = w.length; w.push(paint); wIx[paint] = k0; }
+        put(k0);
+      }
       var px = 0, py = 0, ps = 0, pt = 0;
       for (var j = 0; j < len; j++, at++) {
         var p = points[at];
@@ -113,11 +130,13 @@
     }
     var s = '';
     for (var k = 0; k < units.length; k += 8192) s += String.fromCharCode.apply(null, units.slice(k, k + 8192));
-    return { v: V, n: points.length, g: groups.length, pal: pal, s: s };
+    return w.length ? { v: V_PAINT, n: points.length, g: groups.length, pal: pal, w: w, s: s }
+                    : { v: V, n: points.length, g: groups.length, pal: pal, s: s };
   }
 
   function unpack(pk) {
-    if (!pk || pk.v !== V || typeof pk.s !== 'string' || !Array.isArray(pk.pal)) throw new Error('not a packed drawing');
+    if (!pk || (pk.v !== V && pk.v !== V_PAINT) || typeof pk.s !== 'string' || !Array.isArray(pk.pal)
+        || (pk.v === V_PAINT && !Array.isArray(pk.w))) throw new Error('not a packed drawing');
     var s = pk.s, at = 0, end = s.length;
     function get() {
       var u = 0, mul = 1, c;
@@ -137,6 +156,11 @@
       if (!len) continue;
       var color = pk.pal[get()], flags = get();
       if (typeof color !== 'string') throw new Error('packed drawing names a colour it does not hold');
+      var paint = null;
+      if (flags & 16) {
+        paint = pk.v === V_PAINT ? pk.w[get()] : null;
+        if (typeof paint !== 'string') throw new Error('packed drawing names a paint it does not hold');
+      }
       var px = 0, py = 0, ps = 0, pt = 0;
       for (var j = 0; j < len; j++) {
         px += get(); py += get(); ps += get(); pt += get();
@@ -144,6 +168,7 @@
         if (j === 0 && (flags & 2)) o.start = true;
         if (flags & 1) o.erase = true;
         if (j === 0 && (flags & 12)) o.pen = flags & 4 ? 'ink' : 'pencil';
+        if (j === 0 && paint) { o.pen = 'water'; o.wc = JSON.parse(paint); }
         points.push(o);
       }
     }

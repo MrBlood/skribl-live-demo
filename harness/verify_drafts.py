@@ -630,6 +630,39 @@ with sync_playwright() as p:
         check(f"{_label}: no page errors", not errors, "; ".join(errors[:2]))
         ctx.close()
 
+    # A LONG PAINTING (Dec 21). One line of watercolor left the whole drawing in
+    # plain JSON (the packer could not describe it), so a painting past about
+    # 75,000 points filled the storage and was not saved at all. Every third
+    # line is paint here, a moment of the paper's now and then. Put on the
+    # canvas unpainted (its water would be minutes of work) and saved as any
+    # drawing is; the shorter one goes through a reload as well.
+    PAINT = """(d) => { let at = 0; const W = [{ p: [['ultra', 1]], w: 4, b: 40, g: 50, e: 20 }, { p: [['rose', 0.6], ['hansa', 0.4]], w: 8, b: 70, g: 45, e: 0 },
+        { p: [], w: 12, b: 100, g: 30, e: 10 }, { do: 'dry' }];
+      d.groups.forEach((len, g) => { if (len && g % 3 === 0) { d.pts[at].pen = 'water'; d.pts[at].wc = W[(g / 3) % 4];
+        for (let j = 0; j < len; j++) { d.pts[at + j].color = 'rgba(124, 92, 255, 0.55)'; d.pts[at + j].erase = false; } } at += len; }); return d; }"""
+    PSIG = """(q) => [q.x, q.y, q.size, q.t, q.color, q.start === true, q.erase === true, q.pen || '', JSON.stringify(q.wc || null)].join(',')"""
+    PADPAINT = """(n) => { const d = (""" + PAINT + """)((""" + GEN + """)(n)), sig = """ + PSIG + """;
+      strokes = d.pts; strokeGroups = d.groups; hasContent = true; recorded = true; finishedRecording = true;
+      const durable = flushPadDraft(), raw = localStorage.getItem('skribl_autosave_v1') || '', rec = raw ? JSON.parse(raw) : {};
+      const back = rec.packed ? unpackDraft(JSON.parse(raw)).strokes : rec.strokes || [], want = d.pts.map(SkriblPointWrite.point);
+      return { durable, chars: raw.length, packed: !!rec.packed, off: want.filter((q, i) => !back[i] || sig(q) !== sig(back[i])).length + Math.abs(want.length - back.length),
+               plain: JSON.stringify(want).length }; }"""
+    PADPAINTED = """(n) => { const d = (""" + PAINT + """)((""" + GEN + """)(n)), sig = """ + PSIG + """, want = d.pts.map(SkriblPointWrite.point);
+      return { n: strokes.length, off: want.filter((q, i) => !strokes[i] || sig(q) !== sig(strokes[i])).length, paint: strokes.filter(q => q.pen === 'water').length }; }"""
+    ctx = b.new_context()
+    pg = ctx.new_page()
+    pg.goto(f"{BASE}/skribl-pad", wait_until="load")
+    pg.wait_for_timeout(800)
+    made = pg.evaluate(PADPAINT, 120000)
+    check("a long painting (120,000 points, every third line watercolor): it is saved, packed, in under a tenth of what it is as plain words, its paint with it",
+          made["durable"] and made["packed"] and made["off"] == 0 and made["chars"] < made["plain"] / 10, f"{made['chars']:,} characters, {made['plain']:,} plain; {made['off']} points off; saved {made['durable']}")
+    pg.evaluate(PADPAINT, 21000)
+    pg.reload(wait_until="load")
+    pg.wait_for_timeout(500)
+    back = pg.evaluate(PADPAINTED, 21000)
+    check("...and one of 21,000 is back after a reload, point for point, every line of paint with its brush", back["n"] == 21000 and back["off"] == 0 and back["paint"] > 20, str(back))
+    ctx.close()
+
     # Undone strokes are part of the draft (they come back as redo): packed too.
     ctx = b.new_context()
     pg = ctx.new_page()
@@ -727,6 +760,23 @@ with sync_playwright() as p:
               f"groups match {same['groups']}, photo {same['photo']}, first {same['first']}")
         check(f"{_label}: no page errors", not errors, "; ".join(errors[:2]))
         ctx.close()
+
+    # A LONG PAINTED FLIP, the same: a page with paint in it is packed as any page is.
+    ctx = b.new_context()
+    pg = ctx.new_page()
+    pg.goto(f"{BASE}/flip", wait_until="load")
+    pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.flip")
+    pg.wait_for_timeout(500)
+    made = pg.evaluate("""(n) => { const d = (""" + PAINT + """)((""" + GEN + """)(n)), sig = """ + PSIG + """, pages = []; let at = 0, gi = 0;
+      while (gi < d.groups.length) { const st = [], gr = []; while (gi < d.groups.length && st.length < 6000) { const g = d.groups[gi++]; for (let j = 0; j < g; j++) st.push(d.pts[at++]); gr.push(g); } pages.push({ strokes: st, strokeGroups: gr }); }
+      frames = pages; idx = 0; flushFlipDraft();
+      const raw = localStorage.getItem('skribl_flip_autosave_v1') || '', rec = raw ? JSON.parse(raw) : { frames: [] }, packed = rec.frames.filter(f => f.packed).length;
+      const back = rec.frames.length ? unpackFrames(JSON.parse(raw)).frames : []; let off = 0;
+      pages.forEach((f, p) => f.strokes.map(SkriblPointWrite.point).forEach((q, i) => { const r = back[p] && back[p].strokes[i]; if (!r || sig(q) !== sig(r)) off++; }));
+      return { pages: pages.length, packed, off, chars: raw.length }; }""", 120000)
+    check("Flip, a long painted animation (120,000 points): every page packed, its paint with it, in under a million characters",
+          made["packed"] == made["pages"] and made["off"] == 0 and 0 < made["chars"] < 1_000_000, str(made))
+    ctx.close()
 
     print("\nSHAPE — a reload brings a drawing back on its own canvas, not the one the window suggests")
     # The owner, on a desk: a square drawing came back low and to the left, its
