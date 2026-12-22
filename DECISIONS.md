@@ -71195,8 +71195,8 @@ THE DOUBLE CHECK AND THE MACRO CHECK, as the owner asked:
   old one, which lands. It found the worker standing behind every page, and
   THE DISCONNECT IN THE CHECKS THEMSELVES, next.
 - THE WHOLE BATTERY on the branch, dispatched (free). The first: six suites
-  red, the same on both databases, every one the harness's own (below); the
-  last is in the pull request.
+  red, the same on both databases, every one the harness's own (below). The
+  last (50940915541, on 14cc30c): green on every one of its 21 jobs.
 
 THE CHECKS WERE LOOKING AT ANOTHER DOOR. Some ninety suites asked "/" for the
 Pad, which it had not been at blooby.app since Nov 11; they ask /skribl-pad
@@ -71236,3 +71236,123 @@ the cold read.
 SAID WHILE LOOKING: blooby.me, somebody else's, is a desktop app called Blooby
 with an animated mascot (FUTURE.md 6aj; docs/LAWYER-NOTE.md, question 8):
 Cal's advice is to have the name searched before friends are invited.
+
+## After v331 -- Handoff, Dec 21 evening: one house, Blooby at the top of blooby.app and BloobToob at /bloobtoob; how fast your profile picture draws, on the list; main's run after #1451 to read first
+
+The session (dec21c) began Dec 21 at 3:54 PM (Mountain Time) with "Read the
+newest Handoff in DECISIONS.md and pick up from there". One job, the
+owner's: Blooby at the top of its address (the entry above). Nothing on a
+screen changed but the address. Not sealed since v331, and that is fine.
+
+MERGED: #1451, the evening of Dec 21: Blooby at the top of blooby.app,
+BloobToob at /bloobtoob, every address from before landing on its page (the
+entry above); with it the tidy, 6be (how fast your profile picture draws),
+the starter in docs/NEXT-SESSION.md and this handoff, so there is one deploy.
+No table, no migration, nothing in the install.
+
+THE RUNS:
+- THE BRANCH'S LAST FULL ONE, 50940915541 on 14cc30c: green on every one of
+  its 21 jobs, the first time (nine parts on each database, Firefox, WebKit,
+  the video), read 6:55 PM. Only documents came after it.
+- MAIN AFTER #1450 (0e00f7f), where the last handoff stopped: green on every
+  job.
+- MAIN AFTER #1451: THE NEXT SESSION'S FIRST JOB, every job.
+
+LIVE: Render puts main up by itself. Looked at from outside right after the
+merge, as a stranger (the splash at every address, old and new; the sign-in
+page; the old sign-in bookmark; both workers; the Render address); how it went
+is in Cal's last message to the owner. THE TELL, for any session:
+blooby.app/social/manifest.webmanifest says `"start_url":"/"` (it said
+"/social/" before).
+
+THE OWNER'S WORDS THIS SESSION, in order (the ones that decide and the ideas are
+whole in FUTURE.md 6bd and 6be):
+- 3:54 PM, the starter. 4:01 PM, the ideas (bloobtoob.com, blooby.me,
+  "how does Bluesky do it?"). 4:10 PM, "blooby.me is someone else's.  One
+  house at blooby.app with bloobtoob forwarding in for now."
+- "I changed it to max.  Do you see that?": yes, this session ran at max.
+- "This seems complicated.  Double check everything, then a more macro
+  check.  Wow this is important.  Better get this right." 5:18 PM, "There's
+  probably layers of disconnect on this process shift.  Please back
+  engineer this and find any flaws after it's done."
+- 6:08 PM, "Yes and let me know when it's trued up", to the three checks'
+  results and where it stood: taken as the go once the last run was green,
+  and said back so.
+- 6:24 PM, "Let's start a Freshy if all is well.  New session, tidy up and
+  white glove.  Then handoff and comprehensive starter chat.  Start at max
+  effort" (this entry).
+- About 6:30 PM, "Also add choose how fast your profile pic draws": 6be,
+  item 43.
+
+ASKED FIRST NEXT, one question at a time, defaults first, in plain words:
+1. THE MOVE ON THE OWNER'S iPHONE, five minutes: docs/DEVICE-CHECKLIST.md,
+   "Blooby at the top of its address". Nothing here can open the Home Screen
+   app or take a nudge from Apple.
+2. BLOOBTOOB.COM: where was it bought? Then walk through forwarding it to
+   https://blooby.app/bloobtoob, temporary (302). At most sellers it is one
+   setting called Forwarding or Redirect. On Cloudflare it is a DNS record
+   for the name with the orange cloud on (their docs use 192.0.2.1) and a
+   Redirect Rule (Rules, Redirect Rule; any plan has them).
+3. THE TWO DEVELOPER DEMOS at blooby.app/feed and /host/ (6bd). Cal's
+   default: both go on to Home there, before the lock comes off.
+4. THE GALLERY'S ADDRESS, /explore (6bd). Cal's default: leave it until the
+   name is settled.
+TO MEND WITHOUT ASKING, a fix: a drawing being made in the Pad over a page
+is lost when that page goes (6bd). Mock it first only if words appear.
+THEN THE ORDER (FUTURE.md 6ay): 43, how fast your profile picture draws,
+mocked first; 22 (X3)'s three open parts, each mocked first; 21 (X2),
+friends, once the device check is done; 23 (N3).
+
+THE OWNER'S OWN STEPS:
+- Y5, GITHUB'S ABOUT LINE AND WEBSITE: DONE (found set, Dec 21).
+- THE EFFORT VARIABLE: the environment has no variables, so a session starts
+  at its own level unless it is started at another. The one after this is to
+  be started at max, the owner's word. To make it every session's: the environment, Edit, environment variables,
+  `CLAUDE_CODE_EFFORT_LEVEL=max` (a session may not set it).
+- THE NAME (6aj, docs/LAWYER-NOTE.md question 8): have Blooby searched before
+  friends are invited; blooby.me is somebody else's app of that name.
+- Y6, GITHUB'S OLD BRANCHES: 158. The list of 150 that hold nothing main
+  lacks was sent Dec 21 (branches-to-delete.txt); how is in the midday
+  handoff.
+- Y2, the device check. P1, backups in a second place (money). X4, Two
+  hands' switch, after 32. The two older sessions' switched-off scheduled
+  tasks (Dec 10, Dec 12). SKRIBL_SOCIAL_FIRST_INVITE on Render, spent. All
+  as the midday handoff has them.
+- The environment's network list has blooby.me on it (the owner's OK, Dec 21,
+  to look at it once); it can come off.
+
+STALENESS, CHECKED (docs/TIDY.md, with the owner's white glove):
+- THE TREE: `git status` clean, one worktree, no stash, no server, the branch
+  reset to main after the merge.
+- WHAT IS CURRENT: the addresses in every living doc (two in
+  harness/README.md were the old ones; 6bd's "where it stands" says it stood
+  then); START-HERE's "The live demo"; 6ay's marks; the read order; Y5.
+- EVERY LINK AND SECTION NUMBER the docs give leads somewhere (a scan of the
+  links; SOCIAL-SITE's 146 sections). `coloraudit.py --check`: the colour
+  table is made from the stylesheets as they stand.
+- NOTHING LEFT BEHIND: no unused import added, no unused class (764 in
+  social.css), no debugging line, no name of what was removed.
+- `verify_docs` 164/164. MISSION.md at 217 quotes, WORKING-AGREEMENTS with it.
+- OUTSIDE THE TREE: this session's temporary databases, folders and logs
+  cleared; the hourly check-in deleted once the owner was told.
+
+LEARNED, FOR THE NEXT SESSION:
+- WHERE THINGS LIVE HAS LAYERS A SUITE CANNOT SEE: a page already open, a
+  worker already on a phone, a cookie, the app's own copy of its address, a
+  copy kept by the network in front. `harness/tools/rehearse.py` goes through
+  a deploy with somebody in the middle of it. Then a cold read by somebody
+  given the code and never the reasoning: it found three faults that the
+  suites, the deliberate breaks and the first rehearsal had not.
+- A WORKER IS LOOKED AT AGAIN ONLY AS A PAGE IN ITS FOLDER OPENS. Move the
+  pages out and it is never renewed.
+- THE NETWORK IN FRONT IS CLOUDFLARE (Render's). The two workers are asked for
+  anew every time (`no-cache`); a `?v=` file is kept a year only when the name
+  matches its content, so an old file cannot be kept under a new one's name.
+- UNDERSTAND A RED BEFORE TELLING THE OWNER WHAT IT MEANS. Cal said the Pad
+  brought back a removed photo; it was the check, reading an empty picture's
+  address. Taken back the same evening.
+- check_centring IS RED ON THIS BOX AND WAS BEFORE: 111 findings its list does
+  not have, the same on the version before, all 542 measurements within a
+  quarter pixel. Why the list is behind was not looked into. It is
+  optional; whoever next needs it makes the list again (the full sweep, 17
+  minutes).
