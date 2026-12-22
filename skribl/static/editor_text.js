@@ -48,6 +48,7 @@
 
   window.SkriblText.attach({
     canvas: canvas,
+    changed: function () { if (typeof scheduleAutosave === 'function') scheduleAutosave(); },
     logical: getCanvasLogicalSize,
     pen: function () { return { color: penColorFor(color), size: size }; },
     begin: function () {

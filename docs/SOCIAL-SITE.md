@@ -7997,6 +7997,11 @@ opened, half filled, and its page taken away.
   something, and the other way round, each waits whole for its own door; so does
   what Make holds while a post, or a piece of art, is edited. A finished
   draw-back put away unposted is in its sheet when its pen is pressed again.
+- **What is chosen and typed for a drawing goes with it**, over a page and on the
+  editors' own pages: how it is wrapped (a paper drawn by hand and its tune
+  whole), a title and a caption, the words in Text's box; and a wrapping paper
+  still being drawn waits in its own layer, by its × or by a page that went,
+  until it is used (`verify_keepsheet`).
 - **It is let go of** once it is posted, sent, saved or taken out with Remove.
 - **It comes up quietly**: the editor starts in the drawing's own shape with the
   empty canvas's words held back until it is in, so nothing flashes or jumps.

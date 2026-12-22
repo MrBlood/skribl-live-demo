@@ -152,6 +152,37 @@ function storeMediaBytes(kind) {
                     // the failure and nothing about its cause (v294).
                     console.error('[skribl] ' + kind + ' bytes: store write failed: ' + _errName(e)); });
 }
+/* THE WRAP IS THE DRAWING'S TOO (Dec 21; Flip's autosave has carried it since
+   Dec 4, and a reload unwrapped the Pad's). The moment shown before Play
+   (app.js wrapAt) and the wrapping paper ride in the quick record, and what a
+   paper weighs (a new one's picture and recording, its tune) goes to IndexedDB
+   beside the photo, once each time the wrap changes. Read back, it is laid on
+   the paper it was left out of (lib/wrappaper.js merge), and until it is, that
+   module says the paper as it was kept, so a save in between writes the same. */
+let _wrapStored = null;   // the bytes the store has, as text; undefined when a write failed
+function wrapKept() {
+  const W = window.SkriblWrapPaper, at = wrapPoints(), paper = W ? W.keep({ media: false }) : null;
+  return at || paper ? { ...(at ? { at: at } : {}), ...(paper ? { paper: paper } : {}) } : undefined;
+}
+function storeWrapBytes() {
+  const W = window.SkriblWrapPaper, S = window.SkriblDraftStore, text = W ? W.whole() : null;
+  if (!S || PAD_DRAFT_OFF || text === _wrapStored) return;
+  _wrapStored = text;
+  (text ? S.put('pad:wrap', { json: text }) : S.del('pad:wrap')).catch((e) => {
+    if (_wrapStored === text) _wrapStored = undefined;   // the next save tries again
+    console.error('[skribl] the wrapping paper: store write failed: ' + _errName(e));
+  });
+}
+function bringWrapBack(w) {
+  const W = window.SkriblWrapPaper, S = window.SkriblDraftStore, lite = w && w.paper;
+  wrapAt = (w && w.at) | 0; wrapAt = wrapPoints();
+  if (!W) return;
+  W.restore(lite);
+  if (!lite || !lite.left || !S) return;
+  const at = W.gen();
+  S.get('pad:wrap').then((r) => { if (r && r.json && W.merge(lite, JSON.parse(r.json), at)) _wrapStored = r.json; })
+    .catch((e) => console.error('[skribl] the wrapping paper: could not be read: ' + _errName(e)));
+}
 /* A DOCUMENT OPENED IS THE ONLY DOCUMENT (v317 review). Opening a saved draft,
    a backup, or Undo's snapshot went through loadSkribl, which reset the canvas
    and the media on screen but not this file's book-keeping: the old session's
@@ -294,6 +325,13 @@ function mediaDurabilityOk() {
 function draftIsDurable() { return durableRev === draftRev && mediaDurabilityOk(); }
 let autosaveTimer = null;
 
+function padSheet() { return window.SkriblPostSheet && window.SkriblPostSheet.current; }
+/* What was typed and not yet written or posted, back in its boxes: the Post
+   sheet's, and Text's where this tab has none of its own (a reload has). */
+function wordsBack(d) {
+  if (padSheet()) padSheet().typed(d.post);
+  if (d.text && window.SkriblText && !window.SkriblText.words()) window.SkriblText.restore(d.text);
+}
 function serializeAutosave() {
   let baseSnapshot = null;
   try {
@@ -381,7 +419,12 @@ function serializeAutosave() {
     title: ((document.getElementById('skriblName') || {}).value || '').trim() || undefined,
     pauseMode: pauseMode,
     playSpeed: authorSpeed || undefined,
-    playLoop: authorLoop || undefined   // ...and Plays, On a loop (the Post sheet)
+    playLoop: authorLoop || undefined,   // ...and Plays, On a loop (the Post sheet)
+    // ...its wrap (above), and the words typed on that sheet and not posted yet
+    // (lib/postsheet.js words()), as Flip's.
+    wrap: wrapKept(),
+    post: (padSheet() && padSheet().words()) || undefined,
+    text: (window.SkriblText && window.SkriblText.words()) || undefined   // ...and those in Text's box, not yet written
   });
 }
 
@@ -608,6 +651,7 @@ function writeAutosave() {
     }
     durableRev = rev;
     sessionOwnedDraft = true;   // real work written: later empty = deliberate clear
+    storeWrapBytes();
     // A slot whose bytes failed to store gets another write with every save
     // (v294). The amber below is then a report on THIS save, not a verdict
     // carried from attach time.
@@ -703,6 +747,10 @@ function clearAutosave() {
   // on screen, and the next drawing's autosave names them; with their bytes
   // gone, a reload said "Media missing" under a pill that had said Saved.
   // New Skribl removes the media before it gets here, so its bytes still go.
+  // Its wrap's bytes too: a wrap still on the sheet is written again with the
+  // next drawing's save.
+  if (window.SkriblDraftStore && !PAD_DRAFT_OFF && _wrapStored !== null) SkriblDraftStore.del('pad:wrap').catch(() => {});
+  _wrapStored = null;
   if (_mediaPresent()) return;
   if (window.SkriblDraftStore && !PAD_DRAFT_OFF) {
     SkriblDraftStore.del('pad:photo').catch(() => {});
@@ -1150,6 +1198,10 @@ function restoreAutosave(data) {
   pendingPhotoMeta = (data.photoMeta && data.photoMeta.name) ? data.photoMeta : null;
   refreshPendingCards();
 
+  // The wrap, and the words typed for it, now that its lines and its name are in.
+  bringWrapBack(data.wrap);
+  wordsBack(data);
+
   // The bytes are asked for next (reAddMediaFromStore, below). The route amber
   // is shown by the store lookup when it MISSES, not here: shown at this
   // moment it was a false alarm flashed on every healthy restore (v294 audit,
@@ -1173,7 +1225,8 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
   text: () => JSON.stringify(serializeAutosave()),
   media: () => ({
     photo: (photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg._draftData) || null,
-    music: (audioEl && audioEl._draftData) || null
+    music: (audioEl && audioEl._draftData) || null,
+    wrap: window.SkriblWrapPaper ? window.SkriblWrapPaper.whole() : null
   }),
   lay: (text, media) => {
     const d = unpackDraft(JSON.parse(text)), pm = d.photoMeta, mm = d.musicMeta;
@@ -1183,6 +1236,7 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
     loadSkribl({
       version: 2, schemaVersion: 2, playbackMode: 'replay', fps: null, title: d.title, canvasSize: d.canvasSize,
       pauseMode: d.pauseMode, playSpeed: d.playSpeed || 'auto', playLoop: d.playLoop, takes: d.takes,
+      wrap: media.wrap ? Object.assign({}, d.wrap, { paper: JSON.parse(media.wrap) }) : d.wrap,
       frames: [{ strokes: pts, strokeGroups: groups, baseSnapshot: d.baseSnapshot, background: d.background, recolors: d.recolors,
                  photo: media.photo ? Object.assign({}, pm, { data: media.photo }) : null,
                  music: media.music ? Object.assign({}, mm, { data: media.music }) : null }]
@@ -1192,6 +1246,7 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
     if (pm && !media.photo) pendingPhotoMeta = pm;
     if (mm && !media.music) pendingMusicMeta = mm;
     refreshPendingCards();
+    wordsBack(d);
   }
 });
 
@@ -1278,6 +1333,7 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
       // Its canvas goes with it, as a post's does: without it the draft opened
       // on whatever shape the opening window chose.
       const payload = { version: 2, schemaVersion: 2, playbackMode: 'replay', fps: null, canvasSize: d.canvasSize || null,
+        ...(d.wrap ? { wrap: d.wrap } : {}),
         frames: [{ strokes: d.strokes || [], strokeGroups: d.strokeGroups || [], baseSnapshot: d.baseSnapshot || null,
                    background: d.background || null, photo: null, music: null }] };
       return window.SkriblSavedDrafts.keep('pad', 'From another tab' + (when ? ', ' + when : ''), payload)
