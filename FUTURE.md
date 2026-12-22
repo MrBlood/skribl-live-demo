@@ -2879,12 +2879,9 @@ painted line's new colour"). Next:
   per second are its animation, and a song can keep its clock), for a mock.
   And a watercolor example to watch in the drawer, drawn through the real
   Pad to the replay's bar.
-- WITH STEP 3, A LONG PAINTING KEPT PACKED. Past 20,000 points the editors
-  keep their autosave packed (lib/pointpack.js), and a water line is not
-  packable yet: pack() refuses what it cannot describe, by design, so a
-  long drawing with any paint in it autosaves as plain JSON, as every
-  drawing did before the packing, and a very long one can fill the
-  browser's storage.
+- WITH STEP 3, A LONG PAINTING KEPT PACKED. BUILT Dec 21 (DECISIONS.md, "A long
+  painting is saved packed"): a line of paint is packed with the rest, so a
+  painting is kept in the browser's storage as a long drawing is.
 
 None of these started.
 
@@ -2992,8 +2989,9 @@ which the code and the suites cite.
     works the paint out from when the drawing opens, and the brush waits
     for its paint, in the Pad's Play, the link page and the feed's player;
     a painted Flip's pages made on the helper too ("Watercolor at 16x,
-    Flip's half"). Next: whether a Flip page that draws itself waits for
-    its paint (a mock); the example to watch; a long painting kept packed.
+    Flip's half"). A long painting kept packed, BUILT Dec 21
+    ("A long painting is saved packed"). Next: whether a Flip page that draws
+    itself waits for its paint (a mock); the example to watch.
 43. How fast your profile picture draws, the artist's pick (the owner, Dec
     21: "Also add choose how fast your profile pic draws"; 6be). MOCKED the
     same evening (https://claude.ai/artifact/PuQh9kLVQLcEDv39QCemkM); the
