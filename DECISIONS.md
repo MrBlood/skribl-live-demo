@@ -72418,3 +72418,17 @@ FOR THE BUILD, none of it decided:
   round where the song does not.
 - The Restart door has nothing to do for a song that does not come round. Flip: the same drawer; its
   pages go round under the whole song, on its beat, as they do.
+
+## After v331 -- One red row on main after #1468: a face's two seconds read as 3.3, by a stopwatch and a held frame (Dec 22, about 10:50 AM)
+
+Main's run 51115613187 was green in every job but one: `verify_facepace` on PostgreSQL's second
+shard (its twin green, and here alone 13/13), where a face told to draw in 2 seconds "took" 3275 ms,
+the 5 and the 3 beside it exact. NOT THE FACE. A box kept busy with fourteen loops did not move it by
+more than 20 ms; one frame held for 1.3 seconds, 1.85 seconds after the tap, read 3154, to the life.
+A drawing ends on a frame, and the check timed it with a stopwatch from outside.
+
+It reads THE PLAYER'S OWN CLOCK now (`TOOK`): how far the drawing had got against how long it had been
+going, the last time it was seen drawing, which is 5000, 2000 and 3000 to the millisecond; held to
+within 50 ms, where the stopwatch had 200. And it still has to be done by then, but for as long as a
+frame was truly held. SHOWN RED (`breaks.py`), each in both rows that time a face: a pace a thirtieth
+slow, the pick not heard, a face that never ends.

@@ -302,14 +302,28 @@ def stopped(n, exc):
     check(f"section {n} ran to its end", False, f"{type(exc).__name__}: {said}")
 
 
-# From the first frame it moves to its rest: how long the face in `sel` took, in ms. Read off the player's own clock with a
-# timer, not on every frame.
-TOOK = """([sel, ms]) => new Promise(res => { const f = document.querySelector(sel), t0 = performance.now(); let a = null;
+# How long the face in `sel` takes to draw, in ms. `pace`: all of it by the player's own clock, how far it had got against how
+# long it had been going, the last time it was seen drawing. `took`: from the first look that found it drawing to the first
+# that found it done. `held`: the longest the page was held meanwhile, between two looks or two frames. A drawing ends on a
+# frame, so that is how late its end can be with its pace as it should be: a runner that held one frame for 1.3 s read a face
+# of 2 seconds as 3.3 (main after #1468), and the stopwatch was all this had.
+TOOK = """([sel, ms]) => new Promise(res => { const f = document.querySelector(sel), t0 = performance.now(); let a = null, p0 = 0, pace = null, held = 0, was = 0, last = null, on = true;
+  const done = (v) => { on = false; res(v); };
+  (function frame(t) { if (t != null) { if (a !== null && last !== null) held = Math.max(held, t - last); last = t; } if (on) requestAnimationFrame(frame); })();
   (function look() { const e = f && f.querySelector('.skribl-inline'), s = e && e._skriblInline ? e._skriblInline.state() : null, now = performance.now();
-    if (s && s.state === 'playing' && a === null) a = now;
-    if (a !== null && s.state !== 'playing') return res(Math.round(now - a));
-    if (now - t0 > ms) return res(a === null ? null : -1);
+    if (a !== null) held = Math.max(held, now - was);
+    was = now;
+    if (s && s.state === 'playing') { if (a === null) { a = now; p0 = s.elapsedMs; } else if (s.elapsedMs > p0) pace = (now - a) * s.totalMs / (s.elapsedMs - p0); }
+    if (a !== null && s.state !== 'playing') return done({ took: Math.round(now - a), pace: pace === null ? null : Math.round(pace), held: Math.round(held) });
+    if (now - t0 > ms) return done({ took: a === null ? null : -1, pace: pace === null ? null : Math.round(pace), held: Math.round(held) });
     setTimeout(look, 12); })(); })"""
+
+
+def in_time(v, secs):
+    """All of it in `secs` by its own clock, and done by then: no sooner, and no later than its frames let it be."""
+    return v["took"] is not None and v["pace"] is not None and abs(v["pace"] - secs * 1000) <= 50 and -200 <= v["took"] - secs * 1000 <= 200 + v["held"]
+
+
 ROW = """() => { const row = document.querySelector('#faceSheet [data-face-pace]'); if (!row) return null;
   const sheet = row.closest('.make-sheet').getBoundingClientRect(), r = row.getBoundingClientRect(), pill = row.querySelector('.theme-pill'), sw = row.querySelector('[data-pace-switch]');
   const lit = sw.querySelector('[aria-pressed=true]'), p = pill.getBoundingClientRect(), l = lit ? lit.getBoundingClientRect() : { left: 0, width: 0 };
@@ -407,7 +421,7 @@ with sync_playwright() as p:
                 r = pg.evaluate(ROW)
                 rows[s] = {"took": took, "lit": r["lit"], "tint": r["tint"], "says": r["says"], "kept": kept("juno")}
             check("a tap moves the pill, says it, and draws the face again in that many seconds (within a fifth of one)",
-                  all(v["took"] is not None and abs(v["took"] - s * 1000) <= 200 and v["lit"] == f"{s} seconds" and v["tint"] and f"in {s} seconds" in v["says"] for s, v in rows.items()), str(rows))
+                  all(in_time(v["took"], s) and v["lit"] == f"{s} seconds" and v["tint"] and f"in {s} seconds" in v["says"] for s, v in rows.items()), str(rows))
             check("...with the drawing it already has: nothing is fetched again", before >= 1 and len(gets) == before, f"{before} before, {len(gets)} after")
             check("...and is kept with the account, 5 and 2 as they are, 3, where everybody starts, as none", [rows[s]["kept"] for s in (5, 2, 3)] == [5, 2, None], str(rows))
             pick(pg, 5)
@@ -438,7 +452,7 @@ with sync_playwright() as p:
                 seen[(drawn, secs)] = pg.evaluate(TOOK, [".prof-face .skribl-face", 9000])
                 close_ctx(ctx, pg)
             check("a face drawn in a second set to 5 takes five; one drawn in a minute set to 2 takes two, and three where nobody set it (within a fifth of a second)",
-                  all(v is not None and abs(v - (s or 3) * 1000) <= 200 for (d, s), v in seen.items()), str(seen))
+                  all(in_time(v, s or 3) for (d, s), v in seen.items()), str(seen))
         except Exception as exc:  # noqa: BLE001
             stopped(3, exc)
 
