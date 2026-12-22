@@ -786,7 +786,12 @@ with sync_playwright() as sp:
     # picks", Dec 22): a drawing laid where its song has its lines, and its
     # song ended on its last beat, spent first as verify_player_isolation's
     # line says (+2,600 B before).
-    _target = 174_124
+    #
+    # AND 1,470 B MORE for a whole song (the owner's "All yes", Dec 22): a song
+    # played from its own buffer, found behind its mark, and what a drawing and
+    # a Flip do under it (verify_player_isolation's line says what each file
+    # took), spent first (+1,560 B before).
+    _target = 175_594
     _margin = _target - lean_total
     check(f"REACHES the {_target:,} target (strip + whitespace collapse; 153,800 once its debt is paid)",
           lean_total <= _target,
