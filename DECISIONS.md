@@ -72190,6 +72190,11 @@ how).
 THE MUSIC, BY EAR: Follow the music has been measured here, never heard on the owner's
 iPhone. docs/DEVICE-CHECKLIST.md has the few taps, with the jellyfish's and the bird's.
 
+NOTICED, AND LEFT for the full song's work: a song begun from its top is heard from its
+thirtieth thousandth of a second (`lib/audioloop.js` LEAD, so its fade in is never late
+and it keeps time with the drawing), so a drum on its very first moment begins a little
+soft, the first time round only. As it was before this session.
+
 THE ORDER AFTER THOSE (FUTURE.md 6ay): the rest of 6bf, a full song and then the video,
 each mocked first; 21, friends, once the device check is done; 23.
 
