@@ -920,6 +920,9 @@ function serializeFlip(opts){
     ...((w) => (w.page != null || w.paper) ? { wrap: w } : {})({
       ...(wrapRaw() || {}),
       ...((k) => k ? { paper: k } : {})(window.SkriblWrapPaper && window.SkriblWrapPaper.keep(withMedia ? undefined : { media: false })) }),
+    // The words typed on the Post sheet and not posted yet, in this browser's
+    // own saves alone (`pack`), as the Pad's: never in a file or a post.
+    ...((w) => w ? { post: w } : {})((opts && opts.pack && postUI && postUI.words()) || null),
     // Timing does not need this -- fps and hold decide it -- but the SPEED
     // CONTROL does, or a reopened draft lights the wrong button. Omitted at the
     // default so an unsubdivided document writes what it always wrote.
@@ -1511,6 +1514,7 @@ function applyPayload(d){
   // as it was saved, one with none unwrapped (Wrap it again restores the
   // post's own after this, lib/rewrap.js).
   if(window.SkriblWrapPaper) window.SkriblWrapPaper.restore(d.wrap && d.wrap.paper);
+  if(postUI && d.post) postUI.typed(d.post);   // ...and what was typed on the Post sheet
   // Beat comes back with the document, the speed it was posted at refitted to
   // the pages and the beat it came with.
   beatBars = beatOf(d.beat);
@@ -7912,7 +7916,9 @@ var postUI = window.SkriblPostSheet ? window.SkriblPostSheet.attach({
   },
   // Opened by its host (a Change under a draw-back, Wrap it again), as Add
   // opened it: nothing plays under it (openShareCompose).
-  onOpen: () => { if(playing) stop(); }
+  onOpen: () => { if(playing) stop(); },
+  // Its words, its wrap and Plays are saved as they are chosen, as the Pad's.
+  changed: () => scheduleSave()
 }) : null;
 if(window.SkriblRewrap && postUI) setTimeout(() => SkriblRewrap.start({
   load: (d) => applyFlipDraftObject(d), open: (title) => postUI.rewrap(title), toast: (m) => chip(m) }), 0);
@@ -13624,10 +13630,12 @@ if(window.SkriblKeep) window.SkriblKeep.attach({
   busy: flipMediaBusy,
   shape: () => CW + 'x' + CH + 'x' + frames.length,
   text: () => JSON.stringify(serializeFlip({ media: false, recipes: true, pack: true })),
-  media: () => ({ photo: (!_db && bgImage) || null, music: (!_db && musicData) || null }),
+  media: () => ({ photo: (!_db && bgImage) || null, music: (!_db && musicData) || null,
+                  wrap: window.SkriblWrapPaper ? window.SkriblWrapPaper.whole() : null }),
   lay: (text, media) => {
     const d = unpackFrames(JSON.parse(text));
     d.bgImage = media.photo; d.music = media.music;
+    if(media.wrap) d.wrap = Object.assign({}, d.wrap, { paper: JSON.parse(media.wrap) });
     applyFlipDraftObject(d);
   }
 });

@@ -216,6 +216,7 @@
         if (done && !still()) loadPlayer().catch(function () {});
       } else if (state === 'success') {
         posting = false;
+        sent = { title: titleInput.value, caption: captionInput.value };   // the post's words now (words(), below)
         progressFill.style.width = '100%';
         statusLabel.textContent = 'Posted!';
         submitBtn.hidden = true;
@@ -598,7 +599,7 @@
      * is in it is still what this put there, so a rename, or a New Skribl,
      * carries through. Words typed in the box are the person's and stay; so
      * does a box they emptied, until the drawing's name changes. */
-    var filled = null, typedUnder = null;
+    var filled = null, typedUnder = null, typedIn = false;
     function fillTitle() {
       var N = window.SkriblName;
       if (!N) return;
@@ -611,6 +612,17 @@
       filled = null;
       typedUnder = window.SkriblName ? window.SkriblName.get() : null;
     });
+
+    /* WHAT IS PUT ON THE SHEET IS KEPT WITH THE DRAWING (Dec 21): a reload,
+     * or a phone putting the app away, brought the drawing back and took the
+     * title and the caption typed for it (and, on the Pad, its wrap). Each
+     * editor's own save carries them (words(), typed(), below) and is asked
+     * for one as they change (cfg.changed). Words already posted are the
+     * post's, and stay in their fields only (`sent`). */
+    var sent = { title: '', caption: '' };
+    function changed() { if (cfg.changed) cfg.changed(); }
+    titleInput.addEventListener('input', changed);
+    captionInput.addEventListener('input', changed);
 
     /* THE CAPTION SHOWS WHAT YOU WROTE, AND ITS CORNER IS YOURS (owner, after
      * v330: "maybe a way to expand box in lower right?"; of the mock's B3, "I
@@ -744,6 +756,7 @@
       var b = e.target.closest('button');
       if (!b || !cfg.plays || b.classList.contains('on')) return;
       settle([playsHint], function () { cfg.plays.set(b.dataset.plays === 'loop'); syncPlays(); });
+      changed();
     });
 
     function open() {
@@ -1228,7 +1241,7 @@
         var back = (WP.pick || WP.choose)('confetti');
         paperShow();
         say('Deleted. Anything you posted in it keeps its paper.');
-        back.then(function (ok) { if (!ok) paperShow(); wrapRepaint(); });
+        back.then(function (ok) { if (!ok) paperShow(); wrapRepaint(); changed(); });
         var tile = wrapPaper.querySelector('.post-wrap-tile[data-paper="confetti"]');
         if (had && tile) tile.focus();
       });
@@ -1236,7 +1249,7 @@
     function drawPaper(from) {
       if (!canDraw()) return;
       DP.open({ under: cfg.under(), from: from, done: function (r) {
-        WP.fresh(r).then(function () { paperShow(); wrapRepaint(); });
+        WP.fresh(r).then(function () { paperShow(); wrapRepaint(); changed(); });
       } });
     }
     /* GIFT MUSIC (Wrap, step 4; DECISIONS.md, "Wrap, mocked", answer 10):
@@ -1276,6 +1289,7 @@
       DP.tune({ from: from, done: function (t) {
         if (!WP.setTune(t)) return null;
         paperShow();
+        changed();
         return tuneChange;   // where the focus lands as the layer goes (Add has gone)
       } });
     }
@@ -1314,6 +1328,9 @@
       }
     }
     if (wrapRow) {
+      // Kept as it is chosen: heard here, once the row's own handlers have run.
+      wrapRow.addEventListener('input', changed);
+      wrapRow.addEventListener('click', changed);
       wrapRange.addEventListener('input', function () { wrapChoose(+wrapRange.value); });
       wrapBack.addEventListener('click', function () { wrapChoose(cfg.wrap.at() - 1); });
       wrapOn.addEventListener('click', function () { wrapChoose(cfg.wrap.at() + 1); });
@@ -1344,6 +1361,7 @@
             wrapSave.disabled = false;
             paperShow();
             say(why || paperSay());
+            changed();
           });
         });
         wrapSee.addEventListener('input', function () {
@@ -1618,7 +1636,8 @@
           if (headWas === null) headWas = headEl.textContent;
           headEl.textContent = o.head || headWas;
         }
-        if (fresh && typeof o.title === 'string') titleInput.value = o.title;
+        // ...unless one was typed here and kept (typed, below).
+        if (fresh && typeof o.title === 'string' && !typedIn) titleInput.value = o.title;
         if (fresh || !posting) asChoose(true);
         return true;
       }
@@ -1716,6 +1735,25 @@
       offerArt: offerArt,
       art: function () { return asArt ? { title: (titleInput.value || '').trim() } : null; },
       isOpen: function () { return !overlay.hidden; },
+      // What was typed here and not posted, for the editor's own save, and the
+      // same laid back in (WHAT IS PUT ON THE SHEET, above). A title the
+      // drawing's name put there is the name's, and the save has that.
+      words: function () {
+        var t = filled === null ? titleInput.value : '', c = captionInput.value, o = {};
+        if (t.trim() && t !== sent.title) o.title = t;
+        if (c.trim() && c !== sent.caption) o.caption = c;
+        return o.title || o.caption ? o : null;
+      },
+      typed: function (o) {
+        if (!o || typeof o !== 'object') return;
+        if (typeof o.title === 'string') {
+          titleInput.value = o.title;
+          filled = null;
+          typedIn = true;
+          typedUnder = window.SkriblName ? window.SkriblName.get() : null;
+        }
+        if (typeof o.caption === 'string') { captionInput.value = o.caption; updateCharCount(); }
+      },
       rewrap: rewrap,
       rewrapSaving: rewrapSaving,
       edit: edit,

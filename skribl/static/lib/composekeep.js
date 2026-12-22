@@ -17,7 +17,8 @@
  *
  * WHAT IS KEPT is what the editor's own autosave writes (its lines, what was
  * undone, its takes, its paper, its shape), so a long drawing is packed as its
- * own page's is, and its photo and song beside it, once each time they change.
+ * own page's is, and its photo, its song and what its wrap weighs (a paper it
+ * was given, its tune) beside it, once each time they change.
  * Written when the editor would have saved itself (a moment after the pen
  * lifts, never under it), and as the page goes.
  *
@@ -55,7 +56,7 @@
   /* `rev` counts changes: `safe` is the one written down, `begun` the one last
      begun, `held` the one the host holds too. */
   var rev = 0, safe = 0, begun = -1, held = 0, seq = 0;
-  var bytes = { photo: null, music: null };   // the photo and the song as last kept
+  var bytes = { photo: null, music: null, wrap: null };   // the photo, the song and the wrap as last kept
 
   function note(k) {
     try { var v = global.localStorage.getItem(NOTE + k); return v ? JSON.parse(v) : null; } catch (e) { return null; }
@@ -66,11 +67,12 @@
   function letGo(k) {
     try { global.localStorage.removeItem(NOTE + k); } catch (e) { /* none to let go */ }
     var S = global.SkriblDraftStore;
-    if (S) ['', '|photo', '|music'].forEach(function (x) { S.del(STORE + k + x).catch(function () {}); });
+    if (S) ['', '|photo', '|music', '|wrap'].forEach(function (x) { S.del(STORE + k + x).catch(function () {}); });
   }
   function why(what, e) { console.error('[skribl] kept while drawn, ' + what + ': ' + (e ? (e.name || 'Error') + ': ' + e.message : 'unknown')); }
 
-  /* ---- a photo and a song: bytes in the store, data: URLs in the editors ---- */
+  /* ---- a photo and a song: bytes in the store, data: URLs in the editors. A
+     wrap is words already (lib/wrappaper.js whole()), kept as they are. ---- */
   function urlOf(blob) {
     return new Promise(function (ok, no) {
       var r = new FileReader();
@@ -83,7 +85,7 @@
     if ((url || null) === bytes[kind]) return null;
     bytes[kind] = url || null;
     if (!url) return global.SkriblDraftStore.del(STORE + slot + '|' + kind).catch(function () {});   // taken off: its bytes go too
-    return fetch(url).then(function (r) { return r.blob(); })
+    return (kind === 'wrap' ? Promise.resolve(new Blob([url])) : fetch(url).then(function (r) { return r.blob(); }))
       .then(function (b) { return global.SkriblDraftStore.put(STORE + slot + '|' + kind, { blob: b }); })
       .catch(function (e) { if (bytes[kind] === url) bytes[kind] = null; throw e; });   // the next write tries again
   }
@@ -101,7 +103,7 @@
       return true;
     }
     try { text = ed.text(); m = ed.media(); } catch (e) { why('not written', e); return false; }
-    var head = { at: Date.now(), photo: !!m.photo, music: !!m.music, shape: ed.shape() };
+    var head = { at: Date.now(), photo: !!m.photo, music: !!m.music, wrap: !!m.wrap, shape: ed.shape() };
     var D = global.SkriblSavedDrafts, base = D && D.base ? D.base() : null;
     if (base) head.base = base;                 // the saved draft it was drawn on, as it stood
     /* The drawing itself in the note only where the page may be going; else a
@@ -111,7 +113,7 @@
     owned = true;
     begun = r;
     if (here) safe = r;
-    if (S) Promise.all([S.put(STORE + k, { at: head.at, text: text }), keepBytes('photo', m.photo), keepBytes('music', m.music)]).then(function () {
+    if (S) Promise.all([S.put(STORE + k, { at: head.at, text: text }), keepBytes('photo', m.photo), keepBytes('music', m.music), keepBytes('wrap', m.wrap)]).then(function () {
       if (mine !== seq) return;                 // a newer one is on its way
       safe = Math.max(safe, r);
       /* The store has it, so its note need not. No note: the host let it go
@@ -131,7 +133,7 @@
 
   global.SkriblKeep = {
     /* The editor's side, once, as it starts: { editor, empty(), busy(),
-       shape() -> "WxHxPAGES", text(), media() -> { photo, music },
+       shape() -> "WxHxPAGES", text(), media() -> { photo, music, wrap },
        lay(text, media) }. */
     attach: function (o) { ed = o; },
     /* Something changed: the editor's own autosave trigger. */
@@ -171,12 +173,12 @@
         was = rev;
         return d && n.base !== d.base ? null : n.text ? n : kept(true, '');
       }).then(function (rec) {
-        return rec && rec.text && Promise.all([rec, kept(n.photo, '|photo'), kept(n.music, '|music')]);
+        return rec && rec.text && Promise.all([rec, kept(n.photo, '|photo'), kept(n.music, '|music'), kept(n.wrap, '|wrap')]);
       }).then(function (a) {
-        return a && Promise.all([a[0], url(a[1]), url(a[2])]);
+        return a && Promise.all([a[0], url(a[1]), url(a[2]), a[3] && a[3].blob ? new Response(a[3].blob).text() : null]);
       }).then(function (a) {
         if (!a || rev !== was) return;          // drawn on while it was on its way: what is there stays
-        bytes = { photo: a[1], music: a[2] };
+        bytes = { photo: a[1], music: a[2], wrap: a[3] };
         ed.lay(a[0].text, bytes);
         if (draft && D.current() !== draft.id) D.resume(draft.id);   // still that draft, to save it again
         owned = true;
