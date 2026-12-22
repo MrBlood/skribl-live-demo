@@ -124,6 +124,7 @@ function clearAllWithUndo(again) {
   const prevName = window.SkriblName && window.SkriblName.reset ? window.SkriblName.reset() : null;
   // ...and the words typed in Text's box, not yet written (lib/textwrite.js forget).
   const prevWords = window.SkriblText && window.SkriblText.forget ? window.SkriblText.forget() : '';
+  const prevPost = padSheet() ? padSheet().forget() : null;   // ...and the Post sheet's title and caption
   if (!snap || !window.SkriblNewUndo) return;
   // The offer, its words and its Redo are lib/newundo.js's, Flip's too. Redo
   // is Start again (`again`, the new shape with it), or the clear alone.
@@ -133,6 +134,7 @@ function clearAllWithUndo(again) {
       loadSkribl(snap);
       if (window.SkriblName) window.SkriblName.restore(prevName);   // its names come back with it
       if (prevWords && window.SkriblText) window.SkriblText.restore(prevWords);   // the words in Text's box
+      if (prevPost) padSheet().typed(prevPost);   // and the Post sheet's
       if (window.SkriblSavedDrafts) window.SkriblSavedDrafts.resume(prevDraft);   // and its saved draft
     },
     redo: again || clearAllWithUndo

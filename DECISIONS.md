@@ -71547,6 +71547,159 @@ middle, and there is a hair of shadow under its bottom edge.
 LEARNED: A SHADE IS MEASURED ON EVERY GROUND IT CAN LIE ON, not on the two a
 new drawing starts with. A see-through black is a different thing on each.
 
+## After v331 -- Blooby's own files, lighter on phone data (the owner, Dec 21, evening)
+
+THE OWNER, about 8:27 PM: "It's so slow to respond.  Load times are long".
+Cal timed the live site from outside (pages in a tenth of a second) and asked
+which was slow, Blooby or the chat. The owner, 8:32 PM, with a picture of
+Running Blooby ("Pages answer in under 0.1 s", the slowest of the hour 1.0 s):
+"I don't have internet so it's data, but the response time seems good". So the
+server is quick, and what it sends has to cross a phone's data.
+
+WEIGHED ON THE WIRE, from the live site: `social.css` 95 KB, `social.js` 23 KB,
+every script and style of the site's 295 KB, with 946 KB to read once unpacked.
+Half of that is our own comments. Skribl's files have had theirs taken out on
+the way since v315 (`skribl/jsstrip.py`: a real lexer, the file on disk keeping
+every word); the site's never went through it. On a line of 1.5 Mb/s a first
+Home took 6.8 s to show its first drawing here, and 0.3 s once the files were
+kept. A phone asks for a file again only when its content changes, which on a
+day of many merges is most of them, several times.
+
+AS BUILT: the packing is one function now (`security.pack`), Skribl's own
+answer through it word for word, and `skribl.pack_static(app, bp)` gives it to
+another blueprint's files: the site asks for its own (`social/__init__.py`).
+295 KB to 140 on the wire (gzip), `social.css` 90 to 29, `social.js` 23 to 10;
+946 KB to 534 to read. `warm_assets` does them before the first visitor, with
+Skribl's (245 files; 212 before). The pages themselves leave as they were.
+
+NOTHING ON A SCREEN CHANGES. Pad and Flip: not theirs; theirs were already so.
+
+THE CHECKS: `verify_assetcache`, six rows on another blueprint's files (packed,
+kept a year, a made-up ?v= refused its promise, pages untouched, warmed, inside
+the caches' caps); `verify_jsstrip`, every script of the site's compiled by
+Chromium after the strip, and every stylesheet, Skribl's and the site's, read by
+the browser rule for rule before and after; `verify_hostconfig`, gunicorn's own
+count. SHOWN RED (`breaks.py`, the
+control 25 of 25): the site never asking, three rows; its pages packed too, that
+row; not warmed, that row; any ?v= believed, seven.
+
+LEARNED:
+- A SPEED WORRY IS ASKED ABOUT IN TWO WORDS: whose, and on what. The owner's
+  one line ("it's data") was worth more than an hour of timing the server.
+- THE SECOND STYLESHEET NEVER GOT WHAT THE FIRST ONE HAD. When a file of a kind
+  is added beside another, ask what the first one is given on its way out.
+
+## After v331 -- How fast your profile picture draws, built (FUTURE.md 6be, 6ay 43; Dec 21, evening)
+
+THE OWNER, Dec 21, about 6:30 PM: "Also add choose how fast your profile pic
+draws". Mocked that evening in the real Your face sheet, with a face that draws
+at the pace tapped (https://claude.ai/artifact/PuQh9kLVQLcEDv39QCemkM): A, a few
+lengths (2, 4, 8 seconds, As drawn up to 20); B, a slider for the exact seconds.
+The owner, about 8:36 PM: "Real time could be a long time.  A few choices, but
+longest should be 4 or 5 seconds right?" So real time went, and Cal's three were
+2, 3 and 5 (4 left out: beside 5 it looks the same), everybody starting at 3.
+The owner, about 8:41 PM: "Your picks!"
+
+BEFORE: a face drew at four times the pace it was made, and never longer than
+five seconds, so a quickly drawn one was gone in a second or two and a slow one
+took five. NOW it takes the time its person picked, to the hundredth of a
+second, whatever it took to draw.
+
+AS BUILT:
+- THE ROW, in Your face, under the face it is about, in the pieces Settings'
+  Watching is made of (the head, the one pill, the line). A tap is the change:
+  the pill moves, the line says it, and the face above draws again, with the
+  drawing it already has. One that did not reach the account goes back to what
+  is kept and says why.
+- KEPT WITH THE PERSON, not the drawing (`social_people.face_secs`, migration
+  3e9b71c4d2a8, empty is 3), so a new face keeps it.
+- SKRIBL'S HALF: the face macro's `secs`, and `SkriblFace.again()` for a page
+  where somebody picks. `speed` and `most` are as they were for another host.
+- FOUND BY LOOKING AT IT: the pill's tint was not there as the sheet rose (it is
+  placed by its size, and a sheet that is away has none). It is placed as the
+  sheet opens.
+
+FLIP: a face is drawn in the Pad; asked again when faces move (6ay, 36).
+
+THE CHECK: `verify_facepace` (new, 13 rows in six parts, its own server).
+SHOWN RED (`breaks.py`), eight of eight, each in the row it should be: the
+drawing fetched again at a tap; no tint as the sheet rises; the visitor never
+told; drawn again at the old pace; 3 written down; a 4 kept; a tap that did not
+reach never going back; the row shown with no face. `verify_icons` found the
+dial 0.24 of a unit short for a sheet's row; it has a sheet's own drawing now.
+
+AGAINST THE FOUR. Simple: three words in a pill, and you see it at once.
+Playful: tapping it is watching yourself being drawn. Kind: nobody waits. Exact:
+three seconds is three seconds. And does it help someone become more fully
+themselves? How you appear is part of saying who you are.
+
+NOT TESTED HERE: Safari on an iPhone. THE TELL: your page, the pen on your face:
+Draws in is under it.
+
+## After v331 -- What is put on the Post sheet is kept with the drawing (Dec 21, night)
+
+THE OWNER, Dec 21: "You are finding so many things, maybe look harder?" The rest
+of it, after "Kept while it is made" (which named three of these as left): an
+editor's own page brought its drawing back after a reload and left behind what
+had been chosen and typed for it. Seen by hand first, the Pad and Flip, on a
+phone: draw, wrap it, name it, caption it, reload.
+
+WHAT WENT, AND DOES NOT NOW:
+- THE PAD'S WHOLE WRAP: the paper, its see-through and how it comes off, the
+  moment before Play, a paper drawn by hand, its tune. Flip's save has carried
+  its wrap since Dec 4; the Pad's never did.
+- A TITLE AND A CAPTION typed on the Post sheet, on both.
+- THE WORDS IN TEXT'S BOX, on both, when a phone put the whole app away. (A
+  reload kept them: they were this tab's.)
+- A WRAPPING PAPER STILL BEING DRAWN in its own layer: by a reload, and by its ×,
+  which said nothing.
+- IN FLIP, A PHOTO, A SONG OR A DRAWN PAPER whose page was put away again before
+  it had loaded back: that save said the store had none, and the next page never
+  looked, with the bytes sitting there. Found by the check, not looked for.
+
+HOW:
+- THE WRAP rides in the Pad's quick record as in Flip's, and what it weighs goes
+  to IndexedDB once each time it changes (`lib/wrappaper.js whole()`). A quick
+  record whose bytes have yet to come back is written as it was (`owed`), and a
+  paper whose picture is still loading is chosen all the same (`keep()` asked
+  whether it was on the screen, so a save in that moment dropped it, on both).
+- THE SHEET SAYS WHAT WAS TYPED (`lib/postsheet.js words()`, `typed()`) and tells
+  the editor when any of it changes (`cfg.changed`): one module, both editors. A
+  title the drawing's own name put there is not somebody's words. Words that
+  were posted are the post's: they stay in their boxes as the record of it (v293)
+  and are not kept for what is drawn next.
+- OVER A PAGE the same goes with it (`lib/composekeep.js`, `wrap` beside `photo`
+  and `music`).
+- THE PAPER'S LAYER is a door like the site's (`lib/drawpaper.js doorOf`), its name
+  the drawing's first line and what the paper was begun on, so a paper begun for
+  one drawing is never shown for another. Closed with its ×, it is there at the
+  next +; used, it is the wrap's and the next one starts blank; New in its menu
+  starts it over.
+
+NEW TAKES THE SHEET'S WORDS, and its Undo brings them back: the owner's rule of
+Nov 22 for Text's box ("If I start new, any text I typed stays in the box and
+says this is a fresh one"). They stayed until now, which a reload used to clear.
+
+PAD AND FLIP: shared, but for each one's own save.
+
+THE CHECK: `verify_keepsheet` (new, 21 rows in six parts, its own server).
+SHOWN RED (`breaks.py`), sixteen of sixteen, each in the row it should be, the
+controls 12 of 12 and 5 of 5: the Pad's wrap left out; the moment forgotten;
+saved only as the page goes; its bytes never stored, and carried in the record;
+written away while coming back; Flip saying the store has none; the caption not
+kept; the name taken for words; New leaving them; posted words kept; Text's words
+forgotten; no wrap over a page; the paper with no door, with one door for every
+drawing, and kept once used.
+
+LEFT, AND SAID: words typed in Text on a canvas with nothing drawn yet go when the
+app is put away (an empty canvas keeps no draft); a music file picked in the
+tune's own layer and not used yet. FOR THE OWNER TO PICK: a piece opened from the
+Studio saves itself only when Save is pressed.
+
+NOT TESTED HERE: Safari and the Home Screen app; docs/DEVICE-CHECKLIST.md has the
+taps. THE TELL: the Pad, a wrapping paper, swipe the app away, open it, Post: it
+is still wrapped.
+
 ## After v331 -- A long painting is saved packed (X3's third open part, FUTURE.md 6ax; Dec 21, night)
 
 A long drawing is saved packed (`lib/pointpack.js`, v322): four characters a point

@@ -528,7 +528,7 @@ comments, no pinned skribl.
 
 | Where | What it is |
 |---|---|
-| `/@<handle>` | **A profile**, any case of the handle: their face, big, in a circle, drawing itself once (Skribl's face player, at 4x or quicker so it takes about four seconds; finished and still under Reduce Motion); their name, @handle and a few lines about them (plain text, 160 characters, 4 lines, nothing invisible or turned around, no links), and under them their one link if they have one (section 131); Share; and their public skribls as Skribl's own Gallery section, newest first, New and Hot and search within them, paging by cursor (since the map's step 4, their tabs in its place: section 16). Your own adds **Edit profile**, **Draw your face** (**Redraw my face** once you have one) and **Settings**, the word with the gear (section 14). Nobody by that name, never made or deleted, is one kind 404. |
+| `/@<handle>` | **A profile**, any case of the handle: their face, big, in a circle, drawing itself once (Skribl's face player, in 2, 3 or 5 seconds, their own pick, section 149; finished and still under Reduce Motion); their name, @handle and a few lines about them (plain text, 160 characters, 4 lines, nothing invisible or turned around, no links), and under them their one link if they have one (section 131); Share; and their public skribls as Skribl's own Gallery section, newest first, New and Hot and search within them, paging by cursor (since the map's step 4, their tabs in its place: section 16). Your own adds **Edit profile**, **Draw your face** (**Redraw my face** once you have one) and **Settings**, the word with the gear (section 14). Nobody by that name, never made or deleted, is one kind 404. |
 | `/you/edit` | **Edit profile**: your name, a few lines about you and your link (section 131), a form that works without a script, the server's limits said kindly under each field. |
 | `/you/face` | **Draw your face**: the real Pad over your profile, in its face mode (`?compose=1&face=1`, through `lib/composehost.js`: square, a face's words, no Flip), and "Use this face" sends the drawing here (JSON, the site's token). The site posts it through Skribl's `create_post`, UNLISTED, in the same transaction as your row that names it; a redraw deletes the old one through `delete_post`. |
 | `/you` | **Settings** now (the gear's): the account page of piece 2, and since section 14 the Theme first. |
@@ -7997,6 +7997,11 @@ opened, half filled, and its page taken away.
   something, and the other way round, each waits whole for its own door; so does
   what Make holds while a post, or a piece of art, is edited. A finished
   draw-back put away unposted is in its sheet when its pen is pressed again.
+- **What is chosen and typed for a drawing goes with it**, over a page and on the
+  editors' own pages: how it is wrapped (a paper drawn by hand and its tune
+  whole), a title and a caption, the words in Text's box; and a wrapping paper
+  still being drawn waits in its own layer, by its × or by a page that went,
+  until it is used (`verify_keepsheet`).
 - **It is let go of** once it is posted, sent, saved or taken out with Remove.
 - **It comes up quietly**: the editor starts in the drawing's own shape with the
   empty canvas's words held back until it is in, so nothing flashes or jumps.
@@ -8012,3 +8017,54 @@ search. Signed out, Make keeps under the device's own key (`~out`) as it did.
 `verify_keepdrawing` holds it (its docstring says each part); `verify_composer`
 12 and `verify_socialletters` hold what was there before. How each row was shown
 red: DECISIONS.md, "Kept while it is made".
+
+## 148. Blooby's own files, lighter on phone data (Dec 21)
+
+The owner, on a phone with no Wi-Fi: "It's so slow to respond.  Load times are
+long", and then, with Running Blooby's "Pages answer in under 0.1 s": "I don't
+have internet so it's data, but the response time seems good". The server was
+quick; what it sent was heavy. The site's scripts and styles are written in
+comments, as all of this is, and went out to phones with every word of them,
+where Skribl's have had theirs taken out since v315.
+
+- **Packed as Skribl's are** (`skribl.pack_static`, asked for in
+  `social/__init__.py`): comments out, compressed once per version, done before
+  the first visitor. Every site file together, 295 KB on the wire to 140;
+  `social.css`, which every page waits for before it can paint, 90 to 29.
+- **When it matters**: the first open after a new version. A file is named by
+  its content and kept for a year, so a phone asks again only for what changed,
+  and on a busy day that was most of it, several times.
+- **Nothing on a screen changes**, the pages leave as they were, and the files
+  on disk keep every word.
+
+`verify_assetcache` (another blueprint's files, packed the same),
+`verify_jsstrip` (every file of the site's still compiles, every sheet means the
+same to a browser, rule for rule), `verify_hostconfig` (gunicorn has them ready
+before its first visitor).
+
+## 149. How fast your profile picture draws (Dec 21)
+
+The owner: "Also add choose how fast your profile pic draws". Mocked with
+lengths, a slider for the exact seconds, and As drawn; the owner: "Real time
+could be a long time.  A few choices, but longest should be 4 or 5 seconds
+right?", and to three of them, "Your picks!"
+(https://claude.ai/artifact/PuQh9kLVQLcEDv39QCemkM).
+
+- **Where**: Your face, under the face itself (`_face.html` `face_doors(who,
+  pace=True)`): Draws in, 2 seconds, 3 seconds, 5 seconds, in the site's one
+  pill, and a line that says what it does. Not before there is a face, and not
+  among the first steps' doors.
+- **A tap is the change** (`profile.js`), and the face above draws again at that
+  pace, with the drawing it already has (`SkriblFace.again`: nothing is fetched).
+  One that did not reach the account goes back and says why.
+- **Kept with the person, not the drawing** (`social_people.face_secs`, migration
+  `3e9b71c4d2a8`; `models.face_secs`), so a new face keeps it. Everybody starts
+  at 3, kept as none. `POST /you/face-pace`, `{"secs": 2, 3 or 5}`.
+- **Everyone who opens the profile sees it so**, a face drawn in a second and one
+  drawn in an hour alike (the face player's `secs`; it was four times its pace,
+  or within five seconds). Under Reduce Motion, and for a viewer who starts
+  drawings with a tap, a face rests finished as it did.
+- **Flip**: a face is drawn in the Pad. When moving faces come (FUTURE.md 6ay,
+  36) this is asked of them.
+
+`verify_facepace` holds it; `verify_socialprofile`'s face draws in three.

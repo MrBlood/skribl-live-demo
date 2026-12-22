@@ -1191,7 +1191,7 @@ pad.forget(me.id + '/reply-to-' + post.id);
 
 Opened for the same thing again, on this page or a later one, the editor comes
 up with the drawing as it was left: its lines with their timing, what was
-undone, its photo and its song. The words are yours and nobody else reads them.
+undone, its photo and its song, how it is wrapped, and what was typed for it. The words are yours and nobody else reads them.
 Three rules: **say `keep()` first**, since a new key lets go of what the handle
 held for the last one (one thing's drawing is never shown at another); **put the
 person in the key**, or two people who sign in on one browser meet each other's
@@ -2082,6 +2082,12 @@ composer is a form", above).
   player's engine, so the page loads `skribl_inline_assets()` too (in either
   order), and it fetches the drawing itself (`GET /api/skribls/<id>`, a counted
   play). A drawing that cannot be had leaves the still picture in its place.
+- `secs=3` draws it in exactly that many seconds, however long it took to draw,
+  in place of `speed` and `most`: for a person who picks how long theirs takes.
+  On the page where they pick, `SkriblFace.again(face, secs)` draws one already
+  drawn there once more, in that time, with the drawing it has (nothing is
+  fetched, no play counted); false where there is nothing to draw (a still face,
+  Reduce Motion).
 - `small=True` shows the poster's small one (`/s/<id>/poster?w=s`, below),
   for a face drawn at 80px or less: its middle square is 243px, three pixels
   a point for a circle of 81. Leave it out for a bigger face, or one your CSS
@@ -3056,6 +3062,28 @@ visitor's, and returns how many it asked for. If gunicorn loads a wrapper
 around your Flask app (middleware), pass the Flask app itself; for anything
 that is not a Flask app with Skribl mounted it does nothing and returns 0.
 Skribl's own `gunicorn.conf.py` does this and logs the count and the time.
+
+### Your own scripts and styles, sent the same way (`pack_static`)
+
+If your site's files are written in comments as Skribl's are, they go out with
+every word of them. `skribl.pack_static(app, bp)` gives a blueprint of yours
+what Skribl's own files get: a year in the browser's cache under a `?v=` of
+their content, their comments taken out and compressed once per version, and
+`warm_assets` doing theirs with Skribl's. Call it before you register the
+blueprint, and name the files by their content:
+
+```python
+from skribl import asset_url, pack_static
+
+pack_static(app, bp)
+app.register_blueprint(bp)
+# in your templates' context: lambda name: asset_url(bp, name)
+```
+
+Your files alone: your pages leave as you made them. A file asked for without
+its `?v=`, or with one that is not its content, is served as it is on disk, and
+one the lexer cannot read is sent whole rather than guessed at. The Skribl site
+does this: its stylesheet went from 90 KB on the wire to 29.
 
 Plus one module-level seam:
 

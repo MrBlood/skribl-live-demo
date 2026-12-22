@@ -256,12 +256,13 @@
   /* Why a paper can't draw itself: false for one with a recording and no
      lines (a photo alone), true for one kept as a picture alone. */
   function picOnly() { return on() && !cur.ready && !!recOf() && !linesIn(recOf()); }
-  function json() {
-    if (!on()) return null;
+  function json() { return on() ? asIs() : null; }
+  function asIs() {
     var p = { see: seeN };
     if (cur.ready) p.ready = cur.name;
     if (offW !== 'peel') p.off = offW;
-    if (beforeW === 'draws' && draws()) p.before = 'draws';
+    // Asked of a paper whose picture is in; one still coming is taken at its word.
+    if (beforeW === 'draws' && (!on() || draws())) p.before = 'draws';
     if (tuneT) p.fade = fadeMs;
     return p;
   }
@@ -454,8 +455,12 @@
     return f || t ? f + ':' + t : '';
   }
   function keep(o) {
-    var p = json();
-    if (!p) return null;
+    // WHAT IS STILL ON ITS WAY IN IS CHOSEN ALL THE SAME (Dec 21): a save in
+    // that moment (a reload's own, a page put away) must not write it away. A
+    // quick record whose bytes have yet to come back is kept as it was said...
+    if (o && o.media === false && owed && owed.at === gen) return owed.p;
+    if (!cur) return null;   // ...and a paper whose picture is loading, by its name
+    var p = asIs();
     if (cur.name === 'new' && freshP) p.fresh = { picture: freshP.picture, thumb: freshP.thumb, drawing: freshP.drawing };
     else if (cur.id) p.mine = cur.id;
     if (tuneT) p.tune = tuneT;
@@ -466,7 +471,9 @@
     }
     return p;
   }
+  var owed = null;   // { p, at }: a quick record restored, and gen() then, until merge() has its bytes
   function restoreKept(p) {
+    owed = p.left ? { p: p, at: gen } : null;
     seeN = Math.max(0, Math.min(100, p.see | 0));
     offW = offOf(p);
     beforeW = beforeOf(p);
@@ -484,7 +491,7 @@
   /* Every change to the wrap made here counts one (gen()): a quick
      autosave's merge (flip.js) lays the paper it kept in IndexedDB only over
      the one it restored, never over one chosen since. */
-  var gen = 0;
+  var gen = 0, wholeP = null;
   function changes(f) { return function () { gen++; return f.apply(null, arguments); }; }
 
   window.SkriblWrapPaper = {
@@ -513,6 +520,17 @@
     /* Whether a draft of the wrap carries bytes (a new paper's, the tune's):
        a quick autosave then keeps them in IndexedDB (flip.js). */
     heavy: function () { return !!bytesOf(keep()); },
+    /* ...and the wrap whole, as the text the Pad's draft and an editor over a
+       host's page keep there; null with none to carry. The same text while
+       nothing about it has changed, so a save can tell it is kept already. */
+    whole: function () {
+      var p = keep();
+      if (!bytesOf(p)) return (wholeP = null);
+      var lite = JSON.stringify(keep({ media: false }));
+      if (!wholeP || wholeP.lite !== lite || wholeP.fresh !== freshP || wholeP.tune !== tuneT)
+        wholeP = { lite: lite, fresh: freshP, tune: tuneT, text: JSON.stringify(p) };
+      return wholeP.text;
+    },
     /* A quick autosave's paper (keep({ media: false })), and the full one
        kept beside it: the full one restored when the bytes the quick one
        left out are those, and the wrap is as the quick one restored it

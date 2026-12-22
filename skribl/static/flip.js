@@ -920,6 +920,11 @@ function serializeFlip(opts){
     ...((w) => (w.page != null || w.paper) ? { wrap: w } : {})({
       ...(wrapRaw() || {}),
       ...((k) => k ? { paper: k } : {})(window.SkriblWrapPaper && window.SkriblWrapPaper.keep(withMedia ? undefined : { media: false })) }),
+    // The words typed on the Post sheet and not posted yet, in this browser's
+    // own saves alone (`pack`), as the Pad's: never in a file or a post.
+    ...((w) => w ? { post: w } : {})((opts && opts.pack && postUI && postUI.words()) || null),
+    // ...and those in Text's box, not yet written (lib/textwrite.js words()).
+    ...((w) => w ? { text: w } : {})((opts && opts.pack && window.SkriblText && window.SkriblText.words()) || null),
     // Timing does not need this -- fps and hold decide it -- but the SPEED
     // CONTROL does, or a reopened draft lights the wrong button. Omitted at the
     // default so an unsubdivided document writes what it always wrote.
@@ -1110,8 +1115,16 @@ function saveNow(){
   if (!hasMedia) {
     // Nothing to spill: the lite payload IS the full payload, so this is one
     // synchronous write and no IndexedDB round trip.
+    //
+    // UNLESS ITS BYTES ARE ON THEIR WAY BACK (Dec 21): a page put away before a
+    // restore's read had landed was written as having none in the store, and
+    // the next one never looked for them, so a photo, a song or a drawn paper
+    // was gone while its bytes sat there. The record says they are, until the
+    // read lands.
     try {
-      slotWrite(JSON.stringify(serializeFlip({ recipes: true, pack: true })));
+      const rec = serializeFlip({ media: !_mediaFetchPending, recipes: true, pack: true });
+      if (_mediaFetchPending) rec.mediaInIdb = true;
+      slotWrite(JSON.stringify(rec));
       // 'saved' when this write omitted nothing AND nothing is waiting; amber
       // when a media record IS waiting to be re-added.
       //
@@ -1511,6 +1524,8 @@ function applyPayload(d){
   // as it was saved, one with none unwrapped (Wrap it again restores the
   // post's own after this, lib/rewrap.js).
   if(window.SkriblWrapPaper) window.SkriblWrapPaper.restore(d.wrap && d.wrap.paper);
+  if(postUI && d.post) postUI.typed(d.post);   // ...and what was typed on the Post sheet
+  if(d.text && window.SkriblText && !window.SkriblText.words()) window.SkriblText.restore(d.text);   // ...and in Text's box
   // Beat comes back with the document, the speed it was posted at refitted to
   // the pages and the beat it came with.
   beatBars = beatOf(d.beat);
@@ -6651,6 +6666,7 @@ if(window.SkriblText){
   let _txPage = null, _txT0 = 0, _txN = 0;
   window.SkriblText.attach({
     canvas: pad,
+    changed: () => scheduleSave(),
     logical: () => ({ width: CW, height: CH }),
     pen: () => ({ color: penColorFor(color), size: size }),
     begin: () => {
@@ -7912,7 +7928,9 @@ var postUI = window.SkriblPostSheet ? window.SkriblPostSheet.attach({
   },
   // Opened by its host (a Change under a draw-back, Wrap it again), as Add
   // opened it: nothing plays under it (openShareCompose).
-  onOpen: () => { if(playing) stop(); }
+  onOpen: () => { if(playing) stop(); },
+  // Its words, its wrap and Plays are saved as they are chosen, as the Pad's.
+  changed: () => scheduleSave()
 }) : null;
 if(window.SkriblRewrap && postUI) setTimeout(() => SkriblRewrap.start({
   load: (d) => applyFlipDraftObject(d), open: (title) => postUI.rewrap(title), toast: (m) => chip(m) }), 0);
@@ -13209,9 +13227,10 @@ function newSkriblWithUndo(preset){
   // ...and the words typed in Text's box, not yet written, as the Pad's New
   // takes them (lib/textwrite.js forget); its Undo brings them back.
   const words = window.SkriblText && window.SkriblText.forget ? window.SkriblText.forget() : '';
+  const post = postUI ? postUI.forget() : null;   // ...and the Post sheet's title and caption
   clearAllPages({ media: true });
   if(preset && preset.id!==currentSizeId() && !_db){ applyCanvasSize(preset.w, preset.h); syncCanvasSeg(); }
-  const undo = ()=>{ const ok = restoreClear(); if(words && window.SkriblText) window.SkriblText.restore(words); return ok || !!words; };
+  const undo = ()=>{ const ok = restoreClear(); if(words && window.SkriblText) window.SkriblText.restore(words); if(post) postUI.typed(post); return ok || !!words; };
   if(window.SkriblNewUndo) window.SkriblNewUndo.offer({ say: chip, undo: undo, redo: ()=>newSkriblWithUndo(preset) });
 }
 
@@ -13624,10 +13643,12 @@ if(window.SkriblKeep) window.SkriblKeep.attach({
   busy: flipMediaBusy,
   shape: () => CW + 'x' + CH + 'x' + frames.length,
   text: () => JSON.stringify(serializeFlip({ media: false, recipes: true, pack: true })),
-  media: () => ({ photo: (!_db && bgImage) || null, music: (!_db && musicData) || null }),
+  media: () => ({ photo: (!_db && bgImage) || null, music: (!_db && musicData) || null,
+                  wrap: window.SkriblWrapPaper ? window.SkriblWrapPaper.whole() : null }),
   lay: (text, media) => {
     const d = unpackFrames(JSON.parse(text));
     d.bgImage = media.photo; d.music = media.music;
+    if(media.wrap) d.wrap = Object.assign({}, d.wrap, { paper: JSON.parse(media.wrap) });
     applyFlipDraftObject(d);
   }
 });

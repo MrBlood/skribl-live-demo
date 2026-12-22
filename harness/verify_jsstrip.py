@@ -140,7 +140,10 @@ with sync_playwright() as sp:
 
     # ---- every real file compiles ------------------------------------------
     print("\nSTRIP — every file we serve, compiled by Chromium after stripping")
-    files = sorted(p for p in STATIC.rglob("*.js"))
+    # THE SITE'S OWN BESIDE THEM (Dec 21): Blooby's scripts go out through the
+    # same strip (security.pack_static), so they are held to the same engine.
+    SITE = ROOT / "social" / "static"
+    files = sorted(p for p in STATIC.rglob("*.js")) + sorted(p for p in SITE.rglob("*.js"))
     bad, saved, before_total = [], 0, 0
     for p in files:
         raw = p.read_bytes()
@@ -171,6 +174,25 @@ with sync_playwright() as sp:
           unchanged == ["gifenc.min.js", "mp4-muxer.min.js"],
           f"fell back: {unchanged or 'none'} — gifenc and mp4-muxer are expected "
           f"(their only comment is the licence banner)")
+
+    # ...AND EVERY SHEET MEANS WHAT IT MEANT: the browser's own reading of each
+    # stylesheet, rule for rule (cssText: selectors, values and at-rules, which
+    # hold no comments), before and after. A strip that ate a rule, or a URL with
+    # two slashes in it, is a rule the browser no longer has.
+    sheets = sorted(STATIC.rglob("*.css")) + sorted(SITE.rglob("*.css"))
+    off, css_before, css_after = [], 0, 0
+    for p in sheets:
+        raw = p.read_bytes()
+        lean = strip_css_bytes(raw)
+        css_before += len(raw)
+        css_after += len(lean)
+        same = pg.evaluate("""([a, b]) => { const read = (t) => { const s = new CSSStyleSheet(); s.replaceSync(t); return [...s.cssRules].map(r => r.cssText); };
+            const x = read(a), y = read(b); return x.length === y.length && x.every((r, i) => r === y[i]) ? x.length : 'rule ' + x.findIndex((r, i) => r !== y[i]) + ' of ' + x.length; }""",
+                           [raw.decode("utf-8"), lean.decode("utf-8")])
+        if not isinstance(same, int) or not same or len(lean) >= len(raw):
+            off.append(f"{p.name}: {same}, {len(raw)} -> {len(lean)}")
+    check(f"all {len(sheets)} stylesheets read the same to the browser after stripping, rule for rule, and each is lighter",
+          len(sheets) > 5 and not off, "; ".join(off)[:400] or f"{css_before:,} B -> {css_after:,} B")
 
     # ---- 3: the surfaces load against the stripped assets -------------------
     print("\nSTRIP — the surfaces the strip is served to")

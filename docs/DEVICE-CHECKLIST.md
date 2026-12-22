@@ -321,6 +321,17 @@ Signed in, in the Home Screen app.
 - [ ] With the Pad open in the middle of a drawing, tap a nudge → wherever it
       takes you, the drawing is there when you come back to it.
 - [ ] Post one → Make → Draw is empty again.
+- [ ] In the Pad's own page: draw, Post, Wrapping paper → + and draw a paper →
+      swipe the app away before Use this paper. Open the Pad → Post → Wrapping
+      paper → + → the paper is there, your drawing faint under it.
+- [ ] Choose a wrapping paper, swipe the app away, open the Pad → Post → it is
+      still wrapped. The same with words typed in Text's box.
+
+## How fast your profile picture draws (Dec 21)
+
+- [ ] Your page → the pen on your face → Draws in → tap 2, 3 and 5 seconds → the
+      face above draws again at each. Pick one, close it, open your page again →
+      it draws at that pace, and on the Windows computer too.
 
 ## Blooby on the Home Screen
 

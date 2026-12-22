@@ -22,6 +22,12 @@
  *   its draft and its sheet wait under the layer. The Pad there keeps no
  *   draft (compose mode) and posts nothing (it hands the paper back).
  *
+ *   KEPT WHILE IT IS DRAWN (lib/composekeep.js, Dec 21), as a drawing over a
+ *   page is: closed before Use this paper, or gone with a reload, it is there
+ *   when Draw on it is opened again. One for each drawing and what it was
+ *   begun on (doorOf): a paper begun for this drawing is never shown for
+ *   another. Used, it is the wrap's, and the next one starts blank.
+ *
  * THE PAD'S SIDE, in the layer (window.SKRIBL_PAPER): a ready-made paper,
  * sent as the frame's `guide`, goes into the photo drawer as a photo picked
  * there does, at its full strength; the drawer stays the person's.
@@ -128,7 +134,7 @@
     frame.setAttribute('allow', 'clipboard-write');
     layer.appendChild(frame);
     doc.body.appendChild(layer);
-    host = K.host = global.SkriblComposeHost.create({
+    var H = host = K.host = global.SkriblComposeHost.create({
       frame: frame,
       src: K.src,
       onDone: function (payload, preview) {
@@ -142,7 +148,7 @@
           return;
         }
         shut();
-        if (f && preview) f({ picture: preview, drawing: recordingOf(payload) });
+        if (f && preview) { f({ picture: preview, drawing: recordingOf(payload) }); H.forget(); }
       },
       onCancel: function () { shut(); }
     });
@@ -207,19 +213,32 @@
     });
     return q;
   }
+  /* What a paper is kept as while it is drawn: the drawing it wraps, told by its
+     first line as it was put down (the same however long the drawing grows), and
+     what the paper was begun on (New, or the paper drawn on). */
+  function doorOf(under, from) {
+    var f = (under.frames || [])[0] || {}, a = (f.strokes || []).slice(0, 12), h = 5381;
+    var on = from ? from.picture || '' : '';
+    var t = a.map(function (p) { return [p.x, p.y, p.t].join(','); }).join(';') + '|' + on.length + on.slice(-200);
+    for (var i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0;
+    return 'paper/' + h.toString(36);
+  }
   function open(o) {
     if (!SRC || !global.SkriblComposeHost || !o || !o.under) return false;
     make('paper');
     cb = o.done || null;
     back = doc.activeElement;
-    var from = o.from || null;
+    var from = o.from || null, door = doorOf(o.under, from), begun = null;
+    host.keep(door);
+    try { begun = global.localStorage.getItem('skribl_kept:' + door + '/pad'); } catch (e) { /* none kept */ }
     /* The pill says what this is in two words, whole on a phone beside its
        Your drawing button (the owner's A, Dec 3: "Wrapping paper · your
        dra…" was cut); Your drawing says the rest. */
     host.say({ button: 'Use this paper', lead: 'Wrapping paper' });
     host.underlay({ payload: lines(o.under), own: true, paper: true });
     if (from && from.drawing) host.setPayload(from.drawing, 'pad');
-    else if (from && from.picture) fileOf(from.picture).then(function (f) { host.guide(f); }, function () {});
+    // ...its picture under the pen, unless what was begun on it is coming back with it.
+    else if (from && from.picture && !begun) fileOf(from.picture).then(function (f) { host.guide(f); }, function () {});
     layer.style.transition = still() ? 'none' : '';
     layer.hidden = false;
     doc.documentElement.classList.add('drawpaper-open');

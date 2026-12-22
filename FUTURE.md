@@ -2993,8 +2993,12 @@ which the code and the suites cite.
     ("A long painting is saved packed"). Next: whether a Flip page that draws
     itself waits for its paint (a mock); the example to watch.
 43. How fast your profile picture draws, the artist's pick (the owner, Dec
-    21: "Also add choose how fast your profile pic draws"; 6be). Small, and
-    the owner's newest: mocked first of what is left here.
+    21: "Also add choose how fast your profile pic draws"; 6be). MOCKED the
+    same evening (https://claude.ai/artifact/PuQh9kLVQLcEDv39QCemkM); the
+    owner: "Real time could be a long time.  A few choices, but longest should
+    be 4 or 5 seconds right?", then, to 2, 3 or 5 seconds and everybody
+    starting at 3, "Your picks!". BUILT Dec 21 (DECISIONS.md, "How fast your
+    profile picture draws, built").
 23. N3 A moving glimpse when a drawing's link is shared.
 24. X5 Draw along with anyone (6am, idea 6).
 41. Save to Photos (the owner, Dec 20: "Where is it exporting the .png
@@ -3674,7 +3678,7 @@ changed, for the owner to pick:
   "You are finding so many things, maybe look harder?"): DECISIONS.md, "Kept
   while it is made"; docs/SOCIAL-SITE.md section 147.
 
-## 6be. How fast your profile picture draws (owner, Dec 21: "Also add choose how fast your profile pic draws") — NOT YET MOCKED
+## 6be. How fast your profile picture draws (owner, Dec 21: "Also add choose how fast your profile pic draws") — BUILT Dec 21 (2, 3 or 5 seconds)
 
 The owner, Dec 21, about 6:30 PM, while the handoff was being written (kept
 on one line, as typed):
@@ -3702,7 +3706,8 @@ WHAT THERE IS TODAY (checked Dec 21):
   a face (skribl/routes.py).
 - Under Reduce Motion a face never moves, whatever is chosen.
 
-FOR THE MOCK, NONE DECIDED:
+FOR THE MOCK, as it was asked; what was picked: in the sheet, a few lengths (2, 3
+or 5 seconds), nothing longer, everybody starting at 3 (DECISIONS.md):
 1. Where it is chosen: in the Your face sheet, the face there playing at each
    speed as it is tapped (Cal's pick: it is seen at once, and changing it
    needs no drawing again); or in the Pad, as the face is handed back.
