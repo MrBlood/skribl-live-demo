@@ -3370,14 +3370,12 @@ function loadSkribl(data, said) {
       audioEl._draftData = data.music.data;
       audioEl._fileName = data.music.name || 'Music from draft';
       audioEl.addEventListener('loadedmetadata', () => {
-        if (loadSeq !== skriblLoadSeq) return;   // this element belongs to an older load
+        if (loadSeq !== skriblLoadSeq || !audioEl) return;   // this element belongs to an older load, or was taken away
         // UI/element refresh only. The authoritative loop state was installed
         // synchronously above and is finalised on decode (BUG A) — do not move
         // trim assignment back in here.
-        if (!Number.isFinite(audioDuration) || audioDuration <= 0) audioDuration = audioEl.duration;
-        if (trimEnd == null && Number.isFinite(audioEl.duration)) {
-          trimEnd = Math.min(audioEl.duration, 20);
-        }
+        if (!(audioDuration > 0 && audioDuration < Infinity)) audioDuration = audioEl.duration;
+        if (trimEnd == null && audioEl.duration < Infinity) trimEnd = Math.min(audioEl.duration, 20);
         clampTrim();
         if (!document.body.classList.contains('player-mode')) {
           if (typeof setCrossfadeUI === 'function') setCrossfadeUI();

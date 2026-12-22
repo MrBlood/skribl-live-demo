@@ -219,6 +219,15 @@ built, tried and set aside; docs/SOCIAL-SITE.md section 18):
      ("People Wren follows can comment.", "Comments on this post are off.",
      signed out too), no face, no Reply; on her own page one quiet line with
      Change while it is not Everyone; never on an art post.
+ 57. A POST'S PAGE ON A DESK (the owner's "I guess E on the spacing", Dec 22,
+     to five ways): the drawing in the middle of what the panel leaves, the
+     same room either side to half a pixel at three windows, as large as 76%
+     of the window or its room allows, never cut; the panel at the page's
+     right edge on the menu's own ground, down to the window's foot; the
+     drawing stays put while the comments are read; full screen fills the
+     screen; as many dots as the screen has; a quote's original in the
+     middle; a page with nothing to show, and a phone, as they were; what the
+     page says when something fails in the window, under the drawing.
 
 SOCIALCOMMENTS_PART=<n>[,<m>] runs those sections only (calibration); a
 section makes the people it needs. Every row was shown red by breaking one
@@ -5803,8 +5812,9 @@ with sync_playwright() as p:
                     and (not got["desk"] or bar is None or bar["gap"] == 18)
                 if got["desk"] and kind == "drawn":
                     a = got["art"]
-                    out["moved"] = out["moved"] and a is not None and abs(a["l"] - got["page"]["l"]) <= 1 \
-                        and a["r"] <= h["l"] - 39 and a["t"] <= h["t"] - 40
+                    # In the middle of what the panel leaves (57): as far from the menu as from the panel, which is 24 before the words.
+                    out["moved"] = out["moved"] and a is not None and abs((a["l"] - got["page"]["l"]) - (h["l"] - 24 - a["r"])) <= 1 \
+                        and a["r"] <= h["l"] - 47 and a["t"] <= h["t"] - 40
                 return out
 
             seen, post_page = {}, {}
@@ -6882,6 +6892,128 @@ with sync_playwright() as p:
                               "made": made, "bad": bad_np}, default=str))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(56, exc)
+
+    if part(57, "a post's page on a desk: the drawing in the middle, the talk in a panel at the edge"):
+        try:
+            juno = someone(b, "juno", "Juno Park")
+            theo = someone(b, "theo", "Theo Lind")
+
+            def post57(who, words, size=(816, 612), **more):
+                c = who.client()
+                c.get("/")
+                body = dict({"words": words}, **more) if size is None else dict({"words": words, "payload": drawing(seed=57, size=size)}, **more)
+                st, j = c.post_json("/posts", body)
+                return j.get("post") if st == 200 and isinstance(j, dict) else None
+            kinds = {"4:3": post57(juno, "Section 57, a snail"), "tall": post57(juno, "Section 57, tall", (531, 944)),
+                     "wide": post57(juno, "Section 57, wide", (944, 531))}
+            quote = post57(theo, "Section 57, look at this", None, quote=kinds["4:3"])
+            alone = post57(juno, "Section 57, words alone", None)
+            first = said(theo, kinds["4:3"], "Section 57, the first of many")
+            for i in range(9):
+                said(theo, kinds["4:3"], f"Section 57, comment {i}, long enough for a second line in its column, I should think")
+            AT = """() => { const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.right, b.top, b.bottom]; };
+              const P = document.querySelector('.post-page'), art = P.querySelector(':scope > .post-art'), box = art && art.querySelector('.skribl-inline'), nav = document.querySelector('.nav');
+              const g = getComputedStyle(P, '::after'), W = document.documentElement.clientWidth, on = !P.classList.contains('cm-page') || g.content !== 'none';
+              const panel = g.content !== 'none' && g.position === 'absolute' ? [r(P)[1] - parseFloat(g.width), r(P)[1], r(P)[2], r(P)[3]] : null, h = r(P.querySelector(':scope > .post-head'));
+              const D = r(box || P.querySelector(':scope > .qt-card')), rail = r(nav)[1];
+              return { w: innerWidth, h: innerHeight, W, on, panel, ground: panel && g.backgroundColor === getComputedStyle(nav).backgroundColor, edge: g.boxShadow !== 'none',
+                       draw: D, before: D && D[0] - rail, after: D && panel && panel[0] - D[1], ink: h, page: r(P), line: r(P.querySelector('.skribl-inline-line')), art: r(art),
+                       tall: document.documentElement.scrollHeight, talk: !!P.querySelector('.cm-list .cm'), wide: document.documentElement.scrollWidth - W, foot: r(P)[3] >= innerHeight - 0.5 }; }"""
+            seen = {}
+            for (w, h), scheme in (((1280, 720), "light"), ((1504, 819), "dark"), ((1920, 950), "light")):
+                ctx, pg = browser_as(b, theo, "desk", scheme, reduced=True)
+                pg.set_viewport_size({"width": w, "height": h})
+                for k, post in kinds.items():
+                    open_post(pg, post)
+                    seen[(w, k)] = pg.evaluate(AT)
+                close_ctx(ctx, pg)
+
+            def middle(m, ar):
+                tall, across = m["draw"][3] - m["draw"][2], m["draw"][1] - m["draw"][0]
+                room = m["panel"][0] - 248 - 48
+                return (abs(m["before"] - m["after"]) <= 0.5 and m["before"] >= 23.5 and m["wide"] == 0
+                        and abs(across / tall - ar) < 0.02 and tall <= min(0.76 * m["h"], 780) + 1.5
+                        and (abs(across - room) <= 1.5 or abs(tall - min(0.76 * m["h"], 780)) <= 2.5)
+                        and m["line"][3] < m["h"] and (m["talk"] or m["tall"] <= m["h"]))
+            check("the drawing stands in the middle of what the panel leaves, the same room to its left as to its right to half a"
+                  " pixel, at three windows, whatever its shape; as tall as 76% of the window (780px at most) or as wide as its"
+                  " room, whole, its line in the window under it, and with nothing said yet nothing to scroll",
+                  all(middle(m, {"4:3": 4 / 3, "tall": 531 / 944, "wide": 944 / 531}[k]) for (w, k), m in seen.items()),
+                  json.dumps({f"{w} {k}": [round(m["before"], 1), round(m["after"] or -1, 1), round(m["draw"][1] - m["draw"][0]), round(m["draw"][3] - m["draw"][2])]
+                              for (w, k), m in seen.items()}))
+            check("the panel is 388px at the page's right edge, on the menu's own ground with an edge of its own, down to the"
+                  " window's foot; the words in it, 340 with 24 either side",
+                  all(m["panel"] and abs(m["panel"][1] - m["W"]) < 0.5 and abs(m["panel"][1] - m["panel"][0] - 388) < 1.1 and m["ground"] and m["edge"] and m["foot"]
+                      and m["panel"][2] == 0 and abs(m["ink"][0] - m["panel"][0] - 24) < 1.1 and abs(m["ink"][1] - m["ink"][0] - 340) < 0.5 for m in seen.values()),
+                  json.dumps([[m["panel"], m["ground"], m["edge"], m["ink"][:2]] for m in seen.values()][:4]))
+            ctx, pg = browser_as(b, theo, "desk", "light", reduced=True)
+            pg.set_viewport_size({"width": 1504, "height": 819})
+            open_post(pg, kinds["4:3"])
+            was = pg.evaluate(AT)
+            pg.evaluate("() => window.scrollTo(0, 640)")
+            pg.wait_for_timeout(200)
+            now = pg.evaluate(AT)
+            y = pg.evaluate("() => Math.round(scrollY)")
+            check("scrolled down the comments, the drawing is where it was and its line with it, and the comments have gone by",
+                  y >= 500 and max(abs(a - c) for a, c in zip(was["draw"], now["draw"])) < 0.5 and now["line"][3] < now["h"] and now["ink"][3] < 0,
+                  json.dumps([y, was["draw"], now["draw"], now["line"], now["ink"]]))
+            # What the page says when something fails: the heart, its answer never coming.
+            ctx.route("**/p/*/like", lambda route: route.abort())
+            pg.evaluate("() => window.scrollTo(0, 0)")
+            pg.wait_for_timeout(150)
+            pg.locator(".post-page > .post-row .lk-heart").click()
+            pg.wait_for_timeout(700)
+            told = pg.evaluate("""() => { const s = document.querySelector('[data-page-say]'), q = s.getBoundingClientRect(), o = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
+              return { words: s.hidden ? null : s.textContent, at: [q.left, q.right, q.top, q.bottom].map(Math.round), seen: o === s }; }""")
+            mid = (248 + now["panel"][0]) / 2
+            check("a heart whose answer never comes says so in the window, in the middle under the drawing, clear of the panel",
+                  bool(told["words"]) and told["seen"] and told["at"][3] <= 819 and told["at"][1] < now["panel"][0] and abs((told["at"][0] + told["at"][1]) / 2 - mid) <= 1.5,
+                  json.dumps([told, mid]))
+            pg.locator(".post-page > .post-art .skribl-inline-full").click()
+            pg.wait_for_function("() => document.querySelector('.post-page .skribl-inline').classList.contains('is-immersive')", timeout=10000)
+            pg.wait_for_timeout(600)
+            full = pg.evaluate("() => { const q = document.querySelector('.post-page .skribl-inline').getBoundingClientRect(); return [q.left, q.top, q.width, q.height].map(Math.round); }")
+            check("full screen is the whole screen, as it was", full == [0, 0, 1504, 819], json.dumps(full))
+            close_ctx(ctx, pg)
+            dots = {}
+            for (w, h), dpr in (((1920, 950), 1), ((1504, 819), 1.25), ((1280, 720), 2)):
+                ctx, pg = browser_as(b, theo, "desk", "light", scale=dpr)
+                pg.set_viewport_size({"width": w, "height": h})
+                open_post(pg, kinds["4:3"])
+                pg.wait_for_function("() => { const c = document.querySelector('.post-page > .post-art canvas'); return !!c && c.width > 700; }", timeout=15000)
+                pg.wait_for_timeout(200)
+                dots[f"{w} at {dpr}"] = pg.evaluate("() => { const c = document.querySelector('.post-page > .post-art canvas'), q = c.getBoundingClientRect(); return [c.width, Math.round(q.width * 10) / 10, c.closest('.skribl-inline').clientWidth]; }") + [dpr]
+                close_ctx(ctx, pg)
+            check("playing, the drawing fills the frame its card did, with a dot for every dot of the screen, and never more than two a point",
+                  all(q >= box - 2 and c >= q * d * 0.99 and c <= 2 * max(816, q) + 1 for c, q, box, d in dots.values()), json.dumps(dots))
+            ctx, pg = browser_as(b, theo, "desk", "light", reduced=True)
+            pg.set_viewport_size({"width": 1504, "height": 819})
+            open_post(pg, quote)
+            q57 = pg.evaluate(AT)
+            open_post(pg, alone)
+            w57 = pg.evaluate(AT)
+            pg.goto(BASE + f"/c/{first}")
+            ready(pg)
+            c57 = pg.evaluate(AT)
+            check("a quote of words alone has the original in the middle, as wide as it was, and the panel beside it; words alone and a"
+                  " comment's own page have nothing to show, so no panel, and their words are where they were",
+                  q57["panel"] and abs(q57["before"] - q57["after"]) <= 0.5 and abs(q57["draw"][1] - q57["draw"][0] - 664) < 1
+                  and all(m["panel"] is None and m["draw"] is None and abs(m["page"][1] - m["page"][0] - 1044) < 1 and abs(m["ink"][1] - m["ink"][0] - 340) < 0.5
+                          and abs(m["ink"][1] - m["page"][1]) < 0.5 for m in (w57, c57)),
+                  json.dumps([[q57["before"], q57["after"], q57["draw"]], [w57["panel"], w57["page"], w57["ink"]], [c57["panel"], c57["page"], c57["ink"]]]))
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, theo, reduced=True)
+            open_post(pg, kinds["4:3"])
+            p57 = pg.evaluate(AT)
+            pg.set_viewport_size({"width": 820, "height": 1180})
+            pg.wait_for_timeout(200)
+            t57 = pg.evaluate(AT)
+            close_ctx(ctx, pg)
+            check("a phone and a tablet on its end are as they were: one column, no panel, the drawing as wide as the page",
+                  all(m["panel"] is None and m["wide"] == 0 for m in (p57, t57)) and abs(p57["draw"][1] - p57["draw"][0] - 370) < 1 and p57["ink"][3] <= p57["draw"][2],
+                  json.dumps([p57["draw"], p57["ink"], t57["draw"]]))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(57, exc)
 
     if part(19, "no page errors, no console errors and no CSP violations"):
         try:

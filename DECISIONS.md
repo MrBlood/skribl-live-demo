@@ -72657,3 +72657,106 @@ can hand a viewer a list without end.
 
 NOT FLIP'S: its pages go round under a song already. `verify_wholesong` holds
 it (its `turns` part).
+
+## A post's page on a desk: the drawing in the middle, the talk in a panel at the edge (the owner's "I guess E on the spacing", Dec 22, 2:26 PM)
+
+THE OWNER, Dec 22, of a post's page on their own desk, with a picture of it: "it looks like the canvas is
+pushed right while the far right column is much closer to the canvas column. are the columns different
+widths? how are the widths calculated and the placement. I also notice on the HOME there is no right
+column and the spacing looks better. explain to me why things are the way they are." It was: the two
+columns sat together in the middle of the page, 1100px at most, 40 between them, and whatever was over
+was left outside. At their window, 1504 wide, 120 to the drawing's left, 61 to its right, 98 past the
+words. Every check looked at 1280 wide, where the page fills its room and the gaps come out even.
+
+FIVE WAYS, DRAWN AT THEIR WINDOW'S SIZE (they asked for it: "can you make an artifact and show me
+different possibilities"; https://claude.ai/artifact/UjwL4GJLifjZ7fwrSwu4pq): A the gaps made even; B one
+column, as Home; C a bigger drawing; D the comments in a panel at the edge; E both C and D, Cal's pick.
+"I guess E on the spacing".
+
+BUILT (social/static/social.css, "A DESK: THE DRAWING IN THE MIDDLE"; from 900px wide):
+- THE PANEL: 388px at the page's right edge, the menu's own ground and edge, 340 of words with 24 either
+  side, down to the window's foot. Letters lays its list the same way.
+- THE DRAWING in the middle of all that is left, the same room either side to half a pixel at every
+  width, as tall as 76% of the window (780px at most) or as wide as its room less 24 either side. At
+  their window a 4:3 drawing goes from 664 by 498 to 820 by 615 (805 by 604 beside a scrollbar), at 1920
+  by 950 to 963 by 722. No window shows any drawing smaller than it did.
+- IT STAYS PUT while the comments are read, its line with it: watch and read at once. It used to scroll
+  off the top.
+- A QUOTE of words alone has its original in the middle, as wide as it was.
+- A comment's own page with a drawing of its own is laid the same way.
+LEFT AS THEY WERE, AND THE OWNER TO BE ASKED: a post of words alone and a comment's own page have nothing
+to put in the middle; their words stand at the right with nothing beside them, as before. Cal's pick:
+down the middle, as Home. Phones and tablets on end are unchanged (473 boxes read on one page, the same).
+
+FOUND WHILE LOOKING, AND MENDED:
+- FULL SCREEN kept the page's new size at first (830 across in a 1504 window): the rule is not for the
+  drawing in full screen now (`.is-immersive`).
+- SHOWN BIGGER THAN IT WAS DRAWN, IT SHRANK AS IT PLAYED. The in-post player painted a drawing at its own
+  816 however large its frame, and is never shown larger than its own dots: in a 963 frame, on a screen
+  of one dot a point, it stood 816 across in the middle where its card had filled it. It paints as many
+  dots as it is shown at now, within the two a point it already kept to (skribl/static/inlineplayer.js
+  adopt()). A small old drawing in a card on a computer had the same step, and has lost it too.
+- WHAT THE PAGE SAYS WHEN SOMETHING FAILS was under everything, and the panel reaches the window's foot, so
+  it would have been out of sight. It is in the window now, under the drawing, in the toast's dress.
+- No scrollbar for nothing: 32 under a drawing, 64 under the talk.
+
+THE CHECK (verify_socialcomments 57): the gaps, the size and the whole drawing at 1280, 1504 and 1920
+wide, three shapes, light and dark; the panel's place, ground and foot; the drawing after a scroll; a
+heart whose answer never comes; full screen; the dots; the pages with nothing to show; a phone and a
+tablet.
+
+## The video, mocked (FUTURE.md 6bf, 4 and 5; Dec 22, about 2:27 PM; waiting on the owner)
+
+THE OWNER, Dec 21: "So people can do videos with it? Expand size of finish product to be full size song
+and art (and other media undefined) for a video production." The last part of 6bf, and next on the list
+the session opened with (docs/NEXT-SESSION.md), once a whole song was built.
+
+THE MOCK, with sound: https://claude.ai/artifact/5uTWCWr1GGUtokKqaz5hFs. The new screen itself, working:
+the night drawing and How it works' cat under the whole song, four shapes the frame glides between while
+it plays, the drawing sized and dragged, a name typed and written in the owner's own lettering. Under it
+a real file made at full size by the same rules (1080 by 1920, 1:41, 3.4 MB; sent in the chat too); what
+a video is today; one moment out of two real videos, soft and sharp; and the screen on Blooby's real Pad,
+phone and desk, light and dark, "now" beside it.
+
+WHAT A VIDEO IS TODAY, measured: the drawing's own size times the screen's dots (skribl/static/app.js
+`drawingPixelSize`), so the same drawing is 816 by 612 from a computer at 100%, 1020 by 765 at 125%, and
+2448 by 1836 from an iPhone, nearly three times the dots of a 1080 one. Always the drawing's own shape.
+And it starts being made at the tap, so it is first seen when it is done.
+
+FOUR PICKS, WAITING, each with its default ("all yes" is a whole answer):
+1. FOUR SHAPES: As drawn, Tall (9:16), Wide (16:9), Square. The drawing's own paper carries on round it,
+   never bars; Size (100 to 300%) and a drag place it in the frame, a pinch the same.
+2. 1080 THE SHORT WAY, EVERY TIME, from any phone or computer: drawn again at that size, never stretched.
+3. SEE IT FIRST: Video opens "Your video" one page deeper in the Export sheet, playing with its song;
+   then Make the video. Changed in nothing it is two taps for one.
+4. ITS NAME AT THE START, off until turned on: the song's name and the artist's, in their own hand (the
+   Text tool's), low on the left for the first four bars, as music videos have always done it. Both are
+   boxes to type in.
+Asked of each: powerful (a finished piece), playful (it writes itself), simple (one page, nothing to
+learn), kind (no waiting to find it the wrong shape); and yes, it helps somebody be themselves: their
+song, their hand, their name on it.
+
+WHAT THE MOCK TAUGHT:
+- IN TALL, THE APPS' OWN BUTTONS COVER THE FOOT. So the name and the credit sit right under the drawing
+  there, not at the bottom of the frame, and the drawing need not shrink for the credit.
+- A LINE THAT RUNS OFF THE DRAWING'S EDGE would stop in mid paper in a wider frame; the drawing is cut
+  at its own edge in the mock. To look at with real drawings when it is built.
+- A NAME AT THE HAND'S OWN PACE takes a minute to write; two bars of the song is right.
+- WebCodecs' level 4.0, which the MP4 asks for, is exactly 1080 lines: the iPhone's size today asks twice
+  that of it.
+NOT TESTED: a real iPhone, Safari; how long a phone takes over it, and how big its file is.
+
+FOR LATER, said at its foot: MORE THAN ONE DRAWING under one song, one for the verse and one for the
+chorus, changing on the beat; then a photo or a clip between them. It needs these four first.
+FLIP: the same page, its pages turning in the frame; one module.
+
+## A song's length, arriving after the song has gone (a bug fix, Dec 22, afternoon)
+
+SEEN AS "Cannot read properties of null (reading 'duration')", a page error in two of six runs of
+verify_wholesong on a busy machine; its row says where a page threw now, so one seen once can be found.
+A song's sound element says its length a moment after it is made. The Pad's two listeners (a song
+chosen, a drawing opened with its song) and Flip's one read `audioEl`, whatever it was by then: with the
+song taken away, or a drawing opened over it, nothing, and it threw; with another chosen, the new song,
+whose length was not known yet, and its loop would have been set from that. Years older than the whole
+song. Each asks now whether it is still the song (app.js, editor_music.js, flip.js). No heavier: the
+same lines said shorter. verify_audiostate, BUG C, both ways on all three.

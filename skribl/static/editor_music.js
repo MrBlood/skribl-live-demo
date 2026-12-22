@@ -366,6 +366,7 @@ musicInput.addEventListener('change', async (e) => {
   }, () => {}).then(() => { endMediaRead(); });
   audioEl._fileName = file.name;
   audioEl.addEventListener('loadedmetadata', () => {
+    if (audioEl !== thisAudio) return;   // taken away, or another chosen, before its length came
     audioDuration = audioEl.duration;
     trimStart = 0;
     trimEnd = Math.min(audioDuration, 20);

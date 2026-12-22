@@ -2090,7 +2090,11 @@ with sync_playwright() as sp:
     #   +913), the artist's own clock starting over with each
     #   (lib/replayline.js, +30), and here (+320) its ink taken off and faded
     #   over its own ground. 100,916 B measured.
-    EMBED_RATCHET = 100_916
+    # RAISED (a post's page on a desk, the owner's "I guess E on the spacing",
+    #   Dec 22), +101 B: a drawing shown larger than it was drawn is painted
+    #   that much larger, so it fills the frame its card did (adopt). 101,017 B
+    #   measured.
+    EMBED_RATCHET = 101_017
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone

@@ -3825,9 +3825,10 @@ Whole song under Length; (2) a line chosen by tapping it on the drawing; (3) a
 short drawing drawing itself again, as many times as you say; (4) one line
 about whose song it is. ALL FOUR ARE BUILT the same day (DECISIONS.md, "A whole
 song", "Tap a line on your drawing", "A short drawing draws itself again"), with
-a post, a link, the feed, a video and Flip. Next here: the video's mock (4 and
-5 above), after the owner's iPhone check (docs/DEVICE-CHECKLIST.md, "A whole
-song"). A SMALL THING LEFT, heard by nobody yet: Play begins a song 30
+a post, a link, the feed, a video and Flip. THE VIDEO (4 and 5 above) IS MOCKED,
+Dec 22, with sound (https://claude.ai/artifact/5uTWCWr1GGUtokKqaz5hFs;
+DECISIONS.md, "The video, mocked"), its four picks waiting on the owner; for
+later, more than one drawing under one song. A SMALL THING LEFT, heard by nobody yet: Play begins a song 30
 thousandths of a second in, so its sound and the drawing start together
 (lib/audioloop.js LEAD). A song whose very first moment is a drum loses the
 front of that one hit; the other way is to hold the drawing those 30
