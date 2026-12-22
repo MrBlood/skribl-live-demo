@@ -61,6 +61,8 @@
     // PLAYS, ONCE OR ON A LOOP (lib/postsheet.js syncPlays): app.js's
     // authorLoop, which serializeSkribl() posts as `playLoop`.
     plays: { get: () => authorLoop, set: (on) => { authorLoop = !!on; } },
+    // Its words, its wrap and Plays are saved as they are chosen.
+    changed: () => { if (typeof scheduleAutosave === 'function') scheduleAutosave(); },
     // Draw on it (Wrap, step 2; lib/drawpaper.js): the drawing, faint under
     // a wrapping paper's pen.
     under: () => serializeSkribl(),
@@ -169,6 +171,7 @@
       authorSpeed = b.dataset.speed;
       renderSpeed();
     });
+    if (typeof scheduleAutosave === 'function') scheduleAutosave();
   });
   if (speedChips) speedChips.addEventListener('click', (e) => {
     const b = e.target.closest('button');
@@ -178,6 +181,7 @@
       openChips(false);
       renderSpeed();
     });
+    if (typeof scheduleAutosave === 'function') scheduleAutosave();
     speedPick.focus();
   });
 

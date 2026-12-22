@@ -1191,7 +1191,7 @@ pad.forget(me.id + '/reply-to-' + post.id);
 
 Opened for the same thing again, on this page or a later one, the editor comes
 up with the drawing as it was left: its lines with their timing, what was
-undone, its photo and its song. The words are yours and nobody else reads them.
+undone, its photo and its song, how it is wrapped, and what was typed for it. The words are yours and nobody else reads them.
 Three rules: **say `keep()` first**, since a new key lets go of what the handle
 held for the last one (one thing's drawing is never shown at another); **put the
 person in the key**, or two people who sign in on one browser meet each other's
