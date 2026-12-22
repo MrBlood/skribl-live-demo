@@ -7940,8 +7940,15 @@ now." `social/addresses.py`, `social/__init__.py` (`init_social`'s
   is the splash, and says nothing of where it leads.
 - **Nudges**: no page is in the worker's folder now, so turning on waits for
   the site's worker by name, and a tap asks the open windows which can go
-  (section 19's push.js and push-sw.js); the Pad and Flip never answer, so a
-  drawing being drawn is never taken away.
+  (section 19's push.js and push-sw.js); the Pad and Flip never answer, nor
+  does a page with one of them open over it. A browser looks for a newer
+  worker as a page in its folder opens, and none is there, so the first page
+  opened in a day asks (a device turned on before the move would have kept
+  the old one, and opened a window for every tap).
+- **At the address the demo moved from** (`SKRIBL_SOCIAL_MOVED_HOSTS`), the top
+  goes on to blooby.app as Skribl's did, but for somebody signed in there:
+  their passkey is that address's, so Home stays theirs (it was at /social/
+  there until now). With the lock on, everybody is sent on either way.
 - **Skribl's own worker** (/sw.js, in the Home Screen app, for drawing with no
   signal) stood behind the whole address, which is every page of the site's
   now, each of which would have woken it for nothing. It stands behind the
@@ -7958,4 +7965,7 @@ signing in from one), `verify_socialpush` section 8 (a tap with a window open,
 with the Pad's alone, and turning on beside Skribl's worker), `verify_offline`
 (Skribl's worker behind its own pages alone; the top is nobody's to keep), `verify_socialposts` section 21 (405 for what
 is Skribl's), `verify_socialapp` (the manifest), `verify_brand` section 5
-(BloobToob's address, the switch both ways).
+(BloobToob's address, the switch both ways). Every check was shown red by
+breaking its part, and the whole was rehearsed over the version before it and
+put back: DECISIONS.md, "Blooby at the top of blooby.app, and BloobToob at
+/bloobtoob".

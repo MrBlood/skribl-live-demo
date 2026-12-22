@@ -3069,8 +3069,11 @@ On file, not ordered (Dec 21: "not sure we need to pursue either idea
 immediately"): 6bc, becoming (the Studio as a place of becoming, "Draw from
 here", "What stayed with you?", and Cal's answer on keeping how a work was
 found, its first step a mock of a work's tries and "This is it").
-Asked first next session (Dec 21: "Should we wait until next session?"):
-6bd, Blooby at the top of blooby.app, then BloobToob's address.
+BUILT Dec 21: 6bd, Blooby at the top of blooby.app and BloobToob at
+/bloobtoob. What it left for the owner to pick, whenever: blooby.app/feed and
+/host/, two developer demos that show once the lock is off; the Gallery's
+address, /explore; and keeping a drawing that is being made in the Pad over a
+page (Make's Draw) when that page goes.
 
 The owner's own steps, at any time: X4 Two hands' switch on Render, once
 item 32 is built (gone over Dec 17; the owner: "I'm afraid I'll forget to
@@ -3575,7 +3578,7 @@ artist comes back when they want to. The first step, if the owner ever
 wants one, would be 1 and 2 together, mocked: a work's tries and "This is
 it".
 
-## 6bd. Blooby at the top of blooby.app, and BloobToob's address (owner, Dec 21: "I noticed the address still says /flows not /bloobtoob") — DECIDED: A, everything at the top
+## 6bd. Blooby at the top of blooby.app, and BloobToob's address (owner, Dec 21: "I noticed the address still says /flows not /bloobtoob") — BUILT Dec 21 (A, everything at the top)
 
 The owner, Dec 21, early afternoon, in order (each kept on one line, as typed):
 
@@ -3630,6 +3633,8 @@ And as it was being built:
 
 "This seems complicated.  Double check everything, then a more macro check.  Wow this is important.  Better get this right."
 
+"There's probably layers of disconnect on this process shift.  Please back engineer this and find any flaws after it's done."
+
 How it is built, and its checks: DECISIONS.md, "Blooby at the top of
 blooby.app, and BloobToob at /bloobtoob".
 
@@ -3646,6 +3651,22 @@ WHAT CAL SAID OF THE REST, on file for when it is wanted:
   joining, the name is already the owner's. The forwarding is the owner's to
   set, where the name was bought (its steps: DECISIONS.md, the same entry).
 - BLOOBY.ME IS SOMEBODY ELSE'S PRODUCT UNDER BLOOBY'S NAME (6aj, below it).
+
+FOUND WORKING BACK FROM THE FINISHED MOVE, none of it new and none of it
+changed, for the owner to pick:
+- TWO DEVELOPER DEMOS ARE IN THE HOUSE: blooby.app/feed ("Skribl in a feed,
+  Developer demo") and blooby.app/host/, the skribls.net stand-in with its
+  pretend people. The lock hides both today; off it, anybody who types /feed
+  meets one. Cal's default: at blooby.app both go on to Home (as Skribl's
+  Library and Gallery go to Blooby's), and stay where they are on the demo's
+  own address, before the lock comes off.
+- THE GALLERY'S ADDRESS IS /explore, as BloobToob's was /flows. blooby.app/
+  gallery lands on it already. Cal's default: leave it until the name is
+  settled (6aj); it is a small move, made as this one was.
+- A DRAWING BEING MADE IN THE PAD OVER A PAGE (Make's Draw, a comment's, a
+  letter's) IS NOT KEPT if that page goes: a reload, or on a phone a nudge
+  tapped, the app having one window. The Pad's own page keeps its drawing.
+  Cal's default: mend it, as a fix ("nothing is lost").
 
 ## 7. The honest state
 

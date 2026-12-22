@@ -480,6 +480,14 @@ that local run is what justifies CI's PR-side trim.
 - **NOTHING ON THE SITE'S PAGES MAY LEAN ON ITS SERVICE WORKER BEING THEIRS**
   (`serviceWorker.ready`, `controller`, a worker's `navigate()`): its folder
   is /social/, the pages are at the top, and the worker there is Skribl's.
+- **A CHANGE TO WHERE THINGS LIVE IS REHEARSED, AND READ COLD** (an address, a
+  cookie's path, a service worker, the manifest): `harness/tools/rehearse.py`
+  runs the version before it with somebody signed in and pages open, starts
+  this tree in its place, and puts the old one back; and a reader is given the
+  code and what it is for, never the reasoning. (Dec 21, the move to the top:
+  the suites were green and the cold read still found three faults.)
+- **A CHECK ASKS FOR A PAGE AT THE ADDRESS PEOPLE USE.** Ninety suites had asked
+  "/" for the Pad six weeks after it stopped being the Pad's at blooby.app.
 - All work goes on the branch the session names; it is reused across PRs.
 
 **A TEXT CONTROL UNDER 16px MAKES iOS MAGNIFY THE PAGE.** Every `input`,

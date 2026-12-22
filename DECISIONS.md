@@ -71044,3 +71044,195 @@ LEARNED, FOR THE NEXT SESSION:
   joining, every response's Set-Cookie with its time against the page's
   load (Playwright's `page.on("response")`); verify_csrf holds it without
   a browser.
+
+## After v331 -- Blooby at the top of blooby.app, and BloobToob at /bloobtoob: one house (the owner, Dec 21, late afternoon)
+
+FROM "I noticed the address still says /flows not /bloobtoob" and "Should it
+be at /bloobtoob or /social/bloobtoob?" (early afternoon, waited for:
+FUTURE.md 6bd). The next session asked the bigger question first, with every
+address before and after: A, all of Blooby's pages at the top; B, /social
+stays and BloobToob alone moves; Cal's pick A. The owner, about 4 PM: "...If I
+keep everything at blooby.app, what would be the best way for this to proceed
+and be as neat and tidy as it can be?  Also, how does Bluesky do it?  Think
+about this and talk to me." To Cal's answer (one house with several front
+doors), about 4:10 PM: "blooby.me is someone else's.  One house at blooby.app
+with bloobtoob forwarding in for now." And while it was being built: "This
+seems complicated.  Double check everything, then a more macro check.  Wow
+this is important.  Better get this right."; then, about 5:15 PM, "There's
+probably layers of disconnect on this process shift.  Please back engineer
+this and find any flaws after it's done." All of it whole in FUTURE.md 6bd.
+
+WHAT CHANGED FOR A PERSON: the address bar, and nothing on the screen.
+blooby.app is Home itself (it sent people to /social/ until now), and every
+page of Blooby's is one step from it: /@mira, /studio, /explore, /letters,
+/p/<id>. BloobToob is /bloobtoob. The Pad, Flip and a drawing's link are where
+they were. Every address from before lands on the same page.
+
+DOES IT HELP SOMEONE BECOME MORE FULLY THEMSELVES? A little: blooby.app/@mira
+says "this is me", where blooby.app/social/@mira said "this is my page in a
+section".
+
+HOW (docs/SOCIAL-SITE.md section 146; social/addresses.py):
+- The site is mounted at the top (`init_social`, `url_prefix` empty), at every
+  address the app answers at, so what the harness tests is what is live.
+  Skribl is mounted without a top of its own. With the site left out on
+  purpose the top is the Pad; with one that did not start it goes on to it.
+- THE SITE'S OWN FILES STAY IN /social/ (static/, its service worker, its
+  manifest): the top has Skribl's own of each; a phone's nudges are held under
+  the worker's folder; an app on a Home Screen is known by the manifest's id.
+- EVERY OTHER ADDRESS THERE GOES ON to where the page is, what it was asked
+  with kept, a post sent on whole (302, and 307 where something is sent).
+- FOR NOW, NEVER KEPT BY A BROWSER (no-store). A permanent redirect is
+  remembered for good, and were this deploy ever put back, whose top sends
+  people to /social/, a browser that remembered the other way would go round
+  and round. It can be made permanent once this has lived a while.
+- Home's next page is /home/more: at the top, /feed is Skribl's own page.
+- BLOOBTOOB'S ADDRESS IS A VALUE OF ITS OWN (social/brand.py
+  `flows_preview_address`), in force with the name, so the one line that takes
+  the name back takes the address back; /flows and /watch land on it.
+
+FOUND ON THE WAY, each of which would have broken quietly:
+- NUDGES, TURNED ON, WOULD NEVER HAVE COME ON AGAIN. push.js waited for
+  `serviceWorker.ready`, the worker whose folder the page is in; no page is in
+  /social/ now, so it would have waited for good, or, in the Home Screen app
+  once the Pad had been opened, been handed Skribl's own worker, which would
+  have taken every nudge and shown none. It waits for the site's worker by
+  name.
+- A NUDGE TAPPED would always have opened a new window: a worker may move only
+  the windows it controls. It asks each open window whether it can go; the
+  site's pages answer, the Pad and Flip never do, nor a page with one of them
+  open over it.
+- A DEVICE ALREADY TURNED ON would have kept the worker it had, so none of the
+  above would have reached it (the cold read): a browser looks for a newer one
+  as a page in its folder opens, and none is there. The first page opened in a
+  day looks now.
+- THE PAD'S OFFLINE HELPER (Skribl's worker) kept the last copy of the top,
+  which was the Pad's page and is now somebody's own Home. It does not keep it,
+  and lets go of one kept before; of that page alone, since a second Skribl at
+  the address keeps its own in the same cache (the cold read).
+- AND IT STOOD BEHIND THE WHOLE ADDRESS, so in the Home Screen app every page of
+  Blooby's would have woken it for nothing. Measured in Chromium, slowed as a
+  phone, that is about ten milliseconds a page; not measured on an iPhone, which
+  is slower to wake one. It stands behind the Pad, Flip and the Library alone,
+  and the one from before takes itself away.
+- SOMEBODY WHOSE PASSKEY IS THE RENDER ADDRESS'S would have been sent, once the
+  lock is off, from the Home they are signed in to there to one at blooby.app
+  they are not (the cold read). Theirs stays.
+- THE LOCK would have shut the owner out of their own bookmark: only the pages
+  named as open are, and an old address was not one. An old address is as open
+  as the page it leads to, and any other is the splash, saying nothing of where
+  it leads.
+- A LARGE POST FROM A PAGE LEFT OPEN would have been refused as too large on
+  its way to the new address.
+- A WRONG VERB on Skribl's own addresses would have become the site's wrong
+  address (404) instead of the 405 it is; a slash too many in one, a wrong
+  address instead of the page; and an API address nobody answers, under the
+  lock, the splash instead of its 403 (the last two the cold read's).
+
+THE CHECKS, new or changed, each shown red by breaking one part (scratch
+copies, one break at a time):
+- verify_social section 1 (16 rows, as built 16/16; each break one row short,
+  on its own row): no way to the Pad where the site did not start; Home's next
+  page back at /feed (the address claimed twice, which is what that row is
+  for: 287 addresses asked, whose page comes back); what was asked for
+  dropped; a post sent on by 302; a browser let keep the way; the renamed
+  address forgotten; a large post refused on its way; a backslash made a slash
+  (another site's address); the Render address keeping its top; a top already
+  taken not noticed; the files left outside a host's own folder; Skribl's
+  worker behind the whole address; Home at the moved address going on for
+  somebody signed in there; a slash too many a wrong address; every verb
+  claimed for Skribl; an app in a server's folder sent out of it. ONE BREAK
+  STAYED GREEN and is harmless: the backslash let through as it came, which
+  Werkzeug's own redirect writes safe, so the guard is a second one.
+- verify_lock: the lock deaf to old addresses 13/15 of sections 2, 3
+  and 7 (the owner cannot get in from the bookmark); open to all of them 11/14
+  of 2 and 3 (an old address told a stranger whose page it was); the rule of a
+  wrong address read for its address 4/5 of 2.
+- verify_socialpush section 8 (11 rows): turning on waiting for the page's own
+  worker (stops there); a tap that moves only what the worker controls, one
+  that goes to any window, and pages that do not answer; a page answering with
+  the Pad open over it; the worker on a device never looked at, and looked at
+  by every page.
+- verify_offline (32 rows): the old copy kept; every page of the cache let go;
+  the top still one of its pages; the worker behind the whole address; the one
+  from before staying.
+- verify_socialposts section 21: the wrong address answering for Skribl 12/13.
+- verify_socialapp section 1: the app known by another name 6/7.
+- verify_brand (36/36): the address not following the name 33/36; what
+  /flows was asked for dropped 34/36.
+
+THE DOUBLE CHECK AND THE MACRO CHECK, as the owner asked:
+- THE DRESS REHEARSAL (kept: `harness/tools/rehearse.py`): main as it was, on gunicorn with a database, a person
+  signed in with a passkey, nudges on, the Pad opened in the Home Screen app,
+  and pages left open, one of them with a drawing made in the real Pad and
+  words waiting to be posted. The new version started in its place, on the
+  same address and database. The post went, drawing and all; Load more, a like
+  and a comment with a 1.4 MB drawing from the open pages went; the Home
+  Screen's old address opened Home; the nudges were still on; signing out from
+  a page left open signed out, and the passkey signed in again from the old
+  bookmark. Then main put back over it: no address went round and round, in
+  the same browser either; then the new one again. Once with the site open
+  and once locked, as it is: 23 of 23 open, 24 of 24 locked.
+- THE WALK: a site with five people, their posts, drawings, a Flip, draw-backs,
+  comments, letters, a report and invites, opened page by page on main and on
+  the new version as a stranger, a member and the owner, every link followed:
+  438 pages, the same status, words, markup and headers on both, but for the
+  addresses, the manifest's id, and what differs between any two runs (a time,
+  the id of Blooby's own drawing). No address in any page that nothing
+  answers, and none of the old ones left in one.
+- THE COLD READ: a reviewer given the code and what it is for, and none of
+  Cal's reasoning. Every old route asked on both versions as nobody, a member
+  and the owner, the lock on and off (4,395 requests each); about seventy
+  malformed requests through gunicorn, none led off the site; nothing past the
+  lock. It found three faults Cal had missed (the worker already on a device;
+  the passkey at the Render address; another Skribl's kept pages) and five
+  small ones, each proved by running it, each fixed with a check.
+- BACK FROM THE FINISHED THING, as the owner asked: not the code read forwards
+  but everything that emits, stores or remembers an address, traced back.
+  Nothing in the database holds one (1,682 values of a filled site); the pages,
+  their JSON, the CLI's links and the nudges say the new ones; Search's
+  recently seen people and a post half written, kept on a device, may hold an
+  old one, which lands. It found the worker standing behind every page, and
+  THE DISCONNECT IN THE CHECKS THEMSELVES, next.
+- THE WHOLE BATTERY on the branch, dispatched (free). The first: six suites
+  red, the same on both databases, every one the harness's own (below); the
+  last is in the pull request.
+
+THE CHECKS WERE LOOKING AT ANOTHER DOOR. Some ninety suites asked "/" for the
+Pad, which it had not been at blooby.app since Nov 11; they ask /skribl-pad
+now, the one people use, so what is checked is what is live. Six had a second
+way of saying it (a link's #skribl=, a page's pattern) and were red until found.
+One of them, verify_review's "clicking the REAL Remove control", looked like a
+fault of the Pad's, and Cal said so to the owner before it was understood: IT
+WAS THE INSTRUMENT. It took a picture for a photo when its address was over 30
+letters, and an emptied picture says the page's own address: 22 letters at
+"/", 32 at /skribl-pad. A photo is a blob: or a data: address; the four
+readings like it ask that now (one of them, "a valid image IS accepted", could
+have passed on no photo at all).
+
+PAD AND FLIP: neither changes. (Skribl's service worker is shared by both and
+no longer keeps the top.)
+
+NOT TESTED HERE: a real iPhone (the Home Screen app, a nudge from Apple), a
+real push service, Windows' browsers, and Render itself. docs/
+DEVICE-CHECKLIST.md, "Blooby at the top of its address", is what to try.
+
+THE OWNER'S STEP: bloobtoob.com forwards to https://blooby.app/bloobtoob,
+set where the name was bought. A temporary (302) forward, as "for now" says.
+Nothing in the app knows of it.
+
+IF THIS DEPLOY IS EVER PUT BACK: / and every /social/ address work at once, but
+an address made since (/p/<id>, /@name, /signin) is not there on the version
+before, and says a bare Not Found; with the lock on, the owner signs in at
+blooby.app/social/signin.
+
+LEFT AS IT WAS, AND SAID TO THE OWNER: blooby.app/feed is Skribl's developer
+demo and blooby.app/host/ the skribls.net stand-in, pretend people and all.
+The lock hides both today. The Gallery's address is /explore. And a drawing
+being made in the Pad over a page (Make's Draw) is not kept if that page goes
+(a reload, a nudge on a phone, whose app has one window): as before, found by
+the cold read.
+
+SAID WHILE LOOKING: blooby.me, somebody else's, is a desktop app called Blooby
+with an animated mascot (FUTURE.md 6aj; docs/LAWYER-NOTE.md, question 8):
+Cal's advice is to have the name searched before friends are invited.
