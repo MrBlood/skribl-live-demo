@@ -1249,7 +1249,18 @@ with sync_playwright() as sp:
     #   first: a Flip's test said once for both its uses (`many`), the
     #   tracks given laid() in lib/watercolor.js (+420 B before). 171,900
     #   measured.
-    BYTES_RATCHET, BYTES_TARGET = 171_900, 153_800
+    # RAISED (Follow the music, a drawing fitted to its song: the owner's
+    #   "Music yes to your picks", Dec 22), +2,218 B, with verify_jsstrip's
+    #   line: a replay's lines laid where its song has them
+    #   (lib/holdtiming.js lay(), half of it), in the one place its list is
+    #   made (app.js buildPlaybackTimeline); the line that says it is in time
+    #   (lib/replayline.js); and its song ended on its last beat, as the
+    #   drawing is done (app.js frame, lib/audioloop.js fadeOut's `by`). The
+    #   engine that works out where the lines go is the Pad's alone
+    #   (lib/musicfit.js). Spent first: the Pad's names asked for off the
+    #   window, its settings read without a guard the page makes needless
+    #   (+2,600 B before). 174,118 measured.
+    BYTES_RATCHET, BYTES_TARGET = 174_118, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:

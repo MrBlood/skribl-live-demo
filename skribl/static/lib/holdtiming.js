@@ -135,6 +135,42 @@
     }
     return t;
   }
+  /* A DRAWING THAT FOLLOWS ITS MUSIC (the owner's "Music yes to your picks",
+   * Dec 22; FUTURE.md 6bf). Where each of its lines goes was worked out in the
+   * Pad (lib/musicfit.js) and is said in the song's own settings, `follow`:
+   *   at  each line's start and end, in ms from the replay's start, in order
+   *   ms  when its music has gone round, which is when the replay ends
+   * lay(timeline, follow) lays a replay's points down by it: every point of a
+   * line between that line's two ends in the proportion it was drawn, and
+   * what is between two lines (a recolour's moment, lib/recolorplay.js)
+   * between them. ONLY THE CLOCK MOVES, as at another speed: the points keep
+   * the times they were drawn at, and everything that reads the timeline (the
+   * bar, the scrub, the water, a file) follows by itself. After its last line
+   * the picture rests until `ms`: an entry that paints nothing (`rest`). The
+   * list says it was laid (`follows`), for whoever tells a viewer so.
+   * One that does not name every line, or says no times, is not this drawing's,
+   * and it plays as drawn. skribl/validation.py _follow_times is its other
+   * copy, for the line under a post, held to this one by verify_follow. */
+  function lay(tl, f) {
+    var at = f && f.at, ms = f && +f.ms, n = tl ? tl.length : 0, m = at ? at.length / 2 : 0, L = [], T, i, k, b, q;
+    for (i = 0; i < n; i++) if (!tl[i].rc && (!i || tl[i].start)) L.push(i);
+    if (!m || m !== L.length || !(ms > 0)) return tl;
+    T = tl.map(function (p) { return p.playT; });
+    // Entries `i` to `z`, in the proportion they were between points a and b: from y to y1.
+    function run(i, z, a, b, y, y1) {
+      for (; i <= z; i++) tl[i].playT = y + (T[b] > T[a] ? (y1 - y) * (T[i] - T[a]) / (T[b] - T[a]) : 0);
+    }
+    for (k = 0; k < m; k++) {
+      for (b = (k + 1 < m ? L[k + 1] : n) - 1; tl[b].rc;) b--;
+      run(L[k], b, L[k], b, at[2 * k], at[2 * k + 1]);
+      if (k + 1 < m) run(b + 1, L[k + 1] - 1, b, L[k + 1], at[2 * k + 1], at[2 * k + 2]);
+    }
+    for (i = b + 1; i < n; i++) tl[i].playT = at[2 * m - 1] + T[i] - T[b];   // a moment after the last line
+    q = tl[n - 1];
+    tl.follows = true;
+    if (ms > q.playT) tl.push({ x: q.x, y: q.y, color: q.color, size: q.size, pen: q.pen, i: q.i, playT: ms, rest: true });
+    return tl;
+  }
   function spanMs(frame) {
     var p = frame && frame.strokes;
     if (!p || p.length < 2) return DRAW_MIN;
@@ -389,8 +425,9 @@
   function songClock() {
     var a = null, last = 0, free = 0;
     return {
-      began: function (c, ms, rate) { a = c ? { c: c, t: c.currentTime, ms: ms, rate: rate, wait: true, lead: 0 } : null; last = free = ms; },
+      began: function (c, ms, rate, t) { a = c ? { c: c, t: t || c.currentTime, ms: ms, rate: rate, wait: true, lead: 0 } : null; last = free = ms; },
       ended: function () { a = null; },
+      when: function (ms) { return a ? a.t + (ms - a.ms) / 1000 / a.rate : 0; },   // the context's time as the song reaches `ms`
       at: function (wall) {
         free += wall - last;   // where the drawing would be had it not waited
         if (a && a.c.state === 'running') a.on = true;
@@ -432,6 +469,7 @@
     wrapMs: wrapMs,
     displayAt: displayAt,
     untie: untie,
+    lay: lay,
     songClock: songClock
   };
 

@@ -469,9 +469,9 @@ function currentMusicMeta() {
   const decoded = Number.isFinite(audioDuration) && audioDuration > 0 && trimEnd > trimStart;
   if (!decoded) {
     if (prev && prev.name === audioEl._fileName) return prev;
-    return { name: audioEl._fileName, trimStart: null, trimEnd: null, crossfadeMs: loopCrossfadeMs, enabled: musicEnabled, tempo: musicTempo, cut: loopCutOnSilence };
+    return { name: audioEl._fileName, trimStart: null, trimEnd: null, crossfadeMs: loopCrossfadeMs, enabled: musicEnabled, tempo: musicTempo, cut: loopCutOnSilence, ...padFollowKept() };
   }
-  return { name: audioEl._fileName, trimStart: trimStart, trimEnd: trimEnd, crossfadeMs: loopCrossfadeMs, enabled: musicEnabled, tempo: musicTempo, cut: loopCutOnSilence };
+  return { name: audioEl._fileName, trimStart: trimStart, trimEnd: trimEnd, crossfadeMs: loopCrossfadeMs, enabled: musicEnabled, tempo: musicTempo, cut: loopCutOnSilence, ...padFollowKept() };
 }
 
 /* The pill itself — its five states, the wording, and the way out — is
@@ -1754,7 +1754,7 @@ function captureCurrentFrame() {
   // A track switched off stays in the draft, marked so, as Flip's does; a
   // post leaves it out (editor_post.js). Dropping it lost the song.
   const music = audioEl && audioEl._objectUrl
-    ? { data: audioEl._draftData || null, name: audioEl._fileName || null, trimStart: trimStart, trimEnd: trimEnd, crossfadeMs: loopCrossfadeMs, tempo: musicTempo, cut: loopCutOnSilence }
+    ? { data: audioEl._draftData || null, name: audioEl._fileName || null, trimStart: trimStart, trimEnd: trimEnd, crossfadeMs: loopCrossfadeMs, tempo: musicTempo, cut: loopCutOnSilence, ...padFollowKept() }
     : null;
   if (music && !musicEnabled) music.enabled = false;
   const frame = {

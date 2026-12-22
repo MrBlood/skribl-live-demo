@@ -525,9 +525,17 @@ if _marker in _appjs:
     # where the paint is, the anchor's move passed in. PLAYER code in the
     # player: the link page's replay waits for its paint. Removed before
     # asking: the two holds folded into one function, 1876 -> 1873.
+    #
+    # 1873 -> 1877 at Follow the music (the owner's "Music yes to your picks",
+    # Dec 22), measured 1877: a drawing's lines laid where its song has them, in
+    # the one place its replay's list is built +1, that setting read with the
+    # song +1 and with a draft's +1, and its song told to end on its last beat
+    # as the drawing is done +1. PLAYER code in the player: the link page plays
+    # it in time. Removed before asking: the reasons moved above the functions,
+    # the song's end folded from five lines to one, 1883 -> 1877.
     check("the player's reachable set has not ballooned",
-          _player_lines <= 1873,
-          f"{_player_lines} lines reachable against a ceiling of 1,873")
+          _player_lines <= 1877,
+          f"{_player_lines} lines reachable against a ceiling of 1,877")
     # THIS ASSERTION USED TO READ `_editor_lines > _player_lines`, under the
     # name "a split is still worth doing". It was a TODO wearing a test's
     # clothes: it could only pass while the work was OUTSTANDING, and it went

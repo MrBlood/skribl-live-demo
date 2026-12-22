@@ -237,7 +237,7 @@
       do: [['On', 'A dragged end lands on a beat'], ['Off', 'Ends stay where you let go']] },
     { sel: '#musicDoors .dp-tile[data-dp="length"]', name: 'Length', tag: 'Length', clip: 'length', more: 'loop length',
       line: 'How long the loop is. ' + ((window.SKRIBL_WORDS || {}).app || 'Skribl') + ' starts with a part that loops well.',
-      do: [['Tap', ((window.SKRIBL_WORDS || {}).app || 'Skribl') + '’s pick, Fit my ' + (FLIP ? 'flip' : 'drawing') + ' or Whole song'], ['Beats', 'How many, like 8 or 16'],
+      do: [['Tap', ((window.SKRIBL_WORDS || {}).app || 'Skribl') + '’s pick, As long as my ' + (FLIP ? 'flip' : 'drawing') + ' or Whole song'], ['Beats', 'How many, like 8 or 16'],
            ['Lock', 'One end moves the other']] },
     { sel: '#musicDoors .dp-tile[data-dp="beat"]', name: 'Beat', tag: 'Beat', clip: 'beat', more: 'Tap the beat',
       line: 'The song’s beat. ' + ((window.SKRIBL_WORDS || {}).app || 'Skribl') + ' listens for it, or you tap along.',

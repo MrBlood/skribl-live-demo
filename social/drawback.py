@@ -156,7 +156,7 @@ def view(original, mine, which):
     out = dict(mine)
     frame = dict(_frame0(mine) or {})
     photo = of.get("photo") if _truthy(of.get("photo")) else original.get("photo") if _truthy(original.get("photo")) else None
-    music = of.get("music") if _truthy(of.get("music")) else original.get("music") if _truthy(original.get("music")) else None
+    music = _song(original, of)
     frame.update(background=of.get("background"), photo=photo, music=music)
     out["frames"] = [frame]
     out["canvasSize"] = original.get("canvasSize") or mine.get("canvasSize")
@@ -352,6 +352,14 @@ def _moments(of, af, strokes):
     return out
 
 
+def _song(original, of):
+    """Her song, as a draw-back has it under both: without where her own lines
+    fell on it (Follow the music, lib/musicfit.js `follow`), which is a fit for
+    her drawing alone; hers opens the draw-back as its overture."""
+    song = _media_of(original, of, "music")
+    return {k: v for k, v in song.items() if k != "follow"} if isinstance(song, dict) and "follow" in song else song
+
+
 def played(points, pause_mode):
     """Each point's time as the replay plays it: the gaps between points, a
     gap past the pause rule's cap played as the cap (app.js
@@ -529,7 +537,7 @@ def join(original, answer):
     # ready to post again), on her page or, for a drawing from before pages,
     # at the top.
     photo = of.get("photo") if _truthy(of.get("photo")) else original.get("photo") if _truthy(original.get("photo")) else None
-    music = of.get("music") if _truthy(of.get("music")) else original.get("music") if _truthy(original.get("music")) else None
+    music = _song(original, of)
     frame = {"strokes": strokes,
              "strokeGroups": _groups(of, len(ops)) + _groups(af, len(aps)),
              "background": of.get("background"), "photo": photo, "music": music}

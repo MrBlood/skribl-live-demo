@@ -229,7 +229,9 @@
    * glide: an AudioParam from where it is now to `to`. fadeIn: a source begun
    * from silence through a gain of its own, which it returns. fadeOut: that
    * source and gain to silence, the source stopped once there and both let go
-   * once it has ended (a source and its gain are made together, always).
+   * once it has ended (a source and its gain are made together, always): now,
+   * or `by` a moment of the context's to come, for a song that ends on its
+   * beat (lib/holdtiming.js songClock's when()).
    * The link page uses these too; a post's box, which loads neither this
    * file nor app.js, carries the same block word for word (verify_soundfade
    * compares the two).
@@ -251,7 +253,7 @@
   var FADE_MS = 5, LEAD = 0.03;
   function at(p, t) {
     var g = p._glide;
-    return !g ? p.value : t >= g.t1 ? g.v1 : g.v0 + (g.v1 - g.v0) * (t - g.t0) / (g.t1 - g.t0);
+    return !g ? p.value : t >= g.t1 ? g.v1 : t <= g.t0 ? g.v0 : g.v0 + (g.v1 - g.v0) * (t - g.t0) / (g.t1 - g.t0);
   }
   function glide(ctx, p, to, t) {
     if (t == null) t = ctx.currentTime + LEAD;
@@ -271,8 +273,8 @@
     src.connect(g); g.connect(out);
     return g;
   }
-  function fadeOut(src, g) {
-    var end = glide(src.context, g.gain, 0);
+  function fadeOut(src, g, by) {
+    var end = glide(src.context, g.gain, 0, by && by - FADE_MS / 1000);
     src.onended = function () { src.disconnect(); g.disconnect(); };
     try { src.stop(end); } catch (e) { src.onended(); }
   }
@@ -310,7 +312,7 @@
    * stopped (lib/tappause.js) instead of from the top. Absent or 0 is the top,
    * as every other caller has it. elapsed() counts from there. */
   function engine(o) {
-    var source = null, fade = null, startCtx = 0, duration = 0, gen = 0, pendingUnlock = null;
+    var source = null, fade = null, startCtx = 0, from = 0, duration = 0, gen = 0, pendingUnlock = null;
 
     function unlock() {
       var ctx = o.ctx();
@@ -349,7 +351,7 @@
         var g = fadeIn(c, src, c.destination);
         var off = (offset || 0) % buf.duration;
         try { src.start(g.at, (off + LEAD * src.playbackRate.value) % buf.duration); } catch (e) { g.disconnect(); return false; }
-        source = src; fade = g; startCtx = g.at - LEAD - off; duration = buf.duration;
+        source = src; fade = g; from = off; startCtx = g.at - LEAD - off; duration = buf.duration;
         return true;
       }
       function fail(why) {
@@ -384,6 +386,10 @@
       playing: function () { return !!source; },
       source: function () { return source; },
       duration: function () { return duration; },
+      // When the source began, by the audio clock, and how far into the clip it was then.
+      began: function () { return { t: startCtx + from, off: from }; },
+      // Its sound silent by a moment of the context's to come (fadeOut).
+      ends: function (t) { if (source) fadeOut(source, fade, t); },
       // Seconds into the loop clip, by the audio clock; add trimStart for song time.
       elapsed: function () {
         var c = o.ctx();

@@ -251,7 +251,8 @@ def line_of(payload):
     """The line a drawing's player says before anybody presses play, as
     describe_posts gives each stored drawing's: {"drawn", "play", "speed",
     "shape"}, the artist's time, how long the replay runs, the author's
-    starting speed and the scrubber's shape (validation._payload_line). For
+    starting speed and the scrubber's shape (validation._payload_line), and
+    "intime" for one that follows its music. For
     a drawing a host builds and serves itself: the Skribl site's two-hands
     draw-back, which lays the drawing it answers under its own as it plays,
     and says the line of the two together. None where a drawing has none (a

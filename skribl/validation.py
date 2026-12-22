@@ -169,6 +169,42 @@ def _recolor_moments(pts, src):
     return [n for n, _ in out]
 
 
+def _follow_of(payload):
+    """Where a drawing that follows its music has its lines: its song's
+    `follow` with its times ({at, ms}: lib/holdtiming.js lay()), or None."""
+    frames = payload.get("frames")
+    first = frames[0] if isinstance(frames, list) and frames and isinstance(frames[0], dict) else {}
+    song = first.get("music") or payload.get("music")
+    follow = song.get("follow") if isinstance(song, dict) else None
+    if not isinstance(follow, dict) or not follow.get("at") or _validate_follow(follow):
+        return None
+    return follow
+
+
+def _lines_of(pts, moments):
+    """Where each line of a replay starts: a `start`, or a recolour's moment,
+    which the replay never draws through."""
+    broken = set(moments)
+    return [i for i, p in enumerate(pts) if not i or (isinstance(p, dict) and p.get("start")) or i in broken]
+
+
+def _follow_times(play_t, play, pts, moments, follow):
+    """lib/holdtiming.js lay(), for the timing only: (play_t, play) with each
+    line where the drawing's music has it, or None for a `follow` that does
+    not name every line, which is not this drawing's."""
+    at, ms, lines = follow["at"], float(follow["ms"]), _lines_of(pts, moments)
+    m = len(at) // 2
+    if m != len(lines):
+        return None
+    out = list(play_t)
+    for k in range(m):
+        a, b = lines[k], (lines[k + 1] if k + 1 < m else len(pts)) - 1
+        s, e, span = float(at[2 * k]), float(at[2 * k + 1]), play_t[b] - play_t[a]
+        for i in range(a, b + 1):
+            out[i] = s + ((e - s) * (play_t[i] - play_t[a]) / span if span > 0 else 0)
+    return out, max(ms, float(at[-1]) + play - play_t[-1])
+
+
 def _play_times(payload):
     """THE REPLAY'S CLOCK AT EVERY POINT of a Pad drawing, as the player runs
     it at 1x (inlineplayer.js buildTimeline): (points, drawn, play_t, play,
@@ -181,6 +217,9 @@ def _play_times(payload):
       play     how long the whole replay runs, the runs after the last point
                included
       moments  the recolour moments (_recolor_moments), for the line's shape
+
+    A drawing that follows its music has its lines where the music has them,
+    and runs as long as it (_follow_times).
 
     One function for the line under a drawing (_payload_line) and for where
     each sitting began in it (_payload_sittings), so the two cannot disagree
@@ -216,13 +255,17 @@ def _play_times(payload):
             j += 1
         play_t[i] += shift
     play = play_t[-1] + _RECOLOR_RUN_MS * (len(moments) - j)   # the runs after the last point
+    follow = _follow_of(payload)
+    if follow:
+        play_t, play = _follow_times(play_t, play, pts, moments, follow) or (play_t, play)
     return pts, drawn, play_t, play, moments
 
 
 def _payload_line(payload):
     """The in-post line's summary for a Pad Skribl, as a dict, or None.
 
-        {"drawn": ms, "play": ms, "speed": <playSpeed or None>, "shape": "0a3f..."}
+        {"drawn": ms, "play": ms, "speed": <playSpeed or None>, "shape": "0a3f..."},
+        and "intime": True for one that follows its music
 
     WHY IT IS STORED, for the fifth time on this row and for the same measured
     reason as `kind`, `pages` and the canvas size: the listing defers
@@ -284,8 +327,12 @@ def _payload_line(payload):
     speed = payload.get("playSpeed")
     if speed is not None and _validate_play_speed(speed):
         speed = None
-    return {"drawn": int(round(drawn)), "play": int(round(play)),
+    line = {"drawn": int(round(drawn)), "play": int(round(play)),
             "speed": speed, "shape": shape}
+    follow = _follow_of(payload)
+    if follow and len(follow["at"]) == 2 * len(_lines_of(pts, moments)):
+        line["intime"] = True      # it follows its music: "in time with its music" (lib/replayline.js)
+    return line
 
 
 #: Two takes this close are one sitting: a break to look, a drink, a call.
@@ -1149,8 +1196,61 @@ def _validate_play_loop(v):
     return "'playLoop' must be true, or left out."
 
 
+# FOLLOW THE MUSIC: a song's `follow` (lib/musicfit.js). `at` and `ms` are what a
+# player reads; `near`, `times` and `marks` are how the artist set it, so an
+# edit opens on it; `off` is a draft's (its settings kept, its lines its own).
+# `marks`: [line, the second of the song it was put at, which time round (from 0,
+# left out for the first)].
+MAX_FOLLOW_MS = 15 * 60 * 1000
+MAX_FOLLOW_MARKS = 500
+MAX_SONG_SECONDS = 24 * 60 * 60
+
+
+def _validate_follow(v):
+    """An error for a song's `follow`, or None."""
+    def num(x, lo, hi):
+        return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) and lo <= x <= hi
+    if not isinstance(v, dict):
+        return "'music.follow' must be an object."
+    at, ms = v.get("at"), v.get("ms")
+    if (at is None) != (ms is None):
+        return "'music.follow' must have both 'at' and 'ms', or neither."
+    if at is not None:
+        if not num(ms, 100, MAX_FOLLOW_MS):
+            return "'music.follow.ms' must be a number of milliseconds, 15 minutes at the most."
+        if not isinstance(at, list) or not at or len(at) % 2 or len(at) > 2 * MAX_TOTAL_POINTS:
+            return "'music.follow.at' must be each line's start and end, in pairs."
+        last = 0
+        for x in at:
+            if not num(x, last, MAX_FOLLOW_MS):
+                return "'music.follow.at' must be times in order, within its music."
+            last = x
+    if v.get("near") is not None and not num(v["near"], 0, 100):
+        return "'music.follow.near' must be a number from 0 to 100."
+    if v.get("times") is not None and not (num(v["times"], 1, 999) and float(v["times"]).is_integer()):
+        return "'music.follow.times' must be a whole number from 1 to 999."
+    if v.get("off") is not None and v["off"] is not True:
+        return "'music.follow.off' must be true, or left out."
+    marks = v.get("marks")
+    if marks is not None:
+        if not isinstance(marks, list) or len(marks) > MAX_FOLLOW_MARKS:
+            return f"'music.follow.marks' must be a list of at most {MAX_FOLLOW_MARKS}."
+        for m in marks:
+            if not (isinstance(m, list) and len(m) in (2, 3) and num(m[0], 0, MAX_TOTAL_POINTS)
+                    and float(m[0]).is_integer() and num(m[1], 0, MAX_SONG_SECONDS)
+                    and (len(m) == 2 or (num(m[2], 0, 999) and float(m[2]).is_integer()))):
+                return "'music.follow.marks' must be a line, its second of the song and which time round."
+    return None
+
+
 def _validate_payload_complexity(payload):
     """Bytes are capped elsewhere; this caps STRUCTURE. Returns an error or None."""
+    for box in [payload] + (payload["frames"] if isinstance(payload.get("frames"), list) else []):
+        song = box.get("music") if isinstance(box, dict) else None
+        if isinstance(song, dict) and song.get("follow") is not None:
+            follow_error = _validate_follow(song["follow"])
+            if follow_error:
+                return follow_error
     speed_error = _validate_play_speed(payload.get("playSpeed"))
     if speed_error:
         return speed_error

@@ -624,7 +624,7 @@ with sync_playwright() as p:
                      ("#musicSnap", "Snap to the beat", "Lines the loop’s ends up with the beat, so it comes round in time.",
                       [["On", "A dragged end lands on a beat"], ["Off", "Ends stay where you let go"]]),
                      ('#musicDoors .dp-tile[data-dp="length"]', "Length", "How long the loop is. Skribl starts with a part that loops well.",
-                      [["Tap", f"Skribl’s pick, Fit my {work} or Whole song"], ["Beats", "How many, like 8 or 16"], ["Lock", "One end moves the other"]]),
+                      [["Tap", f"Skribl’s pick, As long as my {work} or Whole song"], ["Beats", "How many, like 8 or 16"], ["Lock", "One end moves the other"]]),
                      ('#musicDoors .dp-tile[data-dp="beat"]', "Beat", "The song’s beat. Skribl listens for it, or you tap along.",
                       [["Tap", "Tap the beat, and beats in a bar"], ["Then", "Snap and the click follow it"]]),
                      ('#musicDoors .dp-tile[data-dp="restart"]', "Restart", "How the loop’s end joins its start, so you don’t hear the seam.",

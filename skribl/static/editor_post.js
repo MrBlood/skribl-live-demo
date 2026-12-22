@@ -140,7 +140,9 @@
     speedSeg.querySelectorAll('button').forEach(b => b.classList.toggle('on',
       b === speedPick ? rate != null : b.dataset.speed === String(cur)));
     if (speedChips) speedChips.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.rate === rate)));
-    speedHint.textContent = (SPEED_HINTS[cur] || 'At ' + SkriblReplayLine.label(rate) + '.') + ' Anyone watching can change it.';
+    // One that follows its music is in time with it at both of those (fromPost).
+    const says = (cur === 'auto' || cur === 'drawn') && padFollowOn() ? 'In time with its music.' : SPEED_HINTS[cur];
+    speedHint.textContent = (says || 'At ' + SkriblReplayLine.label(rate) + '.') + ' Anyone watching can change it.';
   }
   // EACH CHANGE THE ROW MAKES TO THE SHEET'S HEIGHT GLIDES (the owner, Dec 9:
   // "every choice changes the height and none of them are smooth"): the speeds
@@ -649,10 +651,15 @@
       try {
         const cropped = window.SkriblPostedAudio.buildPostedLoopWav({ currentAudioBuffer, trimStart, trimEnd, loopCrossfadeMs, cut: loopCutOnSilence });
         if (cropped) {
+          // A drawing that follows its music says where its lines go, and its
+          // beat and its own marks as they fall in the clip, so an edit fits it
+          // to the same ones.
+          const kept = padFollowKept().follow, f = kept && !kept.off ? { follow: SkriblMusicFit.moved(kept, -trimStart, cropped.duration) } : {};
+          if (f.follow && musicTempo) f.tempo = Object.assign({}, musicTempo, { phase: musicTempo.phase - trimStart });
           // The clip IS the loop now, so trims collapse to 0..len and the
           // crossfade is already folded into the samples.
           media.setMusic({ data: cropped.dataUrl, name: media.music.name,
-                           trimStart: 0, trimEnd: cropped.duration, crossfadeMs: 0 });
+                           trimStart: 0, trimEnd: cropped.duration, crossfadeMs: 0, ...f });
         }
       } catch (e) {
         // Keep the full-sample media rather than failing the post, but say so:

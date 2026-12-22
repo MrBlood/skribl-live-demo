@@ -2069,7 +2069,13 @@ with sync_playwright() as sp:
     #   and lets the helper go when the post settles. Spent first: a guard
     #   the module makes needless, and the speed asked as the helper starts
     #   in place of a call for it (+501 B before). 96,686 B measured.
-    EMBED_RATCHET = 96_686
+    # RAISED (Follow the music, a drawing fitted to its song: the owner's
+    #   "Music yes to your picks", Dec 22), +1,740 B: its lines laid
+    #   where its song has them (lib/holdtiming.js lay(), over half of it), the
+    #   line saying it is in time (lib/replayline.js, and before it is
+    #   fetched), and its song ended on its last beat as the drawing is done
+    #   (frame, fadeOut's `by`). 98,426 B measured.
+    EMBED_RATCHET = 98_426
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone

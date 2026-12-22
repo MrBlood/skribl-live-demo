@@ -3027,6 +3027,10 @@ which the code and the suites cite.
     (DECISIONS.md, "Loop as your pick, built"; the owner's "All yes" to its
     three questions: the switch, Flip too, and loops everywhere it plays in
     place). Once is still where every drawing starts.
+44. FOLLOW THE MUSIC, the first part of 6bf (the owner, Dec 21: "The drawing
+    fitting the sample is key"; Dec 22: "Music yes to your picks."). BUILT
+    Dec 22 (DECISIONS.md, "Follow the music"). A full song next, then the
+    video.
 
 3. Artists first: the Studio, and a drawing's words.
 40. Back to your Studio (the owner, Dec 20, of their Kind Kitten: "Move it
@@ -3729,7 +3733,7 @@ or 5 seconds), nothing longer, everybody starting at 3 (DECISIONS.md):
 4. Flip: not yet. A face is drawn in the Pad until I10, animated profile
    pictures (6ay, 36), and then it is asked again.
 
-## 6bf. A full song, the drawing fitted to it, and a video you could release (owner, Dec 21: "Also maybe a full song?") — FILED; THE DRAWING FITTED TO THE MUSIC MOCKED Dec 21, the owner's pick to come
+## 6bf. A full song, the drawing fitted to it, and a video you could release (owner, Dec 21: "Also maybe a full song?") — FILED; THE FIRST PART, THE DRAWING FITTED TO ITS MUSIC, BUILT Dec 22 (Follow the music)
 
 The owner, Dec 21, about 7:30 PM, while the lost-drawing mend was being built
 (each kept on one line, as typed):
@@ -3794,7 +3798,11 @@ FOR THE MOCK, NONE DECIDED:
 6. One plain line where a song is added: that it is yours, or yours to use (the
    lawyer's note asks what the rules should say).
 
-THE FIRST PART, MOCKED (Dec 21, near midnight; with sound:
+THE FIRST PART, BUILT Dec 22 (DECISIONS.md, "Follow the music"; the owner,
+about 4:30 AM: "Music yes to your picks."): all three ways in the one switch.
+Next here, in the order above: a full song (2, 3 and 6 with it), then the
+video (4, 5).
+IT WAS MOCKED (Dec 21, near midnight; with sound:
 https://claude.ai/artifact/8xBGga19nSPLvcDHkVkDV4), 1 above alone. How it works'
 cat and a tune written for it (ours: eight bars at 100, four quiet and four
 full), played four ways over a strip like the drawer's: Now; As long as the
@@ -3803,7 +3811,7 @@ fitting round it; her eyes begin as the drums come in). CAL'S PICK: all three as
 one switch, FOLLOW THE MUSIC, under the wave in the Pad's music drawer, starting
 on the beat; a slider from the hand's own timing to right on it; the marks by
 dragging in the drawing's lane, where a finger does nothing today. Off, the
-drawing is as it was drawn. Nothing is built before a plain yes.
+drawing is as it was drawn.
 - WHAT GIVES IS THE PAUSES, NOT THE HAND. The cat's 33 lines onto 32 beats: 22
   start on a beat, 8 halfway between two, 3 on a quarter (the claws), the last
   whisker on the last beat; inside a line the pace stays between 0.74 and 1.01

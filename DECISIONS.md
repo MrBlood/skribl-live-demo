@@ -71998,3 +71998,115 @@ paper, twenty lines of it at least, dried and painted over more than once, in un
 half a minute; and on the Pad and on Flip its card, after Brush's, plays, and what
 comes in is paint. Shown red as it was written: the first try looked for the water in
 a layer of its own, where a card has one canvas, and saw none.
+
+## After v331 -- Follow the music: a drawing fitted to its song (FUTURE.md 6bf, its first part; Dec 22, morning)
+
+THE OWNER, Dec 21, from 7:30 PM: "Also maybe a full song?", then "They will be
+original songs! ... make drawing fit with music", then "The drawing fitting the
+sample is key". Mocked that night with sound, How it works' cat drawn to a tune
+written for it, four ways (https://claude.ai/artifact/8xBGga19nSPLvcDHkVkDV4; what
+it taught: FUTURE.md 6bf). Dec 22, about 4:30 AM: "Music yes to your picks." So:
+ALL THREE WAYS IN ONE SWITCH, Follow the music, in the Pad's music drawer under the
+wave, starting on the beat.
+
+WHAT IT DOES. The drawing lasts exactly as long as its music. Its first line starts
+with the music, its last is done as it ends, and the picture rests on the last beat.
+Lines start on a beat, or halfway to the next when they come quickly, and a quarter
+of the way only when they must. WHAT GIVES IS THE PAUSES, NOT THE HAND: inside a line
+every point keeps its place, and no line is drawn slower than six tenths of its pace
+(one line that is the whole drawing takes all of the music). On the beat, a slider,
+goes from the hand's own timing to right on it. A line held in the strip goes where
+the finger puts it and the rest fit round it. Off, the replay is the one it was,
+point for point.
+
+WHAT THE BUILD ADDED TO THE MOCK, none of it another button to learn:
+- A HELD LINE SHOWS ITS PICTURE over the finger, that line in full on the faint
+  rest. A block is a few pixels, and on a phone the drawing is scrolled away.
+- A LINE'S OWN ROW once one is tapped or held: which it is and when, - and + (to the
+  next half beat with Snap on), and Let go. It is the exact way, and the way without
+  a finger: Choose a line, there when it has the keyboard's focus, and the arrows.
+- GOES ROUND, how many times, only for a drawing longer than its music by half of it
+  again. Left alone it is what keeps nearest the pace it was drawn at; a drawing of
+  more than a minute, about half a minute of music, as Fit plays one.
+- ONE LINE THAT SAYS SO until a line is put somewhere: "Want a line at a certain
+  moment? Drag it there, in the strip above."
+
+HOW, AND WHY IT REACHES EVERYWHERE. Every replay begins as a list of the drawing's
+points and when each plays, and the bar, the scrub, the water, a recolour's moment, a
+GIF and a video all read that list. So the fit is in ONE PLACE, where the list is
+made (`lib/holdtiming.js` `lay()`), and the points keep the times they were drawn at.
+The Pad works out where the lines go (`lib/musicfit.js`), from the drawing, the loop
+and its beat as they stand, and keeps it in the song's own settings beside its tempo
+(`follow`: how it was set, and each line's start and end). A post, a draft and a
+backup carry it with the song; a player reads the times and never loads the engine;
+an edit opens on it as it was set. The server's copy (`skribl/validation.py`
+`_follow_times`) is for the line under a post: its length, its bar's shape, and that
+it says "in time with its music" before it plays.
+THE BEATS ARE GIVEN OUT TOGETHER, not one line after another: every place is tried for
+every line in order, with room for each to be drawn, and the set that moves them least
+from an even stretch wins. Where there is no room the hand hurries a little more.
+Three thousand lines go in runs that share a place.
+
+SEVEN THINGS A SECOND READING FOUND, before it went out:
+- A DRAWING THAT TOOK OVER A MINUTE starts on Fit when its artist leaves the speed on
+  Auto, so one that followed its music would have started out of time with it. Auto
+  starts one in time (`lib/replayline.js` `fromPost`), and the Post sheet says so.
+- A LINE PUT SOMEWHERE IS PUT ON A MOMENT OF THE SONG, not a second of the drawing: put
+  on a drum, it is on that drum still when an end of the loop moves. With its moment
+  cut out of the loop it waits, and nothing says it is there.
+- A DRAGGED LINE STOPS BESIDE ONE THAT WAS PUT; it had slid past, been refused and
+  jumped back.
+- A POST'S PAGE KNOWS IT IS IN TIME before its drawing has come, so its words do not
+  change as it does. And one whose lines were counted for another drawing plays as
+  drawn, and does not say it is in time.
+- ON THE PAD, A DRAG OF THE REPLAY'S BAR MOVED THE DRAWING AND LEFT THE SONG, and from
+  there on neither was in time with the other. The song is begun again where the
+  drawing is taken: a drag, a key, a new speed (`editor_music.js` `padInTime`).
+- AND THE PAD KEPT THE PAGE'S CLOCK, where a link's player and the feed's keep the
+  song's as it is HEARD (`lib/holdtiming.js` `songClock`): on headphones a fifth of a
+  second behind, its lines would have come that much before their beats, on the one
+  screen where they are set. It keeps the song's now, for a drawing that follows it;
+  within 3 ms of each other here, dragged, paused and at twice the speed.
+- THE SONG BEGAN AGAIN AS THE DRAWING ENDED. One that follows its music is done just as
+  the loop comes round, and the song was stopped once it was: 50 ms of the next first
+  beat reached the speakers of a link (recorded; more on a phone, more again on
+  Bluetooth). It is told to end on its last beat, half a second before it gets there
+  (`lib/audioloop.js` `fadeOut`'s `by`), on the Pad, a link and the feed.
+
+AND ONE THE FULL CHECK FOUND: the card stood 59.6 pixels tall, so the pair under it
+fell between two rows of pixels and the click's ring, on, drew soft (2.46 to 1 against
+its edge off, where the magnet's is 4.35: `verify_musicsnap`). Its lines are whole
+pixels now, off and on, phone and desk, and the ring is as crisp as it was.
+
+A DRAW-BACK HAS THE SONG WITHOUT THE FIT. Theirs opens it as an overture of a few
+seconds (Nov 19), then yours; their lines' places on the song would be neither.
+
+THE WORDS: "Fit my drawing", under Length, sets the MUSIC'S length, so it is "As long
+as my drawing" now, and "As long as my flip" on Flip, one drawer. Its name takes two
+lines, so the two beside it have their words in the middle.
+A SAVED VIDEO OR GIF ENDS AS ITS MUSIC DOES, to the frame, so both come round
+together: its picture rests for what is left of the last beat, where any other holds
+it six or seven tenths of a second more and the song began again under it
+(`editor_export.js` `fileEnds`).
+FLIP HAS NO CARD: its Beat turns its pages in time already. A page that draws itself
+could follow the beat after. PAD: the switch. The link page, the feed's player and
+every file: by the one list.
+
+SHOWN RED: `verify_follow.py` (new, eight parts), thirty-four breaks of it, each on
+its own server beside an unbroken tree, each caught: a line drawn at a crawl, or off
+the beat; the last line not waiting for the end; a round begun late; a mark kept as a
+second of the drawing; no rest at the end; the server not knowing, and another
+drawing's fit laid; the strip's lines jumping; Off not as it was; no picture over the
+finger, no landing on the beat, a scroll that takes a line, an Undo that forgets, a
+drag past one that was put, a stem for one that waits; a reload losing it, or waiting
+for the song; the beat and the marks left where they were in the clip; the link, the
+page or a draw-back wrong about it, a long one starting on Fit, anything taken; a file
+running on; a drag that leaves the song, the page's clock, the song starting over (on
+the Pad, a link, the feed), a repeat gone silent, a sleeping sound freezing the
+drawing. TWO GOT THROUGH THE FIRST TIME (the last line, and landing on the beat: the
+examples never needed the one, and the finger had been put on the beat itself), and
+both checks were sharpened until they did not. `verify_soundfade.py`'s recorder is
+`harness/soundtap.py` now, for the two of them.
+
+NOT TESTED HERE: a real iPhone, whose sound may run a little behind its clock.
+docs/DEVICE-CHECKLIST.md, "Follow the music".

@@ -766,6 +766,14 @@ stays a sleep.
   reload; Flip's Beat rounds 1 and 2 bars in three, a round three beats, the
   four back in four; the 4 and the 3 staying put as the words change, on two
   phones and a desk.
+- `verify_follow.py` — Follow the music (lib/musicfit.js; the owner's "Music
+  yes to your picks", Dec 22): the rules on every example drawing; one replay on
+  the Pad, the link page and the server; the switch, its slider and how many
+  times round, the music and the drawing together as it plays; a line held by a
+  finger, its row and the keyboard's way, Undo and Redo; kept through a reload, a
+  backup and the bin; posted, in the feed, edited, and what the server refuses;
+  a saved video as long as its music; none on Flip.
+  `FOLLOW_PART=fit|lay|pad|hold|kept|post|file|flip`.
 - `verify_musicundo.py` — the music drawer's own Undo and Redo, the bin's
   Undo and the ends' reach (the owner: "shouldn't there be an undo button on
   the editor ... and maybe a redo button too?"; of the mock, "All yes"), on

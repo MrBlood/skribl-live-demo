@@ -1114,12 +1114,14 @@ function paintStrokesStatic(strokeArr, whole) {
 //
 // An entry carrying `rc` is a recolour's moment, not a point
 // (lib/recolorplay.js place()): the timeline's own `rc` repaints the drawing
-// in its colours as of then, on `comp` when the caller draws through one.
+// in its colours as of then, on `comp` when the caller draws through one. One
+// carrying `rest` is where a drawing that follows its music ends, its last beat
+// after its last line (lib/holdtiming.js lay()): it paints nothing.
 function replayTimelineToCanvas(timeline, startIndex, elapsedMs, dotFn, lineFn, comp) {
   let i = startIndex;
   while (i < timeline.length && timeline[i].playT <= elapsedMs) {
     const p = timeline[i];
-    if (p.rc) {
+    if (p.rest) { /* nothing */ } else if (p.rc) {
       if (timeline.rc) timeline.rc.on(p, comp);
     } else if (p.pen === 'water' && timeline.water) {
       // its paint is the water's (waterStep, a file's fileWater); a timeline
@@ -1143,7 +1145,7 @@ function seekDrawRange(cache, timeline, from, to, comp) {
   const dot = comp ? comp.dotFn : drawDot, line = comp ? comp.lineFn : drawLine;
   return cache.draw(from, to, (i) => {
     const p = timeline[i];
-    if (p.rc) { if (timeline.rc) timeline.rc.on(p, comp); }
+    if (p.rest) { /* nothing */ } else if (p.rc) { if (timeline.rc) timeline.rc.on(p, comp); }
     else if (p.pen === 'water' && timeline.water) { /* the water's (waterStep) */ }
     else if (p.start || i === 0) dot(p.x, p.y, p.color, p.size, p.erase, p.pen);
     else { const q = timeline[i - 1]; line(q.x, q.y, p.x, p.y, p.color, p.size, p.erase, p.pen); }
@@ -1715,7 +1717,11 @@ function setPauseMode(m) {
 // at a second), so long idle pauses don't count.
 // Build a compact playback timeline: same capped-gap logic as preview, so the
 // exported video matches what Play shows (long idle pauses are compressed).
-function buildPlaybackTimeline() {
+// FOLLOW THE MUSIC: its lines where its song's settings put them (the Pad works
+// them out as it stands now, editor_music.js; a post says them). `own`: at the
+// hand's own pace whatever its music says (what lib/musicfit.js fits, and the
+// drawing's own length).
+function buildPlaybackTimeline(own) {
   if (!strokes.length) return [];
   let playT = 0;
   let pen = strokes[0].pen;
@@ -1735,6 +1741,7 @@ function buildPlaybackTimeline() {
   const R = window.SkriblRecolorPlay, out = R ? R.place(timeline, strokes, strokeGroups, recolors) : timeline;
   if (out !== timeline) out.rc = _rcLive || (_rcLive = R.player({ canvas: canvas, repaint: recolorRepaint,
     unit: () => canvas.width / (getCanvasLogicalSize().width || 1) }));
+  if (!own && musicFollow) SkriblHold.lay(out, window.padFollow ? padFollow(out) : musicFollow);
   return out;
 }
 let _rcLive = null;
@@ -1753,14 +1760,17 @@ function recolorRepaint(pts, comp) {
   if (comp) comp.reseed();
 }
 
-function getPlaybackDuration() {
+// How long the replay is: as long as its music when it follows it (editor_music.js
+// padFollowMs), or, asked for its `own`, the hand's pace.
+function getPlaybackDuration(own) {
   if (strokes.length < 2) return 0;
   let total = 0;
   for (let i = 1; i < strokes.length; i++) {
     const gap = strokes[i].t - strokes[i - 1].t;
     if (gap > 0) total += Math.min(gap, pauseAfter(strokes, i));
   }
-  return total + (window.SkriblRecolorPlay ? SkriblRecolorPlay.extra(strokes, recolors) : 0);
+  if (window.SkriblRecolorPlay) total += SkriblRecolorPlay.extra(strokes, recolors);
+  return (!own && musicFollow && window.padFollowMs?.(total)) || total;
 }
 
 function updateDrawingTimeLabels() {
@@ -1801,6 +1811,7 @@ function beginRecording(continueTake) {
     preRecordSnapshot = drawingPixels().toDataURL();
     unrecordedInk = false;
     strokes = []; strokeGroups = []; recolors = [];   // their lines are base now
+    if (musicFollow) musicFollow = { ...musicFollow, marks: null };   // ...the ones put somewhere in its song too
   }
   // continueTake: keep existing strokes/strokeGroups AND the original base so the
   // new take appends on top. Never re-snapshot the base mid-Skribl, or the prior
@@ -2192,6 +2203,7 @@ function editorReplayFrame() {
   // along the drawing's own timeline. The badge and the scrub bar therefore keep
   // reading in the drawing's time, which is what the author is judging.
   let elapsed = (performance.now() - playStart) * replayRate;
+  if (playTimeline.follows) elapsed = padInTime(elapsed);   // by its song's clock (editor_music.js)
   if (playTimeline.water && !(audioEl && musicEnabled)) elapsed = waterHold(playTimeline, elapsed, d => playStart += d);
   if (durationBadge && !durationBadge.hidden) {
     // Written when its second changes, not every frame: each write is a
@@ -2521,6 +2533,11 @@ function attachSegSlider(group){ if(window.SkriblSegSlider) window.SkriblSegSlid
 let audioCtx = null;
 let currentAudioBuffer = null;
 let loopCrossfadeMs = 0;   // loop crossfade length in ms (0 = off); see buildTrimmedLoopWav
+// THE DRAWING FOLLOWS ITS MUSIC (lib/musicfit.js; the owner's "Music yes to
+// your picks", Dec 22), or null: { near, times?, marks?, off? }, and in a post
+// { at, ms } too, where each line goes (lib/holdtiming.js lay()). The song's
+// own setting: it comes and goes with it.
+let musicFollow = null;
 // The song's tapped tempo, { bpm, phase } or null (Tap the beat,
 // lib/musicdrawer.js): saved with the song in the drafts, never posted.
 let musicTempo = null;
@@ -2875,6 +2892,7 @@ function applyPendingMusicSettings(meta) {
   trimEnd = Math.max(trimStart + 0.5, Math.min(trimEnd, audioDuration));
   if (meta.crossfadeMs != null) { loopCrossfadeMs = meta.crossfadeMs; if (typeof setCrossfadeUI === 'function') setCrossfadeUI(); }
   if (meta.tempo !== undefined) musicTempo = (window.SkriblMusicDrawer ? window.SkriblMusicDrawer.tempoFrom(meta.tempo) : null);
+  if (meta.follow) musicFollow = SkriblMusicFit.from(meta.follow);
   loopCutOnSilence = meta.cut === true;
   updateTrimUI();
 }
@@ -3065,7 +3083,7 @@ function resetMediaForLoad() {
   trimEnd = 0;
   currentAudioBuffer = null;
   loopCrossfadeMs = 0;
-  musicTempo = null;
+  musicTempo = null; musicFollow = null;
   loopCutOnSilence = false;
   // State above, drawer UI below. The player runs this on every load — it was
   // clearing waveform canvases and rewriting button labels for a drawer it does
@@ -3317,6 +3335,7 @@ function loadSkribl(data, said) {
     trimEnd = data.music.trimEnd != null ? data.music.trimEnd : null;
     loopCrossfadeMs = data.music.crossfadeMs != null ? data.music.crossfadeMs : 0;
     musicTempo = (window.SkriblMusicDrawer ? window.SkriblMusicDrawer.tempoFrom(data.music.tempo) : null);
+    musicFollow = window.SkriblMusicFit ? SkriblMusicFit.from(data.music.follow) : data.music.follow || null;
     loopCutOnSilence = data.music.cut === true;
     if (data.music.enabled === false) { musicEnabled = false; syncLayerToggle(document.getElementById('musicToggle'), false); }
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -3681,7 +3700,7 @@ function showPlayerError(msg, canRetry) {
     madeOverMs = (line && line.over) || 0;
     sittingFracs = line && line.begins && line.play ? line.begins.map(v => v / line.play) : null;
     if (line && window.SkriblReplayLine) SkriblReplayLine.attach(document.getElementById('playerLine'), {
-      choice: () => SkriblReplayLine.fromPost(line.speed, line.drawn), playMs: () => line.play, drawnMs: () => line.drawn,
+      choice: () => SkriblReplayLine.fromPost(line.speed, line.drawn, line.intime), playMs: () => line.play, drawnMs: () => line.drawn, inTime: () => !!line.intime,
       madeMs: () => madeOverMs });
     // Re-fit on a turn of the phone while the data is still coming (the same
     // listener initPlayer adds later, so it is added once).
@@ -4301,7 +4320,7 @@ function showPlayerError(msg, canRetry) {
       try { src.start(fade.at, dur > 0 ? (offset + SkriblAudioLoop.LEAD * musicRate()) % dur : 0); } catch (e) { fade.disconnect(); return false; }
       paSource = src; paFade = fade;
       // In step only while the clip keeps the drawing's rate (musicRate).
-      if (songClk && musicRate() === replayRate) songClk.began(audioCtx, drawAt, replayRate);
+      if (songClk && musicRate() === replayRate) songClk.began(audioCtx, drawAt, replayRate, fade.at - SkriblAudioLoop.LEAD);
       return true;
     };
     if (audioCtx.state === 'running') return mk();
@@ -4442,6 +4461,7 @@ function showPlayerError(msg, canRetry) {
     if (elapsed < 0) { rafId = requestAnimationFrame(frame); return; }
     if (waitAudio && performance.now() >= musicAt) { waitAudio = false; audioStart(); }
     if (songClk) { const t = songClk.at(elapsed); elapsedBase += t - elapsed; elapsed = t; }
+    if (timeline.follows && paSource && !paSource.over && totalMs - elapsed < 500 * replayRate && musicRate() === replayRate) paSource.over = !SkriblAudioLoop.fadeOut(paSource, paFade, songClk.when(totalMs));   // in time with its music: the song ends as the drawing does, on its last beat
     if (isFlip) {
       const cycT = flipDurMs ? (elapsed % flipDurMs) : 0;
       /* THROUGH displayAt(): no instant of the live clock supplies progress 1
@@ -4749,9 +4769,9 @@ function showPlayerError(msg, canRetry) {
      The audio is restarted at the position the drawing is actually at, which
      is also what picks up the new playbackRate. */
   const _drawn = isFlip ? 0 : SkriblReplayLine.drawnMs(strokes);
-  setReplayRate(isFlip ? 1 : SkriblReplayLine.fromPost(authorSpeed, _drawn), totalMs);
+  setReplayRate(isFlip ? 1 : SkriblReplayLine.fromPost(authorSpeed, _drawn, timeline.follows), totalMs);
   SkriblReplayLine.attach(document.getElementById('playerLine'), {
-    choice: () => replayChoice, playMs: () => totalMs, drawnMs: () => _drawn, madeMs: () => madeOverMs, fit: !isFlip,
+    choice: () => replayChoice, playMs: () => totalMs, drawnMs: () => _drawn, madeMs: () => madeOverMs, fit: !isFlip, inTime: () => !!timeline.follows,
     song: () => !!post.hasAudio, songPick: () => songPick,
     pickSong: (p) => { songPick = p; if (running) paStartAtElapsed(elapsedBase + segElapsed()); },
     pick: (c) => {

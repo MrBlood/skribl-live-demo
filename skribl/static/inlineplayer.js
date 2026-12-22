@@ -254,7 +254,7 @@
   var FADE_MS = 5, LEAD = 0.03;
   function at(p, t) {
     var g = p._glide;
-    return !g ? p.value : t >= g.t1 ? g.v1 : g.v0 + (g.v1 - g.v0) * (t - g.t0) / (g.t1 - g.t0);
+    return !g ? p.value : t >= g.t1 ? g.v1 : t <= g.t0 ? g.v0 : g.v0 + (g.v1 - g.v0) * (t - g.t0) / (g.t1 - g.t0);
   }
   function glide(ctx, p, to, t) {
     if (t == null) t = ctx.currentTime + LEAD;
@@ -274,8 +274,8 @@
     src.connect(g); g.connect(out);
     return g;
   }
-  function fadeOut(src, g) {
-    var end = glide(src.context, g.gain, 0);
+  function fadeOut(src, g, by) {
+    var end = glide(src.context, g.gain, 0, by && by - FADE_MS / 1000);
     src.onended = function () { src.disconnect(); g.disconnect(); };
     try { src.stop(end); } catch (e) { src.onended(); }
   }
@@ -724,6 +724,7 @@
     while (i < timeline.length && timeline[i].playT <= elapsed) {
       if (cache) cache.tap(i, comp && comp.finish);
       var p = timeline[i];
+      if (p.rest) { i++; continue; }   // the end of its music (lib/holdtiming.js lay)
       /* A recolour's moment (lib/recolorplay.js), not a point: the timeline's
        * `rc` paints the drawing again in its colours as of then. */
       if (p.rc) { if (timeline.rc) timeline.rc.on(p, comp); i++; continue; }
@@ -958,7 +959,7 @@
      * must not undo. */
     var choice = 1, picked = false, songPick = null;
     var RL = global.SkriblReplayLine, lineUI = null, scrubUI = null, bar = null, sayEl = null, lent = null;
-    var info = null, pagesN = 0, shapeCols = null, drawnMs = null, held = false, pendingF = null;
+    var info = null, pagesN = 0, shapeCols = null, drawnMs = null, follows = false, held = false, pendingF = null;
     var gift = null, giftSrc = null, musicAt = 0, musicXf = 0, musicT = 0;   // the gift's tune (unwrap)
     var clockFn = null;   // replay ms -> the artist's, for the scrubber's bubble
     /* MARKS ON THE LINE, a host's (docs/INTEGRATION.md): its moments on the
@@ -1271,7 +1272,7 @@
       music = (f0.music && f0.music.data) ? f0.music : (payload.music || null);
       if (music && !music.data) music = null;
       mark('is-silent', !music && !giftSrc);
-      drawnMs = clockFn = null;
+      drawnMs = clockFn = null; follows = false;
 
       /* The underlay: background colour, then a photo or base snapshot.
        *
@@ -1385,6 +1386,9 @@
           placed.rc = RCP.player({ canvas: canvas, unit: function () { return pixelRatio; }, repaint: recolorRepaint });
           timeline = placed;
         }
+        /* FOLLOW THE MUSIC: its lines where its song's settings put them. */
+        var song = f0.music || payload.music;
+        if (song && song.follow && global.SkriblHold) follows = !!global.SkriblHold.lay(timeline, song.follow).follows;
         totalMs = timeline.length ? timeline[timeline.length - 1].playT : 0;
         /* ITS WATER (lib/watercolor.js track), for a drawing that has some:
          * worked through as the replay goes, and dried out at its end; on a
@@ -1396,8 +1400,8 @@
           ? global.SkriblWatercolor.helper(f0.strokes, WO, timeline) || global.SkriblWatercolor.track(f0.strokes, WO) : null;
         /* WHERE A VIEWER STARTS: the author's pick, `playSpeed`. The same
          * rule as lib/replayline.js fromPost() -- 'fit' or 'auto' over a
-         * minute of drawing lands the whole replay in about 30 seconds and
-         * never slower than as drawn; a listed rate is that rate; anything
+         * minute of drawing (one that follows its music aside) lands the whole
+         * replay in about 30 seconds and never slower than as drawn; a listed rate is that rate; anything
          * else, and every post from before it existed, plays as drawn --
          * written out here rather than loaded, to stay off a host's byte
          * budget. "A minute of drawing" is the artist's time: every positive
@@ -1407,7 +1411,7 @@
         drawnMs = dm;
         if (RL && timeline.length > 1) clockFn = RL.clockMap(timeline, st);
         /* A speed the viewer picked before the drawing arrived is theirs. */
-        if (!picked) choice = viewerStart(ps === 'fit' || (ps === 'auto' && dm > 60000) ? 'fit'
+        if (!picked) choice = viewerStart(ps === 'fit' || (ps === 'auto' && dm > 60000 && !follows) ? 'fit'
           : [0.25, 0.5, 1, 2, 4, 8, 16].indexOf(ps) >= 0 ? ps : 1, !!flipFrames);
         rate = choice === 'fit' ? Math.max(1, totalMs / 30000) : choice;
       }
@@ -2043,7 +2047,7 @@
       var from = lap + elapsed + (state === 'playing' ? segElapsed() : 0);
       srcNode.start(gainNode.at, D > 0 ? (from / rate * sr / 1000 + LEAD * sr) % D : 0);
       // The drawing keeps the song's time only while the two share a pace.
-      if (songClk && sr === rate) songClk.began(ac, from, rate);
+      if (songClk && sr === rate) songClk.began(ac, from, rate, gainNode.at - LEAD);
       led = sr === rate;
     }
 
@@ -2111,6 +2115,9 @@
     function frame() {
       var at = elapsed + segElapsed();
       if (songClk) { var t = songClk.at(lap + at) - lap; elapsed += t - at; at = t; }
+      /* One that follows its music ends as the song comes round: the song
+       * ends there too, on its last beat, and not a moment into its first. */
+      if (follows && led && !looping && !srcNode.over && totalMs - at < 500 * rate) fadeOut(srcNode, gainNode, songClk.when(lap + totalMs)), srcNode.over = 1;
       /* THE BRUSH WAITS FOR THE PAINT (lib/watercolor.js hold, X3), unless
        * the drawing's song keeps the clock. */
       if (!led && timeline && timeline.water) { var hw = global.SkriblWatercolor.hold(timeline, at, rate); if (hw < at) { t0 += (at - hw) / rate; at = hw; } }
@@ -2165,6 +2172,7 @@
         elapsed = (at - totalMs) % totalMs;
         lap += at - elapsed;
         t0 = now();
+        if (srcNode && srcNode.over) startAudio();   // asked to repeat after its song was told to end
         render(elapsed, true);
         markAt = -1;
         reach(elapsed);
@@ -2483,7 +2491,7 @@
       /* The listing knows whether there is sound, so mute holds its place
        * from the first paint and the row does not change at the first tap. */
       if (info && typeof info.sound === 'boolean') mark('is-silent', !info.sound && !giftSrc);
-      if (info) { choice = viewerStart(RL.fromPost(info.speed, info.drawn), pagesN > 1); rate = RL.rate(choice, info.play); }
+      if (info) { choice = viewerStart(RL.fromPost(info.speed, info.drawn, info.intime), pagesN > 1); rate = RL.rate(choice, info.play); }
       /* A host's marks, given with the post (skribl_inline marks=...), so
        * they are on the line from its first paint. */
       try { marks = [].concat(JSON.parse(el.getAttribute('data-skribl-marks')) || []); } catch (e) {}
@@ -2534,6 +2542,7 @@
           // Restarted as a new speed restarts it (applyRate, at the rate it has).
           pickSong: function (p) { songPick = p; applyRate(rate); },
           playMs: function () { return payload ? totalMs : info ? info.play : 0; },
+          inTime: function () { return payload ? follows : !!(info && info.intime); },   // Follow the music
           /* Several hands (a host's `parts`, above): the line's own "Drawn in"
              steps aside (no number, so no "long pauses skipped" either) and
              the lead says each hand's time. */

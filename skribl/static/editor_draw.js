@@ -1608,6 +1608,7 @@ if (padLine && playScrub && window.SkriblReplayLine) {
     choice: () => replayChoice,
     playMs: () => playTotal || getPlaybackDuration(),
     drawnMs: () => SkriblReplayLine.drawnMs(strokes),
+    inTime: () => typeof padFollowOn === 'function' && padFollowOn(),   // editor_music.js, loaded after this
     pick: all,
   }, songs));
   hosts.push(line);

@@ -783,7 +783,7 @@ def register_routes(bp, *, index_route=False):
                         pre = {"w": post.canvas_w, "h": post.canvas_h,
                                # `begins`: where each sitting after the first began (round
                                # four's A), the breaks in its strip from its first paint.
-                               "line": {k: line[k] for k in ("drawn", "play", "speed", "over", "begins") if k in line}
+                               "line": {k: line[k] for k in ("drawn", "play", "speed", "intime", "over", "begins") if k in line}
                                        if "drawn" in line else None}
         except Exception:
             # The savepoint has already unwound; the outer transaction — and
