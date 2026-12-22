@@ -1717,8 +1717,10 @@ function setPauseMode(m) {
 // at a second), so long idle pauses don't count.
 // Build a compact playback timeline: same capped-gap logic as preview, so the
 // exported video matches what Play shows (long idle pauses are compressed).
-// `own`: at the hand's own pace, whatever its music says (what lib/musicfit.js
-// fits, and the drawing's own length).
+// FOLLOW THE MUSIC: its lines where its song's settings put them (the Pad works
+// them out as it stands now, editor_music.js; a post says them). `own`: at the
+// hand's own pace whatever its music says (what lib/musicfit.js fits, and the
+// drawing's own length).
 function buildPlaybackTimeline(own) {
   if (!strokes.length) return [];
   let playT = 0;
@@ -1739,8 +1741,6 @@ function buildPlaybackTimeline(own) {
   const R = window.SkriblRecolorPlay, out = R ? R.place(timeline, strokes, strokeGroups, recolors) : timeline;
   if (out !== timeline) out.rc = _rcLive || (_rcLive = R.player({ canvas: canvas, repaint: recolorRepaint,
     unit: () => canvas.width / (getCanvasLogicalSize().width || 1) }));
-  // FOLLOW THE MUSIC: its lines where its song's settings put them (the Pad
-  // works them out as it stands now, editor_music.js; a post says them).
   if (!own && musicFollow) SkriblHold.lay(out, window.padFollow ? padFollow(out) : musicFollow);
   return out;
 }
@@ -1769,7 +1769,7 @@ function getPlaybackDuration(own) {
     const gap = strokes[i].t - strokes[i - 1].t;
     if (gap > 0) total += Math.min(gap, pauseAfter(strokes, i));
   }
-  total += window.SkriblRecolorPlay ? SkriblRecolorPlay.extra(strokes, recolors) : 0;
+  if (window.SkriblRecolorPlay) total += SkriblRecolorPlay.extra(strokes, recolors);
   return (!own && musicFollow && window.padFollowMs?.(total)) || total;
 }
 
@@ -4461,11 +4461,7 @@ function showPlayerError(msg, canRetry) {
     if (elapsed < 0) { rafId = requestAnimationFrame(frame); return; }
     if (waitAudio && performance.now() >= musicAt) { waitAudio = false; audioStart(); }
     if (songClk) { const t = songClk.at(elapsed); elapsedBase += t - elapsed; elapsed = t; }
-    // One that follows its music ends as the song comes round: the song ends
-    // there too, on its last beat, and not a moment into its first.
-    if (timeline.follows && paSource && !paSource.over && totalMs - elapsed < 500 * replayRate && musicRate() === replayRate) {
-      SkriblAudioLoop.fadeOut(paSource, paFade, songClk.when(totalMs)); paSource.over = 1;
-    }
+    if (timeline.follows && paSource && !paSource.over && totalMs - elapsed < 500 * replayRate && musicRate() === replayRate) paSource.over = !SkriblAudioLoop.fadeOut(paSource, paFade, songClk.when(totalMs));   // in time with its music: the song ends as the drawing does, on its last beat
     if (isFlip) {
       const cycT = flipDurMs ? (elapsed % flipDurMs) : 0;
       /* THROUGH displayAt(): no instant of the live clock supplies progress 1
