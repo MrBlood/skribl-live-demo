@@ -585,11 +585,15 @@ with sync_playwright() as p:
     # and nudge paths ONLY, so a loop arriving any other way — a load, a draft
     # restore, a re-add — kept whatever length it came with. Measured: a 60s
     # loop through updateTrimUI stayed 60s on Pad and became 20s on Flip.
+    #
+    # TEN MINUTES NOW, not twenty seconds: a stretch may be a whole song (the
+    # owner's "All yes", Dec 22). What Skribl picks and Beats set are a loop's
+    # length still (LOOP_SECONDS), and the rule here is the same one.
     trim_lib = ("() => window.SkriblLoopTrim ? [window.SkriblLoopTrim.MAX_LOOP_SECONDS,"
-                " window.SkriblLoopTrim.MIN_LOOP_SECONDS] : null")
+                " window.SkriblLoopTrim.MIN_LOOP_SECONDS, window.SkriblLoopTrim.LOOP_SECONDS] : null")
     pt, ft = pad.evaluate(trim_lib), flip.evaluate(trim_lib)
     check("both surfaces read the loop bounds from one shared module",
-          pt == ft == [20, 0.5], f"pad {pt}, flip {ft}")
+          pt == ft == [600, 0.5, 20], f"pad {pt}, flip {ft}")
 
     check("and neither still carries a hardcoded cap in its trim paths",
           not any("trimEnd - trimStart > 20" in _src or "trimEnd-trimStart>20" in _src
@@ -604,31 +608,31 @@ with sync_playwright() as p:
         return [r.start, r.end]; }"""
     for _mode in ("constrain", "slide"):
         for _w in ("start", "end"):
-            _a = {"s": 5, "e": 30, "d": 120, "w": _w, "t": 0 if _w == "start" else 90,
+            _a = {"s": 5, "e": 300, "d": 1200, "w": _w, "t": 0 if _w == "start" else 900,
                   "m": _mode}
             _p, _f = pad.evaluate(clamp, _a), flip.evaluate(clamp, _a)
             check(f"both clamp a {_mode} drag of the {_w} handle identically",
-                  _p == _f and round(_p[1] - _p[0], 6) <= 20,
+                  _p == _f and round(_p[1] - _p[0], 6) <= 600 and (_w == "start" or round(_p[1] - _p[0], 6) == 600),
                   f"pad {_p}, flip {_f}")
 
     # The two modes must actually DIFFER, or the parameter is decoration and
     # the call sites have quietly converged on one behaviour.
-    _over = {"s": 0, "e": 30, "d": 120, "w": "start", "t": 0}
+    _over = {"s": 0, "e": 700, "d": 1200, "w": "start", "t": 0}
     _c = pad.evaluate(clamp, dict(_over, m="constrain"))
     _s2 = pad.evaluate(clamp, dict(_over, m="slide"))
     check("'constrain' holds the far end still and 'slide' moves it",
-          _c[1] == 30 and _s2[1] == 20 and _c != _s2,
+          _c[1] == 700 and _s2[1] == 600 and _c != _s2,
           f"constrain {_c}, slide {_s2} — the main track constrains, the zoom "
           "track and nudge slide; declared, not accidental")
 
     # THE CHOKE POINT. This is the assertion that reproduces the old Pad bug.
     cap = """() => {
-        audioDuration = 120; trimStart = 0; trimEnd = 60;
+        audioDuration = 1200; trimStart = 0; trimEnd = 700;
         try { updateTrimUI(); } catch (e) { return -1; }
         return trimEnd - trimStart; }"""
     _pc, _fc = pad.evaluate(cap), flip.evaluate(cap)
-    check("a 60s loop is capped to 20s on BOTH surfaces, not just Flip",
-          _pc == _fc == 20,
+    check("a stretch past ten minutes is capped to ten on BOTH surfaces, not just Flip",
+          _pc == _fc == 600,
           f"pad kept {_pc}s, flip kept {_fc}s — Pad enforced the cap on drag "
           "and nudge only, so a loop from a load or a draft restore kept its "
           "length and travelled in the payload")
