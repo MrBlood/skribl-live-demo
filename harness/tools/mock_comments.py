@@ -360,7 +360,7 @@ def member(b, handle, name):
     """Somebody who joined through an invite (the first through the first
     invite code), signed in, in a browser of their own."""
     p = Person(b)
-    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    link = (BASE + "/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
     pg = p.pg
     pg.goto(link)
     pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
@@ -396,27 +396,27 @@ PAD = """async ([title, vis, seed]) => {
 def make_post(who, words, seed=0, payload=None):
     """A post as Home's composer sends one: its public id, or None."""
     c = who.client()
-    c.get("/social/")
-    st, j = c.post_json("/social/posts", {"words": words, "payload": payload or drawing(seed=seed)})
+    c.get("/")
+    st, j = c.post_json("/posts", {"words": words, "payload": payload or drawing(seed=seed)})
     return j.get("post") if st == 200 and isinstance(j, dict) else None
 
 
 def make_drawing(who, title, seed=0, vis="public"):
     """A drawing from the Pad (shown in the gallery when public): its skribl's public id, or None."""
-    who.pg.goto(BASE + "/social/")
+    who.pg.goto(BASE + "/")
     st, sid = who.pg.evaluate(PAD, [title, vis, seed])
     return sid if st == 201 else None
 
 
 def page_of(on):
     kind, oid = on
-    return f"/social/{'p' if kind == 'p' else 'b'}/{oid}"
+    return f"/{'p' if kind == 'p' else 'b'}/{oid}"
 
 
 def block(who, handle):
     c = who.client()
-    c.get("/social/")
-    return c.post_json(f"/social/@{handle}/block", {})[0]
+    c.get("/")
+    return c.post_json(f"/@{handle}/block", {})[0]
 
 
 def skribl_of(post):
@@ -580,13 +580,13 @@ SHEET = r"""() => {
 
 
 def say_(who, post, words, answer_to=None, payload=None):
-    c = who.client(); c.get(f"/social/p/{post}")
+    c = who.client(); c.get(f"/p/{post}")
     body = {"words": words}
     if answer_to:
         body["answer_to"] = answer_to
     if payload is not None:
         body["payload"] = payload
-    st, j = c.post_json(f"/social/p/{post}/comments", body)
+    st, j = c.post_json(f"/p/{post}/comments", body)
     if st != 200:
         print("say_ refused", st, str(j)[:200], flush=True)
     return j.get("comment") if st == 200 and isinstance(j, dict) else None
@@ -622,7 +622,7 @@ def round_replies(b):
         for scheme in ("light", "dark"):
             for opt in ("thread", "reply"):
                 ctx, pg = browser_as(b, ana, screen=screen, scheme=scheme)
-                go(pg, f"/social/p/{post}", wait=900)
+                go(pg, f"/p/{post}", wait=900)
                 st = pg.evaluate(SETUP, opt)
                 pg.wait_for_timeout(400)
                 if opt == "reply":
@@ -647,7 +647,7 @@ def round_replies(b):
                 close_ctx(ctx, pg)
             if screen == "phone":
                 ctx, pg = browser_as(b, ana, screen=screen, scheme=scheme)
-                go(pg, f"/social/p/{post}", wait=900)
+                go(pg, f"/p/{post}", wait=900)
                 pg.evaluate(SETUP, "thread")
                 st = pg.evaluate(SHEET)
                 pg.wait_for_timeout(700)
@@ -711,7 +711,7 @@ def with_card(who, payload):
     (lib/faceframe.js card(): the in-post player's own engine paints the
     drawing whole, lib/postedcard.js composes the card), made on the
     person's own page, which carries the face maker's box."""
-    who.pg.goto(BASE + f"/social/@{who.handle}")
+    who.pg.goto(BASE + f"/@{who.handle}")
     who.pg.wait_for_function("() => document.readyState === 'complete' && !!window.SkriblFaceFrame && !!window.SkriblInline",
                              timeout=15000)
     url = who.pg.evaluate(CARD, payload)
@@ -885,7 +885,7 @@ def round_drawings(b):
         for scheme in ("light", "dark"):
             for opt in ("now", "a", "b", "goes", "keeps", "deep"):
                 ctx, pg = browser_as(b, ana, screen=screen, scheme=scheme)
-                go(pg, f"/social/p/{post}", wait=900)
+                go(pg, f"/p/{post}", wait=900)
                 if opt == "now":
                     st = pg.evaluate(NOW_TIMES)
                 else:
@@ -900,7 +900,7 @@ def round_drawings(b):
                 meas[f"{screen} {scheme} {opt}"] = dict(pg.evaluate(MEASURE_D), setup=st)
                 close_ctx(ctx, pg)
             ctx, pg = browser_as(b, ana, screen=screen, scheme=scheme, reduced=True)
-            go(pg, f"/social/p/{own}", wait=1200)
+            go(pg, f"/p/{own}", wait=1200)
             pg.evaluate("() => { window.__mockTimes = {0: '1h', 1: '40m'}; window.__mockCounts = [[0, 0, 0], [0, 6, 0]]; }")
             pg.evaluate(SETUP, "thread")
             pg.evaluate(STYLE, ART_CSS["a"] + GONE_CSS)
@@ -952,20 +952,20 @@ WORLD = r"""async (d) => {
   if (mk) { time(mk.querySelector('.post-head time'), '6h'); row(mk, [3, 2, 12]); }
   if (c2) c2.hidden = d.opt === 'now';
   if (d.opt === 'now') return { cards: [!!c1, !!c2, !!q, !!mk] };
-  const [p1, pr] = await Promise.all([parse('/social/c/' + d.c1), parse('/social/c/' + d.r1)]);
+  const [p1, pr] = await Promise.all([parse('/c/' + d.c1), parse('/c/' + d.r1)]);
   const icon = (sel) => { const e = document.querySelector(sel + ' svg'); return e ? e.outerHTML : ''; };
   // THE COMMENT, MADE OVER FROM A CARD: its face, name, @handle, time, words, row.
   const become = (c, page, who) => {
     const face = page.querySelector('.post-head .post-face');
     const f = c.querySelector('.post-head .post-face');
     if (face && f && who.blank) f.innerHTML = face.innerHTML;
-    const nm = c.querySelector('.post-head .post-name'); if (nm) { nm.textContent = who.name; nm.href = '/social/@' + who.handle; }
+    const nm = c.querySelector('.post-head .post-name'); if (nm) { nm.textContent = who.name; nm.href = '/@' + who.handle; }
     const sub = c.querySelector('.post-head .post-sub');
     if (sub) { const w = sub.querySelector('.post-when'); sub.firstChild.textContent = '@' + who.handle + ' · ';
-      if (w) { w.href = '/social/c/' + who.id; time(w.querySelector('time'), who.when); } }
+      if (w) { w.href = '/c/' + who.id; time(w.querySelector('time'), who.when); } }
     if (who.words !== undefined) { const pw = c.querySelector('.post-words'); if (pw) pw.textContent = who.words; }
     if (who.noArt) c.querySelectorAll('.post-art, .qt-card').forEach(e => e.remove());
-    const open = c.querySelector('.post-open'); if (open) open.href = '/social/c/' + who.id;
+    const open = c.querySelector('.post-open'); if (open) open.href = '/c/' + who.id;
     row(c, who.row);
   };
   const way = (c, page) => { const w = page.querySelector('.cm-way'); if (!w) return;
@@ -983,14 +983,14 @@ WORLD = r"""async (d) => {
     const by = c1 && c1.querySelector('.rp-by');
     if (by) { const n = by.cloneNode(true); n.querySelector('span').textContent = 'Cyd Marsh reposted'; c2.prepend(n); }
     time(c2.querySelector('.post-head time'), '4h');
-    const open = c2.querySelector('.post-open'); if (open) open.href = '/social/c/' + d.r1;
+    const open = c2.querySelector('.post-open'); if (open) open.href = '/c/' + d.r1;
     row(c2, [1, 1, 9]);
     if (d.opt === 'a') way(c2, pr); else to(c2, 'Reply to Eli');
   }
   if (mk) { become(mk, p1, eli); if (d.opt === 'a') way(mk, p1); else to(mk, "On Ben’s post"); }
   if (q) {
     const qc = q.querySelector('.qt-card');
-    if (qc) { qc.href = '/social/c/' + d.c1; qc.querySelector('.qt-name').textContent = 'Eli Moss';
+    if (qc) { qc.href = '/c/' + d.c1; qc.querySelector('.qt-name').textContent = 'Eli Moss';
       const sub = qc.querySelector('.qt-sub'); sub.firstChild.textContent = '@eli · '; time(sub.querySelector('time'), '5h');
       const on = document.createElement('span'); on.className = 'qt-on'; on.textContent = "On Ben’s post";
       qc.querySelector('.qt-head').after(on);
@@ -1064,27 +1064,27 @@ def round_world(b):
     say_(ben, post, "Yes, the one by the old mill. Good eye.", answer_to=c1)
     stand = make_post(ana, "It is! Our cat lives there.", payload=cat)
     dc = dee.client()
-    dc.get("/social/")
+    dc.get("/")
     for h in ("ana", "cyd"):
-        print("follow", h, dc.post_json(f"/social/@{h}/follow", {"following": True})[0], flush=True)
-    print("home", dc.post_json("/social/home/show", {"show": "following"})[0], flush=True)
+        print("follow", h, dc.post_json(f"/@{h}/follow", {"following": True})[0], flush=True)
+    print("home", dc.post_json("/home/show", {"show": "following"})[0], flush=True)
     ac = ana.client()
-    ac.get(f"/social/p/{post}")
-    print("repost", ac.post_json(f"/social/p/{post}/repost", {"reposted": True})[0], flush=True)
+    ac.get(f"/p/{post}")
+    print("repost", ac.post_json(f"/p/{post}/repost", {"reposted": True})[0], flush=True)
     cc = cyd.client()
-    cc.get("/social/")
-    st, j = cc.post_json("/social/posts", {"words": "This made my morning", "quote": post})
+    cc.get("/")
+    st, j = cc.post_json("/posts", {"words": "This made my morning", "quote": post})
     quote = j.get("post") if st == 200 and isinstance(j, dict) else None
     print("quote", st, quote, flush=True)
-    dc.get(f"/social/p/{post}")
-    print("bookmark", dc.post_json(f"/social/p/{post}/bookmark", {"bookmarked": True})[0], flush=True)
+    dc.get(f"/p/{post}")
+    print("bookmark", dc.post_json(f"/p/{post}/bookmark", {"bookmarked": True})[0], flush=True)
     data = {"repost": post, "stand": stand, "quote": quote, "mark": post, "c1": c1, "r1": r1,
             "wayTimes": ["6h", "5h"], "css": WORLD_CSS}
     for screen in ("phone", "desk"):
         for scheme in ("light", "dark"):
             for opt in ("now", "a", "b"):
                 ctx, pg = browser_as(b, dee, screen=screen, scheme=scheme, reduced=True)
-                go(pg, "/social/", wait=1200)
+                go(pg, "/", wait=1200)
                 st = pg.evaluate(WORLD, dict(data, opt=opt, mark="-"))
                 pg.wait_for_timeout(900)
                 shoot_world(pg, f"wo-{screen}-{scheme}-{opt}", [f'.post-card[data-post="{post}"]', f'.post-card[data-post="{stand}"]'])
@@ -1094,7 +1094,7 @@ def round_world(b):
                 close_ctx(ctx, pg)
                 if screen == "phone":
                     ctx, pg = browser_as(b, dee, screen=screen, scheme=scheme, reduced=True)
-                    go(pg, "/social/@dee/bookmarks", wait=1200)
+                    go(pg, "/@dee/bookmarks", wait=1200)
                     st = pg.evaluate(WORLD, dict(data, opt=opt, repost="-", stand="-", quote="-"))
                     pg.wait_for_timeout(700)
                     shoot_world(pg, f"wb-{screen}-{scheme}-{opt}", [f'.post-card[data-post="{post}"]'])
@@ -1125,7 +1125,7 @@ TREE = r"""([opt, unfold]) => {
     out.push(n);
     if (opt === 'b' && li.id === 'c-' + unfold) { ans.appendChild(row('Hide replies', '#', minus)); return; }
     ans.innerHTML = '';
-    ans.appendChild(row('Read ' + n + (n === 1 ? ' reply' : ' replies'), '/social/c/' + li.id.replace(/^c-/, ''), svg));
+    ans.appendChild(row('Read ' + n + (n === 1 ? ' reply' : ' replies'), '/c/' + li.id.replace(/^c-/, ''), svg));
   });
   return out; }"""
 
@@ -1162,7 +1162,7 @@ def round_tree(b):
         for scheme in ("light", "dark"):
             for opt in ("now", "a", "b"):
                 ctx, pg = browser_as(b, dee, screen=screen, scheme=scheme, reduced=True)
-                go(pg, f"/social/p/{post}", wait=900)
+                go(pg, f"/p/{post}", wait=900)
                 pg.evaluate("""(m) => { for (const [id, t] of Object.entries(m)) { const li = document.getElementById('c-' + id);
                   const w = li && li.querySelector(':scope > .cm-main .cm-when'); if (w) w.textContent = t; } }""", when)
                 pg.evaluate(STYLE, ".nav { visibility: hidden !important; }")
@@ -1172,7 +1172,7 @@ def round_tree(b):
                 meas[f"{screen} {scheme} {opt}"] = dict(pg.evaluate(TREE_MEASURE), setup=st)
                 close_ctx(ctx, pg)
             ctx, pg = browser_as(b, dee, screen=screen, scheme=scheme, reduced=True)
-            go(pg, f"/social/c/{c1}", wait=1200)
+            go(pg, f"/c/{c1}", wait=1200)
             pg.evaluate("""(m) => { for (const [id, t] of Object.entries(m)) { const li = document.getElementById('c-' + id);
               const w = li && li.querySelector(':scope > .cm-main .cm-when'); if (w) w.textContent = t; }
               const way = document.querySelector('.cm-way-head time'); if (way) way.textContent = '6h';
@@ -1250,7 +1250,7 @@ def round_count(b):
       const at = document.querySelector('.post-meta time'); if (at) at.textContent = 'Nov 17 at 2:12 PM'; }"""
     for screen in ("phone", "desk"):
         for scheme in ("light", "dark"):
-            for where, path, kind in (("list", f"/social/p/{post}", "thread"), ("page", f"/social/c/{c1}", "page")):
+            for where, path, kind in (("list", f"/p/{post}", "thread"), ("page", f"/c/{c1}", "page")):
                 for opt in ("now", "a"):
                     ctx, pg = browser_as(b, dee, screen=screen, scheme=scheme, reduced=True)
                     go(pg, path, wait=1000)
@@ -1291,7 +1291,7 @@ NEST_CSS = """
 .cm-to { color: var(--ink-2); font-size: 14px; font-weight: 600; white-space: nowrap; }
 """
 NEST = r"""async ([state, c1, r1, r3, r4, r5]) => {
-  const parse = async (id) => new DOMParser().parseFromString(await (await fetch('/social/c/' + id)).text(), 'text/html');
+  const parse = async (id) => new DOMParser().parseFromString(await (await fetch('/c/' + id)).text(), 'text/html');
   const kids = (doc) => [...doc.querySelectorAll('.cm-list > li.cm')].map(li => document.importNode(li, true));
   // a reply put in the list is started as comments.js starts one: its drawing's player and line
   const start = (li) => { if (window.SkriblInline) window.SkriblInline.mount(li); };
@@ -1388,7 +1388,7 @@ def round_nest(b):
         for scheme in ("light", "dark"):
             for state in ("now", "closed", "open", "plus"):
                 ctx, pg = browser_as(b, dee, screen=screen, scheme=scheme, reduced=True)
-                go(pg, f"/social/p/{post}", wait=1000)
+                go(pg, f"/p/{post}", wait=1000)
                 pg.evaluate(STYLE, NEST_CSS)
                 st = pg.evaluate(NEST, [state, c1, r1, r3, r4, r5])
                 pg.evaluate(TIMES, when)
@@ -1398,7 +1398,7 @@ def round_nest(b):
                 close_ctx(ctx, pg)
             # B: the page the + opens instead, Eli's reply to Ana with its replies
             ctx, pg = browser_as(b, dee, screen=screen, scheme=scheme, reduced=True)
-            go(pg, f"/social/c/{r3}", wait=1200)
+            go(pg, f"/c/{r3}", wait=1200)
             pg.evaluate(STYLE, NEST_CSS)
             pg.evaluate(NEST, ["page", c1, r1, r3, r4, r5])
             pg.evaluate(TIMES, when)

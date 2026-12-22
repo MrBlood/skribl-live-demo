@@ -257,7 +257,7 @@ for _ in $(seq 1 40); do
   if ! kill -0 "$FLASK_PID" 2>/dev/null; then
     echo "Flask exited during startup." >&2; cat /tmp/flask.log >&2; exit 1
   fi
-  if curl -sf -o /dev/null http://127.0.0.1:5001/; then READY=1; break; fi
+  if curl -sf -o /dev/null http://127.0.0.1:5001/skribl-pad; then READY=1; break; fi
   sleep 0.5
 done
 # Round 5, #9: previously this fell through after 40 tries and turned a startup

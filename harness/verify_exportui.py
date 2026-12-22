@@ -378,7 +378,7 @@ with sync_playwright() as p3:
     pg = b3.new_page(viewport={"width": 1180, "height": 900}, accept_downloads=True)
     nerrs = []
     pg.on("pageerror", lambda e: nerrs.append(str(e)))
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     _scribble(pg)
     pg.locator("#recordBtn").click()
     pg.wait_for_timeout(700)
@@ -534,7 +534,7 @@ INK = r"""([sel, tok]) => { const e = [...document.querySelectorAll(sel)].find(x
 
 with sync_playwright() as p6:
     b6 = p6.chromium.launch()
-    for ed, path, canvas, menu, item in (("Pad", "/", "#canvas", "#menuBtn", "#exportItem"),
+    for ed, path, canvas, menu, item in (("Pad", "/skribl-pad", "#canvas", "#menuBtn", "#exportItem"),
                                          ("Flip", "/flip", "#pad", "#moreBtn", "#miExport")):
         for size, view in (("phone", PHONE12), ("desk", DESK12)):
             c6 = b6.new_context(**view)
@@ -626,7 +626,7 @@ def _open7(ctx, ed):
     pg = ctx.new_page()
     downloads = []
     pg.on("download", lambda d: downloads.append(d.suggested_filename))
-    path, canvas, menu, item = (("/", "#canvas", "#menuBtn", "#exportItem") if ed == "Pad"
+    path, canvas, menu, item = (("/skribl-pad", "#canvas", "#menuBtn", "#exportItem") if ed == "Pad"
                                 else ("/flip", "#pad", "#moreBtn", "#miExport"))
     browsing.goto(pg, BASE, path)
     pg.wait_for_timeout(800)

@@ -282,7 +282,7 @@ check("the boot script cannot throw the page down",
 
 # ------------------------------------------------------------------ live ----
 KEY = "skribl_theme_v1"
-SURFACES = [("Pad", "/"), ("Flip", "/flip")]
+SURFACES = [("Pad", "/skribl-pad"), ("Flip", "/flip")]
 
 
 def lum(rgb):
@@ -819,7 +819,7 @@ with sync_playwright() as p:
     # light in this theme and so no flash.
     naked = browser.new_page(viewport=_VP, color_scheme="light")
     naked.route(SCRIPT_FILE, lambda route: route.abort())
-    naked.goto(BASE + "/", wait_until="domcontentloaded")
+    naked.goto(BASE + "/skribl-pad", wait_until="domcontentloaded")
     naked.wait_for_timeout(300)
     _px = painted(naked, "Pad")
     check("Pad: in the light theme the canvas is Paper before any script has run",
@@ -1207,7 +1207,7 @@ with sync_playwright() as p:
 
     print("\nTHEME — one setting, shared by the two surfaces")
     page = browser.new_page(viewport={"width": 1000, "height": 900})
-    browsing.goto(page, BASE, "/")
+    browsing.goto(page, BASE, "/skribl-pad")
     page.evaluate("() => window.SkriblTheme.set('light')")
     browsing.goto(page, BASE, "/flip")
     check("light chosen on Pad is light on Flip",
@@ -1231,7 +1231,7 @@ with sync_playwright() as p:
     # served inside a host page at this server's origin, so the choice it
     # reads is this origin's.
     import urllib.request as _ur2
-    with _ur2.urlopen(BASE + "/", timeout=15) as _r:
+    with _ur2.urlopen(BASE + "/skribl-pad", timeout=15) as _r:
         _pad_html = _r.read().decode("utf-8", "replace")
     _boot = next((b for b in re.findall(r"<script nonce=\"[^\"]*\">(.*?)</script>", _pad_html, re.S)
                   if KEY in b and "prefers-color-scheme" in b), None)
@@ -1306,7 +1306,7 @@ with sync_playwright() as p:
 
     # The URL beats a stored preference — for an embed the HOST decides.
     pg3 = browser.new_page(viewport={"width": 1000, "height": 900})
-    pg3.goto(BASE + "/", wait_until="load")
+    pg3.goto(BASE + "/skribl-pad", wait_until="load")
     pg3.wait_for_timeout(500)
     pg3.evaluate(f"() => localStorage.setItem('{KEY}', 'light')")
     pg3.goto(BASE + _player + "?theme=dark", wait_until="load")
@@ -1325,9 +1325,9 @@ with sync_playwright() as p:
     # including the compose Pad a host iframes. Sampled after that script has
     # run, with a stored DARK the URL must beat.
     pg4 = browser.new_page(viewport={"width": 1000, "height": 900}, color_scheme="dark")
-    pg4.goto(BASE + "/", wait_until="load")
+    pg4.goto(BASE + "/skribl-pad", wait_until="load")
     pg4.evaluate(f"() => localStorage.setItem('{KEY}', 'dark')")
-    for _path in ("/", "/flip", "/gallery", "/library", "/skribl-pad?compose=1"):
+    for _path in ("/skribl-pad", "/flip", "/gallery", "/library", "/skribl-pad?compose=1"):
         _u = _path + ("&" if "?" in _path else "?") + "theme=light"
         pg4.goto(BASE + _u, wait_until="load")
         pg4.wait_for_function("() => !!window.SkriblTheme", timeout=10000)
@@ -1417,7 +1417,7 @@ with sync_playwright() as p:
     """)
     errs = []
     page2.on("pageerror", lambda e: errs.append(str(e)))
-    browsing.goto(page2, BASE, "/")
+    browsing.goto(page2, BASE, "/skribl-pad")
     check("a page whose localStorage throws on ACCESS still loads, following the OS (light here)",
           page2.evaluate("() => document.documentElement.getAttribute('data-theme')") == "light",
           "; ".join(errs[:2]) or "with no choice readable, the OS is the choice — in the boot AND the lib, or it flashes")

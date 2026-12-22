@@ -341,7 +341,7 @@ def member(b, handle, name):
     """Somebody who joined through an invite (the first through the first
     invite code), signed in, in a browser of their own."""
     p = Person(b)
-    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    link = (BASE + "/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
     pg = p.pg
     pg.goto(link)
     pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
@@ -377,12 +377,12 @@ PAD = """async ([title, vis, seed]) => {
 def make_post(who, words, seed=0, payload=None, extra=None):
     """A post as the composer sends one: (its public id or None, status, answer)."""
     c = who.client()
-    c.get("/social/")
+    c.get("/")
     body = {"words": words}
     if payload is not False:
         body["payload"] = payload or drawing(seed=seed)
     body.update(extra or {})
-    st, j = c.post_json("/social/posts", body)
+    st, j = c.post_json("/posts", body)
     return (j.get("post") if st == 200 and isinstance(j, dict) else None), st, j
 
 
@@ -392,7 +392,7 @@ def post(who, words, seed=0):
 
 def make_drawing(who, title, seed=0, vis="public"):
     """A drawing from the Pad (shown in the gallery when public): its skribl's public id, or None."""
-    who.pg.goto(BASE + "/social/")
+    who.pg.goto(BASE + "/")
     st, sid = who.pg.evaluate(PAD, [title, vis, seed])
     return sid if st == 201 else None
 
@@ -402,32 +402,32 @@ def comment(who, on, words, answer_to=None, payload=None):
     a drawing (("s", id)): its public id, or None."""
     c = who.client()
     kind, oid = on
-    c.get(f"/social/{kind if kind == 'p' else 'b'}/{oid}")
+    c.get(f"/{kind if kind == 'p' else 'b'}/{oid}")
     body = {"words": words}
     if answer_to:
         body["answer_to"] = answer_to
     if payload is not None:
         body["payload"] = payload
-    st, j = c.post_json(f"/social/{kind if kind == 'p' else 'b'}/{oid}/comments", body)
+    st, j = c.post_json(f"/{kind if kind == 'p' else 'b'}/{oid}/comments", body)
     return j.get("comment") if st == 200 and isinstance(j, dict) else None
 
 
 def act(who, path, body=None):
     c = who.client()
-    c.get("/social/")
+    c.get("/")
     return c.post_json(path, body if body is not None else {})[0]
 
 
 def follow(who, handle, on=True):
-    return act(who, f"/social/@{handle}/follow", {"following": on})
+    return act(who, f"/@{handle}/follow", {"following": on})
 
 
 def block(who, handle):
-    return act(who, f"/social/@{handle}/block")
+    return act(who, f"/@{handle}/block")
 
 
 def mute(who, handle):
-    return act(who, f"/social/@{handle}/mute")
+    return act(who, f"/@{handle}/mute")
 
 
 def mentions_of(kind, oid):
@@ -790,12 +790,12 @@ with sync_playwright() as p:
             jid = db("select id from social_people where handle_key = 'juno'")[0][0]
             db_write("update social_people set handle = 'junebug', handle_key = 'junebug' where id = ?", (jid,))
             c = mira.client()
-            st_p, page = c.get(f"/social/p/{p1}")
+            st_p, page = c.get(f"/p/{p1}")
             db_write("update social_people set handle = 'juno', handle_key = 'juno' where id = ?", (jid,))
             found = re.findall(r'<a class="mention" href="([^"]+)">([^<]+)</a>', page)
             check("a handle that changes keeps the link: the old words still say \"@Juno\" as typed, and it opens"
-                  " the person's page as it is now (/social/@junebug)",
-                  st_p == 200 and found[:1] == [("/social/@junebug", "@Juno")] and ("/social/@pip", "@pip") in found,
+                  " the person's page as it is now (/@junebug)",
+                  st_p == 200 and found[:1] == [("/@junebug", "@Juno")] and ("/@pip", "@pip") in found,
                   json.dumps([st_p, found]))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(1, exc)
@@ -820,7 +820,7 @@ with sync_playwright() as p:
                 for scheme in ("light", "dark"):
                     tag = f"{screen}/{scheme}"
                     ctx, pg = browser_as(b, mira, screen=screen, scheme=scheme)
-                    go(pg, "/social/", wait=500)
+                    go(pg, "/", wait=500)
                     to(pg, card(p2), 160)
                     seen[(tag, "card")] = pg.evaluate(MENTIONS, card(p2))
                     heights[(tag, "card")] = pg.evaluate(HEIGHTS, card(p2) + " .post-words")
@@ -832,18 +832,18 @@ with sync_playwright() as p:
                                                              card(q2))
                     to(pg, card(m2), 160)
                     seen[(tag, "markup")] = pg.evaluate(MENTIONS, card(m2))
-                    go(pg, f"/social/p/{p2}", wait=500)
+                    go(pg, f"/p/{p2}", wait=500)
                     seen[(tag, "page")] = pg.evaluate(MENTIONS, ".post-page > .post-words")
                     heights[(tag, "page")] = pg.evaluate(HEIGHTS, ".post-page > .post-words")
                     seen[(tag, "comment")] = pg.evaluate(MENTIONS, f"#c-{c2} > .cm-main")
                     heights[(tag, "comment")] = pg.evaluate(HEIGHTS, f"#c-{c2} > .cm-main .cm-words")
                     # A reply is in the list on the page of the comment it answers (one level, everywhere).
-                    go(pg, f"/social/c/{c2}", wait=500)
+                    go(pg, f"/c/{c2}", wait=500)
                     seen[(tag, "answer")] = pg.evaluate(MENTIONS, f"#c-{a2} > .cm-main")
                     close_ctx(ctx, pg)
-            want = {"card": [("@juno", "/social/@juno")], "page": [("@juno", "/social/@juno")],
-                    "comment": [("@juno", "/social/@juno")], "answer": [("@rook", "/social/@rook")],
-                    "quote": [("@rook", "/social/@rook")], "markup": [("@juno", "/social/@juno")]}
+            want = {"card": [("@juno", "/@juno")], "page": [("@juno", "/@juno")],
+                    "comment": [("@juno", "/@juno")], "answer": [("@rook", "/@rook")],
+                    "quote": [("@rook", "/@rook")], "markup": [("@juno", "/@juno")]}
             for (tag, where), s in seen.items():
                 if where == "quote small":
                     continue
@@ -898,17 +898,17 @@ with sync_playwright() as p:
                 r = res[screen] = {}
                 try:
                     for what in ("words", "mention"):
-                        go(pg, "/social/", wait=400)
+                        go(pg, "/", wait=400)
                         got = pg.evaluate(SPOT, [p3, what])
                         (pg.touchscreen.tap if screen == "phone" else pg.mouse.click)(*got["xy"])
                         try:
-                            pg.wait_for_function("() => location.pathname !== '/social/'", timeout=3000)
+                            pg.wait_for_function("() => location.pathname !== '/'", timeout=3000)
                         except Exception:  # noqa: BLE001 -- staying is an answer
                             pass
                         pg.wait_for_timeout(250)
                         r[what] = (got["tag"], got["on"], pg.evaluate("() => location.pathname"))
                     if screen == "desk":
-                        go(pg, "/social/", wait=400)
+                        go(pg, "/", wait=400)
                         ends = pg.evaluate("""(key) => { const c = document.querySelector('.post-card[data-post="' + key + '"]');
                           c.scrollIntoView({ block: 'center' }); const w = c.querySelector('.post-words'), n = w.firstChild;
                           const g = document.createRange(); g.setStart(n, 0); g.setEnd(n, 1); const a = g.getBoundingClientRect();
@@ -923,16 +923,16 @@ with sync_playwright() as p:
                 except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is its rows' red
                     r["stopped"] = str(exc).splitlines()[0][:160]
                 close_ctx(ctx, pg)
-            page = f"/social/p/{p3}"
+            page = f"/p/{p3}"
             check("a card's words are no link of their own now (a paragraph), and a tap on them opens the post, as the"
                   " card's ground does: a touch on a phone, a click on a desk",
                   all(r.get("words") == ("P", "words", page) for r in res.values()), json.dumps(res))
             check("a tap on a mention in them opens that person's page, never the post: phone and desk",
-                  all(r.get("mention") == ("P", "/social/@juno", "/social/@juno") for r in res.values()), json.dumps(res))
+                  all(r.get("mention") == ("P", "/@juno", "/@juno") for r in res.values()), json.dumps(res))
             sel = res.get("desk", {}).get("select") or ("", None)
             check("pressing on the words and pulling to the mention selects them and opens nothing, the post or the"
                   " person (desk)",
-                  sel[0].startswith("Tap these words") and sel[1] == "/social/", json.dumps(sel))
+                  sel[0].startswith("Tap these words") and sel[1] == "/", json.dumps(sel))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(3, exc)
 
@@ -998,7 +998,7 @@ with sync_playwright() as p:
             others = sorted(others, key=lambda r: (r[1].lower(), r[0].lower()))
             want_at = ["@pip", "@theo"] + ["@" + h for h, _ in others[:2]]
             ctx, pg = browser_as(b, mira, screen="phone", scheme="light")
-            go(pg, "/social/", wait=400)
+            go(pg, "/", wait=400)
             open_composer(pg)
             before = pg.evaluate("() => { const t = document.querySelector('#composeSheet .cmp-tools').getBoundingClientRect(),"
                                  " s = document.querySelector('#composeSheet .cmp-scroll'); return [t.top, t.bottom, s.scrollHeight]; }")
@@ -1087,7 +1087,7 @@ with sync_playwright() as p:
             # put it in, Esc shuts the list and leaves the sheet; the list stays
             # shut for that @, and a new @ opens it again.
             ctx, pg = browser_as(b, mira, screen="desk", scheme="dark")
-            go(pg, "/social/", wait=400)
+            go(pg, "/", wait=400)
             open_composer(pg)
             k1 = typed(pg, "Hello @v")
             pg.keyboard.press("ArrowDown")
@@ -1132,7 +1132,7 @@ with sync_playwright() as p:
             # rows shown are only those of "@v"'s that fit "@ver", and Tab puts
             # in "@vera ".
             ctx, pg = browser_as(b, mira, screen="desk", scheme="light")
-            go(pg, "/social/", wait=400)
+            go(pg, "/", wait=400)
             open_composer(pg)
             typed(pg, "Hello @v")
             held = []
@@ -1153,7 +1153,7 @@ with sync_playwright() as p:
                   json.dumps([len(held), handles((r1 or {}).get("rows")), r2 and r2["field"]["value"]]))
             # UNDER REDUCE MOTION it is simply there: whole from its first frame.
             ctx, pg = browser_as(b, mira, screen="phone", scheme="light", reduced=True)
-            go(pg, "/social/", wait=400)
+            go(pg, "/", wait=400)
             open_composer(pg)
             pg.evaluate(LIST_WATCH, ["composeMentions", 1200])
             still = typed(pg, "@v")
@@ -1175,7 +1175,7 @@ with sync_playwright() as p:
             c5 = comment(rook, ("p", p5), "Section 5, Rook says something first")
             # A DESK'S FOLD, and an answer's.
             ctx, pg = browser_as(b, mira, screen="desk", scheme="light")
-            go(pg, f"/social/p/{p5}", wait=500)
+            go(pg, f"/p/{p5}", wait=500)
             pg.click(".ans-bar .cm-say")
             pg.wait_for_function("() => document.activeElement === document.getElementById('cmWords')", timeout=6000)
             pg.wait_for_timeout(500)
@@ -1218,12 +1218,12 @@ with sync_playwright() as p:
             # down behind the keyboard since Nov 20, so that no strip of the
             # page shows under it: it is the BOX that ends above the keyboard.)
             ctx, pg = browser_as(b, mira, screen="phone", scheme="dark", init=KEYBOARD)
-            go(pg, "/social/", wait=400)
+            go(pg, "/", wait=400)
             open_composer(pg)
             pg.evaluate("() => window.__keyboard(336)")
             pg.wait_for_timeout(900)
             k1 = typed(pg, "@v")
-            go(pg, f"/social/p/{p5}", wait=500)
+            go(pg, f"/p/{p5}", wait=500)
             press(pg, ".ans-bar .cm-say")
             pg.wait_for_function("() => document.activeElement === document.getElementById('cmWords')", timeout=6000)
             pg.evaluate("() => window.__keyboard(336)")
@@ -1251,12 +1251,12 @@ with sync_playwright() as p:
         try:
             mira = list_people()
             lim = someone(b, "lim", "Lim Park")
-            st_out, j_out, _ = Client().get_json("/social/people/suggest?q=v")
+            st_out, j_out, _ = Client().get_json("/people/suggest?q=v")
             c = mira.client()
-            st_in, j_in, h_in = c.get_json("/social/people/suggest?q=v")
-            st_at, j_at, _ = c.get_json("/social/people/suggest?q=%40ve")
-            st_no, j_no, _ = c.get_json("/social/people/suggest?q=9x")
-            st_lg, j_lg, _ = c.get_json("/social/people/suggest?q=" + "v" * 21)
+            st_in, j_in, h_in = c.get_json("/people/suggest?q=v")
+            st_at, j_at, _ = c.get_json("/people/suggest?q=%40ve")
+            st_no, j_no, _ = c.get_json("/people/suggest?q=9x")
+            st_lg, j_lg, _ = c.get_json("/people/suggest?q=" + "v" * 21)
             people = (j_in or {}).get("people") if isinstance(j_in, dict) else None
             check("signed out, nobody is offered (401); signed in, four at most, each its handle, its name and its face"
                   " (the site's own face markup) and nothing more, kept by no shared cache",
@@ -1271,7 +1271,7 @@ with sync_playwright() as p:
                   json.dumps([st_at, j_at if not isinstance(j_at, dict) else [x["handle"] for x in j_at.get("people", [])],
                               st_no, j_no, st_lg]))
             lc = lim.client()
-            codes = [lc.get_json("/social/people/suggest?q=" + ("ab"[i % 2]))[0] for i in range(601)]
+            codes = [lc.get_json("/people/suggest?q=" + ("ab"[i % 2]))[0] for i in range(601)]
             check("the site's limit, 600 an hour a person: the 601st is refused (429), and nothing before it",
                   codes[:600] == [200] * 600 and codes[600] == 429, f"{codes.count(200)} answered, last {codes[-3:]}")
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
@@ -1296,9 +1296,9 @@ with sync_playwright() as p:
     def activity(who, screen="phone"):
         """(Home's bell before, Activity's rows) for `who`; opening it marks it seen."""
         ctx, pg = browser_as(b, who, screen=screen)
-        go(pg, "/social/", wait=300)
+        go(pg, "/", wait=300)
         bell = pg.evaluate(BELL)
-        go(pg, "/social/activity", wait=300)
+        go(pg, "/activity", wait=300)
         rows = [r for s in pg.evaluate(ROWS) for r in s["rows"]]
         fill = pg.evaluate(FILL)
         close_ctx(ctx, pg)
@@ -1316,12 +1316,12 @@ with sync_playwright() as p:
             c7 = comment(rook, ("p", b7), "@ada you have to see this")
             bell, rows, fill = activity(ada)
             m = [r for r in rows if r["say"] == "Rook mentioned you"]
-            want = {f"/social/p/{r7}": "“Look what @ada drew yesterday”", f"/social/p/{b7}#c-{c7}": "“@ada you have to see this”"}
+            want = {f"/p/{r7}": "“Look what @ada drew yesterday”", f"/p/{b7}#c-{c7}": "“@ada you have to see this”"}
             sk7 = db("select skribl_id from social_posts where public_id = ?", (r7,))[0][0]
             check("Ada's Activity: \"Rook mentioned you\", a row each, new, his words under it in quotes (plain: the row"
                   " is one link), to the post or to the comment on its page; the post's small picture",
                   len(m) == 2 and {r["href"]: r["peek"] for r in m} == want and all(r["isNew"] and r["peekLinks"] == 0 for r in m)
-                  and any(sk7 in r["pic"] for r in m if r["href"] == f"/social/p/{r7}"), json.dumps(rows)[:800])
+                  and any(sk7 in r["pic"] for r in m if r["href"] == f"/p/{r7}"), json.dumps(rows)[:800])
             check("his face wears an @: white, 700, on the follow badge's purple disc (--fill)",
                   len(m) == 2 and all(r["badge"] and r["badge"]["text"] == "@" and r["badge"]["color"] == "rgb(255, 255, 255)"
                                       and r["badge"]["weight"] == "700" and r["badge"]["disc"] == fill for r in m),
@@ -1330,7 +1330,7 @@ with sync_playwright() as p:
                   bell == "Activity, something new", bell)
             # IT LANDS: the comment's row opens the comment on its page, glowing.
             ctx, pg = browser_as(b, ada)
-            go(pg, "/social/activity", wait=300)
+            go(pg, "/activity", wait=300)
             pg.locator(f'a.act-row[href$="#c-{c7}"]').first.tap(timeout=5000)
             try:
                 pg.wait_for_function("(id) => { const li = document.getElementById('c-' + id); return !!li && li.classList.contains('is-landed'); }",
@@ -1342,7 +1342,7 @@ with sync_playwright() as p:
                                  " seen: r.top >= 0 && r.top < innerHeight }; }", c7)
             close_ctx(ctx, pg)
             check("the comment's row lands on the comment on its page, in view, glowing as a comment's row does",
-                  bool(landed) and landed["url"] == f"/social/p/{b7}#c-{c7}" and landed["glow"] and landed["seen"],
+                  bool(landed) and landed["url"] == f"/p/{b7}#c-{c7}" and landed["glow"] and landed["seen"],
                   json.dumps(landed))
             # NEVER: from somebody muted (nor the dot), through a block either
             # way, from yourself, about anything taken down or not shown.
@@ -1378,16 +1378,16 @@ with sync_playwright() as p:
             says3 = sorted((r["say"], r["href"]) for r in rows3 if r["isNew"])
             check("one row, not two: a comment on her post that mentions her is the comment's row (\"said something"
                   " on your post\"), a reply to her the reply's, a quote of her post the quote's; and the dot is lit",
-                  says3 == sorted([("Rook said something on your post", f"/social/p/{a7}#c-{ca}"),
-                                   ("Rook replied to your comment", f"/social/c/{cb}#c-{ans}"),   # where it shows
-                                   ("Rook quoted your post", f"/social/p/{q7}")]) and bell3 == "Activity, something new",
+                  says3 == sorted([("Rook said something on your post", f"/p/{a7}#c-{ca}"),
+                                   ("Rook replied to your comment", f"/c/{cb}#c-{ans}"),   # where it shows
+                                   ("Rook quoted your post", f"/p/{q7}")]) and bell3 == "Activity, something new",
                   json.dumps([says3, bell3]))
             # GONE WITH IT: the post deleted, the comment deleted.
             rc = rook.client()
-            rc.get(f"/social/p/{r7}")
-            st_d = rc.post_json(f"/social/p/{r7}/delete", {})[0]
-            rc.get(f"/social/p/{b7}")
-            st_c = rc.post_json(f"/social/c/{c7}/delete", {})[0]
+            rc.get(f"/p/{r7}")
+            st_d = rc.post_json(f"/p/{r7}/delete", {})[0]
+            rc.get(f"/p/{b7}")
+            st_c = rc.post_json(f"/c/{c7}/delete", {})[0]
             _, rows4, _ = activity(ada)
             check("gone with what said it: the post deleted, the comment deleted, and their rows with them",
                   st_d == 200 and st_c == 200 and not any(r["say"] == "Rook mentioned you" for r in rows4),
@@ -1459,21 +1459,21 @@ with app.app_context():
                    count("join social_comments t on t.id = m.comment_id where t.public_id in (?, ?)", (k1, k2)),
                    count("join social_comments t on t.id = m.comment_id where t.public_id = ?", (k3,)))
             gc = gus.client()
-            gc.get(f"/social/p/{g1}")
-            s1 = gc.post_json(f"/social/p/{g1}/delete", {})[0]
+            gc.get(f"/p/{g1}")
+            s1 = gc.post_json(f"/p/{g1}/delete", {})[0]
             hc = hal.client()
-            hc.get(f"/social/p/{g2}")
-            s2 = hc.post_json(f"/social/c/{k1}/delete", {})[0]
+            hc.get(f"/p/{g2}")
+            s2 = hc.post_json(f"/c/{k1}/delete", {})[0]
             # THE PLACE STAYS (the comment thread): Ivy's reply stays under
             # it, her mention with it; it goes when she deletes it, and the
             # place, with nothing left under it, goes too.
             kept = tuple(count("join social_comments t on t.id = m.comment_id where t.public_id = ?", (k,)) for k in (k1, k2))
             ic = ivy.client()
-            ic.get(f"/social/p/{g2}")
-            s2b = ic.post_json(f"/social/c/{k2}/delete", {})[0]
+            ic.get(f"/p/{g2}")
+            s2b = ic.post_json(f"/c/{k2}/delete", {})[0]
             rows_left = db("select count(*) from social_comments where public_id in (?, ?)", (k1, k2))[0][0]
-            gc.get(f"/social/b/{gd}")
-            s3 = gc.post_json(f"/social/b/{gd}/delete", {})[0]
+            gc.get(f"/b/{gd}")
+            s3 = gc.post_json(f"/b/{gd}/delete", {})[0]
             left = db("select count(*) from social_mentions m left join social_posts t on t.id = m.post_id left join"
                       " social_comments c on c.id = m.comment_id where (m.post_id is not null and t.id is null) or"
                       " (m.comment_id is not null and c.id is null)")[0][0]
@@ -1495,8 +1495,8 @@ with app.app_context():
             jid = db("select id from social_people where handle_key = 'joss'")[0][0]
             had_j = count("where m.person_id = ? or m.by_id = ? or m.owner_id = ?", (jid, jid, jid))
             jc = jo.client()
-            jc.get("/social/you/delete")
-            sj = jc.post_form("/social/you/delete", {"confirm": "joss"})[0]
+            jc.get("/you/delete")
+            sj = jc.post_form("/you/delete", {"confirm": "joss"})[0]
             left_j = count("where m.person_id = ? or m.by_id = ? or m.owner_id = ?", (jid, jid, jid))
             check("deleting an account takes every mention of it, every one it wrote and every one on what it owned",
                   had_j == 3 and left_j == 0 and not db("select 1 from social_people where id = ?", (jid,)),
@@ -1535,7 +1535,7 @@ with app.app_context():
             hit = [r["href"] for r in rows_i if r["say"] == "Hal mentioned you" and km in r["href"]]
             check("a drawing's comment that mentions somebody moves into the post with the drawing, its mention with it,"
                   " and Activity's row lands on the post",
-                  sk == 200 and moved == [(1, None)] and hit == [f"/social/p/{kp}#c-{km}"] and bool(ivy_seen),
+                  sk == 200 and moved == [(1, None)] and hit == [f"/p/{kp}#c-{km}"] and bool(ivy_seen),
                   json.dumps([sk, moved, hit]))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(8, exc)
@@ -1562,7 +1562,7 @@ with app.app_context():
             rec.append((statement, params))
     event.listen(db.engine, "before_cursor_execute", keep)
     calls = {}
-    with app.test_request_context("/social/"):
+    with app.test_request_context("/"):
         for name, call in (("the cards' links", lambda: M.links(posts=posts)),
                            ("the comments' links", lambda: M.links(comments=comments)),
                            ("activity's mentions", lambda: A._mentions(me, frozenset({-1}), quiet=frozenset({-2}))),
@@ -1580,7 +1580,7 @@ with app.app_context():
         if "social_mentions.typed, social_people.handle" in statement:
             seen.append(" ".join(statement.split())[:90])
     event.listen(db.engine, "before_cursor_execute", count)
-    page = app.test_client(use_cookies=False).get("/social/", headers={"Cookie": sys.argv[2], "X-Forwarded-For": "10.250.1.4"})
+    page = app.test_client(use_cookies=False).get("/", headers={"Cookie": sys.argv[2], "X-Forwarded-For": "10.250.1.4"})
     event.remove(db.engine, "before_cursor_execute", count)
     print(json.dumps({"plans": plans, "sent": {k: len(v) for k, v in calls.items()}, "reads": seen,
                       "cards": page.get_data(as_text=True).count('class="post-card"'),
@@ -1727,7 +1727,7 @@ with app.app_context():
                 for scheme in ("light", "dark"):
                     tag = f"{screen} {scheme}"
                     ctx, pg = browser_as(b, mira, screen=screen, scheme=scheme)
-                    go(pg, "/social/", wait=600)
+                    go(pg, "/", wait=600)
                     sel = card(p10) + " .post-words a.mention"
                     bx = pg.evaluate(BOX, sel)
                     pg.wait_for_timeout(300)
@@ -1742,7 +1742,7 @@ with app.app_context():
                     pg.wait_for_timeout(150)
                     got.append(("the list, a row highlighted", pg.evaluate(READ, "#composeMentions")))
                     fields.append((tag, (lst or {}).get("field", {}).get("size")))
-                    go(pg, f"/social/p/{p10}", wait=600)
+                    go(pg, f"/p/{p10}", wait=600)
                     sel = f"#c-{c10} .cm-words a.mention"
                     bx = pg.evaluate(BOX, sel)
                     pg.wait_for_timeout(300)
@@ -1752,7 +1752,7 @@ with app.app_context():
                     got.append(("a post's page and its comments", pg.evaluate(READ, ".post-page")))
                     close_ctx(ctx, pg)
                     ctx, pg = browser_as(b, juno, screen=screen, scheme=scheme)
-                    go(pg, "/social/activity", wait=500)
+                    go(pg, "/activity", wait=500)
                     row = "a.act-row[href*='" + p10 + "']"
                     to(pg, row, 160)
                     got.append(("Activity's mention rows", pg.evaluate(READ, ".act-list")))

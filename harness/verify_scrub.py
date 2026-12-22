@@ -88,7 +88,7 @@ with sync_playwright() as b_ctx:
         pg = b.new_page(viewport={"width": vw, "height": vh})
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        browsing.goto(pg, BASE, "/")
+        browsing.goto(pg, BASE, "/skribl-pad")
         pg.evaluate("() => localStorage.clear()")
 
         # --- negative control -------------------------------------------------
@@ -198,7 +198,7 @@ with sync_playwright() as b_ctx:
     pg = b.new_page(viewport={"width": 1280, "height": 900})
     perrs = []
     pg.on("pageerror", lambda e: perrs.append(str(e)))
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     has_rules = pg.evaluate("""() => {
         let n = 0;
         for (const sh of document.styleSheets) {

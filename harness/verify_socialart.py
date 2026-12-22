@@ -398,7 +398,7 @@ def member(b, handle, name):
     """Somebody who joined through an invite (the first through the first
     invite code), signed in, in a browser of their own."""
     p = Person(b)
-    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    link = (BASE + "/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
     pg = p.pg
     pg.goto(link)
     pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
@@ -434,27 +434,27 @@ PAD = """async ([title, vis, seed]) => {
 def make_post(who, words, seed=0, payload=None):
     """A post as Home's composer sends one: its public id, or None."""
     c = who.client()
-    c.get("/social/")
-    st, j = c.post_json("/social/posts", {"words": words, "payload": payload or drawing(seed=seed)})
+    c.get("/")
+    st, j = c.post_json("/posts", {"words": words, "payload": payload or drawing(seed=seed)})
     return j.get("post") if st == 200 and isinstance(j, dict) else None
 
 
 def make_drawing(who, title, seed=0, vis="public"):
     """A drawing from the Pad (shown in the gallery when public): its skribl's public id, or None."""
-    who.pg.goto(BASE + "/social/")
+    who.pg.goto(BASE + "/")
     st, sid = who.pg.evaluate(PAD, [title, vis, seed])
     return sid if st == 201 else None
 
 
 def page_of(on):
     kind, oid = on
-    return f"/social/{'p' if kind == 'p' else 'b'}/{oid}"
+    return f"/{'p' if kind == 'p' else 'b'}/{oid}"
 
 
 def block(who, handle):
     c = who.client()
-    c.get("/social/")
-    return c.post_json(f"/social/@{handle}/block", {})[0]
+    c.get("/")
+    return c.post_json(f"/@{handle}/block", {})[0]
 
 
 def skribl_of(post):
@@ -582,11 +582,11 @@ def press(pg, sel):
 def art_post(who, title, payload=None, seed=0):
     """An art post as the Post sheet will send one: (status, answer)."""
     c = who.client()
-    c.get("/social/")
+    c.get("/")
     body = {"art": True, "payload": payload or drawing(seed=seed)}
     if title is not None:
         body["title"] = title
-    return c.post_json("/social/posts", body)
+    return c.post_json("/posts", body)
 
 
 def kept_title(post):
@@ -626,9 +626,9 @@ with sync_playwright() as p:
             kept_copy = db("select title from social_posts where public_id = ?", (art or "",))
             check("...and on the post too, the site's copy, for Search", kept_copy == [(TITLE,)], kept_copy)
             def searched(q):
-                st_q, txt = Client()._req("GET", "/social/explore/more?show=everyone&sort=new&q=" + urllib.parse.quote(q))
+                st_q, txt = Client()._req("GET", "/explore/more?show=everyone&sort=new&q=" + urllib.parse.quote(q))
                 html_q = json.loads(txt).get("html", "") if st_q == 200 else ""
-                st_s, page_s = Client()._req("GET", "/social/search?q=" + urllib.parse.quote(q))
+                st_s, page_s = Client()._req("GET", "/search?q=" + urllib.parse.quote(q))
                 return (f'data-post="{art}"' in html_q, st_s == 200 and f'data-post="{art}"' in page_s)
             check("Search finds it by its title, in the Gallery's search and on Search's own page",
                   searched("in one go") == (True, True), searched("in one go"))
@@ -645,7 +645,7 @@ with sync_playwright() as p:
                   f" {kept_title(j3.get('post'))}")
             before = counts()
             c = ana.client()
-            c.get("/social/")
+            c.get("/")
             refused = []
             for body, err, why in (
                     ({"art": True, "title": "x", "words": "Hello", "payload": drawing()}, "art_alone", "with words"),
@@ -656,13 +656,13 @@ with sync_playwright() as p:
                     ({"art": True, "title": "Cat‮hidden", "payload": drawing()}, "title_chars", "with a hidden character"),
                     ({"art": "yes", "title": "x", "payload": drawing()}, "bad", "when art is anything but true"),
                     ({"art": True, "title": "x"}, "empty", "with no drawing")):
-                s_, j_ = c.post_json("/social/posts", body)
+                s_, j_ = c.post_json("/posts", body)
                 refused.append((why, s_, j_.get("error") if isinstance(j_, dict) else j_, err))
             check("refused, each saying why: with words, beside a quote, as a draw-back, with an older drawing, a title"
                   " past 80, a hidden character, art anything but true, no drawing",
                   all(s_ == 400 and e == err for _, s_, e, err in refused), refused)
-            s_, j_ = c.post_json("/social/posts", {"art": True, "title": "x", "payload": drawing()}, token="")
-            s2_, j2_ = Client().post_json("/social/posts", {"art": True, "title": "x", "payload": drawing()})
+            s_, j_ = c.post_json("/posts", {"art": True, "title": "x", "payload": drawing()}, token="")
+            s2_, j2_ = Client().post_json("/posts", {"art": True, "title": "x", "payload": drawing()})
             check("refused without the page's token, and signed out", s_ == 403 and s2_ in (401, 403), f"{s_} {s2_}")
             check("nothing made by any refusal: no post, no drawing in Skribl", counts() == before, f"{before} {counts()}")
             try:
@@ -682,12 +682,12 @@ with sync_playwright() as p:
                 for scheme in ("light", "dark"):
                     tag = f"{screen} {scheme}"
                     ctx, pg = browser_as(b, theo, screen, scheme, reduced=True)
-                    go(pg, "/social/?show=everyone", 900)
+                    go(pg, "/?show=everyone", 900)
                     seen[(tag, "home")] = pg.evaluate(HEAD, card(art))
                     seen[(tag, "post")] = pg.evaluate(HEAD, card(kit_post))
-                    go(pg, "/social/@ana", 900)
+                    go(pg, "/@ana", 900)
                     seen[(tag, "posts")] = pg.evaluate(HEAD, card(art))
-                    go(pg, "/social/p/" + art, 900)
+                    go(pg, "/p/" + art, 900)
                     seen[(tag, "page")] = pg.evaluate(HEAD, ".post-page")
                     seen[(tag, "tab")] = pg.title()
                     close_ctx(ctx, pg)
@@ -737,7 +737,7 @@ with sync_playwright() as p:
                   tabs == {"The cat, in one go by Ana Ruiz on Blooby"}, tabs)
             st_, html = Client().get("/s/" + skribl_of(art))
             check("its player (/s/<id>), the art alone, says the same title", st_ == 200 and TITLE in html, st_)
-            st_, home = theo.client().get("/social/?show=everyone")
+            st_, home = theo.client().get("/?show=everyone")
             box = re.search(r'<article class="post-card" data-post="' + re.escape(art) + r'".*?</article>', home, re.S)
             full = re.search(r"data-skribl-full='([^']*)'", box.group(0) if box else "")
             meta = json.loads(html_lib.unescape(full.group(1))) if full else None
@@ -753,7 +753,7 @@ with sync_playwright() as p:
             got = {}
             for screen in ("phone", "desk"):
                 ctx, pg = browser_as(b, theo, screen, "light", reduced=True)
-                go(pg, "/social/?show=everyone", 900)
+                go(pg, "/?show=everyone", 900)
                 got[screen] = pg.evaluate(r"""(sel) => {
                   const c = document.querySelector(sel), out = {};
                   // On the screen, whatever came above it: a point off the screen is nobody's.
@@ -770,18 +770,18 @@ with sync_playwright() as p:
                   out.title = at ? (at.closest('a') ? at.closest('a').getAttribute('href') : 'ground') : null;
                   return out; }""", card(art))
                 press(pg, card(art) + " .art-title")
-                pg.wait_for_url("**/social/p/" + art, timeout=8000)
+                pg.wait_for_url("**/p/" + art, timeout=8000)
                 got[screen]["went"] = pg.url.split(BASE)[-1]
                 close_ctx(ctx, pg)
             bad = {s: g for s, g in got.items()
-                   if not (g["face"] and g["face"]["href"] == "/social/@ana" and g["face"]["h"] >= 44
-                           and g["by"] and g["by"]["href"] == "/social/@ana" and g["by"]["h"] >= 44 and g["by"]["w"] >= 44
-                           and g["by"]["mine"] and g["when"] and g["when"]["href"] == "/social/p/" + art
+                   if not (g["face"] and g["face"]["href"] == "/@ana" and g["face"]["h"] >= 44
+                           and g["by"] and g["by"]["href"] == "/@ana" and g["by"]["h"] >= 44 and g["by"]["w"] >= 44
+                           and g["by"]["mine"] and g["when"] and g["when"]["href"] == "/p/" + art
                            and g["when"]["h"] >= 44 and g["when"]["mine"])}
             check("the face and the artist's name open their page, the time the post's, each 44px or more to a finger"
                   " and each the one under its own middle, a phone and a desk", not bad, json.dumps(bad)[:600])
             check("the title is the card's own ground (no link of its own), and a tap on it opens the post",
-                  all(g["title"] == "ground" and g["went"] == "/social/p/" + art for g in got.values()),
+                  all(g["title"] == "ground" and g["went"] == "/p/" + art for g in got.values()),
                   {s: (g["title"], g.get("went")) for s, g in got.items()})
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(3, exc)
@@ -791,11 +791,11 @@ with sync_playwright() as p:
         try:
             before = counts()
             tc, ac = theo.client(), ana.client()
-            tc.get("/social/p/" + art)
-            ac.get("/social/p/" + art)
-            said = [tc.post_json(f"/social/p/{art}/comments", {"words": "Lovely."}),
-                    ac.post_json(f"/social/p/{art}/comments", {"words": "Thank you!"}),
-                    tc.post_json(f"/social/p/{art}/comments", {"words": "", "payload": drawing(seed=9)})]
+            tc.get("/p/" + art)
+            ac.get("/p/" + art)
+            said = [tc.post_json(f"/p/{art}/comments", {"words": "Lovely."}),
+                    ac.post_json(f"/p/{art}/comments", {"words": "Thank you!"}),
+                    tc.post_json(f"/p/{art}/comments", {"words": "", "payload": drawing(seed=9)})]
             check("a comment on an art post is refused (403, art_quiet), its maker's too, and a drawn answer",
                   all(s_ == 403 and isinstance(j_, dict) and j_.get("error") == "art_quiet" for s_, j_ in said),
                   [(s_, j_.get("error") if isinstance(j_, dict) else j_) for s_, j_ in said])
@@ -806,19 +806,19 @@ with sync_playwright() as p:
             owner = db("select person_id from social_posts where id = ?", (pid,))[0][0]
             db_write("insert into social_comments (public_id, person_id, post_id, owner_id, words, created_at)"
                      " values ('artold1', ?, ?, ?, 'I saw this one first.', '2026-12-01 10:00:00')", (theo_id, pid, owner))
-            s_, j_ = tc.post_json(f"/social/p/{art}/comments", {"words": "And again.", "answer_to": "artold1"})
+            s_, j_ = tc.post_json(f"/p/{art}/comments", {"words": "And again.", "answer_to": "artold1"})
             check("a reply to a comment on it is refused too (403, art_quiet)",
                   s_ == 403 and isinstance(j_, dict) and j_.get("error") == "art_quiet", f"{s_} {j_}")
             seen = {}
             for who, tag in ((theo, "theo"), (ana, "its maker"), (None, "signed out")):
                 ctx, pg = browser_as(b, who, "phone", "light", reduced=True)
-                go(pg, "/social/p/" + art, 900)
+                go(pg, "/p/" + art, 900)
                 seen[(tag, "page")] = pg.evaluate("""() => ({ box: document.querySelectorAll('[data-cm-words], .cm-fold').length,
                   say: document.querySelectorAll('.ans-say, [data-cm-new]').length,
                   reply: document.querySelectorAll('[data-cm-answer]').length,
                   read: [...document.querySelectorAll('.cm-words')].map(e => e.textContent.trim()),
                   back: document.querySelectorAll('.ans-draw[data-drawback]').length })""")
-                go(pg, "/social/c/artold1", 900)
+                go(pg, "/c/artold1", 900)
                 seen[(tag, "comment")] = pg.evaluate("""() => ({ box: document.querySelectorAll('[data-cm-words], .cm-fold').length,
                   say: document.querySelectorAll('.ans-say, [data-cm-new]').length,
                   reply: document.querySelectorAll('[data-cm-answer]').length })""")
@@ -831,24 +831,24 @@ with sync_playwright() as p:
                   all(v["read"] == ["I saw this one first."] for (a, w), v in seen.items() if w == "page"),
                   [v["read"] for (a, w), v in seen.items() if w == "page"])
             lc = theo.client()
-            lc.get("/social/p/" + art)
-            st_, more = lc._req("GET", f"/social/p/{art}/comments")
+            lc.get("/p/" + art)
+            st_, more = lc._req("GET", f"/p/{art}/comments")
             more = json.loads(more) if st_ == 200 else {}
             check("a page of its comments (Load more) offers no Reply on them either",
                   st_ == 200 and "artold1" in more.get("html", "") and "data-cm-answer" not in more.get("html", ""),
                   f"{st_} {more.get('html', '')[:120]!r}")
             check("Draw back is still offered on its page, signed in",
                   seen[("theo", "page")]["back"] == 1, seen[("theo", "page")])
-            tc.get("/social/p/" + art)
-            liked = tc.post_json(f"/social/p/{art}/like", {"liked": True})
-            reposted = tc.post_json(f"/social/p/{art}/repost", {"reposted": True})
-            quoted = tc.post_json("/social/posts", {"words": "Look at this cat.", "quote": art})
-            backed = tc.post_json("/social/posts", {"words": "", "draw_back": art, "payload": drawing(seed=11)})
+            tc.get("/p/" + art)
+            liked = tc.post_json(f"/p/{art}/like", {"liked": True})
+            reposted = tc.post_json(f"/p/{art}/repost", {"reposted": True})
+            quoted = tc.post_json("/posts", {"words": "Look at this cat.", "quote": art})
+            backed = tc.post_json("/posts", {"words": "", "draw_back": art, "payload": drawing(seed=11)})
             check("hearts, reposts, quotes and draw-backs as on any post",
                   [x[0] for x in (liked, reposted, quoted, backed)] == [200, 200, 200, 200],
                   [(x[0], x[1].get("error") if isinstance(x[1], dict) else "") for x in (liked, reposted, quoted, backed)])
-            tc.get("/social/p/" + kit_post)
-            s_, j_ = tc.post_json(f"/social/p/{kit_post}/comments", {"words": "Good dog."})
+            tc.get("/p/" + kit_post)
+            s_, j_ = tc.post_json(f"/p/{kit_post}/comments", {"words": "Good dog."})
             check("a post beside it still takes words", s_ == 200 and isinstance(j_, dict) and j_.get("ok"), f"{s_}")
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(4, exc)
@@ -864,12 +864,12 @@ with sync_playwright() as p:
             shown = make_drawing(mira, "Morning pug", seed=21, vis="public")
             kept = make_drawing(mira, "Secret sketch", seed=22, vis="unlisted")
             tc = theo.client()
-            tc.get("/social/b/" + shown)
-            said = [tc.post_json(f"/social/b/{shown}/like", {"liked": True})[0],
-                    tc.post_json(f"/social/b/{shown}/comments", {"words": "Love the ears."})[0],
-                    tc.post_json(f"/social/b/{shown}/bookmark", {"bookmarked": True})[0],
-                    tc.post_json("/social/posts", {"words": "Look at this pug.", "quote_drawing": shown})[0]]
-            before_page = Client().get("/social/b/" + shown)[0]
+            tc.get("/b/" + shown)
+            said = [tc.post_json(f"/b/{shown}/like", {"liked": True})[0],
+                    tc.post_json(f"/b/{shown}/comments", {"words": "Love the ears."})[0],
+                    tc.post_json(f"/b/{shown}/bookmark", {"bookmarked": True})[0],
+                    tc.post_json("/posts", {"words": "Look at this pug.", "quote_drawing": shown})[0]]
+            before_page = Client().get("/b/" + shown)[0]
             check("before: a drawing shown outside a post, its own page, a heart, a comment, a bookmark and a quote on it",
                   shown and kept and said == [200, 200, 200, 200] and before_page == 200, f"{shown} {kept} {said} {before_page}")
             code, dry = art_cli()
@@ -901,19 +901,19 @@ with sync_playwright() as p:
             check("its heart, its comment, its bookmark and its quote moved onto the art post, none left on the drawing",
                   len(moved["heart"]) == 1 and moved["comment"] == [("Love the ears.", None)]
                   and moved["bookmark"] == [(None,)] and moved["quote"] == [(None,)] and moved["left"] == 0, moved)
-            st_, loc = Client()._req("GET", "/social/b/" + shown)
+            st_, loc = Client()._req("GET", "/b/" + shown)
             hdr = None
-            req = urllib.request.Request(BASE + "/social/b/" + shown, headers={"X-Forwarded-For": address()})
+            req = urllib.request.Request(BASE + "/b/" + shown, headers={"X-Forwarded-For": address()})
             try:
                 Client().op.open(req, timeout=30)
             except urllib.error.HTTPError as e:
                 hdr = (e.code, e.headers.get("Location"))
             check("its old page goes on to its post", hdr and hdr[0] in (301, 302, 303, 308)
-                  and (hdr[1] or "").endswith("/social/p/" + str(new)), hdr)
+                  and (hdr[1] or "").endswith("/p/" + str(new)), hdr)
             ctx, pg = browser_as(b, theo, "phone", "light", reduced=True)
-            go(pg, "/social/@mira", 900)
+            go(pg, "/@mira", 900)
             h = pg.evaluate(HEAD, card(new))
-            go(pg, "/social/p/" + str(new), 900)
+            go(pg, "/p/" + str(new), 900)
             page = pg.evaluate("""() => ({ read: [...document.querySelectorAll('.cm-words')].map(e => e.textContent.trim()),
               box: document.querySelectorAll('[data-cm-words], .cm-fold, .ans-say, [data-cm-answer]').length })""")
             close_ctx(ctx, pg)
@@ -922,17 +922,17 @@ with sync_playwright() as p:
             check("its comment from before still reads on its page, and nothing there takes an answer",
                   page["read"] == ["Love the ears."] and page["box"] == 0, page)
             mc = mira.client()
-            mc.get("/social/@mira")
-            mine = mc._req("GET", "/social/b/" + kept)[0]
-            theirs = tc._req("GET", "/social/b/" + kept)[0]
+            mc.get("/@mira")
+            mine = mc._req("GET", "/b/" + kept)[0]
+            theirs = tc._req("GET", "/b/" + kept)[0]
             check("the one kept to its link is left as it was: in no post, its page its maker's alone",
                   not db("select id from social_posts where skribl_id = ?", (kept,)) and mine == 200 and theirs == 404,
                   f"{mine} {theirs}")
             code, again = art_cli("--write")
             check("a second run finds nothing to do", code == 0
                   and again == "art: 0 drawings shown outside a post made art posts; 0 waiting", f"{code} {again!r}")
-            mc.get("/social/@mira")
-            s_, j_ = mc.post_json(f"/social/b/{kept}/gallery", {"gallery": True})
+            mc.get("/@mira")
+            s_, j_ = mc.post_json(f"/b/{kept}/gallery", {"gallery": True})
             waits = db("select id from social_posts where skribl_id = ?", (kept,))
             code, then = art_cli("--write")
             made = db("select public_id, is_art from social_posts where skribl_id = ?", (kept,))
@@ -941,7 +941,7 @@ with sync_playwright() as p:
                   and not waits and code == 0 and then.startswith("art: 1 drawing shown outside a post made an art post")
                   and made and made[0][1] == 1, f"{s_} {j_} {waits} {then!r} {made}")
             copy5 = db("select title from social_posts where public_id = ?", (new,))
-            st_q, txt = Client()._req("GET", "/social/explore/more?show=everyone&sort=new&q=" + urllib.parse.quote("Morning pug"))
+            st_q, txt = Client()._req("GET", "/explore/more?show=everyone&sort=new&q=" + urllib.parse.quote("Morning pug"))
             found5 = st_q == 200 and f'data-post="{new}"' in json.loads(txt).get("html", "")
             check("its title is kept on the post for Search too, and Search finds it by it",
                   copy5 == [("Morning pug",)] and found5, f"{copy5} {found5}")
@@ -1040,7 +1040,7 @@ with sync_playwright() as p:
             seen7, ink7, still7 = {}, {}, {}
             for screen, scheme in (("phone", "light"), ("desk", "light"), ("phone", "dark")):
                 ctx, pg = browser_as(b, ana7, screen, scheme, reduced=True)
-                go(pg, "/social/")
+                go(pg, "/")
                 make_open(pg, screen)
                 fr = editor7(pg)
                 seen7[(screen, scheme)] = fr.evaluate(SHEET7)
@@ -1078,7 +1078,7 @@ with sync_playwright() as p:
             # 3, 4 AND 5. SWITCHING, POSTING (a refusal, Try again) AND AFTER.
             n_before = db("select count(*) from social_posts where person_id = (select id from social_people where handle_key = 'ana7')")[0][0]
             ctx, pg = browser_as(b, ana7, "phone", "light")
-            go(pg, "/social/")
+            go(pg, "/")
             make_open(pg, "phone")
             fr = editor7(pg)
             # Read once the switch has glided (block 9): the title folds away over 0.38s.
@@ -1102,7 +1102,7 @@ with sync_playwright() as p:
             def refuse7(route):
                 sent7.append(route.request.post_data_json)
                 route.fulfill(status=429, content_type="application/json", body=json.dumps({"ok": False}))
-            pg.route(lambda u: u.split("?")[0].endswith("/social/posts"), refuse7)
+            pg.route(lambda u: u.split("?")[0].endswith("/posts"), refuse7)
             fr.click("#postSubmitBtn")
             pg.wait_for_timeout(1200)
             refused7 = fr.evaluate(SHEET7)
@@ -1135,14 +1135,14 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
             check("posted, its page opens: the art, its title and the gold pill; and Make keeps nothing of it (opened"
                   " again, no words and no drawing)",
-                  bool(made7) and landed["path"] == f"/social/p/{made7[0][0]}" and landed["title"] == "Harbour lights"
+                  bool(made7) and landed["path"] == f"/p/{made7[0][0]}" and landed["title"] == "Harbour lights"
                   and landed["pill"] and after7 == {"words": "", "att": False},
                   json.dumps({"landed": landed, "make after": after7}))
 
             # 6. WORDS FIRST: it starts on Add to a post, and Add to a post hands the drawing back, nothing posted.
             n_before = db("select count(*) from social_posts")[0][0]
             ctx, pg = browser_as(b, ana7, "phone", "light")
-            go(pg, "/social/")
+            go(pg, "/")
             make_open(pg, "phone", "A walk by the harbour")
             fr = editor7(pg)
             first7 = fr.evaluate(SHEET7)
@@ -1179,12 +1179,12 @@ with sync_playwright() as p:
 
             # 7. FLIP, THE SHEET BOTH EDITORS SHARE: offered, and posted as art.
             ctx, pg = browser_as(b, ana7, "phone", "light")
-            go(pg, "/social/")
+            go(pg, "/")
             make_open(pg, "phone")
             fr = editor7(pg, "flip")
             flip7 = fr.evaluate(SHEET7)
             fr.fill("#postTitleInput", "Bounce")
-            pg.route(lambda u: u.split("?")[0].endswith("/social/posts"),
+            pg.route(lambda u: u.split("?")[0].endswith("/posts"),
                      lambda r: r.fulfill(status=429, content_type="application/json", body="{}"))
             fr.click("#postSubmitBtn")
             pg.wait_for_timeout(1200)
@@ -1206,7 +1206,7 @@ with sync_playwright() as p:
             # 8. NEVER WHERE THE DRAWING IS NOT A POST OF ONE'S OWN: drawing back, and a face, a paper or a tune.
             HEARD7 = "window.__heard7 = []; addEventListener('message', (e) => { if (e.data && e.data.type) window.__heard7.push(e.data); });"
             ctx, pg = browser_as(b, ben7, "phone", "light", init=HEARD7)
-            go(pg, f"/social/p/{made7[0][0]}" if made7 else "/social/")
+            go(pg, f"/p/{made7[0][0]}" if made7 else "/")
             # Draw first, offered art, put away; then Draw back: the offer must not follow it.
             make_open(pg, "phone")
             fro = editor7(pg, load=False)
@@ -1309,7 +1309,7 @@ with sync_playwright() as p:
             glide7 = {}
             for kind, screen, scheme in (("pad", "phone", "light"), ("pad", "desk", "dark"), ("flip", "phone", "light")):
                 ctx, pg = browser_as(b, ana7, "desk-tall" if screen == "desk" else screen, scheme)
-                go(pg, "/social/")
+                go(pg, "/")
                 make_open(pg, screen)
                 fr = editor7(pg, kind)
                 pg.wait_for_timeout(600)
@@ -1368,14 +1368,14 @@ with sync_playwright() as p:
             art6 = j6.get("post") if st6 == 200 else None
             words6 = make_post(ned, f"Ned's post {tag6}, words and a drawing", seed=32)
             nc = ned.client()
-            nc.get(f"/social/p/{art6}")
-            s_b, j_b = nc.post_json("/social/posts", {"words": "", "draw_back": art6, "payload": drawing(seed=33)})
+            nc.get(f"/p/{art6}")
+            s_b, j_b = nc.post_json("/posts", {"words": "", "draw_back": art6, "payload": drawing(seed=33)})
             back6 = j_b.get("post") if s_b == 200 else None
-            s_q, j_q = nc.post_json("/social/posts", {"words": f"Quoting {tag6}", "quote": art6})
+            s_q, j_q = nc.post_json("/posts", {"words": f"Quoting {tag6}", "quote": art6})
             quote6 = j_q.get("post") if s_q == 200 else None
             loose6 = make_drawing(zoe, f"Waiting {tag6}", seed=34, vis="public")
             anon = Client()
-            anon.get("/social/")
+            anon.get("/")
 
             def tiles_of(path):
                 st_, txt = anon._req("GET", path)
@@ -1384,12 +1384,12 @@ with sync_playwright() as p:
                 except ValueError:
                     return ""
             seen6 = {
-                "New": tiles_of(f"/social/explore/more?show=everyone&sort=new&q={tag6}"),
-                "Hot": tiles_of(f"/social/explore/more?show=everyone&sort=hot&q={tag6}"),
-                "Moving": tiles_of("/social/explore/more?show=everyone&sort=moving"),
-                "her tab": tiles_of("/social/@zoe/more?tab=gallery"),
-                "his tab": tiles_of("/social/@ned/more?tab=gallery"),
-                "first visit": anon.get("/social/")[1],
+                "New": tiles_of(f"/explore/more?show=everyone&sort=new&q={tag6}"),
+                "Hot": tiles_of(f"/explore/more?show=everyone&sort=hot&q={tag6}"),
+                "Moving": tiles_of("/explore/more?show=everyone&sort=moving"),
+                "her tab": tiles_of("/@zoe/more?tab=gallery"),
+                "his tab": tiles_of("/@ned/more?tab=gallery"),
+                "first visit": anon.get("/")[1],
             }
             art_in = {k: f'data-post="{art6}"' in v for k, v in seen6.items() if k not in ("his tab",)}
             waiting_in = {k: f'data-drawing="{loose6}"' in v for k, v in seen6.items() if k in ("New", "her tab")}
@@ -1399,11 +1399,11 @@ with sync_playwright() as p:
                   art6 and words6 and back6 and quote6 and loose6 and all(art_in.values()) and all(waiting_in.values())
                   and not any(out_.values()) and f'data-post="' not in seen6["his tab"],
                   json.dumps({"art": art_in, "waiting": waiting_in, "out": out_}))
-            st_s, page6 = anon._req("GET", "/social/search?q=" + urllib.parse.quote(f"Ned's post {tag6}"))
-            st_a, page6a = anon._req("GET", "/social/search?q=" + urllib.parse.quote(f"Harbour {tag6}"))
-            gal_box = tiles_of("/social/explore/more?show=everyone&sort=new&q=" + urllib.parse.quote(f"Ned's post {tag6}"))
+            st_s, page6 = anon._req("GET", "/search?q=" + urllib.parse.quote(f"Ned's post {tag6}"))
+            st_a, page6a = anon._req("GET", "/search?q=" + urllib.parse.quote(f"Harbour {tag6}"))
+            gal_box = tiles_of("/explore/more?show=everyone&sort=new&q=" + urllib.parse.quote(f"Ned's post {tag6}"))
             # Search's own next pages (its Load more, and its box as it is typed in) read as its first does.
-            more6 = tiles_of("/social/search/more?q=" + urllib.parse.quote(f"Ned's post {tag6}"))
+            more6 = tiles_of("/search/more?q=" + urllib.parse.quote(f"Ned's post {tag6}"))
             check("Search holds every drawing still (his post found by its words, her art by its title), on its first"
                   " page and the ones it asks for after; the Gallery's own box finds art alone",
                   st_s == 200 and f'data-post="{words6}"' in page6 and st_a == 200 and f'data-post="{art6}"' in page6a
@@ -1413,10 +1413,10 @@ with sync_playwright() as p:
             for screen in ("phone", "desk"):
                 for scheme in ("light", "dark"):
                     ctx, pg = browser_as(b, None, screen, scheme, reduced=True)
-                    for where, path, grid in (("gallery", f"/social/explore?show=everyone&q={tag6}", "[data-gal-grid].gal-grid"),
-                                              ("her tab", "/social/@zoe/gallery", "[data-prof-list]"),
-                                              ("first visit", "/social/", "[data-fresh]"),
-                                              ("search", "/social/search?q=" + urllib.parse.quote(tag6), ".gal-grid[data-gal-grid]")):
+                    for where, path, grid in (("gallery", f"/explore?show=everyone&q={tag6}", "[data-gal-grid].gal-grid"),
+                                              ("her tab", "/@zoe/gallery", "[data-prof-list]"),
+                                              ("first visit", "/", "[data-fresh]"),
+                                              ("search", "/search?q=" + urllib.parse.quote(tag6), ".gal-grid[data-gal-grid]")):
                         go(pg, path, 700)
                         looks6[(screen, scheme, where)] = pg.evaluate(r"""([grid, art]) => {
                           const g = document.querySelector(grid); if (!g) return null;
@@ -1474,9 +1474,9 @@ with sync_playwright() as p:
             empty = {}
             nina = someone(b, "nina", "Nina Ward")
             ctx, pg = browser_as(b, nina, "phone", "light", reduced=True)
-            go(pg, "/social/@nina/gallery", 600)
+            go(pg, "/@nina/gallery", 600)
             empty["own"] = pg.evaluate("() => (document.querySelector('[data-prof-none]') || {}).textContent")
-            go(pg, "/social/@ned/gallery", 600)
+            go(pg, "/@ned/gallery", 600)
             empty["his"] = pg.evaluate("() => (document.querySelector('[data-prof-none]') || {}).textContent")
             close_ctx(ctx, pg)
             check("a person's Gallery with no art says so, in art's words",
@@ -1507,21 +1507,21 @@ with sync_playwright() as p:
 
             def art9(who, title, seed):
                 c = who.client()
-                c.get("/social/")
-                st_, j_ = c.post_json("/social/posts", {"art": True, "title": title, "payload": drawing(seed=seed)})
+                c.get("/")
+                st_, j_ = c.post_json("/posts", {"art": True, "title": title, "payload": drawing(seed=seed)})
                 return j_.get("post") if st_ == 200 and isinstance(j_, dict) else None
 
             a9 = art9(vic, "Harbour at nine", 91)
             hid9 = art9(vic, "Quiet pond at nine", 92)
             hc = vic.client()
-            hc.get("/social/")
-            hidden_st = hc.post_json(f"/social/p/{hid9}/gallery", {"gallery": False})[0]
+            hc.get("/")
+            hidden_st = hc.post_json(f"/p/{hid9}/gallery", {"gallery": False})[0]
             words9 = make_post(vic, "Words at nine, and a drawing", seed=93)
             c9 = art9(wes, "Windmill at nine", 94)
             d9 = make_drawing(vic, "Shown outside a post at nine", seed=95)
             uc = uma.client()
-            uc.get("/social/")
-            muted_st = uc.post_json("/social/@wes9/mute", {})[0]
+            uc.get("/")
+            muted_st = uc.post_json("/@wes9/mute", {})[0]
             # Skribl's own drawing, nobody's: posted at the demo's name through Skribl's API, public.
             anon_ctx, anon_pg = browser_as(b, None, "desk", "light")
             anon_pg.goto(BASE + "/skribl-pad", wait_until="domcontentloaded")
@@ -1532,7 +1532,7 @@ with sync_playwright() as p:
             at_demo = listing9(BASE)
             held = [d9, sk["wes"], sk["art"]]   # newest first: the drawing outside a post, Wes's art, Vic's art
             # The site's own Gallery, for everybody, as its tiles say it (the same scene).
-            gst, gal = vic.client().get("/social/explore")
+            gst, gal = vic.client().get("/explore")
             gal_ids = set(re.findall(r'data-post="([^"]+)"', gal))
             mine9 = [x for x in at_home if x in set(sk.values()) | {d9, anon9}]
             check("at the site's own address Skribl's listing holds the site's Gallery: its art and the drawing waiting"
@@ -1565,7 +1565,7 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
             check("...Skribl's own Gallery page at the site's address, in Skribl's own app too, sends people to the"
                   " site's own Gallery",
-                  landed9 == "/social/explore", json.dumps({"landed": landed9}))
+                  landed9 == "/explore", json.dumps({"landed": landed9}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(9, exc)
 
@@ -1661,7 +1661,7 @@ with sync_playwright() as p:
                      if not (v["signin"] and v["open"] and v["words"] == SIGNIN and v["preview"] and v["target"]
                              and v["pill"] is None and not v["title"] and v["button"] is None and v["own"] == [False, False]
                              and min(v["tall"] or [0]) >= 44 and len(v["tall"]) == 2
-                             and urllib.parse.urlsplit(v["go"] or "").path == "/social/signin"
+                             and urllib.parse.urlsplit(v["go"] or "").path == "/signin"
                              and urllib.parse.parse_qs(urllib.parse.urlsplit(v["go"] or "").query).get("next") == ["/skribl-pad?post=1"])}
             check("signed out at the site's address, the Pad's Post is a sheet that asks to sign in, in the site's words"
                   " (Post it on Blooby, the drawing stays, Sign in with a passkey, how, invite-only, Keep drawing), over"
@@ -1689,7 +1689,7 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
             check("...Keep drawing puts the sheet away, the drawing as it was; Sign in with a passkey goes to sign in"
                   " (asking to come back) and the drawing is on the Pad when they come back",
-                  kept10 == {"closed": True, "points": 40, "back": 40} and went10.path == "/social/signin"
+                  kept10 == {"closed": True, "points": 40, "back": 40} and went10.path == "/signin"
                   and urllib.parse.parse_qs(went10.query).get("next") == ["/skribl-pad?post=1"],
                   json.dumps({"kept": kept10, "went": pg.url if False else went10.geturl()}))
 
@@ -1726,13 +1726,13 @@ with sync_playwright() as p:
             def refuse10(route):
                 sent10.append(route.request.post_data_json)
                 route.fulfill(status=429, content_type="application/json", body=json.dumps({"error": "limited"}))
-            pg.route(lambda u: urllib.parse.urlsplit(u).path == "/social/posts", refuse10)
+            pg.route(lambda u: urllib.parse.urlsplit(u).path == "/posts", refuse10)
             pg.click("#postSubmitBtn")
             pg.wait_for_timeout(1200)
             refused10 = pg.evaluate(SHEET10)
             said10 = pg.evaluate("() => window.__said10")
             pg.unroute_all()
-            pg.route(lambda u: urllib.parse.urlsplit(u).path == "/social/posts",
+            pg.route(lambda u: urllib.parse.urlsplit(u).path == "/posts",
                      lambda route: (sent10.append(route.request.post_data_json), route.continue_()))
             with pg.expect_navigation(timeout=30000):
                 pg.click("#postSubmitBtn")
@@ -1772,7 +1772,7 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
             check("...posted, the art's own page opens at the site's address (its title, the gold pill), and a step back"
                   " finds the Pad as it was left, its drawing on it, as after Skribl's own Post",
-                  bool(made10) and landed10 == {"path": f"/social/p/{made10[0][0]}", "host": "127.0.0.1",
+                  bool(made10) and landed10 == {"path": f"/p/{made10[0][0]}", "host": "127.0.0.1",
                                                 "title": "Lanterns from the Pad", "pill": True}
                   and after10 == ["/skribl-pad", 40],
                   json.dumps({"landed": landed10, "back on the Pad": after10}))
@@ -1819,7 +1819,7 @@ with sync_playwright() as p:
             check("Add to a post: Make opens at the site's address with the drawing in it, the address says nothing of it,"
                   " nothing is posted and nothing is left handed over; posted with words there, the post is the words and"
                   " the drawing (its 40 points); the Pad keeps its drawing",
-                  added10 == {"open": True, "kind": "payload", "left": 0, "search": "", "path": "/social/", "posts": 0,
+                  added10 == {"open": True, "kind": "payload", "left": 0, "search": "", "path": "/", "posts": 0,
                               "post": ["Lanterns, and the walk home", 0, 40], "pad": 40},
                   json.dumps(added10))
 
@@ -1869,7 +1869,7 @@ with sync_playwright() as p:
                   " book as art and opens it; a step back finds Flip as it was left, as after its own Post",
                   flip10["pill"] == [["Post as art", "true"], ["Add to a post", "false"]] and flip10["button"] == "Post as art"
                   and flip10["own"] == [False, False] and bool(fmade) and fmade[0][1] == 1
-                  and fmade[0][2] == "Bouncing from Flip" and fkind == "flip" and flanded == f"/social/p/{fmade[0][0]}"
+                  and fmade[0][2] == "Bouncing from Flip" and fkind == "flip" and flanded == f"/p/{fmade[0][0]}"
                   and fafter == fwant,
                   json.dumps({"sheet": flip10, "made": [r[:3] for r in fmade], "kind": fkind, "landed": flanded,
                               "flip after": fafter, "want": fwant}))
@@ -1925,7 +1925,7 @@ with sync_playwright() as p:
                                       timeout=30000)
                 fr_.evaluate("() => { if (window.SkriblHints) window.SkriblHints.hide(); }")
 
-            def own11(pg_, path, base=None, before="/social/"):
+            def own11(pg_, path, base=None, before="/"):
                 """The editor's own page; come to from a page of the site (a link followed: the page before is the
                 site's), or with `before` None, opened fresh."""
                 base = base or HOME11
@@ -1941,7 +1941,7 @@ with sync_playwright() as p:
 
             def make11(pg_, kind):
                 """The editor over Make: the composer's Draw or Flip, at the site's address; its frame."""
-                pg_.goto(HOME11 + "/social/", wait_until="domcontentloaded")
+                pg_.goto(HOME11 + "/", wait_until="domcontentloaded")
                 ready(pg_)
                 pg_.wait_for_timeout(400)
                 pg_.evaluate("""() => { const b = [...document.querySelectorAll('[data-make]')].find(e => e.getClientRects().length
@@ -2073,7 +2073,7 @@ with sync_playwright() as p:
             # 4. PRESSED, BACK WHERE YOU CAME FROM, THE DRAWING KEPT: from the site's Gallery to the Pad, a drawing put
             # on it, the ‹ pressed; the Gallery again, and the Pad, opened again, holds the drawing.
             ctx, pg = home11(dee, "phone")
-            own11(pg, "/skribl-pad", before="/social/explore")
+            own11(pg, "/skribl-pad", before="/explore")
             pg.evaluate("(d) => loadSkribl(d)", DOC11)
             pg.wait_for_timeout(700)
             pg.evaluate("() => { const r = document.getElementById('recordBtn'); if (typeof recording !== 'undefined' && recording && r) r.click(); }")
@@ -2090,7 +2090,7 @@ with sync_playwright() as p:
             kept11 = pg.evaluate("() => strokes.length")
             close_ctx(ctx, pg)
             check("pressed, it goes back where you came from (the site's Gallery), and the drawing is kept: the Pad, opened"
-                  " again, holds it", drawn11 > 0 and back11 == "/social/explore" and kept11 == drawn11,
+                  " again, holds it", drawn11 > 0 and back11 == "/explore" and kept11 == drawn11,
                   json.dumps({"drawn": drawn11, "back at": back11, "kept": kept11}))
 
             # 5. THE ☰'S ROWS: "Your page" (a person for its icon) and "Gallery", "Everyone's art on Blooby", the same
@@ -2117,13 +2117,13 @@ with sync_playwright() as p:
                     close_ctx(ctx, pg)
             # ONE STUDIO, SIGNED OUT TOO (the owner's "Yes", Dec 13): the tile is the Studio there as well.
             ok11 = all(rows11[f"{k} site out"]["lib"] == {"words": "Studio", "name": "Your Studio",
-                                                           "href": "/social/studio", "person": False,
+                                                           "href": "/studio", "person": False,
                                                            "box": rows11[f"{k} demo"]["lib"]["box"]}
                        and rows11[f"{k} site"]["lib"] == {"words": "Studio", "name": "Your Studio",
-                                                          "href": "/social/studio", "person": False,
+                                                          "href": "/studio", "person": False,
                                                           "box": rows11[f"{k} demo"]["lib"]["box"]}
                        and all(rows11[f"{k} {w}"]["gal"] == {"words": "Gallery", "sub": "Everyone’s art on Blooby",
-                                                             "href": "/social/explore",
+                                                             "href": "/explore",
                                                              "box": rows11[f"{k} demo"]["gal"]["box"]}
                                for w in ("site", "site out"))
                        and rows11[f"{k} demo"]["lib"]["words"] == "Library"
@@ -2155,7 +2155,7 @@ with sync_playwright() as p:
                     pg.wait_for_timeout(800)
                     door11[f"{kind} {where}"] = pg.evaluate(DOOR11)
                     close_ctx(ctx, pg)
-            DOOR_IN = {"words": "Blooby", "sub": "Home, your page and friends", "href": "/social/"}
+            DOOR_IN = {"words": "Blooby", "sub": "Home, your page and friends", "href": "/"}
             DOOR_OUT = {"words": "Sign in to Blooby", "sub": "For your Studio, and to post there"}
             check("in Skribl's own app at the site's address, the ☰ has the door to Blooby before Settings: Blooby's own"
                   " icon, painted in a row's place (22px, rounded); signed in \"Blooby\", \"Home, your page and friends\","
@@ -2167,7 +2167,7 @@ with sync_playwright() as p:
                       for k in ("pad", "flip") for w in ("in", "out"))
                   and all({x: door11[f"{k} in"][x] for x in DOOR_IN} == DOOR_IN
                           and {x: door11[f"{k} out"][x] for x in DOOR_OUT} == DOOR_OUT
-                          and door11[f"{k} out"]["href"] == "/social/signin?next=" + p_
+                          and door11[f"{k} out"]["href"] == "/signin?next=" + p_
                           and door11[f"{k} browser"] is None
                           for k, p_ in (("pad", "/skribl-pad"), ("flip", "/flip"))),
                   json.dumps(door11))
@@ -2207,7 +2207,7 @@ with sync_playwright() as p:
                   " your Home Screen\"); at the demo's own name, Skribl's, as before",
                   all({k: icon11[e][k] for k in WANT_BLOOBY} == WANT_BLOOBY for e in ("pad", "flip"))
                   and icon11["pad"]["card"] and not icon11["pad"]["skribl card"]
-                  and man11.get("name") == "Blooby" and man11.get("start_url") == "/social/"
+                  and man11.get("name") == "Blooby" and man11.get("start_url") == "/"
                   and all(icon11[e]["manifest"] == "/manifest.webmanifest" and icon11[e]["touch"].endswith("/apple-touch-icon.png")
                           and icon11[e]["row"] == "Open Skribl like an app" and icon11[e]["steps"] == "Add Skribl to your Home Screen"
                           for e in ("demo pad", "demo flip")),
@@ -2230,21 +2230,21 @@ with sync_playwright() as p:
                 except urllib.error.HTTPError as e:
                     return [e.code, e.headers.get("Location")]
             sent11 = {"gallery": at11(HOME11 + "/gallery"), "library": at11(HOME11 + "/library"),
-                      "the Studio, signed out": at11(HOME11 + "/social/studio"),
-                      "the Studio, signed in": at11(HOME11 + "/social/studio", dee),
-                      "Sign in, once signed in": at11(HOME11 + "/social/signin?next=/social/studio", dee),
+                      "the Studio, signed out": at11(HOME11 + "/studio"),
+                      "the Studio, signed in": at11(HOME11 + "/studio", dee),
+                      "Sign in, once signed in": at11(HOME11 + "/signin?next=/studio", dee),
                       "gallery in Skribl's app": at11(HOME11 + "/gallery?app=1"),
                       "library in Skribl's app": at11(HOME11 + "/library?app=1"),
                       "gallery at the demo's name": at11(BASE + "/gallery"), "library at the demo's name": at11(BASE + "/library")}
             check("Skribl's /gallery there goes to the site's Gallery and /library to the Studio (one Studio, Dec 13),"
                   " in Skribl's own app too (Blooby's Pad, the same everywhere, Dec 13); signed out, the Studio is Sign"
                   " in first, which brings you back to it; at the demo's own name, Skribl's own pages, as they were",
-                  sent11["gallery"] == [302, "/social/explore"] and sent11["library"] == [302, "/social/studio"]
-                  and sent11["gallery in Skribl's app"] == [302, "/social/explore"]
-                  and sent11["library in Skribl's app"] == [302, "/social/studio"]
-                  and sent11["the Studio, signed out"] == [302, "/social/signin?next=/social/studio"]
+                  sent11["gallery"] == [302, "/explore"] and sent11["library"] == [302, "/studio"]
+                  and sent11["gallery in Skribl's app"] == [302, "/explore"]
+                  and sent11["library in Skribl's app"] == [302, "/studio"]
+                  and sent11["the Studio, signed out"] == [302, "/signin?next=/studio"]
                   and sent11["the Studio, signed in"] == [200, None]
-                  and sent11["Sign in, once signed in"] == [303, "/social/studio"]
+                  and sent11["Sign in, once signed in"] == [303, "/studio"]
                   and all(sent11[k] == [200, None] for k in ("gallery at the demo's name", "library at the demo's name")),
                   json.dumps(sent11))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
@@ -2312,10 +2312,10 @@ with sync_playwright() as p:
                   " the corner), to the drawing's post; \"✶ Make your own\" to Make; its ⋯'s Gallery the site's, named as"
                   " the ☰ names it; a phone and a desk",
                   st12 == 200 and bool(sk12) and all(
-                      v["home"] and v["home"]["words"] == "Blooby" and v["home"]["href"] == f"/social/p/{post12}"
+                      v["home"] and v["home"]["words"] == "Blooby" and v["home"]["href"] == f"/p/{post12}"
                       and v["home"]["name"] == "Back to Blooby" and v["room"]
-                      and v["make"] == {"words": "✶ Make your own", "href": "/social/?make=open"}
-                      and v["gallery"] == {"words": "Gallery", "href": "/social/explore"} for v in there12.values())
+                      and v["make"] == {"words": "✶ Make your own", "href": "/?make=open"}
+                      and v["gallery"] == {"words": "Gallery", "href": "/explore"} for v in there12.values())
                   and ph["home"]["box"][1] == 12 and ph["home"]["box"][0] == 12 and ph["home"]["box"][3] == 36,
                   json.dumps(there12))
 
@@ -2346,9 +2346,9 @@ with sync_playwright() as p:
             check("...\"‹ Blooby\" goes to the drawing's place on the site: a post's drawing to its post, one shown outside a"
                   " post to its own page, one nobody on the site made to Home; pressed, it lands there",
                   bool(shown12) and ost == 201 and goes12 == {
-                      "in a post": [f"/social/p/{post12}", f"/social/p/{post12}"],
-                      "shown outside a post": [f"/social/b/{shown12}", f"/social/b/{shown12}"],
-                      "nobody's on the site": ["/social/", "/social/"]}, json.dumps(goes12))
+                      "in a post": [f"/p/{post12}", f"/p/{post12}"],
+                      "shown outside a post": [f"/b/{shown12}", f"/b/{shown12}"],
+                      "nobody's on the site": ["/", "/"]}, json.dumps(goes12))
 
             # 2. ITS WORDS OFF THE PAINT, light and dark.
             read12 = {}
@@ -2375,7 +2375,7 @@ with sync_playwright() as p:
                        out: !!s && s.hasAttribute('data-out') }; }""")
             close_ctx(ctx, pg)
             check("...\"Make your own\", pressed, opens Make on Blooby's Home (signed out too), and the address forgets the ask",
-                  made12 == {"at": "/social/", "open": True, "out": True}, json.dumps(made12))
+                  made12 == {"at": "/", "open": True, "out": True}, json.dumps(made12))
 
             # 4. YOUR OWN DRAWING: "Back to Pad" goes to the Pad, never to Make (the editors' own addresses kept).
             MINE12 = "try { localStorage.setItem('skribl_posted_v1', JSON.stringify([{ id: '%s' }])); } catch (e) {}" % sk12
@@ -2399,8 +2399,8 @@ with sync_playwright() as p:
                   dm12["home"] is None and not dm12["room"]
                   and dm12["make"] == {"words": "✶ Make your own Skribl", "href": "/skribl-pad"}
                   and dm12["gallery"] == {"words": "Public gallery", "href": "/gallery"}
-                  and ap12["home"] is not None and ap12["make"] == {"words": "✶ Make your own", "href": "/social/?make=open"}
-                  and ap12["gallery"] == {"words": "Gallery", "href": "/social/explore"},
+                  and ap12["home"] is not None and ap12["make"] == {"words": "✶ Make your own", "href": "/?make=open"}
+                  and ap12["gallery"] == {"words": "Gallery", "href": "/explore"},
                   json.dumps(else12))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(12, exc)
@@ -2417,8 +2417,8 @@ with sync_playwright() as p:
             sk13 = skribl_of(art13)
             said13 = make_post(fay, "Section 13: a walk, and a drawing of it", seed=132)
             fc = fay.client()
-            fc.get("/social/")
-            wst, wj = fc.post_json("/social/posts", {"words": "Section 13: words alone, nothing drawn"})
+            fc.get("/")
+            wst, wj = fc.post_json("/posts", {"words": "Section 13: words alone, nothing drawn"})
             words13 = wj.get("post") if wst == 200 and isinstance(wj, dict) else None
 
             def og13(path):
@@ -2428,8 +2428,8 @@ with sync_playwright() as p:
                 tags = dict(re.findall(r'<meta (?:property|name)="((?:og|twitter):[a-z:_]+)" content="([^"]*)"', page))
                 return {k: html_lib.unescape(v) for k, v in tags.items()}
 
-            cards13 = {"art": og13(f"/social/p/{art13}"), "said": og13(f"/social/p/{said13}"),
-                       "words": og13(f"/social/p/{words13}")}
+            cards13 = {"art": og13(f"/p/{art13}"), "said": og13(f"/p/{said13}"),
+                       "words": og13(f"/p/{words13}")}
             a, w_, wd = cards13["art"], cards13["said"], cards13["words"]
             check("a post's page carries a preview card: an art post its title, who made it on Blooby, the drawing's"
                   " picture as Skribl's own card for it and the post's own address; a post with words, its words; a post"
@@ -2437,7 +2437,7 @@ with sync_playwright() as p:
                   bool(art13 and said13 and words13 and sk13)
                   and a.get("og:title") == "Kite at thirteen" and a.get("og:description") == "by Fay Lin on Blooby"
                   and a.get("og:site_name") == "Blooby" and a.get("og:image") == f"{BASE}/s/{sk13}/card.png"
-                  and a.get("og:url") == f"{BASE}/social/p/{art13}" and a.get("twitter:card") == "summary_large_image"
+                  and a.get("og:url") == f"{BASE}/p/{art13}" and a.get("twitter:card") == "summary_large_image"
                   and w_.get("og:title") == "Section 13: a walk, and a drawing of it"
                   and w_.get("twitter:card") == "summary_large_image"
                   and wd.get("og:title") == "Section 13: words alone, nothing drawn" and wd.get("twitter:card") == "summary"
@@ -2471,7 +2471,7 @@ with sync_playwright() as p:
 
             def sheet13(post, scheme="light"):
                 ctx_, pg_ = browser_as(b, fay, "phone", scheme)
-                pg_.goto(BASE + f"/social/p/{post}")
+                pg_.goto(BASE + f"/p/{post}")
                 ready(pg_)
                 pg_.wait_for_timeout(500)
                 pg_.locator(".post-more").first.tap()
@@ -2499,7 +2499,7 @@ with sync_playwright() as p:
                                                                      "secure", "expires")}, domain="127.0.0.1")
                              for c in fay.ctx.cookies(BASE)])
             ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=HOME13)
-            pg.goto(HOME13 + f"/social/p/{art13}")
+            pg.goto(HOME13 + f"/p/{art13}")
             ready(pg)
             pg.wait_for_timeout(500)
             pg.locator(".post-more").first.tap()
@@ -2516,7 +2516,7 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
             check("Copy drawing link puts the drawing's own link on the clipboard, at the address you are on, and says so;"
                   " that link's \"‹ Blooby\" leads back to the post",
-                  copied13 == f"{HOME13}/s/{sk13}" and told13.strip() == "Link copied." and back13 == f"/social/p/{art13}",
+                  copied13 == f"{HOME13}/s/{sk13}" and told13.strip() == "Link copied." and back13 == f"/p/{art13}",
                   json.dumps({"copied": copied13, "said": told13, "way back": back13}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(13, exc)

@@ -653,7 +653,7 @@ with sync_playwright() as p:
     host_said, host_lib = _empty_words(HOST + "/skribls")
     host_tick = _tick_label(BASE + composer.group(1).replace("\\u0026", "&")) if composer else None
     own_said, own_lib = _empty_words(BASE + "/gallery")
-    own_tick = _tick_label(BASE + "/")
+    own_tick = _tick_label(BASE + "/skribl-pad")
     check("the empty Gallery names the tick its own door shows: the host's Skribls page its composer's"
           " (and no Library), Skribl's own /gallery its Post sheet's (and the Library)",
           bool(host_tick) and host_said == host_tick and not host_lib

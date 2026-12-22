@@ -18,8 +18,8 @@
  * times on a page with nothing on it yet.
  *
  * IN THE BOX the words grow as they are typed and say how many are left once
- * few are; Post sends them (/social/p/<id>/comments, or a drawing's
- * /social/b/<id>/comments; the page's token in X-Social-CSRF), the box goes,
+ * few are; Post sends them (/p/<id>/comments, or a drawing's
+ * /b/<id>/comments; the page's token in X-Social-CSRF), the box goes,
  * and the new comment opens its room at the top, newest first, fades in and
  * glows a moment, the count with it. With nothing written or drawn, Post says
  * so and sends nothing.

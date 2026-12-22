@@ -77,7 +77,7 @@ def wav_duration(raw):
 
 
 def post_with_music(pg, audio):
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     browsing.pad_drawer(pg, "music")
     pg.wait_for_timeout(300)
     pg.set_input_files("#musicInput",
@@ -293,7 +293,7 @@ with sync_playwright() as browser_ctx:
     # Pad (parity): same, Preview Loop.
     pg = b.new_page(viewport={"width": 1280, "height": 900})
     pg.add_init_script(HANG)
-    pg.goto(BASE + "/", wait_until="load"); pg.wait_for_timeout(700)
+    pg.goto(BASE + "/skribl-pad", wait_until="load"); pg.wait_for_timeout(700)
     browsing.pad_drawer(pg, "music"); pg.wait_for_timeout(300)
     pg.set_input_files("#musicInput", {"name": "t.wav", "mimeType": "audio/wav", "buffer": AUD}); pg.wait_for_timeout(2500)
     pg.evaluate("() => { window.__ev = []; document.getElementById('previewLoopBtn').click(); }")
@@ -343,7 +343,7 @@ with sync_playwright() as browser_ctx:
       if (mode === 'reject') rej(new Error('denied'));
       await new Promise(r => setTimeout(r, 900));      // past the 600 ms unlock timeout
       return window.__handoff; }"""
-    for _route in ("/", "/flip"):
+    for _route in ("/skribl-pad", "/flip"):
         pg = b.new_page(viewport={"width": 1280, "height": 900})
         pg.add_init_script(HANG)
         pg.goto(BASE + _route, wait_until="load"); pg.wait_for_timeout(700)
@@ -351,7 +351,7 @@ with sync_playwright() as browser_ctx:
         pg.wait_for_function("() => typeof currentAudioBuffer !== 'undefined' && !!currentAudioBuffer"
                              " && typeof audioCtx !== 'undefined' && !!audioCtx", timeout=20000)
         _got = {(m, st): pg.evaluate(STOPPED, [m, st]) for m in ("hang", "reject") for st in (True, False)}
-        _name = "Pad" if _route == "/" else "Flip"
+        _name = "Pad" if _route == "/skribl-pad" else "Flip"
         check(f"v315 {_name}: after Stop, neither a hung nor a refused unlock hands off to native <audio>",
               _got[("hang", True)] == 0 and _got[("reject", True)] == 0, str(_got))
         check(f"v315 {_name}: with no Stop, each hands off exactly once",
@@ -414,7 +414,7 @@ def post_under_held_decode(pg, editor):
 
 with sync_playwright() as browser_ctx:
     b = browser_ctx.chromium.launch()
-    for editor, url in (("pad", "/"), ("flip", "/flip")):
+    for editor, url in (("pad", "/skribl-pad"), ("flip", "/flip")):
         pg = b.new_page(viewport={"width": 1280, "height": 900})
         pg.add_init_script(HOLD_DECODE)
         pg.goto(BASE + url, wait_until="load"); pg.wait_for_timeout(700)

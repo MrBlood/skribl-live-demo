@@ -128,7 +128,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 1280, "height": 900})
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide && window.SkriblHints.hide()")
     busy(pg)
     box = pg.locator("#canvas").bounding_box()
@@ -169,7 +169,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 1280, "height": 900})
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide && window.SkriblHints.hide()")
     busy(pg)
     box = pg.locator("#canvas").bounding_box()
@@ -208,7 +208,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 900, "height": 820})
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide && window.SkriblHints.hide()")
     busy(pg)
     box = pg.locator("#canvas").bounding_box()
@@ -246,7 +246,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 402, "height": 874}, device_scale_factor=3, is_mobile=True, has_touch=True)
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide && window.SkriblHints.hide()")
     box = pg.locator("#canvas").bounding_box()
     light = []
@@ -265,7 +265,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 402, "height": 874}, device_scale_factor=3, is_mobile=True, has_touch=True)
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide && window.SkriblHints.hide()")
     busy(pg)
     box = pg.locator("#canvas").bounding_box()
@@ -300,7 +300,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 1280, "height": 900})
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide && window.SkriblHints.hide()")
     busy(pg)
     box = pg.locator("#canvas").bounding_box()
@@ -378,7 +378,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 1280, "height": 900})
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide && window.SkriblHints.hide()")
     pg.set_input_files("#draftInput", big_file)
     pg.wait_for_function(f"() => typeof strokes !== 'undefined' && strokes.length >= {len(BIG_PTS)}", timeout=20000)
@@ -451,7 +451,7 @@ with sync_playwright() as p:
         pg = b.new_page(viewport={"width": 1280, "height": 900})
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        browsing.goto(pg, BASE, "/")
+        browsing.goto(pg, BASE, "/skribl-pad")
         pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide && window.SkriblHints.hide()")
         pg.set_input_files("#draftInput", see_file)
         pg.wait_for_function(f"() => typeof strokes !== 'undefined' && strokes.length >= {len(SEE_PTS)}", timeout=20000)
@@ -508,7 +508,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 900, "height": 820})
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide && window.SkriblHints.hide()")
     pg.set_input_files("#draftInput", edge_file)
     pg.wait_for_function(f"() => typeof strokes !== 'undefined' && strokes.length >= {len(EDGE_PTS)}", timeout=20000)
@@ -556,7 +556,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 1280, "height": 900})
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide && window.SkriblHints.hide()")
     busy(pg)
     box = pg.locator("#canvas").bounding_box()

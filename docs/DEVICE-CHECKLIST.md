@@ -17,16 +17,16 @@ details to send with it.
 The hello plays once per browser, on the first visit. Add `?hello=again` to
 the address to see it again; every reload of that address replays it.
 
-- [ ] Open `https://skribl-live-demo.onrender.com/?hello=again` → the skribl
-      mark writes itself in one stroke, the dot drops onto the i (straight
-      over it, not off to the right), bounces, winks once, then the ink lifts
-      away left to right into the canvas. Sharp edges, not soft; about three
-      and a half seconds.
+- [ ] Signed in (the site is locked to everybody else), open
+      `https://blooby.app/skribl-pad?hello=again` → blooby writes itself in
+      one stroke, the blush dot falls, splats a little and becomes the period,
+      then the ink lifts away left to right into the canvas. Sharp edges, not
+      soft; about three and a half seconds.
 - [ ] Reload it and watch the very first moment → the hello's ground is there
       from the start; the canvas does not flash up first.
 - [ ] Reload, and while it plays tap where the `•••` menu sits, top right →
       the hello goes and the menu stays shut.
-- [ ] The same address with `/flip?hello=again` → the same hello, then Flip.
+- [ ] The same with `/flip?hello=again` → the same hello, then Flip.
 - [ ] Settings → Accessibility → Motion → Reduce Motion on, reload → the mark
       shows still, dot at rest, and simply fades. (Turn it off again after.)
 - [ ] Open the Pad from the Home Screen icon for the first time → note
@@ -273,6 +273,29 @@ a slow network is where this went wrong.
 - [ ] If a post or a draft save is ever refused right after signing in:
       say how soon after signing in it was, and whether opening the Pad
       again let it through.
+
+## Blooby at the top of its address (Dec 21)
+
+Every page lost the /social in front of it. Nothing else on a screen should
+have changed; anything that has is a bug.
+
+- [ ] Open the Blooby you already had on the Home Screen → Home, still signed
+      in, full screen, with no browser bar. Tap through to your page, the
+      Studio, BloobToob and a post, and back by the arrows → each arrow goes
+      where you were.
+- [ ] In Safari, open an address from before, `blooby.app/social/studio` →
+      your Studio (or the sign-in page, then your Studio), and the address
+      says `blooby.app/studio`.
+- [ ] Settings → Send me a test nudge, then lock the phone → it arrives as it
+      did before, and nothing asked you to turn nudges on again. Tap it →
+      Blooby opens on Settings.
+- [ ] The same with Blooby open on Home when it arrives, and with the Pad open
+      in the middle of a drawing → tapping it never loses the drawing.
+- [ ] On Windows, with Blooby open in a tab, tap a nudge → that tab goes there
+      and comes to the front (for the first day after the change it may open a
+      new tab instead, until the browser has fetched the new worker).
+- [ ] Not signed in (a private window), `blooby.app`, `blooby.app/studio` and
+      `blooby.app/social/studio` → the splash and "Coming soon.", all three.
 
 ## Blooby on the Home Screen
 

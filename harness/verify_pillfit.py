@@ -93,7 +93,7 @@ READ = """() => {
            overlapsUnlifted: uOver };
 }"""
 
-SURFACES = [("Flip", "/flip"), ("Pad", "/")]
+SURFACES = [("Flip", "/flip"), ("Pad", "/skribl-pad")]
 
 with sync_playwright() as p:
     browser = p.chromium.launch()

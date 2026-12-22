@@ -593,6 +593,9 @@ def create_blueprint(session=None, url_prefix=None,
                 "skribl_papers": READY_PAPERS,
                 # The page's build, for lib/offline.js's "new version" check.
                 "skribl_build": build_id(bp),
+                # What its service worker stands behind (routes.py), a space
+                # between each.
+                "skribl_worker_scopes": lambda: " ".join(bp.skribl_worker_scopes()),
                 "skribl_limits": {"title": MAX_TITLE_CHARS,
                                   "caption": MAX_CAPTION_CHARS},
                 # The two grounds _skribl_app_identity.html stamps on its

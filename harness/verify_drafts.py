@@ -97,7 +97,7 @@ with sync_playwright() as p:
     pg = ctx.new_page()
     errors = []
     pg.on("pageerror", lambda e: errors.append(str(e)))
-    pg.goto(f"{BASE}/", wait_until="load")
+    pg.goto(f"{BASE}/skribl-pad", wait_until="load")
     pg.wait_for_timeout(800)
     n = pg.evaluate(DRAW_STROKE)
     check("a synthetic stroke registers", n >= 1, f"strokes.length={n}")
@@ -122,7 +122,7 @@ with sync_playwright() as p:
         if (k === 'skribl_autosave_v1') { const e = new Error('quota'); e.name = 'QuotaExceededError'; throw e; }
         return orig.apply(this, arguments);
       };""")
-    pg.goto(f"{BASE}/", wait_until="load")
+    pg.goto(f"{BASE}/skribl-pad", wait_until="load")
     pg.wait_for_timeout(800)
     pg.evaluate(DRAW_STROKE)
     pg.wait_for_timeout(1600)   # let the debounced write run and FAIL
@@ -148,7 +148,7 @@ with sync_playwright() as p:
         if (k === 'skribl_autosave_v1') throw new TypeError('not a quota problem');
         return orig.apply(this, arguments);
       };""")
-    pg.goto(f"{BASE}/", wait_until="load")
+    pg.goto(f"{BASE}/skribl-pad", wait_until="load")
     pg.wait_for_timeout(800)
     pg.evaluate(DRAW_STROKE)
     pg.wait_for_timeout(1600)
@@ -169,7 +169,7 @@ with sync_playwright() as p:
                         " here: location.pathname })")
     check("tapping Flip with an un-durable drawing raises the leave sheet",
           state["sheet"] is True, str(state))
-    check("and navigation did NOT happen", state["here"] == "/", state["here"])
+    check("and navigation did NOT happen", state["here"] == "/skribl-pad", state["here"])
     ctx.close()
 
     # ---------- 3. media bytes round-trip through IndexedDB ------------------
@@ -178,7 +178,7 @@ with sync_playwright() as p:
     pg = ctx.new_page()
     m_errors = []
     pg.on("pageerror", lambda e: m_errors.append(str(e)))
-    pg.goto(f"{BASE}/", wait_until="load")
+    pg.goto(f"{BASE}/skribl-pad", wait_until="load")
     pg.wait_for_timeout(800)
     pg.evaluate(DRAW_STROKE)
     png = pg.evaluate(MAKE_PNG_FILE)
@@ -205,7 +205,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(3100)   # restore at boot (v294) + IDB get + DataTransfer re-add + image decode
     photo = pg.evaluate("() => { const img = document.getElementById('photoBgImg');"
                         " return img ? { shown: img.style.display !== 'none',"
-                        " hasSrc: !!img.src && img.src.length > 40, name: img._fileName || null } : null; }")
+                        " hasSrc: /^(blob|data):/.test(img.src || ''), name: img._fileName || null } : null; }")
     check("after restore, the photo is BACK — bytes, not a re-add card",
           bool(photo and photo["shown"] and photo["hasSrc"] and photo["name"] == "pin.png"),
           str(photo))
@@ -273,7 +273,7 @@ with sync_playwright() as p:
     # real work here may treat empty as a deliberate clear.
     print("\nIDLE TAB — flushing an empty fresh session leaves the stored draft alone")
     for path, key, plant in [
-        ("/", "skribl_autosave_v1",
+        ("/skribl-pad", "skribl_autosave_v1",
          "{version:1, savedAt:'2026-01-01T00:00:00Z', strokes:[{x:1,y:1}],"
          " strokeGroups:[1], background:{color:'#fff'}}"),
         # Flip auto-restores a healthy draft (no banner), which makes the tab
@@ -293,7 +293,7 @@ with sync_playwright() as p:
         pg.add_init_script(f"localStorage.setItem('{key}', JSON.stringify({plant}));")
         pg.goto(f"{BASE}{path}", wait_until="load")
         pg.wait_for_timeout(900)
-        if path == "/":
+        if path == "/skribl-pad":
             # Do NOT touch the banner — the draft is unclaimed, which is the point.
             pg.evaluate("() => { document.dispatchEvent(new Event('visibilitychange')); }")
         survived = pg.evaluate(
@@ -304,7 +304,7 @@ with sync_playwright() as p:
               document.dispatchEvent(new Event('visibilitychange'));
               return localStorage.getItem('{key}') !== null;
             }}""")
-        check(f"{'Pad' if path == '/' else 'Flip'}: the stored draft survives an idle flush",
+        check(f"{'Pad' if path == '/skribl-pad' else 'Flip'}: the stored draft survives an idle flush",
               survived is True,
               "an empty fresh tab's visibilitychange flush deleted a pre-existing draft")
         ctx.close()
@@ -313,7 +313,7 @@ with sync_playwright() as p:
     print("\nMULTI-TAB — an empty tab cannot delete another tab's live draft")
     ctx = b.new_context()
     pg = ctx.new_page()
-    pg.goto(f"{BASE}/", wait_until="load")
+    pg.goto(f"{BASE}/skribl-pad", wait_until="load")
     pg.wait_for_timeout(800)
     # Simulate a SECOND tab writing after this one loaded: a foreign writerId
     # with a savedAt in the future of this page's load.
@@ -535,7 +535,7 @@ with sync_playwright() as p:
                       ("phone 390x844", {"width": 390, "height": 844})):
         ctx = b.new_context(viewport=vp)
         pg = ctx.new_page()
-        pg.goto(f"{BASE}/", wait_until="load")
+        pg.goto(f"{BASE}/skribl-pad", wait_until="load")
         pg.wait_for_timeout(800)
         pg.evaluate(DRAW_STROKE)
         pg.wait_for_timeout(1600)          # past the 1.2s debounce: a real write
@@ -598,7 +598,7 @@ with sync_playwright() as p:
         pg = ctx.new_page()
         errors = []
         pg.on("pageerror", lambda e: errors.append(str(e)))
-        pg.goto(f"{BASE}/", wait_until="load")
+        pg.goto(f"{BASE}/skribl-pad", wait_until="load")
         pg.wait_for_timeout(800)
         made = pg.evaluate(LOAD, _n)
         if _packed:
@@ -633,7 +633,7 @@ with sync_playwright() as p:
     # Undone strokes are part of the draft (they come back as redo): packed too.
     ctx = b.new_context()
     pg = ctx.new_page()
-    pg.goto(f"{BASE}/", wait_until="load")
+    pg.goto(f"{BASE}/skribl-pad", wait_until="load")
     pg.wait_for_timeout(800)
     pg.evaluate(LOAD, 60000)
     for _ in range(3):
@@ -883,7 +883,7 @@ with sync_playwright() as p:
     pg = ctx.new_page()
     errors = []
     pg.on("pageerror", lambda e: errors.append(str(e)))
-    pg.goto(f"{BASE}/", wait_until="load")
+    pg.goto(f"{BASE}/skribl-pad", wait_until="load")
     pg.wait_for_timeout(800)
     pg.evaluate(WATCH)
     pg.evaluate(LOADN, int(_CAP * 0.9) - 8)
@@ -927,7 +927,7 @@ with sync_playwright() as p:
     # A save that did NOT land never says "still saved here".
     ctx = b.new_context()
     pg = ctx.new_page()
-    pg.goto(f"{BASE}/", wait_until="load")
+    pg.goto(f"{BASE}/skribl-pad", wait_until="load")
     pg.wait_for_timeout(800)
     pg.evaluate(WATCH)
     pg.evaluate(LOADN, _CAP - 8)

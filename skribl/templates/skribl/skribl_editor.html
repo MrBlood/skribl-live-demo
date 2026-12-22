@@ -29,7 +29,7 @@
 {# The Home Screen app only (lib/offline.js): opening with no signal, and
    offering a reload when the server has a newer build than this page. #}
 <script src="{{ skribl_asset('lib/offline.js') }}" data-sw="{{ url_for('.skribl_sw') }}"
-        data-scope="{{ url_for('.skribl_sw')[:-5] }}"
+        data-scope="{{ skribl_worker_scopes() }}"
         data-build="{{ skribl_build }}" data-build-url="{{ url_for('.skribl_build') }}" defer></script>
   {% include 'skribl/_skribl_theme_boot.html' %}
   {%- with kind='pad' %}{% include 'skribl/_skribl_words_boot.html' %}{% endwith %}

@@ -19,7 +19,7 @@ last step, or a hello posted, ends on Home, which says "Welcome to Blooby."
 once (posts.NOTES "welcome"). first.js glides from one to the next; without
 it each step is its own address (?step=), so every way through works.
 
-    /social/first      the steps (signed in; anybody else is sent to Home)
+    /first      the steps (signed in; anybody else is sent to Home)
 
 BLOOBY'S OWN ACCOUNT. The site makes it, with one post, his card (the Pad
 drawing of the card How it works plays, kept as the site's own copy in

@@ -49,7 +49,7 @@ if ONLY:
 PHONE = dict(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True, device_scale_factor=2)
 ORDER = ["Plain", "Cold press", "Hot press", "Rough", "Hemp", "Sketchbook", "Parchment"]
 ED = {
-    "Pad": {"path": "/", "canvas": "#canvas", "menu": "#menuBtn", "start": "#clearMenuItem", "say": "#toast"},
+    "Pad": {"path": "/skribl-pad", "canvas": "#canvas", "menu": "#menuBtn", "start": "#clearMenuItem", "say": "#toast"},
     "Flip": {"path": "/flip", "canvas": "#pad", "menu": "#moreBtn", "start": "#miClearAll", "say": "#flipChip"},
 }
 

@@ -626,7 +626,7 @@ class Comment(SocialBase):
     public_id = sa.Column(sa.String(24), nullable=False)
     #: The post it is on, or None for one on a drawing shown outside a post.
     post_id = sa.Column(BigId, sa.ForeignKey("social_posts.id", ondelete="CASCADE"), nullable=True)
-    #: The drawing it is on (shown outside a post: /social/b/<it>), by its
+    #: The drawing it is on (shown outside a post: /b/<it>), by its
     #: skribl's public id, or None for one on a post.
     drawing_id = sa.Column(sa.String(32), nullable=True)
     #: Whose the post or the drawing is: deleting their account takes every
@@ -915,7 +915,7 @@ class AnswerTile(SocialBase):
     lib/postedcard.js tile: their ink on the drawing's paper, a 4:3 box
     round it, 160x120), which a card's answers line shows among the newest
     answers to the drawing (posts.answers_of; served at
-    /social/p/<id>/tile). Kept whichever way the draw-back is kept (joined,
+    /p/<id>/tile). Kept whichever way the draw-back is kept (joined,
     or two hands); none from an editor before it, and the line shows the
     whole draw-back then. It goes, in code, with its post (posts.drop_post);
     the ON DELETE CASCADE is the net."""

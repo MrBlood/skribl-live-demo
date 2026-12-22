@@ -247,7 +247,7 @@ with sync_playwright() as p:
         perrs = []
         pg.on("pageerror", lambda e: perrs.append(str(e)))
         pg.add_init_script(CAPTURE)
-        route = "/" if editor == "Pad" else "/flip"
+        route = "/skribl-pad" if editor == "Pad" else "/flip"
         browsing.goto(pg, BASE, route)
         if music:
             pg.set_input_files("#musicInput", files=[{"name": "m.wav", "mimeType": "audio/wav", "buffer": _wav()}])

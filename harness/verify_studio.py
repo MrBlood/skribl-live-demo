@@ -435,7 +435,7 @@ def member(b, handle, name):
     if handle in _people:
         return _people[handle]
     p = Person(b)
-    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    link = (BASE + "/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
     pg = p.pg
     pg.goto(link)
     pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
@@ -462,24 +462,24 @@ def save_draft(who, kind, title, payload, thumbnail):
 
 
 def post_art(who, title, seed):
-    """Art, as Post as art sends it (/social/posts, art: true): its post's address, or None."""
+    """Art, as Post as art sends it (/posts, art: true): its post's address, or None."""
     c = who.client()
-    c.get("/social/")
-    st, j = c.post_json("/social/posts", {"art": True, "title": title, "payload": drawing(seed=seed)})
+    c.get("/")
+    st, j = c.post_json("/posts", {"art": True, "title": title, "payload": drawing(seed=seed)})
     return j.get("post") if st == 200 and isinstance(j, dict) else None
 
 
 def post_words(who, words, seed):
     """A post with words and a drawing (not art): its address, or None."""
     c = who.client()
-    c.get("/social/")
-    st, j = c.post_json("/social/posts", {"words": words, "payload": drawing(seed=seed)})
+    c.get("/")
+    st, j = c.post_json("/posts", {"words": words, "payload": drawing(seed=seed)})
     return j.get("post") if st == 200 and isinstance(j, dict) else None
 
 
 def studio(pg, wait_player=True):
     """The Studio opened, and (with a piece on the easel) its player ready."""
-    pg.goto(BASE + "/social/studio")
+    pg.goto(BASE + "/studio")
     pg.wait_for_load_state("load")
     if wait_player and pg.query_selector("[data-studio-easel]"):
         try:
@@ -623,14 +623,14 @@ with sync_playwright() as p:
         try:
             P = people(b)
             ana, ben, tag = P["ana"], P["ben"], P["tag"]
-            st_, _, hd = Client()._req("GET", "/social/studio")
+            st_, _, hd = Client()._req("GET", "/studio")
             loc = urllib.parse.urlsplit(hd.get("Location") or "")
             check("signed out, the Studio is the way in: Sign in, and back to the Studio after",
-                  st_ == 302 and loc.path == "/social/signin" and urllib.parse.parse_qs(loc.query).get("next") == ["/social/studio"],
+                  st_ == 302 and loc.path == "/signin" and urllib.parse.parse_qs(loc.query).get("next") == ["/studio"],
                   f"{st_} {hd.get('Location')}")
             seen = {}
-            for who, path, label in ((ana, "/social/@ana", "her own"), (ben, "/social/@ana", "Ben's view"),
-                                     (None, "/social/@ana", "signed out"), (ben, "/social/@ben", "Ben's own")):
+            for who, path, label in ((ana, "/@ana", "her own"), (ben, "/@ana", "Ben's view"),
+                                     (None, "/@ana", "signed out"), (ben, "/@ben", "Ben's own")):
                 ctx, pg = browser_as(b, who)
                 pg.goto(BASE + path)
                 pg.wait_for_load_state("load")
@@ -641,12 +641,12 @@ with sync_playwright() as p:
                   return { door: a ? { href: a.getAttribute('href'), words: a.textContent.trim(), nib: !!a.querySelector('svg.nib-ic'),
                                        painted: hit, h: a.getBoundingClientRect().height, acts: acts } : null,
                            tabs: [...document.querySelectorAll('[data-prof-tabs] a')].map(t => t.textContent.trim()),
-                           src: document.documentElement.outerHTML.includes('/social/studio') }; }""")
+                           src: document.documentElement.outerHTML.includes('/studio') }; }""")
                 close_ctx(ctx, pg)
             own = seen["her own"]["door"]
             check("her own page has the Studio button: beside Edit profile, \"Studio\" with the Pad's nib, painted, 44px"
-                  " tall or more, to /social/studio; Ben's own page has his",
-                  bool(own) and own["href"] == "/social/studio" and own["words"] == "Studio" and own["nib"] and own["painted"] is True
+                  " tall or more, to /studio; Ben's own page has his",
+                  bool(own) and own["href"] == "/studio" and own["words"] == "Studio" and own["nib"] and own["painted"] is True
                   and own["h"] >= 44 and (own["acts"] or [None, None])[0] == "Edit profile" and own["acts"][1] == "Studio"
                   and bool(seen["Ben's own"]["door"]), json.dumps(seen)[:700])
             check("nobody else's view of her page has it, nor its address, in the page or its source (Ben's, signed out)",
@@ -655,16 +655,16 @@ with sync_playwright() as p:
             check("her tabs are Posts, Gallery, Likes and Bookmarks: the Drafts tab moved into the Studio",
                   seen["her own"]["tabs"] == ["Posts", "Gallery", "Likes", "Bookmarks"], json.dumps(seen["her own"]["tabs"]))
             ac, bc = ana.client(), ben.client()
-            a_old, _, a_hd = ac._req("GET", "/social/@ana/drafts")
-            b_old, _, b_hd = bc._req("GET", "/social/@ana/drafts")
-            more = ac._req("GET", "/social/@ana/more?tab=drafts")[0]
+            a_old, _, a_hd = ac._req("GET", "/@ana/drafts")
+            b_old, _, b_hd = bc._req("GET", "/@ana/drafts")
+            more = ac._req("GET", "/@ana/more?tab=drafts")[0]
             check("the Drafts tab's old address sends her to the Studio and anybody else to her page; its JSON answers 404",
-                  a_old == 302 and urllib.parse.urlsplit(a_hd.get("Location") or "").path == "/social/studio"
-                  and b_old == 302 and urllib.parse.urlsplit(b_hd.get("Location") or "").path == "/social/@ana" and more == 404,
+                  a_old == 302 and urllib.parse.urlsplit(a_hd.get("Location") or "").path == "/studio"
+                  and b_old == 302 and urllib.parse.urlsplit(b_hd.get("Location") or "").path == "/@ana" and more == 404,
                   f"hers {a_old} {a_hd.get('Location')}; Ben {b_old} {b_hd.get('Location')}; JSON {more}")
             # The source as it reads: a name's apostrophe is written &#39; there.
-            a_src = html.unescape(ac.get("/social/studio")[1])
-            b_src = html.unescape(bc.get("/social/studio")[1])
+            a_src = html.unescape(ac.get("/studio")[1])
+            b_src = html.unescape(bc.get("/studio")[1])
             hers = [f"Marlowe {tag}", f"The bike {tag}", f"Slow going {tag}", f"A tall one {tag}", f"Memento {tag}",
                     f"Biscuit {tag}", P["d1"], P["d2"], P["d3"], P["d4"]]
             his = [f"Ben's own draft {tag}", f"Ben's art {tag}", P["bd"]]
@@ -739,8 +739,8 @@ with sync_playwright() as p:
                   " title and \"Pad · saved just now\" (or Flip), its picture whole",
                   got_w == want_w and all(t["img"] and t["img"]["ok"] and t["img"]["fit"] == "contain" for t in s["works"]),
                   json.dumps(s["works"])[:600])
-            want_r = [(P["art"][1], f"/social/p/{P['art'][1]}", f"Biscuit {tag}", "Released just now"),
-                      (P["art"][0], f"/social/p/{P['art'][0]}", f"Memento {tag}", "Released just now")]
+            want_r = [(P["art"][1], f"/p/{P['art'][1]}", f"Biscuit {tag}", "Released just now"),
+                      (P["art"][0], f"/p/{P['art'][0]}", f"Memento {tag}", "Released just now")]
             got_r = [(t["post"], t["href"], t["title"], t["line"]) for t in s["released"]]
             check("Released: her art, newest first, each to its post, its title and \"Released just now\"; never her"
                   " post with words, nor anybody else's art",
@@ -758,7 +758,7 @@ with sync_playwright() as p:
                   " no bell nor letters; the arrow at the top's start, painted, \"Back\", to her page;"
                   " the head says \"Studio\" and, once, \"Just you in here. Nothing leaves until you release it.\"",
                   bool(s["nav"]) and s["nav"]["painted"] and s["nav"]["tabs"] >= 5
-                  and not s["bell"] and back.get("href") == "/social/@ana" and back.get("label") == "Back"
+                  and not s["bell"] and back.get("href") == "/@ana" and back.get("label") == "Back"
                   and back.get("left", 99) <= 24 and back.get("painted") is True and s["title"] == "Studio"
                   and s["sub"] == "Just you in here. Nothing leaves until you release it.",
                   json.dumps({k: s[k] for k in ("nav", "bell", "back", "title", "sub")}))
@@ -799,7 +799,7 @@ with sync_playwright() as p:
             # Dee, past twenty-four: her thirteen and twelve more, the newest last.
             more_art = T.get("dee_more") or [post_art(dee, f"Dee {k} {tag}", 30 + k) for k in range(13, 25)]
             T["dee_more"] = more_art
-            every = [f"/social/p/{x}" for x in reversed(P["dart"] + more_art)]
+            every = [f"/p/{x}" for x in reversed(P["dart"] + more_art)]
             ctx, pg = browser_as(b, dee, "phone", "light")
             studio(pg)
             d = pg.evaluate(READ_STUDIO)
@@ -836,7 +836,7 @@ with sync_playwright() as p:
             seen = {}
             try:
                 studio(pg)
-                sel = f'[data-studio-released] .gal-cell:has(.gal-tile[href="/social/p/{pid}"]) .gal-eye'
+                sel = f'[data-studio-released] .gal-cell:has(.gal-tile[href="/p/{pid}"]) .gal-eye'
                 seen["before"] = pg.evaluate("(s) => { const e = document.querySelector(s); return e ? e.getAttribute('aria-pressed') : null; }", sel)
                 pg.evaluate("(s) => document.querySelector(s).scrollIntoView({ block: 'center' })", sel)
                 pg.wait_for_timeout(200)
@@ -862,11 +862,11 @@ with sync_playwright() as p:
 
             # THE SEARCH: past twelve pieces; by name, in progress and released alike, case aside.
             ctx, pg = browser_as(b, P["ana"], "phone", "light")
-            pg.goto(BASE + "/social/studio?q=BI")
+            pg.goto(BASE + "/studio?q=BI")
             pg.wait_for_load_state("load")
             pg.wait_for_timeout(600)
             found = pg.evaluate(READ_STUDIO)
-            pg.goto(BASE + "/social/studio?q=zebra")
+            pg.goto(BASE + "/studio?q=zebra")
             pg.wait_for_load_state("load")
             pg.wait_for_timeout(400)
             none = pg.evaluate(READ_STUDIO)
@@ -882,7 +882,7 @@ with sync_playwright() as p:
                   (found.get("easel") or {}).get("title") == f"The bike {tag}" and not found.get("works")
                   and [t["title"] for t in found.get("released") or []] == [f"Biscuit {tag}"]
                   and "Start something" not in found.get("heads", []) and (found.get("find") or {}).get("value") == "BI"
-                  and none.get("empty") == "Nothing here is called “zebra”.Show everything" and clear == ["Show everything", "/social/studio"]
+                  and none.get("empty") == "Nothing here is called “zebra”.Show everything" and clear == ["Show everything", "/studio"]
                   and not none.get("doors"),
                   json.dumps({"found": {k: found.get(k) for k in ("heads", "works")}, "easel": (found.get("easel") or {}).get("title"),
                               "released": [t["title"] for t in found.get("released") or []], "none": none.get("empty"), "clear": clear})[:500])
@@ -997,8 +997,8 @@ with sync_playwright() as p:
             ff = save_draft(fay, "flip", f"A flip to go {tag}", drawing(seed=53, flip=True), thumb_of((255, 111, 145)))
             # NOBODY ELSE'S: Ben's art naming Fay's draft is posted, and her draft stays.
             bc = P["ben"].client()
-            bc.get("/social/")
-            ben_st, ben_j = bc.post_json("/social/posts", {"art": True, "title": f"Not hers {tag}", "payload": drawing(seed=52),
+            bc.get("/")
+            ben_st, ben_j = bc.post_json("/posts", {"art": True, "title": f"Not hers {tag}", "payload": drawing(seed=52),
                                                            "draft": f1})
             OPEN = ("(id) => !!window.SkriblSavedDrafts && SkriblSavedDrafts.current() === id"
                     " && !!document.querySelector('.open #postSheet, #postSheet.open')")
@@ -1030,7 +1030,7 @@ with sync_playwright() as p:
                 pg.wait_for_function(OPEN, arg=f2, timeout=20000)
                 sheets["pad"] = dict(pg.evaluate(SHEET), href=rel)
                 pg.tap("#postSubmitBtn")
-                pg.wait_for_url(lambda u: urllib.parse.urlsplit(u).path.startswith("/social/p/"), timeout=20000)
+                pg.wait_for_url(lambda u: urllib.parse.urlsplit(u).path.startswith("/p/"), timeout=20000)
                 sheets["landed"] = urllib.parse.urlsplit(pg.url).path
             except Exception as exc:  # noqa: BLE001
                 sheets.setdefault("pad", {"stopped": str(exc).splitlines()[0][:160]})
@@ -1101,8 +1101,8 @@ with sync_playwright() as p:
                   json.dumps({"easel": {k: e_.get(k) for k in ("title", "line", "pill")}, "works": g["works"]})[:500])
             # POSTED, as Release sends it: the line keeps the count and the span; the drawing holds no times.
             gc = gus.client()
-            gc.get("/social/")
-            st_, j = gc.post_json("/social/posts", {"art": True, "title": f"Three weeks {tag}", "payload": weeks(61), "draft": w})
+            gc.get("/")
+            st_, j = gc.post_json("/posts", {"art": True, "title": f"Three weeks {tag}", "payload": weeks(61), "draft": w})
             post = (j or {}).get("post") if isinstance(j, dict) else None
             sk = db("select skribl_id from social_posts where public_id = ?", (post or "",))
             sk = sk[0][0] if sk else None
@@ -1111,12 +1111,12 @@ with sync_playwright() as p:
             fetched = (gus.ctx.request.get(BASE + f"/api/skribls/{sk}").json() or {}) if sk else {}
             # ON A CARD (his page's Posts, as the mock had it): the pill. ON ITS OWN PAGE: the line under the drawing.
             ctx, pg = browser_as(b, gus, "phone", "light")
-            pg.goto(BASE + "/social/@gus")
+            pg.goto(BASE + "/@gus")
             pg.wait_for_load_state("load")
             pg.wait_for_timeout(800)
             pill = pg.evaluate("(id) => { const e = document.querySelector('.post-card[data-post=\"' + id + '\"] .skribl-inline-play span');"
                                " return e ? e.textContent.trim() : null; }", post)
-            pg.goto(BASE + f"/social/p/{post}")
+            pg.goto(BASE + f"/p/{post}")
             pg.wait_for_load_state("load")
             pg.wait_for_timeout(1200)
             said = pg.evaluate("() => { const e = document.querySelector('.post-art .rl-drawn'); return e ? e.textContent.replace(/\\s+/g, ' ').trim() : null; }")
@@ -1189,7 +1189,7 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(600)
                 tiles[label] = pg.evaluate(TILE, tid)
                 close_ctx(ctx, pg)
-            want = {"href": "/social/studio", "words": "Studio", "label": "Your Studio", "nib": True, "studio": True}
+            want = {"href": "/studio", "words": "Studio", "label": "Your Studio", "nib": True, "studio": True}
             check("signed in at the site's address, the Pad's and Flip's menu has Studio where the Library was: to the"
                   " Studio, the Pad's nib, \"Your Studio\" aloud; in Skribl's own app and in a browser",
                   all(tiles.get(k) == want for k in ("app", "browser", "flip")), json.dumps(tiles)[:600])
@@ -1207,7 +1207,7 @@ with sync_playwright() as p:
                 pg.tap("#menuBtn")
                 pg.wait_for_timeout(500)
                 pg.tap("#postedItem")
-                pg.wait_for_url(lambda u: urllib.parse.urlsplit(u).path == "/social/studio", timeout=15000)
+                pg.wait_for_url(lambda u: urllib.parse.urlsplit(u).path == "/studio", timeout=15000)
                 walk["studio"] = True
                 pg.wait_for_timeout(500)
                 pg.tap("header.top a.top-back")
@@ -1242,11 +1242,11 @@ with sync_playwright() as p:
 
             hal = member(b, "hal", "Hal Moss")
             hc = hal.client()
-            hc.get("/social/")
-            st3, j3 = hc.post_json("/social/posts", {"art": True, "title": f"Three sittings {tag}", "payload": three(71)})
+            hc.get("/")
+            st3, j3 = hc.post_json("/posts", {"art": True, "title": f"Three sittings {tag}", "payload": three(71)})
             one = drawing(seed=72, n=20, step=400)
             one["takes"] = [{"at": T0 + 25 * DAY, "from": 0}]
-            st1, j1 = hc.post_json("/social/posts", {"art": True, "title": f"One sitting {tag}", "payload": one})
+            st1, j1 = hc.post_json("/posts", {"art": True, "title": f"One sitting {tag}", "payload": one})
             p3 = (j3 or {}).get("post") if isinstance(j3, dict) else None
             p1 = (j1 or {}).get("post") if isinstance(j1, dict) else None
             sk3 = (db("select skribl_id from social_posts where public_id = ?", (p3 or "",)) or [[None]])[0][0]
@@ -1276,11 +1276,11 @@ with sync_playwright() as p:
               return { open: fr.map(f => col(f * W)), inside: cuts.slice(1).map((f, k) => col((cuts[k] + f) / 2 * W)),
                        ground: bar.style.background }; }"""
             ctx, pg = browser_as(b, hal, "phone", "light")
-            pg.goto(BASE + f"/social/p/{p3}")
+            pg.goto(BASE + f"/p/{p3}")
             pg.wait_for_load_state("load")
             pg.wait_for_timeout(1200)
             on_post = pg.evaluate(STRIP, [".post-art .skribl-inline-scrub", fr])
-            pg.goto(BASE + f"/social/p/{p1}")
+            pg.goto(BASE + f"/p/{p1}")
             pg.wait_for_load_state("load")
             pg.wait_for_timeout(1200)
             on_one = pg.evaluate(STRIP, [".post-art .skribl-inline-scrub", [0.5]])
@@ -1680,7 +1680,7 @@ with sync_playwright() as p:
             rel = {}
             try:
                 studio(pg)
-                first = f'[data-studio-released] a.st-out[href="/social/p/{fa[-1]}"]'
+                first = f'[data-studio-released] a.st-out[href="/p/{fa[-1]}"]'
                 pg.evaluate("(s) => document.querySelector(s).scrollIntoView({ block: 'center' })", first)
                 pg.wait_for_timeout(300)
                 pg.tap(first)
@@ -1824,7 +1824,7 @@ with sync_playwright() as p:
                   json.dumps(kk))
             went = old.get("went") or ""
             check("Bring my drawings packs them and opens the Studio at the site's address with a token",
-                  went.startswith(BASE + "/social/studio?bring=") and len(went) > len(BASE + "/social/studio?bring=") + 20,
+                  went.startswith(BASE + "/studio?bring=") and len(went) > len(BASE + "/studio?bring=") + 20,
                   json.dumps({"went": went[:120]}))
             # SIGNED OUT THERE FIRST: the token waits in the Studio's own cookie through signing in.
             sctx = b.new_context(extra_http_headers={"X-Forwarded-For": jo.xff}, **PHONE)
@@ -1838,7 +1838,7 @@ with sync_playwright() as p:
                 sctx.add_cookies([dict({k: v for k, v in c.items() if k in ("name", "value", "path", "httpOnly", "sameSite",
                                                                             "secure", "expires")}, domain="localhost")
                                   for c in jo.ctx.cookies(BASE) if c["name"] != "social_bring"])
-                sp.goto(BASE + "/social/studio", wait_until="load")
+                sp.goto(BASE + "/studio", wait_until="load")
                 sp.wait_for_function("() => { const s = document.getElementById('studioBringSheet'); return s && !s.hidden; }", timeout=10000)
                 sp.wait_for_timeout(500)
                 ask.update(sp.evaluate("""() => { const s = document.getElementById('studioBringSheet');
@@ -1864,7 +1864,7 @@ with sync_playwright() as p:
                 sp.wait_for_timeout(800)
                 after["again"] = sp.evaluate("() => !!document.getElementById('studioBringSheet')")
                 # A MADE-UP ONE: said so, kindly.
-                sp.goto(BASE + "/social/studio?bring=made-up-" + tag, wait_until="load")
+                sp.goto(BASE + "/studio?bring=made-up-" + tag, wait_until="load")
                 sp.wait_for_timeout(800)
                 after["made up"] = sp.evaluate("() => { const t = document.querySelector('#studioBringTitle'); return t ? t.textContent : null; }")
                 after["made up at"] = sp.evaluate("() => location.pathname + location.search")
@@ -1876,10 +1876,10 @@ with sync_playwright() as p:
                   " (server-read); signed in, the Studio asks once over itself: \"From your old Skribl icon\", the drawing"
                   " whose key fit (\"Posted, link only\") and the draft (\"A draft\"), never the one whose key did not; its"
                   " address forgets the token, and the cookie goes",
-                  ask.get("signed out at") == "/social/signin" and ask.get("kept") == [["/social/studio", True]]
+                  ask.get("signed out at") == "/signin" and ask.get("kept") == [["/studio", True]]
                   and ask.get("title") == "From your old Skribl icon"
                   and ask.get("items") == [[f"Kept with its key {tag}", "Posted, link only"], [f"Kept on the phone {tag}", "A draft"]]
-                  and ask.get("pics") == 1 and ask.get("at") == "/social/studio" and ask.get("cookie after") == [],
+                  and ask.get("pics") == 1 and ask.get("at") == "/studio" and ask.get("cookie after") == [],
                   json.dumps(ask)[:600])
             owned = db("select user_id, delete_token_hash is null from skribl_posts where public_id = ?", (seeded.get("fits"),))
             kept = db("select user_id from skribl_posts where public_id = ?", (seeded.get("wrong"),))
@@ -1897,7 +1897,7 @@ with sync_playwright() as p:
             check("the same link again asks nothing and changes nothing; a made-up one says it ran out, kindly, and the"
                   " address forgets it",
                   after.get("again") is False and after.get("made up") == "That link from your old icon ran out"
-                  and after.get("made up at") == "/social/studio"
+                  and after.get("made up at") == "/studio"
                   and db("select user_id from skribl_posts where public_id = ?", (seeded.get("fits"),)) == [(jo_pid,)],
                   json.dumps({k: after.get(k) for k in ("again", "made up", "made up at")}))
             # PACKING ANSWERS NOWHERE ELSE: a browser at the old address, and anybody at the site's own.
@@ -1989,7 +1989,7 @@ with sync_playwright() as p:
                 const row = [...document.querySelectorAll('.menu-item-text')].find(e => /works/.test(e.textContent));
                 return { drawer: d && d.getAttribute('aria-label'), row: row ? row.firstChild.textContent : null,
                          out: o ? [o.textContent.trim(), o.getAttribute('href')] : null }; }""")
-            pg.goto(BASE + "/social/how")
+            pg.goto(BASE + "/how")
             pg.wait_for_load_state("load")
             how["blooby rows"] = pg.evaluate("""() => [...document.querySelectorAll('[data-how-editor]')].map(a =>
                 [a.getAttribute('data-how-editor'), (a.querySelector('.how-words b, .how-words strong, .how-words > span, .how-words') || a).textContent.trim().split('\\n')[0]])""")
@@ -1997,7 +1997,7 @@ with sync_playwright() as p:
                   " sheet, and its first screen ends with \"How Blooby works\", to Blooby's own; Blooby's names its rows"
                   " \"How the Pad works\" and \"How Flip works\"",
                   how.get("drawer") == "How the Pad works" and how.get("row") == "How the Pad works"
-                  and how.get("out") == ["How Blooby works", "/social/how"]
+                  and how.get("out") == ["How Blooby works", "/how"]
                   and [k for k, _ in how["blooby rows"]] == ["pad", "flip"]
                   and how["blooby rows"][0][1].startswith("How the Pad works") and how["blooby rows"][1][1].startswith("How Flip works"),
                   json.dumps(how, ensure_ascii=False))
@@ -2076,7 +2076,7 @@ with sync_playwright() as p:
                   pk.get("title") == f"Marlowe {tag}" and bool(re.fullmatch(r"Started (just now|\d+ min ago)", pk.get("line") or ""))
                   and pk.get("keep") == f"/skribl-pad?draft={P['d1']}" and pk.get("release") == f"/skribl-pad?draft={P['d1']}&release=1"
                   and pk.get("dots") == P["d1"] and pk.get("id") is True and pk.get("played") is True
-                  and pk.get("marks") == [[P["d1"], "On the easel"]] and pk.get("at") == "/social/studio",
+                  and pk.get("marks") == [[P["d1"], "On the easel"]] and pk.get("at") == "/studio",
                   json.dumps(pk)[:500])
             mv = seen.get("moves") or {}
             st18 = [m for m in (mv.get("stage") or []) if m.get("work")]
@@ -2634,7 +2634,7 @@ with sync_playwright() as p:
                                      " && !!document.querySelector('.open #postSheet, #postSheet.open')", arg=w21, timeout=20000)
                 rel21["takes"] = pg.evaluate("() => flipTakes.length")
                 pg.tap("#postSubmitBtn")
-                pg.wait_for_url(lambda u: urllib.parse.urlsplit(u).path.startswith("/social/p/"), timeout=30000)
+                pg.wait_for_url(lambda u: urllib.parse.urlsplit(u).path.startswith("/p/"), timeout=30000)
                 rel21["landed"] = urllib.parse.urlsplit(pg.url).path
             except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
                 rel21["stopped"] = str(exc).splitlines()[0][:160]
@@ -2647,7 +2647,7 @@ with sync_playwright() as p:
             pay21, line21s = (stored21[0] if stored21 else ("", ""))
             fetched21 = (ola.ctx.request.get(BASE + f"/api/skribls/{sk21}").json() or {}) if sk21 else {}
             ctx, pg = browser_as(b, ola, "phone", "light")
-            pg.goto(BASE + "/social/@ola")
+            pg.goto(BASE + "/@ola")
             pg.wait_for_load_state("load")
             pg.wait_for_timeout(800)
             pill21 = pg.evaluate("(id) => { const e = document.querySelector('.post-card[data-post=\"' + id + '\"] .skribl-inline-play span');"
@@ -2676,15 +2676,15 @@ with sync_playwright() as p:
             nia, omar, pia = member(b, "nia", "Nia Holt"), member(b, "omar", "Omar Vale"), member(b, "pia_full", "Pia Lund")
             small22 = thumb_of((255, 111, 145), (120, 90))
             nc = nia.client()
-            nc.get("/social/")
+            nc.get("/")
             kit_body = dict(drawing(seed=41), thumbnailSmall=small22)
-            st_k, j_k = nc.post_json("/social/posts", {"art": True, "title": f"Kind Kitten {tag22}", "payload": kit_body})
+            st_k, j_k = nc.post_json("/posts", {"art": True, "title": f"Kind Kitten {tag22}", "payload": kit_body})
             kit = j_k.get("post") if st_k == 200 and isinstance(j_k, dict) else None
-            st_f, j_f = nc.post_json("/social/posts", {"art": True, "title": f"Flip piece {tag22}",
+            st_f, j_f = nc.post_json("/posts", {"art": True, "title": f"Flip piece {tag22}",
                                                        "payload": drawing(seed=42, flip=True)})
             flip22 = j_f.get("post") if st_f == 200 and isinstance(j_f, dict) else None
             words22 = post_words(nia, f"Words and a doodle {tag22}", 43)
-            st_w, j_w = nc.post_json("/social/posts", {"words": f"Just words {tag22}"})
+            st_w, j_w = nc.post_json("/posts", {"words": f"Just words {tag22}"})
             only22 = j_w.get("post") if st_w == 200 and isinstance(j_w, dict) else None
             theirs22 = post_art(omar, f"Omar's art {tag22}", 44)
             back22 = post_words(nia, f"Her draw-back {tag22}", 45)
@@ -2695,8 +2695,8 @@ with sync_playwright() as p:
             sk = dict(db("select public_id, skribl_id from social_posts where public_id in (?, ?)", (kit, flip22)))
             # Omar's heart on the Kind Kitten (an art post takes no new words): it does not come with it.
             oc = omar.client()
-            oc.get(f"/social/p/{kit}")
-            st_like, _ = oc.post_json(f"/social/p/{kit}/like", {"liked": True})
+            oc.get(f"/p/{kit}")
+            st_like, _ = oc.post_json(f"/p/{kit}/like", {"liked": True})
             check("(setup) Nia's Kind Kitten (art, with its own small picture), a Flip of hers, a post of words with a"
                   " drawing, one of words alone, a draw-back of hers; Omar's art, and his heart on her Kind Kitten",
                   all([kit, flip22, words22, only22, theirs22, back22]) and st_like == 200,
@@ -2709,7 +2709,7 @@ with sync_playwright() as p:
 
             def menu_of(who, pid):
                 ctx, pg = browser_as(b, who, "phone", "light")
-                pg.goto(BASE + f"/social/p/{pid}")
+                pg.goto(BASE + f"/p/{pid}")
                 pg.wait_for_timeout(700)
                 pg.locator(".post-page .post-row [data-post-menu]").first.click()
                 pg.wait_for_timeout(800)
@@ -2744,7 +2744,7 @@ with sync_playwright() as p:
             ask = pg.evaluate(ASK22)
             # The feed's name as the site says it in its top bar (BloobToob on trial, else Flows).
             hp = pg.context.new_page()
-            hp.goto(BASE + "/social/")
+            hp.goto(BASE + "/")
             hp.wait_for_timeout(500)
             tv = hp.evaluate("() => { const t = document.querySelector('.top-tv'); return t ? t.getAttribute('aria-label') : null; }")
             hp.close()
@@ -2799,19 +2799,19 @@ with sync_playwright() as p:
                          " where p.handle_key = 'omar'") == [(0,)],
                   str(db("select count(*) from social_posts where public_id = ?", (kit,))))
 
-            st_fl, j_fl = nc.post_json(f"/social/p/{flip22}/studio", {})
+            st_fl, j_fl = nc.post_json(f"/p/{flip22}/studio", {})
             fd = db("select kind, payload_json from skribl_drafts where title = ?", (f"Flip piece {tag22}",))
             check("a Flip goes back as a Flip: a draft that opens in Flip, its three pages",
                   st_fl == 200 and isinstance(j_fl, dict) and j_fl.get("ok") and len(fd) == 1 and fd[0][0] == "flip"
                   and len(json.loads(fd[0][1]).get("frames", [])) == 3, f"{st_fl} {j_fl} {[f[0] for f in fd]}")
 
-            nc.get("/social/")
-            st_th, _ = nc.post_json(f"/social/p/{theirs22}/studio", {})
-            st_db, _ = nc.post_json(f"/social/p/{back22}/studio", {})
-            st_ow, _ = nc.post_json(f"/social/p/{only22}/studio", {})
+            nc.get("/")
+            st_th, _ = nc.post_json(f"/p/{theirs22}/studio", {})
+            st_db, _ = nc.post_json(f"/p/{back22}/studio", {})
+            st_ow, _ = nc.post_json(f"/p/{only22}/studio", {})
             stale = Client(cookies=nia.ctx.cookies(BASE), xff=nia.xff)
             stale.token = "stale"
-            st_st, _ = stale.post_json(f"/social/p/{words22}/studio", {})
+            st_st, _ = stale.post_json(f"/p/{words22}/studio", {})
             check("never anybody else's (404), never your draw-back (404), never words alone (404), never without the"
                   " page's token (403): each post stays, and no draft is made",
                   (st_th, st_db, st_ow, st_st) == (404, 404, 404, 403)
@@ -2823,8 +2823,8 @@ with sync_playwright() as p:
 
             # A STUDIO WITH NO ROOM: the drafts' own words, and the post stays.
             pc = pia.client()
-            pc.get("/social/")
-            st_p, j_p = pc.post_json("/social/posts", {"art": True, "title": f"Pia's piece {tag22}", "payload": drawing(seed=46)})
+            pc.get("/")
+            st_p, j_p = pc.post_json("/posts", {"art": True, "title": f"Pia's piece {tag22}", "payload": drawing(seed=46)})
             pias = j_p.get("post") if st_p == 200 and isinstance(j_p, dict) else None
             # Every draft of hers counted (somebody of this section's own, so no other section's drafts are hers).
             pid22 = db("select public_id from social_people where handle_key = 'pia_full'")[0][0]

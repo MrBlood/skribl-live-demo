@@ -141,7 +141,7 @@ except urllib.error.HTTPError as e:
     check("the feed listing needs no token", False, str(e.code))
 
 print("\nCSRF — the token is stable across requests")
-with opener.open(BASE + "/", timeout=15) as r:
+with opener.open(BASE + "/skribl-pad", timeout=15) as r:
     r.read()
 again = next((c.value for c in jar if c.name == COOKIE), None)
 check("the same token is reused rather than rotated per request",

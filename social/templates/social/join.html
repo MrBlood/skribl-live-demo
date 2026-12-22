@@ -1,4 +1,4 @@
-{#  JOIN, from an invite link (phase 1, piece 2): /social/join#<code>. The
+{#  JOIN, from an invite link (phase 1, piece 2): /join#<code>. The
     code is after the #, which a browser never sends to a server, so no log
     on the way holds it: passkey.js reads it, asks the server whether it
     still works (the form fades in, or the kind "doesn't work anymore" card
@@ -68,7 +68,7 @@
       <nav class="legal-foot" aria-label="The rules"><a href="{{ url_for('social.terms') }}">Terms</a><a href="{{ url_for('social.privacy') }}">Privacy</a><a href="{{ url_for('social.rules') }}">Community rules</a></nav>
     </div>
     {#- NO LINK AT ALL (the owner's yes to the four small fixes, Dec 11): somebody
-        who opens /social/join with nothing after the # never had a link, so
+        who opens /join with nothing after the # never had a link, so
         "doesn't work anymore" was untrue. The truth, kindly, in the invites'
         own words (a friend can send one, since the owner's A, three each). #}
     <div class="link-none" data-link-none hidden>

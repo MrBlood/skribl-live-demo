@@ -11,7 +11,7 @@
                         handed back in compose mode, or ONE OF YOUR OLDER
                         DRAWINGS (the composer's Yours: {"skribl": its id}),
                         whose hearts and comments come with it (JSON).
-    /feed               the next page of the feed, for Load more, or the
+    /home/more          the next page of the feed, for Load more, or the
                         first of Following or Everyone, for the pill (JSON).
     /p/<id>             a post's own page: its drawing plays by itself (sound
                         off, never under Reduce Motion; posts.js), the
@@ -1779,7 +1779,7 @@ def register(bp, skribl_blueprint="skribl"):
         return jsonify({"ok": True, "post": row.public_id,
                         "go": url_for("social.post_page", public_id=row.public_id)})
 
-    @bp.get("/feed")
+    @bp.get("/home/more")          # /feed until Dec 21: at the top that is Skribl's own page (addresses.RENAMED)
     @_rests(json_answer=True)
     def feed_more():
         """The next page of the feed, as its cards (Load more), or the first

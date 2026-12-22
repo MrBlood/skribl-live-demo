@@ -346,7 +346,7 @@ with sync_playwright() as p:
     pg = ctx.new_page()
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     box = pg.locator("#canvas").bounding_box()
     pg.mouse.move(box["x"] + 80, box["y"] + 120)
     pg.mouse.down()

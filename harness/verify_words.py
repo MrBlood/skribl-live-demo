@@ -83,7 +83,7 @@ def page(b, path, view=DESK, signed=False):
         def as_signed(route):
             r = route.fetch()
             route.fulfill(response=r, body=r.text().replace("signedIn: false", "signedIn: true", 1))
-        pg.route(re.compile(r"/(flip)?(\?.*)?$"), as_signed)
+        pg.route(re.compile(r"/(skribl-pad|flip)(\?.*)?$"), as_signed)
     browsing.goto(pg, BASE, path)
     pg.wait_for_timeout(1200)
     return pg
@@ -95,7 +95,7 @@ def has(text, *want, without=()):
 
 with sync_playwright() as p:
     b = p.chromium.launch()
-    pad = page(b, "/")
+    pad = page(b, "/skribl-pad")
     flip = page(b, "/flip")
     T = {"Pad": pad.evaluate(TIPS), "Flip": flip.evaluate(TIPS)}
     P, F = T["Pad"], T["Flip"]
@@ -156,7 +156,7 @@ with sync_playwright() as p:
     steps = pad.evaluate(ANSWER, "drafts")
     check("Ask, signed out: a draft is saved on this browser",
           any("Tap Save. It stays on this browser." in s["text"] for s in steps), str(steps))
-    sp = page(b, "/", signed=True)
+    sp = page(b, "/skribl-pad", signed=True)
     signed_steps = sp.evaluate(ANSWER, "drafts")
     check("Ask, signed in: a draft is kept in the account, in any browser you sign in to",
           any("kept in your account" in s["text"] for s in signed_steps)
@@ -183,7 +183,7 @@ with sync_playwright() as p:
           bool(cards["Pad"] and cards["Pad"]["shape"]) and cards["Pad"]["shape"]["t"] == "Shape", str(cards["Pad"]))
     # The book from a fresh page: How it works opens on Ask's home, where New
     # here? is (an answer left open above would hide it).
-    bk = page(b, "/")
+    bk = page(b, "/skribl-pad")
     bk.evaluate("() => openHelpDrawer()")
     bk.wait_for_timeout(700)
     bk.click("#askTour")
@@ -223,7 +223,7 @@ with sync_playwright() as p:
     # A take ended for real (a stroke, then Done): what the toast says, what
     # the canvas's pill says, and what a press on the finished drawing says.
     tk = b.new_page(**DESK)
-    browsing.goto(tk, BASE, "/")
+    browsing.goto(tk, BASE, "/skribl-pad")
     tk.wait_for_timeout(900)
     tk.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
     bx = tk.locator("#canvas").bounding_box()
@@ -253,7 +253,7 @@ with sync_playwright() as p:
           pressed == "Saved. Tap Keep drawing to add more, or New Skribl to start over", repr(pressed))
 
     print("\nDRAW ALONG'S LAST WORDS, in a phone's pill")
-    for ed, path, want in (("Pad", "/", "Tap Play"), ("Flip", "/flip", "Tap Duplicate")):
+    for ed, path, want in (("Pad", "/skribl-pad", "Tap Play"), ("Flip", "/flip", "Tap Duplicate")):
         q = page(b, path, PHONE)
         end = None
         try:
@@ -284,7 +284,7 @@ import skribl  # noqa: E402
 _a = Flask(__name__)
 _a.config["SECRET_KEY"] = "harness-words"
 _a.register_blueprint(skribl.create_blueprint(session=False, current_user_id=lambda: "u-1", csrf=False))
-_html = _a.test_client().get("/skribl-pad").get_data(as_text=True)   # the Pad, without the demo's "/"
+_html = _a.test_client().get("/skribl-pad").get_data(as_text=True)   # the Pad, without the demo's "/skribl-pad"
 _tip = re.search(r'help-pill">Photo &amp; music</span><div class="help-desc">(.*?)</div>', _html, re.S)
 _tip = re.sub(r"<[^>]+>", "", _tip.group(1)) if _tip else ""
 check("Signed in, Photo & music says they leave this browser only when you Save to your account or Post",

@@ -1,0 +1,390 @@
+#!/usr/bin/env python3
+"""A DEPLOY, REHEARSED: the version before this one running, somebody signed in
+with pages open, this tree started in its place on the same address and
+database, then the version before put back (first for Dec 21, Blooby at the top
+of blooby.app: the owner, "Double check everything, then a more macro check").
+
+A suite asks whether this tree is right. It cannot ask what happens to a person
+who is IN THE MIDDLE of something as it goes live, whose browser holds the last
+version's pages, its service workers and its cookies, nor whether the last
+version can be put back over what this one did. This does, through gunicorn and
+both migration chains as Render runs them, in a real browser:
+
+  1. BEFORE (a git ref, origin/main unless told): the first person joins with a
+     passkey, writes, turns nudges on (a stand-in push service), opens the Pad
+     as the Home Screen app does; and leaves pages open: a post half made in
+     Make with a drawing from the real Pad, a post's page, Home, Settings.
+  2. THIS TREE in its place: what those pages do still works (post it, load
+     more, like, a comment with a drawing over a megabyte, a link, sign out);
+     the Home Screen's address, the nudges, both service workers, a nudge from
+     before; the passkey signs in again; with `locked`, a stranger meets the
+     splash everywhere.
+  3. PUT BACK: the version before opens again at every address, in the same
+     browser, never round and round, with what was made meanwhile.
+  4. THIS TREE again, and nothing wrong in its log.
+
+    python3 harness/tools/rehearse.py [locked] [--before origin/main]
+
+About three minutes. Not a suite: run it for a change to where things live, or
+to what a browser keeps (an address, a cookie's path, a service worker, the
+manifest), and before a deploy worth being careful about. The addresses it asks
+the version before for are the ones from before Dec 21 (/social/...), which this
+one still answers. Not here: a real phone, a real push service, PostgreSQL.
+"""
+import argparse
+import base64
+import json
+import os
+import re
+import secrets
+import signal
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+ap.add_argument("mode", nargs="?", choices=["open", "locked"], default="open")
+ap.add_argument("--before", default="origin/main", help="the version to start from (a git ref)")
+ARGS = ap.parse_args()
+LOCKED = ARGS.mode == "locked"
+# Fixed, and below the range a browser takes its own ports from, so a port given back is there to take again.
+PORT = 5611 if LOCKED else 5610
+BASE, RENDER = f"http://localhost:{PORT}", f"http://127.0.0.1:{PORT}"
+TMP = Path(tempfile.mkdtemp(prefix="rehearse-"))
+DB = TMP / "site.db"
+FIRST = "first-" + secrets.token_urlsafe(18)
+ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY=secrets.token_hex(24), SKRIBL_CSRF_PROTECT="1",
+           SKRIBL_SOCIAL_FIRST_INVITE=FIRST, SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000",
+           SKRIBL_RATE_MAX_ATTEMPTS="100000", SKRIBL_ALLOW_SQLITE="1", SKRIBL_SOCIAL_HOME_HOSTS="localhost",
+           SKRIBL_SOCIAL_MOVED_HOSTS="127.0.0.1", SKRIBL_SOCIAL_HOSTS="localhost,127.0.0.1", WEB_CONCURRENCY="1",
+           PATH=os.path.dirname(sys.executable) + os.pathsep + os.environ["PATH"])
+ENV.pop("BLOOBY_LOCK", None)
+if not LOCKED:
+    ENV["BLOOBY_LOCK"] = "0"
+results, server, page_errors = [], [None], []
+
+
+def check(name, ok, detail=""):
+    results.append((bool(ok), name))
+    print(f"  [{'PASS' if ok else 'FAIL'}] {name}" + (f"  — {str(detail)[:400]}" if detail != "" else ""), flush=True)
+
+
+def stop():
+    if server[0] is None:
+        return
+    server[0].terminate()
+    try:
+        server[0].wait(20)
+    except subprocess.TimeoutExpired:
+        pass
+    try:                                       # its workers too: one still warming its files holds the port
+        os.killpg(server[0].pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    server[0].wait(5)
+    server[0] = None
+
+
+def serve(tree, **extra):
+    """TREE as Render starts it, over the one database; its log's path."""
+    stop()
+    env = dict(ENV, **extra)
+    subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], cwd=tree, env=env, check=True, capture_output=True)
+    log = TMP / f"{'before' if tree == BEFORE else 'this'}-{int(time.time())}.log"
+    server[0] = subprocess.Popen([sys.executable, "-m", "gunicorn", "app:app", "-b", f"127.0.0.1:{PORT}"], cwd=tree, env=env,
+                                 stdout=open(log, "w"), stderr=subprocess.STDOUT, start_new_session=True)
+    for _ in range(240):
+        try:
+            with urllib.request.urlopen(BASE + "/healthz", timeout=2) as r:
+                if r.status == 200:
+                    return log
+        except OSError:
+            time.sleep(0.25)
+    raise SystemExit("no server:\n" + log.read_text()[-1200:])
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **kw):
+        return None
+
+
+_plain = urllib.request.build_opener(_NoRedirect(), urllib.request.ProxyHandler({}))
+
+
+def ask(url, cookie=None):
+    req = urllib.request.Request(url, headers={"Accept": "text/html", **({"Cookie": cookie} if cookie else {})})
+    try:
+        with _plain.open(req, timeout=30) as r:
+            return r.status, r.headers.get("Location"), r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        return e.code, e.headers.get("Location"), e.read().decode("utf-8", "replace")
+
+
+def follow(url, cookie=None):
+    """(status, the addresses on the way, the page), or that it never ends."""
+    way = [url]
+    for _ in range(8):
+        status, to, text = ask(way[-1], cookie)
+        if status not in (301, 302, 303, 307, 308):
+            return status, way, text
+        way.append(urllib.parse.urljoin(way[-1], to))
+    return "ROUND AND ROUND", way, ""
+
+
+def db(sql):
+    con = sqlite3.connect(DB, timeout=10)
+    try:
+        return con.execute(sql).fetchall()
+    finally:
+        con.close()
+
+
+def b64(raw):
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
+
+
+# A browser's push service, stood in for (Chromium here reaches none): kept in the page's storage as a browser keeps one.
+KEYS = [b64(ec.generate_private_key(ec.SECP256R1()).public_key().public_bytes(
+    serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)), b64(secrets.token_bytes(16))]
+PUSH = """(() => { const KEPT = 'rehearse.push'; if (!window.PushManager) return;
+  const it = () => ({ endpoint: 'https://web.push.apple.com/rehearsal', expirationTime: null, options: {},
+    toJSON() { return { endpoint: this.endpoint, keys: { p256dh: %s, auth: %s } }; }, unsubscribe() { return Promise.resolve(true); } });
+  PushManager.prototype.subscribe = function () { try { localStorage.setItem(KEPT, '1'); } catch (e) {} return Promise.resolve(it()); };
+  PushManager.prototype.getSubscription = function () { let k = null; try { k = localStorage.getItem(KEPT); } catch (e) {}
+    return Promise.resolve(k ? it() : null); }; })();""" % tuple(json.dumps(k) for k in KEYS)
+APP = "Object.defineProperty(navigator, 'standalone', { get: () => true });"
+WRITE = """async (words) => { const tok = document.querySelector('meta[name="social-csrf"]').content;
+  const r = await fetch('/social/posts', { method: 'POST', credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': tok }, body: JSON.stringify({ words }) });
+  return ((await r.json().catch(() => ({}))).post) || null; }"""
+BIG = """async (id) => { const tok = document.querySelector('meta[name="social-csrf"]').content;
+  const pts = Array.from({ length: 14000 }, (_, i) => ({ x: 300 + (i % 400) + 0.123456, y: 300 + Math.sin(i / 30) * 60,
+    color: '#7c5cff', size: 8.123456, t: i * 8, start: i % 700 === 0 }));
+  const body = JSON.stringify({ words: 'With a big drawing', payload: { version: 2, schemaVersion: 2, playbackMode: 'replay',
+    canvasSize: { cssWidth: 816, cssHeight: 612 }, frames: [{ strokes: pts, strokeGroups: Array(20).fill(700) }] } });
+  const r = await fetch('/social/p/' + id + '/comments', { method: 'POST', credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': tok }, body });
+  return [r.status, body.length]; }"""
+WORKERS = """async () => (await navigator.serviceWorker.getRegistrations()).map(r => new URL(r.scope).pathname).sort()"""
+
+
+def join(pg):
+    """The first person, with a passkey, on the version before."""
+    cdp = pg.context.new_cdp_session(pg)
+    cdp.send("WebAuthn.enable")
+    cdp.send("WebAuthn.addVirtualAuthenticator", {"options": {
+        "protocol": "ctap2", "transport": "internal", "hasResidentKey": True, "hasUserVerification": True,
+        "isUserVerified": True, "automaticPresenceSimulation": True}})
+    pg.goto(BASE + "/social/join#" + FIRST)
+    pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
+                         timeout=15000)
+    pg.fill("#joinName", "The Owner")
+    pg.fill("#joinHandle", "owner")
+    pg.check("#joinAge")
+    with pg.expect_navigation(timeout=20000):
+        pg.click("form[data-passkey] button[type=submit]")
+
+
+def draw_in_make(pg):
+    """A line drawn in the real Pad over Make, handed back to the post."""
+    pg.locator("[data-make]:visible").first.click()
+    pg.wait_for_timeout(700)
+    pg.click("#composeSheet [data-compose-open=pad]")
+    fr = None
+    for _ in range(60):
+        fr = next((f for f in pg.frames if "skribl-pad" in (f.url or "") and "compose=1" in f.url), None)
+        if fr:
+            try:
+                fr.wait_for_function("() => !!(window.__skriblBoot && window.__skriblBoot.pad)", timeout=1000)
+                break
+            except Exception:        # noqa: BLE001 -- not yet
+                pass
+        pg.wait_for_timeout(200)
+    fr.evaluate("() => { if (window.SkriblHints) window.SkriblHints.hide(); setTool('pen'); }")
+    box = fr.locator("#canvas").bounding_box()
+    pg.mouse.move(box["x"] + 120, box["y"] + 150)
+    pg.mouse.down()
+    for i in range(40):
+        pg.mouse.move(box["x"] + 120 + i * 5, box["y"] + 150 + (i % 9) * 9)
+    pg.mouse.up()
+    pg.wait_for_timeout(500)
+    if fr.evaluate("() => typeof recording !== 'undefined' && !!recording"):
+        fr.click("#recordBtn")
+        pg.wait_for_timeout(400)
+    fr.click("#postBtn")
+    pg.wait_for_timeout(700)
+    fr.evaluate("() => { const b = document.querySelector('#postAs:not([hidden]) button[data-as=post]'); if (b && !b.classList.contains('on')) b.click(); }")
+    fr.click("#postSubmitBtn")
+    pg.wait_for_timeout(1500)
+    pg.fill("#composeSheet [data-compose-words]", "Drawn before the change, posted after it")
+
+
+def cookies(ctx):
+    return "; ".join(f"{c['name']}={c['value']}" for c in ctx.cookies(BASE))
+
+
+def rehearse(p):
+    print(f"\nBEFORE — {ARGS.before}")
+    serve(BEFORE, BLOOBY_LOCK="0")
+    b = p.chromium.launch(channel="chromium")       # its own headless: the shell grants no notifications
+    ctx = b.new_context(viewport={"width": 1280, "height": 860})
+    ctx.grant_permissions(["notifications"], origin=BASE)
+    ctx.add_init_script(PUSH)
+    pg = ctx.new_page()
+    join(pg)
+    pg.goto(BASE + "/social/")
+    ids = [pg.evaluate(WRITE, f"Word number {i}") for i in range(34)]
+    if LOCKED:
+        serve(BEFORE)
+    pg.goto(BASE + "/social/activity")
+    pg.wait_for_timeout(900)
+    pg.click("[data-push-on]")
+    pg.wait_for_function("() => document.querySelector('[data-push-ask]').hidden", timeout=10000)
+    app = ctx.new_page()
+    app.add_init_script(APP)
+    for _ in range(2):
+        app.goto(BASE + "/skribl-pad")
+        app.wait_for_timeout(1200)
+    print("  posts:", len([i for i in ids if i]), " service workers behind:", app.evaluate(WORKERS))
+    making = ctx.new_page()
+    making.goto(BASE + "/social/?show=everyone")
+    making.wait_for_timeout(700)
+    draw_in_make(making)              # before the others open: a page behind another draws no frames, and stands still
+    post, home, settings = (ctx.new_page() for _ in range(3))
+    post.goto(BASE + f"/social/p/{ids[3]}")
+    home.goto(BASE + "/social/?show=everyone")
+    settings.goto(BASE + "/social/you")
+    settings.wait_for_timeout(700)
+    for q in (making, post, home, settings):
+        q.on("pageerror", lambda e: page_errors.append(str(e)))
+
+    print("\nTHIS TREE, in its place")
+    serve(ROOT)
+    making.bring_to_front()
+    making.click("[data-compose-post]")
+    try:
+        making.wait_for_url(re.compile(r"/p/[\w-]+"), timeout=15000)
+    except Exception:        # noqa: BLE001 -- the row says where it is
+        pass
+    making.wait_for_timeout(600)
+    words, drawing = db("select words, skribl_id from social_posts order by id desc limit 1")[0]
+    check("a post drawn and written on a page open since before goes, its drawing with it, and opens",
+          "/p/" in making.url and words.startswith("Drawn before") and drawing, making.url)
+    cards = "() => document.querySelectorAll('[data-feed] .post-card').length"
+    home.bring_to_front()
+    n0 = home.evaluate(cards)
+    home.evaluate("() => { const b = [...document.querySelectorAll('button, a')].find(e => /^Load more/.test(e.textContent.trim()) && e.getClientRects().length);"
+                  " if (b) b.click(); else scrollTo(0, 1e6); }")
+    home.wait_for_timeout(2500)
+    check("Home left open brings its next page", home.evaluate(cards) > n0, f"{n0} -> {home.evaluate(cards)}")
+    home.evaluate("() => document.querySelector('[data-like]').click()")
+    home.wait_for_timeout(1200)
+    check("...and a like tapped there is kept", db("select count(*) from social_likes")[0][0] >= 1)
+    sent = post.evaluate(BIG, ids[3])
+    check("a comment with a drawing over a megabyte, from a post's page left open, arrives whole",
+          sent[0] == 200 and sent[1] > 1e6 and db("select count(*) from social_comments where words = 'With a big drawing'")[0][0] == 1, sent)
+    post.evaluate("() => document.querySelector('nav.nav a[href$=\"/explore\"]').click()")
+    post.wait_for_timeout(1200)
+    check("a link on a page left open opens", post.url == BASE + "/explore", post.url)
+    status, way, text = follow(BASE + "/", cookies(ctx))
+    check("the front door: Home, still signed in", status == 200 and "data-make" in text, way)
+    seen = ctx.new_page()
+    seen.goto(BASE + "/social/")
+    seen.wait_for_timeout(1000)
+    check("the app already on a Home Screen (it opens /social/) opens on Home", seen.url == BASE + "/" and seen.locator("[data-make]").count(), seen.url)
+    seen.goto(BASE + "/activity")
+    seen.wait_for_timeout(1500)
+    on = seen.evaluate("""async () => { const r = await navigator.serviceWorker.getRegistration('/social/');
+      return [!!r, document.querySelector('[data-push-ask]').hidden]; }""")
+    check("nudges turned on before are still on, and Activity does not ask again",
+          on == [True, True] and db("select count(*) from social_push_subscriptions")[0][0] == 1, on)
+    here = [w for w in ctx.service_workers if w.url.endswith("/social/sw.js")]
+    new = next((w for w in here if w.evaluate("() => typeof can === 'function'")), None)
+    check("the site's worker on the device is this tree's by itself, from a page opened since", bool(new), len(here))
+    if new:
+        new.evaluate("() => { self.__o = []; self.clients.openWindow = u => { self.__o.push(u); return Promise.resolve(null); };"
+                     " WindowClient.prototype.focus = function () { return Promise.resolve(this); }; }")
+        seen.goto(BASE + "/explore")
+        seen.wait_for_timeout(800)
+        opened = new.evaluate("""async (u) => { const e = new Event('notificationclick'); let held; e.notification = { close() {}, data: { url: u } };
+          e.waitUntil = p => { held = p; }; self.dispatchEvent(e); await held; return self.__o; }""", BASE + f"/social/p/{ids[1]}#c-x")
+        seen.wait_for_timeout(2500)
+        at = [q.url for q in ctx.pages if f"/p/{ids[1]}" in q.url]
+        check("a nudge from before, tapped now, opens what it was about in a window already there",
+              at == [BASE + f"/p/{ids[1]}#c-x"] and not opened, f"{at} opened {opened}")
+    for path in ("/skribl-pad", "/", "/skribl-pad"):
+        app.goto(BASE + path)
+        app.wait_for_timeout(1500)
+    app.goto(BASE + "/studio")
+    app.wait_for_timeout(600)
+    kept = app.evaluate("""async () => { const out = []; for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys())
+      if (!/\\/static\\//.test(r.url)) out.push(new URL(r.url).pathname); return out; }""")
+    behind = [app.evaluate(WORKERS), app.evaluate("() => !!navigator.serviceWorker.controller")]
+    check("Skribl's worker keeps no copy of Home, and stands behind Skribl's pages alone", "/" not in kept and "/social/" not in kept
+          and behind == [["/flip", "/library", "/skribl-pad", "/social/"], False], f"{kept} {behind}")
+    settings.evaluate("() => { const f = document.querySelector('form[action$=\"/signout\"]'); f.requestSubmit(); }")
+    settings.wait_for_timeout(1800)
+    status, way, text = follow(BASE + "/you", cookies(ctx))
+    check("signing out from Settings left open signs out", "signin" in way[-1] or "Coming soon." in text, way)
+    pg.goto(BASE + "/social/signin")
+    pg.wait_for_function("() => document.readyState === 'complete'")
+    with pg.expect_navigation(timeout=20000):
+        pg.click('button[data-passkey="signin"]')
+    pg.wait_for_load_state("load")
+    check("the passkey from before signs in, from a bookmark of the old sign-in page",
+          pg.url == BASE + "/" and pg.locator("[data-make]").count(), pg.url)
+    asked = ("/", "/social/", "/studio", "/social/studio", "/@owner", "/social/@owner", f"/p/{ids[2]}", "/bloobtoob", "/skribl-pad", "/no-such")
+    if LOCKED:
+        rows = {u: follow(BASE + u) for u in asked}
+        check("LOCKED: a stranger meets the splash at every address, old and new, and nothing of anybody's",
+              all(r[0] == 200 and "Coming soon." in r[2] and "Word number" not in r[2] and len(r[1]) == 1 for r in rows.values()),
+              {u: r[0] for u, r in rows.items()})
+        check("LOCKED: the Render address sends everyone to the site's, the same page",
+              all(ask(RENDER + u)[:2] == (302, BASE + u) for u in asked))
+    else:
+        check("the Render address's top and Pad go to the site's", all(ask(RENDER + u)[:2] == (302, BASE + u) for u in ("/", "/skribl-pad")))
+
+    print(f"\nPUT BACK — {ARGS.before} again")
+    pg.goto(BASE + "/studio")
+    serve(BEFORE)
+    for u in ("/", "/social/", "/social/studio", "/social/explore"):
+        status, way, _ = follow(BASE + u, cookies(ctx))
+        check(f"put back, {u} opens, never round and round", status == 200 and len(way) <= 2, f"{status} {way[1:]}")
+    back = ctx.new_page()
+    back.goto(BASE + "/")
+    back.wait_for_timeout(700)
+    check("...in the same browser too, still signed in", back.locator("[data-make]").count() > 0, back.url)
+    check("...with what was posted meanwhile", db("select count(*) from social_posts where words like 'Drawn before%'")[0][0] == 1)
+
+    print("\nTHIS TREE again")
+    serve(ROOT)
+    back.goto(BASE + "/social/@owner")
+    check("an old address lands", back.url == BASE + "/@owner", back.url)
+    check("no page broke on the way", not page_errors, page_errors[:3])
+    wrong = [ln.strip() for f in TMP.glob("this-*.log") for ln in open(f) if "Traceback" in ln or '" 500 ' in ln]
+    check("nothing went wrong in this tree's log", not wrong, wrong[:3])
+    b.close()
+
+
+BEFORE = TMP / "before"
+subprocess.run(["git", "worktree", "add", "-q", "--detach", str(BEFORE), ARGS.before], cwd=ROOT, check=True)
+try:
+    with sync_playwright() as play:
+        rehearse(play)
+finally:
+    stop()
+    subprocess.run(["git", "worktree", "remove", "--force", str(BEFORE)], cwd=ROOT)
+bad = [n for ok, n in results if not ok]
+print(f"\n{len(results) - len(bad)}/{len(results)} passed" + ("  FAILURES: " + "; ".join(bad) if bad else ""))
+sys.exit(1 if bad else 0)

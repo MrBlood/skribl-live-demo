@@ -58,7 +58,7 @@ PAD_ROWS = """() => ({
 
 SURFACES = [
     # name, path, the row that must not wrap, the registry on window
-    ("Pad",  "/",     ".toolbar",     "SkriblPadTools"),
+    ("Pad",  "/skribl-pad",     ".toolbar",     "SkriblPadTools"),
     ("Flip", "/flip", ".flip-tools",  "SkriblFlipTools"),
 ]
 
@@ -541,7 +541,7 @@ with sync_playwright() as p:
     # on Pad alone would have let the copy drift straight back.
     print("\nSHAPES [Pad] — the same picker, the same rule, a second copy")
     pad = browser.new_page(viewport={"width": 1200, "height": 950})
-    browsing.goto(pad, BASE, "/")
+    browsing.goto(pad, BASE, "/skribl-pad")
     phidden = lambda: pad.evaluate("() => document.getElementById('shapePop').hidden")
     prows = lambda: pad.evaluate(PAD_ROWS)
     pad.click("#shapeToolBtn")
@@ -577,7 +577,7 @@ with sync_playwright() as p:
     # forget it too. appearance:none is what .slider sets and what the UA does
     # not, so it distinguishes a styled control from a painted one.
     print("\nTHEME — every range input is ours, not the browser's")
-    for _name, _path in (("Pad", "/"), ("Flip", "/flip")):
+    for _name, _path in (("Pad", "/skribl-pad"), ("Flip", "/flip")):
         tp = browser.new_page(viewport={"width": 1200, "height": 950})
         tp.goto(BASE + _path, wait_until="load")
         tp.wait_for_timeout(900)
@@ -631,7 +631,7 @@ with sync_playwright() as p:
     # Asserted against the REGISTRY, which is where a tool is declared, so a
     # tool added without a help entry fails here rather than shipping mute.
     print("\nHELP — no tool ships without an explanation")
-    for _name, _path, _reg in (("Pad", "/", "SkriblPadTools"),
+    for _name, _path, _reg in (("Pad", "/skribl-pad", "SkriblPadTools"),
                                ("Flip", "/flip", "SkriblFlipTools")):
         hp = browser.new_page(viewport={"width": 1200, "height": 950})
         hp.goto(BASE + _path, wait_until="load")

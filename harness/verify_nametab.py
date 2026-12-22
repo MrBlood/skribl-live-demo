@@ -41,7 +41,7 @@ results = []
 check = make_check(results)
 
 
-SURFACES = [("Pad", "/"), ("Flip", "/flip")]
+SURFACES = [("Pad", "/skribl-pad"), ("Flip", "/flip")]
 filenames = {}   # per-surface slug for the same input, to prove they agree
 
 
@@ -87,7 +87,7 @@ def run(page, label, path):
 
     # Open the overflow menu, click the name row, and confirm it drops the drawer
     # — the real path a user takes now that there is no persistent tab.
-    menu_btn = "#menuBtn" if path == "/" else "#moreBtn"
+    menu_btn = "#menuBtn" if path == "/skribl-pad" else "#moreBtn"
     page.click(menu_btn)
     page.wait_for_timeout(200)
     page.click("#openCloudDraftItem")   # the name lives in Your drafts (after v323)
@@ -105,7 +105,7 @@ def run(page, label, path):
     check(f"[{label}] the menu row's sub-label reflects the typed name", sub == "Midnight Transmission", repr(sub))
 
     # It reaches the serialized payload (the property the filename/title read).
-    fn_key = "serializeSkribl" if path == "/" else "serializeFlip"
+    fn_key = "serializeSkribl" if path == "/skribl-pad" else "serializeFlip"
     title = page.evaluate(f"""() => {{
         try {{ return (typeof {fn_key} === 'function') ? ({fn_key}() || {{}}).title : '__nofn__'; }}
         catch (e) {{ return '__threw__'; }}
@@ -114,7 +114,7 @@ def run(page, label, path):
         check(f"[{label}] serialize carries the title (serializer not callable here)", True,
               "serializer not global on this build — get() path asserted instead")
     else:
-        check(f"[{label}] serialize{'' if path=='/' else 'Flip'}() carries the typed title",
+        check(f"[{label}] serialize{'' if path=='/skribl-pad' else 'Flip'}() carries the typed title",
               title == "Midnight Transmission", repr(title))
 
     # Save draft names it: clicking Save draft opens the SAME drawer with its
@@ -122,7 +122,7 @@ def run(page, label, path):
     # assert the routing, not the download, so no file dialog is triggered.
     page.click("#nameDone")          # close the rename drawer first
     page.wait_for_timeout(150)
-    save_item = "#saveDraftItem" if path == "/" else "#miSave"
+    save_item = "#saveDraftItem" if path == "/skribl-pad" else "#miSave"
     page.click(menu_btn)
     page.wait_for_timeout(200)
     page.click("#openCloudDraftItem")   # Save as a file lives in Your drafts (after v323)

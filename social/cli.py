@@ -34,7 +34,7 @@ import click
 from flask import current_app
 from flask.cli import AppGroup
 
-group = AppGroup("social", help="The site at /social: invite links, and the ways of finding its people.")
+group = AppGroup("social", help="The site: invite links, and the ways of finding its people.")
 
 
 def _print_link(path, base):

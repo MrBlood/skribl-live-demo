@@ -382,7 +382,7 @@ def member(b, handle, name, **kw):
     """Somebody who joined through an invite (the first through the first
     invite code), signed in, in a browser of their own."""
     p = Person(b, **kw)
-    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    link = (BASE + "/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
     pg = p.pg
     pg.goto(link)
     pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
@@ -413,19 +413,19 @@ def admin(b):
 def make_post(who, words, seed=0):
     """A post as Home's composer sends one: its public id, or None."""
     c = who.client()
-    c.get("/social/")
-    st, j = c.post_json("/social/posts", {"words": words, "payload": drawing(seed=seed)})
+    c.get("/")
+    st, j = c.post_json("/posts", {"words": words, "payload": drawing(seed=seed)})
     return j.get("post") if st == 200 and isinstance(j, dict) else None
 
 
 def say(who, post, words, answer_to=None):
     """A comment (or an answer) as the box sends one: (status, answer)."""
     c = who.client()
-    c.get(f"/social/p/{post}")
+    c.get(f"/p/{post}")
     body = {"words": words}
     if answer_to:
         body["answer_to"] = answer_to
-    return c.post_json(f"/social/p/{post}/comments", body)
+    return c.post_json(f"/p/{post}/comments", body)
 
 
 def said(who, post, words, answer_to=None):
@@ -474,8 +474,8 @@ def pid_of(handle):
 
 def follow(a, b, on=True):
     c = a.client()
-    c.get(f"/social/@{b.handle}")
-    return c.post_json(f"/social/@{b.handle}/follow", {"following": on})[0]
+    c.get(f"/@{b.handle}")
+    return c.post_json(f"/@{b.handle}/follow", {"following": on})[0]
 
 
 def friends(a, b):
@@ -485,19 +485,19 @@ def friends(a, b):
 
 def block(a, b, on=True):
     c = a.client()
-    c.get(f"/social/@{b.handle}")
-    return c.post_json(f"/social/@{b.handle}/{'block' if on else 'unblock'}", {})[0]
+    c.get(f"/@{b.handle}")
+    return c.post_json(f"/@{b.handle}/{'block' if on else 'unblock'}", {})[0]
 
 
 def send(who, to, payload, **extra):
     """A letter as the composer sends one: (status, answer)."""
     c = who.client()
-    c.get("/social/")
+    c.get("/")
     payload = dict(payload, thumbnail=payload.get("thumbnail") or red_png())   # the picture it rests on, as the Pad sends
     body = dict({"payload": payload}, **extra)
     if to is not None:
         body["to"] = to
-    return c.post_json("/social/letters", body)
+    return c.post_json("/letters", body)
 
 
 def sent(who, to, payload=None, seed=0):
@@ -509,14 +509,14 @@ def sent(who, to, payload=None, seed=0):
 
 def write_back(who, lid, payload, **extra):
     c = who.client()
-    c.get("/social/")
-    return c.post_json("/social/letters", dict({"payload": payload, "written_on": lid}, **extra))
+    c.get("/")
+    return c.post_json("/letters", dict({"payload": payload, "written_on": lid}, **extra))
 
 
 def act(who, lid, what):
     c = who.client()
-    c.get("/social/")
-    return c.post_json(f"/social/letters/{lid}/{what}", {})
+    c.get("/")
+    return c.post_json(f"/letters/{lid}/{what}", {})
 
 
 def letter(lid):
@@ -630,7 +630,7 @@ with sync_playwright() as p:
             db_write("update social_people set taken_down_at = '2026-01-01 00:00:00' where id = ?", (pid,))
             down = (send(ana, "theo", drawing(seed=10))[0], send(theo, "ana", drawing(seed=11))[0])
             db_write("update social_people set taken_down_at = null where id = ?", (pid,))
-            st_out, _ = Client().post_json("/social/letters", {"to": "theo", "payload": drawing()}, token=False)
+            st_out, _ = Client().post_json("/letters", {"to": "theo", "payload": drawing()}, token=False)
             check("somebody taken down neither writes nor is written to; signed out is refused",
                   down == (403, 403) and st_out in (401, 403), f"{down} {st_out}")
         except Exception as exc:  # noqa: BLE001
@@ -645,7 +645,7 @@ with sync_playwright() as p:
             check("a letter is a row of its own, from her to him, never a post, landing on the two of you",
                   st == 200 and row is not None and row["sender"] == pid_of("ana")[0] and row["recipient"] == pid_of("theo")[0]
                   and not db("select id from social_posts where skribl_id = ?", (row["sid"],))
-                  and urllib.parse.urlsplit(j.get("go") or "").path == "/social/letters/@theo",
+                  and urllib.parse.urlsplit(j.get("go") or "").path == "/letters/@theo",
                   f"{st} {j} {row}")
             check("its drawing is Skribl's, with the site's own visibility, \"letter\", titled \"A letter\", her"
                   " strokes as she drew them", d is not None and d["visibility"] == "letter" and d["title"] == "A letter"
@@ -698,9 +698,9 @@ with sync_playwright() as p:
     if part(4, "never listed"):
         try:
             c = ana.client()
-            c.get("/social/")
+            c.get("/")
             ana_pid = pid_of("ana")[1]
-            st_p, jp = c.post_json("/social/posts", {"words": "A public one", "payload": drawing(seed=40)})
+            st_p, jp = c.post_json("/posts", {"words": "A public one", "payload": drawing(seed=40)})
             post = jp.get("post") if isinstance(jp, dict) else None
             seen = {}
             for who in (ana, theo, cyd):
@@ -708,9 +708,9 @@ with sync_playwright() as p:
                 for path in ("/api/skribls?limit=50", "/api/skribls?limit=50&sort=hot",
                              "/api/skribls?limit=50&q=" + urllib.parse.quote("A letter"),
                              "/api/skribls?limit=50&user_id=" + urllib.parse.quote(ana_pid), "/gallery",
-                             "/social/", "/social/explore", "/social/explore?sort=hot", "/social/explore?show=following",
-                             "/social/search?q=" + urllib.parse.quote("letter"), "/social/@ana", "/social/@ana/gallery",
-                             f"/social/p/{post}", "/social/make/yours?tab=drawings", "/social/activity"):
+                             "/", "/explore", "/explore?sort=hot", "/explore?show=following",
+                             "/search?q=" + urllib.parse.quote("letter"), "/@ana", "/@ana/gallery",
+                             f"/p/{post}", "/make/yours?tab=drawings", "/activity"):
                     st, text = cl._req("GET", path)
                     seen[f"{who.handle} {path}"] = (st, S1 in text)
             leaks = [k for k, (st, there) in seen.items() if there]
@@ -729,8 +729,8 @@ with sync_playwright() as p:
             got["patch public"] = in_browser(ana, "PATCH", f"/api/skribls/{S1}", {"visibility": "public"})
             got["patch unlisted"] = in_browser(ana, "PATCH", f"/api/skribls/{S1}", {"visibility": "unlisted"})
             c = ana.client()
-            c.get("/social/@ana/gallery")
-            got["eye"] = c.post_json(f"/social/b/{S1}/gallery", {"gallery": True})[0]
+            c.get("/@ana/gallery")
+            got["eye"] = c.post_json(f"/b/{S1}/gallery", {"gallery": True})[0]
             check("its sender can't make a letter's drawing anything else: Skribl's PATCH (public, unlisted) and the"
                   " site's eye are refused, and it is still a letter",
                   got["patch public"] == 400 and got["patch unlisted"] == 400 and got["eye"] in (403, 404)
@@ -752,10 +752,10 @@ with sync_playwright() as p:
             long = drawing(n=200, seed=60)                 # 6 seconds at her pace: squeezed
             L6 = sent(ana, "theo", long)
             c = theo.client()
-            st, j = c.get_json(f"/social/letters/{L6}/write-back")
-            others = {"ana (sender)": ana.client().get_json(f"/social/letters/{L6}/write-back")[0],
-                      "cyd": cyd.client().get_json(f"/social/letters/{L6}/write-back")[0],
-                      "nobody": Client().get_json(f"/social/letters/{L6}/write-back")[0]}
+            st, j = c.get_json(f"/letters/{L6}/write-back")
+            others = {"ana (sender)": ana.client().get_json(f"/letters/{L6}/write-back")[0],
+                      "cyd": cyd.client().get_json(f"/letters/{L6}/write-back")[0],
+                      "nobody": Client().get_json(f"/letters/{L6}/write-back")[0]}
             check("the way in hands its recipient the letter as Skribl stores it, and her first name; nobody else,"
                   " its sender included", st == 200 and isinstance(j, dict) and j.get("first") == "Ana"
                   and xy(j["payload"]["frames"][0]["strokes"]) == xy(long["frames"][0]["strokes"])
@@ -804,7 +804,7 @@ with sync_playwright() as p:
     if part(7, "opened by a POST"):
         try:
             L7 = sent(ana, "theo", seed=70)
-            for path in (f"/social/letters/{L7}/open", f"/social/letters/@ana", f"/social/letters/{L7}/write-back"):
+            for path in (f"/letters/{L7}/open", f"/letters/@ana", f"/letters/{L7}/write-back"):
                 theo.client()._req("GET", path)
             after_get = letter(L7)["opened"]
             by_sender = act(ana, L7, "open")[0]
@@ -857,8 +857,8 @@ with sync_playwright() as p:
 
             def report(who, lid):
                 c = who.client()
-                c.get("/social/")
-                return c.post_json("/social/report", {"kind": "letter", "target": lid, "reason": "abuse"})[0]
+                c.get("/")
+                return c.post_json("/report", {"kind": "letter", "target": lid, "reason": "abuse"})[0]
 
             tries = {"ana (sender)": report(ana, L10), "cyd": report(cyd, L10)}
             before = reads(juno, s10)
@@ -868,9 +868,9 @@ with sync_playwright() as p:
                   tries == {"ana (sender)": 404, "cyd": 404} and st == 202 and shut(before) and after == OPEN,
                   f"{tries} {st} {before} {after}")
             c = juno.client()
-            st_q, page = c.get("/social/reports")
+            st_q, page = c.get("/reports")
             card = L10 in page and f"/s/{s10}/poster" in page
-            st_d = c.post_form("/social/reports/down", {"kind": "letter", "target": L10})
+            st_d = c.post_form("/reports/down", {"kind": "letter", "target": L10})
             r = letter(L10)
             check("in the queue, its picture; taken down, it is withheld and gone from his side; she still has hers",
                   st_q == 200 and card and st_d == 303 and r["down"] is not None
@@ -888,8 +888,8 @@ with sync_playwright() as p:
             got = [sent(eve, "ana", seed=110), sent(ana, "eve", seed=111)]
             sids = [letter(x)["sid"] for x in got if x]
             c = eve.client()
-            c.get("/social/you/delete")
-            st = c.post_form("/social/you/delete", {"confirm": "eve"})
+            c.get("/you/delete")
+            st = c.post_form("/you/delete", {"confirm": "eve"})
             check("deleting an account takes every letter it sent or received, with their drawings",
                   st in (200, 303) and len(sids) == 2 and all(letter(x) is None for x in got)
                   and all(drawing_of(s) is None for s in sids), f"{st} {sids}")
@@ -938,7 +938,7 @@ with sync_playwright() as p:
     if part(13, "writing one in the Pad"):
         try:
             ctx, pg = browser_as(b, ana)
-            pg.goto(BASE + "/social/@theo")
+            pg.goto(BASE + "/@theo")
             ready(pg)
             pg.evaluate("() => SocialLetters.write({ to: 'theo', first: 'Theo' })")
             fe, fr = pad_of(pg)
@@ -977,7 +977,7 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
             # A SEND THAT DOES NOT GO keeps the drawing.
             ctx, pg = browser_as(b, ana)
-            pg.goto(BASE + "/social/@theo")
+            pg.goto(BASE + "/@theo")
             ready(pg)
             pg.evaluate("() => SocialLetters.write({ to: 'theo', first: 'Theo' })")
             fe, fr = pad_of(pg)
@@ -1006,7 +1006,7 @@ with sync_playwright() as p:
             friends(ana, theo)
             L14 = sent(ana, "theo", drawing(n=60, seed=140))
             ctx, pg = browser_as(b, theo)
-            pg.goto(BASE + "/social/@ana")
+            pg.goto(BASE + "/@ana")
             ready(pg)
             pg.evaluate("(id) => SocialLetters.writeBack({ id, first: 'Ana' })", L14)
             fe, fr = pad_of(pg)
@@ -1033,7 +1033,7 @@ with sync_playwright() as p:
                   and xy(pts[:60]) == xy(drawing(n=60, seed=140)["frames"][0]["strokes"]), f"{got and got[0][:2]} {len(pts)}")
             # The pill on fresh paper: over the drawing, it goes at the first stroke.
             ctx, pg = browser_as(b, ana, screen="desk")
-            pg.goto(BASE + "/social/@theo")
+            pg.goto(BASE + "/@theo")
             ready(pg)
             pg.evaluate("() => SocialLetters.write({ to: 'theo', first: 'Theo' })")
             fe, fr = pad_of(pg)
@@ -1053,14 +1053,14 @@ with sync_playwright() as p:
         try:
             friends(ana, theo)
             ctx, pg = browser_as(b, theo)
-            pg.goto(BASE + "/social/@ana")
+            pg.goto(BASE + "/@ana")
             ready(pg)
             shot(pg, "profile-phone-light")
             row = pg.evaluate("""() => [...document.querySelectorAll('.prof-acts > *')].map(e => e.matches('[data-lt-write]')
               ? ['write', e.textContent.trim(), Math.round(e.getBoundingClientRect().height)] : [e.className.split(' ')[1] || e.className])""")
             close_ctx(ctx, pg)
             seen = {}
-            for who, at in ((dee, "/social/@ana"), (ana, "/social/@ana"), (cyd, "/social/@dee")):
+            for who, at in ((dee, "/@ana"), (ana, "/@ana"), (cyd, "/@dee")):
                 ctx, pg = browser_as(b, who)
                 pg.goto(BASE + at)
                 ready(pg)
@@ -1075,7 +1075,7 @@ with sync_playwright() as p:
                 act(theo, lid, "open")
             L15 = sent(ana, "theo", drawing(n=50, seed=150))
             ctx, pg = browser_as(b, theo)
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             ready(pg)
             shot(pg, "home-phone-light")
             top = pg.evaluate("""() => { const e = document.querySelector('.top-letters'), bell = document.querySelector('.top-bell');
@@ -1092,7 +1092,7 @@ with sync_playwright() as p:
               const m = p.getScreenCTM();
               return { sel, size: Math.round(r.width * 100) / 100,
                        line: Math.round(parseFloat(getComputedStyle(p).strokeWidth) * Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) * 100) / 100 }; })""")
-            pg.goto(BASE + "/social/letters")
+            pg.goto(BASE + "/letters")
             ready(pg)
             shot(pg, "letters-phone-light")
             rows_ = pg.evaluate("""() => [...document.querySelectorAll('.lt-row')].map(r => ({ say: r.querySelector('.act-say').textContent.trim(),
@@ -1110,10 +1110,10 @@ with sync_playwright() as p:
             check("Letters: a new letter's row is sealed (the envelope, not its picture), its dot, \"Ana drew you a letter\","
                   " \"It draws itself when you open it\", opening the two of you at it; \"Only the two of you ever see a letter.\"",
                   new and new[0]["sealed"] and new[0]["say"] == "Ana drew you a letter"
-                  and new[0]["peek"] == "It draws itself when you open it" and new[0]["href"] == f"/social/letters/@ana#l-{L15}"
+                  and new[0]["peek"] == "It draws itself when you open it" and new[0]["href"] == f"/letters/@ana#l-{L15}"
                   and only == "Only the two of you ever see a letter.", json.dumps(rows_[:3]))
             ctx, pg = browser_as(b, theo, screen="desk")
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             ready(pg)
             shot(pg, "home-desk-light")
             rail = pg.evaluate("""() => { const t = [...document.querySelectorAll('.nav .tab')].filter(e => e.getClientRects().length).map(e => e.textContent.trim());
@@ -1124,7 +1124,7 @@ with sync_playwright() as p:
                   ai >= 0 and rail["tabs"][ai + 1:ai + 2] == ["Letters"] and rail["dot"], json.dumps(rail))
             # The two of you: it draws itself, and is opened as it plays.
             ctx, pg = browser_as(b, theo)
-            pg.goto(BASE + "/social/letters/@ana")
+            pg.goto(BASE + "/letters/@ana")
             ready(pg)
             pg.wait_for_function("(id) => { const b = document.querySelector('#l-' + id + ' [data-skribl-inline]'); return b && b.classList.contains('is-playing'); }",
                                  arg=L15, timeout=15000)
@@ -1140,7 +1140,7 @@ with sync_playwright() as p:
             pg.click(f"#l-{L15} [data-lt-write-back]")
             pg.wait_for_function("() => !!SocialLetters.writing() && SocialLetters.isOpen()", timeout=20000)
             wb = pg.evaluate("() => SocialLetters.writing()")
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             ready(pg)
             dot_after = pg.evaluate("() => !!document.querySelector('.top-letters .act-dot')")
             close_ctx(ctx, pg)
@@ -1152,7 +1152,7 @@ with sync_playwright() as p:
             st, j = write_back(theo, L15, drawing(n=20, seed=151))
             LB = j.get("letter") if isinstance(j, dict) else None
             ctx, pg = browser_as(b, ana)
-            pg.goto(BASE + "/social/letters/@theo")
+            pg.goto(BASE + "/letters/@theo")
             ready(pg)
             pg.wait_for_timeout(4000)
             shot(pg, "two-of-you-phone-light")
@@ -1165,7 +1165,7 @@ with sync_playwright() as p:
                   and any(re.match(r"(Play|Pause) Theo’s letter($|,)", lb or "") for _, lb in (own_label or [])),
                   f"{lt_label!r}; {own_label!r}")
             hands = pg.evaluate("(id) => (document.querySelector('#l-' + id + ' .lt-hands') || {}).textContent", LB)
-            pg.goto(BASE + "/social/letters")
+            pg.goto(BASE + "/letters")
             ready(pg)
             ids = pg.evaluate("() => [...document.querySelectorAll('.lt-row')].map(r => new URL(r.href).hash.slice(3))")
             close_ctx(ctx, pg)
@@ -1176,7 +1176,7 @@ with sync_playwright() as p:
             # The ⋯: Take back (yours, not opened) and Report (one that came to you).
             LT = sent(ana, "theo", seed=152)
             ctx, pg = browser_as(b, ana)
-            pg.goto(BASE + "/social/letters/@theo")
+            pg.goto(BASE + "/letters/@theo")
             ready(pg)
             pg.click(f"#l-{LT} [data-lt-more]")
             pg.wait_for_timeout(500)
@@ -1195,7 +1195,7 @@ with sync_playwright() as p:
             LR = sent(ana, "theo", seed=153)
             act(theo, LR, "open")
             ctx, pg = browser_as(b, theo)
-            pg.goto(BASE + "/social/letters/@ana")
+            pg.goto(BASE + "/letters/@ana")
             ready(pg)
             pg.click(f"#l-{LR} [data-lt-more]")
             pg.wait_for_timeout(500)
@@ -1223,13 +1223,13 @@ with sync_playwright() as p:
             fay = someone(b, "fay", "Fay Lund")
             follow(ana, fay)                 # Ana follows Fay; Fay does not follow back
             ctx, pg = browser_as(b, ana)
-            pg.goto(BASE + "/social/letters/write")
+            pg.goto(BASE + "/letters/write")
             ready(pg)
             people = pg.evaluate("() => [...document.querySelectorAll('[data-lt-write]')].map(b => b.getAttribute('data-handle'))")
             close_ctx(ctx, pg)
             block(cyd, theo)
             ctx, pg = browser_as(b, cyd)
-            st_b = status(pg, "/social/letters/@theo")
+            st_b = status(pg, "/letters/@theo")
             close_ctx(ctx, pg)
             block(cyd, theo, on=False)
             check("Write's list is the people who follow each other with you (not one who follows you, nor one you"
@@ -1254,7 +1254,7 @@ with sync_playwright() as p:
             got = [sent(rex, "pia", drawing(n=12, seed=160 + k)) for k in range(55)]
             got += [sent(sol, "pia", drawing(n=12, seed=260 + k)) for k in range(46)]
             ctx, pg = browser_as(b, pia)
-            pg.goto(BASE + "/social/letters")
+            pg.goto(BASE + "/letters")
             ready(pg)
             ROWS16 = """() => { const rows = document.querySelectorAll('[data-lt-list] .lt-row'), more = document.querySelector('[data-lt-side] [data-lt-next]');
               const r = more ? more.getBoundingClientRect() : null;
@@ -1280,7 +1280,7 @@ with sync_playwright() as p:
                   and after["rows"] == 101 and not after["more"] and said,
                   f"sent {sum(1 for x in got if x)}; before {before}; after {after}; times said {said}")
             ctx, pg = browser_as(b, pia)
-            pg.goto(BASE + "/social/letters/@rex")
+            pg.goto(BASE + "/letters/@rex")
             ready(pg)
             pg.wait_for_timeout(900)
             SHEETS16 = """() => { const s = [...document.querySelectorAll('[data-lt-list] .lt-sheet')], more = document.querySelector('[data-letters-with] [data-lt-next]');
@@ -1369,14 +1369,14 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(250)
 
             ctx, pg = browser_as(b, uma, "desk", "light")
-            pg.goto(BASE + "/social/letters")
+            pg.goto(BASE + "/letters")
             ready(pg)
             board = pg.evaluate(LOOK17)
             check("A DESK 1200px WIDE AND UP, LETTERS: the list in its column (340 to 440px), its head Letters (the page's"
                   " one heading), Write and the one line, the foot's copy put away; beside it one quiet line, \"Pick a"
                   " letter to open it here.\", nothing lit and nothing opened by itself",
                   board["side"] and 340 <= board["listW"] <= 440 and board["h1"] == ["Letters"]
-                  and board["headWrite"] == "/social/letters/write" and board["headOnly"] and not board["footOnly"]
+                  and board["headWrite"] == "/letters/write" and board["headOnly"] and not board["footOnly"]
                   and board["none"] == "Pick a letter to open it here." and board["noneHit"] and board["lit"] == []
                   and letter(from_vik)["opened"] is None, json.dumps(board))
             # Painted: the quiet line's ink on the page as painted.
@@ -1385,7 +1385,7 @@ with sync_playwright() as p:
             nb = pg.evaluate("() => { const r = document.querySelector('.lt-pane-none p').getBoundingClientRect(); return [r.left, r.top, r.height]; }")
             ground = shot.getpixel((int(nb[0]) - 10, int(nb[1] + nb[2] / 2)))
             quiet = ratio(rgb_of(ink), ground)
-            pg.goto(BASE + "/social/letters/@vik")
+            pg.goto(BASE + "/letters/@vik")
             ready(pg)
             side_in(pg)
             playing = pg.evaluate(LOOK17)
@@ -1405,7 +1405,7 @@ with sync_playwright() as p:
                   " and @handle, to Vik's page",
                   playing["side"] and playing["sideTag"] == "NAV" and playing["h1"] == ["Letters with Vik Novak"]
                   and not playing["pageHead"] and playing["lit"] == [from_vik]
-                  and playing["who"] == {"href": "/social/@vik", "name": "Vik Novak", "handle": "@vik", "face": True},
+                  and playing["who"] == {"href": "/@vik", "name": "Vik Novak", "handle": "@vik", "face": True},
                   json.dumps(playing))
             check("while Vik's new letter draws itself beside it, its row says \"Watching now\" and is no longer new; resting,"
                   " the row says nothing more; the letter is opened, by the page's POST as it plays",
@@ -1426,9 +1426,9 @@ with sync_playwright() as p:
                   f"lit {lit_on} name {name_on} quiet {quiet}")
             # Another of theirs, and another person: the row the address names lights, from a page of its own
             # (a load) and from a tap beside it (the same page, the address's end changed).
-            pg.goto(BASE + "/social/letters")
+            pg.goto(BASE + "/letters")
             ready(pg)
-            pg.goto(BASE + f"/social/letters/@vik#l-{to_vik}")
+            pg.goto(BASE + f"/letters/@vik#l-{to_vik}")
             ready(pg)
             side_in(pg)
             named = pg.evaluate(LOOK17)["lit"]
@@ -1436,7 +1436,7 @@ with sync_playwright() as p:
             pg.wait_for_timeout(400)
             tapped = pg.evaluate(LOOK17)["lit"]
             pg.click(f'[data-lt-side] .lt-row[data-letter-row="{from_wes}"]')
-            pg.wait_for_url(re.compile(r".*/social/letters/@wes"), timeout=15000)
+            pg.wait_for_url(re.compile(r".*/letters/@wes"), timeout=15000)
             ready(pg)
             side_in(pg)
             wes_lit = pg.evaluate(LOOK17)
@@ -1444,10 +1444,10 @@ with sync_playwright() as p:
                   " on Vik's newest row lights it instead; a tap on Wes's row opens the two of you with Wes beside the"
                   " list, Wes's row lit and Vik's not",
                   named == [to_vik] and tapped == [from_vik] and wes_lit["lit"] == [from_wes] and wes_lit["who"]
-                  and wes_lit["who"]["href"] == "/social/@wes", f"{named} {tapped} {wes_lit['lit']} {wes_lit['who']}")
+                  and wes_lit["who"]["href"] == "/@wes", f"{named} {tapped} {wes_lit['lit']} {wes_lit['who']}")
             # The list stays where it is while the letters scroll.
             pg.set_viewport_size({"width": 1280, "height": 620})
-            pg.goto(BASE + "/social/letters/@vik")
+            pg.goto(BASE + "/letters/@vik")
             ready(pg)
             side_in(pg)
             pg.evaluate("() => window.scrollTo(0, 500)")
@@ -1458,7 +1458,7 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
             # Dark.
             ctx, pg = browser_as(b, uma, "desk", "dark")
-            pg.goto(BASE + "/social/letters/@vik")
+            pg.goto(BASE + "/letters/@vik")
             ready(pg)
             side_in(pg)
             shot = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
@@ -1469,7 +1469,7 @@ with sync_playwright() as p:
             tint = shot.getpixel(tuple(int(v) for v in geo["row"]))
             page = shot.getpixel(tuple(int(v) for v in geo["page"]))
             d_lit, d_name = ratio(tint, page), ratio(rgb_of(geo["ink"]), tint)
-            pg.goto(BASE + "/social/letters")
+            pg.goto(BASE + "/letters")
             ready(pg)
             ink = pg.evaluate("() => getComputedStyle(document.querySelector('.lt-pane-none p')).color")
             shot = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
@@ -1482,10 +1482,10 @@ with sync_playwright() as p:
             # Narrower than 1200px: two pages, as they were; a desk has Write at the list's head.
             ctx, pg = browser_as(b, uma, "desk", "light")
             pg.set_viewport_size({"width": 1199, "height": 860})
-            pg.goto(BASE + "/social/letters")
+            pg.goto(BASE + "/letters")
             ready(pg)
             narrow_list = pg.evaluate(LOOK17)
-            pg.goto(BASE + "/social/letters/@vik")
+            pg.goto(BASE + "/letters/@vik")
             ready(pg)
             pg.wait_for_timeout(800)
             narrow_with = pg.evaluate(LOOK17)
@@ -1496,15 +1496,15 @@ with sync_playwright() as p:
                   " it), and Write at the list's head, which a desk had nowhere",
                   narrow_list["side"] and narrow_list["listW"] <= 640 and narrow_list["none"] is None
                   and not narrow_list["headOnly"] and narrow_list["footOnly"]
-                  and narrow_list["headWrite"] == "/social/letters/write"
+                  and narrow_list["headWrite"] == "/letters/write"
                   and not narrow_with["side"] and narrow_with["pageHead"] and narrow_with["who"] is None
                   and narrow_rows == 0, json.dumps([narrow_list, narrow_with, narrow_rows]))
             # A phone: as it was.
             ctx, pg = browser_as(b, uma, "phone", "light")
-            pg.goto(BASE + "/social/letters")
+            pg.goto(BASE + "/letters")
             ready(pg)
             ph_list = pg.evaluate(LOOK17)
-            pg.goto(BASE + "/social/letters/@vik")
+            pg.goto(BASE + "/letters/@vik")
             ready(pg)
             pg.wait_for_timeout(800)
             ph_with = pg.evaluate(LOOK17)
@@ -1529,7 +1529,7 @@ with sync_playwright() as p:
                 for k in range(46):
                     sent(sol, "pia", drawing(n=12, seed=260 + k))
             ctx, pg = browser_as(b, pia, "desk", "light")
-            pg.goto(BASE + "/social/letters/@rex")
+            pg.goto(BASE + "/letters/@rex")
             ready(pg)
             side_in(pg)
             COUNT17 = "() => [document.querySelectorAll('[data-lt-side] .lt-row').length, document.querySelectorAll('[data-letters-with] .lt-sheet').length]"

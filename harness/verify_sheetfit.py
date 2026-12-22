@@ -168,7 +168,7 @@ try:
             pg = b.new_page(viewport={"width": vw, "height": vh})
             errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
-            browsing.goto(pg, BASE, "/")
+            browsing.goto(pg, BASE, "/skribl-pad")
             author(pg)
 
             for trigger, sheet_id, label in (("#postBtn", "postSheet", "post composer"),
@@ -214,7 +214,7 @@ try:
 
         print("\nSHEET FIT — the composer fits a window it should fit")
         pg = b.new_page(viewport={"width": 1280, "height": 800})
-        browsing.goto(pg, BASE, "/")
+        browsing.goto(pg, BASE, "/skribl-pad")
         author(pg)
         pg.click("#postBtn")
         pg.wait_for_timeout(700)
@@ -263,7 +263,7 @@ try:
         for label, opts, room in (("a phone (402x874)", dict(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True), "16px"),
                                   ("a short desk (1280x700)", dict(viewport={"width": 1280, "height": 700}), "10px")):
             pg = b.new_page(**opts)
-            browsing.goto(pg, BASE, "/")
+            browsing.goto(pg, BASE, "/skribl-pad")
             author(pg)
             pg.click("#postBtn"); pg.wait_for_timeout(700)
             pg.click("#postWrapMode button[data-mode=paper]"); pg.wait_for_timeout(900)
@@ -321,7 +321,7 @@ try:
             ctx = b.new_context(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True,
                                 reduced_motion="reduce" if reduce else "no-preference")
             pg = ctx.new_page()
-            browsing.goto(pg, BASE, "/")
+            browsing.goto(pg, BASE, "/skribl-pad")
             author(pg)
             pg.click("#postBtn"); pg.wait_for_timeout(700)
             pg.click("#postWrapMode button[data-mode=paper]"); pg.wait_for_timeout(900)
@@ -383,7 +383,7 @@ try:
             how = "Reduce Motion: " if reduce else ""
             ctx = b.new_context(viewport={"width": 1280, "height": 700}, reduced_motion="reduce" if reduce else "no-preference")
             pg = ctx.new_page()
-            browsing.goto(pg, BASE, "/")
+            browsing.goto(pg, BASE, "/skribl-pad")
             author(pg)
             pg.click("#postBtn"); pg.wait_for_timeout(700)
             pg.click("#postWrapMode button[data-mode=paper]"); pg.wait_for_timeout(900)
@@ -437,7 +437,7 @@ try:
             pg = b.new_page(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True)
             if _app:
                 pg.add_init_script("document.addEventListener('DOMContentLoaded', () => document.documentElement.setAttribute('data-skribl-app', ''))")
-            browsing.goto(pg, BASE, "/")
+            browsing.goto(pg, BASE, "/skribl-pad")
             author(pg)
             pg.click("#postBtn"); pg.wait_for_timeout(700)
             # Read at the sheet's top and at its end: Post is pinned to the sheet's foot on its band (POST STAYS ON THE

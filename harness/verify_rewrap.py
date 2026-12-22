@@ -159,7 +159,7 @@ with sync_playwright() as p:
         print("\nTHE PAD: Wrap it again, on the standalone Skribl")
         ctx = b.new_context(**PHONE)
         pg = ctx.new_page()
-        goto(pg, BASE, "/")
+        goto(pg, BASE, "/skribl-pad")
         pg.evaluate("(d) => loadSkribl(d)", CAT)
         pg.wait_for_timeout(1000)
         pid = post_from(pg, "Wrapped again")
@@ -331,18 +331,18 @@ with sync_playwright() as p:
                 return out.stdout.strip().splitlines()[-1]
 
             def site_post(page, words, payload):
-                page.goto(site + "/social/")
+                page.goto(site + "/")
                 page.wait_for_timeout(600)
                 tok = page.evaluate("() => document.querySelector('meta[name=social-csrf]').content")
-                return page.evaluate("""([w, d, t]) => fetch('/social/posts', { method: 'POST', credentials: 'same-origin',
+                return page.evaluate("""([w, d, t]) => fetch('/posts', { method: 'POST', credentials: 'same-origin',
                   headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': t },
                   body: JSON.stringify({ words: w, payload: d }) }).then(r => r.json())""", [words, payload, tok])
 
-            ana_ctx, ana = member("ana", "Ana Reyes", site + "/social/join#" + first, "10.70.0.7")
+            ana_ctx, ana = member("ana", "Ana Reyes", site + "/join#" + first, "10.70.0.7")
             mo_ctx, mo = member("modiaz", "Mo Diaz", invite(), "10.70.0.8")
             site_post(ana, "Window cat", CAT)
             site_post(mo, "Mo's cat", CAT)
-            ana.goto(site + "/social/")
+            ana.goto(site + "/")
             ana.wait_for_timeout(1200)
             cards = ana.evaluate("""() => [...document.querySelectorAll('article.post-card[data-post]')].map(a => ({
               first: a.getAttribute('data-first'), edit: a.getAttribute('data-edit'), skribl: a.getAttribute('data-skribl'),
@@ -360,10 +360,10 @@ with sync_playwright() as p:
             mine_rows = menu_for("Ana")
             ana.keyboard.press("Escape")
             ana.wait_for_timeout(400)
-            ana.goto(site + "/social/")
+            ana.goto(site + "/")
             ana.wait_for_timeout(1000)
             their_rows = menu_for("Mo")
-            ana.goto(site + "/social/")
+            ana.goto(site + "/")
             ana.wait_for_timeout(1000)
             back, newest, pay, stopped_at = "", None, {}, ""
             try:
@@ -400,7 +400,7 @@ with sync_playwright() as p:
                   mine and mine["edit"] and mine_rows and mine_rows[0] == "Edit post" and "Wrap it again" not in mine_rows
                   and "Edit post" not in their_rows and "Wrap it again" not in their_rows and theirs and not theirs["edit"]
                   and isinstance(pay.get("wrap"), dict) and isinstance(pay["wrap"].get("at"), int)
-                  and back.rstrip("/").endswith("/social/p/" + mine["post"]),
+                  and back.rstrip("/").endswith("/p/" + mine["post"]),
                   {"mine": mine, "theirs": theirs, "my rows": mine_rows[:3], "their rows": their_rows[:3],
                    "wrap": pay.get("wrap"), "newest": newest, "back": back, "stopped": stopped_at})
             ana_ctx.close()

@@ -83,7 +83,7 @@ check("the caption column is declared from MAX_CAPTION_CHARS",
       _cols.caption.type.length == MAX_CAPTION_CHARS,
       f"column {_cols.caption.type.length}, constant {MAX_CAPTION_CHARS}")
 
-for path, label in (("/", "Pad"), ("/flip", "Flip")):
+for path, label in (("/skribl-pad", "Pad"), ("/flip", "Flip")):
     html = get_text(path)
     lengths = [int(v) for v in re.findall(r'maxlength="(\d+)"', html)]
     # Every length in these pages belongs to a title, a caption, or the zoom

@@ -28,7 +28,7 @@
  * to this device now and says what its push service answered.
  *
  * TURNING ON: the browser's permission, then the service worker (push-sw.js,
- * at the site's own folder), then the browser's subscription with the site's
+ * in the folder the site's own files are in), then the browser's subscription with the site's
  * key, handed to /push/subscribe. A subscription made with another key (a
  * new SECRET_KEY) is made again. */
 (function () {
@@ -41,8 +41,12 @@
   var KEY = meta.getAttribute('content') || '';
   var MARK = meta.getAttribute('data-mark') || '';
   var SW = meta.getAttribute('data-sw');
+  /* The worker's own folder, where this device's nudges are held; and Home's
+     address, where the asks go. They were one until the site's pages moved to
+     the top of its address and the worker stayed (social/addresses.py). */
   var SCOPE = meta.getAttribute('data-scope');
-  var LATER = 'blooby.push.later', SEEN = 'blooby.push.mark';
+  var AT = meta.getAttribute('data-at');
+  var LATER = 'blooby.push.later', SEEN = 'blooby.push.mark', LOOKED = 'blooby.push.looked';
   var can = 'serviceWorker' in nav && 'PushManager' in win && 'Notification' in win;
   var reduce = false;
   try { reduce = win.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* none */ }
@@ -51,7 +55,7 @@
   function keep(k, v) { try { win.localStorage.setItem(k, v); } catch (e) { /* this visit only */ } }
 
   function post(path, body) {
-    return fetch(SCOPE + path, {
+    return fetch(AT + path, {
       method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': token },
       body: JSON.stringify(body)
@@ -130,6 +134,61 @@
     });
   }
 
+  /* The worker, once it runs: this registration's own. NOT
+     serviceWorker.ready, which waits for the worker whose folder THIS PAGE is
+     in: no page of the site's is in the worker's folder, so it would wait for
+     good, or hand over Skribl's own worker (the Pad's, for drawing with no
+     signal), which would take the nudges and show nobody any of them. */
+  function running(reg) {
+    if (reg.active) return Promise.resolve(reg);
+    return new Promise(function (res, rej) {
+      var w = reg.installing || reg.waiting;
+      if (!w) { rej(new Error('no worker')); return; }
+      function look() {
+        if (reg.active) { w.removeEventListener('statechange', look); res(reg); }
+        else if (w.state === 'redundant') rej(new Error('no worker'));
+      }
+      w.addEventListener('statechange', look);
+      look();
+    });
+  }
+
+  /* THE WORKER ALREADY ON THIS DEVICE IS LOOKED AT ONCE A DAY, by the first
+     page opened. A browser looks for a newer one by itself as a page in the
+     worker's folder is opened, and none is there now, so without this a device
+     would keep the one it turned nudges on with (Chrome looks again only as a
+     nudge comes, a day after it last did). */
+  if (can && Notification.permission === 'granted') {
+    var today = new Date().toDateString();
+    if (kept(LOOKED) !== today) {
+      nav.serviceWorker.getRegistration(SCOPE).then(function (reg) {
+        if (!reg || new URL(reg.scope).pathname !== SCOPE) return null;
+        return reg.update().then(function () { keep(LOOKED, today); });
+      }).catch(function () { /* no signal: the next page looks */ });
+    }
+  }
+
+  /* A NUDGE TAPPED WHILE THE SITE IS OPEN (push-sw.js): the worker asks every
+     window of this address which can go there, and only a page of the site's
+     answers; the first is told to, and goes. The Pad and Flip never answer,
+     nor a page with one of them open over it (Make's, a comment's, a
+     letter's, a face's): a drawing under somebody's hand is not taken away by
+     a tap. */
+  if (can && nav.serviceWorker.addEventListener) {
+    nav.serviceWorker.addEventListener('message', function (e) {
+      var d = e.data || {};
+      if (d.nudge === 'can' && e.ports && e.ports[0]) {
+        if (!doc.querySelector('.facepad:not([hidden])')) e.ports[0].postMessage('yes');
+        return;
+      }
+      if (d.nudge !== 'go' || typeof d.url !== 'string') return;
+      var to;
+      try { to = new URL(d.url, win.location.href); } catch (err) { return; }
+      if (to.origin === win.location.origin) win.location.assign(to.href);
+    });
+    if (nav.serviceWorker.startMessages) nav.serviceWorker.startMessages();
+  }
+
   /* Turn nudges on here: {on, sub}, or {told} where the browser was not
      allowed. Asked from a tap, the permission first. */
   function turnOn() {
@@ -144,9 +203,7 @@
     }
     return asked.then(function (perm) {
       if (perm !== 'granted') return { told: perm };
-      return nav.serviceWorker.register(SW, { scope: SCOPE }).then(function () {
-        return nav.serviceWorker.ready;
-      }).then(function (reg) {
+      return nav.serviceWorker.register(SW, { scope: SCOPE }).then(running).then(function (reg) {
         return reg.pushManager.getSubscription().then(function (old) {
           if (old && ours(old)) return old;
           return (old ? old.unsubscribe() : Promise.resolve(true)).then(function () {

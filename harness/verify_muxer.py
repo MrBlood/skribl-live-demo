@@ -65,7 +65,7 @@ with sync_playwright() as p:
           "; ".join(flip_errors[:2]))
 
     pad = ctx.new_page(); pad.on("pageerror", lambda e: pad_errors.append(str(e)))
-    pad.goto(BASE + "/", wait_until="load"); pad.wait_for_timeout(1500)
+    pad.goto(BASE + "/skribl-pad", wait_until="load"); pad.wait_for_timeout(1500)
     load_muxer(pad)
     d = pad.evaluate(API)
     check("Pad exposes the same global", d["hasGlobal"] and d["hasMuxer"] and d["hasTarget"])

@@ -1180,7 +1180,7 @@ with sync_playwright() as p:
                pad: [Math.round(parseFloat(cs.paddingLeft)), Math.round(parseFloat(cs.paddingTop))].join('/'),
                height: Math.round(h.getBoundingClientRect().height) }; }"""
     for _w, _vp in (("1280", {"width": 1280, "height": 900}), ("390", {"width": 390, "height": 844}), ("360", {"width": 360, "height": 780})):
-        _pp = b.new_page(viewport=_vp); _pp.goto(f"{BASE}/", wait_until="load"); _pp.wait_for_timeout(700)
+        _pp = b.new_page(viewport=_vp); _pp.goto(f"{BASE}/skribl-pad", wait_until="load"); _pp.wait_for_timeout(700)
         _fp = b.new_page(viewport=_vp); _fp.goto(f"{BASE}/flip", wait_until="load"); _fp.wait_for_timeout(700)
         for _q in (_pp, _fp): _q.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
         _ph, _fh = _pp.evaluate(HEADER), _fp.evaluate(HEADER)

@@ -31,7 +31,7 @@ except ImportError as exc:
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 results = []
 check = make_check(results, with_detail=True)
-ED = {"Pad": ("/", "#menuBtn", "#clearMenuItem", "#canvas"), "Flip": ("/flip", "#moreBtn", "#miClearAll", "#pad")}
+ED = {"Pad": ("/skribl-pad", "#menuBtn", "#clearMenuItem", "#canvas"), "Flip": ("/flip", "#moreBtn", "#miClearAll", "#pad")}
 
 
 def stroke(pg, sel):

@@ -58,7 +58,7 @@ check = make_check(results)
 
 
 SURFACES = [
-    ("Pad",  "/",     "pad"),
+    ("Pad",  "/skribl-pad",     "pad"),
     ("Flip", "/flip", "flip"),
 ]
 
@@ -219,7 +219,7 @@ with sync_playwright() as p:
           "line, so the marker is never set")
 
     check("helper: require_boot=False lets a deliberately unbooted page through",
-          _outcome(_nav("/", block="**/app.js*", require_boot=False)) == "succeeded",
+          _outcome(_nav("/skribl-pad", block="**/app.js*", require_boot=False)) == "succeeded",
           "verify_visual aborts app.js ON PURPOSE to assert the editor is not "
           "blank while it downloads — that page can never set the marker")
 

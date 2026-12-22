@@ -146,7 +146,7 @@ def post(who, url, body=None):
 def letter():
     st, _ = None, None
     c, h = ANA
-    r = c.post("/social/letters", data=json.dumps({"to": "theo", "payload": PAD}), content_type="application/json",
+    r = c.post("/letters", data=json.dumps({"to": "theo", "payload": PAD}), content_type="application/json",
                headers=h)
     return (r.get_json(silent=True) or {}).get("letter")
 
@@ -217,18 +217,18 @@ def letters_sql(what):
 
 sent.clear()
 lid0 = letter()
-took0 = post(ANA, f"/social/letters/{lid0}/take-back")
+took0 = post(ANA, f"/letters/{lid0}/take-back")
 check("a take back reads the letter again FOR UPDATE before it decides (as PostgreSQL is sent it), and takes it back",
       took0 == (200, None) and any("FOR UPDATE" in s for s in letters_sql("SELECT")),
       f"take back {took0}; FOR UPDATE among its reads of the letter: {any('FOR UPDATE' in s for s in letters_sql('SELECT'))}")
 lid0 = letter()
 sent.clear()
-gone0 = post(ANA, f"/social/letters/{lid0}/delete")
+gone0 = post(ANA, f"/letters/{lid0}/delete")
 check("a delete reads the letter again FOR UPDATE before it sets its mark",
       gone0 == (200, None) and any("FOR UPDATE" in s for s in letters_sql("SELECT")),
       f"delete {gone0}; FOR UPDATE among its reads: {any('FOR UPDATE' in s for s in letters_sql('SELECT'))}")
 sent.clear()
-opened0 = post(THEO, f"/social/letters/{lid0}/open")
+opened0 = post(THEO, f"/letters/{lid0}/open")
 writes = letters_sql("UPDATE")
 check("an open is one UPDATE that writes only while the letter is unopened",
       opened0 == (200, None) and any("opened_at IS NULL" in s for s in writes),
@@ -248,9 +248,9 @@ lid = letter()
 hold = Hold()
 letters._drop = lambda row: (hold(), real_drop(row))[1]
 try:
-    t, out = run_held(lambda: post(ANA, f"/social/letters/{lid}/take-back"), hold)
+    t, out = run_held(lambda: post(ANA, f"/letters/{lid}/take-back"), hold)
     hold.reached.wait(HOLD_S + 2)
-    opened = post(THEO, f"/social/letters/{lid}/open")
+    opened = post(THEO, f"/letters/{lid}/open")
     hold.let_go.set()
     t.join(15)
 finally:
@@ -270,9 +270,9 @@ lid = letter()
 hold = Hold()
 letters.utcnow = lambda: (hold(), real_utcnow())[1]
 try:
-    t, out = run_held(lambda: post(THEO, f"/social/letters/{lid}/open"), hold)
+    t, out = run_held(lambda: post(THEO, f"/letters/{lid}/open"), hold)
     hold.reached.wait(HOLD_S + 2)
-    took = post(ANA, f"/social/letters/{lid}/take-back")
+    took = post(ANA, f"/letters/{lid}/take-back")
     hold.let_go.set()
     t.join(15)
 finally:
@@ -305,8 +305,8 @@ def at_barrier():
 letters.utcnow = at_barrier
 try:
     outs = {}
-    ta = threading.Thread(target=lambda: outs.setdefault("ana", post(ANA, f"/social/letters/{lid}/delete")))
-    tt = threading.Thread(target=lambda: outs.setdefault("theo", post(THEO, f"/social/letters/{lid}/delete")))
+    ta = threading.Thread(target=lambda: outs.setdefault("ana", post(ANA, f"/letters/{lid}/delete")))
+    tt = threading.Thread(target=lambda: outs.setdefault("theo", post(THEO, f"/letters/{lid}/delete")))
     mine.update(ana=ta, theo=tt)
     ta.start(); tt.start(); ta.join(15); tt.join(15)
 finally:

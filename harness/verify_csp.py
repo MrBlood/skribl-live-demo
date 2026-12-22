@@ -54,7 +54,7 @@ with urllib.request.urlopen(req) as r:
     api_headers = dict(r.headers)
     public_id = json.loads(r.read())["id"]
 
-SURFACES = [("Pad", "/"), ("Flip", "/flip"), ("Player", f"/s/{public_id}")]
+SURFACES = [("Pad", "/skribl-pad"), ("Flip", "/flip"), ("Player", f"/s/{public_id}")]
 
 LISTEN = """
 window.__csp = [];
@@ -69,7 +69,7 @@ with sync_playwright() as p:
     ctx.add_init_script(LISTEN)
 
     print("\nSHAPE — the policy says what we think it says")
-    resp = ctx.request.get(BASE + "/")
+    resp = ctx.request.get(BASE + "/skribl-pad")
     policy = resp.headers.get("content-security-policy")
     check("Content-Security-Policy header is set (enforcing, not report-only)", bool(policy))
     d = directives(policy or "")
@@ -98,14 +98,14 @@ with sync_playwright() as p:
           any(k.lower() == "content-security-policy" for k in api_headers))
 
     print("\nNONCE — per-request, and it matches the tag the template rendered")
-    a = ctx.request.get(BASE + "/").headers.get("content-security-policy")
-    b = ctx.request.get(BASE + "/").headers.get("content-security-policy")
+    a = ctx.request.get(BASE + "/skribl-pad").headers.get("content-security-policy")
+    b = ctx.request.get(BASE + "/skribl-pad").headers.get("content-security-policy")
     n_a = [x for x in directives(a)["script-src"] if x.startswith("'nonce-")][0]
     n_b = [x for x in directives(b)["script-src"] if x.startswith("'nonce-")][0]
     check("a fresh nonce is issued per request", n_a != n_b, f"{n_a[:18]}… vs {n_b[:18]}…")
 
     pad = ctx.new_page()
-    pad_resp = pad.goto(BASE + "/", wait_until="load")
+    pad_resp = pad.goto(BASE + "/skribl-pad", wait_until="load")
     header_nonce = [x for x in directives(pad_resp.headers["content-security-policy"])["script-src"]
                     if x.startswith("'nonce-")][0].split("-", 1)[1].rstrip("'")
     tag_nonce = pad.evaluate("""() => {

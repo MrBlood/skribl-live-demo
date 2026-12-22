@@ -2,7 +2,7 @@
 sections 81 and 83): every drawing shown outside a post that everybody can
 see becomes an art post, its hearts, comments, bookmarks and quotes with it.
 A drawing then has two faces, its player and its post, and its old page
-(/social/b/<id>) goes on to its post (posts.bloob_page, as it always did for
+(/b/<id>) goes on to its post (posts.bloob_page, as it always did for
 a post's drawing).
 
 WHICH: the Gallery's own drawings shown outside a post (gallery._reads): a

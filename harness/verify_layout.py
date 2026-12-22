@@ -279,7 +279,7 @@ with sync_playwright() as p:
     # ------------------------------------------------------------ section 1
     print("\nLAYOUT 1 — the tool row is one line at every supported width")
 
-    for surface, path in (("Pad", "/"), ("Flip", "/flip")):
+    for surface, path in (("Pad", "/skribl-pad"), ("Flip", "/flip")):
         for w in FIT_WIDTHS:
             g = measure(ctx, path, w)
             if g is None:
@@ -320,7 +320,7 @@ with sync_playwright() as p:
         "}"
     )
     for w in DEGRADE_WIDTHS:
-        for surface, path in (("Pad", "/"), ("Flip", "/flip")):
+        for surface, path in (("Pad", "/skribl-pad"), ("Flip", "/flip")):
             pg = ctx.new_page()
             pg.set_viewport_size({"width": w, "height": 800})
             pg.goto(BASE + path, wait_until="load")
@@ -374,7 +374,7 @@ with sync_playwright() as p:
 
     for state, prepare in STATES:
         for w in (375, 390, 393, 430):
-            h = measure(ctx, "/", w, evaluate=HEADER_GEOMETRY, prepare=prepare)
+            h = measure(ctx, "/skribl-pad", w, evaluate=HEADER_GEOMETRY, prepare=prepare)
             if h is None:
                 check(f"header @{w}px in {state} — found a header", False)
                 continue
@@ -393,7 +393,7 @@ with sync_playwright() as p:
     # ------------------------------------------------------------ section 3
     print("\nLAYOUT 3 — touch targets hold the decided floor")
 
-    for surface, path in (("Pad", "/"), ("Flip", "/flip")):
+    for surface, path in (("Pad", "/skribl-pad"), ("Flip", "/flip")):
         for w in (375, 393, 430):
             g = measure(ctx, path, w)
             if not g or not g["controls"]:
@@ -410,7 +410,7 @@ with sync_playwright() as p:
     # stroke, so Undo is enabled and the Post pill is live -- because the
     # controls that only wake up then are exactly the ones a fresh page hides.
     # Red on the tree that gave the header pills no band (Post answered 37px).
-    for surface, path, canvas in (("Pad", "/", "#canvas"), ("Flip", "/flip", "#pad")):
+    for surface, path, canvas in (("Pad", "/skribl-pad", "#canvas"), ("Flip", "/flip", "#pad")):
         for w in sorted(set(DEGRADE_WIDTHS + [360, 375, 393, 430])):
             page = ctx.new_page()
             page.set_viewport_size({"width": w, "height": 900})
@@ -716,7 +716,7 @@ with sync_playwright() as p:
     # Empty canvas: the guard must NOT fire. A dialog that appears when there is
     # nothing to lose teaches people to dismiss it unread.
     pg = ctx.new_page()
-    pg.goto(BASE + "/", wait_until="load")
+    pg.goto(BASE + "/skribl-pad", wait_until="load")
     open_flip_entry(pg)
     check("empty canvas — Flip navigates with no confirm",
           "/flip" in pg.url, f"landed on {pg.url}")
@@ -725,7 +725,7 @@ with sync_playwright() as p:
     # Strokes only: still no confirm. Pad's autosave keeps strokes, so there is
     # nothing to lose and the guard is correct to stay silent.
     pg = ctx.new_page()
-    pg.goto(BASE + "/", wait_until="load")
+    pg.goto(BASE + "/skribl-pad", wait_until="load")
     draw_a_stroke(pg)
     open_flip_entry(pg)
     check("strokes but no media — Flip still navigates (autosave keeps strokes)",
@@ -736,7 +736,7 @@ with sync_playwright() as p:
     # draft is durable, and the guard staying silent is the point — a confirm
     # here would be v2's mistake wearing v3's clothes.
     pg = ctx.new_page()
-    pg.goto(BASE + "/", wait_until="load")
+    pg.goto(BASE + "/skribl-pad", wait_until="load")
     draw_a_stroke(pg)
     pg.set_input_files("#photoInput", str(_png_path))
     pg.wait_for_timeout(900)
@@ -755,7 +755,7 @@ with sync_playwright() as p:
         "  if (k === 'skribl_autosave_v1') { const e = new Error('quota');"
         "  e.name = 'QuotaExceededError'; throw e; }"
         "  return _si.apply(this, arguments); };")
-    pg.goto(BASE + "/", wait_until="load")
+    pg.goto(BASE + "/skribl-pad", wait_until="load")
     draw_a_stroke(pg)
     pg.wait_for_timeout(1500)
     before = pg.url
@@ -850,14 +850,14 @@ with sync_playwright() as p:
         for _i in range(30 * 44100):
             _v = int(12000 * _m.sin(2 * _m.pi * 220 * _i / 44100)); _buf += _st.pack("<hh", _v, _v)
         _w.writeframes(bytes(_buf))
-    pg = ctx.new_page(); pg.goto(BASE + "/", wait_until="load"); draw_a_stroke(pg)
+    pg = ctx.new_page(); pg.goto(BASE + "/skribl-pad", wait_until="load"); draw_a_stroke(pg)
     pg.evaluate("() => { const orig = SkriblDraftStore.put.bind(SkriblDraftStore); SkriblDraftStore.put = (k, v) => new Promise(r => setTimeout(() => r(orig(k, v)), 800)); }")
     pg.set_input_files("#musicInput", str(_wav)); pg.wait_for_timeout(300)
     open_flip_entry(pg); pg.wait_for_timeout(2500)
     check("Pad: a write still landing when Flip is tapped does not raise the sheet — it lands, and Flip opens",
           "/flip" in pg.url, f"landed on {pg.url}")
     pg.close()
-    pg = ctx.new_page(); pg.goto(BASE + "/", wait_until="load"); draw_a_stroke(pg)
+    pg = ctx.new_page(); pg.goto(BASE + "/skribl-pad", wait_until="load"); draw_a_stroke(pg)
     pg.evaluate("() => { SkriblDraftStore.put = (k, v) => new Promise(() => {}); }")
     pg.set_input_files("#musicInput", str(_wav)); pg.wait_for_timeout(300)
     before = pg.url; open_flip_entry(pg); pg.wait_for_timeout(2500)
@@ -1014,7 +1014,7 @@ with sync_playwright() as p:
     for _w, _vp in (("390", {"width": 390, "height": 844}), ("820", {"width": 820, "height": 1180})):
         _ctx = browser.new_context(viewport=_vp, is_mobile=_vp["width"] < 700, has_touch=_vp["width"] < 700)
         _pg = _ctx.new_page()
-        browsing.goto(_pg, BASE, "/")
+        browsing.goto(_pg, BASE, "/skribl-pad")
         _pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
         _box = _pg.locator("#canvas").bounding_box()
         _cx, _cy = _box["x"] + _box["width"] / 2, _box["y"] + _box["height"] / 2
@@ -1105,7 +1105,7 @@ with sync_playwright() as p:
         const hit = (r) => !!r && a.top < r.bottom && a.bottom > r.top && a.left < r.right && a.right > r.left;
         return { shown: true, top: Math.round(a.top), bottom: Math.round(a.bottom), header: hit(hd), bar: hit(br),
                  reach: !!(hd && br) && br.top < hd.bottom + 8 + a.height, barTop: br && Math.round(br.top), headerBottom: hd && Math.round(hd.bottom) }; }"""
-    for _route, _sel, _say in (("/", "#toast", "() => showToast('Saved as a file', null)"),
+    for _route, _sel, _say in (("/skribl-pad", "#toast", "() => showToast('Saved as a file', null)"),
                                ("/flip", "#flipChip", "() => chip('Draft restored')")):
         _ctx = browser.new_context(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True)
         _pg = _ctx.new_page()
@@ -1126,8 +1126,8 @@ with sync_playwright() as p:
         _pg.wait_for_timeout(800)
         _pg.evaluate(_say); _pg.wait_for_timeout(400)
         _got = _pg.evaluate(UNDER, _sel)
-        check(f"{'Pad' if _route == '/' else 'Flip'}: with a drawer scrolled into, the toolbar under the header, "
-              f"{'a toast' if _route == '/' else 'the chip'} shows clear of both",
+        check(f"{'Pad' if _route == '/skribl-pad' else 'Flip'}: with a drawer scrolled into, the toolbar under the header, "
+              f"{'a toast' if _route == '/skribl-pad' else 'the chip'} shows clear of both",
               _got.get("shown") and _got["reach"] and _got["top"] >= 0 and not _got["header"] and not _got["bar"], str(_got))
         _ctx.close()
 
@@ -1143,7 +1143,7 @@ with sync_playwright() as p:
         // Post is disabled until a take exists, and disabled is pointer-events:
         // none, so the hit test looks through it; ask for the HEADER it sits in.
         return { scrollY: Math.round(scrollY), top: Math.round(r.top), hit: !!(el && p.closest('.header').contains(el)) }; }"""
-    for _route, _open in (("/", "draw"), ("/flip", "music")):
+    for _route, _open in (("/skribl-pad", "draw"), ("/flip", "music")):
         _ctx = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
         _pg = _ctx.new_page()
         browsing.goto(_pg, BASE, _route)
@@ -1183,7 +1183,7 @@ with sync_playwright() as p:
     print("\nLAYOUT — on a phone, the replay scrubber sits in the toolbar's band")
     _ctx = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
     _pg = _ctx.new_page()
-    browsing.goto(_pg, BASE, "/")
+    browsing.goto(_pg, BASE, "/skribl-pad")
     _pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
     _bx = _pg.locator("#canvas").bounding_box()
     _cx, _cy = _bx["x"] + _bx["width"] / 2, _bx["y"] + _bx["height"] / 2
@@ -1455,7 +1455,7 @@ with sync_playwright() as p:
     # chrome changing size (lib/chromefit.js, both editors' now). The event is
     # held back here and the drawing has to grow anyway. Flip passed before
     # the fix: its row guards the watch it now shares.
-    for _ed, _path, _sel in (("Pad", "/", "#canvas"), ("Flip", "/flip", "#pad")):
+    for _ed, _path, _sel in (("Pad", "/skribl-pad", "#canvas"), ("Flip", "/flip", "#pad")):
         _ctx = phone_at(268)
         _pg = _ctx.new_page()
         _pg.add_init_script(HOLD_RESIZE)
@@ -1479,7 +1479,7 @@ with sync_playwright() as p:
     # down and never had this.
     _ctx = phone_at(402)
     _pg = _ctx.new_page()
-    browsing.goto(_pg, BASE, "/")
+    browsing.goto(_pg, BASE, "/skribl-pad")
     _pg.wait_for_timeout(600)
     draw_a_stroke(_pg)
     _pg.set_viewport_size({"width": 268, "height": 496})
@@ -1500,7 +1500,7 @@ with sync_playwright() as p:
     # draft of this row passed with the fix taken out.
     _ctx = phone_at(402)
     _pg = _ctx.new_page()
-    browsing.goto(_pg, BASE, "/")
+    browsing.goto(_pg, BASE, "/skribl-pad")
     _pg.wait_for_timeout(600)
     stop_the_take(_pg)
     _pg.set_viewport_size({"width": 268, "height": 380})

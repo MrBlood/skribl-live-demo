@@ -116,7 +116,7 @@ def local_media_server(media_dir):
                     "local-media server exited during startup with "
                     + str(proc.returncode))
             try:
-                urllib.request.urlopen(base + "/", timeout=1)
+                urllib.request.urlopen(base + "/skribl-pad", timeout=1)
                 ready = True
                 break
             except urllib.error.HTTPError:

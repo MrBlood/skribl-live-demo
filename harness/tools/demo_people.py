@@ -113,8 +113,8 @@ class Person:
         self.pg.wait_for_timeout(wait)
 
     def api(self, method, path, body=None):
-        if not self.pg.url.startswith(BASE + "/social"):
-            self.go("/social/", 400)
+        if not self.pg.evaluate("() => !!document.querySelector('meta[name=\"social-csrf\"]')"):
+            self.go("/", 400)
         return self.pg.evaluate("""async ([m, p, b]) => {
           const t = (document.querySelector('meta[name="social-csrf"]') || {}).content || '';
           const r = await fetch(p, { method: m, credentials: 'same-origin',
@@ -230,7 +230,7 @@ def end_take_and_add(pg, fr):
 # ---- a face ---------------------------------------------------------------------------------------------------------
 def draw_face(p, strokes, tempo=1.0, gaps=1.6):
     pg = p.pg
-    p.go(f"/social/@{p.handle}", 900)
+    p.go(f"/@{p.handle}", 900)
     pg.click("button[data-face-sheet]", timeout=8000)
     pg.wait_for_timeout(600)
     pg.click("#faceSheet [data-face-open]", timeout=8000)
@@ -257,7 +257,7 @@ def draw_face(p, strokes, tempo=1.0, gaps=1.6):
 # ---- a post through the composer -----------------------------------------------------------------------------------
 def compose(p, words, strokes=None, flip=None, tempo=1.0, gaps=1.6, mirror=None):
     pg = p.pg
-    p.go("/social/", 1200)
+    p.go("/", 1200)
     sent = {}
     try:
         pg.tap("nav.nav .tab-make")
@@ -278,14 +278,14 @@ def compose(p, words, strokes=None, flip=None, tempo=1.0, gaps=1.6, mirror=None)
             end_take_and_add(pg, fr)
         pg.fill("#composeSheet [data-compose-words]", words)
         pg.wait_for_timeout(400)
-        with pg.expect_response(lambda r: r.request.method == "POST" and r.url.split("?")[0].endswith("/social/posts"),
+        with pg.expect_response(lambda r: r.request.method == "POST" and r.url.split("?")[0].endswith("/posts"),
                                 timeout=60000) as got:
             pg.tap("#composeSheet [data-compose-post]")
         status = got.value.status
         # The page goes to the new post at once (its body is gone by then): its address is the answer.
         try:
-            pg.wait_for_url("**/social/p/**", timeout=20000)
-            sent["j"] = {"status": status, "post": pg.url.split("/social/p/")[1].split("?")[0].split("#")[0]}
+            pg.wait_for_url("**/p/**", timeout=20000)
+            sent["j"] = {"status": status, "post": pg.url.split("/p/")[1].split("?")[0].split("#")[0]}
         except Exception as exc:
             sent["j"] = {"status": status, "stayed": pg.url, "why": str(exc).splitlines()[0][:80]}
         pg.wait_for_timeout(1200)
@@ -410,7 +410,7 @@ def little_snail():
 def run_answer_drawn(p, post, under, strokes):
     """A drawn answer under a comment, as the box sends one: Answer, Draw, Add, Post."""
     pg = p.pg
-    p.go(f"/social/p/{post}", 1500)
+    p.go(f"/p/{post}", 1500)
     pg.evaluate("(id) => document.getElementById('c-' + id).scrollIntoView({ block: 'center' })", under)
     pg.wait_for_timeout(300)
     pg.click(f"#c-{under} > .cm-main [data-cm-answer]", timeout=10000)
@@ -499,7 +499,7 @@ def main():
                 for sid in ids:
                     if M.get(f"gone:{sid}"):
                         continue
-                    st = people[h].api("POST", f"/social/b/{sid}/delete", {})
+                    st = people[h].api("POST", f"/b/{sid}/delete", {})
                     say("old drawing", h, sid, st[0])
                     if st[0] in (200, 404):
                         M[f"gone:{sid}"] = st[0]
@@ -509,7 +509,7 @@ def main():
             for a, bb in [(h, OWNER) for h in people] + [("mira", "juno"), ("juno", "mira"), ("theo", "mira"), ("juno", "theo"),
                                                        ("rook_test", "pip_test"), ("pip_test", "rook_test"), ("pip_test", "mira"),
                                                        ("mira", "theo"), ("rook_test", "juno")]:
-                st = people[a].api("POST", f"/social/@{bb}/follow", {"following": True})
+                st = people[a].api("POST", f"/@{bb}/follow", {"following": True})
                 say("follow", a, bb, st[0])
         # 6. Likes.
         if step("like"):
@@ -519,13 +519,13 @@ def main():
             for h, keys in likes.items():
                 for k in keys:
                     if M.get(k):
-                        st = people[h].api("POST", f"/social/p/{M[k]}/like", {"liked": True})
+                        st = people[h].api("POST", f"/p/{M[k]}/like", {"liked": True})
                         say("like", h, k, st[0])
         # 7. Comments, an answer, a drawn answer, mentions.
         if step("talk") and M.get("snail") and not M.get("talked"):
-            c1 = people["rook_test"].api("POST", f"/social/p/{M['snail']}/comments", {"words": "The timing on this is perfect."})[1]
+            c1 = people["rook_test"].api("POST", f"/p/{M['snail']}/comments", {"words": "The timing on this is perfect."})[1]
             c1 = (c1 or {}).get("comment")
-            a1 = people["mira"].api("POST", f"/social/p/{M['snail']}/comments",
+            a1 = people["mira"].api("POST", f"/p/{M['snail']}/comments",
                                     {"words": "Thank you! I slowed the shell on purpose.", "answer_to": c1})[1]
             say("comment", c1, "answer", (a1 or {}).get("comment"))
             try:
@@ -534,22 +534,22 @@ def main():
                 d1 = f"stopped: {str(exc).splitlines()[0][:120]}"
             say("drawn answer", d1)
             if M.get("cat"):
-                people["juno"].api("POST", f"/social/p/{M['cat']}/comments", {"words": "Ha, the tail! @mira, look at the whiskers."})
-                people["pip_test"].api("POST", f"/social/p/{M['cat']}/comments", {"words": "Three whiskers each side. Perfect."})
+                people["juno"].api("POST", f"/p/{M['cat']}/comments", {"words": "Ha, the tail! @mira, look at the whiskers."})
+                people["pip_test"].api("POST", f"/p/{M['cat']}/comments", {"words": "Three whiskers each side. Perfect."})
             if M.get("scene"):
-                people["theo"].api("POST", f"/social/p/{M['scene']}/comments", {"words": f"Welcome, @juno! @{OWNER}, look who's here."})
+                people["theo"].api("POST", f"/p/{M['scene']}/comments", {"words": f"Welcome, @juno! @{OWNER}, look who's here."})
             if M.get("footballer"):
-                people["mira"].api("POST", f"/social/p/{M['footballer']}/comments", {"words": "The follow-through!"})
+                people["mira"].api("POST", f"/p/{M['footballer']}/comments", {"words": "The follow-through!"})
             M["talked"] = True
             save()
         # 8. Reposts and a quote.
         if step("share") and not M.get("shared"):
             for h, k in (("juno", "cat"), ("pip_test", "snail"), ("theo", "bounce")):
                 if M.get(k):
-                    st = people[h].api("POST", f"/social/p/{M[k]}/repost", {"reposted": True})
+                    st = people[h].api("POST", f"/p/{M[k]}/repost", {"reposted": True})
                     say("repost", h, k, st[0])
             if M.get("scene"):
-                st, j = people["mira"].api("POST", "/social/posts", {"words": "Welcome to Blooby, @juno! Look at that path.",
+                st, j = people["mira"].api("POST", "/posts", {"words": "Welcome to Blooby, @juno! Look at that path.",
                                                                       "quote": M["scene"]})
                 say("quote", st, (j or {}).get("post"))
                 if st == 200:
@@ -560,24 +560,24 @@ def main():
         if step("save"):
             for h, k in (("theo", "scene"), ("juno", "snail"), ("mira", "pug")):
                 if M.get(k):
-                    st = people[h].api("POST", f"/social/p/{M[k]}/bookmark", {"bookmarked": True})
+                    st = people[h].api("POST", f"/p/{M[k]}/bookmark", {"bookmarked": True})
                     say("bookmark", h, k, st[0])
         # 10. The owner's own posts: liked, a word with a mention on the newest, and a quote of it.
         if step("owner") and not M.get("owner_done"):
             posts_ = LINKS.get("owner_posts", [])
             for k, pid in enumerate(posts_):
                 for h in (("mira", "juno", "theo", "rook_test", "pip_test") if k == 0 else ("mira", "theo", "pip_test")):
-                    st = people[h].api("POST", f"/social/p/{pid}/like", {"liked": True})
+                    st = people[h].api("POST", f"/p/{pid}/like", {"liked": True})
                     say("like owner's", h, pid, st[0])
             for sid in LINKS.get("owner_drawings", []):
                 for h in ("mira", "juno"):
-                    st = people[h].api("POST", f"/social/b/{sid}/like", {"liked": True})
+                    st = people[h].api("POST", f"/b/{sid}/like", {"liked": True})
                     say("like owner's drawing", h, sid, st[0])
             if posts_:
-                st = people["juno"].api("POST", f"/social/p/{posts_[0]}/comments",
+                st = people["juno"].api("POST", f"/p/{posts_[0]}/comments",
                                         {"words": f"@{OWNER} this made my day. More please!"})
                 say("comment on owner's", st[0])
-                st, j = people["theo"].api("POST", "/social/posts", {"words": f"This is the one that got me drawing. Thanks, @{OWNER}!",
+                st, j = people["theo"].api("POST", "/posts", {"words": f"This is the one that got me drawing. Thanks, @{OWNER}!",
                                                                      "quote": posts_[0]})
                 say("quote owner's", st, (j or {}).get("post"))
                 if st == 200:
@@ -613,7 +613,7 @@ def check():
     for k_, v in STATE["made"].items():
         if not isinstance(v, str) or k_.startswith("gone"):
             continue
-        html = text(BASE + f"/social/p/{v}")
+        html = text(BASE + f"/p/{v}")
         m = re.search(r'data-skribl="([A-Za-z0-9_-]*)"', html)    # the post's own drawing (its face's poster comes first)
         sid = m.group(1) if m and m.group(1) else None
         st = status(BASE + f"/s/{sid}/poster") if sid else None
@@ -622,7 +622,7 @@ def check():
         if not ok:
             bad.append(k_)
     for h in [h for h, _ in NEW] + ["rook_test", "pip_test"]:
-        html = text(BASE + f"/social/@{h}")
+        html = text(BASE + f"/@{h}")
         has = "Add your face" not in html and "skribl-face" in html
         say(f"face {h:10} {'set' if has else 'MISSING'}")
         if not has:

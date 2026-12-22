@@ -20,7 +20,7 @@ first time. A worker that is warming queues its first requests for those few
 seconds instead, and every open after is quick.
 
 THE SITE'S OWN TABLES, ONCE PER START, BEFORE ANY WORKER (on_starting). The
-site at /social keeps its tables on a migration chain of its own
+site keeps its tables on a migration chain of its own
 (social/alembic.ini). Render does not read the Procfile, and its start
 command lives in its dashboard (`python -m alembic upgrade head && gunicorn
 app:app`, Skribl's chain), so the site's chain is run from here, which both

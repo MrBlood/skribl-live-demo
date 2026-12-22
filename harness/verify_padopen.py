@@ -232,7 +232,7 @@ def waited(pg, cond, timeout):
         return False
 
 
-def pad(b, view, rate=1, path="/"):
+def pad(b, view, rate=1, path="/skribl-pad"):
     c = b.new_context(**view)
     pg = c.new_page()
     errs = []
@@ -406,7 +406,7 @@ with sync_playwright() as p:
                 c, pg, errs = pad(b, view)
                 pg.evaluate("(post) => localStorage.setItem('skribl_post_padopen', JSON.stringify(post))", post)
                 pg.goto("about:blank")   # a new page, not a hash change on this one
-                pg.goto(BASE + "/#skribl=padopen", wait_until="load")
+                pg.goto(BASE + "/skribl-pad#skribl=padopen", wait_until="load")
                 played = waited(pg, "() => document.body.classList.contains('player-mode') && window.__po.paints.length > 0", 20000)
                 # Long enough for the growths the canvas had (a timer, then
                 # 150 ms after it, each a paint of its own).

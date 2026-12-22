@@ -254,7 +254,7 @@ with sync_playwright() as p:
     pad = ctx.new_page()
     pad_errs = []
     pad.on("pageerror", lambda e: pad_errs.append(str(e)))
-    browsing.goto(pad, BASE, "/")
+    browsing.goto(pad, BASE, "/skribl-pad")
     draw(pad, "#canvas", 80, 80, n=24)
     pad.evaluate("() => document.getElementById('recordBtn').click()")
     pad.wait_for_timeout(700)

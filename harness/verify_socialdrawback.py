@@ -437,7 +437,7 @@ def member(b, handle, name, **kw):
     """Somebody who joined through an invite (the first through the first
     invite code), signed in, in a browser of their own."""
     p = Person(b, **kw)
-    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    link = (BASE + "/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
     pg = p.pg
     pg.goto(link)
     pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
@@ -468,19 +468,19 @@ def admin(b):
 def make_post(who, words, seed=0):
     """A post as Home's composer sends one: its public id, or None."""
     c = who.client()
-    c.get("/social/")
-    st, j = c.post_json("/social/posts", {"words": words, "payload": drawing(seed=seed)})
+    c.get("/")
+    st, j = c.post_json("/posts", {"words": words, "payload": drawing(seed=seed)})
     return j.get("post") if st == 200 and isinstance(j, dict) else None
 
 
 def say(who, post, words, answer_to=None):
     """A comment (or an answer) as the box sends one: (status, answer)."""
     c = who.client()
-    c.get(f"/social/p/{post}")
+    c.get(f"/p/{post}")
     body = {"words": words}
     if answer_to:
         body["answer_to"] = answer_to
-    return c.post_json(f"/social/p/{post}/comments", body)
+    return c.post_json(f"/p/{post}/comments", body)
 
 
 def said(who, post, words, answer_to=None):
@@ -510,7 +510,7 @@ def ready(pg):
 
 
 def open_post(pg, post):
-    pg.goto(BASE + f"/social/p/{post}")
+    pg.goto(BASE + f"/p/{post}")
     ready(pg)
     pg.wait_for_timeout(300)
 
@@ -540,7 +540,7 @@ LIBRARY_DELETE = """async (id) => {
 
 def make_drawing(who, title, seed=0, vis="public"):
     """A drawing from the Pad, shown in the gallery: its skribl's public id, or None."""
-    who.pg.goto(BASE + "/social/")
+    who.pg.goto(BASE + "/")
     st, sid = who.pg.evaluate(PAD, [title, vis, seed])
     return sid if st == 201 else None
 
@@ -549,13 +549,13 @@ def say_on(who, sid, words, answer_to=None, payload=None):
     """A comment on a drawing (or an answer, or a drawing answer) as the box
     sends one: (status, answer)."""
     c = who.client()
-    c.get(f"/social/b/{sid}")
+    c.get(f"/b/{sid}")
     body = {"words": words}
     if answer_to:
         body["answer_to"] = answer_to
     if payload is not None:
         body["payload"] = payload
-    return c.post_json(f"/social/b/{sid}/comments", body)
+    return c.post_json(f"/b/{sid}/comments", body)
 
 
 def said_on(who, sid, words, answer_to=None, payload=None):
@@ -564,7 +564,7 @@ def said_on(who, sid, words, answer_to=None, payload=None):
 
 
 def open_drawing(pg, sid):
-    pg.goto(BASE + f"/social/b/{sid}")
+    pg.goto(BASE + f"/b/{sid}")
     ready(pg)
     pg.wait_for_timeout(300)
 
@@ -683,9 +683,9 @@ def post_payload(who, words, payload, art=False):
     instead, `words` its title (the Gallery's alone since the art posts
     plan's step 3; art takes draw-backs as a post does)."""
     c = who.client()
-    c.get("/social/")
+    c.get("/")
     said = {"art": True, "title": words} if art else {"words": words}
-    st, j = c.post_json("/social/posts", {**said, "payload": payload})
+    st, j = c.post_json("/posts", {**said, "payload": payload})
     if not (st == 200 and isinstance(j, dict)):
         print(f"  (post_payload {words!r}: {st} {str(j)[:200]})")
     return j.get("post") if st == 200 and isinstance(j, dict) else None
@@ -694,8 +694,8 @@ def post_payload(who, words, payload, art=False):
 def draw_back(who, on, payload, **extra):
     """A draw-back as the composer sends one: (status, answer)."""
     c = who.client()
-    c.get("/social/")
-    return c.post_json("/social/posts", dict({"words": "", "payload": payload, "draw_back": on}, **extra))
+    c.get("/")
+    return c.post_json("/posts", dict({"words": "", "payload": payload, "draw_back": on}, **extra))
 
 
 def stored(post):
@@ -796,7 +796,7 @@ def switch_on():
 
 
 def home(pg):
-    pg.goto(BASE + "/social/?tab=everyone")
+    pg.goto(BASE + "/?tab=everyone")
     ready(pg)
     pg.wait_for_timeout(500)
 
@@ -934,7 +934,7 @@ with sync_playwright() as p:
             mine_er["frames"][0]["strokes"][5]["erase"] = True
             er = draw_back(theo, cat, mine_er)
             ctx, pg = browser_as(b, theo)
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             ready(pg)
             words = pg.evaluate("""() => Object.fromEntries(['photo', 'music', 'erase'].map(k => [k,
               (document.querySelector('[data-compose-said] [data-word="cmp_drawback_' + k + '"]') || {}).textContent || null]))""")
@@ -951,19 +951,19 @@ with sync_playwright() as p:
                   er[0] == 400 and (er[1] or {}).get("why") == "erase" and (er[1] or {}).get("on") == "yours", json.dumps(er))
             # Behind a block, either way, the original is not there.
             c = ana.client()
-            c.get("/social/")
-            bst, _ = c.post_json("/social/@kim/block", {})
+            c.get("/")
+            bst, _ = c.post_json("/@kim/block", {})
             blocked = draw_back(kim, cat, answer())
             kc = kim.client()
-            r_blocked = kc.get_json(f"/social/p/{cat}/drawback")
+            r_blocked = kc.get_json(f"/p/{cat}/drawback")
             check("behind a block (Ana blocked Kim) her drawing is not Kim's to draw back on, nor handed over: as gone"
                   " as one never made",
                   bst == 200 and blocked[0] == 404 and (blocked[1] or {}).get("error") == "drawback_gone"
                   and r_blocked[0] == 404, f"block {bst}; post {blocked}; route {r_blocked[0]}")
             tc = theo.client()
-            r_ok = tc.get_json(f"/social/p/{cat}/drawback")
-            r_out = Client().get_json(f"/social/p/{cat}/drawback")
-            r_flip = tc.get_json(f"/social/p/{fl}/drawback")
+            r_ok = tc.get_json(f"/p/{cat}/drawback")
+            r_out = Client().get_json(f"/p/{cat}/drawback")
+            r_flip = tc.get_json(f"/p/{fl}/drawback")
             okp = r_ok[1] if isinstance(r_ok[1], dict) else {}
             check("the composer is handed her drawing as Skribl serves it (her points, her shape) and her first name;"
                   " signed out nothing (401), a Flip that loops refused with why (400)",
@@ -1000,7 +1000,7 @@ with sync_playwright() as p:
                                 "photo": pg.evaluate(CARD, photo)}
                 close_ctx(ctx, pg)
             ctx, pg = browser_as(b, None)
-            pg.goto(BASE + f"/social/p/{cat}")
+            pg.goto(BASE + f"/p/{cat}")
             ready(pg)
             out = pg.evaluate("""() => { const r = document.querySelector('.post-page > .post-row'); return r && {
               kids: [...r.children].map(e => e.classList.contains('db-pen') ? 'pen' : e.className.split(' ')[0]), pen: null }; }""")
@@ -1024,7 +1024,7 @@ with sync_playwright() as p:
             check("a draw-back's card says \"Drew back on Ana’s\" under his name, her name the link to her post, 44px tall"
                   " and painted where it stands, and her face small at the foot of his (light and dark)",
                   all((v["back"] or {}).get("on") == "Drew back on Ana’s" and (v["back"] or {}).get("face")
-                      and ((v["back"] or {}).get("who") or {}).get("href") == f"/social/p/{cat}"
+                      and ((v["back"] or {}).get("who") or {}).get("href") == f"/p/{cat}"
                       and ((v["back"] or {}).get("who") or {}).get("h", 0) >= 44 and ((v["back"] or {}).get("who") or {}).get("hit")
                       for v in seen.values()),
                   json.dumps(bk)[:500])
@@ -1033,7 +1033,7 @@ with sync_playwright() as p:
             page = {}
             for screen in ("phone", "desk"):
                 ctx, pg = browser_as(b, theo, screen=screen)
-                pg.goto(BASE + f"/social/p/{back}")
+                pg.goto(BASE + f"/p/{back}")
                 ready(pg)
                 page[screen] = pg.evaluate("""() => { const l = document.querySelector('.post-page .post-on'), a = l && l.querySelector('.post-on-who');
                   const r = a && a.getBoundingClientRect(), at = r && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
@@ -1052,7 +1052,7 @@ with sync_playwright() as p:
                 close_ctx(ctx, pg)
             check("a draw-back's own page says it too, under its header: \"Drew back on Ana’s\", her post the link, painted"
                   " where it stands, her face small at the foot of his (phone and desk)",
-                  all({k: v[k] for k in ("on", "href", "hit", "face")} == {"on": "Drew back on Ana’s", "href": f"/social/p/{cat}", "hit": True, "face": True}
+                  all({k: v[k] for k in ("on", "href", "hit", "face")} == {"on": "Drew back on Ana’s", "href": f"/p/{cat}", "hit": True, "face": True}
                       for v in page.values()), json.dumps(page))
             # READ WHERE IT IS PAINTED (the owner's walkthrough, Nov 19): the row
             # above asked only whether her face was there, and it was, as big
@@ -1083,21 +1083,21 @@ with sync_playwright() as p:
             # On his post's own page a first name is said in the comment box's
             # title (More from said it too, until the Calm Post Page took More
             # from off the page, Nov 20).
-            pg.goto(BASE + f"/social/p/{k1}")
+            pg.goto(BASE + f"/p/{k1}")
             ready(pg)
             to = pg.evaluate("() => (document.querySelector('#commentBoxTitle') || {}).textContent || null")
             close_ctx(ctx, pg)
             check("a draw-back on its maker's own drawing says \"Drew back on their own drawing\", the link to it, and one"
                   " face (never their own twice)",
                   own_card and own_card["on"] == "Drew back on their own drawing" and not own_card["face"]
-                  and (own_card["who"] or {}).get("href") == f"/social/p/{mine3}", json.dumps(own_card))
+                  and (own_card["who"] or {}).get("href") == f"/p/{mine3}", json.dumps(own_card))
             check("a name that starts with a title is said whole: \"Drew back on Dr. Kai Moss’s\" and, on his post's own"
                   " page, \"Say something to Dr. Kai Moss\", never \"Dr.\"",
                   kai_card and kai_card["on"] == "Drew back on Dr. Kai Moss’s" and to == "Say something to Dr. Kai Moss",
                   json.dumps({"card": kai_card and kai_card["on"], "the box": to}))
             c = ana.client()
-            c.get("/social/")
-            dst, _ = c.post_json(f"/social/p/{cat}/delete", {})
+            c.get("/")
+            dst, _ = c.post_json(f"/p/{cat}/delete", {})
             ctx, pg = browser_as(b, theo)
             home(pg)
             after = pg.evaluate(CARD, back)
@@ -1229,7 +1229,7 @@ with sync_playwright() as p:
             pts = ((row or {}).get("payload") or {}).get("frames", [{}])[0].get("strokes") or []
             check("drawn, Done and Post (the sheet saying \"Drawing back on Ana’s\" at its top): it lands on the new"
                   " post, a draw-back on hers, whose drawing holds her 726 points and then his",
-                  line == "Drawing back on Ana’s" and landed.startswith("/social/p/") and row and row["is_drawback"]
+                  line == "Drawing back on Ana’s" and landed.startswith("/p/") and row and row["is_drawback"]
                   and row["on"] == post_id(cat) and len(pts) > 726 and xy(pts[:726]) == xy(CAT["frames"][0]["strokes"]),
                   f"line {line!r}; landed {landed}; {len(pts)} points")
             # THE ANSWERS LINE'S TILE (Draw-backs on Home): what he added, cut
@@ -1398,8 +1398,8 @@ with sync_playwright() as p:
             cat = post_payload(ana, "Section 5, the cat", CAT)
             # Ana mutes Mona: her draw-back is no row of Ana's.
             c = ana.client()
-            c.get("/social/")
-            mst, _ = c.post_json("/social/@mona/mute", {})
+            c.get("/")
+            mst, _ = c.post_json("/@mona/mute", {})
             draw_back(mo, cat, answer(n=12, seed=11))
             st, j = draw_back(theo, cat, answer())
             back = (j or {}).get("post")
@@ -1410,7 +1410,7 @@ import json, sys
 from datetime import timedelta
 from app import create_app
 app = create_app()
-with app.test_request_context("/social/"):
+with app.test_request_context("/"):
     from social.models import Person, utcnow
     from social.push import nudges_for
     import sqlalchemy as sa
@@ -1425,9 +1425,9 @@ with app.test_request_context("/social/"):
             except Exception:  # noqa: BLE001
                 nudged = probe.stderr[-300:]
             ctx, pg = browser_as(b, ana)
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             ready(pg)
-            pg.goto(BASE + "/social/activity")
+            pg.goto(BASE + "/activity")
             ready(pg)
             # The row's words as they are said: what a face not drawn yet shows (its
             # initial, hidden from a screen reader: _post.html face) is no word of the row's.
@@ -1437,17 +1437,17 @@ with app.test_request_context("/social/"):
               href: new URL(a.href).pathname, badge: !!a.querySelector('.db-badge svg'), isNew: a.classList.contains('is-new') }))""")
             close_ctx(ctx, pg)
             # Only this section's: earlier sections drew back on Ana's too.
-            db_rows = [r for r in rows if "drew back on your drawing" in r["text"] and r["href"] == f"/social/p/{back}"]
+            db_rows = [r for r in rows if "drew back on your drawing" in r["text"] and r["href"] == f"/p/{back}"]
             others = [r for r in rows if "drew back on your drawing" in r["text"] and r["text"].startswith(("Mona", "New: Mona", "Ana", "New: Ana"))]
             check("Ana's Activity has Theo's draw-back, new: \"Theo drew back on your drawing\", Draw back's"
                   " pen on his face, opening his draw-back; none of Mona, whom she muted, and none of her own",
                   st == 200 and mst == 200 and len(db_rows) == 1 and not others
                   and db_rows[0]["text"].startswith("New: Theo drew back on your drawing")
-                  and db_rows[0]["href"] == f"/social/p/{back}" and db_rows[0]["badge"] and db_rows[0]["isNew"],
+                  and db_rows[0]["href"] == f"/p/{back}" and db_rows[0]["badge"] and db_rows[0]["isNew"],
                   json.dumps(rows)[:500])
             check("it nudges as a reply does (Replies): \"Theo drew back on your drawing\", and with no words of his"
                   " \"Tap to watch yours, then theirs.\", to his draw-back",
-                  isinstance(nudged, list) and any(n[0] == "Theo drew back on your drawing" and n[2].endswith(f"/social/p/{back}")
+                  isinstance(nudged, list) and any(n[0] == "Theo drew back on your drawing" and n[2].endswith(f"/p/{back}")
                                                    and n[1] == "Tap to watch yours, then theirs." and n[3] == ["replies"]
                                                    for n in nudged),
                   json.dumps(nudged)[:400])
@@ -1470,8 +1470,8 @@ with app.test_request_context("/social/"):
             third = (draw_back(kim, cat, answer(n=10, seed=23))[1] or {}).get("post")
             # Theo blocks Lea: hers is not on the strip Theo sees.
             c = theo.client()
-            c.get("/social/")
-            bst, _ = c.post_json("/social/@lea/block", {})
+            c.get("/")
+            bst, _ = c.post_json("/@lea/block", {})
             # ITS LABEL IS SMALL AND QUIET (the Calm Post Page; the owner's "All
             # yes to everything", Nov 20): how many, in the row's second ink,
             # 15px and semibold, a heading still to a screen reader; no pen in
@@ -1492,11 +1492,11 @@ with app.test_request_context("/social/"):
             seen = {}
             for who in (ana, theo):
                 ctx, pg = browser_as(b, who)
-                pg.goto(BASE + f"/social/p/{cat}")
+                pg.goto(BASE + f"/p/{cat}")
                 ready(pg)
                 seen[who.handle] = pg.evaluate(STRIP)
                 close_ctx(ctx, pg)
-            want = [[f"/social/p/{x}", n, True] for x, n in ((third, "Lea"), (second, "Uma"), (first, "Theo"))]
+            want = [[f"/p/{x}", n, True] for x, n in ((third, "Lea"), (second, "Uma"), (first, "Theo"))]
             check("on her post, after the answer bar: \"3 draw-backs\", a small quiet label (a heading still, 15px and"
                   " semibold in the row's second ink, no pen in it and no button on its line), then each draw-back's drawing"
                   " and who drew back, newest first, each opening its own page; nothing past the screen",
@@ -1564,7 +1564,7 @@ with app.test_request_context("/social/"):
                         except Exception as exc6:  # noqa: BLE001 -- the row says what came back
                             got6 = (f"{type(exc6).__name__}", False)
                     ctx, pg = browser_as(b, ana, screen="desk")
-                    pg.goto(BASE + f"/social/p/{hers}")
+                    pg.goto(BASE + f"/p/{hers}")
                     ready(pg)
                     one = {"size": words6, "back": bool(back6)}
                     try:
@@ -1635,7 +1635,7 @@ with app.test_request_context("/social/"):
             words = {}
             for who, screen in ((theo, "phone"), (theo, "desk"), (ana, "phone")):
                 ctx, pg = browser_as(b, who, screen=screen)
-                pg.goto(BASE + f"/social/p/{cat}")
+                pg.goto(BASE + f"/p/{cat}")
                 ready(pg)
                 words[f"{who.handle} {screen}"] = pg.evaluate(WORD)
                 if who is theo and screen == "phone" and words[f"{who.handle} {screen}"].get("there"):
@@ -1679,7 +1679,7 @@ with app.test_request_context("/social/"):
             zero = {}
             for key, who, post in (("fresh", theo, fresh), ("signed out", None, fresh), ("a Flip", theo, flipped)):
                 ctx, pg = browser_as(b, who)
-                pg.goto(BASE + f"/social/p/{post}")
+                pg.goto(BASE + f"/p/{post}")
                 ready(pg)
                 zero[key] = pg.evaluate(WORD)
                 close_ctx(ctx, pg)
@@ -1706,8 +1706,8 @@ with app.test_request_context("/social/"):
                 made.append((draw_back((kai, noa)[i % 2], crowd, answer(n=8, seed=600 + i))[1] or {}).get("post"))
                 time.sleep(0.02)
             hc = ana.client()
-            hc.get(f"/social/p/{crowd}")
-            hid_st = hc.post_json(f"/social/p/{made[0]}/shown", {"shown": False})[0]
+            hc.get(f"/p/{crowd}")
+            hid_st = hc.post_json(f"/p/{made[0]}/shown", {"shown": False})[0]
             COUNT6 = """() => { const page = document.querySelector('.post-page'), s = page.querySelector('.db-strip');
               const pen = page.querySelector(':scope > .post-row .db-pen'), seen = e => !!e && !e.hidden && e.getClientRects().length > 0;
               const label = s && s.querySelector('.db-title'), note = s && s.querySelector('.db-note');
@@ -1718,7 +1718,7 @@ with app.test_request_context("/social/"):
             many = {}
             for key, who in (("theo", theo), ("ana", ana)):
                 ctx, pg = browser_as(b, who)
-                pg.goto(BASE + f"/social/p/{crowd}")
+                pg.goto(BASE + f"/p/{crowd}")
                 ready(pg)
                 many[key] = pg.evaluate(COUNT6)
                 close_ctx(ctx, pg)
@@ -1756,7 +1756,7 @@ with app.test_request_context("/social/"):
             for key, who, post, screen in (("theo phone", theo, crowd, "phone"), ("theo desk", theo, crowd, "desk"),
                                            ("ana phone", ana, crowd, "phone"), ("cat", theo, cat, "phone")):
                 ctx, pg = browser_as(b, who, screen=screen)
-                pg.goto(BASE + f"/social/p/{post}")
+                pg.goto(BASE + f"/p/{post}")
                 ready(pg)
                 pg.wait_for_timeout(300)
                 seen6[key] = pg.evaluate(SEEALL)
@@ -1766,7 +1766,7 @@ with app.test_request_context("/social/"):
                   " the small violet words (15px, 600) on the label's baseline, 44px to a finger, painted, at 4.5:1 and more,"
                   " described by the label; the strip where it was (its label as far from the date and from the tiles as on"
                   " the cat's three, which have none)",
-                  all(x and x.get("there") and x["says"] == "See all" and x["href"] == f"/social/p/{crowd}/draw-backs"
+                  all(x and x.get("there") and x["says"] == "See all" and x["href"] == f"/p/{crowd}/draw-backs"
                       and x["h"] >= 44 and x["type"] == ["15px", "600"] and x["ink"] and x["ratio"] >= 4.5 and x["painted"]
                       and abs(x["baseline"]) <= 0.5 and x["described"] == "dbTitle"
                       # At the line's end; with a mouse, the row's arrows after it, 12px on (#1199).
@@ -1793,7 +1793,7 @@ with app.test_request_context("/social/"):
             pages = {}
             for key, who, screen in (("theo", theo, "phone"), ("theo desk", theo, "desk"), ("nobody", None, "phone"), ("ana", ana, "phone")):
                 ctx, pg = browser_as(b, who, screen=screen)
-                r = pg.goto(BASE + f"/social/p/{crowd}/draw-backs")
+                r = pg.goto(BASE + f"/p/{crowd}/draw-backs")
                 ready(pg)
                 pg.wait_for_timeout(300)
                 pages[key] = dict(pg.evaluate(PAGE6) or {}, status=r.status if r else None)
@@ -1808,7 +1808,7 @@ with app.test_request_context("/social/"):
                   and t6.get("ids") == newest[:13] and td.get("ids") == newest[:13] and tn.get("ids") == newest[:13]
                   and t6["by"][:2] == ["Noa", "Kai"] and t6["cols"] == 2 and td["cols"] == 4 and t6["widths"] == 1
                   and t6["eyes"] == 0 and tn["eyes"] == 0 and t6["sub"] == "13 draw-backs on Ana’s drawing, newest first"
-                  and t6["top"] == "Draw-backs" and t6["back"] == f"/social/p/{crowd}" and t6["heading"] is None
+                  and t6["top"] == "Draw-backs" and t6["back"] == f"/p/{crowd}" and t6["heading"] is None
                   and td["heading"] == "Draw-backs" and t6["more"] is False and t6["wide"] and td["wide"],
                   json.dumps({k: {x: y for x, y in v.items() if x != "ids"} for k, v in pages.items()})[:1400])
             check("on her own post's page of every draw-back, every one, the one she hid last and faded with its eye: fourteen,"
@@ -1825,7 +1825,7 @@ with app.test_request_context("/social/"):
               const was = say(); eye.click(); await wait(900); const hid = say(); eye.click(); await wait(900);
               return { was, hid, back: say() }; }"""
             eyes6 = {}
-            for key, path in (("strip", f"/social/p/{crowd}"), ("page", f"/social/p/{crowd}/draw-backs")):
+            for key, path in (("strip", f"/p/{crowd}"), ("page", f"/p/{crowd}/draw-backs")):
                 ctx, pg = browser_as(b, ana)
                 pg.goto(BASE + path)
                 ready(pg)
@@ -1855,7 +1855,7 @@ with app.test_request_context("/social/"):
             loads = {}
             for key, who in (("theo", theo), ("ana", ana)):
                 ctx, pg = browser_as(b, who)
-                pg.goto(BASE + f"/social/p/{crowd}/draw-backs")
+                pg.goto(BASE + f"/p/{crowd}/draw-backs")
                 ready(pg)
                 pg.wait_for_timeout(300)
                 first6 = pg.evaluate(PAGE6)
@@ -1907,10 +1907,10 @@ with app.test_request_context("/social/"):
                 end: eye ? null : Math.round((by.right - r.right) * 10) / 10, eyeGap: eye ? Math.round((eye.getBoundingClientRect().left - r.right) * 10) / 10 : null,
                 painted: !!hit && n.contains(hit), named: t.getAttribute('aria-label') || (t.querySelector('.db-who').textContent + (sr ? sr.textContent : '')) }]; })"""
             counts6 = {}
-            for key, who, path, screen in (("theo page", theo, f"/social/p/{crowd}/draw-backs", "phone"),
-                                           ("theo desk", theo, f"/social/p/{crowd}/draw-backs", "desk"),
-                                           ("ana page", ana, f"/social/p/{crowd}/draw-backs", "phone"),
-                                           ("strip", theo, f"/social/p/{fam_a}", "phone")):
+            for key, who, path, screen in (("theo page", theo, f"/p/{crowd}/draw-backs", "phone"),
+                                           ("theo desk", theo, f"/p/{crowd}/draw-backs", "desk"),
+                                           ("ana page", ana, f"/p/{crowd}/draw-backs", "phone"),
+                                           ("strip", theo, f"/p/{fam_a}", "phone")):
                 ctx, pg = browser_as(b, who, screen=screen)
                 pg.goto(BASE + path)
                 ready(pg)
@@ -1946,12 +1946,12 @@ with app.test_request_context("/social/"):
                                    ("lgkid theo", theo, lgkid), ("lgkid ana", ana, lgkid), ("lggkid theo", theo, lggkid),
                                    ("lggkid ana", ana, lggkid)):
                 ctx, pg = browser_as(b, who)
-                pg.goto(BASE + f"/social/p/{post}")
+                pg.goto(BASE + f"/p/{post}")
                 ready(pg)
                 lines6[key] = pg.evaluate(LINE)
                 close_ctx(ctx, pg)
             ctx, pg = browser_as(b, theo)
-            pg.goto(BASE + "/social/@pia")
+            pg.goto(BASE + "/@pia")
             ready(pg)
             pg.wait_for_timeout(300)
             card6 = pg.evaluate("""(id) => { const c = document.querySelector('.post-card[data-post="' + id + '"] .post-on');
@@ -1983,16 +1983,16 @@ with app.test_request_context("/social/"):
             # NOTHING A BLOCK HIDES, AND NOTHING THAT IS NOT THERE: Theo blocked Lea, so the cat's page holds two for him; a
             # post that is not there is as gone on its page of draw-backs, and its Load more says so.
             ctx, pg = browser_as(b, theo)
-            pg.goto(BASE + f"/social/p/{cat}/draw-backs")
+            pg.goto(BASE + f"/p/{cat}/draw-backs")
             ready(pg)
             cat6 = pg.evaluate(PAGE6)
-            gone6 = status(pg, "/social/p/nope000000/draw-backs")
-            more_gone = pg.evaluate("async () => (await fetch('/social/p/nope000000/draw-backs/more?before=x')).status")
-            more_bad = pg.evaluate("async (p) => (await fetch('/social/p/' + p + '/draw-backs/more?before=%25%25')).status", crowd)
+            gone6 = status(pg, "/p/nope000000/draw-backs")
+            more_gone = pg.evaluate("async () => (await fetch('/p/nope000000/draw-backs/more?before=x')).status")
+            more_bad = pg.evaluate("async (p) => (await fetch('/p/' + p + '/draw-backs/more?before=%25%25')).status", crowd)
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, kim)
-            lea6 = [status(pg, f"/social/p/{first}"), status(pg, f"/social/p/{first}/draw-backs"),
-                    pg.evaluate("async (p) => (await fetch('/social/p/' + p + '/draw-backs/more?before=x')).status", first)]
+            lea6 = [status(pg, f"/p/{first}"), status(pg, f"/p/{first}/draw-backs"),
+                    pg.evaluate("async (p) => (await fetch('/p/' + p + '/draw-backs/more?before=x')).status", first)]
             close_ctx(ctx, pg)
             check("nothing a block hides on the page either (Theo blocked Lea: the cat's page holds Uma's and his own); a post"
                   " a block hides is as gone on its page of draw-backs as on its own (Lea, of Theo's: 404, 404, its Load more"
@@ -2163,13 +2163,13 @@ with app.test_request_context("/social/"):
             pg.evaluate("""(p) => { const c = document.querySelector('.post-card[data-post="' + p + '"]'); if (c) c.scrollIntoView({ block: 'center' }); }""", back)
             pg.wait_for_timeout(500)
             card = pg.evaluate(HANDS_CARD, back)
-            pg.goto(BASE + f"/social/p/{back}")
+            pg.goto(BASE + f"/p/{back}")
             ready(pg)
             pg.wait_for_timeout(1500)
             line = pg.evaluate(LINE)
             # Its tile in Search (found by its maker's name): a draw-back is no art, so the Gallery has it no more
             # (the art posts plan's step 3); Search keeps every drawing.
-            pg.goto(BASE + "/social/search?q=" + urllib.parse.quote("Theo Lin"))
+            pg.goto(BASE + "/search?q=" + urllib.parse.quote("Theo Lin"))
             pg.wait_for_timeout(800)
             tile = pg.evaluate("""(p) => { const t = document.querySelector('.gal-tile[data-post="' + p + '"]'); if (!t) return null;
               const l = t.querySelector(':scope > .gal-line');
@@ -2197,8 +2197,8 @@ with app.test_request_context("/social/"):
             own = (draw_back(ana, cat, slow(answer(n=11, seed=83), 300))[1] or {}).get("post")   # 3 sec
             # SOMEBODY WHO BLOCKED HER is not told whose hand the first is.
             nc = nia.client()
-            nc.get("/social/")
-            bst, _ = nc.post_json("/social/@ana/block", {})
+            nc.get("/")
+            bst, _ = nc.post_json("/@ana/block", {})
             seen = {}
             for who, key in ((theo, "theo"), (nia, "nia")):
                 ctx, pg = browser_as(b, who)
@@ -2206,11 +2206,11 @@ with app.test_request_context("/social/"):
                 pg.wait_for_timeout(500)
                 seen[key] = {k: pg.evaluate(HANDS_CARD, v) for k, v in (("back", back), ("jam", jam), ("own", own))}
                 if key == "theo":
-                    pg.goto(BASE + f"/social/p/{jam}")
+                    pg.goto(BASE + f"/p/{jam}")
                     ready(pg)
                     pg.wait_for_timeout(1500)
                     seen["jam line"] = pg.evaluate(LINE)
-                    pg.goto(BASE + f"/social/p/{own}")
+                    pg.goto(BASE + f"/p/{own}")
                     ready(pg)
                     pg.wait_for_timeout(1500)
                     seen["own line"] = pg.evaluate(LINE)
@@ -2233,11 +2233,11 @@ with app.test_request_context("/social/"):
                   json.dumps(seen["nia"].get("back")))
             # A QUOTE OF IT says the same whole, in the small card.
             qc = ori.client()
-            qc.get("/social/")
-            qst, qj = qc.post_json("/social/posts", {"words": "Section 8, look at these two", "quote": back})
+            qc.get("/")
+            qst, qj = qc.post_json("/posts", {"words": "Section 8, look at these two", "quote": back})
             quoted = qj.get("post") if qst == 200 and isinstance(qj, dict) else None
             ctx, pg = browser_as(b, theo)
-            pg.goto(BASE + f"/social/p/{quoted}")
+            pg.goto(BASE + f"/p/{quoted}")
             ready(pg)
             qsays = pg.evaluate("() => { const q = document.querySelector('.qt-card'); return q ? q.textContent.replace(/\\s+/g, ' ') : null; }")
             close_ctx(ctx, pg)
@@ -2252,8 +2252,8 @@ with app.test_request_context("/social/"):
             before = pg.evaluate(HANDS_CARD, back)
             close_ctx(ctx, pg)
             ac = ana.client()
-            ac.get(f"/social/p/{cat}")
-            dst, _ = ac.post_json(f"/social/p/{cat}/delete", {})
+            ac.get(f"/p/{cat}")
+            dst, _ = ac.post_json(f"/p/{cat}/delete", {})
             ctx, pg = browser_as(b, ori)
             home(pg)
             pg.wait_for_timeout(500)
@@ -2371,7 +2371,7 @@ with app.test_request_context("/social/"):
                 close_ctx(ctx, pg)
                 # Her Activity: his draw-back's badge.
                 ctx, pg = browser_as(b, ana, scheme=scheme, dpr=3)
-                pg.goto(BASE + "/social/activity")
+                pg.goto(BASE + "/activity")
                 ready(pg)
                 pg.wait_for_timeout(400)
                 got["Activity's badge"] = read(pg, ".db-badge svg")
@@ -2466,7 +2466,7 @@ with app.test_request_context("/social/"):
 
             hers = {sc: strip_of(ana, sc) for sc in ("phone", "desk")}
             theirs = {"Theo": strip_of(theo), "Sam": strip_of(sam), "nobody": strip_of(None)}
-            src = {"Theo": theo.client().get(f"/social/p/{cat}")[1], "nobody": Client().get(f"/social/p/{cat}")[1]}
+            src = {"Theo": theo.client().get(f"/p/{cat}")[1], "nobody": Client().get(f"/p/{cat}")[1]}
             marks = {k: [w for w in ("data-eye", "eye.js", "db-note", "hidden from your post", "/shown") if w in v] for k, v in src.items()}
 
             def eyed(v):
@@ -2498,7 +2498,7 @@ with app.test_request_context("/social/"):
                 ctx_, pg_ = browser_as(b, sam)
                 home(pg_)
                 dot = pg_.evaluate("() => [...document.querySelectorAll('[data-activity]')].map(a => a.getAttribute('aria-label') || '')")
-                pg_.goto(BASE + "/social/activity")
+                pg_.goto(BASE + "/activity")
                 ready(pg_)
                 rows = pg_.evaluate(ACT11)
                 close_ctx(ctx_, pg_)
@@ -2508,7 +2508,7 @@ with app.test_request_context("/social/"):
             open_post(pg, cat)
             pg.evaluate("() => document.querySelector('.db-strip').scrollIntoView({ block: 'center' })")
             pg.wait_for_timeout(300)
-            eye = f'.db-cell:has(a[href="/social/p/{b_sam}"]) .db-eye'
+            eye = f'.db-cell:has(a[href="/p/{b_sam}"]) .db-eye'
             pg.tap(eye)
             pg.wait_for_timeout(120)
             at_once = pg.evaluate(STRIP11)
@@ -2575,7 +2575,7 @@ with app.test_request_context("/social/"):
                               "Home's card": home_card and home_card["pen"]}))
             # WHAT SAM SEES OF HIS OWN: everything it was. Nobody told him.
             sc = sam.client()
-            his_page, his_post = sc.get("/social/@sam")[1], sc.get(f"/social/p/{b_sam}")
+            his_page, his_post = sc.get("/@sam")[1], sc.get(f"/p/{b_sam}")
             ctx3, pg3 = browser_as(b, sam)
             home(pg3)
             sam_card = pg3.evaluate(CARD, b_sam)
@@ -2584,10 +2584,10 @@ with app.test_request_context("/social/"):
             check("NOTHING ELSE OF IT CHANGES, AND NOBODY IS TOLD: Sam's draw-back is on his page and on Home, its own page"
                   " opens (200), its card still says \"Drew back on Ana’s\" with the way to her post; and his Activity"
                   " reads as it did before she hid it, row for row, the bell's dot as it was",
-                  f"/social/p/{b_sam}" in his_page and his_post[0] == 200 and sam_card and sam_card["on"] == "Drew back on Ana’s"
-                  and (sam_card["who"] or {}).get("href") == f"/social/p/{cat}"
+                  f"/p/{b_sam}" in his_page and his_post[0] == 200 and sam_card and sam_card["on"] == "Drew back on Ana’s"
+                  and (sam_card["who"] or {}).get("href") == f"/p/{cat}"
                   and sam_before == sam_after and not any("hid" in r.lower() for r in sam_after["rows"]),
-                  json.dumps({"on his page": f"/social/p/{b_sam}" in his_page, "its page": his_post[0], "card": sam_card and [sam_card["on"], sam_card["who"]],
+                  json.dumps({"on his page": f"/p/{b_sam}" in his_page, "its page": his_post[0], "card": sam_card and [sam_card["on"], sam_card["who"]],
                               "his Activity before": sam_before, "after": sam_after})[:900])
 
             # A RELOAD, AND THE EYE AGAIN.
@@ -2615,8 +2615,8 @@ with app.test_request_context("/social/"):
             # EVERY ONE HIDDEN: nothing on her post for anybody else; hers to bring back.
             for who_ in (b_theo, b_uma, b_sam):
                 c_ = ana.client()
-                c_.get(f"/social/p/{cat}")
-                c_.post_json(f"/social/p/{who_}/shown", {"shown": False})
+                c_.get(f"/p/{cat}")
+                c_.post_json(f"/p/{who_}/shown", {"shown": False})
             all_hers, all_theirs = strip_of(ana), strip_of(theo)
             check("WITH EVERY ONE HIDDEN nobody else has a strip on her post at all (no label over nothing, the pen with no"
                   " number); she has no label either, the one line \"3 hidden from your post\" and the three, faded, each"
@@ -2628,32 +2628,32 @@ with app.test_request_context("/social/"):
                   json.dumps({"hers": [all_hers["label"], all_hers["note"], [t["hidden"] for t in all_hers["tiles"]], all_hers["pen"]],
                               "Theo's": all_theirs}))
             c_ = ana.client()
-            c_.get(f"/social/p/{cat}")
+            c_.get(f"/p/{cat}")
             for who_ in (b_theo, b_uma):
-                c_.post_json(f"/social/p/{who_}/shown", {"shown": True})
+                c_.post_json(f"/p/{who_}/shown", {"shown": True})
 
             # ITS GUARDS: hers alone, and only a draw-back that is on a post.
             ac, tc, smc, nc = ana.client(), theo.client(), sam.client(), Client()
             for c_ in (ac, tc, smc, nc):
-                c_.get(f"/social/p/{cat}")
+                c_.get(f"/p/{cat}")
             plain = post_payload(ana, "Section 11, not a draw-back", drawing(n=12, seed=114))
             gone_orig = post_payload(ana, "Section 11, an original to delete", drawing(n=12, seed=115))
             orphan = (draw_back(theo, gone_orig, answer(n=8, seed=116))[1] or {}).get("post")
-            ac.post_json(f"/social/p/{gone_orig}/delete", {})
-            asked = {"no token": ac.post_json(f"/social/p/{b_sam}/shown", {"shown": True}, token=False)[0],
-                     "signed out": nc.post_json(f"/social/p/{b_sam}/shown", {"shown": True})[0],
-                     "somebody else": tc.post_json(f"/social/p/{b_sam}/shown", {"shown": True})[0],
-                     "its own maker": smc.post_json(f"/social/p/{b_sam}/shown", {"shown": True})[0],
-                     "not a draw-back": ac.post_json(f"/social/p/{plain}/shown", {"shown": False})[0],
-                     "its original gone": tc.post_json(f"/social/p/{orphan}/shown", {"shown": False})[0],
-                     "no true or false": ac.post_json(f"/social/p/{b_sam}/shown", {})[0],
-                     "words": ac.post_json(f"/social/p/{b_sam}/shown", {"shown": "no"})[0],
-                     "the Gallery's word": ac.post_json(f"/social/p/{b_sam}/shown", {"gallery": False})[0]}
+            ac.post_json(f"/p/{gone_orig}/delete", {})
+            asked = {"no token": ac.post_json(f"/p/{b_sam}/shown", {"shown": True}, token=False)[0],
+                     "signed out": nc.post_json(f"/p/{b_sam}/shown", {"shown": True})[0],
+                     "somebody else": tc.post_json(f"/p/{b_sam}/shown", {"shown": True})[0],
+                     "its own maker": smc.post_json(f"/p/{b_sam}/shown", {"shown": True})[0],
+                     "not a draw-back": ac.post_json(f"/p/{plain}/shown", {"shown": False})[0],
+                     "its original gone": tc.post_json(f"/p/{orphan}/shown", {"shown": False})[0],
+                     "no true or false": ac.post_json(f"/p/{b_sam}/shown", {})[0],
+                     "words": ac.post_json(f"/p/{b_sam}/shown", {"shown": "no"})[0],
+                     "the Gallery's word": ac.post_json(f"/p/{b_sam}/shown", {"gallery": False})[0]}
             kept = [flag(b_sam), flag(plain), flag(orphan)]
             db_write("update social_posts set taken_down_at = datetime('now') where public_id = ?", (b_sam,))
-            asked["taken down"] = ac.post_json(f"/social/p/{b_sam}/shown", {"shown": True})[0]
+            asked["taken down"] = ac.post_json(f"/p/{b_sam}/shown", {"shown": True})[0]
             db_write("update social_posts set taken_down_at = null where public_id = ?", (b_sam,))
-            good = ac.post_json(f"/social/p/{b_sam}/shown", {"shown": True})
+            good = ac.post_json(f"/p/{b_sam}/shown", {"shown": True})
             check("its guards: the page's token (403), signed in (401), hers alone (somebody else, and the draw-back's own"
                   " maker: 404), only a draw-back that is on a post (a plain post, one whose original is gone: 404), a true"
                   " or false in its own word (400), never what was taken down (404); none of them changing anything; and"
@@ -2681,7 +2681,7 @@ with app.test_request_context("/social/"):
                     hi, lo = max(lum11(c), lum11(ground)), min(lum11(c), lum11(ground))
                     top = max(top, (hi + 0.05) / (lo + 0.05))
                 return round(top, 2)
-            ac.post_json(f"/social/p/{b_sam}/shown", {"shown": False})
+            ac.post_json(f"/p/{b_sam}/shown", {"shown": False})
             paint = {}
             for scheme in ("light", "dark"):
                 ctx4, pg4 = browser_as(b, ana, scheme=scheme, reduced=True, dpr=2)
@@ -2691,7 +2691,7 @@ with app.test_request_context("/social/"):
                 paint[scheme] = {"hidden chip": best11(pg4, ".db-cell.is-hidden .gal-eye-chip"), "open eye": best11(pg4, ".db-cell:not(.is-hidden) .gal-eye-chip"),
                                  "the line": best11(pg4, ".db-note"), "the label": best11(pg4, ".db-strip .db-title")}
                 close_ctx(ctx4, pg4)
-            ac.post_json(f"/social/p/{b_sam}/shown", {"shown": True})
+            ac.post_json(f"/p/{b_sam}/shown", {"shown": True})
             check("the eye and \"Hidden\" read at 4.5:1 or more on their chip, and \"1 hidden from your post\" and the label on"
                   " the page, off the painted pixels, light and dark",
                   all(v >= 4.5 for d in paint.values() for v in d.values()), json.dumps(paint))
@@ -2712,24 +2712,24 @@ with app.test_request_context("/social/"):
             ula = someone(b, "ula", "Ula West")        # she does not
             nc_, tc_, uc_, oc_ = nia.client(), tom.client(), ula.client(), Client()
             for c_ in (nc_, tc_, uc_, oc_):
-                c_.get("/social/")
-            followed = nc_.post_json("/social/@tom/follow", {"following": True})[0]
+                c_.get("/")
+            followed = nc_.post_json("/@tom/follow", {"following": True})[0]
             cat = post_payload(nia, "Section 12, the cat", CAT)
-            oc_.get(f"/social/p/{cat}")       # a post's page has the token for somebody signed out (Home's first visit has none)
+            oc_.get(f"/p/{cat}")       # a post's page has the token for somebody signed out (Home's first visit has none)
 
             def kept_by(pid):
                 got = db("select drawback_by from social_posts where public_id = ?", (pid or "",))
                 return got[0][0] if got else "no row"
 
             def set_by(want, c=None, post=None, **kw):
-                return (c or nc_).post_json(f"/social/p/{post or cat}/drawback-by", {"by": want}, **kw)
+                return (c or nc_).post_json(f"/p/{post or cat}/drawback-by", {"by": want}, **kw)
 
             def told(st, j):
                 return f"{st} {j.get('error') if isinstance(j, dict) else ''}".strip()
 
             def start(c, post=None):
                 """The composer's way in (the row's pen): the drawing handed over, or the refusal."""
-                st, j = c.get_json(f"/social/p/{post or cat}/drawback")
+                st, j = c.get_json(f"/p/{post or cat}/drawback")
                 return "open" if st == 200 and isinstance(j, dict) and j.get("payload") else told(st, j)
 
             def send(who, seed, post=None):
@@ -2770,13 +2770,13 @@ with app.test_request_context("/social/"):
 
             # "PEOPLE I FOLLOW" IS WHOM SHE FOLLOWS NOW; who follows HER is not let in by that.
             set_by("follow")
-            nc_.post_json("/social/@tom/follow", {"following": False})
-            nc_.post_json("/social/@ula/follow", {"following": True})
+            nc_.post_json("/@tom/follow", {"following": False})
+            nc_.post_json("/@ula/follow", {"following": True})
             turned = {"unfollowed": start(tc_), "followed since": start(uc_)}
-            nc_.post_json("/social/@tom/follow", {"following": True})
-            nc_.post_json("/social/@ula/follow", {"following": False})
-            tc_.post_json("/social/@nia/follow", {"following": True})
-            uc_.post_json("/social/@nia/follow", {"following": True})
+            nc_.post_json("/@tom/follow", {"following": True})
+            nc_.post_json("/@ula/follow", {"following": False})
+            tc_.post_json("/@nia/follow", {"following": True})
+            uc_.post_json("/@nia/follow", {"following": True})
             back_ = {"followed again": start(tc_), "unfollowed again, and following her": start(uc_)}
             check("\"PEOPLE I FOLLOW\" IS WHOM SHE FOLLOWS NOW: unfollowed, he is closed out at once, and somebody she has"
                   " followed since is let in; and following HER lets nobody in",
@@ -2785,12 +2785,12 @@ with app.test_request_context("/social/"):
                   json.dumps({"turned": turned, "back": back_}))
 
             # THE ROUTE HER ⋯ USES: its guards.
-            words_only = (nc_.post_json("/social/posts", {"words": "Section 12, words alone"})[1] or {}).get("post")
+            words_only = (nc_.post_json("/posts", {"words": "Section 12, words alone"})[1] or {}).get("post")
             set_by("everyone")
             asked = {"no token": set_by("nobody", token=False)[0], "signed out": set_by("nobody", c=oc_)[0],
                      "somebody else": set_by("nobody", c=tc_)[0], "no such post": set_by("nobody", post="nosuchpost12")[0],
                      "words alone": set_by("nobody", post=words_only)[0], "a word it does not know": set_by("friends")[0],
-                     "nothing": nc_.post_json(f"/social/p/{cat}/drawback-by", {})[0], "a list": set_by(["nobody"])[0],
+                     "nothing": nc_.post_json(f"/p/{cat}/drawback-by", {})[0], "a list": set_by(["nobody"])[0],
                      "true": set_by(True)[0]}
             untouched = kept_by(cat)
             db_write("update social_posts set taken_down_at = datetime('now') where public_id = ?", (cat,))
@@ -2810,7 +2810,7 @@ with app.test_request_context("/social/"):
 
             # A NEW POST SAYS IT, as the composer sends it.
             def posted(body):
-                st, j = nc_.post_json("/social/posts", body)
+                st, j = nc_.post_json("/posts", body)
                 pid = j.get("post") if st == 200 and isinstance(j, dict) else None
                 return [st if pid is None else "posted", kept_by(pid) if pid else told(st, j)]
             n_before = db("select count(*) from social_posts")[0][0]
@@ -2868,8 +2868,8 @@ with app.test_request_context("/social/"):
             set_by("follow")
             at_follow = {"hers": sees(nia), "followed": sees(tom, end=True), "not followed": sees(ula, end=True)}
             cards_follow = {"hers": card_of(nia), "followed": card_of(tom), "not followed": card_of(ula)}
-            src = {"followed": tc_.get(f"/social/p/{cat}")[1], "not followed": uc_.get(f"/social/p/{cat}")[1],
-                   "signed out": oc_.get(f"/social/p/{cat}")[1], "hers": nc_.get(f"/social/p/{cat}")[1]}
+            src = {"followed": tc_.get(f"/p/{cat}")[1], "not followed": uc_.get(f"/p/{cat}")[1],
+                   "signed out": oc_.get(f"/p/{cat}")[1], "hers": nc_.get(f"/p/{cat}")[1]}
             marks = {k: [w for w in ('data-who="', "data-db-who", f'data-drawback="{cat}"') if w in v] for k, v in src.items()}
             set_by("nobody")
             at_nobody = {"hers": sees(nia), "followed": sees(tom), "not followed": sees(ula)}
@@ -3015,10 +3015,10 @@ with app.test_request_context("/social/"):
                 got["pen"] = pg_.evaluate("(s) => !!document.querySelector(s + ' .db-pen')", sel)
                 close_ctx(ctx_, pg_)
                 return got
-            on_hers = card_menu(nia, "/social/@nia", choose="nobody")
+            on_hers = card_menu(nia, "/@nia", choose="nobody")
             kept_card = kept_by(carded)
-            on_home = card_menu(nia, "/social/?tab=everyone")
-            his_home = card_menu(tom, "/social/?tab=everyone")
+            on_home = card_menu(nia, "/?tab=everyone")
+            his_home = card_menu(tom, "/?tab=everyone")
             check("FROM A CARD TOO, wherever her post is one: on her own page its ⋯ has the same card with the pill; set"
                   " to Nobody from there, the site has it and the card says so; on Home her card of it opens at Nobody,"
                   " her pen still there; and somebody else's card of that post has no such card in its ⋯, and no pen",
@@ -3293,7 +3293,7 @@ with app.test_request_context("/social/"):
                     pg.wait_for_timeout(600)
                     pg.tap("#composeSheet [data-who-switch] [data-choice=follow]")
                     pg.wait_for_timeout(400)
-                    with pg.expect_request(lambda r: r.url.endswith("/social/posts") and r.method == "POST", timeout=15000) as rq:
+                    with pg.expect_request(lambda r: r.url.endswith("/posts") and r.method == "POST", timeout=15000) as rq:
                         with pg.expect_navigation(timeout=30000):
                             pg.tap("#composeSheet [data-compose-post]")
                     body_ = json.loads(rq.value.post_data or "{}")
@@ -3303,7 +3303,7 @@ with app.test_request_context("/social/"):
                                         "then": {"followed": start(tc_, made_), "not followed": start(uc_, made_)}})
                 else:
                     # A DESK, UNDER REDUCE MOTION, AND LEFT AT EVERYONE: Everyone is sent (her default otherwise).
-                    with pg.expect_request(lambda r: r.url.endswith("/social/posts") and r.method == "POST", timeout=15000) as rq:
+                    with pg.expect_request(lambda r: r.url.endswith("/posts") and r.method == "POST", timeout=15000) as rq:
                         with pg.expect_navigation(timeout=30000):
                             pg.click("#composeSheet [data-compose-post]")
                     body_ = json.loads(rq.value.post_data or "{}")
@@ -3549,7 +3549,7 @@ with app.test_request_context("/social/"):
             seen13 = {}
             for screen in ("phone", "desk"):
                 ctx, pg = browser_as(b, theo, screen=screen)
-                pg.goto(BASE + "/social/@theo")
+                pg.goto(BASE + "/@theo")
                 ready(pg)
                 pg.wait_for_timeout(500)
                 seen13[screen] = pg.evaluate(TAPS, back13 or "")
@@ -3691,7 +3691,7 @@ with app.test_request_context("/social/"):
 
             def on2(who):
                 c = Client(cookies=who.ctx.cookies(BASE), xff=who.xff, origin=BASE2, base=BASE2)
-                c.get("/social/")
+                c.get("/")
                 return c
 
             def png(rgb):
@@ -3736,7 +3736,7 @@ with app.test_request_context("/social/"):
             both_pic, own_pic = png((40, 160, 90)), png((200, 60, 120))
             mine = answer(n=30, seed=72)
             mine["frames"][0]["background"] = {"color": "#123456"}
-            st2, j2 = on2(taro).post_json("/social/posts", {"words": "Brought her a ball of yarn", "draw_back": cat,
+            st2, j2 = on2(taro).post_json("/posts", {"words": "Brought her a ball of yarn", "draw_back": cat,
                                                             "payload": dict(mine, thumbnail=both_pic, thumbnailOwn=own_pic)})
             two = j2.get("post") if isinstance(j2, dict) else None
             r2 = row2(two) or {}
@@ -3768,7 +3768,7 @@ with app.test_request_context("/social/"):
             his0, hers0 = plays(r2.get("skribl")), plays(r2.get("on_skribl"))
             # 3. BOTH, AS EVER, FROM THE SITE.
             stb, jb = Client(cookies=kiko.ctx.cookies(BASE), xff=kiko.xff, origin=BASE2, base=BASE2).get_json(
-                f"/social/hands/play/both/{r2.get('skribl')}")
+                f"/hands/play/both/{r2.get('skribl')}")
             pb = (((jb or {}).get("skribl") or {}).get("frames") or [{}])[0].get("strokes") if isinstance(jb, dict) else None
             ops = CAT["frames"][0]["strokes"]
             line_both = (kept.get("line") or {})
@@ -3782,7 +3782,7 @@ with app.test_request_context("/social/"):
             views = {}
             for v in ("hers", "his"):
                 stv, jv = Client(cookies=kiko.ctx.cookies(BASE), xff=kiko.xff, origin=BASE2, base=BASE2).get_json(
-                    f"/social/hands/play/{v}/{r2.get('skribl')}")
+                    f"/hands/play/{v}/{r2.get('skribl')}")
                 fv = (((jv or {}).get("skribl") or {}).get("frames") or [{}])[0] if isinstance(jv, dict) else {}
                 views[v] = (stv, len(fv.get("strokes") or []), fv.get("background"), xy((fv.get("strokes") or [])[:3]))
             check("hers alone is her drawing as she posted it; his alone is his strokes at his pace on her paper",
@@ -3792,7 +3792,7 @@ with app.test_request_context("/social/"):
             # Kiko played Both, hers and his: his drawing counted once (a viewer a day); then Hana's his alone.
             his1, hers1 = plays(r2.get("skribl")), plays(r2.get("on_skribl"))
             sto = Client(cookies=hana.ctx.cookies(BASE), xff=hana.xff, origin=BASE2, base=BASE2).get_json(
-                f"/social/hands/play/his/{r2.get('skribl')}")[0]
+                f"/hands/play/his/{r2.get('skribl')}")[0]
             his2 = plays(r2.get("skribl"))
             check("a play of Both counts a play of his drawing, once a viewer a day, as Skribl's own player's fetch does;"
                   " his alone too (another viewer's); hers alone counts nothing toward hers",
@@ -3801,7 +3801,7 @@ with app.test_request_context("/social/"):
             # HER PICTURE AND HER SONG (the sixth answer: "hers, as today"): kept
             # out of his drawing, under his strokes and with them when they play.
             ph = post_payload(hana, "Section 15, on a photo with music", on_photo_with_music(seed=76))
-            stph, jph = on2(taro).post_json("/social/posts", {"words": "", "draw_back": ph,
+            stph, jph = on2(taro).post_json("/posts", {"words": "", "draw_back": ph,
                                                               "payload": dict(answer(n=14, seed=77), thumbnail=both_pic, thumbnailOwn=own_pic)})
             onph = (jph or {}).get("post") if isinstance(jph, dict) else None
             kept_media = media_of((stored(onph) or {}).get("payload"))
@@ -3809,7 +3809,7 @@ with app.test_request_context("/social/"):
             seen_media = {}
             for v in ("both", "hers", "his"):
                 stv, jv = Client(cookies=kiko.ctx.cookies(BASE), xff=kiko.xff, origin=BASE2, base=BASE2).get_json(
-                    f"/social/hands/play/{v}/{(row2(onph) or {}).get('skribl')}")
+                    f"/hands/play/{v}/{(row2(onph) or {}).get('skribl')}")
                 seen_media[v] = [stv] + media_of((jv or {}).get("skribl") if isinstance(jv, dict) else None)
             check("on a drawing with a photo and music: his own drawing keeps neither (they are hers); Both, hers and his"
                   " alone each play over her photo with her song",
@@ -3819,7 +3819,7 @@ with app.test_request_context("/social/"):
                                                                               for k, v_ in seen_media.items()}}))
             # The card, as somebody else sees it on her page's Posts (Home is theirs).
             ctx, pg = browser_as(b, kiko)
-            pg.goto(BASE2 + "/social/@taro")
+            pg.goto(BASE2 + "/@taro")
             pg.wait_for_timeout(800)
             card2 = pg.evaluate("""(post) => { const c = document.querySelector('.post-card[data-post="' + post + '"]'); if (!c) return null;
               const box = c.querySelector('.skribl-inline'), im = c.querySelector('.skribl-inline-poster');
@@ -3829,28 +3829,28 @@ with app.test_request_context("/social/"):
             stpic, ctpic, bpic = raw(card2["poster"] if card2 else "/", kiko)
             check("its card plays Both from the site (`api`, Skribl's seam) and rests on the picture of both; its line"
                   " says each hand's time; no pen on it yet; no note",
-                  card2 and (card2["api"] or "").endswith("/social/hands/play/both")
-                  and card2["poster"] == f"/social/hands/picture/{r2.get('skribl')}" and stpic == 200
+                  card2 and (card2["api"] or "").endswith("/hands/play/both")
+                  and card2["poster"] == f"/hands/picture/{r2.get('skribl')}" and stpic == 200
                   and bpic == base64.b64decode(both_pic.split(",", 1)[1]) and card2["parts"] and len(card2["parts"]) == 2
                   and not card2["pen"] and card2["note"] is None,
                   json.dumps({"card": card2, "picture": [stpic, ctpic]}))
             # A QUOTE OF IT (reposts.Quoted._both): its small card shows what its card shows.
-            stq, jq = on2(kiko).post_json("/social/posts", {"words": "Look at these two", "quote": two})
+            stq, jq = on2(kiko).post_json("/posts", {"words": "Look at these two", "quote": two})
             qpid = (jq or {}).get("post") if isinstance(jq, dict) else None
 
             def quoted_img(who):
-                stq_, _ct, body = raw(f"/social/p/{qpid}", who)
+                stq_, _ct, body = raw(f"/p/{qpid}", who)
                 got = re.findall(r'class="qt-card"[^>]*>.*?<img src="([^"]+)"', (body or b"").decode("utf-8", "replace"), re.S)
                 return stq_, (got[0] if got else None)
             qseen = quoted_img(kiko)
             check("a quote of it shows the picture of both, as its card does, not his strokes alone",
-                  stq == 200 and qseen == (200, f"/social/hands/picture/{r2.get('skribl')}"),
+                  stq == 200 and qseen == (200, f"/hands/picture/{r2.get('skribl')}"),
                   json.dumps({"quote": stq, "seen": qseen}))
             # 4. THE THREE VIEWS ON ITS OWN PAGE, phone and desk.
             seen4 = {}
             for screen in ("phone", "desk"):
                 c4, g4 = browser_as(b, kiko, screen=screen)
-                g4.goto(BASE2 + f"/social/p/{two}")
+                g4.goto(BASE2 + f"/p/{two}")
                 g4.wait_for_timeout(1200)
                 LOOK = """() => { const seg = document.querySelector('.hands-seg'); if (!seg) return null;
                   const bs = [...seg.querySelectorAll('button')], shown = [...document.querySelectorAll('[data-hands-view]')].filter(v => !v.hidden);
@@ -3862,7 +3862,7 @@ with app.test_request_context("/social/"):
                 first = g4.evaluate(LOOK)
                 got = {}
                 for v, nm in (("hers", "Hana’s"), ("his", "Taro’s")):
-                    with g4.expect_response(lambda r: f"/social/hands/play/{v}/" in r.url, timeout=15000) as resp:
+                    with g4.expect_response(lambda r: f"/hands/play/{v}/" in r.url, timeout=15000) as resp:
                         g4.locator(f'.hands-seg button[data-hands="{v}"]').tap() if screen == "phone" else g4.click(f'.hands-seg button[data-hands="{v}"]')
                         g4.wait_for_timeout(300)
                         g4.evaluate("() => { const v = [...document.querySelectorAll('[data-hands-view]')].find(x => !x.hidden); const p = v && SkriblInline.mount(v)[0]; if (p) p.play(); }")
@@ -3882,14 +3882,14 @@ with app.test_request_context("/social/"):
             kiko_id, hana_id = pid_of("kiko")[0], pid_of("hana")[0]
             db_write("insert into social_blocks (blocker_id, blocked_id, created_at) values (?, ?, ?)",
                      (kiko_id, hana_id, "2026-11-25 12:00:00"))
-            pg.goto(BASE2 + f"/social/p/{two}")
+            pg.goto(BASE2 + f"/p/{two}")
             pg.wait_for_timeout(900)
             hid = pg.evaluate("""() => { const box = document.querySelector('.post-page .skribl-inline'), n = document.querySelector('.post-page .hands-note');
               return { api: box && box.getAttribute('data-skribl-api'), poster: (box && box.querySelector('.skribl-inline-poster') || {}).getAttribute ? box.querySelector('.skribl-inline-poster').getAttribute('src') : null,
                        pill: !!document.querySelector('.hands-seg'), note: n ? n.textContent : null, views: document.querySelectorAll('[data-hands-view]').length }; }""")
-            sth = Client(cookies=kiko.ctx.cookies(BASE), xff=kiko.xff, origin=BASE2, base=BASE2).get_json(f"/social/hands/play/both/{r2.get('skribl')}")[0]
-            sthp = raw(f"/social/hands/picture/{r2.get('skribl')}", kiko)[0]
-            nobody = raw(f"/social/hands/play/both/{r2.get('skribl')}")[0]
+            sth = Client(cookies=kiko.ctx.cookies(BASE), xff=kiko.xff, origin=BASE2, base=BASE2).get_json(f"/hands/play/both/{r2.get('skribl')}")[0]
+            sthp = raw(f"/hands/picture/{r2.get('skribl')}", kiko)[0]
+            nobody = raw(f"/hands/play/both/{r2.get('skribl')}")[0]
             qhid = quoted_img(kiko)
             db_write("delete from social_blocks where blocker_id = ? and blocked_id = ?", (kiko_id, hana_id))
             check("...and the quote of it shows them his own picture too, his strokes alone",
@@ -3897,13 +3897,13 @@ with app.test_request_context("/social/"):
             check("to somebody a block stands between her and: his strokes alone, from Skribl, resting on his own"
                   " picture, \"The original isn’t shown to you\", no pill; the site's routes as gone (the picture his"
                   " own, sent on); nobody signed in sees both",
-                  hid["api"] and "/social/hands/" not in hid["api"] and hid["poster"] == f"/s/{r2.get('skribl')}/poster"
+                  hid["api"] and "/hands/" not in hid["api"] and hid["poster"] == f"/s/{r2.get('skribl')}/poster"
                   and not hid["pill"] and hid["views"] == 0 and hid["note"] == "The original isn’t shown to you"
                   and sth == 404 and sthp in (301, 302, 303, 307) and nobody == 200,
                   json.dumps({"page": hid, "play": sth, "picture": sthp, "nobody": nobody}))
             # 7. TAKEN DOWN: removed, for everybody.
             db_write("update social_posts set taken_down_at = ? where public_id = ?", ("2026-11-25 12:00:00", cat))
-            pg.goto(BASE2 + f"/social/p/{two}")
+            pg.goto(BASE2 + f"/p/{two}")
             pg.wait_for_timeout(900)
             down = pg.evaluate("() => { const n = document.querySelector('.post-page .hands-note'); return [n ? n.textContent : null, !!document.querySelector('.hands-seg')]; }")
             db_write("update social_posts set taken_down_at = null where public_id = ?", (cat,))
@@ -3911,34 +3911,34 @@ with app.test_request_context("/social/"):
                   down == ["Hana’s drawing was removed", False], json.dumps(down))
             # 8. NOT DRAWN BACK ON YET (the seventh answer: one original, one answer).
             c8 = taro.client()
-            c8.get("/social/")
-            st8a, j8a = c8.get_json(f"/social/p/{two}/drawback")
-            st8b, j8b = on2(kiko).post_json("/social/posts", {"words": "", "draw_back": two, "payload": answer(n=8, seed=73)})
+            c8.get("/")
+            st8a, j8a = c8.get_json(f"/p/{two}/drawback")
+            st8b, j8b = on2(kiko).post_json("/posts", {"words": "", "draw_back": two, "payload": answer(n=8, seed=73)})
             check("a two-hands draw-back is not drawn back on yet: the composer's way in and the post both say"
                   " \"hands\"",
                   st8a == 400 and (j8a or {}).get("why") == "hands" and st8b == 400 and (j8b or {}).get("why") == "hands",
                   json.dumps({"way in": [st8a, j8a], "post": [st8b, j8b]})[:400])
             # 9. OLD DRAW-BACKS UNTOUCHED, on the switch-on server too.
-            pg.goto(BASE2 + f"/social/p/{old}")
+            pg.goto(BASE2 + f"/p/{old}")
             pg.wait_for_timeout(900)
             olds = pg.evaluate("""() => { const box = document.querySelector('.post-page .skribl-inline');
               return { api: box && box.getAttribute('data-skribl-api'), pill: !!document.querySelector('.hands-seg'), note: !!document.querySelector('.hands-note') }; }""")
             check("a draw-back from before stays as it was, one joined drawing played from Skribl, no pill and no note",
-                  olds["api"] and "/social/hands/" not in olds["api"] and not olds["pill"] and not olds["note"], json.dumps(olds))
+                  olds["api"] and "/hands/" not in olds["api"] and not olds["pill"] and not olds["note"], json.dumps(olds))
             # 5. HER REMOVAL: she deletes her post.
-            stdel = on2(hana).post_json(f"/social/p/{cat}/delete", {})[0]
-            pg.goto(BASE2 + f"/social/p/{two}")
+            stdel = on2(hana).post_json(f"/p/{cat}/delete", {})[0]
+            pg.goto(BASE2 + f"/p/{two}")
             pg.wait_for_timeout(900)
             gone = pg.evaluate("""() => { const box = document.querySelector('.post-page .skribl-inline'), n = document.querySelector('.post-page .hands-note');
               return { api: box && box.getAttribute('data-skribl-api'), poster: box ? box.querySelector('.skribl-inline-poster').getAttribute('src') : null,
                        pill: !!document.querySelector('.hands-seg'), note: n ? n.textContent : null }; }""")
             close_ctx(ctx, pg)
             r5 = row2(two) or {}
-            st5 = raw(f"/social/hands/play/both/{r2.get('skribl')}", kiko)[0]
+            st5 = raw(f"/hands/play/both/{r2.get('skribl')}", kiko)[0]
             check("she deletes her post: his post shows his strokes alone, from Skribl, resting on his own picture,"
                   " \"Hana’s drawing was removed\" under it, no pill; the picture and line of both gone, the drawing it"
                   " answered let go of, still two hands; the site's routes as gone",
-                  stdel == 200 and gone["api"] and "/social/hands/" not in gone["api"]
+                  stdel == 200 and gone["api"] and "/hands/" not in gone["api"]
                   and gone["poster"] == f"/s/{r2.get('skribl')}/poster" and not gone["pill"]
                   and gone["note"] == "Hana’s drawing was removed" and side(r2.get("id")) is None
                   and r5.get("on") is None and r5.get("on_skribl") is None and r5.get("two_hands") == 1 and st5 == 404,
@@ -3946,10 +3946,10 @@ with app.test_request_context("/social/"):
             # 10. SAID IN CODE, with SQLite's cascade off on a copy: her post deleted
             # lets go of his, and takes what is kept beside it; his deleted, his.
             cat2 = post_payload(hana, "Section 15, a second cat", CAT)
-            st10, j10 = on2(taro).post_json("/social/posts", {"words": "", "draw_back": cat2,
+            st10, j10 = on2(taro).post_json("/posts", {"words": "", "draw_back": cat2,
                                                               "payload": dict(answer(n=10, seed=74), thumbnail=both_pic, thumbnailOwn=own_pic)})
             ans2 = j10.get("post") if isinstance(j10, dict) else None
-            st10b, j10b = on2(taro).post_json("/social/posts", {"words": "", "draw_back": cat2,
+            st10b, j10b = on2(taro).post_json("/posts", {"words": "", "draw_back": cat2,
                                                                 "payload": dict(answer(n=10, seed=75), thumbnail=both_pic, thumbnailOwn=own_pic)})
             ans3 = j10b.get("post") if isinstance(j10b, dict) else None
             copy = os.path.join(TMP, "hands-probe.db")
@@ -3996,7 +3996,7 @@ with app.app_context():
             # 11. THROUGH THE REAL PAD: his drawing rests on his lines alone.
             cat3 = post_payload(hana, "Section 15, the Pad's cat", CAT)
             c11, g11 = browser_as(b, taro)
-            g11.goto(BASE2 + "/social/@hana")
+            g11.goto(BASE2 + "/@hana")
             g11.wait_for_timeout(900)
             pen = f'.post-card[data-post="{cat3}"] .db-pen'
             g11.locator(pen).scroll_into_view_if_needed()
@@ -4081,10 +4081,10 @@ with app.app_context():
 
             # THE ROUTE hands her Flip over, page for page; the first step's limits are refused, saying why.
             tc16 = theo16.client()
-            tc16.get("/social/")
-            r_ok = tc16.get_json(f"/social/p/{fl16}/drawback")
-            r_loop = tc16.get_json(f"/social/p/{looped}/drawback")
-            r_draw = tc16.get_json(f"/social/p/{draws}/drawback")
+            tc16.get("/")
+            r_ok = tc16.get_json(f"/p/{fl16}/drawback")
+            r_loop = tc16.get_json(f"/p/{looped}/drawback")
+            r_draw = tc16.get_json(f"/p/{draws}/drawback")
             okp = (r_ok[1] or {}).get("payload") or {} if isinstance(r_ok[1], dict) else {}
             drp = (r_draw[1] or {}).get("payload") or {} if isinstance(r_draw[1], dict) else {}
             check("the composer's way in hands her Flip over whole (her ten pages, her hold on page 6, her pages per"
@@ -4519,9 +4519,9 @@ with app.app_context():
             # alone, pointing to hers; Both, hers and his from the site, page for page.
             BASE2 = switch_on()
             c2 = Client(cookies=theo16.ctx.cookies(BASE), xff=theo16.xff, origin=BASE2, base=BASE2)
-            c2.get("/social/")
+            c2.get("/")
             mine2 = his_pages({5: shadow(5, seed=3), 8: shadow(8, n=7, seed=5)})
-            st2, j2 = c2.post_json("/social/posts", {"words": "A shadow for her ball", "draw_back": phl, "payload": mine2})
+            st2, j2 = c2.post_json("/posts", {"words": "A shadow for her ball", "draw_back": phl, "payload": mine2})
             two16 = j2.get("post") if isinstance(j2, dict) else None
             r2 = db("select two_hands, drawn_on_skribl_id, undrawable, skribl_id from social_posts where public_id = ?", (two16 or "",))
             r2 = dict(zip(("two_hands", "on_skribl", "undrawable", "skribl"), r2[0])) if r2 else {}
@@ -4542,7 +4542,7 @@ with app.app_context():
             views = {}
             kc = Client(cookies=ana16.ctx.cookies(BASE), xff=ana16.xff, origin=BASE2, base=BASE2)
             for v in ("both", "hers", "his"):
-                stv, jv = kc.get_json(f"/social/hands/play/{v}/{r2.get('skribl')}")
+                stv, jv = kc.get_json(f"/hands/play/{v}/{r2.get('skribl')}")
                 views[v] = (((jv or {}).get("skribl") or {}).get("frames") or []) if stv == 200 and isinstance(jv, dict) else stv
             n_her = [len(f["strokes"]) for f in ball["frames"]]
             n_his = [len(f["strokes"]) for f in mine2["frames"]]
@@ -4606,8 +4606,8 @@ with app.app_context():
 
             # THE WAY IN hands her balloons over with her recolours as she made them.
             tc17 = theo17.client()
-            tc17.get("/social/")
-            r17 = tc17.get_json(f"/social/p/{bal}/drawback")
+            tc17.get("/")
+            r17 = tc17.get_json(f"/p/{bal}/drawback")
             got17 = (((r17[1] or {}).get("payload") or {}) if isinstance(r17[1], dict) else {})
             check("the composer's way in hands her balloons over whole, her three recolours as she made them",
                   r17[0] == 200 and (got17.get("frames") or [{}])[0].get("recolors") == HERS17,
@@ -4660,8 +4660,8 @@ with app.app_context():
                 _Im.new("RGB", (60, 32), rgb).save(buf, format="PNG")
                 return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
             c2 = Client(cookies=theo17.ctx.cookies(BASE), xff=theo17.xff, origin=BASE2, base=BASE2)
-            c2.get("/social/")
-            st2h, j2h = c2.post_json("/social/posts", {"words": "", "draw_back": bal,
+            c2.get("/")
+            st2h, j2h = c2.post_json("/posts", {"words": "", "draw_back": bal,
                                                        "payload": dict(his17(172), thumbnail=png17((40, 160, 90)),
                                                                        thumbnailOwn=png17((200, 60, 120)))})
             two17 = j2h.get("post") if isinstance(j2h, dict) else None
@@ -4671,7 +4671,7 @@ with app.app_context():
             views17 = {}
             for v in ("both", "hers", "his"):
                 stv, jv = Client(cookies=ana17.ctx.cookies(BASE), xff=ana17.xff, origin=BASE2, base=BASE2).get_json(
-                    f"/social/hands/play/{v}/{sk17}")
+                    f"/hands/play/{v}/{sk17}")
                 fv = (((jv or {}).get("skribl") or {}).get("frames") or [{}])[0] if isinstance(jv, dict) else {}
                 views17[v] = [{k: e.get(k) for k in KEYS} for e in fv.get("recolors") or []] if stv == 200 else stv
             mine_rc = [{"g": 1, "n": 24, "k": 0, "at": 2, "was": "#7c5cff", "to": "#ff6c2f"}]
@@ -4930,9 +4930,9 @@ with app.app_context():
                   tiles: [...l.querySelectorAll('.db-ti')].map(t => ({ src: new URL(t.querySelector('img').src).pathname, plate: !!t.querySelector('.db-ti-plate') })),
                   pen: (c.querySelector('.db-pen span') || {}).textContent || null }; }
               return out; }"""
-            tsrc = lambda k, h: f"/social/p/{backs18[(k, h)]}/tile"  # noqa: E731
+            tsrc = lambda k, h: f"/p/{backs18[(k, h)]}/tile"  # noqa: E731
             ctx, pg = browser_as(b, kai18)
-            pg.goto(BASE + "/social/@ana18")
+            pg.goto(BASE + "/@ana18")
             ready(pg)
             pg.wait_for_timeout(500)
             seen = pg.evaluate(READ, list(posts18.values()))
@@ -4943,10 +4943,10 @@ with app.app_context():
                          for k in want_words}
             check("the words name the newest two: one, \"Theo drew back\"; two, \"Mira and Theo\"; three, all three; past"
                   " that, \"Cyd, Juno and 2 others drew back\"; the line opens the post's page of every draw-back",
-                  got_words == want_words and all((seen[posts18[k]] or {}).get("href") == f"/social/p/{posts18[k]}/draw-backs"
+                  got_words == want_words and all((seen[posts18[k]] or {}).get("href") == f"/p/{posts18[k]}/draw-backs"
                                                   for k in want_words), json.dumps({"words": got_words}))
             four = seen.get(posts18["four"]) or {}
-            check("the tiles: the newest three, newest first, each its own tile (/social/p/<id>/tile); Cyd's, from an"
+            check("the tiles: the newest three, newest first, each its own tile (/p/<id>/tile); Cyd's, from an"
                   " editor before tiles, the whole draw-back cut out of its card; one tile for one draw-back, two for two",
                   [t["src"] for t in four.get("tiles", [])] == [tsrc("four", "cyd18"), tsrc("four", "juno18"), tsrc("four", "mira18")]
                   and [t["plate"] for t in four.get("tiles", [])] == [True, False, False]
@@ -4964,17 +4964,17 @@ with app.app_context():
             db_write("update social_posts set drawn_on_hidden_at = ? where public_id = ?",
                      (time.strftime("%Y-%m-%d %H:%M:%S"), backs18[("three", "mira18")]))
             kc = kai18.client()
-            kc.get("/social/")
-            st_blk = kc.post_json("/social/@juno18/block", {})[0]
+            kc.get("/")
+            st_blk = kc.post_json("/@juno18/block", {})[0]
             st_you, j_you = draw_back(kai18, posts18["two"], dict(answer(seed=60), thumbnailTile=tile_png((20, 20, 20))))
             ctx, pg = browser_as(b, kai18)
-            pg.goto(BASE + "/social/@ana18")
+            pg.goto(BASE + "/@ana18")
             ready(pg)
             pg.wait_for_timeout(500)
             mine18 = pg.evaluate(READ, list(posts18.values()))
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, None)
-            pg.goto(BASE + "/social/@ana18")
+            pg.goto(BASE + "/@ana18")
             ready(pg)
             pg.wait_for_timeout(500)
             out18 = pg.evaluate(READ, list(posts18.values()))
@@ -4995,7 +4995,7 @@ with app.app_context():
                   and w_(out18, "two") == "Kai, Mira and Theo drew back" and p_(out18, "two") is None,
                   json.dumps({"kai": w_(mine18, "two"), "signed out": [w_(out18, "two"), p_(out18, "two")]}))
             ctx, pg = browser_as(b, kai18)
-            pg.goto(BASE + f"/social/p/{posts18['four']}")
+            pg.goto(BASE + f"/p/{posts18['four']}")
             ready(pg)
             on_page = pg.evaluate("() => document.querySelectorAll('.db-peek').length")
             home(pg)
@@ -5042,7 +5042,7 @@ with app.app_context():
                     if safe != (0, 0):
                         ctx.new_cdp_session(pg).send("Emulation.setSafeAreaInsetsOverride",
                                                      {"insets": {"top": safe[0], "bottom": safe[1], "left": 0, "right": 0}})
-                    pg.goto(BASE + f"/social/flows?show=everyone&start={posts18[k]}")
+                    pg.goto(BASE + f"/bloobtoob?show=everyone&start={posts18[k]}")
                     pg.wait_for_function("() => document.readyState === 'complete' && !!document.querySelector('.wt-slide.is-on')", timeout=15000)
                     quiet_here = screen == "phone" and safe == (0, 0) and k == "four"
                     if quiet_here:
@@ -5064,7 +5064,7 @@ with app.app_context():
             f4, f0 = flows18.get("phone 0/0 four") or {}, flows18.get("phone 0/0 none") or {}
             check("in Flows, a slide with draw-backs carries the line, in Home's words and to the same page of every"
                   " draw-back; a slide with none carries none",
-                  f4.get("words") == home_words and f4.get("href") == f"/social/p/{posts18['four']}/draw-backs"
+                  f4.get("words") == home_words and f4.get("href") == f"/p/{posts18['four']}/draw-backs"
                   and f4.get("post") == posts18["four"] and f0.get("post") == posts18["none"] and (f0.get("box") or {}).get("answers") is None,
                   json.dumps({"four": {k: f4.get(k) for k in ("post", "words", "href")}, "none": f0.get("box") and f0["box"].get("answers")}))
             # WHERE, not only apart: a line nobody placed falls into the empty row over the name, where it touches
@@ -5112,7 +5112,7 @@ with app.app_context():
             inks = {}
             for scheme in ("light", "dark"):
                 ctx, pg = browser_as(b, kai18, scheme=scheme)
-                pg.goto(BASE + "/social/@ana18")
+                pg.goto(BASE + "/@ana18")
                 ready(pg)
                 inks[scheme] = pg.evaluate(INK, posts18["four"])
                 close_ctx(ctx, pg)
@@ -5149,8 +5149,8 @@ with app.app_context():
             miles19 = post_payload(ana19, "Section 19, drawn back on twenty-five times", on_paper19(91))
             few19 = post_payload(ana19, "Section 19, four", on_paper19(92))
             ac = ana19.client()
-            ac.get("/social/")
-            st_mute = ac.post_json("/social/@tam19/mute", {})[0]
+            ac.get("/")
+            st_mute = ac.post_json("/@tam19/mute", {})[0]
             sent19, order19 = [], []
             for i in range(4):                                   # her other drawing first: four, no milestone
                 sent19.append(draw_back(sol19, few19, answer(n=8, seed=140 + i))[0])
@@ -5171,7 +5171,7 @@ import json
 from datetime import timedelta
 from app import create_app
 app = create_app()
-with app.test_request_context("/social/"):
+with app.test_request_context("/"):
     from social.models import Person, utcnow
     from social.push import nudges_for
     import sqlalchemy as sa
@@ -5196,7 +5196,7 @@ with app.test_request_context("/social/"):
 
             def activity_of(who):
                 ctx, pg = browser_as(b, who)
-                pg.goto(BASE + "/social/activity")
+                pg.goto(BASE + "/activity")
                 ready(pg)
                 got = pg.evaluate(MILES)
                 close_ctx(ctx, pg)
@@ -5204,7 +5204,7 @@ with app.test_request_context("/social/"):
 
             def number_of(post):
                 ctx, pg = browser_as(b, ana19)
-                pg.goto(BASE + "/social/@ana19")
+                pg.goto(BASE + "/@ana19")
                 ready(pg)
                 got = pg.evaluate("(p) => { const c = document.querySelector('.post-card[data-post=\"' + p + '\"] .db-pen span');"
                                   " return c ? +c.textContent : 0; }", post)
@@ -5219,7 +5219,7 @@ with app.test_request_context("/social/"):
                   json.dumps({"seen": [[m["say"], m["at"]] for m in seen19], "want": want19}))
             check("...each opens the drawing's page of every draw-back, with the drawing's picture; in the faces' place the"
                   " pen in a disc the size of a face (44px, round), hidden from a screen reader, which reads the words",
-                  bool(seen19) and all(m["href"] == f"/social/p/{miles19}/draw-backs" and m["pic"] and not m["faces"] and m["pen"]
+                  bool(seen19) and all(m["href"] == f"/p/{miles19}/draw-backs" and m["pic"] and not m["faces"] and m["pen"]
                                        and m["disc"][:2] == [44, 44] and m["disc"][2] == "50%" and m["hidden"] == "true" for m in seen19),
                   json.dumps([{k: m[k] for k in ("href", "pic", "faces", "disc", "hidden", "pen")} for m in seen19[:1]]))
             check("...and nobody else's: Rio's Activity says nothing of Ana's milestones",
@@ -5232,7 +5232,7 @@ with app.test_request_context("/social/"):
             # drawing (Her say): 24, no 25; then blocks Rio: 9, the 5 alone, now the fifth of what is counted (Sol's last).
             db_write("update social_posts set drawn_on_hidden_at = ? where public_id = ?", (time.strftime("%Y-%m-%d %H:%M:%S"), order19[24]))
             hid19 = ([(int(m["bold"].split()[0]), m["at"]) for m in activity_of(ana19)], number_of(miles19))
-            st_blk19 = ac.post_json("/social/@rio19/block", {})[0]
+            st_blk19 = ac.post_json("/@rio19/block", {})[0]
             blk19 = ([(int(m["bold"].split()[0]), m["at"]) for m in activity_of(ana19)], number_of(miles19))
             check("by the number's own rules, and agreeing with it: one Ana hid from her drawing (Her say) is not counted,"
                   " 24 and no 25; nobody across her block, 9, the 5 alone, its time now the fifth counted",
@@ -5252,7 +5252,7 @@ with app.test_request_context("/social/"):
             discs = {}
             for scheme in ("light", "dark"):
                 ctx, pg = browser_as(b, ana19, scheme=scheme)
-                pg.goto(BASE + "/social/activity")
+                pg.goto(BASE + "/activity")
                 ready(pg)
                 discs[scheme] = pg.evaluate(DISC)
                 close_ctx(ctx, pg)
@@ -5306,9 +5306,9 @@ with app.test_request_context("/social/"):
             seen20 = {}
             for who, tag in ((kit20, "in"), (None, "out")):
                 ctx, pg = browser_as(b, who)
-                for pick, path in (("everyone", "/social/explore"), ("following", "/social/explore?show=following"),
-                                   ("hot", "/social/explore?sort=hot"), ("moving", "/social/explore?sort=moving"),
-                                   ("following+hot", "/social/explore?show=following&sort=hot")):
+                for pick, path in (("everyone", "/explore"), ("following", "/explore?show=following"),
+                                   ("hot", "/explore?sort=hot"), ("moving", "/explore?sort=moving"),
+                                   ("following+hot", "/explore?show=following&sort=hot")):
                     pg.goto(BASE + path)
                     ready(pg)
                     pg.wait_for_timeout(300)
@@ -5366,16 +5366,16 @@ with app.test_request_context("/social/"):
             for bp in backs20["three"][:2]:
                 db_write("update social_posts set drawn_on_hidden_at = ? where public_id = ?", (time.strftime("%Y-%m-%d %H:%M:%S"), bp))
             ctx, pg = browser_as(b, kit20)
-            pg.goto(BASE + "/social/explore")
+            pg.goto(BASE + "/explore")
             ready(pg)
             hid20 = {name20[t["post"]]: t["n"] for t in pg.evaluate(TILES20, mine20)}
             # Its count where a count is shown: the pen's on its card (Ana's Posts, as Kit sees them), said in its name.
             kc = kit20.client()
-            kc.get("/social/")
-            _, mp20 = kc.get_json("/social/@ana20/more?tab=posts")
+            kc.get("/")
+            _, mp20 = kc.get_json("/@ana20/more?tab=posts")
             pen20 = re.search(r'data-drawback="' + re.escape(posts20["three"]) + r'"[^>]*?aria-label="Draw back(?:, (\d+) draw-backs?)?"',
                               mp20.get("html", "") if isinstance(mp20, dict) else "")
-            pg.goto(BASE + "/social/explore?sort=moving")
+            pg.goto(BASE + "/explore?sort=moving")
             ready(pg)
             hidmv = [name20[t["post"]] for t in pg.evaluate(TILES20, mine20)]
             close_ctx(ctx, pg)
@@ -5386,7 +5386,7 @@ with app.test_request_context("/social/"):
                   json.dumps({"card": pen20.group(1) if pen20 else "no pen", "tiles": hid20, "moving": hidmv}))
             # THE TAP: Moving from Everyone swaps the tiles in place; the address says so; a reload opens on Moving.
             ctx, pg = browser_as(b, kit20)
-            pg.goto(BASE + "/social/explore")
+            pg.goto(BASE + "/explore")
             ready(pg)
             pg.wait_for_selector("[data-gal-pick][data-pill]", timeout=10000)
             pg.locator("[data-gal-pick] button[data-pick=moving]").tap()
@@ -5416,7 +5416,7 @@ with app.test_request_context("/social/"):
                                         " document.head.appendChild(s); });")
                     pg.close()
                     pg = ctx.new_page()
-                pg.goto(BASE + "/social/explore")
+                pg.goto(BASE + "/explore")
                 ready(pg)
                 fit20[face] = pg.evaluate(FIT20)
                 close_ctx(ctx, pg)
@@ -5443,7 +5443,7 @@ with app.test_request_context("/social/"):
                     pg.close()
                     pg = ctx.new_page()
                     pg.set_viewport_size({"width": 320, "height": 760})
-                pg.goto(BASE + "/social/explore")
+                pg.goto(BASE + "/explore")
                 ready(pg)
                 give20[face] = pg.evaluate(GIVE20)
                 close_ctx(ctx, pg)
@@ -5491,9 +5491,9 @@ with app.test_request_context("/social/"):
             for bp in old21:
                 db_write("update social_posts set created_at = ? where public_id = ?", (long_ago, bp))
             nc = nia21.client()
-            nc.get("/social/")
-            pinned21 = nc.post_json(f"/social/p/{posts21['pinned']}/pin", {"pinned": True})[0]
-            reposted21 = nc.post_json(f"/social/p/{lous21}/repost", {"reposted": True})[0]
+            nc.get("/")
+            pinned21 = nc.post_json(f"/p/{posts21['pinned']}/pin", {"pinned": True})[0]
+            reposted21 = nc.post_json(f"/p/{lous21}/repost", {"reposted": True})[0]
             check("the instrument: Nia's drawings answered five times (four of them eight days ago), three and two times,"
                   " one never, pinned; her repost of Lou's, answered six times; every draw-back posted",
                   all(posts21.values()) and lous21 and len(sent21) == 16 and all(v == 200 for v in sent21)
@@ -5513,8 +5513,8 @@ with app.test_request_context("/social/"):
             seen21 = {}
             for who, tag in ((kit21, "kit"), (None, "out"), (nia21, "nia")):
                 ctx, pg = browser_as(b, who)
-                for key, path in (("new", "/social/@nia21"), ("moving", "/social/@nia21?sort=moving"),
-                                  ("week", "/social/@nia21?sort=moving&over=week"), ("gallery", "/social/@nia21/gallery")):
+                for key, path in (("new", "/@nia21"), ("moving", "/@nia21?sort=moving"),
+                                  ("week", "/@nia21?sort=moving&over=week"), ("gallery", "/@nia21/gallery")):
                     pg.goto(BASE + path)
                     ready(pg)
                     pg.wait_for_timeout(250)
@@ -5556,15 +5556,15 @@ with app.test_request_context("/social/"):
                   names21("kit", "week") == ["three", "two", "five"] and names21("out", "week") == ["three", "two", "five"],
                   json.dumps({"kit": names21("kit", "week"), "out": names21("out", "week")}))
             ctx, pg = browser_as(b, kit21)
-            pg.goto(BASE + "/social/@oli21?sort=moving")
+            pg.goto(BASE + "/@oli21?sort=moving")
             ready(pg)
             nobody = [pg.evaluate(ROW21)["none"]]
-            pg.goto(BASE + "/social/@oli21?sort=moving&over=week")
+            pg.goto(BASE + "/@oli21?sort=moving&over=week")
             ready(pg)
             nobody.append(pg.evaluate(ROW21)["none"])
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, oli21)
-            pg.goto(BASE + "/social/@oli21?sort=moving")
+            pg.goto(BASE + "/@oli21?sort=moving")
             ready(pg)
             nobody.append(pg.evaluate(ROW21)["none"])
             close_ctx(ctx, pg)
@@ -5581,7 +5581,7 @@ with app.test_request_context("/social/"):
                        opts: [...sw.querySelectorAll('button')].map(b => [b.textContent.trim(), b.getAttribute('aria-pressed'), Math.round(b.getBoundingClientRect().height)]),
                        say: p.querySelector('[data-mv-say]').textContent.trim(), fail: (() => { const f = p.querySelector('[data-mv-fail]'); return f.hidden ? null : f.textContent; })() }; }"""
             ctx, pg = browser_as(b, nia21)
-            pg.goto(BASE + "/social/you")
+            pg.goto(BASE + "/you")
             ready(pg)
             pg.wait_for_timeout(300)
             first21 = pg.evaluate(SET21)
@@ -5589,12 +5589,12 @@ with app.test_request_context("/social/"):
             pg.wait_for_timeout(800)
             picked21 = pg.evaluate(SET21)
             kept21 = db("select moving_over from social_people where handle_key = 'nia21'")
-            pg.goto(BASE + "/social/you")
+            pg.goto(BASE + "/you")
             ready(pg)
             again21 = pg.evaluate(SET21)
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, kit21)
-            pg.goto(BASE + "/social/@nia21?sort=moving")
+            pg.goto(BASE + "/@nia21?sort=moving")
             ready(pg)
             visitor21 = pg.evaluate(ROW21)
             close_ctx(ctx, pg)
@@ -5612,22 +5612,22 @@ with app.test_request_context("/social/"):
                   json.dumps({"first": first21, "picked": picked21, "kept": kept21, "again": again21,
                               "visitor": [pressed21(visitor21["over"]), [name21.get(p, "?") for p in visitor21["cards"]]]}))
             ctx, pg = browser_as(b, nia21)
-            pg.goto(BASE + "/social/you")
+            pg.goto(BASE + "/you")
             ready(pg)
-            pg.route("**/social/you/moving-over", lambda r: r.abort())
+            pg.route("**/you/moving-over", lambda r: r.abort())
             pg.locator('[data-mv-switch] [data-choice="all"]').click()
             pg.wait_for_timeout(900)
             refused21 = pg.evaluate(SET21)
             still21 = db("select moving_over from social_people where handle_key = 'nia21'")
             close_ctx(ctx, pg)
             c21 = nia21.client()
-            c21.get("/social/you")
+            c21.get("/you")
             anon21 = Client()
-            anon21.get("/social/@nia21")        # a page's token, which everybody's page carries
-            guards21 = {"not a window": c21.post_json("/social/you/moving-over", {"over": "month"})[0],
-                        "no token": c21.post_json("/social/you/moving-over", {"over": "all"}, token=False)[0],
-                        "signed out": anon21.post_json("/social/you/moving-over", {"over": "all"}, token=anon21.token or False)[0]}
-            back21 = c21.post_json("/social/you/moving-over", {"over": "all"})
+            anon21.get("/@nia21")        # a page's token, which everybody's page carries
+            guards21 = {"not a window": c21.post_json("/you/moving-over", {"over": "month"})[0],
+                        "no token": c21.post_json("/you/moving-over", {"over": "all"}, token=False)[0],
+                        "signed out": anon21.post_json("/you/moving-over", {"over": "all"}, token=anon21.token or False)[0]}
+            back21 = c21.post_json("/you/moving-over", {"over": "all"})
             check("a tap that cannot reach the site puts the pill and its line back and says so, kindly, nothing kept;"
                   " refused: a window not there 400, without the page's token 403, signed out 401",
                   refused21["opts"][1][1] == "true" and refused21["say"] == week_
@@ -5676,7 +5676,7 @@ with app.test_request_context("/social/"):
                 for reduced in (False, True):
                     tag = f"{scheme}{' reduced' if reduced else ''}"
                     ctx, pg = browser_as(b, kit21, scheme=scheme, reduced=reduced)
-                    pg.goto(BASE + "/social/@nia21")
+                    pg.goto(BASE + "/@nia21")
                     ready(pg)
                     pg.wait_for_timeout(500)
                     y21 = pg.evaluate("() => { const p = document.querySelector('[data-prof-sorts]'); const y = Math.max(0, p.getBoundingClientRect().top + scrollY - 12); scrollTo(0, y); return scrollY; }")
@@ -5702,7 +5702,7 @@ with app.test_request_context("/social/"):
                   " pill glides (eight frames or more, none more than 30% of the way) and starts before the posts change;"
                   " the posts fade (none more than 35%), change only while they can't be seen (0.05 or less), and fade"
                   " back; the window fades in where it stood; the page doesn't scroll; the address says Moving",
-                  all(got21[t]["ok"] and got21[t]["at"] > 0 and got21[t]["url"] == "/social/@nia21?sort=moving&over=all"
+                  all(got21[t]["ok"] and got21[t]["at"] > 0 and got21[t]["url"] == "/@nia21?sort=moving&over=all"
                       and got21[t]["cards"] == ["five", "three", "two"] for t in ("light", "dark")),
                   json.dumps({t: got21[t] for t in ("light", "dark")}))
             check("under Reduce Motion the pill is put there, as the site's pills are, and the posts and the window only"
@@ -5713,16 +5713,16 @@ with app.test_request_context("/social/"):
             check("This week is a tap too, and the address says it, so a reload opens on it; New again hides the window"
                   " and leaves the address the page's own, her pin leading",
                   [name21.get(p, "?") for p in wk["cards"]] == ["three", "two", "five"]
-                  and wk["url"] == "/social/@nia21?sort=moving&over=week" and pressed21(rl["over"]) == ["week"]
+                  and wk["url"] == "/@nia21?sort=moving&over=week" and pressed21(rl["over"]) == ["week"]
                   and pressed21(rl["sort"]) == ["moving"] and [name21.get(p, "?") for p in rl["cards"]] == ["three", "two", "five"]
-                  and nw["over"]["seen"] == "hidden" and nw["url"] == "/social/@nia21" and [name21.get(p, "?") for p in nw["cards"]][:1] == ["pinned"],
+                  and nw["over"]["seen"] == "hidden" and nw["url"] == "/@nia21" and [name21.get(p, "?") for p in nw["cards"]][:1] == ["pinned"],
                   json.dumps({"week": [wk["url"], [name21.get(p, "?") for p in wk["cards"]]], "reloaded": [pressed21(rl["sort"]), pressed21(rl["over"])],
                               "new again": [nw["over"]["seen"], nw["url"], [name21.get(p, "?") for p in nw["cards"]][:2]]}))
             ctx, pg = browser_as(b, kit21)
-            pg.goto(BASE + "/social/@nia21")
+            pg.goto(BASE + "/@nia21")
             ready(pg)
             before21 = pg.evaluate(ROW21)
-            pg.route("**/social/@nia21/more?*", lambda r: r.abort())
+            pg.route("**/@nia21/more?*", lambda r: r.abort())
             pg.locator('[data-prof-sort] button[data-sort="moving"]').tap()
             pg.wait_for_timeout(1200)
             after21 = pg.evaluate(ROW21)
@@ -5751,7 +5751,7 @@ with app.test_request_context("/social/"):
                                         " document.head.appendChild(s); });")
                     pg.close()
                     pg = ctx.new_page()
-                pg.goto(BASE + "/social/@nia21?sort=moving")
+                pg.goto(BASE + "/@nia21?sort=moving")
                 ready(pg)
                 fit21[face] = pg.evaluate(FIT21)
                 close_ctx(ctx, pg)
@@ -5934,7 +5934,7 @@ with app.test_request_context("/social/"):
                 for scheme in ("light", "dark"):
                     ctx, pg = browser_as(b, vera, screen=screen, scheme=scheme)
                     for name, post in (("bare", bare), ("backed", backed), ("said", said23), ("both", both)):
-                        pg.goto(BASE + f"/social/p/{post}")
+                        pg.goto(BASE + f"/p/{post}")
                         ready(pg)
                         pg.wait_for_timeout(200)
                         got = pg.evaluate(LINE23)
@@ -5986,7 +5986,7 @@ with app.test_request_context("/social/"):
         # SINCE THE ART POSTS PLAN'S STEP 3 (Dec 8) the Gallery, a person's Gallery tab and the first visit's tiles
         # are art alone, whose tile is its title and its artist's line (verify_socialart 8): a post's tile and a
         # draw-back's, this line, are Search's, so they are read there, found by "24" in their makers' @handles.
-        SEARCH24 = "/social/search?q=24"
+        SEARCH24 = "/search?q=24"
         try:
             kit = someone(b, "kit24", "Kit Mora")
             lu = someone(b, "lu24", "Lu Park")
@@ -6021,12 +6021,12 @@ with app.test_request_context("/social/"):
             liked24 = []
             for who in (lu, maxi):
                 c_ = who.client()
-                c_.get(f"/social/p/{ids24['kit back']}")
-                liked24.append(c_.post_json(f"/social/p/{ids24['kit back']}/like", {"liked": True})[0])
+                c_.get(f"/p/{ids24['kit back']}")
+                liked24.append(c_.post_json(f"/p/{ids24['kit back']}/like", {"liked": True})[0])
             said24 = say(maxi, ids24["kit back"], "Section 24, a comment")[0]
             rc = rue.client()
-            rc.get("/social/")
-            bst24, _ = rc.post_json("/social/@kit24/block", {})
+            rc.get("/")
+            bst24, _ = rc.post_json("/@kit24/block", {})
             keys24 = list(ids24)
             order24 = [ids24[k] for k in keys24]
 
@@ -6238,10 +6238,10 @@ with app.test_request_context("/social/"):
             ctx, pg = page24(None)
             out24 = dict(zip(keys24, pg.evaluate(READ24, order24)))
             close_ctx(ctx, pg)
-            ctx, pg = page24(maxi, url="/social/@lu24/gallery")
+            ctx, pg = page24(maxi, url="/@lu24/gallery")
             lu24 = dict(zip(keys24, pg.evaluate(READ24, order24)))
             close_ctx(ctx, pg)
-            ctx, pg = page24(None, url="/social/")
+            ctx, pg = page24(None, url="/")
             first24v = dict(zip(keys24, pg.evaluate(READ24, order24)))
             close_ctx(ctx, pg)
             Ko = out24.get("kit back") or {}
@@ -6483,7 +6483,7 @@ with app.test_request_context("/social/"):
             brown, kindp = None, None
             try:
                 ctx, pg = browser_as(b, theo25)
-                pg.goto(BASE + "/social/p/" + landed)
+                pg.goto(BASE + "/p/" + landed)
                 pg.wait_for_timeout(1200)
                 poster = pg.evaluate("() => { const i = document.querySelector('.post-page .skribl-inline-poster'); return i ? i.getAttribute('src') : null; }")
                 close_ctx(ctx, pg)
@@ -6539,15 +6539,15 @@ with app.test_request_context("/social/"):
             cat = post_payload(mo, "Section 26, the cat", CAT)
             # An older row of Mo's, under the draw-backs' (where a folding card's screen is read).
             wc = wes.client()
-            wc.get("/social/")
-            wc.post_json("/social/@mo26/follow", {"following": True})
+            wc.get("/")
+            wc.post_json("/@mo26/follow", {"following": True})
             time.sleep(1.1)
             i1 = (draw_back(ida, cat, answer(n=12, seed=261))[1] or {}).get("post")
             p1 = (draw_back(pax, i1, answer(n=12, seed=262))[1] or {}).get("post")
             z1 = (draw_back(zed, p1, answer(n=12, seed=263))[1] or {}).get("post")
             c = mo.client()
-            c.get("/social/")
-            bst, _ = c.post_json("/social/@bly26/block", {})
+            c.get("/")
+            bst, _ = c.post_json("/@bly26/block", {})
             draw_back(bly, i1, answer(n=12, seed=264))                  # under a block: never Mo's to hear
             m1 = (draw_back(mo, z1, answer(n=12, seed=265))[1] or {}).get("post")    # Mo, in the middle too
             k1 = (draw_back(kai, m1, answer(n=12, seed=266))[1] or {}).get("post")   # on Mo's own: his row, not a chain's
@@ -6559,7 +6559,7 @@ with app.test_request_context("/social/"):
 
             def activity(who):
                 ctx_, pg_ = browser_as(b, who)
-                pg_.goto(BASE + "/social/activity")
+                pg_.goto(BASE + "/activity")
                 ready(pg_)
                 got = pg_.evaluate(SAID)
                 close_ctx(ctx_, pg_)
@@ -6574,7 +6574,7 @@ with app.test_request_context("/social/"):
                   " chain you started\", the newest in front, Draw back's pen on the faces, opening Zed's draw-back; none"
                   " for Bly, whom Mo blocked, nor for Kai, whose draw-back is on Mo's own and is his own row",
                   bst == 200 and len(mc) == 1 and mc[0]["text"].startswith("New: Zed and Pax drew back on the chain you started")
-                  and mc[0]["href"] == f"/social/p/{z1}" and mc[0]["pen"] and mc[0]["isNew"] and not mc[0]["play"]
+                  and mc[0]["href"] == f"/p/{z1}" and mc[0]["pen"] and mc[0]["isNew"] and not mc[0]["play"]
                   and not any("Bly" in r["text"] for r in mo_rows)
                   and any(r["text"].startswith("New: Kai drew back on your drawing") for r in mo_rows),
                   json.dumps(mo_rows)[:700])
@@ -6582,7 +6582,7 @@ with app.test_request_context("/social/"):
                   " more below hers), \"Kai and 2 others\"; Pax's is her own row, drawn on hers. Pax, of Kai's and Mo's,"
                   " never Zed's, which is his own row",
                   len(ic_) == 1 and ic_[0]["text"].startswith("New: Kai and 2 others drew back on the chain you\u2019re in")
-                  and ic_[0]["href"] == f"/social/p/{k1}"
+                  and ic_[0]["href"] == f"/p/{k1}"
                   and any(r["text"].startswith("New: Pax drew back on your drawing") for r in ida_rows)
                   and len(pc) == 1 and pc[0]["text"].startswith("New: Kai and Mo drew back on the chain you\u2019re in")
                   and any(r["text"].startswith("New: Zed drew back on your drawing") for r in pax_rows),
@@ -6590,7 +6590,7 @@ with app.test_request_context("/social/"):
 
             # QUIET: once Mo has looked, Wes draws back on Zed's; the dot stays off and no nudge says it.
             ctx, pg = browser_as(b, mo)
-            pg.goto(BASE + "/social/activity")
+            pg.goto(BASE + "/activity")
             ready(pg)
             close_ctx(ctx, pg)
             time.sleep(1.1)
@@ -6600,7 +6600,7 @@ import json
 from datetime import timedelta
 from app import create_app
 app = create_app()
-with app.test_request_context("/social/"):
+with app.test_request_context("/"):
     from social.models import Person, utcnow
     from social.activity import dot, listing
     from social.push import nudges_for
@@ -6618,7 +6618,7 @@ with app.test_request_context("/social/"):
             except Exception:  # noqa: BLE001
                 quiet = {"error": probe.stderr[-300:]}
             ctx, pg = browser_as(b, mo, screen="desk")
-            pg.goto(BASE + "/social/activity")
+            pg.goto(BASE + "/activity")
             ready(pg)
             quiet["rail"] = pg.evaluate("() => { const d = document.querySelector('nav.nav .tab-activity .act-dot');"
                                         " return d ? { going: d.classList.contains('is-going') } : null; }")
@@ -6632,13 +6632,13 @@ with app.test_request_context("/social/"):
 
             # HER SAY, ALL THE WAY DOWN: Ida hides Pax's draw-back from her post; the chain below it goes quiet.
             hc = ida.client()
-            hc.get(f"/social/p/{i1}")
-            hid = hc.post_json(f"/social/p/{p1}/shown", {"shown": False})[0]
+            hc.get(f"/p/{i1}")
+            hid = hc.post_json(f"/p/{p1}/shown", {"shown": False})[0]
             after = chain_rows(activity(mo)) + chain_rows(activity(ida))
             check("a draw-back hidden by the maker of what it answers takes the chain below it out of everyone's"
                   " Activity: once Ida hid Pax's from her post, neither Mo nor Ida hears of Pax's, Zed's or Wes's",
                   hid == 200 and not after, json.dumps({"status": hid, "chain rows left": after})[:400])
-            hc.post_json(f"/social/p/{p1}/shown", {"shown": True})
+            hc.post_json(f"/p/{p1}/shown", {"shown": True})
 
             # PLAYS IN PLACE: Mo's Activity, Ida's row.
             ROWBOX = """() => { const li = [...document.querySelectorAll('.act-list > li')].find(l => /Ida drew back on your drawing/.test(l.textContent));
@@ -6654,7 +6654,7 @@ with app.test_request_context("/social/"):
                        edge: ir ? Math.round((ir.left - txt.left) * 10) / 10 : null, state: p ? p.state().state : null,
                        others: [...document.querySelectorAll('[data-act-play]')].length }; }"""
             ctx, pg = browser_as(b, mo)
-            pg.goto(BASE + "/social/activity")
+            pg.goto(BASE + "/activity")
             ready(pg)
             pg.wait_for_timeout(400)
             shut = pg.evaluate(ROWBOX)
@@ -6700,7 +6700,7 @@ with app.test_request_context("/social/"):
             # opens on the screen): the window ends a pixel above the row's foot, the row pushed down so the card,
             # opening wholly below the window, can come all into it.
             ctx, pg = browser_as(b, mo, screen="desk")
-            pg.goto(BASE + "/social/activity")
+            pg.goto(BASE + "/activity")
             ready(pg)
             pg.evaluate("() => { const a = document.querySelector('.act'); a.style.paddingTop = '600px'; a.style.paddingBottom = '2400px'; }")
             foot_at = pg.evaluate("""() => { const li = [...document.querySelectorAll('.act-list > li')].find(l => /Ida drew back on your drawing/.test(l.textContent));
@@ -6719,7 +6719,7 @@ with app.test_request_context("/social/"):
                   json.dumps(dict(foot, row_foot=foot_at)))
             # REDUCE MOTION: it opens where it stands, fading, never growing.
             ctx, pg = browser_as(b, mo, reduced=True)
-            pg.goto(BASE + "/social/activity")
+            pg.goto(BASE + "/activity")
             ready(pg)
             pg.click("li:has-text('Ida drew back on your drawing') [data-act-play]")
             frames = pg.evaluate("""() => { const b = [...document.querySelectorAll('[data-act-play]')].find(x => /Ida/.test(x.getAttribute('aria-label')));

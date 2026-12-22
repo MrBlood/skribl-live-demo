@@ -37,7 +37,7 @@ check = make_check(results, with_detail=True)
 # Each editor: its menu, its Start, its canvas, where it speaks, and how many
 # strokes it holds.
 ED = {
-    "Pad": {"path": "/", "menu": "#menuBtn", "start": "#clearMenuItem", "canvas": "#canvas", "say": "#toast",
+    "Pad": {"path": "/skribl-pad", "menu": "#menuBtn", "start": "#clearMenuItem", "canvas": "#canvas", "say": "#toast",
             "strokes": "() => strokes.length"},
     "Flip": {"path": "/flip", "menu": "#moreBtn", "start": "#miClearAll", "canvas": "#pad", "say": "#flipChip",
              "strokes": "() => frames.reduce((n, f) => n + f.strokes.length, 0)"},

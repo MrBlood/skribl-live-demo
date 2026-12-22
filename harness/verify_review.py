@@ -349,7 +349,7 @@ def server(**env_extra):
             if proc.poll() is not None:
                 raise RuntimeError(f"test server exited during startup with {proc.returncode}")
             try:
-                urllib.request.urlopen(base + "/", timeout=1); ready = True; break
+                urllib.request.urlopen(base + "/skribl-pad", timeout=1); ready = True; break
             except urllib.error.HTTPError:
                 ready = True; break
             except Exception:
@@ -712,7 +712,7 @@ for ext in (".mp3", ".wav", ".flac"):
 # Anti-drift: the browser's allow-list must agree with the server's.
 with sync_playwright() as p3:
     br3 = p3.chromium.launch(); pg3 = br3.new_context().new_page()
-    pg3.goto(BASE + "/", wait_until="load"); pg3.wait_for_timeout(900)
+    pg3.goto(BASE + "/skribl-pad", wait_until="load"); pg3.wait_for_timeout(900)
     client_audio = set(pg3.evaluate("() => [...SKRIBL_AUDIO_MIMES]"))
     client_image = set(pg3.evaluate("() => [...SKRIBL_IMAGE_MIMES]"))
     br3.close()
@@ -757,7 +757,7 @@ check("a complete canvasSize is accepted",
 print("\nR6#3/#4/#5/#6 — one format policy across MIME, extension and accept=")
 with sync_playwright() as p4:
     br4 = p4.chromium.launch(); pg4 = br4.new_context().new_page()
-    pg4.goto(BASE + "/", wait_until="load"); pg4.wait_for_timeout(900)
+    pg4.goto(BASE + "/skribl-pad", wait_until="load"); pg4.wait_for_timeout(900)
     c_audio = set(pg4.evaluate("() => [...SKRIBL_AUDIO_MIMES]"))
     c_image = set(pg4.evaluate("() => [...SKRIBL_IMAGE_MIMES]"))
     # File.type is empty for drag-and-drop and many platform file providers.
@@ -1055,7 +1055,7 @@ with sync_playwright() as p7:
     pad7 = ctx7.new_page()
     perr7 = []
     pad7.on("pageerror", lambda e: perr7.append(str(e)))
-    browsing.goto(pad7, BASE, "/")
+    browsing.goto(pad7, BASE, "/skribl-pad")
     res = pad7.evaluate("""async (b64) => {
         const out = {};
         const text = () => new Uint8Array([104,101,108,108,111,33]);
@@ -1082,7 +1082,7 @@ with sync_playwright() as p7:
         inp.dispatchEvent(new Event('change'));
         await new Promise(r => setTimeout(r, 1500));
         const img = document.getElementById('photoBgImg');
-        return { applied: !!(img && img.src && img.src.length > 30 && !img.hidden),
+        return { applied: !!(img && /^(blob|data):/.test(img.src || '') && !img.hidden),
                  toast: (document.getElementById('toast')||{}).textContent || '' }; }""", _PNG_B64)
     check("a bad file selected through the picker is NOT applied to the canvas",
           applied["applied"] is False, str(applied))
@@ -1115,7 +1115,7 @@ with sync_playwright() as p9:
     br9 = p9.chromium.launch(); ctx9 = br9.new_context()
     pad9 = ctx9.new_page(); e9 = []
     pad9.on("pageerror", lambda e: e9.append(str(e)))
-    pad9.goto(BASE + "/", wait_until="load"); pad9.wait_for_timeout(1000)
+    pad9.goto(BASE + "/skribl-pad", wait_until="load"); pad9.wait_for_timeout(1000)
 
     check("the shared media lib is loaded (no per-file copies)",
           pad9.evaluate("() => typeof SkriblMedia === 'object' && typeof SkriblMedia.decodeCheckImage === 'function'"))
@@ -1134,7 +1134,7 @@ with sync_playwright() as p9:
         window.__gate['a.png'](null);
         await new Promise(r => setTimeout(r, 600));
         const afterA = (document.getElementById('photoBgImg')||{}).src || '';
-        return { bApplied: afterB.length > 30, stable: afterB === afterA }; }""")
+        return { bApplied: /^(blob|data):/.test(afterB), stable: afterB === afterA }; }""")
     check("the newer selection is applied", race["bApplied"], str(race))
     check("a slower older decode does NOT overwrite it", race["stable"], str(race))
 
@@ -1154,8 +1154,10 @@ with sync_playwright() as p9:
         window.__gate['a.png'](null);
         await new Promise(r => setTimeout(r, 700));
         const img = document.getElementById('photoBgImg');
-        return !(img && img.src && img.src.length > 30); }""")
-    check("clicking the REAL Remove control invalidates a pending decode", removal is True)
+        return { photo: /^(blob|data):/.test(img ? img.src || '' : ''), src: (img && img.src || '').slice(0, 60) }; }""")
+    # A PHOTO IS A blob: OR data: ADDRESS, never "a long one": an <img> emptied (src = '') says the PAGE'S own address,
+    # and /skribl-pad's was over the 30 letters this asked for, so the photo gone read as the photo still there.
+    check("clicking the REAL Remove control invalidates a pending decode", removal["photo"] is False, str(removal))
 
     print("\nR9#3 — all four real inputs, driven end to end")
     def drive(page, input_id, fname, mime, bad=True):
@@ -1171,13 +1173,13 @@ with sync_playwright() as p9:
     pad9.reload(); pad9.wait_for_timeout(900)
     pad9.evaluate("(b) => { window.__realpng = Uint8Array.from(atob(b), c => c.charCodeAt(0)); }", _PNG)
     drive(pad9, "photoInput", "bad.png", "image/png")
-    st = pad9.evaluate("""() => ({ applied: !!((document.getElementById('photoBgImg')||{}).src||'').match(/.{30,}/),
+    st = pad9.evaluate("""() => ({ applied: /^(blob|data):/.test((document.getElementById('photoBgImg')||{}).src||''),
                                    toast: (document.getElementById('toast')||{}).textContent || '' })""")
     check("Pad photoInput: malformed rejected and nothing retained", st["applied"] is False, str(st)[:80])
     check("Pad photoInput: user told why", "could not be opened" in st["toast"], st["toast"][:50])
     drive(pad9, "photoInput", "ok.png", "image/png", bad=False)
     check("Pad photoInput: a valid image IS accepted",
-          pad9.evaluate("() => (((document.getElementById('photoBgImg')||{}).src)||'').length > 30"))
+          pad9.evaluate("() => /^(blob|data):/.test((document.getElementById('photoBgImg')||{}).src || '')"))
     # failed replacement must leave the good one alone
     good = pad9.evaluate("() => (document.getElementById('photoBgImg')||{}).src")
     drive(pad9, "photoInput", "bad2.png", "image/png")
@@ -1289,7 +1291,7 @@ with sync_playwright() as p10:
 
     pd10 = ctx10.new_page(); pe10 = []
     pd10.on("pageerror", lambda e: pe10.append(str(e)))
-    pd10.goto(BASE + "/", wait_until="load"); pd10.wait_for_timeout(1000)
+    pd10.goto(BASE + "/skribl-pad", wait_until="load"); pd10.wait_for_timeout(1000)
     pd10.evaluate(f"() => {{ window.__wav = ({_WAV_JS})(); }}")
     pd10.evaluate("""async () => { const dt = new DataTransfer();
         dt.items.add(new File([window.__wav], 'ok.wav', {type:'audio/wav'}));
@@ -1304,7 +1306,7 @@ with sync_playwright() as p10:
 print("\nR10#4 — the image fallback releases its object URL on timeout")
 with sync_playwright() as p11:
     br11 = p11.chromium.launch(); pg11 = br11.new_context().new_page()
-    pg11.goto(BASE + "/", wait_until="load"); pg11.wait_for_timeout(800)
+    pg11.goto(BASE + "/skribl-pad", wait_until="load"); pg11.wait_for_timeout(800)
     leak = pg11.evaluate("""async () => {
         const realBitmap = window.createImageBitmap;
         const realCreate = URL.createObjectURL, realRevoke = URL.revokeObjectURL;

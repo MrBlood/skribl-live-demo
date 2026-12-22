@@ -342,7 +342,7 @@ def member(b, handle, name):
     """Somebody who joined through an invite (the first through the first
     invite code), signed in, in a browser of their own."""
     p = Person(b)
-    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    link = (BASE + "/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
     pg = p.pg
     pg.goto(link)
     pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
@@ -378,14 +378,14 @@ PAD = """async ([title, vis, seed]) => {
 def make_post(who, words, seed=0):
     """A post as Home's composer sends one: its public id, or None."""
     c = who.client()
-    c.get("/social/")
-    st, j = c.post_json("/social/posts", {"words": words, "payload": drawing(seed=seed)})
+    c.get("/")
+    st, j = c.post_json("/posts", {"words": words, "payload": drawing(seed=seed)})
     return j.get("post") if st == 200 and isinstance(j, dict) else None
 
 
 def make_drawing(who, title, seed=0, vis="public"):
     """A drawing from the Pad (shown in the gallery when public): its skribl's public id, or None."""
-    who.pg.goto(BASE + "/social/")
+    who.pg.goto(BASE + "/")
     st, sid = who.pg.evaluate(PAD, [title, vis, seed])
     return sid if st == 201 else None
 
@@ -403,18 +403,18 @@ def follow(who, handle, following=True, raw=None, token=None, origin=BASE):
     """A follow (or taking it back) as the button sends one: (status, answer)."""
     c = who.client() if who is not None else Client()
     c.origin = origin
-    c.get(f"/social/@{handle}")
+    c.get(f"/@{handle}")
     if not c.token:
-        c.get("/social/")      # a page they cannot open: the token from one they can
-    return c.post_json(f"/social/@{handle}/follow", raw if raw is not None else {"following": following}, token=token)
+        c.get("/")      # a page they cannot open: the token from one they can
+    return c.post_json(f"/@{handle}/follow", raw if raw is not None else {"following": following}, token=token)
 
 
-def pick(who, show, raw=None, token=None, page="/social/"):
+def pick(who, show, raw=None, token=None, page="/"):
     """Home's pill, as it keeps a pick: (status, answer). Somebody signed out
     takes the token from a page that carries one for everybody (`page`)."""
     c = who.client() if who is not None else Client()
     c.get(page)
-    return c.post_json("/social/home/show", raw if raw is not None else {"show": show}, token=token)
+    return c.post_json("/home/show", raw if raw is not None else {"show": show}, token=token)
 
 
 def follows_of(handle=None, of=None):
@@ -433,14 +433,14 @@ def follows_of(handle=None, of=None):
 
 def block(who, handle):
     c = who.client()
-    c.get("/social/")
-    return c.post_json(f"/social/@{handle}/block", {})[0]
+    c.get("/")
+    return c.post_json(f"/@{handle}/block", {})[0]
 
 
 def unblock(who, handle):
     c = who.client()
-    c.get("/social/")
-    return c.post_json(f"/social/@{handle}/unblock", {})[0]
+    c.get("/")
+    return c.post_json(f"/@{handle}/unblock", {})[0]
 
 
 def ready(pg):
@@ -572,7 +572,7 @@ COUNTS = r"""() => { const c = document.querySelector('[data-follow-counts]'); i
 def counts_of(who, handle):
     """A profile's counts as the server sends them to `who` (None: signed out):
     their words, the tags taken out, or None where there are none."""
-    st, html = (who.client() if who is not None else Client()).get(f"/social/@{handle}")
+    st, html = (who.client() if who is not None else Client()).get(f"/@{handle}")
     m = re.search(r"data-follow-counts>(.*?)</p>", html, re.S)
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", m.group(1))).strip() if st == 200 and m else None
 
@@ -1027,7 +1027,7 @@ with app.app_context():
             rec.append((statement, params))
     event.listen(db.engine, "before_cursor_execute", keep)
     calls = {}
-    with app.test_request_context("/social/"):
+    with app.test_request_context("/"):
         for name, call in (("followers", lambda: F.people(who, "followers")), ("following", lambda: F.people(who, "following")),
                            ("count", lambda: F.how_many(who, "followers")), ("is", lambda: F.is_following(who, other)),
                            ("circle", lambda: F.circle(who)), ("activity", lambda: F.of_me(who, frozenset({-1}))),
@@ -1044,7 +1044,7 @@ with app.app_context():
         def count(conn, cursor, statement, params, context, executemany):
             seen.append((statement, params))
         event.listen(db.engine, "before_cursor_execute", count)
-        page = app.test_client(use_cookies=False).get("/social/", headers={"Cookie": sys.argv[3], "X-Forwarded-For": "10.250.1.1"})
+        page = app.test_client(use_cookies=False).get("/", headers={"Cookie": sys.argv[3], "X-Forwarded-For": "10.250.1.1"})
         event.remove(db.engine, "before_cursor_execute", count)
         html = page.get_data(as_text=True)
         posts = [(st, pr) for st, pr in seen if "FROM social_posts" in st and "social_follows" in st]
@@ -1091,7 +1091,7 @@ with sync_playwright() as p:
             rows, btns = {}, {}
             for screen in ("phone", "desk"):
                 ctx, pg = browser_as(b, ann, screen=screen)
-                go(pg, "/social/@ben")
+                go(pg, "/@ben")
                 rows[screen], btns[screen] = pg.evaluate(ROW), pg.evaluate(FBTN)
                 close_ctx(ctx, pg)
             ph, dk = btns["phone"], btns["desk"]
@@ -1108,17 +1108,17 @@ with sync_playwright() as p:
                   " following, its words Follow and Following",
                   all(x and x["bg"] == FILL and x["color"] == WHITE and x["shadow"] and x["plus"] and x["h"] == 44
                       and x["hit"] and x["label"] == "Follow Ben Lind" and not x["following"] and x["popup"] is None
-                      and x["words"] == ["Follow", "Following"] and x["follow"] == "/social/@ben/follow"
+                      and x["words"] == ["Follow", "Following"] and x["follow"] == "/@ben/follow"
                       for x in (ph, dk)),
                   json.dumps({k: (ph or {}).get(k) for k in ("bg", "color", "shadow", "plus", "h", "hit", "label", "following", "words")}))
             ctx, pg = browser_as(b, ann)
-            go(pg, "/social/@ann")
+            go(pg, "/@ann")
             own_row, own_btn = pg.evaluate(ROW), pg.evaluate(FBTN)
             block(ann, "cyd")
-            go(pg, "/social/@cyd")
+            go(pg, "/@cyd")
             blocked_btn = pg.evaluate(FBTN)
             unblocked = pg.evaluate("() => !!document.querySelector('.prof-unblock')")
-            go(pg, "/social/")
+            go(pg, "/")
             on_cards = pg.evaluate("() => ({ n: document.querySelectorAll('.post-card').length,"
                                    " follow: document.querySelectorAll('.post-card .fo-btn, .post-card [data-follow]').length,"
                                    " words: /Follow back|Follows you/.test(document.body.innerText) })")
@@ -1130,7 +1130,7 @@ with sync_playwright() as p:
                   f"own {[r['what'] for r in own_row or []]}; blocked {blocked_btn and blocked_btn['label']}, unblock {unblocked};"
                   f" cards {on_cards}")
             ctx, pg = browser_as(b, None)
-            go(pg, "/social/@ben")
+            go(pg, "/@ben")
             out = pg.evaluate(FBTN)
             close_ctx(ctx, pg)
             check("signed out it is there all the same, named the same, asking for a sheet rather than the site",
@@ -1145,12 +1145,12 @@ with sync_playwright() as p:
             dee = someone(b, "dee", "Dee Holt")
             eli = someone(b, "eli", "Eli Moss")
             ctx, pg = browser_as(b, dee)
-            go(pg, "/social/@eli")
+            go(pg, "/@eli")
             row0, b0 = pg.evaluate(ROW), pg.evaluate(FBTN)
             tap_follow(pg, after=700)
             row1, b1 = pg.evaluate(ROW), pg.evaluate(FBTN)
             kept = follows_of("dee", "eli")
-            go(pg, "/social/@eli")
+            go(pg, "/@eli")
             b2 = pg.evaluate(FBTN)
             check("a tap on Follow makes it Following at once, named 'Following Eli Moss', a tap now raising a sheet;"
                   " the site keeps it (one row, standing), and it is still so after a reload",
@@ -1162,7 +1162,7 @@ with sync_playwright() as p:
             same = (row0 and row1 and [r["x"] for r in row0][1:] == [r["x"] for r in row1][1:]
                     and b0 and b1 and b0["w"] == b1["w"] == b0["wide"] and b0["onWider"])
             dctx, dpg = browser_as(b, dee, screen="desk")
-            go(dpg, "/social/@eli")
+            go(dpg, "/@eli")
             drow1, dw1 = dpg.evaluate(ROW), dpg.evaluate(FBTN)
             close_ctx(dctx, dpg)
             check("as wide as Following either way (both words in one place), so nothing beside it moves: Share and ⋯"
@@ -1200,7 +1200,7 @@ with sync_playwright() as p:
             pg.wait_for_timeout(700)
             gone = pg.evaluate(FBTN)
             ended = follows_of("dee", "eli")
-            go(pg, "/social/@eli")
+            go(pg, "/@eli")
             gone2 = pg.evaluate(FBTN)
             check("Unfollow puts it away and the button back to Follow (named 'Follow Eli Moss', the action's purple);"
                   " the site keeps that it ended, and after a reload it is Follow",
@@ -1226,8 +1226,8 @@ with sync_playwright() as p:
             ivy = someone(b, "ivy", "Ivy Cole")
             s1, j1 = follow(None, "gil")
             c = fay.client()
-            c.get("/social/@gil")
-            s2, j2 = c.post_json("/social/@gil/follow", {"following": True}, token="")
+            c.get("/@gil")
+            s2, j2 = c.post_json("/@gil/follow", {"following": True}, token="")
             s3, j3 = follow(fay, "gil", origin="https://elsewhere.example")
             check("signed out, without the page's token, or from another origin: refused (401, 403), nothing kept",
                   s1 == 401 and j1.get("error") == "signed_out" and s2 == 403 and j2.get("error") == "stale"
@@ -1256,15 +1256,15 @@ with sync_playwright() as p:
                   f"{s9} {j9}; {s10} {j10}; {s11}")
             jon = someone(b, "jon", "Jon Park")
             cj = jon.client()
-            cj.get("/social/@gil")
-            got = [cj.post_json("/social/@gil/follow", {"following": i % 2 == 0})[0] for i in range(61)]
+            cj.get("/@gil")
+            got = [cj.post_json("/@gil/follow", {"following": i % 2 == 0})[0] for i in range(61)]
             check("the limit: sixty follows and unfollows an hour a person, the sixty-first refused (429), and the last"
                   " kept is the sixtieth's",
                   got[:60] == [200] * 60 and got[60] == 429 and len(follows_of("jon", "gil")) == 1
                   and follows_of("jon", "gil")[0][3] is not None,
                   f"{got.count(200)} kept, then {got[60:]}; row {follows_of('jon', 'gil')}")
             ctx, pg = browser_as(b, fay)
-            go(pg, "/social/@gil")
+            go(pg, "/@gil")
             block(gil, "fay")
             tap_follow(pg, after=700)
             back = pg.evaluate(FBTN)
@@ -1275,7 +1275,7 @@ with sync_playwright() as p:
                   back and not back["following"] and back["label"] == "Follow Gil Ruiz"
                   and said == "They aren’t here anymore. Reload the page to see what’s new." and follows_of("fay") == [],
                   f"{back and (back['following'], back['label'])}; said {said!r}")
-            k1, h1 = pick(None, "everyone", page="/social/@fay")
+            k1, h1 = pick(None, "everyone", page="/@fay")
             k2, h2 = pick(fay, "everyone", token="")
             k3, h3 = pick(fay, "nobody")
             k4, h4 = pick(fay, "everyone")
@@ -1317,9 +1317,9 @@ with sync_playwright() as p:
             octx, opg = browser_as(b, None)
             for h in want:
                 if h != "oli":
-                    go(pg, f"/social/@{h}")
+                    go(pg, f"/@{h}")
                     seen_in[h] = pg.evaluate(COUNTS)
-                go(opg, f"/social/@{h}")
+                go(opg, f"/@{h}")
                 seen_out[h] = opg.evaluate(COUNTS)
             close_ctx(ctx, pg)
             close_ctx(octx, opg)
@@ -1332,8 +1332,8 @@ with sync_playwright() as p:
                   got_in == {h: w for h, w in want.items() if h != "oli"} and got_out == want,
                   json.dumps({"signed in": got_in, "signed out": got_out}))
             words_only = [h for h, v in list(seen_in.items()) + list(seen_out.items()) if not v or v["links"] or v["buttons"] or v["lists"]]
-            st, page = oli.client().get("/social/@kim")
-            stn, pagen = Client().get("/social/@kim")
+            st, page = oli.client().get("/@kim")
+            stn, pagen = Client().get("/@kim")
             leaks = [w for w in ("Followed by", "You follow", "followsSheet", "data-follows-open", "fo-by", "@ned", "@nia", "@mae",
                                  "@lou", "Ned Gray", "Nia Jory", "Mae Fox", "Lou Dale") if w in page or w in pagen]
             check("on somebody else's page the counts are words, not links: no button, no way to a list, no lists in the"
@@ -1346,7 +1346,7 @@ with sync_playwright() as p:
                 for scheme in ("light", "dark"):
                     ctx, pg = browser_as(b, oli, screen=screen, scheme=scheme)
                     for h in ("kim", "ned"):
-                        go(pg, f"/social/@{h}")
+                        go(pg, f"/@{h}")
                         looks[(screen, scheme, h)] = pg.evaluate(COUNTS)
                     close_ctx(ctx, pg)
             bad = [f"{k}: {json.dumps(v)}" for k, v in looks.items()
@@ -1357,7 +1357,7 @@ with sync_playwright() as p:
                   " second (the handle's), “New here” in the small violet words (600); light and dark",
                   not bad and len(looks) == 8, "; ".join(bad)[:1200])
             ctx, pg = browser_as(b, kim)
-            go(pg, "/social/@kim")
+            go(pg, "/@kim")
             mine = pg.evaluate(COUNTS)
             tap_if(pg, "[data-follows-open=followers]")
             on_f = pg.evaluate(LISTS)
@@ -1386,7 +1386,7 @@ with sync_playwright() as p:
             own = {}
             for who in (ned, oli):
                 ctx, pg = browser_as(b, who)
-                go(pg, f"/social/@{who.handle}")
+                go(pg, f"/@{who.handle}")
                 own[who.handle] = pg.evaluate(COUNTS)
                 if who is ned:
                     tap_if(pg, "[data-follows-open=following]")
@@ -1409,10 +1409,10 @@ with sync_playwright() as p:
             block(kip, "lyn")
             blocked = {t_: counts_of(w_, "kim") for t_, w_ in (("nobody", None), ("kim", kim), ("oli", oli), ("lyn", lyn))}
             mc = oli.client()
-            mc.get("/social/")
-            muted_st = mc.post_json("/social/@nia/mute", {})[0]
+            mc.get("/")
+            muted_st = mc.post_json("/@nia/mute", {})[0]
             muted = counts_of(oli, "kim")
-            _, oli_page = oli.client().get("/social/@kim")
+            _, oli_page = oli.client().get("/@kim")
             check("counted by the viewer, as a like's count is: a block either way leaves them out of the counts the"
                   " viewer sees (Oli blocked Kip, who follows Kim, and Lou, whom Kim follows: “3 followers · 1"
                   " following”; Kip blocked Lyn: “3 followers · 2 following” to her), and nothing of them in the page,"
@@ -1427,7 +1427,7 @@ with sync_playwright() as p:
             db_write("update social_people set taken_down_at = datetime('now') where handle_key = 'ned'")
             down = {t_: counts_of(w_, "kim") for t_, w_ in (("nobody", None), ("kim", kim), ("oli", oli))}
             ctx, pg = browser_as(b, kim)
-            go(pg, "/social/@kim")
+            go(pg, "/@kim")
             tap_if(pg, "[data-follows-open=followers]", after=700)
             listed = pg.evaluate(LISTS)
             close_ctx(ctx, pg)
@@ -1453,7 +1453,7 @@ with sync_playwright() as p:
                 time.sleep(0.02)
             follow(pia, "rik")
             ctx, pg = browser_as(b, pia)
-            go(pg, "/social/@pia")
+            go(pg, "/@pia")
             pg.locator("[data-follows-open=followers]").tap()
             pg.wait_for_timeout(800)
             l5 = pg.evaluate(LISTS)
@@ -1470,7 +1470,7 @@ with sync_playwright() as p:
             check("who follows you, newest first: face, name, @handle and when ('now', in your own time), each a way"
                   " to their page; and under them 'Only you can see who follows you, and who you follow.'",
                   [r["handle"] for r in rows] == ["@sol", "@rik", "@qua"] and [r["name"] for r in rows] == ["Sol Penn", "Rik Oto", "Qua Nye"]
-                  and all(r["when"] == "now" and r["iso"] for r in rows) and [r["href"] for r in rows] == ["/social/@sol", "/social/@rik", "/social/@qua"]
+                  and all(r["when"] == "now" and r["iso"] for r in rows) and [r["href"] for r in rows] == ["/@sol", "/@rik", "/@qua"]
                   and l5["note"] == "Only you can see who follows you, and who you follow.",
                   json.dumps(rows) + f"; note {l5 and l5['note']!r}")
             h0 = l5 and l5["h"]
@@ -1486,7 +1486,7 @@ with sync_playwright() as p:
                 for reduced in (False, True):
                     tag = f"{scheme}{' reduced' if reduced else ''}"
                     lctx, lpg = browser_as(b, pia, scheme=scheme, reduced=reduced)
-                    go(lpg, "/social/@pia")
+                    go(lpg, "/@pia")
                     lpg.locator("[data-follows-open=followers]").tap()
                     lpg.wait_for_timeout(900)
                     lpg.evaluate(LFRAMES, [900])
@@ -1513,7 +1513,7 @@ with sync_playwright() as p:
                        lists: w.classList.contains('is-open'), un: (document.getElementById('unfollowSheet') || {classList: {contains: () => false}}).classList.contains('is-open'),
                        title: (document.getElementById('unfollowTitle') || {}).textContent || null,
                        inert: document.getElementById('main').hasAttribute('inert') }; }"""
-            go(pg, "/social/@pia")
+            go(pg, "/@pia")
             pg.locator("[data-follows-open=followers]").tap()
             pg.wait_for_timeout(800)
             r0 = pg.evaluate(ROWBTN)
@@ -1522,7 +1522,7 @@ with sync_playwright() as p:
             check("each row of your lists wears their page's Follow button, 44px or more: Following on whom you follow,"
                   " Follow on a follower you don't follow back; the when beside the @handle ('@sol · now')",
                   fo_ok and fg_ok and all(r["size"] and r["size"][1] >= 44 and r["size"][0] >= 44 for r in r0["followers"] + r0["following"])
-                  and all(r["to"] == f"/social/{r['handle']}/follow" for r in r0["followers"] + r0["following"])
+                  and all(r["to"] == f"/{r['handle']}/follow" for r in r0["followers"] + r0["following"])
                   and r0["followers"][0]["line"] == "@sol · now",
                   json.dumps({k: r0[k] for k in ("followers", "following")}))
             pg.locator("#followsSheet .fo-seg button[data-tab=following]").tap()
@@ -1577,16 +1577,16 @@ with sync_playwright() as p:
                   and back["counts"] == "3 followers · 1 following" and [r[1] for r in follows_of("pia") if r[3] is None] == ["rik"]
                   and not esc["un"] and esc["lists"] and esc["inert"],
                   json.dumps({"back": back["counts"], "esc": {k: esc[k] for k in ("un", "lists", "inert")}}))
-            go(pg, "/social/@pia")
+            go(pg, "/@pia")
             pg.locator("[data-follows-open=following]").tap()
             pg.wait_for_timeout(800)
             tap_to(pg, pg.locator("#followsSheet [data-list=following] .lk-row").first)
             landed = urllib.parse.urlparse(pg.url).path
-            check("a row's person opens their page", landed == "/social/@rik", landed)
-            go(pg, "/social/@pia#followers", wait=900)
+            check("a row's person opens their page", landed == "/@rik", landed)
+            go(pg, "/@pia#followers", wait=900)
             at_f = pg.evaluate(LISTS)
-            go(pg, "/social/")
-            go(pg, "/social/@pia#following", wait=900)
+            go(pg, "/")
+            go(pg, "/@pia#following", wait=900)
             at_g = pg.evaluate(LISTS)
             close_ctx(ctx, pg)
             check("opened at #followers (a follow row in Activity) the sheet rises on Followers; at #following, on"
@@ -1608,7 +1608,7 @@ with sync_playwright() as p:
                     tag = f"{scheme}{' reduced' if reduced else ''}"
                     follow(tom, "uma", False)
                     ctx, pg = browser_as(b, tom, scheme=scheme, reduced=reduced)
-                    go(pg, "/social/@uma", wait=500)
+                    go(pg, "/@uma", wait=500)
                     pg.evaluate(BFRAMES, [900])
                     pg.evaluate(CFRAMES, [1500])
                     pg.locator(".fo-btn").tap()
@@ -1658,10 +1658,10 @@ with sync_playwright() as p:
                 make_post(wes, f"Section 7, Wes's {i}", seed=70 + i)
                 make_post(xia, f"Section 7, Xia's {i}", seed=80 + i)
             ctx, pg = browser_as(b, vic)
-            go(pg, "/social/")
+            go(pg, "/")
             before = pg.evaluate(PILL, "[data-home-pill]")
             follow(vic, "wes")
-            go(pg, "/social/")
+            go(pg, "/")
             after = pg.evaluate(PILL, "[data-home-pill]")
             where = pg.evaluate("""() => { const t = document.querySelector('body > .top').getBoundingClientRect(),
               p = document.querySelector('[data-home-pill]').getBoundingClientRect(), f = document.querySelector('[data-feed] > *').getBoundingClientRect();
@@ -1687,7 +1687,7 @@ with sync_playwright() as p:
             kept = db("select home_feed from social_people where handle_key = 'vic'")
             showing = pg.evaluate(FEED)
             dctx, dpg = browser_as(b, vic, screen="desk")
-            go(dpg, "/social/")
+            go(dpg, "/")
             there = dpg.evaluate(PILL, "[data-home-pill]")
             close_ctx(dctx, dpg)
             pg.locator("[data-home-pill] button[data-show=following]").tap()
@@ -1700,9 +1700,9 @@ with sync_playwright() as p:
                   and kept2 == [("following",)],
                   f"kept {kept} then {kept2}; the desk's {there and there['pressed']}; shown {showing and showing[:3]}")
             ctx, pg = browser_as(b, vic)
-            go(pg, "/social/")
+            go(pg, "/")
             before_sw = pg.evaluate(FEED)
-            pg.route("**/social/feed?show=*", lambda r: r.abort())
+            pg.route("**/home/more?show=*", lambda r: r.abort())
             pg.locator("[data-home-pill] button[data-show=everyone]").tap()
             pg.wait_for_timeout(1200)
             back = pg.evaluate(PILL, "[data-home-pill]")
@@ -1721,7 +1721,7 @@ with sync_playwright() as p:
                     tag = f"{scheme}{' reduced' if reduced else ''}"
                     pick(vic, "following")
                     ctx, pg = browser_as(b, vic, scheme=scheme, reduced=reduced)
-                    go(pg, "/social/", wait=600)
+                    go(pg, "/", wait=600)
                     # Scrolled down to the pill: its top 12px under the window's (the pill is the first thing under the
                     # header since Home's box went, Nov 14, so 160px under it, as before, is no scroll at all).
                     y = pg.evaluate("() => { const p = document.querySelector('[data-home-pill]'); const y = Math.max(0, p.getBoundingClientRect().top + scrollY - 12); scrollTo(0, y); return scrollY; }")
@@ -1765,7 +1765,7 @@ with sync_playwright() as p:
             follow(yan, "zed")
             follow(yan, "abe")
             ctx, pg = browser_as(b, yan)
-            go(pg, "/social/", wait=600)
+            go(pg, "/", wait=600)
             feed8 = pg.evaluate(FEED)
             sk8 = pg.evaluate(SKRIBLS)
             ex8 = pg.evaluate(EXTRAS)
@@ -1796,7 +1796,7 @@ with sync_playwright() as p:
             pick(yan, "following")
             for i in range(21):
                 make_post(zed, f"Section 8, Zed's page {i}", seed=200 + i)
-            go(pg, "/social/", wait=600)
+            go(pg, "/", wait=600)
             first_page = pg.evaluate(FEED)
             cursor = pg.evaluate(EXTRAS)["more"]
             walked = walk(pg, 4)
@@ -1809,7 +1809,7 @@ with sync_playwright() as p:
                   and len(walked) == len(set(walked)),
                   f"first {len(first_page)} (cursor {cursor and cursor[:2]}); walked {len(walked)}, line at {cut}; {walked[cut - 1:cut + 4] if cut > 0 else walked[-4:]}")
             db_write("update social_people set taken_down_at = datetime('now') where handle_key = 'abe'")
-            go(pg, "/social/", wait=500)
+            go(pg, "/", wait=500)
             down = walk(pg, 4)
             db_write("update social_people set taken_down_at = null where handle_key = 'abe'")
             close_ctx(ctx, pg)
@@ -1827,7 +1827,7 @@ with sync_playwright() as p:
             follow(yan, "zed", False)
             follow(yan, "abe", False)
             yc = yan.client()
-            st_c, page_c = yc.get("/social/feed?before=" + urllib.parse.quote(cursor or ""))
+            st_c, page_c = yc.get("/home/more?before=" + urllib.parse.quote(cursor or ""))
             try:
                 got_c = json.loads(page_c)
             except ValueError:
@@ -1842,7 +1842,7 @@ with sync_playwright() as p:
             dp = make_post(dan, "Section 8, Dan's first")
             pick(dan, "following")
             ctx, pg = browser_as(b, dan)
-            go(pg, "/social/", wait=600)
+            go(pg, "/", wait=600)
             lone = pg.evaluate(FEED)
             ex_l = pg.evaluate(EXTRAS)
             pill_l = pg.evaluate(PILL, "[data-home-pill]")
@@ -1852,7 +1852,7 @@ with sync_playwright() as p:
                   lone and lone[:2] == ["none", "fresh"] and ("p:" + (dp or "")) in lone and pill_l["pressed"] == "Following"
                   and ex_l["none"] == {"title": "You’re not following anyone yet",
                                        "words": "Tap Follow on someone’s page, and their new posts show up here first. Until then, here’s everyone’s.",
-                                       "btn": "Look around", "href": "/social/explore"},
+                                       "btn": "Look around", "href": "/explore"},
                   f"{lone and lone[:4]}; {ex_l['none']}")
             # THEIR REPOSTS TOO (the reposts mock, the owner's "All yes", Nov 14): a
             # repost by somebody you follow is on Following, the original's own
@@ -1860,8 +1860,8 @@ with sync_playwright() as p:
             # is posts only, the post there as its own, no line.
             cp = make_post(cas, "Section 8, Cas's, which Zed reposts", seed=230)
             zc = zed.client()
-            zc.get(f"/social/p/{cp}")
-            st_r, _ = zc.post_json(f"/social/p/{cp}/repost", {"reposted": True})
+            zc.get(f"/p/{cp}")
+            st_r, _ = zc.post_json(f"/p/{cp}/repost", {"reposted": True})
             BY = """(post) => { let part = 'following'; const out = [];
               [...document.querySelector('[data-feed]').children].forEach(c => {
                 if (c.classList.contains('fo-caught')) part = 'fresh';
@@ -1870,7 +1870,7 @@ with sync_playwright() as p:
                   out.push([part, by ? by.textContent.trim() : null, c.getAttribute('data-handle')]); } });
               return out; }"""
             ctx, pg = browser_as(b, yan)
-            go(pg, "/social/", wait=600)
+            go(pg, "/", wait=600)
             on_f = pg.evaluate(BY, cp)
             pg.locator("[data-home-pill] button[data-show=everyone]").tap()
             pg.wait_for_timeout(1300)
@@ -1898,9 +1898,9 @@ with sync_playwright() as p:
                 follow(who, "ivo")
                 time.sleep(0.03)
             ctx, pg = browser_as(b, ivo)
-            go(pg, "/social/")
+            go(pg, "/")
             bell = pg.evaluate(DOT, ".top-bell")
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             first = pg.evaluate(ROWS)
             row = next((r for sec in first for r in sec["rows"] if r["follow"]), None)
             check("a follow is a row like a like's, under New: 'Lev and 2 others followed you', the newest face in front,"
@@ -1909,26 +1909,26 @@ with sync_playwright() as p:
                   first and first[0]["sec"] == "New" and row and row["say"] == "Lev and 2 others followed you"
                   and row["isNew"] and row["faces"] == 2 and row["disc"] and row["disc"]["painted"] and row["disc"]["pen"]
                   and row["disc"]["bg"] == FILL and row["disc"]["plus"] == WHITE and row["disc"]["w"] == 18
-                  and row["pic"] == "hidden" and row["href"] == "/social/@ivo#followers",
+                  and row["pic"] == "hidden" and row["href"] == "/@ivo#followers",
                   json.dumps(first))
             check("follows never light the bell's dot: three new follows, and the bell is quiet",
                   bell is False, f"dot {bell}")
             mia = someone(b, "mia", "Mia Nash")
             follow(mia, "ivo")
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             one = pg.evaluate(ROWS)
             nel = someone(b, "nel", "Nel Ortiz")
             ole = someone(b, "ole", "Ole Pratt")
             follow(nel, "ivo")
             time.sleep(0.03)
             follow(ole, "ivo")
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             two = pg.evaluate(ROWS)
             one_new = [r for sec in one if sec["sec"] == "New" for r in sec["rows"]]
             two_new = [r for sec in two if sec["sec"] == "New" for r in sec["rows"]]
             check("since you last looked: one follow says one name and opens their page ('Mia followed you', to @mia);"
                   " two say both ('Ole and Nel followed you'); what you saw before sits under Earlier",
-                  [(r["say"], r["href"]) for r in one_new] == [("Mia followed you", "/social/@mia")]
+                  [(r["say"], r["href"]) for r in one_new] == [("Mia followed you", "/@mia")]
                   and [r["say"] for r in two_new] == ["Ole and Nel followed you"]
                   and any(sec["sec"] == "Earlier" for sec in two),
                   f"one {[(r['say'], r['href']) for r in one_new]}; two {[r['say'] for r in two_new]}")
@@ -1937,7 +1937,7 @@ with sync_playwright() as p:
                 db_write("update social_follows set created_at = ? where follower_id = (select id from social_people"
                          " where handle_key = ?) and followed_id = (select id from social_people where handle_key = 'ivo')",
                          (ago(hours), h))
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             earlier = [r["say"] for sec in pg.evaluate(ROWS) if sec["sec"] == "Earlier" for r in sec["rows"] if r["follow"]]
             check("under Earlier a day's follows stay one row (those within a day of the newest of them), newest first:"
                   " 'Jai and Kat', 'Lev', 'Mia and 2 others'",
@@ -1946,7 +1946,7 @@ with sync_playwright() as p:
             follow(lev, "ivo")
             follow(nel, "ivo", False)
             db_write("update social_people set taken_down_at = datetime('now') where handle_key = 'kat'")
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             after = pg.evaluate(ROWS)
             db_write("update social_people set taken_down_at = null where handle_key = 'kat'")
             new_after = [r["say"] for sec in after if sec["sec"] == "New" for r in sec["rows"] if r["follow"]]
@@ -1958,34 +1958,34 @@ with sync_playwright() as p:
             jay = make_post(jai, "Section 9, Jai's, a comment to come")
             del jay
             cm = jai.client()
-            cm.get(f"/social/p/{ip}")
-            cst, _ = cm.post_json(f"/social/p/{ip}/comments", {"words": "Love this one."})
-            go(pg, "/social/")
+            cm.get(f"/p/{ip}")
+            cst, _ = cm.post_json(f"/p/{ip}/comments", {"words": "Love this one."})
+            go(pg, "/")
             lit = pg.evaluate(DOT, ".top-bell")
             check("...while a comment, as before, does light it (the bell can say something new)",
                   cst in (200, 201) and lit is True, f"comment {cst}; dot {lit}")
-            go(pg, "/social/activity")
-            tap_to(pg, pg.locator("a.act-row[href='/social/@ivo#followers']").first)
+            go(pg, "/activity")
+            tap_to(pg, pg.locator("a.act-row[href='/@ivo#followers']").first)
             pg.wait_for_timeout(900)
             landed = (urllib.parse.urlparse(pg.url).path, pg.evaluate(LISTS))
-            go(pg, "/social/activity")
-            tap_to(pg, pg.locator("a.act-row[href='/social/@lev']").first)
+            go(pg, "/activity")
+            tap_to(pg, pg.locator("a.act-row[href='/@lev']").first)
             one_to = urllib.parse.urlparse(pg.url).path
             sub = None
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             dctx, dpg = browser_as(b, ivo, screen="desk")
-            go(dpg, "/social/activity")
+            go(dpg, "/activity")
             sub = dpg.evaluate("() => (document.querySelector('.act-head .page-sub') || {}).textContent || null")
             close_ctx(dctx, dpg)
             close_ctx(ctx, pg)
             check("a row for several lands on your own page with who follows you open, on Followers; a row for one,"
                   " on their page",
-                  landed[0] == "/social/@ivo" and landed[1] and landed[1]["open"] and landed[1]["pressed"] == "Followers"
-                  and one_to == "/social/@lev",
+                  landed[0] == "/@ivo" and landed[1] and landed[1]["open"] and landed[1]["pressed"] == "Followers"
+                  and one_to == "/@lev",
                   f"several to {landed[0]} open {landed[1] and (landed[1]['open'], landed[1]['pressed'])}; one to {one_to}")
             quiet = someone(b, "ray", "Ray Quist")
             qctx, qpg = browser_as(b, quiet, screen="desk")
-            go(qpg, "/social/activity")
+            go(qpg, "/activity")
             empty = qpg.evaluate("() => (document.querySelector('.act-empty-words') || {}).textContent || null")
             close_ctx(qctx, qpg)
             # (Since reposts, the reposts mock, Nov 14, the same lines say reposts too, and
@@ -2006,7 +2006,7 @@ with sync_playwright() as p:
             sia = someone(b, "sia", "Sia Rowe")
             tal = someone(b, "tal", "Tal Shaw")
             ctx, pg = browser_as(b, None)
-            go(pg, "/social/@sia")
+            go(pg, "/@sia")
             pg.locator(".fo-btn").tap()
             pg.wait_for_timeout(700)
             o = pg.evaluate(SHEET, "followOutSheet")
@@ -2023,14 +2023,14 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
             check("Not now puts it away and gives Follow its focus back; Sign in goes to signing in, with this page to come"
                   " back to; nothing is kept",
-                  o2 and not o2["open"] and back and o and o["href"] == "/social/signin?next=/social/@sia"
+                  o2 and not o2["open"] and back and o and o["href"] == "/signin?next=/@sia"
                   and follows_of(of="sia") == [],
                   f"open {o2 and o2['open']}; focus {back}; to {o and o['href']}")
             tpg = tal.pg
-            tpg.goto(BASE + "/social/you")
+            tpg.goto(BASE + "/you")
             with tpg.expect_navigation(timeout=15000):
-                tpg.click("form[action$='/social/signout'] button", timeout=5000)
-            go(tpg, "/social/@sia")
+                tpg.click("form[action$='/signout'] button", timeout=5000)
+            go(tpg, "/@sia")
             tpg.locator(".fo-btn").tap()
             tpg.wait_for_timeout(700)
             tap_to(tpg, tpg.locator("#followOutSheet .post-sheet-acts a"))
@@ -2045,7 +2045,7 @@ with sync_playwright() as p:
             fb = tpg.evaluate(FBTN)
             check("signed in from there, they land on the same page, where Follow waits: not following, nothing kept for"
                   " them",
-                  landed == "/social/@sia" and fb and not fb["following"] and fb["follow"] == "/social/@sia/follow"
+                  landed == "/@sia" and fb and not fb["following"] and fb["follow"] == "/@sia/follow"
                   and follows_of("tal") == [],
                   f"landed {landed}; {fb and (fb['following'], fb['follow'])}; kept {follows_of('tal')}")
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
@@ -2070,7 +2070,7 @@ with sync_playwright() as p:
             ub = unblock(una, "van")
             back = follows_of("una", "van") + follows_of("van", "una")
             ctx, pg = browser_as(b, una)
-            go(pg, "/social/@van")
+            go(pg, "/@van")
             fb = pg.evaluate(FBTN)
             close_ctx(ctx, pg)
             check("lifting the block brings no follow back: Follow, not Following, either way",
@@ -2219,7 +2219,7 @@ with sync_playwright() as p:
                     got = []
                     follow(ada, "cid", False)
                     ctx, pg = browser_as(b, ada, screen=screen, scheme=scheme)
-                    go(pg, "/social/@cid")
+                    go(pg, "/@cid")
                     got.append(("somebody's page", pg.evaluate(READ)))
                     marks += [(tag, "Follow", m) for m in pg.evaluate(MARKS)]
                     tap_follow(pg, after=900)
@@ -2228,7 +2228,7 @@ with sync_playwright() as p:
                     press(pg, ".fo-btn")
                     pg.wait_for_timeout(800)
                     got.append(("the unfollow sheet", pg.evaluate(READ, "#unfollowSheet")))
-                    go(pg, "/social/@ada")
+                    go(pg, "/@ada")
                     got.append(("your own page", pg.evaluate(READ)))
                     press(pg, "[data-follows-open=followers]")
                     pg.wait_for_timeout(800)
@@ -2237,7 +2237,7 @@ with sync_playwright() as p:
                     press(pg, "#followsSheet .fo-seg button[data-tab=following]")
                     pg.wait_for_timeout(800)
                     got.append(("the lists, Following", pg.evaluate(READ, "#followsSheet")))
-                    go(pg, "/social/", wait=600)
+                    go(pg, "/", wait=600)
                     got.append(("Home on Following", pg.evaluate(READ)))
                     inks.append((tag, "Home's pill", pg.evaluate(PILL_INK, "[data-home-pill]")))
                     pg.evaluate("() => { const c = document.querySelector('.fo-caught'); if (c) scrollTo(0, c.getBoundingClientRect().top + scrollY - innerHeight / 2); }")
@@ -2245,16 +2245,16 @@ with sync_playwright() as p:
                     got.append(("Home, caught up", pg.evaluate(READ)))
                     marks += [(tag, "caught up", m) for m in pg.evaluate(MARKS)]
                     db_write("update social_people set activity_seen_at = null where handle_key = 'ada'")
-                    go(pg, "/social/activity")
+                    go(pg, "/activity")
                     got.append(("Activity", pg.evaluate(READ)))
                     marks += [(tag, "Activity", m) for m in pg.evaluate(MARKS)]
                     close_ctx(ctx, pg)
                     ctx, pg = browser_as(b, dot, screen=screen, scheme=scheme)
-                    go(pg, "/social/", wait=600)
+                    go(pg, "/", wait=600)
                     got.append(("Home, following nobody", pg.evaluate(READ)))
                     close_ctx(ctx, pg)
                     ctx, pg = browser_as(b, None, screen=screen, scheme=scheme)
-                    go(pg, "/social/@cid")
+                    go(pg, "/@cid")
                     press(pg, ".fo-btn")
                     pg.wait_for_timeout(800)
                     got.append(("the signed-out sheet", pg.evaluate(READ, "#followOutSheet")))
@@ -2297,19 +2297,19 @@ with sync_playwright() as p:
             gil = someone(b, "gilb", "Gil Back")
             follow(gil, "fiab")                     # Gil follows Fia; Fia does not follow Gil
             ctx, pg = browser_as(b, fia)
-            go(pg, "/social/@gilb")
+            go(pg, "/@gilb")
             before = pg.evaluate("""() => { const b = document.querySelector('.fo-btn');
               return b && { words: b.querySelector('.fo-off').innerText.trim(), label: b.getAttribute('aria-label') }; }""")
-            go(pg, "/social/@fiab#followers", wait=900)
+            go(pg, "/@fiab#followers", wait=900)
             row = pg.evaluate("""() => { const b = document.querySelector('.fo-row .fo-btn');
               return b && { words: b.querySelector('.fo-off').innerText.trim(), label: b.getAttribute('aria-label') }; }""")
-            go(pg, "/social/@gilb")
+            go(pg, "/@gilb")
             pg.click(".fo-btn")
             pg.wait_for_timeout(900)
             after = pg.evaluate("() => { const b = document.querySelector('.fo-btn'); return { following: b.classList.contains('is-following'), label: b.getAttribute('aria-label') }; }")
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, gil)
-            go(pg, "/social/@fiab")
+            go(pg, "/@fiab")
             plain = pg.evaluate("() => { const b = document.querySelector('.fo-btn'); return b && b.getAttribute('aria-label'); }")
             close_ctx(ctx, pg)
             check("when they follow you their button says Follow back (named \"Follow back Gil Back\"), on their page and"
@@ -2337,8 +2337,8 @@ with sync_playwright() as p:
 
             def back_on(who, post, seed):
                 c = who.client()
-                c.get("/social/")
-                st_, j_ = c.post_json("/social/posts", {"words": "", "payload": drawing(seed=seed), "draw_back": post})
+                c.get("/")
+                st_, j_ = c.post_json("/posts", {"words": "", "payload": drawing(seed=seed), "draw_back": post})
                 return j_.get("post") if st_ == 200 and isinstance(j_, dict) else None
             plan16 = {"big": ["sam16", "tia16", "uma16", "val16", "sam16"], "mid": ["sam16", "tia16", "uma16"],
                       "tie": ["tia16", "uma16"], "old": ["sam16", "tia16", "uma16"], "sams": ["sam16"] * 4}
@@ -2359,15 +2359,15 @@ with sync_playwright() as p:
 
             def moving_of(who):
                 c = who.client()
-                c.get("/social/")
-                st_, j_ = c.get_json("/social/feed?show=moving") if hasattr(c, "get_json") else (None, None)
+                c.get("/")
+                st_, j_ = c.get_json("/home/more?show=moving") if hasattr(c, "get_json") else (None, None)
                 if st_ is None:
-                    st_, text = c._req("GET", "/social/feed?show=moving")
+                    st_, text = c._req("GET", "/home/more?show=moving")
                     j_ = json.loads(text) if st_ == 200 else {}
                 return j_
             got_n = moving_of(nia)
             ctx, pg = browser_as(b, nia)
-            go(pg, "/social/")
+            go(pg, "/")
             seen_n = [name16.get(x, "other") for x in pg.evaluate(ORDER, got_n.get("html", ""))]
             close_ctx(ctx, pg)
             check("Moving is the drawings drawn back on most this week, most first: five, four, three, then two; nothing"
@@ -2379,12 +2379,12 @@ with sync_playwright() as p:
             db_write("update social_posts set drawn_on_hidden_at = ? where public_id = ?", (ago(0), b16["mid"][2]))
             got_m = moving_of(mia)
             ctx, pg = browser_as(b, mia)
-            go(pg, "/social/")
+            go(pg, "/")
             seen_m = [name16.get(x, "other") for x in pg.evaluate(ORDER, got_m.get("html", ""))]
             close_ctx(ctx, pg)
             got_n2 = moving_of(nia)
             ctx, pg = browser_as(b, nia)
-            go(pg, "/social/")
+            go(pg, "/")
             seen_n2 = [name16.get(x, "other") for x in pg.evaluate(ORDER, got_n2.get("html", ""))]
             close_ctx(ctx, pg)
             check("counted by the count's own rules: Mia, who blocked Sam, counts nobody across it (the drawing only Sam"
@@ -2395,7 +2395,7 @@ with sync_playwright() as p:
                   json.dumps({"mia": seen_m, "nia": seen_n2}))
             # IN THE BROWSER: the pill's third; the quiet line; the pick kept; Home reopens on it; Flows plays it.
             ctx, pg = browser_as(b, nia)
-            go(pg, "/social/")
+            go(pg, "/")
             pg.locator("[data-home-pill] button[data-show=moving]").tap()
             pg.wait_for_function("() => !document.querySelector('[data-feed-swap]').classList.contains('is-out')"
                                  " && !!document.querySelector('[data-feed] .post-card')", timeout=10000)
@@ -2404,16 +2404,16 @@ with sync_playwright() as p:
               note: (() => { const n = document.querySelector('[data-moving-note]'); return n && !n.hidden && n.getClientRects().length ? n.textContent.trim() : null; })(),
               noneShown: !document.querySelector('[data-feed-none]').hidden })""")
             kept16 = db("select home_feed from social_people where handle_key = 'nia16'")
-            go(pg, "/social/")
+            go(pg, "/")
             reopened = pg.evaluate(PILL, "[data-home-pill]")
-            go(pg, "/social/flows", wait=700)
+            go(pg, "/bloobtoob", wait=700)
             # What it says it is playing, as a phone shows it: the chip (Dec 19; the pill before, which a wider screen keeps).
             flows16 = pg.evaluate("() => [((document.querySelector('[data-wt-chip]') || {}).innerText || '').trim(), [...document.querySelectorAll('.wt-slide .post-card')].map(c => c.dataset.post)]")
             top16 = pg.evaluate("() => document.querySelector('[data-feed]') ? document.querySelector('[data-feed]').getAttribute('data-feed-top') : null")
             close_ctx(ctx, pg)
             c16 = nia.client()
-            c16.get("/social/")
-            st_new, text_new = c16._req("GET", "/social/home/new?show=moving&since=")
+            c16.get("/")
+            st_new, text_new = c16._req("GET", "/home/new?show=moving&since=")
             new16 = json.loads(text_new) if st_new == 200 else {}
             check("on Home, Moving is the pill's third: a tap shows its drawings in its order, with its one quiet line over"
                   " them (\"Drawings people drew back on most this week.\"), and keeps the pick, so Home opens on Moving",
@@ -2430,7 +2430,7 @@ with sync_playwright() as p:
                 block(una, h)
             pick(una, "moving")
             ctx, pg = browser_as(b, una)
-            go(pg, "/social/")
+            go(pg, "/")
             empty16 = pg.evaluate("""() => ({ cards: document.querySelectorAll('[data-feed] .post-card').length,
               none: (() => { const n = document.querySelector('[data-feed-none]'); return n && !n.hidden ? n.textContent.trim() : null; })(),
               note: !document.querySelector('[data-moving-note]').hidden })""")
@@ -2466,9 +2466,9 @@ with sync_playwright() as p:
                                      "document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style');"
                                      " s.textContent = ':root { --font: \"DejaVu Sans\" !important; } body { font-family: \"DejaVu Sans\" !important; }';"
                                      " document.head.appendChild(s); });")
-                go(pg, "/social/", wait=400)
+                go(pg, "/", wait=400)
                 fits[face + " home"] = pg.evaluate(FIT)
-                go(pg, "/social/flows", wait=600)
+                go(pg, "/bloobtoob", wait=600)
                 fits[face + " flows"] = pg.evaluate(FIT)
                 close_ctx(ctx, pg)
             def fit_ok(v):
@@ -2507,7 +2507,7 @@ with sync_playwright() as p:
             finally:
                 con.close()
             ctx, pg = browser_as(b, peg)
-            go(pg, "/social/@pgo")
+            go(pg, "/@pgo")
             pg.locator("[data-follows-open=followers]").tap()
             pg.wait_for_timeout(800)
             READ = """() => { const l = document.querySelector('#followsSheet [data-list="followers"]');
@@ -2530,7 +2530,7 @@ with sync_playwright() as p:
             except Exception:  # noqa: BLE001 -- a wait that never comes true is a red row
                 gone = False
             after = pg.evaluate(READ)
-            want = [f"/social/@pg{i:03d}" for i in range(204, -1, -1)]
+            want = [f"/@pg{i:03d}" for i in range(204, -1, -1)]
             check("...a tap brings the other 5 under them: all 205, newest first, nobody twice; the button goes at the"
                   " end; the new rows' times said in your own time (\"4h\")",
                   gone and after["rows"] == want and not after["more"]

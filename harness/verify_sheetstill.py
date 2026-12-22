@@ -61,7 +61,7 @@ DESK = dict(viewport={"width": 1280, "height": 1200}, device_scale_factor=1)
 # DejaVu Sans; 1022 in Inter), and the bar was there before Wrapping paper was asked to bring it.
 BARS = dict(viewport={"width": 1280, "height": 1100}, device_scale_factor=1)
 PHONE = dict(viewport={"width": 402, "height": 874}, device_scale_factor=1, is_mobile=True, has_touch=True)
-ED = {"Pad": ("/", "#canvas"), "Flip": ("/flip", "#pad")}
+ED = {"Pad": ("/skribl-pad", "#canvas"), "Flip": ("/flip", "#pad")}
 
 
 def part(name):

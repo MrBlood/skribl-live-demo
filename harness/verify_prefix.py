@@ -74,9 +74,12 @@ try:
     for path, label in [("/", "Pad"), ("/skribl-pad", "Pad (alias)"), ("/flip", "Flip")]:
         st, _ = get(PREFIX + path)
         check(f"{label} serves 200 at {PREFIX}{path}", st == 200, str(st))
-    for path in ("/", "/flip", "/api/skribls"):
+    for path in ("/flip", "/api/skribls"):
         st, _ = get(path)
         check(f"root {path} is NOT served (would be the host's)", st == 404, str(st))
+    st, body = get("/")
+    check("root / is the host's own page (Blooby's Home, at the top since Dec 21), never the Pad",
+          st == 200 and b"/social/static/social.css" in body and b"/static/app.js" not in body, str(st))
 
     print("\nASSETS — blueprint static follows the prefix")
     for f in ("app.js", "flip.js", "styles.css"):

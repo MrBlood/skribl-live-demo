@@ -269,7 +269,8 @@ Build the schema with `alembic upgrade head`, not `flask init-db`: `init-db` is
 `create_all()`, which stamps no migration, so the first `upgrade head` after it
 fails on tables that already exist.
 
-Then open <http://127.0.0.1:5000/> or <http://127.0.0.1:5000/flip>.
+Then open <http://127.0.0.1:5000/> (Blooby's Home),
+<http://127.0.0.1:5000/skribl-pad> or <http://127.0.0.1:5000/flip>.
 
 ## Running the tests
 

@@ -2,8 +2,9 @@
 Blooby's Nudges, Nov 18; docs/SOCIAL-SITE.md, "Built: push notifications").
 The alerts a phone or a computer shows when Blooby isn't open.
 
-    /sw.js              the service worker (push-sw.js): shows a nudge, puts
-                        the number on the icon, opens what a tap is for
+    /social/sw.js       the service worker (push-sw.js): shows a nudge, puts
+                        the number on the icon, opens what a tap is for (in
+                        the folder the site's own files are in; addresses.py)
     /push/subscribe     this device may be nudged (Activity's card, Settings)
     /push/state         what this device is nudged for, if anything
     /push/prefs         one of its switches
@@ -546,17 +547,23 @@ def _device(endpoint):
 
 # ---- the routes -------------------------------------------------------------------
 
-def register(bp, skribl_blueprint="skribl"):
-    """Add the nudges' routes to the site's blueprint, and listen for commits."""
+def register(bp, skribl_blueprint="skribl", files=""):
+    """Add the nudges' routes to the site's blueprint, and listen for commits.
+    `files`: the folder the site's own files are in, where the site itself is
+    at the top (addresses.FOLDER)."""
     global _skribl_blueprint
     _skribl_blueprint = skribl_blueprint
     _listen()
     worker = (_HERE / "static" / "push-sw.js").read_text(encoding="utf-8")
 
-    @bp.get("/sw.js")
+    @bp.get(files + "/sw.js")
     def push_worker():
-        """The service worker (push-sw.js), from the site's own folder, so
-        its scope is the site's."""
+        """The service worker (push-sw.js), from the folder the site's own
+        files are in, which is its scope. IT STAYS THERE THOUGH THE PAGES ARE
+        AT THE TOP: a device's nudges are held under its worker's scope, and
+        the top's scope is Skribl's own worker's (/sw.js), one worker to a
+        scope. So no page of the site's is "controlled" by it, and push.js
+        and push-sw.js ask for nothing that needs that."""
         resp = current_app.response_class(worker, mimetype="text/javascript")
         resp.headers["Cache-Control"] = "no-cache"
         return resp

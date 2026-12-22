@@ -238,7 +238,7 @@ with sync_playwright() as sp:
     pg = b.new_page(viewport={"width": 1280, "height": 900})
     ed_errs = []
     pg.on("pageerror", lambda e: ed_errs.append(str(e)))
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     pg.evaluate("() => localStorage.clear()")
     # DRAWN WHERE THE CANVAS HAS NOT GROWN. At 1280x900 the editor shows the
     # drawing a little past 1:1 and makes its bitmap that size (the owner's B);
@@ -2223,7 +2223,7 @@ with sync_playwright() as sp:
     # player reads, and the page is loaded at that hash. Reading the template
     # for the absence would prove nothing about what the page offers.
     _hp = b.new_page(viewport={"width": 1000, "height": 800})
-    browsing.goto(_hp, BASE, "/")
+    browsing.goto(_hp, BASE, "/skribl-pad")
     _pid = link.rstrip("/").rsplit("/", 1)[-1]
     _stored = _hp.evaluate("""
         async (id) => {
@@ -2235,7 +2235,7 @@ with sync_playwright() as sp:
           _stored == "ok",
           f"{_stored} — without it the page below is a bare editor and the "
           f"assertion would pass for the wrong reason")
-    _hp.goto(BASE + "/#skribl=" + _pid, wait_until="load")
+    _hp.goto(BASE + "/skribl-pad#skribl=" + _pid, wait_until="load")
     _hp.reload(wait_until="load")      # a hash-only navigation re-runs nothing
     _hp.wait_for_timeout(1800)
     _hash = _hp.evaluate("""

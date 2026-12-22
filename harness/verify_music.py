@@ -57,7 +57,7 @@ STATIC = ROOT / "skribl" / "static"
 TPL = ROOT / "skribl" / "templates" / "skribl"
 results = []
 check = make_check(results, with_detail=True)
-EDITORS = (("Pad", "/"), ("Flip", "/flip"))
+EDITORS = (("Pad", "/skribl-pad"), ("Flip", "/flip"))
 
 
 def _wav(seconds=6.0, rate=22050, f0=220.0):
@@ -297,7 +297,7 @@ with sync_playwright() as p:
         pg.close()
 
     print("\nMUSIC — Fit my drawing (it was Match Drawing Time)")
-    pg = editor(b, "Pad", "/", door="length")
+    pg = editor(b, "Pad", "/skribl-pad", door="length")
     want = pg.evaluate("() => getPlaybackDuration() / 1000")
     pg.click("#matchDrawingBtn"); pg.wait_for_timeout(200)
     got = pg.evaluate("() => trimEnd - trimStart")
@@ -350,7 +350,7 @@ with sync_playwright() as p:
         pg.close()
 
     print("\nMUSIC — a switched-off track is kept, and left out of a post")
-    pg = editor(b, "Pad", "/")
+    pg = editor(b, "Pad", "/skribl-pad")
     pg.evaluate("() => document.getElementById('musicToggle').click()"); pg.wait_for_timeout(200)
     snap = pg.evaluate("() => { const m = serializeSkribl().frames[0].music; return m ? { data: !!m.data, enabled: m.enabled } : null; }")
     meta = pg.evaluate("() => { const m = currentMusicMeta(); return m ? m.enabled : 'none'; }")

@@ -1710,7 +1710,7 @@ stays a sleep.
 
 ### After v330 — profiles with drawn faces
 
-- `verify_socialprofile.py` — profiles at `/social/@<handle>` and the faces
+- `verify_socialprofile.py` — profiles at `/@<handle>` and the faces
   that draw themselves (docs/SOCIAL-SITE.md section 9, piece 3), through the
   demo's own app on a server of its own (CSRF on, a first-invite code, one
   trusted proxy), driven at `localhost` with Chromium's virtual authenticator:
@@ -1741,7 +1741,7 @@ stays a sleep.
 
 ### After v330 — Activity: notifications
 
-- `verify_socialactivity.py` — Activity at `/social/activity` and the bell
+- `verify_socialactivity.py` — Activity at `/activity` and the bell
   that leads there (docs/SOCIAL-SITE.md section 11), through the demo's own
   app on a server of its own, people joining with Chromium's virtual
   authenticator: the bell at the top right of a phone's Home and Explore and

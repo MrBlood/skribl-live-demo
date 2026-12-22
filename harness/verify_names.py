@@ -39,7 +39,7 @@ STATIC = ROOT / "skribl" / "static"
 TPL = ROOT / "skribl" / "templates" / "skribl"
 results = []
 check = make_check(results, with_detail=True)
-EDITORS = (("Pad", "/", "#menuBtn", "#saveDraftItem", "#toast"),
+EDITORS = (("Pad", "/skribl-pad", "#menuBtn", "#saveDraftItem", "#toast"),
            ("Flip", "/flip", "#moreBtn", "#miSave", "#flipChip"))
 SAY = "(sel) => (document.querySelector(sel) || {}).textContent || ''"
 

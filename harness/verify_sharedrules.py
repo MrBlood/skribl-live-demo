@@ -79,7 +79,7 @@ with sync_playwright() as p:
 
     print("EVERY SURFACE LOADS THE MODULES — the player's lib list is the short "
           "one, and it is the one that must not miss")
-    surfaces = [("flip editor", "/flip"), ("pad editor", "/")]
+    surfaces = [("flip editor", "/flip"), ("pad editor", "/skribl-pad")]
     posted = None
     try:
         posted = post_flip()
@@ -984,7 +984,7 @@ with sync_playwright() as _p2:
     # app.js that carries the player's inline clamp. /flip loads flip.js.
     _pp = _b2.new_page(viewport={"width": 1000, "height": 860})
     _pp.route("**/lib/holdtiming.js*", lambda r: r.abort())
-    browsing.goto(_pp, BASE, "/")
+    browsing.goto(_pp, BASE, "/skribl-pad")
     _pp.wait_for_timeout(400)
     # The URL is read off the page's own <script> tags rather than written out
     # here, so a change to the static mount point cannot leave this silently

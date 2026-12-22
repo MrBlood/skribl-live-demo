@@ -67,7 +67,7 @@ import waits  # noqa: E402
 # SONGOFF_MODES=off,none,404,refuse,silent the named cases. A real run sets neither.
 ONLY = os.environ.get("SONGOFF_ONLY", "")
 MODES = [m for m in os.environ.get("SONGOFF_MODES", "off,none,404,refuse,silent").split(",") if m]
-EDITORS = [e for e in (("Pad", "/", "pad:music"), ("Flip", "/flip", "flip:music")) if not ONLY or e[0] == ONLY]
+EDITORS = [e for e in (("Pad", "/skribl-pad", "pad:music"), ("Flip", "/flip", "flip:music")) if not ONLY or e[0] == ONLY]
 
 
 def _wav(seconds, rate=8000, bpm=120.0, f0=70.0):
@@ -204,7 +204,7 @@ with sync_playwright() as pw:
                   stored_is_the_files(o) and o["saved"] and o["count"]["puts"].get(key, 0) >= 1, says(o, key))
     if "silent" in MODES and (not ONLY or ONLY == "Pad"):
         print("\nPad: A WORKER THAT NEVER ANSWERS")
-        o = run(b, "Pad", "/", "pad:music", "silent", text_ms=35000)
+        o = run(b, "Pad", "/skribl-pad", "pad:music", "silent", text_ms=35000)
         check("Pad, a worker that never answers: after its 20 s the page makes the song's text itself, the file's own data URL",
               text_is_the_files(o) and o["count"]["dataurl"] >= 1 and 18 <= o["text_s"] < 32, says(o, "pad:music"))
     b.close()

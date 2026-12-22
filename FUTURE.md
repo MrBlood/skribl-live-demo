@@ -2202,7 +2202,15 @@ walk", a drawing as something that happens in time) and Blooby (the face of
 the brand). Nothing is chosen. The owner shelved the trademark search ("not
 sure about the trademark search quite yet. shelve it for now"). The two
 lettered marks are kept in docs/brand/wordmark-linewalk.svg and
-docs/brand/wordmark-blooby.svg. Before any name is used: a real trademark
+docs/brand/wordmark-blooby.svg. SINCE DEC 21 THERE IS A REASON TO TAKE THE
+SEARCH OFF THE SHELF: blooby.me, somebody else's (the owner, that afternoon),
+is a desktop app called Blooby, a drawn mascot for each of a programmer's
+Claude Code sessions, free with more mascots for credits (read off its front
+page that day). It does another job, but it has the name, and a character to
+go with it. Cal's advice then: have the search made before friends are
+invited or the lock comes off, while a change is still cheap; whose name it
+is, is a lawyer's to say (docs/LAWYER-NOTE.md, question 8), and a search may
+cost money, so it is asked first. Before any name is used: a real trademark
 search, then a domain (it costs money, so it is asked first); then Blooby's
 card and the first hello redrawn, and the name people see changed in the
 few hundred places it is written (the code's own name can stay).
@@ -2986,6 +2994,9 @@ which the code and the suites cite.
     a painted Flip's pages made on the helper too ("Watercolor at 16x,
     Flip's half"). Next: whether a Flip page that draws itself waits for
     its paint (a mock); the example to watch; a long painting kept packed.
+43. How fast your profile picture draws, the artist's pick (the owner, Dec
+    21: "Also add choose how fast your profile pic draws"; 6be). Small, and
+    the owner's newest: mocked first of what is left here.
 23. N3 A moving glimpse when a drawing's link is shared.
 24. X5 Draw along with anyone (6am, idea 6).
 41. Save to Photos (the owner, Dec 20: "Where is it exporting the .png
@@ -3061,12 +3072,17 @@ On file, not ordered (Dec 21: "not sure we need to pursue either idea
 immediately"): 6bc, becoming (the Studio as a place of becoming, "Draw from
 here", "What stayed with you?", and Cal's answer on keeping how a work was
 found, its first step a mock of a work's tries and "This is it").
-Asked first next session (Dec 21: "Should we wait until next session?"):
-6bd, Blooby at the top of blooby.app, then BloobToob's address.
+BUILT Dec 21: 6bd, Blooby at the top of blooby.app and BloobToob at
+/bloobtoob. What it left for the owner to pick, whenever: blooby.app/feed and
+/host/, two developer demos that show once the lock is off; the Gallery's
+address, /explore; and keeping a drawing that is being made in the Pad over a
+page (Make's Draw) when that page goes.
 
 The owner's own steps, at any time: X4 Two hands' switch on Render, once
 item 32 is built (gone over Dec 17; the owner: "I'm afraid I'll forget to
-finish if we flip it"); Y5 GitHub's About line (the owner sets it). Before
+finish if we flip it"); forwarding bloobtoob.com to
+https://blooby.app/bloobtoob, where the name was bought (6bd). Y5, GitHub's
+About line and website, is DONE (found set by the owner, Dec 21). Before
 21: Y2, the device check (docs/DEVICE-CHECKLIST.md, about 25 minutes on
 the iPhone and the Windows machine), and P1, backups in a second place
 (the hosting plan, held Dec 6: money, so only ever on the owner's yes).
@@ -3567,7 +3583,7 @@ artist comes back when they want to. The first step, if the owner ever
 wants one, would be 1 and 2 together, mocked: a work's tries and "This is
 it".
 
-## 6bd. Blooby at the top of blooby.app, and BloobToob's address (owner, Dec 21: "I noticed the address still says /flows not /bloobtoob")
+## 6bd. Blooby at the top of blooby.app, and BloobToob's address (owner, Dec 21: "I noticed the address still says /flows not /bloobtoob") — BUILT Dec 21 (A, everything at the top)
 
 The owner, Dec 21, early afternoon, in order (each kept on one line, as typed):
 
@@ -3577,11 +3593,11 @@ The owner, Dec 21, early afternoon, in order (each kept on one line, as typed):
 
 "Should we wait until next session?  We were trying to clean up for a fresh session"
 
-WHERE IT STANDS: BloobToob's address is /social/flows (and /social/watch
-lands there), kept so on Dec 16 while its name was on trial (DECISIONS.md,
+WHERE IT STOOD THEN: BloobToob's address was /social/flows (and /social/watch
+landed there), kept so on Dec 16 while its name was on trial (DECISIONS.md,
 "BloobToob, live": "The addresses stay /social/flows"). Every page of
-Blooby is at /social/... since Nov 11 ("its pages at /social/... for now",
-the owner's "all yes"), and blooby.app's top sends a visitor to the site's
+Blooby had been at /social/... since Nov 11 ("its pages at /social/... for now",
+the owner's "all yes"), and blooby.app's top sent a visitor to the site's
 Home (302, because "for now" is the owner's word). Skribl's own pages share
 the top: /flip, /skribl-pad, /s/<id>, /api/..., and its old /library and
 /gallery, still answering old links.
@@ -3603,11 +3619,100 @@ CAL'S READING, until the owner says otherwise:
   /social/ address.
 - WAITED FOR on the owner's "Should we wait until next session?" (Cal: yes;
   nothing is broken, old links work, only the owner gets past the lock, and
-  deciding the top first saves a second move). The next session asks
-  first: the top of blooby.app, as a plan with its addresses before and
-  after (A, everything at the top; B, /social stays and BloobToob's address
-  alone moves), Cal's pick said with it; then BloobToob's address in
-  whichever is picked.
+  deciding the top first saves a second move).
+
+DECIDED, the same afternoon, in the next session. Cal gave the plan with its
+addresses before and after (A, everything at the top; B, /social stays and
+BloobToob's address alone moves) and picked A. The owner, about 4 PM (each
+kept on one line, as typed):
+
+"Here are some ideas for future.  Bloobtoob.com is owned by me and could be its own thing.  Not sure yet.  There is a Blooby.me that is a Claude app.  If I keep everything at blooby.app, what would be the best way for this to proceed and be as neat and tidy as it can be?  Also, how does Bluesky do it?  Think about this and talk to me."
+
+Then, to Cal's answer (one house with several front doors: every page of
+Blooby's at the top of blooby.app, BloobToob at /bloobtoob, and
+bloobtoob.com, the owner's, forwarding to it):
+
+"blooby.me is someone else's.  One house at blooby.app with bloobtoob forwarding in for now."
+
+And as it was being built:
+
+"This seems complicated.  Double check everything, then a more macro check.  Wow this is important.  Better get this right."
+
+"There's probably layers of disconnect on this process shift.  Please back engineer this and find any flaws after it's done."
+
+How it is built, and its checks: DECISIONS.md, "Blooby at the top of
+blooby.app, and BloobToob at /bloobtoob".
+
+WHAT CAL SAID OF THE REST, on file for when it is wanted:
+- HOW BLUESKY DOES IT: the whole app at one address, bsky.app; a person at
+  /profile/<name> and their post under that; Messages and Settings at the
+  top, no folder in front; the company's own pages (its blog, its guides) at
+  another, bsky.social. Blooby takes the first and makes it shorter,
+  blooby.app/@mira: with the @, nobody's name can ever be a page's address.
+  A site of the company's own can wait for a reason.
+- BLOOBTOOB.COM AS ITS OWN THING, NOT NOW: a passkey belongs to one address,
+  so people would sign in twice, and the drawings and their draw-backs would
+  be in two places. Should it ever grow into something people watch without
+  joining, the name is already the owner's. The forwarding is the owner's to
+  set, where the name was bought (its steps: DECISIONS.md, the same entry).
+- BLOOBY.ME IS SOMEBODY ELSE'S PRODUCT UNDER BLOOBY'S NAME (6aj, below it).
+
+FOUND WORKING BACK FROM THE FINISHED MOVE, none of it new and none of it
+changed, for the owner to pick:
+- TWO DEVELOPER DEMOS ARE IN THE HOUSE: blooby.app/feed ("Skribl in a feed,
+  Developer demo") and blooby.app/host/, the skribls.net stand-in with its
+  pretend people. The lock hides both today; off it, anybody who types /feed
+  meets one. Cal's default: at blooby.app both go on to Home (as Skribl's
+  Library and Gallery go to Blooby's), and stay where they are on the demo's
+  own address, before the lock comes off.
+- THE GALLERY'S ADDRESS IS /explore, as BloobToob's was /flows. blooby.app/
+  gallery lands on it already. Cal's default: leave it until the name is
+  settled (6aj); it is a small move, made as this one was.
+- A DRAWING BEING MADE IN THE PAD OVER A PAGE (Make's Draw, a comment's, a
+  letter's) IS NOT KEPT if that page goes: a reload, or on a phone a nudge
+  tapped, the app having one window. The Pad's own page keeps its drawing.
+  Cal's default: mend it, as a fix ("nothing is lost").
+
+## 6be. How fast your profile picture draws (owner, Dec 21: "Also add choose how fast your profile pic draws") — NOT YET MOCKED
+
+The owner, Dec 21, about 6:30 PM, while the handoff was being written (kept
+on one line, as typed):
+
+"Also add choose how fast your profile pic draws"
+
+CAL'S READING, until the owner says otherwise: the person whose face it is
+chooses, once, and everybody who opens their profile sees it draw at that
+pace. It is the artist's pick, as "Viewers start at" is on a post
+(WORKING-AGREEMENTS.md: "The author picks the default speed"). Does it help
+someone become more fully themselves? Yes: how you appear is part of saying
+who you are.
+
+WHAT THERE IS TODAY (checked Dec 21):
+- A face draws itself once when somebody opens the profile, and is still
+  everywhere else: the owner's phase 1, "it draws itself once, in about four
+  seconds (at 4×)" (skribl/static/lib/face.js). It plays at 4x, or faster
+  where that would pass five seconds, so an hour's face and a minute's are
+  both a hello of a few seconds. In the Your face sheet it plays at 4x or
+  within three seconds (social/templates/social/_face.html).
+- The macro takes both numbers already (`skribl_face(..., speed=, most=)`).
+  Nothing keeps a person's choice: a person has face_id, face_w and face_h
+  (social/models.py). A drawing can carry its own (`playSpeed`, which a post's
+  "Viewers start at" sets), and the Pad hides that switch when it is drawing
+  a face (skribl/routes.py).
+- Under Reduce Motion a face never moves, whatever is chosen.
+
+FOR THE MOCK, NONE DECIDED:
+1. Where it is chosen: in the Your face sheet, the face there playing at each
+   speed as it is tapped (Cal's pick: it is seen at once, and changing it
+   needs no drawing again); or in the Pad, as the face is handed back.
+2. What is offered: the speeds a post has, in the one pill; or a length ("in
+   about 2, 5 or 10 seconds"), which means the same for a quick face and a
+   slow one.
+3. Whether a long face may take as long as it takes. As drawn, a face made in
+   ten minutes would draw for ten. Cal's pick: a limit, said on the pill, so
+   a visitor is never kept waiting.
+4. Flip: not yet. A face is drawn in the Pad until I10, animated profile
+   pictures (6ay, 36), and then it is asked again.
 
 ## 7. The honest state
 

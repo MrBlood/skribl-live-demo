@@ -113,7 +113,7 @@ with sync_playwright() as p:
     for phrase in ("9:16", "Onion skin", "hold", "Size", "Pages"):
         check(f"Flip help mentions {phrase!r}", phrase in flip_help)
     pad = ctx.new_page()
-    browsing.goto(pad, BASE, "/")
+    browsing.goto(pad, BASE, "/skribl-pad")
     pad_help = pad.content()
     check("Pad help explains New Skribl can be undone",
           "Undo" in pad_help and "New Skribl" in pad_help)

@@ -972,7 +972,7 @@ if "social" in standalone.extensions:
         _waited["s"] = _time.time() - t
         con.close()
 
-    with standalone.test_request_context("/social/"):
+    with standalone.test_request_context("/"):
         A.db.session.execute(sa.select(_smod.Person.id).limit(1)).all()   # the request has read
         _w = _thr.Thread(target=_writer)
         _w.start()
@@ -1004,7 +1004,7 @@ if "social" in standalone.extensions:
     # The other half: before the request has read anything, the same reads
     # must not begin its transaction, or a limit's commit after them (over(),
     # on connections of its own) would wait on the request's own read lock.
-    with standalone.test_request_context("/social/"):
+    with standalone.test_request_context("/"):
         _real = A.db.session()
         _fresh_row = _ssec.read_person_row(_pid)
         _sacc.describe_author(_pid)

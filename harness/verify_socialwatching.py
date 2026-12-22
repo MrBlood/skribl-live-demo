@@ -234,7 +234,7 @@ def member(b, handle, name):
     """Somebody who joined through an invite (the first through the first
     invite code), signed in, in a browser of their own."""
     p = Person(b)
-    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    link = (BASE + "/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
     pg = p.pg
     pg.goto(link)
     pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
@@ -305,8 +305,8 @@ def drawing(n=40, gap=30, flip=False, speed=None):
 
 def make_post(who, words, **kw):
     c = who.client()
-    c.get("/social/")
-    st, got = c.post_json("/social/posts", {"words": words, "payload": drawing(**kw)})
+    c.get("/")
+    st, got = c.post_json("/posts", {"words": words, "payload": drawing(**kw)})
     if st not in (200, 201) or not isinstance(got, dict):
         raise RuntimeError(f"posting answered {st}: {str(got)[:200]}")
     return got
@@ -317,13 +317,13 @@ def post_path(got):
         if isinstance(got.get(k), str):
             return got[k].replace(BASE, "")
     pid = got.get("post") if isinstance(got.get("post"), str) else (got.get("post") or {}).get("id") or got.get("id")
-    return f"/social/p/{pid}"
+    return f"/p/{pid}"
 
 
 def set_watch(who, which, to):
     c = who.client()
-    c.get("/social/you")
-    return c.post_json("/social/you/watching", {"which": which, "to": to})
+    c.get("/you")
+    return c.post_json("/you/watching", {"which": which, "to": to})
 
 
 PANEL_READ = """() => {
@@ -397,7 +397,7 @@ with sync_playwright() as p:
         try:
             for screen in ("phone", "desk"):
                 ctx, pg = browser_as(b, viv, screen)
-                go(pg, "/social/you", 500)
+                go(pg, "/you", 500)
                 got = pg.evaluate(PANEL_READ)
                 check(f"{screen}: Settings has Watching", bool(got) and got["title"] == "Watching", str(got)[:160])
                 if got:
@@ -429,10 +429,10 @@ with sync_playwright() as p:
     if part(2, "a tap is the change, kept with the account; refusals change nothing"):
         try:
             ctx, pg = browser_as(b, viv)
-            go(pg, "/social/you", 500)
+            go(pg, "/you", 500)
             kept = []
             for which, choice, col_want in (("start", "fit", "fit"), ("sound", "on", "on"), ("self", "tap", "tap")):
-                with pg.expect_response(lambda r: r.url.endswith("/social/you/watching")) as resp:
+                with pg.expect_response(lambda r: r.url.endswith("/you/watching")) as resp:
                     pg.click(f'[data-wt-switch="{which}"] button[data-choice="{choice}"]')
                 ok = resp.value.status == 200
                 col = db(f"select watch_{which} from social_people where handle = 'viv'")[0][0]
@@ -446,7 +446,7 @@ with sync_playwright() as p:
                       f"col={col!r} html={says!r}")
                 kept.append(col)
             ctx2, pg2 = browser_as(b, viv, "desk")
-            go(pg2, "/social/you", 500)
+            go(pg2, "/you", 500)
             got = pg2.evaluate(PANEL_READ)
             check("another browser of the same person opens on them (kept with the account)",
                   [r["pressed"] for r in got["rows"]] == [["Fit"], ["On"], ["When I tap"]]
@@ -454,7 +454,7 @@ with sync_playwright() as p:
             close_ctx(ctx2, pg2)
             # Back to the first: kept as nothing, said by nothing.
             for which, choice in (("start", "artist"), ("sound", "off"), ("self", "open")):
-                with pg.expect_response(lambda r: r.url.endswith("/social/you/watching")):
+                with pg.expect_response(lambda r: r.url.endswith("/you/watching")):
                     pg.click(f'[data-wt-switch="{which}"] button[data-choice="{choice}"]')
             check("the first of each is kept as nothing, and <html> says nothing",
                   db("select watch_start, watch_sound, watch_self from social_people where handle = 'viv'")[0]
@@ -462,21 +462,21 @@ with sync_playwright() as p:
             # Refusals.
             before = db("select watch_start, watch_sound, watch_self from social_people where handle = 'viv'")[0]
             c = viv.client()
-            c.get("/social/you")
-            bad = [c.post_json("/social/you/watching", body)[0] for body in
+            c.get("/you")
+            bad = [c.post_json("/you/watching", body)[0] for body in
                    ({"which": "start", "to": "16"}, {"which": "speed", "to": "fit"}, {"which": "sound"},
                     {"which": "self", "to": ["tap"]}, ["start", "fit"])]
             check("a choice or a row not on the list is refused (400)", bad == [400] * 5, str(bad))
-            st_tok = c.post_json("/social/you/watching", {"which": "start", "to": "fit"}, token=False)[0]
+            st_tok = c.post_json("/you/watching", {"which": "start", "to": "fit"}, token=False)[0]
             nobody = Client()
-            nobody.get("/social/")
-            st_out = nobody.post_json("/social/you/watching", {"which": "start", "to": "fit"})[0]
+            nobody.get("/")
+            st_out = nobody.post_json("/you/watching", {"which": "start", "to": "fit"})[0]
             check("no token, or nobody signed in, is refused (403 or 401, as Moving's)",
                   st_tok == 403 and st_out in (401, 403), f"{st_tok} {st_out}")
             check("and none of it changed anything",
                   db("select watch_start, watch_sound, watch_self from social_people where handle = 'viv'")[0] == before)
             # A refused tap puts the pill back and says why.
-            pg.route("**/social/you/watching", lambda r: r.fulfill(status=500, body="{}"))
+            pg.route("**/you/watching", lambda r: r.fulfill(status=500, body="{}"))
             pg.click('[data-wt-switch="sound"] button[data-choice="on"]')
             pg.wait_for_timeout(600)
             back = pg.evaluate("() => ({ on: document.querySelector('[data-wt-switch=\"sound\"] button[aria-pressed=true]').dataset.choice,"
@@ -484,7 +484,7 @@ with sync_playwright() as p:
                                " html: document.documentElement.getAttribute('data-watch-sound') })")
             check("a refused tap: the pill back on Off, <html> back to nothing, and the panel says why",
                   back == {"on": "off", "fail": True, "html": None}, str(back))
-            pg.unroute("**/social/you/watching")
+            pg.unroute("**/you/watching")
             close_ctx(ctx, pg)
         except Exception as exc:
             stopped(2, exc)
@@ -494,17 +494,17 @@ with sync_playwright() as p:
             for which, to in (("start", "drawn"), ("sound", "on"), ("self", "tap")):
                 set_watch(viv, which, to)
             ctx, pg = browser_as(b, viv)
-            for path in ("/social/", f"/social/p/{PID['drawn']}", "/social/flows", "/social/you"):
+            for path in ("/", f"/p/{PID['drawn']}", "/bloobtoob", "/you"):
                 go(pg, path, 200)
                 check(f"{path}: <html> says drawn, on, tap", pg.evaluate(HTML_SAYS) == ["drawn", "on", "tap"],
                       str(pg.evaluate(HTML_SAYS)))
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, ana)
-            go(pg, "/social/", 200)
+            go(pg, "/", 200)
             check("somebody who picked nothing: <html> says nothing", pg.evaluate(HTML_SAYS) == [None, None, None])
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, None)
-            go(pg, f"/social/p/{PID['drawn']}", 200)
+            go(pg, f"/p/{PID['drawn']}", 200)
             check("somebody signed out: <html> says nothing", pg.evaluate(HTML_SAYS) == [None, None, None])
             close_ctx(ctx, pg)
             for which, to in (("start", "artist"), ("sound", "off"), ("self", "open")):
@@ -518,12 +518,12 @@ with sync_playwright() as p:
                 ctx, pg = browser_as(b, viv)
                 out = {}
                 if where == "home":
-                    go(pg, "/social/?show=everyone", 600)
+                    go(pg, "/?show=everyone", 600)
                     for k in ("drawn", "fit", "flip"):
                         out[k] = player(pg, card_sel(PID[k]))
                 else:
                     for k in ("drawn", "fit", "flip"):
-                        go(pg, f"/social/p/{PID[k]}", 600)
+                        go(pg, f"/p/{PID[k]}", 600)
                         out[k] = player(pg, PAGE_SEL)
                 close_ctx(ctx, pg)
                 return out
@@ -550,7 +550,7 @@ with sync_playwright() as p:
             for pick, fitted in (("artist", True), ("drawn", False)):
                 set_watch(viv, "start", pick)
                 ctx, pg = browser_as(b, viv)
-                go(pg, f"/social/flows?start={PID['none']}", 1200)
+                go(pg, f"/bloobtoob?start={PID['none']}", 1200)
                 got = player(pg, f'.wt-slide .post-card[data-post="{PID["none"]}"] [data-skribl-inline]')
                 check(f"BloobToob, {pick}: a long drawing with no pick plays "
                       + ("at its own Fit" if fitted else "as drawn (no Fit of BloobToob's over the viewer's)"),
@@ -566,12 +566,12 @@ with sync_playwright() as p:
             for pick, muted in (("off", True), ("on", False)):
                 set_watch(viv, "sound", pick)
                 ctx, pg = browser_as(b, viv)
-                go(pg, f"/social/p/{PID['drawn']}", 600)
+                go(pg, f"/p/{PID['drawn']}", 600)
                 got = player(pg, PAGE_SEL)
                 check(f"sound {pick}: the player starts {'muted' if muted else 'unmuted'}", got["muted"] is muted, str(got))
                 if pick == "on":
                     pg.evaluate("() => sessionStorage.setItem('skribl.inline.sound', '0')")
-                    go(pg, f"/social/p/{PID['fit']}", 600)
+                    go(pg, f"/p/{PID['fit']}", 600)
                     got = player(pg, PAGE_SEL)
                     check("sound on, then muted in this tab: the mute holds (the viewer's latest word)", got["muted"] is True)
                 close_ctx(ctx, pg)
@@ -596,8 +596,8 @@ with sync_playwright() as p:
                     tapped = pg.evaluate(PLAYER, sel)["state"]
                 close_ctx(ctx, pg)
                 return st, tapped
-            page = f"/social/p/{PID['fit']}"
-            flows = f"/social/flows?start={PID['fit']}"
+            page = f"/p/{PID['fit']}"
+            flows = f"/bloobtoob?start={PID['fit']}"
             fsel = f'.wt-slide .post-card[data-post="{PID["fit"]}"] [data-skribl-inline]'
             set_watch(viv, "self", "open")
             check("as they open: a post's page plays", plays(page, PAGE_SEL)[0] == "playing")
@@ -617,26 +617,26 @@ with sync_playwright() as p:
         try:
             for a, b_ in ((ana, "viv"), (viv, "ana")):
                 c = a.client()
-                c.get(f"/social/@{b_}")
-                c.post_json(f"/social/@{b_}/follow", {"following": True})
+                c.get(f"/@{b_}")
+                c.post_json(f"/@{b_}/follow", {"following": True})
             c = ana.client()
-            c.get("/social/")
-            c.post_json("/social/you/face", {"payload": drawing(n=120)})
-            c.get(f"/social/p/{PID['fit']}")
-            st, j = c.post_json(f"/social/p/{PID['fit']}/comments", {"words": "Back at you", "payload": drawing(n=200)})
+            c.get("/")
+            c.post_json("/you/face", {"payload": drawing(n=120)})
+            c.get(f"/p/{PID['fit']}")
+            st, j = c.post_json(f"/p/{PID['fit']}/comments", {"words": "Back at you", "payload": drawing(n=200)})
             cid = (j.get("comment") or {}).get("id") if isinstance(j, dict) and isinstance(j.get("comment"), dict) \
                 else (j.get("comment") if isinstance(j, dict) else None)
             check("(the drawn answer is posted)", st == 200 and bool(cid), f"{st} {str(j)[:160]}")
 
             def letter_state(pick):
                 c = ana.client()
-                c.get("/social/")
+                c.get("/")
                 payload = dict(drawing(n=300), thumbnail="data:image/png;base64,"
                                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
-                st, j = c.post_json("/social/letters", {"to": "viv", "payload": payload})
+                st, j = c.post_json("/letters", {"to": "viv", "payload": payload})
                 set_watch(viv, "self", pick)
                 ctx, pg = browser_as(b, viv)
-                go(pg, "/social/letters/@ana", 300)
+                go(pg, "/letters/@ana", 300)
                 sel = ".lt-sheet [data-skribl-inline]"      # a letter that plays is opened, and loses data-new
                 player(pg, sel)
                 pg.wait_for_timeout(1500)
@@ -649,7 +649,7 @@ with sync_playwright() as p:
             def answer_state(pick):
                 set_watch(viv, "self", pick)
                 ctx, pg = browser_as(b, viv)
-                go(pg, f"/social/p/{PID['fit']}#c-{cid}", 300)
+                go(pg, f"/p/{PID['fit']}#c-{cid}", 300)
                 sel = f"#c-{cid} [data-skribl-inline]"
                 player(pg, sel)
                 pg.wait_for_timeout(1500)
@@ -660,7 +660,7 @@ with sync_playwright() as p:
             def face_state(pick):
                 set_watch(viv, "self", pick)
                 ctx, pg = browser_as(b, viv)
-                go(pg, "/social/@ana", 1500)
+                go(pg, "/@ana", 1500)
                 got = pg.evaluate("() => { const f = document.querySelector('[data-skribl-face][data-play=\"once\"]');"
                                   " return f ? { held: f.classList.contains('is-held'), live: f.classList.contains('is-live') } : null; }")
                 close_ctx(ctx, pg)

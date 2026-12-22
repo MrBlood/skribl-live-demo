@@ -295,7 +295,7 @@ def member(b, handle, name):
     invite code, which makes them the site's admin), signed in, in a browser
     of their own."""
     p = Person(b)
-    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    link = (BASE + "/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
     pg = p.pg
     pg.goto(link)
     pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
@@ -571,14 +571,14 @@ GEAR = r"""() => { """ + LINE_OF + r"""const at = (e) => { const r = e.getBoundi
              right: Math.round((innerWidth - r.right) * 100) / 100, y: r.top, w: Math.round(r.width * 100) / 100, h: Math.round(r.height * 100) / 100,
              hit: at(e), bg: cs.backgroundColor, line: lineOf(cs), ink: cs.color, weight: cs.fontWeight, size: cs.fontSize,
              label: e.getAttribute('aria-label') }; };
-  const top = [...document.querySelectorAll('header.top a[href$="/social/you"]')].filter(e => e.getClientRects().length);
+  const top = [...document.querySelectorAll('header.top a[href$="/you"]')].filter(e => e.getClientRects().length);
   const row = [...document.querySelectorAll('.prof-acts > *')].filter(e => e.getClientRects().length);
-  const inMain = [...document.querySelectorAll('main a[href$="/social/you"]')].filter(e => e.getClientRects().length);
+  const inMain = [...document.querySelectorAll('main a[href$="/you"]')].filter(e => e.getClientRects().length);
   const title = document.querySelector('header.top .top-title'), face = document.querySelector('.prof-face');
   return { top: top.map(box), row: row.map(e => Object.assign(box(e), { what: e.matches('[data-share]') ? 'share'
              : e.matches('[href$="/you/edit"]') ? 'edit' : e.matches('[data-face-sheet]') ? 'face'
              : e.matches('[data-studio-door]') ? 'studio'
-             : e.matches('a[href$="/social/you"]') ? 'settings' : e.matches('.fo-btn') ? 'follow' : e.matches('[data-person-menu]') ? 'more' : '?' })),
+             : e.matches('a[href$="/you"]') ? 'settings' : e.matches('.fo-btn') ? 'follow' : e.matches('[data-person-menu]') ? 'more' : '?' })),
            inMain: inMain.length, title: title ? title.getBoundingClientRect().right : null,
            faceTop: face ? Math.round(face.getBoundingClientRect().top * 100) / 100 : null }; }"""
 
@@ -793,7 +793,7 @@ with sync_playwright() as p:
             rows = {}
             for screen, _ in SCREENS:
                 ctx, pg = browser_as(b, nico, screen, "light", theme=None)
-                go(pg, "/social/you")
+                go(pg, "/you")
                 rows[screen] = pg.evaluate(ROW)
                 close_ctx(ctx, pg)
             # FIRST, AFTER A MEMBER'S INVITE A FRIEND (the owner's A, three each,
@@ -802,7 +802,7 @@ with sync_playwright() as p:
             # the card, and Theme is the panel after it.
             nell = someone(b, "nell", "Nell Ito")
             ctx, pg = browser_as(b, nell, "phone", "light", theme=None)
-            go(pg, "/social/you")
+            go(pg, "/you")
             mrow = pg.evaluate(ROW)
             close_ctx(ctx, pg)
             ok_words = bool(mrow) and mrow["inv"] is True and mrow["index"] == 1 and mrow["title"] == "Theme" and all(
@@ -863,7 +863,7 @@ with sync_playwright() as p:
             starts = []
             for screen, _ in SCREENS:
                 ctx, pg = browser_as(b, nico, screen, "light", theme="dark", init=ROW_FRAMES)
-                go(pg, "/social/you", wait=900)
+                go(pg, "/you", wait=900)
                 fs = [f for f in pg.evaluate("() => window.__rowf || []") if not f.get("none")]
                 placed = [f for f in fs if f["placed"]]
                 xs = {f["x"] for f in placed}
@@ -883,7 +883,7 @@ with sync_playwright() as p:
         try:
             nico = someone(b, "nico", "Nico Reyes")
             ctx, pg = browser_as(b, nico, "phone", "light", theme=None)
-            go(pg, "/social/you")
+            go(pg, "/you")
             keys0 = pg.evaluate("() => Object.keys(localStorage)")
             press(pg, "[data-theme-switch] button[data-choice=dark]")
             pg.wait_for_timeout(700)
@@ -919,13 +919,13 @@ with sync_playwright() as p:
             editor(pg, "/skribl-pad")
             editor_choose(pg, "light", "#menuBtn")
             pad_light = pg.evaluate(EDITOR)
-            go(pg, "/social/you")
+            go(pg, "/you")
             site_light, row_light = pg.evaluate(STATE), pg.evaluate(ROW)
-            go(pg, "/social/")
+            go(pg, "/")
             home_light = pg.evaluate(STATE)
             editor(pg, "/flip")
             editor_choose(pg, "system", "#moreBtn")
-            go(pg, "/social/you")
+            go(pg, "/you")
             site_system, row_system = pg.evaluate(STATE), pg.evaluate(ROW)
             close_ctx(ctx, pg)
             check("on a dark device, Light picked in the Pad's own menu is light back on the site, Settings' row saying"
@@ -939,9 +939,9 @@ with sync_playwright() as p:
                   f" after Flip's System {site_system} row {row_system and row_system['pressed']}")
             # Another tab: Settings in one, Settings in the other; Dark in the first.
             ctx, pg = browser_as(b, nico, "desk", "light", theme=None)
-            go(pg, "/social/you")
+            go(pg, "/you")
             pg2 = ctx.new_page()
-            pg2.goto(BASE + "/social/you")
+            pg2.goto(BASE + "/you")
             ready(pg2)
             pg2.wait_for_timeout(300)
             press(pg, "[data-theme-switch] button[data-choice=dark]")
@@ -1007,7 +1007,7 @@ with sync_playwright() as p:
             for scheme in ("light", "dark"):
                 for kept in (None, "system"):
                     ctx, pg = browser_as(b, nico, "phone", scheme, theme=kept)
-                    go(pg, "/social/you")
+                    go(pg, "/you")
                     st, row = pg.evaluate(STATE), pg.evaluate(ROW)
                     seen.append((st["stamp"] == scheme and st["page"] == PAGE_RGB[scheme] and st["bar"] == GROUND[scheme]
                                  and row and row["pressed"] == "System", f"device {scheme}, kept {kept}: {st}, row {row and row['pressed']}"))
@@ -1018,7 +1018,7 @@ with sync_playwright() as p:
             moves = []
             for kept, want_light, want_dark in ((None, "light", "dark"), ("dark", "dark", "dark"), ("light", "light", "light")):
                 ctx, pg = browser_as(b, nico, "desk", "dark", theme=kept)
-                go(pg, "/social/")
+                go(pg, "/")
                 pg.emulate_media(color_scheme="light")
                 pg.wait_for_timeout(400)
                 a = pg.evaluate(STATE)
@@ -1035,7 +1035,7 @@ with sync_playwright() as p:
             for scheme in ("light", "dark"):
                 # With no script nothing kept can be read, so a device is the whole of it.
                 ctx, pg = browser_as(b, nico, "phone", scheme, js=False)
-                pg.goto(BASE + "/social/explore")
+                pg.goto(BASE + "/explore")
                 pg.wait_for_timeout(300)
                 st = pg.evaluate("() => [document.documentElement.getAttribute('data-theme'), getComputedStyle(document.body).backgroundColor,"
                                  " [...document.querySelectorAll('meta[name=theme-color]')].find(m => matchMedia(m.media).matches).content]")
@@ -1055,7 +1055,7 @@ with sync_playwright() as p:
             for screen, _ in SCREENS:
                 for device, choice in (("light", "dark"), ("dark", "light")):
                     ctx, pg = browser_as(b, nico, screen, device, theme=choice, init=[FIRST_FRAMES, BAR_AT_BODY])
-                    for path in ("/social/you", "/social/", "/social/explore", "/social/@nico", "/social/@mira"):
+                    for path in ("/you", "/", "/explore", "/@nico", "/@mira"):
                         go(pg, path, wait=900)
                         log = pg.evaluate("() => window.__first || []")
                         read = [f for f in log if f["token"]]
@@ -1078,7 +1078,7 @@ with sync_playwright() as p:
             # the sheet that asks for the cross-fade before <body>, where
             # Chrome decides whether an arriving page fades
             # (browsing.fade_at_body: nothing cached, every stylesheet held).
-            firsts = [(p_, browsing.fade_at_body(b, BASE, p_, **PHONE)) for p_ in ("/social/", "/social/explore")]
+            firsts = [(p_, browsing.fade_at_body(b, BASE, p_, **PHONE)) for p_ in ("/", "/explore")]
             check("a first visit fades in too: social.css, which asks for the cross-fade, has loaded when <body>"
                   " starts, where Chrome decides it (Home and Explore, nothing cached, every stylesheet held back"
                   " 300ms)", all(a and a.get("ask") is True for _, a in firsts), f"at <body>: {firsts}")
@@ -1092,12 +1092,12 @@ with sync_playwright() as p:
             reads = {}
             for screen, _ in SCREENS:
                 ctx, pg = browser_as(b, nico, screen, "light", theme=None, init=VT_LOG)
-                go(pg, "/social/you", wait=600)
+                go(pg, "/you", wait=600)
                 reads[screen] = read_switch(pg, "dark", fade_clip(pg, screen))
                 reads[screen]["after"] = pg.evaluate(STATE)
                 close_ctx(ctx, pg)
             ctx, pg = browser_as(b, nico, "phone", "light", reduced=True, theme=None, init=VT_LOG)
-            go(pg, "/social/you", wait=600)
+            go(pg, "/you", wait=600)
             reads["reduced"] = read_switch(pg, "dark", fade_clip(pg, "phone"))
             reads["reduced"]["after"] = pg.evaluate(STATE)
             close_ctx(ctx, pg)
@@ -1124,7 +1124,7 @@ with sync_playwright() as p:
             kept = []
             for screen, _ in SCREENS:
                 ctx, pg = browser_as(b, nico, screen, "light", theme=None, init=VT_LOG)
-                go(pg, "/social/you", wait=600)
+                go(pg, "/you", wait=600)
                 light_at = pg.evaluate("() => { const r = document.querySelector('[data-theme-switch] [data-choice=light]').getBoundingClientRect();"
                                        " return [r.left + r.width / 2, r.top + r.height / 2]; }")
                 press(pg, "[data-theme-switch] button[data-choice=dark]")
@@ -1159,9 +1159,9 @@ with sync_playwright() as p:
             for screen, _ in SCREENS:
                 for scheme in ("light", "dark"):
                     ctx, pg = browser_as(b, nico, screen, scheme, theme=None)
-                    go(pg, "/social/@nico")
+                    go(pg, "/@nico")
                     mine[(screen, scheme)] = pg.evaluate(GEAR)
-                    go(pg, "/social/@mira")
+                    go(pg, "/@mira")
                     theirs[(screen, scheme)] = pg.evaluate(GEAR)
                     close_ctx(ctx, pg)
             # Your own row: Edit profile, the Studio (its door, the owner's big idea, Dec 12), Share. Your face is
@@ -1175,7 +1175,7 @@ with sync_playwright() as p:
             phone_ok = all(len(mine[("phone", s)]["top"]) == 1 and mine[("phone", s)]["top"][0]["words"] == "Settings"
                            and mine[("phone", s)]["top"][0]["gear"] and mine[("phone", s)]["top"][0]["h"] == 44
                            and mine[("phone", s)]["top"][0]["w"] >= 44 and mine[("phone", s)]["top"][0]["hit"]
-                           and mine[("phone", s)]["top"][0]["href"] == "/social/you" and mine[("phone", s)]["top"][0]["right"] <= 16.01
+                           and mine[("phone", s)]["top"][0]["href"] == "/you" and mine[("phone", s)]["top"][0]["right"] <= 16.01
                            and same_colour(mine[("phone", s)]["top"][0]["bg"], BTN2[s][0])
                            and same_colour(mine[("phone", s)]["top"][0]["line"], BTN2[s][1])
                            and mine[("phone", s)]["top"][0]["label"] is None
@@ -1187,7 +1187,7 @@ with sync_playwright() as p:
             desk_ok = all([r["what"] for r in mine[("desk", s)]["row"]] == want_row + ["settings"]
                           and mine[("desk", s)]["row"][-1]["words"] == "Settings" and mine[("desk", s)]["row"][-1]["gear"]
                           and mine[("desk", s)]["row"][-1]["h"] == 44 and mine[("desk", s)]["row"][-1]["hit"]
-                          and mine[("desk", s)]["row"][-1]["href"] == "/social/you" and mine[("desk", s)]["row"][-1]["label"] is None
+                          and mine[("desk", s)]["row"][-1]["href"] == "/you" and mine[("desk", s)]["row"][-1]["label"] is None
                           and round(mine[("desk", s)]["row"][-1]["x"] - (mine[("desk", s)]["row"][-2]["x"] + mine[("desk", s)]["row"][-2]["w"]), 2) == 8
                           and same_colour(mine[("desk", s)]["row"][-1]["bg"], BTN2[s][0])
                           and not mine[("desk", s)]["top"] and mine[("desk", s)]["inMain"] == 1 for s in ("light", "dark"))
@@ -1202,17 +1202,17 @@ with sync_playwright() as p:
             # (b) a desk's rail, on every page; a phone's bar, its four.
             post = None
             c = mira.pg
-            c.goto(BASE + "/social/")
+            c.goto(BASE + "/")
             st, ans = c.evaluate("""async () => { const tok = document.querySelector('meta[name=social-csrf]').content;
                 const pts = Array.from({ length: 30 }, (_, i) => ({ x: 300 + i * 6, y: 300 + Math.sin(i / 3) * 60, color: '#7c5cff', size: 8, t: i * 30, start: i === 0 }));
-                const r = await fetch('/social/posts', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': tok },
+                const r = await fetch('/posts', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': tok },
                   body: JSON.stringify({ words: 'A cat, three whiskers a side', payload: { version: 2, schemaVersion: 2, playbackMode: 'replay',
                     canvasSize: { cssWidth: 816, cssHeight: 612 }, frames: [{ strokes: pts, strokeGroups: [pts.length], background: { color: '#f6f2ea' } }] } }) });
                 return [r.status, await r.json().catch(() => ({}))]; }""")
             post = ans.get("post") if st == 200 else None
-            pages = ["/social/", "/social/explore", "/social/search", "/social/activity", "/social/@mira", "/social/@nico",
-                     "/social/you/edit", "/social/you", "/social/invites", "/social/you/delete"] + ([f"/social/p/{post}"] if post else [])
-            lit_on = {"/social/you", "/social/invites", "/social/you/delete"}
+            pages = ["/", "/explore", "/search", "/activity", "/@mira", "/@nico",
+                     "/you/edit", "/you", "/invites", "/you/delete"] + ([f"/p/{post}"] if post else [])
+            lit_on = {"/you", "/invites", "/you/delete"}
             rails, bars = {}, {}
             for scheme in ("light", "dark"):
                 ctx, pg = browser_as(b, nico, "desk", scheme, theme=None)
@@ -1232,7 +1232,7 @@ with sync_playwright() as p:
                 you = next((x for x in rail if x["place"] == "You"), None)
                 lit = path in lit_on
                 ok = (places[-2:] == ["Settings", "You"] and s and you and s["h"] == 52 and s["w"] == 215 and s["hit"] and s["gear"]
-                      and s["href"] == "/social/you" and round(you["top"] - s["bottom"], 2) == 8
+                      and s["href"] == "/you" and round(you["top"] - s["bottom"], 2) == 8
                       and (s["current"] == "page") == lit and s["line"] == lit and (s["weight"] == "700") == lit
                       and (not lit or you["current"] == "page"))
                 if not ok:
@@ -1254,11 +1254,11 @@ with sync_playwright() as p:
             for screen, _ in SCREENS:
                 for scheme in ("light", "dark"):
                     ctx, pg = browser_as(b, None, screen, scheme, theme=None)
-                    for path in ("/social/", "/social/explore"):
+                    for path in ("/", "/explore"):
                         go(pg, path)
                         st = pg.evaluate(STATE)
                         seen = pg.evaluate("""() => ({ switch: !!document.querySelector('[data-theme-switch]'),
-                            settings: [...document.querySelectorAll('a[href$="/social/you"]')].filter(a => a.getClientRects().length).length,
+                            settings: [...document.querySelectorAll('a[href$="/you"]')].filter(a => a.getClientRects().length).length,
                             places: [...document.querySelectorAll('nav.nav > a, nav.nav > button')].filter(e => e.getClientRects().length && !e.classList.contains('brand'))
                                      .map(e => (e.querySelector('.tab-name') || e).textContent.trim()) })""")
                         # How it works is a desk's rail's alone (the owner's "All yes",
@@ -1278,11 +1278,11 @@ with sync_playwright() as p:
             # Screen icon open it (signed out, Make has been the member's
             # since Dec 9, the Pad rising over it: verify_composer 13).
             ctx, pg = browser_as(b, None, "phone", "light", theme=None)
-            go(pg, "/social/")
+            go(pg, "/")
             editor(pg, "/skribl-pad")
             editor_choose(pg, "dark", "#menuBtn")
             pad = pg.evaluate(EDITOR)
-            go(pg, "/social/")
+            go(pg, "/")
             home = pg.evaluate(STATE)
             close_ctx(ctx, pg)
             check("signed out, the Pad's own switch (on its own page, its menu) sets the one choice: Dark there is Dark on"
@@ -1316,7 +1316,7 @@ with sync_playwright() as p:
                                             ("light chosen, dark device", "dark", "light", True), ("nothing stamped, light device", "light", None, False),
                                             ("light chosen, light device", "light", "light", True)):
                 ctx, pg = browser_as(b, nico, "desk", scheme, theme=kept if js else "nothing", js=js)
-                pg.goto(BASE + "/social/you")
+                pg.goto(BASE + "/you")
                 pg.wait_for_timeout(500 if js else 200)
                 ways[label] = pg.evaluate(TOKENS, names)
                 close_ctx(ctx, pg)
@@ -1340,7 +1340,7 @@ with sync_playwright() as p:
             painted = {}
             for scheme in ("light", "dark"):
                 ctx, pg = browser_as(b, nico, "phone", scheme, theme=scheme)
-                go(pg, "/social/", wait=700)
+                go(pg, "/", wait=700)
                 st = pg.evaluate("() => ({ token: getComputedStyle(document.documentElement).getPropertyValue('--page').trim(),"
                                  " image: getComputedStyle(document.body).backgroundImage, color: getComputedStyle(document.body).backgroundColor,"
                                  " top: (document.elementFromPoint(innerWidth / 2, 2) || {}).tagName,"
@@ -1378,12 +1378,12 @@ with sync_playwright() as p:
                     for kept in (None, "dark" if scheme == "light" else "light"):
                         ctx, pg = browser_as(b, nico, screen, scheme, theme=kept)
                         tag = f"{screen} {scheme} device, {kept or 'System'}"
-                        go(pg, "/social/you")
+                        go(pg, "/you")
                         looks[(tag, "Settings")] = pg.evaluate(READ, None)
                         inks[tag] = pg.evaluate(THEME_INK)
                         if kept is None:
-                            for path, name in (("/social/@nico", "your profile"), ("/social/", "Home"),
-                                               ("/social/you/delete", "deleting"), ("/social/invites", "Invites")):
+                            for path, name in (("/@nico", "your profile"), ("/", "Home"),
+                                               ("/you/delete", "deleting"), ("/invites", "Invites")):
                                 go(pg, path)
                                 looks[(tag, name)] = pg.evaluate(READ, None)
                         close_ctx(ctx, pg)
@@ -1428,7 +1428,7 @@ with sync_playwright() as p:
             for scheme in ("light", "dark"):
                 for who in (plain, None):
                     ctx, pg = browser_as(b, who, "phone", scheme, theme=None)
-                    for path in ("/social/", "/social/explore", "/social/search"):
+                    for path in ("/", "/explore", "/search"):
                         go(pg, path)
                         seen[(scheme, who.handle if who else "nobody", path)] = pg.evaluate(MENU)
                     close_ctx(ctx, pg)
@@ -1453,8 +1453,8 @@ with sync_playwright() as p:
             none = {}
             for screen in ("phone", "desk"):
                 ctx, pg = browser_as(b, plain, screen, "light", theme=None)
-                paths = (("/social/", "/social/explore", "/social/search") if screen == "desk" else
-                         (f"/social/@{plain.handle}", "/social/activity", "/social/you", "/social/rules"))
+                paths = (("/", "/explore", "/search") if screen == "desk" else
+                         (f"/@{plain.handle}", "/activity", "/you", "/rules"))
                 for path in paths:
                     go(pg, path)
                     none[(screen, path)] = pg.evaluate("() => { const b = document.querySelector('[data-site-menu]');"
@@ -1469,22 +1469,22 @@ with sync_playwright() as p:
 
             # (c) its sheet, signed in, on Home and the Gallery
             sheets = {}
-            for path in ("/social/", "/social/explore"):
+            for path in ("/", "/explore"):
                 ctx, pg = browser_as(b, plain, "phone", "light", theme=None)
                 go(pg, path)
                 press(pg, "[data-site-menu]")
                 pg.wait_for_timeout(700)
                 sheets[path] = pg.evaluate(MSHEET)
                 close_ctx(ctx, pg)
-            want = [["How it works", "/social/how"], ["Settings", "/social/you"], ["Community rules", "/social/rules"],
-                    ["Privacy", "/social/privacy"]]
+            want = [["How it works", "/how"], ["Settings", "/you"], ["Community rules", "/rules"],
+                    ["Privacy", "/privacy"]]
             bad = []
             for path, s1 in sheets.items():
                 if not (s1 and s1["open"] and s1["sheet"] and s1["role"] == "dialog" and s1["modal"] == "true" and s1["labelled"]
                         and s1["title"] == name_of[plain.handle] and same_colour(s1["paper"], PAPER["light"])
                         and [[r["words"], r["href"]] for r in s1["rows"]][:4] == want and len(s1["rows"]) == 5
                         and s1["rows"][4]["words"] == "Sign out" and s1["token"]
-                        and s1["rows"][4]["form"] == {"action": "/social/signout", "method": "post", "token": s1["token"]}
+                        and s1["rows"][4]["form"] == {"action": "/signout", "method": "post", "token": s1["token"]}
                         and len(s1["cards"]) == 1 and same_colour(s1["cards"][0], ROWBG["light"])
                         and all(r["h"] >= 56 and r["icon"] and r["bg"] == "rgba(0, 0, 0, 0)" for r in s1["rows"])
                         and all(abs(r["gap"]) <= 0.5 for r in s1["rows"][1:])
@@ -1501,24 +1501,24 @@ with sync_playwright() as p:
 
             # (d) an admin's has Your reports; nobody else's
             ctx, pg = browser_as(b, admin, "phone", "light", theme=None)
-            go(pg, "/social/")
+            go(pg, "/")
             press(pg, "[data-site-menu]")
             pg.wait_for_timeout(700)
             sa_ = pg.evaluate(MSHEET)
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, plain, "phone", "light", theme=None)
-            not_theirs = pg.goto(BASE + "/social/reports").status
+            not_theirs = pg.goto(BASE + "/reports").status
             close_ctx(ctx, pg)
             check("an admin's has Your reports between Privacy and Sign out, to the reports (Settings shows them the"
                   " same); nobody else's does, where that page is the 404 a missing page gives",
-                  sa_ and [[r["words"], r["href"]] for r in sa_["rows"]] == want + [["Your reports", "/social/reports"], ["Sign out", None]]
-                  and sa_["title"] == name_of[admin.handle] and all(r["words"] != "Your reports" for r in sheets["/social/"]["rows"])
+                  sa_ and [[r["words"], r["href"]] for r in sa_["rows"]] == want + [["Your reports", "/reports"], ["Sign out", None]]
+                  and sa_["title"] == name_of[admin.handle] and all(r["words"] != "Your reports" for r in sheets["/"]["rows"])
                   and not_theirs == 404,
                   f"{json.dumps(sa_ and [[r['words'], r['href']] for r in sa_['rows']])}; the reports for somebody else {not_theirs}")
 
             # (e) signed out
             outs = {}
-            for path in ("/social/", "/social/explore"):
+            for path in ("/", "/explore"):
                 ctx, pg = browser_as(b, None, "phone", "light", theme=None)
                 go(pg, path)
                 press(pg, "[data-site-menu]")
@@ -1528,16 +1528,16 @@ with sync_playwright() as p:
             check("signed out, the same ☰ opens the same sheet titled Blooby, with what a visitor can use: How it works,"
                   " Sign in, Community rules and Privacy (no Settings, no Sign out); focus on its first row, How it works",
                   all(o and o["open"] and o["title"] == "Blooby" and [[r["words"], r["href"]] for r in o["rows"]]
-                      == [["How it works", "/social/how"], ["Sign in", "/social/signin"], ["Community rules", "/social/rules"],
-                          ["Privacy", "/social/privacy"]]
+                      == [["How it works", "/how"], ["Sign in", "/signin"], ["Community rules", "/rules"],
+                          ["Privacy", "/privacy"]]
                       and o["focus"] == "How it works" and all(r["h"] >= 56 and r["icon"] for r in o["rows"]) for o in outs.values())
                   and len(outs) == 2, json.dumps({k: v and [[r["words"], r["href"]] for r in v["rows"]] for k, v in outs.items()}))
 
             # (f) each row opens what it says; the sheet goes down as it goes
             landed, held = {}, {}
-            for who, words, path in ((plain, "Settings", "/social/"), (plain, "Community rules", "/social/explore"),
-                                     (plain, "Privacy", "/social/"), (admin, "Your reports", "/social/"),
-                                     (None, "Sign in", "/social/explore")):
+            for who, words, path in ((plain, "Settings", "/"), (plain, "Community rules", "/explore"),
+                                     (plain, "Privacy", "/"), (admin, "Your reports", "/"),
+                                     (None, "Sign in", "/explore")):
                 ctx, pg = browser_as(b, who, "phone", "light", theme=None)
                 go(pg, path)
                 press(pg, "[data-site-menu]")
@@ -1566,9 +1566,9 @@ with sync_playwright() as p:
             check("each row opens what it says: Settings, the Community rules, Privacy, an admin's Your reports and,"
                   " signed out, Sign in; and the sheet goes down as a row opens (read with the navigation held), so the"
                   " page the back button brings back has it closed",
-                  landed == {"Settings": ["/social/you", "Settings"], "Community rules": ["/social/rules", "Community rules"],
-                             "Privacy": ["/social/privacy", "Privacy"], "Your reports": ["/social/reports", "Reports"],
-                             "Sign in": ["/social/signin", "Sign in to Blooby"]}
+                  landed == {"Settings": ["/you", "Settings"], "Community rules": ["/rules", "Community rules"],
+                             "Privacy": ["/privacy", "Privacy"], "Your reports": ["/reports", "Reports"],
+                             "Sign in": ["/signin", "Sign in to Blooby"]}
                   and held and held["hidden"] and not held["open"] and not any(held["inert"]),
                   f"landed {json.dumps(landed)}; a row picked, the sheet hidden {held and held['hidden']}")
 
@@ -1577,7 +1577,7 @@ with sync_playwright() as p:
             # copy of its cookie (N7, your signed-in devices), and the rows
             # below go on with `plain` signed in.
             gone = {}
-            for path, leaver in (("/social/", ("out_home", "Ida Home")), ("/social/explore", ("out_gallery", "Gus Gallery"))):
+            for path, leaver in (("/", ("out_home", "Ida Home")), ("/explore", ("out_gallery", "Gus Gallery"))):
                 ctx, pg = browser_as(b, someone(b, *leaver), "phone", "light", theme=None)
                 go(pg, path)
                 press(pg, "[data-site-menu]")
@@ -1588,7 +1588,7 @@ with sync_playwright() as p:
                     pg.wait_for_timeout(300)
                     at = urllib.parse.urlparse(pg.url)
                     note = pg.evaluate("() => (document.querySelector('.note') || {}).textContent || null")
-                    go(pg, "/social/")
+                    go(pg, "/")
                     after = pg.evaluate("() => ({ first: !!document.querySelector('.hello'), signin: !!document.querySelector('.top-signin'),"
                                         " title: (document.querySelector('#siteMenu .make-title') || {}).textContent || null })")
                     gone[path] = [at.path + "?" + at.query, note, after]
@@ -1597,7 +1597,7 @@ with sync_playwright() as p:
                 close_ctx(ctx, pg)
             check("Sign out signs out (the form, with the page's token), from Home and from the Gallery: Sign in says"
                   " “You’re signed out. See you soon.”, and Home is the first visit again, its ☰'s sheet titled Blooby",
-                  all(v == ["/social/signin?out=1", "You’re signed out. See you soon.", {"first": True, "signin": True, "title": "Blooby"}]
+                  all(v == ["/signin?out=1", "You’re signed out. See you soon.", {"first": True, "signin": True, "title": "Blooby"}]
                       for v in gone.values()) and len(gone) == 2, json.dumps(gone))
 
             # (h) no Cancel (the owner's "B, equal lines", Nov 14), so Esc, a tap
@@ -1605,7 +1605,7 @@ with sync_playwright() as p:
             closed, cancels = {}, {}
             for how in ("Escape", "outside", "grip", "swipe"):
                 ctx, pg = browser_as(b, plain, "phone", "light", theme=None)
-                go(pg, "/social/")
+                go(pg, "/")
                 press(pg, "[data-site-menu]")
                 pg.wait_for_timeout(700)
                 cancels[how] = pg.evaluate(MSHEET)["cancel"]
@@ -1630,7 +1630,7 @@ with sync_playwright() as p:
             rises = {}
             for scheme in ("light", "dark"):
                 ctx, pg = browser_as(b, plain, "phone", scheme, theme=None)
-                go(pg, "/social/")
+                go(pg, "/")
                 up = pg.evaluate(MGLIDE, ["[data-site-menu]", 900])
                 rest = pg.evaluate(MSHEET)["top"]
                 down = pg.evaluate(MGLIDE, ["Escape", 900])
@@ -1645,7 +1645,7 @@ with sync_playwright() as p:
                       and v["down"]["biggest step"] <= 0.35 * v["down"]["travel"] for v in rises.values()) and len(rises) == 2,
                   json.dumps(rises))
             ctx, pg = browser_as(b, plain, "phone", "light", reduced=True, theme=None)
-            go(pg, "/social/")
+            go(pg, "/")
             up = pg.evaluate(MGLIDE, ["[data-site-menu]", 700])
             still = pg.evaluate(MSHEET)
             down = pg.evaluate(MGLIDE, ["Escape", 700])
@@ -1663,7 +1663,7 @@ with sync_playwright() as p:
             for scheme in ("light", "dark"):
                 for who in (admin, None):
                     ctx, pg = browser_as(b, who, "phone", scheme, theme=None)
-                    go(pg, "/social/explore")
+                    go(pg, "/explore")
                     press(pg, "[data-site-menu]")
                     pg.wait_for_timeout(800)
                     looks[(scheme, who.handle if who else "nobody")] = pg.evaluate(READ, "#siteMenu")
@@ -1703,12 +1703,12 @@ with sync_playwright() as p:
             # The Gallery's two pills became one slider in #1195, and its second read nothing: main red after
             # it, a group found by its place. Since #1196 a person's page has the one pill twice (the window's
             # with Moving picked) and Settings a second switch, "Moving on your page".
-            GROUPS12 = (("Settings' switch", "/social/you", "[data-theme-switch]", 0),
-                        ("Settings' Moving on your page", "/social/you", "[data-mv-switch]", 0),
-                        ("the Gallery's one slider", "/social/explore", "[data-gal-pick]", 0),
-                        ("a person's page's New | Moving", "/social/@nico?sort=moving", "[data-prof-sort]", 0),
-                        ("a person's page's window", "/social/@nico?sort=moving", "[data-prof-over]", 0),
-                        ("the rules' tabs", "/social/rules", ".legal-nav", 0))
+            GROUPS12 = (("Settings' switch", "/you", "[data-theme-switch]", 0),
+                        ("Settings' Moving on your page", "/you", "[data-mv-switch]", 0),
+                        ("the Gallery's one slider", "/explore", "[data-gal-pick]", 0),
+                        ("a person's page's New | Moving", "/@nico?sort=moving", "[data-prof-sort]", 0),
+                        ("a person's page's window", "/@nico?sort=moving", "[data-prof-over]", 0),
+                        ("the rules' tabs", "/rules", ".legal-nav", 0))
 
             def only_in(pg, a, b_):
                 """How many pixels of box `a` are a colour box `b_` does not hold."""
@@ -1788,7 +1788,7 @@ with sync_playwright() as p:
             walks = {}
             for scheme in ("light",):
                 ctx, pg = browser_as(b, nico, "phone", scheme)
-                go(pg, "/social/you")
+                go(pg, "/you")
                 pg.evaluate("() => { if (document.activeElement) document.activeElement.blur(); window.scrollTo(0, 0); }")
                 stops, seen = [], set()
                 for _ in range(70):
@@ -1831,9 +1831,9 @@ with sync_playwright() as p:
         try:
             nico = someone(b, "nico", "Nico Reyes")
             # A card on Home to read: her own post, which her Home shows first (made through the page, as part 9's).
-            nico.pg.goto(BASE + "/social/")
+            nico.pg.goto(BASE + "/")
             st15 = nico.pg.evaluate("""async () => { const tok = document.querySelector('meta[name=social-csrf]').content;
-                const r = await fetch('/social/posts', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': tok },
+                const r = await fetch('/posts', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': tok },
                   body: JSON.stringify({ words: 'Section 15, a card to read in more contrast' }) });
                 return r.status; }""")
             # A COLOUR-MIX IS SPELT color(srgb r g b) IN FRACTIONS, a card's edge among them: read as such (the first
@@ -1879,10 +1879,10 @@ with sync_playwright() as p:
                     if more:
                         pg.emulate_media(contrast="more")
                     if label == "dark by the device":
-                        pg.goto(BASE + "/social/")
+                        pg.goto(BASE + "/")
                         pg.wait_for_timeout(300)
                     else:
-                        go(pg, "/social/", wait=700)
+                        go(pg, "/", wait=700)
                     seen15[(label, more)] = pg.evaluate(HC)
                     close_ctx(ctx, pg)
             WANT = {"light": ("#374151", 9.0, 3.0), "dark chosen": ("#d6dbe3", 11.0, 3.0), "dark by the device": ("#d6dbe3", 11.0, 3.0)}
@@ -1939,7 +1939,7 @@ with sync_playwright() as p:
             INK = """(names) => { const p = document.createElement('i'); document.body.appendChild(p); const o = {};
               for (const n of names) { p.style.color = ''; p.style.color = 'var(' + n + ')'; o[n] = p.style.color ? getComputedStyle(p).color : null; }
               p.remove(); return o; }"""
-            pages14 = {"site": ("/social/", [c[0] for c in COPIES]), "pad": ("/skribl-pad", sorted({c[2] for c in COPIES if c[1] == "pad"})),
+            pages14 = {"site": ("/", [c[0] for c in COPIES]), "pad": ("/skribl-pad", sorted({c[2] for c in COPIES if c[1] == "pad"})),
                        "gallery": ("/gallery", sorted({c[2] for c in COPIES if c[1] == "gallery"}))}
             seen14 = {}
             for scheme in ("light", "dark"):
@@ -1982,7 +1982,7 @@ with sync_playwright() as p:
         for screen, _ in SCREENS:
             for scheme in ("light", "dark"):
                 ctx, pg = browser_as(b, nico, screen, scheme, theme="dark" if scheme == "light" else "light")
-                for path in ("/social/you", "/social/", "/social/explore", "/social/@nico", "/social/activity"):
+                for path in ("/you", "/", "/explore", "/@nico", "/activity"):
                     go(pg, path)
                 close_ctx(ctx, pg)
         check("no page errors, no console errors and no CSP violations, on every page this suite opened (the boot"

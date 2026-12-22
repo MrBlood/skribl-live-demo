@@ -6,7 +6,7 @@
 
 The owner's colour audit (Nov 21; docs/COLOR-AUDIT.md) asked for one table of every token in both themes, as HEX
 or sRGB and as OKLCH, with how each is used. Typed by hand such a table is stale the day a colour moves, so it is
-MADE: this opens the site (/social/, social.css) and the Pad (/skribl-pad, styles.css) on a running copy, stamps
+MADE: this opens the site (/, social.css) and the Pad (/skribl-pad, styles.css) on a running copy, stamps
 each theme, and reads every custom property declared on the root the way the page itself would resolve it
 (color-mix() and var() worked out by the browser, not by this file). Then, from the stylesheets' own text, which
 properties read each token.
@@ -47,7 +47,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SHEETS = (("site", "/social/", "social/static/social.css", "The site (`social/static/social.css`)"),
+SHEETS = (("site", "/", "social/static/social.css", "The site (`social/static/social.css`)"),
           ("editors", "/skribl-pad", "skribl/static/styles.css", "The Pad and Flip (`skribl/static/styles.css`)"))
 # The grounds a see-through token can land on, by sheet: every opaque one that exists is used.
 GROUNDS = {"site": ["--page", "--row-band", "--card", "--sheet-paper", "--row-band-sheet", "--btn2-bg"],

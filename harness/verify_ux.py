@@ -110,7 +110,7 @@ with sync_playwright() as p:
     pad = ctx.new_page()
     pad_errors = []
     pad.on("pageerror", lambda e: pad_errors.append(str(e)))
-    browsing.goto(pad, BASE, "/")
+    browsing.goto(pad, BASE, "/skribl-pad")
     draw(pad, "#canvas", 80, 80, n=26)
     pad.evaluate("() => { document.getElementById('exportItem').click(); }")
     pad.wait_for_timeout(1400)
@@ -869,7 +869,7 @@ with _sp204() as _p:
     _b = waits.instrument(_p.chromium.launch())
     # Pad: tune button opens the drawer; Grid toggles the overlay canvas.
     pg = _b.new_page(viewport={"width": 900, "height": 800})
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     check("V204: Pad has a tune button (new drawer)",
           pg.locator("#tuneBtn").count() == 1)
     check("V204-fix: the Pad tune button is in the header actions, not the toolbar",
@@ -1021,7 +1021,7 @@ with _sp204() as _p:
     _AUD = wav_bytes()
     for pw in (340, 363, 375, 390, 1280):
         mp = _b.new_page(viewport={"width": pw, "height": 844})
-        mp.goto(BASE + "/", wait_until="load"); waits.settle(mp, 700)
+        mp.goto(BASE + "/skribl-pad", wait_until="load"); waits.settle(mp, 700)
         browsing.pad_drawer(mp, "music"); mp.wait_for_timeout(300)
         mp.set_input_files("#musicInput", {"name": "t.wav", "mimeType": "audio/wav", "buffer": _AUD}); mp.wait_for_timeout(1500)
         mp.evaluate("() => { const t = document.querySelector('#musicDoors .dp-tile[data-dp=\"exact\"]'); if (t && t.getAttribute('aria-expanded') !== 'true') t.click(); }")
@@ -1085,7 +1085,7 @@ with _sp204() as _p:
     # header, toolbar, and with the tune drawer open. No horizontal page scroll,
     # nothing past the right edge.
     for pw in (375, 390):
-        for path, nm in (("/", "Pad"), ("/flip", "Flip")):
+        for path, nm in (("/skribl-pad", "Pad"), ("/flip", "Flip")):
             ph = _b.new_page(viewport={"width": pw, "height": 844})
             ph.goto(BASE + path, wait_until="load"); waits.settle(ph, 700)
             def _fit(page):
@@ -1166,7 +1166,7 @@ with _sp204() as _p:
     # record indicator onto the wordmark, and the wordmark must recover after
     # stop. Reproduces the reported 600px overlap + stuck-brand bug.
     narrow = _b.new_page(viewport={"width": 600, "height": 800})
-    browsing.goto(narrow, BASE, "/")
+    browsing.goto(narrow, BASE, "/skribl-pad")
     narrow.evaluate("() => { if (!recording) beginRecording(false); }")   # v288: no idle Record button
     narrow.wait_for_timeout(400)
     check("V204-fix: the tune button is hidden while recording (reclaims width)",
@@ -1246,7 +1246,7 @@ with _sp204() as _p:
     # Menu verbiage aligned across editors + Clear all in BOTH menus.
     # (pg was closed above; open a fresh Pad page for the Pad-side checks.)
     pg = _b.new_page(viewport={"width": 1280, "height": 900})
-    pg.goto(BASE + "/", wait_until="load"); waits.settle(pg, 600)
+    pg.goto(BASE + "/skribl-pad", wait_until="load"); waits.settle(pg, 600)
     # Every row, tile and button the menu holds, its pages and the rows that
     # move into Your drafts included (the ⋯ menu after v323).
     _ITEMS = "(sel) => [...document.querySelectorAll(sel + ' :is(.menu-item, .menu-tile, .menu-start)')].map(b => b.textContent.replace(/\\s+/g,' ').trim())"
@@ -1396,7 +1396,7 @@ with _sp204() as _p:
                     + Math.abs(d[i+2] - bb) + Math.abs(d[i+3] - ba) > 24) n++;
             }}
             return n; }}""")
-    dp = _b.new_page(viewport={"width": 1280, "height": 900}); dp.goto(BASE + "/", wait_until="load"); waits.settle(dp, 600)
+    dp = _b.new_page(viewport={"width": 1280, "height": 900}); dp.goto(BASE + "/skribl-pad", wait_until="load"); waits.settle(dp, 600)
     dp.set_input_files("#draftInput", {"name": "replay.skribl", "mimeType": "application/json", "buffer": _gal}); dp.wait_for_timeout(1400)
     # No backslash inside the f-string expression: legal only from Python 3.12,
     # a SyntaxError that kills the whole suite on 3.11.
@@ -1436,7 +1436,7 @@ with _sp204() as _p:
     # and the button toggled loop internally but never lit — it read as dead.
     # Post the galaxy, open the real player, press Repeat, check the fill.
     import json as _json, re as _re
-    _pp = _b.new_page(viewport={"width": 1280, "height": 900}); _pp.goto(BASE + "/", wait_until="load"); waits.settle(_pp, 600)
+    _pp = _b.new_page(viewport={"width": 1280, "height": 900}); _pp.goto(BASE + "/skribl-pad", wait_until="load"); waits.settle(_pp, 600)
     _pp.set_input_files("#draftInput", {"name": "g.skribl", "mimeType": "application/json", "buffer": _gal}); _pp.wait_for_timeout(1200)
     _payload = _pp.evaluate("() => JSON.stringify(serializeSkribl())")
     _resp = _pp.evaluate("""async (body) => { const r = await fetch('/api/skribls', {method:'POST', headers:{'Content-Type':'application/json'}, body}); return {status: r.status, text: await r.text()}; }""", _payload)
@@ -1465,7 +1465,7 @@ with _sp204() as _p:
     # and the header overflowed. Pills must never wrap; Post keeps its short
     # label until ~720px where the long one genuinely fits.
     for pw in (641, 660, 700):
-        _n = _b.new_page(viewport={"width": pw, "height": 900}); _n.goto(BASE + "/", wait_until="load"); waits.settle(_n, 600)
+        _n = _b.new_page(viewport={"width": pw, "height": 900}); _n.goto(BASE + "/skribl-pad", wait_until="load"); waits.settle(_n, 600)
         _bb = _n.locator("#canvas").bounding_box(); _n.mouse.move(_bb["x"] + 200, _bb["y"] + 200); _n.mouse.down()   # arms the take (v288)
         for _i in range(1, 10): _n.mouse.move(_bb["x"] + 200 + _i * 12, _bb["y"] + 200 + _i * 7)
         _n.mouse.up(); _n.wait_for_timeout(300); _n.click("#recordBtn"); _n.wait_for_timeout(450)
@@ -1527,7 +1527,7 @@ with _sp204() as _p:
     # 44pt tap area (the dots beside it had theirs). Box stays 30px (dot-sized,
     # on purpose); icon 16->18 to match tier-2 toggles; tap area added. And the
     # help pill's glyph must be the button's OWN glyph, not a lookalike.
-    for path, nm, opener in (("/", "Pad", "@pad:draw"), ("/flip", "Flip", "@pad:draw")):
+    for path, nm, opener in (("/skribl-pad", "Pad", "@pad:draw"), ("/flip", "Flip", "@pad:draw")):
         _e = _b.new_page(viewport={"width": 1280, "height": 900}); _e.goto(BASE + path, wait_until="load"); waits.settle(_e, 800)
         _e.evaluate("() => { const t = document.querySelector('.skribl-hint'); if (t) t.click(); }")
         ux_open(_e, opener); _e.wait_for_timeout(400)
@@ -1674,7 +1674,7 @@ with _sp204() as _p:
                  overlaps: [...new Set(overlaps)].slice(0, 6), clipped: [...new Set(clipped)].slice(0, 6) }; }"""
     _AUDIT_OK = lambda r: not r["scrollX"] and not r["offRight"] and not r["offLeft"] and not r["overlaps"] and not r["clipped"]
     for pw in (375, 390):
-        for path, nm, openers in (("/", "Pad", ("#tuneBtn", "@pad:draw", "@pad:photo", "@pad:music")),
+        for path, nm, openers in (("/skribl-pad", "Pad", ("#tuneBtn", "@pad:draw", "@pad:photo", "@pad:music")),
                                   ("/flip", "Flip", ("#tuneBtn", "@pad:draw", "@pad:photo", "@pad:music"))):
             _f = _b.new_page(viewport={"width": pw, "height": 844}); _f.goto(BASE + path, wait_until="load"); waits.settle(_f, 700)
             _f.evaluate("() => { const t = document.querySelector('.skribl-hint'); if (t) t.click(); }")
@@ -1719,7 +1719,7 @@ with _sp204() as _p:
     # for air nobody can see.
     for pw in (320, 375, 390, 430):
         _floor = 4 if pw <= 340 else 8
-        _h = _b.new_page(viewport={"width": pw, "height": 844}); _h.goto(BASE + "/", wait_until="load"); waits.settle(_h, 700)
+        _h = _b.new_page(viewport={"width": pw, "height": 844}); _h.goto(BASE + "/skribl-pad", wait_until="load"); waits.settle(_h, 700)
         _g = _h.evaluate(_HDR)
         check(f"V210 header@{pw}: on first load the cluster clears the brand (or the wordmark collapsed)",
               _g["gap"] >= _floor, f"gap {_g['gap']}px (floor {_floor}), words shown {_g['wordsShown']}")
@@ -1923,7 +1923,7 @@ with _sp() as _p3:
     """
     _f3 = _b.new_page(viewport={"width": 1280, "height": 900})
     _f3.add_init_script(_F3_INIT)
-    browsing.goto(_f3, BASE, "/")
+    browsing.goto(_f3, BASE, "/skribl-pad")
     browsing.pad_drawer(_f3, "music")
     _f3.wait_for_timeout(300)
     _f3.set_input_files("#musicInput",
@@ -1990,7 +1990,7 @@ with _sp() as _p3:
 with _sp() as _p4:
     _b = waits.instrument(_p4.chromium.launch())
     for nm, url, canvas_sel, count_js in (
-            ("pad", "/", "#canvas", "() => strokes.length"),
+            ("pad", "/skribl-pad", "#canvas", "() => strokes.length"),
             ("flip", "/flip", "#pad", "() => frame().strokes.length")):
         for magnified in (False, True):
             _s = _b.new_page(viewport={"width": 1280, "height": 900})
@@ -2076,7 +2076,7 @@ with sync_playwright() as _b13:
     _br13 = waits.instrument(_b13.chromium.launch())
     _c13 = _br13.new_context(viewport={"width": 900, "height": 900})
     _p13 = _c13.new_page()
-    _p13.goto(BASE + "/", wait_until="load"); waits.settle(_p13, 700)
+    _p13.goto(BASE + "/skribl-pad", wait_until="load"); waits.settle(_p13, 700)
     _p13.evaluate("() => localStorage.clear()")
     _p13.evaluate("() => { if (!recording) beginRecording(false); }"); _p13.wait_for_timeout(350)   # v288: no idle Record button
     _baseline = _p13.evaluate(_HDR)
@@ -2170,7 +2170,7 @@ with sync_playwright() as _pz:
     _under_new = []
     _seen = set()
     _export_size = None
-    for _url, _label in (("/", "Pad"), ("/flip", "Flip")):
+    for _url, _label in (("/skribl-pad", "Pad"), ("/flip", "Flip")):
         _zp = _zb.new_page(viewport={"width": 1280, "height": 900})
         _zp.goto(BASE + _url, wait_until="load")
         waits.settle(_zp, 2000)
@@ -2182,7 +2182,7 @@ with sync_playwright() as _pz:
                 pass
         for _row in _zp.evaluate(_MEASURE):
             _seen.add(_row["id"])
-            if _row["id"] == "exportName" and _url == "/":
+            if _row["id"] == "exportName" and _url == "/skribl-pad":
                 _export_size = _row["size"]
             if _row["size"] < 16 and _row["id"] not in _ZOOM_EXEMPT:
                 _under_new.append(f"{_label} {_row['id']} at {_row['size']}px")
@@ -2214,7 +2214,7 @@ print("\nAUTO-RECORD — the header button is a Done button, and one honest exce
 with _sp204() as _ar:
     _arb = waits.instrument(_ar.chromium.launch())
     _arp = _arb.new_page(viewport={"width": 1100, "height": 900})
-    browsing.goto(_arp, BASE, "/")
+    browsing.goto(_arp, BASE, "/skribl-pad")
     _arp.evaluate("() => localStorage.clear()")
     _arp.reload(wait_until="load"); waits.settle(_arp, 700)
     _AR = """() => { const b = document.getElementById('recordBtn');
@@ -2236,7 +2236,7 @@ with _sp204() as _ar:
     # restored draft's unrecorded pixels) is where the auto-arm does not fire
     # and a button is the only way to start recording over it.
     _arp2 = _arb.new_page(viewport={"width": 1100, "height": 900})
-    browsing.goto(_arp2, BASE, "/")
+    browsing.goto(_arp2, BASE, "/skribl-pad")
     _arp2.evaluate("() => localStorage.clear()")
     _arp2.reload(wait_until="load"); waits.settle(_arp2, 700)
     _s3 = _arp2.evaluate("""() => { hasContent = true; recorded = false; recording = false;
@@ -2261,7 +2261,7 @@ print("\nTHE TAKE'S READOUT — calm while you draw, and lit while the pen is do
 with _sp204() as _rr:
     _rrb = waits.instrument(_rr.chromium.launch())
     _rrp = _rrb.new_page(viewport={"width": 402, "height": 874})
-    browsing.goto(_rrp, BASE, "/")
+    browsing.goto(_rrp, BASE, "/skribl-pad")
     _rrp.evaluate("() => localStorage.clear()")
     _rrp.reload(wait_until="load"); waits.settle(_rrp, 700)
     draw(_rrp, "#canvas", 120, 120, n=18)
@@ -2326,7 +2326,7 @@ _GRIP = "() => { const g = document.getElementById('postCaptionGrip'); if (!g) r
 
 
 def _sheet(pg, path):
-    if path == "/":
+    if path == "/skribl-pad":
         draw(pg, "#canvas", 200, 200, n=16); pg.wait_for_timeout(300)
         pg.click("#recordBtn"); pg.wait_for_timeout(500)
     else:
@@ -2343,7 +2343,7 @@ def _sheet(pg, path):
 with _sp204() as _ps:
     _psb = waits.instrument(_ps.chromium.launch())
     _box, _fit, _grip = {}, {}, {}
-    for _name, _path in (("Pad", "/"), ("Flip", "/flip")):
+    for _name, _path in (("Pad", "/skribl-pad"), ("Flip", "/flip")):
         for _th in ("light", "dark"):
             _c = _psb.new_context(viewport={"width": 1280, "height": 860}, device_scale_factor=2)
             _pg = _c.new_page(); browsing.goto(_pg, BASE, f"{_path}?theme={_th}"); waits.settle(_pg, 500)
@@ -2386,8 +2386,8 @@ with _sp204() as _ps:
     # scroll: on a full phone screen nothing in it scrolls, and a finger kept
     # the drag with or without the grip's touch-action.
     _c = _psb.new_context(viewport={"width": 402, "height": 520}, device_scale_factor=2, is_mobile=True, has_touch=True)
-    _pg = _c.new_page(); browsing.goto(_pg, BASE, "/"); waits.settle(_pg, 500)
-    _sheet(_pg, "/")
+    _pg = _c.new_page(); browsing.goto(_pg, BASE, "/skribl-pad"); waits.settle(_pg, 500)
+    _sheet(_pg, "/skribl-pad")
     _pg.evaluate("() => document.getElementById('postCaptionInput').scrollIntoView({ block: 'center' })"); _pg.wait_for_timeout(300)
     _pg.evaluate("""() => { window.__gc = 0; document.addEventListener('pointercancel', () => window.__gc++, true); }""")
     _t0 = _pg.evaluate(_CAP); _gx, _gy = _pg.evaluate(_GRIP) or (0, 0)
@@ -2468,7 +2468,7 @@ def _sw_png():
 with _sp204() as _sw:
     _swb = waits.instrument(_sw.chromium.launch())
     _swr = {}
-    for _name, _path, _id in (("Pad", "/", "photoToggle"), ("Flip", "/flip", "drawOnBtn")):
+    for _name, _path, _id in (("Pad", "/skribl-pad", "photoToggle"), ("Flip", "/flip", "drawOnBtn")):
         for _th in ("light", "dark"):
             _c = _swb.new_context(viewport={"width": 402, "height": 874}, device_scale_factor=2, is_mobile=True, has_touch=True)
             _pg = _c.new_page(); browsing.goto(_pg, BASE, f"{_path}?theme={_th}"); waits.settle(_pg, 500)
@@ -2566,7 +2566,7 @@ with _sp204() as _dn:
             _dc = _dnb.new_context(viewport=_vp, device_scale_factor=2, **_kw)
             _dc.add_init_script("window.__skriblTakeHintForce = true;")
             _dp = _dc.new_page()
-            browsing.goto(_dp, BASE, f"/?theme={_theme}")
+            browsing.goto(_dp, BASE, f"/skribl-pad?theme={_theme}")
             _dp.evaluate("() => localStorage.removeItem('skribl_hints_seen_v1')")
             _stroke(_dp)
             _first = _dp.evaluate(_LINE)
@@ -2601,7 +2601,7 @@ with _sp204() as _dn:
     # does not ask never meets it.
     _dc = _dnb.new_context(viewport={"width": 1280, "height": 860})
     _dc.add_init_script("window.__skriblTakeHintForce = true;")
-    _dp = _dc.new_page(); browsing.goto(_dp, BASE, "/")
+    _dp = _dc.new_page(); browsing.goto(_dp, BASE, "/skribl-pad")
     _dp.evaluate("() => localStorage.removeItem('skribl_hints_seen_v1')")
     _stroke(_dp)
     _up = _dp.evaluate(_LINE)["shown"]
@@ -2609,7 +2609,7 @@ with _sp204() as _dn:
     _gone = not _dp.evaluate(_LINE)["shown"]
     _dc.close()
     _dc = _dnb.new_context(viewport={"width": 1280, "height": 860})
-    _dp = _dc.new_page(); browsing.goto(_dp, BASE, "/")
+    _dp = _dc.new_page(); browsing.goto(_dp, BASE, "/skribl-pad")
     _dp.evaluate("() => localStorage.removeItem('skribl_hints_seen_v1')")
     _stroke(_dp)
     _quiet = not _dp.evaluate(_LINE)["shown"]
@@ -2620,7 +2620,7 @@ with _sp204() as _dn:
     _breath = {}
     for _rm in ("no-preference", "reduce"):
         _dc = _dnb.new_context(viewport={"width": 402, "height": 874}, reduced_motion=_rm)
-        _dp = _dc.new_page(); browsing.goto(_dp, BASE, "/")
+        _dp = _dc.new_page(); browsing.goto(_dp, BASE, "/skribl-pad")
         _stroke(_dp)
         _s = _dp.evaluate(_BREATH)
         _breath[_rm] = {"min": round(min(_s), 3), "max": round(max(_s), 3), "step": round(max(abs(a - b) for a, b in zip(_s, _s[1:])), 4), "frames": len(_s)}
@@ -2645,7 +2645,7 @@ from PIL import Image as _Img
 with _sp204() as _al:
     _alb = waits.instrument(_al.chromium.launch())
     _alp = _alb.new_page(viewport={"width": 1280, "height": 860}, device_scale_factor=2)
-    browsing.goto(_alp, BASE, "/")
+    browsing.goto(_alp, BASE, "/skribl-pad")
     _alp.evaluate("() => localStorage.clear()")
     _alp.reload(wait_until="load"); waits.settle(_alp, 700)
     draw(_alp, "#canvas", 120, 120, n=18); _alp.wait_for_timeout(600)
@@ -2701,10 +2701,10 @@ print("\nWORDS IN THE MIDDLE — a button's capitals sit in its middle, in any f
 with _sp204() as _wm:
     _wmb = waits.instrument(_wm.chromium.launch())
     _wmres, _wmlh = {}, {}
-    for _path, _sels in (("/flip", ["#addcopy", "#addblank"]), ("/", ["#postBtn"])):
+    for _path, _sels in (("/flip", ["#addcopy", "#addblank"]), ("/skribl-pad", ["#postBtn"])):
         _wmp = _wmb.new_page(viewport={"width": 1280, "height": 860}, device_scale_factor=3)
         browsing.goto(_wmp, BASE, _path); waits.settle(_wmp, 700)
-        if _path == "/":
+        if _path == "/skribl-pad":
             draw(_wmp, "#canvas", 120, 120, n=18); _wmp.wait_for_timeout(400)
             _wmp.click("#recordBtn"); _wmp.wait_for_timeout(600)
         _wmlh[_path] = _wmp.evaluate("""() => [...document.querySelectorAll('.lbl')].filter(e => e.offsetWidth)
@@ -2744,7 +2744,7 @@ print("\nHEADER ORDER — the take's controls, then settings and the menu; Done 
 with _sp204() as _ho:
     _hob = waits.instrument(_ho.chromium.launch())
     _hop = _hob.new_page(viewport={"width": 1280, "height": 860})
-    browsing.goto(_hop, BASE, "/")
+    browsing.goto(_hop, BASE, "/skribl-pad")
     _hop.evaluate("() => localStorage.clear()")
     _hop.reload(wait_until="load"); waits.settle(_hop, 700)
     draw(_hop, "#canvas", 120, 120, n=18); _hop.wait_for_timeout(400)
@@ -2785,7 +2785,7 @@ with _sp204() as _pc:
     for _w in (320, 390):
         _pcx = _pcb.new_context(viewport={"width": _w, "height": 844}, has_touch=True, is_mobile=True)
         _pcp = _pcx.new_page()
-        browsing.goto(_pcp, BASE, "/")
+        browsing.goto(_pcp, BASE, "/skribl-pad")
         _pcp.evaluate("() => localStorage.clear()")
         _pcp.reload(wait_until="load"); waits.settle(_pcp, 700)
         draw(_pcp, "#canvas", 60, 80, n=18); _pcp.wait_for_timeout(500)
@@ -2817,7 +2817,7 @@ print("\nSEG PILLS — every visible segmented control shows its selection, on b
 # the replay's line), Flip mirror/smear weight.
 with _sp204() as _sg:
     _sgb = waits.instrument(_sg.chromium.launch())
-    for _route in ("/", "/flip"):
+    for _route in ("/skribl-pad", "/flip"):
         _sgp = _sgb.new_page(viewport={"width": 402, "height": 874})
         browsing.goto(_sgp, BASE, _route)
         _sgp.evaluate("() => document.getElementById('tuneBtn').click()")
@@ -2859,7 +2859,7 @@ with _sp204() as _sf:
     # (segslider.js?v=...), which a glob ending in .js does not match -- the
     # first draft "blocked" nothing and read the placed pill as the fallback.
     _sfp.route(_re.compile(r"/lib/segslider\.js(\?|$)"), lambda r: r.abort())
-    browsing.goto(_sfp, BASE, "/", require_boot=False)
+    browsing.goto(_sfp, BASE, "/skribl-pad", require_boot=False)
     _sfp.evaluate("() => document.getElementById('tuneBtn').click()")
     _sfp.wait_for_timeout(900)
     _nojs = _seg_fill(_sfp)
@@ -2867,7 +2867,7 @@ with _sp204() as _sf:
           len(_nojs) >= 2 and all(g["alpha"] > 0.05 and not g["pill"] for g in _nojs), str(_nojs))
     _sfp.close()
     _sfp = _sfb.new_page(viewport={"width": 402, "height": 874})
-    browsing.goto(_sfp, BASE, "/")
+    browsing.goto(_sfp, BASE, "/skribl-pad")
     _sfp.evaluate("() => document.getElementById('tuneBtn').click()")
     _sfp.wait_for_timeout(900)
     _js = _seg_fill(_sfp)
@@ -2891,7 +2891,7 @@ _FITQ = """() => { const g = document.getElementById('photoFitGroup'), s = docum
 with _sp204() as _ft:
     _ftb = waits.instrument(_ft.chromium.launch())
     _ftp = _ftb.new_page(viewport={"width": 1400, "height": 900})
-    browsing.goto(_ftp, BASE, "/")
+    browsing.goto(_ftp, BASE, "/skribl-pad")
     _ftp.evaluate("() => localStorage.clear()")
     _ftp.reload(wait_until="load"); waits.settle(_ftp, 700)
     browsing.pad_drawer(_ftp, "photo")
@@ -2906,7 +2906,7 @@ with _sp204() as _ft:
     _ftp.close()
     _ftp = _ftb.new_page(viewport={"width": 1400, "height": 900})
     _ftp.route(_re.compile(r"/lib/segslider\.js(\?|$)"), lambda r: r.abort())
-    browsing.goto(_ftp, BASE, "/", require_boot=False)
+    browsing.goto(_ftp, BASE, "/skribl-pad", require_boot=False)
     _ftp.evaluate("() => localStorage.clear()")
     _ftp.reload(wait_until="load"); waits.settle(_ftp, 700)
     browsing.pad_drawer(_ftp, "photo")
@@ -2934,7 +2934,7 @@ print("\nCLEAR ALL — arming is announced, does not race a timer, and Flip's me
 # call one clearAllPages() after their own confirmation.
 with _sp() as _cp:
     _cb = waits.instrument(_cp.chromium.launch())
-    for _path, _name, _item in (("/", "Pad", "#clearMenuItem"), ("/flip", "Flip", "#miClearAll")):
+    for _path, _name, _item in (("/skribl-pad", "Pad", "#clearMenuItem"), ("/flip", "Flip", "#miClearAll")):
         _pg = _cb.new_page(viewport={"width": 1100, "height": 900})
         browsing.goto(_pg, BASE, _path)
         waits.settle(_pg, 600)
@@ -2952,7 +2952,7 @@ with _sp() as _cp:
         # THE QUESTION IS A PAGE NOW (after v323): New opens New Skribl, the
         # shape and a Start button, and nothing is cleared until Start. Focus
         # goes to the page (its Back), so a screen reader is told where it is.
-        _pg.click("#menuBtn" if _path == "/" else "#moreBtn")
+        _pg.click("#menuBtn" if _path == "/skribl-pad" else "#moreBtn")
         _pg.wait_for_timeout(500)
         _pg.click("#menuNewTile")
         _pg.wait_for_timeout(300)
@@ -3064,7 +3064,7 @@ print("\nSHARE — on a device with a share sheet, Send it is a Share button; Co
 # the page shows.
 with _sp() as _sh:
     _shb = waits.instrument(_sh.chromium.launch())
-    for _path, _name, _btn in (("/flip", "Flip", "#postShareBtn"), ("/", "Pad", "#postShareBtn")):
+    for _path, _name, _btn in (("/flip", "Flip", "#postShareBtn"), ("/skribl-pad", "Pad", "#postShareBtn")):
         for _has in (True, False):
             _ctx = _shb.new_context(viewport={"width": 1100, "height": 900})
             if _has:
@@ -3136,7 +3136,7 @@ print("\nPOST RESULT — one row of what to do next, and the title stays on scre
 # ever been asked of Flip. So it is asked of both editors.
 with _sp() as _pr:
     _prb = waits.instrument(_pr.chromium.launch())
-    for _name, _path in (("Pad", "/"), ("Flip", "/flip")):
+    for _name, _path in (("Pad", "/skribl-pad"), ("Flip", "/flip")):
       for _w in (390, 1100):
         _ctx = _prb.new_context(viewport={"width": _w, "height": 844 if _w == 390 else 900})
         _ctx.add_init_script("""Object.defineProperty(navigator, 'share', { configurable: true, value: async (d) => { window.__shared = d; } });
@@ -3145,7 +3145,7 @@ with _sp() as _pr:
         _pg = _ctx.new_page()
         browsing.goto(_pg, BASE, _path)
         waits.settle(_pg, 600)
-        if _path == "/":
+        if _path == "/skribl-pad":
             draw(_pg, "#canvas", 200, 200, n=16)
             _pg.wait_for_timeout(300)
             _pg.click("#recordBtn"); _pg.wait_for_timeout(500)
@@ -3303,15 +3303,15 @@ with _sp() as _ps:
     _psb = waits.instrument(_ps.chromium.launch())
     for _w in (390, 1100):
         _sigs = {}
-        for _name, _path in (("Pad", "/"), ("Flip", "/flip")):
+        for _name, _path in (("Pad", "/skribl-pad"), ("Flip", "/flip")):
             _ctx = _psb.new_context(viewport={"width": _w, "height": 844 if _w == 390 else 900})
             _pg = _ctx.new_page()
             browsing.goto(_pg, BASE, _path)
             waits.settle(_pg, 600)
             _pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
-            draw(_pg, "#canvas" if _path == "/" else "#pad", 200, 200, n=16)
+            draw(_pg, "#canvas" if _path == "/skribl-pad" else "#pad", 200, 200, n=16)
             _pg.wait_for_timeout(300)
-            if _path == "/":
+            if _path == "/skribl-pad":
                 _pg.click("#recordBtn"); _pg.wait_for_timeout(500)
             _pg.click("#postBtn"); _pg.wait_for_timeout(900)
             _sigs[_name] = _pg.evaluate(_SIG)
@@ -3364,7 +3364,7 @@ with _sp() as _cp:
           "pages per second" in _help and "two ways to make a Skribl" in _help, _help[:200])
     _fp.close()
     _pp = _cb.new_page(viewport={"width": 1100, "height": 900})
-    browsing.goto(_pp, BASE, "/")
+    browsing.goto(_pp, BASE, "/skribl-pad")
     waits.settle(_pp, 600)
     _pp.click("#menuBtn"); _pp.wait_for_timeout(400)
     _items = _pp.evaluate("() => [...document.querySelectorAll('#menuSheet .menu-item')].map(b => b.textContent.replace(/\\s+/g, ' ').trim())")
@@ -3635,7 +3635,7 @@ with sync_playwright() as _ip:
         _ic = _ib.new_context(viewport={"width": _vw, "height": _vh}, is_mobile=_mob, has_touch=_mob)
         _ic.add_init_script(_RAF_COUNT)
         _ipg = _ic.new_page()
-        browsing.goto(_ipg, BASE, "/")
+        browsing.goto(_ipg, BASE, "/skribl-pad")
         # YOUR HAND'S WORDS FIRST (lib/handwords.js): an empty Pad used to
         # draw "Draw anything" a frame at a time for about two seconds, and
         # settle() gave up at its deadline, so the idle second counted the

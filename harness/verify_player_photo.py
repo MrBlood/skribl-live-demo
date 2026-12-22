@@ -119,7 +119,7 @@ with sync_playwright() as sp:
     pg = b.new_page(viewport={"width": 1280, "height": 900})
     ed_errs = []
     pg.on("pageerror", lambda e: ed_errs.append(str(e)))
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     pg.evaluate("() => localStorage.clear()")
     pg.set_input_files("#photoInput", PNG)
     pg.wait_for_timeout(2500)

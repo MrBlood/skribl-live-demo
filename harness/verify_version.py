@@ -50,7 +50,7 @@ for tpl in sorted(_layout.TEMPLATES_DIR.glob("*.html")):
     check(f"{tpl.name}: no hardcoded version in visible text", not hits, str(hits[:2]))
 
 print("\nRENDERED — the page shows what app.py says")
-html = urllib.request.urlopen(BASE + "/").read().decode("utf-8", "replace")
+html = urllib.request.urlopen(BASE + "/skribl-pad").read().decode("utf-8", "replace")
 # A <span> in the ⋯ menu's foot since the tiles (after v323); a <div> before.
 label = re.search(r'class="menu-version">([^<]*)</(?:div|span)>', html)
 check("the Pad renders a version label", bool(label), label.group(1) if label else "missing")

@@ -33,16 +33,40 @@
 'use strict';
 
 var PAGES = {{ pages | tojson }};
+/* What it is asked to stand behind now (routes.py worker_scopes). */
+var SCOPES = {{ scopes | tojson }};
 var STATIC = {{ static_prefix | tojson }};
 var PAGE_CACHE = 'skribl-pages-v1';
 var FILE_CACHE = 'skribl-files-v1';
 
 self.addEventListener('install', function () { self.skipWaiting(); });
+/* A NEW WORKER LETS GO OF WHAT IS NOT ITS OWN TO KEEP: caches of a shape
+   before this one, and the top of its own folder where that is no longer one
+   of PAGES. The top of an address was the Pad's where Skribl stood alone; a
+   host that later puts its own homepage there has somebody's own page under
+   that address, and the worker from before had kept a copy of it. That one
+   page and no other: the cache is the whole address's, and a second Skribl
+   there (a stand-in, a demo beside it) keeps its own pages in it. AND ITS PLACE, where that is no
+   longer one it is asked to stand in: the one from before stood behind the
+   whole address, and now takes itself away, the pages it answers for having
+   one each (lib/offline.js, as each is next opened). */
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
     return Promise.all(keys.filter(function (k) {
       return k.indexOf('skribl-') === 0 && k !== PAGE_CACHE && k !== FILE_CACHE;
     }).map(function (k) { return caches.delete(k); }));
+  }).then(function () {
+    return caches.open(PAGE_CACHE);
+  }).then(function (c) {
+    return c.keys().then(function (reqs) {
+      var top = new URL(self.registration.scope).pathname;
+      return Promise.all(reqs.filter(function (r) {
+        var u = new URL(r.url);
+        return u.pathname === top && !isPage(u);
+      }).map(function (r) { return c.delete(r); }));
+    });
+  }).then(function () {
+    if (SCOPES.indexOf(new URL(self.registration.scope).pathname) < 0) return self.registration.unregister();
   }));
 });
 

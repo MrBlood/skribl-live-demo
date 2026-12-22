@@ -444,7 +444,7 @@ with sync_playwright() as _sl:
     _slb = _sl.chromium.launch()
     try:
         for _path, _name, _ctl in (("/flip", "Flip", "_flipDrawerCtl"),
-                                   ("/", "Pad", "_padDrawerCtl")):
+                                   ("/skribl-pad", "Pad", "_padDrawerCtl")):
             lp = _slb.new_page(viewport={"width": 430, "height": 950})
             lp.goto(BASE + _path, wait_until="load")
             lp.wait_for_timeout(1200)
@@ -673,7 +673,7 @@ if _Img:
         _ab = _ap.chromium.launch()
         try:
             for _path, _name, _ctl, _sid in (("/flip", "Flip", "_flipDrawerCtl", "size"),
-                                             ("/", "Pad", "_padDrawerCtl", "brushSizeRange")):
+                                             ("/skribl-pad", "Pad", "_padDrawerCtl", "brushSizeRange")):
                 # A pixel pin (ink on a dark ground): since v292 a bare
                 # page follows the OS, and headless Chromium says light, on
                 # which the whole strip is bright. Ask for the theme it measures.

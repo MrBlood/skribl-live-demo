@@ -7,13 +7,14 @@ and app.py, _site_lock.
 
  1. THE SWITCH. Where the site has an address of its own
     (SKRIBL_SOCIAL_HOME_HOSTS) the lock is on by itself; BLOOBY_LOCK=0 opens
-    it (the site's Home as it was); BLOOBY_LOCK=1 locks an app with no such
-    address at every address, sending nobody anywhere; neither, the demo as
-    it was.
+    it (the site's Home, at the top); BLOOBY_LOCK=1 locks an app with no such
+    address at every address, sending nobody anywhere; neither, nothing is
+    locked.
  2. SIGNED OUT, AT THE SITE'S ADDRESS. Every page (the site's, a post's, a
     person's, a drawing's link and its picture, the Pad, Flip, Skribl's
     Library and Gallery, joining, an admin's Invites, the stand-in at /host,
-    a missing page) is the splash: 200, the lock page, nothing of anybody's
+    a missing page, and the addresses some of them had before the site was at
+    the top, Dec 21) is the splash: 200, the lock page, nothing of anybody's
     in it, no-store, noindex. The front page alone may be listed, as "coming
     soon" (the owner, Dec 18): no noindex, the homepage's title, "Coming
     soon." and the homepage's description, its canonical address the public
@@ -22,7 +23,8 @@ and app.py, _site_lock.
  3. WHAT STAYS OPEN, for anybody: the sign-in page and its passkey ceremony,
     the lost-passkey link's page, the health check, the files (the site's,
     Skribl's), both apps' manifests and service workers, signing out, and
-    /favicon.ico, Blooby's icon itself (locked or not).
+    /favicon.ico, Blooby's icon itself (locked or not); and the old address
+    of each page among them, which goes on to it.
  4. A MEMBER, SIGNED IN, sees the splash too, and the API refuses them;
     nothing of theirs is gone (their row is there).
  5. THE OWNER (the site's admin), signed in, sees the site as it is: Home,
@@ -335,7 +337,7 @@ PAD = """async ([title, seed]) => {
 # A post of words, as Home's composer sends one.
 POST = """async (words) => {
   const tok = document.querySelector('meta[name="social-csrf"]').content;
-  const r = await fetch('/social/posts', { method: 'POST', credentials: 'same-origin',
+  const r = await fetch('/posts', { method: 'POST', credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': tok }, body: JSON.stringify({ words }) });
   const j = await r.json().catch(() => ({})); return [r.status, j.post || null]; }"""
 
@@ -395,9 +397,9 @@ with sync_playwright() as pw:
 
     # ---- before the lock: the owner and a member join, and the owner posts -----------------------------------
     serve(BLOOBY_LOCK="0")
-    owner = join(b, BASE + "/social/join#" + FIRST, "owner", "The Owner")
+    owner = join(b, BASE + "/join#" + FIRST, "owner", "The Owner")
     member = join(b, cli("invite"), "maya", "Maya")
-    owner.pg.goto(BASE + "/social/")
+    owner.pg.goto(BASE + "/")
     st_d, sid = owner.pg.evaluate(PAD, ["The lamp over the stage", 3])
     st_p, post = owner.pg.evaluate(POST, "A word before the lock")
     admins = db("select handle, is_admin from social_people order by id")
@@ -407,10 +409,10 @@ with sync_playwright() as pw:
         try:
             s1, h1, t1 = ask(BASE + "/")
             s2, h2, t2 = ask(BASE + "/social/")
-            check("BLOOBY_LOCK=0 opens it: the site's address opens the site's Home as it was (302 to /social/, and"
-                  " there the site's own page, no splash resting)",
-                  s1 == 302 and h1.get("Location", "").endswith("/social/") and s2 == 200 and not is_lock(t2)
-                  and 'class="splash"' in t2, f"{s1} {h1.get('Location')} {s2} lock={is_lock(t2)}")
+            check("BLOOBY_LOCK=0 opens it: the site's address is the site's Home (200, its own page, no splash"
+                  " resting; at the top since Dec 21), and Home's old address goes on to it",
+                  s1 == 200 and not is_lock(t1) and 'class="splash"' in t1 and s2 == 302 and h2.get("Location") == "/",
+                  f"{s1} lock={is_lock(t1)} {s2} {h2.get('Location')}")
             fav = urllib.request.urlopen(BASE + "/favicon.ico", timeout=30)
             got = fav.read()
             check("unlocked too, /favicon.ico at the site's address is Blooby's icon (the waving one every page names)",
@@ -441,7 +443,7 @@ with sync_playwright() as pw:
                   " (the splash at localhost and at any other)",
                   isinstance(forced, list) and all(r[1] == 200 and r[2] and not r[3] for r in forced),
                   json.dumps(forced))
-            check("neither set: the demo as it was (its own / is the Pad, at any address)",
+            check("neither set: nothing locked, the site's Home at the top of any address",
                   isinstance(neither, list) and all(r[1] == 200 and not r[2] for r in neither), json.dumps(neither))
             check("SKRIBL_SOCIAL_HOME_HOSTS set and nothing else: the lock is on by itself (the splash at the site's"
                   " address, the way there from any other)",
@@ -453,13 +455,22 @@ with sync_playwright() as pw:
     # ---- the lock on, by itself, over the same database --------------------------------------------------------
     # A share card told public (SKRIBL_PUBLIC_MEDIA_CACHE), so section 5 can see the lock make it private.
     serve(SKRIBL_PUBLIC_MEDIA_CACHE="1")
-    PAGES = ["/social/", "/social/explore", "/social/search?q=lamp", "/social/@owner", "/social/@maya",
-             f"/social/p/{post}", f"/s/{sid}", f"/s/{sid}/card.png", f"/s/{sid}/poster", "/skribl-pad", "/flip",
-             "/library", "/gallery", "/feed", "/social/join", "/social/invites", "/social/studio", "/host/",
+    PAGES = ["/explore", "/search?q=lamp", "/@owner", "/@maya", "/bloobtoob",
+             f"/p/{post}", f"/s/{sid}", f"/s/{sid}/card.png", f"/s/{sid}/poster", "/skribl-pad", "/flip",
+             "/library", "/gallery", "/feed", "/join", "/invites", "/studio", "/host/",
              "/host/feed", "/no-such-page", "/robots.txt"]
+    #: The addresses some of those had before the site was at the top (Dec 21): the splash too, never a word of
+    #: where they would have led.
+    WERE = ["/social/", "/social/explore", "/social/@owner", f"/social/p/{post}", "/social/studio", "/social/join",
+            "/social/flows", "/social/no-such-page"]
+    PAGES += WERE
     REFUSED = [("GET", "/api/skribls", None), ("GET", f"/api/skribls/{sid}", None), ("GET", "/build.json", None),
                ("GET", f"/s/{sid}/paper.json", None), ("POST", "/api/skribls", {"title": "x"}),
-               ("POST", "/social/posts", {"words": "x"}), ("POST", "/social/join/check", {"code": "x"})]
+               ("POST", "/posts", {"words": "x"}), ("POST", "/join/check", {"code": "x"}),
+               ("POST", "/social/posts", {"words": "x"}),
+               # nobody answers these, or not by this verb: the site's wrong address, which is not a page either
+               ("GET", "/api/nope", None), ("GET", "/nope.json", None), ("GET", "/api/moving", None),
+               ("GET", "/social/nope.json", None)]
 
     if part(2, "signed out, at the site's address"):
         try:
@@ -468,7 +479,8 @@ with sync_playwright() as pw:
                    if not (s == 200 and unseen(h) and is_lock(t))}
             check(f"every page of {len(PAGES)} but the front (the site's, a post, a person, a drawing's link, its"
                   " card and poster, the Pad, Flip, Library, Gallery, joining, Invites, the Studio, the stand-in at"
-                  " /host, a missing page) is the splash: 200, the lock's page, no-store and noindex", not bad,
+                  " /host, a missing page, and the old addresses of eight of them, which say nothing of where they lead) is"
+                  " the splash: 200, the lock's page, no-store and noindex", not bad,
                   json.dumps(bad)[:400])
             # THE FRONT PAGE, IN GOOGLE AS "COMING SOON" (the owner, Dec 18): listed, with the homepage's words.
             fronts = {p: ask(BASE + p) for p in ("/", "/?utm_source=x")}
@@ -504,7 +516,7 @@ with sync_playwright() as pw:
             bad = {k: [s, t[:60]] for k, (s, h, t) in got.items() if not (locked_json(s, t) and unseen(h))}
             check("the API, a .json and a post are 403 {\"error\": \"locked\"}, no-store and noindex", not bad,
                   json.dumps(bad))
-            s, h, t = ask(BASE + "/social/", method="HEAD")
+            s, h, t = ask(BASE + "/explore", method="HEAD")
             check("a HEAD of a page is the lock's too (200, no-store, noindex, no body)",
                   s == 200 and unseen(h) and t == "", f"{s} {dict(h)}")
         except Exception as exc:  # noqa: BLE001
@@ -512,22 +524,32 @@ with sync_playwright() as pw:
 
     if part(3, "what stays open"):
         try:
-            s, h, t = ask(BASE + "/social/signin")
+            s, h, t = ask(BASE + "/signin")
             check("the sign-in page is open: the site's own, with its passkey button", s == 200 and not is_lock(t)
                   and 'data-passkey="signin"' in t, f"{s} lock={is_lock(t)}")
             tok = re.search(r'<meta name="social-csrf" content="([^"]+)"', t)
             jar = h.get_all("Set-Cookie") or []
             cookie = "; ".join(c.split(";", 1)[0] for c in jar)
-            s2, h2, t2 = ask(BASE + "/social/signin/options", method="POST", body={}, cookie=cookie,
+            s2, h2, t2 = ask(BASE + "/signin/options", method="POST", body={}, cookie=cookie,
                              headers={"X-Social-CSRF": tok.group(1) if tok else ""})
             check("its passkey ceremony is open: the challenge comes (200, options)",
                   s2 == 200 and "options" in json.loads(t2), f"{s2} {t2[:120]}")
-            s3, _, t3 = ask(BASE + "/social/recover")
+            s3, _, t3 = ask(BASE + "/recover")
             check("the lost-passkey link's page is open", s3 == 200 and not is_lock(t3) and 'data-passkey="recover"' in t3,
                   f"{s3} lock={is_lock(t3)}")
+            # THEIR OLD ADDRESSES ARE AS OPEN AS THEY ARE (Dec 21, the site at the top): the owner's own bookmark of
+            # the sign-in page is the only way in while the site is locked, and a one-time link may be days old.
+            olds = {p: ask(BASE + p, **kw) for p, kw in (
+                ("/social/signin?next=/you", {}), ("/social/recover", {}),
+                ("/social/signin/options", {"method": "POST", "body": {}}))}
+            goes = {p: [s, h.get("Location")] for p, (s, h, t) in olds.items()}
+            check("the old addresses of the sign-in page (what it was asked for kept), its ceremony and the"
+                  " lost-passkey link go on to where they are now, for anybody", goes == {
+                      "/social/signin?next=/you": [302, "/signin?next=/you"], "/social/recover": [302, "/recover"],
+                      "/social/signin/options": [307, "/signin/options"]}, json.dumps(goes))
             s4, h4, t4 = ask(BASE + "/healthz")
             check("the health check answers (200, ok)", s4 == 200 and t4.startswith("ok"), f"{s4} {t4[:60]}")
-            m = re.search(r'href="(/social/static/social\.css\?v=[0-9a-f]+)"', ask(BASE + "/social/signin")[2])
+            m = re.search(r'href="(/social/static/social\.css\?v=[0-9a-f]+)"', ask(BASE + "/signin")[2])
             files = {p: ask(BASE + p) for p in ([m.group(1)] if m else []) + [
                 "/social/static/splash.js", "/static/skribl/styles.css", "/static/skribl/inlineplayer.js",
                 "/social/manifest.webmanifest", "/manifest.webmanifest", "/social/sw.js", "/sw.js"]}
@@ -543,7 +565,7 @@ with sync_playwright() as pw:
                   fav.status == 200 and fav.headers.get_content_type() == "image/png" and got == ICON
                   and "max-age=86400" in (fav.headers.get("Cache-Control") or ""),
                   f"{fav.status} {fav.headers.get_content_type()} {len(got)} {fav.headers.get('Cache-Control')}")
-            s5, _, t5 = ask(BASE + "/social/signout", method="POST", body={})
+            s5, _, t5 = ask(BASE + "/signout", method="POST", body={})
             check("signing out is not the lock's to refuse (the site's own answer: no token, refused by the site)",
                   s5 != 200 and not locked_json(s5, t5), f"{s5} {t5[:80]}")
         except Exception as exc:  # noqa: BLE001
@@ -552,13 +574,13 @@ with sync_playwright() as pw:
     if part(4, "a member, signed in"):
         try:
             mc = member.cookie()
-            seen = {p: ask(BASE + p, cookie=mc) for p in ("/social/", "/social/@maya", "/skribl-pad", f"/s/{sid}",
-                                                         "/social/you")}
+            seen = {p: ask(BASE + p, cookie=mc) for p in ("/", "/@maya", "/skribl-pad", f"/s/{sid}",
+                                                         "/you")}
             bad = {p: s for p, (s, h, t) in seen.items() if not (s == 200 and is_lock(t))}
             check("signed in as a member: the splash, on their own page too", not bad, json.dumps(bad))
             s, _, t = ask(BASE + "/api/skribls", cookie=mc)
             check("and the API refuses them (403 locked)", locked_json(s, t), f"{s} {t[:60]}")
-            s, h, _ = ask(BASE + "/social/signin", cookie=mc)
+            s, h, _ = ask(BASE + "/signin", cookie=mc)
             check("the sign-in page sends somebody signed in on, to the splash", s == 303, f"{s} {h.get('Location')}")
             people = dict(db("select handle, is_admin from social_people"))
             check("nothing of theirs is gone: both people are there, the owner the one admin",
@@ -570,13 +592,13 @@ with sync_playwright() as pw:
     if part(5, "the owner, signed in"):
         try:
             oc = owner.cookie()
-            seen = {p: ask(BASE + p, cookie=oc) for p in ("/social/", "/social/@owner", f"/social/p/{post}",
-                                                         "/skribl-pad", f"/s/{sid}", "/social/invites", "/host/")}
+            seen = {p: ask(BASE + p, cookie=oc) for p in ("/", "/@owner", f"/p/{post}",
+                                                         "/skribl-pad", f"/s/{sid}", "/invites", "/host/")}
             bad = {p: [s, is_lock(t)] for p, (s, h, t) in seen.items() if s != 200 or is_lock(t)}
             check("the owner sees the site as it is: Home, their page, a post, the Pad, a drawing's link, Invites,"
                   " the stand-in (200, never the splash)", not bad, json.dumps(bad))
             check("Home is Home (the composer's Make, their words on it)",
-                  "data-make" in seen["/social/"][2] and "A word before the lock" in seen["/social/"][2], "")
+                  "data-make" in seen["/"][2] and "A word before the lock" in seen["/"][2], "")
             s, h, t = ask(BASE + "/api/skribls", cookie=oc)
             check("the API answers them (200, the drawing in it)", s == 200 and sid in t, f"{s}")
             passed = dict(seen, **{"/api/skribls": (s, h, t), f"/s/{sid}/card.png": ask(BASE + f"/s/{sid}/card.png",
@@ -598,7 +620,7 @@ with sync_playwright() as pw:
     if part(6, "the Render address"):
         try:
             rows = {}
-            for p in ("/", "/social/", "/social/@owner?tab=likes&x=%20y", "/skribl-pad", f"/s/{sid}", "/host/",
+            for p in ("/", "/social/", "/@owner?tab=likes&x=%20y", "/skribl-pad", f"/s/{sid}", "/host/",
                       "/favicon.ico",
                       "/static/skribl/styles.css"):
                 for who, ck in (("nobody", None), ("the owner", owner.cookie())):
@@ -618,44 +640,46 @@ with sync_playwright() as pw:
         try:
             pg = owner.pg
             owner.ctx.clear_cookies()
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             first = is_lock(pg.content())
-            pg.goto(BASE + "/social/signin")
+            pg.goto(BASE + "/social/signin")          # as the owner's bookmark from before Dec 21 says it
+            first = first and pg.url == BASE + "/signin"
             pg.wait_for_function("() => document.readyState === 'complete'")
             with pg.expect_navigation(timeout=20000):
                 pg.click('button[data-passkey="signin"]')
             pg.wait_for_load_state("load")
-            check("signed out, the splash; the sign-in page's passkey, and Home (never the splash)",
-                  first and pg.url.rstrip("/").endswith("/social") and not is_lock(pg.content())
+            check("signed out, the splash; the sign-in page, from a bookmark of its old address; its passkey, and"
+                  " Home (never the splash)", first and pg.url == BASE + "/" and not is_lock(pg.content())
                   and pg.locator("[data-make]").count() > 0, f"{first} {pg.url}")
             link = cli("recover", "owner")
             fresh = Person(b)
-            fresh.pg.goto(link)
+            fresh.pg.goto(link.replace("/recover#", "/social/recover#"))     # one made before Dec 21, its code kept
             fresh.pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
                                        timeout=15000)
             with fresh.pg.expect_navigation(timeout=20000):
                 fresh.pg.click('button[data-passkey="recover"]')
             fresh.pg.wait_for_load_state("load")
             check("a lost passkey's one-time link on a new device: its passkey made, and their Settings (never the"
-                  " splash)", bool(link) and fresh.pg.url.endswith("/social/you") and not is_lock(fresh.pg.content())
+                  " splash), the link one from before the site was at the top",
+                  bool(link) and fresh.pg.url.endswith("/you") and not is_lock(fresh.pg.content())
                   and fresh.pg.locator("[data-make]").count() > 0,
                   f"{link and link.split('#')[0]} {fresh.pg.url}")
             fresh.ctx.close()
             # And in the Home Screen app, signed out (a sign-in lasts 30 days; the app has no address bar).
             owner.ctx.add_init_script(APP)
             owner.ctx.clear_cookies()
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             _, took = rest_of(pg)
             with pg.expect_navigation(timeout=20000):
                 pg.click(".lock-signin")
             pg.wait_for_function("() => document.readyState === 'complete'")
-            on_signin = pg.url.split("?")[0].endswith("/social/signin")
+            on_signin = pg.url.split("?")[0].endswith("/signin")
             with pg.expect_navigation(timeout=20000):
                 pg.click('button[data-passkey="signin"]')
             pg.wait_for_load_state("load")
             check("in the Home Screen app, signed out: the splash, its Sign in once it rests, the sign-in page, the"
                   " passkey, and Home (never the splash)", took is not None and on_signin
-                  and pg.url.rstrip("/").endswith("/social") and not is_lock(pg.content())
+                  and pg.url == BASE + "/" and not is_lock(pg.content())
                   and pg.locator("[data-make]").count() > 0, f"{round(took or -1, 1)} {on_signin} {pg.url}")
         except Exception as exc:  # noqa: BLE001
             stopped(7, exc)
@@ -664,7 +688,7 @@ with sync_playwright() as pw:
         try:
             for screen in ("phone", "desk"):
                 ctx, pg = browser(b, screen)
-                pg.goto(BASE + "/social/")
+                pg.goto(BASE + "/")
                 early = pg.evaluate(STATE)
                 st, took = rest_of(pg)
                 time.sleep(0.4)
@@ -710,7 +734,7 @@ with sync_playwright() as pw:
                       and moved is None, json.dumps([after, moved]))
                 close_ctx(ctx, pg)
             ctx, pg = browser(b, "phone", app=True)
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             early = pg.evaluate(SIGNIN)
             _, took = rest_of(pg)
             time.sleep(0.8)
@@ -732,23 +756,24 @@ with sync_playwright() as pw:
                 pg.tap(".lock-signin")
             pg.wait_for_function("() => document.readyState === 'complete'")
             check("a tap on it opens the sign-in page, its passkey button there",
-                  pg.url.split("?")[0].endswith("/social/signin") and pg.locator('button[data-passkey="signin"]').count() == 1,
+                  pg.url.split("?")[0].endswith("/signin") and pg.locator('button[data-passkey="signin"]').count() == 1,
                   pg.url)
             close_ctx(ctx, pg)
             ctx, pg = browser(b, "phone", reduced=True)
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             st, took = rest_of(pg, wait=6)
             check("under Reduce Motion it rests still, the light on him in his last pose, and the line comes up",
                   took is not None and "is-still" in st["splash"] and "is-lit" in st["splash"], json.dumps(st))
             close_ctx(ctx, pg)
             ctx, pg = browser(b, "phone")
             pg.route("**/brand/blooby-splash-jump.webp*", lambda r: r.abort())
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             gone, took = rest_of(pg, wait=6)
             check("a show that cannot play (Blooby's picture never comes) rests as the still one does, the light up"
                   " and the line, never the page under it", took is not None and gone["display"] == "block"
                   and gone["opacity"] == "1" and "is-still" in gone["splash"] and "is-lit" in gone["splash"],
                   json.dumps(gone))
+            pg.goto(BASE + "/explore")          # the front page is the one that says more (section 2)
             title = pg.title()
             meta = pg.evaluate("""() => ({ og: [...document.querySelectorAll('meta[property^="og:"]')].map(m => [m.getAttribute('property'), m.content]),
                 desc: !!document.querySelector('meta[name="description"]'), robots: (document.querySelector('meta[name="robots"]') || {}).content,
@@ -761,7 +786,7 @@ with sync_playwright() as pw:
                   meta["role"] == "img" and meta["label"] == NAME and not meta["hidden"], json.dumps(meta))
             close_ctx(ctx, pg)
             ctx, pg = browser(b, "phone", js=False)
-            pg.goto(BASE + "/social/")
+            pg.goto(BASE + "/")
             st = pg.evaluate(STATE)
             check("with no script, the night and the line at once", st["display"] == "block"
                   and float(st["line"]) == 1 and "is-splash-playing" not in st["html"], json.dumps(st))

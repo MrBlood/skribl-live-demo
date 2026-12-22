@@ -36,7 +36,7 @@ with sync_playwright() as p:
     errors = []
     pg.on("pageerror", lambda e: errors.append(str(e)))
 
-    pg.goto(BASE + "/", wait_until="load"); pg.wait_for_timeout(700)
+    pg.goto(BASE + "/skribl-pad", wait_until="load"); pg.wait_for_timeout(700)
     pg.evaluate("() => localStorage.clear()")
     pg.reload(wait_until="load"); pg.wait_for_timeout(700)
 

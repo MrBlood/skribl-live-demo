@@ -375,7 +375,7 @@ def member(b, handle, name):
     """Somebody who joined through an invite (the first through the first
     invite code), signed in, in a browser of their own."""
     p = Person(b)
-    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    link = (BASE + "/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
     pg = p.pg
     pg.goto(link)
     pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
@@ -411,14 +411,14 @@ PAD = """async ([title, vis, seed]) => {
 def make_post(who, words, seed=0, payload=None):
     """A post as Home's composer sends one: its public id, or None."""
     c = who.client()
-    c.get("/social/")
-    st, j = c.post_json("/social/posts", {"words": words, "payload": payload or drawing(seed=seed)})
+    c.get("/")
+    st, j = c.post_json("/posts", {"words": words, "payload": payload or drawing(seed=seed)})
     return j.get("post") if st == 200 and isinstance(j, dict) else None
 
 
 def make_drawing(who, title, seed=0, vis="public"):
     """A drawing from the Pad (shown in the gallery when public): its skribl's public id, or None."""
-    who.pg.goto(BASE + "/social/")
+    who.pg.goto(BASE + "/")
     st, sid = who.pg.evaluate(PAD, [title, vis, seed])
     return sid if st == 201 else None
 
@@ -434,7 +434,7 @@ def give_face(who, seed):
 
 def page_of(on):
     kind, oid = on
-    return f"/social/{'p' if kind == 'p' else 'b'}/{oid}"
+    return f"/{'p' if kind == 'p' else 'b'}/{oid}"
 
 
 def like(who, on, liked=True, at=None, raw=None):
@@ -443,7 +443,7 @@ def like(who, on, liked=True, at=None, raw=None):
     c = who.client() if who is not None else Client()
     c.get(page_of(on))
     if not c.token:
-        c.get("/social/")      # a page they cannot open: the token from one they can
+        c.get("/")      # a page they cannot open: the token from one they can
     return c.post_json(page_of(on) + "/like", raw if raw is not None else {"liked": liked, "at_ms": at})
 
 
@@ -461,11 +461,11 @@ def likes_on(on):
 def say_on(who, post, words, answer_to=None):
     """A comment (or a reply) on a post as the box sends one: its public id, or None."""
     c = who.client()
-    c.get(f"/social/p/{post}")
+    c.get(f"/p/{post}")
     body = {"words": words}
     if answer_to:
         body["answer_to"] = answer_to
-    st, j = c.post_json(f"/social/p/{post}/comments", body)
+    st, j = c.post_json(f"/p/{post}/comments", body)
     return j.get("comment") if st == 200 and isinstance(j, dict) else None
 
 
@@ -473,10 +473,10 @@ def like_c(who, cid, liked=True, raw=None, token=None):
     """A like (or taking it back) on a comment or a reply, as its heart sends
     one (the comment thread, step 2): (status, answer)."""
     c = who.client() if who is not None else Client()
-    c.get(f"/social/c/{cid}")
+    c.get(f"/c/{cid}")
     if not c.token:
-        c.get("/social/")      # a page they cannot open: the token from one they can
-    return c.post_json(f"/social/c/{cid}/like", raw if raw is not None else {"liked": liked}, token=token)
+        c.get("/")      # a page they cannot open: the token from one they can
+    return c.post_json(f"/c/{cid}/like", raw if raw is not None else {"liked": liked}, token=token)
 
 
 def likes_on_c(cid):
@@ -487,8 +487,8 @@ def likes_on_c(cid):
 
 def block(who, handle):
     c = who.client()
-    c.get("/social/")
-    return c.post_json(f"/social/@{handle}/block", {})[0]
+    c.get("/")
+    return c.post_json(f"/@{handle}/block", {})[0]
 
 
 def skribl_of(post):
@@ -1082,7 +1082,7 @@ with app.app_context():
             rec.append((statement, params))
     event.listen(db.engine, "before_cursor_execute", keep)
     calls = {}
-    with app.test_request_context("/social/"):
+    with app.test_request_context("/"):
         from social.comments import On
         from social.activity import _likes
         for name, call in (("stats", lambda: L.stats(author, posts=[row.id, row.id + 1])),
@@ -1104,13 +1104,13 @@ with app.app_context():
         if "social_likes" in statement:
             seen.append(statement.split()[0])
     event.listen(db.engine, "before_cursor_execute", count)
-    page = app.test_client(use_cookies=False).get("/social/", headers={"Cookie": sys.argv[3], "X-Forwarded-For": "10.250.1.1"})
+    page = app.test_client(use_cookies=False).get("/", headers={"Cookie": sys.argv[3], "X-Forwarded-For": "10.250.1.1"})
     event.remove(db.engine, "before_cursor_execute", count)
     html = page.get_data(as_text=True)
     out["reads"] = seen
     out["cards"] = html.count('class="post-card"')
     out["marked"] = html.count("data-skribl-marks=")
-    out["kinds"] = sorted(set(re.findall(r'data-like="/social/([pb])/', html)))
+    out["kinds"] = sorted(set(re.findall(r'data-like="/([pb])/', html)))
     # Deleting, with the cascade off: a post with its likes; an account with
     # its likes and every like on what it owned.
     before = db.session.execute(sa.select(sa.func.count()).select_from(Like).where(Like.post_id == row.id)).scalar()
@@ -1146,14 +1146,14 @@ with sync_playwright() as p:
 
 
             ctx, pg = browser_as(b, ann)
-            go(pg, "/social/")
+            go(pg, "/")
             to_middle(pg, card(p1) + " .post-row")
             with_h = pg.evaluate(ROW, card(p1))
             to_middle(pg, card(p1d) + " .post-row")
             without = pg.evaluate(ROW, card(p1d))
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, bea)
-            go(pg, "/social/")
+            go(pg, "/")
             to_middle(pg, card(p1) + " .post-row")
             rw = pg.evaluate(ROW, card(p1))
             h = pg.evaluate(HEART, card(p1) + " .lk-heart")
@@ -1174,7 +1174,7 @@ with sync_playwright() as p:
                   with_h and without and with_h["h"] == without["h"] == 44
                   and without["kids"] == [k for k in CARD_ROW if k not in ("heart", "repost", "pen")] and with_h["kids"] == CARD_ROW,
                   f"with {with_h and (with_h['kids'], with_h['h'])}; without {without and (without['kids'], without['h'])}")
-            go(pg, f"/social/p/{p1}")
+            go(pg, f"/p/{p1}")
             to_middle(pg, ".post-page > .post-row")
             m = pg.evaluate(META)
             rp = pg.evaluate(ROW, ".post-page")
@@ -1184,18 +1184,18 @@ with sync_playwright() as p:
                   placed(rp, PAGE_ROW) and m and not m["heart"] and abs(m["h"] - m["lh"]) < 0.6 and hp
                   and hp["pressed"] == "false" and hp["label"] == "Like" and hp["n"] is None,
                   told(rp) + f"; meta {m and (m['h'], m['lh'], m['heart'])}")
-            go(pg, f"/social/b/{d1}")
+            go(pg, f"/b/{d1}")
             to_middle(pg, ".post-page > .post-row")
             rd_ = pg.evaluate(ROW, ".post-page")
             hd = pg.evaluate(HEART, PAGE_HEART)
-            check("on a drawing's own page (/social/b/<id>) the same row, the heart in the same place, to its own like",
-                  placed(rd_, DRAWING_ROW) and hd and hd["like"] == f"/social/b/{d1}/like" and hd["label"] == "Like",
+            check("on a drawing's own page (/b/<id>) the same row, the heart in the same place, to its own like",
+                  placed(rd_, DRAWING_ROW) and hd and hd["like"] == f"/b/{d1}/like" and hd["label"] == "Like",
                   told(rd_) + f"; like {hd and hd['like']}")
             st1, _ = like(cyd, ("p", p1))
-            go(pg, "/social/")
+            go(pg, "/")
             one = pg.evaluate(HEART, card(p1) + " .lk-heart")
             like(dov, ("p", p1))
-            go(pg, "/social/")
+            go(pg, "/")
             two = pg.evaluate(HEART, card(p1) + " .lk-heart")
             check("the count is everyone's: once somebody else likes it a viewer sees 1 beside a heart still empty for"
                   " them ('Like, 1 like'), then 2 ('Like, 2 likes')",
@@ -1214,7 +1214,7 @@ with sync_playwright() as p:
             p2 = make_post(cal, "Section 2, Cal's")
             p2b = make_post(cal, "Section 2, Cal's second")
             ctx, pg = browser_as(b, dee, init=FETCHES)
-            go(pg, f"/social/p/{p2}")
+            go(pg, f"/p/{p2}")
             sel = PAGE_HEART
             tap_heart(pg, sel)
             h = pg.evaluate(HEART, sel)
@@ -1224,7 +1224,7 @@ with sync_playwright() as p:
                   h and h["pressed"] == "true" and h["liked"] and h["label"] == "Liked, 1 like" and h["n"] == "1"
                   and [k[0] for k in kept] == ["dee"],
                   f"{h and (h['pressed'], h['label'], h['n'])}; kept {kept}")
-            go(pg, f"/social/p/{p2}")
+            go(pg, f"/p/{p2}")
             h2 = pg.evaluate(HEART, sel)
             check("it is still liked when the page comes again: the site's word, not the page's",
                   h2 and h2["pressed"] == "true" and h2["n"] == "1" and h2["fill"] == 1 and h2["ink"] == 1,
@@ -1244,7 +1244,7 @@ with sync_playwright() as p:
                   and len(likes_on(("p", p2))) == 1,
                   f"{sa1} {sa2} {j2}; kept {likes_on(('p', p2))}")
             like(dee, ("p", p2), liked=False)
-            go(pg, f"/social/p/{p2}")
+            go(pg, f"/p/{p2}")
             pg.evaluate("() => { window.__lk.max = 0; window.__lk.sent = []; }")
             pg.evaluate("(s) => { const h = document.querySelector(s); h.click(); h.click(); h.click(); }", sel)
             pg.wait_for_timeout(1500)
@@ -1267,7 +1267,7 @@ with sync_playwright() as p:
                   f" two: {two and two['pressed']} kept {len(kept2)} out at once {lk2['max']} sent {lk2['sent']}")
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, cal)
-            go(pg, f"/social/p/{p2}")
+            go(pg, f"/p/{p2}")
             tap_heart(pg, sel)
             mine = pg.evaluate(HEART, sel)
             check("you may like your own: its maker's tap likes it",
@@ -1275,10 +1275,10 @@ with sync_playwright() as p:
                   f"{mine and mine['pressed']}; kept {likes_on(('p', p2))}")
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, dee)
-            go(pg, "/social/")
+            go(pg, "/")
             pg.locator(card(p2b) + " .lk-heart").scroll_into_view_if_needed()
             tap_heart(pg, card(p2b) + " .lk-heart")
-            go(pg, f"/social/p/{p2b}")
+            go(pg, f"/p/{p2b}")
             there = pg.evaluate(HEART, sel)
             check("liked on Home's card, it is liked on its own page too",
                   there and there["pressed"] == "true" and there["n"] == "1",
@@ -1302,17 +1302,17 @@ with sync_playwright() as p:
             # A post whose drawing is in the gallery too: still its post's, and liked there.
             p3g = make_post(eli, "Section 3, Eli's, in the gallery", payload=dict(drawing(seed=32), visibility="public"))
             anon = Client()
-            anon.get(f"/social/p/{p3}")
-            sa_, ja = anon.post_json(f"/social/p/{p3}/like", {"liked": True})
+            anon.get(f"/p/{p3}")
+            sa_, ja = anon.post_json(f"/p/{p3}/like", {"liked": True})
             check("signed out, a like is refused (401, signed_out), and nothing is kept",
                   sa_ == 401 and isinstance(ja, dict) and ja.get("error") == "signed_out" and likes_on(("p", p3)) == [],
                   f"{sa_} {ja}")
             c = fay.client()
-            c.get(f"/social/p/{p3}")
-            s1, j1 = c.post_json(f"/social/p/{p3}/like", {"liked": True}, token="")
+            c.get(f"/p/{p3}")
+            s1, j1 = c.post_json(f"/p/{p3}/like", {"liked": True}, token="")
             c2 = Client(cookies=fay.ctx.cookies(BASE), xff=fay.xff, origin="https://elsewhere.example")
-            c2.get(f"/social/p/{p3}")
-            s2, j2 = c2.post_json(f"/social/p/{p3}/like", {"liked": True})
+            c2.get(f"/p/{p3}")
+            s2, j2 = c2.post_json(f"/p/{p3}/like", {"liked": True})
             check("without the page's token, or from another site, a like is refused as stale (403), nothing kept",
                   s1 == 403 and s2 == 403 and isinstance(j1, dict) and j1.get("error") == "stale"
                   and isinstance(j2, dict) and j2.get("error") == "stale" and likes_on(("p", p3)) == [],
@@ -1335,10 +1335,10 @@ with sync_playwright() as p:
             s6, _ = like(fay, ("p", p3d))
             s7, _ = like(eli, ("p", p3d))
             ctx, pg = browser_as(b, eli)
-            go(pg, "/social/")
+            go(pg, "/")
             down_card = pg.evaluate(HEART, card(p3d) + " .lk-heart")
             down_shown = pg.evaluate("(s) => !!document.querySelector(s)", card(p3d))
-            go(pg, f"/social/p/{p3d}")
+            go(pg, f"/p/{p3d}")
             down_page = pg.evaluate("() => !!document.querySelector('.lk-heart, [data-like-by]')")
             close_ctx(ctx, pg)
             check("a post taken down takes no likes from anybody, its maker included (404), and shows its maker no"
@@ -1359,15 +1359,15 @@ with sync_playwright() as p:
             check("a like that is not a yes or a no is refused (400), nothing kept",
                   s10 == 400 and s11 == 400 and likes_on(("p", p3)) == [], f"{s10} {j10}; {s11} {j11}")
             c = lim.client()
-            c.get(f"/social/p/{p3}")
-            codes = [c.post_json(f"/social/p/{p3}/like", {"liked": i % 2 == 0})[0] for i in range(120)]
-            s12, j12 = c.post_json(f"/social/p/{p3}/like", {"liked": True})
+            c.get(f"/p/{p3}")
+            codes = [c.post_json(f"/p/{p3}/like", {"liked": i % 2 == 0})[0] for i in range(120)]
+            s12, j12 = c.post_json(f"/p/{p3}/like", {"liked": True})
             check("likes are limited a person: 120 an hour, likes and taking back alike, then 429 (limited), nothing kept",
                   codes.count(200) == 120 and s12 == 429 and isinstance(j12, dict) and j12.get("error") == "limited"
                   and all(k[0] != "lim" for k in likes_on(("p", p3))),
                   f"{codes.count(200)} answered 200, then {s12} {j12}")
             ctx, pg = browser_as(b, fay)
-            go(pg, f"/social/p/{p3}")
+            go(pg, f"/p/{p3}")
             block(eli, "fay")
             sel = PAGE_HEART
             tap_heart(pg, sel, after=700)
@@ -1387,7 +1387,7 @@ with sync_playwright() as p:
             stuck = {}
             for ms in (60, 110, 160):
                 ctx, pg = browser_as(b, lim)
-                go(pg, f"/social/p/{p3}")
+                go(pg, f"/p/{p3}")
 
                 def holding(wait):
                     def held(route):
@@ -1419,9 +1419,9 @@ with sync_playwright() as p:
 
             def n_for(who):
                 ctx, pg = browser_as(b, who)
-                go(pg, "/social/")
+                go(pg, "/")
                 h1 = pg.evaluate(HEART, card(p4) + " .lk-heart")
-                go(pg, f"/social/p/{p4}")
+                go(pg, f"/p/{p4}")
                 h2 = pg.evaluate(HEART, PAGE_HEART)
                 by = pg.evaluate(BY)
                 close_ctx(ctx, pg)
@@ -1438,7 +1438,7 @@ with sync_playwright() as p:
                   seen_nia2[:2] == ("1", "1"), f"nia {seen_nia2}")
             db_write("update social_people set taken_down_at = datetime('now') where handle_key = 'lee'")
             seen_oli2 = n_for(oli)
-            anon_n = re.search(r'class="lk-n">(\d+)<', Client().get(f"/social/p/{p4}")[1])
+            anon_n = re.search(r'class="lk-n">(\d+)<', Client().get(f"/p/{p4}")[1])
             check("a like by somebody taken down counts for nobody, signed out included",
                   seen_oli2[:2] == ("2", "2") and anon_n and anon_n.group(1) == "2",
                   f"oli {seen_oli2}; signed out {anon_n and anon_n.group(1)}")
@@ -1462,7 +1462,7 @@ with sync_playwright() as p:
             p5b = make_post(pat, "Section 5, Pat's second", payload=long_)
             sel = PAGE_HEART
             ctx, pg = browser_as(b, quin)
-            go(pg, f"/social/p/{p5}", wait=0)
+            go(pg, f"/p/{p5}", wait=0)
             pg.wait_for_function("() => { const art = document.querySelector('.post-page > .post-art');"
                                  " const p = art && window.SkriblInline && SkriblInline.mount(art)[0];"
                                  " return !!p && p.playhead().playing && p.playhead().ms > 600; }", timeout=15000)
@@ -1478,7 +1478,7 @@ with sync_playwright() as p:
                   f"before {before}, kept {at}, after {after}")
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, rui)
-            go(pg, f"/social/p/{p5b}", wait=0)
+            go(pg, f"/p/{p5b}", wait=0)
             pg.wait_for_function("() => { const art = document.querySelector('.post-page > .post-art');"
                                  " const p = art && window.SkriblInline && SkriblInline.mount(art)[0];"
                                  " return !!p && p.state().loaded; }", timeout=15000)
@@ -1498,11 +1498,11 @@ with sync_playwright() as p:
                   f"before {before4} ({round(wall)} ms watched), kept {at4}, after {after4}")
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, sid_)
-            go(pg, "/social/")
+            go(pg, "/")
             pg.locator(card(p5) + " .lk-heart").scroll_into_view_if_needed()
             tap_heart(pg, card(p5) + " .lk-heart")
             still_at = [k for k in likes_on(("p", p5)) if k[0] == "sid"]
-            go(pg, f"/social/p/{p5b}", wait=0)
+            go(pg, f"/p/{p5b}", wait=0)
             pg.wait_for_function("() => { const art = document.querySelector('.post-page > .post-art');"
                                  " const p = art && window.SkriblInline && SkriblInline.mount(art)[0];"
                                  " return !!p && p.playhead().playing && p.playhead().ms > 300; }", timeout=15000)
@@ -1552,7 +1552,7 @@ with sync_playwright() as p:
                 return pg.evaluate("() => window.__hf")
 
             ctx, pg = browser_as(b, sam)
-            go(pg, f"/social/p/{p6}")
+            go(pg, f"/p/{p6}")
             fs = frames(pg)
             offs = [f["off"] for f in fs]
             steps = [abs(q - p) for p, q in zip(offs, offs[1:])]
@@ -1580,7 +1580,7 @@ with sync_playwright() as p:
                   f" gone in {gone_at and start_at is not None and gone_at - start_at} ms")
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, sam, reduced=True)
-            go(pg, f"/social/p/{p6r}")
+            go(pg, f"/p/{p6r}")
             fs = frames(pg)
             shown = [f for f in fs if f["ink"] > 0.03]
             check("under Reduce Motion nothing draws: the blush line is whole from its first frame and fades in where it"
@@ -1590,7 +1590,7 @@ with sync_playwright() as p:
                   f"fading in on {faded([f['ink'] for f in fs])} frames; dash {shown and shown[0]['dash']} off {shown and shown[0]['off']}")
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, sam)
-            go(pg, f"/social/p/{p6z}")
+            go(pg, f"/p/{p6z}")
             fs = frames(pg)
             g = glide_of([f["sw"] for f in fs])
             ns = [f["n"] for f in fs if f["n"] is not None]
@@ -1610,7 +1610,7 @@ with sync_playwright() as p:
                   f" fade from frame {first_fade}, room from {first_move}; the heart moved {spread(fs + fs2, 'x')}")
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, tam, reduced=True)
-            go(pg, f"/social/p/{p6z}")
+            go(pg, f"/p/{p6z}")
             fs = frames(pg)
             ns = [f["n"] for f in fs if f["n"] is not None]
             gr = glide_of([f["sw"] for f in fs])
@@ -1631,7 +1631,7 @@ with sync_playwright() as p:
             d7 = make_drawing(tia, "Section 7, Tia's drawing", seed=71)
             like(vee, ("p", p7))
             ctx, pg = browser_as(b, None)
-            go(pg, f"/social/p/{p7}")
+            go(pg, f"/p/{p7}")
             sel = PAGE_HEART
             h = pg.evaluate(HEART, sel)
             check("signed out, the heart is there with its count, not pressed, and it asks for a sheet",
@@ -1654,22 +1654,22 @@ with sync_playwright() as p:
             check("Not now puts it away and gives the heart its focus back; nothing is liked",
                   o2 and not o2["open"] and back and len(likes_on(("p", p7))) == 1, f"open {o2 and o2['open']}, focus on the heart {back}")
             check("Sign in goes to signing in, with this page to come back to",
-                  o and o["href"] == f"/social/signin?next=/social/p/{p7}", f"{o and o['href']}")
-            go(pg, f"/social/b/{d7}")
+                  o and o["href"] == f"/signin?next=/p/{p7}", f"{o and o['href']}")
+            go(pg, f"/b/{d7}")
             pg.locator(sel).tap()
             pg.wait_for_timeout(600)
             od = pg.evaluate(OUT)
             close_ctx(ctx, pg)
             check("on a drawing's own page too, naming its maker, and coming back to it",
                   od and od["open"] and od["lede"] == "Sign in, and a tap on the heart lets Tia know you like it."
-                  and od["href"] == f"/social/signin?next=/social/b/{d7}", json.dumps(od))
+                  and od["href"] == f"/signin?next=/b/{d7}", json.dumps(od))
             # Uma, signed out in her own browser (her passkey is in it), taps the
             # heart, then Sign in, then her passkey.
             upg = uma.pg
-            upg.goto(BASE + "/social/you")
+            upg.goto(BASE + "/you")
             with upg.expect_navigation(timeout=15000):
-                upg.click("form[action$='/social/signout'] button", timeout=5000)
-            go(upg, f"/social/p/{p7}")
+                upg.click("form[action$='/signout'] button", timeout=5000)
+            go(upg, f"/p/{p7}")
             upg.locator(sel).tap()
             upg.wait_for_timeout(600)
             tap_to(upg, upg.locator("#likeOutSheet .post-sheet-acts a"))
@@ -1684,7 +1684,7 @@ with sync_playwright() as p:
             hu = upg.evaluate(HEART, sel)
             check("signed in from there, they land on the same page, and the heart waits: not pressed, nothing liked for"
                   " them",
-                  landed == f"/social/p/{p7}" and hu and hu["pressed"] == "false" and hu["like"]
+                  landed == f"/p/{p7}" and hu and hu["pressed"] == "false" and hu["like"]
                   and all(k[0] != "uma" for k in likes_on(("p", p7))),
                   f"landed {landed}; heart {hu and (hu['pressed'], hu['like'])}; kept {likes_on(('p', p7))}")
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
@@ -1707,7 +1707,7 @@ with sync_playwright() as p:
                 db_write("update social_likes set created_at = datetime('now', ?) where person_id ="
                          " (select id from social_people where handle_key = ?)",
                          (f"-{10 - len(said)} minutes", who.handle))
-                go(pg, f"/social/p/{p8}")
+                go(pg, f"/p/{p8}")
                 by = pg.evaluate(BY)
                 said.append(by and by["words"])
             check("its maker sees 'Liked by…' under the time-and-plays line, newest first: 'Liked by Wes', 'Liked by Xia"
@@ -1737,10 +1737,10 @@ with sync_playwright() as p:
                   and sh["note"] == "Only you can see who liked it.",
                   json.dumps(sh)[:600])
             tap_to(pg, pg.locator("#likeSheet .lk-row").first)
-            check("a row opens their page", urllib.parse.urlparse(pg.url).path == "/social/@abe", pg.url)
+            check("a row opens their page", urllib.parse.urlparse(pg.url).path == "/@abe", pg.url)
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, likers[0])
-            go(pg, f"/social/p/{p8}")
+            go(pg, f"/p/{p8}")
             html = pg.content()
             other = pg.evaluate("() => ({ by: !!document.querySelector('[data-like-by]'), sheet: !!document.getElementById('likeSheet') })")
             close_ctx(ctx, pg)
@@ -1749,7 +1749,7 @@ with sync_playwright() as p:
                   " the others' names or handles anywhere in the page",
                   not other["by"] and not other["sheet"] and not names, f"{other}; names in the page {names}")
             ctx, pg = browser_as(b, vic)
-            go(pg, f"/social/p/{p8}")
+            go(pg, f"/p/{p8}")
             sel = PAGE_HEART
             tap_heart(pg, sel)
             by1 = pg.evaluate(BY)
@@ -1768,7 +1768,7 @@ with sync_playwright() as p:
                   and by1["faces"] == [f"/s/{faces[h]}/poster" for h in ("abe", "zed", "yan")] and rows1[:1] == ["@vic"]
                   and by2 and by2["words"] == "Liked by Abe, Zed and 3 others" and "@vic" not in rows2,
                   f"{by1 and by1['words']} {by1 and by1['faces']} {rows1[:2]}; {by2 and by2['words']} {rows2[:2]}")
-            go(pg, f"/social/p/{p8z}")
+            go(pg, f"/p/{p8z}")
             none_yet = pg.evaluate(BY)
             pg.locator(sel).scroll_into_view_if_needed()
             pg.evaluate(BSAMPLE, 900)
@@ -1777,7 +1777,7 @@ with sync_playwright() as p:
             alone = pg.evaluate(BY)
             still_ = glide_of([f["acts"] for f in bf if f["acts"] is not None])
             liked_ = pg.evaluate("(s) => document.querySelector(s).getAttribute('aria-pressed')", sel)
-            go(pg, f"/social/p/{p8z}")
+            go(pg, f"/p/{p8z}")
             alone_later = pg.evaluate(BY)
             check("when its maker is the only one who liked it there is no line at all, before and after a reload, and"
                   " their like moves nothing under it: the filled heart says it",
@@ -1827,19 +1827,19 @@ with sync_playwright() as p:
             p9b = make_post(nell, "Section 9, Nell's second")
             d9 = make_drawing(nell, "Section 9, Nell's drawing", seed=94)
             ctx, pg = browser_as(b, nell)
-            go(pg, "/social/activity")       # nothing yet: seen from now
+            go(pg, "/activity")       # nothing yet: seen from now
             like(otto, ("p", p9a))
-            go(pg, "/social/")
+            go(pg, "/")
             bell = pg.evaluate(DOT, "a.top-bell")
             close_ctx(ctx, pg)
             dctx, dpg = browser_as(b, nell, screen="desk")
-            go(dpg, "/social/")
+            go(dpg, "/")
             rail = dpg.evaluate(DOT, "nav.nav a.tab-activity")
             close_ctx(dctx, dpg)
             check("a like never lights the bell's dot: with only a like new, no dot on a phone's bell nor a desk's rail",
                   bell is False and rail is False, f"bell {bell}, rail {rail}")
             ctx, pg = browser_as(b, nell)
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             secs = pg.evaluate(ROWS)
             new = next((s["rows"] for s in secs if s["sec"] == "New"), [])
             r0 = new[0] if new else {}
@@ -1851,15 +1851,15 @@ with sync_playwright() as p:
                   and r0["badge"]["fill"] == BLUSH and r0["badge"]["inkOp"] == 1 and r0["badge"]["fillOp"] == 1
                   and f"/s/{skribl_of(p9a)}/poster" in (r0.get("pic") or "") and r0.get("peek") is None,
                   json.dumps(r0)[:400])
-            check("the row opens the post at 'Liked by…' (#liked)", r0.get("href") == f"/social/p/{p9a}#liked", r0.get("href"))
+            check("the row opens the post at 'Liked by…' (#liked)", r0.get("href") == f"/p/{p9a}#liked", r0.get("href"))
             like(piet, ("p", p9a))
             like(rosa, ("p", p9a))
             like(sven, ("p", p9b))
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             secs = pg.evaluate(ROWS)
             new = next((s["rows"] for s in secs if s["sec"] == "New"), [])
             earlier = next((s["rows"] for s in secs if s["sec"] == "Earlier"), [])
-            ra = next((r for r in new if r["href"].startswith(f"/social/p/{p9a}")), {})
+            ra = next((r for r in new if r["href"].startswith(f"/p/{p9a}")), {})
             check("several since you last looked on one post are one row, the newest face in front ('Rosa and Piet liked"
                   " your post'); another post its own row; what came before under Earlier",
                   ra.get("say") == "Rosa and Piet liked your post" and ra.get("front") == f"/s/{fr}/poster"
@@ -1868,35 +1868,35 @@ with sync_playwright() as p:
                   and [r["say"] for r in earlier] == ["Otto liked your post"],
                   f"new {[r['say'] for r in new]} front {ra.get('front')}; earlier {[r['say'] for r in earlier]}")
             like(nell, ("p", p9a))
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             secs = pg.evaluate(ROWS)
             new = next((s["rows"] for s in secs if s["sec"] == "New"), [])
             earlier = next((s["rows"] for s in secs if s["sec"] == "Earlier"), [])
             check("a like says no words, so Earlier keeps likes one row a post too ('Rosa and 2 others liked your post');"
                   " and you never see yourself, your own like on your own post in no row and no count",
-                  [r["say"] for r in earlier if r["href"].startswith(f"/social/p/{p9a}#liked")] == ["Rosa and 2 others liked your post"]
-                  and not any("Nell" in r["say"] for r in new + earlier) and not any(r["href"].startswith(f"/social/p/{p9a}#liked") for r in new),
+                  [r["say"] for r in earlier if r["href"].startswith(f"/p/{p9a}#liked")] == ["Rosa and 2 others liked your post"]
+                  and not any("Nell" in r["say"] for r in new + earlier) and not any(r["href"].startswith(f"/p/{p9a}#liked") for r in new),
                   f"new {[r['say'] for r in new]}; earlier {[r['say'] for r in earlier]}")
             block(nell, "sven")
             like(otto, ("s", d9))
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             secs = pg.evaluate(ROWS)
             every = [r for s in secs for r in s["rows"]]
-            dr = next((r for r in every if r["href"].startswith(f"/social/b/{d9}")), {})
+            dr = next((r for r in every if r["href"].startswith(f"/b/{d9}")), {})
             check("somebody hidden from you is in no row: blocked, Sven's like is gone from the list",
                   not any("Sven" in r["say"] for r in every), json.dumps([r["say"] for r in every]))
             check("a like on a drawing shown outside a post is a row too, opening its own page at 'Liked by…'",
-                  dr.get("say") == "Otto liked your post" and dr.get("href") == f"/social/b/{d9}#liked"
+                  dr.get("say") == "Otto liked your post" and dr.get("href") == f"/b/{d9}#liked"
                   and f"/s/{d9}/poster" in (dr.get("pic") or ""), json.dumps(dr)[:300])
             c = piet.client()
-            c.get(f"/social/p/{p9b}")
-            c.post_json(f"/social/p/{p9b}/comments", {"words": "Section 9, Piet says something"})
-            go(pg, "/social/")
+            c.get(f"/p/{p9b}")
+            c.post_json(f"/p/{p9b}/comments", {"words": "Section 9, Piet says something"})
+            go(pg, "/")
             lit = pg.evaluate(DOT, "a.top-bell")
             close_ctx(ctx, pg)
             check("comments still light the dot: something said is new", lit is True, f"bell {lit}")
             ctx, pg = browser_as(b, nell, init=LANDING)
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             row = pg.locator("a.act-row", has_text="liked your post").first
             href = row.get_attribute("href")
             tap_to(pg, row)
@@ -1921,7 +1921,7 @@ with sync_playwright() as p:
                   f"{href}; landed {len(landed)} frames, tint {landed and landed[0]['bg']}, fading {faded(ops)},"
                   f" last {ops and ops[-1]}; at {tops and tops[-1]} of {vh}, moved {spread([{'t': t} for t in tops], 't')}")
             ctx, pg = browser_as(b, nell, reduced=True, init=LANDING)
-            go(pg, f"/social/p/{p9a}#liked", wait=300)
+            go(pg, f"/p/{p9a}#liked", wait=300)
             pg.wait_for_function("() => window.__lfDone === true", timeout=20000)
             lf = pg.evaluate("() => window.__lf")
             close_ctx(ctx, pg)
@@ -1940,8 +1940,8 @@ with sync_playwright() as p:
             like(nell, ("p", p9c))
             like(otto, ("p", p9c))
             ctx, pg = browser_as(b, nell)
-            go(pg, "/social/activity")
-            row = pg.locator(f'a.act-row[href="/social/p/{p9c}#liked"]').first
+            go(pg, "/activity")
+            row = pg.locator(f'a.act-row[href="/p/{p9c}#liked"]').first
             like(otto, ("p", p9c), liked=False)
             tap_to(pg, row)
             try:
@@ -1965,17 +1965,17 @@ with sync_playwright() as p:
             check("with no line to land on (its maker the only one who liked it, the other like gone since Activity was"
                   " read), a like row lands on the post's heart: the page's #liked, in view (painted where it stands, on"
                   " the screen and above the answer bar at its foot), the filled heart saying it",
-                  hl["at"] == f"/social/p/{p9c}#liked" and hl["heart"] and not hl["line"] and hl["pressed"] == "true"
+                  hl["at"] == f"/p/{p9c}#liked" and hl["heart"] and not hl["line"] and hl["pressed"] == "true"
                   and hl["painted"] and hl["top"] is not None and 0 <= hl["top"] and hl["bar"] is not None
                   and hl["bottom"] <= hl["bar"] <= hl["vh"],
                   json.dumps(hl))
             ctx, pg = browser_as(b, nell, screen="desk")
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             sub = pg.evaluate("() => document.querySelector('.act-head .page-sub').textContent")
             close_ctx(ctx, pg)
             fresh = someone(b, "wren", "Wren Ash")
             ctx, pg = browser_as(b, fresh)
-            go(pg, "/social/activity")
+            go(pg, "/activity")
             empty = pg.evaluate("() => (document.querySelector('.act-empty-words') || {}).textContent")
             close_ctx(ctx, pg)
             # Since follows (the follow mock, Nov 13) the same lines say follows too,
@@ -2002,10 +2002,10 @@ with sync_playwright() as p:
             like(ora, ("p", p10))
             like(pip, ("s", d10))
             c = ora.client()
-            c.get(f"/social/p/{p10}")
-            sd, _ = c.post_json(f"/social/p/{p10}/delete", {})
-            c.get(f"/social/b/{d10}")
-            sdd, _ = c.post_json(f"/social/b/{d10}/delete", {})
+            c.get(f"/p/{p10}")
+            sd, _ = c.post_json(f"/p/{p10}/delete", {})
+            c.get(f"/b/{d10}")
+            sdd, _ = c.post_json(f"/b/{d10}/delete", {})
             check("a post deleted through its ⋯ goes with its likes, and a drawing deleted from its own page with its"
                   " likes (a drawing's likes have no cascade under them: only the code takes them)",
                   sd == 200 and sdd == 200 and db("select count(*) from social_likes l join social_people p on"
@@ -2018,8 +2018,8 @@ with sync_playwright() as p:
             like(qua, ("p", p10b))
             like(rex, ("p", p10c))
             c = qua.client()
-            c.get("/social/you/delete")
-            st, _ = c.post_form("/social/you/delete", {"confirm": "qua"})
+            c.get("/you/delete")
+            st, _ = c.post_form("/you/delete", {"confirm": "qua"})
             left = db("select count(*) from social_likes l where l.person_id not in (select id from social_people)"
                       " or l.owner_id not in (select id from social_people)")
             check("an account deleted goes with its likes and every like on what it made",
@@ -2242,7 +2242,7 @@ with sync_playwright() as p:
                     tag = f"{screen}/{scheme}"
                     got = []
                     ctx, pg = browser_as(b, una, screen=screen, scheme=scheme)
-                    go(pg, "/social/")
+                    go(pg, "/")
                     pg.locator(card(p12b)).scroll_into_view_if_needed()
                     pg.wait_for_timeout(200)
                     got.append(("Home", pg.evaluate(READ)))
@@ -2252,7 +2252,7 @@ with sync_playwright() as p:
                     # after it, so its scroll moves nothing it reads.
                     to_middle(pg, card(p12b) + " .post-row")
                     sits.append((tag, "Home's card", pg.evaluate(ROW, card(p12b)), CARD_ROW))
-                    go(pg, f"/social/p/{p12}#liked", wait=200)
+                    go(pg, f"/p/{p12}#liked", wait=200)
                     tints.append((tag, pg.evaluate(LK_TINT)))
                     pg.wait_for_timeout(3000)
                     got.append(("a post's page", pg.evaluate(READ)))
@@ -2263,12 +2263,12 @@ with sync_playwright() as p:
                     pg.wait_for_timeout(700)
                     got.append(("the sheet of who", pg.evaluate(READ, "#likeSheet")))
                     marks += [(tag, "sheet", m) for m in pg.evaluate(MARKS) if m["what"] == "sheet dot"]
-                    go(pg, "/social/activity")
+                    go(pg, "/activity")
                     got.append(("Activity", pg.evaluate(READ)))
                     marks += [(tag, "Activity", m) for m in pg.evaluate(MARKS)]
                     close_ctx(ctx, pg)
                     ctx, pg = browser_as(b, None, screen=screen, scheme=scheme)
-                    go(pg, f"/social/p/{p12}")
+                    go(pg, f"/p/{p12}")
                     pg.locator(PAGE_HEART).click()
                     pg.wait_for_timeout(700)
                     got.append(("the signed-out sheet", pg.evaluate(READ, "#likeOutSheet")))
@@ -2342,7 +2342,7 @@ with sync_playwright() as p:
                 for scheme in ("light", "dark"):
                     tag = f"{screen}/{scheme}"
                     ctx, pg = browser_as(b, sky, screen=screen, scheme=scheme)
-                    go(pg, f"/social/p/{p14}", wait=0)
+                    go(pg, f"/p/{p14}", wait=0)
                     pg.wait_for_function(PLAYER_LOADED, timeout=15000)
                     pg.evaluate("() => SkriblInline.mount(document.querySelector('.post-page > .post-art'))[0].pause()")
                     pg.locator(".post-page > .post-art .skribl-inline-line").scroll_into_view_if_needed()
@@ -2354,7 +2354,7 @@ with sync_playwright() as p:
                         pg.wait_for_timeout(60)
                         heads.append(pg.evaluate(DOTS, ".post-page > .post-art")["head"])
                     page_px = dot_pixels(pg, ".post-page > .post-art")
-                    go(pg, "/social/")
+                    go(pg, "/")
                     # On a card the line waits until the drawing is played
                     # (the calm card, Nov 13): played and paused, it is open.
                     pg.locator(card(p14) + " .skribl-inline").scroll_into_view_if_needed()
@@ -2404,12 +2404,12 @@ with sync_playwright() as p:
                   json.dumps({"card": [d["x"] for d in cw["dots"]], "w": cw["w"], "marks": cw["marks"]}))
             sent = json.loads(ph["page"]["marks"] or "[]")
             ctx, pg = browser_as(b, ted)
-            go(pg, f"/social/p/{p14}")
+            go(pg, f"/p/{p14}")
             ted_sees = pg.evaluate(DOTS, ".post-page > .post-art")
             ted_n = pg.evaluate(HEART, PAGE_HEART)
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, sky)
-            go(pg, f"/social/p/{p14}")
+            go(pg, f"/p/{p14}")
             sky_n = pg.evaluate(HEART, PAGE_HEART)
             close_ctx(ctx, pg)
             check("a like with no moment has no dot, and nobody hidden from the viewer has one, as they have no count:"
@@ -2429,9 +2429,9 @@ with sync_playwright() as p:
                   and not any(h in (ph["page"]["marks"] or "") for h in ("fen", "gil", "hux", "Fen", "Gil")),
                   ph["page"]["marks"])
             ctx, pg = browser_as(b, mae)
-            go(pg, "/social/")
+            go(pg, "/")
             down_card = pg.evaluate(DOTS, card(p14d))
-            go(pg, f"/social/p/{p14d}")
+            go(pg, f"/p/{p14d}")
             down_page = pg.evaluate(DOTS, ".post-page > .post-art")
             close_ctx(ctx, pg)
             check("nothing taken down has dots: its maker's own card and page send no moments and show none",
@@ -2443,7 +2443,7 @@ with sync_playwright() as p:
             # still (no dot).
             ugo = someone(b, "ugo", "Ugo Vane")
             ctx, pg = browser_as(b, ugo)
-            go(pg, f"/social/p/{p14}", wait=0)
+            go(pg, f"/p/{p14}", wait=0)
             pg.wait_for_function(PLAYER_LOADED, timeout=15000)
             pg.evaluate("() => { const p = SkriblInline.mount(document.querySelector('.post-page > .post-art'))[0];"
                         " p.pause(); p.seek(6000); p.play(); }")
@@ -2473,7 +2473,7 @@ with sync_playwright() as p:
             # A DOT TAKES NO TAP: a finger where one is painted lands on the
             # scrubber under it, which shows the drawing there.
             ctx, pg = browser_as(b, sky)
-            go(pg, f"/social/p/{p14}", wait=0)
+            go(pg, f"/p/{p14}", wait=0)
             pg.wait_for_function(PLAYER_LOADED, timeout=15000)
             pg.evaluate("() => SkriblInline.mount(document.querySelector('.post-page > .post-art'))[0].pause()")
             pg.locator(".post-page > .post-art .skribl-inline-line").scroll_into_view_if_needed()
@@ -2492,7 +2492,7 @@ with sync_playwright() as p:
             pg.wait_for_timeout(400)
             without = pg.evaluate(LINE_BOXES, ".post-page > .post-art")
             gone = pg.evaluate(DOTS, ".post-page > .post-art")
-            go(pg, f"/social/p/{p14n}", wait=0)
+            go(pg, f"/p/{p14n}", wait=0)
             pg.wait_for_function(PLAYER_LOADED, timeout=15000)
             pg.evaluate("() => SkriblInline.mount(document.querySelector('.post-page > .post-art'))[0].pause()")
             pg.locator(".post-page > .post-art .skribl-inline-line").scroll_into_view_if_needed()
@@ -2533,7 +2533,7 @@ with sync_playwright() as p:
             glides, colours, stays = {}, {}, {}
             for scheme in ("light", "dark"):
                 ctx, pg = browser_as(b, wim, scheme=scheme)
-                go(pg, f"/social/p/{p15}", wait=0)
+                go(pg, f"/p/{p15}", wait=0)
                 pg.wait_for_function(PLAYER_LOADED, timeout=15000)
                 pg.evaluate("() => SkriblInline.mount(document.querySelector('.post-page > .post-art'))[0].pause()")
                 pg.locator(sel + " .skribl-inline-line").scroll_into_view_if_needed()
@@ -2569,7 +2569,7 @@ with sync_playwright() as p:
                       and c["on the page"] >= 3 for c in colours.values()), json.dumps(colours))
             # ONE HEART FROM A REDDER DOT; and under Reduce Motion, a glow.
             ctx, pg = browser_as(b, wim)
-            go(pg, f"/social/p/{p15}", wait=0)
+            go(pg, f"/p/{p15}", wait=0)
             pg.wait_for_function(PLAYER_LOADED, timeout=15000)
             pg.evaluate("() => SkriblInline.mount(document.querySelector('.post-page > .post-art'))[0].pause()")
             pg.locator(sel + " .skribl-inline-line").scroll_into_view_if_needed()
@@ -2583,7 +2583,7 @@ with sync_playwright() as p:
             check("a redder dot (three at 0:12) sends up one heart", len({f["k"] for f in fs if f["c"] == "lk-rise"}) == 1,
                   f"{len({f['k'] for f in fs if f['c'] == 'lk-rise'})} hearts")
             ctx, pg = browser_as(b, wim, reduced=True)
-            go(pg, f"/social/p/{p15}")
+            go(pg, f"/p/{p15}")
             pg.evaluate("() => SkriblInline.mount(document.querySelector('.post-page > .post-art'))[0].play()")
             pg.wait_for_function(PLAYER_LOADED, timeout=15000)
             pg.evaluate("() => SkriblInline.mount(document.querySelector('.post-page > .post-art'))[0].pause()")
@@ -2610,7 +2610,7 @@ with sync_playwright() as p:
             # NO BURST ON A SCRUB: a drag across every dot and back while it
             # plays, then on from where it was let go.
             ctx, pg = browser_as(b, wim)
-            go(pg, f"/social/p/{p15}", wait=0)
+            go(pg, f"/p/{p15}", wait=0)
             pg.wait_for_function(PLAYER_LOADED, timeout=15000)
             pg.evaluate("() => { const p = SkriblInline.mount(document.querySelector('.post-page > .post-art'))[0];"
                         " p.seek(500); p.play(); }")
@@ -2658,7 +2658,7 @@ with sync_playwright() as p:
                 db_write("insert into social_likes (post_id, owner_id, person_id, at_ms, created_at) values (?, ?,"
                          " (select id from social_people where handle_key = ?), ?, datetime('now'))", (pid[0], pid[1], h, at))
             ctx, pg = browser_as(b, wim)
-            go(pg, f"/social/p/{pz}", wait=0)
+            go(pg, f"/p/{pz}", wait=0)
             pg.wait_for_function(PLAYER_LOADED, timeout=15000)
             pg.evaluate("() => SkriblInline.mount(document.querySelector('.post-page > .post-art'))[0].pause()")
             pg.locator(sel + " .skribl-inline-line").scroll_into_view_if_needed()
@@ -2704,7 +2704,7 @@ with sync_playwright() as p:
             # NOTHING ELSE MOVES on Home's card while a heart rises from its line,
             # and a heart takes no tap: one on the drawing where it is pauses it.
             ctx, pg = browser_as(b, wim)
-            go(pg, "/social/")
+            go(pg, "/")
             c15 = card(p15)
             pg.locator(c15 + " .skribl-inline-line").scroll_into_view_if_needed()
             pg.wait_for_timeout(300)
@@ -2748,7 +2748,7 @@ with sync_playwright() as p:
                   and all(v < 0.01 for v in moved.values()),
                   json.dumps({"frames": len(cf or []), "hearts": len({f["k"] for f in fs if f["c"] == "lk-rise"}), "moved": moved}))
             check("a heart takes no tap: one on the drawing where a heart is rising lands on the drawing, which pauses",
-                  mid and not mid["heart"] and mid["box"] and here and paused and not paused["playing"] and nav == "/social/",
+                  mid and not mid["heart"] and mid["box"] and here and paused and not paused["playing"] and nav == "/",
                   json.dumps({"at": mid, "tapped": here, "then": paused, "page": nav}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(15, exc)
@@ -2766,7 +2766,7 @@ with sync_playwright() as p:
             r1 = say_on(fen, post, "Section 16, Fen's reply", answer_to=c1)
             ROW_C = f"#c-{c1} > .cm-main .cm-acts"
             pg = dax.pg
-            go(pg, f"/social/p/{post}", wait=900)      # the post's own drawing plays by itself here
+            go(pg, f"/p/{post}", wait=900)      # the post's own drawing plays by itself here
             to_middle(pg, ROW_C)
             kids = pg.evaluate(CM_ROW, ROW_C)
             h0 = pg.evaluate(HEART, ROW_C + " .lk-heart")
@@ -2776,7 +2776,7 @@ with sync_playwright() as p:
             m1 = pg.evaluate(POST_MARKS)
             kept = likes_on_c(c1)
             post_likes = likes_on(("p", post))
-            go(pg, f"/social/p/{post}", wait=600)
+            go(pg, f"/p/{post}", wait=600)
             h2 = pg.evaluate(HEART, ROW_C + " .lk-heart")
             check("ON A COMMENT (the comment thread, step 2): the heart in its row, before ⋯ (step 3's repost between it and"
                   " Reply), 44px to a finger,"
@@ -2801,18 +2801,18 @@ with sync_playwright() as p:
             # COUNTED BY THE VIEWER: Fen's and Hux's, then Hux blocked.
             like_c(fen, c1)
             like_c(hux, c1)
-            go(pg, f"/social/p/{post}", wait=500)
+            go(pg, f"/p/{post}", wait=500)
             two = pg.evaluate(HEART, ROW_C + " .lk-heart")
             block(dax, "hux")
-            go(pg, f"/social/p/{post}", wait=500)
+            go(pg, f"/p/{post}", wait=500)
             one = pg.evaluate(HEART, ROW_C + " .lk-heart")
             dc = dax.client()
-            dc.get("/social/")
-            dc.post_json("/social/@hux/unblock", {})
+            dc.get("/")
+            dc.post_json("/@hux/unblock", {})
             check("counted by the viewer: Fen's and Hux's are \"2 likes\" to Dax; with Hux blocked, \"1 like\"",
                   two and two["n"] == "2" and one and one["n"] == "1", f"{two and two['n']} then {one and one['n']}")
             # ON A COMMENT'S OWN PAGE: its heart in its row (Reply, the heart, ⋯), and its replies' in theirs.
-            go(pg, f"/social/c/{c1}", wait=600)
+            go(pg, f"/c/{c1}", wait=600)
             prow = pg.evaluate(CM_ROW, "[data-cm-subject] > .cm-row")
             tap_heart(pg, "[data-cm-subject] > .cm-row .lk-heart")
             ph = pg.evaluate(HEART, "[data-cm-subject] > .cm-row .lk-heart")
@@ -2826,7 +2826,7 @@ with sync_playwright() as p:
                   f"row {prow}; its heart {ph and ph['n']}; the reply's {rh and rh['n']}; kept {likes_on_c(c1)} {likes_on_c(r1)}")
             # SIGNED OUT: "Like this comment?", then the post's own "Like this drawing?".
             nctx, npg = browser_as(b, None)
-            go(npg, f"/social/p/{post}", wait=500)
+            go(npg, f"/p/{post}", wait=500)
             to_middle(npg, ROW_C)
             npg.locator(ROW_C + " .lk-heart").first.tap(timeout=5000)
             npg.wait_for_timeout(500)
@@ -2847,8 +2847,8 @@ with sync_playwright() as p:
             c2 = say_on(cleo, post, "Section 16, Cleo's, to be a place")
             say_on(fen, post, "Section 16, under it", answer_to=c2)
             cc = cleo.client()
-            cc.get(f"/social/p/{post}")
-            placed = cc.post_json(f"/social/c/{c2}/delete", {})[0]
+            cc.get(f"/p/{post}")
+            placed = cc.post_json(f"/c/{c2}/delete", {})[0]
             c3 = say_on(hux, post, "Section 16, Hux's, to be taken down")
             db_write("update social_comments set taken_down_at = datetime('now') where public_id = ?", (c3,))
             c4 = say_on(fen, post, "Section 16, Fen's other")
@@ -2858,8 +2858,8 @@ with sync_playwright() as p:
                        "no token": like_c(gale, c1, token="")[0], "no yes or no": like_c(gale, c1, raw={"liked": "yes"})[0],
                        "signed out": like_c(None, c1)[0]}
             fc = fen.client()
-            fc.get("/social/")
-            fc.post_json("/social/@dax/unblock", {})
+            fc.get("/")
+            fc.post_json("/@dax/unblock", {})
             check("who may: a place (nobody's), a comment taken down (its author's own too, as a post's maker's), one by"
                   " somebody who blocked you are gone (404); no token (403), no yes or no (400), signed out (401); nothing"
                   " kept",
@@ -2871,21 +2871,21 @@ with sync_playwright() as p:
             # ACTIVITY: Cleo's comment's likes one row; Fen's reply's its own; a like never lights the dot.
             db_write("update social_people set activity_seen_at = datetime('now', '-1 hour') where handle_key in ('cleo', 'fen')")
             cpg = cleo.pg
-            go(cpg, "/social/activity", wait=500)
+            go(cpg, "/activity", wait=500)
             crow = [r for s_ in cpg.evaluate(ROWS) for r in s_["rows"] if "liked your comment" in r["say"]]
             fpg = fen.pg
-            go(fpg, "/social/", wait=400)
+            go(fpg, "/", wait=400)
             fdot = fpg.evaluate(DOT, ".top-bell")
-            go(fpg, "/social/activity", wait=500)
+            go(fpg, "/activity", wait=500)
             frow = [r for s_ in fpg.evaluate(ROWS) for r in s_["rows"] if "liked your comment" in r["say"]]
             check("Activity: Cleo's comment's likes are one row, \"Dax and 2 others liked your comment\" (the newest face in"
                   " front wearing the heart), her comment's words under it, opening it where it shows (#c-<id>); Fen's"
                   " reply's its own, \"Dax liked your comment\", opening Cleo's comment's page, where the reply is; a"
                   " like never lights the bell's dot",
                   [r["say"] for r in crow] == ["Dax and 2 others liked your comment"]
-                  and crow[0]["peek"] == "“Section 16, Cleo's comment”" and crow[0]["href"] == f"/social/p/{post}#c-{c1}"
+                  and crow[0]["peek"] == "“Section 16, Cleo's comment”" and crow[0]["href"] == f"/p/{post}#c-{c1}"
                   and crow[0]["badge"] and crow[0]["badge"]["painted"]
-                  and [r["say"] for r in frow] == ["Dax liked your comment"] and frow[0]["href"] == f"/social/c/{c1}#c-{r1}"
+                  and [r["say"] for r in frow] == ["Dax liked your comment"] and frow[0]["href"] == f"/c/{c1}#c-{r1}"
                   and fdot is False,
                   f"Cleo's {[(r['say'], r['peek'], r['href']) for r in crow]}; Fen's {[(r['say'], r['href']) for r in frow]};"
                   f" Fen's bell {fdot}")
@@ -2893,23 +2893,23 @@ with sync_playwright() as p:
             # where one was lit, and a like on a comment lit none.
             db_write("update social_people set activity_seen_at = datetime('now', '-1 hour') where handle_key = 'fen'")
             dctx, dpg = browser_as(b, fen, screen="desk")
-            go(dpg, "/social/activity", wait=300)
+            go(dpg, "/activity", wait=300)
             rail = dpg.evaluate(DOT, "nav.nav a.tab-activity")
             close_ctx(dctx, dpg)
             check("with only a like on their comment new, Activity's own page on a desk shows no dot fading on its rail"
                   " (it fades only one that was lit)", rail is False, f"the rail's dot: {rail}")
             # QUIET FOR SOMEBODY MUTED: Cleo mutes Hux.
-            cc.get("/social/")
-            cc.post_json("/social/@hux/mute", {})
-            go(cpg, "/social/activity", wait=500)
+            cc.get("/")
+            cc.post_json("/@hux/mute", {})
+            go(cpg, "/activity", wait=500)
             quiet = [r["say"] for s_ in cpg.evaluate(ROWS) for r in s_["rows"] if "liked your comment" in r["say"]]
-            cc.post_json("/social/@hux/unmute", {})
+            cc.post_json("/@hux/unmute", {})
             check("quiet for somebody muted: Cleo muted Hux, and her row says \"Dax and Fen liked your comment\"",
                   quiet == ["Dax and Fen liked your comment"], f"{quiet}")
             # DELETING TAKES THEM, IN CODE: Cleo's comment deleted keeps its place (Fen's reply under it): its likes go,
             # the reply's stay.
-            cc.get(f"/social/p/{post}")
-            went = cc.post_json(f"/social/c/{c1}/delete", {})
+            cc.get(f"/p/{post}")
+            went = cc.post_json(f"/c/{c1}/delete", {})
             check("deleting a comment takes its likes, a place's too (nobody's, nothing to like): Cleo's, deleted with Fen's"
                   " reply under it, keeps its place and none of its three likes; the reply keeps its own",
                   went[0] == 200 and (went[1] or {}).get("place") is True and likes_on_c(c1) == []
@@ -2941,7 +2941,7 @@ with sync_playwright() as p:
             finally:
                 con.close()
             ctx, pg = browser_as(b, una)
-            go(pg, f"/social/p/{p17}")
+            go(pg, f"/p/{p17}")
             pg.locator("[data-like-by]").tap()
             pg.wait_for_timeout(800)
             READ = """() => { const l = document.querySelector('#likeSheet [data-like-who]');
@@ -2962,7 +2962,7 @@ with sync_playwright() as p:
             except Exception:  # noqa: BLE001 -- a wait that never comes true is a red row
                 gone = False
             after = pg.evaluate(READ)
-            want = [f"/social/@lk{i:03d}" for i in range(204, -1, -1)]
+            want = [f"/@lk{i:03d}" for i in range(204, -1, -1)]
             check("...a tap brings the other 5 under them: all 205, newest first, nobody twice; the button goes at the"
                   " end; the new rows' times said in your own time (\"4h\")",
                   gone and after["rows"] == want and not after["more"]

@@ -591,8 +591,8 @@ def describe_author(user_id):
 
 
 def profile_url(handle):
-    """A person's profile, /social/@<handle> where the site is mounted: a
-    path, which the Gallery resolves against the page it is on. None where no
+    """A person's profile (/@<handle>, in the site's folder where a host gave
+    it one): a path, which the Gallery resolves against the page it is on. None where no
     address can be built (no request: a shell), so a name is still said."""
     try:
         return url_for("social.profile", handle=handle)
@@ -774,7 +774,7 @@ def register(bp):
     # -- join ---------------------------------------------------------------------
     #
     # THE CODE NEVER TRAVELS IN AN ADDRESS THE SERVER SEES. A link is
-    # /social/join#<code>: a browser keeps what follows the # to itself, so
+    # /join#<code>: a browser keeps what follows the # to itself, so
     # the code is in no access log, proxy log or Referer on the way. The page
     # reads it and posts it (check, then options and verify), in the body.
 
