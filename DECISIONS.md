@@ -71359,9 +71359,9 @@ LEARNED, FOR THE NEXT SESSION:
 
 ## After v331 -- The canvas's edge: no shade inside, one close shadow outside (the owner, Dec 21, evening)
 
-THE OWNER, in order: about 7:44 PM, "Is the canvas shadow too strong?"; about
-7:55 PM, to Cal's yes and a mock of now, none and lighter, "I like with no
-shadow, but does a tiny bit make it look more luxe?"; about 8:10 PM, to a
+THE OWNER, in order: about 7:42 PM, "Is the canvas shadow too strong?"; about
+7:58 PM, to Cal's yes and a mock of now, none and lighter, "I like with no
+shadow, but does a tiny bit make it look more luxe?"; about 8:07 PM, to a
 second mock and Cal's pick ("none inside, a tiny bit outside ... the Pad, Flip
 and a drawing's own page would all match"), "I think you are absolutely right",
 taken as the yes and said back so. The mock:
@@ -71426,9 +71426,16 @@ THE CHECKS:
   3px, the same on the Pad and Flip to 2 levels, light and dark).
 - `verify_theme` 6: the first frame's edges are the ground's own line.
 - `verify_contrast`'s `CRISP_KEPT` is one shorter: the canvas is on it no more.
-- `webkit_smoke`, THE CANVAS'S CORNERS (new, four rows; run here on Chromium).
+- `webkit_smoke`, THE CANVAS'S CORNERS (new, four rows).
 
-@@RED@@
+SHOWN RED, each break laid over the served stylesheet with the two sections run
+again (five of five without one): the shade back on a dark ground, Paper's 6%
+back, a shade while a take records, and the link page's alone, each the two
+rows about the ground; the frame's mask back, Flip without its shadow, and a
+big shadow outside (6px down, 18 soft), each the row about what falls outside.
+CI'S WEBKIT, on the branch: 17 of 17, the four new rows with it (a photo stays
+inside every corner on both editors, with the shadow beside the frame at 240
+of 255 where the page is 247).
 
 AGAINST THE FOUR. Powerful: the colour picked is the colour seen, right to the
 edge, and it is what is posted. Simple: one line does the separating. Playful:
