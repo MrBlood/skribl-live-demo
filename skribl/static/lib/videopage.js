@@ -8,11 +8,13 @@
  * AT THE START, the song's and the artist's in their own hand, off until turned
  * on.
  *
- * WHAT IS HERE is what an editor's own frames do not change: the shapes and
- * where the drawing sits in one; the name, written; how it ends; and the page
- * itself. What paints a frame is the editor's (editor_video.js, the Pad's
- * film), and it paints the page and the file alike, so what is seen is what is
- * saved. Loaded when Video is first tapped (SKRIBL_VENDOR.video), never before.
+ * WHAT IS HERE is what the two editors have alike, one of each: the shapes and
+ * where the drawing sits in one; the paper, carried on to the frame's edges; the
+ * name, written; how it ends; its song; the file; and the page itself. AN
+ * EDITOR BRINGS ONLY ITS OWN DRAWING at a moment (editor_video.js, the Pad's
+ * replay; flip_video.js, Flip's pages), and the page and the file are painted
+ * by the same film, so what is seen is what is saved. Loaded when Video is first
+ * tapped (SKRIBL_VENDOR), never before.
  *
  *   SkriblVideo.sizeOf(shape, w, h)   the frame in dots for a w by h drawing:
  *                                     1080 the short way, 1920 the long way at
@@ -21,9 +23,8 @@
  *                                     drawing, and its top left in the frame.
  *                                     look = { shape, size, x, y, name, plan }
  *   SkriblVideo.write(name, by, secs) a Promise of the two names as strokes
- *   SkriblVideo.title(ctx, W, H, plan, sec, inks)
- *   SkriblVideo.ending(ctx, W, H, ms, { credit, picture, paper, foot })
- *   SkriblVideo.page(hooks)           the page: { open, close, making }
+ *   SkriblVideo.film(canvas, W, H, look, own)   what paints it (film, below)
+ *   SkriblVideo.page(hooks)           the page: { open, close, isOpen, hush }
  *
  * IN TALL THE NAME AND THE CREDIT SIT UNDER THE DRAWING, not at the frame's
  * foot, where the apps that show a tall video lay their own words and buttons.
@@ -116,18 +117,214 @@
     if (ms > 200) x.drawImage(strip, 0, h - Math.round(56 * k) - cut / 2, W, cut, 0, y - cut / 2, W, cut);
   }
 
+  /* ---- the film: a drawing at any moment, in a frame of any size.
+   * LAYERS: the paper to the frame's edges; the photo and the drawing, in the
+   * drawing's own bounds; the paper's shadow; its name; the credit. `own`:
+   *   w, h, paper, grain   the drawing and the ground it is on
+   *   end, held   ms: when it is all drawn, and how long it is held for then
+   *   credit      the one it ends with (lib/exportcredit.js), or null
+   *   done        what the page rests on before it plays (ms)
+   *   fps         frames a second it needs, where 30 is more than it has
+   *   dots(k)     its layers are to be made at k dots to a unit from here
+   *   photo(x)    its photo, in the drawing's own units (cut at its edges here)
+   *   paint(x, at, ms)   the drawing; over(x, at, ms), what lies over the shadow
+   *   key(ms)     the same for two moments that look the same, if it can say
+   *   drop()      done with */
+  var DOTS = 4;   // to a unit at the most: past that a phone holds too much
+  function film(cv, W, H, look, own) {
+    var x = cv.getContext('2d'), C = global.SkriblCredit, w = own.w, h = own.h, endAt = own.end + own.held, credit = own.credit;
+    var inks = { paper: own.paper, ink: C ? C.inks(own.paper).ink : '#fff' };
+    var at = place(w, h, W, H, look), k = 0, pic = null, last = null, stale = true;
+    function dots() { var d = Math.min(DOTS, at.k); if (!k || Math.abs(d - k) > k * 0.02) { k = d; stale = true; own.dots(k); } }
+    /* THE PAPER CARRIES ON. Its grain is made from the drawing's top left; past
+     * the drawing it is laid again, side by side, so there is no edge where the
+     * drawing ends. In the drawing's own bounds it is the grain it always was. */
+    function grain(which) {
+      if (!own.grain || !global.SkriblGrain) return;
+      x.save();
+      x.setTransform(at.k, 0, 0, at.k, at.x, at.y);
+      for (var gx = -Math.ceil(at.x / at.k / w); gx * w * at.k + at.x < W; gx++) for (var gy = -Math.ceil(at.y / at.k / h); gy * h * at.k + at.y < H; gy++) {
+        x.save(); x.translate(gx * w, gy * h);
+        global.SkriblGrain.draw(x, own.grain, which, w, h, own.paper);
+        x.restore();
+      }
+      x.restore();
+    }
+    function compose(ms) {
+      x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+      x.fillStyle = inks.paper; x.fillRect(0, 0, W, H);
+      grain('under');
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      x.save(); x.setTransform(at.k, 0, 0, at.k, at.x, at.y); x.beginPath(); x.rect(0, 0, w, h); x.clip(); own.photo(x); x.restore();
+      own.paint(x, at, ms);
+      grain('over');
+      if (own.over) own.over(x, at, ms);
+    }
+    dots();
+    return {
+      total: endAt + (credit ? C.MS : 0), endAt: endAt, done: own.done, fps: own.fps || 0,
+      // `again`: painted whatever it holds already (a recorder takes a frame when one is painted).
+      show: function (ms, again) {
+        var now = Math.min(ms, endAt), p = look.name && look.plan, naming = !!p && ms / 1000 < p.from + p.gone + 0.6;
+        if (credit && ms > endAt) {
+          if (!pic) { compose(endAt); pic = doc.createElement('canvas'); pic.width = W; pic.height = H; pic.getContext('2d').drawImage(cv, 0, 0); }
+          ending(x, W, H, ms - endAt, { credit: credit, picture: pic, paper: inks.paper, foot: at.y + h * at.k });
+          stale = true;
+          return;
+        }
+        var is = own.key ? own.key(now) : null;
+        if (is !== null && is === last && !stale && !naming && !again) return;
+        compose(now);
+        if (naming) title(x, W, H, p, ms / 1000, inks);
+        last = is; stale = naming;
+      },
+      look: function (l) { look = l; at = place(w, h, W, H, look); pic = null; stale = true; },
+      size: function (a, b) { if (a === W && b === H && cv.width === W) return; W = a; H = b; cv.width = W; cv.height = H; at = place(w, h, W, H, look); pic = null; stale = true; },
+      sharpen: dots,   // its own layers again at the size it is shown, once a change has settled
+      drop: function () { own.drop(); if (pic) pic.width = pic.height = 0; cv.width = cv.height = 2; }
+    };
+  }
+
+  /* ---- its song, for the page: from `ms`, as Play plays it ---- */
+  function sound(h) {
+    var A = global.SkriblAudioLoop, C = global.SkriblCredit, S = global.SkriblAudioSession, src = null, out = null, gen = 0;
+    function hush() {
+      gen++;
+      if (src) { try { src.stop(); } catch (e) {} if (S) S.release(); }
+      if (out) { try { out.disconnect(); } catch (e) {} }
+      src = out = null;
+    }
+    // Hands back the video's own time: its song's clock while there is one, or the page's.
+    function play(ms, f) {
+      hush();
+      var mine = gen, t0 = global.performance.now() - ms, level = null, clock = function () { return global.performance.now() - t0; };
+      function now() { var t = clock(); if (level && C) level.gain.value = t > f.endAt ? C.gain(t - f.endAt) : 1; return t; }
+      var ctx = h.wantsMusic() && h.ctx(), st = ctx && h.loopNow(), loop = st && A.loopSource(st), len = loop ? loop.to - loop.from : 0, once = !!loop && global.SkriblPostedAudio.isLong(st);
+      if (!(len > 0)) return now;
+      if (S) S.claim();
+      h.unlock();
+      Promise.resolve(ctx.state === 'running' ? 0 : ctx.resume()).then(function () {
+        if (mine !== gen || ctx.state !== 'running') return;
+        var from = clock(), sec = from / 1000, L = A.LEAD, fade, begin, began;
+        if (once && sec >= len) return;
+        src = ctx.createBufferSource();
+        src.buffer = loop.buffer; src.loop = !once; src.loopStart = loop.from; src.loopEnd = loop.to;
+        level = out = ctx.createGain(); out.connect(ctx.destination);
+        fade = A.fadeIn(ctx, src, out);
+        begin = loop.from + (once ? sec + L : (sec + L) % len);
+        if (once) src.start(fade.at, begin, Math.max(0, loop.to - begin)); else src.start(fade.at, begin);
+        began = fade.at - L;
+        clock = function () { return from + (ctx.currentTime - began) * 1000; };
+      }).catch(function () {});
+      return now;
+    }
+    return { play: play, hush: hush };
+  }
+
+  /* ---- the file: the same film, at its full size. A real MP4 (H.264 and AAC,
+   * WebCodecs and the muxer, lib/mp4export.js) where this browser makes one;
+   * else its own recorder's (lib/videorecord.js). The sheet's own progress
+   * stands in the page's foot meanwhile. `over(put)`: done with, and whether
+   * the file waits in the sheet for Save to Photos. ---- */
+  var stopped = false;   // by the cross, or by Back
+  function make(h, look, size, over) {
+    var bar = doc.getElementById('exportProgress'), fill = doc.getElementById('exportProgressFill'), label = doc.getElementById('exportProgressLabel');
+    var formats = [doc.getElementById('exportVideo'), doc.getElementById('exportPng')];
+    function stop() { return stopped; }
+    function progress(part, what) { fill.style.width = Math.min(100, part * 100) + '%'; if (what) label.textContent = what; }
+    var W = size[0], H = size[1], rec = doc.createElement('canvas'), f = null, C = global.SkriblCredit, M = global.SkriblMp4;
+    var want = h.wantsMusic(), once = want && global.SkriblPostedAudio.isLong(h.loopNow());
+    function name(ext) { return global.SkriblName ? global.SkriblName.exportName(ext) : 'skribl.' + ext; }
+    /* THE SCREEN STAYS ON while it is made. A phone left alone turns it off in half a minute, and a page asleep makes nothing. */
+    var awake = null, done = false;
+    try { global.navigator.wakeLock.request('screen').then(function (l) { if (done) l.release(); else awake = l; }, function () {}); } catch (e) {}
+    function put(waits, why) { done = true; if (awake) awake.release(); awake = null; if (f) f.drop(); rec.width = rec.height = 0; formats.forEach(function (b) { b.disabled = false; }); bar.hidden = true; h.sheet.appendChild(bar); over(waits, why); }
+    // Said on the page too, where the person is looking: an editor's own words show behind the sheet.
+    function said(what) { h.say(what); put(false, what); }
+    function stoppedIt() { h.say('Export cancelled'); put(false); }
+    function mp4() {
+      return M.prepare(W, H).then(function (ready) {
+        if (!ready) return null;
+        return Promise.resolve(want ? h.loop(M.song) : null).then(function (song) {
+          if (!want) return [ready, null];
+          return song ? M.aacSupported(song.sampleRate, song.numberOfChannels).then(function (yes) { return yes ? [ready, song] : null; }) : null;
+        });
+      }).then(function (go) {
+        if (!go) return undefined;
+        return M.encode({
+          ready: go[0], canvas: rec, durationSec: f.total / 1000, audio: go[1], once: once,
+          level: f.total > f.endAt ? function (sec) { return C.gain(sec * 1000 - f.endAt); } : null,
+          drawFrame: function (n) { f.show(n * 1000 / M.FPS); }, aborted: stop, progress: progress
+        });
+      });
+    }
+    function recorder() {
+      if (typeof global.MediaRecorder === 'undefined') { said('Video export not supported on this browser'); return; }
+      Promise.resolve(want ? h.loop() : null).then(function (loop) {
+        var fps = f.fps || 30, n = f.total * fps / 1000;   // a Flip's own beat is one frame a page
+        progress(0, 'Recording\u2026');
+        global.SkriblVideoRecord.recordVideo({
+          canvas: rec, fps: fps, frames: f.fps ? Math.round(n) : Math.ceil(n) + 1, music: loop, once: once,
+          fade: f.total > f.endAt ? { from: Math.round(f.endAt * fps / 1000), gain: C.gain } : null,
+          draw: function (i) { f.show(Math.min(f.total, i * 1000 / fps), true); },
+          progress: progress, cancelled: stop, cancel: stoppedIt,
+          done: function (blob, ext, info) {
+            var mute = want && (!loop || info.withoutMusic), waits = h.handOver(blob, name(ext), size);
+            progress(1, 'Done!');
+            // Said either way: without its music is worth knowing before it is saved.
+            if (!waits || mute) h.say(mute ? 'Video exported, without its music: this browser could not add it' : 'Video exported');
+            if (!waits) setTimeout(h.close, 800);
+            put(waits);
+          },
+          fail: function (why) { said(why === 'start' ? 'Video export not supported here' : 'The video came out empty, so nothing was saved. Try again.'); }
+        });
+      }).catch(bad);
+    }
+    function bad(err) { console.error('Video export failed:', err); said('Video export failed'); }
+    rec.width = W; rec.height = H;
+    stopped = false;
+    formats.forEach(function (b) { b.disabled = true; });
+    doc.getElementById('videoAct').appendChild(bar); bar.hidden = false; progress(0, 'Preparing\u2026');
+    h.film(rec, W, H, look).then(function (got) {
+      f = got;
+      if (!f) { said(h.none); return; }
+      return mp4().then(function (file) {
+        if (file === undefined) { recorder(); return; }
+        if (!file) { stoppedIt(); return; }
+        var waits = h.handOver(new Blob([file], { type: 'video/mp4' }), name('mp4'), size);
+        if (!waits) { h.say('MP4 exported'); setTimeout(h.close, 800); }
+        put(waits);
+      }, function (err) {
+        console.error('WebCodecs MP4 export failed:', err);
+        h.say('MP4 failed \u2014 using standard video');
+        recorder();
+      });
+    }).catch(bad);
+  }
+
   /* ---- the page ---- */
   var KEEP = 'skribl.video';   // the shape, the name's switch and whose it is, for the next one; the words are the drawing's
   function kept() { try { return JSON.parse(localStorage.getItem(KEEP) || '{}') || {}; } catch (e) { return {}; } }
   function mmss(ms) { var s = Math.floor(ms / 1000 + 1e-3); return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + s % 60; }
   function ease(u) { return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
 
-  /* h: { drawing() its size, { width, height }; film(canvas, W, H, look) a
-   *      Promise of what paints it, { total, show(ms), look(l), size(W, H),
-   *      sharpen(), drop() }; play(ms, film) the sound from there, its clock
-   *      handed back; hush(); names() [the song's, the artist's]; song() is
-   *      there one; beat() a bar's seconds, or 0; make(look, W, H); sheet; back() } */
+  // Its name: the drawing's own, or its song's; and whose it is (skribl/brand.py `credit`).
+  function names(h) {
+    var N = global.SkriblName, own = N && N.get && !(N.isAuto && N.isAuto(N.get())) ? N.get() : '', row = doc.getElementById('exportEnd');
+    var song = h.wantsMusic() ? String(h.song() || '').replace(/\.[a-z0-9]{2,4}$/i, '').replace(/_+/g, ' ').trim() : '';
+    return [own || song, row ? row.getAttribute('data-credit-name') || (row.getAttribute('data-credit-who') || '').replace(/^@/, '') : ''];
+  }
+
+  /* An editor's hooks, `h`:
+   *   drawing()   its size, { width, height }; none, what is said with nothing drawn
+   *   film(canvas, W, H, look)   a Promise of its film (above), or of null
+   *   wantsMusic(), loopNow(), ctx(), unlock(), loop(song)   its music, as the
+   *               editor plays and exports it; song(), its file's name; bar(), a
+   *               bar of it in seconds, or 0
+   *   sheet, close(), say(words); handOver(blob, name, size), true where the file
+   *               waits for Save to Photos */
   function page(h) {
+    var its = sound(h);
     var $ = function (i) { return doc.getElementById(i); };
     var root = $('videoPage'), stage = $('videoStage'), cv = $('videoCanvas'), seek = $('videoSeek'), size = $('videoSize');
     var look = null, film = null, box = [0, 0], glide = null, raf = 0, clock = null, t = 0, rest = true, held = false, turn = 0, busy = false, settle = 0;
@@ -162,15 +359,15 @@
     }
     // The drawing's own layer again at the size it is shown, once a change has settled.
     function sharp() { global.clearTimeout(settle); settle = global.setTimeout(function () { if (film) { film.sharpen(); ask(); } }, 90); }
-    function play() { if (busy || !film) return; if (rest || t >= film.total - 100) t = 0; rest = false; clock = h.play(t, film); root.classList.add('is-playing'); cv.setAttribute('aria-label', 'Pause'); ask(); }
-    function stop() { if (clock) t = Math.min(clock(), film ? film.total : 0); clock = null; h.hush(); root.classList.remove('is-playing'); cv.setAttribute('aria-label', 'Play your video'); ask(); }
+    function play() { if (busy || !film) return; if (rest || t >= film.total - 100) t = 0; rest = false; clock = its.play(t, film); root.classList.add('is-playing'); cv.setAttribute('aria-label', 'Pause'); ask(); }
+    function stop() { if (clock) t = Math.min(clock(), film ? film.total : 0); clock = null; its.hush(); root.classList.remove('is-playing'); cv.setAttribute('aria-label', 'Play your video'); ask(); }
     function says() {
       var f = frame(), z = Math.round(look.size * 100);
       shapes.forEach(function (b) { var on = b.getAttribute('data-shape') === look.shape; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
       size.value = z; size.style.setProperty('--slider-fill', (z - 100) / 2 + '%'); $('videoSizeVal').textContent = z + '%';
       sw.classList.toggle('on', look.name); sw.setAttribute('aria-checked', look.name ? 'true' : 'false'); $('videoNames').hidden = !look.name;
       cv.classList.toggle('is-free', look.shape !== 'drawn' || z > 100);
-      if (film) $('videoFoot').textContent = mmss(film.total) + ' \u00b7 ' + f[0] + ' \u00d7 ' + f[1] + (h.song() ? ' \u00b7 with its song' : '');
+      if (film) $('videoFoot').textContent = mmss(film.total) + ' \u00b7 ' + f[0] + ' \u00d7 ' + f[1] + (h.wantsMusic() ? ' \u00b7 with its song' : '');
       if (film) $('videoAll').textContent = mmss(film.total);
     }
     function change(set) {
@@ -183,7 +380,7 @@
     function sized(z) { look.size = Math.max(1, Math.min(3, z)); if (look.size === 1 && look.shape === 'drawn') look.x = look.y = 0; says(); if (film) film.look(look); sharp(); ask(); }
     // The two names as they stand, written: across two bars of its song, or four seconds.
     function words() {
-      var bar = h.beat(), all = film ? film.total / 1000 : 20, secs = Math.min(bar ? bar * (bar > 2.6 ? 1 : 2) : 4, all * 0.22), mine = ++turn;
+      var bar = h.bar(), all = film ? film.total / 1000 : 20, secs = Math.min(bar ? bar * (bar > 2.6 ? 1 : 2) : 4, all * 0.22), mine = ++turn;
       return write(w1.value.trim(), w2.value.trim(), secs).then(function (p) { if (mine !== turn || !look) return; look.plan = p; if (film) film.look(look); ask(); });
     }
 
@@ -197,8 +394,9 @@
     var on = false;
     seek.addEventListener('input', function () { if (!held) { on = !!clock; held = true; if (on) stop(); } rest = false; if (film) t = Math.min(film.total - 1, seek.value / 1000 * film.total); ask(); });
     seek.addEventListener('change', function () { held = false; if (on) play(); on = false; });
-    $('videoBack').addEventListener('click', function () { if (busy) h.cancel(); h.back(); });
-    $('videoMake').addEventListener('click', function () { if (!film || busy) return; stop(); busy = true; root.classList.add('is-making'); h.make(look, frame()); });
+    $('videoBack').addEventListener('click', function () { if (busy) stopped = true; api.close(); $('exportVideo').focus({ preventScroll: true }); });
+    $('exportCancel').addEventListener('click', function () { stopped = true; });
+    $('videoMake').addEventListener('click', function () { if (!film || busy) return; stop(); busy = true; root.classList.add('is-making'); make(h, look, frame(), function (waits, why) { busy = false; root.classList.remove('is-making'); if (waits) api.close(); else if (why) $('videoFoot').textContent = why; }); });
 
     /* A tap plays it; a drag moves the drawing in its frame; two fingers size it. */
     var fingers = {}, n = 0, moved = false, pinch = null;
@@ -222,32 +420,37 @@
     // A drawing being placed is not the sheet being swiped away (lib/sheetswipe.js, which listens above).
     cv.addEventListener('touchstart', function (e) { if (cv.classList.contains('is-free') || e.touches.length > 1) e.stopPropagation(); }, { passive: true });
     cv.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (clock) stop(); else play(); return; }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); if (clock) stop(); else play(); return; }
       var k = { ArrowLeft: [-0.02, 0], ArrowRight: [0.02, 0], ArrowUp: [0, -0.02], ArrowDown: [0, 0.02] }[e.key];
-      if (k && cv.classList.contains('is-free')) { e.preventDefault(); nudge(k[0], k[1]); }
+      if (k) { e.stopPropagation(); if (cv.classList.contains('is-free')) { e.preventDefault(); nudge(k[0], k[1]); } }   // never the editor's own
     });
     if (global.addSliderNudgers) global.addSliderNudgers(size, { step: 5 });
     if (global.ResizeObserver) new global.ResizeObserver(function () { if (film && !glide) { box = boxOf(); sharp(); ask(); } }).observe(stage);
 
-    return {
+    var api = {
       open: function () {
-        var k = kept(), said = h.names();
+        var k = kept(), said = names(h);
         look = { shape: SHAPES[k.shape] ? k.shape : 'drawn', size: 1, x: 0, y: 0, name: k.name === true, plan: null };
+        // As drawn, drawn as it is: its button's little frame takes the drawing's own shape.
+        var d = h.drawing(), q = Math.min(28 / d.width, 22 / d.height), r = root.querySelector('[data-shape=drawn] rect');
+        r.setAttribute('width', d.width * q); r.setAttribute('height', d.height * q); r.setAttribute('x', 17 - d.width * q / 2); r.setAttribute('y', 12 - d.height * q / 2);
         w1.value = said[0] || ''; w2.value = k.by != null ? k.by : said[1] || '';
-        busy = false; rest = true; t = 0; glide = null; root.hidden = false; root.classList.remove('is-playing', 'is-making'); h.sheet.classList.add('is-video');
+        rest = true; t = 0; glide = null; root.hidden = false; root.classList.remove('is-playing'); h.sheet.classList.add('is-video');
+        if (busy) $('exportProgress').hidden = false;   // put away while one was being made, and back: it still is
         says(); box = boxOf(); cv.style.width = box[0] + 'px'; cv.style.height = box[1] + 'px';
         var mine = ++turn;
         return h.film(cv, dots(box[0]), dots(box[1]), look).then(function (f) {
           if (mine !== turn || !look) { if (f) f.drop(); return; }
-          film = f; says(); ask(); return look.name ? words() : null;
+          if (!f) { api.close(); h.say(h.none); return; }
+          film = f; says(); ask(); $('videoBack').focus({ preventScroll: true }); return look.name ? words() : null;
         });
       },
       close: function () { turn++; if (look) stop(); global.clearTimeout(settle); if (raf) global.cancelAnimationFrame(raf); raf = 0; if (film) film.drop(); film = look = null; root.hidden = true; h.sheet.classList.remove('is-video'); },
       isOpen: function () { return !root.hidden; },
-      hush: function () { if (look) stop(); },
-      made: function () { busy = false; root.classList.remove('is-making'); }
+      hush: function () { if (look) stop(); }
     };
+    return api;
   }
 
-  global.SkriblVideo = { sizeOf: sizeOf, place: place, write: write, title: title, ending: ending, page: page };
+  global.SkriblVideo = { sizeOf: sizeOf, place: place, write: write, film: film, page: page };
 })(window);

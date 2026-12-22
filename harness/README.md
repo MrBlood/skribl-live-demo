@@ -792,8 +792,11 @@ stays a sleep.
   its paper to the corners; the glide; Size, a drag, two fingers, the keys, and a
   sheet that is not swiped away by them; its song in time, and the bar; its name,
   written, gone, typed, kept; the file against the page, frame by frame, at 1x and
-  2x; every kind of ink against the picture Skribl saves; stopped. The encoder is
-  stood in for: `verify_mp4` makes real files on CI. `VIDEOPAGE_PART`.
+  2x; every kind of ink against the picture Skribl saves; stopped; the same page on
+  Flip, each of its pages for its own time and in its own order, a page that draws
+  itself drawn to the moment, and as long as a whole song; and an edge in the file
+  one dot wide, on both. The encoder is stood in for: `verify_mp4` makes real files
+  on CI. `VIDEOPAGE_PART`.
 - `verify_musicundo.py` — the music drawer's own Undo and Redo, the bin's
   Undo and the ends' reach (the owner: "shouldn't there be an undo button on
   the editor ... and maybe a redo button too?"; of the mock, "All yes"), on

@@ -21,9 +21,10 @@
    is added sooner. A whole song needed the room (verify_firstopen).
 
    AND YOUR VIDEO (the same day): the page a video is seen on (lib/videopage.js)
-   and what paints and makes it (editor_video.js, the Pad's; lib/videorecord.js
-   where the browser makes no MP4), asked for by the first tap on Video. The
-   Pad's own exporter was in every first open before. #}
+   and what paints it (editor_video.js, the Pad's replay; flip_video.js, Flip's
+   pages; lib/videorecord.js where the browser makes no MP4), asked for by the
+   first tap on Video. Each editor's own exporter was in every first open
+   before. #}
 <script nonce="{{ csp_nonce }}">
   // Content-busted URLs, resolved server-side. Presence here means the file is
   // deployed and reachable — which is exactly what the export sheet needs to
@@ -34,6 +35,7 @@
     ears: {{ skribl_asset('lib/musicears.js') | tojson }},
     videopage: {{ skribl_asset('lib/videopage.js') | tojson }},
     video: {{ skribl_asset('editor_video.js') | tojson }},
+    flipvideo: {{ skribl_asset('flip_video.js') | tojson }},
     videorecord: {{ skribl_asset('lib/videorecord.js') | tojson }}
   };
 

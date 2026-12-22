@@ -845,7 +845,7 @@ with sync_playwright() as p5:
     blob, raw_len, attempts, measured = "", 0, [], 0
     for _try in range(4):
         with pg5.expect_download(timeout=120000) as dl5:
-            pg5.evaluate("() => { exportWebM(); }")
+            pg5.evaluate("() => { window.SkriblMp4.prepare = async () => null; " + browsing.MAKE_VIDEO + "; }")
         data = open(dl5.value.path(), "rb").read()
         _b = _b64.b64encode(data).decode()
         _d = pg5.evaluate(_MEASURE, _b)
@@ -855,14 +855,14 @@ with sync_playwright() as p5:
             blob, raw_len, measured = _b, len(data), _d
             break
         blob, raw_len, measured = _b, len(data), _d   # keep the last for reporting
-        pg5.wait_for_timeout(700)
+        pg5.wait_for_timeout(1300)   # the sheet goes once a file is saved
     dur_path = pg5.evaluate("""async (b) => {
         const v = document.createElement('video'); v.preload='metadata';
         v.src='data:video/webm;base64,'+b;
         await new Promise(r => { v.onloadedmetadata=r; v.onerror=r; setTimeout(r,8000); });
         return isFinite(v.duration) ? 'loadedmetadata' : 'seek-to-end'; }""", blob)
     br5.close()
-expected = (pages * 2) / fps5                 # exportWebM runs 2 loops
+expected = (pages * 2) / fps5                 # Loops is 2 until another is picked
 one_frame = 1 / fps5
 # Named for what it establishes: within half a frame, not "exact". It rules out a
 # whole surplus interval in THIS Chromium/WebM path — not in every browser, since

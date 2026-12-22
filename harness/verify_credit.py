@@ -341,7 +341,7 @@ def export(pg, editor, button, how="credit", bg="color", timeout=180000):
     pg.evaluate("() => { window.__blob = null; }")
     with pg.expect_download(timeout=timeout) as d:
         pg.click(button)
-        if editor == "pad" and button == "#exportVideo":     # seen first, then made (browsing.py MAKE_VIDEO)
+        if button == "#exportVideo":     # seen first, then made (browsing.py MAKE_VIDEO)
             pg.wait_for_function("() => !document.getElementById('videoPage').hidden && !!document.getElementById('videoFoot').textContent", timeout=20000)
             pg.click("#videoMake")
     data = open(d.value.path(), "rb").read()
@@ -660,7 +660,7 @@ with sync_playwright() as pw:
             longer = (files["webm credit"].get("dur") or 0) - (files["webm none"].get("dur") or 0)
             check("the WebM route with music: longer with Credit by the ending's 2.5 s (made as it plays: no less than"
                   " 2.35 s more, and more on a busy machine), more frames, the line in its last frame, none in None's",
-                  longer >= 2.35 and (files["webm credit"]["frames"] or 0) > (files["webm none"]["frames"] or 0) + 50
+                  longer >= 2.35 and (files["webm credit"]["frames"] or 0) > (files["webm none"]["frames"] or 0) + 30   # 75 alone; 40 beside two other suites, at 1080
                   and ends["webm credit"]["violet"] >= 20 and ends["webm none"]["violet"] == 0,
                   json.dumps({k: brief[k] for k in ("webm credit", "webm none")}))
             check("and the music fades out under the credit: full as it starts (70% or more of the level before),"

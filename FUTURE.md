@@ -3826,11 +3826,12 @@ short drawing drawing itself again, as many times as you say; (4) one line
 about whose song it is. ALL FOUR ARE BUILT the same day (DECISIONS.md, "A whole
 song", "Tap a line on your drawing", "A short drawing draws itself again"), with
 a post, a link, the feed, a video and Flip. THE VIDEO (4 and 5 above) IS BUILT
-for the Pad, the same day (DECISIONS.md, "The video"; the owner's "all yes" to
-its mock's four picks, https://claude.ai/artifact/5uTWCWr1GGUtokKqaz5hFs): next
-here, FLIP'S OWN FILM ON THE SAME PAGE; then, for later, more than one drawing
-under one song (the verse's and the chorus's, changing on the beat), and a photo
-or a clip between them. A SMALL THING LEFT, heard by nobody yet: Play begins a song 30
+for the Pad and for Flip, the same day (DECISIONS.md, "The video" and "The
+video, Flip's"; the owner's "all yes" to its mock's four picks,
+https://claude.ai/artifact/5uTWCWr1GGUtokKqaz5hFs). For later, more than one
+drawing under one song (the verse's and the chorus's, changing on the beat), and
+a photo or a clip between them; and, small, Flip's Loops on the video's own
+page. A SMALL THING LEFT, heard by nobody yet: Play begins a song 30
 thousandths of a second in, so its sound and the drawing start together
 (lib/audioloop.js LEAD). A song whose very first moment is a drum loses the
 front of that one hit; the other way is to hold the drawing those 30

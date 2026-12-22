@@ -669,8 +669,12 @@ def surfaces(name, ids, q, canvas, btn):
             q.wait_for_timeout(wait)
         return f
 
-    # The Pad's, one page deeper than Export's formats (lib/videopage.js), its name on so its two boxes are there, and still.
+    # One page deeper than Export's formats (lib/videopage.js), its name on so its two boxes are there, and still.
     def video():
+        if name == "Flip":
+            pages()          # a one-page Flip is a picture: its Video is off
+        elif q.evaluate("() => !strokes.length"):
+            stroke()         # and an empty drawing has none
         via(ids["export"])()
         q.click("#exportVideo")
         q.wait_for_function("() => !document.getElementById('videoPage').hidden && !!document.getElementById('videoFoot').textContent", timeout=15000)
@@ -1021,7 +1025,7 @@ def surfaces(name, ids, q, canvas, btn):
                ("Name every button", names, ".lc-tags"),
                ("Your drafts, a row's menu", drafts_menu, "#savedDraftsSheet"),
                ("Your drafts, three saved", drafts_saved, "#savedDraftsSheet"))
-            + ((("Your video", video, "#exportSheet"),) if name == "Pad" else ())
+            + (("Your video", video, "#exportSheet"),)
             + (("How it works, its tips", tips, "#helpDrawer .help-drawer-inner"),)
             + ((("A loop", a_loop, "#pagebar"), ("Playing", playing, "#flipSpeeds"),
                 ("Moving the artwork", moving, "#movebar")) if name == "Flip" else ()))

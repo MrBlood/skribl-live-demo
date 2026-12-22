@@ -444,11 +444,14 @@ with sync_playwright() as browser_ctx:
     b.close()
 
 # BUG C: the length arrives after its song has gone, or after the next one came.
+# BEFORE ITS DECODE, as it is when it happens (audioDuration 0): once decoded, the late length has nothing left to set, and
+# a handler that forgot to ask passed here (two of the three did, Dec 22). And past the bin's question, or nothing is taken.
 LATE = """(taken) => { const el = audioEl; let threw = null; const said = (e) => { threw = e.message; e.preventDefault(); }; window.addEventListener('error', said);
-  if (taken) { if (typeof removeMusic === 'function') removeMusic(); else document.getElementById('musicRemove').click(); } else { audioEl = new Audio(); trimStart = 1; trimEnd = 4; }
-  const was = [trimStart, trimEnd, audioDuration, document.getElementById('musicDetail').hidden];
+  if (taken) { if (typeof removeMusic === 'function') removeMusic(); else SkriblPendingCards.removeNow('music'); trimEnd = null; } else { audioEl = new Audio(); trimStart = 1; trimEnd = 4; }
+  audioDuration = 0;
+  const was = [trimStart, trimEnd, audioDuration, document.getElementById('musicDetail').hidden], gone = audioEl === null;
   el.dispatchEvent(new Event('loadedmetadata')); window.removeEventListener('error', said);
-  return { had: !!el, threw, was, now: [trimStart, trimEnd, audioDuration, document.getElementById('musicDetail').hidden] }; }"""
+  return { had: !!el, gone, threw, was, now: [trimStart, trimEnd, audioDuration, document.getElementById('musicDetail').hidden] }; }"""
 with sync_playwright() as browser_ctx:
     b = browser_ctx.chromium.launch()
     for name, url in (("the Pad, a song chosen", "/skribl-pad"), ("the Pad, a drawing opened with its song", "/skribl-pad"), ("Flip", "/flip")):
@@ -466,7 +469,7 @@ with sync_playwright() as browser_ctx:
             got.append(pg.evaluate(LATE, taken)); pg.close()
         next_ = got[1]
         check(f"BUG C [{name}]: its length arriving after it was taken away is nobody's: nothing throws and nothing is set; after another"
-              " was chosen, the other's loop is as it was", all(m["had"] and m["threw"] is None and m["now"] == m["was"] for m in got)
+              " was chosen, the other's loop is as it was", all(m["had"] and m["threw"] is None and m["now"] == m["was"] for m in got) and got[0]["gone"]
               and next_["was"][:2] == [1, 4], json.dumps(got))
     b.close()
 
