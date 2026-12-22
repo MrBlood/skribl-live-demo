@@ -535,8 +535,8 @@
     arrived();
   });
   /* The drawing the frame was said to be waiting for is in, or there was none:
-     the empty canvas's words are its own again (_skribl_fit_early.html). */
-  function arrived() { doc.documentElement.classList.remove('skribl-coming'); }
+     the empty canvas's words are its own again (lib/chromefit.js hold). */
+  function arrived() { if (global.SkriblChromeFit && global.SkriblChromeFit.arrived) global.SkriblChromeFit.arrived(); }
 
   /* ADD IS NEVER GREYED OUT HERE (owner, mock A2). Standalone, a dimmed Post
    * from first paint says "this is where posting will happen". Opened from a
