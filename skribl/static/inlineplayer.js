@@ -254,7 +254,7 @@
   var FADE_MS = 5, LEAD = 0.03;
   function at(p, t) {
     var g = p._glide;
-    return !g ? p.value : t >= g.t1 ? g.v1 : g.v0 + (g.v1 - g.v0) * (t - g.t0) / (g.t1 - g.t0);
+    return !g ? p.value : t >= g.t1 ? g.v1 : t <= g.t0 ? g.v0 : g.v0 + (g.v1 - g.v0) * (t - g.t0) / (g.t1 - g.t0);
   }
   function glide(ctx, p, to, t) {
     if (t == null) t = ctx.currentTime + LEAD;
@@ -274,8 +274,8 @@
     src.connect(g); g.connect(out);
     return g;
   }
-  function fadeOut(src, g) {
-    var end = glide(src.context, g.gain, 0);
+  function fadeOut(src, g, by) {
+    var end = glide(src.context, g.gain, 0, by && by - FADE_MS / 1000);
     src.onended = function () { src.disconnect(); g.disconnect(); };
     try { src.stop(end); } catch (e) { src.onended(); }
   }
@@ -2047,7 +2047,7 @@
       var from = lap + elapsed + (state === 'playing' ? segElapsed() : 0);
       srcNode.start(gainNode.at, D > 0 ? (from / rate * sr / 1000 + LEAD * sr) % D : 0);
       // The drawing keeps the song's time only while the two share a pace.
-      if (songClk && sr === rate) songClk.began(ac, from, rate);
+      if (songClk && sr === rate) songClk.began(ac, from, rate, gainNode.at - LEAD);
       led = sr === rate;
     }
 
@@ -2115,6 +2115,9 @@
     function frame() {
       var at = elapsed + segElapsed();
       if (songClk) { var t = songClk.at(lap + at) - lap; elapsed += t - at; at = t; }
+      /* One that follows its music ends as the song comes round: the song
+       * ends there too, on its last beat, and not a moment into its first. */
+      if (follows && led && !looping && !srcNode.over && totalMs - at < 500 * rate) fadeOut(srcNode, gainNode, songClk.when(lap + totalMs)), srcNode.over = 1;
       /* THE BRUSH WAITS FOR THE PAINT (lib/watercolor.js hold, X3), unless
        * the drawing's song keeps the clock. */
       if (!led && timeline && timeline.water) { var hw = global.SkriblWatercolor.hold(timeline, at, rate); if (hw < at) { t0 += (at - hw) / rate; at = hw; } }
@@ -2169,6 +2172,7 @@
         elapsed = (at - totalMs) % totalMs;
         lap += at - elapsed;
         t0 = now();
+        if (srcNode && srcNode.over) startAudio();   // asked to repeat after its song was told to end
         render(elapsed, true);
         markAt = -1;
         reach(elapsed);

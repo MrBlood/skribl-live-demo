@@ -139,6 +139,39 @@ function padFollowKept() {
   if (got && got.at) { f.at = got.at; f.ms = got.ms; }
   return { follow: f };
 }
+/* IN TIME ALL THE WAY. A drawing that follows its music takes its time from the
+ * song's own clock, as heard (lib/holdtiming.js songClock), as a link's player
+ * and the feed's do: a song that began a moment late, a stall, headphones a
+ * fifth of a second behind, and its lines still start on the beat. Asked on
+ * every frame of its replay (app.js editorReplayFrame) with where the page's
+ * clock has the drawing; answers where it is.
+ * THE SONG GOES WHERE THE DRAWING IS TAKEN. A scrub moved the drawing alone,
+ * and from there on neither was in time with the other. So a drawing found
+ * away from where it was left (a scrub, a key, a new speed) has its song begun
+ * again at its place.
+ * AND IT ENDS ON ITS LAST BEAT: the drawing is done as the loop comes round, and
+ * the song, stopped once it was, had begun again.
+ * At a speed the song does not keep, or on the <audio> hand-off, the page's
+ * clock has it, as every other replay. */
+const padSong = window.SkriblHold ? SkriblHold.songClock() : null;
+let padSongSrc = null, padSongAt = 0, padSongWall = 0;
+window.padInTime = (at) => {
+  if (!padSong || !_waLoop.playing() || musicRate() !== replayRate) { padSongSrc = null; if (padSong) padSong.ended(); return at; }
+  const now = performance.now(), len = _waLoop.duration() * 1000, off = () => _waLoop.began().off * 1000;
+  // Where the drawing was as the source began, in the round nearest to it.
+  const place = () => off() + Math.round((at - off()) / len) * len;
+  const away = _waLoop.source() === padSongSrc ? Math.abs(at - padSongAt - (now - padSongWall) * replayRate) > 40 : Math.abs(place() - at) > 60;
+  if (away) startWebAudioLoop(null, (at % len) / 1000);
+  if (_waLoop.source() !== padSongSrc) {
+    padSongSrc = _waLoop.source();
+    padSong.began(audioCtx, place(), replayRate, _waLoop.began().t);
+  }
+  const t = padSong.at(at);
+  playStart -= (t - at) / replayRate;
+  padSongAt = t; padSongWall = now;
+  if (!padRepeat && !padSongSrc.over && playTotal - t < 500 * replayRate) { padSongSrc.over = 1; _waLoop.ends(padSong.when(playTotal)); }
+  return t;
+};
 // The replay's length, on the canvas's own readout, once it changes.
 function padFollowSaid() { if (durationBadge && !playing) { const t = formatDuration(getPlaybackDuration()); if (durationBadge.textContent !== t) durationBadge.textContent = t; } }
 // One line of the drawing in full, the rest of it faint: what the lane shows

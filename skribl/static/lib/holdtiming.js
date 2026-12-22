@@ -154,7 +154,7 @@
   function lay(tl, f) {
     var at = f && f.at, ms = f && +f.ms, n = tl ? tl.length : 0, m = at ? at.length / 2 : 0, L = [], T, i, k, b, q;
     for (i = 0; i < n; i++) if (!tl[i].rc && (!i || tl[i].start)) L.push(i);
-    if (!(m >= 1) || m !== L.length || !(ms > 0)) return tl;
+    if (!m || m !== L.length || !(ms > 0)) return tl;
     T = tl.map(function (p) { return p.playT; });
     // Entries `i` to `z`, in the proportion they were between points a and b: from y to y1.
     function run(i, z, a, b, y, y1) {
@@ -425,8 +425,9 @@
   function songClock() {
     var a = null, last = 0, free = 0;
     return {
-      began: function (c, ms, rate) { a = c ? { c: c, t: c.currentTime, ms: ms, rate: rate, wait: true, lead: 0 } : null; last = free = ms; },
+      began: function (c, ms, rate, t) { a = c ? { c: c, t: t || c.currentTime, ms: ms, rate: rate, wait: true, lead: 0 } : null; last = free = ms; },
       ended: function () { a = null; },
+      when: function (ms) { return a ? a.t + (ms - a.ms) / 1000 / a.rate : 0; },   // the context's time as the song reaches `ms`
       at: function (wall) {
         free += wall - last;   // where the drawing would be had it not waited
         if (a && a.c.state === 'running') a.on = true;

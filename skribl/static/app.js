@@ -1741,7 +1741,7 @@ function buildPlaybackTimeline(own) {
     unit: () => canvas.width / (getCanvasLogicalSize().width || 1) }));
   // FOLLOW THE MUSIC: its lines where its song's settings put them (the Pad
   // works them out as it stands now, editor_music.js; a post says them).
-  if (!own && musicFollow && window.SkriblHold) SkriblHold.lay(out, typeof padFollow === 'function' ? padFollow(out) : musicFollow);
+  if (!own && musicFollow) SkriblHold.lay(out, window.padFollow ? padFollow(out) : musicFollow);
   return out;
 }
 let _rcLive = null;
@@ -1770,7 +1770,7 @@ function getPlaybackDuration(own) {
     if (gap > 0) total += Math.min(gap, pauseAfter(strokes, i));
   }
   total += window.SkriblRecolorPlay ? SkriblRecolorPlay.extra(strokes, recolors) : 0;
-  return (!own && musicFollow && typeof padFollowMs === 'function' && padFollowMs(total)) || total;
+  return (!own && musicFollow && window.padFollowMs?.(total)) || total;
 }
 
 function updateDrawingTimeLabels() {
@@ -1811,7 +1811,7 @@ function beginRecording(continueTake) {
     preRecordSnapshot = drawingPixels().toDataURL();
     unrecordedInk = false;
     strokes = []; strokeGroups = []; recolors = [];   // their lines are base now
-    if (musicFollow && musicFollow.marks) { musicFollow = Object.assign({}, musicFollow); delete musicFollow.marks; }   // ...and so are the ones put somewhere in its song
+    if (musicFollow) musicFollow = { ...musicFollow, marks: null };   // ...the ones put somewhere in its song too
   }
   // continueTake: keep existing strokes/strokeGroups AND the original base so the
   // new take appends on top. Never re-snapshot the base mid-Skribl, or the prior
@@ -2203,6 +2203,7 @@ function editorReplayFrame() {
   // along the drawing's own timeline. The badge and the scrub bar therefore keep
   // reading in the drawing's time, which is what the author is judging.
   let elapsed = (performance.now() - playStart) * replayRate;
+  if (playTimeline.follows) elapsed = padInTime(elapsed);   // by its song's clock (editor_music.js)
   if (playTimeline.water && !(audioEl && musicEnabled)) elapsed = waterHold(playTimeline, elapsed, d => playStart += d);
   if (durationBadge && !durationBadge.hidden) {
     // Written when its second changes, not every frame: each write is a
@@ -2891,7 +2892,7 @@ function applyPendingMusicSettings(meta) {
   trimEnd = Math.max(trimStart + 0.5, Math.min(trimEnd, audioDuration));
   if (meta.crossfadeMs != null) { loopCrossfadeMs = meta.crossfadeMs; if (typeof setCrossfadeUI === 'function') setCrossfadeUI(); }
   if (meta.tempo !== undefined) musicTempo = (window.SkriblMusicDrawer ? window.SkriblMusicDrawer.tempoFrom(meta.tempo) : null);
-  if (meta.follow !== undefined) musicFollow = window.SkriblMusicFit ? SkriblMusicFit.from(meta.follow) : null;
+  if (meta.follow) musicFollow = SkriblMusicFit.from(meta.follow);
   loopCutOnSilence = meta.cut === true;
   updateTrimUI();
 }
@@ -4319,7 +4320,7 @@ function showPlayerError(msg, canRetry) {
       try { src.start(fade.at, dur > 0 ? (offset + SkriblAudioLoop.LEAD * musicRate()) % dur : 0); } catch (e) { fade.disconnect(); return false; }
       paSource = src; paFade = fade;
       // In step only while the clip keeps the drawing's rate (musicRate).
-      if (songClk && musicRate() === replayRate) songClk.began(audioCtx, drawAt, replayRate);
+      if (songClk && musicRate() === replayRate) songClk.began(audioCtx, drawAt, replayRate, fade.at - SkriblAudioLoop.LEAD);
       return true;
     };
     if (audioCtx.state === 'running') return mk();
@@ -4460,6 +4461,11 @@ function showPlayerError(msg, canRetry) {
     if (elapsed < 0) { rafId = requestAnimationFrame(frame); return; }
     if (waitAudio && performance.now() >= musicAt) { waitAudio = false; audioStart(); }
     if (songClk) { const t = songClk.at(elapsed); elapsedBase += t - elapsed; elapsed = t; }
+    // One that follows its music ends as the song comes round: the song ends
+    // there too, on its last beat, and not a moment into its first.
+    if (timeline.follows && paSource && !paSource.over && totalMs - elapsed < 500 * replayRate && musicRate() === replayRate) {
+      SkriblAudioLoop.fadeOut(paSource, paFade, songClk.when(totalMs)); paSource.over = 1;
+    }
     if (isFlip) {
       const cycT = flipDurMs ? (elapsed % flipDurMs) : 0;
       /* THROUGH displayAt(): no instant of the live clock supplies progress 1

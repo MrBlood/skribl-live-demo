@@ -20,6 +20,11 @@ What it holds, on How it works' own examples, drawn with a real pen:
          way; the drawing's own times are untouched; off, the replay is the one it
          was, point for point. The lines glide in the strip. The slider, and how
          many times round.
+  song   THE SONG AND THE DRAWING STAY TOGETHER on the Pad: by the song's clock as it
+         is heard (headphones a fifth of a second behind), and through a drag of the
+         replay's bar, a key, a pause and a new speed. And what reaches the speakers
+         ends on the last beat, on the Pad, a link and the feed, where a moment of
+         the next first beat was heard.
   hold   A LINE HELD. A finger takes one to a beat, its picture over it; its row
          moves it by a step and lets it go; the keyboard does all of that; Undo and
          Redo; a finger going down the page takes nothing.
@@ -48,6 +53,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT))
 from assertions import make_check  # noqa: E402
 import browsing  # noqa: E402
+from soundtap import TAP  # noqa: E402
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 ONLY = {x.strip() for x in os.environ.get("FOLLOW_PART", "").split(",") if x.strip()}
@@ -284,6 +290,91 @@ with sync_playwright() as pw:
               json.dumps(pg.evaluate("() => musicFollow")))
         pg.evaluate("() => { musicEnabled = false; musicFollow = { near: 100 }; syncMusicDrawer(); }")
         check("the song switched off, the drawing keeps its own pace and the card is away", pg.evaluate(LINES)["all"] == own["all"] and not pg.evaluate(SAY)["card"])
+        ctx.close()
+
+    # ------------------------------------------------------------------ song
+    if part("song"):
+        print("\nTHE SONG AND THE DRAWING, TOGETHER")
+        # Where each is: the drawing by its own clock, the song by the audio's, in ms of the replay.
+        BOTH = """() => { const n = _waLoop.duration() * 1000, d = (performance.now() - playStart) * replayRate, b = _waLoop.began(), s = (b.off + (audioCtx.currentTime - b.t) * musicRate()) * 1000;
+          let g = (d - s) % n; if (g > n / 2) g -= n; if (g < -n / 2) g += n; return [Math.round(d), Math.round(g), Math.round(((audioCtx.baseLatency || 0) + (audioCtx.outputLatency || 0)) * 1000), playing]; }"""
+
+        def apart(pg, wait=500):
+            pg.wait_for_timeout(wait)
+            got = []
+            for _ in range(5):
+                got.append(pg.evaluate(BOTH)); pg.wait_for_timeout(40)
+            return sorted(got, key=lambda g: g[1])[2]
+        ctx = b.new_context(**DESK)
+        ctx.add_init_script("Object.defineProperty(AudioContext.prototype, 'outputLatency', { get: () => window.__late || 0 });")
+        ctx, pg = pad(b, on=True, ctx=ctx)
+        pg.evaluate("() => { window.__late = 0.2; document.getElementById('playBtn').click(); }")
+        far = apart(pg, 900)
+        pg.evaluate("() => { stopPlayback(); window.__late = 0; }")
+        check("on headphones a fifth of a second behind, the drawing is where the song is heard to be", abs(far[1] + far[2]) <= 25 and far[2] >= 200, json.dumps(far))
+        pg.click("#playBtn")
+        went = {"played": apart(pg)}
+        r = pg.evaluate("() => { const r = document.getElementById('playScrub').getBoundingClientRect(); return [r.left, r.width, r.top + r.height / 2]; }")
+        pg.mouse.move(r[0] + r[1] * 0.1, r[2]); pg.mouse.down()
+        for i in range(1, 9):
+            pg.mouse.move(r[0] + r[1] * (0.1 + 0.06 * i), r[2]); pg.wait_for_timeout(25)
+        pg.mouse.up()
+        went["dragged on"] = apart(pg)
+        pg.focus("#playScrub")
+        for _ in range(3):
+            pg.keyboard.press("ArrowLeft")
+        went["a key back"] = apart(pg)
+        pg.evaluate("() => { pausePlayback(); }")
+        pg.wait_for_timeout(700)
+        pg.evaluate("() => { resumePlayback(); }")
+        went["paused, and on"] = apart(pg)
+        pg.evaluate("() => { setPreviewSpeed(2); }")
+        went["at 2x"] = apart(pg)
+        pg.evaluate("() => { setPreviewSpeed(1); }")
+        went["at 1x again"] = apart(pg)
+        pg.evaluate("() => { stopPlayback(); }")
+        check("the drawing and its song stay together: played, dragged along the bar, moved by a key, paused, and at another speed",
+              all(g[3] and abs(g[1] + g[2]) <= 45 for g in went.values()) and went["dragged on"][0] > 8000, json.dumps(went))
+        ctx.close()
+
+        # What reaches the speakers: four seconds of song, all of it but the start's 30 ms (lib/audioloop.js LEAD).
+        ctx = b.new_context(bypass_csp=True, **DESK)
+        ctx.add_init_script(TAP)
+        ctx, pg = pad(b, on=True, ctx=ctx)
+        pg.evaluate("() => { trimEnd = 4; musicFollow = { near: 100, times: 1 }; updateTrimUI(); syncMusicDrawer(); }")
+        LEN = "() => { const e = __cap.edges(); return e.sound ? [+((e.last - e.first) / e.sr * 1000).toFixed(1), e.gaps] : [0, e.gaps]; }"
+        heard = {}
+
+        def sounds(page, name, play, over):
+            for _ in range(3):          # a record with a block missing cannot be read (soundtap.py): again
+                page.evaluate("() => __cap.reset()")
+                page.evaluate(play)
+                page.wait_for_timeout(over)
+                heard[name] = page.evaluate(LEN)
+                if not heard[name][1]:
+                    return
+        sounds(pg, "the Pad", "() => document.getElementById('playBtn').click()", 4900)
+        r = pg.evaluate("""async () => { const p = serializeSkribl(); p.title = 'Ends on its beat'; p.visibility = 'public'; const c = SkriblPostedAudio.buildPostedLoopWav({ currentAudioBuffer, trimStart, trimEnd, loopCrossfadeMs, cut: false });
+          Object.assign(p.frames[0].music, { data: c.dataUrl, trimStart: 0, trimEnd: c.duration, crossfadeMs: 0 }); delete p.music;
+          const q = await fetch(window.SKRIBL_API_BASE, { method: 'POST', headers: skriblPostHeaders(), body: JSON.stringify(p) }); return await q.json(); }""")
+        lp = ctx.new_page()
+        lp.goto(BASE + "/s/" + r["id"])
+        lp.wait_for_function("() => typeof strokes !== 'undefined' && strokes.length > 0 && !!currentAudioBuffer", timeout=20000)
+        lp.wait_for_timeout(500)
+        sounds(lp, "a link", "() => document.getElementById('playerPlayBtn').click()", 4900)
+        lp.goto(BASE + "/feed")
+        lp.wait_for_function("(id) => window.SkriblInline && SkriblInline.find(id)", arg=r["id"], timeout=20000)
+        lp.evaluate("(id) => { const p = SkriblInline.find(id); p.el.scrollIntoView(); const m = p.el.parentElement.querySelector('[aria-label=Unmute]') || document.querySelector('[aria-label=Unmute]'); if (m) m.click(); p.play(); }", r["id"])
+        lp.wait_for_timeout(5200)       # the first play fetches and decodes its song
+        sounds(lp, "the feed", f"() => SkriblInline.find('{r['id']}').play()", 4900)
+        check("the song ends on its last beat, with nothing of the next first one: on the Pad, a link and the feed", len(heard) == 3 and all(abs(v[0] - 3970) < 6 and not v[1] for v in heard.values()), json.dumps(heard))
+        # Asked to repeat after its song was told to end: it goes round again with it.
+        lp.evaluate("(id) => { const p = SkriblInline.find(id); p.play(); }", r["id"])
+        lp.wait_for_timeout(3700)
+        lp.evaluate("(id) => { __cap.reset(); SkriblInline.find(id).setLoop(true); }", r["id"])
+        lp.wait_for_timeout(1500)
+        again = lp.evaluate("(id) => { const e = __cap.edges(), s = SkriblInline.find(id).state(); return [s.state, e.sound && Math.round((e.n - e.last) / e.sr * 1000)]; }", r["id"])
+        check("...and one asked to repeat as it ends goes round with its song", again[0] == "playing" and again[1] is not False and again[1] < 60, json.dumps(again))
         ctx.close()
 
     # ------------------------------------------------------------------ hold
