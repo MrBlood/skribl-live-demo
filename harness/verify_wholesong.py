@@ -37,6 +37,7 @@ import gzip
 import io
 import json
 import math
+import re
 import os
 import sys
 import wave
@@ -50,6 +51,10 @@ import browsing  # noqa: E402
 from soundtap import TAP  # noqa: E402
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
+def threw(e):   # what it says and where it was, so one seen once can be found
+    return f"{e.message} | " + " < ".join(re.sub(r"\?v=\w+", "", ln.strip()) for ln in (e.stack or "").splitlines()[1:5])
+
+
 ONLY = {x.strip() for x in os.environ.get("WHOLESONG_PART", "").split(",") if x.strip()}
 DEMOS = ROOT / "skribl" / "static" / "help" / "demos"
 results = []
@@ -100,7 +105,7 @@ def pad(b, opts=PHONE, *, drawing="cat", song=SONG, ctx=None, path="/skribl-pad"
     """The Pad with a drawing and the song, Skribl's pick on it, its beat heard."""
     ctx = ctx or b.new_context(**opts)
     pg = ctx.new_page()
-    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.on("pageerror", lambda e: errs.append(threw(e)))
     pg.goto(BASE + path)
     pg.wait_for_function("() => typeof loadSkribl === 'function' && !!window.SkriblMusicFit")
     pg.evaluate("() => { window.SkriblHints && SkriblHints.hide(); }")
@@ -334,7 +339,7 @@ with sync_playwright() as pw:
         p2.close()
         row = ctx.request.get(BASE + f"/s/{rid}").text()
         lp = ctx.new_page()
-        lp.on("pageerror", lambda e: errs.append(str(e)))
+        lp.on("pageerror", lambda e: errs.append(threw(e)))
         for name, one, at in (("a drawing that follows it", sid, None), ("one that rests under it", rid, None)):
             lp.goto(BASE + "/s/" + one)
             lp.wait_for_function("() => typeof strokes !== 'undefined' && strokes.length > 0 && !!currentAudioBuffer", timeout=20000)
@@ -364,7 +369,7 @@ with sync_playwright() as pw:
                 check("[its link, one that rests under it] it starts at the pace it was drawn, its dot gone while it rests", "watching at 1×" in words and "in time" not in words and dot is True, json.dumps([words, nib, dot], ensure_ascii=False))
         lp.close()
         fp = ctx.new_page()
-        fp.on("pageerror", lambda e: errs.append(str(e)))
+        fp.on("pageerror", lambda e: errs.append(threw(e)))
         fp.goto(BASE + "/feed")
         for name, one in (("a drawing that follows it", sid), ("one that rests under it", rid)):
             fp.wait_for_function("(id) => window.SkriblInline && SkriblInline.find(id)", arg=one, timeout=20000)
@@ -376,7 +381,9 @@ with sync_playwright() as pw:
             check(f"[the feed, {name}] it is as long as the song, and plays the song and not its lead, to the same moment",
                   st["totalMs"] == SECS * 1000 and abs(s["to"] - s["from"] - SECS) < 0.001 and s["from"] > 0.4 and alike(found) and abs(s["o"] - s["from"] - 0.03 - 0) < 1.5, json.dumps([st["totalMs"], s, found]))
             for _ in range(3):
-                fp.evaluate("([id, ms]) => { const p = SkriblInline.find(id); p.pause(); p.seek(ms); __cap.reset(); p.play(); }", [one, (SECS - 2) * 1000])
+                # (Its last play fades as it is paused: heard as the start of this one, it read 2,011 of 1,970 on a quiet machine and 2,057 on a busy one.)
+                fp.evaluate("([id, ms]) => { const p = SkriblInline.find(id); p.pause(); p.seek(ms); }", [one, (SECS - 2) * 1000]); fp.wait_for_timeout(300)
+                fp.evaluate("(id) => { __cap.reset(); SkriblInline.find(id).play(); }", one)
                 fp.wait_for_timeout(2900)
                 e = fp.evaluate(EDGES)
                 if not e[2]:
@@ -395,7 +402,7 @@ with sync_playwright() as pw:
         ctx = b.new_context(**DESK)
         ctx.add_init_script(STARTS)
         pg = ctx.new_page()
-        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.on("pageerror", lambda e: errs.append(threw(e)))
         pg.goto(BASE + "/flip")
         pg.wait_for_function("() => typeof applyFlipDraftObject === 'function' && !!window.SkriblMusicDrawer")
         pg.evaluate("() => { window.SkriblHints && SkriblHints.hide(); }")
@@ -425,7 +432,7 @@ with sync_playwright() as pw:
         fid = r[1].get("id")
         check("...and the server takes it", r[0] in (200, 201) and bool(fid), json.dumps(r)[:200])
         lp = ctx.new_page()
-        lp.on("pageerror", lambda e: errs.append(str(e)))
+        lp.on("pageerror", lambda e: errs.append(threw(e)))
         lp.goto(BASE + "/s/" + fid)
         lp.wait_for_function("() => !!currentAudioBuffer && !!window.__skriblPlayerPage", timeout=20000)
         lp.wait_for_timeout(300)
@@ -457,7 +464,7 @@ with sync_playwright() as pw:
         ctx = b.new_context(**DESK)
         for name in ("a post", "a draft of one"):
             pg = ctx.new_page()
-            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.on("pageerror", lambda e: errs.append(threw(e)))
             pg.goto(BASE + "/skribl-pad")
             pg.wait_for_function("() => typeof loadSkribl === 'function' && !!window.SkriblMusicFit")
             pg.evaluate("(d) => { window.SkriblHints && SkriblHints.hide(); loadSkribl(d, false); }", d)
@@ -620,14 +627,14 @@ with sync_playwright() as pw:
         q = [shape[i * len(shape) // 4:(i + 1) * len(shape) // 4] for i in range(4)] if shape else []
         check("posted, it says every line four times over, and the server's line for it is as long as the song, in time, and has the drawing in it four times",
               code in (200, 201) and len(f["at"]) == 8 * L and f["ms"] == SECS * 1000 and ln.get("play") == SECS * 1000 and ln.get("intime") is True and len(q) == 4 and all(sum(int(c, 36) for c in x) > 40 for x in q), json.dumps([code, len(f["at"]), {k: v for k, v in ln.items()}]))
-        lp = ctx.new_page(); lp.on("pageerror", lambda e: errs.append(str(e)))
+        lp = ctx.new_page(); lp.on("pageerror", lambda e: errs.append(threw(e)))
         lp.goto(BASE + "/s/" + sid); lp.wait_for_function("() => typeof strokes !== 'undefined' && strokes.length > 0 && !!window.__skriblPlayerSeek", timeout=20000); lp.wait_for_timeout(500)
         times = [lp.evaluate("() => buildPlaybackTimeline().map(p => p.playT)"), pg.evaluate("() => buildPlaybackTimeline().map(p => p.playT)")]
         show = surface("link")
         ls = {ms: show(ms) for ms in (U, turns[1] + U, turns[1] - 600, turns[1] - 200, turns[1] + 30, turns[0] + U)}
         check("[its link] every point where the Pad had it, and the same pictures: again, whole, fading, bare", times[0] == times[1] and all(apart(ls[ms]["pic"], shot[ms]["pic"]) < 0.06 for ms in (U, turns[1] + U, turns[1] - 600)) and 0.35 < ls[turns[1] - 200]["a"] < 0.65 and not ls[turns[1] - 600]["dot"] and ink(ls[turns[1] + 30]["pic"]) < 0.03 * full and ls[turns[1] + 30]["a"] == 1,
               json.dumps([times[0] == times[1], [apart(ls[ms]["pic"], shot[ms]["pic"]) for ms in (U, turns[1] + U, turns[1] - 600)], ls[turns[1] - 200]["a"], ls[turns[1] - 600]["dot"], ink(ls[turns[1] + 30]["pic"])]))
-        fp = ctx.new_page(); fp.on("pageerror", lambda e: errs.append(str(e)))
+        fp = ctx.new_page(); fp.on("pageerror", lambda e: errs.append(threw(e)))
         fp.goto(BASE + "/feed"); fp.wait_for_function("(id) => window.SkriblInline && SkriblInline.find(id)", arg=sid, timeout=20000)
         fp.evaluate("(id) => { const p = SkriblInline.find(id); p.el.scrollIntoView(); p.play(); }", sid)
         fp.wait_for_function("(id) => SkriblInline.find(id).state().state === 'playing'", arg=sid, timeout=20000)
@@ -713,7 +720,7 @@ with sync_playwright() as pw:
                 pg.evaluate("() => { trimStart = 0; trimEnd = audioDuration; loopCrossfadeMs = 0; updateTrimUI(); syncMusicDrawer(); audioEl._draftData = 'data:audio/wav;base64,' + 'A'.repeat(17e6); }")
             else:
                 pg = ctx.new_page()
-                pg.on("pageerror", lambda e: errs.append(str(e)))
+                pg.on("pageerror", lambda e: errs.append(threw(e)))
                 pg.goto(BASE + path)
                 pg.wait_for_function("() => typeof applyFlipDraftObject === 'function'")
                 pg.evaluate("(p) => { window.SkriblHints && SkriblHints.hide(); applyFlipDraftObject({ version: 2, playbackMode: 'flip', fps: 4, canvasSize: { cssWidth: 320, cssHeight: 240, dpr: 1 }, frames: [p, p] }); }", {"strokes": [{"x": 9, "y": 9, "t": 0, "size": 9, "color": "#7c5cff", "start": True}, {"x": 90, "y": 60, "t": 90, "size": 9, "color": "#7c5cff"}], "strokeGroups": [2]})
