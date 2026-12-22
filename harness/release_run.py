@@ -154,6 +154,7 @@ BATCHES = [
     ["verify_standin.py"],                 # a real drawing through the stand-in at /host, on the demo's server
     ["verify_social.py"],                  # measures — the Make sheet read on every frame, the first visit's ink; posts to the shared server
     ["verify_socialauth.py"],              # measures — the sign-in screens' words and targets read from the paint; its own server and gunicorn
+    ["verify_facepace.py"],                # measures — how long a face takes to draw, off the player's clock; its own server
     ["verify_socialprofile.py"],           # measures — faces drawn through the real Pad, photographed drawing themselves; its own server
     ["verify_socialposts.py"],             # measures — posts drawn through the real Pad, a post's page read playing; its own server (first half)
     ["verify_socialposts2.py"],            # measures — the same file's second half, its sections from 17 on; its own server

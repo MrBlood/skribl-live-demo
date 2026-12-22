@@ -47,6 +47,8 @@ mute hides nothing on the page you went to.
     /you/face       Draw your face: the drawing the Pad hands back in its face
                     mode (?compose=1&face=1, through lib/composehost.js on your
                     profile), kept as your face (JSON).
+    /you/face-pace  How long your face takes to draw itself on your profile:
+                    2, 3 or 5 seconds, picked in Your face (JSON).
 
 "FACES THAT DRAW THEMSELVES: everyone's picture is a skribl they draw of
 themselves." A face is a skribl like any other, posted through Skribl's
@@ -73,7 +75,7 @@ from flask import jsonify, redirect, render_template, request, url_for
 
 from .accounts import (HANDLE_RE, _json_error, _page, _rests, check_bio, check_link, check_name, drop_face,
                        profile_url)
-from .models import Person, as_utc
+from .models import FACE_SECS, FACE_SECS_FIRST, Person, as_utc
 from .safety import between, i_blocked
 from .security import csrf_token, current_person, origin_ok, over, public_origin, site, token_ok
 
@@ -481,5 +483,28 @@ def register(bp, skribl_blueprint="skribl"):
             drop_face(row.public_id, old)
         return jsonify({"ok": True, "face": made.public_id,
                         "go": profile_url(row.handle) + "?note=face"})
+
+    @bp.post("/you/face-pace")
+    def face_pace():
+        """HOW FAST YOUR PROFILE PICTURE DRAWS (the owner, Dec 21: "Also add
+        choose how fast your profile pic draws"; to 2, 3 or 5 seconds,
+        everybody starting at 3, "Your picks!"): {"secs": one of FACE_SECS},
+        kept with the account, not the drawing, so a new face keeps it; where
+        everybody starts is kept as None."""
+        if not origin_ok() or not token_ok():
+            return _json_error("stale", 403)
+        me = current_person()
+        if me is None:
+            return _json_error("signed_out", 401)
+        if over("gallery", "person|" + me.public_id):
+            return _json_error("limited", 429)
+        body = request.get_json(silent=True)
+        want = body.get("secs") if isinstance(body, dict) else None
+        if type(want) is not int or want not in FACE_SECS:
+            return _json_error("bad", 400)
+        sess = site().session()
+        sess.get(Person, me.id).face_secs = None if want == FACE_SECS_FIRST else want
+        sess.flush()
+        return jsonify({"ok": True, "secs": want})
 
     return bp

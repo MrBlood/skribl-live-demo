@@ -71588,3 +71588,50 @@ LEARNED:
   one line ("it's data") was worth more than an hour of timing the server.
 - THE SECOND STYLESHEET NEVER GOT WHAT THE FIRST ONE HAD. When a file of a kind
   is added beside another, ask what the first one is given on its way out.
+
+## After v331 -- How fast your profile picture draws, built (FUTURE.md 6be, 6ay 43; Dec 21, evening)
+
+THE OWNER, Dec 21, about 6:30 PM: "Also add choose how fast your profile pic
+draws". Mocked that evening in the real Your face sheet, with a face that draws
+at the pace tapped (https://claude.ai/artifact/PuQh9kLVQLcEDv39QCemkM): A, a few
+lengths (2, 4, 8 seconds, As drawn up to 20); B, a slider for the exact seconds.
+The owner, about 8:36 PM: "Real time could be a long time.  A few choices, but
+longest should be 4 or 5 seconds right?" So real time went, and Cal's three were
+2, 3 and 5 (4 left out: beside 5 it looks the same), everybody starting at 3.
+The owner, about 8:41 PM: "Your picks!"
+
+BEFORE: a face drew at four times the pace it was made, and never longer than
+five seconds, so a quickly drawn one was gone in a second or two and a slow one
+took five. NOW it takes the time its person picked, to the hundredth of a
+second, whatever it took to draw.
+
+AS BUILT:
+- THE ROW, in Your face, under the face it is about, in the pieces Settings'
+  Watching is made of (the head, the one pill, the line). A tap is the change:
+  the pill moves, the line says it, and the face above draws again, with the
+  drawing it already has. One that did not reach the account goes back to what
+  is kept and says why.
+- KEPT WITH THE PERSON, not the drawing (`social_people.face_secs`, migration
+  3e9b71c4d2a8, empty is 3), so a new face keeps it.
+- SKRIBL'S HALF: the face macro's `secs`, and `SkriblFace.again()` for a page
+  where somebody picks. `speed` and `most` are as they were for another host.
+- FOUND BY LOOKING AT IT: the pill's tint was not there as the sheet rose (it is
+  placed by its size, and a sheet that is away has none). It is placed as the
+  sheet opens.
+
+FLIP: a face is drawn in the Pad; asked again when faces move (6ay, 36).
+
+THE CHECK: `verify_facepace` (new, 13 rows in six parts, its own server).
+SHOWN RED (`breaks.py`), eight of eight, each in the row it should be: the
+drawing fetched again at a tap; no tint as the sheet rises; the visitor never
+told; drawn again at the old pace; 3 written down; a 4 kept; a tap that did not
+reach never going back; the row shown with no face. `verify_icons` found the
+dial 0.24 of a unit short for a sheet's row; it has a sheet's own drawing now.
+
+AGAINST THE FOUR. Simple: three words in a pill, and you see it at once.
+Playful: tapping it is watching yourself being drawn. Kind: nobody waits. Exact:
+three seconds is three seconds. And does it help someone become more fully
+themselves? How you appear is part of saying who you are.
+
+NOT TESTED HERE: Safari on an iPhone. THE TELL: your page, the pen on your face:
+Draws in is under it.

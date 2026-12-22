@@ -553,6 +553,12 @@ def init_social(app, *, session=None, url_prefix="", skribl_blueprint="skribl"):
     def _first_name_filter(name):
         return _first_name(name)
 
+    # HOW LONG A PERSON'S FACE TAKES TO DRAW ITSELF, their pick (models.face_secs),
+    # a filter on the person for the same reason; and the ones to pick from.
+    from .models import FACE_SECS, face_secs as _face_secs
+    bp.add_app_template_filter(_face_secs, "face_secs")
+    bp.add_app_template_global(FACE_SECS, "FACE_SECS")
+
     # A PERSON'S LINK as the page says it (accounts.link_shown: no https://
     # in front), a filter for the same reason.
     from .accounts import link_shown as _link_shown
