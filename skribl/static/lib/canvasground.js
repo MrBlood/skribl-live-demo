@@ -97,10 +97,12 @@
     if (T && T.onChange) T.onChange(function () { look(false); });
     if (global.document) global.document.addEventListener('skribl:brush', function () { look(true); });
   }
+  /* Whether the canvas is still on the ground this file gave it: one brought
+   * with a drawing laid in (a draft, a backup) is that drawing's. */
+  function ours() { return !!given && !!on && String(on.ground() || '').toLowerCase() === given; }
   function look(glides) {
     var want = groundNow();
-    if (!given || want === given) return;
-    if (String(on.ground() || '').toLowerCase() !== given || !on.blank()) return;
+    if (want === given || !ours() || !on.blank()) return;
     (on.past ? on.past() : []).forEach(keptOn);
     given = bare = want;
     var el = glides && (global.document.querySelector('.canvas-wrap') || global.document.getElementById('pad'));
@@ -124,9 +126,9 @@
    * a ground has been picked by hand. */
   function keptOn(it) { if (was && given && it && typeof it === 'object' && !was.has(it)) was.set(it, given); }
   function turned(gone, come) {
-    if (!given || !on || !was) return;
+    if (!ours()) return;
     keptOn(gone);
-    var g = on.blank() ? bare : come && typeof come === 'object' ? was.get(come) : null;
+    var g = on.blank() ? bare : was && come && typeof come === 'object' ? was.get(come) : null;
     if (g && g !== given) { given = g; on.set(g); }
   }
 

@@ -10,8 +10,8 @@ canvas a line is all but gone. What it holds, on the Pad and on Flip:
   pick   THE BRUSH PICKED turns a blank canvas to Paper, and putting it down turns it back,
          gliding (at once under Reduce Motion); the theme still moves a blank one otherwise.
   left   LEFT ALONE: a canvas drawn on, one whose colour was picked by hand (even the one it
-         already had), a draft brought back, a photo on it, words typed and not yet written,
-         and her paper under a draw-back.
+         already had), a draft brought back, a drawing opened over it, a photo on it, words typed
+         and not yet written, and her paper under a draw-back.
   back   WHAT UNDO AND REDO BRING BACK is on the ground it was on: a line undone on the dark
          canvas, Paper brought, Redo; a cleared drawing and Undo clear; and paint drawn since
          stays on its Paper.
@@ -49,7 +49,7 @@ def part(x):
 if ONLY:
     print(f"WATERPAPER_PART={','.join(sorted(ONLY))}: part of the suite, not its run")
 
-PAPER, DARK = "#f6f2ea", "#0d0f14"
+PAPER, DARK, NAVY = "#f6f2ea", "#0d0f14", "#1b2a4e"
 # A picture 8 across: a photo on the canvas.
 PHOTO = {"name": "p.png", "mimeType": "image/png", "buffer": base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAFElEQVR4nGOM6jnBgA0wYRUdtBIAUz0Bvr3yAr8AAAAASUVORK5CYII=")}
 HAS_PHOTO = "() => !!(document.getElementById('pad') ? bgImage : photoBg)"
@@ -182,7 +182,7 @@ with sync_playwright() as p:
     if part("left"):
         print("\nLEFT ALONE")
         STORED = "() => { const r = localStorage.getItem(AUTOSAVE_KEY); if (!r) return false; const d = JSON.parse(r); return !!((d.strokes && d.strokes.length) || (d.frames && d.frames.some(f => f.strokes && f.strokes.length))); }"
-        for label, path, _u, _r in EDITORS:
+        for label, path, undo, redo in EDITORS:
             ctx, pg = fresh(b)
             go(pg, path)
             draw(pg)
@@ -216,6 +216,35 @@ with sync_playwright() as p:
             pick(pg, "watercolor")
             st = pg.evaluate(INFO)
             check(f"{label}: a canvas with a photo on it keeps its colour", st["kept"] == DARK, json.dumps(st))
+            ctx.close()
+            # A DRAWING OPENED HERE (a saved draft, a backup) is on its own colour, and it stays on it when it is cleared
+            # or undone to nothing, whatever this canvas was given before.
+            ctx, pg = fresh(b)
+            go(pg, path)
+            draw(pg)
+            pg.evaluate("(c) => { const i = document.getElementById('customBgInput'); i.value = c; i.dispatchEvent(new Event('input', { bubbles: true })); }", NAVY)
+            doc = pg.evaluate("() => JSON.parse(JSON.stringify(document.getElementById('pad') ? serializeFlip() : serializeSkribl()))")
+            ctx.close()
+            ctx, pg = fresh(b)
+            go(pg, path)
+            draw(pg)
+            press(pg, undo)
+            pick(pg, "watercolor")
+            press(pg, redo)                                  # dark again, the blank one's last ground Paper
+            pg.evaluate("() => { if (typeof recording !== 'undefined' && recording) document.getElementById('recordBtn').click(); }")
+            pg.wait_for_timeout(300)
+            pg.evaluate("(d) => document.getElementById('pad') ? applyFlipDraftObject(d) : loadSkribl(d)", doc)
+            pg.wait_for_timeout(500)
+            opened = pg.evaluate(INFO)["kept"]
+            pg.evaluate("() => document.getElementById('pad') ? clearAllPages() : clearCanvas()")
+            pg.wait_for_timeout(200)
+            pick(pg, "ink")
+            pick(pg, "watercolor")
+            cleared = pg.evaluate(INFO)["kept"]
+            draw(pg)
+            press(pg, undo)
+            undone = pg.evaluate(INFO)["kept"]
+            check(f"{label}: a drawing opened over it keeps its own colour, cleared, and undone to nothing", [opened, cleared, undone] == [NAVY] * 3, json.dumps([opened, cleared, undone]))
             ctx.close()
             # HER PAPER, UNDER A DRAW-BACK: dark, as the canvas under it was.
             ctx, pg = fresh(b)
@@ -279,6 +308,17 @@ with sync_playwright() as p:
         press(pg, "clearUndoBtn")
         st, n = pg.evaluate(INFO), pg.evaluate("() => strokes.length")
         check("Pad: a drawing cleared on the dark canvas, then Watercolor: Paper; Undo clear, and it is back on the dark", on(paper, PAPER) and on(st, DARK) and n > 0, json.dumps([paper, st, n]))
+        ctx.close()
+        ctx, pg = fresh(b)
+        go(pg, "/flip")
+        draw(pg)
+        pg.evaluate("() => clearAllPages()")
+        pg.wait_for_timeout(200)
+        pick(pg, "watercolor")
+        paper = pg.evaluate(INFO)
+        press(pg, "clearUndo")
+        st, n = pg.evaluate(INFO), pg.evaluate("() => frames[0].strokes.length")
+        check("Flip: its pages cleared on the dark canvas, then Watercolor: Paper; Undo clear, and they are back on the dark", on(paper, PAPER) and on(st, DARK) and n > 0, json.dumps([paper, st, n]))
         ctx.close()
 
     # ------------------------------------------------------------------ new
@@ -353,7 +393,9 @@ with sync_playwright() as p:
             with pg.expect_response(lambda q: q.request.method == "POST" and "/api/skribls" in q.url, timeout=30000) as got:
                 press(pg, "postSubmitBtn")
             pid = got.value.json().get("id")
-            pg.evaluate("() => localStorage.setItem('skribl_brush', 'watercolor')")
+            # The author's own draft goes, at a page that writes none: with it there, the canvas would wait for that.
+            pg.goto(BASE + "/gallery")
+            pg.evaluate("() => { Object.keys(localStorage).filter(k => /^skribl([.]shape|_autosave|_flip_autosave)/.test(k)).forEach(k => localStorage.removeItem(k)); localStorage.setItem('skribl_brush', 'watercolor'); }")
             pg.goto(f"{BASE}{path}?wrap={pid}")
             pg.wait_for_function(READY, timeout=15000)
             pg.wait_for_timeout(1200)
