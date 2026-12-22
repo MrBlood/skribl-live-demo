@@ -71907,30 +71907,48 @@ LEARNED, FOR THE NEXT SESSION:
 - A DRAWING'S BLOCKS ARE ALREADY IN THE MUSIC DRAWER (lib/musictimeline.js, the
   lane): the fit needs no new picture, only their places.
 
-## After v331 -- A glide is read by the frame's own time (main red after #1458, one row; Dec 22, 1 AM)
+## After v331 -- Main red twice after #1458: a painted page's first dot, and a glide read by the wrong clock (Dec 22, 1 to 2 AM)
 
-MAIN'S RUN AFTER #1458 (50993337790): 21 jobs of 22 green, and one row red in the
-other, on PostgreSQL's fourth part: Flip's music drawer, "closing a door from the
-drawer's end, its tile glides rather than leaps", 152px "in a 13ms frame" against
-139. Green in the same run on SQLite, in #1458's own run on both, and alone here,
-247 of 247.
+Two runs, one red row in each, every other job green. One was the app, one was the
+check.
 
-NOT THE DRAWER: THE RULER. The glide is the browser's own smooth scroll, and the
-browser moves it by each frame's own time. The check read `performance.now()` when
-its turn in the frame came. A turn held up behind other work reads that clock late,
-and the next one soon after: two frames' ordinary travel looks like one leap. Made
-here on a bare page by holding up one turn: 152px "in 1 ms" by the clock, 33 ms by
-the frame's own time, an ordinary 76 a frame. It was seen before and worked round
-twice without its cause (after #759, the travel divided by the frames it took; after
-#825, "218px of 353 in a 15ms frame, no write").
+1. A PAGE'S FIRST DOT OF PAINT, THE APP'S (50994133973, on SQLite's seventh part:
+verify_flipwater, "the feed's player plays the Flip, each page with its paint (none
+of its frames bare once it plays)"). #1458 keeps the steps a page's water passes, one
+for each thirtieth of a second, and the first was kept at the END of the first
+thirtieth. A page whose first points come quicker than that had none of its paint
+for a frame or two; before #1458 its first dot was there from its first frame. On
+this box the test's pen is slower than a step, so it never showed here, nor in
+#1458's own run: read frame by frame in the feed, before and after, the same.
+MENDED: the first step is the first point. The row that holds it
+(`verify_waterahead`, `self`): a line on dry paper whose first nine points come in
+one step has its first dot on its first frame, the same water a file works out.
+SHOWN RED on the code as it was: 112 cells of paint in the file's, none in the page.
 
-MENDED: the time beside each reading is `document.timeline.currentTime`, the
-frame's own, in the four suites that judge a step by the time it took and read the
-clock: verify_sheetswipe, verify_drawerreveal, verify_musicdoors, verify_text.
+2. A GLIDE READ BY THE WRONG CLOCK, THE CHECK'S (50993337790, on PostgreSQL's fourth
+part: verify_sheetswipe, Flip's music drawer, "closing a door from the drawer's end,
+its tile glides rather than leaps", 152px "in a 13ms frame" against 139; green in the
+same run on SQLite, in #1458's own on both, and alone here, 247 of 247). The glide is
+the browser's own smooth scroll, and the browser moves it by each frame's own time.
+The check read `performance.now()` when its turn in the frame came. A turn held up
+behind other work reads that clock late, and the next one soon after: two frames'
+ordinary travel looks like one leap. Made here on a bare page by holding up one turn:
+152px "in 1 ms" by the clock, 33 ms by the frame's own time, an ordinary 76 a frame.
+It was seen before and worked round twice without its cause (after #759, the travel
+divided by the frames it took; after #825, "218px of 353 in a 15ms frame, no write").
+MENDED: the time beside each reading is `document.timeline.currentTime`, the frame's
+own, in the four suites that judge a step by the time it took and read the clock:
+verify_sheetswipe, verify_drawerreveal, verify_musicdoors, verify_text (its Your hand
+row was red beside others the same way, 483px of 874 "in one step", and green alone).
 verify_pages and verify_drawerside read the frame's already (what
-requestAnimationFrame hands over). Nothing in the app changed.
+requestAnimationFrame hands over). STILL RED ON A REAL LEAP: the drawer made to snap
+shut (lib/drawerdetent.js shrinkGently, instant), both editors' rows.
 
-THE HABIT, with #759's: a step is judged against the time it took, and that time is
-the FRAME'S. `performance.now()` inside a frame says when the check ran.
-
-@@RED@@
+THE HABITS:
+- A step is judged against the time it took (#759), and that time is the FRAME'S.
+  `performance.now()` inside a frame says when the check ran.
+- A RED IN WHAT YOU JUST CHANGED IS READ AS TRUE FIRST. The first of these looked
+  like a sample landing in a page's first instant, and was; that instant was bare
+  because of the change.
+- A TIMING THAT DEPENDS ON HOW FAST THE TEST'S PEN IS needs a page whose times are
+  written down, not drawn: `quick`, in that row.
