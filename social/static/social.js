@@ -630,6 +630,89 @@
 
   window.SocialKeyboard = keyboardFor;
 
+  /* KEPT ON THIS DEVICE WHILE IT IS BEING MADE (window.SocialKept). What Make
+   * holds has been since Nov 28 (the Bluesky diagnostic's first fix, the
+   * owner's "yes"); since Dec 21 everything (the owner, of the drawings the Pad
+   * was losing over a page: "You are finding so many things, maybe look
+   * harder?"). What the site's own pages are holding is put here as it changes,
+   * each under its own name: Make's post, a draw-back on one post, a comment on
+   * one page, the words of a post being edited, your profile's. For this person
+   * alone (`data-keep`, their public id: two people who sign in on one browser
+   * never see each other's), in IndexedDB, since a drawing with a photo or
+   * music is more than localStorage holds; for a fortnight. Where storage is
+   * refused (a private window) everything works as it did, and nothing is kept.
+   *
+   *   SocialKept.put(what, record)     SocialKept.drop(what)
+   *   SocialKept.get(what) -> the record, or null
+   *   `what` '' is Make's own post; get and drop take another person's key
+   *   next ('~out', what was made signed out, taken in once: compose.js).
+   *
+   * A STORE THAT DOES NOT ANSWER NEVER HOLDS A DOOR SHUT: an iPhone's has gone
+   * quiet for a page's whole life, with no error. get says null after a second
+   * and a half, and hands what comes later than that to `late`, its last word.
+   *
+   * THE STORE IS OPENED AS THE PAGE STARTS, not as it goes: the last words are
+   * written while the page is being taken away, and a store opened then never
+   * answered in time. The drawing in an editor is its own to keep (Skribl's
+   * lib/composekeep.js; keep, below). */
+  window.SocialKept = (function () {
+    var DAYS = 14, WAIT = 1500, made = doc.getElementById('composeSheet'), who = (made && made.getAttribute('data-keep')) || '';
+    var db = null;
+    function shelf(go, none) {
+      function on(d) {
+        var os;
+        try { os = d.transaction('kept', 'readwrite').objectStore('kept'); } catch (e) { return false; }
+        go(os);
+        return true;
+      }
+      if (!who || !window.indexedDB) { none(); return; }
+      if (db && on(db)) return;
+      db = null;
+      try {
+        var r = window.indexedDB.open('blooby-compose', 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore('kept'); };
+        r.onsuccess = function () {
+          var d = db = r.result;
+          d.onversionchange = function () { d.close(); if (db === d) db = null; };
+          d.onclose = function () { if (db === d) db = null; };
+          if (!on(d)) none();
+        };
+        r.onerror = none;
+      } catch (e) { none(); }
+    }
+    function nothing() { /* refused: it works as it did */ }
+    function key(what, as) { return (as || who) + (what ? '/' + what : ''); }
+    /* Asked for now, not once the page has had time to answer. */
+    function now(os) { try { if (os.transaction.commit) os.transaction.commit(); } catch (e) { /* it commits by itself */ } }
+    shelf(nothing, nothing);
+    return {
+      put: function (what, rec) {
+        rec.at = Date.now();
+        shelf(function (os) { os.put(rec, key(what)); now(os); }, nothing);
+      },
+      drop: function (what, as) { shelf(function (os) { os.delete(key(what, as)); now(os); }, nothing); },
+      get: function (what, as, late) {
+        return new Promise(function (ok) {
+          var gone = false, t = setTimeout(function () { gone = true; ok(null); }, WAIT);
+          function say(rec) {
+            clearTimeout(t);
+            if (!gone) ok(rec);
+            else if (rec && late) late(rec);
+          }
+          shelf(function (os) {
+            var g = os.get(key(what, as));
+            g.onsuccess = function () {
+              var rec = g.result || null;
+              if (rec && !(rec.at > Date.now() - DAYS * 864e5)) { os.delete(key(what, as)); rec = null; }
+              say(rec);
+            };
+            g.onerror = function () { say(null); };
+          }, function () { say(null); });
+        });
+      }
+    };
+  })();
+
   /* THE EDITOR, OVER THE PAGE: Skribl's Pad or Flip in compose mode, in a
    * frame over the page, for your face (profile.js) and for a post (posts.js).
    * Skribl's lib/composehost.js is the editor's side of it (the frame's
@@ -642,7 +725,8 @@
    * focus back to where the person was. The editor brings its own ×; a tap
    * beside a desk's card puts it away, the drawing kept in it.
    *
-   *   var over = SocialPadOverlay(wrap, { openers, onDone, onReady, onAway });
+   *   var over = SocialPadOverlay(wrap, { editor, openers, onDone, onReady, onAway });
+   *                            // editor: 'flip' for Flip's; the Pad when not said
    *   over.open(back)          // back: what takes focus when it goes
    *   over.guide(file, back)   // a face's photo to trace (composehost guide)
    *   over.openDraft(id, back) // a saved draft on its canvas (the composer's
@@ -654,6 +738,13 @@
    *   over.art(o)              // post as art, offered in the editor's Post
    *                            // sheet (composehost art; o null takes it back)
    *   over.refuse(words)       // the art could not be posted: its sheet says why
+   *   over.keep(what)          // what it is about to be opened for ('post', a
+   *                            // comment on this page): kept as it is drawn, for
+   *                            // this person, and back when it is opened for
+   *                            // that again (composehost keep). Said first
+   *   over.forget(what, made)  // posted, sent or taken out: what that editor
+   *                            // ('pad', 'flip'; neither said, both) made of
+   *                            // it is kept no more
    *   over.sheet(back, on)     // the editor with its own Post sheet open on
    *                            // its drawing (Wrap it again, a Change);
    *                            // on 'paper': on its papers (a drawing's
@@ -662,7 +753,8 @@
    * `onDone(payload, preview, hasAudio, lines)`: a drawing handed back, with
    * where a viewer starts and what shows before Play in a few words
    * (composehost's `lines`; compose.js says them under a draw-back).
-   * `onArt(payload, preview, title)`: art chosen where it was offered; the
+   * `onArt(payload, preview, title, made)`: art chosen where it was offered,
+   * and which editor made it; the
    * overlay stays up while the composer posts it (compose.js).
    *
    * `wrap` is the overlay (.facepad: its scrim, its sheet, its frame, and the
@@ -698,12 +790,19 @@
       try { frame.contentWindow.postMessage({ type: 'skribl:compose:sheet', on: sheetOn }, window.location.origin); }
       catch (e) { /* the frame is gone: nothing to ask */ }
     }
-    /* Whatever `go` does to the frame: a new address means a new editor,
-       which has not said ready yet. */
+    /* Whatever `go` does to the frame: a new editor has not said ready yet
+       (composehost open says whether it is one: another address, or opened for
+       something else), and its veil is over it until it has. */
     function moved(go) {
-      var at = frame.getAttribute('src');
+      var was = pad.fresh();
       go();
-      if (frame.getAttribute('src') !== at) heard = false;
+      if (pad.fresh() !== was) { heard = false; wrap.classList.remove('is-ready'); }
+    }
+    /* WHOSE IT IS goes with what it is for: the person's public id, or nobody's
+       ('~out'), as Make keeps what it holds (compose.js KEPT). */
+    function forWhom(what) {
+      var made = doc.getElementById('composeSheet'), who = made ? made.getAttribute('data-keep') : '';
+      return who && what ? who + '/' + what : '';
     }
 
     /* The page behind goes inert while it is up, and comes back as it was:
@@ -752,6 +851,7 @@
     }
 
     var pad = window.SkriblComposeHost.create({
+      editor: o.editor,
       frame: frame,
       src: wrap.getAttribute('data-compose'),
       onOpen: function () {
@@ -786,7 +886,7 @@
         if (o.onReady) o.onReady();
       },
       onDone: function (payload, preview, hasAudio, lines) { if (o.onDone) o.onDone(payload, preview, hasAudio, lines); },
-      onArt: o.onArt ? function (payload, preview, title) { o.onArt(payload, preview, title); } : null,
+      onArt: o.onArt ? function (payload, preview, title, made) { o.onArt(payload, preview, title, made); } : null,
       onCancel: function () { if (o.onAway) o.onAway(); }
     });
 
@@ -836,6 +936,8 @@
       },
       art: function (x) { pad.art(x); },
       refuse: function (words) { pad.refuse(words); },
+      keep: function (what) { pad.keep(forWhom(what)); },
+      forget: function (what, made) { var k = forWhom(what); if (k) pad.forget(k, made); },
       /* Art kept, not posted (compose.js SIGNED OUT): the editor's sheet goes
          away, then the editor, as the scrim puts it away. */
       kept: function () { pad.kept(); },

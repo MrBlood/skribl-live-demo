@@ -102,7 +102,7 @@ MEASURED = {
     "verify_fullsmart.py": 120, "verify_galib.py": 250, "verify_gallery.py": 170,
     "verify_hello.py": 160, "verify_help.py": 50, "verify_helpclaims.py": 110,
     "verify_helpdemos.py": 260, "verify_hold.py": 60, "verify_hostconfig.py": 60,
-    "verify_identity.py": 230, "verify_inline.py": 210, "verify_jsstrip.py": 150,
+    "verify_identity.py": 230, "verify_inline.py": 210, "verify_jsstrip.py": 150, "verify_keepdrawing.py": 360,
     "verify_layout.py": 200, "verify_learncard.py": 360, "verify_letitdry.py": 140,
     "verify_letters.py": 110, "verify_library.py": 170, "verify_linkpage.py": 80,
     "verify_liquify.py": 40, "verify_lock.py": 60, "verify_menu.py": 150, "verify_motion.py": 40,

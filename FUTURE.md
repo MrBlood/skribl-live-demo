@@ -3671,7 +3671,10 @@ changed, for the owner to pick:
 - A DRAWING BEING MADE IN THE PAD OVER A PAGE (Make's Draw, a comment's, a
   letter's) IS NOT KEPT if that page goes: a reload, or on a phone a nudge
   tapped, the app having one window. The Pad's own page keeps its drawing.
-  Cal's default: mend it, as a fix ("nothing is lost").
+  Cal's default: mend it, as a fix ("nothing is lost"). MENDED the same
+  evening, and everything else a person makes on the site with it (the owner:
+  "You are finding so many things, maybe look harder?"): DECISIONS.md, "Kept
+  while it is made"; docs/SOCIAL-SITE.md section 147.
 
 ## 6be. How fast your profile picture draws (owner, Dec 21: "Also add choose how fast your profile pic draws") — NOT YET MOCKED
 
@@ -3713,6 +3716,71 @@ FOR THE MOCK, NONE DECIDED:
    a visitor is never kept waiting.
 4. Flip: not yet. A face is drawn in the Pad until I10, animated profile
    pictures (6ay, 36), and then it is asked again.
+
+## 6bf. A full song, the drawing fitted to it, and a video you could release (owner, Dec 21: "Also maybe a full song?") — FILED, NOT YET MOCKED
+
+The owner, Dec 21, about 7:30 PM, while the lost-drawing mend was being built
+(each kept on one line, as typed):
+
+"Also maybe a full song?  So people can do videos with it?  Expand size of finish product to be full size song and art (and other media undefined) for a video production."
+
+And about 7:45 PM, to Cal's first answer (a loop of up to twenty seconds
+today; a whole song posted on Blooby wanting the lawyer's word first):
+
+"They will be original songs!  20 sec loop is arbitrary to save room, but full song seems cool and make drawing fit with music"
+
+And a few minutes after that:
+
+"The drawing fitting the sample is key"
+
+CAL'S READING, until the owner says otherwise: today a piece of a song goes
+round under a drawing, and a video is as long as the drawing. This is the other
+way round: the song is whole and leads, THE DRAWING IS FITTED TO IT, and what
+comes out is a finished piece somebody could release (a music video, made of
+drawings), with room later for other things in it (a photo, a clip, words). The
+songs are the artist's own, so the artist may post them: it can be a post's
+music as well as a video's. It fits what Pad is: watching a drawing come alive,
+at the pace of a song. Does it help someone become more fully themselves? Yes:
+a song they made, with the hand they drew it in.
+
+WHAT THERE IS TODAY (checked Dec 21):
+- A song under a drawing is a stretch of up to TWENTY SECONDS that goes round
+  (skribl/static/lib/looptrim.js, MAX_LOOP_SECONDS, both editors), set to save
+  room (the owner's own words above). The server's ceilings are far past it: 12
+  MB and 15 minutes (skribl/validation.py).
+- ROOM MAY NOT BE THE WALL IT WAS. The loop is posted uncompressed (a WAV, one
+  voice: about 88 KB a second, so twenty seconds is about 1.8 MB). A song of
+  three and a half minutes as an ordinary MP3 is about 5 MB, and squeezed to 96
+  kbit/s about 2.5 MB. To be measured with real songs before anything is built,
+  with what it adds to the database a month (money: the owner's yes).
+- A video is as long as the drawing takes, and a moment more
+  (skribl/static/editor_export.js; Flip's as long as its pages), made on the
+  person's own phone or computer, the music in it.
+- THE PIECES THAT WOULD FIT A DRAWING TO A SONG are here already: Fit gives a
+  replay a length (lib/replayline.js); Skribl hears a song's beat, its bars and
+  whether it is in three or four (lib/musicears.js); Flip's Beat sets its pages
+  to it.
+
+THE ORDER, FROM THE OWNER'S LAST LINE ("is key"): THE DRAWING FITTED TO THE
+MUSIC COMES FIRST, AND BY ITSELF. Today it only goes the other way: the music
+drawer's Fit makes the loop as long as the drawing. Turned round, the drawing
+plays as long as the music under it, twenty seconds of it or a whole song, so
+it can be mocked and built before full songs are, the Pad and Flip alike (a
+Flip's Beat already sets its pages to the music). Full songs, then the video.
+
+FOR THE MOCK, NONE DECIDED:
+1. HOW THE DRAWING MEETS THE MUSIC, first, since it is the heart of it: paced to
+   last all of it; its lines starting on the beat; or its parts on the song's
+   parts (the verse, the chorus), set by hand. Exact control stays the
+   artist's: the music never decides for them.
+2. When the drawing is shorter than the song: it rests, it plays again, or
+   another drawing follows (a series, 6ay 28).
+3. Where it lives: a post, a video saved to the phone, or both from one place.
+4. The video's shape and size: what a phone or a video site wants (tall, wide,
+   square), 1080 lines at least.
+5. The other media, one at a time: a photo, a clip, words in your own hand.
+6. One plain line where a song is added: that it is yours, or yours to use (the
+   lawyer's note asks what the rules should say).
 
 ## 7. The honest state
 

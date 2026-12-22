@@ -47,6 +47,8 @@ const AUTOSAVE_KEY = 'skribl_autosave_v1';
 
 // COMPOSE MODE KEEPS NO PAD DRAFT (v315). The Pad opened from a host's composer
 // is drawing an attachment, and the host holds that drawing (composehost.js).
+// What is not the host's yet is kept in a place of its own, never this slot
+// (lib/composekeep.js, KEPT WHILE IT IS DRAWN, below: Dec 21).
 // Sharing this slot did three wrong things: a drawing removed from the post
 // came back on the next open, an unrelated Pad draft appeared inside someone's
 // post, and "Add to post" left its drawing to overwrite the author's own Pad
@@ -223,6 +225,7 @@ if (typeof loadSkribl === 'function') {
     const r = _loadSkribl.apply(this, arguments);
     // Only a document that actually opened: a refused file changes nothing.
     if (skriblLoadSeq !== before) {
+      if (window.SkriblKeep) window.SkriblKeep.changed();   // over a host's page: the host's own `load` settles it
       // The media only, read where readers read it (app.js currentFrameMedia),
       // not the whole document normalised a second time: for a long drawing
       // that was every point rewritten again, a tenth of opening its file.
@@ -544,6 +547,8 @@ function noteLength(saved) {
 }
 
 function writeAutosave() {
+  // Over a host's page the drawing is kept for what it was opened for.
+  if (window.SkriblKeep) { window.SkriblKeep.save(); return; }
   // Player mode is read-only — never mutate the editor's autosave.
   if (document.body.classList.contains('player-mode') || PAD_DRAFT_OFF) return;
   // "Open it" on a waiting drawing (lib/othertab.js) is reloading this page.
@@ -656,6 +661,7 @@ function writeAutosave() {
 // (review P0-2: draw a stroke, tap Flip inside 1.2s, work gone).
 function flushPadDraft() {
   clearTimeout(autosaveTimer);
+  if (window.SkriblKeep) return window.SkriblKeep.flush();
   // Nothing new since the last save, and the slot now holds another tab's
   // newer drawing: leave it the newest (lib/othertab.js, T1).
   if (draftRev === durableRev && padSlot && padSlot.wouldMove()) return draftIsDurable();
@@ -668,6 +674,7 @@ function scheduleAutosave() {
   // Same triggers as ever, one new fact: something changed, so the draft on
   // disk no longer matches the document. draftRev is that fact as a number.
   draftRev++;
+  if (window.SkriblKeep) window.SkriblKeep.changed();
   clearTimeout(autosaveTimer);
   autosaveTimer = setTimeout(autosaveWhenLifted, 1200);
 }
@@ -687,6 +694,7 @@ function autosaveWhenLifted() {
 
 function clearAutosave() {
   clearTimeout(autosaveTimer);
+  if (window.SkriblKeep) { window.SkriblKeep.changed(); window.SkriblKeep.save(); }
   if (PAD_DRAFT_OFF) durableRev = draftRev;
   else try { slotRemove(); durableRev = draftRev; } catch (e) {}
   // The draft is being deliberately discarded (posted, or cleared) — the
@@ -1149,6 +1157,44 @@ function restoreAutosave(data) {
   // said by the boot below, once no question is showing.
 }
 
+/* KEPT WHILE IT IS DRAWN, OVER A HOST'S PAGE (lib/composekeep.js; loaded in
+   compose mode alone). The drawing is written as the autosave above writes it,
+   and laid in as a host lays one in (loadSkribl, saying nothing), so it comes
+   up under every rule Edit drawing already has: finished, Keep drawing on its
+   canvas, Undo reaching its lines. What was undone comes back as undone, as a
+   reload of the Pad's own page brings it. A line the page went in the middle
+   of is closed where it stopped. A photo or a song whose bytes did not come
+   back is asked for again by its card in the drawer, as on that page. */
+if (window.SkriblKeep) window.SkriblKeep.attach({
+  editor: 'pad',
+  empty: () => !hasContent && !strokes.length && !redoStack.length && !_mediaPresent(),
+  busy: () => mediaBusy > 0,
+  shape: () => { const lg = getCanvasLogicalSize(); return Math.round(lg.width) + 'x' + Math.round(lg.height) + 'x1'; },
+  text: () => JSON.stringify(serializeAutosave()),
+  media: () => ({
+    photo: (photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg._draftData) || null,
+    music: (audioEl && audioEl._draftData) || null
+  }),
+  lay: (text, media) => {
+    const d = unpackDraft(JSON.parse(text)), pm = d.photoMeta, mm = d.musicMeta;
+    const pts = d.strokes || [], groups = (d.strokeGroups || []).slice();
+    const open = pts.length - groups.reduce((n, g) => n + g, 0);
+    if (open > 0) groups.push(open);
+    loadSkribl({
+      version: 2, schemaVersion: 2, playbackMode: 'replay', fps: null, title: d.title, canvasSize: d.canvasSize,
+      pauseMode: d.pauseMode, playSpeed: d.playSpeed || 'auto', playLoop: d.playLoop, takes: d.takes,
+      frames: [{ strokes: pts, strokeGroups: groups, baseSnapshot: d.baseSnapshot, background: d.background, recolors: d.recolors,
+                 photo: media.photo ? Object.assign({}, pm, { data: media.photo }) : null,
+                 music: media.music ? Object.assign({}, mm, { data: media.music }) : null }]
+    }, false);
+    const undone = d.redoStrokes && d.redoStrokes.length;
+    if (groups.length || undone) rebuildHistoryForRestore(undone ? d.redoStrokes : pts, undone ? d.redoStrokeGroups : groups, groups.length, !!preRecordSnapshot);
+    if (pm && !media.photo) pendingPhotoMeta = pm;
+    if (mm && !media.music) pendingMusicMeta = mm;
+    refreshPendingCards();
+  }
+});
+
 // ---------- Autosave wiring ----------
 (function initAutosave() {
   // Player mode is read-only: no restore prompt, no autosave triggers. Covers
@@ -1564,7 +1610,10 @@ document.addEventListener('visibilitychange', () => {
   //   compose (v316): the Pad in a host's composer keeps no draft at all, so
   //       every drawing on the canvas is at risk when Flip Mode is chosen —
   //       and the sheet says so in those words, not the storage ones.
-  const atRisk = () => PAD_DRAFT_OFF ? !!(hasContent || strokes.length) : !flushPadDraft();
+  //   kept (Dec 21): over a page that keeps it (lib/composekeep.js) the
+  //       drawing waits for the Pad to come back, so nothing is at risk and
+  //       nothing is asked; a host that keeps nothing asks as before.
+  const atRisk = () => (PAD_DRAFT_OFF ? !!(hasContent || strokes.length) : true) && !flushPadDraft();
   if (PAD_DRAFT_OFF) {
     const t = document.getElementById('leaveSheetTitle'), bd = leaveSheet.querySelector('.leave-body');
     if (t) t.textContent = 'Switch to Flip?';

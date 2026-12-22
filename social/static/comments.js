@@ -520,7 +520,7 @@
     left.textContent = n <= 100 ? say('c_left', { n: n }) : '';
     holdPost();
   }
-  if (words) { words.addEventListener('input', grow); grow(); }
+  if (words) { words.addEventListener('input', function () { grow(); keep(); }); grow(); }
   /* AN @ TYPED shows the list of people under the line (mentions.js), as in
      the composer; it travels with the box, to a phone's sheet or a desk's
      fold. */
@@ -748,24 +748,28 @@
   }
 
   /* ---- a drawing answer: the editor over the post, the drawing in the box -- */
-  function attach(payload, over, lines) {
-    draft = { payload: payload, over: over };
+  function attach(payload, over, lines, at) {
+    draft = { payload: payload, over: over, lines: lines || null, at: at || Date.now() };
     draftWrap.hidden = false;
     showsSay(lines || null);
     var drawn = draftBox && window.SkriblInline ? window.SkriblInline.attach(draftBox, payload) : null;
     if (window.SocialGround) window.SocialGround(draftWrap, drawn);
     chips.forEach(function (c) { c.hidden = true; });
     tell(sayBox, '');
+    keep();
+    if (filling) return;     // put back unseen: nothing takes focus
     var edit = box.querySelector('[data-cm-edit]');
     if (edit) edit.focus({ preventScroll: true });
   }
   function unattach(focus) {
-    if (draft && draft.over) draft.over.pad.clear();
+    /* Taken out, or posted: the editor lets it go, and nothing of it is kept. */
+    if (draft && draft.over) { draft.over.forget(FOR, draft.over.pad.editor()); draft.over.pad.clear(); }
     draft = null;
     showsSay(null);
     if (draftWrap) draftWrap.hidden = true;
     if (window.SocialGround) window.SocialGround(draftWrap, null);
     chips.forEach(function (c) { c.hidden = false; });
+    keep();
     if (focus && chips[0]) chips[0].focus({ preventScroll: true });
   }
   /* WHAT IT SHOWS (the owner's yes, Dec 12, to three taps for a drawing in a
@@ -813,12 +817,18 @@
       draft.over.sheet(btn, btn === showPaper ? 'paper' : null);
     });
   });
+  /* A DRAWING FOR THIS BOX IS KEPT AS IT IS DRAWN (since Dec 21; social.js
+     keep): should this page go before it is posted, Draw (or Flip) here opens
+     on it again. This page's box, by where it posts, and no other's. */
+  var FOR = 'say:' + root.getAttribute('data-new'), overs = {};
   chips.forEach(function (chip) {
     var wrap = doc.getElementById(chip.getAttribute('data-cm-open') === 'flip' ? 'commentFlip' : 'commentPad');
     var over = window.SocialPadOverlay ? window.SocialPadOverlay(wrap, {
+      editor: chip.getAttribute('data-cm-open'),
       openers: [chip],
       onDone: function (payload, preview, hasAudio, lines) { attach(payload, over, lines); }
     }) : null;
+    if (over) { over.keep(FOR); overs[chip.getAttribute('data-cm-open')] = over; }
     chip.addEventListener('click', function () {
       if (!over || sending) return;
       tell(sayBox, '');
@@ -834,6 +844,43 @@
       unattach(true);
     });
   }
+  /* WHAT THE BOX HOLDS IS KEPT TOO, its words and the drawing in it, on this
+     device for this person (social.js SocialKept), as Make keeps a post half
+     written: this page gone before it was posted (a reload, a nudge tapped),
+     the box here has them again, unseen until it is opened. Posted or emptied,
+     nothing is kept. */
+  var K = window.SocialKept, keepTimer = 0, filling = false;
+  function keepNow() {
+    clearTimeout(keepTimer);
+    keepTimer = 0;
+    if (filling || sending || !K || !words) return;
+    if (!words.value.trim() && !draft) { K.drop(FOR); return; }
+    K.put(FOR, { words: words.value, drawing: draft
+      ? { payload: draft.payload, editor: draft.over.pad.editor(), lines: draft.lines, at: draft.at } : null });
+  }
+  function keep() {
+    if (filling) return;
+    clearTimeout(keepTimer);
+    keepTimer = setTimeout(keepNow, 400);
+  }
+  window.addEventListener('pagehide', function () { if (keepTimer) keepNow(); });
+  doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'hidden' && keepTimer) keepNow(); });
+  function fill(s) {
+    if (!s || draft) return;
+    var typed = words.value.trim() ? words.value : '';     // typed while it was on its way: it stays, under what was kept
+    filling = true;
+    try {
+      words.value = (s.words || '') + (typed && s.words ? '\n' : '') + typed;
+      grow();
+      var d = s.drawing, over = d && (overs[d.editor] || overs.pad);
+      if (over) {
+        over.pad.setPayload(d.payload, d.editor, d.at);
+        attach(d.payload, over, d.lines, d.at);
+      }
+    } finally { filling = false; }
+    if (typed) keep();
+  }
+  if (words && K) K.get(FOR, '', fill).then(fill);
 
   /* ---- posted: the box goes, and the comment comes ---------------------------- */
   /* `li` opens its room in `parent` before `before`, fading in, while what is
@@ -924,6 +971,7 @@
           words.value = '';
           grow();
           if (draft) unattach(false);
+          keepNow();
         }
         var holder = doc.createElement('div');
         holder.innerHTML = j.html;

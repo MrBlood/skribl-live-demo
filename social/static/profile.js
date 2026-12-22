@@ -111,6 +111,36 @@
     bio.addEventListener('input', counted);
     counted();
   }
+  /* WHAT IS BEING TYPED THERE IS KEPT on this device (social.js SocialKept):
+     the page gone before Save (a nudge tapped, a reload), it is in the fields
+     again, as long as the profile is still the one it was typed over. Cancel
+     puts it away. */
+  var form = doc.querySelector('form[data-edit-profile]');
+  if (form && window.SocialKept) keepProfile(form, window.SocialKept, counted);
+  function keepProfile(form, K, after) {
+    var names = ['name', 'bio', 'link'].filter(function (n) { return form.elements[n]; }), timer = 0;
+    function typed() { return names.map(function (n) { return form.elements[n].value; }).join('\u0000'); }
+    var was = typed();
+    function now() {
+      clearTimeout(timer);
+      timer = 0;
+      if (typed() === was) { K.drop('profile'); return; }
+      var v = {};
+      names.forEach(function (n) { v[n] = form.elements[n].value; });
+      K.put('profile', { over: was, typed: v });
+    }
+    K.get('profile').then(function (s) {
+      if (!s || s.over !== was || typed() !== was) return;
+      names.forEach(function (n) { if (typeof s.typed[n] === 'string') form.elements[n].value = s.typed[n]; });
+      if (after) after();
+    });
+    form.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(now, 400); });
+    window.addEventListener('pagehide', function () { if (timer) now(); });
+    doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'hidden' && timer) now(); });
+    form.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('a.btn')) { clearTimeout(timer); timer = 0; K.drop('profile'); }
+    });
+  }
 
   /* ---- draw your face ---------------------------------------------------- */
   var padApi = drawYourFace();
@@ -128,6 +158,11 @@
      again (it is never kept: editor_post.js leaves it out of what comes
      back). A new drawing or the face you have opens without it. */
   var guided = null;
+  /* KEPT AS IT IS DRAWN (since Dec 21; social.js keep): a new face, or
+     the one you have being changed, each its own, there again should the page
+     go before it is used. */
+  var being = 'face';
+  function into(what) { being = what; over.keep(what); }
   /* The Pad over the page: social.js's SocialPadOverlay, as a post's is. */
   var over = window.SocialPadOverlay(wrap, { openers: openers,
     onDone: function (payload) { if (drawn) drawn(payload); else keep(payload); } });
@@ -138,6 +173,7 @@
       if (saving) return;
       show('');
       guided = null;
+      into('face');
       /* Focus comes back to the button the person pressed, or, from Your
          face's door (the sheet is gone by then), to the button that raised
          the sheet. */
@@ -164,8 +200,9 @@
   }
 
   /* Keep `payload` as the face, saying how it goes in `tell` (the profile's
-     own line, or the sheet's while it is up). */
-  function keep(payload, tell) {
+     own line, or the sheet's while it is up). `other`: made of a drawing you
+     had, so a face still being drawn in the Pad waits there as it was. */
+  function keep(payload, tell, other) {
     var said = tell || show;
     busy(true);
     said(say('saving'));
@@ -183,7 +220,7 @@
       /* Where a face kept goes next: the page's own word (the first steps'
          next step, _face.html face_overlays' `then`), else the site's
          answer, your profile saying so. */
-      if (j.ok && j.go) { window.location.assign(wrap.getAttribute('data-then') || j.go); return; }
+      if (j.ok && j.go) { if (!other) over.forget(being); window.location.assign(wrap.getAttribute('data-then') || j.go); return; }
       busy(false);
       said(why(j));
     });
@@ -198,6 +235,7 @@
     if (saving || !file) return;
     show('');
     guided = file;
+    into('face');
     over.guide(file, doc.querySelector('button[data-face-sheet]'));
   }
 
@@ -207,6 +245,7 @@
     if (saving || !payload) return;
     show('');
     guided = null;
+    into('face-edit:' + ((doc.getElementById('faceSheet') || wrap).getAttribute('data-face') || ''));
     over.pad.setPayload(payload);
     over.open(doc.querySelector('button[data-face-sheet]'));
   }
@@ -694,7 +733,7 @@
         // Its small one (the speed check, Nov 29): a face is shown at a few
         // dozen pixels, from /s/<id>/poster?w=s.
         if (pics.small) made.thumbnailSmall = pics.small;
-        padApi.keep(made, function (text) { sayIn('place', text); });
+        padApi.keep(made, function (text) { sayIn('place', text); }, source === 'pick');
       }, function () {
         padApi.busy(false);
         sayIn('place', say('failed'));

@@ -140,7 +140,11 @@
     return Array.from(lines.join('\n')).length;
   }
 
-  var att = null;       // what is attached: { kind: 'payload', payload, over } or { kind: 'skribl', id }
+  /* What is attached: { kind: 'payload', payload, over, door, made, at } (the
+     editor over the page it came from, what that was opened for, which editor
+     made it, when it was handed over: WHAT EACH EDITOR IS OPENED FOR, below)
+     or { kind: 'skribl', id }. */
+  var att = null;
   var quoted = null;    // what is quoted: { kind: 'p' (a post), 's' (a drawing) or 'c' (a comment), id }
   var back = null;      // DRAW BACK: what is drawn back on, { id, first, payload } (drawBack below)
   var quoteBox = q('[data-compose-quote]');
@@ -230,10 +234,11 @@
   function playIt() {
     if (player && player.play && !still()) player.play();
   }
-  function attachPayload(payload, over, lines) {
+  function attachPayload(payload, over, lines, at) {
     /* `lines`: where a viewer starts and what shows before Play, in the
        editor's words (WHAT IT SHOWS, below). */
-    att = { kind: 'payload', payload: payload, over: over, lines: lines || null };
+    att = { kind: 'payload', payload: payload, over: over, lines: lines || null,
+            door: over.what || 'post', made: over.pad.editor(), at: at == null ? Date.now() : at };
     /* A draft added from the picker: the words come back under the editor as
        it goes, unseen (it still covers the sheet in this frame). */
     if (view !== 'write') show('write', true);
@@ -267,8 +272,13 @@
     whoFit();
     showsFit();
   }
-  function unattach() {
-    if (att && att.over) att.over.pad.clear();
+  /* `gone`: taken out by the person, so nothing of it is kept; else it waits
+     where it was drawn, for whatever it was drawn for (kept as it is drawn). */
+  function unattach(gone) {
+    if (att && att.over) {
+      if (gone) att.over.forget(att.door, att.made);
+      att.over.pad.clear();
+    }
     if (player && player.pause) player.pause();
     att = null;
     player = null;
@@ -424,24 +434,52 @@
     if (btn) btn.addEventListener('click', function () {
       if (!att || !att.over || sending) return;
       att.over.art(null);
+      intoIts(btn);
       att.over.sheet(btn, btn === showPaper ? 'paper' : null);
     });
   });
 
   editBtn.addEventListener('click', function () {
-    if (att && att.over && !sending) { att.over.art(artOffer()); att.over.open(editBtn); }
+    if (att && att.over && !sending) { att.over.art(artOffer()); intoIts(editBtn); att.over.open(editBtn); }
   });
   removeBtn.addEventListener('click', function () {
     if (!att || sending) return;
-    unattach();
+    unattach(true);
     if (tools[0]) tools[0].focus({ preventScroll: true });
   });
+
+  /* ---- WHAT EACH EDITOR IS OPENED FOR ----------------------------------------
+     One editor over the page served everything in turn, and whatever it held
+     went when it was opened for something else, or when the page did. Since
+     Dec 21 each use has a name, and a drawing is kept as it is drawn under its
+     own (social.js keep; Skribl's lib/composekeep.js), so it is there when that
+     is opened again, on this page or the next: a post of your own ('post'), a
+     draw-back on one post ('back:'), a saved draft ('draft:'), a posted drawing
+     being edited ('edit:'), a copy ('again:'), one handed over from the Pad's
+     own page ('handed'). Let go of once it is posted, saved or taken out. */
+  function into(over, what) {
+    over.what = what;
+    over.keep(what);
+  }
+  /* WHAT IS ATTACHED, BACK IN ITS EDITOR: opened for what it was drawn for,
+     where this page's editor still has it; else handed to it again, theirs
+     under it for a draw-back. The caller opens it (open, or on its sheet). */
+  function intoIts(btn) {
+    var a = att;
+    into(a.over, a.door);
+    if (a.over.pad.payload() === a.payload) return;
+    if (back && back.payload) a.over.underlay(theirs(), btn);
+    a.over.pad.setPayload(a.payload, a.made, a.at);
+  }
+  /* Their drawing, for under the pen. */
+  function theirs() { return { payload: back.payload, first: back.first, own: !!back.own, lines: true }; }
 
   /* ---- the tools: Draw and Flip, each its editor over the sheet -------------- */
   var overs = {};
   tools.forEach(function (chip) {
     var kind = chip.getAttribute('data-compose-open');
     var over = window.SocialPadOverlay ? window.SocialPadOverlay(doc.getElementById(kind === 'flip' ? 'composeFlip' : 'composePad'), {
+      editor: kind,
       openers: [chip],
       onDone: function (payload, preview, hasAudio, lines) {
         /* EDITING: the drawing is changed (Save sends it). */
@@ -462,9 +500,9 @@
         sheet.close();
       },
       /* Art, chosen in the editor's own Post sheet (POST AS ART, below). */
-      onArt: function (payload, preview, title) {
+      onArt: function (payload, preview, title, made) {
         if (editing && editing.art && editing.over === over) saveArt(payload, title, over);
-        else postArt(payload, title, over);
+        else postArt(payload, title, over, made);
       }
     }) : null;
     overs[kind] = over;
@@ -474,7 +512,8 @@
       tell(sayBox, '');
       /* Drawing back, Draw opens the Pad with theirs under the pen again
          (Flip, a Flip's pages). */
-      if (back && back.payload && kind === (back.kind || 'pad')) { over.art(null); over.underlay({ payload: back.payload, first: back.first, own: !!back.own, lines: true }, chip); return; }
+      into(over, back ? 'back:' + back.id : 'post');
+      if (back && back.payload && kind === (back.kind || 'pad')) { over.art(null); over.underlay(theirs(), chip); return; }
       over.art(artOffer());
       over.open(chip);
     });
@@ -499,7 +538,7 @@
      drawing, if it was this post's, went with the art. Refused, the sheet
      says why, in this sheet's words, and Try again is on its button. */
   var artKey = '';
-  function postArt(payload, title, over) {
+  function postArt(payload, title, over, made) {
     if (sending) return;
     if (signedOut) {
       /* Kept, not posted: in Make, the editor's sheet and the editor put
@@ -515,6 +554,7 @@
     post(wrap.getAttribute('data-post-new'), { art: true, title: title, payload: payload, key: artKey }).then(function (j) {
       if (j.ok && j.go) {
         artKey = '';
+        over.forget(over.what, made);
         if (att && att.over === over) att = null;
         keepNow(true);
         var then = doc.querySelector('[data-compose-then]');
@@ -585,7 +625,13 @@
          first steps' end, Home saying "Welcome to Blooby.": first.html's
          data-compose-then), else the post's own page. */
       var then = doc.querySelector('[data-compose-then]');
-      if (j.ok && j.go) { forget(); postKey = ''; window.location.assign((then && then.getAttribute('data-compose-then')) || j.go); return; }
+      if (j.ok && j.go) {
+        forget();
+        if (att && att.over) att.over.forget(att.door, att.made);
+        postKey = '';
+        window.location.assign((then && then.getAttribute('data-compose-then')) || j.go);
+        return;
+      }
       sending = false;
       postBtn.removeAttribute('aria-busy');
       tell(sayBox, why(j));
@@ -699,6 +745,7 @@
       var over = overs[d.getAttribute('data-kind') === 'flip' ? 'flip' : 'pad'];
       if (!over || att || sending) return;
       tell(pickSay, '');
+      into(over, 'draft:' + d.getAttribute('data-pick-draft'));
       over.openDraft(d.getAttribute('data-pick-draft'), d);
       return;
     }
@@ -832,30 +879,40 @@
   var asking = false;
   function drawBack(o) {
     if (sending || asking || !o || !o.id) return;
-    if (att) unattach();
-    if (quoted) setQuote(null);
+    after = null;            // the last press is the one that counts (bring, below)
+    var here = back && back.id === o.id;
+    if (!here) clearOut();
     if (view !== 'write') show('write', true);
-    drawingBack({ id: o.id, first: o.first || '', own: !!o.own, payload: null });
+    if (!here) drawingBack({ id: o.id, first: o.first || '', own: !!o.own, payload: null });
     sheet.open(o.from || null);
     lift();
     grow();
+    /* ONE ALREADY DRAWN FOR THIS POST, put away before it was posted: the
+       sheet, with it, as Make opens on what it holds. */
+    if (here && att) return;
     asking = true;
     tell(sayBox, say('opening'));
-    fetch(wrap.getAttribute('data-drawback-url').replace('__ID__', encodeURIComponent(o.id)), { credentials: 'same-origin' })
+    /* Theirs, and what was kept for it (its words, or the draw-back whole). */
+    Promise.all([fetch(wrap.getAttribute('data-drawback-url').replace('__ID__', encodeURIComponent(o.id)), { credentials: 'same-origin' })
       .then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; });
-      }, function () { return { error: 'network' }; })
-      .then(function (j) {
+      }, function () { return { error: 'network' }; }), here ? null : K.get('back:' + o.id)])
+      .then(function (got) {
+        var j = got[0];
         asking = false;
         if (!back || back.id !== o.id) return;
-        if (!j || !j.payload) { tell(sayBox, why(j)); return; }
+        /* Theirs did not come: what was made of it is here all the same. */
+        if (!j || !j.payload) { putBack(got[1]); tell(sayBox, why(j)); return; }
         tell(sayBox, '');
         back.payload = j.payload;
         back.kind = pagesOf(j.payload) ? 'flip' : 'pad';
         if (j.first) back.first = j.first;
         if (j.own) back.own = true;
         drawingBack(back);
-        if (overs[back.kind]) { overs[back.kind].art(null); overs[back.kind].underlay({ payload: back.payload, first: back.first, own: !!back.own, lines: true }, o.from || null); }
+        putBack(got[1]);
+        if (att) { playIt(); return; }
+        var over = overs[back.kind];
+        if (over) { into(over, 'back:' + back.id); over.art(null); over.underlay(theirs(), o.from || null); }
       });
   }
 
@@ -881,7 +938,7 @@
     if (sending || !o) return false;
     var over = overs[o.kind === 'flip' ? 'flip' : 'pad'];
     if (!over) return false;
-    if (back) { if (att) unattach(); drawingBack(null); }
+    if (first(function () { editor(o); })) return true;
     if (quoted) setQuote(null);
     if (view !== 'write') show('write', true);
     tell(sayBox, '');
@@ -896,6 +953,7 @@
     lift();
     grow();
     if (att && !own) { tell(sayBox, say('one_drawing')); return true; }
+    if (own) intoIts(o.from || null); else into(over, o.id ? 'draft:' + o.id : 'post');
     over.art(artOffer());
     if (o.id) over.openDraft(o.id, o.from || null);
     else if (o.help) over.help(o.from || null);
@@ -920,9 +978,9 @@
   openers.forEach(function (o) {
     o.addEventListener('click', function (e) {
       e.preventDefault();
-      /* Make is a post of your own: no quote, nothing drawn back on. */
-      if (back && !sending) { if (att) unattach(); drawingBack(null); }
-      if (quoted && !sending) setQuote(null);
+      /* Make is a post of your own: no quote, nothing drawn back on (a
+         draw-back put away waits for its own pen). */
+      if (!sending && !first(unquote)) unquote();
       sheet.open(o);
       lift();
       grow();
@@ -938,7 +996,7 @@
      Yours does; a draw-back under way gives way, as it does to a quote. */
   function postOlder(o) {
     if (sending || !o || !o.id) return;
-    if (back) { if (att) unattach(); drawingBack(null); }
+    if (first(function () { postOlder(o); })) return;
     if (view !== 'write') show('write', true);
     sheet.open(o.from || null);
     lift();
@@ -983,71 +1041,66 @@
      forgotten; emptied (no words, no drawing, nothing quoted or drawn back
      on), it is forgotten. Kept for a fortnight. Where storage is refused (a
      private window), the sheet works as it did. */
-  var KEEP_DB = 'blooby-compose', KEEP_STORE = 'kept', KEEP_DAYS = 14;
-  var keepKey = wrap.getAttribute('data-keep') || '', keepTimer = 0, restoring = false, postKey = '';
+  /* WHERE (since Dec 21; social.js SocialKept): each by what the sheet is for,
+     Make's own post by itself and every draw-back by the post it answers, so
+     drawing back on somebody never puts away what Make was holding, and Make
+     never puts away a draw-back: each waits, whole, for its own door. */
+  var K = window.SocialKept, keepTimer = 0, restoring = false, postKey = '';
+  function where() { return back ? 'back:' + back.id : ''; }
   function newKey() {
     var a = new Uint8Array(16);
     try { window.crypto.getRandomValues(a); } catch (e) { for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256); }
     return Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
   }
-  function store(fn) {
-    if (!keepKey || !window.indexedDB) return;
-    try {
-      var r = window.indexedDB.open(KEEP_DB, 1);
-      r.onupgradeneeded = function () { r.result.createObjectStore(KEEP_STORE); };
-      r.onsuccess = function () {
-        var db = r.result;
-        try { fn(db.transaction(KEEP_STORE, 'readwrite').objectStore(KEEP_STORE)); }
-        catch (e) { /* refused: the sheet works as it did */ }
-      };
-    } catch (e) { /* no storage here */ }
-  }
   function snapshot() {
     var a = null;
     if (att && att.kind === 'payload') {
-      var made = att.over && att.over.pad && att.over.pad.editor ? att.over.pad.editor() : null;
-      a = { kind: 'payload', payload: att.payload, editor: made || (pagesOf(att.payload) ? 'flip' : 'pad'), lines: att.lines || null };
+      a = { kind: 'payload', payload: att.payload, editor: att.made || (pagesOf(att.payload) ? 'flip' : 'pad'), lines: att.lines || null,
+            door: att.door, at: att.at };
     } else if (att) a = { kind: 'skribl', id: att.id, shows: att.shows };
-    var b = back && back.payload ? { id: back.id, first: back.first, own: !!back.own, kind: back.kind, payload: back.payload } : null;
     var qd = quoted ? { kind: quoted.kind, id: quoted.id, html: quoteBox.innerHTML } : null;
-    if (!words.value.trim() && !a && !b && !qd) return null;
-    return { v: 1, at: Date.now(), words: words.value, att: a, who: who, quoted: qd, back: b, key: postKey || '' };
+    if (!words.value.trim() && !a && !qd) return null;
+    return { v: 1, words: words.value, att: a, who: who, quoted: qd, key: postKey || '' };
   }
   function keepNow(evenSending) {
     clearTimeout(keepTimer);
     keepTimer = 0;
-    if (restoring || editing || (sending && !evenSending)) return;
+    if (editing) { keepEdit(); return; }
+    if (restoring || asking || bringing || (sending && !evenSending)) return;
     var s = snapshot();
     if (!s) postKey = '';    // emptied: what comes next is a new post, with a key of its own
-    store(function (os) { if (s) os.put(s, keepKey); else os.delete(keepKey); });
+    if (s) K.put(where(), s); else K.drop(where());
   }
   function keep() {
-    if (restoring || editing || !keepKey) return;
+    if (restoring) return;
     clearTimeout(keepTimer);
     keepTimer = setTimeout(keepNow, 400);
   }
   function forget() {
     clearTimeout(keepTimer);
     keepTimer = 0;
-    store(function (os) { os.delete(keepKey); });
+    K.drop(where());
   }
   /* As the page goes (a reload, another page, the app put away): at once. */
   window.addEventListener('pagehide', function () { if (keepTimer) keepNow(); });
   doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'hidden' && keepTimer) keepNow(); });
+  /* What was kept, in the sheet again: never over a drawing or a quote there
+     already, and words typed while it was on its way stay, under its own. */
   function putBack(s) {
-    if (!s || s.v !== 1 || att || quoted || back || words.value.trim()) return;
-    if (!(s.at > Date.now() - KEEP_DAYS * 864e5)) { forget(); return; }
+    if (!s || s.v !== 1 || att || quoted) return;
+    var typed = words.value.trim() ? words.value : '';
     restoring = true;
     try {
       if (s.quoted) setQuote({ kind: s.quoted.kind, id: s.quoted.id }, s.quoted.html || '');
-      if (s.back) drawingBack({ id: s.back.id, first: s.back.first || '', own: !!s.back.own, kind: s.back.kind, payload: s.back.payload });
-      words.value = s.words || '';
+      words.value = (s.words || '') + (typed && s.words ? '\n' : '') + typed;
       postKey = s.key || '';
       grow();
       if (s.att && s.att.kind === 'payload') {
         var over = overs[s.att.editor] || overs.pad;
-        if (over && over.pad && over.pad.setPayload) over.pad.setPayload(s.att.payload, s.att.editor);
-        attachPayload(s.att.payload, over, s.att.lines);
+        into(over, s.att.door || 'post');
+        if (!back) over.pad.setPayload(s.att.payload, s.att.editor, s.att.at || s.at);   // a draw-back's goes in with theirs (intoIts)
+        attachPayload(s.att.payload, over, s.att.lines, s.att.at || s.at);
+        att.made = s.att.editor;
       } else if (s.att && s.att.kind === 'skribl') attachSkribl(s.att.id, s.att.shows);
       if (s.who && whoSw) {
         who = s.who;
@@ -1055,7 +1108,48 @@
       }
       ready();
     } finally { restoring = false; }
+    if (typed) keep();
   }
+  /* What the sheet holds, out of sight: written down first under what it is
+     for, so it is there when that is opened again. */
+  function clearOut() {
+    if (keepTimer) keepNow();
+    restoring = true;
+    try {
+      if (back) drawingBack(null);
+      if (quoted) setQuote(null);
+      if (att) unattach();
+      words.value = '';
+      postKey = '';
+      grow();
+    } finally { restoring = false; }
+  }
+  /* MAKE'S OWN POST ON ITS WAY FROM THE SHELF (`bringing`): nothing is written
+     over it meanwhile, and a press that needs the sheet waits for it (`after`,
+     the last one pressed), for as long as the shelf is given (SocialKept get).
+     Come later than that, it goes in where nothing else is there yet. */
+  var bringing = false, after = null;
+  function bring() {
+    bringing = true;
+    K.get('', '', function (s) { if (!back && !editing) putBack(s); }).then(brought);
+  }
+  function brought(s) {
+    var go = after;
+    bringing = false;
+    after = null;
+    if (!back) putBack(s);
+    if (go) go();
+  }
+  /* THE POST OF YOUR OWN, IN THE SHEET, FIRST: true when `go` has to wait for
+     it (the sheet was drawing back on somebody, or it is still coming). */
+  function first(go) {
+    if (!back && !bringing) return false;
+    after = go;
+    if (back) clearOut();
+    if (!bringing) bring();
+    return true;
+  }
+  function unquote() { if (quoted) setQuote(null); }
   /* ---- SIGNED OUT (the cohesion review's third decision, the owner's "All
      yes" to its mock, Dec 9) -------------------------------------------------- */
   /* Make opens for somebody signed out as it does for a member, and what it
@@ -1087,31 +1181,23 @@
     } catch (e) { /* the address keeps it: harmless */ }
   }
   function adopt(then) {
-    if (!keepKey || !window.indexedDB) { then(); return; }
-    try {
-      var r = window.indexedDB.open(KEEP_DB, 1);
-      r.onupgradeneeded = function () { r.result.createObjectStore(KEEP_STORE); };
-      r.onsuccess = function () {
-        var os;
-        try { os = r.result.transaction(KEEP_STORE, 'readwrite').objectStore(KEEP_STORE); } catch (e) { then(); return; }
-        var mine = os.get(keepKey);
-        mine.onsuccess = function () {
-          if (mine.result) { putBack(mine.result); then(); return; }
-          var o = os.get('~out');
-          o.onsuccess = function () {
-            if (o.result) { putBack(o.result); os.delete('~out'); keepNow(); }
-            then();
-          };
-        };
-      };
-      r.onerror = function () { then(); };
-    } catch (e) { then(); }
+    bringing = true;
+    K.get('').then(function (mine) {
+      if (mine) { brought(mine); then(); return; }
+      K.get('', '~out').then(function (o) {
+        brought(o);
+        if (o) {
+          K.drop('', '~out');
+          /* ...and what was drawn for it signed out: it is here now. */
+          if (att && att.over) att.over.pad.forget('~out/' + att.door);
+          keepNow();
+        }
+        then();
+      });
+    });
   }
   if (kept) adopt(function () { sheet.open(null); lift(); grow(); });
-  else store(function (os) {
-    var g = os.get(keepKey);
-    g.onsuccess = function () { putBack(g.result); };
-  });
+  else bring();
 
   /* ---- Make, asked for by its address ------------------------------------- */
   /* MAKE YOUR OWN (the cohesion review's fifth decision, the owner's "All
@@ -1145,14 +1231,14 @@
     var rest = q.toString();
     try { window.history.replaceState(window.history.state, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash); } catch (e) { /* stays */ }
     if (!window.SkriblHandoff) return;
-    window.SkriblHandoff.take().then(function (got) {
-      if (!got || !got.payload || sending) return;
+    window.SkriblHandoff.take().then(function put(got) {
+      if (!got || !got.payload || sending || first(function () { put(got); })) return;
       var kind = got.payload.playbackMode === 'flip' ? 'flip' : 'pad';
       var over = overs[kind];
       if (!over) return;
-      if (back) { if (att) unattach(); drawingBack(null); }
-      if (quoted) setQuote(null);
-      if (over.pad && over.pad.setPayload) over.pad.setPayload(got.payload, kind);
+      unquote();
+      into(over, 'handed');
+      over.pad.setPayload(got.payload, kind, Date.now());
       sheet.open(null);
       lift();
       grow();
@@ -1199,21 +1285,33 @@
   /* What the sheet held, aside while editing (nothing of it is lost). */
   function stash() {
     var held = snapshot();
-    if (held && held.att && held.att.kind === 'payload') held.att.over = att.over;
-    restoring = true;
-    try {
-      if (back) drawingBack(null);
-      if (quoted) setQuote(null);
-      if (att) unattach();
-      words.value = '';
-      grow();
-    } finally { restoring = false; }
+    clearOut();
     return held;
+  }
+  /* THE WORDS AS THEY ARE BEING CHANGED are kept while they differ from the
+     post's own, for the next Edit post on it, should this page go; put away
+     unsaved, or saved, they are not. (Its drawing being changed is its
+     editor's to keep: into, 'edit:'.) */
+  function keepEdit() {
+    if (editing.art) return;
+    if (words.value === (editing.info.words || '')) K.drop('edit:' + editing.info.save);
+    else K.put('edit:' + editing.info.save, { words: words.value });
   }
   function stopEditing() {
     var was = editing;
     if (!was) return;
     editing = null;
+    if (was.over) {
+      was.over.art(null);
+      was.over.forget(was.door);    // put away unsaved: nothing of the edit is kept
+      was.over.pad.clear();
+    }
+    /* Art is edited in its editor alone: this sheet was never in it, and what
+       it holds for a post of your own is as it was. */
+    if (was.art) return;
+    clearTimeout(keepTimer);
+    keepTimer = 0;
+    K.drop('edit:' + was.info.save);
     restoring = true;
     try {
       if (att) {
@@ -1222,13 +1320,6 @@
         player = null;
         if (window.SocialGround) window.SocialGround(draftWrap, null);
         shown(false);
-      }
-      if (was.over) {
-        was.over.art(null);
-        was.over.pad.clear();
-        /* Art edited in the editor Make's own drawing was waiting in: it
-           waits there again, as it was. */
-        if (was.overHeld) was.over.pad.setPayload(was.overHeld.payload, was.overHeld.editor);
       }
       words.value = '';
       editing_(false);
@@ -1240,7 +1331,9 @@
   }
   function edit(info, from) {
     if (sending || editing || !info || !info.save) return;
-    if (info.art) return editArt(info, from);
+    function go() { edit(info, from); }
+    if (info.art) { if (bringing) after = go; else editArt(info, from); return; }
+    if (first(go)) return;
     var held = stash();
     editing = { info: info, held: held, changed: false, art: false, over: null };
     if (view !== 'write') show('write', true);
@@ -1250,11 +1343,17 @@
     ready();
     sheet.open(from || null);
     lift();
+    var was = editing;
+    K.get('edit:' + info.save).then(function (s) {
+      if (editing !== was || !s || words.value !== (info.words || '')) return;
+      words.value = s.words || '';
+      grow();
+      ready();
+    });
     if (!info.skribl) return;
     editBtn.hidden = true;
     wrapBtn.hidden = true;
     tell(sayBox, say('opening'));
-    var was = editing;
     fetchDrawing(info.skribl).then(function (payload) {
       if (editing !== was) return;
       tell(sayBox, '');
@@ -1266,10 +1365,12 @@
       }
       var over = editOver(info.editor);
       if (!over) return;
-      over.pad.setPayload(payload, info.editor === 'flip' ? 'flip' : 'pad');
       editing.over = over;
+      editing.door = 'edit:' + info.skribl;
+      into(over, editing.door);
+      over.pad.setPayload(payload, info.editor === 'flip' ? 'flip' : 'pad');
       restoring = true;
-      try { attachPayload(payload, over); } finally { restoring = false; }
+      try { attachPayload(payload, over, null, 0); } finally { restoring = false; }
       removeBtn.hidden = true;
       wrapBtn.hidden = false;
     }, function () { if (editing === was) tell(sayBox, say('open_failed')); });
@@ -1277,6 +1378,7 @@
   wrapBtn.addEventListener('click', function () {
     if (!editing || !att || !att.over || sending) return;
     att.over.art(null);
+    intoIts(wrapBtn);
     att.over.sheet(wrapBtn);
   });
   function saveWords() {
@@ -1289,7 +1391,12 @@
     var body = { words: words.value };
     if (editing.changed && att && att.kind === 'payload') body.payload = att.payload;
     post(info.save, body).then(function (j) {
-      if (j.ok && j.go) { window.location.assign(j.go); return; }
+      if (j.ok && j.go) {
+        K.drop('edit:' + info.save);
+        if (editing.over) editing.over.forget(editing.door);
+        window.location.assign(j.go);
+        return;
+      }
       sending = false;
       postBtn.removeAttribute('aria-busy');
       tell(sayBox, why(j));
@@ -1299,10 +1406,12 @@
   function editArt(info, from) {
     var over = editOver(info.editor);
     if (!over || !info.skribl) return;
-    var held = att && att.over === over ? { payload: att.payload, editor: (over.pad.editor && over.pad.editor()) || info.editor } : null;
-    editing = { info: info, held: null, overHeld: held, changed: false, art: true, over: over };
+    /* What this sheet holds in the same editor stays attached here, and goes
+       back into it when it is opened again (intoIts). */
+    editing = { info: info, held: null, changed: false, art: true, over: over, door: 'edit:' + info.skribl };
     fetchDrawing(info.skribl).then(function (payload) {
       if (!editing || editing.over !== over) return;
+      into(over, editing.door);
       over.pad.setPayload(payload, info.editor === 'flip' ? 'flip' : 'pad');
       over.art({ start: 'art', only: true, top: say('save'), head: say('edit_head'), line: lineFor(info.answered || 0),
                  button: say('edit_save'), busy: say('saving'), untitled: say('art_untitled'), title: info.title || '' });
@@ -1313,7 +1422,7 @@
     if (sending) return;
     sending = true;
     post(editing.info.save, { payload: payload, title: title }).then(function (j) {
-      if (j.ok && j.go) { window.location.assign(j.go); return; }
+      if (j.ok && j.go) { over.forget(editing.door); window.location.assign(j.go); return; }
       sending = false;
       over.refuse(why(j));
     });
@@ -1346,7 +1455,7 @@
   }
   function again(o) {
     if (sending || editing || !o || !o.url) return;
-    if (back) { if (att) unattach(); drawingBack(null); }
+    if (first(function () { again(o); })) return;
     if (quoted) setQuote(null);
     if (view !== 'write') show('write', true);
     sheet.open(o.from || null);
@@ -1374,7 +1483,8 @@
           if (pics[1]) j.payload.thumbnailSmall = pics[1];
           if (pics[0] && pics[2]) j.payload.thumbnailLarge = pics[2];
           tell(sayBox, '');
-          over.pad.setPayload(j.payload, kind);
+          into(over, 'again:' + o.url);
+          over.pad.setPayload(j.payload, kind, Date.now());
           attachPayload(j.payload, over);
         });
       }, function () {
@@ -1393,7 +1503,7 @@
     drawingBack: function () { return back ? { id: back.id, first: back.first, own: !!back.own, ready: !!back.payload } : null; },
     quote: function (o) {
       if (sending || !o || !o.id) return;
-      if (back) { if (att) unattach(); drawingBack(null); }
+      if (first(function () { window.SocialComposer.quote(o); })) return;
       if (view !== 'write') show('write', true);
       setQuote({ kind: o.kind === 's' || o.kind === 'c' ? o.kind : 'p', id: o.id }, o.html || '');
       sheet.open(o.from || null);

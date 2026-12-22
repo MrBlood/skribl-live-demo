@@ -158,6 +158,7 @@ BATCHES = [
     ["verify_socialposts.py"],             # measures — posts drawn through the real Pad, a post's page read playing; its own server (first half)
     ["verify_socialposts2.py"],            # measures — the same file's second half, its sections from 17 on; its own server
     ["verify_composer.py"],                # measures — the composer's glide and swap read on every frame, drawings through the real Pad; its own server
+    ["verify_keepdrawing.py"],             # measures — a drawing's rise read on every frame, drawings through the real Pad and Flip, pages lost and come back to; its own server
     ["verify_socialsafety.py"],            # measures — report and block's sheets read from the paint; its own server
     ["verify_socialcomments.py"],          # measures — comments read from the paint and on every frame; its own server
     ["verify_socialactivity.py"],          # measures — Activity's dot and a landed comment's glow read on every frame; its own server

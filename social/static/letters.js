@@ -19,7 +19,10 @@
  * two of you. A letter has no typed words: what it says is drawn.
  *
  * NOTHING IS LOST. A send that does not go says why in the site's toast and
- * keeps the drawing: Write (or Write back) again opens the Pad with it.
+ * keeps the drawing: Write (or Write back) again opens the Pad with it. And a
+ * letter is kept as it is drawn (since Dec 21; social.js keep), for whom
+ * it is to or the letter it answers: the page gone before it was sent, Write
+ * (or Write back) to them again opens on it.
  *
  * Pad and Flip: the Pad only. A Flip letter is next, on the list; Skribl's
  * own part (the button's word, the pill, what steps aside) serves both
@@ -40,6 +43,7 @@
   /* What the Pad is writing now: { to } or { id }, with `first` for its pill. */
   var now = null, sending = false, asking = false;
   function same(a, b) { return !!a && !!b && a.to === b.to && a.id === b.id; }
+  function what(l) { return l.id ? 'letter-back:' + l.id : 'letter:' + l.to; }
 
   function tell(text) {
     if (!text) return;
@@ -82,6 +86,7 @@
       sending = false;
       if (j.ok && j.go) {
         /* Sent: the drawing is the letter now, never offered again. */
+        over.forget(what(now));
         over.pad.clear();
         now = null;
         window.location.assign(j.go);
@@ -100,6 +105,7 @@
       over.pad.clear();
       now = next;
     }
+    over.keep(what(now));
     over.pad.say({ button: say('send'), lead: say('letter'), rest: say('to').replace('{first}', now.first), aside: aside() });
     over.open(o.from || null);
   }
@@ -124,6 +130,7 @@
         over.pad.clear();
         next.first = j.first || next.first;
         now = next;
+        over.keep(what(now));
         over.pad.say({ button: say('send'), lead: say('back'), rest: say('to').replace('{first}', next.first), aside: aside() });
         over.underlay({ payload: j.payload, first: next.first }, o.from || null);
       });
