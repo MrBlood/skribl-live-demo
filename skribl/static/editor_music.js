@@ -162,8 +162,10 @@ window.padInTime = (at) => {
   const place = () => off() + Math.round((at - off()) / len) * len;
   const away = _waLoop.source() === padSongSrc ? Math.abs(at - padSongAt - (now - padSongWall) * replayRate) > 40 : Math.abs(place() - at) > 60;
   if (away) startWebAudioLoop(null, (at % len) / 1000);
-  if (_waLoop.source() !== padSongSrc) {
-    padSongSrc = _waLoop.source();
+  const src = _waLoop.source();
+  if (!src) return at;   // its sound still waking (a phone call, a screen that slept): it joins the drawing once it has
+  if (src !== padSongSrc) {
+    padSongSrc = src;
     padSong.began(audioCtx, place(), replayRate, _waLoop.began().t);
   }
   const t = padSong.at(at);

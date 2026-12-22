@@ -338,6 +338,12 @@ with sync_playwright() as pw:
         pg.evaluate("() => { stopPlayback(); }")
         check("the drawing and its song stay together: played, dragged along the bar, moved by a key, paused, and at another speed",
               all(g[3] and abs(g[1] + g[2]) <= 45 for g in went.values()) and went["dragged on"][0] > 8000, json.dumps(went))
+        # A phone call: the sound asleep and refusing to wake (an iPhone leaves the asking unanswered), the bar moved meanwhile.
+        pg.click("#playBtn")
+        pg.wait_for_timeout(400)
+        asleep = pg.evaluate("""async () => { audioCtx.resume = () => new Promise(() => {}); await audioCtx.suspend(); editorSeek(0.5); const at = () => Math.round((performance.now() - playStart) * replayRate), out = [];
+          for (let k = 0; k < 3; k++) { await new Promise(r => setTimeout(r, 500)); out.push(at()); } delete audioCtx.resume; await audioCtx.resume(); stopPlayback(); return out; }""")
+        check("a sound that will not wake holds up no drawing: moved along the bar meanwhile, it goes on from there", 8300 <= asleep[0] <= 8900 and all(400 <= y - x <= 650 for x, y in zip(asleep, asleep[1:])), json.dumps(asleep))
         ctx.close()
 
         # What reaches the speakers: four seconds of song, all of it but the start's 30 ms (lib/audioloop.js LEAD).
