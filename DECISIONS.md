@@ -72432,3 +72432,17 @@ going, the last time it was seen drawing, which is 5000, 2000 and 3000 to the mi
 within 50 ms, where the stopwatch had 200. And it still has to be done by then, but for as long as a
 frame was truly held. SHOWN RED (`breaks.py`), each on its own server beside an unbroken one: a pace a
 thirtieth slow and a face that never ends, in both rows that time one; the pick not heard, in the tap's.
+
+## The lists' fade, read again when a frame was held (Dec 22, Cal)
+
+Main after #1470 was red in one row, PostgreSQL 8 of 9: `verify_socialfollow`,
+"between the lists", under Reduce Motion in light. The list going out fades
+over 120 thousandths of a second, and the runner painted nothing for about
+that long just then, so the whole fade went by between two frames: the row
+asks for four frames of it and saw one. Alone here it was 10 of 10.
+
+The suite already had the answer, for the Follow button (`HELD`): when the
+browser painted nothing for more than a tenth of a second, look again, three
+times at the most. That is `looked()` now, and the lists' row and Home's pill
+ask through it too. Shown both ways with a page held on purpose: one look red,
+the second look green, and with the fade really cut, red however often it looks.

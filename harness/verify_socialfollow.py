@@ -703,10 +703,10 @@ PFRAMES = r"""([ms]) => { window.__pf = []; const seg = document.querySelector('
 # Every animation frame for `ms` from now: the lists' pill's tint, each list's
 # opacity, and the sheet's height.
 LFRAMES = r"""([ms]) => { window.__lf = []; const w = document.getElementById('followsSheet'), sl = w.querySelector('.fo-slider');
-  const s = w.querySelector('.make-sheet'), t0 = performance.now(), op = k => +getComputedStyle(w.querySelector('[data-list="' + k + '"]')).opacity;
-  const step = () => { const r = sl.getBoundingClientRect(), q = s.getBoundingClientRect();
-    window.__lf.push({ t: Math.round(performance.now() - t0), x: r.left, a: op('followers'), b: op('following'), top: q.top, h: q.height });
-    if (performance.now() - t0 < ms) requestAnimationFrame(step); };
+  const s = w.querySelector('.make-sheet'), t0 = document.timeline.currentTime, op = k => +getComputedStyle(w.querySelector('[data-list="' + k + '"]')).opacity;
+  const step = now => { const r = sl.getBoundingClientRect(), q = s.getBoundingClientRect();
+    window.__lf.push({ t: Math.round(now - t0), x: r.left, a: op('followers'), b: op('following'), top: q.top, h: q.height });
+    if (now - t0 < ms) requestAnimationFrame(step); };
   requestAnimationFrame(step); }"""
 
 # Every word painted in `sel` (the page's roots by default) against what is
@@ -850,6 +850,17 @@ HELD = 100
 def held(*reads):
     """The longest the browser went without a frame in any of these reads, in ms."""
     return max([b["t"] - a["t"] for fs in reads for a, b in zip(fs, fs[1:])] or [0])
+
+
+def looked(read, tag):
+    """What `read()` saw, frame by frame, and again while a frame was HELD."""
+    for look in (1, 2, 3):
+        fs = read()
+        gap = held(fs)
+        if gap <= HELD:
+            break
+        print(f"  ({tag}, look {look}: the browser painted nothing for {gap} ms{', looking again' if look < 3 else ''})")
+    return fs
 
 
 def _spans(ts):
@@ -1500,15 +1511,19 @@ with sync_playwright() as p:
             for scheme in ("light", "dark"):
                 for reduced in (False, True):
                     tag = f"{scheme}{' reduced' if reduced else ''}"
-                    lctx, lpg = browser_as(b, pia, scheme=scheme, reduced=reduced)
-                    go(lpg, "/@pia")
-                    lpg.locator("[data-follows-open=followers]").tap()
-                    lpg.wait_for_timeout(900)
-                    lpg.evaluate(LFRAMES, [900])
-                    lpg.locator("#followsSheet .fo-seg button[data-tab=following]").tap()
-                    lpg.wait_for_timeout(1200)
-                    seen[tag] = judge_lists(lpg.evaluate("() => window.__lf"), reduced=reduced)
-                    close_ctx(lctx, lpg)
+
+                    def change():
+                        lctx, lpg = browser_as(b, pia, scheme=scheme, reduced=reduced)
+                        go(lpg, "/@pia")
+                        lpg.locator("[data-follows-open=followers]").tap()
+                        lpg.wait_for_timeout(900)
+                        lpg.evaluate(LFRAMES, [900])
+                        lpg.locator("#followsSheet .fo-seg button[data-tab=following]").tap()
+                        lpg.wait_for_timeout(1200)
+                        fs = lpg.evaluate("() => window.__lf")
+                        close_ctx(lctx, lpg)
+                        return fs
+                    seen[tag] = judge_lists(looked(change, tag), reduced=reduced)
             check("between the lists, read on every frame (light and dark): the pill glides (eight frames or more, none"
                   " more than 30% of the way), the list shown fades out before the other fades in (never both at once,"
                   " no frame more than 35%), and the sheet keeps its place and height; under Reduce Motion the pill is"
@@ -1737,18 +1752,23 @@ with sync_playwright() as p:
             for scheme in ("light", "dark"):
                 for reduced in (False, True):
                     tag = f"{scheme}{' reduced' if reduced else ''}"
-                    pick(vic, "following")
-                    ctx, pg = browser_as(b, vic, scheme=scheme, reduced=reduced)
-                    go(pg, "/", wait=600)
-                    # Scrolled down to the pill: its top 12px under the window's (the pill is the first thing under the
-                    # header since Home's box went, Nov 14, so 160px under it, as before, is no scroll at all).
-                    y = pg.evaluate("() => { const p = document.querySelector('[data-home-pill]'); const y = Math.max(0, p.getBoundingClientRect().top + scrollY - 12); scrollTo(0, y); return scrollY; }")
-                    pg.wait_for_timeout(300)
-                    pg.evaluate(PFRAMES, [1500])
-                    pg.locator("[data-home-pill] button[data-show=everyone]").tap()
-                    pg.wait_for_timeout(1900)
-                    got[tag] = dict(judge_pill(pg.evaluate("() => window.__pf"), reduced=reduced), at=y)
-                    close_ctx(ctx, pg)
+                    at = []
+
+                    def switch():
+                        pick(vic, "following")
+                        ctx, pg = browser_as(b, vic, scheme=scheme, reduced=reduced)
+                        go(pg, "/", wait=600)
+                        # Scrolled down to the pill: its top 12px under the window's (the pill is the first thing under the
+                        # header since Home's box went, Nov 14, so 160px under it, as before, is no scroll at all).
+                        at.append(pg.evaluate("() => { const p = document.querySelector('[data-home-pill]'); const y = Math.max(0, p.getBoundingClientRect().top + scrollY - 12); scrollTo(0, y); return scrollY; }"))
+                        pg.wait_for_timeout(300)
+                        pg.evaluate(PFRAMES, [1500])
+                        pg.locator("[data-home-pill] button[data-show=everyone]").tap()
+                        pg.wait_for_timeout(1900)
+                        fs = pg.evaluate("() => window.__pf")
+                        close_ctx(ctx, pg)
+                        return fs
+                    got[tag] = dict(judge_pill(looked(switch, tag), reduced=reduced), at=at[-1])
             check("the switch, read on every frame from the tap (light and dark, the page scrolled down to the pill): the"
                   " pill glides (eight frames or more, none more than 30% of the way) and starts before the posts change;"
                   " the posts fade (none more than 35%), change only while they can't be seen (0.05 or less), and fade"
