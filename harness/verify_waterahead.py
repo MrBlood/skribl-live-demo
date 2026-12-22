@@ -551,6 +551,11 @@ with sync_playwright() as pw:
           const out = {};
           if (mode === 'behind') W.warm([st], o, 0, {});          // its picture at rest, worked out before anybody said it draws itself
           if (mode === 'again') { for (let i = 0; i < 3; i++) { W.known([f], o); W.warm([st], o, 0, {}); (out.kept = out.kept || []).push(W.steps()); const q = st[st.length - 1]; st.push(Object.assign({}, q, { x: q.x - 9, t: q.t + 16 })); } return out; }
+          if (mode === 'quick') {   // one line on dry paper, its first points 4 ms apart: quicker than a step
+            st.splice(0, st.length); for (let i = 0; i < 60; i++) st.push(Object.assign({ x: 120 + i * 9, y: 300, size: 40, t: i < 20 ? i * 4 : 80 + (i - 20) * 30, color: '#a03040' }, i ? {} : { start: true, pen: 'water', wc: { p: [['cadred', 1]], w: 5, b: 40, g: 40, e: 40 } }));
+            const copy = st.map(q => Object.assign({}, q)); W.known([f], o); W.warm([st], o, 0, {});
+            const e = read(() => W.pageDraws(x, copy, 1, o, false, true))[0], g = read(() => W.pageDraws(x, st, 1, o))[0];
+            out.first = [W.drew().kept, inked(e), inked(g), apart(e, g), H.dueCount(f, 33 / H.pageMs(f))]; return out; }
           let went = 0; const t0 = performance.now();
           const h = W.ahead([f], [], () => o, () => { went = performance.now(); });
           if (mode === 'behind') { out.waits = !!h; const due = () => { read(() => W.pageDraws(x, st, 30, o)); return W.drew().kept; };
@@ -589,6 +594,11 @@ with sync_playwright() as pw:
         pg = engine_page(ctx0, HOLD)
         g = pg.evaluate(SELF, "again")["kept"]
         pg.close()
+        # ITS FIRST DOT (main red after #1458, one frame bare in the feed): a hand quicker than a step still paints from its first point.
+        pg = engine_page(ctx0, HOLD)
+        q1 = pg.evaluate(SELF, "quick")["first"]
+        pg.close()
+        check("its first dot of paint is there from its first frame, however quickly the next points come", q1[0] and q1[4] > 1 and q1[1] > 20 and q1[2] == q1[1] and q1[3] == 0, json.dumps(q1))
         check("a page changed and worked out again keeps its new steps and lets its old ones go", [x[0] for x in g] == [1, 1, 1] and g[0][1] > 1e6 and g[2][1] < 1.2 * g[0][1], json.dumps(g))
         check("a page that has its picture and not its steps keeps nobody waiting: Play goes at once, and the steps come behind it", r["waits"] is False and r["kept"], json.dumps(r))
         ep = engine_page(ctx0, HOLD)

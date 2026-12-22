@@ -674,7 +674,7 @@ BFRAMES = r"""([ms]) => { window.__ff = []; const b = document.querySelector('.f
   const share = document.querySelector('.prof-acts [data-share]'), more = document.querySelector('.prof-acts [data-person-menu]');
   const box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; };
   const step = () => { const p = b.querySelector('.fo-on svg path'), pc = getComputedStyle(p);
-    window.__ff.push({ t: Math.round(performance.now() - t0), b: box(b), share: share ? box(share) : null, more: more ? box(more) : null,
+    window.__ff.push({ t: Math.round(document.timeline.currentTime - t0), b: box(b), share: share ? box(share) : null, more: more ? box(more) : null,
       bg: getComputedStyle(b).backgroundColor, off: +getComputedStyle(b.querySelector('.fo-off')).opacity,
       on: +getComputedStyle(b.querySelector('.fo-on')).opacity, dash: parseFloat(pc.strokeDashoffset), arr: pc.strokeDasharray });
     if (performance.now() - t0 < ms) requestAnimationFrame(step); };
@@ -684,7 +684,7 @@ BFRAMES = r"""([ms]) => { window.__ff = []; const b = document.querySelector('.f
 # opacity, their words, their top) and the top of the row of buttons under them.
 CFRAMES = r"""([ms]) => { window.__cf = []; const c = document.querySelector('[data-follow-counts]'), acts = document.querySelector('.prof-acts');
   const t0 = performance.now();
-  const step = () => { window.__cf.push({ t: Math.round(performance.now() - t0), op: +getComputedStyle(c).opacity,
+  const step = () => { window.__cf.push({ t: Math.round(document.timeline.currentTime - t0), op: +getComputedStyle(c).opacity,
       words: c.textContent.replace(/\s+/g, ' ').trim(), top: c.getBoundingClientRect().top, acts: acts.getBoundingClientRect().top });
     if (performance.now() - t0 < ms) requestAnimationFrame(step); };
   requestAnimationFrame(step); }"""
@@ -835,6 +835,21 @@ def colour(css):
 # change must also show over several frames of its own (`frames`, counted
 # as they came).
 FRAME_MS = 1000 / 60
+
+
+# A CHECK THAT COULD NOT SEE LOOKS AGAIN. The times are the frames' own
+# (document.timeline: what moves a fade), and they say when the browser painted
+# nothing: a runner held up for a quarter of a second let a quarter-second fade go
+# by between two frames, and a fade that was right read as a cut (main, Dec 22:
+# 41 frames where there are 56). Over HELD ms with no frame, the tap is made and
+# read again, three times at the most; the last is judged as it stands. A fade
+# that IS cut loses no frames, and is red the first time.
+HELD = 100
+
+
+def held(*reads):
+    """The longest the browser went without a frame in any of these reads, in ms."""
+    return max([b["t"] - a["t"] for fs in reads for a, b in zip(fs, fs[1:])] or [0])
 
 
 def _spans(ts):
@@ -1606,26 +1621,29 @@ with sync_playwright() as p:
             for scheme in ("light", "dark"):
                 for reduced in (False, True):
                     tag = f"{scheme}{' reduced' if reduced else ''}"
-                    follow(tom, "uma", False)
-                    ctx, pg = browser_as(b, tom, scheme=scheme, reduced=reduced)
-                    go(pg, "/@uma", wait=500)
-                    pg.evaluate(BFRAMES, [900])
-                    pg.evaluate(CFRAMES, [1500])
-                    pg.locator(".fo-btn").tap()
-                    pg.wait_for_timeout(1700)
-                    on = judge_button(pg.evaluate("() => window.__ff"), reduced=reduced, to=True)
-                    con = judge_counts(pg.evaluate("() => window.__cf"), "New here", "1 follower")
-                    pg.locator(".fo-btn").tap()
-                    pg.wait_for_timeout(800)
-                    pg.evaluate(BFRAMES, [900])
-                    pg.evaluate(CFRAMES, [1500])
-                    pg.locator("#unfollowSheet [data-unfollow]").tap()
-                    pg.wait_for_timeout(1700)
-                    off = judge_button(pg.evaluate("() => window.__ff"), reduced=reduced, to=False)
-                    coff = judge_counts(pg.evaluate("() => window.__cf"), "1 follower", "New here")
-                    got[tag] = (on, off)
-                    counted[tag] = (con, coff)
-                    close_ctx(ctx, pg)
+                    for look in (1, 2, 3):
+                        follow(tom, "uma", False)
+                        ctx, pg = browser_as(b, tom, scheme=scheme, reduced=reduced)
+                        go(pg, "/@uma", wait=500)
+                        pg.evaluate(BFRAMES, [900])
+                        pg.evaluate(CFRAMES, [1500])
+                        pg.locator(".fo-btn").tap()
+                        pg.wait_for_timeout(1700)
+                        on_f, con_f = pg.evaluate("() => [window.__ff, window.__cf]")
+                        pg.locator(".fo-btn").tap()
+                        pg.wait_for_timeout(800)
+                        pg.evaluate(BFRAMES, [900])
+                        pg.evaluate(CFRAMES, [1500])
+                        pg.locator("#unfollowSheet [data-unfollow]").tap()
+                        pg.wait_for_timeout(1700)
+                        off_f, coff_f = pg.evaluate("() => [window.__ff, window.__cf]")
+                        close_ctx(ctx, pg)
+                        gap = held(on_f, con_f, off_f, coff_f)
+                        if gap <= HELD:
+                            break
+                        print(f"  ({tag}, look {look}: the browser painted nothing for {gap} ms{', looking again' if look < 3 else ''})")
+                    got[tag] = (judge_button(on_f, reduced=reduced, to=True), judge_button(off_f, reduced=reduced, to=False))
+                    counted[tag] = (judge_counts(con_f, "New here", "1 follower"), judge_counts(coff_f, "1 follower", "New here"))
             brief = {t: [{k: v for k, v in x.items() if k in ("moved", "fill", "on", "dash", "frames", "arr", "ok")} for x in pair]
                      for t, pair in got.items()}
             check("following, read on every frame (light and dark): nothing moves, not the button and not Share or ⋯;"

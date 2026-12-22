@@ -71906,3 +71906,64 @@ LEARNED, FOR THE NEXT SESSION:
   green everywhere and held three pages' worth of steps for one; no suite asked.
 - A DRAWING'S BLOCKS ARE ALREADY IN THE MUSIC DRAWER (lib/musictimeline.js, the
   lane): the fit needs no new picture, only their places.
+
+## After v331 -- Three red rows on main after #1458: a painted page's first dot, a glide read by the wrong clock, and a fade a held-up runner never painted (Dec 22, 1 to 2 AM)
+
+Two runs, three red rows in thousands, every other job green. One was the app, two
+were the checks.
+
+1. A PAGE'S FIRST DOT OF PAINT, THE APP'S (50994133973, on SQLite's seventh part:
+verify_flipwater, "the feed's player plays the Flip, each page with its paint (none
+of its frames bare once it plays)"). #1458 keeps the steps a page's water passes, one
+for each thirtieth of a second, and the first was kept at the END of the first
+thirtieth. A page whose first points come quicker than that had none of its paint
+for a frame or two; before #1458 its first dot was there from its first frame. On
+this box the test's pen is slower than a step, so it never showed here, nor in
+#1458's own run: read frame by frame in the feed, before and after, the same.
+MENDED: the first step is the first point. The row that holds it
+(`verify_waterahead`, `self`): a line on dry paper whose first nine points come in
+one step has its first dot on its first frame, the same water a file works out.
+SHOWN RED on the code as it was: 112 cells of paint in the file's, none in the page.
+
+2. A GLIDE READ BY THE WRONG CLOCK, THE CHECK'S (50993337790, on PostgreSQL's fourth
+part: verify_sheetswipe, Flip's music drawer, "closing a door from the drawer's end,
+its tile glides rather than leaps", 152px "in a 13ms frame" against 139; green in the
+same run on SQLite, in #1458's own on both, and alone here, 247 of 247). The glide is
+the browser's own smooth scroll, and the browser moves it by each frame's own time.
+The check read `performance.now()` when its turn in the frame came. A turn held up
+behind other work reads that clock late, and the next one soon after: two frames'
+ordinary travel looks like one leap. Made here on a bare page by holding up one turn:
+152px "in 1 ms" by the clock, 33 ms by the frame's own time, an ordinary 76 a frame.
+It was seen before and worked round twice without its cause (after #759, the travel
+divided by the frames it took; after #825, "218px of 353 in a 15ms frame, no write").
+MENDED: the time beside each reading is `document.timeline.currentTime`, the frame's
+own, in the four suites that judge a step by the time it took and read the clock:
+verify_sheetswipe, verify_drawerreveal, verify_musicdoors, verify_text (its Your hand
+row was red beside others the same way, 483px of 874 "in one step", and green alone).
+verify_pages and verify_drawerside read the frame's already (what
+requestAnimationFrame hands over). STILL RED ON A REAL LEAP: the drawer made to snap
+shut (lib/drawerdetent.js shrinkGently, instant), both editors' rows.
+
+3. A FADE THE RUNNER NEVER PAINTED, THE CHECK'S (50994133973, on PostgreSQL's eighth
+part: verify_socialfollow, "under Reduce Motion it only fades, both ways", in dark
+alone). 41 frames in the time there are 56: the browser painted nothing for a quarter
+of a second, and the button's fade, a quarter of a second, went by between two of
+them. Every other look at it that run was right to the frame. MENDED: its times are
+the frames' own, which say when nothing was painted; past 100 ms of that the tap is
+made and read again, three times at the most, and it says so. A fade that is cut
+loses no frames, and is red the first time.
+SHOWN RED: the browser held up for 300 ms as the button is tapped, with one look and
+no more: the same row red as on GitHub (its fade in 2 frames), and light's with it.
+With the second look: five of five, each hold-up named. The fade cut in earnest
+(no transition): three rows red on the first look.
+
+THE HABITS:
+- A step is judged against the time it took (#759), and that time is the FRAME'S.
+  `performance.now()` inside a frame says when the check ran.
+- A RED IN WHAT YOU JUST CHANGED IS READ AS TRUE FIRST. The first of these looked
+  like a sample landing in a page's first instant, and was; that instant was bare
+  because of the change.
+- A CHECK THAT COULD NOT SEE LOOKS AGAIN, and says so. It does not guess, and it does
+  not forgive: what it saw is judged as before.
+- A TIMING THAT DEPENDS ON HOW FAST THE TEST'S PEN IS needs a page whose times are
+  written down, not drawn: `quick`, in that row.

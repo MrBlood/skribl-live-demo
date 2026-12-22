@@ -557,6 +557,11 @@ blank page as full, imports that parsed but did not import.)
   it when in doubt, a recording reads nothing. (Dec 13: the Studio's shrink
   had landed in one frame since it was built, under a check that read it
   every frame and started from its own first sample.)
+- **A STEP OF A GLIDE IS TIMED BY THE FRAME'S OWN CLOCK**: what
+  requestAnimationFrame hands over, or `document.timeline.currentTime`; never
+  `performance.now()`, which says when the check's turn came. (Main red after
+  #1458, one row: a turn held up behind other work made two frames' ordinary
+  travel "152px in a 13ms frame".)
 - **NEVER `git checkout` OR `git stash` A FILE THAT HOLDS UNCOMMITTED WORK.**
   Read an old version with `git show <rev>:<path> > /tmp/copy`; fix forward.
 

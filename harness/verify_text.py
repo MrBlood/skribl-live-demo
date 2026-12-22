@@ -480,7 +480,7 @@ GEO = """([cs, ds]) => { const r = (e) => { if (!e || !e.getClientRects().length
 # Every frame for `ms`: the page's scroll, the words' top on screen, and when.
 SCROLLS = """(ms) => new Promise(res => { const p = document.getElementById('txPlace'), out = [];
   const t0 = performance.now();
-  (function f() { out.push([scrollY, p.hidden ? null : p.getBoundingClientRect().top, performance.now()]);
+  (function f() { out.push([scrollY, p.hidden ? null : p.getBoundingClientRect().top, document.timeline.currentTime]);
     if (performance.now() - t0 < ms) requestAnimationFrame(f); else res(out); })(); })"""
 
 
@@ -492,7 +492,9 @@ def glides(seq, down):
     drawer came back over 107px with one 56px step, one frame's travel and the
     next's. With times, a step is read for a frame's time (16.7ms), divided by
     the frames it took up to three, as verify_sheetswipe and verify_pages read
-    theirs; a snap still has no places between, and still fails."""
+    theirs; a snap still has no places between, and still fails. The times are
+    the FRAME'S OWN (document.timeline), which is what moves a glide; the clock
+    when a held-up turn comes says two frames' travel took one's time."""
     pts = []
     for v in seq:
         place, at = (v[0], v[1]) if isinstance(v, (list, tuple)) else (v, None)
@@ -1164,7 +1166,7 @@ with sync_playwright() as p:
     if part("TEXT 14 — kind transitions"):
         # Every frame from the pick: the page's scroll, bringing the drawer up.
         OPEN = """(ms) => { const p = new Promise(res => { const out = []; const t0 = performance.now();
-            (function f() { out.push([scrollY, performance.now()]); if (performance.now() - t0 < ms) requestAnimationFrame(f); else res(out); })(); });
+            (function f() { out.push([scrollY, document.timeline.currentTime]); if (performance.now() - t0 < ms) requestAnimationFrame(f); else res(out); })(); });
           document.querySelector('#shapeSeg [data-shape="text"]').click();
           return p; }"""
         # Every frame from a tap on a tile: its slider's opacity, or None while
@@ -1868,7 +1870,7 @@ with sync_playwright() as p:
         WAITING = "Your drawing is waiting in your post."
         # Every frame: [ms, the layer's top (None while it is not shown), how solid]
         WATCH = """() => { window.__hand = []; const t0 = performance.now(), l = document.getElementById('handOver');
-          (function step() { window.__hand.push([Math.round(performance.now() - t0), l.hidden ? null : Math.round(l.getBoundingClientRect().top * 10) / 10,
+          (function step() { window.__hand.push([Math.round(document.timeline.currentTime - t0), l.hidden ? null : Math.round(l.getBoundingClientRect().top * 10) / 10,
                                                  l.hidden ? null : Math.round(+getComputedStyle(l).opacity * 100) / 100]);
             if (performance.now() - t0 < 1300) requestAnimationFrame(step); })(); }"""
         EDITOR = """() => { const l = document.getElementById('handOver'), fr = l.querySelector('iframe'), head = document.querySelector('.header, .flip-header, header');

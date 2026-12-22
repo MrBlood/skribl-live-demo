@@ -186,7 +186,7 @@ SNAPS = """() => {
 # frame before.
 LOG = """() => { window.__rv = []; const t0 = performance.now(), sc = document.scrollingElement || document.documentElement;
   let seen = window.__snapn || 0;
-  const f = () => { const n = window.__snapn || 0; __rv.push([performance.now(), sc.scrollTop, sc.scrollHeight, n - seen]); seen = n;
+  const f = () => { const n = window.__snapn || 0; __rv.push([document.timeline.currentTime, sc.scrollTop, sc.scrollHeight, n - seen]); seen = n;
     if (performance.now() - t0 < 1900) requestAnimationFrame(f); };
   f(); }"""
 
