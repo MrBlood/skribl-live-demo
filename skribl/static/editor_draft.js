@@ -897,7 +897,7 @@ function setCanvasGround(hex) {
   bgColor = hex;
   canvasWrap.style.backgroundColor = hex;
   markBgSwatch(hex);
-  updateVignette();
+  markGround();
 }
 
 // A DRAWING THAT COMES BACK WITHOUT ITS OWN SIZE -- an autosave written by a
@@ -1066,9 +1066,9 @@ function restoreAutosave(data) {
     canvasWrap.style.backgroundColor = bgColor;
     markBgSwatch(bgColor);
   }
-  bgGrain = grainOf(data.background);   // its paper (app.js), laid by updateVignette
+  bgGrain = grainOf(data.background);   // its paper (app.js), laid by markGround
   if (window._skriblGrainRow) _skriblGrainRow.show(bgGrain);
-  updateVignette();
+  markGround();
   strokes = (data.strokes || []).slice();
   strokeGroups = (data.strokeGroups || []).slice();
   recolors = Array.isArray(data.recolors) ? data.recolors.slice() : [];

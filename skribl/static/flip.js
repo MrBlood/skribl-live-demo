@@ -6530,7 +6530,7 @@ if (window.SkriblHeaderGlass) window.SkriblHeaderGlass.wire(document.querySelect
 
 // A light canvas takes dark on-canvas ink -- the empty-page hint and the grid
 // (styles.css .light-bg), and the onion's tints (ONION_TINTS_LIGHT) -- by the
-// Pad's own test (app.js updateVignette).
+// Pad's own test (app.js markGround).
 function groundIsLight(){
   const hex = (bgColor || '#0d0f14').replace('#', '');
   if(hex.length < 6) return null;

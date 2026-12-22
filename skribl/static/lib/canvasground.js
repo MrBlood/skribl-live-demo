@@ -78,7 +78,7 @@
    * the theme's follow() is unchanged.
    * AND ITS EDGES (the owner's iPhone, the same morning: "it starts black and
    * fades in paper fast"): the Pad's canvas takes Paper's edges (light-bg,
-   * which app.js's updateVignette() keeps from then on) here, so they never
+   * which app.js's markGround() keeps from then on) here, so they never
    * fade in from the dark canvas's when app.js gives it its ground; the
    * stylesheet wears them before any script (styles.css, .light-bg). Flip's
    * canvas has no .canvas-wrap. */
