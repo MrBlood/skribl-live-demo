@@ -579,6 +579,22 @@ with sync_playwright() as pw:
         pg.wait_for_timeout(120)
         said = pg.evaluate(SEE, [Z, A])
         check("the paper puts it down; with none chosen a press there says what a finished drawing always says", down["line"] is None and down["op"] == 0 and down["row"] is None and not down["nudge"] and said["nudge"] and said["points"] == was["points"], json.dumps([down["line"], down["op"], down["nudge"], said["nudge"]]))
+        # Two fingers are the pinch; a lift the page never heard does not hold the next finger off.
+        touch("touchStart", x, y); pg.wait_for_timeout(50); touch("touchEnd"); pg.wait_for_timeout(200)
+        def two(kind, pts):
+            cd.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": q[0], "y": q[1], "id": i} for i, q in enumerate(pts)]})
+        zoom0 = pg.evaluate("() => canvas.getBoundingClientRect().width")
+        two("touchStart", [(x2, y2)]); pg.wait_for_timeout(30)
+        two("touchStart", [(x2, y2), (x2 + 50, y2 - 70)])         # both on the drawing, clear of its Keep drawing pill
+        for i in range(1, 9):
+            two("touchMove", [(x2 - i * 5, y2 + i * 2), (x2 + 50 + i * 6, y2 - 70 - i * 6)]); pg.wait_for_timeout(16)
+        two("touchEnd", []); pg.wait_for_timeout(500)
+        pinched = pg.evaluate("(w) => [padDrawer.line(), canvas.getBoundingClientRect().width / w]", zoom0)
+        check("two fingers zoom the drawing and leave the line that was chosen", pinched[0] == A and pinched[1] > 1.2, json.dumps(pinched))
+        pg.evaluate("() => { const b = document.querySelector('[data-zoom=reset], #zoomResetBtn'); if (window.ZoomView && ZoomView.reset) ZoomView.reset(); else if (b) b.click(); }"); pg.wait_for_timeout(500)
+        lost = pg.evaluate("""([a, b]) => { const down = (id, p) => canvas.dispatchEvent(new PointerEvent('pointerdown', { pointerId: id, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: p[0], clientY: p[1], button: 0 }));
+          down(71, a); const one = padDrawer.line(); down(72, b); const two = padDrawer.line(); window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 72, bubbles: true })); return [one, two]; }""", [pg.evaluate(SPOT, A), pg.evaluate(SPOT, Z)])
+        check("a finger whose lift was never heard does not hold the next one off", lost == [A, Z], json.dumps(lost))
         # The first line starts the music.
         fx, fy = pg.evaluate(SPOT, 0)
         touch("touchStart", fx, fy); pg.wait_for_timeout(50); touch("touchEnd")

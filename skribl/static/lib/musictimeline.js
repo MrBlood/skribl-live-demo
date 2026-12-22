@@ -888,9 +888,9 @@
      * THE ONE CHOSEN IS THE ONE A DRAG MEANS. A whole song's lines are 3px wide
      * and side by side, so a line is chosen on the drawing (editor_music.js, the
      * whole song's second pick), and a finger that lands anywhere near its block
-     * and moves takes it, whatever block is nearest; a press that moves nothing
-     * still picks the nearest. */
-    var HAND = 20, SNAP = 9;
+     * and moves takes it, unless it is on a block wide enough to be caught
+     * (THIN); a press that moves nothing still picks the nearest. */
+    var HAND = 20, SNAP = 9, THIN = 12;
     function holdLine(e, cx, cy) {
       if (!h.line || !h.line.on() || !lane) return null;
       // (the first of each time it is drawn starts it, and stays)
@@ -899,11 +899,11 @@
         if (m[4] == null || m[4] % per === 0) return;
         var A = X(s0 + m[0]), B = Math.max(A + 3, X(s0 + m[1])), d = x0 < A ? A - x0 : x0 > B ? x0 - B : 0;
         d += Math.abs((A + B) / 2 - x0) * 0.01;
-        if (d < far) { far = d; best = { n: m[4], x: A }; }
+        if (d < far) { far = d; best = { n: m[4], x: A, w: B - A }; }
       });
       if (!best) return null;
       var touch = e.type === 'touchstart', tapped = best.n, was = h.line.picked();
-      var kept = was != null && was % per && was !== best.n && lane.marks.filter(function (m) { return m[4] === was; })[0];
+      var kept = was != null && was % per && was !== best.n && best.w < THIN && lane.marks.filter(function (m) { return m[4] === was; })[0];
       if (kept) {
         var ka = X(s0 + kept[0]), kb = Math.max(ka + 3, X(s0 + kept[1]));
         if (Math.max(ka - x0, x0 - kb, 0) < (touch ? HAND : 6)) best = { n: was, x: ka };

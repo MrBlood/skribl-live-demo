@@ -238,33 +238,39 @@ function padLineArt(n) {
  * A finger that slides takes the line it comes to, so a crowded corner can be
  * aimed at; the paper puts the choice down, and with nothing chosen it says
  * what a finished drawing always says. It lays no ink, so the drawing stays
- * finished (editor_draw.js startDraw asks here above the lock). Not Flip's: its
- * pages turn on the beat already, and a page is caught in its strip. */
+ * finished (editor_draw.js startDraw asks here above the lock). Two fingers are
+ * the pinch, and leave the choice as it was; a lift the page never heard
+ * (lib/lostlift.js) never holds the next finger off. Not Flip's: its pages turn
+ * on the beat already, and a page is caught in its strip. */
 const LINE_REACH = 14;   // CSS px round a line that still take it
 function padLineAt(i) { let n = -1; for (let k = 0; k <= i; k++) if (!k || strokes[k].start) n++; return n; }
-let _linePress = null;
+let _linePress = null;   // the press under way: { had: the line chosen before it, end() }
 function padLinePress(e) {
+  const before = _linePress;
+  if (before) before.end();
   if (!padDrawer || !window.SkriblRecolor || !finishedRecording || recording || !_padDrawerCtl.isOpen('music')) return false;
-  if (_linePress != null) return true;                     // a second finger
   if (padDrawer.lines() < 2) return false;
   const ix = SkriblRecolor.index(strokes, strokeGroups), turn = padDrawer.lines() * padDrawer.turnSeen();   // the time through that is looked at
   const reach = LINE_REACH * getCanvasLogicalSize().width / (canvas.getBoundingClientRect().width || 1);
   const under = (ev) => { const p = getPos(ev), got = SkriblRecolor.hit(ix, p.x, p.y, reach); return got ? turn + padLineAt(got.i) : null; };
   let n = under(e);
   if (n == null && padDrawer.line() == null) return false;
-  _linePress = e.pointerId;
+  const press = _linePress = { had: before ? before.had : padDrawer.line(), end: () => {
+    _linePress = null;
+    window.removeEventListener('pointermove', move, true);
+    window.removeEventListener('pointerup', up, true);
+    window.removeEventListener('pointercancel', up, true);
+  } };
   const move = (ev) => {
-    if (ev.pointerId !== _linePress) return;
+    if (pinching) { press.end(); padDrawer.takeLine(press.had); return; }
+    if (ev.pointerId !== e.pointerId) return;
     if (ev.cancelable) ev.preventDefault();
     const m = under(ev);
     if (m != null && m !== n) padDrawer.takeLine(n = m);
   };
   const up = (ev) => {
-    if (ev.pointerId !== _linePress) return;
-    _linePress = null;
-    window.removeEventListener('pointermove', move, true);
-    window.removeEventListener('pointerup', up, true);
-    window.removeEventListener('pointercancel', up, true);
+    if (ev.pointerId !== e.pointerId) return;
+    press.end();
     if (n == null) padDrawer.takeLine(null);
   };
   window.addEventListener('pointermove', move, true);
