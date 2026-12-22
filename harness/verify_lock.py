@@ -467,7 +467,10 @@ with sync_playwright() as pw:
     REFUSED = [("GET", "/api/skribls", None), ("GET", f"/api/skribls/{sid}", None), ("GET", "/build.json", None),
                ("GET", f"/s/{sid}/paper.json", None), ("POST", "/api/skribls", {"title": "x"}),
                ("POST", "/posts", {"words": "x"}), ("POST", "/join/check", {"code": "x"}),
-               ("POST", "/social/posts", {"words": "x"})]
+               ("POST", "/social/posts", {"words": "x"}),
+               # nobody answers these, or not by this verb: the site's wrong address, which is not a page either
+               ("GET", "/api/nope", None), ("GET", "/nope.json", None), ("GET", "/api/moving", None),
+               ("GET", "/social/nope.json", None)]
 
     if part(2, "signed out, at the site's address"):
         try:

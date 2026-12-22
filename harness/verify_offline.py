@@ -219,7 +219,7 @@ try:
         hp = tctx.new_page()
         hp.goto(BASE + "/healthz")
         hp.evaluate("""async () => { const c = await caches.open('skribl-pages-v1');
-            for (const p of ['/', '/skribl-pad']) await c.put(p, new Response('<p>kept before</p>')); }""")
+            for (const p of ['/', '/skribl-pad', '/host/skribl/skribl-pad']) await c.put(p, new Response('<p>kept before</p>')); }""")
         KEPT = """async () => (await (await caches.open('skribl-pages-v1')).keys()).map(r => new URL(r.url).pathname).sort()"""
         # Where the one before stood: the browser finds the new worker there, as it does on any page of the address.
         hp.evaluate("() => navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(() => null)")
@@ -228,8 +228,9 @@ try:
             if "/" not in left_ and "/" not in let_go:
                 break
             hp.wait_for_timeout(100)
-        check("a copy of the top kept by the worker before is let go as the new one takes over, and the Pad's is not",
-              "/" not in let_go and "/skribl-pad" in let_go, str(let_go))
+        check("a copy of the top kept by the worker before is let go as the new one takes over, and no other: not the"
+              " Pad's, nor a second Skribl's at the same address (the stand-in at /host keeps its own in the same cache)",
+              let_go == ["/host/skribl/skribl-pad", "/skribl-pad"], str(let_go))
         check("...and it takes itself away from behind the whole address, where it is no longer asked to stand",
               "/" not in left_, str(left_))
         hp.goto(BASE + "/flip", wait_until="load")

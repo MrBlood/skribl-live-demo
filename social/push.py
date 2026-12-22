@@ -2,8 +2,9 @@
 Blooby's Nudges, Nov 18; docs/SOCIAL-SITE.md, "Built: push notifications").
 The alerts a phone or a computer shows when Blooby isn't open.
 
-    /sw.js              the service worker (push-sw.js): shows a nudge, puts
-                        the number on the icon, opens what a tap is for
+    /social/sw.js       the service worker (push-sw.js): shows a nudge, puts
+                        the number on the icon, opens what a tap is for (in
+                        the folder the site's own files are in; addresses.py)
     /push/subscribe     this device may be nudged (Activity's card, Settings)
     /push/state         what this device is nudged for, if anything
     /push/prefs         one of its switches

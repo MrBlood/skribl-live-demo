@@ -28,6 +28,7 @@ by a browser): a permanent one is remembered for good, and were the deploy
 before this one ever put back, whose top sends people to the folder, a browser
 that remembered would be sent round and round between the two.
 """
+import re
 from urllib.parse import quote
 
 from flask import current_app, redirect, request
@@ -49,9 +50,16 @@ def _path(rest):
     return "/" + RENAMED.get(rest, rest)
 
 
-def lands(rest):
-    """Where an old address goes on to, as a browser is told it."""
-    return quote(_path(rest), safe="/@:!$&'()*+,;=~-._")
+def told(path):
+    """A path of this app's as a browser is told it: quoted, and under the
+    folder the whole app is mounted in, if it is."""
+    return quote(request.script_root + path, safe="/@:!$&'()*+,;=~-._")
+
+
+def with_query(where):
+    """`where`, with what this request was asked with."""
+    asked = request.query_string.decode("latin-1")
+    return where + ("?" + asked if asked else "")
 
 
 def leads_to(rest, method="GET"):
@@ -64,6 +72,24 @@ def leads_to(rest, method="GET"):
         return current_app.create_url_adapter(request).match(path_info=_path(rest), method=method)[0]
     except (HTTPException, RequestRedirect):
         return None
+
+
+def tidied():
+    """This request's address with each run of slashes made one, where that is
+    an address somebody answers (blooby.app//p/<id>, a link put together with a
+    slash too many), else None. Werkzeug does this by itself for an address
+    nothing matches; the site's wrong address matches every one at the top, so
+    it is done here."""
+    from werkzeug.exceptions import HTTPException
+    from werkzeug.routing import RequestRedirect
+    path = re.sub(r"/{2,}", "/", request.path)
+    if path == request.path:
+        return None
+    try:
+        endpoint = current_app.create_url_adapter(request).match(path_info=path, method=request.method)[0]
+    except (HTTPException, RequestRedirect):
+        return None
+    return None if endpoint == "social.lost" else with_query(told(path))
 
 
 def answered_elsewhere():
@@ -98,8 +124,6 @@ def register(bp):
         # the line closes would see neither.
         while request.stream.read(1 << 16):
             pass
-        asked = request.query_string.decode("latin-1")
-        resp = redirect(lands(rest) + ("?" + asked if asked else ""),
-                        302 if request.method in ("GET", "HEAD") else 307)
+        resp = redirect(with_query(told(_path(rest))), 302 if request.method in ("GET", "HEAD") else 307)
         resp.headers["Cache-Control"] = "no-store"
         return resp

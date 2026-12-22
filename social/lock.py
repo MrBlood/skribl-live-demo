@@ -99,7 +99,10 @@ def wants_page():
     splash: a GET or a HEAD of anything but the API or a .json."""
     if request.method not in ("GET", "HEAD"):
         return False
-    rule = request.url_rule.rule if request.url_rule is not None else request.path
+    # An address nothing answers is the site's wrong address, and an old one
+    # its forwarding: their rule says "anything", so the address itself is read.
+    rule = request.path if request.url_rule is None or request.endpoint in ("social.lost", "social.was") \
+        else request.url_rule.rule
     return "/api/" not in rule and not rule.endswith(".json")
 
 

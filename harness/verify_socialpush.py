@@ -1347,6 +1347,25 @@ with sync_playwright() as p:
             pg.wait_for_function("() => document.readyState === 'complete' && !!window.SocialSheet", timeout=15000)
             again_ = tap("/activity")
             check("...and one already there only comes forward", again_ == {"opened": [], "front": 1}, str(again_))
+            # THE WORKER ALREADY ON A DEVICE IS LOOKED AT ONCE A DAY: a browser asks for a newer one as a page in the
+            # worker's folder opens, and none is there now, so the first page of the day asks (the cold review, Dec 21).
+            # (Before the old address below: that one IS in the folder, and the browser asks by itself.)
+            def asks():
+                return open(LOG).read().count("GET /social/sw.js ")
+            pg.evaluate("() => localStorage.setItem('blooby.push.looked', 'Mon Dec 21 2026')")
+            n0 = asks()
+            go(pg, "/activity", wait=900)
+            n1 = asks()
+            go(pg, "/explore", wait=900)
+            n2 = asks()
+            check("a device already turned on asks for a newer worker on the first page opened in a day, and not again that"
+                  " day", (n1 - n0, n2 - n1) == (1, 0), f"asked {n1 - n0}, then {n2 - n1}")
+            go(pg, "/activity")
+            old_ = tap("/social/explore#c-abc")
+            at_ = landed(pg, "/explore#c-abc")
+            check("a nudge from before Dec 21, its address the old one, opens what it was about, its place on the page"
+                  " kept", at_ == BASE + "/explore#c-abc" and old_ == {"opened": [], "front": 1}, f"{at_} {old_}")
+            go(pg, "/activity")
             pad = ctx.new_page()
             pad.goto(BASE + "/skribl-pad")
             pad.wait_for_function("() => !!(window.__skriblBoot && window.__skriblBoot.pad)", timeout=15000)
@@ -1355,6 +1374,22 @@ with sync_playwright() as p:
             check("with the Pad open beside it, the site's window is the one that goes, whichever was in front last,"
                   " and the Pad stays as it is", at_ == BASE + "/explore" and pad.url == BASE + "/skribl-pad"
                   and both_ == {"opened": [], "front": 1}, f"{at_} {pad.url} {both_}")
+            # A DRAWING OVER A PAGE OF THE SITE'S (Make's Draw opens the Pad in a frame over Home): that page does not
+            # answer either, or a tap would take the drawing with the page.
+            pad.close()
+            go(pg, "/explore")
+            pg.evaluate("() => { document.querySelector('[data-make]').click(); }")
+            pg.wait_for_timeout(500)
+            pg.click("#composeSheet [data-compose-open=pad]")
+            pg.wait_for_function("() => !document.getElementById('composePad').hidden", timeout=8000)
+            over_ = tap("/activity")
+            pg.wait_for_timeout(300)
+            check("with the Pad open over a page of the site's (Make, Draw), that window is left alone and a new one opens",
+                  pg.url == BASE + "/explore" and over_ == {"opened": [BASE + "/activity"], "front": 0}
+                  and pg.evaluate("() => !document.getElementById('composePad').hidden"), f"{pg.url} {over_}")
+            pad = ctx.new_page()
+            pad.goto(BASE + "/skribl-pad")
+            pad.wait_for_function("() => !!(window.__skriblBoot && window.__skriblBoot.pad)", timeout=15000)
             pg.goto("about:blank")
             alone_ = tap("/activity")
             pad.wait_for_timeout(300)

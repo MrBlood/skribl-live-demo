@@ -46,7 +46,7 @@
      the top of its address and the worker stayed (social/addresses.py). */
   var SCOPE = meta.getAttribute('data-scope');
   var AT = meta.getAttribute('data-at');
-  var LATER = 'blooby.push.later', SEEN = 'blooby.push.mark';
+  var LATER = 'blooby.push.later', SEEN = 'blooby.push.mark', LOOKED = 'blooby.push.looked';
   var can = 'serviceWorker' in nav && 'PushManager' in win && 'Notification' in win;
   var reduce = false;
   try { reduce = win.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* none */ }
@@ -153,14 +153,34 @@
     });
   }
 
+  /* THE WORKER ALREADY ON THIS DEVICE IS LOOKED AT ONCE A DAY, by the first
+     page opened. A browser looks for a newer one by itself as a page in the
+     worker's folder is opened, and none is there now, so without this a device
+     would keep the one it turned nudges on with (Chrome looks again only as a
+     nudge comes, a day after it last did). */
+  if (can && Notification.permission === 'granted') {
+    var today = new Date().toDateString();
+    if (kept(LOOKED) !== today) {
+      nav.serviceWorker.getRegistration(SCOPE).then(function (reg) {
+        if (!reg || new URL(reg.scope).pathname !== SCOPE) return null;
+        return reg.update().then(function () { keep(LOOKED, today); });
+      }).catch(function () { /* no signal: the next page looks */ });
+    }
+  }
+
   /* A NUDGE TAPPED WHILE THE SITE IS OPEN (push-sw.js): the worker asks every
      window of this address which can go there, and only a page of the site's
-     answers; the first is told to, and goes. The Pad and Flip never answer:
-     a drawing under somebody's hand is not taken away by a tap. */
+     answers; the first is told to, and goes. The Pad and Flip never answer,
+     nor a page with one of them open over it (Make's, a comment's, a
+     letter's, a face's): a drawing under somebody's hand is not taken away by
+     a tap. */
   if (can && nav.serviceWorker.addEventListener) {
     nav.serviceWorker.addEventListener('message', function (e) {
       var d = e.data || {};
-      if (d.nudge === 'can' && e.ports && e.ports[0]) { e.ports[0].postMessage('yes'); return; }
+      if (d.nudge === 'can' && e.ports && e.ports[0]) {
+        if (!doc.querySelector('.facepad:not([hidden])')) e.ports[0].postMessage('yes');
+        return;
+      }
       if (d.nudge !== 'go' || typeof d.url !== 'string') return;
       var to;
       try { to = new URL(d.url, win.location.href); } catch (err) { return; }

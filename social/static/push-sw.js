@@ -21,8 +21,9 @@
  * only the pages it controls (WindowClient.navigate), and it controls none, so
  * it ASKS: every window of this address is asked whether it can go there, the
  * site's own pages say yes (push.js), and the first of them, in the browser's
- * order, is told to go and brought forward. The Pad and Flip say nothing, so
- * a drawing being drawn is never taken away, and a window that says nothing
+ * order, is told to go and brought forward. The Pad and Flip say nothing, nor
+ * does a page with one of them open over it, so a tap here never moves a
+ * window with a drawing being drawn in it; and a window that says nothing
  * soon (asleep, or its page signed out) is passed over. Only the site's own
  * pages: anything else opens Home, by its old address, which goes on to it.
  *

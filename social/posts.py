@@ -11,7 +11,7 @@
                         handed back in compose mode, or ONE OF YOUR OLDER
                         DRAWINGS (the composer's Yours: {"skribl": its id}),
                         whose hearts and comments come with it (JSON).
-    /feed               the next page of the feed, for Load more, or the
+    /home/more          the next page of the feed, for Load more, or the
                         first of Following or Everyone, for the pill (JSON).
     /p/<id>             a post's own page: its drawing plays by itself (sound
                         off, never under Reduce Motion; posts.js), the

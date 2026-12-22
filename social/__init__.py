@@ -137,7 +137,7 @@ import os
 import secrets
 
 from flask import (Blueprint, abort, current_app, g, has_app_context, has_request_context,
-                   jsonify, render_template, request, url_for)
+                   jsonify, redirect, render_template, request, url_for)
 from werkzeug.exceptions import MethodNotAllowed
 
 from . import addresses
@@ -665,6 +665,9 @@ def init_social(app, *, session=None, url_prefix="", skribl_blueprint="skribl"):
         if theirs:
             g.social_hidden = True          # not the site's: its headers are the app's
             raise MethodNotAllowed(valid_methods=theirs)
+        tidy = addresses.tidied()
+        if tidy:                            # a slash too many: on to the page, as anywhere else in the app
+            return redirect(tidy, 308)
         g.social_lost = True
         abort(404)
 
@@ -745,6 +748,17 @@ def init_social(app, *, session=None, url_prefix="", skribl_blueprint="skribl"):
             # the one the page was rendered with, if it was one of the site's.
             resp.headers.setdefault("Content-Security-Policy", site_csp(g.get("social_nonce")))
         return resp
+
+    if files:
+        @app.after_request
+        def _their_own_verbs(resp):
+            """An address of Skribl's or the app's asked which verbs it takes
+            (OPTIONS) says its own: Flask answers with every verb any rule
+            there would take, and the wrong address's rule takes them all."""
+            if (request.method == "OPTIONS" and "Allow" in resp.headers
+                    and not (request.endpoint or "social.").startswith("social.")):
+                resp.headers["Allow"] = ", ".join(addresses.answered_elsewhere())
+            return resp
 
     app.register_blueprint(bp)
     # The site's own files by their content, for a page of the site's that

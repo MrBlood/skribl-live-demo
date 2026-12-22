@@ -186,6 +186,25 @@ for p_ in ("/", "/?tab=x", pad + "?draft=x", flip, "/library", "/gallery", "/s/A
 for name, p_ in (("at home", pad), ("at home, the top", "/")):
     r = app.test_client().get(p_, base_url="https://blooby.example")
     moved[name] = [r.status_code, r.headers.get("Location")]
+# ...and somebody signed in to the site at the demo's name (their passkey is
+# that address's): their cookie as a sign-in sets it, for a person made here.
+if "social" in app.extensions:
+    import base64, os
+    from datetime import datetime, timezone
+    from social.models import Person, new_person_id
+    from social.security import COOKIE
+    with app.app_context():
+        s_, now_ = app.extensions["social"].session(), datetime.now(timezone.utc)
+        who_ = Person(public_id=new_person_id(), handle="movedsuite", handle_key="movedsuite", display_name="Moved",
+                      user_handle=os.urandom(32), is_admin=False, session_gen=1, age_confirmed_at=now_, created_at=now_)
+        s_.add(who_)
+        s_.commit()
+        ck_ = app.extensions["social"].serializer.dumps({{"s": base64.urlsafe_b64encode(os.urandom(16)).rstrip(b"=").decode(),
+                                                          "p": who_.public_id, "g": 1}})
+    cm = app.test_client()
+    cm.set_cookie(COOKIE, ck_, domain="skribl-live-demo.onrender.com")
+    r = cm.get("/", base_url="https://skribl-live-demo.onrender.com")
+    moved["signed in there"] = [r.status_code, r.headers.get("Location"), "data-make" in r.get_data(as_text=True)]
 # The addresses the site's pages had at /social: (status, where it goes on to,
 # what a browser may keep of it).
 def goes(path, method="GET", **kw):
@@ -203,8 +222,19 @@ olds = {{f"{{m}} {{p_}}": goes(p_, m, **kw) for m, p_, kw in (
     ("GET", "/social/%5Cevil.example", {{}}), ("GET", "/social/%5C%2F%5Cevil.example", {{}}),
     ("GET", "/social/x%0d%0aSet-Cookie:a=b", {{}}))}}
 stays = {{p_: goes(p_)[:2] for p_ in ("/social/static/social.css", "/social/sw.js", "/social/manifest.webmanifest")}}
+# The whole app under a folder of a server's own (SCRIPT_NAME); a slash too
+# many; and which verbs an address says it takes.
+under = goes("/social/studio?a=1", base_url="https://blooby.example/x")[:2]
+# (a test client reads "//name" at the front as another host, so the path is
+# handed over as a server hands it)
+slashes = {{p_: goes("/", base_url="https://blooby.example", environ_overrides={{"PATH_INFO": p_.split("?")[0],
+                                                                               "QUERY_STRING": p_.partition("?")[2]}})[:2]
+           for p_ in ("/s//AAAAAAAAAAA?x=1", "//explore", "/@mira//gallery", "/social//studio", "//evil.example/", "///evil.example",
+                      "/no//such", "/\\\\evil.example//x", "//social//evil.example")}}
+verbs = {{p_: sorted(x.strip() for x in (c.open(p_, method="OPTIONS").headers.get("Allow") or "").split(",") if x.strip())
+         for p_ in ("/skribl-pad", "/api/skribls/AAAAAAAAAAA/report", "/healthz")}}
 print("RESULT " + json.dumps({{"social": c.get("/").status_code, "stolen": stolen, "asked": asked,
-    "olds": olds, "stays": stays,
+    "olds": olds, "stays": stays, "under": under, "slashes": slashes, "verbs": verbs,
     "worker": (re.search(r'data-scope="([^"]*)"', c.get(pad).get_data(as_text=True)) or [None, None])[1],
     "explore": c.get("/explore").status_code, "pad": c.get(pad).status_code,
     "flip": c.get(flip).status_code, "mounted": "social" in app.blueprints,
@@ -681,8 +711,21 @@ with sync_playwright() as p:
         tricks = {k_: v[:2] for k_, v in olds.items() if "evil" in k_ or "%0d" in k_}
         check("...and never to another site, whatever is written after it: slashes and backslashes in every order, and"
               " a line of its own", not off_site and len(tricks) == 5
-              and all(v[0] in (302, 404) and "\n" not in (v[1] or "") and "\r" not in (v[1] or "") for v in tricks.values()),
+              and all(v[0] in (302, 308, 404) and "\n" not in (v[1] or "") and "\r" not in (v[1] or "") for v in tricks.values()),
               json.dumps(tricks))
+        far_, sl, vb = (mounted or {}).get("under"), (mounted or {}).get("slashes") or {}, (mounted or {}).get("verbs") or {}
+        check("...and under a folder of a server's own, where the whole app is in one, it stays in it",
+              far_ == [302, "/x/studio?a=1"], str(far_))
+        check("a slash too many in an address somebody answers goes on to it, Skribl's and the site's alike, as it did"
+              " before the site was at the top; where nobody answers it is a wrong address, never another site's",
+              sl == {"/s//AAAAAAAAAAA?x=1": [308, "/s/AAAAAAAAAAA?x=1"], "//explore": [200, None],
+                     "/@mira//gallery": [308, "/@mira/gallery"], "/social//studio": [308, "/social/studio"],
+                     "//evil.example/": [404, None], "///evil.example": [404, None], "/no//such": [404, None],
+                     "/\\\\evil.example//x": [404, None], "//social//evil.example": [308, "/social/evil.example"]},
+              json.dumps(sl))
+        check("an address of Skribl's or the app's asked which verbs it takes (OPTIONS) says its own, not every verb the"
+              " site's wrong address takes", vb == {"/skribl-pad": ["GET", "HEAD", "OPTIONS"], "/healthz": ["GET", "HEAD", "OPTIONS"],
+                                                    "/api/skribls/AAAAAAAAAAA/report": ["OPTIONS", "POST"]}, json.dumps(vb))
         check("the site's own files, its service worker and its manifest are still where they were (/social/...): nobody"
               " types them, a device's nudges are held under the worker's folder, and the top has Skribl's own",
               stays == {p_: [200, None] for p_ in ("/social/static/social.css", "/social/sw.js",
@@ -715,14 +758,15 @@ with sync_playwright() as p:
               " home), the top and Skribl's own pages send a browser on to the same page at the site's address, its"
               " path and query kept (302): the top (the site's Home since Dec 21), the Pad, Flip, the Library and the"
               " Gallery; a drawing's link, Skribl's own app (?app=1), a composer's Pad, the API and the site's other"
-              " pages (somebody's passkey may still be that address's) answer there as ever; at the site's address"
+              " pages (somebody's passkey may still be that address's) answer there as ever, and for somebody signed in"
+              " there so does Home, which at the site's address they would be signed out of; at the site's address"
               " nothing moves; unset, nothing moves anywhere",
               all(mv.get(p_) == [302, to] for p_, to in sent.items())
               and all((mv.get(p_) or [302])[0] != 302 for p_ in ("/s/AAAAAAAAAAA", pad_ + "?app=1",
                                                                   pad_ + "?compose=1", "/api/skribls?limit=1", "/explore"))
-              and mv.get("/?app=1") == [302, pad_]
+              and mv.get("/?app=1") == [302, pad_ + "?app=1"] and mv.get("signed in there") == [200, None, True]
               and mv.get("at home") == [200, None] and mv.get("at home, the top") == [200, None]
-              and len(still) == 14 and all(v[0] != 302 for v in still.values()),
+              and len(still) == 15 and all(v[0] != 302 for v in still.values()),
               json.dumps({"moving": mv, "unset": still}))
         DOORS = (mounted or {}).get("pad_url"), (mounted or {}).get("flip_url")
     else:

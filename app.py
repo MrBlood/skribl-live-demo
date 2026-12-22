@@ -1018,7 +1018,10 @@ def _site_moved(app):
     THE TOP GOES ON TOO, as it did while it was Skribl's: it is the site's
     Home since Dec 21, which Skribl's own rule no longer reaches, so it is
     said here (in Skribl's own app, on to its Pad: no icon opens the top, and
-    that app has no way back from another address)."""
+    that app has no way back from another address). NOT FOR SOMEBODY SIGNED IN
+    THERE: a passkey belongs to the address it was made at, so for them the
+    other one is a Home they are signed out of, and may have no key to; theirs
+    stays Home, as it was at /social/ (the cold review, Dec 21)."""
     order = [h.strip().lower().rstrip(".") for h in os.environ.get("SKRIBL_SOCIAL_HOME_HOSTS", "").split(",")
              if h.strip()]
     moved = {h.strip().lower().rstrip(".") for h in os.environ.get("SKRIBL_SOCIAL_MOVED_HOSTS", "").split(",")
@@ -1028,6 +1031,7 @@ def _site_moved(app):
     home = order[0]
     from flask import redirect, request, url_for
     from skribl.brand import in_own_app
+    from social.security import current_person
 
     @app.before_request
     def _the_top_goes_on():
@@ -1036,9 +1040,12 @@ def _site_moved(app):
         there = where()
         if there is None:
             return None
+        asked = request.full_path[1:].rstrip("?")
         if in_own_app():
-            return redirect(url_for("skribl.skribl_editor"), 302)
-        return redirect(there["href"] + request.full_path.rstrip("?"), 302)
+            return redirect(url_for("skribl.skribl_editor") + asked, 302)
+        if current_person() is not None:
+            return None
+        return redirect(there["href"] + "/" + asked, 302)
 
     def where():
         if not _at_home(request.host, moved):
