@@ -72446,3 +72446,56 @@ browser painted nothing for more than a tenth of a second, look again, three
 times at the most. That is `looked()` now, and the lists' row and Home's pill
 ask through it too. Shown both ways with a page held on purpose: one look red,
 the second look green, and with the fade really cut, red however often it looks.
+
+## Watercolor's edges, smooth; and never a start on clear water (Dec 22, about 12:30 PM)
+
+The owner, on their Windows desk with a 5px brush in Quinacridone rose, a new
+4:3 drawing: "when i started a new on pad it wasn't showing anything at first,
+then it started showing red and it looks like that. I turned on smooth (not
+sure if it works on watercolors) 1st strokes were without and last stroke was
+with smoothing. it looks jagged doesn't it?" It did, and Smooth could not have
+helped: it steadies the hand, and the steps were the paint's.
+
+WHY IT WAS JAGGED. The water is worked out on squares of 4 of the drawing's
+pixels (`lib/watercolor.js` CELL), and a square was all wet or all dry: the
+water levels itself out across every wet square in a second, whatever little
+the brush had left in the outermost. So an edge a little off level went along
+one row of squares and then up to the next. On a phone a square is small; on
+that desk it was seven of the screen's pixels.
+
+A SQUARE MAY BE PARTLY WET (`A`, the share of it the brush covered). The water
+in it stands as high as its neighbours' on that share alone, so it holds that
+share of the water and of the paint; it soaks, creeps, dries and rims by its
+share; and once the water has run out past the brush's edge it is all wet, so
+a bleed is what it was. Not finer squares: half the size is four times the
+work, and every number the paint was tuned with is in squares. Measured, how
+far an edge strays from its own straight line, in squares: 0.29 as a rule and
+0.57 at the most for that 5px line, 0.10 and 0.20 now, and the same for every
+size of brush, on every paper; a dab's edge, 0.66 out of round, 0.13. As quick
+as it was. A wash holds the same paint (1239 for 1238), a dark rim is as dark,
+wet paper takes colour with no edge, a dry brush leaves the same paper bare,
+and a drip lets go (by how high the bead stands, or half the drips went).
+
+IT CHANGES PAINTINGS ALREADY MADE, FOR THE BETTER, and only at their edges: a
+replay works the paint out again from the lines, so an old one plays with
+smooth edges too. The picture it rests on in a feed is the one it was posted
+with.
+
+"IT WASN'T SHOWING ANYTHING AT FIRST" was not reproduced for certain. Every way
+of starting a new drawing here (New at once, after Done, after a reload, with
+another shape picked, on a computer eight times slower) shows its paint from
+the first press. The one thing found that looks exactly like it is CLEAR
+WATER: the drop at the end of the paints lays nothing anybody can see, and the
+brush is remembered from one drawing to the next and one day to the next. So
+a page opened, and a new drawing on the Pad and on Flip, start with the paint
+held last in the brush instead (`lib/brushes.js` fresh()); the drop is one
+tap. Asked of the owner: whether the drop was lit.
+
+AND THE LIGHT DASHES along the outside of every line, seen once the steps were
+gone: the paint is stretched from its squares to the screen, and the browser's
+`high` stretching overshoots at an edge (374 pixels lighter than the paper
+round those three lines). `medium` does not, and is softer; so the four places
+that stretch paint ask for that.
+
+`verify_wateredge` holds all three, its limits set between the two paints on one
+ruler. For Flip: the same engine and the same brush, so both came with it.

@@ -315,7 +315,7 @@
       if (!e.pic) return;
       c.save();
       c.imageSmoothingEnabled = true;
-      if ('imageSmoothingQuality' in c) c.imageSmoothingQuality = 'high';
+      if ('imageSmoothingQuality' in c) c.imageSmoothingQuality = 'medium';   // (lib/watercolor.js lay)
       c.drawImage(e.pic, 0, 0, s.w, s.h);
       c.restore();
     }

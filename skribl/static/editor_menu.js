@@ -102,6 +102,8 @@ function resetAll() {
   bgGrain = '';
   if (window._skriblGrainRow) _skriblGrainRow.show('');
   if (typeof markGround === 'function') markGround();
+  // ...with a paint in the brush, never clear water (lib/brushes.js fresh).
+  if (window.SkriblPaintRow) SkriblPaintRow.fresh();
   // ...and plays once (the Post sheet's Plays), as every new drawing does.
   authorLoop = false;
   if (typeof clearAutosave === 'function') clearAutosave();
