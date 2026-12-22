@@ -480,7 +480,7 @@ GEO = """([cs, ds]) => { const r = (e) => { if (!e || !e.getClientRects().length
 # Every frame for `ms`: the page's scroll, the words' top on screen, and when.
 SCROLLS = """(ms) => new Promise(res => { const p = document.getElementById('txPlace'), out = [];
   const t0 = performance.now();
-  (function f() { out.push([scrollY, p.hidden ? null : p.getBoundingClientRect().top, performance.now()]);
+  (function f() { out.push([scrollY, p.hidden ? null : p.getBoundingClientRect().top, document.timeline.currentTime]);
     if (performance.now() - t0 < ms) requestAnimationFrame(f); else res(out); })(); })"""
 
 

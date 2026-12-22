@@ -1153,7 +1153,7 @@ with sync_playwright() as pw:
             at = pg.evaluate("() => { const r = " + TILE + ".getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }")
             pg.evaluate(SNAPS)
             pg.evaluate("""() => { window.__tops = []; window.__snaps.length = 0; const s = """ + TILE + """, t0 = performance.now();
-                (function f() { window.__tops.push([performance.now(), s.getBoundingClientRect().top]);
+                (function f() { window.__tops.push([document.timeline.currentTime, s.getBoundingClientRect().top]);
                   if (performance.now() - t0 < 1900) requestAnimationFrame(f); })(); }""")
             pg.mouse.click(*at)
             pg.wait_for_timeout(2100)

@@ -694,7 +694,7 @@ with sync_playwright() as p:
             const over = s.getBoundingClientRect().top - top - 10; if (over < 0) window.scrollBy(0, over); }""")
         pg.wait_for_timeout(600)
         pg.evaluate("""() => { window._ftLog = []; const t0 = performance.now(), seg = document.querySelector('#musicDoors .dp-tile[data-dp="restart"]');
-            const f = () => { _ftLog.push([performance.now(), seg.getBoundingClientRect().top]); if (performance.now() - t0 < 1500) requestAnimationFrame(f); };
+            const f = () => { _ftLog.push([document.timeline.currentTime, seg.getBoundingClientRect().top]); if (performance.now() - t0 < 1500) requestAnimationFrame(f); };
             requestAnimationFrame(f); }""")
         pg.click(RESTART)
         pg.wait_for_timeout(1700)
@@ -705,6 +705,10 @@ with sync_playwright() as p:
         # 17ms). Each move is read for a frame's time (16.7ms), divided by the
         # frames it took up to three, as verify_pages' glide row reads its
         # steps (#757), so a snap after a stall still reads as one.
+        # BY THE FRAME'S OWN TIME (document.timeline), not by the clock when its
+        # turn comes: the browser moves its scroll by the first. A turn held up
+        # behind other work reads the clock late and the next one soon after, so
+        # two frames' ordinary travel was "152px in a 13ms frame" (main, Dec 22).
         steps = [(abs(b2[1] - a2[1]) * 16.7 / max(16.7, min(b2[0] - a2[0], 50)), abs(b2[1] - a2[1]), b2[0] - a2[0])
                  for a2, b2 in zip(log, log[1:])]
         total = abs(log[-1][1] - log[0][1]) if log else 0
