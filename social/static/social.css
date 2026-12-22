@@ -623,7 +623,10 @@ a.post-act { text-decoration: none; }
    - BLOOBY, a strip of his seven jump poses drawn by the real Pad, the
      lamp's light on each (brand/blooby-splash-jump.webp, blooby.py
      splash-jump), one frame shown; splash.js steps through them and lifts
-     him. His shadow lies on the pool.
+     him. HE STANDS ON THE STAGE: his soles (98.6% of the way down his box) are
+     at the middle of the pool, where his shadow's middle is, 100 units under
+     the show's line (the owner, Dec 22: "he jumps and lands but it looks like
+     he is hovering?": they had stopped 8 above it, at the shadow's faint top).
    - "blooby." UNDER THE STAGE, its middle at 70% of the splash (the owner,
      Nov 15, of 83%, 76% and 70%: "70"; at 83% it sat low, 77px above the
      phone's foot, far from the stage), the site's hello (brand/
@@ -689,7 +692,7 @@ html.is-splashing body { overflow: hidden; }
 }
 .splash-jump {
   position: absolute; left: 50%; top: 40%; width: calc(180 * var(--u)); aspect-ratio: 540 / 566;
-  margin: calc(-94 * var(--u)) 0 0 calc(-90 * var(--u)); overflow: hidden; transform-origin: 50% 100%;
+  margin: calc(-86 * var(--u)) 0 0 calc(-90 * var(--u)); overflow: hidden; transform-origin: 50% 100%;
 }
 .splash-jump img { display: block; width: 700%; height: 100%; max-width: none; }
 .splash.is-still .splash-jump img { transform: translateX(-85.7143%); }   /* his last pose, arms up */

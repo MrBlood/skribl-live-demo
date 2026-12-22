@@ -374,6 +374,9 @@ Signed in, in the Home Screen app.
 
 Open Blooby from its Home Screen icon for these.
 
+- [ ] As it opens, watch Blooby jump and land: his feet come down in the middle of
+      the pool of light, his shadow round them (they stopped a little above it
+      until Dec 22). To see it again: `blooby.app/?splash=again` in Safari.
 - [ ] On Home, tap Make, tap the words, type a line, press Post → the
       keyboard goes down as Post is pressed; on the post's page the bottom
       bar is at the screen's foot. Go Home and scroll down and back up →
