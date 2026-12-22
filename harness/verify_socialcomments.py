@@ -5812,8 +5812,9 @@ with sync_playwright() as p:
                     and (not got["desk"] or bar is None or bar["gap"] == 18)
                 if got["desk"] and kind == "drawn":
                     a = got["art"]
-                    out["moved"] = out["moved"] and a is not None and abs(a["l"] - got["page"]["l"]) <= 1 \
-                        and a["r"] <= h["l"] - 39 and a["t"] <= h["t"] - 40
+                    # In the middle of what the panel leaves (57): as far from the menu as from the panel, which is 24 before the words.
+                    out["moved"] = out["moved"] and a is not None and abs((a["l"] - got["page"]["l"]) - (h["l"] - 24 - a["r"])) <= 1 \
+                        and a["r"] <= h["l"] - 47 and a["t"] <= h["t"] - 40
                 return out
 
             seen, post_page = {}, {}
