@@ -249,6 +249,7 @@
     var ph = root.querySelector('.music-playhead');
     var view = null, held = null, raf = 0, lastT = 0, peaks = null, lane = null, laneKey = null, laneSecs = 0;
     var mag = 1, focus = 'start', beat = null;   // beat: the tempo as its marks are painted (beatTo)
+    var seen = null, seenAt = 0;                 // the line zoom is centred on (focus 'line'), and its second
     var beatIn = 1;                              // and how far its marks have faded in
     var magOut = root.querySelector('.mt-tl-mag-btn[data-mag="-1"]'), magIn = root.querySelector('.mt-tl-mag-btn[data-mag="1"]');
     var magVal = root.querySelector('.mt-tl-mag-val'), nameBox = root.querySelector('.mt-tl-namebox');
@@ -275,8 +276,9 @@
         laneKey = k;
         var was = lane, next = h.lane ? h.lane() : null, secs = next && next.seconds > 0 ? next.seconds : 0;
         laneGoal = next; laneTo = secs; lanePut = h.line && h.line.on() ? h.line.marks() : null;
-        if (h.line && was && next && view && was.marks.length === next.marks.length && next.marks.length && !h.still()) {
-          lane = { seconds: was.seconds, marks: next.marks.map(function (m, i) { var a = was.marks[i]; return [a[0], a[1], m[2], m[3], m[4]]; }) };
+        if (h.line && was && next && view && was.marks.length && next.marks.length && !h.still()) {
+          // (more of them than there were, drawn once more under its song: the new ones come from where the last was)
+          lane = { seconds: was.seconds, marks: next.marks.map(function (m, i) { var a = was.marks[Math.min(i, was.marks.length - 1)]; return [a[0], a[1], m[2], m[3], m[4]]; }) };
         } else { lane = next; laneSecs = secs; }
       }
       return lane;
@@ -309,7 +311,8 @@
       if (mag > 1) {
         span /= mag;
         var v0 = focused() - span / 2, room = TAB_ROOM / Math.max(1, width()) * span;
-        if (t.duration > span) v0 = Math.max(-room, Math.min(t.duration - span + room, v0));
+        // (a line of a drawing that goes round again may lie past the song's end)
+        if (t.duration > span) v0 = Math.max(-room, Math.min(Math.max(t.duration, focus === 'line' ? t.start + laneSecs : 0) - span + room, v0));
         return { v0: v0, span: span };
       }
       // A WHOLE SONG FILLS THE BOX (the whole-song mock, "All yes", Dec 22):
@@ -321,7 +324,14 @@
       }
       return { v0: t.start - LEAD * span, span: span };
     }
-    function focused() { var t = trim(); return focus === 'end' ? t.end : t.start; }
+    // The end last touched, or the line last chosen, wherever it is now.
+    function focused() {
+      var t = trim();
+      if (focus !== 'line') return focus === 'end' ? t.end : t.start;
+      var m = laneGoal && laneGoal.marks.filter(function (q) { return q[4] === seen; })[0];
+      if (m) seenAt = m[0];
+      return t.start + seenAt;
+    }
     function X(t) { return (t - view.v0) / view.span * width(); }
     function T(x) { return view.v0 + x / width() * view.span; }
 
@@ -337,6 +347,7 @@
       else if (held && held.kind === 'slide') view = mag > 1 ? { v0: focused() - held.off, span: view.span }
         : { v0: trim().start - LEAD * view.span, span: view.span };
       else if (held && held.kind === 'end') widen(now);
+      else if (held && held.kind === 'line') { /* the strip stays still under a line in hand */ }
       else if (h.still()) view = goal;
       else {
         var k = 1 - Math.exp(-dt / EASE_MS);
@@ -873,19 +884,31 @@
      * the one line in full on the faint rest: a block is a few pixels, and on a
      * phone the drawing itself is scrolled away. A press that moves nothing
      * picks it, for the drawer's own row to move it by a step or let it go. The
-     * first line starts the music and stays. Up and down is still the page's. */
-    var HAND = 20, SNAP = 9;
+     * first line starts the music and stays. Up and down is still the page's.
+     * THE ONE CHOSEN IS THE ONE A DRAG MEANS. A whole song's lines are 3px wide
+     * and side by side, so a line is chosen on the drawing (editor_music.js, the
+     * whole song's second pick), and a finger that lands anywhere near its block
+     * and moves takes it, unless it is on a block wide enough to be caught
+     * (THIN); a press that moves nothing still picks the nearest. */
+    var HAND = 20, SNAP = 9, THIN = 12;
     function holdLine(e, cx, cy) {
       if (!h.line || !h.line.on() || !lane) return null;
-      var r = rect(), x0 = cx - r.left, s0 = trim().start, best = null, far = HAND;
+      // (the first of each time it is drawn starts it, and stays)
+      var r = rect(), x0 = cx - r.left, s0 = trim().start, best = null, far = HAND, per = h.line.perTurn();
       lane.marks.forEach(function (m) {
-        if (!(m[4] > 0)) return;
+        if (m[4] == null || m[4] % per === 0) return;
         var A = X(s0 + m[0]), B = Math.max(A + 3, X(s0 + m[1])), d = x0 < A ? A - x0 : x0 > B ? x0 - B : 0;
         d += Math.abs((A + B) / 2 - x0) * 0.01;
-        if (d < far) { far = d; best = { n: m[4], x: A }; }
+        if (d < far) { far = d; best = { n: m[4], x: A, w: B - A }; }
       });
       if (!best) return null;
-      var touch = e.type === 'touchstart', g = { kind: 'line', n: best.n, dx: best.x - x0, x0: cx, y0: cy, locked: !touch, shown: !touch, dead: false };
+      var touch = e.type === 'touchstart', tapped = best.n, was = h.line.picked();
+      var kept = was != null && was % per && was !== best.n && best.w < THIN && lane.marks.filter(function (m) { return m[4] === was; })[0];
+      if (kept) {
+        var ka = X(s0 + kept[0]), kb = Math.max(ka + 3, X(s0 + kept[1]));
+        if (Math.max(ka - x0, x0 - kb, 0) < (touch ? HAND : 6)) best = { n: was, x: ka };
+      }
+      var g = { kind: 'line', n: best.n, dx: best.x - x0, x0: cx, y0: cy, locked: !touch, shown: !touch, dead: false };
       if (!touch) e.preventDefault();
       held = g;
       root.classList.add('holding');
@@ -916,7 +939,7 @@
           held = null;
           root.classList.remove('holding');
           tip(null);
-          if (!g.dead) h.line.pick(g.n);
+          if (!g.dead) h.line.pick(g.moved ? g.n : tapped);
           if (g.moved) h.line.done();
           draw();
         }
@@ -941,7 +964,7 @@
       laneNow();
       var m = laneGoal && laneGoal.marks.filter(function (q) { return q[4] === n; })[0];
       if (!m || !view) return;
-      tipSay.textContent = m[0].toFixed(2) + 's';
+      tipSay.textContent = h.line.says(m[0]);
       var half = tipCv.width / 4 + 6, at = X(trim().start + m[0]);
       tipEl.style.left = Math.max(half, Math.min(width() - half, at)).toFixed(1) + 'px';
       tipEl.classList.add('on');
@@ -1142,6 +1165,8 @@
       pulse: pulse,
       // A line moved from the drawer's own row: its picture, for a moment.
       showLine: function (n) { if (h.line && h.line.on()) tip(n, 1400); },
+      // A line chosen, here or on the drawing: magnified, the view goes to it.
+      seeLine: function (n) { seen = n; focus = 'line'; draw(); },
       x: function (t) { return view ? X(t) : null; },
       view: function () { return view ? { v0: view.v0, span: view.span } : null; },
       held: function () { return held ? held.kind : null; },

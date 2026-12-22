@@ -266,6 +266,9 @@ the speed. Its song's `follow` (`{"at": [each line's start and end, in ms],
 own payload: hand the song on as it came and every player keeps it. One that
 does not name each of the drawing's lines is ignored, so a drawing you build
 from another's lines plays as it was drawn; leave `follow` out of its song.
+A short drawing under a whole song may draw itself again: `at` then names every
+line that many times over, in order, each time after the one before it
+(ninety-nine at the most), and every player clears its ink as each begins.
 `{"ms": …}` alone is a drawing under a whole song it does not follow: it is
 drawn at its own pace, then rests until the song is over, and its line's `play`
 is as long as the song. On a Flip it is how long its pages go round.

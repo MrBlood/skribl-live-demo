@@ -28,6 +28,13 @@ What it holds, on How it works' own examples, drawn with a real pen:
   hold   A LINE HELD. A finger takes one to a beat, its picture over it; its row
          moves it by a step and lets it go; the keyboard does all of that; Undo and
          Redo; a finger going down the page takes nothing.
+  tap    A LINE TAPPED ON THE DRAWING (the whole-song mock's second pick, "All yes",
+         Dec 22): on a finished drawing it lights and the rest goes faint, its block
+         is ringed and its row there, the page still; a finger that slides takes the
+         line it comes to; the paper puts it down. A drag anywhere near its block is
+         that line's; zoomed in, the strip goes to it and keeps still in the hand. No
+         light over a replay, over a drawing being drawn on, or with the drawer shut;
+         and nothing of it with Follow the music off.
   kept   Reloaded, in a backup, through New and its Undo, and through the bin's.
   post   POSTED: the link page and the feed play it in time and say so; another
          speed says that; edited, it is as it was set; what the server refuses; a
@@ -211,7 +218,7 @@ with sync_playwright() as pw:
             if change.get("add"):
                 fit["at"] += [fit["ms"]] * (2 * change["add"])
             d["frames"][0]["music"] = {"follow": {"near": 100, "at": fit["at"], "ms": fit["ms"]}}
-            js, (_, _, py, play, _) = pg.evaluate(LAY, d), _play_times(d)
+            js, (_, _, py, play, *_) = pg.evaluate(LAY, d), _play_times(d)
             plain = {**d, "frames": [{**d["frames"][0], "music": None}]}
             # A line's two ends are exact; between them a bundle of points that came together is spread out
             # over what was before it by the players (holdtiming.js untie), and is one moment to the server.
@@ -461,7 +468,7 @@ with sync_playwright() as pw:
         pg.wait_for_timeout(700)
         home = pg.evaluate(NOW)
         check("the loop's start moved, a line put on a drum is on that drum still; with its moment out of the loop it has no stem and nothing says it is there; and it is back when that is",
-              later["at"]["18"] == 7 and later["stems"] == 1 and outside["stems"] == 0 and "Drag it there" in outside["hint"] and home["at"]["18"] == 8 and home["stems"] == 1 and "where you put it" in home["hint"],
+              later["at"]["18"] == 7 and later["stems"] == 1 and outside["stems"] == 0 and "Want a line at a certain moment?" in outside["hint"] and home["at"]["18"] == 8 and home["stems"] == 1 and "where you put it" in home["hint"],
               json.dumps([later["at"]["18"], later["stems"], outside["stems"], outside["hint"], home["at"]["18"], home["stems"], home["hint"]]))
         pg.evaluate(AFRESH, {"near": 100})
         pg.wait_for_timeout(600)
@@ -505,6 +512,197 @@ with sync_playwright() as pw:
         ctx.close()
 
     # ------------------------------------------------------------------ kept
+    # ------------------------------------------------------------------- tap
+    if part("tap"):
+        print("\nA LINE TAPPED ON THE DRAWING")
+        # A point of line n that is that line's alone, on the page; or of the bare paper (null).
+        SPOT = """(n) => { const r = canvas.getBoundingClientRect(), k = r.width / getCanvasLogicalSize().width, ix = SkriblRecolor.index(strokes, strokeGroups), at = []; strokes.forEach((p, i) => { if (!i || p.start) at.push(i); }); at.push(strokes.length);
+          const clear = (x, y, g) => { for (let a = 0; a < 8; a++) { const h = SkriblRecolor.hit(ix, x + 5 / k * Math.cos(a * .785), y + 5 / k * Math.sin(a * .785), 6 / k); if (h && h.g !== g) return false; } return true; };
+          if (n == null) { for (let y = 40; y < 560; y += 12) for (let x = 40; x < 780; x += 12) if (!SkriblRecolor.hit(ix, x, y, 30 / k)) return [r.left + x * k, r.top + y * k]; return null; }
+          for (const strict of [1, 0]) for (let i = at[n]; i < at[n + 1]; i++) { const p = strokes[i], h = SkriblRecolor.hit(ix, p.x, p.y, 0); if (h && h.g === n && (!strict || clear(p.x, p.y, n))) return [r.left + p.x * k, r.top + p.y * k]; } return null; }"""
+        # What is on the screen: the line chosen, the light as it is painted there and at another line, and the strip.
+        SEE = """([n, o]) => { const q = i => document.getElementById(i), c = document.querySelector('.line-lit'), lg = getCanvasLogicalSize(), at = []; strokes.forEach((p, i) => { if (!i || p.start) at.push(i); });
+          const px = (cv, m) => { const p = strokes[at[m] + 3] || strokes[at[m]], k = cv.width / lg.width; return [...cv.getContext('2d').getImageData(Math.round(p.x * k), Math.round(p.y * k), 1, 1).data]; };
+          const op = c ? +getComputedStyle(c).opacity : 0, r = c && c.getBoundingClientRect(), R = canvas.getBoundingClientRect(), L = q('musicTimeline')._painted;
+          return { line: padDrawer.line(), op, mine: c && n != null ? px(c, n) : null, other: c && o != null ? px(c, o) : null, on: r ? Math.max(Math.abs(r.left - R.left), Math.abs(r.top - R.top), Math.abs(r.width - R.width), Math.abs(r.height - R.height)) : null,
+            row: q('musicInTimeLine').hidden ? null : q('musicInTimeAt').textContent, hint: q('musicInTimeHint').hidden ? '' : q('musicInTimeHint').textContent, off: [q('musicInTimeEarlier').disabled, q('musicInTimeLater').disabled, q('musicInTimeFree').disabled],
+            y: scrollY, points: strokes.length, done: finishedRecording, cur: getComputedStyle(canvas).cursor, nudge: q('addTakePill').classList.contains('nudge'), pill: !q('addTakePill').hidden, marks: (musicFollow || {}).marks || null, view: q('musicTimeline').dataset.view.split(' ').map(Number) }; }"""
+        ctx, pg = pad(b, PHONE, on=True)
+        browsing.pad_drawer(pg, "music")
+        pg.wait_for_timeout(1500)
+        cd = ctx.new_cdp_session(pg)
+
+        def touch(kind, x=0, y=0):
+            cd.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [] if kind == "touchEnd" else [{"x": x, "y": y}]})
+
+        def up_to_it():
+            """The page at its top, where the drawing is, as a finger takes it."""
+            for _ in range(2):
+                x0 = 30
+                y0 = pg.evaluate("() => document.getElementById('mediaCard').getBoundingClientRect().top + 14")
+                touch("touchStart", x0, y0)
+                for i in range(1, 25):
+                    touch("touchMove", x0, y0 + i * 18)
+                    pg.wait_for_timeout(8)
+                touch("touchEnd")
+                pg.wait_for_timeout(350)
+        up_to_it()
+        A, Z = 20, 6
+        was = pg.evaluate(SEE, [None, None])
+        x, y = pg.evaluate(SPOT, A)
+        touch("touchStart", x, y); pg.wait_for_timeout(60); touch("touchEnd")
+        pg.wait_for_timeout(1700)                       # past every take-back of the page (lib/drawerdetent.js)
+        now = pg.evaluate(SEE, [A, Z])
+        art = pg.evaluate("(n) => { const at = []; strokes.forEach((p, i) => { if (!i || p.start) at.push(i); }); const a = padArtwork(), p = strokes[at[n] + 3] || strokes[at[n]], k = a.width / getCanvasLogicalSize().width; return [...a.getContext('2d').getImageData(Math.round(p.x * k), Math.round(p.y * k), 1, 1).data]; }", A)
+        check("a finger on a line of the finished drawing chooses it: that line as it is, the rest faint under the drawing's own paper",
+              was["line"] is None and now["line"] == A and now["op"] == 1 and now["on"] < 1 and all(abs(p - q) <= 3 for p, q in zip(now["mine"], art)) and 180 <= now["other"][3] <= 210, json.dumps([now["line"], now["op"], now["on"], now["mine"], art, now["other"]]))
+        check("...its row says which it is and when, and nothing was drawn and nothing moved: the drawing finished still, the page where it was",
+              now["row"] is not None and now["row"].startswith(f"Line {A + 1} \u00b7 ") and now["points"] == was["points"] and now["done"] and not now["nudge"] and now["marks"] is None and abs(now["y"] - was["y"]) <= 1, json.dumps([now["row"], was["y"], now["y"]]))
+        check("the hint says so, on a finished drawing", was["hint"] == "Want a line at a certain moment? Tap it on your drawing.", was["hint"])
+        # A finger that slides: from the paper beside one line to another.
+        x2, y2 = pg.evaluate(SPOT, Z)
+        touch("touchStart", x, y)
+        seen = []
+        for i in range(1, 25):
+            touch("touchMove", x + (x2 - x) * i / 24, y + (y2 - y) * i / 24)
+            pg.wait_for_timeout(16)
+            seen.append(pg.evaluate("() => padDrawer.line()"))
+        touch("touchEnd")
+        pg.wait_for_timeout(300)
+        slid = pg.evaluate(SEE, [Z, A])
+        check("a finger that slides takes each line it comes to, and leaves the last", slid["line"] == Z and slid["mine"][3] == 255 and slid["other"][3] < 215 and None not in seen, json.dumps([seen, slid["line"], slid["mine"], slid["other"]]))
+        px, py = pg.evaluate(SPOT, None)
+        touch("touchStart", px, py); pg.wait_for_timeout(50); touch("touchEnd")
+        pg.wait_for_timeout(500)
+        down = pg.evaluate(SEE, [Z, A])
+        touch("touchStart", px, py); pg.wait_for_timeout(50); touch("touchEnd")
+        pg.wait_for_timeout(120)
+        said = pg.evaluate(SEE, [Z, A])
+        check("the paper puts it down; with none chosen a press there says what a finished drawing always says", down["line"] is None and down["op"] == 0 and down["row"] is None and not down["nudge"] and said["nudge"] and said["points"] == was["points"], json.dumps([down["line"], down["op"], down["nudge"], said["nudge"]]))
+        # Two fingers are the pinch; a lift the page never heard does not hold the next finger off.
+        touch("touchStart", x, y); pg.wait_for_timeout(50); touch("touchEnd"); pg.wait_for_timeout(200)
+        def two(kind, pts):
+            cd.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": q[0], "y": q[1], "id": i} for i, q in enumerate(pts)]})
+        zoom0 = pg.evaluate("() => canvas.getBoundingClientRect().width")
+        two("touchStart", [(x2, y2)]); pg.wait_for_timeout(30)
+        two("touchStart", [(x2, y2), (x2 + 50, y2 - 70)])         # both on the drawing, clear of its Keep drawing pill
+        for i in range(1, 9):
+            two("touchMove", [(x2 - i * 5, y2 + i * 2), (x2 + 50 + i * 6, y2 - 70 - i * 6)]); pg.wait_for_timeout(16)
+        two("touchEnd", []); pg.wait_for_timeout(500)
+        pinched = pg.evaluate("(w) => [padDrawer.line(), canvas.getBoundingClientRect().width / w]", zoom0)
+        check("two fingers zoom the drawing and leave the line that was chosen", pinched[0] == A and pinched[1] > 1.2, json.dumps(pinched))
+        pg.evaluate("() => { const b = document.querySelector('[data-zoom=reset], #zoomResetBtn'); if (window.ZoomView && ZoomView.reset) ZoomView.reset(); else if (b) b.click(); }"); pg.wait_for_timeout(500)
+        lost = pg.evaluate("""([a, b]) => { const down = (id, p) => canvas.dispatchEvent(new PointerEvent('pointerdown', { pointerId: id, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: p[0], clientY: p[1], button: 0 }));
+          down(71, a); const one = padDrawer.line(); down(72, b); const two = padDrawer.line(); window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 72, bubbles: true })); return [one, two]; }""", [pg.evaluate(SPOT, A), pg.evaluate(SPOT, Z)])
+        check("a finger whose lift was never heard does not hold the next one off", lost == [A, Z], json.dumps(lost))
+        # The first line starts the music.
+        fx, fy = pg.evaluate(SPOT, 0)
+        touch("touchStart", fx, fy); pg.wait_for_timeout(50); touch("touchEnd")
+        pg.wait_for_timeout(300)
+        first = pg.evaluate(SEE, [0, A])
+        check("the first line lights too, and says it stays where it is", first["line"] == 0 and first["op"] == 1 and first["row"] == "Line 1 \u00b7 0.00s" and first["off"] == [True, True, True] and first["hint"] == "Your first line starts the music, so it stays.", json.dumps([first["row"], first["off"], first["hint"]]))
+        # Chosen in the strip, by the keyboard's way: lit here as well.
+        pg.evaluate("() => { padDrawer.takeLine(null); }")
+        pg.focus("#musicInTimePick")
+        pg.keyboard.press("ArrowRight")
+        pg.keyboard.press("ArrowRight")
+        pg.wait_for_timeout(400)
+        keyed = pg.evaluate(SEE, [2, A])
+        check("a line chosen in the drawer is lit on the drawing as well", keyed["line"] == 2 and keyed["op"] == 1 and keyed["mine"][3] == 255, json.dumps([keyed["line"], keyed["op"], keyed["mine"]]))
+        # A drag near the chosen line's block is that line's, though another's is nearer; a press that moves nothing picks the nearest.
+        BLOCKS = """() => { const r = document.getElementById('musicTlCanvas').getBoundingClientRect(), v = document.getElementById('musicTimeline').dataset.view.split(' ').map(Number), tl = buildPlaybackTimeline(), out = []; tl.forEach(p => { if (p.rest || p.rc) return; if (p.start || !out.length) out.push(p.playT / 1000); });
+          return { x: out.map(s => r.left + (s - v[0]) / v[1] * r.width), at: out, y: r.top + 13, perSec: r.width / v[1] }; }"""
+        pg.evaluate("() => { padDrawer.takeLine(null); document.getElementById('musicTimeline').scrollIntoView({ block: 'center' }); }")
+        pg.wait_for_timeout(900)
+        B = pg.evaluate(BLOCKS)
+        n = next(i for i in range(8, len(B["x"]) - 2) if 5 < B["x"][i + 1] - B["x"][i] < 16)     # two lines side by side, a finger's width apart
+        pg.evaluate("(n) => padDrawer.takeLine(n)", n)
+        pg.wait_for_timeout(300)
+        X0 = B["x"][n + 1] + 2                               # on its neighbour's own block
+        touch("touchStart", X0, B["y"])
+        for i in range(1, 15):
+            touch("touchMove", X0 - i * 3, B["y"])
+            pg.wait_for_timeout(16)
+        touch("touchEnd")
+        pg.wait_for_timeout(400)
+        drag = pg.evaluate(SEE, [n, A])
+        check("a drag that lands near its block moves the line chosen, not the one whose block is under the finger", drag["marks"] is not None and [m[0] for m in drag["marks"]] == [n] and drag["line"] == n and drag["op"] == 1, json.dumps([n, drag["marks"], drag["line"]]))
+        pg.evaluate("(n) => { musicFollow = { near: 100 }; syncMusicDrawer(); padDrawer.takeLine(n); }", n)
+        pg.wait_for_timeout(700)
+        B = pg.evaluate(BLOCKS)
+        touch("touchStart", B["x"][n + 1] + 2, B["y"]); pg.wait_for_timeout(60); touch("touchEnd")
+        pg.wait_for_timeout(300)
+        check("...and a press that moves nothing picks the one it is on", pg.evaluate("() => padDrawer.line()") == n + 1)
+        # Zoomed in: the strip goes to the line, and is still while the line is in the hand.
+        for _ in range(3):
+            pg.click('.mt-tl-mag-btn[data-mag="1"]')
+            pg.wait_for_timeout(120)
+        pg.wait_for_timeout(500)
+        pg.evaluate("() => padDrawer.takeLine(24)")
+        pg.wait_for_timeout(900)
+        z = pg.evaluate(SEE, [24, None])
+        B = pg.evaluate(BLOCKS)
+        mid = B["at"][24] - z["view"][0]
+        touch("touchStart", B["x"][24] + 1, B["y"])
+        views = []
+        for i in range(1, 13):
+            touch("touchMove", B["x"][24] + 1 + i * 5, B["y"])
+            pg.wait_for_timeout(20)
+            views.append(pg.evaluate("() => document.getElementById('musicTimeline').dataset.view"))
+        touch("touchEnd")
+        pg.wait_for_timeout(900)
+        zd = pg.evaluate(SEE, [24, None])
+        B2 = pg.evaluate(BLOCKS)
+        check("zoomed in, the strip goes to the line chosen, is still under it while a finger moves it, and is on it again after",
+              z["view"][1] < 6 and 0.3 < mid / z["view"][1] < 0.7 and len(set(views)) == 1 and zd["marks"] and zd["marks"][0][0] == 24 and 0.3 < (B2["at"][24] - zd["view"][0]) / zd["view"][1] < 0.7, json.dumps([z["view"], mid, len(set(views)), zd["marks"], zd["view"], B2["at"][24]]))
+        # Over a replay, and on the way back from it.
+        pg.click("#playBtn")
+        pg.wait_for_function("() => playing", timeout=5000)
+        pg.wait_for_timeout(500)
+        during = pg.evaluate(SEE, [24, None])
+        pg.evaluate("() => { if (playing) playBtn.click(); }")
+        pg.wait_for_function("() => !playing", timeout=5000)
+        pg.wait_for_timeout(500)
+        after = pg.evaluate(SEE, [24, None])
+        check("nothing lies over the drawing while it plays, and the line is lit again after", during["op"] == 0 and after["op"] == 1 and after["line"] == 24, json.dumps([during["op"], after["op"], after["line"]]))
+        browsing.pad_drawer_close(pg)
+        pg.wait_for_timeout(500)
+        shut = pg.evaluate(SEE, [24, None])
+        check("the drawer put away puts it down, and the drawing is as it is", shut["line"] is None and shut["op"] == 0 and shut["cur"] == "not-allowed", json.dumps([shut["line"], shut["op"], shut["cur"]]))
+        ctx.close()
+        # A desk's mouse; and what it is not for.
+        ctx, pg = pad(b, DESK, on=True)
+        browsing.pad_drawer(pg, "music")
+        pg.wait_for_timeout(1200)
+        x, y = pg.evaluate(SPOT, A)
+        pg.mouse.click(x, y)
+        pg.wait_for_timeout(400)
+        desk = pg.evaluate(SEE, [A, Z])
+        check("a desk's mouse does the same, and its pointer says a line can be pressed", desk["line"] == A and desk["op"] == 1 and desk["cur"] == "pointer" and desk["on"] < 1, json.dumps([desk["line"], desk["op"], desk["cur"], desk["on"]]))
+        pg.set_viewport_size({"width": 1100, "height": 760})
+        pg.wait_for_timeout(900)
+        small = pg.evaluate(SEE, [A, Z])
+        check("...and it stays on the drawing as the window changes", small["op"] == 1 and small["on"] < 1, json.dumps([small["op"], small["on"]]))
+        pg.evaluate("() => { document.getElementById('addTakePill').click(); }")
+        pg.wait_for_timeout(600)
+        again = pg.evaluate(SEE, [A, Z])
+        n0 = again["points"]
+        x, y = pg.evaluate(SPOT, A)
+        pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x + 60, y + 30, steps=8); pg.mouse.up()
+        pg.wait_for_timeout(400)
+        drew = pg.evaluate(SEE, [A, Z])
+        check("Keep drawing puts the light away, and a press on a line draws again", again["op"] == 0 and drew["op"] == 0 and drew["points"] > n0, json.dumps([again["op"], n0, drew["points"], drew["op"]]))
+        ctx.close()
+        ctx, pg = pad(b, DESK, on=False)
+        browsing.pad_drawer(pg, "music")
+        pg.wait_for_timeout(1000)
+        x, y = pg.evaluate(SPOT, A)
+        pg.mouse.click(x, y)
+        pg.wait_for_timeout(120)
+        off = pg.evaluate(SEE, [None, None])
+        check("with Follow the music off a finished drawing is what it always was", off["line"] is None and off["op"] == 0 and off["nudge"] and off["cur"] == "not-allowed", json.dumps([off["line"], off["op"], off["nudge"], off["cur"]]))
+        ctx.close()
+
     if part("kept"):
         print("\nKEPT")
         ctx, pg = pad(b, on=True)

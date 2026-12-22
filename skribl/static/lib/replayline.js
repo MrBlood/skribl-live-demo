@@ -200,6 +200,7 @@
     var d = [0], acc = 0, k;
     for (k = 1; k < tl.length; k++) {
       var g = pts[tl[k].i].t - pts[tl[k - 1].i].t;
+      if (tl[k - 1].fresh) acc = 0;   // drawn again under its song: the artist's clock too
       d.push(acc += g > 0 ? g : 0);
     }
     return function (ms) {

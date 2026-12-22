@@ -599,7 +599,7 @@
    * background BEHIND the canvas, so an erase reveals it; here the background
    * is kept as a base layer under the ink, which is the same thing. */
   function makeCompositor(visCtx, visCanvas, strokes, ratio) {
-    var any = !!strokes.water;   // a drawing with water lays it between the ground and the ink
+    var any = !!strokes.water || !!strokes.turns;   // a drawing with water lays it between the ground and the ink; one drawn again fades its ink over its ground
     for (var i = 0; i < strokes.length && !any; i++) {
       if (strokes[i].erase || parseStrokeAlpha(strokes[i].color) < 1) {
         any = true;
@@ -676,18 +676,20 @@
       /* Called once per frame. The wet layer is drawn ON TOP at its alpha
        * rather than baked, so a stroke still in progress reads correctly
        * without being committed early. */
+      a: 1,   // how much of its ink and paint shows (lib/holdtiming.js ink())
       present: function () {
         visCtx.save();
         visCtx.setTransform(1, 0, 0, 1, 0, 0);
         visCtx.globalAlpha = 1;
         visCtx.clearRect(0, 0, visCanvas.width, visCanvas.height);
         visCtx.drawImage(base, 0, 0);
+        visCtx.globalAlpha = this.a;
         // THE WATER (lib/watercolor.js), over the ground and the paper and
         // under the ink, as on the Pad and at /s/<id>.
         if (strokes.water) { visCtx.setTransform(ratio, 0, 0, ratio, 0, 0); strokes.water.draw(visCtx); visCtx.setTransform(1, 0, 0, 1, 0, 0); }
         visCtx.drawImage(dry, 0, 0);
         if (wetActive) {
-          visCtx.globalAlpha = wetAlpha;
+          visCtx.globalAlpha = wetAlpha * this.a;
           visCtx.drawImage(wetTooth ? toothOn(null, dpr, visCtx.__paper, wet) : wet, 0, 0);
         }
         visCtx.restore();
@@ -724,7 +726,7 @@
     while (i < timeline.length && timeline[i].playT <= elapsed) {
       if (cache) cache.tap(i, comp && comp.finish);
       var p = timeline[i];
-      if (p.rest) { i++; continue; }   // the end of its music (lib/holdtiming.js lay)
+      if (p.rest) { if (p.fresh) timeline.wipe(comp); i++; continue; }   // the end of its music, or the bare paper it is drawn again on (lib/holdtiming.js lay)
       /* A recolour's moment (lib/recolorplay.js), not a point: the timeline's
        * `rc` paints the drawing again in its colours as of then. */
       if (p.rc) { if (timeline.rc) timeline.rc.on(p, comp); i++; continue; }
@@ -744,7 +746,7 @@
     // ITS WATER to where the replay stands, and after the last its drying
     // (lib/watercolor.js follow, finish: the code is the water's own).
     if (timeline.water) { global.SkriblWatercolor.follow(timeline, i, elapsed); if (i >= timeline.length) global.SkriblWatercolor.finish(timeline); }
-    if (comp) comp.present();
+    if (comp) { comp.a = timeline.turns ? global.SkriblHold.ink(timeline, elapsed) : 1; comp.present(); }
     return i;
   }
 
@@ -1398,6 +1400,7 @@
         if (song && song.follow && global.SkriblHold) follows = !!global.SkriblHold.lay(timeline, song.follow).follows;
         totalMs = timeline.length ? timeline[timeline.length - 1].playT : 0;
         if (timeline.thru) thru = totalMs;
+        timeline.wipe = function (c) { recolorRepaint([], c); };
         /* ITS WATER (lib/watercolor.js track), for a drawing that has some:
          * worked through as the replay goes, and dried out at its end; on a
          * helper thread where there is one (helper, X3), from here on: a post
@@ -1662,7 +1665,7 @@
           if (SC && !seekCache && timeline.length) seekCache = SC.make(canvas, timeline, { source: seekSource, put: seekPut });
           var s = seekCache && seekCache.start(seekCache.indexAt(at), jump && drawn > 0 ? drawn : null, ctx);
           if (s) drawn = s.index;   // put() rebuilt the compositor if it restored a copy
-          else { clear(); drawn = 0; comp = makeCompositor(ctx, canvas, timeline, pixelRatio); }
+          else { clear(); drawn = seekCache && timeline.turns ? global.SkriblHold.turnAt(timeline, seekCache.indexAt(at)) : 0; comp = makeCompositor(ctx, canvas, timeline, pixelRatio); }
           if (timeline.rc) timeline.rc.from(drawn);   // a recolour's run behind it carries on
           drewFrom = drawn;
           /* A FAR FIRST JUMP RACES THERE, a slice a frame, through the same

@@ -149,33 +149,36 @@
      layer: the moment paints the layer again in its colours as of then (the
      base under it, through a compositor when see-through layering is on, as
      the replay itself draws), and frame(ms) is what each frame shows of the
-     layer, the colour running along its line while it runs. */
+     layer, the colour running along its line while it runs.
+     AND ONE DRAWN AGAIN UNDER ITS SONG STARTS ON BARE PAPER (lib/holdtiming.js
+     lay()): `wipe` takes this layer's ink off, as the screen's own is. */
   function exportRecolor(timeline, strokeCanvas, sctx, sDot, sLine, drawBase) {
-    const plain = () => strokeCanvas;
-    if (!timeline.rc || !window.SkriblRecolorPlay) return plain;
-    const dpr = window.devicePixelRatio || 1;
-    const rc = timeline.rc = SkriblRecolorPlay.player({
-      canvas: strokeCanvas, overlay: false, unit: () => dpr,
-      repaint: (pts, comp) => {
-        if (comp) comp.finish();
-        sctx.save(); sctx.setTransform(1, 0, 0, 1, 0, 0);
-        sctx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
-        sctx.restore();
-        drawBase();
-        const c2 = strokeCompositor(sctx, strokeCanvas);
-        const dot = c2 ? c2.dotFn : sDot, line = c2 ? c2.lineFn : sLine;
-        let pen;   // a line's pen, from its first point (app.js penOn)
-        for (let k = 0; k < pts.length; k++) {
-          const p = pts[k];
-          if (p.start || k === 0) dot(p.x, p.y, p.color, p.size, p.erase, pen = p.pen);
-          else { const q = pts[k - 1]; line(q.x, q.y, p.x, p.y, p.color, p.size, p.erase, pen); }
-        }
-        if (c2) { c2.finish(); c2.present(); }
-        if (comp) comp.reseed();
+    const repaint = (pts, comp) => {
+      if (comp) comp.finish();
+      sctx.save(); sctx.setTransform(1, 0, 0, 1, 0, 0);
+      sctx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
+      sctx.restore();
+      drawBase();
+      const c2 = strokeCompositor(sctx, strokeCanvas);
+      const dot = c2 ? c2.dotFn : sDot, line = c2 ? c2.lineFn : sLine;
+      let pen;   // a line's pen, from its first point (app.js penOn)
+      for (let k = 0; k < pts.length; k++) {
+        const p = pts[k];
+        if (p.start || k === 0) dot(p.x, p.y, p.color, p.size, p.erase, pen = p.pen);
+        else { const q = pts[k - 1]; line(q.x, q.y, p.x, p.y, p.color, p.size, p.erase, pen); }
       }
-    });
+      if (c2) { c2.finish(); c2.present(); }
+      if (comp) comp.reseed();
+    };
+    timeline.wipe = (comp) => repaint([], comp);
+    if (!timeline.rc || !window.SkriblRecolorPlay) return () => strokeCanvas;
+    const dpr = window.devicePixelRatio || 1;
+    const rc = timeline.rc = SkriblRecolorPlay.player({ canvas: strokeCanvas, overlay: false, unit: () => dpr, repaint });
     return (ms) => rc.compose(ms) || strokeCanvas;
   }
+  // A file's layers, its paint and its ink, as much of them as show at `ms`: the
+  // finished drawing fades before it is drawn again (lib/holdtiming.js ink()).
+  function layInk(c, timeline, ms, draw) { c.save(); c.globalAlpha = SkriblHold.ink(timeline, ms); draw(); c.restore(); }
 
   /* THE GLOWING DOT IN THE FILES (the owner, of the desktop checks: "does the
      nip dissappear on mp4, on gif"; it did, and then "all yes" to keeping it).
@@ -524,10 +527,9 @@
           drawPhotoFitted(rctx, photoBgImg, w, h, photoFit, photoOffsetX, photoOffsetY, photoZoom);
           rctx.restore();
         }
-        if (fw) fw.lay(rctx, w, h);
-        rctx.drawImage(layerAt(at), 0, 0, w, h);
+        layInk(rctx, timeline, at, () => { if (fw) fw.lay(rctx, w, h); rctx.drawImage(layerAt(at), 0, 0, w, h); });
         grainInto(rctx, 'over', w, h);
-        exportNib(rctx, at < totalMs && ti > 0 ? timeline[ti - 1] : null, dpr, dpr);
+        exportNib(rctx, at < totalMs ? nibOf(timeline, ti) : null, dpr, dpr);
       }
 
       // Seed the pre-record base drawing, if any.
@@ -653,10 +655,9 @@
           drawPhotoFitted(rctx, photoBgImg, w, h, photoFit, photoOffsetX, photoOffsetY, photoZoom);
           rctx.restore();
         }
-        if (fw) fw.lay(rctx, w, h);
-        rctx.drawImage(layerAt(at), 0, 0, w, h);
+        layInk(rctx, timeline, at, () => { if (fw) fw.lay(rctx, w, h); rctx.drawImage(layerAt(at), 0, 0, w, h); });
         grainInto(rctx, 'over', w, h);
-        exportNib(rctx, at < totalMs && idx > 0 ? timeline[idx - 1] : null, dpr, dpr);
+        exportNib(rctx, at < totalMs ? nibOf(timeline, idx) : null, dpr, dpr);
       }
       // The pre-record base drawing, if any, goes under the strokes first.
       let baseImg = null, at = 0;

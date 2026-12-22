@@ -780,9 +780,12 @@ stays a sleep.
   moment of it where it was, whatever a decoder puts first; posted by its own
   sheet, on its link and in the feed, ending with the song and never beginning
   it again; a Flip's pages going round until it is over; opened again and
-  posted as it was, the same file; a saved video as long as it; one nothing can
-  make small, said kindly; what the server takes.
-  `WHOLESONG_PART=choose|small|post|flip|again|file|kind|server`.
+  posted as it was, the same file; a saved video as long as it; a short drawing
+  that draws itself again (how many times, each from a bar, the finished one
+  fading before bare paper, the same on the Pad, a link, the feed and in a
+  file, with paint and a line recoloured); one nothing can make small, said
+  kindly; what the server takes.
+  `WHOLESONG_PART=choose|small|post|flip|again|file|turns|kind|server`.
 - `verify_musicundo.py` — the music drawer's own Undo and Redo, the bin's
   Undo and the ends' reach (the owner: "shouldn't there be an undo button on
   the editor ... and maybe a redo button too?"; of the mock, "All yes"), on

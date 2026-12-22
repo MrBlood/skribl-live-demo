@@ -20,6 +20,7 @@
 // LOAD ORDER: classic script reading globals app.js declares. Keep it after
 // app.js and lib/musicdrawer.js, and out of skribl_player.html.
 let padDrawer = null;
+let _litCv = null, _litKey = '';   // the line lit on the drawing (padLineLit, below): the wiring asks for it at once
 // A GIFT'S TUNE (?tune=1, the Add a tune layer; lib/drawpaper.js): it plays
 // once, so it never restarts: no smooth restart and no cut, whatever Skribl's
 // pick would say for a loop, so what Hear the tune plays is what the gift
@@ -62,6 +63,10 @@ if (window.SkriblMusicDrawer) padDrawer = window.SkriblMusicDrawer.wire({
   // The lines put somewhere that are there: { line: second of the replay }.
   linesPut: () => { const f = padFollowOn() ? padFollow(buildPlaybackTimeline(true)) : null; return (f && f.put) || {}; },
   lineArt: (n) => padLineArt(n),
+  points: () => strokes.length,
+  // A line tapped on the drawing itself (below), and the one chosen, lit on it.
+  lineTap: () => finishedRecording && !recording,
+  lineLit: (n) => padLineLit(n),
   changed: () => { if (typeof scheduleAutosave === 'function') scheduleAutosave(); },
   // The replay's length at 1x, pauses as Pauses replays them: the hand's own,
   // whatever it follows, so As long as my drawing never chases itself.
@@ -119,7 +124,7 @@ function padFollowMs(own) {
 function padFollowKey() {
   if (!padFollowOn()) return '';
   const s = padFollowSong(), t = s && s.tempo;
-  return [s ? s.len.toFixed(4) + '@' + s.start.toFixed(4) : 'kept', t ? t.bpm + '/' + t.phase + '/' + (t.bar || 4) : '', musicFollow.near, musicFollow.times || 0, JSON.stringify(musicFollow.marks || 0)].join(' ');
+  return [s ? s.len.toFixed(4) + '@' + s.start.toFixed(4) : 'kept', t ? t.bpm + '/' + t.phase + '/' + (t.bar || 4) : '', musicFollow.near, musicFollow.times || 0, musicFollow.turns || 0, JSON.stringify(musicFollow.marks || 0)].join(' ');
 }
 let _followed = null, _followedKey = null;
 // The fit for the replay's list `tl` (at its own pace), or null at the hand's own.
@@ -129,7 +134,11 @@ function padFollow(tl) {
   if (!s) return musicFollow.at ? musicFollow : null;
   const end = tl[tl.length - 1], key = [tl.length, end.playT, end.x, end.y, padFollowKey()].join(' ');
   if (key !== _followedKey) {
-    _followed = SkriblMusicFit.fit(SkriblMusicFit.lines(tl, strokes), { len: s.len, start: s.start, tempo: s.tempo, times: musicFollow.times, near: musicFollow.near / 100, marks: musicFollow.marks });
+    // A short one under a whole song draws itself again (lib/musicfit.js), as
+    // many times as leave it no quicker than it was drawn, or as the artist says.
+    const o = { len: s.len, start: s.start, tempo: s.tempo, points: strokes.length, times: musicFollow.times, near: musicFollow.near / 100, marks: musicFollow.marks };
+    if (SkriblLoopTrim.long(s.len)) o.turns = SkriblMusicFit.turns(getPlaybackDuration(true) / 1000, o, musicFollow.turns);
+    _followed = SkriblMusicFit.fit(SkriblMusicFit.lines(tl, strokes), o);
     _followedKey = key;
   }
   return _followed;
@@ -140,6 +149,7 @@ function padFollowKept() {
   if (!musicFollow) return {};
   const f = { near: musicFollow.near };
   if (musicFollow.times) f.times = musicFollow.times;
+  if (musicFollow.turns) f.turns = musicFollow.turns;
   if (musicFollow.marks && musicFollow.marks.length) f.marks = musicFollow.marks;
   if (musicFollow.off) f.off = true;
   const got = padFollowOn() ? padFollow(buildPlaybackTimeline(true)) : null;
@@ -212,9 +222,93 @@ function padLineArt(n) {
   }
   const [c, x] = fresh();
   x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(_artAll, 0, 0); x.restore();
-  if (n + 1 < at.length) line(x, at[n], at[n + 1]);
+  n %= at.length - 1;   // whichever time through it is (a short drawing under a whole song)
+  line(x, at[n], at[n + 1]);
   return c;
 }
+
+/* ---- TAP A LINE ON THE DRAWING (the whole song's mock, its second pick: the
+ * owner's "All yes", Dec 22). A song of a minute and a half may have a hundred
+ * lines under it, each three pixels wide in the strip; on the drawing each is
+ * itself. So with the music drawer open on a finished drawing that follows its
+ * song, a finger on a line chooses it: it stays as it is and the rest goes
+ * faint, its block is ringed in the strip, and the drawer's row says where in
+ * the song it is and moves it. It is the strip's own choice (lib/musicdrawer.js
+ * takeLine), so a line chosen there is lit here too.
+ * A finger that slides takes the line it comes to, so a crowded corner can be
+ * aimed at; the paper puts the choice down, and with nothing chosen it says
+ * what a finished drawing always says. It lays no ink, so the drawing stays
+ * finished (editor_draw.js startDraw asks here above the lock). Two fingers are
+ * the pinch, and leave the choice as it was; a lift the page never heard
+ * (lib/lostlift.js) never holds the next finger off. Not Flip's: its pages turn
+ * on the beat already, and a page is caught in its strip. */
+const LINE_REACH = 14;   // CSS px round a line that still take it
+function padLineAt(i) { let n = -1; for (let k = 0; k <= i; k++) if (!k || strokes[k].start) n++; return n; }
+let _linePress = null;   // the press under way: { had: the line chosen before it, end() }
+function padLinePress(e) {
+  const before = _linePress;
+  if (before) before.end();
+  if (!padDrawer || !window.SkriblRecolor || !finishedRecording || recording || !_padDrawerCtl.isOpen('music')) return false;
+  if (padDrawer.lines() < 2) return false;
+  const ix = SkriblRecolor.index(strokes, strokeGroups), turn = padDrawer.lines() * padDrawer.turnSeen();   // the time through that is looked at
+  const reach = LINE_REACH * getCanvasLogicalSize().width / (canvas.getBoundingClientRect().width || 1);
+  const under = (ev) => { const p = getPos(ev), got = SkriblRecolor.hit(ix, p.x, p.y, reach); return got ? turn + padLineAt(got.i) : null; };
+  let n = under(e);
+  if (n == null && padDrawer.line() == null) return false;
+  const press = _linePress = { had: before ? before.had : padDrawer.line(), end: () => {
+    _linePress = null;
+    window.removeEventListener('pointermove', move, true);
+    window.removeEventListener('pointerup', up, true);
+    window.removeEventListener('pointercancel', up, true);
+  } };
+  const move = (ev) => {
+    if (pinching) { press.end(); padDrawer.takeLine(press.had); return; }
+    if (ev.pointerId !== e.pointerId) return;
+    if (ev.cancelable) ev.preventDefault();
+    const m = under(ev);
+    if (m != null && m !== n) padDrawer.takeLine(n = m);
+  };
+  const up = (ev) => {
+    if (ev.pointerId !== e.pointerId) return;
+    press.end();
+    if (n == null) padDrawer.takeLine(null);
+  };
+  window.addEventListener('pointermove', move, true);
+  window.addEventListener('pointerup', up, true);
+  window.addEventListener('pointercancel', up, true);
+  if (n != null) padDrawer.takeLine(n);
+  return true;
+}
+// The light: the drawing's own paper laid over it, and on that the one line, cut
+// from the picture as the screen has it, so what was rubbed out stays so. Drawn
+// again only when the line, the drawing or its size has changed; styles.css
+// shows it on a finished drawing alone, and never over a replay.
+function padLineLit(n) {
+  const open = !!_padDrawerCtl && _padDrawerCtl.isOpen('music'), at = [];
+  canvasWrap.classList.toggle('line-tap', open && padFollowOn());
+  if (n != null && open) { strokes.forEach((p, i) => { if (!i || p.start) at.push(i); }); n %= at.length; at.push(strokes.length); }
+  const key = n + 1 < at.length ? [n, strokes.length, recolors.length, canvas.width, canvas.height, canvas.offsetWidth, canvas.offsetHeight, canvas.offsetLeft, canvas.offsetTop, bgColor].join(' ') : '';
+  if (key === _litKey) return;
+  _litKey = key;
+  if (!key) { if (_litCv) _litCv.classList.remove('on'); return; }
+  if (!_litCv) { _litCv = document.createElement('canvas'); _litCv.className = 'line-lit'; _litCv.setAttribute('aria-hidden', 'true'); canvas.after(_litCv); void _litCv.offsetWidth; }
+  _litCv.classList.toggle('is-still', window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const b = parseFloat(getComputedStyle(canvas).borderTopWidth) || 0, W = canvas.width, H = canvas.height, k = W / getCanvasLogicalSize().width;
+  Object.assign(_litCv.style, { left: canvas.offsetLeft + b + 'px', top: canvas.offsetTop + b + 'px', width: canvas.offsetWidth - 2 * b + 'px', height: canvas.offsetHeight - 2 * b + 'px' });
+  const cut = document.createElement('canvas'), y = cut.getContext('2d'), x = _litCv.getContext('2d');
+  cut.width = _litCv.width = W; cut.height = _litCv.height = H;
+  y.scale(k, k); y.lineCap = y.lineJoin = 'round';
+  y.beginPath(); y.arc(strokes[at[n]].x, strokes[at[n]].y, strokes[at[n]].size / 2, 0, 7); y.fill();
+  for (let i = at[n] + 1; i < at[n + 1]; i++) { const p = strokes[i - 1], q = strokes[i]; y.lineWidth = Math.max(p.size, q.size, 1 / k); y.beginPath(); y.moveTo(p.x, p.y); y.lineTo(q.x, q.y); y.stroke(); }
+  y.setTransform(1, 0, 0, 1, 0, 0); y.globalCompositeOperation = 'source-in'; y.drawImage(padArtwork(), 0, 0, W, H);
+  x.globalAlpha = 0.76; x.fillStyle = bgColor; x.fillRect(0, 0, W, H);
+  x.globalAlpha = 1; x.drawImage(cut, 0, 0);
+  cut.width = cut.height = 0;   // a phone keeps few big canvases
+  _litCv.classList.add('on');
+}
+// The drawer put away: nothing chosen, and the drawing as it is.
+function padLinesDown() { if (padDrawer && padDrawer.line() != null) padDrawer.takeLine(null); padLineLit(null); }
+if (window.ResizeObserver) new ResizeObserver(() => { if (_litKey) padLineLit(padDrawer.line()); }).observe(canvas);
 
 // app.js reaches these by name, typeof-guarded, because the player has no drawer.
 function stopLoopPreview() { if (padDrawer) padDrawer.stopPreview(); }

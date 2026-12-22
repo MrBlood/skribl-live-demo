@@ -2714,6 +2714,15 @@ body.brush-water #colorGroup, body.brush-water #colorTools, body.brush-water #re
    third of a second it takes (lib/recolor.js runner), never touched. The
    light (the line a press would take, lit) is laid the same way. */
 .recolor-run, .recolor-light { position: absolute; pointer-events: none; z-index: 2; }
+/* A LINE CHOSEN FOR ITS MOMENT IN THE SONG, lit on the drawing (editor_music.js
+   padLineLit; the whole-song mock's second pick, "All yes", Dec 22): the rest
+   goes faint under the drawing's own paper. On a finished drawing alone, under
+   its Keep drawing pill, and never over a replay. .is-still: Reduce Motion,
+   said by the script, since every block that asks for it ships to the player. */
+.line-lit { position: absolute; pointer-events: none; z-index: 2; opacity: 0; }
+.line-lit:not(.is-still) { transition: opacity .2s ease; }
+body:not(.replaying) .canvas-wrap.locked .line-lit.on { opacity: 1; }
+.canvas-wrap.locked.line-tap #canvas { cursor: pointer !important; }
 /* Recolor's lens (lib/recolor.js; the owner, of the lens mock: "All yes"):
    a finger held still on the drawing brings it up above the finger, the
    lines at 3x and the one under the finger lit. Drawn into its canvas, over

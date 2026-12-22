@@ -21,6 +21,13 @@ FUTURE.md 6bf). What it holds, on a song of 1:04 made here, two different channe
           same file; out of a draft too.
   file    A SAVED VIDEO is as long as the song, which plays once; a GIF keeps the hand's pace.
           A Flip's says Song under Loops.
+  turns   A SHORT DRAWING DRAWS ITSELF AGAIN (the third pick): as many times as leave it no
+          quicker than the hand drew it, each beginning on a bar and its lines on the beat,
+          done a bar before the next; the row says how many and changes it, once is slowly
+          all through. Each time starts on bare paper, a moment after the finished one has
+          faded, its dot gone while it rests; the same on the Pad, its link, the feed and in
+          a saved video, with paint and with a line recoloured. A line put somewhere is there
+          in that one time alone. Only a short drawing, under a whole song.
   kind    ONE NOTHING CAN MAKE SMALL says so, and nothing is sent.
   server  WHAT THE SERVER TAKES of it, and the line it keeps for a listing.
 
@@ -30,6 +37,7 @@ import gzip
 import io
 import json
 import math
+import re
 import os
 import sys
 import wave
@@ -43,6 +51,10 @@ import browsing  # noqa: E402
 from soundtap import TAP  # noqa: E402
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
+def threw(e):   # what it says and where it was, so one seen once can be found
+    return f"{e.message} | " + " < ".join(re.sub(r"\?v=\w+", "", ln.strip()) for ln in (e.stack or "").splitlines()[1:5])
+
+
 ONLY = {x.strip() for x in os.environ.get("WHOLESONG_PART", "").split(",") if x.strip()}
 DEMOS = ROOT / "skribl" / "static" / "help" / "demos"
 results = []
@@ -93,7 +105,7 @@ def pad(b, opts=PHONE, *, drawing="cat", song=SONG, ctx=None, path="/skribl-pad"
     """The Pad with a drawing and the song, Skribl's pick on it, its beat heard."""
     ctx = ctx or b.new_context(**opts)
     pg = ctx.new_page()
-    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.on("pageerror", lambda e: errs.append(threw(e)))
     pg.goto(BASE + path)
     pg.wait_for_function("() => typeof loadSkribl === 'function' && !!window.SkriblMusicFit")
     pg.evaluate("() => { window.SkriblHints && SkriblHints.hide(); }")
@@ -108,14 +120,18 @@ def pad(b, opts=PHONE, *, drawing="cat", song=SONG, ctx=None, path="/skribl-pad"
     return ctx, pg
 
 
-def whole(pg):
-    """Whole song, by its card."""
+def whole(pg, once=True):
+    """Whole song, by its card. `once`: the cat drawn once, slowly, all the way
+    through; left to itself it is short enough to draw itself again (turns)."""
     browsing.pad_drawer(pg, "music")
     if pg.evaluate("() => document.getElementById('musicDoorLength').hidden"):
         pg.click('#musicDoors .dp-tile[data-dp="length"]')
         pg.wait_for_timeout(350)
     pg.click("#musicWholeBtn")
     pg.wait_for_timeout(700)
+    if once and pg.evaluate("() => typeof musicFollow !== 'undefined' && !!musicFollow"):
+        pg.evaluate("() => { musicFollow.turns = 1; updateTrimUI(); syncMusicDrawer(); }")
+        pg.wait_for_timeout(500)
 
 
 SAYS = r"""() => { const t = (i) => { const e = document.getElementById(i); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; };
@@ -173,6 +189,26 @@ def post_it(pg, got, public=True):
         pg.click("#postSubmitBtn")
     r = rr.value
     return read(got[-1]), (r.json() or {}).get("id"), r.status
+
+
+# The drawing as it stands, small: how much ink is in each of 80 by 60 squares, 0 to 1.
+# On the Pad and its link the canvas is ink alone; in the feed its ground is under it.
+PICTURE = """() => { window.__pic = (c) => { const k = document.createElement('canvas'); k.width = 80; k.height = 60; const x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, 80, 60); const d = x.getImageData(0, 0, 80, 60).data, out = []; for (let i = 0; i < d.length; i += 4) out.push(+(d[i + 3] / 255).toFixed(2)); return out; };
+window.__over = (c) => { const k = document.createElement('canvas'); k.width = 80; k.height = 60; const x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, 80, 60); const d = x.getImageData(0, 0, 80, 60).data, out = []; for (let i = 0; i < d.length; i += 4) out.push(+((Math.abs(d[i] - d[0]) + Math.abs(d[i + 1] - d[1]) + Math.abs(d[i + 2] - d[2])) / 765).toFixed(3)); return [out, [d[0], d[1], d[2]]]; }; }"""
+
+
+def ink(p):
+    return round(sum(p), 1)
+
+
+def differs(p, q):
+    """How much of two pictures' ink is not the same."""
+    return round(sum(abs(x - y) for x, y in zip(p, q)) / max(1, sum(p)), 3)
+
+
+def apart(p, q):
+    """The most any square of two pictures differs."""
+    return round(max(abs(x - y) for x, y in zip(p, q)), 3)
 
 
 from playwright.sync_api import sync_playwright  # noqa: E402
@@ -303,7 +339,7 @@ with sync_playwright() as pw:
         p2.close()
         row = ctx.request.get(BASE + f"/s/{rid}").text()
         lp = ctx.new_page()
-        lp.on("pageerror", lambda e: errs.append(str(e)))
+        lp.on("pageerror", lambda e: errs.append(threw(e)))
         for name, one, at in (("a drawing that follows it", sid, None), ("one that rests under it", rid, None)):
             lp.goto(BASE + "/s/" + one)
             lp.wait_for_function("() => typeof strokes !== 'undefined' && strokes.length > 0 && !!currentAudioBuffer", timeout=20000)
@@ -333,7 +369,7 @@ with sync_playwright() as pw:
                 check("[its link, one that rests under it] it starts at the pace it was drawn, its dot gone while it rests", "watching at 1×" in words and "in time" not in words and dot is True, json.dumps([words, nib, dot], ensure_ascii=False))
         lp.close()
         fp = ctx.new_page()
-        fp.on("pageerror", lambda e: errs.append(str(e)))
+        fp.on("pageerror", lambda e: errs.append(threw(e)))
         fp.goto(BASE + "/feed")
         for name, one in (("a drawing that follows it", sid), ("one that rests under it", rid)):
             fp.wait_for_function("(id) => window.SkriblInline && SkriblInline.find(id)", arg=one, timeout=20000)
@@ -345,7 +381,9 @@ with sync_playwright() as pw:
             check(f"[the feed, {name}] it is as long as the song, and plays the song and not its lead, to the same moment",
                   st["totalMs"] == SECS * 1000 and abs(s["to"] - s["from"] - SECS) < 0.001 and s["from"] > 0.4 and alike(found) and abs(s["o"] - s["from"] - 0.03 - 0) < 1.5, json.dumps([st["totalMs"], s, found]))
             for _ in range(3):
-                fp.evaluate("([id, ms]) => { const p = SkriblInline.find(id); p.pause(); p.seek(ms); __cap.reset(); p.play(); }", [one, (SECS - 2) * 1000])
+                # (Its last play fades as it is paused: heard as the start of this one, it read 2,011 of 1,970 on a quiet machine and 2,057 on a busy one.)
+                fp.evaluate("([id, ms]) => { const p = SkriblInline.find(id); p.pause(); p.seek(ms); }", [one, (SECS - 2) * 1000]); fp.wait_for_timeout(300)
+                fp.evaluate("(id) => { __cap.reset(); SkriblInline.find(id).play(); }", one)
                 fp.wait_for_timeout(2900)
                 e = fp.evaluate(EDGES)
                 if not e[2]:
@@ -364,7 +402,7 @@ with sync_playwright() as pw:
         ctx = b.new_context(**DESK)
         ctx.add_init_script(STARTS)
         pg = ctx.new_page()
-        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.on("pageerror", lambda e: errs.append(threw(e)))
         pg.goto(BASE + "/flip")
         pg.wait_for_function("() => typeof applyFlipDraftObject === 'function' && !!window.SkriblMusicDrawer")
         pg.evaluate("() => { window.SkriblHints && SkriblHints.hide(); }")
@@ -394,7 +432,7 @@ with sync_playwright() as pw:
         fid = r[1].get("id")
         check("...and the server takes it", r[0] in (200, 201) and bool(fid), json.dumps(r)[:200])
         lp = ctx.new_page()
-        lp.on("pageerror", lambda e: errs.append(str(e)))
+        lp.on("pageerror", lambda e: errs.append(threw(e)))
         lp.goto(BASE + "/s/" + fid)
         lp.wait_for_function("() => !!currentAudioBuffer && !!window.__skriblPlayerPage", timeout=20000)
         lp.wait_for_timeout(300)
@@ -426,7 +464,7 @@ with sync_playwright() as pw:
         ctx = b.new_context(**DESK)
         for name in ("a post", "a draft of one"):
             pg = ctx.new_page()
-            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.on("pageerror", lambda e: errs.append(threw(e)))
             pg.goto(BASE + "/skribl-pad")
             pg.wait_for_function("() => typeof loadSkribl === 'function' && !!window.SkriblMusicFit")
             pg.evaluate("(d) => { window.SkriblHints && SkriblHints.hide(); loadSkribl(d, false); }", d)
@@ -494,6 +532,183 @@ with sync_playwright() as pw:
         check("a GIF has no sound, so it keeps the hand's own pace", 12 < gif < 16, f"{gif:.1f}s of it")
         ctx.close()
 
+    # ----------------------------------------------------------------- turns
+    if part("turns"):
+        print("\nA SHORT DRAWING DRAWS ITSELF AGAIN")
+        ROW = """() => { const t = i => document.getElementById(i), tl = buildPlaybackTimeline(); return { shown: !t('musicInTimeTimesRow').hidden, lbl: t('musicInTimeTimesLbl').textContent, n: t('musicInTimeTimes').textContent, less: t('musicInTimeFewer').disabled, more: t('musicInTimeAgain').disabled,
+          turns: (tl.turns || []).map(q => q.t), end: tl[tl.length - 1].playT, entries: tl.length, set: musicFollow && musicFollow.turns || null, blocks: document.getElementById('musicTimeline')._painted.marks.length, line: t('musicPickText').textContent.replace(/\\s+/g, ' ').trim() }; }"""
+        ctx, pg = pad(b)
+        whole(pg, once=False)
+        row = pg.evaluate(ROW)
+        at = pg.evaluate("() => { const f = padFollowKept().follow; return f.at; }")
+        L = pg.evaluate("() => strokes.filter((p, i) => !i || p.start).length")
+        starts = [at[2 * k * L] for k in range(len(at) // 2 // L)]
+        lasts = [at[2 * (k + 1) * L - 1] for k in range(len(starts))]
+        tempo = pg.evaluate("() => [60000 / musicTempo.bpm, musicTempo.phase * 1000]")          # as heard, in ms
+        q = tempo[0] / 4
+        grid = max(abs((t - tempo[1]) / q - round((t - tempo[1]) / q)) * q for t in at[2::2])
+        X = pg.evaluate("() => { const r = document.getElementById('musicTlCanvas').getBoundingClientRect(), v = document.getElementById('musicTimeline').dataset.view.split(' ').map(Number); return document.getElementById('musicTimeline')._painted.marks.map(m => m[0] / r.width * v[1] + v[0]); }")
+        each = [sum(1 for x in X if 16 * k - 0.3 <= x < 16 * (k + 1) - 0.3) for k in range(4)]
+        check("a short drawing under a whole song draws itself again: the row says four times, each from a bar, and it is as long as the song",
+              row["shown"] and (row["lbl"], row["n"]) == ("Draws itself", "4 times") and all(abs(p - q) < 60 for p, q in zip(row["turns"], [16000, 32000, 48000])) and len(row["turns"]) == 3 and row["end"] == SECS * 1000 and len(at) == 8 * L,
+              json.dumps([row, starts]))
+        check("...its lines on the beat in every one of them, and done a bar before the next begins, to be looked at", grid < 4 and all(abs(s / 2000 - round(s / 2000)) * 2000 < 60 for s in starts)
+              and all(1900 <= n - z <= 2600 for z, n in zip(lasts, starts[1:] + [SECS * 1000])) and all(p <= q for p, q in zip(at, at[1:])), json.dumps([round(grid, 2), starts, lasts]))
+        check("...and all of them are in the strip, the words as they were", all(n > 0.7 * L for n in each) and "your drawing lasts as long" in row["line"], json.dumps([each, L, row["line"]]))
+        pg.click("#musicInTimeAgain"); pg.wait_for_timeout(700)
+        five = pg.evaluate(ROW)
+        for _ in range(12):
+            if pg.is_disabled("#musicInTimeAgain"):
+                break
+            pg.click("#musicInTimeAgain"); pg.wait_for_timeout(60)
+        most = pg.evaluate(ROW)
+        pg.evaluate("() => { musicFollow.turns = 2; updateTrimUI(); syncMusicDrawer(); }"); pg.wait_for_timeout(300)
+        pg.click("#musicInTimeFewer"); pg.wait_for_timeout(500)
+        one = pg.evaluate(ROW)
+        check("plus and minus change how many: five, then as many as leave it half as long as it was drawn; once is slowly, all the way through",
+              five["n"] == "5 times" and len(five["turns"]) == 4 and most["more"] and 6 <= int(most["n"].split()[0]) <= 8 and one["n"] == "1 time" and one["less"] and one["turns"] == [] and one["end"] == SECS * 1000 and one["entries"] <= row["entries"] // 4 + 2 and one["shown"],
+              json.dumps([five["n"], five["turns"], most["n"], one["n"], one["turns"], one["entries"], row["entries"]]))
+        pg.click("#musicUndo"); pg.wait_for_timeout(500)
+        back = pg.evaluate(ROW)
+        check("Undo puts it back", back["n"] == "2 times" and len(back["turns"]) == 1, json.dumps([back["n"], back["turns"]]))
+        # Only a short drawing, and only under a song.
+        pg.evaluate("() => { trimStart = 0; trimEnd = 16; musicFollow = { near: 100 }; updateTrimUI(); syncMusicDrawer(); }"); pg.wait_for_timeout(500)
+        loop = pg.evaluate(ROW)
+        pg.evaluate("(d) => loadSkribl(d, false)", demo("scene")); pg.wait_for_timeout(600)
+        pg.set_input_files("#musicInput", SONG); pg.wait_for_function("() => !!currentAudioBuffer && audioDuration > 60 && !!musicTempo", timeout=30000)
+        whole(pg, once=False)
+        own = pg.evaluate("() => getPlaybackDuration(true) / 1000")
+        long_ = pg.evaluate(ROW)
+        check("a loop's drawing is drawn once, as it was; and so is one with no room for two at its own pace", not loop["shown"] and loop["turns"] == [] and (long_["turns"] == [] and not long_["shown"]) == (own > 28), json.dumps([loop["shown"], round(own, 1), long_["shown"], long_["turns"]]))
+        ctx.close()
+
+        # WHAT SHOWS, on the Pad: seeks to each moment of the replay, the same moment of the first time and the third beside each other.
+        def surface(kind, sid=None, got=None):
+            """(show(ms) -> what is on the screen there, close)."""
+            if kind == "pad":
+                pg.evaluate(PICTURE)
+                pg.evaluate("() => { if (!playing) playBtn.click(); }"); pg.wait_for_function("() => playing", timeout=6000); pg.wait_for_timeout(200)
+                return lambda ms: pg.evaluate("async (ms) => { editorSeek(ms / playTotal); playPaused = true; for (let i = 0; i < 400 && seekRacing(); i++) await new Promise(r => setTimeout(r, 10)); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); return { pic: __pic(canvas), a: canvas.style.opacity === '' ? 1 : +canvas.style.opacity, dot: !!editorNib && !editorNib.hidden }; }", ms)
+            if kind == "link":
+                lp.evaluate(PICTURE)
+                return lambda ms: lp.evaluate("async (f) => { await __skriblPlayerSeek(f); await new Promise(r => requestAnimationFrame(r)); const n = document.querySelector('.player-nib'); return { pic: __pic(canvas), a: canvas.style.opacity === '' ? 1 : +canvas.style.opacity, dot: !!n && !n.hidden }; }", ms / (SECS * 1000))
+            fp.evaluate(PICTURE)
+            return lambda ms: fp.evaluate("async ([id, ms]) => { const p = SkriblInline.find(id); p.seek(ms); await new Promise(r => setTimeout(r, 90)); const [pic, ground] = __over(p.el.querySelector('canvas')); return { pic, a: null, ground }; }", [sid, ms])
+
+        ctx, pg = pad(b, DESK)
+        whole(pg, once=False)
+        turns = pg.evaluate("() => buildPlaybackTimeline().turns.map(q => q.t)")
+        show = surface("pad")
+        U = 6000
+        shot = {ms: show(ms) for ms in (U, turns[1] + U, turns[1] - 600, turns[1] - 200, turns[1] + 30, turns[2] - 200, SECS * 1000 - 200, U)}
+        full = ink(shot[turns[1] - 600]["pic"])
+        check("on the Pad the third time is the first over again, a moment into it", apart(shot[U]["pic"], shot[turns[1] + U]["pic"]) < 0.02 and shot[U]["dot"] and shot[turns[1] + U]["dot"] and 0.2 * full < ink(shot[U]["pic"]) < 0.9 * full, json.dumps([apart(shot[U]["pic"], shot[turns[1] + U]["pic"]), ink(shot[U]["pic"]), full]))
+        check("...the finished drawing whole and at rest before it, its dot gone; then fading; then bare paper and the first of the new one",
+              shot[turns[1] - 600]["a"] == 1 and not shot[turns[1] - 600]["dot"] and abs(ink(shot[turns[1] - 200]["pic"]) - full) < 0.2 and 0.35 < shot[turns[1] - 200]["a"] < 0.65 and shot[turns[1] + 30]["a"] == 1 and ink(shot[turns[1] + 30]["pic"]) < 0.03 * full,
+              json.dumps([shot[turns[1] - 600]["dot"], shot[turns[1] - 200]["a"], shot[turns[1] + 30]["a"], ink(shot[turns[1] + 30]["pic"]), full]))
+        check("...and at the song's end it is the finished drawing", abs(ink(shot[SECS * 1000 - 200]["pic"]) - full) < 0.2 and shot[SECS * 1000 - 200]["a"] == 1)
+        show(turns[0] - 100)
+        pg.evaluate("() => { playPaused = false; stopPlayback(); }"); pg.wait_for_timeout(300)
+        check("stopped while it is fading, the drawing is itself again", pg.evaluate("() => canvas.style.opacity") == "" and abs(ink(pg.evaluate("() => __pic(canvas)")) - full) < 0.2)
+        # As it plays by itself, over one of those moments: read on every frame.
+        pg.evaluate("() => { audioEl && (window.__was = musicEnabled, musicEnabled = true); }")
+        run = pg.evaluate("""async ([from, to]) => { playBtn.click(); await new Promise(r => setTimeout(r, 300)); editorSeek(from / playTotal); const out = []; await new Promise(res => { const f = () => { const t = Math.min(playTotal, (performance.now() - playStart) * replayRate); out.push([Math.round(t), canvas.style.opacity === '' ? 1 : +canvas.style.opacity, playIndex]); if (t < to && playing) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); }); stopPlayback(); return out; }""", [turns[0] - 700, turns[0] + 500])
+        fade = [a for t, a, i in run if turns[0] - 400 < t < turns[0]]
+        after = [(t, a, i) for t, a, i in run if t > turns[0] + 30]
+        check("played through, it fades a little on every frame and is whole again with the new first line: nothing hops", len(fade) >= 6 and all(p >= q for p, q in zip(fade, fade[1:])) and max([p - q for p, q in zip(fade, fade[1:])] or [1]) < 0.35 and after and all(a == 1 for t, a, i in after) and after[-1][2] > pg.evaluate("() => strokes.length"), json.dumps([len(run), fade[:12], after[:2], after[-1:]]))
+
+        # POSTED: its link, the feed, and the line a listing keeps.
+        got = sent_by(pg)
+        body, sid, code = post_it(pg, got)
+        f = body["frames"][0]["music"]["follow"]
+        line = pg.evaluate("(id) => fetch('/api/skribls?limit=50').then(r => r.json()).then(d => (d.items || []).find(x => x.id === id))", sid) or {}
+        ln = line.get("line") or {}
+        shape = ln.get("shape") or ""
+        q = [shape[i * len(shape) // 4:(i + 1) * len(shape) // 4] for i in range(4)] if shape else []
+        check("posted, it says every line four times over, and the server's line for it is as long as the song, in time, and has the drawing in it four times",
+              code in (200, 201) and len(f["at"]) == 8 * L and f["ms"] == SECS * 1000 and ln.get("play") == SECS * 1000 and ln.get("intime") is True and len(q) == 4 and all(sum(int(c, 36) for c in x) > 40 for x in q), json.dumps([code, len(f["at"]), {k: v for k, v in ln.items()}]))
+        lp = ctx.new_page(); lp.on("pageerror", lambda e: errs.append(threw(e)))
+        lp.goto(BASE + "/s/" + sid); lp.wait_for_function("() => typeof strokes !== 'undefined' && strokes.length > 0 && !!window.__skriblPlayerSeek", timeout=20000); lp.wait_for_timeout(500)
+        times = [lp.evaluate("() => buildPlaybackTimeline().map(p => p.playT)"), pg.evaluate("() => buildPlaybackTimeline().map(p => p.playT)")]
+        show = surface("link")
+        ls = {ms: show(ms) for ms in (U, turns[1] + U, turns[1] - 600, turns[1] - 200, turns[1] + 30, turns[0] + U)}
+        check("[its link] every point where the Pad had it, and the same pictures: again, whole, fading, bare", times[0] == times[1] and all(apart(ls[ms]["pic"], shot[ms]["pic"]) < 0.06 for ms in (U, turns[1] + U, turns[1] - 600)) and 0.35 < ls[turns[1] - 200]["a"] < 0.65 and not ls[turns[1] - 600]["dot"] and ink(ls[turns[1] + 30]["pic"]) < 0.03 * full and ls[turns[1] + 30]["a"] == 1,
+              json.dumps([times[0] == times[1], [apart(ls[ms]["pic"], shot[ms]["pic"]) for ms in (U, turns[1] + U, turns[1] - 600)], ls[turns[1] - 200]["a"], ls[turns[1] - 600]["dot"], ink(ls[turns[1] + 30]["pic"])]))
+        fp = ctx.new_page(); fp.on("pageerror", lambda e: errs.append(threw(e)))
+        fp.goto(BASE + "/feed"); fp.wait_for_function("(id) => window.SkriblInline && SkriblInline.find(id)", arg=sid, timeout=20000)
+        fp.evaluate("(id) => { const p = SkriblInline.find(id); p.el.scrollIntoView(); p.play(); }", sid)
+        fp.wait_for_function("(id) => SkriblInline.find(id).state().state === 'playing'", arg=sid, timeout=20000)
+        fp.evaluate("(id) => SkriblInline.find(id).pause()", sid)
+        show = surface("feed", sid)
+        fs = {ms: show(ms) for ms in (U, turns[1] + U, turns[1] - 600, turns[1] - 200, turns[1] + 30)}
+        whole_, faded, bare = (ink(fs[turns[1] + d]["pic"]) for d in (-600, -200, 30))
+        check("[the feed] the third time is the first over again; the finished drawing fades over its own ground, which stays; then bare", apart(fs[U]["pic"], fs[turns[1] + U]["pic"]) < 0.02 and 0.3 * whole_ < faded < 0.7 * whole_ and bare < 0.04 * whole_ and len({tuple(v["ground"]) for v in fs.values()}) == 1,
+              json.dumps([apart(fs[U]["pic"], fs[turns[1] + U]["pic"]), whole_, faded, bare, [v["ground"] for v in fs.values()]]))
+        fp.close(); lp.close()
+
+        # A SAVED VIDEO: its own frames, the encoder stood in for.
+        FRAMES = """async (at) => { window.SkriblCredit = null; const M = window.SkriblMp4, was = [M.prepare, M.aacSupported, M.encode]; M.prepare = async (w, h) => ({ w: w - w % 2, h: h - h % 2 }); M.aacSupported = async () => true;
+          const done = new Promise(ok => { M.encode = async (o) => { const out = [], want = at.map(ms => Math.round(ms * 30 / 1000)), n = Math.ceil(o.durationSec * 30); for (let f = 0; f < n; f++) { o.drawFrame(f, f === n - 1); if (want.includes(f)) { const [pic, ground] = __over(o.canvas); out.push({ pic, ground }); } if (f % 300 === 0) await new Promise(r => setTimeout(r)); } ok({ n, out }); return new ArrayBuffer(8); }; });
+          document.getElementById('exportVideo').click(); const r = await Promise.race([done, new Promise(r => setTimeout(() => r('late'), 40000))]); [M.prepare, M.aacSupported, M.encode] = was; return r; }"""
+        want = [U, turns[1] - 600, turns[1] - 200, turns[1] + 67, turns[1] + U]
+        film = pg.evaluate(FRAMES, want)
+        v = film["out"] if film != "late" else []
+        w2, f2, b2 = (ink(v[i]["pic"]) for i in (1, 2, 3)) if len(v) == 5 else (0, 0, 9)
+        check("a saved video draws it again as the screen does: the same picture, whole, fading, bare", len(v) == 5 and film["n"] == SECS * 30 and differs(v[0]["pic"], v[4]["pic"]) < 0.02 and 0.3 * w2 < f2 < 0.75 * w2 and b2 < 0.05 * w2 and len({tuple(x["ground"]) for x in v}) == 1, json.dumps([film if film == "late" else film["n"], len(v), differs(v[0]["pic"], v[4]["pic"]) if len(v) == 5 else None, w2, f2, b2]))
+        pg.wait_for_timeout(300)
+
+        # A line put somewhere in the third time is there, and only there.
+        pg.evaluate("() => { padDrawer.takeLine(null); musicFollow = { near: 100 }; updateTrimUI(); syncMusicDrawer(); }"); browsing.pad_drawer(pg, "music"); pg.wait_for_timeout(500)
+        was = pg.evaluate("() => padFollowKept().follow.at")
+        n = 2 * L + 12
+        pg.evaluate("(m) => { musicFollow = { near: 100, marks: [m] }; updateTrimUI(); syncMusicDrawer(); }", [12, 41.0, 0, 2]); pg.wait_for_timeout(500)
+        now = pg.evaluate("() => padFollowKept().follow.at")
+        others = [k for k in range(4) if k != 2 and was[2 * k * L:2 * (k + 1) * L] != now[2 * k * L:2 * (k + 1) * L]]
+        check("a line put at a moment of the third time is there to the millisecond, and the other times are as they were", now[2 * n] == 41000 and others == [], json.dumps([was[2 * n], now[2 * n], others]))
+        pg.evaluate("(n) => padDrawer.takeLine(n)", n); pg.wait_for_timeout(300)
+        lit = pg.evaluate("() => [!!document.querySelector('.line-lit.on'), document.getElementById('musicInTimeAt').textContent]")
+        pg.evaluate("(n) => padDrawer.takeLine(n)", 3 * L); pg.wait_for_timeout(300)
+        first = pg.evaluate("() => [document.getElementById('musicInTimeHint').textContent, document.getElementById('musicInTimeLater').disabled, padDrawer.lines(), padDrawer.turnSeen()]")
+        check("...it is lit on the drawing and its row says that moment; the line that starts a time stays", lit[0] and lit[1].endswith("0:41.00") and first[0] == "Your first line starts each time, so it stays." and first[1] and first[2] == L and first[3] == 3, json.dumps([lit, first]))
+        # Moved by its row it is kept as that line's of that time, so it is that line's still when the drawing gains another; and drawn fewer times, it waits.
+        pg.evaluate("(n) => padDrawer.takeLine(n)", n); pg.wait_for_timeout(200)
+        pg.evaluate("() => document.getElementById('musicInTimeLater').click()"); pg.wait_for_timeout(400)      # (the sheet that said Posted is over it)
+        mk = pg.evaluate("() => musicFollow.marks")
+        gains = pg.evaluate("""() => { const z = strokes[strokes.length - 1], t = z.t + 400; [0, 40, 80].forEach((d, i) => strokes.push({ x: z.x + d / 4, y: z.y + d / 4, t: t + d, color: '#7c5cff', size: 6, start: !i })); strokeGroups.push(3); updateTrimUI(); syncMusicDrawer();
+          const N = strokes.filter((p, i) => !i || p.start).length, at = padFollowKept().follow.at; return { N, there: at[2 * (2 * N + 12)] }; }""")
+        pg.evaluate("() => { musicFollow.turns = 1; updateTrimUI(); syncMusicDrawer(); }"); pg.wait_for_timeout(300)
+        waits_ = pg.evaluate("() => [Object.keys(padFollow(buildPlaybackTimeline(true)).put).length, musicFollow.marks.length]")
+        check("...moved a step by its row it is that line's, in that time, still when the drawing gains a line; and drawn once it waits", len(mk) == 1 and mk[0][0] == 12 and mk[0][3] == 2 and mk[0][1] > 41 and gains["N"] == L + 1 and abs(gains["there"] - mk[0][1] * 1000) <= 1 and waits_ == [0, 1], json.dumps([mk, gains, waits_]))
+        # Kept, and no more of it than a phone can hold.
+        kept = pg.evaluate("() => { musicFollow.turns = 3; const k = padFollowKept().follow, r = SkriblMusicFit.from(JSON.parse(JSON.stringify(k))); return [k.turns, r.turns, k.at.length]; }")
+        guard = pg.evaluate("() => { const own = buildPlaybackTimeline(true), n = own.filter((p, i) => !p.rc && (!i || p.start)).length, mk = k => ({ ms: 6e5, at: Array.from({ length: 2 * n * k }, (_, i) => i) }), a = SkriblHold.lay(buildPlaybackTimeline(true), mk(99)), z = SkriblHold.lay(buildPlaybackTimeline(true), mk(100)); return [(a.turns || []).length, !!z.turns, z.length === own.length, SkriblHold.MAX_TURNS, SkriblHold.MAX_LAID]; }")
+        from skribl import validation as V
+        check("how many is kept with it; ninety-nine times at the most, here and on the server, and one that asks for more plays as it was drawn", kept[:2] == [3, 3] and kept[2] == 6 * gains["N"] and guard[:3] == [98, False, True] and guard[3:] == [V.MAX_FOLLOW_TURNS, V.MAX_FOLLOW_LAID]
+              and V._validate_follow({"turns": 4}) is None and all(V._validate_follow({"turns": x}) for x in (0, 100, 1.5, "4")) and V._validate_follow({"marks": [[12, 41.0, 0, 2]]}) is None and V._validate_follow({"marks": [[12, 41.0, 0, 2, 1]]}), json.dumps([kept, guard]))
+        ctx.close()
+
+        # WITH PAINT, and with a line recoloured: each time starts as the first did.
+        for name, what in (("watercolor", "its paint"), ("recolor", "a line's first colour")):
+            ctx, pg = pad(b, DESK, drawing=name)
+            whole(pg, once=False)
+            pg.evaluate("() => { musicFollow.turns = Math.max(2, musicFollow.turns || 0); updateTrimUI(); syncMusicDrawer(); }"); pg.wait_for_timeout(400)
+            tn = pg.evaluate("() => (buildPlaybackTimeline().turns || []).map(q => q.t)")
+            if not tn:
+                own = pg.evaluate("() => getPlaybackDuration(true)")
+                check(f"[{name}] this one is long enough to be drawn once", own > 28000, str(own)); ctx.close(); continue
+            pg.evaluate(PICTURE)
+            pg.evaluate("() => { playBtn.click(); }"); pg.wait_for_function("() => playing", timeout=8000)
+            LOOK = """async (ms) => { editorSeek(ms / playTotal); playPaused = true; for (let i = 0; i < 400 && seekRacing(); i++) await new Promise(r => setTimeout(r, 10));
+              for (let i = 0; i < 600 && !SkriblWatercolor.follow(playTimeline, playIndex, ms); i++) await new Promise(r => setTimeout(r, 8)); if (playTimeline.water) drawWater(); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+              const c = document.createElement('canvas'); c.width = 160; c.height = 120; const x = c.getContext('2d', { willReadFrequently: true }); if (canvas.__water) x.drawImage(canvas.__water, 0, 0, 160, 120); x.drawImage(canvas, 0, 0, 160, 120); const d = x.getImageData(0, 0, 160, 120).data; return Array.from(d, v => v / 255); }"""
+            pg.evaluate("() => { playPaused = true; }")
+            u = 0.45 * tn[0]
+            one, two, bare = pg.evaluate(LOOK, u), pg.evaluate(LOOK, tn[0] + u), pg.evaluate(LOOK, tn[0] + 20)
+            diff = sum(abs(p - q) for p, q in zip(one, two)) / max(1, sum(one))
+            check(f"[{name}] the second time starts without {what} and comes to the same picture", sum(bare) < 0.05 * sum(one) and diff < 0.06, json.dumps([tn, round(sum(one)), round(sum(two)), round(sum(bare)), round(diff, 3)]))
+            pg.evaluate("() => { playPaused = false; stopPlayback(); }"); pg.wait_for_timeout(200)
+            ctx.close()
+
     # ------------------------------------------------------------------ kind
     if part("kind"):
         print("\nONE NOTHING CAN MAKE SMALL")
@@ -505,7 +720,7 @@ with sync_playwright() as pw:
                 pg.evaluate("() => { trimStart = 0; trimEnd = audioDuration; loopCrossfadeMs = 0; updateTrimUI(); syncMusicDrawer(); audioEl._draftData = 'data:audio/wav;base64,' + 'A'.repeat(17e6); }")
             else:
                 pg = ctx.new_page()
-                pg.on("pageerror", lambda e: errs.append(str(e)))
+                pg.on("pageerror", lambda e: errs.append(threw(e)))
                 pg.goto(BASE + path)
                 pg.wait_for_function("() => typeof applyFlipDraftObject === 'function'")
                 pg.evaluate("(p) => { window.SkriblHints && SkriblHints.hide(); applyFlipDraftObject({ version: 2, playbackMode: 'flip', fps: 4, canvasSize: { cssWidth: 320, cssHeight: 240, dpr: 1 }, frames: [p, p] }); }", {"strokes": [{"x": 9, "y": 9, "t": 0, "size": 9, "color": "#7c5cff", "start": True}, {"x": 90, "y": 60, "t": 90, "size": 9, "color": "#7c5cff"}], "strokeGroups": [2]})

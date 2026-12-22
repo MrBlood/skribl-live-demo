@@ -1116,12 +1116,13 @@ function paintStrokesStatic(strokeArr, whole) {
 // (lib/recolorplay.js place()): the timeline's own `rc` repaints the drawing
 // in its colours as of then, on `comp` when the caller draws through one. One
 // carrying `rest` is where a drawing that follows its music ends, its last beat
-// after its last line (lib/holdtiming.js lay()): it paints nothing.
+// after its last line (lib/holdtiming.js lay()): it paints nothing, and `fresh`
+// too, where it is drawn again, takes the ink off (a file's own layer, `wipe`).
 function replayTimelineToCanvas(timeline, startIndex, elapsedMs, dotFn, lineFn, comp) {
   let i = startIndex;
   while (i < timeline.length && timeline[i].playT <= elapsedMs) {
     const p = timeline[i];
-    if (p.rest) { /* nothing */ } else if (p.rc) {
+    if (p.rest) { if (p.fresh) (timeline.wipe || inkOff)(comp); } else if (p.rc) {
       if (timeline.rc) timeline.rc.on(p, comp);
     } else if (p.pen === 'water' && timeline.water) {
       // its paint is the water's (waterStep, a file's fileWater); a timeline
@@ -1145,7 +1146,7 @@ function seekDrawRange(cache, timeline, from, to, comp) {
   const dot = comp ? comp.dotFn : drawDot, line = comp ? comp.lineFn : drawLine;
   return cache.draw(from, to, (i) => {
     const p = timeline[i];
-    if (p.rest) { /* nothing */ } else if (p.rc) { if (timeline.rc) timeline.rc.on(p, comp); }
+    if (p.rest) { if (p.fresh) inkOff(comp); } else if (p.rc) { if (timeline.rc) timeline.rc.on(p, comp); }
     else if (p.pen === 'water' && timeline.water) { /* the water's (waterStep) */ }
     else if (p.start || i === 0) dot(p.x, p.y, p.color, p.size, p.erase, p.pen);
     else { const q = timeline[i - 1]; line(q.x, q.y, p.x, p.y, p.color, p.size, p.erase, p.pen); }
@@ -1160,6 +1161,7 @@ function replayStep(cache, timeline, from, ms, comp) {
   if (comp) comp.present();   // no finish(): the stroke at the playhead stays mid-draw
   if (timeline.rc) timeline.rc.tick(ms);
   waterStep(timeline, i, ms);
+  if (timeline.turns) inkShown(SkriblHold.ink(timeline, ms));
   return i;
 }
 /* ONE SEEK for the Pad's preview and the shared player. Paints the canvas at
@@ -1205,7 +1207,7 @@ function seekCanvas(cache, timeline, ms, at, comp, done, step) {
   }
   clearAndRestore(() => {
     comp = strokeCompositor(ctx, canvas);
-    go(0, comp);
+    go(SkriblHold.turnAt(timeline, cache ? cache.indexAt(ms) : 0), comp);
   });
 }
 let lockToastShown = false;
@@ -1760,6 +1762,12 @@ function recolorRepaint(pts, comp) {
   paintStrokesStatic(pts);
   if (comp) comp.reseed();
 }
+// A SHORT DRAWING DRAWN AGAIN UNDER ITS SONG (lib/holdtiming.js lay): the bare
+// paper for its next time through, and before it the finished one's ink, and its
+// paint, fading (`a`, how much shows). Reduce Motion has no fade.
+function inkOff(comp) { recolorRepaint([], comp); }
+let _ink = 1;
+function inkShown(a) { if (a !== _ink) for (const c of [canvas, canvas.__water]) if (c) c.style.opacity = (_ink = a) < 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches ? a : ''; }
 
 // How long the replay is: as long as its music when it follows it, or lies under
 // a whole song (editor_music.js padFollowMs); or, asked for its `own`, the
@@ -1997,6 +2005,7 @@ function stopPlayback() {
   scrubbing = false;
   playSeek = null;   // the copies go with the replay that took them
   playPaused = false;
+  inkShown(1);
   document.body.classList.remove('playback-paused');
   setPlayBtn(false);
   if (audioEl) audioEl.pause();

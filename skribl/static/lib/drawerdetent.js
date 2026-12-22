@@ -625,6 +625,13 @@
     // the person's own, and it keeps Hear the loop where it is on the screen.
     var tall = card.querySelector('#musicTlStage');
     if (tall) moves.observe(tall, { attributes: true, attributeFilter: ['style'] });
+    // Nor a line chosen (Follow the music's row, 36px where its hint's two
+    // lines were 34): it is chosen on the drawing, with the page scrolled up
+    // to it, and the 2px took the page back down and the drawing with it.
+    ['#musicInTimeLine', '#musicInTimeHint'].forEach(function (s) {
+      var row = card.querySelector(s);
+      if (row) moves.observe(row, { attributes: true, attributeFilter: ['hidden'] });
+    });
     // NOR WHAT GROWS WHILE THE PAGE IS HELD (holdThrough and shrinkGently
     // above, a drawer closing: the root's min-height). It is part of that
     // change, and the hold has the page. As a beat leaves, the tap's row

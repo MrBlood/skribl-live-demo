@@ -151,13 +151,26 @@
    * One that does not name every line is not this drawing's, and it plays as
    * drawn. skribl/validation.py _follow_times is its other copy, for the line
    * under a post, held to this one by verify_follow.
+   * A SHORT DRAWING UNDER A WHOLE SONG DRAWS ITSELF AGAIN (its mock's third
+   * pick, the owner's "All yes", Dec 22): `at` names every line as many times
+   * over as it is drawn, and the list says the drawing that many times. Before
+   * each time after the first is an entry that paints nothing and asks for the
+   * bare paper (`fresh`), and `turns` says where: { i, t }, its place in the
+   * list and its ms. Everything that reads the list plays it by itself; what
+   * paints it clears the ink there. A moment before, the finished drawing
+   * fades (ink(), how much of it shows at `ms`); and a painter that starts
+   * from the bare paper need go no further back than turnAt(), the last of
+   * them before entry `i`, the first it will not draw. Ninety-nine times at the most, and no longer
+   * a list than a phone can hold; past that it plays as drawn.
    * A WHOLE SONG THE DRAWING DOES NOT FOLLOW (Dec 22): `ms` and no `at`. It is
    * drawn as it was drawn, then the picture rests while the song plays on to
    * its end. Either way the replay is as long as its song (`thru`). */
+  var MAX_TURNS = 99, MAX_LAID = 200000;
   function lay(tl, f) {
-    var at = f && f.at, ms = f && +f.ms, n = tl ? tl.length : 0, m = at ? at.length / 2 : 0, L = [], T, i, k, b, q;
+    var at = f && f.at, ms = f && +f.ms, n = tl ? tl.length : 0, m = at ? at.length / 2 : 0, L = [], N, T, one, i, k, b, q, r, z = 0;
     for (i = 0; i < n; i++) if (!tl[i].rc && (!i || tl[i].start)) L.push(i);
-    if (!n || !(ms > 0) || (at && (!m || m !== L.length))) return tl;
+    N = L.length;
+    if (!n || !(ms > 0) || (at && (!m || m % N || m / N > MAX_TURNS || (m > N && m / N * n > MAX_LAID)))) return tl;
     q = tl[n - 1];
     function rest() {
       if (ms > q.playT) { tl.push({ x: q.x, y: q.y, color: q.color, size: q.size, pen: q.pen, i: q.i, playT: ms, rest: true }); tl.thru = true; }
@@ -165,18 +178,45 @@
     }
     if (!at) return rest();
     T = tl.map(function (p) { return p.playT; });
-    // Entries `i` to `z`, in the proportion they were between points a and b: from y to y1.
-    function run(i, z, a, b, y, y1) {
-      for (; i <= z; i++) tl[i].playT = y + (T[b] > T[a] ? (y1 - y) * (T[i] - T[a]) / (T[b] - T[a]) : 0);
+    one = tl.slice();
+    // Entries `i` to `e` of this time through (it starts at `z`), in the proportion they were between points a and b: from y to y1.
+    function run(i, e, a, b, y, y1) {
+      for (; i <= e; i++) tl[z + i].playT = y + (T[b] > T[a] ? (y1 - y) * (T[i] - T[a]) / (T[b] - T[a]) : 0);
     }
-    for (k = 0; k < m; k++) {
-      for (b = (k + 1 < m ? L[k + 1] : n) - 1; tl[b].rc;) b--;
-      run(L[k], b, L[k], b, at[2 * k], at[2 * k + 1]);
-      if (k + 1 < m) run(b + 1, L[k + 1] - 1, b, L[k + 1], at[2 * k + 1], at[2 * k + 2]);
+    for (r = 0; r < m; r += N) {
+      if (r) {
+        (tl.turns = tl.turns || []).push({ i: tl.length, t: at[2 * r] });
+        tl.push({ x: q.x, y: q.y, color: q.color, size: q.size, i: q.i, playT: at[2 * r], rest: true, fresh: true });
+        z = tl.length;
+        one.forEach(function (p, j) {
+          var o = {}, w;
+          for (w in p) o[w] = p[w];
+          if (!j) o.start = true;
+          if (p.rc) o.rcPos = z + j;
+          tl.push(o);
+        });
+      }
+      for (k = 0; k < N; k++) {
+        for (b = (k + 1 < N ? L[k + 1] : n) - 1; one[b].rc;) b--;
+        run(L[k], b, L[k], b, at[2 * (r + k)], at[2 * (r + k) + 1]);
+        if (k + 1 < N) run(b + 1, L[k + 1] - 1, b, L[k + 1], at[2 * (r + k) + 1], at[2 * (r + k) + 2]);
+      }
+      for (i = b + 1; i < n; i++) tl[z + i].playT = at[2 * (r + N) - 1] + T[i] - T[b];   // a moment after the last line
     }
-    for (i = b + 1; i < n; i++) tl[i].playT = at[2 * m - 1] + T[i] - T[b];   // a moment after the last line
+    q = tl[tl.length - 1];
     tl.follows = tl.thru = true;
     return rest();
+  }
+  var AWAY = 400;   // ms
+  function ink(tl, ms) {
+    var a = 1;
+    (tl.turns || []).forEach(function (q) { if (q.t > ms && q.t - ms < AWAY) a = (q.t - ms) / AWAY; });
+    return a;
+  }
+  function turnAt(tl, i) {
+    var a = 0;
+    (tl.turns || []).forEach(function (q) { if (q.i < i) a = q.i; });
+    return a;
   }
   /* WHERE A WHOLE SONG BEGINS IN ITS FILE, in seconds; 0 for any other
    * (lib/postedaudio.js, A WHOLE SONG). One Skribl kept small has a mark laid
@@ -495,6 +535,10 @@
     displayAt: displayAt,
     untie: untie,
     lay: lay,
+    ink: ink,
+    turnAt: turnAt,
+    MAX_TURNS: MAX_TURNS,
+    MAX_LAID: MAX_LAID,
     songAt: songAt,
     songClock: songClock
   };

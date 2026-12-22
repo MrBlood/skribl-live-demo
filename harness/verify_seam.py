@@ -539,9 +539,15 @@ if _marker in _appjs:
     # stretch moved there +1, where it ends in the replay +1, a Flip's rounds
     # under it +1. PLAYER code in the player. Removed before asking: the reasons
     # moved above the functions, 1885 -> 1881.
+    #
+    # 1881 -> 1895 at a short drawing that draws itself again under a whole song
+    # (the same "All yes"), measured 1895: the wipe, which is a recolour's repaint
+    # with nothing in it (its ten lines count now, reached by name), and the
+    # fade. PLAYER code in the player. Removed before asking: the fade folded
+    # from six lines to one, 1899 -> 1895.
     check("the player's reachable set has not ballooned",
-          _player_lines <= 1881,
-          f"{_player_lines} lines reachable against a ceiling of 1,881")
+          _player_lines <= 1895,
+          f"{_player_lines} lines reachable against a ceiling of 1,895")
     # THIS ASSERTION USED TO READ `_editor_lines > _player_lines`, under the
     # name "a split is still worth doing". It was a TODO wearing a test's
     # clothes: it could only pass while the work was OUTSTANDING, and it went

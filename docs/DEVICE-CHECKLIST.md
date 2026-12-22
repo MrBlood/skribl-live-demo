@@ -263,6 +263,35 @@ In the Home Screen app, sound on, a song of your own if you have one.
 - [ ] Post it, open its link → it plays in time, and says so: "in time with its
       music".
 
+## A whole song (Dec 22)
+
+In the Home Screen app, with a song of your own of two or three minutes, and
+the silent switch ON for the first step.
+
+- [ ] In the Pad, with a drawing finished, the music drawer, add the song →
+      Length → Whole song → the strip is all of it, and it says how long. Play
+      with my drawing → you hear it with the phone on silent, and the drawing
+      lasts to its last second.
+- [ ] Scroll up to your drawing and tap a line on it → that line stays bright
+      and the rest goes faint, and its place is ringed in the strip. The page
+      does not jump. Slide your finger to another line → it takes the light.
+      Tap the bare paper → everything is back.
+- [ ] Choose a line again, then drag its ring in the strip, or press − and + →
+      it moves. Play → it comes at the moment you gave it.
+- [ ] Turn Follow the music off → Play → it is drawn at your pace, then rests
+      while the song plays on.
+- [ ] A short doodle under the same song → "Draws itself" and how many times.
+      − and + change it. Play → it draws itself, rests, fades, and starts again
+      on the beat; nothing hops.
+- [ ] Post one of them (Only people with the link is fine) → how long did the
+      sheet take to be ready? Open its link → the song starts at once, drawing
+      and song stay together to the end, and it stops there.
+- [ ] Watch it in the feed, scroll away and back → the song stops, and starts
+      again when you play it.
+- [ ] ⋯, Export, Video → it is as long as the song, with the song in it. Play it
+      from Photos.
+- [ ] In Flip, a song, Length → Whole song → its pages go round until it ends.
+
 ## The jellyfish (Dec 22)
 
 - [ ] In the Pad, ⋯, How it works, along the examples to Follow the music, after

@@ -72572,3 +72572,88 @@ drawing itself again). And not tested: a real iPhone, Safari, or AAC itself
 export uses on the owner's iPhone, and CI's MP4 lane has real Chrome).
 
 `verify_wholesong` holds it.
+
+## Tap a line on your drawing, then move it (the whole song's second pick, "All yes", Dec 22)
+
+The mock's reason: left to themselves the lights in its drawing came on as the
+chorus ended, and one line put at 0:29 is what made it feel like a music
+video; but the drawing has 131 lines, each under three pixels wide in the
+strip under a song of 1:39, "too thin to catch with a finger. So you'd tap
+the line on your drawing instead." Built as shown.
+
+WITH THE MUSIC DRAWER OPEN on a finished drawing that follows its song, a
+finger (or a mouse) on a line chooses it. It stays as it is and the rest goes
+faint under the drawing's own paper (the mock's 76%); its block is ringed in
+the strip, and the drawer's row says which it is and when, moves it by a step
+and lets it go. A finger that slides takes each line it comes to, so a crowded
+corner can be aimed at and what the finger covers can be seen; the paper puts
+the choice down; and with nothing chosen the paper says what a finished
+drawing always says (Keep drawing nods). It lays no ink, so it sits above the
+lock, as Recolor and the eyedropper do.
+
+ONE CHOICE, HOWEVER IT IS MADE. A line tapped in the strip or reached by the
+keyboard's Choose a line is lit on the drawing too (`lib/musicdrawer.js`
+takeLine, `editor_music.js` padLineLit). The first line lights and says "Your
+first line starts the music, so it stays." No light lies over a replay, or
+over a drawing being drawn on; the drawer put away puts it down.
+
+THEN IT MOVES FROM THERE. A drag that lands anywhere near its block is that
+line's, though another's is nearer (a press that moves nothing still picks the
+nearest); zoomed in, the strip goes to the line, keeps still under it in the
+hand, and goes to it again after. In a song its moment is said as a song's:
+"Line 36 · 0:46.21".
+
+FOUND ON THE WAY: the tap took the page away. The row it brings is 36px where
+the hint's two lines were 34, and the page follows whatever makes the drawer
+taller (`lib/drawerdetent.js` followGrowth), so 2px carried a phone's page
+300px back down and the drawing off the screen. A line chosen is no growth.
+
+NOT FLIP'S: its pages turn on the beat already, and a page is caught in its
+strip. `verify_follow` holds it (its `tap` part).
+
+## A short drawing draws itself again (the whole song's third pick, "All yes", Dec 22)
+
+The mock's words: "She draws herself five times, on the beat, at close to your
+own pace, with a moment to look at her before she starts over ... The card says
+how many times, and − and + change it. One time is the same as Goes slowly. And
+with Follow the music off, she's drawn once and then rests." Built as shown: the
+cat of 14 seconds under the mock's song of 1:39 draws itself 5 times, at 0,
+19.2, 38.4, 57.6 and 76.8 seconds, the row under On the beat saying "Draws
+itself − 5 times +".
+
+HOW MANY. Left to itself, as many times as leave it no quicker than the hand
+drew it, and never under four bars a time (a doodle of two seconds is not
+twenty of them). The artist's own number may take it to twice as quick. Each
+time begins on a bar, all of them as near the same number of bars as the song
+divides into; each is fitted by itself, so its lines are on the song's beats
+wherever it falls, and its last line is done a bar before the next begins. The
+last goes to the song's end. Not offered to a drawing with no room for two at
+its own pace, nor under a loop.
+
+ONE LIST, AS EVER. The replay's list says the drawing that many times over: a
+post's `follow.at` names every line once for each time (lib/holdtiming.js
+lay(); the server's copy is _follow_times), and before each time after the
+first is an entry that asks for bare paper. So the bar, the scrub, the strip's
+blocks, the line under a post and the length of a video needed nothing. What
+paints clears its ink there: the Pad and a link on the one canvas, the feed's
+player over its own ground, and a saved file on its own layer; the paint and a
+line's first colour come back by themselves, since each asks where in the
+drawing it is and not where in the song.
+
+IT DOES NOT HOP. The finished drawing fades over the last 0.4 seconds before
+its paper is bare (the mock's), read on every frame; no fade under Reduce
+Motion. The dot is gone while it rests.
+
+A LINE GOES WHERE YOU PUT IT, THAT ONCE. Lines count on through every time, so
+one tapped on the drawing is chosen in the time through the strip is looking
+at, and moved there alone: the window may light with the last chorus and
+nowhere else. The first line of each time starts it, and stays. A mark says its
+line and its time through, not a place in the long list, so it is that line's
+still when the drawing gains another.
+
+Ninety-nine times at the most, and no longer a list than a phone can hold, here
+and on the server; past that a drawing plays as it was drawn, so nothing posted
+can hand a viewer a list without end.
+
+NOT FLIP'S: its pages go round under a song already. `verify_wholesong` holds
+it (its `turns` part).
