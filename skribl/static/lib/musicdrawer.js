@@ -1086,19 +1086,45 @@
     // is null until it has listened, and false when there is no steady beat.
     // `pickedNew` is the pick a new song started on, while the loop is still it,
     // and `beatsPick` the one Beats made (below).
+    // THEY COME ONCE THE PAGE IS UP (_skribl_vendor.html), so a first open does
+    // not wait for them; a song added sooner asks for them then, and is heard
+    // as they arrive. Where they cannot come (no network, a host's policy) the
+    // pick stands as it was set, as it did where there were none.
     var ears = null, earsFor = null, earsHeard = null, earsKey = '', earsPick = null, pickedNew = null, beatsPick = null;
+    function earsCome() {
+      if (global.SkriblEars || !global.skriblLoadVendor || !(global.SKRIBL_VENDOR || {}).ears) return Promise.resolve();
+      return global.skriblLoadVendor('ears').catch(function () {});
+    }
     function listenTo(buf) {
-      if (!global.SkriblEars || !buf || buf === earsFor) return;
+      if (!buf || buf === earsFor) return;
       if (ears) ears.cancel();
       earsFor = buf; earsHeard = null; earsKey = ''; beatsPick = null;
-      ears = global.SkriblEars.listen(buf, function (H) {
-        ears = null;
-        if (earsFor !== buf) return;
-        earsHeard = global.SkriblEars.steady(H) ? H : false;
-        heardIt();
-      });
+      function listen() {
+        ears = global.SkriblEars.listen(buf, function (H) {
+          ears = null;
+          if (earsFor !== buf) return;
+          earsHeard = global.SkriblEars.steady(H) ? H : false;
+          heardIt();
+        });
+      }
+      if (global.SkriblEars) listen();
+      else {
+        var off = false, p = pickedNew;
+        ears = { cancel: function () { off = true; } };
+        earsCome().then(function () {
+          if (off || earsFor !== buf) return;
+          if (global.SkriblEars) { listen(); return; }
+          ears = null;
+          if (p && p === pickedNew && p.fits && isPick(p) && h.fitted) h.fitted();
+          sync();
+        });
+      }
       syncTap();
     }
+    (function () {
+      function idle() { if (global.requestIdleCallback) global.requestIdleCallback(earsCome, { timeout: 4000 }); else setTimeout(earsCome, 1200); }
+      if (document.readyState === 'complete') idle(); else global.addEventListener('load', idle, { once: true });
+    }());
     function forgetEars() {
       if (ears) ears.cancel();
       ears = null; earsFor = null; earsHeard = null; earsKey = ''; earsPick = null; pickedNew = null; beatsPick = null;
@@ -1175,7 +1201,6 @@
       // where a new song starts: not a step
       quietly(function () { setPick(p); });
       pickedNew = p;
-      if (!global.SkriblEars) return p;
       if (h.buffer && h.buffer()) listenTo(h.buffer());
       return { start: p.start, end: p.end, ms: p.ms, fits: false };
     }

@@ -68,6 +68,7 @@ Every row runs on the Pad and on Flip, on a phone: one drawer
 import base64
 import json
 import os
+import re
 import sys
 
 from assertions import make_check
@@ -86,7 +87,7 @@ import browsing  # noqa: E402
 import waits  # noqa: E402
 
 # For calibration: MUSICEARS_ONLY=Pad (or Flip) runs one editor, and
-# MUSICEARS_PART=beat (glide, none, pad, beats, kind, kept, back, listening, worker) one part. A real run sets neither.
+# MUSICEARS_PART=beat (glide, none, pad, beats, kind, kept, back, listening, worker, late) one part. A real run sets neither.
 ONLY = os.environ.get("MUSICEARS_ONLY", "")
 PART = os.environ.get("MUSICEARS_PART", "")
 EDITORS = [e for e in (("Pad", "/skribl-pad"), ("Flip", "/flip")) if not ONLY or e[0] == ONLY]
@@ -161,8 +162,11 @@ def songs(b):
     c.close()
 
 
-def editor(b, path, *, still=False, init=None):
+def editor(b, path, *, still=False, init=None, late=None):
+    """`late`: what becomes of the ears' own file, a route's handler; they are not waited for then."""
     c = waits.instrument(b.new_context(reduced_motion="reduce" if still else "no-preference", **PHONE))
+    if late:
+        c.route(re.compile(r"/lib/musicears\.js"), late)
     if init:
         c.add_init_script(init)
     q = c.new_page()
@@ -170,6 +174,8 @@ def editor(b, path, *, still=False, init=None):
     q.on("pageerror", lambda e: errs.append(str(e)))
     browsing.goto(q, BASE, path)
     q.evaluate("() => window.SkriblHints && window.SkriblHints.hide && window.SkriblHints.hide()")
+    if late is None:
+        browsing.ears(q)
     q.evaluate(LISTENED)
     return c, q, errs
 
@@ -653,6 +659,41 @@ with sync_playwright() as p:
                 check(f"{ed}: heard, the light and the dancing dots fade out still moving", False, "never moving")
             check(f"{ed}: nothing went wrong on the page", not errs, "; ".join(errs)[:200])
             c.close()
+
+    # LATE (Dec 22). The ears come once the page is idle, so a first open does
+    # not wait for them (verify_firstopen). A song added before they are here is
+    # heard as they come, the Beat door listening meanwhile; and where they
+    # cannot come at all the pick stands as it was set, said as it always was.
+    print("\nLATE -- the ears come after the page, and a song added before them is heard all the same")
+    TILE = """() => ({ ears: !!window.SkriblEars, says: document.querySelector('#musicDoors .dp-tile[data-dp="beat"]').textContent.trim(), tempo: musicTempo && musicTempo.bpm, s: trimStart, e: trimEnd })"""
+    for ed, path in eds("late"):
+        held = []
+        c, q, errs = editor(b, path, late=lambda r: r.continue_() if held else held.append(r))   # the worker asks for the same file after
+        add(q, "steady", wait=False)
+        q.wait_for_timeout(700)
+        was = q.evaluate(TILE)
+        held[0].continue_()
+        try:
+            q.wait_for_function("() => !!musicTempo && musicTempo.heard === true", timeout=15000)
+        except Exception:
+            pass
+        waits.settle(q, 600)
+        now = q.evaluate(TILE)
+        check(f"{ed}: a song added before the ears have come waits for them, listening, and is heard as they come",
+              len(held) == 1 and not was["ears"] and "Listening" in was["says"] and was["tempo"] is None and abs((now["tempo"] or 0) - 124) < 0.05
+              and now["s"] > 1 and not errs, f"asked for {len(held)}; {was}; {now}; {errs}")
+        c.close()
+        c, q, errs = editor(b, path, late=lambda r: r.abort())
+        if ed == "Pad":
+            q.evaluate(LONGDRAW, 7)
+        add(q, "steady", wait=False)
+        q.wait_for_timeout(900)
+        gone = q.evaluate(TILE)
+        said = q.evaluate("() => [...document.querySelectorAll('[role=status], .toast, #toast')].map(e => e.textContent).join(' ')")
+        check(f"{ed}: where they cannot come the pick stands as it was set, nothing listening" + (", and as long as the drawing, said" if ed == "Pad" else ""),
+              not gone["ears"] and "Listening" not in gone["says"] and gone["tempo"] is None and gone["s"] == 0 and not errs
+              and (ed != "Pad" or (6.9 < gone["e"] < 7.6 and "Loop set to your drawing length" in said)), f"{gone}; {said[:120]!r}; {errs}")
+        c.close()
 
     # IN A WORKER (FUTURE.md 6z item 12; the owner's "all yes" to the speed
     # fixes, Nov 4). At a slower phone's pace a two-minute song held the page:

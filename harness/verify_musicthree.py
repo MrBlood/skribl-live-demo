@@ -138,6 +138,8 @@ def editor(b, path, *, opts=PHONE, init=None, still=False):
     q.on("pageerror", lambda e: errs.append(str(e)))
     browsing.goto(q, BASE, path)
     q.evaluate("() => window.SkriblHints && window.SkriblHints.hide && window.SkriblHints.hide()")
+    if init != NO_EARS:
+        browsing.ears(q)
     q.evaluate(LISTENED)
     return c, q, errs
 
@@ -400,6 +402,7 @@ with sync_playwright() as pw:
             q.evaluate(save); q.wait_for_timeout(2500)
             q.reload()
             q.wait_for_function("() => document.getElementById('musicUploadBtn').classList.contains('loaded') && !!currentAudioBuffer", timeout=20000)
+            browsing.ears(q)
             q.evaluate(LISTENED)
             q.wait_for_timeout(3500)
             browsing.pad_drawer(q, "music")

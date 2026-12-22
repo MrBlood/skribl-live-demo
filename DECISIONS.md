@@ -72558,6 +72558,14 @@ FLIP HAS IT ALL: one music drawer. Its pages go round under the song until it
 is over, and the round it ends in is finished, on a link and in the feed; its
 video says Song beside 1, 2 and 3 under Loops, lit until a number is picked.
 
+SKRIBL'S EARS MOVED OUT OF A FIRST OPEN to make its room. The song's code took
+the Pad 1,011 B past its line (`verify_firstopen`, 520,000 B before it can be
+drawn on). The line was not raised: `lib/musicears.js` (6 KB), which has
+nothing to hear before a song is added, is asked for once the page is up and
+idle, or as a song is added sooner, and the Beat door says it is listening
+meanwhile. Where it cannot come, the pick stands as it was set. The Pad is at
+514,953 B now, Flip 542,769 (`verify_musicears`, its late part).
+
 NOT DONE HERE: picks 2 and 3 (a line tapped on the drawing; a short drawing
 drawing itself again). And not tested: a real iPhone, Safari, or AAC itself
 (this Chromium makes none; the encoder and the muxer are the ones the video

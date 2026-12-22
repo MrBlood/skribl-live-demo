@@ -1994,6 +1994,11 @@ Render, so the lasting fix belongs to Pad and Flip themselves.
   on, files and compressed bytes, each with about 5% of room. Measured the
   same day (DECISIONS: "M1, measured on three phones"): the Pad had grown to
   133 files and 494 KB before it can be drawn on.
+- **THE FIRST PIECE MOVED OUT** (Dec 22, when a whole song's code went past the
+  Pad's line): Skribl's ears, lib/musicears.js, come once the page is up. One
+  place asks for them and waits (lib/musicdrawer.js listenTo), which is why it
+  was the easy one; the next easiest are the same kind, a file one place asks
+  for after a tap.
 - **MEASURED, NOT BUILT** (Nov 8, the same slow phone over HTTP/2):
   - Drawing first, everything that is not drawing loaded right after the
     editor is up: Pad 3.2 to 2.3 s, Flip 3.6 to 2.9 s. Loading those pieces

@@ -240,6 +240,8 @@ def editor(b, *, ears=True, still=False):
     q.on("pageerror", lambda e: errs.append(str(e)))
     browsing.goto(q, BASE, "/flip")
     q.evaluate("() => window.SkriblHints && window.SkriblHints.hide && window.SkriblHints.hide()")
+    if ears:
+        browsing.ears(q)
     q.evaluate(LISTENED)
     return c, q, errs
 
