@@ -71907,10 +71907,10 @@ LEARNED, FOR THE NEXT SESSION:
 - A DRAWING'S BLOCKS ARE ALREADY IN THE MUSIC DRAWER (lib/musictimeline.js, the
   lane): the fit needs no new picture, only their places.
 
-## After v331 -- Main red twice after #1458: a painted page's first dot, and a glide read by the wrong clock (Dec 22, 1 to 2 AM)
+## After v331 -- Three red rows on main after #1458: a painted page's first dot, a glide read by the wrong clock, and a fade a held-up runner never painted (Dec 22, 1 to 2 AM)
 
-Two runs, one red row in each, every other job green. One was the app, one was the
-check.
+Two runs, three red rows in thousands, every other job green. One was the app, two
+were the checks.
 
 1. A PAGE'S FIRST DOT OF PAINT, THE APP'S (50994133973, on SQLite's seventh part:
 verify_flipwater, "the feed's player plays the Flip, each page with its paint (none
@@ -71944,11 +71944,26 @@ verify_pages and verify_drawerside read the frame's already (what
 requestAnimationFrame hands over). STILL RED ON A REAL LEAP: the drawer made to snap
 shut (lib/drawerdetent.js shrinkGently, instant), both editors' rows.
 
+3. A FADE THE RUNNER NEVER PAINTED, THE CHECK'S (50994133973, on PostgreSQL's eighth
+part: verify_socialfollow, "under Reduce Motion it only fades, both ways", in dark
+alone). 41 frames in the time there are 56: the browser painted nothing for a quarter
+of a second, and the button's fade, a quarter of a second, went by between two of
+them. Every other look at it that run was right to the frame. MENDED: its times are
+the frames' own, which say when nothing was painted; past 100 ms of that the tap is
+made and read again, three times at the most, and it says so. A fade that is cut
+loses no frames, and is red the first time.
+SHOWN RED: the browser held up for 300 ms as the button is tapped, with one look and
+no more: the same row red as on GitHub (its fade in 2 frames), and light's with it.
+With the second look: five of five, each hold-up named. The fade cut in earnest
+(no transition): three rows red on the first look.
+
 THE HABITS:
 - A step is judged against the time it took (#759), and that time is the FRAME'S.
   `performance.now()` inside a frame says when the check ran.
 - A RED IN WHAT YOU JUST CHANGED IS READ AS TRUE FIRST. The first of these looked
   like a sample landing in a page's first instant, and was; that instant was bare
   because of the change.
+- A CHECK THAT COULD NOT SEE LOOKS AGAIN, and says so. It does not guess, and it does
+  not forgive: what it saw is judged as before.
 - A TIMING THAT DEPENDS ON HOW FAST THE TEST'S PEN IS needs a page whose times are
   written down, not drawn: `quick`, in that row.
