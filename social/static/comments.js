@@ -817,10 +817,9 @@
       draft.over.sheet(btn, btn === showPaper ? 'paper' : null);
     });
   });
-  /* A DRAWING FOR THIS BOX IS KEPT AS IT IS DRAWN (the owner, Dec 21:
-     "Nothing should be lost"; social.js keep): should this page go before it
-     is posted, Draw (or Flip) here opens on it again. This page's box, by
-     where it posts, and no other's. */
+  /* A DRAWING FOR THIS BOX IS KEPT AS IT IS DRAWN (since Dec 21; social.js
+     keep): should this page go before it is posted, Draw (or Flip) here opens
+     on it again. This page's box, by where it posts, and no other's. */
   var FOR = 'say:' + root.getAttribute('data-new'), overs = {};
   chips.forEach(function (chip) {
     var wrap = doc.getElementById(chip.getAttribute('data-cm-open') === 'flip' ? 'commentFlip' : 'commentPad');

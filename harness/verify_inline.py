@@ -2131,8 +2131,8 @@ with sync_playwright() as sp:
     #   red after #1298: 4,063 B served), paid by create()'s refusal saying its
     #   reason in a comment, stripped before serving, and its few words in the
     #   error (-80 B). 3,983 B measured.
-    # RAISED (kept while it is drawn: the owner, Dec 21, "a drawing I'm making in
-    #   the Pad over a page is lost if that page goes. Nothing should be lost."),
+    # RAISED (kept while it is drawn, Dec 21: a drawing being made over a page
+    #   went when that page did, and nothing somebody is making is lost),
     #   for one named cost: +1,381 B, all lib/composehost.js -- keep(key), what
     #   the editor is about to be opened for, under which it keeps the drawing as
     #   it is made (lib/composekeep.js, the editor's own page's to pay for);

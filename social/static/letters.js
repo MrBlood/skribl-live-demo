@@ -20,7 +20,7 @@
  *
  * NOTHING IS LOST. A send that does not go says why in the site's toast and
  * keeps the drawing: Write (or Write back) again opens the Pad with it. And a
- * letter is kept as it is drawn (the owner, Dec 21; social.js keep), for whom
+ * letter is kept as it is drawn (since Dec 21; social.js keep), for whom
  * it is to or the letter it answers: the page gone before it was sent, Write
  * (or Write back) to them again opens on it.
  *

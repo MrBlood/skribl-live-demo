@@ -48,7 +48,7 @@ const AUTOSAVE_KEY = 'skribl_autosave_v1';
 // COMPOSE MODE KEEPS NO PAD DRAFT (v315). The Pad opened from a host's composer
 // is drawing an attachment, and the host holds that drawing (composehost.js).
 // What is not the host's yet is kept in a place of its own, never this slot
-// (lib/composekeep.js, KEPT WHILE IT IS DRAWN, below: the owner, Dec 21).
+// (lib/composekeep.js, KEPT WHILE IT IS DRAWN, below: Dec 21).
 // Sharing this slot did three wrong things: a drawing removed from the post
 // came back on the next open, an unrelated Pad draft appeared inside someone's
 // post, and "Add to post" left its drawing to overwrite the author's own Pad

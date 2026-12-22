@@ -449,16 +449,14 @@
   });
 
   /* ---- WHAT EACH EDITOR IS OPENED FOR ----------------------------------------
-     (the owner, Dec 21: "a drawing I'm making in the Pad over a page is lost if
-     that page goes. Nothing should be lost.") One editor over the page served
-     everything in turn, and whatever it held went when it was opened for
-     something else, or when the page did. Now each use has a name, and a
-     drawing is kept as it is drawn under its own (social.js keep; Skribl's
-     lib/composekeep.js), so it is there when that is opened again, on this page
-     or the next: a post of your own ('post'), a draw-back on one post ('back:'),
-     a saved draft ('draft:'), a posted drawing being edited ('edit:'), a copy
-     ('again:'), one handed over from the Pad's own page ('handed'). Let go of
-     once it is posted, saved or taken out. */
+     One editor over the page served everything in turn, and whatever it held
+     went when it was opened for something else, or when the page did. Since
+     Dec 21 each use has a name, and a drawing is kept as it is drawn under its
+     own (social.js keep; Skribl's lib/composekeep.js), so it is there when that
+     is opened again, on this page or the next: a post of your own ('post'), a
+     draw-back on one post ('back:'), a saved draft ('draft:'), a posted drawing
+     being edited ('edit:'), a copy ('again:'), one handed over from the Pad's
+     own page ('handed'). Let go of once it is posted, saved or taken out. */
   function into(over, what) {
     over.what = what;
     over.keep(what);

@@ -19,10 +19,10 @@
  *   pad.keep(key);      // what it is about to be opened for, kept as it is drawn (below)
  *   pad.forget(key, editor); // posted, or taken out: it is kept no more
  *
- * KEPT WHILE IT IS DRAWN (Dec 21, the Skribl site: its owner's "a drawing I'm
- * making in the Pad over a page is lost if that page goes. Nothing should be
- * lost."). Name what the editor is for before you open it, keep('a comment on
- * 12'), in words only you read, and the editor keeps the drawing on this device
+ * KEPT WHILE IT IS DRAWN (Dec 21: a drawing being made over a page went when
+ * that page did, by a reload or a nudge tapped on a phone, and nothing somebody
+ * is making is lost). Name what the editor is for before you open it, keep('a
+ * comment on 12'), in words only you read, and it keeps the drawing on this device
  * as it is drawn (lib/composekeep.js); opened for that again, on this page or
  * after it, it comes up as it was left. ONE DOOR'S DRAWING IS NEVER SHOWN AT
  * ANOTHER: a new key lets go of everything the handle held for the last one

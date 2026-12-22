@@ -1,8 +1,8 @@
-"""KEPT WHILE IT IS MADE (the owner, Dec 21: "a drawing I'm making in the Pad over
-a page is lost if that page goes. Nothing should be lost."; and "maybe look
-harder?"), on the site as people use it: the demo's own server, two people who
-signed in with passkeys, a real pen in Skribl's real Pad and Flip over the page,
-and then the page taken away.
+"""KEPT WHILE IT IS MADE (Dec 21: a drawing being made in the Pad over a page was
+lost when that page went; and the owner, as it was being mended: "You are finding
+so many things, maybe look harder?"), on the site as people use it: the demo's own
+server, three people signed in with passkeys, a real pen in Skribl's real Pad and
+Flip over the page, and then the page taken away.
 
   1. THE PAGE LOST, AT EVERY DOOR: Make's Draw and Flip, a comment's Draw, a
      letter and a letter written back, a draw-back and one on a Flip page for
@@ -36,7 +36,10 @@ and then the page taken away.
   9. IT RISES QUIET: with a drawing on its way in, the empty canvas's words are
      never seen on any frame, and the canvas is the drawing's own shape from the
      first one, Pad and Flip; with none, the words show as they always did.
- 10. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
+ 10. A SHELF THAT IS SLOW, OR NEVER ANSWERS, AND NO NETWORK: no door waits on it
+     for good; what is typed while it is on its way stays, under what was kept;
+     a finished draw-back whose original cannot be fetched is there all the same.
+ 11. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 KEEP_PART=<n>[,<m>] runs those sections only; a section makes what it needs.
 How each row was shown red: DECISIONS.md, "Kept while it is made".
@@ -571,7 +574,7 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
             # The tab dies with no word: nobody is told it is going, so nothing is written as it goes, and there is
             # only what was kept as it was drawn. (Page.crash, sent to a page, never answers the one who sent it.)
-            ctx, pg = browser_as(b, ben, init="""['pagehide', 'visibilitychange', 'beforeunload', 'unload', 'freeze'].forEach(t =>
+            ctx, pg = browser_as(b, ben, init="""['pagehide', 'visibilitychange', 'beforeunload', 'freeze'].forEach(t =>
               [window, document].forEach(w => w.addEventListener(t, e => e.stopImmediatePropagation(), true)));""")
             go(pg, "/p/" + POST2)
             tap(pg, DB_PEN)

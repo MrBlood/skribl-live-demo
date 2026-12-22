@@ -111,10 +111,10 @@
     bio.addEventListener('input', counted);
     counted();
   }
-  /* WHAT IS BEING TYPED THERE IS KEPT on this device (social.js SocialKept;
-     the owner, Dec 21: "Nothing should be lost"): the page gone before Save (a
-     nudge tapped, a reload), it is in the fields again, as long as the profile
-     is still the one it was typed over. Cancel puts it away. */
+  /* WHAT IS BEING TYPED THERE IS KEPT on this device (social.js SocialKept):
+     the page gone before Save (a nudge tapped, a reload), it is in the fields
+     again, as long as the profile is still the one it was typed over. Cancel
+     puts it away. */
   var form = doc.querySelector('form[data-edit-profile]');
   if (form && window.SocialKept) keepProfile(form, window.SocialKept, counted);
   function keepProfile(form, K, after) {
@@ -158,7 +158,7 @@
      again (it is never kept: editor_post.js leaves it out of what comes
      back). A new drawing or the face you have opens without it. */
   var guided = null;
-  /* KEPT AS IT IS DRAWN (the owner, Dec 21; social.js keep): a new face, or
+  /* KEPT AS IT IS DRAWN (since Dec 21; social.js keep): a new face, or
      the one you have being changed, each its own, there again should the page
      go before it is used. */
   var being = 'face';

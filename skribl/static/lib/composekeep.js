@@ -1,13 +1,12 @@
 /* KEPT WHILE IT IS DRAWN: the drawing in an editor opened over a host's page.
  *
- * The owner, Dec 21: "a drawing I'm making in the Pad over a page is lost if
- * that page goes. Nothing should be lost." On its own page the Pad has kept
- * its drawing since v315's time (editor_draft.js); opened from a host's
- * composer it kept none, because the author's own draft must never land in
- * somebody's post, nor a post's drawing over the draft. So a reload, a nudge
- * tapped on a phone (whose app has one window), or a phone putting the app
- * away took whatever had not been added yet. It is kept now, in a place of its
- * own that is neither: one for each thing the host opens the editor FOR.
+ * On its own page the Pad keeps its drawing (editor_draft.js); opened from a
+ * host's composer it kept none, because the author's own draft must never land
+ * in somebody's post, nor a post's drawing over the draft (v315). So a reload,
+ * a nudge tapped on a phone (whose app has one window), or a phone putting the
+ * app away took whatever had not been added yet. Nothing somebody is making is
+ * lost, so since Dec 21 it is kept, in a place of its own that is neither: one
+ * for each thing the host opens the editor FOR.
  *
  * THE HOST NAMES THE DOOR (lib/composehost.js keep(key)): "a post", "a comment
  * on this", "a letter to her", in words of its own that only it reads. Opened

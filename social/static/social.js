@@ -632,8 +632,9 @@
 
   /* KEPT ON THIS DEVICE WHILE IT IS BEING MADE (window.SocialKept). What Make
    * holds has been since Nov 28 (the Bluesky diagnostic's first fix, the
-   * owner's "yes"); the owner, Dec 21: "Nothing should be lost." So everything
-   * the site's own pages are holding while you write is put here as it changes,
+   * owner's "yes"); since Dec 21 everything (the owner, of the drawings the Pad
+   * was losing over a page: "You are finding so many things, maybe look
+   * harder?"). What the site's own pages are holding is put here as it changes,
    * each under its own name: Make's post, a draw-back on one post, a comment on
    * one page, the words of a post being edited, your profile's. For this person
    * alone (`data-keep`, their public id: two people who sign in on one browser
@@ -740,8 +741,7 @@
    *   over.keep(what)          // what it is about to be opened for ('post', a
    *                            // comment on this page): kept as it is drawn, for
    *                            // this person, and back when it is opened for
-   *                            // that again (composehost keep; the owner, Dec
-   *                            // 21: "Nothing should be lost"). Said first
+   *                            // that again (composehost keep). Said first
    *   over.forget(what, made)  // posted, sent or taken out: what that editor
    *                            // ('pad', 'flip'; neither said, both) made of
    *                            // it is kept no more
