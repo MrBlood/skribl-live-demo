@@ -114,6 +114,9 @@
    *              With the drawing or Normal speed (THE SONG'S PILL, below);
    *              songPick() the viewer's pick, 'with', 'own' or null, and
    *              pickSong(p) the caller applies one (restarting its song)
+   *   inTime()   the drawing follows its music (its song's `follow`): at the
+   *              speed it was set to it is "in time with its music", and its
+   *              pace is the song's, so no pauses are said to be skipped
    * Returns { update, close }. The caller calls update() whenever the
    * drawing or the choice changes under it. */
   function attach(host, o) {
@@ -124,7 +127,7 @@
        muted colour (the in-post player, on a host's page) can quieten them
        and leave the numbers at full strength. */
     host.innerHTML = '<span class="rl-text"><span class="rl-drawn"></span>' +
-      '<span class="rl-m">watching at</span> <button type="button" class="rl-speed" aria-expanded="false" aria-controls="' + id +
+      '<span class="rl-m rl-at">watching at</span> <button type="button" class="rl-speed" aria-expanded="false" aria-controls="' + id +
       '"><span></span>' + CARET + '</button><span class="rl-skip">long pauses skipped</span></span>' +
       '<span class="rl-chips" id="' + id + '" role="group" aria-label="Speed" hidden>' +
       RATES.map(function (r) { return '<button type="button" data-r="' + r + '">' + label(r) + '</button>'; }).join('') +
@@ -137,7 +140,7 @@
       (o.song ? '<span class="rl-chips rl-song" role="group" aria-label="Song" hidden><span class="rl-song-k" aria-hidden="true">Song</span>' +
         '<button type="button" data-s="with">With the drawing</button><button type="button" data-s="own">Normal speed</button></span>' : '');
     var btn = host.querySelector('.rl-speed'), chips = host.querySelector('.rl-chips'), song = host.querySelector('.rl-song');
-    var drawn = host.querySelector('.rl-drawn'), skip = host.querySelector('.rl-skip');
+    var drawn = host.querySelector('.rl-drawn'), skip = host.querySelector('.rl-skip'), at = host.querySelector('.rl-at');
 
     function open(on) {
       chips.hidden = !on;
@@ -147,11 +150,14 @@
     }
     function update() {
       var c = o.choice(), p = o.playMs(), d = o.drawnMs ? o.drawnMs() : null, r = rate(c, p);
-      btn.firstChild.textContent = (c === 'fit' ? 'Fit · ' : '') + label(r);
+      // One that follows its music (lib/musicfit.js), at the speed it was set to: in time with it.
+      var it = !!(o.inTime && o.inTime());
+      at.hidden = it && c === 1;
+      btn.firstChild.textContent = at.hidden ? 'in time with its music' : (c === 'fit' ? 'Fit · ' : '') + label(r);
       var mo = d && o.madeMs ? madeOver(o.madeMs()) : '';
       drawn.innerHTML = d ? '<span class="rl-m">Drawn in </span><b>' + words(d) + '</b>' + (mo ? '<span class="rl-m"> ' + mo + '</span>' : '') +
         '<span class="rl-m"> · </span>' : o.lead ? o.lead() || '' : '';
-      skip.hidden = !(d && d - p >= d / 10 && d - p >= 1000);
+      skip.hidden = it || !(d && d - p >= d / 10 && d - p >= 1000);
       // The speeds lit by the choice, the song's two (data-s) by what it is doing.
       var s = song && (o.songPick() || (songRate(r) === r ? 'with' : 'own'));
       host.querySelectorAll('.rl-chips button').forEach(function (b) {

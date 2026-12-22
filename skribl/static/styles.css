@@ -3000,6 +3000,37 @@ body.drawers-beside .drawer-side .mt-pick-vs .mt-pick-sep { display: none; }
 .mt-switch-words { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .mt-switch .layer-toggle { display: inline-block; }
 .mt-smooth #testSeamBtn { margin-top: 6px; }
+/* FOLLOW THE MUSIC (lib/musicdrawer.js; the owner's "Music yes to your picks",
+   Dec 22): a card of its own under the one line, a door's card in its paper,
+   its edge and its corner. Its switch alone while it is off. */
+.mt-intime { margin-top: 10px; padding: 11px 14px 12px; border-radius: 16px;
+  background: var(--menu-card); box-shadow: var(--card-ring), var(--menu-card-drop); }
+.mt-intime[hidden], .mt-intime-more[hidden], .mt-intime .crossfade-row[hidden], .mt-intime-line[hidden], .mt-intime-hint[hidden] { display: none; }
+.mt-intime > .mt-switch { padding: 0; }
+.mt-intime .crossfade-row { margin: 8px 0 0; }
+.mt-intime-count { display: inline-flex; align-items: center; gap: 10px; }
+.mt-intime .slider-nudge-btn svg { width: 14px; height: 14px; }
+.mt-intime-n { min-width: 58px; text-align: center; font-size: 13px; color: var(--text-bright); font-variant-numeric: tabular-nums; }
+.mt-intime-hint { margin: 10px 0 0; }
+/* The line held or tapped: where it is, earlier, later, and Let go. */
+.mt-intime-line { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; }
+.mt-intime-at { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.mt-intime-line .slider-nudge-btn { width: 36px; height: 36px; border-radius: calc(var(--r-seg) - 3px); }
+.mt-intime-free { height: 36px; padding: 0 13px; border: 0; border-radius: 18px; background: var(--btn2-bg); color: var(--accent-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.mt-intime-free:disabled { opacity: .45; cursor: default; }
+@media (hover: hover) { .mt-intime-free:not(:disabled):hover { background: var(--btn2-hover); } }
+/* The way to a line with no pointer: on the page only while it has the focus. */
+.mt-intime-pick { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mt-intime-pick:focus-visible { position: static; width: auto; height: 36px; margin: 10px 0 0; padding: 0 13px; overflow: visible; clip-path: none; border-radius: 18px;
+  background: var(--btn2-bg); color: var(--accent-ink); font: inherit; font-size: 14px; font-weight: 600; outline: 2px solid var(--ui-hi); outline-offset: 2px; }
+/* Over the finger that holds a line in the strip: that line's picture, and when
+   it is. One close shadow, for it rises over the drawer. */
+.mt-tl-held { position: absolute; bottom: calc(100% - var(--tl-lane, 26px) + 34px); left: 0; z-index: 4; transform: translate(-50%, 4px); padding: 5px 5px 4px; border-radius: 12px;
+  background: var(--menu-card); border: 1px solid var(--menu-card-line); box-shadow: 0 2px 6px rgb(20 24 40 / .16); opacity: 0; pointer-events: none; text-align: center; transition: opacity .14s ease, transform .14s ease; }
+.mt-tl-held.on { opacity: 1; transform: translate(-50%, 0); }
+.mt-tl-held canvas { display: block; border-radius: 8px; }
+.mt-tl-held b { display: block; margin-top: 3px; font-size: 13px; line-height: 1.2; font-weight: 650; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .mt-tl-held { transform: translate(-50%, 0); transition: opacity .14s ease; } }
 /* THE RESTART VIEW (lib/musicrestart.js): the end beside the start, on the
    paper inside the Restart door's card (a card in a card would be a box in a
    box), its two words in its top corners and the blend's dot at its foot,

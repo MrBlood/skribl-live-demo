@@ -724,6 +724,7 @@
     while (i < timeline.length && timeline[i].playT <= elapsed) {
       if (cache) cache.tap(i, comp && comp.finish);
       var p = timeline[i];
+      if (p.rest) { i++; continue; }   // the end of its music (lib/holdtiming.js lay)
       /* A recolour's moment (lib/recolorplay.js), not a point: the timeline's
        * `rc` paints the drawing again in its colours as of then. */
       if (p.rc) { if (timeline.rc) timeline.rc.on(p, comp); i++; continue; }
@@ -958,7 +959,7 @@
      * must not undo. */
     var choice = 1, picked = false, songPick = null;
     var RL = global.SkriblReplayLine, lineUI = null, scrubUI = null, bar = null, sayEl = null, lent = null;
-    var info = null, pagesN = 0, shapeCols = null, drawnMs = null, held = false, pendingF = null;
+    var info = null, pagesN = 0, shapeCols = null, drawnMs = null, follows = false, held = false, pendingF = null;
     var gift = null, giftSrc = null, musicAt = 0, musicXf = 0, musicT = 0;   // the gift's tune (unwrap)
     var clockFn = null;   // replay ms -> the artist's, for the scrubber's bubble
     /* MARKS ON THE LINE, a host's (docs/INTEGRATION.md): its moments on the
@@ -1271,7 +1272,7 @@
       music = (f0.music && f0.music.data) ? f0.music : (payload.music || null);
       if (music && !music.data) music = null;
       mark('is-silent', !music && !giftSrc);
-      drawnMs = clockFn = null;
+      drawnMs = clockFn = null; follows = false;
 
       /* The underlay: background colour, then a photo or base snapshot.
        *
@@ -1385,6 +1386,9 @@
           placed.rc = RCP.player({ canvas: canvas, unit: function () { return pixelRatio; }, repaint: recolorRepaint });
           timeline = placed;
         }
+        /* FOLLOW THE MUSIC: its lines where its song's settings put them. */
+        var song = f0.music || payload.music;
+        if (song && song.follow && global.SkriblHold) { global.SkriblHold.lay(timeline, song.follow); follows = !!song.follow.at; }
         totalMs = timeline.length ? timeline[timeline.length - 1].playT : 0;
         /* ITS WATER (lib/watercolor.js track), for a drawing that has some:
          * worked through as the replay goes, and dried out at its end; on a
@@ -2534,6 +2538,7 @@
           // Restarted as a new speed restarts it (applyRate, at the rate it has).
           pickSong: function (p) { songPick = p; applyRate(rate); },
           playMs: function () { return payload ? totalMs : info ? info.play : 0; },
+          inTime: function () { return payload ? follows : !!(info && info.intime); },   // Follow the music
           /* Several hands (a host's `parts`, above): the line's own "Drawn in"
              steps aside (no number, so no "long pauses skipped" either) and
              the lead says each hand's time. */

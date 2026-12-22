@@ -35,24 +35,35 @@ if (window.SkriblMusicDrawer) padDrawer = window.SkriblMusicDrawer.wire({
   setCut: (on) => { loopCutOnSilence = !_giftTune && !!on; },
   laneHeight: _giftTune ? () => 0 : undefined,
   hasTrack: () => !!audioEl && Number.isFinite(audioDuration) && audioDuration > 0,
-  refresh: updateTrimUI,
+  refresh: () => { updateTrimUI(); if (musicFollow) padFollowSaid(); },
   dock: () => document.getElementById('toolBar'),
   // The timeline's drawing lane: each stroke when it replays, at 1x with
   // Pauses as they replay (the replay's own timeline, so a recolour's moment
   // is in it), in the ink it was drawn in (an eraser's, the lane's own).
   // Walked again only when the drawing changes (laneKey).
+  // Which line each is, counted from 0 (lib/musicfit.js lines()): the last of
+  // its five, null for a recolour's moment.
   lane: () => {
     if (!strokes.length) return { seconds: 0, marks: [] };
     const tl = buildPlaybackTimeline(), marks = [];
-    let cur = null;
-    tl.forEach((p) => { if (p.start || !cur) { if (cur) marks.push(cur); cur = [p.playT, p.playT, p.erase ? null : p.color]; } else cur[1] = p.playT; });
+    let cur = null, n = -1;
+    tl.forEach((p) => {
+      if (p.rest) return;
+      if (p.start || !cur) { if (cur) marks.push(cur); if (!p.rc) n++; cur = [p.playT, p.playT, p.erase ? null : p.color, p.rc ? null : n]; }
+      else cur[1] = p.playT;
+    });
     if (cur) marks.push(cur);
-    return { seconds: getPlaybackDuration() / 1000, marks: marks.map((m) => [m[0] / 1000, Math.max(m[1], m[0] + 60) / 1000, null, m[2] || null]) };
+    return { seconds: getPlaybackDuration() / 1000, marks: marks.map((m) => [m[0] / 1000, Math.max(m[1], m[0] + 60) / 1000, null, m[2] || null, m[3]]) };
   },
-  laneKey: () => strokes.length + ':' + (strokes.length ? getPlaybackDuration() : 0) + ':' + (typeof recolors !== 'undefined' ? recolors.length : 0),
+  laneKey: () => strokes.length + ':' + (strokes.length ? getPlaybackDuration() : 0) + ':' + (typeof recolors !== 'undefined' ? recolors.length : 0) + ':' + padFollowKey(),
+  // FOLLOW THE MUSIC (below): the setting, and a line as the lane shows it held.
+  follow: _giftTune ? undefined : () => musicFollow,
+  setFollow: (f) => { musicFollow = f; padFollowSaid(); },
+  lineArt: (n) => padLineArt(n),
   changed: () => { if (typeof scheduleAutosave === 'function') scheduleAutosave(); },
-  // The replay's length at 1x, pauses as Pauses replays them.
-  drawingSeconds: () => strokes.length ? getPlaybackDuration() / 1000 : 0,
+  // The replay's length at 1x, pauses as Pauses replays them: the hand's own,
+  // whatever it follows, so As long as my drawing never chases itself.
+  drawingSeconds: () => strokes.length ? getPlaybackDuration(true) / 1000 : 0,
   // A new song's loop is as long as the drawing already there, as it was
   // (a gift's tune has no drawing in its layer).
   fitsByDefault: !_giftTune,
@@ -80,6 +91,82 @@ if (window.SkriblMusicDrawer) padDrawer = window.SkriblMusicDrawer.wire({
   // toast, just under the header.
   say: (words, action) => showToast(words, null, action),
 });
+/* ---- FOLLOW THE MUSIC (lib/musicfit.js; the owner's "Music yes to your
+ * picks", Dec 22). The Pad's half: whether this drawing follows its song, how
+ * long that makes it, and where its lines go, worked out from the drawing, the
+ * loop and its beat as they are now, and once for each of those. A song still
+ * loading back leaves them where they were kept (its `at` and `ms`). */
+function padFollowOn() { return !!(musicFollow && !musicFollow.off && musicEnabled && strokes.length && window.SkriblMusicFit); }
+function padFollowSong() {
+  if (!audioEl || !(audioDuration > 0) || !(trimEnd > trimStart)) return null;
+  return { len: SkriblMusicDrawer.heard({ start: trimStart, end: trimEnd }, loopCrossfadeMs), start: trimStart, tempo: SkriblMusicDrawer.tempoFrom(musicTempo) };
+}
+// `own`: the replay at the hand's own pace, in ms.
+function padFollowMs(own) {
+  if (!padFollowOn()) return 0;
+  const s = padFollowSong();
+  return s ? Math.round(s.len * (musicFollow.times || SkriblMusicFit.timesFor(own / 1000, s.len)) * 1000) : musicFollow.ms || 0;
+}
+function padFollowKey() {
+  if (!padFollowOn()) return '';
+  const s = padFollowSong(), t = s && s.tempo;
+  return [s ? s.len.toFixed(4) + '@' + s.start.toFixed(4) : 'kept', t ? t.bpm + '/' + t.phase + '/' + (t.bar || 4) : '', musicFollow.near, musicFollow.times || 0, JSON.stringify(musicFollow.marks || 0)].join(' ');
+}
+let _followed = null, _followedKey = null;
+// The fit for the replay's list `tl` (at its own pace), or null at the hand's own.
+function padFollow(tl) {
+  if (!padFollowOn()) return null;
+  const s = padFollowSong();
+  if (!s) return musicFollow.at ? musicFollow : null;
+  const end = tl[tl.length - 1], key = [tl.length, end.playT, end.x, end.y, padFollowKey()].join(' ');
+  if (key !== _followedKey) {
+    const marks = {};
+    (musicFollow.marks || []).forEach((m) => { marks[m[0]] = m[1]; });
+    _followed = SkriblMusicFit.fit(SkriblMusicFit.lines(tl, strokes), { len: s.len, start: s.start, tempo: s.tempo, times: musicFollow.times, near: musicFollow.near / 100, marks: marks });
+    _followedKey = key;
+  }
+  return _followed;
+}
+// The setting as a draft, a backup or a post keeps it: { follow }, or {} for a
+// drawing that never had one, which writes what it always did.
+function padFollowKept() {
+  if (!musicFollow) return {};
+  const f = { near: musicFollow.near };
+  if (musicFollow.times) f.times = musicFollow.times;
+  if (musicFollow.marks && musicFollow.marks.length) f.marks = musicFollow.marks;
+  if (musicFollow.off) f.off = true;
+  const got = padFollowOn() ? padFollow(buildPlaybackTimeline(true)) : null;
+  if (got && got.at) { f.at = got.at; f.ms = got.ms; }
+  return { follow: f };
+}
+// The replay's length, on the canvas's own readout, once it changes.
+function padFollowSaid() { if (durationBadge && !playing) { const t = formatDuration(getPlaybackDuration()); if (durationBadge.textContent !== t) durationBadge.textContent = t; } }
+// One line of the drawing in full, the rest of it faint: what the lane shows
+// over the finger that holds it, for the drawing itself may be scrolled away.
+let _artKey = null, _artAll = null;
+function padLineArt(n) {
+  const lg = getCanvasLogicalSize(), W = 168, H = Math.max(60, Math.round(W * lg.height / lg.width)), k = W / lg.width, key = [strokes.length, W, H, bgColor].join(' ');
+  const line = (x, a, b) => {
+    const p = strokes[a];
+    x.strokeStyle = x.fillStyle = p.color; x.lineCap = x.lineJoin = 'round';
+    x.beginPath(); x.arc(p.x, p.y, p.size / 2, 0, 7); x.fill();
+    for (let i = a + 1; i < b; i++) { const q = strokes[i - 1], r = strokes[i]; x.lineWidth = Math.max(r.size, 1 / k); x.beginPath(); x.moveTo(q.x, q.y); x.lineTo(r.x, r.y); x.stroke(); }
+  };
+  const at = []; strokes.forEach((p, i) => { if (!i || p.start) at.push(i); }); at.push(strokes.length);
+  const fresh = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.scale(k, k); return [c, x]; };
+  if (key !== _artKey) {
+    const [c, x] = fresh();
+    x.fillStyle = bgColor; x.fillRect(0, 0, lg.width, lg.height);
+    for (let i = 0; i + 1 < at.length; i++) if (!strokes[at[i]].erase) line(x, at[i], at[i + 1]);
+    x.globalAlpha = 0.8; x.fillStyle = bgColor; x.fillRect(0, 0, lg.width, lg.height);
+    _artAll = c; _artKey = key;
+  }
+  const [c, x] = fresh();
+  x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(_artAll, 0, 0); x.restore();
+  if (n + 1 < at.length) line(x, at[n], at[n + 1]);
+  return c;
+}
+
 // app.js reaches these by name, typeof-guarded, because the player has no drawer.
 function stopLoopPreview() { if (padDrawer) padDrawer.stopPreview(); }
 function setCrossfadeUI() { if (padDrawer) padDrawer.syncCrossfade(); }
@@ -156,7 +243,7 @@ musicInput.addEventListener('change', async (e) => {
     const _restoringTrim = (typeof pendingMusicMeta !== 'undefined' && pendingMusicMeta);
     // A new song's beat is its own: tapped again; and it is cut on silence,
     // but for a gift's tune, which plays once (setCut, above).
-    if (!_restoringTrim) { musicTempo = null; loopCutOnSilence = !_giftTune; }
+    if (!_restoringTrim) { musicTempo = null; musicFollow = null; loopCutOnSilence = !_giftTune; }
     const _pick = !_restoringTrim && padDrawer ? padDrawer.applyPick() : null;
     if (_pick && _pick.fits) showToast('Loop set to your drawing length', musicUploadBtn);
     // Reapply any pending trim from an autosave restore, from THIS path so it
@@ -238,7 +325,7 @@ function putSongBack(k) {
   binnedAudio = null;
   musicSelectionSeq++;   // a decode still on its way belongs to another song
   audioEl = k.audio; audioDuration = k.duration; trimStart = k.start; trimEnd = k.end; currentAudioBuffer = k.buffer;
-  loopCrossfadeMs = k.ms; musicTempo = k.tempo; loopCutOnSilence = k.cut; musicEnabled = k.enabled;
+  loopCrossfadeMs = k.ms; musicTempo = k.tempo; musicFollow = k.follow || null; loopCutOnSilence = k.cut; musicEnabled = k.enabled;
   syncLayerToggle(document.getElementById('musicToggle'), musicEnabled);
   musicDetail.hidden = false;
   musicUploadBtn.classList.add('loaded');
@@ -267,7 +354,7 @@ musicRemove.addEventListener('click', (e) => {
   { const c = document.getElementById('musicPending'); if (c) c.hidden = true; }
   const kept = (e.isTrusted || binAgain) && padDrawer && audioEl && audioEl._draftData && currentAudioBuffer
     ? { audio: audioEl, duration: audioDuration, start: trimStart, end: trimEnd, buffer: currentAudioBuffer,
-        ms: loopCrossfadeMs, tempo: musicTempo, cut: loopCutOnSilence, enabled: musicEnabled, seq: skriblLoadSeq,
+        ms: loopCrossfadeMs, tempo: musicTempo, follow: musicFollow, cut: loopCutOnSilence, enabled: musicEnabled, seq: skriblLoadSeq,
         file: typeof padMediaFile === 'function' ? padMediaFile('music') : null }
     : null;
   forgetBinned();
@@ -285,7 +372,7 @@ musicRemove.addEventListener('click', (e) => {
   document.getElementById('musicRemove').hidden = true;
   currentAudioBuffer = null;
   loopCrossfadeMs = 0; if (typeof setCrossfadeUI === 'function') setCrossfadeUI();
-  musicTempo = null;
+  musicTempo = null; musicFollow = null;
   loopCutOnSilence = false;
   syncMusicDrawer();
   if (kept) padDrawer.binned({ put: () => putSongBack(kept), drop: binSongAgain });

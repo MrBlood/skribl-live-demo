@@ -834,6 +834,11 @@
         glideTo(s0, s0 + len);
       },
       letGo: function (kind, which, zoomed) { if (kind === 'end') snap(which, 0, zoomed); else onBeat(); changed(); },
+      // A line held in the lane, while the drawing follows its music: where it
+      // is let go is where it goes (null: tapped where it was put, let go).
+      line: h.follow ? { on: function () { return !!following(); }, art: h.lineArt, marks: marksNow, put: markLine, places: placesNow,
+        pick: function (n) { inHand = n; syncInTime(h.drawingSeconds()); if (tl) tl.showLine(n); }, picked: function () { return inHand; },
+        done: function () { changed(); sync(); } } : null,
       // The taller box keeps Hear the loop where the thumb is, and the
       // timeline's top under the header.
       anchor: function () { return $('previewLoopBtn'); },
@@ -1197,6 +1202,7 @@
     var pickLine = $('musicPickLine'), pickText = $('musicPickText');
     function against(len, secs) {
       if (!(secs > 0)) return '';
+      if (following()) { var n = timesNow(len, secs); return 'your ' + work + (n > 1 ? ' lasts ' + n + ' times round' : ' lasts as long'); }
       if (near(len, secs)) return 'fits your ' + work;
       return (len < secs ? 'shorter' : 'longer') + ' than your ' + work;
     }
@@ -1327,13 +1333,16 @@
     function loopStep() {
       var t = loopNow(), tp = h.tempo ? h.tempo() : null, o = tp ? copyOf(tp) : null;
       if (o) delete o.snap;
-      return { start: t.start, end: t.end, ms: h.crossfade(), cut: !!(h.cut && h.cut()), tempo: o, pick: beatsPick, chosen: chosen };
+      return { start: t.start, end: t.end, ms: h.crossfade(), cut: !!(h.cut && h.cut()), tempo: o, follow: followOf(), pick: beatsPick, chosen: chosen };
     }
     function sameTempo(a, b) {
       if (!a || !b) return !a && !b;
       return a.bpm === b.bpm && a.phase === b.phase && !!a.heard === !!b.heard && a.by === b.by && a.bar === b.bar && a.barBy === b.barBy;
     }
-    function sameStep(a, b) { return near(a.start, b.start) && near(a.end, b.end) && a.ms === b.ms && a.cut === b.cut && sameTempo(a.tempo, b.tempo); }
+    // How the drawing follows it, as a step keeps it: a copy, so a slide changes none.
+    function followOf() { var f = h.follow ? h.follow() : null; return f ? { near: f.near, times: f.times, marks: (f.marks || []).slice(), off: !!f.off } : null; }
+    function sameFollow(a, b) { return JSON.stringify(a && !a.off ? a : null) === JSON.stringify(b && !b.off ? b : null); }
+    function sameStep(a, b) { return near(a.start, b.start) && near(a.end, b.end) && a.ms === b.ms && a.cut === b.cut && sameTempo(a.tempo, b.tempo) && sameFollow(a.follow, b.follow); }
     // A change begins: what the loop was is held until the change lands.
     function before() { if (!quiet && !pending && h.hasTrack()) pending = loopStep(); }
     function setTrim(s, e) { before(); h.setTrim(s, e); }
@@ -1381,6 +1390,7 @@
           if (tp && cur && cur.snap === false) tp.snap = false;
           if (!sameTempo(cur, tp)) h.setTempo(tp);
         }
+        if (h.setFollow && !sameFollow(followOf(), st.follow)) h.setFollow(tidy(st.follow));
       });
       beatsPick = st.pick;
       chosen = st.chosen;
@@ -2107,6 +2117,156 @@
     });
     syncCrossfade();
 
+    /* ---- FOLLOW THE MUSIC (lib/musicfit.js; the owner's "Music yes to your
+     * picks", Dec 22, to its mock: https://claude.ai/artifact/8xBGga19nSPLvcDHkVkDV4).
+     * One switch under the one line, in a card of its own. Off, the drawing
+     * keeps its own pace, as it was drawn. On, it lasts as long as the music
+     * and its lines start on the beat: at once, since it starts all the way
+     * on it. Then as deep as you like: On the beat goes from the hand's own
+     * timing (0%) to right on it (100%), there once there is a beat; Goes
+     * round, how many times, there for a drawing long enough for more than
+     * one; and any line held in the lane above goes where it is let go
+     * (lib/musictimeline.js), which its hint says until one is. Turned off and
+     * on again it is as it was. The Pad's alone: a flip's Beat turns its pages
+     * in time already, so Flip gives no `follow` and has no card. */
+    var FT = global.SkriblMusicFit, ftCard = $('musicInTime'), ftOn = $('musicInTimeOn'), ftSub = $('musicInTimeSub'), ftMore = $('musicInTimeMore');
+    var ftNear = $('musicInTimeNear'), ftVal = $('musicInTimeVal'), ftNearRow = $('musicInTimeNearRow'), ftHint = $('musicInTimeHint');
+    var ftTimes = $('musicInTimeTimes'), ftTimesRow = $('musicInTimeTimesRow'), ftFewer = $('musicInTimeFewer'), ftRound = $('musicInTimeAgain');
+    // The line tapped or held last, counted from 0, and its row: where it is,
+    // a step either way (to the next half beat with Snap on, else what Each
+    // press is), and Let go, once it was put somewhere.
+    var inHand = null, ftLine = $('musicInTimeLine'), ftAt = $('musicInTimeAt'), ftEarlier = $('musicInTimeEarlier'), ftLater = $('musicInTimeLater'), ftFree = $('musicInTimeFree'), ftPick = $('musicInTimePick');
+    function following() { var f = h.follow ? h.follow() : null; return f && !f.off && !!FT && h.enabled() ? f : null; }
+    function timesNow(len, secs) { var f = following(); return f ? f.times || FT.timesFor(secs, len) : 1; }
+    // The setting written plainly: nothing kept that says nothing.
+    function tidy(f) {
+      if (!f) return null;
+      var o = { near: f.near == null ? 100 : f.near };
+      if (f.times) o.times = f.times;
+      if (f.marks && f.marks.length) o.marks = f.marks;
+      if (f.off) o.off = true;
+      return o;
+    }
+    function setFollow(ch) {
+      var f = followOf() || { near: 100 };
+      for (var k in ch) f[k] = ch[k];
+      before();
+      h.setFollow(tidy(f));
+      h.refresh();
+    }
+    function followed(ch) { setFollow(ch); changed(); sync(); }
+    // A line put at `t` seconds of the replay, or let go (null). While a
+    // finger holds it every step shows; the step is kept once it lifts.
+    function markLine(n, t) {
+      var f = followOf();
+      if (!f) return;
+      var m = f.marks.filter(function (x) { return x[0] !== n; });
+      if (t != null) m.push([n, Math.round(t * 1000) / 1000]);
+      m.sort(function (a, b) { return a[0] - b[0]; });
+      setFollow({ marks: m });
+      if (tl) tl.draw();
+      syncInTime(h.drawingSeconds());
+    }
+    function marksNow() { var o = {}, f = following(); ((f && f.marks) || []).forEach(function (x) { o[x[0]] = x[1]; }); return o; }
+    // The replay's beats and half beats, in seconds, while Snap is on.
+    function placesNow() {
+      if (!snapOn()) return null;
+      var len = heard(h.trim(), h.crossfade()), S = FT.slots({ len: len, start: h.trim().start, tempo: tempo() }, timesNow(len, h.drawingSeconds()));
+      return S ? S.filter(function (s) { return s.w < 2; }).map(function (s) { return s.t; }) : null;
+    }
+    // Where each line is now, as the lane has it.
+    function lineAt(n) {
+      var m = h.lane().marks.filter(function (q) { return q[4] === n; })[0];
+      return m ? m[0] : null;
+    }
+    function lineCount() { return h.lane().marks.reduce(function (k, q) { return q[4] != null ? Math.max(k, q[4] + 1) : k; }, 0); }
+    function nudgeLine(dir) {
+      var t = inHand > 0 ? lineAt(inHand) : null, P = placesNow(), step = stepNow(), to;
+      if (t == null) return;
+      if (P) to = dir > 0 ? P.filter(function (p) { return p > t + 0.004; })[0] : P.filter(function (p) { return p < t - 0.004; }).pop();
+      else to = t + dir * (step > 0 && step < 2 ? step : 0.1);
+      if (to == null || !(to > 0.04) || !(to < h.lane().seconds - 0.05)) return;
+      markLine(inHand, to);
+      changed();
+      sync();
+      if (tl) tl.showLine(inHand);
+    }
+    function chooseLine(n) {
+      var c = lineCount();
+      if (!following() || c < 2) return;
+      inHand = n < 1 ? c - 1 : n >= c ? 1 : n;
+      sync();
+      if (tl) tl.showLine(inHand);
+    }
+    // Turned off, what it opened folds away as it unfolded, then leaves.
+    var folded = false;
+    function foldMore() {
+      if (folded) return;
+      if (still() || !ftMore.animate || !ftMore.offsetParent) { ftMore.hidden = true; return; }
+      folded = true;
+      ftMore.style.overflow = 'hidden';
+      var an = ftMore.animate([{ height: global.getComputedStyle(ftMore).height, opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 200, easing: 'cubic-bezier(.4, 0, .2, 1)' });
+      an.onfinish = function () { ftMore.style.overflow = ''; if (folded) { folded = false; ftMore.hidden = true; } };
+      an.oncancel = function () { ftMore.style.overflow = ''; };
+    }
+    function syncInTime(secs) {
+      if (!ftCard) return;
+      var show = !!FT && !!h.follow && h.hasTrack() && h.enabled() && secs > 0, f = show ? following() : null, len = show ? heard(h.trim(), h.crossfade()) : 0;
+      if (ftCard.hidden === show) ftCard.hidden = !show;
+      if (!show) return;
+      setOn(ftOn, !!f);
+      var beat = !!tempo(), marks = f && f.marks ? f.marks.length : 0;
+      var says = !f ? 'Your ' + work + ' keeps its own pace.' : !beat ? 'It lasts as long as the music.'
+        : f.near ? 'It lasts as long, and its lines start on the beat.' : 'It lasts as long, at your own timing.';
+      if (ftSub.textContent !== says) ftSub.textContent = says;
+      if (!f) { inHand = null; if (!ftMore.hidden) foldMore(); return; }
+      if (ftMore.hidden || folded) { folded = false; if (ftMore.getAnimations) ftMore.getAnimations().forEach(function (a) { a.cancel(); }); ftMore.hidden = false; glideIn(ftMore, 'y'); }
+      if (ftNearRow.hidden === beat) ftNearRow.hidden = !beat;
+      if (+ftNear.value !== f.near) ftNear.value = f.near;
+      fill(ftNear);
+      if (ftVal.textContent !== f.near + '%') ftVal.textContent = f.near + '%';
+      // Longer than the music by half of it again: it may go round more than once.
+      var n = timesNow(len, secs), many = !!f.times || secs >= 1.5 * len;
+      if (ftTimesRow.hidden === many) ftTimesRow.hidden = !many;
+      if (ftTimes.textContent !== n + (n === 1 ? ' time' : ' times')) ftTimes.textContent = n + (n === 1 ? ' time' : ' times');
+      ftFewer.disabled = n <= 1;
+      ftRound.disabled = n >= 99;
+      var at = inHand > 0 ? lineAt(inHand) : null;
+      if (at == null) inHand = null;
+      if (ftLine.hidden === (at != null)) ftLine.hidden = at == null;
+      if (at != null) {
+        var name = 'Line ' + (inHand + 1) + ' \u00b7 ' + at.toFixed(2) + 's', placed = marksNow()[inHand] != null;
+        if (ftAt.textContent !== name) ftAt.textContent = name;
+        ftFree.disabled = !placed;
+      }
+      var hint = at != null ? '' : marks ? marks === 1 ? 'One line is where you put it.' : marks + ' lines are where you put them.'
+        : 'Want a line at a certain moment? Drag it there, in the strip above.';
+      if (ftHint.textContent !== hint) { ftHint.textContent = hint; }
+      if (ftHint.hidden === !!hint) ftHint.hidden = !hint;
+    }
+    if (ftEarlier) ftEarlier.addEventListener('click', function () { nudgeLine(-1); });
+    if (ftLater) ftLater.addEventListener('click', function () { nudgeLine(1); });
+    if (ftFree) ftFree.addEventListener('click', function () { if (inHand != null) { var n = inHand; inHand = null; markLine(n, null); changed(); sync(); if (ftPick) ftPick.focus(); } });
+    // Without a pointer: the lines one after another, by this and the arrows.
+    if (ftPick) {
+      ftPick.addEventListener('click', function () { chooseLine((inHand || 0) + 1); });
+      ftPick.addEventListener('keydown', function (e) {
+        var d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (d) { e.preventDefault(); chooseLine((inHand || 0) + d); }
+      });
+    }
+    if (ftOn) ftOn.addEventListener('click', function () { if (h.hasTrack()) followed({ off: !!following() }); });
+    if (ftNear) {
+      ftNear.addEventListener('input', function () { followed({ near: parseInt(ftNear.value, 10) || 0 }); });
+      if (nudgers) nudgers(ftNear, { step: 5 });
+    }
+    [[ftFewer, -1], [ftRound, 1]].forEach(function (pr) {
+      if (pr[0]) pr[0].addEventListener('click', function () {
+        var n = timesNow(heard(h.trim(), h.crossfade()), h.drawingSeconds()) + pr[1];
+        if (following() && n >= 1 && n <= 99) followed({ times: n });
+      });
+    });
+
     /* ---- Cut on silence (lib/audioloop.js cutFrames). ----------------------
      * A clean cut clicks where the loop's last sample jumps to its first. On,
      * both ends move together, a few thousandths at most, to where the end
@@ -2213,6 +2373,7 @@
         syncTap();
         syncSnap();
         syncBar();
+        syncInTime(secs);
       };
       if (turn) det.holdThrough(detail, writes, 320); else writes();
       syncCut();
@@ -2237,5 +2398,5 @@
     };
   }
 
-  global.SkriblMusicDrawer = { wire: wire, tempoFrom: tempoFrom };
+  global.SkriblMusicDrawer = { wire: wire, tempoFrom: tempoFrom, heard: heard };
 })(window);

@@ -649,10 +649,14 @@
       try {
         const cropped = window.SkriblPostedAudio.buildPostedLoopWav({ currentAudioBuffer, trimStart, trimEnd, loopCrossfadeMs, cut: loopCutOnSilence });
         if (cropped) {
+          // A drawing that follows its music says where its lines go, and its
+          // beat as it falls in the clip, so an edit fits it to the same one.
+          const kept = padFollowKept(), f = kept.follow && !kept.follow.off ? kept : {};
+          if (f.follow && musicTempo) f.tempo = Object.assign({}, musicTempo, { phase: musicTempo.phase - trimStart });
           // The clip IS the loop now, so trims collapse to 0..len and the
           // crossfade is already folded into the samples.
           media.setMusic({ data: cropped.dataUrl, name: media.music.name,
-                           trimStart: 0, trimEnd: cropped.duration, crossfadeMs: 0 });
+                           trimStart: 0, trimEnd: cropped.duration, crossfadeMs: 0, ...f });
         }
       } catch (e) {
         // Keep the full-sample media rather than failing the post, but say so:

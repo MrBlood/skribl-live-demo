@@ -143,6 +143,13 @@
  *                       (optional; 26 without it; 0, no lane: the song alone)
  *   pageArt(n)          page n's own little picture, a canvas (optional)
  *   laneKey()           a cheap key that changes when the drawing does
+ *   line                a drawing that follows its music (lib/musicfit.js; the
+ *                       Pad's; null without): its lines can be held. on():
+ *                       whether they can now; marks(): { line: second } of the
+ *                       ones put somewhere; put(line, second); done(), let go;
+ *                       pick(line), tapped or held; picked(); places(): the
+ *                       beats and half beats of the replay, in seconds, or null
+ *                       while Snap is off; art(line): that line's picture
  *   name(secs)          the words over the drawing's lane
  *   edge(which, t)      move an end there (during a drag)
  *   slide(start)        move the loop there, its length kept
@@ -255,10 +262,35 @@
     function rect() { return stage.getBoundingClientRect(); }
     function width() { return stage.clientWidth || 0; }
     function trim() { return h.trim(); }
+    // THE LANE AS IT IS SHOWN. When what the drawing follows changes (its loop,
+    // its beat, how near, a line put somewhere) its lines glide to where they
+    // go now, with the view's own ease; a drawing that itself changed is as it
+    // is at once, as it always was. `lane` is what is shown, `laneGoal` where
+    // it is on its way to (the same list once it is there).
+    var laneGoal = null, laneTo = 0;
     function laneNow() {
       var k = h.laneKey ? h.laneKey() : '';
-      if (lane === null || k !== laneKey) { laneKey = k; lane = h.lane ? h.lane() : null; laneSecs = lane && lane.seconds > 0 ? lane.seconds : 0; }
+      if (lane === null || k !== laneKey) {
+        laneKey = k;
+        var was = lane, next = h.lane ? h.lane() : null, secs = next && next.seconds > 0 ? next.seconds : 0;
+        laneGoal = next; laneTo = secs;
+        if (h.line && was && next && view && was.marks.length === next.marks.length && next.marks.length && !h.still()) {
+          lane = { seconds: was.seconds, marks: next.marks.map(function (m, i) { var a = was.marks[i]; return [a[0], a[1], m[2], m[3], m[4]]; }) };
+        } else { lane = next; laneSecs = secs; }
+      }
       return lane;
+    }
+    function laneGlide(dt) {
+      if (!lane || lane === laneGoal) return false;
+      var k = 1 - Math.exp(-dt / EASE_MS), near = Math.abs(laneTo - laneSecs) < 0.002;
+      for (var i = 0; i < lane.marks.length; i++) {
+        var a = lane.marks[i], b = laneGoal.marks[i], q = held && held.kind === 'line' && held.n === b[4] ? 1 : k;
+        a[0] += (b[0] - a[0]) * q; a[1] += (b[1] - a[1]) * q;
+        if (Math.abs(b[0] - a[0]) > 0.002 || Math.abs(b[1] - a[1]) > 0.002) near = false;
+      }
+      laneSecs += (laneTo - laneSecs) * k;
+      if (near) { lane = laneGoal; laneSecs = laneTo; }
+      return !near;
     }
     // Where the view belongs for the loop as it is: its framing, or
     // magnified, that over `mag` with the end last touched in the middle.
@@ -303,14 +335,14 @@
         view = { v0: view.v0 + (goal.v0 - view.v0) * k, span: view.span + (goal.span - view.span) * k };
         if (Math.abs(goal.v0 - view.v0) < goal.span * 1e-4 && Math.abs(goal.span - view.span) < goal.span * 1e-4) view = goal;
       }
-      var gliding = beatTo(dt), filling = fillTo(dt);
+      var gliding = beatTo(dt), filling = fillTo(dt), lines = laneGlide(dt);
       lastT = now;
       paint();
       // The view, for whoever reads it (the harness): the time at the left
       // edge and the seconds across, as painted, to the microsecond (at 512x
       // a phone's view is a few milliseconds across).
       if (view) root.dataset.view = view.v0.toFixed(6) + ' ' + view.span.toFixed(6);
-      if ((!held && view !== goal) || (held && held.kind === 'end' && held.zone) || gliding || filling) request();
+      if ((!held && view !== goal) || (held && held.kind === 'end' && held.zone) || gliding || filling || lines) request();
     }
     // ZOOMED IN DEEP, THE WAVE FILLS THE BOX (above): the level the wave is
     // drawn against eases to the loudest in view where the wave itself shows,
@@ -567,6 +599,10 @@
       // NO LANE (h.laneHeight 0: a gift's tune, which plays under no drawing,
       // lib/musicdrawer.js once): the song alone, under the same air.
       if (laneH > 0 && Dd > 0) {
+        // The lines of a drawing that follows its music (h.line): the ones put
+        // somewhere, the one tapped, the one in hand.
+        var hand = h.line && h.line.on(), put = hand ? h.line.marks() : null, picked = hand ? h.line.picked() : null;
+        var inHand = held && held.kind === 'line' && held.shown ? held.n : null, stems = [];
         var first = laneBox(a0, Math.max(a1, a0 + 8));
         var marks = ln && ln.marks || [], again = ln && ln.again, numbered = marks.length && marks[0][2] != null;
         // The first turn, then (Flip) the next ones, fainter, until the loop has come round.
@@ -597,7 +633,7 @@
             if (A > w + 2) break;
             if (B < -2) continue;
             if (!numbered && A < lastX + 1) { A = lastX + 1; if (B < A) continue; }   // strokes closer than a pixel: one mark
-            x.globalAlpha = c2 ? 0.45 : 1;
+            x.globalAlpha = c2 ? 0.45 : inHand != null && m[4] !== inHand ? 0.4 : 1;
             var art = numbered && h.pageArt ? h.pageArt(m[2]) : null;
             var py = 4;
             if (art && art.width && art.height) {
@@ -633,6 +669,9 @@
             }
             drawn.marks.push([+A.toFixed(2), +B.toFixed(2), c2]);
             lastX = B;
+            // Put somewhere: a stem from it to the beat it is on (below).
+            if (put && m[4] != null && put[m[4]] != null) stems.push(A);
+            if (picked != null && m[4] === picked) { x.globalAlpha = 1; rr(A - 1.5, 3.5, Math.max(3, B - A) + 3, laneH - 7, 4.5); x.strokeStyle = ink; x.lineWidth = 1.5; x.stroke(); x.lineWidth = 1; }
             if (numbered && !c2 && (art ? pw >= tw : B - A > 18)) {
               x.globalAlpha = 1; x.textBaseline = 'middle';
               if (art) {
@@ -651,6 +690,7 @@
           x.restore();
           x.globalAlpha = 1;
         });
+        drawn.stems = stems.map(function (v) { return +v.toFixed(2); });
         // Where the loop comes round under the drawing.
         var lines = 0;
         if (hl > 0) for (var k = 1; s0 + k * hl < s0 + Dd - 0.02 && lines < 64; k++) {
@@ -725,6 +765,15 @@
         return ln;
       });
 
+      // A LINE PUT SOMEWHERE stands on a stem down to the beat it was put on,
+      // over the wave: it is the artist's, and the rest of them fit round it.
+      (drawn.stems || []).forEach(function (sx) {
+        var at = crisp(sx + 0.75, dpr);
+        x.globalAlpha = 1; x.setLineDash([]); x.strokeStyle = x.fillStyle = ink; x.lineWidth = 1.5;
+        x.beginPath(); x.moveTo(at, laneH - 1); x.lineTo(at, sTop + 8); x.stroke();
+        x.beginPath(); x.arc(at, sTop + 8, 4.5, 0, 7); x.fill(); x.lineWidth = 1;
+      });
+
       // The handles, the words over the drawing and the whole song's line.
       words();
       [[hs, s0], [he, s1]].forEach(function (e) {
@@ -758,7 +807,7 @@
       if (!h.hasTrack() || !view) return null;
       if (e.touches && e.touches.length > 1) return pinch(e);
       var pt = EP.at(e), r = rect(), y = pt.clientY - r.top, hd = e.target.closest && e.target.closest('.mt-tl-handle');
-      if (!hd && y < laneH + GAP / 2) return null;                 // the drawing stays put
+      if (!hd && y < laneH + GAP / 2) return holdLine(e, pt.clientX, pt.clientY);   // the drawing stays put; a line of it may be held
       if (hd) hd = nearer(hd, pt.clientX);
       var touch = e.type === 'touchstart';
       if (hd || !touch) e.preventDefault();
@@ -807,6 +856,88 @@
           draw();
         }
       };
+    }
+    /* A LINE HELD (the owner's "Music yes to your picks", Dec 22: your own
+     * marks). While the drawing follows its music, a line's block in the lane
+     * is picked up and goes with the finger, to a beat or halfway between two
+     * where Snap is on and one is near (close in, or with Snap off, anywhere),
+     * and the rest fit round it as it goes. Its picture shows over the finger,
+     * the one line in full on the faint rest: a block is a few pixels, and on a
+     * phone the drawing itself is scrolled away. A press that moves nothing
+     * picks it, for the drawer's own row to move it by a step or let it go. The
+     * first line starts the music and stays. Up and down is still the page's. */
+    var HAND = 20, SNAP = 9;
+    function holdLine(e, cx, cy) {
+      if (!h.line || !h.line.on() || !lane) return null;
+      var r = rect(), x0 = cx - r.left, s0 = trim().start, best = null, far = HAND;
+      lane.marks.forEach(function (m) {
+        if (!(m[4] > 0)) return;
+        var A = X(s0 + m[0]), B = Math.max(A + 3, X(s0 + m[1])), d = x0 < A ? A - x0 : x0 > B ? x0 - B : 0;
+        d += Math.abs((A + B) / 2 - x0) * 0.01;
+        if (d < far) { far = d; best = { n: m[4], x: A }; }
+      });
+      if (!best) return null;
+      var touch = e.type === 'touchstart', g = { kind: 'line', n: best.n, dx: best.x - x0, x0: cx, y0: cy, locked: !touch, shown: !touch, dead: false };
+      if (!touch) e.preventDefault();
+      held = g;
+      root.classList.add('holding');
+      // A finger resting on it is holding it; one on its way down the page is not.
+      var rest = touch ? setTimeout(function () { if (held === g && !g.dead) { g.shown = true; tip(g.n); draw(); } }, 160) : 0;
+      if (g.shown) tip(g.n);
+      draw();
+      return {
+        move: function (mx, ev) {
+          if (!g.locked) {
+            var q = EP.at(ev), dx = Math.abs(mx - g.x0), dy = Math.abs(q.clientY - g.y0);
+            if (dy > LOCK_PX && dy > dx) { g.dead = true; g.shown = false; tip(null); draw(); }
+            if (dx > LOCK_PX && !g.dead) g.locked = g.shown = true;
+            if (!g.locked) return;
+          }
+          if (g.dead) return;
+          if (ev && ev.cancelable && ev.type === 'touchmove') ev.preventDefault();
+          if (!g.moved && Math.abs(mx - g.x0) < 3) return;
+          g.moved = true;
+          var t = T(mx - rect().left + g.dx) - trim().start, places = h.line.places(), px = view.span / Math.max(1, width()), near = SNAP * px;
+          (places || []).forEach(function (p) { if (Math.abs(p - t) < near) { near = Math.abs(p - t); g.on = p; } });
+          t = near < SNAP * px ? g.on : t;
+          h.line.put(g.n, Math.max(0.05, Math.min(laneTo - 0.05, t)));
+          tip(g.n);
+        },
+        end: function () {
+          clearTimeout(rest);
+          held = null;
+          root.classList.remove('holding');
+          tip(null);
+          if (!g.dead) h.line.pick(g.n);
+          if (g.moved) h.line.done();
+          draw();
+        }
+      };
+    }
+    // The held line's picture, over its block and kept inside the timeline's own width; null, gone.
+    var tipEl = null, tipCv = null, tipSay = null, tipN = null, tipOff = 0;
+    function tip(n, ms) {
+      clearTimeout(tipOff);
+      if (n == null) { if (tipEl) tipEl.classList.remove('on'); tipN = null; return; }
+      if (!tipEl) {
+        tipEl = document.createElement('span'); tipEl.className = 'mt-tl-held'; tipEl.setAttribute('aria-hidden', 'true');
+        tipCv = document.createElement('canvas'); tipSay = document.createElement('b');
+        tipEl.appendChild(tipCv); tipEl.appendChild(tipSay); stage.appendChild(tipEl);
+      }
+      if (n !== tipN) {
+        var a = h.line.art(n);
+        tipCv.width = a.width; tipCv.height = a.height; tipCv.style.width = a.width / 2 + 'px'; tipCv.style.height = a.height / 2 + 'px';
+        tipCv.getContext('2d').drawImage(a, 0, 0);
+        tipN = n;
+      }
+      laneNow();
+      var m = laneGoal && laneGoal.marks.filter(function (q) { return q[4] === n; })[0];
+      if (!m || !view) return;
+      tipSay.textContent = m[0].toFixed(2) + 's';
+      var half = tipCv.width / 4 + 6, at = X(trim().start + m[0]);
+      tipEl.style.left = Math.max(half, Math.min(width() - half, at)).toFixed(1) + 'px';
+      tipEl.classList.add('on');
+      if (ms) tipOff = setTimeout(function () { tip(null); }, ms);
     }
     // PINCH TO ZOOM (above): the second finger down on the timeline. The
     // one already down stops where it is; then sideways is Magnify's rungs,
@@ -995,12 +1126,14 @@
       draw: function () { syncMag(); syncTall(); draw(); },
       // A new song: the view starts where it belongs, not where the last was,
       // at 1x on its start.
-      reset: function () { lane = null; view = null; mag = 1; focus = 'start'; beat = null; syncMag(); draw(); },
+      reset: function () { lane = laneGoal = null; view = null; mag = 1; focus = 'start'; beat = null; syncMag(); draw(); },
       // An end moved anywhere else (- and +, a typed time, the Restart view):
       // magnified, the view goes to it.
       focus: function (which) { if ((which === 'start' || which === 'end') && which !== focus) { focus = which; draw(); } },
       playhead: playhead,
       pulse: pulse,
+      // A line moved from the drawer's own row: its picture, for a moment.
+      showLine: function (n) { if (h.line && h.line.on()) tip(n, 1400); },
       x: function (t) { return view ? X(t) : null; },
       view: function () { return view ? { v0: view.v0, span: view.span } : null; },
       held: function () { return held ? held.kind : null; },
