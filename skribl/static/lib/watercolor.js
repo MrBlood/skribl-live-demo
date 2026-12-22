@@ -971,13 +971,14 @@
     room = Math.max(24, Math.min(RUN_MOST, Math.floor(3 * RUN_BYTES / Math.max(1, many) / (Math.ceil(o.w / CELL) * Math.ceil(o.h / CELL) * 4))));
   }
   /* The points due at each of a page's steps, as every player counts them
-   * (lib/holdtiming.js dueCount); null for a page that does not draw itself. */
+   * (lib/holdtiming.js dueCount), from its first, which is there on the page's
+   * first frame; null for a page that does not draw itself. */
   function dueOf(st) {
-    var H = global.SkriblHold, f = { strokes: st, draw: true }, i, d, n = 0, out = [], most;
+    var H = global.SkriblHold, f = { strokes: st, draw: true }, i, d, n = 1, out = [1], most;
     if (!H || !H.dueCount || !selves || !selves.get(st)) return null;
     most = Math.min(room, Math.ceil(H.pageMs(f) / RUN_MS));
     for (i = 1; i <= most; i++) if ((d = H.dueCount(f, i / most)) > n) out.push(n = d);
-    return out.length ? out : null;
+    return out;
   }
   /* A page's water worked right through and dried on `wc`: a function that
    * goes on until `until` and answers whether it is done, handing `out` each

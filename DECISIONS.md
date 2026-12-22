@@ -71906,3 +71906,31 @@ LEARNED, FOR THE NEXT SESSION:
   green everywhere and held three pages' worth of steps for one; no suite asked.
 - A DRAWING'S BLOCKS ARE ALREADY IN THE MUSIC DRAWER (lib/musictimeline.js, the
   lane): the fit needs no new picture, only their places.
+
+## After v331 -- A glide is read by the frame's own time (main red after #1458, one row; Dec 22, 1 AM)
+
+MAIN'S RUN AFTER #1458 (50993337790): 21 jobs of 22 green, and one row red in the
+other, on PostgreSQL's fourth part: Flip's music drawer, "closing a door from the
+drawer's end, its tile glides rather than leaps", 152px "in a 13ms frame" against
+139. Green in the same run on SQLite, in #1458's own run on both, and alone here,
+247 of 247.
+
+NOT THE DRAWER: THE RULER. The glide is the browser's own smooth scroll, and the
+browser moves it by each frame's own time. The check read `performance.now()` when
+its turn in the frame came. A turn held up behind other work reads that clock late,
+and the next one soon after: two frames' ordinary travel looks like one leap. Made
+here on a bare page by holding up one turn: 152px "in 1 ms" by the clock, 33 ms by
+the frame's own time, an ordinary 76 a frame. It was seen before and worked round
+twice without its cause (after #759, the travel divided by the frames it took; after
+#825, "218px of 353 in a 15ms frame, no write").
+
+MENDED: the time beside each reading is `document.timeline.currentTime`, the
+frame's own, in the four suites that judge a step by the time it took and read the
+clock: verify_sheetswipe, verify_drawerreveal, verify_musicdoors, verify_text.
+verify_pages and verify_drawerside read the frame's already (what
+requestAnimationFrame hands over). Nothing in the app changed.
+
+THE HABIT, with #759's: a step is judged against the time it took, and that time is
+the FRAME'S. `performance.now()` inside a frame says when the check ran.
+
+@@RED@@
