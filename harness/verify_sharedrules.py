@@ -511,9 +511,9 @@ with sync_playwright() as p:
         'a NaN': [[b0, Object.assign({}, b1, { x: NaN })], [2]],
         'a number written as a string': [[b0, Object.assign({}, b1, { y: '6' })], [2]],
         'groups that do not add up': [[b0, b1], [3]],
-        'paint on a line that is not water\'s': [[Object.assign({ wc: { do: 'wet' } }, b0), b1], [2]],
+        'paint on a line of ink': [[Object.assign({ wc: { do: 'wet' } }, b0), b1], [2]],
         'a water line with no paint': [[Object.assign({ pen: 'water' }, b0), b1], [2]],
-        'paint past a line\'s first point': [[Object.assign({ pen: 'water', wc: { do: 'wet' } }, b0), Object.assign({ wc: { do: 'wet' } }, b1)], [2]],
+        'paint past the first point of a line': [[Object.assign({ pen: 'water', wc: { do: 'wet' } }, b0), Object.assign({ wc: { do: 'wet' } }, b1)], [2]],
         'erase on half a stroke': [[Object.assign({}, b0, { erase: true }), b1], [2]] };
       const refused = {}; for (const k in refuse) refused[k] = P.pack(refuse[k][0], refuse[k][1]) === null;
       const good = P.pack([b0, b1], [2]), wetOne = P.pack([Object.assign({ pen: 'water', wc: { do: 'wet' } }, b0), b1], [2]);
