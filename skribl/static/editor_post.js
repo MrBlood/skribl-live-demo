@@ -143,8 +143,9 @@
     speedSeg.querySelectorAll('button').forEach(b => b.classList.toggle('on',
       b === speedPick ? rate != null : b.dataset.speed === String(cur)));
     if (speedChips) speedChips.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.rate === rate)));
-    // One that follows its music is in time with it at both of those (fromPost).
-    const says = (cur === 'auto' || cur === 'drawn') && padFollowOn() ? 'In time with its music.' : SPEED_HINTS[cur];
+    // One that follows its music is in time with it at both of those (fromPost);
+    // one that rests under a whole song starts as drawn, however long it took.
+    const says = cur !== 'auto' && cur !== 'drawn' ? SPEED_HINTS[cur] : padFollowOn() ? 'In time with its music.' : padSongMs() ? 'As you drew it, while the whole song plays.' : SPEED_HINTS[cur];
     speedHint.textContent = (says || 'At ' + SkriblReplayLine.label(rate) + '.') + ' Anyone watching can change it.';
   }
   // EACH CHANGE THE ROW MAKES TO THE SHEET'S HEIGHT GLIDES (the owner, Dec 9:
