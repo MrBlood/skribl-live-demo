@@ -71635,3 +71635,53 @@ themselves? How you appear is part of saying who you are.
 
 NOT TESTED HERE: Safari on an iPhone. THE TELL: your page, the pen on your face:
 Draws in is under it.
+
+## After v331 -- A painted page that draws itself keeps up (X3's second open part, FUTURE.md 6ax; Dec 21, night)
+
+THE QUESTION, left for a mock that morning: does a Flip's page that draws itself
+wait for its paint, as the Pad's brush does (the owner's "Yes to cal's picks")?
+A Flip's pages per second are its animation, and a song can keep its clock.
+
+MEASURED FIRST. A page that draws itself is shown in eight seconds at the most,
+however long it was drawn (`lib/holdtiming.js` DRAW_MAX), and its water was worked
+through as it played, a frame's 8 ms at a time. On this box, a 30-second painting
+on soaked paper (one of the three mocked for How it works): its paint two and a
+half seconds behind the brush as a rule, 6.8 at the worst, and not all there
+twenty seconds after the page had turned. A lighter one, a bird on dry paper: half
+a second as a rule, 2.8 at the worst.
+
+SO NOTHING WAITS, AND THERE WAS NOTHING TO PICK. Every page's water is worked right
+through before a Flip plays already, for its picture at rest (`ahead`, that
+morning). Of a page that draws itself, the steps it passes are kept on the way:
+one for each thirtieth of a second it is on, what changed since the last, in the
+water's own cells; then its drying, at the pace the Pad's replay dries. The page
+lays them up to the point its brush has reached. Its pace, its beat and its song
+are as they were, and the paint is where the brush is.
+
+AS BUILT (`lib/watercolor.js`): one routine works a page through and keeps its
+steps (`walk`), wherever that is done: on the helper, on the page's own thread
+where there is none, for a page at rest, and in Flip while you draw. So no page is
+worked twice, and nobody waits for steps alone: a page with its picture and not
+its steps (Draw on chosen afterwards) gets them behind the Flip as it plays.
+- WHAT IT COSTS: a frame of such a page 0.1 to 0.3 ms, where it was 10 to 13; the
+  work ahead about a tenth more on the heaviest page (11.7 s to 12.9 here, a mean
+  of four turns each); 4 to 10 MB a page, 96 at the most for all, the oldest let go.
+
+FOUND ON THE WAY:
+- MY OWN, by checking that what was compared had paint in it: the steps took the
+  changed cells before the picture at rest could, and a page worked out on its own
+  thread rested blank. "No value apart" between two empty pictures is no check.
+- OLDER: a page drawn on while the helper worked was given the old one's picture
+  under the new one's name. Each is told by what it was when it was sent now.
+
+PAD: nothing; it has no pages. FLIP, the link page, the feed's player: all three,
+one module. A file (the GIF, the videos) is exact, as it was.
+
+THE CHECK: `verify_waterahead`, its new part `self` (ten rows): the paint at six
+points of a wet painting against the water a file works out there, no value apart,
+going on and coming back, on the helper and with no Worker; its drying; its rest;
+a page changed meanwhile; nobody kept waiting; a posted one's link page, every
+frame. @@SELFRED@@
+
+NOT TESTED HERE: a real iPhone. THE TELL: in Flip, a page painted on Wet paper
+with Draw on; play it: the paint is right behind the brush.
