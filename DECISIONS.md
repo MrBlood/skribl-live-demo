@@ -72703,3 +72703,48 @@ THE CHECK (verify_socialcomments 57): the gaps, the size and the whole drawing a
 wide, three shapes, light and dark; the panel's place, ground and foot; the drawing after a scroll; a
 heart whose answer never comes; full screen; the dots; the pages with nothing to show; a phone and a
 tablet.
+
+## The video, mocked (FUTURE.md 6bf, 4 and 5; Dec 22, about 2:27 PM; waiting on the owner)
+
+THE OWNER, Dec 21: "So people can do videos with it? Expand size of finish product to be full size song
+and art (and other media undefined) for a video production." The last part of 6bf, and next on the list
+the session opened with (docs/NEXT-SESSION.md), once a whole song was built.
+
+THE MOCK, with sound: https://claude.ai/artifact/5uTWCWr1GGUtokKqaz5hFs. The new screen itself, working:
+the night drawing and How it works' cat under the whole song, four shapes the frame glides between while
+it plays, the drawing sized and dragged, a name typed and written in the owner's own lettering. Under it
+a real file made at full size by the same rules (1080 by 1920, 1:41, 3.4 MB; sent in the chat too); what
+a video is today; one moment out of two real videos, soft and sharp; and the screen on Blooby's real Pad,
+phone and desk, light and dark, "now" beside it.
+
+WHAT A VIDEO IS TODAY, measured: the drawing's own size times the screen's dots (skribl/static/app.js
+`drawingPixelSize`), so the same drawing is 816 by 612 from a computer at 100%, 1020 by 765 at 125%, and
+2448 by 1836 from an iPhone, nearly three times the dots of a 1080 one. Always the drawing's own shape.
+And it starts being made at the tap, so it is first seen when it is done.
+
+FOUR PICKS, WAITING, each with its default ("all yes" is a whole answer):
+1. FOUR SHAPES: As drawn, Tall (9:16), Wide (16:9), Square. The drawing's own paper carries on round it,
+   never bars; Size (100 to 300%) and a drag place it in the frame, a pinch the same.
+2. 1080 THE SHORT WAY, EVERY TIME, from any phone or computer: drawn again at that size, never stretched.
+3. SEE IT FIRST: Video opens "Your video" one page deeper in the Export sheet, playing with its song;
+   then Make the video. Changed in nothing it is two taps for one.
+4. ITS NAME AT THE START, off until turned on: the song's name and the artist's, in their own hand (the
+   Text tool's), low on the left for the first four bars, as music videos have always done it. Both are
+   boxes to type in.
+Asked of each: powerful (a finished piece), playful (it writes itself), simple (one page, nothing to
+learn), kind (no waiting to find it the wrong shape); and yes, it helps somebody be themselves: their
+song, their hand, their name on it.
+
+WHAT THE MOCK TAUGHT:
+- IN TALL, THE APPS' OWN BUTTONS COVER THE FOOT. So the name and the credit sit right under the drawing
+  there, not at the bottom of the frame, and the drawing need not shrink for the credit.
+- A LINE THAT RUNS OFF THE DRAWING'S EDGE would stop in mid paper in a wider frame; the drawing is cut
+  at its own edge in the mock. To look at with real drawings when it is built.
+- A NAME AT THE HAND'S OWN PACE takes a minute to write; two bars of the song is right.
+- WebCodecs' level 4.0, which the MP4 asks for, is exactly 1080 lines: the iPhone's size today asks twice
+  that of it.
+NOT TESTED: a real iPhone, Safari; how long a phone takes over it, and how big its file is.
+
+FOR LATER, said at its foot: MORE THAN ONE DRAWING under one song, one for the verse and one for the
+chorus, changing on the beat; then a photo or a clip between them. It needs these four first.
+FLIP: the same page, its pages turning in the frame; one module.
