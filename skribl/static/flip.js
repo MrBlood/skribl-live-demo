@@ -449,6 +449,20 @@ let exFrom = 1, exTo = 0;        // exTo 0 means "through the last page"
 // read 5.2s. The default stays 2: a 1.5s clip posted to a feed reads as broken
 // because video players do not loop the way GIFs do.
 let exLoops = 2;
+/* UNDER A WHOLE SONG (lib/looptrim.js long()) the video is the song's length:
+   its pages go round until the song is over, as a post's do, and the round it
+   ends in is finished. Loops says Song then, there only while there is one, and
+   lit until a number is picked. */
+let exSong = true;
+function exSongSeconds(){
+  const PA=window.SkriblPostedAudio, song=_loopNow();
+  return musicData && musicEnabled && frames.length>1 && PA && PA.isLong(song)
+    ? window.SkriblMusicDrawer.heard({ start:trimStart, end:trimEnd }, loopCrossfadeMs) : 0;
+}
+function exTurns(){
+  const song=exSong ? exSongSeconds() : 0;
+  return song ? Math.max(1, Math.ceil(song/Math.max(0.05, exLoopSeconds())-0.01)) : exLoops;
+}
 function exRange(){
   const n = frames.length;
   let a = Math.max(1, Math.min(parseInt(exFrom,10) || 1, n));
@@ -470,6 +484,7 @@ function exLoopSeconds(){
   return ms/1000;
 }
 function exLoopsLine(tot){
+  if(exSong && exSongSeconds()>0){ const s=Math.round(tot); return 'As long as its song \u00b7 '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
   const l=_validLoop(), r=exRange(), whole=(r.from===1 && r.to===frames.length);
   return tot.toFixed(1)+'s of video \u00b7 '
     + (l && l.forever && whole ? 'the Forever loop runs about '+Math.round(FOREVER_EXPORT_MS/1000)+' s a pass'
@@ -522,7 +537,7 @@ let _musicStoreP = null;
    was to move the declaration, not to add a guard that does not guard. */
 let pendingMusicMeta = null, pendingPhotoMeta = null;
 let musicEnabled = true, trimStart = 0, trimEnd = null, audioDuration = 0;   // trim/loop
-const MAX_LOOP_SECONDS = 20;   // hard cap on loop length; enforced at load AND on every drag
+const NEW_LOOP_SECONDS = 20;   // how long a song's loop is before anybody has chosen (lib/looptrim.js LOOP_SECONDS); the most it may be is the drawer's (updateTrimUI)
 let audioCtx = null, currentAudioBuffer = null, loopCrossfadeMs = 0;         // decoded buffer for the waveform
 // The song's tapped tempo, { bpm, phase } or null (Tap the beat,
 // lib/musicdrawer.js): saved with the song in the drafts, never posted.
@@ -7041,11 +7056,14 @@ function decodeForWaveform(){
     window._skriblDecodePending = ((bytes && typeof bytes.arrayBuffer==='function') ? bytes.arrayBuffer() : mediaToArrayBuffer(musicData))
       .then(ab => audioCtx.decodeAudioData(ab)).then(buf=>{
       if(_seq !== musicSelectionSeq) return;      // superseded while decoding
-      currentAudioBuffer=buf; audioDuration=buf.duration;
+      // A whole song kept small, posted and opened again: the song alone (lib/postedaudio.js).
+      const PA=window.SkriblPostedAudio;
+      currentAudioBuffer=PA ? PA.opened(buf, { data:musicData, trimStart:trimStart, trimEnd:trimEnd, crossfadeMs:loopCrossfadeMs }) : buf;
+      audioDuration=currentAudioBuffer.duration;
       // Default the loop to the FIRST 20s, not the whole file (matches the Pad's
       // loadedmetadata handler and the cap every drag handler enforces). Setting
       // audioDuration here was what made updateTrimUI's 20s default unreachable.
-      if(trimEnd==null || trimEnd>audioDuration) trimEnd=Math.min(audioDuration, trimStart+MAX_LOOP_SECONDS);
+      if(trimEnd==null || trimEnd>audioDuration) trimEnd=Math.min(audioDuration, trimStart+NEW_LOOP_SECONDS);
       // A song just chosen starts on Skribl's pick (lib/musicdrawer.js); a
       // re-added one keeps the loop its autosave had, below.
       const fresh=musicFresh && !pendingMusicMeta; musicFresh=false;
@@ -7072,7 +7090,7 @@ function ensureAudio(){
   if(musicData && !audioEl){
     audioEl=new Audio(musicSrc()); audioEl.loop=false;
     audioEl.addEventListener('loadedmetadata',()=>{ if(!audioDuration && isFinite(audioEl.duration)) audioDuration=audioEl.duration;
-      if(trimEnd==null || trimEnd>audioDuration) trimEnd=Math.min(audioDuration, trimStart+MAX_LOOP_SECONDS); updateTrimUI(); syncMusicUI(); });
+      if(trimEnd==null || trimEnd>audioDuration) trimEnd=Math.min(audioDuration, trimStart+NEW_LOOP_SECONDS); updateTrimUI(); syncMusicUI(); });
     audioEl.addEventListener('timeupdate',()=>{ const end=trimEnd!=null?trimEnd:audioDuration;
       if(end && audioEl.currentTime >= end-0.02){ audioEl.currentTime=trimStart; } });
   }
@@ -7121,15 +7139,16 @@ musicInput.addEventListener('change',async e=>{ const file=e.target.files&&e.tar
    never clicks or drifts. With a crossfade set, the loop's tail is equal-power
    folded over its head so the wrap is two originally-adjacent samples (smooth). */
 function buildLoopChannels(buffer, startFrame, frames, xfadeFrames) { return window.SkriblAudioLoop.buildLoopChannels(buffer, startFrame, frames, xfadeFrames); }
-function buildLoopAudioBuffer() { return window.SkriblAudioLoop.buildLoopAudioBuffer({ currentAudioBuffer: currentAudioBuffer, audioCtx: audioCtx, trimStart: trimStart, trimEnd: trimEnd, loopCrossfadeMs: loopCrossfadeMs, cut: loopCutOnSilence }); }
+const _loopNow = () => ({ currentAudioBuffer: currentAudioBuffer, audioCtx: audioCtx, trimStart: trimStart, trimEnd: trimEnd, loopCrossfadeMs: loopCrossfadeMs, cut: loopCutOnSilence, file: musicData });
+function buildLoopAudioBuffer() { return window.SkriblAudioLoop.buildLoopAudioBuffer(_loopNow()); }
 // Crop to the loop for posting (same encoder the Pad uses). Post-only — the
 // draft keeps the full sample so the loop can still be re-trimmed.
-function buildTrimmedLoopWav() { return window.SkriblAudioLoop.buildTrimmedLoopWav({ currentAudioBuffer: currentAudioBuffer, trimStart: trimStart, trimEnd: trimEnd, loopCrossfadeMs: loopCrossfadeMs, cut: loopCutOnSilence }); }
+function buildTrimmedLoopWav() { return window.SkriblAudioLoop.buildTrimmedLoopWav(_loopNow()); }
 // The engine -- unlock, no source before 'running', the generation counter,
 // the hand-off to native <audio> -- is lib/audioloop.js's, shared with Pad and
 // the player (v315). Flip's copy lacked Pad's gesture-captured unlock; Pad's
 // lacked Flip's stand-down after Stop. The header there has the history.
-const _waLoop=window.SkriblAudioLoop.engine({ ctx:()=>audioCtx, build:buildLoopAudioBuffer });
+const _waLoop=window.SkriblAudioLoop.engine({ ctx:()=>audioCtx, build:()=>window.SkriblAudioLoop.loopSource(_loopNow()) });
 function stopWebAudioLoop(){ _waLoop.stop(); }
 function startWebAudioLoop(onFail, offset){
   if(!audioCtx || !currentAudioBuffer) return false;
@@ -7497,6 +7516,16 @@ function download(blob, name){
    real player at /s/<id> — where loop / mute / restart / progress live. The post
    body matches the Pad's frame-format (media on frame 0, one frame per page). ---- */
 let sharing=false;
+/* THE SONG, READY TO POST: decoded (v211, v210 review F2), and a whole one
+   squeezed (lib/postedaudio.js; begun as the sheet opens). Asked before the
+   payload is built. One nothing here can make small, too big as it is, throws
+   with the words for the sheet (`say`). */
+async function songReady(){
+  if(window._skriblDecodePending){ try{ await window._skriblDecodePending; }catch(_){} }
+  const PA=window.SkriblPostedAudio, song=_loopNow();
+  if(!musicData || !musicEnabled || _db || !PA || !PA.isLong(song)) return;
+  if(!(await PA.ready(song)) && !PA.small(musicData)) throw Object.assign(new Error('the song is too big to post'), { say:SkriblPostSheet.failure('song', null, 'animation') });
+}
 function buildSharePayload(){
   // DRAWING BACK: his pages on hers, and her picture and song stay hers: the
   // site lays them under both (social/drawback.py), and refuses an answer
@@ -7511,10 +7540,16 @@ function buildSharePayload(){
   // fails, so a post never breaks here.
   if (music0 && music0.data && !currentAudioBuffer) console.warn('skribl: music not decoded at post time — posting the full sample');
   if (music0 && music0.data && currentAudioBuffer) {
+    const PA = window.SkriblPostedAudio, song = _loopNow();
+    let secs = window.SkriblMusicDrawer.heard({ start: trimStart, end: music0.trimEnd }, loopCrossfadeMs);
     try {
-      const cropped = window.SkriblPostedAudio.buildPostedLoopWav({ currentAudioBuffer: currentAudioBuffer, trimStart: trimStart, trimEnd: trimEnd, loopCrossfadeMs: loopCrossfadeMs, cut: loopCutOnSilence });
-      if (cropped) music0 = { data: cropped.dataUrl, name: music0.name, trimStart: 0, trimEnd: cropped.duration, crossfadeMs: 0 };
+      // (A whole song is squeezed by now, songReady; one that goes as the file it is keeps its stretch.)
+      const cropped = PA.posted(song);
+      if (cropped) { music0 = { data: cropped.dataUrl, name: music0.name, trimStart: 0, trimEnd: cropped.duration, crossfadeMs: 0 }; secs = cropped.duration; }
     } catch (e) { console.warn('skribl: loop crop failed, posting the full sample', e); }
+    // UNDER A WHOLE SONG the pages go round until it is over: how long that is
+    // (lib/holdtiming.js lay() reads the same of a Pad's).
+    if (PA.isLong(song)) music0.follow = { ms: Math.round(secs * 1000) };
   }
   const photo0=(bgImage && !_db) ? { data:bgImage, name:imageName||null, fit:(photoFit==='fill'?'stretch':photoFit), opacity:photoOpacity, blur:photoBlur, offset:{x:photoOffX,y:photoOffY}, zoom:photoZoom } : null;
   // PER-PAGE HOLDS HAVE NEVER TRAVELLED WITH A POST. serializeFlip() writes
@@ -7707,7 +7742,7 @@ async function shareSkribl(){
   if(!FLIP_COMPOSE && window.SkriblPostTarget){
     sharing=true; if(postUI) postUI.setState('sending');
     try{
-      if(window._skriblDecodePending){ try{ await window._skriblDecodePending; }catch(_){} }
+      await songReady();
       const _payload=buildSharePayload();
       delete _payload.visibility; _payload.caption='';
       const _flat=document.createElement('canvas'); _flat.width=CW; _flat.height=CH;
@@ -7715,7 +7750,7 @@ async function shareSkribl(){
       window.SkriblPostTarget.deliver(_payload, _flat.toDataURL('image/png'));
     }catch(err){
       console.error('[skribl] Post failed:', err);
-      showShareFailure('Could not post it. Your animation is still here.');
+      showShareFailure(err && err.say || 'Could not post it. Your animation is still here.');
     }
     sharing=false; return;
   }
@@ -7724,7 +7759,7 @@ async function shareSkribl(){
   if(window.SkriblReedit){
     sharing=true; if(postUI) postUI.setState('sending');
     try{
-      if(window._skriblDecodePending){ try{ await window._skriblDecodePending; }catch(_){} }
+      await songReady();
       const _payload=buildSharePayload();
       delete _payload.visibility;
       const why=await window.SkriblReedit.save(_payload);
@@ -7734,14 +7769,14 @@ async function shareSkribl(){
       setTimeout(window.SkriblReedit.back, 900);
     }catch(err){
       console.error('[skribl] Save failed:', err);
-      showShareFailure('Couldn’t save it. Your animation is still here.');
+      showShareFailure(err && err.say || 'Couldn’t save it. Your animation is still here.');
     }
     sharing=false; return;
   }
   if(FLIP_COMPOSE && window.SkriblCompose){
     sharing=true; if(postUI) postUI.setState('sending');
     try{
-      if(window._skriblDecodePending){ try{ await window._skriblDecodePending; }catch(_){} }
+      await songReady();
       const _payload=buildSharePayload();
       // The host's composer decides, unless it asked the author (?gallery=1):
       // then "Show in the Skribls gallery" ticked sends visibility "public"
@@ -7760,7 +7795,7 @@ async function shareSkribl(){
       }
     }catch(err){
       console.error('[skribl] Add to post failed:', err);
-      showShareFailure('Could not add it to your post. Your animation is still here.');
+      showShareFailure(err && err.say || 'Could not add it to your post. Your animation is still here.');
     }
     sharing=false; return;
   }
@@ -7768,8 +7803,7 @@ async function shareSkribl(){
   try{
     // Feature-detected: compression must never be able to break posting.
     // See the note at the matching call site in editor_post.js.
-    // v211 (v210 review F2): decode is part of post readiness — see Pad's submit().
-    if(window._skriblDecodePending){ try{ await window._skriblDecodePending; }catch(_){} }
+    await songReady();
     const _sent=buildSharePayload();   // and the posted card plays it (lib/postsheet.js)
     const _body=JSON.stringify(_sent);
     // IDEMPOTENCY, AND THE TWO CLIENT CAPABILITIES (SK-AUD-001). Flip never
@@ -7861,6 +7895,7 @@ async function shareSkribl(){
       showShareFailure(SkriblPostSheet.failure('cancelled', null, 'animation'));
       chip('Not posted'); sharing=false; return;
     }
+    if(err && err.say){ showShareFailure(err.say); sharing=false; return; }   // its song (songReady): nothing was sent
     console.error('[skribl] Share failed:', err);
     // Its draft is kept on this device as it is drawn (saveNow), as above.
     showShareFailure(SkriblPostSheet.failure('offline', true, 'animation'));
@@ -7939,7 +7974,7 @@ var postUI = window.SkriblPostSheet ? window.SkriblPostSheet.attach({
   },
   // Opened by its host (a Change under a draw-back, Wrap it again), as Add
   // opened it: nothing plays under it (openShareCompose).
-  onOpen: () => { if(playing) stop(); },
+  onOpen: () => { if(playing) stop(); setTimeout(() => { songReady().catch(() => {}); }, 600); },   // a whole song, squeezed while its title is typed
   // Its words, its wrap and Plays are saved as they are chosen, as the Pad's.
   changed: () => scheduleSave()
 }) : null;
@@ -8053,11 +8088,11 @@ async function exportWebM(){
   let loopBuf=null; if(wantMusic){ try{ loopBuf=buildLoopAudioBuffer(); }catch(_){ loopBuf=null; } }
   // Tick in base-fps units, not pages, so a held page simply occupies more ticks.
   const _units=exportUnits(_r.from-1, _r.to-1);
-  const total=_units.length*exLoops;   // from the export sheet; see exLoops
+  const total=_units.length*exTurns();   // from the export sheet; see exLoops
   const held=total+(ending ? Math.round(CREDIT_HOLD_MS*fps/1000) : 0);
   const endFrames=ending ? Math.round(window.SkriblCredit.MS*fps/1000) : 0;
   let pic=null;
-  R.recordVideo({ canvas:cv, fps, frames:held+endFrames, music:loopBuf,
+  R.recordVideo({ canvas:cv, fps, frames:held+endFrames, music:loopBuf, once:exSongSeconds()>0,
     fade: ending ? { from:held, gain:window.SkriblCredit.gain } : null,
     draw:(k)=>{
       if(k>=total){   // the credit's: the last page held, then the ending
@@ -8165,7 +8200,7 @@ async function exportViaWebCodecsMp4(){
   const hasAudio = !!musicData && musicEnabled && !!currentAudioBuffer;
   let audioBuf=null, useAudio=false;
   if(hasAudio){
-    try{ audioBuf = buildLoopAudioBuffer(); if(audioBuf) useAudio = await aacSupported(audioBuf.sampleRate, audioBuf.numberOfChannels); }
+    try{ audioBuf = window.SkriblMp4.song(_loopNow()) || buildLoopAudioBuffer(); if(audioBuf) useAudio = await aacSupported(audioBuf.sampleRate, audioBuf.numberOfChannels); }
     catch(e){ audioBuf=null; useAudio=false; }
     if(!useAudio) return false;   // don't ship a silent MP4 — the WebM path carries the music (lib/videorecord.js)
   }
@@ -8174,7 +8209,7 @@ async function exportViaWebCodecsMp4(){
     const ending=await creditFor();
     const rec=document.createElement('canvas'); rec.width=w; rec.height=h; const rctx=rec.getContext('2d');
     rctx.setTransform(w/CW, 0, 0, h/CH, 0, 0);   // same reason as the WebM path
-    const loops = frames.length>1 ? exLoops : 1;              // from the export sheet; a single page has nothing to loop
+    const loops = frames.length>1 ? exTurns() : 1;            // from the export sheet; a single page has nothing to loop
     const _units=exportUnits(_r.from-1, _r.to-1);
     const animSec=(_units.length/fps)*loops;
     // THE CREDIT AT THE END: the last page held, then the ending, the music
@@ -8184,7 +8219,7 @@ async function exportViaWebCodecsMp4(){
     const lastF=Math.ceil(animSec*30)-1;
     let pic=null;
     const buffer=await window.SkriblMp4.encode({
-      ready, canvas:rec, durationSec:totalSec, audio: useAudio ? audioBuf : null,
+      ready, canvas:rec, durationSec:totalSec, audio: useAudio ? audioBuf : null, once: useAudio && window.SkriblPostedAudio.isLong(_loopNow()),
       level: ending ? (sec)=>window.SkriblCredit.gain(sec*1000-endAt) : null,
       drawFrame:(f)=>{
         if(ending && f>lastF){
@@ -8307,7 +8342,7 @@ function syncMusicUI(){
   // The file row: name and "Loops under the flip · 0:08". The length only
   // once THIS track has decoded: a payload applied over another one nulls the
   // buffer but leaves the old track's audioDuration until its own decode lands.
-  if(window.SkriblPendingCards) window.SkriblPendingCards.renderRow('music', { name: musicName, dur: currentAudioBuffer ? audioDuration : 0, on: musicEnabled });
+  if(window.SkriblPendingCards) window.SkriblPendingCards.renderRow('music', { name: musicName, dur: currentAudioBuffer ? audioDuration : 0, on: musicEnabled, song: window.SkriblMusicDrawer && window.SkriblMusicDrawer.songOf({ start:trimStart, end:trimEnd, duration:audioDuration }) });
 }
 // updateToolState last: a background image alone is something to post, and every
 // path that adds or removes one ends here (setBgImage, removeBgImage, the
@@ -8349,13 +8384,13 @@ const musicDetail=document.getElementById('musicDetail'), musicToggle=document.g
 const updateSliderFill = setFill;
 
 // The single choke point for the loop: every path (load, draft restore,
-// re-add, drag) lands here, so the <=20s invariant can't be bypassed by any of
-// them. The drawer paints from the clamped loop (lib/musicdrawer.js: the
+// re-add, drag) lands here, so the longest a stretch may be (lib/looptrim.js,
+// a whole song's ten minutes) can't be bypassed by any of them. The drawer paints from the clamped loop (lib/musicdrawer.js: the
 // timeline, the lines and the picks).
 function updateTrimUI(){
   if(!Number.isFinite(audioDuration) || audioDuration<=0) return;
   if(!Number.isFinite(trimStart)) trimStart=0;
-  if(trimEnd==null || !Number.isFinite(trimEnd)) trimEnd=Math.min(audioDuration, trimStart+Math.min(MAX_LOOP_SECONDS,audioDuration));
+  if(trimEnd==null || !Number.isFinite(trimEnd)) trimEnd=Math.min(audioDuration, trimStart+Math.min(NEW_LOOP_SECONDS,audioDuration));
   const minLoop=0.01;
   trimStart=Math.max(0, Math.min(trimStart, Math.max(0,audioDuration-minLoop)));
   trimEnd=Math.max(trimStart+minLoop, Math.min(trimEnd, audioDuration));
@@ -8657,15 +8692,17 @@ function syncExportOptions(){
   // changes — beneath the wrong control, and read as a fragment once it wrapped.
   if(exDimEl){ const d=exDims(); exDimEl.textContent = d.w+' \u00d7 '+d.h; }
   if(exLoopsNote){
-    const one=exLoopSeconds(), tot=one*exLoops;
+    const one=exLoopSeconds(), tot=one*exTurns();
     // State the resulting length, because the header badge shows ONE pass and
     // the file has always contained more than that.
     exLoopsNote.textContent = (frames.length>1)
       ? exLoopsLine(tot)
       : ('Single page \u2014 nothing to loop');
   }
+  const song=exSongSeconds()>0;
   if(exLoopsSeg) exLoopsSeg.querySelectorAll('button').forEach(b=>{
-    b.classList.toggle('on', +b.dataset.loops===exLoops); });
+    if(b.dataset.loops==='song') b.hidden=!song;
+    b.classList.toggle('on', song && exSong ? b.dataset.loops==='song' : +b.dataset.loops===exLoops); });
   if(exNoteEl){
     exNoteEl.textContent = (r.count===n)
       ? ('All '+n+' page'+(n===1?'':'s'))
@@ -8694,7 +8731,7 @@ function refreshExReadouts(){
       : (r.count+' of '+frames.length+' page'+(frames.length===1?'':'s'));
   }
   if(exLoopsNote && frames.length>1){
-    exLoopsNote.textContent=exLoopsLine(exLoopSeconds()*exLoops);
+    exLoopsNote.textContent=exLoopsLine(exLoopSeconds()*exTurns());
   }
 }
 function onExRangeLive(){
@@ -8716,7 +8753,8 @@ if(exLoopsSeg) exLoopsSeg.addEventListener('click', e=>{
   // Clamp rather than trust the attribute: a stray data-loops would otherwise
   // reach the encoders and produce a file of arbitrary length.
   const n=parseInt(b.dataset.loops,10);
-  exLoops = (n>=1 && n<=3) ? n : 2;
+  exSong = b.dataset.loops==='song';
+  if(!exSong) exLoops = (n>=1 && n<=3) ? n : 2;
   [...exLoopsSeg.querySelectorAll('button')].forEach(x=>x.classList.remove('on'));
   b.classList.add('on');
   syncExportOptions();

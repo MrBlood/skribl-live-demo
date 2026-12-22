@@ -1741,7 +1741,8 @@ function buildPlaybackTimeline(own) {
   const R = window.SkriblRecolorPlay, out = R ? R.place(timeline, strokes, strokeGroups, recolors) : timeline;
   if (out !== timeline) out.rc = _rcLive || (_rcLive = R.player({ canvas: canvas, repaint: recolorRepaint,
     unit: () => canvas.width / (getCanvasLogicalSize().width || 1) }));
-  if (!own && musicFollow) SkriblHold.lay(out, window.padFollow ? padFollow(out) : musicFollow);
+  const f = own ? null : window.padFollow ? padFollow(out) : musicFollow;
+  if (f) SkriblHold.lay(out, f);
   return out;
 }
 let _rcLive = null;
@@ -1760,8 +1761,9 @@ function recolorRepaint(pts, comp) {
   if (comp) comp.reseed();
 }
 
-// How long the replay is: as long as its music when it follows it (editor_music.js
-// padFollowMs), or, asked for its `own`, the hand's pace.
+// How long the replay is: as long as its music when it follows it, or lies under
+// a whole song (editor_music.js padFollowMs); or, asked for its `own`, the
+// hand's pace.
 function getPlaybackDuration(own) {
   if (strokes.length < 2) return 0;
   let total = 0;
@@ -1770,7 +1772,7 @@ function getPlaybackDuration(own) {
     if (gap > 0) total += Math.min(gap, pauseAfter(strokes, i));
   }
   if (window.SkriblRecolorPlay) total += SkriblRecolorPlay.extra(strokes, recolors);
-  return (!own && musicFollow && window.padFollowMs?.(total)) || total;
+  return (!own && window.padFollowMs?.(total)) || total;
 }
 
 function updateDrawingTimeLabels() {
@@ -2194,6 +2196,11 @@ function hideScrub() {
   // showing it again zeroes it first.
 }
 
+// Where the glowing dot is with the points before `i` drawn: on the last of
+// them, or nowhere before the first and while the finished drawing rests under
+// its song (lib/holdtiming.js lay).
+function nibOf(tl, i) { return i > 0 && !(tl[i] && tl[i].rest) ? tl[i - 1] : null; }
+
 function editorReplayFrame() {
   if (!playing || playPaused) return;   // paused: resumePlayback() starts the loop again
   // Frozen at the scrub position, and while a far jump races there (its
@@ -2203,7 +2210,7 @@ function editorReplayFrame() {
   // along the drawing's own timeline. The badge and the scrub bar therefore keep
   // reading in the drawing's time, which is what the author is judging.
   let elapsed = (performance.now() - playStart) * replayRate;
-  if (playTimeline.follows) elapsed = padInTime(elapsed);   // by its song's clock (editor_music.js)
+  if (playTimeline.thru) elapsed = padInTime(elapsed);   // by its song's clock (editor_music.js)
   if (playTimeline.water && !(audioEl && musicEnabled)) elapsed = waterHold(playTimeline, elapsed, d => playStart += d);
   if (durationBadge && !durationBadge.hidden) {
     // Written when its second changes, not every frame: each write is a
@@ -2214,7 +2221,7 @@ function editorReplayFrame() {
   setScrubProgress(playTotal ? elapsed / playTotal : 1);
   // The copies a later scrub starts from are taken as playback passes them.
   playIndex = replayStep(playSeek, playTimeline, playIndex, elapsed, playComp);
-  positionEditorNib(playIndex > 0 ? playTimeline[playIndex - 1] : null);
+  positionEditorNib(nibOf(playTimeline, playIndex));
   if (playIndex < playTimeline.length) {
     requestAnimationFrame(editorReplayFrame);
   } else {
@@ -2245,7 +2252,7 @@ function editorSeek(frac) {
   const at = (i, comp) => {
     playIndex = i; playComp = comp;
     playStart = performance.now() - lastTargetMs / replayRate;
-    positionEditorNib(playIndex > 0 ? playTimeline[playIndex - 1] : null);
+    positionEditorNib(nibOf(playTimeline, playIndex));
   };
   seekCanvas(playSeek, playTimeline, lastTargetMs, playIndex, playComp, at, at);
 }
@@ -3020,7 +3027,8 @@ function encodeWavFromChannels(channels, sampleRate) { return window.SkriblAudio
 // WAV data URL + its duration, or null if the decoded buffer isn't usable. When
 // a crossfade is set, the tail is folded over the head so the clip loops
 // seamlessly (the clip is then shorter by the crossfade length).
-function buildTrimmedLoopWav() { return window.SkriblAudioLoop.buildTrimmedLoopWav({ currentAudioBuffer, trimStart, trimEnd, loopCrossfadeMs, cut: loopCutOnSilence }); }
+function buildTrimmedLoopWav() { return window.SkriblAudioLoop.buildTrimmedLoopWav(_loopNow()); }
+const _loopNow = () => ({ currentAudioBuffer, audioCtx, trimStart, trimEnd, loopCrossfadeMs, cut: loopCutOnSilence });
 
 // --- Sample-accurate live loop engine (Web Audio) ---------------------------
 // The live monitors (Preview Loop, editor Play) used timer-wrapped <audio>,
@@ -3029,13 +3037,13 @@ function buildTrimmedLoopWav() { return window.SkriblAudioLoop.buildTrimmedLoopW
 // with loop=true — scheduled in the audio hardware clock, so it's gapless and
 // drift-free forever. Reuses buildLoopChannels for the crossfaded fold, so no
 // WAV round-trip: we build the AudioBuffer directly.
-function buildLoopAudioBuffer() { return window.SkriblAudioLoop.buildLoopAudioBuffer({ currentAudioBuffer: currentAudioBuffer, audioCtx: audioCtx, trimStart: trimStart, trimEnd: trimEnd, loopCrossfadeMs: loopCrossfadeMs, cut: loopCutOnSilence }); }
+function buildLoopAudioBuffer() { return window.SkriblAudioLoop.buildLoopAudioBuffer(_loopNow()); }
 // The engine itself -- unlock in the gesture, no source before 'running', the
 // generation counter, the hand-off to native <audio> -- is lib/audioloop.js's,
 // shared with Flip and the player. Its header says what each copy was missing.
 const _waLoop = window.SkriblAudioLoop.engine({
   ctx: () => audioCtx,
-  build: buildLoopAudioBuffer,
+  build: () => window.SkriblAudioLoop.loopSource(_loopNow()),
   rate: () => previewingLoop ? 1 : musicRate(),   // a preview is the loop as posted
 });
 function stopWebAudioLoop() { _waLoop.stop(); }
@@ -3160,6 +3168,10 @@ function resetMediaForLoad() {
 // A generation token checked at EVERY completion is preferable to a guard per
 // callback: the failure mode is a callback nobody remembered to guard, so the
 // rule has to be uniform enough that omitting it is visible.
+//
+// A WHOLE SONG KEPT SMALL begins a little way into its file
+// (lib/postedaudio.js): an editor cuts the song out of it (opened()), and the
+// player's stretch moves to where it is (`at`, lib/holdtiming.js songAt()).
 let skriblLoadSeq = 0;
 
 function loadSkribl(data, said) {
@@ -3371,15 +3383,17 @@ function loadSkribl(data, said) {
       });
       audioCtx.decodeAudioData(buf.slice(0)).then(audioBuffer => {
         if (loadSeq !== skriblLoadSeq) return;   // THE ONE THAT BIT: see the note above
-        currentAudioBuffer = audioBuffer;
+        const PA = window.SkriblPostedAudio, at = PA ? 0 : SkriblHold.songAt(audioBuffer);
+        currentAudioBuffer = PA ? PA.opened(audioBuffer, data.music) : audioBuffer;
         // BUG A: the decoded buffer is the authoritative duration source. It
         // arrives independently of the <audio> element, so a post whose
         // serialized trimEnd is absent (legacy, or a default-trim post) still
         // gets a usable loop window without waiting on loadedmetadata. After
         // this line the invariant holds: once currentAudioBuffer exists, the
         // loop bounds are valid whether or not media metadata ever loaded.
-        audioDuration = audioBuffer.duration;
+        audioDuration = currentAudioBuffer.duration;
         if (trimEnd == null) trimEnd = Math.min(audioDuration, 20);
+        trimStart += at; trimEnd += at;
         clampTrim();
         // LATE-DECODE START (v202 review amendment, A1). On a phone the decode
         // routinely finishes AFTER the user pressed Play: the drawing was
@@ -3477,6 +3491,11 @@ function showPlayerError(msg, canRetry) {
   }
 }
 
+// UNDER A WHOLE SONG (its `follow`'s ms; lib/holdtiming.js lay()) `songMs` is
+// where the song ends in the replay, 0 when the drawing's end is its end: a Pad
+// drawing's replay is as long, and a Flip's pages go round until the song is
+// over, the round it ends in finished (`flipEndMs`). The song ends where it
+// ends, on its last beat, and not a moment into its start (frame()).
 (async function initPlayer() {
   const mode = (typeof window !== 'undefined' && window.SKRIBL_MODE) || null;
   const hashMatch = (location.hash || '').match(/^#skribl=(.+)$/);
@@ -4034,6 +4053,8 @@ function showPlayerError(msg, canRetry) {
     restoreSeq++; drawFlipFrame(Number.isInteger(w) && w >= 0 && w < flipFrames.length ? w : _hold.posterOf(flipFrames, data.under), 1);
   }
   const totalMs = isFlip ? flipDurMs : (timeline.length ? timeline[timeline.length - 1].playT : 0);
+  const songMs = isFlip ? musicFollow && musicFollow.ms || 0 : timeline.thru ? totalMs : 0;
+  const flipEndMs = flipDurMs * Math.max(1, Math.ceil(songMs / flipDurMs - 0.01));
   // ITS WRAPPING PAPER (Wrap, step 2: skribl/papers.py) over the drawing,
   // as see-through as the artist said, until it plays or is scrubbed.
   // Styled here, not in player.css: above the canvas (z-index 1), its box
@@ -4212,7 +4233,7 @@ function showPlayerError(msg, canRetry) {
   //
   // Out here rather than in the body for the reason playerFitScale's note
   // gives: a counted span includes its prose.
-  function showNibAtIndex(nextIdx) { showNibAt(nextIdx > 0 ? timeline[nextIdx - 1] : null); }
+  function showNibAtIndex(nextIdx) { showNibAt(nibOf(timeline, nextIdx)); }
   function showNibAt(p) {
     if (!p) { nib.hidden = true; return; }
     const g = nibGeom();
@@ -4242,7 +4263,7 @@ function showPlayerError(msg, canRetry) {
   function paLoopBuffer() {
     // Build once and cache — the player's trims/crossfade don't change post-load.
     if (!paBuffer) {
-      try { paBuffer = buildLoopAudioBuffer(); } catch (e) {
+      try { paBuffer = SkriblAudioLoop.loopSource(_loopNow()); } catch (e) {
         // NOT silent any more (v210). This catch swallowed the exception, which
         // made "the builder threw" and "the builder returned null" identical
         // to every caller — and erased the one piece of evidence that would
@@ -4301,10 +4322,10 @@ function showPlayerError(msg, canRetry) {
       if (running) elapsedMs = (drawAt = elapsedBase + segElapsed()) / replayRate * musicRate();
       // paGain is the sound switch: the mute button glides it (below).
       if (!paGain) { paGain = audioCtx.createGain(); paGain.gain.value = muted ? 0 : 1; paGain.connect(audioCtx.destination); }
-      const dur = buf.duration;
+      const dur = buf.to - buf.from;
       const offset = dur > 0 ? (((elapsedMs / 1000) % dur) + dur) % dur : 0;
       const src = audioCtx.createBufferSource();
-      src.buffer = buf; src.loop = true; src.loopStart = 0; src.loopEnd = dur;
+      src.buffer = buf.buffer; src.loop = true; src.loopStart = buf.from; src.loopEnd = buf.to;
       /* THE MUSIC KEEPS UP, AND PITCH-SHIFTS DOING IT -- the same trade the
          preview path makes a thousand lines up, for the same reason: a clip
          running at its own rate under a 2x drawing drifts a whole take out of
@@ -4317,7 +4338,7 @@ function showPlayerError(msg, canRetry) {
       // Handed over from the gift's tune: rising as the tune falls.
       if (musicXf && window.SkriblGiftTune) { SkriblGiftTune.rise(fade, musicXf); musicXf = 0; }
       // A moment ahead and as far into the clip (lib/audioloop.js LEAD).
-      try { src.start(fade.at, dur > 0 ? (offset + SkriblAudioLoop.LEAD * musicRate()) % dur : 0); } catch (e) { fade.disconnect(); return false; }
+      try { src.start(fade.at, buf.from + (dur > 0 ? (offset + SkriblAudioLoop.LEAD * musicRate()) % dur : 0)); } catch (e) { fade.disconnect(); return false; }
       paSource = src; paFade = fade;
       // In step only while the clip keeps the drawing's rate (musicRate).
       if (songClk && musicRate() === replayRate) songClk.began(audioCtx, drawAt, replayRate, fade.at - SkriblAudioLoop.LEAD);
@@ -4340,7 +4361,7 @@ function showPlayerError(msg, canRetry) {
       console.warn('skribl: player web audio unavailable — ' + why + ' — using native audio');
       if (!audioEl) return;
       try {
-        const dur = buf.duration;
+        const dur = buf.to - buf.from;
         const off = dur > 0 ? (((elapsedMs / 1000) % dur) + dur) % dur : 0;
         audioEl.currentTime = trimStart + off;
         audioEl.loop = true;
@@ -4433,7 +4454,7 @@ function showPlayerError(msg, canRetry) {
   if (pTrack && window.SkriblScrub) {
     window.SkriblScrub.attach(pTrack, {
       seek: (f) => seekTo(f),
-      frac: () => (totalMs ? Math.min(1, elapsedBase / totalMs) : 0),
+      frac: () => isFlip ? barAt : totalMs ? Math.min(1, elapsedBase / totalMs) : 0,
     });
   }
 
@@ -4461,7 +4482,7 @@ function showPlayerError(msg, canRetry) {
     if (elapsed < 0) { rafId = requestAnimationFrame(frame); return; }
     if (waitAudio && performance.now() >= musicAt) { waitAudio = false; audioStart(); }
     if (songClk) { const t = songClk.at(elapsed); elapsedBase += t - elapsed; elapsed = t; }
-    if (timeline.follows && paSource && !paSource.over && totalMs - elapsed < 500 * replayRate && musicRate() === replayRate) paSource.over = !SkriblAudioLoop.fadeOut(paSource, paFade, songClk.when(totalMs));   // in time with its music: the song ends as the drawing does, on its last beat
+    if (songMs && !(isFlip && loop) && paSource && !paSource.over && songMs - elapsed < 500 * replayRate && musicRate() === replayRate) paSource.over = !SkriblAudioLoop.fadeOut(paSource, paFade, songClk.when(songMs));
     if (isFlip) {
       const cycT = flipDurMs ? (elapsed % flipDurMs) : 0;
       /* THROUGH displayAt(): no instant of the live clock supplies progress 1
@@ -4475,7 +4496,7 @@ function showPlayerError(msg, canRetry) {
       // The dot is drawFlipFrame's now: shown on a page that draws, hidden on the rest.
       // A FOREVER loop never ends, whatever the player's own loop says: the
       // stretch is meant to keep going for as long as it is on screen.
-      if (!loop && !(flipPlan && flipPlan.forever) && elapsed >= flipDurMs) {
+      if (!loop && !(flipPlan && flipPlan.forever) && elapsed >= flipEndMs) {
         drawFlipFrame(flipPlan ? flipPlan.slots[flipPlan.slots.length - 1] : flipFrames.length - 1, 1);
         onEnded(); return;
       }
@@ -4741,7 +4762,7 @@ function showPlayerError(msg, canRetry) {
   strip = pTrack && SkriblReplayLine.scrub(pTrack, {
     points: () => isFlip ? [] : timeline, total: () => totalMs, map: () => _map,
     sittings: () => isFlip ? null : sittingFracs,
-    frac: () => (totalMs ? Math.min(1, elapsedBase / totalMs) : 0),
+    frac: () => isFlip ? barAt : totalMs ? Math.min(1, elapsedBase / totalMs) : 0,   // a Flip's clock goes on through its rounds
     seek: seekTo,
     // A Play waiting on a race counts as playing; and the end is asked of
     // where the drag left the clock, which a race has not reached yet.
@@ -4769,7 +4790,7 @@ function showPlayerError(msg, canRetry) {
      The audio is restarted at the position the drawing is actually at, which
      is also what picks up the new playbackRate. */
   const _drawn = isFlip ? 0 : SkriblReplayLine.drawnMs(strokes);
-  setReplayRate(isFlip ? 1 : SkriblReplayLine.fromPost(authorSpeed, _drawn, timeline.follows), totalMs);
+  setReplayRate(isFlip ? 1 : SkriblReplayLine.fromPost(authorSpeed, _drawn, timeline.thru), totalMs);
   SkriblReplayLine.attach(document.getElementById('playerLine'), {
     choice: () => replayChoice, playMs: () => totalMs, drawnMs: () => _drawn, madeMs: () => madeOverMs, fit: !isFlip, inTime: () => !!timeline.follows,
     song: () => !!post.hasAudio, songPick: () => songPick,

@@ -516,8 +516,12 @@ with sync_playwright() as sp:
     # two holds folded into one function with the anchor's move passed in,
     # the helper reading the speed as it starts in place of a call for it
     # (+688 B before). 171,552 measured, 6 B under the target line.
+    # And RAISED, in both places together, by a whole song (the owner's "All
+    # yes", Dec 22), +1,470 B: a song played from its own buffer and found
+    # behind its mark, a drawing's rest under it, a Flip's rounds, the song's
+    # end (verify_player_isolation says what each file took). 175,588 measured.
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 174_118,
+          lean_total <= 175_588,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so

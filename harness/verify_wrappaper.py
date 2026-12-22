@@ -548,7 +548,7 @@ with sync_playwright() as p:
                   and bare[".tune-lead-title"] and bare["#musicUploadBtn"]
                   and not any(bare[k] for k in LAYER[2:]) and lead == ["Opening music", "It plays once, as the paper comes off."]
                   and chosen["#previewLoopBtn"] and chosen["#postBtn"] and not any(chosen[k] for k in CHOSEN[2:])
-                  and said == {"meta": "Plays once · 0:08", "hint": "MP3, WAV, M4A or OGG", "hear": "Hear the tune",
+                  and said == {"meta": "Plays once · 0:08", "hint": "A song you made, or one you’re allowed to use", "hear": "Hear the tune",
                                "use": "Use this tune", "lane": 0},
                   {"with A moment": moment, "line": line, "words": line_words, "layer": bare, "lead": lead, "chosen": chosen, "said": said})
 

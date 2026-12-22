@@ -113,7 +113,9 @@
     var panel = $('musicPanel'), work = (panel && panel.dataset.work) || 'drawing';
     // A gift's tune (the Pad's ?tune=1) plays once and has no switch.
     if (panel && panel.hasAttribute('data-once')) return 'Plays once' + (t ? ' · ' + t : '');
-    return (on ? 'Loops under the ' + work : 'Muted') + (t ? ' · ' + t : '');
+    // A whole song, or a long piece of one, is not a loop (lib/musicdrawer.js
+    // isWhole, isSong: `st.song`, "whole" or "piece").
+    return (!on ? 'Muted' : st.song === 'whole' ? 'The whole song' : st.song ? 'Plays under the ' + work : 'Loops under the ' + work) + (t ? ' · ' + t : '');
   }
 
   function renderRow(kind, st) {

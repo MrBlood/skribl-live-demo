@@ -1260,7 +1260,16 @@ with sync_playwright() as sp:
     #   (lib/musicfit.js). Spent first: the Pad's names asked for off the
     #   window, its settings read without a guard the page makes needless
     #   (+2,600 B before). 174,118 measured.
-    BYTES_RATCHET, BYTES_TARGET = 174_118, 153_800
+    # RAISED (a whole song, the owner's "All yes", Dec 22), with verify_jsstrip's
+    #   line, +1,470 B: a song played from its own buffer, and a stretch of it
+    #   (lib/audioloop.js loopSource, +364), found to the sample behind its mark
+    #   (lib/holdtiming.js songAt, and lay()'s rest under it, +575), the longest
+    #   stretch lifted (lib/looptrim.js, +165), and on the link page a Flip's
+    #   pages going round until the song is over, the song's own end and no dot
+    #   on a finished drawing (app.js, +373). Spent first: the three bakes' one
+    #   state said once, and an engine's second way in taken out (+1,560 B
+    #   before). 175,588 measured.
+    BYTES_RATCHET, BYTES_TARGET = 175_588, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:

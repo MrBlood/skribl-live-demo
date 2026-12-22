@@ -1658,12 +1658,12 @@ with sync_playwright() as p:
         return { add: true, painted: !!at && add.contains(at), title: add.querySelector('.dz-title').textContent,
                  hint: add.querySelector('.dz-hint').textContent, showing: off,
                  said: g(k + 'Panel').innerText.split('\\n').map(t => t.trim()).filter(Boolean) }; }"""
-    # Flip's music hint says "every page" where the Pad's says "your drawing":
-    # that was all Flip's old footer ("one track for the whole animation") added.
+    # Music's says whose song it is, once, over the kinds of file (the
+    # whole-song mock, "All yes", Dec 22), the same on both.
     WORDS = {"/skribl-pad": {"photo": ("Add a photo", "JPG, PNG, GIF or WebP · or drop one here"),
-                             "music": ("Add music", "MP3, WAV, M4A or OGG · it loops under your drawing")},
+                             "music": ("Add music", "A song you made, or one you’re allowed to use", "MP3, WAV, M4A or OGG")},
              "/flip": {"photo": ("Add a photo", "JPG, PNG, GIF or WebP · or drop one here"),
-                       "music": ("Add music", "MP3, WAV, M4A or OGG · it loops under every page")}}
+                       "music": ("Add music", "A song you made, or one you’re allowed to use", "MP3, WAV, M4A or OGG")}}
     for _route, _in in (("/skribl-pad", {"photo": "#photoInput", "music": "#musicInput"}),
                         ("/flip", {"photo": "#imageInput", "music": "#musicInput"})):
         _q = b.new_page(viewport={"width": 1280, "height": 900})
@@ -1676,7 +1676,7 @@ with sync_playwright() as p:
             _e = _q.evaluate(EMPTY, _k)
             check(f"{_route}, {_k}: the empty row is one painted add button with its title and hint",
                   _q.evaluate(browsing._PAD_CUR) == _k and _e["add"] and _e["painted"]
-                  and (_e["title"], _e["hint"]) == WORDS[_route][_k], str(_e))
+                  and (_e["title"], _e["hint"]) == WORDS[_route][_k][:2], str(_e))
             check(f"{_route}, {_k}: ...and nothing that needs a file shows until there is one",
                   _e["add"] and not _e["showing"], str(_e))
             # ONE IDEA, SAID ONCE: the empty drawer says its title and its hint

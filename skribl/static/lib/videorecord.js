@@ -6,6 +6,7 @@
  *     frames,          how many frames
  *     draw(k),         paint frame k (0-based) on the canvas
  *     music,           the AudioBuffer to carry, or null for none
+ *     once,            it plays once through, silent after (a whole song)
  *     fade,            {from, gain(ms)}: the music fades from frame `from` to
  *                      the end, gain(ms since then) its level (the credit at
  *                      the end, lib/exportcredit.js); or null, full throughout.
@@ -93,7 +94,7 @@
     return { stream: canvas.captureStream(fps), manual: false, push: function () {} };
   }
 
-  function music(buffer, stream, fade) {
+  function music(buffer, stream, fade, once) {
     if (!buffer) return null;
     var g = null;
     var AC = global.AudioContext || global.webkitAudioContext;
@@ -109,7 +110,7 @@
         try {
           if (ctx.state === 'suspended') ctx.resume();
           src = ctx.createBufferSource();
-          src.buffer = buffer; src.loop = true;
+          src.buffer = buffer; src.loop = !once;
           var into = dest;
           if (fade) {
             // THE MUSIC FADES OUT UNDER THE CREDIT, through a gain the
@@ -218,7 +219,7 @@
   function recordVideo(o) {
     if (typeof MediaRecorder === 'undefined' || !o.canvas.captureStream) { o.fail('start'); return false; }
     var fade = o.fade && o.fade.from < o.frames ? o.fade : null;
-    var cap = capture(o.canvas, o.fps), bed = music(o.music, cap.stream, fade);
+    var cap = capture(o.canvas, o.fps), bed = music(o.music, cap.stream, fade, o.once);
     var mime = (cap.stream.getAudioTracks().length ? SOUND.concat(TYPES) : TYPES)
       .filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0];
     var chunks = [], error = null, rec, iv = null, wait = null, over = false, k = 0;

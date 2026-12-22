@@ -960,6 +960,11 @@
     var choice = 1, picked = false, songPick = null;
     var RL = global.SkriblReplayLine, lineUI = null, scrubUI = null, bar = null, sayEl = null, lent = null;
     var info = null, pagesN = 0, shapeCols = null, drawnMs = null, follows = false, held = false, pendingF = null;
+    /* UNDER A WHOLE SONG (its `follow`'s ms, lib/holdtiming.js lay): how long
+     * the song is, on the replay's clock; 0 when the drawing's end is the
+     * song's. A Pad's replay is as long, so the two end together; a Flip's
+     * pages go round until the song is over (songDone). */
+    var thru = 0;
     var gift = null, giftSrc = null, musicAt = 0, musicXf = 0, musicT = 0;   // the gift's tune (unwrap)
     var clockFn = null;   // replay ms -> the artist's, for the scrubber's bubble
     /* MARKS ON THE LINE, a host's (docs/INTEGRATION.md): its moments on the
@@ -1272,7 +1277,7 @@
       music = (f0.music && f0.music.data) ? f0.music : (payload.music || null);
       if (music && !music.data) music = null;
       mark('is-silent', !music && !giftSrc);
-      drawnMs = clockFn = null; follows = false;
+      drawnMs = clockFn = null; follows = false; thru = 0;
 
       /* The underlay: background colour, then a photo or base snapshot.
        *
@@ -1358,6 +1363,7 @@
         var H = global.SkriblHold;
         flipPlan = (H && H.plan) ? H.plan(frames, flipFps, payload.loop) : null;
         totalMs = flipPlan ? flipPlan.cycle : Math.max(1, (frames.length / flipFps) * 1000);
+        thru = music && music.follow && music.follow.ms || 0;
         /* A Flip has no author's speed (a post swapped in before it may have
          * set one); a viewer's pick stands, unless it was Fit, which a loop
          * has no whole to fit. */
@@ -1386,10 +1392,12 @@
           placed.rc = RCP.player({ canvas: canvas, unit: function () { return pixelRatio; }, repaint: recolorRepaint });
           timeline = placed;
         }
-        /* FOLLOW THE MUSIC: its lines where its song's settings put them. */
+        /* FOLLOW THE MUSIC: its lines where its song's settings put them; or,
+         * under a whole song it does not follow, a rest to the song's end. */
         var song = f0.music || payload.music;
         if (song && song.follow && global.SkriblHold) follows = !!global.SkriblHold.lay(timeline, song.follow).follows;
         totalMs = timeline.length ? timeline[timeline.length - 1].playT : 0;
+        if (timeline.thru) thru = totalMs;
         /* ITS WATER (lib/watercolor.js track), for a drawing that has some:
          * worked through as the replay goes, and dried out at its end; on a
          * helper thread where there is one (helper, X3), from here on: a post
@@ -1400,7 +1408,7 @@
           ? global.SkriblWatercolor.helper(f0.strokes, WO, timeline) || global.SkriblWatercolor.track(f0.strokes, WO) : null;
         /* WHERE A VIEWER STARTS: the author's pick, `playSpeed`. The same
          * rule as lib/replayline.js fromPost() -- 'fit' or 'auto' over a
-         * minute of drawing (one that follows its music aside) lands the whole
+         * minute of drawing (one as long as its song aside) lands the whole
          * replay in about 30 seconds and never slower than as drawn; a listed rate is that rate; anything
          * else, and every post from before it existed, plays as drawn --
          * written out here rather than loaded, to stay off a host's byte
@@ -1411,7 +1419,7 @@
         drawnMs = dm;
         if (RL && timeline.length > 1) clockFn = RL.clockMap(timeline, st);
         /* A speed the viewer picked before the drawing arrived is theirs. */
-        if (!picked) choice = viewerStart(ps === 'fit' || (ps === 'auto' && dm > 60000 && !follows) ? 'fit'
+        if (!picked) choice = viewerStart(ps === 'fit' || (ps === 'auto' && dm > 60000 && !thru) ? 'fit'
           : [0.25, 0.5, 1, 2, 4, 8, 16].indexOf(ps) >= 0 ? ps : 1, !!flipFrames);
         rate = choice === 'fit' ? Math.max(1, totalMs / 30000) : choice;
       }
@@ -1675,8 +1683,8 @@
           if (timeline.water && drawn >= timeline.length && !timeline.water.ended() && !pumping) { pumping = true; global.requestAnimationFrame(pumpWater); }
         }
         if (timeline.rc) timeline.rc.tick(at);
-        setNib(state === 'playing' && drawn > 0 && drawn < timeline.length
-               ? timeline[drawn - 1] : null);
+        setNib(state === 'playing' && drawn > 0 && drawn < timeline.length && !timeline[drawn].rest
+               ? timeline[drawn - 1] : null);   // none while the finished drawing rests under its song
       }
       prog.style.width = (totalMs ? Math.min(1, at / totalMs) * 100 : 0) + '%';
       paintLine();
@@ -2006,7 +2014,7 @@
           .then(function (b) {
             decoding = false;
             buffer = b;
-            if (state === 'playing') startAudio();
+            if (state === 'playing') startAudio(); else if (state === 'idle') shed();
           })
           /* A Skribl whose audio will not decode still plays. Silence is a
            * degradation; a dead box is a bug. */
@@ -2044,12 +2052,25 @@
        * speed it is where it would be had it played from the start at that
        * speed, as the Pad's is. */
       var D = buffer.duration;
+      /* A WHOLE SONG, or a piece of one, is a stretch of its file, and one
+       * kept small begins a little way in (lib/holdtiming.js songAt); a loop
+       * is the whole of its clip. */
+      var ts = music.trimStart || 0, L = music.trimEnd - ts, A = 0;
+      if (L > 0 && D - L > 0.05) {
+        srcNode.loopStart = A = ts + (global.SkriblHold ? global.SkriblHold.songAt(buffer) : 0);
+        srcNode.loopEnd = A + (D = L);
+      }
       var from = lap + elapsed + (state === 'playing' ? segElapsed() : 0);
-      srcNode.start(gainNode.at, D > 0 ? (from / rate * sr / 1000 + LEAD * sr) % D : 0);
+      srcNode.start(gainNode.at, A + (D > 0 ? (from / rate * sr / 1000 + LEAD * sr) % D : 0));
       // The drawing keeps the song's time only while the two share a pace.
       if (songClk && sr === rate) songClk.began(ac, from, rate, gainNode.at - LEAD);
       led = sr === rate;
     }
+
+    /* A WHOLE SONG IS LET GO WHEN ITS POST GOES BACK TO REST: decoded, three
+     * and a half minutes are 80 MB, and a feed of them all held is a phone's
+     * page gone. Played again, it is read again. */
+    function shed() { if (buffer && buffer.duration > 45) buffer = null; }
 
     function stopAudio() {
       if (srcNode) fadeOut(srcNode, gainNode);
@@ -2112,12 +2133,18 @@
      * from it (lib/fullbar.js). */
     function segElapsed() { return (now() - t0) * rate; }
 
+    /* Whether a Flip's song ends in the pass that is ending: with no whole
+     * song, every pass is the last. */
+    function songDone() { return !thru || Math.floor((lap + totalMs * 1.01) / thru) > Math.floor((lap + totalMs * 0.01) / thru); }
+
     function frame() {
       var at = elapsed + segElapsed();
       if (songClk) { var t = songClk.at(lap + at) - lap; elapsed += t - at; at = t; }
-      /* One that follows its music ends as the song comes round: the song
-       * ends there too, on its last beat, and not a moment into its first. */
-      if (follows && led && !looping && !srcNode.over && totalMs - at < 500 * rate) fadeOut(srcNode, gainNode, songClk.when(lap + totalMs)), srcNode.over = 1;
+      /* One that follows its music ends as the song comes round, and a whole
+       * song ends where it ends: on its last beat, and not a moment into its
+       * first. */
+      var end = thru && Math.ceil((lap + at) / thru) * thru;
+      if (end && led && !looping && !srcNode.over && end - lap - at < 500 * rate) fadeOut(srcNode, gainNode, songClk.when(end)), srcNode.over = 1;
       /* THE BRUSH WAITS FOR THE PAINT (lib/watercolor.js hold, X3), unless
        * the drawing's song keeps the clock. */
       if (!led && timeline && timeline.water) { var hw = global.SkriblWatercolor.hold(timeline, at, rate); if (hw < at) { t0 += (at - hw) / rate; at = hw; } }
@@ -2142,7 +2169,7 @@
         /* Neither kind repeats unless asked to, since Nov 15 (the owner:
          * "Start with it off by default"): the replay rests on the finished
          * drawing (a Flip on its last page), and the post's ⟲ repeats it. */
-        if (!looping) {
+        if (!looping && songDone()) {
           render(totalMs, false);
           /* WHEN THE DRAWING STOPS, THE MUSIC STOPS. pause() takes the audio
            * down with the replay — one call, so the two cannot come apart —
@@ -2294,6 +2321,7 @@
       giftOff();
       if (state === 'idle') return;
       pause();
+      shed();
       state = 'idle';
       elapsed = lap = 0;
       el.classList.remove('is-paused');

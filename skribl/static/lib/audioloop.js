@@ -48,6 +48,19 @@
     return out;
   }
 
+  /* WHAT PLAYS: the loop in a buffer of its own, or, for a whole song or a long
+   * piece of one (over twenty seconds, lib/looptrim.js, and nothing to fold), the song's
+   * own buffer and the window in it. A song is held whole in memory once it is
+   * decoded, and a second copy of three and a half minutes is another 74 MB of a
+   * phone's. { buffer, from, to }, in seconds, or null. The posted clip is the
+   * same window (loopChannels), so what plays is what posts. */
+  function loopSource(state) {
+    const w = state.audioCtx && loopWindow(state);
+    if (w && w.frames > 20.01 * w.sr && !w.xfadeFrames) return { buffer: w.buffer, from: w.startFrame / w.sr, to: (w.startFrame + w.frames) / w.sr };
+    const b = buildLoopAudioBuffer(state);
+    return b && { buffer: b, from: 0, to: b.duration };
+  }
+
   /* CUT ON SILENCE (the music drawer's switch, under How it loops). A clean
    * cut clicks where the loop's last sample jumps to its first. With the cut
    * on, both ends move together, by the same number of frames and CUT_MS at
@@ -304,7 +317,8 @@
    * off to native <audio>. start() returning true means "the Web Audio path was
    * taken and will either play or call onFail" -- never "sound".
    *
-   * o: { ctx: () => AudioContext|null, build: () => AudioBuffer|null,
+   * o: { ctx: () => AudioContext|null,
+   *      build: () => { buffer, from, to } (loopSource), or null,
    *      rate: () => number (optional; 1 when absent) }
    *
    * start(onFail, offset): `offset` is seconds into the loop clip to begin
@@ -333,8 +347,9 @@
     function start(onFail, offset) {
       var ctx = o.ctx();
       if (!ctx) return false;
-      var buf = o.build();
-      if (!buf) return false;
+      var win = o.build();
+      if (!win) return false;
+      var span = win.to - win.from;
       // Take the gesture-captured unlock BEFORE stop(), which clears it.
       var pending = pendingUnlock;
       stop();
@@ -343,15 +358,15 @@
         var c = o.ctx();
         if (mine !== gen || !c || c.state !== 'running') return false;
         var src = c.createBufferSource();
-        src.buffer = buf; src.loop = true; src.loopStart = 0; src.loopEnd = buf.duration;
+        src.buffer = win.buffer; src.loop = true; src.loopStart = win.from; src.loopEnd = win.to;
         // A sped-up preview keeps the music in lockstep (it pitch-shifts,
         // which beats a take drifting out of sync). Preview only: the posted
         // clip and the export are untouched.
         try { src.playbackRate.value = o.rate ? o.rate() : 1; } catch (e) {}
         var g = fadeIn(c, src, c.destination);
-        var off = (offset || 0) % buf.duration;
-        try { src.start(g.at, (off + LEAD * src.playbackRate.value) % buf.duration); } catch (e) { g.disconnect(); return false; }
-        source = src; fade = g; from = off; startCtx = g.at - LEAD - off; duration = buf.duration;
+        var off = (offset || 0) % span;
+        try { src.start(g.at, win.from + (off + LEAD * src.playbackRate.value) % span); } catch (e) { g.disconnect(); return false; }
+        source = src; fade = g; from = off; startCtx = g.at - LEAD - off; duration = span;
         return true;
       }
       function fail(why) {
@@ -410,6 +425,7 @@
     engine: engine,
     buildLoopChannels: buildLoopChannels,
     buildLoopAudioBuffer: buildLoopAudioBuffer,
+    loopSource: loopSource,
     audioBufferToWavDataURL: audioBufferToWavDataURL,
     encodeWavFromChannels: encodeWavFromChannels,
     loopChannels: loopChannels,

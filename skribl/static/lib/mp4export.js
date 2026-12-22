@@ -111,7 +111,11 @@
   }
 
   /* o: { ready (from prepare), canvas (w x h, the frame source),
-   *      durationSec, audio (AudioBuffer of ONE loop, or null),
+   *      durationSec, audio (AudioBuffer of ONE loop, or null; or song()'s,
+   *                   a whole song where it is, not copied first),
+   *      once                  the audio plays once through, with silence
+   *                            after it: a whole song, never begun again under
+   *                            a credit or the end of a Flip's last round,
    *      level(sec)            the music's level at sec, 0 to 1, or null for
    *                            full throughout (the credit at the end fades
    *                            it out: lib/exportcredit.js gain),
@@ -138,7 +142,10 @@
       lastTs = c.timestamp;
       try { muxer.addVideoChunk(c, m); } catch (e) { encErr = e; }
     }, error: function (e) { encErr = e; } });
-    vEnc.configure({ codec: rd.avcCodec, width: w, height: h, bitrate: 6000000, framerate: FPS });
+    // The whole file is held in memory until it is done (fastStart, above), so
+    // past a minute and a half it is made a little lighter: a whole song's video
+    // is about 70 MB at the most, and ten minutes about 150.
+    vEnc.configure({ codec: rd.avcCodec, width: w, height: h, bitrate: Math.round(6000000 * Math.max(1 / 3, Math.min(1, 90 / o.durationSec))), framerate: FPS });
     var aEnc = null;
     if (audio) {
       aEnc = new AudioEncoder({ output: function (c, m) { muxer.addAudioChunk(c, aacConfig(m)); }, error: function (e) { encErr = e; } });
@@ -172,7 +179,7 @@
         var sr = audio.sampleRate, ch = audio.numberOfChannels, loopLen = audio.length;
         var chans = [];
         for (var c = 0; c < ch; c++) chans.push(audio.getChannelData(c));
-        var totalSamples = Math.ceil(o.durationSec * sr), blk = 1024, pos = 0;
+        var totalSamples = Math.ceil(o.durationSec * sr), blk = 1024, pos = 0, over = o.once ? loopLen : Infinity;
         var level = typeof o.level === 'function' ? o.level : null;
         while (pos < totalSamples) {
           if (o.aborted()) { close(); return null; }
@@ -180,8 +187,9 @@
           var data = new Float32Array(n * ch);          // f32-planar: [ch0…, ch1…]
           for (var k = 0; k < ch; k++) {
             var src = chans[k], off = k * n;
-            if (level) for (var q = 0; q < n; q++) data[off + q] = src[(pos + q) % loopLen] * level((pos + q) / sr);
-            else for (var j = 0; j < n; j++) data[off + j] = src[(pos + j) % loopLen];
+            var m = Math.max(0, Math.min(n, over - pos));      // (silence past a song's end)
+            if (level) for (var q = 0; q < m; q++) data[off + q] = src[(pos + q) % loopLen] * level((pos + q) / sr);
+            else for (var j = 0; j < m; j++) data[off + j] = src[(pos + j) % loopLen];
           }
           var ad = new AudioData({ format: 'f32-planar', sampleRate: sr, numberOfFrames: n, numberOfChannels: ch,
                                    timestamp: Math.round((pos / sr) * 1000000), data: data });
@@ -201,5 +209,14 @@
     }
   }
 
-  global.SkriblMp4 = { pickAvcCodec: pickAvcCodec, aacSupported: aacSupported, prepare: prepare, encode: encode, aacConfig: aacConfig, FPS: FPS };
+  /* A WHOLE SONG FOR encode(), where it is: what it asks of an AudioBuffer,
+   * read from the song itself (lib/audioloop.js loopChannels). A copy of three
+   * and a half minutes is another 80 MB of a phone's memory, on top of the
+   * video's. Null when there is no such song. */
+  function song(state) {
+    var lc = global.SkriblPostedAudio && global.SkriblPostedAudio.isLong(state) ? global.SkriblAudioLoop.loopChannels(state) : null;
+    return lc && { numberOfChannels: Math.min(2, lc.channels.length), sampleRate: lc.sampleRate, length: lc.frames, getChannelData: function (c) { return lc.channels[c]; } };
+  }
+
+  global.SkriblMp4 = { song: song, pickAvcCodec: pickAvcCodec, aacSupported: aacSupported, prepare: prepare, encode: encode, aacConfig: aacConfig, FPS: FPS };
 })(window);

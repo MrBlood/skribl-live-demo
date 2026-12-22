@@ -266,6 +266,19 @@ the speed. Its song's `follow` (`{"at": [each line's start and end, in ms],
 own payload: hand the song on as it came and every player keeps it. One that
 does not name each of the drawing's lines is ignored, so a drawing you build
 from another's lines plays as it was drawn; leave `follow` out of its song.
+`{"ms": …}` alone is a drawing under a whole song it does not follow: it is
+drawn at its own pace, then rests until the song is over, and its line's `play`
+is as long as the song. On a Flip it is how long its pages go round.
+
+**A whole song** (Dec 22: up to ten minutes, where a loop is twenty seconds at
+the most and a WAV). Its `data` is an MP4 of AAC, or of Opus from a browser that
+makes no AAC, about a megabyte a minute; `trimStart` and `trimEnd` count from
+the song's own beginning, which is a little way into the file. Skribl's players
+find it there (`SkriblHold.songAt(buffer)`, by a mark laid before it that is
+never heard), so a drawing that follows it is in time to the sample whatever a
+browser's decoder put first. A player of your own that decodes `data` should ask
+the same, or it plays the song half a second late. An MP3 or M4A small enough
+may be there as the file it is instead, its stretch said by the same two times.
 
 A stored Pad drawing made across days says so in its line too (Dec 12, the
 Skribl site's Studio): `"sittings"`, how many, and `"over"`, in ms, from its

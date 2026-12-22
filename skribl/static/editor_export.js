@@ -197,12 +197,12 @@
   }
 
   /* Where a file's drawing is done, and how long its last picture holds: `hold`
-   * ms, or, for one that follows its music, what is left of its last beat
-   * (lib/holdtiming.js lay()), so the file ends exactly as its music does and
-   * the two come round together. */
+   * ms, or, for one as long as its music, what is left of the music
+   * (lib/holdtiming.js lay(): its last beat, or the rest of a whole song), so
+   * the file ends exactly as its music does and the two come round together. */
   function fileEnds(timeline, hold) {
     const n = timeline.length, ends = n ? timeline[n - 1].playT || 0 : 0;
-    if (!timeline.follows) return [ends, hold];
+    if (!timeline.thru) return [ends, hold];
     const drawn = n > 1 && timeline[n - 1].rest ? timeline[n - 2].playT : ends;
     return [drawn, Math.max(1, ends - drawn)];
   }
@@ -238,7 +238,9 @@
       showToast('GIF export needs gifenc.min.js', null);
       return;
     }
-    const timeline = buildPlaybackTimeline();
+    // UNDER A WHOLE SONG a GIF keeps the hand's own pace: it has no sound, and
+    // minutes of it would be a file nobody could send.
+    const timeline = buildPlaybackTimeline(wantsMusic() && SkriblPostedAudio.isLong(_loopNow()));
     if (!timeline.length) return;
     const transparent = (gifBgMode === 'transparent');
     // THE CREDIT AT THE END (I28; lib/exportcredit.js), when the sheet's
@@ -462,7 +464,10 @@
     return !!(audioEl && (audioEl._objectUrl || audioEl.src)) &&
            (typeof musicEnabled === 'undefined' ? true : musicEnabled);
   }
-  async function exportLoop() {
+  // (A whole song is not turned into a file and back first: the MP4 reads it
+  // where it is, lib/mp4export.js song(), and the WebM plays the stretch as Play does.)
+  async function exportLoop(song) {
+    if (SkriblPostedAudio.isLong(_loopNow())) return song ? song(_loopNow()) : buildLoopAudioBuffer();
     try {
       const built = (typeof buildTrimmedLoopWav === 'function') ? buildTrimmedLoopWav() : null;
       if (!built || !built.dataUrl) return null;
@@ -489,7 +494,7 @@
     const hasAudio = wantsMusic();
     let audioBuf = null, useAudio = false;
     if (hasAudio) {
-      audioBuf = await exportLoop();
+      audioBuf = await exportLoop(window.SkriblMp4.song);
       try { useAudio = !!audioBuf && await aacSupported(audioBuf.sampleRate, audioBuf.numberOfChannels); }
       catch (e) { useAudio = false; }
       if (!useAudio) return false;
@@ -544,6 +549,7 @@
       const buffer = await window.SkriblMp4.encode({
         ready, canvas: rec, durationSec: (endAt + (ending ? window.SkriblCredit.MS : 0)) / 1000, audio: useAudio ? audioBuf : null,
         level: ending ? (sec) => window.SkriblCredit.gain(sec * 1000 - endAt) : null,
+        once: useAudio && SkriblPostedAudio.isLong(_loopNow()),
         drawFrame: (f, isLast) => {
           const elapsed = f * (1000 / 30);
           if (ending && elapsed > endAt) {
@@ -674,7 +680,7 @@
       progressLabel.textContent = 'Recording…';
       _exportAbort = false;
       window.SkriblVideoRecord.recordVideo({
-        canvas: rec, fps, frames: held + endFrames, music: loop,
+        canvas: rec, fps, frames: held + endFrames, music: loop, once: want && SkriblPostedAudio.isLong(_loopNow()),
         fade: ending ? { from: held, gain: window.SkriblCredit.gain } : null,
         draw: (k) => {
           if (ending && k >= held) {

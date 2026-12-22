@@ -63,15 +63,16 @@ with sync_playwright() as p:
 
     # The drag handlers' invariant must now hold at load too, not just on touch.
     check("matches the invariant every drag handler enforces",
-          pg.evaluate("() => (trimEnd - trimStart) <= MAX_LOOP_SECONDS + 1e-9"))
+          pg.evaluate("() => (trimEnd - trimStart) <= SkriblLoopTrim.MAX_LOOP_SECONDS + 1e-9"))
 
     # An over-cap value forced in from anywhere (stale draft, re-add meta) gets
-    # clamped by the central choke point in updateTrimUI.
-    over = pg.evaluate("""() => { trimStart = 0; trimEnd = 40; updateTrimUI();
-                                  return { s: trimStart, e: trimEnd }; }""")
-    check("an over-cap loop is clamped, wherever it came from",
-          abs((over["e"] - over["s"]) - 20) < 0.01,
-          f"forced 0–40 -> {over['s']:.2f}–{over['e']:.2f}")
+    # clamped by the central choke point in updateTrimUI: ten minutes since a
+    # whole song may play (Dec 22; twenty seconds before it).
+    over = pg.evaluate("""() => { const d = audioDuration; trimStart = 0; trimEnd = 40; updateTrimUI(); const piece = [trimStart, trimEnd];
+                                  audioDuration = 800; trimEnd = 800; updateTrimUI(); const got = { s: trimStart, e: trimEnd, piece }; audioDuration = d; trimEnd = 20; updateTrimUI(); return got; }""")
+    check("an over-cap loop is clamped, wherever it came from; a long piece of a song is not",
+          abs((over["e"] - over["s"]) - 600) < 0.01 and over["piece"] == [0, 40],
+          f"forced 0–800 -> {over['s']:.2f}–{over['e']:.2f}; 0-40 -> {over['piece']}")
 
     # --------------------------------------------------------- (b) post size
     print("\n(b) FLIP — posts the cropped loop, not the whole file")

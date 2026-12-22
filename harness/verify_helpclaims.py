@@ -1047,8 +1047,7 @@ CONTROL_ALIASES = {
     "Pick something with Select": "pick part of your drawing with select",
     "Stamp size, as a percentage": "size scales the stroke widths",
     # the music drawer
-    "Add music MP3, WAV, M4A or OGG · it loops under your drawing": "add a track",
-    "Add music MP3, WAV, M4A or OGG · it loops under every page": "add a track",
+    "Add music A song you made, or one you’re allowed to use MP3, WAV, M4A or OGG": "add a track",
     "Toggle music on or off": "turns the music off without removing it",
     "Remove the track": "removes the track",
     # the loop's own pair, at the end of the one line under the timeline

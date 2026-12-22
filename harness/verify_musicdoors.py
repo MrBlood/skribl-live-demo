@@ -47,7 +47,7 @@ The rows:
 
   THE LENGTHS. Fit counts the smooth restart (what is heard is as long as the
   drawing; Match Drawing Time fell short by the crossfade). Whole song loops
-  all of a short song and a long one's first 20 seconds, and says which. The
+  all of a short song and all of a long one, and says how long. The
   one the loop is wears the one tint, one at a time; where two are the same
   loop (a short song's pick is the whole song), the one pressed, and neither
   moves the loop or offers an Undo. With nothing drawn Fit is off and says
@@ -741,6 +741,10 @@ with sync_playwright() as pw:
             pg.wait_for_timeout(150); row.append(pg.evaluate(H))
             add(pg, LONG)
             pg.evaluate(LONGEST); pg.wait_for_timeout(150); row.append(pg.evaluate(H))
+            # ...and a whole song's (Dec 22): "1:10 · the whole song · plays on after your drawing"
+            for f in ("null", "{ near: 100 }"):
+                pg.evaluate("() => { loopCrossfadeMs = 0; trimStart = 0; trimEnd = audioDuration; if (typeof musicFollow !== 'undefined') musicFollow = " + f + "; updateTrimUI(); }")
+                pg.wait_for_timeout(150); row.append(pg.evaluate(H))
             hs[dev] = (row, pg.evaluate("() => document.getElementById('musicPickText').textContent"))
             c.close()
         check(f"{_n}: the one line's height never changes as it says other things: two rows on a phone, 320 to 402px, and"
@@ -799,10 +803,10 @@ with sync_playwright() as pw:
         set_door(pg, "length")
         pg.click("#musicWholeBtn"); pg.wait_for_timeout(200)
         t3 = pg.evaluate(TRIM)
-        check(f"{_n}: Whole song loops all of a short song, and a long one's first 20 seconds, and says which",
+        check(f"{_n}: Whole song takes all of a short song and all of a long one, and says how long",
               t2["s"] == 0 and abs(t2["e"] - 6) < 0.01 and said2["whole"] == "true" and said2["fit"] == "false"
               and (said2["wholeName"], said2["wholeSub"]) == ("Whole song", "6s")
-              and (said3["wholeName"], said3["wholeSub"]) == ("Longest loop", "the first 20s") and t3["s"] == 0 and abs(t3["e"] - 20) < 0.001,
+              and (said3["wholeName"], said3["wholeSub"]) == ("Whole song", "30s") and t3["s"] == 0 and abs(t3["e"] - 30) < 0.001 and t3["xf"] == 0,
               f"short: {t2['s']:.2f}-{t2['e']:.2f} {said2['wholeName']!r} {said2['wholeSub']!r}; long: {said3['wholeName']!r} {said3['wholeSub']!r}, {t3['s']:.2f}-{t3['e']:.2f}")
         c.close()
 

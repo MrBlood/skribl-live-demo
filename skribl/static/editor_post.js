@@ -47,6 +47,9 @@
     onOpen: () => {
       pendingLocalId = null; openChips(false); renderSpeed();
       baseDecoded().then((late) => { if (late && ui.isOpen()) ui.repaint(); });   // (baseDecoded, below)
+      // A whole song is squeezed while its title is typed, once the sheet is
+      // up (lib/postedaudio.js ready): Post then sends it at once.
+      setTimeout(() => { if (audioEl && musicEnabled && !window.SKRIBL_TUNE) SkriblPostedAudio.ready(postedSong()); }, 600);
     },
     // WHERE A VIEWER STARTS, as the speed row's pill says it (renderSpeed),
     // for a host's line under a draw-back (the owner's 2A, lib/postsheet.js
@@ -535,6 +538,12 @@
     return PC.build(buildPreviewCanvas());
   }
 
+  // The song as a post would carry it: its stretch, its restart, its own file.
+  let songTooBig = false;
+  function postedSong() {
+    return { currentAudioBuffer, trimStart, trimEnd, loopCrossfadeMs, cut: loopCutOnSilence, file: audioEl && audioEl._draftData };
+  }
+
   /* EVERYTHING A PAYLOAD NEEDS BEFORE IT LEAVES THE BROWSER, in one place.
    *
    * Split out of submit() so COMPOSE MODE can reuse it exactly. A skribl the
@@ -648,24 +657,33 @@
       console.warn('skribl: music not decoded at post time — posting the full sample');
     }
     if (media.music && media.music.data && currentAudioBuffer) {
+      const PA = window.SkriblPostedAudio, song = postedSong();
+      let cropped = null;
       try {
-        const cropped = window.SkriblPostedAudio.buildPostedLoopWav({ currentAudioBuffer, trimStart, trimEnd, loopCrossfadeMs, cut: loopCutOnSilence });
-        if (cropped) {
-          // A drawing that follows its music says where its lines go, and its
-          // beat and its own marks as they fall in the clip, so an edit fits it
-          // to the same ones.
-          const kept = padFollowKept().follow, f = kept && !kept.off ? { follow: SkriblMusicFit.moved(kept, -trimStart, cropped.duration) } : {};
-          if (f.follow && musicTempo) f.tempo = Object.assign({}, musicTempo, { phase: musicTempo.phase - trimStart });
-          // The clip IS the loop now, so trims collapse to 0..len and the
-          // crossfade is already folded into the samples.
-          media.setMusic({ data: cropped.dataUrl, name: media.music.name,
-                           trimStart: 0, trimEnd: cropped.duration, crossfadeMs: 0, ...f });
-        }
+        // A whole song is squeezed first (lib/postedaudio.js; begun as the
+        // sheet opened, so it is most often there already).
+        await PA.ready(song);
+        cropped = PA.posted(song);
       } catch (e) {
         // Keep the full-sample media rather than failing the post, but say so:
         // a silent fallback here is how the size regression would hide again.
         console.warn('skribl: loop crop failed, posting the full sample', e);
       }
+      // Nothing here can make this one small, and it is too big as it is: submit() says so.
+      if (!cropped && PA.isLong(song) && !PA.small(media.music.data)) { songTooBig = true; return null; }
+      // The clip IS the loop now, so trims collapse to 0..len and the crossfade
+      // is already folded into the samples. (Not made: the song as it is, with
+      // its stretch said beside it.)
+      const music = cropped ? { data: cropped.dataUrl, name: media.music.name, trimStart: 0, trimEnd: cropped.duration, crossfadeMs: 0 }
+        : Object.assign({}, media.music);
+      // A drawing that follows its music says where its lines go, and its
+      // beat and its own marks as they fall in the clip, so an edit fits it
+      // to the same ones; one under a whole song it does not follow, how long
+      // the song is.
+      const by = cropped ? trimStart : 0, follow = padFollowPosted(by, cropped ? cropped.duration : audioDuration);
+      if (follow) music.follow = follow; else delete music.follow;
+      if (cropped && follow && follow.at && musicTempo) music.tempo = Object.assign({}, musicTempo, { phase: musicTempo.phase - by });
+      media.setMusic(music);
     }
     return payload;
   }
@@ -715,8 +733,13 @@
       return;
     }
     ui.setState('sending');
+    songTooBig = false;
     const payload = await buildPostPayload();
-    if (!payload) { ui.setState('idle'); return; }
+    if (!payload) {
+      ui.setState('idle');
+      if (songTooBig) { if (!ui.isOpen()) ui.open(); ui.refuse(SkriblPostSheet.failure('song')); }
+      return;
+    }
     // EDIT (lib/reedit.js, the Library's Edit): the drawing, built as a post
     // is, goes to the place it was posted, its link kept.
     if (window.SkriblReedit) return saveReedit(payload);

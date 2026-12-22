@@ -2075,7 +2075,13 @@ with sync_playwright() as sp:
     #   line saying it is in time (lib/replayline.js, and before it is
     #   fetched), and its song ended on its last beat as the drawing is done
     #   (frame, fadeOut's `by`). 98,426 B measured.
-    EMBED_RATCHET = 98_426
+    # RAISED (a whole song, the owner's "All yes", Dec 22), +1,227 B: its song
+    #   found behind its mark (lib/holdtiming.js songAt, and lay()'s rest under
+    #   it, +575), and here (+652) the stretch of its file that plays, a Flip's
+    #   pages going round until it is over, its own end, no dot on a finished
+    #   drawing, and a long song let go when its post goes back to rest (80 MB
+    #   of a phone's memory for three and a half minutes). 99,653 B measured.
+    EMBED_RATCHET = 99_653
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone
