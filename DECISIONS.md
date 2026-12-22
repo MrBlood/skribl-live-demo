@@ -72087,7 +72087,21 @@ FLIP HAS NO CARD: its Beat turns its pages in time already. A page that draws it
 could follow the beat after. PAD: the switch. The link page, the feed's player and
 every file: by the one list.
 
-@@RED@@
+SHOWN RED: `verify_follow.py` (new, eight parts), thirty-four breaks of it, each on
+its own server beside an unbroken tree, each caught: a line drawn at a crawl, or off
+the beat; the last line not waiting for the end; a round begun late; a mark kept as a
+second of the drawing; no rest at the end; the server not knowing, and another
+drawing's fit laid; the strip's lines jumping; Off not as it was; no picture over the
+finger, no landing on the beat, a scroll that takes a line, an Undo that forgets, a
+drag past one that was put, a stem for one that waits; a reload losing it, or waiting
+for the song; the beat and the marks left where they were in the clip; the link, the
+page or a draw-back wrong about it, a long one starting on Fit, anything taken; a file
+running on; a drag that leaves the song, the page's clock, the song starting over (on
+the Pad, a link, the feed), a repeat gone silent, a sleeping sound freezing the
+drawing. TWO GOT THROUGH THE FIRST TIME (the last line, and landing on the beat: the
+examples never needed the one, and the finger had been put on the beat itself), and
+both checks were sharpened until they did not. `verify_soundfade.py`'s recorder is
+`harness/soundtap.py` now, for the two of them.
 
 NOT TESTED HERE: a real iPhone, whose sound may run a little behind its clock.
 docs/DEVICE-CHECKLIST.md, "Follow the music".
