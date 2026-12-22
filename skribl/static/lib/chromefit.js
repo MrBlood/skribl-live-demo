@@ -158,8 +158,22 @@
       else global.localStorage.removeItem(NOTE + kind);
     } catch (e) {}
   }
+  /* OVER A HOST'S PAGE the shape of a drawing on its way in (one the host holds,
+     or one kept as it was drawn: lib/composehost.js) is said on the frame this
+     page is in: data-skribl-coming="707x707x1", its width, height and pages.
+     NOT IN THE ADDRESS: one that differs only after its # is not loaded again
+     (the editor already there would stay, and never say it is ready), and one
+     that differs before it is a step of its own for Back. Another origin's
+     frame cannot be read, and the editor starts as a new drawing there. */
+  function coming() {
+    var f = null, m;
+    try { f = global.frameElement; } catch (e) { /* another origin's */ }
+    m = f && /^(\d+)x(\d+)x(\d+)$/.exec(f.getAttribute('data-skribl-coming') || '');
+    return m && +m[1] && +m[2] && +m[1] <= 4096 && +m[2] <= 4096 ? { w: +m[1], h: +m[2], pages: +m[3], ink: true } : null;
+  }
   function noted(kind) {
-    if (global.SKRIBL_COMPOSE || global.SKRIBL_LETTERS) return null;
+    if (global.SKRIBL_COMPOSE) return coming();
+    if (global.SKRIBL_LETTERS) return null;
     var n = null;
     try { n = JSON.parse(global.localStorage.getItem(NOTE + kind) || 'null'); } catch (e) { return null; }
     var px = function (v) { return v === Math.round(v) && v > 0 && v <= 4096; };
@@ -167,5 +181,5 @@
   }
 
   global.SkriblChromeFit = { watch: watch, span: span, columnWidth: columnWidth, reach: reach, roomOf: roomOf, startShape: startShape,
-                             padShape: padShape, note: note, noted: noted };
+                             padShape: padShape, note: note, noted: noted, coming: coming };
 })(window);

@@ -591,6 +591,10 @@
      what it posts as art names the draft (releasing(), lib/posttarget.js),
      so the host lets the draft go with the post. */
   var pendingRelease = null, releasingId = null;
+  /* When the draft the address names has come, and which it is ({ id, base:
+     its updatedAt }), or null: what was drawn on it over a host's page is laid
+     over it then (lib/composekeep.js). */
+  var arrived = null;
   function openFromUrl() {
     var id = null, release = false;
     try {
@@ -606,7 +610,7 @@
       global.history.replaceState(null, '', u.pathname + u.search + u.hash);
     } catch (e) {}
     if (release) pendingRelease = id;
-    backend.load(id).then(function (rec) {
+    arrived = backend.load(id).then(function (rec) {
       /* WORK ON THE CANVAS IS ASKED ABOUT, never replaced (v317). Opening a
          draft from the Library lands on an editor that may be holding its own
          autosaved drawing, and loading over it lost that drawing without a
@@ -620,13 +624,15 @@
          no longer with the whole list. */
       if (opts.hasContent && opts.hasContent()) {
         return whenSame(rec.payload).then(function (same) {
-          if (same) { adopt(id, rec); return; }
+          if (same) { adopt(id, rec); return null; }
           ask(id, rec);
+          return null;
         });
       }
       opts.load(rec.payload);
       adopt(id, rec);
-    }, function (e) { opts.toast(e.message); });
+      return { id: id, base: opts._base };
+    }, function (e) { opts.toast(e.message); return null; });
   }
   function adopt(id, rec) {
     opts._current = id;
@@ -1034,6 +1040,8 @@
     },
     resume: function (id) { if (opts && id) { opts._current = id; opts._base = opts._forgotBase || null; held(id); } },
     current: function () { return opts ? opts._current : null; },
+    base: function () { return opts && opts._current ? opts._base : null; },
+    arriving: function () { return arrived; },
     /* The draft a host's Release opened, while it is still the one on the
        canvas: what its Post as art names, so the host lets it go with the post. */
     releasing: function () { return opts && releasingId && opts._current === releasingId ? releasingId : null; },

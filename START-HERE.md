@@ -944,6 +944,7 @@ rather than a shared rule.
 | `chromefit.js` | Pad+Flip | The editors' fit when the chrome around the canvas changes size and the window says nothing -- Pad's and Flip's, one watch -- the canvas's row reaching past the column on a wide window (span()), and the shape the canvas starts in (a new drawing's, startShape; a draft's own, noted beside it). |
 | `colorselect.js` | Pad+Flip | Colour selection — the part both editors must agree on. |
 | `composehost.js` | Pad+Flip+HOST | The pad button's lifecycle, for a HOST's composer. |
+| `composekeep.js` | Pad+Flip | KEPT WHILE IT IS DRAWN: the drawing in an editor opened over a host's page. |
 | `constrain.js` | Pad+Flip | Shift-to-constrain — snap a stroke to the nearest axis, shared by both editors. |
 | `draftstore.js` | Pad+Flip+library | Draft media persistence — the bytes localStorage cannot hold. |
 | `dragtrack.js` | Pad+Flip | A horizontal drag on a track: the plumbing, once, for both editors. |

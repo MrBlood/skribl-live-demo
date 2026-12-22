@@ -49,7 +49,9 @@ CW = FLIP_SIZES[0].w; CH = FLIP_SIZES[0].h;
 const AUTOSAVE_KEY = 'skribl_flip_autosave_v1';
 // COMPOSE MODE (v316): Flip opened inside a host's post composer, reached from
 // the Pad's ⋯ "Flip Mode" row while composing. Like the Pad's (editor_draft.js
-// PAD_DRAFT_OFF) it keeps NO draft: the host holds the animation it was handed,
+// PAD_DRAFT_OFF) it keeps NO draft of its own (what is not the host's yet is
+// kept for what it was opened for: lib/composekeep.js, by the boot below):
+// the host holds the animation it was handed,
 // and the author's own Flip draft is neither restored into a post nor
 // overwritten by one. "Add to post" hands the payload back through
 // editor_compose.js and publishes nothing.
@@ -828,7 +830,7 @@ let _saveT = null;
 // media-spill paths still show "Saving…" while a multi-megabyte write is
 // genuinely pending, and 'failed'/'saved-no-media' still persist.
 var _flipDirty = false;   // an edit since the last save (scheduleSave sets it, saveNow clears it)
-function scheduleSave(){ beatRefit(); _flipDirty = true; clearTimeout(_saveT); _saveT = setTimeout(saveWhenLifted, 800);
+function scheduleSave(){ beatRefit(); _flipDirty = true; if(window.SkriblKeep) window.SkriblKeep.changed(); clearTimeout(_saveT); _saveT = setTimeout(saveWhenLifted, 800);
   if (typeof updateFlipEmptyHint === 'function') updateFlipEmptyHint(); }
 // media:false drops the base64 bytes but keeps photo/musicMeta, so a restore can
 // rebuild everything except the files themselves and prompt the user to re-add
@@ -1061,6 +1063,7 @@ function slotRemove(){
   if (shapeNote) shapeNote.note('flip', null);
 }
 function saveNow(){
+  if (window.SkriblKeep) { window.SkriblKeep.save(); return; }   // over a host's page (lib/composekeep.js)
   if (FLIP_NO_DRAFT) return;   // compose keeps no draft (see FLIP_COMPOSE), nor Wrap it again
   if (flipSlot && flipSlot.frozen()) return;   // "Open it" is reloading this page (lib/othertab.js)
   _flipDirty = false;
@@ -1322,6 +1325,7 @@ function saveWhenLifted(){
 // written at the last quota save and only re-runs if this flush hits quota too.
 function flushFlipDraft(){
   clearTimeout(_saveT);
+  if (window.SkriblKeep) { window.SkriblKeep.flush(); return; }
   // Nothing new, and the slot holds another tab's newer drawing: leave it the
   // newest (lib/othertab.js, T1), as the Pad's flush does.
   if (!_flipDirty && flipSlot && flipSlot.wouldMove()) return;
@@ -7176,6 +7180,7 @@ function loadDraftFile(file){
       // Best-effort, and in a task of its own: on a long Flip writing it is a
       // fifth of the opening (A LONG FLIP OPENS WITHOUT A FREEZE, by paintTiles).
       if(!FLIP_NO_DRAFT) setTimeout(() => { try{ slotWrite(JSON.stringify(serializeFlip({ recipes: true, pack: true }))); }catch(_){ } }, 0);
+      else if(FLIP_COMPOSE) scheduleSave();
       chip('Opened your file');
     }catch(err){ chip('Could not read file'); }
   };
@@ -13587,7 +13592,9 @@ function mediaBytesAtRisk(){
     // the poll below can still resolve to leave(), and it would then navigate
     // out from under the sheet this tap opened.
     if(waiting){ e.preventDefault(); e.stopPropagation(); return; }
-    if(FLIP_COMPOSE ? nothingToShare() : !mediaBytesAtRisk()) return;
+    // ...unless this page keeps it (lib/composekeep.js, the Pad's rule too):
+    // it waits for Flip to come back, so nothing is asked.
+    if(FLIP_COMPOSE ? nothingToShare() || (window.SkriblKeep && window.SkriblKeep.flush()) : !mediaBytesAtRisk()) return;
     e.preventDefault(); e.stopPropagation();
     closeMenu();   // the row lives in the ⋯ menu; the confirm must not stack on it
     if(inFlight() && !waiting){
@@ -13604,6 +13611,26 @@ function mediaBytesAtRisk(){
   go.addEventListener('click', leave);
   sheet.addEventListener('keydown',(e)=>{ if(e.key==='Escape'){ e.stopPropagation(); close(); } });
 })();
+
+/* ---- kept while it is drawn, over a host's page (lib/composekeep.js) ----
+   Loaded in compose mode alone, and the Pad's rule (editor_draft.js): written
+   as the autosave writes it, packed past PACK_FROM points, and laid in as a
+   host lays one in (applyFlipDraftObject). While drawing back the picture and
+   the song under it are hers, laid again with her pages (dbConform), so his
+   are never kept as his. */
+if(window.SkriblKeep) window.SkriblKeep.attach({
+  editor: 'flip',
+  empty: () => !frames.some(f => f.strokes && f.strokes.length) && (!!_db || (frames.length === 1 && !bgImage && !musicData)),
+  busy: flipMediaBusy,
+  shape: () => CW + 'x' + CH + 'x' + frames.length,
+  text: () => JSON.stringify(serializeFlip({ media: false, recipes: true, pack: true })),
+  media: () => ({ photo: (!_db && bgImage) || null, music: (!_db && musicData) || null }),
+  lay: (text, media) => {
+    const d = unpackFrames(JSON.parse(text));
+    d.bgImage = media.photo; d.music = media.music;
+    applyFlipDraftObject(d);
+  }
+});
 
 /* ---- boot ---- */
 const restored = tryRestore();
@@ -13659,7 +13686,10 @@ if(!restored && window.SkriblCanvasSizes && window.SkriblCanvasSizes.bestFor){
     // fits the whole stage, which already reaches (sizeStage, above): the
     // Pad's rule (lib/chromefit.js startShape; the owner: "do Flip on the
     // 12.9 too", where Flip started tall, 554px wide, and now fills 1000).
-    const _best = (window.SkriblChromeFit && window.SkriblChromeFit.startShape
+    // ...or, over a host's page, in the shape of the drawing on its way in
+    // (lib/chromefit.js coming), as _skribl_fit_early.html has laid it out.
+    const _best = (window.SkriblChromeFit && window.SkriblChromeFit.coming && FLIP_COMPOSE && window.SkriblChromeFit.coming())
+      || (window.SkriblChromeFit && window.SkriblChromeFit.startShape
       && window.SkriblChromeFit.startShape(Math.min(_avail.w, _colW), _avail.w, _avail.h))
       || window.SkriblCanvasSizes.bestFor(Math.min(_avail.w, _colW), _avail.h);
     if(applyCanvasSize(_best.w, _best.h, {silent:true})){
