@@ -1300,6 +1300,18 @@ with sync_playwright() as pw:
                 rs = sorted(ratio(sp[x, y], col) for x, y in at(ring))
                 return {"p10": rs[len(rs) // 10], "min": rs[0]}
 
+            # WHERE HE STANDS (the owner, Dec 22: "Blooby is not on the stage, he jumps and lands but it looks like he
+            # is hovering?"): how far his soles, the lowest of him as painted (the shot of him alone), are under the
+            # middle of his shadow and of the pool, in the splash's units.
+            MIDDLES = """() => { const el = document.getElementById('bloobySplash'), m = (s) => { const r = el.querySelector(s).getBoundingClientRect(); return r.top + r.height / 2; };
+              return { shade: m('.splash-shadow'), pool: m('.splash-pool'), u: el.querySelector('.splash-pool').getBoundingClientRect().width / 296, h: innerHeight }; }"""
+
+            def soles(w_png, mid):
+                im = Image.open(io.BytesIO(w_png)).convert("L").point(lambda v: 255 if v < 90 else 0)      # his ink
+                foot = im.getbbox()[3] / (im.height / mid["h"])
+                return [round((foot - mid[k]) / mid["u"], 1) for k in ("shade", "pool")]
+            stands = {}
+
             def read_poses(screen, which):
                 c2, p2 = held_still(screen)
                 got = {}
@@ -1312,10 +1324,15 @@ with sync_playwright() as pw:
                     w_png = p2.screenshot()
                     p2.evaluate(ALONE, False)
                     got[k] = outline(s_png, w_png)
+                    stands[f"{screen} {k}"] = soles(w_png, p2.evaluate(MIDDLES))
                 close_ctx(c2, p2)
                 return got
             phone = read_poses("phone", range(7))
-            desk = read_poses("desk", (0, 3))
+            desk = read_poses("desk", (0, 3, 6))
+            check("he stands on the stage: as he crouches, as he lands and at rest, his soles are at the middle of his shadow "
+                  "and of the pool, on a phone and on a desk; and at the top of his jump he is well over it",
+                  all(abs(d) <= 2 for k in ("phone 0", "phone 5", "phone 6", "desk 0", "desk 6") for d in stands[k])
+                  and all(stands[k][1] <= -90 for k in ("phone 3", "desk 3")), json.dumps(stands))
             standing = [phone[0], phone[6], desk[0]]
             in_air = [phone[k] for k in range(1, 6)] + [desk[3]]
             check("his outline shows against the light at every pose: his ink against what is painted just outside him; "

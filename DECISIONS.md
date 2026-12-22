@@ -72149,6 +72149,28 @@ long been loaded. It asks of the page's whole life now, and the break is caught.
 
 NOT TESTED HERE: a real iPhone. docs/DEVICE-CHECKLIST.md, "The jellyfish".
 
+## After v331 -- Blooby lands on the stage, not over it (bug fix; the owner, Dec 22, about 7:10 AM)
+
+The owner: "Also, on the splash screen, Blooby is not on the stage, he jumps and lands
+but it looks like he is hovering?" He was. Measured on the live splash at their phone's
+size: his soles stopped 7.6 units above the middle of the pool of light, where his shadow's
+middle is, at the shadow's faint top edge, so there was a strip of lit floor between his
+feet and his shadow. It had been so since the splash was built (Nov 15): his box's foot was
+put at 94 units under the show's line, the shadow's middle and the pool's at 100, and the
+drawing ends 1.4% above the foot of its box.
+
+`.splash-jump` is 8 units lower (social.css), so his soles are at the middle of his shadow
+and of the pool, as he crouches, as he lands and at rest; his shadow shows round his feet
+and lifts off as he does. Nothing else moved: the jump, its poses and times, the shadow,
+the light and the word are as they were. The locked site's splash is the same one.
+8 units and 11 were looked at beside "now", as he lands and at rest: at 11 his feet came
+through the shadow's front.
+
+HELD: `verify_socialapp` section 8 reads where his soles are PAINTED (the shot of him alone
+on white), at every pose, on a phone and a desk, against the middles of his shadow and of
+the pool: within 2 units standing, 90 and more over them at the top of the jump. Red on the
+old place (7.6 above, on the phone; 7.5 on the desk), green now (0.4).
+
 ## After v331 -- Handoff, Dec 22 morning: a bird for Watercolor, Follow the music, and a jellyfish that swims in time with it
 
 The same session as the night before (dec21d), from midnight on (Mountain Time),
