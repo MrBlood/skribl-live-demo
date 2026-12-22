@@ -233,6 +233,8 @@ with sync_playwright() as pw:
         pg.wait_for_timeout(500)
         SAY = """() => { const v = e => !!e && e.getClientRects().length > 0, q = i => document.getElementById(i); return { card: v(q('musicInTime')), on: q('musicInTimeOn').getAttribute('aria-checked'), sub: q('musicInTimeSub').innerText,
           near: v(q('musicInTimeNearRow')), times: v(q('musicInTimeTimesRow')), n: q('musicInTimeTimes').innerText, line: q('musicPickText').innerText.replace(/\\s+/g, ' '), name: q('musicTlName').innerText, badge: durationBadge.textContent, hint: q('musicInTimeHint').innerText }; }"""
+        PART = "() => +(document.getElementById('musicInTime').getBoundingClientRect().height % 1).toFixed(3)"
+        whole = [pg.evaluate(PART)]
         before, own, pts = pg.evaluate(SAY), pg.evaluate(LINES), pg.evaluate("() => JSON.stringify(strokes)")
         check("off to start: its card says the drawing keeps its own pace, and nothing more", before["card"] and before["on"] == "false" and before["sub"] == "Your drawing keeps its own pace." and not before["near"], json.dumps(before))
         # The lane's blocks, on every frame of the change, by the frames' own time.
@@ -240,6 +242,8 @@ with sync_playwright() as pw:
         pg.click("#musicInTimeOn")
         pg.wait_for_timeout(1700)
         on, fitted, glide = pg.evaluate(SAY), pg.evaluate(LINES), pg.evaluate("() => window.__g")
+        whole.append(pg.evaluate(PART))
+        check("its card is a whole number of pixels tall, off and on, so the buttons under it keep crisp edges", whole == [0, 0], json.dumps(whole))
         check("on, the replay is as long as the music, and the drawer says so in its own words", fitted["end"] == 16000 and fitted["rest"] and on["on"] == "true" and "lasts as long" in on["line"] and on["name"].endswith("16s") and on["badge"] == "0:16"
               and on["sub"] == "It lasts as long, and its lines start on the beat." and on["near"] and not on["times"], json.dumps({**on, "end": fitted["end"]}))
         last = [(t, m[-1]) for t, m in glide]           # her last whisker's block: the one with the farthest to go

@@ -3007,6 +3007,10 @@ body.drawers-beside .drawer-side .mt-pick-vs .mt-pick-sep { display: none; }
   background: var(--menu-card); box-shadow: var(--card-ring), var(--menu-card-drop); }
 .mt-intime[hidden], .mt-intime-more[hidden], .mt-intime .crossfade-row[hidden], .mt-intime-line[hidden], .mt-intime-hint[hidden] { display: none; }
 .mt-intime > .mt-switch { padding: 0; }
+/* Whole pixels, so the card is a whole number tall and the pair under it stays
+   on the grid: at 59.6 the click's ring fell between two rows and drew soft. */
+.mt-intime .mt-k { line-height: 19px; }
+.mt-intime .mt-v { line-height: 17px; }
 .mt-intime .crossfade-row { margin: 8px 0 0; }
 .mt-intime-count { display: inline-flex; align-items: center; gap: 10px; }
 .mt-intime .slider-nudge-btn svg { width: 14px; height: 14px; }

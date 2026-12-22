@@ -72073,6 +72073,11 @@ SEVEN THINGS A SECOND READING FOUND, before it went out:
   Bluetooth). It is told to end on its last beat, half a second before it gets there
   (`lib/audioloop.js` `fadeOut`'s `by`), on the Pad, a link and the feed.
 
+AND ONE THE FULL CHECK FOUND: the card stood 59.6 pixels tall, so the pair under it
+fell between two rows of pixels and the click's ring, on, drew soft (2.46 to 1 against
+its edge off, where the magnet's is 4.35: `verify_musicsnap`). Its lines are whole
+pixels now, off and on, phone and desk, and the ring is as crisp as it was.
+
 A DRAW-BACK HAS THE SONG WITHOUT THE FIT. Theirs opens it as an overture of a few
 seconds (Nov 19), then yours; their lines' places on the song would be neither.
 
