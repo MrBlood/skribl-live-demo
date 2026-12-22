@@ -79,7 +79,7 @@ function grainOf(bg) { const g = bg && bg.grain; return typeof g === 'string' ? 
 // THE PAPER ON THE SCREEN: its grain under the photo and the ink, the valleys'
 // shadow over them, each a canvas of its own on the canvas's box (lib/grain.js
 // makes them), for the paper, its colour and the drawing's own size. Every new
-// ground runs it (updateVignette, which every one runs), and so does every
+// ground runs it (markGround, which every one runs), and so does every
 // re-fit, the editor's and the link page's. Declared here, before anything
 // lays out the canvas.
 function layGrain() {
@@ -1399,7 +1399,7 @@ bindEl('bgGroup', 'click', (e) => {
   bgColor = btn.dataset.bg;
   document.querySelectorAll('.bg-swatch').forEach(b => b.classList.toggle('active', b === btn));
   canvasWrap.style.backgroundColor = bgColor;
-  updateVignette();
+  markGround();
 });
 
 const customBgBtn = document.getElementById('customBgBtn');
@@ -1414,18 +1414,19 @@ customBgInput.addEventListener('input', (e) => {
   bgColor = newColor;
   document.querySelectorAll('.bg-swatch').forEach(b => b.classList.toggle('active', b === customBgBtn));
   canvasWrap.style.backgroundColor = bgColor;
-  updateVignette();
+  markGround();
 });
 
 
-// The screen-only inset vignette is tuned for dark canvases; on a light/white
-// background the dark edges look muddy, so swap to a soft light vignette when
-// the background is bright. Purely cosmetic — export stays clean either way.
 // The header has no card at rest; its ground returns while the drawing is
 // under it (lib/headerglass.js; the player does not load it).
 if (window.SkriblHeaderGlass) window.SkriblHeaderGlass.wire(document.querySelector('.header'), canvas);
 
-function updateVignette() {
+// A LIGHT GROUND IS MARKED ON THE FRAME (.light-bg, by its luminance), for what
+// follows it: the edge's line and the ink of what is written on the canvas
+// (styles.css), its grid and its paper. It was updateVignette until the frame's
+// inner shade went (Dec 21).
+function markGround() {
   const hex = (bgColor || '#0d0f14').replace('#', '');
   if (hex.length < 6) return;
   const r = parseInt(hex.slice(0, 2), 16), g = parseInt(hex.slice(2, 4), 16), b = parseInt(hex.slice(4, 6), 16);
@@ -1437,7 +1438,7 @@ function updateVignette() {
   layGrain();
 }
 
-updateVignette();
+markGround();
 
 const customColorBtn = document.getElementById('customColorBtn');
 const customColorInput = _authoringCtl('customColorInput', 'input');
@@ -3181,10 +3182,10 @@ function loadSkribl(data, said) {
     // editor_draft.js; the player loads neither it nor any swatch.
     if (typeof markBgSwatch === 'function') markBgSwatch(bgColor);
   }
-  // Its paper, Plain for a drawing without one (updateVignette lays it).
+  // Its paper, Plain for a drawing without one (markGround lays it).
   bgGrain = grainOf(data.background);
   if (window._skriblGrainRow) _skriblGrainRow.show(bgGrain);
-  updateVignette();
+  markGround();
 
   // Strokes — replay-render them onto the canvas
   strokes = (data.strokes || []).slice();

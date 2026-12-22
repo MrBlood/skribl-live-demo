@@ -8013,6 +8013,30 @@ search. Signed out, Make keeps under the device's own key (`~out`) as it did.
 12 and `verify_socialletters` hold what was there before. How each row was shown
 red: DECISIONS.md, "Kept while it is made".
 
+## 148. Blooby's own files, lighter on phone data (Dec 21)
+
+The owner, on a phone with no Wi-Fi: "It's so slow to respond.  Load times are
+long", and then, with Running Blooby's "Pages answer in under 0.1 s": "I don't
+have internet so it's data, but the response time seems good". The server was
+quick; what it sent was heavy. The site's scripts and styles are written in
+comments, as all of this is, and went out to phones with every word of them,
+where Skribl's have had theirs taken out since v315.
+
+- **Packed as Skribl's are** (`skribl.pack_static`, asked for in
+  `social/__init__.py`): comments out, compressed once per version, done before
+  the first visitor. Every site file together, 295 KB on the wire to 140;
+  `social.css`, which every page waits for before it can paint, 90 to 29.
+- **When it matters**: the first open after a new version. A file is named by
+  its content and kept for a year, so a phone asks again only for what changed,
+  and on a busy day that was most of it, several times.
+- **Nothing on a screen changes**, the pages leave as they were, and the files
+  on disk keep every word.
+
+`verify_assetcache` (another blueprint's files, packed the same),
+`verify_jsstrip` (every file of the site's still compiles, every sheet means the
+same to a browser, rule for rule), `verify_hostconfig` (gunicorn has them ready
+before its first visitor).
+
 ## 149. How fast your profile picture draws (Dec 21)
 
 The owner: "Also add choose how fast your profile pic draws". Mocked with

@@ -837,23 +837,28 @@ body.player-mode .canvas-area { display: contents; }
   flex: 1;
   position: relative;
   cursor: crosshair;
-  /* Same reason as Flip's #pad: an inset vignette alone gives no findable edge
-     on a dim panel. Held in a variable because every state below replaces
-     box-shadow wholesale -- .recording does, and Pad enters it on the FIRST
-     STROKE, so the edge would vanish exactly when it is needed. */
-  /* INSET, not an outer spread. A box-shadow painted OUTSIDE the box
-     contributes nothing to layout, so once the fitted wrapper reaches its width
-     ceiling (~461px viewports) a 2px ring paints past the container edge and is
-     clipped: the frame's left and right sides vanish while the canvas stays.
-     Inset paints within the border box -- unclippable at the edge, zero layout
-     change, and every state rule below that swaps box-shadow wholesale still
-     re-includes this variable. */
+  /* THE EDGE IS A LINE, AND NOTHING LIES ON THE DRAWING'S GROUND (the owner,
+     Dec 21: "Is the canvas shadow too strong?", then "I like with no shadow,
+     but does a tiny bit make it look more luxe?", and yes to the answer: none
+     inside, a tiny bit outside). A shade lay 70px inside the edge, 6% black on
+     a light ground and 40% on a dark one: next to nothing on Paper and Dark,
+     and mud on any colour of a person's own (Skribl purple's corner 1.47 to 1
+     against its middle, coral's 1.56), over what is posted without it. Now the
+     colour picked is the colour seen, to the edge, at rest and while a take
+     records; and --canvas-drop, the close shadow the menu's sheet has, falls
+     on the page outside, a sheet of paper lying on it. Flip's frame is the
+     same (flip.css).
+     THE RING IS INSET, not an outer spread. A box-shadow painted OUTSIDE the
+     box contributes nothing to layout, so once the fitted wrapper reaches its
+     width ceiling (~461px viewports) a ring paints past the container edge and
+     is clipped: the frame's left and right sides vanish while the canvas
+     stays. Inset paints within the border box: unclippable at the edge, zero
+     layout change. Held in a variable, which each ground sets its own way. */
   --canvas-ring: inset 0 0 0 1px rgba(var(--wash-rgb), 0.18);
   /* Rounded to match Flip's canvas. Two editors in one app should not disagree
      about the shape of the thing you draw on. */
   border-radius: var(--r-frame, 14px);
-  box-shadow: var(--canvas-ring),
-              inset 0 1px 0 rgba(var(--wash-rgb), 0.04), inset 0 0 70px rgba(0,0,0,0.4);
+  box-shadow: var(--canvas-ring), var(--canvas-drop);
   transition: box-shadow 0.3s ease;
   background-color: #0d0f14;
   overflow: hidden;
@@ -874,7 +879,7 @@ body.player-mode .canvas-area { display: contents; }
    density, at four places (a hair over: 0.3334 at 3x was always one sharp
    pixel); a density between two steps takes the lower, a line a few
    hundredths of a pixel wider. Nothing changes at 1x, 2x or 3x. */
-body { --hair: 1; --edge: calc(1px * var(--hair)); }
+body { --hair: 1; --edge: calc(1px * var(--hair)); --canvas-drop: 0 1px 2px var(--glass-drop); }
 @media (min-resolution: 1.25dppx) { body { --hair: 0.8; }}
 @media (min-resolution: 1.5dppx) { body { --hair: 0.6667; }}
 @media (min-resolution: 1.75dppx) { body { --hair: 0.5715; }}
@@ -1460,14 +1465,13 @@ body.player-mode .app {
   display: grid;
   place-items: center;
 }
-/* NO SHADOW ON ANY FULL SCREEN (the owner's yes, Q6). The canvas frame's ring
-   and inset vignette are for a drawing that sits in a page; in full screen the
-   drawing's ground runs to every edge. Two full screens are this frame: the
-   share link's, and the Pad's own (lib/watchfull.js hands it the Pad's
-   .canvas-wrap), so both wore the shadow at the screen's edges. Flip's frame
-   never had one, and its canvas's is off in full screen (flip.css); the
-   Gallery's and the Library's stage never wore one. Now none do, and the
-   editors keep their frame while you draw. */
+/* NO SHADOW ON ANY FULL SCREEN (the owner's yes, Q6). The canvas frame's edge
+   and its close shadow are for a drawing that sits in a page; in full screen
+   the drawing's ground runs to every edge. Two full screens are this frame:
+   the share link's, and the Pad's own (lib/watchfull.js hands it the Pad's
+   .canvas-wrap). Flip's frame drops its own there (flip.css); the Gallery's
+   and the Library's stage never wore one. The editors keep their frame while
+   you draw. */
 .canvas-wrap:is(:fullscreen, .is-immersive-page) { box-shadow: none; }
 /* THE STAND-IN PINS ITSELF, the one thing the API did that a class has to do
    on its own: the declarations the Fullscreen spec's UA sheet gives the
@@ -1695,18 +1699,15 @@ body.player-mode #canvas {
 /* THE POST'S OWN PICTURE while the drawing arrives (the posting mock's 2b, B;
    app.js playerPre places it over the canvas and lets it go once the ink is
    whole). The frame clips it to its own rounded box (.canvas-wrap's
-   overflow). It wears the frame's ring and shade over it (::after, the
-   frame's box-shadow inherited) AT 0.6: the canvas has the shade over its
-   ground and under its ink, and a flat picture can only have it over both,
-   so at full strength its edge read darker than the ink's by 9 of 255 and
-   bare, lighter by 14.5 (verify_firstlook reads the edge). The transport, the
+   overflow), and it wears the frame's edge over it (::after, the frame's
+   box-shadow inherited; verify_firstlook reads the edge). The transport, the
    four rows of .player-bar (a display: contents box that still hands its
    visibility down), waits laid out but unseen, so nothing moves when it
    comes up, and comes up gently. Reduce Motion: the page's every-element
    rule stills both. */
 .player-poster { position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: inherit;
   pointer-events: none; transition: opacity 0.3s var(--ease); }
-.player-poster::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inherit; opacity: 0.6; }
+.player-poster::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inherit; }
 .player-poster img { position: absolute; max-width: none; }
 .player-poster.gone { opacity: 0; }
 body.player-pending .player-bar { visibility: hidden; }

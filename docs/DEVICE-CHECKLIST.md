@@ -209,6 +209,15 @@ Signed in, in the Home Screen app, in the light theme.
       Settings at the top. The lock reads on; "Pages answer in about …"
       shows a figure after a few taps around the site.
 
+## The canvas's edge (Dec 21)
+
+- [ ] In the Pad, pick a bright background of your own → its corners are as
+      bright as its middle, with one thin line round it and a hair of shadow
+      under its bottom edge. The same in Flip, and on the drawing's own page.
+- [ ] Put a photo behind the drawing and zoom in → it stays inside the
+      canvas's round corners, in the Pad and in Flip (the frame's old mask,
+      which held it there in an old Safari, is gone).
+
 ## Signed-in devices, Back to your Studio, Save to Photos and Plays (Dec 20, afternoon and evening)
 
 Signed in, in the Home Screen app, with Blooby signed in on the Windows
@@ -312,6 +321,8 @@ Signed in, in the Home Screen app.
 - [ ] With the Pad open in the middle of a drawing, tap a nudge → wherever it
       takes you, the drawing is there when you come back to it.
 - [ ] Post one → Make → Draw is empty again.
+
+
 
 ## How fast your profile picture draws (Dec 21)
 

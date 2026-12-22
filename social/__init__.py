@@ -738,12 +738,7 @@ def init_social(app, *, session=None, url_prefix="", skribl_blueprint="skribl"):
             # A page the asker may not know is there (Invites, to anyone but
             # an admin): its 404 leaves as a missing page's does.
             return resp
-        if request.endpoint == "social.static":
-            name = (request.view_args or {}).get("filename")
-            if (resp.status_code == 200 and name and request.args.get("v")
-                    and request.args.get("v") == digest(name)):
-                resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
-        elif resp.mimetype == "text/html":
+        if resp.mimetype == "text/html":
             # A page that holds the Gallery carries a CSRF token for its
             # report sheet, which makes it somebody's (docs/INTEGRATION.md):
             # no shared cache keeps it. no-cache, not no-store, so the back
@@ -766,6 +761,11 @@ def init_social(app, *, session=None, url_prefix="", skribl_blueprint="skribl"):
                 resp.headers["Allow"] = ", ".join(addresses.answered_elsewhere())
             return resp
 
+    # THE SITE'S OWN FILES GO OUT AS SKRIBL'S DO: kept for a year by their
+    # content, and without the notes they are written in (Dec 21, the owner's
+    # phone on data: skribl/security.py pack_static).
+    from skribl import pack_static
+    pack_static(app, bp)
     app.register_blueprint(bp)
     # The site's own files by their content, for a page of the site's that
     # leaves through a seam of the host's on any address (the lock's,

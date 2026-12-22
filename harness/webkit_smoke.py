@@ -22,6 +22,9 @@ itself, on Playwright's "iPhone 15" (its screen, scale, touch and user agent):
     its canvas that differ from its ground; the Pad's replay plays;
   * each editor posts through its own sheet, ticked public; the Pad's link
     plays and shows ink; the Gallery shows both posts; the Library lists both;
+  * a photo behind the drawing, zoomed in, stays inside the canvas's round
+    corners on both editors (Safari has let a moving layer out of one), and the
+    canvas's one close shadow falls on the page beside it;
   * on every page: no script throws, nothing is logged as an error, and no
     request to Skribl fails or answers 400 or more. Warnings are printed, not
     failed. A page with any of these is saved as a full-page screenshot under
@@ -33,6 +36,7 @@ NOT A verify_ SUITE, on purpose, as firefox_smoke.py is not: a bare run or a
 seal here could only skip it, and a skip proves nothing. CI's webkit job
 installs WebKit, runs this through run_harness.sh, and fails when it skipped.
 """
+import io
 import math
 import os
 import sys
@@ -209,6 +213,39 @@ with sync_playwright() as p:
               ticked and "/s/" in got["flip"], str(res))
         done(pg)
 
+    def corners():
+        # THE CANVAS'S ROUND CORNERS, WITH A PHOTO ZOOMED IN (Dec 21). The frame
+        # is a rounded box that clips, and the layer in it moves; Safari once let
+        # such a layer out of the curve, and a mask on the frame held it in. The
+        # mask went, since it cuts off the close shadow outside the frame too, for
+        # a layer of the frame's own (styles.css, isolation), and this is the one
+        # place that engine can be asked. Read off a photograph of the screen.
+        from PIL import Image
+        pic = io.BytesIO()
+        Image.new("RGB", (900, 1600), (230, 20, 20)).save(pic, "PNG")
+        scale = device["device_scale_factor"]
+        for name, path, frame, take in (("the Pad", "/skribl-pad", ".canvas-wrap", "#photoInput"), ("Flip", "/flip", ".flip-wrap", "#imageInput")):
+            pg = page(path)
+            pg.set_input_files(take, {"name": "red.png", "mimeType": "image/png", "buffer": pic.getvalue()})
+            pg.wait_for_timeout(1200)
+            for _ in range(3):
+                pg.evaluate("() => document.getElementById('zoomInBtn').click()")
+                pg.wait_for_timeout(250)
+            pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+            pg.wait_for_timeout(500)
+            x, y, w, h = pg.evaluate("(q) => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }", frame)
+            shot = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
+            at = lambda a, b: shot.getpixel((int(a * scale), int(b * scale)))
+            red = lambda c: c[0] > 170 and c[1] < 100 and c[2] < 100
+            out = [at(x + 1.2, y + 1.2), at(x + w - 1.6, y + 1.2), at(x + 1.2, y + h - 1.6), at(x + w - 1.6, y + h - 1.6)]
+            into = [at(x + 16, y + 16), at(x + w - 16, y + 16), at(x + w / 2, y + h / 2)]
+            check(f"{name}: a photo behind the drawing, zoomed in, stays inside the canvas's round corners",
+                  all(red(c) for c in into) and not any(red(c) for c in out), f"inside {into}; past the curve {out}")
+            near, far = at(x - 0.7, y + h * 0.4), at(x - 6, y + h * 0.4)     # its side: the photo's drawer may be over its foot
+            check(f"{name}: ...and the canvas's one close shadow falls on the page beside it",
+                  4 <= sum(far) / 3 - sum(near) / 3 <= 60, f"just beside it {near}, 6px off {far}")
+            done(pg)
+
     def link():
         pid = got["pad"].rstrip("/").split("/")[-1]
         check("(the Pad's post gave a link to open)", bool(pid), repr(got["pad"]))
@@ -242,6 +279,8 @@ with sync_playwright() as p:
     section("the Pad", pad, left_open)
     print("\nFLIP")
     section("Flip", flip, left_open)
+    print("\nTHE CANVAS'S CORNERS")
+    section("the corners", corners, left_open)
     print("\nTHE LINK")
     section("the link", link, left_open)
     print("\nTHE GALLERY AND THE LIBRARY")

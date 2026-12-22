@@ -208,7 +208,7 @@ def pad_setup(pg, fr, mirror=None):
         const b = id && document.querySelector(`#canvasSeg button[data-size='${id}']`); if (b) b.click(); }""")
     pg.wait_for_timeout(400)
     fr.evaluate(f"""() => {{ bgColor = '{PAPER}'; if (window.canvasWrap) canvasWrap.style.backgroundColor = bgColor;
-        if (typeof updateVignette === 'function') updateVignette(); }}""")
+        if (typeof markGround === 'function') markGround(); }}""")
     pen_ready(fr)
     fr.evaluate("(m) => { const b = document.querySelector('#mirrorSeg [data-mirror=\"' + m + '\"]'); if (b) b.click(); }",
                 mirror or "off")
