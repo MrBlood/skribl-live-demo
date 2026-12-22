@@ -46,7 +46,7 @@ from assertions import make_check
 import browsing
 import playerready
 import waits
-from soundtap import TAP
+from soundtap import REC_JS, TAP
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 ROOT = pathlib.Path(__file__).resolve().parents[1]
