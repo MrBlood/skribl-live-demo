@@ -1857,6 +1857,14 @@ stays a sleep.
   fetched; a visitor seeing it, for a face drawn in a second and one drawn in a
   minute; Reduce Motion; what is refused, and one that did not reach the account.
   `PACE_PART=<n>[,<m>]` runs those sections.
+- `verify_keepsheet.py` — what is put on the Post sheet is kept with the drawing
+  (docs/SOCIAL-SITE.md section 147), on a server of its own, with a real pen on
+  the Pad's and Flip's own pages and over the site's: the wrap (a ready-made
+  paper, the moment, a paper drawn by hand and its tune, their bytes never in
+  localStorage), also when a page is put away again before they had loaded back,
+  the photo and the song with them; a title, a caption and the words in Text's
+  box, what New takes and its Undo brings back; a wrapping paper still being
+  drawn in its own layer. `SHEET_PART=<n>[,<m>]` runs those sections.
 - `verify_keepdrawing.py` — nothing somebody is making is lost when its page
   goes (docs/SOCIAL-SITE.md section 147; docs/INTEGRATION.md, "Keep what is
   being drawn"), on a server of its own, with a finger on a phone in Skribl's

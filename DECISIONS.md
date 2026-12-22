@@ -71635,3 +71635,61 @@ themselves? How you appear is part of saying who you are.
 
 NOT TESTED HERE: Safari on an iPhone. THE TELL: your page, the pen on your face:
 Draws in is under it.
+
+## After v331 -- What is put on the Post sheet is kept with the drawing (Dec 21, night)
+
+THE OWNER, Dec 21: "You are finding so many things, maybe look harder?" The rest
+of it, after "Kept while it is made" (which named three of these as left): an
+editor's own page brought its drawing back after a reload and left behind what
+had been chosen and typed for it. Seen by hand first, the Pad and Flip, on a
+phone: draw, wrap it, name it, caption it, reload.
+
+WHAT WENT, AND DOES NOT NOW:
+- THE PAD'S WHOLE WRAP: the paper, its see-through and how it comes off, the
+  moment before Play, a paper drawn by hand, its tune. Flip's save has carried
+  its wrap since Dec 4; the Pad's never did.
+- A TITLE AND A CAPTION typed on the Post sheet, on both.
+- THE WORDS IN TEXT'S BOX, on both, when a phone put the whole app away. (A
+  reload kept them: they were this tab's.)
+- A WRAPPING PAPER STILL BEING DRAWN in its own layer: by a reload, and by its ×,
+  which said nothing.
+- IN FLIP, A PHOTO, A SONG OR A DRAWN PAPER whose page was put away again before
+  it had loaded back: that save said the store had none, and the next page never
+  looked, with the bytes sitting there. Found by the check, not looked for.
+
+HOW:
+- THE WRAP rides in the Pad's quick record as in Flip's, and what it weighs goes
+  to IndexedDB once each time it changes (`lib/wrappaper.js whole()`). A quick
+  record whose bytes have yet to come back is written as it was (`owed`), and a
+  paper whose picture is still loading is chosen all the same (`keep()` asked
+  whether it was on the screen, so a save in that moment dropped it, on both).
+- THE SHEET SAYS WHAT WAS TYPED (`lib/postsheet.js words()`, `typed()`) and tells
+  the editor when any of it changes (`cfg.changed`): one module, both editors. A
+  title the drawing's own name put there is not somebody's words. Words that
+  were posted are the post's: they stay in their boxes as the record of it (v293)
+  and are not kept for what is drawn next.
+- OVER A PAGE the same goes with it (`lib/composekeep.js`, `wrap` beside `photo`
+  and `music`).
+- THE PAPER'S LAYER is a door like the site's (`lib/drawpaper.js doorOf`), its name
+  the drawing's first line and what the paper was begun on, so a paper begun for
+  one drawing is never shown for another. Closed with its ×, it is there at the
+  next +; used, it is the wrap's and the next one starts blank; New in its menu
+  starts it over.
+
+NEW TAKES THE SHEET'S WORDS, and its Undo brings them back: the owner's rule of
+Nov 22 for Text's box ("If I start new, any text I typed stays in the box and
+says this is a fresh one"). They stayed until now, which a reload used to clear.
+
+PAD AND FLIP: shared, but for each one's own save.
+
+THE CHECK: `verify_keepsheet` (new, 21 rows in six parts, its own server).
+@@SHEETRED@@
+
+LEFT, AND SAID: words typed in Text on a canvas with nothing drawn yet go when the
+app is put away (an empty canvas keeps no draft); a music file picked in the
+tune's own layer and not used yet. FOR THE OWNER TO PICK: a piece opened from the
+Studio saves itself only when Save is pressed.
+
+NOT TESTED HERE: Safari and the Home Screen app; docs/DEVICE-CHECKLIST.md has the
+taps. THE TELL: the Pad, a wrapping paper, swipe the app away, open it, Post: it
+is still wrapped.
