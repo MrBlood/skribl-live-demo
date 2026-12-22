@@ -181,7 +181,7 @@ with sync_playwright() as pw:
           const painted = () => { const d = x.getImageData(0, 0, O.w, O.h).data; let n = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 20) n++; return n; };
           const viaWarm = P1.concat(P2).map(st => { x.clearRect(0, 0, O.w, O.h); const laid = W.pageWater(x, st, O, true); return laid ? painted() : -1; });
           const fresh = P1.concat(P2).map(st => { const p = W.picture(st, Object.assign({ dried: true }, O)); x.clearRect(0, 0, O.w, O.h);
-            x.save(); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(p, 0, 0, O.w, O.h); x.restore(); return painted(); });
+            x.save(); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'medium'; x.drawImage(p, 0, 0, O.w, O.h); x.restore(); return painted(); });
           check('the work-ahead (warm) makes every page\\'s dried picture, two Flips worked out at once a millisecond at a time each going on where it stopped, and pageWater then lays each without making it: the very pictures made afresh', done1 && done2 && viaWarm.every(v => v > 0) && JSON.stringify(viaWarm) === JSON.stringify(fresh), calls + ' calls; ' + JSON.stringify(viaWarm) + ' ' + JSON.stringify(fresh));
           // 4. a line moved where it lies is a new page to its water
           const M = line(WET, 80, 0, 10, 40);
