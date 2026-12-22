@@ -71622,7 +71622,11 @@ AS BUILT:
 FLIP: a face is drawn in the Pad; asked again when faces move (6ay, 36).
 
 THE CHECK: `verify_facepace` (new, 13 rows in six parts, its own server).
-@@PACERED@@
+SHOWN RED (`breaks.py`), eight of eight, each in the row it should be: the
+drawing fetched again at a tap; no tint as the sheet rises; the visitor never
+told; drawn again at the old pace; 3 written down; a 4 kept; a tap that did not
+reach never going back; the row shown with no face. `verify_icons` found the
+dial 0.24 of a unit short for a sheet's row; it has a sheet's own drawing now.
 
 AGAINST THE FOUR. Simple: three words in a pill, and you see it at once.
 Playful: tapping it is watching yourself being drawn. Kind: nobody waits. Exact:

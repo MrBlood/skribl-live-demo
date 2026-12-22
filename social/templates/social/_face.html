@@ -40,7 +40,7 @@
     one pill (Settings' Watching, its pieces and its line). A tap is the
     change, and the face above draws again at that pace (profile.js). #}
 <div class="face-pace who-block" data-face-pace="{{ url_for('social.face_pace') }}">
-  <p class="who-head" id="facePaceTitle">{{ ic.speed() }}<span>Draws in</span></p>
+  <p class="who-head" id="facePaceTitle">{{ ic.speed(fit=true) }}<span>Draws in</span></p>
   <div class="theme-switch who-switch" role="group" aria-labelledby="facePaceTitle" data-pace-switch>
     <span class="theme-pill" aria-hidden="true"></span>
     {%- for s in FACE_SECS %}
