@@ -264,6 +264,13 @@ _PAD_CUR = ("() => { const c = (typeof _padDrawerCtl !== 'undefined' && _padDraw
 _TOOL = "() => (typeof flipTool !== 'undefined') ? flipTool : tool"
 
 
+def ears(page, timeout=20000):
+    """Skribl's ears have come (lib/musicears.js): they are asked for once the
+    page is idle, not in a first open (lib/musicdrawer.js), so whatever reads
+    or wraps window.SkriblEars waits for them first."""
+    page.wait_for_function("() => !!window.SkriblEars", timeout=timeout)
+
+
 def pad_drawer(page, name, settle=350):
     """Open drawer `name` ('draw' | 'photo' | 'music') through the bar, on Pad or Flip."""
     cur = page.evaluate(_PAD_CUR)

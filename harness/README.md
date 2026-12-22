@@ -774,6 +774,15 @@ stays a sleep.
   backup and the bin; posted, in the feed, edited, and what the server refuses;
   a saved video as long as its music; none on Flip.
   `FOLLOW_PART=fit|lay|pad|hold|kept|post|file|flip`.
+- `verify_wholesong.py` — a whole song (the owner's "All yes", Dec 22, to its
+  mock), on a song of 1:04 made there, two different channels: Length's third
+  card, its words, its Undo and what stays a loop's length; squeezed, and every
+  moment of it where it was, whatever a decoder puts first; posted by its own
+  sheet, on its link and in the feed, ending with the song and never beginning
+  it again; a Flip's pages going round until it is over; opened again and
+  posted as it was, the same file; a saved video as long as it; one nothing can
+  make small, said kindly; what the server takes.
+  `WHOLESONG_PART=choose|small|post|flip|again|file|kind|server`.
 - `verify_musicundo.py` — the music drawer's own Undo and Redo, the bin's
   Undo and the ends' reach (the owner: "shouldn't there be an undo button on
   the editor ... and maybe a redo button too?"; of the mock, "All yes"), on

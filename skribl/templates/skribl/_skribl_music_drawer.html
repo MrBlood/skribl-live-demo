@@ -3,9 +3,8 @@
    with the rest behind four doors. ONE MUSIC EDITOR (owner: "it needs to be the
    same music editor on both pad and flip"): the markup is this file and every
    control's wiring is lib/musicdrawer.js, which both editors load. Only what
-   differs by nature is gated on `kind`: Flip's .draw-popout dialog root, the
-   empty row's hint ("under every page" where the Pad's says "under your
-   drawing"), and the one word for what the music plays under -- `work` below,
+   differs by nature is gated on `kind`: Flip's .draw-popout dialog root, and the
+   one word for what the music plays under -- `work` below,
    "flip" on Flip (the owner, after v330: "Flip it is"), "drawing" on the
    Pad. Both render the #musicPending re-add card. The Photo | Music tabs
    head the media card this panel sits in (#mediaCard), so it has no heading
@@ -16,7 +15,7 @@
    THE FILE ROW is one element with two faces, as in the photo drawer (see
    _skribl_image_drawer.html): the drop area until a track is added, then the
    track -- the note on the selected tab's tint, its name and "Loops under the
-   drawing · 0:08", the on/off switch and a bin that asks before it removes.
+   drawing · 0:08" (or "The whole song · 1:39"), the on/off switch and a bin that asks before it removes.
    Every note drawn in this file is the music_glyph() macro, never a copy of
    its path (verify_compose). #}
 {% from 'skribl/_skribl_music_glyph.html' import music_glyph %}
@@ -39,7 +38,10 @@
     <button type="button" class="dz-add" id="musicAddBtn">
       {{ music_glyph() }}
       <span class="dz-title">Add music</span>
-      <span class="dz-hint">MP3, WAV, M4A or OGG{% if tune %}{% elif kind == 'flip' %} · it loops under every page{% else %} · it loops under your drawing{% endif %}</span>
+      {# WHOSE SONG IT IS, said once, where it is added (the whole-song mock,
+         the owner's "All yes", Dec 22), over what kinds of file. #}
+      <span class="dz-hint">A song you made, or one you’re allowed to use</span>
+      <span class="dz-hint">MP3, WAV, M4A or OGG</span>
     </button>
     <span class="dz-lead dz-tile" aria-hidden="true">{{ music_glyph() }}</span>
     <div class="dz-file"><span class="dz-name" id="musicBtnLabel"></span><span class="dz-meta" id="musicBtnMeta"></span><span class="dz-ask">Tap the bin again to remove</span></div>

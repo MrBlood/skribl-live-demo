@@ -72499,3 +72499,76 @@ that stretch paint ask for that.
 
 `verify_wateredge` holds all three, its limits set between the two paints on one
 ruler. For Flip: the same engine and the same brush, so both came with it.
+
+## A whole song (the owner's "All yes", Dec 22, about 11:35 AM): chosen, kept small, played exactly, everywhere
+
+The owner had written, of the mock before it, "No music was playing in the
+artifact": the page made its sound with Web Audio, which an iPhone on silent
+mutes (`lib/audiosession.js` had learned that in September). With the sound in
+an `<audio>` element they heard it, and answered the four picks and the
+question under them with "All yes". A mock with sound plays it through an
+`<audio>` element begun in the tap; say so to whoever makes the next one.
+
+BUILT HERE: 1 and 4 of the four. Whole song is Length's third card, for any
+song up to ten minutes. One tap takes it from its top to its end, turns the
+smooth restart off (it plays through once), and brings Follow the music on,
+unless it was turned off by hand; one Undo puts all of that back. The strip is
+the song from edge to edge; the row, the line, the tiles and Hear say a song
+and not a loop; and where a song is added it says, once, "A song you made, or
+one you're allowed to use". What Skribl picks and Beats set are a loop's length
+still, and so is a gift's tune (`lib/looptrim.js`, LOOP_SECONDS beside
+MAX_LOOP_SECONDS).
+
+WITH FOLLOW THE MUSIC OFF the drawing is drawn once at the hand's pace and
+rests while the song plays on: its post's `follow` is `{"ms": …}` alone, and
+`lib/holdtiming.js` lay() lays the rest, for the Pad, a link and the feed alike.
+The glowing dot is gone while a finished drawing rests. Auto starts such a one
+at 1x however long it took to draw, or Fit's half minute would cut the song.
+
+KEPT SMALL. A loop stays a WAV, for the reasons in `lib/postedaudio.js`. A song
+is squeezed on the person's own phone or computer, both channels, to an MP4 of
+AAC at 128 kbit/s (Opus where nothing makes AAC): 1.6 MB for the mock's 1:39,
+in about a second and a half here, begun as the Post sheet opens. Where nothing
+makes AAC, an MP3 or M4A small enough goes as the file it is, for those play
+everywhere and Opus is silent on an older iPhone; and one that can be made
+small no way at all says so kindly, and nothing is sent.
+
+AND EXACT, which was the hard part. A squeezed file comes back with a moment of
+silence in front, and how long is each browser's own affair (up to 48
+thousandths), so a drawing that follows its song would be that far off its
+beat, and not the same on two phones. So a mark is laid in the quiet before the
+song, two thousandths of a second of tone, never heard: whoever decodes the
+file finds it (`SkriblHold.songAt`) and knows where the song is. Measured on
+the real path, a post's link plays every moment within a hundredth of a
+thousandth of a second of where it was. It is asked for by its shape, so
+nothing has to carry it about, and no song that merely starts with a click is
+taken for one.
+
+A PHONE'S MEMORY. Three and a half minutes decoded are 80 MB. So a song is
+played from its own buffer, never a second copy, on the Pad, Flip, a link and
+the feed; the feed lets go of one when its post goes back to rest, and reads it
+again when it plays; and a video reads it where it is.
+
+A VIDEO IS AS LONG AS THE SONG, and the song plays once in it, whatever comes
+after (the credit, the end of a Flip's last round). Past a minute and a half it
+is made a little lighter, since the whole file is held in memory until it is
+done. A GIF has no sound, so it keeps the hand's own pace.
+
+FLIP HAS IT ALL: one music drawer. Its pages go round under the song until it
+is over, and the round it ends in is finished, on a link and in the feed; its
+video says Song beside 1, 2 and 3 under Loops, lit until a number is picked.
+
+SKRIBL'S EARS MOVED OUT OF A FIRST OPEN to make its room. The song's code took
+the Pad 1,011 B past its line (`verify_firstopen`, 520,000 B before it can be
+drawn on). The line was not raised: `lib/musicears.js` (6 KB), which has
+nothing to hear before a song is added, is asked for once the page is up and
+idle, or as a song is added sooner, and the Beat door says it is listening
+meanwhile. Where it cannot come, the pick stands as it was set. The Pad is at
+514,953 B now, Flip 542,769 (`verify_musicears`, its late part).
+
+NOT DONE HERE: picks 2 and 3 (a line tapped on the drawing; a short drawing
+drawing itself again). And not tested: a real iPhone, Safari, or AAC itself
+(this Chromium makes none; the encoder and the muxer are the ones the video
+export uses on the owner's iPhone, and CI's MP4 lane has real Chrome).
+
+`verify_wholesong` holds it.

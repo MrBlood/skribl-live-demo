@@ -1804,6 +1804,9 @@
        failure('cancelled')         the person cancelled a slow post
        failure('pages', why)        Flip: more pages than a post holds, and how
                                     many to delete (found before sending)
+       failure('song')              a whole song this browser cannot make small
+                                    enough, and too big as it is
+                                    (lib/postedaudio.js), found before sending
        failure('long', hint)        longer than a post can hold, found before
                                     anything was sent (the owner's pick A for
                                     the Pad plan, step 2); hint: what else the
@@ -1824,6 +1827,7 @@
     if (what === 'server') return first + (extra ? ', saved on this device' : '') + '. The server had a problem; try again in a moment.';
     if (what === 'odd') return first + '. The connection gave a strange answer (a Wi-Fi sign-in page?); try again.';
     if (what === 'pages') return first + '. ' + extra;
+    if (what === 'song') return first + '. This browser can\u2019t make a song this long small enough to send. A shorter piece of it will go, or the song as an MP3 or M4A.';
     if (what === 'long') return first + '. It\u2019s longer than a post can hold, so save it as a file to keep a copy.' + (extra ? ' ' + extra : '');
     return first + '. ' + (extra || 'The server turned it down.');
   }

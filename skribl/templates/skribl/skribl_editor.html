@@ -646,9 +646,8 @@
      its Restart view (step 2), one copy for both editors; before musicdrawer.js. #}
   <script src="{{ skribl_asset('lib/musictimeline.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/musicrestart.js') }}" defer></script>
-  {# lib/musicears.js: Skribl's ears, the beat a new song is heard to have and the
-     loop that comes round on it (step 3), for musicdrawer.js's pick. #}
-  <script src="{{ skribl_asset('lib/musicears.js') }}" defer></script>
+  {# lib/musicears.js, Skribl's ears, comes once the page is up, or as a song is
+     added sooner (_skribl_vendor.html's `ears`; musicdrawer.js asks for it). #}
   {# lib/musicfit.js: where the drawing's lines go when it follows its music (the
      owner's "Music yes to your picks", Dec 22); before musicdrawer.js. #}
   <script src="{{ skribl_asset('lib/musicfit.js') }}" defer></script>

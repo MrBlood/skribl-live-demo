@@ -312,6 +312,13 @@
         if (t.duration > span) v0 = Math.max(-room, Math.min(t.duration - span + room, v0));
         return { v0: v0, span: span };
       }
+      // A WHOLE SONG FILLS THE BOX (the whole-song mock, "All yes", Dec 22):
+      // there is nothing before it or after it to show, so only the room for
+      // each end's tab is left at either edge.
+      if (t.start < 0.005 && t.end > t.duration - 0.005 && laneSecs <= t.duration && global.SkriblLoopTrim.long(t.duration)) {
+        var edge = TAB_ROOM / Math.max(1, width()), all = t.duration / (1 - 2 * edge);
+        return { v0: -edge * all, span: all };
+      }
       return { v0: t.start - LEAD * span, span: span };
     }
     function focused() { var t = trim(); return focus === 'end' ? t.end : t.start; }

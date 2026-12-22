@@ -170,13 +170,15 @@ def _recolor_moments(pts, src):
 
 
 def _follow_of(payload):
-    """Where a drawing that follows its music has its lines: its song's
-    `follow` with its times ({at, ms}: lib/holdtiming.js lay()), or None."""
+    """How long a drawing's music makes its replay: its song's `follow` with
+    its times (lib/holdtiming.js lay()), {at, ms} for one that follows it,
+    where its lines go, or {ms} for one that rests under a whole song until
+    the song is over; or None."""
     frames = payload.get("frames")
     first = frames[0] if isinstance(frames, list) and frames and isinstance(frames[0], dict) else {}
     song = first.get("music") or payload.get("music")
     follow = song.get("follow") if isinstance(song, dict) else None
-    if not isinstance(follow, dict) or not follow.get("at") or _validate_follow(follow):
+    if not isinstance(follow, dict) or not follow.get("ms") or _validate_follow(follow):
         return None
     return follow
 
@@ -191,8 +193,11 @@ def _lines_of(pts, moments):
 def _follow_times(play_t, play, pts, moments, follow):
     """lib/holdtiming.js lay(), for the timing only: (play_t, play) with each
     line where the drawing's music has it, or None for a `follow` that does
-    not name every line, which is not this drawing's."""
-    at, ms, lines = follow["at"], float(follow["ms"]), _lines_of(pts, moments)
+    not name every line, which is not this drawing's. With no `at`, as it was
+    drawn, resting until its song is over."""
+    at, ms, lines = follow.get("at"), float(follow["ms"]), _lines_of(pts, moments)
+    if not at:
+        return play_t, max(ms, play)
     m = len(at) // 2
     if m != len(lines):
         return None
@@ -219,7 +224,8 @@ def _play_times(payload):
       moments  the recolour moments (_recolor_moments), for the line's shape
 
     A drawing that follows its music has its lines where the music has them,
-    and runs as long as it (_follow_times).
+    and runs as long as it; one under a whole song it does not follow rests
+    until the song is over (_follow_times).
 
     One function for the line under a drawing (_payload_line) and for where
     each sitting began in it (_payload_sittings), so the two cannot disagree
@@ -286,6 +292,9 @@ def _payload_line(payload):
              that file's rule (_recolor_moments).
       speed  the author's `playSpeed`, as posted, or None (plays as drawn);
              lib/replayline.js fromPost() turns it into where a viewer starts.
+             None too for an Auto under a whole song it does not follow, which
+             the players start at 1x however long it took, so the song is
+             heard through.
       shape  lib/replayline.js scrub()'s bins at a fixed LINE_SHAPE_BINS: the
              ink laid down in each stretch of the replay, square-rooted against
              the most in any one, as a base-36 digit (0 is no ink; any ink is
@@ -330,7 +339,10 @@ def _payload_line(payload):
     line = {"drawn": int(round(drawn)), "play": int(round(play)),
             "speed": speed, "shape": shape}
     follow = _follow_of(payload)
-    if follow and len(follow["at"]) == 2 * len(_lines_of(pts, moments)):
+    if follow and not follow.get("at"):
+        if speed == "auto" and play <= float(follow["ms"]):
+            line["speed"] = None
+    elif follow and len(follow["at"]) == 2 * len(_lines_of(pts, moments)):
         line["intime"] = True      # it follows its music: "in time with its music" (lib/replayline.js)
     return line
 
@@ -1197,7 +1209,9 @@ def _validate_play_loop(v):
 
 
 # FOLLOW THE MUSIC: a song's `follow` (lib/musicfit.js). `at` and `ms` are what a
-# player reads; `near`, `times` and `marks` are how the artist set it, so an
+# player reads (`ms` alone is how long the song is, for a drawing under a whole
+# song it does not follow, and for a Flip whose pages go round under one:
+# lib/holdtiming.js lay()); `near`, `times` and `marks` are how the artist set it, so an
 # edit opens on it; `off` is a draft's (its settings kept, its lines its own).
 # `marks`: [line, the second of the song it was put at, which time round (from 0,
 # left out for the first)].
@@ -1213,11 +1227,11 @@ def _validate_follow(v):
     if not isinstance(v, dict):
         return "'music.follow' must be an object."
     at, ms = v.get("at"), v.get("ms")
-    if (at is None) != (ms is None):
-        return "'music.follow' must have both 'at' and 'ms', or neither."
+    if at is not None and ms is None:
+        return "'music.follow' must have both 'at' and 'ms', or no 'at'."
+    if ms is not None and not num(ms, 100, MAX_FOLLOW_MS):
+        return "'music.follow.ms' must be a number of milliseconds, 15 minutes at the most."
     if at is not None:
-        if not num(ms, 100, MAX_FOLLOW_MS):
-            return "'music.follow.ms' must be a number of milliseconds, 15 minutes at the most."
         if not isinstance(at, list) or not at or len(at) % 2 or len(at) > 2 * MAX_TOTAL_POINTS:
             return "'music.follow.at' must be each line's start and end, in pairs."
         last = 0

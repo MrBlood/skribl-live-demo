@@ -28,7 +28,7 @@ the loop, so I'm not at 7 or 9 when I want 8"; "All yes" to the mock; then
   restart and all, counted from the start wherever it is: a start set off
   the beat is never moved. The start let go lands on the nearest beat (or
   where the music begins, below), and the end follows to whole beats. Beats
-  the song or the 20s cap has no room for are passed over. An end past what is in view is
+  the song has no room for are passed over. An end past what is in view is
   held at the timeline's edge until the view has widened to it, as a person
   holds it. The settle glides there frame by frame, at once under Reduce
   Motion. The song slid under the drawing settles the loop's start on a
@@ -37,7 +37,7 @@ the loop, so I'm not at 7 or 9 when I want 8"; "All yes" to the mock; then
 
   BEATS (the owner: "There should be ways to have skribl pick 4 or 8 16 32";
   of the mock, "All yes if it's intuitive"). In the Length door, under its
-  three choices, once there is a beat, the counts the song and the 20s cap
+  three choices, once there is a beat, the counts the song and a loop's 20s
   have room for, the loop's own lit, none while it is not whole bars (and
   none pressed). It opens out, Lock under it gliding down, at once under
   Reduce Motion, and the page
@@ -547,17 +547,18 @@ with sync_playwright() as pw:
         c.close()
     for _n, _p in eds("bars"):
         # Let go at a 6s song's very end, 11.5 beats heard, 12 is nearest but
-        # 6.25s is past the song; at 90 a minute at the 20s cap, 29.6 beats,
-        # 30 is past the cap: the beats there is room for, one fewer.
+        # 6.25s is past the song: the beats there is room for, one fewer. And
+        # past twenty seconds an end lands on a beat as it does before them
+        # (the end held at 20s until a whole song could play, Dec 22).
         c, pg, errs = editor(b, _n, _p, song=SHORT, door=None)
         pg.evaluate(SET, {"tempo": {"bpm": 120, "phase": 0}, "s": 0, "e": 3.0, "xf": 250})
         g1, t1, _ = tl_drag(pg, "tlEnd", 6.3)                    # past the song: the end holds at 6.0
         add(pg, LONG)
         pg.evaluate(SET, {"tempo": {"bpm": 90, "phase": 0}, "s": 0, "e": 5.0, "xf": 250})
-        g2, t2, _ = tl_drag(pg, "tlEnd", 20.6)                   # past the cap: the end holds at 20.0
+        g2, t2, _ = tl_drag(pg, "tlEnd", 20.9)                   # past twenty seconds: 31 beats of 0.667
         p90 = 60 / 90
-        check(f"{_n}: beats the song or the 20s cap has no room for are passed over, for the nearest there is room for",
-              heard(g1) / 0.5 > 11.49 and abs(heard(t1) - 5.5) < 1e-6 and heard(g2) / p90 > 29.6 and abs(heard(t2) - 29 * p90) < 1e-6,
+        check(f"{_n}: beats the song has no room for are passed over, for the nearest there is room for; past twenty seconds an end lands on a beat all the same",
+              heard(g1) / 0.5 > 11.49 and abs(heard(t1) - 5.5) < 1e-6 and heard(g2) / p90 > 30.6 and abs(heard(t2) - 31 * p90) < 1e-6,
               f"a 6s song let go at {heard(g1) / 0.5:.2f} beats: {heard(t1) / 0.5:.3f}; at 90 a minute let go at {heard(g2) / p90:.2f}: {heard(t2) / p90:.3f}")
         c.close()
     for _n, _p in eds("bars"):

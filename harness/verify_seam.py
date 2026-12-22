@@ -533,9 +533,15 @@ if _marker in _appjs:
     # as the drawing is done +1. PLAYER code in the player: the link page plays
     # it in time. Removed before asking: the reasons moved above the functions,
     # the song's end folded from five lines to one, 1883 -> 1877.
+    #
+    # 1877 -> 1881 at a whole song (the owner's "All yes", Dec 22), measured
+    # 1881: where the song begins in its file read as it is decoded +1 and its
+    # stretch moved there +1, where it ends in the replay +1, a Flip's rounds
+    # under it +1. PLAYER code in the player. Removed before asking: the reasons
+    # moved above the functions, 1885 -> 1881.
     check("the player's reachable set has not ballooned",
-          _player_lines <= 1877,
-          f"{_player_lines} lines reachable against a ceiling of 1,877")
+          _player_lines <= 1881,
+          f"{_player_lines} lines reachable against a ceiling of 1,881")
     # THIS ASSERTION USED TO READ `_editor_lines > _player_lines`, under the
     # name "a split is still worth doing". It was a TODO wearing a test's
     # clothes: it could only pass while the work was OUTSTANDING, and it went

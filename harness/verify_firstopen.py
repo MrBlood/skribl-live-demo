@@ -22,6 +22,11 @@ says how much is left. Past it, either the growth is chosen (raise the line
 here, with a ledger line naming what it bought) or something moves out of
 the first open (drawing first, FUTURE.md 6af's step 3).
 
+WHAT MOVED OUT. Skribl's ears (lib/musicears.js, Dec 22): a whole song
+brought about 3 KB with it, past the Pad's line, and nothing is there to hear
+before a song is added, so they come once the page is up. Each open is held to
+that: not among its files, and there by themselves after.
+
 THE INSTRUMENT IS SHOWN ABLE TO SEE. A count of nothing passes any ceiling,
 so each open must have counted the editor's own big files (app.js and
 styles.css on the Pad, flip.js on Flip) and at least a hundred files; and
@@ -68,8 +73,9 @@ COUNT = """(boot) => { const n = performance.getEntriesByType('navigation')[0];
            names: rs.map(e => e.name.split('/').pop().split('?')[0]) }; }"""
 
 
-def first_open(b, path, boot, extra=None):
-    """One open with an empty cache, on a phone; `extra` adds one script to the page."""
+def first_open(b, path, boot, extra=None, later=None):
+    """One open with an empty cache, on a phone; `extra` adds one script to the page, and `later` is
+    a file it must ask for afterwards, by itself."""
     ctx = b.new_context(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True,
                         service_workers="block")
     pg = ctx.new_page()
@@ -88,6 +94,12 @@ def first_open(b, path, boot, extra=None):
     pg.goto(BASE + path, wait_until="commit")
     pg.wait_for_function(f"() => !!(window.__skriblBoot && window.__skriblBoot.{boot})", timeout=60000, polling=50)
     got = pg.evaluate(COUNT, pg.evaluate("performance.now()"))
+    if later:   # what the page asks for by itself once it is idle
+        try:
+            pg.wait_for_function("(n) => performance.getEntriesByType('resource').some(e => e.name.includes(n))", arg=later, timeout=15000)
+            got["came"] = True
+        except Exception:
+            got["came"] = False
     ctx.close()
     return got
 
@@ -100,7 +112,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     seen = {}
     for name, bud in BUDGET.items():
-        got = first_open(b, bud["path"], bud["boot"])
+        got = first_open(b, bud["path"], bud["boot"], later="musicears.js")
         seen[name] = got
         own = all(f in got["names"] for f in bud["own"])
         check(f"{name}: the measure counted the editor's own files ({', '.join(bud['own'])}) and at least a hundred",
@@ -109,6 +121,8 @@ with sync_playwright() as p:
               got["files"] <= bud["files"], f"{got['files']} files, {bud['files'] - got['files']} of room left")
         check(f"{name}: and downloads no more than {bud['bytes']:,} B (compressed) before it can be drawn on",
               got["bytes"] <= bud["bytes"], f"{got['bytes']:,} B, {bud['bytes'] - got['bytes']:,} B of room left")
+        check(f"{name}: Skribl's ears (lib/musicears.js), which only a song needs, are not among them, and come by themselves after",
+              "musicears.js" not in got["names"] and got["came"], f"among them: {'musicears.js' in got['names']}; came after: {got['came']}")
         print(f"  {name}: {got['files']} files, {got['bytes']:,} B")
 
     # The instrument, shown able to see a heavier first open: the same Pad with

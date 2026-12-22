@@ -99,13 +99,20 @@ if (window.SkriblMusicDrawer) padDrawer = window.SkriblMusicDrawer.wire({
  * loop and its beat as they are now, and once for each of those. A song still
  * loading back leaves them where they were kept (its `at` and `ms`). */
 function padFollowOn() { return !!(musicFollow && !musicFollow.off && musicEnabled && strokes.length && window.SkriblMusicFit); }
+// UNDER A WHOLE SONG IT DOES NOT FOLLOW (lib/looptrim.js long()): how long the
+// song is, in ms, or 0. The drawing is drawn once at the hand's pace and rests
+// while the song plays on (lib/holdtiming.js lay()).
+function padSongMs() {
+  const s = musicEnabled && strokes.length && !padFollowOn() ? padFollowSong() : null;
+  return s && SkriblLoopTrim.long(s.len) ? Math.round(s.len * 1000) : 0;
+}
 function padFollowSong() {
   if (!audioEl || !(audioDuration > 0) || !(trimEnd > trimStart)) return null;
   return { len: SkriblMusicDrawer.heard({ start: trimStart, end: trimEnd }, loopCrossfadeMs), start: trimStart, tempo: SkriblMusicDrawer.tempoFrom(musicTempo) };
 }
 // `own`: the replay at the hand's own pace, in ms.
 function padFollowMs(own) {
-  if (!padFollowOn()) return 0;
+  if (!padFollowOn()) return Math.max(own, padSongMs());
   const s = padFollowSong();
   return s ? Math.round(s.len * Math.min(SkriblMusicFit.most(s.len), musicFollow.times || SkriblMusicFit.timesFor(own / 1000, s.len)) * 1000) : musicFollow.ms || 0;
 }
@@ -117,7 +124,7 @@ function padFollowKey() {
 let _followed = null, _followedKey = null;
 // The fit for the replay's list `tl` (at its own pace), or null at the hand's own.
 function padFollow(tl) {
-  if (!padFollowOn()) return null;
+  if (!padFollowOn()) return padSongMs() ? { ms: padSongMs() } : null;
   const s = padFollowSong();
   if (!s) return musicFollow.at ? musicFollow : null;
   const end = tl[tl.length - 1], key = [tl.length, end.playT, end.x, end.y, padFollowKey()].join(' ');
@@ -138,6 +145,13 @@ function padFollowKept() {
   const got = padFollowOn() ? padFollow(buildPlaybackTimeline(true)) : null;
   if (got && got.at) { f.at = got.at; f.ms = got.ms; }
   return { follow: f };
+}
+// ...and as a post says it: its lines and marks as they fall in the clip,
+// which starts at the stretch's start (`by` seconds into the song) and lasts
+// `len`; or how long the song is, for a drawing that rests under one.
+function padFollowPosted(by, len) {
+  if (padFollowOn()) return SkriblMusicFit.moved(padFollowKept().follow, -by, len);
+  return padSongMs() ? { off: true, ms: padSongMs() } : null;
 }
 /* IN TIME ALL THE WAY. A drawing that follows its music takes its time from the
  * song's own clock, as heard (lib/holdtiming.js songClock), as a link's player
@@ -216,7 +230,8 @@ function resetMusicView() { if (padDrawer) padDrawer.resetView(); }
 function padMusicRow() {
   if (!window.SkriblPendingCards || !window.SkriblPendingCards.renderRow) return;
   window.SkriblPendingCards.renderRow('music', {
-    name: audioEl && audioEl._fileName, dur: audioDuration, on: musicEnabled
+    name: audioEl && audioEl._fileName, dur: audioDuration, on: musicEnabled,
+    song: SkriblMusicDrawer.songOf({ start: trimStart, end: trimEnd, duration: audioDuration })
   });
 }
 

@@ -32,11 +32,21 @@
  * and not a refactor's to make. So the mode is an explicit named argument: the
  * inconsistency is now stated at each call site instead of hidden inside six
  * copies of the arithmetic, and whoever decides has one place to change.
- */
+ *
+ * A LOOP, AND A SONG (the owner, Dec 21: "20 sec loop is arbitrary to save
+ * room, but full song seems cool"; "All yes", Dec 22, to the whole-song mock).
+ * The stretch may be up to MAX_LOOP_SECONDS now, ten minutes: a whole song.
+ * LOOP_SECONDS, the twenty there always were, is where one ends and the other
+ * begins: what Skribl picks and Beats set stay within it, a stretch within it
+ * is posted as it always was, and a longer one (`long`) is a song: kept small
+ * (lib/postedaudio.js) and played through, once, however short its drawing.
+ * A gift's tune (?tune=1) is a loop's length at the most, as the server has it
+ * (skribl/wrapping.py). verify_wholesong holds it. */
 (function () {
   'use strict';
 
-  var MAX_LOOP_SECONDS = 20;
+  var LOOP_SECONDS = 20;
+  var MAX_LOOP_SECONDS = window.SKRIBL_TUNE ? LOOP_SECONDS : 600;
   var MIN_LOOP_SECONDS = 0.5;
 
   function num(v, fallback) {
@@ -96,9 +106,15 @@
     return Math.min(MAX_LOOP_SECONDS, d, Math.max(minLength, Math.min(s, d)));
   }
 
+  // Longer than a loop: a song, or a long piece of one. (A hair's room: a loop
+  // set to twenty seconds is one.)
+  function long(seconds) { return seconds > LOOP_SECONDS + 0.01; }
+
   window.SkriblLoopTrim = {
     setHandle: setHandle,
     loopLength: loopLength,
+    long: long,
+    LOOP_SECONDS: LOOP_SECONDS,
     MAX_LOOP_SECONDS: MAX_LOOP_SECONDS,
     MIN_LOOP_SECONDS: MIN_LOOP_SECONDS
   };

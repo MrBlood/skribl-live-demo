@@ -655,11 +655,15 @@ with sync_playwright() as sp:
     # pitched with the drawing, and plays at its own speed past them, from
     # where it would be had it played from the start at that speed. Read off
     # each song as it starts: its rate, and where in the clip it starts, from
-    # 1.2s into the drawing.
+    # 1.2s into the drawing. IN THE ARTIST'S STRETCH OF IT (this post's is 1 to
+    # 3 seconds of its 6), as a link plays it: the feed played the whole file
+    # from its beginning, whatever it was trimmed to, until a whole song kept
+    # small gave it somewhere to begin (Dec 22). A song the editors post is cut
+    # to its stretch already, so this is one posted another way.
     song_at = pg.evaluate("""async (id) => {
         const p = window.SkriblInline.find(id), seen = [], real = AudioBufferSourceNode.prototype.start;
         AudioBufferSourceNode.prototype.start = function (when, off) {
-          if (this.loop) seen.push({ rate: this.playbackRate.value, off: off || 0, dur: this.buffer ? this.buffer.duration : 0 });
+          if (this.loop) seen.push({ rate: this.playbackRate.value, off: off || 0, dur: this.buffer ? this.buffer.duration : 0, from: this.loopStart, to: this.loopEnd });
           return real.apply(this, arguments); };
         const out = { rule: [0.25, 0.5, 1, 2, 4, 8, 16, 94].map((r) => window.SkriblReplayLine.songRate(r)) };
         try {
@@ -675,8 +679,8 @@ with sync_playwright() as sp:
         s, sr = song_at.get("x" + str(r)), (r if 0.5 <= r <= 2 else 1)
         if not s or not s["dur"]:
             return False
-        want = (1200 / r * sr / 1000 + 0.03 * sr) % s["dur"]
-        return s["rate"] == sr and abs(s["off"] - want) < 0.02
+        want = s["from"] + (1200 / r * sr / 1000 + 0.03 * sr) % (s["to"] - s["from"])
+        return s["rate"] == sr and abs(s["off"] - want) < 0.02 and (s["from"], s["to"]) == (1, 3)
     check("the rule: a song keeps up between half and double, and keeps its own speed outside them",
           song_at["rule"] == [1, 0.5, 1, 2, 1, 1, 1, 1], json.dumps(song_at["rule"]))
     check("a post's song at 2x is pitched with the drawing, from where the drawing is",
@@ -2075,7 +2079,13 @@ with sync_playwright() as sp:
     #   line saying it is in time (lib/replayline.js, and before it is
     #   fetched), and its song ended on its last beat as the drawing is done
     #   (frame, fadeOut's `by`). 98,426 B measured.
-    EMBED_RATCHET = 98_426
+    # RAISED (a whole song, the owner's "All yes", Dec 22), +1,227 B: its song
+    #   found behind its mark (lib/holdtiming.js songAt, and lay()'s rest under
+    #   it, +575), and here (+652) the stretch of its file that plays, a Flip's
+    #   pages going round until it is over, its own end, no dot on a finished
+    #   drawing, and a long song let go when its post goes back to rest (80 MB
+    #   of a phone's memory for three and a half minutes). 99,653 B measured.
+    EMBED_RATCHET = 99_653
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone

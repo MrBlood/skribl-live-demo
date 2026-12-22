@@ -1994,6 +1994,11 @@ Render, so the lasting fix belongs to Pad and Flip themselves.
   on, files and compressed bytes, each with about 5% of room. Measured the
   same day (DECISIONS: "M1, measured on three phones"): the Pad had grown to
   133 files and 494 KB before it can be drawn on.
+- **THE FIRST PIECE MOVED OUT** (Dec 22, when a whole song's code went past the
+  Pad's line): Skribl's ears, lib/musicears.js, come once the page is up. One
+  place asks for them and waits (lib/musicdrawer.js listenTo), which is why it
+  was the easy one; the next easiest are the same kind, a file one place asks
+  for after a tap.
 - **MEASURED, NOT BUILT** (Nov 8, the same slow phone over HTTP/2):
   - Drawing first, everything that is not drawing loaded right after the
     editor is up: Pad 3.2 to 2.3 s, Flip 3.6 to 2.9 s. Loading those pieces
@@ -3740,7 +3745,7 @@ or 5 seconds), nothing longer, everybody starting at 3 (DECISIONS.md):
 4. Flip: not yet. A face is drawn in the Pad until I10, animated profile
    pictures (6ay, 36), and then it is asked again.
 
-## 6bf. A full song, the drawing fitted to it, and a video you could release (owner, Dec 21: "Also maybe a full song?") — FILED; THE FIRST PART, THE DRAWING FITTED TO ITS MUSIC, BUILT Dec 22 (Follow the music)
+## 6bf. A full song, the drawing fitted to it, and a video you could release (owner, Dec 21: "Also maybe a full song?") — FILED; THE FIRST PART, THE DRAWING FITTED TO ITS MUSIC, BUILT Dec 22 (Follow the music); THE SECOND, A WHOLE SONG, BUILDING (its picks 1 and 4 built Dec 22)
 
 The owner, Dec 21, about 7:30 PM, while the lost-drawing mend was being built
 (each kept on one line, as typed):
@@ -3768,7 +3773,7 @@ a song they made, with the hand they drew it in.
 
 WHAT THERE IS TODAY (checked Dec 21):
 - A song under a drawing is a stretch of up to TWENTY SECONDS that goes round
-  (skribl/static/lib/looptrim.js, MAX_LOOP_SECONDS, both editors), set to save
+  (skribl/static/lib/looptrim.js, LOOP_SECONDS now, both editors), set to save
   room (the owner's own words above). The server's ceilings are far past it: 12
   MB and 15 minutes (skribl/validation.py).
 - ROOM MAY NOT BE THE WALL IT WAS. The loop is posted uncompressed (a WAV, one
@@ -3815,11 +3820,26 @@ long as its music. What a full song still needs: the loop's twenty seconds
 lifted, a way to keep it and send it that is not a WAV, and an answer to 2.
 THE SECOND PART, A WHOLE SONG, MOCKED Dec 22, with sound
 (https://claude.ai/artifact/QccVcCCekbMSWifWdBURTi; DECISIONS.md, "A whole
-song, mocked"): waiting on the owner's four picks (Whole song under Length; a
-line chosen by tapping it on the drawing; a short drawing drawing itself
-again; one line about whose song it is), and on whether DRAW TO IT, the song
-playing as you draw and each line kept where it fell in it, is mocked before
-the video.
+song, mocked"), and the owner, about 11:35 AM: "All yes". The four picks: (1)
+Whole song under Length; (2) a line chosen by tapping it on the drawing; (3) a
+short drawing drawing itself again, as many times as you say; (4) one line
+about whose song it is. 1 AND 4 ARE BUILT (DECISIONS.md, "A whole song"), with
+a post, a link, the feed, a video and Flip. Next here: 2, then 3, then how it
+is told (How it works' films). Then the video's mock (4 and 5 above).
+
+DRAW TO IT, LIKED, AND WAITING TO BE WORKED OUT WITH THE OWNER. Cal's idea, at
+the foot of that mock: "You can have the loop playing while you draw today, but
+the Pad doesn't remember where in the song each line fell. What if it did? The
+song would start with your first line, and your hand would be in time because
+you heard it. Nothing to fit afterwards. It might be the most Pad thing of all."
+The owner, Dec 22, about 11:40 AM: "Also for later, I like this idea, but we
+need to refine it". So it is not mocked yet: its questions go to the owner
+first. Cal's list, none decided: what plays while you draw (the song from its
+top, or from where you are); what happens when you stop to think (the song
+waits with you, or goes on without you); a second take (from where the first
+ended, or over the same bars again); a line that came a little late (kept as it
+fell, or eased to the beat, as Follow the music's slider does); and the sound
+off, or a phone in a quiet room.
 IT WAS MOCKED (Dec 21, near midnight; with sound:
 https://claude.ai/artifact/8xBGga19nSPLvcDHkVkDV4), 1 above alone. How it works'
 cat and a tune written for it (ours: eight bars at 100, four quiet and four

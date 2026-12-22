@@ -13,14 +13,20 @@
 
    This lives in ONE partial rather than inline in two templates on purpose:
    app.js and flip.js already define 57 of the same functions between them, and
-   verify_surfaces.py exists because that divergence is what ships bugs here. #}
+   verify_surfaces.py exists because that divergence is what ships bugs here.
+
+   SKRIBL'S EARS COME THIS WAY TOO (Dec 22). Nothing is there to hear before a
+   song is added, so a first open does not wait for them: lib/musicdrawer.js
+   asks for lib/musicears.js once the page has loaded and is idle, or as a song
+   is added sooner. A whole song needed the room (verify_firstopen). #}
 <script nonce="{{ csp_nonce }}">
   // Content-busted URLs, resolved server-side. Presence here means the file is
   // deployed and reachable — which is exactly what the export sheet needs to
   // know, and it knows it without paying for the download.
   window.SKRIBL_VENDOR = {
     gifenc: {{ skribl_asset('gifenc.min.js') | tojson }},
-    mp4muxer: {{ skribl_asset('mp4-muxer.min.js') | tojson }}
+    mp4muxer: {{ skribl_asset('mp4-muxer.min.js') | tojson }},
+    ears: {{ skribl_asset('lib/musicears.js') | tojson }}
   };
 
   // Load a vendored library once, on demand. Repeat calls share the in-flight

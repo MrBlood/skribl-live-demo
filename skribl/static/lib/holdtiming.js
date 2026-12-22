@@ -148,13 +148,22 @@
    * bar, the scrub, the water, a file) follows by itself. After its last line
    * the picture rests until `ms`: an entry that paints nothing (`rest`). The
    * list says it was laid (`follows`), for whoever tells a viewer so.
-   * One that does not name every line, or says no times, is not this drawing's,
-   * and it plays as drawn. skribl/validation.py _follow_times is its other
-   * copy, for the line under a post, held to this one by verify_follow. */
+   * One that does not name every line is not this drawing's, and it plays as
+   * drawn. skribl/validation.py _follow_times is its other copy, for the line
+   * under a post, held to this one by verify_follow.
+   * A WHOLE SONG THE DRAWING DOES NOT FOLLOW (Dec 22): `ms` and no `at`. It is
+   * drawn as it was drawn, then the picture rests while the song plays on to
+   * its end. Either way the replay is as long as its song (`thru`). */
   function lay(tl, f) {
     var at = f && f.at, ms = f && +f.ms, n = tl ? tl.length : 0, m = at ? at.length / 2 : 0, L = [], T, i, k, b, q;
     for (i = 0; i < n; i++) if (!tl[i].rc && (!i || tl[i].start)) L.push(i);
-    if (!m || m !== L.length || !(ms > 0)) return tl;
+    if (!n || !(ms > 0) || (at && (!m || m !== L.length))) return tl;
+    q = tl[n - 1];
+    function rest() {
+      if (ms > q.playT) { tl.push({ x: q.x, y: q.y, color: q.color, size: q.size, pen: q.pen, i: q.i, playT: ms, rest: true }); tl.thru = true; }
+      return tl;
+    }
+    if (!at) return rest();
     T = tl.map(function (p) { return p.playT; });
     // Entries `i` to `z`, in the proportion they were between points a and b: from y to y1.
     function run(i, z, a, b, y, y1) {
@@ -166,10 +175,26 @@
       if (k + 1 < m) run(b + 1, L[k + 1] - 1, b, L[k + 1], at[2 * k + 1], at[2 * k + 2]);
     }
     for (i = b + 1; i < n; i++) tl[i].playT = at[2 * m - 1] + T[i] - T[b];   // a moment after the last line
-    q = tl[n - 1];
-    tl.follows = true;
-    if (ms > q.playT) tl.push({ x: q.x, y: q.y, color: q.color, size: q.size, pen: q.pen, i: q.i, playT: ms, rest: true });
-    return tl;
+    tl.follows = tl.thru = true;
+    return rest();
+  }
+  /* WHERE A WHOLE SONG BEGINS IN ITS FILE, in seconds; 0 for any other
+   * (lib/postedaudio.js, A WHOLE SONG). One Skribl kept small has a mark laid
+   * before it: two thousandths of a second of tone in the quiet, four tenths
+   * before its first moment. What this browser's decoder put ahead of the file
+   * moved both alike, so the mark says where the song is. It is asked for by
+   * its shape: the file's first moments have to be that mark and next to
+   * nothing else, which no song is. */
+  function songAt(b) {
+    var x = b.getChannelData(0), r = b.sampleRate, k = 0, all = 0, s = 0, e = 0, i, w;
+    if (b.duration < 20) return 0;
+    for (i = 1; i < r / 4; i++) if (Math.abs(x[i]) > Math.abs(x[k])) k = i;
+    for (i = 0; i < k + r / 4; i++) {
+      all += x[i] * x[i];
+      w = (i - k) / r * 1000;
+      if (Math.abs(w) < 1) s += x[i] * (w = Math.pow(Math.cos(Math.PI / 2 * w), 2) * Math.cos(6 * Math.PI * w)), e += w * w;
+    }
+    return s * s > e * all / 2 ? k / r + 0.4 : 0;
   }
   function spanMs(frame) {
     var p = frame && frame.strokes;
@@ -470,6 +495,7 @@
     displayAt: displayAt,
     untie: untie,
     lay: lay,
+    songAt: songAt,
     songClock: songClock
   };
 

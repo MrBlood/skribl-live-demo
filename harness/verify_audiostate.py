@@ -448,8 +448,10 @@ postcode = "\n".join(_re.sub(r"//.*$", "", ln) for ln in postjs.split("\n"))
 check("BUG A: trims are installed synchronously, outside the media event",
       "trimEnd = data.music.trimEnd != null ? data.music.trimEnd : null;" in appjs,
       "the synchronous install is gone")
+# currentAudioBuffer: what was decoded, or the song cut out of it (a whole song
+# kept small starts a moment into its file, lib/postedaudio.js opened()).
 check("BUG A: the decoded buffer is the authoritative duration",
-      "audioDuration = audioBuffer.duration;" in appjs
+      "audioDuration = currentAudioBuffer.duration;" in appjs
       and "if (trimEnd == null) trimEnd = Math.min(audioDuration, 20);" in appjs)
 check("BUG B: posting locates media through the shared accessor",
       "currentFrameMedia(payload)" in postcode and "payload.music" not in postcode,

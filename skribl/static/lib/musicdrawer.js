@@ -242,6 +242,14 @@
   // Where the beat came from, as the Beat door's tile says it.
   function bpmFrom(tp) { return tp.by === 'end' ? 'by hand' : tp.heard ? 'heard' : 'tapped'; }
   // "8 beats", "8.8 beats", "1 beat": whole when it is within a twentieth.
+  // ...with what it is in: "8s", "1:39" (a clock needs no s).
+  function lasts(s) { var w = says(s); return w.indexOf(':') < 0 ? w + 's' : w; }
+  function clock(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + s % 60; }
+  // A WHOLE SONG (lib/looptrim.js long()): the stretch longer than a loop, and
+  // the stretch all of one. A short sound taken whole is a loop still.
+  function isSong(t) { return global.SkriblLoopTrim.long(t.end - t.start); }
+  function isWhole(t) { return global.SkriblLoopTrim.long(t.duration) && t.start < 0.005 && t.end > t.duration - 0.005; }
+  function songOf(t) { return t.duration > 0 ? isWhole(t) ? 'whole' : isSong(t) ? 'piece' : null : null; }
   function beatWords(n) {
     var w = Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1);
     return w + (w === '1' ? ' beat' : ' beats');
@@ -461,6 +469,7 @@
     }
     function timesFor(v, tile, a, b) {
       var r = roomOfTile(tile), s = '';
+      if (isSong({ start: a, end: b })) return clock(a) + '\u2013' + clock(b);   // "0:00–1:39", as the row says a song
       for (var d = 2; d >= 0; d--) {
         s = a.toFixed(d) + '\u2013' + b.toFixed(d);
         if (!(r > 0) || fitsIn(v, s, r)) break;
@@ -829,10 +838,7 @@
      * song slides under it. Its ends are the loop's; let go, they settle as
      * above. ---------------------------------------------------------------- */
     // "3s", "8.4s", and over a minute "1:05" (it read "1:05s").
-    function laneName(secs) {
-      var w = 'Your ' + work, t = says(secs);
-      return w + ' \u00b7 ' + (secs > 0 ? (t.indexOf(':') < 0 ? t + 's' : t) : 'nothing drawn yet');
-    }
+    function laneName(secs) { return 'Your ' + work + ' \u00b7 ' + (secs > 0 ? lasts(secs) : 'nothing drawn yet'); }
     var tl = global.SkriblMusicTimeline ? global.SkriblMusicTimeline.create($('musicTimeline'), {
       trim: h.trim, buffer: h.buffer, hasTrack: h.hasTrack, crossfade: h.crossfade, tempo: tempo,
       lane: h.lane, laneKey: h.laneKey, pageArt: h.pageArt, laneHeight: h.laneHeight,
@@ -894,7 +900,7 @@
     // One frame of the copy; true while it is still easing to its framing.
     function fwDraw(dt) {
       var t = h.trim(), tp = tempo(), p = tp ? 60 / tp.bpm : 0, len = heard(t, h.crossfade());
-      var html = '<b>' + len.toFixed(2) + 's</b>' + (p > 0 ? ' · ' + beatWords(len / p) : '');
+      var html = '<b>' + (isSong(t) ? lasts(len) : len.toFixed(2) + 's') + '</b>' + (isWhole(t) ? ' · the whole song' : p > 0 ? ' · ' + beatWords(len / p) : '');
       if (fwWords && fwWords._html !== html) { fwWords.innerHTML = html; fwWords._html = html; }
       var w = fwCv ? fwCv.clientWidth : 0, hh = fwCv ? fwCv.clientHeight : 0, dpr = global.devicePixelRatio || 1;
       if (!(w > 0) || !(hh > 0)) return false;
@@ -930,8 +936,10 @@
       if (p > 0) {
         var k0 = Math.round((t.start - tp.phase) / p), nb = inBar(tp);
         x.fillStyle = ink;
+        var ppb = p / span * w;   // too close to tell apart, bars; then every fourth (as the timeline)
         for (var kb = Math.ceil((v0 - tp.phase) / p); tp.phase + kb * p <= v0 + span; kb++) {
           var bar = ((kb - k0) % nb + nb) % nb === 0;
+          if (ppb < 6 && !bar || ppb * nb < 6 && (kb - k0) % (4 * nb)) continue;
           x.globalAlpha = bar ? 0.9 : 0.6;
           x.beginPath(); x.arc(X(tp.phase + kb * p), 8, bar ? 2.6 : 1.8, 0, 7); x.fill();
         }
@@ -1078,19 +1086,45 @@
     // is null until it has listened, and false when there is no steady beat.
     // `pickedNew` is the pick a new song started on, while the loop is still it,
     // and `beatsPick` the one Beats made (below).
+    // THEY COME ONCE THE PAGE IS UP (_skribl_vendor.html), so a first open does
+    // not wait for them; a song added sooner asks for them then, and is heard
+    // as they arrive. Where they cannot come (no network, a host's policy) the
+    // pick stands as it was set, as it did where there were none.
     var ears = null, earsFor = null, earsHeard = null, earsKey = '', earsPick = null, pickedNew = null, beatsPick = null;
+    function earsCome() {
+      if (global.SkriblEars || !global.skriblLoadVendor || !(global.SKRIBL_VENDOR || {}).ears) return Promise.resolve();
+      return global.skriblLoadVendor('ears').catch(function () {});
+    }
     function listenTo(buf) {
-      if (!global.SkriblEars || !buf || buf === earsFor) return;
+      if (!buf || buf === earsFor) return;
       if (ears) ears.cancel();
       earsFor = buf; earsHeard = null; earsKey = ''; beatsPick = null;
-      ears = global.SkriblEars.listen(buf, function (H) {
-        ears = null;
-        if (earsFor !== buf) return;
-        earsHeard = global.SkriblEars.steady(H) ? H : false;
-        heardIt();
-      });
+      function listen() {
+        ears = global.SkriblEars.listen(buf, function (H) {
+          ears = null;
+          if (earsFor !== buf) return;
+          earsHeard = global.SkriblEars.steady(H) ? H : false;
+          heardIt();
+        });
+      }
+      if (global.SkriblEars) listen();
+      else {
+        var off = false, p = pickedNew;
+        ears = { cancel: function () { off = true; } };
+        earsCome().then(function () {
+          if (off || earsFor !== buf) return;
+          if (global.SkriblEars) { listen(); return; }
+          ears = null;
+          if (p && p === pickedNew && p.fits && isPick(p) && h.fitted) h.fitted();
+          sync();
+        });
+      }
       syncTap();
     }
+    (function () {
+      function idle() { if (global.requestIdleCallback) global.requestIdleCallback(earsCome, { timeout: 4000 }); else setTimeout(earsCome, 1200); }
+      if (document.readyState === 'complete') idle(); else global.addEventListener('load', idle, { once: true });
+    }());
     function forgetEars() {
       if (ears) ears.cancel();
       ears = null; earsFor = null; earsHeard = null; earsKey = ''; earsPick = null; pickedNew = null; beatsPick = null;
@@ -1104,8 +1138,8 @@
       var tp = tempo(), bar = tp ? inBar(tp) : earsHeard.bar, key = secs.toFixed(3) + '|' + d.toFixed(3) + '|' + bar;
       if (key !== earsKey) {
         earsKey = key;
-        earsPick = global.SkriblEars.pick(earsHeard, { duration: d, target: secs > 0 ? secs : T.MAX_LOOP_SECONDS,
-          maxLoop: T.MAX_LOOP_SECONDS, minLoop: T.MIN_LOOP_SECONDS, fadeMs: PICK_FADE_MS, bar: bar });
+        earsPick = global.SkriblEars.pick(earsHeard, { duration: d, target: secs > 0 ? secs : T.LOOP_SECONDS,
+          maxLoop: T.LOOP_SECONDS, minLoop: T.MIN_LOOP_SECONDS, fadeMs: PICK_FADE_MS, bar: bar });
       }
       return earsPick;
     }
@@ -1130,8 +1164,8 @@
       var secs = !h.fitsByDefault ? 0 : drawing != null ? drawing : h.drawingSeconds(), ms, end;
       var P = earsPickFor(secs, d);
       if (P) return fromEars(P, secs);
-      if (secs > 0) { ms = fadeFor(secs); end = T.loopLength(secs + ms / 1000, d); }
-      else { end = Math.min(d, T.MAX_LOOP_SECONDS); ms = fadeFor(end); }
+      if (secs > 0) { ms = fadeFor(secs); end = Math.min(T.LOOP_SECONDS, T.loopLength(secs + ms / 1000, d)); }
+      else { end = Math.min(d, T.LOOP_SECONDS); ms = fadeFor(end); }
       return { start: 0, end: end, ms: ms, fits: secs > 0 && near(heard({ start: 0, end: end }, ms), secs) };
     }
     // The loop's length in whole bars of the beat, 4, 8, 16 or 32 (3, 6, 12
@@ -1167,7 +1201,6 @@
       // where a new song starts: not a step
       quietly(function () { setPick(p); });
       pickedNew = p;
-      if (!global.SkriblEars) return p;
       if (h.buffer && h.buffer()) listenTo(h.buffer());
       return { start: p.start, end: p.end, ms: p.ms, fits: false };
     }
@@ -1202,8 +1235,9 @@
     }
     // Any change made here to the loop: a settle still gliding would undo it.
     function touched() { stopGlide(); retime(); }
-    /* ---- The one line: "4.00s · 8 beats · fits your drawing". What is heard
-     * each time round, to the hundredth; the beats once there is a tempo;
+    /* ---- The one line: "4.00s · 8 beats · fits your drawing", or "1:39 · the
+     * whole song · your drawing lasts as long". What is heard each time round,
+     * to the hundredth (a song, as a clock); the beats once there is a tempo;
      * against the drawing once there is one. A loop that was the pick and is
      * not now, because the drawing changed, says only that: shorter or longer
      * than the drawing, and the Length door has the way back. Nobody is told
@@ -1214,6 +1248,7 @@
     function against(len, secs) {
       if (!(secs > 0)) return '';
       if (following()) { var n = timesNow(len, secs); return 'your ' + work + (n > 1 ? ' lasts ' + n + ' times round' : ' lasts as long'); }
+      if (isSong(h.trim()) && len > secs && !near(len, secs)) return h.follow ? 'plays on after your ' + work : 'your ' + work + ' goes round under it';
       if (near(len, secs)) return 'fits your ' + work;
       return (len < secs ? 'shorter' : 'longer') + ' than your ' + work;
     }
@@ -1221,7 +1256,7 @@
       if (!pickLine) return;
       pickLine.hidden = !h.hasTrack();
       if (pickLine.hidden) return;
-      var len = heard(h.trim(), h.crossfade()), p = beatSecs(), beats = p > 0 ? beatWords(len / p) : '', vs = against(len, secs);
+      var len = heard(h.trim(), h.crossfade()), p = beatSecs(), song = isSong(h.trim()), beats = p > 0 ? beatWords(len / p) : '', vs = against(len, secs);
       // LISTENING, louder (the owner: "if it is significant then accentuate
       // it"; a two-minute song takes a few seconds on a mid-range phone):
       // where the beats will be, "listening for the beat" in the accent's
@@ -1229,10 +1264,11 @@
       // (styles.css).
       var listen = !beats && !tempo() && !!ears ? '<span class="mt-pick-listen">listening'
         + '<span class="mt-pick-long"> for the beat</span><span class="mt-pick-short">\u2026</span></span>' : '';
+      if (!listen && isWhole(h.trim())) beats = 'the whole song';
       // what it is against the drawing in a span of its own: on a narrow
       // phone it takes its own row, whatever it says (styles.css)
-      var html = '<b>' + len.toFixed(2) + 's</b>' + (beats ? ' · ' + beats : listen ? ' · ' + listen : '')
-        + (vs ? '<span class="mt-pick-vs"><span class="mt-pick-sep"> · </span>' + vs + '</span>' : beats || listen ? '' : once ? ' · plays once' : ' loop');
+      var html = '<b>' + (song ? lasts(len) : len.toFixed(2) + 's') + '</b>' + (beats ? ' · ' + beats : listen ? ' · ' + listen : '')
+        + (vs ? '<span class="mt-pick-vs"><span class="mt-pick-sep"> · </span>' + vs + '</span>' : beats || listen || song ? '' : once ? ' · plays once' : ' loop');
       if (pickText && pickText._html !== html) { pickText.innerHTML = html; pickText._html = html; }
     }
 
@@ -1245,14 +1281,17 @@
      * time, and the one line says the rest. Each says what it makes:
      * the pick its length, in beats when the beat is Skribl's, and lit, the
      * loop's own (a count tapped on Beats is Skribl's pick for that many
-     * beats); Fit the drawing's; Whole song the song's, or its first 20s.
+     * beats); Fit the drawing's; Whole song the song's, or its first ten
+     * minutes. (It was Longest loop, the first 20s of most songs, until the
+     * owner's "All yes", Dec 22, to the whole-song mock.)
      * While a song a draft brought back is heard again, the pick waits,
      * listening: until then it is the one without ears.
      * As long as my drawing: what is heard as long as the drawing, its start
      * kept unless that would run it past the song's end (it was Match Drawing
      * Time, then Fit my drawing until Dec 22, when Follow the music came to
-     * fit the drawing). Whole song: the song from its top, or the longest
-     * loop there is when the song is longer than that. */
+     * fit the drawing). Whole song: the song from its top to its end, played
+     * through once, so with no smooth restart; and a drawing follows it, for as
+     * long as it lasts, unless Follow the music was turned off by hand. */
     var pickCard = $('musicPickCard'), pickSub = $('musicPickSub');
     var fit = $('matchDrawingBtn'), fitSub = $('musicFitSub');
     var whole = $('musicWholeBtn'), wholeName = $('musicWholeName'), wholeSub = $('musicWholeSub');
@@ -1264,15 +1303,17 @@
     // A loop's length heard, in beats of `tp`, or in seconds.
     function lengthOf(t, ms, tp) {
       var len = heard(t, ms);
-      return tp && tp.bpm > 0 ? beatWords(len * tp.bpm / 60) : says(len) + 's';
+      return tp && tp.bpm > 0 && !isSong(t) ? beatWords(len * tp.bpm / 60) : lasts(len);
     }
     function lit(el, on) {
       if (!el) return;
       if (el.classList.contains('active') !== on) el.classList.toggle('active', on);
       el.setAttribute('aria-pressed', String(on));
     }
+    var rowSays = null;
     function syncLength(secs) {
-      var t = h.trim(), ok = h.hasTrack(), d = t.duration, ms = h.crossfade();
+      var t = h.trim(), ok = h.hasTrack(), d = t.duration, ms = h.crossfade(), row = ok ? songOf(t) : null;
+      if (row !== rowSays) { rowSays = row; if (ok) h.syncRow(); }
       if (secs == null) secs = ok ? h.drawingSeconds() : 0;
       syncLine(secs);
       var longest = Math.min(d, T.MAX_LOOP_SECONDS), P = ok ? pickNow(secs) : null, hold = !!ears && !pickedNew;
@@ -1292,14 +1333,14 @@
       if (fit) {
         fit.disabled = !ok || !(secs > 0);
         lit(fit, litNow === 'fit');
-        if (fitSub) fitSub.textContent = secs > 0 ? says(secs) + 's' : "once you've drawn";
+        if (fitSub) fitSub.textContent = secs > 0 ? lasts(secs) : "once you've drawn";
       }
       if (whole) {
         whole.disabled = !ok;
         lit(whole, litNow === 'whole');
         var all = ok && d <= T.MAX_LOOP_SECONDS + EPS;
-        if (wholeName) wholeName.textContent = all || !ok ? 'Whole song' : 'Longest loop';
-        if (wholeSub) wholeSub.textContent = !ok ? '' : all ? says(d) + 's' : 'the first ' + says(longest) + 's';
+        if (wholeName) wholeName.textContent = all || !ok ? 'Whole song' : 'Longest piece';
+        if (wholeSub) wholeSub.textContent = !ok ? '' : all ? lasts(d) : 'the first ' + lasts(longest);
       }
     }
     // The way back: Skribl's pick, tapped while the loop is not it. The card
@@ -1478,6 +1519,11 @@
       if (!h.hasTrack()) return;
       choose('whole');
       setTrim(0, Math.min(h.trim().duration, T.MAX_LOOP_SECONDS));
+      if (isSong(h.trim())) {
+        if (h.crossfade() > 0) setFade(0);
+        var f = followOf();
+        if (h.follow && FT && !(f && f.off)) setFollow({ times: 0 });
+      }
       touched();
       h.refresh();
       changed();
@@ -1541,7 +1587,7 @@
     function syncHear(secs) {
       var looping = pv.on && pv.mode === 'loop';
       if (previewBtn) {
-        twoLines(previewBtn, looping ? 'Stop' : 'Hear', once ? 'the tune' : 'the loop');
+        twoLines(previewBtn, looping ? 'Stop' : 'Hear', once ? 'the tune' : h.hasTrack() && isSong(h.trim()) ? 'the song' : 'the loop');
         previewBtn.classList.toggle('playing', looping);
         previewBtn.disabled = !h.hasTrack();
       }
@@ -1975,14 +2021,14 @@
     }
     function repick(c, t) {
       var now = heard(t, h.crossfade()), want = c * earsHeard.period, a = t.start + now - want;
-      var P = global.SkriblEars.pick(earsHeard, { duration: t.duration, target: want, maxLoop: T.MAX_LOOP_SECONDS,
+      var P = global.SkriblEars.pick(earsHeard, { duration: t.duration, target: want, maxLoop: T.LOOP_SECONDS,
         minLoop: T.MIN_LOOP_SECONDS, fadeMs: PICK_FADE_MS, from: Math.max(0, Math.min(t.start, a)), to: Math.max(t.start, a), near: t.start,
         bar: inBar(tempo()) });
       return P && P.beats === c ? fromEars(P, 0) : null;
     }
     function roomFor(c) {
       var p = beatSecs(), xf = h.crossfade() / 1000;
-      return p > 0 && c * p + xf <= Math.min(T.MAX_LOOP_SECONDS, h.trim().duration) + EPS;
+      return p > 0 && c * p + xf <= Math.min(T.LOOP_SECONDS, h.trim().duration) + EPS;
     }
     function syncBeats() {
       if (!beatsRow || !beatsSeg) return;
@@ -2239,7 +2285,7 @@
       if (!show) return;
       setOn(ftOn, !!f);
       var beat = !!tempo(), put = f && f.marks ? marksNow() : {}, marks = Object.keys(put).length;
-      var says = !f ? 'Your ' + work + ' keeps its own pace.' : !beat ? 'It lasts as long as the music.'
+      var says = !f ? 'Your ' + work + ' keeps its own pace' + (isSong(h.trim()) && len > secs ? ', then rests while the song plays on.' : '.') : !beat ? 'It lasts as long as the music.'
         : f.near ? 'It lasts as long, and its lines start on the beat.' : 'It lasts as long, at your own timing.';
       if (ftSub.textContent !== says) ftSub.textContent = says;
       if (!f) { inHand = null; if (!ftMore.hidden) foldMore(); return; }
@@ -2421,5 +2467,5 @@
     };
   }
 
-  global.SkriblMusicDrawer = { wire: wire, tempoFrom: tempoFrom, heard: heard };
+  global.SkriblMusicDrawer = { wire: wire, tempoFrom: tempoFrom, heard: heard, songOf: songOf };
 })(window);
