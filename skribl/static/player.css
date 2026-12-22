@@ -1041,7 +1041,6 @@ body.playback-paused .tap-paused { display: grid; }
   font-variant-numeric: tabular-nums;
   transition: color .2s var(--ease);
 }
-@media (prefers-reduced-motion: reduce) { .mt-tl-held { transform: translate(-50%, 0); transition: opacity .14s ease; } }
 
 .photo-bg-img {
   position: absolute;
