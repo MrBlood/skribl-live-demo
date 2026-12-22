@@ -3745,7 +3745,7 @@ or 5 seconds), nothing longer, everybody starting at 3 (DECISIONS.md):
 4. Flip: not yet. A face is drawn in the Pad until I10, animated profile
    pictures (6ay, 36), and then it is asked again.
 
-## 6bf. A full song, the drawing fitted to it, and a video you could release (owner, Dec 21: "Also maybe a full song?") — FILED; THE FIRST PART, THE DRAWING FITTED TO ITS MUSIC, BUILT Dec 22 (Follow the music); THE SECOND, A WHOLE SONG, BUILDING (its picks 1 and 4 built Dec 22)
+## 6bf. A full song, the drawing fitted to it, and a video you could release (owner, Dec 21: "Also maybe a full song?") — FILED; THE FIRST PART, THE DRAWING FITTED TO ITS MUSIC, BUILT Dec 22 (Follow the music); THE SECOND, A WHOLE SONG, BUILT Dec 22 (all four picks); THE VIDEO NEXT
 
 The owner, Dec 21, about 7:30 PM, while the lost-drawing mend was being built
 (each kept on one line, as typed):

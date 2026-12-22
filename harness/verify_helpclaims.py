@@ -390,6 +390,8 @@ CLAIMS = {
     "Whole song": ["verify_musicdoors.py::Whole song takes all of a short song and all of a long one, and says how long",
                    "verify_wholesong.py::one tap: the song from its top to its end, cut clean, and the drawing follows it for as long as it lasts",
                    "verify_wholesong.py::and its replay is drawn at the hand's own pace, then rests to the song's end with no dot on it",
+                   "verify_wholesong.py::a short drawing under a whole song draws itself again: the row says four times, each from a bar",
+                   "verify_wholesong.py::plus and minus change how many: five, then as many as leave it half as long as it was drawn; once is slowly, all the way through",
                    "verify_wholesong.py::past ten minutes it is the first ten",
                    "verify_wholesong.py::Flip has the same card: the whole song, its pages going round under it",
                    "verify_wholesong.py::posted by its own sheet: the song squeezed, where it starts and ends in itself, and where each line goes",

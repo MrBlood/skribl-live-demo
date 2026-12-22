@@ -191,29 +191,34 @@ def _lines_of(pts, moments):
 
 
 def _follow_times(play_t, play, pts, moments, follow):
-    """lib/holdtiming.js lay(), for the timing only: (play_t, play) with each
-    line where the drawing's music has it, or None for a `follow` that does
-    not name every line, which is not this drawing's. With no `at`, as it was
-    drawn, resting until its song is over."""
+    """lib/holdtiming.js lay(), for the timing only: ([play_t, ...], play),
+    each time the drawing is drawn, with each line where its music has it, or
+    None for a `follow` that does not name every line as many times as it is
+    drawn, which is not this drawing's. With no `at`, as it was drawn, resting
+    until its song is over."""
     at, ms, lines = follow.get("at"), float(follow["ms"]), _lines_of(pts, moments)
     if not at:
-        return play_t, max(ms, play)
-    m = len(at) // 2
-    if m != len(lines):
+        return [play_t], max(ms, play)
+    n = len(lines)
+    turns, over = divmod(len(at) // 2, n)
+    if over or not 1 <= turns <= MAX_FOLLOW_TURNS or (turns > 1 and turns * len(pts) > MAX_FOLLOW_LAID):
         return None
-    out = list(play_t)
-    for k in range(m):
-        a, b = lines[k], (lines[k + 1] if k + 1 < m else len(pts)) - 1
-        s, e, span = float(at[2 * k]), float(at[2 * k + 1]), play_t[b] - play_t[a]
-        for i in range(a, b + 1):
-            out[i] = s + ((e - s) * (play_t[i] - play_t[a]) / span if span > 0 else 0)
+    out = []
+    for r in range(turns):
+        one = list(play_t)
+        for k in range(n):
+            a, b = lines[k], (lines[k + 1] if k + 1 < n else len(pts)) - 1
+            s, e, span = float(at[2 * (r * n + k)]), float(at[2 * (r * n + k) + 1]), play_t[b] - play_t[a]
+            for i in range(a, b + 1):
+                one[i] = s + ((e - s) * (play_t[i] - play_t[a]) / span if span > 0 else 0)
+        out.append(one)
     return out, max(ms, float(at[-1]) + play - play_t[-1])
 
 
 def _play_times(payload):
     """THE REPLAY'S CLOCK AT EVERY POINT of a Pad drawing, as the player runs
     it at 1x (inlineplayer.js buildTimeline): (points, drawn, play_t, play,
-    moments), or None for a Flip and a drawing of fewer than two points.
+    moments, again), or None for a Flip and a drawing of fewer than two points.
 
       drawn    every positive gap between consecutive points, uncapped
       play_t   when each point is laid down in the replay: the same gaps, each
@@ -222,6 +227,8 @@ def _play_times(payload):
       play     how long the whole replay runs, the runs after the last point
                included
       moments  the recolour moments (_recolor_moments), for the line's shape
+      again    a short drawing that draws itself again under its song: each
+               time after the first, as play_t; else none
 
     A drawing that follows its music has its lines where the music has them,
     and runs as long as it; one under a whole song it does not follow rests
@@ -261,10 +268,10 @@ def _play_times(payload):
             j += 1
         play_t[i] += shift
     play = play_t[-1] + _RECOLOR_RUN_MS * (len(moments) - j)   # the runs after the last point
-    follow = _follow_of(payload)
+    follow, again = _follow_of(payload), []
     if follow:
-        play_t, play = _follow_times(play_t, play, pts, moments, follow) or (play_t, play)
-    return pts, drawn, play_t, play, moments
+        (play_t, *again), play = _follow_times(play_t, play, pts, moments, follow) or ([play_t], play)
+    return pts, drawn, play_t, play, moments, again
 
 
 def _payload_line(payload):
@@ -314,7 +321,7 @@ def _payload_line(payload):
     timed = _play_times(payload)
     if timed is None:
         return None
-    pts, drawn, play_t, play, moments = timed
+    pts, drawn, play_t, play, moments, again = timed
     total = play or 1
     n = LINE_SHAPE_BINS
     ink = [0.0] * n
@@ -327,8 +334,8 @@ def _payload_line(payload):
                           _line_num(q, "x"), _line_num(q, "y"))
         if None in (x1, y1, x0, y0):
             continue
-        j = min(n - 1, int(math.floor(play_t[k] / total * n)))
-        ink[j] += math.hypot(x1 - x0, y1 - y0)
+        for laid in [play_t] + again:
+            ink[min(n - 1, int(math.floor(laid[k] / total * n)))] += math.hypot(x1 - x0, y1 - y0)
     top = max(ink)
     shape = "".join(
         _LINE_DIGITS[max(1, int(round(math.sqrt(v / top) * 35)))] if (top and v) else "0"
@@ -342,7 +349,7 @@ def _payload_line(payload):
     if follow and not follow.get("at"):
         if speed == "auto" and play <= float(follow["ms"]):
             line["speed"] = None
-    elif follow and len(follow["at"]) == 2 * len(_lines_of(pts, moments)):
+    elif follow and _follow_times([0.0] * len(pts), 0.0, pts, moments, follow):
         line["intime"] = True      # it follows its music: "in time with its music" (lib/replayline.js)
     return line
 
@@ -1217,6 +1224,10 @@ def _validate_play_loop(v):
 # left out for the first)].
 MAX_FOLLOW_MS = 15 * 60 * 1000
 MAX_FOLLOW_MARKS = 500
+#: How many times a short drawing may draw itself under its song, and how long
+#: the list that makes (lib/holdtiming.js lay()).
+MAX_FOLLOW_TURNS = 99
+MAX_FOLLOW_LAID = 200_000
 MAX_SONG_SECONDS = 24 * 60 * 60
 
 
@@ -1243,6 +1254,8 @@ def _validate_follow(v):
         return "'music.follow.near' must be a number from 0 to 100."
     if v.get("times") is not None and not (num(v["times"], 1, 999) and float(v["times"]).is_integer()):
         return "'music.follow.times' must be a whole number from 1 to 999."
+    if v.get("turns") is not None and not (num(v["turns"], 1, MAX_FOLLOW_TURNS) and float(v["turns"]).is_integer()):
+        return f"'music.follow.turns' must be a whole number from 1 to {MAX_FOLLOW_TURNS}."
     if v.get("off") is not None and v["off"] is not True:
         return "'music.follow.off' must be true, or left out."
     marks = v.get("marks")

@@ -276,8 +276,9 @@
         laneKey = k;
         var was = lane, next = h.lane ? h.lane() : null, secs = next && next.seconds > 0 ? next.seconds : 0;
         laneGoal = next; laneTo = secs; lanePut = h.line && h.line.on() ? h.line.marks() : null;
-        if (h.line && was && next && view && was.marks.length === next.marks.length && next.marks.length && !h.still()) {
-          lane = { seconds: was.seconds, marks: next.marks.map(function (m, i) { var a = was.marks[i]; return [a[0], a[1], m[2], m[3], m[4]]; }) };
+        if (h.line && was && next && view && was.marks.length && next.marks.length && !h.still()) {
+          // (more of them than there were, drawn once more under its song: the new ones come from where the last was)
+          lane = { seconds: was.seconds, marks: next.marks.map(function (m, i) { var a = was.marks[Math.min(i, was.marks.length - 1)]; return [a[0], a[1], m[2], m[3], m[4]]; }) };
         } else { lane = next; laneSecs = secs; }
       }
       return lane;
@@ -892,16 +893,17 @@
     var HAND = 20, SNAP = 9;
     function holdLine(e, cx, cy) {
       if (!h.line || !h.line.on() || !lane) return null;
-      var r = rect(), x0 = cx - r.left, s0 = trim().start, best = null, far = HAND;
+      // (the first of each time it is drawn starts it, and stays)
+      var r = rect(), x0 = cx - r.left, s0 = trim().start, best = null, far = HAND, per = h.line.perTurn();
       lane.marks.forEach(function (m) {
-        if (!(m[4] > 0)) return;
+        if (m[4] == null || m[4] % per === 0) return;
         var A = X(s0 + m[0]), B = Math.max(A + 3, X(s0 + m[1])), d = x0 < A ? A - x0 : x0 > B ? x0 - B : 0;
         d += Math.abs((A + B) / 2 - x0) * 0.01;
         if (d < far) { far = d; best = { n: m[4], x: A }; }
       });
       if (!best) return null;
       var touch = e.type === 'touchstart', tapped = best.n, was = h.line.picked();
-      var kept = was > 0 && was !== best.n && lane.marks.filter(function (m) { return m[4] === was; })[0];
+      var kept = was != null && was % per && was !== best.n && lane.marks.filter(function (m) { return m[4] === was; })[0];
       if (kept) {
         var ka = X(s0 + kept[0]), kb = Math.max(ka + 3, X(s0 + kept[1]));
         if (Math.max(ka - x0, x0 - kb, 0) < (touch ? HAND : 6)) best = { n: was, x: ka };

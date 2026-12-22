@@ -63,6 +63,7 @@ if (window.SkriblMusicDrawer) padDrawer = window.SkriblMusicDrawer.wire({
   // The lines put somewhere that are there: { line: second of the replay }.
   linesPut: () => { const f = padFollowOn() ? padFollow(buildPlaybackTimeline(true)) : null; return (f && f.put) || {}; },
   lineArt: (n) => padLineArt(n),
+  points: () => strokes.length,
   // A line tapped on the drawing itself (below), and the one chosen, lit on it.
   lineTap: () => finishedRecording && !recording,
   lineLit: (n) => padLineLit(n),
@@ -123,7 +124,7 @@ function padFollowMs(own) {
 function padFollowKey() {
   if (!padFollowOn()) return '';
   const s = padFollowSong(), t = s && s.tempo;
-  return [s ? s.len.toFixed(4) + '@' + s.start.toFixed(4) : 'kept', t ? t.bpm + '/' + t.phase + '/' + (t.bar || 4) : '', musicFollow.near, musicFollow.times || 0, JSON.stringify(musicFollow.marks || 0)].join(' ');
+  return [s ? s.len.toFixed(4) + '@' + s.start.toFixed(4) : 'kept', t ? t.bpm + '/' + t.phase + '/' + (t.bar || 4) : '', musicFollow.near, musicFollow.times || 0, musicFollow.turns || 0, JSON.stringify(musicFollow.marks || 0)].join(' ');
 }
 let _followed = null, _followedKey = null;
 // The fit for the replay's list `tl` (at its own pace), or null at the hand's own.
@@ -133,7 +134,11 @@ function padFollow(tl) {
   if (!s) return musicFollow.at ? musicFollow : null;
   const end = tl[tl.length - 1], key = [tl.length, end.playT, end.x, end.y, padFollowKey()].join(' ');
   if (key !== _followedKey) {
-    _followed = SkriblMusicFit.fit(SkriblMusicFit.lines(tl, strokes), { len: s.len, start: s.start, tempo: s.tempo, times: musicFollow.times, near: musicFollow.near / 100, marks: musicFollow.marks });
+    // A short one under a whole song draws itself again (lib/musicfit.js), as
+    // many times as leave it no quicker than it was drawn, or as the artist says.
+    const o = { len: s.len, start: s.start, tempo: s.tempo, points: strokes.length, times: musicFollow.times, near: musicFollow.near / 100, marks: musicFollow.marks };
+    if (SkriblLoopTrim.long(s.len)) o.turns = SkriblMusicFit.turns(getPlaybackDuration(true) / 1000, o, musicFollow.turns);
+    _followed = SkriblMusicFit.fit(SkriblMusicFit.lines(tl, strokes), o);
     _followedKey = key;
   }
   return _followed;
@@ -144,6 +149,7 @@ function padFollowKept() {
   if (!musicFollow) return {};
   const f = { near: musicFollow.near };
   if (musicFollow.times) f.times = musicFollow.times;
+  if (musicFollow.turns) f.turns = musicFollow.turns;
   if (musicFollow.marks && musicFollow.marks.length) f.marks = musicFollow.marks;
   if (musicFollow.off) f.off = true;
   const got = padFollowOn() ? padFollow(buildPlaybackTimeline(true)) : null;
@@ -216,7 +222,8 @@ function padLineArt(n) {
   }
   const [c, x] = fresh();
   x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(_artAll, 0, 0); x.restore();
-  if (n + 1 < at.length) line(x, at[n], at[n + 1]);
+  n %= at.length - 1;   // whichever time through it is (a short drawing under a whole song)
+  line(x, at[n], at[n + 1]);
   return c;
 }
 
@@ -240,9 +247,9 @@ function padLinePress(e) {
   if (!padDrawer || !window.SkriblRecolor || !finishedRecording || recording || !_padDrawerCtl.isOpen('music')) return false;
   if (_linePress != null) return true;                     // a second finger
   if (padDrawer.lines() < 2) return false;
-  const ix = SkriblRecolor.index(strokes, strokeGroups);
+  const ix = SkriblRecolor.index(strokes, strokeGroups), turn = padDrawer.lines() * padDrawer.turnSeen();   // the time through that is looked at
   const reach = LINE_REACH * getCanvasLogicalSize().width / (canvas.getBoundingClientRect().width || 1);
-  const under = (ev) => { const p = getPos(ev), got = SkriblRecolor.hit(ix, p.x, p.y, reach); return got ? padLineAt(got.i) : null; };
+  const under = (ev) => { const p = getPos(ev), got = SkriblRecolor.hit(ix, p.x, p.y, reach); return got ? turn + padLineAt(got.i) : null; };
   let n = under(e);
   if (n == null && padDrawer.line() == null) return false;
   _linePress = e.pointerId;
@@ -273,7 +280,7 @@ function padLinePress(e) {
 function padLineLit(n) {
   const open = !!_padDrawerCtl && _padDrawerCtl.isOpen('music'), at = [];
   canvasWrap.classList.toggle('line-tap', open && padFollowOn());
-  if (n != null && open) { strokes.forEach((p, i) => { if (!i || p.start) at.push(i); }); at.push(strokes.length); }
+  if (n != null && open) { strokes.forEach((p, i) => { if (!i || p.start) at.push(i); }); n %= at.length; at.push(strokes.length); }
   const key = n + 1 < at.length ? [n, strokes.length, recolors.length, canvas.width, canvas.height, canvas.offsetWidth, canvas.offsetHeight, canvas.offsetLeft, canvas.offsetTop, bgColor].join(' ') : '';
   if (key === _litKey) return;
   _litKey = key;
