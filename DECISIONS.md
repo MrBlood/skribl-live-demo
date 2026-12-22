@@ -71967,3 +71967,34 @@ THE HABITS:
   not forgive: what it saw is judged as before.
 - A TIMING THAT DEPENDS ON HOW FAST THE TEST'S PEN IS needs a page whose times are
   written down, not drawn: `quick`, in that row.
+
+## After v331 -- A watercolor to watch in How it works: the bird (X3's last part, FUTURE.md 6ax; Dec 22, morning)
+
+How it works has an example to watch for almost every tool, and Watercolor had
+none. Three were painted and shown playing (Dec 21, about 10 PM;
+https://claude.ai/artifact/4D8LZAN3tJPkBrw7BpzaGR): a bird on a branch, a jellyfish,
+dusk over hills. Cal's pick was the bird: it shows the most of what water does, and
+it moves in the first second. THE OWNER, Dec 22, about 4:30 AM: "All yes to your
+picks.  I like the jellyfish too so maybe you can use that somewhere too." So the
+bird goes in, and the jellyfish keeps its plan here until it has a place of its own.
+
+HOW IT IS PAINTED, to the owner's bar for a replay (the real app, a real pen,
+pressure along each line, the order an artist works in): a pale wash; color touched
+to it while it is wet, so it blooms; Let it dry; the wing over it, the branch, the
+leaves; the lines last, thick outside and thin within, its eye near the end. 24 lines
+of paint in eight paints and 28 of ink, dried four times, on Cold press paper, 21
+seconds as it replays. `harness/tools/make_watercolor.py` paints it again from its
+plan (`art/watercolor-bird.json`: every line's paints, brush, points, pressure and
+moment), with the pen's own input and the Pad's own buttons. THE WATER KEEPS TIME
+WITH THE HAND, so a slow machine makes another painting: past a tenth over the
+plan's time it saves nothing.
+
+WHERE: the card after Brush's in Watch an example, on the Pad and Flip alike, since
+both have the brush. Its line: "Wet paint runs into wet paint. Let it dry, and paint
+over it." It is 104 KB, fetched as it comes near the screen like the others.
+
+THE CHECK (`verify_helpdemos`, three rows): the example is paint on a watercolor
+paper, twenty lines of it at least, dried and painted over more than once, in under
+half a minute; and on the Pad and on Flip its card, after Brush's, plays, and what
+comes in is paint. Shown red as it was written: the first try looked for the water in
+a layer of its own, where a card has one canvas, and saw none.
