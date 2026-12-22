@@ -2874,16 +2874,17 @@ painted line's new colour"). Next:
   16x replay is long, so a helper thread works the paint out from the
   moment the drawing is open, and the brush waits for its paint. A painted
   Flip's pages, worked out ahead before it plays, are made on the helper
-  too (Dec 21, "Watercolor at 16x, Flip's half"). Open: whether a Flip page
-  that draws itself waits for its paint, as the mock said (a Flip's pages
-  per second are its animation, and a song can keep its clock), for a mock.
+  too (Dec 21, "Watercolor at 16x, Flip's half"). A FLIP PAGE THAT DRAWS
+  ITSELF has its paint right behind its brush and waits for nothing: BUILT
+  Dec 21 (DECISIONS.md, "A painted page that draws itself keeps up"), so
+  there was no pick to mock.
   And a watercolor example to watch in the drawer, drawn through the real
   Pad to the replay's bar.
 - WITH STEP 3, A LONG PAINTING KEPT PACKED. BUILT Dec 21 (DECISIONS.md, "A long
   painting is saved packed"): a line of paint is packed with the rest, so a
   painting is kept in the browser's storage as a long drawing is.
 
-None of these started.
+What is not marked BUILT here has not been started.
 
 ## 6ay. The owner's picks, in one order of work (owner, Dec 17: "ALL yes on the 14 above ideas too", then twenty-six from the ideas on file)
 
@@ -2990,8 +2991,11 @@ which the code and the suites cite.
     for its paint, in the Pad's Play, the link page and the feed's player;
     a painted Flip's pages made on the helper too ("Watercolor at 16x,
     Flip's half"). A long painting kept packed, BUILT Dec 21
-    ("A long painting is saved packed"). Next: whether a Flip page that draws
-    itself waits for its paint (a mock); the example to watch.
+    ("A long painting is saved packed"). A Flip page that draws itself keeps
+    up with its brush, BUILT Dec 21 ("A painted page that draws itself keeps
+    up"). Next: the example to watch (MOCKED Dec 21,
+    https://claude.ai/artifact/4D8LZAN3tJPkBrw7BpzaGR: a bird, Cal's pick; a
+    jellyfish; dusk over hills).
 43. How fast your profile picture draws, the artist's pick (the owner, Dec
     21: "Also add choose how fast your profile pic draws"; 6be). MOCKED the
     same evening (https://claude.ai/artifact/PuQh9kLVQLcEDv39QCemkM); the

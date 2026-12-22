@@ -255,6 +255,9 @@ WebKit on Cal's box).
       Play again → it starts clean from the first stroke (#1440).
 - [ ] Open a long painting's link → its paint is there as the post's
       picture fades, never bare paper, and goes on filling in (#1442).
+- [ ] In Flip, paint a page on Wet paper for half a minute, turn on Draw on and
+      play it → the paint is right behind the brush the whole way, and the
+      pages go on at their own pace. The same on its link.
 - [ ] Post it at 16x → open its link → look at it until its paint has
       filled in and a few seconds more, then Play → it plays closer to 16x
       than with Play pressed at once, and ends on

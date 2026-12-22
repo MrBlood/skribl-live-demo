@@ -45,6 +45,16 @@ pictures it sends, and its clock goes no further than its paint.
           let go, and the Flip played to its end with Play pressed at once.
           (The feed's player and Flip's own Play ask the same ahead();
           verify_flipwater's players and play rows run through it.)
+  self    A Flip's page that draws itself, a wet painting: the steps its water
+          passes are kept as it is worked out ahead, and laid up to the point
+          its brush has reached: the same water a file works out at that
+          point, pixel for pixel, going on, coming back and in between; past
+          its last point it dries a step a frame to the page at rest. The same
+          with no Worker. Its picture at rest is whole wherever it was made. A
+          page changed while the helper worked is never given the old one's. A
+          page that has its picture and not its steps keeps nobody waiting.
+          On a posted one's link page every frame has its paint, and lays it
+          in well under a frame.
 
 NOT TESTED HERE: a song that keeps the clock (the paint catches up there, as
 before: waterHold is not asked); Safari's workers (no WebKit here).
@@ -520,6 +530,89 @@ with sync_playwright() as pw:
               " plays to its last page, no picture made at once",
               fid and x["made"] == 1 and x["pages"] >= 5 and x["gone"] == 1 and ended and x["m"] == m0,
               json.dumps(dict(x, id=fid, ended=ended, made_at_once=x["m"] - m0)))
+        ctx.close()
+
+    # ------------------------------------------------------------------ self
+    if part("self"):
+        print("\nSELF — a Flip's page that draws itself, its paint right behind its brush")
+        HOLD = "<script src='/static/skribl/lib/holdtiming.js'></script>"
+        SELF = r"""async (mode) => {
+          const W = SkriblWatercolor, H = SkriblHold, o = { w: 816, h: 612, paper: 'cold', ground: '#f6f2ea' }, st = WApaint('cold').strokes, f = { strokes: st, draw: true };
+          if (mode === 'noworker') window.Worker = undefined;
+          const cols = Math.ceil(o.w / 4), rows = Math.ceil(o.h / 4), c = document.createElement('canvas'); c.width = cols; c.height = rows;
+          const x = c.getContext('2d', { willReadFrequently: true }); x.setTransform(cols / o.w, 0, 0, rows / o.h, 0, 0);
+          const read = (go) => { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cols, rows); x.restore(); const r = go(); return [x.getImageData(0, 0, cols, rows).data, r]; };
+          const inked = (a) => { let n = 0; for (let i = 3; i < a.length; i += 4) if (a[i] > 12) n++; return n; };
+          const apart = (a, b) => { let m = 0; for (let i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i] - b[i])); return m; };
+          // From one frame to the next as the eye has it: the paint over its paper.
+          const seen = (a, b) => { let m = 0; const G = [246, 242, 234]; for (let i = 0; i < a.length; i += 4) for (let k = 0; k < 3; k++) { const u = a[i + 3] / 255, v = b[i + 3] / 255; m = Math.max(m, Math.abs(a[i + k] * u + G[k] * (1 - u) - b[i + k] * v - G[k] * (1 - v))); } return Math.round(m); };
+          const fresh = (s) => read(() => { const p = W.picture(s.map(q => Object.assign({}, q)), Object.assign({ dried: true }, o)); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(p, 0, 0, o.w, o.h); })[0];
+          const rest = (s) => read(() => W.pageWater(x, s, o, true));
+          const out = {};
+          if (mode === 'behind') W.warm([st], o, 0, {});          // its picture at rest, worked out before anybody said it draws itself
+          if (mode === 'again') { for (let i = 0; i < 3; i++) { W.known([f], o); W.warm([st], o, 0, {}); (out.kept = out.kept || []).push(W.steps()); const q = st[st.length - 1]; st.push(Object.assign({}, q, { x: q.x - 9, t: q.t + 16 })); } return out; }
+          let went = 0; const t0 = performance.now();
+          const h = W.ahead([f], [], () => o, () => { went = performance.now(); });
+          if (mode === 'behind') { out.waits = !!h; const due = () => { read(() => W.pageDraws(x, st, 30, o)); return W.drew().kept; };
+            while (!due() && performance.now() - t0 < 40000) await new Promise(r => setTimeout(r, 100)); out.kept = W.drew().kept; return out; }
+          if (mode === 'changed') { await new Promise(r => setTimeout(r, 400)); const q = st[st.length - 1];
+            for (let i = 0; i < 12; i++) st.push(Object.assign({ x: 80 + i * 55, y: 560, size: 44, t: q.t + 200 + i * 16, color: q.color }, i ? {} : { start: true, pen: 'water', wc: { p: [['cadred', 1]], w: 7, b: 40, g: 90, e: 40 } })); }
+          while (!went && performance.now() - t0 < 60000) await new Promise(r => setTimeout(r, 20));
+          out.went = !!went; const R = rest(st); out.rest = [R[1], apart(R[0], fresh(st)), inked(R[0])];
+          if (mode === 'changed') return out;
+          const K = Math.min(240, Math.ceil(H.pageMs(f) / 33)), due = []; let n = 0; for (let i = 1; i <= K; i++) { const d = H.dueCount(f, i / K); if (d > n) due.push(n = d); }
+          const at = [0.05, 0.2, 0.4, 0.6, 0.8, 0.98].map(q => due[Math.floor(q * due.length)]), copy = st.map(q => Object.assign({}, q)), exact = {};
+          out.on = []; out.back = []; out.kept = true;
+          for (const k of at) { exact[k] = read(() => W.pageDraws(x, copy, k, o, false, true))[0]; const g = read(() => W.pageDraws(x, st, k, o))[0]; out.kept = out.kept && W.drew().kept; out.on.push([apart(exact[k], g), inked(g)]); }
+          for (const k of at.slice().reverse()) out.back.push(apart(exact[k], read(() => W.pageDraws(x, st, k, o))[0]));
+          const mid = due.find((d, i) => i > 60 && due[i + 1] > d + 1) || due[60]; out.between = [due[due.indexOf(mid) + 1] - mid, apart(read(() => W.pageDraws(x, st, mid, o))[0], read(() => W.pageDraws(x, st, mid + 1, o))[0])];
+          read(() => W.pageDraws(x, st, 5, o)); read(() => W.pageDraws(x, st, st.length - 1, o)); let prev = read(() => W.pageDraws(x, st, st.length, o))[0], most = 0, frames = 0;   // its brush's last move, then the drying alone
+          for (; frames < 900; frames++) { const [d, r] = read(() => W.pageDraws(x, st, st.length, o)); most = Math.max(most, seen(prev, d)); prev = d; if (r) break; }
+          out.dry = [frames, most, apart(prev, R[0])];
+          return out; }"""
+        for mode, says in (("helper", "worked out ahead on the helper"), ("noworker", "with no Worker, on the page's own thread")):
+            pg = engine_page(ctx0, HOLD)
+            r = pg.evaluate(SELF, mode)
+            pg.close()
+            check(f"{says}: at six points its paint is the water a file works out there, no value apart, going on and coming back",
+                  r["went"] and r["kept"] and all(a == 0 and n > 1500 for a, n in r["on"]) and all(a == 0 for a in r["back"]), json.dumps({k: r[k] for k in ("kept", "on", "back")}))
+            check("...between two of its steps it stands at the one before, never ahead of its brush", r["between"][1] == 0, json.dumps(r["between"]))
+            check("...past its last point it dries, a step a frame with no jump, to the page at rest; and that is whole, the same as made afresh",
+                  4 <= r["dry"][0] < 900 and r["dry"][1] <= 40 and r["dry"][2] == 0 and r["rest"][0] and r["rest"][1] == 0 and r["rest"][2] > 8000, json.dumps({k: r[k] for k in ("dry", "rest")}))
+        pg = engine_page(ctx0, HOLD)
+        r = pg.evaluate(SELF, "changed")
+        pg.close()
+        check("a page drawn on while the helper worked is shown as it is now, never as it was sent", r["went"] and r["rest"][0] and r["rest"][1] == 0 and r["rest"][2] > 8000, json.dumps(r))
+        pg = engine_page(ctx0, HOLD)
+        r = pg.evaluate(SELF, "behind")
+        pg.close()
+        pg = engine_page(ctx0, HOLD)
+        g = pg.evaluate(SELF, "again")["kept"]
+        pg.close()
+        check("a page changed and worked out again keeps its new steps and lets its old ones go", [x[0] for x in g] == [1, 1, 1] and g[0][1] > 1e6 and g[2][1] < 1.2 * g[0][1], json.dumps(g))
+        check("a page that has its picture and not its steps keeps nobody waiting: Play goes at once, and the steps come behind it", r["waits"] is False and r["kept"], json.dumps(r))
+        ep = engine_page(ctx0, HOLD)
+        wet = ep.evaluate("() => { const P = WApaint('cold'); return { strokes: P.strokes, strokeGroups: P.groups }; }")
+        ep.close()
+        tok = next((c["value"] for c in ctx0.cookies(BASE) if c["name"] == "skribl_csrf"), "")
+        spay = {"version": 2, "schemaVersion": 2, "playbackMode": "flip", "fps": 6, "canvasSize": {"cssWidth": 816, "cssHeight": 612, "dpr": 1},
+                "frames": [dict(wet, draw=True, background={"color": "#f6f2ea", "grain": "cold"}), {"strokes": [], "strokeGroups": [], "background": {"color": "#f6f2ea", "grain": "cold"}}],
+                "title": "A page that paints itself", "caption": "", "visibility": "public"}
+        rr = ctx0.request.post(BASE + "/api/skribls", data=json.dumps(spay), headers={"Content-Type": "application/json", "X-Skribl-CSRF": tok})
+        sid = (rr.json() or {}).get("id") if rr.ok else None
+        ctx = b.new_context(viewport={"width": 1280, "height": 860})
+        pg = ctx.new_page()
+        watch(pg, "self link")
+        pg.goto(BASE + f"/s/{sid}")
+        until(pg, "() => !!document.getElementById('playerPlayBtn') && !!window.SkriblWatercolor", 20)
+        pg.evaluate("""() => { const W = SkriblWatercolor, pd = W.pageDraws, F = window.__SF = [];
+          W.pageDraws = function (c, s, n) { const a = performance.now(), r = pd.apply(this, arguments); F.push([n, s.length, performance.now() - a, !!(W.drew() && W.drew().kept)]); return r; }; }""")
+        pg.click("#playerPlayBtn")
+        done = until(pg, "() => window.__SF.some(f => f[0] >= f[1] && f[1] > 0) && window.__SF.filter(f => f[0] > 0 && f[0] < f[1]).length > 60", 60)
+        F = [f for f in pg.evaluate("() => window.__SF") if 0 < f[0] < f[1]]
+        cost = sorted(f[2] for f in F)
+        check("a posted one's link page: every frame it plays has its paint, up to its brush, laid in well under a frame's time",
+              sid and done and len(F) > 60 and all(f[3] for f in F) and cost[len(cost) // 2] < 4, json.dumps({"id": sid, "frames": len(F), "kept": sum(1 for f in F if f[3]), "a frame's cost (ms), usual": round(cost[len(cost) // 2], 2) if cost else None}))
         ctx.close()
 
     ctx0.close()

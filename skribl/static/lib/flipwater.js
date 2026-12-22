@@ -346,6 +346,7 @@
       if (head >= 0) { later(); return; }
       var f = o.page(), list = [];
       o.pages().forEach(function (p) { if (p !== f) list.push(p.strokes); });
+      if (W().known) W().known(o.pages(), wo());   // a page that draws itself keeps its steps as it is worked out
       if (!W().warm(list, wo(), global.performance.now() + 4, me)) later();
     }
     function showWet(on) { if (L.wc) { L.wc.wetness(!!on); o.repaint(); } }
