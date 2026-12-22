@@ -3140,17 +3140,17 @@ a.post-face { text-decoration: none; }
   .col:has(> .post-page > :is(.post-art, .qt-card)) { max-width: none; padding: 0; }
   .post-page:has(> :is(.post-art, .qt-card)) {
     --say-col: 3; --page-tall: min(76vh, 780px); --page-art: calc(100vw - 701px);
-    position: relative; isolation: isolate; box-sizing: border-box; min-height: 100vh; padding: 32px 0;
+    position: relative; isolation: isolate; box-sizing: border-box; min-height: 100vh; padding: 32px 0 64px;
     grid-template-columns: minmax(0, 1fr) 24px 340px 24px; grid-template-rows: repeat(12, auto) 1fr; column-gap: 0;
   }
   .cm-page:has(> .post-art) { grid-template-rows: repeat(8, auto) 1fr; }
-  .post-page:has(> :is(.post-art, .qt-card)) > .comments { padding-bottom: 32px; }   /* 64 under the talk, 32 under the drawing: no scrollbar for a drawing alone */
   .post-page:has(> :is(.post-art, .qt-card))::after {
     content: ""; position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; width: 388px;
     background: var(--nav-bg); border-left: 1px solid transparent; box-shadow: calc(-1 * var(--edge)) 0 0 0 var(--nav-line);
   }
   .post-page > .post-art, .post-page[data-no-art] > .qt-card {
-    grid-column: 1; grid-row: 1 / -1; position: sticky; top: 32px; justify-self: center; margin-top: 0;
+    grid-column: 1; grid-row: 1 / -1; position: sticky; top: 32px; justify-self: center;
+    margin: 0 0 -32px;   /* 64 under the talk, 32 under the drawing: no scrollbar for a drawing alone */
     width: min(100% - 48px, max(420px, var(--page-tall) * var(--art-w) / var(--art-h)));
   }
   .post-page[data-no-art] > .qt-card { width: min(100% - 48px, 664px); }
