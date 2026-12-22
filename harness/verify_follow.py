@@ -404,7 +404,7 @@ with sync_playwright() as pw:
           free: q('musicInTimeFree').disabled, stems: q('musicTimeline')._painted.stems.length, tip: !!h && h.classList.contains('on') && +getComputedStyle(h).opacity > 0.5, tipIn: !!r && r.left >= 0 && r.right <= innerWidth && r.top >= 0, undo: !q('musicUndo').disabled, redo: !q('musicRedo').disabled, y: scrollY, hint: q('musicInTimeHint').innerText }; }"""
         was = pg.evaluate(NOW)
         x, y, to = pg.evaluate(AT, [18, 8.0])
-        to += 5                                         # near the beat, as a finger is: it lands on it
+        to += 1.4                                       # a tenth of a second past the beat, as a finger is: it lands on it (half a beat is 4px here)
         touch("touchStart", x, y)
         for i in range(1, 13):
             touch("touchMove", x + (to - x) * i / 12, y)
