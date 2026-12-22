@@ -15,8 +15,11 @@ Skribl's real Pad and Flip, with a real pen.
   3. THE WORDS: a title and a caption typed and not posted, on both; the name the
      sheet put in the title by itself is not one; New takes them and its Undo
      brings them back; once posted they are the post's, not the next drawing's.
+     And the words in Text's box, not yet written, when a phone has put the whole
+     app away (a new tab: what this one kept for itself is gone).
   4. OVER A PAGE: a drawing wrapped in Make's Draw, the page gone, is wrapped when
-     it comes back, a paper drawn by hand and its tune with it, Pad and Flip.
+     it comes back, a paper drawn by hand and its tune with it, and the words in
+     Text's box, Pad and Flip.
   5. A PAPER STILL BEING DRAWN: closed with its x, or gone with a reload, it is
      there when Draw on it is opened again, the drawing faint under it, begun on
      New or on a ready-made one; never for another drawing; once used, or started
@@ -461,6 +464,7 @@ def short(h):
     return {k: v for k, v in h.items() if k != "pts"}
 
 
+VERSE = "Tide goes out, tide comes in, and I am still here"
 EDITORS = (("Pad", "/skribl-pad", "#canvas"), ("Flip", "/flip", "#pad"))
 # A second of a quiet tone, as the music drawer hands a tune back.
 TONE = """() => { const r = 8000, n = r, b = new Uint8Array(44 + n * 2), v = new DataView(b.buffer), s = (o, t) => [...t].forEach((c, i) => b[o + i] = c.charCodeAt(0));
@@ -692,7 +696,23 @@ with sync_playwright() as p:
                 pg.wait_for_function("() => !document.getElementById('postDone').hidden || !document.getElementById('postResult').hidden", timeout=20000)
                 pg.wait_for_timeout(400)
                 posted = pg.evaluate("() => ({ box: postTitleInput.value, words: SkriblPostSheet.current.words() })")
-                seen[name] = {"plain": plain, "rec": rec.get("post"), "back": back, "gone": gone, "undone": undone, "posted": posted}
+                close_ctx(ctx, pg)
+                # A verse in Text's box, and the whole app put away.
+                ctx, pg = own(b, path)
+                draw(pg, pg.main_frame, A)
+                pg.evaluate("() => document.querySelector('#shapeSeg [data-shape=text]').click()")
+                pg.wait_for_selector("#txField", state="visible")
+                pg.fill("#txField", VERSE)
+                pg.wait_for_timeout(1900)
+                pg.close()
+                pg = ctx.new_page()
+                pg.set_default_timeout(8000)
+                go(pg, path, wait=1200)
+                text = pg.evaluate("() => [SkriblText.words(), typeof strokeGroups !== 'undefined' ? strokeGroups.length : frames[0].strokeGroups.length]")
+                pg.evaluate("() => document.querySelector('#shapeSeg [data-shape=text]').click()")
+                pg.wait_for_selector("#txField", state="visible")
+                text.append(pg.input_value("#txField"))
+                seen[name] = {"plain": plain, "rec": rec.get("post"), "back": back, "gone": gone, "undone": undone, "posted": posted, "text": text}
                 close_ctx(ctx, pg)
             T, W = "Three waves", "For my sister, who taught me to swim."
             check("a title and a caption typed and not posted are in their boxes after a reload, the caption open and counted, on both; saved by themselves as they are typed",
@@ -701,6 +721,7 @@ with sync_playwright() as p:
             check("...what the sheet puts there by itself is not somebody's words", all(v["plain"] is None for v in seen.values()), str({k: v["plain"] for k, v in seen.items()}))
             check("New takes them with the drawing, and its Undo brings them back", all(v["gone"] == ["", ""] and v["undone"] == [T, W] for v in seen.values()), str({k: (v["gone"], v["undone"]) for k, v in seen.items()}))
             check("once posted they stay in their boxes as the record of it, and are not kept for what is drawn next", all(v["posted"] == {"box": T, "words": None} for v in seen.values()), str({k: v["posted"] for k, v in seen.items()}))
+            check("the words in Text's box, not yet written, are there with the drawing when the whole app was put away, on both", all(v["text"] == [VERSE, 1, VERSE] for v in seen.values()), str({k: v["text"] for k, v in seen.items()}))
         except Exception as exc:  # noqa: BLE001
             stopped(3, exc)
 
@@ -720,18 +741,22 @@ with sync_playwright() as p:
                 on_paper(fr)
                 paper_and_tune(pg, fr)
                 was = fr.evaluate(SHEET)
-                lose(pg, settle=1900)
+                fr.evaluate("(w) => { SkriblPostSheet.current.close(); SkriblText.start(); const f = document.getElementById('txField'); f.value = w; f.dispatchEvent(new Event('input', { bubbles: true })); }", VERSE)
+                pg.wait_for_timeout(1900)
+                fr.evaluate("() => sessionStorage.clear()")      # what this tab keeps for itself goes with an app put away
+                lose(pg, settle=0)
                 make(pg, kind)
                 fr = ready(pg, needle, want=2)
                 sheet(fr)
                 now_ = fr.evaluate(SHEET)
-                seen[kind] = {"was": was, "now": now_, "lines": lines(fr)}
+                seen[kind] = {"was": was, "now": now_, "lines": lines(fr), "text": fr.evaluate("() => SkriblText.words()")}
                 fr.evaluate("() => { document.getElementById('postSheet').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }")
                 pg.wait_for_timeout(500)
                 close_ctx(ctx, pg)
             check("a drawing wrapped in Make, its page gone, is wrapped when it comes back: the paper drawn by hand, its drawing and its tune, on the Pad and on Flip",
                   all(v["lines"] == 2 and v["now"]["paper"] == "new" and v["was"]["bytes"] and v["now"]["bytes"] == v["was"]["bytes"] and v["now"]["tune"] == "A quiet tone" for v in seen.values()),
                   str({k: (v["lines"], v["was"]["bytes"], v["now"]["bytes"], v["now"]["paper"], v["now"]["tune"]) for k, v in seen.items()}))
+            check("...and the words in Text's box are there with it", all(v["text"] == VERSE for v in seen.values()), str({k: v["text"] for k, v in seen.items()}))
         except Exception as exc:  # noqa: BLE001
             stopped(4, exc)
 

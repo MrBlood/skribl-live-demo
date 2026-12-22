@@ -62,6 +62,9 @@
  *   dock()         the bar right above the drawers (the drawers' grabber
  *                  and reveal keep it under the header)
  *   active()       Text is still the tool: picking another closes the drawer
+ *   changed()      words were typed in the box: the editor saves, since its
+ *                  save carries them (WORDS_KEY is this tab's alone, and goes
+ *                  with the app when a phone puts it away)
  */
 (function () {
   'use strict';
@@ -635,6 +638,7 @@
     els.field.setAttribute('maxlength', String(MAX_CHARS));
     els.field.addEventListener('input', function () {
       try { sessionStorage.setItem(WORDS_KEY, els.field.value); } catch (e) {}
+      if (editor && editor.changed) editor.changed();
       refresh();
       note('letter');
     });
@@ -1620,7 +1624,8 @@
     close: close,
     // The editor's drawers closed Text's (another drawer opened): tidy up.
     closed: closed,
-    // New Skribl and its Undo: the words typed in the box and not yet written.
+    // New Skribl and its Undo, and the editor's own save (Dec 21): the words
+    // typed in the box and not yet written.
     words: words,
     forget: forget,
     restore: restore,

@@ -923,6 +923,8 @@ function serializeFlip(opts){
     // The words typed on the Post sheet and not posted yet, in this browser's
     // own saves alone (`pack`), as the Pad's: never in a file or a post.
     ...((w) => w ? { post: w } : {})((opts && opts.pack && postUI && postUI.words()) || null),
+    // ...and those in Text's box, not yet written (lib/textwrite.js words()).
+    ...((w) => w ? { text: w } : {})((opts && opts.pack && window.SkriblText && window.SkriblText.words()) || null),
     // Timing does not need this -- fps and hold decide it -- but the SPEED
     // CONTROL does, or a reopened draft lights the wrong button. Omitted at the
     // default so an unsubdivided document writes what it always wrote.
@@ -1523,6 +1525,7 @@ function applyPayload(d){
   // post's own after this, lib/rewrap.js).
   if(window.SkriblWrapPaper) window.SkriblWrapPaper.restore(d.wrap && d.wrap.paper);
   if(postUI && d.post) postUI.typed(d.post);   // ...and what was typed on the Post sheet
+  if(d.text && window.SkriblText && !window.SkriblText.words()) window.SkriblText.restore(d.text);   // ...and in Text's box
   // Beat comes back with the document, the speed it was posted at refitted to
   // the pages and the beat it came with.
   beatBars = beatOf(d.beat);
@@ -6663,6 +6666,7 @@ if(window.SkriblText){
   let _txPage = null, _txT0 = 0, _txN = 0;
   window.SkriblText.attach({
     canvas: pad,
+    changed: () => scheduleSave(),
     logical: () => ({ width: CW, height: CH }),
     pen: () => ({ color: penColorFor(color), size: size }),
     begin: () => {

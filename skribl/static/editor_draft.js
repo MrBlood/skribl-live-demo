@@ -326,6 +326,12 @@ function draftIsDurable() { return durableRev === draftRev && mediaDurabilityOk(
 let autosaveTimer = null;
 
 function padSheet() { return window.SkriblPostSheet && window.SkriblPostSheet.current; }
+/* What was typed and not yet written or posted, back in its boxes: the Post
+   sheet's, and Text's where this tab has none of its own (a reload has). */
+function wordsBack(d) {
+  if (padSheet()) padSheet().typed(d.post);
+  if (d.text && window.SkriblText && !window.SkriblText.words()) window.SkriblText.restore(d.text);
+}
 function serializeAutosave() {
   let baseSnapshot = null;
   try {
@@ -417,7 +423,8 @@ function serializeAutosave() {
     // ...its wrap (above), and the words typed on that sheet and not posted yet
     // (lib/postsheet.js words()), as Flip's.
     wrap: wrapKept(),
-    post: (padSheet() && padSheet().words()) || undefined
+    post: (padSheet() && padSheet().words()) || undefined,
+    text: (window.SkriblText && window.SkriblText.words()) || undefined   // ...and those in Text's box, not yet written
   });
 }
 
@@ -1193,7 +1200,7 @@ function restoreAutosave(data) {
 
   // The wrap, and the words typed for it, now that its lines and its name are in.
   bringWrapBack(data.wrap);
-  if (padSheet()) padSheet().typed(data.post);
+  wordsBack(data);
 
   // The bytes are asked for next (reAddMediaFromStore, below). The route amber
   // is shown by the store lookup when it MISSES, not here: shown at this
@@ -1239,7 +1246,7 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
     if (pm && !media.photo) pendingPhotoMeta = pm;
     if (mm && !media.music) pendingMusicMeta = mm;
     refreshPendingCards();
-    if (padSheet()) padSheet().typed(d.post);
+    wordsBack(d);
   }
 });
 
