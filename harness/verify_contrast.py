@@ -1629,13 +1629,13 @@ check(f"no dinge (the owner's \"All yes\", Nov 16): every tip, second button and
 # a fall of their own, floating cards, knobs and lights) was the owner's to
 # say, and the owner said it (Four Looks' 2, "All yes", Nov 22): a sheet wears
 # the menu sheet's rim, what floats the tray's one shadow, a light a rim; a
-# knob you drag keeps its tiny shadow, the canvas its inner shade, a replay's
-# pen its light. `CRISP_KEPT` is what keeps its own, by the thing's own class,
-# and it only shrinks: a thing on it that no surface paints soft any more must
-# come off it. (A desk's tooltip, a hover's on a timer, floats like the rest
+# knob you drag keeps its tiny shadow, a replay's pen its light. `CRISP_KEPT`
+# is what keeps its own, by the thing's own class, and it only shrinks: a thing
+# on it that no surface paints soft any more must come off it (the canvas's
+# inner shade did, Dec 21: "Is the canvas shadow too strong?"). (A desk's tooltip, a hover's on a timer, floats like the rest
 # now, so it needs no place of its own.)
 print("\nCRISP, THE EDITORS")
-CRISP_KEPT = ("canvas-wrap", "mt-tl-grip", "layer-toggle-knob", "mt-rv-dot", "skribl-inline-nib")
+CRISP_KEPT = ("mt-tl-grip", "layer-toggle-knob", "mt-rv-dot", "skribl-inline-nib")
 FLOAT = ["out", 0, 12, 22, -12]
 
 
@@ -1652,7 +1652,7 @@ _cseen = {_left(x["el"]) for _, x in _csoft if _left(x["el"])}
 _cgone = sorted(set(CRISP_KEPT) - _cseen)
 check(f"crisp, the editors (the owner's \"All yes\", Nov 20 and Nov 22): on every surface of the Pad and Flip, {THEMES}, "
       f"phone and desk, nothing painted casts a soft shadow (over 2.5px of blur) but what floats, its one close "
-      f"shadow, and what the owner kept (a knob's tiny shadow, the canvas's inner shade, a replay pen's light), a list "
+      f"shadow, and what the owner kept (a knob's tiny shadow, a replay pen's light), a list "
       f"that only shrinks ({len(_cread)} surfaces read, {len(_csoft)} soft things, {len(_cseen & set(CRISP_KEPT))} kinds kept)",
       bool(_cread) and len(_cread) == len(crisp) and not _cnew and (bool(ONLY) or not _cgone),
       f"new {_cnew[:6]}; on the list and soft nowhere now {_cgone}; unread {[k for k, v in crisp.items() if 'unread' in v][:3]}")

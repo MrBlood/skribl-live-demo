@@ -127,7 +127,7 @@ def make(browser, name):
     page.wait_for_timeout(300)
     # Paper, so dark ink reads in both themes; and the pen, with pressure on.
     page.evaluate(f"""() => {{ bgColor = '{GROUND.get(name, artdraw.PAPER)}'; canvasWrap.style.backgroundColor = bgColor;
-        if (typeof updateVignette === 'function') updateVignette(); setTool('pen');
+        if (typeof markGround === 'function') markGround(); setTool('pen');
         if (window.SkriblPressure) SkriblPressure.setEnabled(true); }}""")
     if name in MIRROR:
         page.evaluate("(m) => document.querySelector('#mirrorSeg [data-mirror=\"' + m + '\"]').click()", MIRROR[name])

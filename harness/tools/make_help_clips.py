@@ -713,7 +713,7 @@ def pad_ready(page):
         document.querySelector(`#canvasSeg button[data-size='${id}']`).click(); }""")
     page.wait_for_timeout(300)
     page.evaluate(f"""() => {{ bgColor = '{artdraw.PAPER}'; canvasWrap.style.backgroundColor = bgColor;
-        if (typeof updateVignette === 'function') updateVignette();
+        if (typeof markGround === 'function') markGround();
         if (typeof markBgSwatch === 'function') markBgSwatch(bgColor); setTool('pen');
         if (window.SkriblPressure) SkriblPressure.setEnabled(true); }}""")
     page.wait_for_timeout(200)

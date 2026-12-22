@@ -98,10 +98,10 @@ function resetAll() {
   bgColor = window.SkriblCanvasGround ? window.SkriblCanvasGround.start() : '#0d0f14';
   document.querySelectorAll('.bg-swatch').forEach(b => b.classList.toggle('active', b.dataset.bg === bgColor));
   canvasWrap.style.backgroundColor = bgColor;
-  // ...on Plain (the papers, A); updateVignette lays it.
+  // ...on Plain (the papers, A); markGround lays it.
   bgGrain = '';
   if (window._skriblGrainRow) _skriblGrainRow.show('');
-  if (typeof updateVignette === 'function') updateVignette();
+  if (typeof markGround === 'function') markGround();
   // ...and plays once (the Post sheet's Plays), as every new drawing does.
   authorLoop = false;
   if (typeof clearAutosave === 'function') clearAutosave();
