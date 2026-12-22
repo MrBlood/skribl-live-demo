@@ -235,6 +235,18 @@
     var H = new Float32Array(N), S = new Float32Array(N), FX = new Float32Array(N), FY = new Float32Array(N),
         DH = new Float32Array(N), SC = new Float32Array(N), WET = new Uint8Array(N),
         R = new Float32Array(N), B = new Float32Array(N), E = new Float32Array(N), RUN = new Uint8Array(N);
+    /* A CELL MAY BE PARTLY WET (the owner, Dec 22, a 5px line on a wide desk:
+     * "it looks jagged doesn't it?"). A cell was all wet or all dry, so the
+     * edge of every wet place climbed a slope a whole cell at a time, steps
+     * you could count once a cell was seven of the screen's pixels. A: the
+     * share of it the brush covered, 0 to 1, and PT, 1 where that is part of
+     * it (0: no brush has been there, and water that creeps in has all of it).
+     * The water in a partly wet cell stands as high as its neighbours' on that
+     * share alone, so it holds that share of the water and of the paint; it
+     * soaks, creeps, dries and rims by its share, and it is all wet once the
+     * water has run out past it. A cell wholly wet is reckoned as every wet
+     * cell was. verify_wateredge holds it. */
+    var A = new Float32Array(N), PT = new Uint8Array(N);
     var P = [], D = [], U = [], DP = [];
     for (var p0 = 0; p0 < NP; p0++) { P.push(null); D.push(null); U.push(null); DP.push(null); }
     function use(p) {   // a paint's grids, made when it first comes onto the paper
@@ -322,8 +334,8 @@
     function dab(x, y, r, pl, wo, amount, ux, uy, ph) {
       ux = ux == null ? 1 : ux; uy = uy || 0; ph = ph || 0;
       var cx = x / CELL, cy = y / CELL, cr = Math.max(1.2, r / CELL);
-      var x0 = Math.max(0, Math.floor(cx - cr)), x1 = Math.min(GW - 1, Math.ceil(cx + cr));
-      var y0 = Math.max(0, Math.floor(cy - cr)), y1 = Math.min(GH - 1, Math.ceil(cy + cr));
+      var x0 = Math.max(0, Math.floor(cx - cr - 0.5)), x1 = Math.min(GW - 1, Math.ceil(cx + cr + 0.5));
+      var y0 = Math.max(0, Math.floor(cy - cr - 0.5)), y1 = Math.min(GH - 1, Math.ceil(cy + cr + 0.5));
       if (x0 > x1 || y0 > y1) return;
       for (var j = 0; j < pl.length; j++) {
         var pj = pl[j][0];
@@ -332,8 +344,10 @@
         pbox[pj] = bunion(pbox[pj], x0, y0, x1, y1);
       }
       for (var gy = y0; gy <= y1; gy++) for (var gx = x0; gx <= x1; gx++) {
-        var d = Math.sqrt((gx + 0.5 - cx) * (gx + 0.5 - cx) + (gy + 0.5 - cy) * (gy + 0.5 - cy)) / cr;
-        if (d > 1) continue;
+        // how much of the cell the brush covers: all of it half a cell inside
+        // its edge, none half a cell out
+        var far = Math.sqrt((gx + 0.5 - cx) * (gx + 0.5 - cx) + (gy + 0.5 - cy) * (gy + 0.5 - cy)), d = far / cr, part = Math.min(1, cr + 0.5 - far);
+        if (part <= 0) continue;
         var i = gy * GW + gx, reach = 1;
         // A dry brush touches the paper's raised texture, in streaks where
         // its bristles drag, and skips the rest (unless it is wet there).
@@ -343,9 +357,10 @@
           reach = Math.min(1, (wo.skip + 0.1 - g) / 0.2);
           if (reach <= 0) continue;
         }
-        var f = d < 0.6 ? 1 : 1 - (d - 0.6) / 0.4, dw = Math.min(wo.load * f * amount * reach, Math.max(0, 6 - H[i]));
+        if (part > A[i]) { A[i] = part; PT[i] = part < 1 ? 1 : 0; }
+        var f = d < 0.6 ? 1 : Math.max(0.05, 1 - (d - 0.6) / 0.4), dw = Math.min(wo.load * f * amount * reach * part, Math.max(0, 6 * A[i] - H[i]));
         R[i] = H[i] > 0.05 ? Math.min(R[i], wo.dry) : wo.dry; B[i] = wo.flow; E[i] = wo.edge;
-        H[i] += dw; S[i] = Math.max(S[i], wo.damp); WET[i] = 1;
+        H[i] += dw; S[i] = Math.max(S[i], wo.damp * part); WET[i] = 1;
         for (var k = 0; k < pl.length; k++) P[pl[k][0]][i] += wo.conc * dw * pl[k][1];
       }
       grow(x0, y0, x1, y1); touch(x0, y0, x1, y1);
@@ -375,20 +390,29 @@
       var NA = AP.length, c = 0.35 * HOLD, dripT = 0.5 + 0.006 / Math.max(slope, 1e-4), x, y, i, a, p, f;
       for (var pass = 0; pass < 4; pass++) {
         // 1. the wet area
-        for (y = Y0; y <= Y1; y++) for (x = X0; x <= X1; x++) { i = y * GW + x; WET[i] = H[i] > 1e-4 || S[i] > 0.5 ? 1 : 0; }
+        for (y = Y0; y <= Y1; y++) for (x = X0; x <= X1; x++) { i = y * GW + x; WET[i] = H[i] > 1e-4 || S[i] > (PT[i] ? 0.5 * A[i] : 0.5) ? 1 : 0; }
         // 2. the flow, from higher water to lower (the buckle and the tilt
-        //    count as height), only inside the wet area, but for a heavy
-        //    bead breaking over its edge down a tilted paper: a drip.
+        //    count as height, and a partly wet cell's stands on its share),
+        //    only inside the wet area, but for a heavy bead breaking over
+        //    its edge down a tilted paper: a drip.
         //    3. No cell gives more than it holds.
         for (y = Y0; y <= Y1; y++) for (x = X0; x <= X1; x++) {
           i = y * GW + x;
-          var fx = x < X1 && WET[i] && WET[i + 1] ? c * (B[i] + B[i + 1]) * (H[i] - H[i + 1] + ZC[i] - ZC[i + 1]) : 0;
-          var fy = 0;
-          if (y < Y1) {
-            var jj = i + GW;
-            if (WET[i] && WET[jj]) fy = c * (B[i] + B[jj]) * (H[i] - H[jj] + ZC[i] - ZC[jj] + slope);
-            else if (slope > 0 && WET[i] && (RUN[i] || SITE[i]) && H[i] > (RUN[i] ? 0.35 : dripT)) {
-              fy = c * 2 * B[i] * (H[i] - (RUN[i] ? 0.35 : dripT)); R[jj] = R[i]; B[jj] = B[i]; E[jj] = E[i]; RUN[jj] = 1;
+          var fx = 0, fy = 0;
+          if (WET[i]) {
+            var j1 = i + 1, jj = i + GW, high = PT[i] ? H[i] / A[i] : H[i];
+            if (x < X1 && WET[j1]) {
+              fx = c * (B[i] + B[j1]) * (high - (PT[j1] ? H[j1] / A[j1] : H[j1]) + ZC[i] - ZC[j1]);
+              if (PT[i] || PT[j1]) fx *= Math.min(A[i] || 1, A[j1] || 1);
+            }
+            if (y < Y1) {
+              if (WET[jj]) {
+                fy = c * (B[i] + B[jj]) * (high - (PT[jj] ? H[jj] / A[jj] : H[jj]) + ZC[i] - ZC[jj] + slope);
+                if (PT[i] || PT[jj]) fy *= Math.min(A[i] || 1, A[jj] || 1);
+              } else if (slope > 0 && (RUN[i] || SITE[i]) && high > (RUN[i] ? 0.35 : dripT)) {
+                fy = c * 2 * B[i] * (high - (RUN[i] ? 0.35 : dripT)); R[jj] = R[i]; B[jj] = B[i]; E[jj] = E[i]; RUN[jj] = 1;
+                A[i] = A[jj] = 1; PT[i] = PT[jj] = 0;
+              }
             }
           }
           FX[i] = fx; FY[i] = fy;
@@ -431,20 +455,24 @@
       // 5. the paper soaks water up, and the soaked water creeps along its fibres
       for (y = Y0; y <= Y1; y++) for (x = X0; x <= X1; x++) {
         i = y * GW + x;
-        var ab = Math.min(H[i], 0.005 * ABSORB * (1 - S[i])); H[i] -= ab; S[i] += ab;
+        var ab = Math.min(H[i], 0.005 * ABSORB * (PT[i] ? Math.max(0, A[i] - S[i]) : 1 - S[i])); H[i] -= ab; S[i] += ab;
       }
       for (y = Y0; y <= Y1; y++) for (x = X0; x <= X1; x++) {
         i = y * GW + x;
         for (var k = 0; k < 2; k++) {
           if (k ? y >= Y1 : x >= X1) continue;
-          var jn = k ? i + GW : i + 1, ds = S[i] - S[jn];
+          var jn = k ? i + GW : i + 1, si = PT[i] ? S[i] / A[i] : S[i], sj = PT[jn] ? S[jn] / A[jn] : S[jn], ds = si - sj;
           if (Math.abs(ds) < 0.02) continue;
           var up = ds > 0 ? i : jn, dn = ds > 0 ? jn : i;
-          if (S[up] < 0.25) continue;
+          if ((ds > 0 ? si : sj) < 0.25) continue;
           var qf = 0.2 * B[up] * Math.abs(ds) * FIB[dn];
           if (qf <= 0) continue;
+          if (PT[i] || PT[jn]) qf *= Math.min(A[i] || 1, A[jn] || 1);
           S[up] -= qf; S[dn] += qf;
-          if (!WET[dn] && S[dn] > 0.5) { R[dn] = R[up]; B[dn] = B[up]; E[dn] = E[up]; }
+          if (!WET[dn] && S[dn] > (PT[dn] ? 0.5 * A[dn] : 0.5)) {
+            R[dn] = R[up]; B[dn] = B[up]; E[dn] = E[up];
+            if (!A[dn]) { A[up] = A[dn] = 1; PT[up] = 0; }   // the water is out past the brush's edge
+          }
         }
       }
       // 6. drying: fastest at the wet area's edge, so the water inside runs
@@ -454,10 +482,21 @@
       for (y = Y0; y <= Y1; y++) for (x = X0; x <= X1; x++) {
         i = y * GW + x;
         if (H[i] > hmax) hmax = H[i];
-        if (H[i] <= 0 && S[i] <= 0.02 && FX[i] === 0 && FY[i] === 0) { S[i] = 0; RUN[i] = 0; continue; }
-        var edge = WET[i] && ((x > 0 && !WET[i - 1]) || (x < GW - 1 && !WET[i + 1]) || (y > 0 && !WET[i - GW]) || (y < GH - 1 && !WET[i + GW]));
-        var rr = R[i] || 0.004;
-        if (H[i] > 0) H[i] = Math.max(0, H[i] - rr * (edge ? 1 + 1.5 * E[i] : 1));
+        if (H[i] <= 0 && S[i] <= 0.02 && FX[i] === 0 && FY[i] === 0) { S[i] = 0; RUN[i] = 0; A[i] = 0; PT[i] = 0; continue; }
+        // how much of an edge it is: all, beside a dry cell; beside a partly
+        // wet one, what that one leaves dry, so the rim is as wide all along
+        var edge = 0, rr = R[i] || 0.004;
+        if (WET[i]) {
+          if ((x > 0 && !WET[i - 1]) || (x < GW - 1 && !WET[i + 1]) || (y > 0 && !WET[i - GW]) || (y < GH - 1 && !WET[i + GW])) edge = 1;
+          else {
+            if (x > 0 && PT[i - 1]) edge = 1 - A[i - 1];
+            if (x < GW - 1 && PT[i + 1]) edge = Math.max(edge, 1 - A[i + 1]);
+            if (y > 0 && PT[i - GW]) edge = Math.max(edge, 1 - A[i - GW]);
+            if (y < GH - 1 && PT[i + GW]) edge = Math.max(edge, 1 - A[i + GW]);
+          }
+        }
+        if (PT[i]) rr *= A[i];
+        if (H[i] > 0) H[i] = Math.max(0, H[i] - rr * (edge ? 1 + 1.5 * E[i] * edge : 1));
         S[i] = Math.max(0, S[i] - rr * 0.3);
         if (H[i] > 0 || S[i] > 0.02) { alive = true; if (x < nx0) nx0 = x; if (x > nx1) nx1 = x; if (y < ny0) ny0 = y; if (y > ny1) ny1 = y; }
       }
@@ -474,7 +513,7 @@
         var qx0 = GW, qy0 = GH, qx1 = -1, qy1 = -1;
         for (y = sy0; y <= sy1; y++) for (x = sx0; x <= sx1; x++) {
           i = y * GW + x;
-          var hh = H[i], sp = Pq[i];
+          var hh = PT[i] ? H[i] / A[i] : H[i], sp = Pq[i];
           if (hh > 0) {
             var dp = Dp[i], upv = Up[i];
             if (sp === 0 && ((dp === 0 && upv === 0) || hh <= 0.6)) continue;
@@ -537,7 +576,7 @@
     /* WET PAPER: clean water over the whole sheet, a wash the colours
      * dropped in after run into. */
     function wetAll() {
-      for (var i = 0; i < N; i++) { H[i] = Math.max(H[i], 0.9); S[i] = Math.max(S[i], 0.6); R[i] = 0.9 / (30 * 7); B[i] = 0.18; E[i] = 0.3; WET[i] = 1; }
+      for (var i = 0; i < N; i++) { H[i] = Math.max(H[i], 0.9); S[i] = Math.max(S[i], 0.6); R[i] = 0.9 / (30 * 7); B[i] = 0.18; E[i] = 0.3; WET[i] = 1; A[i] = 1; PT[i] = 0; }
       grow(0, 0, GW - 1, GH - 1); full = true; hmax = Math.max(hmax, 0.9);
     }
     /* DRY PAPER: every paint settles where it is and the water is gone;
@@ -550,7 +589,7 @@
         [pbox[p], dbox[p]].forEach(function (bb) { if (bb) ubox[p] = bunion(ubox[p], bb.x0, bb.y0, bb.x1, bb.y1); });
         pbox[p] = dbox[p] = null;
       }
-      H.fill(0); S.fill(0); FX.fill(0); FY.fill(0); WET.fill(0); RUN.fill(0); box = null; pen = null; full = true; hmax = 0;
+      H.fill(0); S.fill(0); FX.fill(0); FY.fill(0); WET.fill(0); RUN.fill(0); A.fill(0); PT.fill(0); box = null; pen = null; full = true; hmax = 0;
     }
     function tilt(deg) { slope = Math.max(0, Math.min(60, +deg || 0)) / 60 * 0.06; }
 
@@ -655,7 +694,7 @@
     }
 
     function snapshot() {
-      return { H: H.slice(), S: S.slice(), R: R.slice(), B: B.slice(), E: E.slice(), RUN: RUN.slice(),
+      return { H: H.slice(), S: S.slice(), R: R.slice(), B: B.slice(), E: E.slice(), RUN: RUN.slice(), A: A.slice(), PT: PT.slice(),
                box: copyBox(box), slope: slope, steps: steps, held: held, hmax: hmax,
                paints: AP.map(function (p) { return { p: p, P: P[p].slice(), D: D[p].slice(), U: U[p].slice() }; }) };
     }
@@ -672,7 +711,7 @@
       });
     }
     function restore(s) {
-      H.set(s.H); S.set(s.S); R.set(s.R); B.set(s.B); E.set(s.E); RUN.set(s.RUN); FX.fill(0); FY.fill(0);
+      H.set(s.H); S.set(s.S); R.set(s.R); B.set(s.B); E.set(s.E); RUN.set(s.RUN); A.set(s.A); PT.set(s.PT); FX.fill(0); FY.fill(0);
       AP.forEach(function (p) { P[p].fill(0); D[p].fill(0); U[p].fill(0); });
       AP = s.paints.map(function (x) { return x.p; });
       s.paints.forEach(function (x) { use(x.p); P[x.p].set(x.P); D[x.p].set(x.D); U[x.p].set(x.U); });
@@ -680,7 +719,7 @@
       box = copyBox(s.box); slope = s.slope; steps = s.steps; held = s.held || 0; pen = null; full = true; hmax = s.hmax || 0;
     }
     function reset() {
-      H.fill(0); S.fill(0); FX.fill(0); FY.fill(0); WET.fill(0); R.fill(0); B.fill(0); E.fill(0); RUN.fill(0);
+      H.fill(0); S.fill(0); FX.fill(0); FY.fill(0); WET.fill(0); R.fill(0); B.fill(0); E.fill(0); RUN.fill(0); A.fill(0); PT.fill(0);
       AP.forEach(function (p) { P[p].fill(0); D[p].fill(0); U[p].fill(0); });
       for (var p = 0; p < NP; p++) { pbox[p] = dbox[p] = ubox[p] = null; }
       AP = []; box = null; steps = 0; held = 0; pen = null; slope = 0; full = true; hmax = 0;

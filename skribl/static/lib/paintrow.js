@@ -145,6 +145,7 @@
       if (!t) return;
       B.setWater('pal', id);
       var st = B.waterState();
+      if (st.paint === W.WATER && t.paints.indexOf(st.last) < 0) B.setWater('last', t.paints[0]);   // what comes back after it (lib/brushes.js fresh) is in this tin
       if (st.paint !== W.WATER && t.paints.indexOf(st.paint) < 0) { B.setWater('paint', t.paints[0]); B.setWater('mix', ''); }
       else if (st.mix && t.paints.indexOf(st.mix) < 0) B.setWater('mix', '');
       mixing = false;
@@ -169,8 +170,15 @@
     }
     document.addEventListener('skribl:brush', brush);
     brush();
+    window.SkriblPaintRow.refresh = all;
     return { refresh: all };
   }
+  /* A new drawing starts on a paint, never on clear water (lib/brushes.js
+   * fresh): asked by each editor's New. */
+  function fresh() {
+    var B = window.SkriblBrush;
+    if (B && B.fresh && B.fresh() && window.SkriblPaintRow.refresh) window.SkriblPaintRow.refresh();
+  }
 
-  window.SkriblPaintRow = { mount: mount };
+  window.SkriblPaintRow = { mount: mount, fresh: fresh };
 })();

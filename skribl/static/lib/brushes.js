@@ -109,11 +109,18 @@
    * a dry brush at 3 or less), Bleed, Pigment and Edges (lib/watercolor.js
    * SETTINGS, as a line keeps them: w, b, g, e); and its paint: the tin
    * (a palette), the paint picked (or clear water), and a second paint
-   * mixed in at a share you set. */
+   * mixed in at a share you set.
+   *
+   * CLEAR WATER IS A DIP, NOT WHERE YOU START (the owner, Dec 22: "when i
+   * started a new on pad it wasn't showing anything at first"). It lays
+   * nothing anybody can see, and the brush is remembered from one day to the
+   * next, so a page opened, or a new drawing started, with it in the brush
+   * looked broken. There the paint held last (`last`) is in the brush again;
+   * the drop is one tap away. fresh() says whether it changed anything. */
   var WC_KEY = 'skribl_watercolor';
   var WC_DEFAULTS = { w: 5, b: 55, g: 65, e: 45 };
   var WC_RANGE = { w: [1, 12], b: [0, 100], g: [10, 100], e: [0, 100] };
-  var wc = { pal: 'nine', paint: 'cerulean', mix: '', share: 30 };
+  var wc = { pal: 'nine', paint: 'cerulean', mix: '', share: 30, last: 'cerulean' };
   (function () {
     var got = null;
     try { got = JSON.parse(localStorage.getItem(WC_KEY) || 'null'); } catch (e) {}
@@ -125,7 +132,16 @@
     if (got && typeof got.paint === 'string') wc.paint = got.paint;
     if (got && typeof got.mix === 'string') wc.mix = got.mix;
     if (got && typeof got.share === 'number') wc.share = Math.max(10, Math.min(90, Math.round(got.share)));
+    if (wc.paint && wc.paint !== 'water') wc.last = wc.paint;
+    else if (got && typeof got.last === 'string' && got.last !== 'water') wc.last = got.last;
   })();
+  fresh();
+  function fresh() {
+    if (wc.paint !== 'water') return false;
+    wc.paint = wc.last; wc.mix = '';
+    saveWater();
+    return true;
+  }
   function saveWater() { try { localStorage.setItem(WC_KEY, JSON.stringify(wc)); } catch (e) {} }
   /* The brush as a line keeps it on its first point (`wc`): its paints, as
    * [id, share] pairs (none for clear water), and its four settings. */
@@ -137,7 +153,7 @@
     }
     return { p: p, w: wc.w, b: wc.b, g: wc.g, e: wc.e };
   }
-  function waterState() { return { pal: wc.pal, paint: wc.paint, mix: wc.mix, share: wc.share, w: wc.w, b: wc.b, g: wc.g, e: wc.e }; }
+  function waterState() { return { pal: wc.pal, paint: wc.paint, mix: wc.mix, share: wc.share, w: wc.w, b: wc.b, g: wc.g, e: wc.e, last: wc.last }; }
   function setWater(k, v) {
     if (k in WC_DEFAULTS) {
       if (typeof v !== 'number' || isNaN(v)) return waterState();
@@ -147,6 +163,9 @@
       wc.share = Math.max(10, Math.min(90, Math.round(v)));
     } else if (k === 'pal' || k === 'paint' || k === 'mix') {
       wc[k] = String(v || '');
+      if (k === 'paint' && wc.paint && wc.paint !== 'water') wc.last = wc.paint;
+    } else if (k === 'last') {
+      if (v && v !== 'water') wc.last = String(v);
     } else return waterState();
     saveWater();
     return waterState();
@@ -341,7 +360,7 @@
     shape: shape, alphaFor: alphaFor, colorFor: colorFor, create: create,
     ink: inkSettings, setInk: setInk, inkFollow: inkFollow, inkRest: inkRest, tau: tau, halfSpread: halfSpread,
     INK_DEFAULTS: INK_DEFAULTS,
-    water: water, waterState: waterState, setWater: setWater, waterSay: waterSay, WC_DEFAULTS: WC_DEFAULTS,
+    water: water, waterState: waterState, setWater: setWater, fresh: fresh, waterSay: waterSay, WC_DEFAULTS: WC_DEFAULTS,
     showPaper: showPaper
   };
   if (typeof window !== 'undefined') window.SkriblBrush = api;

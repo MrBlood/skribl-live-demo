@@ -13171,6 +13171,8 @@ function clearAllPages(opts){
     // the Pad's does (lib/canvasground.js). Clear all pages keeps the ground,
     // as it keeps the media.
     if(window.SkriblCanvasGround) setBg(window.SkriblCanvasGround.start());
+    // ...with a paint in the brush, never clear water, as the Pad's (lib/brushes.js fresh).
+    if(window.SkriblPaintRow) window.SkriblPaintRow.fresh();
     setGrain(''); }
   // DRAWING BACK: his pages empty again, one for each of hers, on her
   // paper and picture (dbConform), never one blank page on the theme's.
