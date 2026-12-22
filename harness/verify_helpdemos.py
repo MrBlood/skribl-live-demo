@@ -237,6 +237,25 @@ def scroll_all(pg):
             break
     pg.wait_for_timeout(1200)
 
+# ---- 1e. the Watercolor example is a painting, made in the Pad ----------------
+# (harness/tools/make_watercolor.py: the pen's own moves, the Pad's own paints and
+# buttons.) What it is there to show: paint running into wet paint, dried by Let it
+# dry and painted over, on a watercolor paper, in no longer than anyone will wait.
+print("\nTHE WATERCOLOR EXAMPLE -- a painting, made in the Pad")
+WC = json.loads((DEMOS / "watercolor.json").read_text())["frames"][0]
+_i, _paint, _dries = 0, [], []
+for _n in WC["strokeGroups"]:
+    _q = WC["strokes"][_i]
+    _i += _n
+    if _q.get("pen") == "water":
+        (_dries if "do" in _q["wc"] else _paint).append(_q["wc"])
+_secs = (WC["strokes"][-1]["t"] - WC["strokes"][0]["t"]) / 1000
+check("the Watercolor example is paint on a watercolor paper: a score of lines of it at least, three paints or more, dried by Let it dry"
+      " and painted over more than once, made in under half a minute",
+      len(_paint) >= 20 and len({p[0] for w in _paint for p in w["p"]}) >= 3 and sum(1 for d in _dries if d["do"] == "done") >= 3
+      and WC["background"].get("grain") == "cold" and 12 <= _secs <= 30,
+      f"{len(_paint)} lines of paint, {sorted({p[0] for w in _paint for p in w['p']})}, dried {len(_dries)} times, on {WC['background'].get('grain')}, {_secs:.1f} s")
+
 # ---- 1d. the Text example's words are the Text tool's own ---------------------
 # How it works' Text card (the owner: "1 2 and 3", the second an example for
 # Text) is a speech bubble drawn with the pen, then "hello!" written in it by
@@ -405,6 +424,22 @@ with sync_playwright() as p:
         check(f"{name}: scrolled to the end, every example has been fetched and set up",
               all(x != "none" for x in s4["replays"]) and all("-dark." in c["src"] for c in s4["clips"]),
               f"replays {s4['replays']}, clips {[c['src'].split('/')[-1] for c in s4['clips']]}")
+        # THE WATERCOLOR CARD PAINTS: brought into view, beside Brush's, it plays,
+        # and what comes in is paint. Its first dozen seconds hold no line of ink,
+        # so what is on it then is the water's own (lib/watercolor.js, fetched for it).
+        WCARD = f"""() => {{ const c = document.querySelector('#helpWatch .learn-card[data-demo-name=watercolor]');
+            return {{ n: ({INK})(c), state: c._learnPlayer ? c._learnPlayer.state().state : null, engine: !!window.SkriblWatercolor,
+                      after: c.previousElementSibling ? c.previousElementSibling.dataset.demoName : null }}; }}"""
+        pg.evaluate("() => { const s = document.querySelector('#helpWatch .learn-all'), c = s.querySelector('[data-demo-name=watercolor]'); s.scrollTo({ left: c.offsetLeft - s.offsetLeft - 20, behavior: 'instant' }); }")
+        pg.wait_for_timeout(1200)
+        w1 = pg.evaluate(WCARD)
+        for _ in range(45):
+            pg.wait_for_timeout(200)
+            w2 = pg.evaluate(WCARD)
+            if w2["n"] > max(120, 2 * w1["n"]):
+                break
+        check(f"{name}: the Watercolor card, beside Brush's, plays, and what comes in on it is paint",
+              w1["after"] == "brushes" and w2["state"] == "playing" and w2["engine"] and w2["n"] > max(120, 2 * w1["n"]), f"{w1} then {w2}")
         pg.evaluate(HOME_TOP)
         pg.wait_for_timeout(300)
 

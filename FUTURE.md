@@ -2878,8 +2878,9 @@ painted line's new colour"). Next:
   ITSELF has its paint right behind its brush and waits for nothing: BUILT
   Dec 21 (DECISIONS.md, "A painted page that draws itself keeps up"), so
   there was no pick to mock.
-  And a watercolor example to watch in the drawer, drawn through the real
-  Pad to the replay's bar.
+  And A WATERCOLOR EXAMPLE to watch in the drawer, drawn through the real
+  Pad to the replay's bar: BUILT Dec 22, the bird (DECISIONS.md, "A
+  watercolor to watch"; the owner's "All yes to your picks").
 - WITH STEP 3, A LONG PAINTING KEPT PACKED. BUILT Dec 21 (DECISIONS.md, "A long
   painting is saved packed"): a line of paint is packed with the rest, so a
   painting is kept in the browser's storage as a long drawing is.
@@ -2993,9 +2994,11 @@ which the code and the suites cite.
     Flip's half"). A long painting kept packed, BUILT Dec 21
     ("A long painting is saved packed"). A Flip page that draws itself keeps
     up with its brush, BUILT Dec 21 ("A painted page that draws itself keeps
-    up"). Next: the example to watch (MOCKED Dec 21,
-    https://claude.ai/artifact/4D8LZAN3tJPkBrw7BpzaGR: a bird, Cal's pick; a
-    jellyfish; dusk over hills).
+    up"). The example to watch, BUILT Dec 22 ("A watercolor to watch"; the
+    owner's "All yes to your picks" to
+    https://claude.ai/artifact/4D8LZAN3tJPkBrw7BpzaGR): the bird. Of the
+    jellyfish: "I like the jellyfish too so maybe you can use that somewhere
+    too." So 22 is all in.
 43. How fast your profile picture draws, the artist's pick (the owner, Dec
     21: "Also add choose how fast your profile pic draws"; 6be). MOCKED the
     same evening (https://claude.ai/artifact/PuQh9kLVQLcEDv39QCemkM); the
@@ -3661,6 +3664,8 @@ WHAT CAL SAID OF THE REST, on file for when it is wanted:
   be in two places. Should it ever grow into something people watch without
   joining, the name is already the owner's. The forwarding is the owner's to
   set, where the name was bought (its steps: DECISIONS.md, the same entry).
+  THE OWNER, DEC 22: "Bloobtoob is cloudflare so same.  Not necessary to point
+  here yet though": it was bought at Cloudflare, and it waits until they say.
 - BLOOBY.ME IS SOMEBODY ELSE'S PRODUCT UNDER BLOOBY'S NAME (6aj, below it).
 
 FOUND WORKING BACK FROM THE FINISHED MOVE, none of it new and none of it

@@ -243,6 +243,13 @@ computer too.
       keeps playing until you swipe on. A Flip the same, from its first page
       (#1431).
 
+## A watercolor to watch (Dec 22)
+
+- [ ] In the Pad, ⋯, How it works, along the examples to Watercolor, after
+      Brush → a bird paints itself: a wash, then color blooming in it while
+      it is wet, the wing, the branch, and the lines last. Tap it → it fills
+      the screen and starts over. The same in Flip.
+
 ## Watercolor at 16x (Dec 21)
 
 In the Home Screen app. Safari's helper threads are not tested here (no
