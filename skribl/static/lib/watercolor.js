@@ -564,6 +564,21 @@
     /* The layer's pixels as they stand, a pixel a cell (the helper thread's
      * picture: helper(), below). */
     function pixels() { render(); return img.data; }
+    /* ...and what of them has changed since they were last asked for: the box
+     * of cells and its pixels, or null when nothing has (a page's steps on the
+     * way: ahead(), below). `all`: the whole sheet, changed or not. */
+    function patch(all) {
+      if (all) full = true;
+      var b = render();
+      if (!b) return null;
+      if (ox) ox.putImageData(img, 0, 0, b[0], b[1], b[2] - b[0] + 1, b[3] - b[1] + 1);   // draw()'s picture has them too: they are told once
+      var pw = b[2] - b[0] + 1, ph = b[3] - b[1] + 1, px = new Uint8ClampedArray(pw * ph * 4);
+      for (var y = 0; y < ph; y++) {
+        var from = ((b[1] + y) * GW + b[0]) * 4;
+        px.set(img.data.subarray(from, from + pw * 4), y * pw * 4);
+      }
+      return { x: b[0], y: b[1], w: pw, h: ph, px: px.buffer };
+    }
     /* The layer's pixels brought up to date where the water moved (img), and
      * the box of cells it redid, or null when nothing moved. */
     function render() {
@@ -673,7 +688,7 @@
 
     paper(opts.paper || '');
     return {
-      line: line, lift: lift, wet: wetAll, dry: dryAll, tilt: tilt, to: to, settle: settle, earliest: earliest, draw: draw, pixels: pixels,
+      line: line, lift: lift, wet: wetAll, dry: dryAll, tilt: tilt, to: to, settle: settle, earliest: earliest, draw: draw, pixels: pixels, patch: patch,
       snapshot: snapshot, restore: restore, reset: reset,
       wetness: function (on) { showWet = !!on; full = true; },
       paper: function (id) { paper(id); },
@@ -921,15 +936,116 @@
     if (!e || e.k !== k) {
       if (only) return false;
       made++;
-      e = { k: k, pic: picture(strokes, { w: o.w, h: o.h, paper: o.paper, ground: o.ground, dried: true }) }; pics.set(strokes, e);
+      warm([strokes], o, 0, {});
+      e = pics.get(strokes);
     }
     if (e.pic) lay2(ctx, e.pic, o);
     return true;
+  }
+  /* ITS PAINT RIGHT BEHIND ITS BRUSH (Dec 21; X3's second open part). A page's
+   * whole drawing is shown in eight seconds at the most (lib/holdtiming.js
+   * DRAW_MAX), so its water has that long too, however long it was painted:
+   * worked through as it plays, a frame's 8 ms at a time, a wet sheet's paint
+   * ran seconds behind the brush, and the page turned with most of it missing.
+   * To make the page WAIT would change a Flip's pace, which is the animation,
+   * and take it off its song. So nothing waits. Every page's water is worked
+   * right through before a Flip plays anyway, for its picture at rest; of a
+   * page that draws itself (`selves`) the STEPS it passes are kept on the way
+   * (walk), one for each thirtieth of a second the page is on the screen: what
+   * changed since the last, in cells, not the screen's pixels (125 KB for the
+   * whole sheet, most of them far less), then its drying after the last point.
+   * The page lays them up to the point its brush has reached. They cost the
+   * work next to nothing (a third of a second in eleven, a sheet soaked end to
+   * end). RUN_BYTES is the most kept at once, the oldest let go; a page without
+   * them goes on as before, worked through as it plays. */
+  var RUN_MS = 33, RUN_MOST = 240, RUN_WHOLE = 40, DRY = 6, RUN_BYTES = 96e6;   // DRY: the pace the Pad's own replay dries at (onP)
+  var runs = pics ? new WeakMap() : null, selves = pics ? new WeakMap() : null, kept = [], keptBytes = 0, room = RUN_MOST;
+  /* Which of a Flip's pages draw themselves, said before they are worked out
+   * (ahead, and an editor's own warm()), and so how many steps each may keep:
+   * a third of a sheet a step, as they come, within RUN_BYTES for them all. */
+  function known(frames, o) {
+    var many = 0;
+    if (selves) (frames || []).forEach(function (f) {
+      if (f && f.strokes && has(f.strokes)) { selves.set(f.strokes, f.draw === true); if (f.draw === true) many++; }
+    });
+    room = Math.max(24, Math.min(RUN_MOST, Math.floor(3 * RUN_BYTES / Math.max(1, many) / (Math.ceil(o.w / CELL) * Math.ceil(o.h / CELL) * 4))));
+  }
+  /* The points due at each of a page's steps, as every player counts them
+   * (lib/holdtiming.js dueCount); null for a page that does not draw itself. */
+  function dueOf(st) {
+    var H = global.SkriblHold, f = { strokes: st, draw: true }, i, d, n = 0, out = [], most;
+    if (!H || !H.dueCount || !selves || !selves.get(st)) return null;
+    most = Math.min(room, Math.ceil(H.pageMs(f) / RUN_MS));
+    for (i = 1; i <= most; i++) if ((d = H.dueCount(f, i / most)) > n) out.push(n = d);
+    return out.length ? out : null;
+  }
+  /* A page's water worked right through and dried on `wc`: a function that
+   * goes on until `until` and answers whether it is done, handing `out` each
+   * step on the way when there are any `due` (here, and on the helper). */
+  function walk(strokes, wc, due, out) {
+    var tr = track(strokes, { wc: wc, page: true, keep: 0 }), j = 0, at = 0, dry = 0;
+    function late(until) { return until && (global.performance ? global.performance.now() : Date.now()) > until; }
+    function step(n) {
+      var whole = j % RUN_WHOLE === 0, b = wc.patch(whole);   // the whole sheet now and then, to come back to
+      if (b) { b.n = n; b.whole = whole; out(b); }
+      j++; at = wc.steps();
+    }
+    return function (until) {
+      while (due && j < due.length) {
+        if (!tr.reach(due[j], until)) return false;
+        step(due[j]);
+        if (late(until)) return false;
+      }
+      while (due && wc.busy()) {
+        wc.settle(until, DRY - (wc.steps() - at));
+        if (wc.busy() && wc.steps() - at >= DRY) step(strokes.length + ++dry);
+        if (late(until)) return false;
+      }
+      return tr.end(until);
+    };
+  }
+  function newRun(k, wc) { return { k: k, cols: wc.size.cols, rows: wc.size.rows, steps: [], bytes: 0, at: 0, dry: 0, on: false, cv: null }; }
+  function addStep(run) { return function (b) { run.steps.push(b); run.bytes += b.px.byteLength; }; }
+  function keepRun(st, run) {
+    if (!run || !run.steps.length) return;
+    runs.set(st, run); kept.push(run); keptBytes += run.bytes;
+    while (keptBytes > RUN_BYTES && kept.length > 1) { var old = kept.shift(); keptBytes -= old.bytes; old.steps = null; }
+  }
+  /* The steps up to `to` (a count of points; past the last, its drying) on the
+   * run's own small picture: on from where it stands, or from the last whole
+   * sheet before it when `to` is behind. */
+  function layRun(ctx, run, to, o) {
+    var S = run.steps, x;
+    if (!run.cv) { run.cv = global.document.createElement('canvas'); run.cv.width = run.cols; run.cv.height = run.rows; run.at = 0; }
+    x = run.cv.getContext('2d');
+    if (run.at > 0 && S[run.at - 1].n > to) {
+      x.clearRect(0, 0, run.cols, run.rows);
+      for (run.at = 0; run.at < S.length && S[run.at].n <= to; run.at++);
+      while (run.at > 0 && !S[run.at - 1].whole) run.at--;
+      if (run.at > 0) run.at--;
+    }
+    for (; run.at < S.length && S[run.at].n <= to; run.at++) {
+      var s = S[run.at];
+      x.putImageData(new global.ImageData(new Uint8ClampedArray(s.px), s.w, s.h), s.x, s.y);
+    }
+    if (run.at) lay2(ctx, run.cv, o);
   }
   // exact (a file): worked through to the point, whatever it takes, the same every time.
   function pageDraws(ctx, strokes, n, o, only, exact) {
     if (!revs || !has(strokes)) return true;
     var k = pageKey(strokes, o), r = revs.get(strokes), g, until = exact ? 0 : (global.performance ? global.performance.now() : Date.now()) + 8;
+    var run = exact ? null : runs.get(strokes), len = strokes.length;
+    selves.set(strokes, true);
+    if (run && run.steps && run.k === k) {
+      drew = { n: n, kept: true };
+      if (n < len) { run.dry = 0; run.on = run.on || n > 0; layRun(ctx, run, n, o); return true; }
+      // Its last: it dries, a step a frame (false until it is dry), and
+      // rests; whole at once when it was not drawn here (a poster, a seek).
+      if (run.on && run.steps[run.steps.length - 1].n > len + run.dry) { layRun(ctx, run, len + ++run.dry, o); return false; }
+      run.on = false;
+      pageWater(ctx, strokes, o, only);
+      return true;
+    }
     if (r && r.k !== k) r = null;
     // Whole and not drawn here: the page as it rests (a poster, a seek to its end).
     if (n >= strokes.length && !(r && r.tr && r.tr.at())) { pageWater(ctx, strokes, o, only); return true; }
@@ -940,8 +1056,10 @@
     var done = n >= strokes.length ? r.tr.end(until) : (r.tr.reach(n, until), true);
     if (exact) for (g = 0; g < 1e5 && !(n >= strokes.length ? r.tr.end() : r.tr.reach(n)); g++);
     r.tr.draw(ctx);
+    drew = { n: n, at: r.tr.at(), kept: false };
     return exact || done;
   }
+  var drew = null;   // the last page drawing itself: how far its brush, and how its paint was laid (verify_waterahead)
   /* A FLIP'S PAINT WORKED OUT AHEAD (the link page, the feed's player,
    * Flip's own Play): each page's dried picture, made a frame's few ms at a
    * time, so no page waits on its first showing (one took 160ms here, Dec
@@ -954,20 +1072,24 @@
     if (!pics) return true;
     me = me || {};
     var k0 = o.w + 'x' + o.h + ':' + (o.paper || '') + ':' + o.ground;
-    if (me.k0 !== k0) { me.k0 = k0; me.st = null; me.key = ''; me.tr = null; me.wc = null; }
+    if (me.k0 !== k0) { me.k0 = k0; me.st = null; me.key = ''; me.go = null; me.wc = null; }
     for (var i = 0; i < pages.length; i++) {
       var st = pages[i];
       if (!has(st)) continue;
       var k = pageKey(st, o), e = pics.get(st);
       if (e && e.k === k) continue;
-      if (me.st !== st || me.key !== k || !me.tr) {
+      if (me.st !== st || me.key !== k || !me.go) {
         if (!me.wc) me.wc = create(o.w, o.h, o);
         else me.wc.reset();
-        me.st = st; me.key = k; me.tr = track(st, { wc: me.wc, page: true });
+        me.st = st; me.key = k;
+        var due = dueOf(st);
+        me.run = due ? newRun(k, me.wc) : null;
+        me.go = walk(st, me.wc, due, me.run && addStep(me.run));
       }
-      if (!me.tr.end(until)) return false;
+      while (!me.go(until)) if (until) return false;   // (a call goes at most so many of the water's steps: with no limit, asked again)
       pics.set(st, { k: k, pic: still(me.wc, o.w, o.h) });
-      me.st = me.tr = null;
+      keepRun(st, me.run);
+      me.st = me.go = me.run = null;
     }
     me.wc = null;
     return true;
@@ -987,6 +1109,13 @@
   // them made (a page whose points or size changed meanwhile is made here,
   // as before). A thread that fails, or none: the frame loop does it all,
   // as before. stop() lets the thread go.
+  //
+  // AND OF A PAGE THAT DRAWS ITSELF, ITS STEPS (pageDraws, above), asked for with
+  // it. Play waits for each page's picture at rest as it did, and for nothing
+  // more: a page that has its picture and not its steps (Draw on chosen after it
+  // was worked out) is worked out behind the Flip as it plays (`behind`), and
+  // has them from its next time round.
+  var behind = null;
   function ahead(frames, first, wo, done, me) {
     var list = [], wk = null, h = { on: true, stop: function () { h.on = false; quit(); } }, t = function (ms) { return (global.performance ? global.performance.now() : Date.now()) + ms; };
     (first || []).concat(frames.map(function (f, i) { return i; })).forEach(function (i) { if (frames[i] && frames[i].strokes) list.push(frames[i].strokes); });
@@ -999,29 +1128,46 @@
         h.on = false; done();
       });
     }
-    if (warm(list, wo(), t(4), me)) return null;
-    var o0 = wo(), todo = [];
+    if (behind) behind.stop();
+    behind = null;
+    var o0 = wo();
+    known(frames, o0);
+    var all = warm(list, wo(), t(4), me), todo = [], due = [], sent = [], want = 0;   // sent: each page as it was sent, and whether its picture is waited for
     if (SRC && global.document && typeof global.Worker === 'function') {
       list.forEach(function (st) {
-        var e = pics.get(st);
-        if (todo.indexOf(st) < 0 && has(st) && !(e && e.k === pageKey(st, o0))) todo.push(st);
+        if (todo.indexOf(st) >= 0 || !has(st)) return;
+        var e = pics.get(st), key = pageKey(st, o0), r = runs.get(st), bare = !(e && e.k === key);
+        var steps = r && r.steps && r.k === key ? null : dueOf(st);
+        if (!bare && !steps) return;
+        todo.push(st); due.push(steps); sent.push({ k: key, bare: bare }); if (bare) want++;
       });
       if (todo.length) try { wk = new global.Worker(SRC); } catch (e) { wk = null; }
     }
+    if (!wk && all) return null;
     if (wk) {
-      var n = 0;
-      me.st = me.tr = null;   // the page begun here is the helper's now
+      var n = 0, way = {}, bg = all;   // bg: nothing waits on it any more
+      me.st = me.go = me.run = null;   // the page begun here is the helper's now
       wk.onmessage = function (e) {
         var d = e.data || {}, st = todo[d.i];
-        if (!h.on || d.t !== 'page' || !st) return;
-        var cv = global.document.createElement('canvas');
-        cv.width = d.cols; cv.height = d.rows;
-        cv.getContext('2d').putImageData(new global.ImageData(new Uint8ClampedArray(d.px), d.cols, d.rows), 0, 0);
-        pics.set(st, { k: pageKey(st, o0), pic: cv });
-        if (++n === todo.length) { quit(); loop(); }
+        if (!st || !(h.on || bg)) return;
+        if (d.t === 'way') { addStep(way[d.i] || (way[d.i] = newRun(sent[d.i].k, { size: d })))(d.b); return; }
+        if (d.t !== 'page') return;
+        var key = sent[d.i].k, was = pics.get(st);
+        if (pageKey(st, o0) === key) {   // as it was sent; one changed since is worked out again where it is asked for
+          if (!(was && was.k === key)) {
+            var cv = global.document.createElement('canvas');
+            cv.width = d.cols; cv.height = d.rows;
+            cv.getContext('2d').putImageData(new global.ImageData(new Uint8ClampedArray(d.px), d.cols, d.rows), 0, 0);
+            pics.set(st, { k: key, pic: cv });
+          }
+          keepRun(st, way[d.i]);
+        }
+        if (++n === todo.length) quit();
+        if (sent[d.i].bare && !--want && !bg) { bg = true; if (wk) behind = { stop: quit }; loop(); }   // every page can be shown: Play goes
       };
-      wk.onerror = function (e) { if (e && e.preventDefault) e.preventDefault(); quit(); if (h.on) loop(); };
-      wk.postMessage({ t: 'pages', pages: todo, opts: { w: o0.w, h: o0.h, paper: o0.paper, ground: o0.ground } });
+      wk.onerror = function (e) { if (e && e.preventDefault) e.preventDefault(); quit(); if (h.on && !bg) loop(); };
+      wk.postMessage({ t: 'pages', pages: todo, due: due, opts: { w: o0.w, h: o0.h, paper: o0.paper, ground: o0.ground } });
+      if (bg) { h.on = false; behind = { stop: quit }; return null; }
       return h;
     }
     loop();
@@ -1321,7 +1467,7 @@
    * ms at a time so a seek or a speed is heard between slices. */
   function worker() {
     var TL = null, R = null, strokes = null, o = null, cap = CAP, rate = 1, gen = 0, next = 0, ahead = 0,
-        pDone = true, dry = false, mark = '', rK = -2, rDone = true, rAt = -1e9, playing = false, busy = false, F = null, fo = null, fi = 0, fwc = null, ftr = null;
+        pDone = true, dry = false, mark = '', rK = -2, rDone = true, rAt = -1e9, playing = false, busy = false, F = null, fo = null, fi = 0, fwc = null, fgo = null, fdue = null;
     function search(ms) {
       var lo = 0, hi = TL.length;
       while (lo < hi) { var m = (lo + hi) >> 1; if (TL[m].playT <= ms) lo = m + 1; else hi = m; }
@@ -1353,13 +1499,17 @@
       if (done) pDone = true;
       return true;
     }
-    // A Flip's pages (ahead, above): each dried out in its turn, its pixels sent.
+    // A Flip's pages (ahead, above): each worked through in its turn, its steps
+    // sent on the way when it draws itself, then its pixels, dried.
     function onF(until) {
-      if (!ftr) { fwc = create(fo.w, fo.h, fo); ftr = track(F[fi], { wc: fwc, page: true }); }
-      if (!ftr.end(until)) return;
+      if (!fgo) {
+        fwc = create(fo.w, fo.h, fo);
+        fgo = walk(F[fi], fwc, fdue && fdue[fi], function (b) { global.postMessage({ t: 'way', i: fi, b: b, cols: fwc.size.cols, rows: fwc.size.rows }, [b.px]); });
+      }
+      if (!fgo(until)) return;
       var px = fwc.pixels().slice();
       global.postMessage({ t: 'page', i: fi, px: px.buffer, cols: fwc.size.cols, rows: fwc.size.rows }, [px.buffer]);
-      fi++; ftr = fwc = null;
+      fi++; fgo = fwc = null;
     }
     // R: the drawing at rest, its picture sent as it comes (a slice every
     // 200 ms of work, `part`) and when it is whole, as a player at rest laid
@@ -1405,7 +1555,7 @@
         } else if (d.t === 'play') {
           playing = true;
         } else if (d.t === 'pages') {
-          F = d.pages; fo = d.opts; fi = 0; ftr = fwc = null;
+          F = d.pages; fo = d.opts; fdue = d.due; fi = 0; fgo = fwc = null;
         }
       } catch (err) {
         global.postMessage({ t: 'fail' });
@@ -1417,8 +1567,8 @@
   if (!global.document && typeof global.importScripts === 'function') worker();
 
   global.SkriblWatercolor = {
-    create: create, track: track, has: has, picture: picture, pageWater: pageWater, pageDraws: pageDraws, warm: warm, ahead: ahead, mix: mix, geo: geo,
-    made: function () { return made; }, PAINTS: PAINTS, PALETTES: PALETTES, WATER: WATER, SETTINGS: SETTINGS, hex: hex,
+    create: create, track: track, has: has, picture: picture, pageWater: pageWater, pageDraws: pageDraws, known: known, warm: warm, ahead: ahead, mix: mix, geo: geo,
+    made: function () { return made; }, drew: function () { return drew; }, PAINTS: PAINTS, PALETTES: PALETTES, WATER: WATER, SETTINGS: SETTINGS, hex: hex,
     CELL: CELL, HZ: HZ, layer: layer, paint: paint, follow: follow, finish: finish, dryOver: dryOver,
     helper: helper, hold: hold
   };
