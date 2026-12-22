@@ -14,6 +14,13 @@ frames[0].music). The branch was dead on every v2 Pad post, so shared posts
 carried the whole song. The server had been migrated for frames; this client
 consumer had not.
 
+BUG C -- a song's own element says its length a moment after it is made, and
+the song may be gone by then: taken away, or another chosen (Dec 22, a page
+error seen twice in six runs on a busy machine, in code years older). The
+three listeners read `audioEl`, whatever it was by then: nothing, and threw;
+or the next song, and set the loop from a length it did not have yet. Each
+asks now whether it is still the song.
+
 Both are pinned behaviourally. Bug A suppresses the event PERMANENTLY rather
 than delaying it, because the claim is that the event is not load-bearing, not
 that it is merely slow.
@@ -434,6 +441,33 @@ with sync_playwright() as browser_ctx:
               f"— submit awaited it (WAV header, not trimEnd)",
               secs is not None and abs(secs - LOOP_SECONDS) < 1.0,
               f"posted media {secs}s (source {SRC_SECONDS}s)")
+    b.close()
+
+# BUG C: the length arrives after its song has gone, or after the next one came.
+LATE = """(taken) => { const el = audioEl; let threw = null; const said = (e) => { threw = e.message; e.preventDefault(); }; window.addEventListener('error', said);
+  if (taken) { if (typeof removeMusic === 'function') removeMusic(); else document.getElementById('musicRemove').click(); } else { audioEl = new Audio(); trimStart = 1; trimEnd = 4; }
+  const was = [trimStart, trimEnd, audioDuration, document.getElementById('musicDetail').hidden];
+  el.dispatchEvent(new Event('loadedmetadata')); window.removeEventListener('error', said);
+  return { had: !!el, threw, was, now: [trimStart, trimEnd, audioDuration, document.getElementById('musicDetail').hidden] }; }"""
+with sync_playwright() as browser_ctx:
+    b = browser_ctx.chromium.launch()
+    for name, url in (("the Pad, a song chosen", "/skribl-pad"), ("the Pad, a drawing opened with its song", "/skribl-pad"), ("Flip", "/flip")):
+        got = []
+        for taken in (True, False):
+            pg = b.new_page(viewport={"width": 1280, "height": 900})
+            pg.goto(BASE + url, wait_until="load"); pg.wait_for_timeout(700)
+            browsing.pad_drawer(pg, "music"); pg.wait_for_timeout(300)
+            pg.set_input_files("#musicInput", {"name": "t.wav", "mimeType": "audio/wav", "buffer": wav_bytes(SRC_SECONDS)})
+            pg.wait_for_function("() => !!audioEl && !!currentAudioBuffer && audioDuration > 0", timeout=20000)
+            if "opened" in name:
+                pg.wait_for_function("() => !!audioEl._draftData", timeout=10000)
+                pg.evaluate("() => { const s = serializeSkribl(); s.frames[0].strokes = [{ x: 9, y: 9, t: 0, color: '#111111', size: 4, start: true }, { x: 90, y: 90, t: 90, color: '#111111', size: 4 }]; s.frames[0].strokeGroups = [2]; loadSkribl(s, false); }")
+                pg.wait_for_function("() => !!audioEl && !!currentAudioBuffer && audioDuration > 0", timeout=20000)
+            got.append(pg.evaluate(LATE, taken)); pg.close()
+        next_ = got[1]
+        check(f"BUG C [{name}]: its length arriving after it was taken away is nobody's: nothing throws and nothing is set; after another"
+              " was chosen, the other's loop is as it was", all(m["had"] and m["threw"] is None and m["now"] == m["was"] for m in got)
+              and next_["was"][:2] == [1, 4], json.dumps(got))
     b.close()
 
 # Static guards on the ownership itself, so a later edit cannot quietly move

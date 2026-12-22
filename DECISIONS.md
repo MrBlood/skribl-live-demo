@@ -72691,10 +72691,11 @@ down the middle, as Home. Phones and tablets on end are unchanged (473 boxes rea
 FOUND WHILE LOOKING, AND MENDED:
 - FULL SCREEN kept the page's new size at first (830 across in a 1504 window): the rule is not for the
   drawing in full screen now (`.is-immersive`).
-- SHOWN BIGGER THAN IT WAS DRAWN, IT WENT SOFT. The in-post player painted a drawing at its own 816
-  however large it was shown; at 1920 wide that is 960 across. It paints as many dots as it is shown at
-  now, never more than the two a point it already kept to (skribl/static/inlineplayer.js adopt()).
-  Everywhere a drawing is shown larger than it was drawn is sharper for it.
+- SHOWN BIGGER THAN IT WAS DRAWN, IT SHRANK AS IT PLAYED. The in-post player painted a drawing at its own
+  816 however large its frame, and is never shown larger than its own dots: in a 963 frame, on a screen
+  of one dot a point, it stood 816 across in the middle where its card had filled it. It paints as many
+  dots as it is shown at now, within the two a point it already kept to (skribl/static/inlineplayer.js
+  adopt()). A small old drawing in a card on a computer had the same step, and has lost it too.
 - WHAT THE PAGE SAYS WHEN SOMETHING FAILS was under everything, and the panel reaches the window's foot, so
   it would have been out of sight. It is in the window now, under the drawing, in the toast's dress.
 - No scrollbar for nothing: 32 under a drawing, 64 under the talk.
@@ -72748,3 +72749,14 @@ NOT TESTED: a real iPhone, Safari; how long a phone takes over it, and how big i
 FOR LATER, said at its foot: MORE THAN ONE DRAWING under one song, one for the verse and one for the
 chorus, changing on the beat; then a photo or a clip between them. It needs these four first.
 FLIP: the same page, its pages turning in the frame; one module.
+
+## A song's length, arriving after the song has gone (a bug fix, Dec 22, afternoon)
+
+SEEN AS "Cannot read properties of null (reading 'duration')", a page error in two of six runs of
+verify_wholesong on a busy machine; its row says where a page threw now, so one seen once can be found.
+A song's sound element says its length a moment after it is made. The Pad's two listeners (a song
+chosen, a drawing opened with its song) and Flip's one read `audioEl`, whatever it was by then: with the
+song taken away, or a drawing opened over it, nothing, and it threw; with another chosen, the new song,
+whose length was not known yet, and its loop would have been set from that. Years older than the whole
+song. Each asks now whether it is still the song (app.js, editor_music.js, flip.js). No heavier: the
+same lines said shorter. verify_audiostate, BUG C, both ways on all three.

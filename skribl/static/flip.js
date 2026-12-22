@@ -7088,8 +7088,9 @@ function decodeForWaveform(){
 }
 function ensureAudio(){
   if(musicData && !audioEl){
-    audioEl=new Audio(musicSrc()); audioEl.loop=false;
-    audioEl.addEventListener('loadedmetadata',()=>{ if(!audioDuration && isFinite(audioEl.duration)) audioDuration=audioEl.duration;
+    const el=audioEl=new Audio(musicSrc()); audioEl.loop=false;
+    audioEl.addEventListener('loadedmetadata',()=>{ if(audioEl!==el) return;   // taken away, or another chosen, before its length came
+      if(!audioDuration && isFinite(audioEl.duration)) audioDuration=audioEl.duration;
       if(trimEnd==null || trimEnd>audioDuration) trimEnd=Math.min(audioDuration, trimStart+NEW_LOOP_SECONDS); updateTrimUI(); syncMusicUI(); });
     audioEl.addEventListener('timeupdate',()=>{ const end=trimEnd!=null?trimEnd:audioDuration;
       if(end && audioEl.currentTime >= end-0.02){ audioEl.currentTime=trimStart; } });

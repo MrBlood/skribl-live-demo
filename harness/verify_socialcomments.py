@@ -6981,10 +6981,10 @@ with sync_playwright() as p:
                 open_post(pg, kinds["4:3"])
                 pg.wait_for_function("() => { const c = document.querySelector('.post-page > .post-art canvas'); return !!c && c.width > 700; }", timeout=15000)
                 pg.wait_for_timeout(200)
-                dots[f"{w} at {dpr}"] = pg.evaluate("() => { const c = document.querySelector('.post-page > .post-art canvas'), q = c.getBoundingClientRect(); return [c.width, Math.round(q.width * 10) / 10]; }") + [dpr]
+                dots[f"{w} at {dpr}"] = pg.evaluate("() => { const c = document.querySelector('.post-page > .post-art canvas'), q = c.getBoundingClientRect(); return [c.width, Math.round(q.width * 10) / 10, c.closest('.skribl-inline').clientWidth]; }") + [dpr]
                 close_ctx(ctx, pg)
-            check("the drawing has a dot for every dot of the screen at each of them, and never more than two a point",
-                  all(c >= q * d * 0.99 and c <= 2 * max(816, q) + 1 for c, q, d in dots.values()), json.dumps(dots))
+            check("playing, the drawing fills the frame its card did, with a dot for every dot of the screen, and never more than two a point",
+                  all(q >= box - 2 and c >= q * d * 0.99 and c <= 2 * max(816, q) + 1 for c, q, box, d in dots.values()), json.dumps(dots))
             ctx, pg = browser_as(b, theo, "desk", "light", reduced=True)
             pg.set_viewport_size({"width": 1504, "height": 819})
             open_post(pg, quote)
