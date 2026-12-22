@@ -258,6 +258,15 @@ own route, so a drawing served from yours counts none.
 `describe_posts` gives each stored drawing, for the one you built, to pass
 as `line_info`. It reads nothing and stores nothing.
 
+A drawing that follows its music (Follow the music, in the Pad's music drawer)
+has `"intime": true` in its line too: it runs as long as its song, its lines
+start on the beat, and the player says "in time with its music" where it says
+the speed. Its song's `follow` (`{"at": [each line's start and end, in ms],
+"ms": how long it runs}`, and how its artist set it) is part of the drawing's
+own payload: hand the song on as it came and every player keeps it. One that
+does not name each of the drawing's lines is ignored, so a drawing you build
+from another's lines plays as it was drawn; leave `follow` out of its song.
+
 A stored Pad drawing made across days says so in its line too (Dec 12, the
 Skribl site's Studio): `"sittings"`, how many, and `"over"`, in ms, from its
 first take's start to its last one's end. The Pad keeps each take's start by
