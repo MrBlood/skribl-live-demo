@@ -2994,6 +2994,9 @@ which the code and the suites cite.
     a painted Flip's pages made on the helper too ("Watercolor at 16x,
     Flip's half"). Next: whether a Flip page that draws itself waits for
     its paint (a mock); the example to watch; a long painting kept packed.
+43. How fast your profile picture draws, the artist's pick (the owner, Dec
+    21: "Also add choose how fast your profile pic draws"; 6be). Small, and
+    the owner's newest: mocked first of what is left here.
 23. N3 A moving glimpse when a drawing's link is shared.
 24. X5 Draw along with anyone (6am, idea 6).
 41. Save to Photos (the owner, Dec 20: "Where is it exporting the .png
@@ -3077,7 +3080,9 @@ page (Make's Draw) when that page goes.
 
 The owner's own steps, at any time: X4 Two hands' switch on Render, once
 item 32 is built (gone over Dec 17; the owner: "I'm afraid I'll forget to
-finish if we flip it"); Y5 GitHub's About line (the owner sets it). Before
+finish if we flip it"); forwarding bloobtoob.com to
+https://blooby.app/bloobtoob, where the name was bought (6bd). Y5, GitHub's
+About line and website, is DONE (found set by the owner, Dec 21). Before
 21: Y2, the device check (docs/DEVICE-CHECKLIST.md, about 25 minutes on
 the iPhone and the Windows machine), and P1, backups in a second place
 (the hosting plan, held Dec 6: money, so only ever on the owner's yes).
@@ -3588,11 +3593,11 @@ The owner, Dec 21, early afternoon, in order (each kept on one line, as typed):
 
 "Should we wait until next session?  We were trying to clean up for a fresh session"
 
-WHERE IT STANDS: BloobToob's address is /social/flows (and /social/watch
-lands there), kept so on Dec 16 while its name was on trial (DECISIONS.md,
+WHERE IT STOOD THEN: BloobToob's address was /social/flows (and /social/watch
+landed there), kept so on Dec 16 while its name was on trial (DECISIONS.md,
 "BloobToob, live": "The addresses stay /social/flows"). Every page of
-Blooby is at /social/... since Nov 11 ("its pages at /social/... for now",
-the owner's "all yes"), and blooby.app's top sends a visitor to the site's
+Blooby had been at /social/... since Nov 11 ("its pages at /social/... for now",
+the owner's "all yes"), and blooby.app's top sent a visitor to the site's
 Home (302, because "for now" is the owner's word). Skribl's own pages share
 the top: /flip, /skribl-pad, /s/<id>, /api/..., and its old /library and
 /gallery, still answering old links.
@@ -3667,6 +3672,47 @@ changed, for the owner to pick:
   letter's) IS NOT KEPT if that page goes: a reload, or on a phone a nudge
   tapped, the app having one window. The Pad's own page keeps its drawing.
   Cal's default: mend it, as a fix ("nothing is lost").
+
+## 6be. How fast your profile picture draws (owner, Dec 21: "Also add choose how fast your profile pic draws") — NOT YET MOCKED
+
+The owner, Dec 21, about 6:30 PM, while the handoff was being written (kept
+on one line, as typed):
+
+"Also add choose how fast your profile pic draws"
+
+CAL'S READING, until the owner says otherwise: the person whose face it is
+chooses, once, and everybody who opens their profile sees it draw at that
+pace. It is the artist's pick, as "Viewers start at" is on a post
+(WORKING-AGREEMENTS.md: "The author picks the default speed"). Does it help
+someone become more fully themselves? Yes: how you appear is part of saying
+who you are.
+
+WHAT THERE IS TODAY (checked Dec 21):
+- A face draws itself once when somebody opens the profile, and is still
+  everywhere else: the owner's phase 1, "it draws itself once, in about four
+  seconds (at 4×)" (skribl/static/lib/face.js). It plays at 4x, or faster
+  where that would pass five seconds, so an hour's face and a minute's are
+  both a hello of a few seconds. In the Your face sheet it plays at 4x or
+  within three seconds (social/templates/social/_face.html).
+- The macro takes both numbers already (`skribl_face(..., speed=, most=)`).
+  Nothing keeps a person's choice: a person has face_id, face_w and face_h
+  (social/models.py). A drawing can carry its own (`playSpeed`, which a post's
+  "Viewers start at" sets), and the Pad hides that switch when it is drawing
+  a face (skribl/routes.py).
+- Under Reduce Motion a face never moves, whatever is chosen.
+
+FOR THE MOCK, NONE DECIDED:
+1. Where it is chosen: in the Your face sheet, the face there playing at each
+   speed as it is tapped (Cal's pick: it is seen at once, and changing it
+   needs no drawing again); or in the Pad, as the face is handed back.
+2. What is offered: the speeds a post has, in the one pill; or a length ("in
+   about 2, 5 or 10 seconds"), which means the same for a quick face and a
+   slow one.
+3. Whether a long face may take as long as it takes. As drawn, a face made in
+   ten minutes would draw for ten. Cal's pick: a limit, said on the pill, so
+   a visitor is never kept waiting.
+4. Flip: not yet. A face is drawn in the Pad until I10, animated profile
+   pictures (6ay, 36), and then it is asked again.
 
 ## 7. The honest state
 

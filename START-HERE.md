@@ -751,6 +751,12 @@ soon."), and the Render address sends everyone to blooby.app. So a session
 sees the live site only as the owner shows it; to look for yourself, a local
 server (harness/bootstrap.sh).
 
+**Since Dec 21 Blooby is at the top of blooby.app** (section 146):
+blooby.app/@mira, not /social/@mira; every address from before lands on its
+page, and the site's own files, its worker and its manifest stay in /social/.
+From outside the lock a session can still ask which version is live: the
+manifest (blooby.app/social/manifest.webmanifest) says `"start_url":"/"`.
+
 **The deployed code can lag this tree** — Render deploys from `main`, so
 anything merged is live after its build finishes and anything unmerged is not.
 Check the version label, the last line of the editors' ⋯ menu, before

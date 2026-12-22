@@ -153,6 +153,17 @@ know.) Contrast in it is WCAG's sum on sRGB; OKLCH and
 Delta E OK are for comparing colours and never say whether words can be
 read.
 
+`rehearse.py` rehearses a deploy: the version before this one running through
+gunicorn, somebody signed in with pages open and nudges on, this tree started
+in its place on the same address and database, then the version before put
+back, and forward again. It asks what a suite cannot: whether the pages a
+browser still holds from the last version, its service workers and its
+cookies carry on, and whether the last version can be put back over what this
+one did. `rehearse.py locked` is the same with the site's lock on. About three
+minutes, for a change to where things live or to what a browser keeps
+(WORKING-AGREEMENTS.md, *A change to where things live is rehearsed, and read
+cold*). Made for Blooby's move to the top of blooby.app (Dec 21).
+
 `iconends.py` reads every icon drawing in the tree from the source (the
 site's icons through their macros, every inline `<svg>` in the templates and
 scripts, Flip's bare `<path>` strings) and says where a line's round end
