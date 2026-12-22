@@ -1780,13 +1780,16 @@ with app.app_context():
             # The ground as painted, not as styled: a balloon's card was drawn behind the words (an SVG), and the light
             # from below is a background image, neither of which a computed background colour shows, so a comment's
             # mention is held to the page's own colour beside it, as painted.
-            band_px = {"light": (247, 245, 250), "dark": (15, 18, 24)}
+            # ON A DESK, BESIDE A DRAWING, IT IS THE PANEL'S since the owner's "I guess E on the spacing" (Dec 22): the menu's
+            # own ground, where the same ink reads 8.04 light and 10.25 dark (worked out; the best pixel is read below).
+            band_px = {"phone light": (247, 245, 250), "phone dark": (15, 18, 24), "desk light": (251, 252, 253), "desk dark": (11, 13, 18)}
             not_band = {" ".join(k): v and v["ground"] for k, v in paints.items() if k[1] == "comment"
-                        and not (v and max(abs(a - b) for a, b in zip(v["ground"], band_px[k[0].split()[1]])) <= 3)}
+                        and not (v and max(abs(a - b) for a, b in zip(v["ground"], band_px[k[0]])) <= 3)}
             check("the mention's ink against what it sits on: on a post in Home's feed, the page since the sheets (Nov 28),"
                   " 7.63:1 light and 9.89 dark, as on a post's own page; in a comment, the first conversation, on the page"
                   " too since the owner's I (Dec 11: no band, the page's top light rising from its floor, gone before its"
-                  " words), 7.63 light and 9.89 dark, the ground beside it as painted the page itself; phone and desk",
+                  " words), 7.63 light and 9.89 dark, the ground beside it as painted the page itself on a phone and the"
+                  " panel's, the menu's own, on a desk (Dec 22)",
                   len([k for k in calcs if k[1] in ("card", "comment")]) == 8 and not off and not not_band,
                   json.dumps({"off": off, "not the page": not_band}))
             check("...and read off the paint, 4.5:1 or more against the ground beside it, on a post in the feed and on a"
