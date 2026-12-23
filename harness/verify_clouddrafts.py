@@ -522,7 +522,8 @@ try:
         # its own, and the drafts showed them as they came: Save with no signal said "Failed to fetch" (an
         # iPhone's are "Load failed"). Both editors share the module, and each has a toast of its own.
         s9_nosignal = {}
-        for _name, _pg9, _route, _surface in (("the Pad", s9_da, None, "#canvas"), ("Flip", s9_db, "/skribl/flip", "#pad")):
+        for _name, _pg9, _route, _surface, _btn in (("the Pad", s9_da, None, "#canvas", "#menuBtn"),
+                                                    ("Flip", s9_db, "/skribl/flip", "#pad", "#moreBtn")):
             if _route:
                 browsing.goto(_pg9, BASE, _route, require_boot=False)
                 _pg9.wait_for_timeout(900)
@@ -532,12 +533,12 @@ try:
             _pg9.evaluate("() => { if (typeof recording !== 'undefined' && recording && typeof endRecordingTake === 'function') endRecordingTake(); }")
             _pg9.wait_for_timeout(300)
             _pg9.context.set_offline(True)
-            menu_click(_pg9, "#saveCloudDraftItem")
+            menu_click(_pg9, "#saveCloudDraftItem", btn=_btn)
             _pg9.wait_for_timeout(900)
             _said = _pg9.evaluate("() => [...document.querySelectorAll('.toast.show, .toast:not([hidden])')].map(t => t.textContent.trim()).filter(Boolean)")
             _pg9.context.set_offline(False)
             _pg9.wait_for_timeout(300)
-            menu_click(_pg9, "#saveCloudDraftItem")
+            menu_click(_pg9, "#saveCloudDraftItem", btn=_btn)
             _pg9.wait_for_timeout(1300)
             _then = _pg9.evaluate("() => [...document.querySelectorAll('.toast.show, .toast:not([hidden])')].map(t => t.textContent.trim()).filter(Boolean)")
             s9_nosignal[_name] = {"no signal": _said, "the signal back": _then}
