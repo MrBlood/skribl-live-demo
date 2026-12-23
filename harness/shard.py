@@ -42,6 +42,12 @@ sqlite and ran past its 900 s on postgresql (main after #1220), so it runs
 its sections 1 to 16 and verify_socialposts2.py the rest, weighed from one
 run of the whole alone (953 s; 503 s to 16, 450 after, with section 34)
 and scaled to CI's 862.
+Dec 23, KEPT WHILE IT IS MADE IN TWO: verify_keepdrawing.py gained section
+12 (two tabs of one door, twenty-six rows) and ran past the 600 s every suite
+has, on both lanes (main after #1485, every row it had read green). It runs
+sections 1 to 11, weighed as before, and verify_keepdrawing2.py section 12,
+weighed from its own run alone here (339 s). verify_keepsheet.py's five new
+rows are weighed in from its own (300 s here against 205 before).
 
 Dec 6, EIGHT SHARDS, AND THE TABLE RE-WEIGHED: sqlite 2/7 was cut at the
 hour on main after #1235 (run 47667615355), its last suite, verify_wrappaper,
@@ -101,7 +107,7 @@ MEASURED = {
     "verify_fullsmart.py": 120, "verify_galib.py": 240, "verify_gallery.py": 180, "verify_hello.py": 160,
     "verify_help.py": 50, "verify_helpclaims.py": 110, "verify_helpdemos.py": 270, "verify_hold.py": 60,
     "verify_hostconfig.py": 60, "verify_identity.py": 230, "verify_inline.py": 210, "verify_jsstrip.py": 140,
-    "verify_keepdrawing.py": 350, "verify_keepsheet.py": 200, "verify_layout.py": 190,
+    "verify_keepdrawing.py": 350, "verify_keepdrawing2.py": 340, "verify_keepsheet.py": 290, "verify_layout.py": 190,
     "verify_learncard.py": 360, "verify_letitdry.py": 120, "verify_letters.py": 110, "verify_library.py": 170,
     "verify_linkpage.py": 70, "verify_liquify.py": 40, "verify_lock.py": 60, "verify_menu.py": 140,
     "verify_motion.py": 40, "verify_move.py": 40, "verify_music.py": 150, "verify_musicbeat.py": 330,

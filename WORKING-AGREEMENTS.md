@@ -497,6 +497,13 @@ that local run is what justifies CI's PR-side trim.
 - **THE MERGE GATE'S OWN LIST RUNS HERE BEFORE THE PUSH**: `harness/gate.sh`, a
   minute and a half side by side. A red gate is a wait for nothing. (#1476, red
   on `verify_hostseams`: a new word on the credit's row.)
+- **A SUITE THAT GAINS ROWS IS TIMED AGAINST ITS TEN MINUTES ON CI.**
+  `run_harness.sh` stops a suite at 600 s (a few have a line of their own
+  there); `run_parallel.py` stops none, and since Dec 23 names any that took
+  over four fifths of its limit ("NEAR CI'S LIMIT"). Time it alone, then split
+  it (a second file through runpy, as verify_socialposts2.py) before the push.
+  (Main red after #1485: verify_keepdrawing, twenty-six rows more, eleven
+  minutes here, cut off at ten there with every row it had read green.)
 - **A NAME IN THE SITE'S WORDS RUNS `verify_brand`**: the product's, the
   mascot's or the full-screen feed's, in a template, the site's Python or its
   scripts, even as a fallback nobody should ever see. Each is said from

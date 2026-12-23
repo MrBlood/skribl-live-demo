@@ -53,6 +53,14 @@ Flip over the page, and then the page taken away.
 
 KEEP_PART=<n>[,<m>] runs those sections only; a section makes what it needs.
 How each row was shown red: DECISIONS.md, "Kept while it is made".
+
+TWO HALVES (Dec 23). Whole, it ran past the ten minutes every suite has on CI
+(main after #1485: section 12's twenty-six rows took it from about six
+minutes to eleven, and both lanes cut it off at 600 s with every row it had
+read green). So this file runs sections 1 to 11 as itself, and
+verify_keepdrawing2.py runs it again with KEEPDRAWING_HALF=2 for section 12,
+with 11 (no page errors) after it there too. A section named by KEEP_PART
+runs in either.
 """
 import json
 import math
@@ -77,12 +85,18 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "harness"))
 sys.path.insert(0, str(ROOT / "harness" / "tools"))
 PART = os.environ.get("KEEP_PART", "")
+# The sections verify_keepdrawing2.py runs (TWO HALVES, above); 11 runs last in both.
+SECOND_HALF = {12}
+HALF = os.environ.get("KEEPDRAWING_HALF", "1")
 results = []
 check = make_check(results, with_detail=True)
 
 
 def part(n, label):
-    if PART and str(n) not in PART.split(","):
+    if PART:
+        if str(n) not in PART.split(","):
+            return False
+    elif n != 11 and (n in SECOND_HALF) != (HALF == "2"):
         return False
     print(f"\nKEEP {n} — {label}")
     return True
