@@ -40,6 +40,13 @@ Flip over the page, and then the page taken away.
      for good; what is typed while it is on its way stays, under what was kept;
      a finished draw-back whose original cannot be fetched is there all the same.
  11. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
+ 12. TWO TABS OF ONE DOOR (Dec 23: Make's Draw open in two tabs, a line in
+     each, and the first was gone with nothing said): each tab's drawing is
+     kept, the door's own opens and the other is offered in the Pad's own
+     words, never while its tab is still open; Keep for later and Open it
+     lose neither; a post made from one tab lets go of its own drawing alone,
+     from the page that drew it and from one that only held it in its sheet;
+     Flip the same; and one tab alone is never asked anything.
 
 KEEP_PART=<n>[,<m>] runs those sections only; a section makes what it needs.
 How each row was shown red: DECISIONS.md, "Kept while it is made".
@@ -1158,6 +1165,233 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
         except Exception as exc:  # noqa: BLE001
             stopped(10, exc)
+
+    # ------------------------------------------------------------------ 12
+    if part(12, "two tabs of one door"):
+        ASKS = re.compile(r"^Another drawing is waiting, from a different tab at \d{1,2}:\d{2}\s?[AP]M\.$")
+        LINE = """() => { const b = document.querySelector('.othertab');
+          return b && !b.hidden && b.getClientRects().length ? b.querySelector('.othertab-words').textContent : ''; }"""
+        TOAST = """() => [...document.querySelectorAll('.toast, .chip')].filter(e => e.getClientRects().length).map(e => e.textContent.trim()).join(' | ')"""
+        # A draft on the account whose name begins so: how many there are in all, and its points as HELD spells them.
+        DRAFT = """async (title) => { const r = (v) => Math.round(v * 100) / 100;
+          const l = ((await (await fetch('/api/drafts', { credentials: 'same-origin' })).json()).items) || [];
+          const d = l.find(x => (x.title || '').indexOf(title) === 0);
+          if (!d) return { n: l.length, titles: l.map(x => x.title) };
+          const g = await (await fetch('/api/drafts/' + d.id, { credentials: 'same-origin' })).json();
+          const p = typeof g.payload === 'string' ? JSON.parse(g.payload) : g.payload;
+          return { n: l.length, title: d.title, kind: d.kind, pts: (p.frames || []).map(f => (f.strokes || []).map(q =>
+            [r(q.x), r(q.y), Math.round(q.t || 0), r(q.size), q.color, !!q.start])) }; }"""
+        KEPT = """() => Object.keys(localStorage).filter(k => k.indexOf('skribl_kept:') === 0).sort().map(k => {
+          const n = JSON.parse(localStorage.getItem(k)); return k.slice(12).replace(/^.*\\/(pad|flip)/, '$1').replace(/~.*$/, '~') + (n.h ? ' handed' : ''); })"""
+
+        def two(kind="pad", needle="skribl-pad", first=(A,), second=(C,)):
+            """Make's door open in two tabs on an empty canvas; then a line in the first, and one in the second."""
+            ctx, pa = browser_as(b, ben)
+            pb = ctx.new_page()
+            pb.on("pageerror", lambda e: ERRS.append(f"second tab pageerror: {e}"))
+            for pg in (pa, pb):
+                go(pg, "/")
+                make(pg, kind)
+                ready(pg, needle)
+            fa, fb = editor_frame(pa, needle), editor_frame(pb, needle)
+            pa.bring_to_front()
+            draw(pa, fa, *first)
+            pa.wait_for_timeout(1500)
+            pb.bring_to_front()
+            draw(pb, fb, *second)
+            pb.wait_for_timeout(1500)
+            return ctx, pa, pb, fa, fb
+
+        def door(ctx, kind="pad", needle="skribl-pad", want=1):
+            """A new tab, and Make's door opened in it."""
+            pg = ctx.new_page()
+            pg.on("pageerror", lambda e: ERRS.append(f"a later tab pageerror: {e}"))
+            go(pg, "/")
+            make(pg, kind)
+            fr = ready(pg, needle, want)
+            pg.wait_for_timeout(900)          # the roll call, and the line
+            return pg, fr
+
+        # ---- both kept, the other offered; never while its tab is open; Keep for later
+        try:
+            ctx, pa, pb, fa, fb = two()
+            one, other = fa.evaluate(HELD), fb.evaluate(HELD)
+            pc, fc = door(ctx)
+            check("Make’s Draw open in two tabs, a line in each: a third tab opened while both are still open comes up on the"
+                  " door’s own drawing (the first tab’s) and is asked nothing, an open tab’s drawing being its own",
+                  same(one, fc.evaluate(HELD)) and not fc.evaluate(LINE), f"third {short(fc.evaluate(HELD))}; line {fc.evaluate(LINE)!r}")
+            for pg in (pc, pa, pb):
+                pg.close()
+            pd, fd = door(ctx)
+            now, said = fd.evaluate(HELD), fd.evaluate(LINE)
+            check("both tabs gone and the door opened again: the first tab’s line is on the canvas, every point where and when"
+                  " it was drawn, and the second tab’s is offered in the Pad’s own words, with when it was left",
+                  same(one, now) and bool(ASKS.match(said)), f"first {short(one)}; now {short(now)}; line {said!r}")
+            n0 = fd.evaluate(DRAFT, "From another tab")["n"]
+            fd.click(".othertab-later")
+            pd.wait_for_timeout(2200)
+            d = fd.evaluate(DRAFT, "From another tab")
+            check("Keep for later: the second tab’s drawing is in Drafts point for point, named for where it came from, and"
+                  " the toast says so; the line goes and the canvas is as it was",
+                  d.get("pts") == other["pts"] and d["n"] == n0 + 1 and "Kept in your drafts" in fd.evaluate(TOAST)
+                  and not fd.evaluate(LINE) and same(one, fd.evaluate(HELD)),
+                  f"draft {d.get('title')!r} {len((d.get('pts') or [[]])[0])} points of {len(other['pts'][0])}; drafts {n0} -> {d['n']};"
+                  f" toast {fd.evaluate(TOAST)!r}; line {fd.evaluate(LINE)!r}")
+            lose(pd)
+            make(pd, "pad")
+            fd = ready(pd, want=1)
+            pd.wait_for_timeout(900)
+            check("...and the door opened once more asks nothing: it was offered once, and is in Drafts",
+                  same(one, fd.evaluate(HELD)) and not fd.evaluate(LINE) and pd.evaluate(KEPT) == ["pad"],
+                  f"line {fd.evaluate(LINE)!r}; kept {pd.evaluate(KEPT)}")
+            close_ctx(ctx, pd)
+        except Exception as exc:  # noqa: BLE001
+            stopped(12, exc)
+
+        # ---- Open it: what is on the canvas goes to Drafts first, and the other is on the canvas whole
+        try:
+            ctx, pa, pb, fa, fb = two(first=(A, B), second=(C, D))
+            one, other = fa.evaluate(HELD), fb.evaluate(HELD)
+            pa.close()
+            pb.close()
+            pd, fd = door(ctx, want=2)
+            n0 = fd.evaluate(DRAFT, "\x00")["n"]
+            fd.click(".othertab-open")
+            pd.wait_for_timeout(2600)
+            now, toast = fd.evaluate(HELD), fd.evaluate(TOAST)
+            was = fd.evaluate("""async (n) => { const l = ((await (await fetch('/api/drafts', { credentials: 'same-origin' })).json()).items) || []; return l.length - n; }""", n0)
+            check("Open it: the second tab’s two lines are on the canvas, every point where and when it was drawn; the drawing"
+                  " that was open is in Drafts first, and the toast says where it went; the line is gone",
+                  same(other, now) and was == 1 and "The drawing you had open is in Drafts" in toast and not fd.evaluate(LINE),
+                  f"second {short(other)}; now {short(now)}; drafts +{was}; toast {toast!r}")
+            lose(pd)
+            make(pd, "pad")
+            fd = ready(pd, want=2)
+            pd.wait_for_timeout(900)
+            check("...and after the page is lost the door opens on the one that was opened, with nothing more to ask and one"
+                  " drawing kept for the door",
+                  same(other, fd.evaluate(HELD)) and not fd.evaluate(LINE) and pd.evaluate(KEPT) == ["pad"],
+                  f"now {short(fd.evaluate(HELD))}; line {fd.evaluate(LINE)!r}; kept {pd.evaluate(KEPT)}")
+            close_ctx(ctx, pd)
+        except Exception as exc:  # noqa: BLE001
+            stopped(12, exc)
+
+        # ---- posted from one tab: its own drawing is let go, never the other tab's
+        try:
+            ctx, pa, pb, fa, fb = two()
+            one = fa.evaluate(HELD)
+            add_to_post(pb, fb)                     # the second tab's, which waits beside the door
+            handed = pb.evaluate(KEPT)
+            tap(pb, "#composeSheet [data-compose-post]")
+            pb.wait_for_url(re.compile(r"/p/"), timeout=15000)
+            left = pb.evaluate(KEPT)
+            pa.close()
+            pb.close()
+            pd, fd = door(ctx)
+            check("the second tab’s drawing added to a post and posted: what it kept is let go, the first tab’s is still the"
+                  " door’s, and the door opens on it with nothing to ask (the posted one is never offered)",
+                  handed == ["pad", "pad~ handed"] and left == ["pad"] and same(one, fd.evaluate(HELD)) and not fd.evaluate(LINE),
+                  f"kept as added {handed}; after the post {left}; now {short(fd.evaluate(HELD))}; line {fd.evaluate(LINE)!r}")
+            close_ctx(ctx, pd)
+            # ...and from the first tab, which holds the door: the second's goes on waiting
+            ctx, pa, pb, fa, fb = two()
+            other = fb.evaluate(HELD)
+            add_to_post(pa, fa)
+            tap(pa, "#composeSheet [data-compose-post]")
+            pa.wait_for_url(re.compile(r"/p/"), timeout=15000)
+            left = pa.evaluate(KEPT)
+            pa.close()
+            pb.close()
+            pd, fd = door(ctx, want=None)
+            said = fd.evaluate(LINE)
+            check("the first tab’s posted instead: the door is empty again, and the second tab’s still waits and is offered",
+                  left == ["pad~"] and not fd.evaluate(HELD)["lines"] and bool(ASKS.match(said)),
+                  f"after the post {left}; canvas {short(fd.evaluate(HELD))}; line {said!r}")
+            fd.click(".othertab-open")
+            pd.wait_for_timeout(2400)
+            check("...Open it on an empty canvas lays it in, point for point, and files nothing in Drafts",
+                  same(other, fd.evaluate(HELD)) and "is in Drafts" not in fd.evaluate(TOAST),
+                  f"now {short(fd.evaluate(HELD))}; toast {fd.evaluate(TOAST)!r}")
+            close_ctx(ctx, pd)
+        except Exception as exc:  # noqa: BLE001
+            stopped(12, exc)
+
+        # ---- posted from a page that only holds it in its sheet (reloaded since it was added)
+        try:
+            ctx, pa, pb, fa, fb = two()
+            one = fa.evaluate(HELD)
+            add_to_post(pb, fb)
+            pb.wait_for_timeout(700)
+            pb.reload()                             # its editor is gone; Make's sheet brings the drawing back from its shelf
+            pb.wait_for_timeout(1200)
+            make(pb)
+            pb.wait_for_function("() => !document.querySelector('[data-compose-draft]').hidden", timeout=8000)
+            tap(pb, "#composeSheet [data-compose-post]")
+            pb.wait_for_url(re.compile(r"/p/"), timeout=15000)
+            left = pb.evaluate(KEPT)
+            pa.close()
+            pb.close()
+            pd, fd = door(ctx)
+            check("added in the second tab, that page reloaded, and posted from the sheet alone (no editor opened there): its"
+                  " own drawing is let go, and the first tab’s is still the door’s",
+                  left == ["pad"] and same(one, fd.evaluate(HELD)) and not fd.evaluate(LINE),
+                  f"after the post {left}; now {short(fd.evaluate(HELD))}; line {fd.evaluate(LINE)!r}")
+            close_ctx(ctx, pd)
+            ctx, pa, pb, fa, fb = two()
+            other = fb.evaluate(HELD)
+            add_to_post(pa, fa)
+            pa.wait_for_timeout(700)
+            pa.reload()
+            pa.wait_for_timeout(1200)
+            make(pa)
+            pa.wait_for_function("() => !document.querySelector('[data-compose-draft]').hidden", timeout=8000)
+            tap(pa, "#composeSheet [data-compose-post]")
+            pa.wait_for_url(re.compile(r"/p/"), timeout=15000)
+            left = pa.evaluate(KEPT)
+            check("...and the same from the first tab, which held the door: the door’s own is let go, the second tab’s waits on",
+                  left == ["pad~"], f"after the post {left}")
+            pa.close()
+            pb.close()
+            close_ctx(ctx, ctx.new_page())
+        except Exception as exc:  # noqa: BLE001
+            stopped(12, exc)
+
+        # ---- Flip the same; and one tab alone is asked nothing
+        try:
+            ctx, pa, pb, fa, fb = two("flip", "/flip")
+            one, other = fa.evaluate(HELD), fb.evaluate(HELD)
+            pa.close()
+            pb.close()
+            pd, fd = door(ctx, "flip", "/flip")
+            said = fd.evaluate(LINE)
+            check("Make’s Flip in two tabs, a line in each, both gone: the first tab’s is on the page and the second’s is offered",
+                  same(one, fd.evaluate(HELD)) and bool(ASKS.match(said)), f"now {short(fd.evaluate(HELD))}; line {said!r}")
+            fd.click(".othertab-later")
+            pd.wait_for_timeout(2200)
+            d = fd.evaluate(DRAFT, "From another tab")
+            check("...Keep for later files it in Drafts as a Flip, its line point for point, and Flip’s chip says so",
+                  d.get("kind") == "flip" and d.get("pts") == other["pts"] and "Kept in your drafts" in fd.evaluate(TOAST),
+                  f"draft {d.get('title')!r} {d.get('kind')}; toast {fd.evaluate(TOAST)!r}")
+            close_ctx(ctx, pd)
+            ctx, pg = browser_as(b, ben)
+            go(pg, "/")
+            make(pg, "pad")
+            fr = ready(pg)
+            draw(pg, fr, A)
+            seen = []
+            for _ in range(3):
+                lose(pg)
+                make(pg, "pad")
+                fr = ready(pg, want=1)
+                pg.wait_for_timeout(900)
+                seen.append([fr.evaluate(HELD)["lines"], fr.evaluate(LINE), pg.evaluate(KEPT)])
+                go_on(fr)                           # a drawing laid in is a finished one: Keep drawing
+                draw(pg, fr, B if len(seen) == 1 else C)
+            check("one tab alone, its page lost three times with a line drawn each time: asked nothing, and one drawing kept",
+                  [x[0] for x in seen] == [1, 2, 3] and not any(x[1] for x in seen) and all(x[2] == ["pad"] for x in seen), f"{seen}")
+            close_ctx(ctx, pg)
+        except Exception as exc:  # noqa: BLE001
+            stopped(12, exc)
 
     # ------------------------------------------------------------------ 11
     if part(11, "no page errors, no console errors, no CSP violations"):

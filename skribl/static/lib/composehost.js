@@ -300,10 +300,38 @@
     }
     /* Finished with (`ed`: what that editor made of it alone): its note goes,
        here and now, and the note is the word on whether anything is kept; the
-       rest is swept by the next editor. */
+       rest is swept by the next editor.
+       THIS PAGE'S DRAWING, NEVER ANOTHER TAB'S (lib/composekeep.js, TWO TABS).
+       The editor in the frame says where its own is kept (`kept`): the door's
+       place, or a waiting one beside it while another tab's holds the door.
+       With no editor here that was opened for it (the drawing came back from
+       the host's own shelf after a reload), the door's note goes as it always
+       did, unless it says it is somebody else's: signed by a page, and never
+       handed to a host (`h`) or written after this host was handed its own. A
+       waiting one that was handed by then goes too: it is the one posted. */
     function forget(k, ed) {
       (ed ? [ed] : ['pad', 'flip']).forEach(function (e) {
-        try { global.localStorage.removeItem(NOTE + (k || door) + '/' + e); } catch (x) { /* nothing kept here */ }
+        var s = (k || door) + '/' + e, at = null, S = null;
+        try { S = global.localStorage; } catch (x) { return; /* nothing kept here */ }
+        try {
+          var K = frame.contentWindow && frame.contentWindow.SkriblKeep;
+          at = K && K.kept ? K.kept(s) : null;
+        } catch (x) { at = null; /* another origin's, or not loaded */ }
+        function read(name) { try { return JSON.parse(S.getItem(NOTE + name) || 'null'); } catch (x) { return null; } }
+        try {
+          if (at) { S.removeItem(NOTE + at); return; }
+          var since = (k || door) === door && payloadEditor === e ? payloadAt : 0;
+          function its(n) { return !!n && (!n.by || !since || (!!n.h && n.at <= since)); }
+          if (its(read(s))) S.removeItem(NOTE + s);
+          if (!since) return;
+          for (var i = S.length - 1; i >= 0; i--) {
+            var name = S.key(i);
+            if (name && name.indexOf(NOTE + s + '~') === 0) {
+              var n = read(name.slice(NOTE.length));
+              if (n && n.h && n.at <= since) S.removeItem(name);
+            }
+          }
+        } catch (x) { /* nothing kept here */ }
       });
     }
 

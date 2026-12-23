@@ -69,6 +69,32 @@
     } catch (_) { return ''; }
   }
 
+  /* THE QUESTION'S ONE LINE, made once a page: its words, Open it, Keep for
+     later and Not now. The editors' own pages ask with it (offer, below), and
+     so does a drawing kept over a host's page (lib/composekeep.js): one
+     question, in one place, in the same words. */
+  var asked = null;
+  function line() {
+    if (asked) return asked;
+    var bar = doc.createElement('div');
+    bar.className = 'othertab';
+    bar.setAttribute('role', 'status');
+    bar.setAttribute('aria-live', 'polite');
+    bar.innerHTML = '<span class="othertab-words"></span>'
+      + '<button type="button" class="othertab-open">Open it</button>'
+      + '<button type="button" class="othertab-later">Keep for later</button>'
+      + '<button type="button" class="othertab-x" aria-label="Not now">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
+      + 'stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+    bar.hidden = true;
+    doc.body.appendChild(bar);
+    asked = { bar: bar, words: bar.querySelector('.othertab-words'), open: bar.querySelector('.othertab-open'),
+              later: bar.querySelector('.othertab-later'), x: bar.querySelector('.othertab-x') };
+    return asked;
+  }
+  function waitingWords(at) { return 'Another drawing is waiting, from a different tab' + when(at) + '.'; }
+  var NO_ROOM = 'There\u2019s no room here to keep both. Keep it for later instead.';
+
   function slot(key) {
     var me = Math.random().toString(36).slice(2) + Date.now().toString(36);
     var OWNER = key + ':owner';
@@ -165,24 +191,13 @@
         var list = waiting();
         if (!list.length) { hide(); say(); return; }
         var entry = list[0];
-        if (!bar) {
-          bar = doc.createElement('div');
-          bar.className = 'othertab';
-          bar.setAttribute('role', 'status');
-          bar.setAttribute('aria-live', 'polite');
-          bar.innerHTML = '<span class="othertab-words"></span>'
-            + '<button type="button" class="othertab-open">Open it</button>'
-            + '<button type="button" class="othertab-later">Keep for later</button>'
-            + '<button type="button" class="othertab-x" aria-label="Not now">'
-            + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
-            + 'stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
-          doc.body.appendChild(bar);
-          bar.querySelector('.othertab-x').addEventListener('click', function () { hide(); say(); });
-        }
-        var words = bar.querySelector('.othertab-words');
-        var openBtn = bar.querySelector('.othertab-open');
-        var laterBtn = bar.querySelector('.othertab-later');
-        words.textContent = 'Another drawing is waiting, from a different tab' + when(entry.at) + '.';
+        var q = line();
+        bar = q.bar;
+        q.x.onclick = function () { hide(); say(); };
+        var words = q.words;
+        var openBtn = q.open;
+        var laterBtn = q.later;
+        words.textContent = waitingWords(entry.at);
         /* OPENED THE WAY EVERY VISIT OPENS ONE. The other becomes the newest
            and the page reloads: the editor's own boot restore -- the tested
            path, media and all -- does the rest. Nothing is replaced until this
@@ -202,7 +217,7 @@
             s.removeItem(entry.key);
           } catch (_) {
             put.forEach(function (k) { try { s.removeItem(k); } catch (e) {} });
-            words.textContent = 'There’s no room here to keep both. Keep it for later instead.';
+            words.textContent = NO_ROOM;
             return;
           }
           if (kept) { try { ss().setItem(KEPT, '1'); } catch (_) {} }
@@ -243,5 +258,7 @@
              frozen: function () { return frozen; } };
   }
 
-  global.SkriblOtherTab = { slot: slot };
+  /* `line()`: the question's line itself ({ bar, words, open, later, x }), for a
+     keeper with a store of its own; `words(at)` and `noRoom`, what it says. */
+  global.SkriblOtherTab = { slot: slot, line: line, words: waitingWords, noRoom: NO_ROOM };
 })(window);

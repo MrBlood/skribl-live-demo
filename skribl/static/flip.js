@@ -13634,13 +13634,31 @@ if(window.SkriblKeep) window.SkriblKeep.attach({
   text: () => JSON.stringify(serializeFlip({ media: false, recipes: true, pack: true })),
   media: () => ({ photo: (!_db && bgImage) || null, music: (!_db && musicData) || null,
                   wrap: window.SkriblWrapPaper ? window.SkriblWrapPaper.whole() : null }),
-  lay: (text, media) => {
-    const d = unpackFrames(JSON.parse(text));
-    d.bgImage = media.photo; d.music = media.music;
-    if(media.wrap) d.wrap = Object.assign({}, d.wrap, { paper: JSON.parse(media.wrap) });
-    applyFlipDraftObject(d);
-  }
+  /* ANOTHER TAB'S, WAITING FOR THE SAME DOOR, offered as Flip's own page
+     offers one (lib/composekeep.js offer; keepFromAnotherTab, below). */
+  later: (text, media, at) => {
+    let d; try{ d = keptAsFlip(text, media); }catch(e){ console.error('[skribl] a waiting animation could not be read:', e); return false; }
+    return keepFromAnotherTab(d, at);
+  },
+  keepShown: () => window.SkriblSavedDrafts && window.SkriblSavedDrafts.keepShown ? window.SkriblSavedDrafts.keepShown() : false,
+  note: (words) => chip(words),
+  lay: (text, media) => applyFlipDraftObject(keptAsFlip(text, media))
 });
+function keptAsFlip(text, media){
+  const d = unpackFrames(JSON.parse(text));
+  d.bgImage = media.photo; d.music = media.music;
+  if(media.wrap) d.wrap = Object.assign({}, d.wrap, { paper: JSON.parse(media.wrap) });
+  return d;
+}
+/* An animation this tab is not holding, kept in Drafts as it is and named for
+   where it came from; the chip says where it went, or why it could not. */
+function keepFromAnotherTab(d, at){
+  if(!window.SkriblSavedDrafts || !window.SkriblSavedDrafts.keep) return false;
+  const when = at ? new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+  return window.SkriblSavedDrafts.keep('flip', 'From another tab' + (when ? ', ' + when : ''), d)
+    .then(() => { chip(window.SkriblSavedDrafts.where() === 'account' ? 'Kept in your drafts' : 'Kept in Drafts on this browser'); return true; },
+          (e) => { chip((e && e.message) || 'Couldn’t keep it — it stays waiting'); return false; });
+}
 
 /* ---- boot ---- */
 const restored = tryRestore();
@@ -13752,12 +13770,8 @@ if(flipSlot) flipSlot.offer({
   current: () => nothingToShare() && !musicData && !bgImage ? null : JSON.stringify(serializeFlip({ media: false, recipes: true, pack: true })),
   keep: () => window.SkriblSavedDrafts && window.SkriblSavedDrafts.keepShown ? window.SkriblSavedDrafts.keepShown() : false,
   later: (text, at) => {
-    if(!window.SkriblSavedDrafts || !window.SkriblSavedDrafts.keep) return false;
     let d; try{ d = unpackFrames(JSON.parse(text)); }catch(e){ console.error('[skribl] a waiting animation could not be read:', e); return false; }
-    const when = at ? new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
-    return window.SkriblSavedDrafts.keep('flip', 'From another tab' + (when ? ', ' + when : ''), d)
-      .then(() => { chip(window.SkriblSavedDrafts.where() === 'account' ? 'Kept in your drafts' : 'Kept in Drafts on this browser'); return true; },
-            (e) => { chip((e && e.message) || 'Couldn’t keep it — it stays waiting'); return false; });
+    return keepFromAnotherTab(d, at);
   }
 });
 else if (restored && !draftAsked) chip('Draft restored');
