@@ -73845,3 +73845,114 @@ THE RULE, into WORKING-AGREEMENTS.md: A FILE MOVED OUT OF THE FIRST OPEN HAS EVE
 READ, THE GUARDED ONES FIRST, AND THE SUITES OF EVERY FILE THAT ASKS SOMETHING OF IT RUN. (Searching the
 harness for the moved file's name would not have found this one: verify_socialdrawback names neither
 lib/drawalong.js nor what it gives.)
+
+## After v331 -- The mode's word on a tab that sits on the paper, built (the owner's pick, Dec 23, about 10:30 AM to 1:15 PM)
+
+THE OWNER'S ANSWERS, after the mock ("PAD and FLIP as a tab on the paper", the entry above). About
+10:14 AM, of B sitting on the paper: "I like your pick on paper". Taken as liking the pick and not yet as a
+yes to build ("a question is not an OK", and nor is a liking): asked in one line, "is that a yes to build
+it?", both editors, centred on the paper on a desk. About 10:25 AM: "I picked b -on the paper". TAKEN AS THE
+YES, and said so. THE DESK'S CENTRE IS CAL'S, shown in the mock and named in the question the pick
+answered; said again with the built picture, for the owner to say otherwise.
+
+AS BUILT, one piece for both editors
+- skribl/templates/skribl/_skribl_mode_tab.html: the tab, a sibling of the frame in each editor's stage
+  (the frame clips what is in it), `hidden` until it has its place; the pack's own shape in a 70 by 17 box,
+  its fill, its line (twice the edge, cut to the shape, so its inner half is left: an inset line as the
+  frame's ring is; none along its foot), and its word. aria-hidden: the lockup's name says the mode.
+- skribl/static/lib/modetab.js: where it stands and what it wears. IT ONLY WATCHES: nothing calls it and
+  it calls nothing, so a stroke asks nothing of it and neither editor's fit knows it is there. Its foot is
+  the frame's top edge, on whole pixels. On a phone it is PINNED halfway between the mark and the header's
+  action, read with the header at rest and KEPT FROM THE FIRST TOUCH ON; on anything wider it is centred
+  on the paper. Its fill is the ground as painted (the Pad's frame, Flip's canvas), its line the frame's own
+  ring as the frame computes it, its word slate where slate has 7 to 1 and else whichever of black and
+  white has more. It steps aside by fading for a line of words on its place (the Pad's toast, Flip's chip),
+  for a pill that stands there (a draw-back's "Drawing back on ...", Draw along's), and while the paper is
+  under the bar.
+- skribl/static/styles.css, THE MODE ON A TAB: 70 by 17 on a phone and 78 by 19 on anything wider; the word
+  10.75px and 12px at 700; no tap (pointer-events); never in the player. The box's rules are gone, and its
+  letters' token (--accent-fill-lilac, which nothing wears now).
+- The headers: no mode beside the mark, and no step for it in either header's fit (app.js's `tag-collapsed`,
+  flip.js's fitFlipMode).
+
+FOUND BUILDING IT, each by a row's first run
+- THE WORD SAT A THIRD OF A PIXEL LOWER IN ONE FACE THAN IN ANOTHER. Centred by its capitals' own height,
+  as the mock had it, it was painted 5.67px under the tab's top in CI's face (Liberation Sans) and 5.08 in
+  this box's (Inter): a browser paints a word's baseline on a whole pixel, whatever the layout says. So THE
+  WORD STANDS ON A WHOLE PIXEL: its capitals trimmed to their own height and their foot 4px over the tab's
+  (5 on a desk), where the pack drew it and where the mock, in Inter, had been painted. It is painted where
+  it is laid out, in every face; the owner's iPhone draws another face again.
+- THE PIN, READ ONCE AT A FIXED MOMENT, WAS 0.8px OFF in Inter: the header was still settling (its words
+  taking their width, its own fit, a host naming its action). So until the first touch it is read again
+  each time the header moves, and kept from the first touch on.
+- A DRAW-BACK'S PILL STANDS ON THE TAB'S PLACE ("Drawing back on ...", from the paper's top edge down). It
+  covered the tab whole on the phone tried; the tab steps aside for it all the same, as for a line of words.
+
+WHAT ELSE IT CHANGED, AND WAS NOT ASKED TO
+- THE BAR HAS ROOM AGAIN. On the Pad's own page nothing in the bar moves or sheds for Play at any width
+  from 320 up (the box's 39px are back). In a post box at 344 and under, Add still gives up its word once
+  Play is there: the row for the pin being kept stands on that.
+- FLIP'S WET-PAGE DROP IS BESIDE PLAY AGAIN at 375 and 402 (it was since the box of Dec 19 only at 440):
+  the rule is as it was, the drop beside Play where it fits, and the page's tile where it does not (360).
+  THE OWNER'S PHONE IS 402: a page still wet will show its drop in the bar there again.
+- The player's stylesheet is 284 B lighter (46,205 B; the box's token and the mode's old word, which it
+  kept and never showed): both of its budgets lowered to that, and 25 B.
+
+AS MEASURED ON THE BUILD, the practice site, signed in: on a phone the built tab IS the mock's picture,
+pixel for pixel (the Pad light and dark, Flip light); on a desk 34 pixels differ, all in the word (12px for
+the mock's 12.04). The Pad's post box: 70 by 17 at x 124, y 84, its foot on the frame's top at 101; Flip's
+at y 67; from the Studio at x 123; a desk 78 by 19 at x 681, centred. The same place while a take records
+and after; away under the Saved line and with a drawer open; its fill coral on a coral.
+THE FIRST OPEN, in Blooby's dress, with the tab in: the Pad 131 files and 508,326 B of its 520,000 (one file
+and 2,199 B more than without it), Flip 126 and 533,774, the Pad in a post box 130 and 505,939.
+
+SHOWN RED (harness/tools/breaks.py, verify_hello's site part in CI's face, each break on a worktree of HEAD)
+Control 32/32, and twenty-seven breaks, every one red by a row of its own:
+- WHERE IT STANDS: hovering 2px, 30/32 (the tab's row and the painted one: six rows of air); a pixel into
+  the paper, 30/32 (the frame's line under it gone); between pixels, 31/32; inside the frame, 25/32; the box
+  back beside Flip's mark, 31/32; a phone's size on a desk, 31/32; nine pixels off the halfway, 30/32; not
+  centred on a desk, 31/32.
+- WHAT IT WEARS: always Paper, 29/32; always slate, 29/32 (1.9 to 1 on Dark); no line, 29/32; a line three
+  times as heavy, 31/32 (three rows painted for one); said aloud, 31/32; taking a tap, 31/32.
+- ITS WORD: half a pixel off its whole pixel, 31/32; centred by its capitals and not stood, 31/32; the
+  tracking's last space left in, 30/32 (0.56px off the middle as painted).
+- STAYING PUT: the pack's rule, following the bar, 30/32 (the hop as a take records, and the post box's);
+  not kept from the first touch, 31/32 (the post box at 344, where Add gives up its word for Play).
+- STEPPING ASIDE: staying under the Saved line, under a pill, deaf to a pill going up, staying under the
+  bar, blinking where it should fade, showing in the player: 31/32 each.
+- FOLLOWING THE PAPER: deaf to the Pad's paper, 31/32; deaf to Flip's, 31/32.
+THE CALIBRATION IS RUN IN CI'S FACE (`FONTCONFIG_FILE` at harness/ci-fonts.conf, by its whole path): in this
+box's own, the suite's row for the header's slot is red before any break, as Dec 19 found (Post's words
+differ in width between the two addresses in Inter).
+
+RUNS
+- HERE, three at a time, in CI's face (`run_parallel.py -j 3`): 32 suites, the header's and dock's
+  (verify_pointerpad, verify_ux, verify_layout, verify_sizeclass, verify_a11y, verify_a11ypages), the
+  editors' page's (verify_theme, verify_dots, verify_amber, verify_drafts, verify_composer, verify_compose,
+  verify_parity), both halves of the contrast, what the player loads (verify_player_isolation,
+  verify_jsstrip, verify_seam, verify_inline), verify_hello whole (60/60), verify_letitdry, verify_hostseams,
+  verify_firstopen, verify_padopen, verify_offline, verify_socialdrawback, verify_book, verify_helpdemos,
+  verify_cssplit, verify_words, verify_surfaces, verify_docs. THIRTY GREEN AT ONCE; 5,372 of 5,374 rows.
+- TWO RED BESIDE OTHERS AND GREEN ALONE, both the busy box and neither the tab: verify_dots 38/39 beside
+  verify_ux and verify_a11y (the music's seven megabytes back from the browser's store inside four and a
+  half seconds), 39/39 alone; verify_helpdemos 148/149 (Flip's row of demos gliding, one frame a third of
+  the way), 149/149 alone, the same row as before the tab (the entry for #1488). Both green on CI below.
+- verify_ux took 548 s here beside two others, and 434 s and 442 s on CI below, of its 600: near its limit
+  as #1488's entry says, with no row gained here.
+- The merge gate's own list (harness/gate.sh): 25/25, 1,861 rows.
+- THE FULL BATTERY ON THE BRANCH, before the pull request (run 51415633336, dispatched on the tab's own
+  tree): 28 OF 29 JOBS GREEN: all sixteen sqlite shards, nine of ten on PostgreSQL, the MP4 lane in real
+  Chrome, Firefox, and WebKit at an iPhone's size (which does not look at the tab). verify_hello 60/60 in
+  161 s. ONE RED, postgresql 1/10, verify_socialreposts 115/116, its Load more row: MAIN'S OWN, red on
+  main's run after #1490 as well and nothing of the tab's (the next entry: on PostgreSQL, Load more lost one
+  of two cards at a tie; mended in the pull request after this one).
+- The seal was not run; not sealed since v331.
+
+WHAT IT DOES TO THE PAD AND FLIP: shared, one partial, one script and one block of styles for both.
+AGAINST THE PILLARS: playful and kind, yes (a paper tab; a word at 9 to 1 where the box's was 4.54);
+simple, yes but for the tap (a tab is the shape people tap to switch, and this one takes none: the first
+friends are to be watched for it); powerful, no change. Becoming yourself: a little, the chrome out of the
+paper's way.
+NOT SEEN ON AN IPHONE: Chromium at its size here; the WebKit lane ran green on the branch with the tab in,
+and it does not look at the tab. The one-glance tell for the new build: no purple PAD box beside blooby.;
+the word is on the paper's top edge.
