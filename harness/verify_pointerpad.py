@@ -604,6 +604,7 @@ with sync_playwright() as sp:
         ictx.close()
 
         ictx, ip, icdp, r = iopen(route + "?inputlog=1")
+        at_start = ip.evaluate("() => SkriblInputLog.text()")      # before anything is pressed (the screen's own line, below)
         istroke(r, 1, 0.3)
         ip.evaluate("() => { pinching = true; }")       # a press the editor will refuse, and why
         istroke(r, 2, 0.45)
@@ -637,7 +638,10 @@ with sync_playwright() as sp:
         # browser here does that, so the fault is stood in: what the phone says is
         # seen is left shorter than the window, then set off in it, with nothing
         # pinched and no field holding the keyboard. The log has to say the screen's
-        # own measurements as it starts and in its heading, and mark the fault when
+        # own measurements as it starts (BEFORE ANYTHING IS PRESSED: a press says
+        # them too where they have changed, so a log read after one cannot tell a
+        # log that spoke at its start from one that did not; the first break of
+        # this row passed for that) and in its heading, and mark the fault when
         # the phone says so and before the next press.
         seen0 = [ln for ln in txt.split("\n") if "-- screen: window 402x874" in ln]
         ip.evaluate("""() => { const real = window.visualViewport;
@@ -657,7 +661,8 @@ with sync_playwright() as sp:
         check(f"{name}: ...and it says where the phone holds the screen to be, as it starts and in its heading (the window, the page, "
               "what is seen of it); left SHORT of the window with no keyboard up, it is marked when the phone says so; SET OFF in "
               "it, before the next press; and short with a field holding the keyboard is a keyboard, and not marked",
-              len(seen0) == 1 and "seen 402x874 from 0,0 at scale 1" in seen0[0] and "<--" not in seen0[0]
+              "-- screen: window 402x874" in at_start and len(seen0) == 1
+              and "seen 402x874 from 0,0 at scale 1" in seen0[0] and "<--" not in seen0[0]
               and "\nthe screen now: window 402x874" in txt
               and "seen 402x560 from 0,0 at scale 1   <-- SHORT, and no field has the keyboard" in short
               and "seen 402x874 from 0,118 at scale 1   <-- SET OFF, and no field has the keyboard" in setoff

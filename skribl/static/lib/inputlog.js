@@ -162,7 +162,7 @@
       : e.type === 'focus' ? 'page has focus' : e.type === 'pagehide' ? 'pagehide' : e.type === 'pageshow' ? 'pageshow'
       : e.type === 'resize' ? 'resize ' + global.innerWidth + 'x' + global.innerHeight : e.type;
     push('-- ' + what + state());
-    if (e.type === 'resize' || e.type === 'pageshow') screenNow();
+    if (e.type === 'resize') screenNow();
   }
   function onTurn() {
     var o = global.screen && global.screen.orientation, at = o && typeof o.angle === 'number' ? o.angle : global.orientation;
