@@ -74021,3 +74021,51 @@ RUNS, named one by one; the full battery was not run
 THE SAME SHAPE, SEEN AND LEFT: skribl.list_public_posts (skribl/describing.py) puts its pieces together by
 time and address past 500 authors. Nothing of Blooby's calls it, and a list of one piece is the database's
 own order.
+
+## After v331 -- The word on the tab: "too big for the tab?", four sizes on a page the owner's phone draws, and left for another time (Dec 23, about 1:45 to 2:20 PM)
+
+THE TAB REACHED BLOOBY.APP at 1:16 PM (asked of the site: its script answered 404 at 1:13 and 200 at 1:16,
+four minutes after #1491 merged). THE OWNER, about 1:45 PM, with a picture from their phone (the Pad in
+dark, the tab close up): "The text seems too big for the tab?" On their screen the capitals are about 8px
+on a 17px tab. Those are the mock's own numbers (10.75px, 45% of the tab's height) and the owner's phone is
+the test: seen there, it reads big.
+
+THE ONE THING IN QUESTION, said back first: the word's size on the tab; the tab's shape and place stay.
+
+A PAGE THE OWNER'S OWN PHONE DRAWS, https://claude.ai/artifact/78bE8VvwZmkwNuQNVRyzHi: every tab on it is
+the product's own shape and rules, drawn live in the reader's own letters at its real size (this box has
+neither the iPhone's letters nor Segoe UI), PAD and FLIP, dark and light, a phone and a desk, "now" beside
+each, and three times bigger with the numbers read off the screen showing it (the capitals' height against
+the tab's, the air above and below, the flat top to spare). Its script reads the capitals at 200px and
+brings them down: at ten pixels a canvas rounds them to a whole one.
+
+CAL'S MISS, about 1:50 to 2:12 PM: THE RECORD WAS NOT READ BEFORE THE PICK. The page's first version
+offered the word at 9.75px and at 9, and Cal's pick was the 9.75. NO WORDS AT 10PX OR UNDER IS THE OWNER'S
+OWN (v326, "the 10px words, at 12px"; and Dec 19, "All yes" to the box's letters never under 10.1px, over
+a 9.9 that would have been the rule's one exception). Found twenty minutes later, reading verify_hello's
+own row before touching it ("no words at 10px or under, A11Y 20"). Said to the owner at once ("please
+don't pick from that page yet"), and the page drawn again. The working agreements already hold the rule
+this broke ("Read the record before recommending a change to something on screen"); it is the third time
+(Nov 19, Nov 21). WHAT WOULD HAVE CAUGHT IT IN A MINUTE: reading the rows that hold the thing before
+drawing options for it. A suite's row says the owner's rules in plain words.
+
+THE SECOND VERSION, THE RULE KEPT (the word can come down only to 10.1px, the purple box's own; the rest
+of the room has to come from the tab):
+- NOW: 10.75px on 70 by 17. Capitals 45% of the tab's height.
+- A: 10.1px on the same tab. 42%.
+- B: the same word on 78 by 19, the tab a desk has. 40%.
+- C: both. 37%, the purple box's own proportion (from its rule: on a phone 10.1px, 800, in a box 19.0px tall).
+  CAL'S PICK.
+On a desk the same steps: 11.25px for 12; 86 by 21 for 78 by 19; both.
+TRIED ON THE REAL PAD AND FLIP, a 402 phone, each option laid over the page: the bigger tab leaves 8px of
+air under the Pad's bar for 10, and 6 for 8 in a post box; on Flip, where the bar's box ends 9px over the
+paper, the tab stands 8px into its foot now and would stand 10, clear of the mark and of Post (about 30px
+each side).
+
+THE OWNER, about 2:20 PM: "Leave the tab alone for now, we will come back to it another time". NOTHING IS
+BUILT AND NOTHING CHANGED. It waits with the other questions, with its page.
+
+ONE THING KEPT FROM THE WORK (harness/verify_hello.py): the tab's rows read its box, its word's size and
+how far the word stands over its foot from one table (`TAB`) and say them from it, the numbers as they
+were. A pick, when it comes, is one line there and two in the stylesheet. 32/32 in CI's face before and
+after; the whole suite 60/60.
