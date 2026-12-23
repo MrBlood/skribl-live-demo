@@ -3113,7 +3113,9 @@ Later, when it's calm
     the wire) come once the page is up, and the budget is counted in Blooby's
     dress: the Pad 506,127 B against 520,000 (it stood at 520,823), Flip
     531,883, the post box 503,761. First ink on a slow phone, read off the
-    screen (harness/tools/firstink.py): NUMBERSNOW. NEXT, in order of what
+    screen (harness/tools/firstink.py), main and this in turns: Home to Draw 5.26
+    to 5.17 s, the Studio to Draw 5.18 to 5.07 s, Flip 6.34 to 5.78 s; a tenth
+    on the Pad is inside the rig's own spread. NEXT, in order of what
     they weigh: How it works' markup (about 27 KB of the page: it needs the
     service worker to keep it for a phone with no signal, so it is rehearsed
     and read cold), the card on a button (lib/learncard.js, 12 KB: a button
