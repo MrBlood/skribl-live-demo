@@ -538,7 +538,11 @@
       run.photoImg.src = ph.data;
     }
     guard();
-    // What the editor says goes under the pill, never over it (keepNotesClear, below).
+    // What the editor says goes under the pill, never over it: lib/drawalong.js keepNotesClear, the one
+    // keeper for both pills. THAT FILE COMES ONCE THE PAGE IS UP (since Dec 23, _skribl_vendor.html), and a
+    // draw-back begins as its page opens: so it is asked for here BY NAME and waited for. Asked of it only if
+    // it happened to be there, the guard found nothing, threw nothing and did nothing, and the eraser's words
+    // lay on "Drawing back on Ana's" again (main red after #1488, verify_socialdrawback, both lanes).
     keepNotesClear();
     // If the eraser was in hand, the pen takes over (the Pad's tool, Flip's).
     if (((typeof tool !== 'undefined' && tool === 'eraser') || (typeof flipTool !== 'undefined' && flipTool === 'eraser'))
@@ -588,44 +592,14 @@
     return true;
   }
 
-  /* A NOTE NEVER LANDS ON THE PILL. The editors' note (the Pad's toast,
-     app.js showToast; Flip's chip) falls back to just under the header, which
-     is where this pill sits, and Draw along's (lib/drawalong.js): "The eraser
-     is off while drawing back" covered "Drawing back on Ana’s" and its
-     Theirs button (the walkthrough of the site, Nov 19). So a note that
-     lands on a pill that is up goes under it. Not in app.js: the player
-     loads app.js too, has neither pill, and counts its bytes
-     (verify_jsstrip). HERE, AND NOT IN lib/drawalong.js, since Dec 23: that
-     file comes once the page is up, and a draw-back begins as its page
-     opens, so it asked this of a file that had not come yet; both editors
-     load this one with the page. Asked for when a pill goes up, by which
-     time the editor's own script has run. */
-  var noted = false;
   function keepNotesClear() {
-    if (noted) return;
-    noted = true;
-    [['showToast', 'toast'], ['chip', 'flipChip']].forEach(function (pair) {
-      var real = window[pair[0]];
-      if (typeof real !== 'function') return;
-      window[pair[0]] = function () {
-        var out = real.apply(this, arguments);
-        var el = document.getElementById(pair[1]), p = document.querySelector('.da-pill');
-        if (el && p) {
-          var t = el.getBoundingClientRect(), r = p.getBoundingClientRect();
-          if (t.height && r.height && t.top < r.bottom && t.bottom > r.top && t.left < r.right && t.right > r.left) {
-            el.style.position = 'fixed';
-            el.style.bottom = 'auto';
-            el.style.top = Math.round(r.bottom + 8) + 'px';
-          }
-        }
-        return out;
-      };
-    });
+    var keep = function () { if (window.SkriblDrawAlong && window.SkriblDrawAlong.keepNotesClear) window.SkriblDrawAlong.keepNotesClear(); };
+    if (window.SkriblDrawAlong) keep();
+    else if (typeof window.skriblLoadVendor === 'function') window.skriblLoadVendor('drawalong').then(keep, function () { /* no signal: the notes fall where they fell */ });
   }
 
   window.SkriblDrawBack = {
     take: take, words: words, stop: stop, paintUnder: paintUnder, page: page, inkPage: inkPage, refuse: refuse, hers: tapOnHers, under: under,
-    keepNotesClear: keepNotesClear,
     state: function () {
       return run ? { theirs: STATES[run.state].key, strokes: strokesOf().length, size: run.size, photo: !!run.photo,
                      pages: run.pages.length, page: run.page } : null;
