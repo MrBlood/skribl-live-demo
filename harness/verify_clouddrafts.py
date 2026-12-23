@@ -517,6 +517,36 @@ try:
         s9_db.wait_for_timeout(1200)
         check("...and the copy is the second device's draft from then on: its next save updates it",
               s9_db.evaluate("() => document.getElementById('toast').textContent") == "Draft updated")
+        # NO SIGNAL IS SAID IN THE APP'S OWN WORDS (Dec 23, the grid's square "a piece in the Studio x the
+        # signal gone"). A request that never reached the server is refused by the browser with words of
+        # its own, and the drafts showed them as they came: Save with no signal said "Failed to fetch" (an
+        # iPhone's are "Load failed"). Both editors share the module, and each has a toast of its own.
+        s9_nosignal = {}
+        for _name, _pg9, _route, _surface in (("the Pad", s9_da, None, "#canvas"), ("Flip", s9_db, "/skribl/flip", "#pad")):
+            if _route:
+                browsing.goto(_pg9, BASE, _route, require_boot=False)
+                _pg9.wait_for_timeout(900)
+            _pg9.evaluate("() => { const t = document.getElementById('addTakePill'); if (t && !t.hidden) t.click(); }")
+            _pg9.wait_for_timeout(200)
+            draw(_pg9, _pg9.locator(_surface).bounding_box(), turns=1)
+            _pg9.evaluate("() => { if (typeof recording !== 'undefined' && recording && typeof endRecordingTake === 'function') endRecordingTake(); }")
+            _pg9.wait_for_timeout(300)
+            _pg9.context.set_offline(True)
+            menu_click(_pg9, "#saveCloudDraftItem")
+            _pg9.wait_for_timeout(900)
+            _said = _pg9.evaluate("() => [...document.querySelectorAll('.toast.show, .toast:not([hidden])')].map(t => t.textContent.trim()).filter(Boolean)")
+            _pg9.context.set_offline(False)
+            _pg9.wait_for_timeout(300)
+            menu_click(_pg9, "#saveCloudDraftItem")
+            _pg9.wait_for_timeout(1300)
+            _then = _pg9.evaluate("() => [...document.querySelectorAll('.toast.show, .toast:not([hidden])')].map(t => t.textContent.trim()).filter(Boolean)")
+            s9_nosignal[_name] = {"no signal": _said, "the signal back": _then}
+        check("Save with no signal says so in the app's own words, on the Pad and on Flip (\"That didn't reach us. Check your "
+              "connection and try again.\"), never the browser's (\"Failed to fetch\", an iPhone's \"Load failed\"); and with "
+              "the signal back the same Save saves",
+              all(v["no signal"] == ["That didn\u2019t reach us. Check your connection and try again."]
+                  and any(w in ("Draft updated", "Saved to your drafts") for w in v["the signal back"]) for v in s9_nosignal.values()),
+              json.dumps(s9_nosignal, ensure_ascii=False))
         # Leave the table as it was found: later sections count every row.
         for _it in (api(s9_da, "GET", "")[1] or {}).get("items", []):
             api(s9_da, "DELETE", "/" + _it["id"])

@@ -96,9 +96,11 @@
     return (m.width > 0 && a.width > 0 && a.left > m.right) ? (m.right + a.left) / 2 : null;
   }
   // A line of words lying on the tab's place (the Pad's toast, Flip's chip: there while they `show`), or a
-  // pill (Draw back's, Draw along's: there while it is in the page).
+  // pill (Draw back's, Draw along's: there while it is in the page), or THE NAME'S BAR (Dec 23, the tab's
+  // first day: the menu's Save opens it under the header, its card ends 12px over the paper on a phone, and
+  // the tab, 17 tall, stood 5px into it).
   function saidOver(left, top, w, h) {
-    var says = doc.querySelectorAll('.toast, .da-pill');
+    var says = doc.querySelectorAll('.toast, .da-pill, .name-shell.open');
     for (var i = 0; i < says.length; i++) {
       var t = says[i];
       if (t.hidden || (t.classList.contains('toast') && !t.classList.contains('show'))) continue;
@@ -128,7 +130,13 @@
     }
     var least = f.left + radius + w / 2, most = f.right - radius - w / 2;
     var left = Math.round(Math.min(most, Math.max(least, cx)) - w / 2);
-    var top = Math.round(f.top) - h;
+    // ITS FOOT IS THE PAPER'S TOP EDGE, WHEREVER THAT IS (Dec 23). It was the nearest whole pixel to it, which
+    // is the same place while the paper sits on a whole pixel, as it does at rest. With Tune open on a phone
+    // the paper sits on a part of one (its drawer's height is not whole): the tab's foot was rounded off the
+    // paper's edge, and when the last of the drawer's fall moved the paper without resizing it, nothing
+    // placed the tab again and it stood half a pixel into the paper. So it is laid by the paper's own place
+    // in the room they share (below: both are in `host`), and goes where the paper goes.
+    var top = f.top - h;
     var away = most < least || top < 0 || f.width === 0 || header.classList.contains('over-canvas') || saidOver(left, top, w, h);
     tab.style.left = (left - hr.left - host.clientLeft + host.scrollLeft) + 'px';
     tab.style.top = (top - hr.top - host.clientTop + host.scrollTop) + 'px';
