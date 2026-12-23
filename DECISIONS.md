@@ -73956,3 +73956,68 @@ paper's way.
 NOT SEEN ON AN IPHONE: Chromium at its size here; the WebKit lane ran green on the branch with the tab in,
 and it does not look at the tab. The one-glance tell for the new build: no purple PAD box beside blooby.;
 the word is on the paper's top edge.
+
+## After v331 -- Main red after #1490, and not of it: on PostgreSQL, Load more lost one of two cards at a tie across a page's end (Dec 23, about 12:35 PM)
+
+MAIN'S RUN AFTER #1490 (51412094659, read at 12:33 PM): 29 of 30 jobs green, the draw-back's row among
+them on both lanes. ONE RED, postgresql 1/10, `verify_socialreposts` 115 of 116: "Load more: Lou's
+Following, Max's fifteen posts and eleven reposts, newest first under one cursor ... two reposts at the
+very same moment across the page's end, one each side". 25 cards came where 26 were owed: of the two
+reposts at one moment, "as1t" ended the first page and "DXM3" was never shown.
+
+NOT #1490'S, AND NOT NEW. That pull request touched a draw-back's script. The same suite was green on that
+lane after #1484, #1487 and #1488 and red now, and red again twenty minutes later on the full run of the
+tab's branch (51415633336, the same lane, the same row: "aFWH" ending the page and "-lm1" never shown):
+the site makes a post's address at random, and the row stood on which two it happened to make.
+
+THE FAULT, in the site since reposts came to Home (Nov 14). A page made of two reads (Home's posts and
+reposts; a person's; the Gallery's posts and its drawings shown outside a post, by New and by Hot) was put
+in order again in Python, by time and then by ADDRESS. Python orders letters by their bytes (B before a).
+PostgreSQL's own order, in CI and on the live site, is a dictionary's (a before B). The next page is asked
+of the database, "after this card's address": so at a tie across a page's end, where the two orders put the
+pair opposite ways, the card the database held to be before the cursor's was the one Python had left for
+the next page, and it was never shown. SQLite's order is the bytes' too, so every run on it was green.
+HOW OFTEN THE TWO DISAGREE, MEASURED: 7,931 of 40,000 random pairs of the site's addresses, one in five
+(asked of a PostgreSQL made en_US as CI's is, and of Python).
+WHO IT COULD REACH: two cards of one kind at the very same microsecond, across the end of a page. Next to
+nobody, by hand. It is a fault all the same, and it made main red one run in five.
+THE LIVE SITE'S DATABASE HAS NOT BEEN ASKED which order it keeps (nothing here can ask it). The mend holds
+either way: the site's code no longer puts in order again what the database has.
+FOUND BY #1484, this morning's work ("what signed-in people do had never been checked on PostgreSQL"): its
+first catch.
+
+MENDED (social/posts.py `newest_first`): a page of two reads is ordered by time and by KIND (a drawing
+shown outside a post, then the reposts, then the posts); two cards of one kind at one moment stay in the
+order their read gave them, the database's own, which is the order the next page is asked in. Python's sort
+keeps equal keys as they came. Four places: Home, a person's page, the Gallery by New and by Hot.
+
+THE ROW MADE SURE (harness/verify_socialreposts.py, section 5): the tie's two addresses are chosen, one
+beginning with a small letter and one with a capital, which a dictionary and the bytes put opposite ways,
+so it is red on PostgreSQL every run without the mend; and it asks what a person is owed, both cards there,
+once each, one each side of the page's end. Which comes first is the database's to say.
+SHOWN RED: on main's own code the section is 6/6 on SQLite and 5/6 on a PostgreSQL ordered as CI's (the
+row: "aLfc" ending the page and "Bt__" never shown); mended, 6/6 and 6/6.
+
+THIS BOX'S POSTGRESQL COULD NOT HAVE SHOWN IT: its databases are C.UTF-8, the bytes' order, as SQLite's
+is. Its template was made en_US.UTF-8 for this (localedef, a restart, a new template1), after which it
+says of both pairs CI lost a card on what CI's did; harness/README.md says how, and WORKING-AGREEMENTS.md
+has the rule (what a database has put in order is not put in order again in Python by its words).
+
+RUNS, named one by one; the full battery was not run
+- SQLITE, three at a time (`run_parallel.py -j 3`), on main as it stood before the tab, with the mend: FIFTEEN
+  SUITES, 1,838 ROWS, ALL GREEN AT ONCE: verify_socialreposts 116/116, verify_socialposts 86/86,
+  verify_socialposts2 153/153, verify_socialprofile 118/118, verify_socialfollow 89/89, verify_socialmute
+  70/70, verify_social 72/72, verify_socialart 95/95, verify_socialdrawback 246/246, verify_studio 99/99,
+  verify_gallery 234/234, verify_hot 56/56, verify_galib 192/192, verify_socialsafety 42/42, verify_docs
+  170/170. (The tab's files, which merged meanwhile, touch none of these pages.)
+- A POSTGRESQL ORDERED AS CI'S, each suite on a database of its own: verify_socialreposts 116/116,
+  verify_socialposts 86/86, verify_socialposts2 153/153, verify_socialprofile 118/118, verify_socialfollow
+  89/89, verify_socialart 95/95, verify_socialmute 70/70. verify_social was NOT RUN there: it asks the
+  shared server, which that run did not start.
+- ON THE BRANCH'S OWN TREE (main with the tab, and the mend): verify_socialreposts 116/116 on SQLite and
+  116/116 on PostgreSQL; verify_docs 170/170; the merge gate's own list 25/25.
+- MAIN AFTER THE TAB (#1491, run 51427774132): 30 OF 30 JOBS GREEN. The tie fell the harmless way that time,
+  as it does four times in five.
+THE SAME SHAPE, SEEN AND LEFT: skribl.list_public_posts (skribl/describing.py) puts its pieces together by
+time and address past 500 authors. Nothing of Blooby's calls it, and a list of one piece is the database's
+own order.

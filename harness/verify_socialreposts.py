@@ -1635,6 +1635,19 @@ with sync_playwright() as p:
                     pm = make_post(max_, f"Section 5, Max's {k}")
                     seq.append(["p", pm, at_(k)])
                     db_write("update social_posts set created_at = ? where public_id = ?", (at_(k), pm))
+            # THE TIE'S TWO ADDRESSES ARE CHOSEN, NOT LEFT TO CHANCE (Dec 23: main red after #1490, on
+            # PostgreSQL alone, and only when the two addresses fell a certain way: one pair in five). The site
+            # makes an address at random, and at one moment a page's order is by address. CI's PostgreSQL is made
+            # en_US, where the order of letters is a dictionary's (a before B); Python's and SQLite's are the
+            # bytes' (B before a): where the two reads were put in order again in Python, and the next page asked
+            # of the database, a tie whose addresses the two orders put opposite ways lost one of its two across
+            # the page's end. So one of the pair begins with a small letter and one with a capital, every run,
+            # and the row asks what a person is owed: both there, once each, one each side of the page's end.
+            # Which of the two comes first is the database's to say.
+            for i, first_letter in ((19, "a"), (20, "B")):
+                planted = first_letter + seq[i][1][1:]
+                db_write("update social_posts set public_id = ? where public_id = ?", (planted, seq[i][1]))
+                seq[i][1] = planted
             tie = sorted([x[1] for x in seq[19:21]], reverse=True)
             want_order = [x[1] for x in seq[:19]] + tie + [x[1] for x in seq[21:]]
             shared = [x[1] for x in seq if x[0] == "r"]
@@ -1658,8 +1671,11 @@ with sync_playwright() as p:
             first = [x for x in pages[0] if not x[0].startswith("~")] if pages else []
             check("Load more: Lou's Following, Max's fifteen posts and eleven reposts, newest first under one cursor, a page"
                   " of twenty then the rest, none twice and none missed, each repost with its line; two reposts at the"
-                  " very same moment across the page's end, one each side",
-                  len(pages) >= 2 and ids_f == want_order and len(first) == 20 and first[-1][0] == tie[0]
+                  " very same moment across the page's end, one each side, whichever way the database orders their"
+                  " addresses (one begins with a small letter and one with a capital: a dictionary and the bytes"
+                  " disagree)",
+                  len(pages) >= 2 and ids_f[:19] == want_order[:19] and sorted(ids_f[19:21]) == sorted(tie)
+                  and ids_f[21:] == want_order[21:] and len(first) == 20 and first[-1][0] in tie
                   and all((x[1] or "").strip() == ("Max Ruiz reposted" if x[0] in shared else "") for x in follow_part),
                   json.dumps({"pages": [len(x) for x in pages], "tie": [t_[:4] for t_ in tie],
                               "got": [x[0][:4] for x in follow_part], "want": [w[:4] for w in want_order]})[:900])

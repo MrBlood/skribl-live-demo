@@ -444,7 +444,13 @@ that local run is what justifies CI's PR-side trim.
   SQL is written so both engines take it (`true` and `false`, a value no
   longer than its column): run it once with `DATABASE_URL` at a PostgreSQL
   before it merges (harness/README.md, "A suite that boots a server of its
-  own"). AND A SUITE LISTED AS THE SAME ON BOTH (`harness/shard.py`,
+  own"). AND WHAT A DATABASE HAS PUT IN ORDER IS NOT PUT IN ORDER
+  AGAIN IN PYTHON BY ITS WORDS: CI's PostgreSQL is made en_US, where the
+  order of letters is a dictionary's (a before B); Python's and SQLite's are
+  the bytes' (B before a); and this box's own PostgreSQL is the bytes' too,
+  until its template is made en_US (harness/README.md says how). (Main red
+  after #1490, the postgresql lane, one pair of addresses in five: Load more
+  lost one of two cards at a tie across a page's end.) AND A SUITE LISTED AS THE SAME ON BOTH (`harness/shard.py`,
   `SAME_ON_BOTH`) THAT BEGINS TO POST OR READ A TABLE COMES OFF THE LIST: the
   sqlite lane goes red and names it.
 - **A NEW TABLE RUNS `verify_socialauth`**: its empty-file chain row names

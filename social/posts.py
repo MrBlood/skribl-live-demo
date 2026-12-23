@@ -211,6 +211,27 @@ def plays_text(n):
     return f"{n} plays"
 
 
+def newest_first(entry):
+    """THE ORDER OF A PAGE MADE OF TWO READS (Home's posts and reposts, a
+    person's, the Gallery's posts and drawings): newest first, and at one
+    moment by KIND (a drawing shown outside a post, then the reposts, then the
+    posts: s, r, p). The sort's key for `sorted(..., reverse=True)`.
+
+    NOT BY ADDRESS: two cards of one kind at one moment stay in the order
+    their read gave them, which is the database's (Python's sort keeps equal
+    keys as they came). They were put in order again here, by address, and
+    Python orders letters by their bytes (B before a) where a PostgreSQL made
+    in a language's own order (CI's is en_US) keeps a dictionary's: a before
+    B, a hyphen or an underscore not looked at first. The next page is asked
+    of the database, with the last card's address: so at a tie across a
+    page's end, where the two orders disagreed about the pair, one of the two
+    was never shown. SQLite's order is the bytes' too, so no check saw it
+    until the site's suites met PostgreSQL (Dec 23: main red after #1490,
+    verify_socialreposts on the postgresql lane; the addresses are made at
+    random, and the two orders disagree about one pair in five)."""
+    return (entry["at"], entry["key"][0])
+
+
 def _cursor(entry):
     """Where a page of the feed ended: its time and which card, in a form
     that names no internal id. A post's card is p<its address>, a repost's
@@ -312,7 +333,7 @@ def feed_page(before=None, limit=PAGE, viewer=None, among=None):
     if among is not None and viewer is not None:
         from .reposts import reposts_before
         shared, more_r = reposts_before(at, limit, viewer, hidden, among=among)
-        out = sorted(out + shared, key=lambda e: (e["at"], e["key"]), reverse=True)
+        out = sorted(out + shared, key=newest_first, reverse=True)
         more = len(out) > limit or more or more_r
     page = out[:limit]
     from .reposts import once
@@ -396,7 +417,7 @@ def person_page(person, viewer, before=None, limit=PAGE, skip=None):
     hidden = hidden_ids(viewer)
     rows, more = _posts_before(at, limit, person, hidden, viewer)
     shared, more_r = reposts_before(at, limit, viewer, hidden, person=person)
-    out = sorted([_entry(p, who) for p, who in rows] + shared, key=lambda e: (e["at"], e["key"]), reverse=True)
+    out = sorted([_entry(p, who) for p, who in rows] + shared, key=newest_first, reverse=True)
     more = len(out) > limit or more or more_r
     if skip is not None:
         out = [e for e in out if not (e.get("kind") == "p" and "post" in e and e["post"].id == skip)]

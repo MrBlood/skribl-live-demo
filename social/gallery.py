@@ -271,7 +271,7 @@ def _read(viewer, show="everyone", sort="new", q="", before=None, limit=PAGE, pe
     outside a post (kind "s", its skribl's id and visibility; cards() asks
     Skribl the rest). A cursor names its own order (a Hot one starts "h.");
     one that cannot be read ends the list rather than starting it again."""
-    from .posts import _cursor, _entry, _uncursor
+    from .posts import _cursor, _entry, _uncursor, newest_first
     posts, drawings, d = _reads(viewer, show, q, person, mine, art)
     sess = site().session()
 
@@ -312,7 +312,7 @@ def _read(viewer, show="everyone", sort="new", q="", before=None, limit=PAGE, pe
             drawings = drawings.where(sa.or_(hot < n, sa.and_(hot == n, _after(d.created_at, d.skribl_id, "s", (when, key)))))
         both = ([dict(_entry(p, who), hot=int(n_)) for p, who, n_ in sess.execute(posts.limit(limit + 1)).all()]
                 + [drawing(r, int(r[4])) for r in sess.execute(drawings.limit(limit + 1)).all()])
-        both.sort(key=lambda e: (e["hot"], e["at"], e["key"]), reverse=True)
+        both.sort(key=lambda e: (e["hot"],) + newest_first(e), reverse=True)
         page_ = both[:limit]
         return page_, (_hot_cursor(page_[-1]["hot"], page_[-1], as_of) if (len(both) > limit and page_) else None)
     at = _uncursor(before) if before else None
@@ -325,7 +325,7 @@ def _read(viewer, show="everyone", sort="new", q="", before=None, limit=PAGE, pe
         drawings = drawings.where(_after(d.created_at, d.skribl_id, "s", at))
     both = ([_entry(p, who) for p, who in sess.execute(posts.limit(limit + 1)).all()]
             + [drawing(r) for r in sess.execute(drawings.limit(limit + 1)).all()])
-    both.sort(key=lambda e: (e["at"], e["key"]), reverse=True)
+    both.sort(key=newest_first, reverse=True)
     page_ = both[:limit]
     return page_, (_cursor(page_[-1]) if (len(both) > limit and page_) else None)
 
