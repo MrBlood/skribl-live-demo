@@ -73575,3 +73575,26 @@ LEARNED:
   judge it; now it does. (WORKING-AGREEMENTS.md, "How work ships here", has the line.)
 - TWENTY-SIX ROWS WERE THE RIGHT NUMBER AND THE WRONG PLACE. A second file costs nothing; a red main
   costs the owner a morning's trust in green.
+
+## After v331 -- Main after #1487: one video row red once, green alone and green run again; the row now says which condition (Dec 23, 7:45 to 8:32 AM)
+
+MAIN'S RUN AFTER #1487 (51352575848, read at 7:57 AM): 29 of 30 jobs green, both halves of the split suite
+among them (verify_keepdrawing 41 rows, verify_keepdrawing2 27, on both lanes). sqlite 11/16 took 45 min
+where its neighbours took 27: its own log says why, sixteen and a half minutes installing the browser on
+that runner, the suites themselves 28. ONE RED, postgresql 4/10, `verify_flipwater` 42 of 43:
+"Flip's MP4 and WebM: each still page has its paint in every frame, the page that draws itself grows its
+paint frame by frame to the whole, and the second loop is the first, frame for frame", with
+`{"mp4": [70, ...], "webm": [71, ...]}` and every number in the detail as it should be.
+
+A RED THAT MEASURES RUNS AGAIN ALONE BEFORE IT IS BELIEVED. Alone here: 43 of 43 (2.9 min). The job run
+again on GitHub (attempt 2): green, 34 min, and with it the run, at 8:32 AM; the red-main issue (#1486)
+closed itself. Nothing merged that night touches video (the two-tab mend is the keepers', the hosts' and
+the shelf's; #1487 is the harness's). INTERMITTENT, AND NOT EXPLAINED: the row holds eight conditions in
+one `and`, and its detail shows a sample of the frames, so the log cannot say which one failed. (One more
+frame in the WebM than in the MP4 is how it always is: 91 and 90 here, 101 and 100 the next run.)
+
+SO THE ROW SAYS WHAT IS WRONG NOW (`wrong(v)`, harness/verify_flipwater.py): each condition in words when
+it fails (the loops differing, and at which frame; a still page off its paint; the page that draws itself
+starting too full, shrinking, growing in too few steps, or ending short), beside the sample it always
+gave. Green it prints `{"mp4": [], "webm": []}`. The next red names itself. NOT HARDENED: nothing is
+loosened, since nothing is known to be the box's.
