@@ -62,6 +62,7 @@ import re
 import secrets
 import socket
 import sqlite3
+import owndb
 import subprocess
 import sys
 import tempfile
@@ -170,12 +171,13 @@ threading.Thread(target=CAP.serve_forever, daemon=True).start()
 # ---- the demo's own server ----------------------------------------------------------
 TMP = tempfile.mkdtemp(prefix="socialpush-")
 DB = os.path.join(TMP, "site.db")
+OWN = owndb.fresh(DB)
 LOG = os.path.join(TMP, "server.log")
 PORT = free_port()
 BASE = f"http://localhost:{PORT}"
 FIRST = "first-" + secrets.token_urlsafe(18)
 SECRET = "verify-socialpush-" + secrets.token_hex(8)
-ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY=SECRET,
+ENV = dict(os.environ, DATABASE_URL=OWN.url, SECRET_KEY=SECRET,
            SKRIBL_CSRF_PROTECT="1", SKRIBL_SOCIAL_FIRST_INVITE=FIRST, SKRIBL_STAND_IN="0",
            SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000",
            SOCIAL_PUSH_TEST_ORIGIN=CAP_ORIGIN)
@@ -228,7 +230,7 @@ def address():
 
 
 def db(sql, args=()):
-    con = sqlite3.connect(DB, timeout=10)
+    con = OWN.connect()
     try:
         return con.execute(sql, args).fetchall()
     finally:
@@ -236,7 +238,7 @@ def db(sql, args=()):
 
 
 def db_write(sql, args=()):
-    con = sqlite3.connect(DB, timeout=10)
+    con = OWN.connect()
     try:
         con.execute(sql, args)
         con.commit()
@@ -948,7 +950,7 @@ with sync_playwright() as p:
             here, st, _ = subscribe(eve, "eve-here")
             elsewhere, keys = device("eve-else")
             db_write("insert into social_push_subscriptions (person_id, endpoint, p256dh, auth, gen, browser, replies,"
-                     " mentions, likes, follows, reposts, badge, created_at) values (?, ?, ?, ?, 1, ?, 1, 1, 0, 0, 0, 1,"
+                     " mentions, likes, follows, reposts, badge, created_at) values (?, ?, ?, ?, 1, ?, true, true, false, false, false, true,"
                      " '2026-11-18 00:00:00')", (eve.id(), elsewhere, keys["p256dh"], keys["auth"], "f" * 64))
             c = eve.client()
             st_out = c.post_form("/signout", {})
@@ -959,7 +961,7 @@ with sync_playwright() as p:
             f_here, _, _ = subscribe(fay, "fay-here")
             f_else, keys = device("fay-else")
             db_write("insert into social_push_subscriptions (person_id, endpoint, p256dh, auth, gen, browser, replies,"
-                     " mentions, likes, follows, reposts, badge, created_at) values (?, ?, ?, ?, 1, ?, 1, 1, 0, 0, 0, 1,"
+                     " mentions, likes, follows, reposts, badge, created_at) values (?, ?, ?, ?, 1, ?, true, true, false, false, false, true,"
                      " '2026-11-18 00:00:00')", (fay.id(), f_else, keys["p256dh"], keys["auth"], "f" * 64))
             st_all = fay.client().post_form("/signout/everywhere", {})
             check("Sign out everywhere takes every device of theirs", st_all == 303 and row_of(f_here) is None
@@ -968,7 +970,7 @@ with sync_playwright() as p:
             # if the drop had missed it: never nudged, and taken away.
             old, keys = device("bea-old")
             db_write("insert into social_push_subscriptions (person_id, endpoint, p256dh, auth, gen, browser, replies,"
-                     " mentions, likes, follows, reposts, badge, created_at) values (?, ?, ?, ?, 0, ?, 1, 1, 0, 0, 0, 1,"
+                     " mentions, likes, follows, reposts, badge, created_at) values (?, ?, ?, ?, 0, ?, true, true, false, false, false, true,"
                      " '2026-11-18 00:00:00')", (bea.id(), old, keys["p256dh"], keys["auth"], "e" * 64))
             BPOST = make_post(bea, "Bea's kite", seed=8)
             n0 = len(CAPTURED)
@@ -1000,7 +1002,7 @@ with sync_playwright() as p:
             gil = member(b, "gil", "Gil Ward")
             g_here, _, _ = subscribe(gil, "gil-here")
             copy = os.path.join(TMP, "cascade-off.db")
-            src, dst = sqlite3.connect(DB), sqlite3.connect(copy)
+            src, dst = OWN.connect(), sqlite3.connect(copy)
             src.backup(dst)
             src.close()
             dst.close()

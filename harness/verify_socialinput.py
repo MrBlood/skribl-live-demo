@@ -50,7 +50,9 @@ results = []
 check = make_check(results)
 
 _tmp = tempfile.mkdtemp(prefix="skribl-input-")
-os.environ.update({"DATABASE_URL": f"sqlite:///{_tmp}/input.db", "SECRET_KEY": "harness-input-suite",
+import owndb  # noqa: E402
+OWN = owndb.fresh(os.path.join(_tmp, "input.db"))     # on the engine the job runs on (harness/owndb.py)
+os.environ.update({"DATABASE_URL": OWN.url, "SECRET_KEY": "harness-input-suite",
                    "SKRIBL_SOCIAL": "1", "SKRIBL_RATE_MAX_POSTS": "1000000",
                    "SKRIBL_RATE_MAX_ATTEMPTS": "1000000"})
 

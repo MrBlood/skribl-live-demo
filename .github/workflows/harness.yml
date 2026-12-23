@@ -180,7 +180,7 @@ jobs:
           echo "every PR-gate suite ran"
 
   sqlite:
-    name: harness (sqlite ${{ matrix.shard }}/9)
+    name: harness (sqlite ${{ matrix.shard }}/16)
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     # SIX SHARDS SIDE BY SIDE, which is what the note this replaced said to do
@@ -205,10 +205,20 @@ jobs:
     # than the 20 jobs a free account runs at once, so the last to start waits
     # a minute or two for a smoke job to finish. 60 minutes a shard keeps the
     # old habit of room to grow.
+    # SIXTEEN SINCE DEC 23, AND THE TWO LANES NO LONGER THE SAME LIST. Nine were
+    # taking 43 to 54 minutes on every run (postgresql 5/9 finished 15 seconds
+    # inside its hour after #1480, sqlite 7/9 at 55 min 43 s after #1481), so a
+    # merge waited about 54 minutes for its answer and a slow runner had no
+    # room. Re-weighed from one run with every suite's seconds on both lanes
+    # (51263905408), sixteen come to 29 minutes each: half the hour is room.
+    # This lane still runs EVERY suite. The postgresql lane runs the ones a
+    # second database can tell apart (harness/shard.py, SAME_ON_BOTH). And
+    # "20 jobs at once" was not this account's ceiling: that night two whole
+    # runs, 36 shards, went side by side from their first minute.
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
@@ -241,7 +251,7 @@ jobs:
         # without it the browser launches and dies on a missing shared object.
         run: python -m playwright install --with-deps chromium
       - name: Run the harness
-        run: ./harness/run_harness.sh $(python3 harness/shard.py ${{ matrix.shard }}/9)
+        run: ./harness/run_harness.sh $(python3 harness/shard.py ${{ matrix.shard }}/16)
       # THE JOB THAT RUNS ALL 100 SUITES WAS THE ONE WITH NO SKIP GUARD, while
       # the two jobs that run a single suite each had one. run_harness.sh exits
       # 0 on a skip -- correctly, because two lanes MAY skip here: verify_mp4
@@ -268,6 +278,17 @@ jobs:
             exit 1
           fi
           echo "only the two designed lanes skipped"
+      # THE LIST OF SUITES THE POSTGRESQL LANE LEAVES OUT, ASKED OF EVERY RUN.
+      # harness/shard.py's SAME_ON_BOTH names the suites whose run on
+      # PostgreSQL was their sqlite run again: they put no statement to the
+      # shared server's database. This lane runs every suite, and
+      # run_harness.sh leaves each one's count where this step reads it. A
+      # listed suite that put ANYTHING there has stopped being the same on
+      # both: red, naming it, until it is taken off the list and runs on
+      # PostgreSQL again. Without this the list would go stale with every
+      # row green, which is how a lane stops checking a thing unseen.
+      - name: Fail if a suite listed as the same on both databases asked this one something
+        run: python3 harness/shard.py --same-check /tmp/skribl-suite-table.txt
       - name: Upload the run record
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
@@ -276,7 +297,7 @@ jobs:
           path: harness/LAST-RUN.txt
 
   postgres:
-    name: harness (postgresql ${{ matrix.shard }}/9)
+    name: harness (postgresql ${{ matrix.shard }}/10)
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     # SIX SHARDS SIDE BY SIDE, which is what the note this replaced said to do
@@ -301,10 +322,23 @@ jobs:
     # than the 20 jobs a free account runs at once, so the last to start waits
     # a minute or two for a smoke job to finish. 60 minutes a shard keeps the
     # old habit of room to grow.
+    # TEN SINCE DEC 23, OF A SHORTER LIST, AND EVERY ONE OF THEM A REAL RUN ON
+    # POSTGRESQL. Until then this lane ran all 243 suites, and for most of
+    # them it was the sqlite lane again: 119 never put a statement to the
+    # shared server's database (they draw in the editors or read the source),
+    # and 33 more, the site's own, made a database of their own on a sqlite
+    # FILE whatever this job's DATABASE_URL said. So of 21,502 rows only
+    # 11,343 met PostgreSQL, and main never checked what signed-in people do
+    # on the kind of database blooby.app runs on. NOW: the 119 run once, in
+    # the sqlite lane (harness/shard.py, SAME_ON_BOTH, measured and held
+    # there); the 33 ask harness/owndb.py for a database and get a fresh one
+    # ON THIS JOB'S POSTGRESQL, dropped as each suite ends. 124 suites, 13,848
+    # rows that meet PostgreSQL, each of which can tell. Ten shards of it
+    # come to 31 minutes by the table.
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     timeout-minutes: 60
 
     services:
@@ -403,7 +437,7 @@ jobs:
         # run_harness.sh honours an externally supplied DATABASE_URL and resets
         # by dropping and recreating Skribl's tables, so this is a genuine
         # PostgreSQL run with per-run isolation intact.
-        run: ./harness/run_harness.sh $(python3 harness/shard.py ${{ matrix.shard }}/9)
+        run: ./harness/run_harness.sh $(python3 harness/shard.py postgresql ${{ matrix.shard }}/10)
       - name: Verify the migration chain on PostgreSQL
         if: matrix.shard == 1
         # A SEPARATE, EMPTY database. run_harness.sh resets the supplied one with

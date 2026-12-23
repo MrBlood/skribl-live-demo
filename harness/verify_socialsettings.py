@@ -93,6 +93,7 @@ import re
 import secrets
 import socket
 import sqlite3
+import owndb
 import subprocess
 import sys
 import tempfile
@@ -151,11 +152,12 @@ def free_port():
 # ---- the demo's own server, with what the site's people need -------------------
 TMP = tempfile.mkdtemp(prefix="socialsettings-")
 DB = os.path.join(TMP, "site.db")
+OWN = owndb.fresh(DB)
 LOG = os.path.join(TMP, "server.log")
 PORT = free_port()
 BASE = f"http://localhost:{PORT}"
 FIRST = "first-" + secrets.token_urlsafe(18)
-ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY="verify-socialsettings-" + secrets.token_hex(8),
+ENV = dict(os.environ, DATABASE_URL=OWN.url, SECRET_KEY="verify-socialsettings-" + secrets.token_hex(8),
            SKRIBL_CSRF_PROTECT="1", SKRIBL_SOCIAL_FIRST_INVITE=FIRST, SKRIBL_STAND_IN="0",
            SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000")
 for k in ("SKRIBL_SOCIAL", "SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_DEMO_IDENTITY",
@@ -212,7 +214,7 @@ def address():
 
 
 def db(sql, args=()):
-    con = sqlite3.connect(DB, timeout=10)
+    con = OWN.connect()
     try:
         return con.execute(sql, args).fetchall()
     finally:
@@ -1414,7 +1416,7 @@ with sync_playwright() as p:
             # whole suite runs, Ona when this section runs alone.
             ona = someone(b, "ona", "Ona Pike")
             pax = someone(b, "pax", "Pax Quill")
-            admins = {h for (h,) in db("select handle from social_people where is_admin = 1")}
+            admins = {h for (h,) in db("select handle from social_people where is_admin")}
             admin = next(p_ for h, p_ in _people.items() if h in admins)
             plain = pax if "pax" not in admins else ona
             name_of = {h: n for h, n in db("select handle, display_name from social_people")}

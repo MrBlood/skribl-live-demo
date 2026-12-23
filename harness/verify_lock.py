@@ -70,6 +70,7 @@ import re
 import secrets
 import socket
 import sqlite3
+import owndb
 import subprocess
 import sys
 import tempfile
@@ -132,11 +133,12 @@ def free_port():
 # ---- a server of its own -----------------------------------------------------------
 TMP = tempfile.mkdtemp(prefix="lock-")
 DB = os.path.join(TMP, "site.db")
+OWN = owndb.fresh(DB)
 PORT = free_port()
 BASE = f"http://localhost:{PORT}"
 RENDER = f"http://127.0.0.1:{PORT}"           # the same server at another address: the Render one
 FIRST = "first-" + secrets.token_urlsafe(18)
-ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY="verify-lock-" + secrets.token_hex(8),
+ENV = dict(os.environ, DATABASE_URL=OWN.url, SECRET_KEY="verify-lock-" + secrets.token_hex(8),
            SKRIBL_CSRF_PROTECT="1", SKRIBL_SOCIAL_FIRST_INVITE=FIRST,
            SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000",
            SKRIBL_SOCIAL_HOME_HOSTS="localhost")
@@ -197,7 +199,7 @@ def address():
 
 
 def db(sql, args=()):
-    con = sqlite3.connect(DB, timeout=10)
+    con = OWN.connect()
     try:
         return con.execute(sql, args).fetchall()
     finally:

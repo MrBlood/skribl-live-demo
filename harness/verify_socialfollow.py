@@ -89,6 +89,7 @@ import re
 import secrets
 import socket
 import sqlite3
+import owndb
 import subprocess
 import sys
 import tempfile
@@ -144,11 +145,12 @@ def free_port():
 # ---- the demo's own server, with what the site's people need -------------------
 TMP = tempfile.mkdtemp(prefix="socialfollow-")
 DB = os.path.join(TMP, "site.db")
+OWN = owndb.fresh(DB)
 LOG = os.path.join(TMP, "server.log")
 PORT = free_port()
 BASE = f"http://localhost:{PORT}"
 FIRST = "first-" + secrets.token_urlsafe(18)
-ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY="verify-socialfollow-" + secrets.token_hex(8),
+ENV = dict(os.environ, DATABASE_URL=OWN.url, SECRET_KEY="verify-socialfollow-" + secrets.token_hex(8),
            SKRIBL_CSRF_PROTECT="1", SKRIBL_SOCIAL_FIRST_INVITE=FIRST, SKRIBL_STAND_IN="0",
            SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000")
 for k in ("SKRIBL_SOCIAL", "SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_DEMO_IDENTITY",
@@ -197,7 +199,7 @@ def address():
 
 
 def db(sql, args=()):
-    con = sqlite3.connect(DB, timeout=10)
+    con = OWN.connect()
     try:
         return con.execute(sql, args).fetchall()
     finally:
@@ -205,7 +207,7 @@ def db(sql, args=()):
 
 
 def db_write(sql, args=()):
-    con = sqlite3.connect(DB, timeout=10)
+    con = OWN.connect()
     try:
         con.execute(sql, args)
         con.commit()
@@ -2165,7 +2167,7 @@ with sync_playwright() as p:
                 try:
                     con.execute("insert into social_follows (follower_id, followed_id, created_at) values (?, ?, ?)", vals + (then,))
                     errs.append("kept")
-                except sqlite3.IntegrityError as e:
+                except owndb.IntegrityError as e:
                     errs.append(str(e).split(":")[0])
             con.rollback()
             con.close()
@@ -2190,7 +2192,7 @@ with sync_playwright() as p:
             make_post(yul, "Section 12, Yul's")
             make_post(wyn, "Section 12, Wyn's")
             copy = os.path.join(TMP, "probe12.db")
-            src = sqlite3.connect(DB, timeout=10)
+            src = OWN.connect()
             dst = sqlite3.connect(copy)
             src.backup(dst)
             src.close()
@@ -2530,14 +2532,14 @@ with sync_playwright() as p:
             # Her own handle, nobody else's in this suite: her list is the 205 and nobody more.
             peg = someone(b, "pgo", "Peg Ono")
             zid = db("select id from social_people where handle = 'pgo'")[0][0]
-            con = sqlite3.connect(DB, timeout=10)
+            con = OWN.connect()
             try:
                 for i in range(205):
                     # i minutes after the oldest, the oldest five hours ago: the times say "4h", in your own time.
                     when = (datetime.now(timezone.utc) - timedelta(minutes=300 - i)).strftime("%Y-%m-%d %H:%M:%S.%f")
                     h = f"pg{i:03d}"
                     row = con.execute("insert into social_people (public_id, handle, handle_key, display_name, user_handle,"
-                                      " is_admin, session_gen, age_confirmed_at, created_at) values (?, ?, ?, ?, ?, 0, 1, ?, ?)",
+                                      " is_admin, session_gen, age_confirmed_at, created_at) values (?, ?, ?, ?, ?, false, 1, ?, ?)",
                                       ("site:" + h, h, h, f"Page {i}", os.urandom(32), when, when))
                     con.execute("insert into social_follows (follower_id, followed_id, created_at) values (?, ?, ?)",
                                 (row.lastrowid, zid, when))

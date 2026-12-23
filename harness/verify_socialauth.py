@@ -70,6 +70,7 @@ import re
 import secrets
 import socket
 import sqlite3
+import owndb
 import subprocess
 import sys
 import tempfile
@@ -117,12 +118,13 @@ def free_port():
 # ---- the demo's own server, with what sign-in needs ---------------------------
 TMP = tempfile.mkdtemp(prefix="socialauth-")
 DB = os.path.join(TMP, "site.db")
+OWN = owndb.fresh(DB)
 LOG = os.path.join(TMP, "server.log")
 PORT = free_port()
 BASE = f"http://localhost:{PORT}"
 FIRST = "first-" + secrets.token_urlsafe(18)
 DEMO_KEY = "demo-key-" + secrets.token_urlsafe(12)
-ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY="verify-socialauth-" + secrets.token_hex(8),
+ENV = dict(os.environ, DATABASE_URL=OWN.url, SECRET_KEY="verify-socialauth-" + secrets.token_hex(8),
            SKRIBL_CSRF_PROTECT="1", SKRIBL_SOCIAL_FIRST_INVITE=FIRST, SKRIBL_STAND_IN="0",
            SKRIBL_TRUSTED_PROXIES="1", SKRIBL_DEMO_IDENTITY="demo-owner", SKRIBL_DEMO_LOGIN_KEY=DEMO_KEY,
            SKRIBL_DEMO_IDENTITY_NAME="Demo Owner", SKRIBL_DEMO_INSECURE_COOKIE="1",
@@ -177,7 +179,7 @@ def address():
 # ---- the database and the CLI, as an operator has them -------------------------
 
 def db(sql, args=(), write=False):
-    con = sqlite3.connect(DB, timeout=10)
+    con = OWN.connect()
     try:
         cur = con.execute(sql, args)
         rows = cur.fetchall()
@@ -461,7 +463,7 @@ def admin(b):
     else:
         link, _ = cli("invite")
         said = join(p, link, "Admin Person", "admin_" + secrets.token_hex(3))
-        db("update social_people set is_admin = 1 where handle_key = ?", (p.handle.lower(),), write=True)
+        db("update social_people set is_admin = true where handle_key = ?", (p.handle.lower(),), write=True)
     _admin["p"] = p
     _admin["said"] = said
     return p
@@ -577,7 +579,7 @@ with sync_playwright() as p_:
               f"page {again}; check {st_check} {j_check}; options {st_opt} {j_opt}")
         late.close()
         spent = db("select kind, used_at is not null, used_by_id from social_invites where code_hash = ?", (hashed(FIRST),))
-        raw = open(DB, "rb").read()
+        raw = OWN.raw()      # the sqlite file itself, or every row of every table on PostgreSQL
         logged = open(LOG, encoding="utf-8", errors="replace").read()
         check("the code is in no table and no log line: its SHA-256 is the spent invite's, used by the first person",
               len(spent) == 1 and spent[0][0] == "join" and spent[0][1] == 1 and FIRST.encode() not in raw
@@ -1203,7 +1205,7 @@ with sync_playwright() as p_:
         p, _ = new_member(b, "zoe", "Zoe Park")
         pid = db("select id, public_id from social_people where handle_key = 'zoe'")[0]
         # An admin, so there are invite links of theirs to see go with them.
-        db("update social_people set is_admin = 1 where id = ?", (pid[0],), write=True)
+        db("update social_people set is_admin = true where id = ?", (pid[0],), write=True)
         p.pg.goto(BASE + "/invites")
         p.pg.click("form[action$='/invites'] button[type=submit]")
         p.pg.wait_for_load_state()
@@ -1855,12 +1857,12 @@ with sync_playwright() as p_:
         try:
             con.execute("insert into social_posts (public_id, person_id, words, skribl_id, created_at) values"
                         " ('words000001', 1, 'just words', null, '2026-11-03 10:00:00.000000')")
-        except sqlite3.IntegrityError:
+        except owndb.IntegrityError:
             took = False
         try:
             con.execute("insert into social_posts (public_id, person_id, words, skribl_id, created_at) values"
                         " ('empty000001', 1, '', null, '2026-11-03 10:00:00.000000')")
-        except sqlite3.IntegrityError:
+        except owndb.IntegrityError:
             nothing = True
         con.commit()
         wsql = con.execute("select sql from sqlite_master where name = 'social_posts'").fetchone()[0]
@@ -1878,7 +1880,7 @@ with sync_playwright() as p_:
         try:
             con.execute("insert into social_posts (public_id, person_id, words, skribl_id, created_at) values"
                         " ('words000002', 1, 'words again', null, '2026-11-04 10:00:00.000000')")
-        except sqlite3.IntegrityError:
+        except owndb.IntegrityError:
             old_back = True
         kept = con.execute("select public_id from social_posts").fetchall()
         con.close()
@@ -2548,7 +2550,7 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
         # documented opt-out), deleting Bo takes the ask he made again.
         e.post("/signin/ask", {"handle": "bo20", "note": ""})
         copy = os.path.join(TMP, "asks-copy.db")
-        src, dst = sqlite3.connect(DB), sqlite3.connect(copy)
+        src, dst = OWN.connect(), sqlite3.connect(copy)
         src.backup(dst)
         src.close()
         dst.close()
@@ -2678,7 +2680,7 @@ with app.app_context():
         joined = join(ph, link, "Nell Vance", "nell")
         z = (session_data((ph.cookie() or {}).get("value", "")) or {}).get("z")
         mine = rows_of("nell")
-        cols = [r[1] for r in db("pragma table_info(social_signins)")]
+        cols = OWN.columns("social_signins")
         check(f"joining on an iPhone ({far[0]}, {far[1]:+d} minutes from UTC) makes one row: phone, iPhone, Safari,"
               " signed in and last here on its own day, not UTC's; its cookie carries its offset (z), and the row"
               " keeps nothing else: no browser's words, no address, no time of day",
@@ -2738,8 +2740,8 @@ with app.app_context():
         ph_mark, pc_mark = rows_of("nell")[0][7], rows_of("nell")[1][7]
         for ep, mk in (("https://push.example/pc", pc_mark), ("https://push.example/ph", ph_mark)):
             db("insert into social_push_subscriptions (person_id, endpoint, p256dh, auth, gen, browser, replies, mentions,"
-               " likes, follows, reposts, letters, badge, created_at) select id, ?, 'k', 'a', session_gen, ?, 1, 1, 0, 0,"
-               " 0, 1, 1, '2026-12-20 00:00:00' from social_people where handle_key = 'nell'", (ep, mk), write=True)
+               " likes, follows, reposts, letters, badge, created_at) select id, ?, 'k', 'a', session_gen, ?, true, true, false, false,"
+               " false, true, true, '2026-12-20 00:00:00' from social_people where handle_key = 'nell'", (ep, mk), write=True)
         drafts_before = pc.ctx.request.get(BASE + "/api/drafts").status
         ph.pg.goto(BASE + "/you")
         ph.pg.click("ul.devices li.key:not([data-here]) summary")
@@ -2856,7 +2858,7 @@ with app.app_context():
         for days, tag in ((32, "r32"), (40, "r40")):
             d0 = str(datetime.now(timezone.utc).date() - timedelta(days=days))
             db("insert into social_signins (public_id, person_id, mark, kind, device, browser, signed_in_on, seen_on, ended)"
-               " select ?, id, ?, 'computer', 'Mac', 'Safari', ?, ?, 0 from social_people where handle_key = 'nell'",
+               " select ?, id, ?, 'computer', 'Mac', 'Safari', ?, ?, false from social_people where handle_key = 'nell'",
                (tag, "mark-" + tag, d0, d0), write=True)
         listed = panel(ph.pg)
         pc3, _ = device(ph, EDGE)
@@ -2870,7 +2872,7 @@ with app.app_context():
         # (k) DELETING AN ACCOUNT takes its rows in code: with SQLite's cascade
         # off, on a copy.
         copy = os.path.join(TMP, "signins-cascade-off.db")
-        src, dst = sqlite3.connect(DB), sqlite3.connect(copy)
+        src, dst = OWN.connect(), sqlite3.connect(copy)
         src.backup(dst)
         src.close()
         dst.close()

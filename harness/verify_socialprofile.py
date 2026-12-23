@@ -166,6 +166,7 @@ import re
 import secrets
 import socket
 import sqlite3
+import owndb
 import subprocess
 import sys
 import tempfile
@@ -220,11 +221,12 @@ def free_port():
 # ---- the demo's own server, with what the site's people need -------------------
 TMP = tempfile.mkdtemp(prefix="socialprofile-")
 DB = os.path.join(TMP, "site.db")
+OWN = owndb.fresh(DB)
 LOG = os.path.join(TMP, "server.log")
 PORT = free_port()
 BASE = f"http://localhost:{PORT}"
 FIRST = "first-" + secrets.token_urlsafe(18)
-ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY="verify-socialprofile-" + secrets.token_hex(8),
+ENV = dict(os.environ, DATABASE_URL=OWN.url, SECRET_KEY="verify-socialprofile-" + secrets.token_hex(8),
            SKRIBL_CSRF_PROTECT="1", SKRIBL_SOCIAL_FIRST_INVITE=FIRST, SKRIBL_STAND_IN="0",
            SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000")
 for k in ("SKRIBL_SOCIAL", "SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_DEMO_IDENTITY",
@@ -273,7 +275,7 @@ def address():
 
 
 def db(sql, args=(), write=False):
-    con = sqlite3.connect(DB, timeout=10)
+    con = OWN.connect()
     try:
         cur = con.execute(sql, args)
         rows = cur.fetchall()
@@ -3452,7 +3454,8 @@ with app.test_request_context("/@tabpia"):
         out[key] = [r[3] for r in db.session.connection().exec_driver_sql("EXPLAIN QUERY PLAN " + st, pr).fetchall()]
 print("PLAN " + json.dumps(out))
 """
-        pr = subprocess.run([sys.executable, "-c", PROBE], cwd=ROOT, env=ENV, capture_output=True, text=True, timeout=120)
+        pr = subprocess.run([sys.executable, "-c", PROBE], cwd=ROOT, env=OWN.as_sqlite(ENV, os.path.join(TMP, "plans.db")),
+                            capture_output=True, text=True, timeout=180)   # SQLite's own plan: harness/owndb.py
         plans = next((json.loads(ln[5:]) for ln in pr.stdout.splitlines() if ln.startswith("PLAN ")), {})
         check("the tabs' reads are on their indexes: Likes by who liked, newest first (ix_social_likes_person_created),"
               " sorting no more than likes made in the same moment; Posts one person's, newest first"
@@ -4388,7 +4391,7 @@ print("PLAN " + json.dumps(out))
             cr.get("/@pinrob")
             cr.post_json(f"/p/{robs}/pin", {"pinned": True})
             copy = os.path.join(TMP, "pin-probe.db")
-            src = sqlite3.connect(DB, timeout=10)
+            src = OWN.connect()
             dst = sqlite3.connect(copy)
             src.backup(dst)
             src.close()
@@ -4499,7 +4502,7 @@ with app.app_context():
             lina = _people.get("linkana") or member(b, "linkana", "Lina Ink")
             benl = _people.get("linkben") or member(b, "linkben", "Ben Looker")
             adal = _people.get("linkada") or member(b, "linkada", "Ada Admin")
-            db("update social_people set is_admin = 1 where handle_key = 'linkada'", write=True)
+            db("update social_people set is_admin = true where handle_key = 'linkada'", write=True)
 
             def kept():
                 got = db("select link from social_people where handle_key = 'linkana'")

@@ -165,6 +165,34 @@ constant and had been green since v206.
 
 A green check is not evidence until it has been shown to go red.
 
+**A suite that boots a server of its own asks `harness/owndb.py` for its
+database** (Dec 23): `OWN = owndb.fresh(path)`, `DATABASE_URL=OWN.url` for the
+server, `OWN.connect()` for the suite's own look inside. It gets a sqlite file
+where the job runs on sqlite and a fresh database of its own on the job's
+PostgreSQL where `DATABASE_URL` names one, dropped as the suite ends. Thirty-three
+suites, most of them the site's, named a sqlite file whatever the job's
+database was, so CI's postgresql lane ran them on sqlite a second time and
+never checked what signed-in people do on the engine blooby.app runs on. The
+suite's own statements are written once, in sqlite's words (`?` for a value;
+`datetime('now', '-2 days')`, `strftime`, `hex`), and read the same on both:
+its docstring says how, and what the app's own connections never see. What
+PostgreSQL refuses is a line to write so both take it: `true` and `false` for
+a true-or-false column, a value no longer than its column, `'single quotes'`.
+Rows about SQLite itself (its cascade switched off, a query's plan in
+SQLite's words) read a sqlite COPY of the database on either engine
+(`src.backup(dst)`, `OWN.as_sqlite(env, path)`).
+
+**The postgresql lane runs the suites a second database can tell apart.**
+`run_harness.sh` starts its shared server through `harness/sqlcount.py`, which
+adds a byte to a file for each statement SQLAlchemy sends, and prints each
+suite's count beside its seconds. A suite that puts nothing there and names no
+database for itself is the same run on sqlite and on PostgreSQL:
+`harness/shard.py` lists them (`SAME_ON_BOTH`, measured Dec 23: 119 of 243) and
+leaves them out of the postgresql lane (`shard.py postgresql I/N`). The sqlite
+lane runs everything and asks each run whether a listed suite still puts
+nothing there (`shard.py --same-check`); `verify_docs` holds the rest. A new
+suite is not listed, so it runs on both until its count says otherwise.
+
 **Wait for a state, not a number of seconds.** `harness/waits.py` has two:
 `until(page, js, name, window=ms)` waits for the app's own signal (a saved
 draft, music back after a reload) and then settles the rest of the old sleep;

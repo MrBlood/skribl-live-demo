@@ -2048,39 +2048,73 @@ check("...and it hands decide() every lane's result",
       all(f'"{j}": "${{{{ needs.{j}.result }}}}"' in _mwb for j in ("sqlite", "postgres", "mp4", "firefox"))
       and "harness/tools/mainwatch.py" in _mwb, "JOB_RESULTS must name all four needs")
 
-# MAIN'S CI SHARDS RUN EVERY SUITE, ONCE. Each battery job is a matrix of
-# shards, and each shard runs the names harness/shard.py prints for "I/N". A
-# picker that dropped a suite would stop CI testing it with every row green;
-# a matrix that grew without the N in its run line would hand a shard nothing,
-# and run_harness.sh given nothing runs everything, into the shard's timeout.
+# MAIN'S CI SHARDS RUN EVERY SUITE, ONCE, AND TWICE WHERE A SECOND RUN CAN
+# TELL SOMETHING. Each battery job is a matrix of shards, and each shard runs
+# the names harness/shard.py prints for its lane and "I/N". A picker that
+# dropped a suite would stop CI testing it with every row green; a matrix that
+# grew without the N in its run line would hand a shard nothing, and
+# run_harness.sh given nothing runs everything, into the shard's timeout.
+# SINCE DEC 23 THE TWO LANES DIFFER: sqlite runs every suite; postgresql runs
+# every suite but those that are the same run on both databases
+# (shard.SAME_ON_BOTH: nothing put to the shared server's database, measured
+# by run_harness.sh's own count, and no database named for itself), and the
+# sqlite lane asks every run whether a listed suite still puts nothing there.
 # Read as the workflow's structure and the picker's own output, not as words.
-print("\nCI SHARDS — main's battery jobs run every suite, once")
+print("\nCI SHARDS — sqlite runs every suite once; postgresql every suite that can tell a database")
 sys.path.insert(0, str(ROOT / "harness"))
 import shard as _shard
-_sizes = []
-for _job in ("sqlite", "postgres"):
+_sizes = {}
+for _job, _lane, _ask in (("sqlite", "sqlite", r"shard\.py \$\{\{ matrix\.shard \}\}/(\d+)"),
+                          ("postgres", "postgresql", r"shard\.py postgresql \$\{\{ matrix\.shard \}\}/(\d+)")):
     _jb = re.search(r"^  %s:\n((?:    .*\n|\s*\n)+)" % _job, _wft, re.M)
     _jb = _jb.group(1) if _jb else ""
     _mx = re.search(r"^        shard:\s*\[([\d,\s]+)\]\s*$", _jb, re.M)
     _ids = [int(x) for x in _mx.group(1).split(",") if x.strip()] if _mx else []
-    _runs = re.findall(r"shard\.py \$\{\{ matrix\.shard \}\}/(\d+)", _jb)
+    _runs = re.findall(_ask, _jb)
     check(f"the {_job} job is a matrix of shards 1..N",
           bool(_ids) and _ids == list(range(1, len(_ids) + 1)), f"shard: {_ids}")
-    check(f"...and its run line asks shard.py for I/N with N the matrix's size",
+    check(f"...and its run line asks shard.py for its own lane's I/N with N the matrix's size",
           bool(_ids) and _runs == [str(len(_ids))], f"a matrix of {len(_ids)}; run lines say {_runs}")
-    _sizes.append(len(_ids))
-_n = _sizes[0] if _sizes and len(set(_sizes)) == 1 else 0
-check("both battery jobs have the same shards", _n > 0, f"sizes {_sizes}")
+    _names = re.findall(r"^    name: harness \(%s \$\{\{ matrix\.shard \}\}/(\d+)\)$" % _lane, _jb, re.M)
+    check(f"...and its name says the same N", bool(_ids) and _names == [str(len(_ids))], f"named {_names}")
+    _sizes[_lane] = len(_ids)
+_n, _m = _sizes.get("sqlite", 0), _sizes.get("postgresql", 0)
+_disk = sorted(p.name for p in (ROOT / "harness").glob("verify_*.py"))
 _parts = _shard.shards(_n) if _n else []
 _got = [s for p in _parts for s in p]
-_disk = sorted(p.name for p in (ROOT / "harness").glob("verify_*.py"))
-check(f"the {_n} shards cover every suite on disk exactly once",
+check(f"sqlite's {_n} shards cover every suite on disk exactly once",
       bool(_parts) and sorted(_got) == _disk and len(_got) == len(set(_got)),
       f"{len(_got)} names ({len(set(_got))} distinct) for {len(_disk)} suites")
-check("...none of them is empty", bool(_parts) and all(_parts),
+_pparts = _shard.shards(_m, "postgresql") if _m else []
+_pgot = [s for p in _pparts for s in p]
+_pwant = [s for s in _disk if s not in _shard.SAME_ON_BOTH]
+check(f"postgresql's {_m} shards cover every suite that can tell a database exactly once, and no other",
+      bool(_pparts) and sorted(_pgot) == _pwant and len(_pgot) == len(set(_pgot)),
+      f"{len(_pgot)} names for {len(_pwant)} suites ({len(_shard.SAME_ON_BOTH)} are the same on both)")
+check("...no shard of either is empty", bool(_parts) and all(_parts) and bool(_pparts) and all(_pparts),
       "an empty shard runs every suite, into its timeout")
-check("...verify_postgres.py is in shard 1, where the postgres job's attestation steps run",
-      bool(_parts) and "verify_postgres.py" in _parts[0]
+check("...a suite listed as the same on both is on disk and names no database for itself (one of its own through"
+      " owndb, PostgreSQL by name, DATABASE_URL read from the environment)",
+      all(s in _disk and not _shard.names_a_database(_shard.suite_source(s)) for s in _shard.SAME_ON_BOTH),
+      str(sorted(s for s in _shard.SAME_ON_BOTH
+                 if s not in _disk or _shard.names_a_database(_shard.suite_source(s)))[:6]))
+check("...and a suite that runs another suite's file is what that file is: the posts' second half asks for a"
+      " database of its own as the first does, and is not listed",
+      _shard.names_a_database(_shard.suite_source("verify_socialposts2.py"))
+      and "verify_socialposts2.py" not in _shard.SAME_ON_BOTH
+      and not _shard.names_a_database((ROOT / "harness" / "verify_socialposts2.py").read_text()),
+      "read alone it names nothing: the list would have taken 153 rows of the site's posts off PostgreSQL")
+check("...and the sqlite lane asks each run whether a listed suite still puts nothing to the database"
+      " (shard.py --same-check, on the table run_harness.sh leaves)",
+      re.search(r"python3 harness/shard\.py --same-check ", re.search(r"^  sqlite:\n((?:    .*\n|\s*\n)+)", _wft, re.M).group(1)) is not None
+      and "skribl-suite-table.txt" in (ROOT / "harness" / "run_harness.sh").read_text(),
+      "without it the list goes stale with every row green")
+_bad_same = _shard.same_check_rows(["verify_x.py 10.0 0", "verify_listed.py 12.5 3", "verify_other.py 1.0 9"], {"verify_listed.py", "verify_x.py"}) \
+    if hasattr(_shard, "same_check_rows") else None
+check("...which names a listed suite that put something there, and no other (driven with a table of its own)",
+      _bad_same == [("verify_listed.py", 3)], str(_bad_same))
+check("...verify_postgres.py is in each lane's shard 1, where the postgres job's attestation steps run",
+      bool(_parts) and "verify_postgres.py" in _parts[0] and bool(_pparts) and "verify_postgres.py" in _pparts[0]
       and len(re.findall(r"if: (?:always\(\) && )?matrix\.shard == 1$", _wft, re.M)) >= 5,
       "the attestation reads shard 1's run record")
 check("...and every measured weight still names a suite",

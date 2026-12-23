@@ -100,6 +100,7 @@ import re
 import secrets
 import socket
 import sqlite3
+import owndb
 import subprocess
 import sys
 import tempfile
@@ -149,11 +150,12 @@ def free_port():
 # ---- the demo's own server, with what the site's people need -------------------
 TMP = tempfile.mkdtemp(prefix="composer-")
 DB = os.path.join(TMP, "site.db")
+OWN = owndb.fresh(DB)
 LOG = os.path.join(TMP, "server.log")
 PORT = free_port()
 BASE = f"http://localhost:{PORT}"
 FIRST = "first-" + secrets.token_urlsafe(18)
-ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY="verify-composer-" + secrets.token_hex(8),
+ENV = dict(os.environ, DATABASE_URL=OWN.url, SECRET_KEY="verify-composer-" + secrets.token_hex(8),
            SKRIBL_CSRF_PROTECT="1", SKRIBL_SOCIAL_FIRST_INVITE=FIRST, SKRIBL_STAND_IN="0",
            SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000")
 for k in ("SKRIBL_SOCIAL", "SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_DEMO_IDENTITY",
@@ -201,7 +203,7 @@ def address():
 
 
 def db(sql, args=()):
-    con = sqlite3.connect(DB, timeout=10)
+    con = OWN.connect()
     try:
         out = con.execute(sql, args).fetchall()
         con.commit()
@@ -1391,11 +1393,22 @@ with sync_playwright() as p:
             dee.api("POST", f"/b/{sid3}/like", {"liked": True})
             dee.api("POST", f"/b/{sid3}/comments", {"words": "Wait for it"})
             dee.api("POST", f"/b/{sid3}/bookmark", {"bookmarked": True})
-            db("create trigger composer_no_move before update on social_likes begin select raise(abort, 'no move'); end")
+            # A trigger that refuses the move, in the words of the engine this runs on (harness/owndb.py).
+            if OWN.engine == "postgresql":
+                db("create function composer_no_move() returns trigger language plpgsql as"
+                   " $$ begin raise exception 'no move'; end $$")
+                db("create trigger composer_no_move before update on social_likes for each row"
+                   " execute function composer_no_move()")
+            else:
+                db("create trigger composer_no_move before update on social_likes begin select raise(abort, 'no move'); end")
             try:
                 st3, j3 = cy.api("POST", "/posts", {"words": "Half?", "skribl": sid3})
             finally:
-                db("drop trigger composer_no_move")
+                if OWN.engine == "postgresql":
+                    db("drop trigger composer_no_move on social_likes")
+                    db("drop function composer_no_move()")
+                else:
+                    db("drop trigger composer_no_move")
             stayed = db("select (select count(*) from social_posts where skribl_id = ?), (select count(*) from social_likes where drawing_id = ?),"
                         " (select count(*) from social_comments where drawing_id = ?), (select count(*) from social_bookmarks where drawing_id = ?)",
                         (sid3, sid3, sid3, sid3))[0]
