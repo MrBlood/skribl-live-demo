@@ -73381,6 +73381,12 @@ taken 6,903 on their sqlite files; none is past 74% of its budget. THE TWO REDS,
   painted nothing for 390 ms, looking again", then green; the glide truly cut (its width set at once),
   red at the first look, `Share {'frames': 1, 'step': 11.73, 'way': 11.73}`, and no second look.
 
+THE RUN AFTER BOTH (51283167370, at a9410721, read at 1:45 AM): GREEN, every job. Sixteen sqlite shards
+in 26 to 31 minutes, ten postgresql shards in 30 to 34, the whole run 34 min 14 s. The postgresql lane
+ran 124 suites; the sqlite lane all 243, `verify_postgres` skipping there as it is meant to. The two
+that were red: `verify_socialreposts` 116 of 116 and `verify_sociallikes` 114 of 114, on both engines.
+Each sqlite shard asked its listed suites, and none had put a statement to the database.
+
 LEARNED:
 - A SECOND RUN THAT CANNOT TELL IS NOT A SECOND CHECK. "Both databases" was true of the job's name.
 - SQLITE FORGIVES WHAT POSTGRESQL DOES NOT: a number for a true-or-false, a value longer than its
