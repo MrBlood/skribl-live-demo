@@ -104,7 +104,7 @@ with sync_playwright() as p:
               return !!r.supported; } catch (e) { return false; } }""")
     print(f"  (this browser {'HAS' if h264 else 'lacks'} avc1)")
 
-    picked = flip.evaluate("async () => await pickAvcCodec(640, 460)")
+    picked = flip.evaluate("async () => await window.SkriblMp4.pickAvcCodec(640, 460)")
     # The invariant the old environment assertion was reaching for, stated so
     # that it holds on any runner: the code's answer tracks the browser's
     # capability. Offering MP4 where it cannot be encoded, or declining where
@@ -127,8 +127,8 @@ with sync_playwright() as p:
               f"pickAvcCodec chose {picked!r}, which isConfigSupported rejects")
     else:
         check("pickAvcCodec returns falsy, not a bogus codec", not picked, repr(picked))
-        gated = flip.evaluate("async () => await exportViaWebCodecsMp4()")
-        check("Flip's MP4 path returns false rather than throwing", gated is False, repr(gated))
+        gated = flip.evaluate("async () => await window.SkriblMp4.prepare(640, 460)")
+        check("the MP4 path answers with nothing rather than throwing, and the video's page goes to the recorder", gated is None, repr(gated))
     check("no page errors from the capability probe", not flip_errors,
           "; ".join(flip_errors[:2]))
 

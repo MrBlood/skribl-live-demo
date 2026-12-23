@@ -72790,9 +72790,7 @@ any moment, forwards or back.
 LIGHTER, NOT HEAVIER. None of it is there until Video is tapped, and the Pad's own exporter, which every
 first open had carried, went with it: a first open of the Pad is 1.8 KB less, and one file fewer.
 
-FOUND ON THE WAY: a watercolor put straight at its end skipped the painting of it (each frame of a file
-comes after the last, so no file ever had); a drag on the picture with nowhere to go was taken for a
-tap.
+FOUND ON THE WAY: a drag on the picture with nowhere to go was taken for a tap.
 
 WEIGHED: Flip has its own frames and its own Size and Pages, and its Video still makes its file at once;
 the page takes an editor's film as a hook, and Flip's is next. A post is untouched: it plays live.
@@ -72802,3 +72800,59 @@ THE CHECK, verify_videopage: the page and what it asks for; the four frames to a
 Size, a drag, two fingers, the keys; its song and the bar; the name; the file against the page, frame by
 frame, on a phone and a desk; every kind of ink against the picture Skribl saves; stopped, by the cross
 and by Back. Not tested here: a real iPhone, Safari, how long a phone takes, and how big its file is.
+
+## The video, Flip's: the same page, its pages turning in the frame (Dec 22, the evening)
+
+PROMISED IN THE MOCK ("FLIP: the same page, its pages turning in the frame; one module") and in the
+owner's "all yes" to it. Flip's Video opens "Your video" as the Pad's does, with everything on it: the
+four shapes, Size, its name, its song, Make the video.
+
+ONE MODULE, AND EACH EDITOR'S OWN DRAWING. What both have alike moved out of the Pad's file into
+lib/videopage.js: the frame and its paper, the photo's bounds, the credit's end, the name, the song as
+the page plays it, and the file itself (the MP4, or the recorder's). An editor brings one thing, its
+drawing at a moment: editor_video.js the Pad's replay, flip_video.js Flip's pages. Flip's two exporters
+of its own are gone from flip.js, so its first open is lighter too.
+
+WHAT IS FLIP'S IN IT:
+- EACH PAGE FOR ITS OWN TIME, in its own order, as many times round as Loops says, or as long as its
+  song: what Flip's exporter always counted (exportUnits, exTurns), Pages with it.
+- A PAGE THAT DRAWS ITSELF IS DRAWN TO THE MOMENT, not to the beat. At six pages a second its line had
+  grown in six steps a second; it grows in thirty now, as it does on screen.
+- DRAWN AGAIN AT 1080. A page is painted through layers of the video's own dots (flip.js `_film`), the
+  see-through line's and the page under it too: they were the screen's, and stretched to this they were
+  soft. Each page is painted once and kept while there is room (64 MB of layers), so a whole song's many
+  rounds are not painted many times.
+- SIZE IS THE GIF'S NOW, and its line says so ("816 × 612 for a GIF · a video is always 1080"). Size,
+  Pages and Loops stayed where they were, on the sheet before. Cal's view: Loops belongs on the video's
+  own page, where its length is seen; a change of place is the owner's to say.
+
+READ ONCE MORE, COLD, asking of each thing "and a moment later?"; six things no suite had asked, all
+mended for both editors:
+- PUT AWAY WHILE ONE IS MADE, AND COME BACK TO: the page forgot it was making one, and a second could
+  be started beside it. It shows the one still being made.
+- A PAGE TAKEN OUT WHILE FLIP'S IS MADE: the film read Flip's own list as it went. It holds its own.
+- "NOTHING WAS SAVED, TRY AGAIN" SAID BEHIND THE SHEET, where nobody would see it. The page says it, in
+  the line under the button.
+- AN ARROW KEY ON THE PICTURE moved the drawing in its frame, and on Flip turned Flip's own page behind
+  the sheet with it. The key is the picture's.
+- SAVED, THE SHEET GOES BY ITSELF, and it went from under a person already on to another shape. It stays
+  while it is being used (found by a suite that was quicker than the sheet, on a busy box).
+- THE SCREEN. A phone left alone turns it off in half a minute, and a page asleep makes nothing; a whole
+  song's video takes longer. The screen is kept on while one is made (the Screen Wake Lock), and only then.
+
+THE SONG-GONE FIX, FINISHED (#1475's BUG C). Broken on purpose, its check caught one of three: the
+other two songs were already decoded, so a late length had nothing left to set, and on the Pad the bin
+had asked its question and taken nothing. The check takes the song away for real, before its decode, and
+sees all three; and an opened drawing's song asks whether it is still THE song, not only whether there
+is one.
+
+THE CHECKS: verify_videopage's `flip` (the page; each page's time and order, twice round, on a phone and
+a desk; the file against the page; a whole song; five kinds of page against the page Flip paints; its
+keys are the picture's, never Flip's own) and `crisp` (an edge in the file is one dot, on both editors,
+from a screen with one dot to a point). Ten other suites that make a Flip's video make it from the page.
+BROKEN ON PURPOSE, twenty ways: holds left out; a page drawn to the beat; once round; the file made another
+way; the keys let through; the page under, the paper's grain or a kept page wrong; each layer stretched, both
+editors'; the song never stopped; a second video started; the failure said behind the sheet; the screen let
+sleep, or never let; the sheet gone from under a hand. All red in the row that names them, and the song-gone
+fix's four with them. Two were not caught because nothing there can break: play() hushes a song the page has
+always hushed already, and Space is a button's own in both editors.

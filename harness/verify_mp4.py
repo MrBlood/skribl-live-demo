@@ -81,7 +81,7 @@ with sync_playwright() as p:
     # run at all until the exec bit was fixed. Its first real execution failed
     # here, 11/12, on a browser that does support H.264.
     picked = page.evaluate(
-        "async () => (typeof pickAvcCodec === 'function') ? await pickAvcCodec(320, 240) : null")
+        "async () => window.SkriblMp4 ? await window.SkriblMp4.pickAvcCodec(320, 240) : null")
     check("the page picks a codec rather than declining", bool(picked),
           f"pickAvcCodec(320, 240) -> {picked!r} on a browser that DOES support "
           f"H.264 (isConfigSupported reported {usable})")
@@ -261,7 +261,7 @@ with sync_playwright() as p:
                 _draw(pg, "#pad", 90 + i * 15, 100)
             pg.evaluate("() => openExportSheet()")
         pg.wait_for_timeout(1200)
-        pg.evaluate("() => { " + browsing.MAKE_VIDEO + "; }" if editor == "Pad" else "() => document.getElementById('exportVideo').click()")
+        pg.evaluate("() => { " + browsing.MAKE_VIDEO + "; }")
         try:
             pg.wait_for_function("() => window.__exports.length > 0", timeout=90000)
             got = pg.evaluate(INSPECT)

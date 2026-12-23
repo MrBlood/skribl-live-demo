@@ -3369,8 +3369,8 @@ function loadSkribl(data, said) {
       audioEl._objectUrl = url;
       audioEl._draftData = data.music.data;
       audioEl._fileName = data.music.name || 'Music from draft';
-      audioEl.addEventListener('loadedmetadata', () => {
-        if (loadSeq !== skriblLoadSeq || !audioEl) return;   // this element belongs to an older load, or was taken away
+      audioEl.addEventListener('loadedmetadata', (e) => {
+        if (e.target !== audioEl) return;   // an older load's (each one lets the last one's go first), taken away, or another chosen since
         // UI/element refresh only. The authoritative loop state was installed
         // synchronously above and is finalised on decode (BUG A) — do not move
         // trim assignment back in here.

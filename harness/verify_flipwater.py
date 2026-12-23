@@ -594,26 +594,34 @@ with sync_playwright() as pw:
                 break
             pg.wait_for_timeout(100)
         tgif = pg.evaluate("() => window.__gif")
-        pg.evaluate("() => exportViaWebCodecsMp4()")
-        for _ in range(100):
-            pg.wait_for_timeout(100)
-            if pg.evaluate("() => !exporting && window.__mp4.length > 0"):
-                break
-        fmp4 = pg.evaluate("() => window.__mp4")
-        pg.evaluate("() => exportWebM()")
-        for _ in range(100):
-            pg.wait_for_timeout(100)
-            if pg.evaluate("() => window.__webm.length > 0"):
-                break
-        fwebm = pg.evaluate("() => window.__webm")
+        # Its video: 1080 the short way, a page that draws itself drawn to the moment (flip_video.js), so each
+        # frame is held to its page's paint at that size.
+        wh = pg.evaluate("async () => { await skriblLoadVendor('videopage'); return SkriblVideo.sizeOf('drawn', CW, CH); }")
+        at = pg.evaluate("""(wh) => frames.map(f => { const c = document.createElement('canvas'); c.width = wh[0]; c.height = wh[1]; const x = c.getContext('2d');
+          x.setTransform(wh[0] / CW, 0, 0, wh[1] / CH, 0, 0); drawFrameTo(x, f); return window.__cvBlue(c); })""", wh)
+        made = {}
+        for what in ("mp4", "webm"):
+            if what == "webm":
+                pg.evaluate("() => { window.SkriblMp4.prepare = async () => null; }")
+            pg.wait_for_timeout(1300)   # the sheet goes once a file is saved
+            pg.evaluate("() => { " + browsing.MAKE_VIDEO + "; }")
+            for _ in range(300):
+                pg.wait_for_timeout(100)
+                if pg.evaluate("(w) => window['__' + w].length > 0 && !document.getElementById('exportVideo').disabled", what):
+                    break
+            made[what] = pg.evaluate("(w) => window['__' + w]", what)
         check("Flip's GIF, on its colour and see-through: every frame carries its page's paint",
               len(fgif) >= 5 and min(fgif) > 1000 and len(tgif) == len(fgif) and min(tgif) > 1000, f"{fgif} {tgif}")
         check("...and the page that draws itself ends the GIF whole and dried, as the page rests (worked out exactly, whatever it takes)",
               fgif and fgif[-1] == pages[2]["whole"], f"{fgif[-1:]} whole {pages[2]['whole']}")
-        half = len(fmp4) // 2
-        check("Flip's MP4 and WebM: every frame carries its page's paint, the second loop the first frame for frame, and the WebM ends on the page that draws itself whole",
-              fmp4 and min(fmp4) > 1000 and fmp4[:half] == fmp4[half:2 * half] and fwebm and min(fwebm) > 1000 and fwebm[-1] == pages[2]["whole"],
-              f"{len(fmp4)} {fmp4[:4]}; {fwebm}")
+        near = lambda a, b: abs(a - b) <= 0.02 * b
+
+        def right(v):   # five frames to a beat (6 a second in 30): two still pages, then the one that draws itself; twice round
+            half = len(v) // 2; one = v[:half]; grow = one[10:]
+            return (half > 20 and one == v[half:2 * half] and all(near(n, at[0]) for n in one[:5]) and all(near(n, at[1]) for n in one[5:10])
+                    and grow[0] < 0.2 * at[2] and all(b >= a - 0.02 * at[2] for a, b in zip(grow, grow[1:])) and len(set(grow)) > 12 and near(grow[-1], at[2]))
+        check("Flip's MP4 and WebM: each still page has its paint in every frame, the page that draws itself grows its paint frame by frame to the whole, and the second loop is the first, frame for frame",
+              all(right(v) for v in made.values()), f"{wh} {at}; {json.dumps({k: [len(v), v[:2], v[5:7], v[10:len(v) // 2:6], v[-1:]] for k, v in made.items()})}")
         ctx.close()
 
     # -------------------------------------------------------------------- lens

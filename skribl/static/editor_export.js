@@ -495,13 +495,9 @@
   let videoPage = null;
   const forVideo = {
     sheet: sheet, recolor: exportRecolor, layInk: layInk, nib: exportNib, fileEnds: fileEnds, fileWater: fileWater, photo: drawPhotoFitted,
-    wantsMusic: wantsMusic, loop: exportLoop, handOver: handOver, close: closeExport, aborted: () => _exportAbort,
-    // The sheet's own progress, in the page's foot while a video is made there.
-    begin: () => { _exportAbort = false; videoBtn.disabled = pngBtn.disabled = true; document.getElementById('videoAct').appendChild(progress); progress.hidden = false; progressFill.style.width = '0%'; progressLabel.textContent = 'Preparing\u2026'; },
-    progress: (part, label) => { progressFill.style.width = Math.min(100, part * 100) + '%'; if (label) progressLabel.textContent = label; },
-    cancel: () => { _exportAbort = true; },
-    idle: () => { progress.hidden = true; }, end: () => { videoBtn.disabled = pngBtn.disabled = false; progress.hidden = true; sheet.appendChild(progress); },
-    back: () => { videoBtn.focus({ preventScroll: true }); }
+    wantsMusic: wantsMusic, loop: exportLoop, loopNow: _loopNow, ctx: () => audioCtx, unlock: unlockWebAudio, handOver: handOver, close: closeExport,
+    say: (what) => showToast(what, null),
+    bar: () => (wantsMusic() && musicTempo && musicTempo.bpm > 0 ? 60 / musicTempo.bpm * (musicTempo.bar || 4) : 0)
   };
   videoBtn.addEventListener('click', async () => {
     if (!strokes.length) return;
@@ -519,8 +515,6 @@
     } finally { videoBtn.removeAttribute('aria-busy'); }
     if (!overlay.classList.contains('open')) return;   // put away while it came
     await videoPage.open();
-    const back = document.getElementById('videoBack');
-    if (back && videoPage.isOpen()) back.focus({ preventScroll: true });
   });
 
   function downloadBlob(blob, filename) {

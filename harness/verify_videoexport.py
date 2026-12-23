@@ -2,13 +2,14 @@
 to WebM): it carries the music, it holds each page for its own time, and an
 empty recording is never called a success.
 
-The v321 outside audit (SK-AUD-001/002/003) ran Flip's exportWebM() in an
+The v321 outside audit (SK-AUD-001/002/003) ran Flip's own recorder in an
 isolated Chromium and found: one video stream and no audio under a sheet that
 says "Your animation, with music"; three pages decoded as four (red, red,
 green, blue), because the first page was painted before recording started and
 again on the first tick; and, with a recorder that produced nothing, a 0-byte
 download and "Animation exported". The Pad mixed its music in but shared the
-blind finish. Both now record through lib/videorecord.js.
+blind finish. Both now record through lib/videorecord.js, and since Dec 22 both
+make it from the page it is seen on first (lib/videopage.js): Video, then Make.
 
 WHAT IS ASKED, AND HOW IT IS READ
   * Tracks are read from the downloaded file itself: a small EBML walk over the
@@ -209,12 +210,20 @@ def flip_page(b):
     return ctx, pg, errs
 
 
+MAKE = "() => { " + browsing.MAKE_VIDEO + "; }"     # seen first, then made, on both editors
+# What a stalled one leaves up: the format buttons off, the progress in the page's foot.
+FREE = """() => { ['exportVideo', 'exportPng'].forEach((id) => { document.getElementById(id).disabled = false; });
+    document.getElementById('exportProgress').hidden = true; }"""
+
+
 def flip_export(pg, timeout=20000):
     with pg.expect_download(timeout=timeout) as dl:
-        pg.evaluate("() => exportWebM()")
+        pg.evaluate(MAKE)
     data = open(dl.value.path(), "rb").read()
     pg.wait_for_timeout(200)
-    return data, pg.evaluate("() => document.getElementById('flipChip').textContent")
+    said = pg.evaluate("() => document.getElementById('flipChip').textContent")
+    pg.wait_for_timeout(1200)                    # the sheet goes once the file is saved
+    return data, said
 
 
 def no_download(pg, trigger, wait=1500):
@@ -231,22 +240,23 @@ with sync_playwright() as p:
     print("\nFLIP -- the WebM carries its frames and its music")
     ctx, pg, errs = flip_page(b)
     pg.evaluate(PAGES, {"n": 3, "fps": 4, "colors": ["#ff2020", "#20c020", "#2040ff"]})
+    pg.evaluate(NO_MP4)                          # the recorder's route, asked for by name
     plain, plain_chip = flip_export(pg)
     pinfo = webm(plain)
     check("a WebM with no music on has one video track and no audio",
           kinds(pinfo) == ["video"], f"{pinfo['tracks']}")
     check("three pages at one beat each are three frames: the first page is not doubled",
           video_frames(pinfo) == 3, f"{video_frames(pinfo)} video frames, blocks {pinfo['blocks']}")
-    check("...and the chip says it was exported", plain_chip == "Animation exported", plain_chip)
+    check("...and the chip says it was exported", plain_chip == "Video exported", plain_chip)
 
     pg.evaluate(GECKO)
     try:
         gk, gk_chip = flip_export(pg, timeout=15000)
         gk_said = f"{video_frames(webm(gk))} video frames, chip '{gk_chip}'"
-        gk_ok = video_frames(webm(gk)) == 3 and gk_chip == "Animation exported"
+        gk_ok = video_frames(webm(gk)) == 3 and gk_chip == "Video exported"
     except Exception as e:
         gk_said, gk_ok = f"no video in 15 s ({type(e).__name__})", False
-        pg.evaluate("() => { exporting = false; exportHide(); }")
+        pg.evaluate(FREE)
     asked = pg.evaluate("() => window.__asked")
     pg.evaluate(REAL)
     check("with Gecko's recorder (it waits for any audio track a type names), Flip with no music asks for "
@@ -259,7 +269,7 @@ with sync_playwright() as p:
         gs_n = video_frames(webm(gs))
     except Exception as e:
         gs_n = f"no video ({type(e).__name__})"
-        pg.evaluate("() => { exporting = false; exportHide(); }")
+        pg.evaluate(FREE)
     pushed = pg.evaluate("() => window.__pushed")
     pg.evaluate("() => window.__undoGecko()")
     check("with Gecko's requestFrame (on the stream, not the track), Flip pushes each of its three pages: "
@@ -276,7 +286,7 @@ with sync_playwright() as p:
     check("...the audio track carries sound, block after block, and the video still has its three frames",
           sum(c for n, c in minfo["blocks"].items() if minfo["tracks"].get(n) == 2) >= 5 and video_frames(minfo) == 3,
           str(minfo["blocks"]))
-    check("...and the chip says simply that it was exported", withm_chip == "Animation exported", withm_chip)
+    check("...and the chip says simply that it was exported", withm_chip == "Video exported", withm_chip)
 
     # THE ROUTE THE AUDIT'S FINDING TAKES IN REAL LIFE (the owner's note on
     # SK-AUD-001): music on is what sends Flip to the WebM, because the MP4
@@ -286,7 +296,7 @@ with sync_playwright() as p:
     # decline happens at that exact line and nowhere earlier.
     pg.evaluate(NO_AAC)
     with pg.expect_download(timeout=20000) as dl:
-        pg.evaluate("() => exportVideo()")
+        pg.evaluate(MAKE)
     route = webm(open(dl.value.path(), "rb").read())
     asked = pg.evaluate("() => window.__aacAsked")
     check("music on and no AAC: the Video button's own route asks about AAC, declines the MP4, "
@@ -294,7 +304,8 @@ with sync_playwright() as p:
           asked and kinds(route) == ["audio", "video"] and dl.value.suggested_filename.endswith(".webm"),
           f"AAC asked {asked}, tracks {route['tracks']}, file {dl.value.suggested_filename}")
     pg.evaluate(REAL_MP4)
-    pg.wait_for_timeout(600)
+    pg.wait_for_timeout(1300)
+    pg.evaluate(NO_MP4)
 
     print("\nFLIP -- an empty or broken recording is not a success")
     hdr = webm(HEADER_ONLY)
@@ -304,36 +315,38 @@ with sync_playwright() as p:
     for mode, why in (("empty", "records nothing"), ("error", "raises an error"), ("garbage", "returns bytes that are not a video"),
                       ("headeronly", "returns a WebM header with no frame behind it")):
         pg.evaluate(FAKE, mode)
-        got = no_download(pg, "() => exportWebM()")
+        got = no_download(pg, MAKE, wait=3500)
         msg = pg.evaluate("() => document.getElementById('flipChip').textContent")
         pg.evaluate(REAL)
         check(f"Flip: a recorder that {why} downloads nothing and says the video came out empty",
-              not got and msg.startswith("The video came out empty") and not pg.evaluate("() => exporting"),
+              not got and msg.startswith("The video came out empty") and not pg.evaluate("() => document.getElementById('exportVideo').disabled"),
               f"{len(got)} download(s), chip '{msg}'")
     # THE STOP IS WAITED FOR, NOT TRUSTED (lib/videorecord.js, after v326).
     pg.evaluate(FAKE, "stall")
     t0 = time.monotonic()
-    pg.evaluate("() => exportWebM()")
+    pg.evaluate("() => { document.getElementById('flipChip').textContent = ''; }")
+    pg.evaluate(MAKE)
     try:
-        pg.wait_for_function("() => !exporting", timeout=25000)
+        pg.wait_for_function("() => document.getElementById('flipChip').textContent.startsWith('The video came out empty')"
+                             " && !document.getElementById('exportVideo').disabled", timeout=25000)
         waited = round(time.monotonic() - t0, 1)
     except Exception:
         waited = None
-        pg.evaluate("() => { exporting = false; exportHide(); }")
+        pg.evaluate(FREE)
     msg = pg.evaluate("() => document.getElementById('flipChip').textContent")
     check("Flip: a recorder that never answers its stop is given up on at the limit (15 s), and says so",
           waited is not None and 14 <= waited <= 20 and msg.startswith("The video came out empty"),
           f"gave up after {waited} s, chip '{msg}'")
-    pg.evaluate("() => exportWebM()")
-    pg.wait_for_timeout(1800)                    # every frame in, the stop asked for
+    pg.evaluate(MAKE)
+    pg.wait_for_timeout(2500)                    # every frame in, the stop asked for
     t0 = time.monotonic()
-    pg.click("#flipExportCancel")
+    pg.click("#exportCancel")
     try:
-        pg.wait_for_function("() => !exporting", timeout=5000)
+        pg.wait_for_function("() => !document.getElementById('exportVideo').disabled", timeout=5000)
         took = round(time.monotonic() - t0, 2)
     except Exception:
         took = None
-        pg.evaluate("() => { exporting = false; exportHide(); }")
+        pg.evaluate(FREE)
     msg = pg.evaluate("() => document.getElementById('flipChip').textContent")
     pg.evaluate(REAL)
     check("Flip: Cancel works while that stop is waited for", took is not None and took < 1.5 and msg == "Export cancelled",
@@ -359,7 +372,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(300)
 
     def pad_export_trigger():
-        return "() => { " + browsing.MAKE_VIDEO + "; }"
+        return MAKE
 
     pg.evaluate(NO_MP4)
     with pg.expect_download(timeout=30000) as dl:
@@ -376,8 +389,7 @@ with sync_playwright() as p:
         gk_said, gk_ok = f"{gk['tracks']} {gk['blocks']}", kinds(gk) == ["video"] and video_frames(gk) > 3
     except Exception as e:
         gk_said, gk_ok = f"no video in 15 s ({type(e).__name__})", False
-        pg.evaluate("""() => { ['exportVideo', 'exportPng'].forEach((id) => { document.getElementById(id).disabled = false; });
-            document.getElementById('exportProgress').hidden = true; }""")
+        pg.evaluate(FREE)
     asked = pg.evaluate("() => window.__asked")
     pg.evaluate(REAL)
     check("the Pad, with Gecko's recorder and no music: it asks for a type with no audio codec, and its frames come out",
@@ -410,8 +422,6 @@ with sync_playwright() as p:
               f"{len(got)} download(s), toast '{msg}', button disabled {btn}")
         pg.evaluate("() => { const o = document.getElementById('exportOverlay'); if (o && !o.hidden) document.getElementById('exportCancel').click(); }")
         pg.wait_for_timeout(600)
-    pad_back = """() => { ['exportVideo', 'exportPng'].forEach((id) => { document.getElementById(id).disabled = false; });
-        document.getElementById('exportProgress').hidden = true; }"""
     pg.evaluate(FAKE, "stall")
     pg.evaluate("() => { document.getElementById('toast').textContent = ''; }")
     t0 = time.monotonic()
@@ -422,7 +432,7 @@ with sync_playwright() as p:
         waited = round(time.monotonic() - t0, 1)
     except Exception:
         waited = None
-        pg.evaluate(pad_back)
+        pg.evaluate(FREE)
     check("the Pad: a recorder that never answers its stop is given up on at the limit (15 s), says so, "
           "and gives the button back", waited is not None and 14 <= waited <= 20, f"gave up after {waited} s")
     pg.evaluate(pad_export_trigger())
@@ -435,7 +445,7 @@ with sync_playwright() as p:
         took = round(time.monotonic() - t0, 2)
     except Exception:
         took = None
-        pg.evaluate(pad_back)
+        pg.evaluate(FREE)
     pg.evaluate(REAL)
     check("the Pad: Cancel works while that stop is waited for, and gives the button back",
           took is not None and took < 1.5, f"closed after {took} s")

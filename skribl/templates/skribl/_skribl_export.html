@@ -162,13 +162,14 @@
         <span class="export-optnote" id="exportLoopsNote"></span>
       </div>
     </div>
-{% else %}
+{% endif %}
     {# YOUR VIDEO (the owner's "all yes", Dec 22, to the video's mock and its
        four picks): one page deeper than the formats, where Video was a tap that
        started making it. The video itself, playing with its song, in the shape
        it will have; its shape, its drawing's size, its name; then Make the
-       video. The page is lib/videopage.js's and what it shows and makes is
-       editor_video.js's film, both loaded when Video is first tapped. #}
+       video. The page is lib/videopage.js's, for both editors, and what it
+       shows and makes is the editor's own film (editor_video.js, the Pad's;
+       flip_video.js, Flip's), all loaded when Video is first tapped. #}
     <div class="vid" id="videoPage" hidden>
       <div class="menu-page-head"><button type="button" class="menu-back" id="videoBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><h2 class="menu-page-title">Your video</h2></div>
       <div class="vid-stage" id="videoStage"><canvas id="videoCanvas" role="button" tabindex="0" aria-label="Play your video" width="2" height="2"></canvas><span class="vid-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg></span></div>
@@ -185,9 +186,8 @@
       </div>
       {# (While it is made, the sheet's own progress stands here in their place.) #}
       <div class="vid-act" id="videoAct"><button type="button" class="post-submit" id="videoMake">Make the video</button>
-      <p class="export-end-note vid-foot" id="videoFoot"></p></div>
+      <p class="export-end-note vid-foot" id="videoFoot" role="status"></p></div>
     </div>
-{% endif %}
     <div class="export-progress" id="exportProgress" hidden>
       <div class="export-progress-bar"><div class="export-progress-fill" id="exportProgressFill"></div></div>
       <span class="export-progress-label" id="exportProgressLabel">Recording…</span>

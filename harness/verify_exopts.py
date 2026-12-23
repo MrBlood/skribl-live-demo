@@ -175,24 +175,30 @@ with sync_playwright() as p:
     dim = pg.evaluate("() => { const e = document.getElementById('exportDimNote');"
                       " return e ? e.textContent : ''; }")
     check("the output dimensions are reported separately, under Size",
-          "\u00d7" in dim, repr(dim))
+          "\u00d7" in dim and "GIF" in dim and "a video is always 1080" in dim, repr(dim))
     set_opts(pg, frm=0, to=total)
 
-    print("\nSHARED CONTRACT — one helper pair feeds all three encoders")
+    print("\nSHARED CONTRACT — one Size for a GIF, one range for a GIF and a video")
     dims = pg.evaluate("() => { exSize='small'; return exDims(); }")
     check("exDims is the single source of output size",
           max(dims["w"], dims["h"]) == 320
           and abs(dims["w"] / dims["h"] - NAT[0] / NAT[1]) < 0.01, str(dims))
     check("exRange is the single source of page bounds",
           pg.evaluate("() => { exFrom=2; exTo=4; return exRange().count; }") == 3)
-    # The WebM path is the one that can actually run here (no avc1 in this
-    # Chromium), so it is the one that can be shown to honour the options.
-    pg.evaluate("() => { exSize='small'; exFrom=1; exTo=frames.length; }")
+    # A video takes its pages and how many times round from here, never its size:
+    # seen first, then made (lib/videopage.js), 1080 the short way (the owner's
+    # "all yes", Dec 22). The recorder's route, the one every Chromium has.
+    set_opts(pg, frm=2, to=4)
+    secs = pg.evaluate("() => { exSize='small'; fps=4; exLoops=3; window.SkriblMp4.prepare = async () => null; return 3 * exLoopSeconds(); }")
     with pg.expect_download(timeout=90000) as dl:
-        pg.evaluate("() => { closeExportSheet(); exportWebM(); }")
+        pg.evaluate("() => { " + browsing.MAKE_VIDEO + "; }")
+    foot = pg.evaluate("() => document.getElementById('videoFoot').textContent")
     webm = open(dl.value.path(), "rb").read()
-    check("WebM still exports with options applied", len(webm) > 1000 and webm[:4] == b"\x1a\x45\xdf\xa3",
-          f"{len(webm)} bytes")
+    dims = [int(v) for v in foot.split(" \u00b7 ")[1].split(" \u00d7 ")]
+    mmss = f"{int(secs // 60)}:{int(secs % 60):02d}"
+    check("a video is those pages, as many times round, at 1080 the short way whatever Size says",
+          len(webm) > 1000 and webm[:4] == b"\x1a\x45\xdf\xa3" and min(dims) == 1080 and foot.startswith(mmss),
+          f"{len(webm)} bytes; {foot}; three times {secs / 3:.2f}s")
 
     print("\nSCOPE — none of this reaches the payload")
     payload = pg.evaluate("() => JSON.stringify(serializeFlip())")

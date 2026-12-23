@@ -496,6 +496,8 @@ function exDims(){
   return { w: Math.max(2, Math.round(CW * scale)),
            h: Math.max(2, Math.round(CH * scale)), scale: scale };
 }
+// (A video is 1080 the short way whatever Size says: lib/videopage.js sizeOf.)
+function exSizeLine(){ const d=exDims(); return d.w+' \u00d7 '+d.h+' for a GIF \u00b7 a video is always 1080'; }
 // A new drawing's ground from the first frame, the theme's, as the Pad's
 // (lib/canvasground.js; Dec 20). start() further down still gives it.
 let bgColor = window.SkriblCanvasGround ? SkriblCanvasGround.first : '#0d0f14', strokeOpacity = 1, smoothingAlpha = 1;   // Pad-parity draw settings
@@ -2041,10 +2043,11 @@ function paintStatic(c, strokeArr, overBudget){
       if (_mirrorLive()) { bx0 = 0; by0 = 0; bx1 = CW; by1 = CH; }
       const bw = bx1 - bx0, bh = by1 - by0;
       if (bw > 0 && bh > 0) {
-        tctx.clearRect(bx0, by0, bw, bh);
-        paintSeg(tctx, seg, true);                                  // solid on the temp layer
+        const t = _film ? _film.line : tctx, d = _film ? _film.k : RS;
+        t.clearRect(bx0, by0, bw, bh);
+        paintSeg(t, seg, true);                                     // solid on the temp layer
         c.globalAlpha = a;
-        c.drawImage(tmpCv, bx0 * RS, by0 * RS, bw * RS, bh * RS, bx0, by0, bw, bh);
+        c.drawImage(t.canvas, bx0 * d, by0 * d, bw * d, bh * d, bx0, by0, bw, bh);
         c.globalAlpha = 1;
       }
     }
@@ -2157,6 +2160,11 @@ function drawBackdrop(c){
   c.fillStyle = bgColor; c.fillRect(0,0,CW,CH);
   // The paper's grain on its colour, under the photo and the ink.
   if(bgGrain && window.SkriblGrain) window.SkriblGrain.draw(c, bgGrain, 'under', CW, CH, bgColor);
+  drawPhoto(c);
+  c.restore();
+}
+// The photo, in the drawing's own units (a video lays it by itself: flip_video.js).
+function drawPhoto(c){
   if (photoEnabled && bgImageObj && bgImageObj.complete && bgImageObj.naturalWidth){
     const r = photoRect(bgImageObj.naturalWidth, bgImageObj.naturalHeight);
     c.globalAlpha = photoOpacity;
@@ -2167,7 +2175,6 @@ function drawBackdrop(c){
     if (PB) PB.paint(c, bgImageObj, r, photoBlur, 1, CW, CH); else c.drawImage(bgImageObj, r.x, r.y, r.w, r.h);
     c.globalAlpha = 1;
   }
-  c.restore();
 }
 /* THROUGH THE FRAME LAYER AT THE TARGET'S OWN RESOLUTION. The pad and its
    caches are made at RS, which grows with the canvas; a file, a thumbnail and
@@ -2175,7 +2182,12 @@ function drawBackdrop(c){
    DPR, since painting them through the grown one would only spend pixels to
    throw them away (an export paints every page of the document this way). */
 let _frameBaseCv = null, _frameBaseCtx = null;
+/* A FILM'S OWN DOTS (flip_video.js): a page for a video is shown in more dots
+   than the pad has, so while one is painted its layers are that film's own: `k`
+   dots to a unit, the ink's layer and a see-through line's. */
+let _film = null;
 function frameLayerFor(c){
+  if(_film) return _film.ink;
   if(RS === DPR) return fctx;
   const k = (c && c.getTransform) ? Math.abs(c.getTransform().a) : RS;
   if(k > DPR + 1e-6) return fctx;
@@ -6841,6 +6853,14 @@ function drawFrameTo(c, f, prog){
     drawGrainOver(c);
   } finally { _flipFile--; }
 }
+/* A PAGE FOR A VIDEO: its ink alone, over the page kept under it where there is
+ * one, on `c`, bare, at `k` dots to a unit, through that film's own layers
+ * ([ink, line], contexts). */
+function paintFilmPage(c, f, under, prog, k, layers){
+  _flipFile++; _film = { k: k, ink: layers[0], line: layers[1] };
+  try{ c.clearRect(0,0,CW,CH); if(under) paintFrame(c, under.strokes); paintRevealed(c, f, prog); }
+  finally { _flipFile--; _film = null; }
+}
 /* The page's own ink, as much as `prog` has revealed, with the dot: the part
  * of drawFrameTo a transparent GIF uses without the backdrop. */
 function paintRevealed(c, f, prog){
@@ -7500,14 +7520,14 @@ document.addEventListener('DOMContentLoaded', () => {
 draftInput.addEventListener('change',e=>{ const file=e.target.files&&e.target.files[0]; e.target.value=''; if(file) loadDraftFile(file); });
 
 /* ---- export: PNG (current frame) + WebM (the loop) ---- */
-function download(blob, name){
+function download(blob, name, size){
   /* SAVE TO PHOTOS (the owner's "All yes", Dec 20; lib/savefile.js, the Pad's
      editor_export.js the same): on a phone or a tablet a picture, a GIF or a
      video waits in the Export sheet, up again, for Save to Photos; elsewhere
      a download, as before. The drawing's own file (.skribl) is not this. */
   if(window.SkriblSaveFile && /^(image|video)\//.test(blob.type||'')){
-    const dims=/^image\/png/.test(blob.type) ? [CW, CH] : null;
-    return window.SkriblSaveFile.deliver(blob, name, { dims, open:openExportSheet, done:closeExportSheet,
+    const dims=/^image\/png/.test(blob.type) ? [CW, CH] : size || null;
+    return window.SkriblSaveFile.deliver(blob, name, { dims, open:()=>{ if(!exportOverlay.classList.contains('open')) openExportSheet(); }, done:closeExportSheet,
         still:()=>{ try{ return document.getElementById('pad').toDataURL('image/jpeg', 0.8); }catch(e){ return null; } } });
   }
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
@@ -8042,24 +8062,6 @@ function exportPNG(){
   cv.toBlob(b=>{ if(b) download(b, window.SkriblName ? window.SkriblName.exportName('png', ' page '+(idx+1)) : 'skribl-page-'+(idx+1)+'.png'); }, 'image/png');
 }
 let exporting=false;
-/* THE WEBM FALLBACK (MediaRecorder), where WebCodecs cannot make an MP4. The
-   v321 outside audit found three faults here (SK-AUD-001/002/003), and the
-   recording itself is now lib/videorecord.js's recordVideo(), the one exporter
-   the Pad uses too; this says only how many frames, how to paint one, and
-   which loop plays under them:
-   * THE MUSIC. This recorded the canvas alone, under a sheet that says "with
-     music" -- and exportVideo() comes here exactly when the music is on and
-     the browser cannot encode AAC for the MP4 (exportViaWebCodecsMp4 declines
-     rather than ship a silent MP4), so turning the music on was what lost it.
-     The loop the MP4 and the post use now joins the stream, and if it cannot,
-     the chip says the video was made without it.
-   * ONE FRAME PER TICK. The first page was painted before recording started
-     and again on the first tick, so it played twice. Now each tick paints one
-     unit and pushes exactly one frame (manual capture), starting at unit 0
-     once the recorder is running; the stop waits one tick so the last page
-     keeps its full time.
-   * NO EMPTY SUCCESS. A recording with nothing in it, or a recorder error,
-     says so and saves nothing, instead of downloading a 0-byte file. */
 /* THE CREDIT AT THE END (I28: the owner's "Yes to all", Dec 18, to its mock's
    B; lib/exportcredit.js, the Pad's own): where the sheet's Ending says
    Credit, every file but a PNG ends with it. The last page holds 0.7 s, as
@@ -8071,45 +8073,6 @@ function creditFor(){
 }
 function creditPicture(from, w, h){
   const pic=document.createElement('canvas'); pic.width=w; pic.height=h; pic.getContext('2d').drawImage(from,0,0); return pic;
-}
-async function exportWebM(){
-  if(exporting) return;
-  if(frames.length<2){ chip('Add a page or two first'); return; }
-  const R=window.SkriblVideoRecord;
-  if(typeof MediaRecorder==='undefined' || !HTMLCanvasElement.prototype.captureStream || !R){ chip('Video export not supported here'); return; }
-  exporting=true; exportShow('Recording WebM…');
-  const ending=await creditFor();
-  const _d=exDims(), _r=exRange();
-  const cv=document.createElement('canvas'); cv.width=_d.w; cv.height=_d.h; const c=cv.getContext('2d');
-  // drawFrameTo paints in CW/CH coordinates, so scale the context once rather
-  // than touching every draw call.
-  c.setTransform(_d.w/CW, 0, 0, _d.h/CH, 0, 0);
-  // The same loop the MP4 path tiles under the clip, when music is on.
-  const wantMusic = !!musicData && musicEnabled && !!currentAudioBuffer;
-  let loopBuf=null; if(wantMusic){ try{ loopBuf=buildLoopAudioBuffer(); }catch(_){ loopBuf=null; } }
-  // Tick in base-fps units, not pages, so a held page simply occupies more ticks.
-  const _units=exportUnits(_r.from-1, _r.to-1);
-  const total=_units.length*exTurns();   // from the export sheet; see exLoops
-  const held=total+(ending ? Math.round(CREDIT_HOLD_MS*fps/1000) : 0);
-  const endFrames=ending ? Math.round(window.SkriblCredit.MS*fps/1000) : 0;
-  let pic=null;
-  R.recordVideo({ canvas:cv, fps, frames:held+endFrames, music:loopBuf, once:exSongSeconds()>0,
-    fade: ending ? { from:held, gain:window.SkriblCredit.gain } : null,
-    draw:(k)=>{
-      if(k>=total){   // the credit's: the last page held, then the ending
-        if(!pic) pic=creditPicture(cv, _d.w, _d.h);
-        if(k>=held) window.SkriblCredit.paint(c, _d.w, _d.h, (k-held+1)*1000/fps, { credit:ending, picture:pic, paper:bgColor });
-        return;
-      }
-      const _u=_units[k%_units.length]; drawFrameTo(c, frames[_u.i], _u.prog); },
-    progress:(f)=>exportSet(f),
-    cancelled:()=>_exportAbort,
-    cancel:()=>{ exporting=false; exportHide(); chip('Export cancelled'); },
-    fail:(why)=>{ exporting=false; exportHide(); chip(why==='start' ? 'Video export failed' : 'The video came out empty, so nothing was saved. Try again.'); },
-    done:(blob, ext, info)=>{ exporting=false; const waits=download(blob, window.SkriblName ? window.SkriblName.exportName(ext) : 'skribl-animation.'+ext)==='ready'; exportSet(1,'Done!'); setTimeout(exportHide,500);
-      // Without its music is worth knowing before it is saved; "exported" waits for Save to Photos.
-      if(!waits || (wantMusic && (!loopBuf || info.withoutMusic))) chip(wantMusic && (!loopBuf || info.withoutMusic) ? 'Animation exported, without its music: this browser could not add it' : 'Animation exported'); },
-  });
 }
 async function exportGIF(){
   try{ await skriblLoadVendor('gifenc'); }
@@ -8183,63 +8146,11 @@ async function exportGIF(){
   exporting=false;
 }
 
-/* ---- MP4 export via WebCodecs + mp4-muxer (ported from the Pad). Real H.264/AAC,
-   with the trimmed/crossfaded music loop tiled across the clip. Capability-gated:
-   returns false (clean) if WebCodecs/muxer/codecs are missing, so exportVideo()
-   falls back to the WebM (MediaRecorder) path — never worse than before. ---- */
-// The codec checks and the encoder pipeline are lib/mp4export.js's, shared with
-// the Pad (v315). Flip keeps what is its own: page-stepped frames, the export
-// range and loop count, and its progress chip.
-function pickAvcCodec(w,h){ return window.SkriblMp4.pickAvcCodec(w,h); }
-function aacSupported(sr,ch){ return window.SkriblMp4.aacSupported(sr,ch); }
-async function exportViaWebCodecsMp4(){
-  const _d=exDims(), _r=exRange();
-  const ready=await window.SkriblMp4.prepare(_d.w, _d.h); if(!ready) return false;
-  const w=ready.w, h=ready.h;
-  if(frames.length<1) return false;
-  // Audio: the trimmed/crossfaded loop from the music engine, if music is on.
-  const hasAudio = !!musicData && musicEnabled && !!currentAudioBuffer;
-  let audioBuf=null, useAudio=false;
-  if(hasAudio){
-    try{ audioBuf = window.SkriblMp4.song(_loopNow()) || buildLoopAudioBuffer(); if(audioBuf) useAudio = await aacSupported(audioBuf.sampleRate, audioBuf.numberOfChannels); }
-    catch(e){ audioBuf=null; useAudio=false; }
-    if(!useAudio) return false;   // don't ship a silent MP4 — the WebM path carries the music (lib/videorecord.js)
-  }
-  if(exporting) return true; exporting=true; exportShow('Encoding video…');
-  try{
-    const ending=await creditFor();
-    const rec=document.createElement('canvas'); rec.width=w; rec.height=h; const rctx=rec.getContext('2d');
-    rctx.setTransform(w/CW, 0, 0, h/CH, 0, 0);   // same reason as the WebM path
-    const loops = frames.length>1 ? exTurns() : 1;            // from the export sheet; a single page has nothing to loop
-    const _units=exportUnits(_r.from-1, _r.to-1);
-    const animSec=(_units.length/fps)*loops;
-    // THE CREDIT AT THE END: the last page held, then the ending, the music
-    // fading out under it to the file's last sample.
-    const endAt=animSec*1000+CREDIT_HOLD_MS;
-    const totalSec=ending ? endAt/1000+window.SkriblCredit.MS/1000 : animSec;
-    const lastF=Math.ceil(animSec*30)-1;
-    let pic=null;
-    const buffer=await window.SkriblMp4.encode({
-      ready, canvas:rec, durationSec:totalSec, audio: useAudio ? audioBuf : null, once: useAudio && window.SkriblPostedAudio.isLong(_loopNow()),
-      level: ending ? (sec)=>window.SkriblCredit.gain(sec*1000-endAt) : null,
-      drawFrame:(f)=>{
-        if(ending && f>lastF){
-          if(!pic) pic=creditPicture(rec, w, h);
-          const ms=f*1000/30;
-          if(ms>endAt) window.SkriblCredit.paint(rctx, w, h, ms-endAt, { credit:ending, picture:pic, paper:bgColor });
-          return;
-        }
-        const _u=_units[Math.floor((f/30)*fps)%_units.length]; drawFrameTo(rctx, frames[_u.i], _u.prog); },
-      aborted:()=>_exportAbort,
-      progress:(frac,label)=>exportSet(frac,label),
-    });
-    if(!buffer){ exportHide(); chip('Export cancelled'); exporting=false; return true; }
-    const waits=download(new Blob([buffer],{type:'video/mp4'}), window.SkriblName ? window.SkriblName.exportName('mp4') : 'skribl-flip.mp4')==='ready';
-    exportSet(1,'Done!'); setTimeout(exportHide,500); if(!waits) chip('MP4 exported'); exporting=false; return true;
-  }catch(err){ console.error('WebCodecs MP4 export failed:', err); exportHide(); chip('MP4 failed — using WebM'); exporting=false; return false; }
-}
-// Video export entry: try a real MP4 (with audio) first, else the WebM fallback.
-// Mirrors exportVideo()'s decision WITHOUT side effects, so the export sheet can
+/* ---- the video: seen first (the owner's "all yes", Dec 22) ----
+   Video opens the page the Pad's opens (lib/videopage.js), its pages turning in
+   the frame with the song; that page makes the file. What paints them is
+   flip_video.js, and both come at the first tap. */
+// Mirrors that page's decision WITHOUT side effects, so the export sheet can
 // name the format the user will actually receive. The Pad has had this since it
 // shipped; Flip did not, so "Video" silently produced WebM on any browser without
 // WebCodecs H.264 — the user picked one thing and got another.
@@ -8250,25 +8161,36 @@ async function expectedVideoFormat(){
     // Label only — do NOT load the muxer here. This runs when the export sheet
     // opens; fetching 32 KB to choose between the words "MP4" and "WebM" would
     // just move the cost from every page load to every sheet open. Presence of
-    // the deployed URL answers it. exportViaWebCodecsMp4() loads for real.
+    // the deployed URL answers it. The video's page loads it for real.
     if(!(window.Mp4Muxer || (window.SKRIBL_VENDOR && window.SKRIBL_VENDOR.mp4muxer))) return 'WebM';
     if(typeof VideoEncoder==='undefined' || typeof VideoFrame==='undefined') return 'WebM';
     const w=CW&~1, h=CH&~1; if(w<2||h<2) return 'WebM';
-    if(!(await pickAvcCodec(w,h))) return 'WebM';
-    // Music on? MP4 needs AAC as well, or exportViaWebCodecsMp4 bails to WebM
+    if(!(await window.SkriblMp4.pickAvcCodec(w,h))) return 'WebM';
+    // Music on? MP4 needs AAC as well, or the video's page goes to WebM
     // rather than ship a silent MP4 — so the label must bail the same way.
     const hasAudio = !!musicData && musicEnabled && !!currentAudioBuffer;
-    if(hasAudio && !(await aacSupported(currentAudioBuffer.sampleRate, currentAudioBuffer.numberOfChannels))) return 'WebM';
+    if(hasAudio && !(await window.SkriblMp4.aacSupported(currentAudioBuffer.sampleRate, currentAudioBuffer.numberOfChannels))) return 'WebM';
     return 'MP4';
   }catch(e){ return 'WebM'; }
 }
 
-async function exportVideo(){
-  if(exporting) return;
-  if(frames.length<2){ chip('Add a page or two first'); return; }
+let videoPage=null;
+function wantsMusic(){ return !!musicData && musicEnabled && !!currentAudioBuffer; }
+async function openVideo(){
+  if(playing) stop();
   if(previewingLoop) stopLoopPreview();
-  const okMp4 = await exportViaWebCodecsMp4();
-  if(!okMp4) exportWebM();
+  const b=document.getElementById('exportVideo');
+  b.setAttribute('aria-busy','true');
+  try{
+    await Promise.all(['videopage','flipvideo','videorecord'].map(n=>skriblLoadVendor(n)));
+    if(!videoPage) videoPage=window.SkriblFlipVideo({
+      credit:creditFor, hold:CREDIT_HOLD_MS, song:()=>musicName, wantsMusic, loopNow:_loopNow, ctx:()=>audioCtx, unlock:()=>_waLoop.unlock(),
+      loop:(song)=>(song && song(_loopNow())) || buildLoopAudioBuffer(),
+      bar:()=>(wantsMusic() && musicTempo && musicTempo.bpm>0 ? 60/musicTempo.bpm*(musicTempo.bar||4) : 0),
+      sheet:exportSheet, close:closeExportSheet, say:chip, handOver:(blob,name,dims)=>download(blob,name,dims)==='ready' });
+  }catch(e){ chip('That didn\u2019t load. Check your connection and try again.'); return; }
+  finally{ b.removeAttribute('aria-busy'); }
+  if(exportOverlay.classList.contains('open')) await videoPage.open();   // unless put away while it came
 }
 
 /* ---- menu open/close + item wiring + state sync ---- */
@@ -8409,7 +8331,7 @@ function attachSegSlider(group){ if(window.SkriblSegSlider) window.SkriblSegSlid
 // restart, Cut on silence, Fit my animation, the hear buttons, Tap the beat
 // and the switch. Flip hands it its own state; its Play keeps its own pace
 // and loops (F1).
-let previewingLoop=false;   // stopMusic and exportVideo read it
+let previewingLoop=false;   // stopMusic and openVideo read it
 musicDrawer = window.SkriblMusicDrawer ? window.SkriblMusicDrawer.wire({
   trim: ()=>({ start:trimStart, end:(trimEnd!=null?trimEnd:audioDuration), duration:audioDuration }),
   setTrim: (start, end)=>{ trimStart=start; trimEnd=end; },
@@ -8691,7 +8613,7 @@ function syncExportOptions(){
   // Two readouts, each under the control it describes. These were one combined
   // string under Pages, which put the output dimensions — the thing Size
   // changes — beneath the wrong control, and read as a fragment once it wrapped.
-  if(exDimEl){ const d=exDims(); exDimEl.textContent = d.w+' \u00d7 '+d.h; }
+  if(exDimEl) exDimEl.textContent=exSizeLine();
   if(exLoopsNote){
     const one=exLoopSeconds(), tot=one*exTurns();
     // State the resulting length, because the header badge shows ONE pass and
@@ -8725,7 +8647,7 @@ if(exToEl) exToEl.addEventListener('change', onExRangeInput);
 // 'change', where the user has finished.
 function refreshExReadouts(){
   const r=exRange();
-  if(exDimEl){ const d=exDims(); exDimEl.textContent = d.w+' \u00d7 '+d.h; }
+  if(exDimEl) exDimEl.textContent=exSizeLine();
   if(exNoteEl){
     exNoteEl.textContent = (r.count===frames.length)
       ? ('All '+frames.length+' page'+(frames.length===1?'':'s'))
@@ -8762,6 +8684,9 @@ if(exLoopsSeg) exLoopsSeg.addEventListener('click', e=>{
 });
 
 function closeExportSheet(){ exportOverlay.classList.remove('open');
+  // The video's page goes with the sheet, its song at once (a file being made goes on).
+  if(videoPage && videoPage.isOpen()) setTimeout(()=>{ if(!exportOverlay.classList.contains('open')) videoPage.close(); },350);
+  if(videoPage) videoPage.hush();
   if(window.SkriblSaveFile) window.SkriblSaveFile.reset();   // a file waiting for Save to Photos goes with it
   // Hand focus back now, not on the 350ms timer: a keyboard user should not be
   // focus-less for a third of a second while the sheet animates out.
@@ -8774,7 +8699,7 @@ KeyRegistry.register({surface:'flip', label:'close the export sheet',
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !exportOverlay.hidden) closeExportSheet(); });
 if(exportSheet && window.SkriblSheetSwipe) window.SkriblSheetSwipe.attach(exportSheet, { handle: exportSheet.querySelector('.menu-handle'), close: closeExportSheet });
 bindEl('exportPng', 'click',()=>{ closeExportSheet(); exportPNG(); });
-bindEl('exportVideo', 'click',e=>{ if(e.currentTarget.disabled) return; closeExportSheet(); exportVideo(); });
+bindEl('exportVideo', 'click',e=>{ if(!e.currentTarget.disabled) openVideo(); });
 bindEl('exportGif', 'click',e=>{ if(e.currentTarget.disabled) return; closeExportSheet(); exportGIF(); });
 (function(){ const gifToggle=document.getElementById('exportGifToggle'); if(!gifToggle) return;
   gifToggle.querySelectorAll('.gif-seg-btn').forEach(btn=>{ btn.addEventListener('click',()=>{ gifBgMode=btn.getAttribute('data-gif-bg')||'color'; gifToggle.querySelectorAll('.gif-seg-btn').forEach(b=>b.classList.toggle('active', b===btn)); }); });
