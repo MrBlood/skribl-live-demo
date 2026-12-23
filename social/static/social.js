@@ -654,10 +654,55 @@
    * THE STORE IS OPENED AS THE PAGE STARTS, not as it goes: the last words are
    * written while the page is being taken away, and a store opened then never
    * answered in time. The drawing in an editor is its own to keep (Skribl's
-   * lib/composekeep.js; keep, below). */
+   * lib/composekeep.js; keep, below).
+   *
+   * TWO TABS, ONE SHELF, NOTHING LOST (Dec 23). Each name held one record, and
+   * the last tab to write it won: Make open in two tabs, a line typed in each,
+   * and the first was gone with nothing said. Now a page signs what it puts
+   * (a line in localStorage, which a page can read as it goes) and puts over a
+   * record only where it is its own or one it was given by get. Where it is
+   * another tab's that this page never showed, this page's goes beside it
+   * (`<name>~<page>`) and the other is left whole. get gives them back as one:
+   * the name's own record, and under its words the words that waited beside
+   * it, each once (a drawing or a quote of theirs only where the first has
+   * none); what waited is let go when this page next puts or drops what it
+   * was given. drop lets go of this page's own alone. Only what has words is
+   * kept beside (a post, a comment, an edit); your profile's fields are one
+   * record still, the last typed in. */
   window.SocialKept = (function () {
     var DAYS = 14, WAIT = 1500, made = doc.getElementById('composeSheet'), who = (made && made.getAttribute('data-keep')) || '';
     var db = null;
+    /* TWO TABS (above): this page among them; who signed each record; the
+       record this page was last given or put, by its signature; what waited
+       beside it that this page was given too; and where this page has a
+       record of its own beside one. */
+    var me = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    var SIGN = 'blooby_kept:', seen = {}, took = {}, beside = {};
+    function signed(k) { try { return JSON.parse(window.localStorage.getItem(SIGN + k) || 'null'); } catch (e) { return null; } }
+    function sign(k, at) { try { window.localStorage.setItem(SIGN + k, JSON.stringify({ tab: me, at: at })); } catch (e) { /* no storage: one record, as it was */ } }
+    function unsign(k) { try { window.localStorage.removeItem(SIGN + k); } catch (e) { /* none */ } }
+    function mine(k) { var n = signed(k); return !n || n.tab === me || seen[k] === n.tab + '/' + n.at; }
+    function waiting(k) {
+      var out = [], pre = SIGN + k + '~';
+      try {
+        for (var i = 0; i < window.localStorage.length; i++) {
+          var x = window.localStorage.key(i);
+          if (x && x.indexOf(pre) === 0 && x !== pre + me) out.push(x.slice(SIGN.length));
+        }
+      } catch (e) { /* no storage: nothing waits */ }
+      return out;
+    }
+    /* The name's own record with what waited beside it: their words under its
+       own, each once; their drawing or quote only where it has none. */
+    function join(base, others) {
+      others.forEach(function (o) {
+        if (!base) { base = o; return; }
+        var a = base.words || '', b = o.words || '';
+        if (b.trim() && a.indexOf(b) < 0) base.words = a + (a.trim() ? '\n' : '') + b;
+        ['att', 'drawing', 'quoted'].forEach(function (f) { if (!base[f] && o[f]) base[f] = o[f]; });
+      });
+      return base;
+    }
     function shelf(go, none) {
       function on(d) {
         var os;
@@ -688,23 +733,62 @@
     return {
       put: function (what, rec) {
         rec.at = Date.now();
-        shelf(function (os) { os.put(rec, key(what)); now(os); }, nothing);
+        var k = key(what), own = k + '~' + me, at = rec.at;
+        /* Over the name's own record where it is this page's; else beside it. */
+        var to = typeof rec.words !== 'string' || mine(k) ? k : own;
+        var let_ = to === k ? (took[k] || []).concat(beside[k] ? [own] : []) : [];
+        shelf(function (os) {
+          os.put(rec, to);
+          let_.forEach(function (x) { os.delete(x); });
+          now(os);
+        }, nothing);
+        sign(to, at);
+        if (to === k) {
+          seen[k] = me + '/' + at;
+          let_.forEach(unsign);
+          took[k] = [];
+          beside[k] = false;
+        } else beside[k] = true;
       },
-      drop: function (what, as) { shelf(function (os) { os.delete(key(what, as)); now(os); }, nothing); },
+      /* `as`: another person's key (what was made signed out), taken in once. */
+      drop: function (what, as) {
+        var k = key(what, as), own = k + '~' + me, all = !!as || mine(k);
+        var let_ = (all ? [k].concat(took[k] || []) : []).concat([own]);
+        shelf(function (os) { let_.forEach(function (x) { os.delete(x); }); now(os); }, nothing);
+        let_.forEach(unsign);
+        if (all) { took[k] = []; delete seen[k]; }
+        beside[k] = false;
+      },
       get: function (what, as, late) {
         return new Promise(function (ok) {
-          var gone = false, t = setTimeout(function () { gone = true; ok(null); }, WAIT);
+          var k = key(what, as), gone = false, t = setTimeout(function () { gone = true; ok(null); }, WAIT);
           function say(rec) {
             clearTimeout(t);
             if (!gone) ok(rec);
             else if (rec && late) late(rec);
           }
+          function fresh(rec) { return !!rec && rec.at > Date.now() - DAYS * 864e5; }
           shelf(function (os) {
-            var g = os.get(key(what, as));
+            var g = os.get(k);
             g.onsuccess = function () {
-              var rec = g.result || null;
-              if (rec && !(rec.at > Date.now() - DAYS * 864e5)) { os.delete(key(what, as)); rec = null; }
-              say(rec);
+              var rec = g.result || null, n = signed(k), names = waiting(k), left = names.length, found = [];
+              if (rec && !fresh(rec)) { os.delete(k); unsign(k); rec = null; }
+              seen[k] = n ? n.tab + '/' + n.at : '';       // given to this page: its own to put over
+              took[k] = [];
+              if (!left) { say(rec); return; }
+              names.forEach(function (x) {
+                var a = os.get(x);
+                a.onsuccess = a.onerror = function (e) {
+                  if (e && e.type === 'error') e.preventDefault();   // one that cannot be read never undoes the rest
+                  var r = e && e.type === 'error' ? null : a.result || null;
+                  if (fresh(r) && typeof r.words === 'string') found.push({ k: x, rec: r });
+                  else { os.delete(x); unsign(x); }          // nothing there to give
+                  if (--left) return;
+                  found.sort(function (p, q) { return p.rec.at - q.rec.at; });
+                  took[k] = found.map(function (f) { return f.k; });
+                  say(join(rec, found.map(function (f) { return f.rec; })));
+                };
+              });
             };
             g.onerror = function () { say(null); };
           }, function () { say(null); });

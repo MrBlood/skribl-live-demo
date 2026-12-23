@@ -44,9 +44,12 @@ Flip over the page, and then the page taken away.
      each, and the first was gone with nothing said): each tab's drawing is
      kept, the door's own opens and the other is offered in the Pad's own
      words, never while its tab is still open; Keep for later and Open it
-     lose neither; a post made from one tab lets go of its own drawing alone,
-     from the page that drew it and from one that only held it in its sheet;
-     Flip the same; and one tab alone is never asked anything.
+     lose neither, Open it not even with Drafts out of reach; a post made
+     from one tab lets go of its own drawing alone, from the page that drew
+     it and from one that only held it in its sheet; Flip the same; and one
+     tab alone is never asked anything. WHAT IS TYPED TOO: Make's words and a
+     comment's, typed in two tabs, come back as one, each tab's on its own
+     line; posted from one tab, the other's are still there.
 
 KEEP_PART=<n>[,<m>] runs those sections only; a section makes what it needs.
 How each row was shown red: DECISIONS.md, "Kept while it is made".
@@ -1276,6 +1279,30 @@ with sync_playwright() as p:
         except Exception as exc:  # noqa: BLE001
             stopped(12, exc)
 
+        # ---- Open it with Drafts out of reach: opened all the same, and what was on the canvas waits in its place
+        try:
+            ctx, pa, pb, fa, fb = two(first=(A, B), second=(C,))
+            one, other = fa.evaluate(HELD), fb.evaluate(HELD)
+            pa.close()
+            pb.close()
+            pd, fd = door(ctx, want=2)
+            ctx.route("**/api/drafts", lambda r: r.abort() if r.request.method == "POST" else r.continue_())
+            fd.click(".othertab-open")
+            pd.wait_for_timeout(2600)
+            now, toast, kept = fd.evaluate(HELD), fd.evaluate(TOAST), pd.evaluate(KEPT)
+            ctx.unroute("**/api/drafts")
+            pd.close()
+            pe, fe = door(ctx, want=2)
+            back, said = fe.evaluate(HELD), fe.evaluate(LINE)
+            check("Open it with Drafts out of reach (no network): the second tab’s line is on the canvas all the same, nothing"
+                  " says the other is in Drafts, and the two lines that were on the canvas wait where they were kept: that page"
+                  " gone, the door opens on them and offers the one that was opened",
+                  same(other, now) and "in Drafts" not in toast and kept == ["pad", "pad~"] and same(one, back) and bool(ASKS.match(said)),
+                  f"opened {short(now)}; toast {toast!r}; kept {kept}; the door after {short(back)}; line {said!r}")
+            close_ctx(ctx, pe)
+        except Exception as exc:  # noqa: BLE001
+            stopped(12, exc)
+
         # ---- posted from one tab: its own drawing is let go, never the other tab's
         try:
             ctx, pa, pb, fa, fb = two()
@@ -1390,6 +1417,83 @@ with sync_playwright() as p:
             check("one tab alone, its page lost three times with a line drawn each time: asked nothing, and one drawing kept",
                   [x[0] for x in seen] == [1, 2, 3] and not any(x[1] for x in seen) and all(x[2] == ["pad"] for x in seen), f"{seen}")
             close_ctx(ctx, pg)
+        except Exception as exc:  # noqa: BLE001
+            stopped(12, exc)
+
+        # ---- what is typed, in two tabs: Make's words, a comment's
+        WORDS = "() => document.getElementById('composeWords').value"
+
+        def typed_in_two(first, second, at="/", opens=make, box="#composeWords"):
+            """A sheet open in two tabs on nothing; then words typed in the first, and words in the second."""
+            ctx, pa = browser_as(b, ben)
+            pb = ctx.new_page()
+            for pg in (pa, pb):
+                go(pg, at)
+                opens(pg)
+                pg.wait_for_timeout(500)
+            for pg, words in ((pa, first), (pb, second)):
+                pg.bring_to_front()
+                pg.fill(box, words)
+                pg.wait_for_timeout(900)
+            return ctx, pa, pb
+
+        def made_again(ctx):
+            pg = ctx.new_page()
+            go(pg, "/")
+            make(pg)
+            pg.wait_for_timeout(500)
+            return pg
+
+        try:
+            ctx, pa, pb = typed_in_two("the moon is up", "and the hill is quiet")
+            pa.close()
+            pb.close()
+            pd = made_again(ctx)
+            words = pd.evaluate(WORDS)
+            lose(pd)
+            make(pd)
+            pd.wait_for_timeout(500)
+            again = pd.evaluate(WORDS)
+            pd.fill("#composeWords", again + " tonight")
+            lose(pd)
+            make(pd)
+            pd.wait_for_timeout(500)
+            check("Make open in two tabs, a line typed in each, both tabs gone: Make opens with both, the first tab’s above the"
+                  " second’s; the page lost, they are there once, not twice; typed on and lost again, one record holds it all",
+                  words == "the moon is up\nand the hill is quiet" and again == words and pd.evaluate(WORDS) == words + " tonight",
+                  f"{words!r}; again {again!r}; then {pd.evaluate(WORDS)!r}")
+            close_ctx(ctx, pd)
+            ctx, pa, pb = typed_in_two("the first tab’s", "the second tab’s, posted")
+            tap(pb, "#composeSheet [data-compose-post]")
+            pb.wait_for_url(re.compile(r"/p/"), timeout=15000)
+            pa.close()
+            pb.close()
+            pd = made_again(ctx)
+            first_left = pd.evaluate(WORDS)
+            close_ctx(ctx, pd)
+            ctx, pa, pb = typed_in_two("the first tab’s, posted", "the second tab’s")
+            tap(pa, "#composeSheet [data-compose-post]")
+            pa.wait_for_url(re.compile(r"/p/"), timeout=15000)
+            pa.close()
+            pb.close()
+            pd = made_again(ctx)
+            check("posted from one of the two tabs: the other tab’s words are still Make’s, whichever tab posted, and the posted"
+                  " ones are not",
+                  first_left == "the first tab’s" and pd.evaluate(WORDS) == "the second tab’s",
+                  f"the second posted: {first_left!r}; the first posted: {pd.evaluate(WORDS)!r}")
+            close_ctx(ctx, pd)
+            says = lambda pg: (tap(pg, SAY), pg.wait_for_timeout(300))  # noqa: E731
+            ctx, pa, pb = typed_in_two("this one", "and this", at="/p/" + POST2, opens=says, box="#cmWords")
+            pa.close()
+            pb.close()
+            pd = ctx.new_page()
+            go(pd, "/p/" + POST2)
+            says(pd)
+            pd.wait_for_timeout(500)
+            check("a comment’s words typed in two tabs of one post, both gone: its box has both, each on its own line",
+                  pd.evaluate("() => document.getElementById('cmWords').value") == "this one\nand this",
+                  repr(pd.evaluate("() => document.getElementById('cmWords').value")))
+            close_ctx(ctx, pd)
         except Exception as exc:  # noqa: BLE001
             stopped(12, exc)
 

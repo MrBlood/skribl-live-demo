@@ -306,8 +306,11 @@
      only then lets it go. "Open it" keeps what is on the canvas in Drafts
      first (the editor's `keepShown`), lays the other in as any kept drawing is
      laid in, and lets it go once this page's own writing has it. Where Drafts
-     cannot take what is on the canvas, nothing is opened and the line says so.
-     Not now leaves it waiting, to be offered the next time. */
+     cannot take what is on the canvas (no network, a photo still being read),
+     it waits where it is kept instead, as another tab's would, and this page
+     goes on under a new name (the Pad's own page does the same: lib/othertab.js
+     D2); only where even that cannot be written is nothing opened, and the
+     line says so. Not now leaves it waiting, to be offered the next time. */
   function offer() {
     var T = global.SkriblOtherTab;
     if (!T || !T.line || !ed.later) return;
@@ -337,7 +340,13 @@
           return Promise.resolve(full && ed.keepShown ? ed.keepShown() : !full).then(function (ok) { return !!ok; }, function () { return false; })
             .then(function (ok) {
               busy(false);
-              if (!ok) { q.words.textContent = T.noRoom; return; }
+              if (!ok) {
+                if (rev !== safe && !write(true)) { q.words.textContent = T.noRoom; return; }
+                me = Math.random().toString(36).slice(2) + Date.now().toString(36);
+                adopted = null;
+                beside = false;
+                home = '';
+              }
               q.bar.hidden = true;
               laying = true;
               try {
@@ -348,7 +357,7 @@
               taking = entry.k;
               rev++;
               save();                           // a photo or a song still being read is waited for
-              if (full && ed.note) ed.note('The drawing you had open is in Drafts');
+              if (full && ok && ed.note) ed.note('The drawing you had open is in Drafts');
               global.setTimeout(go, 600);      // another may wait behind it
             });
         }).catch(function (e) { busy(false); why('not opened', e); });
