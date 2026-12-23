@@ -182,6 +182,30 @@ Rows about SQLite itself (its cascade switched off, a query's plan in
 SQLite's words) read a sqlite COPY of the database on either engine
 (`src.backup(dst)`, `OWN.as_sqlite(env, path)`).
 
+**A PostgreSQL here orders letters by their bytes; CI's as a dictionary
+does** (Dec 23). This box's cluster is made `C.UTF-8`, where `'a' < 'B'` is
+false, as it is in SQLite and in Python. CI's service is `postgres:16`, whose
+cluster is made `en_US.utf8` (its own log says so), where it is true: a before
+B whatever the case, and a hyphen or an underscore not looked at first. Two
+random addresses of the site's are put opposite ways by the two about one
+time in five (7,931 of 40,000 pairs, asked of both). So a fault in how words
+are put in order is green here on both engines and red there. Before a green
+here is taken for PostgreSQL's word on anything that orders or compares text,
+its new databases are made to order as CI's do, once for a cluster:
+
+    localedef -i en_US -f UTF-8 en_US.UTF-8
+    pg_ctlcluster 16 main restart        # it reads its locales as it starts
+    # then, as its superuser, in the database postgres:
+    ALTER DATABASE template1 IS_TEMPLATE false; DROP DATABASE template1;
+    CREATE DATABASE template1 TEMPLATE template0 LOCALE_PROVIDER libc LOCALE 'en_US.UTF-8';
+    ALTER DATABASE template1 IS_TEMPLATE true;
+
+and `select 'a000' < 'B000'` in a database made after it says `t`. Which
+order the live site's database keeps has not been asked: nothing here can
+ask it, and the site's own code no longer leans on either. (The fault this
+was made for: DECISIONS.md, "on PostgreSQL, Load more lost one of two cards
+at a tie".)
+
 **The postgresql lane runs the suites a second database can tell apart.**
 `run_harness.sh` starts its shared server through `harness/sqlcount.py`, which
 adds a byte to a file for each statement SQLAlchemy sends, and prints each
