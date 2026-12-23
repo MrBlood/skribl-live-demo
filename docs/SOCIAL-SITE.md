@@ -8002,7 +8002,9 @@ opened, half filled, and its page taken away.
   editors' own pages: how it is wrapped (a paper drawn by hand and its tune
   whole), a title and a caption, the words in Text's box; and a wrapping paper
   still being drawn waits in its own layer, by its × or by a page that went,
-  until it is used (`verify_keepsheet`).
+  until it is used (`verify_keepsheet`). **The words first** (Dec 22): words
+  typed in Text's box with nothing drawn yet are the first line of the drawing,
+  and are kept as one is, where until then an empty canvas kept no draft.
 - **It is let go of** once it is posted, sent, saved or taken out with Remove.
 - **It comes up quietly**: the editor starts in the drawing's own shape with the
   empty canvas's words held back until it is in, so nothing flashes or jumps.

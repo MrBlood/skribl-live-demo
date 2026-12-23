@@ -73024,3 +73024,132 @@ Money only ever on the owner's yes.
 CAL'S READING, said to the owner: it is the Pad's first wish made live, and it would give
 BloobToob a meaning no other site has. Its risk is the Studio's promise turned inside out, so it
 is a door opened on purpose each time, never a setting, never the Studio's.
+
+## After v331 -- The words first, the artists' heading, and two answers to one question (Dec 22 night)
+
+THE QUESTION the owner put to their auditor and then to Cal, about 6:50 PM (Mountain Time), whole:
+"If I had the use of the fastest model at the maximum effort for 2 or 3 days.  The best doing the best the
+best, what prompt would you give me to improve the app, this app.  I'm uploading the current repo to
+examine and make an assessment.  Think about tightening up and being efficient and fast and crisp and luxury
+and intuitive and powerful and kind.  The kindest styliest art first social network.  Art takes many forms..
+all are here." And to Cal: "First I want you to answer it, then I'll share the auditor developer's
+direction." Then, about 7:45 PM, with the auditor's package: "there are a couple bugs pointed out too which
+is helpful". And about 8:10 PM: "can you integrate their ideas with ours?  consideration as an exercise.  is
+it kind advice?"
+
+CAL'S ANSWER, BEFORE THE AUDITOR'S WAS SEEN (https://claude.ai/artifact/VALCERGPf2E3F115yRoXJW, the owner's
+private page; it holds all three now): nothing new for those days; make what Blooby already does feel
+finished. Six jobs: main's wait halved; so fast you don't notice; nothing is ever lost; sure on an iPhone;
+the white glove and one board; and, with the owner, the waiting questions and a map of every form of art.
+WHAT IT STOOD ON, measured that evening on this box (a practice copy of the site with six people, faces
+and fourteen drawn posts; Chromium; no iPhone):
+- The Pad's first open at a slow phone's speed: 5.0 s to draw, 136 files, 647 KB (Flip 5.6 s, 131; the post
+  box 5.2 s, 139; harness/tools/firstopen.py, medians of three, HTTP/1.1).
+- A page of the site: 38 to 57 files (Settings fewest, Home and BloobToob most), 12 to 33 statements to the
+  database (Search and How it works 12, a post's page and a profile 33; Home 27 with fourteen posts, so
+  they do not multiply with the posts), a 0.28 s fade between pages.
+- Main's run after a merge: 18 shards of about 47 minutes, 53 to its answer (run 51189917577).
+- 47 suites boot a server of their own on a sqlite file, whatever the job's database (2.1 of a database's
+  7.5 hours by harness/shard.py's weights), most of them the site's own. So in the "postgresql" jobs they run
+  on sqlite a second time, and main does not check what signed-in people do on PostgreSQL (its migrations,
+  its DDL read offline, a letter's race and Skribl's own are checked there). WALKED BY HAND that evening, on
+  a PostgreSQL 16 started here and stopped after: four members posting, drawing back, commenting, liking,
+  reposting, quoting, bookmarking, pinning, following, muting, blocking, a letter, then every page with its
+  options: 352 requests, none answered 5xx, no traceback; and 247 pages showed the same count of posts and
+  rows on sqlite and on PostgreSQL. Nothing broke; the gap is in the checks.
+- The WebKit lane opens /skribl-pad, /flip, a link, and Skribl's own Gallery and Library: none of Blooby's
+  own pages.
+- harness/tools/editordup.py: eight pairs, about 1% of the Pad's tokens still written twice in Flip.
+- On a 1440 by 900 window a quoted drawing's card is 988 by 777, an original's player 840 by 630: the
+  quote's picture has no ceiling where the player's is 70% of the window. Not mended; for the board.
+SAID WRONG, AND CORRECTED THE SAME EVENING, on the page and to the owner: the page first blamed the
+server's database work for "around 1 second no matter what button". The record had measured it: the
+owner's Running Blooby, Dec 21, "Pages answer in under 0.1 s". The wait worth chasing is on the way to the
+phone and on it. Read the record before recommending, of a cause as of a change.
+
+THE AUDITOR'S ("Blooby-48-72-Hour-Package": a note, a brief of about 1,900 words, a review of four pages
+with pictures; reviewed at 457a087, in a local Chromium at 402 by 874). Its spine is a story to make true:
+somebody types a line of a poem, is interrupted, comes back, draws a hill under it; a friend draws a moon
+with Draw back; the first artist sees what the friend saw. Protect unfinished work first, then the feel of
+making, then sharing. Its four finds, EACH TRIED HERE on main at 958acfb:
+1. WORDS TYPED IN TEXT ON A BLANK CANVAS ARE LOST when the tab closes, on the Pad and Flip; with one line
+   drawn first they come back. TRUE, and Cal's own "LEFT, AND SAID" of Dec 21 ("an empty canvas keeps no
+   draft"). The auditor met it in their first minutes, as a writer would. Mended, below.
+2. STUDIO, THEN DRAW: "Just you in here" becomes "Everyone sees it on this paper", and "Saved. Play to
+   watch it, or Keep drawing to add more" comes after a take while the Studio's list is still empty. TRUE as
+   described, and no leak. Both lines are picks of the owner's (the paper, said: Dec 11's B; the take's
+   toast is the multi-take model's), so they are a mock and the owner's yes, not a fix. NOT CHANGED.
+3. THE PAD'S FIRST OPEN IS OVER ITS BUDGET IN BLOOBY'S OWN DRESS (SKRIBL_SOCIAL_HOME_HOSTS set: the site's
+   wordmark and words in the page): TRUE. Tried here three times, alone on the box, on a
+   server with that setting and the lock off: the Pad 135 files and 520,411 to 520,417 B against its 520,000,
+   where main's check, on the default dress, reads 133 files and 517,037 B, 2,963 B of room; the post box
+   527,922 B against 530,000, and once 516,605 with a file fewer counted before the mark. WHAT THE DRESS ADDS
+   before the Pad can be drawn on: the page 1,234 B (the site's wordmark and words), and two scripts the
+   default never asks for, posttarget.js 1,548 B and handoff.js 590 B. So main's budget holds a Pad nobody at
+   blooby.app is sent, and the one they are sent is 412 B over it. NOT MENDED: the mend is to hold the budget
+   in Blooby's dress and move something out of the first open (FUTURE.md 18b, How it works first; posttarget.js
+   is the kind one place asks for after a tap), never to raise the line to pass.
+4. "WATCH THREE ARTISTS." OVER ONE OR TWO. TRUE: the heading was a fixed line over up to three cards.
+   Mended, below.
+
+MENDED, AS FIXES (both shown red first):
+- THE WORDS FIRST. Words typed and not yet written are a line of the drawing being made (lib/textwrite.js,
+  the owner's iPhone, Nov 22), so each editor's "nothing here" asks for them too (`wordsWaiting`): the Pad's
+  writer and its reader (editor_draft.js writeAutosave, readAutosave), Flip's writer and what its restore
+  reports (flip.js saveNow, tryRestore), and each editor's keeper over a page (SkriblKeep.attach `empty`).
+  A draft of words alone is written down a moment after they are typed, comes back on the paper and the
+  shape it had, and is said as any draft is ("Draft restored"); the words wait in Text's box, and only
+  Write it makes them ink. New takes them for good; its Undo brings them back, kept again. PAD AND FLIP:
+  shared in rule, each in its own save, as before.
+- THE HEADING COUNTS WHO IS THERE (social/templates/social/first.html): "Watch an artist.", "Watch two
+  artists.", "Watch three artists.". With none the step is left out, as it was. The auditor's own line,
+  "Watch a drawing come alive.", is the owner's to pick instead.
+
+THE CHECKS, AND HOW EACH WAS SHOWN RED (harness/tools/breaks.py, each break on its own copy and server):
+- verify_keepsheet, five new rows (sections 3 and 4). ON MAIN'S CODE FIRST: 8 of 12, the four that should
+  be red, red. THEN NINE BREAKS, the control 12 of 12: the Pad's writer (three rows red, the Pad's alone);
+  the Pad's reader (the same three); the Pad over a page (the fourth section's row); Flip's writer (three,
+  Flip's alone); Flip's restore not counting words (two: the paper went back to the theme's, and nothing
+  was said); Flip over a page (the fourth section's row); New leaving the words, on the Pad and on Flip
+  (the row "New takes them for good", each). The row that listens for "Draft restored" hears it first over
+  a drawing brought back, so a listener that cannot hear fails the row (it could not, at first: it watched
+  the page's root before there was one).
+- verify_socialfirst, one new row (section 8): a member who has blocked all but one of the pool's five
+  artists, and one who has blocked all but two. The heading put back to the fixed line: red, the control
+  5 of 5.
+
+LEFT, AND SAID:
+- TWO TABS OF ONE EDITOR, EACH WITH ONLY WORDS IN TEXT'S BOX: the other tab's words now wait as a drawing
+  from another tab does (lib/othertab.js). "Open it" brings them back unless this tab has words of its
+  own (a box holds one set, as before); "Keep for later" files an empty draft. Before tonight those words
+  were lost with their tab every time. Not mended: rare, and a box that holds one set wants thought.
+- WHEN THE WORDS COME BACK, Text's drawer is closed and the canvas is blank, with "Draft restored" said.
+  Whether Text should open by itself with the words where they were left is a change to what shows, so it
+  is the owner's, with a picture.
+- The auditor's package itself is not in the tree: the repository is public, and filing somebody's
+  document there is the owner's to say (the three before it are in docs/research/ at the owner's word).
+
+THE TWO BRIEFS AS ONE, AN EXERCISE (the same page, "Both together"; nothing starts from it): the auditor's
+story and order as the spine; under it Cal's four additions (the wait for main and the PostgreSQL run made
+real; the WebKit walk of Blooby's own pages and a ten-minute device check; everything a person makes
+against everything that goes wrong; two questions with prices) and the record's numbers. CHANGED ON THE
+WAY IN: "a reply irresistible" to "easy to reach" (the brief's own story says "perfectly fine to stop at
+the private drawing"); the hunt for a slow server taken out (Running Blooby's reading); the Studio's
+words mocked, not changed. "IS IT KIND ADVICE?", Cal's answer: yes. Kind to the person drawing (a first
+word counts as a first stroke), to the owner (it takes no decision that is theirs and says what it did
+not test), and to the work (read the reason first; show one thing left alone). And kinder than Cal on the
+lost words.
+
+RUN HERE BEFORE THE MERGE: the 25 suites this touches, side by side (run_parallel, three at a time, 23.5
+minutes, none red and none run again): verify_keepsheet 23/23, verify_socialfirst 34/34, verify_drafts 104/104,
+verify_keepdrawing 41/41, verify_text 245/245, verify_fix 18/18, verify_strokegroups 24/24, verify_flipdraft 28/28,
+verify_race 17/17, verify_emptytake 12/12, verify_sharedrules 107/107, verify_padopen 42/42, verify_undofast 98/98,
+verify_amber 112/112, verify_composer 59/59, verify_compose 97/97, verify_studio 99/99, verify_letters 97/97,
+verify_rewrap 8/8, verify_wrappaper 48/48, verify_parity 436/436, verify_layout 257/257, verify_firstopen 13/13,
+verify_player_isolation 85/85, verify_jsstrip 41/41; verify_docs and the merge gate's own list (harness/gate.sh)
+with them, their counts in the pull request. The full battery was not run here: main's run after the merge is.
+
+NOT TESTED HERE: Safari, the Home Screen app, an iPhone's own way of putting an app away, Windows.
+docs/DEVICE-CHECKLIST.md has the taps ("THE WORDS FIRST"). THE TELL on blooby.app once this is live: Make,
+Draw, draw nothing, Shape, Text, type a line, swipe the app away, open it, Make, Draw, Shape, Text: the
+line is in the box.
