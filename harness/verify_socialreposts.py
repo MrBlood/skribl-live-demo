@@ -3071,7 +3071,7 @@ with sync_playwright() as p:
                     ("a bookmark of a post and a comment", "insert into social_bookmarks (person_id, post_id, comment_id, owner_id, created_at)"
                      " values (?, ?, ?, ?, '2026-11-17 10:00:00.000000')", (ids[0], ids[1], ids[2], ids[0])),
                     ("a quote of a post and a comment", "insert into social_posts (public_id, person_id, words, is_quote, quoted_post_id,"
-                     " quoted_comment_id, created_at) values ('twothings01', ?, 'two', 1, ?, ?, '2026-11-17 10:00:00.000000')",
+                     " quoted_comment_id, created_at) values ('twothings01', ?, 'two', true, ?, ?, '2026-11-17 10:00:00.000000')",
                      (ids[0], ids[1], ids[2]))):
                 try:
                     con.execute(sql, args)
