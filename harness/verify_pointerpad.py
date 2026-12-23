@@ -604,6 +604,7 @@ with sync_playwright() as sp:
         ictx.close()
 
         ictx, ip, icdp, r = iopen(route + "?inputlog=1")
+        at_start = ip.evaluate("() => SkriblInputLog.text()")      # before anything is pressed (the screen's own line, below)
         istroke(r, 1, 0.3)
         ip.evaluate("() => { pinching = true; }")       # a press the editor will refuse, and why
         istroke(r, 2, 0.45)
@@ -630,6 +631,44 @@ with sync_playwright() as sp:
         check(f"{name}: ...and Copy log puts it all on the clipboard, headed by the editor and its build",
               txt.startswith(f"Skribl input log · {name} · build {build}\n") and txt.count(" ptr up ") >= 3,
               txt[:160])
+        # WHERE THE PHONE HOLDS THE SCREEN TO BE (Dec 23, the owner's iPhone: "Turning the
+        # phone sideways then back messes it up ... it just locks up and no buttons
+        # work"). An iPhone's Home Screen app can go on taking part of the screen for
+        # covered, and then what is drawn and where a finger lands do not agree. No
+        # browser here does that, so the fault is stood in: what the phone says is
+        # seen is left shorter than the window, then set off in it, with nothing
+        # pinched and no field holding the keyboard. The log has to say the screen's
+        # own measurements as it starts (BEFORE ANYTHING IS PRESSED: a press says
+        # them too where they have changed, so a log read after one cannot tell a
+        # log that spoke at its start from one that did not; the first break of
+        # this row passed for that) and in its heading, and mark the fault when
+        # the phone says so and before the next press.
+        seen0 = [ln for ln in txt.split("\n") if "-- screen: window 402x874" in ln]
+        ip.evaluate("""() => { const real = window.visualViewport;
+          window.__seen = { width: 402, height: 560, offsetLeft: 0, offsetTop: 0, pageLeft: 0, pageTop: 0, scale: 1,
+                            addEventListener() {}, removeEventListener() {} };
+          Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => window.__seen });
+          real.dispatchEvent(new Event('resize')); }""")
+        short = ip.evaluate("() => SkriblInputLog.text()")
+        ip.evaluate("() => { window.__seen.height = 874; window.__seen.offsetTop = 118; }")
+        istroke(r, 4, 0.7)
+        setoff = ip.evaluate("() => SkriblInputLog.text()")
+        ip.evaluate("() => { window.__seen.offsetTop = 0; window.__seen.height = 560; document.body.insertAdjacentHTML('beforeend',"
+                    " '<input id=\"__kb\" style=\"position:fixed;left:0;top:0;opacity:0\">'); document.getElementById('__kb').focus(); }")
+        istroke(r, 5, 0.8)
+        typing = ip.evaluate("() => SkriblInputLog.text()")
+        marked = [ln for ln in typing.split("\n") if "<--" in ln and "field has the keyboard" in ln]
+        check(f"{name}: ...and it says where the phone holds the screen to be, as it starts and in its heading (the window, the page, "
+              "what is seen of it); left SHORT of the window with no keyboard up, it is marked when the phone says so; SET OFF in "
+              "it, before the next press; and short with a field holding the keyboard is a keyboard, and not marked",
+              "-- screen: window 402x874" in at_start and len(seen0) == 1
+              and "seen 402x874 from 0,0 at scale 1" in seen0[0] and "<--" not in seen0[0]
+              and "\nthe screen now: window 402x874" in txt
+              and "seen 402x560 from 0,0 at scale 1   <-- SHORT, and no field has the keyboard" in short
+              and "seen 402x874 from 0,118 at scale 1   <-- SET OFF, and no field has the keyboard" in setoff
+              and setoff.index("<-- SET OFF") < setoff.rindex(" ptr down ")
+              and "(short: a field has the keyboard)" in typing and len(marked) == 2,
+              "; ".join(seen0[:1] + [ln.strip() for ln in typing.split("\n") if "seen 402x" in ln][-3:])[:520])
         check(f"{name}: no page errors from the input log", not ierrs, "; ".join(ierrs[:2]))
         ictx.close()
 

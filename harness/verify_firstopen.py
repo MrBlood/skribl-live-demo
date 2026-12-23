@@ -132,12 +132,27 @@ BUDGET = {
 }
 
 # What the page has asked for by the moment it can be drawn on: the document
-# and every resource started before the boot mark was read.
+# and every resource started before its boot mark was set (BOOT_AT, below).
 COUNT = """(boot) => { const n = performance.getEntriesByType('navigation')[0];
   const rs = performance.getEntriesByType('resource').filter(e => e.startTime <= boot);
   const after = rs.reduce((a, e) => a + (e.encodedBodySize || 0), 0);
   return { files: rs.length + 1, bytes: after + (n.encodedBodySize || 0), after: after,
            names: rs.map(e => e.name.split('/').pop().split('?')[0]) }; }"""
+
+
+# THE MARK IS TIMED BY THE PAGE'S OWN CLOCK, AS IT IS SET (Dec 23). The count was
+# made of everything started "before the boot mark was read", and it was read
+# by asking the page the time once this check had seen the mark: its own turn,
+# which on a busy runner came after the page had loaded, gone idle and begun to
+# ask for How it works' scripts by itself. So beside two other suites Flip's
+# open counted helpsearch.js among its first files (128 files, 559,948 B, 52 B
+# of room) and the row for the later files went red, with nothing wrong in the
+# page: the editor's own scripts set the mark before the page's load, and the
+# later files are asked for after it. The page now writes down the time as the
+# mark is set, each key once, and the count is made to that moment.
+BOOT_AT = """(() => { let v; const at = window.__bootAt = {};
+  Object.defineProperty(window, '__skriblBoot', { configurable: true, get: () => v,
+    set: (x) => { v = x; if (x) for (const k of Object.keys(x)) if (x[k] && !(k in at)) at[k] = performance.now(); } }); })()"""
 
 
 # What a first open no longer waits for, and asks for by itself once the page is up.
@@ -150,6 +165,7 @@ def first_open(b, path, boot, extra=None, later=()):
     the files it must ask for afterwards, by itself."""
     ctx = b.new_context(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True,
                         service_workers="block")
+    ctx.add_init_script(BOOT_AT)
     pg = ctx.new_page()
     if extra:
         def page_with_one_more(route):
@@ -165,7 +181,10 @@ def first_open(b, path, boot, extra=None, later=()):
         pg.route("**" + extra, the_script)
     pg.goto(BASE + path, wait_until="commit")
     pg.wait_for_function(f"() => !!(window.__skriblBoot && window.__skriblBoot.{boot})", timeout=60000, polling=50)
-    got = pg.evaluate(COUNT, pg.evaluate("performance.now()"))
+    at = pg.evaluate("(b) => (window.__bootAt || {})[b]", boot)
+    if not at:
+        raise SystemExit(f"verify_firstopen: the moment {path}'s boot mark was set was not written down; the count cannot be made")
+    got = pg.evaluate(COUNT, at)
     got["came"] = {}
     for name in later:   # what the page asks for by itself once it is idle
         try:

@@ -999,7 +999,13 @@ with sync_playwright() as sp:
     # AND 284 B BACK at the owner's pick of Dec 23 (the mode's word on a tab on
     # the paper): the box's lilac token and the mode's old word beside the
     # mark, neither worn by anything now. 46,205 measured, and 25 B again.
-    _css_target = 46_230
+    #
+    # AND 41 B MORE for the owner's phone turned sideways (Dec 23: "Turning the
+    # phone sideways then back messes it up"): one line that tells an iPhone
+    # the page's words are the size they were drawn, which the site's pages
+    # always said and the editors and this player never did. 46,246 measured,
+    # and 25 B again.
+    _css_target = 46_271
     check(f"the player's stylesheet is served stripped, under the {_css_target:,}-byte target (40,000 once its debt is paid)",
           _href is not None and 0 < len(_served_css) <= _css_target and len(_served_css) < len(_raw_css),
           f"{len(_served_css):,} B served of {len(_raw_css):,} B on disk")

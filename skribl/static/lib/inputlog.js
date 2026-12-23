@@ -17,6 +17,21 @@
  * going out of sight, are noted. No drawing, no title, no words: the shape of
  * the problem is in the timings.
  *
+ * AND WHERE THE PHONE HOLDS THE SCREEN TO BE (Dec 23; the owner's iPhone again:
+ * "Turning the phone sideways then back messes it up ... so many times after
+ * doing a lot of things it just locks up and no buttons work"). An iPhone's
+ * Home Screen app can go on taking part of the screen for covered (the bar that
+ * rode the page in November; Flip's top under the clock on Dec 6): what it
+ * shows is left shorter than the window, or set off in it, and what is drawn
+ * and where a finger lands no longer agree, until the app is opened again. So
+ * the log says the window's size, the page's, and what the phone says is seen
+ * of it (the visual viewport: its size, where it starts, its scale): as it
+ * starts, whenever any of that changes, when the phone is turned, and in its
+ * heading as it is copied. Where what is seen is not the window, with nothing
+ * pinched and no field holding the keyboard, the line is marked. A press says
+ * what it landed on already, so a press on a button that fell on something
+ * else is there to read.
+ *
  * IT SENDS NOTHING, as "Report a problem" sends nothing (lib/report.js): Copy
  * puts the log on the clipboard, and the person pastes it where they choose.
  *
@@ -71,6 +86,30 @@
     return ' | ' + out.join(' ');
   }
 
+  // WHERE THE PHONE HOLDS THE SCREEN TO BE (the heading above): one line.
+  function screenLine() {
+    var v = global.visualViewport, d = doc.documentElement;
+    var r = function (n) { return Math.round(n * 10) / 10; };
+    var s = 'window ' + global.innerWidth + 'x' + global.innerHeight + ', page ' + (d ? d.clientWidth + 'x' + d.clientHeight : '?')
+      + ' scrolled ' + Math.round(global.scrollX || 0) + ',' + Math.round(global.scrollY || 0);
+    if (!v) return s + ', no visual viewport';
+    s += ', seen ' + r(v.width) + 'x' + r(v.height) + ' from ' + r(v.offsetLeft) + ',' + r(v.offsetTop) + ' at scale ' + r(v.scale);
+    var a = doc.activeElement, typing = !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable);
+    var how = Math.abs(v.scale - 1) > 0.01 ? 'PINCHED'
+      : (v.offsetTop > 1 || v.offsetLeft > 1) ? 'SET OFF'
+        : (global.innerHeight - v.height > 1 || global.innerWidth - v.width > 1) ? 'SHORT' : '';
+    if (how === 'PINCHED') s += '   (pinched)';
+    else if (how) s += typing ? '   (' + how.toLowerCase() + ': a field has the keyboard)' : '   <-- ' + how + ', and no field has the keyboard';
+    return s;
+  }
+  var lastScreen = '';
+  function screenNow(why) {
+    var s = screenLine();
+    if (!why && s === lastScreen) return;
+    lastScreen = s;
+    push('-- ' + (why || 'screen') + ': ' + s);
+  }
+
   // A press on the drawing that began no stroke: judged at the next thing the
   // page hears, by which time the editor has had its say.
   var pending = null;   // { n: the press's line, counted from the first ever, id }
@@ -88,6 +127,7 @@
   function onPointer(e) {
     if (e.type === 'pointermove') { moves[e.pointerId] = (moves[e.pointerId] || 0) + 1; return; }
     judge();
+    if (e.type === 'pointerdown') screenNow();     // said again only where it has changed
     var short = { pointerdown: 'down', pointerup: 'up', pointercancel: 'CANCEL',
                   gotpointercapture: 'got-capture', lostpointercapture: 'lost-capture' }[e.type] || e.type;
     var m = '';
@@ -122,7 +162,14 @@
       : e.type === 'focus' ? 'page has focus' : e.type === 'pagehide' ? 'pagehide' : e.type === 'pageshow' ? 'pageshow'
       : e.type === 'resize' ? 'resize ' + global.innerWidth + 'x' + global.innerHeight : e.type;
     push('-- ' + what + state());
+    if (e.type === 'resize') screenNow();
   }
+  function onTurn() {
+    var o = global.screen && global.screen.orientation, at = o && typeof o.angle === 'number' ? o.angle : global.orientation;
+    judge();
+    screenNow('the phone turned' + (at == null ? '' : ' (' + at + ')'));
+  }
+  function onSeen() { judge(); screenNow(); }
   var errs = 0;
   function onError(e) {
     if (errs++ >= 10) return;
@@ -145,6 +192,7 @@
     return [
       'Skribl input log · ' + ((opts && opts.editor) || '?') + ' · build ' + (build || '?'),
       new Date().toISOString() + ' · ' + global.navigator.userAgent,
+      'the screen now: ' + screenLine(),
       'screen ' + global.innerWidth + 'x' + global.innerHeight + ' · dpr ' + (global.devicePixelRatio || 1)
         + ' · ' + (standalone ? 'Home Screen app' : 'browser tab') + ' · ' + (lines.length + dropped) + ' lines'
         + (dropped ? ' (the first ' + dropped + ' dropped)' : ''),
@@ -224,9 +272,14 @@
     ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(function (k) { global.addEventListener(k, onTouch, cap); });
     ['blur', 'focus', 'pagehide', 'pageshow', 'resize'].forEach(function (k) { global.addEventListener(k, onOther, cap); });
     doc.addEventListener('visibilitychange', onOther, cap);
+    global.addEventListener('orientationchange', onTurn, cap);
+    if (global.visualViewport && global.visualViewport.addEventListener) {
+      global.visualViewport.addEventListener('resize', onSeen, { passive: true });
+      global.visualViewport.addEventListener('scroll', onSeen, { passive: true });
+    }
     global.addEventListener('error', onError, cap);
     global.addEventListener('unhandledrejection', onError, cap);
-    function start() { ui = pill(); push('-- recording' + state()); global.requestAnimationFrame(frame); }
+    function start() { ui = pill(); push('-- recording' + state()); screenNow(); global.requestAnimationFrame(frame); }
     if (doc.body) start(); else doc.addEventListener('DOMContentLoaded', start);
   }
 

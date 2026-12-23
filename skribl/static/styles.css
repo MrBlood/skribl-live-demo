@@ -407,6 +407,16 @@
    overlay-scrollbar platforms and mobile. Unconditional (was scoped away from
    the player in v81) so there's no gutter toggle during the player's startup. */
 html { scrollbar-gutter: stable both-edges; }
+/* A PHONE TURNED SIDEWAYS DOES NOT RESIZE THE WORDS (Dec 23; the owner, of their
+   iPhone: "Turning the phone sideways then back messes it up"). Safari on an
+   iPhone makes a page's words bigger when the phone is turned, unless the page
+   says its sizes are its own. The site's pages have always said so
+   (social.css); the editors and the link's player never did, so on a turned
+   phone their bars were fitted round words of a size nobody drew, and what was
+   fitted then could stay as the phone came back. Pinching to zoom is as it
+   was (verify_a11y, A11Y 11). NOT SEEN ON AN IPHONE: this box has none, and a
+   browser here resizes nothing; the row for it reads what the page says. */
+html { -webkit-text-size-adjust: 100%; }
 /* ...EXCEPT WHILE SOMETHING IS FULL SCREEN, and this cost 20px of screen
    before anybody measured it. `stable both-edges` reserves a gutter on each
    edge of the root scroll box so the layout does not shift when a scrollbar
