@@ -1692,7 +1692,12 @@ with sync_playwright() as sp:
     #   and never showed). The tab's own rules are the editors' alone: its fade
     #   is written without a media block of its own, so none of it ships here.
     #   verify_jsstrip's line moves with it. 46,205 measured.
-    CSS_RATCHET, CSS_WAS, CSS_TARGET = 46_205, 119_844, 40_000
+    # THE OWNER'S PHONE TURNED SIDEWAYS (Dec 23: "Turning the phone sideways then
+    #   back messes it up"): +41 B -- one line that tells an iPhone the page's
+    #   words are the size they were drawn (-webkit-text-size-adjust), which the
+    #   site's pages always said and the editors and this player never did.
+    #   verify_jsstrip's line moves with it. 46,246 measured.
+    CSS_RATCHET, CSS_WAS, CSS_TARGET = 46_246, 119_844, 40_000
     total_css = sum(css_bytes.values())
     check(f"the player's CSS does not grow past {CSS_RATCHET:,} bytes "
           f"(was {CSS_WAS:,} at v194; target {CSS_TARGET:,})",

@@ -152,6 +152,7 @@
     }
   
     * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }   /* a phone turned sideways does not resize the words (styles.css says why) */
     /* hidden means hidden, whatever a class rule says about display: the
        recovery-key overlays (posted.css) are display:flex by class and
        hidden by attribute, and styles.css carries this rule for the

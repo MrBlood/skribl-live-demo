@@ -1288,6 +1288,15 @@ with sync_playwright() as p:
         _forbids = ("user-scalable=no" in _meta.replace(" ", "")
                     or any(f"maximum-scale={v}" in _meta.replace(" ", "") for v in ("1", "1.0", "1.00")))
         check(f"{_name}: the viewport meta does not forbid zoom", not _forbids, _meta)
+        # A PHONE TURNED SIDEWAYS (the owner's iPhone, Dec 23: "Turning the phone
+        # sideways then back messes it up"). Safari on an iPhone makes a page's
+        # words bigger when the phone is turned unless the page says its sizes
+        # are its own; the editors and the player never said so, and their bars
+        # were fitted round words of a size nobody drew. No browser here resizes
+        # anything, so the row reads what the page says, as the phone would.
+        _tsa = _pg.evaluate("() => getComputedStyle(document.documentElement).webkitTextSizeAdjust")
+        check(f"{_name}: a phone turned sideways does not resize its words (the page says its sizes are its own)",
+              _tsa == "100%", f"text-size-adjust: {_tsa}")
         _pg.close()
         _zc = browser.new_context(viewport={"width": 640, "height": 450}, device_scale_factor=2)
         _zp = _zc.new_page()
