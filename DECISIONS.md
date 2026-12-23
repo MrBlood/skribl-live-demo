@@ -73394,3 +73394,155 @@ LEARNED:
   SQLAlchemy. Now the lane would catch the app at the second of them.
 - A PROBE THAT ASKS FOR A PLAN ASKS ONE ENGINE. On five tables PostgreSQL reads in order whatever the
   index; SQLite's plan names the index. Those rows read SQLite, on a copy.
+
+## After v331 -- Two tabs lose nothing: a drawing over a page, what is typed, and words waiting in Text's box (Dec 23, about 1:30 to 3 AM)
+
+MAIN FIRST. Its run after #1484 (51290785684, read at 2:25 AM): GREEN, every job, 33 min 15 s: sixteen
+sqlite shards in 25 to 30 minutes, ten postgresql shards in 29 to 33, Firefox, WebKit and the MP4 beside
+them. "Before the story" is done inside its four hours (11:15 PM to 2:23 AM).
+
+THE GRID (docs/THREE-DAYS.md, day one: "Try every square. Mend every loss."), its "second tab" column,
+tried by hand on a practice site in Blooby's own dress, a touch phone:
+- MAKE'S DRAW OPEN IN TWO TABS, a line in each, both tabs closed: Make's Draw held the second tab's line
+  alone. The first was gone, and nothing was said.
+- MAKE OPEN IN TWO TABS, a line of words typed in each: Make held the second tab's words alone.
+- AND THE SQUARE THE BRIEF NAMED ("known and waiting: two tabs of one editor, each holding only words",
+  left and said on Dec 22): on the Pad's own page "Keep for later" filed an empty draft and the words
+  were gone, and "Open it" kept this tab's words over the other's.
+"A way to lose what a person made is mended, or put to the owner that day." Mended, all three.
+
+THE RULE, WHICH THE PAD'S OWN PAGE HAS HAD SINCE T1 (lib/othertab.js, the owner's pick: "TWO TABS, TWO
+DRAWINGS, NOTHING LOST"), NOW AT EVERY DOOR OVER A PAGE. A door (Make's Draw and Flip, a comment's Draw, a
+draw-back, a face) kept one drawing, and the last tab to write it won (lib/composekeep.js). Now:
+- A PAGE SIGNS WHAT IT WRITES (`by` in the note) and writes over the door's drawing only where that drawing
+  is its own: one it wrote, one it laid in, or none (`holds`). Where it is another tab's that this page
+  never showed, this page's goes to a waiting place of its own beside it (`<slot>~<page>`), and the other
+  is left whole. No bytes are moved: a page that is going can do all of it.
+- THE NEXT TIME THE DOOR IS OPENED its own drawing is laid in, as always, and one that waits is OFFERED IN
+  THE PAD'S OWN LINE AND WORDS, made once for both keepers (`SkriblOtherTab.line`): "Another drawing is
+  waiting, from a different tab at 9:41 PM." Open it, Keep for later, Not now. Never while its tab is still
+  open: the tabs answer a roll call first.
+- KEEP FOR LATER files it in Drafts as it is, its photo and song with it (this keeper holds their bytes),
+  named "From another tab, 9:41 PM", and only then lets it go.
+- OPEN IT keeps what is on the canvas in Drafts first, lays the other in as any kept drawing is laid in,
+  and says "The drawing you had open is in Drafts". WHERE DRAFTS CANNOT TAKE IT (no network, a photo still
+  being read), it is opened all the same: what was on the canvas waits where it is kept, as another tab's
+  would, and this page goes on under a new name. (The first cut refused; a person with no signal could not
+  have got at their own drawing.)
+- THE HOST LETS GO OF THIS PAGE'S DRAWING ALONE (lib/composehost.js `forget`): the editor in its frame
+  lets go of its own, where it keeps it (`SkriblKeep.forget`). With no editor there (the drawing came back
+  from Make's own shelf after a reload), a note says whether it was handed to a host (`h`): the door's
+  goes where it was, or is from before pages signed theirs, and the host leaves a word (`skribl_gone:`)
+  for the next editor opened for that door, which lets go of whatever else was handed and still waits.
+  Another page's own never goes.
+
+WHAT IS TYPED, THE SAME (social.js `SocialKept`): a page signs what it puts (a line in localStorage,
+which a page can read as it goes) and puts over a record only where it is its own or one `get` gave it;
+else beside it. `get` gives them back as one: the name's own record, and under its words the words that
+waited beside it, each once; a drawing or a quote of theirs only where the first has none (a drawing made
+in an editor is still kept by its door, so it is not lost either). What waited is let go when this page
+next puts or drops what it was given. `drop` lets go of this page's own alone. Make's post, a draw-back's
+sheet, a comment, an edit: everything with words.
+
+WORDS WAITING IN TEXT'S BOX (the square the brief named). Drafts holds a drawing and never that box. So:
+a waiting drawing with words is not filed without them: "Couldn't keep it — it stays waiting" (the words
+that toast already had), and it does, whole; one on the canvas with words is not kept in Drafts either but
+waits whole where it is kept; and the box is emptied for the other's words, this tab's being in the
+drawing that waits. The Pad's own page, Flip's, and both over a page: one rule, each editor's own hook.
+
+NOTHING ELSE ON ANY SCREEN CHANGES. With one tab, nobody is asked anything and nothing looks different.
+The line itself is the one the owner picked for the Pad (T1, D2); it now shows in the same editor when it
+was opened over a page. FLIP: shared, the same module and the same rows.
+
+THE CHECKS, AND HOW EACH WAS SHOWN RED (harness/tools/breaks.py, each break on its own copy and server).
+- `verify_keepdrawing` 12, nineteen rows. The door's two tabs (a third tab asked nothing while both are
+  open; both gone, the first on the canvas and the second offered; Keep for later, point for point in
+  Drafts; Open it, and the door after; Open it with Drafts out of reach; posted from the second tab and
+  from the first; posted from a page that only held it in its sheet, both ways; Flip; one tab alone,
+  lost three times, asked nothing), then what is typed (both tabs' words, once, and what is cut stays
+  cut; the same words once; posted from either; a comment's).
+  ROUND ONE, the control 14 of 14, eleven breaks: the old way, last tab wins (0 of 11, every row); never
+  offered (4 of 11); no roll call (the third tab's row); the host letting go of the door's note whoever's
+  it is (the row where the second tab posts); the same from a page with no editor (its row); a handed one
+  left behind there (the same row); the note never saying handed (three rows); Keep for later filing
+  nothing (the Pad's row and Flip's); Open it keeping nothing first (its row); a page not holding what it
+  laid in (two rows: one tab alone was asked about its own drawing); the opened one never let go (two).
+  ROUND TWO, the control 18 of 18, seven breaks: the shelf putting over (three rows); dropping whoever's
+  it is (its row); giving one back (three); Open it refusing without Drafts, and opening over the canvas
+  under its old name (the row with no network, each). TWO DID NOT GO RED: joining twice, and never
+  letting go of what waited. Each hid behind the other. Two rows more ("the same words typed in both
+  tabs come back once"; the second tab's line cut out stays cut), and ROUND THREE, the control 19 of 19:
+  each red in its own row.
+- `verify_keepsheet` 7, five rows: two tabs, each with only words in Text's box, on the Pad's own page,
+  Flip's, and Make's Draw and Flip over a page: both tabs' words kept and the other's offered; Keep for
+  later files nothing and says they stay waiting; Open it brings the other's words into the box, and once
+  more brings this tab's back. ROUND FOUR, the control 5 of 5, eight breaks, each on one editor or one
+  page, and each row's detail naming it (the Pad wrong and Flip right, or the other way): a drawing with
+  words filed without them, Pad and Flip (four rows each: the words were gone, and nothing was offered
+  after); what is on the canvas kept in Drafts with words waiting, Pad and Flip (the two Open it rows);
+  the box not emptied, on an editor's own page and over a page (one row each); words alone not counted
+  as something to keep aside, Pad and Flip (the own page's Open it row). THE ROWS STOPPED AT FIRST: a
+  break took the question away and the next press waited for it, so the red was "section 7 ran to its
+  end" and said nothing of which editor. Each press now asks whether the question is showing, and the
+  row reads what is missing.
+
+READ COLD, AFTER THE ROWS WERE GREEN (the code alone, asking of each line "whose drawing does this let
+go of, and whose does it write over?"). THREE HOLES no row had walked, all in the two tabs TAKING TURNS:
+- A POSTED DRAWING OFFERED AS ONE THAT WAITS. The second tab's drawing waited beside the door; the first
+  tab posted, which freed the door; the second tab then posted with nothing new to write. The host asked
+  where that page's drawing was kept and was told the door's place, now free: so what waited was never
+  let go, and the next open offered a drawing already posted. `kept` says where it was last written.
+- ANOTHER TAB'S DRAWING DRAWN OVER. A page reloaded with a drawing in its sheet, then Edit drawing: its
+  editor is handed the host's drawing, and took whatever the door held as "that drawing, kept before".
+  Where the door held the other tab's, never shown here, the next line went over it. Now only a note
+  that says it was handed to a host (`h`), or one from before pages signed theirs, is taken so.
+- ONE COPY OF TWO LET GO. That same page keeps two: the one handed before its reload, the one drawn on
+  after. Posting let go of the second. The host now lets go of every one handed by then, with an editor
+  open or without.
+  Seven rows more (both tabs posting in turn, by Add and as art from the editor's own sheet; the second
+  tab drawing on the first's and the first posting its older one; Edit drawing after a reload beside
+  another tab's; the same, added again and posted; Edit post in two tabs, one saved and one put away;
+  no word left lying where an editor answered). Two were red on the code as it stood.
+  ROUND FIVE, AND WHAT IT TAUGHT. THE CONTROL WAS RED: the newest row named two waiting places in a
+  fixed order, and they sort by their pages' random names. A coin. It reads them sorted now. And two
+  breaks were green again behind a second safety, so each got a row only it can turn red.
+  ROUND SIX, on the code as it merges, the control 26 of 26, eleven breaks, every one red: letting go of
+  the door's place whoever's it is (four rows); this page's own taken to be where it would write now
+  (the Edit post row), and where it last wrote (the row where the second tab drew on the first's); the
+  host's word taking what nobody handed (eight rows); leaving what was handed (two); the word not heard
+  by the next editor, and not left by the host (the row with no editor, each); the host letting go
+  blind (two); a note never saying it was handed (four); a handed drawing's editor taking the door from
+  another tab's (two); and a host that names no editor not answered for the other one (its row).
+
+A BYTE CEILING, HELD AND NOT RAISED. The affected suites, run whole: one red, `verify_inline`, "the
+compose lifecycle costs a host no more than 5,364 bytes -- 6,119 B served". The exact letting-go had gone
+into the host's own file. The brief: "Never raise a line ... to earn a pass". So the rule moved to the
+editor's side (lib/composekeep.js `forget`, `gone`), which is the editor's own page's to pay for; the host
+keeps one call, one test of one note and one word left; and the rest was paid back in the same file (one
+statement for the handle's state, one function for "the editor is up" where three places said it, the
+refusal's reason in its comment where it is stripped before serving). 5,362 B. The time comparison went
+too: a note that says "handed, and not drawn on since" is the drawing its host holds, whenever that was.
+
+LEFT, AND SAID:
+- YOUR PROFILE'S FIELDS IN TWO TABS are one record still, the last typed in: three short fields, nothing
+  drawn, and two half-typed bios do not join into one. For the owner's board.
+- TWO TABS OF EDIT POST come back joined, each tab's words on a line of their own: nothing lost, and odd
+  to read. The same.
+- "COULDN'T KEEP IT — IT STAYS WAITING" is what Keep for later says of a drawing with words not written
+  yet. True, and it does not say why. The kinder mend is that a saved piece keeps the words typed for
+  it (Save and Open would then bring Text's box back with it): that changes what two buttons do, so it
+  is the owner's, with a picture.
+- TWO WINDOWS BOTH SHOWING AND BOTH DRAWN ON INSIDE ONE SAVE (about a twentieth of a second) can still
+  cross, where each had laid in the same drawing: the door's place is one name in the store. One person
+  with one hand cannot do it.
+- A PAGE THAT WAS OPEN BEFORE THIS SHIPS signs nothing, so beside a new page it writes as it always did
+  until it is reloaded.
+
+LEARNED:
+- A SAFETY BEHIND A SAFETY HIDES BOTH FROM A CHECK. Words joined once, and what waited let go: either
+  alone kept the rows green. Each needed a row the other could not save.
+- A ROW THAT STOPS ON A MISSING BUTTON SAYS "THE SECTION STOPPED", AND NOTHING OF WHAT WAS WRONG. Ask
+  whether it is there, and read what is missing.
+- THE FIRST CUT OF "NEVER LOSE IT" REFUSED WHERE IT COULD NOT KEEP BOTH. Refusing is a loss of its own
+  for somebody with no signal: the drawing they asked for stayed out of reach. Waiting in place costs
+  nothing and needs no network.

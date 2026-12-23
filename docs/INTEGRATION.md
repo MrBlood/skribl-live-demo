@@ -1221,7 +1221,11 @@ Three rules: **say `keep()` first**, since a new key lets go of what the handle
 held for the last one (one thing's drawing is never shown at another); **put the
 person in the key**, or two people who sign in on one browser meet each other's
 drawings; and **`forget()` once it is posted**, or it is offered again. Put away
-with its × it stays. `setPayload`'s third argument (a time, in milliseconds)
+with its × it stays. Two tabs of your page opened for one key never write over
+each other: the second tab's drawing waits beside the first, and the next time
+the key is opened the editor offers it in a line of its own ("Another drawing is
+waiting, from a different tab at 9:41 PM": Open it, or Keep for later). `forget()`
+lets go of the drawing this page drew or was handed, and never of another tab's. `setPayload`'s third argument (a time, in milliseconds)
 lets the newer win: what was drawn after you were handed your copy, and never
 added, comes back over it. Nothing leaves the device; it is kept for a
 fortnight, two dozen drawings at most (`lib/composekeep.js`, which only a

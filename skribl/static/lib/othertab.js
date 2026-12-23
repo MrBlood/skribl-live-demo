@@ -36,7 +36,7 @@
  *   slot.adopt()          this tab just opened the drawing in the slot, so it
  *                         may write over that one without moving it
  *   slot.offer({ later(text, at) -> Promise<bool>, current() -> text,
- *                keep() -> Promise<bool>, restored, note(words) })
+ *                keep() -> Promise<bool>, fresh(), restored, note(words) })
  *                         after the editor has restored: offer what waits.
  *                         "Open it" keeps this tab's drawing in Drafts (keep();
  *                         if it can't, current() waits in the other's place),
@@ -68,6 +68,32 @@
       return ' on ' + d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' at ' + tm;
     } catch (_) { return ''; }
   }
+
+  /* THE QUESTION'S ONE LINE, made once a page: its words, Open it, Keep for
+     later and Not now. The editors' own pages ask with it (offer, below), and
+     so does a drawing kept over a host's page (lib/composekeep.js): one
+     question, in one place, in the same words. */
+  var asked = null;
+  function line() {
+    if (asked) return asked;
+    var bar = doc.createElement('div');
+    bar.className = 'othertab';
+    bar.setAttribute('role', 'status');
+    bar.setAttribute('aria-live', 'polite');
+    bar.innerHTML = '<span class="othertab-words"></span>'
+      + '<button type="button" class="othertab-open">Open it</button>'
+      + '<button type="button" class="othertab-later">Keep for later</button>'
+      + '<button type="button" class="othertab-x" aria-label="Not now">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
+      + 'stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+    bar.hidden = true;
+    doc.body.appendChild(bar);
+    asked = { bar: bar, words: bar.querySelector('.othertab-words'), open: bar.querySelector('.othertab-open'),
+              later: bar.querySelector('.othertab-later'), x: bar.querySelector('.othertab-x') };
+    return asked;
+  }
+  function waitingWords(at) { return 'Another drawing is waiting, from a different tab' + when(at) + '.'; }
+  var NO_ROOM = 'There\u2019s no room here to keep both. Keep it for later instead.';
 
   function slot(key) {
     var me = Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -165,24 +191,13 @@
         var list = waiting();
         if (!list.length) { hide(); say(); return; }
         var entry = list[0];
-        if (!bar) {
-          bar = doc.createElement('div');
-          bar.className = 'othertab';
-          bar.setAttribute('role', 'status');
-          bar.setAttribute('aria-live', 'polite');
-          bar.innerHTML = '<span class="othertab-words"></span>'
-            + '<button type="button" class="othertab-open">Open it</button>'
-            + '<button type="button" class="othertab-later">Keep for later</button>'
-            + '<button type="button" class="othertab-x" aria-label="Not now">'
-            + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
-            + 'stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
-          doc.body.appendChild(bar);
-          bar.querySelector('.othertab-x').addEventListener('click', function () { hide(); say(); });
-        }
-        var words = bar.querySelector('.othertab-words');
-        var openBtn = bar.querySelector('.othertab-open');
-        var laterBtn = bar.querySelector('.othertab-later');
-        words.textContent = 'Another drawing is waiting, from a different tab' + when(entry.at) + '.';
+        var q = line();
+        bar = q.bar;
+        q.x.onclick = function () { hide(); say(); };
+        var words = q.words;
+        var openBtn = q.open;
+        var laterBtn = q.later;
+        words.textContent = waitingWords(entry.at);
         /* OPENED THE WAY EVERY VISIT OPENS ONE. The other becomes the newest
            and the page reloads: the editor's own boot restore -- the tested
            path, media and all -- does the rest. Nothing is replaced until this
@@ -202,10 +217,13 @@
             s.removeItem(entry.key);
           } catch (_) {
             put.forEach(function (k) { try { s.removeItem(k); } catch (e) {} });
-            words.textContent = 'There’s no room here to keep both. Keep it for later instead.';
+            words.textContent = NO_ROOM;
             return;
           }
           if (kept) { try { ss().setItem(KEPT, '1'); } catch (_) {} }
+          /* Words in Text's box go with the drawing that waits (they are in
+             it: `aside`), so the box is the other's to fill after the reload. */
+          if (aside && opts.fresh) opts.fresh();
           frozen = true;
           hide();
           (opts.open || function () { global.location.reload(); })();
@@ -243,5 +261,39 @@
              frozen: function () { return frozen; } };
   }
 
-  global.SkriblOtherTab = { slot: slot };
+  /* WHAT BOTH EDITORS DO WITH THE QUESTION'S TWO ANSWERS, on their own pages
+     and over a host's (said once here: the Pad and Flip each pass what
+     differs, how a waiting drawing becomes a draft and how they say a thing).
+     WORDS WAITING IN TEXT'S BOX ARE NEVER DROPPED BY EITHER (Dec 23). Drafts
+     holds a drawing and never that box. So a waiting drawing with words not
+     written yet is not filed without them: it stays waiting, whole, and
+     Open it brings it back with its words (until then it was filed, an empty
+     draft where there were only words, and they were gone). And what is on
+     the canvas with words waiting is not kept in Drafts either: keepShown
+     says no, the drawing waits whole where it is kept, and Text's box is
+     emptied for the other's words (wordsAway), this tab's own being in the
+     drawing that waits. */
+  function wordsAway() { if (global.SkriblText && global.SkriblText.forget) global.SkriblText.forget(); }
+  function keepShown() {
+    var D = global.SkriblSavedDrafts, T = global.SkriblText;
+    if (T && T.words && T.words()) return false;
+    return D && D.keepShown ? D.keepShown() : false;
+  }
+  /* `kind` 'pad' or 'flip'; `words`: it has words in Text's box; `say`: the
+     editor's own toast. True once it is in Drafts, named for where it came
+     from; the toast says where it went, or why it could not. */
+  function keepLater(kind, payload, at, words, say) {
+    var D = global.SkriblSavedDrafts, STAYS = 'Couldn\u2019t keep it \u2014 it stays waiting';
+    if (words) { say(STAYS); return false; }
+    if (!D || !D.keep) return false;
+    var t = at ? new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+    return D.keep(kind, 'From another tab' + (t ? ', ' + t : ''), payload).then(
+      function () { say(D.where() === 'account' ? 'Kept in your drafts' : 'Kept in Drafts on this browser'); return true; },
+      function (e) { say((e && e.message) || STAYS); return false; });
+  }
+
+  /* `line()`: the question's line itself ({ bar, words, open, later, x }), for a
+     keeper with a store of its own; `words(at)` and `noRoom`, what it says. */
+  global.SkriblOtherTab = { slot: slot, line: line, words: waitingWords, noRoom: NO_ROOM,
+                            keepLater: keepLater, keepShown: keepShown, wordsAway: wordsAway };
 })(window);

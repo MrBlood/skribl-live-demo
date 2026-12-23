@@ -1229,7 +1229,26 @@ function restoreAutosave(data) {
    canvas, Undo reaching its lines. What was undone comes back as undone, as a
    reload of the Pad's own page brings it. A line the page went in the middle
    of is closed where it stopped. A photo or a song whose bytes did not come
-   back is asked for again by its card in the drawer, as on that page. */
+   back is asked for again by its card in the drawer, as on that page.
+   ANOTHER TAB'S, WAITING FOR THE SAME DOOR, is offered as the Pad's own page
+   offers one (`later`, `keepShown`, `fresh`, `note`: lib/composekeep.js
+   offer; lib/othertab.js keepLater, keepShown, wordsAway, the two editors'
+   one way), and kept for later with its photo and its song, which that
+   keeper holds. */
+function keptAsSkribl(text, media) {
+  const d = unpackDraft(JSON.parse(text)), pm = d.photoMeta, mm = d.musicMeta;
+  const pts = d.strokes || [], groups = (d.strokeGroups || []).slice();
+  const open = pts.length - groups.reduce((n, g) => n + g, 0);
+  if (open > 0) groups.push(open);
+  return { d, pts, groups, payload: {
+    version: 2, schemaVersion: 2, playbackMode: 'replay', fps: null, title: d.title, canvasSize: d.canvasSize,
+    pauseMode: d.pauseMode, playSpeed: d.playSpeed || 'auto', playLoop: d.playLoop, takes: d.takes,
+    wrap: media.wrap ? Object.assign({}, d.wrap, { paper: JSON.parse(media.wrap) }) : d.wrap,
+    frames: [{ strokes: pts, strokeGroups: groups, baseSnapshot: d.baseSnapshot, background: d.background, recolors: d.recolors,
+               photo: media.photo ? Object.assign({}, pm, { data: media.photo }) : null,
+               music: media.music ? Object.assign({}, mm, { data: media.music }) : null }]
+  } };
+}
 if (window.SkriblKeep) window.SkriblKeep.attach({
   editor: 'pad',
   empty: () => !hasContent && !strokes.length && !redoStack.length && !_mediaPresent() && !wordsWaiting(),
@@ -1241,19 +1260,17 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
     music: (audioEl && audioEl._draftData) || null,
     wrap: window.SkriblWrapPaper ? window.SkriblWrapPaper.whole() : null
   }),
+  later: (text, media, at) => {
+    let k;
+    try { k = keptAsSkribl(text, media); } catch (e) { console.error('[skribl] a waiting drawing could not be read:', e); return false; }
+    return window.SkriblOtherTab.keepLater('pad', k.payload, at, k.d.text, (w) => showToast(w, null));
+  },
+  keepShown: () => window.SkriblOtherTab.keepShown(),
+  fresh: () => window.SkriblOtherTab.wordsAway(),
+  note: (words) => showToast(words, null),
   lay: (text, media) => {
-    const d = unpackDraft(JSON.parse(text)), pm = d.photoMeta, mm = d.musicMeta;
-    const pts = d.strokes || [], groups = (d.strokeGroups || []).slice();
-    const open = pts.length - groups.reduce((n, g) => n + g, 0);
-    if (open > 0) groups.push(open);
-    loadSkribl({
-      version: 2, schemaVersion: 2, playbackMode: 'replay', fps: null, title: d.title, canvasSize: d.canvasSize,
-      pauseMode: d.pauseMode, playSpeed: d.playSpeed || 'auto', playLoop: d.playLoop, takes: d.takes,
-      wrap: media.wrap ? Object.assign({}, d.wrap, { paper: JSON.parse(media.wrap) }) : d.wrap,
-      frames: [{ strokes: pts, strokeGroups: groups, baseSnapshot: d.baseSnapshot, background: d.background, recolors: d.recolors,
-                 photo: media.photo ? Object.assign({}, pm, { data: media.photo }) : null,
-                 music: media.music ? Object.assign({}, mm, { data: media.music }) : null }]
-    }, false);
+    const { d, pts, groups, payload } = keptAsSkribl(text, media), pm = d.photoMeta, mm = d.musicMeta;
+    loadSkribl(payload, false);
     const undone = d.redoStrokes && d.redoStrokes.length;
     if (groups.length || undone) rebuildHistoryForRestore(undone ? d.redoStrokes : pts, undone ? d.redoStrokeGroups : groups, groups.length, !!preRecordSnapshot);
     if (pm && !media.photo) pendingPhotoMeta = pm;
@@ -1336,22 +1353,19 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
   if (padSlot) padSlot.offer({
     restored: !!saved && !draftAsked,
     note: (words) => showToast(words, null),
-    current: () => (hasContent || strokes.length || redoStack.length) ? JSON.stringify(serializeAutosave()) : null,
-    keep: () => window.SkriblSavedDrafts && window.SkriblSavedDrafts.keepShown ? window.SkriblSavedDrafts.keepShown() : false,
+    current: () => (hasContent || strokes.length || redoStack.length || wordsWaiting()) ? JSON.stringify(serializeAutosave()) : null,
+    keep: () => window.SkriblOtherTab.keepShown(),
+    fresh: () => window.SkriblOtherTab.wordsAway(),
     later: (text, at) => {
-      if (!window.SkriblSavedDrafts || !window.SkriblSavedDrafts.keep) return false;
       let d;
       try { d = unpackDraft(JSON.parse(text)); } catch (e) { console.error('[skribl] a waiting drawing could not be read:', e); return false; }
-      const when = at ? new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
       // Its canvas goes with it, as a post's does: without it the draft opened
       // on whatever shape the opening window chose.
       const payload = { version: 2, schemaVersion: 2, playbackMode: 'replay', fps: null, canvasSize: d.canvasSize || null,
         ...(d.wrap ? { wrap: d.wrap } : {}),
         frames: [{ strokes: d.strokes || [], strokeGroups: d.strokeGroups || [], baseSnapshot: d.baseSnapshot || null,
                    background: d.background || null, photo: null, music: null }] };
-      return window.SkriblSavedDrafts.keep('pad', 'From another tab' + (when ? ', ' + when : ''), payload)
-        .then(() => { showToast(window.SkriblSavedDrafts.where() === 'account' ? 'Kept in your drafts' : 'Kept in Drafts on this browser', null); return true; },
-              (e) => { showToast((e && e.message) || 'Couldn’t keep it — it stays waiting', null); return false; });
+      return window.SkriblOtherTab.keepLater('pad', payload, at, d.text, (w) => showToast(w, null));
     }
   });
   else if (saved && !draftAsked) showToast('Draft restored', null);
