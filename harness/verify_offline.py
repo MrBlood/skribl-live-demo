@@ -180,6 +180,15 @@ try:
               asked["status"] == 200 and asked["fake"] not in files and asked["real"] in files,
               f"{asked['status']}; {asked['fake']} kept: {asked['fake'] in files}; {asked['real']} kept: {asked['real'] in files}")
 
+        # WHAT COMES ONCE THE PAGE IS UP IS KEPT TOO (Dec 23: How it works' own scripts are asked for when the page
+        # has loaded and is idle, _skribl_vendor.html skriblLoadHelp, and no longer by the page's own tags). Waited
+        # for here with a signal, as a person's first minute in the app would bring them.
+        try:
+            pg.wait_for_function("() => window.SkriblHelpReady === true", timeout=15000)
+            came = True
+        except Exception:  # noqa: BLE001 -- they never came: the row below says so
+            came = False
+
         print("\nOFFLINE — the server is gone")
         down()
         try:
@@ -189,6 +198,25 @@ try:
         except Exception:
             booted = False
         check("the Pad still opens, and boots, with no server at all", booted)
+        helped = None
+        if booted:
+            try:
+                pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); document.getElementById('menuBtn').click(); }")
+                pg.wait_for_timeout(250)
+                pg.evaluate("() => document.getElementById('helpItem').click()")
+                pg.wait_for_function("() => !document.getElementById('helpDrawer').hidden", timeout=15000)
+                pg.wait_for_timeout(400)
+                pg.fill("#helpSearch", "loop")
+                pg.wait_for_timeout(500)
+                helped = pg.evaluate("""() => ({ ready: !!window.SkriblHelpReady, often: document.querySelectorAll('#askOften > *').length,
+                    answers: !document.getElementById('helpLook').hidden || !document.getElementById('askBest').hidden })""")
+                pg.keyboard.press("Escape")
+            except Exception as e:  # noqa: BLE001 -- the row says what stopped it
+                helped = {"error": str(e).splitlines()[0][:120]}
+        check("...and How it works opens there whole, its search answering: its own scripts, which come once the page is up,"
+              " were kept as they came",
+              came and bool(helped) and bool(helped.get("ready")) and helped.get("often", 0) >= 3 and bool(helped.get("answers")),
+              f"came with a signal: {came}; with none: {helped}")
         check("...from the last page that loaded, not an older one",
               booted and pg.evaluate(NONCE) == last, f"{pg.evaluate(NONCE)!r} vs {last!r}")
         try:

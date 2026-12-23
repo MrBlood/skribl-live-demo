@@ -3108,6 +3108,20 @@ Later, when it's calm
     is set, which is how blooby.app serves it (1,234 B more of page, and
     posttarget.js and handoff.js), while main's check reads 517,037 B on the
     default dress. So the first piece also moves the budget to that dress.
+    THE FIRST PIECE, BUILT Dec 23: How it works' own scripts (the search, the
+    examples, Ask, the little book, Draw along; five files, about 15 KB over
+    the wire) come once the page is up, and the budget is counted in Blooby's
+    dress: the Pad 506,127 B against 520,000 (it stood at 520,823), Flip
+    531,883, the post box 503,761. First ink on a slow phone, read off the
+    screen (harness/tools/firstink.py), main and this in turns: Home to Draw 5.26
+    to 5.17 s, the Studio to Draw 5.18 to 5.07 s, Flip 6.34 to 5.78 s; a tenth
+    on the Pad is inside the rig's own spread. NEXT, in order of what
+    they weigh: How it works' markup (about 27 KB of the page: it needs the
+    service worker to keep it for a phone with no signal, so it is rehearsed
+    and read cold), the card on a button (lib/learncard.js, 12 KB: a button
+    can be held from the first moment, so its settings row has to be right
+    before it arrives), then music, export, posting, Text, watercolor,
+    recolor, the eyedropper and the photo extras.
 34. X6 Blooby peeking from the empty places.
 35. N6 Little touches from the first brief: undo you can feel, a colour
     picker that blooms, export progress drawn as a sketch filling in.

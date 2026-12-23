@@ -73575,3 +73575,232 @@ LEARNED:
   judge it; now it does. (WORKING-AGREEMENTS.md, "How work ships here", has the line.)
 - TWENTY-SIX ROWS WERE THE RIGHT NUMBER AND THE WRONG PLACE. A second file costs nothing; a red main
   costs the owner a morning's trust in green.
+
+## After v331 -- Main after #1487: one video row red once, green alone and green run again; the row now says which condition (Dec 23, 7:45 to 8:32 AM)
+
+MAIN'S RUN AFTER #1487 (51352575848, read at 7:57 AM): 29 of 30 jobs green, both halves of the split suite
+among them (verify_keepdrawing 41 rows, verify_keepdrawing2 27, on both lanes). sqlite 11/16 took 45 min
+where its neighbours took 27: its own log says why, sixteen and a half minutes installing the browser on
+that runner, the suites themselves 28. ONE RED, postgresql 4/10, `verify_flipwater` 42 of 43:
+"Flip's MP4 and WebM: each still page has its paint in every frame, the page that draws itself grows its
+paint frame by frame to the whole, and the second loop is the first, frame for frame", with
+`{"mp4": [70, ...], "webm": [71, ...]}` and every number in the detail as it should be.
+
+A RED THAT MEASURES RUNS AGAIN ALONE BEFORE IT IS BELIEVED. Alone here: 43 of 43 (2.9 min). The job run
+again on GitHub (attempt 2): green, 34 min, and with it the run, at 8:32 AM; the red-main issue (#1486)
+closed itself. Nothing merged that night touches video (the two-tab mend is the keepers', the hosts' and
+the shelf's; #1487 is the harness's). INTERMITTENT, AND NOT EXPLAINED: the row holds eight conditions in
+one `and`, and its detail shows a sample of the frames, so the log cannot say which one failed. (One more
+frame in the WebM than in the MP4 is how it always is: 91 and 90 here, 101 and 100 the next run.)
+
+SO THE ROW SAYS WHAT IS WRONG NOW (`wrong(v)`, harness/verify_flipwater.py): each condition in words when
+it fails (the loops differing, and at which frame; a still page off its paint; the page that draws itself
+starting too full, shrinking, growing in too few steps, or ending short), beside the sample it always
+gave. Green it prints `{"mp4": [], "webm": []}`. The next red names itself. NOT HARDENED: nothing is
+loosened, since nothing is known to be the box's.
+
+## After v331 -- How it works' own scripts come once the page is up, and the first open's budget is held in Blooby's own dress (Dec 23, about 7:30 to 10:15 AM)
+
+The owner's brief (docs/THREE-DAYS.md, day one, 2): "The wait a hand can feel ... Drawing first was measured
+at 1.9 and is already my yes, How it works out of the first open first. Hold the budget in Blooby's own
+dress, the way blooby.app serves it ... Never raise a line or move the ready mark to earn a pass." This is
+the first piece of drawing first (FUTURE.md 18b), and the budget moved to the dress people are sent.
+
+WHAT THE FIRST OPEN WAS, counted on main (d8ed8aed) on a server in Blooby's dress, the lock off: the Pad 135
+files and 520,823 B before it can be drawn on, 823 B OVER its 520,000 (412 over on Dec 22; the two-tab mend
+since); Flip 130 files and 546,559 B of 560,000; the Pad in a post box 134 files and 518,411 B of 530,000.
+main's own check read the Pad 2,615 B under, on the runner's shared server, in Skribl's own dress.
+
+AS BUILT
+- FIVE OF HOW IT WORKS' SIX SCRIPTS COME ONCE THE PAGE IS UP (skribl/templates/skribl/_skribl_vendor.html,
+  `skriblLoadHelp`): its search (lib/helpsearch.js), its examples (lib/helplearn.js), Ask (lib/ask.js), Draw
+  along (lib/drawalong.js) and the little book (lib/book.js), about 15 KB over the wire. They are asked for
+  when the page has loaded and is idle (4 s at the latest), one after the other in the order the page had
+  them, and the search is then started as each editor started it at boot. The sixth, the card on a button
+  (lib/learncard.js), stays in the page: a button can be held from the first moment.
+- EVERY WAY IN WAITS FOR THEM: each editor's `openHelpDrawer` (the menu's row, Flip's "New here?" note), a
+  help card's More, a host's "show its help". Asked for sooner than they are in, the drawer opens as they
+  arrive, so each part of it finds itself opened as it always was. Where they cannot come at all (no signal,
+  and never fetched), it opens all the same: its words are the page's own.
+- The drawer's markup is still the page's (about 27 KB of it, the next piece; it needs the service worker
+  to keep it, so it is rehearsed and read cold).
+- THE BUDGET IS COUNTED IN BLOOBY'S DRESS (harness/verify_firstopen.py): a server of the suite's own
+  through harness/owndb.py, at an address `SKRIBL_SOCIAL_HOME_HOSTS` names, the lock off; a row that the
+  page counted is the dressed one (it asks for posttarget.js and handoff.js, which only that dress has). No
+  line moved. The suite leaves `SAME_ON_BOTH` (it has a database of its own now) and runs on both lanes.
+- harness/tools/firstink.py, new: the wait a hand can feel, read off Chrome's own film of the screen with
+  nothing asked of the page. An impatient finger draws from the moment of the tap; the frames say when the
+  paper showed, when ink first showed, and how many strokes left nothing. Journeys: Home to Draw, the Studio
+  to Draw, Flip, a draft coming back whole, a post's picture. (Found building it: the film stops at a
+  navigation unless it is started again; a `time.sleep` starves the film's own frames, since they are
+  answered from the thread that sleeps; and dark ink on a light paper is ink too.)
+
+THE NUMBERS AFTER, in Blooby's dress: the Pad 130 files and 506,127 B, 13,873 B of room; Flip 125 files and
+531,883 B; the Pad in a post box 129 files and 503,761 B (once 491,568 with a file fewer in before the mark,
+as on Dec 22).
+FIRST INK, the slow phone (CPU four times slower, 1.6 Mbps, 150 ms), main and this change in turns in one
+hour on the box alone, four runs of each, medians, each run's own spread beside it:
+- Home's Make, then Draw: 5.26 s (5.09 to 7.68) to 5.17 s (4.67 to 5.50).
+- The Studio's Draw: 5.18 s (5.13 to 5.54) to 5.07 s (4.75 to 5.26).
+- Flip: 6.34 s (5.71 to 6.92) to 5.78 s (5.54 to 5.86).
+SAID PLAINLY: a tenth of a second on the Pad, inside the rig's own spread (a finger's stroke lands about
+once a second); about half a second on Flip. The piece is 3% of the first open's bytes. The budget is the
+number this one stands on; the wait a hand feels moves with the pieces to come (FUTURE.md 18b: 4.3 to 1.9
+s is all of them).
+
+SHOWN RED (harness/tools/breaks.py; each break on a worktree of HEAD)
+- verify_firstopen, 17 rows (4 new), control 17/17: Ask's script put back on the Pad's page, 15/17 (the
+  Pad's row and the post box's); the little book's on Flip's page, 16/17 (Flip's); the scripts never asked
+  for, 14/17 (all three, "never came"); one left off the list, 14/17. The dress row, on a server that names
+  no address of the site's: 16/17.
+- verify_padopen "early", 2 new rows (How it works asked for with its scripts held back: the drawer waits,
+  then opens as they arrive, Ask's home filled and its search alive, on each editor), control 3/3: the
+  Pad's wait taken out, 2/3; Flip's, 2/3.
+- verify_help, control 95/95: the search never started by the loader, 61/95.
+- verify_offline, 1 new row (with no server at all, How it works opens whole, its search answering: the
+  scripts that come once the page is up were kept as they came), control 33/33: the scripts asked for only
+  at the tap, 32/33.
+
+FOUND ON THE WAY
+- verify_surfaces' census of unread modules called lib/learncard.js unread on both editors: its reader,
+  lib/ask.js, was no longer among the page's tags. RED, AND RIGHT TO ASK. The files a page asks for later
+  are loaded on that page all the same, so they are its readers too, and each is held to the same question
+  (`_later`). Shown red again with Ask taken off the later list: the examples and the little book unread
+  on both editors.
+- The first calibration's "never asked for" break did not report beside four others: the suite's dress
+  probe waited for the page's `load`, 30 s, under five servers. It waits for the page as the opens do now
+  (commit, then the boot mark), and the break reported alone.
+
+RUNS. Forty-six suites that read the editors' page, How it works, what the player loads and what every
+page carries, three at a time: 44 green, 6,474 rows. verify_surfaces red, above. verify_helpdemos
+INTERMITTENT: 148/149 beside others, 149/149 alone; the row is the examples' row gliding on a click, read
+on every frame ("many places": 7 that time), and it is the box, three suites deep. Then, alone:
+verify_firstopen 17/17, verify_offline 33/33, verify_surfaces 16/16. Not the full battery.
+NEAR CI'S LIMIT, AND NOT THIS CHANGE'S: verify_ux took 578 s here beside two others, and the runner named
+it. On main's last run it took 471 s (sqlite 11/16) and 443 s (postgresql 9/10) of its 600. It gained no
+row here. THE NEXT ROWS FOR IT BELONG IN A SUITE OF ITS OWN.
+
+WHAT IT DOES TO THE PAD AND FLIP: shared. One loader, and each editor's `openHelpDrawer` waits the same way.
+
+LEFT, AND SAID
+- A page opened for the first time with a signal and closed inside its first seconds, then opened with
+  none: How it works opens with its words and no search (its scripts were never fetched). They are fetched
+  the moment the page is idle, and kept by the service worker from then on.
+- Not measured on an iPhone. The slow phone is Chrome playing one.
+
+## After v331 -- The owner's idea: PAD and FLIP as a tab on the paper (tried on, not built; Dec 23, about 9 AM)
+
+The owner, 9:03 AM, with "Blooby-tabs.zip" (a README, a design brief, eight pictures, a preview page, and a
+reference tab: a stylesheet, a script and its check): "Here's an idea for how to denote pad/flip instead of
+the PAD/FLIP next to blooby. Tell me what you think". The pack's own request: "Replace the purple PAD and
+FLIP badges beside the Blooby signature with one curved tab just above the canvas. Center it in the open
+space between the logo and Add or Post. Keep the top border visible under the tab. ... Match the tab to the
+active canvas background. Change the label color automatically so the text always has at least 4.5:1
+contrast. The tab should identify the editor without accepting taps or appearing in the artwork."
+
+A QUESTION FOR A VIEW, NOT A YES: nothing is built. The box it would replace is the owner's own pick of
+Dec 19 ("PAD and FLIP in a box", five rounds).
+
+THE TRY-ON. A server of its own in Blooby's dress, each editor opened on a phone (402 by 874, touch) and a
+desk (1440 by 900), light and dark; "today" taken; then, IN THAT PAGE ONLY, today's box hidden and the
+pack's own tab mounted as its README says (host `.canvas-area` / `.flip-stage`, frame `.canvas-wrap` /
+`.flip-wrap`, logo `.header .brand` / `.header .flip-word`, action `#postBtn`, the ground the editor's own
+`bgColor`, the page's colour read off the screen just above the frame); the same picture taken again. The
+page's own Content-Security-Policy refused the pack's script, as it should; the try-on's browser was told
+to let it through. Five pictures went to the owner, today over the tab, the phone's at its real size.
+WHAT WAS MEASURED:
+- THE CANVAS DID NOT MOVE in any of the eight (the Pad and Flip, phone and desk, light and dark): the
+  frame's box the same to the hundredth of a pixel before and after.
+- WHERE IT SITS, by the pack's rule (halfway between the logo's right and Post's left, clamped to the
+  frame's straight top, 1.5px above it): the Pad's phone 70 by 17 at x 103.19, y 80.5 (the frame's top 99,
+  the top bar's row ending at 60); the desk 78.39 by 19.03 at x 593.48, y 69.45 (the frame from 361 to
+  1079, its top 90); Flip's phone at y 57.5, where 9px lie between the bar (67) and the page (76): 2.5px
+  under the row of buttons (Post ends at 55), to the left of every one.
+- ITS COLOURS ON A NEW CANVAS. A new canvas wears the theme's own ground (Paper in light, Dark in dark),
+  so the tab's fill against the page behind it is 1.00:1 in light (#F6F2EA on #F4F1FA) and 1.04:1 in dark
+  (#0D0F14 on #12141E), and the pack draws it as an OUTLINE both times (#555A68 in light, #838897 in dark),
+  heavier than the canvas's own hairline. The solid tab of the pack's pictures is the paper picked against
+  the theme: Paper on the dark page 16.43:1, Dark on the light page 17.17:1.
+- ITS WORD: slate (#3B4251) on Paper 9.02:1, white on Dark 19.17:1, slate on White 10.08:1; today's box,
+  #efeaff on #6d4cf0, 4.54:1. Its letters 10.75px at 700 on a phone and 12.04px on a desk; today's 10.1px
+  and 13.66px at 800 (the box 39.06 by 18.97 and 53.38 by 26.27).
+- WHILE DRAWING, on a phone: the bar is the timer and Done (`body.recording`), today's wordmark and box
+  gone. The tab stays, and by the pack's rule HOPS 38px to the left (x 103.19 to 65.2) as the first line
+  starts, the logo having no box to be halfway from, and back at Done.
+- A TAKE JUST SAVED: the Saved line (368.7 by 38 at 16.7, 80) lies on the tab's place and covers it whole.
+- A DRAWER OPEN, on a phone: the page slides up under the bar (`.header.over-canvas`, the frame's top at
+  -185), the tab has nowhere to be and hides, where today's box is still painted. So the two trade places:
+  the box is there with a drawer open and gone while drawing, the tab the other way round.
+- "Remove the decorative stacked pages from Flip": none found. Flip's frame wears the Pad's ring and its
+  close shadow and nothing else (flip.css, `.flip-wrap`).
+
+WHAT CAL SAID: likes it, and would do it with two changes. For it: once a take is saved the bar holds two
+solid purple shapes today (the box and Post) and would hold one; the paper carries its own name, as a tab
+in a sketchbook does, which sits well with "Blooby is the one home" (the bar says blooby, the paper says
+which paper); its word reads better; it costs the drawing nothing; it stays while a person draws. THE TWO
+CHANGES: (1) pin it to the paper, measured once with the bar at rest and never following the bar, so it
+cannot hop; (2) give its outline the canvas's own edge (the ring's token), so tab and paper are one sheet.
+ONE THING TO WATCH: a tab is the shape people tap to switch, and this one takes no tap; kept a plain
+label, and the first friends watched for a tap. Against the pillars: playful and kind, yes; simple, yes
+but for the tap; powerful, no change. Becoming yourself: a little, the chrome out of the paper's way.
+WHAT IT WOULD DO TO THE PAD AND FLIP: shared, one piece for both. About half a day with its checks (the
+header's and the dock's suites, both contrast halves, the box's own rows turned to the tab's).
+
+TO DRAW IT AGAIN WITHOUT THE PACK: the shape, in a 70 by 17 box, `M0 17C11 17 8 0 19 0H51C62 0 59 17 70
+17Z`; 1.12 times that on a desk; the word at 10.75px, 700, tracked 1.12px, centred at x 35.6 on a baseline
+of 12.9; slate where it has 7:1 on the fill, else whichever of black and white has more; an outline where
+the fill has under 3:1 on the page.
+
+"MOCK IT" (the owner, about 9:20 AM, to the question whether to mock it properly). The mock, "PAD and FLIP as a tab
+on the paper": https://claude.ai/artifact/UYTNcSCxybdU4a2q4gYsDi. On the practice site in Blooby's dress,
+signed in, each editor reached as a person reaches it (Home's Make, then Draw or Flip: the post box, the
+cross and Add; the Studio's Draw: the back arrow and Post), a phone at 3x and a desk at 2x, light and dark;
+today beside three ways to draw the tab, each injected into the real page in a throwaway browser:
+- A, THE PACK'S TAB AS SUPPLIED (its own script). ITS LINES LAND BETWEEN A 3x PHONE'S OWN PIXELS: its top is
+  82.5px down, 247 and a half of the screen's pixels, and its 1px outline, read off the screen row by row,
+  is half, whole, whole, half over four rows where it should fill three; its 1.5px of air is four and a half
+  pixels. Its outline is 1px where the paper's own edge is one screen pixel, a third of that.
+- B, CAL'S TWO CHANGES, the pick: pinned (the place read once with the bar at rest: halfway between the
+  wordmark and the action on a phone; never read again), the paper's own edge (the frame's ring, its colour
+  and its one screen pixel, drawn inside the tab's own shape as the ring is drawn inside the frame), on
+  WHOLE pixels (70 by 17 at x 124, y 82 on the phone's Pad; 2px of air above the paper, six of a 3x
+  phone's pixels, four at 2x, two at 1x), the word centred by its capitals' own height as today's box is.
+- C, B STANDING ON THE PAPER, one outline: a strip one screen pixel tall in the paper's colour lies on the
+  frame's own edge line between the tab's feet. The prettiest on a plain colour, AND IT COMES APART OVER A
+  PHOTO (a tab in the ground's colour joined to a picture in another), so it would have to step back to B
+  there: two behaviours where B is one. Shown, not picked.
+WHAT THE MOCK FOUND:
+- TODAY'S BOX SHOWS ONLY ON AN EMPTY CANVAS, on a phone, signed in: gone while a line is drawn (the bar is
+  the timer), and not back after, in the post box or from the Studio: beside Play the bar has no room for it
+  (`.header.tag-collapsed`). The tab stays through both.
+- THE PACK'S RULE HOPS: 39.5px to the left as the first line starts in the post box (x 123.7 to 84.2), and
+  back at Done. B does not move.
+- THE SAVED LINE LIES ON THE TAB'S PLACE, and in the post box B's top showed a pixel above it: so the tab
+  steps aside for a line of words (in a build, a fade) and comes back.
+- A DRAWER OPEN, on a phone: no tab (the paper is under the bar); today's box is gone there too once Play
+  shows.
+- FLIP, signed in: 6px under the row of buttons, 17px left of Add (the signed-out try-on had 2.5px).
+- ON A DESK the pack's place is 57px left of the paper's middle (the tab's centre at 663, the paper's at
+  720), near enough to read as a miss: B is shown there, centred on the paper (Cal's pick for a desk), and
+  beside the wordmark.
+- ANY PAPER: the tab is the ground's colour; over a photo it keeps the ground's colour from under it.
+- THE CANVAS: its frame's box and its bitmap the same in all 32 cases, 90 pictures against their own
+  "today".
+- The word on Paper 9.02:1, on Dark 19.17:1; 5.08px above its capitals and 4.09 below (half a pixel under
+  the middle, as the pack drew it), centred across to 0.02px; the tab's edge on the page 1.68:1 in light
+  and 1.73:1 in dark, the frame's own.
+
+"I LIKE B BUT DOES IT HAVE TO HOVER ABOVE CANVAS SO FAR?" (the owner, about 9:57 AM). No: the 2px was the
+pack's 1.5px rounded up to whole pixels. The same page, its answer now first: B at 2px, at 1px, and SITTING
+ON THE PAPER, each on Paper, in dark, on a coral and over a photo, a switcher changing the strip in place, the
+three magnified. SITTING ON THE PAPER (Cal's pick now): no air; the tab has no line of its own along its
+foot, and the frame's own edge line runs unbroken under it (the pack's "Keep the top border visible under
+the tab"), so its sides run down into that line. 70 by 17 at y 84 on the phone's Pad, its foot on the
+frame's top at 101; 22px under the row of buttons there and 8px on Flip (20 and 6 at 2px). One behaviour on
+every paper, a photo included: where C lays a strip over the frame's line to make one shape, this lays
+nothing on the frame. The canvas the same in every picture again.
+
+NOT DECIDED. Asked of the owner, in plain words under the link: "Shall I build B sitting on the paper,
+centred on the paper on a desk? I'd say yes." A BUILD WAITS FOR A PLAIN YES ("I like b" is of the look, and
+came with a question). NOT SEEN ON AN IPHONE: Chromium at the phone's size (this box draws the word in
+Inter). The mock's own scripts are not in the repository; what a build needs is above.

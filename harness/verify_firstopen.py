@@ -25,7 +25,20 @@ the first open (drawing first, FUTURE.md 6af's step 3).
 WHAT MOVED OUT. Skribl's ears (lib/musicears.js, Dec 22): a whole song
 brought about 3 KB with it, past the Pad's line, and nothing is there to hear
 before a song is added, so they come once the page is up. Each open is held to
-that: not among its files, and there by themselves after.
+that: not among its files, and there by themselves after. AND HOW IT WORKS' OWN
+SCRIPTS (Dec 23, FUTURE.md 18b's first piece): the search, the examples, Ask,
+the little book and Draw along, five files and about 15 KB over the wire, for
+a drawer nobody opens before they can draw; held the same way.
+
+IN BLOOBY'S OWN DRESS (Dec 23; the owner, docs/THREE-DAYS.md: "Hold the budget
+in Blooby's own dress, the way blooby.app serves it ... Never raise a line or
+move the ready mark to earn a pass"). The budget was held on the runner's
+shared server, which wears Skribl's own dress; at blooby.app the Pad's page
+says the site's words and asks for two more scripts (posttarget.js,
+handoff.js), and on Dec 22 it stood 412 B over the line this suite was green
+under. So the suite boots a server of its own at an address
+SKRIBL_SOCIAL_HOME_HOSTS names, the lock off (the pages its owner is sent),
+and counts there. No line moved.
 
 THE INSTRUMENT IS SHOWN ABLE TO SEE. A count of nothing passes any ceiling,
 so each open must have counted the editor's own big files (app.js and
@@ -35,14 +48,68 @@ the same count is made of the Pad given one more script at the end of its page
 come out one file and its bytes heavier, so a measure that missed a late
 script would show it here.
 """
+import atexit
 import base64
 import os
+import secrets
+import socket
+import subprocess
 import sys
+import tempfile
+import time
+import urllib.request
+from pathlib import Path
 
 from assertions import make_check
-import browsing
+import browsing  # noqa: F401  -- the harness's own way to a browser, as every suite's
+import owndb
 
-BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+# ---- a server of its own, in Blooby's own dress, the lock off ------------------
+TMP = tempfile.mkdtemp(prefix="firstopen-")
+OWN = owndb.fresh(os.path.join(TMP, "site.db"))
+PORT = free_port()
+BASE = f"http://localhost:{PORT}"
+ENV = dict(os.environ, DATABASE_URL=OWN.url, SECRET_KEY="verify-firstopen-" + secrets.token_hex(8),
+           SKRIBL_CSRF_PROTECT="1", SKRIBL_STAND_IN="0", SKRIBL_TRUSTED_PROXIES="1",
+           SKRIBL_SOCIAL_HOME_HOSTS="localhost", BLOOBY_LOCK="0")
+for k in ("SKRIBL_SOCIAL", "SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_DEMO_IDENTITY",
+          "SKRIBL_DEMO_LOGIN_KEY", "SKRIBL_SOCIAL_HOSTS"):
+    ENV.pop(k, None)
+subprocess.run([sys.executable, "-c", "from app import app, db; app.app_context().push(); db.create_all()"],
+               cwd=ROOT, env=ENV, check=True, capture_output=True, timeout=120)
+_log = open(os.path.join(TMP, "server.log"), "w")
+SERVER = subprocess.Popen([sys.executable, "-m", "flask", "--app", "app", "run", "--port", str(PORT), "--no-reload"],
+                          cwd=ROOT, env=ENV, stdout=_log, stderr=subprocess.STDOUT)
+
+
+def _stop():
+    SERVER.terminate()
+    try:
+        SERVER.wait(10)
+    except subprocess.TimeoutExpired:
+        SERVER.kill()
+
+
+atexit.register(_stop)
+for _ in range(120):
+    try:
+        with urllib.request.urlopen(BASE + "/healthz", timeout=2) as r:
+            if r.status == 200:
+                break
+    except Exception:  # noqa: BLE001 -- not up yet
+        time.sleep(0.25)
+else:
+    print(f"server on {PORT} did not answer; {open(os.path.join(TMP, 'server.log')).read()[-800:]}")
+    raise SystemExit(1)
 
 try:
     from playwright.sync_api import sync_playwright
@@ -73,9 +140,14 @@ COUNT = """(boot) => { const n = performance.getEntriesByType('navigation')[0];
            names: rs.map(e => e.name.split('/').pop().split('?')[0]) }; }"""
 
 
-def first_open(b, path, boot, extra=None, later=None):
-    """One open with an empty cache, on a phone; `extra` adds one script to the page, and `later` is
-    a file it must ask for afterwards, by itself."""
+# What a first open no longer waits for, and asks for by itself once the page is up.
+EARS = ("musicears.js",)
+HELP = ("helpsearch.js", "helplearn.js", "ask.js", "drawalong.js", "book.js")
+
+
+def first_open(b, path, boot, extra=None, later=()):
+    """One open with an empty cache, on a phone; `extra` adds one script to the page, and `later` are
+    the files it must ask for afterwards, by itself."""
     ctx = b.new_context(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True,
                         service_workers="block")
     pg = ctx.new_page()
@@ -94,12 +166,14 @@ def first_open(b, path, boot, extra=None, later=None):
     pg.goto(BASE + path, wait_until="commit")
     pg.wait_for_function(f"() => !!(window.__skriblBoot && window.__skriblBoot.{boot})", timeout=60000, polling=50)
     got = pg.evaluate(COUNT, pg.evaluate("performance.now()"))
-    if later:   # what the page asks for by itself once it is idle
+    got["came"] = {}
+    for name in later:   # what the page asks for by itself once it is idle
         try:
-            pg.wait_for_function("(n) => performance.getEntriesByType('resource').some(e => e.name.includes(n))", arg=later, timeout=15000)
-            got["came"] = True
-        except Exception:
-            got["came"] = False
+            pg.wait_for_function("(n) => performance.getEntriesByType('resource').some(e => e.name.split('/').pop().split('?')[0] === n)",
+                                 arg=name, timeout=15000)
+            got["came"][name] = True
+        except Exception:  # noqa: BLE001 -- it never came: the row says which
+            got["came"][name] = False
     ctx.close()
     return got
 
@@ -111,8 +185,17 @@ EXTRA_BODY = "/* " + base64.b64encode(os.urandom(30_000)).decode() + " */\n"
 with sync_playwright() as p:
     b = p.chromium.launch()
     seen = {}
+    # The dress the count is made in: the site's own wordmark on the Pad's page, not Skribl's.
+    _ctx = b.new_context(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True, service_workers="block")
+    _pg = _ctx.new_page()
+    _pg.goto(BASE + "/skribl-pad", wait_until="commit")
+    _pg.wait_for_function("() => !!(window.__skriblBoot && window.__skriblBoot.pad)", timeout=60000, polling=50)
+    worn = _pg.evaluate("() => ({ target: !!document.querySelector('script[src*=\"posttarget.js\"]'), handoff: !!document.querySelector('script[src*=\"handoff.js\"]') })")
+    _ctx.close()
+    check("the count is made in Blooby's own dress, as blooby.app serves the Pad: its page asks for the two scripts only"
+          " that dress has (posttarget.js, handoff.js)", worn["target"] and worn["handoff"], str(worn))
     for name, bud in BUDGET.items():
-        got = first_open(b, bud["path"], bud["boot"], later="musicears.js")
+        got = first_open(b, bud["path"], bud["boot"], later=EARS + HELP)
         seen[name] = got
         own = all(f in got["names"] for f in bud["own"])
         check(f"{name}: the measure counted the editor's own files ({', '.join(bud['own'])}) and at least a hundred",
@@ -122,7 +205,13 @@ with sync_playwright() as p:
         check(f"{name}: and downloads no more than {bud['bytes']:,} B (compressed) before it can be drawn on",
               got["bytes"] <= bud["bytes"], f"{got['bytes']:,} B, {bud['bytes'] - got['bytes']:,} B of room left")
         check(f"{name}: Skribl's ears (lib/musicears.js), which only a song needs, are not among them, and come by themselves after",
-              "musicears.js" not in got["names"] and got["came"], f"among them: {'musicears.js' in got['names']}; came after: {got['came']}")
+              "musicears.js" not in got["names"] and got["came"]["musicears.js"],
+              f"among them: {'musicears.js' in got['names']}; came after: {got['came']['musicears.js']}")
+        early = [n for n in HELP if n in got["names"]]
+        never = [n for n in HELP if not got["came"][n]]
+        check(f"{name}: How it works' own scripts (its search, its examples, Ask, the little book, Draw along) are not among them, and"
+              " come by themselves after, every one",
+              not early and not never, f"among them: {early}; never came: {never}")
         print(f"  {name}: {got['files']} files, {got['bytes']:,} B")
 
     # The instrument, shown able to see a heavier first open: the same Pad with

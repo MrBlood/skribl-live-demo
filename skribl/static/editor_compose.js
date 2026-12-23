@@ -491,7 +491,11 @@
        with its help showing). The editor's own drawer, opened as its menu's
        row opens it (lib/ask.js). */
     if (d && d.type === 'skribl:compose:help') {
-      if (typeof global.SkriblAskOpen === 'function') global.SkriblAskOpen();
+      /* Ask comes once the page is up (_skribl_vendor.html, skriblLoadHelp):
+         asked for now, and opened as it arrives. */
+      var askIt = function () { if (typeof global.SkriblAskOpen === 'function') global.SkriblAskOpen(); };
+      if (global.skriblLoadHelp && !global.SkriblHelpReady) global.skriblLoadHelp().then(askIt, askIt);
+      else askIt();
       errand = true;   // closed as it is read, the editor goes back (below)
       return;
     }

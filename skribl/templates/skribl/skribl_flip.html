@@ -703,17 +703,15 @@
      for sound. #}
   <script src="{{ skribl_asset('lib/audiosession.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/posted.js') }}" defer></script>
-  <script src="{{ skribl_asset('lib/helpsearch.js') }}" defer></script>
-  {# The examples at the top of How it works (lib/helplearn.js). It fetches
-     the in-post player and the examples only when the panel first opens. #}
-  <script src="{{ skribl_asset('lib/helplearn.js') }}" defer></script>
-  {# The card on the button: hold it, rest on it, or ? for names (lib/learncard.js). After helplearn: it borrows How it works' examples. #}
+  {# HOW IT WORKS' OWN SCRIPTS COME ONCE THE PAGE IS UP (_skribl_vendor.html,
+     skriblLoadHelp; Dec 23): the search (lib/helpsearch.js), the examples at
+     its top (lib/helplearn.js, which fetches the in-post player and the
+     examples only when the panel first opens), Ask (lib/ask.js: one question
+     in your own words, with Show me), the little book behind Ask's New here?
+     and Draw along from its pages (lib/book.js, lib/drawalong.js). In that
+     order still, and after the card below: Show me uses its cards. #}
+  {# The card on the button: hold it, rest on it, or ? for names (lib/learncard.js). It reads How it works' examples off the page as a card is shown. #}
   <script src="{{ skribl_asset('lib/learncard.js') }}" defer></script>
-  {# Ask: How it works as one question in your own words, with Show me (lib/ask.js). After learncard: Show me uses its cards. #}
-  <script src="{{ skribl_asset('lib/ask.js') }}" defer></script>
-  {# The little book behind Ask's New here?, and Draw along from its pages (lib/book.js, lib/drawalong.js). #}
-  <script src="{{ skribl_asset('lib/drawalong.js') }}" defer></script>
-  <script src="{{ skribl_asset('lib/book.js') }}" defer></script>
   {# The menu's Pad | Flip switch glides before it goes (lib/editorswitch.js); it hears the tap after each editor's leave guard. #}
   <script src="{{ skribl_asset('lib/editorswitch.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/draftstore.js') }}" defer></script>

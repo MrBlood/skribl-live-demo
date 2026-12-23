@@ -616,12 +616,34 @@ with sync_playwright() as pw:
               fgif and fgif[-1] == pages[2]["whole"], f"{fgif[-1:]} whole {pages[2]['whole']}")
         near = lambda a, b: abs(a - b) <= 0.02 * b
 
-        def right(v):   # five frames to a beat (6 a second in 30): two still pages, then the one that draws itself; twice round
-            half = len(v) // 2; one = v[:half]; grow = one[10:]
-            return (half > 20 and one == v[half:2 * half] and all(near(n, at[0]) for n in one[:5]) and all(near(n, at[1]) for n in one[5:10])
-                    and grow[0] < 0.2 * at[2] and all(b >= a - 0.02 * at[2] for a, b in zip(grow, grow[1:])) and len(set(grow)) > 12 and near(grow[-1], at[2]))
+        def wrong(v):   # five frames to a beat (6 a second in 30): two still pages, then the one that draws itself; twice round
+            """What is not as it should be, each in words (Dec 23: this row went red once on main, postgresql
+            4/10 after #1487, green alone here and on the job run again, and its detail could not say which
+            of its eight conditions it was)."""
+            half = len(v) // 2; one = v[:half]; two = v[half:2 * half]; grow = one[10:]
+            out = []
+            if not half > 20:
+                out.append(f"only {half} frames a loop")
+            if one != two:
+                d = [i for i, (a, b) in enumerate(zip(one, two)) if a != b]
+                out.append(f"the second loop differs from the first at {len(d)} of {half} frames, first at frame {d[0]}: {one[d[0]]} then {two[d[0]]}")
+            if not all(near(n, at[0]) for n in one[:5]):
+                out.append(f"the first still page reads {one[:5]}, its paint {at[0]}")
+            if not all(near(n, at[1]) for n in one[5:10]):
+                out.append(f"the second still page reads {one[5:10]}, its paint {at[1]}")
+            if grow and not grow[0] < 0.2 * at[2]:
+                out.append(f"the page that draws itself starts at {grow[0]} of {at[2]}")
+            if not all(b >= a - 0.02 * at[2] for a, b in zip(grow, grow[1:])):
+                out.append("its paint shrinks between two frames")
+            if not len(set(grow)) > 12:
+                out.append(f"only {len(set(grow))} different frames as it grows")
+            if not (grow and near(grow[-1], at[2])):
+                out.append(f"it ends at {grow[-1:]} of {at[2]}")
+            return out
         check("Flip's MP4 and WebM: each still page has its paint in every frame, the page that draws itself grows its paint frame by frame to the whole, and the second loop is the first, frame for frame",
-              all(right(v) for v in made.values()), f"{wh} {at}; {json.dumps({k: [len(v), v[:2], v[5:7], v[10:len(v) // 2:6], v[-1:]] for k, v in made.items()})}")
+              not any(wrong(v) for v in made.values()),
+              f"{wh} {at}; {json.dumps({k: [len(v), v[:2], v[5:7], v[10:len(v) // 2:6], v[-1:]] for k, v in made.items()})}; not as it should be: "
+              f"{json.dumps({k: wrong(v) for k, v in made.items()})}")
         ctx.close()
 
     # -------------------------------------------------------------------- lens

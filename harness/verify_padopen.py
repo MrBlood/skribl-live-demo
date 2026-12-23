@@ -24,7 +24,9 @@ WHAT IS ASKED, AND HOW IT IS READ
     mix, put the whole paint over the budget, so no slice ever went through
     the layers and two breaks of them stayed green.
   * A LINE DRAWN BEFORE THE LATER FILES HAVE COME is drawn: the press asks
-    nothing of a file that may still be on its way.
+    nothing of a file that may still be on its way. AND HOW IT WORKS, ASKED
+    FOR BEFORE ITS OWN SCRIPTS HAVE COME (they come once the page is up, Dec
+    23), waits for them and opens as they arrive, on the Pad and on Flip.
   * A PRESS OR A KEY FINISHES IT AT ONCE: a stroke drawn while the drawing
     is still being laid lands on the whole drawing (the canvas is then the
     drawing and the stroke, as one call paints them, as it is for the same
@@ -358,6 +360,44 @@ with sync_playwright() as p:
             check("a line drawn before the Pad's later files have come is drawn, and is there when they have",
                   len(held) == 1 and there == "undefined" and drawn > 5 and kept == drawn and not errs, f"{len(held)} held; {there}; {drawn} points, then {kept}; {errs[:2]}")
             c.close()
+            # HOW IT WORKS ASKED FOR BEFORE ITS OWN SCRIPTS HAVE COME (Dec 23: they come once the page is up,
+            # _skribl_vendor.html skriblLoadHelp). Held back here, on each editor: the page is there to draw on, the
+            # menu's row waits for them rather than opening a drawer nothing is listening in, and it opens as they
+            # arrive with Ask's home filled and its search alive.
+            for name, path, menu, row, ready in (("the Pad", "/skribl-pad", "#menuBtn", "#helpItem", "pad"),
+                                                 ("Flip", "/flip", "#moreBtn", "#miInfo", "flip")):
+                c = b.new_context(**PHONE)
+                pg = c.new_page()
+                errs, held = [], []
+                pg.on("pageerror", lambda e: errs.append(str(e)))
+                pg.route("**/lib/helpsearch.js*", lambda r: held.append(r))
+                pg.goto(BASE + path, wait_until="commit")
+                pg.wait_for_function(f"() => !!(window.__skriblBoot && window.__skriblBoot.{ready})", timeout=30000)
+                pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+                pg.wait_for_function("() => performance.getEntriesByType('resource').some(e => e.name.includes('helpsearch.js')) || !!window._skriblHelp", timeout=15000)
+                pg.evaluate("(m) => document.querySelector(m).click()", menu)
+                pg.wait_for_timeout(250)
+                pg.evaluate("(r) => document.querySelector(r).click()", row)
+                pg.wait_for_timeout(600)
+                waits = pg.evaluate("() => ({ hidden: document.getElementById('helpDrawer').hidden, ready: !!window.SkriblHelpReady })")
+                for r in held:
+                    r.continue_()
+                try:
+                    pg.wait_for_function("() => !document.getElementById('helpDrawer').hidden && document.getElementById('helpDrawer').classList.contains('open')", timeout=15000)
+                except Exception:  # noqa: BLE001 -- it never opened: the row says so
+                    pass
+                pg.wait_for_timeout(500)
+                pg.fill("#helpSearch", "loop")
+                pg.wait_for_timeout(500)
+                opened = pg.evaluate("""() => ({ open: !document.getElementById('helpDrawer').hidden, ready: !!window.SkriblHelpReady,
+                  often: document.querySelectorAll('#askOften > *').length,
+                  answers: !document.getElementById('helpLook').hidden || !document.getElementById('askBest').hidden })""")
+                check(f"{name}: How it works asked for before its own scripts have come: the drawer waits for them, then opens as they"
+                      " arrive, Ask's home filled and its search alive, and nothing throws",
+                      len(held) == 1 and waits == {"hidden": True, "ready": False} and opened["open"] and opened["ready"]
+                      and opened["often"] >= 3 and opened["answers"] and not errs,
+                      f"{len(held)} held; as it was asked for {waits}; once they came {opened}; {errs[:2]}")
+                c.close()
 
         if part("press"):
             print("\nA PRESS OR A KEY FINISHES IT AT ONCE")
