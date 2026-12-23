@@ -867,10 +867,10 @@
   doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'hidden' && keepTimer) keepNow(); });
   function fill(s) {
     if (!s || draft) return;
-    var typed = words.value.trim() ? words.value : '';     // typed while it was on its way: it stays, under what was kept
+    var typed = words.value.trim() ? words.value : '';     // typed while it was on its way: it stays, under what was kept, each once (SocialKept.once)
     filling = true;
     try {
-      words.value = (s.words || '') + (typed && s.words ? '\n' : '') + typed;
+      words.value = K.once(s.words, typed);
       grow();
       var d = s.drawing, over = d && (overs[d.editor] || overs.pad);
       if (over) {

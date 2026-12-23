@@ -668,7 +668,27 @@
    * none); what waited is let go when this page next puts or drops what it
    * was given. drop lets go of this page's own alone. Only what has words is
    * kept beside (a post, a comment, an edit); your profile's fields are one
-   * record still, the last typed in. */
+   * record still, the last typed in.
+   *
+   * THE LAST WORDS ARE IN THE NOTE TOO (Dec 23). A put goes to a store that
+   * answers later, and a page that is going does not wait for it: one try in
+   * forty here, a line typed in Make and the page left at once (Back, inside
+   * the wait every letter restarts) was in neither place: its note signed, its
+   * record never written. A drawing in an editor was never at risk (Skribl's
+   * keeper writes it into its own note as its page goes); the site's words
+   * were. So what a put says goes into its note as well, at once: whole where
+   * it is small, without its drawing where it is not (`~left` names what the
+   * store alone holds), and get gives the note's where the store has nothing
+   * newer. ONLY WHERE THE STORE ANSWERS: a page it never answered is given
+   * nothing, as before, so no page owns (puts over, or lets go of) a record
+   * it was not shown whole. What such a page had typed is in its note all the
+   * same, and the next page the store answers is given it.
+   *
+   *   SocialKept.once(kept, typed) -> what a box shows when kept words come
+   *   back to it over words already there: EACH ONCE. What is there may be the
+   *   kept words themselves: a browser puts a field's words back as it comes
+   *   Back to a page, the kept ones were put over them, and one line stood
+   *   twice (Make put away, a post looked at, Back: since Dec 21). */
   window.SocialKept = (function () {
     var DAYS = 14, WAIT = 1500, made = doc.getElementById('composeSheet'), who = (made && made.getAttribute('data-keep')) || '';
     var db = null;
@@ -679,7 +699,44 @@
     var me = Math.random().toString(36).slice(2) + Date.now().toString(36);
     var SIGN = 'blooby_kept:', seen = {}, took = {}, beside = {};
     function signed(k) { try { return JSON.parse(window.localStorage.getItem(SIGN + k) || 'null'); } catch (e) { return null; } }
-    function sign(k, at) { try { window.localStorage.setItem(SIGN + k, JSON.stringify({ tab: me, at: at })); } catch (e) { /* no storage: one record, as it was */ } }
+    /* What a put says, for its note: each part that is small; a drawing, or
+       anything else too big for a note, is the store's alone and is named. */
+    var NOTE_MAX = 16000;
+    function noted(rec) {
+      var out = {}, left = [];
+      Object.keys(rec).forEach(function (f) {
+        var j;
+        try { j = JSON.stringify(rec[f]); } catch (e) { j = null; }
+        if (j === undefined) return;
+        if (j !== null && j.length <= NOTE_MAX) out[f] = rec[f]; else left.push(f);
+      });
+      if (left.length) out['~left'] = left;
+      return out;
+    }
+    function sign(k, at, rec) {
+      var bare = JSON.stringify({ tab: me, at: at }), full = bare;
+      if (rec) {
+        try {
+          var j = JSON.stringify({ tab: me, at: at, last: noted(rec) });
+          if (j.length <= 2 * NOTE_MAX) full = j;
+        } catch (e) { /* its signature alone */ }
+      }
+      try { window.localStorage.setItem(SIGN + k, full); } catch (e) {
+        /* No room for the words: its signature alone, as it was; no storage: one record, as it was. */
+        try { if (full !== bare) window.localStorage.setItem(SIGN + k, bare); } catch (e2) { /* none */ }
+      }
+    }
+    /* The store's record, or its note's where the store never had that put
+       (THE LAST WORDS, above): what the note left to the store is the store's
+       still, where it has any. */
+    function newest(rec, n) {
+      if (!n || !n.last || (rec && rec.at >= n.at)) return rec;
+      var out = {}, left = n.last['~left'] || [];
+      Object.keys(n.last).forEach(function (f) { if (f !== '~left') out[f] = n.last[f]; });
+      left.forEach(function (f) { out[f] = rec && rec[f] !== undefined ? rec[f] : null; });
+      out.at = n.at;
+      return out;
+    }
     function unsign(k) { try { window.localStorage.removeItem(SIGN + k); } catch (e) { /* none */ } }
     function mine(k) { var n = signed(k); return !n || n.tab === me || seen[k] === n.tab + '/' + n.at; }
     function waiting(k) {
@@ -742,7 +799,7 @@
           let_.forEach(function (x) { os.delete(x); });
           now(os);
         }, nothing);
-        sign(to, at);
+        sign(to, at, rec);
         if (to === k) {
           seen[k] = me + '/' + at;
           let_.forEach(unsign);
@@ -771,7 +828,7 @@
           shelf(function (os) {
             var g = os.get(k);
             g.onsuccess = function () {
-              var rec = g.result || null, n = signed(k), names = waiting(k), left = names.length, found = [];
+              var n = signed(k), rec = newest(g.result || null, n), names = waiting(k), left = names.length, found = [];
               if (rec && !fresh(rec)) { os.delete(k); unsign(k); rec = null; }
               seen[k] = n ? n.tab + '/' + n.at : '';       // given to this page: its own to put over
               took[k] = [];
@@ -780,7 +837,7 @@
                 var a = os.get(x);
                 a.onsuccess = a.onerror = function (e) {
                   if (e && e.type === 'error') e.preventDefault();   // one that cannot be read never undoes the rest
-                  var r = e && e.type === 'error' ? null : a.result || null;
+                  var r = newest(e && e.type === 'error' ? null : a.result || null, signed(x));
                   if (fresh(r) && typeof r.words === 'string') found.push({ k: x, rec: r });
                   else { os.delete(x); unsign(x); }          // nothing there to give
                   if (--left) return;
@@ -793,6 +850,19 @@
             g.onerror = function () { say(null); };
           }, function () { say(null); });
         });
+      },
+      /* Kept words coming back to a box that holds words already: each once
+         (above). There already: the kept ones; typed on from them: what is
+         typed; else both, the kept ones first. */
+      once: function (kept, typed) {
+        kept = kept || '';
+        typed = typed || '';
+        var k = kept.trim(), t = typed.trim();
+        if (!t) return kept;
+        if (!k) return typed;
+        if (k.indexOf(t) >= 0) return kept;         // there already (as two tabs' same words are, join above)
+        if (t.indexOf(k) === 0) return typed;       // typed on from it
+        return kept + '\n' + typed;
       }
     };
   })();
