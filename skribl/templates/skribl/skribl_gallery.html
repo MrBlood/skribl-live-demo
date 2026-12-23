@@ -99,7 +99,6 @@
       --danger: #c1104a;
     }
     * { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; }   /* a phone turned sideways does not resize the words (styles.css says why) */
     body {
       margin: 0;
       background: var(--base);
@@ -746,6 +745,13 @@
       host's Skribls page its sheet (gallerysection.css): a host's page is
       not Skribl's to fade. -#}
   <style>
+    /* A PHONE TURNED SIDEWAYS DOES NOT RESIZE THIS PAGE'S WORDS (styles.css says
+       why). HERE, AND NOT IN THE PAGE'S OWN <style> ABOVE: that one is what a
+       host's Skribls page is given as its sheet (gallerysection.css), and a
+       rule for `html` in it is a rule for the host's own page (main red after
+       #1494: verify_standin, "nothing of the section reaches the host's own
+       page", html: text-size-adjust '100%' vs 'auto'). */
+    html { -webkit-text-size-adjust: 100%; }
     @media (prefers-reduced-motion: no-preference) {
       @view-transition { navigation: auto; }
       ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; animation-timing-function: ease; }
