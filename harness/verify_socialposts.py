@@ -212,6 +212,7 @@ import re
 import secrets
 import socket
 import sqlite3
+import owndb
 import struct
 import subprocess
 import sys
@@ -280,11 +281,12 @@ def free_port():
 # ---- the demo's own server, with what the site's people need -------------------
 TMP = tempfile.mkdtemp(prefix="socialposts-")
 DB = os.path.join(TMP, "site.db")
+OWN = owndb.fresh(DB)
 LOG = os.path.join(TMP, "server.log")
 PORT = free_port()
 BASE = f"http://localhost:{PORT}"
 FIRST = "first-" + secrets.token_urlsafe(18)
-ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY="verify-socialposts-" + secrets.token_hex(8),
+ENV = dict(os.environ, DATABASE_URL=OWN.url, SECRET_KEY="verify-socialposts-" + secrets.token_hex(8),
            SKRIBL_CSRF_PROTECT="1", SKRIBL_SOCIAL_FIRST_INVITE=FIRST, SKRIBL_STAND_IN="0",
            SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000")
 for k in ("SKRIBL_SOCIAL", "SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_DEMO_IDENTITY",
@@ -332,7 +334,7 @@ def address():
 
 
 def db(sql, args=()):
-    con = sqlite3.connect(DB, timeout=10)
+    con = OWN.connect()
     try:
         return con.execute(sql, args).fetchall()
     finally:
@@ -2527,7 +2529,7 @@ with sync_playwright() as p:
             return (j.get("post") if st == 200 and isinstance(j, dict) else None)
 
         def wdb(sql, args=()):
-            con = sqlite3.connect(DB, timeout=10)
+            con = OWN.connect()
             try:
                 con.execute(sql, args)
                 con.commit()
@@ -3162,7 +3164,8 @@ with app.test_request_context("/explore"):
                                       for r in db.session.connection().exec_driver_sql("EXPLAIN QUERY PLAN " + st, pr).fetchall()]
 print("PLAN " + json.dumps(out))
 """
-        pr = subprocess.run([sys.executable, "-c", PROBE], cwd=ROOT, env=ENV, capture_output=True, text=True, timeout=120)
+        pr = subprocess.run([sys.executable, "-c", PROBE], cwd=ROOT, env=OWN.as_sqlite(ENV, os.path.join(TMP, "plans.db")),
+                            capture_output=True, text=True, timeout=180)   # SQLite's own plan: harness/owndb.py
         plans = next((json.loads(ln[5:]) for ln in pr.stdout.splitlines() if ln.startswith("PLAN ")), {})
         nd = plans.get("new drawings", [])
         check("the Gallery's reads are on their indexes: New the posts by their time's own index, newest first, with no"
@@ -6559,7 +6562,7 @@ print("PLAN " + json.dumps(out))
             sk31 = {k: post_row(i)[1] for k, i in ids31.items()}
             # (Until step 3 thirty plays of "some" this week led it on Hot, whose tile said the whole count: the wall's
             # tile says no plays now, 7.)
-            con31 = sqlite3.connect(DB, timeout=10)
+            con31 = OWN.connect()
             try:
                 for k, n in views31.items():
                     con31.execute("update skribl_posts set views_total = ? where public_id = ?", (n, sk31[k]))
@@ -6700,7 +6703,7 @@ print("PLAN " + json.dumps(out))
             # "Pia Lays · 1 sec", and no plays said or shown, though its drawing has 312 (round three's b, as approved).
             st_a31, ja31 = make_art(pl, "Section 31, art", seed=3199)
             art31 = ja31.get("post") if st_a31 == 200 and isinstance(ja31, dict) else None
-            con31 = sqlite3.connect(DB, timeout=10)
+            con31 = OWN.connect()
             try:
                 con31.execute("update skribl_posts set views_total = 312 where public_id = ?", (post_row(art31)[1] if art31 else "",))
                 con31.commit()

@@ -111,6 +111,7 @@ import re
 import secrets
 import socket
 import sqlite3
+import owndb
 import subprocess
 import sys
 import tempfile
@@ -166,11 +167,12 @@ def free_port():
 # ---- the demo's own server, with what the site's people need -------------------
 TMP = tempfile.mkdtemp(prefix="socialreposts-")
 DB = os.path.join(TMP, "site.db")
+OWN = owndb.fresh(DB)
 LOG = os.path.join(TMP, "server.log")
 PORT = free_port()
 BASE = f"http://localhost:{PORT}"
 FIRST = "first-" + secrets.token_urlsafe(18)
-ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY="verify-socialreposts-" + secrets.token_hex(8),
+ENV = dict(os.environ, DATABASE_URL=OWN.url, SECRET_KEY="verify-socialreposts-" + secrets.token_hex(8),
            SKRIBL_CSRF_PROTECT="1", SKRIBL_SOCIAL_FIRST_INVITE=FIRST, SKRIBL_STAND_IN="0",
            SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000")
 for k in ("SKRIBL_SOCIAL", "SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_DEMO_IDENTITY",
@@ -219,7 +221,7 @@ def address():
 
 
 def db(sql, args=()):
-    con = sqlite3.connect(DB, timeout=10)
+    con = OWN.connect()
     try:
         return con.execute(sql, args).fetchall()
     finally:
@@ -227,7 +229,7 @@ def db(sql, args=()):
 
 
 def db_write(sql, args=()):
-    con = sqlite3.connect(DB, timeout=10)
+    con = OWN.connect()
     try:
         con.execute(sql, args)
         con.commit()
@@ -598,14 +600,14 @@ def extras(n):
     """`n` people written straight into the site's table (no passkey, never
     signed in): enough hearts, comments and reposts for counts in the
     hundreds. Their ids."""
-    con = sqlite3.connect(DB, timeout=10)
+    con = OWN.connect()
     try:
         ids = []
         for _ in range(n):
             _extras[0] += 1
             k = _extras[0]
             cur = con.execute("insert into social_people (public_id, handle, handle_key, display_name, user_handle,"
-                              " is_admin, session_gen, age_confirmed_at, created_at) values (?, ?, ?, ?, ?, 0, 1,"
+                              " is_admin, session_gen, age_confirmed_at, created_at) values (?, ?, ?, ?, ?, false, 1,"
                               " strftime('%Y-%m-%d %H:%M:%f000', 'now'), strftime('%Y-%m-%d %H:%M:%f000', 'now'))",
                               (f"site:extra{k:05d}{secrets.token_hex(4)}", f"x{k:05d}", f"x{k:05d}", f"Extra {k}",
                                secrets.token_bytes(32)))
@@ -620,7 +622,7 @@ def pile_on(post, n_comments, n_likes, n_reposts):
     """Counts in the hundreds on a post, written straight into the tables."""
     pid, owner = db("select id, person_id from social_posts where public_id = ?", (post,))[0]
     people = extras(max(n_likes, n_reposts, n_comments))
-    con = sqlite3.connect(DB, timeout=10)
+    con = OWN.connect()
     try:
         now = "strftime('%Y-%m-%d %H:%M:%f000', 'now')"
         for i in people[:n_comments]:
@@ -1985,9 +1987,7 @@ with sync_playwright() as p:
             qh, _, _ = quote(pia, "Pia on Hal's", post=h9)
             repost(hal, make_post(kai, "Section 9, Kai's, Hal reposts"))
             copy = os.path.join(TMP, "cascade-off.db")
-            con = sqlite3.connect(DB)
-            con.execute("vacuum into ?", (copy,))
-            con.close()
+            OWN.copy_to(copy)
             env = dict(ENV, DATABASE_URL=f"sqlite:///{copy}", SKRIBL_SQLITE_FOREIGN_KEYS="0")
             out = subprocess.run([sys.executable, "-c", PROBE, h9, "hal", qh], cwd=ROOT, env=env, capture_output=True,
                                  text=True, timeout=180)
@@ -2051,7 +2051,7 @@ with sync_playwright() as p:
                 try:
                     con.execute(stmt)
                     refused[name] = False
-                except sqlite3.IntegrityError:
+                except owndb.IntegrityError:
                     refused[name] = True
             con.execute("insert into social_posts (public_id, person_id, words, skribl_id, is_quote, quoted_post_id,"
                         " quoted_owner_id, created_at) values ('wordsquote0', 1, 'just words', null, 1, 1, 1, '2026-11-04')")
@@ -2104,7 +2104,8 @@ with sync_playwright() as p:
                 make_post(pia, f"Section 10, Pia's {i}")
             follow(kai, "pia")
             cookie = "; ".join(f"{c_['name']}={c_['value']}" for c_ in kai.ctx.cookies(BASE))
-            out = subprocess.run([sys.executable, "-c", READS, "kai", cookie], cwd=ROOT, env=ENV, capture_output=True,
+            out = subprocess.run([sys.executable, "-c", READS, "kai", cookie], cwd=ROOT,
+                                 env=OWN.as_sqlite(ENV, os.path.join(TMP, "plans.db")), capture_output=True,   # SQLite's own plan
                                  text=True, timeout=180)
             got = json.loads(out.stdout.strip().splitlines()[-1]) if out.returncode == 0 and out.stdout.strip() else {"err": out.stderr[-600:]}
             plans = got.get("plans", {})
@@ -3048,9 +3049,7 @@ with sync_playwright() as p:
             on_c(ira, c20c, "bookmark", {"bookmarked": True})
             qc, _, _ = quote(gil, "Section 20, Gil quotes it, the copy", extra={"quote_comment": c20c})
             copy = os.path.join(TMP, "cascade-off-comments.db")
-            con = sqlite3.connect(DB)
-            con.execute("vacuum into ?", (copy,))
-            con.close()
+            OWN.copy_to(copy)
             env = dict(ENV, DATABASE_URL=f"sqlite:///{copy}", SKRIBL_SQLITE_FOREIGN_KEYS="0")
             out = subprocess.run([sys.executable, "-c", CPROBE, c20c, qc], cwd=ROOT, env=env, capture_output=True,
                                  text=True, timeout=180)
@@ -3060,7 +3059,7 @@ with sync_playwright() as p:
                   got.get("fk") == 0 and got.get("reposts") == [1, 0] and got.get("marks") == [1, 0]
                   and got.get("quote") == [0, None], json.dumps(got)[:600])
             # THE CHECKS hold.
-            con = sqlite3.connect(DB, timeout=10)
+            con = OWN.connect()
             refused = {}
             ids = con.execute("select (select id from social_people where handle_key = 'gil'), (select id from social_posts where public_id = ?),"
                               " (select id from social_comments where public_id = ?)", (p20, c20c)).fetchone()
@@ -3072,12 +3071,12 @@ with sync_playwright() as p:
                     ("a bookmark of a post and a comment", "insert into social_bookmarks (person_id, post_id, comment_id, owner_id, created_at)"
                      " values (?, ?, ?, ?, '2026-11-17 10:00:00.000000')", (ids[0], ids[1], ids[2], ids[0])),
                     ("a quote of a post and a comment", "insert into social_posts (public_id, person_id, words, is_quote, quoted_post_id,"
-                     " quoted_comment_id, created_at) values ('twothings01', ?, 'two', 1, ?, ?, '2026-11-17 10:00:00.000000')",
+                     " quoted_comment_id, created_at) values ('twothings01', ?, 'two', true, ?, ?, '2026-11-17 10:00:00.000000')",
                      (ids[0], ids[1], ids[2]))):
                 try:
                     con.execute(sql, args)
                     refused[k] = False
-                except sqlite3.IntegrityError:
+                except owndb.IntegrityError:
                     refused[k] = True
             con.rollback()
             con.close()
@@ -3085,9 +3084,7 @@ with sync_playwright() as p:
                   " quote of two things: each refused", all(refused.values()) and len(refused) == 4, json.dumps(refused))
             # THE CHAIN, on a copy: going down refuses while a comment's repost, bookmark or quote is there.
             chain = os.path.join(TMP, "chain-comments.db")
-            con = sqlite3.connect(DB)
-            con.execute("vacuum into ?", (chain,))
-            con.close()
+            OWN.copy_to(chain)
             def alembic_on(dbfile, *args):
                 return subprocess.run([sys.executable, "-m", "alembic", "-c", "social/alembic.ini", *args], cwd=ROOT,
                                       env=dict(os.environ, DATABASE_URL=f"sqlite:///{dbfile}"), capture_output=True,

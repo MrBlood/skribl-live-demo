@@ -139,6 +139,7 @@ import re
 import secrets
 import socket
 import sqlite3
+import owndb
 import subprocess
 import sys
 import tempfile
@@ -197,11 +198,12 @@ def free_port():
 # ---- the demo's own server, with what the site's people need -------------------
 TMP = tempfile.mkdtemp(prefix="studio-")
 DB = os.path.join(TMP, "site.db")
+OWN = owndb.fresh(DB)
 LOG = os.path.join(TMP, "server.log")
 PORT = free_port()
 BASE = f"http://localhost:{PORT}"
 FIRST = "first-" + secrets.token_urlsafe(18)
-ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY="verify-studio-" + secrets.token_hex(8),
+ENV = dict(os.environ, DATABASE_URL=OWN.url, SECRET_KEY="verify-studio-" + secrets.token_hex(8),
            SKRIBL_CSRF_PROTECT="1", SKRIBL_SOCIAL_FIRST_INVITE=FIRST, SKRIBL_STAND_IN="0",
            SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000",
            # The site at the top of its own address, as blooby.app is: the Pad and Flip post on the site there
@@ -293,7 +295,7 @@ def address():
 
 
 def db(sql, args=()):
-    con = sqlite3.connect(DB, timeout=10)
+    con = OWN.connect()
     try:
         return con.execute(sql, args).fetchall()
     finally:
@@ -2688,8 +2690,8 @@ with sync_playwright() as p:
             only22 = j_w.get("post") if st_w == 200 and isinstance(j_w, dict) else None
             theirs22 = post_art(omar, f"Omar's art {tag22}", 44)
             back22 = post_words(nia, f"Her draw-back {tag22}", 45)
-            _con = sqlite3.connect(DB, timeout=10)
-            _con.execute("update social_posts set is_drawback = 1 where public_id = ?", (back22,))
+            _con = OWN.connect()
+            _con.execute("update social_posts set is_drawback = true where public_id = ?", (back22,))
             _con.commit()
             _con.close()
             sk = dict(db("select public_id, skribl_id from social_posts where public_id in (?, ?)", (kit, flip22)))

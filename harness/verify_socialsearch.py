@@ -76,6 +76,7 @@ import re
 import secrets
 import socket
 import sqlite3
+import owndb
 import subprocess
 import sys
 import tempfile
@@ -131,11 +132,12 @@ def free_port():
 # ---- the demo's own server, with what the site's people need -------------------
 TMP = tempfile.mkdtemp(prefix="socialsearch-")
 DB = os.path.join(TMP, "site.db")
+OWN = owndb.fresh(DB)
 LOG = os.path.join(TMP, "server.log")
 PORT = free_port()
 BASE = f"http://localhost:{PORT}"
 FIRST = "first-" + secrets.token_urlsafe(18)
-ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY="verify-socialsearch-" + secrets.token_hex(8),
+ENV = dict(os.environ, DATABASE_URL=OWN.url, SECRET_KEY="verify-socialsearch-" + secrets.token_hex(8),
            SKRIBL_CSRF_PROTECT="1", SKRIBL_SOCIAL_FIRST_INVITE=FIRST, SKRIBL_STAND_IN="0",
            SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000")
 for k in ("SKRIBL_SOCIAL", "SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_DEMO_IDENTITY",
@@ -184,7 +186,7 @@ def address():
 
 
 def db(sql, args=()):
-    con = sqlite3.connect(DB, timeout=10)
+    con = OWN.connect()
     try:
         return con.execute(sql, args).fetchall()
     finally:
@@ -192,7 +194,7 @@ def db(sql, args=()):
 
 
 def db_write(sql, args=()):
-    con = sqlite3.connect(DB, timeout=10)
+    con = OWN.connect()
     try:
         con.execute(sql, args)
         con.commit()
@@ -462,11 +464,11 @@ def person_row(handle, name):
     """Somebody written straight into the site's table (no passkey, never
     signed in), as the people who joined before finding people are: no ways
     of being found until `flask social words` gives them theirs. Their id."""
-    con = sqlite3.connect(DB, timeout=10)
+    con = OWN.connect()
     try:
         _extra[0] += 1
         cur = con.execute("insert into social_people (public_id, handle, handle_key, display_name, user_handle,"
-                          " is_admin, session_gen, age_confirmed_at, created_at) values (?, ?, ?, ?, ?, 0, 1,"
+                          " is_admin, session_gen, age_confirmed_at, created_at) values (?, ?, ?, ?, ?, false, 1,"
                           " strftime('%Y-%m-%d %H:%M:%f000', 'now'), strftime('%Y-%m-%d %H:%M:%f000', 'now'))",
                           (f"site:fp{_extra[0]:05d}{secrets.token_hex(4)}", handle, handle.lower(), name,
                            secrets.token_bytes(32)))
@@ -1116,7 +1118,8 @@ with app.app_context():
         try:
             w = world(b)
             cookie = "; ".join(f"{c_['name']}={c_['value']}" for c_ in w["mira"].ctx.cookies(BASE))
-            out = subprocess.run([sys.executable, "-c", READS, "mira", cookie], cwd=ROOT, env=ENV, capture_output=True,
+            out = subprocess.run([sys.executable, "-c", READS, "mira", cookie], cwd=ROOT,
+                                 env=OWN.as_sqlite(ENV, os.path.join(TMP, "plans.db")), capture_output=True,   # SQLite's own plan
                                  text=True, timeout=180)
             got = json.loads(out.stdout.strip().splitlines()[-1]) if out.returncode == 0 and out.stdout.strip() else {"err": out.stderr[-600:]}
             plans = got.get("plans", {})

@@ -53,6 +53,7 @@ import re
 import secrets
 import socket
 import sqlite3
+import owndb
 import struct
 import subprocess
 import sys
@@ -107,12 +108,13 @@ def free_port():
 # ---- a server of its own, the site at home -----------------------------------------
 TMP = tempfile.mkdtemp(prefix="credit-")
 DB = os.path.join(TMP, "site.db")
+OWN = owndb.fresh(DB)
 LOG = os.path.join(TMP, "server.log")
 PORT = free_port()
 BASE = f"http://localhost:{PORT}"
 ELSEWHERE = f"http://127.0.0.1:{PORT}"          # the same server at another address: Skribl's own
 FIRST = "first-" + secrets.token_urlsafe(18)
-ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY="verify-credit-" + secrets.token_hex(8),
+ENV = dict(os.environ, DATABASE_URL=OWN.url, SECRET_KEY="verify-credit-" + secrets.token_hex(8),
            SKRIBL_CSRF_PROTECT="1", SKRIBL_SOCIAL_FIRST_INVITE=FIRST, SKRIBL_STAND_IN="0",
            SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000",
            # The site at home, unlocked: the lock is verify_lock's (app.py, _site_lock).
@@ -165,7 +167,7 @@ def address():
 
 
 def db(sql, args=()):
-    con = sqlite3.connect(DB, timeout=10)
+    con = OWN.connect()
     try:
         return con.execute(sql, args).fetchall()
     finally:

@@ -437,6 +437,16 @@ that local run is what justifies CI's PR-side trim.
   skribl/static/player.css`. If that changes `player.css`, run
   `verify_player_isolation` and `verify_jsstrip` with the affected suites: the
   player's CSS has a byte budget, and every Reduce Motion block ships to it.
+- **A SUITE THAT BOOTS A SERVER OF ITS OWN ASKS `harness/owndb.py` FOR ITS
+  DATABASE**, and never names a sqlite file for it: thirty-three suites, most
+  of them the site's, did, so main's postgresql lane ran them on sqlite a second time, and until
+  Dec 23 nothing checked what signed-in people do on PostgreSQL. A suite's own
+  SQL is written so both engines take it (`true` and `false`, a value no
+  longer than its column): run it once with `DATABASE_URL` at a PostgreSQL
+  before it merges (harness/README.md, "A suite that boots a server of its
+  own"). AND A SUITE LISTED AS THE SAME ON BOTH (`harness/shard.py`,
+  `SAME_ON_BOTH`) THAT BEGINS TO POST OR READ A TABLE COMES OFF THE LIST: the
+  sqlite lane goes red and names it.
 - **A NEW TABLE RUNS `verify_socialauth`**: its empty-file chain row names
   every one of the site's tables, so a migration that adds one is red there
   until the table is named. (Main red after #1190: `social_answer_tiles`.)
@@ -686,7 +696,7 @@ of this box running alone (216 suites at v331; three hours at v329). Seal for
 an outside audit, for a release someone is handed,
 or when the owner asks; not at the end of a session, and not because changes
 have piled up. Between seals, every merge is covered by main's full run after
-it (eighteen shards, both databases, the MP4, Firefox and WebKit lanes). A
+it (sixteen shards on sqlite and ten on PostgreSQL, the MP4, Firefox and WebKit lanes). A
 handoff says "not sealed since vNNN" and that is fine.
 
 Before a seal, `release_run.py --dry-run` (with the venv first on PATH) asks

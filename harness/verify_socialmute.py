@@ -90,6 +90,7 @@ import re
 import secrets
 import socket
 import sqlite3
+import owndb
 import subprocess
 import sys
 import tempfile
@@ -150,11 +151,12 @@ def free_port():
 # ---- the demo's own server, with what the site's people need -------------------
 TMP = tempfile.mkdtemp(prefix="socialmute-")
 DB = os.path.join(TMP, "site.db")
+OWN = owndb.fresh(DB)
 LOG = os.path.join(TMP, "server.log")
 PORT = free_port()
 BASE = f"http://localhost:{PORT}"
 FIRST = "first-" + secrets.token_urlsafe(18)
-ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY="verify-socialmute-" + secrets.token_hex(8),
+ENV = dict(os.environ, DATABASE_URL=OWN.url, SECRET_KEY="verify-socialmute-" + secrets.token_hex(8),
            SKRIBL_CSRF_PROTECT="1", SKRIBL_SOCIAL_FIRST_INVITE=FIRST, SKRIBL_STAND_IN="0",
            SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000")
 for k in ("SKRIBL_SOCIAL", "SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_DEMO_IDENTITY",
@@ -204,7 +206,7 @@ def address():
 
 
 def db(sql, args=()):
-    con = sqlite3.connect(DB, timeout=10)
+    con = OWN.connect()
     try:
         return con.execute(sql, args).fetchall()
     finally:
@@ -212,7 +214,7 @@ def db(sql, args=()):
 
 
 def db_write(sql, args=()):
-    con = sqlite3.connect(DB, timeout=10)
+    con = OWN.connect()
     try:
         con.execute(sql, args)
         con.commit()
@@ -2059,7 +2061,7 @@ with sync_playwright() as p:
                 try:
                     con.execute("insert into social_mutes (muter_id, muted_id, created_at) values (?, ?, ?)", vals + (then,))
                     errs.append("kept")
-                except sqlite3.IntegrityError as e:
+                except owndb.IntegrityError as e:
                     errs.append(str(e).split(":")[0])
             con.rollback()
             con.close()
@@ -2112,7 +2114,7 @@ with sync_playwright() as p:
             mute(wyn, "xan")
             mute(yul, "wyn")
             copy = os.path.join(TMP, "probe13.db")
-            src, dst = sqlite3.connect(DB, timeout=10), sqlite3.connect(copy)
+            src, dst = OWN.connect(), sqlite3.connect(copy)
             src.backup(dst)
             src.close()
             dst.close()

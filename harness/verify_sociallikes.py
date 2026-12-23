@@ -115,6 +115,7 @@ import re
 import secrets
 import socket
 import sqlite3
+import owndb
 import subprocess
 import sys
 import tempfile
@@ -171,11 +172,12 @@ def free_port():
 # ---- the demo's own server, with what the site's people need -------------------
 TMP = tempfile.mkdtemp(prefix="sociallikes-")
 DB = os.path.join(TMP, "site.db")
+OWN = owndb.fresh(DB)
 LOG = os.path.join(TMP, "server.log")
 PORT = free_port()
 BASE = f"http://localhost:{PORT}"
 FIRST = "first-" + secrets.token_urlsafe(18)
-ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY="verify-sociallikes-" + secrets.token_hex(8),
+ENV = dict(os.environ, DATABASE_URL=OWN.url, SECRET_KEY="verify-sociallikes-" + secrets.token_hex(8),
            SKRIBL_CSRF_PROTECT="1", SKRIBL_SOCIAL_FIRST_INVITE=FIRST, SKRIBL_STAND_IN="0",
            SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000")
 for k in ("SKRIBL_SOCIAL", "SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_DEMO_IDENTITY",
@@ -224,7 +226,7 @@ def address():
 
 
 def db(sql, args=()):
-    con = sqlite3.connect(DB, timeout=10)
+    con = OWN.connect()
     try:
         return con.execute(sql, args).fetchall()
     finally:
@@ -232,7 +234,7 @@ def db(sql, args=()):
 
 
 def db_write(sql, args=()):
-    con = sqlite3.connect(DB, timeout=10)
+    con = OWN.connect()
     try:
         con.execute(sql, args)
         con.commit()
@@ -1591,10 +1593,23 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, sam)
             go(pg, f"/p/{p6z}")
-            fs = frames(pg)
+            # A CHECK THAT COULD NOT SEE LOOKS AGAIN (verify_socialfollow's HELD, and why). The row's glide is
+            # a fifth of a second: a runner that paints nothing for longer than a tenth shows it in three frames
+            # with one long step, and a glide that was right reads as a hop (the branch's first run with the
+            # site's suites on PostgreSQL, Dec 23, postgresql 9/10: "Share {'frames': 3, 'step': 8.45, 'way':
+            # 11.55}", a PostgreSQL busy beside the browser; 114/114 here on both engines). The like and its
+            # taking back leave the post as it was, so the pair is read again, three times at the most, and the
+            # last is judged as it stands. A glide that IS cut loses no frames, and is red the first time.
+            for look6 in (1, 2, 3):
+                fs = frames(pg)
+                fs2 = frames(pg)
+                gap6 = max([q["t"] - p_["t"] for one in (fs, fs2) for p_, q in zip(one, one[1:])] or [0])
+                if gap6 <= 100:
+                    break
+                print(f"  (the count's glide, look {look6}: the browser painted nothing for {gap6} ms"
+                      f"{', looking again' if look6 < 3 else ''})")
             g = glide_of([f["sw"] for f in fs])
             ns = [f["n"] for f in fs if f["n"] is not None]
-            fs2 = frames(pg)
             g2 = glide_of([f["sw"] for f in fs2])
             ns2 = [f["n"] for f in fs2 if f["n"] is not None]
             first_move = next((i for i, f in enumerate(fs2) if abs(f["sw"] - fs2[0]["sw"]) > 0.3), None)
@@ -2038,7 +2053,7 @@ with sync_playwright() as p:
             like(tex, ("p", p10f), at=900)  # theirs, on what somebody else made
             like(sly, ("s", d10t))       # on what they made that no post takes with it
             copy = os.path.join(TMP, "probe.db")
-            src = sqlite3.connect(DB, timeout=10)
+            src = OWN.connect()
             dst = sqlite3.connect(copy)
             src.backup(dst)
             src.close()
@@ -2116,7 +2131,7 @@ with sync_playwright() as p:
                     con.execute("insert into social_likes (person_id, post_id, drawing_id, owner_id, created_at)"
                                 " values (?, ?, ?, 1, ?)", vals + (then,))
                     errs.append("kept")
-                except sqlite3.IntegrityError as e:
+                except owndb.IntegrityError as e:
                     errs.append(str(e).split(":")[0])
             con.rollback()
             con.close()
@@ -2145,7 +2160,7 @@ with sync_playwright() as p:
                                 " values (?, ?, ?, ?, 1, ?)", vals + (then,))
                     con.commit()
                     c_errs.append("kept")
-                except sqlite3.IntegrityError as e:
+                except owndb.IntegrityError as e:
                     con.rollback()
                     c_errs.append(str(e).split(":")[0])
             con.close()
@@ -2191,7 +2206,7 @@ with sync_playwright() as p:
                     make_post(ova, f"Section 11, Ova's {i}")
                 make_drawing(ova, "Section 11, Ova's drawing", seed=111)
                 copy = os.path.join(TMP, "probe11.db")
-                src = sqlite3.connect(DB, timeout=10)
+                src = OWN.connect()
                 dst = sqlite3.connect(copy)
                 src.backup(dst)
                 src.close()
@@ -2652,7 +2667,7 @@ with sync_playwright() as p:
             for i in range(40):
                 h = f"bz{i:02d}"
                 db_write("insert into social_people (public_id, handle, handle_key, display_name, user_handle, is_admin,"
-                         " session_gen, age_confirmed_at, created_at) values (?, ?, ?, ?, ?, 0, 1, datetime('now'),"
+                         " session_gen, age_confirmed_at, created_at) values (?, ?, ?, ?, ?, false, 1, datetime('now'),"
                          " datetime('now'))", ("site:" + h, h, h, "Busy " + h, secrets.token_bytes(32)))
                 at = 400 + i * 730 + (i % 5) * 37
                 db_write("insert into social_likes (post_id, owner_id, person_id, at_ms, created_at) values (?, ?,"
@@ -2926,14 +2941,14 @@ with sync_playwright() as p:
             p17 = make_post(una, "Section 17, Una's, liked by 205")
             uid = db("select id from social_people where handle = 'una'")[0][0]
             pid17 = db("select id from social_posts where public_id = ?", (p17,))[0][0]
-            con = sqlite3.connect(DB, timeout=10)
+            con = OWN.connect()
             try:
                 for i in range(205):
                     # i minutes after the oldest, the oldest five hours ago: the times say "4h", in your own time.
                     when = (datetime.now(timezone.utc) - timedelta(minutes=300 - i)).strftime("%Y-%m-%d %H:%M:%S.%f")
                     h = f"lk{i:03d}"
                     row = con.execute("insert into social_people (public_id, handle, handle_key, display_name, user_handle,"
-                                      " is_admin, session_gen, age_confirmed_at, created_at) values (?, ?, ?, ?, ?, 0, 1, ?, ?)",
+                                      " is_admin, session_gen, age_confirmed_at, created_at) values (?, ?, ?, ?, ?, false, 1, ?, ?)",
                                       ("site:" + h, h, h, f"Liker {i}", os.urandom(32), when, when))
                     con.execute("insert into social_likes (person_id, post_id, owner_id, created_at) values (?, ?, ?, ?)",
                                 (row.lastrowid, pid17, uid, when))

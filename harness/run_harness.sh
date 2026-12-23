@@ -224,10 +224,19 @@ if (command -v ss >/dev/null 2>&1 && ss -lnt 2>/dev/null | grep -q ":5001 "); th
   exit 1
 fi
 
-python3 -m flask --app app run --port 5001 --no-reload > /tmp/flask.log 2>&1 &
+# THE SHARED SERVER COUNTS WHAT IT ASKS ITS DATABASE (harness/sqlcount.py: Flask's
+# own command line, with a byte added to a file for each statement SQLAlchemy
+# sends). Its size is read before and after each suite below, so the table of
+# seconds at the end also says how many statements each suite put to this
+# run's database. A suite that puts none there is the same run on sqlite and on
+# PostgreSQL, and harness/shard.py (SAME_ON_BOTH) leaves it out of CI's
+# postgresql lane; that table is where the list is measured from.
+SQLCOUNT="$(mktemp)"
+python3 "$ROOT/harness/sqlcount.py" "$SQLCOUNT" --app app run --port 5001 --no-reload > /tmp/flask.log 2>&1 &
 FLASK_PID=$!
 cleanup() {
   kill "${FLASK_PID:-}" 2>/dev/null || true
+  rm -f "${SQLCOUNT:-}"
   [ -n "${HARNESS_TMP:-}" ] && rm -rf "$HARNESS_TMP"      # round 5, #8
   # return 0, and it is load-bearing. An EXIT trap's status REPLACES the status
   # the script exited with, and the line above is the last command in this
@@ -377,13 +386,15 @@ for suite in "$@"; do
   [ "$suite" = "verify_parity.py" ] && budget=900
   [ "$suite" = "verify_socialdrawback.py" ] && budget=900
   t0="$(date +%s%N)"
+  q0="$(stat -c %s "$SQLCOUNT" 2>/dev/null || echo 0)"
   setsid timeout -k 15 "$budget" python3 "$suite" >"$log" 2>&1 &
   suite_pid=$!
   wait "$suite_pid"
   rc=$?
   t_tenths=$(( ($(date +%s%N) - t0) / 100000000 ))
+  q1="$(stat -c %s "$SQLCOUNT" 2>/dev/null || echo 0)"
   TIMES="$TIMES
-$suite $((t_tenths / 10)).$((t_tenths % 10))"
+$suite $((t_tenths / 10)).$((t_tenths % 10)) $((q1 - q0))"
   if [ "$rc" -ge 124 ]; then
     kill -KILL -"$suite_pid" 2>/dev/null || true
     echo "  (suite exceeded its ${budget}s budget and its process group was killed)" >>"$log"
@@ -464,8 +475,13 @@ done
 # result stay the last lines.
 echo
 echo "================ SECONDS PER SUITE (slowest first; harness/shard.py) ================"
+echo "(each line: the suite, its seconds, and the statements it put to the shared server's database)"
 printf '%s\n' "$TIMES" | sed '/^$/d' | sort -k2,2 -rn || true
 echo
+# The same table where a later step can read it (CI's sqlite lane asks
+# harness/shard.py whether a suite listed as the same on both databases still
+# puts nothing to one). Outside the tree: it is no part of the run's record.
+printf '%s\n' "$TIMES" | sed '/^$/d' > "${SKRIBL_SUITE_TABLE:-/tmp/skribl-suite-table.txt}" 2>/dev/null || true
 
 echo "================ AGGREGATE (machine-generated) ================"
 echo "suites requested : $#"

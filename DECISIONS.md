@@ -73294,3 +73294,103 @@ SHOWN BOTH WAYS:
   new one green at both ([1207, 1824, 2564] and [2249, 2688, whole] of 2856).
 
 RUN HERE: `verify_padopen` 42/42 and `verify_docs` 164/164, side by side. The full battery was not run.
+
+## After v331 -- Before the story: main's second run made a real one, and what could never tell the two apart taken off it (Dec 23, midnight to about 2 AM)
+
+docs/THREE-DAYS.md, "Before the story: four hours, no more": "Make that second run a real one, take off it
+what could never tell the two apart, and show me the count of checks before and after."
+
+WHAT WAS TRUE, measured, not guessed. One run of the whole battery on the branch with a count switched on
+(51263905408, both lanes, 243 suites, every job green): `harness/sqlcount.py` starts the shared server as
+Flask's own command line does and adds a byte to a file for each statement SQLAlchemy sends;
+`run_harness.sh` reads the file round each suite and prints the count beside the suite's seconds.
+- 157 of 243 suites put NOTHING to the shared server's database, on either lane (the two lanes agreed on
+  every one). The editors' pages, their scripts and sheets ask no table anything (GET /skribl-pad, /flip,
+  /gallery's shell, a script: 0 statements; /api/skribls: 4), and most suites only draw.
+- 33 of those 157 are the site's own (and the Studio's, the lock's, the kept drawing's): 30 booted a
+  server of their own, and 3 the app in process, on a sqlite FILE, whatever the job's DATABASE_URL said.
+  So in the postgresql lane they were the sqlite lane again.
+- SO, BEFORE: of the 21,502 rows the postgresql lane ran, 11,343 (90 suites) met PostgreSQL; 10,159 were
+  run twice the same way, and nothing main ran checked what signed-in people do on the engine blooby.app
+  runs on.
+
+AS BUILT:
+- A DATABASE OF A SUITE'S OWN, ON THE JOB'S ENGINE (`harness/owndb.py`): a sqlite file where the job is
+  on sqlite or names none; a fresh database on the job's PostgreSQL where DATABASE_URL names one, dropped
+  as the suite ends. The server gets an ordinary database, with nothing added that the app could lean on.
+  The suite's own look inside is sqlite-shaped on both (`?` for a value; a true or false back as 1 or 0,
+  a time as SQLAlchemy keeps it in sqlite, JSON as text; `datetime('now', '-2 days')`, `strftime`, `hex`,
+  `julianday`, `lastrowid`), through functions in a schema of their own that only the suite's connection
+  has on its path: app code that leaned on a sqlite function still fails on PostgreSQL, as it should.
+  Rows about SQLite itself (its cascade off, a query's plan in SQLite's words, the chain run down over
+  rows in its way) read a sqlite COPY of the database on either engine (`backup`, `copy_to`,
+  `as_sqlite`: the tables as the app makes them, every row).
+- THIRTY-THREE SUITES ASK IT, 2,505 rows: the thirty, three lines each (`OWN = owndb.fresh(DB)`, the
+  server's `DATABASE_URL=OWN.url`, `OWN.connect()`), and three that read the site in process
+  (verify_letterpages, verify_peoplepages, verify_socialinput).
+- WHAT POSTGRESQL REFUSED, EVERY ONE OF THEM IN A SUITE'S OWN PLANTED ROWS, none in Blooby: a
+  true-or-false column written as 0 or 1 (now `true`, `false`, which sqlite reads too); a report's
+  hash planted two letters longer than its column (sqlite never looks; PostgreSQL does, which is a thing
+  the lane can now catch of the app); a trigger in sqlite's words (the composer's, said in each
+  engine's now); the sqlite file's own bytes read to prove a code is in no table (`OWN.raw()`: every
+  row of every table); `pragma table_info` (`OWN.columns`); `vacuum into` (`OWN.copy_to`).
+- THE SAME RUN ON BOTH, RUN ONCE (`harness/shard.py`, `SAME_ON_BOTH`): the 119 suites that put nothing to
+  the shared server's database and name no database for themselves (owndb, PostgreSQL's driver or
+  address, DATABASE_URL read from the environment) leave the postgresql lane (`shard.py postgresql
+  I/N`). The sqlite lane runs every suite, as it did.
+- THE LIST IS HELD, TWICE: `verify_docs` (CI SHARDS, 16 rows) holds each lane's matrix, name and run
+  line, both lanes whole, and that no listed suite names a database (nor runs the file of one that
+  does); and the sqlite lane has a step that
+  asks every run whether a listed suite still puts nothing there (`shard.py --same-check`, on the table
+  run_harness.sh leaves), red and naming it when one does. A new suite is not listed: it runs on both.
+- THE SHARDS: sqlite 16 (it was 9), postgresql 10 (it was 9), re-weighed from that run's own seconds
+  (157 suites of 30 s and more): about 29 and 31 minutes of suites each, where nine took 43 to 54 and
+  postgresql 5/9 had finished 15 seconds inside its hour. "Twenty jobs at once" is not this account's
+  ceiling: that night two whole runs, 36 shards, went side by side from their first minute. Runs are
+  free here (a public repository, standard runners); nothing about a pull request's own check changes.
+
+AFTER: 13,848 rows in 123 suites meet PostgreSQL, each of which can tell, and 7,490 rows in 119 suites
+run once instead of twice.
+
+CAUGHT BY ITS OWN CHECKS, the same night: the three in-process suites were converted after the list was
+made, and `verify_docs` went red naming them until they came off it. And one the check could not see:
+`verify_socialposts2.py` is `verify_socialposts.py`'s second half run through runpy, so read alone it
+names no database, and the list held it: 153 rows of the site's posts would have left PostgreSQL. A suite
+that runs another suite's file is what that file is (`shard.suite_source`), with a row of its own.
+
+SHOWN RED (verify_docs's new rows, each on a break of its own, the control 169 of 169 before and after):
+a listed suite that asks owndb for a database; the sqlite lane's asking step taken out; the postgresql
+matrix shrunk without its run line (two rows); the postgresql lane asking for the sqlite list;
+`--same-check` made deaf. And `--same-check` itself on two tables: a listed suite at 0, quiet; at 3,
+named, exit 1.
+
+THE BRANCH'S OWN RUN OF THE NEW LAYOUT (51276745173, at ee13e379, 30 jobs side by side from the first
+minute): 28 green. Every sqlite shard green in 26 to 30 minutes, every postgresql shard done in 28 to 33,
+the whole run about 34 minutes where main's last took 54 min 17 s. No listed suite put a statement to the
+database (the sqlite lane's sixteen asked). The converted suites took 7,042 s on PostgreSQL where they had
+taken 6,903 on their sqlite files; none is past 74% of its budget. THE TWO REDS, both read:
+- postgresql 1/10, `verify_socialreposts` 114 of 115: one more planted row, a quote's true-or-false
+  written as 1. `true` now; its section alone on PostgreSQL here, 8 of 8.
+- postgresql 9/10, `verify_sociallikes` 113 of 114: "a count that comes fades in ... Share and the rest of
+  the row moving along over many frames", read as `Share {'frames': 3, 'step': 8.45, 'way': 11.55}`. A
+  glide of a fifth of a second seen in three frames: the runner painted nothing for a while, with a
+  PostgreSQL busy beside the browser where an idle one sat before (114 of 114 here, on both engines).
+  THAT IS A COST OF THE REAL RUN, and the record has its remedy (verify_socialfollow's HELD): when the
+  browser painted nothing for more than a tenth of a second the pair is read again, three times at the
+  most. SHOWN BOTH WAYS on copies of the suite: a page held 380 ms on purpose, "look 1: the browser
+  painted nothing for 390 ms, looking again", then green; the glide truly cut (its width set at once),
+  red at the first look, `Share {'frames': 1, 'step': 11.73, 'way': 11.73}`, and no second look.
+
+THE RUN AFTER BOTH (51283167370, at a9410721, read at 1:45 AM): GREEN, every job. Sixteen sqlite shards
+in 26 to 31 minutes, ten postgresql shards in 30 to 34, the whole run 34 min 14 s. The postgresql lane
+ran 124 suites; the sqlite lane all 243, `verify_postgres` skipping there as it is meant to. The two
+that were red: `verify_socialreposts` 116 of 116 and `verify_sociallikes` 114 of 114, on both engines.
+Each sqlite shard asked its listed suites, and none had put a statement to the database.
+
+LEARNED:
+- A SECOND RUN THAT CANNOT TELL IS NOT A SECOND CHECK. "Both databases" was true of the job's name.
+- SQLITE FORGIVES WHAT POSTGRESQL DOES NOT: a number for a true-or-false, a value longer than its
+  column, a "double-quoted" string. A suite's own SQL is where they hid, since the app speaks through
+  SQLAlchemy. Now the lane would catch the app at the second of them.
+- A PROBE THAT ASKS FOR A PLAN ASKS ONE ENGINE. On five tables PostgreSQL reads in order whatever the
+  index; SQLite's plan names the index. Those rows read SQLite, on a copy.
