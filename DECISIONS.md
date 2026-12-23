@@ -73804,3 +73804,44 @@ NOT DECIDED. Asked of the owner, in plain words under the link: "Shall I build B
 centred on the paper on a desk? I'd say yes." A BUILD WAITS FOR A PLAIN YES ("I like b" is of the look, and
 came with a question). NOT SEEN ON AN IPHONE: Chromium at the phone's size (this box draws the word in
 Inter). The mock's own scripts are not in the repository; what a build needs is above.
+
+## After v331 -- Main red after #1488: a draw-back asked a file that comes later to keep its notes off its pill (Dec 23, about 11 AM)
+
+MAIN'S RUN AFTER #1488 (51391507496, read at 10:55 AM): 28 of 30 jobs green, and TWO RED, one on each lane,
+sqlite 5/16 and postgresql 5/10, both `verify_socialdrawback` 245 of 246: "what the eraser says does not land
+on the pill: it sits under "Drawing back on Ana's" and its Theirs button, never over them", with
+`{"hit": true, "toast": [81, 133], "pill": [84, 142]}`. The editor's note lay on the draw-back's pill.
+
+CAL'S OWN, FROM #1488. That pull request moved five of How it works' scripts out of the first open, to come
+once the page is up; lib/drawalong.js is one of them, and it held more than Draw along: `keepNotesClear`,
+which puts a note that would land on a pill under it, for Draw along's pill AND FOR A DRAW-BACK'S
+(lib/drawback.js asked it, `if (window.SkriblDrawAlong && ...keepNotesClear)`). A draw-back begins as its
+page opens, before the later files have come: the guard found nothing, threw nothing, and did nothing, and
+from then on every note of that draw-back (the eraser's, the picture and music's) lay on "Drawing back on
+..." and its Theirs button. On blooby.app from 10:13 AM, the site locked to its owner.
+
+WHAT WAS MISSED, TWICE. The use was listed before the push (the five files' names searched for across the
+scripts) and read as safe, BECAUSE IT WAS GUARDED. A guarded call into a file that may not have come is a
+behaviour that will not happen: the guard keeps the error away, and the behaviour with it. And
+verify_socialdrawback was not among the forty-six suites run: they were chosen by what reads How it works
+and the editors' page, and the file's other caller was a draw-back.
+
+MENDED: A DRAW-BACK ASKS FOR THE KEEPER'S FILE BY NAME, AND WAITS (lib/drawback.js `keepNotesClear`:
+`skriblLoadVendor('drawalong')`, the page's own loader, then the one keeper, lib/drawalong.js's). One copy,
+as there was, and nothing more in a first open. The keeper is in as soon as that one small file is (it is
+asked for as the draw-back begins, not when the page is idle); with no signal the notes fall where they
+fell.
+THE FIRST MEND WAS WRONG, AND A SUITE SAID SO: the keeper moved into lib/drawback.js, "which both editors
+load with the page". They do not: that file is the composer's alone (skribl_editor.html, "Compose only"),
+so on the Pad's own page Draw along asked for its keeper of a file that was not there, and ITS notes lay on
+ITS pill. verify_book, red on both editors (58/60: "a note that comes up while drawing along sits under the
+pill"), among the twenty suites run before the push. The same mistake twice in one morning, a file taken to
+be on a page it is not on; the second caught here.
+
+SHOWN RED (harness/tools/breaks.py, verify_socialdrawback's part 4): control 14/14; the call as it was,
+asked of the file only if it happened to be there, 13/14, the row red. And red on main itself, both lanes.
+
+THE RULE, into WORKING-AGREEMENTS.md: A FILE MOVED OUT OF THE FIRST OPEN HAS EVERY USE OF WHAT IT GIVES
+READ, THE GUARDED ONES FIRST, AND THE SUITES OF EVERY FILE THAT ASKS SOMETHING OF IT RUN. (Searching the
+harness for the moved file's name would not have found this one: verify_socialdrawback names neither
+lib/drawalong.js nor what it gives.)
