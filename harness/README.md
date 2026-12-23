@@ -1903,8 +1903,10 @@ stays a sleep.
   paper, the moment, a paper drawn by hand and its tune, their bytes never in
   localStorage), also when a page is put away again before they had loaded back,
   the photo and the song with them; a title, a caption and the words in Text's
-  box, what New takes and its Undo brings back; a wrapping paper still being
-  drawn in its own layer. `SHEET_PART=<n>[,<m>]` runs those sections.
+  box, what New takes and its Undo brings back; the words first, typed on a
+  blank canvas with nothing drawn (Dec 22), back on their paper and said, on
+  each editor's own page and over a page; a wrapping paper still being drawn
+  in its own layer. `SHEET_PART=<n>[,<m>]` runs those sections.
 - `verify_keepdrawing.py` — nothing somebody is making is lost when its page
   goes (docs/SOCIAL-SITE.md section 147; docs/INTEGRATION.md, "Keep what is
   being drawn"), on a server of its own, with a finger on a phone in Skribl's

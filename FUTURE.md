@@ -2334,7 +2334,8 @@ alive** (the interface, the words, the reactions, not only the posts).
    margin, which plays for its author.
 5. DRAW LIVE: friends watch you draw as you draw, by your choice, your face
    glowing "drawing now" (the owner's own wish for the Pad: "Watching
-   someone's drawing proceed in real time").
+   someone's drawing proceed in real time"). Since Dec 22 the owner's own
+   idea too, and marked important: 6bg.
 6. DRAW ALONG WITH ANYONE: any drawing a lesson, traced at the artist's
    pace (Draw along already does it for the little book's drawings).
    The strongest reason to come back each day: it makes people better at
@@ -3051,6 +3052,11 @@ which the code and the suites cite.
     it each line fell. The owner, Dec 22: "Also for later, I like this idea,
     but we need to refine it". So Cal's five questions first, one at a time
     (6bf has them), then a mock with sound.
+48. DRAW LIVE: an artist draws, and people watch as it happens (the owner,
+    Dec 22: "artists draw live and users can watch live.  Maybe that's what
+    bloobtoob will be?  Important feature!"; 6bg). Cal's seven questions
+    first, one at a time, and what a line held open to each watcher would
+    cost, said before anything is mocked. The owner's to place in the order.
 
 3. Artists first: the Studio, and a drawing's words.
 40. Back to your Studio (the owner, Dec 20, of their Kind Kitten: "Move it
@@ -3204,6 +3210,10 @@ C. As it is, with words that say it: the eye says "Not in the Gallery (still
 D. Separately, if what is wanted is truly private: a post only you see.
 The owner's own words lean to A or B ("Gallery is correct, bloobtoob is
 not"). Not built.
+E, FROM DEC 22 (the owner, of an artist drawing live while people watch:
+"Maybe that's what bloobtoob will be?"; 6bg): BloobToob as the place where
+somebody is drawing now, in place of what it shows today or beside it. Its
+questions are 6bg's; A to D wait on that answer.
 
 ## 6bb. A key for authenticity: a .skribl that proves it is the one (owner, Dec 19: "Also on the list")
 
@@ -3888,6 +3898,70 @@ drawing is as it was drawn.
   water, which keeps time with the hand; the song's pill at other speeds; the
   link page and the feed's player with the Pad. FLIP: its Beat turns its pages
   in time already; a page that draws itself could follow the beat after.
+
+## 6bg. Draw live: an artist draws, and people watch as it happens; maybe what BloobToob will be (owner, Dec 22: "Important feature!")
+
+The owner, Dec 22, about 7:45 PM, as the auditor's three-day package went
+up (kept on one line, as typed):
+
+"I want to record this idea: artists draw live and users can watch live.  Maybe that's what bloobtoob will be?  Important feature!"
+
+ON FILE ALREADY, AS CAL'S (6am, idea 5, Nov 27): "DRAW LIVE: friends watch
+you draw as you draw, by your choice, your face glowing 'drawing now'", from
+the owner's first words for the Pad ("Watching someone's drawing proceed in
+real time"). Since Dec 22 it is the owner's own, and marked important.
+
+CAL'S READING, until the owner says otherwise: a replay is a performance
+watched afterwards; this is the performance watched while it happens. It is
+about the most Pad thing there is. And it would give BloobToob a meaning of
+its own: today BloobToob is Home's drawings, full screen (6ba), and the owner
+has asked what it ought to show; "the place where somebody is drawing now"
+is an answer no other site has. Does it help someone become more fully
+themselves? It can: being watched while you make something is brave, and
+watching a person find a line is how people learn. It can also turn making
+into a show. So the artist's choice is the whole of it.
+
+WHAT IT MUST NOT BREAK (the record's own promises):
+- THE STUDIO. "You're safe from the masses, until you're ready": nothing in
+  the Studio is seen until it is released. Drawing live is the opposite door,
+  opened on purpose each time. Never a setting that stays on, never the
+  Studio's, never where a drawing starts.
+- NO PRESSURE. No count of watchers pressed on the artist, no "you haven't
+  drawn live", nothing that watches one person.
+- NOTHING LOST. A live drawing is still a drawing: it is kept as any is, and
+  releasing it afterwards is its maker's to do.
+
+WHAT THERE IS TODAY (checked Dec 22):
+- The Pad already keeps what a watcher would need: every point with its
+  pressure and its time. Watching live is those points sent as they are made
+  and drawn by the player Blooby has.
+- NOTHING SENDS THEM. Pages are asked for and answered, and nothing stays
+  open between a phone and Blooby: new posts are asked for again on a timer
+  (social/static/follows.js), a nudge goes through the phone's own
+  notifications. Live needs a line held open to each watcher, or watchers
+  asking again every second or so.
+- THAT IS THE COST QUESTION. Blooby's server is small (half a processor,
+  eight answers at a time: gunicorn.conf.py). A few friends asking again each
+  second would fit. Many lines held open would want another kind of service.
+  Money: only ever on the owner's yes, with an estimate first.
+
+QUESTIONS FOR THE OWNER, none decided, one at a time, before any mock:
+1. Who can watch: people you follow back, everybody who follows you, or
+   anybody.
+2. How they find out: your face glowing "drawing now", a place in BloobToob,
+   a nudge, or only a link you send.
+3. What a watcher can do while you draw: only watch; a heart; a few words;
+   draw back once you finish.
+4. What you see of them: nothing, a small count, their faces.
+5. Sound: the song under a drawing heard live too ("Draw to it", 6bf).
+6. Afterwards: an ordinary drawing in your Studio, yours to release, or
+   posted as it ends.
+7. BloobToob: live drawing as what it is, or one part of it beside what it
+   shows today (6ba's A to D are still open).
+
+WHERE IT GOES IN THE ORDER: the owner's to place (6ay, 48). It stands beside
+"Draw to it" (47) and Draw along (24): all three are drawing as something
+that happens in time.
 
 ## 7. The honest state
 

@@ -418,6 +418,11 @@ Signed in, in the Home Screen app.
       paper → + → the paper is there, your drawing faint under it.
 - [ ] Choose a wrapping paper, swipe the app away, open the Pad → Post → it is
       still wrapped. The same with words typed in Text's box.
+- [ ] THE WORDS FIRST (Dec 22): Make → Draw, draw nothing. Shape → Text, type
+      a line, and before Write it swipe the app away. Open Blooby → Make →
+      Draw → Shape → Text → your line is in the box. The same in Flip, and in
+      the Pad's own page (there it also says "Draft restored", on the paper
+      you had picked).
 
 ## How fast your profile picture draws (Dec 21)
 

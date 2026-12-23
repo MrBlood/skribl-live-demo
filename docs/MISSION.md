@@ -131,7 +131,7 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-220 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+221 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
 one added Dec 12 (the Studio), three Dec 13 (blooby.app only), three Dec 19
 (a drawing's words, the .bloob; tidying before a new session; a key for a
 certificate of authenticity), three Dec 20 (questions about direction:
@@ -140,7 +140,8 @@ ten Dec 21 (becoming yourself, the purpose beneath, and the
 owner's comments while Kind Kitten was found, relayed by the auditor; one
 house at blooby.app; section 1), and three more that evening (a full song
 with the drawing fitted to it, section 6; the canvas's edge, section 3;
-"maybe look harder?", section 5).
+"maybe look harder?", section 5), and one Dec 22 (an artist drawing live
+while people watch, section 6).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold. The other files are edited above their lines, so
 a `FUTURE.md:2398` or a `WORKING-AGREEMENTS.md:93` is read at the commit of
@@ -148,7 +149,7 @@ the day it was gathered (`git show 34ebff6b:FUTURE.md | sed -n 2398p`): Dec 1
 `34ebff6b`; Dec 12 `a20b6eb5`; Dec 13 `ed379353`; the Dec 19 quotes' FUTURE.md
 lines, settled Dec 20, `f7a6aa01`. Checked Dec 21: all ninety-seven such
 citations read right there. Dec 21's own name a section (`FUTURE.md` 6bc) or
-a DECISIONS.md line.
+a DECISIONS.md line; Dec 22's names its section (`FUTURE.md` 6bg).
 
 ### How to read this
 
@@ -553,6 +554,8 @@ a DECISIONS.md line.
 - "Maybe a ranking system that has a compatibility algorithm? If there were multiple questions and question categories we could develop a simple algorithm about that person and who they are compatible with based on their choices (over time a profile is created). Maybe edited after a certain amount of time." — Nov 29, evening — `FUTURE.md:2398`
 - Of Draw Together, getting to know someone by drawing: "File this as an idea to explore later" — Nov 29 — `FUTURE.md:2321`
 - Of songs under drawings: "Also maybe a full song?  So people can do videos with it?  Expand size of finish product to be full size song and art (and other media undefined) for a video production.", then "They will be original songs!  20 sec loop is arbitrary to save room, but full song seems cool and make drawing fit with music", and a minute later "The drawing fitting the sample is key" — Dec 21, evening — `FUTURE.md` 6bf
+- Of watching an artist while they draw: "I want to record this idea: artists draw live and users can watch live.  Maybe that's what bloobtoob will be?  Important feature!" — Dec 22, about 7:45 PM — `FUTURE.md` 6bg
+  - On file since Nov 27 as Cal's *Draw live* (`FUTURE.md` 6am, idea 5), from the owner's first words for the Pad, "Watching someone's drawing proceed in real time" (section 1); since Dec 22 the owner's own, and marked important.
 - Of a friend's list of ideas for Blooby: "make a note of the good ideas" — Dec 1 — `FUTURE.md:2464`
 - Of Blooby's card as a Flip: "I think the idea brings up layers." — (undated; after v319) — `FUTURE.md:701`
 - "can we do multiple loops?" — (undated; after #353) — `FUTURE.md:727`
@@ -566,6 +569,7 @@ a DECISIONS.md line.
 - Wherever Skribl lives it should load so fast that you don't notice.
 - New ideas are written down and explored later, not built until they are mocked and chosen.
 - A song can lead: the drawing fitted to the music, and one day a video an artist could release.
+- Watching could be live: an artist drawing while people watch, perhaps what BloobToob becomes. Important to the owner, and on file with its questions first.
 
 ---
 

@@ -1084,12 +1084,22 @@ function slotRemove(){
   if(flipSlot) flipSlot.remove(); else localStorage.removeItem(AUTOSAVE_KEY);
   if (shapeNote) shapeNote.note('flip', null);
 }
+/* THE WORDS FIRST (Dec 22; the Pad's rule, editor_draft.js wordsWaiting, and
+   the same outside review: a line of a poem typed in Text's box on a blank
+   page was gone with the tab, and came back when one line had been drawn
+   first). Words typed and not yet written are a line of the page being made,
+   so a Flip with only them on their way is not an empty one: it is written
+   down, brought back with its paper and its shape, and kept over a page. */
+function wordsWaiting(){
+  return !!(window.SkriblText && window.SkriblText.words && window.SkriblText.words());
+}
 function saveNow(){
   if (window.SkriblKeep) { window.SkriblKeep.save(); return; }   // over a host's page (lib/composekeep.js)
   if (FLIP_NO_DRAFT) return;   // compose keeps no draft (see FLIP_COMPOSE), nor Wrap it again
   if (flipSlot && flipSlot.frozen()) return;   // "Open it" is reloading this page (lib/othertab.js)
   _flipDirty = false;
-  const empty = frames.length === 1 && frames[0].strokes.length === 0 && !bgImage && !musicData;
+  // Words waiting in Text's box are a page on its way (wordsWaiting, below).
+  const empty = frames.length === 1 && frames[0].strokes.length === 0 && !bgImage && !musicData && !wordsWaiting();
   if (empty) {
     // Only clear the slot if THIS session put real work in it — then an empty
     // state is a deliberate clear-all. A session that never owned the slot
@@ -1668,7 +1678,9 @@ function tryRestore(){
         }).catch(() => {}).finally(() => { _mediaFetchPending = false; });
       }
     }
-    const ok = applyPayload(d);
+    // A draft of words alone, waiting in Text's box, is one brought back too
+    // (wordsWaiting): owned, said, and on the paper and the shape it had.
+    const ok = applyPayload(d) || !!(d.text && window.SkriblText);
     _wrapGen = window.SkriblWrapPaper && window.SkriblWrapPaper.gen ? window.SkriblWrapPaper.gen() : 0;
     // A successful restore is taking OWNERSHIP of the slot: the session now
     // holds its content, so clearing everything and flushing empty is a
@@ -13616,7 +13628,7 @@ function mediaBytesAtRisk(){
    are never kept as his. */
 if(window.SkriblKeep) window.SkriblKeep.attach({
   editor: 'flip',
-  empty: () => !frames.some(f => f.strokes && f.strokes.length) && (!!_db || (frames.length === 1 && !bgImage && !musicData)),
+  empty: () => !frames.some(f => f.strokes && f.strokes.length) && (!!_db || (frames.length === 1 && !bgImage && !musicData)) && !wordsWaiting(),
   busy: flipMediaBusy,
   shape: () => CW + 'x' + CH + 'x' + frames.length,
   text: () => JSON.stringify(serializeFlip({ media: false, recipes: true, pack: true })),
