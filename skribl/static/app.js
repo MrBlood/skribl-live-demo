@@ -2391,7 +2391,6 @@ if (playScrub) {
     header.classList.remove('rec-collapsed');
     header.classList.remove('gap-collapsed');
     header.classList.remove('post-collapsed');
-    header.classList.remove('tag-collapsed');
     // Pixel-snap the cluster. The wordmark's text width is fractional (the
     // brand's right edge measured 435.65625 at 1280) and justify-content:
     // flex-end hands that fraction straight to the cluster's x (715.609375),
@@ -2432,9 +2431,9 @@ if (playScrub) {
     // first-time user needs. Once a take exists the order flips back:
     // Record is already icon-only by then (the `:has(#playWrap)` rule) and
     // Post's word is the primary action's name.
-    // The MODE tag ('tag-collapsed') sheds right after the current action's
-    // cheapest word: the sticker still says SKRIBL without it, and its ~55px
-    // is worth more than any remaining label.
+    // (The MODE was shed here too, a 'tag-collapsed' step, while it stood in the
+    // lockup: its ~55px went before any second label. It is on a tab on the paper
+    // since Dec 23, lib/modetab.js, and takes no room on the bar.)
     // IN THE DRAW ON IT LAYER POST'S WORDS ARE KEPT BEFORE THE MARK (the
     // owner's A, Dec 3): "Use this paper" is the only thing saying how the
     // paper is finished, and the layer's pill names the surface under the
@@ -2442,8 +2441,8 @@ if (playScrub) {
     const pb = document.getElementById('postBtn');
     const keepPost = !!window.SKRIBL_PAPER;
     const steps = (pb && pb.disabled && !keepPost)
-      ? ['post-collapsed', 'tag-collapsed', 'rec-collapsed', 'gap-collapsed']
-      : ['rec-collapsed', 'tag-collapsed', 'gap-collapsed', 'post-collapsed'];
+      ? ['post-collapsed', 'rec-collapsed', 'gap-collapsed']
+      : ['rec-collapsed', 'gap-collapsed', 'post-collapsed'];
     for (const s of steps) if (collides() && !(keepPost && s === 'post-collapsed')) header.classList.add(s);
     if (collides()) {
       header.classList.remove('rec-collapsed');

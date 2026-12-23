@@ -56,9 +56,9 @@
          header holds what it holds in a composer. #}
       {# brand_sweep 95 = mark 65 + word origin offset (4px gap minus the -6px
          pull-back, in svg units) + flip's 31: one gradient, signature to p. #}
-      {% if compose %}<div class="compose-lead"><button type="button" class="tool-open compose-close" id="composeCloseBtn" aria-label="Close — back to your post" title="Back to your post"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>{% elif _back %}<div class="compose-lead editor-lead"><button type="button" class="tool-open compose-close editor-back" id="editorBackBtn" aria-label="Back" title="Back"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>{% endif %}<span class="flip-word" role="img" aria-label="{{ _brand_name }} Flip" title="{{ _brand_name }} Flip">{% if _own %}{% include 'skribl/_skribl_brand_own.html' %}{% else %}{% with brand_sweep=95 %}{% include 'skribl/_skribl_brand_mark.html' %}{% endwith %}{% endif %}{# THE MODE IN A BOX, as the Pad's (skribl_editor.html says why): FLIP in
-   the accent purple, the palest lilac letters (styles.css, THE MODE IN A
-   BOX). The signature's sweep (95) is kept, as the Pad's 101 is. #}<span class="brand-tag brand-tag--box" aria-hidden="true"><span>FLIP</span></span></span>{% if compose or _back %}</div>{% endif %}
+      {% if compose %}<div class="compose-lead"><button type="button" class="tool-open compose-close" id="composeCloseBtn" aria-label="Close — back to your post" title="Back to your post"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>{% elif _back %}<div class="compose-lead editor-lead"><button type="button" class="tool-open compose-close editor-back" id="editorBackBtn" aria-label="Back" title="Back"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>{% endif %}<span class="flip-word" role="img" aria-label="{{ _brand_name }} Flip" title="{{ _brand_name }} Flip">{% if _own %}{% include 'skribl/_skribl_brand_own.html' %}{% else %}{% with brand_sweep=95 %}{% include 'skribl/_skribl_brand_mark.html' %}{% endwith %}{% endif %}{# The mode's word is on a tab on the page now, as the Pad's
+   (_skribl_mode_tab.html). The signature's sweep (95) is kept, as the Pad's
+   101 is. #}</span>{% if compose or _back %}</div>{% endif %}
       </div>
       <div class="actions flip-actions" id="actions">
         <!-- v126: mirrors the Pad's play-wrap — a subdued preview control paired
@@ -128,6 +128,7 @@
     </div>
 
     <div class="flip-stage" role="main">
+      {% with mode_word='FLIP' %}{% include 'skribl/_skribl_mode_tab.html' %}{% endwith %}
       <div class="flip-wrap">
         {# THE CANVAS HAS A NAME (SK-AUD-004), and flip.js keeps the page in it
            ("Drawing canvas, page 3 of 12") where it writes the page counter. #}
@@ -581,6 +582,8 @@
   <script src="{{ skribl_asset('lib/savefile.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/drawers.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/headerglass.js') }}" defer></script>
+  {# The mode's word on its tab: where it stands on the page, and its colour (lib/modetab.js). It only watches. #}
+  <script src="{{ skribl_asset('lib/modetab.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/autosavepill.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/toolshelf.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/selection.js') }}" defer></script>

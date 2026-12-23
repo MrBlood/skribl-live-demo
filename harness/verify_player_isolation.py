@@ -1686,7 +1686,13 @@ with sync_playwright() as sp:
     #   the token blocks are whole by design. Nothing to spend first (no :root
     #   token goes unused). verify_jsstrip's line moves with it. 46,489
     #   measured.
-    CSS_RATCHET, CSS_WAS, CSS_TARGET = 46_489, 119_844, 40_000
+    # GIVEN BACK (the owner's pick of Dec 23, the mode's word on a tab on the
+    #   paper): -284 B -- the box's lilac token, which nothing wears now, and
+    #   the mode's old word beside the mark (.brand-tag, which the player kept
+    #   and never showed). The tab's own rules are the editors' alone: its fade
+    #   is written without a media block of its own, so none of it ships here.
+    #   verify_jsstrip's line moves with it. 46,205 measured.
+    CSS_RATCHET, CSS_WAS, CSS_TARGET = 46_205, 119_844, 40_000
     total_css = sum(css_bytes.values())
     check(f"the player's CSS does not grow past {CSS_RATCHET:,} bytes "
           f"(was {CSS_WAS:,} at v194; target {CSS_TARGET:,})",
