@@ -3365,12 +3365,12 @@ function loadSkribl(data, said) {
       if (audioEl && audioEl._objectUrl) URL.revokeObjectURL(audioEl._objectUrl);
       const blob = new Blob([buf]);
       const url = URL.createObjectURL(blob);
-      const thisAudio = audioEl = new Audio(url);
+      audioEl = new Audio(url);
       audioEl._objectUrl = url;
       audioEl._draftData = data.music.data;
       audioEl._fileName = data.music.name || 'Music from draft';
-      audioEl.addEventListener('loadedmetadata', () => {
-        if (loadSeq !== skriblLoadSeq || audioEl !== thisAudio) return;   // an older load's, taken away, or another chosen since
+      audioEl.addEventListener('loadedmetadata', (e) => {
+        if (e.target !== audioEl) return;   // an older load's (each one lets the last one's go first), taken away, or another chosen since
         // UI/element refresh only. The authoritative loop state was installed
         // synchronously above and is finalised on decode (BUG A) — do not move
         // trim assignment back in here.
