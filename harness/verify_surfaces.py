@@ -333,7 +333,8 @@ print("\nSURFACES — every module a page loads is a module that page can reach"
 # lib/homescreen.js as well: it finds its own row, card and steps sheet on
 # DOMContentLoaded; SkriblHomeScreen.open exists for verify_a11y's census.
 _SELF_INSTALLING = {"pillfit.js", "segslider.js", "homescreen.js"}
-# (learncard.js left this list when lib/ask.js began reading its global.)
+# (learncard.js left this list when lib/ask.js began reading its global; ask.js
+# comes once the page is up since Dec 23, and is still its reader: _later.)
 
 _TPL = ROOT / "skribl" / "templates" / "skribl"
 _ST = ROOT / "skribl" / "static"
@@ -356,6 +357,19 @@ def _scripts(path):
     body = re.sub(r"\{#.*?#\}", "", path.read_text(encoding="utf-8"), flags=re.S)
     return re.findall(r"<script[^>]*?\bsrc=\"\{\{\s*skribl_asset\('([^']+)'\)", body)
 
+def _later(path):
+    """WHAT A PAGE ASKS FOR ONCE IT IS UP (_skribl_vendor.html's list; Dec 23, when How it works' own
+    scripts joined it and lib/learncard.js, which lib/ask.js reads, was called unread on both editors).
+    They are loaded on that page all the same: each is one of its readers, and each lib module among them
+    is held to the same question. The list's own script reads some of them too (it starts How it works'
+    search), so its text is a reader."""
+    body = re.sub(r"\{#.*?#\}", "", path.read_text(encoding="utf-8"), flags=re.S)
+    if "_skribl_vendor.html" not in body:
+        return [], ""
+    vend = re.sub(r"\{#.*?#\}", "", (_TPL / "_skribl_vendor.html").read_text(encoding="utf-8"), flags=re.S)
+    return re.findall(r"skribl_asset\('([^']+)'\)\s*\|\s*tojson", vend), vend
+
+
 def _unread(asset, siblings):
     """True when nothing else the page loads names any global this module
     exports. EXPORTS ARE PLURAL — every `global.X =` counts."""
@@ -374,9 +388,12 @@ for _surf, _tpl in sorted(_SURFACES.items()):
     _p = _TPL / _tpl
     if not _p.is_file():
         continue
-    _assets = _scripts(_p)
+    _more, _vend = _later(_p)
+    _assets = _scripts(_p) + [a for a in _more if a not in _scripts(_p)]
     _src = {a: (_ST / a).read_text(encoding="utf-8")
             for a in _assets if (_ST / a).is_file()}
+    if _vend:
+        _src["_skribl_vendor.html"] = _vend
     for _a in _assets:
         if not _a.startswith("lib/") or not (_ST / _a).is_file():
             continue
