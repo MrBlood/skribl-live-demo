@@ -181,6 +181,34 @@ def line(r):
     return f"  {r['suite']}: {state} -- {got(r)} passed ({r['secs'] / 60:.1f} min)"
 
 
+def ci_budget(suite, text=None):
+    """The seconds run_harness.sh gives a suite before it stops it (CI's limit,
+    and the seal's): 600, or the suite's own line there."""
+    text = (HARNESS / "run_harness.sh").read_text() if text is None else text
+    own = re.search(r'\[ "\$suite" = "' + re.escape(suite) + r'" \] && budget=(\d+)', text)
+    return int(own.group(1)) if own else int(re.search(r"^\s*budget=(\d+)\s*$", text, re.M).group(1))
+
+
+def near_budget(results, budget=ci_budget, share=0.8):
+    """THIS RUNNER STOPS NO SUITE AT CI'S LIMIT, SO IT SAYS WHEN ONE IS NEAR IT
+    (Dec 23, main red after #1485: verify_keepdrawing gained twenty-six rows,
+    took eleven minutes here beside others, and was cut off at its ten on CI in
+    both lanes, every row it had read green; nothing here had said a word).
+    A line for each suite whose run here took over four fifths of its budget
+    there: the one alone where it ran twice. Seconds here are this box's, and
+    beside others they run long, so it is a word to look, never a failure."""
+    out = []
+    for r in results:
+        if verdict(r) == "skip":
+            continue
+        limit = budget(r["suite"])
+        if r["secs"] > share * limit:
+            out.append(f"  !! {r['suite']} took {r['secs']:.0f} s here; run_harness.sh stops it at {limit} s on CI. "
+                       "Time it alone, then split it (a second file through runpy, as verify_socialposts2.py) "
+                       "or raise its budget once, before the push.")
+    return out
+
+
 def rerun_alone(results, alone, again):
     """Each tagged suite that failed runs again, alone, through again(suite);
     the red run rides along on the new result as "first", never discarded."""
@@ -208,6 +236,10 @@ def report(results, minutes):
     if skipped:
         out.append(f"{len(skipped)} skipped, so their coverage is NOT shown by this run: "
                    + ", ".join(r["suite"] for r in skipped))
+    near = near_budget(results)
+    if near:
+        out.append("\nNEAR CI'S LIMIT FOR A SUITE (this runner stops none there):")
+        out.extend(near)
     if bad or flaky:
         out.append("\n================ WHAT FAILED ================")
         for r in bad:

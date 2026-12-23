@@ -1948,7 +1948,13 @@ stays a sleep.
   points; words too (a comment's, Edit post's, Edit profile's); a saved draft
   opened in a post; the empty canvas's words never flashing on the way; a slow
   shelf and no network; no page, console or CSP errors. `KEEP_PART=<n>[,<m>]`
-  runs those sections.
+  runs those sections. Run as itself it runs sections 1 to 11 (the TWO HALVES
+  in its docstring: whole, it ran past its 600 s on CI, main after #1485).
+- `verify_keepdrawing2.py` — its second half: the same file, run with
+  `KEEPDRAWING_HALF=2`, section 12, TWO TABS OF ONE DOOR (a drawing made over
+  a page in two tabs, what is typed in two, the tabs taking turns, a post
+  letting go of its own drawing alone). Section 11 (no page, console or CSP
+  errors) runs in both.
 - `verify_editpost.py` — Edit post (docs/SOCIAL-SITE.md section 88;
   docs/INTEGRATION.md, "Changing a posted drawing"), through the demo's own
   app on a server of its own with the two-hands switch on: saving (words,

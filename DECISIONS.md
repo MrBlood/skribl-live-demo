@@ -73546,3 +73546,32 @@ LEARNED:
 - THE FIRST CUT OF "NEVER LOSE IT" REFUSED WHERE IT COULD NOT KEEP BOTH. Refusing is a loss of its own
   for somebody with no signal: the drawing they asked for stayed out of reach. Waiting in place costs
   nothing and needs no network.
+
+## After v331 -- Main red after #1485: a suite that grew past its ten minutes on CI, and a runner here that never said so (Dec 23, 7 AM)
+
+MAIN'S RUN AFTER #1485 (51342228739, read at 6:57 AM): 28 of 30 jobs green, sqlite 1/16 and postgresql
+10/10 red, and both the same: `verify_keepdrawing.py: ERROR — exit 124, NO assertion summary`, at 600.0 s.
+run_harness.sh stops a suite at 600 s. Section 12, the two tabs' twenty-six rows, had taken that suite
+from about six minutes to eleven; every row it had read on CI was green, and it was cut off before it
+could say so. NOT THE FIX'S FAULT, AND MINE ALL THE SAME: the suite's time was in front of me three times
+that night ("10.9 min", "11.9 min", in the local runner's own lines) and I read the counts beside it.
+
+MENDED:
+- THE SUITE IN TWO, as the posts suite was on Dec 5 (verify_socialposts2.py): verify_keepdrawing.py runs
+  sections 1 to 11 as itself, and verify_keepdrawing2.py runs it again with KEEPDRAWING_HALF=2 for section
+  12, with 11 (no page errors) after it there too. A section named by KEEP_PART runs in either. Named in
+  the seal's batches, weighed in harness/shard.py (350 s and 340 s; verify_keepsheet.py 290 s with its five
+  new rows), listed in harness/README.md and START-HERE's row. Through runpy it is the file it runs, so the
+  postgresql lane takes it (shard.suite_source).
+- THE RUNNER HERE SAYS WHEN A SUITE IS NEAR CI'S LIMIT (harness/run_parallel.py `near_budget`,
+  `ci_budget`): it stops no suite at 600 s, so it names each one whose run here took over four fifths of
+  the seconds run_harness.sh gives it (read off that file: 600, or the suite's own line), under a heading
+  of its own, and stays green: a word to look, not a failure. On that night's own numbers it names
+  verify_keepdrawing at 655 s and nothing else. verify_runreport, four rows more, 17 of 17; SHOWN RED on a
+  copy laid out as the harness is: never near (two rows), a suite's own line never read (two rows).
+
+LEARNED:
+- A SUITE THAT GAINS ROWS GAINS MINUTES, AND CI COUNTS THEM. The local runner timed it and did not
+  judge it; now it does. (WORKING-AGREEMENTS.md, "How work ships here", has the line.)
+- TWENTY-SIX ROWS WERE THE RIGHT NUMBER AND THE WRONG PLACE. A second file costs nothing; a red main
+  costs the owner a morning's trust in green.

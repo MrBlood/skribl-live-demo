@@ -77,6 +77,26 @@ check("the re-run alone writes its own log, so the red run's is never written ov
       rp.log_path("verify_x.py").name == "verify_x.log"
       and rp.log_path("verify_x.py", "alone").name == "verify_x.alone.log", str(rp.log_path("verify_x.py", "alone")))
 
+print("\nRUN_PARALLEL — a suite near CI's limit is named (Dec 23, main red after #1485)")
+SH = '  budget=600\n  [ "$suite" = "verify_contrast.py" ] && budget=1500\n'
+check("a suite's limit on CI is read off run_harness.sh: 600 s, or the line that names it",
+      rp.ci_budget("verify_keepdrawing.py", SH) == 600 and rp.ci_budget("verify_contrast.py", SH) == 1500
+      and rp.ci_budget("verify_keepdrawing.py") >= 600,
+      f"{rp.ci_budget('verify_keepdrawing.py', SH)}, {rp.ci_budget('verify_contrast.py', SH)}; the real file: {rp.ci_budget('verify_keepdrawing.py')}")
+limit = lambda suite: rp.ci_budget(suite, SH)  # noqa: E731
+long_ = res("verify_keepdrawing.py", 0, 64, 64, secs=655.0)
+fine = res("verify_keepsheet.py", 0, 28, 28, secs=300.0)
+roomy = res("verify_contrast.py", 0, 368, 368, secs=1068.0)
+near = rp.near_budget([ok, long_, fine, roomy, skipped], limit)
+check("a suite that took over four fifths of its limit here is named, with its seconds and the limit; one under"
+      " it, one with a longer limit of its own, and a skipped one are not",
+      len(near) == 1 and "verify_keepdrawing.py" in near[0] and "655 s" in near[0] and "600 s" in near[0], str(near))
+text_near, code_near = rp.report([ok, long_, fine], 1.0)
+check("...the summary says so under its own heading, and the run is still green: a word to look, not a failure",
+      code_near == 0 and "NEAR CI'S LIMIT" in text_near and "verify_keepdrawing.py took 655 s" in text_near
+      and "3/3 suites ok" in text_near, text_near)
+check("...and a run with none near says nothing of it", "NEAR CI'S LIMIT" not in text_ok, text_ok)
+
 passed = sum(1 for ok_, _ in results if ok_)
 bad = [n for ok_, n in results if not ok_]
 print(f"\n{passed}/{len(results)} passed" + ("" if not bad else "  FAILURES: " + ", ".join(bad)))
