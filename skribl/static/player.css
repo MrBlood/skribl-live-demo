@@ -291,10 +291,6 @@
      worded accent fill on the page. */
   --accent-fill: #6d4cf0;
   --accent-2-fill: #3f6ae0;
-  /* The palest lilac, for the words of the mode's box on --accent-fill (THE
-     MODE IN A BOX, the owner's pick of Dec 19), where white would be stark:
-     4.54:1 on it. The same in both themes, as the box is. */
-  --accent-fill-lilac: #efeaff;
   --accent-glow: rgba(0,0,0,0.32);
 
   /* Demoted-UI roles. The CLASSIFICATION is permanent -- every former accent
@@ -571,22 +567,6 @@ button, [role="button"], [role="switch"], [role="tab"], label {
    icon this used to fall back to was removed with the wordmark reduction: the
    host site is already branded, so the header only names the MODE. */
 .brand > span { white-space: nowrap; display: flex; align-items: center; }
-/* The MODE half of the lockup — the library treatment, worn by every surface:
-   the shared SKRIBL sticker is the brand, and this quiet spaced-caps word says
-   which room you are in (PAD / FLIP / PLAYER). One system instead of a
-   different sticker per mode. */
-.brand-tag {
-  /* Tiny but legible: small, tight, caps. 10px/700 with a
-     modest .12em track — wide tracking at this size read airy, not tight. */
-  font-weight: 700;
-  font-size: 10px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-  /* Optical: the signature sits slightly high; a nudge seats the word on the
-     same visual baseline. */
-  padding-top: 3px;
-}
 /* The gradient the signature is inked with: accent melting to accent-2, the
    same pair in both themes, and ONE sweep across the whole line of handwriting
    rather than one per word. The stops live HERE as CSS so they stay tokens; the
@@ -2430,7 +2410,6 @@ body.player-mode .app { position: relative; padding-bottom: calc(64px + env(safe
 
   /* Surfaces — the deepest dark becomes the lightest light */
   --surface-deep:            #ffffff;   /* the toolbar row's ground */
-  --accent-fill-lilac:       #efeaff;   /* the same: the mode's box is the same on both headers (THE MODE IN A BOX) */
   --surface-base:            #fbfcfd;
   --surface-raised:          #f7f5fa;
   --surface-sheet:           #f3f5f8;

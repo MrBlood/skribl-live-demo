@@ -7,7 +7,7 @@ what it found, is `docs/COLOR-AUDIT.md`.
 the first eight of the file's SHA-256, the `?v=` its link carries):
 
 - `social/static/social.css`, content stamp `0aef5693`
-- `skribl/static/styles.css`, content stamp `1a9ab184`
+- `skribl/static/styles.css`, content stamp `39f81eac`
 
 `python3 harness/tools/coloraudit.py --check docs/COLOR-TOKENS.md` says in a second, with no browser,
 whether either has changed since. Making it again needs a running copy and a browser (the command is in
@@ -186,7 +186,7 @@ None.
 
 ## The Pad and Flip (`skribl/static/styles.css`)
 
-95 colour tokens.
+94 colour tokens.
 
 | Token | Light HEX/sRGB | Light OKLCH | Dark HEX/sRGB | Dark OKLCH | Usage |
 |---|---|---|---|---|---|
@@ -230,7 +230,7 @@ None.
 | `--hairline` | `rgb(0 0 0 / 0.09)` | `oklch(0.0% 0.000 none / 0.09)` | `rgb(255 255 255 / 0.055)` | `oklch(100.0% 0.000 none / 0.055)` | edge ×30; ring or shadow ×9; fill ×1 |
 | `--hairline-strong` | `rgb(0 0 0 / 0.15)` | `oklch(0.0% 0.000 none / 0.15)` | `rgb(255 255 255 / 0.09)` | `oklch(100.0% 0.000 none / 0.09)` | edge ×17; ring or shadow ×4 |
 | `--text-primary` | `#11161e` | `oklch(19.9% 0.018 260)` | `#f6f7f9` | `oklch(97.6% 0.003 265)` | text ×100; fill ×3; ring or shadow ×1; feeds `--row-line` |
-| `--text-secondary` | `#3b4251` | `oklch(37.9% 0.027 265)` | `#b7bfcc` | `oklch(80.2% 0.020 260)` | text ×91; fill ×4; feeds `--text-muted`, `--text-soft`, `--text-soft-2` … |
+| `--text-secondary` | `#3b4251` | `oklch(37.9% 0.027 265)` | `#b7bfcc` | `oklch(80.2% 0.020 260)` | text ×90; fill ×4; feeds `--text-muted`, `--text-soft`, `--text-soft-2` … |
 | `--text-muted` | `#3b4251` | `oklch(37.9% 0.027 265)` | `#b7bfcc` | `oklch(80.2% 0.020 260)` | text ×26; edge ×1 |
 | `--text-dim` | `#8c94a3` | `oklch(66.5% 0.024 263)` | `#575f6e` | `oklch(48.4% 0.026 263)` | text ×2 |
 | `--text-muted-hc` | `#3d4452` | `oklch(38.6% 0.026 264)` | `#b8bfcc` | `oklch(80.3% 0.020 263)` | feeds `--text-muted` |
@@ -260,9 +260,8 @@ None.
 | `--accent` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#7c5cff` | `oklch(59.9% 0.230 286)` | fill ×27; text ×7; ring or shadow ×6; focus ×5; edge ×4; stop-color ×1; icon ×1; feeds `--focus-ring`, `--ui-active`, `--ui-hi` … |
 | `--accent-2` | `#5b8cff` | `oklch(66.2% 0.179 265)` | `#5b8cff` | `oklch(66.2% 0.179 265)` | stop-color ×1; fill ×1 |
 | `--accent-bright` | `#9179ff` | `oklch(66.2% 0.191 288)` | `#9179ff` | `oklch(66.2% 0.191 288)` | fill ×3; text ×1; edge ×1; feeds `--brand-ink` |
-| `--accent-fill` | `#6d4cf0` | `oklch(55.2% 0.232 285)` | `#6d4cf0` | `oklch(55.2% 0.232 285)` | fill ×34; ring or shadow ×1 |
+| `--accent-fill` | `#6d4cf0` | `oklch(55.2% 0.232 285)` | `#6d4cf0` | `oklch(55.2% 0.232 285)` | fill ×33; ring or shadow ×1 |
 | `--accent-2-fill` | `#3f6ae0` | `oklch(56.0% 0.186 266)` | `#3f6ae0` | `oklch(56.0% 0.186 266)` | fill ×1 |
-| `--accent-fill-lilac` | `#efeaff` | `oklch(94.7% 0.029 297)` | `#efeaff` | `oklch(94.7% 0.029 297)` | text ×1 |
 | `--accent-glow` | `rgb(0 0 0 / 0.16)` | `oklch(0.0% 0.000 none / 0.16)` | `rgb(0 0 0 / 0.32)` | `oklch(0.0% 0.000 none / 0.32)` | ring or shadow ×2 |
 | `--ui-hi` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#7c5cff` | `oklch(59.9% 0.230 286)` | focus ×26; text ×10; fill ×8; ring or shadow ×4; native control ×2; icon ×1; edge ×1 |
 | `--ui-active` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#7c5cff` | `oklch(59.9% 0.230 286)` | fill ×5; feeds `--switch-off` |
@@ -398,7 +397,7 @@ Exact copies: 17 of the site's 71 colour tokens.
 | Stylesheet | Tokens | Colours written into rules | color-mix() | Gradients | Shadow lines | of them soft (blur over 2.5px) | Forced-colours blocks | More-contrast blocks |
 |---|---|---|---|---|---|---|---|---|
 | `social/static/social.css` | 131 | 13 | 16 | 9 | 98 | 0 | 7 | 1 |
-| `skribl/static/styles.css` | 170 | 214 | 42 | 20 | 170 | 31 | 3 | 1 |
+| `skribl/static/styles.css` | 164 | 214 | 42 | 20 | 170 | 31 | 3 | 1 |
 | `skribl/static/flip.css` | 8 | 31 | 1 | 0 | 31 | 3 | 0 | 0 |
 | `skribl/static/inlineplayer.css` | 1 | 56 | 7 | 2 | 5 | 2 | 0 | 0 |
 | `skribl/static/pagemenu.css` | 20 | 1 | 4 | 0 | 5 | 0 | 0 | 0 |

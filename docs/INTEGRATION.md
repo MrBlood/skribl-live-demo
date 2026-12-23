@@ -2568,13 +2568,13 @@ all, and the page is Skribl's own, byte for byte. Otherwise, a mapping of:
   header moves. Draw it in Skribl's hand (`skribl/_skribl_brand_mark.html`: a box 30
   units tall, the baseline at 23.4, a pen 2.3 wide) and it is drawn at the
   signature's scale; the part of its `viewBox` past 30 units hangs below the
-  line, as a y's tail does; and its slot is its own width, so the mode beside
-  it (PAD, FLIP, in a box of the accent purple) stands a little past its last
-  stroke. That box is placed for Blooby's mark, as the site draws it (a box 34
-  units tall, his ink from 1.85 to 33.13, his dot 1.42 past his box): 70% of
-  his ink tall, centred on it, and 0.22 of his height past his dot. A mark of
-  another shape gets the same box in the same place, so it may want numbers
-  of its own (`skribl/static/styles.css`, THE MODE IN A BOX). A box
+  line, as a y's tail does; and its slot is its own width. Nothing stands
+  beside it: the mode's word (PAD, FLIP) is on a small tab that sits on the
+  paper's top edge, in the paper's own colour (`_skribl_mode_tab.html`,
+  `lib/modetab.js`; `skribl/static/styles.css`, THE MODE ON A TAB), and on a
+  phone it stands halfway between your mark's right end and the header's
+  action, wherever your mark ends. (It was in a box of the accent purple
+  beside the mark until Dec 23.) A box
   under 15 or over 60 units tall is a mark drawn at another scale, and is
   refused. It is pressed into the header as the signature is; its
   `currentColor` is Skribl's purple, and whatever your markup colours itself

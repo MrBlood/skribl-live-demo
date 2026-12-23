@@ -55,12 +55,13 @@
  <div class="app">
   <div class="header">
     {# ONE brand, four rooms. The mark is the single-row SKRIBL sticker
-       (shared partial, same one the library and player wear); the MODE is the
-       .brand-tag beside it in the library's spaced-caps treatment. The old
-       per-mode stickers (SKRIBL PAD / FLIP MODE) made the two editors read as
-       two different apps. aria-label keeps the full name because a mode
-       indicator must still read as one — the bare-icon lesson from Flip
-       Mode's history. #}
+       (shared partial, same one the library and player wear); the MODE is a
+       word on a tab that sits on the paper (_skribl_mode_tab.html, the owner's
+       pick of Dec 23; a box beside the mark before that, and the mark's own
+       pen before that). The old per-mode stickers (SKRIBL PAD / FLIP MODE)
+       made the two editors read as two different apps. aria-label keeps the
+       full name because a mode indicator must still read as one — the
+       bare-icon lesson from Flip Mode's history. #}
     {# COMPOSE MODE leads with a close (owner, v316, option B from the mock:
        "keep skribl on the header next to the x"). Opened from a host's post
        composer the Pad is an overlay, and the host's own floating close sat on
@@ -85,18 +86,11 @@
       {# brand_sweep 101 = mark 65 + word origin offset (4px flex gap minus
          the -8px tail pull-back, in 30-unit svg units) + pad's 39: the
          signature runs 0->101 of one gradient, as it did when the written
-         "pad" finished it. Kept since the box (below) took the word's place:
-         the signature looks as it did, and its gradient's id stays apart from
-         the one under the player (_skribl_brand_mark.html says why). #}
+         "pad" finished it. Kept since the word left the lockup (a box, Dec 19;
+         a tab on the paper, Dec 23): the signature looks as it did, and its
+         gradient's id stays apart from the one under the player
+         (_skribl_brand_mark.html says why). #}
       <span>{% if _own %}{% include 'skribl/_skribl_brand_own.html' %}{% else %}{% with brand_sweep=101 %}{% include 'skribl/_skribl_brand_mark.html' %}{% endwith %}{% endif %}</span>
-      {# THE MODE IN A BOX (the owner's pick, Dec 19, from the mock "PAD and
-         FLIP in a box": "I like this at 70% (for flip too)"). It was "pad"
-         written by the signature's own pen (v270); now PAD in a box of the
-         accent purple, its letters the palest lilac, 70% of the mark's own
-         height, centred on its ink and a little past its last stroke
-         (styles.css, THE MODE IN A BOX). The lockup's name says "Pad", so the
-         box says nothing aloud. #}
-      <span class="brand-tag brand-tag--box" aria-hidden="true"><span>PAD</span></span>
     </div>
 
     {% if compose or _back %}</div>{% endif %}
@@ -218,6 +212,7 @@
   {% with speed_row=not (face or paper or tune), wrap_row=not (face or paper or tune), plays_row='' if (face or paper or tune) else 'pad' %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
 
   <div class="canvas-area" role="main">
+  {% with mode_word='PAD' %}{% include 'skribl/_skribl_mode_tab.html' %}{% endwith %}
   <div class="canvas-wrap">
     <div id="zoomLayer" class="zoom-layer">
     <img id="photoBgImg" class="photo-bg-img" style="display:none" alt="">
@@ -560,6 +555,8 @@
   <script src="{{ skribl_asset('lib/pendingcards.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/drawers.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/headerglass.js') }}" defer></script>
+  {# The mode's word on its tab: where it stands on the paper, and its colour (lib/modetab.js). It only watches. #}
+  <script src="{{ skribl_asset('lib/modetab.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/autosavepill.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/toolshelf.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/gridoverlay.js') }}" defer></script>

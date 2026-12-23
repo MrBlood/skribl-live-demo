@@ -621,16 +621,14 @@ with sync_playwright() as pw:
                 .sort((a, z) => a[0] - z[0]);
               const on = boxes.every(q => q[0] >= 0 && q[1] <= innerWidth), apart = boxes.every((q, i) => !i || q[0] >= boxes[i - 1][1]);
               const m = document.querySelector('#strip > .frame.on .tilewet');
-              const t = document.querySelector('.flip-word .brand-tag--box'), box = !!t && getComputedStyle(t).display !== 'none' && t.getClientRects().length > 0;
-              return { on, apart, box, painted: !d.hidden && (e === d || d.contains(e)), letDry: !document.getElementById('wcLetDry').disabled, tile: m ? m.dataset.state : '', boxes }; }""")
+              return { on, apart, box: !!document.querySelector('.flip-word .brand-tag'), painted: !d.hidden && (e === d || d.contains(e)), letDry: !document.getElementById('wcLetDry').disabled, tile: m ? m.dataset.state : '', boxes }; }""")
             ctx.close()
         check("Flip's header keeps its room on a phone: the wordmark and every control on the screen and none over another (360, 375, 402,"
-              " 440), the mode's box put away at 360, where Play would run into it, as the Pad sheds its mode first; the drop beside Play"
-              " where it fits (440), and where it does not (360, 375, and 402 since the mode's box, the owner's pick of Dec 19) the page's"
-              " tile carries it, Let it dry lit all the same",
-              all(v["on"] and v["apart"] and v["letDry"] and v["tile"] == "moving" for v in fits.values()) and fits[440]["painted"]
-              and not fits[360]["painted"] and not fits[375]["painted"] and not fits[402]["painted"]
-              and not fits[360]["box"] and fits[375]["box"] and fits[402]["box"] and fits[440]["box"], json.dumps(fits))
+              " 440); the drop beside Play where it fits (375, 402 and 440: at 375 and 402 again since the mode's word left the bar"
+              " for its tab on the page, the owner's pick of Dec 23; the box of Dec 19 had taken that room), and where it does not"
+              " (360) the page's tile carries it, Let it dry lit all the same; no mode beside the mark at any of them",
+              all(v["on"] and v["apart"] and v["letDry"] and v["tile"] == "moving" and not v["box"] for v in fits.values())
+              and fits[375]["painted"] and fits[402]["painted"] and fits[440]["painted"] and not fits[360]["painted"], json.dumps(fits))
 
     check("no page errors and no console errors, in every page the suite opened", not ERRS, f"{len(ERRS)}: {ERRS[:4]}")
     b.close()

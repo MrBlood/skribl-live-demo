@@ -1042,9 +1042,11 @@ for _route, _mode, _sw in _EDITORS:
     _slot = _re.search(r'<span class="brand-own" style="--brand-own-units: ([\d.]+)">(.*?)</span>', _h, _re.S)
     _header = _h.split('<div class="header">', 1)[-1].split("</div>", 1)[0] if '<div class="header">' in _h else ""
     check(f"{_mode}, at the host's address: its mark stands where the signature stood, its markup as given, "
-          "the box's height in the hand's units read from its viewBox (34); the signature is not in the header",
+          "the box's height in the hand's units read from its viewBox (34), in the header before its controls; the signature "
+          "is not in the header, and no mode stands beside the mark (it is on a tab on the paper)",
           _st == 200 and _slot is not None and _slot.group(1) == "34" and _slot.group(2) == _HM
-          and f'id="skink-m{_sw}"' not in _h and _slot.start() < _h.find("brand-tag"),
+          and f'id="skink-m{_sw}"' not in _h and _h.find('<div class="header">') < _slot.start() < _h.find('id="actions"')
+          and "brand-tag" not in _h,
           f"{_st}; slot {_slot.group(1) if _slot else None}; Skribl's signature in the page: {f'skink-m{_sw}' in _h}")
     # The lockup and the heading name it; so, since the owner's "all yes"
     # (Nov 12), do the page's other words that name the app you are in (the

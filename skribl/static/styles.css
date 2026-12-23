@@ -268,10 +268,6 @@
      worded accent fill on the page. */
   --accent-fill: #6d4cf0;
   --accent-2-fill: #3f6ae0;
-  /* The palest lilac, for the words of the mode's box on --accent-fill (THE
-     MODE IN A BOX, the owner's pick of Dec 19), where white would be stark:
-     4.54:1 on it. The same in both themes, as the box is. */
-  --accent-fill-lilac: #efeaff;
   --accent-glow: rgba(0,0,0,0.32);
 
   /* Demoted-UI roles. The CLASSIFICATION is permanent -- every former accent
@@ -573,57 +569,41 @@ body.canvas-wide .app { background: transparent; border-left-color: transparent;
    icon this used to fall back to was removed with the wordmark reduction: the
    host site is already branded, so the header only names the MODE. */
 .brand > span { white-space: nowrap; display: flex; align-items: center; }
-/* The MODE half of the lockup — the library treatment, worn by every surface:
-   the shared SKRIBL sticker is the brand, and this quiet spaced-caps word says
-   which room you are in (PAD / FLIP / PLAYER). One system instead of a
-   different sticker per mode. */
-.brand-tag {
-  /* Tiny but legible: small, tight, caps. 10px/700 with a
-     modest .12em track — wide tracking at this size read airy, not tight. */
-  font-weight: 700;
-  font-size: 10px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-  /* Optical: the signature sits slightly high; a nudge seats the word on the
-     same visual baseline. */
-  padding-top: 3px;
+/* THE MODE ON A TAB, SITTING ON THE PAPER (the owner's idea and pick, Dec 23, from the mock "PAD and FLIP as a
+   tab on the paper": "I like b but does it have to hover above canvas so far?", then "I picked b -on the
+   paper"). The mode's word was written by the signature's own pen (v270), then stood in a box of the accent
+   purple beside the mark (Dec 19). Now the bar says the brand and the paper says which paper it is: PAD or
+   FLIP on a small tab in the paper's own colour, wearing the paper's own edge, its foot the paper's own edge
+   line. The markup is _skribl_mode_tab.html; lib/modetab.js says where it stands (pinned on a phone, centred
+   on the paper on anything wider, always on whole pixels) and gives it the paper's colour (--tab-fill), the
+   frame's own ring (--tab-line) and an ink that reads on that ground (--tab-ink: never under 4.5 to 1).
+   ITS SIZE: 70 by 17 on a phone, 78 by 19 on anything wider; the word 10.75px and 12px, 700, never 10px or
+   under (A11Y 20). THE WORD STANDS ON A WHOLE PIXEL: its capitals are trimmed to their own height (text-box)
+   and their foot, the baseline, is 4px over the tab's foot (5 on anything wider), where the pack drew it. A
+   browser paints a word's baseline on a whole pixel whatever the layout says: centred by its capitals'
+   height, the word sat a third of a pixel lower in one face than in another (Liberation Sans against Inter,
+   found by the check's first run in CI's face); stood on a whole pixel it is painted where it is laid out,
+   in every face. The tracking's last space is taken back, so it is centred across. ITS LINE is twice the edge and cut to the tab's own shape (the
+   clip in the markup), which leaves the inner half on the fill: an inset line one screen pixel wide, as the
+   frame's own ring is; none along its foot, where the frame's line runs.
+   IT TAKES NO TAP (pointer-events) AND IS NEVER IN THE DRAWING (a sibling of the frame). It steps aside by
+   fading (.away); where motion is not wanted the page's one Reduce Motion rule makes that at once (the
+   transition is written here plainly, with no media block of its own: every such block ships to the player's
+   stylesheet, which never shows the tab). */
+.mode-tab { position: absolute; z-index: 1; left: 0; top: 0; display: block; width: 70px; height: 17px; line-height: 0;
+  pointer-events: none; -webkit-user-select: none; user-select: none; opacity: 1; transition: opacity .16s ease; }
+.mode-tab[hidden], body.player-mode .mode-tab { display: none; }
+.mode-tab.away { opacity: 0; }
+.mode-tab svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.mode-tab-fill { fill: var(--tab-fill, transparent); }
+.mode-tab-line { fill: none; stroke: var(--tab-line, transparent); stroke-width: calc(2 * var(--edge, 1px)); vector-effect: non-scaling-stroke; }
+.mode-tab-word { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; box-sizing: border-box;
+  padding-bottom: 4px; font-weight: 700; font-size: 10.75px; line-height: 1; letter-spacing: .104em; color: var(--tab-ink, currentColor); }
+.mode-tab-word > span { display: block; margin-right: -.104em; text-box: trim-both cap alphabetic; }
+@media (min-width: 641px) {
+  .mode-tab { width: 78px; height: 19px; }
+  .mode-tab-word { font-size: 12px; padding-bottom: 5px; }
 }
-/* THE MODE IN A BOX (the owner's pick, Dec 19, from the mock "PAD and FLIP in a box": "I like this at 70% (for
-   flip too)"). It was "pad" / "flip" written by the signature's own pen (v270, three rounds of the owner's
-   review); now PAD and FLIP in a box of the accent purple (--accent-fill), the palest lilac letters (--accent-fill-lilac, 4.54:1),
-   no outline, the same box on the light and dark headers. ITS GEOMETRY IS THE MARK'S OWN, in the 30-unit hand the
-   mark is drawn in (--hand: 36px to 30 units, 26px on a phone): 70% of the mark's ink tall, centred on that ink,
-   and 0.22 of the ink's height past its last stroke. Each mark's ink was measured from its drawing (its paths'
-   box, half the pen round it): Skribl's signature 23.48 units tall from 1.85 down, its tail ending 3.62 units
-   short of its box; Blooby's mark (a host's, A HOST'S OWN MARK below) 31.28 tall from 1.85, his dot 1.42 units
-   past his box. Another host's mark, drawn in the same hand, takes Blooby's numbers. The words: half the box tall (never under 10.1px: on a phone, 10.1), 800, the capitals trimmed to their own height (text-box) and the
-   tracking's last space taken back, so they sit in the box's middle. Flip's lockup is the same (flip.css).
-   ONE SIZE IN EVERY APP: the box is 70% of Blooby's height wherever it shows (the owner's words, "70% of
-   Blooby"), so in Skribl's own app, whose signature has no tail below the line, PAD is the same box,
-   centred on the signature's ink and the same 0.22 of Blooby's height past its last stroke (70% of the
-   signature's own height would have made its words 7px). The lockup's flex gap (4px; 3px on the Pad's phone
-   header, Mobile's .brand) is taken out of the margin. */
-.header .brand, .flip-word { --hand: 1.2px; --lock-gap: 4px; }
-@media (max-width: 640px) { .header .brand { --lock-gap: 3px; } }
-/* Its look is written as strongly as the Pad's own ".brand > span" (15px, Mobile), which the box also is; its
-   display weakly, on its own (below), so every rule that puts the lockup's pieces away still does: a take
-   recording on a phone, fitBrand's brand-collapsed and tag-collapsed. */
-.brand-tag--box { display: flex; }
-.header .brand .brand-tag--box, .flip-word .brand-tag--box { --mode-h: 21.898; --mode-top: 2.641; --mode-left: 3.262;
-  flex: none; align-self: flex-start; box-sizing: border-box; align-items: center; justify-content: center;
-  height: calc(var(--hand) * var(--mode-h));
-  margin: calc(var(--hand) * var(--mode-top)) 0 0 calc(var(--hand) * var(--mode-left) - var(--lock-gap, 4px));
-  padding: 0 calc(var(--hand) * var(--mode-h) * .45); border-radius: calc(var(--hand) * var(--mode-h) * .2);
-  background: var(--accent-fill); color: var(--accent-fill-lilac); font-weight: 800;
-  /* Half the box tall, never under 10.1px: on a phone that is 9.9, and no words are 10px or under (A11Y 20,
-     WAVE's very small text; the owner's "All yes", Dec 19: the same box, its letters a hair bigger). */
-  font-size: max(10.1px, calc(var(--hand) * var(--mode-h) * .52));
-  letter-spacing: 0; }
-.header .brand:has(.brand-own) .brand-tag--box, .flip-word:has(.brand-own) .brand-tag--box {
-  --mode-top: 6.54; --mode-left: 8.302; }
-.header .brand .brand-tag--box > span, .flip-word .brand-tag--box > span { display: block; line-height: 1; letter-spacing: .06em; margin-right: -.06em;
-  text-box: trim-both cap alphabetic; }
 /* The gradient the signature is inked with: accent melting to accent-2, the
    same pair in both themes, and ONE sweep across the whole line of handwriting
    rather than one per word. The stops live HERE as CSS so they stay tokens; the
@@ -685,8 +665,6 @@ body.canvas-wide .app { background: transparent; border-left-color: transparent;
    step down keeps the signature present with its neighbours intact. */
 @media (max-width: 480px) {
   .header .brand .brand-mark { height: 26px; }
-  /* The mode's box steps with the mark (36 -> 26, the same step): its hand. */
-  .header .brand, .flip-word { --hand: calc(26px / 30); }
 }
 /* A HOST'S OWN MARK (skribl/brand.py, _skribl_brand_own.html; docs/
    INTEGRATION.md, "Your brand on Skribl's editors"). A host that serves the
@@ -8580,9 +8558,6 @@ body.playing .flip-grid { display: none; }
      gaps buy 15px back and cost nothing legible. Tried BEFORE dropping Post's
      label, which is worth more than 3px of air between icons. */
   .header.gap-collapsed .actions { gap: 6px; }
-  /* Shed the MODE tag before any control's word: the sticker still says
-     SKRIBL, and PAD/FLIP is the cheapest ~55px on the bar. */
-  .header.tag-collapsed .brand-tag { display: none; }
   .header.gap-collapsed #menuBtn { margin-left: 4px; }
   /* Shed step 4 (last resort): Post drops to its icon, like Record does. */
   .header.post-collapsed .btn.post { width: 40px; padding: 0; }
@@ -10201,7 +10176,6 @@ body.replaying .media-card { pointer-events: none; }
 
   /* Surfaces — the deepest dark becomes the lightest light */
   --surface-deep:            #ffffff;   /* the toolbar row's ground */
-  --accent-fill-lilac:       #efeaff;   /* the same: the mode's box is the same on both headers (THE MODE IN A BOX) */
   --surface-base:            #fbfcfd;
   --surface-raised:          #f7f5fa;
   --surface-sheet:           #f3f5f8;
