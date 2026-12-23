@@ -1285,16 +1285,29 @@ def _site_rows(bb, at_site, at_other):
     q.evaluate("() => document.getElementById('penToolBtn').click()")
     q.wait_for_timeout(900)
     goes["the drawer shut"] = q.evaluate(SEEN)
+    # A pill on its place: a draw-back's "Drawing back on ..." and Draw along's stand on the paper's top edge
+    # too (.da-pill, put into the page as they go up). One is put there as they put theirs, and taken away.
+    q.evaluate("""() => { const t = document.getElementById('modeTab').getBoundingClientRect(), p = document.createElement('div');
+      p.className = 'da-pill'; p.id = 'aPill'; p.textContent = 'Drawing back';
+      p.style.cssText = 'position:fixed;left:' + (t.left - 40) + 'px;top:' + (t.top - 2) + 'px;width:' + (t.width + 80) + 'px;height:40px';
+      document.body.appendChild(p); }""")
+    q.wait_for_timeout(400)
+    goes["a pill on it"] = q.evaluate(SEEN)
+    q.evaluate("() => document.getElementById('aPill').remove()")
+    q.wait_for_timeout(400)
+    goes["the pill gone"] = q.evaluate(SEEN)
     q.evaluate("() => document.body.classList.add('player-mode')")
     goes["player"] = q.evaluate("() => getComputedStyle(document.getElementById('modeTab')).display")
     q.evaluate("() => document.body.classList.remove('player-mode')")
     check("...and it steps aside, by fading: for the Saved line that lies on its place (its fade under way two frames after "
-          "the line shows; gone while it stands; back after it), while the paper is under the bar, and with a drawer open on "
-          "a phone; back each time; and the Pad's own player never shows it",
+          "the line shows; gone while it stands; back after it), for a pill that stands on its place (a draw-back's, Draw "
+          "along's), while the paper is under the bar, and with a drawer open on a phone; back each time; and the Pad's own "
+          "player never shows it",
           goes["the Saved line"]["said"] and goes["the Saved line"]["away"] and goes["the Saved line"]["opacity"] == "0"
           and goes["as the line shows"]["away"] and goes["as the line shows"]["fading"] > 0
           and not goes["after it"]["away"] and goes["under the bar"]["opacity"] == "0" and goes["out again"]["opacity"] == "1"
           and goes["a drawer open"]["over"] and goes["a drawer open"]["opacity"] == "0" and goes["the drawer shut"]["opacity"] == "1"
+          and goes["a pill on it"]["opacity"] == "0" and goes["the pill gone"]["opacity"] == "1"
           and same("rest", "the drawer shut") and goes["player"] == "none",
           json.dumps({k: ({n: v[n] for n in ("away", "opacity", "said", "over", "fading")} if isinstance(v, dict) else v) for k, v in goes.items()}))
     # ITS COLOUR FOLLOWS THE PAPER, whatever is picked, and its word reads on each: the Pad's ground is its frame's

@@ -35,7 +35,9 @@
  * never under 4.5 to 1.
  *
  * IT STEPS ASIDE (fades, never blinks) for a line of words that lies on its
- * place, and while the paper is under the header (a drawer open on a phone,
+ * place (the Pad's toast, Flip's chip) and for a pill that does (Draw back's
+ * "Drawing back on ...", Draw along's: they stand on the paper's top edge
+ * too), and while the paper is under the header (a drawer open on a phone,
  * lib/headerglass.js's over-canvas) or has no straight edge wide enough to
  * stand on. The player (body.player-mode) never shows it (styles.css).
  */
@@ -93,12 +95,13 @@
     var m = mark.getBoundingClientRect(), a = action.getBoundingClientRect();
     return (m.width > 0 && a.width > 0 && a.left > m.right) ? (m.right + a.left) / 2 : null;
   }
-  // A line of words lying on the tab's place (the Pad's toast, Flip's chip).
+  // A line of words lying on the tab's place (the Pad's toast, Flip's chip: there while they `show`), or a
+  // pill (Draw back's, Draw along's: there while it is in the page).
   function saidOver(left, top, w, h) {
-    var says = doc.querySelectorAll('.toast');
+    var says = doc.querySelectorAll('.toast, .da-pill');
     for (var i = 0; i < says.length; i++) {
       var t = says[i];
-      if (t.hidden || !t.classList.contains('show')) continue;
+      if (t.hidden || (t.classList.contains('toast') && !t.classList.contains('show'))) continue;
       var b = t.getBoundingClientRect();
       if (b.width > 0 && b.left < left + w && b.right > left && b.top < top + h && b.bottom > top) return true;
     }
@@ -161,6 +164,8 @@
     moves.observe(header, { attributes: true, attributeFilter: ['class'] });
     var says = doc.querySelectorAll('.toast');
     for (var i = 0; i < says.length; i++) moves.observe(says[i], { attributes: true, attributeFilter: ['class', 'hidden'] });
+    // A pill is put into the page as it goes up, and taken out as it comes down (its body's own children).
+    moves.observe(doc.body, { childList: true });
   }
   // The header's words take their real width once the page's font is in, and its own fit has then had its
   // frame: the pin is read after both, and the tab is not shown before.
