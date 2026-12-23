@@ -72856,3 +72856,144 @@ editors'; the song never stopped; a second video started; the failure said behin
 sleep, or never let; the sheet gone from under a hand. All red in the row that names them, and the song-gone
 fix's four with them. Two were not caught because nothing there can break: play() hushes a song the page has
 always hushed already, and Space is a button's own in both editors.
+
+## Main after the video: what the full run found, and one of it was a person's first line (Dec 22, evening)
+
+Main's run after #1476 (51197452250) was red in eight of its shards, on both databases. Everything in it:
+
+1. A LINE DRAWN BEFORE THE LAST FILES HAVE COME WAS LOST. The Pad can be pressed while its later files are
+   still on their way (they come one behind the other). Since #1474 the press asked the music's file about a
+   line chosen in the song, and where that file had not come it threw, and the line was never drawn. Seen once,
+   by `verify_composer`, on one database: a page error on a slow machine. It is live from 3:00 PM to this
+   entry's merge. The press asks for it by name now. `verify_padopen` holds that file back until a line is
+   drawn, and reads 14 points; without the fix, none. Every other call from an early file into a later one was
+   looked for (a scan of the Pad's 132 files): none is on the way to a line.
+2. THE VIDEO'S CANVAS CAME BEFORE THE DRAWING'S. Export's sheet is written above the pad, so the page had two
+   canvases from the start, and three suites that take "the first canvas" for the drawing (`verify_dots`,
+   `verify_amber`, `verify_drafts`) had that one. Nothing in the app does. The canvas is made when the page
+   first opens, so at rest the drawing's is the only one; and the three ask for it by name.
+3. AN ICON NEITHER HIDDEN NOR NAMED (`verify_a11ypages`): the play mark's, inside a mark that was hidden. Both
+   say it now.
+4. A COLOUR WRITTEN AS A NUMBER (`verify_theme`): the play mark's purple. It is the token.
+5. `verify_sheetstill`, one row on one database and not the other: a glide read by its frames on a busy
+   machine; 28/28 here beside two other suites. The machine, not the code.
+
+None of the first four suites were in the lists run before the merge: the lists were made of suites that touch
+Export or a video, and these touch neither. They touch THE PAGE. WORKING-AGREEMENTS has it now.
+
+## After v331 -- Handoff, Dec 22 evening: a whole song, a video you could release, and a post's page with its drawing in the middle
+
+The session after the morning's handoff, from about 9:00 AM (Mountain Time), wrapped up on
+the owner's word, given at about 4:20 PM. Not sealed since v331, and that is fine.
+
+MERGED since the last handoff, all Dec 22, Mountain Time, each live on blooby.app a minute or
+two after:
+- #1468, 9:54 AM. The music drawer's tiles keep their words inside them; the whole-song mock on file.
+- #1470, 10:59 AM, and #1471, 11:59 AM. Two rows on main read a clock where they should have read
+  a frame. The checks', not the app's.
+- #1472, 12:46 PM. WATERCOLOR'S EDGES ARE SMOOTH on a big screen, and a new drawing never starts
+  on clear water (the owner's screenshot: "it looks jagged doesn't it?").
+- #1473, 2:07 PM. A WHOLE SONG: chosen, kept small, posted, played exactly (the owner's "All yes").
+- #1474, 3:00 PM. TAP A LINE on your drawing and move it in the song; A SHORT DRAWING DRAWS ITSELF
+  AGAIN under a long one (the same yes).
+- #1475, 3:45 PM. A POST'S PAGE ON A COMPUTER: the drawing in the middle, the talk in a panel at
+  the edge ("I guess E on the spacing").
+- #1476, 4:26 PM. YOUR VIDEO on the Pad: seen first, four shapes, always sharp, its name written
+  at the start ("all yes").
+- #1477, 5:30 PM. FLIP'S VIDEO, on the same page (the same yes), and six small things mended on both.
+- #1479, this one. What main's full run found after the video (five things, one of them a person's first line on
+  a slow phone: "Main after the video", just above); How it works' eight music films made again (Length's
+  shows a whole song now) and Export's (it shows Your video); two boxes' words that were cut off; two styles
+  nothing wore; `harness/gate.sh`; and this handoff.
+No table, no migration, nothing in the install.
+
+THE RUNS, every job read:
+- MAIN: after #1467, 51097765539, green. After #1468, 51115613187, and #1470, 51129998742, one red row
+  each, both a clock where a frame was meant (mended by the next). After #1471, 51143008095, stopped by hand
+  so the next could begin. After #1472, 51153058093; #1473, 51170162033; #1474, 51180908137; and #1475,
+  51189917577: green, 22 jobs of 22 each.
+- MAIN AFTER THE VIDEO: #1476, 51197452250, red in eight shards of eighteen, and #1477, 51208807245, red in six of
+  them for the same reasons and no other: "Main after the video", just above, mended by #1479. In both, real
+  Chrome, Firefox and WebKit were green, with a video made in the first two.
+- MAIN'S LAST ONE, after #1479: read it first, unless Cal's last message says it was read.
+- HERE, before each merge: the suites each one touches and the merge gate's own list, their counts in each
+  pull request; every new check broken on purpose and seen red.
+
+WAITING FOR THE OWNER, one at a time, in plain words, the default first (none is a yes until it is
+said):
+1. WORDS DOWN THE MIDDLE. On a computer, a post of words alone and a comment's own page have nothing
+   to put in the middle, so it is empty: shall they go down the middle, as wide as Home? Default: yes.
+   Now beside it, light and dark: https://claude.ai/artifact/NvMQUrpZ18qW94EYaD6UYn (its ground is
+   a few lines in social.css, "A DESK: THE DRAWING IN THE MIDDLE").
+2. THE IPHONE, BY EYE AND EAR: the few taps in docs/DEVICE-CHECKLIST.md, "Your video", "A whole song",
+   and from this morning Follow the music, the jellyfish, Watercolor on Paper, Blooby on his stage.
+   Nothing of today has been on a real iPhone, in Safari or on the owner's Windows machine.
+3. THE TWO DEVELOPER DEMOS, blooby.app/feed and /host/ (FUTURE.md 6bd). Default: both go on to Home,
+   before the lock comes off.
+4. THE GALLERY'S ADDRESS, /explore (6bd). Default: leave it until the name is settled.
+5. A PIECE OPENED FROM THE STUDIO saves itself as it is changed, as a new drawing does (today it asks
+   at the way out). Default: yes.
+6. Small, whenever: Flip's Loops on the video's own page, where its length is seen. Default: yes, with
+   a picture first. And one still open from the watercolor morning: whether the little water drop was
+   lit when nothing showed.
+
+THE ORDER AFTER THOSE (FUTURE.md 6ay), the owner's to pick: "DRAW TO IT" (47), worked out with the owner
+before it is mocked ("Also for later, I like this idea, but we need to refine it"; Cal's five questions
+are in 6bf, and answering them needs nothing built); or 23, a moving glimpse when a drawing's link is
+shared, mocked. 21, friends, once the device check is done. For later in 6bf: more than one drawing under
+one song, changing on the beat.
+
+THE OWNER'S WORDS TODAY, in order (whole where they are filed): "No music was playing in the artifact"
+(an iPhone on silent mutes Web Audio; a mock with sound plays it through an `<audio>` element begun in
+the tap); "All yes" (the whole song's four picks); "Also for later, I like this idea, but we need to refine it" (draw
+to it); of the watercolor, with a screenshot; of the post's page, with a screenshot, "explain to me why
+things are the way they are"; "how long til we are done with these processes we're doing now?"; "on the
+spacing, can you make an artifact and show me different possibilities"; "I guess E on the spacing";
+"this is going slow. what is the hold up?"; "what picks for the video?"; "all yes"; and at about 4:20
+PM, "when you finish everything that is open, tidy up and white glove sweep. create a comprehensive
+handoff and give me a conversation starter."
+
+THE OWNER'S OWN STEPS, unchanged: the device check; the name searched before friends come; GitHub's old
+branches, this session's merged ones among them; the effort variable; P1, backups, which is money; the
+first-invite variable on Render, spent. BLOOBTOOB.COM is at Cloudflare and is NOT to be pointed anywhere
+until the owner says so.
+
+THE PRIVATE PAGES made today, all the owner's: the whole song's mock
+(https://claude.ai/artifact/QccVcCCekbMSWifWdBURTi), the spacing's
+(https://claude.ai/artifact/UjwL4GJLifjZ7fwrSwu4pq), the video's
+(https://claude.ai/artifact/5uTWCWr1GGUtokKqaz5hFs), and words down the middle
+(https://claude.ai/artifact/NvMQUrpZ18qW94EYaD6UYn), which is still a question.
+
+STALENESS, CHECKED (docs/TIDY.md):
+- THE TREE: `git status` clean, one worktree, no stash, no server.
+- WHAT IS CURRENT: 6ay's 44, 46 and 47, and 6bf, built but for what is kept for later; START-HERE's row for
+  Your video; docs/DEVICE-CHECKLIST.md ("A whole song", "Your video", the screen that stays on);
+  harness/README.md (the new suite and its parts, `gate.sh`); docs/NEXT-SESSION.md, whose opening message is
+  this handoff's list.
+- docs/COLOR-TOKENS.md made again: no new token. The dead-class scan prints nothing for the site; run over
+  the editors' sheet it found two styles nothing wore (`.opacity-slider`, `.menu-divider`), taken out, and two
+  whose names are put together in code (`compose-aside-`), which stay. `verify_docs` green. MISSION.md stays
+  at 220 quotes: today's words were picks and asks.
+- OUTSIDE THE TREE: this session's servers stopped, ten of them left by suites that were cut short; its
+  worktrees gone, its temporary databases and folders cleared; the hourly check-in deleted once the owner was
+  told. An older session's scheduled task, if one is listed, is not this one's.
+
+LEARNED, FOR THE NEXT SESSION:
+- A NEW THING ON A PAGE IS READ BY THE SUITES THAT READ THE PAGE. Four lists were made of suites about Export
+  and video; main's full run was red in eight shards on suites about neither. The list of those is in
+  WORKING-AGREEMENTS now.
+- LOOK FOR EVERY SUITE THAT USES A THING BEFORE CHANGING HOW IT IS USED, by what they press and not by their
+  names. Export's Video was pressed by three suites and a browser lane nobody had listed; found by looking,
+  they cost minutes, and by main they would have cost an evening. WORKING-AGREEMENTS says so now.
+- RUN THE MERGE GATE'S OWN LIST FIRST (`harness/gate.sh`, a minute and a half). It was red once today for a
+  word added to one attribute.
+- "AND A MOMENT LATER?" found six things in a feature that was green everywhere. Put the sheet away while it
+  works; come back; delete what it is reading; leave the phone alone; press a key; tap again too soon.
+- A MESSAGE IS SAID WHERE THE PERSON IS LOOKING. Both editors' own messages show behind a sheet that is up.
+- A PHONE LEFT ALONE SLEEPS IN HALF A MINUTE. Anything longer than that asks for the screen to stay on.
+- A CHECK THAT IS QUICKER THAN THE PAGE finds what a quick hand would: do not only add a wait to it.
+- BREAK EVERY COPY OF A FIX. The song that had gone was mended in three places and its check saw one; the
+  other two passed because the check's song had already finished arriving.
+- A FILM OF THE APP IS A CHECK TOO. The label cut off in How it works' new film was cut off on a narrow phone.
+- WHEN IT GOES SLOW, SAY WHY BEFORE BEING ASKED ("this is going slow. what is the hold up?"): it was suites,
+  too many of them side by side. Three at a time on this box, and nothing of your own beside them.

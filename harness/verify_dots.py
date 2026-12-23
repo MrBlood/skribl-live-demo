@@ -124,7 +124,7 @@ with sync_playwright() as p:
     print("\nPAD")
     pg.goto(BASE+"/skribl-pad", wait_until="load"); pg.wait_for_timeout(1200)
     pg.evaluate("() => localStorage.clear()")
-    pbox = pg.locator("canvas").first.bounding_box()
+    pbox = pg.locator("#canvas").bounding_box()
     pg.mouse.move(pbox["x"]+120, pbox["y"]+120); pg.mouse.down()
     for i in range(60): pg.mouse.move(pbox["x"]+120+i*3, pbox["y"]+120+math.sin(i/4)*40)
     pg.mouse.up(); pg.wait_for_timeout(1800)

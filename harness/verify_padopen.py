@@ -23,6 +23,8 @@ WHAT IS ASKED, AND HOW IT IS READ
     BUDGET), and the row says so: one in five of them, the first draft's
     mix, put the whole paint over the budget, so no slice ever went through
     the layers and two breaks of them stayed green.
+  * A LINE DRAWN BEFORE THE LATER FILES HAVE COME is drawn: the press asks
+    nothing of a file that may still be on its way.
   * A PRESS OR A KEY FINISHES IT AT ONCE: a stroke drawn while the drawing
     is still being laid lands on the whole drawing (the canvas is then the
     drawing and the stroke, as one call paints them, as it is for the same
@@ -78,7 +80,7 @@ W, H = 816, 612
 SLICE_FROM = 20000       # editor_draft.js PAD_SLICE_FROM
 LONG_N = 60000
 
-# For calibration: PADOPEN_PART=one,slices,press,reload,short runs only those parts.
+# For calibration: PADOPEN_PART=one,slices,early,press,reload,short runs only those parts.
 PART = [p for p in (os.environ.get("PADOPEN_PART") or "").split(",") if p]
 
 
@@ -314,6 +316,35 @@ with sync_playwright() as p:
                       f"one call {again['ms']:.0f} ms; the tasks {[round(x) for x in sorted(tk, reverse=True)[:8]]} ({len(tk)} over 50 ms)")
                 check(f"{name}: no page errors", not errs, "; ".join(errs[:2]))
                 c.close()
+
+        if part("early"):
+            # A LINE DRAWN BEFORE THE LAST FILES HAVE COME: on a slow phone the Pad is there to press while its later
+            # files are still on their way, each behind the one before it. The press asked the music's file about a
+            # line chosen in the song, whose file was not there yet: it threw, and the line was lost (Dec 22; seen once
+            # on CI, in verify_composer). Here that file is held back until the line is drawn.
+            c = b.new_context(**PHONE)
+            pg = c.new_page()
+            errs, held = [], []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.route("**/editor_music.js*", lambda r: held.append(r))
+            pg.goto(BASE + "/skribl-pad", wait_until="commit")
+            pg.wait_for_function("() => typeof padArtwork === 'function' && document.getElementById('canvas').width > 300", timeout=20000)
+            there = pg.evaluate("() => typeof padLinePress")
+            cv = pg.locator("#canvas").bounding_box()
+            pg.mouse.move(cv["x"] + 60, cv["y"] + 60)
+            pg.mouse.down()
+            for i in range(1, 14):
+                pg.mouse.move(cv["x"] + 60 + i * 9, cv["y"] + 60 + i * 4)
+            pg.mouse.up()
+            drawn = pg.evaluate("() => strokes.length")
+            for r in held:
+                r.continue_()
+            pg.wait_for_function("() => typeof padLinePress === 'function'", timeout=20000)
+            pg.wait_for_timeout(700)
+            kept = pg.evaluate("() => strokes.length")
+            check("a line drawn before the Pad's later files have come is drawn, and is there when they have",
+                  len(held) == 1 and there == "undefined" and drawn > 5 and kept == drawn and not errs, f"{len(held)} held; {there}; {drawn} points, then {kept}; {errs[:2]}")
+            c.close()
 
         if part("press"):
             print("\nA PRESS OR A KEY FINISHES IT AT ONCE")

@@ -3037,12 +3037,20 @@ which the code and the suites cite.
     place). Once is still where every drawing starts.
 44. FOLLOW THE MUSIC, the first part of 6bf (the owner, Dec 21: "The drawing
     fitting the sample is key"; Dec 22: "Music yes to your picks."). BUILT
-    Dec 22 (DECISIONS.md, "Follow the music"). A full song next, then the
-    video.
+    Dec 22 (DECISIONS.md, "Follow the music").
 45. WATERCOLOR BRINGS ITS PAPER (the owner, Dec 22: "went to draw and couldn't
     see anything, noticed it was set on watercolor with dark color?", then
     "Yes" to A). BUILT Dec 22, on the Pad and Flip (DECISIONS.md, "Watercolor
     brings its paper"): a new or a blank canvas is Paper while it is the brush.
+46. A WHOLE SONG, and YOUR VIDEO, the rest of 6bf (the owner, Dec 22: "All
+    yes" to the first's four picks, "all yes" to the second's). BUILT Dec 22,
+    on the Pad and Flip (DECISIONS.md, "A whole song", "Tap a line on your
+    drawing", "A short drawing draws itself again", "The video" and "The
+    video, Flip's").
+47. DRAW TO IT: the song plays while you draw, and the Pad remembers where in
+    it each line fell. The owner, Dec 22: "Also for later, I like this idea,
+    but we need to refine it". So Cal's five questions first, one at a time
+    (6bf has them), then a mock with sound.
 
 3. Artists first: the Studio, and a drawing's words.
 40. Back to your Studio (the owner, Dec 20, of their Kind Kitten: "Move it
@@ -3745,7 +3753,7 @@ or 5 seconds), nothing longer, everybody starting at 3 (DECISIONS.md):
 4. Flip: not yet. A face is drawn in the Pad until I10, animated profile
    pictures (6ay, 36), and then it is asked again.
 
-## 6bf. A full song, the drawing fitted to it, and a video you could release (owner, Dec 21: "Also maybe a full song?") — FILED; THE FIRST PART, THE DRAWING FITTED TO ITS MUSIC, BUILT Dec 22 (Follow the music); THE SECOND, A WHOLE SONG, BUILT Dec 22 (all four picks); THE VIDEO NEXT
+## 6bf. A full song, the drawing fitted to it, and a video you could release (owner, Dec 21: "Also maybe a full song?") — BUILT Dec 22, all three parts: the drawing fitted to its music (Follow the music); a whole song (all four picks); the video, on the Pad and Flip. FOR LATER, below: "Draw to it", and more than one drawing under one song
 
 The owner, Dec 21, about 7:30 PM, while the lost-drawing mend was being built
 (each kept on one line, as typed):

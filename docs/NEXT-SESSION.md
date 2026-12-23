@@ -1,7 +1,7 @@
 # Next session: where the handoff is
 
 The handoff is the newest "Handoff" entry at the bottom of `DECISIONS.md`
-(as of Dec 22, morning: "Handoff, Dec 22 morning"), and how to work is
+(as of Dec 22, evening: "Handoff, Dec 22 evening"), and how to work is
 `WORKING-AGREEMENTS.md`. Read `docs/MISSION.md` first, then that entry, then
 `START-HERE.md`, as WORKING-AGREEMENTS' read order says.
 
@@ -12,16 +12,16 @@ it points to the entry instead.
 
 ## How to begin
 
-The first message of the session after Dec 22's morning, whole (the owner:
-"comprehensive starter chat"). For a later one, keep its shape and take its
-list from the newest handoff:
+The first message of the session after Dec 22's evening, whole (the owner:
+"create a comprehensive handoff and give me a conversation starter"). For a
+later one, keep its shape and take its list from the newest handoff:
 
     Hi Cal, new session, at max effort.
 
     READ FIRST, in this order: docs/MISSION.md, docs/VISION.md,
     WORKING-AGREEMENTS.md, then in DECISIONS.md the newest Handoff ("Handoff,
-    Dec 22 morning"), then FUTURE.md 6ay (the order) and 6bf (the full song
-    and the video), then START-HERE.md.
+    Dec 22 evening"), then FUTURE.md 6ay (the order) and 6bf ("Draw to it"),
+    then START-HERE.md.
 
     THEN, before asking me anything:
     1. Read main's newest run, every job. A red that measures or times
@@ -33,16 +33,22 @@ list from the newest handoff:
        are.
 
     THEN ASK ME, one at a time, your default first and why, in plain words:
-    1. How Follow the music sounds on my iPhone: give me its few taps
-       (docs/DEVICE-CHECKLIST.md), the jellyfish with it; and whether
-       Watercolor opens on Paper and Blooby lands on his stage.
-    2. The two old demo pages, blooby.app/feed and blooby.app/host/, before
+    1. Words down the middle: a post of words alone and a comment's own page,
+       on a computer. Show me the page with the pictures first.
+    2. My iPhone: give me the few taps for Your video, a whole song, Follow
+       the music with the jellyfish, Watercolor on Paper, and Blooby on his
+       stage (docs/DEVICE-CHECKLIST.md). Fix what I find.
+    3. The two old demo pages, blooby.app/feed and blooby.app/host/, before
        the lock comes off.
-    3. The Gallery's address, /explore.
-    4. Whether a piece opened from the Studio should save itself.
+    4. The Gallery's address, /explore.
+    5. Whether a piece opened from the Studio should save itself.
+    6. Flip's Loops, on the video's own page.
 
-    THEN MOCK, with sound, the next part of 6bf: a full song, not 20 seconds
-    of one, and the drawing made to fit it. The video after that.
+    THEN WHAT'S NEXT, your pick first and why, of these two:
+    - "Draw to it": the song plays while I draw, and the Pad remembers where
+      in it each line fell. I like it and we need to refine it: ask me your
+      five questions (6bf), one at a time, then mock it with sound.
+    - A moving glimpse when a drawing's link is shared (6ay, 23), mocked.
 
     bloobtoob.com is mine, at Cloudflare. Don't point it anywhere until I say.
     Inviting friends (21) waits for my device check: give me its few taps
@@ -56,6 +62,7 @@ list from the newest handoff:
     merge on green. Weigh Flip in every Pad change. Ask of everything: is it
     powerful, playful, simple and kind, and does it help someone become more
     fully themselves? Nothing that could cost money without my yes. For a
-    change to where things live, rehearse it and have it read cold. Keep an
-    hourly check-in while you work, take it off when you're done, and when
-    we wrap up, tidy by docs/TIDY.md.
+    change to where things live, rehearse it and have it read cold. Keep me
+    posted in short lines while you work, and if it goes slow, tell me why
+    before I ask. Keep an hourly check-in while you work, take it off when
+    you're done, and when we wrap up, tidy by docs/TIDY.md.
