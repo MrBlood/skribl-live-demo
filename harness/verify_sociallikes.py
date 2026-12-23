@@ -1593,10 +1593,23 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, sam)
             go(pg, f"/p/{p6z}")
-            fs = frames(pg)
+            # A CHECK THAT COULD NOT SEE LOOKS AGAIN (verify_socialfollow's HELD, and why). The row's glide is
+            # a fifth of a second: a runner that paints nothing for longer than a tenth shows it in three frames
+            # with one long step, and a glide that was right reads as a hop (the branch's first run with the
+            # site's suites on PostgreSQL, Dec 23, postgresql 9/10: "Share {'frames': 3, 'step': 8.45, 'way':
+            # 11.55}", a PostgreSQL busy beside the browser; 114/114 here on both engines). The like and its
+            # taking back leave the post as it was, so the pair is read again, three times at the most, and the
+            # last is judged as it stands. A glide that IS cut loses no frames, and is red the first time.
+            for look6 in (1, 2, 3):
+                fs = frames(pg)
+                fs2 = frames(pg)
+                gap6 = max([q["t"] - p_["t"] for one in (fs, fs2) for p_, q in zip(one, one[1:])] or [0])
+                if gap6 <= 100:
+                    break
+                print(f"  (the count's glide, look {look6}: the browser painted nothing for {gap6} ms"
+                      f"{', looking again' if look6 < 3 else ''})")
             g = glide_of([f["sw"] for f in fs])
             ns = [f["n"] for f in fs if f["n"] is not None]
-            fs2 = frames(pg)
             g2 = glide_of([f["sw"] for f in fs2])
             ns2 = [f["n"] for f in fs2 if f["n"] is not None]
             first_move = next((i for i, f in enumerate(fs2) if abs(f["sw"] - fs2[0]["sw"]) > 0.3), None)

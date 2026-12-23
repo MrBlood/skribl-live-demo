@@ -73364,6 +73364,23 @@ matrix shrunk without its run line (two rows); the postgresql lane asking for th
 `--same-check` made deaf. And `--same-check` itself on two tables: a listed suite at 0, quiet; at 3,
 named, exit 1.
 
+THE BRANCH'S OWN RUN OF THE NEW LAYOUT (51276745173, at ee13e379, 30 jobs side by side from the first
+minute): 28 green. Every sqlite shard green in 26 to 30 minutes, every postgresql shard done in 28 to 33,
+the whole run about 34 minutes where main's last took 54 min 17 s. No listed suite put a statement to the
+database (the sqlite lane's sixteen asked). The converted suites took 7,042 s on PostgreSQL where they had
+taken 6,903 on their sqlite files; none is past 74% of its budget. THE TWO REDS, both read:
+- postgresql 1/10, `verify_socialreposts` 114 of 115: one more planted row, a quote's true-or-false
+  written as 1. `true` now; its section alone on PostgreSQL here, 8 of 8.
+- postgresql 9/10, `verify_sociallikes` 113 of 114: "a count that comes fades in ... Share and the rest of
+  the row moving along over many frames", read as `Share {'frames': 3, 'step': 8.45, 'way': 11.55}`. A
+  glide of a fifth of a second seen in three frames: the runner painted nothing for a while, with a
+  PostgreSQL busy beside the browser where an idle one sat before (114 of 114 here, on both engines).
+  THAT IS A COST OF THE REAL RUN, and the record has its remedy (verify_socialfollow's HELD): when the
+  browser painted nothing for more than a tenth of a second the pair is read again, three times at the
+  most. SHOWN BOTH WAYS on copies of the suite: a page held 380 ms on purpose, "look 1: the browser
+  painted nothing for 390 ms, looking again", then green; the glide truly cut (its width set at once),
+  red at the first look, `Share {'frames': 1, 'step': 11.73, 'way': 11.73}`, and no second look.
+
 LEARNED:
 - A SECOND RUN THAT CANNOT TELL IS NOT A SECOND CHECK. "Both databases" was true of the job's name.
 - SQLITE FORGIVES WHAT POSTGRESQL DOES NOT: a number for a true-or-false, a value longer than its
