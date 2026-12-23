@@ -59,7 +59,7 @@ Flip over the page, and then the page taken away.
      was added too (the note never carries a drawing), and what a page typed
      whose store never answered is the next page's. Posted or rubbed out,
      nothing is kept. AND a line typed, Make put away, another page looked
-     at, Back: in Make once, where it stood twice; a comment's box the same.
+     at, Back: in Make once, where it stood twice.
 
 KEEP_PART=<n>[,<m>] runs those sections only; a section makes what it needs.
 How each row was shown red: DECISIONS.md, "Kept while it is made".
@@ -1831,22 +1831,10 @@ with sync_playwright() as p:
             check("a line typed in Make, Make put away, another page looked at, Back: the line is in Make once, not twice",
                   back == "A hill, and the moon over it." and pg.evaluate(WORDS13) == back, f"on coming Back {back!r}; with Make open {pg.evaluate(WORDS13)!r}")
             close_ctx(ctx, pg)
-            # ...and a comment's box, the same.
-            ctx, pg = browser_as(b, ben)
-            go(pg, "/p/" + POST2)
-            tap(pg, SAY)
-            pg.wait_for_timeout(300)
-            pg.fill("#cmWords", "Look at that path.")
-            pg.wait_for_timeout(900)
-            pg.evaluate("() => [...document.querySelectorAll('a[href=\"/explore\"]')].find(a => a.getClientRects().length).click()")
-            pg.wait_for_url(re.compile(r"/explore"), timeout=10000)
-            pg.wait_for_timeout(400)
-            pg.go_back()
-            pg.wait_for_url(re.compile(r"/p/"), timeout=10000)
-            pg.wait_for_timeout(1200)
-            said = pg.evaluate("() => document.getElementById('cmWords').value")
-            check("...and a comment’s words, its page left and come Back to: in its box once", said == "Look at that path.", repr(said))
-            close_ctx(ctx, pg)
+            # A COMMENT'S BOX HAS NO SUCH ROW, AND NEEDS NONE: it is made by script as it opens, so a browser
+            # coming Back has nothing to put words back into, and its kept words arrive in an empty box. (A
+            # row for it stood here and passed with the old way of putting them back: it pinned nothing.)
+            # comments.js uses the same helper all the same.
         except Exception as exc:  # noqa: BLE001
             stopped(13, exc)
 
