@@ -72833,7 +72833,8 @@ mended for both editors:
 - A PAGE TAKEN OUT WHILE FLIP'S IS MADE: the film read Flip's own list as it went. It holds its own.
 - "NOTHING WAS SAVED, TRY AGAIN" SAID BEHIND THE SHEET, where nobody would see it. The page says it, in
   the line under the button.
-- SPACE ON THE PICTURE played the video, and the drawing behind the sheet with it.
+- AN ARROW KEY ON THE PICTURE moved the drawing in its frame, and on Flip turned Flip's own page behind
+  the sheet with it. The key is the picture's.
 - SAVED, THE SHEET GOES BY ITSELF, and it went from under a person already on to another shape. It stays
   while it is being used (found by a suite that was quicker than the sheet, on a busy box).
 - THE SCREEN. A phone left alone turns it off in half a minute, and a page asleep makes nothing; a whole
@@ -72849,3 +72850,9 @@ THE CHECKS: verify_videopage's `flip` (the page; each page's time and order, twi
 a desk; the file against the page; a whole song; five kinds of page against the page Flip paints; its
 keys are the picture's, never Flip's own) and `crisp` (an edge in the file is one dot, on both editors,
 from a screen with one dot to a point). Ten other suites that make a Flip's video make it from the page.
+BROKEN ON PURPOSE, twenty ways: holds left out; a page drawn to the beat; once round; the file made another
+way; the keys let through; the page under, the paper's grain or a kept page wrong; each layer stretched, both
+editors'; the song never stopped; a second video started; the failure said behind the sheet; the screen let
+sleep, or never let; the sheet gone from under a hand. All red in the row that names them, and the song-gone
+fix's four with them. Two were not caught because nothing there can break: play() hushes a song the page has
+always hushed already, and Space is a button's own in both editors.
