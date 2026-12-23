@@ -73153,3 +73153,114 @@ NOT TESTED HERE: Safari, the Home Screen app, an iPhone's own way of putting an 
 docs/DEVICE-CHECKLIST.md has the taps ("THE WORDS FIRST"). THE TELL on blooby.app once this is live: Make,
 Draw, draw nothing, Shape, Text, type a line, swipe the app away, open it, Make, Draw, Shape, Text: the
 line is in the box.
+
+## After v331 -- Handoff, Dec 22 night: the words first, two answers to one question, and three days to make it feel finished
+
+The session after the evening's handoff, from about 6:50 PM (Mountain Time), wrapped up on the owner's
+word, given at about 9:00 PM: "I want to start a new session where you have processed the
+auditor/developers ideas and incorporated/synthesized the perspective/information, the tree is clean and
+fresh and you can use your prompt". Not sealed since v331, and that is fine.
+
+MERGED since the last handoff, both Dec 22, Mountain Time:
+- #1480, 8:54 PM. THE WORDS FIRST: a line typed in Text's box on a blank canvas is kept, on the Pad and Flip,
+  on their own pages and over a page (the auditor's find; Cal's "left, and said" of Dec 21). THE ARTISTS'
+  HEADING counts who is there. DRAW LIVE, the owner's idea, on file as important (FUTURE.md 6bg). And the
+  evening's entry, just above. SEEN LIVE FROM OUTSIDE at 8:56 PM: the editor's draft file on blooby.app
+  carries the mend (`wordsWaiting`).
+- This one. THE THREE DAYS' BRIEF (docs/THREE-DAYS.md); Cal's read of the auditor's package
+  (docs/research/blooby-three-day-brief/); a practice site in one command (harness/tools/practice_site.py)
+  and the demo tool mended; two lessons in WORKING-AGREEMENTS; the owner's question in docs/MISSION.md
+  (222 quotes); and this handoff.
+No table, no migration, nothing in the install.
+
+THE RUNS, every job read:
+- MAIN after #1479, 51221757913: green, 22 jobs of 22, read at 7:41 PM.
+- MAIN after #1480, 51241981086: STILL GOING when this was written at 9:20 PM (started 8:54 PM; its three
+  browser jobs green). This handoff does not merge until it is read: its answer is in the pull request.
+- MAIN'S LAST ONE, after this handoff: read it first.
+- HERE, before #1480: the 25 suites it touches (2,145 of 2,145), verify_docs and the merge gate's own list
+  (1,848 of 1,848), their counts in the pull request; nine breaks and two controls, each row red where it
+  should be. Before this one: verify_docs, the gate's list, and the practice site made from nothing.
+
+THE NEXT SESSION'S WORK IS ONE FILE: docs/THREE-DAYS.md, two days at max effort and a third if it makes a
+difference. Nothing new: what Blooby already does made to feel finished, around one small story (a poem, a
+hill, a moon). Its first job after the reading is main's last run; then its first hours as a visitor, a
+returning artist and a friend. docs/NEXT-SESSION.md holds the opening message.
+
+WAITING FOR THE OWNER, one at a time, in plain words, the default first (none is a yes until it is said).
+The brief's "With me" list has them; the first five are the evening handoff's own:
+1. WORDS DOWN THE MIDDLE, on a computer: a post of words alone and a comment's own page. Default: yes. Now
+   beside it: https://claude.ai/artifact/NvMQUrpZ18qW94EYaD6UYn.
+2. THE IPHONE, BY EYE AND EAR: docs/DEVICE-CHECKLIST.md's taps, "The words first" among them now. Nothing of
+   Dec 22 has been on a real iPhone, in Safari or on the owner's Windows machine.
+3. THE TWO DEVELOPER DEMOS, blooby.app/feed and /host/. Default: both go on to Home, before the lock comes
+   off.
+4. THE GALLERY'S ADDRESS, /explore. Default: leave it until the name is settled.
+5. FLIP'S LOOPS on the video's own page. Default: yes, with a picture first. (And the little water drop.)
+6. THE FIRST STEPS' HEADING: it counts who is there, built as a fix. Keep it, or the auditor's "Watch a
+   drawing come alive."? Default: keep the count.
+7. THE AUDITOR'S PACKAGE ITSELF in the repository, which is public, as the three before it are. Default:
+   yes. Until then it is in no tree: the owner has the file.
+AND WHAT THE THREE DAYS BRING TO THE OWNER, each with a picture: the Studio's words ("Everyone sees it on
+this paper", "Saved"); whether a piece opened from the Studio saves itself (default yes); whether Text
+opens by itself when the only thing made was words (default yes); one board from the white glove; the price
+of a second copy of the database; how we hear when a friend's phone breaks.
+PUT TO THE OWNER AND NOT ANSWERED AS ASKED: "put the joined brief in action in a fresh session, or say go
+and I start here". The owner's answer was the new session, with the prompt. That is this handoff.
+
+THE ORDER AFTER THE THREE DAYS (FUTURE.md 6ay), the owner's to pick: "DRAW TO IT" (47; Cal's five
+questions, 6bf), DRAW LIVE (48; seven questions and what it would cost, 6bg), or 23, a moving glimpse when
+a drawing's link is shared. 21, friends, once the device check is done.
+
+THE OWNER'S WORDS TONIGHT, in order (whole where they are filed): the opening, with the question ("First I
+want you to answer it, then I'll share the auditor developer's direction"); "let me know when you are at a
+spot where I can upload the auditor/developer's ideas.  there are a couple bugs pointed out too which is
+helpful."; the idea of drawing live, with the package (6bg); "can you integrate their ideas with ours?
+consideration as an exercise.  is it kind advice?"; "Are you in motion?"; "Are you putting the prompts in
+action?"; and, about 9:00 PM, the new session and "you can use your prompt". THE TWO IN THE MIDDLE were
+asked while suites ran and nothing had been said for some minutes: say what is running and until when
+before it is asked.
+
+THE OWNER'S OWN STEPS, unchanged: the device check; the name searched before friends come; GitHub's old
+branches, this session's merged ones among them; the effort variable; P1, backups, which is money; the
+first-invite variable on Render, spent. BLOOBTOOB.COM is at Cloudflare and is NOT to be pointed anywhere
+until the owner says so.
+
+THE PRIVATE PAGE made tonight, the owner's: https://claude.ai/artifact/VALCERGPf2E3F115yRoXJW ("The
+three-day prompt": the two answers together, Cal's own, whether the advice is kind, and what was measured).
+
+STALENESS, CHECKED (docs/TIDY.md):
+- THE TREE: `git status` clean, one worktree, no stash, no pull request open, no server.
+- WHAT IS CURRENT: FUTURE.md 6ay (the three days first; 48; 18b's find) and 6bg; docs/NEXT-SESSION.md, whose
+  opening message is this handoff's; docs/MISSION.md's count (222) and WORKING-AGREEMENTS' with it;
+  START-HERE's two rows and the harness README's for what #1480 changed; harness/tools/README.md
+  (practice_site.py; what demo_people.py does now, and what in it is still stale).
+- docs/COLOR-TOKENS.md NOT made again: no colour or token was touched tonight (it was made that afternoon).
+  The dead-class scan prints nothing. `verify_docs` green.
+- OUTSIDE THE TREE: this session's servers stopped (two practice sites, the PostgreSQL started for the walk),
+  its temporary databases and suite folders cleared, the breaks' worktrees gone; the hourly check-in
+  deleted once the owner was told. Older sessions' scheduled tasks, if listed, are not this one's.
+
+LEARNED, FOR THE NEXT SESSION:
+- A PERSON USING IT FINDS WHAT A MEASURE DOES NOT. The auditor typed a poem and closed the tab; Cal timed
+  pages. Both, and the first one first: the brief's opening hours are that.
+- WHAT SOMEBODY COULD LOSE IS NOT A CORNER, and THE RECORD IS READ BEFORE A CAUSE IS NAMED. Both are in
+  WORKING-AGREEMENTS now, each with what it cost.
+- A TOOL GOES STALE WITHOUT A WORD. harness/tools/demo_people.py had made art called "Untitled" since Dec
+  8's pill, and nothing said so until its posts were looked at. Look at what a tool made.
+- A FULL BLOOBY, LOCALLY, IS ONE COMMAND: `python3 harness/tools/practice_site.py FOLDER` (twelve minutes;
+  `DEMO_FAST=1`, four). Its STATE.json has each person's cookies for a browser of yours.
+- A SLOT'S READERS ARE MANY. Twenty-four suites plant or read the editors' draft slots; they were found by
+  the slot's own name (`skribl_autosave_v1`), not by guessing which suites are "about drafts".
+- A LISTENER IS CALIBRATED TOO. The row that hears "Draft restored" heard nothing at first: it watched the
+  page's root before there was one. It hears a drawing brought back first, so a deaf listener fails.
+- THREE MEASURES, AS RECIPES (their scripts went with the container):
+  the statements a page sends: in one process, SQLAlchemy's `before_cursor_execute` on `Engine`, the app's
+  own test client with a member's cookies, each page asked twice and the second read;
+  the site on PostgreSQL by hand: `pg_ctlcluster 16 main start`, a role and a database, `DATABASE_URL` at
+  it, the tables made as a suite makes them, four members through the site's own endpoints, then every page
+  with its options, a 5xx or a traceback the finding; the cluster stopped after;
+  what the dress adds: `SKRIBL_SOCIAL_HOME_HOSTS=127.0.0.1 BLOOBY_LOCK=0 harness/bootstrap.sh VENV PORT`,
+  then verify_firstopen with SKRIBL_BASE at it, alone on the box.
+- THE PULL REQUEST'S CHECK IS ABOUT FOUR MINUTES. Read a job's own times; the waits between looks are not
+  a clock.

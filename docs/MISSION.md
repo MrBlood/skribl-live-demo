@@ -131,7 +131,7 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-221 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+222 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
 one added Dec 12 (the Studio), three Dec 13 (blooby.app only), three Dec 19
 (a drawing's words, the .bloob; tidying before a new session; a key for a
 certificate of authenticity), three Dec 20 (questions about direction:
@@ -140,8 +140,9 @@ ten Dec 21 (becoming yourself, the purpose beneath, and the
 owner's comments while Kind Kitten was found, relayed by the auditor; one
 house at blooby.app; section 1), and three more that evening (a full song
 with the drawing fitted to it, section 6; the canvas's edge, section 3;
-"maybe look harder?", section 5), and one Dec 22 (an artist drawing live
-while people watch, section 6).
+"maybe look harder?", section 5), and two Dec 22 (an artist drawing live
+while people watch, section 6; the question of the three days, section 7,
+22).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold. The other files are edited above their lines, so
 a `FUTURE.md:2398` or a `WORKING-AGREEMENTS.md:93` is read at the commit of
@@ -149,7 +150,7 @@ the day it was gathered (`git show 34ebff6b:FUTURE.md | sed -n 2398p`): Dec 1
 `34ebff6b`; Dec 12 `a20b6eb5`; Dec 13 `ed379353`; the Dec 19 quotes' FUTURE.md
 lines, settled Dec 20, `f7a6aa01`. Checked Dec 21: all ninety-seven such
 citations read right there. Dec 21's own name a section (`FUTURE.md` 6bc) or
-a DECISIONS.md line; Dec 22's names its section (`FUTURE.md` 6bg).
+a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.md line.
 
 ### How to read this
 
@@ -619,3 +620,5 @@ In order, as far as the record allows; each with what came of it.
     - What came of it: *yes to a small one, not yet the big kind*: Running Blooby, the admins' one page (what needs you, health, room, totals only, the switches), before friends are invited (FUTURE.md 6ay, 19).
 21. "What order should we do things?" — Dec 20, about 6 AM — `DECISIONS.md:69204`
     - What came of it: the order by what matters, in four steps (ready for friends, then invite them; Pad first; artists first; talking in drawings), and "Let's get started, or should we get ready then start a new session?": the order written into FUTURE.md 6ay, and a fresh session to begin it.
+22. "If I had the use of the fastest model at the maximum effort for 2 or 3 days.  The best doing the best the best, what prompt would you give me to improve the app, this app.  I'm uploading the current repo to examine and make an assessment.  Think about tightening up and being efficient and fast and crisp and luxury and intuitive and powerful and kind.  The kindest styliest art first social network.  Art takes many forms.. all are here." — Dec 22, about 6:50 PM, as put to the owner's auditor, then to Cal ("First I want you to answer it") — `DECISIONS.md:73031`
+    - What came of it: two answers. Cal's, from an evening in the app: *nothing new; make what Blooby already does feel finished* (six jobs, each on a measure). The auditor's: a story to make true (somebody types a line of a poem, is interrupted, comes back, draws a hill; a friend draws a moon; the first artist sees what the friend saw), and four real finds, one of them a loss Cal had left. Then the owner's "can you integrate their ideas with ours?  consideration as an exercise.  is it kind advice?" (Cal: *yes, and kinder than I was about the lost words*), and "you can use your prompt": the two as one brief for a fresh session, `docs/THREE-DAYS.md`. The lost words were mended the same night.

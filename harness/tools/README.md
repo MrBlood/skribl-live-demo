@@ -71,13 +71,32 @@ quotes, mentions and bookmarks then go through the site's own endpoints as
 each person.
 
 Its docstring has the usage. Rehearse on a local site first
-(`harness/bootstrap.sh`; the links from `flask social invite` and `flask
-social recover HANDLE`). The file it writes as it goes holds each person's
+(`practice_site.py`, below, does all of it; or by hand, `harness/bootstrap.sh`
+and the links from `flask social invite` and `flask social recover
+HANDLE`). The file it writes as it goes holds each person's
 passkey and cookies, a key to their accounts, so it lives in a scratch
 folder and never in the repository; without it, they come back in only on
 new sign-in links. `--check` reads a site and changes nothing: every post
 made shows its drawing's own picture, every face is set, and the old blank
 drawings are gone.
+
+`practice_site.py` makes a LOCAL Blooby with those people in it, for looking
+and for measuring (Dec 22): the app on a database of its own with what the
+site's people need, an owner in on the first invite, Rook and Pip on the
+owner's invites, then `demo_people.py`'s whole plan (faces, drawn posts, a
+Flip, follows, likes, a thread, reposts, a quote, bookmarks). `practice_site.py
+FOLDER [PORT]`, the folder a scratch one outside the repository (it holds
+each person's passkey and cookies); `DEMO_FAST=1` for two drawn posts, a Flip
+and no faces in three or four minutes, about twelve whole; run again it goes
+on where it stopped; `--stop` stops its server. Its docstring says how to
+look as one of them (their cookies in a browser). A fresh local site is one
+member on an empty Home and the live one is locked to its owner, so this is
+how a session sees Blooby full. It found `demo_people.py` stale the evening it
+was written: since Dec 8 the composer's Pad starts on "Post as art", and every
+post the tool made was art called "Untitled"; it puts the pill on "Add to a
+post" now. STILL STALE, AND SAID: its drawn answer under a comment stops on
+today's site (a press in the comment's Pad times out), so the thread it makes
+has words and no drawn comment; the run says so and goes on.
 
 ## Mocks
 

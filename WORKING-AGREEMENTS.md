@@ -57,7 +57,15 @@ not. Never make the owner feel slow for asking.
 - **Read the record before recommending a change to something on screen.**
   Most of what is there is there by the owner's decision (`DECISIONS.md`,
   by its name). Nov 19: half a list of removals taken back. Nov 21: a pick
-  that would have put back a ring the owner had taken off.
+  that would have put back a ring the owner had taken off. AND BEFORE NAMING
+  A CAUSE. Dec 22: a slow tap was blamed on the server's database work, on a
+  page made for the owner, when Running Blooby had measured the server the
+  day before ("Pages answer in under 0.1 s") and the record said so.
+- **What somebody could lose is never "left, and said".** Dec 21: words typed
+  in Text on a blank canvas, gone with the app, were written down as a small
+  corner and left. On Dec 22 an outside reader lost a line of a poem to it in
+  their first minutes. A way to lose what a person made is mended, or put to
+  the owner that day with what mending it would take. It is not a corner.
 - **A question is not an OK.** "…right?" or "What do you think?" asks for a
   view; a design change waits for a plain yes. (B, the empty canvas's stroke,
   was built on "…right?" and taken down: "I wanted to okay it before you
@@ -379,7 +387,7 @@ code they describe changes; a config check before a release) and not its maratho
 ## Start here (read order for a new session)
 
 0. **`docs/MISSION.md`**: what we're doing here, in the owner's own words:
-   the mission, the vibe, every principle, and 221 of their quotes with their
+   the mission, the vibe, every principle, and 222 of their quotes with their
    sources. Read it first, and be ready to say it back to the owner. Then the
    newest "Handoff" entry at the bottom of `DECISIONS.md`: where things stand.
 1. **`START-HERE.md`**: the session primer and the tree's current state. Its
