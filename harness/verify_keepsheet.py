@@ -924,11 +924,22 @@ with sync_playwright() as p:
         TYPE = "(w) => { SkriblText.start(); const f = document.getElementById('txField'); f.value = w; f.dispatchEvent(new Event('input', { bubbles: true })); }"
         WAITS = "Couldn’t keep it — it stays waiting"
 
+        def pressed(fr, pg, sel, reloads=False):
+            """The question's button pressed, where the question is showing: a row reads what is missing, and goes on."""
+            if not fr.evaluate(LINE):
+                return False
+            if reloads:
+                with pg.expect_navigation(timeout=15000):
+                    fr.click(sel)
+            else:
+                fr.click(sel)
+            return True
+
         def asked(fr, pg):
-            """Keep for later, then Open it twice: what each left in Text's box, said, and offered."""
+            """What is in Text's box and whether the other is offered; then Keep for later: what it said, and filed."""
             got = {"first": [fr.evaluate("() => SkriblText.words()"), bool(fr.evaluate(LINE)), lines(fr)]}
             n0 = fr.evaluate(DRAFTS)
-            fr.click(".othertab-later")
+            pressed(fr, pg, ".othertab-later")
             pg.wait_for_timeout(1300)
             got["later"] = [fr.evaluate(NOW), bool(fr.evaluate(LINE)), fr.evaluate(DRAFTS) - n0]
             return got
@@ -952,10 +963,9 @@ with sync_playwright() as p:
                 go(pc, path, wait=1600)
                 got = asked(pc.main_frame, pc)
                 for step in ("opened", "again"):
-                    with pc.expect_navigation(timeout=15000):
-                        pc.click(".othertab-open")
+                    asks = pressed(pc.main_frame, pc, ".othertab-open", reloads=True)
                     pc.wait_for_timeout(1600)
-                    got[step] = [pc.evaluate("() => SkriblText.words()"), bool(pc.evaluate(LINE)), lines(pc.main_frame)]
+                    got[step] = [pc.evaluate("() => SkriblText.words()") if asks else "(nothing was offered)", bool(pc.evaluate(LINE)), lines(pc.main_frame)]
                 seen[name] = got
                 close_ctx(ctx, pc)
             check("the Pad’s own page and Flip’s, two tabs, each with only words in Text’s box, both gone: the last tab’s words are"
@@ -992,9 +1002,9 @@ with sync_playwright() as p:
                 fr = ready(pc, needle)
                 pc.wait_for_timeout(900)
                 got = asked(fr, pc)
-                fr.click(".othertab-open")
+                asks = pressed(fr, pc, ".othertab-open")
                 pc.wait_for_timeout(2400)
-                got["opened"] = [fr.evaluate("() => SkriblText.words()"), lines(fr)]
+                got["opened"] = [fr.evaluate("() => SkriblText.words()") if asks else "(nothing was offered)", lines(fr)]
                 pc.close()
                 pd = ctx.new_page()
                 go(pd, "/")
@@ -1002,9 +1012,9 @@ with sync_playwright() as p:
                 fr = ready(pd, needle)
                 pd.wait_for_timeout(900)
                 got["after"] = [fr.evaluate("() => SkriblText.words()"), bool(fr.evaluate(LINE))]
-                fr.click(".othertab-open")
+                asks = pressed(fr, pd, ".othertab-open")
                 pd.wait_for_timeout(2400)
-                got["again"] = fr.evaluate("() => SkriblText.words()")
+                got["again"] = fr.evaluate("() => SkriblText.words()") if asks else "(nothing was offered)"
                 seen[kind] = got
                 close_ctx(ctx, pd)
             check("Make’s Draw and Make’s Flip over a page, two tabs, each with only words in Text’s box, both gone: the first tab’s"
