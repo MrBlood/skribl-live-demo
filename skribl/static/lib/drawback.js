@@ -538,8 +538,12 @@
       run.photoImg.src = ph.data;
     }
     guard();
-    // What the editor says goes under the pill, never over it (lib/drawalong.js).
-    if (window.SkriblDrawAlong && window.SkriblDrawAlong.keepNotesClear) window.SkriblDrawAlong.keepNotesClear();
+    // What the editor says goes under the pill, never over it: lib/drawalong.js keepNotesClear, the one
+    // keeper for both pills. THAT FILE COMES ONCE THE PAGE IS UP (since Dec 23, _skribl_vendor.html), and a
+    // draw-back begins as its page opens: so it is asked for here BY NAME and waited for. Asked of it only if
+    // it happened to be there, the guard found nothing, threw nothing and did nothing, and the eraser's words
+    // lay on "Drawing back on Ana's" again (main red after #1488, verify_socialdrawback, both lanes).
+    keepNotesClear();
     // If the eraser was in hand, the pen takes over (the Pad's tool, Flip's).
     if (((typeof tool !== 'undefined' && tool === 'eraser') || (typeof flipTool !== 'undefined' && flipTool === 'eraser'))
         && typeof window.setTool === 'function') window.setTool('pen');
@@ -586,6 +590,12 @@
     run.pill.setAttribute('aria-label', (lead || '') + (rest || ''));
     place();
     return true;
+  }
+
+  function keepNotesClear() {
+    var keep = function () { if (window.SkriblDrawAlong && window.SkriblDrawAlong.keepNotesClear) window.SkriblDrawAlong.keepNotesClear(); };
+    if (window.SkriblDrawAlong) keep();
+    else if (typeof window.skriblLoadVendor === 'function') window.skriblLoadVendor('drawalong').then(keep, function () { /* no signal: the notes fall where they fell */ });
   }
 
   window.SkriblDrawBack = {

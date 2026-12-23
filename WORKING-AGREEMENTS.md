@@ -504,6 +504,19 @@ that local run is what justifies CI's PR-side trim.
   it (a second file through runpy, as verify_socialposts2.py) before the push.
   (Main red after #1485: verify_keepdrawing, twenty-six rows more, eleven
   minutes here, cut off at ten there with every row it had read green.)
+- **A FILE MOVED OUT OF THE FIRST OPEN HAS EVERY USE OF WHAT IT GIVES READ, THE
+  GUARDED ONES FIRST.** A call that says `window.X && window.X.f()` throws
+  nothing when X has not come, and does nothing: the guard keeps the error
+  away, and the behaviour with it. So what another file asks of it either
+  moves to a file that is there, or waits for it by name
+  (`skriblLoadHelp().then`). And the suites of every file that asks
+  something of it are run, not only the ones about its own screen: the
+  suite that went red names neither the file nor what it gives. (Main red
+  after #1488, both lanes: a draw-back asked lib/drawalong.js, which comes
+  later now, to keep its notes off its pill; verify_socialdrawback.) AND
+  WHICH PAGES LOAD A FILE IS READ OFF THE TEMPLATE, NOT REMEMBERED: the
+  first mend moved the code into a file "both editors load", which only a
+  composer does, and verify_book caught it before the push.
 - **A NAME IN THE SITE'S WORDS RUNS `verify_brand`**: the product's, the
   mascot's or the full-screen feed's, in a template, the site's Python or its
   scripts, even as a fallback nobody should ever see. Each is said from
