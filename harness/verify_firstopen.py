@@ -188,8 +188,8 @@ with sync_playwright() as p:
     # The dress the count is made in: the site's own wordmark on the Pad's page, not Skribl's.
     _ctx = b.new_context(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True, service_workers="block")
     _pg = _ctx.new_page()
-    _pg.goto(BASE + "/skribl-pad")
-    _pg.wait_for_function("() => !!(window.__skriblBoot && window.__skriblBoot.pad)", timeout=60000)
+    _pg.goto(BASE + "/skribl-pad", wait_until="commit")
+    _pg.wait_for_function("() => !!(window.__skriblBoot && window.__skriblBoot.pad)", timeout=60000, polling=50)
     worn = _pg.evaluate("() => ({ target: !!document.querySelector('script[src*=\"posttarget.js\"]'), handoff: !!document.querySelector('script[src*=\"handoff.js\"]') })")
     _ctx.close()
     check("the count is made in Blooby's own dress, as blooby.app serves the Pad: its page asks for the two scripts only"
