@@ -383,7 +383,6 @@ html[data-input="pointer"] #skriblGallery :focus-visible { outline: none !import
   :root:not([data-theme]) #skriblGallery { color-scheme: light; --base: #f7f5fa; --panel: #ffffff; --control: #f1f3f7; --control-hi: #e7eaf0; --hairline: rgba(0,0,0,0.12); --text: #14171d; --text-2: #4b5563; --text-3: var(--text-2); --hairline-strong: rgba(0,0,0,0.18); --chip-lift: 0 1px 0 rgba(60, 40, 140, 0.14), 0 12px 22px -12px rgba(30, 20, 80, 0.45); --accent-ink: #4c31c4; --danger: #c1104a; }
 }
 #skriblGallery, #skriblGallery * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
 #skriblGallery button, #skriblGallery input, #skriblGallery select, #skriblGallery textarea { font-family: inherit; }
 #skriblGallery button, #skriblGallery [role="button"], #skriblGallery [role="switch"], #skriblGallery [role="tab"], #skriblGallery label { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 #skriblGallery a { color: var(--accent); }

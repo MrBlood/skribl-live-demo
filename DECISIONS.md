@@ -74162,3 +74162,36 @@ the app's frame (November's "sure cure", the owner's yes that day); the editors 
 
 WHAT IT DOES TO THE PAD AND FLIP: shared (one stylesheet, one recorder). Nothing a person sees changes
 but a turned iPhone's words.
+
+## After v331 -- Main red after #1494, and Cal's: the turned phone's line reached a host's own page (Dec 23, about 4:25 to 4:50 PM)
+
+MAIN'S RUN AFTER #1494 (51457526849, read at 4:25 PM): 26 of 30 jobs green, FOUR RED.
+- sqlite 1/16 and postgresql 2/10, `verify_standin` 21 of 22: "nothing of the section reaches the host's
+  own page: with its files and without, every element of the host's computes the same style", html:
+  text-size-adjust '100%' vs 'auto'. CAL'S, OF #1494. Skribl's old Gallery page was given the turned
+  phone's line (`html { -webkit-text-size-adjust: 100%; }`) in its own `<style>`, and that block is what
+  `gallerysection.css` is made from: the one sheet a host's Skribls page loads. A rule for `html` in it is
+  a rule for the host's page.
+- sqlite 15/16, `verify_musicundo` 105 of 106 (Flip: Undo and Redo of a tap on the whole song's line).
+- postgresql 8/10, `verify_socialfollow` 88 of 89 (the switch's fade in dark: one frame carried half of it,
+  0.5 where no frame may carry more than 0.35).
+  NEITHER IS OF #1494'S FILES (a line of a stylesheet, the recorder, a check). Both are being run again
+  as this is written, each alone here and the four jobs again on CI; what they said is in the next entry.
+
+HOW IT GOT THROUGH. `verify_seam` WAS RED IN #1494'S OWN RUNS FOR THIS ("gallerysection.css ... committed
+55,477 vs regenerated 55,518"), and Cal read it as a made file gone stale, made it again and committed the
+41 characters, noting that an `html` rule in a host's sheet "sets what the site's own pages already say".
+A SEAM IS NOT WEIGHED BY WHAT REACHES ACROSS IT: nothing of the section styles the host's page, and
+`verify_standin` holds that, and was not run. A red that says "this made file has changed" is a question
+(what is in it now, and whose page loads it?) before it is a chore.
+
+MENDED: the line is in the old Gallery page's SECOND `<style>`, the page's own (where its fade between
+pages already is, for the same reason), and the section's sheet is made again without it (55,477
+characters, as before #1494). The page still says its sizes are its own (verify_a11y's row for it).
+The Library's and the host demo's own pages are no sheet's source.
+WORKING-AGREEMENTS.md has the rule now ("WHAT SKRIBL'S OLD GALLERY PAGE STYLES, A HOST'S PAGE WEARS").
+
+RUNS, three at a time (the full battery was not run): verify_standin 22/22 (21/22 on main, both lanes),
+verify_seam 625/625, verify_a11y 485/485 (the old Gallery page's row with them), verify_gallery 234/234,
+verify_galib 192/192, verify_hostseams 202/202, verify_docs 170/170: seven suites, 1,930 rows. The
+gate's own list 25/25.

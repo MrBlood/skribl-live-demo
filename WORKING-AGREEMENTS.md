@@ -482,6 +482,17 @@ that local run is what justifies CI's PR-side trim.
   app.js the link page reaches, and `verify_inline`, which holds what a post's
   own player costs a host: four ceilings, each raised with its reason. (#1463's
   quick check, red on the third.)
+- **WHAT SKRIBL'S OLD GALLERY PAGE STYLES, A HOST'S PAGE WEARS: A CHANGE THERE
+  RUNS `verify_standin` AND `verify_seam`.** The first `<style>` of
+  `skribl_gallery.html`, and the sheets it links, are made into
+  `gallerysection.css`, the one sheet a host's own page loads for Skribl's
+  Gallery section; so a rule there for `html` or `body` is a rule for the
+  host's page. What is the page's alone goes in its second `<style>`. And the
+  made sheet is made again after the edit, not before it. (Main red after
+  #1494, both lanes: the turned phone's line for `html`, put in the first
+  block, reached a host's page; and the sheet had been made again before
+  that line went in, so `verify_seam` was red here first and was mended
+  without the question it was asking.)
 - **A NEW CONTROL IN A DRAWER OR A BAR RUNS `verify_helpclaims`**: it reads the
   name of every one of them and asks that How it works describes it. (#1463,
   caught here with three.)
