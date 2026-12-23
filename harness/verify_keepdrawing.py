@@ -1343,6 +1343,140 @@ with sync_playwright() as p:
         except Exception as exc:  # noqa: BLE001
             stopped(12, exc)
 
+        # ---- the two tabs taking turns: a post never lets go of more than its own, nor of less
+        try:
+            POSTS = "#composeSheet [data-compose-post]"
+            ctx, pa, pb, fa, fb = two()
+            fb.click("#recordBtn")                                  # the second tab's is finished, and written where it waits
+            pb.wait_for_timeout(1500)
+            pa.bring_to_front()
+            add_to_post(pa, fa)
+            tap(pa, POSTS)
+            pa.wait_for_url(re.compile(r"/p/"), timeout=15000)       # the first tab's: the door is free again
+            pb.bring_to_front()
+            add_to_post(pb, fb)                                     # the second's, still where it waited: nothing new to write
+            tap(pb, POSTS)
+            pb.wait_for_url(re.compile(r"/p/"), timeout=15000)
+            left = pb.evaluate(KEPT)
+            pa.close()
+            pb.close()
+            pd, fd = door(ctx, want=None)
+            check("both tabs’ drawings posted, the first tab’s and then the second’s: nothing is kept for the door, which opens"
+                  " empty and asks nothing (a posted drawing is never offered as one that waits)",
+                  left == [] and not fd.evaluate(HELD)["lines"] and not fd.evaluate(LINE),
+                  f"kept after both {left}; canvas {short(fd.evaluate(HELD))}; line {fd.evaluate(LINE)!r}")
+            close_ctx(ctx, pd)
+            # the second tab opened on the first tab's drawing and drew on; then the first posts its own, older one
+            ctx, pa = browser_as(b, ben)
+            go(pa, "/")
+            make(pa, "pad")
+            fa = ready(pa)
+            draw(pa, fa, A)
+            pa.wait_for_timeout(1500)
+            pb = ctx.new_page()
+            go(pb, "/")
+            make(pb, "pad")
+            fb = ready(pb, want=1)
+            go_on(fb)
+            draw(pb, fb, C)
+            pb.wait_for_timeout(1500)
+            both = fb.evaluate(HELD)
+            pa.bring_to_front()
+            add_to_post(pa, fa)
+            tap(pa, POSTS)
+            pa.wait_for_url(re.compile(r"/p/"), timeout=15000)
+            left = pa.evaluate(KEPT)
+            pa.close()
+            pb.close()
+            pd, fd = door(ctx, want=2)
+            check("the second tab opened on the first tab’s line and drew another; the first tab then posted its own, older"
+                  " drawing: the second tab’s two lines are still the door’s, point for point",
+                  left == ["pad"] and same(both, fd.evaluate(HELD)) and not fd.evaluate(LINE),
+                  f"kept after the post {left}; the second tab had {short(both)}; the door {short(fd.evaluate(HELD))}")
+            close_ctx(ctx, pd)
+            # the second tab's holds the door; the first's was added, its page reloaded, and Edit drawing drawn on
+            ctx, pa = browser_as(b, ben)
+            pb = ctx.new_page()
+            for pg in (pa, pb):
+                go(pg, "/")
+                make(pg, "pad")
+                ready(pg)
+            fa, fb = editor_frame(pa, "skribl-pad"), editor_frame(pb, "skribl-pad")
+            pb.bring_to_front()
+            draw(pb, fb, C, D)
+            pb.wait_for_timeout(1500)
+            theirs = fb.evaluate(HELD)
+            pa.bring_to_front()
+            draw(pa, fa, A)
+            pa.wait_for_timeout(1500)
+            add_to_post(pa, fa)
+            pa.wait_for_timeout(700)
+            pa.reload()
+            pa.wait_for_timeout(1200)
+            make(pa)
+            pa.wait_for_function("() => !document.querySelector('[data-compose-draft]').hidden", timeout=8000)
+            tap(pa, "#composeSheet [data-compose-edit]")
+            fa = ready(pa, want=1)
+            go_on(fa)
+            draw(pa, fa, B)
+            pa.wait_for_timeout(1500)
+            mine = fa.evaluate(HELD)
+            pa.close()
+            pb.close()
+            pd = ctx.new_page()                     # Make holds the first tab's added drawing: taken out, its Draw is the door
+            go(pd, "/")
+            make(pd)
+            pd.wait_for_function("() => !document.querySelector('[data-compose-draft]').hidden", timeout=8000)
+            tap(pd, "#composeSheet [data-compose-remove]")
+            pd.wait_for_timeout(700)
+            tap(pd, "#composeSheet [data-compose-open=pad]")
+            fd = ready(pd, want=2)
+            pd.wait_for_timeout(900)
+            check("the second tab’s two lines hold the door; the first tab’s was added to a post, its page reloaded, and Edit"
+                  " drawing drawn on: the second tab’s are still the door’s, point for point (an editor handed its host’s"
+                  " drawing does not take the door from one it never showed), and what was drawn at Edit drawing waits",
+                  mine["lines"] == 2 and same(theirs, fd.evaluate(HELD)) and bool(ASKS.match(fd.evaluate(LINE))),
+                  f"the first tab’s after Edit drawing {short(mine)}; the door {short(fd.evaluate(HELD))}; line {fd.evaluate(LINE)!r}")
+            close_ctx(ctx, pd)
+            # ...and the same, added again after Edit drawing and posted: every copy that page ever kept is let go
+            ctx, pa = browser_as(b, ben)
+            pb = ctx.new_page()
+            for pg in (pa, pb):
+                go(pg, "/")
+                make(pg, "pad")
+                ready(pg)
+            fa, fb = editor_frame(pa, "skribl-pad"), editor_frame(pb, "skribl-pad")
+            pb.bring_to_front()
+            draw(pb, fb, C, D)
+            pb.wait_for_timeout(1500)
+            pa.bring_to_front()
+            draw(pa, fa, A)
+            pa.wait_for_timeout(1500)
+            add_to_post(pa, fa)
+            pa.wait_for_timeout(700)
+            pa.reload()
+            pa.wait_for_timeout(1200)
+            make(pa)
+            pa.wait_for_function("() => !document.querySelector('[data-compose-draft]').hidden", timeout=8000)
+            tap(pa, "#composeSheet [data-compose-edit]")
+            fa = ready(pa, want=1)
+            go_on(fa)
+            draw(pa, fa, B)
+            pa.wait_for_timeout(1500)
+            before = pa.evaluate(KEPT)
+            add_to_post(pa, fa)
+            tap(pa, POSTS)
+            pa.wait_for_url(re.compile(r"/p/"), timeout=15000)
+            check("...added again after Edit drawing and posted: both copies that page kept (the one handed before the reload,"
+                  " the one drawn on after) are let go, and the second tab’s alone is kept",
+                  before == ["pad", "pad~", "pad~ handed"] and pa.evaluate(KEPT) == ["pad"],
+                  f"kept before the post {before}; after {pa.evaluate(KEPT)}")
+            pa.close()
+            pb.close()
+            close_ctx(ctx, ctx.new_page())
+        except Exception as exc:  # noqa: BLE001
+            stopped(12, exc)
+
         # ---- posted from a page that only holds it in its sheet (reloaded since it was added)
         try:
             ctx, pa, pb, fa, fb = two()

@@ -204,9 +204,15 @@
       if (n && (k !== slot || holds(n))) { n.h = 1; mark(k, n); }
     },
     /* WHERE THIS PAGE'S DRAWING FOR `key/editor` IS KEPT, for the host that is
-       letting it go (posted, sent, taken out): the door's own place, or this
-       page's waiting one. Null where this editor was opened for something else. */
-    kept: function (k) { return slot && k === slot ? place() : null; },
+       letting it go (posted, sent, taken out): its waiting place where that is
+       where it was last written (the door may be free again by now, and what
+       waits there is still this page's); else the door's own place where this
+       page holds it, and never where another tab has drawn on since. Null
+       where this editor was opened for something else. */
+    kept: function (k) {
+      if (!slot || k !== slot) return null;
+      return home && home !== slot ? home : place();
+    },
     /* THE HOST SAYS WHAT THIS EDITOR IS FOR (skribl:compose:keep), once: what
        was kept for it is laid in, then `done`; `done` at once where there is
        nothing. */
@@ -217,9 +223,11 @@
       rollCall();
       var n = note(slot), was = rev;
       if (!n || !(n.at > (since || 0)) || n.at < Date.now() - DAYS * DAY) {
-        /* Not laid in: it is the drawing the host is laying in itself, or one
-           past its fortnight. This page's to write over, either way. */
-        if (n) adopted = { by: n.by, at: n.at };
+        /* Not laid in: one past its fortnight, or the drawing the host is
+           laying in itself, which was handed to it (`h`; or kept before pages
+           signed theirs). This page's to write over, either way. One signed
+           and never handed is another tab's that no host holds: it stays. */
+        if (n && (!n.by || n.h || n.at < Date.now() - DAYS * DAY)) adopted = { by: n.by, at: n.at };
         done();
         offer();
         return;

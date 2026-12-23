@@ -308,7 +308,8 @@
        the host's own shelf after a reload), the door's note goes as it always
        did, unless it says it is somebody else's: signed by a page, and never
        handed to a host (`h`) or written after this host was handed its own. A
-       waiting one that was handed by then goes too: it is the one posted. */
+       waiting one that was handed by then goes too, with an editor here or
+       without: it is the one posted, from this page before it was reloaded. */
     function forget(k, ed) {
       (ed ? [ed] : ['pad', 'flip']).forEach(function (e) {
         var s = (k || door) + '/' + e, at = null, S = null;
@@ -319,10 +320,10 @@
         } catch (x) { at = null; /* another origin's, or not loaded */ }
         function read(name) { try { return JSON.parse(S.getItem(NOTE + name) || 'null'); } catch (x) { return null; } }
         try {
-          if (at) { S.removeItem(NOTE + at); return; }
           var since = (k || door) === door && payloadEditor === e ? payloadAt : 0;
           function its(n) { return !!n && (!n.by || !since || (!!n.h && n.at <= since)); }
-          if (its(read(s))) S.removeItem(NOTE + s);
+          if (at) S.removeItem(NOTE + at);
+          else if (its(read(s))) S.removeItem(NOTE + s);
           if (!since) return;
           for (var i = S.length - 1; i >= 0; i--) {
             var name = S.key(i);
