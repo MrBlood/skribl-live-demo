@@ -221,6 +221,14 @@ def end_take_and_add(pg, fr):
         pg.wait_for_timeout(500)
     fr.click("#postBtn", timeout=8000)
     pg.wait_for_timeout(900)
+    # ADDED TO A POST, NOT POSTED AS ART. Since Dec 8 the composer's Pad offers both in a pill at the top of its
+    # sheet and starts on art, which the site posts at once with a title alone: these people's drawings go with
+    # words, so the pill is put on "Add to a post" where it is offered (a face's sheet has none). Found Dec 22:
+    # every post this tool made that evening was art called "Untitled", its words waited for by a sheet that
+    # had already gone.
+    if fr.evaluate("() => { const p = document.getElementById('postAs'); return !!p && !p.hidden && p.getClientRects().length > 0; }"):
+        fr.click("#postAs button[data-as=post]", timeout=8000)
+        pg.wait_for_timeout(500)
     label = fr.evaluate("() => (document.getElementById('postSubmitLabel') || {}).textContent")
     fr.click("#postSubmitBtn", timeout=8000)
     pg.wait_for_timeout(1800)

@@ -2965,6 +2965,15 @@ order should we do things?"; to Cal's four steps, "Let's get started"
 numbers go on from 17; the names in front (M1, B07) are the picks' own,
 which the code and the suites cite.
 
+THE THREE DAYS COME FIRST (the owner, Dec 22 night, of the brief Cal and the
+auditor's answers were put together into: "you can use your prompt").
+Before the next pick from this order, the session after Dec 22 does
+docs/THREE-DAYS.md: nothing new, what is here made to feel finished, around
+one small story. It builds no item below. It moves three along: 18b
+(drawing first, with the first open's budget held in Blooby's own dress),
+21 (what the first friends are told, and a device check of ten minutes), and
+the owner's questions on 47 and 48, which stay the owner's.
+
 1. Ready for friends, then invite them (the biggest gap is not a feature:
    the owner is Blooby's only member).
 18. M1 A faster first open (6af, the owner's "all yes" of Nov 8): every
@@ -3093,7 +3102,12 @@ Later, when it's calm
     after, each plugging itself in as it arrives (a tap in the first second
     waits for it). Piece by piece, How it works first (its drawer is
     two-fifths of the Pad's page), each piece measured by verify_firstopen.
-    The slow phone: the Pad 4.3 to 1.9 s.
+    The slow phone: the Pad 4.3 to 1.9 s. IN BLOOBY'S OWN DRESS THE PAD IS
+    OVER ITS LINE ALREADY (Dec 22, an outside review's find, tried here three
+    times): 520,411 to 520,417 B against 520,000 where SKRIBL_SOCIAL_HOME_HOSTS
+    is set, which is how blooby.app serves it (1,234 B more of page, and
+    posttarget.js and handoff.js), while main's check reads 517,037 B on the
+    default dress. So the first piece also moves the budget to that dress.
 34. X6 Blooby peeking from the empty places.
 35. N6 Little touches from the first brief: undo you can feel, a colour
     picker that blooms, export progress drawn as a sketch filling in.
