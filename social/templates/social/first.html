@@ -7,7 +7,9 @@
 
     The words are the mock's, the owner's yes: "Hi Nell." "Start with your
     face. Just a few lines will do." "Watch three artists." "Say hi to
-    Blooby." "Not now". The end is Home, saying "Welcome to Blooby." once. #}
+    Blooby." "Not now". The end is Home, saying "Welcome to Blooby." once.
+    (With one artist or two to show the heading says so, "Watch an artist.",
+    "Watch two artists.": Dec 22, below.) #}
 {% extends 'social/base.html' %}
 {% from 'social/_post.html' import face, play_label with context %}
 {% from 'social/_follow.html' import follow_button, follow_words with context %}
@@ -52,7 +54,10 @@
   <p class="say fs-say" data-say role="status" hidden></p>
   <div class="fs-acts"><a class="fs-not" href="{{ onward }}"{% if not last %} data-fs-go="{{ i + 1 }}"{% endif %}>Not now</a></div>
   {%- elif name == 'artists' %}
-  <h1 class="fs-title" id="fsTitle{{ i }}" tabindex="-1">Watch three artists.</h1>
+  {#- THE HEADING COUNTS WHO IS THERE (Dec 22, an outside review: with one or
+      two artists to show, as on a site's first days, it still said three).
+      Up to three come (first.three_artists); with none the step is left out. #}
+  <h1 class="fs-title" id="fsTitle{{ i }}" tabindex="-1">{% if artists|length == 1 %}Watch an artist.{% elif artists|length == 2 %}Watch two artists.{% else %}Watch three artists.{% endif %}</h1>
   <p class="fs-line">Every drawing here draws itself. Follow anyone you like, and their drawings fill your Home.</p>
   {#- Three of the month's most drawn-back artists, a different three for
       each person who joins (first.three_artists). Their drawings play one

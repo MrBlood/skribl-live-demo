@@ -16,10 +16,15 @@ Skribl's real Pad and Flip, with a real pen.
      sheet put in the title by itself is not one; New takes them and its Undo
      brings them back; once posted they are the post's, not the next drawing's.
      And the words in Text's box, not yet written, when a phone has put the whole
-     app away (a new tab: what this one kept for itself is gone).
+     app away (a new tab: what this one kept for itself is gone). THE WORDS
+     FIRST (Dec 22, the auditor's poem: typed on a blank canvas, the tab closed,
+     "The words disappeared. When I drew a single stroke first, the words
+     survived"): with nothing drawn at all they are kept as a drawing is, on the
+     paper chosen for them, and said to be back; New takes them for good, and
+     its Undo brings them back to be kept again.
   4. OVER A PAGE: a drawing wrapped in Make's Draw, the page gone, is wrapped when
      it comes back, a paper drawn by hand and its tune with it, and the words in
-     Text's box, Pad and Flip.
+     Text's box, Pad and Flip; and the words alone, with nothing drawn.
   5. A PAPER STILL BEING DRAWN: closed with its x, or gone with a reload, it is
      there when Draw on it is opened again, the drawing faint under it, begun on
      New or on a ready-made one; never for another drawing; once used, or started
@@ -479,6 +484,12 @@ SHEET = """() => { const W = SkriblWrapPaper, st = W.state(), k = W.keep(), seg 
     at: typeof wrapAt !== 'undefined' ? wrapAt : (wrapFrame ? frames.indexOf(wrapFrame) : null) }; }"""
 # This browser's own record of it.
 RECORD = "(k) => JSON.parse(localStorage.getItem(k) || 'null')"
+# What an editor says as it opens (the Pad's toast, Flip's chip), heard from the page's first moment: the page's
+# own document is watched, which is there before any of it is.
+HEAR = ("window.__said = []; new MutationObserver(() => { for (const id of ['toast', 'flipChip']) { const t = document.getElementById(id),"
+        " w = t && t.textContent.trim(); if (w && !window.__said.includes(w)) window.__said.push(w); } })"
+        ".observe(document, { childList: true, subtree: true, characterData: true });")
+SAID = "() => (window.__said || []).join(' | ')"
 KEY = {"Pad": "skribl_autosave_v1", "Flip": "skribl_flip_autosave_v1"}
 
 
@@ -707,12 +718,54 @@ with sync_playwright() as p:
                 pg.close()
                 pg = ctx.new_page()
                 pg.set_default_timeout(8000)
+                pg.add_init_script(HEAR)
                 go(pg, path, wait=1200)
+                heard = pg.evaluate(SAID)       # a drawing brought back is said to be: the listener's known case
                 text = pg.evaluate("() => [SkriblText.words(), typeof strokeGroups !== 'undefined' ? strokeGroups.length : frames[0].strokeGroups.length]")
                 pg.evaluate("() => document.querySelector('#shapeSeg [data-shape=text]').click()")
                 pg.wait_for_selector("#txField", state="visible")
                 text.append(pg.input_value("#txField"))
-                seen[name] = {"plain": plain, "rec": rec.get("post"), "back": back, "gone": gone, "undone": undone, "posted": posted, "text": text}
+                close_ctx(ctx, pg)
+                # THE WORDS FIRST, ON A BLANK CANVAS (the auditor's poem, Dec 22). Words in Text's box are the first
+                # line of the drawing being made, so they are kept as one is: on their paper, through an app put
+                # away; New takes them for good, and its Undo brings them back to be kept again.
+                ctx, pg = own(b, path)
+
+                def put_away(old):
+                    old.wait_for_timeout(1900)
+                    old.close()
+                    new = ctx.new_page()
+                    new.set_default_timeout(8000)
+                    new.add_init_script(HEAR)
+                    go(new, path, wait=1200)
+                    return new
+
+                def text_box(page):
+                    page.evaluate("() => document.querySelector('#shapeSeg [data-shape=text]').click()")
+                    page.wait_for_selector("#txField", state="visible")
+
+                pg.click(".paper-opt[data-paper='#0d0f14']")       # the paper the words are for: Dark
+                pg.wait_for_timeout(300)
+                text_box(pg)
+                pg.fill("#txField", VERSE)
+                pg = put_away(pg)
+                alone = [pg.evaluate("() => SkriblText.words()"), lines(pg.main_frame), pg.evaluate("() => bgColor")]
+                said = pg.evaluate(SAID)
+                text_box(pg)
+                alone.append(pg.input_value("#txField"))
+                pg.evaluate("() => { if (typeof clearAllWithUndo === 'function') clearAllWithUndo(); else newSkriblWithUndo(null); }")
+                pg = put_away(pg)
+                newed = [pg.evaluate("() => SkriblText.words()"), pg.evaluate(SAID)]
+                text_box(pg)
+                pg.fill("#txField", VERSE)
+                pg.wait_for_timeout(300)
+                pg.evaluate("() => { if (typeof clearAllWithUndo === 'function') clearAllWithUndo(); else newSkriblWithUndo(null); }")
+                pg.wait_for_timeout(300)
+                pg.evaluate("() => { const b = [...document.querySelectorAll('.toast-action')].find(b => /undo/i.test(b.textContent)); b.click(); }")
+                pg = put_away(pg)
+                again = pg.evaluate("() => SkriblText.words()")
+                seen[name] = {"plain": plain, "rec": rec.get("post"), "back": back, "gone": gone, "undone": undone, "posted": posted, "text": text,
+                              "alone": alone, "heard": heard, "said": said, "newed": newed, "again": again}
                 close_ctx(ctx, pg)
             T, W = "Three waves", "For my sister, who taught me to swim."
             check("a title and a caption typed and not posted are in their boxes after a reload, the caption open and counted, on both; saved by themselves as they are typed",
@@ -722,6 +775,13 @@ with sync_playwright() as p:
             check("New takes them with the drawing, and its Undo brings them back", all(v["gone"] == ["", ""] and v["undone"] == [T, W] for v in seen.values()), str({k: (v["gone"], v["undone"]) for k, v in seen.items()}))
             check("once posted they stay in their boxes as the record of it, and are not kept for what is drawn next", all(v["posted"] == {"box": T, "words": None} for v in seen.values()), str({k: v["posted"] for k, v in seen.items()}))
             check("the words in Text's box, not yet written, are there with the drawing when the whole app was put away, on both", all(v["text"] == [VERSE, 1, VERSE] for v in seen.values()), str({k: v["text"] for k, v in seen.items()}))
+            check("THE WORDS FIRST: typed on a blank canvas, nothing drawn, they are there when the whole app was put away, on the paper chosen for them, on both",
+                  all(v["alone"] == [VERSE, 0, "#0d0f14", VERSE] for v in seen.values()), str({k: v["alone"] for k, v in seen.items()}))
+            check("...and each editor says so, in the words it says of any draft (heard first over a drawing brought back, so the listener can hear)",
+                  all("Draft restored" in v["heard"] and "Draft restored" in v["said"] for v in seen.values()), str({k: (v["heard"], v["said"]) for k, v in seen.items()}))
+            check("...New takes them for good: they do not come back with the app, and nothing is said to be",
+                  all(v["newed"][0] == "" and "Draft restored" not in v["newed"][1] for v in seen.values()), str({k: v["newed"] for k, v in seen.items()}))
+            check("...and its Undo brings them back, to be kept again", all(v["again"] == VERSE for v in seen.values()), str({k: v["again"] for k, v in seen.items()}))
         except Exception as exc:  # noqa: BLE001
             stopped(3, exc)
 
@@ -753,10 +813,26 @@ with sync_playwright() as p:
                 fr.evaluate("() => { document.getElementById('postSheet').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }")
                 pg.wait_for_timeout(500)
                 close_ctx(ctx, pg)
+                # THE WORDS FIRST (section 3's, over a page): nothing drawn, in a browser that has kept nothing yet.
+                ctx, pg = browser_as(b, juno)
+                go(pg, "/")
+                make(pg, kind)
+                fr = ready(pg, needle)
+                fr.evaluate("(w) => { SkriblText.start(); const f = document.getElementById('txField'); f.value = w; f.dispatchEvent(new Event('input', { bubbles: true })); }", VERSE)
+                pg.wait_for_timeout(1900)
+                fr.evaluate("() => sessionStorage.clear()")
+                lose(pg, settle=0)
+                make(pg, kind)
+                fr = ready(pg, needle)
+                pg.wait_for_timeout(600)
+                seen[kind]["alone"] = [fr.evaluate("() => SkriblText.words()"), lines(fr)]
+                close_ctx(ctx, pg)
             check("a drawing wrapped in Make, its page gone, is wrapped when it comes back: the paper drawn by hand, its drawing and its tune, on the Pad and on Flip",
                   all(v["lines"] == 2 and v["now"]["paper"] == "new" and v["was"]["bytes"] and v["now"]["bytes"] == v["was"]["bytes"] and v["now"]["tune"] == "A quiet tone" for v in seen.values()),
                   str({k: (v["lines"], v["was"]["bytes"], v["now"]["bytes"], v["now"]["paper"], v["now"]["tune"]) for k, v in seen.items()}))
             check("...and the words in Text's box are there with it", all(v["text"] == VERSE for v in seen.values()), str({k: v["text"] for k, v in seen.items()}))
+            check("...and the words alone, with nothing drawn, are there when the page comes back, on the Pad and on Flip",
+                  all(v["alone"] == [VERSE, 0] for v in seen.values()), str({k: v["alone"] for k, v in seen.items()}))
         except Exception as exc:  # noqa: BLE001
             stopped(4, exc)
 

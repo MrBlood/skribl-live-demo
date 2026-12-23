@@ -926,6 +926,24 @@ with sync_playwright() as p:
                   st10 == 200 and shown10 == ["@ana", "@bochen", "@olddraw"], json.dumps(shown10))
             check("with no artist to show (each blocked, a block either way), the steps are your face and Blooby",
                   st9 == 200 and names9 == ["face", "blooby"], json.dumps(names9))
+            # THE HEADING COUNTS WHO IS THERE (Dec 22, an outside review: "With one or two eligible artists, the
+            # heading still promises three"): one artist left, then two, as on a site's first days; three as ever.
+            title_of = lambda html: [re.sub(r"\s+", " ", t).strip() for t in re.findall(r'<h1 class="fs-title"[^>]*>([^<]+)</h1>', html)]
+            heads, shown = {3: title_of(html10)}, {3: len(shown10)}
+            for n, handle in ((1, "quinn"), (2, "rhea")):
+                few = someone(b, handle, handle.title() + " Few")
+                cf = few.client()
+                cf.get("/")
+                for h in POOL[n:]:
+                    cf.post_json(f"/@{h}/block", {"blocked": True})
+                _, html_n, _ = cf.get("/first?step=2")
+                heads[n] = title_of(html_n)
+                shown[n] = len(re.findall(r'<span class="fs-me-words">', html_n))
+            check("the artists' heading counts who is there: \"Watch an artist.\" over one, \"Watch two artists.\" over two,"
+                  " \"Watch three artists.\" over three",
+                  shown == {3: 3, 1: 1, 2: 2} and "Watch an artist." in heads[1] and "Watch two artists." in heads[2]
+                  and "Watch three artists." in heads[3] and "Watch three artists." not in heads[1] + heads[2],
+                  json.dumps({"shown": shown, "heads": heads}))
         except Exception as exc:  # noqa: BLE001
             stopped(8, exc)
 

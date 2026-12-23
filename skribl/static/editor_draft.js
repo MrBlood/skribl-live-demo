@@ -332,6 +332,16 @@ function wordsBack(d) {
   if (padSheet()) padSheet().typed(d.post);
   if (d.text && window.SkriblText && !window.SkriblText.words()) window.SkriblText.restore(d.text);
 }
+/* THE WORDS FIRST (Dec 22; an outside review typed a line of a poem in Text's
+   box on a blank canvas and closed the tab: "The words disappeared. When I
+   drew a single stroke first, the words survived"). Words typed and not yet
+   written are a line of the drawing being made (lib/textwrite.js, NEW TAKES
+   THE WORDS IN THE BOX), so a canvas with only them on their way is not an
+   empty one. It is written down, read back and kept over a page as a drawing
+   is: each "nothing here" below asks this too. Flip's are its own (flip.js). */
+function wordsWaiting() {
+  return !!(window.SkriblText && window.SkriblText.words && window.SkriblText.words());
+}
 function serializeAutosave() {
   let baseSnapshot = null;
   try {
@@ -598,8 +608,9 @@ function writeAutosave() {
   if (padSlot && padSlot.frozen()) { durableRev = draftRev; return; }
   // Nothing meaningful on the canvas AND nothing undone to preserve → clear any
   // stale save. (Keep it when redo is pending, so undoing to blank then reloading
-  // can still redo the undone strokes.)
-  if (!hasContent && strokes.length === 0 && redoStack.length === 0 && !_mediaPresent()) {
+  // can still redo the undone strokes.) Words waiting in Text's box are
+  // something on their way to it (wordsWaiting, above).
+  if (!hasContent && strokes.length === 0 && redoStack.length === 0 && !_mediaPresent() && !wordsWaiting()) {
     try {
       // Two fences before an empty state may clear the slot:
       //   1. OWNERSHIP — this session must have written real work here first.
@@ -768,7 +779,9 @@ function readAutosave() {
     const data = unpackDraft(JSON.parse(raw));
     const hasDrawing = (data.strokes && data.strokes.length) || data.baseSnapshot;
     const hasMedia = (data.photoMeta && data.photoMeta.name) || (data.musicMeta && data.musicMeta.name);
-    return (hasDrawing || hasMedia) ? data : null;
+    // ...or the words of one not begun yet (wordsWaiting): theirs to come back to.
+    const hasWords = typeof data.text === 'string' && !!data.text;
+    return (hasDrawing || hasMedia || hasWords) ? data : null;
   } catch (e) {
     // Not silent: a draft that will not read is a drawing the person cannot
     // see. It is not adopted, so it is moved aside, never written over (above).
@@ -1219,7 +1232,7 @@ function restoreAutosave(data) {
    back is asked for again by its card in the drawer, as on that page. */
 if (window.SkriblKeep) window.SkriblKeep.attach({
   editor: 'pad',
-  empty: () => !hasContent && !strokes.length && !redoStack.length && !_mediaPresent(),
+  empty: () => !hasContent && !strokes.length && !redoStack.length && !_mediaPresent() && !wordsWaiting(),
   busy: () => mediaBusy > 0,
   shape: () => { const lg = getCanvasLogicalSize(); return Math.round(lg.width) + 'x' + Math.round(lg.height) + 'x1'; },
   text: () => JSON.stringify(serializeAutosave()),
