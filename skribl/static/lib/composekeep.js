@@ -230,11 +230,14 @@
        where it was last written (the door may be free again by now, and what
        waits there is still this page's); else the door's own place where this
        page holds it, and never where another tab has drawn on since. And what
-       else was handed to a host and still waits (gone, below). False where
-       this editor was opened for something else: the host leaves a word. */
+       else was handed to a host and still waits (gone, below). The same door's
+       other editor (a host that does not say which made it names both) is
+       answered here too. False where this editor was opened for another door:
+       the host leaves a word for that one's next editor. */
     forget: function (k) {
-      if (!slot || k !== slot) return false;
-      unmark(home && home !== slot ? home : place());
+      function door(x) { return x.slice(0, x.lastIndexOf('/')); }
+      if (!slot || door(k) !== door(slot)) return false;
+      if (k === slot) unmark(home && home !== slot ? home : place());
       gone(k);
       return true;
     },

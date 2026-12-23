@@ -2165,6 +2165,16 @@ with sync_playwright() as sp:
     #   shown at another; the overlay held until what was kept is laid in, and
     #   the frame told its shape so nothing jumps. WHICH CALLER PAYS: a host's
     #   composer page, for a drawing that outlives the page. 5,364 B measured.
+    # KEPT, AND PAID FOR (two tabs lose nothing, Dec 23: forget lets go of this
+    #   page's drawing alone, never another tab's). The first cut put the whole
+    #   rule in the host's file: 6,119 B, red here. The rule is the editor's
+    #   side's now (lib/composekeep.js forget and gone, the editor's own page's
+    #   to pay for); the host keeps one call into its frame, one test of one
+    #   note and one word left for the next editor (+220 B: 5,584 measured
+    #   before anything was paid), paid by one statement for the handle's
+    #   state, one function where three places said "the editor is up", two
+    #   constants used once said where they are used, and the refusal's reason
+    #   in its comment (-222 B). 5,362 B measured.
     COMPOSE_RATCHET = 5_364
     _ch = [u for u in _all_urls if "composehost.js" in u]
     check("the feed page loads lib/composehost.js exactly once",

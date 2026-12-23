@@ -73429,10 +73429,12 @@ draw-back, a face) kept one drawing, and the last tab to write it won (lib/compo
   being read), it is opened all the same: what was on the canvas waits where it is kept, as another tab's
   would, and this page goes on under a new name. (The first cut refused; a person with no signal could not
   have got at their own drawing.)
-- THE HOST LETS GO OF THIS PAGE'S DRAWING ALONE (lib/composehost.js `forget`): it asks the editor in its
-  frame where its own is kept (`SkriblKeep.kept`). With no editor there (the drawing came back from Make's
-  own shelf after a reload), the note says whether it was handed to a host (`h`): one handed by then goes,
-  another page's never does.
+- THE HOST LETS GO OF THIS PAGE'S DRAWING ALONE (lib/composehost.js `forget`): the editor in its frame
+  lets go of its own, where it keeps it (`SkriblKeep.forget`). With no editor there (the drawing came back
+  from Make's own shelf after a reload), a note says whether it was handed to a host (`h`): the door's
+  goes where it was, or is from before pages signed theirs, and the host leaves a word (`skribl_gone:`)
+  for the next editor opened for that door, which lets go of whatever else was handed and still waits.
+  Another page's own never goes.
 
 WHAT IS TYPED, THE SAME (social.js `SocialKept`): a page signs what it puts (a line in localStorage,
 which a page can read as it goes) and puts over a record only where it is its own or one `get` gave it;
@@ -73502,6 +73504,15 @@ go of, and whose does it write over?"). THREE HOLES no row had walked, all in th
   another tab's; the same, added again and posted). Two were red on the code as it stood. ROUND FIVE.
   FIRST, THE CONTROL WAS RED: the newest row named two waiting places in a fixed order, and they sort by
   their pages' random names. A coin. It reads them sorted now.
+
+A BYTE CEILING, HELD AND NOT RAISED. The affected suites, run whole: one red, `verify_inline`, "the
+compose lifecycle costs a host no more than 5,364 bytes -- 6,119 B served". The exact letting-go had gone
+into the host's own file. The brief: "Never raise a line ... to earn a pass". So the rule moved to the
+editor's side (lib/composekeep.js `forget`, `gone`), which is the editor's own page's to pay for; the host
+keeps one call, one test of one note and one word left; and the rest was paid back in the same file (one
+statement for the handle's state, one function for "the editor is up" where three places said it, the
+refusal's reason in its comment where it is stripped before serving). 5,362 B. The time comparison went
+too: a note that says "handed, and not drawn on since" is the drawing its host holds, whenever that was.
 
 LEFT, AND SAID:
 - YOUR PROFILE'S FIELDS IN TWO TABS are one record still, the last typed in: three short fields, nothing

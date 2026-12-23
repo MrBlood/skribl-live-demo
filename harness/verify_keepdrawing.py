@@ -1493,6 +1493,43 @@ with sync_playwright() as p:
             pa.close()
             pb.close()
             close_ctx(ctx, ctx.new_page())
+            # Edit post in two tabs: the first saves its edit, the second puts its own away unsaved
+            mine = ben.api("POST", "/posts", {"words": "Ben’s, to edit", "payload": drawing(seed=6)})[1]["post"]
+            ctx, pa = browser_as(b, ben)
+            pb = ctx.new_page()
+            for pg in (pa, pb):
+                pg.bring_to_front()
+                edit_post(pg, mine)
+                tap(pg, "#composeSheet [data-compose-edit]")
+                go_on(ready(pg, want=1))
+            fa, fb = editor_frame(pa, "skribl-pad"), editor_frame(pb, "skribl-pad")
+            pa.bring_to_front()
+            draw(pa, fa, A)
+            pa.wait_for_timeout(1500)
+            pb.bring_to_front()
+            draw(pb, fb, C)
+            pb.wait_for_timeout(1500)
+            both = pb.evaluate(KEPT)
+            pa.bring_to_front()
+            add_to_post(pa, fa)
+            tap(pa, POSTS)                          # Save, in an edit
+            pa.wait_for_url(re.compile(r"/p/"), timeout=15000)
+            pa.wait_for_timeout(600)
+            saved = pa.evaluate(KEPT)
+            pb.bring_to_front()
+            away(pb)
+            cancel(pb)
+            check("Edit post open in two tabs, a line drawn at Edit drawing in each: the first tab saves its edit, and the second"
+                  " tab’s still waits; the second then puts its own away unsaved, and nothing of either edit is kept (the host"
+                  " said so: an edit put away is let go where it waited, though the door was free by then)",
+                  both == ["pad", "pad~"] and saved == ["pad~"] and pb.evaluate(KEPT) == [],
+                  f"drawn in both {both}; after the first saved {saved}; after the second was put away {pb.evaluate(KEPT)}")
+            gone = pb.evaluate("() => Object.keys(localStorage).filter(k => k.indexOf('skribl_gone:') === 0).length")
+            check("...and no word is left lying for a door whose own editor answered (a host that names no editor asks for"
+                  " both the Pad’s and Flip’s)", gone == 0, f"{gone} left")
+            pa.close()
+            pb.close()
+            close_ctx(ctx, ctx.new_page())
         except Exception as exc:  # noqa: BLE001
             stopped(12, exc)
 
