@@ -1231,19 +1231,10 @@ function restoreAutosave(data) {
    of is closed where it stopped. A photo or a song whose bytes did not come
    back is asked for again by its card in the drawer, as on that page.
    ANOTHER TAB'S, WAITING FOR THE SAME DOOR, is offered as the Pad's own page
-   offers one (`later`, `keepShown`, `note`: lib/composekeep.js offer), and
-   kept for later with its photo and its song, which that keeper holds. */
-/* What is on the canvas, kept in Drafts as Save draft would keep it, before
-   another tab's drawing opens in its place. Not with words waiting in Text's
-   box: Drafts would not hold them, so it says no, and the drawing waits whole
-   where it is kept instead (lib/othertab.js swap; lib/composekeep.js offer). */
-function keepShownWhole() {
-  if (wordsWaiting()) return false;
-  return window.SkriblSavedDrafts && window.SkriblSavedDrafts.keepShown ? window.SkriblSavedDrafts.keepShown() : false;
-}
-/* ...and Text's box emptied for the other's words, this tab's own being kept
-   with the drawing that waits. */
-function wordsAway() { if (window.SkriblText && window.SkriblText.forget) window.SkriblText.forget(); }
+   offers one (`later`, `keepShown`, `fresh`, `note`: lib/composekeep.js
+   offer; lib/othertab.js keepLater, keepShown, wordsAway, the two editors'
+   one way), and kept for later with its photo and its song, which that
+   keeper holds. */
 function keptAsSkribl(text, media) {
   const d = unpackDraft(JSON.parse(text)), pm = d.photoMeta, mm = d.musicMeta;
   const pts = d.strokes || [], groups = (d.strokeGroups || []).slice();
@@ -1257,20 +1248,6 @@ function keptAsSkribl(text, media) {
                photo: media.photo ? Object.assign({}, pm, { data: media.photo }) : null,
                music: media.music ? Object.assign({}, mm, { data: media.music }) : null }]
   } };
-}
-/* A drawing this tab is not holding, kept in Drafts as it is and named for
-   where it came from; the toast says where it went, or why it could not.
-   `words`: it has words in Text's box, not written yet. Drafts holds a drawing
-   and never that box, so it is not filed without them: it stays waiting, whole,
-   and Open it brings it back with its words (Dec 23; until then it was filed,
-   an empty draft where there were only words, and they were gone). */
-function keepFromAnotherTab(payload, at, words) {
-  if (words) { showToast('Couldn’t keep it — it stays waiting', null); return false; }
-  if (!window.SkriblSavedDrafts || !window.SkriblSavedDrafts.keep) return false;
-  const when = at ? new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
-  return window.SkriblSavedDrafts.keep('pad', 'From another tab' + (when ? ', ' + when : ''), payload)
-    .then(() => { showToast(window.SkriblSavedDrafts.where() === 'account' ? 'Kept in your drafts' : 'Kept in Drafts on this browser', null); return true; },
-          (e) => { showToast((e && e.message) || 'Couldn’t keep it — it stays waiting', null); return false; });
 }
 if (window.SkriblKeep) window.SkriblKeep.attach({
   editor: 'pad',
@@ -1286,10 +1263,10 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
   later: (text, media, at) => {
     let k;
     try { k = keptAsSkribl(text, media); } catch (e) { console.error('[skribl] a waiting drawing could not be read:', e); return false; }
-    return keepFromAnotherTab(k.payload, at, k.d.text);
+    return window.SkriblOtherTab.keepLater('pad', k.payload, at, k.d.text, (w) => showToast(w, null));
   },
-  keepShown: keepShownWhole,
-  fresh: wordsAway,
+  keepShown: () => window.SkriblOtherTab.keepShown(),
+  fresh: () => window.SkriblOtherTab.wordsAway(),
   note: (words) => showToast(words, null),
   lay: (text, media) => {
     const { d, pts, groups, payload } = keptAsSkribl(text, media), pm = d.photoMeta, mm = d.musicMeta;
@@ -1377,8 +1354,8 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
     restored: !!saved && !draftAsked,
     note: (words) => showToast(words, null),
     current: () => (hasContent || strokes.length || redoStack.length || wordsWaiting()) ? JSON.stringify(serializeAutosave()) : null,
-    keep: keepShownWhole,
-    fresh: wordsAway,
+    keep: () => window.SkriblOtherTab.keepShown(),
+    fresh: () => window.SkriblOtherTab.wordsAway(),
     later: (text, at) => {
       let d;
       try { d = unpackDraft(JSON.parse(text)); } catch (e) { console.error('[skribl] a waiting drawing could not be read:', e); return false; }
@@ -1388,7 +1365,7 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
         ...(d.wrap ? { wrap: d.wrap } : {}),
         frames: [{ strokes: d.strokes || [], strokeGroups: d.strokeGroups || [], baseSnapshot: d.baseSnapshot || null,
                    background: d.background || null, photo: null, music: null }] };
-      return keepFromAnotherTab(payload, at, d.text);
+      return window.SkriblOtherTab.keepLater('pad', payload, at, d.text, (w) => showToast(w, null));
     }
   });
   else if (saved && !draftAsked) showToast('Draft restored', null);

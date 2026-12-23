@@ -13635,43 +13635,21 @@ if(window.SkriblKeep) window.SkriblKeep.attach({
   media: () => ({ photo: (!_db && bgImage) || null, music: (!_db && musicData) || null,
                   wrap: window.SkriblWrapPaper ? window.SkriblWrapPaper.whole() : null }),
   /* ANOTHER TAB'S, WAITING FOR THE SAME DOOR, offered as Flip's own page
-     offers one (lib/composekeep.js offer; keepFromAnotherTab, below). */
+     offers one (lib/composekeep.js offer; lib/othertab.js keepLater). */
   later: (text, media, at) => {
     let d; try{ d = keptAsFlip(text, media); }catch(e){ console.error('[skribl] a waiting animation could not be read:', e); return false; }
-    return keepFromAnotherTab(d, at);
+    return window.SkriblOtherTab.keepLater('flip', d, at, d.text, chip);
   },
-  keepShown: keepShownWhole,
-  fresh: wordsAway,
+  keepShown: () => window.SkriblOtherTab.keepShown(),
+  fresh: () => window.SkriblOtherTab.wordsAway(),
   note: (words) => chip(words),
   lay: (text, media) => applyFlipDraftObject(keptAsFlip(text, media))
 });
-/* What is on the pages, kept in Drafts as Save draft would, before another
-   tab's opens in its place; not with words waiting in Text's box, which Drafts
-   would not hold: it waits whole where it is kept instead. And Text's box
-   emptied for the other's words (the Pad's the same: editor_draft.js). */
-function keepShownWhole(){
-  if(wordsWaiting()) return false;
-  return window.SkriblSavedDrafts && window.SkriblSavedDrafts.keepShown ? window.SkriblSavedDrafts.keepShown() : false;
-}
-function wordsAway(){ if(window.SkriblText && window.SkriblText.forget) window.SkriblText.forget(); }
 function keptAsFlip(text, media){
   const d = unpackFrames(JSON.parse(text));
   d.bgImage = media.photo; d.music = media.music;
   if(media.wrap) d.wrap = Object.assign({}, d.wrap, { paper: JSON.parse(media.wrap) });
   return d;
-}
-/* An animation this tab is not holding, kept in Drafts as it is and named for
-   where it came from; the chip says where it went, or why it could not. With
-   words in Text's box, not written yet, it is not filed without them (Drafts
-   holds the animation, never that box): it stays waiting, whole, as the Pad's
-   does (editor_draft.js keepFromAnotherTab). */
-function keepFromAnotherTab(d, at){
-  if(d.text){ chip('Couldn’t keep it — it stays waiting'); return false; }
-  if(!window.SkriblSavedDrafts || !window.SkriblSavedDrafts.keep) return false;
-  const when = at ? new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
-  return window.SkriblSavedDrafts.keep('flip', 'From another tab' + (when ? ', ' + when : ''), d)
-    .then(() => { chip(window.SkriblSavedDrafts.where() === 'account' ? 'Kept in your drafts' : 'Kept in Drafts on this browser'); return true; },
-          (e) => { chip((e && e.message) || 'Couldn’t keep it — it stays waiting'); return false; });
 }
 
 /* ---- boot ---- */
@@ -13782,11 +13760,11 @@ if(flipSlot) flipSlot.offer({
   restored: restored && !draftAsked,
   note: chip,
   current: () => nothingToShare() && !musicData && !bgImage && !wordsWaiting() ? null : JSON.stringify(serializeFlip({ media: false, recipes: true, pack: true })),
-  keep: keepShownWhole,
-  fresh: wordsAway,
+  keep: () => window.SkriblOtherTab.keepShown(),
+  fresh: () => window.SkriblOtherTab.wordsAway(),
   later: (text, at) => {
     let d; try{ d = unpackFrames(JSON.parse(text)); }catch(e){ console.error('[skribl] a waiting animation could not be read:', e); return false; }
-    return keepFromAnotherTab(d, at);
+    return window.SkriblOtherTab.keepLater('flip', d, at, d.text, chip);
   }
 });
 else if (restored && !draftAsked) chip('Draft restored');

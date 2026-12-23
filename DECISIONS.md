@@ -73499,11 +73499,20 @@ go of, and whose does it write over?"). THREE HOLES no row had walked, all in th
 - ONE COPY OF TWO LET GO. That same page keeps two: the one handed before its reload, the one drawn on
   after. Posting let go of the second. The host now lets go of every one handed by then, with an editor
   open or without.
-  Five rows more (both tabs posting in turn, by Add and as art from the editor's own sheet; the second
+  Seven rows more (both tabs posting in turn, by Add and as art from the editor's own sheet; the second
   tab drawing on the first's and the first posting its older one; Edit drawing after a reload beside
-  another tab's; the same, added again and posted). Two were red on the code as it stood. ROUND FIVE.
-  FIRST, THE CONTROL WAS RED: the newest row named two waiting places in a fixed order, and they sort by
-  their pages' random names. A coin. It reads them sorted now.
+  another tab's; the same, added again and posted; Edit post in two tabs, one saved and one put away;
+  no word left lying where an editor answered). Two were red on the code as it stood.
+  ROUND FIVE, AND WHAT IT TAUGHT. THE CONTROL WAS RED: the newest row named two waiting places in a
+  fixed order, and they sort by their pages' random names. A coin. It reads them sorted now. And two
+  breaks were green again behind a second safety, so each got a row only it can turn red.
+  ROUND SIX, on the code as it merges, the control 26 of 26, eleven breaks, every one red: letting go of
+  the door's place whoever's it is (four rows); this page's own taken to be where it would write now
+  (the Edit post row), and where it last wrote (the row where the second tab drew on the first's); the
+  host's word taking what nobody handed (eight rows); leaving what was handed (two); the word not heard
+  by the next editor, and not left by the host (the row with no editor, each); the host letting go
+  blind (two); a note never saying it was handed (four); a handed drawing's editor taking the door from
+  another tab's (two); and a host that names no editor not answered for the other one (its row).
 
 A BYTE CEILING, HELD AND NOT RAISED. The affected suites, run whole: one red, `verify_inline`, "the
 compose lifecycle costs a host no more than 5,364 bytes -- 6,119 B served". The exact letting-go had gone

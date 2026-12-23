@@ -261,7 +261,39 @@
              frozen: function () { return frozen; } };
   }
 
+  /* WHAT BOTH EDITORS DO WITH THE QUESTION'S TWO ANSWERS, on their own pages
+     and over a host's (said once here: the Pad and Flip each pass what
+     differs, how a waiting drawing becomes a draft and how they say a thing).
+     WORDS WAITING IN TEXT'S BOX ARE NEVER DROPPED BY EITHER (Dec 23). Drafts
+     holds a drawing and never that box. So a waiting drawing with words not
+     written yet is not filed without them: it stays waiting, whole, and
+     Open it brings it back with its words (until then it was filed, an empty
+     draft where there were only words, and they were gone). And what is on
+     the canvas with words waiting is not kept in Drafts either: keepShown
+     says no, the drawing waits whole where it is kept, and Text's box is
+     emptied for the other's words (wordsAway), this tab's own being in the
+     drawing that waits. */
+  function wordsAway() { if (global.SkriblText && global.SkriblText.forget) global.SkriblText.forget(); }
+  function keepShown() {
+    var D = global.SkriblSavedDrafts, T = global.SkriblText;
+    if (T && T.words && T.words()) return false;
+    return D && D.keepShown ? D.keepShown() : false;
+  }
+  /* `kind` 'pad' or 'flip'; `words`: it has words in Text's box; `say`: the
+     editor's own toast. True once it is in Drafts, named for where it came
+     from; the toast says where it went, or why it could not. */
+  function keepLater(kind, payload, at, words, say) {
+    var D = global.SkriblSavedDrafts, STAYS = 'Couldn\u2019t keep it \u2014 it stays waiting';
+    if (words) { say(STAYS); return false; }
+    if (!D || !D.keep) return false;
+    var t = at ? new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+    return D.keep(kind, 'From another tab' + (t ? ', ' + t : ''), payload).then(
+      function () { say(D.where() === 'account' ? 'Kept in your drafts' : 'Kept in Drafts on this browser'); return true; },
+      function (e) { say((e && e.message) || STAYS); return false; });
+  }
+
   /* `line()`: the question's line itself ({ bar, words, open, later, x }), for a
      keeper with a store of its own; `words(at)` and `noRoom`, what it says. */
-  global.SkriblOtherTab = { slot: slot, line: line, words: waitingWords, noRoom: NO_ROOM };
+  global.SkriblOtherTab = { slot: slot, line: line, words: waitingWords, noRoom: NO_ROOM,
+                            keepLater: keepLater, keepShown: keepShown, wordsAway: wordsAway };
 })(window);
