@@ -2484,7 +2484,7 @@ if (playScrub) {
 
 // How it works: its sections and its search, one implementation for both
 // editors in lib/helpsearch.js (the accordions moved there in v320).
-if (window.SkriblHelpSearch) window.SkriblHelpSearch.init();
+// (How it works' search is started as its scripts arrive: _skribl_vendor.html, skriblLoadHelp.)
 
 // --- Music upload + trim ---
 // The drawer WIRING moved to editor_music.js (editor-only). What remains here

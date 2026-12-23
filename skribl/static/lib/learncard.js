@@ -428,12 +428,18 @@
     // A host's More is its own help page (How it works, on the Skribl site).
     if (HOST) { if (HOST.more) window.location.assign(HOST.more); return; }
     if (typeof window.openHelpDrawer !== 'function') return;
-    window.openHelpDrawer();
-    // More is Ask (lib/ask.js), asked about this button.
-    var q = document.getElementById('helpSearch');
-    setTimeout(function () {
-      if (q) { q.value = spec.more || spec.name; q.dispatchEvent(new Event('input', { bubbles: true })); }
-    }, 60);
+    // More is Ask (lib/ask.js), asked about this button: once How it works' own
+    // scripts are in (they come once the page is up: _skribl_vendor.html), so
+    // the question is typed to something that is listening.
+    function ask() {
+      window.openHelpDrawer();
+      var q = document.getElementById('helpSearch');
+      setTimeout(function () {
+        if (q) { q.value = spec.more || spec.name; q.dispatchEvent(new Event('input', { bubbles: true })); }
+      }, 60);
+    }
+    if (window.skriblLoadHelp && !window.SkriblHelpReady) window.skriblLoadHelp().then(ask, ask);
+    else ask();
   }
   // A TAP ON A CARD IS THE CARD'S OWN: it never reaches the page as a tap
   // away from the drawer, the tray or the picker it opened over. Got it shut

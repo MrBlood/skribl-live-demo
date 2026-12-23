@@ -13515,7 +13515,10 @@ let helpCloseTimer=null;
 // had them (outside review of v291, SK-AUD-001): here the drawer was unhidden
 // and focus stayed behind it, and close() blurred — dropping focus on <body>.
 // Same markup, same owner now: lib/modalfocus.js, as editor_menu.js does it.
-function openHelpDrawer(){ clearTimeout(helpCloseTimer); document.documentElement.classList.add('help-open'); helpDrawer.hidden=false; helpDrawer.classList.remove('closing');
+/* How it works' own scripts come once the page is up (_skribl_vendor.html, skriblLoadHelp; Dec 23): opened
+   sooner, it opens as they arrive, and all the same where they cannot come, as the Pad's does (editor_menu.js). */
+function openHelpDrawer(now){ if(now !== true && window.skriblLoadHelp && !window.SkriblHelpReady){ const open = ()=>openHelpDrawer(true); window.skriblLoadHelp().then(open, open); return; }
+  clearTimeout(helpCloseTimer); document.documentElement.classList.add('help-open'); helpDrawer.hidden=false; helpDrawer.classList.remove('closing');
   requestAnimationFrame(()=>{ helpDrawer.classList.add('open'); if(window.SkriblModal) window.SkriblModal.open(helpDrawer); }); }
 function closeHelpDrawer(){ clearTimeout(helpCloseTimer); if(window.SkriblModal) window.SkriblModal.close(helpDrawer); helpDrawer.classList.add('closing'); helpDrawer.classList.remove('open');
   helpCloseTimer=setTimeout(()=>{ helpDrawer.hidden=true; helpDrawer.classList.remove('closing'); document.documentElement.classList.remove('help-open'); }, 250); }
@@ -13551,7 +13554,7 @@ KeyRegistry.register({surface:'flip', label:'close the help drawer',
 window.addEventListener('keydown',e=>{ if(e.key==='Escape' && !helpDrawer.hidden) closeHelpDrawer(); });
 // How it works: its sections and its search, one implementation for both
 // editors in lib/helpsearch.js (the accordions moved there in v320).
-if (window.SkriblHelpSearch) window.SkriblHelpSearch.init();
+// (How it works' search is started as its scripts arrive: _skribl_vendor.html, skriblLoadHelp.)
 
 /* ---- leaving for the Pad: the guard the Pad has, for the same reason ----
    v294 audit, finding 6. Flip had no guard "because it persists its media" —

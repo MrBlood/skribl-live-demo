@@ -161,7 +161,7 @@ SAME_ON_BOTH = frozenset((
     "verify_dots.py", "verify_drawerfit.py", "verify_drawerreveal.py", "verify_drawerside.py",
     "verify_drawerstays.py", "verify_drawfull.py", "verify_drawtiles.py", "verify_emptytake.py",
     "verify_example.py", "verify_exopts.py", "verify_exportui.py", "verify_externalised.py", "verify_fill.py",
-    "verify_firstopen.py", "verify_fix.py", "verify_flipdraft.py", "verify_flipedges.py",
+    "verify_fix.py", "verify_flipdraft.py", "verify_flipedges.py",
     "verify_flipmotion.py", "verify_flipopen.py", "verify_flipspeed.py", "verify_gifenc.py",
     "verify_health.py", "verify_hello.py", "verify_help.py", "verify_helpclaims.py", "verify_hostseams.py",
     "verify_inbetween.py", "verify_input.py", "verify_integration.py", "verify_keys.py",

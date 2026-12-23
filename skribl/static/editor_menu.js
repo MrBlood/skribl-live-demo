@@ -287,7 +287,18 @@ const helpBackdrop = document.getElementById('helpBackdrop');
 
 let helpCloseTimer = null;
 
-function openHelpDrawer() {
+/* HOW IT WORKS' OWN SCRIPTS COME ONCE THE PAGE IS UP (_skribl_vendor.html,
+   skriblLoadHelp; Dec 23), so a first open does not wait for a drawer nobody
+   opens before they can draw. Opened sooner than they are in, it opens as
+   they arrive, so every part of it finds itself opened as it always was; and
+   where they cannot come (no signal, and never fetched before) it opens all
+   the same, its pages there to read. `now`: they were waited for. */
+function openHelpDrawer(now) {
+  if (now !== true && window.skriblLoadHelp && !window.SkriblHelpReady) {
+    const open = () => openHelpDrawer(true);
+    window.skriblLoadHelp().then(open, open);
+    return;
+  }
   clearTimeout(helpCloseTimer);
   document.documentElement.classList.add('help-open');   // lock page scroll (one scrollbar)
   helpDrawer.hidden = false;

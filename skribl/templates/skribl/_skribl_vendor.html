@@ -24,7 +24,20 @@
    and what paints it (editor_video.js, the Pad's replay; flip_video.js, Flip's
    pages; lib/videorecord.js where the browser makes no MP4), asked for by the
    first tap on Video. Each editor's own exporter was in every first open
-   before. #}
+   before.
+
+   AND HOW IT WORKS' OWN SCRIPTS (Dec 23, FUTURE.md 18b, "drawing first", its
+   first piece: the owner's "How it works out of the first open first"). The
+   search, the examples, Ask, the little book and Draw along (five files,
+   about 15 KB as they come over the wire) were in every first open, for a
+   drawer nobody opens before they can draw. They come once the page has
+   loaded and is idle (skriblLoadHelp, below), one after another in the order
+   the page had them, and then the search is started as each editor started
+   it. A tap that needs them sooner asks for them and waits (each editor's
+   openHelpDrawer, a help card's More, a host's "show its help"). The drawer's
+   own markup is still the page's; the card on a button (lib/learncard.js)
+   still comes with the page, since a button can be held from the first
+   moment. #}
 <script nonce="{{ csp_nonce }}">
   // Content-busted URLs, resolved server-side. Presence here means the file is
   // deployed and reachable — which is exactly what the export sheet needs to
@@ -36,7 +49,12 @@
     videopage: {{ skribl_asset('lib/videopage.js') | tojson }},
     video: {{ skribl_asset('editor_video.js') | tojson }},
     flipvideo: {{ skribl_asset('flip_video.js') | tojson }},
-    videorecord: {{ skribl_asset('lib/videorecord.js') | tojson }}
+    videorecord: {{ skribl_asset('lib/videorecord.js') | tojson }},
+    helpsearch: {{ skribl_asset('lib/helpsearch.js') | tojson }},
+    helplearn: {{ skribl_asset('lib/helplearn.js') | tojson }},
+    ask: {{ skribl_asset('lib/ask.js') | tojson }},
+    drawalong: {{ skribl_asset('lib/drawalong.js') | tojson }},
+    book: {{ skribl_asset('lib/book.js') | tojson }}
   };
 
   // Load a vendored library once, on demand. Repeat calls share the in-flight
@@ -59,4 +77,24 @@
     });
     return window._skriblVendorLoads[name];
   };
+
+  // How it works' own scripts, once: in the page's old order, then the search
+  // started (each editor did that as it booted, when they came with the page).
+  // window.SkriblHelpReady says they are in. A load that fails is asked for
+  // again by the next call.
+  window.skriblLoadHelp = function () {
+    if (window._skriblHelp) return window._skriblHelp;
+    window._skriblHelp = ['helpsearch', 'helplearn', 'ask', 'drawalong', 'book'].reduce(function (before, name) {
+      return before.then(function () { return window.skriblLoadVendor(name); });
+    }, Promise.resolve()).then(function () {
+      if (window.SkriblHelpSearch) window.SkriblHelpSearch.init();
+      window.SkriblHelpReady = true;
+      return true;
+    }, function (e) { window._skriblHelp = null; throw e; });
+    return window._skriblHelp;
+  };
+  window.addEventListener('load', function () {
+    function come() { window.skriblLoadHelp().catch(function () { /* asked for again as it is needed */ }); }
+    if (window.requestIdleCallback) window.requestIdleCallback(come, { timeout: 4000 }); else setTimeout(come, 1200);
+  });
 </script>
