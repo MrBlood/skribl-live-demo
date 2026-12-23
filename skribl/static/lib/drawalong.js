@@ -123,36 +123,14 @@
     run = null;
   }
 
-  /* A NOTE NEVER LANDS ON THE PILL. The editors' note (the Pad's toast,
-     app.js showToast; Flip's chip) falls back to just under the header, which
-     is where this pill sits, and Draw back's (lib/drawback.js): "The eraser
-     is off while drawing back" covered "Drawing back on Ana’s" and its
-     Theirs button (the walkthrough of the site, Nov 19). So a note that
-     lands on a pill that is up goes under it. Here, not in app.js: the
-     player loads app.js too, has neither pill, and counts its bytes
-     (verify_jsstrip). Asked for when a pill goes up, by which time the
-     editor's own script has run. */
-  var noted = false;
+  /* A NOTE NEVER LANDS ON THE PILL: lib/drawback.js keepNotesClear, which both
+     editors load with the page. It lived here until Dec 23, when this file
+     began to come once the page is up (_skribl_vendor.html skriblLoadHelp):
+     a draw-back, which begins as its page opens, then asked for it of a file
+     that had not come, and the eraser's words lay on "Drawing back on Ana’s"
+     again (main red after #1488, verify_socialdrawback, both lanes). */
   function keepNotesClear() {
-    if (noted) return;
-    noted = true;
-    [['showToast', 'toast'], ['chip', 'flipChip']].forEach(function (pair) {
-      var real = window[pair[0]];
-      if (typeof real !== 'function') return;
-      window[pair[0]] = function () {
-        var out = real.apply(this, arguments);
-        var el = document.getElementById(pair[1]), p = document.querySelector('.da-pill');
-        if (el && p) {
-          var t = el.getBoundingClientRect(), r = p.getBoundingClientRect();
-          if (t.height && r.height && t.top < r.bottom && t.bottom > r.top && t.left < r.right && t.right > r.left) {
-            el.style.position = 'fixed';
-            el.style.bottom = 'auto';
-            el.style.top = Math.round(r.bottom + 8) + 'px';
-          }
-        }
-        return out;
-      };
-    });
+    if (window.SkriblDrawBack && window.SkriblDrawBack.keepNotesClear) window.SkriblDrawBack.keepNotesClear();
   }
 
   function start(name) {
