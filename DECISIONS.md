@@ -73175,8 +73175,10 @@ No table, no migration, nothing in the install.
 
 THE RUNS, every job read:
 - MAIN after #1479, 51221757913: green, 22 jobs of 22, read at 7:41 PM.
-- MAIN after #1480, 51241981086: STILL GOING when this was written at 9:20 PM (started 8:54 PM; its three
-  browser jobs green). This handoff does not merge until it is read: its answer is in the pull request.
+- MAIN after #1480, 51241981086: green, 22 jobs of 22, read at 9:55 PM. ONE OF THEM BY FIFTEEN SECONDS:
+  postgresql 5/9 took 59 min 45 s of its 60, its runner 6.5 minutes installing Chromium (22 seconds on its
+  neighbours) and its suites the rest. The shards have no room left for a slow runner, which is where the
+  brief's four hours "before the story" begin.
 - MAIN'S LAST ONE, after this handoff: read it first.
 - HERE, before #1480: the 25 suites it touches (2,145 of 2,145), verify_docs and the merge gate's own list
   (1,848 of 1,848), their counts in the pull request; nine breaks and two controls, each row red where it

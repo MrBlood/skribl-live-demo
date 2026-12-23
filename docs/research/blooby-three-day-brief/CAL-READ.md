@@ -146,8 +146,8 @@ The owner asked. Cal's answer: yes.
   says what it did not test ("I haven't verified the live deployment or
   physical iPhone").
 - **Kind to the work.** "Read the decision behind a control before touching
-  it." "Prefer one finished improvement over a broad reskin." "Finish early
-  when the improvements are proven."
+  it." "Prefer one finished improvement over a broad reskin or speculative
+  rewrite." And it asks to "finish early when the improvements are proven."
 - **And kinder than Cal was** about the lost words: Cal filed them as a small
   corner; the auditor treated a poet's first line as something that must not
   be lost. What somebody could lose is mended or put to the owner. It is not
