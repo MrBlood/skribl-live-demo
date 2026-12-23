@@ -72826,7 +72826,7 @@ WHAT IS FLIP'S IN IT:
   Pages and Loops stayed where they were, on the sheet before. Cal's view: Loops belongs on the video's
   own page, where its length is seen; a change of place is the owner's to say.
 
-READ ONCE MORE, COLD, asking of each thing "and a moment later?"; five things no suite had asked, all
+READ ONCE MORE, COLD, asking of each thing "and a moment later?"; six things no suite had asked, all
 mended for both editors:
 - PUT AWAY WHILE ONE IS MADE, AND COME BACK TO: the page forgot it was making one, and a second could
   be started beside it. It shows the one still being made.
@@ -72834,6 +72834,8 @@ mended for both editors:
 - "NOTHING WAS SAVED, TRY AGAIN" SAID BEHIND THE SHEET, where nobody would see it. The page says it, in
   the line under the button.
 - SPACE ON THE PICTURE played the video, and the drawing behind the sheet with it.
+- SAVED, THE SHEET GOES BY ITSELF, and it went from under a person already on to another shape. It stays
+  while it is being used (found by a suite that was quicker than the sheet, on a busy box).
 - THE SCREEN. A phone left alone turns it off in half a minute, and a page asleep makes nothing; a whole
   song's video takes longer. The screen is kept on while one is made (the Screen Wake Lock), and only then.
 

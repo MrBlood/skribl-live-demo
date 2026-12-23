@@ -533,6 +533,19 @@ with sync_playwright() as pw:
         c = pg.evaluate("() => [document.getElementById('videoPage').hidden, document.getElementById('exportVideo').disabled, document.getElementById('exportProgress').hidden, __saved.length, document.getElementById('exportProgress').parentNode.id]")
         check("Back stops it too: the formats, ready, nothing saved", c == [True, False, True, 0, "exportSheet"], json.dumps(c))
         once(pg, "the Pad", lambda: video(pg), 2)
+        # Saved, the sheet goes by itself; but not from under a person who is already on to the next.
+        pg.evaluate("() => { window.SkriblMp4.encode = async (o) => { o.drawFrame(0, false); return new ArrayBuffer(8); }; }")
+        stay = []
+        pg.click("#videoBack"); pg.wait_for_timeout(200)
+        for tap in (True, False):
+            video(pg)
+            pg.click("#videoMake"); pg.wait_for_function("(n) => window.__saved.length === n", arg=len(stay) + 1, timeout=8000)
+            if tap: pg.click("[data-shape=tall]")
+            pg.wait_for_timeout(1500)
+            stay.append(pg.evaluate("() => [document.getElementById('exportOverlay').hidden, document.getElementById('videoPage').hidden]"))
+            if tap: pg.click("#videoBack")
+        check("saved, the sheet goes by itself a moment later; not while it is being used, for another shape or the next one", stay == [[False, False], [True, True]], json.dumps(stay))
+        video(pg)
         # A video that comes to nothing says so where the person is looking: an editor's own message shows behind the sheet.
         pg.evaluate("() => { window.SkriblMp4.prepare = async () => null; window.SkriblVideoRecord.recordVideo = (o) => { setTimeout(() => o.fail('empty'), 60); return true; }; }")
         pg.click("#videoMake"); pg.wait_for_timeout(500)

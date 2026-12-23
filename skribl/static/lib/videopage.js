@@ -224,8 +224,8 @@
   /* ---- the file: the same film, at its full size. A real MP4 (H.264 and AAC,
    * WebCodecs and the muxer, lib/mp4export.js) where this browser makes one;
    * else its own recorder's (lib/videorecord.js). The sheet's own progress
-   * stands in the page's foot meanwhile. `over(put)`: done with, and whether
-   * the file waits in the sheet for Save to Photos. ---- */
+   * stands in the page's foot meanwhile. `over(how, why)`: done with: 'waits',
+   * in the sheet for Save to Photos; 'saved'; or '', and why, if not stopped. ---- */
   var stopped = false;   // by the cross, or by Back
   function make(h, look, size, over) {
     var bar = doc.getElementById('exportProgress'), fill = doc.getElementById('exportProgressFill'), label = doc.getElementById('exportProgressLabel');
@@ -238,10 +238,10 @@
     /* THE SCREEN STAYS ON while it is made. A phone left alone turns it off in half a minute, and a page asleep makes nothing. */
     var awake = null, done = false;
     try { global.navigator.wakeLock.request('screen').then(function (l) { if (done) l.release(); else awake = l; }, function () {}); } catch (e) {}
-    function put(waits, why) { done = true; if (awake) awake.release(); awake = null; if (f) f.drop(); rec.width = rec.height = 0; formats.forEach(function (b) { b.disabled = false; }); bar.hidden = true; h.sheet.appendChild(bar); over(waits, why); }
+    function put(how, why) { done = true; if (awake) awake.release(); awake = null; if (f) f.drop(); rec.width = rec.height = 0; formats.forEach(function (b) { b.disabled = false; }); bar.hidden = true; h.sheet.appendChild(bar); over(how, why); }
     // Said on the page too, where the person is looking: an editor's own words show behind the sheet.
-    function said(what) { h.say(what); put(false, what); }
-    function stoppedIt() { h.say('Export cancelled'); put(false); }
+    function said(what) { h.say(what); put('', what); }
+    function stoppedIt() { h.say('Export cancelled'); put(''); }
     function mp4() {
       return M.prepare(W, H).then(function (ready) {
         if (!ready) return null;
@@ -273,8 +273,7 @@
             progress(1, 'Done!');
             // Said either way: without its music is worth knowing before it is saved.
             if (!waits || mute) h.say(mute ? 'Video exported, without its music: this browser could not add it' : 'Video exported');
-            if (!waits) setTimeout(h.close, 800);
-            put(waits);
+            put(waits ? 'waits' : 'saved');
           },
           fail: function (why) { said(why === 'start' ? 'Video export not supported here' : 'The video came out empty, so nothing was saved. Try again.'); }
         });
@@ -292,8 +291,8 @@
         if (file === undefined) { recorder(); return; }
         if (!file) { stoppedIt(); return; }
         var waits = h.handOver(new Blob([file], { type: 'video/mp4' }), name('mp4'), size);
-        if (!waits) { h.say('MP4 exported'); setTimeout(h.close, 800); }
-        put(waits);
+        if (!waits) h.say('MP4 exported');
+        put(waits ? 'waits' : 'saved');
       }, function (err) {
         console.error('WebCodecs MP4 export failed:', err);
         h.say('MP4 failed \u2014 using standard video');
@@ -327,7 +326,7 @@
     var its = sound(h);
     var $ = function (i) { return doc.getElementById(i); };
     var root = $('videoPage'), stage = $('videoStage'), cv = $('videoCanvas'), seek = $('videoSeek'), size = $('videoSize');
-    var look = null, film = null, box = [0, 0], glide = null, raf = 0, clock = null, t = 0, rest = true, held = false, turn = 0, busy = false, settle = 0;
+    var look = null, film = null, box = [0, 0], glide = null, raf = 0, clock = null, t = 0, rest = true, held = false, turn = 0, busy = false, settle = 0, leaving = 0;
     var shapes = Array.prototype.slice.call(root.querySelectorAll('[data-shape]')), w1 = $('videoWords'), w2 = $('videoBy'), sw = $('videoName');
     var still = global.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -396,7 +395,9 @@
     seek.addEventListener('change', function () { held = false; if (on) play(); on = false; });
     $('videoBack').addEventListener('click', function () { if (busy) stopped = true; api.close(); $('exportVideo').focus({ preventScroll: true }); });
     $('exportCancel').addEventListener('click', function () { stopped = true; });
-    $('videoMake').addEventListener('click', function () { if (!film || busy) return; stop(); busy = true; root.classList.add('is-making'); make(h, look, frame(), function (waits, why) { busy = false; root.classList.remove('is-making'); if (waits) api.close(); else if (why) $('videoFoot').textContent = why; }); });
+    $('videoMake').addEventListener('click', function () { if (!film || busy) return; stop(); busy = true; root.classList.add('is-making'); make(h, look, frame(), function (how, why) { busy = false; root.classList.remove('is-making'); if (how === 'waits') api.close(); else if (how) leaving = setTimeout(h.close, 800); else if (why) $('videoFoot').textContent = why; }); });
+    // Saved, the sheet goes by itself; not while it is being used (another shape, the next one).
+    ['pointerdown', 'keydown'].forEach(function (k) { h.sheet.addEventListener(k, function () { clearTimeout(leaving); }, true); });
 
     /* A tap plays it; a drag moves the drawing in its frame; two fingers size it. */
     var fingers = {}, n = 0, moved = false, pinch = null;
@@ -430,6 +431,7 @@
     var api = {
       open: function () {
         var k = kept(), said = names(h);
+        clearTimeout(leaving);
         look = { shape: SHAPES[k.shape] ? k.shape : 'drawn', size: 1, x: 0, y: 0, name: k.name === true, plan: null };
         // As drawn, drawn as it is: its button's little frame takes the drawing's own shape.
         var d = h.drawing(), q = Math.min(28 / d.width, 22 / d.height), r = root.querySelector('[data-shape=drawn] rect');
