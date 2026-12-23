@@ -172,7 +172,7 @@
        flip_video.js, Flip's), all loaded when Video is first tapped. #}
     <div class="vid" id="videoPage" hidden>
       <div class="menu-page-head"><button type="button" class="menu-back" id="videoBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><h2 class="menu-page-title">Your video</h2></div>
-      <div class="vid-stage" id="videoStage"><canvas id="videoCanvas" role="button" tabindex="0" aria-label="Play your video" width="2" height="2"></canvas><span class="vid-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg></span></div>
+      <div class="vid-stage" id="videoStage">{# its canvas is made when the page first opens (lib/videopage.js): at rest the editor's own is the only one #}<span class="vid-play" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg></span></div>
       <div class="vid-time"><span id="videoNow">0:00</span><input type="range" class="slider" id="videoSeek" min="0" max="1000" value="0" aria-label="Where you are in the video"><span id="videoAll">0:00</span></div>
       <div class="dp-choices vid-shapes" role="group" aria-label="Shape">
         {%- for key, name, w, h in [('drawn', 'As drawn', 28, 21), ('tall', 'Tall', 13, 23), ('wide', 'Wide', 31, 18), ('square', 'Square', 21, 21)] %}

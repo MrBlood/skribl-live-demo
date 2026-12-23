@@ -47,6 +47,7 @@ To check a change before a pull request, run the suites it touches side by
 side, each against its own fresh server (every suite reads `SKRIBL_BASE`):
 
     python3 harness/run_parallel.py -j 3 verify_parity.py verify_tools.py
+    harness/gate.sh        # the merge gate's own list, before a push: a minute and a half
 
 A red from a suite release_run.py tags as measuring, or as sharing a store, is
 re-run alone before it counts. It writes no run record; `run_harness.sh` remains the record.

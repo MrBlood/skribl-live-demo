@@ -92,6 +92,7 @@ row red.
 """
 import io
 import math
+import json
 import os
 import re
 import struct
@@ -602,6 +603,19 @@ with sync_playwright() as pw:
               shut and all(r[2] for r in rows) and rows[1][1] in ("100 \u00b7 heard", "100 bpm", "100") and rows[3][1].startswith("12."),
               f"shut {shut}; " + ", ".join(f"{r[1]!r}{'' if r[2] else ' CUT'}" for r in rows))
         c.close()
+    # A WHOLE SONG'S TIMES, in minutes: whole on a narrow phone too, said shorter where the long way has no room
+    # ("0:00–1:…", seen in How it works' own film, Dec 22).
+    for _n, _p in eds("words"):
+        says = {}
+        for wide in (320, 360, 402):   # 320 has no room for the long way in any face, 402 has in all
+            c, pg, _ = editor(b, _n, _p, opts=dict(PHONE, viewport={"width": wide, "height": 800}))
+            add(pg, LONG)
+            pg.evaluate("() => { trimStart = 0; trimEnd = audioDuration; loopCrossfadeMs = 0; setCrossfadeUI(); updateTrimUI(); }")
+            pg.wait_for_timeout(200)
+            says[wide] = pg.evaluate(TWORDS)[3][1:3]
+            c.close()
+        check(f"{_n}: a whole song's two times are whole on every phone, said shorter from its top where the long way has no room, and in full on the owner's 402",
+              all(v[1] for v in says.values()) and says[320][0] == "0\u20130:30" and says[360][0] in ("0\u20130:30", "0:00\u20130:30") and says[402][0] == "0:00\u20130:30", json.dumps(says, ensure_ascii=False))
     for _n, _p in eds("words"):
         c, pg, _ = editor(b, _n, _p)
         a = pg.evaluate(SAID)

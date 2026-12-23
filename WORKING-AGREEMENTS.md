@@ -461,6 +461,24 @@ that local run is what justifies CI's PR-side trim.
 - **A NEW CONTROL IN A DRAWER OR A BAR RUNS `verify_helpclaims`**: it reads the
   name of every one of them and asks that How it works describes it. (#1463,
   caught here with three.)
+- **WHAT THE EDITORS' PAGE HOLDS RUNS THE SUITES THAT READ THE PAGE**, and not
+  only the ones about the new thing: `verify_a11ypages` (every icon hidden or
+  named), `verify_theme` (every colour a token), `verify_dots`, `verify_amber`,
+  `verify_drafts` and `verify_composer`, on both editors. And a new element is
+  not the first of its kind on the page without a thought: a second canvas above
+  the pad was "the canvas" to three suites. (Main red after #1476, eight shards.)
+- **A PRESS ASKS NOTHING OF A FILE THAT MAY STILL BE ON ITS WAY.** The Pad can be
+  drawn on while its later files come, one behind the other: a call from an early
+  one into a later one says `window.name &&` first. (#1474: the first line lost;
+  `verify_padopen` holds a file back and draws.)
+- **WHAT MAKES A VIDEO RUNS EVERY SUITE THAT MAKES ONE**: `grep -l
+  "exportVideo\|SkriblMp4\|MAKE_VIDEO" harness/*.py`, and read the scripts of the
+  lanes that run only after a merge (`firefox_smoke.py`, `webkit_smoke.py`):
+  they press the same buttons. (#1476: three that main would have found, found
+  by looking.)
+- **THE MERGE GATE'S OWN LIST RUNS HERE BEFORE THE PUSH**: `harness/gate.sh`, a
+  minute and a half side by side. A red gate is a wait for nothing. (#1476, red
+  on `verify_hostseams`: a new word on the credit's row.)
 - **A NAME IN THE SITE'S WORDS RUNS `verify_brand`**: the product's, the
   mascot's or the full-screen feed's, in a template, the site's Python or its
   scripts, even as a fallback nobody should ever see. Each is said from

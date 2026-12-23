@@ -54,7 +54,7 @@
        short ones, the 4:3 tools, the zoom), so a frame placed round it by
        lib/learncard.js is the phone's own outline and shows all of it;
        verify_book holds each ratio to its poster. #}
-    {% set ratio = '600 / 1298' if tall else {'music': '600 / 1298', 'post': '600 / 1298', 'zoom': '600 / 540'}.get(clip, '600 / 984' if shape == 'screen' else '4 / 3') %}
+    {% set ratio = '600 / 1298' if tall else {'music': '600 / 1298', 'post': '600 / 1298', 'export': '600 / 1298', 'zoom': '600 / 540'}.get(clip, '600 / 984' if shape == 'screen' else '4 / 3') %}
     <figure class="learn-card learn-clip" data-group="{{ group }}" data-clip-name="{{ clip }}" data-ratio="{{ ratio }}"{% if tool %} data-learn-tool="{{ tool }}"{% endif %}{% if shape %} data-shape="{{ shape }}"{% endif %}
             data-clip-dark="{{ skribl_asset('help/clips/' ~ clip ~ '-dark.mp4') }}"
             data-clip-light="{{ skribl_asset('help/clips/' ~ clip ~ '-light.mp4') }}"
@@ -183,7 +183,7 @@
           {{ learn_card(None, 'Stroke layers', 'See-through ink stays even where a line crosses itself.', 'extras', clip='layers-pad', shape='screen') }}
           {{ learn_card('mirror', 'Mirror', 'Draw one side and the other draws itself.', 'extras') }}
           {{ learn_card(None, 'Add a photo', 'Put a picture behind your drawing, then fill, fit or move it.', 'extras', clip='photo', shape='screen') }}
-          {{ learn_card(None, 'Export', 'Save a still, a video with its music, or a looping GIF.', 'extras', clip='export', shape='screen') }}
+          {{ learn_card(None, 'Export', 'Save a still, a looping GIF, or a video with its music. You see the video first.', 'extras', clip='export', shape='screen') }}
           {{ learn_card(None, 'Zoom', 'On a computer, the magnifier zooms in and you scroll to look around. On a phone, pinch.', 'extras', clip='zoom', shape='desk') }}
           {% endif %}
           {# Ideas: each editor leads with its own kind and shows one of the other's. #}

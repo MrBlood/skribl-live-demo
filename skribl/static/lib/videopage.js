@@ -322,10 +322,18 @@
    *               bar of it in seconds, or 0
    *   sheet, close(), say(words); handOver(blob, name, size), true where the file
    *               waits for Save to Photos */
+  /* Its canvas, made as the page first opens. In the page from the start it came before the drawing's own, and whatever
+   * asks for "the canvas" had this one. */
+  function picture(stage) {
+    var c = doc.createElement('canvas');
+    c.id = 'videoCanvas'; c.width = c.height = 2; c.tabIndex = 0;
+    c.setAttribute('role', 'button'); c.setAttribute('aria-label', 'Play your video');
+    return stage.insertBefore(c, stage.firstChild);
+  }
   function page(h) {
     var its = sound(h);
     var $ = function (i) { return doc.getElementById(i); };
-    var root = $('videoPage'), stage = $('videoStage'), cv = $('videoCanvas'), seek = $('videoSeek'), size = $('videoSize');
+    var root = $('videoPage'), stage = $('videoStage'), cv = picture(stage), seek = $('videoSeek'), size = $('videoSize');
     var look = null, film = null, box = [0, 0], glide = null, raf = 0, clock = null, t = 0, rest = true, held = false, turn = 0, busy = false, settle = 0, leaving = 0;
     var shapes = Array.prototype.slice.call(root.querySelectorAll('[data-shape]')), w1 = $('videoWords'), w2 = $('videoBy'), sw = $('videoName');
     var still = global.matchMedia('(prefers-reduced-motion: reduce)');

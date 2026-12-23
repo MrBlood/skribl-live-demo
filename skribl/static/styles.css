@@ -3854,7 +3854,7 @@ body.drawers-beside .drawer-side .mt-pick-vs .mt-pick-sep { display: none; }
   font-variant-numeric: tabular-nums;
 }
 
-/* Shared custom range slider — used by opacity, blur, and any future slider.
+/* The one range slider, on every drawer and sheet.
    Thin track with a bright purple fill and a white thumb ringed in purple
    with a soft halo. Both -webkit- and -moz- are styled for cross-browser. */
 /* 44px OF GRAB, 22px OF LAYOUT. The control was 22px tall against Apple's 44pt
@@ -3865,8 +3865,7 @@ body.drawers-beside .drawer-side .mt-pick-vs .mt-pick-sep { display: none; }
 
    IT IS THE DEFAULT, and the exceptions are marked, because a slider added later
    should be reachable without anyone remembering to opt in. */
-.slider,
-.opacity-slider {
+.slider {
   -webkit-appearance: none;
   appearance: none;
   flex: 1;
@@ -3877,19 +3876,16 @@ body.drawers-beside .drawer-side .mt-pick-vs .mt-pick-sep { display: none; }
   cursor: pointer;
 }
 
-.slider:focus,
-.opacity-slider:focus { outline: none; }
+.slider:focus { outline: none; }
 
-.slider:focus-visible,
-.opacity-slider:focus-visible {
+.slider:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 4px;
   border-radius: 999px;
 }
 
 /* WebKit / Blink (Chrome, Safari, Edge) */
-.slider::-webkit-slider-runnable-track,
-.opacity-slider::-webkit-slider-runnable-track {
+.slider::-webkit-slider-runnable-track {
   /* 6, not 4. On Opacity the filled portion IS the value, and at 4px it was a
      hairline you had to look for. */
   height: 6px;
@@ -3897,8 +3893,7 @@ body.drawers-beside .drawer-side .mt-pick-vs .mt-pick-sep { display: none; }
   background: linear-gradient(90deg, var(--ui-hi) 0 var(--slider-fill, 100%), var(--line-2) var(--slider-fill, 100%) 100%);
 }
 
-.slider::-webkit-slider-thumb,
-.opacity-slider::-webkit-slider-thumb {
+.slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   /* 24, not 16. The HIT AREA is 44px, which is invisible -- the control
@@ -3917,28 +3912,24 @@ body.drawers-beside .drawer-side .mt-pick-vs .mt-pick-sep { display: none; }
   transition: box-shadow 0.15s ease;
 }
 
-.slider:active::-webkit-slider-thumb,
-.opacity-slider:active::-webkit-slider-thumb {
+.slider:active::-webkit-slider-thumb {
   box-shadow: 0 0 0 5px rgba(124, 92, 255, 0.28), 0 1px 4px rgba(0, 0, 0, 0.5);
 }
 
 /* Firefox */
-.slider::-moz-range-track,
-.opacity-slider::-moz-range-track {
+.slider::-moz-range-track {
   height: 4px;
   border-radius: 999px;
   background: var(--line-2);
 }
 
-.slider::-moz-range-progress,
-.opacity-slider::-moz-range-progress {
+.slider::-moz-range-progress {
   height: 4px;
   border-radius: 999px;
   background: var(--ui-hi);
 }
 
-.slider::-moz-range-thumb,
-.opacity-slider::-moz-range-thumb {
+.slider::-moz-range-thumb {
   width: 24px;
   height: 24px;
   border: 2.5px solid var(--ui-line);
@@ -4617,7 +4608,7 @@ body.player-mode #canvasEmptyHint { display: none !important; }
 .vid-stage canvas.is-free { cursor: grab; touch-action: none; }
 .vid-stage canvas:focus-visible { outline: 2px solid var(--ui-hi); outline-offset: 2px; }
 .vid-play { position: absolute; left: 50%; top: 50%; box-sizing: border-box; width: 52px; height: 52px; margin: -26px; display: grid; place-items: center;
-  border-radius: 50%; border: 2px solid rgba(124, 92, 255, 0.65); background: #fff; color: #7c5cff; pointer-events: none; transition: opacity .2s ease; }
+  border-radius: 50%; border: 2px solid color-mix(in srgb, var(--accent) 65%, transparent); background: #fff; color: var(--accent); pointer-events: none; transition: opacity .2s ease; }
 .vid-play svg { width: 22px; height: 22px; translate: -2.43%; }
 .vid.is-playing .vid-play, .vid.is-making .vid-play { opacity: 0; }
 .vid-time { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 36px; padding: 0 2px;
@@ -4631,9 +4622,9 @@ body.player-mode #canvasEmptyHint { display: none !important; }
 .vid-card .crossfade-label { min-width: 40px; }
 .vid-card .slider-nudge-btn { background: var(--menu-card); border: 1px solid transparent; box-shadow: var(--card-ring); border-radius: var(--r-control); }
 .vid-card .mt-switch { padding: 10px 0; border-top: 1px solid var(--menu-card-rule); }
-.vid-names { display: grid; grid-template-columns: minmax(0, 1fr) 30%; gap: 8px; padding-bottom: 12px; }
+.vid-names { display: grid; grid-template-columns: minmax(0, 1fr) minmax(114px, 32%); gap: 8px; padding-bottom: 12px; }
 .vid-names[hidden] { display: none; }
-.vid-names .export-nameinput { width: 100%; box-sizing: border-box; background: var(--menu-paper); }
+.vid-names .export-nameinput { width: 100%; box-sizing: border-box; padding-inline: 12px; background: var(--menu-paper); }
 .vid-act { position: relative; min-height: 90px; }
 .vid-act > .post-submit { display: block; box-sizing: border-box; width: 100%; min-height: 48px; margin: 12px 0 0; }
 .vid-foot { display: block; min-height: 18px; text-align: center; margin: 10px 4px 2px; font-variant-numeric: tabular-nums; }
@@ -5487,12 +5478,6 @@ body.tune-mode .media-card { margin-top: 12px; }
   opacity: 0; transform: translateY(10px); transition: none; }
 #postSheet.is-gliding { overflow: hidden;
   transition: height 0.38s cubic-bezier(0.2, 0.7, 0.2, 1), margin-top 0.38s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.35s var(--spring), opacity 0.2s ease; }
-
-.menu-divider {
-  height: 1px;
-  background: var(--hairline);
-  margin: 6px 8px;
-}
 
 /* Desktop: dropdown anchored to the APP COLUMN's top-right, not the viewport's.
    `right: 18px` inside a `position: fixed; inset: 0` overlay pins the sheet to
@@ -8495,7 +8480,7 @@ body.playing .flip-grid { display: none; }
    crush. On a Pad menu two items taller than Flip's, each row lost 2px at
    390x844 and verify_parity read 62 against Flip's 64. The rows keep their
    size; the sheet scrolls, which is what overflow-y: auto is for. */
-.menu-item, .menu-row, .menu-divider, .menu-row-note, .menu-version { flex-shrink: 0; }
+.menu-item, .menu-row, .menu-row-note, .menu-version { flex-shrink: 0; }
 
 /* ---------- STATES: pressed / disabled / loading, defined once ---------- */
 /* Pressed: every interactive control gives the same tactile response — a

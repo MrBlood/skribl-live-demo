@@ -77,7 +77,7 @@ MAKE_PNG_FILE = """async () => {
 }"""
 
 DRAW_STROKE = """() => {
-  const cv = document.getElementById('drawCanvas') || document.querySelector('canvas');
+  const cv = document.getElementById('canvas');
   const r = cv.getBoundingClientRect();
   // Pointer events: the Pad draws on them since v315 (SK312-002).
   const opts = (x, y) => ({ bubbles: true, cancelable: true, clientX: r.left + x, clientY: r.top + y,

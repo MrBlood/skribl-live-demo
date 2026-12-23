@@ -6,8 +6,8 @@ what it found, is `docs/COLOR-AUDIT.md`.
 **A snapshot, and nothing keeps it in step.** It is these stylesheets as they stood (a content stamp is
 the first eight of the file's SHA-256, the `?v=` its link carries):
 
-- `social/static/social.css`, content stamp `361668d2`
-- `skribl/static/styles.css`, content stamp `72bf5958`
+- `social/static/social.css`, content stamp `0aef5693`
+- `skribl/static/styles.css`, content stamp `1a9ab184`
 
 `python3 harness/tools/coloraudit.py --check docs/COLOR-TOKENS.md` says in a second, with no browser,
 whether either has changed since. Making it again needs a running copy and a browser (the command is in
@@ -41,8 +41,8 @@ which properties read the token, and how often.
 | `--btn2-bg` | `#e7e0ff` | `oklch(92.2% 0.042 296)` | `#332a58` | `oklch(32.0% 0.080 290)` | fill ×13; icon ×1; feeds `--surface-control-hover`, `--tint` |
 | `--btn2-line` | `rgb(124 92 255 / 0.34)` | `oklch(59.9% 0.230 286 / 0.34)` | `rgb(167 146 255 / 0.4)` | `oklch(72.4% 0.155 291 / 0.4)` | ring or shadow ×8; edge ×1; feeds `--hairline-strong`, `--line`, `--tile-hover` |
 | `--btn2-ink` | `#14171d` | `oklch(20.4% 0.013 264)` | `#eef1f6` | `oklch(95.7% 0.007 261)` | text ×4; feeds `--text-primary` |
-| `--nav-bg` | `rgb(251 252 253 / 0.94)` | `oklch(99.1% 0.002 248 / 0.94)` | `rgb(11 13 18 / 0.92)` | `oklch(15.9% 0.011 268 / 0.92)` | fill ×2 |
-| `--nav-line` | `rgb(20 23 29 / 0.08)` | `oklch(20.4% 0.013 264 / 0.08)` | `rgb(255 255 255 / 0.09)` | `oklch(100.0% 0.000 none / 0.09)` | ring or shadow ×4 |
+| `--nav-bg` | `rgb(251 252 253 / 0.94)` | `oklch(99.1% 0.002 248 / 0.94)` | `rgb(11 13 18 / 0.92)` | `oklch(15.9% 0.011 268 / 0.92)` | fill ×3 |
+| `--nav-line` | `rgb(20 23 29 / 0.08)` | `oklch(20.4% 0.013 264 / 0.08)` | `rgb(255 255 255 / 0.09)` | `oklch(100.0% 0.000 none / 0.09)` | ring or shadow ×5 |
 | `--nav-ink` | `#4b5563` | `oklch(44.6% 0.026 257)` | `#b7bfcc` | `oklch(80.2% 0.020 260)` | text ×2; ring or shadow ×1; edge ×1 |
 | `--nav-on` | `#14171d` | `oklch(20.4% 0.013 264)` | `#ffffff` | `oklch(100.0% 0.000 none)` | text ×2; ring or shadow ×1; edge ×1 |
 | `--nav-hover` | `rgb(124 92 255 / 0.08)` | `oklch(59.9% 0.230 286 / 0.08)` | `rgb(124 92 255 / 0.08)` | `oklch(59.9% 0.230 286 / 0.08)` | fill ×1 |
@@ -55,9 +55,9 @@ which properties read the token, and how often.
 | `--pic-mark-ring` | `rgb(255 255 255 / 0.5)` | `oklch(100.0% 0.000 none / 0.5)` | `rgb(255 255 255 / 0.5)` | `oklch(100.0% 0.000 none / 0.5)` | ring or shadow ×1 |
 | `--pic-mark-ink` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#ffffff` | `oklch(100.0% 0.000 none)` | icon ×1 |
 | `--draw-edge` | `#dbd5ed` | `oklch(88.6% 0.032 296)` | `#3f375e` | `oklch(36.4% 0.066 292)` | ring or shadow ×3 |
-| `--card` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#231e3b` | `oklch(25.6% 0.054 290)` | fill ×19; ring or shadow ×3; feeds `--card-edge`, `--card-edge-hc`, `--menu-card` |
+| `--card` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#231e3b` | `oklch(25.6% 0.054 290)` | fill ×20; ring or shadow ×3; feeds `--card-edge`, `--card-edge-hc`, `--menu-card` |
 | `--card-line` | `rgb(124 92 255 / 0.34)` | `oklch(59.9% 0.230 286 / 0.34)` | `rgb(167 146 255 / 0.26)` | `oklch(72.4% 0.155 291 / 0.26)` | ring or shadow ×13; feeds `--card-ring`, `--menu-card-edge`, `--menu-card-line` |
-| `--card-edge` | `#d2c8ff` | `oklch(85.9% 0.077 294)` | `#453c6e` | `oklch(39.0% 0.083 290)` | ring or shadow ×19; edge ×3; feeds `--line` |
+| `--card-edge` | `#d2c8ff` | `oklch(85.9% 0.077 294)` | `#453c6e` | `oklch(39.0% 0.083 290)` | ring or shadow ×20; edge ×3; feeds `--line` |
 | `--quote-page` | `#e8e3fb` | `oklch(92.7% 0.033 295)` | `#201b3c` | `oklch(24.7% 0.061 288)` | fill ×2 |
 | `--sheet-line` | `#ad99fd` | `oklch(74.1% 0.142 292)` | `#7155e8` | `oklch(56.1% 0.212 286)` | fill ×5 |
 | `--quote-face` | `#d9cfff` | `oklch(87.8% 0.066 295)` | `#332a58` | `oklch(32.0% 0.080 290)` | fill ×1 |
@@ -227,10 +227,10 @@ None.
 | `--control-edge-strong` | `#c9cccf` | `oklch(84.4% 0.005 255)` | `#2c3037` | `oklch(30.7% 0.014 264)` | ring or shadow ×2; edge ×1 |
 | `--deep-edge` | `#d9d9d9` | `oklch(88.5% 0.000 none)` | `#1c1d20` | `oklch(23.2% 0.005 271)` | ring or shadow ×1 |
 | `--raised-edge` | `#e1dfe4` | `oklch(90.6% 0.006 304)` | `#1c1f25` | `oklch(23.9% 0.012 264)` | ring or shadow ×1 |
-| `--hairline` | `rgb(0 0 0 / 0.09)` | `oklch(0.0% 0.000 none / 0.09)` | `rgb(255 255 255 / 0.055)` | `oklch(100.0% 0.000 none / 0.055)` | edge ×30; ring or shadow ×9; fill ×2 |
+| `--hairline` | `rgb(0 0 0 / 0.09)` | `oklch(0.0% 0.000 none / 0.09)` | `rgb(255 255 255 / 0.055)` | `oklch(100.0% 0.000 none / 0.055)` | edge ×30; ring or shadow ×9; fill ×1 |
 | `--hairline-strong` | `rgb(0 0 0 / 0.15)` | `oklch(0.0% 0.000 none / 0.15)` | `rgb(255 255 255 / 0.09)` | `oklch(100.0% 0.000 none / 0.09)` | edge ×17; ring or shadow ×4 |
 | `--text-primary` | `#11161e` | `oklch(19.9% 0.018 260)` | `#f6f7f9` | `oklch(97.6% 0.003 265)` | text ×100; fill ×3; ring or shadow ×1; feeds `--row-line` |
-| `--text-secondary` | `#3b4251` | `oklch(37.9% 0.027 265)` | `#b7bfcc` | `oklch(80.2% 0.020 260)` | text ×89; fill ×4; feeds `--text-muted`, `--text-soft`, `--text-soft-2` … |
+| `--text-secondary` | `#3b4251` | `oklch(37.9% 0.027 265)` | `#b7bfcc` | `oklch(80.2% 0.020 260)` | text ×91; fill ×4; feeds `--text-muted`, `--text-soft`, `--text-soft-2` … |
 | `--text-muted` | `#3b4251` | `oklch(37.9% 0.027 265)` | `#b7bfcc` | `oklch(80.2% 0.020 260)` | text ×26; edge ×1 |
 | `--text-dim` | `#8c94a3` | `oklch(66.5% 0.024 263)` | `#575f6e` | `oklch(48.4% 0.026 263)` | text ×2 |
 | `--text-muted-hc` | `#3d4452` | `oklch(38.6% 0.026 264)` | `#b8bfcc` | `oklch(80.3% 0.020 263)` | feeds `--text-muted` |
@@ -241,12 +241,12 @@ None.
 | `--header-rim` | `rgb(255 255 255 / 0.9)` | `oklch(100.0% 0.000 none / 0.9)` | `rgb(0 0 0 / 0.55)` | `oklch(0.0% 0.000 none / 0.55)` | ring or shadow ×1; feeds `--glass` |
 | `--glass-fill` | `rgb(234 238 244 / 0.78)` | `oklch(94.8% 0.009 258 / 0.78)` | `rgb(23 26 34 / 0.78)` | `oklch(21.8% 0.016 269 / 0.78)` | fill ×4 |
 | `--glass-drop` | `rgb(20 24 40 / 0.14)` | `oklch(21.3% 0.032 273 / 0.14)` | `rgb(0 0 0 / 0.5)` | `oklch(0.0% 0.000 none / 0.5)` | feeds `--canvas-drop`, `--glass` |
-| `--menu-paper` | `#f3f0ff` | `oklch(96.2% 0.020 295)` | `#17142a` | `oklch(20.7% 0.043 288)` | fill ×23; feeds `--menu-paper-edge` |
-| `--menu-card` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#231e3b` | `oklch(25.6% 0.054 290)` | fill ×53; ring or shadow ×2; feeds `--menu-card-edge` |
-| `--menu-card-line` | `rgb(124 92 255 / 0.34)` | `oklch(59.9% 0.230 286 / 0.34)` | `rgb(167 146 255 / 0.26)` | `oklch(72.4% 0.155 291 / 0.26)` | fill ×8; edge ×3; ring or shadow ×2 |
-| `--menu-card-rule` | `rgb(80 60 170 / 0.1)` | `oklch(44.4% 0.168 286 / 0.1)` | `rgb(167 146 255 / 0.12)` | `oklch(72.4% 0.155 291 / 0.12)` | edge ×6; ring or shadow ×1 |
+| `--menu-paper` | `#f3f0ff` | `oklch(96.2% 0.020 295)` | `#17142a` | `oklch(20.7% 0.043 288)` | fill ×24; feeds `--menu-paper-edge` |
+| `--menu-card` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#231e3b` | `oklch(25.6% 0.054 290)` | fill ×56; ring or shadow ×2; feeds `--menu-card-edge` |
+| `--menu-card-line` | `rgb(124 92 255 / 0.34)` | `oklch(59.9% 0.230 286 / 0.34)` | `rgb(167 146 255 / 0.26)` | `oklch(72.4% 0.155 291 / 0.26)` | fill ×8; edge ×4; ring or shadow ×2 |
+| `--menu-card-rule` | `rgb(80 60 170 / 0.1)` | `oklch(44.4% 0.168 286 / 0.1)` | `rgb(167 146 255 / 0.12)` | `oklch(72.4% 0.155 291 / 0.12)` | edge ×7; ring or shadow ×1 |
 | `--seg-on-fill` | `rgb(124 92 255 / 0.22)` | `oklch(59.9% 0.230 286 / 0.22)` | `rgb(124 92 255 / 0.22)` | `oklch(59.9% 0.230 286 / 0.22)` | fill ×26 |
-| `--seg-on-ink` | `#301c8c` | `oklch(34.1% 0.171 280)` | `#dad1ff` | `oklch(88.3% 0.063 294)` | text ×32 |
+| `--seg-on-ink` | `#301c8c` | `oklch(34.1% 0.171 280)` | `#dad1ff` | `oklch(88.3% 0.063 294)` | text ×33 |
 | `--press-fill` | `rgb(124 92 255 / 0.22)` | `oklch(59.9% 0.230 286 / 0.22)` | `rgb(124 92 255 / 0.38)` | `oklch(59.9% 0.230 286 / 0.38)` | fill ×3 |
 | `--press-ring` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#a593ff` | `oklch(72.4% 0.154 290)` | ring or shadow ×4 |
 | `--btn2-bg` | `#e7e0ff` | `oklch(92.2% 0.042 296)` | `#332a58` | `oklch(32.0% 0.080 290)` | fill ×27; ring or shadow ×1 |
@@ -257,14 +257,14 @@ None.
 | `--tip-well` | `#f0ecff` | `oklch(95.2% 0.026 296)` | `#16112b` | `oklch(20.0% 0.051 290)` | fill ×1 |
 | `--count-fill` | `#ece6ff` | `oklch(93.7% 0.034 297)` | `#2b2450` | `oklch(29.3% 0.078 288)` | fill ×1 |
 | `--draw-wait` | `#ece6ff` | `oklch(93.7% 0.034 297)` | `#2e2650` | `oklch(30.0% 0.074 290)` | fill ×2 |
-| `--accent` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#7c5cff` | `oklch(59.9% 0.230 286)` | fill ×27; text ×6; ring or shadow ×6; focus ×5; edge ×3; stop-color ×1; icon ×1; feeds `--focus-ring`, `--ui-active`, `--ui-hi` … |
+| `--accent` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#7c5cff` | `oklch(59.9% 0.230 286)` | fill ×27; text ×7; ring or shadow ×6; focus ×5; edge ×4; stop-color ×1; icon ×1; feeds `--focus-ring`, `--ui-active`, `--ui-hi` … |
 | `--accent-2` | `#5b8cff` | `oklch(66.2% 0.179 265)` | `#5b8cff` | `oklch(66.2% 0.179 265)` | stop-color ×1; fill ×1 |
 | `--accent-bright` | `#9179ff` | `oklch(66.2% 0.191 288)` | `#9179ff` | `oklch(66.2% 0.191 288)` | fill ×3; text ×1; edge ×1; feeds `--brand-ink` |
 | `--accent-fill` | `#6d4cf0` | `oklch(55.2% 0.232 285)` | `#6d4cf0` | `oklch(55.2% 0.232 285)` | fill ×34; ring or shadow ×1 |
 | `--accent-2-fill` | `#3f6ae0` | `oklch(56.0% 0.186 266)` | `#3f6ae0` | `oklch(56.0% 0.186 266)` | fill ×1 |
 | `--accent-fill-lilac` | `#efeaff` | `oklch(94.7% 0.029 297)` | `#efeaff` | `oklch(94.7% 0.029 297)` | text ×1 |
 | `--accent-glow` | `rgb(0 0 0 / 0.16)` | `oklch(0.0% 0.000 none / 0.16)` | `rgb(0 0 0 / 0.32)` | `oklch(0.0% 0.000 none / 0.32)` | ring or shadow ×2 |
-| `--ui-hi` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#7c5cff` | `oklch(59.9% 0.230 286)` | focus ×25; text ×10; fill ×8; ring or shadow ×4; native control ×2; icon ×1; edge ×1 |
+| `--ui-hi` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#7c5cff` | `oklch(59.9% 0.230 286)` | focus ×26; text ×10; fill ×8; ring or shadow ×4; native control ×2; icon ×1; edge ×1 |
 | `--ui-active` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#7c5cff` | `oklch(59.9% 0.230 286)` | fill ×5; feeds `--switch-off` |
 | `--ui-line` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#7c5cff` | `oklch(59.9% 0.230 286)` | edge ×8; ring or shadow ×2 |
 | `--focus-ring` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#7c5cff` | `oklch(59.9% 0.230 286)` | focus ×9 |
@@ -293,10 +293,10 @@ None.
 | `--label-edge` | `0 1 0 #ffffff at 0.95` | `0 1 0 #000000 at 0.55` | text shadow ×1 |
 | `--glass` | `0 0 0 1 #ffffff at 0.9`; `0 1 2 #141828 at 0.14` | `0 0 0 1 #000000 at 0.55`; `0 1 2 #000000 at 0.5` | ring or shadow ×12 |
 | `--fill-drop` | `inset 0 1 0 #ffffff at 0.32`; `inset 0 -1 0 #241078 at 0.34`; `0 1 2 #3c288c at 0.36` | `inset 0 1 0 #ffffff at 0.32`; `inset 0 -1 0 #241078 at 0.34`; `0 1 2 #3c288c at 0.36` | ring or shadow ×3 |
-| `--menu-card-drop` | `0 1 0 #3c288c at 0.13` | `inset 0 1 0 #ffffff at 0.07` | ring or shadow ×15 |
+| `--menu-card-drop` | `0 1 0 #3c288c at 0.13` | `inset 0 1 0 #ffffff at 0.07` | ring or shadow ×16 |
 | `--chip-lift` | `0 1 0 #3c288c at 0.14`; `0 12 22 -12 #1e1450 at 0.45` | `inset 0 1 0 #ffffff at 0.08`; `0 12 22 -12 #000000 at 0.8` | ring or shadow ×15 |
 | `--canvas-drop` | `0 1 2 #141828 at 0.14` | `0 1 2 #000000 at 0.5` | ring or shadow ×1 |
-| `--card-ring` | `0 0 0 1 #d2c8ff` | `0 0 0 1 #453c6e` | ring or shadow ×36 |
+| `--card-ring` | `0 0 0 1 #d2c8ff` | `0 0 0 1 #453c6e` | ring or shadow ×39 |
 | `--paper-ring` | `0 0 0 1 #cbbeff` | `0 0 0 1 #3c3561` | ring or shadow ×8 |
 
 ### See-through tokens, on the grounds they can land on
@@ -397,8 +397,8 @@ Exact copies: 17 of the site's 71 colour tokens.
 
 | Stylesheet | Tokens | Colours written into rules | color-mix() | Gradients | Shadow lines | of them soft (blur over 2.5px) | Forced-colours blocks | More-contrast blocks |
 |---|---|---|---|---|---|---|---|---|
-| `social/static/social.css` | 129 | 13 | 16 | 9 | 96 | 0 | 7 | 1 |
-| `skribl/static/styles.css` | 170 | 213 | 41 | 20 | 167 | 31 | 3 | 1 |
+| `social/static/social.css` | 131 | 13 | 16 | 9 | 98 | 0 | 7 | 1 |
+| `skribl/static/styles.css` | 170 | 214 | 42 | 20 | 170 | 31 | 3 | 1 |
 | `skribl/static/flip.css` | 8 | 31 | 1 | 0 | 31 | 3 | 0 | 0 |
 | `skribl/static/inlineplayer.css` | 1 | 56 | 7 | 2 | 5 | 2 | 0 | 0 |
 | `skribl/static/pagemenu.css` | 20 | 1 | 4 | 0 | 5 | 0 | 0 | 0 |

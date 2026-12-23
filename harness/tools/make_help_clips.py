@@ -74,15 +74,18 @@ FINGER = """() => {
 }"""
 
 
-def song():
-    """Four seconds of a plucked bass line: a real waveform to trim."""
+def song(secs=6):
+    """A plucked bass line: a real waveform to trim. Past half a minute it is a
+    song, its quiet verses and full choruses eight seconds each."""
     buf, sr = io.BytesIO(), 22050
     with wave.open(buf, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
         frames = []
-        for i in range(sr * 6):
+        for i in range(sr * secs):
             t = i / sr; beat = t % 0.5
             env = math.exp(-beat * 7) * (1.0 if int(t / 0.5) % 4 != 3 else 0.55)
+            if secs > 30:
+                env *= (0.35, 0.5, 1.0, 0.5, 1.0, 0.4, 1.0, 0.75)[int(t / 8) % 8]
             v = env * (math.sin(2 * math.pi * 82 * t) + 0.4 * math.sin(2 * math.pi * 164 * t))
             frames.append(struct.pack("<h", int(max(-1, min(1, v * 0.7)) * 30000)))
         w.writeframes(b"".join(frames))
@@ -812,15 +815,22 @@ def clip_photo(page, rec):
 
 
 def clip_export(page, rec):
+    """Export, and the video seen before it is made (lib/videopage.js): it plays
+    at a tap, takes a shape while it does, and writes its name at the start."""
     import artworks
     pad_ready(page)
     pad_draw(page, artworks.cat())
+    page.evaluate("() => SkriblName.set('Night cat')")
     rec.start(); page.wait_for_timeout(500)
     tap(page, "#menuBtn", after=600, frm=(-60, 80))
-    tap(page, "#exportItem", after=800)
-    # The choices: a still, a video with its music, a looping GIF.
-    tap(page, "#exportGif", after=2600)
-    page.evaluate("window.__fingerHide()"); page.wait_for_timeout(600)
+    tap(page, "#exportItem", after=900)
+    tap(page, "#exportVideo", after=300)
+    page.wait_for_function("() => !document.getElementById('videoPage').hidden && !!document.getElementById('videoFoot').textContent", timeout=15000)
+    page.wait_for_timeout(700)
+    tap(page, "#videoCanvas", after=2200, frm=(60, 80))
+    tap(page, '#videoPage [data-shape="square"]', after=1900, frm=(-40, 70))
+    tap(page, "#videoName", after=4200, frm=(-60, 60))
+    page.evaluate("window.__fingerHide()"); page.wait_for_timeout(700)
     rec.stop()
     return whole(page)
 
@@ -1164,13 +1174,13 @@ def clip_watch(page, rec):
 # has a drawing on paper and Music open with the song added and its beat
 # heard (Skribl's ears, lib/musicears.js), so the clip starts on the drawer
 # and shows only what the card says. The tall phone screen, as Add music's.
-def music_ready(page):
+def music_ready(page, tune=None):
     import artworks
     pad_ready(page)
     pad_draw(page, artworks.snail())
     page.click("#mediaOpenBtn"); page.wait_for_timeout(450)
     page.click("#mediaTabMusic"); page.wait_for_timeout(450)
-    page.set_input_files("#musicInput", {"name": "Bassline.wav", "mimeType": "audio/wav", "buffer": song()})
+    page.set_input_files("#musicInput", {"name": "Bassline.wav", "mimeType": "audio/wav", "buffer": tune or song()})
     page.wait_for_function("() => typeof currentAudioBuffer !== 'undefined' && !!currentAudioBuffer", timeout=20000)
     try:
         page.wait_for_function("() => !!musicTempo", timeout=8000)
@@ -1253,8 +1263,9 @@ def clip_snap(page, rec):
 
 
 def clip_length(page, rec):
-    """Length: As long as my drawing, Whole song, and back to Skribl's pick."""
-    music_ready(page)
+    """Length: As long as my drawing, Whole song (one of 1:04, so the strip opens
+    out to all of it), and back to Skribl's pick."""
+    music_ready(page, song(64))
     rec.start(); page.wait_for_timeout(500)
     door(page, "length")
     tap(page, "#matchDrawingBtn", after=1300, frm=(-50, 60))
@@ -1384,7 +1395,7 @@ ROUTE = {k: "/flip" for k in ("reveal", "select", "liquify", "smudge", "blur", "
 # A phone's own screen, all of it. The techniques and extras use a SHORTER
 # phone (390 x 640): still the whole screen, so every tap stays in frame, but
 # less empty page, so they are bigger in their cards (owner: "they're small").
-# Post and Add music keep the tall screen their sheets need.
+# Post, Add music and Export keep the tall screen their sheets need.
 STEPS = ("inbetween", "smear", "onion", "hold", "guides", "takes", "speed", "photo", "export",
          "eyedropper", "size", "feel", "grid-pad", "grid-flip", "layers-pad", "layers-flip", "pauses", "fps", "watch",
          "photo-flip")
@@ -1395,6 +1406,7 @@ TOUCH = ("eyedropper", "size", "feel")
 MUSIC = ("hear", "click", "snap", "length", "beat", "restart", "exact")
 VIEWPORT = {k: (390, 844) for k in ("music", "post") + MUSIC}
 VIEWPORT.update({k: (390, 640) for k in STEPS})
+VIEWPORT["export"] = (390, 844)   # Your video's page fits a phone's whole screen, and scrolls on a shorter one
 VIEWPORT["zoom"] = (1024, 768)   # a desktop: the magnifier lives in its dock
 # The clips filmed as a whole screen, shown as a phone in a tall card.
 SCREEN = ("music", "post", "zoom") + STEPS + MUSIC
@@ -1408,6 +1420,9 @@ SPEED = 1.6
 # real speed with a beat after each tap (owner: "they go too fast, it's hard
 # to follow").
 SCREEN_SPEED = 1.0
+# ...and Your video, which plays a drawing while it is filmed: this box paints
+# that at about half a phone's pace, so the film is played back at a phone's.
+PACE = {"export": 1.8}
 TAP_REST = 0
 
 
@@ -1502,7 +1517,7 @@ def make(browser, name, dark):
     if errs:
         raise SystemExit(f"{name}: page errors {errs[:2]}")
     out = OUT / f"{name}-{'dark' if dark else 'light'}.mp4"
-    encode(rec.frames, crop, out, SCREEN_SPEED if name in SCREEN else SPEED)
+    encode(rec.frames, crop, out, PACE.get(name) or (SCREEN_SPEED if name in SCREEN else SPEED))
     print(f"{out.stem:14s} {len(rec.frames):4d} frames  mp4 {out.stat().st_size:8,d} B  webm {out.with_suffix('.webm').stat().st_size:8,d} B")
 
 

@@ -469,7 +469,10 @@
     }
     function timesFor(v, tile, a, b) {
       var r = roomOfTile(tile), s = '';
-      if (isSong({ start: a, end: b })) return clock(a) + '\u2013' + clock(b);   // "0:00–1:39", as the row says a song
+      if (isSong({ start: a, end: b })) {   // "0:00–1:39", as the row says a song; from its top on a narrow phone, "0–1:39"
+        s = clock(a) + '\u2013' + clock(b);
+        return !(r > 0) || a >= 0.5 || fitsIn(v, s, r) ? s : '0\u2013' + clock(b);
+      }
       for (var d = 2; d >= 0; d--) {
         s = a.toFixed(d) + '\u2013' + b.toFixed(d);
         if (!(r > 0) || fitsIn(v, s, r)) break;

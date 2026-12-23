@@ -2282,7 +2282,7 @@ body.player-mode .app { position: relative; padding-bottom: calc(64px + env(safe
    crush. On a Pad menu two items taller than Flip's, each row lost 2px at
    390x844 and verify_parity read 62 against Flip's 64. The rows keep their
    size; the sheet scrolls, which is what overflow-y: auto is for. */
-.menu-item, .menu-row, .menu-divider, .menu-row-note, .menu-version { flex-shrink: 0; }
+.menu-item, .menu-row, .menu-row-note, .menu-version { flex-shrink: 0; }
 
 /* ---------- STATES: pressed / disabled / loading, defined once ---------- */
 /* Pressed: every interactive control gives the same tactile response — a
