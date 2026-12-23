@@ -72997,3 +72997,30 @@ LEARNED, FOR THE NEXT SESSION:
 - A FILM OF THE APP IS A CHECK TOO. The label cut off in How it works' new film was cut off on a narrow phone.
 - WHEN IT GOES SLOW, SAY WHY BEFORE BEING ASKED ("this is going slow. what is the hold up?"): it was suites,
   too many of them side by side. Three at a time on this box, and nothing of your own beside them.
+
+## After v331 -- Draw live, the owner's idea, on file as important (FUTURE.md 6bg; Dec 22 evening)
+
+The owner, Dec 22, about 7:45 PM (Mountain Time), in the message that carried the auditor's
+three-day package, whole and as typed:
+
+"I want to record this idea: artists draw live and users can watch live.  Maybe that's what bloobtoob will be?  Important feature! Now I will upload the auditor developers ideas."
+
+RECORDED, NOTHING BUILT AND NOTHING MOCKED:
+- FUTURE.md 6bg holds it: the owner's words on one line, what is on file already (6am's idea 5,
+  "Draw live", Cal's of Nov 27, from the owner's first words for the Pad, "Watching someone's
+  drawing proceed in real time"), Cal's reading, what it must not break (the Studio's promise,
+  no pressure, nothing lost), what there is today, the cost question, and seven questions for
+  the owner, one at a time, before any mock.
+- 6ay has it as 48, under Pad first, the owner's to place in the order. 6ba (what BloobToob
+  shows) has it as a fifth answer, E: the place where somebody is drawing now.
+- docs/MISSION.md keeps the words (section 6): 221 quotes now; WORKING-AGREEMENTS' count with it.
+
+CHECKED BEFORE IT WAS WRITTEN: nothing stays open between a phone and Blooby today. No
+WebSocket and no event stream anywhere in the site or the engine; one timer asks again for new
+posts (social/static/follows.js). So watching live is new plumbing, and its cost is the first
+thing to say: the server is half a processor answering eight at a time (gunicorn.conf.py).
+Money only ever on the owner's yes.
+
+CAL'S READING, said to the owner: it is the Pad's first wish made live, and it would give
+BloobToob a meaning no other site has. Its risk is the Studio's promise turned inside out, so it
+is a door opened on purpose each time, never a setting, never the Studio's.
