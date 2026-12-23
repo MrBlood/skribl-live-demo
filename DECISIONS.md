@@ -73266,3 +73266,31 @@ LEARNED, FOR THE NEXT SESSION:
   then verify_firstopen with SKRIBL_BASE at it, alone on the box.
 - THE PULL REQUEST'S CHECK IS ABOUT FOUR MINUTES. Read a job's own times; the waits between looks are not
   a clock.
+
+## After v331 -- One red row on main after #1481: "partway" read at one fixed frame, on a runner that was nearly done by then (Dec 22, about 11 PM)
+
+Main's run 51252079526, after the handoff (#1481, which changed no code), read at 10:57 PM (Mountain Time):
+21 jobs green of 22. THE RED: sqlite 5 of 9, one row of `verify_padopen` (41 of 42), "desk: ...shown as it
+goes: partway, the canvas holds some of the ink, not all", `{'n': 2723, 'whole': False} of 2856 inked cells`;
+its twin on PostgreSQL green; alone here, 42 of 42. (sqlite 7 of 9 was green at 55 min 43 s of its 60, its
+Chromium installed in 18 seconds: the suites themselves ran long.)
+
+NOT THE PAD. The row asks whether a long drawing's ink is shown as it is laid, and it looked once, fifteen
+frames after the paint began, for fewer than 95% of the cells the finished drawing inks. How many frames the
+laying takes is the runner's: 145 here at its slowest, 25 on that runner, which had 95.3% of the cells by
+frame fifteen with ten frames still to go. The run before had the same row at 93.7% (26 frames): green by a
+hair, and nobody saw.
+
+IT LOOKS THREE TIMES NOW (`PARTWAY`, 4, 8 and 15 frames in) and asks that one look find some of the ink and
+not all; the press and the key of "A PRESS OR A KEY FINISHES IT AT ONCE" land 4 frames in, where they waited
+for the fifteenth, so the laying is well under way on the quickest runner.
+
+SHOWN BOTH WAYS:
+- The slicing broken (`harness/tools/breaks.py`, `PAD_SLICE_FROM` out of reach, beside an unbroken control,
+  the parts `slices,press`): 3 of 12, both "shown as it goes" rows red (whole at the first look), the press
+  and the key with them; the control 12 of 12.
+- A quick machine with nothing broken (the suite's CPU slowed 2 times and not at all, where it slows it 4):
+  the old row green by a hair at 2 (92% at frame fifteen of 27) and RED at 1 (whole by frame twelve); the
+  new one green at both ([1207, 1824, 2564] and [2249, 2688, whole] of 2856).
+
+RUN HERE: `verify_padopen` 42/42 and `verify_docs` 164/164, side by side. The full battery was not run.

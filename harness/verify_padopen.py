@@ -78,6 +78,9 @@ PHONE = dict(viewport={"width": 402, "height": 874}, device_scale_factor=2, is_m
 DESK = dict(viewport={"width": 1280, "height": 900}, device_scale_factor=1)
 W, H = 816, 612
 SLICE_FROM = 20000       # editor_draft.js PAD_SLICE_FROM
+# The frames after the paint's start at which "partway" is looked at (IN SLICES), the first of them where a press
+# and a key land (A PRESS OR A KEY FINISHES IT AT ONCE): early, so the laying is under way on the quickest runner.
+PARTWAY = (4, 8, 15)
 LONG_N = 60000
 
 # For calibration: PADOPEN_PART=one,slices,early,press,reload,short runs only those parts.
@@ -295,10 +298,18 @@ with sync_playwright() as p:
             for name, view in (("phone", PHONE), ("desk", DESK)):
                 c, pg, errs = pad(b, view, rate=4)
                 picked = pick(pg, LONG)
-                # Partway: the canvas holds some of the ink and not all.
-                waited(pg, "() => window.__po.fr.filter(t => t > window.__po.paints[0]).length >= 15 || window.__po.whole != null",
-                       120000 if picked else 1500)
-                mid = pg.evaluate(SOME)
+                # Partway: the canvas holds some of the ink and not all. LOOKED AT A FEW FRAMES IN, AND TWICE MORE:
+                # how many frames the laying takes is the runner's (25 on a quick one, 145 on this box at its slowest),
+                # so one look at a fixed frame is early on one machine and nearly done on another. Fifteen frames in,
+                # the one look this row had, was 93.7% of the cells on main after #1480 (the line is 95) and 95.3%
+                # after #1481: red, with the ink shown as it went all the same.
+                mids = []
+                for at in PARTWAY:
+                    waited(pg, "() => window.__po.fr.filter(t => t > window.__po.paints[0]).length >= %d"
+                               " || window.__po.whole != null" % at, 120000 if picked else 1500)
+                    mids.append(pg.evaluate(SOME))
+                    if mids[-1]["whole"]:
+                        break
                 whole = waited(pg, "() => window.__po.whole != null", 180000 if picked else 1500)
                 pg.wait_for_timeout(2500)
                 end = pg.evaluate(SOME)
@@ -310,7 +321,9 @@ with sync_playwright() as p:
                 check(f"{name}: the long drawing's ink is laid over many frames, the page answering between them",
                       whole and po["sliced"] and n_fr >= 10, f"{n_fr} frames between the paint's start and the ink whole")
                 check(f"{name}: ...shown as it goes: partway, the canvas holds some of the ink, not all",
-                      not mid["whole"] and 0 < mid["n"] < end["n"] * 0.95, f"{mid} of {end['n']} inked cells")
+                      any(not m["whole"] and 0 < m["n"] < end["n"] * 0.95 for m in mids),
+                      f"{[m['n'] for m in mids]} cells at {list(PARTWAY[:len(mids)])} frames in"
+                      f"{' (whole at the last look)' if mids[-1]['whole'] else ''}, of {end['n']} inked cells")
                 check(f"{name}: ...and no task from the file's pick to the ink whole (its autosave too) runs a third of the one call",
                       whole and max(tk or [0]) <= again["ms"] / 3,
                       f"one call {again['ms']:.0f} ms; the tasks {[round(x) for x in sorted(tk, reverse=True)[:8]]} ({len(tk)} over 50 ms)")
@@ -367,8 +380,8 @@ with sync_playwright() as p:
             c.close()
             c, pg, errs = pad(b, DESK, rate=4)
             picked = pick(pg, LONG)
-            waited(pg, "() => window.__po.fr.filter(t => t > window.__po.paints[0]).length >= 15 || window.__po.whole != null",
-                   120000 if picked else 1500)
+            waited(pg, "() => window.__po.fr.filter(t => t > window.__po.paints[0]).length >= %d"
+                       " || window.__po.whole != null" % PARTWAY[0], 120000 if picked else 1500)
             before = pg.evaluate("() => window.__po.whole != null")
             stroke(pg)
             po = pg.evaluate("() => window.__po")
@@ -382,8 +395,8 @@ with sync_playwright() as p:
             c.close()
             c, pg, errs = pad(b, DESK, rate=4)
             picked = pick(pg, LONG)
-            waited(pg, "() => window.__po.fr.filter(t => t > window.__po.paints[0]).length >= 15 || window.__po.whole != null",
-                   120000 if picked else 1500)
+            waited(pg, "() => window.__po.fr.filter(t => t > window.__po.paints[0]).length >= %d"
+                       " || window.__po.whole != null" % PARTWAY[0], 120000 if picked else 1500)
             before = pg.evaluate("() => window.__po.whole != null")
             pg.keyboard.press("Shift")
             pg.wait_for_timeout(300)
