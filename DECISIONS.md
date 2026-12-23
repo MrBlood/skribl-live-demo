@@ -74069,3 +74069,96 @@ ONE THING KEPT FROM THE WORK (harness/verify_hello.py): the tab's rows read its 
 how far the word stands over its foot from one table (`TAB`) and say them from it, the numbers as they
 were. A pick, when it comes, is one line there and two in the stylesheet. 32/32 in CI's face before and
 after; the whole suite 60/60.
+
+## After v331 -- The owner's phone: "Turning the phone sideways then back messes it up ... it just locks up and no buttons work" (Dec 23, about 2:45 PM): what the record says it is, one mend, and a recorder that can say
+
+THE OWNER, about 2:45 PM, from the iPhone, the tab's first hours on it: "Turning the phone sideways then back
+messes it up.  Also, so many times after doing a lot of things it just locks up and no buttons work.  You
+should be able to pull down to reload in case it gets stuck like that". ASKED AT ONCE: which screen, and a
+picture the next time. TOLD: closing Blooby and opening it again gets you out, and the drawing is kept.
+(Not answered yet as this is written.)
+
+TRIED HERE, a phone's size with a finger, 402 by 874 to 874 by 402 and back: the Pad blank and with a line,
+Flip with a line, Home, the Studio. EACH COMES BACK THE SAME PICTURE (the Pad's and Flip's differ only by
+their clock and the Saved line that had gone). So it is something an iPhone does that no browser here does.
+
+WHAT THE RECORD SAYS IT IS (read after the first answer, and it should have been read before it: the
+first answer named one likely cause, an iPhone resizing a turned page's words, before the record was
+opened). NOVEMBER'S FAULT, the bar that rode the page: "AN IPHONE'S OWN FAULT", reported by others for
+iOS 26 and 27 (WebKit 297779 and 300523): in the Home Screen app the phone can go on taking part of the
+screen for covered; what it shows is left shorter than the window or set off in it, everything pinned
+comes loose, "and it lasts until the app is closed and opened again". The site's pages got a guard for it
+then (social.js, "THE BAR STAYS AT THE SCREEN'S FOOT": the page notices and asks the phone to measure
+again). THE PAD AND FLIP GOT NONE: "Not seen, not asked about yet, and not touched here: if the owner
+meets it, it is the same fault". DEC 6, Flip's top under the phone's clock: "I started app fresh and top
+bar is fine ... Nothing was built for it." Buttons that are drawn in one place and answer in another are
+"no buttons work"; and it is the editors, where nothing guards. SAID TO THE OWNER at about 3:10 PM, with
+the one question that would settle it: does opening Blooby again always cure it?
+
+BUILT NOW, and neither is the cure:
+- A PHONE TURNED SIDEWAYS DOES NOT RESIZE THE EDITORS' WORDS. Safari on an iPhone makes a page's words
+  bigger when the phone is turned unless the page says its sizes are its own (`-webkit-text-size-adjust`).
+  The site's pages always said so; the Pad, Flip and the link's player never did (read off each page:
+  `auto`), nor Skribl's own old Library, Gallery and host demo. All six say it now. A turned phone fitted
+  the editors' bars round words of a size nobody drew, and what was fitted then could stay.
+  NOT SEEN ON AN IPHONE, and not claimed as the whole of "messes it up".
+- THE RECORDER SAYS WHERE THE PHONE HOLDS THE SCREEN TO BE (lib/inputlog.js, `?inputlog`, both editors;
+  it sends nothing, and keeps no drawing and no words). It kept every press and what it landed on; now
+  also the window's size, the page's, and what the phone says is seen of it (size, where it starts,
+  scale): as it starts, when any of it changes, when the phone turns, and in its heading. Left short of
+  the window or set off in it, with nothing pinched and no field holding the keyboard, the line is
+  marked. One Copy log from the owner's phone, taken while it is locked, says whether this is November's
+  fault. THE OWNER WAS GIVEN THE ADDRESS (blooby.app/skribl-pad?inputlog, in Safari) at about 2:55 PM.
+  WHAT IT CANNOT DO YET: be turned on inside the Home Screen app, where the fault lives and no address
+  can be typed. For the way out's picture.
+
+THE PLAYER'S STYLESHEET: 41 B more (46,246 served), both budgets raised to it with this reason
+(verify_player_isolation, verify_jsstrip).
+
+CHECKS
+- THE TURNED PHONE'S ROWS (verify_a11y, A11Y 11, one a page: the Pad, Flip, the player, Skribl's old Library,
+  host demo and Gallery): 485/485. SHOWN RED: the three old pages by the row's first run, before their
+  lines went in (each `auto`); the editors' rule taken out, 483/485 (the Pad's row and Flip's); the
+  player's, 484/485; control 485/485.
+- THE RECORDER'S ROWS (verify_pointerpad, one for each editor): 66/66. SEVEN BREAKS, each 64/66: nothing
+  said as it starts; the heading without the screen; short not marked; set off not counted; deaf to the
+  phone's own word; not said before the press; a keyboard marked as the fault. THE FIRST BREAK PASSED AT
+  FIRST (66/66): the row read the log after a press, and a press says the screen's measurements where
+  they have changed, so the row could not tell a log that spoke at its start from one that did not; and
+  the log had two ways to speak at its start. The row reads the log before anything is pressed now, and
+  the log has one way.
+- FOUND BY THE RUNS:
+  - verify_seam 624/625: the Gallery section's sheet is made from the old Gallery page's own style,
+    which had a new line. Made again (55,518 chars); 625/625.
+  - verify_firstopen INTERMITTENT, 16/17 beside two others and 17/17 alone: "Flip: How it works' own
+    scripts ... are not among them", with helpsearch.js counted (128 files, 559,948 B, 52 B of room).
+    THE CHECK'S OWN FAULT, AND CAL'S OF THIS MORNING (#1488): it timed the editor's ready mark by
+    asking the page the time once the check had seen the mark, which is its own turn; on a busy box
+    that came after the page had loaded, gone idle and begun to ask for the later files by itself.
+    The agreements already say it of a glide ("timed by the frame's own clock ... never
+    performance.now(), which says when the check's turn came"). The page writes the time down as the
+    mark is set now (an init script of the check's: nothing of the product's), and beside two others
+    it is 17/17. LOAD ON THE CHECK, NOT A DEFECT OF THE PAGE: the editors' scripts set the mark before
+    the page's load, and the later files are asked for after it.
+- RUN, three at a time, from a copy of the branch with nothing else in it (the working tree held the next
+  mend's files): NINETEEN SUITES, 2,923 ROWS, ALL GREEN ON THEIR LAST RUN: verify_a11y 485,
+  verify_pointerpad 66, verify_player_isolation 85, verify_jsstrip 41, verify_seam 625, verify_inline 235,
+  verify_firstopen 17 (the Pad 131 files and 508,956 B of its 520,000: 630 B more, the recorder's new
+  lines), verify_padopen 44, verify_surfaces 16, verify_docs 170, verify_library 249, verify_gallery 234,
+  verify_galib 192, verify_names 9, verify_feed 25, verify_cssplit 18, verify_offline 33, verify_hostseams
+  202, verify_theme 177. The gate's own list 25/25. The full battery was not run; not sealed since v331.
+
+NEXT, AND THE OWNER'S: (1) a guard for the Pad and Flip like the site's. They do not scroll, so the
+site's pixel of scroll has nothing to move; what makes an iPhone measure again there is not known here.
+(2) THE WAY OUT the owner asked for, "pull down to reload", MOCKED at about 3:38 PM:
+https://claude.ai/artifact/GoDyCBHyzNfFHoBHnrqbwu (Home and the Pad on a 402 phone, light and dark, "now"
+beside each: "Pull to reload", "Let go to reload", and on the editors "your drawing is kept"; the pull
+starts on the bar there, never on the paper; never in a sheet, a drawer or a drawing playing full
+screen; a desk as it is). ASKED IN PLAIN WORDS: "Shall I build the pull as shown?", Cal's answer yes.
+FOR THIS FAULT A RELOAD MAY NOT BE ENOUGH (only opening the app again is reported to clear it), said on
+the page; so it shows a second idea too, the page noticing by itself and saying what to do, which
+waits for the owner's log. Nothing of it is built. (3) Since Nov 27 the site's own pages scroll inside
+the app's frame (November's "sure cure", the owner's yes that day); the editors have no such frame.
+
+WHAT IT DOES TO THE PAD AND FLIP: shared (one stylesheet, one recorder). Nothing a person sees changes
+but a turned iPhone's words.
