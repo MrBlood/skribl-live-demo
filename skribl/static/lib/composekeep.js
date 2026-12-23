@@ -48,7 +48,9 @@
  * (what is on the canvas is kept in Drafts first) or "Keep for later" (it goes
  * to Drafts). Only one no open tab still holds: the tabs answer a roll call
  * first. And the host lets go of this page's drawing alone (composehost
- * forget asks `kept`), never of another tab's.
+ * forget asks this page's editor, `forget`; with none open it leaves a word,
+ * and the next editor lets go of what was handed to a host), never of another
+ * tab's.
  *
  * Kept a fortnight, as the site keeps a post half written (compose.js KEPT),
  * two dozen at most, the oldest let go first. Compose only: the player and the
@@ -58,7 +60,7 @@
 (function (global) {
   'use strict';
 
-  var NOTE = 'skribl_kept:', STORE = 'compose:', DAY = 864e5, DAYS = 14, MOST = 24;
+  var NOTE = 'skribl_kept:', GONE = 'skribl_gone:', STORE = 'compose:', DAY = 864e5, DAYS = 14, MOST = 24;
   /* Characters a going page may put in its note: localStorage is about five
      million for the whole address, the Pad's and Flip's own drafts among
      them. A packed drawing of two hours is under a million. */
@@ -87,8 +89,27 @@
   function mark(k, v) {
     try { global.localStorage.setItem(NOTE + k, JSON.stringify(v)); return true; } catch (e) { return false; }
   }
+  function unmark(k) { try { global.localStorage.removeItem(NOTE + k); } catch (e) { /* none to let go */ } }
+  /* WHAT A HOST HELD AND LET GO OF, for a door (`k`, its slot): a note that
+     says it was handed to a host and not drawn on since (`h`) is the drawing
+     that host posted, sent or took out, wherever it waits: the copy a page
+     handed before it was reloaded among them. One signed and never handed is
+     another tab's own, and stays. One from before pages signed theirs is the
+     door's, as it always was. */
+  function gone(k) {
+    try {
+      var S = global.localStorage, i, x, n;
+      for (i = S.length; i--;) {
+        x = S.key(i);
+        if (x !== NOTE + k && x.indexOf(NOTE + k + '~') !== 0) continue;
+        n = JSON.parse(S.getItem(x) || 'null');
+        if (n && (n.h || (!n.by && x === NOTE + k))) S.removeItem(x);
+      }
+      S.removeItem(GONE + k);
+    } catch (e) { /* no storage: nothing was kept */ }
+  }
   function letGo(k) {
-    try { global.localStorage.removeItem(NOTE + k); } catch (e) { /* none to let go */ }
+    unmark(k);
     var S = global.SkriblDraftStore;
     if (S) ['', '|photo', '|music', '|wrap'].forEach(function (x) { S.del(STORE + k + x).catch(function () {}); });
   }
@@ -203,15 +224,19 @@
       var k = slot ? home || place() : '', n = k ? note(k) : null;
       if (n && (k !== slot || holds(n))) { n.h = 1; mark(k, n); }
     },
-    /* WHERE THIS PAGE'S DRAWING FOR `key/editor` IS KEPT, for the host that is
-       letting it go (posted, sent, taken out): its waiting place where that is
+    /* THE HOST IS LETTING GO OF THIS PAGE'S DRAWING for `key/editor` (posted,
+       sent, taken out: composehost forget, asked as its page may be going).
+       Its note goes, where this page keeps it: its waiting place where that is
        where it was last written (the door may be free again by now, and what
        waits there is still this page's); else the door's own place where this
-       page holds it, and never where another tab has drawn on since. Null
-       where this editor was opened for something else. */
-    kept: function (k) {
-      if (!slot || k !== slot) return null;
-      return home && home !== slot ? home : place();
+       page holds it, and never where another tab has drawn on since. And what
+       else was handed to a host and still waits (gone, below). False where
+       this editor was opened for something else: the host leaves a word. */
+    forget: function (k) {
+      if (!slot || k !== slot) return false;
+      unmark(home && home !== slot ? home : place());
+      gone(k);
+      return true;
     },
     /* THE HOST SAYS WHAT THIS EDITOR IS FOR (skribl:compose:keep), once: what
        was kept for it is laid in, then `done`; `done` at once where there is
@@ -221,6 +246,9 @@
       slot = String(key) + '/' + ed.editor;
       global.setTimeout(sweep, 4000);
       rollCall();
+      /* A host let go of this door's drawing from a page that had no editor
+         open for it, and left a word (composehost forget). */
+      try { if (global.localStorage.getItem(GONE + slot)) gone(slot); } catch (e) { /* no storage */ }
       var n = note(slot), was = rev;
       if (!n || !(n.at > (since || 0)) || n.at < Date.now() - DAYS * DAY) {
         /* Not laid in: one past its fortnight, or the drawing the host is
@@ -379,13 +407,15 @@
   }
 
   /* What nobody came back for: a fortnight old, past two dozen, or in the
-     store with no note (a host let it go as its page went). */
+     store with no note (a host let it go as its page went). And a host's word
+     for a door nobody has opened since (GONE), a fortnight on. */
   function sweep() {
     var all = [], stay = {}, S = global.SkriblDraftStore;
     try {
-      for (var i = 0; i < global.localStorage.length; i++) {
+      for (var i = global.localStorage.length; i--;) {
         var k = global.localStorage.key(i);
         if (k && k.indexOf(NOTE) === 0) all.push(k.slice(NOTE.length));
+        else if (k && k.indexOf(GONE) === 0 && !(+global.localStorage.getItem(k) > Date.now() - DAYS * DAY)) global.localStorage.removeItem(k);
       }
     } catch (e) { return; }
     all.map(function (x) { return { k: x, at: (note(x) || {}).at || 0 }; })

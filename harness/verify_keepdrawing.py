@@ -1366,12 +1366,31 @@ with sync_playwright() as p:
                   left == [] and not fd.evaluate(HELD)["lines"] and not fd.evaluate(LINE),
                   f"kept after both {left}; canvas {short(fd.evaluate(HELD))}; line {fd.evaluate(LINE)!r}")
             close_ctx(ctx, pd)
+            ctx, pa, pb, fa, fb = two()
+            fb.click("#recordBtn")
+            pb.wait_for_timeout(1500)
+            pa.bring_to_front()
+            add_to_post(pa, fa)
+            tap(pa, POSTS)
+            pa.wait_for_url(re.compile(r"/p/"), timeout=15000)
+            pb.bring_to_front()
+            fb.click("#postBtn")                    # as art, from the editor's own sheet: never handed to Make
+            pb.wait_for_timeout(700)
+            fb.click("#postSubmitBtn")
+            pb.wait_for_url(re.compile(r"/p/"), timeout=15000)
+            check("...and the second tab’s posted as art from the editor’s own sheet instead, never handed to Make: let go"
+                  " just the same, from where it waited",
+                  pb.evaluate(KEPT) == [], f"kept after both {pb.evaluate(KEPT)}")
+            pa.close()
+            pb.close()
+            close_ctx(ctx, ctx.new_page())
             # the second tab opened on the first tab's drawing and drew on; then the first posts its own, older one
             ctx, pa = browser_as(b, ben)
             go(pa, "/")
             make(pa, "pad")
             fa = ready(pa)
             draw(pa, fa, A)
+            fa.click("#recordBtn")                  # finished, and written: adding it later writes nothing new
             pa.wait_for_timeout(1500)
             pb = ctx.new_page()
             go(pb, "/")
@@ -1469,7 +1488,7 @@ with sync_playwright() as p:
             pa.wait_for_url(re.compile(r"/p/"), timeout=15000)
             check("...added again after Edit drawing and posted: both copies that page kept (the one handed before the reload,"
                   " the one drawn on after) are let go, and the second tab’s alone is kept",
-                  before == ["pad", "pad~", "pad~ handed"] and pa.evaluate(KEPT) == ["pad"],
+                  sorted(before) == ["pad", "pad~", "pad~ handed"] and pa.evaluate(KEPT) == ["pad"],
                   f"kept before the post {before}; after {pa.evaluate(KEPT)}")
             pa.close()
             pb.close()
@@ -1493,10 +1512,11 @@ with sync_playwright() as p:
             pa.close()
             pb.close()
             pd, fd = door(ctx)
-            check("added in the second tab, that page reloaded, and posted from the sheet alone (no editor opened there): its"
-                  " own drawing is let go, and the first tab’s is still the door’s",
-                  left == ["pad"] and same(one, fd.evaluate(HELD)) and not fd.evaluate(LINE),
-                  f"after the post {left}; now {short(fd.evaluate(HELD))}; line {fd.evaluate(LINE)!r}")
+            check("added in the second tab, that page reloaded, and posted from the sheet alone (no editor opened there): the"
+                  " first tab’s is still the door’s; the next editor opened for the door lets the posted one go, and never"
+                  " offers it",
+                  "pad" in left and pd.evaluate(KEPT) == ["pad"] and same(one, fd.evaluate(HELD)) and not fd.evaluate(LINE),
+                  f"after the post {left}; with the door open {pd.evaluate(KEPT)}; now {short(fd.evaluate(HELD))}; line {fd.evaluate(LINE)!r}")
             close_ctx(ctx, pd)
             ctx, pa, pb, fa, fb = two()
             other = fb.evaluate(HELD)

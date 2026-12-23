@@ -145,54 +145,49 @@
   'use strict';
 
   var PREFIX = 'skribl:compose:';
-  var BLANK = 'about:blank';
 
   function create(opts) {
     opts = opts || {};
-    var frame = opts.frame;
-    var src = opts.src;
+    var frame = opts.frame, src = opts.src;
     if (!frame || !src) {
       // The src is the editor URL the SERVER rendered (url_for), because only
       // the server knows the mount prefix. Said here, where it is stripped
       // before serving, so every host page does not carry the sentence
-      // (verify_inline, THE COMPOSE COST).
-      throw new Error('SkriblComposeHost.create needs {frame, src}: src is the URL the server rendered');
+      // (verify_inline, THE COMPOSE COST); docs/INTEGRATION.md says it too.
+      throw new Error('SkriblComposeHost.create needs {frame, src}');
     }
     /* The host's own origin by default. A host serving Skribl from a different
        origin passes it, and must also set window.SKRIBL_COMPOSE_ORIGIN on the
        editor page so the two agree — the editor targets the host, not '*'. */
     var origin = opts.origin || global.location.origin;
 
-    var payload = null;
+    var payload = null,
     /* Which editor made the payload, and which one the frame is showing now.
        Composing, the frame can hold the Pad or Flip (the ⋯ menu switches), and
        a drawing goes back only into the editor that made it: a one-page Flip
        and a Pad drawing share a payload shape, so the payload cannot tell them
        apart. Hosts written before v316 never see a difference: the Pad is the
        default on both sides. */
-    var payloadEditor = 'pad';
-    var frameEditor = 'pad';
-    var loaded = false;
-    var open_ = false;
+      payloadEditor = 'pad', frameEditor = 'pad', loaded = false, open_ = false,
     /* A face's photo to trace, waiting for the editor to be ready. */
-    var guideFile = null;
+      guideFile = null,
     /* DRAW BACK: the drawing under the pen ({payload, first}), sent on every
        `ready` (before a re-edit's load, so the drawing comes back onto its
        shape) until clear(). */
-    var under = null;
+      under = null,
     /* WHAT THE HOST IS MAKING ({button, lead, rest, aside}; say), sent on
        every `ready` until clear(). */
-    var words = null;
+      words = null,
     /* POST AS ART, OFFERED ({start, art, post, line, button, busy, untitled};
        art), sent on every `ready` until clear() or art(null). */
-    var offer = null;
+      offer = null,
     /* The address this handle last gave the frame: `src`, or a draft's
        (openDraft). A frame holding either is this handle's own editor. */
-    var current = null;
+      current = null,
     /* WHAT IT IS FOR (keep), and what the editor in the frame was opened for;
-       when the payload was handed over; and the wait for what was kept. */
-    var door = '', inside = '', payloadAt = 0, wait = 0;
-    var NOTE = 'skribl_kept:', WAIT_MS = 4500;
+       when the payload was handed over; and the wait for what was kept (four
+       and a half seconds at the most, then the editor is shown anyway). */
+      door = '', inside = '', payloadAt = 0, wait = 0, NOTE = 'skribl_kept:';
     function noted(ed) {
       try { return door && JSON.parse(global.localStorage.getItem(NOTE + door + '/' + ed)); } catch (e) { return null; }
     }
@@ -215,13 +210,10 @@
     function post(type, data) {
       var msg = { type: PREFIX + type };
       if (data) for (var k in data) if (data.hasOwnProperty(k)) msg[k] = data[k];
-      try {
-        frame.contentWindow.postMessage(msg, origin);
-      } catch (e) {
-        /* The frame is not ready to receive yet. Not an error: `ready` is what
-           tells us it is, and rule 2's direct push only runs when we already
-           saw one. */
-      }
+      /* A frame not ready to receive yet is not an error: `ready` is what
+         tells us it is, and rule 2's direct push only runs when we already
+         saw one. */
+      try { frame.contentWindow.postMessage(msg, origin); } catch (e) { /* not yet */ }
     }
 
     function onMessage(e) {
@@ -242,7 +234,7 @@
         if (mine) post('load', { payload: payload });
         if (door) {
           post('keep', { key: door, since: mine ? payloadAt : 0 });
-          if (noted(frameEditor)) { clearTimeout(wait); wait = setTimeout(risen, WAIT_MS); return; }
+          if (noted(frameEditor)) { clearTimeout(wait); wait = setTimeout(risen, 4500); return; }
         }
         risen();
       } else if (kind === 'laid') {
@@ -264,8 +256,12 @@
 
     global.addEventListener('message', onMessage);
 
-    function open() {
+    /* Up, and the host told (every way the editor comes up ends here). */
+    function shown() {
       open_ = true;
+      if (opts.onOpen) opts.onOpen();
+    }
+    function open() {
       if (!current || frame.getAttribute('src') !== current || inside !== door) {
         /* First open, reopened after a clear(), or opened for something else
            (keep). `ready` will arrive and rule 2 does not apply yet. */
@@ -275,7 +271,7 @@
            drawing or the author reopens an empty canvas over their own work. */
         post('load', { payload: payload, again: true });
       }
-      if (opts.onOpen) opts.onOpen();
+      shown();
     }
     /* A fresh editor in the frame, for what keep() last said (`loads` counts
        them: a host with a veil of its own over the frame asks, fresh). */
@@ -302,36 +298,20 @@
        here and now, and the note is the word on whether anything is kept; the
        rest is swept by the next editor.
        THIS PAGE'S DRAWING, NEVER ANOTHER TAB'S (lib/composekeep.js, TWO TABS).
-       The editor in the frame says where its own is kept (`kept`): the door's
-       place, or a waiting one beside it while another tab's holds the door.
-       With no editor here that was opened for it (the drawing came back from
+       An editor in the frame that was opened for it lets go of its own, where
+       it keeps it (SkriblKeep.forget). With none (the drawing came back from
        the host's own shelf after a reload), the door's note goes as it always
-       did, unless it says it is somebody else's: signed by a page, and never
-       handed to a host (`h`) or written after this host was handed its own. A
-       waiting one that was handed by then goes too, with an editor here or
-       without: it is the one posted, from this page before it was reloaded. */
+       did unless it says it is somebody else's: signed by a page, and never
+       handed to a host (`h`). And a word is left for the next editor opened
+       for it (skribl_gone:), which lets go of what else was handed and waits. */
     function forget(k, ed) {
       (ed ? [ed] : ['pad', 'flip']).forEach(function (e) {
-        var s = (k || door) + '/' + e, at = null, S = null;
-        try { S = global.localStorage; } catch (x) { return; /* nothing kept here */ }
+        var s = (k || door) + '/' + e, S, n;
+        try { if (frame.contentWindow.SkriblKeep.forget(s)) return; } catch (x) { /* none here, or another origin's */ }
         try {
-          var K = frame.contentWindow && frame.contentWindow.SkriblKeep;
-          at = K && K.kept ? K.kept(s) : null;
-        } catch (x) { at = null; /* another origin's, or not loaded */ }
-        function read(name) { try { return JSON.parse(S.getItem(NOTE + name) || 'null'); } catch (x) { return null; } }
-        try {
-          var since = (k || door) === door && payloadEditor === e ? payloadAt : 0;
-          function its(n) { return !!n && (!n.by || !since || (!!n.h && n.at <= since)); }
-          if (at) S.removeItem(NOTE + at);
-          else if (its(read(s))) S.removeItem(NOTE + s);
-          if (!since) return;
-          for (var i = S.length - 1; i >= 0; i--) {
-            var name = S.key(i);
-            if (name && name.indexOf(NOTE + s + '~') === 0) {
-              var n = read(name.slice(NOTE.length));
-              if (n && n.h && n.at <= since) S.removeItem(name);
-            }
-          }
+          S = global.localStorage;
+          if ((n = JSON.parse(S.getItem(NOTE + s))) && (!n.by || n.h)) S.removeItem(NOTE + s);
+          S.setItem('skribl_gone:' + s, Date.now());
         } catch (x) { /* nothing kept here */ }
       });
     }
@@ -351,13 +331,11 @@
     /* DRAW BACK (lib/drawback.js): a fresh editor with `o.payload` faint under
        the pen. Whatever the frame held goes, as openDraft's does. */
     function underlay(o) {
-      under = (o && o.payload) ? { payload: o.payload, first: o.first || '', own: !!o.own, paper: !!o.paper, lines: !!o.lines } : null;
-      payload = null;
-      guideFile = null;
+      under = o && o.payload ? { payload: o.payload, first: o.first || '', own: !!o.own, paper: !!o.paper, lines: !!o.lines } : null;
+      payload = guideFile = null;
       payloadEditor = frameEditor = 'pad';
       load(src);
-      open_ = true;
-      if (opts.onOpen) opts.onOpen();
+      shown();
     }
 
     /* What the host is making (the header's WHAT THE HOST IS MAKING): kept
@@ -385,26 +363,19 @@
        it back, and `ready` then pushes nothing over it. */
     function openDraft(id) {
       if (!id) return;
-      payload = null;
-      guideFile = null;
+      payload = guideFile = null;
       load(src + (src.indexOf('?') >= 0 ? '&' : '?') + 'draft=' + encodeURIComponent(String(id)));
-      open_ = true;
-      if (opts.onOpen) opts.onOpen();
+      shown();
     }
 
     function clear() {
-      payload = null;
-      guideFile = null;
-      under = null;
-      words = null;
-      offer = null;
+      payload = guideFile = under = words = offer = current = null;
       payloadEditor = frameEditor = 'pad';
       loaded = false;
       inside = '';
-      current = null;
       /* RULE 3. Drop the editor as well as the payload, so the next open starts
          blank rather than reopening the drawing just removed. */
-      frame.setAttribute('src', BLANK);
+      frame.setAttribute('src', 'about:blank');
     }
 
     return {

@@ -73484,6 +73484,25 @@ THE CHECKS, AND HOW EACH WAS SHOWN RED (harness/tools/breaks.py, each break on i
   end" and said nothing of which editor. Each press now asks whether the question is showing, and the
   row reads what is missing.
 
+READ COLD, AFTER THE ROWS WERE GREEN (the code alone, asking of each line "whose drawing does this let
+go of, and whose does it write over?"). THREE HOLES no row had walked, all in the two tabs TAKING TURNS:
+- A POSTED DRAWING OFFERED AS ONE THAT WAITS. The second tab's drawing waited beside the door; the first
+  tab posted, which freed the door; the second tab then posted with nothing new to write. The host asked
+  where that page's drawing was kept and was told the door's place, now free: so what waited was never
+  let go, and the next open offered a drawing already posted. `kept` says where it was last written.
+- ANOTHER TAB'S DRAWING DRAWN OVER. A page reloaded with a drawing in its sheet, then Edit drawing: its
+  editor is handed the host's drawing, and took whatever the door held as "that drawing, kept before".
+  Where the door held the other tab's, never shown here, the next line went over it. Now only a note
+  that says it was handed to a host (`h`), or one from before pages signed theirs, is taken so.
+- ONE COPY OF TWO LET GO. That same page keeps two: the one handed before its reload, the one drawn on
+  after. Posting let go of the second. The host now lets go of every one handed by then, with an editor
+  open or without.
+  Five rows more (both tabs posting in turn, by Add and as art from the editor's own sheet; the second
+  tab drawing on the first's and the first posting its older one; Edit drawing after a reload beside
+  another tab's; the same, added again and posted). Two were red on the code as it stood. ROUND FIVE.
+  FIRST, THE CONTROL WAS RED: the newest row named two waiting places in a fixed order, and they sort by
+  their pages' random names. A coin. It reads them sorted now.
+
 LEFT, AND SAID:
 - YOUR PROFILE'S FIELDS IN TWO TABS are one record still, the last typed in: three short fields, nothing
   drawn, and two half-typed bios do not join into one. For the owner's board.
