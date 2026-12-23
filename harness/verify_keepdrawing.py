@@ -1454,14 +1454,21 @@ with sync_playwright() as p:
             make(pd)
             pd.wait_for_timeout(500)
             again = pd.evaluate(WORDS)
-            pd.fill("#composeWords", again + " tonight")
+            pd.fill("#composeWords", "the moon is up tonight")       # the second tab's line cut out, the first typed on
             lose(pd)
             make(pd)
             pd.wait_for_timeout(500)
             check("Make open in two tabs, a line typed in each, both tabs gone: Make opens with both, the first tab’s above the"
-                  " second’s; the page lost, they are there once, not twice; typed on and lost again, one record holds it all",
-                  words == "the moon is up\nand the hill is quiet" and again == words and pd.evaluate(WORDS) == words + " tonight",
+                  " second’s; the page lost, they are there once, not twice; the second tab’s line cut out and the first typed"
+                  " on, the page lost again: what was cut stays cut",
+                  words == "the moon is up\nand the hill is quiet" and again == words and pd.evaluate(WORDS) == "the moon is up tonight",
                   f"{words!r}; again {again!r}; then {pd.evaluate(WORDS)!r}")
+            close_ctx(ctx, pd)
+            ctx, pa, pb = typed_in_two("the same line", "the same line")
+            pa.close()
+            pb.close()
+            pd = made_again(ctx)
+            check("the same words typed in both tabs come back once", pd.evaluate(WORDS) == "the same line", repr(pd.evaluate(WORDS)))
             close_ctx(ctx, pd)
             ctx, pa, pb = typed_in_two("the first tab’s", "the second tab’s, posted")
             tap(pb, "#composeSheet [data-compose-post]")

@@ -346,6 +346,7 @@
                 adopted = null;
                 beside = false;
                 home = '';
+                if (ed.fresh) ed.fresh();       // Text's box is the other's to fill: this page's words wait with its drawing
               }
               q.bar.hidden = true;
               laying = true;

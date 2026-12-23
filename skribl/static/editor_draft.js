@@ -1233,6 +1233,17 @@ function restoreAutosave(data) {
    ANOTHER TAB'S, WAITING FOR THE SAME DOOR, is offered as the Pad's own page
    offers one (`later`, `keepShown`, `note`: lib/composekeep.js offer), and
    kept for later with its photo and its song, which that keeper holds. */
+/* What is on the canvas, kept in Drafts as Save draft would keep it, before
+   another tab's drawing opens in its place. Not with words waiting in Text's
+   box: Drafts would not hold them, so it says no, and the drawing waits whole
+   where it is kept instead (lib/othertab.js swap; lib/composekeep.js offer). */
+function keepShownWhole() {
+  if (wordsWaiting()) return false;
+  return window.SkriblSavedDrafts && window.SkriblSavedDrafts.keepShown ? window.SkriblSavedDrafts.keepShown() : false;
+}
+/* ...and Text's box emptied for the other's words, this tab's own being kept
+   with the drawing that waits. */
+function wordsAway() { if (window.SkriblText && window.SkriblText.forget) window.SkriblText.forget(); }
 function keptAsSkribl(text, media) {
   const d = unpackDraft(JSON.parse(text)), pm = d.photoMeta, mm = d.musicMeta;
   const pts = d.strokes || [], groups = (d.strokeGroups || []).slice();
@@ -1248,8 +1259,13 @@ function keptAsSkribl(text, media) {
   } };
 }
 /* A drawing this tab is not holding, kept in Drafts as it is and named for
-   where it came from; the toast says where it went, or why it could not. */
-function keepFromAnotherTab(payload, at) {
+   where it came from; the toast says where it went, or why it could not.
+   `words`: it has words in Text's box, not written yet. Drafts holds a drawing
+   and never that box, so it is not filed without them: it stays waiting, whole,
+   and Open it brings it back with its words (Dec 23; until then it was filed,
+   an empty draft where there were only words, and they were gone). */
+function keepFromAnotherTab(payload, at, words) {
+  if (words) { showToast('Couldn’t keep it — it stays waiting', null); return false; }
   if (!window.SkriblSavedDrafts || !window.SkriblSavedDrafts.keep) return false;
   const when = at ? new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
   return window.SkriblSavedDrafts.keep('pad', 'From another tab' + (when ? ', ' + when : ''), payload)
@@ -1270,9 +1286,10 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
   later: (text, media, at) => {
     let k;
     try { k = keptAsSkribl(text, media); } catch (e) { console.error('[skribl] a waiting drawing could not be read:', e); return false; }
-    return keepFromAnotherTab(k.payload, at);
+    return keepFromAnotherTab(k.payload, at, k.d.text);
   },
-  keepShown: () => window.SkriblSavedDrafts && window.SkriblSavedDrafts.keepShown ? window.SkriblSavedDrafts.keepShown() : false,
+  keepShown: keepShownWhole,
+  fresh: wordsAway,
   note: (words) => showToast(words, null),
   lay: (text, media) => {
     const { d, pts, groups, payload } = keptAsSkribl(text, media), pm = d.photoMeta, mm = d.musicMeta;
@@ -1359,8 +1376,9 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
   if (padSlot) padSlot.offer({
     restored: !!saved && !draftAsked,
     note: (words) => showToast(words, null),
-    current: () => (hasContent || strokes.length || redoStack.length) ? JSON.stringify(serializeAutosave()) : null,
-    keep: () => window.SkriblSavedDrafts && window.SkriblSavedDrafts.keepShown ? window.SkriblSavedDrafts.keepShown() : false,
+    current: () => (hasContent || strokes.length || redoStack.length || wordsWaiting()) ? JSON.stringify(serializeAutosave()) : null,
+    keep: keepShownWhole,
+    fresh: wordsAway,
     later: (text, at) => {
       let d;
       try { d = unpackDraft(JSON.parse(text)); } catch (e) { console.error('[skribl] a waiting drawing could not be read:', e); return false; }
@@ -1370,7 +1388,7 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
         ...(d.wrap ? { wrap: d.wrap } : {}),
         frames: [{ strokes: d.strokes || [], strokeGroups: d.strokeGroups || [], baseSnapshot: d.baseSnapshot || null,
                    background: d.background || null, photo: null, music: null }] };
-      return keepFromAnotherTab(payload, at);
+      return keepFromAnotherTab(payload, at, d.text);
     }
   });
   else if (saved && !draftAsked) showToast('Draft restored', null);

@@ -36,7 +36,7 @@
  *   slot.adopt()          this tab just opened the drawing in the slot, so it
  *                         may write over that one without moving it
  *   slot.offer({ later(text, at) -> Promise<bool>, current() -> text,
- *                keep() -> Promise<bool>, restored, note(words) })
+ *                keep() -> Promise<bool>, fresh(), restored, note(words) })
  *                         after the editor has restored: offer what waits.
  *                         "Open it" keeps this tab's drawing in Drafts (keep();
  *                         if it can't, current() waits in the other's place),
@@ -221,6 +221,9 @@
             return;
           }
           if (kept) { try { ss().setItem(KEPT, '1'); } catch (_) {} }
+          /* Words in Text's box go with the drawing that waits (they are in
+             it: `aside`), so the box is the other's to fill after the reload. */
+          if (aside && opts.fresh) opts.fresh();
           frozen = true;
           hide();
           (opts.open || function () { global.location.reload(); })();

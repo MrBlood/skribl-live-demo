@@ -30,6 +30,14 @@ Skribl's real Pad and Flip, with a real pen.
      New or on a ready-made one; never for another drawing; once used, or started
      again with New, the next one starts blank.
   6. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
+  7. TWO TABS, EACH WITH ONLY WORDS IN TEXT'S BOX (Dec 23; left and said on
+     Dec 22, when "Keep for later" filed an empty draft and the words were
+     gone, and "Open it" kept one tab's words over the other's): on the Pad's
+     own page, on Flip's, and in Make's Draw over a page, both tabs' words are
+     kept and the other's are offered; Keep for later files nothing without
+     them and says they stay waiting, and they do; Open it brings the other's
+     words into the box while this tab's wait with their own drawing, and
+     Open it once more brings those back.
 
 SHEET_PART=<n>[,<m>] runs those sections only; a section makes what it needs.
 """
@@ -904,6 +912,112 @@ with sync_playwright() as p:
             check("...once used, the next one starts blank; and one drawing's is never another's", all(v["used"] == 0 and v["other"] == 0 for v in seen.values()), str({k: (v["used"], v["other"]) for k, v in seen.items()}))
         except Exception as exc:  # noqa: BLE001
             stopped(5, exc)
+
+    # ------------------------------------------------------------------ 7
+    if part(7, "two tabs, each with only words in Text’s box"):
+        ONE, OTHER = "the moon is up", "and the hill is quiet"
+        LINE = """() => { const b = document.querySelector('.othertab');
+          return b && !b.hidden && b.getClientRects().length ? b.querySelector('.othertab-words').textContent : ''; }"""
+        NOW = """() => { const t = ['toast', 'flipChip'].map(id => document.getElementById(id)).find(e => e && e.getClientRects().length);
+          return t ? t.textContent.trim() : ''; }"""
+        DRAFTS = "async () => (await SkriblSavedDrafts.list()).length"
+        TYPE = "(w) => { SkriblText.start(); const f = document.getElementById('txField'); f.value = w; f.dispatchEvent(new Event('input', { bubbles: true })); }"
+        WAITS = "Couldn’t keep it — it stays waiting"
+
+        def asked(fr, pg):
+            """Keep for later, then Open it twice: what each left in Text's box, said, and offered."""
+            got = {"first": [fr.evaluate("() => SkriblText.words()"), bool(fr.evaluate(LINE)), lines(fr)]}
+            n0 = fr.evaluate(DRAFTS)
+            fr.click(".othertab-later")
+            pg.wait_for_timeout(1300)
+            got["later"] = [fr.evaluate(NOW), bool(fr.evaluate(LINE)), fr.evaluate(DRAFTS) - n0]
+            return got
+
+        try:
+            seen = {}
+            for name, path, _ in EDITORS:
+                ctx, pa = own(b, path)
+                pb = ctx.new_page()
+                pb.set_default_timeout(8000)
+                go(pb, path, wait=900)
+                for pg, words in ((pa, ONE), (pb, OTHER)):
+                    pg.bring_to_front()
+                    pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+                    pg.evaluate(TYPE, words)
+                    pg.wait_for_timeout(1900)
+                pa.close()
+                pb.close()
+                pc = ctx.new_page()
+                pc.set_default_timeout(8000)
+                go(pc, path, wait=1600)
+                got = asked(pc.main_frame, pc)
+                for step in ("opened", "again"):
+                    with pc.expect_navigation(timeout=15000):
+                        pc.click(".othertab-open")
+                    pc.wait_for_timeout(1600)
+                    got[step] = [pc.evaluate("() => SkriblText.words()"), bool(pc.evaluate(LINE)), lines(pc.main_frame)]
+                seen[name] = got
+                close_ctx(ctx, pc)
+            check("the Pad’s own page and Flip’s, two tabs, each with only words in Text’s box, both gone: the last tab’s words are"
+                  " in the box and the other tab’s are offered, as a drawing from another tab is",
+                  all(v["first"] == [OTHER, True, 0] for v in seen.values()), str({k: v["first"] for k, v in seen.items()}))
+            check("...Keep for later files nothing without the words (Drafts holds a drawing, never Text’s box): it says they stay"
+                  " waiting, and the question is still there",
+                  all(v["later"] == [WAITS, True, 0] for v in seen.values()), str({k: v["later"] for k, v in seen.items()}))
+            check("...Open it brings the other tab’s words into the box, and this tab’s wait in their place; Open it once more"
+                  " brings those back: neither set is lost, however often it is asked",
+                  all(v["opened"] == [ONE, True, 0] and v["again"] == [OTHER, True, 0] for v in seen.values()),
+                  str({k: (v["opened"], v["again"]) for k, v in seen.items()}))
+        except Exception as exc:  # noqa: BLE001
+            stopped(7, exc)
+        try:
+            juno = someone(b, "juno", "Juno Vale")
+            seen = {}
+            for kind, needle in (("pad", "skribl-pad"), ("flip", "/flip")):
+                ctx, pa = browser_as(b, juno)
+                pb = ctx.new_page()
+                for pg, words in ((pa, ONE), (pb, OTHER)):
+                    go(pg, "/")
+                    make(pg, kind)
+                    ready(pg, needle)
+                for pg, words in ((pa, ONE), (pb, OTHER)):
+                    pg.bring_to_front()
+                    editor_frame(pg, needle).evaluate(TYPE, words)
+                    pg.wait_for_timeout(1900)
+                pa.close()
+                pb.close()
+                pc = ctx.new_page()
+                go(pc, "/")
+                make(pc, kind)
+                fr = ready(pc, needle)
+                pc.wait_for_timeout(900)
+                got = asked(fr, pc)
+                fr.click(".othertab-open")
+                pc.wait_for_timeout(2400)
+                got["opened"] = [fr.evaluate("() => SkriblText.words()"), lines(fr)]
+                pc.close()
+                pd = ctx.new_page()
+                go(pd, "/")
+                make(pd, kind)
+                fr = ready(pd, needle)
+                pd.wait_for_timeout(900)
+                got["after"] = [fr.evaluate("() => SkriblText.words()"), bool(fr.evaluate(LINE))]
+                fr.click(".othertab-open")
+                pd.wait_for_timeout(2400)
+                got["again"] = fr.evaluate("() => SkriblText.words()")
+                seen[kind] = got
+                close_ctx(ctx, pd)
+            check("Make’s Draw and Make’s Flip over a page, two tabs, each with only words in Text’s box, both gone: the first tab’s"
+                  " words are in the box (the door’s own) and the second’s are offered; Keep for later files nothing without them"
+                  " and says they stay waiting",
+                  all(v["first"] == [ONE, True, 0] and v["later"] == [WAITS, True, 0] for v in seen.values()),
+                  str({k: (v["first"], v["later"]) for k, v in seen.items()}))
+            check("...Open it brings the second tab’s words into the box; that page gone, the door opens on the first tab’s again"
+                  " and offers the second’s; opened once more, they are there: neither set is lost",
+                  all(v["opened"] == [OTHER, 0] and v["after"] == [ONE, True] and v["again"] == OTHER for v in seen.values()),
+                  str({k: (v["opened"], v["after"], v["again"]) for k, v in seen.items()}))
+        except Exception as exc:  # noqa: BLE001
+            stopped(7, exc)
 
     # ------------------------------------------------------------------ 6
     if part(6, "no page errors, no console errors, no CSP violations"):
