@@ -1090,7 +1090,15 @@ def _site_rows(bb, at_site, at_other):
           heads and not bad, ", ".join(bad))
 
     # THE MODE ON A TAB, where it stands on the paper, as the page lays it out
-    # (TABQ says what is read).
+    # (TABQ says what is read). ITS NUMBERS ARE IN ONE PLACE, TAB below: the
+    # tab's box, its word's size, and how far the word's foot stands over the
+    # tab's (a whole pixel), on a phone and on a desk. The rows read them from
+    # here and say them, so a pick of the owner's is one line to change.
+    TAB = {"phone": {"box": (70, 17), "word": 10.75, "stands": 4},
+           "desk": {"box": (78, 19), "word": 12, "stands": 5}}
+    tab_says = "; ".join(f"{t['box'][0]} by {t['box'][1]} on a {d}" for d, t in TAB.items())
+    word_says = (f"{TAB['phone']['word']:g}px on a phone and {TAB['desk']['word']:g} on a desk")
+    foot_says = f"their foot {TAB['phone']['stands']}px over the tab's on a phone, {TAB['desk']['stands']} on a desk"
     bad, said = [], []
     for dev, scheme, mode, pr in heads:
         for name in ("site", "other"):
@@ -1102,14 +1110,14 @@ def _site_rows(bb, at_site, at_other):
             fx, fy, fw, fh = m["frame"]
             whole = all(abs(v - round(v)) < 0.01 for v in (tx, ty, tw, th))
             straight = tx >= fx + m["radius"] - 0.01 and tx + tw <= fx + fw - m["radius"] + 0.01
-            size = (70, 17) if dev == "phone" else (78, 19)
+            size = TAB[dev]["box"]
             said.append(f"{dev} {scheme} {mode} {name}: {tw:g} by {th:g} at {tx:g}, {ty:g}; its foot {ty + th:g}, the frame's top {fy:g}")
             if not (m["shown"] and abs((ty + th) - round(fy)) < 0.01 and whole and straight and (round(tw), round(th)) == size
                     and not m["inFrame"] and not m["box"] and m["words"] == mode.upper()):
                 bad.append(said[-1] + f"; shown {m['shown']}, in the frame {m['inFrame']}, a box left {m['box']}, says {m['words']!r}")
     check("THE MODE ON A TAB, SITTING ON THE PAPER (the owner's pick, Dec 23: \"I picked b -on the paper\"): at both "
           "addresses PAD and FLIP stand on a tab whose foot is the frame's top edge, with no air under it, on whole pixels, "
-          "on the frame's straight edge clear of its corners; 70 by 17 on a phone and 78 by 19 on a desk; a sibling of the "
+          f"on the frame's straight edge clear of its corners; {tab_says}; a sibling of the "
           "frame, never in it; and no box is left beside the mark; phone and desk, light and dark",
           heads and not bad, "; ".join(bad[:3]) or "; ".join(said[:2]))
     bad, said = [], []
@@ -1145,10 +1153,10 @@ def _site_rows(bb, at_site, at_other):
             want_ink = (59, 66, 81) if scheme == "light" else (255, 255, 255)   # slate on Paper, white on Dark
             cy, ch = m["caps"][1], m["caps"][3]
             above, below = cy - m["tab"][1], m["tab"][1] + m["tab"][3] - cy - ch
-            stands = 4 if dev == "phone" else 5       # its baseline over the tab's foot: a whole pixel
+            stands = TAB[dev]["stands"]               # its baseline over the tab's foot: a whole pixel
             said.append(f"{dev} {scheme} {mode} {name}: {ratio:.2f}:1")
             if not (fill and fill == _rgb(m["ground"]) and ink == want_ink and ratio >= 4.5 and m["line"]
-                    and m["weight"] == "700" and abs(m["size"] - (10.75 if dev == "phone" else 12)) <= 0.01 and m["size"] > 10
+                    and m["weight"] == "700" and abs(m["size"] - TAB[dev]["word"]) <= 0.01 and m["size"] > 10
                     and m["trim"] == "trim-both" and m["edge"] == "cap alphabetic" and m["track"] > 0 and abs(m["back"]) < 0.01
                     and abs(below - stands) <= 0.05 and 0.6 * m["size"] <= ch <= 0.8 * m["size"]
                     and m["hidden"] == "true" and m["taps"] == "none" and not m["hit"]):
@@ -1156,9 +1164,9 @@ def _site_rows(bb, at_site, at_other):
                     {k: m[k] for k in ("fill", "ground", "ink", "line", "weight", "size", "trim", "edge", "track", "back",
                                        "hidden", "taps", "hit")}) + f" {ratio:.2f}:1, {above:.2f} above and {below:.2f} below")
     check("...in the paper's own colour as painted (Paper in light, Dark in dark), with the frame's own ring for its line, its "
-          "word slate on Paper and white on Dark, never under 4.5 to 1; 700, 10.75px on a phone and 12 on a desk (no words "
-          "at 10px or under, A11Y 20), the capitals trimmed to their own height and stood on a whole pixel (their foot 4px "
-          "over the tab's on a phone, 5 on a desk), the tracking's last space taken back; nothing said aloud (the lockup's name says the mode) and no tap taken "
+          f"word slate on Paper and white on Dark, never under 4.5 to 1; 700, {word_says} (no words "
+          f"at 10px or under, A11Y 20), the capitals trimmed to their own height and stood on a whole pixel ({foot_says}), "
+          "the tracking's last space taken back; nothing said aloud (the lockup's name says the mode) and no tap taken "
           "(what is under a finger there is not the tab); at both addresses",
           heads and not bad, "; ".join(bad[:2]) or "; ".join(sorted(set(x.split(": ")[1] for x in said))))
     bad, said = [], []
@@ -1176,11 +1184,12 @@ def _site_rows(bb, at_site, at_other):
             said.append(f"{scheme} {mode} {name}: its line {pt['top_line']} row, its fill {pt['fill_rows']} of {rows}, air {pt['air']}, "
                         f"the frame's line {pt['foot_line']}; the word {w['across']:+.2f} across, {w['above']:.2f} above, {w['below']:.2f} below")
             if not (pt["top_line"] == 1 and pt["fill_rows"] == rows - 1 and pt["air"] == 0 and pt["foot_line"] == 1
-                    and abs(w["across"]) <= 0.4 and abs(w["below"] - 4) <= 0.34 and 6.4 <= w["tall"] <= 8.6):
+                    and abs(w["across"]) <= 0.4 and abs(w["below"] - TAB["phone"]["stands"]) <= 0.34
+                    and 0.6 * TAB["phone"]["word"] <= w["tall"] <= 0.8 * TAB["phone"]["word"]):
                 bad.append(said[-1])
     check("...and as painted, on a phone (3x; both addresses, light and dark), down its flat top: one row of the screen's "
           "own pixels for its line, its fill every row after to its foot, no row of air, and the frame's own line one row "
-          "right under it, unbroken; its word in the middle across (0.4px), its foot 4px over the tab's (to one of the "
+          f"right under it, unbroken; its word in the middle across (0.4px), its foot {TAB['phone']['stands']}px over the tab's (to one of the "
           "screen's rows), where it is laid out, whatever the face (a browser paints a baseline on a whole pixel: laid on "
           "one, it is painted there)",
           said and not bad, "; ".join(bad[:3]) or "; ".join(said[:2]))
