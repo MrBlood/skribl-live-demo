@@ -58,9 +58,9 @@ in Make and kept over a reload; posted, and not in Make again on Back; a line
 drawn in the Pad over the page, posted, and its player showing ink; a friend's
 draw-back, and the first artist finding it; the Studio, the full-screen feed,
 Settings, the Gallery, Activity, a profile's tabs; the pull to refresh's own
-code, with a finger played by events of a finger's shape; and whether the
-engine says when it first painted, for the stopwatch
-(`harness/webkit_smoke.py`). So a script error, a missing feature or a
+code, with a finger played by events of a finger's shape; and the phone's
+own stopwatch, which that engine counts (WebKit 26.6 says when it first
+painted: 84 ms on its first run) (`harness/webkit_smoke.py`). So a script error, a missing feature or a
 refused request in that engine is found there, not on your phone. IT CANNOT
 TELL US: a finger on glass (how a line follows it, a palm, a pinch); the Home
 Screen app itself (its frame, the clock's strip, Liquid Glass at the top,

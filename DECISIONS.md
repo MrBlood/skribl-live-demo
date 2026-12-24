@@ -75173,3 +75173,64 @@ no log was kept. None of its thirteen suites is the tongue's (verify_social runs
 
 NOT SEEN ON AN IPHONE, and a full phone was played, not had: its note made to refuse every write and its
 store's writes thrown out as they are committed; and one with no store at all.
+
+## After v331 -- The iPhone engine walks Blooby's own pages, and the ten-minute device check (the three days' brief, day two, 5; Dec 23 night into Dec 24)
+
+THE OWNER'S BRIEF (docs/THREE-DAYS.md, day two, 5): "Sure on an iPhone. Main's iPhone-engine check walks the Pad,
+Flip and Skribl's old pages. It has never opened Home, a post, the Studio or BloobToob. Grow it to walk this
+story. Then cut my device check to ten minutes of taps that only a hand and an ear can do, and say plainly what
+that engine cannot tell us."
+
+THE WALK (harness/webkit_smoke.py, fourteen rows more, thirty-four in all; it runs on GitHub after every merge,
+in WebKit on an iPhone 15's screen, and here on Chromium as its rehearsal):
+- A SERVER OF ITS OWN (a database through harness/owndb.py, as the site's suites start theirs) and TWO MEMBERS
+  MADE WITHOUT A PASSKEY: that engine has no authenticator to play one, so each is a row and a sign-in cookie
+  signed with that server's own key. Joining and signing in are not asked there; Chromium's suites and the
+  owner's phone ask those.
+- THE STORY, the brief's own. A line of a poem typed in Make, the page lost and come back: the words are still
+  theirs. Posted, the post's page says it; and Back on the page it was posted from, Make is empty (#1507's
+  mend, on that engine). A line drawn in the Pad over the page, added to the post and posted, its player
+  showing ink. A friend draws back on it, theirs under the pen; and the first artist, back on their own post,
+  finds the friend's draw-back under the drawing, by name, and on Home the answers line.
+- THE ROOMS: the Studio, the full-screen feed, Settings, the Gallery, Activity; a profile's chosen tab wearing
+  the tongue, and a tab tapped.
+- THE APP'S PULL, the page told it is the Home Screen app: a finger drawn down opens the gap; pushed back up, it
+  shuts; pulled far and let go, the site is asked and the page reloads. THE FINGER IS PLAYED BY PLAIN EVENTS WITH
+  A FINGER'S FIELDS: that engine takes no touch from outside and will not make a Touch of its own.
+- THE PHONE'S OWN STOPWATCH: a tap that opens the Gallery is counted by it, once.
+- AND EVERY PAGE OF IT: nothing thrown, no error logged, no request to Skribl or to Blooby failing.
+
+WHAT THE REAL ENGINE SAID (GitHub's whole battery, started by hand on the branch; free):
+- THE FIRST RUN, 51528182261, at 11:37 PM: 31 OF 32. The story passed whole on its first try on WebKit: the
+  poem, the hill (2,352 samples of ink in the player), the moon. One step threw, and it was the walk's own:
+  "Illegal constructor", making a Touch. Mended (plain events), 34/34 here.
+- THE SECOND, 51535593338, at 12:25 AM: "webkit 26.6, as iPhone 15: 393x659 at 3x", 34 OF 34. THE STOPWATCH
+  COUNTS THERE: "painted at 84 ms by its own word; sent {page: explore, lead: 5, first: 18, shown: 84}". So
+  WebKit says when it first painted, and the owner's phone should count; its own numbers are still its to say.
+- IN THE FIRST RUN, ONE SHARD RED, AND NOT OF THIS: postgresql 1/10, verify_identity 142/143, "Flip, an open
+  that made you wait: the pen gives one tiny hop as it is ready" read 2.7px up where this box reads 4.59: a hop
+  read on a busy runner. Alone here on the same tree: 143/143.
+
+SHOWN RED (harness/tools/breaks.py with the walk as its suite, on Chromium; the unbroken tree 34/34): the keeper
+giving nothing back (the poem's row, and the section stopped as a row of its own); Make's box not emptied (the
+Back row); no tongue under the tab; the pull asking nobody; no stopwatch on the page. Each red on its row.
+
+AND ONE OF THOSE BROKEN TREES FOUND A FAULT IN THE PULL ITSELF. With the poem's section stopped, Home was empty,
+and the pull's row went red beside it: on a short page a finger on the bare ground under the last thing is on
+the page's body, which was in nothing the pull's mark named, so a pull begun there did nothing. True on the
+practice site of Search, Letters, an empty Studio, a short Gallery, a profile's Bookmarks. MENDED IN ITS OWN
+PULL REQUEST, the next one.
+
+THE TEN-MINUTE DEVICE CHECK (docs/DEVICE-CHECKLIST.md, its first section now, "Ten minutes, first"): twelve
+taps in the Home Screen app that only a hand and an ear can do, following the same story: it opens; the pull; a
+line of a poem kept when the app is swiped away; typing without the page zooming; a hill by finger and a pinch;
+Done, Add, Post; a moon; the phone turned; by ear, and the ringer switch; a video out to Photos; the
+stopwatch's line read out; and the look. Under it, said plainly, what the engine on GitHub has told us and what
+it cannot: a finger on glass, the Home Screen app itself, how the pull feels, the keyboard, anything heard, Save
+to Photos, a passkey, the phone turned, the phone's own letters, and what a phone does to an app it has put
+away. The long list is whole below it, for when one of the twelve goes wrong.
+
+CHECKS HERE: the walk on Chromium 34/34; verify_docs and the gate's own list green. Nothing of the app changes
+in this one.
+
+MAIN after #1507, 51535281645: not back as this is written.
