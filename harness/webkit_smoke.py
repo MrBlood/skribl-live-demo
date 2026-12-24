@@ -45,9 +45,9 @@ harness/owndb.py, as the site's suites start theirs), with two members MADE
 WITHOUT A PASSKEY: this engine has no authenticator to play one here, so each
 is a row and a sign-in cookie signed with that server's own key. So joining
 and signing in are not asked here: Chromium's suites and the owner's phone
-ask those. A FINGER IS PLAYED BY THE PAGE'S OWN TOUCH EVENTS for the pull
-(this engine takes none from outside), which asks what the page does with a
-finger, not what an iPhone does with one.
+ask those. A FINGER IS PLAYED BY EVENTS OF A FINGER'S SHAPE, MADE IN THE PAGE,
+for the pull (this engine takes no touch from outside), which asks what the
+page does with a finger, not what an iPhone does with one.
 
 NOT A verify_ SUITE, on purpose, as firefox_smoke.py is not: a bare run or a
 seal here could only skip it, and a skip proves nothing. CI's webkit job
@@ -195,13 +195,17 @@ def blooby_server():
     return base, who["cookie"], who["people"]
 
 
-#: One finger, played by the page's own touch events (this engine takes none from outside): down at (x, y0),
-#: drawn to y1 in steps, each on a frame of its own, and lifted or held.
+#: One finger, played by events of a finger's shape made in the page: down at (x, y0), drawn to y1 in steps, each on
+#: a frame of its own, and lifted or held. PLAIN EVENTS, WITH A FINGER'S FIELDS PUT ON THEM: this engine takes no
+#: touch from outside, and will not make a Touch of its own either ("Illegal constructor", its first run on CI).
+#: What listens for a finger is asked by the event's name and reads its touches, which these have.
 FINGER = """([x, y0, y1, lift]) => new Promise(done => {
   const el = document.elementFromPoint(x, y0);
-  const at = (y) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y, pageX: x, pageY: y, screenX: x, screenY: y });
-  const send = (type, y, on) => el.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, composed: true,
-    touches: on ? [at(y)] : [], targetTouches: on ? [at(y)] : [], changedTouches: [at(y)] }));
+  const send = (type, y, on) => { const ev = new Event(type, { bubbles: true, cancelable: true, composed: true });
+    const t = { identifier: 1, target: el, clientX: x, clientY: y, pageX: x, pageY: y, screenX: x, screenY: y };
+    for (const [k, v] of [['touches', on ? [t] : []], ['targetTouches', on ? [t] : []], ['changedTouches', [t]]])
+      Object.defineProperty(ev, k, { value: v });
+    el.dispatchEvent(ev); };
   send('touchstart', y0, true);
   const n = Math.max(1, Math.round(Math.abs(y1 - y0) / 10));
   let i = 0;
@@ -569,8 +573,8 @@ with sync_playwright() as p:
         mira.close()
 
     def blooby_app():
-        # THE PULL TO REFRESH, as the Home Screen app has it: the page told it is the app, a finger played by the
-        # page's own touch events. Pulled part-way and held: the gap. Pulled far and let go: the site is asked,
+        # THE PULL TO REFRESH, as the Home Screen app has it: the page told it is the app, a finger played by events of
+        # a finger's shape (FINGER, above). Pulled part-way and held: the gap. Pulled far and let go: the site is asked,
         # and the page reloads.
         mira = member("mira", app=True)
         pg = opened(mira, "/", settle=600)
@@ -578,30 +582,26 @@ with sync_playwright() as p:
         pg.wait_for_timeout(400)
         asked = []
         pg.on("request", lambda r: asked.append(r.method) if urlparse(r.url).path == "/healthz" else None)
-        touch = pg.evaluate("() => typeof Touch === 'function' && typeof TouchEvent === 'function'")
-        if not touch:
-            check("the pull to refresh: this engine makes a finger's events for the page", False, "no Touch or TouchEvent here")
-        else:
-            pg.evaluate(FINGER, [200, 300, 380, False])
-            part = pg.evaluate("""() => { const m = document.querySelector('[data-pull]'); return { hidden: m.hidden,
-                h: Math.round(m.getBoundingClientRect().height), cls: m.className, app: document.documentElement.classList.contains('is-app') }; }""")
-            pg.evaluate(FINGER, [200, 380, 300, True])
-            pg.wait_for_timeout(700)
-            shut = pg.evaluate("() => document.querySelector('[data-pull]').hidden")
-            check("the pull to refresh, in the app: a finger drawn down the page opens the gap under the top bar; pushed back up"
-                  " and let go, it shuts and nothing reloads",
-                  part["app"] and not part["hidden"] and 30 <= part["h"] <= 40 and "is-pulling" in part["cls"] and shut and not asked,
-                  f"part-way {part}; shut after {shut}; asked {asked}")
-            pg.evaluate("() => { window.__here = 1; }")
-            try:
-                with pg.expect_navigation(wait_until="load", timeout=20000):
-                    pg.evaluate(FINGER, [200, 300, 520, True])
-                went = True
-            except Exception:  # noqa: BLE001
-                went = False
-            pg.wait_for_timeout(600)
-            check("...and pulled far enough and let go, the site is asked whether it is there, and the page reloads",
-                  went and asked == ["HEAD"] and pg.evaluate("() => window.__here || null") is None, f"reloaded {went}; asked {asked}")
+        pg.evaluate(FINGER, [200, 300, 380, False])
+        part = pg.evaluate("""() => { const m = document.querySelector('[data-pull]'); return { hidden: m.hidden,
+            h: Math.round(m.getBoundingClientRect().height), cls: m.className, app: document.documentElement.classList.contains('is-app') }; }""")
+        pg.evaluate(FINGER, [200, 380, 300, True])
+        pg.wait_for_timeout(700)
+        shut = pg.evaluate("() => document.querySelector('[data-pull]').hidden")
+        check("the pull to refresh, in the app: a finger drawn down the page opens the gap under the top bar; pushed back up"
+              " and let go, it shuts and nothing reloads",
+              part["app"] and not part["hidden"] and 30 <= part["h"] <= 40 and "is-pulling" in part["cls"] and shut and not asked,
+              f"part-way {part}; shut after {shut}; asked {asked}")
+        pg.evaluate("() => { window.__here = 1; }")
+        try:
+            with pg.expect_navigation(wait_until="load", timeout=20000):
+                pg.evaluate(FINGER, [200, 300, 520, True])
+            went = True
+        except Exception:  # noqa: BLE001
+            went = False
+        pg.wait_for_timeout(600)
+        check("...and pulled far enough and let go, the site is asked whether it is there, and the page reloads",
+              went and asked == ["HEAD"] and pg.evaluate("() => window.__here || null") is None, f"reloaded {went}; asked {asked}")
         done(pg)
         mira.close()
 
