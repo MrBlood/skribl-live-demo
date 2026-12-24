@@ -125,6 +125,7 @@
   function why(j) {
     if (!j) return 'failed';
     if (j.status === 429) return 'limited';
+    if (j.error === 'prove') return 'prove';   // (IT IS YOU, below: asked for and not shown)
     if (j.status === 403) return 'stale';
     if (j.status === 503) return 'resting';
     return j.error || 'failed';
@@ -168,6 +169,36 @@
     return null;
   }
 
+  /* IT IS YOU, ASKED ONCE MORE (the security pass of Dec 24, S1; the owner's
+     yes; social/passkeys.py proved): before a passkey is added or removed, the
+     account deleted, or an admin makes somebody a sign-in link, this browser
+     shows one of the person's own passkeys, unless it did a moment ago (its
+     sign-in counts for five minutes). The two addresses ride on the page's
+     words (_passkey_words.html), for somebody signed in. prove() answers
+     once it is shown, and fails as any ceremony does, in the same words.
+
+     A FORM THAT NEEDS IT says data-prove: its press shows the passkey first,
+     then the form goes as it always did; the server refuses one that comes
+     without, whatever the page did. ADDING A PASSKEY is two prompts where
+     the first is needed (yours, then the new one's): a browser that will
+     not put up the second from the one tap says the plain "No passkey was
+     picked", and the next tap goes straight to the new one. */
+  var proving = doc.querySelector('[data-prove-options]');
+  function prove() {
+    if (!proving) return Promise.resolve(true);
+    return post(proving.getAttribute('data-prove-options'), {}).then(function (j) {
+      if (j.proved) return true;
+      if (!j.options) throw j;
+      return navigator.credentials.get({ publicKey: request(j.options) }).then(function (c) {
+        if (!c) throw { error: 'cancelled' };
+        return post(proving.getAttribute('data-prove-verify'), { credential: signed(c) });
+      }, function () { throw { error: 'cancelled' }; }).then(function (v) {
+        if (!v.ok) throw v;
+        return true;
+      });
+    });
+  }
+
   function ceremony(el) {
     var kind = el.getAttribute('data-passkey');
     var form = el.tagName === 'FORM' ? el : null;
@@ -189,7 +220,9 @@
     if (linkCode) body.code = linkCode;
     busy(btn, true);
     show(box, say('working'));
-    post(el.getAttribute('data-options'), body).then(function (j) {
+    (kind === 'add' ? prove() : Promise.resolve(true)).then(function () {
+      return post(el.getAttribute('data-options'), body);
+    }).then(function (j) {
       if (!j.options) throw j;
       var asked = getting ? navigator.credentials.get({ publicKey: request(j.options) })
                           : navigator.credentials.create({ publicKey: creation(j.options) });
@@ -276,6 +309,28 @@
   }
 
   var ready = !!(window.PublicKeyCredential && navigator.credentials && window.fetch);
+  // A form that needs the passkey shown first (data-prove): once, then it goes as it always did.
+  Array.prototype.forEach.call(doc.querySelectorAll('form[data-prove]'), function (form) {
+    form.addEventListener('submit', function (e) {
+      if (form._proved || !ready || !proving) return;   // (a browser that cannot: the server says the same words)
+      e.preventDefault();
+      if (form.checkValidity && !form.checkValidity()) { if (form.reportValidity) form.reportValidity(); return; }
+      var btn = e.submitter || form.querySelector('button[type="submit"]');
+      var box = form.querySelector('[data-say]');
+      busy(btn, true);
+      show(box, say('working'));
+      prove().then(function () {
+        form._proved = true;
+        show(box, '');
+        busy(btn, false);
+        // Its own press again where the browser has one (a button's name and value go with it), else the form as it is.
+        if (form.requestSubmit) form.requestSubmit(btn && btn.form === form ? btn : undefined); else form.submit();
+      }, function (j) {
+        busy(btn, false);
+        show(box, say(why(j)));
+      });
+    });
+  });
   Array.prototype.forEach.call(doc.querySelectorAll('[data-passkey]'), function (el) {
     if (!ready) {
       var box = (el.tagName === 'FORM' ? el : el.parentNode).querySelector('[data-say]');

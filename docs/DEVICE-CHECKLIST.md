@@ -600,6 +600,23 @@ on an iPhone here.
 - [ ] IF IT EVER LOCKS UP AGAIN: try the pull before closing the app. Does it
       bring the page back? That is what it is for.
 
+## It is you, asked once more (Dec 24)
+
+In Settings, more than five minutes after signing in (any day after the day
+you signed in will do).
+
+- [ ] Add a passkey → your phone asks for Face ID first ("sign in"), and
+      then offers to make the new passkey. If the second prompt never
+      comes and the line under the button says "No passkey was picked",
+      tap Add a passkey once more: does it go straight to the new one?
+- [ ] With two passkeys: Remove on one → Face ID first, then "That passkey
+      is removed."
+- [ ] The same Remove, and put the Face ID prompt away (Cancel) → a line
+      under the button, "No passkey was picked. Try again when you’re
+      ready.", and the passkey still there.
+- [ ] On Invites, Help someone back in → Face ID first, then the link.
+- [ ] The same three on Windows (Windows Hello).
+
 ## No signal, in the Home Screen app (Dec 24)
 
 Open Blooby from its Home Screen icon, signed in, and look at Home once with
