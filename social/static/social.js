@@ -79,17 +79,17 @@
   };
   /* THE PULL TO REFRESH (Skribl's lib/pullrefresh.js; social.css, THE PULL TO
      REFRESH), the app's alone: asked for here, at the address the page's
-     mark carries (base.html), so a browser's tab never fetches it. WITH NO
-     SIGNAL NOTHING RELOADS: a page that cannot come back is not left for.
-     The pull asks first (skribl:pull); told no, it glides shut, and the toast
-     says so in the site's own words, which the mark carries. */
+     mark carries (base.html), so a browser's tab never fetches it. A PAGE
+     THAT CANNOT COME BACK IS NOT LEFT FOR: the app has no reload button, and
+     a reload that fails leaves the phone's own error page. The pull asks the
+     site first (the mark's data-pull-ask, the health check); with no signal,
+     no answer in five seconds or a no, it glides shut and says skribl:pull-no,
+     and the toast says so in the site's own words, which the mark carries. */
   (function pull() {
     if (!inFrame) return;
     var at = doc.querySelector('[data-pull][data-pull-src]');
     if (!at) return;
-    at.addEventListener('skribl:pull', function (e) {
-      if (window.navigator.onLine !== false) return;
-      e.preventDefault();
+    at.addEventListener('skribl:pull-no', function () {
       var said = at.getAttribute('data-pull-nosignal');
       if (said && window.SocialToast) window.SocialToast.rise(said, { plain: true });
     });

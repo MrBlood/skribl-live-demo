@@ -487,6 +487,9 @@ on an iPhone here.
       iPhone is stretching the page as well: tell Cal.
 - [ ] Pull a little and let go, or pull and push back up → it glides shut and
       nothing reloads.
+- [ ] In Airplane Mode, pull far and let go → it glides shut, nothing
+      reloads, and a line says "That didn't reach us. Check your connection
+      and try again." You are still on the page you were on.
 - [ ] Scroll to the bottom of Home and pull up past the end → does it still
       give a little, as it did? (It should: only the top changed.)
 - [ ] Scroll down a little, then pull down → the page scrolls back up, as
