@@ -1443,15 +1443,26 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
     keep: () => window.SkriblOtherTab.keepShown(),
     fresh: () => window.SkriblOtherTab.wordsAway(),
     later: (text, at) => {
-      let d;
-      try { d = unpackDraft(JSON.parse(text)); } catch (e) { console.error('[skribl] a waiting drawing could not be read:', e); return false; }
-      // Its canvas goes with it, as a post's does: without it the draft opened
-      // on whatever shape the opening window chose.
-      const payload = { version: 2, schemaVersion: 2, playbackMode: 'replay', fps: null, canvasSize: d.canvasSize || null,
-        ...(d.wrap ? { wrap: d.wrap } : {}),
-        frames: [{ strokes: d.strokes || [], strokeGroups: d.strokeGroups || [], baseSnapshot: d.baseSnapshot || null,
-                   background: d.background || null, photo: null, music: null }] };
-      return window.SkriblOtherTab.keepLater('pad', payload, at, d.text, (w) => showToast(w, null));
+      /* THE WHOLE DRAWING, OR IT STAYS WAITING (the developer audit of Dec
+         24, its sixth). This built a thin draft of its own: the lines, the
+         ground and the wrap, and nothing of the name, the speed, the pauses,
+         the loop, the sittings or the recolours; a photo and a song were
+         dropped outright, and the waiting copy, the only whole one, was then
+         removed. It is made as a drawing kept over a host's page is made
+         (keptAsSkribl, above), which carries all of those.
+         A PHOTO OR A SONG is another matter: their bytes are the store's one
+         copy for every tab (pad:photo, pad:music), and nothing yet says
+         whose they are (its fifth: to be given each drawing its own). So a
+         waiting drawing that names one is not filed without it: it stays
+         waiting, whole, in the words there already are for that, and Open it
+         brings it back as a reload would. */
+      let k;
+      try { k = keptAsSkribl(text, {}); } catch (e) { console.error('[skribl] a waiting drawing could not be read:', e); return false; }
+      if ((k.d.photoMeta && k.d.photoMeta.name) || (k.d.musicMeta && k.d.musicMeta.name) || (k.d.wrap && k.d.wrap.paper && k.d.wrap.paper.left)) {
+        showToast('Couldn\u2019t keep it \u2014 it stays waiting', null);
+        return false;
+      }
+      return window.SkriblOtherTab.keepLater('pad', k.payload, at, k.d.text, (w) => showToast(w, null));
     }
   });
   else if (saved && !draftAsked && !onlyUndone) showToast('Draft restored', null);

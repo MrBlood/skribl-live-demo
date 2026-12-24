@@ -529,6 +529,83 @@ with sync_playwright() as sp:
                       "opened from Drafts": back7}))
     ctx.close()
 
+    # THE AUDIT'S SIXTH: "Keep for later" files the whole drawing, or it stays waiting. It built a thin draft of its
+    # own (the lines and the ground) and then removed the waiting copy, the only whole one: the name, the speed, the
+    # pauses and the loop went, and a photo outright.
+    print("\nPAD — Keep for later files the whole drawing, or it stays waiting")
+    BAR6 = "() => { const b = document.querySelector('.othertab:not(.sdrafts-ask)'); return !!b && !b.hidden; }"
+    TOAST6 = "() => { const t = document.getElementById('toast'); return t && !t.hidden ? t.textContent.trim() : ''; }"
+    FILED6 = """() => window.SkriblSavedDrafts.list().then(async (l) => { const out = [];
+      for (const d of l) { const r = await window.SkriblDraftStore.get('saved:' + d.id), p = (r && r.payload) || {}, f = (p.frames || [{}])[0];
+        out.push({ name: p.title || null, speed: p.playSpeed, pauses: p.pauseMode, loop: p.playLoop === true,
+                   lines: (f.strokes || []).length, photo: !!(f.photo && f.photo.data) }); }
+      return out; }, () => null)"""
+
+    def waiting6(make):
+        """Two tabs: `make` draws in the first, a plain line in the second; both closed; a third opens, asked."""
+        ctx6 = b.new_context(**DESK)
+
+        def tab6():
+            pg = ctx6.new_page()
+            pg.goto(BASE + "/skribl-pad", wait_until="load")
+            pg.wait_for_function("() => typeof strokeGroups !== 'undefined' && !!window.SkriblDraftStore && !!window.SkriblSavedDrafts", timeout=15000)
+            pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
+            return pg
+        first = tab6()
+        first.evaluate("() => localStorage.clear()")
+        first.reload(wait_until="load")
+        first.wait_for_function("() => typeof strokeGroups !== 'undefined' && !!window.SkriblDraftStore", timeout=15000)
+        second = tab6()
+        make(first)
+        first.wait_for_function("() => !!localStorage.getItem('skribl_autosave_v1')", timeout=10000)
+        first.wait_for_timeout(1500)
+        stroke(second, [(120, 320), (420, 340)], steps=12)
+        second.wait_for_timeout(2200)
+        first.close()
+        second.close()
+        third = tab6()
+        try:
+            third.wait_for_function(BAR6, timeout=6000)
+        except Exception:  # noqa: BLE001 -- read by the row
+            pass
+        return ctx6, third
+
+    def whole6(pg):
+        pg.evaluate("""() => { const n = document.getElementById('skriblName'); n.value = 'Lighthouse';
+            n.dispatchEvent(new Event('input')); setPauseMode('keep'); authorSpeed = 2; authorLoop = true; }""")
+        stroke(pg, [(100, 200), (400, 220)], steps=12)
+
+    ctx6, third = waiting6(whole6)
+    asked6 = third.evaluate(BAR6)
+    if asked6:
+        third.click(".othertab-later")
+        third.wait_for_function("() => { const b = document.querySelector('.othertab:not(.sdrafts-ask)'); return !b || b.hidden; }", timeout=8000)
+        third.wait_for_timeout(400)
+    said6 = third.evaluate(TOAST6)
+    filed6 = third.evaluate(FILED6)
+    check("a waiting drawing kept for later is filed whole: its name, the viewers' 2x, Keep pauses, On a loop and its line"
+          " (the draft held the line and the ground alone), and the Pad says where it went",
+          asked6 and filed6 == [{"name": "Lighthouse", "speed": 2, "pauses": "keep", "loop": True, "lines": 13, "photo": False}]
+          and "Kept in Drafts" in said6, json.dumps({"asked": asked6, "said": said6, "filed": filed6}))
+    ctx6.close()
+
+    def photo6(pg):
+        add_photo(pg)
+        stroke(pg, [(100, 200), (400, 220)], steps=12)
+
+    ctx6, third = waiting6(photo6)
+    asked6 = third.evaluate(BAR6)
+    if asked6:
+        third.click(".othertab-later")
+        third.wait_for_timeout(900)
+    stays = {"asked": asked6, "said": third.evaluate(TOAST6), "still asked": third.evaluate(BAR6), "filed": third.evaluate(FILED6),
+             "waiting": third.evaluate("() => Object.keys(localStorage).filter(k => k.startsWith('skribl_autosave_v1:waiting:')).length")}
+    check("...and one that names a photo is not filed without it (its bytes are the store's one copy for every tab, and"
+          " nothing yet says whose): it stays waiting, whole, the Pad says so, and nothing is filed",
+          asked6 and stays["said"] == "Couldn\u2019t keep it \u2014 it stays waiting" and stays["still asked"] and stays["filed"] == []
+          and stays["waiting"] == 1, json.dumps(stays))
+    ctx6.close()
+
     # THE AUDIT'S THIRD: a photo switched off is still the drawing's. Added, switched off, a reload, and the panel
     # said "Add a photo": whether there is one and whether it shows were one question, asked of the picture's display.
     # editor_draft.js photoAttached. And off stays out of what others see: a post is built from what shows.
