@@ -520,19 +520,24 @@ with sync_playwright() as sp:
           and after == {"title": "", "caption": "", "kept": None},
           _json.dumps({"typed": typed, "after a file refused": kept_on, "after a file opened": after}))
 
-    # A FLIP'S FILE THAT STILL WILL NOT GO IN (made to: taking its first page in throws, once): the pages that were
-    # there are laid back, and the kept copy is theirs.
+    # A FLIP'S FILE THAT STILL WILL NOT GO IN, made to stop LATE: its pages are in by then, and what follows them (its
+    # wrapping paper laid back) throws, once. The pages that were there are laid back, by their name, and the kept
+    # copy is theirs. (Stopped early, at its first page, nothing has been replaced yet and there is nothing to lay
+    # back: the first version of this row stopped it there, and its break stayed green.)
     open_file(pg, as_file("a-flip.skribl", two))
     pg.evaluate("() => window.SkriblName && window.SkriblName.set('Two pages')")
     pg.wait_for_timeout(1200)
     was2 = pg.evaluate(STATE)
-    pg.evaluate("""() => { const real = healFrame; window.__stopped = 0;
-      healFrame = function (f) { if (!window.__stopped) { window.__stopped = 1; throw new Error('a page that will not go in'); } return real.apply(this, arguments); }; }""")
+    hooked = pg.evaluate("""() => { const W = window.SkriblWrapPaper; if (!W || !W.restore) return false;
+      const real = W.restore; window.__stopped = 0;
+      W.restore = function () { if (!window.__stopped) { window.__stopped = 1; throw new Error('a file that stops going in'); } return real.apply(this, arguments); };
+      return true; }""")
     got = open_file(pg, as_file("stops-midway.skribl", mine), wait=1500)
     stopped = pg.evaluate("() => window.__stopped")
-    check("a file that stops going in lays the pages that were there back: on the strip, \"Could not read file\" said, and"
-          " their kept copy is theirs",
-          stopped == 1 and got["pages"] == was2["pages"] and got["said"] == "Could not read file" and got["kept"] == was2["pages"],
+    check("a file that stops going in, its pages already in, lays the pages that were there back: on the strip, by their"
+          " name, \"Could not read file\" said, and their kept copy is theirs",
+          hooked and stopped == 1 and len(mine["frames"]) != len(was2["pages"]) and got["pages"] == was2["pages"]
+          and got["name"] == "Two pages" and got["said"] == "Could not read file" and got["kept"] == was2["pages"],
           _json.dumps({"before": was2, "after": got}))
     check("no page errors through the files", not errs, "; ".join(errs[:2]))
     ctx.close()

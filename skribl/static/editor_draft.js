@@ -97,14 +97,17 @@ function slotRemove() {
 // private mode made that answer wrong in exactly the case that mattered.
 let draftRev = 0;
 let durableRev = 0;
-// A WRITE THAT WAS REFUSED, AND NONE THAT TOOK SINCE (the developer audit of
-// Dec 24, its fourteenth: a file opened with the storage full; the pill said
-// so, and Menu > Flip left without a word, the opened drawing kept nowhere).
-// The two numbers above say "nothing changed since the last write that
-// took"; a drawing just opened from a file had changed nothing, so they were
-// equal with nothing of it written. This says the other half: the last write
-// was refused. Set where a write fails, cleared only where one takes.
-let saveRefused = false;
+// A DRAWING THAT OPENS IS A CHANGE TOO (the developer audit of Dec 24, its
+// fourteenth: a file opened with the storage full; the pill said so, and Menu
+// > Flip left without a word, the opened drawing kept nowhere). The two
+// numbers above say "nothing changed since the last write that took", and a
+// drawing just opened had changed nothing: they were equal with nothing of it
+// written. It counts as a change where it opens (the loadSkribl hook, below),
+// so the numbers are apart until its own write takes, and stay apart if that
+// write is refused. (A flag for "the last write was refused" was written
+// beside it, and came out: with the count, no row could find a case it
+// changed, and a second write of a copy already kept, refused, would have
+// called kept work unkept.)
 // Per-slot media durability: 'none' (nothing attached), 'saving' (IndexedDB
 // write in flight), 'durable' (bytes confirmed stored), 'failed' (store
 // rejected — private mode, quota, no IndexedDB). 'failed' keeps the amber
@@ -266,7 +269,7 @@ if (typeof loadSkribl === 'function') {
     if (skriblLoadSeq !== before) {
       // WHAT IS ON THE CANVAS IS NOT WHAT IS KEPT, until its write (a moment
       // on) takes: counted as a change, so leaving before then writes it
-      // first, and a write that is refused is known for one (saveRefused).
+      // first, and a write that is refused leaves it known for unkept.
       // Only where a copy is kept at all: a post's Pad, Your hand and a
       // posted drawing opened again keep none, and there a drawing handed in
       // and not touched is not work at risk (the way to Flip asks only of
@@ -364,7 +367,7 @@ function mediaDurabilityOk() {
   return mediaDraft.photo !== 'failed' && mediaDraft.music !== 'failed' &&
          mediaDraft.photo !== 'saving' && mediaDraft.music !== 'saving';
 }
-function draftIsDurable() { return durableRev === draftRev && !saveRefused && mediaDurabilityOk(); }
+function draftIsDurable() { return durableRev === draftRev && mediaDurabilityOk(); }
 let autosaveTimer = null;
 
 function padSheet() { return window.SkriblPostSheet && window.SkriblPostSheet.current; }
@@ -673,7 +676,7 @@ function writeAutosave() {
           return;
         }
       }
-      slotRemove(); durableRev = draftRev; saveRefused = false;
+      slotRemove(); durableRev = draftRev;
     } catch (e) {}
     return;
   }
@@ -703,7 +706,6 @@ function writeAutosave() {
       slotWrite(payload);   // still throws if it is not enough
     }
     durableRev = rev;
-    saveRefused = false;
     sessionOwnedDraft = true;   // real work written: later empty = deliberate clear
     storeWrapBytes();
     // A slot whose bytes failed to store gets another write with every save
@@ -726,10 +728,8 @@ function writeAutosave() {
                        ? 'saved-no-media' : 'saved');
   } catch (e) {
     // Quota or private-mode failure — the pill says so, persistently, and
-    // draftIsDurable() is false until a write takes (saveRefused), which is
-    // what arms the leave guard: for a drawing just opened too, which has
-    // changed nothing since.
-    saveRefused = true;
+    // draftIsDurable() stays false, which is what arms the leave guard (for a
+    // drawing just opened too: it counted as a change where it opened).
     //
     // TELL THE CONSOLE WHAT ACTUALLY HAPPENED. This catch covers the whole
     // expression, serializeAutosave() included, so a TypeError in there looked
@@ -797,7 +797,7 @@ function clearAutosave() {
   clearTimeout(autosaveTimer);
   if (window.SkriblKeep) { window.SkriblKeep.changed(); window.SkriblKeep.save(); }
   if (PAD_DRAFT_OFF) durableRev = draftRev;
-  else try { slotRemove(); durableRev = draftRev; saveRefused = false; } catch (e) {}
+  else try { slotRemove(); durableRev = draftRev; } catch (e) {}
   // The draft is being deliberately discarded (posted, or cleared) — the
   // media bytes belong to it and go with it. UNLESS THE MEDIA IS STILL ON THE
   // PAGE (after v326, the Pad review): a post keeps the photo and the track

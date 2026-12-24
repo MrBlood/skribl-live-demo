@@ -446,7 +446,9 @@ with sync_playwright() as sp:
         pg.wait_for_timeout(900)
         after = pg.evaluate(REDO)
         for _ in range(undos):
-            pg.click("#redoBtn")
+            # Pressed only while it is lit: a Redo left dark is the row's red, not half a minute's wait and a stop.
+            if not pg.evaluate("() => document.getElementById('redoBtn').disabled"):
+                pg.click("#redoBtn")
             pg.wait_for_timeout(150)
         back2[undos] = {"after the reload": after, "after Redo": pg.evaluate("() => strokeGroups.length"), "errors": errs[:1]}
         ctx.close()
