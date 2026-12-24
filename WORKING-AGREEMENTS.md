@@ -665,7 +665,11 @@ blank page as full, imports that parsed but did not import.)
   requestAnimationFrame hands over, or `document.timeline.currentTime`; never
   `performance.now()`, which says when the check's turn came. (Main red after
   #1458, one row: a turn held up behind other work made two frames' ordinary
-  travel "152px in a 13ms frame".)
+  travel "152px in a 13ms frame".) AND A STEP IS JUDGED FOR A FRAME OF
+  ORDINARY LENGTH: a read that comes after a frame three frames long is
+  three frames' travel, not a jump. (Main red after #1512, a row older than
+  this rule: verify_socialapp's steps, "208.9 of 439.3px" in one read on a
+  runner that held the page up for a twentieth of a second.)
 - **NEVER `git checkout` OR `git stash` A FILE THAT HOLDS UNCOMMITTED WORK.**
   Read an old version with `git show <rev>:<path> > /tmp/copy`; fix forward.
 

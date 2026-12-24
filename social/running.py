@@ -68,7 +68,10 @@ def pace(now=None):
 #     shown   from the asking until the page was painted (so the phone's own
 #             work is shown - first).
 # And what KIND of page it was (base.html's `here`: Home, a post), never
-# which one. Kept as PACE is: in this process, an hour, with nothing of who
+# which one. THE PAD AND FLIP ARE KINDS TOO, where they open over a page
+# (social.js padOver): no page is opened, so the page that is left counts
+# the tap, and `shown` is the moment the editor said it was ready, which
+# is when a line can be drawn. Kept as PACE is: in this process, an hour, with nothing of who
 # tapped or from where. A count is small, bounded and one of the kinds below,
 # or it is not kept.
 PHONE = deque(maxlen=5000)
@@ -76,7 +79,9 @@ PHONE = deque(maxlen=5000)
 #: feed, whose name is the brand's to say). Any other kind is "other pages".
 PAGES = {"home": "Home", "explore": "the Gallery", "post": "a post", "you": "a profile",
          "studio": "the Studio", "activity": "Activity", "watch": None, "letters": "Letters",
-         "search": "Search", "settings": "Settings"}
+         "search": "Search", "settings": "Settings", "pad": "the Pad", "flip": "Flip"}
+#: The kinds Running Blooby names in its row, at the most.
+PAGES_SHOWN = 4
 LEAD_MOST, SHOWN_MOST = 15000.0, 60000.0
 #: No more counts than this in any minute, whoever sends them: a flood fills
 #: nothing and writes nothing (the site's other limits are rows in a table;
@@ -111,7 +116,9 @@ def phone(now=None):
     """What phones said in the last hour, in seconds, or None: how many taps,
     the middle and the slowest from tap to painted, where the middle's time
     went (lead, trip, the phone's own), and the kinds of page tapped most,
-    each with its own middle."""
+    each with its own middle: four at the most, AND THE SLOWEST KIND ALWAYS
+    AMONG THEM (the last of the four, where it would not have been): the
+    row is there to be chased, and the Pad is tapped less than Home."""
     now = time.time() if now is None else now
     taps = [r for r in list(PHONE) if now - r[0] <= HOUR]
     if not taps:
@@ -121,6 +128,10 @@ def phone(now=None):
     for _, kind, lead, _, shown in taps:
         by.setdefault(kind, []).append(lead + shown)
     pages = sorted(by.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    slowest = max(pages, key=lambda kv: (_mid(kv[1]), kv[0]))
+    if slowest not in pages[:PAGES_SHOWN]:
+        pages = pages[:PAGES_SHOWN - 1] + [slowest]
+    pages = pages[:PAGES_SHOWN]
     return {"n": len(taps), "mid": _mid(whole) / 1000.0, "slow": max(whole) / 1000.0,
             "lead": _mid(r[2] for r in taps) / 1000.0, "trip": _mid(r[3] for r in taps) / 1000.0,
             "draw": _mid(r[4] - r[3] for r in taps) / 1000.0,

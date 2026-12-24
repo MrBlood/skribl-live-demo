@@ -3025,7 +3025,9 @@ the owner's questions on 47 and 48, which stay the owner's.
     built"; the owner's "All yes, build Running Blooby" to its mock).
     AND THE PHONE'S OWN STOPWATCH BESIDE THE SERVER'S, Dec 23 (the three
     days' brief; DECISIONS.md, "The phone's own stopwatch"): tap to
-    painted, by page, totals only. The Pad and Flip come next, by a seam.
+    painted, by page, totals only. The Pad and Flip opened over a page are
+    in it since Dec 24 (the page that is left counts them, to the editor's
+    own ready); on their own page they wait for a seam.
 20. N7 Your signed-in devices. BUILT Dec 20 (DECISIONS.md, "Your signed-in
     devices, built"; the owner's "Yes to all" to its mock): Settings'
     Signing out lists each, one signed out from another.

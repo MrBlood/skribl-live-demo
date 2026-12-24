@@ -545,6 +545,26 @@ with sync_playwright() as p:
               refused == [False] * 9 and kept == [True] * 5 and told == want and gone is None,
               f"refused {refused}; kept {kept}; told {told}; an hour and a second later {gone}")
 
+        # THE PAD AND FLIP ARE KINDS OF THEIR OWN, and the row names four kinds at the most: the most tapped, with the
+        # slowest always among them (the Pad is tapped less than Home, and it is the one to chase).
+        for k, times, s_ in (("home", 3, 700), ("post", 3, 900), ("explore", 2, 800), ("you", 2, 850), ("pad", 1, 5200), ("flip", 1, 4100)):
+            for _ in range(times):
+                running.note_phone(k, 100, 200, s_, now=t0 - 10)
+        six = [(a, round(m, 3), n) for a, m, n in (running.phone(now=t0) or {}).get("pages", [])]
+        running.PHONE.clear()
+        for k, times, s_ in (("home", 3, 700), ("pad", 2, 5200), ("post", 2, 900), ("explore", 1, 800), ("you", 1, 850)):
+            for _ in range(times):
+                running.note_phone(k, 100, 200, s_, now=t0 - 10)
+        five = [(a, round(m, 3), n) for a, m, n in (running.phone(now=t0) or {}).get("pages", [])]
+        running.PHONE.clear()
+        check("the Pad and Flip are kinds of their own, in Running Blooby's own words for them; and of the kinds tapped it names four"
+              " at the most, the most tapped first, with the slowest always among them: the last of the four where it would not"
+              " have been, and where it already is, nothing moves",
+              six == [("home", 0.8, 3), ("post", 1.0, 3), ("explore", 0.9, 2), ("pad", 5.3, 1)]
+              and five == [("home", 0.8, 3), ("pad", 5.3, 2), ("post", 1.0, 2), ("explore", 0.9, 1)]
+              and running.PAGES.get("pad") == "the Pad" and running.PAGES.get("flip") == "Flip",
+              f"six kinds tapped: {six}; five, the slowest second: {five}; its words {running.PAGES.get('pad')!r}, {running.PAGES.get('flip')!r}")
+
         mira = admin(b)
         pg = mira.pg
         HEALTH = """() => [...document.querySelectorAll('[aria-labelledby=runHealth] .key')].map(r =>
@@ -674,6 +694,125 @@ with sync_playwright() as p:
         close_ctx(lctx, lpg)
         check("a page asked when it was painted before the browser has been told waits to be told, and counts then, once",
               len(late_sent) == 1 and '"page":"explore"' in (late_sent[0] or ""), f"{late_sent}")
+
+        # THE PAD AND FLIP, OPENED OVER A PAGE (social.js padOver). No page is opened, so the page that is left counts
+        # the tap, to the editor's own ready, as the kind `pad` or `flip`. A new editor alone: one already in the frame
+        # comes up at once, and that is no wait. Never if the page was out of sight in the wait; never on a desk.
+        OPEN_MAKE = "() => [...document.querySelectorAll('[data-make]')].find(m => m.getClientRects().length).click()"
+        SHEET_UP = "() => document.getElementById('composeSheet').classList.contains('is-open')"
+        ED_UP = ("() => { const w = [...document.querySelectorAll('.facepad')].find(e => !e.hidden);"
+                 " return !!w && w.classList.contains('is-ready') && w.classList.contains('is-open'); }")
+        ED_GONE = "() => ![...document.querySelectorAll('.facepad')].some(e => !e.hidden)"
+        FRAME_OWN = """() => { const f = [...document.querySelectorAll('.facepad')].find(e => !e.hidden).querySelector('.facepad-frame');
+            const p = f.contentWindow.performance, n = p.getEntriesByType('navigation')[0];
+            return { src: f.src, first: Math.round(n.responseStart), now: Math.round(p.now()), type: n.type }; }"""
+        BLINK = """() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+            document.dispatchEvent(new Event('visibilitychange'));
+            delete document.visibilityState;
+            document.dispatchEvent(new Event('visibilitychange'));
+            return document.visibilityState; }"""
+
+        def over(page, which, between=None):
+            """Make's Draw or Flip on `page`: back once that editor is up and has said it is ready."""
+            if not page.evaluate(SHEET_UP):
+                page.evaluate(OPEN_MAKE)
+                page.wait_for_function(SHEET_UP, timeout=8000)
+                page.wait_for_timeout(500)
+            page.click(f"#composeSheet [data-compose-open={which}]")
+            said = between() if between else None
+            page.wait_for_function(ED_UP, timeout=60000)
+            return said
+
+        def away(page):
+            """The editor's own ×: put away with nothing drawn."""
+            src = page.evaluate(FRAME_OWN)["src"]
+            fr = next(f for f in page.frames if f.url == src)
+            fr.click("#composeCloseBtn")
+            page.wait_for_function(ED_GONE, timeout=8000)
+            page.wait_for_timeout(300)
+
+        def heard(page, most=4000):
+            """The counts sent so far, once one has been answered or `most` ms have gone, and half a second more."""
+            deadline = time.time() + most / 1000.0
+            while not answers and time.time() < deadline:
+                page.wait_for_timeout(100)
+            page.wait_for_timeout(500)
+            return list(sent), list(answers)
+
+        def body_of(rows):
+            try:
+                return json.loads(rows[0][1]) if rows else {}
+            except (TypeError, ValueError):
+                return {}
+
+        pg.goto(BASE + "/")
+        pg.wait_for_timeout(600)
+        del sent[:]
+        del answers[:]
+        over(pg, "pad")
+        pad_sent, pad_took = heard(pg)
+        pad_body, pad_own = body_of(pad_sent), pg.evaluate(FRAME_OWN)
+        away(pg)
+        del sent[:]
+        del answers[:]
+        over(pg, "pad")                     # the same editor, already in the frame: up at once
+        pg.wait_for_timeout(2500)
+        pad_again = list(sent)
+        away(pg)
+        check("the Pad opened over a page on a touch phone is counted by that page, once, as the editor says it is ready: the kind"
+              " is `pad`, with three numbers, from the tap until the editor was asked for, until its first byte (the frame's own"
+              " record of its open), until it was ready; nothing else is sent, and the site takes it. Opened again from the same"
+              " page it is there at once, and that is no count",
+              len(pad_sent) == 1 and pad_sent[0][0] == "POST" and sorted(pad_body) == ["first", "lead", "page", "shown"]
+              and pad_body.get("page") == "pad" and 0 <= pad_body.get("lead", -1) <= 3000 and pad_own["type"] == "navigate"
+              and pad_body.get("first") == pad_own["first"] and pad_own["first"] < pad_body.get("shown", -1) <= pad_own["now"]
+              and pad_took == [204] and pad_again == [],
+              f"sent {pad_sent}; answered {pad_took}; the frame's own record {pad_own}; opened again {pad_again}")
+
+        del sent[:]
+        del answers[:]
+        over(pg, "flip")
+        flip_sent, flip_took = heard(pg)
+        flip_body, flip_own = body_of(flip_sent), pg.evaluate(FRAME_OWN)
+        away(pg)
+        check("...and Flip, opened over the same page, is a count of its own kind, `flip`, from its own frame's record",
+              len(flip_sent) == 1 and flip_body.get("page") == "flip" and 0 <= flip_body.get("lead", -1) <= 3000
+              and flip_body.get("first") == flip_own["first"] and flip_own["first"] < flip_body.get("shown", -1) <= flip_own["now"]
+              and flip_took == [204] and flip_own["src"] != pad_own["src"],
+              f"sent {flip_sent}; answered {flip_took}; the frame's own record {flip_own}")
+
+        pg.goto(BASE + "/running")
+        pg.wait_for_timeout(400)
+        with_eds = pg.evaluate(HEALTH)
+        check("...and Running Blooby names them with the pages, in its own words, among the kinds a tap opened",
+              len(with_eds) == 4 and with_eds[2][1].endswith("of 7 taps in the last hour.") and "the Pad " in with_eds[2][1]
+              and "Flip " in with_eds[2][1],
+              f"{with_eds[2:]}")
+
+        # NOT COUNTED: a page that went out of sight while the editor was coming (a phone locked, another app);
+        # and a desk, where no finger taps.
+        pg.goto(BASE + "/explore")
+        pg.wait_for_timeout(600)
+        del sent[:]
+        del answers[:]
+        seen_again = over(pg, "pad", between=lambda: pg.evaluate(BLINK))
+        pg.wait_for_timeout(2500)
+        unseen_sent, unseen_own = list(sent), pg.evaluate(FRAME_OWN)
+        away(pg)
+        dctx, dpg = browser_as(b, mira, screen="desk")
+        desk_eds = []
+        dpg.on("request", lambda r: desk_eds.append(r.method) if urllib.parse.urlparse(r.url).path == "/pace" else None)
+        dpg.goto(BASE + "/")
+        dpg.wait_for_timeout(600)
+        over(dpg, "pad")
+        dpg.wait_for_timeout(2500)
+        desk_up = dpg.evaluate(ED_UP)
+        close_ctx(dctx, dpg)
+        check("never counted: an editor that came while the page was out of sight for a moment (it is a new editor, on a page that"
+              " had none, and in sight again by the time it is ready); nor one opened on a desk",
+              unseen_sent == [] and seen_again == "visible" and unseen_own["type"] == "navigate" and desk_eds == [] and desk_up,
+              f"out of sight for a moment: sent {unseen_sent}, in sight again {seen_again!r}, its frame {unseen_own};"
+              f" a desk: sent {desk_eds}, its editor up {desk_up}")
 
         # THE ADDRESS takes a count as the site takes any change, and only a count.
         ok_st = c.post_json("/pace", {"page": "home", "lead": 100, "first": 210, "shown": 700})[0]

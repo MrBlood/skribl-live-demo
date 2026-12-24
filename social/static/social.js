@@ -1013,6 +1013,35 @@
        since the frame last took an address, so it can be asked at once;
        otherwise the asking waits for that ready. */
     var heard = false, wantHelp = false, wantSheet = false, sheetOn = null;
+    /* THE PHONE'S OWN STOPWATCH, FOR AN EDITOR OVER THE PAGE (THE PHONE'S OWN
+       STOPWATCH, below: window.SocialPace, there on a screen a finger works
+       and nowhere else). The longest wait on the site is this one, and no
+       page is opened by it, so the page that is left counts it: from the tap
+       that asked for the editor until the editor said it was ready, with
+       the two moments between read off the frame's own record (it is this
+       site's own address): when it was asked for, and when its first byte
+       came. A NEW EDITOR ALONE: one already in the frame comes up at once,
+       and that is no wait. Not counted if the page was out of sight at any
+       moment of it. The kind is the editor's name, pad or flip; nothing of
+       what it was opened for. */
+    var paceAt = 0, paceSeen = true;
+    function paceFrom() {
+      var P = window.SocialPace;
+      paceAt = 0;
+      if (!P) return;
+      var now = P.clock(), tap = P.tap();
+      paceAt = tap && now - tap >= 0 && now - tap < 1500 ? tap : now;
+      paceSeen = doc.visibilityState === 'visible';
+    }
+    doc.addEventListener('visibilitychange', function () { if (doc.visibilityState !== 'visible') paceSeen = false; });
+    function paceCount() {
+      var P = window.SocialPace, from = paceAt, p = null, nav = null;
+      paceAt = 0;
+      if (!P || !from || !paceSeen) return;
+      try { p = frame.contentWindow.performance; nav = p.getEntriesByType('navigation')[0]; } catch (e) { return; }
+      if (!nav || nav.type !== 'navigate' || !p.timeOrigin) return;
+      P.send(o.editor === 'flip' ? 'flip' : 'pad', p.timeOrigin - from, nav.responseStart, p.now());
+    }
     function askHelp() {
       wantHelp = false;
       /* One message, to this page's own origin, as composehost's are. */
@@ -1033,7 +1062,7 @@
     function moved(go) {
       var was = pad.fresh();
       go();
-      if (pad.fresh() !== was) { heard = false; wrap.classList.remove('is-ready'); }
+      if (pad.fresh() !== was) { heard = false; wrap.classList.remove('is-ready'); paceFrom(); }
     }
     /* WHOSE IT IS goes with what it is for: the person's public id, or nobody's
        ('~out'), as Make keeps what it holds (compose.js KEPT). */
@@ -1118,6 +1147,7 @@
       onReady: function () {
         heard = true;
         wrap.classList.add('is-ready');
+        paceCount();
         if (wantHelp) askHelp();
         if (wantSheet) askSheet();
         if (o.onReady) o.onReady();
@@ -1143,11 +1173,13 @@
       openDraft: function (id, back) {
         from = back || null; wantHelp = false; heard = false;
         wrap.classList.remove('is-ready');
+        paceFrom();
         pad.openDraft(id);
       },
       underlay: function (o, back) {
         from = back || null; wantHelp = false; heard = false;
         wrap.classList.remove('is-ready');
+        paceFrom();
         pad.underlay(o);
       },
       /* The editor, with its own How it works showing: asked at once when
@@ -1725,6 +1757,12 @@ if (window.SkriblTooltip) window.SkriblTooltip.init();
  * came, when it was first painted. It sends those three numbers and the
  * KIND of page it is (the page's own word for itself: Home, a post), once.
  *
+ * AND THE PAD AND FLIP, OPENED OVER A PAGE (the overlay above, padOver): no
+ * page is opened, so the page that is left counts it, from the tap until
+ * the editor says it is ready, as the kind `pad` or `flip`. This block
+ * gives it the tap's moment and the sending (window.SocialPace); on a desk
+ * there is no such thing and nothing is counted.
+ *
  * WHAT IS NOT: which page, who, or where; a page reloaded, come back to, or
  * opened some other way than a tap; the app's own launch (its splash is not
  * a page shown); a page that was not in sight the whole while (its paint
@@ -1749,7 +1787,24 @@ if (window.SkriblTooltip) window.SkriblTooltip.init();
   // a page asked for two thousandths after its tap was once counted as asked
   // for before it, which is no count.
   function clock() { return perf.timeOrigin ? perf.timeOrigin + perf.now() : Date.now(); }
+  // One count, sent: a kind and three numbers that make sense, or nothing.
+  function send(page, lead, first, shown) {
+    if (lead < 0 && lead > -50) lead = 0;       // the two clocks' own rounding
+    if (!(lead >= 0 && lead <= TAP_MOST && first >= 0 && shown > 0 && first <= shown)) return;
+    try {
+      window.fetch(at.getAttribute('content'), {
+        method: 'POST', credentials: 'same-origin', keepalive: true,
+        headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': tokenMeta.getAttribute('content') },
+        body: JSON.stringify({ page: page, lead: Math.round(lead), first: Math.round(first), shown: Math.round(shown) })
+      }).catch(function () { /* dropped */ });
+    } catch (err) { /* dropped */ }
+  }
+  // The last tap's own moment, whatever it was on: what a tap opens without
+  // leaving the page (an editor over it) is counted from here.
+  var tapped = 0;
+  window.SocialPace = { clock: clock, tap: function () { return tapped; }, send: send };
   doc.addEventListener('click', function (e) {
+    tapped = clock();
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if (!a || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (a.target && a.target !== '_self') return;
@@ -1765,16 +1820,7 @@ if (window.SkriblTooltip) window.SkriblTooltip.init();
   function count(paint) {
     var nav = perf.getEntriesByType('navigation')[0];
     if (unseen || !nav || nav.type !== 'navigate' || !perf.timeOrigin) return;
-    var lead = perf.timeOrigin - rec.t, first = nav.responseStart, shown = paint.startTime;
-    if (lead < 0 && lead > -50) lead = 0;       // the two clocks' own rounding
-    if (!(lead >= 0 && lead <= TAP_MOST && first >= 0 && shown > 0 && first <= shown)) return;
-    try {
-      window.fetch(at.getAttribute('content'), {
-        method: 'POST', credentials: 'same-origin', keepalive: true,
-        headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': tokenMeta.getAttribute('content') },
-        body: JSON.stringify({ page: at.getAttribute('data-page'), lead: Math.round(lead), first: Math.round(first), shown: Math.round(shown) })
-      }).catch(function () { /* dropped */ });
-    } catch (err) { /* dropped */ }
+    send(at.getAttribute('data-page'), perf.timeOrigin - rec.t, nav.responseStart, paint.startTime);
   }
   // WHEN IT WAS PAINTED IS THE BROWSER'S TO SAY, AND IT SAYS SO A MOMENT AFTER:
   // a page that is up and idle has not always been told yet (found by its own
