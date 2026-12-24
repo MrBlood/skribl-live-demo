@@ -922,18 +922,20 @@ html.pull-on body { overflow-y: hidden; }
 .hello-fade { opacity: 0; transition: opacity 0.32s ease; }
 .hello-art.is-ready .hello-fade { opacity: 1; }
 .hello-title { margin: 22px 0 1px; font: 700 31px/1.12 var(--font); letter-spacing: -0.02em; text-wrap: balance; }
-/* The owner's flourish under "draw themselves" (Nov 29, "all yes for the lines
-   under words"): half the phrase's width, centred under it, 3px below its
-   foot, in its own shape. It draws itself as the page comes in (FLOURISH,
-   below). IN THE LAYOUT, NOT OVER IT: it hung below the phrase into the
-   title's 40px of room, and its height is half the phrase's width in its
-   own proportion, so a wider face made it taller than the room (CI's DejaVu
-   Sans: 4.5px over the words below; in Inter it cleared them by 1px). Now
-   the phrase stacks over it, the title's line making the room it takes in
-   any face, and the 1px below the title keeps the words below where the
-   owner saw them. */
+/* The flourish under "draw themselves": THE TONGUE (the owner's pick, Dec 23,
+   "A", of a brush stroke drawn in the Pad; the owner's traced flourish from
+   Nov 29, "all yes for the lines under words", until then). As wide as the
+   phrase and the stroke's own 6.4% over, centred under it, 3px below its
+   foot, in the room the old one had (36px at this size), so the words below
+   are where they were. It draws itself as the page comes in (FLOURISH,
+   below). IN THE LAYOUT, NOT OVER IT: the old one hung below the phrase into
+   the title's 40px of room, and a wider face made it taller than the room
+   (CI's DejaVu Sans: 4.5px over the words below; in Inter it cleared them by
+   1px). The phrase stacks over it, the title's line making the room it takes
+   in any face, and the 1px below the title keeps the words below where the
+   owner saw them. Its sizes are harness/tools/make_flourish.py's (--facts). */
 .hand { display: inline-flex; flex-direction: column; align-items: center; white-space: nowrap; }
-.hand .flourish { width: 50%; height: auto; aspect-ratio: 125 / 36; margin-top: 3px; contain: inline-size; }
+.hand .flourish { width: 106.4%; height: auto; aspect-ratio: 266.1 / 36; margin-top: 3px; contain: inline-size; }
 .lede { margin: 0 auto 18px; max-width: 34em; color: var(--ink-2); font-size: 17px; line-height: 1.5; }
 .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .fine { margin: 12px 0 0; color: var(--ink-2); font-size: 14px; line-height: 1.45; }
@@ -1772,9 +1774,10 @@ body.focus .top { justify-content: center; }
   -webkit-tap-highlight-color: transparent;
 }
 .prof-tab[aria-current="page"] { color: var(--ink); }
-/* The chosen tab's mark, the owner's flourish (Nov 29, "all yes for the lines
-   under words"; the pen's line before): 50 by 14, centred under its word, on
-   the tab's foot. */
+/* The chosen tab's mark, the short tongue (the owner's pick, Dec 23; the
+   owner's traced flourish from Nov 29, the pen's line before): its box 50 by
+   14, centred under its word, on the tab's foot, as it was; the stroke in it
+   48 by 5, its foot 2.3px off the box's. */
 .prof-pen {
   position: absolute; bottom: 0; left: calc(50% - 25px);
   width: 50px; height: 14px; color: var(--brand); pointer-events: none;
@@ -1798,21 +1801,26 @@ body.focus .top { justify-content: center; }
   .prof-tabs.is-words .prof-tab { padding: 0 5px; font-size: 15px; }
 }
 .prof-pen .flourish { display: block; width: 100%; height: 100%; }
-/* FLOURISH: THE OWNER'S, UNDER A WORD (_flourish.html, made by
-   harness/tools/make_flourish.py). It draws itself in the order it was drawn,
-   the long stroke, the hairpin back and the zigzag, in 0.3s on the pen's
-   curve (Make's doors' own pen-in; the line it replaced took 0.17s, and the
-   flourish is about three times as long): as the page comes in, after the
-   0.15s the page's own cross-fade takes, as the bar's ring does; and on a
-   tap under a profile's new tab, at once (pen-in-tap, the same drawing under
-   its own name, so the class that asks for it starts it again), while a copy
-   of the one it left, whole, fades in 0.12s where it was. The pen is wider
-   than the flourish at its widest; its clip is the flourish's own shape. */
+/* FLOURISH: THE TONGUE, UNDER A WORD (_flourish.html, made by
+   harness/tools/make_flourish.py from two strokes drawn once through the
+   real Pad and kept as recorded: thin where the pen lands, fattening all the
+   way to a full round tip). It draws itself as it was drawn, at the pen's
+   own pace: under the headline in the second its stroke took
+   (cubic-bezier(0.45, 0, 0.5, 1), the easing nearest the recording), as the
+   page comes in, after the 0.15s the page's own cross-fade takes, as the
+   bar's ring does; under a profile's tab in 0.3s at its own stroke's pace
+   (cubic-bezier(0.6, 0, 0.3, 1); its stroke took 0.4s, and a tab is tapped
+   often), as the page comes in and, on a tap, under the new tab at once
+   (pen-in-tap, the same drawing under its own name, so the class that asks
+   for it starts it again), while a copy of the one it left, whole, fades in
+   0.12s where it was. The pen is wider than the tongue at its widest (8px
+   under the headline, 2.6 under a tab); its clip is the tongue's own shape,
+   which is the Pad's own ink (verify_social 4 lays the two over each other). */
 .flourish { overflow: visible; color: var(--brand); }
-.flourish-pen { fill: none; stroke: currentColor; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round;
-                stroke-dasharray: 1 2; animation: pen-in 0.3s cubic-bezier(0.3, 0.7, 0.3, 1) 0.15s both; }
-.prof-pen .flourish-pen { stroke-width: 2.9; }
-.prof-pen.is-drawn .flourish-pen { animation: pen-in-tap 0.3s cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+.flourish-pen { fill: none; stroke: currentColor; stroke-width: 9.6; stroke-linecap: round; stroke-linejoin: round;
+                stroke-dasharray: 1 2; animation: pen-in 1s cubic-bezier(0.45, 0, 0.5, 1) 0.15s both; }
+.prof-pen .flourish-pen { stroke-width: 3.6; animation-duration: 0.3s; animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1); }
+.prof-pen.is-drawn .flourish-pen { animation: pen-in-tap 0.3s cubic-bezier(0.6, 0, 0.3, 1) both; }
 .prof-pen.is-leaving .flourish-pen { stroke-dasharray: none; animation: none; }
 @keyframes pen-in-tap { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .prof-pen.is-leaving { animation: pen-leave 0.12s ease-out both; }

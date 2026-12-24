@@ -131,7 +131,7 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-222 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+225 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
 one added Dec 12 (the Studio), three Dec 13 (blooby.app only), three Dec 19
 (a drawing's words, the .bloob; tidying before a new session; a key for a
 certificate of authenticity), three Dec 20 (questions about direction:
@@ -140,9 +140,10 @@ ten Dec 21 (becoming yourself, the purpose beneath, and the
 owner's comments while Kind Kitten was found, relayed by the auditor; one
 house at blooby.app; section 1), and three more that evening (a full song
 with the drawing fitted to it, section 6; the canvas's edge, section 3;
-"maybe look harder?", section 5), and two Dec 22 (an artist drawing live
+"maybe look harder?", section 5), two Dec 22 (an artist drawing live
 while people watch, section 6; the question of the three days, section 7,
-22).
+22), and three Dec 23 (the flourish as a real stroke, one of them said Dec
+11; section 3).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold. The other files are edited above their lines, so
 a `FUTURE.md:2398` or a `WORKING-AGREEMENTS.md:93` is read at the commit of
@@ -150,7 +151,7 @@ the day it was gathered (`git show 34ebff6b:FUTURE.md | sed -n 2398p`): Dec 1
 `34ebff6b`; Dec 12 `a20b6eb5`; Dec 13 `ed379353`; the Dec 19 quotes' FUTURE.md
 lines, settled Dec 20, `f7a6aa01`. Checked Dec 21: all ninety-seven such
 citations read right there. Dec 21's own name a section (`FUTURE.md` 6bc) or
-a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.md line.
+a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.md line; Dec 23's name a section (`FUTURE.md` 6aw).
 
 ### How to read this
 
@@ -382,6 +383,10 @@ a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.m
 - "How hard would it be to add text to the pad?", then "Can't we have our own font" — Oct 31 — `FUTURE.md:1692`
 - Of the canvas's edge, shown now, none and lighter ("Is the canvas shadow too strong?"): "I like with no shadow, but does a tiny bit make it look more luxe?", then, to none inside and one tiny close one outside: "I think you are absolutely right" — Dec 21, evening — `DECISIONS.md:71461`
 - "Every user should have their own font, right? That they can edit?" — Nov 1 — `FUTURE.md:1724`
+- Of the flourish under "draw themselves", traced from their own picture: "Remember that we need to make this look like a real mark. It looks fake and cheesy. We need it to look authentic. Make a note.", then "The flourish is just too perfect." — Dec 11 — `FUTURE.md` 6aw
+- "Change the flourish.  It exists several places.  It looks fake/inauthentic" — Dec 23, about 6:15 PM — `FUTURE.md` 6aw
+- With pictures of ornaments, curls and brush underlines: "Here's some ideas and third screen shot is underlines.  Thinking about the possibilities and locations used and blooby/skribl, what would look real, authentic, and fun/real", then "I like it kinda looking like a tongue" — Dec 23, about 6:50 PM — `FUTURE.md` 6aw
+  - What came of it: the tongue, a brush stroke drawn once through the real Pad and kept as recorded, under the headline and under a profile's tab ("A", to its mock).
 
 **What these add up to**
 - Fun, colourful and premium, never cartoonish and never dingy: "a sophisticated hippy".
@@ -389,7 +394,7 @@ a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.m
 - The canvas is the hero: nothing sits on it or covers it that does not have to.
 - Skribl purple is the one brand colour and stays the accent.
 - Blooby is hand-drawn and a little sloppy, never perfected and never a sticker.
-- The hand shows in the interface too (drawn lines, imperfect balloons, everyone's own lettering), but the interface itself must never look sloppy.
+- The hand shows in the interface too (drawn lines, imperfect balloons, everyone's own lettering, a mark under words that is a real stroke and not a tracing), but the interface itself must never look sloppy.
 - Premium means quiet and simple; when unsure, less ("maybe nothing?").
 
 ---

@@ -74931,3 +74931,90 @@ would make an iPhone tick for a web page. It did until iOS 26.5, by developers' 
 was looked up.
 
 MAIN after #1502, 51503175748: green, 30 jobs of 30, read at 9:26 PM.
+
+## After v331 -- The flourish is the tongue: a brush stroke drawn in the Pad, under "draw themselves" and under a profile's chosen tab (the owner's "A", Dec 23)
+
+THE OWNER, Dec 23, about 6:15 PM, with a picture of the flourish under "draw themselves": "Change the flourish.
+It exists several places.  It looks fake/inauthentic". About 6:50 PM, with three pictures from a search (a sheet
+of mirrored ornaments; thin calligraphic curls; brush-pen underline swashes): "Here's some ideas and third screen
+shot is underlines.  Thinking about the possibilities and locations used and blooby/skribl, what would look real,
+authentic, and fun/real". A few minutes later: "I like it kinda looking like a tongue". To the mock, "The
+flourish as a brush stroke" (https://claude.ai/artifact/9cJwkUwAvv8itrzdj1TMgr; A the tongue, B the lick, its tip
+curled up, Cal's pick, C the curl): "A". And, with a picture of their own profile's four tabs in dark: "It shows
+up elsewhere too" (the second of its two places, and in the mock; there are no others: read off the templates,
+home.html and _profile.html).
+
+WHAT WAS THERE, AND WHY IT LOOKED FAKE. The Nov 29 flourish was the owner's own, read off their picture into a
+path through 19 points and then drawn by the computer: one even line, the same at both ends, smoother than any
+hand, half the phrase wide. It was a tracing. (The owner had said so once already, Dec 11, "Make a note":
+FUTURE.md 6aw. The Dec 12 mock's A and B redrew the same traced path, which is why neither answered it.)
+
+WHAT IT IS NOW:
+- TWO STROKES, DRAWN ONCE THROUGH THE REAL PAD with a pen's input (harness/tools/make_flourish.py `--draw`: a
+  hand's speed and a pressure that leans in and lifts, through harness/tools/artdraw.py) AND KEPT AS THE PAD
+  RECORDED THEM (harness/tools/flourish_pad.json: every point's place, time and width; 61 points over 1006 ms
+  for the headline's, 25 over 407 ms for a tab's). The mark is made from the recording and from nothing else:
+  its shape is the outline of the Pad's own ink (round ends, each stretch as wide as the Pad painted it), which
+  covers the same pixels the Pad painted to 0.986 under the headline and 0.974 under a tab.
+- THE TONGUE: thin where it starts and fattening all the way to a full round tip. Under the headline 3.2px to
+  8.0 (the old one 0.8 to 3.6); under a tab 1.1 to 2.6 (the old one 2.3, even).
+- UNDER "draw themselves" it runs the two words' width and a little past (106.4% of them: 266 by 36 under words
+  250 wide on a phone; the old one 125 by 36), in the same 36px of room, so the line under the headline stands
+  where it stood. IT DRAWS ITSELF AT THE PEN'S OWN PACE: one second, on a curve fitted to the recording's own
+  speed (cubic-bezier(0.45, 0, 0.5, 1), within 3.3% of it everywhere), where the old one took 0.3s.
+- UNDER A PROFILE'S CHOSEN TAB a short plain tongue in the box the old one had (50 by 14), drawn on every tap,
+  so it stays quick: 0.3s as before, on the short stroke's own curve (cubic-bezier(0.6, 0, 0.3, 1)). A curl
+  that small turns to a blob; the mock said so.
+- HOW IT IS DRAWN ON THE PAGE is as before (_flourish.html, social.css FLOURISH): a pen line along the
+  stroke's own middle uncovers the shape through its clip, so the taper is the shape's and the drawing is the
+  line's. Reduce Motion: there whole, as before. The same purple (`--brand`), so the same contrast: 4.0 to 1 on
+  the light page and 5.5 to 1 on the dark one (a mark, not words: 3 to 1 is the bar). No shadow, no glow.
+- THE OTHER MARKS OF THE KIND ARE NOT TOUCHED: the ring the page you are on stands in (the bar's and the
+  rail's) and Make's nib line are their own drawings. Pad and Flip: nothing of theirs changes; this is the
+  site's mark.
+
+THE RULE IT LEAVES (WORKING-AGREEMENTS, beside Blooby's drawn line): A MARK IS A REAL STROKE, NEVER A TRACING.
+What makes one real is not its shape but that it was drawn; so a mark of the brand's is drawn once through the
+Pad, kept as the Pad recorded it, and made from the recording.
+
+STILL THE OWNER'S, WHENEVER: a stroke of their own hand in its place (draw it once in the Pad, save it as a file
+from the menu, send it: the tool takes it as the Pad recorded it); and B's curled tip, or a blush dot, as a
+touch.
+
+WHAT IT DOES FOR WHAT WE CARE ABOUT. Kind: it looks made by a hand, with a start that is not like its end.
+Playful: a tongue under "draw themselves" is a little cheeky, and it draws itself. Simple: one stroke, in the
+same two places. Powerful: the mark is a real drawing made in the Pad and played back, which is the whole idea
+of the site. Becoming yourself: only a little, and honestly; it would do more if the stroke were the owner's.
+
+NOT SEEN ON AN IPHONE NOR ON WINDOWS: no WebKit and no Segoe UI in this box. The row that asks the mark to
+span its words is said as a rule (the mark's width against the words' own), and read in CI's face too.
+
+CHECKS
+- THE FRONT PAGE'S (harness/verify_social.py, its part 4, four rows of its ten). The tongue, not a line: centred
+  under its words, as wide as them and the stroke's own bit over (what the tool's `--facts` says of the
+  recording), 1 to 6px below their foot, clipped to its own shape and painted along it, clear of what follows,
+  the page no wider, drawing itself in the recording's second on its curve. A tongue, OFF THE PAINT: where it
+  starts at most six tenths as thick as nine tenths along, a third and two thirds along each thicker than the
+  last, each end what the recording gave it at the words' own size, its end round. ITS SHAPE IS THE PAD'S OWN
+  INK, both strokes: each recording painted by the Pad's own drawLine on the Pad's canvas, the mark laid over
+  it, 96% and more shared (0.989 and 0.977). And `_flourish.html` is what the tool writes from the recording.
+- THE OLD ROW, RUN ON THE NEW MARK FIRST: red on its width (1.06 of the words for a half) and its pace (1000 ms
+  for 300), and on nothing else.
+- SHOWN RED (harness/tools/breaks.py, each on a server of its own), the unbroken tree 10/10, then seven: half
+  as wide, 8/10; the old pace, 9/10; the pen too thin to cover the shape, 9/10 (the paint's row); an even bar
+  added to the headline's shape, 6/10 (all four); the same to the tab's, 8/10 (the Pad's ink, and the tool's);
+  one point of the recording moved, 8/10 (the same two); the clip taken off, 9/10 (the paint's).
+- A PROFILE'S TAB (harness/verify_socialprofile.py, its part 15; the pace it allows now the short stroke's own
+  curve, whose steepest is 2.88 times its average, where the old one's was 2.5): the unbroken tree 12/12; the
+  tab's drawing slowed to a second, 10/12; its curve made to snap, 11/12.
+- IN CI'S FACE: the mark is as big as its words, and CI's face draws these words about 15% wider (1.154), so
+  what the recording gave is asked at the words' own size. Part 4 again there: 10/10.
+- THE SUITES THE CHANGE TOUCHES (social.css is on every page), on a tree that held this and the pull's mend
+  together (#1503, which went up just before): forty-one, every verify_social*.py among them, three at a time
+  in CI's faces: 3,838 rows of 3,839. verify_social 74/74, verify_socialprofile 118/118, verify_hello 61/61,
+  verify_brand 36/36. verify_sociallikes 114/115 beside others and 115/115 alone: a row that reads a fade on
+  every frame, read none of it with three suites running: load, not a defect. The gate's own list 25/25. The
+  full battery was not run: main's run after the merge is.
+- AS BUILT, MEASURED on the practice site, main beside this: under the headline the mark was 125 by 36 at 138.5
+  and is 266 by 36 at 68, under words 250 wide at 76; the line under the headline at 472.9 before and after, on
+  a phone, and at 451.7 on a desk; the page 402 wide, as it was. Under a tab, 50 by 14 in the same place.

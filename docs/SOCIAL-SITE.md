@@ -433,7 +433,10 @@ same day ("all yes for the lines under words"): a long stroke, a hairpin back
 and a little zigzag, read off their picture, its ends lifting like the ring's,
 drawing itself in the order it was drawn in 0.3s (`_flourish.html`, made by
 `harness/tools/make_flourish.py`; DECISIONS, "The owner's flourish under
-words"). Light and dark
+words"). SINCE DEC 23 THAT MARK IS THE TONGUE (the owner, of the traced one:
+"It looks fake/inauthentic"; then "A"; section 151): a brush stroke drawn
+once through the real Pad and kept as the Pad recorded it, thin where it
+starts and full at its round tip. Light and dark
 followed the device here; since Settings (section 14) the site wears
 Skribl's own one choice, for Blooby, Pad and Flip alike.
 
@@ -1907,7 +1910,7 @@ decision.
 Skribls heading and Skribl's Gallery section were, Posts · Gallery · Likes ·
 Drafts on your own page and Posts · Gallery on anybody else's, Posts first,
 the chosen tab marked with the bar's own pen line (since Nov 29 the owner's
-flourish, below); each tab a link with its
+flourish, since Dec 23 the tongue, section 151); each tab a link with its
 own address (`/@<handle>`, then `/gallery`, `/likes`, `/drafts`), the
 back button and a shared link landing on it, the line drawing itself under
 each (since Nov 14; it glided at first) and the panel fading between them
@@ -2166,7 +2169,8 @@ stays: you chose it. On a phone your own five tabs are SIZED TO THEIR WORDS
 ("Bookmarks" is wider than a fifth of a phone: about 24px between words,
 16px at the edges; short of room the edges give first, then the tabs, never
 past the screen); a desk keeps
-equal columns; the pen's line (the owner's flourish since Nov 29) is the
+equal columns; the pen's line (the owner's flourish since Nov 29, the tongue
+since Dec 23) is the
 chosen tab's own (drawn inside it), so it is under it before any script runs,
 and tabs.js moves it on a tap. NOBODY
 IS TOLD: no Activity row, no dot, no count anywhere; a page says only
@@ -8120,3 +8124,41 @@ words.
   its taps.
 
 `verify_pull` holds it, the site's pages and the editors'.
+
+## 151. The flourish is the tongue (Dec 23)
+
+The owner, of the flourish under "draw themselves", traced from their own
+picture on Nov 29: "Change the flourish.  It exists several places.  It
+looks fake/inauthentic". Then, of brush underlines: "I like it kinda looking
+like a tongue". And of the mock's three
+(https://claude.ai/artifact/9cJwkUwAvv8itrzdj1TMgr): "A".
+
+- **Where**: its two places, as before. Under the last two words of the
+  front page's headline (`home.html`, `.hand`), and under the chosen tab of
+  a profile (`_profile.html`, `.prof-pen`). There are no others.
+- **What it is**: a brush stroke, thin where it starts and fattening to a
+  full round tip. Under the headline 3.2px to 8.0, the two words' width and
+  a little past (106.4% of them), in the 36px of room the old one had, so
+  nothing under it moves. Under a tab a short plain one, 1.1px to 2.6, in the
+  old one's 50 by 14.
+- **It is a real stroke**: each was drawn once through the real Pad with a
+  pen's input and kept as the Pad recorded it
+  (`harness/tools/flourish_pad.json`: every point's place, time and width).
+  `harness/tools/make_flourish.py` makes `_flourish.html` from the recording
+  and from nothing else: the shape is the outline of the Pad's own ink. A
+  new stroke, the owner's own hand's for one, goes in the same way
+  (`--draw`, or a recording put in the file) and the page follows.
+- **It draws itself at the pen's own pace**: under the headline in one
+  second, on a curve fitted to the recording's speed; under a tab in 0.3s,
+  since that one is drawn on every tap. A pen line along the stroke's middle
+  uncovers the shape through its clip (`social.css` FLOURISH), as before.
+  Reduce Motion: there whole.
+- **The same purple**, so the same contrast (4.0 to 1 in light, 5.5 to 1 in
+  dark; a mark, not words). No shadow.
+- **Not touched**: the ring the page you are on stands in, and Make's nib
+  line; nothing of the Pad's or Flip's.
+- **Still the owner's, whenever**: a stroke of their own hand in its place.
+
+`verify_social` (its part 4) holds the headline's: as wide as its words, a
+tongue off the paint, its shape the Pad's own ink, and the page made by the
+tool as it stands. `verify_socialprofile` (its part 15) holds the tab's.

@@ -266,6 +266,18 @@ then loops him waving. That is where "a page that stays underneath plus a loop"
 came from (FUTURE.md 6i). Several loops in one Flip (6k) and Skribl as a reply
 (§4 idea 7) are on the list. The wordmark "skribl" uses the accent purple.
 
+**A mark is a real stroke, never a tracing.** The owner, of the flourish
+under "draw themselves", traced from their own picture: "It looks fake and
+cheesy... The flourish is just too perfect" (Dec 11), and "It looks
+fake/inauthentic... what would look real, authentic, and fun/real" (Dec 23).
+Cal's reading of it, until the owner says otherwise: a mark the site draws
+(under words, under a tab, wherever the next one goes) is drawn once through
+the real Pad and kept as the Pad recorded it, with a start that is not like
+its end; redrawing a traced path in another line is the same fake. Of the
+kinds the owner was shown and sent, brush-pen strokes are ours ("I like it
+kinda looking like a tongue"), and mirrored ornaments and fine curls are not.
+The realest is the owner's own hand: offer it, and never wait on it.
+
 **The colours should be fun and premium, never drab.** "Think as an Apple
 engineer with a team." Bold colour used on purpose, real depth (from colour and
 crisp edges; a shadow only where it adds crispness, as "Crisp, not blurry" says),
@@ -387,7 +399,7 @@ code they describe changes; a config check before a release) and not its maratho
 ## Start here (read order for a new session)
 
 0. **`docs/MISSION.md`**: what we're doing here, in the owner's own words:
-   the mission, the vibe, every principle, and 222 of their quotes with their
+   the mission, the vibe, every principle, and 225 of their quotes with their
    sources. Read it first, and be ready to say it back to the owner. Then the
    newest "Handoff" entry at the bottom of `DECISIONS.md`: where things stand.
 1. **`START-HERE.md`**: the session primer and the tree's current state. Its

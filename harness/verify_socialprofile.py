@@ -1082,11 +1082,12 @@ TABS_SAMPLE = r"""(ms) => { const s = document.querySelector('[data-prof-tabs]')
 
 
 #: The chosen tab's mark draws itself (social.css .prof-pen.is-drawn): since
-#: Nov 29 the owner's flourish, 0.3s on the pen's curve (the line before it
-#: took 0.17s; the flourish is about three times as long), cubic-bezier(0.3,
-#: 0.7, 0.3, 1), whose steepest is 0.7 / 0.3 = 2.33 times its average speed.
-#: The one it left fades in 0.12s.
-PEN_MS, PEN_STEEPEST = 300, 0.7 / 0.3
+#: Dec 23 the tongue (the owner's pick, "A"; the owner's traced flourish from
+#: Nov 29, a line before that), 0.3s at the pace its stroke was drawn in the
+#: Pad, cubic-bezier(0.6, 0, 0.3, 1) (harness/tools/make_flourish.py --facts),
+#: whose steepest is 2.88 times its average speed (2.5 for the flourish's
+#: cubic-bezier(0.3, 0.7, 0.3, 1)). The one it left fades in 0.12s.
+PEN_MS, PEN_STEEPEST = 300, 2.88
 
 
 def judge_switch(frames, x0, x1, reduced=False, pen_ms=None):
@@ -3048,7 +3049,7 @@ with sync_playwright() as p_:
                        and abs(pen.get("cx", -99) - g["cx"]) <= 0.6 and abs(g["bottom"] - pen.get("bottom", -99)) <= 0.6
                        and pen.get("flourish")
                        and paint.get("gallery", 0) >= 30 and all(n == 0 for t_, n in paint.items() if t_ != "gallery"))
-        check("the chosen tab (the Gallery, at its own address) in the first ink, with the owner's flourish under it,"
+        check("the chosen tab (the Gallery, at its own address) in the first ink, with the tongue under it,"
               " 50 x 14, on its foot, its middle under the tab's, read off the paint (the pen's purple under it and"
               " under no other tab); the others in the second ink; phone and desk, light and dark, every page",
               all(inks.values()),
@@ -3286,7 +3287,7 @@ with sync_playwright() as p_:
                 glides[(screen, scheme, reduced)] = {"ok": False, "stopped": str(exc).splitlines()[0][:160]}
             close_ctx(ctx, pg)
         check("the switch, read on every frame (a touch phone in light, to Bookmarks; a desk in dark, to Likes): the"
-              " owner's flourish is put under the tab with no place between and draws itself there, one way, on several"
+              " tongue is put under the tab with no place between and draws itself there, one way, on several"
               " frames, no frame drawing more than"
               " its curve ever does (by each frame's own time), its own length 0.3s and all of it within 0.7s, while the"
               " one under Posts fades where it was and is gone, no id on the page twice meanwhile; the panel fades out,"
