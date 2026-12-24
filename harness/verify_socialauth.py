@@ -53,6 +53,14 @@ keys and user verification on, as Face ID or Windows Hello would be.
       them; one signed out from another, never another's; signing out here
       ends every copy; a sign-in from before the list, last here moving on,
       30 days listed, swept after; everywhere and deleting take them all.
+  22. IT IS YOU, SHOWN ONCE MORE (the security pass of Dec 24, S1): a passkey
+      added or removed, the account deleted and an admin's sign-in link each
+      ask that this browser showed one of the person's own passkeys within
+      five minutes; a sign-in counts for its first five; ten minutes on, each
+      door asks and nothing changes; somebody else's passkey proves nothing;
+      the note is that browser's alone and runs out; in the page the press
+      shows the passkey first and then goes as it always did; with the phone
+      in somebody else's hands nothing goes (social/passkeys.py proved).
 
 The layers (the site imports nothing of Skribl's but its documented names, and
 Skribl never imports the site) stay verify_social's, section 8.
@@ -2910,6 +2918,206 @@ with app.app_context():
 
         for p_ in (ph, pc, pc2, pc3, ivo):
             p_.close()
+
+    if part(22, "it is you, shown once more: a passkey added or removed, the account deleted, an admin's sign-in link"):
+        # THE SECURITY PASS OF DEC 24 (S1; the owner's yes that day): a sign-in lasts thirty days, and on a phone
+        # left unlocked anybody holding it could add a passkey of their own and keep the account. Those doors ask
+        # that this browser showed one of the person's own passkeys within five minutes (social/passkeys.py
+        # proved): its sign-in counts, and after that the page asks once more (passkey.js: a form that says
+        # data-prove, and Add a passkey).
+        import hashlib as _hashlib
+        import hmac as _hmac
+        from itsdangerous import TimestampSigner, URLSafeTimedSerializer
+        SAYS = "That needs your passkey first, so we know it’s you. Nothing changed."
+
+        def aged(p, minutes=10):
+            """p's sign-in made `minutes` old: its own cookie, signed again as of then with the site's key."""
+            class _Then(TimestampSigner):
+                def get_timestamp(self):
+                    return int(time.time()) - minutes * 60
+            key = _hmac.new(ENV["SECRET_KEY"].encode(), b"skribl site: sessions, tokens and limits", _hashlib.sha256).digest()
+            c = p.cookie()
+            value = URLSafeTimedSerializer(key, salt="social-session", signer=_Then).dumps(session_data(c["value"]))
+            p.ctx.add_cookies([dict(pw_cookie(c), value=value)])
+
+        def door(p, path, **kw):
+            """A door asked with the page's own token and nothing else: (status, where it sends, its words)."""
+            tok = p.pg.get_attribute("meta[name=social-csrf]", "content")
+            if "json" in kw:
+                r = p.pg.request.post(BASE + path, data=json.dumps(kw["json"]), max_redirects=0,
+                                      headers={"Origin": BASE, "Content-Type": "application/json", "X-Social-CSRF": tok})
+            else:
+                r = p.pg.request.post(BASE + path, form=dict(kw.get("form") or {}, csrf=tok), headers={"Origin": BASE}, max_redirects=0)
+            try:
+                body = r.json()
+            except Exception:
+                body = r.text()
+            return r.status, r.headers.get("location", ""), body
+
+        def keys_of(handle):
+            return [r[0] for r in db("select k.public_id from social_passkeys k join social_people p on p.id = k.person_id"
+                                     " where p.handle_key = ? order by k.id", (handle,))]
+
+        def notes(p):
+            return db("select count(*) from social_challenges where purpose = 'proved' and person_id ="
+                      " (select id from social_people where handle_key = ?)", (p.handle.lower(),))[0][0]
+
+        vera, _ = new_member(b, "vera", "Vera Lind")
+        boss = admin(b)
+        vera.pg.goto(BASE + "/you")
+        fresh_says = door(vera, "/you/prove/options", json={})
+        fresh_add = door(vera, "/you/passkeys/options", json={})
+        check("a sign-in is proof for its first five minutes: asked whether it must show its passkey it is told no"
+              " ({\"proved\": true}), and Add a passkey gets its challenge",
+              fresh_says[0] == 200 and fresh_says[2] == {"proved": True} and fresh_add[0] == 200 and "options" in fresh_add[2],
+              f"{fresh_says[0]} {fresh_says[2]}; add {fresh_add[0]} {list(fresh_add[2]) if isinstance(fresh_add[2], dict) else fresh_add[2][:80]}")
+
+        # A second passkey for Vera (a recovery link, in a browser of its own), so one can be removed.
+        link22, _ = cli("recover", "vera")
+        other = Person(b)
+        other.pg.goto(link22)
+        link_state(other.pg)
+        press(other, "[data-passkey=recover]", "/recover")
+        other.handle = "vera"
+        two = keys_of("vera")
+
+        # TEN MINUTES ON, EVERY DOOR ASKS, and nothing changes.
+        aged(vera)
+        aged(boss)
+        vera.pg.goto(BASE + "/you")
+        boss.pg.goto(BASE + "/invites")
+        people0 = db("select count(*) from social_people")[0][0]
+        links0 = db("select count(*) from social_invites where kind = 'recover'")[0][0]
+        d_add = door(vera, "/you/passkeys/options", json={})
+        d_rem = door(vera, f"/you/passkeys/{two[-1]}/remove")
+        d_del = door(vera, "/you/delete", form={"confirm": "vera"})
+        d_link = door(boss, "/invites/recover", form={"handle": "vera"})
+        after = {"keys": keys_of("vera") == two, "people": db("select count(*) from social_people")[0][0] == people0,
+                 "links": db("select count(*) from social_invites where kind = 'recover'")[0][0] == links0}
+        check("ten minutes after signing in, each door asks for the passkey first and nothing changes: Add a passkey"
+              " (403, \"prove\"), a passkey's Remove (back to Settings, its note), Delete my account with the right handle"
+              " typed (403, the page saying why), and an admin's sign-in link for somebody (403, the page saying why)",
+              d_add[0] == 403 and d_add[2] == {"error": "prove"}
+              and d_rem[0] == 303 and d_rem[1].endswith("/you?note=prove")
+              and d_del[0] == 403 and SAYS in str(d_del[2]) and "Delete your account?" in str(d_del[2])
+              and d_link[0] == 403 and SAYS in str(d_link[2]) and all(after.values()),
+              json.dumps({"add": [d_add[0], d_add[2]], "remove": d_rem[:2], "delete": [d_del[0], SAYS in str(d_del[2])],
+                          "an admin's link": [d_link[0], SAYS in str(d_link[2])], "nothing changed": after}))
+        vera.pg.goto(BASE + "/you?note=prove")
+        check("...and Settings says so in one kind line: \"" + SAYS + "\"",
+              SAYS in text_of(vera.pg, "p.note"), text_of(vera.pg, "p.note"))
+
+        # SOMEBODY ELSE'S PASSKEY SAYS NOTHING OF THIS PERSON: Vera's challenge, signed by the admin's passkey.
+        vera.pg.goto(BASE + "/you")
+        st_o, _, opt = door(vera, "/you/prove/options", json={})
+        signed = boss.pg.evaluate(r"""async (o) => {
+          const buf = (s) => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+            const bin = atob(s), out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out.buffer; };
+          const b64 = (b) => { const u = new Uint8Array(b); let s = ''; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]);
+            return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+          const c = await navigator.credentials.get({ publicKey: { challenge: buf(o.challenge), rpId: o.rpId, userVerification: 'required', allowCredentials: [] } });
+          const r = c.response;
+          return { id: c.id, rawId: b64(c.rawId), type: c.type, clientExtensionResults: {}, response: { clientDataJSON: b64(r.clientDataJSON),
+            authenticatorData: b64(r.authenticatorData), signature: b64(r.signature), userHandle: r.userHandle ? b64(r.userHandle) : null } }; }""",
+                                (opt or {}).get("options") or {}) if st_o == 200 and isinstance(opt, dict) and opt.get("options") else None
+        wrong = door(vera, "/you/prove/verify", json={"credential": signed}) if signed else (None, "", "no challenge")
+        mine_only = [c.get("id") for c in ((opt or {}).get("options") or {}).get("allowCredentials", [])] if isinstance(opt, dict) else []
+        check("the challenge names her own passkeys alone, and somebody else's passkey, however good, proves nothing of"
+              " her: refused (400), no note kept, the door still asks",
+              st_o == 200 and len(mine_only) == 2 and wrong[0] == 400 and notes(vera) == 0
+              and door(vera, "/you/passkeys/options", json={})[0] == 403,
+              f"options {st_o}, her passkeys named {len(mine_only)}; another's answer: {wrong[0]} {wrong[2]}; notes {notes(vera)}")
+
+        # IN THE PAGE: Remove shows her passkey first (the browser's own prompt), then goes as it always did.
+        vera.pg.goto(BASE + "/you")
+        first_key = two[0]
+        vera.pg.click(f".key:has(form[action$='/{two[-1]}/remove']) .key-more summary >> text=Remove")
+        with vera.pg.expect_navigation(timeout=20000):
+            vera.pg.click(f"form[action$='/{two[-1]}/remove'] button[type=submit]")
+        removed = {"at": vera.pg.url.replace(BASE, ""), "keys": keys_of("vera"), "notes": notes(vera)}
+        again = door(vera, "/you/prove/options", json={})
+        check("in the page, Remove passkey shows her passkey first and then goes as it always did: removed, a note of the"
+              " showing kept for this browser, and for five minutes no door asks again",
+              removed["at"] == "/you?note=removed" and removed["keys"] == [first_key] and removed["notes"] == 1
+              and again[2] == {"proved": True}, json.dumps(dict(removed, **{"asked again": again[2]})))
+
+        # ...AND THE NOTE IS THIS BROWSER'S ALONE, AND RUNS OUT.
+        aged(other)
+        other.pg.goto(BASE + "/you")
+        elsewhere = door(other, "/you/passkeys/options", json={})
+        db("update social_challenges set expires_at = ? where purpose = 'proved'", ("2000-01-01 00:00:00",), write=True)
+        vera.pg.goto(BASE + "/you")
+        run_out = door(vera, "/you/passkeys/options", json={})
+        check("...the note is that browser's alone (her other browser, signed in ten minutes ago with a passkey that is"
+              " gone now, is still asked), and once it has run out the door asks again",
+              elsewhere[0] in (401, 403) and run_out[0] == 403 and run_out[2] == {"error": "prove"},
+              f"her other browser: {elsewhere[0]} {elsewhere[2]}; run out: {run_out[0]} {run_out[2]}")
+
+        # ADD A PASSKEY, in the page: hers first, then the new one. Her own device first, which holds one of hers
+        # already and makes no second: its press shows her passkey (the note is kept) and then says so. Then a
+        # security key (a second authenticator in her browser, the only one that answers a touch while it is
+        # made): the new passkey is on it, and nothing is asked again inside the five minutes.
+        vera.pg.goto(BASE + "/you")
+        same_device = press(vera, "[data-passkey=add]", "/you")
+        shown_first = notes(vera)
+        key2 = vera.cdp.send("WebAuthn.addVirtualAuthenticator", {"options": {
+            "protocol": "ctap2", "transport": "usb", "hasResidentKey": True, "hasUserVerification": True,
+            "isUserVerified": True, "automaticPresenceSimulation": True}})["authenticatorId"]
+        vera.cdp.send("WebAuthn.setAutomaticPresenceSimulation", {"authenticatorId": vera.aid, "enabled": False})
+        vera.pg.goto(BASE + "/you")
+        added = press(vera, "[data-passkey=add]", "/you")
+        on_key = vera.cdp.send("WebAuthn.getCredentials", {"authenticatorId": key2})["credentials"]
+        vera.cdp.send("WebAuthn.setAutomaticPresenceSimulation", {"authenticatorId": key2, "enabled": False})
+        vera.cdp.send("WebAuthn.setAutomaticPresenceSimulation", {"authenticatorId": vera.aid, "enabled": True})
+        check("Add a passkey, ten minutes on: the press shows her passkey first (a note of it kept), and on the device"
+              " that already holds one of hers the browser then says so; with a security key the new one is made on"
+              " it, nothing asked again inside the five minutes",
+              same_device.get("say") == "This phone or computer already has a passkey for your account." and shown_first == 1
+              and vera.pg.url.replace(BASE, "") == "/you?note=added" and len(keys_of("vera")) == 2 and len(on_key) == 1,
+              f"her own device: {same_device.get('say')!r}, notes {shown_first}; with a key: {vera.pg.url.replace(BASE, '')},"
+              f" her passkeys {len(keys_of('vera'))}, on the key {len(on_key)}, said {added.get('say')!r}")
+
+        # NOT HERS TO SHOW: the phone in somebody else's hands (the browser's own check of who is holding it fails).
+        db("update social_challenges set expires_at = ? where purpose = 'proved'", ("2000-01-01 00:00:00",), write=True)
+        vera.cdp.send("WebAuthn.setUserVerified", {"authenticatorId": vera.aid, "isUserVerified": False})
+        vera.pg.goto(BASE + "/you")
+        newest = keys_of("vera")[-1]
+        vera.pg.click(f".key:has(form[action$='/{newest}/remove']) .key-more summary >> text=Remove")
+        vera.pg.click(f"form[action$='/{newest}/remove'] button[type=submit]")
+        try:
+            vera.pg.wait_for_function("(k) => { const f = document.querySelector(\"form[action$='/\" + k + \"/remove']\"), s = f && f.querySelector('[data-say]');"
+                                      " return !!s && !s.hidden && !/Waiting/.test(s.textContent); }", arg=newest, timeout=15000)
+        except Exception:  # noqa: BLE001 -- a line that never came is the row's red
+            pass
+        held_say = text_of(vera.pg, f"form[action$='/{newest}/remove'] [data-say]").strip()
+        vera.cdp.send("WebAuthn.setUserVerified", {"authenticatorId": vera.aid, "isUserVerified": True})
+        check("with the phone in somebody else's hands (the passkey's own check of who holds it not passed), Remove says"
+              " a plain line under itself and nothing goes: the page stays, the passkey stays",
+              vera.pg.url.replace(BASE, "") == "/you" and len(keys_of("vera")) == 2 and held_say != ""
+              and held_say in ("No passkey was picked. Try again when you’re ready.", "That passkey didn’t check out. Try again?"),
+              f"at {vera.pg.url.replace(BASE, '')}; said {held_say!r}; her passkeys {len(keys_of('vera'))}")
+
+        # AN ADMIN'S SIGN-IN LINK, in the page: the admin's own passkey first.
+        boss.pg.goto(BASE + "/invites")
+        boss.pg.fill("#recHandle", "vera")
+        with boss.pg.expect_navigation(timeout=20000):
+            boss.pg.click("form[action$='/invites/recover'] button[type=submit]")
+        made22 = text_of(boss.pg, "#madeTitle")
+        check("Help someone back in, ten minutes on, in the page: the admin's passkey first, then the link is made as it"
+              " always was",
+              "sign-in link for @vera" in made22, made22)
+
+        # DELETE MY ACCOUNT, in the page: the wrong handle is told as it was; the right one, her passkey first, and it goes.
+        db("update social_challenges set expires_at = ? where purpose = 'proved'", ("2000-01-01 00:00:00",), write=True)
+        vera.pg.goto(BASE + "/you/delete")
+        vera.pg.fill("input[name=confirm]", "vera")
+        with vera.pg.expect_navigation(timeout=20000):
+            vera.pg.click("form[action$='/you/delete'] button[type=submit]")
+        gone22 = db("select count(*) from social_people where handle_key = 'vera'")[0][0]
+        check("Delete my account, ten minutes on, in the page: her handle typed, her passkey first, and the account goes",
+              gone22 == 0 and vera.who() is None, f"rows left {gone22}; signed in as {vera.who()}")
+        other.close()
+        vera.close()
 
     if part(16, "no page errors, no console errors, no CSP violations"):
         check("no page errors, console errors or CSP violations on the site's sign-in pages, through every"

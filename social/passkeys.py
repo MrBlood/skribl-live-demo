@@ -40,7 +40,7 @@ import sqlalchemy as sa
 from flask import current_app, request
 
 from .models import Challenge, as_utc, utcnow
-from .security import browser_sid, is_https, sid_hash, site
+from .security import browser_sid, is_https, read_aside, read_cookie_timed, sid_hash, site
 
 #: How long a page has to finish a ceremony it began.
 CHALLENGE_FOR = timedelta(minutes=5)
@@ -109,6 +109,42 @@ def begin(purpose, *, person_id=None, invite_id=None, data=None):
     return challenge
 
 
+#: IT IS YOU, SHOWN A MOMENT AGO (the security pass of Dec 24, S1; the owner's
+#: yes that day). A sign-in lasts thirty days, and three doors behind it give
+#: or take the account for good: adding a passkey (and an admin's sign-in link
+#: for somebody, which adds one), removing a passkey, and deleting the account.
+#: On a phone left unlocked, anybody holding it could add a passkey of their
+#: own and keep the account. So each of those asks that this browser showed
+#: one of the person's own passkeys (Face ID, a fingerprint, the device's
+#: code) within PROVED_FOR: at its sign-in, which a passkey made, or once
+#: more since (accounts.py /you/prove). Noted as a row of the ceremonies' own
+#: table, for this browser's session and this person, five minutes like any
+#: of them, so nothing new is kept and no cookie is added.
+PROVED_FOR = CHALLENGE_FOR
+
+
+def prove(person_id):
+    """This browser has just shown one of this person's passkeys."""
+    begin("proved", person_id=person_id)
+
+
+def proved(person):
+    """Whether this browser showed one of `person`'s passkeys within
+    PROVED_FOR: its sign-in itself (the cookie is signed once, as a passkey
+    signs it in), or a note of one shown since (prove)."""
+    data, signed_at = read_cookie_timed()
+    if not data or data.get("p") != person.public_id:
+        return False
+    if signed_at is not None and as_utc(signed_at) > utcnow() - PROVED_FOR:
+        return True
+    # Read aside (security.read_aside): a door counts its tries next (over()), whose
+    # commit would wait on a read this request's own session held open.
+    t = Challenge.__table__
+    rows = read_aside(sa.select(t.c.person_id, t.c.expires_at)
+                      .where(t.c.sid_hash == sid_hash(data["s"]), t.c.purpose == "proved"))
+    return bool(rows) and rows[0].person_id == person.id and as_utc(rows[0].expires_at) > utcnow()
+
+
 def take(purpose):
     """This browser's challenge for `purpose`, deleted as it is read, or None
     if there is none or it is too old. Used once whatever happens next."""
@@ -163,11 +199,13 @@ def verify_registration(credential, challenge, *, rp_id, origin):
         raise Refused("failed") from exc
 
 
-def authentication_options(challenge, *, rp_id):
+def authentication_options(challenge, *, rp_id, allow=()):
+    """`allow`: the passkeys that may answer (somebody already signed in,
+    shown once more: theirs alone); none named, whichever the person picks."""
     from webauthn import generate_authentication_options, options_to_json
-    from webauthn.helpers.structs import UserVerificationRequirement
+    from webauthn.helpers.structs import PublicKeyCredentialDescriptor, UserVerificationRequirement
     options = generate_authentication_options(rp_id=rp_id, challenge=challenge, timeout=TIMEOUT_MS,
-                                              allow_credentials=[],
+                                              allow_credentials=[PublicKeyCredentialDescriptor(id=c) for c in allow],
                                               user_verification=UserVerificationRequirement.REQUIRED)
     return json.loads(options_to_json(options))
 

@@ -95,6 +95,7 @@ from http.cookiejar import CookieJar
 from pathlib import Path
 
 from assertions import make_check
+import proving
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "harness"))
@@ -889,6 +890,8 @@ with sync_playwright() as p:
             friends(eve, ana)
             got = [sent(eve, "ana", seed=110), sent(ana, "eve", seed=111)]
             sids = [letter(x)["sid"] for x in got if x]
+            # its passkey shown first, as the site asks before an account goes (harness/proving.py)
+            proving.prove(eve.pg, BASE)
             c = eve.client()
             c.get("/you/delete")
             st = c.post_form("/you/delete", {"confirm": "eve"})

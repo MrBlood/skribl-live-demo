@@ -75,6 +75,7 @@ from http.cookiejar import CookieJar
 from pathlib import Path
 
 from assertions import make_check
+import proving
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "harness"))
@@ -1016,6 +1017,8 @@ with sync_playwright() as p:
             check("deleting an account, with SQLite's cascade off (on a copy), takes its devices in code, and leaves"
                   " everybody else's", out.get("fk") == 0 and out.get("had") == 1 and out.get("left") == 0
                   and out.get("others", 0) >= 1 and out.get("kept") == out.get("others"), json.dumps(out))
+            # its passkey shown first, as the site asks before an account goes (harness/proving.py)
+            proving.prove(gil.pg, BASE)
             c = gil.client()
             c.get("/you/delete")
             st_d = c.post_form("/you/delete", {"confirm": "gil"})
