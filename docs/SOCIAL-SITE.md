@@ -8420,10 +8420,13 @@ letter, a comment's Pad and Flip, the face's Pad), in `social.js` `padOver`:
   emptied. What the host and the editor each keep of a drawing is not
   touched, so it stays on the post or the reply and is on the canvas the
   next time the editor comes.
-- **Nothing has come after six seconds** (a signal too weak to load or to
-  fail; a browser that says nothing of a frame that failed): Back, under
-  "Opening the Pad…", above the frame. It puts the overlay away and says
-  nothing: the person chose. It goes again once something comes.
+- **The wait goes on:** nothing has come after six seconds (a signal too
+  weak to load or to fail; a browser that says nothing of a frame that
+  failed), or an editor's page has come and has not said ready after twelve
+  (its page arrived and one of its files did not; a slow phone's Pad is
+  still opening at six). Back, under "Opening the Pad…", above the frame. It
+  puts the overlay away and says nothing: the person chose. Every fresh open
+  is watched, the first on a page and each one after.
 - An editor's page says it is one as it is read (`window.SKRIBL_COMPOSE`,
   both editors); a page still on its way is waited for.
 - **Not tested here:** an iPhone, where what a frame that failed says to its

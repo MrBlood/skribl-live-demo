@@ -3764,6 +3764,48 @@ with sync_playwright() as pw:
             third = until22(pg, lambda g: g["ready"])
             check("...and the next tap asks for the Pad afresh, and it comes", fr3 is not None and third["ready"] and not third["late"],
                   json.dumps(third))
+
+            # AN EDITOR'S PAGE THAT CAME, AND ONE OF ITS FILES THAT DID NOT (a weak signal again): the page is there
+            # and will never say ready. Not at six seconds, which is for nothing having come at all (a slow phone's
+            # Pad is still opening then); at twelve.
+            slow22 = {}
+            if fr3:
+                fr3.click("#composeCloseBtn")
+                until22(pg, lambda g: not g["up"])
+                pg.evaluate("() => document.querySelector('#composePad iframe').setAttribute('src', 'about:blank')")
+                pg.wait_for_timeout(300)
+                stuck = []
+                pg.route("**/app.js*", lambda route: stuck.append(route) if "/static/" in route.request.url else route.continue_())
+                t22 = time.time()
+                pg.tap("#composeSheet [data-compose-open=pad]")
+                pg.wait_for_timeout(8500)
+                at8 = pg.evaluate(PAD22)
+                slow22["held a file of the editor's"] = len(stuck)
+                slow22["the editor's page came"] = pg.evaluate("""() => { try { const w = document.querySelector('#composePad iframe').contentWindow;
+                  return [w.location.pathname, !!w.SKRIBL_COMPOSE]; } catch (e) { return String(e).slice(0, 40); } }""")
+                slow22["at 8.5 s"] = {k: at8[k] for k in ("up", "ready", "late")}
+                at12 = until22(pg, lambda g: g["late"] and g["back"][1], secs=8)
+                slow22["Back after"] = round(time.time() - t22, 1)
+                slow22["then"] = {k: at12[k] for k in ("up", "ready", "late", "back", "toast", "said")}
+                if at12["late"]:
+                    pg.tap(".facepad.is-late .facepad-back")
+                    out22 = until22(pg, lambda g: not g["up"])
+                    pg.wait_for_timeout(400)
+                    out22 = pg.evaluate(PAD22)
+                    slow22["Back pressed"] = {k: out22[k] for k in ("up", "make", "said", "toast", "late")}
+                pg.unroute("**/app.js*")
+                for route in stuck:
+                    try:
+                        route.abort()
+                    except Exception:  # noqa: BLE001 -- gone with its frame
+                        pass
+            check("an editor's page that came, with one of its files that did not: at six seconds there is no Back (a slow phone's"
+                  " Pad is still opening then); at twelve there is, above the page; it puts the overlay away and says nothing",
+                  slow22.get("held a file of the editor's", 0) >= 1 and slow22.get("the editor's page came") == ["/skribl-pad", True]
+                  and slow22.get("at 8.5 s") == {"up": True, "ready": False, "late": False}
+                  and 11.5 <= slow22.get("Back after", 0) <= 16 and slow22.get("then", {}).get("back") == ["Back", True, 44]
+                  and slow22.get("Back pressed") == {"up": False, "make": True, "said": None, "toast": None, "late": False},
+                  json.dumps(slow22))
             close_ctx(ctx, pg)
         except Exception as exc:  # noqa: BLE001
             stopped(22, exc)

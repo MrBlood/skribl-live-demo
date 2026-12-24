@@ -1089,7 +1089,10 @@
     function moved(go) {
       var was = pad.fresh();
       go();
-      if (pad.fresh() !== was) { heard = false; wrap.classList.remove('is-ready'); paceFrom(); }
+      /* ...and it is watched for from here (THE EDITOR THAT DID NOT COME,
+         below): the overlay came up inside go(), while the editor before
+         this one still counted as heard, so its own watch did not start. */
+      if (pad.fresh() !== was) { heard = false; wrap.classList.remove('is-ready'); paceFrom(); if (open) watch(); }
     }
     /* WHOSE IT IS goes with what it is for: the person's public id, or nobody's
        ('~out'), as Make keeps what it holds (compose.js KEPT). */
@@ -1169,12 +1172,16 @@
           module's own copy, the editor's note of what is being drawn) is not
           touched, so a drawing opened to be changed is on the canvas the
           next time the editor comes.
-       2. NOTHING HAS COME AFTER LATE_MS (a signal too weak to load or to
-          fail; a browser that says nothing of a frame that failed): the veil
-          offers Back, above the frame, which puts it away the same and says
-          nothing: the person chose. It goes again once something comes.
+       2. THE WAIT GOES ON: nothing has come after LATE_MS (a signal too weak
+          to load or to fail; a browser that says nothing of a frame that
+          failed), or an editor's page has come and has not said ready after
+          SLOW_MS (its page arrived and one of its files did not, so it will
+          never say so; twice the longest open measured on a slow phone).
+          The veil offers Back, above the frame, which puts it away the same
+          and says nothing: the person chose. It goes again if the editor
+          says ready after all.
        Looked at again every two seconds while it is up and unheard. */
-    var LATE_MS = 6000, AGAIN_MS = 2000, late = 0, back = null;
+    var LATE_MS = 6000, SLOW_MS = 12000, AGAIN_MS = 2000, late = 0, back = null, since = 0;
     function inside() {
       var w;
       try {
@@ -1211,13 +1218,14 @@
       /* Only the long wait shows Back: a look made because the frame loaded
          (the blank it is cleared to loads too) changes nothing here. */
       if (!loaded) {
-        wrap.classList.toggle('is-late', is === 'none');
+        wrap.classList.toggle('is-late', is === 'none' || Date.now() - since >= SLOW_MS);
         late = setTimeout(look, AGAIN_MS);
       }
     }
     function watch() {
       unwatch();
       if (heard) return;
+      since = Date.now();
       late = setTimeout(look, LATE_MS);
     }
     frame.addEventListener('load', function () { look(true); });

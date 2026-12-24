@@ -1872,9 +1872,10 @@ body.focus .top { justify-content: center; }
 }
 .facepad.is-ready .facepad-wait { opacity: 0; }
 /* THE EDITOR THAT DID NOT COME (social.js padOver, Dec 24): when nothing has
-   come after six seconds, Back, under the veil's words and above the frame,
-   which is still empty. Not there otherwise (visibility, so it is never
-   pressed unseen), and it comes as the veil's words went: a fade. */
+   come after six seconds (or an editor's page has, and has not said ready
+   after twelve), Back, under the veil's words and above the frame. Not there
+   otherwise (visibility, so it is never pressed unseen), and it comes as the
+   veil's words went: a fade. */
 .facepad-back {
   position: absolute; top: calc(50% + 28px); left: 50%; transform: translateX(-50%); z-index: 1;
   opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0s linear 0.2s;
