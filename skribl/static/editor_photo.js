@@ -129,8 +129,16 @@ photoInput.addEventListener('change', async (e) => {
     // readToken guard still applies — a fast remove/replace must never let a
     // stale photo's normalized result win. On any failure, fall back to the
     // original so the photo is never dropped.
+    // STILL THIS PHOTO, AND STILL THERE: asked of the picture's own file
+    // (Remove empties it), not of whether it shows. Asked of its display, a
+    // photo switched off while its bytes were still being made smaller lost
+    // them for good: switched on again it showed, and no draft, file or post
+    // made after had it. And a photo that was off, brought back by a reload,
+    // is switched off as its picture loads (editor_draft.js photoOff), which
+    // can be before this: the first build of that lost its bytes one run in
+    // a few, on a busy box (Dec 24).
     const attach = (data) => {
-      if (photoBgImg._readToken === readToken && photoBgImg.style.display !== 'none') {
+      if (photoBgImg._readToken === readToken && photoBgImg.getAttribute('src')) {
         photoBgImg._draftData = data;
       }
     };

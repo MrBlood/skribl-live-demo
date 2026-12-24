@@ -655,7 +655,12 @@ with sync_playwright() as sp:
     # ...AND THE PERSON'S OWN COPIES KEEP IT OFF: a file, and New's Undo.
     pg.evaluate(FLIP_IT)
     pg.wait_for_timeout(300)
+    try:   # its bytes are in hand (a reload reads them in again, a moment after the photo shows)
+        pg.wait_for_function("() => !!photoBgImg._draftData", timeout=8000)
+    except Exception:  # noqa: BLE001 -- read below
+        pass
     mine3 = pg.evaluate("() => serializeSkribl({ draft: true })")
+    held3 = bool(((mine3.get("frames") or [{}])[0].get("photo") or {}).get("data"))
     pg.click("#menuBtn")
     pg.wait_for_timeout(400)
     pg.click("#menuNewTile")
@@ -664,20 +669,50 @@ with sync_playwright() as sp:
     pg.wait_for_timeout(600)
     new3 = pg.evaluate(PHOTO_IS)
     undone = pg.evaluate("() => { const u = [...document.querySelectorAll('#toast button')].find(x => /undo/i.test(x.textContent)); if (u) u.click(); return !!u; }")
-    pg.wait_for_timeout(900)
+    try:   # the lines back, and the photo's row settled: waited for, not paused for
+        pg.wait_for_function("(n) => strokes.length === n && typeof photoAttached === 'function' && photoAttached()", arg=off["lines"], timeout=8000)
+    except Exception:  # noqa: BLE001 -- read below
+        pass
+    pg.wait_for_timeout(300)
     undo3 = pg.evaluate(PHOTO_IS)
     ctx.close()
     ctx, pg, errs2 = page_on(b)
     ready3(pg)
     pg.set_input_files("#draftInput", as_file("with-a-photo-off.skribl", mine3))
-    pg.wait_for_timeout(1200)
+    try:
+        pg.wait_for_function("(n) => strokes.length === n && typeof photoAttached === 'function' && photoAttached()", arg=off["lines"], timeout=8000)
+    except Exception:  # noqa: BLE001 -- read below
+        pass
+    pg.wait_for_timeout(300)
     file3 = pg.evaluate(PHOTO_IS)
     check("...New takes it away and its Undo brings it back, off; and the drawing saved as a file opens with its photo"
           " there, off",
-          not new3["attached"] and undone and undo3["attached"] and not undo3["shown"] and undo3["on"] == "false"
+          held3 and not new3["attached"] and undone and undo3["attached"] and not undo3["shown"] and undo3["on"] == "false"
           and file3["attached"] and not file3["shown"] and file3["on"] == "false" and file3["lines"] == off["lines"],
-          json.dumps({"after New": new3, "after its Undo": undo3, "the file opened": file3}))
+          json.dumps({"the copy holds the photo": held3, "after New": new3, "after its Undo": undo3, "the file opened": file3}))
     ctx.close()
+    # SWITCHED OFF WHILE ITS BYTES ARE STILL BEING READ IN (they are made smaller first, which takes a moment on a
+    # phone's photo; held up here so the switch is surely inside it): the bytes are kept all the same. They were
+    # dropped for good, asked of whether the photo showed: switched on again it showed, and no file or post had it.
+    ctx, pg, errs4 = page_on(b)
+    pg.evaluate("""() => { const real = normalizePhotoDataURL; window.__held = 0;
+      normalizePhotoDataURL = function (f, o) { window.__held++; return new Promise(r => setTimeout(() => r(real(f, o)), 900)); }; }""")
+    pg.set_input_files("#photoInput", PHOTO)
+    pg.wait_for_function(PHOTO_ON, timeout=8000)
+    pg.evaluate(FLIP_IT)                         # off, with the read still out
+    early = pg.evaluate("() => ({ held: window.__held, bytes: !!photoBgImg._draftData })")
+    pg.wait_for_timeout(1500)
+    pg.evaluate(FLIP_IT)                         # on again
+    pg.wait_for_timeout(300)
+    late = pg.evaluate("""() => ({ bytes: !!photoBgImg._draftData, shown: (""" + PHOTO_ON[6:] + """),
+      post: !!(serializeSkribl().frames[0].photo || {}).data })""")
+    check("a photo switched off while its bytes are still being read in keeps them: switched on again it shows, and what a"
+          " post would send holds it (it showed, and nothing made after had it)",
+          early == {"held": 1, "bytes": False} and late == {"bytes": True, "shown": True, "post": True},
+          json.dumps({"switched off mid-read": early, "switched on again": late}))
+    check("no page errors around a photo switched off mid-read", not errs4, "; ".join(errs4[:2]))
+    ctx.close()
+
     # A PHOTO ALONE, SWITCHED OFF, IS STILL A DRAWING BEGUN: not "nothing on the canvas", its copy not cleared.
     ctx, pg, errs3 = page_on(b)
     add_photo(pg)
