@@ -12,6 +12,64 @@ otherwise. For each line: do it, and it is right if what follows the arrow
 happens. Anything else is a bug; `•••` → **Report a problem** copies the
 details to send with it.
 
+## Ten minutes, first: what only a hand and an ear can tell (Dec 24)
+
+The owner's brief for the three days: "cut my device check to ten minutes of
+taps that only a hand and an ear can do, and say plainly what that engine
+cannot tell us." These twelve are that. Everything under this section is the
+long list, for when one of these goes wrong or a release is shown to people.
+
+In the Blooby app, opened from its Home Screen icon, signed in.
+
+- [ ] **It opens.** Swipe Blooby away, open it again → the splash, then Home,
+      sharp at the top and with its bar at the very foot of the screen.
+- [ ] **The pull.** On Home, pull down far and let go → the ring turns and
+      the page reloads, once and smoothly. (Seen, Dec 23: "The reload
+      works.") Pull a little and let go → it glides shut.
+- [ ] **A line of a poem.** The pencil, type a line, then swipe Blooby away
+      and open it again → the pencil still holds your line.
+- [ ] **Typing.** While typing it, the page does not zoom in, and when the
+      keyboard goes the bar is back at the foot of the screen.
+- [ ] **A hill.** The pencil → Draw → one long line with a finger → it
+      follows the finger with no gaps, and the page under it does not move.
+      Two fingers pinch → it zooms and leaves no mark.
+- [ ] **Done, Add to post, Post** → your post's page, and the drawing draws
+      itself there.
+- [ ] **A moon.** On somebody's drawing, the pen → theirs is faint under
+      your finger → a small line → Done → Post → it plays theirs, then yours.
+- [ ] **Turned.** Turn the phone sideways and back, on Home and in the Pad →
+      each comes back as it was, and every button still answers. If one does
+      not: a screenshot, and which screen (this is the lock-up of Dec 23).
+- [ ] **By ear.** A post with a song, sound on → you hear it. Flip the
+      ringer switch to silent and play it again → note whether you still
+      hear it (nobody has said yet).
+- [ ] **A video out.** In the Pad, ⋯ → Export → Video → on "Your video",
+      Make the video → Save to Photos → in Photos it plays, with its song.
+- [ ] **The stopwatch.** Tap round for a minute (Home, the Gallery, a post,
+      your profile), then Settings → Running Blooby → read out the line
+      under "Where that time goes".
+- [ ] **The look.** Anything soft, grey, cramped or jumpy on the way: a
+      screenshot. You catch what no check does.
+
+**What the iPhone engine on GitHub has told us, and what it cannot.** After
+every merge, WebKit (the engine Safari is built on, in its Linux build, on an
+iPhone 15's screen) walks this same story on Blooby's own pages: a line typed
+in Make and kept over a reload; posted, and not in Make again on Back; a line
+drawn in the Pad over the page, posted, and its player showing ink; a friend's
+draw-back, and the first artist finding it; the Studio, the full-screen feed,
+Settings, the Gallery, Activity, a profile's tabs; the pull to refresh's own
+code, with a finger played by events of a finger's shape; and whether the
+engine says when it first painted, for the stopwatch
+(`harness/webkit_smoke.py`). So a script error, a missing feature or a
+refused request in that engine is found there, not on your phone. IT CANNOT
+TELL US: a finger on glass (how a line follows it, a palm, a pinch); the Home
+Screen app itself (its frame, the clock's strip, Liquid Glass at the top,
+the bar at the foot, what a swipe away keeps); how the pull feels, or whether
+the page stretches under it; the keyboard and the zoom it can cause; the
+ringer switch and anything you hear; Save to Photos; a passkey and Face ID;
+the phone turned; San Francisco's own shapes; and what the phone does to an
+app it has put away. Those twelve taps are for exactly that.
+
 ## First time: the hello
 
 The hello plays once per browser, on the first visit. Add `?hello=again` to
