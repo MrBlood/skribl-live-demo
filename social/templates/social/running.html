@@ -70,9 +70,9 @@
         {% set ph = s.phone %}
         {% set by %}{% for kind, mid, n in ph.pages[:4] %}{{ s.phone_names.get(kind) or (flows_ui.name if kind == 'watch' else 'other pages') }} {{ secs(mid) }}{% if not loop.last %} · {% endif %}{% endfor %}{% endset %}
         {{ row(ic.phone(), 'On a phone, a tap shows its page in ' ~ ('under 0.1 s' if ph.mid < 0.1 else 'about ' ~ '%.1f'|format(ph.mid) ~ ' s'),
-               by ~ '. The slowest took ' ~ secs(ph.slow) ~ ', of ' ~ ph.n ~ (' tap' if ph.n == 1 else ' taps') ~ ' in the last hour.') }}
+               by[:1]|upper ~ by[1:] ~ '. The slowest took ' ~ secs(ph.slow) ~ ', of ' ~ ph.n ~ (' tap' if ph.n == 1 else ' taps') ~ ' in the last hour.') }}
         {{ row(ic.phone(), 'Where that time goes',
-               secs(ph.lead) ~ ' before the page is asked for, ' ~ secs(ph.trip) ~ ' until it starts to arrive, ' ~ secs(ph.draw) ~ ' for the phone to draw it.') }}
+               secs(ph.lead)[:1]|upper ~ secs(ph.lead)[1:] ~ ' before the page is asked for, ' ~ secs(ph.trip) ~ ' until it starts to arrive, ' ~ secs(ph.draw) ~ ' for the phone to draw it.') }}
       {% else %}
         {{ row(ic.phone(), 'No taps timed in the last hour', 'A phone’s own count, from a tap to its page showing, is kept for an hour, and nothing of who tapped.') }}
       {% endif %}
