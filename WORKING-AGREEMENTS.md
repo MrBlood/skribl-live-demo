@@ -670,6 +670,13 @@ blank page as full, imports that parsed but did not import.)
   three frames' travel, not a jump. (Main red after #1512, a row older than
   this rule: verify_socialapp's steps, "208.9 of 439.3px" in one read on a
   runner that held the page up for a twentieth of a second.)
+- **A CHECK WAITS FOR THE THING, NEVER FOR A PAUSE OF ITS OWN CHOOSING**, when
+  the thing is another program's to bring: a list filled as its answers come,
+  a drawing an editor hands back. A pause is a guess, and a busy runner
+  outlasts it. (Main red twice on Dec 24, both in lanes that run only after a
+  merge: the Firefox smoke read the Library's list 0.9 s in; the iPhone
+  engine's walk looked for a handed-back drawing 0.9 s after Done, and then
+  waited half a minute for a button a draw-back does not show.)
 - **NEVER `git checkout` OR `git stash` A FILE THAT HOLDS UNCOMMITTED WORK.**
   Read an old version with `git show <rev>:<path> > /tmp/copy`; fix forward.
 

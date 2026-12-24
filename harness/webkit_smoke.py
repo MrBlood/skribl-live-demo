@@ -462,9 +462,18 @@ with sync_playwright() as p:
         if fr.evaluate("() => typeof recording !== 'undefined' && !!recording"):
             fr.click("#recordBtn")
             pg.wait_for_timeout(900)
-        if pg.evaluate("() => !!window.SocialComposer.attached()"):
-            pg.wait_for_timeout(500)
-            return
+        # WHICHEVER COMES: the drawing handed straight back (a draw-back), or the editor's own Post to press. Never
+        # a guess after a pause of the walk's choosing: a hand-back that took longer than 0.9 s on a busy runner was
+        # taken for "not a draw-back", and the walk then waited half a minute for a Post button a draw-back does not
+        # show (main after #1514, the iPhone engine's lane: "Frame.click: Timeout 30000ms exceeded").
+        end = time.time() + 20
+        while time.time() < end:
+            if pg.evaluate("() => !!window.SocialComposer.attached()"):
+                pg.wait_for_timeout(500)
+                return
+            if fr.locator("#postBtn").is_visible():
+                break
+            pg.wait_for_timeout(200)
         fr.click("#postBtn")
         pg.wait_for_timeout(600)
         fr.evaluate("() => { const b = document.querySelector('#postAs:not([hidden]) button[data-as=post]'); if (b && !b.classList.contains('on')) b.click(); }")
