@@ -76310,3 +76310,74 @@ LEARNED:
   eight minutes in, before a suite had finished. A battery gets a copy of its own (a worktree at the commit).
 - A CALIBRATION RUN IS FIFTEEN RUNS OF THE CONTROL TOO: the flaky row showed as a row red beside a break that
   does not touch it.
+
+## After v331 -- It is you, asked once more: the passkey shown first before an account's keys change (Dec 24, built 8:30 to 9:40 AM, in a pull request of its own about noon)
+
+THE OWNER'S YES, 8:00 AM, to the picks on the page "Blooby, walked": "I like all your ideas." S1 there, from the
+morning's security pass: a sign-in lasts thirty days, and on a phone left unlocked anybody holding it could open
+Settings, add a passkey of their own, and keep the account for good. My pick was that the passkey is asked for
+once more before a passkey is added or removed, or the account deleted. In a pull request of its own, after #1522.
+
+WHAT WAS BUILT (docs/SOCIAL-SITE.md 154; social/passkeys.py `proved`, accounts.py, passkey.js):
+- THE RULE: each door asks that this browser showed one of the person's own passkeys within five minutes. A
+  sign-in counts for its first five (the cookie is signed once, by the passkey that signs it in, so its time is
+  the sign-in's own). After that the passkey is shown once more (/you/prove/options and /verify: a sign-in's
+  ceremony, for the signed-in person's own passkeys alone), and a note of it is kept five minutes as a row of
+  the ceremonies' own table (social_challenges, purpose `proved`) for this browser's session and this person.
+  NO NEW TABLE, NO NEW COOKIE, nothing kept longer than a ceremony's challenge is.
+- THE DOORS, FOUR AND NOT THREE: Add a passkey, a passkey's Remove, Delete my account, AND AN ADMIN'S SIGN-IN
+  LINK FOR SOMEBODY (Help someone back in, and Make a sign-in link for an ask from Sign in): it adds a passkey
+  to an account by another door, so the owner's own phone left unlocked could have made a way in to anybody's
+  account. It was not on the page the owner said yes to; said to the owner.
+- WHAT A PERSON SEES: one tap, the phone's own prompt (Face ID, a fingerprint, the code), and the thing goes as
+  it always did. Inside five minutes of signing in, nothing new at all. One sentence where a door asked and was
+  not shown it: "That needs your passkey first, so we know it’s you. Nothing changed."
+- proved() READS ASIDE (security.py `read_aside`): asked through the request's own session it held a read open
+  across the rate limit's write, and SQLite answered the next ceremony 503. The limit is asked before anything
+  is read on the request's session, as everywhere else.
+- THE SUITES' BARE CLIENTS show a passkey first where they post one of these forms (harness/proving.py; seven
+  suites' account deletions): the same ceremony a person's browser runs, not a way round it.
+- NOT TESTED HERE: an iPhone and Windows Hello. Add a passkey is two prompts from one tap where the first is
+  needed, and Safari has wanted a tap for each in some versions: a browser that will not put up the second says
+  "No passkey was picked", and the next tap goes straight to the new one, since the showing lasts five minutes.
+  On the owner's device list (docs/DEVICE-CHECKLIST.md, "It is you, asked once more").
+
+CHECKS: verify_socialauth 22, thirteen rows. SHOWN RED, twenty breaks, each on a copy with a server of its own
+(control 11/11 on the first pass): Add asking nothing 8/11, the new passkey's own answer not asked 10/11, an
+admin's link asking nothing 10/11, the link for an ask asking nothing 10/11, anybody's passkey proving 10/11, the
+challenge naming nobody 10/11, Settings saying nothing 10/11, a note good in any browser 10/11, a note that never
+runs out 9/11, a sign-in proving nothing 9/11, a form that does not show it first 6/11; Remove asking nothing,
+Delete asking nothing, a sign-in proving for good and Add not showing it first each red and then stopped at the
+step after (the passkey the next step wanted was gone).
+- FOUR STAYED GREEN ON THAT PASS, and each was a row that did not ask. A note kept for somebody else on this
+  browser: no row made one (a row now points the note at another person; the door asks). The page's own word
+  for a door that asked: the page always showed the passkey first, so the word was never reached (a row now
+  tells the page "shown" where the site knows better). Delete and Invites not saying why: THE ROW LOOKED FOR
+  THE SENTENCE ANYWHERE IN THE PAGE, and each of those pages carries it among the words its script may say; it
+  looks for the page's own line now. With those, each of the four 12/13 (control 13/13).
+
+RUN, in CI's faces, three at a time, in a copy of the branch: nineteen suites green in 28 minutes, none red, none
+intermittent (verify_socialauth 127/127, verify_socialsettings 61/61, verify_social 74/74, verify_lock 53/53,
+verify_socialbookmarks 37/37, verify_socialletters 59/59, verify_sociallikes 115/115, verify_socialmentions 51/51,
+verify_socialposts 86/86, verify_socialposts2 153/153, verify_socialpush 126/126, verify_socialreposts 116/116,
+verify_socialfirst 34/34, verify_socialcomments 208/208, verify_socialprofile 118/118, verify_socialsafety 57/57,
+verify_brand 37/37, verify_docs 170/170, verify_socialinput 13/13). Then verify_socialauth whole again with the
+two rows more: 129/129 on SQLite, and 129/129 on this box's PostgreSQL, made to order words as CI's does
+(harness/README.md), started for it and stopped after.
+
+FOUND ON THE WAY, and the suite's, not Blooby's:
+- EIGHT OF THE SUITE'S OLDER STEPS PRESSED A DOOR AND WAITED FOR "THE PAGE TO LOAD", which had loaded already;
+  they had always read the next page only because it came at once. With the passkey shown first it comes a
+  moment later, and they read the page they were on: four rows red on the suite's first whole run (it had been
+  run a section at a time until then, which is how this reached a battery). They wait for the page the press
+  brings. The suites that already did (comments', the profile's, safety's deletions) needed nothing.
+
+LEARNED:
+- A NEW SECTION IS NOT THE SUITE. Section 22 was green alone for two hours while the suite it lives in had four
+  rows red under the same change. The suite is run whole before anything is said of it.
+- "IN THE PAGE" IS NOT "SAID ON THE PAGE": a page carries words it may say later. A row about what a page says
+  asks for the line that says it.
+- TWO AUTHENTICATORS ON ONE PAGE: the one that does not hold the passkey answers a sign-in's question with a
+  failure if its presence is automatic, before the one that holds it can answer. A row that adds a second passkey
+  turns each one's presence on for its own step. And a device that holds a passkey will not make a second for
+  the same account, so that row needs a second device, as a person does.
