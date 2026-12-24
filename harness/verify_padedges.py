@@ -102,7 +102,12 @@ def stroke(pg, pts, steps=8):
 def add_photo(pg):
     pg.set_input_files("#photoInput", PHOTO)
     pg.wait_for_function(PHOTO_ON, timeout=8000)
-    pg.wait_for_function("() => window.SkriblDraftStore.get('pad:photo').then(r => !!(r && r.blob))", timeout=8000)
+    # Asked again until it is so, each answer awaited: a wait_for_function whose question answers with a promise
+    # takes the promise for its yes, and this one had gone by at once since it was written (Dec 24).
+    for _ in range(80):
+        if pg.evaluate("() => window.SkriblDraftStore.get('pad:photo').then(r => !!(r && r.blob), () => false)"):
+            break
+        pg.wait_for_timeout(100)
     pg.evaluate("() => openDrawer(null)")
     pg.wait_for_timeout(200)
 
@@ -477,12 +482,24 @@ with sync_playwright() as sp:
         third.wait_for_load_state("load")
         third.wait_for_function("() => typeof strokeGroups !== 'undefined' && !!window.SkriblSavedDrafts && strokes.length > 0", timeout=15000)
         third.wait_for_timeout(900)
-    kept7 = third.evaluate("() => window.SkriblSavedDrafts.list().then(l => l.map(d => d.title || ''), () => null)")
+    kept7 = third.evaluate("() => window.SkriblSavedDrafts.list().then(l => l.map(d => [d.id, d.title || '']), () => null)")
     said7 = third.evaluate("() => { const t = document.getElementById('toast'); return t && !t.hidden ? t.textContent.trim() : ''; }")
+    # ...AND THE DRAFT IS THE PHOTO'S, NOT A DRAFT'S NAME OVER NOTHING: opened from Drafts, the photo is on the canvas.
+    back7 = None
+    if kept7 and len(kept7) == 1:
+        fourth = tab("/skribl-pad?draft=" + str(kept7[0][0]))
+        try:
+            fourth.wait_for_function(PHOTO_ON, timeout=8000)
+        except Exception:  # noqa: BLE001 -- read below
+            pass
+        back7 = fourth.evaluate("() => ({ photo: " + PHOTO_ON[6:] + ", name: (photoBgImg && photoBgImg._fileName) || null, lines: strokes.length })")
+        fourth.close()
     check("a photo with no line yet, and another drawing opened over it from the question: the photo's drawing is kept in"
-          " Drafts first, and the Pad says where it went",
-          asked7 and photo7 and before7 == 0 and kept7 is not None and len(kept7) == 1 and "Drafts" in said7,
-          json.dumps({"asked": asked7, "the photo on": photo7, "drafts before": before7, "drafts after": kept7, "said": said7}))
+          " Drafts first, the Pad says where it went, and opened from Drafts the photo is there",
+          asked7 and photo7 and before7 == 0 and kept7 is not None and len(kept7) == 1 and "Drafts" in said7
+          and back7 is not None and back7["photo"] is True and back7["lines"] == 0,
+          json.dumps({"asked": asked7, "the photo on": photo7, "drafts before": before7, "drafts after": kept7, "said": said7,
+                      "opened from Drafts": back7}))
     ctx.close()
 
     # THE AUDIT'S FOURTEENTH: a file opened with the storage refusing every write. The pill said so; the Pad's own
