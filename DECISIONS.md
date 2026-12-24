@@ -74269,3 +74269,50 @@ THE TWO OTHER REDS OF MAIN'S RUN AFTER #1494 (the entry above): verify_musicundo
 verify_socialfollow 89/89 alone here. And the four jobs run again on CI (read
 at 4:58 PM): sqlite 15/16 green and postgresql 8/10 green, so both were the box being busy, not a
 defect; sqlite 1/16 and postgresql 2/10 red again, as the same tree had to be (verify_standin).
+
+## After v331 -- The tab's first day, and a Save with no signal: the tab steps aside for the name's bar and stands on the paper's own edge; "That didn't reach us" (Dec 23, about 4 to 5:15 PM)
+
+FOUND TRYING THE GRID'S SQUARE "a piece in the Studio x the signal gone" (the entry under this one, G15), on
+the practice site, a phone. Three small things, all mended; nothing else on screen changes.
+
+1. SAVE WITH NO SIGNAL SPOKE IN THE BROWSER'S WORDS. The menu's Save, its name's bar, Save, with the signal
+   gone: the toast said "Failed to fetch" (an iPhone's own are "Load failed"). The drawing stays on the
+   canvas and on the device, and Save again with the signal back saves it once. MENDED (lib/savedrafts.js,
+   `reach`): the four things the drafts ask of the account (the list, a draft, a save, a delete) say "That
+   didn't reach us. Check your connection and try again.", the sentence a post, a comment and a face already
+   say. One module, both editors.
+2. THE TAB STOOD IN THE NAME'S BAR. #1491's tab, on its first day: with the name's bar dropped from the
+   header (the menu's Save on a piece with no name) the tab stood 5px into the bar's card. MENDED
+   (lib/modetab.js): it steps aside for the name's bar, by fading, as it does for a toast that lies on its
+   place and for a draw-back's pill.
+3. HALF A PIXEL INTO THE PAPER. With Tune open on a phone the paper stands on a part of a pixel (its top at
+   421.39) and the tab's foot was put on a whole one (421.9 against 421.4). MENDED: its foot is the paper's
+   own edge wherever the paper is; nothing is rounded.
+
+THE ROWS: verify_hello's steps-aside row gains the name's bar, and a new row holds the tab's foot to the
+paper's top edge with the paper on a part of a pixel (the header's margin made 7.3px; Tune open).
+verify_clouddrafts, section 9: Save with no signal says so in the app's own words, on the Pad and on Flip,
+and with the signal back the same Save saves.
+SHOWN RED (harness/tools/breaks.py): verify_hello's site part: control 33/33; the tab left standing in the
+name's bar, 32/33; its foot rounded off the paper's edge, 32/33. verify_clouddrafts: control 121/121; the
+browser's own words let through, 120/121.
+
+THE ROW'S OWN FAULT, AND WHAT CAL TOOK IT FOR. The drafts' row first "hung": a press on the menu waited its
+thirty seconds and gave up, in the control and in the break alike. Cal read that as a page gone still, and
+for some minutes as the owner's lock-up ("no buttons work"), and put the browser's debugger on it. The page
+was answering all along. The row pressed the Pad's menu button (`#menuBtn`) on Flip, whose is `#moreBtn`.
+A PRESS THAT CANNOT BE MADE IS READ FOR WHICH PAGE AND WHICH BUTTON BEFORE IT IS A FREEZE: the log's line
+names the suite's own line, and that line was the second time round the loop, Flip's.
+
+RUNS, three at a time (the full battery was not run): verify_pointerpad 66/66,
+verify_hello 61/61, verify_clouddrafts 121/121, verify_sizeclass 89/89, verify_layout 257/257,
+verify_firstopen 17/17, verify_a11ypages 162/162, verify_ux 491/491, verify_names 9/9, verify_drafts
+104/104, verify_composer 59/59, verify_docs 170/170, verify_surfaces 16/16: thirteen suites, 1,622 rows,
+green at once. The gate's own list 25/25. verify_ux took 502 s here beside two others and was named near
+CI's 600 (471 and 443 s on CI by #1488's entry); it gained no row here, and its next rows belong in a
+suite of their own, as that entry says.
+
+WHAT IT DOES TO FLIP: shared. lib/modetab.js and lib/savedrafts.js are both editors' own.
+AGAINST THE PILLARS: kind (words a person can act on, where the browser's were nobody's); crisp (the tab's
+foot on the paper's edge, to the part of a pixel). DOES IT HELP SOMEONE BECOME MORE FULLY THEMSELVES: no
+more than any mend does; it keeps the page out of the way of the drawing.
