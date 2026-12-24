@@ -161,6 +161,7 @@ import secrets
 import socket
 import sqlite3
 import owndb
+import said as said_where
 import subprocess
 import sys
 import tempfile
@@ -5729,7 +5730,7 @@ with app.test_request_context("/"):
             pg.wait_for_timeout(1200)
             after21 = pg.evaluate(ROW21)
             shown21 = pg.evaluate("() => +getComputedStyle(document.querySelector('[data-prof-body]')).opacity")
-            said21 = pg.evaluate("() => { const s = document.querySelector('[data-page-say]'); return s && !s.hidden ? s.textContent : null; }")
+            said21 = pg.evaluate(said_where.WORDS)   # the page's own line in view, else the toast (harness/said.py)
             close_ctx(ctx, pg)
             check("a switch that cannot reach the site puts the pills back on what the posts show (New, the window unseen),"
                   " brings the posts back into view, unchanged, and says why, kindly",

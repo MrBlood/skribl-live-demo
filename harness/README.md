@@ -190,6 +190,14 @@ green here and red on a slow runner. So `proving.prove(qua.pg, BASE)` first,
 in the person's own page; the note is its session's, which a client made
 from that browser's cookies shares.
 
+**What a page said when something did not go is read wherever it said it**
+(Dec 24): `harness/said.py`, `pg.evaluate(said.WORDS)`. A feature's words for
+the page's own line are said in that line when it is in view and by the
+site's toast when it is not (`social.js` `SocialSay`), and which of the two
+depends on how long the page is. A row that asks "does it say why" asks
+both. (Three rows read the line alone and went red in the first battery
+after `SocialSay`.)
+
 **A suite that boots a server of its own asks `harness/owndb.py` for its
 database** (Dec 23): `OWN = owndb.fresh(path)`, `DATABASE_URL=OWN.url` for the
 server, `OWN.connect()` for the suite's own look inside. It gets a sqlite file

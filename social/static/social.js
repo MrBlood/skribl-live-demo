@@ -151,9 +151,6 @@
      on the Gallery), where it never rose. */
   (function siteToast() {
     var UNDO_MS = 7000, SAY_MS = 2800;
-    /* What the bars may cover of the page's own line (SocialSay): the top
-       bar's height, and the phone's bar at the foot with room for a toast. */
-    var SAY_TOP = 56, SAY_FOOT = 96;
     var box = doc.querySelector('[data-site-toasts]');
     var toast = box ? box.querySelector('.mu-toast') : null;
     var said = toast ? toast.querySelector('[data-mute-said]') : null;
@@ -283,8 +280,11 @@
        at the feet of the feed, 5,000px below). window.SocialSay(line, text,
        near): a feature's words for the page's line (.say, role=status).
        WITH THE LINE IN VIEW, the line says them, as it always did. OUT OF
-       VIEW (or under the bars), the toast says them and the line stays
-       empty, so they are said once, to the eye and to a screen reader alike.
+       VIEW, the toast says them and the line stays empty, so they are said
+       once, to the eye and to a screen reader alike. IN VIEW IS ASKED OF THE
+       PAINT, not of where the line's box is: what is painted at its first
+       and last rows is the line itself (a bar, a sheet or the screen's edge
+       over either, and it is not).
        `near`: a selector for what was pressed (every heart), which the
        toast keeps clear of, as it does of the menus. No words: the line is
        emptied. */
@@ -293,8 +293,9 @@
       if (!text) { line.textContent = ''; line.hidden = true; return; }
       line.textContent = text;
       line.hidden = false;
-      var r = line.getBoundingClientRect(), h = window.innerHeight || doc.documentElement.clientHeight;
-      var seen = r.height > 0 && r.top >= SAY_TOP && r.bottom <= h - SAY_FOOT;
+      var r = line.getBoundingClientRect(), x = r.left + r.width / 2;
+      var painted = function (y) { var at = doc.elementFromPoint(x, y); return !!at && (at === line || line.contains(at)); };
+      var seen = r.height > 4 && painted(r.top + 2) && painted(r.bottom - 2);
       if (seen || !toast) return;
       line.textContent = '';
       line.hidden = true;

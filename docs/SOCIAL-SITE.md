@@ -8444,9 +8444,11 @@ on the practice site. The same line takes a like's, a post's, a follow's and
 a tab's words on every page that has one.
 
 - **`window.SocialSay(line, text, near)`** (`social.js`): with the page's
-  line in view, the line says the words, as it always did. Out of view, or
-  under the bars, the site's toast says them and the line stays empty, so
-  they are said once, to the eye and to a screen reader alike. `near` is a
+  line in view, the line says the words, as it always did. Out of view, the
+  site's toast says them and the line stays empty, so they are said once, to
+  the eye and to a screen reader alike. In view is asked of the paint (what
+  is painted at the line's first and last rows is the line itself), so a
+  line whose box is on the screen and under the phone's bar is not in view. `near` is a
   selector for what was pressed (every heart), which the toast keeps clear
   of as it does of the menus.
 - **Who says through it:** `likes.js` (a like that did not go), `posts.js`

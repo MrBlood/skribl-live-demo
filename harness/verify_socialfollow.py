@@ -90,6 +90,7 @@ import secrets
 import socket
 import sqlite3
 import owndb
+import said as said_where
 import subprocess
 import sys
 import tempfile
@@ -1742,7 +1743,7 @@ with sync_playwright() as p:
             pg.wait_for_timeout(1200)
             back = pg.evaluate(PILL, "[data-home-pill]")
             seen_sw = pg.evaluate("() => +getComputedStyle(document.querySelector('[data-feed-swap]')).opacity")
-            said = pg.evaluate("() => { const s = document.querySelector('[data-feed-say]'); return s && !s.hidden ? s.textContent : null; }")
+            said = pg.evaluate(said_where.WORDS)   # the page's own line in view, else the toast (harness/said.py)
             after_sw = pg.evaluate(FEED)
             close_ctx(ctx, pg)
             check("a switch that cannot reach the site puts the pill back on what the posts show, brings the posts back"

@@ -3885,6 +3885,37 @@ with sync_playwright() as pw:
                   80 <= foot <= 112 and low["toast"] == NETWORK23 and low["toast_seen"] and not low["toast_over_heart"],
                   json.dumps({"the heart's middle above the screen's foot": foot, "said": low}))
 
+            # ...AND THE LINE'S BOX ON THE SCREEN BUT UNDER THE BAR (the feed scrolled to its very end: the line is the
+            # last thing on the page, and the phone's bar stands over it): in view is asked of the paint, so the toast.
+            pg.wait_for_timeout(3000)          # the toast's own time
+            go(pg, "/?show=everyone")
+            under = pg.evaluate("""(words) => { const line = document.querySelector('[data-feed-say]');
+              window.scrollTo(0, document.documentElement.scrollHeight);
+              // As it will be when it speaks: shown now, the page where it stands (never scrolled to it).
+              line.hidden = false; line.textContent = words;
+              const r = line.getBoundingClientRect(), x = r.left + r.width / 2;
+              const own = y => { const at = document.elementFromPoint(x, y); return !!at && (at === line || line.contains(at)); };
+              const over = document.elementFromPoint(x, r.bottom - 2);
+              const out = { box: [Math.round(r.top), Math.round(r.bottom), innerHeight], box_on_screen: r.top >= 0 && r.bottom <= innerHeight,
+                            first_row_painted: own(r.top + 2), last_row_painted: own(r.bottom - 2),
+                            over_it: over ? (over.closest('nav') ? 'the bar' : over.tagName.toLowerCase()) : null };
+              line.textContent = ''; line.hidden = true;
+              const hs = [...document.querySelectorAll('button.lk-heart[data-like]')].filter(x => { const q = x.getBoundingClientRect(); return q.top > 80 && q.bottom < innerHeight - 200; });
+              const b = hs[hs.length - 1]; if (b) b.setAttribute('data-probe', 'h');
+              out.heart = !!b; return out; }""", NETWORK23)
+            pg.wait_for_timeout(300)
+            ctx.set_offline(True)
+            if under["heart"]:
+                pg.tap("[data-probe=h]")
+            barred = until23(pg, lambda g: (g["toast"] and g["toast_seen"]) or g["line"]) if under["heart"] else {}
+            ctx.set_offline(False)
+            check("...and with the line's box on the screen but under the phone's bar (the feed at its very end), the toast"
+                  " says it: in view is asked of the paint, not of the box",
+                  under["box_on_screen"] and not under["last_row_painted"] and under["over_it"] == "the bar" and under["heart"]
+                  and barred.get("toast") == NETWORK23
+                  and barred.get("toast_seen") and barred.get("line") is None,
+                  json.dumps({"the line": under, "said": barred}))
+
             # THE PAGE WENT STALE (the sign-in ended on another device): the same, in its own words.
             pg.wait_for_timeout(3000)          # the toast's own time
             go(pg, "/?show=everyone")
