@@ -170,6 +170,7 @@ BATCHES = [
     ["verify_socialreposts.py"],           # measures — the row and the line read from the paint, the count's glide on every frame; its own server
     ["verify_socialmentions.py"],          # measures — the mention read from the paint, the list's fade on every frame; its own server
     ["verify_socialapp.py"],               # measures — the steps' glide read on every frame, the rows and words read from the paint, the icon's pixels; its own server
+    ["verify_socialapp2.py"],              # measures — the same file's sections 21 to 23: a wait of six seconds that is the thing read, its server started three times
     ["verify_pull.py"],                    # measures — the pull to refresh: the gap's and the page's glide read on every frame, the ring and the page's ground read off the paint; the shared server
     ["verify_socialsearch.py"],            # measures — the People rows read from the paint, a search's fade on every frame; its own server
     ["verify_socialfollow.py"],            # measures — the button's fade and draw and Home's pill read on every frame; its own server

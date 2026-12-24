@@ -86,7 +86,7 @@
     its own ×); on a desk a big card. It glides up and away; under Reduce
     Motion it fades where it sits. Outside #main (base.html's `overlays`),
     which goes inert while it is up. #}
-<div class="facepad" id="facePad" hidden data-compose="{{ face_compose }}" data-save="{{ url_for('social.face_save') }}"{% if then %} data-then="{{ then }}"{% endif %}>
+<div class="facepad" id="facePad" hidden data-lost="{{ site_words.network }}" data-back="{{ site_words.back }}" data-compose="{{ face_compose }}" data-save="{{ url_for('social.face_save') }}"{% if then %} data-then="{{ then }}"{% endif %}>
   <div class="facepad-scrim"></div>
   <div class="facepad-sheet" role="dialog" aria-modal="true" aria-label="Draw your face">
     <p class="facepad-wait" data-face-wait>Opening the Pad…</p>

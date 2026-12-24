@@ -17,10 +17,12 @@ both migration chains as Render runs them, in a real browser:
   2. THIS TREE in its place: what those pages do still works (post it, load
      more, like, a comment with a drawing over a megabyte, a link, sign out);
      the Home Screen's address, the nudges, both service workers, a nudge from
-     before; the passkey signs in again; with `locked`, a stranger meets the
-     splash everywhere.
+     before; the app's own no-signal page (Dec 24: asked for, shown with no
+     signal, Try again); the passkey signs in again; with `locked`, a
+     stranger meets the splash everywhere.
   3. PUT BACK: the version before opens again at every address, in the same
-     browser, never round and round, with what was made meanwhile.
+     browser, never round and round, with what was made meanwhile; the app's
+     pages too, through the no-signal worker this tree left on the device.
   4. THIS TREE again, and nothing wrong in its log.
 
     python3 harness/tools/rehearse.py [locked] [--before origin/main]
@@ -330,9 +332,26 @@ def rehearse(p):
     app.wait_for_timeout(600)
     kept = app.evaluate("""async () => { const out = []; for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys())
       if (!/\\/static\\//.test(r.url)) out.push(new URL(r.url).pathname); return out; }""")
-    behind = [app.evaluate(WORKERS), app.evaluate("() => !!navigator.serviceWorker.controller")]
-    check("Skribl's worker keeps no copy of Home, and stands behind Skribl's pages alone", "/" not in kept and "/social/" not in kept
-          and behind == [["/flip", "/library", "/skribl-pad", "/social/"], False], f"{kept} {behind}")
+    # BLOOBY'S OWN NO-SIGNAL PAGE (Dec 24, social/nosignal.py): the app's page of the site asked for its worker
+    # as it opened ("/" above), which stands behind the top and keeps nothing.
+    behind = [app.evaluate(WORKERS), app.evaluate("() => navigator.serviceWorker.controller ? new URL(navigator.serviceWorker.controller.scriptURL).pathname : null")]
+    check("Skribl's worker keeps no copy of Home and stands behind Skribl's pages alone; the site's pages have the no-signal"
+          " worker behind them in the app, which keeps nothing",
+          "/" not in kept and "/social/" not in kept
+          and behind == [["/", "/flip", "/library", "/skribl-pad", "/social/"], "/no-signal.js"], f"{kept} {behind}")
+    ctx.set_offline(True)
+    try:
+        gone = app.goto(BASE + "/explore")
+        nosig = [gone.status if gone else None, app.title(), app.locator("main a").inner_text()]
+    except Exception as exc:  # noqa: BLE001 -- the browser's own error page is this row's red
+        nosig = [None, "the browser's own error", str(exc).splitlines()[0][:80]]
+    ctx.set_offline(False)
+    check("in the app with no signal, a page of the site's is Blooby's own (\"No signal\", Try again)",
+          nosig == [503, "No signal — Blooby", "Try again"], nosig)
+    with app.expect_navigation(timeout=20000):
+        app.click("main a")
+    app.wait_for_load_state("load")
+    check("...and with the signal back, Try again is the page asked for", app.url == BASE + "/explore" and app.locator("[data-gal-swap], .gal-grid").count() > 0, app.url)
     settings.evaluate("() => { const f = document.querySelector('form[action$=\"/signout\"]'); f.requestSubmit(); }")
     settings.wait_for_timeout(1800)
     status, way, text = follow(BASE + "/you", cookies(ctx))
@@ -366,11 +385,28 @@ def rehearse(p):
     back.wait_for_timeout(700)
     check("...in the same browser too, still signed in", back.locator("[data-make]").count() > 0, back.url)
     check("...with what was posted meanwhile", db("select count(*) from social_posts where words like 'Drawn before%'")[0][0] == 1)
+    # ...and the app, whose browser still holds this tree's no-signal worker: the version before knows nothing of
+    # it (its script's address is nobody's there), and every page still opens through it.
+    script = ask(BASE + "/no-signal.js", cookies(ctx))[0]
+    app.goto(BASE + "/")
+    app.wait_for_timeout(900)
+    left = [app.locator("[data-make]").count() > 0, app.evaluate(WORKERS),
+            app.evaluate("() => navigator.serviceWorker.controller ? new URL(navigator.serviceWorker.controller.scriptURL).pathname : null")]
+    app.goto(BASE + "/explore")
+    app.wait_for_timeout(600)
+    check("put back, the app's pages open through the no-signal worker left on the device (its script is nobody's on the"
+          " version before, so it stays as it is)",
+          script != 200 and left[0] and "/" in left[1] and left[2] == "/no-signal.js" and app.url == BASE + "/explore",
+          f"script {script}; {left}; {app.url}")
 
     print("\nTHIS TREE again")
     serve(ROOT)
     back.goto(BASE + "/social/@owner")
     check("an old address lands", back.url == BASE + "/@owner", back.url)
+    app.goto(BASE + "/")
+    app.wait_for_timeout(900)
+    check("...and the app opens on Home again, this tree's worker behind it", app.locator("[data-make]").count() > 0
+          and app.evaluate("() => navigator.serviceWorker.controller ? new URL(navigator.serviceWorker.controller.scriptURL).pathname : null") == "/no-signal.js", app.url)
     check("no page broke on the way", not page_errors, page_errors[:3])
     wrong = [ln.strip() for f in TMP.glob("this-*.log") for ln in open(f) if "Traceback" in ln or '" 500 ' in ln]
     check("nothing went wrong in this tree's log", not wrong, wrong[:3])

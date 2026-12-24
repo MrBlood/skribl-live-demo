@@ -509,6 +509,8 @@ def init_social(app, *, session=None, url_prefix="", skribl_blueprint="skribl"):
         mutes.register(bp)
         activity.register(bp, skribl_blueprint)
         push.register(bp, skribl_blueprint, files)
+        from . import nosignal
+        nosignal.register(bp, files)   # Blooby's own no-signal page, where the site is at the top
         safety.register(bp)
         watch.register(bp)
         first.register(bp, skribl_blueprint)
@@ -637,6 +639,11 @@ def init_social(app, *, session=None, url_prefix="", skribl_blueprint="skribl"):
                 # are held under; `at`, Home's address, which its asks go from.
                 ctx["push"] = {"key": public_key(), "mark": page_mark(), "sw": worker,
                                "scope": worker.rsplit("/", 1)[0] + "/", "at": url_for("social.home")}
+                # BLOOBY'S OWN NO-SIGNAL PAGE (nosignal.py): the worker a signed-in
+                # person's page asks for, and what it stands behind; None where
+                # the site is in a folder, or it is turned off.
+                from .nosignal import asked_from
+                ctx["nosignal"] = asked_from()
             # Activity's dot (notifications): asked only by a page that shows
             # the bell or the rail, and then once a request.
             ctx["activity_dot"] = dot_for_request
