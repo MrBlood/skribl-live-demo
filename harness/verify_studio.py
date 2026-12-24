@@ -135,7 +135,8 @@ people.
      stale never writes over another drawing; with no signal it says where
      the drawing is and goes by itself when the signal is back, or the next
      time the Pad opens; Done and the arrow at once, and the way back
-     waits for the piece; a full Studio says so in its own words; and in a composer, or signed out,
+     waits for the piece; the menu's Save takes it up again too, and names
+     it; a full Studio says so in its own words; and in a composer, or signed out,
      Done keeps nothing but what it always did (lib/savedrafts.js keepSelf).
   9. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
@@ -3117,6 +3118,27 @@ with sync_playwright() as p:
             check("...and Done, then the arrow at once, the piece still on its way (its write held a second): the way back"
                   " waits for it, and the Studio it goes back to has the piece with its last line",
                   any(d[2] == n7 for d in went) and n7 > n6b, json.dumps({"pieces": [d[2] for d in went], "canvas": n7}))
+
+            # THE MENU'S SAVE, come back to before any Done: the same piece, and its name asked once, as it was owed.
+            pg.click(".st-ways a.make-door >> nth=0")
+            pad23(pg, n7)
+            n_was = len(went)
+            mine = [d for d in went if d[2] == n7][0]
+            pg.evaluate("() => { SkriblSavedDrafts.saveAsking(); }")
+            try:
+                pg.wait_for_function("() => { const s = document.getElementById('nameShell'); return !!s && s.classList.contains('open'); }", timeout=6000)
+                offered = pg.evaluate("() => document.getElementById('skriblName').value")
+                pg.fill("#skriblName", "Hill and moon")
+                pg.press("#skriblName", "Enter")
+                pg.wait_for_function("() => [...document.querySelectorAll('.toast, #toast')].some(e => e.getClientRects().length && /Draft updated|Saved to your drafts/.test(e.innerText))", timeout=10000)
+            except Exception as exc:  # noqa: BLE001 -- a box that never opened, or a save that never said so, is the row's red
+                offered = "stopped: " + str(exc).splitlines()[0][:120]
+            named23 = {"offered": offered, "toast": pg.evaluate(TOAST), "pieces": [[d[0] == mine[0], d[1], d[2]] for d in pieces23(tess)]}
+            check("...and the menu's Save, on a piece come back to before any Done, takes it up again too: its name is asked"
+                  " for once (its own date name offered, not a new one), and named it is the same piece under that name,"
+                  " \"Draft updated\", never a second",
+                  offered == mine[1] and named23["toast"] == ["Draft updated"] and len(named23["pieces"]) == n_was
+                  and [True, "Hill and moon", n7] in named23["pieces"], json.dumps(named23))
             close_ctx(ctx, pg)
 
 

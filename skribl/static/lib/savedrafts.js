@@ -204,8 +204,9 @@
 
      ONE PIECE, NOT A COPY EACH TIME. A page forgets which draft its canvas
      is at every load (init), so a drawing kept, left and come back to would
-     be kept again as a second piece of the same name (the menu's Save does
-     that: Save, reload, Save, two drafts). So the draft the canvas was last
+     be kept again as a second piece of the same name (the menu's Save did
+     that: Save, reload, Save, two drafts; where there is a Studio it takes
+     the piece up as this does, saveAsking). So the draft the canvas was last
      (held, with the moment it was written) is looked at once a page, and
      taken up again only if the canvas BEGINS AS IT DOES (sameStart: its
      first sitting's moment, or its first points): the same piece, further
@@ -234,11 +235,14 @@
     } catch (e) {}
     return false;
   }
-  function selfMark(v) {   // this browser's note that the held piece only ever kept itself
+  // This browser's note of the piece that only ever kept itself (its id): the one the menu's Save still owes a
+  // name's asking, however its page comes back to it (taken up again, or opened from the Studio).
+  function selfMark(v) {
     try {
-      var k = heldKey() + '.self';
-      if (v === undefined) return global.localStorage.getItem(k) === '1';
-      if (v) global.localStorage.setItem(k, '1'); else global.localStorage.removeItem(k);
+      var k = heldKey() + '.self', id = opts._current || '';
+      if (v === undefined) return !!id && global.localStorage.getItem(k) === id;
+      if (v && id) global.localStorage.setItem(k, id);
+      else if (!v && global.localStorage.getItem(k) === id) global.localStorage.removeItem(k);
     } catch (e) {}
     return false;
   }
@@ -743,6 +747,15 @@
     return !v || (global.SkriblName.isAuto && global.SkriblName.isAuto(v));
   }
   function saveAsking() {
+    /* THE MENU'S SAVE TAKES THE PIECE UP AGAIN TOO (keepSelf, above), before
+       it asks anything: come back to and saved from the menu before any Done,
+       the drawing was a second piece of the same name, and the name box
+       offered a new date name for one that had its own. */
+    if (selfKeeps() && !opts._current && !lookedUp) {
+      var p0 = null, w0 = null;
+      try { p0 = opts.serialize(); w0 = work(p0); } catch (e) {}
+      if (p0) return takeUp(p0, w0).then(saveAsking);
+    }
     if (!asks()) return save();
     // Refusals first, so the box never opens for a save that cannot happen.
     if (opts.busy && opts.busy()) { opts.toast('Preparing media \u2014 try again in a moment'); return Promise.resolve(null); }
@@ -845,7 +858,7 @@
     held(id);
     // (keepSelf: the Studio has it as it was opened, so a Done with nothing new writes nothing)
     try { keptWork = work(rec.payload); } catch (e) { keptWork = null; }
-    opts._selfOnly = false; opts._selfTitle = rec.title || null; selfMark(false);
+    opts._selfOnly = selfMark(); opts._selfTitle = rec.title || null;
     if (pendingRelease && pendingRelease === id) { pendingRelease = null; releasingId = id; postWhenReady(); }
   }
   /* RELEASE: the draft on the canvas, the editor's own Post opens its sheet

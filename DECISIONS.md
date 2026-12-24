@@ -76189,3 +76189,124 @@ LEARNED:
 - A SCRIPT IS NEVER NAMED AS A LIBRARY OF PYTHON'S OWN: `enum.py` in a folder broke every script beside it.
 - A PROBE'S OWN BROWSER KEEPS ITS OWN COOKIE: asked without one, every public door answered "stale", and that
   was the probe's.
+
+## After v331 -- The owner's yes to the walk's picks: the Gallery's words, the tip, a rule that no page uses the camera, and Saved in the Studio (Dec 24, 8:00 to about 9:45 AM)
+
+THE OWNER, about 8:00 AM, of the page "Blooby, walked" (https://claude.ai/artifact/Q68wHeXvR9RTbsmq6bsSCp): "I like
+all your ideas.  Can you login the conventional way?  With an email or text confirmation, or passkey?" And about
+8:15 AM, to the answer: "Hold off on the email (and text) stuff for now.  Keep going on the other stuff".
+
+WHAT "I LIKE ALL YOUR IDEAS" WAS READ AS, and said back to the owner in those words: the yes the page's picks were
+waiting on. A (a piece drawn from the Studio saves itself into the Studio), C (the Gallery's empty words), E (no
+"lives here now" tip for somebody new), D (Blooby's own no-signal page) and S1 (the passkey once more before one is
+added or removed or the account deleted). B, F and G come as pictures first, as the page said. H and S2 were fixes.
+
+SIGN-IN, ASKED AND PARKED. Read as: can a person sign in to Blooby the usual way. Answered from the record and
+from prices looked up that morning: today a passkey only, and Blooby keeps nobody's email or phone number
+(social/models.py Person); "passkeys with a link by email" was the owner's "all yes" of Nov 10, the passkey half
+built and the email half waiting since on an email service ("prices compared, asked first"); Resend sends 100
+emails a day free and about $20 a month past that, Postmark $15 a month for 10,000, Twilio about 6 cents a text
+($0.05 a verification and under a cent a US text). Cal's pick: keep the passkey, add a six-digit code by email
+(a code, not November's link: it works whichever device the mail is read on), an email asked for at joining and
+optional, and no text (a bill that grows with use and that strangers can run up, phone numbers kept, the easiest
+of the three to steal). PARKED by the owner; nothing mocked or built. (If the owner had meant whether Cal can sign
+in to the real Blooby: no; it was read from outside only, and the walk was on a practice copy.)
+
+MAIN: the run after #1521 (51611812641, e28df37) 30 jobs green; the red job of the run after #1518 green on its
+second try; issue #1519 closed itself at 8:26 AM. The run after #1520 (51603214466) had two reds, both in
+verify_flipwater: on PostgreSQL the second-loop row, in the very words #1521 mends; and on SQLite 6/16 another row,
+"the feed's player plays the Flip, each page with its paint (none of its frames bare once it plays)", 26 looks, the
+first two and the last two with their paint, and which look was bare the row did not say.
+- THAT ONE WAS NOT MADE TO HAPPEN. Every frame of the feed's player on the suite's own Flip was read (on each
+  animation frame, not every 80 ms): at this box's speed, slowed four and eight times, and with the helper thread's
+  answer for the third page held three seconds, the least paint on any frame was 741 where the row asks for more
+  than 300. Put at the exact instant its third page begins (500 ms, not a hair after) that page is blank, by the
+  rule every player keeps (lib/holdtiming.js `dueCount`: at progress 0, no point yet; `displayAt` gives 0 only at
+  the very instant); a frame and a look both landing there is not what a busy runner makes likelier. Left as NOT
+  FOUND. The row now names the look it is red for ("BARE OR FAILED, each between the looks beside it"), shown on a
+  row made red by moving its line.
+
+BUILT, in the owner's order (what breaks, then security):
+
+C. THE GALLERY'S EMPTY WORDS. The Gallery is art since Dec 8 (gallery.py `_reads`), and its empty state still said
+"No drawings here yet. Share one in a post, and it shows up here.", beside a Home full of drawings in posts. Now, in
+Make's own words for it (words.py "Post as art"): "No art here yet. Post a drawing as art, and it shows up here.",
+on the Gallery of everyone (explore.html) and the first visit's "Fresh from everyone" (home.html), which reads the
+same Gallery. verify_social 4 and 9; each old line put back, red (9/10, 2/3, 2/3).
+
+E. THE TV'S TIP IS FOR PEOPLE WHO KNEW THE CHIP. "BloobToob lives here now: drawings, one after another." tells of a
+move (Dec 19, the chip on Home's row to the TV at the top). Somebody who joined after it was told of a move from
+before they came, on their first look at Home. The page writes the tip only for somebody who joined before the
+move (brand.py `tv_tip`, `TV_MOVED`: the end of Dec 19, Mountain Time); the signed-in person's snapshot carries
+when they joined (security.py). verify_brand: the suite's person joined Dec 1 and has the tip as before; one who
+joined at the moment of the move has the TV and no tip in the page. Red: the tip for everybody 36/37, for nobody
+33/37, the moment of the move counted as before 36/37.
+
+S2. NO PAGE USES THE CAMERA, THE MICROPHONE OR WHERE YOU ARE, said as a rule: `Permissions-Policy: camera=(),
+microphone=(), geolocation=()` on every answer (skribl/security.py `NEVER_USED`: the blueprint's hook, and the
+standalone app's for the site's pages, files and the rest). Nothing asks for any of them (a photo and a song are
+files the person picks). Only those three, which every engine that reads the header knows: an unknown word draws
+a line in a console on every page. verify_csp: six kinds of answer say it, and the browser reads it so (none of the
+three may be asked for, a passkey and full screen still may, no word in the console); verify_hostseams: under a
+host, an answer of Skribl's own says it and a page of the host's own is given nothing. Red: the app saying
+nothing 34/36, location left open 34/36, a word no browser knows 34/36, Skribl saying nothing under a host 202/203.
+
+A. SAVED MEANS SAVED IN THE STUDIO (docs/SOCIAL-SITE.md 153). Walked: the Studio, Draw, a line, Done, "Saved. Play
+to watch it, or Keep drawing to add more", back: the Studio empty. The word was true of the phone alone (the
+editor's autosave); the Studio had a piece only once the menu's Save was pressed.
+- WHERE AND WHEN: the Pad's own page, signed in, where the host names the person's Studio (Skribl's `set_studio`
+  seam; `SKRIBL_DRAFTS.studio`), never a composer. As Done says Saved (app.js `endRecordingTake`), the drawing is
+  kept in the person's drafts, which are the Studio's work in progress (lib/savedrafts.js `keepSelf`): made the
+  first time, written over after. Quiet: nothing more is said, no name asked; the menu's Save still asks a name
+  the first time (the piece that only ever kept itself is noted by its id).
+- ONE PIECE, NEVER A COPY, AND FOUND ON THE WAY: a page forgets which draft its canvas is every time it loads,
+  and the menu's Save after a reload already made a second draft of the same drawing (Save, reload, Save: two of
+  one name). So the draft this browser noted its canvas was (`skribl.drafts.held.<kind>`, now with the moment the
+  server wrote it) is looked at once a page and taken up again only if the canvas BEGINS AS IT DOES (its first
+  sitting's moment, else its first twelve points), and written over only from the copy this browser last wrote;
+  changed on another device since, both are kept and the toast says why, as Save always did. The menu's Save
+  takes the piece up the same way before it asks anything. A note gone stale never writes over another drawing.
+- OPENED AGAIN FROM THE STUDIO WHILE FURTHER ALONG (left in the middle of a take; the grid's G1 of Dec 23): it was
+  asked about as another drawing, and Open it filed the newer one as a second piece of the same name. The canvas
+  stays, and the Studio's piece is brought up to it.
+- WHEN IT CANNOT REACH THE STUDIO: "Kept on this device. Your Studio gets it when you’re back online." (owed, and
+  it goes by itself when the signal is back, at the next Done, or the next time the Pad opens); a full Studio,
+  "Kept on this device. Your Studio is full. Release a piece, or delete one, to make room for this one."
+- THE WAY BACK waits two seconds at most for a piece on its way, so Done and the arrow at once goes back to a
+  Studio that has it.
+- NEW WORDS ON SCREEN, for the owner's eye: the two "Kept on this device." lines, and How it works' Autosave tip
+  on the Pad where there is a Studio: "And each time you tap Done, it is kept in your Studio too."
+- A PIECE THAT KEEPS ITSELF HAS A DATE FOR A NAME ("Drawing · Dec 24 9:05 AM") until it is given one. The owner's
+  earlier word (after the menu: "Should save draft ask for a name?") was about a list of names nobody could tell
+  apart; the Studio shows each piece by its picture. Said to the owner, theirs to change.
+- FLIP: the module is shared and Flip asks nothing of it yet. Flip has no Done; its "Saved" is the small pill, after
+  every pause. Its moment (the pill, the way out) is ASKED of the owner, with whether the Pad should also keep a
+  piece left without Done.
+- CHECKS: verify_studio 23, fourteen rows. SHOWN RED, sixteen breaks, each on a copy with a server of its own:
+  Done keeping nothing 1/4, never taken up again 8/12, taken up without looking 11/12, written over from any copy
+  11/12, Save asking no name 11/12, the same piece asked about 10/12, the two ways the server writes a moment told
+  apart 10/12, two at once 10/12, kept in a composer 11/12, no signal saying nothing 11/12, never going by itself
+  11/12, a full Studio in other words 11/12, the arrow not waiting 10/12, the page not told of its Studio 1/4,
+  what is owed waiting for a tap 11/12; the control 12/12 (the fourteenth row, the menu's Save taking a piece up,
+  was added after and its break is in the pull request).
+
+FOUND, AND NOT BLOOBY'S:
+- FOR A FEW FRAMES AFTER New THE CANVAS IS LAID OUT AGAIN, and a press in them lands on the page behind it: under
+  a tenth of a second (a tenth was always enough), less than a finger takes from the menu to the canvas, and the
+  line a person begins is not one they had drawn. The row's pen was quicker than a finger; it waits for the canvas
+  to be still and painted where the line begins.
+- A PAGE ON ITS WAY OUT CAN STILL HEAR THE SIGNAL COME BACK and send what it owed. A row that sent the page
+  elsewhere and then put the signal back was red one run in fifteen; it closes the page first.
+
+LEARNED:
+- A BREAK THAT STAYS GREEN IS A ROW THAT DOES NOT YET ASK, four times in fifteen on the first pass: no row for a
+  piece changed elsewhere; two rows whose "held half a second" could not hold anything apart; a row two things
+  could satisfy.
+- A HOLD IN THE SUITE'S OWN HANDS HOLDS THE SUITE. A route handler that sleeps keeps every other step waiting
+  with it, so "the second Done while the first is on its way" could never be pressed, and "the arrow at once"
+  was pressed after the write had landed. A hold belongs in the page (its own fetch, a moment late).
+- A RUN READS THE FOLDER IT RUNS IN. The day's battery was started in the working folder and the next piece of
+  work begun there under it: templates of the next piece would have been served by servers of the last. Stopped
+  eight minutes in, before a suite had finished. A battery gets a copy of its own (a worktree at the commit).
+- A CALIBRATION RUN IS FIFTEEN RUNS OF THE CONTROL TOO: the flaky row showed as a row red beside a break that
+  does not touch it.

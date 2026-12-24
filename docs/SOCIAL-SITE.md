@@ -8271,11 +8271,12 @@ the Studio, at the moment it says Saved.
   menu's Save still asks one the first time, and until then the piece goes
   by its date name ("Drawing · Dec 24 9:05 AM").
 - **One piece, never a copy.** A page forgets which draft its canvas is each
-  time it loads, and the menu's Save after a reload makes a second draft of
-  the same drawing. `keepSelf` looks once a page at the draft this browser
-  noted its canvas was (with the moment the server wrote it), and takes it
-  up again only if the canvas begins as that draft does (its first sitting's
-  moment, else its first twelve points): the same piece, further along. It
+  time it loads, and the menu's Save after a reload made a second draft of
+  the same drawing. `keepSelf` (and the menu's Save, here) looks once a page
+  at the draft this browser noted its canvas was (with the moment the server
+  wrote it), and takes it up again only if the canvas begins as that draft
+  does (its first sitting's moment, else its first twelve points): the same
+  piece, further along. It
   is written over only from the copy this browser last wrote; changed on
   another device since, both are kept, as Save keeps both. Anything else on
   the canvas is a new piece, so a note gone stale never writes over another
