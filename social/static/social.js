@@ -1182,6 +1182,12 @@
           says ready after all.
        Looked at again every two seconds while it is up and unheard. */
     var LATE_MS = 6000, SLOW_MS = 12000, AGAIN_MS = 2000, late = 0, back = null, since = 0;
+    /* An editor at another site's address could not be asked anything (a
+       script may read its own site's pages alone), and every page in the
+       frame would read as lost: there, only the long wait's Back. */
+    var ours = false;
+    try { ours = new URL(wrap.getAttribute('data-compose') || '', window.location.href).origin === window.location.origin; }
+    catch (e) { /* no address to read: not ours to ask */ }
     function inside() {
       var w;
       try {
@@ -1189,7 +1195,7 @@
         if (!w || !w.location || w.location.href === 'about:blank') return 'none';
         if (w.SKRIBL_COMPOSE || w.document.readyState !== 'complete') return 'coming';
         return 'other';
-      } catch (e) { return 'lost'; }
+      } catch (e) { return ours ? 'lost' : 'coming'; }
     }
     function unwatch() {
       clearTimeout(late);

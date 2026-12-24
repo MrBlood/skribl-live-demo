@@ -491,8 +491,13 @@
         attachPayload(payload, over, lines);
       },
       /* THE EDITOR DID NOT COME (social.js padOver): Make says why in its own
-         line, which is in sight; the toast is under this sheet. */
-      onLost: function (words) { tell(sayBox, words); },
+         line, which is in sight; the toast is under this sheet. Where this
+         sheet went with the editor (a draft's tile on the page had opened the
+         two together, onAway below), the toast says it, the sheet gone. */
+      onLost: function (words) {
+        if (sheet.isOpen()) tell(sayBox, words);
+        else if (window.SocialToast) window.SocialToast.rise(words, { plain: true, wait: 300 });
+      },
       /* Put away without Add. A draft's tile on the page opened this sheet
          only to hold what Add brings: with nothing brought, it goes too. */
       onAway: function () {
