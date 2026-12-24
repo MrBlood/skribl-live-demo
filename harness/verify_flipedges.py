@@ -430,6 +430,89 @@ with sync_playwright() as sp:
           edges_ok(out), edges_say(out))
     check("no page errors through the edges on a phone", not errs, "; ".join(errs[:2]))
     ctx.close()
+
+    # THE DEVELOPER AUDIT OF DEC 24, its ninth: a list called frames holding anything at all opened as empty pages,
+    # over the pages that were there, their kept copy with them. lib/savedrafts.js fileKind; flip.js loadDraftFile.
+    print("\nFLIP — a file is asked what it is before the pages make way for it")
+    import json as _json
+    import tempfile as _tempfile
+    files = _tempfile.mkdtemp(prefix="flipedges-files-")
+
+    def as_file(name, doc):
+        path = os.path.join(files, name)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(doc if isinstance(doc, str) else _json.dumps(doc))
+        return path
+
+    STATE = """() => { let kept = null; try { const r = JSON.parse(localStorage.getItem('skribl_flip_autosave_v1') || 'null');
+        kept = r ? r.frames.map(f => Array.isArray(f.strokes) ? f.strokes.length : 'packed') : null; } catch (e) { kept = 'unreadable'; }
+      return { pages: frames.map(f => f.strokes.length), name: window.SkriblName ? window.SkriblName.get() : null,
+               said: document.getElementById('flipChip').textContent.trim(), kept: kept, history: actionLog.length }; }"""
+
+    def open_file(pg, path, wait=900):
+        pg.set_input_files("#draftInput", path)
+        pg.wait_for_timeout(wait)
+        return pg.evaluate(STATE)
+
+    def same(a, c):
+        return all(a[k] == c[k] for k in ("pages", "name", "kept", "history"))
+
+    ctx, pg, errs = flip(b)
+    three_pages(pg)
+    pg.evaluate("() => window.SkriblName && window.SkriblName.set('The flip I am keeping')")
+    pg.wait_for_function("() => { try { const r = JSON.parse(localStorage.getItem('skribl_flip_autosave_v1')); return r.frames.length === 3 && r.frames.every(f => f.strokes.length > 0) && r.title === 'The flip I am keeping'; } catch (e) { return false; } }", timeout=10000)
+    pg.wait_for_timeout(300)
+    mine = pg.evaluate("() => { const d = serializeFlip(); d.title = 'Another flip'; return d; }")
+    was = pg.evaluate(STATE)
+    refused = {}
+    for name, doc in (("a list called frames that holds no page", {"frames": [{"color": "red", "delay": 100}], "title": "Unrelated data"}),
+                      ("pages where one is no page", dict(mine, frames=[mine["frames"][0], 7, mine["frames"][2]])),
+                      ("no pages at all", {"name": "settings", "version": 1})):
+        got = open_file(pg, as_file("not-a-flip.json", doc))
+        refused[name] = {"said": got["said"], "as it was": same(got, was)}
+    check("a file that is no flip's is refused (a list called frames that holds no page; one page among them that is none;"
+          " no pages at all): \"Not a valid ...\", and the pages, their name, their history and their kept copy are as"
+          " they were",
+          was["pages"] and all(n > 0 for n in was["pages"]) and len(was["pages"]) == 3 and was["kept"] == was["pages"]
+          and all(r["said"].startswith("Not a valid") and r["as it was"] for r in refused.values()), _json.dumps({"before": was, "each": refused}))
+    a_drawing = {"version": 2, "schemaVersion": 2, "playbackMode": "replay", "fps": None, "canvasSize": mine["canvasSize"], "frames": [mine["frames"][0]]}
+    got = open_file(pg, as_file("a-drawing.skribl", a_drawing))
+    check("a drawing's file is refused with directions to the Pad, as it was, nothing changed",
+          "open it in" in got["said"] and "Pad" in got["said"] and same(got, was), _json.dumps(got))
+    pg.reload(wait_until="load")
+    pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.flip && frames.length === 3", timeout=15000)
+    pg.wait_for_timeout(600)
+    back = pg.evaluate(STATE)
+    check("...and a reload after all four brings the three pages back, by their name",
+          back["pages"] == was["pages"] and back["name"] == "The flip I am keeping", _json.dumps(back))
+
+    # ...AND WHAT IS A FLIP'S STILL OPENS: Flip's own file; one page that does not say; a flip with an empty page in it.
+    opened = {}
+    two = dict(mine, frames=mine["frames"][:2])
+    for name, doc, want in (("Flip's own file", two, [len(f["strokes"]) for f in two["frames"]]),
+                            ("one page that does not say", {k: v for k, v in dict(mine, frames=mine["frames"][:1]).items() if k != "playbackMode"}, [len(mine["frames"][0]["strokes"])]),
+                            ("a flip with an empty page in it", dict(mine, frames=[mine["frames"][0], dict(mine["frames"][1], strokes=[], strokeGroups=[])]), [len(mine["frames"][0]["strokes"]), 0])):
+        got = open_file(pg, as_file("a-flip.skribl", doc))
+        opened[name] = [got["said"], got["pages"], got["pages"] == want]
+    check("a flip's file still opens: Flip's own, one page that does not say, and a flip with an empty page in it",
+          all(v[0] == "Opened your file" and v[2] for v in opened.values()), _json.dumps(opened))
+
+    # A FLIP'S FILE THAT STILL WILL NOT GO IN (made to: taking its first page in throws, once): the pages that were
+    # there are laid back, and the kept copy is theirs.
+    open_file(pg, as_file("a-flip.skribl", two))
+    pg.evaluate("() => window.SkriblName && window.SkriblName.set('Two pages')")
+    pg.wait_for_timeout(1200)
+    was2 = pg.evaluate(STATE)
+    pg.evaluate("""() => { const real = healFrame; window.__stopped = 0;
+      healFrame = function (f) { if (!window.__stopped) { window.__stopped = 1; throw new Error('a page that will not go in'); } return real.apply(this, arguments); }; }""")
+    got = open_file(pg, as_file("stops-midway.skribl", mine), wait=1500)
+    stopped = pg.evaluate("() => window.__stopped")
+    check("a file that stops going in lays the pages that were there back: on the strip, \"Could not read file\" said, and"
+          " their kept copy is theirs",
+          stopped == 1 and got["pages"] == was2["pages"] and got["said"] == "Could not read file" and got["kept"] == was2["pages"],
+          _json.dumps({"before": was2, "after": got}))
+    check("no page errors through the files", not errs, "; ".join(errs[:2]))
+    ctx.close()
     b.close()
 
 passed = sum(1 for ok, _ in results if ok)

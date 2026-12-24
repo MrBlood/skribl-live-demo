@@ -7194,11 +7194,16 @@ function loadDraftFile(file){
   const r=new FileReader();
   r.onload=()=>{ try{
       const d=JSON.parse(String(r.result));
-      if(!d || !Array.isArray(d.frames) || !d.frames.length){ chip('Not a valid ' + ((window.SKRIBL_WORDS || {}).piece || 'Skribl')); return; }
+      // WHAT THE FILE IS, ASKED BEFORE ANYTHING IS TOUCHED (lib/savedrafts.js
+      // fileKind; the developer audit of Dec 24, its ninth: a list called
+      // frames holding anything at all opened as empty pages, over the pages
+      // that were there). No rule to ask: refused, never taken on trust.
+      const kind = window.SkriblSavedDrafts && SkriblSavedDrafts.fileKind ? SkriblSavedDrafts.fileKind(d) : null;
+      if(!d || !Array.isArray(d.frames) || !d.frames.length || kind === null){ chip('Not a valid ' + ((window.SKRIBL_WORDS || {}).piece || 'Skribl')); return; }
       // A Pad .skribl (playbackMode 'replay') shares the {frames} container but
       // is a single-canvas replay, not a flipbook; it loaded here as a lone
       // 1-page 'animation' with no error. Refuse it with directions instead.
-      if(d.playbackMode==='replay'){ chip((window.SKRIBL_WORDS || {}).any === 'drawing' ? 'That\u2019s a drawing \u2014 open it in ' + (window.SKRIBL_WORDS || {}).app + ' Pad' : 'That\u2019s a Pad Skribl \u2014 open it in Skribl Pad'); return; }
+      if(kind==='pad'){ chip((window.SKRIBL_WORDS || {}).any === 'drawing' ? 'That\u2019s a drawing \u2014 open it in ' + (window.SKRIBL_WORDS || {}).app + ' Pad' : 'That\u2019s a Pad Skribl \u2014 open it in Skribl Pad'); return; }
       // A backup file is not the saved draft that was open: Save makes a new one.
       if(window.SkriblSavedDrafts) SkriblSavedDrafts.forget();
       flipDocGen++;
@@ -7217,7 +7222,16 @@ function loadDraftFile(file){
       // without evidence (the other is loadSkribl's deferred writeAutosave
       // guard in app.js). Do not read it as tested, and do not delete it
       // assuming the suite would catch it — it would not.
-      const ok=applyPayload(d);            // sets frames/bgColor/bgImage/musicData/fps directly
+      // THE PAGES THAT WERE THERE ARE KEPT UNTIL THE NEW ONES ARE IN: written
+      // down first, as Save as a file writes them, and laid back if the file
+      // does not go in (a page that is a page and still will not read).
+      let was=null;
+      try{ was=serializeFlip(); }catch(_){ was=null; }
+      let ok=false;
+      try{ ok=applyPayload(d); }catch(_){ ok=false; }   // sets frames/bgColor/bgImage/musicData/fps directly
+      if(!ok){
+        try{ if(was) applyPayload(was); }catch(_){ }
+      }
       invalidateClearUndo();
       loadBgImageObj(()=>{ applyBg(); render(); });
       ensureAudio();
@@ -7240,7 +7254,7 @@ function loadDraftFile(file){
       // fifth of the opening (A LONG FLIP OPENS WITHOUT A FREEZE, by paintTiles).
       if(!FLIP_NO_DRAFT) setTimeout(() => { try{ slotWrite(JSON.stringify(serializeFlip({ recipes: true, pack: true }))); }catch(_){ } }, 0);
       else if(FLIP_COMPOSE) scheduleSave();
-      chip('Opened your file');
+      chip(ok ? 'Opened your file' : 'Could not read file');
     }catch(err){ chip('Could not read file'); }
   };
   r.readAsText(file);

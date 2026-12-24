@@ -1241,6 +1241,47 @@
     return acts;
   }
 
+  /* WHAT A FILE MUST BE BEFORE AN EDITOR OPENS IT OVER A DRAWING (the developer
+     audit of Dec 24, its first, ninth and tenth; tried here the same day: a
+     line drawn and kept, then Open a file on {"name":"settings","version":1},
+     and the Pad said "Opened your file" over an empty canvas, its kept copy
+     gone with it). Each editor asked the file for a marker (a version, a list
+     called frames) and took the rest on trust: what was missing became an
+     empty drawing, and the drawing that was there made way for it.
+
+     fileKind(d) says what a parsed file IS, and changes nothing:
+       'pad'    a drawing: it says so (playbackMode 'replay') and is one page,
+                or it is the Pad's first kind of file, the drawing at the top
+                with no pages;
+       'flip'   a flip: it says so, or it has more than one page and does not
+                say (what app.js normalizeSkribl takes such a file for, so the
+                Pad no longer opens two pages as one);
+       'either' one page that does not say: each editor opens it, as it did;
+       null     not a drawing's file. Every page must be one an editor knows:
+                the pages of today (strokeGroups), Flip's first (strokes), a
+                long drawing's packed page, or a recipe for a page in between.
+                A page with no drawing in it at all is still a page: it says
+                so with an empty list, and is not the same as no list.
+     The same rule for both editors, here, where neither is the other's. */
+  function isPage(f) {
+    return !!f && typeof f === 'object' && !Array.isArray(f) &&
+      (Array.isArray(f.strokeGroups) || Array.isArray(f.strokes) ||
+       (!!f.packed && typeof f.packed === 'object') || (!!f.gen && typeof f.gen === 'object'));
+  }
+  function fileKind(d) {
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
+    if (Array.isArray(d.frames) && d.frames.length) {
+      if (!d.frames.every(isPage)) return null;
+      if (d.playbackMode === 'flip') return 'flip';
+      // A drawing is one page: one that says it is a drawing and has more is
+      // neither editor's (the Pad would open its first page and drop the rest).
+      if (d.playbackMode === 'replay') return d.frames.length === 1 ? 'pad' : null;
+      return d.frames.length > 1 ? 'flip' : 'either';
+    }
+    if (Array.isArray(d.strokes) && (d.strokeGroups == null || Array.isArray(d.strokeGroups))) return 'pad';
+    return null;
+  }
+
   global.SkriblSavedDrafts = {
     /* opts: {kind, serialize(), load(obj), hasContent(), busy() -> media still
               being read, thumbnail() -> canvas, otherUrl() -> the other
@@ -1277,6 +1318,9 @@
       opts._current = id; opts._base = opts._forgotBase || null; held(id);
       keptWork = f.work || null; opts._selfOnly = !!f.only; opts._selfTitle = f.title || null;
     },
+    /* What a parsed file is, before an editor opens it: 'pad', 'flip',
+       'either' or null (fileKind, above). */
+    fileKind: fileKind,
     /* SAVED MEANS SAVED IN THE STUDIO: the Pad asks as Done says Saved. */
     keepSelf: keepSelf,
     keeping: function () { return keepRun; },

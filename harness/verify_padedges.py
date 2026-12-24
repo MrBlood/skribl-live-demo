@@ -17,6 +17,23 @@ is the point, and each was red on the code before its fix:
   * an image export taken mid-replay is the whole drawing, not the replay so far;
   * a draft opened over a drawing never played paints its see-through strokes
     once, where the old drawing's base decode painted them a second time.
+
+And an eighth, from the developer audit of Dec 24 (its first and tenth):
+
+  * a file is asked what it is before the drawing makes way for it: a file
+    that is no drawing's is refused whatever marker it carries, two pages
+    that do not say what they are are a flip's, a take still recording is
+    left be, a drawing's file still opens, and a load that stops after the
+    canvas was cleared lays the drawing that was there back.
+
+And the audit's second: lines all undone are still there to Redo after a
+reload.
+
+And a ninth (the audit's fourteenth):
+
+  * a save that was refused is not called kept: after a file is opened with
+    the storage refusing every write, the Pad knows nothing of it is kept and
+    the way to Flip asks before leaving; once a write takes, it is kept again.
 """
 import base64
 import json
@@ -269,6 +286,180 @@ with sync_playwright() as sp:
     check("a 50% stroke reads the same alpha opened over another drawing as drawn alone",
           ref > 0 and abs(got - ref) <= 4, f"alone {ref}, opened over a drawing never played {got}")
     check("no page errors opening a draft", not errs, "; ".join(errs[:2]))
+    ctx.close()
+
+    # THE DEVELOPER AUDIT OF DEC 24, its first and tenth, tried here the same day: a line drawn and kept, then Open a
+    # file on {"name":"settings","version":1}, and the Pad said "Opened your file" over an empty canvas, its kept copy
+    # gone. lib/savedrafts.js fileKind; editor_draft.js, the picker.
+    print("\nPAD — a file is asked what it is before the drawing makes way for it")
+    files = tempfile.mkdtemp(prefix="padedges-files-")
+
+    def as_file(name, doc):
+        path = os.path.join(files, name)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(doc if isinstance(doc, str) else json.dumps(doc))
+        return path
+
+    STATE = """() => { let kept = null; try { const r = JSON.parse(localStorage.getItem('skribl_autosave_v1') || 'null');
+        kept = r ? (Array.isArray(r.strokes) ? r.strokes.length : 'no points') : null; } catch (e) { kept = 'unreadable'; }
+      const t = document.getElementById('toast');
+      return { points: strokes.length, lines: strokeGroups.length, name: window.SkriblName ? window.SkriblName.get() : null,
+               said: t && !t.hidden ? t.textContent.trim() : '', kept: kept, taking: typeof recording !== 'undefined' && !!recording,
+               undo: !document.getElementById('undoBtn').disabled }; }"""
+
+    def open_file(pg, path, wait=900):
+        pg.set_input_files("#draftInput", path)
+        pg.wait_for_timeout(wait)
+        return pg.evaluate(STATE)
+
+    def drawn(done=True):
+        ctx, pg, errs = page_on(b)
+        stroke(pg, [(100, 200), (400, 220)], steps=12)
+        if done:
+            pg.click("#recordBtn")
+        pg.evaluate("() => window.SkriblName && window.SkriblName.set('The one I am keeping')")
+        pg.wait_for_function("() => { try { const r = JSON.parse(localStorage.getItem('skribl_autosave_v1')); return !!r && r.strokes.length > 0 && r.title === 'The one I am keeping'; } catch (e) { return false; } }", timeout=10000)
+        pg.wait_for_timeout(300)
+        return ctx, pg, errs
+
+    ctx, pg, errs = drawn()
+    another = pg.evaluate("() => { const d = serializeSkribl(); d.title = 'Another drawing'; for (const p of d.frames[0].strokes) p.y += 150; return d; }")
+    first_kind = pg.evaluate("() => { const d = serializeSkribl(), f = d.frames[0]; return { version: 1, title: 'From the first Pad', canvasSize: d.canvasSize, strokes: f.strokes, strokeGroups: f.strokeGroups, background: f.background }; }")
+    was = pg.evaluate(STATE)
+    NOT_A_DRAFT = "That file isn't a valid draft"
+    refused = {}
+    for name, doc in (("says version 1 and nothing else", {"name": "settings", "version": 1}),
+                      ("a list called frames that holds no page", {"frames": [{"color": "red", "delay": 100}], "title": "Unrelated data", "version": 2}),
+                      ("a list of pages where one is no page", {"schemaVersion": 2, "playbackMode": "replay", "frames": [another["frames"][0], "a page"]}),
+                      ("says it is a drawing and has two pages", {"schemaVersion": 2, "playbackMode": "replay", "frames": [another["frames"][0], another["frames"][0]]}),
+                      ("a list at the top", [1, 2, 3])):
+        got = open_file(pg, as_file("not-a-drawing.json", doc))
+        refused[name] = {"said": got["said"], "as it was": {k: got[k] for k in was if k != "said"} == {k: was[k] for k in was if k != "said"}}
+    check("a file that is no drawing's is refused, whatever marker it carries (a version and nothing else; a list called frames"
+          " that holds no page; one page among them that is none; two pages that call themselves a drawing; a list): \""
+          + NOT_A_DRAFT + "\", and the drawing, its name, its Undo and its kept copy are as they were",
+          was["points"] > 5 and was["kept"] == was["points"] and was["undo"]
+          and all(r["said"] == NOT_A_DRAFT and r["as it was"] for r in refused.values()), json.dumps({"before": was, "each": refused}))
+    two_pages = {"schemaVersion": 2, "fps": 12, "canvasSize": another["canvasSize"], "frames": [another["frames"][0], another["frames"][0]]}
+    got = open_file(pg, as_file("two-pages.skribl", two_pages))
+    check("two pages that do not say what they are are a flip's: refused with directions (it opened as its first page alone,"
+          " saying Opened your file), nothing changed",
+          "open it in Flip" in got["said"] and {k: got[k] for k in was if k != "said"} == {k: was[k] for k in was if k != "said"},
+          json.dumps(got))
+    pg.reload(wait_until="load")
+    pg.wait_for_function("() => typeof strokeGroups !== 'undefined' && strokes.length > 0", timeout=15000)
+    back = pg.evaluate(STATE)
+    check("...and a reload after all six brings the drawing back, by its name",
+          back["points"] == was["points"] and back["name"] == "The one I am keeping", json.dumps(back))
+
+    # ...AND WHAT IS A DRAWING'S STILL OPENS: this Pad's own file, the Pad's first kind (the drawing at the top, no
+    # pages), one page that does not say, and a drawing with nothing drawn in it.
+    opened = {}
+    for name, doc, want in (("this Pad's own file", another, len(another["frames"][0]["strokes"])),
+                            ("the Pad's first kind of file", first_kind, len(first_kind["strokes"])),
+                            ("one page that does not say", {k: v for k, v in another.items() if k != "playbackMode"}, len(another["frames"][0]["strokes"])),
+                            ("a drawing with nothing drawn", dict(another, frames=[dict(another["frames"][0], strokes=[], strokeGroups=[])]), 0)):
+        got = open_file(pg, as_file("a-drawing.skribl", doc))
+        opened[name] = [got["said"], got["points"], got["points"] == want]
+    check("a drawing's file still opens: this Pad's own, the Pad's first kind (the drawing at the top), one page that does"
+          " not say, and a drawing with nothing drawn in it",
+          all(v[0] == "Opened your file" and v[2] for v in opened.values()), json.dumps(opened))
+    check("no page errors through the files", not errs, "; ".join(errs[:2]))
+    ctx.close()
+
+    # A TAKE STILL RECORDING IS LEFT BE by a file that is refused (the take is ended for a file the Pad will open).
+    ctx, pg, errs = drawn(done=False)
+    was = pg.evaluate(STATE)
+    got = open_file(pg, as_file("not-a-drawing.json", {"name": "settings", "version": 1}))
+    check("a file refused while a take is still recording leaves the take recording, and its line where it was",
+          was["taking"] and got["taking"] and got["points"] == was["points"] and got["said"] == NOT_A_DRAFT, json.dumps({"before": was, "after": got}))
+    ctx.close()
+
+    # A DRAWING'S FILE THAT STILL WILL NOT GO IN: the load stops after the canvas has been cleared (made to, here: the
+    # step after the clearing throws, once). The drawing that was there is laid back before anything can keep the
+    # wreck over its kept copy.
+    ctx, pg, errs = drawn()
+    was = pg.evaluate(STATE)
+    pg.evaluate("""() => { const real = resetMediaForLoad; window.__stopped = 0;
+      resetMediaForLoad = function () { if (!window.__stopped) { window.__stopped = 1; throw new Error('a file that will not go in'); } return real.apply(this, arguments); }; }""")
+    got = open_file(pg, as_file("stops-midway.skribl", another), wait=1500)
+    stopped = pg.evaluate("() => window.__stopped")
+    pg.reload(wait_until="load")
+    pg.wait_for_function("() => typeof strokeGroups !== 'undefined' && !!window.SkriblDraftStore", timeout=15000)
+    pg.wait_for_timeout(900)
+    back = pg.evaluate(STATE)
+    check("a load that stops after the canvas was cleared lays the drawing that was there back: on the canvas, by its name,"
+          " \"Couldn't read that draft file\" said, its kept copy whole, and a reload brings it back",
+          stopped == 1 and got["points"] == was["points"] and got["name"] == was["name"] and got["said"] == "Couldn't read that draft file"
+          and got["kept"] == was["points"] and back["points"] == was["points"] and back["name"] == was["name"],
+          json.dumps({"before": was, "after": got, "after a reload": back}))
+    ctx.close()
+
+    # THE AUDIT'S SECOND: two lines, both undone, a reload, and Redo had nothing (with one Undo it did).
+    print("\nPAD — lines all undone are still there to Redo after a reload")
+    REDO = "() => ({ lines: strokeGroups.length, redo: !document.getElementById('redoBtn').disabled, said: (() => { const t = document.getElementById('toast'); return t && !t.hidden ? t.textContent.trim() : ''; })() })"
+    back2 = {}
+    for undos in (1, 2):
+        ctx, pg, errs = page_on(b)
+        stroke(pg, [(100, 200), (300, 220)], steps=8)
+        stroke(pg, [(120, 320), (320, 300)], steps=8)
+        pg.click("#recordBtn")
+        pg.wait_for_function("() => { try { return JSON.parse(localStorage.getItem('skribl_autosave_v1')).strokeGroups.length === 2; } catch (e) { return false; } }", timeout=10000)
+        for _ in range(undos):
+            pg.click("#undoBtn")
+            pg.wait_for_timeout(150)
+        pg.wait_for_timeout(1700)          # the write, a moment after the last change
+        pg.reload(wait_until="load")
+        pg.wait_for_function("() => typeof strokeGroups !== 'undefined' && !!window.SkriblDraftStore", timeout=15000)
+        pg.wait_for_timeout(900)
+        after = pg.evaluate(REDO)
+        for _ in range(undos):
+            pg.click("#redoBtn")
+            pg.wait_for_timeout(150)
+        back2[undos] = {"after the reload": after, "after Redo": pg.evaluate("() => strokeGroups.length"), "errors": errs[:1]}
+        ctx.close()
+    check("two lines both undone, then a reload: the canvas is blank as it was left, nothing is said of a draft restored,"
+          " Redo is lit, and Redo twice brings both lines back (with one Undo it always did)",
+          back2[1]["after the reload"]["lines"] == 1 and back2[1]["after the reload"]["redo"] and back2[1]["after Redo"] == 2
+          and back2[2]["after the reload"] == {"lines": 0, "redo": True, "said": ""} and back2[2]["after Redo"] == 2
+          and not back2[1]["errors"] and not back2[2]["errors"], json.dumps(back2))
+
+    # THE AUDIT'S FOURTEENTH: a file opened with the storage refusing every write. The pill said so; the Pad's own
+    # count said nothing had changed since the last write that took, and Menu > Flip left without a word.
+    print("\nPAD — a save that was refused is not called kept: the way to Flip asks first")
+    ctx, pg, errs = page_on(b)
+    stroke(pg, [(100, 200), (400, 220)], steps=12)
+    pg.click("#recordBtn")
+    pg.wait_for_function("() => !!localStorage.getItem('skribl_autosave_v1')", timeout=10000)
+    mine = pg.evaluate("() => { const d = serializeSkribl(); d.title = 'Paper kite'; return d; }")
+    ctx.close()
+    ctx, pg, errs = page_on(b)
+    kept_before = pg.evaluate("() => ({ durable: draftIsDurable(), slot: !!localStorage.getItem('skribl_autosave_v1') })")
+    pg.evaluate("""() => { const put = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) { if (k === 'skribl_autosave_v1') throw new DOMException('Full', 'QuotaExceededError'); return put.call(this, k, v); }; }""")
+    got = open_file(pg, as_file("kite.skribl", mine), wait=1500)
+    refused = pg.evaluate("() => ({ points: strokes.length, durable: draftIsDurable(), slot: !!localStorage.getItem('skribl_autosave_v1'),"
+                          " pill: (document.querySelector('.autosave-status, #autosaveStatus, [data-autosave]') || {}).textContent || '' })")
+    pg.click("#menuBtn")
+    pg.click("#flipBtn")
+    pg.wait_for_function("() => location.pathname.endsWith('/flip') || !document.getElementById('leaveSheet').hidden", timeout=10000)
+    asked = pg.evaluate("() => ({ at: location.pathname, sheet: !document.getElementById('leaveSheet').hidden })")
+    check("a file opened with the storage refusing every write: the drawing is on the canvas, nothing of it is kept, the Pad"
+          " knows it (not durable), and the way to Flip asks before leaving, where it left without a word",
+          kept_before == {"durable": True, "slot": False} and got["said"] == "Opened your file" and refused["points"] > 5
+          and refused["durable"] is False and refused["slot"] is False and asked == {"at": "/skribl-pad", "sheet": True},
+          json.dumps({"a fresh Pad": kept_before, "after the file": refused, "Menu > Flip": asked}))
+    # ...AND ONCE A WRITE TAKES, IT IS KEPT AGAIN: the storage back, the sheet put away, a line drawn.
+    pg.evaluate("() => { delete Storage.prototype.setItem; }")
+    pg.click("#leaveCancel")
+    pg.evaluate("() => { const b = document.getElementById('editBtn') || document.querySelector('[data-keep-drawing]'); if (b && b.getClientRects().length) b.click(); }")
+    pg.wait_for_timeout(300)
+    pg.evaluate("() => flushPadDraft()")
+    pg.wait_for_timeout(300)
+    again = pg.evaluate("() => ({ durable: draftIsDurable(), slot: !!localStorage.getItem('skribl_autosave_v1') })")
+    check("...and once a write takes (the storage back, the Pad asked to keep it), it is kept and known to be",
+          again == {"durable": True, "slot": True}, json.dumps(again))
+    check("no page errors through a refused save", not [e for e in errs if "Quota" not in e and "Full" not in e], "; ".join(errs[:2]))
     ctx.close()
     b.close()
 

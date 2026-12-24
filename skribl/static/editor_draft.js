@@ -97,6 +97,14 @@ function slotRemove() {
 // private mode made that answer wrong in exactly the case that mattered.
 let draftRev = 0;
 let durableRev = 0;
+// A WRITE THAT WAS REFUSED, AND NONE THAT TOOK SINCE (the developer audit of
+// Dec 24, its fourteenth: a file opened with the storage full; the pill said
+// so, and Menu > Flip left without a word, the opened drawing kept nowhere).
+// The two numbers above say "nothing changed since the last write that
+// took"; a drawing just opened from a file had changed nothing, so they were
+// equal with nothing of it written. This says the other half: the last write
+// was refused. Set where a write fails, cleared only where one takes.
+let saveRefused = false;
 // Per-slot media durability: 'none' (nothing attached), 'saving' (IndexedDB
 // write in flight), 'durable' (bytes confirmed stored), 'failed' (store
 // rejected — private mode, quota, no IndexedDB). 'failed' keeps the amber
@@ -256,6 +264,10 @@ if (typeof loadSkribl === 'function') {
     const r = _loadSkribl.apply(this, arguments);
     // Only a document that actually opened: a refused file changes nothing.
     if (skriblLoadSeq !== before) {
+      // WHAT IS ON THE CANVAS IS NOT WHAT IS KEPT, until its write (a moment
+      // on) takes: counted as a change, so leaving before then writes it
+      // first, and a write that is refused is known for one (saveRefused).
+      draftRev++;
       if (window.SkriblKeep) window.SkriblKeep.changed();   // over a host's page: the host's own `load` settles it
       // The media only, read where readers read it (app.js currentFrameMedia),
       // not the whole document normalised a second time: for a long drawing
@@ -287,13 +299,31 @@ bindEl('draftInput', 'change', (e) => {
   reader.onload = () => {
     let data;
     try { data = JSON.parse(reader.result); } catch (err) { unreadable(); return; }
-    // A Flip .skribl (playbackMode 'flip') shares the {frames} container but
-    // is a flipbook, not a replay; it loaded here as an EMPTY drawing that
-    // still said "Draft loaded". Refuse with directions. Draft-file path
-    // only — the shared player still opens Flip posts via loadSkribl.
-    if (data && data.playbackMode === 'flip') return showToast((window.SKRIBL_WORDS || {}).any === 'drawing' ? 'That\u2019s a flip — open it in Flip' : 'That\'s a Flip Skribl — open it in Flip', menuBtn);
+    // WHAT THE FILE IS, ASKED BEFORE ANYTHING IS TOUCHED (lib/savedrafts.js
+    // fileKind; the developer audit of Dec 24). A flip is a flipbook, not a
+    // replay: refused with directions, whether it says so or has two pages
+    // and does not (it opened here as its first page alone, saying "Opened
+    // your file"). A file that is no drawing's is refused in the words
+    // loadSkribl always had for one, and the drawing that is there, its take,
+    // its name and its kept copy are as they were. No rule to ask (the drafts'
+    // file has not come): refused too, never taken on trust.
+    const kind = window.SkriblSavedDrafts && window.SkriblSavedDrafts.fileKind ? window.SkriblSavedDrafts.fileKind(data) : null;
+    if (kind === 'flip') return showToast((window.SKRIBL_WORDS || {}).any === 'drawing' ? 'That\u2019s a flip — open it in Flip' : 'That\'s a Flip Skribl — open it in Flip', menuBtn);
+    if (kind !== 'pad' && kind !== 'either') return showToast('That file isn\'t a valid draft', menuBtn);
     setTimeout(() => {
-      try { loadSkribl(data, 'Opened your file'); } catch (err) { unreadable(); }
+      // THE DRAWING THAT WAS THERE IS KEPT UNTIL THE NEW ONE IS IN. A file can
+      // be a drawing's and still not open (a point that is no point): the load
+      // has cleared the canvas by then, and the next save would keep the
+      // wreck over the copy that was kept. So what is on the canvas is written
+      // down first, as Save as a file writes it, and laid back if the load
+      // stops; its Undo's history is the one thing that does not come back.
+      let was = null;
+      try { if (hasContent || strokes.length || _mediaPresent()) was = serializeSkribl(); } catch (err) { was = null; }
+      try { loadSkribl(data, 'Opened your file'); }
+      catch (err) {
+        try { if (was) loadSkribl(was, false); } catch (err2) { console.error('[skribl] ' + _errName(err2)); }
+        unreadable();
+      }
     }, 0);
   };
   reader.readAsText(file);
@@ -322,7 +352,7 @@ function mediaDurabilityOk() {
   return mediaDraft.photo !== 'failed' && mediaDraft.music !== 'failed' &&
          mediaDraft.photo !== 'saving' && mediaDraft.music !== 'saving';
 }
-function draftIsDurable() { return durableRev === draftRev && mediaDurabilityOk(); }
+function draftIsDurable() { return durableRev === draftRev && !saveRefused && mediaDurabilityOk(); }
 let autosaveTimer = null;
 
 function padSheet() { return window.SkriblPostSheet && window.SkriblPostSheet.current; }
@@ -631,7 +661,7 @@ function writeAutosave() {
           return;
         }
       }
-      slotRemove(); durableRev = draftRev;
+      slotRemove(); durableRev = draftRev; saveRefused = false;
     } catch (e) {}
     return;
   }
@@ -661,6 +691,7 @@ function writeAutosave() {
       slotWrite(payload);   // still throws if it is not enough
     }
     durableRev = rev;
+    saveRefused = false;
     sessionOwnedDraft = true;   // real work written: later empty = deliberate clear
     storeWrapBytes();
     // A slot whose bytes failed to store gets another write with every save
@@ -683,7 +714,10 @@ function writeAutosave() {
                        ? 'saved-no-media' : 'saved');
   } catch (e) {
     // Quota or private-mode failure — the pill says so, persistently, and
-    // draftIsDurable() stays false, which is what arms the leave guard.
+    // draftIsDurable() is false until a write takes (saveRefused), which is
+    // what arms the leave guard: for a drawing just opened too, which has
+    // changed nothing since.
+    saveRefused = true;
     //
     // TELL THE CONSOLE WHAT ACTUALLY HAPPENED. This catch covers the whole
     // expression, serializeAutosave() included, so a TypeError in there looked
@@ -751,7 +785,7 @@ function clearAutosave() {
   clearTimeout(autosaveTimer);
   if (window.SkriblKeep) { window.SkriblKeep.changed(); window.SkriblKeep.save(); }
   if (PAD_DRAFT_OFF) durableRev = draftRev;
-  else try { slotRemove(); durableRev = draftRev; } catch (e) {}
+  else try { slotRemove(); durableRev = draftRev; saveRefused = false; } catch (e) {}
   // The draft is being deliberately discarded (posted, or cleared) — the
   // media bytes belong to it and go with it. UNLESS THE MEDIA IS STILL ON THE
   // PAGE (after v326, the Pad review): a post keeps the photo and the track
@@ -781,7 +815,13 @@ function readAutosave() {
     const hasMedia = (data.photoMeta && data.photoMeta.name) || (data.musicMeta && data.musicMeta.name);
     // ...or the words of one not begun yet (wordsWaiting): theirs to come back to.
     const hasWords = typeof data.text === 'string' && !!data.text;
-    return (hasDrawing || hasMedia || hasWords) ? data : null;
+    // ...or lines that were all undone (the developer audit of Dec 24, its
+    // second): the writer keeps them so that Redo still has them after a
+    // reload (writeAutosave: "Keep it when redo is pending"), and this
+    // reader took a copy with nothing ON the canvas for no copy at all, so
+    // undoing everything and reloading lost what one Undo fewer kept.
+    const hasUndone = Array.isArray(data.redoStrokes) && data.redoStrokes.length > 0;
+    return (hasDrawing || hasMedia || hasWords || hasUndone) ? data : null;
   } catch (e) {
     // Not silent: a draft that will not read is a drawing the person cannot
     // see. It is not adopted, so it is moved aside, never written over (above).
@@ -1350,8 +1390,12 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
   // asked for, and the question about it may be showing (lib/savedrafts.js
   // ask), where "Draft restored" sat on its words too.
   const draftAsked = /[?&]draft=/.test(location.search);
+  // ...and nothing is said of a copy that brought back only lines to Redo:
+  // the canvas is blank, as it was left, and "Draft restored" over it would
+  // say there was something to see.
+  const onlyUndone = !!saved && !hasContent && !strokes.length && !_mediaPresent() && !wordsWaiting();
   if (padSlot) padSlot.offer({
-    restored: !!saved && !draftAsked,
+    restored: !!saved && !draftAsked && !onlyUndone,
     note: (words) => showToast(words, null),
     current: () => (hasContent || strokes.length || redoStack.length || wordsWaiting()) ? JSON.stringify(serializeAutosave()) : null,
     keep: () => window.SkriblOtherTab.keepShown(),
@@ -1368,7 +1412,7 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
       return window.SkriblOtherTab.keepLater('pad', payload, at, d.text, (w) => showToast(w, null));
     }
   });
-  else if (saved && !draftAsked) showToast('Draft restored', null);
+  else if (saved && !draftAsked && !onlyUndone) showToast('Draft restored', null);
 
   // No draft to come back to is a new drawing: it starts on the theme's
   // ground, Paper in the light theme (lib/canvasground.js). A restored draft
