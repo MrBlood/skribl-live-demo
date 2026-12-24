@@ -8095,9 +8095,14 @@ words.
   sideways first, a second finger, a field with the keyboard up, a sheet
   open, a drawing full screen, anything under the finger with a gesture of
   its own, the splash.
-- **With no signal nothing reloads** (a page that could not come back is not
-  left for): the gap glides shut and the toast says the site's own sentence
-  for it (`site_words.network`).
+- **A page that cannot come back is not left for** (the app has no reload
+  button: a reload that fails leaves the phone's own error page). Before it
+  reloads, the pull asks the site whether it is there (a `HEAD` of the
+  host's health check, `/healthz`, named on the mark by `pull_ask()`), the
+  ring turning meanwhile. With no signal (nothing is asked, and the ring
+  never catches), the site not reached, an answer that it is not ready, or
+  five seconds with no answer, nothing reloads: the gap glides shut and the
+  toast says the site's own sentence for it (`site_words.network`).
 - **Nothing is lost by it**: what was being typed is kept as it always is
   (section 147).
 - **Reduce Motion**: nothing moves. The ring fades in under the top bar, on

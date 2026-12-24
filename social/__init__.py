@@ -581,6 +581,15 @@ def init_social(app, *, session=None, url_prefix="", skribl_blueprint="skribl"):
     bp.add_app_template_global(HELP_CARDS, "help_cards")
     bp.add_app_template_global(MAKE_WORDS, "make_words")
 
+    # WHERE THE PULL TO REFRESH ASKS WHETHER THE PAGE CAN COME BACK (base.html's
+    # mark, data-pull-ask; Skribl's lib/pullrefresh.js): the host's health
+    # check, where it has one (app.py's /healthz, open while the site is
+    # locked and cheap by design), and nothing where it has none, so a host
+    # without one reloads without asking, as the pull did at first.
+    def _pull_ask():
+        return url_for("healthz") if "healthz" in current_app.view_functions else ""
+    bp.add_app_template_global(_pull_ask, "pull_ask")
+
     # Context for the site's own pages only (a blueprint processor, not an
     # app-wide one): Skribl's pages never see these names.
     @bp.context_processor

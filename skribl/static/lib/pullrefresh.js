@@ -29,6 +29,9 @@
  *                      their top bar: a pull that starts on the paper is a
  *                      line, as it always was (lib/offline.js, 4, "a downward
  *                      stroke must never reload the page").
+ *   data-pull-ask      an address that says the page can come back, asked
+ *                      before the page is left (below). The site names its
+ *                      health check; the editors name none.
  * The looks are each page's stylesheet's (social.css and styles.css, THE PULL
  * TO REFRESH). This file says how far (the mark's height and --pull, 0 to 1)
  * and which moment it is: is-pulling, is-ready, is-busy, is-back, is-still;
@@ -54,8 +57,18 @@
  * their draft as the page goes (editor_draft.js) and the site keeps what was
  * being typed (social.js, SocialKept). A page may answer first: the mark gets
  * a `skribl:pull` event that can be cancelled, and then nothing reloads and
- * the page glides back (the site does, with no signal: a page that cannot
- * come back is not left for).
+ * the page glides back.
+ *
+ * A PAGE THAT CANNOT COME BACK IS NOT LEFT FOR. A Home Screen app has no
+ * address bar and no reload button: a reload that fails leaves the phone's
+ * own error page, and the only way out of that is to close the app. So where
+ * the mark names an address to ask (data-pull-ask), the pull asks it first,
+ * while the ring turns: an answer that is a yes within five seconds, and the
+ * page reloads; no signal at all (nothing is asked), no answer, a no, or
+ * five seconds gone, and NOTHING RELOADS: the page glides back and the mark
+ * gets `skribl:pull-no`, so the page can say so in its own words. The
+ * editors name no address: opened once, they come back from the phone's own
+ * copy (the worker's, lib/offline.js), signal or none.
  *
  * NOT SEEN ON AN IPHONE: this box has no iPhone engine. What only a phone can
  * say is in docs/DEVICE-CHECKLIST.md.
@@ -75,7 +88,8 @@
   if (kind === 'app' && !moves) return;
   mark.__skriblPull = true;
 
-  var READY = 64, MAX = 96, SLOP = 8, RATE = 0.5, GLIDE = 420;
+  var READY = 64, MAX = 96, SLOP = 8, RATE = 0.5, GLIDE = 420, CATCH = 160, ASK_MS = 5000;
+  var askUrl = mark.getAttribute('data-pull-ask') || '';
   var sx = 0, sy = 0, tracking = false, pulling = false, still = false, gone = false, depth = 0, deepest = 0, endT = 0;
 
   function top() {
@@ -126,9 +140,13 @@
       moves.style.backgroundPositionY = h ? (-h) + 'px' : '';
     }
   }
+  function calm() {
+    if (ring && ring.getAnimations) ring.getAnimations().forEach(function (a) { a.cancel(); });
+  }
   function begin() {
     pulling = true; deepest = 0;
     clearTimeout(endT);
+    calm();
     still = reduced();
     mark.classList.remove('is-back', 'is-ready', 'is-busy');
     if (moves) moves.classList.remove('pull-back');
@@ -146,7 +164,7 @@
   function rest() {
     clearTimeout(endT);
     mark.hidden = true;
-    if (ring && ring.getAnimations) ring.getAnimations().forEach(function (a) { a.cancel(); });
+    calm();
     mark.classList.remove('is-back', 'is-ready', 'is-busy', 'is-pulling', 'is-still');
     mark.style.height = '';
     mark.style.removeProperty('--pull');
@@ -162,16 +180,37 @@
     global.addEventListener('click', eat, true);
     setTimeout(function () { global.removeEventListener('click', eat, true); }, 400);
   }
+  function say(name, cancelable) {
+    var ev;
+    try { ev = new global.CustomEvent(name, { bubbles: true, cancelable: cancelable }); }
+    catch (e) { ev = doc.createEvent('Event'); ev.initEvent(name, true, cancelable); }
+    return mark.dispatchEvent(ev);
+  }
+  // CAN THE PAGE COME BACK? Asked of the address the mark names, where it names
+  // one: a yes in time is the only yes. The answer is given once.
+  function reach(done) {
+    if (!askUrl || !global.fetch) return done(true);
+    var over = false, ctl = null, t = 0;
+    function end(ok) { if (over) return; over = true; clearTimeout(t); done(ok); }
+    try { ctl = new global.AbortController(); } catch (e) { ctl = null; }
+    t = setTimeout(function () { if (ctl) ctl.abort(); end(false); }, ASK_MS);
+    try {
+      global.fetch(askUrl, { method: 'HEAD', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { end(!!r && r.ok); }, function () { end(false); });
+    } catch (e) { end(false); }
+  }
+  function shut() {
+    show(0);
+    endT = setTimeout(rest, still ? 260 : GLIDE);
+  }
   function settle(go) {
     pulling = false; tracking = false;
     mark.classList.remove('is-pulling');
     quiet();
-    if (go) {
-      var ask;
-      try { ask = new global.CustomEvent('skribl:pull', { bubbles: true, cancelable: true }); }
-      catch (e) { ask = doc.createEvent('Event'); ask.initEvent('skribl:pull', true, true); }
-      go = mark.dispatchEvent(ask);
-    }
+    if (go) go = say('skribl:pull', true);
+    // No signal at all: nothing is asked, and the ring never catches.
+    var deaf = go && !!askUrl && global.navigator.onLine === false;
+    if (deaf) go = false;
     mark.classList.add('is-back');
     if (moves) moves.classList.add('pull-back');
     if (go) {
@@ -183,12 +222,23 @@
         ring.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 800, iterations: Infinity });
       }
       show(READY);
-      // A beat, so the ring is seen to catch; then the browser's own reload.
-      setTimeout(function () { global.location.reload(); }, 160);
+      var since = Date.now();
+      reach(function (ok) {
+        if (ok) {
+          // A beat at the least, so the ring is seen to catch; then the
+          // browser's own reload.
+          setTimeout(function () { global.location.reload(); }, Math.max(0, CATCH - (Date.now() - since)));
+          return;
+        }
+        // It turns on as it goes: stopped here it would snap back upright.
+        gone = false;
+        shut();
+        say('skribl:pull-no', false);
+      });
       return;
     }
-    show(0);
-    endT = setTimeout(rest, still ? 260 : GLIDE);
+    shut();
+    if (deaf) say('skribl:pull-no', false);
   }
 
   function onStart(e) {

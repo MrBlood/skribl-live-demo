@@ -3101,9 +3101,27 @@ when nothing moves), and on `<html>` `pull-on` while a pull lasts and, for a
 page, `pull-top` while it rests at its top: the looks are your stylesheet's,
 as `social.css` has them (THE PULL TO REFRESH). Far enough and let go, the
 mark gets a `skribl:pull` event before anything reloads: cancel it and nothing
-does (the Skribl site cancels it with no signal, and says so). A sheet, a
-drawer or a drawing full screen never starts one, nor anything under the
-finger that says it has a gesture of its own (`touch-action`).
+does. A sheet, a drawer or a drawing full screen never starts one, nor
+anything under the finger that says it has a gesture of its own
+(`touch-action`).
+
+**A page that cannot come back is not left for.** A Home Screen app has no
+reload button: a reload that fails leaves the phone's own error page, and the
+only way out of that is to close the app. Name an address that says your
+site is there, on the mark, and the pull asks it first (a `HEAD`, nothing
+cached), the ring turning meanwhile:
+
+```html
+  <div class="pull-gap" data-pull="page" ... data-pull-ask="/healthz" ...>
+```
+
+A 2xx within five seconds and the page reloads. No signal at all (then
+nothing is asked), no answer, any other status or five seconds gone, and
+nothing reloads: the page glides back and the mark gets `skribl:pull-no`, so
+your page can say so in its own words (the Skribl site's toast says "That
+didn't reach us. Check your connection and try again."). Without
+`data-pull-ask` the pull reloads without asking, which is right only where
+the page comes back from the phone's own copy, as the editors do.
 `verify_pull.py` holds the Skribl site's and the editors'.
 
 ### The file work before the first visitor (`warm_assets`)

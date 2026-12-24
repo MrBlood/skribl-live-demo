@@ -28,8 +28,11 @@ docs/DEVICE-CHECKLIST.md.
     WHAT NEVER STARTS ONE: a page not at its top, a finger that goes sideways
     first, a second finger, a field with the keyboard up, a sheet open, a
     thing with its own gesture under the finger, the splash, the bar along
-    the bottom. WITH NO SIGNAL nothing reloads and the toast says the site's
-    own sentence. AWAY FROM THE TOP the frame's own stretch is back. REDUCE
+    the bottom. A PAGE THAT CANNOT COME BACK IS NOT LEFT FOR: the pull asks
+    the site first (the mark's data-pull-ask, the host's health check), the
+    ring turning; with no signal (nothing asked), the site not reached, a
+    503, or five seconds with no answer, nothing reloads and the toast says
+    the site's own sentence. AWAY FROM THE TOP the frame's own stretch is back. REDUCE
     MOTION: nothing moves, the ring fades in under the top bar on a ground of
     its own and never turns. The ring reads on the page, light and dark, off
     the paint. Not on the full-screen feed nor the first steps (in process).
@@ -49,6 +52,7 @@ import os
 import pathlib
 import sys
 import tempfile
+from urllib.parse import urlparse
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -433,38 +437,122 @@ with sync_playwright() as p:
             pg.wait_for_function(WIRED, timeout=20000)
             pg.evaluate(WATCH)
 
-        # WITH NO SIGNAL nothing reloads.
+        # A PAGE THAT CANNOT COME BACK IS NOT LEFT FOR. The app has no reload button: a reload that fails leaves the
+        # phone's own error page. So the pull asks the site first (the mark's data-pull-ask, the host's health
+        # check), while the ring turns, and only a yes in time reloads.
         from social.words import SITE_WORDS
+        ask = pg.evaluate("() => document.querySelector('[data-pull]').getAttribute('data-pull-ask')")
+        check("the page's mark names where to ask whether the page can come back: the host's health check",
+              ask == "/healthz", f"data-pull-ask {ask!r}")
+        ask_at = ask or "/healthz"
+        heard = []
+        pg.on("request", lambda r: heard.append(r.method) if urlparse(r.url).path == ask_at else None)
+        TOAST = "() => { const t = document.querySelector('[data-site-toasts] .mu-toast'); return t && !t.hidden ? t.querySelector('[data-mute-said]').textContent.trim() : null; }"
+        NO_TOAST = "() => { const t = document.querySelector('[data-site-toasts] .mu-toast'); return !t || t.hidden; }"
+
+        def not_left(act, settle_ms, undo=None):
+            """A far pull, let go, then `settle_ms`: what the page says after, the mark's moments meanwhile, what was
+            asked. `undo` puts the world back (the signal, the address) before anything else is asked of it. A page
+            that left is the row's red, never a stop."""
+            pg.wait_for_function(NO_TOAST, timeout=9000)
+            pg.evaluate("() => { document.body.scrollTop = 0; }")
+            pg.wait_for_timeout(350)
+            pg.evaluate(WATCH)
+            del heard[:]
+            act()
+            pg.wait_for_timeout(settle_ms)
+            try:
+                now, toast, moments = pg.evaluate(SITE), pg.evaluate(TOAST), [m.split("@") for m in pg.evaluate(SEEN).split("|") if m]
+            except Exception as exc:  # noqa: BLE001
+                now, toast, moments = {"seen": None, "hidden": None}, f"the page left ({type(exc).__name__})", []
+            if undo:
+                undo()
+            if now["seen"] != 1:
+                pg.goto(BASE + "/", wait_until="load")
+                pg.wait_for_function(WIRED, timeout=20000)
+            return now, toast, moments, list(heard)
+
+        # WITH NO SIGNAL nothing reloads, nothing is asked, and the ring never catches.
         ctx.set_offline(True)
         pg.wait_for_function("() => navigator.onLine === false", timeout=5000)
-        f.pull(201, 300, 220)
-        pg.wait_for_timeout(900)
-        try:
-            dark = pg.evaluate(SITE)
-            toast = pg.evaluate("() => { const t = document.querySelector('[data-site-toasts] .mu-toast'); return t && !t.hidden ? t.querySelector('[data-mute-said]').textContent.trim() : null; }")
-        except Exception as exc:  # noqa: BLE001 -- the page left for one that could not come: the row's red, never a stop
-            dark, toast = {"seen": None, "hidden": None}, f"the page left ({type(exc).__name__})"
-        ctx.set_offline(False)
-        check("with no signal a far pull reloads nothing: the gap glides shut and the toast says the site's own sentence",
-              dark["seen"] == 1 and dark["hidden"] and toast == SITE_WORDS["network"],
-              f"reloaded {dark['seen'] != 1}, mark hidden {dark['hidden']}, toast {toast!r}")
-        if dark["seen"] != 1:
-            pg.goto(BASE + "/", wait_until="load")
-            pg.wait_for_function(WIRED, timeout=20000)
+        dark, toast, moments, asked_ = not_left(lambda: f.pull(201, 300, 220), 900, undo=lambda: ctx.set_offline(False))
+        check("with no signal a far pull reloads nothing and asks nothing: the ring never catches, the gap glides shut and the toast"
+              " says the site's own sentence",
+              dark["seen"] == 1 and dark["hidden"] and toast == SITE_WORDS["network"] and not asked_ and not any("is-busy" in m[0] for m in moments),
+              f"reloaded {dark['seen'] != 1}, mark hidden {dark['hidden']}, toast {toast!r}, asked {asked_}, caught {any('is-busy' in m[0] for m in moments)}")
         pg.wait_for_function("() => navigator.onLine !== false", timeout=5000)
         pg.wait_for_timeout(300)
+
+        # A SIGNAL THAT CARRIES NOTHING: the phone says it is online, and the site's address cannot be reached.
+        pg.route("**" + ask_at, lambda route: route.abort())
+        lost, toast, moments, asked_ = not_left(lambda: f.pull(201, 300, 220), 900, undo=lambda: pg.unroute("**" + ask_at))
+        caught = [m for m in moments if "is-busy" in m[0]]
+        # As the gap closes after a no the ring turns on: stopped there it would snap back upright in sight.
+        closing = [m for m in caught if m[1] == "0px"]
+        check("with a signal that carries nothing (the site cannot be reached) a far pull asks once, the ring turning, and reloads"
+              " nothing: the gap glides shut, the ring still turning as it goes, and the toast says the same sentence",
+              lost["seen"] == 1 and lost["hidden"] and toast == SITE_WORDS["network"] and asked_ == ["HEAD"]
+              and bool(caught) and any(m[2] == "turning" for m in caught) and bool(closing) and all(m[2] == "turning" for m in closing),
+              f"reloaded {lost['seen'] != 1}, mark hidden {lost['hidden']}, toast {toast!r}, asked {asked_}, the mark while it asked {caught[:2]},"
+              f" as it closed {closing[:2]}")
+
+        # A SITE THAT IS DOWN says so (503, a deploy not ready): its page would not come back either.
+        pg.route("**" + ask_at, lambda route: route.fulfill(status=503, body="not ready\n", content_type="text/plain"))
+        down, toast, moments, asked_ = not_left(lambda: f.pull(201, 300, 220), 900, undo=lambda: pg.unroute("**" + ask_at))
+        check("a site that answers it is not ready (503) is not left for either: nothing reloads, and the toast says so",
+              down["seen"] == 1 and down["hidden"] and toast == SITE_WORDS["network"] and asked_ == ["HEAD"],
+              f"reloaded {down['seen'] != 1}, mark hidden {down['hidden']}, toast {toast!r}, asked {asked_}")
+
+        # AN ANSWER THAT NEVER COMES is waited five seconds for, the ring turning and the gap at rest, and no longer.
+        held = []
+        pg.route("**" + ask_at, lambda route: held.append(route))
+        pg.wait_for_function(NO_TOAST, timeout=9000)
+        pg.evaluate("() => { document.body.scrollTop = 0; }")
+        pg.wait_for_timeout(350)
+        pg.evaluate(WATCH)
+        f.pull(201, 300, 220)
+        pg.wait_for_timeout(2500)
+        try:
+            waiting = pg.evaluate(SITE)
+            turning = pg.evaluate("() => document.querySelector('.pull-ring').getAnimations().filter(a => a.playState === 'running').length")
+            again = pg.evaluate("() => new Promise(done => { const m = document.querySelector('[data-pull]'), t0 = performance.now();"
+                                " (function look() { if (m.hidden) return done(Math.round(performance.now() - t0));"
+                                " if (performance.now() - t0 > 6000) return done(null); setTimeout(look, 50); })(); })")
+            end, toast = pg.evaluate(SITE), pg.evaluate(TOAST)
+        except Exception as exc:  # noqa: BLE001
+            waiting, turning, again = {"cls": None, "mark": [0, 0, 0, 0], "seen": None}, 0, None
+            end, toast = {"seen": None, "hidden": None}, f"the page left ({type(exc).__name__})"
+        pg.unroute("**" + ask_at)
+        for route in held:
+            try:
+                route.abort()
+            except Exception:  # noqa: BLE001
+                pass
+        check(f"an answer that never comes is waited for with the ring turning and the gap at rest at {READY}px, five seconds and no"
+              " longer: then the gap glides shut, nothing has reloaded and the toast says so",
+              waiting["cls"] is not None and "is-busy" in waiting["cls"] and near(waiting["mark"][3], READY) and turning >= 1
+              and again is not None and 1500 <= again <= 3600 and end["seen"] == 1 and end["hidden"] and toast == SITE_WORDS["network"],
+              f"2.5s after letting go the mark says {waiting['cls']!r}, {waiting['mark'][3]}px, {turning} turning; shut {again} ms after that"
+              f" (the wait is 5000, the glide 420); reloaded {end['seen'] != 1}, toast {toast!r}")
+        if end["seen"] != 1:
+            pg.goto(BASE + "/", wait_until="load")
+            pg.wait_for_function(WIRED, timeout=20000)
+        pg.wait_for_function(NO_TOAST, timeout=9000)
 
         # FAR ENOUGH AND LET GO.
         pg.evaluate("() => { document.body.scrollTop = 0; }")
         pg.wait_for_timeout(350)
         pg.evaluate(WATCH)
+        del heard[:]
         went = reloads(pg, lambda: f.pull(201, 300, 220))
         seen = pg.evaluate(SEEN)
         moments = [m.split("@") for m in seen.split("|") if m]
         busy = [m for m in moments if "is-busy" in m[0]]
-        check(f"far enough and let go: the ring turns, the gap comes to rest at {READY}px, and the page reloads",
-              went and bool(busy) and busy[-1][1] == f"{READY}px" and busy[-1][2] == "turning" and pg.evaluate("() => window.__seen || null") is None,
-              f"the page went {went}; the mark's last word before it: {busy[-1] if busy else moments[-3:]}")
+        check(f"far enough and let go: the ring turns, the gap comes to rest at {READY}px, the site is asked once and says yes,"
+              " and the page reloads",
+              went and bool(busy) and busy[-1][1] == f"{READY}px" and busy[-1][2] == "turning" and pg.evaluate("() => window.__seen || null") is None
+              and heard == ["HEAD"],
+              f"the page went {went}; the mark's last word before it: {busy[-1] if busy else moments[-3:]}; asked {heard}")
         pg.wait_for_function(WIRED, timeout=20000)
         fresh = pg.evaluate(SITE)
         check("...and the page that comes back is at rest", fresh["hidden"] and fresh["first"] == rest["first"], f"{fresh['first']}")
