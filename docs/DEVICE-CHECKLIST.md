@@ -280,6 +280,12 @@ Signed in as the owner, in the Home Screen app.
 - [ ] If it says "No taps timed in the last hour" after tapping around, tell
       Cal: then this iPhone does not say when it painted, and the count
       needs another way.
+- [ ] THE PAD AND FLIP (Dec 24). From Home: the pencil, Draw, wait until the
+      Pad is up, then its × to put it away. The same with Flip. Then
+      Running Blooby → the line under "On a phone, a tap shows its page…"
+      names "the Pad" and "Flip" with a time each: from your tap until you
+      could draw. Tell Cal both numbers. (Open the Pad a second time from
+      the same page and it is there at once: that one is not counted.)
 
 ## The canvas's edge (Dec 21)
 

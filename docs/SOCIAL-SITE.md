@@ -8203,18 +8203,38 @@ second no matter what button."
   the site takes any change (this browser's token, from the site's own
   page), bounds it, and keeps it in the server's own memory for an hour with
   nothing of who or where: no table, and six hundred a minute at the most.
+- **The Pad and Flip, opened over a page** (Dec 24): Make's Draw and Flip,
+  a comment's pen, a draw-back, a draft's tile. No page is opened, so the
+  page that is left counts the tap itself (`social.js`, the overlay,
+  `padOver`): from the tap until the editor says it is ready, as the kind
+  `pad` or `flip`, with the two moments between read off the frame's own
+  record of its open (it is the site's own address): when it was asked for,
+  and when its first byte came. So for an editor "shown" is READY, the
+  moment a line can be drawn, not the first paint, which comes seconds
+  sooner and is no use to a hand. A new editor alone: one already in the
+  frame comes up at once, and that is no wait. Not counted if the page was
+  out of sight at any moment of the wait, nor on a desk. Skribl is asked
+  nothing new for it: `lib/composehost.js` already says ready.
 - **What Running Blooby says**, in Health, under the server's own pace: "On
   a phone, a tap shows its page in about 0.9 s", then the kinds tapped most
-  (four at the most) with each one's middle, the slowest, and how many taps;
+  (four at the most, AND THE SLOWEST KIND ALWAYS AMONG THEM, the last of
+  the four where it would not have been: the row is there to be chased, and
+  the Pad is tapped less than Home) with each one's middle, the slowest,
+  and how many taps;
   and a row under it, "Where that time goes": before the page is asked for
   (the page gliding away), until it starts to arrive (the trip, and the
   server), and the phone drawing it. Before any tap: "No taps timed in the
   last hour".
 - **Privacy says so**, under "What we don't do", in one sentence.
-- **Not yet**: the Pad and Flip, which are the engine's own pages; their
-  count comes through a seam, next.
+- **Not yet**: the Pad and Flip ON THEIR OWN PAGE (the Studio's Draw and
+  Keep drawing, the Home Screen's own Pad). That page is the engine's, with
+  no script of the site's on it, so its count needs a seam: Skribl leaving
+  a plain note of its own open (when it was asked for, its first byte, when
+  it was ready) for the site's next page to pair with the tap it kept.
 
-`verify_socialsafety` (its part 0, run first) holds it: the counting, the
-page's rows empty and full, a real tap counted once by its kind, what is not
-counted, the address's guards, and Privacy's sentence.
+`verify_socialsafety` (its part 0, run first) holds it: the counting and the
+four kinds named, the page's rows empty and full, a real tap counted once by
+its kind, the Pad and Flip over a page each counted once by theirs and not
+again when opened again, what is not counted, the address's guards, and
+Privacy's sentence.
 
