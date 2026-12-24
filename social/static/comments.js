@@ -826,7 +826,10 @@
     var over = window.SocialPadOverlay ? window.SocialPadOverlay(wrap, {
       editor: chip.getAttribute('data-cm-open'),
       openers: [chip],
-      onDone: function (payload, preview, hasAudio, lines) { attach(payload, over, lines); }
+      onDone: function (payload, preview, hasAudio, lines) { attach(payload, over, lines); },
+      /* The editor did not come (social.js padOver): the box says why in its
+         own line; on a phone the box is a sheet, and stands over the toast. */
+      onLost: function (words) { tell(sayBox, words); }
     }) : null;
     if (over) { over.keep(FOR); overs[chip.getAttribute('data-cm-open')] = over; }
     chip.addEventListener('click', function () {

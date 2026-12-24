@@ -490,6 +490,9 @@
         wrap.classList.remove('is-under');
         attachPayload(payload, over, lines);
       },
+      /* THE EDITOR DID NOT COME (social.js padOver): Make says why in its own
+         line, which is in sight; the toast is under this sheet. */
+      onLost: function (words) { tell(sayBox, words); },
       /* Put away without Add. A draft's tile on the page opened this sheet
          only to hold what Add brings: with nothing brought, it goes too. */
       onAway: function () {

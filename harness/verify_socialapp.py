@@ -3519,6 +3519,9 @@ with sync_playwright() as pw:
                        make: !make.hidden && painted(words), words: words.value,
                        opener: document.querySelector('#composeSheet [data-compose-open=pad]').getAttribute('aria-expanded'),
                        inert: !!document.getElementById('main').hasAttribute('inert'),
+                       // WHAT MAKE SAYS, PAINTED: its own line, in sight (the toast is under Make's sheet: a toast "up"
+                       // there is a rect, not a paint, and the first version of these rows took it for one).
+                       said: (() => { const l = document.querySelector('[data-compose-say]'); return l && !l.hidden && painted(l) ? l.textContent.trim() : null; })(),
                        toast: toast && !toast.hidden && toast.classList.contains('is-up') && toast.getBoundingClientRect().height > 0 && said
                          ? said.textContent.trim() : null }; }"""
 
@@ -3581,7 +3584,8 @@ with sync_playwright() as pw:
             fr = pad_frame22(pg)
             came = until22(pg, lambda g: g["ready"])
             check("with a signal the Pad comes as it did: the overlay up and ready, no Back, nothing said",
-                  fr is not None and came["up"] and came["ready"] and not came["late"] and came["back"][1] is False and came["toast"] is None,
+                  fr is not None and came["up"] and came["ready"] and not came["late"] and came["back"][1] is False
+                  and came["toast"] is None and came["said"] is None,
                   json.dumps(came))
             if fr:
                 fr.click("#composeCloseBtn")
@@ -3593,21 +3597,21 @@ with sync_playwright() as pw:
             ctx.set_offline(True)
             t0 = time.time()
             pg.tap("#composeSheet [data-compose-open=pad]")
-            gone = until22(pg, lambda g: not g["up"] and g["toast"])
+            gone = until22(pg, lambda g: not g["up"] and g["said"])
             took = round(time.time() - t0, 1)
-            check("with no signal, Draw in Make: the overlay is put away by itself, the toast says \"That didn’t reach us. Check"
-                  " your connection and try again.\", and Make is there with the words as they were typed, its Draw not pressed,"
-                  " the page behind as it was",
-                  gone["up"] is False and gone["toast"] == NETWORK22 and gone["make"] and gone["words"] == "Words typed before the signal went."
+            check("with no signal, Draw in Make: the overlay is put away by itself, Make says in its own line, painted, \"That"
+                  " didn’t reach us. Check your connection and try again.\" (the toast is under Make's sheet, and is left"
+                  " alone), and Make is there with the words as they were typed, its Draw not pressed",
+                  gone["up"] is False and gone["said"] == NETWORK22 and gone["toast"] is None and gone["make"]
+                  and gone["words"] == "Words typed before the signal went."
                   and gone["opener"] == "false" and gone["src"] == "about:blank" and took < 6,
                   json.dumps({"after": took, **gone}))
             ctx.set_offline(False)
-            pg.wait_for_timeout(3200)          # the toast's own time
             pg.tap("#composeSheet [data-compose-open=pad]")
             fr = pad_frame22(pg)
             again = until22(pg, lambda g: g["ready"])
-            check("...and with the signal back, the next tap asks for the Pad afresh, and it comes",
-                  fr is not None and again["up"] and again["ready"] and again["toast"] is None and "/skribl-pad" in (again["src"] or ""),
+            check("...and with the signal back, the next tap asks for the Pad afresh, and it comes; Make's line is empty again",
+                  fr is not None and again["up"] and again["ready"] and again["said"] is None and "/skribl-pad" in (again["src"] or ""),
                   json.dumps(again))
 
             # WHAT THE HOST HOLDS IS NOT LET GO OF: a drawing on the post, opened to be changed with no signal, is
@@ -3640,11 +3644,10 @@ with sync_playwright() as pw:
                 pg.wait_for_timeout(300)
                 ctx.set_offline(True)
                 pg.tap("#composeSheet [data-compose-edit]")
-                lost = until22(pg, lambda g: not g["up"] and g["toast"])
-                held["no signal"] = [lost["up"], lost["toast"] == NETWORK22]
+                lost = until22(pg, lambda g: not g["up"] and g["said"])
+                held["no signal"] = [lost["up"], lost["said"] == NETWORK22]
                 held["still on the post"] = pg.evaluate("() => { const d = document.querySelector('[data-compose-draft]'); return !!d && !d.hidden; }")
                 ctx.set_offline(False)
-                pg.wait_for_timeout(3200)
                 pg.tap("#composeSheet [data-compose-edit]")
                 fr2 = pad_frame22(pg)
                 until22(pg, lambda g: g["ready"])
@@ -3666,7 +3669,10 @@ with sync_playwright() as pw:
                 ctx2, dk = browser_as(b, lena, "desk", "light")
                 UP22 = """(id) => { const w = document.getElementById(id), toast = document.querySelector('[data-site-toasts] .mu-toast'),
                   said = document.querySelector('[data-site-toasts] [data-mute-said]'), d = document.querySelector('[data-cm-draft]');
+                  const line = document.querySelector('[data-cm-say]'), lr = line ? line.getBoundingClientRect() : null;
+                  const at = line && !line.hidden && lr.height ? document.elementFromPoint(lr.left + lr.width / 2, lr.top + lr.height / 2) : null;
                   return { up: !w.hidden, ready: w.classList.contains('is-ready'), drawing: !!d && !d.hidden,
+                           said: at && (at === line || line.contains(at)) ? line.textContent.trim() : null,
                            toast: toast && !toast.hidden && toast.classList.contains('is-up') && said ? said.textContent.trim() : null }; }"""
 
                 def until_up22(want, secs=12):
@@ -3706,10 +3712,9 @@ with sync_playwright() as pw:
                     reply["kept"] = dk.evaluate(UP22, "commentPad")["drawing"]
                     ctx2.set_offline(True)
                     dk.click("[data-cm-edit]", timeout=8000)
-                    lost2 = until_up22(lambda g: not g["up"] and g["toast"])
-                    reply["no signal"] = [lost2["up"], lost2["toast"] == NETWORK22, lost2["drawing"]]
+                    lost2 = until_up22(lambda g: not g["up"] and g["said"])
+                    reply["no signal"] = [lost2["up"], lost2["said"] == NETWORK22, lost2["drawing"]]
                     ctx2.set_offline(False)
-                    dk.wait_for_timeout(3200)
                     dk.click("[data-cm-edit]", timeout=8000)
                     frc2 = pad_frame22(dk)
                     until_up22(lambda g: g["ready"])
@@ -3717,7 +3722,8 @@ with sync_playwright() as pw:
                     reply["handed back"] = frc2.evaluate("() => (typeof strokes !== 'undefined' ? strokes.length : -1)") if frc2 else None
                 close_ctx(ctx2, dk)
             check("...and a reply's drawing, kept from page to page and handed to its editor once: opened to be changed with"
-                  " no signal it stays on the reply, and it is on the canvas the next time the Pad comes, not an empty one",
+                  " no signal the box says why in its own line, it stays on the reply, and it is on the canvas the next time"
+                  " the Pad comes, not an empty one",
                   reply.get("drawn") is True and reply.get("kept") is True and reply.get("no signal") == [False, True, True]
                   and (reply.get("handed back") or 0) >= 1, json.dumps(reply))
 
@@ -3744,7 +3750,8 @@ with sync_playwright() as pw:
             pg.wait_for_timeout(500)
             backed = pg.evaluate(PAD22)
             check("...and Back puts it away and says nothing (the person chose): Make is there, its Draw not pressed",
-                  backed["up"] is False and backed["toast"] is None and backed["make"] and backed["opener"] == "false" and not backed["late"],
+                  backed["up"] is False and backed["toast"] is None and backed["said"] is None and backed["make"]
+                  and backed["opener"] == "false" and not backed["late"],
                   json.dumps(backed))
             pg.unroute("**/skribl-pad?compose=1*")
             for route in holding:

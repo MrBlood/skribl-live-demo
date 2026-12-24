@@ -989,7 +989,7 @@
    * focus back to where the person was. The editor brings its own ×; a tap
    * beside a desk's card puts it away, the drawing kept in it.
    *
-   *   var over = SocialPadOverlay(wrap, { editor, openers, onDone, onReady, onAway });
+   *   var over = SocialPadOverlay(wrap, { editor, openers, onDone, onReady, onAway, onLost });
    *                            // editor: 'flip' for Flip's; the Pad when not said
    *   over.open(back)          // back: what takes focus when it goes
    *   over.guide(file, back)   // a face's photo to trace (composehost guide)
@@ -1159,8 +1159,10 @@
 
        1. THE FRAME HAS LOADED AND NO EDITOR IS IN IT ('other', 'lost'):
           nothing is going to say ready. The overlay is put away as a tap
-          beside it would, the toast says why in the site's one sentence for
-          it (the overlay's data-lost: site_words.network), and the frame is
+          beside it would, the host says why in its own line (`onLost`: Make
+          and the comment box are sheets, and stand over the toast) or else
+          the toast does, in the site's one sentence for it (the overlay's
+          data-lost: site_words.network), and the frame is
           emptied, so the next tap asks for the editor afresh (composehost
           loads again whenever the frame is not at the address it set). ONLY
           THE FRAME: what the host and the editor each keep of a drawing (the
@@ -1194,7 +1196,12 @@
       pad.close();
       try { frame.setAttribute('src', 'about:blank'); } catch (e) { /* nothing to empty */ }
       if (o.onAway) o.onAway();
-      if (say && words && window.SocialToast) window.SocialToast.rise(words, { plain: true });
+      if (!say || !words) return;
+      /* SAID WHERE IT CAN BE SEEN: a host that is itself a sheet (Make, a
+         phone's comment box) stands over the toast, so it says the words in
+         its own line (`onLost`); anywhere else, the toast. */
+      if (o.onLost) o.onLost(words);
+      else if (window.SocialToast) window.SocialToast.rise(words, { plain: true });
     }
     function look(loaded) {
       var is;
