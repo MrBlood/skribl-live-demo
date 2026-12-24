@@ -3094,7 +3094,9 @@ runs from the Home Screen (`is-app` as a class on `<html>`, or the editors'
 `data-pull="page"` makes the mark's height the pull (your page comes down
 under it); `data-pull="app"` with `data-pull-moves` carries a whole page down
 by `translate` instead, as the editors do. `data-pull-from` is where a pull
-may begin. It says how far on the mark (its height, and `--pull` from 0 to 1)
+may begin; for a page, the bare page itself (a finger on `<body>`, under a
+short page's last thing) is the page too, though no child of it that you did
+not name is. It says how far on the mark (its height, and `--pull` from 0 to 1)
 and which moment it is (`is-pulling`, `is-ready` at 64px, `is-busy` while the
 page reloads, `is-back` while it glides shut, `is-still` under Reduce Motion,
 when nothing moves), and on `<html>` `pull-on` while a pull lasts and, for a

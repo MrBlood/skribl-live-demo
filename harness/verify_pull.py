@@ -558,6 +558,29 @@ with sync_playwright() as p:
         check("...and the page that comes back is at rest", fresh["hidden"] and fresh["first"] == rest["first"], f"{fresh['first']}")
         ctx.close()
 
+        # THE BARE PAGE UNDER A SHORT ONE'S LAST THING IS THE PAGE TOO (Dec 24). An empty Gallery ends well above the
+        # bar; a finger on the empty ground under it is on <body> itself, in nothing the page named, and a pull begun
+        # there did nothing. The bar along the bottom is still no place to begin one (the row above).
+        ctx, pg, asked = open_app(b, "/explore")
+        f = Finger(ctx, pg)
+        pg.evaluate(WATCH)
+        short = pg.evaluate("""() => { const m = document.getElementById('main').getBoundingClientRect(), n = document.querySelector('nav.nav').getBoundingClientRect();
+            const y = Math.round((m.bottom + n.top) / 2), e = document.elementFromPoint(201, y);
+            return { main: Math.round(m.bottom), nav: Math.round(n.top), y, under: e ? e.tagName.toLowerCase() : null }; }""")
+        f.pull(201, short["y"], 80, hold=True)
+        bare = pg.evaluate(SITE)
+        f.to(201, short["y"] - 10)
+        f.up()
+        pg.wait_for_timeout(700)
+        shut = pg.evaluate(SITE)
+        check("a short page (an empty Gallery): a finger drawn down the bare page under its last thing opens the gap as anywhere"
+              " else, and pushed back up nothing happened",
+              short["nav"] - short["main"] >= 80 and short["under"] == "body" and not bare["hidden"] and near(bare["mark"][3], depth_for(80))
+              and bare["cls"] == "is-pulling" and shut["hidden"] and shut["seen"] == 1,
+              f"the page ends at {short['main']}, the bar begins at {short['nav']}; at {short['y']} the finger is on <{short['under']}>;"
+              f" pulled 80: gap {bare['mark'][3]}, says {bare['cls']!r}; after, hidden {shut['hidden']}")
+        ctx.close()
+
         # REDUCE MOTION.
         ctx, pg, asked = open_app(b, "/", still=True)
         f = Finger(ctx, pg)
