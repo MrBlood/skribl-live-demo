@@ -2964,6 +2964,12 @@ with app.app_context():
                 body = r.text()
             return r.status, r.headers.get("location", ""), body
 
+        def says_why(body, cls):
+            """Whether a page's answer says the sentence as its own line (delete's .err, Invites' .note). NOT the
+            sentence anywhere in it: each of these pages carries it among the words its script may say, so "in the
+            page" was true of a page that said nothing (two breaks stayed green on it)."""
+            return bool(re.search(r'<p class="%s" role="status">%s</p>' % (cls, re.escape(SAYS)), str(body)))
+
         def keys_of(handle):
             return [r[0] for r in db("select k.public_id from social_passkeys k join social_people p on p.id = k.person_id"
                                      " where p.handle_key = ? order by k.id", (handle,))]
@@ -3019,11 +3025,11 @@ with app.app_context():
               " and for an ask from Sign in alike (403, the page saying why; the ask still waiting)",
               d_add[0] == 403 and d_add[2] == {"error": "prove"}
               and d_rem[0] == 303 and d_rem[1].endswith("/you?note=prove")
-              and d_del[0] == 403 and SAYS in str(d_del[2]) and "Delete your account?" in str(d_del[2])
-              and d_link[0] == 403 and SAYS in str(d_link[2]) and d_ask[0] == 403 and SAYS in str(d_ask[2])
+              and d_del[0] == 403 and says_why(d_del[2], "err") and "Delete your account?" in str(d_del[2])
+              and d_link[0] == 403 and says_why(d_link[2], "note") and d_ask[0] == 403 and says_why(d_ask[2], "note")
               and all(after.values()),
-              json.dumps({"add": [d_add[0], d_add[2]], "remove": d_rem[:2], "delete": [d_del[0], SAYS in str(d_del[2])],
-                          "an admin's link": [d_link[0], SAYS in str(d_link[2])], "for an ask": [d_ask[0], SAYS in str(d_ask[2])],
+              json.dumps({"add": [d_add[0], d_add[2]], "remove": d_rem[:2], "delete": [d_del[0], says_why(d_del[2], "err")],
+                          "an admin's link": [d_link[0], says_why(d_link[2], "note")], "for an ask": [d_ask[0], says_why(d_ask[2], "note")],
                           "nothing changed": after}))
         vera.pg.goto(BASE + "/you?note=prove")
         check("...and Settings says so in one kind line: \"" + SAYS + "\"",
@@ -3063,6 +3069,14 @@ with app.app_context():
               removed["at"] == "/you?note=removed" and removed["keys"] == [first_key] and removed["notes"] == 1
               and again[2] == {"proved": True}, json.dumps(dict(removed, **{"asked again": again[2]})))
 
+        # ...AND THE NOTE IS THIS PERSON'S: the same browser's note, were it somebody else's, proves nothing of her.
+        db("update social_challenges set person_id = (select id from social_people where handle_key <> 'vera' order by id limit 1)"
+           " where purpose = 'proved'", write=True)
+        vera.pg.goto(BASE + "/you")
+        not_hers = door(vera, "/you/passkeys/options", json={})
+        check("...a note kept on this browser for somebody else proves nothing of her: the door asks",
+              not_hers[0] == 403 and not_hers[2] == {"error": "prove"}, f"{not_hers[0]} {not_hers[2]}")
+
         # ...AND THE NOTE IS THIS BROWSER'S ALONE, AND RUNS OUT.
         aged(other)
         other.pg.goto(BASE + "/you")
@@ -3074,6 +3088,16 @@ with app.app_context():
               " gone now, is still asked), and once it has run out the door asks again",
               elsewhere[0] in (401, 403) and run_out[0] == 403 and run_out[2] == {"error": "prove"},
               f"her other browser: {elsewhere[0]} {elsewhere[2]}; run out: {run_out[0]} {run_out[2]}")
+
+        # THE PAGE'S OWN WORD FOR A DOOR THAT ASKED (passkey.js why): should the showing run out between the page's
+        # two asks (told "shown" here, the site knowing better), Add a passkey says the one sentence under itself.
+        vera.pg.goto(BASE + "/you")
+        vera.pg.route("**/you/prove/options", lambda route: route.fulfill(status=200, content_type="application/json", body='{"proved": true}'))
+        told22 = press(vera, "[data-passkey=add]", "/you")
+        vera.pg.unroute("**/you/prove/options")
+        check("...and should the showing have run out between the page's two asks, Add a passkey says that one sentence"
+              " under itself, and no passkey is added",
+              told22.get("say") == SAYS and keys_of("vera") == [first_key], f"said {told22.get('say')!r}; her passkeys {len(keys_of('vera'))}")
 
         # ADD A PASSKEY, in the page: hers first, then the new one. Her own device first, which holds one of hers
         # already and makes no second: its press shows her passkey (the note is kept) and then says so. Then a
