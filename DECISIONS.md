@@ -75111,3 +75111,65 @@ MAIN after #1503, 51512676964: green, 30 jobs of 30, read at 10:29 PM.
 NOT SEEN ON AN IPHONE. An iPhone's Safari says when it first painted since 14.1 by its own notes; whether this
 one does, in the Home Screen app, is the owner's phone's to say (docs/DEVICE-CHECKLIST.md, "The phone's own
 stopwatch": a minute of taps, then Running Blooby; and what to tell Cal if it says no taps were timed).
+
+## After v331 -- Make on a phone that can keep nothing, and a posted line that came back on Back (the grid's G16, and a find beside it; Dec 23)
+
+THE GRID'S SQUARE, as the Dec 23 evening handoff left it (G16, "A LOSS, SILENT"): a post being written, on a
+phone that is full. Every write is refused, to the store and to the note alike; a line typed in Make was gone
+with the page, and nothing was said. Two halves to mending it: (a) say so in the sheet, which is new words on
+screen and the owner's, with a picture; (b) keep the words where no storage is needed, which is a mend. THIS IS
+(b). (a) still waits for the owner, its picture first.
+
+AS BUILT (social/static/social.js, SocialKept)
+- THE PAGE'S OWN HISTORY ENTRY HOLDS WHAT BOTH REFUSED. A page's place in the tab's history can carry a little,
+  and needs no storage. What a put says, as its note would say it (its words; never a drawing, which is the
+  editor's own to keep), goes there when, and only when, the store refused it (it cannot be opened, or its write
+  was thrown out) AND the note refused it. It is in Make again after a reload, and after another page and Back,
+  for as long as the tab lives; not after the app is closed. A fortnight, as everything kept is.
+- ONLY THEN, SO NOTHING COMES BACK THAT WAS LET GO. A record the store or the note took is theirs alone: the
+  entry holds nothing, a put they take again lets the entry's go, and so does drop. So a line typed on Home,
+  posted from the Gallery, is not in Make on Home again.
+- A PAGE THAT WRITES ITS OWN ENTRY TAKES IT ALONG (social/static/tabs.js, a profile's tabs, through
+  `SocialKept.held`): a tab changed, the words are with the page.
+- NOT COVERED, AND SAID: a store that never answers at all, together with a note that refuses (the entry is
+  written once the store has said no, and a silent one never does); and the app closed, where nothing can be
+  held without storage. (a)'s sentence is for those.
+
+AND A FIND BESIDE IT, OLDER THAN THIS: A POSTED LINE STOOD IN MAKE AGAIN ON BACK. Found by this mend's own row,
+and then on main's practice site with nothing of this in it: a line typed in Make and posted, then Back to the
+page it was posted from, was in Make again, with a key of its own to be posted twice by. A browser keeps a
+field's words for Back, and Make left the page with the posted words still in its box. MENDED
+(social/static/compose.js): posted, the box is emptied before the page is left. "No marks nobody made" is the
+brief's own line for it.
+
+CHECKS
+- THE ROWS (harness/verify_keepdrawing.py, a part of its own, 14, in the suite's second half: seven rows). A phone
+  that can keep nothing, played two ways (its store and its note both refusing every write; no store at all, and
+  its note refusing): a line typed in Make is held by the page's own entry, and is in Make after a reload, and
+  after another page and Back, once. Posted, nothing of it is anywhere. Older than a fortnight, it is not given.
+  A profile's tab changed, it goes with the page. Where the store takes what it is given, the entry holds
+  nothing: a line typed on Home is in Make on the Gallery, and posted from there it is not on Home again. And
+  a line posted, then Back to the page it was posted from: Make is empty.
+- SHOWN RED (harness/tools/breaks.py, each on a server of its own), the unbroken tree 7/7, then seven: nothing
+  ever put in the entry, and nothing ever read from it (each: the first row red, and the section stopped as a
+  red row of its own, since Post cannot be pressed on an empty box); the entry written every time, 6/7 (the
+  line posted elsewhere came back); drop leaving the entry's, 6/7; the tabs dropping it, 6/7; the box not
+  emptied, 5/7; an old entry read, 6/7.
+- THE POSTED LINE ON BACK, ON MAIN FIRST: the practice site as it stood before this, a line typed in Make,
+  posted, Back: "field as the page came back: 'posted, then Back: is this line still here?'".
+- THE SUITES THE CHANGE TOUCHES (social.js and compose.js are on every page; tabs.js on a profile's),
+  thirty-five, every verify_social*.py among them and the keeper's own two halves, three at a time in CI's
+  faces: 35 of 35, 2,955 rows of 2,955. verify_keepdrawing 41/41, verify_keepdrawing2 39/39 (seven more),
+  verify_composer 59/59. The gate's own list 25/25. AND THE WHOLE BATTERY ON THE BRANCH, started on GitHub at
+  11:37 PM with the iPhone-engine walk above it (run 51528182261): not back as this is written; said in the
+  pull request when it is.
+- NOTED, NOT OF THIS CHANGE: verify_socialprofile took 494 s beside two others; CI stops it at 600.
+
+MAIN after #1504 (the tongue), 51513564085: 29 JOBS OF 30 GREEN, AND ONE LOST BY GITHUB. "harness (postgresql
+5/10)": "The hosted runner lost communication with the server", 53 minutes in, its harness step never ended and
+no log was kept. None of its thirteen suites is the tongue's (verify_social runs in sqlite 8/16 and postgresql
+2/10, both green). Run again at 11:21 PM; main's watch opened issue #1506 for it at 11:20. MAIN after #1505
+(the stopwatch), 51525422494, the same tree and the stopwatch more: green, every job, read at 12:04 AM.
+
+NOT SEEN ON AN IPHONE, and a full phone was played, not had: its note made to refuse every write and its
+store's writes thrown out as they are committed; and one with no store at all.
