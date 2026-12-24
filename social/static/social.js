@@ -77,6 +77,26 @@
     height: function () { return inFrame ? doc.body.scrollHeight : doc.documentElement.scrollHeight; },
     view: function () { return inFrame ? doc.body.clientHeight : window.innerHeight; }
   };
+  /* THE PULL TO REFRESH (Skribl's lib/pullrefresh.js; social.css, THE PULL TO
+     REFRESH), the app's alone: asked for here, at the address the page's
+     mark carries (base.html), so a browser's tab never fetches it. WITH NO
+     SIGNAL NOTHING RELOADS: a page that cannot come back is not left for.
+     The pull asks first (skribl:pull); told no, it glides shut, and the toast
+     says so in the site's own words, which the mark carries. */
+  (function pull() {
+    if (!inFrame) return;
+    var at = doc.querySelector('[data-pull][data-pull-src]');
+    if (!at) return;
+    at.addEventListener('skribl:pull', function (e) {
+      if (window.navigator.onLine !== false) return;
+      e.preventDefault();
+      var said = at.getAttribute('data-pull-nosignal');
+      if (said && window.SocialToast) window.SocialToast.rise(said, { plain: true });
+    });
+    var s = doc.createElement('script');
+    s.src = at.getAttribute('data-pull-src');
+    doc.head.appendChild(s);
+  })();
   /* IN THE APP, BACK STILL PUTS YOU WHERE YOU WERE. A browser keeps the
      window's place for Back by itself, never a frame's: the frame's place is
      kept for each address as it scrolls and as the page goes, and put back

@@ -307,7 +307,20 @@
   {% endif %}
 </nav>
 {% endif %}
-<main class="main" id="main"><div class="col">
+<main class="main" id="main">
+{#- THE PULL TO REFRESH'S MARK (the owner, Dec 23: "I guess build it.  Other
+    sites just show the reloading when you pull down far enough"; social.css,
+    THE PULL TO REFRESH; Skribl's lib/pullrefresh.js, through its seam,
+    docs/INTEGRATION.md): the first thing in the page's column, nothing at
+    rest and hidden from everybody. In the Home Screen app a pull from the
+    top of the page opens it as the gap under the top bar, its ring drawing
+    itself, and far enough it reloads the page. social.js asks for the script
+    there alone, at the address said here; a browser's tab never fetches it.
+    With no signal nothing reloads, and the toast says so in the site's own
+    words (the one sentence said here). Not on the full-screen feed or the
+    first steps: a pull there is the page's own. #}
+{% if here not in ('watch', 'first') %}<div class="pull-gap" data-pull="page" data-pull-from="header.top, #main" data-pull-src="{{ skribl_asset('lib/pullrefresh.js') }}" data-pull-nosignal="{{ site_words.network }}" hidden aria-hidden="true"><svg class="pull-ring" viewBox="0 0 24 24" focusable="false"><circle class="pull-arc" cx="12" cy="12" r="9" transform="rotate(-90 12 12)"/></svg></div>{% endif %}
+<div class="col">
 {% block main %}{% endblock %}
 </div></main>
 {# What rises over the page (the composer, or Make's sheet; a profile's Pad

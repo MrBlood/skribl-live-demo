@@ -8071,3 +8071,46 @@ right?", and to three of them, "Your picks!"
   36) this is asked of them.
 
 `verify_facepace` holds it; `verify_socialprofile`'s face draws in three.
+
+## 150. Pull to refresh, in the Home Screen app (Dec 23)
+
+The owner: "You should be able to pull down to reload in case it gets stuck."
+Mocked with a pill and its words; the owner: "I guess build it.  Other sites
+just show the reloading when you pull down far enough.  Here it is on
+Bluesky" (https://claude.ai/artifact/GoDyCBHyzNfFHoBHnrqbwu). So: no pill, no
+words.
+
+- **Where**: every page of the site, opened from the Home Screen. A browser's
+  tab keeps the browser's own pull and never fetches the script; a desk has
+  its reload. Not on the full-screen feed nor the first steps.
+- **What it does**: a finger drawn down from the top of the page opens a gap
+  under the top bar, half the finger's travel, and the page under it comes
+  down; the top bar and the bar along the bottom stay. In the gap a ring in
+  the pen's purple draws itself as the finger goes. At 64px it is whole: let
+  go and it turns, the gap rests at 64, and the page reloads. Let go sooner,
+  or push back up, and the gap glides shut and nothing happened. The gap
+  stops at 96.
+- **What never starts one**: a page not at its top, a finger that goes
+  sideways first, a second finger, a field with the keyboard up, a sheet
+  open, a drawing full screen, anything under the finger with a gesture of
+  its own, the splash.
+- **With no signal nothing reloads** (a page that could not come back is not
+  left for): the gap glides shut and the toast says the site's own sentence
+  for it (`site_words.network`).
+- **Nothing is lost by it**: what was being typed is kept as it always is
+  (section 147).
+- **Reduce Motion**: nothing moves. The ring fades in under the top bar, on
+  a round of the page's ground with the card's line round it, and never turns.
+- **How**: one mark, the first thing in the page's column (`base.html`
+  `.pull-gap`), Skribl's `lib/pullrefresh.js` through its seam
+  (docs/INTEGRATION.md, "A pull to refresh for your Home Screen app"), asked
+  for by `social.js` in the app alone, and `social.css` THE PULL TO REFRESH.
+  At its top the app's frame does not stretch by itself (`html.pull-top`);
+  away from it the frame is as it was.
+- **The Pad and Flip** have the same pull from their top bar, where the whole
+  page comes down as one piece (DECISIONS.md, "Pull to refresh, built"). A
+  pull that starts on the paper is a line.
+- **Not seen on an iPhone**: this box has none. docs/DEVICE-CHECKLIST.md has
+  its taps.
+
+`verify_pull` holds it, the site's pages and the editors'.

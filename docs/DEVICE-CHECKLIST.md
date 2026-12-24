@@ -472,6 +472,40 @@ top edge, and is no longer beside "blooby" in the bar.
       and paste it to Cal: its first lines say where the phone takes its
       screen to be.
 
+## Pull to refresh (Dec 23)
+
+Open Blooby from its Home Screen icon for these. None of it could be tried
+on an iPhone here.
+
+- [ ] On Home, at the top, draw a finger down the page → the page comes down
+      under the top bar and a small purple ring draws itself in the gap. The
+      top bar and the bottom bar stay where they are.
+- [ ] Keep going until the ring is whole, and let go → it turns, and the page
+      reloads. Does the page come down ONCE (smoothly, with your finger), or
+      does it look like two things moving at once? Two at once means the
+      iPhone is stretching the page as well: tell Cal.
+- [ ] Pull a little and let go, or pull and push back up → it glides shut and
+      nothing reloads.
+- [ ] Scroll to the bottom of Home and pull up past the end → does it still
+      give a little, as it did? (It should: only the top changed.)
+- [ ] Scroll down a little, then pull down → the page scrolls back up, as
+      always; no ring until you are at the very top and pull again.
+- [ ] Open the ☰, and drag down on its sheet → the sheet goes down; no ring.
+- [ ] In the Pad (Make → Draw, or the Studio's Draw): put a finger on the top
+      bar, between the buttons or on one, and draw it down → the whole Pad
+      comes down as one piece, the ring above it. Far enough and let go: it
+      reloads, and your drawing is back ("Draft restored").
+- [ ] In the Pad, draw a line straight down the paper, from near its top → it
+      is a line. Nothing reloads.
+- [ ] The same two in Flip.
+- [ ] After a pull that was let go short on the Pad's top bar: is the button
+      that was under your finger left alone (nothing opened)?
+- [ ] With airplane mode on, pull Home far and let go → nothing reloads, and
+      a note says "That didn't reach us. Check your connection and try
+      again."
+- [ ] IF IT EVER LOCKS UP AGAIN: try the pull before closing the app. Does it
+      bring the page back? That is what it is for.
+
 ## Blooby on the Home Screen
 
 Open Blooby from its Home Screen icon for these.

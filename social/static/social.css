@@ -775,6 +775,45 @@ html.is-app body.facepad-open { position: static; top: auto; overflow: hidden; }
   html.is-app body:has(.ans-bar) { scroll-padding-bottom: calc(125px + env(safe-area-inset-bottom)); }
 }
 
+/* THE PULL TO REFRESH (the owner, Dec 23: "You should be able to pull down to
+   reload in case it gets stuck"; of its mock, "I guess build it.  Other sites
+   just show the reloading when you pull down far enough.  Here it is on
+   Bluesky"; Skribl's lib/pullrefresh.js says how it behaves). In the Home
+   Screen app alone: a browser's tab keeps its own pull and never fetches the
+   script. The mark is the first thing in the page's column (base.html) and
+   nothing at rest; pulled, it is the gap that opens under the top bar, as
+   tall as the pull, and the page under it comes down. In the gap a ring in
+   the pen's own purple and weight (--brand, 2.1) draws itself as the finger
+   goes, whole when letting go would reload, and turns while the page
+   reloads (the script turns it). It rides down 10px over the page's top until it is in the
+   middle of the gap a far-enough pull leaves (64px), and holds there while
+   the page goes on. No words, no ground of its own, no shadow: the page's ground shows
+   in the gap. Let go short of it and the gap glides shut.
+   NO BOX OF LAYOUT AT REST: the mark clips its ring by its own shape
+   (clip-path), so with no height it is a block of nothing that margins pass
+   through, and the page stands where it stood.
+   AT ITS TOP THE APP'S FRAME DOES NOT STRETCH BY ITSELF (html.pull-top, said
+   by the script once a scroll has come to rest there): the pull is the
+   stretch, and Android's own pull never runs beside it. Away from the top
+   the frame is as it was, so its foot still gives as a phone's does.
+   WHILE IT IS PULLED THE FRAME SCROLLS NOWHERE (html.pull-on, from the
+   pull's first move until the page is at rest): a finger pushed back up
+   closes the gap, and the page does not scroll under it as well.
+   REDUCE MOTION (is-still, the script's): nothing moves. The ring fades in
+   where it sits, under the top bar, on a round of the page's own ground with
+   the card's line round it, and fades away; it never turns. */
+.pull-gap { position: relative; height: 0; clip-path: inset(0); pointer-events: none; --pull: 0; }
+.pull-gap[hidden] { display: none; }
+.pull-gap.is-back { transition: height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.pull-ring { position: absolute; left: 50%; top: min(20px, calc(var(--pull) * 64px - 34px)); width: 24px; height: 24px; margin-left: -12px; overflow: visible; color: var(--brand); }
+.pull-arc { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-dasharray: calc(var(--pull) * 42.4px) 56.6px; }
+html.pull-top body { overscroll-behavior-y: none; }
+html.pull-on body { overflow-y: hidden; }
+.pull-gap.is-still { z-index: 21; clip-path: none; opacity: var(--pull); }
+.pull-gap.is-still.is-back { transition: opacity 0.2s ease; }
+.pull-gap.is-still .pull-ring { top: 8px; box-sizing: content-box; margin-left: -20px; padding: 8px; border-radius: 999px;
+  background: var(--page); box-shadow: 0 0 0 var(--edge) var(--card-line); }
+
 /* THE STEPS TO THE HOME SCREEN (the Home Screen mock; the owner, Nov 15),
    the ☰'s Add to Home Screen opens them (_homescreen.html): the ☰'s own
    sheet, and in it nothing new to the site. What you will get, as a Home

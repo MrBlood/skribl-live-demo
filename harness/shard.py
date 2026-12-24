@@ -115,6 +115,7 @@ MEASURED = {
     "verify_musiclane.py": 80, "verify_musicsnap.py": 280, "verify_musictall.py": 130,
     "verify_musictempo.py": 190, "verify_musicthree.py": 170, "verify_musictimeline.py": 520,
     "verify_musicundo.py": 260, "verify_offline.py": 50, "verify_onefull.py": 80, "verify_onepill.py": 290,
+    "verify_pull.py": 270,
     "verify_padcanvas.py": 50, "verify_padedges.py": 50, "verify_padopen.py": 60, "verify_padrepeat.py": 210,
     "verify_pages.py": 50, "verify_papers.py": 90, "verify_parity.py": 510, "verify_penpaper.py": 70,
     "verify_photoblur.py": 50, "verify_pillfit.py": 40, "verify_player_isolation.py": 60,

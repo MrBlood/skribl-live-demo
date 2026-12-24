@@ -1040,6 +1040,7 @@ rather than a shared rule.
 | `postsheet.js` | Pad+Flip | The Post sheet — shared by Pad and Flip (skribl/_skribl_post.html). |
 | `posttarget.js` | Pad+Flip | WHERE A HOST'S PEOPLE POST, ON THE PAGE (skribl/posttarget.py, a host's post_target; first for the Skribl site's own app, docs/SOCIAL-SITE.md section 86: round nine's mock, the owner's "I'll say yes to all", Dec 8). |
 | `pressure.js` | Pad+Flip | Stylus pressure — the curve, the floor, and the on/off, shared by both editors. |
+| `pullrefresh.js` | Pad+Flip | PULL TO REFRESH, IN THE HOME SCREEN APP: the Pad's and Flip's, from their top bar, and every page's of a site that asks for it. |
 | `recentcolors.js` | Pad+Flip | Recent colours — the first controller shared by both editors. |
 | `recolor.js` | Pad+Flip | Recolor: a line already drawn takes a new colour (the owner, of the mock: "I love the recolor too", every choice yes). |
 | `recolorplay.js` | Pad+Flip+player+in-post | A recolour in the replay (the owner's pick R2 of the recolour mock: the Pad's replay shows the change when you made it). |

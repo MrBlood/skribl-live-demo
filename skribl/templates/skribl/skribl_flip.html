@@ -42,6 +42,8 @@
   {# THE APP'S TOP EDGE: as the Pad's (styles.css, THE APP'S TOP EDGE). #}
   <div class="app-edge" aria-hidden="true"></div>
   <h1 class="vis-hidden">{{ _brand_name }} Flip</h1>
+  {# The pull to refresh's mark, as the Pad's (_skribl_pull.html). #}
+  {% if not compose %}{% include 'skribl/_skribl_pull.html' %}{% endif %}
   <div class="app">
     <div class="header">
       <div class="flip-lead">
