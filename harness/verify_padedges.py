@@ -488,7 +488,11 @@ with sync_playwright() as sp:
     back7 = None
     if kept7 and len(kept7) == 1:
         fourth = tab("/skribl-pad?draft=" + str(kept7[0][0]))
+        # A draft opened over a different drawing asks first (lib/savedrafts.js ask): the other drawing is on this
+        # canvas now, so it does. Open it.
         try:
+            fourth.wait_for_function("() => { const b = document.querySelector('.sdrafts-ask'); return !!b && !b.hidden; }", timeout=8000)
+            fourth.click(".sdrafts-ask .othertab-open")
             fourth.wait_for_function(PHOTO_ON, timeout=8000)
         except Exception:  # noqa: BLE001 -- read below
             pass
