@@ -1225,6 +1225,46 @@
   if (kept) adopt(function () { sheet.open(null); lift(); grow(); });
   else bring();
 
+  /* ---- THE PAD'S FILES, ASKED FOR AS A FINGER TOUCHES THE PENCIL ----------- */
+  /* The owner's plan of Nov 8 ("What instant means", its fifth: "start loading
+     the moment a finger touches the Skribl button"; FUTURE.md 6af), for
+     Blooby's own button. The Pad's page is asked for the moment the pencil
+     is touched, its scripts and styles are read off it, and each is fetched
+     quietly into the browser's own cache (every one is kept for a year under
+     its own address). By the time Draw is tapped, most of them are there.
+     NOTHING IS RUN AND NOTHING IS SHOWN: the Pad opens as it always did, from
+     files that have already come. Once a page; never for a person who asked
+     their phone to spare data; a browser that cannot, or a fetch that fails,
+     changes nothing. The page is read only once the sheet has risen, so the
+     reading never takes a frame from its glide. */
+  var aheadAsked = false;
+  function ahead() {
+    if (aheadAsked) return;
+    aheadAsked = true;
+    var c = window.navigator.connection, pad = doc.getElementById('composePad');
+    var at = pad && pad.getAttribute('data-compose');
+    if (!at || (c && c.saveData) || !window.fetch || !window.DOMParser) return;
+    var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 400); };
+    fetch(at, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
+      if (!html) return;
+      idle(function () {
+        var page = new window.DOMParser().parseFromString(html, 'text/html'), had = {};
+        Array.prototype.forEach.call(page.querySelectorAll('script[src], link[rel~="stylesheet"][href]'), function (el) {
+          var u;
+          try { u = new URL(el.getAttribute('src') || el.getAttribute('href'), window.location.href); } catch (e) { return; }
+          /* This site's own, under an address of its content alone: the ones a browser keeps. */
+          if (u.origin !== window.location.origin || !/[?&]v=/.test(u.search) || had[u.href]) return;
+          had[u.href] = true;
+          fetch(u.href, { credentials: 'same-origin', priority: 'low' }).catch(function () { /* the Pad asks again itself */ });
+        });
+      }, { timeout: 900 });
+    }).catch(function () { /* no signal: nothing changes */ });
+  }
+  openers.forEach(function (b) {
+    b.addEventListener('pointerdown', ahead, { passive: true });
+    b.addEventListener('touchstart', ahead, { passive: true });
+  });
+
   /* ---- Make, asked for by its address ------------------------------------- */
   /* MAKE YOUR OWN (the cohesion review's fifth decision, the owner's "All
      yes" to its mock, Dec 9): a drawing's link at the site's address says
