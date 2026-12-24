@@ -636,6 +636,10 @@ with sync_playwright() as p:
         pg.click("nav.nav a.tab[data-tab-home]")
         pg.wait_for_timeout(300)
         again = counted(lambda: pg.reload(), most=5500)
+        # ...nor is that tap another page's: an address typed straight after it is no tap either.
+        pg.click("nav.nav a.tab[data-tab-home]")
+        pg.wait_for_timeout(300)
+        elsewhere = counted(lambda: pg.goto(BASE + "/explore"), most=5500)
         pg.goto(BASE + "/explore")
         pg.wait_for_timeout(400)
         back = counted(lambda: pg.go_back(), most=5500)
@@ -648,9 +652,28 @@ with sync_playwright() as p:
             dpg.click("nav.nav a.tab[href$='/explore']")
         dpg.wait_for_timeout(5500)
         close_ctx(dctx, dpg)
-        check("never counted: an address typed, a page reloaded, a page come back to; nor anything on a desk, where no finger taps",
-              typed == [] and again == [] and back == [] and desk_sent == [],
-              f"typed {typed}; reloaded {again}; Back {back}; a desk {desk_sent}")
+        check("never counted: an address typed, a page reloaded, a page come back to, a page that some other page's tap did not"
+              " open; nor anything on a desk, where no finger taps",
+              typed == [] and again == [] and elsewhere == [] and back == [] and desk_sent == [],
+              f"typed {typed}; reloaded {again}; after a tap that went nowhere {elsewhere}; Back {back}; a desk {desk_sent}")
+
+        # A BROWSER THAT HAS NOT BEEN TOLD YET WHEN IT PAINTED (it is told a moment after, and a page can be up and
+        # idle first: one run in two here): the page waits to be told, and counts then.
+        lctx, lpg = browser_as(b, mira, screen="phone")
+        lctx.add_init_script("""(() => { const real = performance.getEntriesByName.bind(performance);
+            performance.getEntriesByName = (n, ...rest) => n === 'first-contentful-paint' ? [] : real(n, ...rest); })()""")
+        late_sent = []
+        lpg.on("request", lambda r: late_sent.append(r.post_data) if urllib.parse.urlparse(r.url).path == "/pace" else None)
+        lpg.goto(BASE + "/")
+        lpg.wait_for_timeout(600)
+        with lpg.expect_navigation(wait_until="load", timeout=20000):
+            lpg.click("nav.nav a.tab[href$='/explore']")
+        deadline = time.time() + 9
+        while not late_sent and time.time() < deadline:
+            lpg.wait_for_timeout(200)
+        close_ctx(lctx, lpg)
+        check("a page asked when it was painted before the browser has been told waits to be told, and counts then, once",
+              len(late_sent) == 1 and '"page":"explore"' in (late_sent[0] or ""), f"{late_sent}")
 
         # THE ADDRESS takes a count as the site takes any change, and only a count.
         ok_st = c.post_json("/pace", {"page": "home", "lead": 100, "first": 210, "shown": 700})[0]
