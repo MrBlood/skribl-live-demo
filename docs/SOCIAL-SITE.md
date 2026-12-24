@@ -8086,8 +8086,9 @@ words.
 - **What it does**: a finger drawn down from the top of the page opens a gap
   under the top bar, half the finger's travel, and the page under it comes
   down; the top bar and the bar along the bottom stay. In the gap a ring in
-  the pen's purple draws itself as the finger goes. At 64px it is whole: let
-  go and it turns, the gap rests at 64, and the page reloads. Let go sooner,
+  the pen's purple draws itself as the finger goes. At 64px it is as far
+  round as it goes, three quarters, an open ring so that its turning shows:
+  let go and it turns, the gap rests at 64, and the page reloads. Let go sooner,
   or push back up, and the gap glides shut and nothing happened. The gap
   stops at 96.
 - **What never starts one**: a page not at its top, a finger that goes

@@ -480,7 +480,8 @@ on an iPhone here.
 - [ ] On Home, at the top, draw a finger down the page → the page comes down
       under the top bar and a small purple ring draws itself in the gap. The
       top bar and the bottom bar stay where they are.
-- [ ] Keep going until the ring is whole, and let go → it turns, and the page
+- [ ] Keep going until the ring stops growing (it ends three quarters of the
+      way round, an open ring), and let go → it turns, and the page
       reloads. Does the page come down ONCE (smoothly, with your finger), or
       does it look like two things moving at once? Two at once means the
       iPhone is stretching the page as well: tell Cal.

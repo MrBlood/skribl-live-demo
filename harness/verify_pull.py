@@ -20,7 +20,8 @@ docs/DEVICE-CHECKLIST.md.
  2. BLOOBY'S PAGES, IN THE APP: at rest nothing shows and the page stands
     where a tab's stands; pulled, the gap opens under the top bar, half the
     finger's travel, the bars stay and the page comes down; a ring in the
-    pen's purple draws itself in the gap, whole at 64px, no words, no shadow;
+    pen's purple draws itself in the gap, three quarters round at 64px (as
+    far as it goes: an open ring), no words, no shadow;
     the gap stops at 96; pushed back up and let go nothing happened, and it
     glides (under way two frames on, then read frame by frame); far enough
     and let go the ring turns, the gap rests at 64 and the page reloads.
@@ -298,7 +299,7 @@ with sync_playwright() as p:
         f.to(201, 300 + 150)
         far = pg.evaluate(SITE)
         d = depth_for(150)
-        check(f"150px down: {d}px is far enough ({READY}); the ring is whole and holds in the middle of a {READY}px gap",
+        check(f"150px down: {d}px is far enough ({READY}); the ring is drawn as far as it goes, three quarters round, and holds in the middle of a {READY}px gap",
               near(far["mark"][3], d) and far["cls"] == "is-pulling is-ready" and near(far["dash"], 42.4, 0.2)
               and near(far["ring"][1] - far["mark"][1], 20), f"gap {far['mark'][3]}, says {far['cls']!r}, ring {far['ring'][1] - far['mark'][1]:.1f}px under the gap's top, drawn {far['dash']:.1f}")
         f.to(201, 300 + 420)
@@ -593,7 +594,7 @@ with sync_playwright() as p:
                   f"ring {part['ring']} in a {part['mark'][3]}px gap; {part['dash']:.1f}px drawn; shadows {part['shadow']}")
             f.to(bx, bar_y + 150)
             far = pg.evaluate(PAD)
-            check(f"{name}: 150px down is far enough; the ring is whole",
+            check(f"{name}: 150px down is far enough; the ring is drawn as far as it goes, three quarters round",
                   far["cls"] == "is-pulling is-ready" and near(far["mark"][3], depth_for(150)) and near(far["dash"], 42.4, 0.2),
                   f"gap {far['mark'][3]}, says {far['cls']!r}")
             f.to(bx, bar_y - 10)

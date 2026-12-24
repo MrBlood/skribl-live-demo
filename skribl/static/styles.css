@@ -5555,7 +5555,8 @@ html[data-skribl-app] .app-edge {
    `translate`: the paper is never resized, and everything on it rides with
    it); one that starts on the paper is a line, as it always was. In the gap
    at the top a ring in the accent and the pen's weight draws itself as the
-   finger goes, whole when letting go would reload, and turns while the page
+   finger goes, three quarters round when letting go would reload (as far as
+   it goes: an open ring, so its turning shows), and turns while the page
    reloads (the script turns it, so the link page's sheet, made from this
    one, carries no keyframes for it). It rides down 10px over the page's top until the pull is far
    enough (64px), then holds there while the page may go on. No words, no
