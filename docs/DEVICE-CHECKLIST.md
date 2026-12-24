@@ -442,6 +442,36 @@ pen button at the bottom is in your paint's colour, not violet.
 - [ ] Draw one line with the Pen on the dark canvas, then pick Watercolor → the canvas
       stays dark: a drawing is never moved.
 
+## The tab on the paper, the phone turned, and words that stay (Dec 23)
+
+Your phone, the Home Screen app, signed in. The tell for the new build: on the
+Pad and on Flip the word PAD or FLIP is on a small tab that sits on the paper's
+top edge, and is no longer beside "blooby" in the bar.
+
+- [ ] The Pad, light and dark: the tab sits on the paper with no gap and no
+      overlap, and the word is easy to read. The same on Flip. (Its size is
+      yours to come back to: "we will come back to it another time".)
+- [ ] `•••` → Save on a drawing with no name → the name's bar drops and the
+      tab fades out of its way; Save, and the tab is back. A "Saved" toast
+      that lies on the tab's place does the same.
+- [ ] Turn the phone sideways on the Pad, then back → every word is the size
+      it was, and nothing is cut. The same on Flip and on a shared link. If it
+      "messes up", a screenshot before you close the app tells us most.
+- [ ] Make: type a line and swipe Back at once (before a second has passed).
+      Open Make → the line is there, once.
+- [ ] Make: type a line, Cancel, tap any post, Back, open Make → the line is
+      there once, not twice.
+- [ ] Airplane mode on. On the Pad, `•••` → Save → "That didn't reach us.
+      Check your connection and try again." Airplane mode off, Save again →
+      "Saved to your drafts" (or "Draft updated"), and it is in the Studio
+      once. The same on Flip.
+- [ ] IF IT LOCKS UP (no button answers): before closing the app, note which
+      screen it is and take a screenshot. Then close and open it: does that
+      always cure it? And once, in Safari, open
+      blooby.app/skribl-pad?inputlog, use it until it sticks, tap Copy log
+      and paste it to Cal: its first lines say where the phone takes its
+      screen to be.
+
 ## Blooby on the Home Screen
 
 Open Blooby from its Home Screen icon for these.
