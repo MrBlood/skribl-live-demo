@@ -267,7 +267,11 @@ if (typeof loadSkribl === 'function') {
       // WHAT IS ON THE CANVAS IS NOT WHAT IS KEPT, until its write (a moment
       // on) takes: counted as a change, so leaving before then writes it
       // first, and a write that is refused is known for one (saveRefused).
-      draftRev++;
+      // Only where a copy is kept at all: a post's Pad, Your hand and a
+      // posted drawing opened again keep none, and there a drawing handed in
+      // and not touched is not work at risk (the way to Flip asks only of
+      // what was drawn since: atRisk, below).
+      if (!PAD_DRAFT_OFF) draftRev++;
       if (window.SkriblKeep) window.SkriblKeep.changed();   // over a host's page: the host's own `load` settles it
       // The media only, read where readers read it (app.js currentFrameMedia),
       // not the whole document normalised a second time: for a long drawing

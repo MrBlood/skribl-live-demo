@@ -7227,8 +7227,12 @@ function loadDraftFile(file){
       // does not go in (a page that is a page and still will not read).
       let was=null;
       try{ was=serializeFlip(); }catch(_){ was=null; }
-      let ok=false;
-      try{ ok=applyPayload(d); }catch(_){ ok=false; }   // sets frames/bgColor/bgImage/musicData/fps directly
+      // IT WENT IN UNLESS IT THREW: applyPayload's own answer is "is there
+      // ink", and a flip with nothing drawn yet is a flip (its own Save as a
+      // file opened again said it could not be read: the wider run's red,
+      // verify_names, before this merged).
+      let ok=true;
+      try{ applyPayload(d); }catch(_){ ok=false; }   // sets frames/bgColor/bgImage/musicData/fps directly
       if(!ok){
         try{ if(was) applyPayload(was); }catch(_){ }
       }

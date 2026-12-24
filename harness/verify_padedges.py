@@ -70,6 +70,8 @@ def png(w, h):
 PHOTO = os.path.join(tempfile.gettempdir(), "padedges-photo.png")
 with open(PHOTO, "wb") as fh:
     fh.write(png(64, 48))
+with open(PHOTO, "rb") as fh:   # ...and as a file that carries its own photo holds it
+    PHOTO_URL = "data:image/png;base64," + base64.b64encode(fh.read()).decode()
 
 INKED = """() => { const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
   let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; }"""
@@ -336,21 +338,22 @@ with sync_playwright() as sp:
     for name, doc in (("says version 1 and nothing else", {"name": "settings", "version": 1}),
                       ("a list called frames that holds no page", {"frames": [{"color": "red", "delay": 100}], "title": "Unrelated data", "version": 2}),
                       ("a list of pages where one is no page", {"schemaVersion": 2, "playbackMode": "replay", "frames": [another["frames"][0], "a page"]}),
-                      ("says it is a drawing and has two pages", {"schemaVersion": 2, "playbackMode": "replay", "frames": [another["frames"][0], another["frames"][0]]}),
                       ("a list at the top", [1, 2, 3])):
         got = open_file(pg, as_file("not-a-drawing.json", doc))
         refused[name] = {"said": got["said"], "as it was": {k: got[k] for k in was if k != "said"} == {k: was[k] for k in was if k != "said"}}
     check("a file that is no drawing's is refused, whatever marker it carries (a version and nothing else; a list called frames"
-          " that holds no page; one page among them that is none; two pages that call themselves a drawing; a list): \""
+          " that holds no page; one page among them that is none; a list): \""
           + NOT_A_DRAFT + "\", and the drawing, its name, its Undo and its kept copy are as they were",
           was["points"] > 5 and was["kept"] == was["points"] and was["undo"]
           and all(r["said"] == NOT_A_DRAFT and r["as it was"] for r in refused.values()), json.dumps({"before": was, "each": refused}))
     two_pages = {"schemaVersion": 2, "fps": 12, "canvasSize": another["canvasSize"], "frames": [another["frames"][0], another["frames"][0]]}
-    got = open_file(pg, as_file("two-pages.skribl", two_pages))
-    check("two pages that do not say what they are are a flip's: refused with directions (it opened as its first page alone,"
-          " saying Opened your file), nothing changed",
-          "open it in Flip" in got["said"] and {k: got[k] for k in was if k != "said"} == {k: was[k] for k in was if k != "said"},
-          json.dumps(got))
+    flips = {}
+    for name, doc in (("two pages that do not say", two_pages), ("two pages that call themselves a drawing", dict(two_pages, playbackMode="replay"))):
+        got = open_file(pg, as_file("two-pages.skribl", doc))
+        flips[name] = {"said": got["said"], "as it was": {k: got[k] for k in was if k != "said"} == {k: was[k] for k in was if k != "said"}}
+    check("more than one page is a flip's, whatever the file says: refused with directions to Flip (the Pad opened two pages"
+          " as the first alone, saying Opened your file), nothing changed",
+          all("open it in Flip" in v["said"] and v["as it was"] for v in flips.values()), json.dumps(flips))
     pg.reload(wait_until="load")
     pg.wait_for_function("() => typeof strokeGroups !== 'undefined' && strokes.length > 0", timeout=15000)
     back = pg.evaluate(STATE)
@@ -363,12 +366,17 @@ with sync_playwright() as sp:
     for name, doc, want in (("this Pad's own file", another, len(another["frames"][0]["strokes"])),
                             ("the Pad's first kind of file", first_kind, len(first_kind["strokes"])),
                             ("one page that does not say", {k: v for k, v in another.items() if k != "playbackMode"}, len(another["frames"][0]["strokes"])),
-                            ("a drawing with nothing drawn", dict(another, frames=[dict(another["frames"][0], strokes=[], strokeGroups=[])]), 0)):
+                            ("a drawing with nothing drawn", dict(another, frames=[dict(another["frames"][0], strokes=[], strokeGroups=[])]), 0),
+                            # NEVER A REAL FILE REFUSED: a first-kind file of a photo with no line over it has no list
+                            # of points at all (the Pad's own reader takes one for none), and it is a drawing's.
+                            ("the first kind, a photo and no lines", {"version": 1, "canvasSize": another["canvasSize"],
+                                                                      "photo": {"data": PHOTO_URL, "name": "a-photo.png"}}, 0)):
         got = open_file(pg, as_file("a-drawing.skribl", doc))
         opened[name] = [got["said"], got["points"], got["points"] == want]
+    photo_in = pg.evaluate(PHOTO_ON)
     check("a drawing's file still opens: this Pad's own, the Pad's first kind (the drawing at the top), one page that does"
-          " not say, and a drawing with nothing drawn in it",
-          all(v[0] == "Opened your file" and v[2] for v in opened.values()), json.dumps(opened))
+          " not say, a drawing with nothing drawn in it, and the first kind with a photo and no lines (its photo on)",
+          all(v[0] == "Opened your file" and v[2] for v in opened.values()) and photo_in, json.dumps(dict(opened, photo=photo_in)))
     check("no page errors through the files", not errs, "; ".join(errs[:2]))
     ctx.close()
 
@@ -447,6 +455,19 @@ with sync_playwright() as sp:
           back2[1]["after the reload"]["lines"] == 1 and back2[1]["after the reload"]["redo"] and back2[1]["after Redo"] == 2
           and back2[2]["after the reload"] == {"lines": 0, "redo": True, "said": ""} and back2[2]["after Redo"] == 2
           and not back2[1]["errors"] and not back2[2]["errors"], json.dumps(back2))
+
+    # ...AND ONLY WHERE A COPY IS KEPT AT ALL: in a Pad that keeps none (Your hand here; a post's Pad, a posted drawing
+    # opened again), a drawing handed in and not touched is not work at risk, as it was not before.
+    ctx = b.new_context(**DESK)
+    pg = ctx.new_page()
+    pg.goto(BASE + "/skribl-pad?letters=1", wait_until="load")
+    pg.wait_for_function("() => typeof strokeGroups !== 'undefined' && typeof draftIsDurable === 'function'", timeout=15000)
+    pg.evaluate("(d) => { loadSkribl(d, false); }", another)
+    pg.wait_for_timeout(400)
+    off = pg.evaluate("() => ({ keepsNone: PAD_DRAFT_OFF, points: strokes.length, kept: draftIsDurable() })")
+    check("in a Pad that keeps no copy (Your hand), a drawing handed in and not touched is not counted as work at risk",
+          off["keepsNone"] is True and off["points"] > 5 and off["kept"] is True, json.dumps(off))
+    ctx.close()
 
     # THE AUDIT'S SEVENTH: a photo with no line yet is a drawing begun. Another drawing waiting, "Open it", and the
     # photo was kept nowhere (its bytes left in the store with nothing to open them).

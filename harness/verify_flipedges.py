@@ -491,10 +491,17 @@ with sync_playwright() as sp:
     two = dict(mine, frames=mine["frames"][:2])
     for name, doc, want in (("Flip's own file", two, [len(f["strokes"]) for f in two["frames"]]),
                             ("one page that does not say", {k: v for k, v in dict(mine, frames=mine["frames"][:1]).items() if k != "playbackMode"}, [len(mine["frames"][0]["strokes"])]),
-                            ("a flip with an empty page in it", dict(mine, frames=[mine["frames"][0], dict(mine["frames"][1], strokes=[], strokeGroups=[])]), [len(mine["frames"][0]["strokes"]), 0])):
+                            ("a flip with an empty page in it", dict(mine, frames=[mine["frames"][0], dict(mine["frames"][1], strokes=[], strokeGroups=[])]), [len(mine["frames"][0]["strokes"]), 0]),
+                            # NOTHING DRAWN YET IS STILL A FLIP: a new Flip's own Save as a file, opened again. (The loader's
+                            # answer is "is there ink"; taken for "it went in", this file was refused. verify_names found it.)
+                            ("a flip with nothing drawn yet", dict(mine, frames=[dict(f, strokes=[], strokeGroups=[]) for f in mine["frames"][:2]]), [0, 0]),
+                            # MORE THAN ONE PAGE IS A FLIP'S, WHATEVER THE FILE SAYS: every page of it is here, where the
+                            # Pad would have opened the first alone.
+                            ("two pages that call themselves a drawing", dict(two, playbackMode="replay"), [len(f["strokes"]) for f in two["frames"]])):
         got = open_file(pg, as_file("a-flip.skribl", doc))
         opened[name] = [got["said"], got["pages"], got["pages"] == want]
-    check("a flip's file still opens: Flip's own, one page that does not say, and a flip with an empty page in it",
+    check("a flip's file still opens: Flip's own, one page that does not say, a flip with an empty page in it, one with"
+          " nothing drawn yet, and two pages that call themselves a drawing (both of them)",
           all(v[0] == "Opened your file" and v[2] for v in opened.values()), _json.dumps(opened))
 
     # WORDS TYPED FOR A POST (the audit's twelfth) go with the pages that made way; a file refused leaves them.

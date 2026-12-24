@@ -525,7 +525,7 @@ stays a sleep.
   drawing never played paints its see-through strokes once. And, from the
   developer audit of Dec 24: a file is asked what it is before the drawing
   makes way for it (one that is no drawing's is refused whatever marker it
-  carries, two pages that do not say what they are are a flip's, a take
+  carries, more than one page is a flip's whatever the file says, a take
   still recording is left be, a drawing's file still opens, a load that
   stops lays the drawing back); lines all undone are still there to Redo
   after a reload; a photo alone is kept when another drawing is opened over

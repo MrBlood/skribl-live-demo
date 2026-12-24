@@ -1253,32 +1253,44 @@
        'pad'    a drawing: it says so (playbackMode 'replay') and is one page,
                 or it is the Pad's first kind of file, the drawing at the top
                 with no pages;
-       'flip'   a flip: it says so, or it has more than one page and does not
-                say (what app.js normalizeSkribl takes such a file for, so the
-                Pad no longer opens two pages as one);
+       'flip'   a flip: it says so, or it has more than one page, whatever
+                it says (what app.js normalizeSkribl takes two pages that do
+                not say for; the Pad opened such a file as its first page
+                alone and dropped the rest, and two pages that call
+                themselves a drawing would be nobody's to open: in Flip every
+                page of them is there);
        'either' one page that does not say: each editor opens it, as it did;
        null     not a drawing's file. Every page must be one an editor knows:
                 the pages of today (strokeGroups), Flip's first (strokes), a
-                long drawing's packed page, or a recipe for a page in between.
-                A page with no drawing in it at all is still a page: it says
-                so with an empty list, and is not the same as no list.
+                long drawing's packed page, a recipe for a page in between,
+                or a page that holds only what lies under the lines (a
+                painted ground, a photo, a song). A page with no drawing in
+                it at all is still a page: it says so with an empty list,
+                and is not the same as no list.
+     NEVER A REAL FILE REFUSED: the rule asks for something a drawing holds,
+     and takes every kind either editor has written or its reader takes
+     (app.js normalizeSkribl, flip.js healFrame); it is not a schema.
      The same rule for both editors, here, where neither is the other's. */
+  function holds(o) {   // what lies under the lines, with or without any
+    return typeof o.baseSnapshot === 'string' || (!!o.photo && typeof o.photo === 'object') ||
+      (!!o.music && typeof o.music === 'object');
+  }
   function isPage(f) {
     return !!f && typeof f === 'object' && !Array.isArray(f) &&
       (Array.isArray(f.strokeGroups) || Array.isArray(f.strokes) ||
-       (!!f.packed && typeof f.packed === 'object') || (!!f.gen && typeof f.gen === 'object'));
+       (!!f.packed && typeof f.packed === 'object') || (!!f.gen && typeof f.gen === 'object') || holds(f));
   }
   function fileKind(d) {
     if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
     if (Array.isArray(d.frames) && d.frames.length) {
       if (!d.frames.every(isPage)) return null;
-      if (d.playbackMode === 'flip') return 'flip';
-      // A drawing is one page: one that says it is a drawing and has more is
-      // neither editor's (the Pad would open its first page and drop the rest).
-      if (d.playbackMode === 'replay') return d.frames.length === 1 ? 'pad' : null;
-      return d.frames.length > 1 ? 'flip' : 'either';
+      if (d.playbackMode === 'flip' || d.frames.length > 1) return 'flip';
+      return d.playbackMode === 'replay' ? 'pad' : 'either';
     }
     if (Array.isArray(d.strokes) && (d.strokeGroups == null || Array.isArray(d.strokeGroups))) return 'pad';
+    // ...or the first kind with nothing drawn over its photo, its song or
+    // its painted ground: it says it is a drawing's (a version) and holds one.
+    if (d.strokes == null && (d.version != null || d.schemaVersion != null) && holds(d)) return 'pad';
     return null;
   }
 
