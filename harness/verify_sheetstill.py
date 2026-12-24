@@ -93,6 +93,13 @@ def sheet_open(b, ed, screen, scheme="light", reduced=False):
 
 
 # Read on every animation frame: the sheet, Post, each pill's top and width, from before a click to well after it.
+# EACH FRAME CARRIES ITS OWN TIME (`t`: what requestAnimationFrame hands over), and beside it the clock when the
+# reader's turn came (`at`). A glide is where its frame's time puts it, whenever that frame is read: the papers are
+# set gliding in a task of 5ms here, and the frame that task runs into is read late by as much (10ms on a quiet
+# box) while its own time, which is when the glide sets out, stays where it was. Judged by `at`, a runner on which
+# that one read came 40ms late showed a glide "ahead of itself" from its first frame on, and the row was red with
+# nothing gone at once (main after #1515, Dec 24: Wrapping paper's content on the Pad's phone; made to happen
+# here with that task held up 40ms: 0.03 to 0.29 over the line by `at`, on its curve to the hundredth by `t`).
 REC = r"""() => { const d = document, t0 = performance.now(), R = v => Math.round(v * 100) / 100;
   window.__ss = []; window.__ssOn = true; window.__ssClick = null;
   d.addEventListener('click', () => { if (window.__ssClick == null) window.__ssClick = R(performance.now() - t0); }, true);
@@ -102,8 +109,8 @@ REC = r"""() => { const d = document, t0 = performance.now(), R = v => Math.roun
   // THE ROWS BELOW every change: the last of the fields, read where it stands (a desk's sheet glides its own height
   // and its body fills it, so its whole height alone can hide a hop of what is under the change).
   const last = () => { const k = [...sh.querySelectorAll('.post-fields > *')].filter(e => e.getClientRects().length); return k.length ? k[k.length - 1] : btn; };
-  const tick = () => { if (!window.__ssOn) return; const r = sh.getBoundingClientRect();
-    window.__ss.push({ t: R(performance.now() - t0), top: R(r.top), h: R(r.height), content: sh.scrollHeight, cw: sh.clientWidth,
+  const tick = (ft) => { if (!window.__ssOn) return; const r = sh.getBoundingClientRect();
+    window.__ss.push({ t: R(ft - t0), at: R(performance.now() - t0), top: R(r.top), h: R(r.height), content: sh.scrollHeight, cw: sh.clientWidth,
                        post: R(btn.getBoundingClientRect().top), below: R(last().getBoundingClientRect().top),
                        fields: R(sh.querySelector('.post-fields').getBoundingClientRect().height),
                        as: pill('postAs'), wrap: pill('postWrapMode'), speed: pill('postSpeedSeg') });
@@ -147,19 +154,29 @@ def ease(x, curve=(0.2, 0.7, 0.2, 1.0)):
 
 def ontime(rec, key, least, ms=380):
     """Went at least `least`, and never further along than the sheet's own glide allows for the time since it set
-    out (with a fifth to spare). Read against the clock, not the count of frames: a slow frame on a busy box shows
-    a glide further along, which is allowed; a change that went at once is all the way there on its first frame,
-    which a glide never is. It set out after the last frame before it first moved."""
+    out (with a fifth to spare). Read against time, not the count of frames: a slow frame on a busy box shows a
+    glide further along, which is allowed; a change that went at once is all the way there on its first frame,
+    which a glide never is. It set out with the last frame before it first moved, AT THAT FRAME'S OWN TIME (`t`,
+    REC above): a glide begun in a frame is at its start in it and takes that frame's time as its own."""
+    how = along(rec, key, least, ms)
+    return how is not None and how[0] <= 0
+
+
+def along(rec, key, least, ms=380):
+    """How near the line `ontime` draws a change came: (the most any frame was further along than the glide
+    allows, as a share of the whole way; that frame's share; the time since it set out, ms; its number). None
+    where there is nothing to judge: it went less than `least`, or was moving on the very first frame read."""
     v = rec["v"]
     a, z = v[0][key], v[-1][key]
     span = abs(z - a)
     if span < least:
-        return False
+        return None
     first = next((i for i, f in enumerate(v) if abs(f[key] - a) >= 0.5), None)
     if first is None or first == 0:
-        return False
+        return None
     t0 = v[first - 1]["t"]
-    return all(abs(f[key] - a) / span <= ease((f["t"] - t0) / ms) + 0.2 for f in v[first:])
+    over, i = max((abs(f[key] - a) / span - (ease((f["t"] - t0) / ms) + 0.2), i) for i, f in enumerate(v) if i >= first)
+    return (round(over, 4), round(abs(v[i][key] - a) / span, 3), round(v[i]["t"] - t0, 1), i)
 
 
 def backwards(rec, key):
@@ -202,10 +219,13 @@ def walk(pg, ed):
         # phone keeps (Flip's papers grow a while unseen in it, then it races to catch up).
         lone = (lone_jumps(rec, "fields") + lone_jumps(rec, "post") + lone_jumps(rec, "below")
                 + backwards(rec, "fields") + backwards(rec, "below"))
+        # ("along" first of what a red row prints: the frame nearest the line, as `along` gives it. The first red on
+        # main had "content: False" and then sixty-two readings of Post's top, cut off before any number.)
         out[name] = {"top": still(col(rec, "top")), "pill": still(col(rec, pill, 0)), "grows": grows,
                      "content": ontime(rec, "fields", 20) if grows else None,
-                     "post": col(rec, "post"), "post_ontime": ontime(rec, "post", 8),
-                     "done": not lone, "lone": lone, "frames": len(rec["v"])}
+                     "along": along(rec, "fields", 20) if grows else None,
+                     "done": not lone, "lone": lone, "frames": len(rec["v"]),
+                     "post_ontime": ontime(rec, "post", 8), "post": col(rec, "post")}
         pg.wait_for_timeout(200)
         if name == "Wrapping paper":
             # The papers arrive in two steps (the paper's own picture, then its tune's row): wait for the second,
@@ -232,7 +252,7 @@ with sync_playwright() as p:
             bad = {k: v["post"][::3] for k, v in seen.items() if moved[k] >= 8 and not v["post_ontime"]}
             check(f"{ed}, a desk: Post rides the sheet's foot, gliding, never in one frame, as far as the window"
                   f" lets it (moved {moved})", max(moved.values()) >= 8 and not bad, str(bad)[:600])
-            bad = {k: v for k, v in seen.items() if v["grows"] and not (v["content"] and v["done"])}
+            bad = {k: {kk: vv for kk, vv in v.items() if kk != "post"} for k, v in seen.items() if v["grows"] and not (v["content"] and v["done"])}
             check(f"{ed}, a desk: what each choice shows or takes away glides, and nothing goes at once, at its"
                   " start or its end", not bad, str(bad)[:600])
             check(f"{ed}, a desk: no page errors", not pg.__errs, "; ".join(pg.__errs[:2]))
@@ -248,7 +268,7 @@ with sync_playwright() as p:
             bad = {k: v for k, v in seen.items() if not (v["top"] and v["pill"] and still(v["post"]))}
             check(f"{ed}, a phone: its top, the pill you tap and Post never move while you choose ("
                   + ", ".join(seen) + ")", len(seen) >= 2 and not bad, str(bad)[:600])
-            bad = {k: v for k, v in seen.items() if v["grows"] and not (v["content"] and v["done"])}
+            bad = {k: {kk: vv for kk, vv in v.items() if kk != "post"} for k, v in seen.items() if v["grows"] and not (v["content"] and v["done"])}
             check(f"{ed}, a phone: what each choice shows or takes away glides, and nothing is left to go at once",
                   not bad, str(bad)[:600])
             check(f"{ed}, a phone: no page errors", not pg.__errs, "; ".join(pg.__errs[:2]))
@@ -351,7 +371,7 @@ with sync_playwright() as p:
         pg = sheet_open(b, "Pad", "desk", reduced=True)
         rec = frames(pg, "#postSpeedPick", after=600)
         v, c = rec["v"], rec["click"] or 0
-        after = [f["content"] for f in v if f["t"] > c]
+        after = [f["content"] for f in v if f["at"] > c]   # read after the tap: the tap's time is the reader's clock too
         anims = pg.evaluate("() => ['postSheet', 'postSpeedChips', 'postSpeedHint'].map(i => document.getElementById(i).getAnimations().length)")
         check("under Reduce Motion the speeds are there at once (no frame in between, no animation left), and the"
               " sheet's top and its pill still hold",

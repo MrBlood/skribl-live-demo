@@ -51,6 +51,23 @@ def until(page, js, name, ms=15000, window=None):
     return ok
 
 
+def sized(page, width, height, ms=10000):
+    """Wait until the page HAS the screen size `set_viewport_size` asked for.
+
+    The call comes back when the browser has been asked, not when the page
+    has the size, and a pause after it is a guess: on a busy runner the size
+    came later than a 300ms one (main after #1515, verify_sheetswipe). And
+    IN A PHONE'S PAGE THE BROWSER MOVES THE PAGE AS THE SIZE COMES (it keeps
+    what was in view in view, as for a phone that is turned: the Pad with
+    its music drawer open went from 843px to 121), so a scroll made before
+    the size has come is undone by it. Asked of the page itself, by name:
+    its window's own width and height. For a page that says its width is
+    the device's (every page of ours), which is what a phone's page reports;
+    a wider page reports its own."""
+    return until(page, f"() => innerWidth === {int(width)} && innerHeight === {int(height)}",
+                 f"the page to be {int(width)}x{int(height)}", ms)
+
+
 # Flip, music chosen: its tab dot is lit (not pending) and the media spill to
 # IndexedDB has finished, so a reload now can bring it back.
 FLIP_MUSIC_SAVED = """() => { const d = document.getElementById('musicTabDot');
