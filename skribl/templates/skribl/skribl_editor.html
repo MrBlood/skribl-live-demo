@@ -255,7 +255,10 @@
     <div id="canvasEmptyHint" class="canvas-empty-hint{{ ' is-hand' if hand }}"
       {%- if face %} data-guide-words="Trace your face" data-guide-sub="Draw over your photo. Only your lines are kept."{% endif %}>
       {% if hand %}<span style="width: {{ hand.width }}px">{{ hand.svg }}</span>{% else %}<span>{{ empty_words }}</span>{% endif %}
-      <span class="canvas-empty-sub">{{ _brand_name ~ (' records as you go — your face draws itself the same way' if face else ' records as you go — post it and it replays') }}</span>
+      {#- WHERE THE PERSON HAS A STUDIO, a new drawing's line says where Done
+          puts it (lib/savedrafts.js keepSelf; the owner's yes, Dec 24, with the
+          paper's line below). The Pad's alone: Flip has no Done. #}
+      <span class="canvas-empty-sub">{{ _brand_name ~ (' records as you go — your face draws itself the same way' if face else ' records as you go — Done keeps it in your Studio' if (skribl_studio and not (paper or tune or letters)) else ' records as you go — post it and it replays') }}</span>
       {#- THE PAPER, SAID (the owner's B, Dec 11): a new drawing's papers,
           under its words; not a face's, a wrapping paper's, a tune's or a
           letter's (_skribl_paper_pick.html, lib/paperpick.js). #}

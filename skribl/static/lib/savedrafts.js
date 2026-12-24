@@ -240,8 +240,12 @@
      it is owed (kept in this browser's own notes), and goes by itself when
      the signal is back, at the next Done, or the next time the page opens;
      a full Studio says so in the server's own words. */
-  var studio = !!cfg.studio;
-  var keepRun = null, keepMore = false, keptWork = null, lookedUp = false;
+  /* NOT A POSTED DRAWING OPENED AGAIN (Wrap it again, the Library's Edit:
+     window.SKRIBL_REWRAP, SKRIBL_REEDIT): that is the post's, and a copy of
+     it kept as work in progress, at Done or on the way back, would be a
+     second piece nobody made. */
+  var studio = !!cfg.studio && !global.SKRIBL_REWRAP && !global.SKRIBL_REEDIT;
+  var keepRun = null, keepMore = false, keptWork = null, lookedUp = false, leaving = false;
   var KEPT_HERE = 'Kept on this device. ';
   function selfKeeps() { return !!(opts && studio && backend === server); }
   function owed(v) {
@@ -354,6 +358,8 @@
   }
   function notKept(e) {
     var m = e && e.message ? e.message : '';
+    // On the way out by the arrow nothing is said (below): owed, whatever the reason.
+    if (leaving) { owed(true); return null; }
     if (m === NO_SIGNAL) { owed(true); opts.toast(KEPT_HERE + 'Your Studio gets it when you\u2019re back online.'); }
     else if (/full/i.test(m)) opts.toast(KEPT_HERE + m);
     else opts.toast(KEPT_HERE + 'It couldn\u2019t be saved to your Studio just now.');
@@ -363,17 +369,35 @@
     // Owed from a time with no signal: it goes when the signal is back, and the next time the page opens.
     global.addEventListener('online', function () { if (opts && owed()) keepSelf(); });
     global.setTimeout(function () { if (opts && owed()) keepSelf(); }, 3000);
-    /* THE WAY BACK WAITS FOR A PIECE ON ITS WAY (two seconds at most): Done
-       and then the arrow at once, and the page before would be the Studio
-       without it. The arrow's own press is history's Back (the page's first
-       script, _skribl_back_boot.html), which stands aside for a press already
-       taken. */
+    /* THE WAY BACK KEEPS THE PIECE TOO, AND WAITS FOR IT (two seconds at
+       most). First for a piece on its way: Done and then the arrow at once,
+       and the page before would be the Studio without it. And, the owner's
+       yes of Dec 24 ("Three small looks is yes to all", its fifth: "both the
+       Pad and Flip also keep the piece in the Studio when you tap the back
+       arrow"), the arrow itself keeps what is on the canvas, in both
+       editors: Flip has no Done, so a Flip reached the Studio only by its
+       menu's Save, and a Pad left with a take still open had this device's
+       copy alone. Kept as Done keeps it (keepSelf): one piece, quiet, and
+       nothing sent while it is drawn. With nothing new since the last keep,
+       nothing is written and the arrow goes at once.
+       NOTHING IS SAID ON THE WAY OUT (`leaving`): a note risen as the page
+       goes is a flicker nobody reads. A piece the Studio could not take is
+       where it always was, on this device, and is owed: it goes by itself
+       the next time the page opens or the signal is back, as at Done. So is
+       one still on its way when the two seconds are up.
+       The arrow's own press is history's Back (the page's first script,
+       _skribl_back_boot.html), which stands aside for a press already taken. */
+    // (A page brought back whole, by the browser's Forward: it speaks again.)
+    global.addEventListener('pageshow', function () { leaving = false; });
     doc.addEventListener('click', function (e) {
       var b = e.target && e.target.closest ? e.target.closest('.editor-back') : null;
-      if (!b || !keepRun || e.defaultPrevented) return;
+      if (!b || e.defaultPrevented) return;
       e.preventDefault();
-      var went = false, go = function () { if (!went) { went = true; global.history.back(); } };
-      keepRun.then(go, go);
+      leaving = true;
+      var run = keepRun || keepSelf(), landed = false;
+      var went = false, go = function () { if (!went) { went = true; if (!landed) owed(true); global.history.back(); } };
+      var done = function () { landed = true; go(); };
+      run.then(done, done);
       global.setTimeout(go, 2000);
     }, true);
   }

@@ -203,6 +203,30 @@
     if (sr) sr.hidden = n < 0;
   }
   words.addEventListener('input', function () { grow(); ready(); keep(); });
+  /* MORE BELOW IS SAID BY THE SHEET'S OWN EDGE (the owner's yes, Dec 24: the
+     Fade). Where the scroll still holds something under its foot, its last
+     34px fade into the sheet (social.css, .cmp-scroll.is-more), by as much
+     as is left to see: whole with 34px or more below, less over the last of
+     the way down, gone at the end. So it comes clear as it is scrolled and
+     never pops. Read again whenever the scroll or anything in it changes its
+     size: a drawing attached or taken off, the rows under it, a line typed,
+     the keyboard, the screen turned. */
+  var scroller = q('.cmp-scroll');
+  function more() {
+    if (!scroller) return;
+    var below = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
+    var by = below > 1 ? Math.min(1, below / 34) : 0;
+    scroller.classList.toggle('is-more', by > 0);
+    if (by > 0) scroller.style.setProperty('--cmp-more', by.toFixed(2)); else scroller.style.removeProperty('--cmp-more');
+  }
+  if (scroller) {
+    scroller.addEventListener('scroll', more, { passive: true });
+    if (window.ResizeObserver) {
+      var sized = new ResizeObserver(more);
+      sized.observe(scroller);
+      Array.prototype.forEach.call(scroller.children, function (c) { sized.observe(c); });
+    }
+  }
   /* CTRL+ENTER (⌘+Enter on a Mac) posts, as Post does (the Bluesky
      diagnostic, Nov 28): a keyboard need not go to the button. Enter alone
      is a new line, as ever. */
@@ -267,6 +291,15 @@
   }
   function shown(on) {
     draftWrap.hidden = !on;
+    /* WITH A DRAWING ATTACHED THE WORDS START TWO LINES TALL (the owner's yes,
+       Dec 24, "Three small looks is yes to all": Fit), so a draw-back's four
+       quiet rows under the drawing are whole on the owner's phone; at three
+       and a half the fourth was cut through its words. One row of its own
+       and the sheet's floor for it (social.css, .cmp.has-drawing): it still
+       grows with what is typed (grow). */
+    wrap.classList.toggle('has-drawing', !!on);
+    words.rows = on ? 1 : 3;
+    grow();
     tell(sayBox, '');
     ready();
     whoFit();

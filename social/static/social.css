@@ -2225,6 +2225,25 @@ button.make-door { width: 100%; border: 0; font: inherit; text-align: left; curs
   color: var(--ink); font: 18px/1.4 var(--font); resize: none; overflow: hidden; outline: none;
 }
 .cmp-words::placeholder { color: var(--ink-2); opacity: 1; }
+/* WITH A DRAWING ATTACHED THE WORDS START TWO LINES TALL (the owner's yes, Dec
+   24, "Three small looks is yes to all": Fit): a draw-back's four quiet rows
+   under its drawing are whole on the owner's phone, 18px to spare; with the
+   box three and a half lines tall the fourth showed 23 of its 44px, cut
+   through its words. The box has one row of its own there (compose.js shown)
+   and still grows with what is typed. */
+.cmp.has-drawing .cmp-words { min-height: 54px; }
+/* ...AND MORE BELOW IS SAID BY THE SHEET'S OWN EDGE (its Fade): the last 34px
+   of the scroll fade into the sheet while something is still under its foot,
+   by as much as is left to see (--cmp-more, 0 to 1: compose.js more), and
+   are clear at the end. The one soft edge here, and it is the content's own
+   going, never a shadow laid over it (Crisp, not blurry). The first pair is
+   for a browser that will not take a sum in a colour: the whole fade. */
+.cmp-scroll.is-more {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), rgb(0 0 0 / calc(1 - var(--cmp-more, 1))));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), rgb(0 0 0 / calc(1 - var(--cmp-more, 1))));
+}
 /* NO BOX AROUND THE WORDS: the sheet is the box, and the caret says where you
    type (the composer's B). The site's ring for a text box in focus (#934)
    outweighed the outline: none above, and drew a square ring tight to the

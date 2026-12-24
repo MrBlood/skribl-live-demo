@@ -3183,6 +3183,217 @@ with sync_playwright() as p:
         except Exception as exc:  # noqa: BLE001
             stopped(23, exc)
 
+    if part(24, "where there is a Studio, a new drawing's two lines say what is true there (the owner's yes, Dec 24)"):
+        try:
+            # THE OWNER, Dec 24, of the page "Blooby: three small looks": "Three small looks is yes to all". Its first
+            # two: the Studio says "Just you in here", Draw, and the first thing the Pad said was "Everyone sees it on
+            # this paper" (the owner's line of Dec 11, about the paper; read straight after the Studio's promise it
+            # sounded like everyone sees the drawing). So where the person has a Studio the paper's line says the rule
+            # and nothing of being seen, and the line above says where Done puts the drawing. Everywhere else, the
+            # owner's lines as they were. _skribl_paper_pick.html, skribl_editor.html.
+            OURS = ("This paper stays with your drawing", " records as you go \u2014 Done keeps it in your Studio")
+            THEIRS = ("Everyone sees it on this paper", " records as you go \u2014 post it and it replays")
+            READ24 = """() => { const say = document.querySelector('.paper-say'), sub = document.querySelector('.canvas-empty-sub');
+              const cv = document.getElementById('canvas') || document.getElementById('pad');
+              if (!say || !sub || !cv) return null;
+              const rects = n => { const r = document.createRange(); r.selectNodeContents(n); return [...r.getClientRects()]; };
+              const rs = rects(say), cs = getComputedStyle(say), c = cv.getBoundingClientRect();
+              const at = rs.length ? document.elementFromPoint(rs[0].left + rs[0].width / 2, rs[0].top + rs[0].height / 2) : null;
+              return { say: say.textContent.trim(), sub: sub.textContent.trim(), lines: new Set(rs.map(r => Math.round(r.top))).size,
+                       width: Math.round(Math.max(0, ...rs.map(r => r.width))), room: Math.round(c.width),
+                       look: [cs.fontSize, cs.fontWeight, cs.color].join(' '), painted: !!at && (at === say || say.contains(at)) }; }"""
+
+            def new24(pg, path, boot="pad"):
+                """A new drawing's empty canvas at `path`, its words read."""
+                pg.goto(BASE + path)
+                pg.wait_for_function(f"() => !!(window.__skriblBoot && window.__skriblBoot.{boot})", timeout=30000)
+                pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+                pg.wait_for_timeout(400)
+                return pg.evaluate(READ24)
+
+            wren = member(b, "wren", "Wren Sato")
+            ctx, pg = browser_as(b, wren, "phone", "light")
+            seen = {}
+            studio(pg, wait_player=False)
+            pg.click(".st-ways a.make-door >> nth=0")
+            pg.wait_for_function("() => !!(window.__skriblBoot && window.__skriblBoot.pad)", timeout=30000)
+            pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+            pg.wait_for_timeout(400)
+            seen["from the Studio"] = pg.evaluate(READ24)
+            door = pg.evaluate("() => location.pathname + location.search")
+            pg.set_viewport_size({"width": 360, "height": 740})
+            seen["a small phone"] = new24(pg, door)
+            seen["Flip"] = new24(pg, "/flip", "flip")
+            seen["a post's Pad"] = new24(pg, "/skribl-pad?compose=1")
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, None, "phone", "light")
+            seen["signed out"] = new24(pg, "/skribl-pad")
+            close_ctx(ctx, pg)
+            st, sm = seen["from the Studio"] or {}, seen["a small phone"] or {}
+            brand24 = (st.get("sub") or "")[: -len(OURS[1])] if (st.get("sub") or "").endswith(OURS[1]) else None
+            check("where the person has a Studio (the Studio, Draw), a new drawing's two lines say what is true there: under"
+                  " the papers \"This paper stays with your drawing\", painted, one line with room to spare on a phone and"
+                  " on a small one (360 wide); above them \"... records as you go \u2014 Done keeps it in your Studio\"",
+                  st.get("say") == OURS[0] and bool(brand24) and st.get("painted") and st.get("lines") == 1
+                  and 0 < st.get("width", 0) < st.get("room", 0) - 24
+                  and sm.get("say") == OURS[0] and sm.get("sub") == st.get("sub") and sm.get("lines") == 1 and sm.get("painted")
+                  and 0 < sm.get("width", 0) < sm.get("room", 0) - 24 and sm.get("room", 999) < st.get("room", 0),
+                  json.dumps({k: seen[k] for k in ("from the Studio", "a small phone")}))
+            out, post = seen["signed out"] or {}, seen["a post's Pad"] or {}
+            check("...and everywhere else the owner's lines as they were, in the same size, weight and ink: signed out, and in"
+                  " a post's Pad (Make's Draw), \"Everyone sees it on this paper\" and \"... post it and it replays\"",
+                  bool(brand24) and all(v.get("say") == THEIRS[0] and v.get("sub") == brand24 + THEIRS[1] for v in (out, post))
+                  and out.get("look") == st.get("look") and bool(st.get("look")),
+                  json.dumps({k: seen[k] for k in ("signed out", "a post's Pad")}))
+            fl = seen["Flip"] or {}
+            check("Flip, with a Studio: the paper's line the same, one line; the line above its own (Flip has no Done)",
+                  fl.get("say") == OURS[0] and fl.get("lines") == 1 and "Done" not in (fl.get("sub") or "Done")
+                  and "Studio" not in (fl.get("sub") or "Studio"), json.dumps(fl))
+        except Exception as exc:  # noqa: BLE001
+            stopped(24, exc)
+
+    if part(25, "the arrow keeps the piece too, in the Pad and in Flip (the owner's yes, Dec 24)"):
+        try:
+            # THE OWNER, Dec 24, "Three small looks is yes to all", its fifth: "both the Pad and Flip also keep the piece
+            # in the Studio when you tap the back arrow. One more moment besides Done, the one where you would look for
+            # it. No extra phone data while you draw." Flip has no Done, so a Flip reached the Studio only by its menu's
+            # Save; a Pad left with a take still open had this device's copy alone. lib/savedrafts.js, THE WAY BACK
+            # KEEPS THE PIECE TOO.
+            def pieces25(who):
+                """Their pieces as the server has them: [id, kind, points on every page, updatedAt]."""
+                out = []
+                for d in who.ctx.request.get(BASE + "/api/drafts").json().get("items", []):
+                    j = who.ctx.request.get(BASE + "/api/drafts/" + d["id"]).json()
+                    frames = (j.get("payload") or {}).get("frames") or [{}]
+                    out.append([d["id"], d.get("kind"), sum(len(f.get("strokes") or []) for f in frames), d.get("updatedAt")])
+                return out
+
+            def open25(pg, door, boot, points=None):
+                """An editor opened from the Studio by its door (0 Draw, 1 Flip), ready, its drawing back on the canvas."""
+                studio(pg, wait_player=False)
+                pg.click(f".st-ways a.make-door >> nth={door}")
+                pg.wait_for_function(f"() => !!(window.__skriblBoot && window.__skriblBoot.{boot}) && !!window.SkriblSavedDrafts", timeout=30000)
+                if points is not None:
+                    pg.wait_for_function("(n) => strokes.length === n", arg=points, timeout=15000)
+                pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+                pg.wait_for_timeout(400)
+
+            def line25(pg, sel, y):
+                """A line across the canvas at `y` of its height, with a real pointer. No Done."""
+                pg.wait_for_function("""(s) => { const c = document.querySelector(s), r = c.getBoundingClientRect();
+                  const k = [r.left, r.top, r.width, r.height].join(), still = window.__box25 === k; window.__box25 = k;
+                  return still && r.width > 50 && document.elementFromPoint(r.left + r.width * 0.2, r.top + r.height * 0.5) === c; }""",
+                                     arg=sel, timeout=10000)
+                box = pg.eval_on_selector(sel, "c => { const r = c.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }")
+                pg.mouse.move(box["x"] + box["w"] * 0.2, box["y"] + box["h"] * y)
+                pg.mouse.down()
+                for i in range(1, 15):
+                    pg.mouse.move(box["x"] + box["w"] * (0.2 + i * 0.04), box["y"] + box["h"] * y + (i % 3) * 3)
+                    pg.wait_for_timeout(16)
+                pg.mouse.up()
+                pg.wait_for_timeout(300)
+
+            def arrow25(pg):
+                """The arrow, and the Studio again: how long it took."""
+                t0 = time.time()
+                pg.click("#editorBackBtn")
+                pg.wait_for_url(re.compile(r"/studio(\?|$)"), timeout=10000)
+                return round(time.time() - t0, 2)
+
+            ines = member(b, "ines", "Ines Okafor")
+            ctx, pg = browser_as(b, ines, "phone", "light")
+            w = {}
+            open25(pg, 0, "pad")
+            line25(pg, "#canvas", 0.3)
+            w["a take still open"] = pg.evaluate("() => typeof recording !== 'undefined' && !!recording")
+            n1 = pg.evaluate("() => strokes.length")
+            w["took"] = arrow25(pg)
+            one = pieces25(ines)
+            check("the Pad: the Studio, Draw, a line, and the arrow with the take still open (no Done): the piece is in the"
+                  " Studio, its line whole, and the arrow took its two seconds at most",
+                  w["a take still open"] and n1 > 5 and len(one) == 1 and one[0][1] == "pad" and one[0][2] == n1 and w["took"] < 3,
+                  json.dumps({"seen": w, "points": n1, "pieces": one}))
+
+            # ONE PIECE, FURTHER ALONG; AND NOTHING NEW WRITES NOTHING.
+            open25(pg, 0, "pad", n1)
+            if pg.evaluate("() => { const k = document.getElementById('addTakePill'); return !!k && !k.hidden; }"):
+                pg.click("#addTakePill")
+                pg.wait_for_function("() => typeof recording !== 'undefined' && recording", timeout=5000)
+            line25(pg, "#canvas", 0.5)
+            n2 = pg.evaluate("() => strokes.length")
+            arrow25(pg)
+            two = pieces25(ines)
+            open25(pg, 0, "pad", n2)
+            idle = arrow25(pg)
+            still = pieces25(ines)
+            check("...Draw again, a second line, the arrow: the same piece, further along, and still the only one; and with"
+                  " nothing new the arrow writes nothing (the piece as the Studio had it) and goes at once",
+                  n2 > n1 and len(two) == 1 and two[0][0] == one[0][0] and two[0][2] == n2
+                  and still == two and idle < 1.5, json.dumps({"points": [n1, n2], "after a line": two, "after none": still, "took": idle}))
+
+            # FLIP HAS NO DONE: the arrow is how its piece reaches the Studio without the menu.
+            open25(pg, 1, "flip")
+            line25(pg, "#pad", 0.4)
+            f1 = pg.evaluate("() => frames.reduce((n, f) => n + f.strokes.length, 0)")
+            arrow25(pg)
+            both = pieces25(ines)
+            flips = [d for d in both if d[1] == "flip"]
+            check("Flip: the Studio, Flip, a line on its page, the arrow: the flip is in the Studio, its line whole, beside"
+                  " the drawing",
+                  f1 > 5 and len(both) == 2 and len(flips) == 1 and flips[0][2] == f1, json.dumps({"points": f1, "pieces": both}))
+
+            # THE STUDIO COULD NOT TAKE IT ON THE WAY OUT: nothing is said, nothing is lost, and it goes by itself.
+            open25(pg, 0, "pad", n2)
+            if pg.evaluate("() => { const k = document.getElementById('addTakePill'); return !!k && !k.hidden; }"):
+                pg.click("#addTakePill")
+                pg.wait_for_function("() => typeof recording !== 'undefined' && recording", timeout=5000)
+            line25(pg, "#canvas", 0.7)
+            n3 = pg.evaluate("() => strokes.length")
+            pg.route("**/api/drafts**", lambda route: route.abort() if route.request.method in ("POST", "PUT") else route.continue_())
+            lost = {"took": arrow25(pg)}
+            pg.unroute("**/api/drafts**")
+            lost["the Studio's"] = [d[2] for d in pieces25(ines) if d[1] == "pad"]
+            lost["owed"] = pg.evaluate("() => Object.keys(localStorage).filter(k => /^skribl\\.drafts\\.held\\.pad\\.owed$/.test(k)).map(k => localStorage.getItem(k))")
+            open25(pg, 0, "pad", n3)
+            for _ in range(100):
+                got = [d[2] for d in pieces25(ines) if d[1] == "pad"]
+                if got == [n3]:
+                    break
+                pg.wait_for_timeout(200)
+            lost["after the Pad opened again"] = got
+            check("the Studio could not take it on the way out (its answer never came): the arrow still goes, the piece is"
+                  " owed, and it reaches the Studio by itself the next time the Pad opens, the same piece",
+                  n3 > n2 and lost["took"] < 3 and lost["the Studio's"] == [n2] and lost["owed"] == ["1"]
+                  and lost["after the Pad opened again"] == [n3], json.dumps(dict(lost, points=[n2, n3])))
+
+            # A POSTED DRAWING OPENED AGAIN IS THE POST'S, never a piece of its own (Wrap it again; the Library's Edit).
+            go_home = pg.goto(BASE + "/")
+            DRAWN25 = {"version": 2, "schemaVersion": 2, "playbackMode": "replay", "canvasSize": {"cssWidth": 816, "cssHeight": 612},
+                       "frames": [{"strokes": [{"x": 300 + i * 8, "y": 300 + (i % 7) * 9, "color": "#7c5cff", "size": 8,
+                                                "t": i * 30, "start": i == 0} for i in range(30)], "strokeGroups": [30]}]}
+            st25, post25 = pg.evaluate("""async (body) => { const t = document.querySelector('meta[name="social-csrf"]').content;
+              const r = await fetch('/posts', { method: 'POST', credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': t }, body: JSON.stringify(body) });
+              const j = await r.json().catch(() => ({})); return [r.status, j.post || null]; }""",
+                                       {"words": "A drawing posted.", "payload": DRAWN25})
+            sk25 = (db("select skribl_id from social_posts where public_id = ?", (post25 or "",)) or [[None]])[0][0]
+            before25 = pieces25(ines)
+            again = {"posted": [st25, bool(sk25)]}
+            if sk25:
+                pg.goto(BASE + f"/skribl-pad?wrap={sk25}")
+                pg.wait_for_function("() => !!(window.__skriblBoot && window.__skriblBoot.pad) && !!window.SkriblSavedDrafts && typeof strokes !== 'undefined' && strokes.length > 0", timeout=30000)
+                again["opened to wrap again"] = pg.evaluate("() => !!window.SKRIBL_REWRAP")
+                again["kept"] = pg.evaluate("() => window.SkriblSavedDrafts.keepSelf().then(r => r === null ? 'nothing' : r)")
+                pg.wait_for_timeout(600)
+            again["pieces as they were"] = pieces25(ines) == before25
+            check("a posted drawing opened to wrap again is the post's, never a piece of its own: nothing is kept of it, and"
+                  " the Studio's pieces are as they were",
+                  again.get("opened to wrap again") is True and again.get("kept") == "nothing" and again["pieces as they were"],
+                  json.dumps(again))
+            close_ctx(ctx, pg)
+        except Exception as exc:  # noqa: BLE001
+            stopped(25, exc)
+
     if part(9, "no page errors, no console errors, no CSP violations"):
         check("no page errors, console errors or CSP violations on any page this suite opened", not ERRS, "; ".join(ERRS[:6]))
 
