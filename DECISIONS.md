@@ -75270,3 +75270,145 @@ CHECKS
   not run: main's run after the merge is.
 
 NOT SEEN ON AN IPHONE. The owner's next pull on a short page says.
+
+## After v331 -- Handoff, Dec 23 night: the pull to refresh and its two mends, the tongue, the phone's stopwatch, Make on a full phone, and the iPhone engine on Blooby's own pages
+
+The session after Dec 23 evening's handoff, opened by that session on docs/NEXT-SESSION.md's message at about
+5:20 PM (Mountain Time) and written down here at about 1:15 AM on Dec 24, with the owner asleep and nothing
+asked to wrap up: A CHECKPOINT, so the morning or a new session starts from the record. The session's hourly
+check-in is still on, and it goes on with what needs no yes. Not sealed since v331, and that is fine.
+
+THE THREE DAYS (docs/THREE-DAYS.md) STAND AT THE END OF DAY ONE, WITH ONE PIECE OF DAY TWO DONE.
+
+MERGED since the last handoff, Mountain Time (Dec 23, then Dec 24 after midnight):
+- #1501, 6:21 PM. Main red after #1499, and not of it: a liker's first name looked for as three bare letters.
+- #1502, 8:45 PM. THE PULL TO REFRESH, the owner's yes of Dec 23: in the Home Screen app, Blooby's pages and the
+  Pad's and Flip's top bar. ON THE OWNER'S IPHONE AT 8:55 PM: "The reload works."
+- #1503, 9:52 PM. The pull asks the site before it reloads: a page that cannot come back is not left for.
+- #1504, 9:58 PM. THE FLOURISH IS THE TONGUE, the owner's "A": a brush stroke drawn in the Pad, under "draw
+  themselves" and under a profile's tab.
+- #1505, 11:19 PM. THE PHONE'S OWN STOPWATCH on Running Blooby (the brief's "yes already"): tap to painted, by
+  page, totals only; one sentence in Privacy.
+- #1507, 12:22 AM. MAKE ON A PHONE THAT CAN KEEP NOTHING (the grid's G16, its mend half): the page's own history
+  entry holds the words; and a posted line is not in Make again on Back (a find beside it, older than this).
+- #1508, 12:54 AM. THE IPHONE ENGINE WALKS BLOOBY'S OWN PAGES (the brief, day two, 5), and the ten-minute device
+  check at the top of docs/DEVICE-CHECKLIST.md. Both browser smokes read the Library's list when it holds both.
+- #1509, 1:01 AM. The pull begins on the bare page under a short page's last thing too.
+No table, no migration, nothing in the install. One new address: POST /pace.
+
+THE RUNS, every job read unless it says not:
+- MAIN after #1501, 51481714015: green, 30 of 30. After #1502, 51503175748: green (9:26 PM). After #1503,
+  51512676964: green (10:29 PM). After #1505, 51525422494: green (12:04 AM); it closed issue #1506 at 11:55 PM.
+- MAIN after #1504, 51513564085: 29 of 30, and one job LOST BY GITHUB ("The hosted runner lost communication
+  with the server", postgresql 5/10, no log; none of its suites the tongue's). Run again: green, 30 of 30
+  (12:46 AM). Main's watch had opened issue #1506 for it at 11:20 PM.
+- MAIN after #1507, 51535281645: STILL RUNNING AT 1:02 AM, ONE JOB RED AND NOT OF #1507: the Firefox smoke's
+  Library row, 11/12, a list read 0.9 s in (#1508's entry has it, and the mend). NOT READ WHOLE. Its Firefox job
+  is to be run again when the run ends (`rerun-failed-jobs`), and the rest read.
+- MAIN after #1508, 51540250641: CANCELLED WHILE IT WAITED, when #1509's push took its place. Not a red, and not
+  a read. MAIN after #1509, 51541310160: WAITING. NOT READ. What rides on it unread by a full run of its own
+  tree: #1508 (a check and a document) and #1509 (one line of the pull's script and its row).
+- ON THE BRANCH, started by hand (free): 51528182261 (the Make mends with the walk on top): the iPhone engine
+  31/32 (the walk's own finger), postgresql 1/10 red on verify_identity's pen-hop row (2.7px read for 4.59 on a
+  busy runner; 143/143 alone here), the rest green or not waited for. 51535593338 (the walk mended): "webkit
+  26.6, as iPhone 15", 34 OF 34; stopped by hand after that, to give main's run its machines back.
+- HERE: each pull request quotes its suites and its breaks; the gate's own list 25/25 before each push.
+- LIVE, looked at from outside after each of #1502 to #1505: the files served are main's, byte for byte;
+  strangers meet only the splash; POST /pace from outside is refused.
+
+WHERE THE THREE DAYS STAND, by the brief's own numbers:
+- DAY ONE, 1, NOTHING IS EVER LOST: G16's mend is in (#1507). ITS OTHER HALF IS THE OWNER'S: the sentence Make
+  should say when a phone can keep nothing, with a picture. Still untried from the grid: a letter in two tabs, a
+  Flip by hand, and anything on a real iPhone.
+- DAY ONE, 2, THE WAIT A HAND CAN FEEL: the phone's stopwatch is in for the site's pages (#1505). THE TWO
+  TIMINGS LEFT ARE TAKEN (harness/tools/firstink.py, the slow phone, four runs each, medians, the box alone, on
+  the practice site at 35b5388): A SAVED PIECE COMING BACK (the Studio, Keep drawing, a drawing of 1,716
+  points): the page 0.27 s, the paper 1.08 s, THE DRAWING SHOWN AT 5.56 s (5.53 to 5.58). A SHARED DRAWING (a
+  post's page from Home): the page 0.32 s, ITS PICTURE AT 0.42 s (0.40 to 0.52). Said plainly: a drawing that
+  is already made waits behind the Pad's whole first open, as a new one does (about 5.1 s on Dec 23 morning); a post's does not.
+  STILL TO DO: the Pad and Flip in the stopwatch, by a seam (a late file, so the first open's budget is not
+  touched; the tap's time is already left by the site's page, under `blooby.tap`); and the drawer's markup out
+  of the page, WHICH NEEDS A COLD READER, and the brief says helpers only if the owner says so: ASK.
+- DAY TWO: 5 IS DONE (#1508). 3 (a private piece all the way home), 4 (the first five people) and 6 (the white
+  glove, one board) are not begun. DAY THREE: not begun. BRING ME: the ten-minute device check is written; the
+  one-minute showing, the table, the board and "one thing left alone" are not.
+
+WAITING FOR THE OWNER, in plain words, the default first (none is a yes until it is said):
+1. THE RING'S SMALL HOP when the pull is far enough, as a cue for the eye where an iPhone gives a web app no
+   bump: shall it be mocked? Default: yes, a mock first. Asked several times through the evening, not answered. (The Pad's
+   pen already gives "one tiny hop as it is ready": verify_identity; the ring's would be its cousin.)
+2. THE ANDROID TAP on the pull, where a web page may make one. Default: yes. Said as Cal's pick, not yet asked
+   plainly by itself.
+3. WORDS DOWN THE MIDDLE, on a computer (the brief's "With me", 1): https://claude.ai/artifact/NvMQUrpZ18qW94EYaD6UYn.
+   Default: yes. Asked at 12:25 AM.
+4. THE OWNER'S PHONE, LOCKING UP: which screen; a screenshot next time; whether closing and opening always
+   cures it; a Copy log from blooby.app/skribl-pad?inputlog in Safari; AND NOW whether the pull un-sticks it.
+   Asked at 8:50 PM, not answered. The ten-minute check has its line ("Turned").
+5. THE STOPWATCH'S THREE NUMBERS from the owner's phone (Running Blooby, "Where that time goes"), after a
+   minute of taps. And the page-to-page fade (0.28 s, the site's own) as the first thing to try shorter if a
+   tap still feels long: a mock first.
+6. PRIVACY'S NEW SENTENCE is Cal's wording, shown in the stopwatch's picture: the owner's to change.
+7. G16'S SENTENCE in Make (above). Default: yes, in the words the Pad already uses of a drawing.
+8. THE TONGUE'S TWO OFFERS: a stroke of the owner's own hand in its place; B's curled tip as a touch.
+9. A HELPER for a cold read (the drawer's markup). And BLOOBY AS AN APP STORE APP (FUTURE.md 6bh): the owner's,
+   and money; filed as an idea, nothing begun.
+10. THE BRIEF'S "WITH ME" 2 TO 7, unchanged, one at a time; the Dec 22 night handoff has each default.
+
+THE OWNER'S WORDS THIS SESSION, in order (whole where they are filed): the opening note (docs/NEXT-SESSION.md as
+it stood, `git show 35b5388:docs/NEXT-SESSION.md`); the flourish's four and "A" and "It shows up elsewhere too"
+(FUTURE.md 6aw; three of them in docs/MISSION.md, 225); "The reload works.  On Bluesky when you pull far enough
+to activate it it kinda jolts the phone.  It feels like I bump"; "Why does Bluesky do it then?  Look up their
+GitHub to figure out how they do it" (FUTURE.md 6bh, with what Bluesky's own code says).
+
+SAID WRONG BY CAL, AND CORRECTED THE SAME HOUR: that a known trick would make an iPhone tick for the pull. It did
+until iOS 26.5, by developers' reports; it was said before it was looked up. (#1503's entry.)
+
+THE OWNER'S OWN STEPS, unchanged: the device check (docs/DEVICE-CHECKLIST.md opens with ten minutes of it now);
+the name searched before friends come; GitHub's old branches; the effort variable; P1, backups, which is money;
+the first-invite variable on Render, spent. BLOOBTOOB.COM is at Cloudflare and is NOT to be pointed anywhere
+until the owner says so. Inviting friends (21) waits for the owner's device check.
+
+THE PRIVATE PAGES made this session, the owner's: "The flourish as a brush stroke"
+(https://claude.ai/artifact/9cJwkUwAvv8itrzdj1TMgr). The pictures of the pull, the tongue and the stopwatch as
+built were sent in the conversation and are not kept anywhere else.
+
+THE NEXT SESSION'S FIRST JOBS, in this order:
+1. MAIN'S RUNS after #1507 (run its Firefox job again), and after #1509, every job.
+2. WHATEVER THE OWNER HAS ANSWERED of the ten above; ask the rest one at a time, pictures first.
+3. THE PAD AND FLIP IN THE STOPWATCH, by a seam.
+4. THE BRIEF, day two: 3, then 4, then 6 and its one board.
+5. THREE SUITES NEAR CI'S TEN MINUTES, named by the runner on Dec 23: verify_ux (543 s here beside two others;
+   460 on CI), verify_socialprofile (494 s here), verify_socialcomments (765 of its 900). Split before any of
+   them gains a row.
+
+STALENESS, CHECKED (docs/TIDY.md):
+- THE TREE: `git status` clean, one worktree, no stash, no pull request open, the session's branch on GitHub
+  reset to main. THE PRACTICE SITE IS STILL UP on 5002 (its folder in the session's scratchpad; `--stop` stops
+  it), kept for the hop's mock. The check-in is on.
+- WHAT IS CURRENT: docs/NEXT-SESSION.md (this handoff's message); docs/DEVICE-CHECKLIST.md (the ten minutes
+  first; Dec 23's sections); FUTURE.md 6aw BUILT, 6bh new, 6ay's 19 with the stopwatch; docs/MISSION.md at 225,
+  and WORKING-AGREEMENTS says 225; START-HERE's module index names lib/pullrefresh.js and its table the pull's
+  rule and the tongue; harness/README.md the walk; docs/LAWYER-NOTE.md the stopwatch's line.
+- NO COLOUR OR TOKEN WAS TOUCHED (the pull's ring and the tongue wear the brand's own), so docs/COLOR-TOKENS.md
+  stands. The dead-class scan prints nothing. `verify_docs` green.
+- OUTSIDE THE TREE: the breaks' worktrees gone with their runs; the copy of Bluesky's public code removed.
+
+LEARNED, FOR THE NEXT SESSION:
+- A RUN IN THE BACKGROUND HERE IS STOPPED AT THIRTY MINUTES unless it is given longer (two hours is the most).
+  The pull's first battery was cut off at fifteen suites of sixty, all green, and the rest run again.
+- THE IPHONE ENGINE CAN BE ASKED BEFORE A MERGE: `gh api -X POST .../actions/workflows/harness.yml/dispatches -f
+  ref=<branch>` runs the whole battery on a branch, free; its webkit job reported in about twelve minutes;
+  cancel the run once it has, if only it was wanted (`.../runs/<id>/cancel`).
+- A MEMBER WITHOUT A PASSKEY, for an engine with no authenticator: a row, and the site's own serializer with
+  the server's SECRET_KEY (harness/webkit_smoke.py, MAKE_PEOPLE). And that engine makes no Touch: plain events
+  with a finger's fields are what its listeners read.
+- A BROKEN COPY CAN FIND A FAULT ITS ROW WAS NOT ABOUT. The short page's pull was found by a copy broken
+  somewhere else, whose Home was empty. Read every red of a break, not only the one it was for.
+- "WHEN WAS I PAINTED?" IS ANSWERED A MOMENT AFTER THE PAINT. A page up and idle has not always been told: wait
+  for the browser to say (a PerformanceObserver), never ask once.
+- A FULL PHONE, PLAYED: `Storage.prototype.setItem` made to throw, and `IDBTransaction.prototype.commit` made
+  to abort. A posted field's words come back on Back unless the box is emptied before the page is left.
+- A LIST THAT FILLS AS ITS ANSWERS COME is read when it holds what is asked, never after a pause of the check's
+  choosing (the Library's, in both browser smokes).
+- TWO ROWS THAT READ A TINT'S FADE ON EVERY FRAME (verify_sociallikes, verify_socialactivity) read none of it
+  beside two other suites, once each on Dec 23, and were green alone. If one goes red on main, it is this.
