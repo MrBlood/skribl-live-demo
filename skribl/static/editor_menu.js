@@ -120,7 +120,7 @@ function clearAllWithUndo(again) {
   const prevDraft = window.SkriblSavedDrafts ? window.SkriblSavedDrafts.forget() : null;
   let snap = null;
   if (mediaBusy === 0) {
-    try { snap = serializeSkribl(); } catch (err) { snap = null; }
+    try { snap = serializeSkribl({ draft: true }); } catch (err) { snap = null; }
   }
   resetAll();
   const prevName = window.SkriblName && window.SkriblName.reset ? window.SkriblName.reset() : null;
@@ -345,7 +345,8 @@ document.addEventListener('DOMContentLoaded', function () {
   if (!window.SkriblSavedDrafts) return;
   window.SkriblSavedDrafts.init({
     kind: 'pad',
-    serialize: function () { return serializeSkribl(); },
+    // One of the person's own copies: it keeps a photo that is switched off (editor_draft.js photoAttached).
+    serialize: function () { return serializeSkribl({ draft: true }); },
     load: function (d) { loadSkribl(d); },
     // A photo or a track on its own is work too: a draft opened over it keeps
     // it in Drafts first, and it can be saved (v317 review).
@@ -355,7 +356,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // restore without asking (v317 review).
     hasContent: function () {
       return !!(hasContent || (typeof strokes !== 'undefined' && strokes.length)
-                || (photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg._fileName)
+                || (typeof photoAttached === 'function' && photoAttached())
                 || (audioEl && audioEl._fileName)
                 || (typeof _mediaPresent === 'function' && _mediaPresent())
                 || (typeof _inFlight !== 'undefined' && _inFlight.photo)

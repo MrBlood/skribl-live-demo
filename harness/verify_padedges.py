@@ -529,6 +529,100 @@ with sync_playwright() as sp:
                       "opened from Drafts": back7}))
     ctx.close()
 
+    # THE AUDIT'S THIRD: a photo switched off is still the drawing's. Added, switched off, a reload, and the panel
+    # said "Add a photo": whether there is one and whether it shows were one question, asked of the picture's display.
+    # editor_draft.js photoAttached. And off stays out of what others see: a post is built from what shows.
+    print("\nPAD — a photo switched off is still the drawing's: it comes back, off; and it stays out of a post")
+    PHOTO_IS = """() => ({ attached: typeof photoAttached === 'function' && photoAttached(),
+      shown: !!(photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg.getAttribute('src')),
+      on: document.getElementById('photoToggle').getAttribute('aria-checked'),
+      hidden: /Hidden/.test(document.getElementById('photoUploadBtn').textContent), lines: strokes.length })"""
+    KEPT_OFF = """() => { try { const r = JSON.parse(localStorage.getItem('skribl_autosave_v1'));
+      return !!(r && r.photoMeta && r.photoMeta.name && r.photoMeta.enabled === false); } catch (e) { return false; } }"""
+    FLIP_IT = "() => document.getElementById('photoToggle').click()"
+
+    def ready3(pg):
+        pg.wait_for_function("() => typeof strokeGroups !== 'undefined' && !!window.SkriblDraftStore", timeout=15000)
+        pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
+
+    ctx, pg, errs = page_on(b)
+    add_photo(pg)
+    stroke(pg, [(100, 100), (240, 160), (360, 120)])
+    pg.wait_for_timeout(2200)                    # the autosave's 1.2 s, and the write
+    pg.evaluate(FLIP_IT)                         # nothing else is changed: the switch alone
+    try:
+        pg.wait_for_function(KEPT_OFF, timeout=6000)
+    except Exception:  # noqa: BLE001 -- read below
+        pass
+    off = dict(pg.evaluate(PHOTO_IS), kept=pg.evaluate(KEPT_OFF))
+    out = pg.evaluate("""() => { const a = serializeSkribl().frames[0].photo, d = serializeSkribl({ draft: true }).frames[0].photo;
+      return { post: a, own: d ? { enabled: d.enabled, data: !!d.data, name: d.name } : null }; }""")
+    check("switched off, the photo is still the drawing's: its row says Hidden, the kept copy says it is there and off"
+          " (written by the switch alone), and what a post would send holds no photo while the person's own copy keeps"
+          " it, marked off",
+          off == {"attached": True, "shown": False, "on": "false", "hidden": True, "lines": off["lines"], "kept": True} and off["lines"] > 5
+          and out == {"post": None, "own": {"enabled": False, "data": True, "name": "padedges-photo.png"}},
+          json.dumps({"the Pad": off, "written out": out}))
+    pg.reload(wait_until="load")
+    ready3(pg)
+    pg.wait_for_timeout(2500)                    # the photo comes back from the store
+    back = pg.evaluate(PHOTO_IS)
+    pg.evaluate(FLIP_IT)
+    pg.wait_for_timeout(300)
+    on = pg.evaluate(PHOTO_IS)
+    check("...a reload brings it back as it was left, off (there, not shown, the switch off, the row Hidden, the line still"
+          " drawn); and the switch turns it on again",
+          back == {"attached": True, "shown": False, "on": "false", "hidden": True, "lines": off["lines"]}
+          and on["attached"] and on["shown"] and on["on"] == "true" and not on["hidden"],
+          json.dumps({"after the reload": back, "switched on": on}))
+    # ...AND THE PERSON'S OWN COPIES KEEP IT OFF: a file, and New's Undo.
+    pg.evaluate(FLIP_IT)
+    pg.wait_for_timeout(300)
+    mine3 = pg.evaluate("() => serializeSkribl({ draft: true })")
+    pg.click("#menuBtn")
+    pg.wait_for_timeout(400)
+    pg.click("#menuNewTile")
+    pg.wait_for_timeout(400)
+    pg.click("#clearMenuItem")
+    pg.wait_for_timeout(600)
+    new3 = pg.evaluate(PHOTO_IS)
+    undone = pg.evaluate("() => { const u = [...document.querySelectorAll('#toast button')].find(x => /undo/i.test(x.textContent)); if (u) u.click(); return !!u; }")
+    pg.wait_for_timeout(900)
+    undo3 = pg.evaluate(PHOTO_IS)
+    ctx.close()
+    ctx, pg, errs2 = page_on(b)
+    ready3(pg)
+    pg.set_input_files("#draftInput", as_file("with-a-photo-off.skribl", mine3))
+    pg.wait_for_timeout(1200)
+    file3 = pg.evaluate(PHOTO_IS)
+    check("...New takes it away and its Undo brings it back, off; and the drawing saved as a file opens with its photo"
+          " there, off",
+          not new3["attached"] and undone and undo3["attached"] and not undo3["shown"] and undo3["on"] == "false"
+          and file3["attached"] and not file3["shown"] and file3["on"] == "false" and file3["lines"] == off["lines"],
+          json.dumps({"after New": new3, "after its Undo": undo3, "the file opened": file3}))
+    ctx.close()
+    # A PHOTO ALONE, SWITCHED OFF, IS STILL A DRAWING BEGUN: not "nothing on the canvas", its copy not cleared.
+    ctx, pg, errs3 = page_on(b)
+    add_photo(pg)
+    pg.wait_for_timeout(1800)
+    pg.evaluate(FLIP_IT)
+    try:
+        pg.wait_for_function(KEPT_OFF, timeout=6000)
+    except Exception:  # noqa: BLE001 -- read below
+        pass
+    pg.wait_for_timeout(600)
+    alone = {"kept": pg.evaluate(KEPT_OFF), "bytes": pg.evaluate(STORE_HAS, "pad:photo")}
+    pg.reload(wait_until="load")
+    ready3(pg)
+    pg.wait_for_timeout(2500)
+    alone["after the reload"] = pg.evaluate(PHOTO_IS)
+    check("a photo alone, switched off, is still a drawing begun: its copy and its bytes are kept, and a reload brings it"
+          " back, off",
+          alone["kept"] and alone["bytes"] is True and alone["after the reload"]["attached"] and not alone["after the reload"]["shown"]
+          and alone["after the reload"]["on"] == "false", json.dumps(alone))
+    check("no page errors around a photo switched off", not (errs or errs2 or errs3), "; ".join((errs + errs2 + errs3)[:2]))
+    ctx.close()
+
     # THE AUDIT'S FOURTEENTH: a file opened with the storage refusing every write. The pill said so; the Pad's own
     # count said nothing had changed since the last write that took, and Menu > Flip left without a word.
     print("\nPAD — a save that was refused is not called kept: the way to Flip asks first")

@@ -93,8 +93,11 @@ photoUploadBtn.addEventListener('click', (e) => {
   if (!photoUploadBtn.classList.contains('loaded')) photoInput.click();
 });
 // The switch's own handler (app.js) runs first and flips photoEnabled; this
-// re-reads the row, which says "Hidden" while the photo is switched off.
-bindEl('photoToggle', 'click', padPhotoRow);
+// re-reads the row, which says "Hidden" while the photo is switched off, and
+// has the copy written: off or on is the drawing's too (editor_draft.js
+// photoAttached; the switch alone wrote nothing, so a reload brought the
+// photo back on, or, before Dec 24, not at all).
+bindEl('photoToggle', 'click', () => { padPhotoRow(); if (typeof scheduleAutosave === 'function') scheduleAutosave(); });
 
 photoInput.addEventListener('change', async (e) => {
   const file = e.target.files[0];
