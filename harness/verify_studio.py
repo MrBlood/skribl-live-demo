@@ -3198,7 +3198,11 @@ with sync_playwright() as p:
               if (!say || !sub || !cv) return null;
               const rects = n => { const r = document.createRange(); r.selectNodeContents(n); return [...r.getClientRects()]; };
               const rs = rects(say), cs = getComputedStyle(say), c = cv.getBoundingClientRect();
+              // Painted where it stands: asked of the point at its middle. The empty canvas's words let a pen through
+              // (nothing on them takes a press), so the line is asked with that switched off for the asking.
+              const was = say.style.pointerEvents; say.style.pointerEvents = 'auto';
               const at = rs.length ? document.elementFromPoint(rs[0].left + rs[0].width / 2, rs[0].top + rs[0].height / 2) : null;
+              say.style.pointerEvents = was;
               return { say: say.textContent.trim(), sub: sub.textContent.trim(), lines: new Set(rs.map(r => Math.round(r.top))).size,
                        width: Math.round(Math.max(0, ...rs.map(r => r.width))), room: Math.round(c.width),
                        look: [cs.fontSize, cs.fontWeight, cs.color].join(' '), painted: !!at && (at === say || say.contains(at)) }; }"""

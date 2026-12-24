@@ -2087,7 +2087,14 @@ with sync_playwright() as p:
 
             lior = someone(b, "lior", "Lior Ben")
             noor = someone(b, "noor", "Noor Haddad")
-            st14, made14 = lior.api("POST", "/posts", {"words": "A drawing to answer", "payload": drawing(seed=3)})
+            # A DRAWING MADE ON A PHONE (its canvas 378 by 428, the owner's): a draw-back takes the canvas of what it
+            # answers, and it is that shape, taller than a computer's, that left the fourth row cut. (On a computer's
+            # 816 by 612 the rows have 139px to spare, and the box could be any height.)
+            phone14 = {"version": 2, "schemaVersion": 2, "playbackMode": "replay", "canvasSize": {"cssWidth": 378, "cssHeight": 428},
+                       "frames": [{"strokes": [{"x": round(189 + math.cos(i / 9) * (20 + i * 2), 1), "y": round(214 + math.sin(i / 9) * (20 + i * 2), 1),
+                                                "color": "#7c5cff", "size": 6 + (i % 4), "t": i * 30, "start": i == 0} for i in range(40)],
+                                   "strokeGroups": [40], "background": {"color": "#f6f2ea"}}]}
+            st14, made14 = lior.api("POST", "/posts", {"words": "A drawing to answer", "payload": phone14})
             theirs = (made14 or {}).get("post")
             ctx, pg = browser_as(b, noor, "phone", "light")
             seen = {}
@@ -2116,10 +2123,11 @@ with sync_playwright() as p:
             seen["a draw-back"] = foot(pg)
             none, back = seen["nothing attached"], seen["a draw-back"]
             check("with nothing attached the words box is as it was (three and a half lines, 92px) and nothing fades; after a"
-                  " draw-back on the owner's phone (402 by 874) it starts two lines tall (54px), and the four quiet rows"
-                  " under the drawing are whole, the fourth with room under it: nothing below, nothing fades",
+                  " draw-back on the owner's phone (402 by 874) on a drawing made on one, it starts two lines tall (54px), and"
+                  " the four quiet rows under the drawing are whole, the fourth with a little room under it (less than the"
+                  " 38px the box gave up, so at three and a half lines it was cut): nothing below, nothing fades",
                   fr is not None and none["words"] == 92 and not none["more"] and not none["fades"]
-                  and back["words"] == 54 and back["rows"] == 4 and back["last"] == [44, 44] and back["spare"] >= 8
+                  and back["words"] == 54 and back["rows"] == 4 and back["last"] == [44, 44] and 8 <= back["spare"] < 38
                   and back["below"] <= 1 and not back["more"] and not back["fades"],
                   json.dumps(seen))
 

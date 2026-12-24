@@ -30,11 +30,12 @@
         to the drawer's #customBgInput). #}
     <label class="paper-opt paper-any" data-paper-any><input type="color" value="#2d1b4e" aria-label="Any color for the paper"><span class="paper-dot paper-rainbow" aria-hidden="true"></span><span class="paper-name">Color</span></label>
   </div>
-  {#- WHERE THE PERSON HAS A STUDIO (the Pad's and Flip's own pages, signed in:
-      skribl.set_studio), the line says the rule and nothing of being seen:
+  {#- WHERE THE PERSON HAS A STUDIO (the Pad's and Flip's own pages, and signed
+      in: a host names its Studio's address to a visitor too, who has none
+      yet), the line says the rule and nothing of being seen:
       the Studio has just said "Just you in here", and read straight after it
       "Everyone sees it on this paper" sounded like everyone sees the drawing
       (the owner's yes, Dec 24: "Three small looks is yes to all"). A post's
       Pad, a draw-back and a page with no Studio keep the owner's line. #}
-  <p class="paper-say">{{ 'This paper stays with your drawing' if skribl_studio else 'Everyone sees it on this paper' }}</p>
+  <p class="paper-say">{{ 'This paper stays with your drawing' if (skribl_studio and skribl_signed_in) else 'Everyone sees it on this paper' }}</p>
 </div>
