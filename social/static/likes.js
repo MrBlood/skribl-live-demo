@@ -62,8 +62,11 @@
   var reduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   function still() { return !!(reduced && reduced.matches); }
   var pageSay = doc.querySelector('[data-feed-say], [data-page-say]');
-  function tell(text) {
+  /* The page's own line, or the toast when that line is out of sight
+     (social.js SocialSay); `near`: what the toast keeps clear of. */
+  function tell(text, near) {
     if (!pageSay) return;
+    if (window.SocialSay) { window.SocialSay(pageSay, text, near); return; }
     pageSay.textContent = text || '';
     pageSay.hidden = !text;
   }
@@ -282,7 +285,7 @@
       st.liked = st.sure;
       st.n = st.sureN;
       show(b, st.liked, st.n, true);
-      tell(why(j));
+      tell(why(j), 'button.lk-heart');
     });
   }
 

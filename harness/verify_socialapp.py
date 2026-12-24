@@ -168,8 +168,15 @@ Chromium's virtual authenticator for the site's people.
      after six seconds of nothing, Back under the veil's words, which puts
      it away and says nothing.
 
-  TWO FILES: this one runs every section but 21 and 22, verify_socialapp2.py
-  those two, 10 in both (LATER, below).
+  23. WHAT DID NOT GO IS SAID WHERE THE PERSON IS LOOKING (walked Dec 24: a
+     heart tapped halfway down Home with no signal sprang back and nothing
+     was said; social.js SocialSay): with the page's own line far below the
+     screen the toast says it, painted and clear of the heart, the line
+     empty; the same on a page gone stale; with the line in view the line
+     says it and no toast rises.
+
+  TWO FILES: this one runs every section but 21 to 23, verify_socialapp2.py
+  those, 10 in both (LATER, below).
 
 SOCIALAPP_PART=<n>[,<m>] runs those sections only (calibration); a section
 makes the people it needs. Every row was shown red by breaking one part and
@@ -205,12 +212,12 @@ PART = os.environ.get("SOCIALAPP_PART", "")
 # TWO FILES (Dec 24): this one runs every section but the ones LATER names,
 # and verify_socialapp2.py runs it again with SOCIALAPP_HALF=2 for those, 10
 # (no page errors) in both. Whole, the suite took 350 s on CI before sections
-# 21 and 22 came (two starts of its server, and waits of six seconds that are
+# 21 to 23 came (two starts of its server, and waits of six seconds that are
 # the thing read), which would have put it past four fifths of its ten
 # minutes. Every section makes the people it needs, so none leans on another.
 # SOCIALAPP_PART runs the sections it names, from either file. THE HALF RUNS
 # ITS OWN SECTIONS, a row at the end, holds each file to its half.
-LATER = frozenset({21, 22})
+LATER = frozenset({21, 22, 23})
 HALF = os.environ.get("SOCIALAPP_HALF", "1")
 if HALF not in ("1", "2"):
     sys.exit('SOCIALAPP_HALF names no half: "1" or "2"')
@@ -3753,6 +3760,115 @@ with sync_playwright() as pw:
             close_ctx(ctx, pg)
         except Exception as exc:  # noqa: BLE001
             stopped(22, exc)
+
+    if part(23, "what did not go is said where the person is looking: the page's line in view, the toast when it is not (Dec 24)"):
+        try:
+            # WALKED Dec 24: a heart tapped halfway down Home with no signal sprang back and nothing was said; the
+            # words went to the page's own line, at the feet of the feed, 5,000px below. social.js SocialSay.
+            NETWORK23 = "That didn’t reach us. Check your connection and try again."
+            STALE23 = "This page went stale. Reload it, then try again."
+            SAID23 = """() => { const line = document.querySelector('[data-feed-say], [data-page-say]'), lr = line.getBoundingClientRect();
+              const t = document.querySelector('[data-site-toasts] .mu-toast'), said = document.querySelector('[data-site-toasts] [data-mute-said]'), tr = t.getBoundingClientRect();
+              const h = document.querySelector('[data-probe=h]'), hr = h.getBoundingClientRect();
+              const up = !t.hidden && t.classList.contains('is-up') && tr.height > 0;
+              // Painted on top where it stands: asked of the point at its middle. The toast lets presses through (it is
+              // never in the way of one), so it is asked with that switched off for the asking.
+              const seen = (el, r) => { if (!r.height) return false; const was = el.style.pointerEvents; el.style.pointerEvents = 'auto';
+                const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); el.style.pointerEvents = was;
+                return !!e && (e === el || el.contains(e)) && +getComputedStyle(el).opacity > 0.9; };
+              return { line: line.hidden ? null : line.textContent.trim(), line_seen: !line.hidden && seen(line, lr),
+                       toast: up ? said.textContent.trim() : null, toast_seen: up && seen(t, tr),
+                       toast_over_heart: up && !(tr.bottom <= hr.top || tr.top >= hr.bottom || tr.right <= hr.left || tr.left >= hr.right),
+                       heart: h.getAttribute('aria-pressed') }; }"""
+            PICK23 = """(nth) => { const hs = [...document.querySelectorAll('button.lk-heart[data-like]')].filter(x => x.getClientRects().length);
+              const b = hs[Math.min(nth, hs.length - 1)]; if (!b) return null; b.scrollIntoView({ block: 'center' }); b.setAttribute('data-probe', 'h');
+              const line = document.querySelector('[data-feed-say], [data-page-say]'); line.hidden = false; line.textContent = 'x';
+              const r = line.getBoundingClientRect(), far = Math.round(r.top - innerHeight); line.textContent = ''; line.hidden = true;
+              return { hearts: hs.length, line_below_the_screen: far }; }"""
+
+            def until23(page, want, secs=6):
+                t0, got = time.time(), None
+                while time.time() - t0 < secs:
+                    got = page.evaluate(SAID23)
+                    if want(got):
+                        return got
+                    page.wait_for_timeout(80)
+                return got
+
+            mona = member(b, "mona", "Mona Reyes")
+            nico = member(b, "nico", "Nico Hale")
+            made23 = mona.pg.evaluate("""async () => { const t = document.querySelector('meta[name="social-csrf"]').content; const out = [];
+              for (let i = 0; i < 9; i++) { const r = await fetch('/posts', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': t },
+                body: JSON.stringify({ words: 'A long thought, number ' + i + ', written out over a few lines so that the page it is on is a long one to read.' }) }); out.push(r.status); }
+              return out; }""")
+            ctx, pg = browser_as(b, nico, "phone", "light")
+            go(pg, "/?show=everyone")
+            where = pg.evaluate(PICK23, 3)
+            pg.wait_for_timeout(400)
+            ctx.set_offline(True)
+            pg.tap("[data-probe=h]")
+            far = until23(pg, lambda g: (g["toast"] and g["toast_seen"]) or g["line"])
+            pg.wait_for_timeout(700)
+            far_after = pg.evaluate(SAID23)
+            ctx.set_offline(False)
+            check("a heart tapped halfway down Home with no signal: the page's own line is far below the screen, so the toast"
+                  " says \"That didn’t reach us. Check your connection and try again.\", painted, clear of the heart, and the"
+                  " line stays empty (said once); the heart is as it was",
+                  bool(where) and where["hearts"] >= 8 and where["line_below_the_screen"] > 200
+                  and far["toast"] == NETWORK23 and far["toast_seen"] and not far["toast_over_heart"] and far["line"] is None
+                  and far_after["heart"] == "false",
+                  json.dumps({"posts made": sum(1 for x in made23 if x in (200, 201)), "where": where, "said": far, "the heart after": far_after["heart"]}))
+
+            # ...AND A HEART WHERE THE TOAST STANDS (the foot of the screen, over the bar): the toast rises clear of it,
+            # as it does of a menu, so the next press lands on the heart.
+            pg.wait_for_timeout(3000)          # the toast's own time
+            go(pg, "/?show=everyone")
+            pg.evaluate(PICK23, 4)
+            foot = pg.evaluate("""() => { const h = document.querySelector('[data-probe=h]'), r = h.getBoundingClientRect();
+              const want = innerHeight - 96; window.scrollBy(0, Math.round(r.top + r.height / 2 - want));
+              return Math.round(innerHeight - (h.getBoundingClientRect().top + h.getBoundingClientRect().height / 2)); }""")
+            pg.wait_for_timeout(400)
+            ctx.set_offline(True)
+            pg.tap("[data-probe=h]")
+            low = until23(pg, lambda g: (g["toast"] and g["toast_seen"]) or g["line"])
+            ctx.set_offline(False)
+            check("...and with the heart at the foot of the screen, where the toast stands, the toast rises clear of it",
+                  80 <= foot <= 112 and low["toast"] == NETWORK23 and low["toast_seen"] and not low["toast_over_heart"],
+                  json.dumps({"the heart's middle above the screen's foot": foot, "said": low}))
+
+            # THE PAGE WENT STALE (the sign-in ended on another device): the same, in its own words.
+            pg.wait_for_timeout(3000)          # the toast's own time
+            go(pg, "/?show=everyone")
+            pg.evaluate(PICK23, 3)
+            pg.wait_for_timeout(400)
+            ctx.clear_cookies()
+            pg.tap("[data-probe=h]")
+            stale = until23(pg, lambda g: (g["toast"] and g["toast_seen"]) or g["line"])
+            check("...and on a page gone stale (the sign-in ended elsewhere), the toast says so the same: \"This page went stale."
+                  " Reload it, then try again.\"",
+                  stale["toast"] == STALE23 and stale["toast_seen"] and stale["line"] is None, json.dumps(stale))
+            close_ctx(ctx, pg)
+
+            # WITH THE LINE IN VIEW IT SAYS IT, AS IT ALWAYS DID: a short page, one post's own.
+            ctx, pg = browser_as(b, nico, "phone", "light")
+            go(pg, "/@mona")
+            one23 = pg.evaluate("() => { const a = document.querySelector('a[href^=\"/p/\"]'); return a ? a.getAttribute('href').split('#')[0] : null; }")
+            near = {}
+            if one23:
+                go(pg, one23)
+                near["where"] = pg.evaluate(PICK23, 0)
+                pg.wait_for_timeout(300)
+                ctx.set_offline(True)
+                pg.tap("[data-probe=h]")
+                near["said"] = until23(pg, lambda g: g["toast"] or g["line"])
+                ctx.set_offline(False)
+            check("with the page's own line in view (one post's page), the line says it, as it always did, and no toast rises",
+                  bool(near.get("where")) and near["where"]["line_below_the_screen"] < 0
+                  and near["said"]["line"] == NETWORK23 and near["said"]["line_seen"] and near["said"]["toast"] is None,
+                  json.dumps(near))
+            close_ctx(ctx, pg)
+        except Exception as exc:  # noqa: BLE001
+            stopped(23, exc)
 
     if part(10, "no page errors, no console errors and no CSP violations"):
         try:

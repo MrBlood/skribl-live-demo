@@ -151,6 +151,9 @@
      on the Gallery), where it never rose. */
   (function siteToast() {
     var UNDO_MS = 7000, SAY_MS = 2800;
+    /* What the bars may cover of the page's own line (SocialSay): the top
+       bar's height, and the phone's bar at the foot with room for a toast. */
+    var SAY_TOP = 56, SAY_FOOT = 96;
     var box = doc.querySelector('[data-site-toasts]');
     var toast = box ? box.querySelector('.mu-toast') : null;
     var said = toast ? toast.querySelector('[data-mute-said]') : null;
@@ -272,6 +275,30 @@
     window.SocialToast = {
       rise: function (text, o) { o = o || {}; rise(text, o.undo || null, o.wait || 0, o); },
       fall: fall
+    };
+
+    /* WHAT DID NOT GO IS SAID WHERE THE PERSON IS LOOKING (walked Dec 24, a
+       heart tapped halfway down Home with no signal: it sprang back and
+       nothing was said, the words written to the page's own line, which is
+       at the feet of the feed, 5,000px below). window.SocialSay(line, text,
+       near): a feature's words for the page's line (.say, role=status).
+       WITH THE LINE IN VIEW, the line says them, as it always did. OUT OF
+       VIEW (or under the bars), the toast says them and the line stays
+       empty, so they are said once, to the eye and to a screen reader alike.
+       `near`: a selector for what was pressed (every heart), which the
+       toast keeps clear of, as it does of the menus. No words: the line is
+       emptied. */
+    window.SocialSay = function (line, text, near) {
+      if (!line) return;
+      if (!text) { line.textContent = ''; line.hidden = true; return; }
+      line.textContent = text;
+      line.hidden = false;
+      var r = line.getBoundingClientRect(), h = window.innerHeight || doc.documentElement.clientHeight;
+      var seen = r.height > 0 && r.top >= SAY_TOP && r.bottom <= h - SAY_FOOT;
+      if (seen || !toast) return;
+      line.textContent = '';
+      line.hidden = true;
+      rise(text, null, 0, { plain: true, clear: near || null });
     };
 
     /* A TOAST THAT ARRIVES WITH THE PAGE ([data-toast-now]: Home's

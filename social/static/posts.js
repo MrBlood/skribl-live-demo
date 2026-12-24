@@ -84,6 +84,8 @@
   }
   function tell(box, text) {
     if (!box) return;
+    /* The page's own line is said where it can be seen (social.js SocialSay). */
+    if (box === pageSay && window.SocialSay) { window.SocialSay(box, text); return; }
     box.textContent = text || '';
     box.hidden = !text;
   }
