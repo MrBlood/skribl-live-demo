@@ -167,6 +167,16 @@ class Finger:
             self.up()
 
 
+def reloads(pg, act, timeout=20000):
+    """Did the page reload when `act` was done? A page that stays is the row's red, never a stop."""
+    try:
+        with pg.expect_navigation(wait_until="load", timeout=timeout):
+            act()
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def depth_for(travel):
     return max(0, min(MAX, round((travel - SLOP) * 0.5)))
 
@@ -438,12 +448,7 @@ with sync_playwright() as p:
         pg.evaluate("() => { document.body.scrollTop = 0; }")
         pg.wait_for_timeout(350)
         pg.evaluate(WATCH)
-        went = True
-        try:
-            with pg.expect_navigation(wait_until="load", timeout=20000):
-                f.pull(201, 300, 220)
-        except Exception:  # noqa: BLE001 -- a page that does not go is the row's red
-            went = False
+        went = reloads(pg, lambda: f.pull(201, 300, 220))
         seen = pg.evaluate(SEEN)
         moments = [m.split("@") for m in seen.split("|") if m]
         busy = [m for m in moments if "is-busy" in m[0]]
@@ -478,12 +483,11 @@ with sync_playwright() as p:
         gone = pg.evaluate(SITE)
         check("...let go short of it: it goes, and nothing reloads", gone["hidden"] and gone["seen"] == 1, f"hidden {gone['hidden']}")
         pg.evaluate(WATCH)
-        with pg.expect_navigation(wait_until="load", timeout=20000):
-            f.pull(201, 300, 220)
+        went = reloads(pg, lambda: f.pull(201, 300, 220))
         moments = [m.split("@") for m in pg.evaluate(SEEN).split("|") if m]
         busy = [m for m in moments if "is-busy" in m[0]]
         check("...far enough and let go it reloads, and the ring never turns",
-              bool(busy) and all(m[2] == "still" for m in busy), f"busy: {busy[-1] if busy else moments[-3:]}")
+              went and bool(busy) and all(m[2] == "still" for m in busy), f"the page went {went}; busy: {busy[-1] if busy else moments[-3:]}")
         ctx.close()
 
         # THE RING READS ON THE PAGE, light and dark, off the paint.
@@ -687,16 +691,19 @@ with sync_playwright() as p:
             # FAR ENOUGH AND LET GO: it reloads, and the drawing comes back.
             pg.evaluate(WATCH)
             before = pg.evaluate(PAD)["ink"]
-            with pg.expect_navigation(wait_until="load", timeout=30000):
-                f.pull(bx, bar_y, 220)
+            went = reloads(pg, lambda: f.pull(bx, bar_y, 220), timeout=30000)
             moments = [m.split("@") for m in pg.evaluate(SEEN).split("|") if m]
             busy = [m for m in moments if "is-busy" in m[0]]
-            pg.wait_for_function(WIRED, timeout=20000)
-            pg.wait_for_function("() => { try { return (typeof frames !== 'undefined' && frames.length ? frames.reduce((n, f) => n + ((f && f.strokes) ? f.strokes.length : 0), 0) : strokes.length) > 0; } catch (e) { return false; } }", timeout=15000)
+            if went:
+                pg.wait_for_function(WIRED, timeout=20000)
+                try:
+                    pg.wait_for_function("() => { try { return (typeof frames !== 'undefined' && frames.length ? frames.reduce((n, f) => n + ((f && f.strokes) ? f.strokes.length : 0), 0) : strokes.length) > 0; } catch (e) { return false; } }", timeout=15000)
+                except Exception:  # noqa: BLE001 -- a drawing that does not come back is the next row's red
+                    pass
             again = pg.evaluate(PAD)
             check(f"{name}: far enough and let go: the ring turns, the page rests {READY}px down, and it reloads",
-                  bool(busy) and busy[-1][1] == f"{READY}px" and busy[-1][2] == "turning" and again["seen"] is None,
-                  f"the mark's last word before the page went: {busy[-1] if busy else moments[-3:]}")
+                  went and bool(busy) and busy[-1][1] == f"{READY}px" and busy[-1][2] == "turning" and again["seen"] is None,
+                  f"the page went {went}; the mark's last word before it: {busy[-1] if busy else moments[-3:]}")
             check(f"{name}: ...and the drawing comes back, every point of it, on a page at rest",
                   again["ink"] == before and before > 0 and again["hidden"] and again["app"] == rest["app"],
                   f"points {before} before, {again['ink']} after; page {again['app']}")
