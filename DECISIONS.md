@@ -75929,3 +75929,133 @@ LEARNED this morning:
   computed style, step by step. No frame can come late to a clock the check holds.
 - A GUESS AT A RED IS TRIED BEFORE ITS MEND IS MERGED. The music drawer's leap had a likely story and a tidy
   mend; made to happen on purpose, the story did not turn the row red. The mend stayed out.
+
+## After v331 -- Three checks that cried wolf on main, each made to happen and mended; and the owner's questions of the morning (Dec 24, 6:15 to 7:30 AM)
+
+The session after "Handoff, Dec 24 morning", opened by the session before it on docs/NEXT-SESSION.md's message
+at 6:14 AM (Mountain Time). Its first hour and a quarter, written down at about 7:30 AM.
+
+THE OWNER'S WORDS THIS MORNING, whole, in order, and what came of each:
+- About 6:40 AM: "What comes next in the plan?" ANSWERED IN THE MIDDLE OF A WORKING TURN, with the plan and, under
+  it, the first of the waiting questions (the hop on glass).
+- About 6:41 AM: "It's fine" (and, at 6:57, "It's fine was the hop."). THE HOP STAYS AS BUILT (#1517): nothing changed.
+- About 6:50 AM: "You have not told me the plan". The answer had been said while tools were still running, where
+  the app shows the owner a shortened line of it. Said again, whole, as the last words of a turn.
+- About 6:57 AM: "It's fine was the hop.  Is all this work worthwhile?  Are you making blooby better?"
+  CAL'S ANSWER: this morning, no, not in a way you would feel (it was the checks); over the two days, partly.
+- About 7:05 AM: "I thought we were going to improve blooby -- efficiency, speed, ui/ux, Security, edge cases, performance, error handling.  Is that what we are doing?  Are we doing everything the best way?  Does it work?  Is it beautiful?"
+  CAL'S ANSWER, against the owner's own seven words, of the three days so far: edge cases, real work (nothing
+  typed or drawn is lost in the squares tried; some untried); error handling, a little; speed and performance,
+  measured and not improved (pages quick; the Pad still about 5 s to first ink on a slow phone); UI/UX, small
+  things, the look at every screen not begun; efficiency, the checks more honest and still slow and noisy;
+  SECURITY, NOT TOUCHED (it is not in docs/THREE-DAYS.md at all). The best way? No: too much of the time goes
+  to the checks and the record. Does it work? The checks say so and the live site is up and locked; Cal had not
+  used Blooby that morning and said so. Is it beautiful? Not to be said without looking.
+  WHAT FOLLOWS, SAID TO THE OWNER AS CAL'S DEFAULT ("unless you say otherwise"; not answered as this is written):
+  first Cal uses Blooby as a newcomer, an artist and a friend and brings pictures of what works, what breaks and
+  what is not beautiful (the brief's own first hours, which this session had put behind the checks); then fixes
+  in this order: what breaks (edge cases, error handling), security (a full pass, one list of findings), speed
+  (the Pad in about 2 seconds, "drawing first", already the owner's yes), then the looks, on one board. The
+  stopwatch's last piece (the Pad opened from the Studio) is PARKED: it measures, and nobody feels it. And the
+  checks get about an hour a day, said when it is spent; this entry's fix was to be the last of it that day.
+
+MAIN, every job read unless it says not:
+- After #1515 (51577748280): its two red jobs, run again by the last session, GREEN (attempt 2); issue #1516
+  closed by itself at 6:08 AM.
+- After #1517 (51588299989), the hop's first full run: 29 JOBS GREEN, the iPhone engine's lane with them, AND
+  ONE RED THAT IS A CHECK'S: postgresql 6/10, verify_socialposts 85/86, the Gallery's fade under Reduce Motion
+  (the third below). Main's watch opened issue #1519 at 6:48 AM. The job was run again at about 7:05 AM
+  (attempt 2): NOT READ as this is written.
+- After #1518 (51592590970, documents only): running. NOT READ.
+- LIVE, looked at from outside at about 6:25 AM: thirty-three addresses asked as a stranger: every page the
+  splash ("Coming soon.", and Sign in), the API "locked" (403), POST /pace refused (403), the sign-in page and
+  the two workers served as they are meant to be; five files byte for byte main's (lib/pullrefresh.js, the
+  hop's, with them); Render's address sends on to blooby.app.
+
+THE THREE CHECKS. Each cause was MADE TO HAPPEN before its mend was written (the last session's lesson: a guess
+at a red is tried first), with the suite untouched and one thing done to the browser it drives.
+
+1. verify_sheetswipe, "the music drawer: closing a door from the drawer's end, its tile glides rather than
+   leaps" (main after #1515: "largest move 522px in a 17ms frame (522px a frame's time), total 150px over 92
+   frames").
+   - WHAT IT WAS: THE PHONE'S NEW SIZE CAME LATER THAN THE CHECK'S PAUSE. The scene made the phone taller, paused
+     300 ms, scrolled to the page's end, paused 800. A phone's page takes a new size a moment after it is asked
+     for, and AS IT DOES THE BROWSER MOVES THE PAGE ITSELF (what was in view kept in view, as for a turned phone:
+     843px to 121 here, with the resize event, by no script of ours). Where the size came after the scroll, that
+     move undid it: the tile stood under the screen's foot (910px of 874), Playwright brought it to the middle to
+     tap it (522px in one frame), and the door's own glide after it (372px) left 150 in all.
+   - MADE TO HAPPEN: the size asked for 500 ms late (on the driver's own loop, nothing waited for): the row as it
+     was on main, in CI's faces: "largest move 522px in a 17ms frame (522px a frame's time), total 150px over 92
+     frames". Main's line, letter for letter. The last session's guess (the timeline's copy coming up late) had
+     been tried and had not turned it red; this is why.
+   - THE MEND: the size is waited for by name (`waits.sized`, new: the page's own `innerWidth` and
+     `innerHeight`), then the page still, the scroll, the page AT its end; the tile where a finger can tap it
+     (what is painted at its middle is the tile); and the tap made at that point, which moves nothing. A scene
+     that cannot be set says "THE SCENE COULD NOT BE SET", never a leap.
+   - SHOWN: mended, the size 500 ms late and 3 s late: 14/14 of the section each (81px, 416px). The tap made
+     300px under the tile: the scene's own words. Breaks on a server each (harness/tools/breaks.py): the glide
+     at once 245/247 and the page not held 245/247 (416px in one frame, the Pad and Flip), the unbroken tree
+     247/247. The suite whole: 247/247.
+2. verify_sheetstill, "Pad, a phone: what each choice shows or takes away glides, and nothing is left to go at
+   once" (main after #1515: Wrapping paper's `content` False, and then sixty-two readings of Post's top; the
+   row cut its own words off at 600 characters before any number).
+   - WHAT IT WAS: EVERY FRAME WAS TIMED BY THE CLOCK WHEN ITS READER'S TURN CAME. The papers are set gliding
+     twice, 19 ms apart (see FOUND, b), and the second task runs into the very frame the glide sets out in: that
+     frame is read 10 ms late on a quiet box, while its own time, which is the glide's start, stays where it was.
+     Read 40 ms late, the glide is "ahead of itself" from its first frame.
+   - MADE TO HAPPEN: that task held 40 ms, once: the suite as it was, 7/8 of its phone part, the same row, the
+     same words ("'top': True, 'pill': True, 'grows': True, 'content': False, 'post': [806.02, ..."); held 80 ms,
+     the Pad's and Flip's. On the same frames read both ways: 0.03 to 0.29 of the way over the line by the
+     reader's clock, and ON ITS CURVE TO THE HUNDREDTH by each frame's own time. SHOWN IN KIND, NOT TO THE
+     NUMBER: main's log holds none to match.
+   - THE MEND: each frame carries its own time (`t`: what requestAnimationFrame hands over) and the reader's
+     beside it (`at`, for "read after the tap"); `along()` says how near a glide ran, and a red row leads with
+     it. The rule was already written (WORKING-AGREEMENTS, "A STEP OF A GLIDE IS TIMED BY THE FRAME'S OWN
+     CLOCK"); this suite was older than it.
+   - SHOWN: mended, held 40 and 80 ms: 8/8. Breaks: the parts at once 12/16 and twice as fast 12/16 (the four
+     glide rows, the Pad and Flip, a desk and a phone), the sheet's own height at once 4/8, Posted at once 2/3,
+     a glide under Reduce Motion 0/1; the unbroken tree 20/20. The suite whole: 28/28.
+3. verify_socialposts 13, "under Reduce Motion the pill is put there, as the site's pills are, and the tiles
+   only fade, changing while unseen" (main after #1517: `fstep` 0.5 where 0.35 is the most, 17 frames of fade).
+   - WHAT IT WAS: the same clock, counted in whole frames. A page held up in the middle of the fade is read
+     late and the frame after it on time: two frames of fade stood 10 ms apart, "one frame". On a quiet box the
+     biggest step is 0.256 and the fade nineteen frames: THE ROW HAD 0.1 TO SPARE, less than one skipped frame.
+   - MADE TO HAPPEN: each page held 40 ms once, mid-fade (26 ms skips no frame): the suite as it was, 16/18 of
+     the section: `fstep` 0.49, eighteen frames, the plain row and the Reduce Motion one.
+   - THE MEND: each frame by its own time; a step judged for a frame of ordinary length, not rounded.
+   - SHOWN: mended, the same 40 ms: 18/18 (0.245). Breaks: the tiles at once 16/18, their fade twice as fast
+     16/18; the unbroken tree 18/18.
+
+FOUND ON THE WAY, ABOUT BLOOBY ITSELF, AND NOT MENDED (for the walk and the board):
+a. ON A PHONE FOUR TIMES SLOWER, WRAPPING PAPER DOES NOT GLIDE. The frame that first lays the papers out takes
+   183 ms, and by the time it is painted the glide is 92% over: nothing, then nearly all of it. On a fast phone
+   it glides. A find for "every move a glide"; a mend would lay the papers out before the glide sets out.
+b. THE PAPERS ARE SET GLIDING TWICE, 19 ms apart (the same four parts, the same heights). On a quiet box the
+   first never moves. Where the second comes a frame or more later, the glide moves a frame, stands a frame and
+   goes on (seen with the first held 30 ms: 54px, stillness, on). One glide would do.
+c. IN A PHONE'S CHROMIUM, A SCREEN THAT CHANGES SIZE WITH THE MUSIC DRAWER'S RESTART DOOR OPEN puts the page
+   back near its top. The browser's own. What an Android does when it is turned with a drawer open has not
+   been looked at.
+d. THE SAME CLOCK IS IN OTHER ROWS, NOT MENDED HERE (the owner's question came first): verify_socialfollow's
+   three recorders and `_spans`, verify_socialdrawback's two, and the handoff's list (verify_identity's pen hop,
+   verify_sociallikes' and verify_socialactivity's tint, verify_inline). Each is an issue in the owner's inbox
+   the next time it reads a late frame. The mend for each is the two lines above, shown the same way: about an
+   hour, once, when one goes red or the owner says.
+
+LEARNED:
+- AN ANSWER TO THE OWNER IS THE LAST THING SAID IN A TURN. Said while tools are still running, it reaches them
+  cut short: "You have not told me the plan." Stop, answer whole, and let the work wake the session.
+- USE BLOOBY BEFORE TENDING ITS CHECKS. The brief asks for the first hours as a visitor, an artist and a friend;
+  this session went to the reds first, and had nothing first-hand to say to "Does it work?  Is it beautiful?"
+- A PHONE'S PAGE GIVEN A NEW SIZE IS WAITED FOR BY NAME (`waits.sized`), AND THE BROWSER MOVES IT AS THE SIZE COMES.
+- HOW A BUSY RUNNER IS PLAYED, the suite untouched (the scratchpad's probe/with_latesize.py, with_holdup.py,
+  with_skipframe.py; not kept): a size asked late on the driver's own loop (`page._loop.call_later` and the
+  page's `_impl_obj`; the same call made from inside a page's binding hangs the driver); a frame held by a
+  requestAnimationFrame asked for before any reader's, from an init script; a task held inside the call that
+  starts the glide.
+- A RED ROW'S WORDS LEAD WITH ITS NUMBERS. Sixty-two readings of a thing that never moved filled the 600
+  characters, and the one number that named the cause was never printed.
+
+FLIP: every row above is the Pad's and Flip's alike (one Post sheet, one music drawer). NO FILE OF BLOOBY'S OR
+SKRIBL'S CHANGED: three suites and one helper of the harness's. The full battery was not run; main's run after
+the merge is.

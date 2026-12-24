@@ -91,6 +91,25 @@ work through the list without check-in chatter, report at the end, and come back
 only for a real decision or a blocker. Keep a short status line when they ask
 "where are we", with what is merged, what is up, and what is next.
 
+**When the owner asks, the answer is the last thing said.** Dec 24: "What comes
+next in the plan?" was answered while tools were still running, where the app
+shows the owner only a shortened line; twenty minutes on, "You have not told me
+the plan". So an answer to the owner ends the turn, whole; the work goes on
+behind it and wakes the session, and the last line says what will.
+
+**What a day's work is weighed against** (the owner, Dec 24, on a morning that
+had gone to the checks): "I thought we were going to improve blooby --
+efficiency, speed, ui/ux, Security, edge cases, performance, error handling.
+Is that what we are doing?  Are we doing everything the best way?  Does it
+work?  Is it beautiful?" and, a few minutes before, "Is all this work
+worthwhile?  Are you making blooby better?" Cal's reading of it, until the
+owner says otherwise: those seven words are the list, and a note to the owner
+says where each stands; "does it work" and "is it beautiful" are answered
+first-hand, so Blooby is USED before its checks are tended (the pictures go to
+the owner, who has the eye); and the checks and the record are means: about an
+hour a day on the checks, said when it is spent, and a red that is a check's
+is mended once it is shown, in a line, not a morning.
+
 **When the owner's usage runs out mid-work, come back and finish.** The owner,
 Nov 20: "if you ever stop because a session stalls due to me using all
 processing for a session wake up when it comes back and finish". (That night
@@ -404,7 +423,7 @@ code they describe changes; a config check before a release) and not its maratho
 ## Start here (read order for a new session)
 
 0. **`docs/MISSION.md`**: what we're doing here, in the owner's own words:
-   the mission, the vibe, every principle, and 225 of their quotes with their
+   the mission, the vibe, every principle, and 227 of their quotes with their
    sources. Read it first, and be ready to say it back to the owner. Then the
    newest "Handoff" entry at the bottom of `DECISIONS.md`: where things stand.
 1. **`START-HERE.md`**: the session primer and the tree's current state. Its
@@ -670,6 +689,11 @@ blank page as full, imports that parsed but did not import.)
   three frames' travel, not a jump. (Main red after #1512, a row older than
   this rule: verify_socialapp's steps, "208.9 of 439.3px" in one read on a
   runner that held the page up for a twentieth of a second.)
+  AND WHERE A GLIDE SETS OUT IS A FRAME'S OWN TIME TOO: the frame a glide
+  begins in is often the one read latest, its task having just run. (Main red
+  after #1515 and #1517, rows older than the rule: verify_sheetstill's glides
+  and verify_socialposts' fade, which had 0.1 to spare.) The same clock is
+  still in verify_socialfollow's and verify_socialdrawback's recorders.
 - **A CHECK WAITS FOR THE THING, NEVER FOR A PAUSE OF ITS OWN CHOOSING**, when
   the thing is another program's to bring: a list filled as its answers come,
   a drawing an editor hands back. A pause is a guess, and a busy runner
@@ -677,6 +701,12 @@ blank page as full, imports that parsed but did not import.)
   merge: the Firefox smoke read the Library's list 0.9 s in; the iPhone
   engine's walk looked for a handed-back drawing 0.9 s after Done, and then
   waited half a minute for a button a draw-back does not show.)
+  AND A PAGE GIVEN A NEW SIZE IS WAITED FOR BY NAME (`waits.sized`): the call
+  comes back before the page has it, and in a phone's page the browser moves
+  the page as the size comes, so a scroll made before it is undone. (Main red
+  after #1515: verify_sheetswipe's door, "522px in a 17ms frame".) AND A GUESS
+  AT A RED IS MADE TO HAPPEN BEFORE ITS MEND: the suite untouched, one thing
+  done to the browser it drives.
 - **NEVER `git checkout` OR `git stash` A FILE THAT HOLDS UNCOMMITTED WORK.**
   Read an old version with `git show <rev>:<path> > /tmp/copy`; fix forward.
 

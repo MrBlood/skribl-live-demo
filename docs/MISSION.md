@@ -131,7 +131,7 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-225 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+227 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
 one added Dec 12 (the Studio), three Dec 13 (blooby.app only), three Dec 19
 (a drawing's words, the .bloob; tidying before a new session; a key for a
 certificate of authenticity), three Dec 20 (questions about direction:
@@ -142,8 +142,9 @@ house at blooby.app; section 1), and three more that evening (a full song
 with the drawing fitted to it, section 6; the canvas's edge, section 3;
 "maybe look harder?", section 5), two Dec 22 (an artist drawing live
 while people watch, section 6; the question of the three days, section 7,
-22), and three Dec 23 (the flourish as a real stroke, one of them said Dec
-11; section 3).
+22), three Dec 23 (the flourish as a real stroke, one of them said Dec
+11; section 3), and two Dec 24 (an answer that did not reach them, section
+5; the question of that morning, section 7, 23).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold. The other files are edited above their lines, so
 a `FUTURE.md:2398` or a `WORKING-AGREEMENTS.md:93` is read at the commit of
@@ -151,7 +152,7 @@ the day it was gathered (`git show 34ebff6b:FUTURE.md | sed -n 2398p`): Dec 1
 `34ebff6b`; Dec 12 `a20b6eb5`; Dec 13 `ed379353`; the Dec 19 quotes' FUTURE.md
 lines, settled Dec 20, `f7a6aa01`. Checked Dec 21: all ninety-seven such
 citations read right there. Dec 21's own name a section (`FUTURE.md` 6bc) or
-a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.md line; Dec 23's name a section (`FUTURE.md` 6aw).
+a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.md line; Dec 23's name a section (`FUTURE.md` 6aw); Dec 24's name DECISIONS.md lines.
 
 ### How to read this
 
@@ -512,6 +513,7 @@ a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.m
 - Of tidying before a new session: "Clean as thoroughly as possible. I think this repo is probably messy Make a cleaning up procedure.  The best way (the place you find the most mess) to tidy up before a next sessions.  Anticipate what might get lost and articulate it.  Be subtle nuanced and grounded in our philosophy.  Maintain the deluxe simplicity of power and intuition as kind comfort.  Integrated understanding and contentment.  The knowing that comes with art.  Fun intricacy and exacting truth in delivery.  Beautiful and simple (powerful)." — Dec 19, evening — `DECISIONS.md:68977` (what came of it: `docs/TIDY.md`)
 - Of the parked to-do items: "I'm not sure any of those things on the todo list need to be dealt with immediately, if at all." — Nov 26, as the session closed — `docs/NEXT-SESSION.md:41` as it stood Nov 27 (`git show f57b98c0:docs/NEXT-SESSION.md`; the file only points to the handoff since Dec 19)
 - Helpers only on request: "use a workflow" — (undated) — `docs/SESSION-CONTEXT.md:454`
+- Twenty minutes after asking "What comes next in the plan?", which Cal had answered while its tools were still running, where the app shows only a shortened line: "You have not told me the plan" — Dec 24, about 6:50 AM — `DECISIONS.md:75942`
 
 #### Money
 
@@ -544,6 +546,7 @@ a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.m
 - When trusted to decide, decide well and follow through.
 - Say thank you for what works, and say plainly what does not.
 - Keep going without chatter, come back and finish if a session stalls, and hand off so a fresh session starts grounded.
+- When the owner asks, the answer comes whole and last, never in the middle of the work.
 - Never spend money without asking first.
 - Checks and audits earn their keep but must be quick and have a stopping point; seal only for a reason.
 
@@ -627,3 +630,5 @@ In order, as far as the record allows; each with what came of it.
     - What came of it: the order by what matters, in four steps (ready for friends, then invite them; Pad first; artists first; talking in drawings), and "Let's get started, or should we get ready then start a new session?": the order written into FUTURE.md 6ay, and a fresh session to begin it.
 22. "If I had the use of the fastest model at the maximum effort for 2 or 3 days.  The best doing the best the best, what prompt would you give me to improve the app, this app.  I'm uploading the current repo to examine and make an assessment.  Think about tightening up and being efficient and fast and crisp and luxury and intuitive and powerful and kind.  The kindest styliest art first social network.  Art takes many forms.. all are here." — Dec 22, about 6:50 PM, as put to the owner's auditor, then to Cal ("First I want you to answer it") — `DECISIONS.md:73031`
     - What came of it: two answers. Cal's, from an evening in the app: *nothing new; make what Blooby already does feel finished* (six jobs, each on a measure). The auditor's: a story to make true (somebody types a line of a poem, is interrupted, comes back, draws a hill; a friend draws a moon; the first artist sees what the friend saw), and four real finds, one of them a loss Cal had left. Then the owner's "can you integrate their ideas with ours?  consideration as an exercise.  is it kind advice?" (Cal: *yes, and kinder than I was about the lost words*), and "you can use your prompt": the two as one brief for a fresh session, `docs/THREE-DAYS.md`. The lost words were mended the same night.
+23. "I thought we were going to improve blooby -- efficiency, speed, ui/ux, Security, edge cases, performance, error handling.  Is that what we are doing?  Are we doing everything the best way?  Does it work?  Is it beautiful?" — Dec 24, about 7:05 AM, a few minutes after "Is all this work worthwhile?  Are you making blooby better?" (`DECISIONS.md:75944`), on a morning that had gone to three false alarms of the checks — `DECISIONS.md:75946`
+    - What came of it: Cal's honest answer, against the owner's own seven words: *partly, and this morning, no* (edge cases, real work; speed measured and not improved; the look at every screen not begun; security not touched, and not in the brief at all); *the best way? No: too much of the time goes to the checks and the record*; and of the last two, *not to be said without looking*. Then the order turned round: Blooby used first-hand before its checks are tended, and the fixes in the owner's order (what breaks, security, speed, the looks), the checks kept to about an hour a day (WORKING-AGREEMENTS, *What a day's work is weighed against*).
