@@ -1899,6 +1899,16 @@ with sync_playwright() as p:
                     check("...and posted, nothing of it is kept anywhere: back on the page it was typed on, Make is empty and its"
                           " entry holds nothing",
                           pg.evaluate(WORDS14) == "" and left is None, f"Make {pg.evaluate(WORDS14)!r}; the entry {left}")
+                else:
+                    # A FORTNIGHT, as everything kept is: an entry's words older than that are not given.
+                    pg.evaluate("""() => { const s = JSON.parse(JSON.stringify(history.state));
+                        Object.values(s.bloobyKept).forEach(v => { v.at = Date.now() - 15 * 864e5; }); history.replaceState(s, ''); }""")
+                    pg.reload()
+                    pg.wait_for_timeout(900)
+                    make(pg)
+                    pg.wait_for_timeout(300)
+                    check("...and what an entry holds is kept a fortnight, as everything kept is: older, it is not given",
+                          pg.evaluate(WORDS14) == "", f"Make {pg.evaluate(WORDS14)!r}")
                 close_ctx(ctx, pg)
 
             # A PROFILE'S TAB CHANGED (the page writes its own entry there): what is held goes with the page.
