@@ -8342,3 +8342,125 @@ which adds a passkey by another door.
 `verify_socialauth.py` 22 walks each door, each row shown red; a suite's step
 that posts one of these forms with a bare client shows the passkey first
 (`harness/proving.py`).
+
+## 155. Blooby's own no-signal page (Dec 24)
+
+Walked on Dec 24 (the page "Blooby, walked", D; the owner's yes): with no
+signal, a tap on a page of Blooby's (Home, the Gallery, a post) landed on the
+phone's own grey error page, and the Home Screen app opened with no signal was
+the same. The Pad, Flip and the Library already open with none (Skribl's own
+worker, behind those three pages).
+
+- **What it is** (`social/nosignal.py`): a service worker behind the site's
+  pages (its script at `/no-signal.js`, standing behind `/`) that does one
+  thing. A page asked for with GET is always asked of the network, with no
+  timeout and nothing kept; only when the network cannot be reached at all is
+  the answer the one page the worker carries. A file, the API, a form's post
+  and a drawing are not touched. The Pad's, Flip's and the Library's pages
+  keep Skribl's own worker, which is nearer.
+- **The page** (`nosignal.html`): the kind cards' look, whole in itself
+  (its styles and Blooby asleep are inside the worker's script, nothing is
+  fetched, no script runs): "No signal", "What you made is safe. Try again
+  when you’re back.", and Try again, a link to the same address. Light or
+  dark as the phone is.
+- **Only in the Home Screen app**, as Skribl's worker is (`lib/offline.js`
+  says why): a tab has the browser's own page and its own way to try again.
+  Asked for by the page of somebody signed in (`base.html`'s meta,
+  `social.js`).
+- **Only where the site is at the top of its address** (blooby.app): in a
+  folder of its own, that folder's worker is the nudges', one to a scope.
+- **Off with one setting:** `BLOOBY_NO_SIGNAL=0`. No page asks for it, and
+  the script served takes the worker away from every device that has it, at
+  that device's next page with a signal.
+- **Open while the site is locked** (`lock.py` OPEN): the script holds one
+  page of words and a picture of Blooby, nothing of anybody's.
+- **Rehearsed** (`harness/tools/rehearse.py`, open and locked): the version
+  before running, this one in its place, the version before put back (the
+  worker stays on the device, its script nobody's there, and every page still
+  opens through it), this one again.
+- **Not tested here:** an iPhone. On the owner's list
+  (docs/DEVICE-CHECKLIST.md).
+
+- **The page's own request, handed on as it is, and nothing cleverer.** A
+  worker left idle is put to sleep, and a tap then waits for it to wake:
+  about 15 ms on a phone's page with the processor slowed four times
+  (Chromium; 0 to 4 awake), not measured on an iPhone. Browsers have a way
+  round that wait (navigation preload), and it is not used: in a Home Screen
+  app on an iPhone it has answered with an empty page, a blank white screen
+  (WebKit's bug 236483; whether it was mended could not be read from here).
+  The phone's own stopwatch (Running Blooby) says what a tap costs on a real
+  phone; if it is too much, the switch above.
+- **A page of its own, never one inside a frame** (an editor over Make):
+  what happened to that is the site's own page's to say (section 156).
+
+`verify_socialapp2.py` (verify_socialapp.py's section 21) holds it, each row
+shown red; `verify_lock.py` 3 its open script.
+
+## 156. An editor that does not come is put away (Dec 24)
+
+Walked on Dec 24, Make with no signal: a tap on Draw left "Opening the Pad…"
+over the whole screen with nothing to press. In the Home Screen app, which
+has no Back, the one way out was to close the app. The overlay had no way out
+of its own: the editor's × is the way, and it was the editor that had not
+come. So for every editor the site opens over a page (Make's Pad, Flip and
+letter, a comment's Pad and Flip, the face's Pad), in `social.js` `padOver`:
+
+- **The frame has loaded and no editor is in it** (the browser's own error
+  page, a page saying there is no signal, a page of the site's saying it is
+  busy): the overlay is put away as a tap beside it would, and the person is
+  told why in the site's one sentence for a thing that did not reach it
+  ("That didn’t reach us. Check your connection and try again.",
+  `site_words.network`, the pull's too). WHERE IT CAN BE SEEN: Make and the
+  reply box say it in their own line (`onLost`; each is a sheet on a phone,
+  and stands over the toast); a letter's and the face's overlays, opened
+  from a page, say it with the toast; and so does Make where its sheet went
+  with the editor (How it works' "How the Pad works", a draft's tile: the
+  two open together, and with nothing brought the sheet goes too). The
+  person is back where they were, what they typed as it was. The frame is
+  emptied, so the next tap asks for the editor afresh.
+- **A drawing opened to be changed is still there:** only the frame is
+  emptied. What the host and the editor each keep of a drawing is not
+  touched, so it stays on the post or the reply and is on the canvas the
+  next time the editor comes.
+- **The wait goes on:** nothing has come after six seconds (a signal too
+  weak to load or to fail; a browser that says nothing of a frame that
+  failed), or an editor's page has come and has not said ready after twelve
+  (its page arrived and one of its files did not; a slow phone's Pad is
+  still opening at six). Back, under "Opening the Pad…", above the frame. It
+  puts the overlay away and says nothing: the person chose. Every fresh open
+  is watched, the first on a page and each one after, and by either door:
+  Make's Draw (`moved`), and a draw-back or a draft opened on its canvas
+  (`underlay`, `openDraft`, watched as the overlay comes up).
+- An editor's page says it is one as it is read (`window.SKRIBL_COMPOSE`,
+  both editors); a page still on its way is waited for.
+- **Not tested here:** an iPhone, where what a frame that failed says to its
+  page is WebKit's to decide; Back after six seconds does not depend on it.
+
+`verify_socialapp2.py` (verify_socialapp.py's section 22) holds it, each row
+shown red.
+
+## 157. What did not go is said where the person is looking (Dec 24)
+
+Walked on Dec 24: a heart tapped halfway down Home with no signal sprang back
+and nothing was said. The words were there, in the page's own line (`.say`,
+`role="status"`), which sits at the feet of the feed: 5,000px below the heart
+on the practice site. The same line takes a like's, a post's, a follow's and
+a tab's words on every page that has one.
+
+- **`window.SocialSay(line, text, near)`** (`social.js`): with the page's
+  line in view, the line says the words, as it always did. Out of view, the
+  site's toast says them and the line stays empty, so they are said once, to
+  the eye and to a screen reader alike. In view is asked of the paint (what
+  is painted at the line's first and last rows is the line itself), so a
+  line whose box is on the screen and under the phone's bar is not in view. `near` is a
+  selector for what was pressed (every heart), which the toast keeps clear
+  of as it does of the menus.
+- **Who says through it:** `likes.js` (a like that did not go), `posts.js`
+  (whatever it says to the page's line), `follows.js` (Home's pill that
+  could not bring the other posts), `tabs.js` (a tab that could not).
+- **No new words:** each says what it said before ("That didn’t reach us.
+  Check your connection and try again.", "This page went stale. Reload it,
+  then try again."), where it can be seen.
+
+`verify_socialapp2.py` (verify_socialapp.py's section 23) holds it, each row
+shown red.

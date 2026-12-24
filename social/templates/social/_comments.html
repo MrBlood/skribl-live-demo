@@ -442,14 +442,14 @@
     (lib/composehost.js, as Home's composer). No gallery tick: a drawing
     answer is the conversation's, unlisted. #}
 {% if cm.can %}
-<div class="facepad" id="commentPad" hidden data-compose="{{ cm.pad }}">
+<div class="facepad" id="commentPad" hidden data-lost="{{ site_words.network }}" data-back="Back" data-compose="{{ cm.pad }}">
   <div class="facepad-scrim"></div>
   <div class="facepad-sheet" role="dialog" aria-modal="true" aria-label="Draw your reply">
     <p class="facepad-wait">Opening the Pad…</p>
     <iframe class="facepad-frame" title="The Pad: draw your reply"></iframe>
   </div>
 </div>
-<div class="facepad" id="commentFlip" hidden data-compose="{{ cm.flip }}">
+<div class="facepad" id="commentFlip" hidden data-lost="{{ site_words.network }}" data-back="Back" data-compose="{{ cm.flip }}">
   <div class="facepad-scrim"></div>
   <div class="facepad-sheet" role="dialog" aria-modal="true" aria-label="Make a flip for your reply">
     <p class="facepad-wait">Opening Flip…</p>

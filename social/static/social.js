@@ -274,6 +274,34 @@
       fall: fall
     };
 
+    /* WHAT DID NOT GO IS SAID WHERE THE PERSON IS LOOKING (walked Dec 24, a
+       heart tapped halfway down Home with no signal: it sprang back and
+       nothing was said, the words written to the page's own line, which is
+       at the feet of the feed, 5,000px below). window.SocialSay(line, text,
+       near): a feature's words for the page's line (.say, role=status).
+       WITH THE LINE IN VIEW, the line says them, as it always did. OUT OF
+       VIEW, the toast says them and the line stays empty, so they are said
+       once, to the eye and to a screen reader alike. IN VIEW IS ASKED OF THE
+       PAINT, not of where the line's box is: what is painted at its first
+       and last rows is the line itself (a bar, a sheet or the screen's edge
+       over either, and it is not).
+       `near`: a selector for what was pressed (every heart), which the
+       toast keeps clear of, as it does of the menus. No words: the line is
+       emptied. */
+    window.SocialSay = function (line, text, near) {
+      if (!line) return;
+      if (!text) { line.textContent = ''; line.hidden = true; return; }
+      line.textContent = text;
+      line.hidden = false;
+      var r = line.getBoundingClientRect(), x = r.left + r.width / 2;
+      var painted = function (y) { var at = doc.elementFromPoint(x, y); return !!at && (at === line || line.contains(at)); };
+      var seen = r.height > 4 && painted(r.top + 2) && painted(r.bottom - 2);
+      if (seen || !toast) return;
+      line.textContent = '';
+      line.hidden = true;
+      rise(text, null, 0, { plain: true, clear: near || null });
+    };
+
     /* A TOAST THAT ARRIVES WITH THE PAGE ([data-toast-now]: Home's
        "Welcome to Blooby." at the end of the first steps, first.py):
        said once, and the address loses the note that asked for it, so a
@@ -962,7 +990,7 @@
    * focus back to where the person was. The editor brings its own ×; a tap
    * beside a desk's card puts it away, the drawing kept in it.
    *
-   *   var over = SocialPadOverlay(wrap, { editor, openers, onDone, onReady, onAway });
+   *   var over = SocialPadOverlay(wrap, { editor, openers, onDone, onReady, onAway, onLost });
    *                            // editor: 'flip' for Flip's; the Pad when not said
    *   over.open(back)          // back: what takes focus when it goes
    *   over.guide(file, back)   // a face's photo to trace (composehost guide)
@@ -1062,7 +1090,10 @@
     function moved(go) {
       var was = pad.fresh();
       go();
-      if (pad.fresh() !== was) { heard = false; wrap.classList.remove('is-ready'); paceFrom(); }
+      /* ...and it is watched for from here (THE EDITOR THAT DID NOT COME,
+         below): the overlay came up inside go(), while the editor before
+         this one still counted as heard, so its own watch did not start. */
+      if (pad.fresh() !== was) { heard = false; wrap.classList.remove('is-ready'); paceFrom(); if (open) watch(); }
     }
     /* WHOSE IT IS goes with what it is for: the person's public id, or nobody's
        ('~out'), as Make keeps what it holds (compose.js KEPT). */
@@ -1116,6 +1147,106 @@
       letGo();
     }
 
+    /* THE EDITOR THAT DID NOT COME (walked Dec 24, Make with no signal: a tap
+       on Draw left "Opening the Pad…" over the whole screen with nothing to
+       press, and in the Home Screen app, which has no Back, the one way out
+       was to close the app). The overlay had no way out of its own: the
+       editor's × is the way, and it was the editor that had not come.
+
+       WHAT IS IN THE FRAME CAN BE ASKED, the frame being this site's own
+       address. inside() says: 'none', nothing has come yet (the frame still
+       holds the blank it started with); 'coming', an editor's page (it says
+       so as it is read, window.SKRIBL_COMPOSE), or a page still on its way;
+       'other', a page that has come whole and is no editor (a page saying
+       there is no signal, or that the site is busy); 'lost', the browser's
+       own error page, which a script may not read at all.
+
+       1. THE FRAME HAS LOADED AND NO EDITOR IS IN IT ('other', 'lost'):
+          nothing is going to say ready. The overlay is put away as a tap
+          beside it would, the host says why in its own line (`onLost`: Make
+          and the comment box are sheets, and stand over the toast) or else
+          the toast does, in the site's one sentence for it (the overlay's
+          data-lost: site_words.network), and the frame is
+          emptied, so the next tap asks for the editor afresh (composehost
+          loads again whenever the frame is not at the address it set). ONLY
+          THE FRAME: what the host and the editor each keep of a drawing (the
+          module's own copy, the editor's note of what is being drawn) is not
+          touched, so a drawing opened to be changed is on the canvas the
+          next time the editor comes.
+       2. THE WAIT GOES ON: nothing has come after LATE_MS (a signal too weak
+          to load or to fail; a browser that says nothing of a frame that
+          failed), or an editor's page has come and has not said ready after
+          SLOW_MS (its page arrived and one of its files did not, so it will
+          never say so; twice the longest open measured on a slow phone).
+          The veil offers Back, above the frame, which puts it away the same
+          and says nothing: the person chose. It goes again if the editor
+          says ready after all.
+       Looked at again every two seconds while it is up and unheard. */
+    var LATE_MS = 6000, SLOW_MS = 12000, AGAIN_MS = 2000, late = 0, back = null, since = 0;
+    /* An editor at another site's address could not be asked anything (a
+       script may read its own site's pages alone), and every page in the
+       frame would read as lost: there, only the long wait's Back. */
+    var ours = false;
+    try { ours = new URL(wrap.getAttribute('data-compose') || '', window.location.href).origin === window.location.origin; }
+    catch (e) { /* no address to read: not ours to ask */ }
+    function inside() {
+      var w;
+      try {
+        w = frame.contentWindow;
+        if (!w || !w.location || w.location.href === 'about:blank') return 'none';
+        if (w.SKRIBL_COMPOSE || w.document.readyState !== 'complete') return 'coming';
+        return 'other';
+      } catch (e) { return ours ? 'lost' : 'coming'; }
+    }
+    function unwatch() {
+      clearTimeout(late);
+      late = 0;
+      wrap.classList.remove('is-late');
+    }
+    function away(say) {
+      var words = wrap.getAttribute('data-lost');
+      unwatch();
+      if (!open) return;
+      pad.close();
+      try { frame.setAttribute('src', 'about:blank'); } catch (e) { /* nothing to empty */ }
+      if (o.onAway) o.onAway();
+      if (!say || !words) return;
+      /* SAID WHERE IT CAN BE SEEN: a host that is itself a sheet (Make, a
+         phone's comment box) stands over the toast, so it says the words in
+         its own line (`onLost`); anywhere else, the toast. */
+      if (o.onLost) o.onLost(words);
+      else if (window.SocialToast) window.SocialToast.rise(words, { plain: true });
+    }
+    function look(loaded) {
+      var is;
+      if (!open || heard) { unwatch(); return; }
+      is = inside();
+      if (is === 'lost' || is === 'other') { away(true); return; }
+      /* Only the long wait shows Back: a look made because the frame loaded
+         (the blank it is cleared to loads too) changes nothing here. */
+      if (!loaded) {
+        wrap.classList.toggle('is-late', is === 'none' || Date.now() - since >= SLOW_MS);
+        late = setTimeout(look, AGAIN_MS);
+      }
+    }
+    function watch() {
+      unwatch();
+      if (heard) return;
+      since = Date.now();
+      late = setTimeout(look, LATE_MS);
+    }
+    frame.addEventListener('load', function () { look(true); });
+    (function () {
+      var sheet = wrap.querySelector('.facepad-sheet'), word = wrap.getAttribute('data-back');
+      if (!sheet || !word) return;
+      back = doc.createElement('button');
+      back.type = 'button';
+      back.className = 'btn facepad-back';
+      back.textContent = word;
+      back.addEventListener('click', function () { away(false); });
+      sheet.appendChild(back);
+    })();
+
     var pad = window.SkriblComposeHost.create({
       editor: o.editor,
       frame: frame,
@@ -1132,10 +1263,12 @@
         wrap.classList.add('is-open');
         mark(true);
         try { frame.focus({ preventScroll: true }); } catch (e) { /* not focusable yet */ }
+        watch();
       },
       onClose: function () {
         if (!open) return;
         open = false;
+        unwatch();
         wrap.classList.add('is-closing');
         wrap.classList.remove('is-open');
         mark(false);
@@ -1146,6 +1279,7 @@
       },
       onReady: function () {
         heard = true;
+        unwatch();
         wrap.classList.add('is-ready');
         paceCount();
         if (wantHelp) askHelp();
@@ -1851,4 +1985,36 @@ if (window.SkriblTooltip) window.SkriblTooltip.init();
   }
   if (doc.readyState === 'complete') soon();
   else window.addEventListener('load', function () { setTimeout(soon, 0); });
+})();
+
+/* ---- BLOOBY'S OWN NO-SIGNAL PAGE (the owner's yes, Dec 24, to D on "Blooby,
+ * walked"; social/nosignal.py): with no signal, a tap on a page of Blooby's
+ * landed on the phone's own grey error page. A worker behind the site's pages
+ * answers a page that cannot be fetched with Blooby's own ("No signal. What
+ * you made is safe."), and does nothing else. Asked for here, once the page
+ * is up, by the page of somebody signed in (base.html's meta says where it
+ * is and what it stands behind).
+ *
+ * ONLY IN THE HOME SCREEN APP, as Skribl's own is (lib/offline.js, which says
+ * why): a browser's tab has the browser's own page for no signal and its own
+ * way to try again, and a worker answers a page before anything else that
+ * watches the page's requests can. In the app there is no browser around the
+ * page, and the phone's error was the whole screen.
+ *
+ * NOTHING ELSE ON A PAGE MAY LEAN ON IT: the Pad's, Flip's and the Library's
+ * pages have Skribl's own, nearer; a browser that will not take one is as it
+ * was. */
+(function () {
+  'use strict';
+  var at = document.querySelector('meta[name="social-no-signal"]');
+  if (!at || !('serviceWorker' in navigator)) return;
+  var app = navigator.standalone === true;
+  try { app = app || window.matchMedia('(display-mode: standalone)').matches; } catch (e) { /* no such question: a tab */ }
+  if (!app) return;
+  function ask() {
+    try { navigator.serviceWorker.register(at.getAttribute('content'), { scope: at.getAttribute('data-scope') || '/' }).catch(function () {}); }
+    catch (e) { /* a browser that refuses: as it was */ }
+  }
+  if (document.readyState === 'complete') ask();
+  else window.addEventListener('load', ask);
 })();

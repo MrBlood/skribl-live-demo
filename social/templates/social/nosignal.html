@@ -1,0 +1,44 @@
+{#  BLOOBY'S OWN NO-SIGNAL PAGE (social/nosignal.py; the owner's yes, Dec 24).
+    The page the site's worker answers with when a page is asked for and the
+    network cannot be reached. WHOLE IN ITSELF: nothing here is fetched (its
+    styles are here, Blooby asleep is a data: picture), and it runs no script,
+    so Try again is a link to this same address. The kind cards' own look
+    (_kind.html, social.css .si-card): his picture, what happened, what to do
+    next; the page's ground and its glow, the action's fill. Light or dark as
+    the phone is. #}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="{{ ground.light }}" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="{{ ground.dark }}" media="(prefers-color-scheme: dark)">
+<title>No signal — {{ brand.app_name }}</title>
+<style>
+:root { color-scheme: light; --page: {{ ground.light }}; --ink: #14171d; --ink-2: #4b5563; --fill: #6d4cf0; --on-fill: #ffffff; --focus: #4c31c4; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page: {{ ground.dark }}; --ink: #eef1f6; --ink-2: #b7bfcc; --focus: #c1b2ff; } }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+  padding: 24px max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  background: radial-gradient(115% 62% at 50% -6%, rgba(124,92,255,0.10) 0%, transparent 55%) no-repeat top / 100% 100vh, var(--page);
+  color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 400px; text-align: center; }
+img { display: block; width: 64px; height: 64px; margin: 0 0 14px; border-radius: 16px; }
+h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.015em; text-wrap: balance; }
+p { margin: 0 0 20px; color: var(--ink-2); font-size: 16px; line-height: 1.5; text-wrap: balance; }
+a { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 24px; border-radius: 999px;
+  background: var(--fill); color: var(--on-fill); font-weight: 600; font-size: 16px; line-height: 1.2; text-decoration: none; }
+a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <img src="{{ asleep }}" alt="" width="64" height="64">
+  <h1>No signal</h1>
+  <p>What you made is safe. Try again when you’re back.</p>
+  <a href="">Try again</a>
+</main>
+</body>
+</html>

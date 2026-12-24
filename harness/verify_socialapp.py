@@ -148,6 +148,36 @@ Chromium's virtual authenticator for the site's people.
      ☰ has no Skribl row, and the page holds neither the row nor its card.
   10. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
+  21. WITH NO SIGNAL, A PAGE OF BLOOBY'S IS BLOOBY'S OWN (the owner's yes, Dec
+     24; social/nosignal.py): opened from the Home Screen and signed in, a page
+     asks for the worker behind the top (/no-signal.js), a tab for none; with
+     no signal a page asked for is "No signal. What you made is safe. Try
+     again when you’re back.", Blooby asleep, Try again, whole in itself, in
+     the site's ground and ink, light and dark; a page alone (a file and the
+     API fail as they would); with the signal back Try again is the page;
+     with a signal nothing changes; the Pad keeps Skribl's own, nearer;
+     signed out nobody asks; in a folder there is none; BLOOBY_NO_SIGNAL=0
+     takes it away from a browser that has it.
+
+  22. AN EDITOR THAT DOES NOT COME IS PUT AWAY (walked Dec 24, Make with no
+     signal: "Opening the Pad…" over the whole screen and nothing to press;
+     social.js padOver): every overlay carries the words; with a signal the
+     Pad comes as it did; with none the overlay is put away by itself, the
+     toast says the site's one sentence, Make is there with its words, and
+     the next tap asks afresh; a drawing Make holds is still handed over;
+     after six seconds of nothing, Back under the veil's words, which puts
+     it away and says nothing.
+
+  23. WHAT DID NOT GO IS SAID WHERE THE PERSON IS LOOKING (walked Dec 24: a
+     heart tapped halfway down Home with no signal sprang back and nothing
+     was said; social.js SocialSay): with the page's own line far below the
+     screen the toast says it, painted and clear of the heart, the line
+     empty; the same on a page gone stale; with the line in view the line
+     says it and no toast rises.
+
+  TWO FILES: this one runs every section but 21 to 23, verify_socialapp2.py
+  those, 10 in both (LATER, below).
+
 SOCIALAPP_PART=<n>[,<m>] runs those sections only (calibration); a section
 makes the people it needs. Every row was shown red by breaking one part and
 green as built: DECISIONS.md, "Blooby on the Home Screen" (and for 19, "The
@@ -179,13 +209,30 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "harness"))
 sys.path.insert(0, str(ROOT))
 PART = os.environ.get("SOCIALAPP_PART", "")
+# TWO FILES (Dec 24): this one runs every section but the ones LATER names,
+# and verify_socialapp2.py runs it again with SOCIALAPP_HALF=2 for those, 10
+# (no page errors) in both. Whole, the suite took 350 s on CI before sections
+# 21 to 23 came (two starts of its server, and waits of six seconds that are
+# the thing read), which would have put it past four fifths of its ten
+# minutes. Every section makes the people it needs, so none leans on another.
+# SOCIALAPP_PART runs the sections it names, from either file. THE HALF RUNS
+# ITS OWN SECTIONS, a row at the end, holds each file to its half.
+LATER = frozenset({21, 22, 23})
+HALF = os.environ.get("SOCIALAPP_HALF", "1")
+if HALF not in ("1", "2"):
+    sys.exit('SOCIALAPP_HALF names no half: "1" or "2"')
+RAN = []      # the sections this run ran, for THE HALF RUNS ITS OWN SECTIONS
 results = []
 check = make_check(results, with_detail=True)
 
 
 def part(n, label):
-    if PART and str(n) not in PART.split(","):
+    if PART:
+        if str(n) not in PART.split(","):
+            return False
+    elif n != 10 and (n in LATER) != (HALF == "2"):
         return False
+    RAN.append(n)
     print(f"\nSOCIALAPP {n} — {label}")
     return True
 
@@ -3202,6 +3249,777 @@ with sync_playwright() as pw:
         except Exception as exc:  # noqa: BLE001
             stopped(20, exc)
 
+    if part(21, "with no signal, a page of Blooby's is Blooby's own: \"No signal. What you made is safe.\" (Dec 24)"):
+        try:
+            # THE OWNER'S YES, Dec 24, to D on the page "Blooby, walked": with no signal a tap on a page of Blooby's
+            # landed on the phone's own grey error page. social/nosignal.py: a worker behind the site's pages that
+            # answers a page it cannot fetch with Blooby's own, and does nothing else.
+            NS_REG = """async () => { const r = await navigator.serviceWorker.getRegistration('/');
+              return r && r.active ? { scope: new URL(r.scope).pathname, script: new URL(r.active.scriptURL).pathname, state: r.active.state } : null; }"""
+            NS_PAGE = """() => { const q = s => document.querySelector(s), a = q('main a'), img = q('main img'), r = a ? a.getBoundingClientRect() : null;
+              const at = img ? (() => { const b = img.getBoundingClientRect(); return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) === img; })() : false;
+              const cs = e => e ? getComputedStyle(e) : null;
+              return { title: document.title, h1: q('h1') ? q('h1').textContent.trim() : null, words: q('main p') ? q('main p').textContent.trim() : null,
+                       again: a ? [a.textContent.trim(), a.getAttribute('href'), Math.round(r.height), Math.round(r.width)] : null,
+                       blooby: img ? [img.naturalWidth > 0, Math.round(img.getBoundingClientRect().width), at] : null,
+                       scripts: document.scripts.length, links: document.querySelectorAll('link[rel=stylesheet]').length,
+                       over: document.documentElement.scrollWidth - innerWidth,
+                       ground: cs(document.documentElement).getPropertyValue('--page').trim(), ink: cs(q('h1')) && cs(q('h1')).color,
+                       ink2: cs(q('main p')) && cs(q('main p')).color, fill: cs(a) && cs(a).backgroundColor, on: cs(a) && cs(a).color,
+                       size: [cs(q('h1')).fontSize, cs(q('main p')).fontSize, cs(a).fontSize] }; }"""
+
+            def until21(page, js, want, secs=20):
+                """js's answer (awaited), asked again until `want` says yes; the last answer when the time is up. (A
+                wait_for_function predicate that is async is not awaited: the promise itself is its yes.)"""
+                t0, got = time.time(), None
+                while time.time() - t0 < secs:
+                    got = page.evaluate(js)
+                    if want(got):
+                        return got
+                    page.wait_for_timeout(150)
+                return got
+
+            def lum21(c):
+                v = [int(x) for x in re.findall(r"\d+", c)[:3]] if "rgb" in c else [int(c.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)]
+                f = [(x / 255) / 12.92 if x / 255 <= 0.03928 else ((x / 255 + 0.055) / 1.055) ** 2.4 for x in v]
+                return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]
+
+            def ratio21(ink, ground):
+                hi, lo = sorted((lum21(ink), lum21(ground)), reverse=True)
+                return round((hi + 0.05) / (lo + 0.05), 2)
+
+            noa = member(b, "noa", "Noa Reyes")
+            # A TAB ASKS FOR NONE (the browser has its own page for no signal, and its own way to try again).
+            ctx, pg = browser_as(b, noa, "phone", "light", ua=IPHONE_UA)
+            go(pg, "/", wait=1200)
+            tab21 = {"meta": pg.evaluate("() => !!document.querySelector('meta[name=\"social-no-signal\"]')"),
+                     "worker": pg.evaluate("async () => !!(await navigator.serviceWorker.getRegistration('/'))")}
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, noa, "phone", "light", ua=IPHONE_UA, init=(STANDALONE, SPLASHED))
+            go(pg, "/")
+            meta = pg.evaluate("() => { const m = document.querySelector('meta[name=\"social-no-signal\"]'); return m ? [m.getAttribute('content'), m.getAttribute('data-scope')] : null; }")
+            reg = until21(pg, NS_REG, lambda r: bool(r) and r["state"] == "activated")
+            st, hd, body = get("/no-signal.js")
+            script = body.decode("utf-8", "replace")
+            # ...and a browser that has it is told "the same" with no body (asked at every page opened through it).
+            try:
+                with urllib.request.urlopen(urllib.request.Request(BASE + "/no-signal.js", headers={
+                        "If-None-Match": hd.get("ETag") or '"none"', "X-Forwarded-For": address()}), timeout=30) as r304:
+                    same21 = [r304.status, len(r304.read())]
+            except urllib.error.HTTPError as e304:
+                same21 = [e304.code, len(e304.read())]
+            check("signed in and opened from the Home Screen, a page of the site's asks for the worker that stands behind the"
+                  " top (/no-signal.js, scope /), and it is up; a tab's page says where it is and asks for none; its script"
+                  " is anybody's, checked again at every page (no-cache; \"the same\" with no body to a browser that has it), and"
+                  " carries the one page whole, under 16 KB",
+                  tab21 == {"meta": True, "worker": False}
+                  and meta == ["/no-signal.js", "/"] and reg == {"scope": "/", "script": "/no-signal.js", "state": "activated"}
+                  and st == 200 and "javascript" in (hd.get("Content-Type") or "") and hd.get("Cache-Control") == "no-cache"
+                  and "var ON = true;" in script and "What you made is safe." in script and "data:image/webp;base64," in script
+                  and len(body) < 16000 and bool(hd.get("ETag")) and same21 == [304, 0],
+                  json.dumps({"a tab": tab21, "meta": meta, "worker": reg, "script": [st, hd.get("Content-Type"), hd.get("Cache-Control"), len(body)],
+                              "asked again with its tag": same21}))
+
+            # NO SIGNAL: another page of the site's is asked for.
+            go(pg, "/explore")
+            behind = pg.evaluate("() => navigator.serviceWorker.controller ? new URL(navigator.serviceWorker.controller.scriptURL).pathname : null")
+            asked = []
+            ctx.set_offline(True)
+            not_pages = pg.evaluate("""async () => { const out = {};
+              for (const u of ['/healthz', '/api/skribls?limit=1', '/social/static/social.js'])
+                out[u] = await fetch(u).then(r => 'answered ' + r.status, () => 'failed');
+              return out; }""")
+            # A PAGE OF ITS OWN, NEVER ONE INSIDE A FRAME (an editor over Make: what happened to that is the site's
+            # own page's to say, section 22). Read from a page of the site's with the worker behind it, the signal gone: a frame
+            # in it asks for another page of the site's.
+            framed = pg.evaluate("""() => new Promise(done => { const f = document.createElement('iframe');
+              let said = false; const say = how => { if (said) return; said = true;
+                let read; try { read = f.contentDocument ? (f.contentDocument.title || 'a page with no title') : 'not ours to read'; } catch (e) { read = 'not ours to read'; }
+                done([how, read]); };
+              f.addEventListener('load', () => say('loaded')); setTimeout(() => say('nothing said in 3 s'), 3000);
+              f.src = '/explore?in-a-frame'; document.body.appendChild(f); })""")
+            pg.on("request", lambda r: asked.append(r.url.replace(BASE, "")))
+            r_off = pg.goto(BASE + "/@noa")
+            off = pg.evaluate(NS_PAGE)
+            off_asked = [u for u in asked if not u.startswith("data:")]
+            pg.emulate_media(color_scheme="dark")
+            dark = pg.evaluate(NS_PAGE)
+            pg.emulate_media(color_scheme="light")
+            check("with no signal, a page of the site's asked for is Blooby's own page, at the address asked for: \"No signal\","
+                  " \"What you made is safe. Try again when you’re back.\", Blooby asleep painted at 64px, and Try again"
+                  " (a link to the same address, 52px tall); it runs no script and asks the network for nothing",
+                  behind == "/no-signal.js" and r_off is not None and r_off.status == 503 and pg.url == BASE + "/@noa"
+                  and off["title"] == "No signal — Blooby" and off["h1"] == "No signal"
+                  and off["words"] == "What you made is safe. Try again when you’re back."
+                  and off["again"][:3] == ["Try again", "", 52] and off["blooby"] == [True, 64, True]
+                  and off["scripts"] == 0 and off["links"] == 0 and off["over"] <= 0 and off_asked == ["/@noa"],
+                  json.dumps({"behind the page before": behind, "status": r_off.status if r_off else None, "page": off, "asked": off_asked})[:900])
+            check("...a page alone: a file, the API and the health check asked for with no signal fail as they would with"
+                  " no worker, none answered with the page",
+                  not_pages == {"/healthz": "failed", "/api/skribls?limit=1": "failed", "/social/static/social.js": "failed"},
+                  json.dumps(not_pages))
+            check("...and a page of its own: one asked for inside a frame is not answered with it (the browser's own error"
+                  " there, which a script may not read)", framed[1] == "not ours to read", json.dumps(framed))
+            tones = {k: {"title": ratio21(v["ink"], v["ground"]), "words": ratio21(v["ink2"], v["ground"]), "Try again": ratio21(v["on"], v["fill"])}
+                     for k, v in (("light", off), ("dark", dark))}
+            check("...in the site's own ground and ink, light and dark as the phone is (#f7f5fa and #0f1218), every word 4.5:1"
+                  " or better on what is behind it, at 16px or more",
+                  off["ground"] == "#f7f5fa" and dark["ground"] == "#0f1218" and all(x >= 4.5 for t in tones.values() for x in t.values())
+                  and all(float(z.replace("px", "")) >= 16 for z in off["size"]),
+                  json.dumps({"grounds": [off["ground"], dark["ground"]], "contrast": tones, "sizes": off["size"]}))
+
+            # THE SIGNAL BACK: Try again is the page that was asked for.
+            ctx.set_offline(False)
+            with pg.expect_navigation(timeout=20000):
+                pg.click("main a")
+            pg.wait_for_function("() => document.readyState === 'complete' && !!window.SocialSheet", timeout=15000)
+            back = {"at": pg.url.replace(BASE, ""), "name": pg.evaluate("() => (document.querySelector('.pf-name, h1') || {}).textContent || ''").strip()}
+            check("...and with the signal back, Try again is the page that was asked for", back["at"] == "/@noa" and "Noa" in back["name"], json.dumps(back))
+
+            # WITH A SIGNAL IT CHANGES NOTHING: a page is the server's every time, an old address still goes on, a form's post goes.
+            nc = noa.ctx.request
+            go(pg, "/@noa")
+            tok21 = pg.get_attribute("meta[name=social-csrf]", "content")
+            said21 = "Signal " + secrets.token_hex(3)
+            edit = pg.request.post(BASE + "/you/edit", form={"csrf": tok21, "name": said21, "bio": "", "link": ""},
+                                   headers={"Origin": BASE}, max_redirects=0)
+            go(pg, "/@noa")
+            fresh21 = pg.evaluate("() => document.body.innerText")
+            pg.goto(BASE + "/social/explore")
+            pg.wait_for_function("() => document.readyState === 'complete'", timeout=15000)
+            old21 = pg.url.replace(BASE, "")
+            check("with a signal the worker changes nothing: a page is the server's own every time (a name changed is the"
+                  " name shown at the next look), and an old address still goes on to its new one",
+                  edit.status in (302, 303) and said21 in fresh21 and old21 == "/explore",
+                  json.dumps({"the edit": edit.status, "the new name shown": said21 in fresh21, "an old address lands at": old21}))
+
+            # THE PAGE'S OWN REQUEST, HANDED ON AS IT IS: the site is asked once for a page opened through the worker,
+            # and the page is not asked for ahead (navigation preload), which a Home Screen app on an iPhone has
+            # answered with a blank page (social/nosignal.py says where that is written down).
+            probe21 = "once-" + secrets.token_hex(4)
+            go(pg, "/explore?" + probe21)
+            ahead = pg.evaluate("""async () => { const r = await navigator.serviceWorker.getRegistration('/');
+              const s = r && r.navigationPreload ? await r.navigationPreload.getState() : null;
+              return { ahead: s ? s.enabled : null, behind: navigator.serviceWorker.controller ? new URL(navigator.serviceWorker.controller.scriptURL).pathname : null }; }""")
+            _logf.flush()
+            asked21 = len(re.findall(r'"GET /explore\?' + probe21 + r' HTTP', open(LOG, encoding="utf-8", errors="replace").read()))
+            check("the page's own request is handed on as it is: a page opened through the worker reaches the site once, and"
+                  " it is not asked for ahead of the worker (navigation preload off, which has shown a blank page in an"
+                  " iPhone's Home Screen app)",
+                  ahead == {"ahead": False, "behind": "/no-signal.js"} and asked21 == 1, json.dumps({**ahead, "the site was asked": asked21}))
+
+            # THE PAD KEEPS ITS OWN: Skribl's worker behind its page, and its own copy with no signal.
+            pg.goto(BASE + "/skribl-pad")
+            pg.wait_for_function("() => !!(window.__skriblBoot && window.__skriblBoot.pad)", timeout=30000)
+            pad_reg = until21(pg, "async () => { const r = await navigator.serviceWorker.getRegistration(location.href); return r && r.active ? [new URL(r.scope).pathname, new URL(r.active.scriptURL).pathname, r.active.state] : null; }",
+                              lambda r: bool(r) and r[0] != "/" and r[2] == "activated")
+            pg.reload()
+            pg.wait_for_function("() => !!(window.__skriblBoot && window.__skriblBoot.pad)", timeout=30000)
+            ctx.set_offline(True)
+            try:
+                pg.reload()
+                pg.wait_for_function("() => !!(window.__skriblBoot && window.__skriblBoot.pad)", timeout=30000)
+                pad_off = {"pad": True, "title": pg.title(), "no signal page": pg.evaluate("() => document.title.indexOf('No signal') === 0")}
+            except Exception as exc:  # noqa: BLE001 -- a Pad that did not open is the row's red
+                pad_off = {"pad": False, "why": str(exc).splitlines()[0][:140]}
+            ctx.set_offline(False)
+            check("the Pad keeps its own: Skribl's worker stands behind its page (the nearer one), and with no signal the"
+                  " Pad still opens from its own copy, not onto the no-signal page",
+                  pad_reg == ["/skribl-pad", "/sw.js", "activated"] and pad_off.get("pad") is True and pad_off.get("no signal page") is False,
+                  json.dumps({"behind the Pad": pad_reg, "with no signal": pad_off}))
+            close_ctx(ctx, pg)
+
+            # SIGNED OUT, nobody's page asks for it.
+            ctx, pg = browser_as(b, None, "phone", "light")
+            go(pg, "/")
+            out21 = {"meta": pg.evaluate("() => !!document.querySelector('meta[name=\"social-no-signal\"]')"),
+                     "worker": pg.evaluate("async () => !!(await navigator.serviceWorker.getRegistration('/'))")}
+            close_ctx(ctx, pg)
+            check("signed out, no page asks for it, and none stands behind the top", out21 == {"meta": False, "worker": False}, json.dumps(out21))
+
+            # IN A FOLDER OF ITS OWN (a host that mounts the site in one), THERE IS NONE: that folder's worker is the
+            # nudges', one worker to a scope. Read off the module, as shared_folder's own rows are.
+            sys.path.insert(0, str(ROOT))
+            from social import nosignal as _nosignal
+
+            class _Routes:
+                def __init__(self):
+                    self.paths = []
+
+                def get(self, path):
+                    self.paths.append(path)
+                    return lambda view: view
+            top21, folder21 = _Routes(), _Routes()
+            _nosignal.register(top21, "/social")
+            _nosignal.register(folder21, "")
+            check("the worker has its address only where the site is at the top (/no-signal.js); in a folder of its own,"
+                  " whose worker is the nudges', none",
+                  top21.paths == ["/no-signal.js"] and folder21.paths == [], json.dumps({"at the top": top21.paths, "in a folder": folder21.paths}))
+
+            # TURNED OFF WITH ONE SETTING (BLOOBY_NO_SIGNAL=0): no page asks, and a browser that has it lets it go.
+            def serve21(env):
+                global SERVER
+                _stop()
+                SERVER = subprocess.Popen([sys.executable, "-m", "flask", "--app", "app", "run", "--port", str(PORT), "--no-reload"],
+                                          cwd=ROOT, env=env, stdout=_logf, stderr=subprocess.STDOUT)
+                for _ in range(160):
+                    try:
+                        with urllib.request.urlopen(BASE + "/api/skribls?limit=1", timeout=2) as r:
+                            if r.status == 200:
+                                return True
+                    except Exception:  # noqa: BLE001
+                        time.sleep(0.25)
+                return False
+            ctx, pg = browser_as(b, noa, "phone", "light", ua=IPHONE_UA, init=(STANDALONE, SPLASHED))
+            go(pg, "/")
+            had21 = until21(pg, NS_REG, lambda r: bool(r) and r["state"] == "activated")
+            up_off = serve21(dict(ENV, BLOOBY_NO_SIGNAL="0"))
+            off_script = get("/no-signal.js")[2].decode("utf-8", "replace")
+            go(pg, "/explore")
+            let_go = bool(had21) and until21(pg, "async () => !(await navigator.serviceWorker.getRegistration('/'))", lambda r: r is True) is True
+            go(pg, "/")
+            turned = {"meta": pg.evaluate("() => !!document.querySelector('meta[name=\"social-no-signal\"]')"),
+                      "behind": pg.evaluate("() => navigator.serviceWorker.controller ? new URL(navigator.serviceWorker.controller.scriptURL).pathname : null")}
+            ctx.set_offline(True)
+            try:
+                pg.goto(BASE + "/explore", timeout=8000)
+                own_error = False
+                turned["no signal page"] = pg.evaluate("() => [document.title, (document.querySelector('h1') || {}).textContent || '']")
+            except Exception:  # noqa: BLE001 -- the browser's own error page is what no worker leaves
+                own_error = True
+            ctx.set_offline(False)
+            close_ctx(ctx, pg)
+            up_on = serve21(ENV)
+            check("turned off with one setting (BLOOBY_NO_SIGNAL=0): the script served is one that holds no page and takes"
+                  " itself away, a browser that had the worker lets it go at its next page with a signal, no page asks"
+                  " for it, and with no signal the browser is as it was before",
+                  up_off and up_on and "var ON = false;" in off_script and "What you made" not in off_script and let_go
+                  and turned.get("meta") is False and own_error,
+                  json.dumps({"served": [up_off, up_on], "the script": off_script[:60].replace("\n", " "), "let go": let_go, "after": turned,
+                              "no signal then": "the browser's own" if own_error else "a page"}))
+        except Exception as exc:  # noqa: BLE001
+            stopped(21, exc)
+
+    if part(22, "an editor that does not come is put away, with a word; after a long wait, Back (Dec 24)"):
+        try:
+            # WALKED Dec 24, Make with no signal: a tap on Draw left "Opening the Pad…" over the whole screen with
+            # nothing to press; in the Home Screen app, which has no Back, the one way out was to close the app.
+            # social.js padOver, THE EDITOR THAT DID NOT COME.
+            NETWORK22 = "That didn’t reach us. Check your connection and try again."
+            PAD22 = """() => { const w = document.getElementById('composePad'), f = w.querySelector('iframe'), back = w.querySelector('.facepad-back');
+              const painted = el => { if (!el) return false; const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false;
+                const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return t === el || el.contains(t); };
+              const make = document.getElementById('composeSheet'), words = document.querySelector('[data-compose-words]');
+              const said = document.querySelector('[data-site-toasts] [data-mute-said]'), toast = document.querySelector('[data-site-toasts] .mu-toast');
+              const veil = w.querySelector('.facepad-wait'), vr = veil.getBoundingClientRect(), br = back ? back.getBoundingClientRect() : null;
+              return { up: !w.hidden, ready: w.classList.contains('is-ready'), late: w.classList.contains('is-late'), src: f.getAttribute('src'),
+                       back: back ? [back.textContent, painted(back), Math.round(br.height)] : null,
+                       under: back && vr.width ? Math.round(br.top - vr.bottom) : null,
+                       mid: back && vr.width ? Math.round((br.left + br.width / 2) - (vr.left + vr.width / 2)) : null,
+                       make: !make.hidden && painted(words), words: words.value,
+                       opener: document.querySelector('#composeSheet [data-compose-open=pad]').getAttribute('aria-expanded'),
+                       inert: !!document.getElementById('main').hasAttribute('inert'),
+                       // WHAT MAKE SAYS, PAINTED: its own line, in sight (the toast is under Make's sheet: a toast "up"
+                       // there is a rect, not a paint, and the first version of these rows took it for one).
+                       said: (() => { const l = document.querySelector('[data-compose-say]'); return l && !l.hidden && painted(l) ? l.textContent.trim() : null; })(),
+                       toast: toast && !toast.hidden && toast.classList.contains('is-up') && toast.getBoundingClientRect().height > 0 && said
+                         ? said.textContent.trim() : null }; }"""
+
+            def until22(page, want, secs=12):
+                t0, got = time.time(), None
+                while time.time() - t0 < secs:
+                    got = page.evaluate(PAD22)
+                    if want(got):
+                        return got
+                    page.wait_for_timeout(100)
+                return got
+
+            def make22(page):
+                go(page, "/")
+                page.tap("nav.nav .tab-make")
+                page.wait_for_function("() => { const m = document.getElementById('composeSheet'); return !!m && !m.hidden; }", timeout=10000)
+                page.wait_for_timeout(600)
+
+            def pad_frame22(page, secs=30):
+                """Make's Pad once it can be drawn on, or None."""
+                end = time.time() + secs
+                while time.time() < end:
+                    fr = next((f for f in page.frames if "/skribl-pad" in (f.url or "") and "compose=1" in (f.url or "")), None)
+                    if fr:
+                        try:
+                            fr.wait_for_function("() => !!(window.__skriblBoot && window.__skriblBoot.pad)", timeout=1000)
+                            return fr
+                        except Exception:  # noqa: BLE001 -- not yet
+                            pass
+                    page.wait_for_timeout(200)
+                return None
+
+            lena = member(b, "lena", "Lena Brandt")
+            ctx, pg = browser_as(b, lena, "phone", "light")
+            # A PLACE THAT NEVER ANSWERS (a signal too weak to load or to fail): a door that takes the knock and says
+            # nothing. A request is sent there and waits, as it would on such a signal. (Held in the check's own
+            # hands instead, a request that goes with its frame leaves the hold unanswered for good, and the log of
+            # a green run ends in tracebacks.)
+            silent22 = socket.socket()
+            silent22.bind(("127.0.0.1", 0))
+            silent22.listen(64)
+            SILENT22 = "http://127.0.0.1:%d" % silent22.getsockname()[1]
+
+            # EVERY OVERLAY SAYS THE WORDS: Make's three, a comment's two, the face's one.
+            carried = {}
+            OVER22 = """() => Object.fromEntries([...document.querySelectorAll('.facepad')].map(w =>
+              [w.id, [w.getAttribute('data-lost'), w.getAttribute('data-back'), !!w.querySelector('.facepad-back')]]))"""
+            go(pg, "/")
+            carried.update(pg.evaluate(OVER22))
+            pg.evaluate("""async () => { const t = document.querySelector('meta[name="social-csrf"]').content;
+              const r = await fetch('/posts', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': t },
+                body: JSON.stringify({ words: 'A post to answer.' }) }); return r.status; }""")
+            go(pg, "/@lena")
+            carried.update(pg.evaluate(OVER22))
+            pid22 = pg.evaluate("() => { const a = document.querySelector('a[href^=\"/p/\"]'); return a ? a.getAttribute('href').split('#')[0] : null; }")
+            if pid22:
+                go(pg, pid22)
+                carried.update(pg.evaluate(OVER22))
+            want22 = {k: [NETWORK22, "Back", True] for k in ("composePad", "composeFlip", "letterPad", "commentPad", "commentFlip", "facePad")}
+            check("every editor's overlay carries the site's one sentence for a thing that did not reach it, and Back: Make's"
+                  " Pad, Flip and letter, a comment's Pad and Flip, the face's Pad",
+                  carried == want22, json.dumps({"post made": bool(pid22), "carried": carried})[:700])
+
+            # WITH A SIGNAL: the Pad comes, nothing is put away, no Back.
+            make22(pg)
+            pg.fill("[data-compose-words]", "Words typed before the signal went.")
+            pg.tap("#composeSheet [data-compose-open=pad]")
+            fr = pad_frame22(pg)
+            came = until22(pg, lambda g: g["ready"])
+            check("with a signal the Pad comes as it did: the overlay up and ready, no Back, nothing said",
+                  fr is not None and came["up"] and came["ready"] and not came["late"] and came["back"][1] is False
+                  and came["toast"] is None and came["said"] is None,
+                  json.dumps(came))
+            if fr:
+                fr.click("#composeCloseBtn")
+            until22(pg, lambda g: not g["up"])
+
+            # NO SIGNAL: the editor is asked for afresh (another page of Make), and does not come.
+            make22(pg)
+            pg.fill("[data-compose-words]", "Words typed before the signal went.")
+            ctx.set_offline(True)
+            t0 = time.time()
+            pg.tap("#composeSheet [data-compose-open=pad]")
+            gone = until22(pg, lambda g: not g["up"] and g["said"])
+            took = round(time.time() - t0, 1)
+            check("with no signal, Draw in Make: the overlay is put away by itself, Make says in its own line, painted, \"That"
+                  " didn’t reach us. Check your connection and try again.\" (the toast is under Make's sheet, and is left"
+                  " alone), and Make is there with the words as they were typed, its Draw not pressed",
+                  gone["up"] is False and gone["said"] == NETWORK22 and gone["toast"] is None and gone["make"]
+                  and gone["words"] == "Words typed before the signal went."
+                  and gone["opener"] == "false" and gone["src"] == "about:blank" and took < 6,
+                  json.dumps({"after": took, **gone}))
+            ctx.set_offline(False)
+            pg.tap("#composeSheet [data-compose-open=pad]")
+            fr = pad_frame22(pg)
+            again = until22(pg, lambda g: g["ready"])
+            check("...and with the signal back, the next tap asks for the Pad afresh, and it comes; Make's line is empty again",
+                  fr is not None and again["up"] and again["ready"] and again["said"] is None and "/skribl-pad" in (again["src"] or ""),
+                  json.dumps(again))
+
+            # WHAT THE HOST HOLDS IS NOT LET GO OF: a drawing on the post, opened to be changed with no signal, is
+            # handed to the editor the next time it comes.
+            held = {}
+            if fr:
+                fr.evaluate("() => { if (window.SkriblHints) window.SkriblHints.hide(); setTool('pen'); }")
+                box = pg.evaluate("() => { const r = document.querySelector('#composePad iframe').getBoundingClientRect(); return [r.left, r.top]; }")
+                at = fr.evaluate("() => { const r = document.getElementById('canvas').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
+                x0, y0 = box[0] + at[0] + at[2] * 0.3, box[1] + at[1] + at[3] * 0.4
+                pg.mouse.move(x0, y0)
+                pg.mouse.down()
+                for i in range(1, 13):
+                    pg.mouse.move(x0 + i * 9, y0 + (i % 3) * 6, steps=2)
+                pg.mouse.up()
+                pg.wait_for_timeout(500)
+                if fr.evaluate("() => typeof recording !== 'undefined' && !!recording"):
+                    fr.click("#recordBtn")
+                    pg.wait_for_timeout(400)
+                fr.click("#postBtn")
+                pg.wait_for_timeout(700)
+                fr.evaluate("() => { const b = document.querySelector('#postAs:not([hidden]) button[data-as=post]'); if (b && !b.classList.contains('on')) b.click(); }")
+                pg.wait_for_timeout(200)
+                fr.click("#postSubmitBtn")
+                until22(pg, lambda g: not g["up"])
+                pg.wait_for_timeout(600)
+                held["added"] = pg.evaluate("() => { const d = document.querySelector('[data-compose-draft]'); return !!d && !d.hidden; }")
+                # the editor in the frame is let go of, as a page of Make opened later would find it: asked for afresh
+                pg.evaluate("() => document.querySelector('#composePad iframe').setAttribute('src', 'about:blank')")
+                pg.wait_for_timeout(300)
+                ctx.set_offline(True)
+                pg.tap("#composeSheet [data-compose-edit]")
+                lost = until22(pg, lambda g: not g["up"] and g["said"])
+                held["no signal"] = [lost["up"], lost["said"] == NETWORK22]
+                held["still on the post"] = pg.evaluate("() => { const d = document.querySelector('[data-compose-draft]'); return !!d && !d.hidden; }")
+                ctx.set_offline(False)
+                pg.tap("#composeSheet [data-compose-edit]")
+                fr2 = pad_frame22(pg)
+                until22(pg, lambda g: g["ready"])
+                pg.wait_for_timeout(1200)
+                held["handed back"] = fr2.evaluate("() => (typeof strokes !== 'undefined' ? strokes.length : -1)") if fr2 else None
+                if fr2:
+                    fr2.click("#composeCloseBtn")
+                    until22(pg, lambda g: not g["up"])
+            check("what Make holds is not let go of: a drawing on the post, opened to be changed with no signal, stays on the"
+                  " post, and is on the Pad's canvas the next time the Pad comes",
+                  held.get("added") is True and held.get("no signal") == [False, True] and held.get("still on the post") is True
+                  and (held.get("handed back") or 0) >= 1, json.dumps(held))
+
+            # ...AND A REPLY'S: its drawing, kept from page to page, is handed to the editor ONCE, as its page loads
+            # (comments.js fill), so nothing hands it over again if the overlay lets go of it. A desk's page: the box
+            # is in the page there.
+            reply = {}
+            if pid22:
+                ctx2, dk = browser_as(b, lena, "desk", "light")
+                UP22 = """(id) => { const w = document.getElementById(id), toast = document.querySelector('[data-site-toasts] .mu-toast'),
+                  said = document.querySelector('[data-site-toasts] [data-mute-said]'), d = document.querySelector('[data-cm-draft]');
+                  const line = document.querySelector('[data-cm-say]'), lr = line ? line.getBoundingClientRect() : null;
+                  const at = line && !line.hidden && lr.height ? document.elementFromPoint(lr.left + lr.width / 2, lr.top + lr.height / 2) : null;
+                  return { up: !w.hidden, ready: w.classList.contains('is-ready'), drawing: !!d && !d.hidden,
+                           said: at && (at === line || line.contains(at)) ? line.textContent.trim() : null,
+                           toast: toast && !toast.hidden && toast.classList.contains('is-up') && said ? said.textContent.trim() : null }; }"""
+
+                def until_up22(want, secs=12):
+                    t0, got = time.time(), None
+                    while time.time() - t0 < secs:
+                        got = dk.evaluate(UP22, "commentPad")
+                        if want(got):
+                            return got
+                        dk.wait_for_timeout(100)
+                    return got
+
+                def box22():
+                    go(dk, pid22)
+                    if not dk.evaluate("() => { const e = document.querySelector('[data-cm-edit]'); return !!e && e.getClientRects().length > 0; }"):
+                        dk.click(".cm-say", timeout=8000)
+                        dk.wait_for_timeout(700)
+                box22()
+                dk.click("[data-cm-open=pad]", timeout=8000)
+                frc = pad_frame22(dk)
+                if frc:
+                    frc.evaluate("() => { if (window.SkriblHints) window.SkriblHints.hide(); setTool('pen'); }")
+                    fbox = dk.evaluate("() => { const r = document.querySelector('#commentPad iframe').getBoundingClientRect(); return [r.left, r.top]; }")
+                    cat = frc.evaluate("() => { const r = document.getElementById('canvas').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
+                    x0, y0 = fbox[0] + cat[0] + cat[2] * 0.3, fbox[1] + cat[1] + cat[3] * 0.4
+                    dk.mouse.move(x0, y0)
+                    dk.mouse.down()
+                    for i in range(1, 13):
+                        dk.mouse.move(x0 + i * 9, y0 + (i % 3) * 6, steps=2)
+                    dk.mouse.up()
+                    dk.wait_for_timeout(500)
+                    if frc.evaluate("() => typeof recording !== 'undefined' && !!recording"):
+                        frc.click("#recordBtn")
+                    until_up22(lambda g: not g["up"])
+                    dk.wait_for_timeout(1200)          # kept (the box keeps what it holds a moment after)
+                    reply["drawn"] = dk.evaluate(UP22, "commentPad")["drawing"]
+                    box22()                             # another page of the post: the reply as it was kept
+                    reply["kept"] = dk.evaluate(UP22, "commentPad")["drawing"]
+                    ctx2.set_offline(True)
+                    dk.click("[data-cm-edit]", timeout=8000)
+                    lost2 = until_up22(lambda g: not g["up"] and g["said"])
+                    reply["no signal"] = [lost2["up"], lost2["said"] == NETWORK22, lost2["drawing"]]
+                    ctx2.set_offline(False)
+                    dk.click("[data-cm-edit]", timeout=8000)
+                    frc2 = pad_frame22(dk)
+                    until_up22(lambda g: g["ready"])
+                    dk.wait_for_timeout(1200)
+                    reply["handed back"] = frc2.evaluate("() => (typeof strokes !== 'undefined' ? strokes.length : -1)") if frc2 else None
+                close_ctx(ctx2, dk)
+            check("...and a reply's drawing, kept from page to page and handed to its editor once: opened to be changed with"
+                  " no signal the box says why in its own line, it stays on the reply, and it is on the canvas the next time"
+                  " the Pad comes, not an empty one",
+                  reply.get("drawn") is True and reply.get("kept") is True and reply.get("no signal") == [False, True, True]
+                  and (reply.get("handed back") or 0) >= 1, json.dumps(reply))
+
+            # A SIGNAL TOO WEAK TO LOAD OR TO FAIL: the editor's page is asked for and nothing answers. (Make still
+            # holds the drawing, which it keeps from page to page: taken off, so Draw is offered again.)
+            make22(pg)
+            if pg.evaluate("() => { const d = document.querySelector('[data-compose-draft]'); return !!d && !d.hidden; }"):
+                pg.tap("#composeSheet [data-compose-remove]")
+                pg.wait_for_timeout(500)
+            pg.route("**/skribl-pad?compose=1*", lambda route: route.continue_(url=SILENT22 + "/skribl-pad"))
+            pg.tap("#composeSheet [data-compose-open=pad]")
+            pg.wait_for_timeout(2500)
+            early = pg.evaluate(PAD22)
+            late22 = until22(pg, lambda g: g["late"] and g["back"][1], secs=10)
+            check("a wait that goes on (the editor's page asked for, nothing answering): for the first seconds only \"Opening the"
+                  " Pad…\"; after six, Back is painted under those words, centred on them, 44px tall, and above the frame",
+                  early["up"] and not early["late"] and early["back"][1] is False
+                  and late22["late"] and late22["back"] == ["Back", True, 44] and 8 <= (late22["under"] or 0) <= 24 and late22["mid"] is not None and abs(late22["mid"]) <= 1
+                  and late22["toast"] is None,
+                  json.dumps({"at 2.5 s": {k: early[k] for k in ("up", "late", "back")}, "then": late22}))
+            pg.tap(".facepad.is-late .facepad-back")
+            backed = until22(pg, lambda g: not g["up"])
+            pg.wait_for_timeout(500)
+            backed = pg.evaluate(PAD22)
+            check("...and Back puts it away and says nothing (the person chose): Make is there, its Draw not pressed",
+                  backed["up"] is False and backed["toast"] is None and backed["said"] is None and backed["make"]
+                  and backed["opener"] == "false" and not backed["late"],
+                  json.dumps(backed))
+            pg.unroute("**/skribl-pad?compose=1*")
+            pg.tap("#composeSheet [data-compose-open=pad]")
+            fr3 = pad_frame22(pg)
+            third = until22(pg, lambda g: g["ready"])
+            check("...and the next tap asks for the Pad afresh, and it comes", fr3 is not None and third["ready"] and not third["late"],
+                  json.dumps(third))
+
+            # AN EDITOR'S PAGE THAT CAME, AND ONE OF ITS FILES THAT DID NOT (a weak signal again): the page is there
+            # and will never say ready. Not at six seconds, which is for nothing having come at all (a slow phone's
+            # Pad is still opening then); at twelve.
+            slow22 = {}
+            if fr3:
+                fr3.click("#composeCloseBtn")
+                until22(pg, lambda g: not g["up"])
+                pg.evaluate("() => document.querySelector('#composePad iframe').setAttribute('src', 'about:blank')")
+                pg.wait_for_timeout(300)
+                stuck = []
+
+                def never22(route):
+                    if "/static/" not in route.request.url:
+                        route.continue_()
+                        return
+                    stuck.append(route.request.url)
+                    route.continue_(url=SILENT22 + "/app.js")
+                pg.route("**/app.js*", never22)
+                t22 = time.time()
+                pg.tap("#composeSheet [data-compose-open=pad]")
+                pg.wait_for_timeout(8500)
+                at8 = pg.evaluate(PAD22)
+                slow22["held a file of the editor's"] = len(stuck)
+                slow22["the editor's page came"] = pg.evaluate("""() => { try { const w = document.querySelector('#composePad iframe').contentWindow;
+                  return [w.location.pathname, !!w.SKRIBL_COMPOSE]; } catch (e) { return String(e).slice(0, 40); } }""")
+                slow22["at 8.5 s"] = {k: at8[k] for k in ("up", "ready", "late")}
+                at12 = until22(pg, lambda g: g["late"] and g["back"][1], secs=8)
+                slow22["Back after"] = round(time.time() - t22, 1)
+                slow22["then"] = {k: at12[k] for k in ("up", "ready", "late", "back", "toast", "said")}
+                if at12["late"]:
+                    pg.tap(".facepad.is-late .facepad-back")
+                    out22 = until22(pg, lambda g: not g["up"])
+                    pg.wait_for_timeout(400)
+                    out22 = pg.evaluate(PAD22)
+                    slow22["Back pressed"] = {k: out22[k] for k in ("up", "make", "said", "toast", "late")}
+                pg.unroute("**/app.js*")
+            check("an editor's page that came, with one of its files that did not: at six seconds there is no Back (a slow phone's"
+                  " Pad is still opening then); at twelve there is, above the page; it puts the overlay away and says nothing",
+                  slow22.get("held a file of the editor's", 0) >= 1 and slow22.get("the editor's page came") == ["/skribl-pad", True]
+                  and slow22.get("at 8.5 s") == {"up": True, "ready": False, "late": False}
+                  and 11.5 <= slow22.get("Back after", 0) <= 16 and slow22.get("then", {}).get("back") == ["Back", True, 44]
+                  and slow22.get("Back pressed") == {"up": False, "make": True, "said": None, "toast": None, "late": False},
+                  json.dumps(slow22))
+
+            # BY THE OTHER DOOR: a draw-back (theirs under the pen) and a draft opened on its canvas ask for the editor
+            # without Make's Draw (padOver `underlay`, `openDraft`), and are watched as the overlay comes up. Shown by
+            # a break that stayed green: with that start of the watch taken out, every row above still passed.
+            drew22 = {}
+            DRAWN22 = {"version": 2, "schemaVersion": 2, "playbackMode": "replay", "canvasSize": {"cssWidth": 816, "cssHeight": 612},
+                       "frames": [{"strokes": [{"x": 300 + i * 8, "y": 300 + (i % 7) * 9, "color": "#7c5cff", "size": 8,
+                                                "t": i * 30, "start": i == 0} for i in range(30)], "strokeGroups": [30]}]}
+            go(pg, "/")
+            st22, theirs22 = pg.evaluate("""async (body) => { const t = document.querySelector('meta[name="social-csrf"]').content;
+              const r = await fetch('/posts', { method: 'POST', credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': t }, body: JSON.stringify(body) });
+              const j = await r.json().catch(() => ({})); return [r.status, j.post || null]; }""",
+                                         {"words": "A drawing to answer.", "payload": DRAWN22})
+            drew22["a drawing posted"] = [st22, bool(theirs22)]
+            if theirs22:
+                go(pg, "/p/" + theirs22)
+                pg.route("**/skribl-pad?compose=1*", lambda route: route.continue_(url=SILENT22 + "/skribl-pad"))
+                t22 = time.time()
+                pg.tap(f'[data-drawback="{theirs22}"]')
+                up22 = until22(pg, lambda g: g["up"], secs=10)
+                drew22["the overlay up"] = [up22["up"], up22["ready"]]
+                late22b = until22(pg, lambda g: g["late"] and g["back"][1], secs=10)
+                drew22["Back after"] = round(time.time() - t22, 1)
+                drew22["then"] = {k: late22b[k] for k in ("up", "ready", "late", "back")}
+                if late22b["late"]:
+                    pg.tap(".facepad.is-late .facepad-back")
+                    until22(pg, lambda g: not g["up"])
+                    pg.wait_for_timeout(400)
+                    out22b = pg.evaluate(PAD22)
+                    drew22["Back pressed"] = {k: out22b[k] for k in ("up", "late", "toast")}
+                pg.unroute("**/skribl-pad?compose=1*")
+            check("by the other door, a draw-back (and a draft opened on its canvas): the editor asked for with theirs under the"
+                  " pen and nothing answering is watched the same; Back after six seconds, and it puts the overlay away",
+                  drew22.get("the overlay up") == [True, False] and 5.5 <= drew22.get("Back after", 0) <= 12
+                  and drew22.get("then") == {"up": True, "ready": False, "late": True, "back": ["Back", True, 44]}
+                  and drew22.get("Back pressed") == {"up": False, "late": False, "toast": None},
+                  json.dumps(drew22))
+
+            # WHERE MAKE WENT WITH THE EDITOR: How it works' "How the Pad works" (and a draft's tile) opens the two
+            # together, the sheet unseen under the editor, and with nothing brought the sheet goes with it. So there
+            # is no line of Make's to say it in: the toast does, with nothing over it now (compose.js onLost, its
+            # other half).
+            DOOR22 = """() => { const w = document.getElementById('composePad'), make = document.getElementById('composeSheet');
+              const t = document.querySelector('[data-site-toasts] .mu-toast'), said = document.querySelector('[data-site-toasts] [data-mute-said]');
+              const r = t ? t.getBoundingClientRect() : null, up = !!t && !t.hidden && t.classList.contains('is-up') && r.height > 0;
+              let seen = false;
+              if (up) { const was = t.style.pointerEvents; t.style.pointerEvents = 'auto';
+                const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); t.style.pointerEvents = was;
+                seen = !!e && (e === t || t.contains(e)) && +getComputedStyle(t).opacity > 0.9; }
+              return { up: !w.hidden, make: !make.hidden, toast: up ? said.textContent.trim() : null, seen: seen, at: location.pathname }; }"""
+            go(pg, "/how")
+            ctx.set_offline(True)
+            pg.tap('a[data-how-editor="pad"]')
+            t22, door22 = time.time(), None
+            while time.time() - t22 < 12:
+                door22 = pg.evaluate(DOOR22)
+                if not door22["up"] and not door22["make"] and door22["seen"]:
+                    break
+                pg.wait_for_timeout(100)
+            ctx.set_offline(False)
+            check("where Make went with the editor (How it works' door, a draft's tile: the two open together, and the sheet"
+                  " goes with the editor): the toast says why, painted, nothing over it, and the person is on the page they"
+                  " were on",
+                  door22 == {"up": False, "make": False, "toast": NETWORK22, "seen": True, "at": "/how"}, json.dumps(door22))
+            silent22.close()
+            close_ctx(ctx, pg)
+        except Exception as exc:  # noqa: BLE001
+            stopped(22, exc)
+
+    if part(23, "what did not go is said where the person is looking: the page's line in view, the toast when it is not (Dec 24)"):
+        try:
+            # WALKED Dec 24: a heart tapped halfway down Home with no signal sprang back and nothing was said; the
+            # words went to the page's own line, at the feet of the feed, 5,000px below. social.js SocialSay.
+            NETWORK23 = "That didn’t reach us. Check your connection and try again."
+            STALE23 = "This page went stale. Reload it, then try again."
+            SAID23 = """() => { const line = document.querySelector('[data-feed-say], [data-page-say]'), lr = line.getBoundingClientRect();
+              const t = document.querySelector('[data-site-toasts] .mu-toast'), said = document.querySelector('[data-site-toasts] [data-mute-said]'), tr = t.getBoundingClientRect();
+              const h = document.querySelector('[data-probe=h]'), hr = h.getBoundingClientRect();
+              const up = !t.hidden && t.classList.contains('is-up') && tr.height > 0;
+              // Painted on top where it stands: asked of the point at its middle. The toast lets presses through (it is
+              // never in the way of one), so it is asked with that switched off for the asking.
+              const seen = (el, r) => { if (!r.height) return false; const was = el.style.pointerEvents; el.style.pointerEvents = 'auto';
+                const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); el.style.pointerEvents = was;
+                return !!e && (e === el || el.contains(e)) && +getComputedStyle(el).opacity > 0.9; };
+              return { line: line.hidden ? null : line.textContent.trim(), line_seen: !line.hidden && seen(line, lr),
+                       toast: up ? said.textContent.trim() : null, toast_seen: up && seen(t, tr),
+                       toast_over_heart: up && !(tr.bottom <= hr.top || tr.top >= hr.bottom || tr.right <= hr.left || tr.left >= hr.right),
+                       heart: h.getAttribute('aria-pressed') }; }"""
+            PICK23 = """(nth) => { const hs = [...document.querySelectorAll('button.lk-heart[data-like]')].filter(x => x.getClientRects().length);
+              const b = hs[Math.min(nth, hs.length - 1)]; if (!b) return null; b.scrollIntoView({ block: 'center' }); b.setAttribute('data-probe', 'h');
+              const line = document.querySelector('[data-feed-say], [data-page-say]'); line.hidden = false; line.textContent = 'x';
+              const r = line.getBoundingClientRect(), far = Math.round(r.top - innerHeight); line.textContent = ''; line.hidden = true;
+              return { hearts: hs.length, line_below_the_screen: far }; }"""
+
+            def until23(page, want, secs=6):
+                t0, got = time.time(), None
+                while time.time() - t0 < secs:
+                    got = page.evaluate(SAID23)
+                    if want(got):
+                        return got
+                    page.wait_for_timeout(80)
+                return got
+
+            mona = member(b, "mona", "Mona Reyes")
+            nico = member(b, "nico", "Nico Hale")
+            made23 = mona.pg.evaluate("""async () => { const t = document.querySelector('meta[name="social-csrf"]').content; const out = [];
+              for (let i = 0; i < 9; i++) { const r = await fetch('/posts', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': t },
+                body: JSON.stringify({ words: 'A long thought, number ' + i + ', written out over a few lines so that the page it is on is a long one to read.' }) }); out.push(r.status); }
+              return out; }""")
+            ctx, pg = browser_as(b, nico, "phone", "light")
+            go(pg, "/?show=everyone")
+            where = pg.evaluate(PICK23, 3)
+            pg.wait_for_timeout(400)
+            ctx.set_offline(True)
+            pg.tap("[data-probe=h]")
+            far = until23(pg, lambda g: (g["toast"] and g["toast_seen"]) or g["line"])
+            pg.wait_for_timeout(700)
+            far_after = pg.evaluate(SAID23)
+            ctx.set_offline(False)
+            check("a heart tapped halfway down Home with no signal: the page's own line is far below the screen, so the toast"
+                  " says \"That didn’t reach us. Check your connection and try again.\", painted, clear of the heart, and the"
+                  " line stays empty (said once); the heart is as it was",
+                  bool(where) and where["hearts"] >= 8 and where["line_below_the_screen"] > 200
+                  and far["toast"] == NETWORK23 and far["toast_seen"] and not far["toast_over_heart"] and far["line"] is None
+                  and far_after["heart"] == "false",
+                  json.dumps({"posts made": sum(1 for x in made23 if x in (200, 201)), "where": where, "said": far, "the heart after": far_after["heart"]}))
+
+            # ...AND A HEART WHERE THE TOAST STANDS (the foot of the screen, over the bar): the toast rises clear of it,
+            # as it does of a menu, so the next press lands on the heart.
+            pg.wait_for_timeout(3000)          # the toast's own time
+            go(pg, "/?show=everyone")
+            pg.evaluate(PICK23, 4)
+            foot = pg.evaluate("""() => { const h = document.querySelector('[data-probe=h]'), r = h.getBoundingClientRect();
+              const want = innerHeight - 96; window.scrollBy(0, Math.round(r.top + r.height / 2 - want));
+              return Math.round(innerHeight - (h.getBoundingClientRect().top + h.getBoundingClientRect().height / 2)); }""")
+            pg.wait_for_timeout(400)
+            ctx.set_offline(True)
+            pg.tap("[data-probe=h]")
+            low = until23(pg, lambda g: (g["toast"] and g["toast_seen"]) or g["line"])
+            ctx.set_offline(False)
+            check("...and with the heart at the foot of the screen, where the toast stands, the toast rises clear of it",
+                  80 <= foot <= 112 and low["toast"] == NETWORK23 and low["toast_seen"] and not low["toast_over_heart"],
+                  json.dumps({"the heart's middle above the screen's foot": foot, "said": low}))
+
+            # ...AND THE LINE'S BOX ON THE SCREEN BUT UNDER THE BAR (the feed scrolled to its very end: the line is the
+            # last thing on the page, and the phone's bar stands over it): in view is asked of the paint, so the toast.
+            pg.wait_for_timeout(3000)          # the toast's own time
+            go(pg, "/?show=everyone")
+            under = pg.evaluate("""(words) => { const line = document.querySelector('[data-feed-say]');
+              window.scrollTo(0, document.documentElement.scrollHeight);
+              // As it will be when it speaks: shown now, the page where it stands (never scrolled to it).
+              line.hidden = false; line.textContent = words;
+              const r = line.getBoundingClientRect(), x = r.left + r.width / 2;
+              const own = y => { const at = document.elementFromPoint(x, y); return !!at && (at === line || line.contains(at)); };
+              const over = document.elementFromPoint(x, r.bottom - 2);
+              const out = { box: [Math.round(r.top), Math.round(r.bottom), innerHeight], box_on_screen: r.top >= 0 && r.bottom <= innerHeight,
+                            first_row_painted: own(r.top + 2), last_row_painted: own(r.bottom - 2),
+                            over_it: over ? (over.closest('nav') ? 'the bar' : over.tagName.toLowerCase()) : null };
+              line.textContent = ''; line.hidden = true;
+              const hs = [...document.querySelectorAll('button.lk-heart[data-like]')].filter(x => { const q = x.getBoundingClientRect(); return q.top > 80 && q.bottom < innerHeight - 200; });
+              const b = hs[hs.length - 1]; if (b) b.setAttribute('data-probe', 'h');
+              out.heart = !!b; return out; }""", NETWORK23)
+            pg.wait_for_timeout(300)
+            ctx.set_offline(True)
+            if under["heart"]:
+                pg.tap("[data-probe=h]")
+            barred = until23(pg, lambda g: (g["toast"] and g["toast_seen"]) or g["line"]) if under["heart"] else {}
+            ctx.set_offline(False)
+            check("...and with the line's box on the screen but under the phone's bar (the feed at its very end), the toast"
+                  " says it: in view is asked of the paint, not of the box",
+                  under["box_on_screen"] and not under["last_row_painted"] and under["over_it"] == "the bar" and under["heart"]
+                  and barred.get("toast") == NETWORK23
+                  and barred.get("toast_seen") and barred.get("line") is None,
+                  json.dumps({"the line": under, "said": barred}))
+
+            # THE PAGE WENT STALE (the sign-in ended on another device): the same, in its own words.
+            pg.wait_for_timeout(3000)          # the toast's own time
+            go(pg, "/?show=everyone")
+            pg.evaluate(PICK23, 3)
+            pg.wait_for_timeout(400)
+            ctx.clear_cookies()
+            pg.tap("[data-probe=h]")
+            stale = until23(pg, lambda g: (g["toast"] and g["toast_seen"]) or g["line"])
+            check("...and on a page gone stale (the sign-in ended elsewhere), the toast says so the same: \"This page went stale."
+                  " Reload it, then try again.\"",
+                  stale["toast"] == STALE23 and stale["toast_seen"] and stale["line"] is None, json.dumps(stale))
+            close_ctx(ctx, pg)
+
+            # WITH THE LINE IN VIEW IT SAYS IT, AS IT ALWAYS DID: a short page, one post's own.
+            ctx, pg = browser_as(b, nico, "phone", "light")
+            go(pg, "/@mona")
+            one23 = pg.evaluate("() => { const a = document.querySelector('a[href^=\"/p/\"]'); return a ? a.getAttribute('href').split('#')[0] : null; }")
+            near = {}
+            if one23:
+                go(pg, one23)
+                near["where"] = pg.evaluate(PICK23, 0)
+                pg.wait_for_timeout(300)
+                ctx.set_offline(True)
+                pg.tap("[data-probe=h]")
+                near["said"] = until23(pg, lambda g: g["toast"] or g["line"])
+                ctx.set_offline(False)
+            check("with the page's own line in view (one post's page), the line says it, as it always did, and no toast rises",
+                  bool(near.get("where")) and near["where"]["line_below_the_screen"] < 0
+                  and near["said"]["line"] == NETWORK23 and near["said"]["line_seen"] and near["said"]["toast"] is None,
+                  json.dumps(near))
+            close_ctx(ctx, pg)
+        except Exception as exc:  # noqa: BLE001
+            stopped(23, exc)
+
     if part(10, "no page errors, no console errors and no CSP violations"):
         try:
             check("no page errors, no console errors and no CSP violations, in every browser the suite opened",
@@ -3209,6 +4027,21 @@ with sync_playwright() as pw:
         except Exception as exc:  # noqa: BLE001
             stopped(10, exc)
     b.close()
+
+# THE HALF RUNS ITS OWN SECTIONS (TWO FILES, above; verify_socialposts' row, Dec 5): run as verify_socialapp2.py it runs
+# the sections LATER names, as verify_socialapp.py every other one, 10 in both; and every number LATER names is a
+# section of this file. Without this row, a second file that lost its SOCIALAPP_HALF would run the first half again,
+# green, and the second would go unrun. Which file ran is read off the process's own command line: runpy renames
+# sys.argv[0] to this file. Not asked of a run that names its sections (SOCIALAPP_PART).
+if not PART:
+    _ran = os.path.basename(next((a for a in getattr(sys, "orig_argv", [])[1:] if a.endswith(".py")), sys.argv[0]))
+    _all = sorted({int(m) for m in re.findall(r"^\s*if part\((\d+),", Path(__file__).read_text(encoding="utf-8"), re.M)})
+    _second = _ran == "verify_socialapp2.py"
+    _want = [n for n in _all if n == 10 or (n in LATER) == _second]
+    check(f"the half runs its own sections: run as {_ran}, it ran {len(RAN)} of this file's {len(_all)} (10 in both"
+          f" halves), and LATER names sections of this file",
+          sorted(RAN) == _want and LATER <= set(_all) and len(_all) > len(LATER) >= 1,
+          f"expected {_want}; ran {sorted(RAN)}; LATER beyond the file {sorted(LATER - set(_all))}")
 
 bad = [(n, d) for ok, n, d in results if not ok]
 print("\n" + "=" * 62)

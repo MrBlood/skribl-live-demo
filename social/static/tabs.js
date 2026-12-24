@@ -62,6 +62,7 @@
 
   function tell(text) {
     if (!said) return;
+    if (window.SocialSay) { window.SocialSay(said, text); return; }   // said where it can be seen (social.js)
     said.textContent = text || '';
     said.hidden = !text;
   }

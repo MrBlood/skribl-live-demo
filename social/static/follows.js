@@ -451,7 +451,8 @@
         var back = home.querySelector('button[data-show="' + showing + '"]');
         if (back) choose(home, back);
         swap.classList.remove('is-out');
-        if (pageSay) {
+        if (pageSay && window.SocialSay) window.SocialSay(pageSay, say('fo_network'));
+        else if (pageSay) {
           pageSay.textContent = say('fo_network');
           pageSay.hidden = false;
         }

@@ -554,11 +554,14 @@ with sync_playwright() as pw:
             m = re.search(r'href="(/social/static/social\.css\?v=[0-9a-f]+)"', ask(BASE + "/signin")[2])
             files = {p: ask(BASE + p) for p in ([m.group(1)] if m else []) + [
                 "/social/static/splash.js", "/static/skribl/styles.css", "/static/skribl/inlineplayer.js",
-                "/social/manifest.webmanifest", "/manifest.webmanifest", "/social/sw.js", "/sw.js"]}
+                "/social/manifest.webmanifest", "/manifest.webmanifest", "/social/sw.js", "/sw.js",
+                # ...and the worker that answers a page with no signal (Dec 24, social/nosignal.py): a browser
+                # that has it asks for a newer one at every page, whoever is signed in there now.
+                "/no-signal.js"]}
             bad = {p: [s, h.get("Content-Type")] for p, (s, h, t) in files.items()
                    if s != 200 or "text/html" in (h.get("Content-Type") or "")}
             check("the files (the site's, Skribl's), both apps' manifests and service workers are open, each its own"
-                  " kind", not bad and len(files) == 8, json.dumps(bad))
+                  " kind", not bad and len(files) == 9, json.dumps(bad))
             cc = files[m.group(1)][1].get("Cache-Control", "") if m else ""
             check("a busted file of the site's keeps its long cache (everybody's alike)", "immutable" in cc, cc)
             fav = urllib.request.urlopen(BASE + "/favicon.ico", timeout=30)

@@ -1410,7 +1410,12 @@ with sync_playwright() as p:
             ctx, pg = browser_as(b, ivy, "phone", "light", grant=True, init=[
                 stub, "Object.defineProperty(navigator, 'standalone', { get: () => true });"])
             pg.goto(BASE + "/skribl-pad")
-            pg.wait_for_function("() => navigator.serviceWorker.getRegistrations().then(r => r.length === 3)", timeout=15000)
+            # Asked again until it is so, each answer awaited: a wait_for_function whose question answers with a
+            # promise takes the promise for its yes (it had gone by at once here since it was written; Dec 24).
+            for _ in range(150):
+                if pg.evaluate("() => navigator.serviceWorker.getRegistrations().then(r => r.length)") >= 3:
+                    break
+                pg.wait_for_timeout(100)
             go(pg, "/activity", wait=900)
             pg.click("[data-push-on]")
             try:
@@ -1421,14 +1426,19 @@ with sync_playwright() as p:
               const all = await navigator.serviceWorker.getRegistrations();
               return { asks: window.__subscribed || 0, mine: !!mine && window.__subscribedOn === mine.pushManager,
                        mineAt: mine && new URL(mine.scope).pathname, all: all.map(r => new URL(r.scope).pathname).sort(),
-                       behind: !!navigator.serviceWorker.controller,
+                       behind: navigator.serviceWorker.controller ? new URL(navigator.serviceWorker.controller.scriptURL).pathname : null,
                        gone: document.querySelector('[data-push-ask]').hidden }; }""")
+            # ...and the page after it: what stands behind a page of the site's in the app is the no-signal page's
+            # worker alone (social/nosignal.py, Dec 24: "/", asked for by the page before), never the nudges' or Skribl's.
+            go(pg, "/explore", wait=600)
+            then_ = pg.evaluate("() => navigator.serviceWorker.controller ? new URL(navigator.serviceWorker.controller.scriptURL).pathname : null")
             check("turned on once the Pad has been opened in the Home Screen app, its own worker there: the nudges are"
-                  " held under the site's worker, never Skribl's, which would show nobody any of them; and neither"
-                  " stands behind a page of the site's",
-                  on_ == {"asks": 1, "mine": True, "mineAt": "/social/", "behind": False, "gone": True,
-                          "all": ["/flip", "/library", "/skribl-pad", "/social/"]}
-                  and row_of(ep_i) is not None, json.dumps(on_))
+                  " held under the site's worker, never Skribl's nor the no-signal page's, which would show nobody any"
+                  " of them; and neither the nudges' worker nor Skribl's stands behind a page of the site's (the"
+                  " no-signal page's alone, from the page after it is asked for)",
+                  on_ == {"asks": 1, "mine": True, "mineAt": "/social/", "behind": None, "gone": True,
+                          "all": ["/", "/flip", "/library", "/skribl-pad", "/social/"]}
+                  and then_ == "/no-signal.js" and row_of(ep_i) is not None, json.dumps(dict(on_, **{"behind the next page": then_})))
             close_ctx(ctx, pg)
         except Exception as exc:  # noqa: BLE001
             stopped(8, exc)

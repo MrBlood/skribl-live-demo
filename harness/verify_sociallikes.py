@@ -116,6 +116,7 @@ import secrets
 import socket
 import sqlite3
 import owndb
+import said as said_where
 import subprocess
 import sys
 import tempfile
@@ -1387,7 +1388,7 @@ with sync_playwright() as p:
             sel = PAGE_HEART
             tap_heart(pg, sel, after=700)
             back = pg.evaluate(HEART, sel)
-            said = pg.evaluate("() => { const s = document.querySelector('[data-page-say]'); return s && !s.hidden ? s.textContent : null; }")
+            said = pg.evaluate(said_where.WORDS)   # the page's own line in view, else the toast (harness/said.py)
             close_ctx(ctx, pg)
             check("refused in the page (blocked after it opened), the heart goes back and the page says why, kindly",
                   back and back["pressed"] == "false" and back["n"] is None
