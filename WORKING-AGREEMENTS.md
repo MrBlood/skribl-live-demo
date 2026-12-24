@@ -615,7 +615,12 @@ blank page as full, imports that parsed but did not import.)
   before running it, so the work survives being wrong.
 - **A CHECK FOR ABSENCE MUST MATCH THE MECHANISM, NOT THE WORD**: the tag, the
   token, the parsed structure, never the sentence around it. And do not write
-  an example of a machine-read literal in prose the machine reads.
+  an example of a machine-read literal in prose the machine reads. AND A SHORT
+  WORD IS NEVER LOOKED FOR IN A PAGE'S CODE AS BARE LETTERS: a page carries
+  random keys (a token, a push key, each post's id), and three letters sit
+  inside one by chance about one page in 900. Ask for it where a person could
+  read it, between things that are not a key's characters. (Main red after
+  #1499, one row of verify_sociallikes: "Xia", and nothing of hers shown.)
 - **A POPULATION THAT SPANS ROUTES CARRIES THE ROUTE IN ITS IDENTITY**: key a
   cross-page census by `(route, id)`; same markup is not same behaviour.
 - **A ROW ABOUT WORDS FITTING IS READ IN CI'S FACE BEFORE IT MERGES.** CI's

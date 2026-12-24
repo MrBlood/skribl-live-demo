@@ -343,6 +343,18 @@ class Person:
             return []
 
 
+def shown(name, html):
+    """Is `name` in the page as something a person could read? A page carries
+    random keys (a token, a push key, each post's id: letters, digits, - and
+    _), about 280 places in a member's view of a post where three letters can
+    start, so "Xia" sits inside one by chance about one page in 900. Main was
+    red for exactly that, once, with nothing of anybody's shown (Dec 23, after
+    #1499: 'names in the page [\'Xia\']', and no @xia, no Xia Chen, no "Liked
+    by"). A name on the page stands between things that are not a key's own
+    characters: a tag, a quote, a space, a comma."""
+    return re.search(r"(?<![A-Za-z0-9_-])" + re.escape(name) + r"(?![A-Za-z0-9_-])", html) is not None
+
+
 def browser_as(b, who, screen="phone", scheme="light", reduced=False, init=None):
     kw = {"reduced_motion": "reduce"} if reduced else {}
     ctx = b.new_context(color_scheme=scheme, extra_http_headers={"X-Forwarded-For": who.xff if who else address()},
@@ -1759,7 +1771,12 @@ with sync_playwright() as p:
             html = pg.content()
             other = pg.evaluate("() => ({ by: !!document.querySelector('[data-like-by]'), sheet: !!document.getElementById('likeSheet') })")
             close_ctx(ctx, pg)
-            names = [n for n in ("@xia", "@yan", "@zed", "@abe", "Xia", "Yan Dray", "Zed Eck", "Abe Finch") if n in html]
+            check("the instrument: a name is found where a person could read it, and not where its letters sit inside a key",
+                  shown("Xia", "<b>Liked by Xia and Wes</b>") and shown("Xia", '"name": "Xia Chen"') and shown("@xia", '<a href="/@xia">')
+                  and shown("Xia", "Liked by Yan, Xia and Wes") and not shown("Xia", 'content="q7XiaB0_kPz"')
+                  and not shown("Xia", "/s/Xia4kd9Qz_w/poster") and not shown("Xia", 'nonce="a-Xia-b"'),
+                  "in words, in a quoted name, in a link: found; inside a token, an id and a nonce: not")
+            names = [n for n in ("@xia", "@yan", "@zed", "@abe", "Xia", "Yan Dray", "Zed Eck", "Abe Finch") if shown(n, html)]
             check("nobody else is shown who: on a liker's own view there is no 'Liked by…', no sheet of who, and none of"
                   " the others' names or handles anywhere in the page",
                   not other["by"] and not other["sheet"] and not names, f"{other}; names in the page {names}")

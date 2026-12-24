@@ -74708,3 +74708,42 @@ LEARNED, FOR THE NEXT SESSION:
   the grid was tried through it.
 - A LONG SESSION OFFERS THE NEW ONE ITSELF. The owner had to ask after the conversation had been cut down
   several times. At a natural stop, say so and offer the handoff, before it is asked.
+
+## After v331 -- Main red after #1499, and not of it: a liker's first name looked for as three bare letters in a page's code (Dec 23, about 6:10 PM)
+
+MAIN after the handoff (#1499, c0f88b9, run 51472888917, the first full run of a tree carrying #1497 and
+#1498): 29 jobs green of 30, and ONE RED, sqlite 13/16, one row of verify_sociallikes (113 of 114):
+"nobody else is shown who: on a liker's own view there is no 'Liked by...', no sheet of who, and none of the
+others' names or handles anywhere in the page", with `{'by': False, 'sheet': False}; names in the page
+['Xia']`. The same suite on the postgresql lane, the same code, was green.
+
+READ BEFORE A CAUSE WAS NAMED. The row asked whether any of eight strings was anywhere in the page's HTML:
+four handles ("@xia"), three whole names ("Yan Dray") and one first name by itself, "Xia". What the red run
+found was that one alone: no "@xia", no "Xia Chen", no "Liked by" line, no sheet. A name shown to somebody
+comes with at least one of those.
+
+WHAT IT WAS: THREE LETTERS INSIDE A KEY. A member's view of a post carries random keys, letters, digits, -
+and _: the push key (87 characters), the page's token (43), a mark of 22, and an 11-character id for every
+post and face on it. Counted on the practice site's post page: 18 such runs, 281 places where three letters
+can start. So a given three letters sit inside one of them about ONE PAGE IN 900 (64 x 64 x 64 over 281).
+The row runs on both lanes after every merge, which is a red by chance about once in 470 merges, and Dec
+23's was it. Nothing in #1497 to #1499 touches likes.
+
+THE MEND (harness/verify_sociallikes.py, the suite alone): `shown(name, html)` finds a name only where a
+person could read it, between things that are not a key's own characters (a tag, a quote, a space, a
+comma), so "Liked by Xia and Wes", a quoted "Xia Chen" and a link to /@xia are found, and "q7XiaB0_kPz" is
+not. A row beside it shows the finder telling the two apart, seven cases.
+
+SHOWN RED, AND GREEN (harness/tools/breaks.py, section 8 alone, each on its own server): the unbroken tree
+10/10; a copy where likes.for_maker gives "who liked" to anybody signed in, 9/10, red on that row and no
+other. So the row still catches a liker being shown who else liked.
+
+LOOKED FOR ELSEWHERE, ONCE: every suite's rows that ask whether a short capitalised word is in a page's
+code. This was the only one.
+
+IN WORKING-AGREEMENTS: a short word is never looked for in a page's code as bare letters (under "A check
+for absence must match the mechanism").
+
+Main's watch opened issue #1500 ("main is red at c0f88b9") at 6:06 PM. #1495, the afternoon's, was closed
+by the green run after #1496 (51466626410, 30 jobs of 30, read at 5:33 PM). The next fully green run closes
+#1500 by itself.
