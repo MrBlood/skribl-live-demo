@@ -3023,6 +3023,9 @@ the owner's questions on 47 and 48, which stay the owner's.
     and the switches in words (the lock, Two hands). Admins only, a 404 to
     anybody else, from Settings. BUILT Dec 20 (DECISIONS.md, "Running Blooby,
     built"; the owner's "All yes, build Running Blooby" to its mock).
+    AND THE PHONE'S OWN STOPWATCH BESIDE THE SERVER'S, Dec 23 (the three
+    days' brief; DECISIONS.md, "The phone's own stopwatch"): tap to
+    painted, by page, totals only. The Pad and Flip come next, by a seam.
 20. N7 Your signed-in devices. BUILT Dec 20 (DECISIONS.md, "Your signed-in
     devices, built"; the owner's "Yes to all" to its mock): Settings'
     Signing out lists each, one signed out from another.
