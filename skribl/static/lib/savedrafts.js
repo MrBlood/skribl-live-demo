@@ -1241,6 +1241,59 @@
     return acts;
   }
 
+  /* WHAT A FILE MUST BE BEFORE AN EDITOR OPENS IT OVER A DRAWING (the developer
+     audit of Dec 24, its first, ninth and tenth; tried here the same day: a
+     line drawn and kept, then Open a file on {"name":"settings","version":1},
+     and the Pad said "Opened your file" over an empty canvas, its kept copy
+     gone with it). Each editor asked the file for a marker (a version, a list
+     called frames) and took the rest on trust: what was missing became an
+     empty drawing, and the drawing that was there made way for it.
+
+     fileKind(d) says what a parsed file IS, and changes nothing:
+       'pad'    a drawing: it says so (playbackMode 'replay') and is one page,
+                or it is the Pad's first kind of file, the drawing at the top
+                with no pages;
+       'flip'   a flip: it says so, or it has more than one page, whatever
+                it says (what app.js normalizeSkribl takes two pages that do
+                not say for; the Pad opened such a file as its first page
+                alone and dropped the rest, and two pages that call
+                themselves a drawing would be nobody's to open: in Flip every
+                page of them is there);
+       'either' one page that does not say: each editor opens it, as it did;
+       null     not a drawing's file. Every page must be one an editor knows:
+                the pages of today (strokeGroups), Flip's first (strokes), a
+                long drawing's packed page, a recipe for a page in between,
+                or a page that holds only what lies under the lines (a
+                painted ground, a photo, a song). A page with no drawing in
+                it at all is still a page: it says so with an empty list,
+                and is not the same as no list.
+     NEVER A REAL FILE REFUSED: the rule asks for something a drawing holds,
+     and takes every kind either editor has written or its reader takes
+     (app.js normalizeSkribl, flip.js healFrame); it is not a schema.
+     The same rule for both editors, here, where neither is the other's. */
+  function holds(o) {   // what lies under the lines, with or without any
+    return typeof o.baseSnapshot === 'string' || (!!o.photo && typeof o.photo === 'object') ||
+      (!!o.music && typeof o.music === 'object');
+  }
+  function isPage(f) {
+    return !!f && typeof f === 'object' && !Array.isArray(f) &&
+      (Array.isArray(f.strokeGroups) || Array.isArray(f.strokes) ||
+       (!!f.packed && typeof f.packed === 'object') || (!!f.gen && typeof f.gen === 'object') || holds(f));
+  }
+  function fileKind(d) {
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
+    if (Array.isArray(d.frames) && d.frames.length) {
+      if (!d.frames.every(isPage)) return null;
+      if (d.playbackMode === 'flip' || d.frames.length > 1) return 'flip';
+      return d.playbackMode === 'replay' ? 'pad' : 'either';
+    }
+    if (Array.isArray(d.strokes) && (d.strokeGroups == null || Array.isArray(d.strokeGroups))) return 'pad';
+    // ...or the first kind with nothing drawn over its photo, its song or
+    // its painted ground: it says it is a drawing's (a version) and holds one.
+    if (d.strokes == null && (d.version != null || d.schemaVersion != null) && holds(d)) return 'pad';
+    return null;
+  }
+
   global.SkriblSavedDrafts = {
     /* opts: {kind, serialize(), load(obj), hasContent(), busy() -> media still
               being read, thumbnail() -> canvas, otherUrl() -> the other
@@ -1277,6 +1330,9 @@
       opts._current = id; opts._base = opts._forgotBase || null; held(id);
       keptWork = f.work || null; opts._selfOnly = !!f.only; opts._selfTitle = f.title || null;
     },
+    /* What a parsed file is, before an editor opens it: 'pad', 'flip',
+       'either' or null (fileKind, above). */
+    fileKind: fileKind,
     /* SAVED MEANS SAVED IN THE STUDIO: the Pad asks as Done says Saved. */
     keepSelf: keepSelf,
     keeping: function () { return keepRun; },

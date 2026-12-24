@@ -522,7 +522,15 @@ stays a sleep.
   drag draws nothing and starts no take; a reload keeps the drawing's name,
   its pauses and its viewers' speed; New Skribl clears a photo on its own; an
   image export taken mid-replay is the whole drawing; a draft opened over a
-  drawing never played paints its see-through strokes once.
+  drawing never played paints its see-through strokes once. And, from the
+  developer audit of Dec 24: a file is asked what it is before the drawing
+  makes way for it (one that is no drawing's is refused whatever marker it
+  carries, more than one page is a flip's whatever the file says, a take
+  still recording is left be, a drawing's file still opens, a load that
+  stops lays the drawing back); lines all undone are still there to Redo
+  after a reload; a photo alone is kept when another drawing is opened over
+  it; words typed for a post stay with their drawing; a save that was
+  refused is not called kept, and the way to Flip asks first.
 - `verify_flipedges.py` — Flip's edges the same review found, with a real
   mouse or touch, desk and phone where they differ, each red on the code
   before its fix: Undo clear works when tapped; a new document starts with
@@ -530,7 +538,10 @@ stays a sleep.
   shifted the pages; the page bar takes no press during playback on a desk;
   Select through here works on a phone; after Cut, Paste is within reach on
   a blank page and Ctrl+V pastes; the strip counts pages, not the paste
-  ghost; a tile's x says its arm out loud and names its page.
+  ghost; a tile's x says its arm out loud and names its page. And, from the
+  developer audit of Dec 24: a file is asked what it is before the pages
+  make way for it (a list called frames that holds no page is refused, a
+  flip's file still opens, one that stops going in lays the pages back).
 - `verify_viewedges.py` — the viewing pages' edges the review after v326
   found, each driven on the real page and each red on the code before its
   fix: leaving the Gallery's full screen puts the card back on top; the
