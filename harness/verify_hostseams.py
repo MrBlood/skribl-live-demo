@@ -122,6 +122,30 @@ check("no CSRF token is issued when the host declined one",
       "csrf=False records a decision; it does not install a no-op validator")
 
 
+print("\nSKRIBL'S OWN ANSWERS UNDER A HOST carry its baseline, and the host's own are the host's (Dec 24)")
+# The blueprint's own hook (skribl/security.py _security_headers): a host is not
+# the standalone app, whose every answer the app's own hook covers
+# (verify_csp), so under a host this is all that says them. With the rule that
+# no page of Skribl's uses the camera, the microphone or where the person is.
+app_h, _db_h = host_app(7)
+
+
+@app_h.route("/the-hosts-own")
+def _the_hosts_own():
+    return "a page of the host's"
+
+
+c_h = app_h.test_client()
+_mine, _theirs = c_h.get("/api/skribls"), c_h.get("/the-hosts-own")
+BASELINE = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin",
+            "Permissions-Policy": "camera=(), microphone=(), geolocation=()"}
+check("under a host, an answer of Skribl's own says nosniff, its referrer policy, and that the page uses no camera,"
+      " no microphone and not where you are; a page of the host's own is given none of the three",
+      _mine.status_code == 200 and _theirs.status_code == 200
+      and all(_mine.headers.get(k) == v for k, v in BASELINE.items()) and not any(k in _theirs.headers for k in BASELINE),
+      json.dumps({"Skribl's": {k: _mine.headers.get(k) for k in BASELINE}, "the host's": {k: _theirs.headers.get(k) for k in BASELINE}}))
+
+
 print("\n#8 — the author block says what Skribl knows, and nothing it doesn't")
 r = c_a.get(f"/api/skribls/{_pid}")
 author = r.get_json()["author"]

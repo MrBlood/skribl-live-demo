@@ -1889,7 +1889,7 @@ with sync_playwright() as p:
         check("every Skribl file the site names (skribl_asset) is there",
               files and not missing, f"{sorted(files)}; missing {missing}")
 
-    if part(9, "the empty Gallery's words: a post puts a drawing there, no tick named"):
+    if part(9, "the empty Gallery's words: a drawing posted as art shows up there"):
         # Until Nov 14 the first visit held Skribl's own Gallery section, whose
         # empty state named the Pad's Post sheet's tick ("Show in the public
         # gallery") and the Library (the macro's door='app'; verify_standin's
