@@ -88,7 +88,10 @@ Flip, follows, likes, a thread, reposts, a quote, bookmarks). `practice_site.py
 FOLDER [PORT]`, the folder a scratch one outside the repository (it holds
 each person's passkey and cookies); `DEMO_FAST=1` for two drawn posts, a Flip
 and no faces in three or four minutes, about twelve whole; run again it goes
-on where it stopped; `--stop` stops its server. Its docstring says how to
+on where it stopped; `--stop` stops its server; `--dressed` starts it as
+blooby.app serves it (the Pad and Flip on their own pages in Blooby's own
+dress: the way back, the Studio on the menu, posting on the site), which is
+the one to walk as a person. Its docstring says how to
 look as one of them (their cookies in a browser). A fresh local site is one
 member on an empty Home and the live one is locked to its owner, so this is
 how a session sees Blooby full. It found `demo_people.py` stale the evening it

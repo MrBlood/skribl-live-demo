@@ -13,7 +13,19 @@ comments, reposts, quotes and bookmarks through the site's own endpoints.
 
     python3 harness/tools/practice_site.py FOLDER [PORT]      (PORT: 5002)
     DEMO_FAST=1 ...       two drawn posts, a Flip and no faces: three or four minutes
+    ... --dressed         as blooby.app serves it (IN BLOOBY'S OWN DRESS, below)
     ... --stop            stop the server FOLDER's site.json names
+
+IN BLOOBY'S OWN DRESS. The Pad and Flip on their own pages (the Studio's Draw,
+the Home Screen app) are Skribl's own unless the address is one the site calls
+home (SKRIBL_SOCIAL_HOME_HOSTS, app.py): at blooby.app they wear Blooby's mark,
+have the way back, the Studio on their menu, and post on the site. Without it
+a walk from the Studio lands in an editor nobody at blooby.app sees: no arrow,
+Skribl's Library on the menu (Dec 24: the first walk of the three days read
+that as a person stranded). --dressed names this site's own address as home
+and leaves it unlocked (BLOOBY_LOCK=0). The pages over which an editor opens
+(Make's Draw, a draw-back) are the same either way, but for the mark. A site
+already up keeps the dress it started in: --stop it, then start it again.
 
 FOLDER is a scratch folder OUTSIDE the repository: it gets the database
 (site.db), the server's log, site.json (the address, the server's pid and its
@@ -75,6 +87,7 @@ def up(base):
         return False
 
 
+DRESS = {"SKRIBL_SOCIAL_HOME_HOSTS": "localhost", "BLOOBY_LOCK": "0"}
 if SITE.exists():
     site = json.load(open(SITE))
     BASE, FIRST = site["base"], site["first"]
@@ -88,8 +101,12 @@ else:
     site = {"base": BASE, "first": FIRST, "env": keep, "pid": 0}
 # What a suite's own server takes out of its settings, so the site is itself and nothing else.
 for k in ("SKRIBL_SOCIAL", "SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_DEMO_IDENTITY",
-          "SKRIBL_DEMO_LOGIN_KEY", "SKRIBL_SOCIAL_HOSTS", "SKRIBL_SOCIAL_HOME_HOSTS", "SKRIBL_SQLITE_FOREIGN_KEYS"):
+          "SKRIBL_DEMO_LOGIN_KEY", "SKRIBL_SOCIAL_HOSTS", "SKRIBL_SOCIAL_HOME_HOSTS", "SKRIBL_SQLITE_FOREIGN_KEYS", "BLOOBY_LOCK"):
     ENV.pop(k, None)
+# ...and its dress, said once as it starts: kept in site.json, so the next start is the same site.
+if "--dressed" in sys.argv:
+    site["env"].update(DRESS)
+ENV.update({k: v for k, v in site["env"].items() if k in DRESS})
 
 if not up(BASE):
     subprocess.run([PY, "-c", "from app import app, db; app.app_context().push(); db.create_all()"],
@@ -105,7 +122,7 @@ if not up(BASE):
         time.sleep(0.25)
     else:
         sys.exit("the server did not answer: " + open(HERE / "server.log").read()[-800:])
-print("the site:", BASE, " its folder:", HERE, flush=True)
+print("the site:", BASE, " its folder:", HERE, " in Blooby's own dress" if "SKRIBL_SOCIAL_HOME_HOSTS" in site["env"] else " (Skribl's own on the editors' pages: --dressed)", flush=True)
 
 
 def invite():
