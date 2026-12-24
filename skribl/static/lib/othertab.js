@@ -212,6 +212,18 @@
               s.setItem(WAIT + id, JSON.stringify({ w: id, at: Date.now(), data: aside }));
               put.push(WAIT + id);
             }
+            /* THE QUESTION MAY HAVE STOOD A WHILE (the developer audit of Dec
+               24, its fourth and eighth): another tab can have drawn on since,
+               and the slot then holds a drawing newer than the one this page
+               is showing and just kept. Written over here, its newest line
+               was in no tab, no draft and no waiting copy. So what the slot
+               holds, if this tab neither wrote nor opened it, waits, exactly
+               as a write would have made it wait (write(), above). */
+            var o = owner(), cur = s.getItem(key);
+            if (cur && !mine(o)) {
+              s.setItem(WAIT + o.w, JSON.stringify({ w: o.w, at: o.at, data: cur }));
+              put.push(WAIT + o.w);
+            }
             s.setItem(key, entry.data);
             s.setItem(OWNER, JSON.stringify({ w: 'opened-' + Date.now().toString(36), at: Date.now() }));
             s.removeItem(entry.key);

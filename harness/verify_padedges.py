@@ -424,6 +424,48 @@ with sync_playwright() as sp:
           and back2[2]["after the reload"] == {"lines": 0, "redo": True, "said": ""} and back2[2]["after Redo"] == 2
           and not back2[1]["errors"] and not back2[2]["errors"], json.dumps(back2))
 
+    # THE AUDIT'S SEVENTH: a photo with no line yet is a drawing begun. Another drawing waiting, "Open it", and the
+    # photo was kept nowhere (its bytes left in the store with nothing to open them).
+    print("\nPAD — a photo alone is kept when another drawing is opened over it")
+    ctx = b.new_context(**DESK)
+
+    def tab(path="/skribl-pad"):
+        pg = ctx.new_page()
+        pg.goto(BASE + path, wait_until="load")
+        pg.wait_for_function("() => typeof strokeGroups !== 'undefined' && !!window.SkriblDraftStore && !!window.SkriblSavedDrafts", timeout=15000)
+        pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
+        return pg
+    one = tab()
+    one.evaluate("() => localStorage.clear()")
+    one.reload(wait_until="load")
+    one.wait_for_function("() => typeof strokeGroups !== 'undefined' && !!window.SkriblDraftStore", timeout=15000)
+    two = tab()
+    stroke(one, [(100, 200), (400, 220)], steps=12)
+    one.wait_for_function("() => !!localStorage.getItem('skribl_autosave_v1')", timeout=10000)
+    one.wait_for_timeout(1500)
+    add_photo(two)
+    two.wait_for_function("() => { try { const r = JSON.parse(localStorage.getItem('skribl_autosave_v1')); return !!(r && r.photoMeta && r.photoMeta.name); } catch (e) { return false; } }", timeout=10000)
+    two.wait_for_timeout(600)
+    one.close()
+    two.close()
+    third = tab()
+    third.wait_for_timeout(900)
+    asked7 = third.evaluate("() => { const b = document.querySelector('.othertab'); return !!b && !b.hidden; }")
+    photo7 = third.evaluate(PHOTO_ON)
+    before7 = third.evaluate("() => window.SkriblSavedDrafts.list().then(l => l.length, () => -1)")
+    if asked7:
+        third.click(".othertab-open")
+        third.wait_for_load_state("load")
+        third.wait_for_function("() => typeof strokeGroups !== 'undefined' && !!window.SkriblSavedDrafts && strokes.length > 0", timeout=15000)
+        third.wait_for_timeout(900)
+    kept7 = third.evaluate("() => window.SkriblSavedDrafts.list().then(l => l.map(d => d.title || ''), () => null)")
+    said7 = third.evaluate("() => { const t = document.getElementById('toast'); return t && !t.hidden ? t.textContent.trim() : ''; }")
+    check("a photo with no line yet, and another drawing opened over it from the question: the photo's drawing is kept in"
+          " Drafts first, and the Pad says where it went",
+          asked7 and photo7 and before7 == 0 and kept7 is not None and len(kept7) == 1 and "Drafts" in said7,
+          json.dumps({"asked": asked7, "the photo on": photo7, "drafts before": before7, "drafts after": kept7, "said": said7}))
+    ctx.close()
+
     # THE AUDIT'S FOURTEENTH: a file opened with the storage refusing every write. The pill said so; the Pad's own
     # count said nothing had changed since the last write that took, and Menu > Flip left without a word.
     print("\nPAD — a save that was refused is not called kept: the way to Flip asks first")
@@ -433,9 +475,18 @@ with sync_playwright() as sp:
     pg.wait_for_function("() => !!localStorage.getItem('skribl_autosave_v1')", timeout=10000)
     mine = pg.evaluate("() => { const d = serializeSkribl(); d.title = 'Paper kite'; return d; }")
     ctx.close()
+    # ...A DRAWING JUST OPENED IS NOT WHAT IS KEPT until its own write takes (it counts as a change): read with
+    # every write held off, so nothing can have taken.
+    ctx, pg, errs = page_on(b)
+    pg.evaluate("() => { window.__write = writeAutosave; writeAutosave = function () {}; }")
+    open_file(pg, as_file("kite.skribl", mine), wait=900)
+    unkept = pg.evaluate("() => ({ points: strokes.length, durable: draftIsDurable() })")
+    check("a drawing just opened from a file is not counted as kept before its own write has taken",
+          unkept["points"] > 5 and unkept["durable"] is False, json.dumps(unkept))
+    ctx.close()
     ctx, pg, errs = page_on(b)
     kept_before = pg.evaluate("() => ({ durable: draftIsDurable(), slot: !!localStorage.getItem('skribl_autosave_v1') })")
-    pg.evaluate("""() => { const put = Storage.prototype.setItem;
+    pg.evaluate("""() => { const put = window.__put = Storage.prototype.setItem;
       Storage.prototype.setItem = function (k, v) { if (k === 'skribl_autosave_v1') throw new DOMException('Full', 'QuotaExceededError'); return put.call(this, k, v); }; }""")
     got = open_file(pg, as_file("kite.skribl", mine), wait=1500)
     refused = pg.evaluate("() => ({ points: strokes.length, durable: draftIsDurable(), slot: !!localStorage.getItem('skribl_autosave_v1'),"
@@ -450,10 +501,8 @@ with sync_playwright() as sp:
           and refused["durable"] is False and refused["slot"] is False and asked == {"at": "/skribl-pad", "sheet": True},
           json.dumps({"a fresh Pad": kept_before, "after the file": refused, "Menu > Flip": asked}))
     # ...AND ONCE A WRITE TAKES, IT IS KEPT AGAIN: the storage back, the sheet put away, a line drawn.
-    pg.evaluate("() => { delete Storage.prototype.setItem; }")
+    pg.evaluate("() => { Storage.prototype.setItem = window.__put; }")
     pg.click("#leaveCancel")
-    pg.evaluate("() => { const b = document.getElementById('editBtn') || document.querySelector('[data-keep-drawing]'); if (b && b.getClientRects().length) b.click(); }")
-    pg.wait_for_timeout(300)
     pg.evaluate("() => flushPadDraft()")
     pg.wait_for_timeout(300)
     again = pg.evaluate("() => ({ durable: draftIsDurable(), slot: !!localStorage.getItem('skribl_autosave_v1') })")

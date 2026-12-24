@@ -1306,6 +1306,46 @@ with sync_playwright() as _p2:
           f"made {_made}, offered {bool(_offered)}, kept {len(_k)}, opened "
           + (f"{_same['pts']:,} points on {_same['pages']} pages, {_same['off']} off, groups {_same['groups']}" if _same else "nothing"))
     _ctx.close()
+    # THE DEVELOPER AUDIT OF DEC 24, its fourth and eighth: a question left standing, another tab drawing on meanwhile,
+    # and "Open it" on the old question wrote the waiting drawing over the newest one, which was then in no tab, no
+    # draft and no waiting copy. lib/othertab.js swap(). And its seventh, the Pad's: a photo alone is a drawing begun.
+    for _ed, _path, _sel, _key, _boot in (("Pad", "/skribl-pad", "#canvas", "skribl_autosave_v1", "pad"),
+                                          ("Flip", "/flip", "#pad", "skribl_flip_autosave_v1", "flip")):
+        def _open4(ctx):
+            pg = ctx.new_page()
+            pg.set_viewport_size({"width": 1100, "height": 860})
+            pg.goto(BASE + _path, wait_until="load")
+            pg.wait_for_function(f"() => window.__skriblBoot && window.__skriblBoot.{_boot}")
+            pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+            return pg
+        _ctx = _b2.new_context()
+        _a = _open4(_ctx); _b = _open4(_ctx)
+        _ink(_a, _sel, -160); _a.wait_for_timeout(1800)          # A, one line
+        _ink(_b, _sel, 40); _b.wait_for_timeout(1800)            # B, one line: A's waits
+        _a.close(); _b.close()
+        _t1 = _open4(_ctx); _t1.wait_for_timeout(700)            # the newest (B) opens; A is offered, and left standing
+        _asked = _t1.evaluate(_BAR)
+        _t2 = _open4(_ctx); _t2.wait_for_timeout(700)            # another tab: the same question, put away
+        if _t2.evaluate(_BAR):
+            _t2.click(".othertab-x")
+        if _ed == "Pad":                                          # B is opened drawn: Keep drawing, then a second line
+            _t2.evaluate("() => { const k = document.getElementById('addTakePill'); if (k && !k.hidden && k.getClientRects().length) k.click(); }")
+            _t2.wait_for_timeout(300)
+        _ink(_t2, _sel, 120); _t2.wait_for_timeout(1800)
+        _newest = _n(_t2.evaluate(f"() => localStorage.getItem('{_key}')"))
+        _t2.close()
+        _old = _n(_t1.evaluate("() => JSON.stringify(typeof serializeAutosave === 'function' ? serializeAutosave() : serializeFlip({ media: false, recipes: true, pack: true }))"))
+        _t1.click(".othertab-open")
+        _t1.wait_for_load_state("load")
+        _t1.wait_for_function(f"() => window.__skriblBoot && window.__skriblBoot.{_boot}")
+        _t1.wait_for_timeout(900)
+        _now = _n(_t1.evaluate(f"() => localStorage.getItem('{_key}')"))
+        _wait4 = [_n(v) for _, v in _t1.evaluate(_WAIT, _key)]
+        check(f"{_ed}: \"Open it\" on a question left standing does not write over what another tab drew meanwhile: the"
+              f" waiting drawing opens, and the newest one (its second line too) waits beside it",
+              bool(_asked) and bool(_newest) and bool(_old) and _newest[0] > _old[0] and _now is not None and _now != _newest
+              and _newest in _wait4, f"this tab showed {_old}; another tab made {_newest}; opened {_now}; waiting {_wait4}")
+        _ctx.close()
     _b2.close()
 
 bad = [r for r in results if not r[0]]

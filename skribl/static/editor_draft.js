@@ -1397,7 +1397,10 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
   if (padSlot) padSlot.offer({
     restored: !!saved && !draftAsked && !onlyUndone,
     note: (words) => showToast(words, null),
-    current: () => (hasContent || strokes.length || redoStack.length || wordsWaiting()) ? JSON.stringify(serializeAutosave()) : null,
+    // ...a photo or a track alone is a drawing begun too (the audit's
+    // seventh: "Open it" over a photo with no line yet kept nothing of it,
+    // and its bytes stayed in the store with nothing to open them).
+    current: () => (hasContent || strokes.length || redoStack.length || wordsWaiting() || _mediaPresent()) ? JSON.stringify(serializeAutosave()) : null,
     keep: () => window.SkriblOtherTab.keepShown(),
     fresh: () => window.SkriblOtherTab.wordsAway(),
     later: (text, at) => {
