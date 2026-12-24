@@ -75550,10 +75550,21 @@ beside them; with an editor in the count, "The slowest took 5.5 s" beside four q
 number with no name to chase. CAL'S CALL, in the spirit of the yes ("by page ... and chase what the phone
 shows"), SHOWN TO THE OWNER IN ITS PICTURE: the row's own words are unchanged.
 
-WHAT THE HARNESS SAW, for what it is worth: on a suite's own development server with nothing slowed, the Pad's
-first open over Home took 5.5 and 6.6 s to ready (its first byte at about half a second; the rest is its files,
-one after another from a server made for development), and Flip after it 1.5 s. That is this box, not a phone:
-the owner's own two numbers are what the device checklist now asks for.
+WHAT THE HARNESS SAW, AND WHAT IT WAS. On a suite's own server, with nothing slowed, the Pad's first open over
+Home took 5.5 and 6.6 s to ready, and Flip after it 1.5 s. THAT IS A SERVER'S FIRST SERVE, NOT A PHONE'S WAIT, AND
+IT WAS NEARLY SHOWN TO THE OWNER AS ONE: the first picture of the row said "the Pad 6.3 s", from a practice site
+started a minute before. A process that has just started strips and packs each of the editors' files the first
+time it is asked for (docs/INTEGRATION.md, `warm_assets`: "about 3 s of server work for the Pad's files on a fast
+machine, 8.8 s on the live demo's"); live, gunicorn does that work before the first visitor (gunicorn.conf.py).
+Measured apart (the scratchpad's probe/pad_ready_where.py: the same tap on a server that has served the files
+once, a new browser each time): asked for at once, first byte at 18 ms, its scripts done at 365 ms, the editor's
+`ready` at 394 ms, 139 files; Flip, 496 ms. THE PICTURE SHOWN IS A WARM SERVER AND A SLOW PHONE (both editors
+opened once from a desk first, where nothing is counted; then the CPU four times slower, 1.6 Mbps and 150 ms, as
+harness/tools/firstink.py's): "The Gallery 0.5 s · Home 0.4 s · Flip 2.8 s · the Pad 4.9 s. The slowest took
+4.9 s, of 6 taps in the last hour." That is the lab's own five seconds again (first ink at 5.2). The suite holds
+no number for it, only that the count is the frame's own. A NUMBER FROM A SERVER THAT HAS JUST STARTED IS THE
+SERVER'S: an editor is opened once before it is timed. The owner's own two numbers are what the device checklist
+now asks for.
 
 CHECKS, `verify_socialsafety` part 0 (run first), five rows more, the part 15 rows and the suite 57:
 - by itself: the two kinds and their words; four kinds named, the slowest the last of them where it would not
