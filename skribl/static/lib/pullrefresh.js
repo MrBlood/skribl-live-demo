@@ -28,7 +28,9 @@
  *   data-pull-from     where a pull may begin, a selector. The editors name
  *                      their top bar: a pull that starts on the paper is a
  *                      line, as it always was (lib/offline.js, 4, "a downward
- *                      stroke must never reload the page").
+ *                      stroke must never reload the page"). For a page, the
+ *                      bare page under a short one's last thing is the page
+ *                      too (below).
  *   data-pull-ask      an address that says the page can come back, asked
  *                      before the page is left (below). The site names its
  *                      health check; the editors name none.
@@ -107,7 +109,16 @@
     return a.tagName === 'INPUT' && !/^(button|checkbox|radio|range|submit|reset|file|color|image)$/.test(a.type || '');
   }
   function mayStart(t) {
-    if (gone || !t || !t.closest || (fromSel && !t.closest(fromSel))) return false;
+    if (gone || !t || !t.closest) return false;
+    // THE BARE PAGE UNDER A SHORT ONE'S LAST THING IS THE PAGE TOO (Dec 24, found
+    // by the iPhone engine's walk with one thing broken: Search, an empty
+    // Studio, Letters end well above the bar, and a finger on the empty ground
+    // under them is on <body> itself, which is in nothing the page named: a
+    // pull begun there did nothing). The body and no child of it: the bar
+    // along the bottom, a sheet and a toast are things of their own, and stay
+    // out. A page alone: the editors' pull is their top bar's.
+    var bare = kind === 'page' && (t === doc.body || t === root);
+    if (fromSel && !bare && !t.closest(fromSel)) return false;
     if (top() > 0) return false;
     var c = root.classList, b = doc.body.classList;
     if (c.contains('skribl-sheet') || c.contains('skribl-immersive') || c.contains('skribl-fullscreen')) return false;
