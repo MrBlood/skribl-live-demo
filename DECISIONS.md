@@ -75730,3 +75730,104 @@ LEARNED since the night's handoff (each is whole in its entry above):
   server was).
 - A MOCK'S STAND-IN IS HELD AGAINST THE SITE LIKE ANYTHING ELSE: the same finger, photographed, pixel for pixel;
   and its pictures carry no ground of their own.
+
+## After v331 -- As the pull catches, the ring hops, and a phone that can, ticks (the owner's "A and yes", Dec 24)
+
+THE OWNER, Dec 24, about 5:00 AM (Mountain Time), to the mock "When the pull catches"
+(https://claude.ai/artifact/WqqhHBZDAjCjTCWPb9q12r), whose page asked "Tell me: Now, A, B or C", and of the tick
+for friends on Android, "Shall the pull give one at the same moment, beside whichever you pick? My pick: yes":
+
+"A and yes"
+
+(sent, and sent again a few minutes later, the same three words). A PLAIN YES TO BOTH: A, the hop; and yes, the
+tick. Between the two the owner had stopped the first and asked: "What is happening, why is it stopped?  What's
+next?" ANSWERED AT ONCE, AND IT WAS A FAIR QUESTION: nothing was wrong. The session had ended its turn at 4:42 AM
+with everything merged, and was waiting on two things it had named only in passing: the owner's pick, and
+GitHub's run of the last merge, with an hourly check-in set to read it. To the owner, up early, that read as
+stopped. SAID BACK IN ONE LINE BEFORE BUILDING: when you pull a page down, the ring gives one tiny hop (up 5px
+and home) at the moment it catches, and on Android phones the phone gives one short tick at that same moment;
+the same on Blooby's pages, the Pad and Flip; no hop with Reduce Motion on.
+
+WHAT IT IS, AS BUILT (Skribl's lib/pullrefresh.js, the one module that is the pull on the site's pages and on the
+Pad's and Flip's top bar; no stylesheet changed, no template, nothing of the site's own):
+- THE HOP. At the moment the pull is far enough (64px of gap; `is-ready`) the ring is given one animation of the
+  script's own: `translate` 0, 5px up at 0.38 of the way, 1px under at 0.72, home; 380 ms on
+  `cubic-bezier(.3,.7,.4,1)`. IT IS THE PAD PEN'S OWN HOP WHEN IT IS READY (lib/penswoosh.js, the owner's "calm
+  open": "it has to be subtle cuz it happens a lot"), move for move, so Blooby says "ready" one way. A row reads
+  the two files and holds them to the same four moves and the same pace.
+- THE TICK. In the same breath the script asks the phone for 15 ms of vibration, where a phone has such a thing
+  to ask (`navigator.vibrate`). Looked up before it was offered (the mock's entry): Android's Chrome and
+  Samsung's browser give it once the page has had one tap of a person's; Firefox on Android takes the call and
+  makes none; no iPhone has it, and there the script asks nothing.
+- ONCE A CATCH. Pulled further, nothing more. Eased back a little under the catch and down again, nothing more
+  (a finger that trembles at the line does not chatter). Eased back 12px or more under it and brought down
+  again, it catches again. A new pull starts clean.
+- REDUCE MOTION: no hop. The tick is given: it is no motion on the screen, and under Reduce Motion it is the one
+  sign of the catch there is. CAL'S CALL, SAID TO THE OWNER.
+- NO SIGNAL, ON THE SITE: neither. The site's pull asks an address before it reloads (#1503) and with no signal
+  reloads nothing; a pull that will not reload has not caught. The editors name no address (they come back
+  from the phone's own copy), so there the catch is the catch, signal or none.
+- LET GO IN THE MIDDLE OF THE HOP, the ring turns as it did: the hop is `translate` and the turning is
+  `transform`, two things that do not fight.
+
+FLIP: THE SAME, AND THE PAD: one script, so the top bar's pull on both editors hops and ticks as the site's does.
+The first open's budget is untouched: the script is fetched in the Home Screen app alone, after the page is up.
+
+THE FOUR WORDS, as the mock said them: powerful (you know it caught while your finger is still down), playful
+(the pen's own little hop), simple (no words, nothing to learn), kind (nothing jumps; easing back still undoes
+it). And beneath them: not by itself; it lets a person trust the tool and forget it.
+
+CHECKS, `verify_pull`, nine rows more (the suite 93):
+- on a site page in the app, with a phone that ticks played (what it was asked for is kept): nothing before the
+  catch; at it, one hop under way (380 ms, the curve) and one tick of 15 ms; THE HOP'S OWN TRAVEL READ OFF THE
+  HOP ITSELF with its clock in the check's hand (5px up, 1px under, from 0 to 0), so no frame is waited for and
+  none can come late;
+- once a catch: further, nothing; eased back to 60px and down, nothing; eased back to 46px and down, one hop and
+  one tick more;
+- nothing went wrong on the page through it;
+- Reduce Motion: no hop, the tick given, the mark saying still and ready;
+- a phone with no tick to give (an iPhone, played): asked nothing, the hop given, nothing wrong;
+- no signal on the site: the ring drawn as far as it goes, no hop, no tick;
+- the hop is the pen's own: the two files' moves and pace;
+- the Pad, and Flip: the same catch from the top bar, and the same again with no signal.
+THE SUITE'S OWN FINGER NOW RESTS BEFORE A ROW READS THE RING: the rows that are not about the hop read where the
+ring rests, and the hop is a third of a second of somewhere else. Waited for by name (no hop under way), never
+by a pause.
+SHOWN RED, thirteen breaks, each on a copy of the tree with one thing broken and a server of its own
+(harness/tools/breaks.py; the unbroken tree beside them 87/87):
+- the catch never said: 81/87 (the hop's row, the once row, Reduce Motion's, the iPhone's, the Pad's, Flip's);
+- said on every move under the finger: 40/44 (hops and ticks without end: four rows);
+- any easing back catches again (the 12px taken away): 43/44 (the once row);
+- never again in the same pull: 43/44 (the once row);
+- the hop given under Reduce Motion: 43/44;
+- no tick at all: 82/87 (five rows);
+- the tick asked, unguarded, of a phone that has none: 43/44 (the iPhone's row: the page's own error, and no hop);
+- no signal still catches on the site: 43/44;
+- no signal stops the editors' catch as well: 41/43 (the Pad's row and Flip's);
+- a bigger hop (9px): 83/87 (the hop's row, the pen's-own row, the Pad's, Flip's);
+- a slower hop (600 ms): 40/44;
+- a long tick (150 ms): 41/44;
+- the Pad pen's own hop changed and the pull's not (6px): 43/44 (the pen's-own row).
+
+THE SUITES IT TOUCHES (the file is fetched in the Home Screen app alone, after the page is up), three at a time:
+verify_pull 93/93 (5.9 minutes alone, 6.3 beside two others, of its ten on CI; its weight in harness/shard.py
+goes from 270 to 350), verify_offline 33/33, verify_jsstrip 41/41, verify_firstopen 17/17, verify_seam 628/628,
+verify_integration 29/29, verify_docs 170/170; and the iPhone engine's walk, on Chromium here, 34/34 (its pull
+rows read the gap, never the ring, so the hop is nothing to them; read before the push, as the lanes that run
+only after a merge are to be). The gate's own list 25/25. The full battery was not run; main's run after the
+merge is.
+
+MAIN, as this is written (5:45 AM): the run after #1515 (51577748280) is 28 jobs green and TWO RED, AND NEITHER
+IS #1515'S (it changed the walk and documents). THE WALK ITSELF, MENDED, IS GREEN ON THE IPHONE ENGINE there: its
+first run on the real one. The two reds are glide rows on the postgresql lanes, in the same minute:
+verify_sheetstill 27/28 ("Pad, a phone: what each choice shows or takes away glides": Wrapping paper's content
+not seen to glide) and verify_sheetswipe 246/247 ("the music drawer: closing a door from the drawer's end, its
+tile glides rather than leaps: largest move 522px in a 17ms frame ..., total 150px over 92 frames"). Both suites
+alone here: 28/28 and 247/247 (the same tile: 81px its largest frame, 416px in all). Both jobs run again at
+5:36 AM; main's watch opened issue #1516. NOT EXPLAINED YET, AND NOT WAVED AWAY: 522px in a frame that was on time
+is not a late frame, and where the whole way read 150px for 416 the row's own scene had gone differently. It is
+the next thing read after this merges.
+
+NOT SEEN ON AN IPHONE, AND THE TICK NEVER FELT: this box has neither phone. docs/DEVICE-CHECKLIST.md has the
+hop's taps for the owner (is it enough to know it caught? too little, too much?) and a line for a friend's
+Android. If the hop is too quiet on glass, B and C are still in the mock, and the hop's size is one number.
