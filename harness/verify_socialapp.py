@@ -159,6 +159,18 @@ Chromium's virtual authenticator for the site's people.
      signed out nobody asks; in a folder there is none; BLOOBY_NO_SIGNAL=0
      takes it away from a browser that has it.
 
+  22. AN EDITOR THAT DOES NOT COME IS PUT AWAY (walked Dec 24, Make with no
+     signal: "Opening the Pad…" over the whole screen and nothing to press;
+     social.js padOver): every overlay carries the words; with a signal the
+     Pad comes as it did; with none the overlay is put away by itself, the
+     toast says the site's one sentence, Make is there with its words, and
+     the next tap asks afresh; a drawing Make holds is still handed over;
+     after six seconds of nothing, Back under the veil's words, which puts
+     it away and says nothing.
+
+  TWO FILES: this one runs every section but 21 and 22, verify_socialapp2.py
+  those two, 10 in both (LATER, below).
+
 SOCIALAPP_PART=<n>[,<m>] runs those sections only (calibration); a section
 makes the people it needs. Every row was shown red by breaking one part and
 green as built: DECISIONS.md, "Blooby on the Home Screen" (and for 19, "The
@@ -190,13 +202,30 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "harness"))
 sys.path.insert(0, str(ROOT))
 PART = os.environ.get("SOCIALAPP_PART", "")
+# TWO FILES (Dec 24): this one runs every section but the ones LATER names,
+# and verify_socialapp2.py runs it again with SOCIALAPP_HALF=2 for those, 10
+# (no page errors) in both. Whole, the suite took 350 s on CI before sections
+# 21 and 22 came (two starts of its server, and waits of six seconds that are
+# the thing read), which would have put it past four fifths of its ten
+# minutes. Every section makes the people it needs, so none leans on another.
+# SOCIALAPP_PART runs the sections it names, from either file. THE HALF RUNS
+# ITS OWN SECTIONS, a row at the end, holds each file to its half.
+LATER = frozenset({21, 22})
+HALF = os.environ.get("SOCIALAPP_HALF", "1")
+if HALF not in ("1", "2"):
+    sys.exit('SOCIALAPP_HALF names no half: "1" or "2"')
+RAN = []      # the sections this run ran, for THE HALF RUNS ITS OWN SECTIONS
 results = []
 check = make_check(results, with_detail=True)
 
 
 def part(n, label):
-    if PART and str(n) not in PART.split(","):
+    if PART:
+        if str(n) not in PART.split(","):
+            return False
+    elif n != 10 and (n in LATER) != (HALF == "2"):
         return False
+    RAN.append(n)
     print(f"\nSOCIALAPP {n} — {label}")
     return True
 
@@ -3429,6 +3458,204 @@ with sync_playwright() as pw:
         except Exception as exc:  # noqa: BLE001
             stopped(21, exc)
 
+    if part(22, "an editor that does not come is put away, with a word; after a long wait, Back (Dec 24)"):
+        try:
+            # WALKED Dec 24, Make with no signal: a tap on Draw left "Opening the Pad…" over the whole screen with
+            # nothing to press; in the Home Screen app, which has no Back, the one way out was to close the app.
+            # social.js padOver, THE EDITOR THAT DID NOT COME.
+            NETWORK22 = "That didn’t reach us. Check your connection and try again."
+            PAD22 = """() => { const w = document.getElementById('composePad'), f = w.querySelector('iframe'), back = w.querySelector('.facepad-back');
+              const painted = el => { if (!el) return false; const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false;
+                const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return t === el || el.contains(t); };
+              const make = document.getElementById('composeSheet'), words = document.querySelector('[data-compose-words]');
+              const said = document.querySelector('[data-site-toasts] [data-mute-said]'), toast = document.querySelector('[data-site-toasts] .mu-toast');
+              const veil = w.querySelector('.facepad-wait'), vr = veil.getBoundingClientRect(), br = back ? back.getBoundingClientRect() : null;
+              return { up: !w.hidden, ready: w.classList.contains('is-ready'), late: w.classList.contains('is-late'), src: f.getAttribute('src'),
+                       back: back ? [back.textContent, painted(back), Math.round(br.height)] : null,
+                       under: back && vr.width ? Math.round(br.top - vr.bottom) : null,
+                       mid: back && vr.width ? Math.round((br.left + br.width / 2) - (vr.left + vr.width / 2)) : null,
+                       make: !make.hidden && painted(words), words: words.value,
+                       opener: document.querySelector('#composeSheet [data-compose-open=pad]').getAttribute('aria-expanded'),
+                       inert: !!document.getElementById('main').hasAttribute('inert'),
+                       toast: toast && !toast.hidden && toast.classList.contains('is-up') && toast.getBoundingClientRect().height > 0 && said
+                         ? said.textContent.trim() : null }; }"""
+
+            def until22(page, want, secs=12):
+                t0, got = time.time(), None
+                while time.time() - t0 < secs:
+                    got = page.evaluate(PAD22)
+                    if want(got):
+                        return got
+                    page.wait_for_timeout(100)
+                return got
+
+            def make22(page):
+                go(page, "/")
+                page.tap("nav.nav .tab-make")
+                page.wait_for_function("() => { const m = document.getElementById('composeSheet'); return !!m && !m.hidden; }", timeout=10000)
+                page.wait_for_timeout(600)
+
+            def pad_frame22(page, secs=30):
+                """Make's Pad once it can be drawn on, or None."""
+                end = time.time() + secs
+                while time.time() < end:
+                    fr = next((f for f in page.frames if "/skribl-pad" in (f.url or "") and "compose=1" in (f.url or "")), None)
+                    if fr:
+                        try:
+                            fr.wait_for_function("() => !!(window.__skriblBoot && window.__skriblBoot.pad)", timeout=1000)
+                            return fr
+                        except Exception:  # noqa: BLE001 -- not yet
+                            pass
+                    page.wait_for_timeout(200)
+                return None
+
+            lena = member(b, "lena", "Lena Brandt")
+            ctx, pg = browser_as(b, lena, "phone", "light")
+
+            # EVERY OVERLAY SAYS THE WORDS: Make's three, a comment's two, the face's one.
+            carried = {}
+            OVER22 = """() => Object.fromEntries([...document.querySelectorAll('.facepad')].map(w =>
+              [w.id, [w.getAttribute('data-lost'), w.getAttribute('data-back'), !!w.querySelector('.facepad-back')]]))"""
+            go(pg, "/")
+            carried.update(pg.evaluate(OVER22))
+            pg.evaluate("""async () => { const t = document.querySelector('meta[name="social-csrf"]').content;
+              const r = await fetch('/posts', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': t },
+                body: JSON.stringify({ words: 'A post to answer.' }) }); return r.status; }""")
+            go(pg, "/@lena")
+            carried.update(pg.evaluate(OVER22))
+            pid22 = pg.evaluate("() => { const a = document.querySelector('a[href^=\"/p/\"]'); return a ? a.getAttribute('href').split('#')[0] : null; }")
+            if pid22:
+                go(pg, pid22)
+                carried.update(pg.evaluate(OVER22))
+            want22 = {k: [NETWORK22, "Back", True] for k in ("composePad", "composeFlip", "letterPad", "commentPad", "commentFlip", "facePad")}
+            check("every editor's overlay carries the site's one sentence for a thing that did not reach it, and Back: Make's"
+                  " Pad, Flip and letter, a comment's Pad and Flip, the face's Pad",
+                  carried == want22, json.dumps({"post made": bool(pid22), "carried": carried})[:700])
+
+            # WITH A SIGNAL: the Pad comes, nothing is put away, no Back.
+            make22(pg)
+            pg.fill("[data-compose-words]", "Words typed before the signal went.")
+            pg.tap("#composeSheet [data-compose-open=pad]")
+            fr = pad_frame22(pg)
+            came = until22(pg, lambda g: g["ready"])
+            check("with a signal the Pad comes as it did: the overlay up and ready, no Back, nothing said",
+                  fr is not None and came["up"] and came["ready"] and not came["late"] and came["back"][1] is False and came["toast"] is None,
+                  json.dumps(came))
+            if fr:
+                fr.click("#composeCloseBtn")
+            until22(pg, lambda g: not g["up"])
+
+            # NO SIGNAL: the editor is asked for afresh (another page of Make), and does not come.
+            make22(pg)
+            pg.fill("[data-compose-words]", "Words typed before the signal went.")
+            ctx.set_offline(True)
+            t0 = time.time()
+            pg.tap("#composeSheet [data-compose-open=pad]")
+            gone = until22(pg, lambda g: not g["up"] and g["toast"])
+            took = round(time.time() - t0, 1)
+            check("with no signal, Draw in Make: the overlay is put away by itself, the toast says \"That didn’t reach us. Check"
+                  " your connection and try again.\", and Make is there with the words as they were typed, its Draw not pressed,"
+                  " the page behind as it was",
+                  gone["up"] is False and gone["toast"] == NETWORK22 and gone["make"] and gone["words"] == "Words typed before the signal went."
+                  and gone["opener"] == "false" and gone["src"] == "about:blank" and took < 6,
+                  json.dumps({"after": took, **gone}))
+            ctx.set_offline(False)
+            pg.wait_for_timeout(3200)          # the toast's own time
+            pg.tap("#composeSheet [data-compose-open=pad]")
+            fr = pad_frame22(pg)
+            again = until22(pg, lambda g: g["ready"])
+            check("...and with the signal back, the next tap asks for the Pad afresh, and it comes",
+                  fr is not None and again["up"] and again["ready"] and again["toast"] is None and "/skribl-pad" in (again["src"] or ""),
+                  json.dumps(again))
+
+            # WHAT THE HOST HOLDS IS NOT LET GO OF: a drawing on the post, opened to be changed with no signal, is
+            # handed to the editor the next time it comes.
+            held = {}
+            if fr:
+                fr.evaluate("() => { if (window.SkriblHints) window.SkriblHints.hide(); setTool('pen'); }")
+                box = pg.evaluate("() => { const r = document.querySelector('#composePad iframe').getBoundingClientRect(); return [r.left, r.top]; }")
+                at = fr.evaluate("() => { const r = document.getElementById('canvas').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
+                x0, y0 = box[0] + at[0] + at[2] * 0.3, box[1] + at[1] + at[3] * 0.4
+                pg.mouse.move(x0, y0)
+                pg.mouse.down()
+                for i in range(1, 13):
+                    pg.mouse.move(x0 + i * 9, y0 + (i % 3) * 6, steps=2)
+                pg.mouse.up()
+                pg.wait_for_timeout(500)
+                if fr.evaluate("() => typeof recording !== 'undefined' && !!recording"):
+                    fr.click("#recordBtn")
+                    pg.wait_for_timeout(400)
+                fr.click("#postBtn")
+                pg.wait_for_timeout(700)
+                fr.evaluate("() => { const b = document.querySelector('#postAs:not([hidden]) button[data-as=post]'); if (b && !b.classList.contains('on')) b.click(); }")
+                pg.wait_for_timeout(200)
+                fr.click("#postSubmitBtn")
+                until22(pg, lambda g: not g["up"])
+                pg.wait_for_timeout(600)
+                held["added"] = pg.evaluate("() => { const d = document.querySelector('[data-compose-draft]'); return !!d && !d.hidden; }")
+                # the editor in the frame is let go of, as a page of Make opened later would find it: asked for afresh
+                pg.evaluate("() => document.querySelector('#composePad iframe').setAttribute('src', 'about:blank')")
+                pg.wait_for_timeout(300)
+                ctx.set_offline(True)
+                pg.tap("#composeSheet [data-compose-edit]")
+                lost = until22(pg, lambda g: not g["up"] and g["toast"])
+                held["no signal"] = [lost["up"], lost["toast"] == NETWORK22]
+                held["still on the post"] = pg.evaluate("() => { const d = document.querySelector('[data-compose-draft]'); return !!d && !d.hidden; }")
+                ctx.set_offline(False)
+                pg.wait_for_timeout(3200)
+                pg.tap("#composeSheet [data-compose-edit]")
+                fr2 = pad_frame22(pg)
+                until22(pg, lambda g: g["ready"])
+                pg.wait_for_timeout(1200)
+                held["handed back"] = fr2.evaluate("() => (typeof strokes !== 'undefined' ? strokes.length : -1)") if fr2 else None
+                if fr2:
+                    fr2.click("#composeCloseBtn")
+                    until22(pg, lambda g: not g["up"])
+            check("what Make holds is not let go of: a drawing on the post, opened to be changed with no signal, stays on the"
+                  " post, and is on the Pad's canvas the next time the Pad comes",
+                  held.get("added") is True and held.get("no signal") == [False, True] and held.get("still on the post") is True
+                  and (held.get("handed back") or 0) >= 1, json.dumps(held))
+
+            # A SIGNAL TOO WEAK TO LOAD OR TO FAIL: the editor's page is asked for and nothing answers. (Make still
+            # holds the drawing, which it keeps from page to page: taken off, so Draw is offered again.)
+            make22(pg)
+            if pg.evaluate("() => { const d = document.querySelector('[data-compose-draft]'); return !!d && !d.hidden; }"):
+                pg.tap("#composeSheet [data-compose-remove]")
+                pg.wait_for_timeout(500)
+            holding = []
+            pg.route("**/skribl-pad?compose=1*", lambda route: holding.append(route))
+            pg.tap("#composeSheet [data-compose-open=pad]")
+            pg.wait_for_timeout(2500)
+            early = pg.evaluate(PAD22)
+            late22 = until22(pg, lambda g: g["late"] and g["back"][1], secs=10)
+            check("a wait that goes on (the editor's page asked for, nothing answering): for the first seconds only \"Opening the"
+                  " Pad…\"; after six, Back is painted under those words, centred on them, 44px tall, and above the frame",
+                  early["up"] and not early["late"] and early["back"][1] is False
+                  and late22["late"] and late22["back"] == ["Back", True, 44] and 8 <= (late22["under"] or 0) <= 24 and late22["mid"] is not None and abs(late22["mid"]) <= 1
+                  and late22["toast"] is None,
+                  json.dumps({"at 2.5 s": {k: early[k] for k in ("up", "late", "back")}, "then": late22}))
+            pg.tap(".facepad.is-late .facepad-back")
+            backed = until22(pg, lambda g: not g["up"])
+            pg.wait_for_timeout(500)
+            backed = pg.evaluate(PAD22)
+            check("...and Back puts it away and says nothing (the person chose): Make is there, its Draw not pressed",
+                  backed["up"] is False and backed["toast"] is None and backed["make"] and backed["opener"] == "false" and not backed["late"],
+                  json.dumps(backed))
+            pg.unroute("**/skribl-pad?compose=1*")
+            for route in holding:
+                try:
+                    route.abort()
+                except Exception:  # noqa: BLE001 -- gone with its frame
+                    pass
+            pg.tap("#composeSheet [data-compose-open=pad]")
+            fr3 = pad_frame22(pg)
+            third = until22(pg, lambda g: g["ready"])
+            check("...and the next tap asks for the Pad afresh, and it comes", fr3 is not None and third["ready"] and not third["late"],
+                  json.dumps(third))
+            close_ctx(ctx, pg)
+        except Exception as exc:  # noqa: BLE001
+            stopped(22, exc)
+
     if part(10, "no page errors, no console errors and no CSP violations"):
         try:
             check("no page errors, no console errors and no CSP violations, in every browser the suite opened",
@@ -3436,6 +3663,21 @@ with sync_playwright() as pw:
         except Exception as exc:  # noqa: BLE001
             stopped(10, exc)
     b.close()
+
+# THE HALF RUNS ITS OWN SECTIONS (TWO FILES, above; verify_socialposts' row, Dec 5): run as verify_socialapp2.py it runs
+# the sections LATER names, as verify_socialapp.py every other one, 10 in both; and every number LATER names is a
+# section of this file. Without this row, a second file that lost its SOCIALAPP_HALF would run the first half again,
+# green, and the second would go unrun. Which file ran is read off the process's own command line: runpy renames
+# sys.argv[0] to this file. Not asked of a run that names its sections (SOCIALAPP_PART).
+if not PART:
+    _ran = os.path.basename(next((a for a in getattr(sys, "orig_argv", [])[1:] if a.endswith(".py")), sys.argv[0]))
+    _all = sorted({int(m) for m in re.findall(r"^\s*if part\((\d+),", Path(__file__).read_text(encoding="utf-8"), re.M)})
+    _second = _ran == "verify_socialapp2.py"
+    _want = [n for n in _all if n == 10 or (n in LATER) == _second]
+    check(f"the half runs its own sections: run as {_ran}, it ran {len(RAN)} of this file's {len(_all)} (10 in both"
+          f" halves), and LATER names sections of this file",
+          sorted(RAN) == _want and LATER <= set(_all) and len(_all) > len(LATER) >= 1,
+          f"expected {_want}; ran {sorted(RAN)}; LATER beyond the file {sorted(LATER - set(_all))}")
 
 bad = [(n, d) for ok, n, d in results if not ok]
 print("\n" + "=" * 62)

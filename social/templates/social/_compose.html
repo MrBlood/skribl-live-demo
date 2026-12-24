@@ -164,14 +164,14 @@
     </section>
   </div>
 </div>
-<div class="facepad" id="composePad" hidden data-compose="{{ url_for(skribl_bp ~ '.skribl_editor', compose=1) }}">
+<div class="facepad" id="composePad" hidden data-lost="{{ site_words.network }}" data-back="{{ site_words.back }}" data-compose="{{ url_for(skribl_bp ~ '.skribl_editor', compose=1) }}">
   <div class="facepad-scrim"></div>
   <div class="facepad-sheet" role="dialog" aria-modal="true" aria-label="Draw for your post">
     <p class="facepad-wait">Opening the Pad…</p>
     <iframe class="facepad-frame" title="The Pad: draw for your post"></iframe>
   </div>
 </div>
-<div class="facepad" id="composeFlip" hidden data-compose="{{ url_for(skribl_bp ~ '.skribl_flip', compose=1) }}">
+<div class="facepad" id="composeFlip" hidden data-lost="{{ site_words.network }}" data-back="{{ site_words.back }}" data-compose="{{ url_for(skribl_bp ~ '.skribl_flip', compose=1) }}">
   <div class="facepad-scrim"></div>
   <div class="facepad-sheet" role="dialog" aria-modal="true" aria-label="Make a flip for your post">
     <p class="facepad-wait">Opening Flip…</p>
@@ -183,7 +183,7 @@
     (letters.js), its button saying Send and its pill whom it is for; Send
     goes to /letters and lands on the two of you. The Pad only: a Flip letter
     is next. Words for what letters.js says are here, the page's. #}
-<div class="facepad" id="letterPad" hidden data-compose="{{ url_for(skribl_bp ~ '.skribl_editor', compose=1) }}"
+<div class="facepad" id="letterPad" hidden data-lost="{{ site_words.network }}" data-back="{{ site_words.back }}" data-compose="{{ url_for(skribl_bp ~ '.skribl_editor', compose=1) }}"
      data-send="{{ url_for('social.letter_send') }}" data-write-back="{{ url_for('social.letter_write_back', public_id='__ID__') }}">
   <div class="facepad-scrim"></div>
   <div class="facepad-sheet" role="dialog" aria-modal="true" aria-label="Draw your letter">

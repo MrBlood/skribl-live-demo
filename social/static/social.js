@@ -1116,6 +1116,87 @@
       letGo();
     }
 
+    /* THE EDITOR THAT DID NOT COME (walked Dec 24, Make with no signal: a tap
+       on Draw left "Opening the Pad…" over the whole screen with nothing to
+       press, and in the Home Screen app, which has no Back, the one way out
+       was to close the app). The overlay had no way out of its own: the
+       editor's × is the way, and it was the editor that had not come.
+
+       WHAT IS IN THE FRAME CAN BE ASKED, the frame being this site's own
+       address. inside() says: 'none', nothing has come yet (the frame still
+       holds the blank it started with); 'coming', an editor's page (it says
+       so as it is read, window.SKRIBL_COMPOSE), or a page still on its way;
+       'other', a page that has come whole and is no editor (a page saying
+       there is no signal, or that the site is busy); 'lost', the browser's
+       own error page, which a script may not read at all.
+
+       1. THE FRAME HAS LOADED AND NO EDITOR IS IN IT ('other', 'lost'):
+          nothing is going to say ready. The overlay is put away as a tap
+          beside it would, the toast says why in the site's one sentence for
+          it (the overlay's data-lost: site_words.network), and the frame is
+          emptied, so the next tap asks for the editor afresh (composehost
+          loads again whenever the frame is not at the address it set). WHAT
+          THE HOST HOLDS IS NOT LET GO OF (never pad.clear() here): a drawing
+          already on the post, opened to be changed, is still handed to the
+          editor the next time it comes.
+       2. NOTHING HAS COME AFTER LATE_MS (a signal too weak to load or to
+          fail; a browser that says nothing of a frame that failed): the veil
+          offers Back, above the frame, which puts it away the same and says
+          nothing: the person chose. It goes again once something comes.
+       Looked at again every two seconds while it is up and unheard. */
+    var LATE_MS = 6000, AGAIN_MS = 2000, late = 0, back = null;
+    function inside() {
+      var w;
+      try {
+        w = frame.contentWindow;
+        if (!w || !w.location || w.location.href === 'about:blank') return 'none';
+        if (w.SKRIBL_COMPOSE || w.document.readyState !== 'complete') return 'coming';
+        return 'other';
+      } catch (e) { return 'lost'; }
+    }
+    function unwatch() {
+      clearTimeout(late);
+      late = 0;
+      wrap.classList.remove('is-late');
+    }
+    function away(say) {
+      var words = wrap.getAttribute('data-lost');
+      unwatch();
+      if (!open) return;
+      pad.close();
+      try { frame.setAttribute('src', 'about:blank'); } catch (e) { /* nothing to empty */ }
+      if (o.onAway) o.onAway();
+      if (say && words && window.SocialToast) window.SocialToast.rise(words, { plain: true });
+    }
+    function look(loaded) {
+      var is;
+      if (!open || heard) { unwatch(); return; }
+      is = inside();
+      if (is === 'lost' || is === 'other') { away(true); return; }
+      /* Only the long wait shows Back: a look made because the frame loaded
+         (the blank it is cleared to loads too) changes nothing here. */
+      if (!loaded) {
+        wrap.classList.toggle('is-late', is === 'none');
+        late = setTimeout(look, AGAIN_MS);
+      }
+    }
+    function watch() {
+      unwatch();
+      if (heard) return;
+      late = setTimeout(look, LATE_MS);
+    }
+    frame.addEventListener('load', function () { look(true); });
+    (function () {
+      var sheet = wrap.querySelector('.facepad-sheet'), word = wrap.getAttribute('data-back');
+      if (!sheet || !word) return;
+      back = doc.createElement('button');
+      back.type = 'button';
+      back.className = 'btn facepad-back';
+      back.textContent = word;
+      back.addEventListener('click', function () { away(false); });
+      sheet.appendChild(back);
+    })();
+
     var pad = window.SkriblComposeHost.create({
       editor: o.editor,
       frame: frame,
@@ -1132,10 +1213,12 @@
         wrap.classList.add('is-open');
         mark(true);
         try { frame.focus({ preventScroll: true }); } catch (e) { /* not focusable yet */ }
+        watch();
       },
       onClose: function () {
         if (!open) return;
         open = false;
+        unwatch();
         wrap.classList.add('is-closing');
         wrap.classList.remove('is-open');
         mark(false);
@@ -1146,6 +1229,7 @@
       },
       onReady: function () {
         heard = true;
+        unwatch();
         wrap.classList.add('is-ready');
         paceCount();
         if (wantHelp) askHelp();

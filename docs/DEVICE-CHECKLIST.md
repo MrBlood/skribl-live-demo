@@ -615,6 +615,13 @@ a signal first (that is when the app takes the page it shows with none).
       so if a page hangs, and I turn it off with one setting on Render
       (BLOOBY_NO_SIGNAL=0).
 - [ ] The Pad and Flip with airplane mode on still open as before.
+- [ ] Airplane mode on, tap the pencil (Make), type a word, tap Draw → the
+      sheet slides away again and a note says "That didn’t reach us. Check
+      your connection and try again."; your word is still there. Not
+      "Opening the Pad…" for ever. (If it stays on "Opening the Pad…", wait
+      six seconds: a Back button should come under those words. Tell me
+      which of the two you saw: an iPhone decides that, and I could not try
+      one here.)
 
 ## Blooby on the Home Screen
 

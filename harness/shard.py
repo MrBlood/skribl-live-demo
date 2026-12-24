@@ -48,6 +48,11 @@ has, on both lanes (main after #1485, every row it had read green). It runs
 sections 1 to 11, weighed as before, and verify_keepdrawing2.py section 12,
 weighed from its own run alone here (339 s). verify_keepsheet.py's five new
 rows are weighed in from its own (300 s here against 205 before).
+Dec 24, BLOOBY AS AN APP IN TWO: verify_socialapp.py (350 s) gained sections
+21 and 22 (with no signal: Blooby's own page, and an editor that does not
+come), which start its server twice more and wait six seconds for the thing
+they read. They run as verify_socialapp2.py, weighed from its own run alone
+here (68 s beside a battery, taken as 110 for CI).
 
 Dec 6, EIGHT SHARDS, AND THE TABLE RE-WEIGHED: sqlite 2/7 was cut at the
 hour on main after #1235 (run 47667615355), its last suite, verify_wrappaper,
@@ -124,6 +129,7 @@ MEASURED = {
     "verify_replayspeed.py": 240, "verify_review.py": 80, "verify_rewrap.py": 50, "verify_sheetfit.py": 90,
     "verify_sheetstill.py": 80, "verify_sheetswipe.py": 180, "verify_smudgeblur.py": 60,
     "verify_social.py": 130, "verify_socialactivity.py": 150, "verify_socialapp.py": 350,
+    "verify_socialapp2.py": 110,
     "verify_socialart.py": 290, "verify_socialauth.py": 150, "verify_socialbookmarks.py": 120,
     "verify_socialcomments.py": 640, "verify_socialdrawback.py": 550, "verify_socialfirst.py": 100,
     "verify_socialfollow.py": 250, "verify_socialinput.py": 50, "verify_socialletters.py": 100,

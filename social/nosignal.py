@@ -14,8 +14,15 @@ keeps that one. It answers a PAGE asked for with GET, and only when the
 network cannot be reached at all: the page is always asked of the network,
 with no timeout and nothing kept, so a phone with a signal is never shown
 anything old; when that asking fails, the answer is the one page it carries,
-PAGE. Everything else (a file, the API, a form's post, a drawing) it does not
-touch, and reaches the network exactly as it would with no worker.
+PAGE. Everything else (a file, the API, a form's post, a drawing, a page
+inside a frame) it does not touch, and reaches the network exactly as it
+would with no worker.
+
+A TAP DOES NOT WAIT FOR THE WORKER: where a browser can (navigation preload),
+the page is asked of the network while the worker wakes, and the worker
+hands on what came. Measured here on a phone's page with the processor
+slowed four times (Chromium; not an iPhone): a worker put to sleep takes
+about 15 ms to start, one awake 0 to 4.
 
 THE PAGE IS THE WORKER'S OWN, WHOLE: its words, its styles and Blooby asleep
 (the kind cards' own picture, N5) are inside the script, so nothing has to be
@@ -40,7 +47,7 @@ script served is one that takes itself away from every device that has it,
 the next time each opens a page with a signal. (A worker is asked for again
 at every page a browser opens, so this reaches a phone in one page.)
 
-verify_socialapp.py 21 holds it.
+verify_socialapp2.py holds it (verify_socialapp.py's section 21).
 """
 import base64
 import json
@@ -64,14 +71,24 @@ var ON = %(on)s;
 var PAGE = %(page)s;
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
+  var reg = self.registration;
   /* Turned off (BLOOBY_NO_SIGNAL=0): it takes itself away. */
-  if (!ON) e.waitUntil(self.registration.unregister());
+  if (!ON) { e.waitUntil(reg.unregister()); return; }
+  /* THE PAGE IS ASKED FOR WHILE THE WORKER WAKES (navigation preload), where
+     a browser can: a worker put to sleep takes a moment to start, and a tap
+     must not wait for it. */
+  if (reg.navigationPreload) e.waitUntil(reg.navigationPreload.enable().catch(function () {}));
 });
 self.addEventListener('fetch', function (e) {
   var r = e.request;
-  /* A page, asked for plainly: nothing else is this worker's. */
+  /* A page of its own, asked for plainly: nothing else is this worker's. Not
+     a page inside a frame (an editor over Make: the site's own page says
+     what happened to that, social.js padOver). */
   if (!ON || r.mode !== 'navigate' || r.method !== 'GET') return;
-  e.respondWith(fetch(r).catch(function () {
+  if (r.destination && r.destination !== 'document') return;
+  e.respondWith(Promise.resolve(e.preloadResponse).then(function (ahead) {
+    return ahead || fetch(r);
+  }).catch(function () {
     return new Response(PAGE, { status: 503, statusText: 'No signal', headers: {
       'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
       'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'",

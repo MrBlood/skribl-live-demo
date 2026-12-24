@@ -8337,5 +8337,44 @@ worker, behind those three pages).
 - **Not tested here:** an iPhone. On the owner's list
   (docs/DEVICE-CHECKLIST.md).
 
-`verify_socialapp.py` 21 holds it, each row shown red; `verify_lock.py` 3 its
-open script.
+- **A tap does not wait for it:** where a browser can (navigation preload),
+  the page is asked of the network while the worker wakes, and the worker
+  hands on what came. Measured on a phone's page with the processor slowed
+  four times (Chromium; not an iPhone): a worker put to sleep takes about
+  15 ms to start, one awake 0 to 4.
+- **A page of its own, never one inside a frame** (an editor over Make):
+  what happened to that is the site's own page's to say (section 156).
+
+`verify_socialapp2.py` (verify_socialapp.py's section 21) holds it, each row
+shown red; `verify_lock.py` 3 its open script.
+
+## 156. An editor that does not come is put away (Dec 24)
+
+Walked on Dec 24, Make with no signal: a tap on Draw left "Opening the Pad…"
+over the whole screen with nothing to press. In the Home Screen app, which
+has no Back, the one way out was to close the app. The overlay had no way out
+of its own: the editor's × is the way, and it was the editor that had not
+come. So for every editor the site opens over a page (Make's Pad, Flip and
+letter, a comment's Pad and Flip, the face's Pad), in `social.js` `padOver`:
+
+- **The frame has loaded and no editor is in it** (the browser's own error
+  page, a page saying there is no signal, a page of the site's saying it is
+  busy): the overlay is put away as a tap beside it would, and the toast
+  says the site's one sentence for a thing that did not reach it ("That
+  didn’t reach us. Check your connection and try again.", `site_words.network`,
+  the pull's too). The person is back where they were, what they typed as
+  it was. The frame is emptied, so the next tap asks for the editor afresh.
+- **What the host holds is not let go of:** a drawing already on the post,
+  opened to be changed, stays on the post and is handed to the editor the
+  next time it comes.
+- **Nothing has come after six seconds** (a signal too weak to load or to
+  fail; a browser that says nothing of a frame that failed): Back, under
+  "Opening the Pad…", above the frame. It puts the overlay away and says
+  nothing: the person chose. It goes again once something comes.
+- An editor's page says it is one as it is read (`window.SKRIBL_COMPOSE`,
+  both editors); a page still on its way is waited for.
+- **Not tested here:** an iPhone, where what a frame that failed says to its
+  page is WebKit's to decide; Back after six seconds does not depend on it.
+
+`verify_socialapp2.py` (verify_socialapp.py's section 22) holds it, each row
+shown red.
