@@ -1911,6 +1911,8 @@ function endRecordingTake(quiet) {
     // The words are the owner's (plain words, the posting mock): what to do
     // next, so nobody has to learn what a take is.
     if (!quiet) showToast('Saved. Play to watch it, or Keep drawing to add more', recordBtn);
+    // AND SAVED IN THE STUDIO, where the person has one (lib/savedrafts.js keepSelf, the owner's yes, Dec 24).
+    if (!quiet && window.SkriblSavedDrafts && window.SkriblSavedDrafts.keepSelf) window.SkriblSavedDrafts.keepSelf();
   }
   updateClearVisibility();
 }

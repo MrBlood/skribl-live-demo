@@ -123,6 +123,19 @@ people.
      sittings · 3 pages" on a tile, the easel's "Started just now · 3
      sittings", its pill "3 pages, over 3 weeks"; posted, the same, and no
      times in the drawing anybody can fetch.
+  23. SAVED MEANS SAVED IN THE STUDIO (the owner's yes, Dec 24, to A on
+     "Blooby, walked": the Studio said Saved and the piece was not in it):
+     the Studio, Draw, a line, Done, and the piece is in the Studio, on the
+     easel after the arrow; Draw again, Keep drawing, Done: the same piece
+     further along, never a copy; the menu's Save still asks its name the
+     first time; left in the middle of a take and opened again from the
+     Studio it is not asked about, the canvas stays and the Studio has it; a
+     new drawing is a new piece, and two Dones at once make one; a note gone
+     stale never writes over another drawing; with no signal it says where
+     the drawing is and goes by itself when the signal is back; Done and
+     the arrow at once, and the way back waits for the piece; a full
+     Studio says so in its own words; and in a composer, or signed out,
+     Done keeps nothing but what it always did (lib/savedrafts.js keepSelf).
   9. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 STUDIO_PART=<n>[,<m>] runs those sections only (calibration). Each row was
@@ -2850,6 +2863,251 @@ with sync_playwright() as p:
                   f"drafts {n_pia}; said {full!r}; at {at22}")
         except Exception as exc:  # noqa: BLE001
             stopped(22, exc)
+
+    if part(23, "Saved means saved in the Studio: Done keeps the piece there, one piece and never a copy (Dec 24)"):
+        try:
+            # THE OWNER'S YES, Dec 24 ("I like all your ideas"), to A on the page "Blooby, walked": "a piece drawn from
+            # the Studio saves itself into the Studio, at the moment it says Saved." Walked that morning: the Studio,
+            # Draw, a line, Done, "Saved. Play to watch it, or Keep drawing to add more", back: the Studio empty.
+            # lib/savedrafts.js keepSelf, asked by the Pad as Done says Saved (app.js endRecordingTake).
+            SAVED = "Saved. Play to watch it, or Keep drawing to add more"
+            READY23 = "() => !!(window.__skriblBoot && window.__skriblBoot.pad) && !!window.SkriblSavedDrafts && typeof strokes !== 'undefined'"
+            LANDED = "() => !window.SkriblSavedDrafts.keeping()"
+            TOAST = "() => [...document.querySelectorAll('.toast, #toast')].filter(e => e.getClientRects().length).map(e => e.innerText.trim())"
+            ASKED = "() => { const a = document.querySelector('.sdrafts-ask'); return !!a && !a.hidden; }"
+
+            def pad23(pg, points=None):
+                """The Pad ready (and, with `points`, its drawing back on the canvas)."""
+                pg.wait_for_function(READY23, timeout=30000)
+                if points is not None:
+                    pg.wait_for_function("(n) => strokes.length === n", arg=points, timeout=15000)
+                pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+
+            def line23(pg, y, done=True, landed=True):
+                """A line across the Pad at `y` of its height with a real pointer; Done, and its keeping landed."""
+                # THE CANVAS WHERE IT WILL STAY, AND PAINTED THERE, before the pen goes down: for a few frames after
+                # New it is laid out again, and a press in them lands on the page behind it (under a tenth of a
+                # second, less than a finger takes from the menu; this row's pen is quicker than a finger).
+                pg.wait_for_function("""() => { const c = document.getElementById('canvas'), r = c.getBoundingClientRect();
+                  const k = [r.left, r.top, r.width, r.height].join(), still = window.__box23 === k; window.__box23 = k;
+                  return still && r.width > 50 && document.elementFromPoint(r.left + r.width * 0.2, r.top + r.height * 0.5) === c; }""", timeout=10000)
+                box = pg.eval_on_selector("#canvas", "c => { const r = c.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }")
+                pg.mouse.move(box["x"] + box["w"] * 0.2, box["y"] + box["h"] * y)
+                pg.mouse.down()
+                for i in range(1, 15):
+                    pg.mouse.move(box["x"] + box["w"] * (0.2 + i * 0.04), box["y"] + box["h"] * y + (i % 3) * 3)
+                    pg.wait_for_timeout(16)
+                pg.mouse.up()
+                pg.wait_for_function("() => typeof recording !== 'undefined' && recording && !document.body.classList.contains('stroking')", timeout=5000)
+                if done:
+                    pg.click("#recordBtn")
+                    if landed:
+                        pg.wait_for_function(LANDED, timeout=15000)
+                return pg.evaluate("() => strokes.length")
+
+            def more23(pg):
+                """Keep drawing: the next take begun."""
+                pg.wait_for_selector("#addTakePill:not([hidden])", timeout=10000)
+                pg.click("#addTakePill")
+                pg.wait_for_function("() => typeof recording !== 'undefined' && recording", timeout=5000)
+
+            def pieces23(who):
+                """Their drafts as the server has them, newest saved first: [id, title, points, updatedAt]."""
+                items = who.ctx.request.get(BASE + "/api/drafts").json().get("items", [])
+                out = []
+                for d in items:
+                    j = who.ctx.request.get(BASE + "/api/drafts/" + d["id"]).json()
+                    out.append([d["id"], d["title"], len(((j.get("payload") or {}).get("frames") or [{}])[0].get("strokes") or []), d.get("updatedAt")])
+                return out
+
+            tess = member(b, "tess", "Tess Rowan")
+            ctx, pg = browser_as(b, tess, "phone", "light")
+            w = {}
+            studio(pg, wait_player=False)
+            w["empty"] = len(pieces23(tess))
+            pg.click(".st-ways a.make-door >> nth=0")
+            pad23(pg)
+            n1 = line23(pg, 0.3)
+            w["toast"] = pg.evaluate(TOAST)
+            one = pieces23(tess)
+            w["one"] = [[d[1], d[2]] for d in one]
+            w["arrow"] = pg.evaluate("() => { const b = document.getElementById('editorBackBtn'); return !!(b && b.getClientRects().length); }")
+            pg.click("#editorBackBtn")
+            pg.wait_for_url(re.compile(r"/studio(\?|$)"), timeout=10000)
+            studio(pg)
+            g1 = pg.evaluate(READ_STUDIO)
+            e1 = g1.get("easel") or {}
+            check("the Studio, Draw, a line, Done: it says \"Saved. Play to watch it, or Keep drawing to add more\", and the"
+                  " piece is in the Studio, its lines whole; the arrow, and it stands on the easel under its own name",
+                  w["empty"] == 0 and w["toast"] == [SAVED] and len(one) == 1 and one[0][2] == n1 and n1 > 5 and w["arrow"]
+                  and e1.get("title") == one[0][1] and bool(one[0][1]),
+                  json.dumps({"seen": w, "points": n1, "easel": {k: e1.get(k) for k in ("title", "line")}})[:500])
+
+            # ONE PIECE, NOT A COPY: Draw again (the page has forgotten which draft its canvas was), Keep drawing, Done.
+            pg.click(".st-ways a.make-door >> nth=0")
+            pad23(pg, n1)
+            forgot = pg.evaluate("() => SkriblSavedDrafts.current()")
+            more23(pg)
+            n2 = line23(pg, 0.45)
+            two = pieces23(tess)
+            named = pg.evaluate("() => (document.getElementById('skriblName') || {}).value")
+            check("...Draw again from the Studio and it is back on the canvas; Keep drawing, a line, Done: the same piece,"
+                  " further along, and still the only one (a copy of it was a second piece of the same name); its name"
+                  " is in the Pad's name tab, as a draft opened brings its own",
+                  forgot is None and len(two) == 1 and two[0][0] == one[0][0] and two[0][2] == n2 > n1 and two[0][1] == one[0][1]
+                  and named == one[0][1],
+                  json.dumps({"the page remembered": forgot, "pieces": [[d[0] == one[0][0], d[1], d[2]] for d in two], "canvas": n2, "name tab": named}))
+
+            # THE MENU'S SAVE STILL ASKS A NAME, of a piece that only ever kept itself.
+            pg.evaluate("() => { SkriblSavedDrafts.saveAsking(); }")
+            try:
+                pg.wait_for_function("() => { const s = document.getElementById('nameShell'); return !!s && s.classList.contains('open'); }", timeout=4000)
+                asks = True
+            except Exception:  # noqa: BLE001 -- the box that never opened is the row's red
+                asks = False
+            pg.press("#skriblName", "Escape")      # (the box's own key: backed out of, nothing saved)
+            pg.wait_for_function("() => { const s = document.getElementById('nameShell'); return !s || !s.classList.contains('open'); }", timeout=4000)
+            check("...and the menu's Save still asks its name the first time (a piece that only ever kept itself has not been"
+                  " asked); backed out of, it is as it was",
+                  asks and [d[:3] for d in pieces23(tess)] == [d[:3] for d in two], json.dumps({"asked": asks}))
+
+            # LEFT IN THE MIDDLE OF A TAKE, THEN OPENED AGAIN FROM THE STUDIO: no question, the canvas stays, the Studio has it.
+            more23(pg)
+            n3 = line23(pg, 0.6, done=False)
+            pg.goto(BASE + "/studio")
+            studio(pg)
+            keep_href = pg.evaluate("() => { const a = document.querySelector('[data-studio-easel] .st-acts a'); return a && a.getAttribute('href'); }")
+            pg.click("[data-studio-easel] .st-acts a")
+            pad23(pg, n3)
+            pg.wait_for_function("() => SkriblSavedDrafts.current() && !SkriblSavedDrafts.keeping()", timeout=15000)
+            asked = pg.evaluate(ASKED)
+            three = pieces23(tess)
+            check("...left in the middle of a take and opened again from the Studio's Keep drawing: it is not asked about as"
+                  " another drawing (\"Open ...? What's on your canvas now goes to Drafts first\" filed the newer one as a"
+                  " second piece of the same name); the canvas stays as it was left, and the Studio's piece is brought up to it",
+                  (keep_href or "").endswith("draft=" + one[0][0]) and not asked and len(three) == 1 and three[0][0] == one[0][0]
+                  and three[0][2] == n3 > n2 and pg.evaluate("() => strokes.length") == n3,
+                  json.dumps({"keep drawing": keep_href, "asked": asked, "pieces": [[d[0] == one[0][0], d[2]] for d in three], "canvas": n3}))
+
+            # A NEW DRAWING IS A NEW PIECE; and two Dones, the second while the first is on its way, make one.
+            pg.evaluate("() => clearAllWithUndo()")
+            pg.wait_for_function("() => strokes.length === 0 && !SkriblSavedDrafts.current()", timeout=5000)
+
+            def held23(route):
+                if route.request.method in ("POST", "PUT"):
+                    time.sleep(0.6)
+                route.continue_()
+            pg.route("**/api/drafts**", held23)
+            line23(pg, 0.3, landed=False)
+            more23(pg)
+            n4 = line23(pg, 0.5, landed=False)
+            pg.wait_for_function(LANDED, timeout=20000)
+            pg.unroute("**/api/drafts**")
+            four = pieces23(tess)
+            new = [d for d in four if d[0] != one[0][0]]
+            check("...a new drawing (New) is a new piece, the first left as it was; and two Dones, the second while the first"
+                  " is still on its way (the server held 0.6 s), make one piece holding both lines, not two",
+                  len(four) == 2 and len(new) == 1 and new[0][2] == n4 and [d for d in four if d[0] == one[0][0]][0][2] == n3,
+                  json.dumps({"pieces": [[d[0] == one[0][0], d[2]] for d in four], "canvas": n4}))
+
+            # A HINT GONE STALE NEVER WRITES OVER ANOTHER PIECE: this browser's note names the first piece, the canvas is the second.
+            first = [d for d in four if d[0] == one[0][0]][0]
+            pg.evaluate("(a) => { localStorage.setItem('skribl.drafts.held.pad', a[0]); localStorage.setItem('skribl.drafts.held.pad.base', a[1]); }", [first[0], first[3]])
+            pg.reload()
+            pad23(pg, n4)
+            more23(pg)
+            n5 = line23(pg, 0.7)
+            five = pieces23(tess)
+            check("...and a note gone stale never writes over another drawing: this browser's note of which draft its canvas"
+                  " was made to name the first piece, the canvas the second; a line, Done: the first piece is as it was"
+                  " (its lines, its moment), and what is on the canvas is kept whole as a piece of its own",
+                  [d[:4] for d in five if d[0] == first[0]] == [first[:4]] and any(d[2] == n5 for d in five if d[0] != first[0]),
+                  json.dumps({"the first, before and after": [first[2:4], [d[2:4] for d in five if d[0] == first[0]]],
+                              "pieces": [[d[0] == first[0], d[2]] for d in five], "canvas": n5}))
+
+            # NO SIGNAL AS DONE IS PRESSED: said, nothing lost, and it goes by itself when the signal is back.
+            more23(pg)
+            ctx.set_offline(True)
+            n6 = line23(pg, 0.85)
+            off = {"toast": pg.evaluate(TOAST), "canvas": pg.evaluate("() => strokes.length"),
+                   "owed": pg.evaluate("() => localStorage.getItem('skribl.drafts.held.pad.owed')")}
+            ctx.set_offline(False)
+            back_by = None
+            t0 = time.time()
+            while time.time() - t0 < 12:
+                if any(d[2] == n6 for d in pieces23(tess)):
+                    back_by = round(time.time() - t0, 1)
+                    break
+                pg.wait_for_timeout(250)
+            off["owed after"] = pg.evaluate("() => localStorage.getItem('skribl.drafts.held.pad.owed')")
+            check("...with no signal as Done is pressed it says so in place of Saved (\"Kept on this device. Your Studio gets"
+                  " it when you’re back online.\"), the drawing whole on the canvas; and with the signal back it goes by"
+                  " itself, no tap asked",
+                  off["toast"] == ["Kept on this device. Your Studio gets it when you’re back online."] and off["canvas"] == n6
+                  and off["owed"] == "1" and back_by is not None and off["owed after"] is None,
+                  json.dumps(dict(off, **{"in the Studio after (s)": back_by})))
+
+            # DONE, AND THE ARROW AT ONCE: the way back waits for a piece still on its way.
+            def held23b(route):
+                if route.request.method in ("POST", "PUT"):
+                    time.sleep(0.6)
+                try:
+                    route.continue_()
+                except Exception:  # noqa: BLE001 -- its page gone before it was let go: the row reads what the Studio has
+                    pass
+            more23(pg)
+            pg.route("**/api/drafts**", held23b)
+            n7 = line23(pg, 0.2, landed=False)
+            pg.click("#editorBackBtn")
+            pg.wait_for_url(re.compile(r"/studio(\?|$)"), timeout=10000)
+            pg.unroute("**/api/drafts**")
+            studio(pg)
+            went = pieces23(tess)
+            check("...and Done, then the arrow at once, the piece still on its way (the server held 0.6 s): the way back waits"
+                  " for it, and the Studio it goes back to has the piece with its last line",
+                  any(d[2] == n7 for d in went) and n7 > n6, json.dumps({"pieces": [d[2] for d in went], "canvas": n7}))
+            close_ctx(ctx, pg)
+
+            # A FULL STUDIO: said in the Studio's own words, nothing lost, nothing made.
+            quin = member(b, "quin", "Quin Adler")
+            tiny23 = thumb_of((124, 92, 255), (120, 90))
+            for k in range(100):
+                save_draft(quin, "pad", f"Piece {k}", drawing(seed=k, n=6), tiny23)
+            ctx, pg = browser_as(b, quin, "phone", "light")
+            pg.goto(BASE + "/skribl-pad")
+            pad23(pg)
+            n7 = line23(pg, 0.4)
+            full = {"toast": pg.evaluate(TOAST), "canvas": pg.evaluate("() => strokes.length"),
+                    "drafts": db("select count(*) from skribl_drafts where user_id = (select public_id from social_people where handle = ?)", ("quin",))[0][0]}
+            close_ctx(ctx, pg)
+            check("...and a full Studio says so in its own words (\"Kept on this device. Your Studio is full. Release a piece,"
+                  " or delete one, to make room for this one.\"): the drawing whole on the canvas, and no piece made",
+                  full["toast"] == ["Kept on this device. Your Studio is full. Release a piece, or delete one, to make room for this one."]
+                  and full["canvas"] == n7 > 5 and full["drafts"] == 100, json.dumps(full))
+
+            # NOT IN A COMPOSER (its drawing is its post's), and not signed out: Done keeps nothing anywhere but the device.
+            ctx, pg = browser_as(b, tess, "phone", "light")
+            before = len(pieces23(tess))
+            pg.goto(BASE + "/skribl-pad?compose=1")
+            pad23(pg)
+            comp = {"studio": pg.evaluate("() => window.SKRIBL_DRAFTS.studio"), "mode": pg.evaluate("() => window.SKRIBL_MODE")}
+            line23(pg, 0.5)
+            comp["after"] = len(pieces23(tess))
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, None, "phone", "light")
+            pg.goto(BASE + "/skribl-pad")
+            pad23(pg)
+            line23(pg, 0.5)
+            out = {"signedIn": pg.evaluate("() => window.SKRIBL_DRAFTS.signedIn"), "toast": pg.evaluate(TOAST),
+                   "here": pg.evaluate("async () => (await SkriblSavedDrafts.list()).length")}
+            close_ctx(ctx, pg)
+            check("...in a composer (a post's drawing is its post's) Done keeps nothing in the Studio; and signed out it says"
+                  " Saved as it always did and makes no draft in the browser either",
+                  comp["mode"] == "compose" and comp["studio"] is False and comp["after"] == before
+                  and out["signedIn"] is False and out["toast"] == [SAVED] and out["here"] == 0,
+                  json.dumps({"composer": comp, "pieces before": before, "signed out": out}))
+        except Exception as exc:  # noqa: BLE001
+            stopped(23, exc)
 
     if part(9, "no page errors, no console errors, no CSP violations"):
         check("no page errors, console errors or CSP violations on any page this suite opened", not ERRS, "; ".join(ERRS[:6]))
