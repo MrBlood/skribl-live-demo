@@ -3202,6 +3202,195 @@ with sync_playwright() as pw:
         except Exception as exc:  # noqa: BLE001
             stopped(20, exc)
 
+    if part(21, "with no signal, a page of Blooby's is Blooby's own: \"No signal. What you made is safe.\" (Dec 24)"):
+        try:
+            # THE OWNER'S YES, Dec 24, to D on the page "Blooby, walked": with no signal a tap on a page of Blooby's
+            # landed on the phone's own grey error page. social/nosignal.py: a worker behind the site's pages that
+            # answers a page it cannot fetch with Blooby's own, and does nothing else.
+            NS_REG = """async () => { const r = await navigator.serviceWorker.getRegistration('/');
+              return r && r.active ? { scope: new URL(r.scope).pathname, script: new URL(r.active.scriptURL).pathname, state: r.active.state } : null; }"""
+            NS_PAGE = """() => { const q = s => document.querySelector(s), a = q('main a'), img = q('main img'), r = a ? a.getBoundingClientRect() : null;
+              const at = img ? (() => { const b = img.getBoundingClientRect(); return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) === img; })() : false;
+              const cs = e => e ? getComputedStyle(e) : null;
+              return { title: document.title, h1: q('h1') ? q('h1').textContent.trim() : null, words: q('main p') ? q('main p').textContent.trim() : null,
+                       again: a ? [a.textContent.trim(), a.getAttribute('href'), Math.round(r.height), Math.round(r.width)] : null,
+                       blooby: img ? [img.naturalWidth > 0, Math.round(img.getBoundingClientRect().width), at] : null,
+                       scripts: document.scripts.length, links: document.querySelectorAll('link[rel=stylesheet]').length,
+                       over: document.documentElement.scrollWidth - innerWidth,
+                       ground: cs(document.documentElement).getPropertyValue('--page').trim(), ink: cs(q('h1')) && cs(q('h1')).color,
+                       ink2: cs(q('main p')) && cs(q('main p')).color, fill: cs(a) && cs(a).backgroundColor, on: cs(a) && cs(a).color,
+                       size: [cs(q('h1')).fontSize, cs(q('main p')).fontSize, cs(a).fontSize] }; }"""
+
+            def until21(page, js, want, secs=20):
+                """js's answer (awaited), asked again until `want` says yes; the last answer when the time is up. (A
+                wait_for_function predicate that is async is not awaited: the promise itself is its yes.)"""
+                t0, got = time.time(), None
+                while time.time() - t0 < secs:
+                    got = page.evaluate(js)
+                    if want(got):
+                        return got
+                    page.wait_for_timeout(150)
+                return got
+
+            def lum21(c):
+                v = [int(x) for x in re.findall(r"\d+", c)[:3]] if "rgb" in c else [int(c.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)]
+                f = [(x / 255) / 12.92 if x / 255 <= 0.03928 else ((x / 255 + 0.055) / 1.055) ** 2.4 for x in v]
+                return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]
+
+            def ratio21(ink, ground):
+                hi, lo = sorted((lum21(ink), lum21(ground)), reverse=True)
+                return round((hi + 0.05) / (lo + 0.05), 2)
+
+            noa = member(b, "noa", "Noa Reyes")
+            # A TAB ASKS FOR NONE (the browser has its own page for no signal, and its own way to try again).
+            ctx, pg = browser_as(b, noa, "phone", "light", ua=IPHONE_UA)
+            go(pg, "/", wait=1200)
+            tab21 = {"meta": pg.evaluate("() => !!document.querySelector('meta[name=\"social-no-signal\"]')"),
+                     "worker": pg.evaluate("async () => !!(await navigator.serviceWorker.getRegistration('/'))")}
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, noa, "phone", "light", ua=IPHONE_UA, init=(STANDALONE, SPLASHED))
+            go(pg, "/")
+            meta = pg.evaluate("() => { const m = document.querySelector('meta[name=\"social-no-signal\"]'); return m ? [m.getAttribute('content'), m.getAttribute('data-scope')] : null; }")
+            reg = until21(pg, NS_REG, lambda r: bool(r) and r["state"] == "activated")
+            st, hd, body = get("/no-signal.js")
+            script = body.decode("utf-8", "replace")
+            check("signed in and opened from the Home Screen, a page of the site's asks for the worker that stands behind the"
+                  " top (/no-signal.js, scope /), and it is up; a tab's page says where it is and asks for none; its script"
+                  " is anybody's, checked again at every page (no-cache), and carries the one page whole, under 16 KB",
+                  tab21 == {"meta": True, "worker": False}
+                  and meta == ["/no-signal.js", "/"] and reg == {"scope": "/", "script": "/no-signal.js", "state": "activated"}
+                  and st == 200 and "javascript" in (hd.get("Content-Type") or "") and hd.get("Cache-Control") == "no-cache"
+                  and "var ON = true;" in script and "What you made is safe." in script and "data:image/webp;base64," in script
+                  and len(body) < 16000,
+                  json.dumps({"a tab": tab21, "meta": meta, "worker": reg, "script": [st, hd.get("Content-Type"), hd.get("Cache-Control"), len(body)]}))
+
+            # NO SIGNAL: another page of the site's is asked for.
+            go(pg, "/explore")
+            behind = pg.evaluate("() => navigator.serviceWorker.controller ? new URL(navigator.serviceWorker.controller.scriptURL).pathname : null")
+            asked = []
+            pg.on("request", lambda r: asked.append(r.url.replace(BASE, "")))
+            ctx.set_offline(True)
+            r_off = pg.goto(BASE + "/@noa")
+            off = pg.evaluate(NS_PAGE)
+            off_asked = [u for u in asked if not u.startswith("data:")]
+            pg.emulate_media(color_scheme="dark")
+            dark = pg.evaluate(NS_PAGE)
+            pg.emulate_media(color_scheme="light")
+            check("with no signal, a page of the site's asked for is Blooby's own page, at the address asked for: \"No signal\","
+                  " \"What you made is safe. Try again when you’re back.\", Blooby asleep painted at 64px, and Try again"
+                  " (a link to the same address, 52px tall); it runs no script and asks the network for nothing",
+                  behind == "/no-signal.js" and r_off is not None and r_off.status == 503 and pg.url == BASE + "/@noa"
+                  and off["title"] == "No signal — Blooby" and off["h1"] == "No signal"
+                  and off["words"] == "What you made is safe. Try again when you’re back."
+                  and off["again"][:3] == ["Try again", "", 52] and off["blooby"] == [True, 64, True]
+                  and off["scripts"] == 0 and off["links"] == 0 and off["over"] <= 0 and off_asked == ["/@noa"],
+                  json.dumps({"behind the page before": behind, "status": r_off.status if r_off else None, "page": off, "asked": off_asked})[:900])
+            tones = {k: {"title": ratio21(v["ink"], v["ground"]), "words": ratio21(v["ink2"], v["ground"]), "Try again": ratio21(v["on"], v["fill"])}
+                     for k, v in (("light", off), ("dark", dark))}
+            check("...in the site's own ground and ink, light and dark as the phone is (#f7f5fa and #0f1218), every word 4.5:1"
+                  " or better on what is behind it, at 16px or more",
+                  off["ground"] == "#f7f5fa" and dark["ground"] == "#0f1218" and all(x >= 4.5 for t in tones.values() for x in t.values())
+                  and all(float(z.replace("px", "")) >= 16 for z in off["size"]),
+                  json.dumps({"grounds": [off["ground"], dark["ground"]], "contrast": tones, "sizes": off["size"]}))
+
+            # THE SIGNAL BACK: Try again is the page that was asked for.
+            ctx.set_offline(False)
+            with pg.expect_navigation(timeout=20000):
+                pg.click("main a")
+            pg.wait_for_function("() => document.readyState === 'complete' && !!window.SocialSheet", timeout=15000)
+            back = {"at": pg.url.replace(BASE, ""), "name": pg.evaluate("() => (document.querySelector('.pf-name, h1') || {}).textContent || ''").strip()}
+            check("...and with the signal back, Try again is the page that was asked for", back["at"] == "/@noa" and "Noa" in back["name"], json.dumps(back))
+
+            # WITH A SIGNAL IT CHANGES NOTHING: a page is the server's every time, an old address still goes on, a form's post goes.
+            nc = noa.ctx.request
+            go(pg, "/@noa")
+            tok21 = pg.get_attribute("meta[name=social-csrf]", "content")
+            said21 = "Signal " + secrets.token_hex(3)
+            edit = pg.request.post(BASE + "/you/edit", form={"csrf": tok21, "name": said21, "bio": "", "link": ""},
+                                   headers={"Origin": BASE}, max_redirects=0)
+            go(pg, "/@noa")
+            fresh21 = pg.evaluate("() => document.body.innerText")
+            pg.goto(BASE + "/social/explore")
+            pg.wait_for_function("() => document.readyState === 'complete'", timeout=15000)
+            old21 = pg.url.replace(BASE, "")
+            check("with a signal the worker changes nothing: a page is the server's own every time (a name changed is the"
+                  " name shown at the next look), and an old address still goes on to its new one",
+                  edit.status in (302, 303) and said21 in fresh21 and old21 == "/explore",
+                  json.dumps({"the edit": edit.status, "the new name shown": said21 in fresh21, "an old address lands at": old21}))
+
+            # THE PAD KEEPS ITS OWN: Skribl's worker behind its page, and its own copy with no signal.
+            pg.goto(BASE + "/skribl-pad")
+            pg.wait_for_function("() => !!(window.__skriblBoot && window.__skriblBoot.pad)", timeout=30000)
+            pad_reg = until21(pg, "async () => { const r = await navigator.serviceWorker.getRegistration(location.href); return r && r.active ? [new URL(r.scope).pathname, new URL(r.active.scriptURL).pathname, r.active.state] : null; }",
+                              lambda r: bool(r) and r[0] != "/" and r[2] == "activated")
+            pg.reload()
+            pg.wait_for_function("() => !!(window.__skriblBoot && window.__skriblBoot.pad)", timeout=30000)
+            ctx.set_offline(True)
+            try:
+                pg.reload()
+                pg.wait_for_function("() => !!(window.__skriblBoot && window.__skriblBoot.pad)", timeout=30000)
+                pad_off = {"pad": True, "title": pg.title(), "no signal page": pg.evaluate("() => document.title.indexOf('No signal') === 0")}
+            except Exception as exc:  # noqa: BLE001 -- a Pad that did not open is the row's red
+                pad_off = {"pad": False, "why": str(exc).splitlines()[0][:140]}
+            ctx.set_offline(False)
+            check("the Pad keeps its own: Skribl's worker stands behind its page (the nearer one), and with no signal the"
+                  " Pad still opens from its own copy, not onto the no-signal page",
+                  pad_reg == ["/skribl-pad", "/sw.js", "activated"] and pad_off.get("pad") is True and pad_off.get("no signal page") is False,
+                  json.dumps({"behind the Pad": pad_reg, "with no signal": pad_off}))
+            close_ctx(ctx, pg)
+
+            # SIGNED OUT, nobody's page asks for it.
+            ctx, pg = browser_as(b, None, "phone", "light")
+            go(pg, "/")
+            out21 = {"meta": pg.evaluate("() => !!document.querySelector('meta[name=\"social-no-signal\"]')"),
+                     "worker": pg.evaluate("async () => !!(await navigator.serviceWorker.getRegistration('/'))")}
+            close_ctx(ctx, pg)
+            check("signed out, no page asks for it, and none stands behind the top", out21 == {"meta": False, "worker": False}, json.dumps(out21))
+
+            # TURNED OFF WITH ONE SETTING (BLOOBY_NO_SIGNAL=0): no page asks, and a browser that has it lets it go.
+            def serve21(env):
+                global SERVER
+                _stop()
+                SERVER = subprocess.Popen([sys.executable, "-m", "flask", "--app", "app", "run", "--port", str(PORT), "--no-reload"],
+                                          cwd=ROOT, env=env, stdout=_logf, stderr=subprocess.STDOUT)
+                for _ in range(160):
+                    try:
+                        with urllib.request.urlopen(BASE + "/api/skribls?limit=1", timeout=2) as r:
+                            if r.status == 200:
+                                return True
+                    except Exception:  # noqa: BLE001
+                        time.sleep(0.25)
+                return False
+            ctx, pg = browser_as(b, noa, "phone", "light", ua=IPHONE_UA, init=(STANDALONE, SPLASHED))
+            go(pg, "/")
+            had21 = until21(pg, NS_REG, lambda r: bool(r) and r["state"] == "activated")
+            up_off = serve21(dict(ENV, BLOOBY_NO_SIGNAL="0"))
+            off_script = get("/no-signal.js")[2].decode("utf-8", "replace")
+            go(pg, "/explore")
+            let_go = bool(had21) and until21(pg, "async () => !(await navigator.serviceWorker.getRegistration('/'))", lambda r: r is True) is True
+            go(pg, "/")
+            turned = {"meta": pg.evaluate("() => !!document.querySelector('meta[name=\"social-no-signal\"]')"),
+                      "behind": pg.evaluate("() => navigator.serviceWorker.controller ? new URL(navigator.serviceWorker.controller.scriptURL).pathname : null")}
+            ctx.set_offline(True)
+            try:
+                pg.goto(BASE + "/explore", timeout=8000)
+                own_error = False
+                turned["no signal page"] = pg.evaluate("() => [document.title, (document.querySelector('h1') || {}).textContent || '']")
+            except Exception:  # noqa: BLE001 -- the browser's own error page is what no worker leaves
+                own_error = True
+            ctx.set_offline(False)
+            close_ctx(ctx, pg)
+            up_on = serve21(ENV)
+            check("turned off with one setting (BLOOBY_NO_SIGNAL=0): the script served is one that holds no page and takes"
+                  " itself away, a browser that had the worker lets it go at its next page with a signal, no page asks"
+                  " for it, and with no signal the browser is as it was before",
+                  up_off and up_on and "var ON = false;" in off_script and "What you made" not in off_script and let_go
+                  and turned.get("meta") is False and own_error,
+                  json.dumps({"served": [up_off, up_on], "the script": off_script[:60].replace("\n", " "), "let go": let_go, "after": turned,
+                              "no signal then": "the browser's own" if own_error else "a page"}))
+        except Exception as exc:  # noqa: BLE001
+            stopped(21, exc)
+
     if part(10, "no page errors, no console errors and no CSP violations"):
         try:
             check("no page errors, no console errors and no CSP violations, in every browser the suite opened",

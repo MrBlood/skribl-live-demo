@@ -1852,3 +1852,35 @@ if (window.SkriblTooltip) window.SkriblTooltip.init();
   if (doc.readyState === 'complete') soon();
   else window.addEventListener('load', function () { setTimeout(soon, 0); });
 })();
+
+/* ---- BLOOBY'S OWN NO-SIGNAL PAGE (the owner's yes, Dec 24, to D on "Blooby,
+ * walked"; social/nosignal.py): with no signal, a tap on a page of Blooby's
+ * landed on the phone's own grey error page. A worker behind the site's pages
+ * answers a page that cannot be fetched with Blooby's own ("No signal. What
+ * you made is safe."), and does nothing else. Asked for here, once the page
+ * is up, by the page of somebody signed in (base.html's meta says where it
+ * is and what it stands behind).
+ *
+ * ONLY IN THE HOME SCREEN APP, as Skribl's own is (lib/offline.js, which says
+ * why): a browser's tab has the browser's own page for no signal and its own
+ * way to try again, and a worker answers a page before anything else that
+ * watches the page's requests can. In the app there is no browser around the
+ * page, and the phone's error was the whole screen.
+ *
+ * NOTHING ELSE ON A PAGE MAY LEAN ON IT: the Pad's, Flip's and the Library's
+ * pages have Skribl's own, nearer; a browser that will not take one is as it
+ * was. */
+(function () {
+  'use strict';
+  var at = document.querySelector('meta[name="social-no-signal"]');
+  if (!at || !('serviceWorker' in navigator)) return;
+  var app = navigator.standalone === true;
+  try { app = app || window.matchMedia('(display-mode: standalone)').matches; } catch (e) { /* no such question: a tab */ }
+  if (!app) return;
+  function ask() {
+    try { navigator.serviceWorker.register(at.getAttribute('content'), { scope: at.getAttribute('data-scope') || '/' }).catch(function () {}); }
+    catch (e) { /* a browser that refuses: as it was */ }
+  }
+  if (document.readyState === 'complete') ask();
+  else window.addEventListener('load', ask);
+})();

@@ -59,6 +59,9 @@ OPEN = frozenset({
     "static", "skribl.static", "social.static",
     # the two apps on a Home Screen
     "social.manifest", "skribl.skribl_manifest", "social.push_worker", "skribl.skribl_sw",
+    # ...and the worker that answers a page with no signal (nosignal.py): its
+    # script holds one page of words and Blooby asleep, nothing of anybody's
+    "social.nosignal_worker",
     # signing in, and the sign-in page's ask for a way back in
     "social.signin", "social.signin_options", "social.signin_verify", "social.signin_ask",
     # a one-time link's way back in, for a lost passkey (an admin's, or the CLI's)
