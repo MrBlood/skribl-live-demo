@@ -704,6 +704,20 @@
    * it was not shown whole. What such a page had typed is in its note all the
    * same, and the next page the store answers is given it.
    *
+   * WHERE THE PHONE CAN KEEP NOTHING, THE PAGE'S OWN HISTORY ENTRY DOES (Dec 23,
+   * the grid's square "a post being written x storage full": a phone that is
+   * full refuses every write, to the store and to the note alike; a line
+   * typed in Make was gone with the page, and nothing was said). A page's
+   * place in the tab's history can hold a little, and needs no storage: so
+   * what a put says (as its note would say it: its words, never a drawing)
+   * goes there when, and only when, both the store and the note refused it.
+   * It is there after a reload and after Back to this page, for as long as
+   * the tab lives; not after the app is closed. ONLY THEN: a record the store
+   * or the note took is theirs alone, so nothing posted or let go elsewhere
+   * ever comes back out of an entry; a put they take again lets the entry's
+   * go, and so does drop. `SocialKept.held(state)` gives a page that writes
+   * its own entry (a profile's tabs) the same state with what is held here.
+   *
    *   SocialKept.once(kept, typed) -> what a box shows when kept words come
    *   back to it over words already there: EACH ONCE. What is there may be the
    *   kept words themselves: a browser puts a field's words back as it comes
@@ -741,10 +755,43 @@
           if (j.length <= 2 * NOTE_MAX) full = j;
         } catch (e) { /* its signature alone */ }
       }
-      try { window.localStorage.setItem(SIGN + k, full); } catch (e) {
+      try { window.localStorage.setItem(SIGN + k, full); return true; } catch (e) {
         /* No room for the words: its signature alone, as it was; no storage: one record, as it was. */
-        try { if (full !== bare) window.localStorage.setItem(SIGN + k, bare); } catch (e2) { /* none */ }
+        try { if (full !== bare) { window.localStorage.setItem(SIGN + k, bare); return false; } } catch (e2) { /* none */ }
       }
+      return false;
+    }
+    /* THE PAGE'S OWN HISTORY ENTRY (above): what it holds for a name, and
+       putting it there or letting it go, every other thing the entry's state
+       says left as it is. */
+    var ENTRY = 'bloobyKept';
+    function entry(k) {
+      try { var st = window.history.state; return (st && st[ENTRY] && st[ENTRY][k]) || null; } catch (e) { return null; }
+    }
+    function held(state) {
+      var out = {}, st = null;
+      try { st = window.history.state; } catch (e) { st = null; }
+      if (state && typeof state === 'object') Object.keys(state).forEach(function (f) { out[f] = state[f]; });
+      if (st && st[ENTRY] && !out[ENTRY]) out[ENTRY] = st[ENTRY];
+      return out;
+    }
+    function toEntry(k, val) {
+      try {
+        if (!val && !entry(k)) return;
+        var out = held(window.history.state), all = {};
+        Object.keys(out[ENTRY] || {}).forEach(function (f) { all[f] = out[ENTRY][f]; });
+        if (val) all[k] = val; else delete all[k];
+        if (Object.keys(all).length) out[ENTRY] = all; else delete out[ENTRY];
+        window.history.replaceState(out, '');
+      } catch (e) { /* an entry that takes nothing: not kept, as before */ }
+    }
+    function fromEntry(k) {
+      var e = entry(k), out = {};
+      if (!e || !e.last || !(e.at > Date.now() - DAYS * 864e5)) return null;
+      Object.keys(e.last).forEach(function (f) { if (f !== '~left') out[f] = e.last[f]; });
+      (e.last['~left'] || []).forEach(function (f) { out[f] = null; });
+      out.at = e.at;
+      return out;
     }
     /* The store's record, or its note's where the store never had that put
        (THE LAST WORDS, above): what the note left to the store is the store's
@@ -814,12 +861,23 @@
         /* Over the name's own record where it is this page's; else beside it. */
         var to = typeof rec.words !== 'string' || mine(k) ? k : own;
         var let_ = to === k ? (took[k] || []).concat(beside[k] ? [own] : []) : [];
+        /* Refused by the store (it cannot be opened, or its write is thrown
+           out: a phone that is full) AND by the note: the entry (above). */
+        var noteTook = false, storeRefused = false;
+        function refused() { storeRefused = true; if (!noteTook) toEntry(to, { at: at, last: noted(rec) }); }
         shelf(function (os) {
-          os.put(rec, to);
-          let_.forEach(function (x) { os.delete(x); });
+          var tx = os.transaction;
+          try {
+            os.put(rec, to);
+            let_.forEach(function (x) { os.delete(x); });
+          } catch (e) { refused(); return; }
+          tx.addEventListener('abort', refused);
+          tx.addEventListener('complete', function () { toEntry(to, null); });
           now(os);
-        }, nothing);
-        sign(to, at, rec);
+        }, refused);
+        noteTook = sign(to, at, rec);
+        if (noteTook) toEntry(to, null);
+        else if (storeRefused) toEntry(to, { at: at, last: noted(rec) });
         if (to === k) {
           seen[k] = me + '/' + at;
           let_.forEach(unsign);
@@ -833,14 +891,18 @@
         var let_ = (all ? [k].concat(took[k] || []) : []).concat([own]);
         shelf(function (os) { let_.forEach(function (x) { os.delete(x); }); now(os); }, nothing);
         let_.forEach(unsign);
+        let_.forEach(function (x) { toEntry(x, null); });
         if (all) { took[k] = []; delete seen[k]; }
         beside[k] = false;
       },
       get: function (what, as, late) {
         return new Promise(function (ok) {
-          var k = key(what, as), gone = false, t = setTimeout(function () { gone = true; ok(null); }, WAIT);
+          var k = key(what, as), gone = false, t = setTimeout(function () { gone = true; ok(fromEntry(k)); }, WAIT);
+          /* Nothing in the store or its note: what this page's own entry
+             holds, where they had refused it (above). */
           function say(rec) {
             clearTimeout(t);
+            if (!rec && !gone) rec = fromEntry(k);
             if (!gone) ok(rec);
             else if (rec && late) late(rec);
           }
@@ -871,6 +933,7 @@
           }, function () { say(null); });
         });
       },
+      held: held,
       /* Kept words coming back to a box that holds words already: each once
          (above). There already: the kept ones; typed on from them: what is
          typed; else both, the kept ones first. */

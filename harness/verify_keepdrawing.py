@@ -60,6 +60,14 @@ Flip over the page, and then the page taken away.
      whose store never answered is the next page's. Posted or rubbed out,
      nothing is kept. AND a line typed, Make put away, another page looked
      at, Back: in Make once, where it stood twice.
+ 14. A PHONE THAT CAN KEEP NOTHING (Dec 23, the grid's square "a post being
+     written x storage full": every write refused, a line typed in Make gone
+     with the page, nothing said). The page's own history entry holds what
+     the store and the note both refused: the line is in Make after a
+     reload, and after another page and Back; with no store at all, the
+     same; a profile's tab changed, it goes with the page; posted, nothing
+     of it is anywhere; and where the store takes what it is given, the
+     entry holds nothing, so nothing let go elsewhere comes back out of one.
 
 KEEP_PART=<n>[,<m>] runs those sections only; a section makes what it needs.
 How each row was shown red: DECISIONS.md, "Kept while it is made".
@@ -68,8 +76,8 @@ TWO HALVES (Dec 23). Whole, it ran past the ten minutes every suite has on CI
 (main after #1485: section 12's twenty-six rows took it from about six
 minutes to eleven, and both lanes cut it off at 600 s with every row it had
 read green). So this file runs sections 1 to 11 as itself, and
-verify_keepdrawing2.py runs it again with KEEPDRAWING_HALF=2 for sections 12
-and 13, with 11 (no page errors) after them there too. A section named by KEEP_PART
+verify_keepdrawing2.py runs it again with KEEPDRAWING_HALF=2 for sections 12,
+13 and 14, with 11 (no page errors) after them there too. A section named by KEEP_PART
 runs in either.
 """
 import json
@@ -96,7 +104,7 @@ sys.path.insert(0, str(ROOT / "harness"))
 sys.path.insert(0, str(ROOT / "harness" / "tools"))
 PART = os.environ.get("KEEP_PART", "")
 # The sections verify_keepdrawing2.py runs (TWO HALVES, above); 11 runs last in both.
-SECOND_HALF = {12, 13}
+SECOND_HALF = {12, 13, 14}
 HALF = os.environ.get("KEEPDRAWING_HALF", "1")
 results = []
 check = make_check(results, with_detail=True)
@@ -1837,6 +1845,126 @@ with sync_playwright() as p:
             # comments.js uses the same helper all the same.
         except Exception as exc:  # noqa: BLE001
             stopped(13, exc)
+
+    # ------------------------------------------------------------------ 14
+    if part(14, "a phone that can keep nothing: the page's own history entry"):
+        # EVERY WRITE REFUSED, as a full phone refuses them: the note's (localStorage's setItem throws) and the
+        # store's (its write is thrown out as it is committed; reads answer, with nothing). And NO STORE AT ALL.
+        FULL = """(() => {
+          Storage.prototype.setItem = function () { throw new DOMException('The quota has been exceeded.', 'QuotaExceededError'); };
+          IDBTransaction.prototype.commit = function () { this.abort(); };
+        })()"""
+        NONE = """(() => {
+          Storage.prototype.setItem = function () { throw new DOMException('The quota has been exceeded.', 'QuotaExceededError'); };
+          Object.defineProperty(window, 'indexedDB', { get: () => undefined });
+        })()"""
+        WORDS14 = "() => document.getElementById('composeWords').value"
+        ENTRY = "() => { const s = history.state; return s && s.bloobyKept ? Object.values(s.bloobyKept).map(v => v.last && v.last.words) : null; }"
+        LINE = "a line this phone has no room for"
+        try:
+            for name, init in (("its store and its note both refusing every write", FULL), ("no store at all, and its note refusing", NONE)):
+                ctx, pg = browser_as(b, ben, init=init)
+                go(pg, "/")
+                make(pg)
+                pg.fill("#composeWords", LINE)
+                pg.wait_for_timeout(900)
+                held = pg.evaluate(ENTRY)
+                pg.reload()
+                pg.wait_for_timeout(900)
+                make(pg)
+                after_reload = pg.evaluate(WORDS14)
+                cancel(pg)
+                pg.goto(BASE + "/explore")
+                pg.wait_for_timeout(500)
+                pg.go_back()
+                pg.wait_for_url(BASE + "/", timeout=10000)
+                pg.wait_for_timeout(1200)
+                make(pg)
+                pg.wait_for_timeout(300)
+                after_back = pg.evaluate(WORDS14)
+                check(f"a phone that can keep nothing ({name}): a line typed in Make is held by the page's own history entry,"
+                      " and is in Make after a reload, and after another page and Back, once",
+                      held == [LINE] and after_reload == LINE and after_back == LINE,
+                      f"the entry holds {held}; after a reload {after_reload!r}; after another page and Back {after_back!r}")
+                if init is FULL:
+                    # Posted, nothing of it is anywhere: not in Make, not in the entry it was typed on.
+                    tap(pg, "#composeSheet [data-compose-post]")
+                    pg.wait_for_url(re.compile(r"/p/"), timeout=15000)
+                    pg.go_back()
+                    pg.wait_for_url(BASE + "/", timeout=10000)
+                    pg.wait_for_timeout(1200)
+                    left = pg.evaluate(ENTRY)
+                    make(pg)
+                    pg.wait_for_timeout(300)
+                    check("...and posted, nothing of it is kept anywhere: back on the page it was typed on, Make is empty and its"
+                          " entry holds nothing",
+                          pg.evaluate(WORDS14) == "" and left is None, f"Make {pg.evaluate(WORDS14)!r}; the entry {left}")
+                close_ctx(ctx, pg)
+
+            # A PROFILE'S TAB CHANGED (the page writes its own entry there): what is held goes with the page.
+            ctx, pg = browser_as(b, ben, init=FULL)
+            go(pg, "/@ben")
+            make(pg)
+            pg.fill("#composeWords", LINE)
+            pg.wait_for_timeout(900)
+            cancel(pg)
+            pg.evaluate("() => [...document.querySelectorAll('.prof-tabs a')].find(a => /gallery/.test(a.pathname)).click()")
+            pg.wait_for_url(re.compile(r"/gallery"), timeout=10000)
+            pg.wait_for_timeout(900)
+            on_tab = pg.evaluate(ENTRY)
+            pg.reload()
+            pg.wait_for_timeout(900)
+            make(pg)
+            check("...and a profile's tab changed (the page writes its own entry): what is held goes with the page, and is in"
+                  " Make after a reload there",
+                  on_tab == [LINE] and pg.evaluate(WORDS14) == LINE, f"the tab's entry {on_tab}; Make after a reload {pg.evaluate(WORDS14)!r}")
+            pg.fill("#composeWords", "")
+            pg.wait_for_timeout(900)
+            close_ctx(ctx, pg)
+
+            # WHERE THE STORE TAKES WHAT IT IS GIVEN, THE ENTRY HOLDS NOTHING: so nothing posted or let go on another
+            # page can come back out of an entry. Typed on Home, posted from the Gallery, Back to Home: empty.
+            ctx, pg = browser_as(b, ben)
+            go(pg, "/")
+            make(pg)
+            pg.fill("#composeWords", "a line a phone with room keeps in its store")
+            pg.wait_for_timeout(1200)
+            kept_twice = pg.evaluate(ENTRY)
+            cancel(pg)
+            pg.goto(BASE + "/explore")
+            pg.wait_for_timeout(900)
+            make(pg)
+            pg.wait_for_timeout(300)
+            there = pg.evaluate(WORDS14)
+            tap(pg, "#composeSheet [data-compose-post]")
+            pg.wait_for_url(re.compile(r"/p/"), timeout=15000)
+            pg.goto(BASE + "/")
+            pg.wait_for_timeout(900)
+            make(pg)
+            pg.wait_for_timeout(300)
+            check("where the store takes what it is given, the entry holds nothing: a line typed on Home is in Make on the"
+                  " Gallery, and posted from there it is not in Make on Home again",
+                  kept_twice is None and there == "a line a phone with room keeps in its store" and pg.evaluate(WORDS14) == "",
+                  f"the entry {kept_twice}; in Make on the Gallery {there!r}; on Home after it was posted {pg.evaluate(WORDS14)!r}")
+            # POSTED, THEN BACK, on a phone with room: a browser keeps a field's words for Back, and the posted line
+            # stood in Make again on the page it was posted from.
+            pg.fill("#composeWords", "posted, and then Back to the page it was posted from")
+            pg.wait_for_timeout(900)
+            tap(pg, "#composeSheet [data-compose-post]")
+            pg.wait_for_url(re.compile(r"/p/"), timeout=15000)
+            pg.wait_for_timeout(500)
+            pg.go_back()
+            pg.wait_for_url(BASE + "/", timeout=10000)
+            pg.wait_for_timeout(1200)
+            came_back = pg.evaluate(WORDS14)
+            make(pg)
+            pg.wait_for_timeout(300)
+            check("a line posted from Make, then Back to the page it was posted from: Make is empty (the box was emptied before the"
+                  " page was left, so the browser kept no words for Back)",
+                  came_back == "" and pg.evaluate(WORDS14) == "", f"as the page came back {came_back!r}; with Make open {pg.evaluate(WORDS14)!r}")
+            close_ctx(ctx, pg)
+        except Exception as exc:  # noqa: BLE001
+            stopped(14, exc)
 
     # ------------------------------------------------------------------ 11
     if part(11, "no page errors, no console errors, no CSP violations"):

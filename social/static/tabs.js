@@ -178,8 +178,11 @@
       /* A tab come back to before its neighbour arrived is where the address
          already is: no second entry for the back button to step through. */
       if (push && window.history && history.pushState) {
-        if (a.pathname.toLowerCase() === window.location.pathname.toLowerCase()) history.replaceState({ profTab: key }, '', a.href);
-        else history.pushState({ profTab: key }, '', a.href);
+        /* What the keeper holds in this page's entry goes with it (social.js,
+           SocialKept.held: words typed on a phone that can keep nothing). */
+        var st = window.SocialKept && window.SocialKept.held ? window.SocialKept.held({ profTab: key }) : { profTab: key };
+        if (a.pathname.toLowerCase() === window.location.pathname.toLowerCase()) history.replaceState(st, '', a.href);
+        else history.pushState(st, '', a.href);
       }
       if (window.SocialScroll.y() !== y) window.SocialScroll.to(y);
       requestAnimationFrame(function () {
@@ -193,7 +196,7 @@
       mark(was);
       /* The back button's own move: the address goes back to what is shown. */
       if (!push && window.history && history.replaceState && tabNamed(was)) {
-        history.replaceState({ profTab: was }, '', tabNamed(was).href);
+        history.replaceState(window.SocialKept && window.SocialKept.held ? window.SocialKept.held({ profTab: was }) : { profTab: was }, '', tabNamed(was).href);
       }
       swap.classList.remove('is-out');
       tell(WORDS.network);

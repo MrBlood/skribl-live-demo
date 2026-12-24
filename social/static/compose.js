@@ -629,6 +629,12 @@
         forget();
         if (att && att.over) att.over.forget(att.door, att.made);
         postKey = '';
+        /* POSTED, THE BOX IS EMPTY BEFORE THE PAGE IS LEFT (Dec 23, found by the
+           row for a phone that can keep nothing): a browser keeps a field's
+           words for Back, so a posted line stood in Make again on coming
+           Back to this page, with a key of its own to be posted twice by. */
+        restoring = true;
+        try { words.value = ''; grow(); } finally { restoring = false; }
         window.location.assign((then && then.getAttribute('data-compose-then')) || j.go);
         return;
       }
