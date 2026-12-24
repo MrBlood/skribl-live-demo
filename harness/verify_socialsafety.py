@@ -603,6 +603,9 @@ with sync_playwright() as p:
             pg.wait_for_timeout(200)
         pg.wait_for_timeout(600)          # and no second one
         got = list(sent)
+        took = list(answers)
+        # ...and its tap is spent: the same address typed straight after is no tap.
+        same = counted(lambda: pg.goto(BASE + "/explore"), most=5500)
         body = {}
         try:
             body = json.loads(got[0][1]) if got else {}
@@ -613,8 +616,9 @@ with sync_playwright() as p:
               " was painted; nothing else is sent, and the site takes it",
               coarse and word == ["/pace", "home"] and len(got) == 1 and got[0][0] == "POST" and sorted(body) == ["first", "lead", "page", "shown"]
               and body.get("page") == "explore" and 0 <= body.get("lead", -1) <= 5000
-              and 0 <= body.get("first", -1) <= body.get("shown", -1) <= 30000 and body.get("shown", 0) > 0 and answers == [204],
-              f"a finger's screen {coarse}; Home's word {word}; sent {got}; answered {answers}")
+              and 0 <= body.get("first", -1) <= body.get("shown", -1) <= 30000 and body.get("shown", 0) > 0 and took == [204]
+              and same == [],
+              f"a finger's screen {coarse}; Home's word {word}; sent {got}; answered {took}; the same address typed after it {same}")
         pg.goto(BASE + "/running")
         pg.wait_for_timeout(400)
         after = pg.evaluate(HEALTH)
@@ -622,11 +626,18 @@ with sync_playwright() as p:
               len(after) == 4 and after[2][1].endswith("of 4 taps in the last hour.") and "the Gallery " in after[2][1],
               f"{after[2:]}")
 
-        # WHAT IS NOT COUNTED: a page reloaded, an address typed, Back; and a desk.
+        # WHAT IS NOT COUNTED: an address typed, a page reloaded (even with a tap just made on it that went
+        # nowhere: Home's own tab, on Home), Back; and a desk.
         pg.goto(BASE + "/")
         pg.wait_for_timeout(600)
         typed = counted(lambda: pg.goto(BASE + "/explore"), most=5500)
+        pg.goto(BASE + "/")
+        pg.wait_for_timeout(600)
+        pg.click("nav.nav a.tab[data-tab-home]")
+        pg.wait_for_timeout(300)
         again = counted(lambda: pg.reload(), most=5500)
+        pg.goto(BASE + "/explore")
+        pg.wait_for_timeout(400)
         back = counted(lambda: pg.go_back(), most=5500)
         dctx, dpg = browser_as(b, mira, screen="desk")
         desk_sent = []
@@ -658,6 +669,17 @@ with sync_playwright() as p:
               and reads in (404, 405),
               f"a count {ok_st}; no token {no_token}; another site's {foreign}; first after shown {late_first}; not a count {not_a_count};"
               f" too long {too_long}; a GET {reads}")
+        # A FLOOD FILLS NOTHING: six hundred a minute at the most, whoever sends them, and no table is written.
+        rows_before = db("select count(*) from social_rate_events")[0][0]
+        flood = [c.post_json("/pace", {"page": "home", "lead": 1, "first": 2, "shown": 3})[0] for _ in range(640)]
+        rows_after = db("select count(*) from social_rate_events")[0][0]
+        first_no = flood.index(429) if 429 in flood else None
+        check("a flood fills nothing: within a minute the six hundredth count is the last taken, every one after it is told to wait"
+              " (429), and nothing is written to the site's tables for any of them",
+              first_no is not None and 500 <= first_no <= 600 and set(flood[:first_no]) == {204} and set(flood[first_no:]) == {429}
+              and rows_after == rows_before,
+              f"the first 429 at {first_no} of 640; before it {sorted(set(flood[:first_no or 0]))}, after {sorted(set(flood[first_no or 0:]))};"
+              f" rate rows {rows_before} -> {rows_after}")
 
         st, text = Client().get("/privacy")
         check("Privacy says so, in plain words: what the phone tells, the kind of page and never which, never who, and how long it is kept",
