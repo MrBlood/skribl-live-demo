@@ -76594,3 +76594,155 @@ the fade; (4) your own post: Cal mocks its two ideas (the answers line at the fo
 small, in the corner of yours), nothing built; (5) the Pad and Flip keep a Studio piece as you leave by the
 arrow; (6) a piece that keeps itself goes by its date until you name it; (7) the new words stay as written. Not
 built in this pull request: after the audit's first fixes (what somebody could lose comes first).
+
+## After v331 -- The developer audit of Dec 24, its first fixes: a file is asked what it is, a refused save is not called kept, a question left standing writes over nothing (Dec 24, about 12:15 PM to 3:45 PM)
+
+THE OWNER, about 12:12 PM, with a package from the outside developer who wrote the three days' brief: "Does this
+tell you anything new?  You can wait to read this?  It's an unfinished audit but some observations". It was read at
+once, because it is about drawings being lost.
+
+WHAT IT IS: a review of main as it stood that morning (d85a44c), in two passes. Fourteen ways a drawing in the Pad
+or Flip is lost or comes back wrong (F01 to F14), each with the steps that make it happen and the lines that cause
+it; three speed findings (the Gallery asks the database for each artist on a page, 26 reads where 3 do, with a
+trial fix; grouping an editor's scripts made it ready a third sooner on their rig; the Pad's save stutters just
+under 20,000 points, where packing begins); a WebM export to look at again; accessibility notes. Its headline:
+"Fix recovery before optimizing startup." NONE OF THE FOURTEEN WAS IN THIS RECORD, and eight of our suites that
+cover the same ground were green beside them (404 rows of 404, by the audit's own count). The package itself is
+not in the tree, as the last one was not: the repository is public.
+
+TRIED HERE THE SAME HOUR, THE FIRST: a line drawn and kept, Your drafts, Open a file, a file holding
+{"name":"settings","version":1}. The Pad said "Opened your file" over an empty canvas, the kept copy was gone, and
+a reload brought nothing back. Real.
+
+SAID TO THE OWNER (12:15 PM): yes, new, and it comes before the speed work, by the owner's own rule that what
+somebody could lose is mended; the order is the audit's (opening a file, then a save that fails, then two tabs);
+until then, no Open a file over a drawing that matters, and one tab on the computer. The owner's answer had not
+come when this was written; mending is the rule's default.
+
+WHAT WAS MENDED, in two pull requests' worth:
+
+OPENING A FILE (the audit's first, ninth and tenth).
+- THE CAUSE: each editor asked a file for a marker (a version; a list called frames) and took the rest on trust.
+  What was missing became an empty drawing, and the drawing that was there made way for it: the canvas, Undo's
+  history, the name and, a moment later, the kept copy.
+- ONE RULE FOR BOTH EDITORS (lib/savedrafts.js `fileKind`): a parsed file is a drawing's ('pad'), a flip's
+  ('flip'), one page that does not say ('either', which each editor opens as it did), or not a drawing's file at
+  all (null). Every page must be one an editor knows: today's (strokeGroups), Flip's first (strokes), a long
+  drawing's packed page, a recipe for a page in between. A page with nothing drawn says so with an empty list.
+  MORE THAN ONE PAGE IS A FLIP'S, WHATEVER THE FILE SAYS (the Pad opened two pages as the first alone and said
+  "Opened your file"; and two pages that call themselves a drawing would have been nobody's to open: in Flip
+  every page of them is there).
+- NEVER A REAL FILE REFUSED: the rule asks for something a drawing holds and takes every kind either editor has
+  written or its reader takes (a first-kind file of a photo with no line over it has no list of points at all,
+  and is a drawing's). It is not a schema. A kind added to a reader is added to the rule.
+- ASKED BEFORE ANYTHING IS TOUCHED: before a take is ended, a draft forgotten or the canvas cleared. No rule to
+  ask is a refusal, never trust. The words are the ones each editor had.
+- THE DRAWING THAT WAS THERE IS KEPT UNTIL THE NEW ONE IS IN: written down first, as Save as a file writes it, and
+  laid back if the load stops after the canvas was cleared; its Undo's history is the one thing that does not
+  come back. Flip the same, with its pages.
+- WORDS TYPED FOR A POST GO WITH THE DRAWING THEY WERE TYPED FOR (the twelfth): a title and a caption written for
+  one drawing sat on the Post sheet of the file opened over it, and were kept with that file's drawing. A file
+  that opens takes none of them (the sheet's own forget, as New does it; Flip lays back only what the opened
+  file brought of its own); a file refused, or one that did not go in, leaves them where they are.
+
+A SAVE THAT WAS REFUSED (the fourteenth) AND LINES ALL UNDONE (the second).
+- The Pad's two counts say "nothing changed since the last write that took". A drawing just opened from a file
+  had changed nothing, so with the storage full it read as kept: the pill said the storage was full, and Menu,
+  Flip left without a word. A DRAWING THAT OPENS COUNTS AS A CHANGE NOW, so the counts are apart until its own
+  write takes, and stay apart if that write is refused; only where a copy is kept at all (a post's Pad, Your
+  hand and a posted drawing opened again keep none, and there a drawing handed in and not touched is not work at
+  risk, as it was not before).
+- A FLAG WAS WRITTEN BESIDE IT AND CAME OUT: `saveRefused`, set where a write fails. Its break stayed green: with
+  the count, no row could find a case the flag changed; and it would have called kept work unkept when a second
+  write of a copy already kept was refused. The audit asked for both; one does it.
+- Two lines both undone, a reload, and Redo had nothing, where one Undo fewer kept them: the writer always kept
+  undone lines for Redo, and the reader took a copy with nothing ON the canvas for no copy. It reads them now, and
+  says nothing of a "Draft restored" over a canvas left blank.
+
+TWO TABS (the fourth, seventh and eighth).
+- "Open it" on a question left standing wrote the waiting drawing over whatever the slot held, and another tab
+  could have drawn on meanwhile: its newest line was then in no tab, no draft and no waiting copy. What the slot
+  holds, if this tab neither wrote nor opened it, waits now, exactly as an ordinary save would have made it wait
+  (lib/othertab.js swap). Both editors: it is one module.
+- A photo with no line yet is a drawing begun: "Open it" over one kept nothing of it. The Pad's answer to "what
+  is this tab holding" counts a photo or a track now, as Flip's always did; the photo's drawing goes to Drafts
+  first, as Save draft makes one, its photo in it.
+
+THE WIDER RUN FOUND A REAL ONE BEFORE IT MERGED, and a second read found three more:
+- verify_names, RED: "Flip: opening a .skribl file says Opened your file" said "Could not read file". Flip's
+  loader answers "is there ink", and the first build took that for "it went in": a new Flip's own Save as a file,
+  nothing drawn yet, was refused on the way back and the pages before laid over it. In Flip, it went in unless it
+  threw. Every file the new rows opened had ink in it; the suite that caught it was another's, eight seconds long.
+- Read again as a stranger would, before the run was started a second time: two pages calling themselves a drawing
+  were nobody's to open (above); a first-kind file with no list of points was refused (above); and the new
+  "counts as a change" reached Pads that keep no copy, where it would have asked "Switch to Flip?" of a drawing
+  nobody had touched (above).
+- AND THE NEW ROW FOR THE PHOTO READ A MARKER, NOT THE THING: "a draft was made and the Pad said so". Made to open
+  the draft and look for the photo, it went red, and the red was the row's own (a draft opened over another
+  drawing asks first). Answered, the photo is there.
+
+CHECKS: verify_padedges (fifteen rows more, 32), verify_flipedges (five, 29), verify_drafts (two, 106).
+SHOWN RED: twenty-four breaks, each on a copy of the code with a server of its own, every one red, every control
+green.
+- The Pad's (fifteen; control 32/32): the rule not asked 27/32; two pages taken for one 31/32; anything is a page
+  (two rows red, and the suite stopped at the junk it had opened); one drawing of two pages 31/32; the first
+  kind of file refused 31/32; one silent page refused 31/32; nothing laid back 31/32; "Draft restored" said over
+  a blank canvas 31/32; a photo alone is nothing 31/32; an opened file counts as kept 31/32; the words follow
+  the file 31/32; kept without its photo 31/32; a photo alone of the first kind refused 31/32; counted where no
+  copy is kept 31/32; undone lines read as nothing 31/32.
+- Flip's (eight; control 29/29): the rule not asked 25/29; anything is a page 25/29; says opened when it did not
+  28/29; one silent page refused 28/29; the words follow the file 28/29; two pages of a drawing sent to the Pad
+  28/29; ink taken for opened 28/29; nothing laid back 28/29.
+- The two tabs' (control 106/106): the newest written over 104/106, the Pad's row and Flip's.
+- THREE DID NOT DO THEIR JOB THE FIRST TIME, AND EACH SAID SOMETHING. The refused save's flag: green, and the flag
+  came out (above). Flip's "nothing laid back": green, because the row stopped the file at its first page, before
+  anything had been replaced; it stops it late now, its pages in. And "undone lines read as nothing" stopped the
+  suite where a red row was owed: the row pressed a Redo left dark.
+
+RUN, in CI's faces, three at a time, in a clean copy of the branch at the code as it merges. NOT THE FULL BATTERY:
+every suite that opens a file in either editor, that reads or restores the working copy, that drives two tabs,
+that reads the Post sheet's words on a file opened, the Library's and the Studio's drafts, and the budgets:
+forty-three, ALL GREEN in 37.9 minutes. verify_names 9/9, verify_flipopen 34/34, verify_padopen 44/44,
+verify_rewrap 8/8, verify_music 37/37, verify_wrap 11/11, verify_undofast 98/98, verify_wrapopen 50/50,
+verify_wrappaper 48/48, verify_ux 491/491, verify_flipdraft 28/28, verify_emptytake 12/12, verify_amber
+112/112, verify_keepdrawing 41/41, verify_keepdrawing2 39/39, verify_keepsheet 28/28, verify_race 17/17,
+verify_draftrace 4/4, verify_integration 29/29, verify_sharedrules 107/107, verify_strokegroups 24/24,
+verify_musicundo 106/106, verify_layout 257/257, verify_pointerpad 66/66, verify_studio 112/112, verify_compose
+97/97, verify_fix 18/18, verify_letters 97/97, verify_flipspeed 20/20, verify_posttitle 18/18, verify_captions
+76/76, verify_clouddrafts 121/121, verify_editpost 45/45, verify_parity 436/436, verify_library 249/249,
+verify_galib 192/192, verify_posted 164/164, verify_firstopen 17/17, verify_docs 170/170, verify_runreport 17/17,
+verify_helpclaims 47/47, verify_player_isolation 85/85, verify_drafts 106/106; and verify_padedges 32/32 and
+verify_flipedges 29/29 on the same code. AND AFTER WHAT THE BREAKS ASKED FOR (the flag out, two rows made to
+say what they mean), the twelve suites that touches, all green in 7.5 minutes: verify_padedges 32/32,
+verify_flipedges 29/29, verify_amber 112/112, verify_drafts 106/106, verify_layout 257/257, verify_emptytake
+12/12, verify_sharedrules 107/107, verify_compose 97/97, verify_helpclaims 47/47, verify_player_isolation 85/85,
+verify_names 9/9, verify_docs 170/170. THE RUN BEFORE IT, on the first build, was stopped at its first red
+(verify_names, above) with five suites done. verify_ux took 514 s here against CI's 600: as it did before this
+(nothing here adds to it), and still to be split.
+
+NOT YET MENDED, in the audit's order, each still a way to lose or muddle a drawing:
+- F03 a photo switched off is dropped from the restored drawing; F05 two tabs' photos are kept under one name, so
+  a drawing can come back over the other's photo; F06 "Keep for later" keeps the lines and drops the photo, the
+  speed, the pauses and the loop; F11 two tabs saving one named draft in this browser, the second writes over
+  the first (the account's drafts already refuse this); F13 a search for "été" misses "Été" on SQLite (the live
+  site is PostgreSQL: to be asked of it).
+- Of the fourteenth, its other half: one point marked "not a start" outright makes a long drawing unpackable, and
+  its working copy sixteen times the size, which is how the storage came to refuse it (lib/pointpack.js).
+- Its speed findings, after these: the Gallery's authors in one read; the packing threshold; the WebM export.
+
+LEARNED:
+- TWO GUARDS FOR ONE CASE: BREAK EACH. The second came out because nothing could show it; left in, it would have
+  been read as tested.
+- A ROW THAT PRESSES A BUTTON ASKS FIRST WHETHER IT IS LIT. The Redo row pressed a dark Redo and waited half a
+  minute to stop the suite, where a red row was owed.
+- AN ANSWER IS READ FOR WHAT IT SAYS BEFORE IT IS BRANCHED ON. `ok = applyPayload(d)` had always been there, unused;
+  it reads like "it worked" and means "there is ink".
+- THE ROWS FOR A FIX OPEN THE DULLEST FILE TOO: the empty one, the one a new page saves.
+- A RULE THAT REFUSES IS HELD TO "NEVER A REAL ONE", and what it must take is read off the readers, not off
+  today's writer.
+- AN OUTSIDE READER WITH A STOPWATCH AND A SECOND TAB FOUND IN A DAY WHAT 250 SUITES HAD NOT, because the suites
+  ask what we thought to ask. Every one of the fourteen is a person doing something ordinary twice, or in the
+  wrong order, or with the wrong file.
+- A MARKER IS NOT A SHAPE. "Has a version" and "has a list called frames" were both taken for "is a drawing".
+- "NOTHING CHANGED SINCE THE LAST SAVE" IS NOT "IT IS SAVED": a count of changes cannot say that the last write
+  was refused.
