@@ -1586,7 +1586,7 @@ with sync_playwright() as p:
                     cx = int((2 + w * frac) * 3)
                     return sum(1 for j in range(im.height) if max(abs(im.getpixel((cx, j))[k] - ground[k]) for k in range(3)) > 40) / 3.0
                 # The mark is as big as its phrase, and a wider face makes a wider phrase (CI's draws these words
-                # about a tenth wider than this box's): what the recording gave is said at the phrase's own size.
+                # about 15% wider than this box's): what the recording gave is said at the phrase's own size.
                 grow = v["words"] / 250.0
                 paint[screen] = {"start": round(thick(0.03), 1), "third": round(thick(0.33), 1), "two": round(thick(0.66), 1),
                                  "tip": round(thick(0.90), 1), "end": round(thick(1.0 - (hand.get("wide", 8) * grow / 3.0) / w), 1),
