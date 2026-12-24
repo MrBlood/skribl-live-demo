@@ -75240,3 +75240,33 @@ smoke's Library row, 11/12: it reads Skribl's own old Library 0.9 s after the pa
 passed Firefox an hour before (51528182261). The list is filled as its answers come, so a moment of the check's
 choosing was the fault: BOTH SMOKES NOW READ IT WHEN IT HOLDS BOTH POSTS, OR AFTER EIGHT SECONDS (here, on
 Chromium: firefox_smoke 12/12, webkit_smoke 34/34). The job is to be run again when the run ends.
+
+## After v331 -- The pull begins on the bare page under a short page's last thing too (a mend to #1502, Dec 24, about 12:30 AM)
+
+FOUND BY A BROKEN COPY OF THE TREE, not by a person: showing the iPhone engine's walk red, one copy stopped before
+anything was posted, Home was empty, and the pull's own row went red beside it. On a short page a finger on the
+empty ground under the last thing is on the page's `<body>`, and the pull's mark names where one may begin
+(`header.top, #main`): the body is in neither, so a pull begun there did nothing. READ OFF THE PRACTICE SITE,
+in the app's dress: Search ends at 312px of 874, Letters at 435, an empty Studio at 463, a short Gallery at 433,
+a profile's Bookmarks at 648; at each, a finger lower than that was on the body, outside anything named. The
+owner's own pull, tried at 8:55 PM, was on Home, which is long. A way out that works only where the page
+happens to be long is not the way out that was asked for.
+
+THE MEND (skribl/static/lib/pullrefresh.js): for a page, the bare page itself is the page too. A touch whose
+target is the body (or the document's root) may begin a pull; no child of the body that the mark did not name
+may, so the bar along the bottom, a sheet and a toast stay out, as they were. The editors' pull is their top
+bar's alone, as it was.
+
+CHECKS
+- THE ROW (harness/verify_pull.py, part 2; the suite 84): an empty Gallery in the app, the finger put half way
+  between the page's end and the bar, on `<body>`: drawn down 80px the gap opens as anywhere else; pushed back
+  up, nothing happened.
+- SHOWN RED (harness/tools/breaks.py): the unbroken tree 37/37 (part 2); the bare page counted as nothing,
+  36/37 (the new row); every touch on a page counted as the bare page, 35/37 (the bar along the bottom and the
+  splash each began one).
+- THE SUITES IT TOUCHES (the file is fetched in the app alone, so it is on no page's first open): verify_pull
+  84/84, verify_offline 33/33, verify_jsstrip 41/41, verify_firstopen 17/17, verify_seam 628/628,
+  verify_integration 29/29, verify_docs 170/170, side by side. The gate's own list 25/25. The full battery was
+  not run: main's run after the merge is.
+
+NOT SEEN ON AN IPHONE. The owner's next pull on a short page says.

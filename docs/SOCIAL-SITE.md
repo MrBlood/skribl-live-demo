@@ -8106,6 +8106,10 @@ words.
   let go and it turns, the gap rests at 64, and the page reloads. Let go sooner,
   or push back up, and the gap glides shut and nothing happened. The gap
   stops at 96.
+- **Where one begins**: on the top bar or anywhere on the page, the bare
+  ground under a short page's last thing too (Search, an empty Studio,
+  Letters end well above the bar; since Dec 24). Never on the bar along the
+  bottom, a sheet or a toast.
 - **What never starts one**: a page not at its top, a finger that goes
   sideways first, a second finger, a field with the keyboard up, a sheet
   open, a drawing full screen, anything under the finger with a gesture of
