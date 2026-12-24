@@ -1540,11 +1540,17 @@ with sync_playwright() as p:
               f"{rest}; the playing card's most ink {playing_max}; painted {pics}")
         c.close()
 
-        # THE OWNER'S FLOURISH UNDER "DRAW THEMSELVES" (Nov 29, "all yes for the lines under words"; the pen's line
-        # before): half the phrase's width, centred under it, just below its foot, clipped to its own shape and
-        # painted along it (asked of elementFromPoint, the flourish let take the point for the asking), clear of
-        # what follows, drawing itself in 0.3s after the page's own fade; phone and desk. And its drawing is what
-        # harness/tools/make_flourish.py writes, read off the owner's picture once and kept by its tool.
+        # THE FLOURISH UNDER "DRAW THEMSELVES" IS THE TONGUE (the owner's pick, Dec 23: "A"; the owner's traced
+        # flourish from Nov 29, the pen's line before that): a brush stroke drawn once through the real Pad and kept
+        # as recorded (harness/tools/flourish_pad.json). As wide as the phrase and a little over, centred under it,
+        # just below its foot, clipped to its own shape and painted along it (asked of elementFromPoint, the
+        # flourish let take the point for the asking), clear of what follows, drawing itself at the pen's own pace
+        # after the page's own fade; phone and desk. Thin where it starts and full at its round tip, off the paint.
+        # Its shape the Pad's own ink: the recording painted by the Pad's own drawLine, laid over the mark. And
+        # its drawing is what harness/tools/make_flourish.py writes from that recording.
+        TOOL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "make_flourish.py")
+        facts = json.loads(subprocess.run([sys.executable, TOOL, "--facts"], capture_output=True, text=True).stdout or "{}")
+        hand = facts.get("hand") or {}
         FL = r"""() => { const h = document.querySelector('.hello-title .hand'), f = h && h.querySelector('svg.flourish.is-hand');
           if (!f) return null; const p = f.querySelector('.flourish-pen'), r = f.getBoundingClientRect();
           const hr = (h.querySelector('.hand-words') || h).getBoundingClientRect();     // the phrase's own words
@@ -1554,29 +1560,97 @@ with sync_playwright() as p:
             if (document.elementFromPoint(m.a * q.x + m.c * q.y + m.e, m.b * q.x + m.d * q.y + m.f) === p) hits++; }
           f.style.pointerEvents = p.style.pointerEvents = '';
           const t = document.querySelector('.hello-title'), next = t.nextElementSibling, a = p.getAnimations()[0];
-          return { dx: Math.round(((r.left + r.width / 2) - (hr.left + hr.width / 2)) * 10) / 10, half: Math.round(r.width / hr.width * 100) / 100,
+          return { dx: Math.round(((r.left + r.width / 2) - (hr.left + hr.width / 2)) * 10) / 10, wide: Math.round(r.width / hr.width * 1000) / 1000,
                    below: Math.round((r.top - hr.bottom) * 10) / 10, clipped: !!p.getAttribute('clip-path'), hits: hits,
                    room: next ? Math.round((next.getBoundingClientRect().top - r.bottom) * 10) / 10 : null,
-                   anim: a ? { ms: a.effect.getTiming().duration, delay: a.effect.getTiming().delay } : null,
-                   lines: document.querySelectorAll('.hello-title .pen-line').length }; }"""
-        fl = {}
+                   anim: a ? { ms: a.effect.getTiming().duration, delay: a.effect.getTiming().delay, ease: getComputedStyle(p).animationTimingFunction } : null,
+                   lines: document.querySelectorAll('.hello-title .pen-line').length, box: [r.left, r.top, r.width, r.height], words: hr.width,
+                   cut: f.querySelector('clipPath path').getAttribute('d'), page: document.documentElement.scrollWidth - innerWidth }; }"""
+        fl, paint = {}, {}
         for screen, ctx in (("phone", PHONE), ("desk", DESK)):
-            c = b.new_context(**ctx)
+            c = b.new_context(**{**ctx, "device_scale_factor": 3})
             pg = c.new_page()
             pg.goto(SITE + "/")
-            pg.wait_for_timeout(900)
-            fl[screen] = pg.evaluate(FL)
+            pg.wait_for_timeout(1900)                   # its second of drawing, and the page's fade before it
+            fl[screen] = v = pg.evaluate(FL)
+            if v:
+                # Off the paint: how thick the ink is where it starts, a third and two thirds of the way along and
+                # at nine tenths, and whether its tip is round (a column of ink a third of its thickness from the
+                # very end is still most of it).
+                x, y, w, h = v["box"]
+                from PIL import Image as _Image
+                im = _Image.open(io.BytesIO(pg.screenshot(clip={"x": x - 2, "y": y - 2, "width": w + 4, "height": h + 4}))).convert("RGB")
+                ground = im.getpixel((2, im.height - 2))
+
+                def thick(frac):
+                    cx = int((2 + w * frac) * 3)
+                    return sum(1 for j in range(im.height) if max(abs(im.getpixel((cx, j))[k] - ground[k]) for k in range(3)) > 40) / 3.0
+                # The mark is as big as its phrase, and a wider face makes a wider phrase (CI's draws these words
+                # about a tenth wider than this box's): what the recording gave is said at the phrase's own size.
+                grow = v["words"] / 250.0
+                paint[screen] = {"start": round(thick(0.03), 1), "third": round(thick(0.33), 1), "two": round(thick(0.66), 1),
+                                 "tip": round(thick(0.90), 1), "end": round(thick(1.0 - (hand.get("wide", 8) * grow / 3.0) / w), 1),
+                                 "grow": round(grow, 3)}
             c.close()
-        check("the welcome's \"draw themselves\" carries the owner's flourish, not a line: centred under the phrase (within"
-              " 1px), half its width, 1 to 6px below its foot, clipped to its own shape and painted along it, clear of what"
-              " follows, drawing itself in 0.3s after the page's own fade (phone and desk)",
-              len(fl) == 2 and all(v and abs(v["dx"]) <= 1 and abs(v["half"] - 0.5) <= 0.02 and 1 <= v["below"] <= 6
-                                   and v["clipped"] and v["hits"] >= 2 and (v["room"] is None or v["room"] >= 0)
-                                   and v["anim"] and v["anim"]["ms"] == 300 and v["anim"]["delay"] >= 100 and v["lines"] == 0
-                                   for v in fl.values()), json.dumps(fl))
-        made = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "make_flourish.py"),
-                               "--check"], capture_output=True, text=True)
-        check("...and the flourish's drawing (_flourish.html) is what harness/tools/make_flourish.py writes",
+        check("the welcome's \"draw themselves\" carries the tongue, not a line: centred under the phrase (within 1px), as wide"
+              " as the phrase and the stroke's own bit over, 1 to 6px below its foot, clipped to its own shape and painted"
+              " along it, clear of what follows and no wider than the page, drawing itself at the pen's own pace (its"
+              " second, the recording's easing) after the page's own fade (phone and desk)",
+              bool(hand) and len(fl) == 2
+              and all(v and abs(v["dx"]) <= 1 and abs(v["wide"] - hand["of_phrase"]) <= 0.02 and 1 <= v["below"] <= 6
+                      and v["clipped"] and v["hits"] >= 2 and (v["room"] is None or v["room"] >= 0) and v["page"] <= 0
+                      and v["anim"] and abs(v["anim"]["ms"] - hand["ms"]) <= 50 and v["anim"]["delay"] >= 100
+                      and v["anim"]["ease"] == hand["easing"] and v["lines"] == 0 for v in fl.values()),
+              json.dumps({k: {q: w for q, w in v.items() if q not in ("cut", "box", "words")} for k, v in fl.items() if v})
+              + f"; the stroke: {hand.get('of_phrase')} of the phrase, {hand.get('ms')} ms, {hand.get('easing')}")
+        check("...a tongue, off the paint: thin where it starts and fattening all the way to its tip (where it starts"
+              " at most six tenths as thick as nine tenths along, a third and two thirds along each thicker than the last, each"
+              " end what the recording gave it), its end round",
+              bool(hand) and len(paint) == 2
+              and all(p_["start"] <= 0.6 * p_["tip"] and p_["start"] < p_["third"] < p_["two"] < p_["tip"]
+                      and hand["thin"] * p_["grow"] * 0.8 <= p_["start"] <= hand["thin"] * p_["grow"] * 1.5
+                      and hand["wide"] * p_["grow"] * 0.8 <= p_["tip"] <= hand["wide"] * p_["grow"] * 1.05
+                      and p_["end"] >= 0.5 * p_["tip"] for p_ in paint.values()),
+              f"{paint}; the recording: {hand.get('thin')}px at its thinnest, {hand.get('wide')} at its widest")
+
+        # ITS SHAPE IS THE PAD'S OWN INK, both strokes: each recording painted by the Pad's own drawLine on the Pad's
+        # own canvas, and the mark's outline (the partial's clip, back in the canvas's units) laid over it.
+        partial = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "social", "templates", "social",
+                                    "_flourish.html"), encoding="utf-8").read()
+        cuts = dict(re.findall(r'<clipPath id="flourish-cut-(tab|hand)"><path d="([^"]+)"', partial))
+        strokes_ = json.load(open(os.path.join(os.path.dirname(TOOL), "flourish_pad.json"), encoding="utf-8"))
+        c = b.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=3)
+        pg = c.new_page()
+        pg.goto(BASE + "/skribl-pad")
+        pg.wait_for_function("() => typeof drawLine === 'function' && typeof getCanvasLogicalSize === 'function' && !!window.SkriblCanvasSizes", timeout=20000)
+        pg.evaluate("""() => { if (window.SkriblHints) window.SkriblHints.hide();
+            const t = window.SkriblCanvasSizes, id = t.SIZES.find(s => s.label === '4:3').id;
+            const b = document.querySelector(`#canvasSeg button[data-size='${id}']`); if (b) b.click(); }""")
+        pg.wait_for_timeout(500)
+        same = {}
+        for name in ("hand", "tab"):
+            same[name] = pg.evaluate("""([pts, cut, at]) => {
+              const c = document.getElementById('canvas'), g = c.getContext('2d'), lg = getCanvasLogicalSize(), s = c.width / lg.width;
+              g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.restore();
+              for (let i = 1; i < pts.length; i++) drawLine(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], '#000000', pts[i][3], false, null);
+              const pad = g.getImageData(0, 0, c.width, c.height).data;
+              const o = document.createElement('canvas'); o.width = c.width; o.height = c.height;
+              const og = o.getContext('2d'), [k, ox, oy] = at;
+              og.setTransform(s / k, 0, 0, s / k, -ox / k * s, -oy / k * s);
+              og.fill(new Path2D(cut));
+              const mark = og.getImageData(0, 0, c.width, c.height).data;
+              let both = 0, either = 0, ink = 0;
+              for (let i = 3; i < pad.length; i += 4) { const a = pad[i] > 127, m = mark[i] > 127; if (a) ink++; if (a && m) both++; if (a || m) either++; }
+              g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.restore();
+              return { ink, shared: either ? Math.round(both / either * 1000) / 1000 : 0, logical: [Math.round(lg.width), Math.round(lg.height)] }; }""",
+                                    [strokes_[name]["points"], cuts.get(name, ""), (facts.get(name) or {}).get("on_canvas", [1, 0, 0])])
+        c.close()
+        check("...and its shape is the Pad's own ink, the headline's stroke and the tab's: each recording painted by the Pad's"
+              " own drawLine, and the mark laid over it, share 96% and more of their ink",
+              all(same[n]["ink"] > 2000 and same[n]["shared"] >= 0.96 and same[n]["logical"] == strokes_["canvas"] for n in same),
+              f"{same}")
+        made = subprocess.run([sys.executable, TOOL, "--check"], capture_output=True, text=True)
+        check("...and the flourish's drawing (_flourish.html) is what harness/tools/make_flourish.py writes from the recording",
               made.returncode == 0, (made.stdout + made.stderr).strip()[:300])
 
     # ------------------------------------------------------------------ 5

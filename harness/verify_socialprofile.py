@@ -1082,11 +1082,12 @@ TABS_SAMPLE = r"""(ms) => { const s = document.querySelector('[data-prof-tabs]')
 
 
 #: The chosen tab's mark draws itself (social.css .prof-pen.is-drawn): since
-#: Nov 29 the owner's flourish, 0.3s on the pen's curve (the line before it
-#: took 0.17s; the flourish is about three times as long), cubic-bezier(0.3,
-#: 0.7, 0.3, 1), whose steepest is 0.7 / 0.3 = 2.33 times its average speed.
-#: The one it left fades in 0.12s.
-PEN_MS, PEN_STEEPEST = 300, 0.7 / 0.3
+#: Dec 23 the tongue (the owner's pick, "A"; the owner's traced flourish from
+#: Nov 29, a line before that), 0.3s at the pace its stroke was drawn in the
+#: Pad, cubic-bezier(0.6, 0, 0.3, 1) (harness/tools/make_flourish.py --facts),
+#: whose steepest is 2.88 times its average speed (2.5 for the flourish's
+#: cubic-bezier(0.3, 0.7, 0.3, 1)). The one it left fades in 0.12s.
+PEN_MS, PEN_STEEPEST = 300, 2.88
 
 
 def judge_switch(frames, x0, x1, reduced=False, pen_ms=None):

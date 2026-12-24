@@ -4,7 +4,8 @@
  * (social/_profile.html). profiles.py says what each holds and for whom.
  *
  * EACH TAB IS A LINK WITH ITS OWN ADDRESS. A tap stays on the page: the
- * owner's flourish (the pen's line before Nov 29) draws itself under the tab,
+ * flourish (the tongue since Dec 23, the owner's pick; the pen's line before
+ * Nov 29) draws itself under the tab,
  * the one it left fading where it was (the mark is the chosen tab's own,
  * drawn inside it: this file moves it into
  * the new tab, and social.css draws it there: .is-drawn, .is-leaving; so it
