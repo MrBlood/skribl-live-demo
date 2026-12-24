@@ -146,13 +146,30 @@
     load: function (id) {
       return store().get('saved:' + id).then(function (rec) {
         if (!rec) throw new Error('Draft not found.');
-        return rec;
+        // The moment it was written, under the name the account's drafts give it: what a save made
+        // from this copy says it was made from (below).
+        return rec.updatedAt ? rec : Object.assign({ updatedAt: rec.savedAt || null }, rec);
       });
     },
     save: function (id, body) {
       return readIndex().then(function (items) {
         var now = new Date().toISOString();
         var existing = id ? items.filter(function (i) { return i.id === id; })[0] : null;
+        /* A SAVE MADE OVER AN OLDER COPY IS REFUSED HERE TOO (the developer audit
+           of Dec 24, its eleventh: one draft open in two tabs, saved from each,
+           and the second wrote over the first without a word). The account's
+           drafts have always refused it (skribl/drafts.py, 409); this
+           browser's own took no notice of the copy a save was made from. Now
+           it asks: the draft changed since the copy this tab opened or last
+           wrote, and the save is a conflict, which Save answers as it always
+           has for the account's, by keeping both. Read and written a moment
+           apart, not as one: two saves in the same instant could still both
+           pass, and people do not save twice in an instant. */
+        if (existing && body.baseUpdatedAt && existing.updatedAt && existing.updatedAt !== body.baseUpdatedAt) {
+          var changed = new Error('This draft changed in another tab.');
+          changed.conflict = true;
+          throw changed;
+        }
         if (!existing && items.length >= LIMIT) {
           throw new Error('Your drafts are full. Delete one to make room for this one.');   // this browser's: no Studio here (skribl/drafts.py full_words)
         }
@@ -720,7 +737,7 @@
           opts._current = sum.id;
           opts._base = sum.updatedAt || null;
           held(sum.id);
-          opts.toast('This draft changed on another device, so yours was saved as a copy.');
+          opts.toast('This draft changed ' + (backend.where === 'account' ? 'on another device' : 'in another tab') + ', so yours was saved as a copy.');
           return sum;
         }, function (e2) { opts.toast(e2.message); return null; });
       }
