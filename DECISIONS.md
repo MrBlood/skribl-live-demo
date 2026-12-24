@@ -76381,3 +76381,216 @@ LEARNED:
   failure if its presence is automatic, before the one that holds it can answer. A row that adds a second passkey
   turns each one's presence on for its own step. And a device that holds a passkey will not make a second for
   the same account, so that row needs a second device, as a person does.
+
+## After v331 -- With no signal: Blooby's own page in the app, an editor that does not come is put away, and what did not go is said where the person is looking (Dec 24, about 9:50 AM to 2:10 PM)
+
+THE OWNER'S YES, 8:00 AM, to the picks on the page "Blooby, walked": "I like all your ideas." D on that page was
+Blooby's own no-signal page, "rehearsed before it ships". Not in a pull request with the morning's other yeses
+(#1522) because it changes what a browser keeps, which is rehearsed and read on its own.
+
+D. BLOOBY'S OWN NO-SIGNAL PAGE (docs/SOCIAL-SITE.md 155; social/nosignal.py, nosignal.html). Walked that morning:
+with no signal, a tap on a page of Blooby's landed on the phone's own grey error page, and the Home Screen app
+opened with none was the same.
+- WHAT IT IS: a service worker behind the site's pages (/no-signal.js, standing behind "/") that does one thing.
+  A page asked for with GET is always asked of the network, with no timeout and nothing kept, so a phone with a
+  signal is never shown anything old; only when the network cannot be reached is the answer the one page the
+  worker carries: Blooby asleep (the kind cards' own picture), "No signal", "What you made is safe. Try again when
+  you’re back.", and Try again, a link to the same address. The page is whole inside the worker's script (8.9 KB
+  with his picture): nothing is fetched to show it, it runs no script, and its policy lets nothing else load.
+- ONLY IN THE HOME SCREEN APP. It was first asked for by every signed-in page, and its own first run said why
+  not: in a tab the Pad's page had it behind it too (Skribl's own worker is the app's alone), and a worker answers
+  a page before anything that watches the page's requests can, which is every suite that fakes or blocks one
+  (lib/offline.js learned this in October). A tab has the browser's own page for no signal and its own reload;
+  in the app the phone's error was the whole screen.
+- THE PAGE'S OWN REQUEST, HANDED ON AS IT IS, AND NOTHING CLEVERER. A worker left idle is put to sleep, and a tap
+  then waits for it to wake: about 15 ms on a phone's page with the processor slowed four times (Chromium, beside
+  a battery, so roughly; 0 to 4 awake). NOT MEASURED ON AN IPHONE; the phone's own stopwatch (Running Blooby, Taps
+  on a phone) is where a slower tap would show, and the switch is there if it does. LOOKED UP BEFORE IT SHIPPED,
+  AND TAKEN OUT: browsers have a way round that wait (navigation preload, the page asked for while the worker
+  wakes), and it was built first, with a row that the site is asked once. WebKit's own tracker has it answering
+  with an EMPTY PAGE in a Home Screen app (bug 236483, iOS 15.4's beta: a blank white screen at the app's own
+  address; whether and when it was mended could not be read from here, the tracker is not reachable from this
+  box) and never answering on a slow page (258196). A blank app is worse than the grey page this replaces, and no
+  iPhone could be tried here. The row holds it off.
+- A PAGE OF ITS OWN, NEVER ONE INSIDE A FRAME, and never a file, the API or a form's post: those reach the
+  network exactly as with no worker. The Pad's, Flip's and the Library's pages keep Skribl's own, nearer.
+- CHEAP TO ASK FOR AGAIN: a browser asks whether there is a newer worker at each page it opens through one, so the
+  script is made once for what it says and carries a tag for its bytes: "the same", with no body (304).
+- ONLY WHERE THE SITE IS AT THE TOP of its address; in a folder of its own that folder's worker is the nudges'.
+- OFF WITH ONE SETTING, BLOOBY_NO_SIGNAL=0: no page asks for it, and the script served takes the worker away
+  from every device that has it, at that device's next page with a signal. Its script is open while the site is
+  locked (lock.py OPEN): one page of words and a picture of Blooby.
+- REHEARSED (harness/tools/rehearse.py, which walks it now): main running with somebody signed in and the app
+  open, this tree in its place (the worker asked for, shown with no signal, Try again), main put back over it (the
+  worker stays on the device, its script nobody's there, and every page still opens through it), this tree again.
+  Open 27/27 and locked 28/28, three times: as first built, with the worker as it ships, and on the code as it
+  merges.
+- NOT READ COLD: a cold read wants a reader who has not seen the reasoning, which is a helper, and helpers wait
+  for the owner's word. Read against its own list instead: a page shown old (nothing is kept); a tap made slower
+  (measured, above); a post or a file answered (GET pages alone); a frame answered; a redirect or a sign-in's cookie lost
+  on the way through (the page's own request is handed on as it is); the version before put back; the switch.
+- NOT TESTED HERE: an iPhone. The owner's list has five lines for it (docs/DEVICE-CHECKLIST.md).
+
+AN EDITOR THAT DOES NOT COME IS PUT AWAY (docs/SOCIAL-SITE.md 156; social.js padOver). FOUND reading for D, then
+walked: Make with no signal, a tap on Draw, and "Opening the Pad…" covered the whole screen with nothing to
+press. In the Home Screen app, which has no Back, the one way out was to close the app (Never stranded). The
+overlay had no way out of its own: the editor's × is the way, and it was the editor that had not come. The same
+for all six (Make's Pad, Flip and letter, a comment's Pad and Flip, the face's Pad).
+- THE FRAME HAS LOADED AND NO EDITOR IS IN IT (the browser's own error page, a no-signal page, a page saying the
+  site is busy): the overlay is put away as a tap beside it would, and the person is told why in the site's one
+  sentence for a thing that did not reach it, "That didn’t reach us. Check your connection and try again."
+  (site_words.network, the pull's too: no new words). The person is back in Make with what they typed. The frame
+  is emptied, so the next tap asks for the editor afresh.
+- SAID WHERE IT CAN BE SEEN, AND A PICTURE FOUND IT: the first build said it with the site's toast, and its rows
+  were green. The picture made for the owner showed Make with nothing said at all: the toast was up, and under
+  Make's sheet (the toast stands at 50, a sheet at 55). The rows had read the toast's box, not its paint. So Make
+  and the reply box say it in their own line (padOver's `onLost`), where a failed Post already speaks; a letter's
+  and the face's overlays, opened from a page, keep the toast. The rows read what is painted.
+- A DRAWING OPENED TO BE CHANGED IS STILL THERE: only the frame is emptied; it stays on the post or the reply and
+  is on the canvas the next time the editor comes (two rows: Make's, and a reply's kept from page to page).
+- A BREAK THAT STAYED GREEN, AND WHAT IT SAID: the first note in the code said NEVER composehost's clear() there,
+  "which would let go of a drawing the host holds". Swapping the emptying for clear() turned no row red, twice,
+  the second time against a row written to catch it. The editor keeps its own note of what is being drawn and lays
+  it back in, and Make hands its drawing over at every open. A claim no row could show: taken out of the code and
+  the docs. The rows stay as what a person is owed, shown red by the frame left dead.
+- THE WAIT THAT GOES ON: nothing has come after six seconds (a signal too weak to load or to fail; a browser that
+  says nothing of a frame that failed), or an editor's page has come and has not said ready after twelve (its
+  page arrived and one of its files did not, so it never will; six is too soon there, a slow phone's Pad is still
+  opening). Back, under "Opening the Pad…". It puts the overlay away and says nothing. NEW ON SCREEN, for the
+  owner's eye: that one button, the site's plain one, seen only by somebody who has waited.
+- READ AGAIN AS A STRANGER WOULD, three things more, each found before it shipped: the page that came and never
+  said ready (above); AN OPEN AFTER A HEARD EDITOR WAS NOT WATCHED AT ALL, which the row for that page found (the
+  overlay came up while the editor before it still counted as heard, so the first open on a page was the only
+  one with a way out; `moved()` starts the watch now); and an editor at another site's address, which a script
+  cannot ask and would have read as lost every time (never judged; only the long wait's Back there).
+- A BREAK THAT STAYED GREEN ON THE CODE AS IT WAS TO MERGE, AND THE DOOR IT NAMED: with the overlay's own start of
+  the watch taken out, every row passed. That start is the only one a draw-back and a draft opened on its canvas
+  have (`underlay`, `openDraft`: they do not go through `moved`), and no row opened the editor by either. One
+  does now: a draw-back whose editor does not come, Back after six seconds. And Make's second way of saying it
+  had no row either: where its sheet went with the editor (How it works' door, a draft's tile), the toast says
+  it, nothing over it now. Rowed, painted.
+- NOT TESTED HERE: an iPhone, where what a frame that failed says to its page is WebKit's to decide; Back after
+  six seconds does not depend on it. On the owner's list.
+
+WHAT DID NOT GO IS SAID WHERE THE PERSON IS LOOKING (docs/SOCIAL-SITE.md 157; social.js SocialSay). FOUND on the
+same walk: a heart tapped halfway down Home with no signal sprang back and nothing was said. The words were there,
+in the page's own line (.say, role=status), which sits at the feet of the feed: 5,000px below the heart on the
+practice site. A page gone stale (the sign-in ended elsewhere) said its own words in the same unseen place.
+- SocialSay(line, text, near): with the page's line in view, the line says the words, as it always did. Out of
+  view, the toast says them and the line stays empty, so they are said once, to the eye and to a screen reader
+  alike. IN VIEW IS ASKED OF THE PAINT (what is painted at the line's first and last rows is the line itself): at
+  the feed's very end the line's box is on the screen and its last row is under the phone's bar. The toast keeps
+  clear of the hearts, as it does of the menus.
+- THE NUDGES' ROW COUNTED THE WORKERS ON THE DEVICE (verify_socialpush: four, and none behind a page of the
+  site's): five now, and what stands behind a page of the site's in the app is the no-signal page's alone, never
+  the nudges' or Skribl's. The row says so.
+- ROWS OF OTHER SUITES READ THE PAGE'S LINE ALONE, and two went red in the battery (Home's pill in
+  verify_socialfollow, a profile's sort in verify_socialdrawback): each asked "does it say why" of one of the two
+  places. harness/said.py reads the words wherever they are said; verify_sociallikes' heart reads them so too.
+- likes.js, posts.js, follows.js and tabs.js say their page's line through it. NO NEW WORDS.
+- WALKED BESIDE IT AND KIND ALREADY: Post in Make with no signal (the sheet and the words stay, Post goes when the
+  signal is back) and with the sign-in ended ("This page went stale. Reload it, then post again."); a reply; Post
+  pressed three times at once (one post); words over the limit ("That’s a little long: 500 characters at most.",
+  nothing sent); a post that is gone and an address that is nothing (each its own kind page and a way back).
+
+CHECKS: verify_socialapp's sections 21 (twelve rows), 22 (twelve) and 23 (five), run as verify_socialapp2.py
+(the first file is at 350 s on CI, and these start its server twice more and wait six seconds for the thing they
+read; the second file takes 108 s here). verify_lock 3 holds the open script. On this box's PostgreSQL, made to
+order words as CI's does, the second file 31/31.
+SHOWN RED, ON THE CODE AS IT MERGES: forty-three breaks, each on a copy of it with a server of its own, every one
+red and every control green.
+- Section 21 (sixteen; control 12/12): asked for in a tab 11/12; no page says where it is 0/2 (the section
+  stopped); asked for signed out 10/12; the worker carries no page 0/2 (stopped); answered as a page that is
+  there 11/12; everything answered 11/12; kept and shown again 11/12; Try again goes home 10/12; Blooby fetched
+  and not carried 10/12; a grey ink 11/12; in a folder too 11/12; the switch ignored 11/12; turned off it stays
+  11/12; frames answered too 11/12; the whole script asked for again 11/12; asked for ahead 11/12.
+- Section 22 (sixteen; control 12/12): never put away 2/4; put away and nothing said 8/12; the dead frame kept
+  6/12; Back never shown 6/8; Back at once 10/12; Back says the sentence 10/12; an editor taken for none 2/3; the
+  overlay's own watch not started 11/12; an overlay without the words 11/12; Back there and unseen 10/12; Make
+  says it under its own sheet 10/12; the reply box says nothing of its own 11/12; a fresh open after a heard one
+  not watched 11/12; a page that came waits for ever 11/12; Back over a page still opening 11/12; the door says
+  nothing 11/12.
+- Section 23 (six; control 5/5): said at the foot as before 1/5; said twice 1/5; the heart not told of it 1/5;
+  the toast over the heart 4/5; always the toast 4/5; asked of the box and not the paint 4/5.
+- The lock's (control 9/9): the script locked away 8/9.
+- The rows of other suites whose reading changed, each with the words said nowhere: verify_socialfollow 7 5/6
+  (control 6/6), verify_sociallikes 3 9/10 (10/10), verify_socialdrawback 21 11/12 (12/12); and the nudges' row
+  with no page saying where the worker is, verify_socialpush 8 10/11 (11/11).
+- AND THREE THAT DID NOT DO THEIR JOB THE FIRST TIME ON THAT CODE: one stayed green (the door above), and two
+  no longer applied (the lines they changed had been rewritten since they were made: a break is made again
+  when its code is).
+
+RUN, in CI's faces, three at a time, in a copy of the branch. THE FIRST WHOLE BATTERY WAS STOPPED TWICE AND RUN A
+THIRD TIME, and that is the day's cost said plainly: once ten minutes in (the code had changed under it: the
+second kind of wait, and every fresh open watched), once at its start (the same again: the toast under Make's
+sheet). The third, thirty-nine suites (every one of the site's, every suite that opens an editor over a page, the
+lock, the brand, the docs): thirty-three green, SIX RED, EVERY RED THIS CHANGE'S OWN, each read and mended:
+- verify_socialfollow 88/89, verify_socialdrawback 245/246: a row reading the page's line alone, where the toast
+  now speaks (harness/said.py).
+- verify_socialcomments 207/208: a heart on a post's page on a desk says so IN the line, in view; the first rule
+  for "in view" kept 96px clear at the foot for a phone's bar on every screen, and sent it to the toast. In view is
+  asked of the paint now.
+- verify_socialpush 125/126: it counted the workers on the device.
+- verify_lock 52/53: this change's own row, counting eight open files where it had made nine.
+- verify_brand 36/37: the worker's script began with the brand's name in a comment a browser serves.
+The rest: verify_social 74/74, verify_socialactivity 51/51, verify_socialapp 137/137, verify_socialapp2 28/28,
+verify_socialart 95/95, verify_socialauth 129/129, verify_socialbookmarks 37/37, verify_socialfirst 34/34,
+verify_socialinput 13/13, verify_socialletters 59/59, verify_sociallikes 115/115, verify_socialmentions 51/51,
+verify_socialmute 70/70, verify_socialposts 86/86, verify_socialposts2 153/153, verify_socialprofile 118/118,
+verify_socialreposts 116/116, verify_socialsafety 57/57, verify_socialsearch 53/53, verify_socialsettings 61/61,
+verify_socialwatching 57/57, verify_editpost 45/45, verify_composer 59/59, verify_keepdrawing 41/41,
+verify_keepdrawing2 39/39, verify_keepsheet 28/28, verify_rewrap 8/8, verify_text 245/245, verify_docs 170/170,
+verify_runreport 17/17, verify_csp 36/36, verify_icons 89/89, verify_compose 97/97.
+THEN, ON THE CODE AS IT MERGES: the six and what they share, fourteen suites, all green in 19.7 minutes:
+verify_socialfollow 89/89, verify_sociallikes 115/115, verify_socialdrawback 246/246, verify_socialcomments
+208/208, verify_socialprofile 118/118, verify_socialpush 126/126, verify_socialapp 137/137, verify_socialapp2
+29/29, verify_lock 53/53, verify_brand 37/37, verify_surfaces 16/16, verify_docs 170/170, verify_runreport 17/17,
+verify_social 74/74. After the two rows the green break asked for, both halves again: verify_socialapp 137/137
+(6.1 min), verify_socialapp2 31/31 (1.8 min), and the second half on this box's PostgreSQL, 31/31. The merge
+gate 25/25. REHEARSED A THIRD TIME on that code: open 27/27, locked 28/28. NOT RUN AGAIN after the six were
+mended: the other twenty-five of the thirty-nine, green at 07b81df; what changed after touches the site's one
+script for what is said (the suites that read it are the fourteen) and the checks themselves.
+
+FOUND, AND LEFT WITH A NOTE:
+- SKRIBL'S OWN OFFLINE PAGE SAYS "This page opens without a signal once it has been opened with one", and it
+  takes two: the first open brings the worker, the second lets it keep a copy. Its title says "Skribl · offline"
+  on blooby.app. Nothing is lost by either; for the looks' board.
+
+LEARNED:
+- A BATTERY IS STARTED WHEN THE CODE HAS STOPPED MOVING, NOT WHEN IT FIRST PASSES ITS OWN ROWS. Three starts, two
+  hours of this box, because each look at the change (a picture, a second read, a row) found one more thing. The
+  looks come first; the battery is the last word, once.
+- A CHANGE TO WHERE WORDS ARE SAID IS RUN AGAINST EVERY ROW THAT READS THOSE WORDS before the battery: one search
+  for the line's name would have named all five rows.
+- THE MERGE GATE'S OWN LIST RUNS BEFORE THE PUSH, and it did not: the pull request's check went red on
+  verify_surfaces (the book of shared words had gained "Back", a word every page types; a shared word is one
+  nothing else types out). The rule was already written (#1476). A minute and a half here against four minutes
+  there and a red on the owner's list of pull requests. "Back" is said in the six overlays, as "Opening the Pad…"
+  is.
+- A PICTURE FOR THE OWNER IS A CHECK OF ITS OWN. Five rows said "the toast says why" while a person saw nothing:
+  the picture was the first thing to look at the screen. What is said to a person is read off the paint, and a
+  thing that lets presses through (the toast) is asked with that switched off for the asking.
+- LOOKED UP IS NOT THE SAME AS LOOKED UP IN TIME. Navigation preload was built, rowed and measured before WebKit's
+  tracker was read; it was read because the rule says so, an hour later, and the feature came out. The order the
+  rule means is the other one.
+- A WAIT WHOSE QUESTION ANSWERS WITH A PROMISE IS NOT A WAIT. Playwright's wait_for_function takes the promise
+  for a yes: "wait until the worker is gone" came back at once with the worker still there, and the row after it
+  read a page the worker answered. Asked in a loop of its own, each answer awaited. ONE SUITE ON MAIN HAD ONE,
+  written with .then (verify_socialpush, "wait until three workers are there"): it had gone by at once since it
+  was written, and the page opened after it had always taken the time. Mended with its row.
+- A REQUEST HELD IN THE CHECK'S OWN HANDS IS ANSWERED BEFORE ITS FRAME GOES, OR NEVER. Two rows held the editor's
+  page back by keeping its request; Back empties the frame, the request goes with it, and the hold could not be
+  let go after: a green log that ended in two tracebacks. They wait at an address that never answers now (a
+  listening door nobody opens), which is also what a weak signal is.
+- A PROBE IS MADE WHERE THE THING IS. The row "a frame is not answered" was first made from the no-signal page
+  itself, whose own policy forbids any frame: green for the wrong reason, and the errors row said so.
+- `0 or 99` IS 99. A row that wanted "within a pixel of the middle" wrote abs(mid or 99) and was red at exactly 0.
+
+THE OWNER, about 1:48 PM, while this was finishing, of the page "Blooby: three small looks" (seven picks, each
+with its default, and "If it is all yes" at its foot): "Three small looks is yes to all". So, in that list's
+words: (1) from the Studio, the paper's line reads "This paper stays with your drawing"; (2) from the Studio, the
+line above reads "Blooby records as you go — Done keeps it in your Studio"; (3) Make after a draw-back: fit, and
+the fade; (4) your own post: Cal mocks its two ideas (the answers line at the foot of the first screen; hers,
+small, in the corner of yours), nothing built; (5) the Pad and Flip keep a Studio piece as you leave by the
+arrow; (6) a piece that keeps itself goes by its date until you name it; (7) the new words stay as written. Not
+built in this pull request: after the audit's first fixes (what somebody could lose comes first).

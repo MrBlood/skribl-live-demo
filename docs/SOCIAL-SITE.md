@@ -8413,9 +8413,11 @@ letter, a comment's Pad and Flip, the face's Pad), in `social.js` `padOver`:
   `site_words.network`, the pull's too). WHERE IT CAN BE SEEN: Make and the
   reply box say it in their own line (`onLost`; each is a sheet on a phone,
   and stands over the toast); a letter's and the face's overlays, opened
-  from a page, say it with the toast. The person is back where they were,
-  what they typed as it was. The frame is emptied, so the next tap asks for
-  the editor afresh.
+  from a page, say it with the toast; and so does Make where its sheet went
+  with the editor (How it works' "How the Pad works", a draft's tile: the
+  two open together, and with nothing brought the sheet goes too). The
+  person is back where they were, what they typed as it was. The frame is
+  emptied, so the next tap asks for the editor afresh.
 - **A drawing opened to be changed is still there:** only the frame is
   emptied. What the host and the editor each keep of a drawing is not
   touched, so it stays on the post or the reply and is on the canvas the
@@ -8426,7 +8428,9 @@ letter, a comment's Pad and Flip, the face's Pad), in `social.js` `padOver`:
   (its page arrived and one of its files did not; a slow phone's Pad is
   still opening at six). Back, under "Opening the Pad…", above the frame. It
   puts the overlay away and says nothing: the person chose. Every fresh open
-  is watched, the first on a page and each one after.
+  is watched, the first on a page and each one after, and by either door:
+  Make's Draw (`moved`), and a draw-back or a draft opened on its canvas
+  (`underlay`, `openDraft`, watched as the overlay comes up).
 - An editor's page says it is one as it is read (`window.SKRIBL_COMPOSE`,
   both editors); a page still on its way is waited for.
 - **Not tested here:** an iPhone, where what a frame that failed says to its
