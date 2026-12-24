@@ -34,8 +34,14 @@
  * 4. PULL TO REFRESH, ON THE LIBRARY. Safari's own pull-to-refresh goes with
  *    its bar. The Library is a list, where the gesture is expected; the editors
  *    are drawing surfaces, where a downward stroke must never reload the page,
- *    so they have no pull. Pulling past 64px and letting go reloads the page,
+ *    so they had no pull. Pulling past 64px and letting go reloads the page,
  *    which also picks up a new build.
+ *
+ * 5. PULL TO REFRESH, ON THE PAD AND FLIP, FROM THE TOP BAR (the owner, Dec 23:
+ *    "You should be able to pull down to reload in case it gets stuck").
+ *    lib/pullrefresh.js, the site's too, fetched here and so in the app alone,
+ *    at the address the page's mark carries (_skribl_pull.html). It begins on
+ *    the top bar only: a downward stroke on the paper is still a line.
  *
  * Loaded by the Pad, Flip and the library. URLs and the page's build come from
  * the script tag's data- attributes, written by url_for, so a url_prefix mount
@@ -155,10 +161,20 @@
     global.addEventListener('touchcancel', release, { passive: true });
   }
 
+  // 5. Pull to refresh on the Pad and Flip: its own file, asked for here.
+  function fetchPull() {
+    var at = doc.querySelector('[data-pull][data-pull-src]');
+    if (!at) return;
+    var s = doc.createElement('script');
+    s.src = at.getAttribute('data-pull-src');
+    doc.head.appendChild(s);
+  }
+
   function start() {
     register();
     wireRow();
     wirePull();
+    fetchPull();
     check();
   }
   doc.addEventListener('visibilitychange', check);

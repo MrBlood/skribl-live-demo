@@ -5545,6 +5545,52 @@ html[data-skribl-app] .app-edge {
   display: block; position: fixed; z-index: 43; inset: 0 0 auto; height: 6px;
   background: var(--surface-raised);
 }
+/* THE PULL TO REFRESH, THE PAD'S AND FLIP'S (the owner, Dec 23: "You should
+   be able to pull down to reload in case it gets stuck"; of its mock, "I guess
+   build it.  Other sites just show the reloading when you pull down far
+   enough.  Here it is on Bluesky"; lib/pullrefresh.js says how it behaves,
+   _skribl_pull.html is its mark). In the Home Screen app alone: a browser's
+   tab keeps its own pull and never fetches the script. A pull that starts on
+   the top bar brings the whole page down as one piece (.app, carried by
+   `translate`: the paper is never resized, and everything on it rides with
+   it); one that starts on the paper is a line, as it always was. In the gap
+   at the top a ring in the accent and the pen's weight draws itself as the
+   finger goes, three quarters round when letting go would reload (as far as
+   it goes: an open ring, so its turning shows), and turns while the page
+   reloads (the script turns it, so the link page's sheet, made from this
+   one, carries no keyframes for it). It rides down 10px over the page's top until the pull is far
+   enough (64px), then holds there while the page may go on. No words, no
+   shadow. Let go short of it and the page glides back (.pull-back, is-back:
+   the script says when).
+   THE GAP IS THE PAGE'S OWN GROUND, WITH NO LINE WHERE IT MEETS THE PAGE: the
+   mark paints the top of the column's ground and glow exactly as the column
+   does at rest (the same gradient over the same box: its one-pixel sides are
+   the column's), and the script slides the column's own glow back up by the
+   pull, so the glow stays where it was while the page's things come down.
+   On a wide window the page wears the glow itself (body.canvas-wide) and the
+   mark paints nothing.
+   THE TOP BAR STARTS NO SCROLL OF THE PAGE'S OWN there (touch-action), so the
+   pull is the only thing a finger on it moves; a pinch still zooms.
+   REDUCE MOTION (is-still, the script's): nothing moves. The ring shows
+   where it sits, under the top bar (--pull-at), on a round of the page's
+   ground with the hairline and the one short close shadow of what rises over
+   the drawing, as strong as the pull is far; it never turns. */
+.pull-gap {
+  position: fixed; z-index: 0; inset: 0 0 auto; height: 0; max-width: 720px; margin: 0 auto;
+  border: solid transparent; border-width: 0 1px; clip-path: inset(0); pointer-events: none; --pull: 0;
+  background: radial-gradient(115% 62% at 50% -6%, rgba(124,92,255,0.10) 0%, transparent 55%) no-repeat 0 0 / 100% 100vh, var(--surface-raised);
+  background-size: 100% 100dvh;
+}
+.pull-gap[hidden] { display: none; }
+body.canvas-wide .pull-gap { max-width: none; border: 0; background: none; }
+.pull-gap.is-back { transition: height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.app.pull-back { transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), background-position 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.pull-ring { position: absolute; left: 50%; top: calc(var(--pull) * 64px - 34px); width: 24px; height: 24px; margin-left: -12px; overflow: visible; color: var(--accent); }
+.pull-arc { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-dasharray: calc(var(--pull) * 42.4px) 56.6px; }
+html[data-skribl-app] .pull-gap ~ .app .header { touch-action: pinch-zoom; }
+.pull-gap.is-still { z-index: 43; max-width: none; border: 0; background: none; clip-path: none; opacity: var(--pull); }
+.pull-gap.is-still .pull-ring { top: var(--pull-at, 80px); box-sizing: content-box; margin-left: -20px; padding: 8px; border-radius: 999px;
+  background: var(--surface-raised); box-shadow: 0 0 0 1px var(--hairline), var(--canvas-drop); }
 /* Mobile: bottom sheet */
 @media (max-width: 640px) {
   .menu-overlay { align-items: flex-end; }

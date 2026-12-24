@@ -1,0 +1,15 @@
+{# THE PULL TO REFRESH'S MARK, THE PAD'S AND FLIP'S (the owner, Dec 23: "You
+   should be able to pull down to reload in case it gets stuck", then, of its
+   mock, "I guess build it.  Other sites just show the reloading when you pull
+   down far enough"; styles.css, THE PULL TO REFRESH; lib/pullrefresh.js).
+   Pinned to the top of the screen, nothing at rest and hidden from
+   everybody. In the Home Screen app a pull that starts on the top bar brings
+   the whole page down as one piece (.app, carried, so the paper is never
+   resized), this mark's ring draws itself in the gap, and far enough the
+   page reloads; the draft is written as the page goes (editor_draft.js). A
+   pull that starts on the paper is a line, as it always was. lib/offline.js
+   asks for the script there alone, at the address said here; a browser's tab
+   never fetches it. Not inside a post: there the editor is a sheet over a
+   page (each editor's template leaves this out, and a frame stands down by
+   itself). Shared by both editors, right before their .app. #}
+<div class="pull-gap" data-pull="app" data-pull-moves=".app" data-pull-from=".header" data-pull-src="{{ skribl_asset('lib/pullrefresh.js') }}" hidden aria-hidden="true"><svg class="pull-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle class="pull-arc" cx="12" cy="12" r="9" transform="rotate(-90 12 12)"/></svg></div>

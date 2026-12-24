@@ -3069,6 +3069,43 @@ switch is the editors' own: their Settings' Help cards turns your cards off
 too, by the same key in the browser. `verify_socialapp.py` (sections 17 and
 18) holds the Skribl site's.
 
+### A pull to refresh for your Home Screen app (`lib/pullrefresh.js`)
+
+A page opened from the Home Screen has no browser bar, so nothing reloads it.
+The Pad and Flip have a pull of their own there, from their top bar, and your
+pages can wear the same one, as the Skribl site does on every page. Put one
+mark where the gap should open, above what comes down, and fetch the script
+only when the page runs from the Home Screen (a browser's tab has its own
+pull, and should never pay for this file):
+
+```html
+<main>
+  <div class="pull-gap" data-pull="page" data-pull-from="header, main"
+       data-pull-src="{{ skribl_asset('lib/pullrefresh.js') }}" hidden aria-hidden="true">
+    <svg class="pull-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle class="pull-arc" cx="12" cy="12" r="9" transform="rotate(-90 12 12)"/></svg>
+  </div>
+  ...
+```
+
+The script looks for the mark your page sets before its first paint when it
+runs from the Home Screen (`is-app` as a class on `<html>`, or the editors'
+`data-skribl-app`), and stands down without one, and in a frame.
+`data-pull="page"` makes the mark's height the pull (your page comes down
+under it); `data-pull="app"` with `data-pull-moves` carries a whole page down
+by `translate` instead, as the editors do. `data-pull-from` is where a pull
+may begin. It says how far on the mark (its height, and `--pull` from 0 to 1)
+and which moment it is (`is-pulling`, `is-ready` at 64px, `is-busy` while the
+page reloads, `is-back` while it glides shut, `is-still` under Reduce Motion,
+when nothing moves), and on `<html>` `pull-on` while a pull lasts and, for a
+page, `pull-top` while it rests at its top: the looks are your stylesheet's,
+as `social.css` has them (THE PULL TO REFRESH). Far enough and let go, the
+mark gets a `skribl:pull` event before anything reloads: cancel it and nothing
+does (the Skribl site cancels it with no signal, and says so). A sheet, a
+drawer or a drawing full screen never starts one, nor anything under the
+finger that says it has a gesture of its own (`touch-action`).
+`verify_pull.py` holds the Skribl site's and the editors'.
+
 ### The file work before the first visitor (`warm_assets`)
 
 Skribl strips the comments out of its scripts and styles and compresses them,

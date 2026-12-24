@@ -51,6 +51,9 @@
   {# The page's one heading. Visually the brand mark is the title; assistive
      tech gets the same fact as text. #}
   <h1 class="vis-hidden">{{ _brand_name }} Pad</h1>
+  {# The pull to refresh's mark (_skribl_pull.html): the Home Screen app's, on
+     the Pad's own page; inside a post the editor is a sheet over a page. #}
+  {% if not compose %}{% include 'skribl/_skribl_pull.html' %}{% endif %}
 
  <div class="app">
   <div class="header">
