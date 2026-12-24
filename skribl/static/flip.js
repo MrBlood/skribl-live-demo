@@ -7587,7 +7587,12 @@ function buildSharePayload(){
     // (lib/holdtiming.js lay() reads the same of a Pad's).
     if (PA.isLong(song)) music0.follow = { ms: Math.round(secs * 1000) };
   }
-  const photo0=(bgImage && !_db) ? { data:bgImage, name:imageName||null, fit:(photoFit==='fill'?'stretch':photoFit), opacity:photoOpacity, blur:photoBlur, offset:{x:photoOffX,y:photoOffY}, zoom:photoZoom } : null;
+  // A PHOTO SWITCHED OFF STAYS OUT OF A POST, as a track that is off does (the
+  // line for it, above, has always asked musicEnabled; this one never asked
+  // photoEnabled, so a photo the artist had hidden went out with the post and
+  // played for everybody, over a card drawn without it. Found reading for the
+  // Pad's own, Dec 24). It stays in the draft, off, as it always did.
+  const photo0=(bgImage && photoEnabled && !_db) ? { data:bgImage, name:imageName||null, fit:(photoFit==='fill'?'stretch':photoFit), opacity:photoOpacity, blur:photoBlur, offset:{x:photoOffX,y:photoOffY}, zoom:photoZoom } : null;
   // PER-PAGE HOLDS HAVE NEVER TRAVELLED WITH A POST. serializeFlip() writes
   // `hold` into the draft; this function, which builds the POST body, did not
   // write it at all — so a page held for four beats previewed correctly, posted,
