@@ -75412,3 +75412,100 @@ LEARNED, FOR THE NEXT SESSION:
   choosing (the Library's, in both browser smokes).
 - TWO ROWS THAT READ A TINT'S FADE ON EVERY FRAME (verify_sociallikes, verify_socialactivity) read none of it
   beside two other suites, once each on Dec 23, and were green alone. If one goes red on main, it is this.
+
+## After v331 -- When the pull catches, mocked: today's ring beside a hop, a pop and a turn, with a box to pull by hand (the owner's "It feels like I bump"; Dec 24)
+
+A MOCK, AND NOTHING BUILT. The owner, Dec 23, about 8:55 PM, of Bluesky's pull: "On Bluesky when you pull far
+enough to activate it it kinda jolts the phone.  It feels like I bump" (FUTURE.md 6bh has both messages and what
+Bluesky's own code says). An iPhone gives a Home Screen web app no way to make that bump, so the sign has to be
+one for the eye. "Shall I mock it?" was asked through the evening and not answered; a mock needs no yes, so it
+was made in the night for the morning: "When the pull catches", https://claude.ai/artifact/WqqhHBZDAjCjTCWPb9q12r
+(private, the owner's), said in the conversation at 1:49 AM.
+
+THE ELEMENT, restated on the page: the small ring that draws itself when a Blooby page is pulled down, and what it
+does at the moment the pull is far enough to let go. TODAY: it draws as the finger goes and stops three quarters
+round; that stop is the only sign.
+
+THE THREE OFFERED, each given once as the pull catches (64px of gap, 136px under the finger, unchanged), given
+again only if the pull is eased back well under it (12px) and brought down again, and never under Reduce Motion:
+- A, THE HOP: up 5px, a hair below (1px), home, 380 ms on `cubic-bezier(.3,.7,.4,1)`: the Pad pen's own hop when
+  it is ready (lib/penswoosh.js), move for move. On film, sixty frames a second: 4.67px at the most a frame
+  caught, 1px below, back within a third of a pixel 200 ms after the catch.
+- B, THE POP: 122%, 97%, itself, the same 380 ms (120% the most a frame caught).
+- C, IT TURNS: the ring begins to turn as it catches (a turn in 800 ms, its pace while a page reloads) and goes on
+  while held; eased back, it finishes its turn and is still, never snapped upright; let go, it goes on with no
+  new start. Added because of the owner's own first words of the pull ("Other sites just show the reloading when
+  you pull down far enough"), which it is closer to than what was built.
+CAL'S PICK, SAID ON THE PAGE: A. A bump is a moment and so is a hop; it is already how Blooby says "ready"; and
+turning keeps one meaning (the page is reloading). C is the easiest to see. B is the pop every app has.
+THE FOUR WORDS, said on the page, and beneath them: does it help someone become more fully themselves? "Not by
+itself": said plainly, as the agreements ask.
+FLIP: shared. One script is the pull on the site's pages and on both editors' top bars, so whatever is chosen is
+all three's.
+
+WHAT THE PAGE HOLDS:
+- A BOX TO PULL WITH A FINGER (or a mouse; or Play, which pulls it with a steady one), because what was asked about
+  is a feel and a film of somebody else's finger cannot give it. A stand-in, and said to be one: Home's top bar
+  and the page under it as real pictures WITH NO GROUND OF THEIR OWN, the page's own ground and glow said in CSS
+  as the site says them, and between the two pictures the site's own mark and ring under the site's own rules,
+  moved by a port of the pull's few lines with its own numbers. Nothing reloads in it. A pull is the box's from
+  its first move if that move is downward; any other first move is the page's own scroll.
+- FILMS OF THE REAL SITE: the practice site with the pull's script swapped for each of the four as the page asks
+  for it (nothing in the repository changed), four strips one under the other IN ONE PICTURE so they catch at the
+  same instant, light and dark, at the speed a finger pulls and four times slower.
+- What stays the same, what was measured, the one question, and the Android one under it.
+
+HOW IT WAS HELD (the scratchpad's hop/check.py and check2.py; not suites):
+- THE STAND-IN AGAINST THE SITE, the same finger at 0, 20, 40, 64 and 91px of gap, light and dark, photographed at
+  3x and laid over each other: at rest no pixel differs by more than 1 level of 255; pulled, 21 to 94 of 1,085,400
+  pixels differ by more than 2, all on the ring's own edge or one face's (a vector drawn a third of a screen pixel
+  along). With Reduce Motion, at two depths: 24 to 119.
+- ITS BEHAVIOUR, by a finger played through the browser's own touch input: 29 of 29. Each sign at the catch (A's
+  ring from 15.4 to 20.93 where it rests at 20; B's from 23.35 to 28.88 wide where it is 24); nothing at "Now";
+  the page under the box does not scroll while it is pulled; eased back and down again, the sign again; let go
+  when caught, the ring turns, the gap rests at 64 and closes; let go short, nothing turned; a swipe UP that
+  starts on the box scrolls the page (144px); Play; the box's own light and dark; Reduce Motion (no animation at
+  all, and the gap does not open); a mouse on a wide screen; a phone 360 wide (the box scaled to it, the same
+  pull the same depth).
+
+WHAT MAKING IT TAUGHT:
+- A PICTURE OF A PAGE CARRIES ITS GROUND WITH IT. The site's ground is a colour with a soft glow from the top
+  (`radial-gradient(115% 62% at 50% -6%, ...)`), so a photograph of the page moved down 96px is up to 6 levels of
+  255 off the ground it lands on: a faint line across the gap's foot, the same fault the Pad's pull had and
+  mended (#1502's entry). The pictures were taken with the body's ground switched off (`omit_background`), and
+  the ground is the mock's own.
+- A BOX SHOWN AT ITS OWN SIZE IS NOT SCALED AT ALL. `transform: scale(1)` is still a transform; the box sets
+  none until the screen is narrower than it is.
+- THE COMPARISON WAS A SCREEN PIXEL OUT BEFORE THE STAND-IN WAS. Every edge "differed" by up to 231 of 255: the
+  browser had put the box on the next whole screen pixel down from where its own rectangle said. Of the three
+  nearest, the comparison takes the one that fits. (Calibrate the instrument.)
+- A WATCHER THAT IS AWAITED HAS WATCHED BEFORE THE FINGER MOVES: Playwright waits for a promise it is handed. The
+  first run of the behaviour check was 13 red for that alone, and none of it the page's.
+- A CLOSE-UP THAT CUTS A WORD LOOKS LIKE A FAULT. The first films were two by two, 100px wide each, and at rest
+  showed "yone" and "Movin". Four strips 200 wide show the tabs' words whole, and put the four rings in one
+  column, where a hop shows against its neighbours.
+- A FILM ON A CLOCK OF ITS OWN: for each frame, put the finger where it is at that moment (the browser's own
+  touch input), set every animation on the ring to its moment (pause it; `currentTime`), wait a frame, then
+  photograph. Sixty frames a second whatever the box is doing. An animated WebP keeps one copy of frames that do
+  not differ and adds their time, so a count of its frames is not a count of time.
+- THE PRACTICE SITE'S HOME HAD A LINE OF A PROBE'S AT ITS TOP ("posted, then Back: is this line still here?",
+  from the Make mends' probe). Taken off through the site's own delete before the box's pictures were made. A
+  probe that posts takes its post back.
+
+WHAT WAS LOOKED UP FOR THE ANDROID LINE, before it was put to the owner (the agreements, "Honesty, always", since
+Dec 23): `navigator.vibrate` works in Chrome and Samsung's browser on Android once the page has had one tap of a
+person's (MDN: "sticky activation"; so a pull that is the very first touch on a page may make none); Firefox on
+Android keeps the call and makes no vibration since its version 79 (the W3C's implementation report); no
+browser on an iPhone has it. Read through a web search: this box's network refuses MDN's and the W3C's own
+pages, and it was left so. Not tried: no Android here.
+
+ASKED, in plain words under the pictures and in the conversation, never in a card: NOW, A, B OR C? And: the tick
+on Android beside whichever it is (Cal's pick: yes). NOT ANSWERED AS THIS IS WRITTEN. Nothing is built until a
+plain yes; then verify_pull gets its rows, shown red first, and the device checklist its line.
+
+MAIN, as this is written (about 2:00 AM):
+- After #1507, 51535281645, READ: 29 jobs green and ONE RED, the Firefox smoke's Library row (the handoff above
+  has it; mended in #1508). Run again at 1:50 AM (attempt 2). Main's watch opened issue #1511 for it.
+- After #1508 and after #1509: each cancelled while it waited, when the next merge took its place (the handoff
+  says "waiting" of #1509's: it never ran). After #1510, 51542751368, RUNNING: it is the first full run of
+  #1508's and #1509's trees. NOT READ.
