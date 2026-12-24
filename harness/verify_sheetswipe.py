@@ -679,11 +679,29 @@ with sync_playwright() as p:
         # at 664 tall a control 400px above the screen is Playwright scrolling
         # it into view first (a 706px "leap" of its own), and the clamp is too
         # small there for this rule to see; at 874 it is hundreds of px.
+        # THE SCENE IS WAITED FOR BY NAME, EACH STEP OF IT (main red after
+        # #1515, Dec 24: "largest move 522px in a 17ms frame ..., total 150px
+        # over 92 frames", and nothing in Blooby had leapt). The steps were
+        # the new size, 300ms, the scroll to the page's end, 800ms. A phone's
+        # page takes its new size a moment after it is asked for, and AS IT
+        # DOES THE BROWSER MOVES THE PAGE ITSELF (what was in view kept in
+        # view, as for a turned phone: 843px to 121 here). On a runner where
+        # the size came later than the 300ms, that move came after the scroll
+        # to the end and undid it: the tile stood under the screen's foot
+        # (910px of 874), Playwright brought it to the screen's middle to tap
+        # it, 522px in one frame, and the door's own glide after it (372px)
+        # left 150px in all. Made to happen here with the size asked for after
+        # the scroll: main's own two numbers, to the pixel. So: the size the
+        # page itself reports, the page still, then the scroll, then the page
+        # AT its end.
         pg.set_viewport_size({"width": 402, "height": 874})
-        pg.wait_for_timeout(300)
+        waits.sized(pg, 402, 874)
+        browsing.wait_scroll_still(pg)
         pg.evaluate("() => window.scrollTo(0, 1e6)")
-        pg.wait_for_timeout(800)
-        # The timeline is up under the header here, so its copy shows there
+        waits.until(pg, "() => { const s = document.scrollingElement; return s.scrollTop >= s.scrollHeight - innerHeight - 1.5; }",
+                    "the page to be at its end", 5000)
+        browsing.wait_scroll_still(pg)
+        # Where the timeline is up under the header its copy shows there
         # (lib/musicdrawer.js) and covers what passes under it: the tile goes
         # just under the copy, where a person sees it and taps it. Under the
         # copy, the tap landed on the copy, and Playwright scrolled the page to
@@ -692,13 +710,27 @@ with sync_playwright() as p:
             const head = h && ['sticky', 'fixed'].includes(getComputedStyle(h).position) ? h.getBoundingClientRect().bottom : 0;
             const top = f && f.classList.contains('on') ? Math.max(head, parseFloat(f.style.top) + f.offsetHeight) : head;
             const over = s.getBoundingClientRect().top - top - 10; if (over < 0) window.scrollBy(0, over); }""")
-        pg.wait_for_timeout(600)
+        browsing.wait_scroll_still(pg)
+        # ...AND THE TAP IS MADE WHERE THE TILE IS, once a finger could tap it
+        # there: what is painted at its own middle is the tile (never the
+        # header or the copy over it), on the screen. A click by its name
+        # brings a tile that is anywhere else into view first, in one frame,
+        # and that move is the check's, not the drawer's. A scene that cannot
+        # be set is said to be that, never "a leap".
+        AT = """() => { const s = document.querySelector('#musicDoors .dp-tile[data-dp="restart"]'), r = s.getBoundingClientRect();
+            const x = r.left + r.width / 2, y = r.top + r.height / 2, hit = document.elementFromPoint(x, y), e = document.scrollingElement;
+            return { x: x, y: y, top: Math.round(r.top), tappable: !!hit && s.contains(hit) && r.top >= 0 && r.bottom <= innerHeight,
+                     open: s.getAttribute('aria-expanded'), page: [Math.round(e.scrollTop), e.scrollHeight - innerHeight, innerHeight] }; }"""
+        waits.until(pg, "() => (" + AT + ")().tappable", "the Restart tile where a finger can tap it", 5000)
+        at = pg.evaluate(AT)
         pg.evaluate("""() => { window._ftLog = []; const t0 = performance.now(), seg = document.querySelector('#musicDoors .dp-tile[data-dp="restart"]');
             const f = () => { _ftLog.push([document.timeline.currentTime, seg.getBoundingClientRect().top]); if (performance.now() - t0 < 1500) requestAnimationFrame(f); };
             requestAnimationFrame(f); }""")
-        pg.click(RESTART)
+        pg.mouse.click(at["x"], at["y"])
         pg.wait_for_timeout(1700)
         log = pg.evaluate("_ftLog")
+        shut = pg.evaluate("(s) => document.querySelector(s).getAttribute('aria-expanded')", RESTART)
+        setup = at["tappable"] and at["open"] == "true" and shut == "false"
         # A FRAME DROPPED UNDER LOAD IS NOT A LEAP. Beside two other suites the
         # browser skipped one, and the tile's move over it was two frames'
         # travel: 152px in a 32ms frame, red against 139 (alone, 81px in
@@ -714,8 +746,10 @@ with sync_playwright() as p:
         total = abs(log[-1][1] - log[0][1]) if log else 0
         big = max(steps) if steps else (0, 0, 0)
         check(f"{who}: closing a door from the drawer's end, its tile glides rather than leaps",
-              len(log) > 10 and big[0] <= max(120, total / 3) and total > 50,
-              f"largest move {round(big[1])}px in a {round(big[2])}ms frame ({round(big[0])}px a frame's time), total {round(total)}px over {len(log)} frames")
+              setup and len(log) > 10 and big[0] <= max(120, total / 3) and total > 50,
+              (f"largest move {round(big[1])}px in a {round(big[2])}ms frame ({round(big[0])}px a frame's time), total {round(total)}px over {len(log)} frames"
+               f" (the tile tapped at {at['top']}px, the page at {at['page'][0]} of {at['page'][1]})")
+              if setup else f"THE SCENE COULD NOT BE SET, so nothing is read of the glide: the tile and the page before the tap {at}, the door after it expanded={shut}")
         check(f"{who}: no page errors", not errs, "; ".join(errs[:2]))
         ctx.close()
     b.close()
