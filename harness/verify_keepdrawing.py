@@ -50,6 +50,16 @@ Flip over the page, and then the page taken away.
      tab alone is never asked anything. WHAT IS TYPED TOO: Make's words and a
      comment's, typed in two tabs, come back as one, each tab's on its own
      line; posted from one tab, the other's are still there.
+ 13. THE LAST WORDS AS THE PAGE GOES, AND KEPT WORDS EACH ONCE (Dec 23, the
+     grid's square "a post being written x Back"). One try in forty, a line
+     typed in Make and the page left at once was in neither place: the store
+     answers later, and the page was gone first. So what is put goes into the
+     shelf's own note at once: with the store's put made to do nothing as the
+     page leaves, the line is in Make all the same, typed on after a drawing
+     was added too (the note never carries a drawing), and what a page typed
+     whose store never answered is the next page's. Posted or rubbed out,
+     nothing is kept. AND a line typed, Make put away, another page looked
+     at, Back: in Make once, where it stood twice.
 
 KEEP_PART=<n>[,<m>] runs those sections only; a section makes what it needs.
 How each row was shown red: DECISIONS.md, "Kept while it is made".
@@ -58,8 +68,8 @@ TWO HALVES (Dec 23). Whole, it ran past the ten minutes every suite has on CI
 (main after #1485: section 12's twenty-six rows took it from about six
 minutes to eleven, and both lanes cut it off at 600 s with every row it had
 read green). So this file runs sections 1 to 11 as itself, and
-verify_keepdrawing2.py runs it again with KEEPDRAWING_HALF=2 for section 12,
-with 11 (no page errors) after it there too. A section named by KEEP_PART
+verify_keepdrawing2.py runs it again with KEEPDRAWING_HALF=2 for sections 12
+and 13, with 11 (no page errors) after them there too. A section named by KEEP_PART
 runs in either.
 """
 import json
@@ -86,7 +96,7 @@ sys.path.insert(0, str(ROOT / "harness"))
 sys.path.insert(0, str(ROOT / "harness" / "tools"))
 PART = os.environ.get("KEEP_PART", "")
 # The sections verify_keepdrawing2.py runs (TWO HALVES, above); 11 runs last in both.
-SECOND_HALF = {12}
+SECOND_HALF = {12, 13}
 HALF = os.environ.get("KEEPDRAWING_HALF", "1")
 results = []
 check = make_check(results, with_detail=True)
@@ -1708,6 +1718,125 @@ with sync_playwright() as p:
             close_ctx(ctx, pd)
         except Exception as exc:  # noqa: BLE001
             stopped(12, exc)
+
+    # ------------------------------------------------------------------ 13
+    if part(13, "the last words as the page goes, and kept words each once"):
+        # THE GRID'S SQUARE "A POST BEING WRITTEN x BACK" (Dec 23). Two finds.
+        # ONE TRY IN FORTY, a line typed in Make and the page left at once was
+        # in neither place: its note signed (the put was made as the page went)
+        # and its record never written, because the store answers later and the
+        # page was gone first. Here the store's own put is made to do nothing
+        # from the moment the page is leaving, which is that try every time.
+        # AND EVERY TIME, Make put away, another page looked at, Back: the line
+        # stood in Make twice (the browser puts a field's words back as it
+        # comes Back; the kept ones were put over them).
+        LOST = """(() => { const p = IDBObjectStore.prototype.put;
+          IDBObjectStore.prototype.put = function () { if (this.name === 'kept' && window.__lastWriteLost) return {}; return p.apply(this, arguments); }; })()"""
+        QUIET = """(() => { const o = IDBFactory.prototype.open;
+          IDBFactory.prototype.open = function (n) { if (n === 'blooby-compose' && sessionStorage.getItem('quiet')) return {}; return o.apply(this, arguments); }; })()"""
+        WORDS13 = "() => document.getElementById('composeWords').value"
+        NOTE = """() => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
+          if (k.indexOf('blooby_kept:') === 0 && k.indexOf('~') < 0 && k.indexOf('/') < 0) { const v = localStorage.getItem(k), n = JSON.parse(v);
+            return { size: v.length, words: n.last ? n.last.words : null, left: n.last ? n.last['~left'] || [] : null, att: !!(n.last && n.last.att) }; } }
+          return null; }"""
+
+        def gone_at_once(pg, more):
+            """`more` typed, and the page gone inside the wait every letter restarts, its last write to the store lost."""
+            pg.locator("#composeWords").press_sequentially(more, delay=10)
+            pg.evaluate("() => { window.__lastWriteLost = true; }")
+            pg.reload()
+            pg.wait_for_timeout(800)
+
+        try:
+            # ---- the last write lost: words alone
+            ctx, pg = browser_as(b, ben, init=LOST)
+            go(pg, "/")
+            make(pg)
+            gone_at_once(pg, "a line for the hill, and the page gone at once")
+            make(pg)
+            alone = pg.evaluate(WORDS13)
+            check("a line typed in Make, the page gone at once and its last write to the store lost: the line is in Make all"
+                  " the same (it went into the shelf’s own note as the page left, at once)",
+                  alone == "a line for the hill, and the page gone at once", repr(alone))
+            # ...and typed on after a drawing was added: the words as last typed, the drawing still with them.
+            pg.fill("#composeWords", "")
+            pg.wait_for_timeout(700)
+            pg.fill("#composeWords", "the hill")
+            tap(pg, "#composeSheet [data-compose-open=pad]")
+            fr = ready(pg)
+            draw(pg, fr, A, B)
+            add_to_post(pg, fr)
+            pg.wait_for_timeout(900)
+            note = pg.evaluate(NOTE)
+            pg.locator("#composeWords").press("End")
+            gone_at_once(pg, ", and the moon over it")
+            make(pg)
+            both = pg.evaluate(ATT)
+            check("...and typed on after a drawing was added, the same: the words as they were last typed and the drawing still"
+                  " with them (the note carries the words and names the drawing as the store’s; it never carries one)",
+                  both["words"] == "the hill, and the moon over it" and both["shown"] and bool(both["att"])
+                  and note is not None and note["words"] == "the hill" and "att" in (note["left"] or []) and not note["att"] and note["size"] < 4000,
+                  f"Make {dict(both, att=bool(both['att']))}; the note after the drawing was added {note}")
+            # Posted, it is nobody's draft: the note goes with the record.
+            tap(pg, "#composeSheet [data-compose-post]")
+            pg.wait_for_url(re.compile(r"/p/"), timeout=15000)
+            go(pg, "/")
+            make(pg)
+            pg.wait_for_timeout(500)
+            check("...and once it is posted nothing of it is kept: Make is empty, and its note is gone",
+                  pg.evaluate(WORDS13) == "" and pg.evaluate(NOTE) is None and not pg.evaluate(ATT)["shown"],
+                  f"{pg.evaluate(ATT)}; the note {pg.evaluate(NOTE)}")
+            close_ctx(ctx, pg)
+
+            # ---- a page the store never answered: what it typed is the next page's
+            # Typed AT ONCE, inside the second and a half Make waits for its shelf, and then left alone: that
+            # wait was the words' only one, and nothing asked again once the shelf had answered with nothing.
+            ctx, pg = browser_as(b, cyd, init=QUIET)
+            go(pg, "/")
+            pg.evaluate("() => sessionStorage.setItem('quiet', '1')")
+            pg.reload()
+            make(pg)
+            pg.fill("#composeWords", "typed while the store was quiet")
+            pg.wait_for_timeout(2600)
+            pg.evaluate("() => sessionStorage.removeItem('quiet')")
+            pg.reload()
+            pg.wait_for_timeout(800)
+            make(pg)
+            quiet = pg.evaluate(WORDS13)
+            pg.fill("#composeWords", "")
+            pg.wait_for_timeout(700)
+            lose(pg, "reload", settle=300)
+            make(pg)
+            check("a page its store never answered (an iPhone’s has gone quiet for a page’s whole life): a line typed there"
+                  " as the page opened, and left alone, is in Make on the next page; rubbed out, it stays out",
+                  quiet == "typed while the store was quiet" and pg.evaluate(WORDS13) == "", f"{quiet!r}; rubbed out, then {pg.evaluate(WORDS13)!r}")
+            close_ctx(ctx, pg)
+
+            # ---- each once: Back to a page whose field the browser has put back
+            ctx, pg = browser_as(b, ben)
+            go(pg, "/")
+            make(pg)
+            pg.fill("#composeWords", "A hill, and the moon over it.")
+            pg.wait_for_timeout(900)
+            cancel(pg)
+            pg.evaluate("() => [...document.querySelectorAll('a[href=\"/explore\"]')].find(a => a.getClientRects().length).click()")
+            pg.wait_for_url(re.compile(r"/explore"), timeout=10000)
+            pg.wait_for_timeout(400)
+            pg.go_back()
+            pg.wait_for_url(BASE + "/", timeout=10000)
+            pg.wait_for_timeout(1200)
+            back = pg.evaluate(WORDS13)
+            make(pg)
+            pg.wait_for_timeout(300)
+            check("a line typed in Make, Make put away, another page looked at, Back: the line is in Make once, not twice",
+                  back == "A hill, and the moon over it." and pg.evaluate(WORDS13) == back, f"on coming Back {back!r}; with Make open {pg.evaluate(WORDS13)!r}")
+            close_ctx(ctx, pg)
+            # A COMMENT'S BOX HAS NO SUCH ROW, AND NEEDS NONE: it is made by script as it opens, so a browser
+            # coming Back has nothing to put words back into, and its kept words arrive in an empty box. (A
+            # row for it stood here and passed with the old way of putting them back: it pinned nothing.)
+            # comments.js uses the same helper all the same.
+        except Exception as exc:  # noqa: BLE001
+            stopped(13, exc)
 
     # ------------------------------------------------------------------ 11
     if part(11, "no page errors, no console errors, no CSP violations"):

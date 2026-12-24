@@ -74195,3 +74195,77 @@ RUNS, three at a time (the full battery was not run): verify_standin 22/22 (21/2
 verify_seam 625/625, verify_a11y 485/485 (the old Gallery page's row with them), verify_gallery 234/234,
 verify_galib 192/192, verify_hostseams 202/202, verify_docs 170/170: seven suites, 1,930 rows. The
 gate's own list 25/25.
+
+## After v331 -- The grid, a post being written x Back: a line lost one try in forty, a line twice in Make every time, and a line typed as the page opened never written down (Dec 23, about 2:30 to 4:15 PM)
+
+THE GRID'S UNTRIED SQUARES, begun (docs/THREE-DAYS.md, day one, 1; on the practice site, a phone with a
+finger, Blooby's dress). THE OWNER HAD ASKED THAT AFTERNOON what "every square of the grid" means; said
+back: a table, everything a person makes down the side, everything that goes wrong across the top, each
+square tried for real.
+
+THE PAD x BACK: KEPT. One line drawn, Back at once, inside the keeper's wait: Draw again holds it, and
+Forward holds it. (The Pad's and Flip's own drafts go down at once as the page goes; a drawing over a
+page writes itself into its own note as the page goes.)
+
+A POST BEING WRITTEN x BACK: THREE FINDS, all in words, as the poem's line was.
+
+1. A LOSS, ONE TRY IN FORTY. A line typed in Make and the page left at once (Back, inside the 400 ms
+   wait that every letter restarts, so a sentence typed without a pause rides whole on one write). After
+   Back the shelf's note was signed (the put was made as the page went) and THE STORE HAD NO RECORD: the
+   put goes to a store that answers later, and the page was gone first. Seen on the very first try, taken
+   at first for the test's timing (thirteen tries after it kept the line), then caught again by forty
+   tries in forty fresh browsers with the store read after each: run 30, its note signed and nothing in
+   the store. The mirror was tried too, words rubbed out and the page left at once: 0 of 40 came back.
+   MENDED (social.js, SocialKept): what a put says goes into its note as well, at once: whole where it is
+   small, without its drawing where it is not (`~left` names what the store alone holds; a note never
+   carries a drawing). Where the store answers, get gives the note's where the store has nothing newer,
+   and what the note left to the store is the store's still. ONLY WHERE THE STORE ANSWERS: a page it
+   never answered is given nothing, as before, so no page owns (puts over, or lets go of) a record it was
+   not shown whole; what such a page typed is in its note, and the next page the store answers has it.
+   The same shelf keeps a comment's words, an edit's and your profile's fields: all of them, by this.
+2. MARKS NOBODY MADE, EVERY TIME. A line typed in Make, Make put away, a post looked at, Back: the line
+   stood in Make twice ('A hill, and the moon over it.' and again under it). A browser puts a field's
+   words back as it comes Back to a page, and the kept ones were put over them as if they had been "typed
+   while the shelf was on its way". Since #1453 (Dec 21). MENDED: each once (SocialKept.once, used by
+   Make and by a comment's box): there already, the kept ones; typed on from them, what is typed; else
+   both. A COMMENT'S BOX NEVER DID IT (it is made by script as it opens, so a browser puts nothing back
+   into it): its row passed with the old way and was taken out as pinning nothing.
+3. FOUND BY THE NEW ROW'S FIRST RUN: A LINE TYPED AS THE PAGE OPENED, AND LEFT ALONE, WAS NEVER WRITTEN
+   DOWN where the shelf was slow. Make does not write while its own kept post is still on its way (it
+   would be put over); that skipped write was the words' only one, and where the shelf then answered with
+   nothing, or not at all (an iPhone's store gone quiet for a page's whole life: a second and a half),
+   nothing asked again. MENDED (compose.js): what was typed meanwhile is kept once the shelf has come.
+
+NOT A FAULT, FOR THE BOARD: Make is not a step of the phone's Back (the sheet open, Back leaves the page
+under it). Nothing is lost by it now. Whether Back should put a sheet away first is the owner's.
+
+THE ROWS (verify_keepdrawing, section 13, in its second half): with the store's own put made to do
+nothing from the moment the page is leaving, the line is in Make all the same; typed on after a drawing
+was added, the words as last typed and the drawing still with them (its note 157 characters, the drawing
+named and not carried); posted, nothing is kept and the note is gone; a page its store never answered: a
+line typed as it opened and left alone is the next page's, and rubbed out it stays out; and the line
+once after Back.
+SHOWN RED (harness/tools/breaks.py, each break on a copy with a server of its own): control 5/5; the note
+holding no words, 2/5; the note not read, 2/5; what the note left not taken from the store, 4/5 (the
+drawing gone); the note carrying the drawing, 4/5; Make putting the line twice, 4/5; what was typed as
+the page opened not kept, 4/5.
+
+RUNS, three at a time (the full battery was not run here): verify_keepsheet 28/28, verify_keepdrawing2
+32/32, verify_keepdrawing 41/41, verify_editpost 45/45, verify_socialprofile 118/118, verify_socialposts
+86/86, verify_socialcomments 208/208, verify_socialposts2 153/153, verify_socialapp 136/136,
+verify_socialmentions 51/51, verify_socialdrawback 246/246, verify_docs 170/170, verify_surfaces 16/16:
+thirteen suites, 1,330 rows, green at once. (They ran with the tab's and the drafts' waiting files beside
+them in the tree: CI's run is the clean one.) verify_socialprofile took 480 s here beside two others and
+was named near CI's 600 (396 and 413 s on CI's last two runs): not of this change, and not split.
+THE WHOLE BATTERY ON CI, on the branch (run 51457615282, free): 27 of 29 jobs green. The two red are
+verify_standin 21/22 on sqlite 1/16 and postgresql 2/10: main's own red of that hour (#1494's, the entry
+above), on the tree this branch stood on then. It stands on the mended main now; the gate's list 25/25.
+
+WHAT IT DOES TO THE PAD AND FLIP: nothing of theirs is changed (their own keepers already wrote at once).
+AGAINST THE PILLARS: kind (nothing typed is lost, and nothing is said twice). Nothing on screen changes.
+THE GRID'S OTHER SQUARES were tried the same afternoon; what each said is in the handoff under this entry.
+
+THE TWO OTHER REDS OF MAIN'S RUN AFTER #1494 (the entry above): verify_musicundo 106/106 alone here,
+verify_socialfollow 89/89 alone here. And the four jobs run again on CI (read
+at 4:58 PM): sqlite 15/16 green and postgresql 8/10 green, so both were the box being busy, not a
+defect; sqlite 1/16 and postgresql 2/10 red again, as the same tree had to be (verify_standin).

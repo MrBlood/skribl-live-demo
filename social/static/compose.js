@@ -1045,7 +1045,7 @@
      Make's own post by itself and every draw-back by the post it answers, so
      drawing back on somebody never puts away what Make was holding, and Make
      never puts away a draw-back: each waits, whole, for its own door. */
-  var K = window.SocialKept, keepTimer = 0, restoring = false, postKey = '';
+  var K = window.SocialKept, keepTimer = 0, restoring = false, postKey = '', missed = false;
   function where() { return back ? 'back:' + back.id : ''; }
   function newKey() {
     var a = new Uint8Array(16);
@@ -1066,6 +1066,14 @@
     clearTimeout(keepTimer);
     keepTimer = 0;
     if (editing) { keepEdit(); return; }
+    /* Not while the shelf's own is still on its way (it would be put over).
+       BUT WHAT WAS TYPED MEANWHILE IS KEPT ONCE IT HAS COME (`missed`, brought
+       below): this wait was the only one those words had, and where the shelf
+       answered with nothing, or not at all (an iPhone's store gone quiet: a
+       second and a half), nothing asked again, so a line typed as the page
+       opened and left alone was never written down (Dec 23, found by the row
+       for a page its store never answered). */
+    if (bringing) missed = true;
     if (restoring || asking || bringing || (sending && !evenSending)) return;
     var s = snapshot();
     if (!s) postKey = '';    // emptied: what comes next is a new post, with a key of its own
@@ -1085,14 +1093,17 @@
   window.addEventListener('pagehide', function () { if (keepTimer) keepNow(); });
   doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'hidden' && keepTimer) keepNow(); });
   /* What was kept, in the sheet again: never over a drawing or a quote there
-     already, and words typed while it was on its way stay, under its own. */
+     already, and words typed while it was on its way stay, under its own.
+     EACH ONCE (social.js, SocialKept.once): what the box holds may be the
+     kept words themselves, put back by the browser as it came Back to the
+     page, and one line stood twice. */
   function putBack(s) {
     if (!s || s.v !== 1 || att || quoted) return;
     var typed = words.value.trim() ? words.value : '';
     restoring = true;
     try {
       if (s.quoted) setQuote({ kind: s.quoted.kind, id: s.quoted.id }, s.quoted.html || '');
-      words.value = (s.words || '') + (typed && s.words ? '\n' : '') + typed;
+      words.value = K.once(s.words, typed);
       postKey = s.key || '';
       grow();
       if (s.att && s.att.kind === 'payload') {
@@ -1138,6 +1149,7 @@
     bringing = false;
     after = null;
     if (!back) putBack(s);
+    if (missed) { missed = false; keep(); }      // typed while it was on its way (keepNow, above)
     if (go) go();
   }
   /* THE POST OF YOUR OWN, IN THE SHEET, FIRST: true when `go` has to wait for
