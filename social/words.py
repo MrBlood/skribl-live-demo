@@ -23,9 +23,6 @@ SITE_WORDS = {
     "pick": "Pick a reason first.",
     # A report, a letter or a reply on its way.
     "sending": "Sending…",
-    # The way out of an editor that has not come (social.js padOver, THE EDITOR
-    # THAT DID NOT COME): the button under "Opening the Pad…" after a long wait.
-    "back": "Back",
 }
 
 #: MAKE'S OWN WORDS, one feature's, not the site's shared book above: what
