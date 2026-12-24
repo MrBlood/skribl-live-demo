@@ -3082,7 +3082,7 @@ pull, and should never pay for this file):
 <main>
   <div class="pull-gap" data-pull="page" data-pull-from="header, main"
        data-pull-src="{{ skribl_asset('lib/pullrefresh.js') }}" hidden aria-hidden="true">
-    <svg class="pull-ring" viewBox="0 0 24 24" focusable="false">
+    <svg class="pull-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <circle class="pull-arc" cx="12" cy="12" r="9" transform="rotate(-90 12 12)"/></svg>
   </div>
   ...

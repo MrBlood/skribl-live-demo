@@ -112,6 +112,11 @@ WATCH = """() => {
   window.__seen = 1;
 }"""
 SEEN = "() => { try { return sessionStorage.getItem('pull.seen') || ''; } catch (e) { return ''; } }"
+#: What the mark says to a screen reader and a keyboard: aria-hidden on the mark and on the ring ITSELF (WAVE counts an
+#: inline svg hidden only by its own word, never by a wrapper's: verify_a11ypages reads the editors' so), and no stop.
+UNSAID = """() => { const m = document.querySelector('[data-pull]'), ring = m.querySelector('svg');
+  return { mark: m.getAttribute('aria-hidden'), ring: ring.getAttribute('aria-hidden'), focus: ring.getAttribute('focusable'),
+           tab: m.querySelectorAll('a, button, input, [tabindex]').length }; }"""
 
 #: Two frames after now, is a glide under way? Asked in a page that reads nothing else meanwhile.
 UNDER_WAY = """(sel) => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -272,6 +277,10 @@ with sync_playwright() as p:
         check("at rest: the script is here, the mark hidden, and the page stands where a tab's stands",
               rest["hidden"] and rest["mark"] == [0, 0, 0, 0] and (tab_first is None or rest["first"] == tab_first),
               f"first thing under the top bar at {rest['first']}, a tab's {tab_first}")
+        quiet_ = pg.evaluate(UNSAID)
+        check("...and it is nothing to a screen reader: the mark and its ring each say so themselves (an outside checker counts"
+              " a drawing hidden only by its own word), and nothing in it takes the keyboard",
+              quiet_ == {"mark": "true", "ring": "true", "focus": "false", "tab": 0}, f"{quiet_}")
         check("at its top the app's frame does not stretch by itself (html.pull-top; the frame's overscroll none)",
               "pull-top" in rest["root"].split() and rest["over"] == "none", f"html {rest['root']!r}, overscroll-behavior-y {rest['over']}")
 

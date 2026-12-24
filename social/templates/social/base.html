@@ -319,7 +319,7 @@
     With no signal nothing reloads, and the toast says so in the site's own
     words (the one sentence said here). Not on the full-screen feed or the
     first steps: a pull there is the page's own. #}
-{% if here not in ('watch', 'first') %}<div class="pull-gap" data-pull="page" data-pull-from="header.top, #main" data-pull-src="{{ skribl_asset('lib/pullrefresh.js') }}" data-pull-nosignal="{{ site_words.network }}" hidden aria-hidden="true"><svg class="pull-ring" viewBox="0 0 24 24" focusable="false"><circle class="pull-arc" cx="12" cy="12" r="9" transform="rotate(-90 12 12)"/></svg></div>{% endif %}
+{% if here not in ('watch', 'first') %}<div class="pull-gap" data-pull="page" data-pull-from="header.top, #main" data-pull-src="{{ skribl_asset('lib/pullrefresh.js') }}" data-pull-nosignal="{{ site_words.network }}" hidden aria-hidden="true"><svg class="pull-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle class="pull-arc" cx="12" cy="12" r="9" transform="rotate(-90 12 12)"/></svg></div>{% endif %}
 <div class="col">
 {% block main %}{% endblock %}
 </div></main>
