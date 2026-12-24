@@ -78,6 +78,19 @@ not an iPhone, and it makes no video (that build records through a media stack
 an iPhone does not have). `SKRIBL_SMOKE_ENGINE=chromium` checks it here. It shows
 its own red or green on every merge and opens no red-main issue: its install
 comes from the Ubuntu mirror, which has been slow enough to time it out.
+SINCE DEC 23 IT WALKS BLOOBY'S OWN PAGES TOO (the three days' brief: "It has
+never opened Home, a post, the Studio or BloobToob. Grow it to walk this
+story"): on a server of its own (a database through `owndb.py`), two members
+made without a passkey (a row, and a sign-in cookie signed with that server's
+key: this engine has no authenticator to play one). A line typed in Make, the
+page lost, the line still there; posted, and not in Make again on Back; a
+line drawn in the Pad over the page and posted, its player showing ink; a
+friend's draw-back, and the first artist finding it; the Studio, the
+full-screen feed, Settings, the Gallery, Activity; a profile's tabs wearing
+the tongue; the pull to refresh as the Home Screen app has it, a finger
+played by the page's own touch events; and the phone's own stopwatch, which
+asks whether this engine says when it first painted. Joining and signing in
+are not asked there.
 
 ## The suites
 

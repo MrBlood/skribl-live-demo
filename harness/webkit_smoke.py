@@ -32,14 +32,41 @@ itself, on Playwright's "iPhone 15" (its screen, scale, touch and user agent):
   * each page's load is printed from the browser's own navigation timing:
     first byte, DOMContentLoaded and load, in ms. A baseline, not a gate.
 
+BLOOBY'S OWN PAGES TOO (Dec 23; the three days' brief, day two, 5: "Main's
+iPhone-engine check walks the Pad, Flip and Skribl's old pages. It has never
+opened Home, a post, the Studio or BloobToob. Grow it to walk this story").
+The story is the brief's: a line of a poem typed in Make, the page lost, the
+line still there; posted; a hill drawn under the next one, in the Pad over the
+page; a friend's moon, drawn back; and the first artist finding it. Then the
+rooms (the Studio, the full-screen feed, a profile and its tabs, Settings),
+the pull to refresh as the Home Screen app has it, and the phone's own
+stopwatch. On a server of this smoke's own (a database through
+harness/owndb.py, as the site's suites start theirs), with two members MADE
+WITHOUT A PASSKEY: this engine has no authenticator to play one here, so each
+is a row and a sign-in cookie signed with that server's own key. So joining
+and signing in are not asked here: Chromium's suites and the owner's phone
+ask those. A FINGER IS PLAYED BY THE PAGE'S OWN TOUCH EVENTS for the pull
+(this engine takes none from outside), which asks what the page does with a
+finger, not what an iPhone does with one.
+
 NOT A verify_ SUITE, on purpose, as firefox_smoke.py is not: a bare run or a
 seal here could only skip it, and a skip proves nothing. CI's webkit job
 installs WebKit, runs this through run_harness.sh, and fails when it skipped.
 """
+import atexit
 import io
+import json
 import math
 import os
+import re
+import secrets
+import socket
+import subprocess
 import sys
+import tempfile
+import time
+import urllib.request
+from pathlib import Path
 from urllib.parse import urlparse
 
 from assertions import make_check
@@ -53,6 +80,7 @@ except ImportError:
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 HOST = urlparse(BASE).netloc
+ROOT = Path(__file__).resolve().parents[1]
 SHOTS = os.environ.get("SKRIBL_SMOKE_SHOTS", "")
 results = []
 check = make_check(results, with_detail=True)
@@ -105,6 +133,85 @@ def post(pg, title, tick):
     return ticked, res
 
 
+#: Two members of the smoke's own site, made in its database with no passkey, and a sign-in cookie for each,
+#: signed with that server's key (its SECRET_KEY, through the site's own serializer). Printed as one line of JSON.
+MAKE_PEOPLE = """
+import json, os
+from app import app, db
+import social.security as security
+from social.models import Person, new_person_id, utcnow
+ids = {}
+with app.app_context():
+    db.create_all()
+    for handle, name in (("mira", "Mira Okafor"), ("juno", "Juno Park")):
+        p = Person(public_id=new_person_id(), handle=handle, handle_key=handle, display_name=name,
+                   user_handle=os.urandom(32), session_gen=1, age_confirmed_at=utcnow())
+        db.session.add(p)
+        db.session.commit()
+        ids[handle] = p.public_id
+with app.test_request_context("/"):
+    site = security.site()
+    print(json.dumps({"cookie": security.COOKIE,
+                      "people": {h: site.serializer.dumps({"s": "smoke-" + h, "p": pid, "g": 1}) for h, pid in ids.items()}}))
+"""
+
+
+def blooby_server():
+    """A server of the smoke's own, and its two members' cookies: (its address, the cookie's name, {handle: value})."""
+    import owndb
+    tmp = tempfile.mkdtemp(prefix="smoke-blooby-")
+    own = owndb.fresh(os.path.join(tmp, "site.db"))
+    with socket.socket() as sk:
+        sk.bind(("127.0.0.1", 0))
+        port = sk.getsockname()[1]
+    base = f"http://localhost:{port}"
+    env = dict(os.environ, DATABASE_URL=own.url, SECRET_KEY="smoke-blooby-" + secrets.token_hex(8), SKRIBL_CSRF_PROTECT="1",
+               SKRIBL_STAND_IN="0", SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000")
+    for k in ("SKRIBL_SOCIAL", "SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_DEMO_IDENTITY", "SKRIBL_DEMO_LOGIN_KEY",
+              "SKRIBL_SOCIAL_HOSTS", "SKRIBL_SOCIAL_HOME_HOSTS", "BLOOBY_LOCK"):
+        env.pop(k, None)
+    made = subprocess.run([sys.executable, "-c", MAKE_PEOPLE], cwd=ROOT, env=env, check=True, capture_output=True, text=True, timeout=180)
+    who = json.loads(made.stdout.strip().splitlines()[-1])
+    log = open(os.path.join(tmp, "server.log"), "w")
+    server = subprocess.Popen([sys.executable, "-m", "flask", "--app", "app", "run", "--port", str(port), "--no-reload"],
+                              cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
+
+    def stop():
+        server.terminate()
+        try:
+            server.wait(10)
+        except subprocess.TimeoutExpired:
+            server.kill()
+    atexit.register(stop)
+    for _ in range(160):
+        try:
+            with urllib.request.urlopen(base + "/healthz", timeout=2) as r:
+                if r.status == 200:
+                    break
+        except Exception:  # noqa: BLE001
+            time.sleep(0.25)
+    else:
+        raise RuntimeError(f"the smoke's own site on {port} did not answer: {open(os.path.join(tmp, 'server.log')).read()[-400:]}")
+    return base, who["cookie"], who["people"]
+
+
+#: One finger, played by the page's own touch events (this engine takes none from outside): down at (x, y0),
+#: drawn to y1 in steps, each on a frame of its own, and lifted or held.
+FINGER = """([x, y0, y1, lift]) => new Promise(done => {
+  const el = document.elementFromPoint(x, y0);
+  const at = (y) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y, pageX: x, pageY: y, screenX: x, screenY: y });
+  const send = (type, y, on) => el.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, composed: true,
+    touches: on ? [at(y)] : [], targetTouches: on ? [at(y)] : [], changedTouches: [at(y)] }));
+  send('touchstart', y0, true);
+  const n = Math.max(1, Math.round(Math.abs(y1 - y0) / 10));
+  let i = 0;
+  const step = () => { i++; send('touchmove', y0 + (y1 - y0) * i / n, true);
+    if (i < n) requestAnimationFrame(step);
+    else requestAnimationFrame(() => requestAnimationFrame(() => { if (lift) send('touchend', y1, false); done(true); })); };
+  requestAnimationFrame(step);
+})"""
+
+
 def section(name, run, after=None):
     """Run one page's steps; a step that throws is a failed check that says
     where, so one broken page does not hide what the others found. `after`
@@ -132,18 +239,23 @@ with sync_playwright() as p:
     timings = []
     pages_seen = []
 
-    def page(path):
-        """Open `path` with its listeners on: what it throws, logs and fails."""
-        pg = ctx.new_page()
+    def watched(pg, path, host):
+        """A page's listeners: what it throws, logs and fails, kept for EVERY PAGE below."""
         rec = {"path": path, "thrown": [], "errors": [], "warnings": [], "failed": [], "pg": pg}
         pg.on("pageerror", lambda e: rec["thrown"].append(str(e)[:300]))
         pg.on("console", lambda m: (rec["errors"] if m.type == "error" else rec["warnings"]).append(m.text[:300])
               if m.type in ("error", "warning") else None)
         pg.on("requestfailed", lambda r: rec["failed"].append(f"{r.method} {r.url[:160]}: {r.failure}")
-              if urlparse(r.url).netloc == HOST else None)
+              if urlparse(r.url).netloc == host else None)
         pg.on("response", lambda r: rec["failed"].append(f"{r.request.method} {r.url[:160]}: HTTP {r.status}")
-              if r.status >= 400 and urlparse(r.url).netloc == HOST else None)
+              if r.status >= 400 and urlparse(r.url).netloc == host else None)
         pages_seen.append(rec)
+        return rec
+
+    def page(path):
+        """Open `path` with its listeners on: what it throws, logs and fails."""
+        pg = ctx.new_page()
+        watched(pg, path, HOST)
         browsing.goto(pg, BASE, path)
         pg.evaluate("() => { if (window.SkriblHints) window.SkriblHints.hide(); }")
         t = pg.evaluate(TIMING)
@@ -275,6 +387,243 @@ with sync_playwright() as p:
               f"{ENGINE} smoke, Pad" in listed and f"{ENGINE} smoke, Flip" in listed, listed[:160])
         done(pg)
 
+    # ---------------------------------------------------------------- BLOOBY'S OWN PAGES
+    site = {"base": "", "post": "", "hill": ""}
+    LINE = "A hill, and the moon over it."
+    OPEN_MAKE = "() => [...document.querySelectorAll('[data-make]')].find(m => m.getClientRects().length).click()"
+    WORDS = "() => document.getElementById('composeWords').value"
+
+    def member(handle, app=False):
+        """A browser of `handle`'s own on the smoke's site; `app`: as the Home Screen app is told apart."""
+        c = b.new_context(**device)
+        c.add_cookies([{"name": site["cookie"], "value": site["people"][handle], "url": site["base"], "httpOnly": True, "sameSite": "Lax"}])
+        if app:
+            c.add_init_script("Object.defineProperty(navigator, 'standalone', { get: () => true });"
+                              "try { sessionStorage.setItem('blooby.splash.launch', '1'); } catch (e) {}")
+        return c
+
+    def opened(c, path, settle=700):
+        pg = c.new_page()
+        watched(pg, "blooby " + path, urlparse(site["base"]).netloc)
+        pg.goto(site["base"] + path, wait_until="load")
+        pg.wait_for_timeout(settle)
+        t = pg.evaluate(TIMING)
+        if t:
+            timings.append(("blooby " + path, t))
+        return pg
+
+    def make(pg):
+        pg.evaluate(OPEN_MAKE)
+        pg.wait_for_function("() => document.getElementById('composeSheet').classList.contains('is-open')", timeout=8000)
+        pg.wait_for_timeout(500)
+
+    def the_editor(pg, needle="skribl-pad"):
+        """The editor over the page, once it can be drawn on."""
+        end = time.time() + 40
+        while time.time() < end:
+            fr = next((f for f in pg.frames if needle in (f.url or "") and "compose=1" in (f.url or "")), None)
+            if fr:
+                try:
+                    fr.wait_for_function("() => !!(window.__skriblBoot && (window.__skriblBoot.pad || window.__skriblBoot.flip))", timeout=1000)
+                    pg.wait_for_function("() => { const w = [...document.querySelectorAll('.facepad')].find(e => !e.hidden);"
+                                         " return !!w && w.classList.contains('is-ready') && w.classList.contains('is-open'); }", timeout=15000)
+                    pg.wait_for_timeout(500)
+                    fr.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); if (typeof setTool === 'function') setTool('pen'); }")
+                    return fr
+                except Exception:  # noqa: BLE001
+                    pass
+            pg.wait_for_timeout(200)
+        raise RuntimeError("the editor never came up over the page")
+
+    def stroke(pg, fr, y=0.45, bump=0.1):
+        """One line across the editor's canvas, a mouse as a stylus would be."""
+        box = fr.locator("#canvas").bounding_box()
+        x0, y0 = box["x"] + box["width"] * 0.2, box["y"] + box["height"] * y
+        pg.mouse.move(x0, y0)
+        pg.mouse.down()
+        for i in range(50):
+            pg.mouse.move(x0 + i * box["width"] * 0.012, y0 - math.sin(i / 16) * box["height"] * bump)
+            pg.wait_for_timeout(14)
+        pg.mouse.up()
+        pg.wait_for_timeout(300)
+
+    def add_to_post(pg, fr):
+        """Done, then Add to a post; a draw-back's Done hands it straight back (the owner's "Draw back, Done, Post",
+        Dec 11), with no Add and no sheet."""
+        if fr.evaluate("() => typeof recording !== 'undefined' && !!recording"):
+            fr.click("#recordBtn")
+            pg.wait_for_timeout(900)
+        if pg.evaluate("() => !!window.SocialComposer.attached()"):
+            pg.wait_for_timeout(500)
+            return
+        fr.click("#postBtn")
+        pg.wait_for_timeout(600)
+        fr.evaluate("() => { const b = document.querySelector('#postAs:not([hidden]) button[data-as=post]'); if (b && !b.classList.contains('on')) b.click(); }")
+        pg.wait_for_timeout(150)
+        sub = fr.query_selector("#postSubmitBtn")       # a draw-back's Add hands it back at once: there is no sheet to send
+        if sub and sub.is_visible():
+            sub.click()
+        pg.wait_for_function("() => !!window.SocialComposer.attached()", timeout=25000)
+        pg.wait_for_timeout(600)
+
+    def send(pg):
+        pg.click("#composeSheet [data-compose-post]")
+        pg.wait_for_url(re.compile(r"/p/"), timeout=20000)
+        pg.wait_for_timeout(700)
+        return pg.url.rstrip("/").split("/")[-1]
+
+    def blooby_poem():
+        site["base"], site["cookie"], site["people"] = blooby_server()
+        print(f"    (the smoke's own site: {site['base']}, two members made without a passkey)")
+        mira = member("mira")
+        pg = opened(mira, "/")
+        home = pg.evaluate("""() => ({ bar: !!document.querySelector('nav.nav'), make: [...document.querySelectorAll('[data-make]')].some(m => m.getClientRects().length),
+            signed: !document.querySelector('a[href$="/signin"]') || !!document.querySelector('[data-make]'), path: location.pathname })""")
+        check("Blooby's Home opens for a member: its bar, and Make", home["path"] == "/" and home["bar"] and home["make"], str(home))
+        make(pg)
+        pg.fill("#composeWords", LINE)
+        pg.wait_for_timeout(1000)
+        pg.reload(wait_until="load")
+        pg.wait_for_timeout(1000)
+        make(pg)
+        kept = pg.evaluate(WORDS)
+        check("a line of a poem typed in Make, the page lost and come back: the words are still theirs", kept == LINE, repr(kept))
+        site["post"] = send(pg)
+        said = pg.evaluate("() => document.querySelector('main').innerText")
+        check("...and posted, the post's own page says it", bool(site["post"]) and LINE in said, f"{pg.url}; {said[:120]!r}")
+        pg.go_back()
+        pg.wait_for_timeout(1500)
+        make(pg)
+        again = pg.evaluate(WORDS)
+        check("...and Back on the page it was posted from, Make is empty (a posted line is nobody's draft)", again == "", repr(again))
+        done(pg)
+
+        # THE HILL: the Pad over the page, one line, added to the post, posted; then watched.
+        pg = opened(mira, "/")
+        make(pg)
+        pg.fill("#composeWords", "The edge of a hill.")
+        pg.click("#composeSheet [data-compose-open=pad]")
+        fr = the_editor(pg)
+        stroke(pg, fr)
+        pts = fr.evaluate("() => strokes.length")
+        add_to_post(pg, fr)
+        site["hill"] = send(pg)
+        check("a line drawn under the words, in the Pad over the page, and posted with them",
+              pts > 10 and bool(site["hill"]) and pg.evaluate("() => !!document.querySelector('.post-art .skribl-inline')"),
+              f"{pts} points; {pg.url}")
+        pg.wait_for_timeout(1200)
+        pg.evaluate("() => { const p = document.querySelector('.post-art .skribl-inline'); if (p && !p.classList.contains('is-playing')) p.click(); }")
+        pg.wait_for_timeout(2500)
+        ink = pg.evaluate(INK, ".post-art .skribl-inline-canvas")
+        check("...and on its page the drawing plays: there is ink on the player's own canvas", ink > 30, f"{ink} ink samples")
+        done(pg)
+        mira.close()
+
+    def blooby_moon():
+        juno = member("juno")
+        pg = opened(juno, "/p/" + site["hill"])
+        pen = pg.evaluate("() => { const b = [...document.querySelectorAll('[data-drawback]')].find(b => b.getClientRects().length); return b ? b.getAttribute('data-drawback') : null; }")
+        pg.evaluate("() => [...document.querySelectorAll('[data-drawback]')].find(b => b.getClientRects().length).click()")
+        fr = the_editor(pg)
+        under = fr.evaluate("() => { const s = window.SkriblDrawBack && SkriblDrawBack.state ? SkriblDrawBack.state() : null; return s ? s.strokes : 0; }")
+        stroke(pg, fr, y=0.25, bump=0.04)
+        add_to_post(pg, fr)
+        back = send(pg)
+        check("a friend draws back on it: theirs under the pen, a line of the friend's own, and it is posted",
+              pen == site["hill"] and under > 0 and bool(back) and back != site["hill"], f"the pen's post {pen}; theirs under {under}; posted {back}")
+        done(pg)
+        juno.close()
+        mira = member("mira")
+        pg = opened(mira, "/p/" + site["hill"])
+        tiles = pg.evaluate("() => [...document.querySelectorAll('a.db-tile .db-by')].map(e => e.textContent.trim())")
+        pg.goto(site["base"] + "/", wait_until="load")
+        pg.wait_for_timeout(900)
+        peek = pg.evaluate("() => { const a = document.querySelector('a.db-peek'); return a ? (a.getAttribute('aria-label') || a.textContent).trim() : null; }")
+        check("...and the first artist, back on their own post, finds what the friend saw: the friend's draw-back under the drawing,"
+              " by name; and on Home the answers line under it",
+              any("Juno" in t for t in tiles) and bool(peek), f"on the post {tiles}; on Home {peek!r}")
+        done(pg)
+        mira.close()
+
+    def blooby_rooms():
+        mira = member("mira")
+        for name, path, want in (("the Studio", "/studio", "main"), ("the full-screen feed", "/bloobtoob", "[data-watch]"),
+                                 ("Settings", "/you", "main"), ("the Gallery", "/explore", "main"), ("Activity", "/activity", "main")):
+            pg = opened(mira, path, settle=900)
+            ok = pg.evaluate("(q) => !!document.querySelector(q) && document.body.innerText.trim().length > 0", want)
+            check(f"{name} opens for a member", ok and urlparse(pg.url).path.rstrip("/") in (path, path.rstrip("/")), pg.url)
+            done(pg)
+        # A PROFILE AND ITS TABS: the tongue is under the chosen one, and a tab tapped is the address's.
+        pg = opened(mira, "/@mira", settle=1200)
+        mark = pg.evaluate("""() => { const p = document.querySelector('.prof-tabs .prof-pen svg.flourish'); if (!p) return null;
+            const r = p.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height),
+            cut: !!p.querySelector('clipPath path'), tab: p.closest('a').textContent.trim() }; }""")
+        pg.evaluate("() => [...document.querySelectorAll('.prof-tabs a')].find(a => /gallery/.test(a.pathname)).click()")
+        pg.wait_for_url(re.compile(r"/gallery"), timeout=10000)
+        pg.wait_for_timeout(900)
+        moved = pg.evaluate("() => { const p = document.querySelector('.prof-tabs .prof-pen'); return p ? p.closest('a').textContent.trim() : null; }")
+        check("a profile's chosen tab wears the tongue, drawn in its box, and a tab tapped is the address's and wears it",
+              bool(mark) and mark["w"] >= 40 and mark["h"] >= 10 and mark["cut"] and mark["tab"] == "Posts" and moved == "Gallery",
+              f"{mark}; after the tap, under {moved!r} at {urlparse(pg.url).path}")
+        done(pg)
+        mira.close()
+
+    def blooby_app():
+        # THE PULL TO REFRESH, as the Home Screen app has it: the page told it is the app, a finger played by the
+        # page's own touch events. Pulled part-way and held: the gap. Pulled far and let go: the site is asked,
+        # and the page reloads.
+        mira = member("mira", app=True)
+        pg = opened(mira, "/", settle=600)
+        pg.wait_for_function("() => { const m = document.querySelector('[data-pull]'); return !!(m && m.__skriblPull); }", timeout=20000)
+        pg.wait_for_timeout(400)
+        asked = []
+        pg.on("request", lambda r: asked.append(r.method) if urlparse(r.url).path == "/healthz" else None)
+        touch = pg.evaluate("() => typeof Touch === 'function' && typeof TouchEvent === 'function'")
+        if not touch:
+            check("the pull to refresh: this engine makes a finger's events for the page", False, "no Touch or TouchEvent here")
+        else:
+            pg.evaluate(FINGER, [200, 300, 380, False])
+            part = pg.evaluate("""() => { const m = document.querySelector('[data-pull]'); return { hidden: m.hidden,
+                h: Math.round(m.getBoundingClientRect().height), cls: m.className, app: document.documentElement.classList.contains('is-app') }; }""")
+            pg.evaluate(FINGER, [200, 380, 300, True])
+            pg.wait_for_timeout(700)
+            shut = pg.evaluate("() => document.querySelector('[data-pull]').hidden")
+            check("the pull to refresh, in the app: a finger drawn down the page opens the gap under the top bar; pushed back up"
+                  " and let go, it shuts and nothing reloads",
+                  part["app"] and not part["hidden"] and 30 <= part["h"] <= 40 and "is-pulling" in part["cls"] and shut and not asked,
+                  f"part-way {part}; shut after {shut}; asked {asked}")
+            pg.evaluate("() => { window.__here = 1; }")
+            try:
+                with pg.expect_navigation(wait_until="load", timeout=20000):
+                    pg.evaluate(FINGER, [200, 300, 520, True])
+                went = True
+            except Exception:  # noqa: BLE001
+                went = False
+            pg.wait_for_timeout(600)
+            check("...and pulled far enough and let go, the site is asked whether it is there, and the page reloads",
+                  went and asked == ["HEAD"] and pg.evaluate("() => window.__here || null") is None, f"reloaded {went}; asked {asked}")
+        done(pg)
+        mira.close()
+
+        # THE PHONE'S OWN STOPWATCH: a tap on Home's bar opens the Gallery, and the Gallery counts it. Whether this
+        # engine says when it first painted is the question: where it does not, nothing is ever counted on it.
+        mira = member("mira")
+        pg = opened(mira, "/", settle=900)
+        counts = []
+        pg.on("request", lambda r: counts.append(r.post_data) if urlparse(r.url).path == "/pace" else None)
+        coarse = pg.evaluate("() => matchMedia('(pointer: coarse)').matches")
+        with pg.expect_navigation(wait_until="load", timeout=20000):
+            pg.tap("nav.nav a.tab[href$='/explore']")
+        end = time.time() + 12
+        while not counts and time.time() < end:
+            pg.wait_for_timeout(250)
+        says = pg.evaluate("() => { const e = performance.getEntriesByName('first-contentful-paint')[0]; return e ? Math.round(e.startTime) : null; }")
+        check("the phone's own stopwatch: a tap that opens the Gallery is counted by it, once (this engine says when it first painted)",
+              coarse and len(counts) == 1 and '"page":"explore"' in (counts[0] or ""),
+              f"a finger's screen {coarse}; painted at {says} ms by its own word; sent {counts}")
+        done(pg)
+        mira.close()
+
     print("\nTHE PAD")
     section("the Pad", pad, left_open)
     print("\nFLIP")
@@ -285,6 +634,16 @@ with sync_playwright() as p:
     section("the link", link, left_open)
     print("\nTHE GALLERY AND THE LIBRARY")
     section("the Gallery and the Library", pages, left_open)
+    print("\nBLOOBY: A LINE OF A POEM, AND A HILL")
+    section("Blooby, the poem and the hill", blooby_poem, left_open)
+    if site["hill"]:
+        print("\nBLOOBY: A FRIEND'S MOON")
+        section("Blooby, the moon", blooby_moon, left_open)
+    if site["base"]:
+        print("\nBLOOBY: THE ROOMS")
+        section("Blooby, the rooms", blooby_rooms, left_open)
+        print("\nBLOOBY: THE APP'S PULL, AND THE PHONE'S STOPWATCH")
+        section("Blooby, the app", blooby_app, left_open)
 
     print("\nEVERY PAGE")
     for rec in pages_seen:
@@ -294,7 +653,7 @@ with sync_playwright() as p:
           "; ".join(f"{r['path']}: {t}" for r in pages_seen for t in r["thrown"][:2])[:600])
     check("no page logged an error", not any(r["errors"] for r in pages_seen),
           "; ".join(f"{r['path']}: {t}" for r in pages_seen for t in r["errors"][:2])[:600])
-    check("no request to Skribl failed or answered 400 or more", not any(r["failed"] for r in pages_seen),
+    check("no request to Skribl or to Blooby failed or answered 400 or more", not any(r["failed"] for r in pages_seen),
           "; ".join(f"{r['path']}: {t}" for r in pages_seen for t in r["failed"][:2])[:600])
 
     print(f"\nLOAD TIMES ({ENGINE}, {PHONE}; ms from the start of each navigation, from its own timing)")
