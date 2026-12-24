@@ -3067,14 +3067,20 @@ with sync_playwright() as p:
         GFRAMES = r"""([ms]) => { window.__gf = []; const seg = document.querySelector('[data-gal-pick]'), sl = seg.querySelector('.fo-slider');
           const swap = document.querySelector('[data-gal-swap]'), grid = document.querySelector('[data-gal-grid]'), t0 = performance.now();
           const sig = () => [...grid.children].slice(0, 4).map(e => e.getAttribute('data-post') || e.getAttribute('data-drawing')).join('|') + '#' + grid.children.length;
-          const step = () => { const r = sl.getBoundingClientRect();
-            window.__gf.push({ t: Math.round(performance.now() - t0), x: r.left, op: +getComputedStyle(swap).opacity, sig: sig(), y: window.scrollY });
+          const step = (ft) => { const r = sl.getBoundingClientRect();
+            window.__gf.push({ t: ft - t0, x: r.left, op: +getComputedStyle(swap).opacity, sig: sig(), y: window.scrollY });
             if (performance.now() - t0 < ms) requestAnimationFrame(step); };
           requestAnimationFrame(step); }"""
         FRAME = 1000 / 60
 
+        # EACH FRAME BY ITS OWN TIME (what requestAnimationFrame hands over), and a step judged for a frame of
+        # ordinary length (WORKING-AGREEMENTS, "A STEP OF A GLIDE IS TIMED BY THE FRAME'S OWN CLOCK"). These frames
+        # were timed by the clock when the reader's turn came, in whole frames: a page held up 40ms in the middle
+        # of the fade is read late, the frame after it on time, and two frames of the fade stood 10ms apart, "one
+        # frame" (main red after #1517, Dec 24, under Reduce Motion: fstep 0.5 where it is 0.256, seventeen frames
+        # of fade for nineteen; made to happen here with each page held up 40ms once: 0.49, eighteen).
         def spans_of(ts):
-            return [max(1.0, round((z - a) / FRAME)) for a, z in zip(ts, ts[1:])]
+            return [max(1.0, (z - a) / FRAME) for a, z in zip(ts, ts[1:])]
 
         def judge(fs, reduced):
             if len(fs) < 2:
