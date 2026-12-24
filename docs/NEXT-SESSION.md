@@ -38,8 +38,9 @@ list from the newest handoff:
     THEN: the handoff has ten things waiting for me, each with your default.
     Take what I have answered, and ask me the rest one at a time, your
     default first and why, with the pictures first, in plain words under
-    them. The first three are the ring's small hop on the pull (a mock
-    first), the buzz on Android, and words down the middle on a computer.
+    them. The first three are the ring's sign as the pull catches (its mock
+    is made: "When the pull catches", in the entry after the handoff), the
+    buzz on Android, and words down the middle on a computer.
 
     THEN CARRY ON WITH docs/THREE-DAYS.md from where the handoff says it
     stands: the Pad and Flip in the phone's stopwatch, then day two (a

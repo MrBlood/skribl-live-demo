@@ -4056,10 +4056,14 @@ WHAT A WEB APP CAN DO, as far as could be read from here (no iPhone in this box;
   positions, issue 747). If an iPhone gets it, the pull can use it the same day.
 
 SAID TO THE OWNER, AND THEIRS TO DECIDE:
-- A CUE FOR THE EYE where the hand cannot have one: the ring gives one small hop at the moment it is full
-  (nothing under Reduce Motion). OFFERED AS A MOCK ("Shall I mock the ring's small hop for you to look
-  at?"); not answered as this is written.
-- THE ANDROID TAP. Cal's pick: yes, quietly. Said, not asked plainly yet: it waits for a plain yes.
+- A CUE FOR THE EYE where the hand cannot have one. MOCKED, Dec 24: "When the pull catches",
+  https://claude.ai/artifact/WqqhHBZDAjCjTCWPb9q12r, with a box to pull by hand: today's ring beside A (one
+  tiny hop, the Pad pen's own), B (a pop) and C (the ring begins to turn as it catches, the closest to "Other
+  sites just show the reloading when you pull down far enough"). Cal's pick: A. Asked plainly, "Now, A, B or
+  C?"; not answered as this is written (DECISIONS.md, "When the pull catches, mocked").
+- THE ANDROID TAP. Cal's pick: yes, quietly. Asked plainly on the mock's page, Dec 24; it waits for a plain
+  yes. Looked up that night: Chrome and Samsung's browser do it once the page has had one tap; Firefox on
+  Android makes none.
 - BLOOBY AS AN APP STORE APP: a thin shell round what is there, which is how the bump, and whatever else only
   apps get, would come to an iPhone. A real project, and money (Apple's developer fee, 99 dollars a year at
   this writing), so it is the owner's and not begun. Questions before any of it: what else it would give
