@@ -3077,14 +3077,22 @@ with sync_playwright() as p:
                   and off["owed"] == "1" and back_by is not None and off["owed after"] is None,
                   json.dumps(dict(off, **{"in the Studio after (s)": back_by})))
 
-            # ...AND OWED FROM A PAGE PUT AWAY WITH NO SIGNAL: it goes the next time the Pad opens.
+            # ...AND OWED FROM A PAGE PUT AWAY WITH NO SIGNAL: it goes the next time the Pad opens. THE PAGE IS
+            # CLOSED, not sent elsewhere, before the signal comes back: a page on its way out could still hear the
+            # signal return and send what it owed (one run in fifteen here, the piece in the Studio before the Pad
+            # had opened again), and this row is about the page that never heard it.
             more23(pg)
             ctx.set_offline(True)
             n6b = line23(pg, 0.15)
             owed2 = pg.evaluate("() => localStorage.getItem('skribl.drafts.held.pad.owed')")
-            pg.goto("about:blank")
+            pg.evaluate("() => window.dispatchEvent(new Event('pagehide'))")   # the editor's own keeping as its page goes
+            pg.close()
             ctx.set_offline(False)
             had = any(d[2] == n6b for d in pieces23(tess))
+            pg = ctx.new_page()
+            pg.on("pageerror", lambda e: ERRS.append(f"phone/light as tess pageerror: {e} @ {pg.url}"))
+            pg.on("console", lambda m: ERRS.append(f"phone/light as tess console {m.type}: {m.text[:160]}")
+                  if m.type == "error" and "Failed to load resource" not in m.text else None)
             pg.goto(BASE + "/skribl-pad")
             pad23(pg, n6b)
             later_by = arrives23(n6b)
