@@ -624,6 +624,10 @@ def init_social(app, *, session=None, url_prefix="", skribl_blueprint="skribl"):
             if ctx["me"] is not None:
                 from .security import csrf_token
                 ctx["token"] = csrf_token()
+                # THE TV'S TIP, for people who knew where the feed's way in was
+                # (brand.py tv_tip): base.html writes it for them alone.
+                from .brand import tv_tip
+                ctx["tv_tip"] = tv_tip(ctx["me"].created_at)
                 # NUDGES (push.py), on every page of somebody signed in: the
                 # key a device subscribes with, the service worker, and this
                 # sign-in's mark (push.js asks /push/state once a new one).

@@ -461,8 +461,14 @@ with sync_playwright() as pw:
                 fp.wait_for_timeout(80)
             playing = [s for s in seen if s[0] == "playing" and s[1] > 0]
             made = fp.evaluate("() => window.SkriblWatercolor ? SkriblWatercolor.made() - window.__m0 : null")
+            # A RED NAMES THE LOOK IT WAS RED FOR (main, Dec 24, once: "26 frames" and the first two and the last
+            # two, each with its paint; which look was bare, and when, the row did not say, and slowed eight
+            # times, the helper's answer held back, every frame here had its paint).
+            odd = [i for i, s in enumerate(seen) if s[2] or (s[0] == "playing" and s[1] > 0 and s[3] <= 300)]
+            told = ("; BARE OR FAILED, each between the looks beside it [state, ms, failed, paint]: "
+                    + json.dumps([seen[max(0, i - 1):i + 2] for i in odd[:4]])) if odd else ""
             check("the feed's player plays the Flip, each page with its paint (none of its frames bare once it plays)",
-                  len(playing) > 6 and not any(s[2] for s in seen) and min(s[3] for s in playing) > 300, f"{len(playing)} frames; {playing[:2]} {playing[-2:]}")
+                  len(playing) > 6 and not any(s[2] for s in seen) and min(s[3] for s in playing) > 300, f"{len(playing)} frames; {playing[:2]} {playing[-2:]}" + told)
             check("...growing the paint of the page that draws itself, and ending on it whole",
                   seen[-1][0] == "paused" and seen[-1][3] > 2000, json.dumps(seen[-3:]))
             check("...and from the tap on it makes no picture at once, in a frame (each page's worked out before its first one)",

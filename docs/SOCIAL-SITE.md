@@ -7697,6 +7697,9 @@ five picks (DECISIONS.md, "BloobToob in the top bar").
   on a phone, "BloobToob lives here now: drawings, one after another." under
   it, in the toast's card, kept on the phone (localStorage) as it shows.
   Taps go through it; it goes at a touch, a key, a scroll or six seconds.
+  For people who knew where it was (the owner's yes, Dec 24): it tells of a
+  move, so the page writes it only for somebody who joined before the move
+  (`brand.py` `tv_tip`, `TV_MOVED`); somebody new has the TV and no tip.
 - **Its name at its top**: "bloobtoob." in Blooby's hand
   (`_bloobtoob_mark.html`, blooby.'s own strokes and a new t), after the way
   back, as a page's name is; Flows in words while the name on trial is off.

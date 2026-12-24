@@ -241,9 +241,11 @@
       of Home's row and beside the Gallery's title (Nov 28 to Dec 19). From
       the Gallery it opens Everyone, as the Gallery's chip did; from Home and
       Search, what you picked on Home (watch.py). Once, the first time it
-      shows, its tip says so (social.js, THE TV'S TIP); its words are here. #}
+      shows, its tip says so (social.js, THE TV'S TIP); its words are here.
+      FOR PEOPLE WHO KNEW WHERE IT WAS (brand.py tv_tip, the owner's yes, Dec
+      24): it tells of a move, and somebody who joined after it reads none. #}
   <a class="icon-btn top-tv" href="{{ tv_href }}" title="{{ flows_ui.name }}" aria-label="{{ flows_ui.name }}">{{ flows_ic() }}</a>
-  <span class="tv-tip" data-tv-tip hidden>{{ flows_ui.name }} lives here now: drawings, one after another.</span>{% endif %}
+  {% if tv_tip %}<span class="tv-tip" data-tv-tip hidden>{{ flows_ui.name }} lives here now: drawings, one after another.</span>{% endif %}{% endif %}
   <a class="brand" href="{{ url_for('social.home') }}" aria-label="{{ brand.app_name }}, home" data-tip="Home">{% include 'social/_blooby_mark.html' %}</a>
   {% if accounts and not me and not hide_nav %}<a class="top-signin" href="{{ url_for('social.signin') }}">Sign in</a>{% endif %}
   {% if accounts and me and not hide_nav and here in ('home', 'explore', 'search') %}{% set ldot = letters_dot() %}
