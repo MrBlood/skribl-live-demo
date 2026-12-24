@@ -770,17 +770,27 @@ with sync_playwright() as pw:
                 ctx, pg = browser_as(b, mira, ua=IPHONE_UA, reduced=reduced)
                 go(pg, "/")
                 open_menu(pg)
+                # EACH READ CARRIES ITS FRAME'S OWN TIME (what requestAnimationFrame hands over), so a frame that came
+                # late is judged by how late it was. Main red after #1512, one row here: on a busy runner the page was
+                # held up some 60 ms as the sheet began to move, and three frames' ordinary travel was read as one
+                # frame's "208.9 of 439.3px" (held up 60 ms here, the same read: 209.3).
                 pg.evaluate("""() => { window.__sf = []; const s = document.querySelector('#homeSteps .make-sheet'), t0 = performance.now();
-                  const step = () => { const w = document.getElementById('homeSteps'), r = s.getBoundingClientRect();
-                    window.__sf.push({ t: performance.now() - t0, top: r.top, shown: !w.hidden,
+                  const step = (ts) => { const w = document.getElementById('homeSteps'), r = s.getBoundingClientRect();
+                    window.__sf.push({ t: ts, top: r.top, shown: !w.hidden,
                       menu: document.getElementById('siteMenu').classList.contains('is-open') });
                     if (performance.now() - t0 < 1000) requestAnimationFrame(step); }; requestAnimationFrame(step); }""")
                 pg.click("#siteAddHome")
                 pg.wait_for_timeout(1100)
                 fr = pg.evaluate("() => window.__sf")
-                tops = [f["top"] for f in fr if f["shown"]]
+                seen = [f for f in fr if f["shown"]]
+                tops = [f["top"] for f in seen]
+                # The biggest step for a frame of ordinary length: a step read after a frame that took three frames'
+                # time is three frames' travel, and is judged as that. `read`: the biggest between two reads, as read.
                 glides[reduced] = {"n": len(tops), "moved": round((tops[0] - tops[-1]) if tops else 0, 1),
-                                   "jump": round(max((a - c for a, c in zip(tops, tops[1:])), default=0), 1),
+                                   "jump": round(max(((a["top"] - c["top"]) / max(1.0, (c["t"] - a["t"]) / (1000 / 60))
+                                                      for a, c in zip(seen, seen[1:])), default=0), 1),
+                                   "read": round(max((a - c for a, c in zip(tops, tops[1:])), default=0), 1),
+                                   "longest": round(max((c["t"] - a["t"] for a, c in zip(seen, seen[1:])), default=0), 1),
                                    "up": all(c <= a + 0.5 for a, c in zip(tops, tops[1:])),
                                    "menuGone": not fr[-1]["menu"] if fr else False}
                 if not reduced:
@@ -838,8 +848,9 @@ with sync_playwright() as pw:
                           all(v == {"hidden": True, "focus": True} for v in closes.values()), json.dumps(closes))
                 close_ctx(ctx, pg)
             g0, g1 = glides[False], glides[True]
-            check("the steps rise gliding, read on every frame: from below to where they rest, only ever up, no frame more than"
-                  " a fifth of the way at once; under Reduce Motion they do not move",
+            check("the steps rise gliding, read on every frame: from below to where they rest, only ever up, no frame of"
+                  " ordinary length more than a fifth of the way (a late frame is judged by how late it was, by the frame's"
+                  " own clock); under Reduce Motion they do not move",
                   g0["n"] >= 8 and g0["up"] and g0["moved"] > 100 and g0["jump"] <= g0["moved"] / 5
                   and g1["n"] >= 2 and abs(g1["moved"]) < 1, json.dumps(glides))
             # Reload, from the Home Screen: the page comes again, from the server.

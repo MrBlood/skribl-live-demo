@@ -75612,3 +75612,28 @@ MAIN, read at 2:10 AM: the run after #1510 (51542751368) GREEN, 30 jobs of 30: t
 second attempt was cancelled while it waited when the next merge's run took its place, and the same smoke is
 green in the run after #1510. Issue #1511 closed by itself. After #1512 (51550477919): running, NOT READ.
 
+AND MAIN'S RED AFTER #1512, WHICH WAS A CHECK'S (mended here, as #1508 carried the Firefox row's). #1512 was
+documents only. Its run (51550477919): one job red, postgresql 8/10, verify_socialapp 135/136: "the steps rise
+gliding, read on every frame ... no frame more than a fifth of the way at once", with 208.9 of 439.3px in one
+read and 56 frames where there are 58. Main's watch opened issue #1513 at 2:35 AM. The job was run again at
+3:15 AM (attempt 2: waiting as this is written).
+- WHAT IT WAS: THE ROW JUDGED EVERY READ AS A FRAME ON TIME. Reproduced here (the scratchpad's
+  probe/steps_glide.py, the same sheet on the practice site): with the page held up 60 ms once the sheet is
+  moving, the biggest step read is 209.3px, main's own number; held up 35 ms, 155.6. A busy runner had kept the
+  page from its frames for a twentieth of a second, and three frames' ordinary travel was read as one frame's.
+- AND IT HAD BEEN PASSING BY HALF A PIXEL. On a quiet box the first whole frame of that glide (0.34 s on
+  `cubic-bezier(0.2, 0.8, 0.2, 1)`) is 86.7 to 87.3px, and a fifth of the way is 87.8.
+- THE MEND (harness/verify_socialapp.py, part 5): each read carries its frame's own time (what
+  requestAnimationFrame hands over), and a step is judged FOR A FRAME OF ORDINARY LENGTH: a step read after a
+  frame three frames long is three frames' travel. The same holds read the new way: 86.6 (60 ms) and 86.9
+  (35 ms). The detail keeps the biggest step as read and the longest frame beside it. This is WORKING-AGREEMENTS'
+  "A STEP OF A GLIDE IS TIMED BY THE FRAME'S OWN CLOCK" (#1458), in a row that was older than the rule; the rule
+  now names it.
+- AND IT STILL GOES RED ON A SHEET THAT JUMPS (harness/tools/breaks.py, part 5, the unbroken tree 8/8): the
+  sheet landing in three frames (0.05 s) 7/8; with no glide at all 7/8; twice as quick (0.17 s) 7/8.
+- The suite alone with it: 136/136 (6.4 minutes; its ten on CI).
+- NOT MENDED, AND NAMED: verify_socialfollow counts a late frame in WHOLE frames (`_spans` rounds), so a frame
+  late by less than half is judged as on time; that is the row that was red beside two others in this change's
+  own battery (0.397 of the way for 0.35) and green alone. And verify_socialapp's splash rows read steps the old
+  way with a third to spare, not a hair.
+
