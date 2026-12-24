@@ -2797,7 +2797,7 @@ CAL'S VIEW, which the owner has not answered beyond the question:
 Each, when the owner picks it up: mocked first, light and dark, phone and
 desk, now beside it, and weighed against the four pillars.
 
-## 6aw. The flourish under words, a real mark (owner, Dec 11: "Make a note")
+## 6aw. The flourish under words, a real mark (owner, Dec 11: "Make a note") — BUILT Dec 23 (the tongue, the owner's "A")
 
 The owner, Dec 11, of the flourish under the welcome's "draw themselves" (a
 screenshot of the front door in dark): "Remember that we need to make this
@@ -2844,6 +2844,39 @@ B, a finger's even line; C, the owner's own hand, drawn once in the Pad and kept
 pick, with A standing in). Then the owner, Dec 12: "Hold on the flourish and doodle" (Blooby's
 daily doodle, mocked Dec 11, https://claude.ai/artifact/6yqbcCZiTALYmPStrJb26L, holds too).
 Nothing is built from either until the owner says.
+
+THE OWNER SAID, Dec 23 (each kept on one line, as typed). About 6:15 PM, with a picture of the flourish under "draw themselves":
+
+"Change the flourish.  It exists several places.  It looks fake/inauthentic"
+
+About 6:50 PM, with three pictures from a search (a sheet of mirrored ornaments, leaves, hearts and moons; thin calligraphic curls; and brush-pen underline swashes):
+
+"Here's some ideas and third screen shot is underlines.  Thinking about the possibilities and locations used and blooby/skribl, what would look real, authentic, and fun/real"
+
+A few minutes later:
+
+"I like it kinda looking like a tongue"
+
+CAL'S READ OF THE THREE PICTURES, said to the owner: the ornaments are printed, every one mirrored and perfect, the
+opposite of a hand; the curls are a pointed-pen hand that is not ours and turns to hair at a tab's size; the brush
+swashes are the family, thick where a hand leans and thin where it flicks. And what makes one real is not its shape
+but that it was drawn.
+
+WHY THE DEC 12 MOCK'S A AND B DID NOT ANSWER IT (Cal's read, looking again): both drew the same traced path, so
+both were the same too-perfect shape in another line.
+
+MOCKED Dec 23 (https://claude.ai/artifact/9cJwkUwAvv8itrzdj1TMgr): each mark drawn once through the real Pad with a
+pen's input (harness/tools/artdraw.py: a hand's speed, pressure that leans and lifts), shown as the Pad's own ink
+under the real words, phone and desk, light and dark, and under a profile's tab. A, THE TONGUE: thin where it
+starts, a full round tip. B, the lick: the tongue with its tip curling up (Cal's pick). C, the curl: a swash
+ending in a spiral. Under a tab a short plain tongue with any of them, since it is drawn on every tap. The owner:
+"A". And, of their own profile's four tabs: "It shows up elsewhere too" (the second of its two places, in the
+mock; there are no others).
+
+BUILT Dec 23 (DECISIONS.md, "The flourish is the tongue"): the two strokes kept as the Pad recorded them
+(harness/tools/flourish_pad.json), turned into the mark by harness/tools/make_flourish.py, its shape the Pad's own
+ink, drawing itself at the pen's own pace. STILL OPEN, the owner's whenever: a stroke of their own hand in its
+place (the tool takes one), and B's curled tip or the blush dot as a touch.
 
 ## 6ax. Watercolor, the steps after the first (owner, Dec 16: "All yes" to the mock, built in steps, the Pad first)
 
