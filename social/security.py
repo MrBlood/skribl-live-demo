@@ -483,6 +483,7 @@ LIMITS = {
     "link-look": (60, 3600),       # invite and recovery links opened, per address
     "invite-use": (12, 3600),      # tries on one invite or recovery link
     "passkey-add": (20, 3600),     # passkeys added, per person
+    "prove": (30, 3600),           # a passkey shown once more before a door (passkeys.proved), per person
     "invite-make": (60, 86400),    # links made, per admin
     "profile-edit": (60, 3600),    # name and bio saved, per person (piece 3)
     "face": (20, 3600),            # faces drawn and kept, per person (piece 3): each one is a skribl

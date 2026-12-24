@@ -8298,3 +8298,47 @@ the Studio, at the moment it says Saved.
   is the owner's to pick (asked Dec 24).
 
 `verify_studio.py` 23 walks each of these, every row shown red.
+
+## 154. It is you, asked once more (Dec 24)
+
+The security pass of Dec 24 (the page "Blooby, walked", S1; the owner's yes,
+"I like all your ideas"): a sign-in lasts thirty days, and on a phone left
+unlocked anybody holding it could open Settings, add a passkey of their own,
+and keep the account for good. Removing a passkey and deleting the account
+stood open the same way, and so did an admin's sign-in link for somebody,
+which adds a passkey by another door.
+
+- **The rule** (`social/passkeys.py` `proved`): each of those four doors asks
+  that this browser showed one of the person's own passkeys (Face ID, a
+  fingerprint, the device's code) within five minutes. A sign-in counts for
+  its first five (the cookie is signed once, as a passkey signs it in). After
+  that the passkey is shown once more (`/you/prove/options`,
+  `/you/prove/verify`: a sign-in's ceremony, for the signed-in person's own
+  passkeys alone), and a note of it is kept for five minutes as a row of the
+  ceremonies' own table (`social_challenges`, purpose `proved`), for this
+  browser's session and this person. Nothing new is kept and no cookie is
+  added. Somebody else's passkey proves nothing; another browser of the same
+  person is asked for itself.
+- **The doors:** Add a passkey (`/you/passkeys/options` and `/verify`: 403
+  `{"error": "prove"}`), a passkey's Remove (back to Settings with its
+  note; another's key and the last one answer as they did), Delete my
+  account (after the handle is typed right: the page again, saying why), and
+  an admin's Help someone back in and Make a sign-in link (the Invites page
+  again, saying why). The CLI's `social recover` is a shell on the server
+  and is not asked.
+- **In the page** (`passkey.js`): a form that needs it says `data-prove`; its
+  press shows the passkey first, then the form goes as it always did. Add a
+  passkey shows the person's own first, then makes the new one. One sentence
+  for a door that asked and was not shown it, in Settings' note, under the
+  form, and on the two pages: "That needs your passkey first, so we know
+  it’s you. Nothing changed." A prompt put away says the ceremonies' own "No
+  passkey was picked. Try again when you’re ready."
+- **Not tested here:** an iPhone and Windows Hello. Add a passkey is two
+  prompts from one tap where the first is needed; a browser that will not
+  put up the second says "No passkey was picked", and the next tap goes
+  straight to the new one (the showing lasts five minutes). On the owner's
+  device list (docs/DEVICE-CHECKLIST.md).
+
+`verify_socialauth.py` 22 walks each door, each row shown red; a suite's step
+that posts one of these forms with a bare client shows the passkey first
+(`harness/proving.py`).

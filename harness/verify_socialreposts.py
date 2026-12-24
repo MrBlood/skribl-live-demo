@@ -123,6 +123,7 @@ from http.cookiejar import CookieJar
 from pathlib import Path
 
 from assertions import make_check
+import proving
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1987,6 +1988,8 @@ with sync_playwright() as p:
             qg, _, _ = quote(kai, "Kai on Gus's", post=g9)
             gid = db("select id from social_people where handle_key = 'gus'")[0][0]
             had = (db("select count(*) from social_reposts where person_id = ? or owner_id = ?", (gid, gid))[0][0],)
+            # its passkey shown first, as the site asks before an account goes (harness/proving.py)
+            proving.prove(gus.pg, BASE)
             gc = gus.client()
             gc.get("/you/delete")
             gst = gc.post_form("/you/delete", {"confirm": "gus"})[0]
@@ -3051,6 +3054,8 @@ with sync_playwright() as p:
             cg = say_on(gil, p20, "Section 20, Gil's comment, Jo reposts and keeps")
             on_c(jo, cg, "repost", {"reposted": True})
             on_c(jo, cg, "bookmark", {"bookmarked": True})
+            # its passkey shown first, as the site asks before an account goes (harness/proving.py)
+            proving.prove(jo.pg, BASE)
             jc = jo.client()
             jc.get("/you/delete")
             jst = jc.post_form("/you/delete", {"confirm": "jow"})[0]

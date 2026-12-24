@@ -178,6 +178,18 @@ constant and had been green since v206.
 
 A green check is not evidence until it has been shown to go red.
 
+**A suite's bare client through a door that asks for a passkey shows it first:
+`harness/proving.py`** (Dec 24). Four doors of the site ask that the browser
+showed one of the person's own passkeys within five minutes (a passkey added
+or removed, the account deleted, an admin's sign-in link; `social/passkeys.py`
+`proved`), and a sign-in counts only for its first five. A page does it by
+itself and the virtual authenticator answers; a step that posts the form with
+a bare client (`c.post_form("/you/delete", ...)`) has no page to do it, and
+would be refused whenever its person joined more than five minutes before:
+green here and red on a slow runner. So `proving.prove(qua.pg, BASE)` first,
+in the person's own page; the note is its session's, which a client made
+from that browser's cookies shares.
+
 **A suite that boots a server of its own asks `harness/owndb.py` for its
 database** (Dec 23): `OWN = owndb.fresh(path)`, `DATABASE_URL=OWN.url` for the
 server, `OWN.connect()` for the suite's own look inside. It gets a sqlite file
