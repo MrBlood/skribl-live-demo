@@ -528,8 +528,9 @@ stays a sleep.
   carries, two pages that do not say what they are are a flip's, a take
   still recording is left be, a drawing's file still opens, a load that
   stops lays the drawing back); lines all undone are still there to Redo
-  after a reload; a save that was refused is not called kept, and the way
-  to Flip asks first.
+  after a reload; a photo alone is kept when another drawing is opened over
+  it; words typed for a post stay with their drawing; a save that was
+  refused is not called kept, and the way to Flip asks first.
 - `verify_flipedges.py` — Flip's edges the same review found, with a real
   mouse or touch, desk and phone where they differ, each red on the code
   before its fix: Undo clear works when tapped; a new document starts with

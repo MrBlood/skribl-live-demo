@@ -319,11 +319,19 @@ bindEl('draftInput', 'change', (e) => {
       // stops; its Undo's history is the one thing that does not come back.
       let was = null;
       try { if (hasContent || strokes.length || _mediaPresent()) was = serializeSkribl(); } catch (err) { was = null; }
-      try { loadSkribl(data, 'Opened your file'); }
+      let opened = false;
+      try { loadSkribl(data, 'Opened your file'); opened = true; }
       catch (err) {
         try { if (was) loadSkribl(was, false); } catch (err2) { console.error('[skribl] ' + _errName(err2)); }
         unreadable();
       }
+      // WORDS TYPED FOR A POST ARE THE DRAWING'S THEY WERE TYPED FOR (the
+      // audit's twelfth: a title and a caption written for one drawing sat on
+      // the Post sheet of the file opened over it, and were kept with it).
+      // They go with the drawing that made way, as New takes them
+      // (lib/postsheet.js forget); a file refused, or one that did not go in,
+      // leaves them where they are.
+      if (opened && padSheet()) padSheet().forget();
     }, 0);
   };
   reader.readAsText(file);

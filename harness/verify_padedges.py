@@ -367,6 +367,25 @@ with sync_playwright() as sp:
     check("no page errors through the files", not errs, "; ".join(errs[:2]))
     ctx.close()
 
+    # WORDS TYPED FOR A POST (the audit's twelfth): a title and a caption written for one drawing sat on the Post
+    # sheet of the file opened over it, and were kept with that file's drawing.
+    WORDS = """() => ({ title: document.getElementById('postTitleInput').value, caption: document.getElementById('postCaptionInput').value,
+                        kept: (() => { try { return (serializeAutosave().post) || null; } catch (e) { return 'unreadable'; } })() })"""
+    ctx, pg, errs = drawn()
+    pg.evaluate("""() => { for (const [id, s] of [['postCaptionInput', 'Notes for the first drawing only'], ['postTitleInput', 'The first drawing']]) {
+        const t = document.getElementById(id); t.value = s; t.dispatchEvent(new Event('input', { bubbles: true })); } }""")
+    typed = pg.evaluate(WORDS)
+    open_file(pg, as_file("not-a-drawing.json", {"name": "settings", "version": 1}))
+    kept_on = pg.evaluate(WORDS)
+    open_file(pg, as_file("a-drawing.skribl", another))
+    after = pg.evaluate(WORDS)
+    check("words typed for a post are the drawing's they were typed for: a file refused leaves them on the sheet; a file"
+          " opened over the drawing does not take them (the sheet empty, none kept with the new drawing)",
+          typed["caption"] == "Notes for the first drawing only" and typed["kept"] and kept_on["caption"] == typed["caption"]
+          and kept_on["title"] == typed["title"] and after == {"title": "", "caption": "", "kept": None},
+          json.dumps({"typed": typed, "after a file refused": kept_on, "after a file opened": after}))
+    ctx.close()
+
     # A TAKE STILL RECORDING IS LEFT BE by a file that is refused (the take is ended for a file the Pad will open).
     ctx, pg, errs = drawn(done=False)
     was = pg.evaluate(STATE)

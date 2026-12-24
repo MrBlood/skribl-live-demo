@@ -497,6 +497,22 @@ with sync_playwright() as sp:
     check("a flip's file still opens: Flip's own, one page that does not say, and a flip with an empty page in it",
           all(v[0] == "Opened your file" and v[2] for v in opened.values()), _json.dumps(opened))
 
+    # WORDS TYPED FOR A POST (the audit's twelfth) go with the pages that made way; a file refused leaves them.
+    WORDS = """() => ({ title: document.getElementById('postTitleInput').value, caption: document.getElementById('postCaptionInput').value,
+                        kept: (() => { try { return serializeFlip({ pack: true, media: false }).post || null; } catch (e) { return 'unreadable'; } })() })"""
+    pg.evaluate("""() => { for (const [id, s] of [['postCaptionInput', 'Notes for the first flip only'], ['postTitleInput', 'The first flip']]) {
+        const t = document.getElementById(id); t.value = s; t.dispatchEvent(new Event('input', { bubbles: true })); } }""")
+    typed = pg.evaluate(WORDS)
+    open_file(pg, as_file("not-a-flip.json", {"frames": [{"color": "red"}]}))
+    kept_on = pg.evaluate(WORDS)
+    open_file(pg, as_file("a-flip.skribl", two))
+    after = pg.evaluate(WORDS)
+    check("words typed for a post are the flip's they were typed for: a file refused leaves them on the sheet; a file opened"
+          " over the pages does not take them (the sheet empty, none kept with the new pages)",
+          typed["caption"] == "Notes for the first flip only" and typed["kept"] and kept_on["caption"] == typed["caption"]
+          and after == {"title": "", "caption": "", "kept": None},
+          _json.dumps({"typed": typed, "after a file refused": kept_on, "after a file opened": after}))
+
     # A FLIP'S FILE THAT STILL WILL NOT GO IN (made to: taking its first page in throws, once): the pages that were
     # there are laid back, and the kept copy is theirs.
     open_file(pg, as_file("a-flip.skribl", two))

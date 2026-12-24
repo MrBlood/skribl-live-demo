@@ -7232,6 +7232,11 @@ function loadDraftFile(file){
       if(!ok){
         try{ if(was) applyPayload(was); }catch(_){ }
       }
+      // WORDS TYPED FOR A POST ARE THE FLIP'S THEY WERE TYPED FOR (the audit's
+      // twelfth): they go with the pages that made way, and only what the
+      // opened file brought of its own is on the sheet (applyPayload laid
+      // those in). A file that did not go in leaves them where they are.
+      else if(postUI){ postUI.forget(); if(d.post) postUI.typed(d.post); }
       invalidateClearUndo();
       loadBgImageObj(()=>{ applyBg(); render(); });
       ensureAudio();
