@@ -561,7 +561,7 @@ with sync_playwright() as pw:
             bad = {p: [s, h.get("Content-Type")] for p, (s, h, t) in files.items()
                    if s != 200 or "text/html" in (h.get("Content-Type") or "")}
             check("the files (the site's, Skribl's), both apps' manifests and service workers are open, each its own"
-                  " kind", not bad and len(files) == 8, json.dumps(bad))
+                  " kind", not bad and len(files) == 9, json.dumps(bad))
             cc = files[m.group(1)][1].get("Cache-Control", "") if m else ""
             check("a busted file of the site's keeps its long cache (everybody's alike)", "immutable" in cc, cc)
             fav = urllib.request.urlopen(BASE + "/favicon.ico", timeout=30)
