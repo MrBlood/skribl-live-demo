@@ -3294,15 +3294,24 @@ with sync_playwright() as pw:
             reg = until21(pg, NS_REG, lambda r: bool(r) and r["state"] == "activated")
             st, hd, body = get("/no-signal.js")
             script = body.decode("utf-8", "replace")
+            # ...and a browser that has it is told "the same" with no body (asked at every page opened through it).
+            try:
+                with urllib.request.urlopen(urllib.request.Request(BASE + "/no-signal.js", headers={
+                        "If-None-Match": hd.get("ETag") or '"none"', "X-Forwarded-For": address()}), timeout=30) as r304:
+                    same21 = [r304.status, len(r304.read())]
+            except urllib.error.HTTPError as e304:
+                same21 = [e304.code, len(e304.read())]
             check("signed in and opened from the Home Screen, a page of the site's asks for the worker that stands behind the"
                   " top (/no-signal.js, scope /), and it is up; a tab's page says where it is and asks for none; its script"
-                  " is anybody's, checked again at every page (no-cache), and carries the one page whole, under 16 KB",
+                  " is anybody's, checked again at every page (no-cache; \"the same\" with no body to a browser that has it), and"
+                  " carries the one page whole, under 16 KB",
                   tab21 == {"meta": True, "worker": False}
                   and meta == ["/no-signal.js", "/"] and reg == {"scope": "/", "script": "/no-signal.js", "state": "activated"}
                   and st == 200 and "javascript" in (hd.get("Content-Type") or "") and hd.get("Cache-Control") == "no-cache"
                   and "var ON = true;" in script and "What you made is safe." in script and "data:image/webp;base64," in script
-                  and len(body) < 16000,
-                  json.dumps({"a tab": tab21, "meta": meta, "worker": reg, "script": [st, hd.get("Content-Type"), hd.get("Cache-Control"), len(body)]}))
+                  and len(body) < 16000 and bool(hd.get("ETag")) and same21 == [304, 0],
+                  json.dumps({"a tab": tab21, "meta": meta, "worker": reg, "script": [st, hd.get("Content-Type"), hd.get("Cache-Control"), len(body)],
+                              "asked again with its tag": same21}))
 
             # NO SIGNAL: another page of the site's is asked for.
             go(pg, "/explore")

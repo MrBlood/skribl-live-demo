@@ -14,9 +14,11 @@ keeps that one. It answers a PAGE asked for with GET, and only when the
 network cannot be reached at all: the page is always asked of the network,
 with no timeout and nothing kept, so a phone with a signal is never shown
 anything old; when that asking fails, the answer is the one page it carries,
-PAGE. Everything else (a file, the API, a form's post, a drawing, a page
-inside a frame) it does not touch, and reaches the network exactly as it
-would with no worker.
+PAGE. Everything else (a file, the API, a form's post, a drawing) it does
+not touch, and reaches the network exactly as it would with no worker; a
+page inside a frame (an editor over Make) it hands on and never answers:
+with no signal that fails as it would with no worker, and the site's own
+page says what happened (social.js padOver).
 
 A TAP DOES NOT WAIT FOR THE WORKER: where a browser can (navigation preload),
 the page is asked of the network while the worker wakes, and the worker
@@ -50,11 +52,14 @@ at every page a browser opens, so this reaches a phone in one page.)
 verify_socialapp2.py holds it (verify_socialapp.py's section 21).
 """
 import base64
+import hashlib
 import json
 import os
 from pathlib import Path
 
-from flask import current_app, render_template, url_for
+from flask import current_app, render_template, request, url_for
+
+from .brand import current
 
 _HERE = Path(__file__).resolve().parent
 
@@ -85,10 +90,14 @@ self.addEventListener('fetch', function (e) {
      a page inside a frame (an editor over Make: the site's own page says
      what happened to that, social.js padOver). */
   if (!ON || r.mode !== 'navigate' || r.method !== 'GET') return;
-  if (r.destination && r.destination !== 'document') return;
+  var own = !r.destination || r.destination === 'document';
   e.respondWith(Promise.resolve(e.preloadResponse).then(function (ahead) {
     return ahead || fetch(r);
   }).catch(function () {
+    /* A page inside a frame fails as it would with no worker (it is handed
+       on, all the same, so what was asked for ahead is used and not asked
+       for twice). */
+    if (!own) return Response.error();
     return new Response(PAGE, { status: 503, statusText: 'No signal', headers: {
       'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
       'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'",
@@ -100,7 +109,6 @@ self.addEventListener('fetch', function (e) {
 
 def page_html():
     """The page, whole: Blooby asleep inside it as a data: picture."""
-    from .brand import current
     asleep = base64.b64encode((_HERE / "static" / "brand" / "kind-sleep.webp").read_bytes()).decode("ascii")
     from . import SITE_GROUND
     return render_template("social/nosignal.html", brand=current(), ground=SITE_GROUND,
@@ -113,14 +121,25 @@ def register(bp, files):
     if not files:
         return
 
+    made = {}
+
     @bp.get("/no-signal.js")
     def nosignal_worker():
         """The worker (see the module's words). no-cache, as every worker's
-        script: a browser asks for it again at each page it opens."""
-        body = WORKER % {"on": "true" if on() else "false", "page": json.dumps(page_html() if on() else "")}
+        script: a browser asks whether there is a newer one at each page it
+        opens through it. SO THE ASKING IS CHEAP: the script is made once for
+        what it says (on or off, the brand's name), and carries a tag for its
+        bytes, so a browser that has it is told "the same" with no body."""
+        key = (on(), current().app_name)
+        if key not in made:
+            made.clear()
+            body = WORKER % {"on": "true" if key[0] else "false", "page": json.dumps(page_html() if key[0] else "")}
+            made[key] = (body, hashlib.sha256(body.encode("utf-8")).hexdigest()[:32])
+        body, tag = made[key]
         resp = current_app.response_class(body, mimetype="text/javascript")
         resp.headers["Cache-Control"] = "no-cache"
-        return resp
+        resp.set_etag(tag)
+        return resp.make_conditional(request)
 
 
 def asked_from():
