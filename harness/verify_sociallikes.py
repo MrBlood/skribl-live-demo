@@ -343,7 +343,7 @@ class Person:
             return []
 
 
-def shown(name, html):
+def readable(name, html):
     """Is `name` in the page as something a person could read? A page carries
     random keys (a token, a push key, each post's id: letters, digits, - and
     _), about 280 places in a member's view of a post where three letters can
@@ -1772,11 +1772,11 @@ with sync_playwright() as p:
             other = pg.evaluate("() => ({ by: !!document.querySelector('[data-like-by]'), sheet: !!document.getElementById('likeSheet') })")
             close_ctx(ctx, pg)
             check("the instrument: a name is found where a person could read it, and not where its letters sit inside a key",
-                  shown("Xia", "<b>Liked by Xia and Wes</b>") and shown("Xia", '"name": "Xia Chen"') and shown("@xia", '<a href="/@xia">')
-                  and shown("Xia", "Liked by Yan, Xia and Wes") and not shown("Xia", 'content="q7XiaB0_kPz"')
-                  and not shown("Xia", "/s/Xia4kd9Qz_w/poster") and not shown("Xia", 'nonce="a-Xia-b"'),
+                  readable("Xia", "<b>Liked by Xia and Wes</b>") and readable("Xia", '"name": "Xia Chen"') and readable("@xia", '<a href="/@xia">')
+                  and readable("Xia", "Liked by Yan, Xia and Wes") and not readable("Xia", 'content="q7XiaB0_kPz"')
+                  and not readable("Xia", "/s/Xia4kd9Qz_w/poster") and not readable("Xia", 'nonce="a-Xia-b"'),
                   "in words, in a quoted name, in a link: found; inside a token, an id and a nonce: not")
-            names = [n for n in ("@xia", "@yan", "@zed", "@abe", "Xia", "Yan Dray", "Zed Eck", "Abe Finch") if shown(n, html)]
+            names = [n for n in ("@xia", "@yan", "@zed", "@abe", "Xia", "Yan Dray", "Zed Eck", "Abe Finch") if readable(n, html)]
             check("nobody else is shown who: on a liker's own view there is no 'Liked by…', no sheet of who, and none of"
                   " the others' names or handles anywhere in the page",
                   not other["by"] and not other["sheet"] and not names, f"{other}; names in the page {names}")
