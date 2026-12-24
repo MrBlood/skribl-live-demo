@@ -8383,3 +8383,27 @@ letter, a comment's Pad and Flip, the face's Pad), in `social.js` `padOver`:
 
 `verify_socialapp2.py` (verify_socialapp.py's section 22) holds it, each row
 shown red.
+
+## 157. What did not go is said where the person is looking (Dec 24)
+
+Walked on Dec 24: a heart tapped halfway down Home with no signal sprang back
+and nothing was said. The words were there, in the page's own line (`.say`,
+`role="status"`), which sits at the feet of the feed: 5,000px below the heart
+on the practice site. The same line takes a like's, a post's, a follow's and
+a tab's words on every page that has one.
+
+- **`window.SocialSay(line, text, near)`** (`social.js`): with the page's
+  line in view, the line says the words, as it always did. Out of view, or
+  under the bars, the site's toast says them and the line stays empty, so
+  they are said once, to the eye and to a screen reader alike. `near` is a
+  selector for what was pressed (every heart), which the toast keeps clear
+  of as it does of the menus.
+- **Who says through it:** `likes.js` (a like that did not go), `posts.js`
+  (whatever it says to the page's line), `follows.js` (Home's pill that
+  could not bring the other posts), `tabs.js` (a tab that could not).
+- **No new words:** each says what it said before ("That didn’t reach us.
+  Check your connection and try again.", "This page went stale. Reload it,
+  then try again."), where it can be seen.
+
+`verify_socialapp2.py` (verify_socialapp.py's section 23) holds it, each row
+shown red.
