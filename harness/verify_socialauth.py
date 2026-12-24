@@ -991,7 +991,10 @@ with sync_playwright() as p_:
         listed_join = owner.pg.evaluate("() => [...document.querySelectorAll('.links .key-name')].map(e => e.textContent.trim())")
         owner.pg.goto(BASE + "/invites")
         owner.pg.fill("#recHandle", "@" + member.handle)
-        owner.pg.click("form[action$='/invites/recover'] button[type=submit]")
+        # THE PRESS BRINGS ITS PAGE A MOMENT LATER (the passkey is shown first, section 22; passkey.js data-prove):
+        # the page the press brings is waited for, by name, here and at each of the doors below.
+        with owner.pg.expect_navigation(timeout=20000):
+            owner.pg.click("form[action$='/invites/recover'] button[type=submit]")
         owner.pg.wait_for_load_state()
         rec_link = owner.pg.input_value("[data-made-link]")
         rec_title = text_of(owner.pg, "#madeTitle")
@@ -1009,7 +1012,8 @@ with sync_playwright() as p_:
               f"join {join_link[:60]}; recovery {rec_link[:60]} {rec_title!r}; waiting {listed_rec}; again {shown_again}; rows {rows}")
         _admin["rec_link"] = rec_link
         owner.pg.fill("#recHandle", "nobody_here")
-        owner.pg.click("form[action$='/invites/recover'] button[type=submit]")
+        with owner.pg.expect_navigation(timeout=20000):
+            owner.pg.click("form[action$='/invites/recover'] button[type=submit]")
         owner.pg.wait_for_load_state()
         unknown = text_of(owner.pg, ".note")
         check("a recovery link for a handle nobody has makes nothing, and says so kindly",
@@ -1263,14 +1267,16 @@ with sync_playwright() as p_:
               and "Open it in your Studio and export it from the Pad before you go. Nothing of yours is left behind."
               in page and studio == ["/studio"] and "stay" not in page, f"{studio} {page[:600]}")
         p.pg.fill("#delConfirm", "zoey")
-        p.pg.click("form[action$='/you/delete'] button[type=submit]")
+        with p.pg.expect_navigation(timeout=20000):
+            p.pg.click("form[action$='/you/delete'] button[type=submit]")
         p.pg.wait_for_load_state()
         wrong = text_of(p.pg, ".err")
         still = db("select count(*) from social_people where id = ?", (pid[0],))[0][0]
         check("a handle typed wrong deletes nothing and says what to type, kindly",
               "Type @zoe to confirm" in wrong and still == 1, f"{wrong!r} {still}")
         p.pg.fill("#delConfirm", "@zoe")
-        p.pg.click("form[action$='/you/delete'] button[type=submit]")
+        with p.pg.expect_navigation(timeout=20000):
+            p.pg.click("form[action$='/you/delete'] button[type=submit]")
         p.pg.wait_for_load_state()
         title = text_of(p.pg, "h1")
         left = {t: db(f"select count(*) from {t} where {w}", a)[0][0] for t, w, a in (
@@ -2094,7 +2100,8 @@ with sync_playwright() as p_:
                 looks[(screen, scheme, "invites")] = w.pg.evaluate(READ)
                 w.pg.goto(BASE + "/you/delete")
                 w.pg.fill("#delConfirm", "not-it")
-                w.pg.click("form[action$='/you/delete'] button[type=submit]")
+                with w.pg.expect_navigation(timeout=20000):
+                    w.pg.click("form[action$='/you/delete'] button[type=submit]")
                 w.pg.wait_for_load_state()
                 looks[(screen, scheme, "delete")] = w.pg.evaluate(READ)
                 w.pg.goto(BASE + "/")
@@ -2233,7 +2240,8 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
             try:
                 if not pg.locator(sel).count():
                     return False
-                pg.click(sel, timeout=5000)
+                with pg.expect_navigation(timeout=20000):
+                    pg.click(sel, timeout=5000)
                 pg.wait_for_load_state()
                 return True
             except Exception:
@@ -2429,7 +2437,8 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
             try:
                 if not pg.locator(sel).count():
                     return False
-                pg.click(sel, timeout=5000)
+                with pg.expect_navigation(timeout=20000):
+                    pg.click(sel, timeout=5000)
                 pg.wait_for_load_state()
                 return True
             except Exception:
@@ -2549,7 +2558,8 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
         had = len(asks())
         ana.pg.goto(BASE + "/you/delete")
         ana.pg.fill("#delConfirm", "@ana20")
-        ana.pg.click("form[action$='/you/delete'] button[type=submit]")
+        with ana.pg.expect_navigation(timeout=20000):
+            ana.pg.click("form[action$='/you/delete'] button[type=submit]")
         ana.pg.wait_for_load_state()
         check("...and with them: an ask of theirs goes with their account", had == 1 and asks() == [],
               json.dumps([had, asks()]))
