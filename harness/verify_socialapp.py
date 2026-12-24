@@ -3313,6 +3313,15 @@ with sync_playwright() as pw:
               for (const u of ['/healthz', '/api/skribls?limit=1', '/social/static/social.js'])
                 out[u] = await fetch(u).then(r => 'answered ' + r.status, () => 'failed');
               return out; }""")
+            # A PAGE OF ITS OWN, NEVER ONE INSIDE A FRAME (an editor over Make: what happened to that is the site's
+            # own page's to say, section 22). Read from a page of the site's with the worker behind it, the signal gone: a frame
+            # in it asks for another page of the site's.
+            framed = pg.evaluate("""() => new Promise(done => { const f = document.createElement('iframe');
+              let said = false; const say = how => { if (said) return; said = true;
+                let read; try { read = f.contentDocument ? (f.contentDocument.title || 'a page with no title') : 'not ours to read'; } catch (e) { read = 'not ours to read'; }
+                done([how, read]); };
+              f.addEventListener('load', () => say('loaded')); setTimeout(() => say('nothing said in 3 s'), 3000);
+              f.src = '/explore?in-a-frame'; document.body.appendChild(f); })""")
             pg.on("request", lambda r: asked.append(r.url.replace(BASE, "")))
             r_off = pg.goto(BASE + "/@noa")
             off = pg.evaluate(NS_PAGE)
@@ -3333,6 +3342,8 @@ with sync_playwright() as pw:
                   " no worker, none answered with the page",
                   not_pages == {"/healthz": "failed", "/api/skribls?limit=1": "failed", "/social/static/social.js": "failed"},
                   json.dumps(not_pages))
+            check("...and a page of its own: one asked for inside a frame is not answered with it (the browser's own error"
+                  " there, which a script may not read)", framed[1] == "not ours to read", json.dumps(framed))
             tones = {k: {"title": ratio21(v["ink"], v["ground"]), "words": ratio21(v["ink2"], v["ground"]), "Try again": ratio21(v["on"], v["fill"])}
                      for k, v in (("light", off), ("dark", dark))}
             check("...in the site's own ground and ink, light and dark as the phone is (#f7f5fa and #0f1218), every word 4.5:1"
@@ -3365,6 +3376,19 @@ with sync_playwright() as pw:
                   " name shown at the next look), and an old address still goes on to its new one",
                   edit.status in (302, 303) and said21 in fresh21 and old21 == "/explore",
                   json.dumps({"the edit": edit.status, "the new name shown": said21 in fresh21, "an old address lands at": old21}))
+
+            # A TAP DOES NOT WAIT FOR THE WORKER (navigation preload): the page is asked of the network while the
+            # worker wakes, and the worker hands on what came, so the site is asked once for a page, not twice.
+            probe21 = "ahead-" + secrets.token_hex(4)
+            go(pg, "/explore?" + probe21)
+            ahead = pg.evaluate("""async () => { const r = await navigator.serviceWorker.getRegistration('/');
+              const s = r && r.navigationPreload ? await r.navigationPreload.getState() : null;
+              return { on: s ? s.enabled : null, behind: navigator.serviceWorker.controller ? new URL(navigator.serviceWorker.controller.scriptURL).pathname : null }; }""")
+            _logf.flush()
+            asked21 = len(re.findall(r'"GET /explore\?' + probe21 + r' HTTP', open(LOG, encoding="utf-8", errors="replace").read()))
+            check("a tap does not wait for the worker: the page is asked for while it wakes (navigation preload on), and a"
+                  " page opened through the worker reaches the site once, not twice",
+                  ahead == {"on": True, "behind": "/no-signal.js"} and asked21 == 1, json.dumps({**ahead, "the site was asked": asked21}))
 
             # THE PAD KEEPS ITS OWN: Skribl's worker behind its page, and its own copy with no signal.
             pg.goto(BASE + "/skribl-pad")
