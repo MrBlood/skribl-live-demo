@@ -76059,3 +76059,133 @@ LEARNED:
 FLIP: every row above is the Pad's and Flip's alike (one Post sheet, one music drawer). NO FILE OF BLOOBY'S OR
 SKRIBL'S CHANGED: three suites and one helper of the harness's. The full battery was not run; main's run after
 the merge is.
+
+## After v331 -- Blooby, walked first-hand; a first security pass; and a Flip video's frame the same each time round (Dec 24, 7:20 to 8:10 AM)
+
+After the owner's questions of the morning (the entry above): "Does it work?  Is it beautiful?" could not be
+answered without looking, so Cal looked. Nothing of Blooby's that a person would see changed here; one line of
+Flip's video did.
+
+THE WALK. A practice Blooby (harness/tools/practice_site.py), IN BLOOBY'S OWN DRESS, a phone 402 by 874, light
+and dark, and a first look on a desk. Three people: somebody new, the owner, a friend.
+- THE STORY (the poem, the hill, the moon), 28 steps, three times: an invite, "Hi Ada." and the face, Home for
+  somebody new, a line typed in Make, the page lost, the words still there, Draw, one line, Done, Add to a post,
+  posted and drawing itself; a friend's Draw back (hers faint under his pen), a moon, posted; and back: first on
+  Home ("Ada + Juno"), named in Activity. NO PAGE ERROR AND NO REFUSED REQUEST in any of it.
+- WHEN IT GOES WRONG, played: a like, a follow and a post from Make, each with the server answering 500 and each
+  with no signal. Nothing changed that should not; Make stayed open with its words; the two lines are kind and
+  tell the two apart ("That didn’t go through. Try again?", "That didn’t reach us. Check your connection and
+  try again."). A post's date reads in the person's own time (tried in three zones).
+- THE PAGE FOR THE OWNER: "Blooby, walked", https://claude.ai/artifact/Q68wHeXvR9RTbsmq6bsSCp (private, the
+  owner's): the story as a strip of real screens, then what breaks, then what is not beautiful yet, then the
+  security pass. Said to the owner at about 7:41 AM, with one question in plain words (A's, below).
+- SAID TO THE OWNER, OF "IS IT BEAUTIFUL?": mostly yes. The screens are clean, alike, and look like Blooby, in
+  light and in dark.
+
+WHAT BREAKS, as the page has it, each with Cal's pick. NONE IS BUILT; each waits for the owner:
+- A. THE STUDIO SAYS "SAVED", AND THE PIECE IS NOT IN THE STUDIO. Studio, Draw, one line, Done: "Saved. Play to
+  watch it, or Keep drawing to add more", and Post is the lit button; back in the Studio, nothing ("Room for a
+  quick doodle, or a piece that takes months."). The drawing is the Pad's own, on that phone (Draw again:
+  "Draft restored", 56 points), and reaches the Studio only by the menu's Save. The brief's day two, 3, met
+  first-hand. Pick: a piece drawn from the Studio saves itself there as "Saved" is said. ASKED PLAINLY.
+- B. "Everyone sees it on this paper", read straight after "Just you in here". The owner's own words (Dec 11):
+  two quieter lines to be mocked beside them, for a piece opened from the Studio.
+- C. THE GALLERY'S EMPTY WORDS ARE NOT TRUE: "No drawings here yet. Share one in a post, and it shows up here."
+  Since Dec 8 only art shows there (social/gallery.py, `is_art`); Home was full of drawings in posts. The
+  profile's own Gallery tab says it right. Pick: "No art here yet. Post a drawing as art, and it shows up here."
+- D. WITH NO SIGNAL, A TAP ON ONE OF BLOOBY'S OWN PAGES IS THE PHONE'S OWN ERROR PAGE. The worker answers the
+  Pad, Flip and the Library with no signal, and none of the site's pages. Pick: a kind page of Blooby's own;
+  it is where things live, so rehearsed and read cold.
+- E. SOMEBODY NEW IS TOLD "BloobToob lives here now": a tip about a move from before they came, over
+  Following and Everyone. Pick: only people who were here before the move see it.
+NOT BEAUTIFUL YET:
+- F. ON HER OWN POST, NOTHING ON THE FIRST SCREEN SAYS A FRIEND ANSWERED (a tall drawing, a phone): the
+  draw-back is a small tile a screen down. Home and Activity say it well. Day three's moment; two ways to be
+  mocked.
+- G. IN MAKE AFTER A DRAW-BACK, THE LAST CHOICE ("Wrapping paper: none · Add") IS CUT IN HALF at the foot.
+- H. ON A SLOW PHONE WRAPPING PAPER POPS (the entry above, FOUND, a and b).
+NOT WALKED YET: Flip; the Pad's tools, drawers and menus; comments and drawn comments; letters; the face;
+search; Settings; dark and a desk past a first look; 360 wide; a slow phone end to end; a real iPhone.
+
+WRONG ON THE WAY, AND WHY THE TOOL CHANGED. The first walk of the Studio was on the practice site as the tool
+made it, where the Pad on its own page is Skribl's own: no arrow, Skribl's Library on its menu. Read as "a
+person stranded", and nearly said so. At blooby.app the address is the site's home (SKRIBL_SOCIAL_HOME_HOSTS)
+and the Pad wears Blooby's dress: the arrow is there, the menu says Studio. Walked again dressed; A and B
+stood, "stranded" did not. `practice_site.py --dressed` now starts it as blooby.app serves it, and its
+docstring says which one to walk as a person.
+
+A FIRST SECURITY PASS (the owner's own word in the seven; the brief has none of it). On the practice site,
+by request, as a person after what is not theirs:
+- ONE MEMBER AGAINST ANOTHER'S THINGS, 31 tries (delete or edit their post and its seven switches, delete or
+  hide a comment, the drawing through the site and through Skribl's API, remove or rename a passkey, sign a
+  device out, make or revoke an invite, a way back in for the owner, take a post down, read Running Blooby,
+  the reports and the invites, their bookmarks and drafts): every one refused, and the database read
+  afterwards the same row for row. (Five of them were refused for the body's shape before whose it was; the
+  code's own check was read for each.)
+- NOBODY SIGNED IN, 13: refused or sent to sign in. THE OWNER'S OWN BROWSER WITH NO TOKEN, and WITH THE RIGHT
+  TOKEN AND ANOTHER SITE'S ORIGIN: refused, Skribl's API with them.
+- A BLOCK: 28 addresses of the blocker's read by the one blocked (pages, the pieces pages are made of, Home,
+  the Gallery, search, the names under an @, BloobToob, Activity, the API's list): nothing of theirs; and 8
+  things tried (draw back, quote, like, repost, bookmark, follow, comment, report): each "gone".
+- A LETTER: kept as its own kind (`letter`); its payload and its link page open to the two and to nobody
+  else (a third person and a stranger: 404, its pictures the blank stand-ins); named nowhere public; a third
+  person can neither open, take back nor delete it.
+- THE LIMITS: thirty sign-ins begun from one address, then 429; an address typed in front of the real one is
+  not believed. A way back in asked for a name that is nobody's is answered as one that is.
+- READ: social/security.py and social/passkeys.py whole (the cookie, the token bound to the browser's own
+  session, the ceremonies through py_webauthn, each challenge used once), social/lock.py, the nudge's
+  allowed addresses (push services only, no redirect followed), where sign-in may send a person (`_safe_next`),
+  every `|safe` and `Markup`. No old-address or tidy-up redirect leaves the site (thirteen tried).
+- THE LIVE SITE'S OWN ANSWERS, from outside: scripts from itself alone, no frame but its own, its cookie
+  Secure, HttpOnly, SameSite=Lax. It sends no Strict-Transport-Security; every .app name is HTTPS-only in
+  browsers by the registry's own list, so blooby.app loses nothing, and a forwarding name that is not .app
+  (bloobtoob.com) would not have that.
+- WHAT CAME OF IT, for the owner (on the page): S1, ADDING A PASSKEY ASKS FOR NO FRESH PROOF (nor removing
+  one, nor deleting the account): a sign-in lasts thirty days, and a phone left unlocked lets somebody add a
+  passkey of their own and keep the account. Pick: the passkey asked for once more before those three. S2,
+  small: a Permissions-Policy that says Blooby uses no camera, microphone or location. S3, a question: whether
+  blooby.app's name points at Render or at Cloudflare first, which decides whose address the limits count
+  (SKRIBL_TRUSTED_PROXIES is 1).
+- NOT DONE: the site's 19,000 lines read line by line; every corner of what is uploaded; the libraries
+  against known holes (no tool for it here); www.blooby.app (this box's network refuses the name).
+
+A FLIP VIDEO'S FRAME, THE SAME EACH TIME ROUND (a fix). Main's run after #1518 (51592590970, documents only):
+29 jobs green and one red, sqlite 6/16, verify_flipwater 42/43: "the second loop differs from the first at 2
+of 35 frames, first at frame 27: 30938 then 29640", the MP4 and the WebM alike. The same row was red once on
+Dec 23 (after #1487) and green when run again; that day it could not say which of its conditions it was.
+- WHAT IT WAS, FOUND WITH THE FILM'S OWN ARITHMETIC BEFORE ANYTHING WAS RUN: in a film of six beats a second at
+  thirty frames, a frame's moment in a page that draws itself is a whole tenth of a second every third frame,
+  and worked out as it came it stood a hair either side of that in the two loops (frame 27: 600.0000000000001,
+  then 599.9999999999999). A point shows when its time is no later than the moment
+  (lib/holdtiming.js `dueCount`), and a point recorded at exactly that millisecond was in the first loop's
+  frame and not the second's: one point's paint fewer, as main read. A hand lands a point there now and then.
+- THE MEND (skribl/static/flip_video.js, `at()`): the moment to the thousandth of a millisecond, so it is the
+  same number each time round.
+- THE ROW (verify_flipwater, files): the very film main had (a page of 800 ms, five beats, 35 frames a loop)
+  with a point at 600 ms and one at 700. SHOWN RED with the moment as it came: 9/10, "differs at [27, 30, 33]:
+  [(28707, 27463), (32647, 30978), (41593, 36275)]", main's own frame and the same way round; the mended
+  tree 10/10. (A first try at the row, every point a fiftieth of a second apart, stayed green with the fix
+  taken out: its page was 1,160 ms and seven beats, another film. The break said so, and the row was made
+  main's film.)
+- THE PAD: weighed, not changed. Its film is one timeline end to end (editor_video.js `to(ms)`); a drawing that
+  draws itself again does so inside that timeline, and nothing of the Pad's is asked to be the same frame twice.
+- RUN, each suite that makes a video, three at a time, in CI's faces: verify_flipwater 44/44, verify_videopage
+  42/42, verify_videoexport 26/26, verify_credit 18/18, verify_exopts 26/26, verify_mp4 24/24, verify_muxer
+  25/25, verify_recolorplay 23/23, verify_follow 83/83, verify_wholesong 78/78, verify_review 292/292; and
+  verify_contrast and verify_ux, as the pull request says. The Firefox smoke's own video step runs after the
+  merge. The full battery was not run.
+
+MAIN, as this is written: the run after #1520 (51603214466) is running, NOT READ; the red job of the run
+after #1518 was asked for again and waits behind it; the hop's second try (51588299989) was cancelled where it
+waited, and issue #1519 stays open until a green run.
+
+LEARNED:
+- A LOOK AT BLOOBY IS A LOOK IN ITS OWN DRESS. An editor's own page at an address the site does not call home
+  is Skribl's, and what it lacks there is not a fault of Blooby's.
+- A RED THAT IS THE SAME IN TWO FILES IS NOT A LATE FRAME. The MP4 and the WebM were made one after the other
+  and differed from their first loops at the same frame by the same number: something of the drawing's own,
+  not of the moment. Its arithmetic could be worked by hand.
+- A BREAK THAT STAYS GREEN IS A ROW THAT DOES NOT YET ASK. The first row for the film was not the film.
+- A SCRIPT IS NEVER NAMED AS A LIBRARY OF PYTHON'S OWN: `enum.py` in a folder broke every script beside it.
+- A PROBE'S OWN BROWSER KEEPS ITS OWN COOKIE: asked without one, every public door answered "stale", and that
+  was the probe's.

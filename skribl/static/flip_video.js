@@ -40,7 +40,11 @@
       function at(ms) {
         const beat = Math.max(0, Math.min(Math.round(end / slot) - 1, Math.floor(ms / slot + 1e-6))), j = beat % units.length, f = pages[units[j].i];
         if (!frameDraw(f)) return [units[j].i, null];
-        const gone = ms - (beat - j + began[j]) * slot + 1000 / 30;   // to the end of a frame, so its last shows it whole
+        // To the end of a frame, so its last shows it whole. AND TO THE THOUSANDTH OF A MILLISECOND, so a moment is the same
+        // moment each time round: worked out as it came, the same frame of two loops stood a hair either side of a whole
+        // millisecond (600.0000000000001 and 599.9999999999999), and a point recorded at exactly that millisecond was in
+        // one loop's frame and not the other's (main, Dec 23 and 24: "the second loop differs ... first at frame 27").
+        const gone = Math.round((ms - (beat - j + began[j]) * slot + 1000 / 30) * 1000) / 1000;
         return [units[j].i, Math.min(1, gone / window.SkriblHold.pageMs(f, fps))];
       }
 
