@@ -385,7 +385,12 @@ with sync_playwright() as p:
               f"{len(tiles)} tiles; looking for {ids}")
         done(pg)
         pg = page("/library")
-        pg.wait_for_timeout(900)
+        # Read when it holds both or after eight seconds (firefox_smoke.py says why: main after #1507, Dec 24).
+        both = "(names) => { const l = document.getElementById('postedList'); return !!l && names.every(n => l.innerText.includes(n)); }"
+        try:
+            pg.wait_for_function(both, arg=[f"{ENGINE} smoke, Pad", f"{ENGINE} smoke, Flip"], timeout=8000)
+        except Exception:  # noqa: BLE001 -- not there in time: the row below says what was
+            pass
         listed = pg.inner_text("#postedList")
         check("the Library boots and lists both, in the browser that posted them",
               f"{ENGINE} smoke, Pad" in listed and f"{ENGINE} smoke, Flip" in listed, listed[:160])

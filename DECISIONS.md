@@ -75233,4 +75233,10 @@ away. The long list is whole below it, for when one of the twelve goes wrong.
 CHECKS HERE: the walk on Chromium 34/34; verify_docs and the gate's own list green. Nothing of the app changes
 in this one.
 
-MAIN after #1507, 51535281645: not back as this is written.
+MAIN after #1504 (the tongue), 51513564085, its lost job run again: green, 30 jobs of 30, read at 12:46 AM.
+MAIN after #1507, 51535281645, as far as it had got at 12:50 AM: ONE JOB RED, AND NOT OF #1507. The Firefox
+smoke's Library row, 11/12: it reads Skribl's own old Library 0.9 s after the page comes and found one row,
+"Untitled Skribl", where both posts' names should be. #1507 touches nothing of that page, and the same code
+passed Firefox an hour before (51528182261). The list is filled as its answers come, so a moment of the check's
+choosing was the fault: BOTH SMOKES NOW READ IT WHEN IT HOLDS BOTH POSTS, OR AFTER EIGHT SECONDS (here, on
+Chromium: firefox_smoke 12/12, webkit_smoke 34/34). The job is to be run again when the run ends.

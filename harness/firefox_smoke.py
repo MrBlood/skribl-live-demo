@@ -399,7 +399,14 @@ with sync_playwright() as p:
               f"{len(tiles)} tiles; looking for {ids}")
         pg.close()
         pg = page("/library")
-        pg.wait_for_timeout(900)
+        # THE LIST IS FILLED AS ITS ANSWERS COME, so it is read when it holds both or after eight seconds, never at
+        # a moment of the check's choosing (main after #1507, Dec 24: read 0.9 s in on a busy runner it held
+        # one row, "Untitled Skribl", and the row was red with nothing wrong).
+        both = "(names) => { const l = document.getElementById('postedList'); return !!l && names.every(n => l.innerText.includes(n)); }"
+        try:
+            pg.wait_for_function(both, arg=["Firefox smoke, Pad", "Firefox smoke, Flip"], timeout=8000)
+        except Exception:  # noqa: BLE001 -- not there in time: the row below says what was
+            pass
         listed = pg.inner_text("#postedList")
         check("the Library boots and lists both, in the browser that posted them",
               "Firefox smoke, Pad" in listed and "Firefox smoke, Flip" in listed, listed[:160])
