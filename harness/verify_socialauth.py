@@ -2992,17 +2992,29 @@ with app.app_context():
         d_rem = door(vera, f"/you/passkeys/{two[-1]}/remove")
         d_del = door(vera, "/you/delete", form={"confirm": "vera"})
         d_link = door(boss, "/invites/recover", form={"handle": "vera"})
+        # ...and the link somebody asked for from Sign in (B02), which is made at another address.
+        db("delete from social_way_back_asks", write=True)
+        asker22 = Client()
+        asker22.get("/signin")
+        asker22.post("/signin/ask", {"handle": "vera", "note": "New phone."})
+        ask22 = db("select public_id from social_way_back_asks")
+        d_ask = door(boss, f"/invites/asks/{ask22[0][0]}/link") if ask22 else (None, "", "no ask was kept")
         after = {"keys": keys_of("vera") == two, "people": db("select count(*) from social_people")[0][0] == people0,
-                 "links": db("select count(*) from social_invites where kind = 'recover'")[0][0] == links0}
+                 "links": db("select count(*) from social_invites where kind = 'recover'")[0][0] == links0,
+                 "the ask": db("select count(*) from social_way_back_asks")[0][0] == 1}
+        db("delete from social_way_back_asks", write=True)
         check("ten minutes after signing in, each door asks for the passkey first and nothing changes: Add a passkey"
               " (403, \"prove\"), a passkey's Remove (back to Settings, its note), Delete my account with the right handle"
-              " typed (403, the page saying why), and an admin's sign-in link for somebody (403, the page saying why)",
+              " typed (403, the page saying why), and an admin's sign-in link for somebody, from Help someone back in"
+              " and for an ask from Sign in alike (403, the page saying why; the ask still waiting)",
               d_add[0] == 403 and d_add[2] == {"error": "prove"}
               and d_rem[0] == 303 and d_rem[1].endswith("/you?note=prove")
               and d_del[0] == 403 and SAYS in str(d_del[2]) and "Delete your account?" in str(d_del[2])
-              and d_link[0] == 403 and SAYS in str(d_link[2]) and all(after.values()),
+              and d_link[0] == 403 and SAYS in str(d_link[2]) and d_ask[0] == 403 and SAYS in str(d_ask[2])
+              and all(after.values()),
               json.dumps({"add": [d_add[0], d_add[2]], "remove": d_rem[:2], "delete": [d_del[0], SAYS in str(d_del[2])],
-                          "an admin's link": [d_link[0], SAYS in str(d_link[2])], "nothing changed": after}))
+                          "an admin's link": [d_link[0], SAYS in str(d_link[2])], "for an ask": [d_ask[0], SAYS in str(d_ask[2])],
+                          "nothing changed": after}))
         vera.pg.goto(BASE + "/you?note=prove")
         check("...and Settings says so in one kind line: \"" + SAYS + "\"",
               SAYS in text_of(vera.pg, "p.note"), text_of(vera.pg, "p.note"))
@@ -3076,6 +3088,38 @@ with app.app_context():
               and vera.pg.url.replace(BASE, "") == "/you?note=added" and len(keys_of("vera")) == 2 and len(on_key) == 1,
               f"her own device: {same_device.get('say')!r}, notes {shown_first}; with a key: {vera.pg.url.replace(BASE, '')},"
               f" her passkeys {len(keys_of('vera'))}, on the key {len(on_key)}, said {added.get('say')!r}")
+
+        # THE NEW PASSKEY'S ANSWER IS ASKED TOO (where the passkey is added): made on a security key while her
+        # sign-in was fresh, sent ten minutes on.
+        wren, _ = new_member(b, "wren", "Wren Abel")
+        wkey = wren.cdp.send("WebAuthn.addVirtualAuthenticator", {"options": {
+            "protocol": "ctap2", "transport": "usb", "hasResidentKey": True, "hasUserVerification": True,
+            "isUserVerified": True, "automaticPresenceSimulation": True}})["authenticatorId"]
+        wren.cdp.send("WebAuthn.setAutomaticPresenceSimulation", {"authenticatorId": wren.aid, "enabled": False})
+        wren.pg.goto(BASE + "/you")
+        made22b = wren.pg.evaluate(r"""async () => { const tok = document.querySelector('meta[name="social-csrf"]').content;
+          const buf = (s) => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+            const bin = atob(s), out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out.buffer; };
+          const b64 = (b) => { const u = new Uint8Array(b); let s = ''; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]);
+            return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+          const r = await fetch('/you/passkeys/options', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': tok }, body: '{}' });
+          const j = await r.json(); if (!j.options) return { stopped: 'options ' + r.status + ' ' + JSON.stringify(j) };
+          const o = j.options, pk = Object.assign({}, o, { challenge: buf(o.challenge), user: { id: buf(o.user.id), name: o.user.name, displayName: o.user.displayName },
+            excludeCredentials: (o.excludeCredentials || []).map(c => Object.assign({}, c, { id: buf(c.id) })) });
+          let c; try { c = await navigator.credentials.create({ publicKey: pk }); } catch (e) { return { stopped: 'create ' + e.name }; }
+          const a = c.response;
+          window.__made22 = { id: c.id, rawId: b64(c.rawId), type: c.type, clientExtensionResults: {}, response: { clientDataJSON: b64(a.clientDataJSON),
+            attestationObject: b64(a.attestationObject), transports: a.getTransports ? a.getTransports() : [] } };
+          return { made: true }; }""")
+        aged(wren)
+        late = wren.pg.evaluate("""async () => { const tok = document.querySelector('meta[name="social-csrf"]').content;
+          const r = await fetch('/you/passkeys/verify', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': tok },
+            body: JSON.stringify({ credential: window.__made22 }) }); let j = {}; try { j = await r.json(); } catch (e) {} return [r.status, j]; }""") if made22b.get("made") else [None, made22b]
+        check("...and the new passkey's own answer is asked the same as it comes in: made while her sign-in was fresh and"
+              " sent ten minutes on, it is refused (403, \"prove\") and no passkey is added",
+              made22b.get("made") is True and late == [403, {"error": "prove"}] and len(keys_of("wren")) == 1,
+              f"made {made22b}; sent late: {late}; her passkeys {len(keys_of('wren'))}")
+        wren.close()
 
         # NOT HERS TO SHOW: the phone in somebody else's hands (the browser's own check of who is holding it fails).
         db("update social_challenges set expires_at = ? where purpose = 'proved'", ("2000-01-01 00:00:00",), write=True)
