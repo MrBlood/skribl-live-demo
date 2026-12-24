@@ -75648,3 +75648,85 @@ read and 56 frames where there are 58. Main's watch opened issue #1513 at 2:35 A
   own battery (0.397 of the way for 0.35) and green alone. And verify_socialapp's splash rows read steps the old
   way with a third to spare, not a hair.
 
+## After v331 -- Handoff, Dec 24 early morning: since the night's handoff (the catch mocked, the Pad and Flip in the stopwatch, a check that cried wolf)
+
+Written at about 4:40 AM on Dec 24 (Mountain Time), the owner asleep since before midnight and nothing asked to
+wrap up: the same session going on, and a second checkpoint so the morning starts from one place. Read "Handoff,
+Dec 23 night" first; this says only what has moved since. Not sealed since v331.
+
+MERGED since that handoff:
+- #1512, 1:57 AM. The record of the mock "When the pull catches" (documents only).
+- #1514, 3:39 AM. THE PAD AND FLIP IN THE PHONE'S STOPWATCH, where they open over a page; and the mend to
+  verify_socialapp's steps row, which had turned main red after #1512. LIVE at 3:44 AM (the site's script is
+  main's, byte for byte; strangers meet only the splash).
+
+MAIN, every job read unless it says not:
+- After #1510 (51542751368): GREEN, 30 of 30, read 2:10 AM. The first full run of #1508's and #1509's trees.
+- After #1512 (51550477919): ONE JOB RED, AND IT WAS A CHECK'S: postgresql 8/10, verify_socialapp 135/136, the
+  steps' rise read as a jump on a runner that held the page up for a twentieth of a second (#1514's entry has
+  it whole, reproduced to the pixel). The job run again: GREEN (attempt 2, read 3:47 AM), 30 of 30.
+- After #1514 (51567587501): 29 JOBS GREEN AND ONE RED, AND IT WAS THE WALK'S OWN RACE (mended in this
+  entry's pull request, below): the iPhone engine's lane, webkit_smoke 32/33, "Blooby, the moon: every step ran:
+  TimeoutError: Frame.click: Timeout 30000ms exceeded". Run again at 4:29 AM: GREEN (attempt 2, read 4:34 AM),
+  30 of 30. No issue was opened for it.
+- Issue #1511 (the Firefox row) closed by itself. Issue #1513 (this one): closed by itself at 3:47 AM, on the green re-run.
+
+THE WALK'S OWN RACE, AND ITS MEND (harness/webkit_smoke.py, `add_to_post`; this entry's pull request). After Done
+the walk looked ONCE, 0.9 s on, for the drawing handed back. A draw-back hands it straight back; on the iPhone
+engine's runner that once took longer, the walk took it for "not a draw-back", and waited half a minute for the
+editor's own Post button, which a draw-back does not show. It now waits, twenty seconds at the most, for
+WHICHEVER COMES: the drawing handed back, or a Post button it can see.
+- SHOWN, in a copy of the tree with the hand-back held 2.5 s (lib/composehost.js's `done`), the two walks side by
+  side on Chromium: the walk as it was, 32/33, with main's own words ("Blooby, the moon: every step ran:
+  TimeoutError: Frame.click: Timeout 30000ms exceeded"); the mended walk, 34/34. On the unbroken tree: 34/34.
+- NOT RUN ON THE IPHONE ENGINE BEFORE THE MERGE: main's own run after it is that. (The same job, run again on
+  main with the old walk, was green: the race is rare, which is what makes it a race.)
+- IT IS THE LIBRARY'S LIST AGAIN (#1508): a check that waits on another program waits FOR THE THING, never for
+  a pause of its own choosing. Two reds on main in one night were this, both in lanes that run only after a
+  merge. WORKING-AGREEMENTS says so now.
+
+WHERE THE THREE DAYS STAND now: day one, 2 has the stopwatch counting the Pad and Flip where they open over a
+page (the pencil's Draw and Flip, a comment's pen, a draw-back). STILL TO DO of day one: the editors on their own
+page (the Studio's Draw: it needs a seam, and #1514's entry has how it would go); the drawer's markup out of
+the page (a cold reader: ask). Day two: 5 done; 3, 4 and 6 not begun. Day three: not begun.
+
+WAITING FOR THE OWNER: the ten of the night's handoff, of which two have moved:
+1. THE RING'S SIGN AS THE PULL CATCHES is mocked, with a box to pull by hand:
+   https://claude.ai/artifact/WqqhHBZDAjCjTCWPb9q12r. ASKED: "Now, A, B or C?" Cal's pick: A (the Pad pen's own
+   tiny hop). Not answered.
+2. THE ANDROID TICK, asked on the same page and in the conversation. Cal's pick: yes. Not answered.
+And one more, small: THE PAD'S AND FLIP'S OWN TWO NUMBERS from the owner's phone (the device checklist, "The
+phone's own stopwatch"), beside the three of "Where that time goes".
+SHOWN, NOT ASKED: the picture of Running Blooby's row with the Pad and Flip in it (sent 3:45 AM), and that its
+four kinds now always hold the slowest. The owner's to change.
+
+THE NEXT SESSION'S FIRST JOBS, in this order:
+1. MAIN'S NEWEST RUN, every job, if this entry says one was not read.
+2. WHAT THE OWNER HAS ANSWERED; the rest asked one at a time, pictures first, in plain words under them.
+3. IF "A", "B" OR "C": build it in lib/pullrefresh.js (one file for the site and both editors), verify_pull's
+   rows shown red first, the device checklist's line, its picture when it is in.
+4. THE EDITORS ON THEIR OWN PAGE in the stopwatch, by the seam #1514's entry describes.
+5. THE BRIEF, day two: 3, then 4, then 6 and its one board.
+6. SUITES NEAR CI'S TEN MINUTES (verify_socialcomments 789 s of 900, verify_socialprofile 489 of 600, verify_ux
+   543 of 600 on Dec 23): split before any gains a row. And TWO CHECKS THAT CAN CRY WOLF, named in #1514's
+   entry: verify_socialfollow's switch row (red beside two others, green alone) and verify_identity's pen-hop
+   row (red once on a busy runner on Dec 23).
+
+STALENESS, CHECKED: the tree clean, one worktree, no stash, no pull request open but this one, the session's
+branch reset to main after it. No server of the session's left running (the practice site is stopped; its
+folder is in the scratchpad and it starts again in a minute: harness/tools/practice_site.py FOLDER). The
+night's temporary databases are cleared. The hourly check-in is on. docs/NEXT-SESSION.md points here.
+`verify_docs` green.
+
+LEARNED since the night's handoff (each is whole in its entry above):
+- A NUMBER FROM A SERVER THAT HAS JUST STARTED IS THE SERVER'S. The first open of an editor on a new process is
+  five or six seconds of the server's own file work (live, gunicorn does it before the first visitor). Open it
+  once before timing it, or the picture shows the wrong wait.
+- A ROW THAT PASSES BY HALF A PIXEL WILL FAIL ON A BUSY DAY. The steps' rise had been green at 87.3 of 87.8.
+  When a timing row goes red, read how near it runs when it is green.
+- A PAGE'S OWN FRAME MAY BE READ BY THE PAGE: an editor in a frame at the site's own address has its own record
+  of its open, and the page over it may read that. No seam was needed for it.
+- harness/tools/breaks.py GIVES ITS TENTH BREAK PORT 5210: nothing else may be listening there (a mock's page
+  server was).
+- A MOCK'S STAND-IN IS HELD AGAINST THE SITE LIKE ANYTHING ELSE: the same finger, photographed, pixel for pixel;
+  and its pictures carry no ground of their own.

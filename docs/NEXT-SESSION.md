@@ -1,7 +1,8 @@
 # Next session: where the handoff is
 
 The handoff is the newest "Handoff" entry at the bottom of `DECISIONS.md`
-(as of Dec 24, 1 AM: "Handoff, Dec 23 night"), and how to work is
+(as of Dec 24, 4:40 AM: "Handoff, Dec 24 early morning", which adds to
+"Handoff, Dec 23 night", a few entries above it), and how to work is
 `WORKING-AGREEMENTS.md`. Read `docs/MISSION.md` first, then that entry, then
 `START-HERE.md`, as WORKING-AGREEMENTS' read order says.
 
@@ -12,16 +13,17 @@ it points to the entry instead.
 
 ## How to begin
 
-The first message of the session after Dec 23's night, whole. The three days
-(`docs/THREE-DAYS.md`) are still the work: day one is done but for two pieces,
-and day two has one piece done. For a later one, keep its shape and take its
+The first message of the session after Dec 24's early morning, whole. The
+three days (`docs/THREE-DAYS.md`) are still the work: day one is done but for
+two pieces, and day two has one piece done. For a later one, keep its shape and take its
 list from the newest handoff:
 
     Hi Cal, new session, at max effort.
 
     READ FIRST, in this order: docs/MISSION.md, docs/VISION.md,
-    WORKING-AGREEMENTS.md, then in DECISIONS.md the newest Handoff ("Handoff,
-    Dec 23 night") and every entry after it, then docs/THREE-DAYS.md and
+    WORKING-AGREEMENTS.md, then in DECISIONS.md "Handoff, Dec 23 night" and
+    every entry after it, down to the newest Handoff ("Handoff, Dec 24 early
+    morning"), then docs/THREE-DAYS.md and
     docs/research/blooby-three-day-brief/CAL-READ.md, then FUTURE.md 6ay,
     6af, 6az, 6bc, 6bf, 6bg and 6bh, then START-HERE.md.
 
@@ -35,17 +37,17 @@ list from the newest handoff:
     3. Tell me in a few plain sentences what we're doing here and where we
        are.
 
-    THEN: the handoff has ten things waiting for me, each with your default.
+    THEN: the two handoffs have ten things waiting for me, each with your default.
     Take what I have answered, and ask me the rest one at a time, your
     default first and why, with the pictures first, in plain words under
     them. The first three are the ring's sign as the pull catches (its mock
     is made: "When the pull catches", in the entry after the handoff), the
     buzz on Android, and words down the middle on a computer.
 
-    THEN CARRY ON WITH docs/THREE-DAYS.md from where the handoff says it
-    stands: the Pad and Flip in the phone's stopwatch, then day two (a
-    private piece all the way home, the first five people, the white glove
-    and its one board). Make everything Blooby already does feel finished,
+    THEN CARRY ON WITH docs/THREE-DAYS.md from where the newest handoff says
+    it stands: the Pad opened from the Studio in the phone's stopwatch (it
+    needs a seam; the plan is written), then day two (a private piece all
+    the way home, the first five people, the white glove and its one board). Make everything Blooby already does feel finished,
     nothing new, around one small story (a poem, a hill, a moon).
 
     bloobtoob.com is mine, at Cloudflare. Don't point it anywhere until I say.
