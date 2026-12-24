@@ -139,6 +139,11 @@
 <meta name="twitter:description" content="{{ brand.home_description }}">
 {% endif %}
 {% if token %}<meta name="social-csrf" content="{{ token }}">{% endif %}
+{# THE PHONE'S OWN STOPWATCH (the owner's yes in the three days' brief, Dec 22;
+   social.js, running.py PHONE): where a page that a tap opened says how long
+   the tap took to show it, and what KIND of page this is, never which one.
+   Only on a page that can send the site a change (it carries the token). #}
+{% if token and here %}<meta name="social-pace" content="{{ url_for('social.pace_note') }}" data-page="{{ here }}">{% endif %}
 {# NUDGES (push notifications; the owner's "All yes", Nov 18), for somebody
    signed in: the key a device subscribes with, the service worker, and this
    sign-in's mark (push.py, push.js). #}

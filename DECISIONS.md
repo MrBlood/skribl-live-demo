@@ -75018,3 +75018,96 @@ CHECKS
 - AS BUILT, MEASURED on the practice site, main beside this: under the headline the mark was 125 by 36 at 138.5
   and is 266 by 36 at 68, under words 250 wide at 76; the line under the headline at 472.9 before and after, on
   a phone, and at 451.7 on a desk; the page 402 wide, as it was. Under a tab, 50 by 14 in the same place.
+
+## After v331 -- The phone's own stopwatch, on Running Blooby: tap to painted, by page, totals only (the three days' brief, day one, 2; Dec 23)
+
+THE OWNER'S BRIEF (docs/THREE-DAYS.md): "The server is quick already (Running Blooby: pages answer in under a
+tenth of a second). So put the phone's own stopwatch beside it there (tap to painted, by page, totals only; that
+one is a yes already, show me its picture when it is in) and chase what the phone shows." Behind it, the owner
+on the phone, Dec 20: "It takes around 1 second no matter what button"; and Cal's wrong answer of Dec 22, which
+blamed the server's work when the record had measured it at under a tenth. The wait is on the way to the phone
+and on it, and only the phone can count that.
+
+AS BUILT
+- WHAT IS COUNTED (social/static/social.js, THE PHONE'S OWN STOPWATCH): a tap on a link of the site's, on a screen
+  a finger works, that opens another of the site's pages. The page it leaves keeps when the tap was (the tab's own
+  storage, gone with the tab), on the clock the next page is asked on. The page it opens waits until the browser
+  says when it first painted and the phone is idle, then sends three numbers, once: `lead`, from the tap until
+  the page was asked for (the page it left gliding away); `first`, from the asking until the first byte (the
+  trip, and the server's share); `shown`, from the asking until it was painted. And the KIND of page it is
+  (base.html's own word for itself, on a `<meta name="social-pace">`: Home, a post), never which one.
+- WHAT IS NOT: a page reloaded, come back to, or opened by its address; a tap that opened some other page, or
+  nothing; the app's own launch (its splash is not a page shown); a page not in sight the whole while; a desk; a
+  browser that never says when it painted. A count that cannot be sent is dropped. Nothing shows, and nothing
+  waits on it.
+- WHERE IT GOES (social/running.py, `POST /pace`, PHONE): taken as the site takes any change (its Origin ours,
+  this browser's token), 512 bytes at the most, three numbers in their bounds or it is not kept, the kind one of
+  the site's own or "other". KEPT AS THE SERVER'S OWN PACE IS: in the process's memory, an hour, five thousand at
+  the most, with nothing of who tapped or from where. NO TABLE, NO MIGRATION. A flood fills nothing: six hundred a
+  minute, whoever sends them (counted in memory: the site's other limits are rows in a table, and a count a page
+  view is not worth one).
+- WHAT RUNNING BLOOBY SAYS (running.html, Health, under "Pages answer in"), in Settings' own rows, no new style:
+  "On a phone, a tap shows its page in about 0.4 s", then the kinds tapped most (four at the most) each with its
+  own middle, the slowest, and how many taps in the last hour; and a row under it, "Where that time goes": before
+  the page is asked for, until it starts to arrive, for the phone to draw it. Before any tap: "No taps timed in
+  the last hour", and that nothing of who tapped is kept.
+- PRIVACY SAYS SO, under "What we don't do", in one sentence: "To keep Blooby quick, your phone tells us how long
+  a page took to show after you tapped, and what kind of page it was, like Home or a post: never which one, and
+  never that it was you. Each count is kept for an hour." THE WORDS ARE CAL'S, SHOWN TO THE OWNER with the
+  picture; the lawyer's note names the line (docs/LAWYER-NOTE.md).
+- NOT YET: THE PAD AND FLIP. They are the engine's own pages and load none of the site's script; their count
+  comes through a seam, next (a late file, so the first open's budget is not touched).
+
+WHAT THE NUMBERS DO NOT SHOW, said to the owner with the picture: the site cross-fades one page into the next
+(social.css, `@view-transition`, 0.28 s). "Painted" is when the new page's first frame is drawn, which is when
+that fade begins; a person sees the page whole about a quarter of a second after. That quarter is ours, by the
+owner's rule (kind transitions), and is the first thing to try shorter if a tap still feels long: a mock, and
+the owner's yes.
+
+FOUND BUILDING IT
+- THE PAGE ASKED TOO SOON. "When was I painted?" is the browser's to say, and it says so a moment after: a page
+  that was up and idle had not always been told. One run in two here sent nothing. The page waits to be told
+  (ten seconds at the most), and a row plays a browser told late.
+- TWO CLOCKS. The tap was timed by the day's clock and the asking by the page's; they differ by a few
+  thousandths, and a page asked for two thousandths after its tap could come out as asked for before it. The tap
+  is timed on the page's clock now.
+
+WHAT IT DOES FOR WHAT WE CARE ABOUT. Kind: it watches nobody, and says so in Privacy in one plain sentence.
+Simple: one line that answers "is it quick on a phone?", and one that says where the time goes. Powerful: the
+first thing here that measures what a person on a phone actually waits. Playful: nothing; it is a gauge.
+Becoming yourself: only by making the wait between an idea and the page shorter.
+
+CHECKS
+- THE ROWS (harness/verify_socialsafety.py, a part of its own, 0, RUN FIRST, before anything has been tapped: ten
+  rows; the suite 52). The counting by itself: what is a count (three numbers in their bounds, the kind of a
+  page) and what the page is told of an hour's (the middle, the slowest, where the time went, each kind's own
+  middle, a kind it does not know as other pages). Running Blooby before any tap, and with three counts, its two
+  lines word for word. A REAL TAP on a touch phone, Home's bar to the Gallery: counted once, by its kind, three
+  numbers and nothing else, taken (204); the same address typed straight after it, not. Running Blooby counting
+  it with the rest. NEVER: an address typed, a page reloaded (even with a tap just made that went nowhere),
+  another page after such a tap, Back, a desk. A browser told late when it painted: waited for, and counted
+  once. The address's guards (no token, another site's page, a first byte after the paint, no count, too long;
+  nothing to read). A flood: the six hundredth in a minute is the last taken, and no table is written.
+  Privacy's sentence.
+- SHOWN RED (harness/tools/breaks.py, each on a server of its own), the unbroken tree green, then sixteen: a
+  count of anything; an hour-old count read; any kind kept; no token asked; any site's page; any length; no
+  cap; the empty row gone; the second line's words changed; the kind not said; a desk counted; a reload
+  counted; a tap not spent; Privacy silent: each red on its own rows. TWO STAYED GREEN AT FIRST and were given
+  scenes: asking when it painted without waiting (it showed one run in two, so a row plays a browser told
+  late: then red, 6/10) and any page's tap taken for this one's (a tap that went nowhere, then an address
+  typed: then red, 9/10).
+- THE SUITES THE CHANGE TOUCHES (social.js and base.html are on every page), thirty-three, every
+  verify_social*.py among them, three at a time in CI's faces: 2,857 rows of 2,858. verify_socialactivity
+  50/51 beside others and 51/51 alone: a tint's fade read on every frame, none of it read with three suites
+  running, the same kind of row as verify_sociallikes' in the run before this one: load, not a defect. The
+  gate's own list 25/25. The full battery was not run: main's run after the merge is.
+- AS BUILT, on the practice site with a phone playing a slow one (CPU four times slower, 150 ms each way): five
+  taps, "On a phone, a tap shows its page in about 0.4 s", "The Gallery 0.4 s · Home 0.3 s · a post 0.4 s", and
+  under it "Under 0.1 s before the page is asked for, 0.2 s until it starts to arrive, 0.2 s for the phone to
+  draw it."
+
+MAIN after #1503, 51512676964: green, 30 jobs of 30, read at 10:29 PM.
+
+NOT SEEN ON AN IPHONE. An iPhone's Safari says when it first painted since 14.1 by its own notes; whether this
+one does, in the Home Screen app, is the owner's phone's to say (docs/DEVICE-CHECKLIST.md, "The phone's own
+stopwatch": a minute of taps, then Running Blooby; and what to tell Cal if it says no taps were timed).

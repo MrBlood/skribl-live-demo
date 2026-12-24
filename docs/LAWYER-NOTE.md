@@ -36,6 +36,12 @@ Nothing here is legal advice; it was written by the people building the site.
   back in, when they delete their account, or after two weeks. The admin
   sends the link the way they already reach the person, never to anything
   written in an ask. Privacy says so.
+- **How long a page takes on a phone** (Dec 23). A page that a tap opened
+  tells the site how long the tap took to show it (three numbers) and what
+  kind of page it was (Home, a post), never which one, and nothing of who.
+  Kept in the server's memory for an hour, never in the database, and shown
+  only as totals to the people who run the site. Privacy says so, under
+  "What we don't do".
 - **Likes.** Everyone sees how many people liked a post or a drawing; who
   liked it, when, and that moment in the replay are shown only to its maker.
   A like by somebody blocked either way, or taken down, is neither shown nor

@@ -7790,7 +7790,8 @@ Blooby, built").
   that answers a page of HTML leaves when it was answered and how many
   milliseconds the server took, nothing else (no address, no person, no
   page's name), kept an hour, five thousand at most; the page says the middle
-  and the slowest. Each server process keeps its own.
+  and the slowest. Each server process keeps its own. SINCE DEC 23 the
+  phone's own count stands under it (section 152).
 
 Checks: `verify_socialsafety.py` (Settings' panel and the page's first row,
 the 404s, a figure for how quickly pages answer, every word at 4.5:1 and
@@ -8162,3 +8163,44 @@ like a tongue". And of the mock's three
 `verify_social` (its part 4) holds the headline's: as wide as its words, a
 tongue off the paint, its shape the Pad's own ink, and the page made by the
 tool as it stands. `verify_socialprofile` (its part 15) holds the tab's.
+
+## 152. The phone's own stopwatch, on Running Blooby (Dec 23)
+
+The owner's brief for the three days (docs/THREE-DAYS.md, day one, 2): "The
+server is quick already (Running Blooby: pages answer in under a tenth of a
+second). So put the phone's own stopwatch beside it there (tap to painted, by
+page, totals only; that one is a yes already, show me its picture when it is
+in) and chase what the phone shows." Behind it, Dec 20: "It takes around 1
+second no matter what button."
+
+- **What is counted**: a tap on a link of the site's, on a screen a finger
+  works, that opens another of the site's pages. The page it leaves keeps
+  when the tap was (the tab's own storage). The page it opens reads the
+  browser's own record once it has been shown and the phone is idle, and
+  sends three numbers: from the tap until the page was asked for, from the
+  asking until its first byte, from the asking until it was painted. And the
+  KIND of page it is (`base.html`'s own word: Home, a post), never which.
+  Once a page (`social.js`, THE PHONE'S OWN STOPWATCH).
+- **What is not**: a page reloaded, come back to, or opened by its address;
+  the app's own launch; a page not in sight the whole while; a desk; a
+  browser that does not say when it painted. Nothing shows and nothing waits
+  on it.
+- **Where it goes**: `POST /pace` (`social/running.py`), which takes it as
+  the site takes any change (this browser's token, from the site's own
+  page), bounds it, and keeps it in the server's own memory for an hour with
+  nothing of who or where: no table, and six hundred a minute at the most.
+- **What Running Blooby says**, in Health, under the server's own pace: "On
+  a phone, a tap shows its page in about 0.9 s", then the kinds tapped most
+  (four at the most) with each one's middle, the slowest, and how many taps;
+  and a row under it, "Where that time goes": before the page is asked for
+  (the page gliding away), until it starts to arrive (the trip, and the
+  server), and the phone drawing it. Before any tap: "No taps timed in the
+  last hour".
+- **Privacy says so**, under "What we don't do", in one sentence.
+- **Not yet**: the Pad and Flip, which are the engine's own pages; their
+  count comes through a seam, next.
+
+`verify_socialsafety` (its part 0, run first) holds it: the counting, the
+page's rows empty and full, a real tap counted once by its kind, what is not
+counted, the address's guards, and Privacy's sentence.
+
