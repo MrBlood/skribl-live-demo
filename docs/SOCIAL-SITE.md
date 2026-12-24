@@ -8407,11 +8407,15 @@ letter, a comment's Pad and Flip, the face's Pad), in `social.js` `padOver`:
 
 - **The frame has loaded and no editor is in it** (the browser's own error
   page, a page saying there is no signal, a page of the site's saying it is
-  busy): the overlay is put away as a tap beside it would, and the toast
-  says the site's one sentence for a thing that did not reach it ("That
-  didn’t reach us. Check your connection and try again.", `site_words.network`,
-  the pull's too). The person is back where they were, what they typed as
-  it was. The frame is emptied, so the next tap asks for the editor afresh.
+  busy): the overlay is put away as a tap beside it would, and the person is
+  told why in the site's one sentence for a thing that did not reach it
+  ("That didn’t reach us. Check your connection and try again.",
+  `site_words.network`, the pull's too). WHERE IT CAN BE SEEN: Make and the
+  reply box say it in their own line (`onLost`; each is a sheet on a phone,
+  and stands over the toast); a letter's and the face's overlays, opened
+  from a page, say it with the toast. The person is back where they were,
+  what they typed as it was. The frame is emptied, so the next tap asks for
+  the editor afresh.
 - **A drawing opened to be changed is still there:** only the frame is
   emptied. What the host and the editor each keep of a drawing is not
   touched, so it stays on the post or the reply and is on the canvas the

@@ -633,12 +633,16 @@ a signal first (that is when the app takes the page it shows with none).
       (BLOOBY_NO_SIGNAL=0).
 - [ ] The Pad and Flip with airplane mode on still open as before.
 - [ ] Airplane mode on, tap the pencil (Make), type a word, tap Draw → the
-      sheet slides away again and a note says "That didn’t reach us. Check
-      your connection and try again."; your word is still there. Not
+      sheet slides away again and Make says, under your word, "That didn’t
+      reach us. Check your connection and try again."; your word is still
+      there. Not
       "Opening the Pad…" for ever. (If it stays on "Opening the Pad…", wait
       six seconds: a Back button should come under those words. Tell me
       which of the two you saw: an iPhone decides that, and I could not try
       one here.)
+- [ ] Airplane mode on, halfway down Home, tap a heart → a note rises above
+      the bar: "That didn’t reach us. Check your connection and try again."
+      The heart is not filled.
 
 ## Blooby on the Home Screen
 
