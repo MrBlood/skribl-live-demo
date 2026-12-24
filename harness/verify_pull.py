@@ -45,6 +45,12 @@ docs/DEVICE-CHECKLIST.md.
     with the menu open, never inside a post; the top bar starts no scroll of
     the page's own there, and still zooms; Reduce Motion keeps the page still
     and shows the ring under the bar.
+
+THE CATCH (the owner's "A and yes", Dec 24), in 2 and 3: as the pull is far
+    enough the ring gives one tiny hop, the Pad pen's own, once; again only
+    when the pull has been eased back well under it; a phone that lets a page
+    tick, ticks, and one that does not is asked nothing; neither under no
+    signal on the site; no hop under Reduce Motion, and the tick still.
 """
 import io
 import json
@@ -136,6 +142,35 @@ FRAMES = """([sel, what, n]) => new Promise(done => {
 })"""
 
 
+#: THE CATCH. A phone that lets a page tick, played: what it was asked for is kept. And one that has no such thing.
+TICKS = """(() => { window.__ticks = [];
+  try { Object.defineProperty(Navigator.prototype, 'vibrate', { configurable: true, value: function (ms) { window.__ticks.push(ms); return true; } }); } catch (e) {} })()"""
+NO_TICK = "(() => { try { Object.defineProperty(Navigator.prototype, 'vibrate', { configurable: true, value: undefined }); } catch (e) {} })()"
+TICKED = "() => (window.__ticks || []).slice()"
+#: The ring's hops under way (its turning is not one): how long, on what curve.
+HOPS = """() => { const m = document.querySelector('[data-pull]'), ring = m && m.querySelector('.pull-ring');
+  return !ring ? [] : ring.getAnimations().filter(a => a.effect && a.effect.getTiming().iterations !== Infinity)
+    .map(a => { const t = a.effect.getTiming(); return [t.duration, t.easing, a.playState]; }); }"""
+HOP_OVER = """() => { const m = document.querySelector('[data-pull]'), ring = m && m.querySelector('.pull-ring');
+  return !ring || !ring.getAnimations().some(a => a.effect && a.effect.getTiming().iterations !== Infinity); }"""
+#: The hop's own travel, read off the hop itself with its clock in the check's hand (no frame is waited for): how
+#: far up, how far under, where it starts and ends; then it is let finish.
+TRAVEL = """() => { const ring = document.querySelector('[data-pull] .pull-ring');
+  const a = ring.getAnimations().find(a => a.effect && a.effect.getTiming().iterations !== Infinity);
+  if (!a) return null;
+  a.pause();
+  const y = () => { const t = getComputedStyle(ring).translate; return !t || t === 'none' ? 0 : parseFloat(t.split(' ')[1] || '0'); };
+  const ys = [];
+  for (let t = 0; t <= 380; t += 2) { a.currentTime = t; ys.push(y()); }
+  a.currentTime = 0; const first = y(); a.currentTime = 379.99; const last = y();
+  a.finish();
+  return { up: Math.min(...ys), under: Math.max(...ys), first: first, last: +last.toFixed(2), n: ys.length }; }"""
+HOP_WANT = [380, "cubic-bezier(0.3, 0.7, 0.4, 1)", "running"]
+#: The hop as the two files write it: the pull's is the Pad pen's own, move for move.
+HOP_MOVES = "[{ translate: '0 0' }, { translate: '0 -5px', offset: 0.38 }, { translate: '0 1px', offset: 0.72 }, { translate: '0 0' }]"
+HOP_PACE = "{ duration: 380, easing: 'cubic-bezier(.3,.7,.4,1)' }"
+
+
 def want(part):
     return not PARTS or part in PARTS
 
@@ -152,7 +187,7 @@ class Finger:
         self.x, self.y = x, y
         self.send("touchStart", [(x, y)])
 
-    def to(self, x, y, step=9, pause=12):
+    def to(self, x, y, step=9, pause=12, rest=True):
         dist = max(abs(x - self.x), abs(y - self.y))
         n = max(1, int(dist // step))
         x0, y0 = self.x, self.y
@@ -160,19 +195,24 @@ class Finger:
             self.send("touchMove", [(x0 + (x - x0) * i / n, y0 + (y - y0) * i / n)])
             self.pg.wait_for_timeout(pause)
         self.x, self.y = x, y
-        self.landed()
+        self.landed(rest)
 
-    def landed(self):
+    def landed(self, rest=True):
         """A browser hands a finger's moves to the page with its next frame: two frames on, the last has landed.
-        (Read sooner, the page was a move behind: the Pad 31px down for 36, one run in three.)"""
+        (Read sooner, the page was a move behind: the Pad 31px down for 36, one run in three.)
+        AND THE RING IS AT REST (`rest`): as a pull catches the ring hops for a third of a second, and a row that
+        reads where the ring is means where it rests. Waited for by name (the ring has no hop under way), never by a
+        pause; the catch's own rows say rest=False and read the hop."""
         self.pg.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        if rest:
+            self.pg.wait_for_function(HOP_OVER, timeout=5000)
 
     def up(self):
         self.send("touchEnd", [])
 
-    def pull(self, x, y, travel, hold=False):
+    def pull(self, x, y, travel, hold=False, rest=True):
         self.down(x, y)
-        self.to(x, y + travel)
+        self.to(x, y + travel, rest=rest)
         if not hold:
             self.up()
 
@@ -221,8 +261,10 @@ def glides(frames, start):
         f"{len(between)} frames on the way, falling {falling}, the biggest step {biggest:.1f} of {start:.0f}px; {vals[:14]}"
 
 
-def open_app(b, path, *, theme="light", still=False, tab=False, scale=1, splash=False):
+def open_app(b, path, *, theme="light", still=False, tab=False, scale=1, splash=False, init=None):
     ctx = b.new_context(**PHONE, device_scale_factor=scale, color_scheme=theme, reduced_motion="reduce" if still else "no-preference")
+    if init:
+        ctx.add_init_script(init)
     if not tab:
         ctx.add_init_script(STANDALONE if not splash else STANDALONE.split(";")[0] + ";")
     pg = ctx.new_page()
@@ -661,6 +703,95 @@ with sync_playwright() as p:
               f"{got}")
 
     # ------------------------------------------------------------------ 3
+        # THE CATCH (the owner's "A and yes", Dec 24). As the pull is far enough the ring gives one tiny hop, and a
+        # phone that lets a page tick, ticks. Once a catch; again only when eased back well under it and down again.
+        ctx, pg, asked = open_app(b, "/", init=TICKS)
+        errors = []
+        pg.on("pageerror", lambda e: errors.append(str(e)))
+        f = Finger(ctx, pg)
+        f.pull(201, 300, 120, hold=True, rest=False)              # 56px of gap: not yet
+        before = [pg.evaluate(HOPS), pg.evaluate(TICKED)]
+        f.to(201, 300 + 150, rest=False)                          # 71px: it catches
+        hop, ticked = pg.evaluate(HOPS), pg.evaluate(TICKED)
+        travel = pg.evaluate(TRAVEL) or {}
+        check(f"as the pull catches ({READY}px) the ring gives one tiny hop: up 5px, a hair below (1px), home, in 380 ms on the"
+              " pen's own curve; and a phone that lets a page tick is asked for one, 15 ms; nothing of either before the catch",
+              before == [[], []] and hop == [HOP_WANT] and ticked == [15]
+              and near(travel.get("up"), -5, 0.05) and near(travel.get("under"), 1, 0.05) and travel.get("first") == 0
+              and near(travel.get("last"), 0, 0.05),
+              f"before the catch {before}; at it, hops {hop}, ticks {ticked}; the hop's own travel {travel}")
+        f.to(201, 300 + 200, rest=False)                          # further down: it has caught already
+        further = [pg.evaluate(HOPS), pg.evaluate(TICKED)]
+        f.to(201, 300 + 128, rest=False)                          # eased back to 60px: under the catch, not well under it
+        f.to(201, 300 + 150, rest=False)
+        nearly = [pg.evaluate(HOPS), pg.evaluate(TICKED)]
+        f.to(201, 300 + 100, rest=False)                          # 46px: well under it (12px and more)
+        f.to(201, 300 + 150, rest=False)
+        again = [pg.evaluate(HOPS), pg.evaluate(TICKED)]
+        check("...once a catch: pulled further, nothing more; eased back a little under it and down again, nothing more; eased back"
+              " well under it (12px and more) and down again, it catches again: one hop and one tick more",
+              further == [[], [15]] and nearly == [[], [15]] and again == [[HOP_WANT], [15, 15]],
+              f"further {further}; nearly {nearly}; again {again}")
+        f.to(201, 280)
+        f.up()
+        pg.wait_for_timeout(600)
+        check("...and the page said nothing was wrong through it", errors == [], f"{errors}")
+        ctx.close()
+
+        # REDUCE MOTION: nothing hops. The tick is no motion on the screen, and the one sign of the catch left: given.
+        ctx, pg, asked = open_app(b, "/", still=True, init=TICKS)
+        f = Finger(ctx, pg)
+        f.pull(201, 300, 150, hold=True, rest=False)
+        still_now = [pg.evaluate(HOPS), pg.evaluate(TICKED), pg.evaluate(SITE)["cls"]]
+        f.to(201, 280)
+        f.up()
+        pg.wait_for_timeout(500)
+        check("Reduce Motion: as the pull catches the ring does not hop, and the phone's tick is given all the same",
+              still_now[0] == [] and still_now[1] == [15] and "is-still" in still_now[2] and "is-ready" in still_now[2], f"{still_now}")
+        ctx.close()
+
+        # A PHONE WITH NO TICK TO GIVE (an iPhone: there is no such thing to call): asked nothing, and the hop is given.
+        ctx, pg, asked = open_app(b, "/", init=NO_TICK)
+        errors = []
+        pg.on("pageerror", lambda e: errors.append(str(e)))
+        f = Finger(ctx, pg)
+        has = pg.evaluate("() => typeof navigator.vibrate")
+        f.pull(201, 300, 150, hold=True, rest=False)
+        bare = pg.evaluate(HOPS)
+        f.to(201, 280)
+        f.up()
+        pg.wait_for_timeout(500)
+        check("a phone with no tick to give (an iPhone) is asked for none: the hop is given, and nothing goes wrong",
+              has == "undefined" and bare == [HOP_WANT] and errors == [], f"navigator.vibrate is {has}; hops {bare}; errors {errors}")
+        ctx.close()
+
+        # NO SIGNAL, on the site: that pull will not reload, so it has not caught: no hop and no tick.
+        ctx, pg, asked = open_app(b, "/", init=TICKS)
+        f = Finger(ctx, pg)
+        asks = pg.evaluate("() => document.querySelector('[data-pull]').getAttribute('data-pull-ask')")
+        ctx.set_offline(True)
+        pg.wait_for_function("() => navigator.onLine === false", timeout=5000)
+        f.pull(201, 300, 150, hold=True, rest=False)
+        deaf = [pg.evaluate(HOPS), pg.evaluate(TICKED), pg.evaluate(SITE)["cls"]]
+        f.to(201, 280)
+        f.up()
+        ctx.set_offline(False)
+        pg.wait_for_timeout(500)
+        check("with no signal the site's pull has not caught (it will not reload): the ring draws as far as it goes, and neither"
+              " hops nor ticks",
+              bool(asks) and deaf[0] == [] and deaf[1] == [] and "is-ready" in deaf[2], f"asks {asks!r}; {deaf}")
+        ctx.close()
+
+        # THE HOP IS THE PAD PEN'S OWN, MOVE FOR MOVE: "ready" is said one way. Read off the two files.
+        pull_js = (ROOT / "skribl" / "static" / "lib" / "pullrefresh.js").read_text(encoding="utf-8")
+        pen_js = (ROOT / "skribl" / "static" / "lib" / "penswoosh.js").read_text(encoding="utf-8")
+        flat = lambda t: " ".join(t.split())
+        check("the hop is the Pad pen's own when it is ready, move for move: both files write the same four moves, 380 ms, the same curve",
+              flat(pull_js).count(HOP_MOVES) == 1 and flat(pen_js).count(HOP_MOVES) == 1
+              and flat(pull_js).count(HOP_PACE) == 1 and flat(pen_js).count(HOP_PACE) == 1,
+              f"the moves: the pull's {flat(pull_js).count(HOP_MOVES)}, the pen's {flat(pen_js).count(HOP_MOVES)};"
+              f" the pace: {flat(pull_js).count(HOP_PACE)}, {flat(pen_js).count(HOP_PACE)}")
+
     if want("3"):
         print("\n3 — THE PAD AND FLIP, IN THE APP")
         for name, path, canvas, bar_y in (("the Pad", "/skribl-pad", "canvas", 40), ("Flip", "/flip", "pad", 36)):
@@ -866,6 +997,35 @@ with sync_playwright() as p:
             pg.wait_for_timeout(600)
             gone = pg.evaluate(PAD)
             check(f"{name}, Reduce Motion: let go short of it, it goes and nothing reloads", gone["hidden"] and gone["seen"] == 1, f"hidden {gone['hidden']}")
+            ctx.close()
+
+        # THE CATCH, ON THE EDITORS (one script, so the same): from the top bar, the hop and the tick as it catches;
+        # and no address is asked there, so no signal changes nothing of it.
+        for name, path, bar_y in (("the Pad", "/skribl-pad", 40), ("Flip", "/flip", 36)):
+            ctx, pg, asked = open_app(b, path, init=TICKS)
+            f = Finger(ctx, pg)
+            bx = pg.evaluate(PAD)["bar"][0] + 54
+            f.pull(bx, bar_y, 120, hold=True, rest=False)
+            before = [pg.evaluate(HOPS), pg.evaluate(TICKED)]
+            f.to(bx, bar_y + 150, rest=False)
+            hop, ticked = pg.evaluate(HOPS), pg.evaluate(TICKED)
+            travel = pg.evaluate(TRAVEL) or {}
+            f.to(bx, bar_y + 20)
+            f.up()
+            pg.wait_for_timeout(600)
+            ctx.set_offline(True)
+            pg.wait_for_function("() => navigator.onLine === false", timeout=5000)
+            f.pull(bx, bar_y, 150, hold=True, rest=False)
+            offline = [pg.evaluate(HOPS), pg.evaluate(TICKED)]
+            f.to(bx, bar_y + 20)
+            f.up()
+            ctx.set_offline(False)
+            pg.wait_for_timeout(500)
+            check(f"{name}: the same catch from its top bar: nothing before it; at it the ring's one hop (5px up, 1px under, home,"
+                  " 380 ms) and the phone's tick; and with no signal the same again, since an editor comes back from the phone's own copy",
+                  before == [[], []] and hop == [HOP_WANT] and ticked == [15] and near(travel.get("up"), -5, 0.05)
+                  and near(travel.get("under"), 1, 0.05) and offline == [[HOP_WANT], [15, 15]],
+                  f"before {before}; at the catch {hop}, {ticked}, travel {travel}; with no signal {offline}")
             ctx.close()
 
         # NEVER INSIDE A POST: there the editor is a sheet over a page, and its page carries no mark.

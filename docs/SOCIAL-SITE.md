@@ -8106,6 +8106,15 @@ words.
   let go and it turns, the gap rests at 64, and the page reloads. Let go sooner,
   or push back up, and the gap glides shut and nothing happened. The gap
   stops at 96.
+- **As it catches** (Dec 24; the owner's "A and yes" to the mock "When the
+  pull catches"): at 64px the ring gives one tiny hop, up 5px, a hair below
+  and home in 380 ms, which is the Pad pen's own hop when it is ready; and a
+  phone that lets a page tick (Android's Chrome and Samsung's browser, once
+  the page has had one tap; no iPhone) gives one short tick, 15 ms. Once a
+  catch: again only when the pull is eased back 12px or more under it and
+  brought down again. No hop under Reduce Motion, and the tick still.
+  Neither with no signal: that pull will not reload, so it has not caught.
+  The hop is the script's, as the turning is; the stylesheet has no part.
 - **Where one begins**: on the top bar or anywhere on the page, the bare
   ground under a short page's last thing too (Search, an empty Studio,
   Letters end well above the bar; since Dec 24). Never on the bar along the
@@ -8125,7 +8134,8 @@ words.
 - **Nothing is lost by it**: what was being typed is kept as it always is
   (section 147).
 - **Reduce Motion**: nothing moves. The ring fades in under the top bar, on
-  a round of the page's ground with the card's line round it, and never turns.
+  a round of the page's ground with the card's line round it, and never
+  turns or hops.
 - **How**: one mark, the first thing in the page's column (`base.html`
   `.pull-gap`), Skribl's `lib/pullrefresh.js` through its seam
   (docs/INTEGRATION.md, "A pull to refresh for your Home Screen app"), asked

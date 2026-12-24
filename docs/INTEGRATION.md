@@ -3107,6 +3107,18 @@ does. A sheet, a drawer or a drawing full screen never starts one, nor
 anything under the finger that says it has a gesture of its own
 (`touch-action`).
 
+**As it catches, the ring says so** (Dec 24). At the moment the pull is far
+enough (`is-ready`) the script gives the ring one tiny hop, up 5px, a hair
+below and home in 380 ms, which is the Pad pen's own hop when it is ready;
+and where the phone lets a page tick (`navigator.vibrate`: Android's Chrome
+and Samsung's browser, once your page has had one tap; no iPhone) it asks for
+one, 15 ms. Once a catch: again only when the pull has been eased back 12px
+or more under it and brought down again. Under Reduce Motion there is no
+hop, and the tick is still given. With `data-pull-ask` on the mark and no
+signal, neither: that pull will not reload, so it has not caught. Your
+stylesheet has nothing to do for it: the hop is the script's own, as the
+ring's turning is.
+
 **A page that cannot come back is not left for.** A Home Screen app has no
 reload button: a reload that fails leaves the phone's own error page, and the
 only way out of that is to close the app. Name an address that says your
