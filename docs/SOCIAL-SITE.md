@@ -8368,9 +8368,10 @@ letter, a comment's Pad and Flip, the face's Pad), in `social.js` `padOver`:
   didn’t reach us. Check your connection and try again.", `site_words.network`,
   the pull's too). The person is back where they were, what they typed as
   it was. The frame is emptied, so the next tap asks for the editor afresh.
-- **What the host holds is not let go of:** a drawing already on the post,
-  opened to be changed, stays on the post and is handed to the editor the
-  next time it comes.
+- **A drawing opened to be changed is still there:** only the frame is
+  emptied. What the host and the editor each keep of a drawing is not
+  touched, so it stays on the post or the reply and is on the canvas the
+  next time the editor comes.
 - **Nothing has come after six seconds** (a signal too weak to load or to
   fail; a browser that says nothing of a frame that failed): Back, under
   "Opening the Pad…", above the frame. It puts the overlay away and says

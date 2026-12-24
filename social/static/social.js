@@ -1135,10 +1135,11 @@
           beside it would, the toast says why in the site's one sentence for
           it (the overlay's data-lost: site_words.network), and the frame is
           emptied, so the next tap asks for the editor afresh (composehost
-          loads again whenever the frame is not at the address it set). WHAT
-          THE HOST HOLDS IS NOT LET GO OF (never pad.clear() here): a drawing
-          already on the post, opened to be changed, is still handed to the
-          editor the next time it comes.
+          loads again whenever the frame is not at the address it set). ONLY
+          THE FRAME: what the host and the editor each keep of a drawing (the
+          module's own copy, the editor's note of what is being drawn) is not
+          touched, so a drawing opened to be changed is on the canvas the
+          next time the editor comes.
        2. NOTHING HAS COME AFTER LATE_MS (a signal too weak to load or to
           fail; a browser that says nothing of a frame that failed): the veil
           offers Back, above the frame, which puts it away the same and says
