@@ -75,7 +75,7 @@ def on():
 
 
 #: The worker. ON and PAGE are written in as it is served.
-WORKER = """/* Blooby's own no-signal page (social/nosignal.py says what and why). */
+WORKER = """/* The site's own no-signal page (social/nosignal.py says what and why). */
 'use strict';
 var ON = %(on)s;
 var PAGE = %(page)s;
