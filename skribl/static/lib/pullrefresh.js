@@ -37,7 +37,8 @@
  *
  * WHAT NEVER STARTS ONE: a second finger; a finger that goes sideways or up
  * first; a page not at its top; a sheet, a menu or a drawer open; a drawing
- * full screen; anything with a gesture of its own under the finger (a
+ * full screen (the site's splash too, which covers the page: a finger on it
+ * is the splash's); anything with a gesture of its own under the finger (a
  * drawing being scrubbed, a row that slides: its touch-action says so; a list
  * not at its own top); a field with the keyboard up; a page zoomed in; a line
  * being drawn; an editor over a page (it is in a frame, and its page has the
@@ -95,7 +96,7 @@
     if (gone || !t || !t.closest || (fromSel && !t.closest(fromSel))) return false;
     if (top() > 0) return false;
     var c = root.classList, b = doc.body.classList;
-    if (c.contains('skribl-sheet') || c.contains('skribl-immersive') || c.contains('skribl-fullscreen') || c.contains('is-splashing')) return false;
+    if (c.contains('skribl-sheet') || c.contains('skribl-immersive') || c.contains('skribl-fullscreen')) return false;
     if (b.contains('facepad-open') || b.contains('stroking')) return false;
     if (doc.fullscreenElement || doc.webkitFullscreenElement) return false;
     if (global.visualViewport && global.visualViewport.scale > 1.01) return false;

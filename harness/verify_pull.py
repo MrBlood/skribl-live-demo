@@ -327,15 +327,24 @@ with sync_playwright() as p:
 
         # WHAT NEVER STARTS ONE.
         def nothing(label, act, undo=None, reason=""):
+            # A row that cannot go on is a red row, never a stop: where a pull that should not have begun reloads the
+            # page, what the row put on it is gone, and the page is made ready again for the rows after it.
             act()
             mid = pg.evaluate(SITE)
             f.up()
             pg.wait_for_timeout(450)
-            if undo:
-                undo()
-            end = pg.evaluate(SITE)
+            try:
+                if undo:
+                    undo()
+                end = pg.evaluate(SITE)
+            except Exception:  # noqa: BLE001
+                end = {"hidden": None, "seen": None}
             check(f"never: {label}", mid["hidden"] and end["hidden"] and end["seen"] == 1 and "pull-on" not in mid["root"].split(),
                   f"mark hidden {mid['hidden']}, reloaded {end['seen'] != 1}{reason}")
+            if end["seen"] != 1:
+                pg.wait_for_load_state("load")
+                pg.wait_for_function(WIRED, timeout=20000)
+                pg.evaluate(WATCH)
 
         pg.evaluate("() => { const s = document.createElement('div'); s.id = 'tall'; s.style.height = '1600px'; document.querySelector('#main > .col').appendChild(s); document.body.scrollTop = 40; }")
         pg.wait_for_timeout(350)
@@ -379,7 +388,7 @@ with sync_playwright() as p:
                 lambda: f.pull(own[0], own[1], 200, hold=True), undo=lambda: pg.evaluate("() => document.getElementById('own').remove()"))
 
         pg.evaluate("() => document.documentElement.classList.add('is-splashing')")
-        nothing("the splash", lambda: f.pull(201, 300, 200, hold=True),
+        nothing("the splash (it covers the page: a finger on it is the splash's)", lambda: f.pull(201, 300, 200, hold=True),
                 undo=lambda: pg.evaluate("() => document.documentElement.classList.remove('is-splashing')"))
 
         bar = rest["nav"]
@@ -426,15 +435,21 @@ with sync_playwright() as p:
         pg.wait_for_timeout(300)
 
         # FAR ENOUGH AND LET GO.
+        pg.evaluate("() => { document.body.scrollTop = 0; }")
+        pg.wait_for_timeout(350)
         pg.evaluate(WATCH)
-        with pg.expect_navigation(wait_until="load", timeout=20000):
-            f.pull(201, 300, 220)
+        went = True
+        try:
+            with pg.expect_navigation(wait_until="load", timeout=20000):
+                f.pull(201, 300, 220)
+        except Exception:  # noqa: BLE001 -- a page that does not go is the row's red
+            went = False
         seen = pg.evaluate(SEEN)
         moments = [m.split("@") for m in seen.split("|") if m]
         busy = [m for m in moments if "is-busy" in m[0]]
         check(f"far enough and let go: the ring turns, the gap comes to rest at {READY}px, and the page reloads",
-              bool(busy) and busy[-1][1] == f"{READY}px" and busy[-1][2] == "turning" and pg.evaluate("() => window.__seen || null") is None,
-              f"the mark's last word before the page went: {busy[-1] if busy else moments[-3:]}")
+              went and bool(busy) and busy[-1][1] == f"{READY}px" and busy[-1][2] == "turning" and pg.evaluate("() => window.__seen || null") is None,
+              f"the page went {went}; the mark's last word before it: {busy[-1] if busy else moments[-3:]}")
         pg.wait_for_function(WIRED, timeout=20000)
         fresh = pg.evaluate(SITE)
         check("...and the page that comes back is at rest", fresh["hidden"] and fresh["first"] == rest["first"], f"{fresh['first']}")
