@@ -600,6 +600,22 @@ on an iPhone here.
 - [ ] IF IT EVER LOCKS UP AGAIN: try the pull before closing the app. Does it
       bring the page back? That is what it is for.
 
+## No signal, in the Home Screen app (Dec 24)
+
+Open Blooby from its Home Screen icon, signed in, and look at Home once with
+a signal first (that is when the app takes the page it shows with none).
+
+- [ ] Airplane mode on, then tap the Gallery at the foot → Blooby asleep,
+      "No signal", "What you made is safe. Try again when you’re back.", and
+      a purple Try again. Not the phone's grey page.
+- [ ] Airplane mode off, tap Try again → the Gallery.
+- [ ] Airplane mode on, swipe the app away and open it from its icon → the
+      same page, not a blank or grey one.
+- [ ] With a signal, is anything slower or different? It should not be: say
+      so if a page hangs, and I turn it off with one setting on Render
+      (BLOOBY_NO_SIGNAL=0).
+- [ ] The Pad and Flip with airplane mode on still open as before.
+
 ## Blooby on the Home Screen
 
 Open Blooby from its Home Screen icon for these.

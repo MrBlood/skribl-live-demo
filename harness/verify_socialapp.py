@@ -148,6 +148,17 @@ Chromium's virtual authenticator for the site's people.
      ☰ has no Skribl row, and the page holds neither the row nor its card.
   10. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
+  21. WITH NO SIGNAL, A PAGE OF BLOOBY'S IS BLOOBY'S OWN (the owner's yes, Dec
+     24; social/nosignal.py): opened from the Home Screen and signed in, a page
+     asks for the worker behind the top (/no-signal.js), a tab for none; with
+     no signal a page asked for is "No signal. What you made is safe. Try
+     again when you’re back.", Blooby asleep, Try again, whole in itself, in
+     the site's ground and ink, light and dark; a page alone (a file and the
+     API fail as they would); with the signal back Try again is the page;
+     with a signal nothing changes; the Pad keeps Skribl's own, nearer;
+     signed out nobody asks; in a folder there is none; BLOOBY_NO_SIGNAL=0
+     takes it away from a browser that has it.
+
 SOCIALAPP_PART=<n>[,<m>] runs those sections only (calibration); a section
 makes the people it needs. Every row was shown red by breaking one part and
 green as built: DECISIONS.md, "Blooby on the Home Screen" (and for 19, "The
@@ -3268,8 +3279,12 @@ with sync_playwright() as pw:
             go(pg, "/explore")
             behind = pg.evaluate("() => navigator.serviceWorker.controller ? new URL(navigator.serviceWorker.controller.scriptURL).pathname : null")
             asked = []
-            pg.on("request", lambda r: asked.append(r.url.replace(BASE, "")))
             ctx.set_offline(True)
+            not_pages = pg.evaluate("""async () => { const out = {};
+              for (const u of ['/healthz', '/api/skribls?limit=1', '/social/static/social.js'])
+                out[u] = await fetch(u).then(r => 'answered ' + r.status, () => 'failed');
+              return out; }""")
+            pg.on("request", lambda r: asked.append(r.url.replace(BASE, "")))
             r_off = pg.goto(BASE + "/@noa")
             off = pg.evaluate(NS_PAGE)
             off_asked = [u for u in asked if not u.startswith("data:")]
@@ -3285,6 +3300,10 @@ with sync_playwright() as pw:
                   and off["again"][:3] == ["Try again", "", 52] and off["blooby"] == [True, 64, True]
                   and off["scripts"] == 0 and off["links"] == 0 and off["over"] <= 0 and off_asked == ["/@noa"],
                   json.dumps({"behind the page before": behind, "status": r_off.status if r_off else None, "page": off, "asked": off_asked})[:900])
+            check("...a page alone: a file, the API and the health check asked for with no signal fail as they would with"
+                  " no worker, none answered with the page",
+                  not_pages == {"/healthz": "failed", "/api/skribls?limit=1": "failed", "/social/static/social.js": "failed"},
+                  json.dumps(not_pages))
             tones = {k: {"title": ratio21(v["ink"], v["ground"]), "words": ratio21(v["ink2"], v["ground"]), "Try again": ratio21(v["on"], v["fill"])}
                      for k, v in (("light", off), ("dark", dark))}
             check("...in the site's own ground and ink, light and dark as the phone is (#f7f5fa and #0f1218), every word 4.5:1"
@@ -3346,6 +3365,25 @@ with sync_playwright() as pw:
                      "worker": pg.evaluate("async () => !!(await navigator.serviceWorker.getRegistration('/'))")}
             close_ctx(ctx, pg)
             check("signed out, no page asks for it, and none stands behind the top", out21 == {"meta": False, "worker": False}, json.dumps(out21))
+
+            # IN A FOLDER OF ITS OWN (a host that mounts the site in one), THERE IS NONE: that folder's worker is the
+            # nudges', one worker to a scope. Read off the module, as shared_folder's own rows are.
+            sys.path.insert(0, str(ROOT))
+            from social import nosignal as _nosignal
+
+            class _Routes:
+                def __init__(self):
+                    self.paths = []
+
+                def get(self, path):
+                    self.paths.append(path)
+                    return lambda view: view
+            top21, folder21 = _Routes(), _Routes()
+            _nosignal.register(top21, "/social")
+            _nosignal.register(folder21, "")
+            check("the worker has its address only where the site is at the top (/no-signal.js); in a folder of its own,"
+                  " whose worker is the nudges', none",
+                  top21.paths == ["/no-signal.js"] and folder21.paths == [], json.dumps({"at the top": top21.paths, "in a folder": folder21.paths}))
 
             # TURNED OFF WITH ONE SETTING (BLOOBY_NO_SIGNAL=0): no page asks, and a browser that has it lets it go.
             def serve21(env):

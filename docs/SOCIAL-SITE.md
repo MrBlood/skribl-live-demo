@@ -8298,3 +8298,44 @@ the Studio, at the moment it says Saved.
   is the owner's to pick (asked Dec 24).
 
 `verify_studio.py` 23 walks each of these, every row shown red.
+
+## 155. Blooby's own no-signal page (Dec 24)
+
+Walked on Dec 24 (the page "Blooby, walked", D; the owner's yes): with no
+signal, a tap on a page of Blooby's (Home, the Gallery, a post) landed on the
+phone's own grey error page, and the Home Screen app opened with no signal was
+the same. The Pad, Flip and the Library already open with none (Skribl's own
+worker, behind those three pages).
+
+- **What it is** (`social/nosignal.py`): a service worker behind the site's
+  pages (its script at `/no-signal.js`, standing behind `/`) that does one
+  thing. A page asked for with GET is always asked of the network, with no
+  timeout and nothing kept; only when the network cannot be reached at all is
+  the answer the one page the worker carries. A file, the API, a form's post
+  and a drawing are not touched. The Pad's, Flip's and the Library's pages
+  keep Skribl's own worker, which is nearer.
+- **The page** (`nosignal.html`): the kind cards' look, whole in itself
+  (its styles and Blooby asleep are inside the worker's script, nothing is
+  fetched, no script runs): "No signal", "What you made is safe. Try again
+  when you’re back.", and Try again, a link to the same address. Light or
+  dark as the phone is.
+- **Only in the Home Screen app**, as Skribl's worker is (`lib/offline.js`
+  says why): a tab has the browser's own page and its own way to try again.
+  Asked for by the page of somebody signed in (`base.html`'s meta,
+  `social.js`).
+- **Only where the site is at the top of its address** (blooby.app): in a
+  folder of its own, that folder's worker is the nudges', one to a scope.
+- **Off with one setting:** `BLOOBY_NO_SIGNAL=0`. No page asks for it, and
+  the script served takes the worker away from every device that has it, at
+  that device's next page with a signal.
+- **Open while the site is locked** (`lock.py` OPEN): the script holds one
+  page of words and a picture of Blooby, nothing of anybody's.
+- **Rehearsed** (`harness/tools/rehearse.py`, open and locked): the version
+  before running, this one in its place, the version before put back (the
+  worker stays on the device, its script nobody's there, and every page still
+  opens through it), this one again.
+- **Not tested here:** an iPhone. On the owner's list
+  (docs/DEVICE-CHECKLIST.md).
+
+`verify_socialapp.py` 21 holds it, each row shown red; `verify_lock.py` 3 its
+open script.
