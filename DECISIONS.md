@@ -75831,3 +75831,101 @@ the next thing read after this merges.
 NOT SEEN ON AN IPHONE, AND THE TICK NEVER FELT: this box has neither phone. docs/DEVICE-CHECKLIST.md has the
 hop's taps for the owner (is it enough to know it caught? too little, too much?) and a line for a friend's
 Android. If the hop is too quiet on glass, B and C are still in the mock, and the hop's size is one number.
+
+## After v331 -- Handoff, Dec 24 morning: the owner's "A and yes" built, and two checks that leapt on a busy runner
+
+Written at about 6:15 AM on Dec 24 (Mountain Time), the owner up since about 5 AM. It adds to "Handoff, Dec 24
+early morning" and the entry after it ("As the pull catches, the ring hops"); read those first. Not sealed since
+v331.
+
+MERGED since the early morning's handoff: #1517, 5:48 AM: AS THE PULL CATCHES, THE RING HOPS, AND A PHONE THAT CAN,
+TICKS (the owner's "A and yes"). LIVE at 5:52 AM (blooby.app's lib/pullrefresh.js is main's, byte for byte;
+strangers meet only the splash). Its picture sent: six moments of the hop, light and dark, and a slowed film.
+
+THE OWNER'S WORDS THIS MORNING, whole, in order: "A and yes" (about 5:00 AM); "What is happening, why is it
+stopped?  What's next?"; "A and yes" again; "Where are you in the bigger plan?" (answered: the end of day one of
+the three days, with one piece of day two done; a little behind the calendar, since the pull, the tongue and
+the stopwatch came on top at the owner's asking); "What's next on your plan?" (about 5:57 AM; answered with the
+order below, and the recommendation of a new session); and, at about 6:02 AM:
+
+"We need to start a new session.  When it's a good time can you start a new session?"
+
+SO THIS SESSION ENDS HERE, AND OPENS THE NEXT ONE, as the session before it did for this one: with
+docs/NEXT-SESSION.md's message, said to be from a session and never in the owner's voice.
+
+MAIN, every job read unless it says not:
+- After #1515 (51577748280): the iPhone engine's lane GREEN with the mended walk, its first run on the real
+  engine. TWO OTHER JOBS RED, both postgresql lanes in the same minute, in suites #1515 did not touch:
+  verify_sheetstill 27/28 and verify_sheetswipe 246/247. Both suites alone here: 28/28 and 247/247. Both jobs
+  run again at 5:36 AM: STILL RUNNING at 6:07 AM. NOT READ. Issue #1516: open; it closes by itself on the next green run of main.
+- After #1517 (51588299989): WAITING behind those two jobs at 6:07 AM, AND IT WILL BE CANCELLED WHERE IT WAITS when
+  this entry's own merge takes its place (as #1508's and #1509's runs were). THE RUN AFTER THIS ENTRY'S MERGE IS
+  THE HOP'S FIRST FULL RUN, the iPhone engine's lane included. NOT READ.
+
+THE TWO ROWS, READ, AND NOT MENDED (they are the next session's, with what was found):
+- verify_sheetswipe, "Pad: the music drawer: closing a door from the drawer's end, its tile glides rather than
+  leaps": "largest move 522px in a 17ms frame (522px a frame's time), total 150px over 92 frames", where the same
+  row green reads 81px and 416px in all. THE FRAME WAS ON TIME, AND THE WHOLE WAY WAS A DIFFERENT WAY: this is no
+  late frame, and the row already reads by the frame's own clock. ITS OWN COMMENT NAMES WHAT A LEAP OF THAT SIZE
+  IS: Playwright scrolling the page to a tile that is not where a finger could tap it ("Under the copy, the tap
+  landed on the copy, and Playwright scrolled the page to the tile in one frame (670-739px)"). The scene puts the
+  tile just under the timeline's copy by one script and two pauses of its own choosing (800 and 600 ms after a
+  scroll to the page's end), then clicks by selector. THE GUESS: on a slow runner the copy comes up after the
+  script has read it, and the tile is under the copy when the click comes. THE GUESS WAS TRIED AND NOT SHOWN.
+  In a copy of the tree with the copy made 1.1 s late (lib/musicdrawer.js, `follow.classList.toggle('on', want)`
+  behind a timer) THE ROW AS IT IS STAYED GREEN, Pad and Flip (81px, 416px in all): so that is not how main's
+  red came, or not that alone. A MEND WAS WRITTEN AND NOT MERGED, because a mend that is not shown to mend is
+  not one: the scene waited for by name (the tile put under the copy again until a point at its own middle is
+  the tile's, `elementFromPoint`, and nothing has moved for six looks), then the tap made AT THAT POINT
+  (`mouse.click`, which scrolls nothing), and a scene that cannot be set said to be that, never "a leap". With
+  it the suite was 247/247 alone (the scene still in about 0.2 s). STILL TO TRY: the other half of the scene,
+  the scroll to the page's end not over at 800 ms (which would also make the whole way 150px for 416); and the
+  red job's own log has nothing more than the row's line.
+- verify_sheetstill, "Pad, a phone: what each choice shows or takes away glides, and nothing is left to go at
+  once": Wrapping paper's `content` false, which is `ontime(rec, "fields", 20)`: every frame's share of the way
+  against its curve at that frame's time, with a fifth to spare. Not read further: which clock its `t` is, and
+  how far ahead the frame was, are the first two things to read.
+- BOTH ARE THE NIGHT'S LESSON AGAIN (WORKING-AGREEMENTS, "A CHECK WAITS FOR THE THING"; "A STEP OF A GLIDE IS
+  TIMED BY THE FRAME'S OWN CLOCK"), in rows older than the lessons. FIVE REDS ON MAIN IN ONE NIGHT WERE CHECKS,
+  NOT BLOOBY: the Firefox smoke's Library list, verify_socialapp's steps, the iPhone engine's walk, and these
+  two. Each opens an issue in the owner's inbox. A targeted read of the rows that judge a glide by a read or a
+  scene by a pause is worth an hour of a fresh session; it is not a sweep (the suites that have gone red beside
+  others or on main since Dec 22 are the list: verify_socialfollow's switch, verify_identity's pen hop,
+  verify_sociallikes' and verify_socialactivity's tint, verify_inline, and the two above).
+
+WHERE THE THREE DAYS STAND: as the early morning's handoff says, and the pull now says when it catches.
+
+WAITING FOR THE OWNER, in plain words, the default first (the two handoffs' lists, less what is answered):
+1. THE HOP ON GLASS: enough to know it caught, or too small? (Its size is one number; B and C are in the mock.)
+   And Cal's call to keep or change: under Reduce Motion the tick is still given on Android.
+2. WORDS DOWN THE MIDDLE on a computer (https://claude.ai/artifact/NvMQUrpZ18qW94EYaD6UYn). Default: yes.
+3. THE PHONE LOCKING UP: which screen, a screenshot, whether closing always cures it, the Copy log, and whether
+   the pull un-sticks it.
+4. THE STOPWATCH'S NUMBERS from the owner's phone: the three of "Where that time goes", and the Pad's and
+   Flip's own.
+5. The rest as "Handoff, Dec 23 night" has them (6 to 10 there).
+
+THE NEXT SESSION'S FIRST JOBS, in this order:
+1. MAIN: the two jobs of 51577748280 run again, and the run after this entry's merge, every job.
+2. WHAT THE OWNER HAS ANSWERED; the rest one at a time, pictures first.
+3. THE TWO ROWS ABOVE: the cause found first, then mended and shown red.
+4. THE PAD OPENED FROM THE STUDIO in the stopwatch, by the seam "The Pad and Flip in the phone's stopwatch"
+   describes.
+5. THE BRIEF, day two: 3, then 4, then 6 and its one board.
+
+STALENESS, CHECKED: the tree clean and the session's branch reset to main, one worktree, no stash, no pull
+request open but this one; no server of the session's running (the practice site stopped: a new session builds
+its own, harness/tools/practice_site.py FOLDER, twelve minutes); this session's hourly check-in and its
+one-time 7 AM note taken off as it goes quiet, after the owner is told the new session's name.
+docs/NEXT-SESSION.md points here. `verify_docs` green.
+
+LEARNED this morning:
+- A SESSION THAT STOPS ON PURPOSE SAYS WHAT WOULD WAKE IT, IN ITS LAST LINE. The owner woke to a quiet session
+  and asked why it had stopped. "I read it at the next check-in" was in the note; "nothing is running, and the
+  next thing that happens is yours or 5:28's" was not.
+- A ROW THAT READS WHERE A THING RESTS WAITS FOR IT TO REST. The hop moved the ring for a third of a second at
+  the very moment eight older rows read its place: the suite's finger now waits, by name, for no hop under way.
+- AN ANIMATION'S TRAVEL CAN BE READ WITHOUT WAITING FOR A FRAME: pause it, set its `currentTime`, read the
+  computed style, step by step. No frame can come late to a clock the check holds.
+- A GUESS AT A RED IS TRIED BEFORE ITS MEND IS MERGED. The music drawer's leap had a likely story and a tidy
+  mend; made to happen on purpose, the story did not turn the row red. The mend stayed out.
