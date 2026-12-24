@@ -3386,18 +3386,20 @@ with sync_playwright() as pw:
                   edit.status in (302, 303) and said21 in fresh21 and old21 == "/explore",
                   json.dumps({"the edit": edit.status, "the new name shown": said21 in fresh21, "an old address lands at": old21}))
 
-            # A TAP DOES NOT WAIT FOR THE WORKER (navigation preload): the page is asked of the network while the
-            # worker wakes, and the worker hands on what came, so the site is asked once for a page, not twice.
-            probe21 = "ahead-" + secrets.token_hex(4)
+            # THE PAGE'S OWN REQUEST, HANDED ON AS IT IS: the site is asked once for a page opened through the worker,
+            # and the page is not asked for ahead (navigation preload), which a Home Screen app on an iPhone has
+            # answered with a blank page (social/nosignal.py says where that is written down).
+            probe21 = "once-" + secrets.token_hex(4)
             go(pg, "/explore?" + probe21)
             ahead = pg.evaluate("""async () => { const r = await navigator.serviceWorker.getRegistration('/');
               const s = r && r.navigationPreload ? await r.navigationPreload.getState() : null;
-              return { on: s ? s.enabled : null, behind: navigator.serviceWorker.controller ? new URL(navigator.serviceWorker.controller.scriptURL).pathname : null }; }""")
+              return { ahead: s ? s.enabled : null, behind: navigator.serviceWorker.controller ? new URL(navigator.serviceWorker.controller.scriptURL).pathname : null }; }""")
             _logf.flush()
             asked21 = len(re.findall(r'"GET /explore\?' + probe21 + r' HTTP', open(LOG, encoding="utf-8", errors="replace").read()))
-            check("a tap does not wait for the worker: the page is asked for while it wakes (navigation preload on), and a"
-                  " page opened through the worker reaches the site once, not twice",
-                  ahead == {"on": True, "behind": "/no-signal.js"} and asked21 == 1, json.dumps({**ahead, "the site was asked": asked21}))
+            check("the page's own request is handed on as it is: a page opened through the worker reaches the site once, and"
+                  " it is not asked for ahead of the worker (navigation preload off, which has shown a blank page in an"
+                  " iPhone's Home Screen app)",
+                  ahead == {"ahead": False, "behind": "/no-signal.js"} and asked21 == 1, json.dumps({**ahead, "the site was asked": asked21}))
 
             # THE PAD KEEPS ITS OWN: Skribl's worker behind its page, and its own copy with no signal.
             pg.goto(BASE + "/skribl-pad")

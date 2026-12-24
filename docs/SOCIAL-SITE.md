@@ -8337,11 +8337,15 @@ worker, behind those three pages).
 - **Not tested here:** an iPhone. On the owner's list
   (docs/DEVICE-CHECKLIST.md).
 
-- **A tap does not wait for it:** where a browser can (navigation preload),
-  the page is asked of the network while the worker wakes, and the worker
-  hands on what came. Measured on a phone's page with the processor slowed
-  four times (Chromium; not an iPhone): a worker put to sleep takes about
-  15 ms to start, one awake 0 to 4.
+- **The page's own request, handed on as it is, and nothing cleverer.** A
+  worker left idle is put to sleep, and a tap then waits for it to wake:
+  about 15 ms on a phone's page with the processor slowed four times
+  (Chromium; 0 to 4 awake), not measured on an iPhone. Browsers have a way
+  round that wait (navigation preload), and it is not used: in a Home Screen
+  app on an iPhone it has answered with an empty page, a blank white screen
+  (WebKit's bug 236483; whether it was mended could not be read from here).
+  The phone's own stopwatch (Running Blooby) says what a tap costs on a real
+  phone; if it is too much, the switch above.
 - **A page of its own, never one inside a frame** (an editor over Make):
   what happened to that is the site's own page's to say (section 156).
 
