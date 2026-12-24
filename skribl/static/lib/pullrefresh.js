@@ -9,6 +9,22 @@
  * and the page reloads. Let go sooner and the page glides back, and nothing
  * happened. No words.
  *
+ * AS IT CATCHES, THE RING SAYS SO (the owner, Dec 24, to the mock "When the
+ * pull catches", which showed today's ring beside a hop, a pop and a turn
+ * and asked which, and whether an Android phone should tick: "A and yes").
+ * Of Bluesky's pull the owner had said "it kinda jolts the phone.  It feels
+ * like I bump": that bump is an App Store app's, and an iPhone gives a page
+ * no way to make one, so the sign is one for the eye. At the moment the pull
+ * is far enough the ring gives ONE TINY HOP, up 5px, a hair below, home, in
+ * 380 ms: the Pad pen's own hop when it is ready (lib/penswoosh.js), move
+ * for move, so "ready" is said one way. Once a catch: again only after the
+ * pull has been eased back well under it (12px) and brought down again.
+ * AND A PHONE THAT LETS A PAGE TICK, TICKS (`navigator.vibrate`: Android's
+ * Chrome and Samsung's browser, once the page has had one tap; never an
+ * iPhone, where there is no such thing to call). Neither is given when the
+ * page knows it has no signal and names an address to ask: that pull will
+ * not reload, so it has not caught.
+ *
  * ONLY THE HOME SCREEN APP. A browser's tab has a pull of its own, and a desk
  * a reload button, so nothing there asks for this file: the site's social.js
  * and the editors' lib/offline.js fetch it only from the Home Screen, at the
@@ -53,7 +69,9 @@
  * far enough. Let go short of that and it glides back: the stylesheet moves
  * it, this file only says is-back and waits for the glide to end. REDUCE
  * MOTION: nothing moves. The ring fades in where it sits, on a small round
- * ground of its own, as the finger goes, and fades away.
+ * ground of its own, as the finger goes, and fades away; it does not hop.
+ * (The tick is no motion on the screen, and is the one sign of the catch
+ * left there: it is given.)
  *
  * NOTHING IS LOST BY IT. The reload is the browser's own: the editors write
  * their draft as the page goes (editor_draft.js) and the site keeps what was
@@ -91,8 +109,12 @@
   mark.__skriblPull = true;
 
   var READY = 64, MAX = 96, SLOP = 8, RATE = 0.5, GLIDE = 420, CATCH = 160, ASK_MS = 5000;
+  // The catch's own: how far under it a pull is eased back before it can catch
+  // again, and how long a phone that ticks, ticks.
+  var AGAIN = 12, TICK = 15;
   var askUrl = mark.getAttribute('data-pull-ask') || '';
   var sx = 0, sy = 0, tracking = false, pulling = false, still = false, gone = false, depth = 0, deepest = 0, endT = 0;
+  var caught = false;
 
   function top() {
     if (kind === 'page' && global.SocialScroll) return global.SocialScroll.y();
@@ -134,11 +156,25 @@
     return true;
   }
 
+  // THE CATCH, SAID ONCE (the header's AS IT CATCHES): the phone's tick where it
+  // has one, and the ring's one tiny hop. The hop is the Pad pen's own, here
+  // and not in a stylesheet for the reason the turning is (settle, below).
+  function catches() {
+    if (askUrl && global.navigator.onLine === false) return;
+    try { if (global.navigator.vibrate) global.navigator.vibrate(TICK); } catch (e) { /* a phone that will not: no tick */ }
+    if (still || !ring || !ring.animate) return;
+    ring.animate([{ translate: '0 0' }, { translate: '0 -5px', offset: 0.38 }, { translate: '0 1px', offset: 0.72 }, { translate: '0 0' }],
+                 { duration: 380, easing: 'cubic-bezier(.3,.7,.4,1)' });
+  }
   function show(d) {
     depth = d;
     if (d > deepest) deepest = d;
     mark.style.setProperty('--pull', Math.min(1, d / READY).toFixed(3));
     mark.classList.toggle('is-ready', d >= READY);
+    // Once a catch: the gap's own rest at 64 as the ring turns comes after one,
+    // and is none.
+    if (d >= READY && !caught) { caught = true; catches(); }
+    else if (d < READY - AGAIN) caught = false;
     if (still) return;
     // Where an engine still lets the page stretch past its top (the scroll goes
     // below nothing), that stretch is part of the pull, not on top of it.
@@ -155,7 +191,7 @@
     if (ring && ring.getAnimations) ring.getAnimations().forEach(function (a) { a.cancel(); });
   }
   function begin() {
-    pulling = true; deepest = 0;
+    pulling = true; deepest = 0; caught = false;
     clearTimeout(endT);
     calm();
     still = reduced();
