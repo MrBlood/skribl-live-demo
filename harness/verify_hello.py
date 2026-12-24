@@ -1294,6 +1294,42 @@ def _site_rows(bb, at_site, at_other):
     q.evaluate("() => document.getElementById('penToolBtn').click()")
     q.wait_for_timeout(900)
     goes["the drawer shut"] = q.evaluate(SEEN)
+    # THE NAME'S BAR (Dec 23, the tab's first day): the menu's Save opens it under the header, its card ends
+    # 12px over the paper on a phone, and the tab, 17 tall, stood 5px into it. Opened by the menu's own row.
+    q.evaluate("() => document.getElementById('menuBtn').click()")
+    q.wait_for_timeout(500)
+    q.evaluate("() => document.getElementById('saveCloudDraftItem').click()")
+    q.wait_for_timeout(1000)
+    goes["the name's bar open"] = dict(q.evaluate(SEEN), bar=q.evaluate("""() => { const s = document.getElementById('nameShell'), t = document.getElementById('modeTab').getBoundingClientRect(), b = s.getBoundingClientRect();
+      return { open: s.classList.contains('open'), into: Math.round((b.bottom - t.top) * 10) / 10 }; }"""))
+    q.keyboard.press("Escape")
+    q.wait_for_timeout(1000)
+    goes["the name's bar shut"] = q.evaluate(SEEN)
+    # ITS FOOT IS THE PAPER'S TOP EDGE WHEREVER THE PAPER IS. Tune open on a phone leaves the paper on a part
+    # of a pixel (its drawer's height is not whole), and the last of the drawer's fall moves the paper without
+    # resizing it: the tab's foot was rounded off the paper's edge and then left half a pixel into it. Which
+    # part of a pixel is the face's doing, so the paper is put on one here: the bar's own margin, 7.3px.
+    q.evaluate("() => { document.querySelector('.header').style.marginBottom = '7.3px'; }")
+    q.wait_for_timeout(500)
+    EDGE = """() => { const t = document.getElementById('modeTab').getBoundingClientRect(), f = document.querySelector('.canvas-wrap').getBoundingClientRect();
+      return { foot: Math.round(t.bottom * 1000) / 1000, paper: Math.round(f.top * 1000) / 1000, away: document.getElementById('modeTab').classList.contains('away') }; }"""
+    edge = {"the paper on a part of a pixel": q.evaluate(EDGE)}
+    q.evaluate("() => { document.querySelector('.header').style.marginBottom = ''; }")
+    q.wait_for_timeout(500)
+    edge["and back"] = q.evaluate(EDGE)
+    q.evaluate("() => document.getElementById('tuneBtn').click()")
+    q.wait_for_timeout(1200)
+    edge["Tune open"] = dict(q.evaluate(EDGE), open=q.evaluate("() => document.getElementById('tuneShell').classList.contains('open')"))
+    q.evaluate("() => document.getElementById('tuneBtn').click()")
+    q.wait_for_timeout(1000)
+    edge["Tune shut"] = q.evaluate(EDGE)
+    check("...and its foot is the paper's top edge wherever the paper is: put on a part of a pixel (the bar's margin, 7.3px), the "
+          "tab's foot is there with it, to the hundredth, and back with it; and with Tune open on a phone, whose drawer leaves "
+          "the paper where its own height says, the same",
+          all(abs(v["foot"] - v["paper"]) < 0.01 and not v["away"] for v in edge.values())
+          and abs(edge["the paper on a part of a pixel"]["paper"] - round(edge["the paper on a part of a pixel"]["paper"])) > 0.2
+          and edge["Tune open"]["open"] and edge["Tune open"]["paper"] > edge["and back"]["paper"] + 100,
+          json.dumps(edge))
     # A pill on its place: a draw-back's "Drawing back on ..." and Draw along's stand on the paper's top edge
     # too (.da-pill, put into the page as they go up). One is put there as they put theirs, and taken away.
     q.evaluate("""() => { const t = document.getElementById('modeTab').getBoundingClientRect(), p = document.createElement('div');
@@ -1310,13 +1346,16 @@ def _site_rows(bb, at_site, at_other):
     q.evaluate("() => document.body.classList.remove('player-mode')")
     check("...and it steps aside, by fading: for the Saved line that lies on its place (its fade under way two frames after "
           "the line shows; gone while it stands; back after it), for a pill that stands on its place (a draw-back's, Draw "
-          "along's), while the paper is under the bar, and with a drawer open on a phone; back each time; and the Pad's own "
+          "along's), for the name's bar open under the header (the menu's Save: its card would have the tab's top in it), "
+          "while the paper is under the bar, and with a drawer open on a phone; back each time; and the Pad's own "
           "player never shows it",
           goes["the Saved line"]["said"] and goes["the Saved line"]["away"] and goes["the Saved line"]["opacity"] == "0"
           and goes["as the line shows"]["away"] and goes["as the line shows"]["fading"] > 0
           and not goes["after it"]["away"] and goes["under the bar"]["opacity"] == "0" and goes["out again"]["opacity"] == "1"
           and goes["a drawer open"]["over"] and goes["a drawer open"]["opacity"] == "0" and goes["the drawer shut"]["opacity"] == "1"
           and goes["a pill on it"]["opacity"] == "0" and goes["the pill gone"]["opacity"] == "1"
+          and goes["the name's bar open"]["bar"]["open"] and goes["the name's bar open"]["bar"]["into"] > 0
+          and goes["the name's bar open"]["opacity"] == "0" and goes["the name's bar shut"]["opacity"] == "1"
           and same("rest", "the drawer shut") and goes["player"] == "none",
           json.dumps({k: ({n: v[n] for n in ("away", "opacity", "said", "over", "fading")} if isinstance(v, dict) else v) for k, v in goes.items()}))
     # ITS COLOUR FOLLOWS THE PAPER, whatever is picked, and its word reads on each: the Pad's ground is its frame's

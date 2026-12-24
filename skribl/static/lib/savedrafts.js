@@ -43,6 +43,18 @@
     if (global.SKRIBL_CSRF_TOKEN) h['X-Skribl-CSRF'] = global.SKRIBL_CSRF_TOKEN;
     return h;
   }
+  /* NO SIGNAL IS SAID IN THE APP'S OWN WORDS (Dec 23, the grid's square "a piece
+     in the Studio x the signal gone"). A request that never reached the
+     server is refused by the browser with words of its own, and they were
+     shown as they came: Save with no signal said "Failed to fetch" (an
+     iPhone's are "Load failed"), which names nothing a person did and nothing
+     they can do. The sentence is the site's own for a post, a comment or a
+     face that did not arrive. The drawing is on the canvas still, and kept
+     on the device as it always is. */
+  var NO_SIGNAL = 'That didn\u2019t reach us. Check your connection and try again.';
+  function reach(url, init) {
+    return fetch(url, init).catch(function () { throw new Error(NO_SIGNAL); });
+  }
   function failWith(r) {
     return r.json().catch(function () { return {}; }).then(function (d) {
       var e = new Error(d.error || ('The drafts service answered ' + r.status + '.'));
@@ -55,22 +67,22 @@
   var server = {
     where: 'account',
     list: function () {
-      return fetch(cfg.api, { credentials: 'same-origin' })
+      return reach(cfg.api, { credentials: 'same-origin' })
         .then(function (r) { return r.ok ? r.json() : failWith(r); })
         .then(function (d) { return d.items || []; });
     },
     load: function (id) {
-      return fetch(cfg.api + '/' + encodeURIComponent(id), { credentials: 'same-origin' })
+      return reach(cfg.api + '/' + encodeURIComponent(id), { credentials: 'same-origin' })
         .then(function (r) { return r.ok ? r.json() : failWith(r); });
     },
     save: function (id, body) {
-      return fetch(id ? cfg.api + '/' + encodeURIComponent(id) : cfg.api, {
+      return reach(id ? cfg.api + '/' + encodeURIComponent(id) : cfg.api, {
         method: id ? 'PUT' : 'POST', credentials: 'same-origin',
         headers: jsonHeaders(), body: JSON.stringify(body)
       }).then(function (r) { return r.ok ? r.json() : failWith(r); });
     },
     remove: function (id) {
-      return fetch(cfg.api + '/' + encodeURIComponent(id), {
+      return reach(cfg.api + '/' + encodeURIComponent(id), {
         method: 'DELETE', credentials: 'same-origin', headers: jsonHeaders()
       }).then(function (r) { if (!r.ok && r.status !== 404) return failWith(r); });
     }
