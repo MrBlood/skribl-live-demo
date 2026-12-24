@@ -73,7 +73,12 @@ not. Never make the owner feel slow for asking.
 - "Put up" means open the PR, not merge it. Say when something has merged.
 
 **Honesty, always.** Never claim a run that did not report. Say "not tested here"
-where it is true (no WebKit, no Segoe UI, no live site). "It doesn't show on my
+where it is true (no WebKit, no Segoe UI, no live site). WHAT A PHONE OR A
+BROWSER WILL DO IS LOOKED UP BEFORE IT IS OFFERED (Dec 23: a trick to make an
+iPhone tick as the pull catches was offered to the owner "as a try on your
+phone"; Apple had closed it in May, and the owner's next question was "Why
+does Bluesky do it then?"). The answer was an hour's reading away, in
+Bluesky's own code and WebKit's notes: read first, then say. "It doesn't show on my
 phone" is a stale page until proven otherwise: give a one-glance tell for the new
 build and ask for a reload first. If the owner pastes a secret, do not repeat it,
 say so kindly, and suggest rotating it.
