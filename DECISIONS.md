@@ -76603,8 +76603,9 @@ once, because it is about drawings being lost.
 
 WHAT IT IS: a review of main as it stood that morning (d85a44c), in two passes. Fourteen ways a drawing in the Pad
 or Flip is lost or comes back wrong (F01 to F14), each with the steps that make it happen and the lines that cause
-it; three speed findings (the Gallery asks the database for each artist on a page, 26 reads where 3 do, with a
-trial fix; grouping an editor's scripts made it ready a third sooner on their rig; the Pad's save stutters just
+it; three speed findings (Skribl's own listing asks the database for each artist on a page, 26 reads where 3 do,
+with a trial fix [CORRECTED the same day: first written here as "the Gallery"; it is Skribl's old Gallery page's
+list, not Blooby's own Gallery, which reads each artist with its row: the entry "its second fixes"]; grouping an editor's scripts made it ready a third sooner on their rig; the Pad's save stutters just
 under 20,000 points, where packing begins); a WebM export to look at again; accessibility notes. Its headline:
 "Fix recovery before optimizing startup." NONE OF THE FOURTEEN WAS IN THIS RECORD, and eight of our suites that
 cover the same ground were green beside them (404 rows of 404, by the audit's own count). The package itself is

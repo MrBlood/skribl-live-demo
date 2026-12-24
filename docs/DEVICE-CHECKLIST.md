@@ -644,6 +644,21 @@ a signal first (that is when the app takes the page it shows with none).
       the bar: "That didn’t reach us. Check your connection and try again."
       The heart is not filled.
 
+## A photo switched off, and what waits from another tab (Dec 24)
+
+- [ ] The Pad: add a photo, draw a line, switch the photo off, swipe the app
+      away and open it → the photo's row says Hidden, and its switch brings
+      the photo back. (It said "Add a photo", and the photo was gone.)
+- [ ] The same, then ⋯, Your drafts, Save as a file, New, Open a file, that
+      file → the photo is there, still off.
+- [ ] Flip: add a photo, switch it off, post → the post plays without the
+      photo. (It played with it.)
+- [ ] On a computer, the Pad in two tabs, a drawing with a photo in the first
+      and a line in the second; close both, open the Pad, Keep for later →
+      "Couldn’t keep it — it stays waiting", and Open it still brings it back
+      with its photo. (Without a photo: it goes to Drafts with its name and
+      its speed.)
+
 ## Blooby on the Home Screen
 
 Open Blooby from its Home Screen icon for these.
