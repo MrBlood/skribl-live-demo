@@ -75509,3 +75509,106 @@ MAIN, as this is written (about 2:00 AM):
 - After #1508 and after #1509: each cancelled while it waited, when the next merge took its place (the handoff
   says "waiting" of #1509's: it never ran). After #1510, 51542751368, RUNNING: it is the first full run of
   #1508's and #1509's trees. NOT READ.
+
+## After v331 -- The Pad and Flip in the phone's stopwatch, where they open over a page (the three days' brief, day one, 2; Dec 24)
+
+THE LONGEST WAIT ON THE SITE WAS THE ONE THE STOPWATCH DID NOT COUNT. The brief: "put the phone's own stopwatch
+beside it there (tap to painted, by page, totals only ...) and chase what the phone shows" (built Dec 23, #1505:
+a tap that opens another of the site's pages). Make's Draw opens no page: the Pad comes up over the one you are
+on, and it is the five seconds the brief's day one, 2 is about ("The wait a hand can feel"). The handoff had it as
+"the Pad and Flip in the stopwatch, by a seam". FOR AN EDITOR OVER A PAGE NO NEW SEAM WAS NEEDED, and none was
+made.
+
+WHAT IS COUNTED NOW (social.js, the overlay `padOver`, and THE PHONE'S OWN STOPWATCH's `window.SocialPace`):
+- EVERY WAY AN EDITOR COMES UP OVER A PAGE goes through the one overlay: Make's Draw and Flip, a comment's pen, a
+  draw-back, a draft's tile, an edit's Change. When a NEW editor begins to come (Skribl's lib/composehost.js
+  says whether it is one: `fresh()`), the page keeps the moment of the tap that asked for it (the last tap, if it
+  was within a second and a half; else now).
+- WHEN THE EDITOR SAYS IT IS READY (composehost's `onReady`, which was there already: after the editor's own
+  `ready`, and after what was kept for it is laid on its canvas), the page sends one count: the kind, `pad` or
+  `flip`, and three numbers: from the tap until the editor was asked for, until its first byte, until it was
+  ready. The two in the middle are read off THE FRAME'S OWN RECORD of its open (`performance` of the frame: it is
+  this site's own address, so the page may read it).
+- SO "SHOWN", FOR AN EDITOR, IS READY: the moment a line can be drawn. Its first paint comes seconds sooner (the
+  paper at about a second on the slow phone, ink at five) and is no use to a hand. Said in running.py and in
+  docs/SOCIAL-SITE.md 152.
+- NOT COUNTED: an editor already in the frame, opened again (it is up at once: no wait); a wait during any moment
+  of which the page was out of sight; anything on a desk (there is no `SocialPace` there); a frame whose record
+  is not a plain open.
+- NOTHING NEW IS TOLD: the kind is the editor's name; nothing of what it was opened for, whose, or which
+  drawing. Privacy's sentence stands as written ("what kind of page it was, like Home or a post: never which
+  one").
+
+FLIP: THE SAME. One overlay opens both, and the count is its, so neither editor has code of its own for this
+and neither can drift. SKRIBL: NOT TOUCHED (no file of the engine's changed; the first open's budget is as it
+was).
+
+RUNNING BLOOBY'S ROW (social/running.py `phone()`): the Pad and Flip are kinds of their own, in its words "the
+Pad" and "Flip". AND OF THE KINDS TAPPED IT NAMES FOUR AT THE MOST, THE SLOWEST ALWAYS AMONG THEM: the last of
+the four where it would not have been. Until now the four most tapped were named, and the slowest single tap
+beside them; with an editor in the count, "The slowest took 5.5 s" beside four quick pages would have been a
+number with no name to chase. CAL'S CALL, in the spirit of the yes ("by page ... and chase what the phone
+shows"), SHOWN TO THE OWNER IN ITS PICTURE: the row's own words are unchanged.
+
+WHAT THE HARNESS SAW, for what it is worth: on a suite's own development server with nothing slowed, the Pad's
+first open over Home took 5.5 and 6.6 s to ready (its first byte at about half a second; the rest is its files,
+one after another from a server made for development), and Flip after it 1.5 s. That is this box, not a phone:
+the owner's own two numbers are what the device checklist now asks for.
+
+CHECKS, `verify_socialsafety` part 0 (run first), five rows more, the part 15 rows and the suite 57:
+- by itself: the two kinds and their words; four kinds named, the slowest the last of them where it would not
+  have been, and nothing moved where it already is;
+- the Pad over Home on a touch phone: one count, `pad`, its first byte the frame's own to the millisecond, its
+  ready between that and now, taken (204); opened again from the same page, none;
+- Flip over the same page: one count, `flip`, from its own frame;
+- Running Blooby with them: "The Gallery 0.2 s · Home 1.0 s · Flip 1.5 s · the Pad 5.5 s. The slowest took 5.5 s,
+  of 7 taps in the last hour.";
+- never: a page out of sight for a moment as the editor came (and in sight again by its ready); a desk.
+SHOWN RED, nine breaks, each on a copy of the tree with one thing broken and a server of its own
+(harness/tools/breaks.py; the unbroken tree beside them 15/15, twice):
+- the tap's moment never kept: 12/15 (the Pad's row, Flip's, Running Blooby's);
+- ready never counted: 12/15 (the same three);
+- an editor opened again counted: 13/15 (the Pad's row, and Running Blooby's count of taps);
+- every editor called the Pad: 13/15 (Flip's row, Running Blooby's);
+- the first byte not read off the frame: 13/15 (the Pad's row, Flip's);
+- out of sight still counted: 14/15;
+- a desk counted: 12/15 (the old desk row, the new one, and Running Blooby's count);
+- the slowest left out of the four: 14/15;
+- the two kinds not known: 13/15 (by itself, and "other pages" on Running Blooby).
+A BREAK'S SERVER THAT DID NOT START was the tenth port in a row, where the hop mock's own page server was still
+listening: stopped, and that break run again beside a control.
+
+THE EDITORS ON THEIR OWN PAGE ARE STILL NOT COUNTED (the Studio's Draw and Keep drawing, the Home Screen's own
+Pad), and this is the seam the handoff meant. That page is the engine's, with no script of the site's on it, and
+a page cannot read another page's record. HOW IT WOULD GO, written down so it is not designed twice:
+- SKRIBL LEAVES A PLAIN NOTE OF ITS OWN OPEN, for any host that wants it: in the tab's own storage, once the
+  editor is ready on a page of its own, the editor's name, its address, when it was asked for, its first byte,
+  and when it was ready (the browser's own record: the editors are ready as their scripts end, which is the
+  page's DOMContentLoaded, as lib/penswoosh.js already takes it). From a file that comes AFTER the page is up
+  (the way How it works' scripts come since #1488), so the first open's budget is not touched; documented in
+  docs/INTEGRATION.md as a seam, with its row in verify_integration.
+- THE SITE'S NEXT PAGE PAIRS IT with the tap it kept (`blooby.tap` already holds where the tap was going): the
+  same address, asked for within fifteen seconds of the tap, a plain open; then one count, and both are spent.
+- Costs to weigh first: a Back out of the editor brings the Studio back whole (no script runs), so that count
+  waits for the next page or is lost; and every suite of the first open runs (the file list is theirs).
+
+NOT SEEN ON AN IPHONE. docs/DEVICE-CHECKLIST.md, "The phone's own stopwatch", has its line: the pencil, Draw,
+wait, the ×; the same with Flip; then Running Blooby names both with a time each.
+
+THE SUITES IT TOUCHES, three at a time, each on a server of its own (the script is on every page of the site, so
+every `verify_social*.py`; and every suite that opens an editor over a page: verify_compose, composer, editpost,
+keepdrawing and its second half, keepsheet, rewrap, standin, text; with verify_brand and verify_docs): 35 suites
+in 62 minutes. 34 OK, 2,922 ROWS OF 2,922 (verify_socialsafety 57/57). ONE RED BESIDE OTHERS AND GREEN ALONE,
+AND IT WAS THE BOX: verify_socialfollow 88/89, then 89/89 alone. Its row reads Home's switch on every frame, and
+in dark one frame of the posts' fade was a step of 0.397 of the way where 0.35 is the most: a frame that came
+late with three suites running. The glide beside it was whole (16 frames, none over 0.283), light was whole, and
+nothing of this change runs during that fade. The runner's two notes of suites near CI's limit are older than
+this change (verify_socialcomments 789 s of its 900; verify_socialprofile 489 s of 600; on Dec 23, 765 and 494).
+verify_socialsafety itself took 3.7 minutes beside two others, of its ten on CI; its weight in harness/shard.py
+goes from 130 to 200. The gate's own list: 25/25. The full battery was not run; main's run after the merge is.
+
+MAIN, read at 2:10 AM: the run after #1510 (51542751368) GREEN, 30 jobs of 30: the first full run of #1508's and
+#1509's trees. The run after #1507 is left as it was read (29 green and the Firefox smoke's Library row); its
+second attempt was cancelled while it waited when the next merge's run took its place, and the same smoke is
+green in the run after #1510. Issue #1511 closed by itself. After #1512 (51550477919): running, NOT READ.
+
