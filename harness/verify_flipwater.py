@@ -610,6 +610,26 @@ with sync_playwright() as pw:
                 if pg.evaluate("(w) => window['__' + w].length > 0 && !document.getElementById('exportVideo').disabled", what):
                     break
             made[what] = pg.evaluate("(w) => window['__' + w]", what)
+        # A POINT RECORDED AT THE VERY MILLISECOND A FRAME SHOWS IS IN BOTH LOOPS. The row below went red on main twice
+        # (Dec 23, Dec 24: "the second loop differs from the first at 2 of 35 frames, first at frame 27: 30938 then
+        # 29640"), and green again each time it was run again: a frame's moment, in a film of six beats a second at
+        # thirty frames, is a whole tenth of a second every third frame, and worked out as it came it stood a hair
+        # either side of that in the two loops (frame 27: 600.0000000000001, then 599.9999999999999). A point whose
+        # recorded time is exactly that millisecond was in one and not the other; a hand's points land on one only
+        # now and then. Here every point of the page that draws itself is put on a whole fiftieth of a second.
+        pts = pg.evaluate("() => { const p = frames[2].strokes, step = p.length >= 42 ? 20 : p.length >= 22 ? 40 : 100; p.forEach((q, k) => { q.t = k * step; }); return [p.length, step]; }")
+        pg.wait_for_timeout(1300)
+        pg.evaluate("() => { window.__webm = []; window.__webmH = []; " + browsing.MAKE_VIDEO + "; }")
+        for _ in range(300):
+            pg.wait_for_timeout(100)
+            if pg.evaluate("() => window.__webm.length > 0 && !document.getElementById('exportVideo').disabled"):
+                break
+        onthe = pg.evaluate("() => window.__webm")
+        half = len(onthe) // 2
+        differs = [i for i, (a2, b2) in enumerate(zip(onthe[:half], onthe[half:2 * half])) if a2 != b2]
+        check("...and with every point of that page recorded on a whole fiftieth of a second (a frame's own moment, every third frame), the second loop is still the first, frame for frame",
+              half > 10 and len(set(onthe[:half])) > 5 and not differs,
+              f"{pts[0]} points {pts[1]} ms apart; {half} frames a loop; differs at {differs[:6]}: {[(onthe[i], onthe[half + i]) for i in differs[:3]]}")
         check("Flip's GIF, on its colour and see-through: every frame carries its page's paint",
               len(fgif) >= 5 and min(fgif) > 1000 and len(tgif) == len(fgif) and min(tgif) > 1000, f"{fgif} {tgif}")
         check("...and the page that draws itself ends the GIF whole and dried, as the page rests (worked out exactly, whatever it takes)",
