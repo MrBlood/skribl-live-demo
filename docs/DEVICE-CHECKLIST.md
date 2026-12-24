@@ -644,6 +644,25 @@ a signal first (that is when the app takes the page it shows with none).
       the bar: "That didn’t reach us. Check your connection and try again."
       The heart is not filled.
 
+## Three small looks (Dec 24)
+
+- [ ] Signed in: the Studio, Draw → under the papers, "This paper stays with
+      your drawing"; above them, "Blooby records as you go — Done keeps it in
+      your Studio". Nothing cut, nothing on two lines that was on one.
+- [ ] The pencil, Draw (a post's Pad) → the lines as they were: "Everyone
+      sees it on this paper", "post it and it replays".
+- [ ] Draw back on a drawing made on a phone, Done → in Make, all four quiet
+      rows under the drawing are whole. (The fourth was cut through its
+      words.)
+- [ ] In Make with a drawing, type until the rows go under the foot → the
+      sheet's last bit fades into it; scroll, and it comes clear without a
+      pop.
+- [ ] The Studio, Draw, a line, then the ‹ arrow WITHOUT Done → back in the
+      Studio, the piece is there.
+- [ ] The Studio, Flip, a line, the ‹ arrow → the flip is in the Studio.
+- [ ] On a slow signal, does the arrow feel stuck? It may wait up to two
+      seconds for the piece to be kept. Say if it does.
+
 ## Blooby on the Home Screen
 
 Open Blooby from its Home Screen icon for these.
