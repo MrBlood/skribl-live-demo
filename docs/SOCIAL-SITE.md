@@ -8294,10 +8294,21 @@ the Studio, at the moment it says Saved.
   Release a piece, or delete one, to make room for this one."
 - **The way back waits** (two seconds at most) for a piece still on its way,
   so Done and then the arrow at once goes back to a Studio that has it.
-- **Flip** has no Done: its menu's Save keeps a piece, as before. Its moment
-  is the owner's to pick (asked Dec 24).
+- **The arrow keeps the piece too, in the Pad and in Flip** (the owner's
+  pick, Dec 24: "Three small looks is yes to all", its fifth). Flip has no
+  Done, so the arrow is how a Flip reaches the Studio without the menu's
+  Save; a Pad left with a take still open is kept as well. Kept as Done
+  keeps it: one piece, quiet, nothing sent while it is drawn; with nothing
+  new since the last keep nothing is written and the arrow goes at once.
+  Nothing is said on the way out (a note risen as the page goes is a flicker
+  nobody reads): a piece the Studio could not take, or one still on its way
+  when the two seconds are up, is owed, and goes by itself the next time the
+  page opens or the signal is back.
+- **Never a posted drawing opened again** (Wrap it again, the Library's
+  Edit): that is the post's. Neither Done nor the arrow files a copy of it
+  in the Studio.
 
-`verify_studio.py` 23 walks each of these, every row shown red.
+`verify_studio.py` 23 and 25 walk each of these, every row shown red.
 
 ## 154. It is you, asked once more (Dec 24)
 
@@ -8464,3 +8475,36 @@ a tab's words on every page that has one.
 
 `verify_socialapp2.py` (verify_socialapp.py's section 23) holds it, each row
 shown red.
+
+## 158. Make with a drawing attached: fit, and the fade (Dec 24)
+
+The owner's yes ("Three small looks is yes to all", Dec 24, its third) to the
+page's "Make, after a draw-back: the last choice cut in half". Under a
+draw-back's drawing Make has four quiet rows (who can draw back, what it
+shows, its wrapping paper), and on the owner's phone the fourth was sliced
+through its words, 23 of its 44px showing.
+
+- **Fit.** While a drawing is attached, the box typed in starts two lines
+  tall (54px) where it is three and a half (92px) without one. It has one
+  row of its own there and the sheet's floor for it (`compose.js` `shown()`,
+  `social.css` `.cmp.has-drawing .cmp-words`), so it still grows with what is
+  typed. On a phone 402 by 874, on a drawing made on a phone (378 by 428, the
+  shape a draw-back takes from what it answers), the four rows are whole,
+  17px under the fourth.
+- **Fade.** Where the sheet's own scroll still holds something under its
+  foot, its last 34px fade into the sheet, by as much as is left to see:
+  whole with 34px or more below, less over the last of the way down, clear
+  at the end (`compose.js` `more()` sets `is-more` and `--cmp-more`, 0 to 1,
+  on `.cmp-scroll`; `social.css` masks it). The mock's fade was all or
+  nothing, and built so it would have popped as the end was reached. It is
+  the content's own going, never a shadow laid over it, and the one soft
+  edge on the sheet. On a shorter phone (375 by 667) and on a computer the
+  rows are under the foot either way, and only the edge says they are there.
+- It is read again whenever the scroll or anything in it changes size (one
+  ResizeObserver on the scroll and its children): a drawing attached or
+  taken off, the rows, a line typed, the keyboard, the screen turned.
+- **Not tested here:** an iPhone. The mask asks for a sum inside a colour
+  (`rgb(0 0 0 / calc(...))`); a browser that will not take one falls back to
+  the whole fade, the pair of lines before it.
+
+`verify_composer.py` (section 14) holds it, each row shown red.
