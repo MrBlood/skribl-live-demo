@@ -659,8 +659,14 @@ with sync_playwright() as sp:
         pg.wait_for_function("() => !!photoBgImg._draftData", timeout=8000)
     except Exception:  # noqa: BLE001 -- read below
         pass
-    mine3 = pg.evaluate("() => serializeSkribl({ draft: true })")
-    held3 = bool(((mine3.get("frames") or [{}])[0].get("photo") or {}).get("data"))
+    # SAVE AS A FILE, ITS OWN WAY (the function its button ends in), and the file it writes, read: a row that built
+    # the file itself passed with Save as a file writing none of the photo.
+    with pg.expect_download(timeout=15000) as dl3:
+        pg.evaluate("() => saveDraft()")
+    with open(dl3.value.path(), encoding="utf-8") as fh:
+        mine3 = json.load(fh)
+    photo3 = ((mine3.get("frames") or [{}])[0].get("photo") or {})
+    held3 = bool(photo3.get("data")) and photo3.get("enabled") is False
     pg.click("#menuBtn")
     pg.wait_for_timeout(400)
     pg.click("#menuNewTile")
@@ -685,11 +691,11 @@ with sync_playwright() as sp:
         pass
     pg.wait_for_timeout(300)
     file3 = pg.evaluate(PHOTO_IS)
-    check("...New takes it away and its Undo brings it back, off; and the drawing saved as a file opens with its photo"
-          " there, off",
+    check("...Save as a file writes the photo into the file, marked off; New takes it away and its Undo brings it back,"
+          " off; and the file opens with its photo there, off",
           held3 and not new3["attached"] and undone and undo3["attached"] and not undo3["shown"] and undo3["on"] == "false"
           and file3["attached"] and not file3["shown"] and file3["on"] == "false" and file3["lines"] == off["lines"],
-          json.dumps({"the copy holds the photo": held3, "after New": new3, "after its Undo": undo3, "the file opened": file3}))
+          json.dumps({"the file holds the photo, off": held3, "after New": new3, "after its Undo": undo3, "the file opened": file3}))
     ctx.close()
     # SWITCHED OFF WHILE ITS BYTES ARE STILL BEING READ IN (they are made smaller first, which takes a moment on a
     # phone's photo; held up here so the switch is surely inside it): the bytes are kept all the same. They were
