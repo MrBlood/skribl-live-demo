@@ -53,8 +53,9 @@
  * The looks are each page's stylesheet's (social.css and styles.css, THE PULL
  * TO REFRESH). This file says how far (the mark's height and --pull, 0 to 1)
  * and which moment it is: is-pulling, is-ready, is-busy, is-back, is-still;
- * and html.pull-on, from a pull's first move until the page is at rest. One
- * look is this file's: while the page reloads it turns the ring itself.
+ * and html.pull-on, from a pull's first move until the page is at rest. Two
+ * looks are this file's: as the pull catches it gives the ring its one hop,
+ * and while the page reloads it turns the ring itself.
  *
  * WHAT NEVER STARTS ONE: a second finger; a finger that goes sideways or up
  * first; a page not at its top; a sheet, a menu or a drawer open; a drawing

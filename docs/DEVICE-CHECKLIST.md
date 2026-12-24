@@ -563,6 +563,18 @@ on an iPhone here.
       reloads. Does the page come down ONCE (smoothly, with your finger), or
       does it look like two things moving at once? Two at once means the
       iPhone is stretching the page as well: tell Cal.
+- [ ] THE HOP (Dec 24, your "A and yes"). Pull down slowly and watch the
+      ring: at the moment it finishes drawing it gives one tiny hop, up and
+      home. Keep your finger down, ease the page a good way back up, and
+      pull down again → it hops again. Is the hop enough to know it caught
+      without looking for it? Too little, too much? Tell Cal. The same on
+      the Pad's and Flip's top bar.
+- [ ] With Reduce Motion on (the iPhone's Settings → Accessibility →
+      Motion) → no hop.
+- [ ] ON AN ANDROID PHONE, when a friend has one (none here, so it has
+      never been felt): the same pull gives one short tick as it catches,
+      once the page has been tapped at least once. An iPhone gives none,
+      ever: it lets a web app make no tick.
 - [ ] Pull a little and let go, or pull and push back up → it glides shut and
       nothing reloads.
 - [ ] In Airplane Mode, pull far and let go → it glides shut, nothing
