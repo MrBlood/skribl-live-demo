@@ -3991,6 +3991,45 @@ WHERE IT GOES IN THE ORDER: the owner's to place (6ay, 48). It stands beside
 "Draw to it" (47) and Draw along (24): all three are drawing as something
 that happens in time.
 
+## 6bh. The bump: a phone's own tap when the pull is far enough, and what only an App Store app gets (owner, Dec 23: "Why does Bluesky do it then?")
+
+THE OWNER SAID, Dec 23, the evening the pull to refresh went in (each kept as typed). About 8:55 PM, having tried it on the iPhone:
+
+"The reload works.  On Bluesky when you pull far enough to activate it it kinda jolts the phone.  It feels like I bump"
+
+And, told that a web app on an iPhone cannot make that tap:
+
+"Why does Bluesky do it then?  Look up their GitHub to figure out how they do it"
+
+WHAT BLUESKY'S OWN CODE SAYS (github.com/bluesky-social/social-app, read at 3556c05, Dec 23):
+- THE PHONE APP'S PULL IS THE IPHONE'S OWN (`src/view/com/util/List.tsx`: React Native's `RefreshControl`, which is
+  Apple's built-in control). The bump at the threshold is the iPhone's; Bluesky wrote no code for it.
+- ITS OTHER TAPS GO THROUGH APPLE'S HAPTIC ENGINE (`src/lib/haptics/index.ts`, `expo-haptics`: light, medium, heavy,
+  selection, success, error), which an App Store app may call and a web page may not. Its own words: "Does
+  nothing on web, or when the user has disabled haptics."
+- ITS WEBSITE HAS NO PULL TO REFRESH (`src/view/com/util/List.web.tsx`: `refreshing` and `onRefresh` arrive as
+  `_unsupportedRefreshing` and `_unsupportedOnRefresh`).
+
+WHAT A WEB APP CAN DO, as far as could be read from here (no iPhone in this box; said to the owner so):
+- ANDROID: `navigator.vibrate`, a few milliseconds at the moment the pull becomes far enough. It works.
+- AN IPHONE: nothing, today. Safari has no vibration. One workaround lived from iOS 17.4 to 26.4 (a hidden
+  switch control, which the phone ticks for when it is flipped; flipped by a script); iOS 26.5 closed it (May
+  2026: the tick needs the person's own tap on the switch, and never comes mid-swipe). Read in developers'
+  reports and a WebKit bug (285120), not in Apple's own notes, and not tried on a phone.
+- LATER, MAYBE, FOR NOTHING: browser makers are discussing a haptics feature for web pages (WebKit's standards
+  positions, issue 747). If an iPhone gets it, the pull can use it the same day.
+
+SAID TO THE OWNER, AND THEIRS TO DECIDE:
+- A CUE FOR THE EYE where the hand cannot have one: the ring gives one small hop at the moment it is full
+  (nothing under Reduce Motion). OFFERED AS A MOCK ("Shall I mock the ring's small hop for you to look
+  at?"); not answered as this is written.
+- THE ANDROID TAP. Cal's pick: yes, quietly. Said, not asked plainly yet: it waits for a plain yes.
+- BLOOBY AS AN APP STORE APP: a thin shell round what is there, which is how the bump, and whatever else only
+  apps get, would come to an iPhone. A real project, and money (Apple's developer fee, 99 dollars a year at
+  this writing), so it is the owner's and not begun. Questions before any of it: what else it would give
+  (the phone's own share sheet, notifications without the Home Screen step, the App Store's reach) and what
+  it would cost every release (review, two builds to keep the same).
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough

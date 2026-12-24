@@ -74868,3 +74868,66 @@ CHECKS
 IN THE RECORD'S OWN ENTRY ABOVE (#1501), ONE WORD PUT RIGHT: the finder is `readable(name, html)`; it was first
 called `shown`, a name the suite already used, and the entry kept the first name.
 
+## After v331 -- The pull asks the site before it reloads: a page that cannot come back is not left for (a mend to #1502, Dec 23, the same evening)
+
+FOUND READING #1502's CODE AGAIN, before it had been on a phone. The pull reloaded the page whenever the phone said
+it was online. A phone says it is online whenever it holds a network, signal or none: a lift, a train, Wi-Fi
+that needs a sign-in. There the reload fails, and a Home Screen app, which has no address bar and no reload
+button, is left on the phone's own error page: the only way out is to close the app. The owner asked for the
+pull as a way out "in case it gets stuck"; a pull that could strand the app was the opposite of it, and "never
+stranded" is theirs (Nov 20). It was said in #1502's entry as the next mend, and is mended here, the same
+evening.
+
+WHAT IT DOES NOW (Skribl's lib/pullrefresh.js; one rule for any host):
+- THE PAGE'S MARK MAY NAME AN ADDRESS TO ASK (`data-pull-ask`). Far enough and let go, the ring turns and the
+  gap rests at 64 as before, and the address is asked (a HEAD, nothing cached). A yes (2xx) within five seconds,
+  and the page reloads, after the ring's beat at the least. No answer, any other answer, or five seconds gone,
+  and NOTHING RELOADS: the gap glides shut, the ring turning on as it goes (stopped there it would snap back
+  upright in sight), and the mark gets `skribl:pull-no`.
+- WITH NO SIGNAL AT ALL nothing is asked and the ring never catches: the gap glides shut and the mark gets the
+  same word. (The site used to refuse this one itself, by cancelling `skribl:pull`; the module does it now for
+  any page that names an address, and `skribl:pull` is still a page's to cancel for reasons of its own.)
+- THE SITE NAMES THE HOST'S HEALTH CHECK, /healthz (base.html, by `pull_ask()`, social/__init__.py): open while
+  the site is locked, cheap by design, and it says 503 for a deploy that is not ready, whose pages would not
+  come back either. A host with no such address gets no `data-pull-ask`, and reloads without asking, as before.
+  On `skribl:pull-no` the site's toast says the sentence it already had for this ("That didn't reach us. Check
+  your connection and try again."): no new words.
+- THE PAD AND FLIP NAME NO ADDRESS, on purpose: opened once, they come back from the phone's own copy (their
+  worker's), signal or none, as their Reload row always has.
+
+CHECKS (harness/verify_pull.py, its part 2: four rows more, two changed; the suite 83 rows)
+- THE ROWS (harness/verify_pull.py, its part 2: 36 rows, four of them new and two changed; the suite 83). The
+  page's mark names the host's health check. With no signal: nothing reloads, nothing is asked, the ring never
+  catches, the toast says the sentence. A signal that carries nothing (the address cannot be reached): asked
+  once, the ring turning; nothing reloads; the gap glides shut with the ring still turning; the same sentence.
+  A site that answers 503: the same. An answer that never comes: waited for with the ring turning and the gap
+  at rest at 64, five seconds and no longer. And with the site there: asked once, a yes, and the page reloads.
+- SHOWN RED (harness/tools/breaks.py, each on a server of its own), the unbroken tree 36/36, then eight: the
+  mark naming no address, 30/36 (six rows red, and no stop); any answer taken for a yes, 35/36 (the 503's);
+  an error taken for a yes, 35/36 (the signal that carries nothing); no end to the wait, 35/36; the page told
+  nothing, 33/36 (the three toasts); no signal, and asked all the same, 35/36; asked with a GET, 33/36; the
+  ring stopped as the gap closes, 35/36.
+- THE SUITE MENDED BY A BREAK, again: the first one stopped it (the page had left with the signal still off, so
+  the way back failed too). What a scene changes (the signal, the address) is put back before anything else
+  is asked of the page, and a page that left is the row's red.
+- THE SUITES THE CHANGE TOUCHES, on a tree that held this and the tongue together (the tongue went up right
+  after it, and its entry names the same run): forty-one, every verify_social*.py among them (social.js and
+  base.html are on every page), the pull's own 83/83, the app's and the seam's. 3,838 rows of 3,839:
+  verify_sociallikes 114/115 beside others and 115/115 alone, ONE ROW THAT READS A FADE ON EVERY FRAME and read
+  none of it with three suites running: load, not a defect. The gate's own list 25/25. The full battery was not
+  run: main's run after the merge is.
+- NOTED, NOT OF THIS CHANGE: verify_socialcomments took 765 s beside two others; CI allows it 900.
+
+NOT SEEN ON AN IPHONE: this box has none. docs/DEVICE-CHECKLIST.md has the one tap for it (Airplane Mode, pull,
+the sentence, still on the page).
+
+AND #1502 ITSELF, ON THE OWNER'S IPHONE, about 8:55 PM, ten minutes after it was live: "The reload works." The
+first of the pull seen on a real phone. With it: "On Bluesky when you pull far enough to activate it it kinda
+jolts the phone.  It feels like I bump", and then "Why does Bluesky do it then?  Look up their GitHub to figure
+out how they do it". Read, and answered: Bluesky's is an App Store app, its pull the iPhone's own control, and
+its own code says its taps do nothing on the web (FUTURE.md 6bh has the reading, what a web app can do, and
+what is the owner's to decide). SAID WRONG BY CAL FIRST, AND TAKEN BACK WITHIN THE HOUR: that one known trick
+would make an iPhone tick for a web page. It did until iOS 26.5, by developers' reports; it was said before it
+was looked up.
+
+MAIN after #1502, 51503175748: green, 30 jobs of 30, read at 9:26 PM.
