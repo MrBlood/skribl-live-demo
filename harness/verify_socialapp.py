@@ -3651,6 +3651,69 @@ with sync_playwright() as pw:
                   held.get("added") is True and held.get("no signal") == [False, True] and held.get("still on the post") is True
                   and (held.get("handed back") or 0) >= 1, json.dumps(held))
 
+            # ...AND A REPLY'S: its drawing, kept from page to page, is handed to the editor ONCE, as its page loads
+            # (comments.js fill), so nothing hands it over again if the overlay lets go of it. A desk's page: the box
+            # is in the page there.
+            reply = {}
+            if pid22:
+                ctx2, dk = browser_as(b, lena, "desk", "light")
+                UP22 = """(id) => { const w = document.getElementById(id), toast = document.querySelector('[data-site-toasts] .mu-toast'),
+                  said = document.querySelector('[data-site-toasts] [data-mute-said]'), d = document.querySelector('[data-cm-draft]');
+                  return { up: !w.hidden, ready: w.classList.contains('is-ready'), drawing: !!d && !d.hidden,
+                           toast: toast && !toast.hidden && toast.classList.contains('is-up') && said ? said.textContent.trim() : null }; }"""
+
+                def until_up22(want, secs=12):
+                    t0, got = time.time(), None
+                    while time.time() - t0 < secs:
+                        got = dk.evaluate(UP22, "commentPad")
+                        if want(got):
+                            return got
+                        dk.wait_for_timeout(100)
+                    return got
+
+                def box22():
+                    go(dk, pid22)
+                    if not dk.evaluate("() => { const e = document.querySelector('[data-cm-edit]'); return !!e && e.getClientRects().length > 0; }"):
+                        dk.click(".cm-say", timeout=8000)
+                        dk.wait_for_timeout(700)
+                box22()
+                dk.click("[data-cm-open=pad]", timeout=8000)
+                frc = pad_frame22(dk)
+                if frc:
+                    frc.evaluate("() => { if (window.SkriblHints) window.SkriblHints.hide(); setTool('pen'); }")
+                    fbox = dk.evaluate("() => { const r = document.querySelector('#commentPad iframe').getBoundingClientRect(); return [r.left, r.top]; }")
+                    cat = frc.evaluate("() => { const r = document.getElementById('canvas').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
+                    x0, y0 = fbox[0] + cat[0] + cat[2] * 0.3, fbox[1] + cat[1] + cat[3] * 0.4
+                    dk.mouse.move(x0, y0)
+                    dk.mouse.down()
+                    for i in range(1, 13):
+                        dk.mouse.move(x0 + i * 9, y0 + (i % 3) * 6, steps=2)
+                    dk.mouse.up()
+                    dk.wait_for_timeout(500)
+                    if frc.evaluate("() => typeof recording !== 'undefined' && !!recording"):
+                        frc.click("#recordBtn")
+                    until_up22(lambda g: not g["up"])
+                    dk.wait_for_timeout(1200)          # kept (the box keeps what it holds a moment after)
+                    reply["drawn"] = dk.evaluate(UP22, "commentPad")["drawing"]
+                    box22()                             # another page of the post: the reply as it was kept
+                    reply["kept"] = dk.evaluate(UP22, "commentPad")["drawing"]
+                    ctx2.set_offline(True)
+                    dk.click("[data-cm-edit]", timeout=8000)
+                    lost2 = until_up22(lambda g: not g["up"] and g["toast"])
+                    reply["no signal"] = [lost2["up"], lost2["toast"] == NETWORK22, lost2["drawing"]]
+                    ctx2.set_offline(False)
+                    dk.wait_for_timeout(3200)
+                    dk.click("[data-cm-edit]", timeout=8000)
+                    frc2 = pad_frame22(dk)
+                    until_up22(lambda g: g["ready"])
+                    dk.wait_for_timeout(1200)
+                    reply["handed back"] = frc2.evaluate("() => (typeof strokes !== 'undefined' ? strokes.length : -1)") if frc2 else None
+                close_ctx(ctx2, dk)
+            check("...and a reply's drawing, kept from page to page and handed to its editor once: opened to be changed with"
+                  " no signal it stays on the reply, and it is on the canvas the next time the Pad comes, not an empty one",
+                  reply.get("drawn") is True and reply.get("kept") is True and reply.get("no signal") == [False, True, True]
+                  and (reply.get("handed back") or 0) >= 1, json.dumps(reply))
+
             # A SIGNAL TOO WEAK TO LOAD OR TO FAIL: the editor's page is asked for and nothing answers. (Make still
             # holds the drawing, which it keeps from page to page: taken off, so Draw is offered again.)
             make22(pg)
