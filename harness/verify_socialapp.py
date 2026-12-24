@@ -3556,6 +3556,14 @@ with sync_playwright() as pw:
 
             lena = member(b, "lena", "Lena Brandt")
             ctx, pg = browser_as(b, lena, "phone", "light")
+            # A PLACE THAT NEVER ANSWERS (a signal too weak to load or to fail): a door that takes the knock and says
+            # nothing. A request is sent there and waits, as it would on such a signal. (Held in the check's own
+            # hands instead, a request that goes with its frame leaves the hold unanswered for good, and the log of
+            # a green run ends in tracebacks.)
+            silent22 = socket.socket()
+            silent22.bind(("127.0.0.1", 0))
+            silent22.listen(64)
+            SILENT22 = "http://127.0.0.1:%d" % silent22.getsockname()[1]
 
             # EVERY OVERLAY SAYS THE WORDS: Make's three, a comment's two, the face's one.
             carried = {}
@@ -3733,8 +3741,7 @@ with sync_playwright() as pw:
             if pg.evaluate("() => { const d = document.querySelector('[data-compose-draft]'); return !!d && !d.hidden; }"):
                 pg.tap("#composeSheet [data-compose-remove]")
                 pg.wait_for_timeout(500)
-            holding = []
-            pg.route("**/skribl-pad?compose=1*", lambda route: holding.append(route))
+            pg.route("**/skribl-pad?compose=1*", lambda route: route.continue_(url=SILENT22 + "/skribl-pad"))
             pg.tap("#composeSheet [data-compose-open=pad]")
             pg.wait_for_timeout(2500)
             early = pg.evaluate(PAD22)
@@ -3754,11 +3761,6 @@ with sync_playwright() as pw:
                   and backed["opener"] == "false" and not backed["late"],
                   json.dumps(backed))
             pg.unroute("**/skribl-pad?compose=1*")
-            for route in holding:
-                try:
-                    route.abort()
-                except Exception:  # noqa: BLE001 -- gone with its frame
-                    pass
             pg.tap("#composeSheet [data-compose-open=pad]")
             fr3 = pad_frame22(pg)
             third = until22(pg, lambda g: g["ready"])
@@ -3775,7 +3777,14 @@ with sync_playwright() as pw:
                 pg.evaluate("() => document.querySelector('#composePad iframe').setAttribute('src', 'about:blank')")
                 pg.wait_for_timeout(300)
                 stuck = []
-                pg.route("**/app.js*", lambda route: stuck.append(route) if "/static/" in route.request.url else route.continue_())
+
+                def never22(route):
+                    if "/static/" not in route.request.url:
+                        route.continue_()
+                        return
+                    stuck.append(route.request.url)
+                    route.continue_(url=SILENT22 + "/app.js")
+                pg.route("**/app.js*", never22)
                 t22 = time.time()
                 pg.tap("#composeSheet [data-compose-open=pad]")
                 pg.wait_for_timeout(8500)
@@ -3794,11 +3803,6 @@ with sync_playwright() as pw:
                     out22 = pg.evaluate(PAD22)
                     slow22["Back pressed"] = {k: out22[k] for k in ("up", "make", "said", "toast", "late")}
                 pg.unroute("**/app.js*")
-                for route in stuck:
-                    try:
-                        route.abort()
-                    except Exception:  # noqa: BLE001 -- gone with its frame
-                        pass
             check("an editor's page that came, with one of its files that did not: at six seconds there is no Back (a slow phone's"
                   " Pad is still opening then); at twelve there is, above the page; it puts the overlay away and says nothing",
                   slow22.get("held a file of the editor's", 0) >= 1 and slow22.get("the editor's page came") == ["/skribl-pad", True]
@@ -3806,6 +3810,72 @@ with sync_playwright() as pw:
                   and 11.5 <= slow22.get("Back after", 0) <= 16 and slow22.get("then", {}).get("back") == ["Back", True, 44]
                   and slow22.get("Back pressed") == {"up": False, "make": True, "said": None, "toast": None, "late": False},
                   json.dumps(slow22))
+
+            # BY THE OTHER DOOR: a draw-back (theirs under the pen) and a draft opened on its canvas ask for the editor
+            # without Make's Draw (padOver `underlay`, `openDraft`), and are watched as the overlay comes up. Shown by
+            # a break that stayed green: with that start of the watch taken out, every row above still passed.
+            drew22 = {}
+            DRAWN22 = {"version": 2, "schemaVersion": 2, "playbackMode": "replay", "canvasSize": {"cssWidth": 816, "cssHeight": 612},
+                       "frames": [{"strokes": [{"x": 300 + i * 8, "y": 300 + (i % 7) * 9, "color": "#7c5cff", "size": 8,
+                                                "t": i * 30, "start": i == 0} for i in range(30)], "strokeGroups": [30]}]}
+            go(pg, "/")
+            st22, theirs22 = pg.evaluate("""async (body) => { const t = document.querySelector('meta[name="social-csrf"]').content;
+              const r = await fetch('/posts', { method: 'POST', credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': t }, body: JSON.stringify(body) });
+              const j = await r.json().catch(() => ({})); return [r.status, j.post || null]; }""",
+                                         {"words": "A drawing to answer.", "payload": DRAWN22})
+            drew22["a drawing posted"] = [st22, bool(theirs22)]
+            if theirs22:
+                go(pg, "/p/" + theirs22)
+                pg.route("**/skribl-pad?compose=1*", lambda route: route.continue_(url=SILENT22 + "/skribl-pad"))
+                t22 = time.time()
+                pg.tap(f'[data-drawback="{theirs22}"]')
+                up22 = until22(pg, lambda g: g["up"], secs=10)
+                drew22["the overlay up"] = [up22["up"], up22["ready"]]
+                late22b = until22(pg, lambda g: g["late"] and g["back"][1], secs=10)
+                drew22["Back after"] = round(time.time() - t22, 1)
+                drew22["then"] = {k: late22b[k] for k in ("up", "ready", "late", "back")}
+                if late22b["late"]:
+                    pg.tap(".facepad.is-late .facepad-back")
+                    until22(pg, lambda g: not g["up"])
+                    pg.wait_for_timeout(400)
+                    out22b = pg.evaluate(PAD22)
+                    drew22["Back pressed"] = {k: out22b[k] for k in ("up", "late", "toast")}
+                pg.unroute("**/skribl-pad?compose=1*")
+            check("by the other door, a draw-back (and a draft opened on its canvas): the editor asked for with theirs under the"
+                  " pen and nothing answering is watched the same; Back after six seconds, and it puts the overlay away",
+                  drew22.get("the overlay up") == [True, False] and 5.5 <= drew22.get("Back after", 0) <= 12
+                  and drew22.get("then") == {"up": True, "ready": False, "late": True, "back": ["Back", True, 44]}
+                  and drew22.get("Back pressed") == {"up": False, "late": False, "toast": None},
+                  json.dumps(drew22))
+
+            # WHERE MAKE WENT WITH THE EDITOR: How it works' "How the Pad works" (and a draft's tile) opens the two
+            # together, the sheet unseen under the editor, and with nothing brought the sheet goes with it. So there
+            # is no line of Make's to say it in: the toast does, with nothing over it now (compose.js onLost, its
+            # other half).
+            DOOR22 = """() => { const w = document.getElementById('composePad'), make = document.getElementById('composeSheet');
+              const t = document.querySelector('[data-site-toasts] .mu-toast'), said = document.querySelector('[data-site-toasts] [data-mute-said]');
+              const r = t ? t.getBoundingClientRect() : null, up = !!t && !t.hidden && t.classList.contains('is-up') && r.height > 0;
+              let seen = false;
+              if (up) { const was = t.style.pointerEvents; t.style.pointerEvents = 'auto';
+                const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); t.style.pointerEvents = was;
+                seen = !!e && (e === t || t.contains(e)) && +getComputedStyle(t).opacity > 0.9; }
+              return { up: !w.hidden, make: !make.hidden, toast: up ? said.textContent.trim() : null, seen: seen, at: location.pathname }; }"""
+            go(pg, "/how")
+            ctx.set_offline(True)
+            pg.tap('a[data-how-editor="pad"]')
+            t22, door22 = time.time(), None
+            while time.time() - t22 < 12:
+                door22 = pg.evaluate(DOOR22)
+                if not door22["up"] and not door22["make"] and door22["seen"]:
+                    break
+                pg.wait_for_timeout(100)
+            ctx.set_offline(False)
+            check("where Make went with the editor (How it works' door, a draft's tile: the two open together, and the sheet"
+                  " goes with the editor): the toast says why, painted, nothing over it, and the person is on the page they"
+                  " were on",
+                  door22 == {"up": False, "make": False, "toast": NETWORK22, "seen": True, "at": "/how"}, json.dumps(door22))
+            silent22.close()
             close_ctx(ctx, pg)
         except Exception as exc:  # noqa: BLE001
             stopped(22, exc)
