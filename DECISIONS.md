@@ -74263,7 +74263,9 @@ above), on the tree this branch stood on then. It stands on the mended main now;
 
 WHAT IT DOES TO THE PAD AND FLIP: nothing of theirs is changed (their own keepers already wrote at once).
 AGAINST THE PILLARS: kind (nothing typed is lost, and nothing is said twice). Nothing on screen changes.
-THE GRID'S OTHER SQUARES were tried the same afternoon; what each said is in the handoff under this entry.
+THE GRID'S OTHER SQUARES were tried the same afternoon; what each said is in the entry on what the walk and
+the grid found, two under this one. (Written at first as "the handoff under this entry"; the finds were
+given an entry of their own that evening.)
 
 THE TWO OTHER REDS OF MAIN'S RUN AFTER #1494 (the entry above): verify_musicundo 106/106 alone here,
 verify_socialfollow 89/89 alone here. And the four jobs run again on CI (read
@@ -74316,3 +74318,393 @@ WHAT IT DOES TO FLIP: shared. lib/modetab.js and lib/savedrafts.js are both edit
 AGAINST THE PILLARS: kind (words a person can act on, where the browser's were nobody's); crisp (the tab's
 foot on the paper's edge, to the part of a pixel). DOES IT HELP SOMEONE BECOME MORE FULLY THEMSELVES: no
 more than any mend does; it keeps the page out of the way of the drawing.
+
+## After v331 -- The three days so far: what the walk and the grid found, and where each stands (Dec 22 night to Dec 23, 5 PM)
+
+WRITTEN DOWN AS THE SESSION ENDS, from the notes it worked from (they go with its container): the brief's
+first hours and its day one, 1 (docs/THREE-DAYS.md). F is the walk, G the grid, B what a mend left for the
+board. The pictures went with the container; the practice site makes them again in a few minutes
+(harness/tools/practice_site.py).
+
+THE WALK, the brief's first hours (Dec 22 night into Dec 23 morning): a visitor, a returning artist and a
+friend, on the practice site, a phone with a finger, Blooby's dress. AS FOUND; none of the thirteen is
+mended unless a line says so. Each is for the board or for a mock, as it says.
+
+F1. EMPTY GALLERY'S WORDS ARE UNTRUE SINCE DEC 8. Everyone's Gallery (/explore) and the visitor's front page
+    ("Fresh from everyone") with no art say "No drawings here yet. Share one in a post, and it shows up here."
+    Since the Gallery became art (SOCIAL-SITE 85), a drawing in a post with words never shows there: a practice
+    site with 14 drawn posts shows this line. A person's own tab got true words that day ("No art here yet. When
+    you post a drawing as art, it shows up here."). social/templates/social/home.html:51, explore.html:99.
+F2. EMPTY GALLERY SHOWS ITS PILL (Everyone/Hot/Moving) AND SEARCH OVER NOTHING. Owner: "If there's nothing there
+    we don't need the filter sliders do we?" (DECISIONS 15542). Check the record for the Gallery before touching.
+F3. (visitor) THE FRONT PAGE WITH NO ART: a heading "Fresh from everyone" over one line of nothing, while Home's
+    posts hold 14 drawings a visitor never sees. For the board (what a visitor meets when art is thin).
+F4. THE PAD'S PEN BUTTON IS A BLANK LILAC SQUARE for its first seconds (Studio -> Draw, 2.5 s after load on this
+    box, unthrottled): the pen's picture is a canvas a later script draws (#penSwoosh), Paper has no ring yet,
+    Undo/Redo look live. Time it with the first-ink measure (Day 1.2): when does the pen show, when can it draw.
+F5. STUDIO -> DRAW (the auditor's find 2, seen): "Just you in here. Nothing leaves until you release it." then the
+    canvas says "Blooby records as you go — post it and it replays" and "Everyone sees it on this paper"; the top
+    button says Post. For the mock (owner's words, picked on purpose).
+F6. THE SHAPE PICKER'S LITTLE POINTER POINTS BETWEEN THE PEN AND THE ERASER, NOT AT SHAPE (phone, Pad's own page,
+    Blooby's dress): pop left 14, pointer at 64px -> x=78; Shape's middle x=178.5; pen 63, eraser 120. styles.css
+    9084 `--pop-point: 64px` is fixed on a phone ("so it reads as belonging to the button below it"). Check Flip,
+    the composer, 360 wide, the tray and the stamps shelf; look up when 64 was right (history deepening).
+F7. TWO LENGTHS FOR ONE PIECE: while the take runs the header says "0:32 plays 0:33"; watching it, "Drawn in 39
+    sec". Which is true of what? (Pauses: Trim is on.) Check before calling it anything.
+F8. WORDS COME BACK UNSEEN (the waiting question, seen as a person): "Draft restored" over a blank canvas saying
+    "Draw anything"; the line is only found by Shape -> Text (and the picker is back on Line). The Studio's page
+    shows nothing waiting either ("Room for a quick doodle...").
+F9. "KEEP DRAWING" TWICE: the Studio's Keep drawing opens the Pad on a finished take, the canvas locked until the
+    "+ Keep drawing" pill is tapped too. (The lock after a take is deliberate, START-HERE; whether the Studio's
+    own button should open it ready to draw is the owner's, on the board.)
+F10. THE PEN COMES BACK PURPLE: blue picked, the piece saved, opened again from the Studio (Keep drawing): the
+    pen is the starting purple, so the "second try" was drawn in the wrong colour. The starting colour is the
+    owner's pick (DECISIONS 12665); whether a piece opened again brings its pen (colour, size, brush) is a
+    board question.
+F11. THE KIND KITTEN TEST FAILS WITH TODAY'S TOOLS: Studio piece -> Keep drawing -> Undo the hill, draw another
+    -> Save says "Draft updated" and the first try is gone (the Studio holds one piece, the second; its name
+    still "The hill, first try"; "1 sitting"). The card's menu: Save as a .skribl file, Rename, Delete. No copy.
+    The only way to keep a try is a file on the phone, before changing it. For Day 2.3's mock: the smallest
+    thing (a copy made from the card's menu, or Save asking "Update it / Keep both") beside now; 6bc stays a
+    proposal.
+F12. "Drawing back on The's": the pill takes the first word of a name ("The Owner" -> "The's"). The practice
+    site's own made-up name; but a name that opens with a title or an article reads wrong the same way. Small.
+F13. THE DRAW-BACK'S PILL SITS ON THE CANVAS: "Drawing back on X's · Theirs" covers about 285 by 58 px at the top
+    of what shows of the canvas (with a drawer open too, when the canvas has slid up under it). A line that
+    starts under it never starts: my moon's first try landed on the pill. Read "Draw back" in the record first.
+
+
+THE GRID (the brief's day one, 1), tried by hand on the practice site, a phone, Blooby's dress:
+G1. A PIECE FROM THE STUDIO, CHANGED, THE TAB CLOSED, NO SAVE: NOTHING LOST. The change is on the device (the
+    Pad's own draft); the Studio's copy is as saved. Keep drawing on it again opens the Pad on the DEVICE's
+    newer copy and asks "Open "Grid piece"? What's on your canvas now goes to Drafts first. [Open it] [Keep
+    drawing]" while the canvas IS Grid piece, newer. Open it: the newer one is filed as a SECOND draft with the
+    SAME NAME ("Also working on: Grid piece"), the older opens. Safe, and confusing: two pieces of one name,
+    the ask about a thing you are looking at. This is the owner's waiting question (does a piece opened from
+    the Studio save itself? default yes): these pictures are its "now" (g05-reopened, g06-studio-two).
+G2. SIGNAL GONE AS POST IS PRESSED (Make, words and a drawing): "That didn't reach us. Check your connection and
+    try again."; words and drawing stay in the sheet. KEPT.
+G3. THE POST REACHES BLOOBY, ITS ANSWER IS LOST, POST PRESSED AGAIN: one post, and the page goes to it. KEPT,
+    ONCE. (The words after the lost answer still say it did not reach us; a retry is safe.)
+G4. SIGNED OUT SOMEWHERE ELSE, THEN POST (Make, words and a drawing): "You've been signed out. Sign in again to
+    post." Words and drawing stay; after a reload and the passkey, Make still holds both. KEPT. THE GAP: the
+    sentence offers no way to sign in (a visitor's ask has [Not now] [Sign in] and "It stays right here while
+    you do."); the person has to think of reloading. For the board: the same ask for a member signed out.
+G5. STORAGE FULL (the Pad's own page; every write to the phone refused): a pill at once, and it stays: "Storage
+    full — not saved". TRUE AND SAID. THE GAPS: it offers no next move, though one works (the menu's Save puts
+    it in the Studio, on the account: "Saved to your drafts", and it is there after the tab goes); and after
+    that Save the pill still says "not saved", which is no longer true of the drawing. For the board: the pill
+    offering "Keep it in your Studio" (signed in), and going once it is kept there.
+G6. *** A LOSS *** TWO TABS OF ONE DOOR OVER A PAGE (Make's Draw, both opened blank): A draws a line, B draws a
+    line, both tabs go; Make's Draw again holds B's line alone. A's is gone, and nothing was said. The Pad's own
+    page has a keeper for this ("Another drawing is waiting, from a different tab", lib/othertab.js); a door
+    over a page keeps one drawing a door a person (lib/composekeep.js), and the second tab writes over the
+    first. MENDED, #1485.
+G7. *** A LOSS, THE SAME FAMILY *** TWO TABS OF MAKE, EACH WITH WORDS: A types a line, B types another, both
+    tabs go; Make again holds B's words alone ('B: another thought, typed in the other tab'). A's are gone,
+    nothing said. Make's words are one shelf a person (window.SocialKept, social.js). MENDED, #1485.
+
+MENDED Dec 23, about 2 to 3 AM (#1485, "Two tabs lose nothing"):
+- G6 (two tabs of a door over a page, a drawing in each): each kept; the door's own opens, the other is
+  offered in the Pad's own line; Keep for later and Open it lose neither; a post lets go of its own only.
+- G7 (two tabs of Make, words in each; a comment's the same): come back as one, each tab's on its own line.
+- THE BRIEF'S WAITING SQUARE (two tabs of one editor, each holding only words): Keep for later filed an
+  empty draft and the words were gone; Open it kept one tab's words over the other's. Now neither.
+
+FOR THE BOARD, FROM THAT MEND:
+B1. A PIECE SAVED WITH WORDS WAITING IN TEXT'S BOX DOES NOT CARRY THEM (to verify by hand: type, do not
+    Write it, Save, New, open the piece). A saved drawing is its lines; the box is working state. So a
+    drawing with words waiting cannot be "kept for later" whole, and the question now says
+    "Couldn't keep it — it stays waiting" (words it already had). Kinder would be: a saved piece keeps the
+    words you typed for it. That changes what Save and Open do, so it is the owner's, with a picture.
+B2. YOUR PROFILE'S FIELDS IN TWO TABS: one record, the last typed in. Two half-typed bios do not join.
+    Left, and said: three short fields, and nothing drawn.
+B3. TWO TABS OF EDIT POST: their words come back joined, each on its own line: lossless, and odd to read.
+
+ALSO FOUND ON THE WAY TO #1485, by reading the code cold: three holes in the two tabs taking turns (a posted
+drawing offered as one that waits; another tab's drawing drawn over after a reload and Edit drawing; one
+copy of two let go), all mended in it. And two things the checks caught: the host's file past its byte
+ceiling (verify_inline; held, not raised) and three same-named functions in both editors (verify_surfaces).
+STILL TO DO FROM IT, not known done as this is written: two sanity breaks of the shared module's words rule
+(verify_keepsheet 7).
+
+THE GRID, Dec 23 afternoon:
+G8. THE PAD x BACK (1h): one line drawn, Back at once (inside the keeper's wait): Draw again holds it, and
+    Forward holds it. KEPT. (The Pad's and Flip's own drafts go down at once as the page goes: localStorage,
+    editor_draft.js flushPadDraft, flip.js flushFlipDraft; a drawing over a page writes itself into its own
+    note as the page goes, lib/composekeep.js `going`.)
+G9. *** A LOSS, 1 TRY IN 40 *** WORDS TYPED IN MAKE, THE PAGE LEFT AT ONCE (Back; inside the 400 ms wait):
+    after Back the note is signed (localStorage `blooby_kept:<who>`: put was called as the page went) and
+    THE STORE HAS NO RECORD: the write went to IndexedDB, which answers later, and the page was gone first.
+    Seen on the first try and at run 30 of forty; thirteen other tries kept. keep() restarts its 400 ms
+    wait at every letter, so a sentence typed without a pause rides whole on that last write.
+    The same shelf keeps a comment's words, an edit's and the profile's fields (social.js SocialKept).
+    MENDED, #1497: what is put goes into the note too (localStorage, at once), whole where small and without
+    its drawing where not; get gives the note's where the store has nothing newer.
+    THE MIRROR (words rubbed out, the page left at once, do they come back?): 0 of 40. Not seen.
+G10. *** MARKS NOBODY MADE, EVERY TIME *** A LINE IN MAKE TWICE: type a line in Make, put Make away
+    (Cancel), tap a post, come Back, open Make: 'A hill, and the moon over it.\nA hill, and the moon over it.'
+    Back makes the page again here (not from the browser's own store), the browser puts the field's words
+    back, and putBack adds the kept words over "what was typed while it was on its way" (compose.js putBack;
+    comments.js fill has the same line). Since #1453 (Dec 21). Chromium; an iPhone not tried.
+    MENDED, #1497: each once (SocialKept.once(kept, typed)).
+G11. Back with Make open: Make is not a history entry (history.length the same), so the phone's Back leaves
+    the page under it. For the board, not a fault: "Never stranded" is about arrows; whether Back should
+    close a sheet first is the owner's.
+
+G12. A COMMENT x THE SIGNAL GONE AS IT IS SENT (6c): "That didn't reach us. Check your connection and try
+    again."; the words stay in the box; sent again with the signal back, it is posted once. KEPT AND SAID.
+G13. A LETTER x THE SIGNAL GONE AS IT IS SENT (4c): a line under the bar for about two and a half seconds,
+    "That didn't send. Try again in a moment; your letter is still here.", AND THE EDITOR GOES AWAY to the
+    list of people ("Write to..."), as it does when a letter is sent. The letter is kept: tap the person
+    again and it is there, whole. KEPT AND SAID. FOR THE BOARD: "still here" is said of a letter that has
+    just gone from the screen, in a line that is gone in a moment; Make keeps its sheet open with the line
+    in it when a post does not reach us. The same for a letter is a change to how Send behaves: the owner's.
+G14. A FACE x THE SIGNAL GONE AS IT IS SAVED (5c): on the last step ("Place it in the circle", Use this
+    face) the sheet says "That didn't reach us. Check your connection and try again." and stays open with
+    the face in its circle; pressed again with the signal back, it is the profile's face. KEPT AND SAID.
+G15. A PIECE FOR THE STUDIO x THE SIGNAL GONE (9c): the menu's Save, its name's bar, Save: the toast said
+    "Failed to fetch" (the browser's own words; an iPhone's are "Load failed"). The drawing stays on the
+    canvas and on the device; Save again with the signal back: "Saved to your drafts", once in the Studio.
+    KEPT, AND SAID IN NOBODY'S WORDS. MENDED, #1498 (lib/savedrafts.js, both editors): "That didn't reach us. Check
+    your connection and try again." Row in verify_clouddrafts (section 9).
+    AND SEEN ON THE WAY, the tab's first day: with the name's bar open (the menu's Save) the tab stood 5px
+    into its card; with Tune open on a phone the tab's foot was half a pixel into the paper (the paper on a
+    part of a pixel, the tab rounded off it and not placed again). BOTH MENDED, #1498 (lib/modetab.js): it steps
+    aside for the name's bar; its foot is the paper's own edge wherever the paper is. Rows in verify_hello.
+G16. *** A LOSS, SILENT, FOR THE OWNER *** A POST BEING WRITTEN x STORAGE FULL (3d): a line typed in Make on
+    a phone that can keep nothing (every write refused): nothing is said, and with the page gone and back
+    Make is empty. By its own design ("Where storage is refused ... the sheet works as it did, and nothing
+    is kept"); the Pad says "Storage full - not saved" of a drawing, Make says nothing of words. WHAT
+    MENDING WOULD TAKE: (a) say so in the sheet, kindly, the moment a keep is refused ("This phone is full,
+    so this isn't being kept. Post it before you leave."): new words on screen, the owner's; (b) and keep
+    the words where no storage is needed for as long as the tab lives (the page's own history entry: there
+    after a reload and Back, not after the app is closed): no new words, a mend. With G5 (the Pad's pill
+    that offers no next move) on the board.
+G17. A COMMENT x SIGNED OUT SOMEWHERE ELSE (6e): "You've been signed out. Sign in again to reply."; the
+    words stay in the box. KEPT AND SAID; the same gap as G4 (no way to sign in is offered): the board.
+    (theo's session on the practice site is ended by it, as mira's was.)
+G18. A VIDEO BEING MADE x THE APP PUT AWAY (8), tried here only: Make the video, the page frozen six seconds
+    at "Encoding video... 23%", brought back: the make went on to its end and the sheet closed; the drawing as
+    it was. An iPhone not tried (it suspends a page put away; the screen is kept on while a video is made).
+    AND "Your video" on a phone held sideways: the sheet is 527px tall in a 402px screen and scrolls inside
+    (Make the video is under the fold, reached by a scroll): cramped, not broken; turned back, the same.
+G19. A NEW VERSION ARRIVING MID-DRAWING (1j): by the record (lib/offline.js, 2): never a reload by itself
+    ("a reload in the middle of a stroke is the thing it must not do"); the Pad and Flip say "A new version
+    ... is ready - Reload", and the draft is written as the page goes. KEPT BY DESIGN; verify_offline holds it.
+THE WAY OUT, AND THE RECORD READ LATE (lib/offline.js, 3 and 4): in the Home Screen app the editors' menu HAS
+    a Reload row ("Reload: Get the newest version"), and Skribl's old Library HAS pull to refresh ("Pull to
+    refresh", "Release to refresh", "Refreshing..."; 64px), built when the owner first asked ("shouldn't the
+    app refresh on pull down now that it's full screen?"); the editors got none on purpose ("a downward stroke
+    must never reload the page"). Said to the owner at about 4:14 PM; the mock's words changed to those.
+
+THE GRID ITSELF, AS IT STANDS (what a person makes, down; what goes wrong, across). "suite" is a row main
+runs after every merge; "hand" was tried on the practice site, a phone, Blooby's dress.
+ACROSS: a the tab closed or the page reloaded; b the phone asleep (the app put away or killed); c the signal
+gone as it is sent; d storage full; e signed out somewhere else; f a second tab; g a different account;
+h Back; i New and Undo; j a new version mid-drawing; k "and a moment later" (as the pen lifts, as the answer
+is lost).
+1 A DRAWING (the Pad's own page): a KEPT suite (verify_drafts 1); b KEPT suite (drafts; verify_keepsheet 3);
+  c KEPT hand G2, G3; d SAID hand G5 (the board: a next move); e SAID AND KEPT hand G4 (the board: a Sign in
+  button); f KEPT (verify_drafts, two tabs), words alone MENDED #1485; g KEPT suite (keys carry the person);
+  h KEPT hand G8; i KEPT suite (verify_newundo); j KEPT BY DESIGN G19 (verify_offline); k KEPT suite
+  (verify_keepdrawing 2).
+2 A FLIP: as the Pad (verify_drafts, verify_flipdraft, verify_newundo; shared modules); f words alone MENDED
+  #1485. Not walked by hand square by square.
+3 A POST BEING WRITTEN (Make: words, a drawing): a KEPT suite (verify_keepdrawing 1, 7, 10); b KEPT suite
+  (keepdrawing 2); c KEPT hand G2, G3; d *** A SILENT LOSS, hand G16: THE OWNER'S, put to them Dec 23 ***;
+  e SAID AND KEPT hand G4; f MENDED #1485 (G6, G7); g KEPT suite (keepdrawing 3); h MENDED #1497 (G9, G10;
+  the board: G11); i KEPT suite (keepdrawing 5); k KEPT hand G3.
+4 A LETTER: a KEPT suite (keepdrawing 1); c KEPT AND SAID hand G13 (the board: the editor goes away);
+  f NOT TRIED (letters keep by their own way).
+5 A FACE: a KEPT suite (keepdrawing 1); c KEPT AND SAID hand G14; f as 3 (the same keeper).
+6 A DRAWN COMMENT: a KEPT suite (keepdrawing 1, 7); c KEPT AND SAID hand G12; e KEPT AND SAID hand G17 (the
+  board, as G4); f MENDED #1485.
+7 A SONG: a KEPT suite (keepdrawing 6; keepsheet 2).
+8 A VIDEO BEING MADE: b hand G18, in Chromium only (the make went on to its end); AN IPHONE NOT TRIED.
+9 A PIECE IN THE STUDIO: a KEPT hand G1 (a confusing ask: the owner's waiting question); c KEPT, and said in
+  the app's own words since #1498 (G15).
+NOT TRIED AT ALL: 4f; a Flip by hand; anything on a real iPhone.
+
+## After v331 -- Handoff, Dec 23 evening: nothing typed is lost, a tab on the paper, the owner's phone, and a pull to refresh to build
+
+The session after Dec 22 night's handoff, from about 10:05 PM that night (Mountain Time) through Dec 23,
+wrapped up on the owner's word at about 4:50 PM: "We've compacted the conversation a bunch is there a way
+to start another session?  Can you just shift sessions?  Can you Open a new one and transition cleanly
+with memory?" Said back: yes; the memory is these files, not the chat; so the mends in flight were landed,
+the working notes written into the record (the entry above this one), and a new session opened on
+docs/NEXT-SESSION.md's message. Not sealed since v331, and that is fine.
+
+THE THREE DAYS (docs/THREE-DAYS.md) STAND ABOUT HALFWAY THROUGH DAY ONE. Told to the owner so at about
+3:55 PM ("How far along in the plan are you?"); their answer: "Keep going".
+
+MERGED since the last handoff, Mountain Time (Dec 22 for the first, Dec 23 after):
+- #1483, 11:10 PM. One red row on main after #1481: the Pad's long drawing read partway on any runner.
+- #1484, 1:50 AM. BEFORE THE STORY: main's second run is a real one on PostgreSQL (a suite that boots a
+  server of its own asks harness/owndb.py for its database; ten shards), and what could never tell the two
+  engines apart runs once.
+- #1485, 6:19 AM. TWO TABS LOSE NOTHING: a drawing over a page, what is typed, and words waiting in Text's
+  box (the grid's G6 and G7, and the brief's waiting square).
+- #1487, 7:11 AM. Main red after #1485: verify_keepdrawing in two halves; the local runner names a suite
+  near CI's ten minutes.
+- #1488, 10:13 AM. THE WAIT A HAND CAN FEEL, its first piece: How it works' own scripts come once the page
+  is up, and the first open's budget is held in Blooby's own dress. harness/tools/firstink.py times first
+  ink off Chrome's own film of the screen.
+- #1490, 11:53 AM. Main red after #1488: a draw-back asks for its note-keeper's file by name, and waits.
+- #1491, 1:12 PM. THE OWNER'S IDEA AND PICK: PAD and FLIP on a tab that sits on the paper, both editors.
+- #1492, 2:05 PM. Main red after #1490, and not of it: on PostgreSQL, Load more lost one of two cards at a
+  tie (Python had put in order again what the database had ordered, by other letters).
+- #1493, 2:28 PM. The record: the word on the tab ("too big for the tab?"), left for another time.
+- #1494, 3:52 PM. THE OWNER'S PHONE, first mend: turned sideways, the editors keep their words' size; the
+  recorder says where the phone takes its screen to be.
+- #1496, 4:46 PM. Main red after #1494, and Cal's: that line reached a host's own page.
+- #1497, 5:02 PM. THE GRID: words typed and the page left at once are kept (lost one try in forty), and a
+  line comes back once, not twice.
+- #1498, 5:18 PM. The tab steps aside for the name's bar and stands on the paper's own edge; Save with
+  no signal says so in the app's own words.
+- This one: the walk's and the grid's finds in the record (the entry above), the device checklist's lines
+  for Dec 23, docs/NEXT-SESSION.md's message, and this handoff.
+No table, no migration, nothing in the install.
+
+THE RUNS, every job read:
+- MAIN after #1491, 51427774132: green, 30 jobs of 30.
+- MAIN after #1492, 51437908423, and after #1493, 51442354690: green, every job.
+- MAIN after #1494, 51457526849: FOUR JOBS RED, read at 4:25 PM. Two were Cal's (verify_standin on sqlite
+  1/16 and postgresql 2/10; mended in #1496, the entry four above). Two were the box being busy
+  (verify_musicundo on sqlite 15/16, verify_socialfollow on postgresql 8/10: each green alone here, and
+  each job green run again). The run stays red, as that tree is. MAIN'S WATCH OPENED ISSUE #1495 ("main is
+  red at 835ad8f") for it; the next fully green run closes it by itself. If it is open after one, look.
+- MAIN after #1496, 51466626410: RUNNING as this is written (5:20 PM), 3 jobs green of 30 and none red yet.
+- MAIN after #1497, 51469184037: CANCELLED WHILE IT WAITED, when #1498's push took its place (the workflow's
+  own way with a run that has not started). NOT A RED, AND NOT A READ.
+- MAIN after #1498, 51471687506, and after this handoff: NOT READ. THE NEXT SESSION'S FIRST JOB, every job.
+  What rides on it unread by a full run on its own tree: #1497 (its whole battery ran on its branch before
+  #1496, 27 of 29 jobs green, the two red being main's own of that hour) and #1498 (thirteen suites here).
+- HERE: each pull request quotes its suites and its breaks; the gate's own list 25/25 before each push.
+
+WHERE THE THREE DAYS STAND, by the brief's own numbers:
+- THE FIRST HOURS (a visitor, a returning artist, a friend): walked. Thirteen finds, F1 to F13, in the
+  entry above; none mended, each for the board or a mock.
+- BEFORE THE STORY: done (#1484).
+- DAY ONE, 1, NOTHING IS EVER LOST: every square of the grid tried but a letter in two tabs, a Flip by
+  hand, and anything on a real iPhone. Three losses found and mended (#1485, #1497). ONE LOSS IS THE
+  OWNER'S, G16, put to them at the session's end: a line typed in Make on a phone that can keep nothing is
+  gone with the page, and nothing is said.
+- DAY ONE, 2, THE WAIT A HAND CAN FEEL: How it works' scripts are out of the first open and the budget is
+  held in Blooby's dress (#1488; first ink on a slow phone, Home's Make then Draw 5.26 to 5.17 s, the
+  Studio's Draw 5.18 to 5.07 s, Flip 6.34 to 5.78 s). STILL TO DO: the drawer's markup out of the page (the
+  next piece; #1488's entry says what it needs); a draft coming back and a shared drawing's first playable
+  frame, timed; and THE PHONE'S OWN STOPWATCH on Running Blooby (tap to painted, by page, totals only): the
+  owner's yes is in the brief ("that one is a yes already, show me its picture when it is in"). It needs
+  its line in Privacy.
+- DAY TWO AND DAY THREE: not begun. BRING ME: not begun; the board's first items are in the entry above.
+
+THE NEXT SESSION'S FIRST JOBS, in this order:
+1. MAIN'S NEWEST RUNS, every job (the list above says which were not read).
+2. BUILD THE PULL TO REFRESH. THE OWNER'S YES, Dec 23, about 4:25 PM, to the mock "A way out when it gets
+   stuck" (https://claude.ai/artifact/GoDyCBHyzNfFHoBHnrqbwu): "I guess build it.  Other sites just show
+   the reloading when you pull down far enough.  Here it is on Bluesky", with a picture of Bluesky's Home:
+   the posts drawn down about a quarter of the screen under the tabs, and in the gap a small grey spinner,
+   centred, near the top. No words, no pill.
+   SAID BACK: "pull down far enough and a spinner shows, then the page reloads. No words, like Bluesky. On
+   the Pad and Flip the pull starts on the top bar only, so a line on the paper is never a reload."
+   CAL'S READING OF IT, until the owner says otherwise: the mock's pill and its words go (it said "Pull to
+   refresh", "Release to refresh"); the page comes down with the finger and a spinner shows in the gap;
+   pulled far enough and let go, it reloads; let go sooner, it glides back and nothing happens. Every page
+   of the site, and the Pad's and Flip's top bar; never the paper, a sheet, a drawer or the full-screen
+   player; nothing on a desk (a browser has its own). Flip: shared.
+   WHAT IS THERE ALREADY (read late, and said to the owner): lib/offline.js gives the editors' menu a Reload
+   row in the Home Screen app, and Skribl's old Library a pull at 64px with those words and a turning ring
+   (`.pull-ring`); `html.has-pull` stops the page's own rubber band. The editors got none on purpose: "a
+   downward stroke must never reload the page". A reload loses nothing: the draft goes down as the page
+   goes (verify_offline), and what is typed since #1497.
+   BEFORE BUILDING, ONE LINE to the owner naming what will change; THEN ITS PICTURE WHEN IT IS IN, light and
+   dark. Its checks shown red first; reduced motion keeps it still, never abrupt; the site's count of soft
+   shadows stays none.
+3. THE REST OF THE OWNER'S PHONE ("Turning the phone sideways then back messes it up.  Also, so many times
+   after doing a lot of things it just locks up and no buttons work."). WHERE IT STANDS: in Chromium at a
+   phone's size, turned and turned back, the Pad, Flip, Home, the Studio and Your video come back the same
+   picture; the one fault found and mended is the words' size (#1494). THE LIKELY CAUSE BY THE RECORD, NOT
+   CONFIRMED: November's iPhone fault (the Home Screen app left measuring its screen short; it lasts until
+   the app is opened again). The site got its cure on Nov 27 (THE APP'S FRAME); THE PAD AND FLIP HAVE NONE.
+   A guard for them is the next mend; what makes an iPhone measure again on a page that does not scroll is
+   not known here. ASKED OF THE OWNER AND NOT ANSWERED: which screen it locks up on; a screenshot next
+   time; whether closing the app and opening it always cures it; and a Copy log from
+   blooby.app/skribl-pad?inputlog in Safari (the recorder cannot be turned on inside the Home Screen app
+   yet: a way to turn it on there is worth building). No iPhone here: nothing of this was seen on one.
+4. G16: keep Make's words where no storage is needed for as long as the tab lives (a mend, no new words);
+   and the sentence in the sheet when a keep is refused, WHICH IS THE OWNER'S, with a picture.
+5. THEN THE BRIEF, from day one, 2's remainder.
+
+WAITING FOR THE OWNER, one at a time, in plain words, the default first (none is a yes until it is said):
+- THE BRIEF'S SEVEN ("With me"), none asked yet this session; the Dec 22 night handoff has each default.
+  1's page: https://claude.ai/artifact/NvMQUrpZ18qW94EYaD6UYn.
+- THE WORD ON THE TAB. The owner: "The text seems too big for the tab?", then "Leave the tab alone for now,
+  we will come back to it another time". Its page, which the owner's own phone draws:
+  https://claude.ai/artifact/78bE8VvwZmkwNuQNVRyzHi. Cal's pick there is C. Not to be raised until the
+  owner does.
+- G16'S SENTENCE, above. Default: yes, in the words the Pad already uses of a drawing.
+- THE BOARD, one, from the white glove; what the walk and the grid have put on it so far is in the entry
+  above (F1 to F13; G1, G4 with G17, G5, G11, G13; B1 to B3).
+- THE THREE DAYS' OWN QUESTIONS to bring with pictures, unchanged from the last handoff.
+
+THE OWNER'S WORDS THIS SESSION, in order (whole where they are filed): the opening line; "What has been
+done since yesterday at 4pm"; "What is left on your todo list"; the tab ("Here's an idea for how to denote
+pad/flip instead of the PAD/FLIP next to blooby. Tell me what you think", "Mock it", "I like b but does it
+have to hover above canvas so far?", "I like your pick on paper", "I picked b -on the paper"; all in the
+tab's two entries); "What have you accomplished since 5pm yesterday.  You've been working hard at high
+effort"; "You say 10 merges.. anything consequential?"; "The text seems too big for the tab?" and "Leave
+the tab alone for now, we will come back to it another time"; "When you say every square of the grid,  what
+do you mean?"; "How to make a video" (answered with the taps: the menu, Export, Video, Your video, a shape,
+Make the video, Save to Photos); the phone (above); "How far along in the plan are you?"; "Keep going"; the
+pull ("I guess build it...", above); and the new session (the top of this entry).
+THREE OF THEM ASKED WHAT HAD BEEN DONE. The notes at about 7 AM and 6 PM are the brief's; say what moved in
+short lines between them too, before it is asked.
+
+THE OWNER'S OWN STEPS, unchanged: the device check (docs/DEVICE-CHECKLIST.md has Dec 23's lines now); the
+name searched before friends come; GitHub's old branches; the effort variable; P1, backups, which is money;
+the first-invite variable on Render, spent. BLOOBTOOB.COM is at Cloudflare and is NOT to be pointed anywhere
+until the owner says so. Inviting friends (21) waits for the owner's device check.
+
+THE PRIVATE PAGES made this session, the owner's: the tab tried on
+(https://claude.ai/artifact/UYTNcSCxybdU4a2q4gYsDi); "The word on the tab"
+(https://claude.ai/artifact/78bE8VvwZmkwNuQNVRyzHi); "A way out when it gets stuck"
+(https://claude.ai/artifact/GoDyCBHyzNfFHoBHnrqbwu).
+
+STALENESS, CHECKED (docs/TIDY.md):
+- THE TREE: `git status` clean, one worktree, no stash, no pull request open once this one merges, no
+  server (the practice site and the walking browser stopped by their own ids; the PostgreSQL started for
+  #1492 stopped that afternoon).
+- WHAT IS CURRENT: docs/NEXT-SESSION.md, whose opening message is this handoff's; docs/DEVICE-CHECKLIST.md
+  (Dec 23's section); FUTURE.md 6ay, unchanged (the three days first); docs/MISSION.md's count, unchanged
+  at 222 (nothing said this session was about the mission); START-HERE's module index names this session's
+  two new files (lib/modetab.js, lib/inputlog.js); harness/README.md and WORKING-AGREEMENTS carry its rules
+  (a suite's own database; CI's order of letters; the old Gallery page's styles; a suite near CI's limit;
+  a long session offers the new one).
+- docs/COLOR-TOKENS.md was made again with the tab (#1491); no colour or token has been touched since
+  (checked: no token's line differs). The dead-class scan prints nothing. `verify_docs` green.
+- OUTSIDE THE TREE: this session's servers stopped, its temporary databases and suite folders cleared, the
+  breaks' worktrees gone; the hourly check-in deleted once the owner was told. Issue #1495 is main's watch's
+  own (above). The session's branch on GitHub is reset to main; older merged branches are the owner's.
+
+LEARNED, FOR THE NEXT SESSION:
+- A MADE FILE'S RED IS A QUESTION BEFORE IT IS A CHORE. verify_seam said gallerysection.css had changed;
+  Cal made it again and went on; the question was whose page loads it. In WORKING-AGREEMENTS now.
+- A PRESS THAT CANNOT BE MADE IS NOT A FREEZE until the page and the button are read (the entry on the
+  tab's first day). Twenty minutes went on a row that pressed the Pad's button on Flip.
+- CI'S POSTGRESQL PUTS LETTERS IN A DICTIONARY'S ORDER, and this box's does not until its template is made
+  en_US (harness/README.md says how). One pair of addresses in five disagree.
+- A LOSS OF ONE IN FORTY IS FOUND BY FORTY FRESH BROWSERS, each a new context, the store read after each
+  try. Thirteen tries had kept the line, and the first had been put down to the test's own timing.
+- THE WHOLE BATTERY ON A BRANCH IS A DISPATCH OF harness.yml ON IT, free; it waits its turn behind main's
+  runs (the words mend's waited about twenty-five minutes for runners).
+- A DEPLOY IS READ FROM OUTSIDE without signing in: blooby.app/static/skribl/lib/<a file the change
+  touched>. Render had each merge live within about four minutes.
+- A WALKING BROWSER, AS A RECIPE (its script went with the container). One Playwright process kept
+  running, taking snippets on a pipe, so that a person stays signed in from one try to the next: a context
+  for each person of the practice site made from the cookies in its STATE.json (which holds account keys
+  and stays out of the repository), a touch phone at 402 by 874, light or dark; each snippet is given
+  `person(name, who)`, `page(name)` and `shot(page, name)`. Twenty minutes to write, and every square of
+  the grid was tried through it.
+- A LONG SESSION OFFERS THE NEW ONE ITSELF. The owner had to ask after the conversation had been cut down
+  several times. At a natural stop, say so and offer the handoff, before it is asked.

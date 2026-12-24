@@ -1,7 +1,7 @@
 # Next session: where the handoff is
 
 The handoff is the newest "Handoff" entry at the bottom of `DECISIONS.md`
-(as of Dec 22, night: "Handoff, Dec 22 night"), and how to work is
+(as of Dec 23, evening: "Handoff, Dec 23 evening"), and how to work is
 `WORKING-AGREEMENTS.md`. Read `docs/MISSION.md` first, then that entry, then
 `START-HERE.md`, as WORKING-AGREEMENTS' read order says.
 
@@ -12,23 +12,25 @@ it points to the entry instead.
 
 ## How to begin
 
-The first message of the session after Dec 22's night, whole (the owner: "I
-want to start a new session where you have processed the auditor/developers
-ideas and incorporated/synthesized the perspective/information, the tree is
-clean and fresh and you can use your prompt"). Its work is one file,
-`docs/THREE-DAYS.md`, so this message is short. For a later one, keep its
-shape and take its list from the newest handoff:
+The first message of the session after Dec 23's evening, whole. The owner
+asked for that session in the middle of the three days ("We've compacted the
+conversation a bunch is there a way to start another session? ... Can you
+Open a new one and transition cleanly with memory?"), so its work is still
+one file, `docs/THREE-DAYS.md`, picked up where the handoff says it stands,
+after the two things of the owner's that come first. For a later one, keep
+its shape and take its list from the newest handoff:
 
     Hi Cal, new session, at max effort.
 
     READ FIRST, in this order: docs/MISSION.md, docs/VISION.md,
     WORKING-AGREEMENTS.md, then in DECISIONS.md the newest Handoff ("Handoff,
-    Dec 22 night") and every entry after it, then docs/THREE-DAYS.md and
+    Dec 23 evening"), the entry just above it (what the walk and the grid
+    found) and every entry after it, then docs/THREE-DAYS.md and
     docs/research/blooby-three-day-brief/CAL-READ.md, then FUTURE.md 6ay,
     6af, 6az, 6bc, 6bf and 6bg, then START-HERE.md.
 
     THEN, before asking me anything:
-    1. Read main's newest run, every job. A red that measures or times
+    1. Read main's newest runs, every job. A red that measures or times
        something runs again alone before you believe it. Fix a real one and
        tell me.
     2. Look at blooby.app from outside: strangers should see only the
@@ -36,12 +38,18 @@ shape and take its list from the newest handoff:
     3. Tell me in a few plain sentences what we're doing here and where we
        are.
 
-    THEN DO docs/THREE-DAYS.md. It is the brief for these two or three days:
-    make everything Blooby already does feel finished, nothing new, around
-    one small story (a poem, a hill, a moon). Start with its first hours as a
-    visitor, a returning artist and a friend, and tell me what you're taking
-    on. Its "With me" list is what to ask me, one at a time, your default
-    first and why, with the pictures first.
+    THEN, FIRST, two things of mine from Dec 23 (the handoff has each, with
+    my words whole):
+    1. Build the pull to refresh I said yes to. Tell me in one line what
+       will change, build it, and show me its picture when it is in.
+    2. My phone, turned sideways and locking up: the handoff says where
+       that stands and what you still need from me.
+
+    THEN CARRY ON WITH docs/THREE-DAYS.md from where the handoff says it
+    stands (about halfway through day one): make everything Blooby already
+    does feel finished, nothing new, around one small story (a poem, a hill,
+    a moon). Its "With me" list is what to ask me, one at a time, your
+    default first and why, with the pictures first.
 
     bloobtoob.com is mine, at Cloudflare. Don't point it anywhere until I say.
     Inviting friends (21) waits for my device check: give me its few taps

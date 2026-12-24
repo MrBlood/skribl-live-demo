@@ -408,7 +408,10 @@ code they describe changes; a config check before a release) and not its maratho
    leaves every place true.
 
 Conversations are not the memory; these files are. Prefer a fresh session
-reading them over a long one carrying a compacted summary.
+reading them over a long one carrying a compacted summary. AND OFFER IT: on Dec
+23 the owner had to ask ("We've compacted the conversation a bunch is there a
+way to start another session?"). At a natural stop in a long session, say so
+and offer the handoff, before it is asked.
 
 ## How work ships here
 
