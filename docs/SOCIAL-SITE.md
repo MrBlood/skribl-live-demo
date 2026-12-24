@@ -8017,6 +8017,16 @@ opened, half filled, and its page taken away.
   page's whole life), holds no door shut: a second and a half, and then the door
   opens without it; what comes later goes in if nothing else is there, and words
   typed meanwhile stay, under it.
+- **A phone that can keep nothing** (Dec 23: it is full, and every write is
+  refused, to the store and to its note alike): what is typed is held by the
+  page's own place in the tab's history, which needs no storage. It is there
+  after a reload and after Back to that page, for as long as the tab lives;
+  not once the app is closed. Only then: what the store or the note took is
+  theirs alone, so nothing posted or let go elsewhere comes back out of a
+  page's history. A profile's tabs take it along (`SocialKept.held`).
+- **Posted, Make's box is empty before the page is left** (Dec 23): a browser
+  keeps a field's words for Back, and a posted line stood in Make again on
+  the page it was posted from.
 
 Nothing new is on any screen, and nothing leaves the device. NOT KEPT, on
 purpose: a report's words (somebody else may use the phone), a passkey's name, a
