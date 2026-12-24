@@ -1646,3 +1646,71 @@ if (window.SkriblTooltip) window.SkriblTooltip.init();
     soon();
   }
 })();
+
+/* THE PHONE'S OWN STOPWATCH (the owner's yes in the three days' brief, Dec 22:
+ * "put the phone's own stopwatch beside it there (tap to painted, by page,
+ * totals only ...) and chase what the phone shows"; running.py PHONE, and
+ * Running Blooby's two rows for it). The server answers a page in under a
+ * tenth of a second; what a tap costs is on the way to the phone and on it,
+ * and only the phone can count that.
+ *
+ * WHAT IS COUNTED: a tap on a link of the site's, on a screen a finger works,
+ * that opens another of the site's pages. The page it leaves keeps when the
+ * tap was (this tab's own storage, gone with the tab). The page it opens
+ * reads the browser's own record once it has been shown and the phone has
+ * nothing else to do: when the page was asked for, when its first byte
+ * came, when it was first painted. It sends those three numbers and the
+ * KIND of page it is (the page's own word for itself: Home, a post), once.
+ *
+ * WHAT IS NOT: which page, who, or where; a page reloaded, come back to, or
+ * opened some other way than a tap; the app's own launch (its splash is not
+ * a page shown); a page that was not in sight the whole while (its paint
+ * waits for it to be looked at); a desk. A browser that does not say when
+ * it first painted sends nothing. Nothing waits on it and nothing shows:
+ * a count that cannot be sent is dropped. */
+(function stopwatch() {
+  'use strict';
+  var doc = document, at = doc.querySelector('meta[name="social-pace"]');
+  var tokenMeta = doc.querySelector('meta[name="social-csrf"]');
+  var perf = window.performance;
+  if (!at || !tokenMeta || !perf || !perf.getEntriesByType || !window.fetch) return;
+  if (!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) return;
+  var KEY = 'blooby.tap', TAP_MOST = 15000;
+  var launch = doc.documentElement.classList.contains('is-splashing');
+  var unseen = doc.visibilityState !== 'visible';
+  doc.addEventListener('visibilitychange', function () { if (doc.visibilityState !== 'visible') unseen = true; });
+
+  // The tap that leaves this page, kept for the page it opens.
+  doc.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.target && a.target !== '_self') return;
+    if (a.origin !== window.location.origin || a.hasAttribute('download')) return;
+    try { window.sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), to: a.pathname })); } catch (err) { /* not kept */ }
+  }, true);
+
+  function count() {
+    var rec = null;
+    try { rec = JSON.parse(window.sessionStorage.getItem(KEY) || 'null'); window.sessionStorage.removeItem(KEY); } catch (err) { rec = null; }
+    if (launch || unseen || !rec || rec.to !== window.location.pathname) return;
+    var nav = perf.getEntriesByType('navigation')[0];
+    var paint = perf.getEntriesByName ? perf.getEntriesByName('first-contentful-paint')[0] : null;
+    if (!nav || nav.type !== 'navigate' || !paint || !perf.timeOrigin) return;
+    var lead = perf.timeOrigin - rec.t, first = nav.responseStart, shown = paint.startTime;
+    if (!(lead >= 0 && lead <= TAP_MOST && first >= 0 && shown > 0 && first <= shown)) return;
+    try {
+      window.fetch(at.getAttribute('content'), {
+        method: 'POST', credentials: 'same-origin', keepalive: true,
+        headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': tokenMeta.getAttribute('content') },
+        body: JSON.stringify({ page: at.getAttribute('data-page'), lead: Math.round(lead), first: Math.round(first), shown: Math.round(shown) })
+      }).catch(function () { /* dropped */ });
+    } catch (err) { /* dropped */ }
+  }
+  function soon() {
+    // Once the page is up and the phone is idle: the count never competes with the page it counts.
+    if (window.requestIdleCallback) window.requestIdleCallback(count, { timeout: 4000 });
+    else setTimeout(count, 1200);
+  }
+  if (doc.readyState === 'complete') soon();
+  else window.addEventListener('load', function () { setTimeout(soon, 0); });
+})();

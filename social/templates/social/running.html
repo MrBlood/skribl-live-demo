@@ -3,7 +3,12 @@
     room, totals only and the switches in words. Admins only: anybody else gets
     the 404 a missing page gives (running.py). Rows are Settings' own (the
     passkeys' .keys/.key: an icon's tile, a line in bold, a quieter line under
-    it), so it is read as Settings is. Times in your own zone (you.js). #}
+    it), so it is read as Settings is. Times in your own zone (you.js).
+    THE PHONE'S OWN STOPWATCH (the owner's yes in the three days' brief, Dec
+    22: "tap to painted, by page, totals only"; running.py PHONE), under the
+    server's own pace in Health: how long a tap takes a phone to show its
+    page, the kinds of page tapped most (four at the most, each with its own
+    middle), the slowest, and in a row of its own where the time goes. #}
 {% extends 'social/base.html' %}
 {% import 'social/_icons.html' as ic %}
 
@@ -15,6 +20,7 @@
   <span class="top-title">Running {{ brand.app_name }}</span>
 {% endblock %}
 
+{% macro secs(v) -%}{{ 'under 0.1 s' if v < 0.1 else '%.1f'|format(v) ~ ' s' }}{%- endmacro %}
 {% macro row(icon, title, meta, href=None, go=None) -%}
   <li class="key">
     <span class="key-ic">{{ icon }}</span>
@@ -59,6 +65,16 @@
                'The slowest took ' ~ ('under 0.1 s' if slow < 0.1 else '%.1f'|format(slow) ~ ' s') ~ ' in the last hour.') }}
       {% else %}
         {{ row(ic.speed(), 'No pages asked for in the last hour', 'Each page’s time is kept for an hour, and nothing of who asked.') }}
+      {% endif %}
+      {% if s.phone %}
+        {% set ph = s.phone %}
+        {% set by %}{% for kind, mid, n in ph.pages[:4] %}{{ s.phone_names.get(kind) or (flows_ui.name if kind == 'watch' else 'other pages') }} {{ secs(mid) }}{% if not loop.last %} · {% endif %}{% endfor %}{% endset %}
+        {{ row(ic.phone(), 'On a phone, a tap shows its page in ' ~ ('under 0.1 s' if ph.mid < 0.1 else 'about ' ~ '%.1f'|format(ph.mid) ~ ' s'),
+               by ~ '. The slowest took ' ~ secs(ph.slow) ~ ', of ' ~ ph.n ~ (' tap' if ph.n == 1 else ' taps') ~ ' in the last hour.') }}
+        {{ row(ic.phone(), 'Where that time goes',
+               secs(ph.lead) ~ ' before the page is asked for, ' ~ secs(ph.trip) ~ ' until it starts to arrive, ' ~ secs(ph.draw) ~ ' for the phone to draw it.') }}
+      {% else %}
+        {{ row(ic.phone(), 'No taps timed in the last hour', 'A phone’s own count, from a tap to its page showing, is kept for an hour, and nothing of who tapped.') }}
       {% endif %}
     </ul>
   </section>

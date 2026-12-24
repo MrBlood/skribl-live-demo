@@ -209,6 +209,20 @@ Signed in, in the Home Screen app, in the light theme.
       Settings at the top. The lock reads on; "Pages answer in about …"
       shows a figure after a few taps around the site.
 
+## The phone's own stopwatch (Dec 23)
+
+Signed in as the owner, in the Home Screen app.
+
+- [ ] Tap around for a minute: Home, the Gallery, a post, your profile, the
+      Studio. Then Settings → Running Blooby → under "Pages answer in…",
+      "On a phone, a tap shows its page in about … s", the kinds of page you
+      tapped with a time each, and under it "Where that time goes". Tell Cal
+      the three numbers of the last line: they say whether the wait is the
+      app gliding away, the trip, or the phone drawing the page.
+- [ ] If it says "No taps timed in the last hour" after tapping around, tell
+      Cal: then this iPhone does not say when it painted, and the count
+      needs another way.
+
 ## The canvas's edge (Dec 21)
 
 - [ ] In the Pad, pick a bright background of your own → its corners are as

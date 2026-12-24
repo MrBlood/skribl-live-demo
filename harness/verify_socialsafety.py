@@ -51,6 +51,12 @@ authenticator for the site's people.
  16. THE RULES PAGES AND JOIN: words at 4.5:1, targets 44px; phone and desk,
      light and dark.
  17. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
+  0. THE PHONE'S OWN STOPWATCH ON RUNNING BLOOBY (run first, before anything
+     has been tapped): tap to painted, by page, totals only. What is a count
+     and what the page is told of them; the empty words, then the figures; a
+     real tap on a touch phone, counted once, by the kind of its page and
+     never which; what is not counted (a reload, Back, an address typed, a
+     desk); the address's guards; and Privacy's line for it.
 
 SOCIALSAFETY_PART=<n>[,<m>] runs those sections only (calibration); a section
 makes the people it needs (the first person a run makes is its admin, so a
@@ -509,6 +515,154 @@ def api(pg, path):
 
 with sync_playwright() as p:
     b = p.chromium.launch()
+
+    # ------------------------------------------------------------------ 0
+    if part(0, "the phone's own stopwatch on Running Blooby: tap to painted, by page, totals only (first, before any tap)"):
+        # THE COUNTING, by itself (social/running.py): what is a count, and what the page is told of them.
+        import importlib
+        if str(Path(__file__).resolve().parents[1]) not in sys.path:
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        running = importlib.import_module("social.running")
+        t0 = 1000000.0
+        running.PHONE.clear()
+        nan, inf = float("nan"), float("inf")
+        refused = [running.note_phone(*x, now=t0) for x in (
+            ("home", "soon", 1, 2), ("home", None, 1, 2), ("home", -1, 10, 20), ("home", 0, 30, 20), ("home", 0, 0, 0),
+            ("home", 0, 10, 60001), ("home", 15001, 10, 20), ("home", nan, 1, 2), ("home", 0, inf, inf))]
+        kept = [running.note_phone("home", 100, 210, 700, now=t0 - 30), running.note_phone("post", 160, 320, 960, now=t0 - 20),
+                running.note_phone("home", 120, 260, 880, now=t0 - 10), running.note_phone("nowhere/@mira", 0, 90, 400, now=t0 - 5),
+                running.note_phone("home", 300, 500, 5000, now=t0 - 3700)]      # over an hour old: not read
+        told = running.phone(now=t0) or {}
+        told = {k: (round(v, 3) if isinstance(v, float) else [(a, round(m, 3), n) for a, m, n in v] if isinstance(v, list) else v)
+                for k, v in told.items()}
+        want = {"n": 4, "mid": 1.0, "slow": 1.12, "lead": 0.12, "trip": 0.26, "draw": 0.62,
+                "pages": [("home", 1.0, 2), ("other", 0.4, 1), ("post", 1.12, 1)]}
+        gone = running.phone(now=t0 + 3601)
+        running.PHONE.clear()
+        check("a count is three numbers in their bounds and the kind of a page, or it is not kept; the page is told the last hour's:"
+              " how many, the middle and the slowest from tap to painted, where the middle's time went, and each kind's own middle,"
+              " a kind it does not know as other pages",
+              refused == [False] * 9 and kept == [True] * 5 and told == want and gone is None,
+              f"refused {refused}; kept {kept}; told {told}; an hour and a second later {gone}")
+
+        mira = admin(b)
+        pg = mira.pg
+        HEALTH = """() => [...document.querySelectorAll('[aria-labelledby=runHealth] .key')].map(r =>
+            [r.querySelector('.key-name').textContent.trim(), r.querySelector('.key-meta').textContent.trim().replace(/\\s+/g, ' ')])"""
+        pg.goto(BASE + "/running")
+        pg.wait_for_timeout(400)
+        empty = pg.evaluate(HEALTH)
+        check("Running Blooby, before any tap: under how quickly pages answer, one quiet row says no taps were timed, what is kept"
+              " and for how long, and that nothing of who tapped is",
+              len(empty) == 3 and empty[2] == ["No taps timed in the last hour",
+                                              "A phone’s own count, from a tap to its page showing, is kept for an hour, and nothing of who tapped."],
+              f"{empty}")
+
+        # THREE COUNTS, as a phone's page sends them.
+        c = mira.client()
+        c.get("/")
+        three = [c.post_json("/pace", {"page": k, "lead": a, "first": f_, "shown": s_})[0]
+                 for k, a, f_, s_ in (("home", 100, 210, 700), ("post", 160, 320, 960), ("home", 120, 260, 880))]
+        pg.goto(BASE + "/running")
+        pg.wait_for_timeout(400)
+        said = pg.evaluate(HEALTH)
+        check("...and with three taps counted it says what a phone shows: the middle from tap to painted, the kinds of page tapped"
+              " most with their own, the slowest and how many; and in a row of its own where that time goes",
+              three == [204] * 3 and len(said) == 4
+              and said[2] == ["On a phone, a tap shows its page in about 1.0 s",
+                              "Home 1.0 s · a post 1.1 s. The slowest took 1.1 s, of 3 taps in the last hour."]
+              and said[3] == ["Where that time goes",
+                              "0.1 s before the page is asked for, 0.3 s until it starts to arrive, 0.6 s for the phone to draw it."],
+              f"sent {three}; {said[2:]}")
+
+        # A REAL TAP, on a touch phone: Home's bar to the Gallery. The page it opens counts it once, when it is idle.
+        sent, answers = [], []
+        pg.on("request", lambda r: sent.append((r.method, r.post_data)) if urllib.parse.urlparse(r.url).path == "/pace" else None)
+        pg.on("response", lambda r: answers.append(r.status) if urllib.parse.urlparse(r.url).path == "/pace" else None)
+
+        def counted(act, most=7000):
+            """How many counts `act` sends within `most` ms of it (a page counts once it is idle, four seconds at the most)."""
+            del sent[:]
+            del answers[:]
+            act()
+            pg.wait_for_load_state("load")
+            pg.wait_for_timeout(most)
+            return list(sent)
+
+        pg.goto(BASE + "/")
+        pg.wait_for_timeout(600)
+        word = pg.evaluate("() => { const m = document.querySelector('meta[name=social-pace]'); return m ? [m.content, m.dataset.page] : null; }")
+        coarse = pg.evaluate("() => matchMedia('(pointer: coarse)').matches")
+
+        del sent[:]
+        del answers[:]
+        with pg.expect_navigation(wait_until="load", timeout=20000):
+            pg.click("nav.nav a.tab[href$='/explore']")
+        deadline = time.time() + 9
+        while not answers and time.time() < deadline:
+            pg.wait_for_timeout(200)
+        pg.wait_for_timeout(600)          # and no second one
+        got = list(sent)
+        body = {}
+        try:
+            body = json.loads(got[0][1]) if got else {}
+        except (TypeError, ValueError):
+            body = {}
+        check("a tap on a touch phone is counted by the page it opens, once, when the phone is idle: the kind of page (the Gallery's"
+              " own word for itself), and three numbers, from the tap until the page was asked for, until its first byte, until it"
+              " was painted; nothing else is sent, and the site takes it",
+              coarse and word == ["/pace", "home"] and len(got) == 1 and got[0][0] == "POST" and sorted(body) == ["first", "lead", "page", "shown"]
+              and body.get("page") == "explore" and 0 <= body.get("lead", -1) <= 5000
+              and 0 <= body.get("first", -1) <= body.get("shown", -1) <= 30000 and body.get("shown", 0) > 0 and answers == [204],
+              f"a finger's screen {coarse}; Home's word {word}; sent {got}; answered {answers}")
+        pg.goto(BASE + "/running")
+        pg.wait_for_timeout(400)
+        after = pg.evaluate(HEALTH)
+        check("...and Running Blooby counts it with the rest: four taps, the Gallery among the kinds",
+              len(after) == 4 and after[2][1].endswith("of 4 taps in the last hour.") and "the Gallery " in after[2][1],
+              f"{after[2:]}")
+
+        # WHAT IS NOT COUNTED: a page reloaded, an address typed, Back; and a desk.
+        pg.goto(BASE + "/")
+        pg.wait_for_timeout(600)
+        typed = counted(lambda: pg.goto(BASE + "/explore"), most=5500)
+        again = counted(lambda: pg.reload(), most=5500)
+        back = counted(lambda: pg.go_back(), most=5500)
+        dctx, dpg = browser_as(b, mira, screen="desk")
+        desk_sent = []
+        dpg.on("request", lambda r: desk_sent.append(r.method) if urllib.parse.urlparse(r.url).path == "/pace" else None)
+        dpg.goto(BASE + "/")
+        dpg.wait_for_timeout(600)
+        with dpg.expect_navigation(wait_until="load", timeout=20000):
+            dpg.click("nav.nav a.tab[href$='/explore']")
+        dpg.wait_for_timeout(5500)
+        close_ctx(dctx, dpg)
+        check("never counted: an address typed, a page reloaded, a page come back to; nor anything on a desk, where no finger taps",
+              typed == [] and again == [] and back == [] and desk_sent == [],
+              f"typed {typed}; reloaded {again}; Back {back}; a desk {desk_sent}")
+
+        # THE ADDRESS takes a count as the site takes any change, and only a count.
+        ok_st = c.post_json("/pace", {"page": "home", "lead": 100, "first": 210, "shown": 700})[0]
+        no_token = c.post_json("/pace", {"page": "home", "lead": 100, "first": 210, "shown": 700}, token=False)[0]
+        other = Client(cookies=mira.ctx.cookies(BASE), xff=mira.xff, origin="https://elsewhere.example")
+        other.token = c.token
+        foreign = other.post_json("/pace", {"page": "home", "lead": 100, "first": 210, "shown": 700})[0]
+        late_first = c.post_json("/pace", {"page": "home", "lead": 0, "first": 900, "shown": 700})[0]
+        not_a_count = c.post_json("/pace", None, raw=b"tap")[0]
+        too_long = c.post_json("/pace", None, raw=b'{"page":"' + b"x" * 600 + b'","lead":1,"first":2,"shown":3}')[0]
+        reads = c.get("/pace")[0]
+        check("the address takes a count only as the site takes any change (this browser's token, from the site's own page), and only"
+              " a count: one is taken (204); with no token, or from another site's page, refused (403); a first byte after the paint,"
+              " a body that is no count, or one past 512 bytes, 400; and it is nothing to read",
+              ok_st == 204 and no_token == 403 and foreign == 403 and late_first == 400 and not_a_count == 400 and too_long == 400
+              and reads in (404, 405),
+              f"a count {ok_st}; no token {no_token}; another site's {foreign}; first after shown {late_first}; not a count {not_a_count};"
+              f" too long {too_long}; a GET {reads}")
+
+        st, text = Client().get("/privacy")
+        check("Privacy says so, in plain words: what the phone tells, the kind of page and never which, never who, and how long it is kept",
+              st == 200 and "your phone tells us how long a page took to show after you tapped, and what kind of page it was, like Home"
+              " or a post: never which one, and never that it was you. Each count is kept for an hour." in text, f"{st}")
 
     # ------------------------------------------------------------------ 1
     if part(1, "report somebody: a profile's ⋯, a person's own reasons, into the site's queue"):

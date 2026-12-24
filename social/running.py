@@ -8,9 +8,10 @@ the same 404 as a page that is not there, as Reports and Invites do. Settings
 gives it one panel, in the place of Reports' and Invites' (the mock's B): it
 says what needs you, and its page holds both.
 
-IT READS WHAT IS KEPT, and keeps one thing more: how long each page took
-(PACE, below), with nothing of who asked or from where. Nothing here watches
-any one person.
+IT READS WHAT IS KEPT, and keeps two things more: how long each page took
+the server (PACE, below) and how long a tap took a phone to show its page
+(PHONE, below), each with nothing of who asked or from where. Nothing here
+watches any one person.
 """
 import os
 import time
@@ -20,10 +21,10 @@ from datetime import datetime, timedelta, timezone
 import sqlalchemy as sa
 from flask import g, request
 
-from .accounts import _page, _rests, way_back_asks
+from .accounts import _json_error, _page, _rests, way_back_asks
 from .models import Invite, Person, Post, utcnow
 from .reports import _admin, open_count
-from .security import csrf_token, site
+from .security import csrf_token, origin_ok, site, token_ok
 
 STARTED = time.time()   # this process's start: the version went live then
 
@@ -49,6 +50,81 @@ def pace(now=None):
     if not ms:
         return None
     return ms[len(ms) // 2] / 1000.0, ms[-1] / 1000.0, len(ms)
+
+
+# THE PHONE'S OWN STOPWATCH (the owner's yes, in the three days' brief of Dec
+# 22: "put the phone's own stopwatch beside it there (tap to painted, by page,
+# totals only ...) and chase what the phone shows"). The server answers a
+# page in under a tenth of a second (PACE) and a tap on the owner's phone
+# still took "around 1 second no matter what button": the wait is on the way
+# to the phone and on it, where only the phone can count. So a page that a
+# finger's tap opened says, once it has been shown and the phone is idle
+# (social.js, THE PHONE'S OWN STOPWATCH), how long that tap took, in three
+# parts a person can chase:
+#     lead    from the tap until the page was asked for (the page it left
+#             gliding away first);
+#     first   from the asking until the first of the page arrived (the trip
+#             there and back, and the server's own share);
+#     shown   from the asking until the page was painted (so the phone's own
+#             work is shown - first).
+# And what KIND of page it was (base.html's `here`: Home, a post), never
+# which one. Kept as PACE is: in this process, an hour, with nothing of who
+# tapped or from where. A count is small, bounded and one of the kinds below,
+# or it is not kept.
+PHONE = deque(maxlen=5000)
+#: The kinds Running Blooby names, in its own words (None: the full-screen
+#: feed, whose name is the brand's to say). Any other kind is "other pages".
+PAGES = {"home": "Home", "explore": "the Gallery", "post": "a post", "you": "a profile",
+         "studio": "the Studio", "activity": "Activity", "watch": None, "letters": "Letters",
+         "search": "Search", "settings": "Settings"}
+LEAD_MOST, SHOWN_MOST = 15000.0, 60000.0
+#: No more counts than this in any minute, whoever sends them: a flood fills
+#: nothing and writes nothing (the site's other limits are rows in a table;
+#: a count a page view is not worth one).
+PHONE_A_MINUTE = 600
+_PHONE_TRIES = deque(maxlen=PHONE_A_MINUTE)
+
+
+def note_phone(kind, lead, first, shown, now=None):
+    """Keep one tap's count (milliseconds), or say False: not three numbers,
+    out of their bounds, or the first byte after the paint."""
+    now = time.time() if now is None else now
+    try:
+        lead, first, shown = float(lead), float(first), float(shown)
+    except (TypeError, ValueError):
+        return False
+    if not all(v == v and v not in (float("inf"), float("-inf")) for v in (lead, first, shown)):
+        return False
+    if not (0 <= lead <= LEAD_MOST and 0 <= first <= shown and 0 < shown <= SHOWN_MOST):
+        return False
+    kind = kind if isinstance(kind, str) and kind in PAGES else "other"
+    PHONE.append((now, kind, lead, first, shown))
+    return True
+
+
+def _mid(vals):
+    vals = sorted(vals)
+    return vals[len(vals) // 2]
+
+
+def phone(now=None):
+    """What phones said in the last hour, in seconds, or None: how many taps,
+    the middle and the slowest from tap to painted, where the middle's time
+    went (lead, trip, the phone's own), and the kinds of page tapped most,
+    each with its own middle."""
+    now = time.time() if now is None else now
+    taps = [r for r in list(PHONE) if now - r[0] <= HOUR]
+    if not taps:
+        return None
+    whole = [lead + shown for _, _, lead, _, shown in taps]
+    by = {}
+    for _, kind, lead, _, shown in taps:
+        by.setdefault(kind, []).append(lead + shown)
+    pages = sorted(by.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    return {"n": len(taps), "mid": _mid(whole) / 1000.0, "slow": max(whole) / 1000.0,
+            "lead": _mid(r[2] for r in taps) / 1000.0, "trip": _mid(r[3] for r in taps) / 1000.0,
+            "draw": _mid(r[4] - r[3] for r in taps) / 1000.0,
+            "pages": [(kind, _mid(v) / 1000.0, len(v)) for kind, v in pages]}
 
 
 def _lock_on():
@@ -101,6 +177,8 @@ def stats():
         "since": datetime.fromtimestamp(STARTED, tz=timezone.utc),
         "tables_ok": ready, "tables_why": why,
         "pace": pace(),
+        "phone": phone(),
+        "phone_names": PAGES,
         "db_bytes": _db_bytes(sess),
         "people": _count(sess, sa.select(sa.func.count()).select_from(Person)),
         "drawings": drawings,
@@ -123,6 +201,25 @@ def register(bp):
         if t0 is not None and request.method == "GET" and resp.mimetype == "text/html":
             note_pace((time.perf_counter() - t0) * 1000.0)
         return resp
+
+    @bp.post("/pace")
+    def pace_note():
+        """A phone's count of one tap (social.js). It passes the site's guard
+        as every change does (its Origin ours, this browser's token), is
+        counted against a minute's room, and is kept only as a count."""
+        if not origin_ok() or not token_ok():
+            return _json_error("stale", 403)
+        if (request.content_length or 0) > 512:
+            return _json_error("bad", 400)
+        now = time.time()
+        if len(_PHONE_TRIES) == PHONE_A_MINUTE and now - _PHONE_TRIES[0] < 60.0:
+            return _json_error("limited", 429)
+        _PHONE_TRIES.append(now)
+        body = request.get_json(silent=True)
+        if not isinstance(body, dict) or not note_phone(body.get("page"), body.get("lead"), body.get("first"),
+                                                         body.get("shown"), now):
+            return _json_error("bad", 400)
+        return "", 204
 
     @bp.get("/running")
     @_rests()
