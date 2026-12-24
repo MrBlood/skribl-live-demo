@@ -74729,7 +74729,7 @@ can start. So a given three letters sit inside one of them about ONE PAGE IN 900
 The row runs on both lanes after every merge, which is a red by chance about once in 470 merges, and Dec
 23's was it. Nothing in #1497 to #1499 touches likes.
 
-THE MEND (harness/verify_sociallikes.py, the suite alone): `shown(name, html)` finds a name only where a
+THE MEND (harness/verify_sociallikes.py, the suite alone): `readable(name, html)` finds a name only where a
 person could read it, between things that are not a key's own characters (a tag, a quote, a space, a
 comma), so "Liked by Xia and Wes", a quoted "Xia Chen" and a link to /@xia are found, and "q7XiaB0_kPz" is
 not. A row beside it shows the finder telling the two apart, seven cases.
@@ -74747,3 +74747,124 @@ for absence must match the mechanism").
 Main's watch opened issue #1500 ("main is red at c0f88b9") at 6:06 PM. #1495, the afternoon's, was closed
 by the green run after #1496 (51466626410, 30 jobs of 30, read at 5:33 PM). The next fully green run closes
 #1500 by itself.
+
+
+## After v331 -- Pull to refresh, built: in the Home Screen app, Blooby's pages and the Pad's and Flip's top bar (the owner's "I guess build it", Dec 23)
+
+THE OWNER, Dec 23, to the mock "A way out when it gets stuck" (https://claude.ai/artifact/GoDyCBHyzNfFHoBHnrqbwu),
+which had opened on their own words, "You should be able to pull down to reload in case it gets stuck": "I guess
+build it.  Other sites just show the reloading when you pull down far enough.  Here it is on Bluesky", with a
+picture of Bluesky's Home (the posts drawn down under the tabs, a small spinner in the gap, no words). The yes was
+read off the record by the session after (the Dec 23 evening handoff has it whole), and said back in one line
+before anything was built: in the Home Screen app, pulling down from the top of any Blooby page brings the page
+down with the finger and shows a small spinner in the gap; far enough and let go, it reloads; no words; on the Pad
+and Flip it starts on the top bar only, so a pull on the paper stays a line.
+
+WHAT IT IS, AS BUILT (Skribl's lib/pullrefresh.js, one module for the site and both editors):
+- ONLY THE HOME SCREEN APP. A browser's tab has a pull of its own and a desk a reload button, so nothing there
+  fetches the script: the site's social.js and the editors' lib/offline.js ask for it only from the Home Screen,
+  at the address the page's mark carries. The first open's budget is untouched (in a tab the pages gain one hidden
+  element).
+- BLOOBY'S PAGES (base.html `.pull-gap`, social.css THE PULL TO REFRESH): the gap opens under the top bar, half the
+  finger's travel past its first 8px, to 96px at the most; the top bar and the bar along the bottom stay; the page
+  under the gap comes down. Not on the full-screen feed nor the first steps.
+- THE PAD AND FLIP (_skribl_pull.html, styles.css THE PULL TO REFRESH; shared, one partial and one rule for both):
+  a pull that starts on the top bar brings the WHOLE PAGE down as one piece, carried by `translate`, so the paper
+  is never resized and everything on it rides with it; the gap is at the top of the screen. One that starts on the
+  paper is a line, as it always was ("a downward stroke must never reload the page", lib/offline.js, 4). Not
+  inside a post, where the editor is a sheet over a page.
+- THE RING: no words, no pill, no ground, no shadow. A ring in the pen's own purple and weight (the site's
+  --brand, the editors' --accent; 2.1) draws itself as the finger goes, three quarters round at 64px, which is far
+  enough and as far as it goes (an open ring, so its turning shows). Let go there and it turns, the gap rests at
+  64, and the page reloads; let go sooner, or push back up, and it glides shut (0.3s) and nothing happened.
+- THE GAP ON THE EDITORS IS THE PAGE'S OWN GROUND, WITH NO LINE WHERE IT MEETS THE PAGE. The page's glow is painted
+  on what comes down, so carried with it it left a step of 3 levels of 255 where the gap met the page. The mark
+  paints the top of the column's ground and glow exactly as the column does at rest, and the script slides the
+  column's own glow back up by the pull: read off the paint down two columns of bare ground, at rest and pulled
+  71px, no pixel differs by more than 1.
+- WHAT NEVER STARTS ONE: a second finger; a finger that goes sideways or up first; a page not at its top; a sheet,
+  a menu or a drawer open (the editors' html.skribl-sheet); a drawing full screen; anything under the finger with a
+  gesture of its own (touch-action: a drawing being scrubbed, a row that slides; a list not at its own top); a
+  field with the keyboard up; a page zoomed in; a line being drawn; an editor over a page.
+- WHILE IT IS PULLED THE SITE'S FRAME SCROLLS NOWHERE (html.pull-on). Found trying it: in Chromium a finger pushed
+  back up scrolled the page under the closing gap, and the next pull found a page not at its top.
+- AT ITS TOP THE APP'S FRAME DOES NOT STRETCH BY ITSELF (html.pull-top, said once a scroll has come to rest), so an
+  iPhone's own stretch and Android's own pull never run beside this one. Away from the top the frame is as it
+  was, so its foot still gives as a phone's does.
+- ON THE EDITORS, IN THE APP, THE TOP BAR STARTS NO SCROLL OF THE PAGE'S OWN (touch-action: pinch-zoom): the pull
+  is the only thing a finger on it moves, and a pinch still zooms.
+- A CLICK THAT COMES AS A PULL ENDS PRESSES NOTHING: the bar's own buttons are under the finger.
+- WITH NO SIGNAL NOTHING RELOADS, on the site: a page that could not come back is not left for. The pull asks first
+  (a `skribl:pull` event the page may cancel); the gap glides shut and the toast says the site's own sentence for
+  it (site_words.network, "That didn't reach us. Check your connection and try again."). CAL'S CALL, SAID TO THE
+  OWNER: those words are in a new place. The editors reload from the phone's own copy, as their Reload row does.
+- REDUCE MOTION: nothing moves. The ring fades in where it sits, under the top bar, on a round of the page's own
+  ground with a line round it, as strong as the pull is far, and never turns.
+- THE RING IS TURNED BY THE SCRIPT, not by keyframes in a stylesheet: the link page's sheet is made from the
+  editors', and would have carried them for nothing (it is byte for byte what it was).
+- NOTHING IS LOST BY IT: the editors write their draft as the page goes (the row: every point of a drawing back
+  after the reload), and the site keeps what was being typed.
+
+A SEAM, NOT A SECOND COPY (docs/INTEGRATION.md, "A pull to refresh for your Home Screen app"): the site asks for
+Skribl's module as a host would, with one mark on the page.
+
+ONE RULE WAS THERE TWICE, AND IS THERE ONCE. The script refused a pull while the site's splash showed; a copy
+without that line was still green, because the splash covers the page and a finger on it is the splash's. The
+line went; the row stays as the scene.
+
+WHAT IT DOES FOR WHAT WE CARE ABOUT. Kind: a way out that needs no words and loses nothing. Simple: the gesture
+every phone app has. Powerful: the same module on every page and both editors. Playful: the ring draws itself
+with the finger. Becoming yourself: nothing, honestly; it is a way out.
+
+NOT SEEN ON AN IPHONE. This box has no iPhone engine: whether the frame's own stretch stands down at the top, and
+whether the page comes down once, are the owner's phone's to say (docs/DEVICE-CHECKLIST.md, "Pull to refresh").
+Android was not tried either; everything here was read in Chromium at a phone's size with a finger.
+
+ONE THING IT DOES NOT DO YET, AND THE NEXT MEND (found reading the code again, the same evening): with a signal
+that carries nothing, the phone says it is online, the reload fails, and a Home Screen app is left on the phone's
+own error page with no way out but closing it. That is a way to be stranded, so it is not left: the pull will ask
+the site whether it is there before it reloads (built, and going up next with its own rows).
+
+THE RING SAYS IT IS HIDDEN ITSELF (found by the run below, and mended before this went up): the mark was hidden
+from a screen reader by its own word, and its ring only by the mark's. An outside checker (WAVE, whose rules
+verify_a11ypages reads the editors by) counts a drawing hidden only when it says so itself: four rows red, the
+Pad and Flip, phone and desk, 158/162 beside others and again alone. The ring says so now, on the editors and on
+the site, where a new row asks it (the editors' is verify_a11ypages' own): 162/162.
+
+CHECKS
+- THE SUITE (harness/verify_pull.py, new; it measures, so it runs alone in a seal): 79 rows in three parts. A
+  browser's tab has none, the site's and the editors' (6). Blooby's pages in the app (32): at rest; the gap, the
+  bars and the page; the ring off the paint; never from eleven places; no signal; far enough; Reduce Motion; the
+  glide read two frames on and then on every frame, by the frame's own clock; a member's pages by name. The Pad
+  and Flip in the app (41): the page as one piece and the paper never resized, the same pixels before and after;
+  a line on the paper; a sheet, the menu, a click as the pull ends; the drawing back after the reload, every
+  point; the gap's ground read off the paint, light and dark.
+- SHOWN RED (harness/tools/breaks.py: a copy of the tree with one change, on a server of its own): the unbroken
+  tree 78/78 (before the last row went in), then TWENTY-SIX BREAKS, each red on the rows it should turn (two
+  took a neighbour's with them: a page that reloads when it must not is read by the next row too): a
+  tab that fetches the script; the bar's rule in a tab; a pull from anywhere on the site, and on the Pad; no
+  glide (site, Pad); the ring not drawn, or with a shadow; the frame stretching at its top; the page scrolling
+  under the gap; a reload with no signal; the full-screen feed given one; no stop at 96; a page not at its top;
+  typing; a thing with its own gesture; sideways; a second finger; Reduce Motion that moves; a ring that never
+  turns; the glow riding down; the page not carried; a sheet open; a click going through; inside a post; and the
+  ring's own word taken off (31/32). ONE BREAK STAYED GREEN, and was the finding above: the splash.
+- THE SUITE WAS MENDED BY ITS BREAKS. Six of them first stopped the suite where they should have turned a row
+  red (a page that reloaded when it must not took the next step's page with it). A row that cannot go on is a
+  red row now, at every such step, and the six ran again: each red on its row.
+- THE SUITES THE CHANGE TOUCHES, sixty, named one by one, three at a time in CI's faces (run_parallel): every
+  verify_social*.py (base.html, social.js and social.css are on every page), the editors' page's readers
+  (a11y, a11ypages, theme, dots, amber, drafts, composer, ux, layout, sizeclass, pointerpad, identity, parity,
+  helpclaims, words, sheetswipe, hello, tips), the app's and the worker's (offline, firstopen, lock, assetcache,
+  hostconfig, pagewide), the seam's and the budgets' (seam, hostseams, integration, surfaces, jsstrip,
+  player_isolation, inline, linkpage, csp, brand, docs) and the new one. IN TWO RUNS: this box stops a run in
+  the background at thirty minutes, and the first was stopped at fifteen suites, all green; the other forty-five
+  ran after. 7,096 rows of 7,097 at the end: verify_a11ypages as above (red, mended, 162/162); verify_inline
+  234/235 beside others and 235/235 alone, ONE TIMING ROW (a playing post scrolled out of view was read at
+  74 ms and had not begun to play): load, not a defect, on a page that carries nothing of this change. The
+  full battery was not run: main's run after the merge is.
+- NOTED, NOT OF THIS CHANGE: verify_ux took 543 s here beside two others; CI stops a suite at 600, and its own
+  measure there is 460. It is worth splitting before it gains another row.
+
+IN THE RECORD'S OWN ENTRY ABOVE (#1501), ONE WORD PUT RIGHT: the finder is `readable(name, html)`; it was first
+called `shown`, a name the suite already used, and the entry kept the first name.
+
