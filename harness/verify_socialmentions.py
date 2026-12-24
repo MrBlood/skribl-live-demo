@@ -86,6 +86,7 @@ from http.cookiejar import CookieJar
 from pathlib import Path
 
 from assertions import make_check
+import proving
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1496,6 +1497,8 @@ with app.app_context():
             comment(hal, ("p", j1), "@ivy on Jo's post")
             jid = db("select id from social_people where handle_key = 'joss'")[0][0]
             had_j = count("where m.person_id = ? or m.by_id = ? or m.owner_id = ?", (jid, jid, jid))
+            # its passkey shown first, as the site asks before an account goes (harness/proving.py)
+            proving.prove(jo.pg, BASE)
             jc = jo.client()
             jc.get("/you/delete")
             sj = jc.post_form("/you/delete", {"confirm": "joss"})[0]

@@ -1041,7 +1041,7 @@ def register(bp):
                      devices=listed(person), here_kind=here_kind(),
                      note=note if note in ("added", "renamed", "removed", "last", "name",
                                            "unmuted", "unblocked", "limited", "taken_back",
-                                           "no_invites", "twice", "signed_out") else None)
+                                           "no_invites", "twice", "signed_out", "prove") else None)
 
     # -- invite a friend (the owner's A, three each, Dec 11) --------------------
     #
@@ -1115,6 +1115,66 @@ def register(bp):
             sess.flush()
         return redirect(url_for("social.you", note="taken_back"), 303)
 
+    # -- it is you, shown once more (passkeys.proved: the security pass of Dec 24, S1) --
+
+    @bp.post("/you/prove/options")
+    @_rests(json_answer=True)
+    def prove_options():
+        """Before a door that gives or takes the account (a passkey added or
+        removed, the account deleted, an admin's sign-in link): {"proved":
+        true} where this browser showed a passkey of yours a moment ago, else
+        the challenge one of YOUR passkeys signs (JSON)."""
+        if not origin_ok() or not token_ok():
+            return _json_error("stale", 403)
+        person = current_person()
+        if person is None:
+            return _json_error("signed_out", 401)
+        if passkeys.proved(person):
+            return jsonify({"proved": True})
+        if over("prove", "person|" + person.public_id):
+            return _json_error("limited", 429)
+        where, err = _rp_or_error()
+        if err:
+            return err
+        mine = [k.credential_id for k in site().session().execute(
+            sa.select(Passkey).where(Passkey.person_id == person.id, Passkey.rp_id == where[0])).scalars()]
+        challenge = passkeys.begin("prove", person_id=person.id)
+        return jsonify({"options": passkeys.authentication_options(challenge, rp_id=where[0], allow=mine)})
+
+    @bp.post("/you/prove/verify")
+    @_rests(json_answer=True)
+    def prove_verify():
+        """The passkey's answer: checked as a sign-in's is, and one of the
+        signed-in person's own; then noted for this browser (JSON)."""
+        if not origin_ok() or not token_ok():
+            return _json_error("stale", 403)
+        person = current_person()
+        if person is None:
+            return _json_error("signed_out", 401)
+        where, err = _rp_or_error()
+        if err:
+            return err
+        row = passkeys.take("prove")
+        if row is None or row.person_id != person.id:
+            return _json_error("expired", 400)
+        sess = site().session()
+        try:
+            parsed = passkeys.read_assertion(_body().get("credential"))
+            key = sess.execute(sa.select(Passkey).where(Passkey.credential_id == parsed.raw_id)
+                               ).scalar_one_or_none()
+            # Somebody else's passkey says nothing of this person, however good it is.
+            if key is None or key.rp_id != where[0] or key.person_id != person.id:
+                return _json_error("unknown", 400)
+            ok = passkeys.verify_assertion(parsed, row.challenge, rp_id=where[0], origin=where[1],
+                                           public_key=key.public_key, sign_count=int(key.sign_count))
+        except passkeys.Refused as no:
+            return _json_error(no.key, 400)
+        key.sign_count = ok.new_sign_count
+        key.backed_up = bool(ok.credential_backed_up)
+        key.last_used_at = utcnow()
+        passkeys.prove(person.id)
+        return jsonify({"ok": True})
+
     @bp.post("/you/passkeys/options")
     @_rests(json_answer=True)
     def passkey_add_options():
@@ -1124,6 +1184,8 @@ def register(bp):
         person = current_person()
         if person is None:
             return _json_error("signed_out", 401)
+        if not passkeys.proved(person):
+            return _json_error("prove", 403)
         if over("passkey-add", "person|" + person.public_id):
             return _json_error("limited", 429)
         where, err = _rp_or_error()
@@ -1147,6 +1209,8 @@ def register(bp):
         person = current_person()
         if person is None:
             return _json_error("signed_out", 401)
+        if not passkeys.proved(person):
+            return _json_error("prove", 403)
         where, err = _rp_or_error()
         if err:
             return err
@@ -1216,6 +1280,10 @@ def register(bp):
                              .where(Passkey.person_id == person.id)).scalar()
         if count <= 1:
             return redirect(url_for("social.you", note="last"), 303)
+        # One that would go: its person's passkey shown a moment ago, first
+        # (passkeys.proved). Another's key and the last one answer as they did.
+        if not passkeys.proved(person):
+            return redirect(url_for("social.you", note="prove"), 303)
         sess.delete(key)
         sess.flush()
         return redirect(url_for("social.you", note="removed"), 303)
@@ -1245,6 +1313,9 @@ def register(bp):
         if not hmac.compare_digest(typed.lower().encode(), person.handle.lower().encode()):
             return _page("delete.html", 400, here="settings", me=person, token=csrf_token(), wrong=True,
                          **_what_goes(person))
+        if not passkeys.proved(person):
+            return _page("delete.html", 403, here="settings", me=person, token=csrf_token(), wrong=False,
+                         prove=True, **_what_goes(person))
         delete_person(site().session(), person.id)
         sign_out()
         return _page("deleted.html", here="deleted", hide_nav=True)
@@ -1261,7 +1332,7 @@ def register(bp):
             abort(404)
         return person
 
-    def _invites_page(person, status=200, made=None, made_kind=None, made_for=None, unknown=None):
+    def _invites_page(person, status=200, made=None, made_kind=None, made_for=None, unknown=None, prove=False):
         sess = site().session()
         now = utcnow()
         # Links nobody used before they ran out are deleted as the list is read.
@@ -1278,7 +1349,8 @@ def register(bp):
         from .profiles import saved_ago
         asks = [(ask, who, saved_ago(ask.created_at, now)) for ask, who in way_back_asks(sess)]
         return _page("invites.html", status, here="invites", me=person, waiting=rows, made=made,
-                     made_kind=made_kind, made_for=made_for, unknown=unknown, asks=asks, token=csrf_token())
+                     made_kind=made_kind, made_for=made_for, unknown=unknown, asks=asks, prove=prove,
+                     token=csrf_token())
 
     @bp.get("/invites")
     @_rests()
@@ -1307,6 +1379,9 @@ def register(bp):
         person = _admin()
         if not origin_ok() or not token_ok():
             return _refused_page()
+        # A sign-in link adds a passkey to somebody's account: the same door (passkeys.proved).
+        if not passkeys.proved(person):
+            return _invites_page(person, status=403, prove=True)
         if over("invite-make", "person|" + person.public_id):
             return _limited_page()
         handle, err = check_handle(request.form.get("handle"))
@@ -1336,6 +1411,8 @@ def register(bp):
         person = _admin()
         if not origin_ok() or not token_ok():
             return _refused_page()
+        if not passkeys.proved(person):
+            return _invites_page(person, status=403, prove=True)
         if over("invite-make", "person|" + person.public_id):
             return _limited_page()
         got = _ask(ask_id)

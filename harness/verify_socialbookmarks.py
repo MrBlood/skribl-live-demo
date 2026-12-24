@@ -72,6 +72,7 @@ from http.cookiejar import CookieJar
 from pathlib import Path
 
 from assertions import make_check
+import proving
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1187,6 +1188,8 @@ with sync_playwright() as p:
             p7c = make_post(qua, "Section 7, Qua's")
             mark(qua, ("p", p7b))
             mark(rex, ("p", p7c))
+            # its passkey shown first, as the site asks before an account goes (harness/proving.py)
+            proving.prove(qua.pg, BASE)
             c = qua.client()
             c.get("/you/delete")
             st, _ = c.post_form("/you/delete", {"confirm": "qua"})

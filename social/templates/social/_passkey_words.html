@@ -17,6 +17,9 @@
   <span data-word="stale">This page went stale. Reload it and try again.</span>
   <span data-word="resting">Sign-in is resting for a moment. Try again soon.</span>
   <span data-word="signed_out">You’ve been signed out. Sign in again to add a passkey.</span>
+  {#- IT IS YOU, ASKED ONCE MORE (passkeys.proved; the owner's yes, Dec 24): the one sentence for a door that asked
+      for the passkey and was not shown it, here and on the pages' own notes (you.html, delete.html, invites.html). #}
+  <span data-word="prove">That needs your passkey first, so we know it’s you. Nothing changed.</span>
   <span data-word="network">{{ site_words.network }}</span>
   <span data-word="unsupported">This browser can’t use passkeys. Try a recent Safari, Chrome, Edge or Firefox.</span>
   <span data-word="no_name">Passkeys need this site’s name in the address, not a number.</span>
@@ -29,3 +32,4 @@
   <span data-word="handle_taken">Someone already has @{handle}. Try another?</span>
   <span data-word="age">{{ brand.app_name }} accounts are for people 13 and older. You’re welcome to look around without one.</span>
 </div>
+{% if me %}<span hidden data-prove-options="{{ url_for('social.prove_options') }}" data-prove-verify="{{ url_for('social.prove_verify') }}"></span>{% endif %}

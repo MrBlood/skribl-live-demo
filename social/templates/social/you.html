@@ -58,6 +58,7 @@
   {% elif note == 'renamed' %}<p class="note" role="status">Renamed.</p>
   {% elif note == 'removed' %}<p class="note" role="status">That passkey is removed. It won’t sign you in anymore.</p>
   {% elif note == 'last' %}<p class="note" role="status">That’s your only passkey, so it stays. Add another first.</p>
+  {% elif note == 'prove' %}<p class="note" role="status">That needs your passkey first, so we know it’s you. Nothing changed.</p>
   {% elif note == 'name' %}<p class="note" role="status">A passkey’s name can be 1 to 40 characters. Try again?</p>
   {% elif note == 'unmuted' %}<p class="note" role="status">Unmuted. Everything comes back, just as it was.</p>
   {% elif note == 'unblocked' %}<p class="note" role="status">Unblocked. You’ll see each other’s posts and drawings again.</p>
@@ -279,10 +280,11 @@
             {% if keys|length > 1 %}
             <details class="key-more">
               <summary class="btn btn-small btn-quiet-danger">Remove</summary>
-              <form class="key-form" method="post" action="{{ url_for('social.passkey_remove', key_id=k.public_id) }}">
+              <form class="key-form" method="post" action="{{ url_for('social.passkey_remove', key_id=k.public_id) }}" data-prove>
                 <input type="hidden" name="csrf" value="{{ token }}">
                 <p>Remove “{{ k.nickname }}”? It won’t sign you in after this.</p>
                 <button class="btn btn-danger" type="submit">Remove passkey</button>
+                <p class="say" data-say role="status" hidden></p>
               </form>
             </details>
             {% endif %}

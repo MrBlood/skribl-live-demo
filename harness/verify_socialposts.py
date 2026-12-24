@@ -225,6 +225,7 @@ from http.cookiejar import CookieJar
 from pathlib import Path
 
 from assertions import make_check
+import proving
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "harness"))
@@ -1371,6 +1372,8 @@ with sync_playwright() as p:
         for i in range(2):
             st, j = make_post(nell, f"Nell's {i}", seed=80 + i)
             ids.append(post_row(j["post"])[1])
+        # its passkey shown first, as the site asks before an account goes (harness/proving.py)
+        proving.prove(nell.pg, BASE)
         ncl = nell.client()
         _, page = ncl.get("/you/delete")
         listed = "Your posts (2): their words and their drawings" in page
