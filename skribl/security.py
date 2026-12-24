@@ -637,6 +637,7 @@ def register_security(bp, skribl_version, player_target="_blank", home=None):
     def _security_headers(resp):
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")
         resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        resp.headers.setdefault("Permissions-Policy", NEVER_USED)
         if csp_mode != "off":
             nonce = getattr(g, "csp_nonce", "")
             policy = "; ".join([
@@ -699,6 +700,16 @@ def register_security(bp, skribl_version, player_target="_blank", home=None):
         state.app.after_request_funcs.setdefault(None, []).insert(0, _reassert_csp)
 
 
+#: WHAT NO PAGE HERE EVER USES, SAID AS A RULE (the security pass of Dec 24, its
+#: S2): the camera, the microphone and where the person is. Nothing asks for
+#: them (a photo and a song are files the person picks), so the browser is told
+#: that nothing may: a script that got in could not ask in the page's name
+#: either. Only these three, which every engine that reads the header knows;
+#: passkeys, full screen, sharing and the clipboard stay as they were. A host
+#: that sets its own keeps its own (setdefault).
+NEVER_USED = "camera=(), microphone=(), geolocation=()"
+
+
 def _script_src(nonce):
     """script-src, with the page's nonce when it has one. A page no blueprint
     answered (the standalone app's own 404) has none, and `'nonce-'` with
@@ -727,6 +738,7 @@ def install_standalone_security(app):
     def _baseline_headers(resp):
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")
         resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        resp.headers.setdefault("Permissions-Policy", NEVER_USED)
         if csp_mode != "off":
             nonce = getattr(g, "csp_nonce", "")
             policy = "; ".join([

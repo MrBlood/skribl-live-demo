@@ -1516,7 +1516,7 @@ with sync_playwright() as p:
               " empty Gallery",
               bool(newest) and under["heading"] == "Fresh from everyone" and under["fresh"] and under["below"]
               and not under["skribls"] and not under["drawing"] and under["tiles"] == 0 and not under["link"]
-              and under["none"] == "No drawings here yet. Share one in a post, and it shows up here.", json.dumps(under))
+              and under["none"] == "No art here yet. Post a drawing as art, and it shows up here.", json.dumps(under))
         c.close()
         c = b.new_context(reduced_motion="reduce", **PHONE)
         pg = c.new_page()
@@ -1889,7 +1889,7 @@ with sync_playwright() as p:
         check("every Skribl file the site names (skribl_asset) is there",
               files and not missing, f"{sorted(files)}; missing {missing}")
 
-    if part(9, "the empty Gallery's words: a post puts a drawing there, no tick named"):
+    if part(9, "the empty Gallery's words: a drawing posted as art shows up there"):
         # Until Nov 14 the first visit held Skribl's own Gallery section, whose
         # empty state named the Pad's Post sheet's tick ("Show in the public
         # gallery") and the Library (the macro's door='app'; verify_standin's
@@ -1909,20 +1909,24 @@ with sync_playwright() as p:
         hnone = re.search(r'<p class="feed-none">(.*?)</p>', hm.group(1), re.S) if hm else None
         htiles = len(re.findall(r'<a class="gal-tile"', hm.group(1))) if hm else None
         check("the empty first visit (the site's Home, signed out, nothing shared) says what the Gallery of everyone"
-              " says, a post puts a drawing there; it names no tick, and holds no Skribl section's empty state",
+              " says, a drawing posted as art shows up there (the Gallery is art, Dec 8); and holds no Skribl section's"
+              " empty state",
               bool(hnone) and htiles == 0
-              and _html.unescape(hnone.group(1)).strip() == "No drawings here yet. Share one in a post, and it shows up here."
+              and _html.unescape(hnone.group(1)).strip() == "No art here yet. Post a drawing as art, and it shows up here."
               and "galleryEmpty" not in home and "public gallery" not in home.lower(),
               f"{(hnone.group(1) if hnone else None)!r}; tiles {htiles}; Skribl's empty state {'galleryEmpty' in home}")
-        # EXPLORE, THE SITE'S OWN GALLERY OF POSTS (the map's step 3): every
-        # post's drawing is in it, ticked or not, so its empty words name no
-        # tick: a post puts a drawing there. Shown when it holds no tile.
+        # EXPLORE, THE SITE'S OWN GALLERY (the map's step 3), AND IT IS ART (part
+        # three's step 3, Dec 8: gallery.py _reads): a drawing in a post with
+        # words is on Home and not here, so its empty words say what does show
+        # up, in Make's own words for it ("Post as art"). They said "Share one in
+        # a post, and it shows up here" until Dec 24, beside a Home full of
+        # drawings in posts. Shown when it holds no tile.
         page = _fetch(SITE + "/explore")
         m = re.search(r'<p class="feed-none gal-none" data-gal-none="everyone"( hidden)?>(.*?)</p>', page, re.S)
         tiles = len(re.findall(r'<a class="gal-tile"', page))
-        check("the empty Gallery of everyone (Explore) says a post puts a drawing there, and names no tick; shown"
+        check("the empty Gallery of everyone (Explore) says a drawing posted as art shows up there; shown"
               " when it holds no tile",
-              bool(m) and _html.unescape(m.group(2)).strip() == "No drawings here yet. Share one in a post, and it shows up here."
+              bool(m) and _html.unescape(m.group(2)).strip() == "No art here yet. Post a drawing as art, and it shows up here."
               and "gallery" not in m.group(2).lower() and bool(m.group(1)) == (tiles > 0),
               f"{(m.group(2) if m else None)!r}; hidden {bool(m and m.group(1))}; tiles {tiles}")
 

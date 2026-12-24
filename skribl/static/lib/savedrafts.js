@@ -184,6 +184,183 @@
 
   var backend = (cfg.signedIn && cfg.api) ? server : local;
 
+  /* ---- SAVED MEANS SAVED IN THE STUDIO --------------------------------- */
+  /* The owner's yes (Dec 24, "I like all your ideas") to A on the page
+     "Blooby, walked": "a piece drawn from the Studio saves itself into the
+     Studio, at the moment it says Saved". Walked first-hand that morning:
+     the Studio, Draw, a line, Done, "Saved. Play to watch it, or Keep drawing
+     to add more", back: the Studio empty. The word was true of the phone
+     alone (the editor's own autosave); the Studio had the piece only once
+     the menu's Save was pressed, and nobody would guess that.
+
+     WHERE A HOST NAMES THE PERSON'S STUDIO (skribl.set_studio: the Pad's and
+     Flip's own pages, signed in; never a composer, whose drawing is its
+     post's), keepSelf() keeps the drawing in their drafts, which are the
+     Studio's work in progress: made the first time, written over after. The
+     Pad asks as Done says Saved (app.js endRecordingTake). QUIET: no name is
+     asked for and nothing more is said when it lands; the menu's Save still
+     asks for a name the first time (asks(): a piece that only ever kept
+     itself has not been asked).
+
+     ONE PIECE, NOT A COPY EACH TIME. A page forgets which draft its canvas
+     is at every load (init), so a drawing kept, left and come back to would
+     be kept again as a second piece of the same name (the menu's Save did
+     that: Save, reload, Save, two drafts; where there is a Studio it takes
+     the piece up as this does, saveAsking). So the draft the canvas was last
+     (held, with the moment it was written) is looked at once a page, and
+     taken up again only if the canvas BEGINS AS IT DOES (sameStart: its
+     first sitting's moment, or its first points): the same piece, further
+     along. Anything else on the canvas is a new piece, and a hint gone
+     stale never writes over another drawing. It is written over only from
+     the copy this browser last wrote (baseUpdatedAt, as Save sends it):
+     changed somewhere else since, both are kept, as Save keeps both.
+
+     ONE AT A TIME: a Done while the last one is still on its way waits for
+     it and keeps once more, so two taps never make two pieces.
+
+     WHEN IT CANNOT REACH THE STUDIO the drawing is where it always was, on
+     the device, and the toast says that in place of "Saved": with no signal
+     it is owed (kept in this browser's own notes), and goes by itself when
+     the signal is back, at the next Done, or the next time the page opens;
+     a full Studio says so in the server's own words. */
+  var studio = !!cfg.studio;
+  var keepRun = null, keepMore = false, keptWork = null, lookedUp = false;
+  var KEPT_HERE = 'Kept on this device. ';
+  function selfKeeps() { return !!(opts && studio && backend === server); }
+  function owed(v) {
+    try {
+      var k = heldKey() + '.owed';
+      if (v === undefined) return global.localStorage.getItem(k) === '1';
+      if (v) global.localStorage.setItem(k, '1'); else global.localStorage.removeItem(k);
+    } catch (e) {}
+    return false;
+  }
+  // This browser's note of the piece that only ever kept itself (its id): the one the menu's Save still owes a
+  // name's asking, however its page comes back to it (taken up again, or opened from the Studio).
+  function selfMark(v) {
+    try {
+      var k = heldKey() + '.self', id = opts._current || '';
+      if (v === undefined) return !!id && global.localStorage.getItem(k) === id;
+      if (v && id) global.localStorage.setItem(k, id);
+      else if (!v && global.localStorage.getItem(k) === id) global.localStorage.removeItem(k);
+    } catch (e) {}
+    return false;
+  }
+  // Where a drawing began: its first sitting's own moment where it keeps them, else its first points.
+  function born(p) { var k = p && p.takes && p.takes[0]; return k && typeof k.at === 'number' ? k.at : null; }
+  function begins(p) {
+    var st = p && p.frames && p.frames[0] && p.frames[0].strokes;
+    if (!st || !st.length || typeof st[0] !== 'object') return null;
+    return JSON.stringify(st.slice(0, 12).map(function (q) { return [q.x, q.y, q.t]; }));
+  }
+  function sameStart(a, b) {
+    if (!a || !b) return false;
+    var ka = born(a), kb = born(b);
+    if (ka != null && kb != null) return ka === kb;
+    var x = begins(a);
+    return !!x && x === begins(b);
+  }
+  function typedName() { var el = nameField(); return el && el.value ? el.value.trim() : ''; }
+  // A moment as the server says it two ways (a save's answer ends +00:00, a draft read back ends with nothing): one way.
+  function moment(v) { return String(v || '').replace(/(\+00:00|Z)$/, ''); }
+  function keepSelf() {
+    if (!selfKeeps()) return Promise.resolve(null);
+    if (keepRun) { keepMore = true; return keepRun; }
+    var mine = keepRun = keepOnce().then(function (r) {
+      if (keepRun === mine) keepRun = null;
+      if (keepMore) { keepMore = false; return keepSelf(); }
+      return r;
+    });
+    return mine;
+  }
+  function keepOnce() {
+    if ((opts.busy && opts.busy()) || (opts.hasContent && !opts.hasContent())) return Promise.resolve(null);
+    var payload, w;
+    try { payload = opts.serialize(); w = work(payload); } catch (e) { return Promise.resolve(null); }
+    if (opts._current && w === keptWork) { owed(false); return Promise.resolve(opts._current); }   // the Studio has it as it is
+    return takeUp(payload, w).then(function () {
+      if (opts._current && w === keptWork) { owed(false); return opts._current; }
+      return keepWrite(payload, w, true);
+    });
+  }
+  /* The draft this canvas was, taken up again: once a page, and only the same piece. */
+  function takeUp(payload, w) {
+    if (opts._current || lookedUp) return Promise.resolve();
+    lookedUp = true;
+    var was = heldWas();
+    if (!was) return Promise.resolve();
+    return backend.load(was.id).then(function (rec) {
+      if (opts._current || !sameStart(rec.payload, payload)) return;
+      var same = false;
+      try { same = work(rec.payload) === w; } catch (e) {}
+      // With no note of the copy it was (kept before Dec 24), only a drawing unchanged is taken up.
+      if (!was.base && !same) return;
+      opts._current = was.id;
+      opts._base = was.base || rec.updatedAt || null;
+      opts._selfOnly = selfMark();
+      opts._selfTitle = rec.title || null;
+      if (same) keptWork = w;
+      if (!typedName() && rec.title && global.SkriblName) global.SkriblName.set(rec.title);   // its name comes back with it, as a draft opened brings its own
+    }, function () {});
+  }
+  function keepWrite(payload, w, again) {
+    var was = opts._current;
+    var title = typedName() || opts._selfTitle || (global.SkriblName && global.SkriblName.get()) || 'Untitled Skribl';
+    var body = { kind: opts.kind, title: title, payload: payload, thumbnail: thumbFrom(opts.thumbnail && opts.thumbnail()) };
+    if (was && opts._base) body.baseUpdatedAt = opts._base;
+    function landed(sum) {
+      opts._current = sum.id;
+      opts._base = sum.updatedAt || null;
+      if (!was) opts._selfOnly = true;
+      opts._selfTitle = sum.title || title;
+      held(sum.id);
+      selfMark(!!opts._selfOnly);
+      keptWork = w;
+      owed(false);
+      return sum.id;
+    }
+    return backend.save(was, body).then(landed, function (e) {
+      // Deleted in the Studio since: what is on the canvas is a new piece.
+      if (was && again && /not found/i.test(e.message)) { opts._current = null; opts._base = null; return keepWrite(payload, w, false); }
+      // Changed on another device since this browser wrote it: both are kept, as Save keeps both.
+      if (was && e.conflict) {
+        delete body.baseUpdatedAt;
+        body.title = title + ' (copy)';
+        was = null;
+        return backend.save(null, body).then(function (sum) {
+          opts.toast('This draft changed on another device, so yours was saved as a copy.');
+          return landed(sum);
+        }, function (e2) { return notKept(e2); });
+      }
+      return notKept(e);
+    });
+  }
+  function notKept(e) {
+    var m = e && e.message ? e.message : '';
+    if (m === NO_SIGNAL) { owed(true); opts.toast(KEPT_HERE + 'Your Studio gets it when you\u2019re back online.'); }
+    else if (/full/i.test(m)) opts.toast(KEPT_HERE + m);
+    else opts.toast(KEPT_HERE + 'It couldn\u2019t be saved to your Studio just now.');
+    return null;
+  }
+  if (studio && backend === server) {
+    // Owed from a time with no signal: it goes when the signal is back, and the next time the page opens.
+    global.addEventListener('online', function () { if (opts && owed()) keepSelf(); });
+    global.setTimeout(function () { if (opts && owed()) keepSelf(); }, 3000);
+    /* THE WAY BACK WAITS FOR A PIECE ON ITS WAY (two seconds at most): Done
+       and then the arrow at once, and the page before would be the Studio
+       without it. The arrow's own press is history's Back (the page's first
+       script, _skribl_back_boot.html), which stands aside for a press already
+       taken. */
+    doc.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.editor-back') : null;
+      if (!b || !keepRun || e.defaultPrevented) return;
+      e.preventDefault();
+      var went = false, go = function () { if (!went) { went = true; global.history.back(); } };
+      keepRun.then(go, go);
+      global.setTimeout(go, 2000);
+    }, true);
+  }
+
   /* ---- helpers --------------------------------------------------------- */
   function thumbFrom(canvas) {
     if (!canvas || !canvas.width) return null;
@@ -521,10 +698,13 @@
        the toast says why. This browser's own store has one writer per draft
        and ignores it. */
     if (was && opts._base) body.baseUpdatedAt = opts._base;
+    var w = null;
+    try { w = work(payload); } catch (e) {}
     return backend.save(was, body).then(function (sum) {
       opts._current = sum.id;
       opts._base = sum.updatedAt || null;
       held(sum.id);
+      keptWork = w; opts._selfOnly = false; opts._selfTitle = title; selfMark(false); owed(false);   // (keepSelf, above: the Studio has it as it is, under this name)
       // "Updated" only when it was: a local store answers a vanished id with a
       // new draft rather than an error.
       opts.toast(was && sum.id === was ? 'Draft updated' : (backend.where === 'account' ? 'Saved to your drafts' : 'Saved to drafts on this browser'));
@@ -561,11 +741,21 @@
   function nameField() { return doc.getElementById('skriblName'); }
   function asks() {
     var el = nameField();
-    if (!el || opts._current || !global.SkriblName || !global.SkriblName.open) return false;
+    // (a piece that only ever kept itself, keepSelf, has not been asked its name yet)
+    if (!el || (opts._current && !opts._selfOnly) || !global.SkriblName || !global.SkriblName.open) return false;
     var v = el.value.trim();
     return !v || (global.SkriblName.isAuto && global.SkriblName.isAuto(v));
   }
   function saveAsking() {
+    /* THE MENU'S SAVE TAKES THE PIECE UP AGAIN TOO (keepSelf, above), before
+       it asks anything: come back to and saved from the menu before any Done,
+       the drawing was a second piece of the same name, and the name box
+       offered a new date name for one that had its own. */
+    if (selfKeeps() && !opts._current && !lookedUp) {
+      var p0 = null, w0 = null;
+      try { p0 = opts.serialize(); w0 = work(p0); } catch (e) {}
+      if (p0) return takeUp(p0, w0).then(saveAsking);
+    }
     if (!asks()) return save();
     // Refusals first, so the box never opens for a save that cannot happen.
     if (opts.busy && opts.busy()) { opts.toast('Preparing media \u2014 try again in a moment'); return Promise.resolve(null); }
@@ -637,6 +827,21 @@
       if (opts.hasContent && opts.hasContent()) {
         return whenSame(rec.payload).then(function (same) {
           if (same) { adopt(id, rec); return null; }
+          /* THE SAME PIECE, FURTHER ALONG ON THIS CANVAS (Dec 24; the grid's
+             G1 of Dec 23): drawn on here since it was last kept, then opened
+             again from the Studio, it was asked about as if it were another
+             drawing ("Open ...? What's on your canvas now goes to Drafts
+             first"), and Open it filed the newer one as a second piece of the
+             same name. Where the Studio's copy is the very one this browser
+             last wrote and the canvas begins as it does, the canvas is that
+             piece: it stays, and what was drawn since is kept (keepSelf). */
+          var was = heldWas(), mine = null;
+          try { mine = opts.serialize(); } catch (e) {}
+          if (selfKeeps() && was && was.id === id && was.base && moment(was.base) === moment(rec.updatedAt) && sameStart(rec.payload, mine)) {
+            adopt(id, rec);
+            keepSelf();
+            return null;
+          }
           ask(id, rec);
           return null;
         });
@@ -651,6 +856,9 @@
     opts._base = rec.updatedAt || null;
     if (global.SkriblName && rec.title) global.SkriblName.set(rec.title);
     held(id);
+    // (keepSelf: the Studio has it as it was opened, so a Done with nothing new writes nothing)
+    try { keptWork = work(rec.payload); } catch (e) { keptWork = null; }
+    opts._selfOnly = selfMark(); opts._selfTitle = rec.title || null;
     if (pendingRelease && pendingRelease === id) { pendingRelease = null; releasingId = id; postWhenReady(); }
   }
   /* RELEASE: the draft on the canvas, the editor's own Post opens its sheet
@@ -669,8 +877,17 @@
      not saved again as a copy when another draft opens over it. A guess
      until proved: keepFirst compares it with the canvas before trusting it. */
   function heldKey() { return 'skribl.drafts.held.' + opts.kind; }
+  /* AND THE COPY IT WAS (keepSelf, below): the moment the server wrote it, as
+     this browser last saw it, beside its id, so a drawing taken up again
+     after a reload is written over only from that copy, as Save writes. */
   function held(id) {
-    try { if (id) global.localStorage.setItem(heldKey(), id); else global.localStorage.removeItem(heldKey()); } catch (e) {}
+    try {
+      if (id) global.localStorage.setItem(heldKey(), id); else global.localStorage.removeItem(heldKey());
+      if (id && opts._base) global.localStorage.setItem(heldKey() + '.base', opts._base); else global.localStorage.removeItem(heldKey() + '.base');
+    } catch (e) {}
+  }
+  function heldWas() {
+    try { var id = global.localStorage.getItem(heldKey()); return id ? { id: id, base: global.localStorage.getItem(heldKey() + '.base') } : null; } catch (e) { return null; }
   }
 
   /* ONE SHORT QUESTION (the owner's "all yes" to A of the mock "Text, Song
@@ -1047,10 +1264,22 @@
     // and the next Save updates that draft instead of making a copy (v317).
     forget: function () {
       var was = opts ? opts._current : null;
-      if (opts) { opts._forgotBase = opts._base; opts._current = null; opts._base = null; held(null); }
+      if (opts) {
+        opts._forgot = { base: opts._base, work: keptWork, only: opts._selfOnly, title: opts._selfTitle };
+        opts._forgotBase = opts._base; opts._current = null; opts._base = null; held(null);
+        keptWork = null; opts._selfOnly = false; opts._selfTitle = null;
+      }
       return was;
     },
-    resume: function (id) { if (opts && id) { opts._current = id; opts._base = opts._forgotBase || null; held(id); } },
+    resume: function (id) {
+      if (!opts || !id) return;
+      var f = opts._forgot || {};
+      opts._current = id; opts._base = opts._forgotBase || null; held(id);
+      keptWork = f.work || null; opts._selfOnly = !!f.only; opts._selfTitle = f.title || null;
+    },
+    /* SAVED MEANS SAVED IN THE STUDIO: the Pad asks as Done says Saved. */
+    keepSelf: keepSelf,
+    keeping: function () { return keepRun; },
     current: function () { return opts ? opts._current : null; },
     base: function () { return opts && opts._current ? opts._base : null; },
     arriving: function () { return arrived; },

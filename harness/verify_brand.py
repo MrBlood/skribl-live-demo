@@ -359,22 +359,26 @@ HAND = 'class="brand-mark brand-bloobtoob"'      # bloobtoob. in Blooby's hand (
 TIP = " lives here now: drawings, one after another."
 
 
-def member(handle):
+def member(handle, joined=None):
     """Somebody of the site's with nothing in their feed yet, and the cookie a
     sign-in would have set them (the site's own signer, security.sign_in's
-    three fields)."""
+    three fields). `joined`: when their account was made; now, left out."""
     with app.app_context():
         sess = app.extensions["social"].session()
         now = datetime.now(timezone.utc)
         row = Person(public_id=new_person_id(), handle=handle, handle_key=handle, display_name=handle.title(),
-                     user_handle=os.urandom(32), is_admin=False, session_gen=1, age_confirmed_at=now, created_at=now)
+                     user_handle=os.urandom(32), is_admin=False, session_gen=1, age_confirmed_at=now, created_at=joined or now)
         sess.add(row)
         sess.commit()
         return app.extensions["social"].serializer.dumps(
             {"s": base64.urlsafe_b64encode(secrets.token_bytes(16)).rstrip(b"=").decode(), "p": row.public_id, "g": 1})
 
 
-toob_cookie = member("toobsuite")
+# The suite's person knew the chip on Home's row: they joined before it moved to
+# the TV (brand.TV_MOVED), so the tip that tells of the move is theirs. One who
+# joined after it reads none (the owner's yes, Dec 24).
+toob_cookie = member("toobsuite", datetime(2026, 12, 1, tzinfo=timezone.utc))
+late_cookie = member("toobafter", brand.TV_MOVED)
 
 
 def switch(value):
@@ -776,6 +780,22 @@ try:
         pg.wait_for_timeout(1500)
         tip7["desk"] = pg.evaluate(TIPW)
         ctx.close()
+        # ...and never for somebody who joined after the move: the TV is there, and no tip under it
+        ctx = b7.new_context(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True)
+        ctx.add_cookies([{"name": COOKIE, "value": late_cookie, "url": BASE7}])
+        pg = ctx.new_page()
+        pg.on("pageerror", lambda e: errs7.append(str(e)))
+        LATE = """() => { const tv = document.querySelector('header.top .top-tv'), r = tv && tv.getBoundingClientRect();
+          let kept = null; try { kept = localStorage.getItem('blooby.tvTip'); } catch (e) {}
+          return { tv: !!(r && r.width > 0 && r.height > 0), tip: document.querySelectorAll('[data-tv-tip], .tv-tip').length, kept,
+                   said: /lives here now/.test(document.body.innerText) }; }"""
+        pg.goto(BASE7 + "/")
+        pg.wait_for_timeout(1500)
+        tip7["late_home"] = pg.evaluate(LATE)
+        pg.goto(BASE7 + "/explore")
+        pg.wait_for_timeout(1500)
+        tip7["late_gallery"] = pg.evaluate(LATE)
+        ctx.close()
         # THE CHIP: a phone, a finger, then a keyboard
         ctx = b7.new_context(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True)
         ctx.add_init_script(NO_TIP)
@@ -828,6 +848,11 @@ check("...a touch anywhere puts it away; a reload never shows it again, nor does
       and T.get("gallery", {}).get("hidden") is True and T.get("alone_up", {}).get("up") is True
       and T.get("alone_later", {}).get("hidden") is True and T.get("desk", {}).get("hidden") is True
       and T["desk"].get("kept") is None, json.dumps({k: T.get(k) for k in ("tapped", "again", "gallery", "alone_up", "alone_later", "desk")})[:700])
+check("...AND IT IS FOR PEOPLE WHO KNEW WHERE THE FEED'S WAY IN WAS (the owner's yes, Dec 24: somebody new was told"
+      " \"BloobToob lives here now\" on their first look at Home): somebody who joined once it had moved has the TV"
+      " at the top of a phone's Home and Gallery, no tip in either page, nothing said of a move, and nothing kept",
+      all(T.get(k) == {"tv": True, "tip": 0, "kept": None, "said": False} for k in ("late_home", "late_gallery")),
+      json.dumps({k: T.get(k) for k in ("late_home", "late_gallery")}))
 C = chip7
 three = [["Following", "/bloobtoob?show=following", False, False], ["Everyone", "/bloobtoob?show=everyone", True, True],
          ["Moving", "/bloobtoob?show=moving", False, False]]

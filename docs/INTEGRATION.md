@@ -2935,6 +2935,20 @@ brand's `library` where both answer. A wrong answer (not a mapping, a key it
 does not know, an address that is not a path on your site) raises on the
 first page that asks, and one that is not callable is refused.
 
+**And the Pad's "Saved" is the Studio's** (Dec 24). Where the seam answers
+for somebody signed in (a host that supplies `current_user_id`, so their
+drafts are their account's), the Pad keeps the drawing in their drafts each
+time Done says "Saved": made the first time and written over after, the same
+piece however often its page is left and come back to, never a copy
+(`lib/savedrafts.js` `keepSelf`). So a Studio lists their drafts
+(`list_drafts`), as the Skribl site's does, and a piece drawn from it is in
+it. No name is asked for, and the menu's Save still asks one the first time.
+With no signal the toast says the drawing is kept on the device, and it goes
+by itself when the signal is back; a full Studio answers in the drafts' own
+words. A page in your composer is never asked this seam, so a post's drawing
+is never kept there. Flip has no Done, and keeps a piece when its Save is
+pressed, as before.
+
 The Skribl site answers it at the addresses where it is at the top of its
 own domain (`SKRIBL_SOCIAL_HOME_HOSTS`, blooby.app), for a person signed in,
 with their Studio (`social/studio.py`), and nothing elsewhere (`app.py`,

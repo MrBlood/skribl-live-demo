@@ -7697,6 +7697,9 @@ five picks (DECISIONS.md, "BloobToob in the top bar").
   on a phone, "BloobToob lives here now: drawings, one after another." under
   it, in the toast's card, kept on the phone (localStorage) as it shows.
   Taps go through it; it goes at a touch, a key, a scroll or six seconds.
+  For people who knew where it was (the owner's yes, Dec 24): it tells of a
+  move, so the page writes it only for somebody who joined before the move
+  (`brand.py` `tv_tip`, `TV_MOVED`); somebody new has the TV and no tip.
 - **Its name at its top**: "bloobtoob." in Blooby's hand
   (`_bloobtoob_mark.html`, blooby.'s own strokes and a new t), after the way
   back, as a page's name is; Flows in words while the name on trial is off.
@@ -8248,3 +8251,50 @@ its kind, the Pad and Flip over a page each counted once by theirs and not
 again when opened again, what is not counted, the address's guards, and
 Privacy's sentence.
 
+## 153. Saved means saved in the Studio (Dec 24)
+
+Walked first-hand on the morning of Dec 24 (the page "Blooby, walked", A):
+the Studio, Draw, a line, Done. The Pad said "Saved. Play to watch it, or
+Keep drawing to add more", and the Studio, gone back to, was empty: the word
+was true of the phone alone (the editor's own autosave), and the Studio had
+a piece only once the menu's Save was pressed. The owner's yes ("I like all
+your ideas") to the pick: a piece drawn from the Studio saves itself into
+the Studio, at the moment it says Saved.
+
+- **Where:** the Pad's own page, for somebody signed in with a Studio
+  (Skribl's `set_studio` seam, which the site answers; `SKRIBL_DRAFTS.studio`
+  on the page). Never a composer: a post's drawing is its post's.
+- **When:** as Done says "Saved" (`app.js` `endRecordingTake` asks
+  `lib/savedrafts.js` `keepSelf`). The drawing goes into the person's drafts,
+  which are the Studio's work in progress: made the first time, written over
+  after. Nothing more is said when it lands, and no name is asked for; the
+  menu's Save still asks one the first time, and until then the piece goes
+  by its date name ("Drawing · Dec 24 9:05 AM").
+- **One piece, never a copy.** A page forgets which draft its canvas is each
+  time it loads, and the menu's Save after a reload made a second draft of
+  the same drawing. `keepSelf` (and the menu's Save, here) looks once a page
+  at the draft this browser noted its canvas was (with the moment the server
+  wrote it), and takes it up again only if the canvas begins as that draft
+  does (its first sitting's moment, else its first twelve points): the same
+  piece, further along. It
+  is written over only from the copy this browser last wrote; changed on
+  another device since, both are kept, as Save keeps both. Anything else on
+  the canvas is a new piece, so a note gone stale never writes over another
+  drawing.
+- **Opened again from the Studio while further along on this canvas** (left
+  in the middle of a take): the canvas stays and the Studio's piece is
+  brought up to it. It was asked about as another drawing ("Open ...? What's
+  on your canvas now goes to Drafts first"), and Open it filed the newer one
+  as a second piece of the same name.
+- **When it cannot reach the Studio** the drawing is where it always was, on
+  the device, and the toast says so in place of "Saved": with no signal,
+  "Kept on this device. Your Studio gets it when you’re back online.", and it
+  goes by itself when the signal is back, at the next Done, or the next time
+  the Pad opens; a full Studio, "Kept on this device. Your Studio is full.
+  Release a piece, or delete one, to make room for this one."
+- **The way back waits** (two seconds at most) for a piece still on its way,
+  so Done and then the arrow at once goes back to a Studio that has it.
+- **Flip** has no Done: its menu's Save keeps a piece, as before. Its moment
+  is the owner's to pick (asked Dec 24).
+
+`verify_studio.py` 23 walks each of these, every row shown red.

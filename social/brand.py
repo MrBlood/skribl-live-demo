@@ -59,6 +59,7 @@ and whatever people wrote. Internal names stay as they are: the `blooby`
 handle, file names, storage keys, `window.BloobySplash`.
 """
 from dataclasses import dataclass
+from datetime import datetime, timezone
 
 
 @dataclass(frozen=True)
@@ -153,3 +154,23 @@ def flows_ui(config):
     now = current()
     return FlowsUI(preview, now.flows_preview_name if preview else now.flows_name,
                    now.flows_preview_address if preview else now.flows_address)
+
+
+#: WHEN THE FEED'S WAY IN MOVED to the TV at the top of a phone's page (Dec 19,
+#: the owner's "All yes" to the top-bar mock): the end of that day, Mountain
+#: Time. Until then it was a chip at the end of Home's row.
+TV_MOVED = datetime(2026, 12, 20, 7, 0, tzinfo=timezone.utc)
+
+
+def tv_tip(joined):
+    """Whether the TV's tip is for this person: "BloobToob lives here now"
+    tells of a move, so it is for people who knew where it was. Somebody who
+    joined after the move never saw the chip, and their first look at Home
+    had a note about a move from before they came (the owner's yes, Dec 24,
+    to E on the page "Blooby, walked"). `joined`: when their account was made
+    (a time SQLite kept with no zone is UTC); None, no tip."""
+    if joined is None:
+        return False
+    if joined.tzinfo is None:
+        joined = joined.replace(tzinfo=timezone.utc)
+    return joined < TV_MOVED

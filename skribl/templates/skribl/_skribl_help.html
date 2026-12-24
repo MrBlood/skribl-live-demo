@@ -389,7 +389,7 @@
           <span class="accordion-chevron"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
         </button>
         <div class="accordion-body"><div class="accordion-inner">
-          <div class="help-tip"><span class="help-pill">Autosave</span><div class="help-desc">Your work is saved in this browser as you go, and reopening the app brings your last {{ unit }} straight back. It is one working copy; <strong>Save</strong>, in the <strong>&#8943;</strong> menu, keeps named ones in <strong>Your drafts</strong>.</div></div>
+          <div class="help-tip"><span class="help-pill">Autosave</span><div class="help-desc">Your work is saved in this browser as you go, and reopening the app brings your last {{ unit }} straight back. It is one working copy; <strong>Save</strong>, in the <strong>&#8943;</strong> menu, keeps named ones in <strong>Your drafts</strong>.{% if skribl_studio and not is_flip %} And each time you tap <strong>Done</strong>, it is kept in your <strong>Studio</strong> too.{% endif %}</div></div>
 {# SAVED DRAFTS (v316-v317): where they live follows the same ownership split
    as the Library below -- the account when signed in, this browser otherwise.
    The limit is SKRIBL_MAX_DRAFTS / savedrafts.js LIMIT (25 by default). #}

@@ -220,6 +220,35 @@ with sync_playwright() as p:
           any(k.lower() == "content-security-policy" for k in st.headers)
           and st.headers.get("x-content-type-options") == "nosniff")
 
+    print("\nWHAT NO PAGE EVER USES — the camera, the microphone, where you are (Dec 24)")
+    # Nothing here asks for any of them, and one header makes that a rule the
+    # browser keeps (skribl/security.py NEVER_USED): on Skribl's own pages (the
+    # blueprint's hook) and on every other answer of the app's (the site's
+    # pages, a file, a page nothing answers: the app's own hook).
+    NEVER = "camera=(), microphone=(), geolocation=()"
+    said = {}
+    for name, path in (("the Pad", "/skribl-pad"), ("Flip", "/flip"), ("the site's Home", "/"), ("a file", "/static/skribl/gifenc.min.js"),
+                       ("the health check", "/healthz"), ("a page nothing answers", miss_path)):
+        said[name] = ctx.request.get(BASE + path).headers.get("permissions-policy")
+    check("every answer says its page uses no camera, no microphone and not where you are (Permissions-Policy): the Pad,"
+          " Flip, the site's Home, a file, the health check and a page nothing answers",
+          all(v == NEVER for v in said.values()), json.dumps(said))
+    ask = ctx.new_page()
+    heard = []
+    ask.on("console", lambda m: heard.append(m.text) if m.type in ("error", "warning") else None)
+    may = {}
+    for name, path in (("the Pad", "/skribl-pad"), ("the site's Home", "/")):
+        ask.goto(BASE + path)
+        ask.wait_for_timeout(300)
+        may[name] = ask.evaluate("""() => { const f = document.featurePolicy || document.permissionsPolicy; if (!f) return null;
+          const o = {}; ['camera', 'microphone', 'geolocation', 'publickey-credentials-get', 'fullscreen'].forEach(k => { o[k] = f.allowsFeature(k); }); return o; }""")
+    ask.close()
+    bad = [x for x in heard if "ermissions" in x or "eature" in x]
+    check("...and the browser reads it so: on the Pad and on Home none of the three may be asked for, a passkey and full"
+          " screen still may, and the header draws no word in the console",
+          all(m == {"camera": False, "microphone": False, "geolocation": False, "publickey-credentials-get": True, "fullscreen": True}
+              for m in may.values()) and not bad, json.dumps(may) + ("; said: " + "; ".join(bad[:2]) if bad else ""))
+
     br.close()
 
 ok = sum(1 for o, _ in results if o)

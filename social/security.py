@@ -287,7 +287,7 @@ def sign_in(person, here=None):
                                 bool(person.is_admin), int(person.session_gen),
                                 person.face_id, person.face_w, person.face_h, person.activity_seen_at,
                                 person.new_drawback_by, person.new_quote_by, person.new_comment_by,
-                                person.watch_start, person.watch_sound, person.watch_self)
+                                person.watch_start, person.watch_sound, person.watch_self, person.created_at)
     _write_cookie(data, SIGNED_IN_FOR)
     return data["s"]
 
@@ -310,12 +310,15 @@ class _Snapshot:
     looked at Activity, for the bell's dot (notifications)."""
     __slots__ = ("id", "public_id", "handle", "display_name", "is_admin", "session_gen",
                  "face_id", "face_w", "face_h", "activity_seen_at", "new_drawback_by", "new_quote_by",
-                 "new_comment_by", "watch_start", "watch_sound", "watch_self")
+                 "new_comment_by", "watch_start", "watch_sound", "watch_self", "created_at")
 
     def __init__(self, id, public_id, handle, display_name, is_admin, session_gen,
                  face_id=None, face_w=None, face_h=None, activity_seen_at=None,
                  new_drawback_by=None, new_quote_by=None, new_comment_by=None,
-                 watch_start=None, watch_sound=None, watch_self=None):
+                 watch_start=None, watch_sound=None, watch_self=None, created_at=None):
+        # When they joined: a tip that tells of a move is for people who were
+        # here before it (brand.py tv_tip).
+        self.created_at = created_at
         self.id, self.public_id, self.handle = id, public_id, handle
         self.display_name, self.is_admin, self.session_gen = display_name, is_admin, session_gen
         self.face_id, self.face_w, self.face_h = face_id, face_w, face_h
@@ -368,7 +371,7 @@ def read_person_row(public_id, mark=None):
     cols = [t.c.id, t.c.public_id, t.c.handle, t.c.display_name,
             t.c.is_admin, t.c.session_gen, t.c.face_id, t.c.face_w,
             t.c.face_h, t.c.activity_seen_at, t.c.new_drawback_by, t.c.new_quote_by,
-            t.c.new_comment_by, t.c.watch_start, t.c.watch_sound, t.c.watch_self]
+            t.c.new_comment_by, t.c.watch_start, t.c.watch_sound, t.c.watch_self, t.c.created_at]
     if mark is None:
         stmt = sa.select(*cols)
     else:
@@ -415,7 +418,7 @@ def current_person():
                                    bool(row.is_admin), int(row.session_gen),
                                    row.face_id, row.face_w, row.face_h, row.activity_seen_at,
                                    row.new_drawback_by, row.new_quote_by, row.new_comment_by,
-                                   row.watch_start, row.watch_sound, row.watch_self)
+                                   row.watch_start, row.watch_sound, row.watch_self, row.created_at)
                 from .signins import keep_up
                 g.social_signin = keep_up(row, mark, zone_of(data.get("z")), signed_at)
         elif row is None:
