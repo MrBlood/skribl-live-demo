@@ -78376,18 +78376,23 @@ What Flip's page does take from this change today: `slot()` has four calls more,
 (`texts`, `hold`, `held`, `unhold`), and lib/draftstore.js two verbs (`has`, `delIf`). Nothing Flip calls changed.
 
 CHECKS: a suite of its own in two files, the real Pad in two tabs of one browser, real files on the real inputs.
-`verify_ownbytes.py`, forty-four rows (sections 1 to 9): two photos of one name and of two, a song each, a paper
+`verify_ownbytes.py`, forty-seven rows (sections 1 to 9): two photos of one name and of two, a song each, a paper
 each (each drawing back with its own); Keep for later with its photo; a copy from before the keys (back from the
-old one key, a key of its own with one write, the old one key moved after) and a restore that writes nothing; a
+old one key, a key of its own with one write, the old one key moved) and a restore that writes nothing; a
 key held while it is written; a photo asked for again and picked by hand; THE SWEEP'S RULE asked of the module
 itself with a store made for it (what goes and what stays; nothing if a copy, a note or a place will not read; it
-waits for what the page is looking for; an old one key left while a copy names it, moved when none does, copied
-first and deleted last and only if unchanged; a place remembered a month; `find` and `places`), the store's two
-new verbs asked of the store itself (and of a store that does not answer), the slot's own list and the pages'
-notes (a note six days old read, one eight days old removed, one torn and nothing given); a file let go, a photo
+waits for what the page is looking for; an old one key moved whoever names it, copied first and deleted last and
+only if unchanged, moved twice and both places kept; a place remembered a month; no paper taken while a copy
+names one with no key; `find` and `places`), the store's two new verbs asked of the store itself (and of a store
+that does not answer), the slot's own list, the pages' notes (a note six days old read, one eight days old
+removed, one torn and nothing given) and a tab's own waiting copy said again; a file let go, a photo
 changed for another, what a closed tab left, one drawing open in two tabs; a holder that puts back what is
-missing; and a pick the editor refuses. `verify_ownbytes2.py`, forty-nine rows (sections 10 to 16, the edges
-above, with the rows the breaks asked for). ON MAIN BEFORE ANY OF IT (ecccd27, the first rows alone, since the
+missing; and a pick the editor refuses. `verify_ownbytes2.py`, seventy-two rows (sections 10 to 16, the first
+read's edges, with the rows the breaks asked for; section 17, the second read's: a store silent for a whole
+visit and a file re-added in it, by the same name, by another, and over a copy from before; a paper that lands
+after another tab has drawn on; the old one key under a waiting drawing's name; a pick refused late; Open it
+with a song still being checked, a paper still being read, a paper owed; Save draft too soon; a waiting paper
+with no key and another page's tidying). ON MAIN BEFORE ANY OF IT (ecccd27, the first rows alone, since the
 rest ask the new code by name): 4 of 10, the six red exactly the audit's. And five suites that read the old keys
 by name follow each file to its own key (verify_amber, verify_drafts, verify_musicundo, verify_padedges,
 verify_songoff): two of verify_amber's rows asked that opening a draft DELETE the stored photo, and ask now what
@@ -78432,8 +78437,9 @@ beside both controls: all red.) Each is the count of the sections it was run aga
   drawing's paper 10/11; a paper from the old key gets no key of its own 8/9; a found paper is not said to be
   held 8/9; a found paper is not named 8/9; the sweep is not told to wait for the paper 4/5.
 
-REHEARSED (harness/tools/rehearse.py, the real version before: main as it stood at 7bd9dff): 33/33. Its Pad thread
-carries a paper now, and LEAVES THE OLD PAGE OPEN:
+REHEARSED (harness/tools/rehearse.py, the real version before: main as it stood at 7bd9dff): 33/33, and 33/33
+AGAIN on the code as mended after the second read (the old keys moved at once now, whoever names them). Its Pad
+thread carries a paper, and LEAVES THE OLD PAGE OPEN:
 - BEFORE: a drawing on the Pad's own page over a photo, with a song, wrapped in a new paper, and its page left
   open, the old scripts in it.
 - THIS TREE in its place. A second tab opens the Pad: the same drawing, whole. Each file is given a key of its
