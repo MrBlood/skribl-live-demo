@@ -221,11 +221,24 @@ ASK_NEXT = "() => { _bytesAskedAt = -1e12; }"
 GATES = """(() => { const read = () => { try { return JSON.parse(sessionStorage.getItem('__refuse') || '{}'); } catch (e) { return {}; } };
   window.__refuse = (o) => { sessionStorage.setItem('__refuse', JSON.stringify(o || {})); };
   const no = (verb, key) => (read()[verb] || []).some((p) => String(key).indexOf(p) === 0);
+  const full = () => { const e = new Error('refused by the row'); e.name = 'QuotaExceededError'; return e; };
+  // ...and `broken`: the store does not answer at all. Its own keys() then gives an empty list (lib/draftstore.js),
+  // and everything else is refused as a store that timed out is.
+  const dead = () => { const e = new Error("This browser's storage did not answer."); e.skriblTimeout = true; return e; };
   let s; Object.defineProperty(window, 'SkriblDraftStore', { configurable: true, get() { return s; },
-    set(v) { if (v && v.put && !v.__gated) { ['put', 'get', 'has'].forEach((verb) => { const f = v[verb]; if (!f) return;
-        v[verb] = function (key) { if (no(verb, key)) { const e = new Error('refused by the row'); e.name = 'QuotaExceededError'; return Promise.reject(e); }
-          return f.apply(this, arguments); }; }); v.__gated = true; }
+    set(v) { if (v && v.put && !v.__gated) { ['put', 'get', 'has', 'del', 'delIf'].forEach((verb) => { const f = v[verb]; if (!f) return;
+        v[verb] = function (key) { if (read().broken) return Promise.reject(dead()); if (no(verb, key)) return Promise.reject(full());
+          return f.apply(this, arguments); }; });
+        const keys = v.keys; v.keys = function () { return read().broken ? Promise.resolve([]) : keys.apply(this, arguments); };
+        v.__gated = true; }
       s = v; } }); })()"""
+# THE PICTURE CHECK CAN BE MADE TO FAIL OR TO TAKE ITS TIME (the editor asks the browser to open a picked file before
+# it takes it): the next so many asks answered "could not be opened", or each one held so many milliseconds.
+DECODES = """(() => { let f; Object.defineProperty(window, 'skriblDecodeCheckImage', { configurable: true, get() { return f; },
+    set(v) { f = function (file) { const n = +(sessionStorage.getItem('__failDecode') || 0);
+        if (n > 0) { sessionStorage.setItem('__failDecode', String(n - 1)); return Promise.resolve('That image could not be opened'); }
+        const slow = +(sessionStorage.getItem('__slowDecode') || 0);
+        return slow ? new Promise((r) => setTimeout(() => v(file).then(r), slow)) : v(file); }; } }); })()"""
 # A PAGE OF THE CODE BEFORE THE KEYS, as the browser's storage sees one: a writer of the slot with an id of its own
 # that moves another tab's copy aside as it writes (that code's own slot.write, kept here as it was), answers the
 # roll call, and keeps its photo, its song and its paper under the old one keys. It names its files by name alone.
@@ -1036,6 +1049,352 @@ with sync_playwright() as p:
               had and owed is None and pg.evaluate(PAPER_IS) == made2,
               json.dumps({"its bytes were in the store": had, "owed as it opened": owed, "after the next drawing and a reload": pg.evaluate(PAPER_IS)}))
         check("a paper's bytes: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
+    # ---------------------------------------------------------------------------------------------------------
+    if part(12):
+        print("\nOWNBYTES 12 — what another tab still holds is not taken from under it")
+        # A PHOTO ATTACHED YESTERDAY (its key made 25 hours ago), the drawing open in two tabs. One removes the photo.
+        ctx = b.new_context()
+        pg = open_pad(ctx)
+        ink(pg); add_photo(pg, "a.png", RED); kept(pg); quiet(pg)
+        mat = pg.evaluate("""async ([k, ago]) => { const d = JSON.parse(localStorage.getItem(k)), rec = await SkriblDraftStore.get('pad:photo:' + d.photoMeta.id);
+          const id = (Date.now() - ago).toString(36) + '.aaaaaaaa'; d.photoMeta.id = id;
+          return { id, text: JSON.stringify(d), bytes: Array.from(new Uint8Array(await rec.blob.arrayBuffer())), name: rec.name, type: rec.type }; }""",
+                          [KEY, 25 * 3600 * 1000])
+        ctx.close()
+        ctx = b.new_context()
+        seed = old_page(ctx)            # (only for its store: the bytes are laid from a page with no editor)
+        seed.evaluate("""([k, m]) => SkriblDraftStore.put('pad:photo:' + m.id, { blob: new Blob([new Uint8Array(m.bytes)], { type: m.type }), name: m.name, type: m.type,
+            savedAt: Date.now() - 25 * 3600 * 1000 }).then(() => { localStorage.setItem(k, m.text); localStorage.removeItem(k + ':owner'); })""", [KEY, mat])
+        seed.close()
+        a = open_pad(ctx)
+        errs = []
+        a.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        until(a, PHOTO_ON, timeout=10000)
+        ink(a, -120); kept(a); quiet(a)
+        bb = open_pad(ctx)
+        bb.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        until(bb, PHOTO_ON, timeout=10000)
+        kept(bb); quiet(bb)
+        bb.evaluate(BIN)
+        until(bb, "() => !photoAttached()", timeout=8000)
+        quiet(bb)
+        taken = bb.evaluate("() => padBytes.sweep(false)")
+        bb.wait_for_timeout(400)
+        there = "pad:photo:" + mat["id"] in a.evaluate(PAD_KEYS)
+        ink(a, 60); kept(a)
+        reopen(a)
+        until(a, PHOTO_ON, timeout=8000)
+        after = {"photo": a.evaluate(PHOTO_ON), "rgb": a.evaluate(PHOTO_RGB), "asked for again": a.evaluate("() => !!pendingPhotoMeta")}
+        check("a photo attached yesterday, its drawing open in two tabs, and one of them removes it: the other tab still shows it,"
+              " so its bytes are not taken (\"what is let go stays a day\" counted the day from when it was attached, and they"
+              " went at once); that tab draws on, loads again, and has its photo (red), nothing asked for again",
+              there and after == {"photo": True, "rgb": after["rgb"], "asked for again": False} and near(after["rgb"], RED),
+              json.dumps({"the sweep in the tab that removed it took": taken, "still in the store": there, "the other tab after a reload": after}))
+        ctx.close()
+        # THE SAME, AND THE TAB THAT STILL HOLDS IT ANSWERS NOTHING (asleep in the background, or busy): it is still there.
+        ctx = b.new_context()
+        a = open_pad(ctx)
+        a.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        ink(a, -120); add_photo(a, "a.png", RED); kept(a); quiet(a)
+        key = a.evaluate("() => 'pad:photo:' + _mediaId.photo")
+        bb = open_pad(ctx)
+        bb.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        until(bb, PHOTO_ON, timeout=10000)
+        kept(bb); quiet(bb)
+        bb.evaluate(BIN)
+        until(bb, "() => !photoAttached()", timeout=8000)
+        quiet(bb)
+        unanswering(a)
+        bb.wait_for_timeout(150)
+        taken = bb.evaluate("() => padBytes.sweep(false)")
+        bb.wait_for_timeout(400)
+        a.evaluate("1")                 # (waits for it to be back)
+        there = key in bb.evaluate(PAD_KEYS)
+        check("...and when the tab that still shows it answers nothing just then (asleep, or busy): its bytes are still not taken"
+              " (nobody answering the roll call was read as nobody being there)",
+              there, json.dumps({"the sweep took": taken, "still in the store": there}))
+        # ...AND ONCE THAT TAB HAS GONE, with nothing new of its own to write, nobody names the photo and nobody holds it.
+        a.goto(BASE + "/api/skribls")
+        taken = bb.evaluate("() => padBytes.sweep(false)")
+        check("...and once that tab has gone, nothing names the photo and nobody holds it: the sweep takes its bytes at once",
+              key in taken and key not in bb.evaluate(PAD_KEYS), json.dumps({"the sweep took": taken, "in the store": bb.evaluate(PAD_KEYS)}))
+        check("what another tab holds: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
+    # ---------------------------------------------------------------------------------------------------------
+    if part(13):
+        print("\nOWNBYTES 13 — a refused pick, at its edges")
+        ctx = b.new_context()
+        ctx.add_init_script(DECODES)
+        pg = open_pad(ctx)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        ink(pg); add_photo(pg, "a.png", RED); kept(pg); quiet(pg)
+        x = pg.evaluate("() => _mediaId.photo")
+        NAMES = """(k) => { const m = (JSON.parse(localStorage.getItem(k)) || {}).photoMeta || null; if (!m) return { names: null, bytes: null };
+          return SkriblDraftStore.get('pad:photo:' + m.id).then((r) => ({ names: [m.name, m.id || null], bytes: r ? r.name : null }), () => ({ names: [m.name, m.id || null], bytes: 'unread' })); }"""
+        # THE EDITOR STILL LOOKING AT A PICK (it asks the browser to open the file first: a second and a half here). A
+        # copy written in that moment names one file: the name and the key are the same file's.
+        pg.evaluate("() => sessionStorage.setItem('__slowDecode', '1500')")
+        pg.set_input_files("#photoInput", {"name": "second.png", "mimeType": "image/png", "buffer": png(BLUE)})
+        pg.wait_for_timeout(350)
+        looking = pg.evaluate("() => photoBgImg._fileName")
+        pg.evaluate("() => flushPadDraft()")
+        during = pg.evaluate(NAMES, KEY)
+        until(pg, "() => photoBgImg._fileName === 'second.png'", timeout=8000)
+        pg.evaluate("() => sessionStorage.removeItem('__slowDecode')")
+        kept(pg); quiet(pg)
+        after = pg.evaluate(NAMES, KEY)
+        check("a photo picked over another, the editor still looking at it: a copy written in that moment names the photo the page"
+              " still shows, by its name AND its key (it named the old photo's name with the new file's key, which leads to no"
+              " photo at all); and once the editor has taken the new one, the copy names that, name and key",
+              looking == "a.png" and during["names"] == ["a.png", x] and during["bytes"] == "a.png"
+              and bool(after["names"]) and after["names"][0] == "second.png" and after["bytes"] == "second.png" and after["names"][1] != x,
+              json.dumps({"while it looked": during, "after": after}))
+        ctx.close()
+
+        def with_photo():
+            """A page of its own for each row: a drawing over a photo (blue, second.png), kept, and its key."""
+            ctx = b.new_context()
+            ctx.add_init_script(DECODES)
+            pg = open_pad(ctx)
+            pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+            ink(pg); add_photo(pg, "second.png", BLUE); kept(pg); quiet(pg)
+            return ctx, pg, pg.evaluate("() => _mediaId.photo")
+
+        # A PICK MADE WHILE THE PHOTO IS STILL COMING BACK, AND REFUSED. A reload, the photo's own file a second and a
+        # half in the opening; a file that is no picture is picked meanwhile and refused. The drawing still has its photo.
+        ctx, pg, y = with_photo()
+        pg.evaluate("() => sessionStorage.setItem('__slowDecode', '1500')")
+        reopen(pg)
+        coming = until(pg, "() => !_restoring.photo && !photoAttached() && (!!_inFlight.photo || !!pendingPhotoMeta)", timeout=8000)
+        pg.set_input_files("#photoInput", {"name": "notes.txt", "mimeType": "text/plain", "buffer": b"not a picture"})
+        pg.evaluate("() => sessionStorage.removeItem('__slowDecode')")
+        pg.wait_for_timeout(2600)
+        ink(pg, 30)
+        until(pg, "() => durableRev === draftRev", timeout=8000)
+        named = pg.evaluate(NAMES, KEY)
+        reopen(pg)
+        until(pg, PHOTO_ON, timeout=8000)
+        back = {"photo": pg.evaluate(PHOTO_ON), "rgb": pg.evaluate(PHOTO_RGB)}
+        check("a file that is no picture, picked while the drawing's own photo is still coming back, and refused: the copy written"
+              " after still names the drawing's photo and its key (it named no photo: the pick had taken the photo's place and"
+              " the refusal put nothing back), and a reload has it (blue)",
+              coming and bool(y) and named["names"] == ["second.png", y] and back["photo"] is True and near(back["rgb"], BLUE),
+              json.dumps({"it was still coming back": coming, "the copy names": named, "after a reload": back}))
+        ctx.close()
+        # THE COLD READ'S OWN STEPS. The photo's bytes are in the store; this once the browser cannot open them, and the
+        # Pad asks for the photo again. The person picks, by mistake, a file with a picture's name that is no picture.
+        # It is refused. The drawing's photo is still the one in the store, and the sweep has nothing of it to take.
+        ctx, pg, y = with_photo()
+        pg.evaluate("() => sessionStorage.setItem('__failDecode', '1')")
+        reopen(pg)
+        until(pg, "() => !!pendingPhotoMeta && !_restoring.photo", timeout=19000)
+        asked = pg.evaluate("() => ({ asked: !!pendingPhotoMeta, id: pendingPhotoMeta && pendingPhotoMeta.id })")
+        pg.set_input_files("#photoInput", {"name": "b.png", "mimeType": "image/png", "buffer": b"\x89PNG\r\n\x1a\n" + b"no picture here" * 8})
+        pg.wait_for_timeout(2500)
+        ink(pg, 60)
+        until(pg, "() => durableRev === draftRev", timeout=8000)
+        pg.wait_for_timeout(300)
+        named = pg.evaluate(NAMES, KEY)
+        pg.evaluate("() => padBytes.sweep(false)")
+        keys = pg.evaluate(PAD_KEYS)
+        reopen(pg)
+        until(pg, PHOTO_ON, timeout=19000)
+        back = {"photo": pg.evaluate(PHOTO_ON), "rgb": pg.evaluate(PHOTO_RGB), "asked for again": pg.evaluate("() => !!pendingPhotoMeta")}
+        check("a photo the browser could not open this once (its bytes are in the store), asked for again, and a file that is no"
+              " picture picked for it by mistake: refused, and the copy written after still names the drawing's own photo and"
+              " its key (it named the refused file's); the sweep leaves that photo's bytes and takes the refused file's; and a"
+              " reload has the photo (blue), nothing asked for again",
+              asked == {"asked": True, "id": y} and named["names"] == ["second.png", y] and named["bytes"] == "second.png"
+              and keys == ["pad:photo:" + str(y)] and back == {"photo": True, "rgb": back["rgb"], "asked for again": False} and near(back["rgb"], BLUE),
+              json.dumps({"asked for": asked, "the copy names": named, "in the store after the sweep": keys, "after a reload": back}))
+        check("a refused pick, at its edges: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
+    # ---------------------------------------------------------------------------------------------------------
+    if part(14):
+        print("\nOWNBYTES 14 — a post's own Pad takes nothing of the Pad's drawing")
+        ctx = b.new_context()
+        pg = open_pad(ctx)
+        ink(pg); add_photo(pg, "a.png", RED); add_song(pg, "song.wav", 0.4); kept(pg); quiet(pg)
+        old = pg.evaluate(TAKE_OLD, KEY)
+        ctx.close()
+        ctx = b.new_context()
+        o = old_page(ctx)               # a Pad drawing from before the keys: its photo and its song under the old one keys
+        o.evaluate(LAY_OLD, old)
+        o.close()
+        c = open_pad(ctx, "/skribl-pad?compose=1")
+        errs = []
+        c.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        add_photo(c, "other.png", BLUE)
+        c.evaluate(BIN)
+        until(c, "() => !photoAttached()", timeout=8000)
+        add_song(c, "other.wav", 0.9)
+        c.evaluate("() => { const bin = document.getElementById('musicRemove'); bin.click(); bin.click(); }")
+        until(c, "() => !(audioEl && audioEl._fileName)", timeout=8000)
+        c.wait_for_timeout(500)
+        keys = c.evaluate(PAD_KEYS)
+        c.close()
+        t = open_pad(ctx)
+        t.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        got = shown(t)
+        check("a photo and a song added and taken off again in a post's own Pad (compose): the Pad's own drawing, kept from before"
+              " the keys, still has its photo and its song in the store (the post's bin deleted them), and the Pad opens it over"
+              " its photo (red) with its song (0.4 s), nothing asked for again",
+              "pad:photo" in keys and "pad:music" in keys and got["photo"] is True and near(got["rgb"], RED) and got["song"] == 0.4
+              and got["asked for again"] == [False, False],
+              json.dumps({"in the store after the post's Pad": keys, "the Pad": got}))
+        check("a post's own Pad: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
+    # ---------------------------------------------------------------------------------------------------------
+    if part(15):
+        print("\nOWNBYTES 15 — a holder asks, and what it is told")
+        # THE CLOCK SET BACK (begun here, ended at the foot of this section, more than half a minute on): the asking
+        # is spaced by time that only goes forward.
+        cctx = b.new_context()
+        cpg = open_pad(cctx)
+        cerrs = []
+        cpg.on("pageerror", lambda e: cerrs.append(str(e)[:160]))
+        ink(cpg); add_photo(cpg, "a.png", RED); kept(cpg); quiet(cpg)
+        ckey = cpg.evaluate("() => 'pad:photo:' + _mediaId.photo")
+        cpg.evaluate(ASK_NEXT)
+        ink(cpg, 40); kept(cpg)          # a save, and with it an asking: the next is half a minute off
+        cpg.wait_for_timeout(600)
+        cpg.evaluate("() => { const real = Date.now.bind(Date); Date.now = () => real() - 3600 * 1000; }")   # the clock goes back an hour
+        import time as _time
+        clock_from = _time.monotonic()
+
+        # A STORE THAT DOES NOT ANSWER IS "COULD NOT ASK", NEVER "NOT THERE".
+        ctx = b.new_context()
+        ctx.add_init_script(GATES)
+        pg = open_pad(ctx)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        ink(pg); add_photo(pg, "a.png", RED); kept(pg); quiet(pg)
+        key = pg.evaluate("() => 'pad:photo:' + _mediaId.photo")
+        pg.evaluate("() => window.__refuse({ broken: true })")
+        pg.evaluate(ASK_NEXT)
+        ink(pg, 50)
+        until(pg, "() => durableRev === draftRev", timeout=8000)
+        pg.wait_for_timeout(900)
+        told = {"photo": pg.evaluate("() => mediaDraft.photo"), "pill": pg.evaluate(PILL), "safe to leave": pg.evaluate("() => draftIsDurable()")}
+        pg.evaluate("() => window.__refuse({})")
+        there = key in pg.evaluate(PAD_KEYS)
+        check("a photo safely kept, and a store that does not answer when the holder asks whether its bytes are there: \"could not"
+              " ask\" is not \"not there\". The photo is still called kept, the pill is not amber, the drawing is safe to leave"
+              " (it read the store's silence as the bytes being gone, tried to write them again, failed, and said \"Saved"
+              " without media\" over a photo that was there all along)",
+              there and told["photo"] == "durable" and not (told["pill"] or {}).get("amber") and told["safe to leave"] is True,
+              json.dumps({"in the store all along": there, "told": told}))
+        check("a store that does not answer: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
+        # ...THE CLOCK ROW'S END. More than half a minute of real time has gone by; the page's own clock says an hour
+        # less than it did. The photo's bytes are deleted under the page, it saves, and it finds them gone.
+        wait = 31.5 - (_time.monotonic() - clock_from)
+        if wait > 0:
+            cpg.wait_for_timeout(int(wait * 1000))
+        cpg.evaluate("(k) => SkriblDraftStore.del(k)", ckey)
+        ink(cpg, 80); kept(cpg)
+        back = False
+        for _ in range(24):
+            if ckey in cpg.evaluate(PAD_KEYS):
+                back = True
+                break
+            cpg.wait_for_timeout(250)
+        check("the clock set back an hour (a phone that corrects its time, a traveller): half a minute on, a save still asks whether"
+              " the photo's bytes are there, finds them gone and writes them again (the half minute was counted on the clock"
+              " that went back, and the page never asked again)",
+              back, json.dumps({"key": ckey, "in the store": cpg.evaluate(PAD_KEYS)}))
+        check("the clock set back: no page errors", not cerrs, "; ".join(cerrs[:2]))
+        cctx.close()
+
+    # ---------------------------------------------------------------------------------------------------------
+    if part(16):
+        print("\nOWNBYTES 16 — a copy from before, by itself; and the version before put back")
+        ctx = b.new_context()
+        pg = open_pad(ctx)
+        ink(pg); add_photo(pg, "image.png", RED); kept(pg); quiet(pg)
+        old = pg.evaluate(TAKE_OLD, KEY)
+        ctx.close()
+        RGB_UNDER = """(key) => SkriblDraftStore.get(key).then((r) => { if (!(r && r.blob)) return null; return createImageBitmap(r.blob).then((bm) => {
+          const c = document.createElement('canvas'); c.width = c.height = 2; const x = c.getContext('2d'); x.drawImage(bm, 0, 0, 2, 2);
+          return { name: r.name, rgb: [...x.getImageData(0, 0, 1, 1).data].slice(0, 3) }; }); })"""
+        ctx = b.new_context()
+        o = old_page(ctx)
+        o.evaluate(LAY_OLD, old)
+        o.close()
+        pg = open_pad(ctx)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        until(pg, PHOTO_ON, timeout=10000)
+        # NOTHING IS DRAWN. The photo is given a key of its own behind everything, and the copy names it by itself.
+        named = None
+        for _ in range(48):
+            named = ((pg.evaluate(STATE, KEY)["slot"] or {}).get("photo") or [None, None])[1]
+            if named:
+                break
+            pg.wait_for_timeout(250)
+        check("a copy from before the keys, opened and left alone (nothing drawn): its photo is given a key of its own and the copy"
+              " names it by itself, a few seconds on (it was named \"from the next save\", and nothing made one: a page closed"
+              " then left a copy that led only to the old one key)",
+              bool(named) and "pad:photo:" + str(named) in pg.evaluate(PAD_KEYS), json.dumps({"the copy names": named, "in the store": pg.evaluate(PAD_KEYS)}))
+        # THE PHOTO IS CHANGED FOR ANOTHER OF THE SAME NAME (a phone's photos are named alike), and then THE VERSION
+        # BEFORE IS PUT BACK. That code takes whatever is under the old one key when its name is the copy's. So what is
+        # there must be this drawing's photo, or nothing (it then asks for the photo by name): never the one before.
+        pg.evaluate(BIN)
+        until(pg, "() => !photoAttached()", timeout=8000)
+        add_photo(pg, "image.png", BLUE)
+        kept(pg); quiet(pg)
+        under = "unasked"
+        for _ in range(40):                     # the page tidies by itself, five seconds after a photo is let go
+            under = pg.evaluate(RGB_UNDER, "pad:photo")
+            if under is None or near(under.get("rgb"), BLUE):
+                break
+            pg.wait_for_timeout(250)
+        copy = (pg.evaluate(STATE, KEY)["slot"] or {}).get("photo")
+        check("...the photo changed for another of the same name, and then the version before put back: under the old one key,"
+              " which that code takes by name alone, there is this drawing's photo or nothing, never the photo before (it lay"
+              " there until the Pad was next opened, and the version before would have drawn it under this drawing)",
+              bool(copy) and copy[0] == "image.png" and (under is None or near(under.get("rgb"), BLUE)),
+              json.dumps({"the copy names": copy, "under the old one key": under}))
+        check("a copy from before, by itself: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
+        # THE VERSION BEFORE PUT BACK, AND A PAPER MADE SINCE. That code opens this code's copy, and its first save
+        # writes the copy again with the paper and WITHOUT the key the paper's bytes are under (it knows of none).
+        # Then this code again: the paper is found among the papers kept, by its own bytes, and is the drawing's still.
+        ctx = b.new_context()
+        pg = open_pad(ctx)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        ink(pg); new_paper(pg, RED)
+        until(pg, WRAP_NAMED, arg=KEY, timeout=15000)
+        kept(pg); quiet(pg)
+        made = pg.evaluate(PAPER_IS)
+        text = pg.evaluate("(k) => { const d = JSON.parse(localStorage.getItem(k)); delete d.wrap.id; return JSON.stringify(d); }", KEY)
+        pg.goto(BASE + "/api/skribls")
+        pg.evaluate("([k, t]) => { localStorage.setItem(k, t); localStorage.removeItem(k + ':owner'); }", [KEY, text])
+        pg.close()
+        t = open_pad(ctx)
+        t.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        until(t, PAPER_IS, timeout=8000)
+        first = t.evaluate(PAPER_IS)
+        ink(t, 50); kept(t); quiet(t)
+        t.evaluate("() => padBytes.sweep(true)")
+        reopen(t)
+        until(t, PAPER_IS, timeout=8000)
+        check("the version before put back over a drawing wrapped in a paper made since, and then this one again: the copy that"
+              " code wrote names the paper and no key, and the paper is found among the papers kept and laid back (it was"
+              " asked for under the old one key, not found, and its bytes swept); and it is still there after a save, a sweep"
+              " and a reload",
+              bool(made) and first == made and t.evaluate(PAPER_IS) == made,
+              json.dumps({"made": made, "as this code opened it again": first, "after a save, a sweep and a reload": t.evaluate(PAPER_IS)}))
+        check("the version before put back: no page errors", not errs, "; ".join(errs[:2]))
         ctx.close()
 
     b.close()
