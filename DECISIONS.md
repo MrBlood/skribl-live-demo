@@ -76988,3 +76988,32 @@ LEARNED:
   on the harness's own drawing, a computer's, and proved the fit of nothing.
 - THE MOCK SHOWED A FADE AND THE BUILD HAD TO DECIDE HOW IT ENDS. All or nothing pops at the last pixel; by as
   much as is left to see does not.
+
+## After v331 -- Main red after #1526, and not of it: the pill's recorder read its turn's clock, the last in its suite (Dec 24, about 6:30 to 7:30 PM)
+
+MAIN'S RUN AFTER #1526 (51698087353): 29 jobs green and one red, sqlite 1/16, verify_socialfollow 88/89: "under
+Reduce Motion the pill is put there, as the site's pills are, and the posts only fade, changing while unseen; the
+page doesn't scroll". In dark the fade's biggest step read 0.651 where the row asks 0.35 or less, in a fade of
+seventeen frames; in light, the same minute, 0.258. #1526 is the editors' photos and drafts and touches nothing of
+Home. Main's watch opened issue #1527 at 6:34 PM. THE JOB, RUN AGAIN, WAS GREEN, and the issue closed itself at
+7:01 PM: red, then green, and a check's.
+- WHAT IT WAS. The suite's recorders stamp every frame, so that a frame that came late is judged as the frames it
+  spans: three frames' travel after a frame three frames long is not a jump. Its other three take the frame's own
+  time. The pill's (PFRAMES) alone still read performance.now() as its turn came, under a comment that says "The
+  times are the frames' own". A read held up behind other work in its frame is stamped late and the next on time:
+  the two look a frame apart when the browser has painted nothing for three, and three frames of an honest fade
+  read as one step.
+- MADE TO HAPPEN BEFORE THE MEND (the suite untouched, one thing done to the browser it drives: a frame held 48 ms
+  before anything reads it, three frames after a tap on the pill; a break for harness/tools/breaks.py, the suite's
+  part 7): both of the pill's rows red, the fade's step 0.50 in all four (4/6), the control 6/6. That is main's
+  red in kind; a runner holds a frame longer than 48 ms.
+- THE MEND: the time requestAnimationFrame hands over, from `document.timeline.currentTime`, as the lists' recorder
+  beside it has had. The same held frame: 6/6, and the control 6/6.
+- THE SAME CLOCK IS STILL IN verify_socialdrawback, in three recorders that stamp their frames (FRAMES21, GLIDE22,
+  and the card that grows). None has gone red. Each is mended when it does, by this recipe, or in the checks' hour
+  (WORKING-AGREEMENTS, "A STEP OF A GLIDE IS TIMED BY THE FRAME'S OWN CLOCK", says so now).
+- RUN: verify_socialfollow whole, alone, 89/89 (4.7 minutes); verify_docs and the merge gate's list on the branch
+  as pushed. Nothing of Blooby changes.
+
+LEARNED: A COMMENT THAT SAYS WHAT EVERY RECORDER DOES IS CHECKED AGAINST EACH. Three had been moved to the frame's
+own time and the comment written for all four.
