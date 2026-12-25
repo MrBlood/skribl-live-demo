@@ -4115,13 +4115,16 @@ THE FOURTEEN, by the audit's own numbers:
 4. ~~**An older "Open it" writes over a newer drawing** (High).~~ **FIXED Dec
    24, #1525** (lib/othertab.js `swap`).
 5. ~~**A drawing can come back over another tab's photo** (High).~~ **FIXED
-   FOR THE PAD, Dec 24, night**: each photo, song and wrap's paper has a key
-   of its own in the store, which the drawing's copy names; nothing deletes
-   bytes but a sweep that asks every copy first; a copy from before is read
-   from the old one key and given its own (lib/othertab.js `bytes()`,
-   editor_draft.js; verify_ownbytes). And found beside it: a file the editor
-   refuses, picked over a photo, no longer takes the photo's place in the
-   store.
+   FOR THE PAD** (built Dec 24, night; read cold and mended Dec 25): each
+   photo, song and wrap's paper has a key of its own in the store, which the
+   drawing's copy names. No page deletes bytes: a sweep takes what no copy
+   names and no open page holds, and who holds what is WRITTEN DOWN beside
+   the slot, never asked (a tab asleep answers nothing). The old one keys
+   are moved, never deleted. A picked file is the drawing's once the editor
+   has taken it. A paper's key follows its bytes, and is named once they
+   have landed (lib/othertab.js `bytes()`, lib/draftstore.js `has` and
+   `delIf`, editor_draft.js; verify_ownbytes, verify_ownbytes2; DECISIONS.md,
+   "Each drawing's own bytes").
    FLIP HAS THE FAULT TOO AND IS NEXT, a pull request of its own (read off
    flip.js on Dec 24, night: saveNow, tryRestore, dropStoredMedia). With a
    photo, a song or a wrap's heavy paper, a Flip save writes a LITE copy to
@@ -4129,36 +4132,48 @@ THE FOURTEEN, by the audit's own numbers:
    under `flip:draft`, again at every save; the song's bytes once, under
    `flip:music`. One key each, for every tab; and a restore takes MEDIA ONLY
    from them, each by NAME against the lite copy's own. What it takes, with
-   the Pad's keeper (`bytes()`, `bases: ['flip:draft', 'flip:music']`):
+   the Pad's keeper AS MENDED (`bytes()`, `bases: ['flip:draft',
+   'flip:music']`, the slot's `hold`, `held` and `unhold` handed to it, and
+   `name` the slot's own key):
    - `flip:draft:<id>` HAS ONE WRITER: an id that is this tab's for this
      document, made at its first save with media, made again when the
      document changes (flipDocGen), never taken over from a copy. The lite
-     copy names it (`mediaKey`). A restore READS the key its copy names and
-     then writes under its own (the whole drawing is written again at every
-     save anyway), so what was read stays whole for a waiting copy that
-     still names it.
+     copy names it (`mediaKey`) ONLY ONCE A WRITE UNDER IT HAS LANDED (the
+     Pad's paper, `_wrapKept`: until then it goes on naming the one it
+     opened from, which is whole). A restore READS the key its copy names
+     and then writes under its own (the whole drawing is written again at
+     every save anyway), so what was read stays whole for a waiting copy
+     that still names it.
    - THE SONG'S BYTES NEVER CHANGE UNDER AN ID: `flip:music:<id>`, made when
-     a song is chosen, named in `musicMeta.id`; a restore adopts it (no
-     write: `_musicStoreP` is already "the store's").
-   - A save with no media while a restore's read is still out
+     a song is TAKEN (not at the pick: read where Flip's own check of a
+     picked file runs, and whether a listener takes it first, as the Pad's
+     did), named in `musicMeta.id`; a restore adopts it (no write:
+     `_musicStoreP` is already "the store's").
+   - `live()`: this tab's draft id, the one it opened from while that is
+     still the one named, the song's id, and anything on its way in or out.
+     A save with no media while a restore's read is still out
      (`_mediaFetchPending`) writes `mediaInIdb` today: it must carry the keys
      it is still waiting for.
-   - dropStoredMedia() lets go and asks for the sweep; nothing deletes but
-     the sweep.
+   - dropStoredMedia() lets go and asks for the sweep; no page deletes.
    - A COPY FROM BEFORE (no `mediaKey`): read from the old keys by name, as
-     now; its song copied to a key of its own FIRST and named only once that
-     has landed (the Pad's ownKeyFor); its whole copy moves by itself at the
-     tab's next save. `legacy`: `flip:draft` while a copy says `mediaInIdb`
-     and names no `mediaKey`; `flip:music` while one names a song and no id.
-   - A holder asks whether its song's bytes are there after a save.
+     now, or from where the sweep moved them (`find`); its song copied to a
+     key of its own FIRST and named only once that has landed (the Pad's
+     ownKeyFor); its whole copy moves by itself at the tab's next save.
+     `legacy`: `flip:draft` while a copy says `mediaInIdb` and names no
+     `mediaKey`; `flip:music` while one names a song and no id. The old one
+     keys are moved by the sweep, never deleted (a Flip page of the code
+     before may be open beside this one).
+   - A holder asks whether its bytes are there after a save, and writes
+     again what is not (`has`: "could not ask" is never "not there").
    - Flip's Keep for later then reads the whole copy by the key the waiting
      copy names and files that; one from before stays waiting.
    - Suites that read Flip's keys by name (grep before believing):
      verify_songoff, verify_musicundo, verify_drafts (TWO TABS, Flip),
      verify_flipdraft, verify_flipedges, verify_fix (no IndexedDB),
      verify_wrappaper, verify_amber. verify_ownbytes takes Flip's sections;
-     rehearse.py's Pad thread, again for Flip. A change to where things
-     live: rehearsed, and read cold.
+     rehearse.py's Pad thread, again for Flip, its old page left open. A
+     change to where things live: rehearsed, and read cold, BEFORE it is
+     called fixed.
 6. ~~**"Keep for later" files a thin drawing** (High).~~ **FIXED Dec 24,
    #1526, and whole since the fifth**: the name, the speed, the pauses, the
    loop and the sittings go with it, and its photo, its song and its paper,

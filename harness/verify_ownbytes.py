@@ -477,9 +477,9 @@ with sync_playwright() as p:
         until(pg, PHOTO_ON, timeout=10000)
         until(pg, "() => typeof _bytesAskedAt !== 'undefined' && draftIsDurable()", timeout=15000)
         pg.wait_for_timeout(4200)   # past where a copy from before this would be given its key (3 s): none is written
-        quiet = {"puts": [k for k in pg.evaluate("() => window.__puts") if k.startswith("pad:")], "rgb": pg.evaluate(PHOTO_RGB)}
+        calm = {"puts": [k for k in pg.evaluate("() => window.__puts") if k.startswith("pad:")], "rgb": pg.evaluate(PHOTO_RGB)}
         check("a copy that names its photo's key: a reload brings the photo back and writes no bytes (the store asked for no put)",
-              quiet["puts"] == [] and near(quiet["rgb"], RED), json.dumps(quiet))
+              calm["puts"] == [] and near(calm["rgb"], RED), json.dumps(calm))
         check("a copy that names its key: no page errors", not errs, "; ".join(errs[:2]))
         ctx.close()
 
@@ -669,7 +669,7 @@ with sync_playwright() as p:
           // THE OLD ONE KEYS
           out.oldNamed = tidy(await run({ recs: { 'pad:photo': photo, 'pad:wrap': { json: '{"a":1}' } }, legacy: ['pad:photo', 'pad:wrap'] }));
           out.oldMoved = tidy(await run({ recs: { 'pad:photo': photo, 'pad:wrap': { json: '{"a":1}' } },
-            then: async (B, s) => ({ photo: s.m.get('pad:photo:' + JSON.parse(localStorage.getItem(NAME + ':old'))['pad:photo'].id),
+            then: async (B, s) => ({ photo: s.m.get('pad:photo:' + (((JSON.parse(localStorage.getItem(NAME + ':old') || 'null') || {})['pad:photo'] || {}).id || 'NO PLACE WRITTEN')) || null,
                                      again: (await B.sweep()).sort(), left: [...s.m.keys()].filter((k) => /^pad:(photo|wrap)/.test(k)).length }) }));
           out.oldUnreadable = tidy(await run({ recs: { 'pad:photo': photo }, legacy: 'throws' }));
           // another page wrote there between the copy and the delete: the delete finds another record, and leaves it
@@ -690,6 +690,12 @@ with sync_playwright() as p:
           out.find = { byKey: await f('pad:photo', 'ONE', 'one.png'), noSuchKey: await f('pad:photo', 'NONE', 'one.png'), oldKey: await f('pad:photo', null, 'old.png'),
                        moved: await f('pad:music', null, 'song.wav'), movedOtherName: await f('pad:music', null, 'other.wav'),
                        oldKeyOtherName: await f('pad:photo', null, 'mine.png') };
+          // ...an old page has written ANOTHER photo under the old one key since this copy's was moved from there
+          clear();
+          const S2 = made({ 'pad:photo': { name: 'newer.png' }, 'pad:photo:WENT': { name: 'old.png' } });
+          localStorage.setItem(NAME + ':old', JSON.stringify({ 'pad:photo': { id: 'WENT', name: 'old.png', at: now } }));
+          const F2 = SkriblOtherTab.bytes({ name: NAME, store: S2, bases: ['pad:photo'], texts: () => [] });
+          out.find.movedPastAnother = await F2.find('pad:photo', null, 'old.png').then((r) => r ? [r.key, r.id, r.rec.name] : null);
           // places(): a paper named with no key
           const P = made({ 'pad:wrap': { json: '{}' }, ['pad:wrap:' + (now - 3000).toString(36) + '.aaaaaaaa']: { json: 'older' }, ['pad:wrap:' + (now - 1000).toString(36) + '.bbbbbbbb']: { json: 'newer' },
                            'pad:wrap:WENT': { json: 'went' }, 'pad:photo:ONE': {} });
@@ -730,6 +736,8 @@ with sync_playwright() as p:
         check("...and it waits for what the page is still looking for before it reads the store at all",
               rule["waits"]["asked"][:1] == ["keys after the wait"], json.dumps(rule["waits"]["asked"][:3]))
         om = rule["oldMoved"]
+        om_place = ((om.get("place") if isinstance(om.get("place"), dict) else None) or {}).get("pad:photo") or {}
+        om_photo = om["then"].get("photo") or {}
         check("an old one key that a copy still names (a file of its kind, no key) is left exactly where it is, and nothing is written",
               rule["oldNamed"]["taken"] == ["pad:music:NOBODYS", "pad:photo:NOBODYS"] and "pad:photo" in rule["oldNamed"]["left"]
               and "pad:wrap" in rule["oldNamed"]["left"] and not [x for x in rule["oldNamed"]["asked"] if x.startswith("put") or "delIf" in x]
@@ -739,9 +747,9 @@ with sync_playwright() as p:
               " written down SECOND, and deleted LAST, by the store's own compare-and-delete; the next sweep leaves the moved"
               " bytes where they are",
               "pad:photo" in om["taken"] and "pad:wrap" in om["taken"] and "pad:photo" not in om["left"] and "pad:wrap" not in om["left"]
-              and om["place"]["pad:photo"]["name"] == "old.png" and om["place"]["pad:photo"]["id"] == "MOVED"
+              and om_place.get("name") == "old.png" and om_place.get("id") == "MOVED"
               and [x.replace("pad:photo:MOVED", "its own key") for x in om["asked"] if "pad:photo" in x and "NOBODYS" not in x] == ["put its own key", "delIf pad:photo"]
-              and om["then"]["photo"] == {"name": "old.png", "savedAt": om["then"]["photo"]["savedAt"], "blob": "BYTES"}
+              and om_photo == {"name": "old.png", "savedAt": om_photo.get("savedAt"), "blob": "BYTES"}
               and om["then"]["again"] == [] and om["then"]["left"] >= 5,
               json.dumps(om))
         check("...if another page has written there meanwhile, the delete finds another record and LEAVES it (the copy made is"
@@ -758,11 +766,13 @@ with sync_playwright() as p:
               json.dumps({"29 days": rule["placeNew"]["taken"], "31 days": [rule["placeOld"]["taken"], rule["placeOld"]["place"]],
                           "31 days, still wanted": [rule["placeOldWanted"]["taken"], rule["placeOldWanted"]["place"]]}))
         check("the record a copy means: under its own key when it names one (and nothing else if that is not there); named with no key,"
-              " under the old one key when the name is the copy's, else where that key's bytes were moved to, by the same name;"
-              " what is under the old one key by another name is handed back as it is, for the caller to say whose it found",
+              " under the old one key when the name is the copy's, else where that key's bytes were moved to, by the same name"
+              " (so too when an old page has since written another photo under the old one key); what is under the old one"
+              " key by another name, with nothing moved by the copy's, is handed back as it is, for the caller to say whose",
               rule["find"] == {"byKey": ["pad:photo:ONE", "ONE", "one.png"], "noSuchKey": None, "oldKey": ["pad:photo", None, "old.png"],
                                "moved": ["pad:music:WENT", "WENT", "song.wav"], "movedOtherName": None,
-                               "oldKeyOtherName": ["pad:photo", None, "old.png"]},
+                               "oldKeyOtherName": ["pad:photo", None, "old.png"],
+                               "movedPastAnother": ["pad:photo:WENT", "WENT", "old.png"]},
               json.dumps(rule["find"]))
         check("a paper named with no key has no name to go by: the places to try are the old one key, then where its bytes were moved"
               " to, then the papers kept, the newest first",
@@ -779,7 +789,7 @@ with sync_playwright() as p:
           localStorage.setItem(k, 'NEWEST'); localStorage.setItem(k + ':owner', JSON.stringify({ w: 'x', at: 1 }));
           localStorage.setItem(k + ':waiting:one', JSON.stringify({ w: 'one', at: 2, data: 'ONE' }));
           localStorage.setItem(k + ':waiting:' + s.id, JSON.stringify({ w: s.id, at: 3, data: 'MINE' }));
-          out.all = s.texts().slice().sort();
+          out.all = (s.texts() || ['NOT GIVEN']).slice().sort();
           localStorage.setItem(k + ':waiting:two', '{"w":"two","at":4,"da');           // a copy that will not read
           out.unreadable = s.texts();
           localStorage.setItem(k + ':waiting:two', JSON.stringify({ w: 'two', at: 4 }));   // a copy with no drawing in it
@@ -789,10 +799,10 @@ with sync_playwright() as p:
           const DAY = 864e5, now = Date.now(), note = (who, at, ids) => localStorage.setItem(k + ':holds:' + who, JSON.stringify({ at, ids }));
           out.none = s.held();
           s.hold(['B', 'A']);
-          out.mine = JSON.parse(localStorage.getItem(k + ':holds:' + s.id)).ids;
+          out.mine = (JSON.parse(localStorage.getItem(k + ':holds:' + s.id) || 'null') || {}).ids || 'NO NOTE WRITTEN';
           out.notMine = s.held();                                   // this page's own note is not another's
           note('awake', now - 60000, ['X']); note('asleep', now - 6 * DAY, ['Y']); note('dead', now - 8 * DAY, ['Z']); note('ahead', now + DAY, ['W']);
-          out.others = s.held().slice().sort();
+          out.others = (s.held() || ['NOT GIVEN']).slice().sort();
           out.deadGone = localStorage.getItem(k + ':holds:dead') === null && localStorage.getItem(k + ':holds:asleep') !== null;
           localStorage.setItem(k + ':holds:torn', '{"at":1,"ids":[');
           out.torn = s.held();
@@ -1295,6 +1305,28 @@ with sync_playwright() as p:
         check("Keep for later, a paper: no page errors", not errs and not terrs, "; ".join((errs + terrs)[:2]))
         ctx.close()
 
+        # A PAPER WHOSE BYTES LAND AFTER THE SAVE (a slow store: four seconds, and the save comes at 1.2). That save
+        # names no key for it; when the bytes land the copy names them by itself, with nothing more drawn.
+        ctx = b.new_context()
+        ctx.add_init_script(GATES)
+        pg = open_pad(ctx)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        ink(pg); kept(pg)
+        pg.evaluate("() => window.__refuse({ slow: { verb: 'put', keys: ['pad:wrap'], ms: 4000 } })")
+        new_paper(pg, RED)
+        until(pg, "() => durableRev === draftRev", timeout=8000)
+        first = pg.evaluate("(k) => { const w = (JSON.parse(localStorage.getItem(k)) || {}).wrap || {}; return { wrapped: !!(w.paper && w.paper.left), id: w.id || null }; }", KEY)
+        landed = until(pg, WRAP_NAMED, arg=KEY, timeout=14000)
+        slow = {"the save that came first": first, "named once landed": pg.evaluate(WRAP_NAMED, KEY),
+                "in the store": [k for k in pg.evaluate(PAD_KEYS) if k.startswith("pad:wrap")]}
+        check("a new paper whose bytes take longer to land than the save takes to come: that save says the paper and names no key"
+              " (nothing is under one yet); once they land the copy names their key by itself, with nothing more drawn",
+              first == {"wrapped": True, "id": None} and landed and slow["in the store"] == ["pad:wrap:" + str(slow["named once landed"])],
+              json.dumps(slow))
+        check("a paper slow to land: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
     # ---------------------------------------------------------------------------------------------------------
     if part(12):
         print("\nOWNBYTES 12 — what another tab still holds is not taken from under it")
@@ -1421,13 +1453,17 @@ with sync_playwright() as p:
         ctx.close()
 
         def with_photo():
-            """A page of its own for each row: a drawing over a photo (blue, second.png), kept, and its key."""
+            """A page of its own for each row: a drawing over a photo (blue, second.png) made 60% see-through, kept, and its key."""
             ctx = b.new_context()
             ctx.add_init_script(DECODES)
             pg = open_pad(ctx)
             pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
-            ink(pg); add_photo(pg, "second.png", BLUE); kept(pg); quiet(pg)
+            add_photo(pg, "second.png", BLUE)
+            pg.evaluate("() => { const el = document.getElementById('photoOpacity'); el.value = 60; el.dispatchEvent(new Event('input', { bubbles: true })); }")
+            ink(pg); kept(pg); quiet(pg)
             return ctx, pg, pg.evaluate("() => _mediaId.photo")
+
+        SEE = "() => (photoBgImg && photoBgImg.style.opacity !== '') ? Math.round(parseFloat(photoBgImg.style.opacity) * 100) : null"
 
         # A PICK MADE WHILE THE PHOTO IS STILL COMING BACK, AND REFUSED. A reload, the photo's own file a second and a
         # half in the opening; a file that is no picture is picked meanwhile and refused. The drawing still has its photo.
@@ -1438,19 +1474,24 @@ with sync_playwright() as p:
         pg.set_input_files("#photoInput", {"name": "notes.txt", "mimeType": "text/plain", "buffer": b"not a picture"})
         pg.evaluate("() => sessionStorage.removeItem('__slowDecode')")
         until(pg, PHOTO_ON, timeout=6000)
-        by_itself = {"photo": pg.evaluate(PHOTO_ON), "rgb": pg.evaluate(PHOTO_RGB), "asked for again": pg.evaluate("() => !!pendingPhotoMeta")}
+        until(pg, "() => photoBgImg.complete && photoBgImg.naturalWidth > 0 && Math.abs(parseFloat(photoBgImg.style.opacity) - 0.6) < 0.01", timeout=4000)
+        by_itself = {"photo": pg.evaluate(PHOTO_ON), "rgb": pg.evaluate(PHOTO_RGB), "asked for again": pg.evaluate("() => !!pendingPhotoMeta"),
+                     "see-through": pg.evaluate(SEE)}
         ink(pg, 30)
         until(pg, "() => durableRev === draftRev", timeout=8000)
         named = pg.evaluate(NAMES, KEY)
+        named["see-through"] = pg.evaluate("(k) => ((JSON.parse(localStorage.getItem(k)) || {}).photoMeta || {}).opacity", KEY)
         reopen(pg)
         until(pg, PHOTO_ON, timeout=8000)
-        back = {"photo": pg.evaluate(PHOTO_ON), "rgb": pg.evaluate(PHOTO_RGB)}
+        until(pg, "() => photoBgImg.complete && photoBgImg.naturalWidth > 0 && Math.abs(parseFloat(photoBgImg.style.opacity) - 0.6) < 0.01", timeout=4000)
+        back = {"photo": pg.evaluate(PHOTO_ON), "rgb": pg.evaluate(PHOTO_RGB), "see-through": pg.evaluate(SEE)}
         check("a file that is no picture, picked while the drawing's own photo is still coming back, and refused: the drawing's"
-              " photo comes back onto the page by itself (the store is asked for it once more; nothing is asked of the person);"
-              " the copy written after still names it and its key (it named no photo: the pick had taken the photo's place and"
-              " the refusal put nothing back), and a reload has it (blue)",
+              " photo comes back onto the page by itself, AS IT WAS SET (60% see-through: the store is asked for it once more;"
+              " nothing is asked of the person); the copy written after still names it, its key and how it was set (it named"
+              " no photo: the pick had taken the photo's place and the refusal put nothing back), and a reload has it (blue, 60%)",
               coming and bool(y) and by_itself["photo"] is True and near(by_itself["rgb"], BLUE) and by_itself["asked for again"] is False
-              and named["names"] == ["second.png", y] and back["photo"] is True and near(back["rgb"], BLUE),
+              and by_itself["see-through"] == 60 and named["names"] == ["second.png", y] and named["see-through"] == 0.6
+              and back["photo"] is True and near(back["rgb"], BLUE) and back["see-through"] == 60,
               json.dumps({"it was still coming back": coming, "after the refusal, by itself": by_itself, "the copy names": named, "after a reload": back}))
         ctx.close()
         # THE SAME, AND THE FILE PICKED IS A PICTURE: while the editor is still looking at it the drawing's own photo is
@@ -1660,6 +1701,79 @@ with sync_playwright() as p:
         check("a copy from before, by itself: no page errors", not errs, "; ".join(errs[:2]))
         ctx.close()
 
+        # A PHOTO AND A SONG ALONE (no paper: a paper's own landing asks for the save that then names all three). Each
+        # is given a key of its own and named by itself.
+        ctx = b.new_context()
+        pg = open_pad(ctx)
+        ink(pg); add_photo(pg, "image.png", RED); add_song(pg, "song.wav", 0.4)
+        kept(pg); quiet(pg)
+        old2 = pg.evaluate(TAKE_OLD, KEY)
+        ctx.close()
+        ctx = b.new_context()
+        o = old_page(ctx)
+        o.evaluate(LAY_OLD, old2)
+        o.close()
+        pg = open_pad(ctx)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        until(pg, PHOTO_ON, timeout=10000)
+        until(pg, SONG_ON, timeout=10000)
+        named = [None, None]
+        for _ in range(60):
+            slot = pg.evaluate(STATE, KEY)["slot"] or {}
+            named = [(slot.get("photo") or [None, None])[1], (slot.get("music") or [None, None])[1]]
+            if all(named):
+                break
+            pg.wait_for_timeout(250)
+        keys = pg.evaluate(PAD_KEYS)
+        check("...a photo and a song from before the keys, with no paper, opened and left alone: each is given a key of its own"
+              " and the copy names both by itself",
+              all(named) and "pad:photo:" + str(named[0]) in keys and "pad:music:" + str(named[1]) in keys,
+              json.dumps({"the copy names": named, "in the store": keys}))
+        ctx.close()
+        # ITS PHOTO WAS MOVED FROM THE OLD ONE KEY SINCE (another page's tidying, when no copy named it; and this copy,
+        # written by the version before put back, names it by name alone). Found where it went, and named by that key.
+        ctx = b.new_context()
+        o = old_page(ctx)
+        d = json.loads(old2["text"]); d.pop("musicMeta", None)
+        o.evaluate(LAY_OLD, {"photo": old2.get("photo"), "text": json.dumps(d)})
+        went = o.evaluate("""async (k) => { const S = SkriblDraftStore, rec = await S.get('pad:photo'), id = Date.now().toString(36) + '.moved000';
+          await S.put('pad:photo:' + id, rec); localStorage.setItem(k + ':old', JSON.stringify({ 'pad:photo': { id: id, name: rec.name, at: Date.now() } }));
+          await S.del('pad:photo'); return id; }""", KEY)
+        o.close()
+        pg = open_pad(ctx)
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        until(pg, PHOTO_ON, timeout=10000)
+        named = None
+        for _ in range(40):
+            named = ((pg.evaluate(STATE, KEY)["slot"] or {}).get("photo") or [None, None])[1]
+            if named:
+                break
+            pg.wait_for_timeout(250)
+        got = {"photo": pg.evaluate(PHOTO_ON), "rgb": pg.evaluate(PHOTO_RGB), "asked for again": pg.evaluate("() => !!pendingPhotoMeta")}
+        check("...a copy that names its photo by name alone, the photo's bytes moved from the old one key since (their place"
+              " written down): the photo is found where it went (red, nothing asked for again), and the copy names that key by"
+              " itself, with nothing drawn",
+              got["photo"] is True and near(got["rgb"], RED) and got["asked for again"] is False and named == went,
+              json.dumps({"moved to": went, "the page": got, "the copy names": named}))
+        # ...AND A PAPER ALONE (no photo, whose own key landing asks for a save, and the save sends the paper's on its way).
+        ctx = b.new_context()
+        o = old_page(ctx)
+        d = json.loads(old["text"]); d.pop("photoMeta", None); d.pop("musicMeta", None)
+        o.evaluate(LAY_OLD, {"wrap": old.get("wrap"), "text": json.dumps(d)})
+        o.close()
+        pg = open_pad(ctx)
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        until(pg, PAPER_IS, timeout=10000)
+        alone = until(pg, WRAP_NAMED, arg=KEY, timeout=15000)
+        keys = pg.evaluate(PAD_KEYS)
+        check("...a paper from before the keys, with no photo, opened and left alone: it is given a key of its own and the copy"
+              " names it by itself",
+              bool(old.get("wrap")) and alone and "pad:wrap:" + str(pg.evaluate(WRAP_NAMED, KEY)) in keys,
+              json.dumps({"the copy names": pg.evaluate(WRAP_NAMED, KEY), "in the store": keys}))
+        check("a copy from before, alone or moved: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
         # THE VERSION BEFORE PUT BACK, AND A PAPER MADE SINCE. That code opens this code's copy, and its first save
         # writes the copy again with the paper and WITHOUT the key the paper's bytes are under (it knows of none).
         # Then this code again: the paper is found among the papers kept, by its own bytes, and is the drawing's still.
@@ -1682,9 +1796,18 @@ with sync_playwright() as p:
         pg.close()
         t = open_pad(ctx)
         t.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        # (What the page's note says in the very turn the paper is laid back: read in a microtask of that turn, before
+        # the page's own tidying, which was waiting for the paper, can say it too.)
+        t.evaluate("""(k) => { const W = SkriblWrapPaper, merge = W.merge; W.merge = function () { const ok = merge.apply(this, arguments);
+          if (ok) Promise.resolve().then(() => { try { window.__heldAsLaid = (JSON.parse(localStorage.getItem(k + ':holds:' + padSlot.id) || 'null') || {}).ids || []; }
+                                                 catch (e) { window.__heldAsLaid = ['unreadable']; } });
+          return ok; }; }""", KEY)
         until(t, PAPER_IS, timeout=14000)
         first = t.evaluate(PAPER_IS)
-        holds = t.evaluate("(k) => { try { return (JSON.parse(localStorage.getItem(k + ':holds:' + padSlot.id)) || {}).ids || []; } catch (e) { return []; } }", KEY)
+        holds = t.evaluate("() => window.__heldAsLaid || []")
+        # ...and the copy names its key again BY ITSELF, with nothing drawn.
+        by_itself = until(t, "([k, id]) => { try { const d = JSON.parse(localStorage.getItem(k)); return !!(d && d.wrap && d.wrap.id === id); } catch (e) { return false; } }",
+                          arg=[KEY, wid], timeout=8000)
         t.evaluate("() => window.__refuse({})")
         ink(t, 50); kept(t); quiet(t)
         t.evaluate("() => padBytes.sweep()")
@@ -1694,10 +1817,11 @@ with sync_playwright() as p:
         check("the version before put back over a drawing wrapped in a paper made since, and then this one again: the copy that"
               " code wrote names the paper and no key, and the paper is found among the papers kept and laid back (it was"
               " asked for under the old one key, not found, and its bytes swept), though the store took six seconds to give"
-              " it and the page tidies at five; the page says at once that it holds it; the copy names its key again; and it"
-              " is still there after a save, a sweep and a reload",
-              bool(made) and first == made and wid in holds and again == wid and t.evaluate(PAPER_IS) == made,
-              json.dumps({"made": made, "as this code opened it again": first, "its key": wid, "the page's note then": holds, "the copy names again": again,
+              " it and the page tidies at five; the page says that it holds it in the turn it lays it back; the copy names its"
+              " key again by itself, nothing drawn; and it is still there after a save, a sweep and a reload",
+              bool(made) and first == made and wid in holds and by_itself and again == wid and t.evaluate(PAPER_IS) == made,
+              json.dumps({"made": made, "as this code opened it again": first, "its key": wid, "the page's note as it was laid": holds,
+                          "named by itself": by_itself, "the copy names again": again,
                           "after a save, a sweep and a reload": t.evaluate(PAPER_IS)}))
         check("the version before put back: no page errors", not errs, "; ".join(errs[:2]))
         ctx.close()

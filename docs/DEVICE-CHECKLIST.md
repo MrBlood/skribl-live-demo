@@ -748,6 +748,17 @@ On the Pad, in Safari (two tabs) or the Blooby app (one).
       or with none.)
 - [ ] The same, and "Keep for later" → it goes to Drafts; open it from
       there → its photo is with it.
+- [ ] With a photo under your drawing, tap the photo's button and pick
+      another photo; while it is still coming, swipe Blooby away. Open the
+      Pad → one photo or the other, whole. Never "Media missing".
+- [ ] Draw, Post, Wrapping paper → + and draw a paper → Use this paper. Move
+      See-through a few times. Swipe Blooby away, open the Pad → Post → it is
+      still wrapped in YOUR paper, as see-through as you left it.
+- [ ] Leave the Pad open in one Safari tab with a photo under your drawing.
+      In a second tab open the Pad and take the photo off there (the bin,
+      twice). Go back to the first tab: the photo is still there. Draw a
+      line, close both tabs, open the Pad → the first tab's drawing is over
+      its photo. (It came back with "Media missing".)
 
 ## Blooby on the Home Screen
 
