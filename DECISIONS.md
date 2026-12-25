@@ -77418,9 +77418,13 @@ THE PAD: not touched.
 CHECK: verify_drafts, TWO TABS: a flip with a photo in one tab (its photo in the store, its copy saying so and
 holding no bytes), a line in the other, both closed; the next visit is asked, Keep for later is pressed: "Couldn't
 keep it — it stays waiting", the question still standing, the waiting copy still there, nothing filed.
-SHOWN RED: @@BREAKS@@
+SHOWN RED: two breaks and a control, each on a copy of the code with a server of its own, the suite whole: filed
+without its photo, as it was, 108/109; it stays and Flip says nothing 108/109; the control 109/109. Each red by
+the row's own name.
 
-RUN: @@RUN@@
+RUN: verify_drafts 109/109 (3.9 minutes), three times over in the round above; the merge gate's own list 25/25.
+- NOT RUN: anything else. One branch of one button in flip.js; the Pad's own Keep for later is another function.
+  Main runs the full battery after the merge.
 
 NOT TESTED HERE: an iPhone.
 
