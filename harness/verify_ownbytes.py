@@ -256,12 +256,15 @@ with sync_playwright() as p:
         print("\nOWNBYTES 3 — a wrap's paper each")
         PAPER = """(rgb) => { const c = document.createElement('canvas'); c.width = 96; c.height = 72; const g = c.getContext('2d');
           g.fillStyle = 'rgb(' + rgb.join(',') + ')'; g.fillRect(0, 0, 96, 72); for (let i = 0; i < rgb[0] % 7 + 3; i++) g.clearRect(i * 9, i * 5, 4, 4);
-          const pic = c.toDataURL('image/png'); SkriblWrapPaper.fresh({ picture: pic, drawing: { version: 2, frames: [{ strokes: [] }] } });
-          scheduleAutosave(); return pic.length; }"""
+          const pic = c.toDataURL('image/png');
+          // The paper is made in its own time (its picture is laid in first): waited for, then the drawing is saved with it.
+          return Promise.resolve(SkriblWrapPaper.fresh({ picture: pic, drawing: { version: 2, frames: [{ strokes: [] }] } }))
+            .then(() => { scheduleAutosave(); return pic.length; }); }"""
         MINE = "() => { const k = SkriblWrapPaper.keep(); return k && k.fresh && k.fresh.picture ? k.fresh.picture.length : null; }"
         made = {}
         def paper(pg, who, rgb):
             pg.evaluate(PAPER, list(rgb))
+            until(pg, MINE, timeout=10000)
             made[who] = pg.evaluate(MINE)       # the paper as the Pad keeps it: its picture's own length says which it is
             until(pg, "() => { const t = localStorage.getItem('skribl_autosave_v1'); try { const d = JSON.parse(t); return !!(d && d.wrap && d.wrap.id); } catch (e) { return false; } }",
                                  timeout=15000)
