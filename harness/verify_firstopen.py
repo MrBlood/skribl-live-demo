@@ -124,6 +124,9 @@ check = make_check(results)
 # 494,206 B, Flip 129 and 529,119 B, the post box 136 and 502,804 B; each
 # about 5% over, rounded up to 10,000 B, and five files over). The ledger:
 # a line raised says when and what it bought.
+# Dec 25: no line moved. The post box's COUNT had been three files and 11,415 B
+# low since the day it was made (COUNT, below, says how): it is 133 files and
+# 520,933 B, so its room is 9,067 B, not the 20,482 the run had been saying.
 BUDGET = {
     "the Pad": {"path": "/skribl-pad", "boot": "pad", "own": ("app.js", "styles.css"), "files": 138, "bytes": 520_000},
     "Flip": {"path": "/flip", "boot": "flip", "own": ("flip.js", "styles.css"), "files": 134, "bytes": 560_000},
@@ -133,6 +136,26 @@ BUDGET = {
 
 # What the page has asked for by the moment it can be drawn on: the document
 # and every resource started before its boot mark was set (BOOT_AT, below).
+#
+# COUNTED ONCE EVERY ONE OF THEM HAS COME (Dec 25; main red after the
+# morning's handoff, which is documents: "130 -> 132 files; the files after
+# the page +52,633 B, the script 40,007 B"). The browser writes a file into
+# this list as it FINISHES coming, not as it is asked for. The Pad's mark is
+# set as app.js ends, and the scripts after app.js in its page (a line can be
+# drawn while they come: verify_padopen) were asked for with all the others
+# and may still be on their way then. The count was made as soon as this
+# check saw the mark. On a quiet box the Pad's last script (editor_draft.js)
+# has landed by then; on a slow runner it had not, so that open read 130
+# files and 499,441 B where every other reads 131 and 12,626 B more, the
+# script's own weight; and the instrument's row at the foot, whose own open
+# had it, was red by exactly that file. AND THE POST BOX'S COUNT HAD BEEN LOW
+# ALL ALONG: its last three (drawback.js, editor_compose.js, handover.js) had
+# never landed by the count, on this box or CI's, so it read 130 files and
+# 509,517 B where its first open is 133 and 520,932 B. So the count waits for
+# the page to have been read to its end and every script of its own run
+# (DOMContentLoaded, first_open below): each file asked for before the mark is
+# in the list by then. What the page asks for by itself afterwards (the ears,
+# How it works) is asked after the mark, and stays out as it did.
 COUNT = """(boot) => { const n = performance.getEntriesByType('navigation')[0];
   const rs = performance.getEntriesByType('resource').filter(e => e.startTime <= boot);
   const after = rs.reduce((a, e) => a + (e.encodedBodySize || 0), 0);
@@ -184,6 +207,8 @@ def first_open(b, path, boot, extra=None, later=()):
     at = pg.evaluate("(b) => (window.__bootAt || {})[b]", boot)
     if not at:
         raise SystemExit(f"verify_firstopen: the moment {path}'s boot mark was set was not written down; the count cannot be made")
+    # Every file asked for before the mark has come (COUNT says why): waited for by name, never by a pause.
+    pg.wait_for_function("() => performance.getEntriesByType('navigation')[0].domContentLoadedEventStart > 0", timeout=60000, polling=50)
     got = pg.evaluate(COUNT, at)
     got["came"] = {}
     for name in later:   # what the page asks for by itself once it is idle
