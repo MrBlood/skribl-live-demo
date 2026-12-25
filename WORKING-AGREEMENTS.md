@@ -801,6 +801,17 @@ Liberation Sans.
   drawer button is 10px narrower than on a phone: the Play mock (after v330)
   said the words on the owner's phone ran 2.4px past their button, where a
   touch phone had 8px to spare.
+- **AND THE OWNER'S PHONE IN A MOCK IS THE PAGE THE APP IS GIVEN, NOT THE
+  GLASS** (`harness/tools/ownphone.py`): 402 by 812 under the status bar,
+  the home bar's 34px kept at the foot, the page scrolling in a frame.
+  Dec 24: "Your own post, after a friend draws back" was pictured at 402 by
+  874 and said a drawing would stand 302 by 537, "12% smaller"; on the
+  owner's phone it stands 248 by 441, 22% smaller, and the owner had said
+  "All yes" to the first. The record had the frame, measured off the
+  owner's own pictures a month before ("The moving bottom bar"). A mock of
+  a screen with anything on its foot is taken in that frame; the build is
+  looked at in it before the yes is read back; and a yes on sizes that were
+  wrong is asked again, the mistake said first and nothing merged.
 
 ## Decluttering has a stopping condition
 
