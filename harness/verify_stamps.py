@@ -138,9 +138,11 @@ with sync_playwright() as p:
         # `start` is DERIVED and `t` is REGENERATED, both on purpose. A recording
         # timestamp carried across sessions places a stroke in the timeline of a
         # drawing that no longer exists.
-        check("the first point of a run is marked as a start",
-              rt["a"]["start"] is True and rt["b"]["start"] is False,
-              f"{rt['a']['start']} / {rt['b']['start']} — paintStatic reads "
+        # ...and a point that is no start says NOTHING of it (Dec 25; lib/pointwrite.js): written out as false, as
+        # this row once asked, every point of a stamp left a long drawing unpacked.
+        check("the first point of a run is marked as a start, and no other point says anything of it",
+              rt["a"].get("start") is True and "start" not in rt["b"],
+              f"{rt['a'].get('start')} / {rt['b'].get('start', 'not said')} — paintStatic reads "
               "`start`; a run without one is not a stroke")
 
         scaled = page.evaluate("""() => {
@@ -262,21 +264,26 @@ with sync_playwright() as p:
               "the thing being checked and not a tautology")
         # NOTHING NEW ENTERS THE FORMAT. A placed stamp is ordinary stroke
         # groups: the groups must still sum to the point count or the server
-        # refuses the share, and every point must carry the seven fields the
-        # player reads and no others.
+        # refuses the share, and every point must carry the fields the player
+        # reads and no others: seven on a line's first point, and six on the
+        # rest, which say nothing of `start` (Dec 25: written out as false on
+        # each, as this row once asked, it left a long drawing unpacked).
         shape = page.evaluate("""() => {
           const f = frame();
           let sum = 0; for (const g of f.strokeGroups) sum += g;
-          const keys = Object.keys(f.strokes[f.strokes.length - 1]).sort();
-          return { sum: sum, pts: f.strokes.length, keys: keys };
+          const n = f.strokeGroups[f.strokeGroups.length - 1];
+          const keys = Object.keys(f.strokes[f.strokes.length - n]).sort();
+          const later = n > 1 ? Object.keys(f.strokes[f.strokes.length - 1]).sort() : null;
+          return { sum: sum, pts: f.strokes.length, keys: keys, later: later, line: n };
         }""")
         check("the groups still sum to the point count",
               shape["sum"] == shape["pts"],
               f"{shape['sum']} vs {shape['pts']} — the server refuses a share "
               "whose groups disagree with its strokes")
-        check("a placed point carries the format's fields and no others",
-              shape["keys"] == ["color", "erase", "size", "start", "t", "x", "y"],
-              f"{shape['keys']} — a stamp that needed a new field would be a "
+        check("a placed point carries the format's fields and no others: a line's first its start, the rest nothing of it",
+              shape["keys"] == ["color", "erase", "size", "start", "t", "x", "y"]
+              and shape["line"] > 1 and shape["later"] == ["color", "erase", "size", "t", "x", "y"],
+              f"first {shape['keys']}, a later one {shape['later']} — a stamp that needed a new field would be a "
               "format change the player has to honour")
         # PLACED WHERE YOU TAPPED, which is the entire difference from Paste.
         landed = page.evaluate("""([n]) => {
