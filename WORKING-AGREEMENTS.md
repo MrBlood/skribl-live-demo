@@ -60,7 +60,12 @@ not. Never make the owner feel slow for asking.
   that would have put back a ring the owner had taken off. AND BEFORE NAMING
   A CAUSE. Dec 22: a slow tap was blamed on the server's database work, on a
   page made for the owner, when Running Blooby had measured the server the
-  day before ("Pages answer in under 0.1 s") and the record said so.
+  day before ("Pages answer in under 0.1 s") and the record said so. AND
+  WHOSE NUMBER IT IS. Dec 24: an outside audit's measure of "the Gallery"
+  (26 reads of the database, then 3) was promised to the owner as a speed-up
+  for Blooby's Gallery; the address measured was Skribl's old page's list,
+  and Blooby's own had no such waste. Which screen asks an address is read
+  off the code before its number is promised.
 - **What somebody could lose is never "left, and said".** Dec 21: words typed
   in Text on a blank canvas, gone with the app, were written down as a small
   corner and left. On Dec 22 an outside reader lost a line of a poem to it in
@@ -447,7 +452,8 @@ Conversations are not the memory; these files are. Prefer a fresh session
 reading them over a long one carrying a compacted summary. AND OFFER IT: on Dec
 23 the owner had to ask ("We've compacted the conversation a bunch is there a
 way to start another session?"). At a natural stop in a long session, say so
-and offer the handoff, before it is asked.
+and offer the handoff, before it is asked. (Dec 24, again: the stop was a
+merge at 3:44 PM, and the owner asked at 4:35.)
 
 ## How work ships here
 
@@ -471,6 +477,15 @@ that local run is what justifies CI's PR-side trim.
 - **Open the PR as soon as the new check is green** and let slower suites run
   alongside CI; update the description before merging. One PR per screen, not
   per fix.
+- **THE BREAKS FIRST, THEN THE LONG RUN, AND THE BOX QUIET WHILE IT RUNS.** A
+  long run (the affected suites, three at a time) is started once the code
+  has stopped moving, in a clean worktree of its own; every look, probe or
+  first run beside it can turn a row that times something red. The breaks
+  come before it: on Dec 24 each set of them changed the code or a row (a
+  flag nothing needed, a row that stopped a file too early, a race, a row
+  that never pressed the real button), and after the long run each would
+  have cost it again. While it runs, write: the record, the pull request,
+  the next change's rows on paper.
 - After ANY change to `skribl/static/styles.css`, re-emit the player's CSS:
   `python3 harness/tools/cssgraph.py --emit harness/tools/css_live.json
   skribl/static/player.css`. If that changes `player.css`, run

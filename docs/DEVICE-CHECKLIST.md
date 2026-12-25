@@ -600,6 +600,19 @@ on an iPhone here.
 - [ ] IF IT EVER LOCKS UP AGAIN: try the pull before closing the app. Does it
       bring the page back? That is what it is for.
 
+## Saved means saved in the Studio (Dec 24)
+
+- [ ] The Studio, Draw, one line, Done ("Saved…"), then the ‹ arrow → the
+      piece is in the Studio, named by its date ("Drawing · Dec 24 9:05 AM").
+- [ ] Open it from the Studio, add a line, Done, back → still ONE piece, with
+      both lines.
+- [ ] With the Pad open from the Studio: airplane mode on, a line, Done →
+      "Kept on this device. Your Studio gets it when you’re back online."
+      Airplane mode off, open the Pad again → the piece reaches the Studio
+      by itself.
+- [ ] The Gallery, for somebody with no art → "No art here yet. Post a
+      drawing as art, and it shows up here."
+
 ## It is you, asked once more (Dec 24)
 
 In Settings, more than five minutes after signing in (any day after the day
@@ -643,6 +656,20 @@ a signal first (that is when the app takes the page it shows with none).
 - [ ] Airplane mode on, halfway down Home, tap a heart → a note rises above
       the bar: "That didn’t reach us. Check your connection and try again."
       The heart is not filled.
+
+## Opening a file, and what comes back (Dec 24)
+
+- [ ] The Pad with a drawing on it: ⋯, Your drafts, Open a file, and pick a
+      photo, or any file that is not a drawing → "That file isn't a valid
+      draft", and YOUR DRAWING IS STILL THERE. (It was wiped.)
+- [ ] The same with a flip saved as a file → "That’s a flip — open it in
+      Flip", and the drawing still there.
+- [ ] The Pad: three lines, Undo three times, swipe the app away, open it →
+      the canvas is empty, and Redo brings the three back.
+- [ ] On a computer, the Pad in two tabs, a drawing in each; close both and
+      open the Pad → it asks about the one that waits. Open it → that
+      drawing comes back, and the other is not lost: the Pad asks about it
+      the next time.
 
 ## A photo switched off, and what waits from another tab (Dec 24)
 
