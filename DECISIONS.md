@@ -77392,3 +77392,130 @@ gives a page another room again, which nothing here measures.
 WAITING FOR THE OWNER: "Is C still yes, at this size?" (#1532, with its long run and its breaks in its own
 description). Everything else on the evening handoff's list as it was.
 
+## After v331 -- Your own post says a friend drew back: a tall drawing whole above the foot, Home's line under it; and a page of pictures that was not the phone's (Dec 24, the yes at about 8:50 PM; built to about 10:20 PM; waiting for the owner's word on the true pictures)
+
+THE PAGE, the fourth of "Three small looks" ("Your own post: I mock my two ideas, unless you tell me yours"), owed
+since the morning and the next session's first job: "Blooby: your own post, after a friend draws back". The scene
+is the three days' brief's last: Nell posts a hill, Juno draws back a moon, and Nell opens her own post. Today
+beside three ways (A, Home's line over the foot of the drawing; B, the friend's tile pinned on its corner; C, the
+whole drawing with Home's line under it), light and dark, one answer and three, a small phone, a desk, measured,
+and at its foot "If it is all yes", five lines. THE OWNER, about 8:50 PM: "All yes".
+
+THE FIVE, in the page's words:
+1. "C: a tall drawing fits above the answer bar, and Home's line rests under it when friends have drawn back."
+2. "A tall drawing nobody has answered stands whole too."
+3. "The line is there only while the draw-backs are out of sight, and fades as they come into view. A tap glides
+   down to them."
+4. "Everybody who looks sees it."
+5. "A computer stays as it is."
+
+WHAT NOV 29 DECIDED, AND WHAT STAYS OF IT. Home's answers line was left off a post's own page on purpose ("its
+strip says it"). That holds wherever the strip is in sight: a desk, a wide drawing. On a phone under a tall
+drawing the strip is a screen down. So the line is here ONLY WHILE THE STRIP IS NOT, and nothing is said twice.
+
+BUILT (docs/SOCIAL-SITE.md section 159 has it whole):
+- THE DRAWING TAKES THE ROOM THERE IS (social/static/postfit.js, new; post.html and comment.html load it). From
+  where it stands to 8px over what stands on the screen's foot (the bar, the answer bar, the line), said as the
+  page's own ceiling for a drawing (`--page-tall`, on the page), which the page's drawing now reads on a phone as
+  a desk's does. MEASURED, since where it stands depends on words that wrap. BEFORE THE PAGE IS FIRST SHOWN: its
+  tag says `blocking="render"` (looked up before it was leaned on: Chromium from 105, Safari from 18.2, not
+  Firefox; elsewhere it is a deferred script like the rest). AGAIN WHEN THE SCREEN'S WIDTH CHANGES, never for its
+  height alone (a phone's own bars and its keyboard).
+- THE LINE IS HOME'S OWN (_post.html `answers_line(c, foot=true)`; social.css `.pp-peek`): the same tiles, words
+  and label, fixed on the answer bar (on the bar where a page has none), on the bars' own glass, edge to edge,
+  44px. While it shows the answer bar's hairline steps back: one foot, one edge. No shadow. The toast and what a
+  keyboard reaches keep clear of it, as of the bars.
+- ONLY WHILE THE DRAW-BACKS ARE OUT OF SIGHT (posts.js): on while their own label is under where the line stands,
+  off as it would come up over it, away for good scrolled past them, and away once an eye on the page has changed
+  what it would say (Her say), until the page is opened again. A fade of 0.2s; none under Reduce Motion.
+- A TAP GLIDES DOWN TO THEM, their label 96px under the top, and the label takes a keyboard's place.
+- A DESK IS AS IT WAS: the line is not laid out there.
+
+THE PAGE WAS NOT THE PHONE'S. Its pictures were Chromium at 402 by 874, a touch phone the owner's size: no status
+bar, no home bar, and not the Home Screen app, whose page scrolls in a frame. The owner's phone gives the app's
+page 402 by 812 (their own report of Nov 22, "Screen 402x812"), and the bar keeps the home bar's 34px. Found the
+same night, checking the build in the app's frame:
+
+    a drawing made on a phone      the page said             on the owner's phone
+    today                          344 by 612, 23px under    320 by 568, 75px under the answer bar,
+                                   the bar                   Watch again wholly under it
+    C, a friend has drawn back     302 by 537, 12% smaller   248 by 441, 22% smaller
+    C, nobody has answered         327 by 581, 5% smaller    273 by 485, 15% smaller
+
+A yes given on sizes that were not true is not a yes to the true ones. So: the pictures taken again as the phone
+lays them out (the app's frame, the screen less its status bar, the home bar's inset by Chromium's own emulation;
+today beside built, one answer, three and none, longer words, and A for fairness, which there would put 119px of
+the drawing, a fifth, under the line and the bar); the page corrected at the same address, the mistake said first;
+the owner told plainly and asked again ("Is C still yes, at this size?"); and THE PULL REQUEST UP AND NOT MERGED
+(#1532), waiting for that word.
+
+FOUND BUILDING IT, each by a row or by reading the app's own code:
+- WHERE THE LINE STEPS AWAY. First it stayed until a draw-back's tile showed; with 40px of tiles in sight it was
+  still there. It steps away where the draw-backs' own LABEL would come up over it: the label and the line are
+  never both read.
+- A JUMP TO THE PAGE'S END LEFT IT ON. An IntersectionObserver says nothing when a thing goes from under the
+  screen to over it in one step; down among the comments the line was still up. Where the label is, is asked each
+  time the page moves, once a frame.
+- IN THE HOME SCREEN APP THE PAGE SCROLLS IN A FRAME (`html.is-app body`), never the window: a listener on the
+  window hears nothing there, and `window.scrollTo` moves nothing. Everything here asks the page's own scroller
+  (`SocialScroll`), the fit too; rows open the page as the app does.
+- A CAPTION ONE LINE LONGER MADE THE DRAWING BIGGER. As first built, a drawing that would give up more than three
+  tenths was left as it was. On the owner's phone that began at three lines of words, an everyday caption: 232
+  wide under two lines, 320 and cut under three. Now it gives up no more than three tenths and STANDS THERE
+  (224 by 398), its foot under the line by what is left (5px at three lines, 33 at four), so its size goes one
+  way as the words grow. A screen wider than it is tall is left as it was: a phone is turned to see a drawing
+  bigger.
+
+CHECKS: verify_socialdrawback.py's section 27, twenty-four rows, RUN AS A FILE OF ITS OWN (verify_socialdrawback2.py,
+the app suite's pattern: the first half keeps its fifteen minutes; shard.py, release_run.py and harness/README.md
+name it). Section 18's row now counts Home's line off the page and leaves the foot's to 27. And main's
+iPhone-engine walk (harness/webkit_smoke.py) reads the line and the fit on the story's own post: WebKit's first
+sight of it is after the merge.
+
+SHOWN RED: forty breaks and a control, each on a copy of the code as pushed (298af48) with a server of its own: EVERY
+BREAK RED, THE CONTROL 24/24. (Two earlier rounds, of thirty-three and of eighteen, found two breaks that stayed
+green or stopped the section: the row for Her say, moved to a drawing with three answers; and reads that threw
+where there was no line, made to say so.)
+- The fit: no fit 15/24; ignores the line 17/24; no clearance 16/24; no floor 23/24; left as it was beyond three
+  tenths (the first build's rule) 23/24; smaller than seven tenths 23/24; on its side too 23/24; fitted for the
+  screen's height 23/24; never fitted again 22/24; not before the first paint 23/24; the phone's rule gone from
+  the stylesheet 15/24; reads the window's scroll 23/24.
+- The line: always on 16/24; never on 11/24; on again past them 22/24; watches the tiles, not the label 23/24;
+  steps away early 23/24; asked once 18/24; listens to the window 23/24; her say ignored 23/24; only the artist
+  sees it 2/11 (the section stops at its eleventh row, nine red by name); leads to the page of all 23/24; laid out
+  on a desk 23/24.
+- The tap: jumps 22/24; to the page's top 21/24; the focus left behind 21/24; glides under Reduce Motion 23/24;
+  scrolls the window 23/24; reads the window 23/24.
+- The foot, as painted: the toast under it 23/24; the bar keeps its own edge 23/24; a keyboard's reach under it
+  23/24, and in the app 23/24; goes at once 23/24; comes at once 23/24; fades under Reduce Motion 23/24; a soft
+  shadow 23/24; grey words 23/24; not edge to edge 23/24; stands on the bar alone 15/24.
+
+RUN: the merge gate's own list 25/25, before the push. Then EVERY SITE SUITE, EVERY SUITE THAT READS THE SITE'S
+STYLESHEET OR OPENS A POST'S PAGE, and the iPhone-engine walk on Chromium, as a change to social.css asks: 50
+suites, three at a time, in a clean copy of 298af48, the box given to it: 62.2 minutes, EVERY ONE GREEN, 5,122
+rows, none run twice. Among them verify_socialdrawback 247/247 (9.3 of its 15 minutes) and verify_socialdrawback2
+26/26 (section 27's 24 and the half's own two); verify_social 74/74, verify_socialapp 137/137,
+verify_socialapp2 31/31, verify_socialposts 86/86, verify_socialposts2 153/153, verify_socialcomments 208/208
+(10.9 of its 15 minutes), verify_socialprofile 118/118, verify_socialfollow 89/89, verify_contrast 368/368 and
+verify_contrastdark 368/368, verify_seam 628/628, verify_inline 235/235, verify_text 245/245, verify_composer
+62/62, verify_studio 120/120, verify_keepdrawing 41/41, verify_editpost 45/45, verify_icons 89/89,
+verify_surfaces 16/16, verify_docs 170/170, and the walk 35/35 with its new row. On GitHub the pull request's own
+check (boot and the source suites) is green.
+- NOT RUN: the full battery, which main runs after the merge; and WebKit itself, whose first run of the walk's new
+  row is main's.
+
+NOT TESTED HERE: an iPhone. The app's frame is Chromium's emulation of it. In Safari rather than the app, Safari's
+own bars take more room, and the drawing will be smaller again: not measured. docs/DEVICE-CHECKLIST.md, "Your own
+post, after a friend draws back", is the owner's list, and its last line asks whether the drawing is too small.
+
+LEARNED:
+- A PHONE IN A MOCK IS THE OWNER'S PHONE AS THE APP FRAMES IT. A touch phone 402 by 874 is the glass, not the
+  page: the app's page is 402 by 812, its bar 34px taller for the home bar, and it scrolls in a frame. A mock of
+  a screen with anything on its foot is taken in that frame (harness/tools/ownphone.py), and says so.
+  WORKING-AGREEMENTS has the rule.
+- THE BUILD IS LOOKED AT IN THAT FRAME BEFORE THE YES IS READ BACK. The first true look came an hour after "I'm
+  building this first"; it was the look that found the page's mistake, the frame's scroller and the caption's
+  jump.
+- A YES ON NUMBERS THAT WERE WRONG IS ASKED AGAIN, with the mistake said first and the work not merged.
+- A RULE WITH A CLIFF IN IT IS LOOKED AT ON BOTH SIDES OF THE CLIFF. "Left as it was beyond three tenths" read as
+  kind and drew as a jump.
