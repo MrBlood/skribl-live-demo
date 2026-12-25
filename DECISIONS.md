@@ -78497,7 +78497,30 @@ thread carries a paper, and LEAVES THE OLD PAGE OPEN:
   faults: the files' own keys not named by themselves; the old page, left open, back WITHOUT ITS PAPER (its old one
   key deleted from under it); the paper made since, gone after the version before had been put back.
 
-@@RUN@@
+RUN: the merge gate's own list, 25/25. Then, the code still, EVERY SUITE THAT TAKES A FILE ON THE PAD OR KEEPS A
+DRAFT IN EITHER EDITOR, those that read the keys, and those that weigh the editors' files: 96 suites, three at a
+time, in a clean copy of the code as committed (266b794), the box given to it: 93.0 minutes, EVERY ONE GREEN,
+13,059 rows, none run twice. Among them verify_ownbytes 48/48, verify_ownbytes2 49/49, verify_ownbytes3 39/39,
+verify_amber 112/112, verify_drafts 109/109, verify_musicundo 106/106, verify_padedges 42/42, verify_songoff 17/17,
+verify_keepdrawing 41/41, verify_keepsheet 28/28, verify_clouddrafts 121/121, verify_studio 120/120,
+verify_wrappaper 48/48, verify_wrapopen 50/50, verify_flipdraft 28/28, verify_flipedges 30/30, verify_parity
+436/436, verify_ux 491/491, verify_a11y 485/485, verify_theme 177/177, verify_text 247/247, verify_composer 62/62,
+verify_sharedrules 110/110, verify_padopen 44/44, verify_firstopen 17/17, verify_linkpage 61/61, verify_jsstrip
+41/41, verify_player_isolation 85/85, verify_seam 628/628, verify_inline 235/235, verify_helpclaims 47/47,
+verify_docs 170/170. Two of the ninety-six are near CI's ten minutes, as they were before this and not by it
+(verify_ux 505 s, verify_musicdoors 522 s): the checks' hour, to split.
+- TWO LONG RUNS BEFORE IT DO NOT COUNT: each was started beside a cold read and stopped when the read came back
+  with code to change (at 48 of 95, and at 33 of 95). In them two suites that time things were red once beside
+  others (verify_musicears 112/113, a frame row; verify_follow 82/83, a song's last beat); both are green in this
+  run (113/113, 83/83). The box, said and not chased.
+- WHAT THIS ADDS TO A FIRST OPEN (verify_firstopen, the page's own count; promised to the owner as numbers): the Pad
+  131 files and 517,797 B of its 520,000 (main this morning: 512,062), 2,203 B of room left; Flip 126 and 539,747
+  of 560,000 (537,238); the Pad in a post box 133 and 526,653 of 530,000 (520,933). About one part in a hundred.
+  THE PAD'S LINE HAS TWO THOUSAND BYTES LEFT: the next thing added to a first open either moves something out first
+  (drawing first's next piece, How it works' markup, is that) or says why the line is raised.
+- NOT RUN: the full battery, which main runs after the merge.
+- READ COLD THREE TIMES; the mends after the third read by nobody but their writer, on the owner's word ("Yes",
+  about 12:45 PM). Its follow-ups are read in their turn.
 
 READ COLD A SECOND TIME, AND MENDED AGAIN (Dec 25, 9:20 to 10:03 AM; one helper, on the owner's "Yes" of about 7:10
 AM; the reader given the code at 7ac1e83, the version before, and what the change is for as eight promises to the
