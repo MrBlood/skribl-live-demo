@@ -81,7 +81,8 @@
     stroke: function (pts, t0) {
       currentStroke = pts.map((p, i) => ({
         x: p.x, y: p.y, color: p.color, size: p.size,
-        t: recording ? t0 + p.t : 0, start: i === 0, erase: false
+        // (a point that is no start says nothing of it: lib/pointwrite.js)
+        t: recording ? t0 + p.t : 0, ...(i === 0 ? { start: true } : {}), erase: false
       }));
       commitStrokeWithMirrors(true);
     },

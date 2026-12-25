@@ -38,6 +38,7 @@ twice while writing this.
 """
 import json
 import os
+import re
 import sys
 import urllib.request
 from assertions import make_check
@@ -424,6 +425,18 @@ with sync_playwright() as p:
                          "start === false", "start !== false", "start === undefined",
                          "'start' in ", '"start" in '):
                 if _pat in _src: _bad.append(f"{_n}: {_pat}")
+    # ...AND NO SCRIPT WRITES A START THAT IS FALSE (Dec 25): a shape and a line of Text's words did, every point but
+    # the first (`start: i === 0`), and one of either left a long drawing unpacked. The literal that writes it.
+    _writes = []
+    for _dir, _subs, _files in os.walk(_static):
+        for _f in _files:
+            if not _f.endswith(".js") or _f.endswith(".min.js"):
+                continue
+            with open(os.path.join(_dir, _f)) as _fh: _src = _fh.read()
+            for _m in re.finditer(r"\bstart\s*[:=]\s*(?:false\b|!1\b|[A-Za-z_$][\w$]*\s*===?\s*0\b)", _src):
+                _writes.append(f"{os.path.relpath(os.path.join(_dir, _f), _static)}: {_m.group(0)}")
+    check("no script writes a point's start as false (`start: i === 0`, `start: false`): a start is written where there is one",
+          not _writes, "; ".join(_writes[:4]))
     check("no reader distinguishes erase:false from erase absent, nor start:false from start absent, in any of the scripts",
           not _bad and _seen > 20, f"{_seen} scripts; " + "; ".join(_bad[:3]))
 
@@ -552,8 +565,8 @@ with sync_playwright() as p:
     check("...written only in characters JSON leaves alone and storage keeps: U+0100 to below the surrogates",
           pk["lo"] >= 0x0100 and pk["hi"] < 0xD800, f'U+{pk["lo"]:04X}..U+{pk["hi"]:04X}')
     # THE DEVELOPER AUDIT'S FOURTEENTH, ITS OTHER HALF (Dec 24): the Pad's own copy of a long drawing whose points
-    # are marked "not a start" outright, as a file from elsewhere may be (this suite's own older drawings are
-    # written so). Read off the real serializer, on a drawing laid in as a restore lays one.
+    # are marked "not a start" outright, as every shape's and every written word's were until this, and a drawing
+    # made before it still is. Read off the real serializer, on a drawing laid in as a restore lays one.
     long_ = _kp.evaluate("""() => { const pts = [], groups = [];
       for (let g = 0; g < 500; g++) { groups.push(50);
         for (let j = 0; j < 50; j++) pts.push({ x: (g * 7 + j * 3) % 900, y: (g * 11 + j * 5) % 600, color: '#111111', size: 4, t: (g * 50 + j) * 6, erase: false, start: j === 0 }); }

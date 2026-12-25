@@ -79,7 +79,9 @@ function _shapeCommit(pos, square) {
     currentStroke.push({
       x: pts[i].x, y: pts[i].y, color: drawColor, size: size,
       t: _shapeStartT + Math.round(span * (i / (pts.length - 1))),
-      start: i === 0, erase: false
+      // A point that is no start says nothing of it (lib/pointwrite.js: marked
+      // false, every point of a shape left a long drawing unpacked).
+      ...(i === 0 ? { start: true } : {}), erase: false
     });
   }
   _shapeRestoreBase();

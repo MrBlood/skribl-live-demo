@@ -844,6 +844,12 @@ with sync_playwright() as p:
             q.wait_for_timeout(300)
             n3 = q.evaluate(COUNT[editor])
             check(f"{editor}: one Undo takes the whole line back", n1[1] - n0[1] == plan["n"] and n2 == n0, f"{n0} -> {n1} -> undo {n2}")
+            # (Dec 25: every point but the first of each line the Pad's Text wrote was marked start: false, and one
+            # word in a long drawing left it unpacked, sixteen times the size: lib/pointwrite.js.)
+            marked = q.evaluate("() => (typeof frames !== 'undefined' && Array.isArray(frames) ? frames.reduce((a, f) => a.concat(f.strokes || []), []) : strokes)"
+                                ".reduce((n, p) => [n[0] + (p.start === false ? 1 : 0), n[1] + (p.start === true ? 1 : 0)], [0, 0])")
+            check(f"{editor}: the words' points say where a line starts and nothing else: none is marked \"not a start\"",
+                  marked[0] == 0 and marked[1] >= plan["n"], f"marked false {marked[0]}, starts {marked[1]}, lines written {plan['n']}")
             check(f"{editor}: and Redo puts it back", n3 == n1, f"redo {n3}")
             c.close()
 
