@@ -54,6 +54,12 @@ and a failure said where the person is looking), which start its server
 twice more and wait six seconds for the thing they read. They run as
 verify_socialapp2.py, weighed from its own run here (96 s beside a
 battery, taken as 150 for CI).
+The same day, DRAW BACK IN TWO: verify_socialdrawback.py (530 s of the 900
+it is given) gained section 27 (a post's own page on a phone: a tall
+drawing stands whole above the foot, the answers line on the foot), and its
+budget's own note says its next section belongs in a suite of its own
+(run_harness.sh). It runs as verify_socialdrawback2.py, weighed from its own
+run alone here (66 s, taken as 130 for CI).
 
 Dec 6, EIGHT SHARDS, AND THE TABLE RE-WEIGHED: sqlite 2/7 was cut at the
 hour on main after #1235 (run 47667615355), its last suite, verify_wrappaper,
@@ -132,7 +138,8 @@ MEASURED = {
     "verify_social.py": 130, "verify_socialactivity.py": 150, "verify_socialapp.py": 350,
     "verify_socialapp2.py": 150,
     "verify_socialart.py": 290, "verify_socialauth.py": 150, "verify_socialbookmarks.py": 120,
-    "verify_socialcomments.py": 640, "verify_socialdrawback.py": 550, "verify_socialfirst.py": 100,
+    "verify_socialcomments.py": 640, "verify_socialdrawback.py": 550, "verify_socialdrawback2.py": 130,
+    "verify_socialfirst.py": 100,
     "verify_socialfollow.py": 250, "verify_socialinput.py": 50, "verify_socialletters.py": 100,
     "verify_sociallikes.py": 270, "verify_socialmentions.py": 140, "verify_socialmute.py": 220,
     "verify_socialposts.py": 540, "verify_socialposts2.py": 510, "verify_socialprofile.py": 430,

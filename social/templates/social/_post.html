@@ -361,11 +361,14 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     cut out of its card as a Gallery tile is, on the original's shape, which
     every draw-back keeps), and who drew back ("Cyd, Mira and 46 others drew
     back": posts.answers_of). The whole line opens the post's page of every
-    draw-back. Signed out too. Not on a post's own page (its strip says it)
-    nor, for now, in Flows. #}
-{% macro answers_line(c) -%}
+    draw-back. Signed out too. In Flows since Nov 29 (watch.py).
+    ON A POST'S OWN PAGE (`foot`; the owner's "All yes", Dec 24): the same
+    line on the screen's foot on a phone, only while the page's own
+    draw-backs are out of sight, and it takes you down to them (post.html
+    says why; social.css .pp-peek; posts.js). #}
+{% macro answers_line(c, foot=false) -%}
 {%- from 'social/_gallery.html' import plate_frame, plate_ground with context -%}
-<a class="db-peek" href="{{ url_for('social.post_backs', public_id=c.post.public_id) }}" aria-label="{{ c.answers.label }}">
+<a class="db-peek{% if foot %} pp-peek{% endif %}" href="{{ '#dbTitle' if foot else url_for('social.post_backs', public_id=c.post.public_id) }}"{% if foot %} data-pp-peek{% endif %} aria-label="{{ c.answers.label }}">
   <span class="db-tiles" aria-hidden="true">
   {%- for t in c.answers.tiles %}<span class="db-ti"{{ plate_ground(c.sk) }}>
     {%- if t.tile %}<img src="{{ t.src }}" alt="" loading="lazy" decoding="async">

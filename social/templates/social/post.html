@@ -52,7 +52,7 @@
     what you went to, so it stays as it is. Somebody you muted has their
     comments folded to one line with Show (_comments.html). #}
 {% extends 'social/base.html' %}
-{% from 'social/_post.html' import post_sheets, post_words, face, player, post_row, rp_data, pin_data, drawn_on, hands_note, hands_views, art_pill, edited with context %}
+{% from 'social/_post.html' import post_sheets, post_words, face, player, post_row, rp_data, pin_data, drawn_on, hands_note, hands_views, art_pill, edited, answers_line with context %}
 {% from 'social/_likes.html' import liked_by, like_sheets with context %}
 {% from 'social/_safety.html' import safety_sheets with context %}
 {% from 'social/_comments.html' import answer_bar, comments_section, comment_sheets with context %}
@@ -88,7 +88,12 @@
 {# A drawing answer (phase 2): the Pad and Flip over the post, run by
    Skribl's lib/composehost.js, as the composer's are; base.html loads it on
    every page of somebody signed in, the only one who can make one. #}
-{% block scripts %}<script src="{{ social_asset('posts.js') }}" defer></script>
+{#- A TALL DRAWING STANDS WHOLE ABOVE THE FOOT, ON A PHONE (postfit.js; the
+    owner's "All yes", Dec 24): the room is measured before the page is first
+    shown (blocking="render" holds the first paint for it where a browser
+    knows the word; elsewhere it is deferred like the rest). #}
+{% block scripts %}<script src="{{ social_asset('postfit.js') }}" defer blocking="render"></script>
+<script src="{{ social_asset('posts.js') }}" defer></script>
 <script src="{{ social_asset('likes.js') }}" defer></script>
 <script src="{{ social_asset('safety.js') }}" defer></script>
 {% if me %}<script src="{{ social_asset('mutes.js') }}" defer></script>{% endif %}
@@ -138,6 +143,19 @@
     {% if card.sk and card.sk.caption %}<p class="post-caption">{{ card.sk.caption }}</p>{% endif %}
     {{ hands_note(card) }}
   </div>{% endif %}
+  {#- THE ANSWERS LINE ON THE FOOT (the owner's "All yes", Dec 24, to "Your
+      own post, after a friend draws back", its C). On a phone, a drawing made
+      on a phone fills the first screen and its draw-backs are a screen down:
+      nothing said a friend had answered. So Home's own line (_post.html
+      answers_line: the little tiles of what each added, and who) rests on the
+      screen's foot, over the answer bar, with the drawing fitted above it
+      (postfit.js). ONLY WHILE THE DRAW-BACKS ARE OUT OF SIGHT: once they are
+      on the screen they say it themselves, and the line fades (posts.js), so
+      nothing is said twice, which is why it was left off this page on Nov 29
+      ("its strip says it"). A tap glides down to them. For everybody who
+      looks, as on Home. Not on a desk, where they stand beside the drawing
+      (social.css). After the drawing in the page, as it is on the screen. #}
+  {% if card.answers and backs and p.skribl_id %}{{ answers_line(card, foot=true) }}{% endif %}
   {% if card.quote %}{% from 'social/_gallery.html' import quote_card with context %}{{ quote_card(card.quote) }}{% endif %}
   {{ post_row(card, landing=(lk is not none and not lk.line), say=(('box' if cm.can else 'out') if (cm and (cm.can or (not me and not cm.kept)) and not cm.closed) else '')) }}
   <p class="post-meta"><time datetime="{{ when_iso(p.created_at) }}" data-when="at">{{ when_day(p.created_at) }}</time>{{ edited(p) }}{% if card.plays %} · {{ card.plays }}{% endif %}</p>
