@@ -207,7 +207,9 @@ const padBytes = (padSlot && window.SkriblOtherTab.bytes && window.SkriblDraftSt
 }) : null;
 function bytesKey(kind) { return padBytes ? padBytes.key('pad:' + kind, _mediaId[kind]) : null; }
 function newBytesId(kind) { _mediaId[kind] = padBytes ? padBytes.mint() : null; }
-// Said again: what this page holds (never from the player: a post viewed on the editor's page holds nothing of the author's).
+// Said again: what this page holds (never from the player: a post viewed on the editor's page holds nothing of
+// the author's). A key is this page's from the moment it is made (bytes().mint says so itself), and a sweep says
+// its own page's first; so this is for a save, which also keeps the note from growing old, and for waking.
 function noteBytes() {
   if (padBytes && !PAD_DRAFT_OFF && !document.body.classList.contains('player-mode')) padBytes.note();
 }
@@ -220,7 +222,6 @@ function sweepSoon() {
 // This page holds no file of this kind any more. Its bytes stay until no copy names them and no page holds them (the sweep).
 function letBytesGo(kind) {
   _mediaId[kind] = null;
-  noteBytes();
   sweepSoon();
 }
 /* A KEY THAT HAS JUST LANDED IS NAMED AT ONCE (Dec 25: it was named "from the
@@ -250,10 +251,9 @@ function ownKeyFor(kind) {
       const mine = seq === _mediaSeq[kind] && _mediaFile[kind] === file && !_mediaId[kind];
       if (mine) _mediaId[kind] = id;
       _ownPending.delete(id);
-      noteBytes();
       if (mine) nameSoon();
     })
-    .catch((e) => { _ownPending.delete(id); noteBytes(); console.error('[skribl] ' + kind + ' bytes: a key of its own could not be written: ' + _errName(e)); });
+    .catch((e) => { _ownPending.delete(id); console.error('[skribl] ' + kind + ' bytes: a key of its own could not be written: ' + _errName(e)); });
 }
 function padPickTaken(kind, file) {
   const c = _picked[kind];
@@ -266,7 +266,6 @@ function padPickTaken(kind, file) {
     // Kept already, under the key it came back from: nothing is written again (v294).
     _mediaId[kind] = c.id;
     mediaDraft[kind] = 'durable';
-    noteBytes();
     _refreshMediaPill();
     // ...and a copy that named no key for it (its bytes were found where an old one key's were moved to) names this one.
     if (c.id && !(c.record && c.record.id === c.id)) nameSoon();
@@ -317,7 +316,6 @@ function padPickRefused(kind, file) {
     if (!c.fromStore && !PAD_DRAFT_OFF) reAddMediaFromStore(kind, _MEDIA_INPUTS[kind], rec);
     else _mediaAlarm();
   }
-  noteBytes();
   _refreshMediaPill();
 }
 /* A HOLDER PUTS BACK WHAT IS MISSING. A page with a file in hand may find its
@@ -444,7 +442,6 @@ function wrapWhole(lite, json) {
 function wrapForget() {
   if (_wrapKept && sameSig(_wrapKept.sig, wrapSig())) return;
   _wrapKept = null; _wrapPut = null; _wrapOwed = null; _wrapState = 'none';
-  noteBytes();
   sweepSoon();
 }
 // What the paper weighs, as it stands: the same while its bytes are the same.
@@ -478,7 +475,7 @@ function storeWrapBytes(again) {
   if (!text) {   // no paper with bytes any more: what was kept is the sweep's, once no copy names it
     if (_wrapKept || _wrapPut || _wrapState !== 'none') {
       _wrapKept = null; _wrapPut = null; _wrapState = 'none';
-      noteBytes(); sweepSoon(); _refreshMediaPill();
+      sweepSoon(); _refreshMediaPill();
     }
     return;
   }
@@ -498,7 +495,6 @@ function storeWrapBytes(again) {
   S.put(padBytes.key('pad:wrap', put.id), { json: text }).then(() => {
     if (_wrapPut !== put) return;      // another paper since: this one is nobody's, and the sweep's
     _wrapPut = null; _wrapKept = put; _wrapState = 'durable';
-    noteBytes();
     _refreshMediaPill();
     nameSoon();                        // the copy names it now; then the one before is nobody's
     sweepSoon();
@@ -506,7 +502,6 @@ function storeWrapBytes(again) {
     if (_wrapPut !== put) return;
     _wrapPut = null;
     if (!put.quiet) _wrapState = 'failed';   // the copy goes on naming the one that is kept; the next save tries again
-    noteBytes();
     _refreshMediaPill();
     console.error('[skribl] the wrapping paper: store write failed: ' + _errName(e));
   });
@@ -531,8 +526,9 @@ function bringWrapBack(w) {
     _wrapOwed = null;
     _wrapState = 'durable';
     _wrapKept = { id: from || null, sig: wrapSig(), lite: W.keep({ media: false }), ownAt: Date.now() + 3000 };
-    noteBytes();
-    if (from && from !== id) nameSoon();                  // found under a key the copy did not name: it names it now
+    // Found under a key the copy did not name: nothing names it yet, so this page says at once that it holds it,
+    // and the copy names it from the save that follows.
+    if (from && from !== id) { noteBytes(); nameSoon(); }
     if (!from) setTimeout(() => storeWrapBytes(), 3100);  // from the old one key: a key of its own, behind everything
     return true;
   };
@@ -1790,11 +1786,11 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
   // so the next open lays out a new drawing's shape. A post box and the letter
   // sheet keep no draft, and leave the Pad's note alone.
   else if (!PAD_DRAFT_OFF && shapeNote) shapeNote.note('pad', null);
-  // What this page holds is written down as it opens (a restored drawing's
-  // files, by the keys its copy names), and what no drawing names and nobody
-  // holds is taken away a little after, never before its own drawing is back
-  // (lib/othertab.js bytes()).
-  if (!PAD_DRAFT_OFF) { noteBytes(); sweepSoon(); }
+  // What no drawing names and nobody holds is taken away a little after the
+  // page has opened, never before its own drawing is back (lib/othertab.js
+  // bytes()). What this page holds is said with its first save, a moment on;
+  // until then the copy it opened names it.
+  sweepSoon();
   // The canvas shows, laid out early or not (_skribl_fit_boot.html; the early
   // script's own mark comes first): here, with a draft back in its own shape.
   document.documentElement.classList.add('skribl-fit');

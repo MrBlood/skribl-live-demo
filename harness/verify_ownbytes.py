@@ -219,7 +219,11 @@ ASK_NEXT = "() => { _bytesAskedAt = -1e12; }"
 # answer: wrapped as it is defined, and told what to refuse in sessionStorage, so a refusal can be in place as a
 # page opens.
 GATES = """(() => { const read = () => { try { return JSON.parse(sessionStorage.getItem('__refuse') || '{}'); } catch (e) { return {}; } };
+  // (Told for the next page to open, too: left in localStorage under __refuse_next, and taken once.)
+  try { const nx = localStorage.getItem('__refuse_next'); if (nx) { sessionStorage.setItem('__refuse', nx); localStorage.removeItem('__refuse_next'); } } catch (e) {}
   window.__refuse = (o) => { sessionStorage.setItem('__refuse', JSON.stringify(o || {})); };
+  // ...and `slow`: { verb, keys, ms }, a verb that takes its time for keys that start so.
+  const slow = (verb, key) => { const s = read().slow; return (s && s.verb === verb && (s.keys || []).some((p) => String(key).indexOf(p) === 0)) ? s.ms : 0; };
   const no = (verb, key) => (read()[verb] || []).some((p) => String(key).indexOf(p) === 0);
   const full = () => { const e = new Error('refused by the row'); e.name = 'QuotaExceededError'; return e; };
   // ...and `broken`: the store does not answer at all. Its own keys() then gives an empty list (lib/draftstore.js),
@@ -228,7 +232,8 @@ GATES = """(() => { const read = () => { try { return JSON.parse(sessionStorage.
   let s; Object.defineProperty(window, 'SkriblDraftStore', { configurable: true, get() { return s; },
     set(v) { if (v && v.put && !v.__gated) { ['put', 'get', 'has', 'del', 'delIf'].forEach((verb) => { const f = v[verb]; if (!f) return;
         v[verb] = function (key) { if (read().broken) return Promise.reject(dead()); if (no(verb, key)) return Promise.reject(full());
-          return f.apply(this, arguments); }; });
+          const ms = slow(verb, key), self = this, args = arguments;
+          return ms ? new Promise((r) => setTimeout(r, ms)).then(() => f.apply(self, args)) : f.apply(this, arguments); }; });
         const keys = v.keys; v.keys = function () { return read().broken ? Promise.resolve([]) : keys.apply(this, arguments); };
         v.__gated = true; }
       s = v; } }); })()"""
@@ -1361,6 +1366,27 @@ with sync_playwright() as p:
               key in taken and key not in bb.evaluate(PAD_KEYS), json.dumps({"the sweep took": taken, "in the store": bb.evaluate(PAD_KEYS)}))
         check("what another tab holds: no page errors", not errs, "; ".join(errs[:2]))
         ctx.close()
+        # A PAGE THAT GOES SAYS IT HOLDS NOTHING; ONE THE BROWSER KEEPS FOR BACK STILL HOLDS WHAT IT HELD; AND ONE SHOWN
+        # AGAIN SAYS SO AGAIN. Told to the page as the browser tells it (pagehide, pageshow).
+        ctx = b.new_context()
+        pg = open_pad(ctx)
+        ink(pg); add_photo(pg, "a.png", RED); kept(pg); quiet(pg)
+        NOTE = "(k) => { try { const r = JSON.parse(localStorage.getItem(k + ':holds:' + padSlot.id)); return r ? r.ids : null; } catch (e) { return 'unreadable'; } }"
+        pid = pg.evaluate("() => _mediaId.photo")
+        said = {"while open": pg.evaluate(NOTE, KEY)}
+        pg.evaluate("() => { window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })); }")
+        said["kept for Back"] = pg.evaluate(NOTE, KEY)
+        pg.evaluate("() => { window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: false })); }")
+        said["gone"] = pg.evaluate(NOTE, KEY)
+        pg.evaluate("() => { scheduleAutosave(); flushPadDraft(); }")     # a save as it goes does not put the note back
+        said["gone, after its last save"] = pg.evaluate(NOTE, KEY)
+        pg.evaluate("() => { window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); }")
+        said["shown again"] = pg.evaluate(NOTE, KEY)
+        check("a page's own note of what it holds: there while it is open and while the browser keeps it for Back; taken away as"
+              " the page goes, and not put back by the save it makes as it goes; and said again by a page that is shown again",
+              bool(pid) and said == {"while open": [pid], "kept for Back": [pid], "gone": None, "gone, after its last save": None, "shown again": [pid]},
+              json.dumps(said))
+        ctx.close()
 
     # ---------------------------------------------------------------------------------------------------------
     if part(13):
@@ -1582,7 +1608,9 @@ with sync_playwright() as p:
         print("\nOWNBYTES 16 — a copy from before, by itself; and the version before put back")
         ctx = b.new_context()
         pg = open_pad(ctx)
-        ink(pg); add_photo(pg, "image.png", RED); kept(pg); quiet(pg)
+        ink(pg); add_photo(pg, "image.png", RED); new_paper(pg, RED)
+        until(pg, WRAP_NAMED, arg=KEY, timeout=15000)
+        kept(pg); quiet(pg)
         old = pg.evaluate(TAKE_OLD, KEY)
         ctx.close()
         RGB_UNDER = """(key) => SkriblDraftStore.get(key).then((r) => { if (!(r && r.blob)) return null; return createImageBitmap(r.blob).then((bm) => {
@@ -1596,17 +1624,20 @@ with sync_playwright() as p:
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
         until(pg, PHOTO_ON, timeout=10000)
-        # NOTHING IS DRAWN. The photo is given a key of its own behind everything, and the copy names it by itself.
-        named = None
-        for _ in range(48):
-            named = ((pg.evaluate(STATE, KEY)["slot"] or {}).get("photo") or [None, None])[1]
-            if named:
+        # NOTHING IS DRAWN. The photo and the paper are each given a key of their own behind everything, and the copy
+        # names them by itself.
+        named, wrapped = None, None
+        for _ in range(60):
+            slot = pg.evaluate(STATE, KEY)["slot"] or {}
+            named, wrapped = (slot.get("photo") or [None, None])[1], (slot.get("wrap") or [None, None])[1]
+            if named and wrapped:
                 break
             pg.wait_for_timeout(250)
-        check("a copy from before the keys, opened and left alone (nothing drawn): its photo is given a key of its own and the copy"
-              " names it by itself, a few seconds on (it was named \"from the next save\", and nothing made one: a page closed"
-              " then left a copy that led only to the old one key)",
-              bool(named) and "pad:photo:" + str(named) in pg.evaluate(PAD_KEYS), json.dumps({"the copy names": named, "in the store": pg.evaluate(PAD_KEYS)}))
+        check("a copy from before the keys, opened and left alone (nothing drawn): its photo and its paper are each given a key of"
+              " their own and the copy names them by itself, a few seconds on (they were named \"from the next save\", and"
+              " nothing made one: a page closed then left a copy that led only to the old one keys)",
+              bool(named) and bool(wrapped) and "pad:photo:" + str(named) in pg.evaluate(PAD_KEYS) and "pad:wrap:" + str(wrapped) in pg.evaluate(PAD_KEYS),
+              json.dumps({"the copy names": [named, wrapped], "in the store": pg.evaluate(PAD_KEYS)}))
         # THE PHOTO IS CHANGED FOR ANOTHER OF THE SAME NAME (a phone's photos are named alike), and then THE VERSION
         # BEFORE IS PUT BACK. That code takes whatever is under the old one key when its name is the copy's. So what is
         # there must be this drawing's photo, or nothing (it then asks for the photo by name): never the one before.
@@ -1632,7 +1663,10 @@ with sync_playwright() as p:
         # THE VERSION BEFORE PUT BACK, AND A PAPER MADE SINCE. That code opens this code's copy, and its first save
         # writes the copy again with the paper and WITHOUT the key the paper's bytes are under (it knows of none).
         # Then this code again: the paper is found among the papers kept, by its own bytes, and is the drawing's still.
+        # (And the store is slow to give the paper as that page opens, six seconds: longer than the five the page
+        # waits before it tidies. What the page is still looking for is not tidied away from in front of it.)
         ctx = b.new_context()
+        ctx.add_init_script(GATES)
         pg = open_pad(ctx)
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
@@ -1640,24 +1674,31 @@ with sync_playwright() as p:
         until(pg, WRAP_NAMED, arg=KEY, timeout=15000)
         kept(pg); quiet(pg)
         made = pg.evaluate(PAPER_IS)
+        wid = pg.evaluate(WRAP_NAMED, KEY)
         text = pg.evaluate("(k) => { const d = JSON.parse(localStorage.getItem(k)); delete d.wrap.id; return JSON.stringify(d); }", KEY)
         pg.goto(BASE + "/api/skribls")
-        pg.evaluate("([k, t]) => { localStorage.setItem(k, t); localStorage.removeItem(k + ':owner'); }", [KEY, text])
+        pg.evaluate("""([k, t]) => { localStorage.setItem(k, t); localStorage.removeItem(k + ':owner');
+          localStorage.setItem('__refuse_next', JSON.stringify({ slow: { verb: 'get', keys: ['pad:wrap'], ms: 6000 } })); }""", [KEY, text])
         pg.close()
         t = open_pad(ctx)
         t.on("pageerror", lambda e: errs.append(str(e)[:160]))
-        until(t, PAPER_IS, timeout=8000)
+        until(t, PAPER_IS, timeout=14000)
         first = t.evaluate(PAPER_IS)
+        holds = t.evaluate("(k) => { try { return (JSON.parse(localStorage.getItem(k + ':holds:' + padSlot.id)) || {}).ids || []; } catch (e) { return []; } }", KEY)
+        t.evaluate("() => window.__refuse({})")
         ink(t, 50); kept(t); quiet(t)
-        t.evaluate("() => padBytes.sweep(true)")
+        t.evaluate("() => padBytes.sweep()")
+        again = t.evaluate(WRAP_NAMED, KEY)
         reopen(t)
         until(t, PAPER_IS, timeout=8000)
         check("the version before put back over a drawing wrapped in a paper made since, and then this one again: the copy that"
               " code wrote names the paper and no key, and the paper is found among the papers kept and laid back (it was"
-              " asked for under the old one key, not found, and its bytes swept); and it is still there after a save, a sweep"
-              " and a reload",
-              bool(made) and first == made and t.evaluate(PAPER_IS) == made,
-              json.dumps({"made": made, "as this code opened it again": first, "after a save, a sweep and a reload": t.evaluate(PAPER_IS)}))
+              " asked for under the old one key, not found, and its bytes swept), though the store took six seconds to give"
+              " it and the page tidies at five; the page says at once that it holds it; the copy names its key again; and it"
+              " is still there after a save, a sweep and a reload",
+              bool(made) and first == made and wid in holds and again == wid and t.evaluate(PAPER_IS) == made,
+              json.dumps({"made": made, "as this code opened it again": first, "its key": wid, "the page's note then": holds, "the copy names again": again,
+                          "after a save, a sweep and a reload": t.evaluate(PAPER_IS)}))
         check("the version before put back: no page errors", not errs, "; ".join(errs[:2]))
         ctx.close()
 
