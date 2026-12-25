@@ -78116,3 +78116,40 @@ reader's brief (LEARNED has its shape), the loop that waited for main (LEARNED h
 own environment (`pip-audit -r` over constraints.txt's pins, with `--no-deps --disable-pip`, in a venv of its own).
 THE PRIVATE PAGE made this session, the owner's: "Blooby: your own post, after a friend draws back"
 (https://claude.ai/artifact/G2TZBKHbftGobELELW41dx), the corrected one, with the true pictures.
+
+## After v331 -- Main red after #1532, and not of it: the stopwatch's flood row asked more of a minute than a minute holds (Dec 25, about 7:00 to 7:30 AM)
+
+MAIN'S RUN AFTER #1532 (51788240330), every job read at 7:02 AM: 29 green and ONE RED, sqlite 14/16,
+verify_socialsafety 56/57: "a flood fills nothing: within a minute the six hundredth count is the last taken, every
+one after it is told to wait (429)", with "the first 429 at 593 of 640; before it [204], after [204, 429]". #1532 is
+a post's own page and touches nothing of the stopwatch. THE IPHONE ENGINE'S FIRST LOOK AT #1532'S ROW WAS GREEN, as
+were both lanes' draw-back suites. Main's watch opened issue #1538 at 7:01 AM.
+- READ BY ITS OWN NUMBERS FIRST. The limit (social/running.py, PHONE_A_MINUTE) keeps the last six hundred counts
+  it took and refuses one more while the oldest of them is under a minute old. The counts the section itself sends
+  before the flood (the taps, the Pad and Flip opened over a page, the address's own guards) are in that room, which
+  is why the first refusal comes at 593 and not 600. And each of them LEAVES the room as it turns a minute old. The
+  row asked that EVERY count after the first refusal be refused. That holds only while none of the earlier ones
+  turns a minute old before the flood has ended; on a runner slow enough to put the flood's last tenth of a second
+  a minute after one of them, the limit takes one more for each, as it is built to. Blooby was right and the row
+  was not.
+- ALONE HERE: 15/15 (section 0), and with ten busy loops beside it on this box's four cores, 15/15 again: the
+  moment is a tenth of a second wide, and a loaded box does not find it by itself.
+- MADE TO HAPPEN BEFORE THE MEND (a copy of the suite for the purpose, the code untouched: the flood begun 58.3 s
+  after the address's own guards, its tail slowed so the moment is not missed): THE ROW AS IT WAS, RED, "the first
+  429 at 597 of 640; before it [204], after [204, 429]", main's words but for the count; and on the same run THE
+  ROW AS MENDED, green: "taken after the first refusal 3 (the room earlier counts could leave: 3)".
+- THE MEND (the row; nothing of Blooby changes): it holds the rule itself. Every answer is a count taken or told
+  to wait; the first told to wait comes by the six hundred and first, every count before it taken; never 601 taken
+  inside a minute (each count's own time is kept); after the first refusal one is taken only in the room an
+  earlier count left, so no more of them than there were; and no table is written.
+- SHOWN RED: four breaks and a control (harness/tools/breaks.py, the suite's part 0, each on a copy of the code
+  with a server of its own), each red by the row's name with its own numbers: no limit at all ("the first 429 at
+  None", 601 inside a minute 40 times); seven hundred a minute (the same); a refusal that empties the room ("taken
+  after the first refusal 45 (the room earlier counts could leave: 6)"); a count that writes a row ("rate rows 14
+  -> 24"); the control 15/15.
+- RUN: verify_socialsafety whole, alone, 57/57 (3.2 minutes); verify_docs and the merge gate's list on the branch
+  as pushed. NOT RUN: anything else: one row of one suite changed, and nothing of Blooby.
+
+LEARNED: A ROW ABOUT "SO MANY A MINUTE" HOLDS THE MINUTE. What the suite itself did in the minute before is in
+the same room, and leaves it while the row is still looking. A row that says "the Nth is the last" is a fact about
+one moment; the rule is "never more than N inside the time", and each try's own time is what shows it.
