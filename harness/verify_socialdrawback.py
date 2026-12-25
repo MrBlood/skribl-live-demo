@@ -6886,7 +6886,8 @@ with app.test_request_context("/"):
                               "line": none27.get("peek"), "wide": none27.get("docW"), "the stylesheet alone": bare27}))
 
             # A FRIEND HAS DRAWN BACK: Home's own line on the foot, the drawing fitted above it.
-            INKS27 = ("() => { const w = document.querySelector('.pp-peek .db-words'), n = w.querySelector('b'), t = document.querySelector('.pp-peek .db-tiles').getBoundingClientRect(), p = document.querySelector('.pp-peek').getBoundingClientRect();"
+            INKS27 = ("() => { const w = document.querySelector('.pp-peek .db-words'); if (!w) return null;"
+                      " const n = w.querySelector('b'), t = document.querySelector('.pp-peek .db-tiles').getBoundingClientRect(), p = document.querySelector('.pp-peek').getBoundingClientRect();"
                       " return { words: getComputedStyle(w).color, name: getComputedStyle(n).color, size: getComputedStyle(w).fontSize, weight: getComputedStyle(n).fontWeight, at: [t.right + 5, p.top + p.height / 2] }; }")
             ctx, pg = page27(kai27, "one")
             one27 = pg.evaluate(READ27)
@@ -6894,7 +6895,7 @@ with app.test_request_context("/"):
             inks27 = {"light": pg.evaluate(INKS27)}
             # What a keyboard reaches clears the line as it clears the bars: the speed's button, under the fold.
             keys27 = pg.evaluate("""() => { const b = document.querySelector('.post-page > .post-art .rl-speed'), p = document.querySelector('.pp-peek');
-              if (!b) return null; b.focus(); const r = b.getBoundingClientRect();
+              if (!b || !p) return null; b.focus(); const r = b.getBoundingClientRect();
               const out = { button: [Math.round(r.top), Math.round(r.bottom)], line: Math.round(p.getBoundingClientRect().top), on: p.classList.contains('is-on'), focus: document.activeElement === b };
               window.scrollTo(0, 0); return out; }""")
             pg.wait_for_timeout(350)
@@ -6970,6 +6971,8 @@ with app.test_request_context("/"):
             import io as _io27
             from PIL import Image as _Im27
             for scheme in ("light", "dark"):
+                if not inks27.get(scheme):       # no line to read: the row below says so
+                    continue
                 im = _Im27.open(_io27.BytesIO(shot27[scheme])).convert("RGB")
                 at_ = inks27[scheme]["at"]
                 ground = im.getpixel((int(at_[0]), int(at_[1])))   # the foot's own paint, between the tiles and the words
@@ -6978,10 +6981,10 @@ with app.test_request_context("/"):
             soft27 = [x for x in (opk.get("shadow") or "").replace(", ", ",").split(" ") if x.endswith("px")]
             check("AS PAINTED: its words are Home's own (15px, the names at 600), 4.5:1 or more on the foot's own paint and"
                   " the names 7:1 or more, light and dark; its one edge a line, no soft shadow",
-                  all(v["words"] >= 4.5 and v["names"] >= 7 for v in read27.values())
-                  and all(i_["size"] == "15px" and i_["weight"] == "600" for i_ in inks27.values())
+                  len(read27) == 2 and all(v["words"] >= 4.5 and v["names"] >= 7 for v in read27.values())
+                  and all(i_ and i_["size"] == "15px" and i_["weight"] == "600" for i_ in inks27.values())
                   and len(soft27) == 4 and soft27[2] == "0px" and (dark27.get("peek") or {}).get("on") is True,
-                  json.dumps({"read": read27, "size": inks27["light"]["size"], "names' weight": inks27["light"]["weight"], "edge": opk.get("shadow")}))
+                  json.dumps({"read": read27, "inks": inks27, "edge": opk.get("shadow")}))
 
             # ONLY WHILE THE DRAW-BACKS ARE OUT OF SIGHT.
             ctx, pg = page27(kai27, "one")
@@ -7209,8 +7212,11 @@ with app.test_request_context("/"):
                               "wider": [round((turned27.get("box") or {}).get("h", 0), 1), round((turned27.get("box") or {}).get("b", 0), 1), (turned27.get("bar") or {}).get("y")]}))
 
             # HER SAY: an eye on this page changes what the line would say, so it stays away until the page is fresh.
-            ctx, pg = page27(ana27, "one")
-            pg.evaluate("() => window.scrollTo(0, document.documentElement.scrollHeight)")
+            # On the drawing three answered: Theo's hidden (the newest: the first of the row), two are left, their
+            # label still there, and the line would still name Theo.
+            ctx, pg = page27(ana27, "three")
+            said_before27 = (pg.evaluate(READ27).get("peek") or {}).get("says")
+            pg.evaluate("() => document.querySelector('[data-db-strip] [data-eye]').scrollIntoView({ block: 'center' })")
             pg.wait_for_timeout(350)
             pg.click("[data-db-strip] [data-eye]")
             pg.wait_for_timeout(500)
@@ -7219,18 +7225,105 @@ with app.test_request_context("/"):
             eye27 = pg.evaluate(READ27)
             pg.reload()
             ready(pg)
-            pg.wait_for_timeout(500)
+            pg.wait_for_timeout(600)
             eye_after27 = pg.evaluate(READ27)
             close_ctx(ctx, pg)
-            check("HER SAY: once she has hidden the draw-back with its eye, the line stays away, back at the page's top"
-                  " too (it would name what nobody else is shown now); opened again, the page has no line, and the"
-                  " drawing the room the answer bar leaves",
-                  (eye27.get("peek") or {}).get("on") is False and not (eye27.get("peek") or {}).get("hit") and not eye27.get("tile")
-                  and eye_after27.get("peek") is None
-                  and near27((eye_after27.get("box") or {}).get("b"), ((eye_after27.get("bar") or {}).get("y") or 0) - 8),
-                  json.dumps({"after the eye, at the top": {x: (eye27.get("peek") or {}).get(x) for x in ("on", "hit")},
-                              "opened again": {"line": eye_after27.get("peek"), "drawing's foot": round((eye_after27.get("box") or {}).get("b", 0), 1),
-                                               "the bar": (eye_after27.get("bar") or {}).get("y")}}))
+            ea27 = eye_after27.get("peek") or {}
+            check("HER SAY: once she has hidden one of the three with its eye, the line stays away, back at the page's top"
+                  " too, where it would still name him; opened again, it names the two everybody is shown, with their"
+                  " two tiles",
+                  said_before27 == "Theo, Mira and Juno drew back"
+                  and (eye27.get("peek") or {}).get("on") is False and not (eye27.get("peek") or {}).get("hit") and not eye27.get("label")
+                  and ea27.get("on") is True and ea27.get("says") == "Mira and Juno drew back"
+                  and ea27.get("tiles") == [tsrc27("three", mira27), tsrc27("three", juno27)],
+                  json.dumps({"before": said_before27, "after the eye, at the top": {x: (eye27.get("peek") or {}).get(x) for x in ("on", "hit", "says")},
+                              "the label in sight there": eye27.get("label"),
+                              "opened again": {x: ea27.get(x) for x in ("on", "says", "tiles")}}))
+
+            # IN THE HOME SCREEN APP, AS A PHONE LAYS IT OUT THERE: the page never scrolls, its frame does (social.js
+            # SocialScroll), the screen is the iPhone 17's less its status bar (402 by 812), and the home bar keeps its
+            # 34px (Chromium's own emulation of env(safe-area-inset-bottom)).
+            APP27 = dict(viewport={"width": 402, "height": 812}, device_scale_factor=1, is_mobile=True, has_touch=True)
+            ctx = b.new_context(color_scheme="light", extra_http_headers={"X-Forwarded-For": kai27.xff}, **APP27)
+            for init_ in (WATCH, "Object.defineProperty(navigator, 'standalone', { value: true, configurable: true });",
+                          "try { sessionStorage.setItem('blooby.splash.launch', '1'); } catch (e) {}"):
+                ctx.add_init_script(init_)
+            ctx.add_cookies([{k: v for k, v in c.items() if k in ("name", "value", "domain", "path", "httpOnly", "sameSite", "secure", "expires")}
+                             for c in kai27.ctx.cookies(BASE)])
+            pg = ctx.new_page()
+            pg.on("pageerror", lambda e: ERRS.append(f"the app as kai27 pageerror: {e} @ {pg.url}"))
+            ctx.new_cdp_session(pg).send("Emulation.setSafeAreaInsetsOverride", {"insets": {"top": 0, "bottom": 34, "left": 0, "right": 0}})
+            pg.goto(BASE + f"/p/{posts27['three']}")
+            ready(pg)
+            try:
+                pg.wait_for_function("() => !!document.querySelector('.post-page > .post-art .db-end.is-up')", timeout=20000)
+            except Exception:  # noqa: BLE001 -- the row says what was there
+                pass
+            pg.wait_for_timeout(400)
+            APPREAD27 = ("() => { const b = document.body, n = document.querySelector('nav.nav').getBoundingClientRect(); return { app: document.documentElement.classList.contains('is-app'),"
+                         " frame: Math.round(b.scrollTop), page: Math.round(scrollY), nav: [n.top, n.height] }; }")
+            app_top27 = dict(pg.evaluate(READ27), **pg.evaluate(APPREAD27))
+            pg.evaluate("() => document.body.scrollTo(0, document.body.scrollHeight)")
+            pg.wait_for_timeout(400)
+            app_end27 = dict(pg.evaluate(READ27), **pg.evaluate(APPREAD27))
+            pg.evaluate("() => document.body.scrollTo(0, 0)")
+            pg.wait_for_timeout(400)
+            app_back27 = pg.evaluate(READ27)
+            # ...what a keyboard reaches there clears the line too (the frame's own scroller keeps the room): the
+            # full screen's button, which stands under the line and over the answer bar with the frame at its top.
+            app_keys27 = pg.evaluate("""() => { const b = document.querySelector('.post-page > .post-art .skribl-inline-full'), p = document.querySelector('.pp-peek');
+              if (!b || !p) return null; const was = b.getBoundingClientRect(), line = p.getBoundingClientRect(), bar = document.querySelector('.ans-bar').getBoundingClientRect();
+              b.focus(); const r = b.getBoundingClientRect();
+              const out = { 'at rest': [Math.round(was.top), Math.round(was.bottom)], button: [Math.round(r.top), Math.round(r.bottom)], line: Math.round(line.top), bar: Math.round(bar.top),
+                            frame: Math.round(document.body.scrollTop) };
+              b.blur(); return out; }""")
+            # ...a tap, with the frame a little way down (60px: the line is still there): the frame glides, read on
+            # every frame, from where it is.
+            pg.evaluate("() => document.body.scrollTo(0, 60)")
+            pg.wait_for_timeout(400)
+            app_ys27 = pg.evaluate(GLIDE27.replace("Math.round(scrollY)", "Math.round(document.body.scrollTop)"))
+            pg.wait_for_timeout(350)
+            app_tap27 = dict(pg.evaluate(READ27), **pg.evaluate(APPREAD27))
+            # ...and fitted again from down the frame (the screen made wider and back): the same room as from its top.
+            pg.evaluate("() => document.body.scrollTo(0, 150)")
+            pg.set_viewport_size({"width": 430, "height": 812})
+            pg.wait_for_function("() => innerWidth === 430", timeout=10000)
+            pg.wait_for_timeout(250)
+            pg.set_viewport_size({"width": 402, "height": 812})
+            pg.wait_for_function("() => innerWidth === 402", timeout=10000)
+            pg.wait_for_timeout(250)
+            pg.evaluate("() => document.body.scrollTo(0, 0)")
+            pg.wait_for_timeout(300)
+            app_again27 = pg.evaluate(READ27)
+            close_ctx(ctx, pg)
+            atb, atp = app_top27.get("box") or {}, (app_top27.get("peek") or {}).get("box") or {}
+            ag27 = glide27(app_ys27)
+            check("IN THE HOME SCREEN APP, on a screen the iPhone 17's less its status bar, the home bar keeping its 34px:"
+                  " the bar stands 99px tall, the line on the answer bar over it, and the drawing is fitted above the"
+                  " line, 8px clear, Watch again whole on it",
+                  app_top27.get("app") is True and near27(app_top27["nav"][1], 99, 0.6)
+                  and (app_top27.get("peek") or {}).get("on") is True and (app_top27.get("peek") or {}).get("hit") is True
+                  and near27(atp.get("b"), (app_top27.get("bar") or {}).get("y"), 0.6) and near27(atb.get("b"), atp.get("y", 0) - 8)
+                  and bool(app_top27.get("again")) and app_top27["again"]["whole"],
+                  json.dumps({"app": app_top27.get("app"), "bar": app_top27.get("nav"), "line": atp, "drawing": [round(atb.get("w", 0), 1), round(atb.get("h", 0), 1)],
+                              "its foot": round(atb.get("b", 0), 1), "watch again": app_top27.get("again")}))
+            check("...there the page's frame scrolls, never the page: with the frame at its end the line has stepped away"
+                  " (the page itself never moved), back at its top it is there again; what a keyboard reaches is"
+                  " brought to stand over the line; a tap, from 60px down the frame, glides it to the draw-backs'"
+                  " label, 96px under the top, over frames, the label taking the focus",
+                  app_end27.get("frame", 0) > 300 and app_end27.get("page") == 0 and (app_end27.get("peek") or {}).get("on") is False
+                  and (app_back27.get("peek") or {}).get("on") is True
+                  and bool(app_keys27) and app_keys27["line"] <= app_keys27["at rest"][0] and app_keys27["at rest"][1] <= app_keys27["bar"]
+                  and app_keys27["button"][1] <= app_keys27["line"]
+                  and ag27["to"] > 100 and ag27["frames moving"] >= 8 and ag27["back"] == 0 and ag27["largest"] <= ag27["to"] * 0.34
+                  and there27(app_tap27) and app_tap27.get("page") == 0 and app_tap27.get("focus") == "dbTitle"
+                  and (app_tap27.get("peek") or {}).get("on") is False,
+                  json.dumps({"at the frame's end": {"frame": app_end27.get("frame"), "page": app_end27.get("page"), "line": (app_end27.get("peek") or {}).get("on")},
+                              "back": (app_back27.get("peek") or {}).get("on"), "a keyboard": app_keys27, "the tap": ag27,
+                              "label at": (app_tap27.get("title") or {}).get("y"), "focus": app_tap27.get("focus")}))
+            check("...and fitted again from down the frame, it takes the room it has from the frame's top: the same size",
+                  near27((app_again27.get("box") or {}).get("h"), atb.get("h"), 0.3),
+                  json.dumps({"at first": round(atb.get("h", 0), 1), "fitted again, 150px down": round((app_again27.get("box") or {}).get("h", 0), 1)}))
 
             # A DESK IS AS IT WAS: the draw-backs beside the drawing from the first screen, no line, the desk's own size.
             ctx, pg = page27(kai27, "three", screen="desk")

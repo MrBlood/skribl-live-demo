@@ -1342,7 +1342,10 @@
      when a thing comes into the screen or leaves it: a page sent straight
      from its top to its end, by the End key or a link to a comment, never
      had the label on the screen, so nothing was said, and the line stood on
-     among the comments. Its own row found it before it shipped.)
+     among the comments. Its own row found it before it shipped.) THE PAGE'S
+     OWN SCROLLER IS ASKED (social.js SocialScroll): in the Home Screen app
+     the page never scrolls, its frame does, and a listener on the window
+     hears nothing there.
      A TAP GLIDES DOWN TO THEM: the draw-backs' own label 96px under the
      screen's top, the page's own scroll (put there under Reduce Motion), and
      a keyboard's place goes with it (the label takes the focus, unseen).
@@ -1367,7 +1370,7 @@
       peek.classList.toggle('is-on', !peekStale && there);
     };
     var peekAsk = function () { if (!peekAsked) { peekAsked = true; window.requestAnimationFrame(peekLook); } };
-    window.addEventListener('scroll', peekAsk, { passive: true });
+    window.SocialScroll.on(peekAsk);
     window.addEventListener('resize', peekAsk);
     window.addEventListener('pageshow', peekAsk);
     peekLook();
@@ -1375,10 +1378,9 @@
       var to = doc.getElementById('dbTitle') || peekHead;
       if (!to) return;
       e.preventDefault();
-      var y = to.getBoundingClientRect().top + (window.pageYOffset || 0) - 96;
+      var y = to.getBoundingClientRect().top + window.SocialScroll.y() - 96;
       var still = !!(reduced && reduced.matches);
-      try { window.scrollTo({ top: Math.max(0, y), behavior: still ? 'auto' : 'smooth' }); }
-      catch (err) { window.scrollTo(0, Math.max(0, y)); }
+      window.SocialScroll.to(Math.max(0, y), still ? 'auto' : 'smooth');
       if (!to.hasAttribute('tabindex')) to.setAttribute('tabindex', '-1');
       try { to.focus({ preventScroll: true }); } catch (err2) { /* an old browser scrolls to it: the same place */ }
     });

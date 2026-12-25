@@ -75,7 +75,10 @@
     if (!window.matchMedia || !window.matchMedia(PHONE).matches) return;
     var r = box.getBoundingClientRect();
     var tall = r.height;
-    var room = footTop() - CLEAR - (r.top + (window.pageYOffset || 0));
+    // Where it stands with the page at its top: the page's own scroller says how far it is from there
+    // (social.js SocialScroll: in the Home Screen app the page's frame scrolls, never the window).
+    var gone = window.SocialScroll ? window.SocialScroll.y() : (window.pageYOffset || 0);
+    var room = footTop() - CLEAR - (r.top + gone);
     if (!(tall > 0) || tall <= room + 0.5 || room < tall * LEAST) return;
     page.style.setProperty('--page-tall', (Math.floor(room * 10) / 10) + 'px');
   }

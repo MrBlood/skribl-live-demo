@@ -3071,6 +3071,9 @@ a.post-face { text-decoration: none; }
   /* ...the scroller's, said in whole numbers: it cannot read the body's --ans-room (the bars' own rule, above). */
   html:has(.pp-peek.is-on) { scroll-padding-bottom: calc(109px + env(safe-area-inset-bottom)); }
   html:has(.ans-bar):has(.pp-peek.is-on) { scroll-padding-bottom: calc(169px + env(safe-area-inset-bottom)); }
+  /* ...and the Home Screen app's, whose page scrolls in a frame of its own (THE APP'S FRAME, above). */
+  html.is-app body:has(.pp-peek.is-on) { scroll-padding-bottom: calc(109px + env(safe-area-inset-bottom)); }
+  html.is-app body:has(.ans-bar):has(.pp-peek.is-on) { scroll-padding-bottom: calc(169px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .db-peek.pp-peek, .db-peek.pp-peek.is-on, body:has(.pp-peek) .ans-bar { transition: none; }
