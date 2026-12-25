@@ -175,7 +175,8 @@ def main():
                         got = pg.evaluate(CHECK)
                         got["status"] = resp.status if resp else None
                         got["at"] = pg.url.replace(BASE, "")
-                        pg.screenshot(path=str(folder / f"{name}.png"), full_page=True)
+                        # The app's page scrolls in its own frame: its picture is the first screen, where the foot is judged.
+                        pg.screenshot(path=str(folder / f"{name}.png"), full_page=size != "app")
                     except Exception as exc:  # noqa: BLE001
                         got = {"stopped": str(exc).splitlines()[0][:200]}
                     got["errors"], got["bad"], got["s"] = list(errs), list(bad), round(time.time() - t0, 1)
