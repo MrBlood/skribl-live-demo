@@ -116,6 +116,8 @@ SPY = """(() => { window.__puts = []; let s;
     set(v) { if (v && v.put && !v.__spied) { const put = v.put; v.put = function (key) { window.__puts.push(String(key)); return put.apply(this, arguments); }; v.__spied = true; }
              s = v; } }); })()"""
 BAR = "() => { const b = document.querySelector('.othertab'); return !!b && !b.hidden; }"
+# The photo's bin, pressed as a person presses it: once to ask, once more to take the photo away.
+BIN = "() => { const bin = document.getElementById('photoRemove'); bin.click(); bin.click(); }"
 near = lambda got, want: bool(got) and all(abs(a - b) <= 12 for a, b in zip(got, want))  # noqa: E731
 
 
@@ -249,7 +251,8 @@ with sync_playwright() as p:
         MINE = "() => { const k = SkriblWrapPaper.keep(); return k && k.fresh && k.fresh.picture ? k.fresh.picture.length : null; }"
         made = {}
         def paper(pg, who, rgb):
-            made[who] = pg.evaluate(PAPER, list(rgb))
+            pg.evaluate(PAPER, list(rgb))
+            made[who] = pg.evaluate(MINE)       # the paper as the Pad keeps it: its picture's own length says which it is
             pg.wait_for_function("() => { const t = localStorage.getItem('skribl_autosave_v1'); try { const d = JSON.parse(t); return !!(d && d.wrap && d.wrap.id); } catch (e) { return false; } }",
                                  timeout=15000)
         ctx, st, errs = two_tabs(b, lambda pg: paper(pg, "a", RED), lambda pg: paper(pg, "b", BLUE))
@@ -291,6 +294,10 @@ with sync_playwright() as p:
         said = t.evaluate("() => window.__said")
         drafts = [d for d in (t.evaluate("() => window.SkriblSavedDrafts.list()") or []) if (d.get("title") or "").startswith("From another tab")]
         still = t.evaluate(STATE, KEY)["waiting"]
+        # The draft is opened on a Pad with no drawing of its own, so nothing is asked first: the newest drawing (its
+        # photo blue) is taken out of the slot from a page with no editor.
+        t.goto(BASE + "/api/skribls")
+        t.evaluate("(k) => { localStorage.removeItem(k); localStorage.removeItem(k + ':owner'); }", KEY)
         t.close()
         opened = None
         if drafts:
@@ -532,7 +539,7 @@ with sync_playwright() as p:
         pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
         ink(pg); add_photo(pg, "image.png", RED); kept(pg)
         had = pg.evaluate(STATE, KEY)
-        pg.evaluate("() => document.getElementById('photoRemove').click()")
+        pg.evaluate(BIN)
         pg.wait_for_function("() => !photoAttached()", timeout=8000)
         now = pg.evaluate(STATE, KEY)
         taken = pg.evaluate("() => padBytes.sweep(false)")
@@ -577,7 +584,7 @@ with sync_playwright() as p:
         bb.wait_for_function(PHOTO_ON, timeout=10000)
         kept(bb)
         key = bb.evaluate("() => 'pad:photo:' + _mediaId.photo")
-        a.evaluate("() => document.getElementById('photoRemove').click()")
+        a.evaluate(BIN)
         a.wait_for_function("() => !photoAttached()", timeout=8000)
         swept = a.evaluate("() => padSlot.alone().then((alone) => padBytes.sweep(false).then((taken) => ({ alone, taken })))")
         there = bb.evaluate("(k) => SkriblDraftStore.get(k).then(r => !!(r && r.blob), () => false)", key)
