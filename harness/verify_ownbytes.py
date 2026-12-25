@@ -1741,6 +1741,10 @@ with sync_playwright() as p:
           await S.put('pad:photo:' + id, rec); localStorage.setItem(k + ':old', JSON.stringify({ 'pad:photo': { id: id, name: rec.name, at: Date.now() } }));
           await S.del('pad:photo'); return id; }""", KEY)
         o.close()
+        # (The editor takes two seconds to open the file: every pick asks for a save of its own, 1.2 s on, and with a
+        # photo that opens at once that save names the key in passing. A big photo does not open at once.)
+        ctx.add_init_script(DECODES)
+        ctx.add_init_script("try { sessionStorage.setItem('__slowDecode', '2000'); } catch (e) {}")
         pg = open_pad(ctx)
         pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
         until(pg, PHOTO_ON, timeout=10000)
@@ -1752,8 +1756,8 @@ with sync_playwright() as p:
             pg.wait_for_timeout(250)
         got = {"photo": pg.evaluate(PHOTO_ON), "rgb": pg.evaluate(PHOTO_RGB), "asked for again": pg.evaluate("() => !!pendingPhotoMeta")}
         check("...a copy that names its photo by name alone, the photo's bytes moved from the old one key since (their place"
-              " written down): the photo is found where it went (red, nothing asked for again), and the copy names that key by"
-              " itself, with nothing drawn",
+              " written down), and a photo that takes the editor two seconds to open: it is found where it went (red, nothing"
+              " asked for again), and the copy names that key by itself once the editor has taken it, with nothing drawn",
               got["photo"] is True and near(got["rgb"], RED) and got["asked for again"] is False and named == went,
               json.dumps({"moved to": went, "the page": got, "the copy names": named}))
         # ...AND A PAPER ALONE (no photo, whose own key landing asks for a save, and the save sends the paper's on its way).
