@@ -21,8 +21,9 @@ the real Pad, two tabs of one browser, real files on the real inputs:
      opened from there has it.
   5. A COPY FROM BEFORE THIS (a file named and no key) still comes back, from
      the old one key; it is given a key of its own behind everything, with one
-     write, and named from the next save. A copy that names its key comes back
-     with no write at all (v294: a restore never writes a photo again).
+     write, and named from the next save; then the old one key goes. A copy
+     that names its key comes back with no write at all (v294: a restore
+     never writes a photo again).
   6. THE SWEEP'S RULE, asked of the module itself with a store made for it:
      what a copy names and what the page holds stay, always. What nothing
      names goes at once when no other tab is open; with one open, only what
@@ -361,25 +362,28 @@ with sync_playwright() as p:
             pass
         own = pg.evaluate("() => _mediaId.photo")
         puts = [k for k in pg.evaluate("() => window.__puts") if k.startswith("pad:")]
+        mid = pg.evaluate(STATE, KEY)       # the copy still names no key: the old one key is still this drawing's
         ink(pg, 60); kept(pg)
         after = pg.evaluate(STATE, KEY)
         named = ((after["slot"] or {}).get("photo") or [None, None])[1]
         check("a copy from before this (a file named, no key; its bytes under the old one key): the photo comes back (red), nothing"
-              " asked for again; it is given a key of its own with ONE write, behind everything; the next save names that key;"
-              " and the old one key is still there (it goes when it is a day old and no copy needs it)",
+              " asked for again; it is given a key of its own with ONE write, behind everything, the old one key kept beside it"
+              " while the copy still names none; and the next save names the key of its own",
               near(back["rgb"], RED) and back["asked for again"] is False and bool(own) and puts == ["pad:photo:" + str(own)]
-              and named == own and sorted(after["keys"]) == sorted(["pad:photo", "pad:photo:" + str(own)]),
-              json.dumps({"back": back, "its own key": own, "puts": puts, "the next save names": named, "keys": after["keys"]}))
-        gone = pg.evaluate("""async () => { const rec = await SkriblDraftStore.get('pad:photo');
-          await SkriblDraftStore.put('pad:photo', { blob: rec.blob, name: rec.name, type: rec.type, savedAt: Date.now() - 2 * 864e5 });
-          const taken = await padBytes.sweep(true); return { taken, keys: (await SkriblDraftStore.keys()).filter(k => String(k).indexOf('pad:') === 0).sort() }; }""")
+              and "pad:photo" in mid["keys"] and "pad:photo:" + str(own) in mid["keys"] and named == own,
+              json.dumps({"back": back, "its own key": own, "puts": puts, "before the next save": mid, "the next save names": named}))
+        pg.evaluate("() => padBytes.sweep(true)")   # (the page's own comes five seconds after it opened: asked for here, so the row waits for nothing)
+        gone = pg.evaluate("() => SkriblDraftStore.keys().then(ks => ks.filter(k => String(k).indexOf('pad:') === 0).sort())")
         pg.reload(wait_until="load")
         pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
-        pg.wait_for_function(PHOTO_ON, timeout=10000)
-        check("...and once it is two days old, with every copy naming a key of its own, the sweep takes the old one key and nothing"
-              " else; a reload still has the photo",
-              gone["taken"] == ["pad:photo"] and gone["keys"] == ["pad:photo:" + str(own)] and near(pg.evaluate(PHOTO_RGB), RED),
-              json.dumps(gone))
+        try:
+            pg.wait_for_function(PHOTO_ON, timeout=10000)
+        except Exception:  # noqa: BLE001
+            pass
+        check("...and once every copy names a key of its own, the sweep takes the old one key and nothing else; a reload still has"
+              " the photo",
+              gone == ["pad:photo:" + str(own)] and pg.evaluate(PHOTO_ON) is True and near(pg.evaluate(PHOTO_RGB), RED),
+              json.dumps({"left in the store": gone}))
         check("a copy from before this: no page errors", not errs, "; ".join(errs[:2]))
         ctx.close()
 

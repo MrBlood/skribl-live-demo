@@ -25,11 +25,17 @@ both migration chains as Render runs them, in a real browser:
      pages too, through the no-signal worker this tree left on the device.
   4. THIS TREE again, and nothing wrong in its log.
 
+AND WHAT THE PAD KEEPS IN THE BROWSER (Dec 24, for the developer audit's fifth,
+each drawing's own bytes): on the version before, a drawing begun on the Pad's
+own page over a photo, with a song, its page left open. Under this tree it
+comes back whole; put back, the drawing is whole and nothing of it is dropped
+without a word; and under this tree again the photo and the song are there.
+
     python3 harness/tools/rehearse.py [locked] [--before origin/main]
 
 About three minutes. Not a suite: run it for a change to where things live, or
 to what a browser keeps (an address, a cookie's path, a service worker, the
-manifest), and before a deploy worth being careful about. The addresses it asks
+manifest, a draft's keys in its store), and before a deploy worth being careful about. The addresses it asks
 the version before for are the ones from before Dec 21 (/social/...), which this
 one still answers. Not here: a real phone, a real push service, PostgreSQL.
 """
@@ -180,6 +186,48 @@ BIG = """async (id) => { const tok = document.querySelector('meta[name="social-c
   return [r.status, body.length]; }"""
 WORKERS = """async () => (await navigator.serviceWorker.getRegistrations()).map(r => new URL(r.scope).pathname).sort()"""
 
+# The Pad's own draft, a drawing over a photo with a song: what the page shows of it, read off the page, in words both
+# versions have (the photo's own colour, the song's own length).
+PAD_HAS = """() => new Promise((done) => {
+  const out = { lines: typeof strokes !== 'undefined' ? strokes.length : null,
+                photo: !!(typeof photoBgImg !== 'undefined' && photoBgImg && photoBgImg._fileName && photoBgImg.getAttribute('src')),
+                song: (typeof audioEl !== 'undefined' && audioEl && audioEl._fileName && Number.isFinite(audioDuration)) ? Math.round(audioDuration * 10) / 10 : null,
+                asked: [typeof pendingPhotoMeta !== 'undefined' && !!pendingPhotoMeta, typeof pendingMusicMeta !== 'undefined' && !!pendingMusicMeta], rgb: null };
+  if (!out.photo) return done(out);
+  const im = new Image(); im.onerror = () => done(out);
+  im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 2; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 2, 2);
+    out.rgb = [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); done(out); };
+  im.src = photoBgImg.getAttribute('src'); })"""
+
+
+def red_png(w=48, h=36):
+    import struct, zlib
+    raw = b"".join(b"\x00" + bytes((220, 40, 40)) * w for _ in range(h))
+    chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)  # noqa: E731
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+
+
+def short_wav(seconds=0.6, rate=8000):
+    import math, struct
+    body = b"".join(struct.pack("<h", int(9000 * math.sin(2 * math.pi * 440 * i / rate))) for i in range(int(seconds * rate)))
+    return (b"RIFF" + struct.pack("<I", 36 + len(body)) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 1, rate, rate * 2, 2, 16)
+            + b"data" + struct.pack("<I", len(body)) + body)
+
+
+def pad_again(pg):
+    """The Pad's page loaded again, and what it shows once what it keeps has come back (or been asked for)."""
+    pg.goto(BASE + "/skribl-pad")
+    pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad", timeout=30000)
+    try:
+        pg.wait_for_function("() => (typeof photoBgImg !== 'undefined' && photoBgImg && photoBgImg._fileName && photoBgImg.getAttribute('src')) || (typeof pendingPhotoMeta !== 'undefined' && !!pendingPhotoMeta && !_restoring.photo)",
+                             timeout=15000)
+        pg.wait_for_function("() => (typeof audioEl !== 'undefined' && audioEl && audioEl._fileName && Number.isFinite(audioDuration) && audioDuration > 0) || (typeof pendingMusicMeta !== 'undefined' && !!pendingMusicMeta && !_restoring.music)",
+                             timeout=15000)
+    except Exception:        # noqa: BLE001 -- the row says what is there
+        pass
+    pg.wait_for_timeout(600)
+    return pg.evaluate(PAD_HAS)
+
 
 def join(pg):
     """The first person, with a passkey, on the version before."""
@@ -268,7 +316,24 @@ def rehearse(p):
     home.goto(BASE + "/social/?show=everyone")
     settings.goto(BASE + "/social/you")
     settings.wait_for_timeout(700)
-    for q in (making, post, home, settings):
+    # ...and a drawing begun on the Pad's own page, over a photo, with a song: kept in this browser alone.
+    drawn = ctx.new_page()
+    drawn.goto(BASE + "/skribl-pad")
+    drawn.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad", timeout=30000)
+    drawn.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+    box = drawn.locator("#canvas").bounding_box()
+    drawn.mouse.move(box["x"] + 120, box["y"] + 140)
+    drawn.mouse.down()
+    for k in range(14):
+        drawn.mouse.move(box["x"] + 120 + k * 7, box["y"] + 140 + (k % 5) * 6)
+    drawn.mouse.up()
+    drawn.set_input_files("#photoInput", {"name": "image.png", "mimeType": "image/png", "buffer": red_png()})
+    drawn.set_input_files("#musicInput", {"name": "song.wav", "mimeType": "audio/wav", "buffer": short_wav()})
+    drawn.wait_for_function("() => photoBgImg && photoBgImg._fileName && audioEl && audioEl._fileName && Number.isFinite(audioDuration) && audioDuration > 0", timeout=20000)
+    drawn.wait_for_function("() => draftIsDurable() && mediaDraft.photo === 'durable' && mediaDraft.music === 'durable'", timeout=30000)
+    pad_before = drawn.evaluate(PAD_HAS)
+    print("  the Pad's own draft:", pad_before)
+    for q in (making, post, home, settings, drawn):
         q.on("pageerror", lambda e: page_errors.append(str(e)))
 
     print("\nTHIS TREE, in its place")
@@ -374,9 +439,33 @@ def rehearse(p):
     else:
         check("the Render address's top and Pad go to the site's", all(ask(RENDER + u)[:2] == (302, BASE + u) for u in ("/", "/skribl-pad")))
 
+    # THE PAD'S OWN DRAFT, begun before: its line, its photo and its song come back under this tree, and a line more
+    # is kept with them.
+    pad_this = pad_again(drawn)
+    check("the Pad's own draft, begun before on a photo with a song: under this tree its line, its photo (its own colour) and"
+          " its song (its own length) are back, nothing asked for again",
+          pad_before["lines"] and pad_this["lines"] == pad_before["lines"] and pad_this["photo"] and pad_this["rgb"] == pad_before["rgb"]
+          and pad_this["song"] == pad_before["song"] and pad_this["asked"] == [False, False], f"before {pad_before}; now {pad_this}")
+    drawn.wait_for_timeout(3600)      # this tree gives a file kept by the version before a key of its own, a little after
+    drawn.evaluate("() => { const k = document.getElementById('addTakePill'); if (k && !k.hidden && k.getClientRects().length) k.click(); }")
+    box = drawn.locator("#canvas").bounding_box()
+    drawn.mouse.move(box["x"] + 160, box["y"] + 260)
+    drawn.mouse.down()
+    for k in range(10):
+        drawn.mouse.move(box["x"] + 160 + k * 7, box["y"] + 260 + (k % 4) * 5)
+    drawn.mouse.up()
+    drawn.wait_for_function("() => draftIsDurable() && mediaDraft.photo === 'durable' && mediaDraft.music === 'durable'", timeout=30000)
+    pad_drawn_on = drawn.evaluate(PAD_HAS)
+
     print(f"\nPUT BACK — {ARGS.before} again")
     pg.goto(BASE + "/studio")
     serve(BEFORE)
+    pad_back = pad_again(drawn)
+    check("put back, the Pad's draft opens with every line (the one drawn under this tree too), and its photo and its song are"
+          " each there or asked for again by name, never dropped without a word",
+          pad_back["lines"] == pad_drawn_on["lines"] and pad_drawn_on["lines"] > pad_before["lines"]
+          and (pad_back["photo"] or pad_back["asked"][0]) and (pad_back["song"] is not None or pad_back["asked"][1]),
+          f"under this tree {pad_drawn_on}; put back {pad_back}")
     for u in ("/", "/social/", "/social/studio", "/social/explore"):
         status, way, _ = follow(BASE + u, cookies(ctx))
         check(f"put back, {u} opens, never round and round", status == 200 and len(way) <= 2, f"{status} {way[1:]}")
@@ -401,6 +490,10 @@ def rehearse(p):
 
     print("\nTHIS TREE again")
     serve(ROOT)
+    pad_again_ = pad_again(drawn)
+    check("...and under this tree again the Pad's draft has its lines, its photo and its song, nothing asked for again",
+          pad_again_["lines"] == pad_drawn_on["lines"] and pad_again_["photo"] and pad_again_["rgb"] == pad_before["rgb"]
+          and pad_again_["song"] == pad_before["song"] and pad_again_["asked"] == [False, False], f"{pad_again_}")
     back.goto(BASE + "/social/@owner")
     check("an old address lands", back.url == BASE + "/@owner", back.url)
     app.goto(BASE + "/")
