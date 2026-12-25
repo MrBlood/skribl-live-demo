@@ -483,10 +483,13 @@ def rehearse(p):
             app.evaluate("() => navigator.serviceWorker.controller ? new URL(navigator.serviceWorker.controller.scriptURL).pathname : null")]
     app.goto(BASE + "/explore")
     app.wait_for_timeout(600)
-    check("put back, the app's pages open through the no-signal worker left on the device (its script is nobody's on the"
-          " version before, so it stays as it is)",
-          script != 200 and left[0] and "/" in left[1] and left[2] == "/no-signal.js" and app.url == BASE + "/explore",
-          f"script {script}; {left}; {app.url}")
+    # (Written when the no-signal worker was new, this row asked that the version before NOT know its script, and
+    # went red by itself once that worker had merged: the version before is main, which has it. What it is for is
+    # the same either way: the app's pages open, the worker this tree left still behind them.)
+    check("put back, the app's pages open through the no-signal worker left on the device (the version before's own too, since"
+          " Dec 24; on one from before that its script is nobody's, and it stays as it is)",
+          left[0] and "/" in left[1] and left[2] == "/no-signal.js" and app.url == BASE + "/explore",
+          f"its script on the version before: {script}; {left}; {app.url}")
 
     print("\nTHIS TREE again")
     serve(ROOT)
