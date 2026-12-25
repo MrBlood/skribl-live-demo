@@ -618,7 +618,13 @@ that local run is what justifies CI's PR-side trim.
   runs the version before it with somebody signed in and pages open, starts
   this tree in its place, and puts the old one back; and a reader is given the
   code and what it is for, never the reasoning. (Dec 21, the move to the top:
-  the suites were green and the cold read still found three faults.)
+  the suites were green and the cold read still found three faults.) AND IT
+  IS NOT CALLED FIXED, TO THE OWNER OR IN A PULL REQUEST, UNTIL BOTH ARE DONE,
+  where what lives is what a person made as much as an address: where a
+  drawing's photo is kept is such a change. (Dec 25: the two-tabs fix,
+  thirty-six rows, forty-two breaks and eighty suites green, and rehearsed,
+  was told to the owner as "Fixed for the Pad"; its cold read found seven
+  faults, two of them ways to lose a wrapping paper.)
 - **A CHECK ASKS FOR A PAGE AT THE ADDRESS PEOPLE USE.** Ninety suites had asked
   "/" for the Pad six weeks after it stopped being the Pad's at blooby.app.
 - All work goes on the branch the session names; it is reused across PRs.
