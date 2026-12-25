@@ -78153,3 +78153,52 @@ were both lanes' draw-back suites. Main's watch opened issue #1538 at 7:01 AM.
 LEARNED: A ROW ABOUT "SO MANY A MINUTE" HOLDS THE MINUTE. What the suite itself did in the minute before is in
 the same room, and leaves it while the row is still looking. A row that says "the Nth is the last" is a fact about
 one moment; the rule is "never more than N inside the time", and each try's own time is what shows it.
+
+## After v331 -- Main red after the morning's handoff, and not of it: a first open was counted before its last files had come (Dec 25, about 7:40 to 8:30 AM)
+
+MAIN'S RUN AFTER #1537 (51792859770, the handoff: documents), every job read at 7:41 AM: 29 green and ONE RED,
+sqlite 2/16, verify_firstopen 16/17: "the measure sees a heavier first open: one more script is one more file and
+its bytes", with "130 -> 132 files; the files after the page +52,633 B, the script 40,007 B". Its own Pad row, the
+same run: "130 files, 499,441 B". Main's watch opened issue #1540 at 7:39 AM.
+- READ BY ITS OWN NUMBERS. 52,633 less the script's 40,007 is 12,626 B, and one file. On this box main's Pad
+  reads 131 files and 512,059 B, every run: 12,618 B and one file more than CI's 130. editor_draft.js, the last
+  script in the Pad's page, is 12,626 B as it comes over the wire in Blooby's dress. So CI's plain open had not
+  counted editor_draft.js, and its heavier open had.
+- THE FIRST GUESS WAS WRONG, AND TRYING TO MAKE IT HAPPEN SAID SO. Cal's first reading: the page had arrived in
+  pieces and its last tag was read after the mark. Made to happen (the page handed over in two pieces, the last
+  tag 1.5 s late): the count did not move, 131. The Pad's scripts are `defer`: none runs until the whole page has
+  been read, so no tag is ever seen after the mark. Nothing was mended on that guess.
+- WHAT IT WAS. The browser writes a file into its list of what the page asked for AS THE FILE FINISHES COMING,
+  not as it is asked for. The Pad's mark is set as app.js ends; the scripts after app.js in the page were asked for
+  with all the others and may still be on their way then (a line can be drawn while they come: verify_padopen).
+  The suite counted as soon as it saw the mark. On a quiet box editor_draft.js lands 17 ms after the mark and the
+  count, 50 ms on, has it; on a slow runner it had not landed.
+- MADE TO HAPPEN BEFORE THE MEND (the suite as it was, behind a proxy that holds editor_draft.js back 1.5 s for the
+  plain Pad's open): the Pad "130 files, 499,437 B", and the row RED, "130 -> 132 files; the files after the page
+  +52,633 B, the script 40,007 B": main's words to the byte.
+- AND THE POST BOX'S COUNT HAD BEEN LOW FROM ITS FIRST DAY. The same proxy, which slows every file a little: the
+  Pad in a post box read 129 files as the mark was seen and 133 once every file had come. Its last three
+  (drawback.js, editor_compose.js, handover.js) had never landed by the count, here or on CI: every run has
+  said "130 files, 509,517 B", and its first open is 133 files and 520,933 B. NO LINE IS MOVED: 141 files and
+  530,000 B stand, and it is inside them, with 9,067 B of room where the run had been saying 20,482. The Pad
+  (131 files, 512,062 B, 7,938 B of room) and Flip (126, 537,238 B) read as they did.
+- THE MEND (the check; nothing of Blooby changes): the count waits until the page has been read to its end and
+  every script of its own has run (DOMContentLoaded), waited for by name. Every file asked for before the mark is
+  in the list by then. The cut is still the mark: what the page asks for by itself afterwards (the ears, How it
+  works) is asked after it, and stays out.
+- THE SAME LATE FILE, AFTER: 17/17, the Pad 131 files and 512,067 B, the row green ("131 -> 132 files; +40,007 B").
+- RUN: verify_firstopen whole, alone, 17/17; verify_docs and the merge gate's list on the branch as pushed.
+
+FOR THE SPEED WORK, WHICH USES THIS MEASURE NEXT (FUTURE.md 6ay 18b): the post box has 9 KB of room, not 20; and
+the two-tabs fix as it stands on its branch adds about 5 KB to every first open (its five scripts, comments
+stripped, as they come over the wire), which would leave the Pad under 3 KB. Said in that pull request.
+
+LEARNED:
+- A GUESS AT A RED IS MADE TO HAPPEN BEFORE ITS MEND, AND THIS ONE DID NOT HAPPEN. The agreements say it; the
+  first mend was written, with its reasons, in the suite's own comment, before the two-piece page had been tried.
+  It read well and was wrong, and it would have merged green: the wait it added was the right wait for another
+  reason.
+- A LIST THE BROWSER FILLS AS THINGS FINISH IS NOT A LIST OF WHAT WAS ASKED. Asked of it early, it is short, and
+  short reads as good: a budget's count that can only err low gives false greens for as long as nobody adds
+  them up. The post box's had for five days.
+- THE NUMBER THAT DOES NOT MATCH IS THE WAY IN: 12,626 B was one file's own size.
