@@ -77577,6 +77577,9 @@ verify_contrastdark 368/368, verify_seam 628/628, verify_inline 235/235, verify_
 62/62, verify_studio 120/120, verify_keepdrawing 41/41, verify_editpost 45/45, verify_icons 89/89,
 verify_surfaces 16/16, verify_docs 170/170, and the walk 35/35 with its new row. On GitHub the pull request's own
 check (boot and the source suites) is green.
+- WITH MAIN IN (#1535, Dec 25; the drawing engine's, nothing of the site's): on a clean copy of the joined branch,
+  verify_socialdrawback 247/247, verify_socialdrawback2 26/26, verify_socialposts 86/86, verify_socialposts2
+  153/153, four of four in 10.4 minutes; the gate's list 25/25.
 - NOT RUN: the full battery, which main runs after the merge; and WebKit itself, whose first run of the walk's new
   row is main's.
 
