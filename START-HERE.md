@@ -1030,7 +1030,7 @@ rather than a shared rule.
 | `nib.js` | Pad+Flip | The glowing dot that rides the tip of a line while it draws itself: its colour, and its picture in a file. |
 | `offline.js` | Pad+Flip+library | The Home Screen app: opening with no signal, and staying current. |
 | `opensurfaces.js` | Pad+Flip+library+gallery | What is open, said once on <html>, so no style rule has to search the page. |
-| `othertab.js` | Pad+Flip | TWO TABS, TWO DRAWINGS, NOTHING LOST (SK-AUD-006; the owner's pick T1). And each drawing's own bytes: the keys a photo, a song and a wrap's paper are kept under, and the sweep that takes what no drawing names (`bytes()`; the Pad uses it, Flip next). |
+| `othertab.js` | Pad+Flip | TWO TABS, TWO DRAWINGS, NOTHING LOST (SK-AUD-006; the owner's pick T1). |
 | `pagemenu.js` | library+gallery | The page menu: the ••• on the gallery and the library, and what it opens. |
 | `pagespan.js` | Flip | Page spans — a contiguous run of Flip pages, and the operations on it. |
 | `paintrow.js` | Pad+Flip | Watercolor's paints, where the colours are while it is the brush (the owner's "All yes", Dec 16, to the watercolor mock's A: "the colour row becomes the paints"). |
