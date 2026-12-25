@@ -25,9 +25,10 @@
  * the packed form of a long drawing (lib/pointpack.js) keeps exactly what
  * this writes, so it had no way to say it: ONE such point left a whole long
  * drawing unpacked, its copy sixteen times the size, which is how the storage
- * came to refuse it. Every point of a word written in your own hand was
- * marked so (editor_letters.js, which no longer does), and a file from
- * elsewhere may be. Every reader tests it for truth, in the scripts and on
+ * came to refuse it. A drawing's file from elsewhere, or from a page that
+ * wrote every point's `start` out, carries them; and the letter sheet's own
+ * eraser marked the points of a letter it cut so (editor_letters.js, which
+ * no longer does). Every reader tests it for truth, in the scripts and on
  * the server (`p.start ||`, `!p.start`, `p.get("start")`), as they do
  * `erase`; verify_sharedrules holds that too.
  *

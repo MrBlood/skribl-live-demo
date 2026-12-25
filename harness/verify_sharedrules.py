@@ -552,8 +552,8 @@ with sync_playwright() as p:
     check("...written only in characters JSON leaves alone and storage keeps: U+0100 to below the surrogates",
           pk["lo"] >= 0x0100 and pk["hi"] < 0xD800, f'U+{pk["lo"]:04X}..U+{pk["hi"]:04X}')
     # THE DEVELOPER AUDIT'S FOURTEENTH, ITS OTHER HALF (Dec 24): the Pad's own copy of a long drawing whose points
-    # are marked "not a start" outright, as every point of a word in your own hand was and a file from elsewhere may
-    # be. Read off the real serializer, on a drawing laid in as a restore lays one.
+    # are marked "not a start" outright, as a file from elsewhere may be (this suite's own older drawings are
+    # written so). Read off the real serializer, on a drawing laid in as a restore lays one.
     long_ = _kp.evaluate("""() => { const pts = [], groups = [];
       for (let g = 0; g < 500; g++) { groups.push(50);
         for (let j = 0; j < 50; j++) pts.push({ x: (g * 7 + j * 3) % 900, y: (g * 11 + j * 5) % 600, color: '#111111', size: 4, t: (g * 50 + j) * 6, erase: false, start: j === 0 }); }
