@@ -554,6 +554,26 @@ with sync_playwright() as p:
         mira = member("mira")
         pg = opened(mira, "/p/" + site["hill"])
         tiles = pg.evaluate("() => [...document.querySelectorAll('a.db-tile .db-by')].map(e => e.textContent.trim())")
+        # THE LINE ON THE FOOT (Dec 24; verify_socialdrawback 27 holds it in Chromium): where the draw-backs' own
+        # label is under the foot of the first screen, the answers line rests on the foot and the drawing ends over
+        # it; where the label is in sight there is no line. Waited for by name: the line is put on by an observer
+        # of the page's own, a frame or two after the page is laid out.
+        try:
+            pg.wait_for_function("() => { const p = document.querySelector('.pp-peek'), l = document.querySelector('#dbTitle'); if (!p || !l) return false;"
+                                 " return p.classList.contains('is-on') || l.getBoundingClientRect().top < p.getBoundingClientRect().top; }", timeout=8000)
+        except Exception:  # noqa: BLE001 -- the row below says what was there
+            pass
+        foot = pg.evaluate("""() => { const p = document.querySelector('.pp-peek'), b = document.querySelector('.post-page > .post-art .skribl-inline'), l = document.querySelector('#dbTitle');
+            if (!p || !b || !l) return { line: !!p, drawing: !!b, label: !!l };
+            const pr = p.getBoundingClientRect(), br = b.getBoundingClientRect(), at = document.elementFromPoint(pr.left + pr.width * 0.75, pr.top + pr.height / 2);
+            return { on: p.classList.contains('is-on'), painted: !!at && p.contains(at), says: p.textContent.replace(/\\s+/g, ' ').trim(), top: Math.round(pr.top),
+                     drawing: Math.round(br.bottom), label: Math.round(l.getBoundingClientRect().top), said: document.querySelector('.post-page').style.getPropertyValue('--page-tall'),
+                     screen: [innerWidth, innerHeight] }; }""")
+        under = isinstance(foot.get("label"), int) and isinstance(foot.get("top"), int) and foot["label"] >= foot["top"]
+        check("...and on that post's own page, where the draw-backs are under the foot of the first screen, the answers line rests"
+              " on the foot, painted, saying who, and the drawing ends over it (where they are in sight from the start, no line)",
+              (foot.get("on") is True and foot.get("painted") is True and "Juno" in (foot.get("says") or "") and foot["drawing"] <= foot["top"])
+              if under else foot.get("on") is False, str(foot))
         pg.goto(site["base"] + "/", wait_until="load")
         pg.wait_for_timeout(900)
         peek = pg.evaluate("() => { const a = document.querySelector('a.db-peek'); return a ? (a.getAttribute('aria-label') || a.textContent).trim() : null; }")
