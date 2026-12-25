@@ -795,6 +795,33 @@ with sync_playwright() as p:
           s.hold([]); out.nothingHeld = localStorage.getItem(k + ':holds:' + s.id);
           s.hold(['A']); s.unhold(); out.unheld = localStorage.getItem(k + ':holds:' + s.id);
           clear(); return out; }""")
+        verbs = pg.evaluate("""async () => { const S = SkriblDraftStore, k = 'ownbytes:probe', out = {};
+          await S.put(k, { n: 1, savedAt: 5 });
+          out.has = [await S.has(k), await S.has('ownbytes:never')];
+          out.notSame = [await S.delIf(k, (r) => r.n === 2), await S.has(k)];
+          out.asked = null; await S.delIf(k, (r) => { out.asked = { n: r.n, savedAt: r.savedAt }; return false; });
+          out.same = [await S.delIf(k, (r) => r.n === 1), await S.has(k)];
+          out.gone = await S.delIf(k, () => true);
+          out.throws = [await S.put(k, { n: 3 }), await S.delIf(k, () => { throw new Error('no'); }), await S.has(k)];
+          await S.del(k);
+          return out; }""")
+        dead = old_page(ctx)     # the store's own module again, in a page whose IndexedDB will not open
+        silent = dead.evaluate("""async (src) => { indexedDB.open = function () { throw new DOMException('the connection is gone', 'InvalidStateError'); };
+          delete window.SkriblDraftStore; (0, eval)(src);
+          const S = window.SkriblDraftStore;
+          return { keys: await S.keys().then((ks) => ks.length, () => 'rejected'), has: await S.has('pad:photo:x').then((v) => 'answered ' + v, () => 'rejected'),
+                   delIf: await S.delIf('pad:photo', () => true).then((v) => 'answered ' + v, () => 'rejected') }; }""",
+                               open(os.path.join(LIBS, "draftstore.js"), encoding="utf-8").read())
+        dead.close()
+        check("the store's own two new verbs, asked of the store itself: has() says there and not there without reading a record;"
+              " delIf() hands its question the record as stored, deletes only on a yes (a no, a question that throws, a key that is"
+              " not there: nothing goes), in one transaction",
+              verbs == {"has": [True, False], "notSame": [False, True], "asked": {"n": 1, "savedAt": 5}, "same": [True, False], "gone": False,
+                        "throws": [True, False, True]},
+              json.dumps(verbs))
+        check("...and a store that does not answer: its list of keys comes back empty, as it always has, but has() and delIf() are"
+              " REFUSED, so that \"could not ask\" is never read as \"not there\"",
+              silent == {"keys": 0, "has": "rejected", "delIf": "rejected"}, json.dumps(silent))
         check("...the slot's own list is every copy it keeps (the newest, each waiting one, this tab's own too), or NOTHING: one"
               " copy that will not read, or has no drawing in it, and the list is not given at all",
               {x: lists[x] for x in ("empty", "all", "unreadable", "hollow")} == {"empty": [], "all": ["MINE", "NEWEST", "ONE"], "unreadable": None, "hollow": None},
@@ -1087,11 +1114,23 @@ with sync_playwright() as p:
         pg = open_pad(ctx)
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
-        ink(pg); new_paper(pg, RED)
+        ink(pg); kept(pg)
+        # A NEW PAPER, AND NOTHING WRONG: its bytes set out as it is chosen, so the save that follows finds them landed.
+        # The pill never says "Saved without media" on the way (a warning on every healthy change is one nobody reads).
+        pg.evaluate("""() => { window.__amber = []; const el = document.getElementById('autosaveStatus');
+          new MutationObserver(() => { if (el.classList.contains('partial') && !el.hidden) window.__amber.push(document.getElementById('autosaveStatusText').textContent); })
+            .observe(el, { attributes: true, childList: true, subtree: true, characterData: true }); }""")
+        new_paper(pg, RED)
         until(pg, WRAP_NAMED, arg=KEY, timeout=15000)
         kept(pg); quiet(pg)
         made = pg.evaluate(PAPER_IS)
         k1 = pg.evaluate(WRAP_NAMED, KEY)
+        healthy = {"amber on the way": pg.evaluate("() => window.__amber"), "named": k1, "in the store": [k for k in pg.evaluate(PAD_KEYS) if k.startswith("pad:wrap")],
+                   "pill": pg.evaluate(PILL)}
+        check("a new paper chosen, the store well: its bytes are in the store under a key of their own, the drawing's copy names"
+              " that key by itself, and the pill never said \"Saved without media\" on the way",
+              bool(k1) and healthy["in the store"] == ["pad:wrap:" + str(k1)] and healthy["amber on the way"] == [] and not (healthy["pill"] or {}).get("amber"),
+              json.dumps(healthy))
         # TEN SMALL CHANGES (See-through, as the Post sheet's slider makes them), a save after each.
         for i in range(1, 11):
             pg.evaluate("(n) => { SkriblWrapPaper.see(n); scheduleAutosave(); }", i * 5)
@@ -1186,7 +1225,69 @@ with sync_playwright() as p:
               " next drawing's copy names them, and a reload comes back in the paper",
               had and owed is None and pg.evaluate(PAPER_IS) == made2,
               json.dumps({"its bytes were in the store": had, "owed as it opened": owed, "after the next drawing and a reload": pg.evaluate(PAPER_IS)}))
+        # A FILE OPENED OVER A WRAPPED DRAWING brings a paper of its own. While that paper's bytes are on their way
+        # (held back here) the copy must not name the paper of the drawing that made way: a page that went then would
+        # come back wrapped in the other drawing's paper.
+        quiet(pg)
+        was = pg.evaluate(WRAP_NAMED, KEY)
+        pg.evaluate("() => window.__refuse({ put: ['pad:wrap'] })")
+        opened = pg.evaluate("""() => { const doc = serializeSkribl({ draft: true });
+          const c = document.createElement('canvas'); c.width = 96; c.height = 72; const g = c.getContext('2d'); g.fillStyle = 'rgb(20,160,60)'; g.fillRect(0, 0, 96, 72); g.clearRect(40, 30, 9, 9);
+          doc.wrap = Object.assign({}, doc.wrap, { paper: { see: 0, fresh: { picture: c.toDataURL('image/jpeg', 0.9), drawing: { version: 2, frames: [{ strokes: [] }] } } } });
+          loadSkribl(doc, false); return doc.wrap.paper.fresh.picture.length; }""")
+        until(pg, "(n) => { const k = SkriblWrapPaper.keep(); return !!(k && k.fresh && k.fresh.picture && k.fresh.picture.length === n); }", arg=opened, timeout=8000)
+        pg.evaluate("() => { scheduleAutosave(); }")
+        until(pg, "() => durableRev === draftRev", timeout=8000)
+        pg.wait_for_timeout(500)
+        mid = pg.evaluate("(k) => { const w = (JSON.parse(localStorage.getItem(k)) || {}).wrap || {}; return { id: w.id || null, left: (w.paper || {}).left || null }; }", KEY)
+        now_left = pg.evaluate("() => (SkriblWrapPaper.keep({ media: false }) || {}).left || null")
+        pg.evaluate("() => window.__refuse({})")
+        pg.evaluate("() => { scheduleAutosave(); }")
+        until(pg, "(old) => { try { const d = JSON.parse(localStorage.getItem('skribl_autosave_v1')); return !!(d.wrap && d.wrap.id && d.wrap.id !== old); } catch (e) { return false; } }",
+              arg=was, timeout=15000)
+        quiet(pg)
+        reopen(pg); until(pg, PAPER_IS, timeout=8000)
+        check("a file opened over a wrapped drawing, its own paper's bytes still on their way: the copy says the opened drawing's"
+              " paper and names NO key yet, never the key of the paper that made way (it named that one, and a page that went"
+              " then came back in the other drawing's paper); once they land it names their own, and a reload has the opened"
+              " drawing's paper",
+              bool(was) and mid["id"] is None and mid["left"] == now_left and pg.evaluate(PAPER_IS) == opened and pg.evaluate(WRAP_NAMED, KEY) not in (None, was),
+              json.dumps({"the paper that made way": was, "written while the new one's bytes were held": mid, "the new paper's own": now_left,
+                          "after a reload": pg.evaluate(PAPER_IS), "opened": opened, "named": pg.evaluate(WRAP_NAMED, KEY)}))
         check("a paper's bytes: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
+        # KEEP FOR LATER FILES A WAITING DRAWING IN ITS PAPER AS IT WAS LAST SET. Tab A wraps in a new paper and then
+        # makes it 40% see-through (no bytes are written for that: it rides in the copy); tab B draws; both close.
+        # The next visit keeps A's drawing for later, and the draft, opened, is in A's paper at 40%.
+        def wrapped(pg):
+            new_paper(pg, RED)
+            until(pg, WRAP_NAMED, arg=KEY, timeout=15000)
+            pg.evaluate("() => { SkriblWrapPaper.see(40); scheduleAutosave(); }")
+            until(pg, "() => durableRev === draftRev", timeout=8000)
+            quiet(pg)
+            made_a.append(pg.evaluate(PAPER_IS))
+        made_a = []
+        ctx, st, errs = two_tabs(b, wrapped, lambda pg: None)
+        t, terrs = visit(ctx)
+        t.click(".othertab-later")
+        until(t, "() => !document.querySelector('.othertab:not([hidden])')", timeout=15000)
+        drafts = [d for d in (t.evaluate("() => window.SkriblSavedDrafts.list()") or []) if (d.get("title") or "").startswith("From another tab")]
+        t.goto(BASE + "/api/skribls")
+        t.evaluate("(k) => { localStorage.removeItem(k); localStorage.removeItem(k + ':owner'); }", KEY)
+        t.close()
+        got = None
+        if drafts:
+            d = open_pad(ctx, f"/skribl-pad?draft={drafts[0]['id']}")
+            until(d, PAPER_IS, timeout=10000)
+            got = {"paper": d.evaluate(PAPER_IS), "see": d.evaluate("() => SkriblWrapPaper.state().see"), "points": d.evaluate("() => strokes.length")}
+            d.close()
+        check("Keep for later on a waiting drawing wrapped in a new paper that was made see-through after its bytes were written:"
+              " the draft has the paper AND how it was last set (40%), the quick record's settings on the store's bytes (it was"
+              " filed as the paper stood when its bytes were written)",
+              len(drafts) == 1 and bool(made_a) and got == {"paper": made_a[0], "see": 40, "points": got["points"] if got else 0} and got["points"] > 0,
+              json.dumps({"kept": len(drafts), "made": made_a, "the draft, opened": got}))
+        check("Keep for later, a paper: no page errors", not errs and not terrs, "; ".join((errs + terrs)[:2]))
         ctx.close()
 
     # ---------------------------------------------------------------------------------------------------------
@@ -1310,18 +1411,43 @@ with sync_playwright() as p:
         coming = until(pg, "() => !_restoring.photo && !photoAttached() && (!!_inFlight.photo || !!pendingPhotoMeta)", timeout=8000)
         pg.set_input_files("#photoInput", {"name": "notes.txt", "mimeType": "text/plain", "buffer": b"not a picture"})
         pg.evaluate("() => sessionStorage.removeItem('__slowDecode')")
-        pg.wait_for_timeout(2600)
+        until(pg, PHOTO_ON, timeout=6000)
+        by_itself = {"photo": pg.evaluate(PHOTO_ON), "rgb": pg.evaluate(PHOTO_RGB), "asked for again": pg.evaluate("() => !!pendingPhotoMeta")}
         ink(pg, 30)
         until(pg, "() => durableRev === draftRev", timeout=8000)
         named = pg.evaluate(NAMES, KEY)
         reopen(pg)
         until(pg, PHOTO_ON, timeout=8000)
         back = {"photo": pg.evaluate(PHOTO_ON), "rgb": pg.evaluate(PHOTO_RGB)}
-        check("a file that is no picture, picked while the drawing's own photo is still coming back, and refused: the copy written"
-              " after still names the drawing's photo and its key (it named no photo: the pick had taken the photo's place and"
+        check("a file that is no picture, picked while the drawing's own photo is still coming back, and refused: the drawing's"
+              " photo comes back onto the page by itself (the store is asked for it once more; nothing is asked of the person);"
+              " the copy written after still names it and its key (it named no photo: the pick had taken the photo's place and"
               " the refusal put nothing back), and a reload has it (blue)",
-              coming and bool(y) and named["names"] == ["second.png", y] and back["photo"] is True and near(back["rgb"], BLUE),
-              json.dumps({"it was still coming back": coming, "the copy names": named, "after a reload": back}))
+              coming and bool(y) and by_itself["photo"] is True and near(by_itself["rgb"], BLUE) and by_itself["asked for again"] is False
+              and named["names"] == ["second.png", y] and back["photo"] is True and near(back["rgb"], BLUE),
+              json.dumps({"it was still coming back": coming, "after the refusal, by itself": by_itself, "the copy names": named, "after a reload": back}))
+        ctx.close()
+        # THE SAME, AND THE FILE PICKED IS A PICTURE: while the editor is still looking at it the drawing's own photo is
+        # neither on the page nor yet replaced. A copy written in that moment still names the drawing's own.
+        ctx, pg, y = with_photo()
+        pg.evaluate("() => sessionStorage.setItem('__slowDecode', '1500')")
+        reopen(pg)
+        coming = until(pg, "() => !_restoring.photo && !photoAttached() && (!!_inFlight.photo || !!pendingPhotoMeta)", timeout=8000)
+        pg.set_input_files("#photoInput", {"name": "third.png", "mimeType": "image/png", "buffer": png(RED)})
+        pg.wait_for_timeout(350)
+        pg.evaluate("() => flushPadDraft()")
+        during = pg.evaluate(NAMES, KEY)
+        on_page = pg.evaluate("() => photoAttached()")
+        until(pg, "() => photoBgImg._fileName === 'third.png' && photoAttached()", timeout=8000)
+        pg.evaluate("() => sessionStorage.removeItem('__slowDecode')")
+        kept(pg); quiet(pg)
+        after = pg.evaluate(NAMES, KEY)
+        check("a picture picked while the drawing's own photo is still coming back: a copy written while the editor is still"
+              " looking at the new one names the drawing's own photo and its key (it named no photo at all); once the editor"
+              " has taken the new one, the copy names that",
+              coming and on_page is False and during["names"] == ["second.png", y] and during["bytes"] == "second.png"
+              and bool(after["names"]) and after["names"][0] == "third.png" and after["bytes"] == "third.png",
+              json.dumps({"while it looked": during, "after": after}))
         ctx.close()
         # THE COLD READ'S OWN STEPS. The photo's bytes are in the store; this once the browser cannot open them, and the
         # Pad asks for the photo again. The person picks, by mistake, a file with a picture's name that is no picture.

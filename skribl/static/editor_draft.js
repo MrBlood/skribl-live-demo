@@ -270,6 +270,7 @@ function padPickTaken(kind, file) {
     _refreshMediaPill();
     // ...and a copy that named no key for it (its bytes were found where an old one key's were moved to) names this one.
     if (c.id && !(c.record && c.record.id === c.id)) nameSoon();
+    if (!c.id) setTimeout(() => ownKeyFor(kind), 3000);   // from the old one key: a key of its own, behind everything
     return;
   }
   mediaDraft[kind] = 'none';           // a fresh file is a fresh attempt, never a hung one's shadow
@@ -283,8 +284,9 @@ function padPickTaken(kind, file) {
   storeMediaBytes(kind);
   sweepSoon();                         // the file this one took the place of, once no copy names it
   _refreshMediaPill();
-  // THE COPY NAMES IT FROM HERE. The pick's own save may have gone already, while the editor was still looking.
-  if (!PAD_DRAFT_OFF) scheduleAutosave();
+  // THE COPY NAMES IT FROM HERE. The pick's own save may have gone already, while the editor was still looking
+  // (on every page: a drawing kept over a host's page is saved by the same call).
+  scheduleAutosave();
 }
 function padPickRefused(kind, file) {
   const c = _picked[kind];
@@ -420,6 +422,31 @@ let _wrapPut = null;       // { id, sig, lite, quiet }: one on its way there
 let _wrapState = 'none';   // 'none' | 'saving' | 'durable' | 'failed', as a photo's (mediaDraft)
 let _wrapOwed = null;      // { gen, id }: a paper restored and still waiting for its bytes (the wrap as it stood then)
 let _wrapSeek = null;      // the read that is looking for them: a sweep waits for it
+/* THE QUICK RECORD'S SETTINGS, THE STORE'S BYTES. The record in the store is
+   the paper whole as it stood when its bytes were written; how it is set may
+   have changed since without a new write (above). So a paper laid back, or
+   filed with a drawing kept for later, is the quick record with the store's
+   picture, recording and tune. Null when the stored text will not read. */
+function wrapWhole(lite, json) {
+  let full = null;
+  try { full = json ? JSON.parse(json) : null; } catch (e) { full = null; }
+  if (!full || !lite) return null;
+  const whole = Object.assign({}, lite);
+  delete whole.left;
+  if (full.fresh) whole.fresh = full.fresh;
+  if (full.tune) whole.tune = full.tune;
+  return whole;
+}
+/* A PAPER IS ONE DOCUMENT'S. A draft, a file or Undo's snapshot opened brings
+   its own wrap whole; what was kept for the drawing that made way is not the
+   new one's to name while its own bytes are on their way (it would come back
+   wrapped in the other drawing's paper). Unless it is the very same paper. */
+function wrapForget() {
+  if (_wrapKept && sameSig(_wrapKept.sig, wrapSig())) return;
+  _wrapKept = null; _wrapPut = null; _wrapOwed = null; _wrapState = 'none';
+  noteBytes();
+  sweepSoon();
+}
 // What the paper weighs, as it stands: the same while its bytes are the same.
 function wrapSig() {
   const W = window.SkriblWrapPaper, p = W ? W.keep() : null, f = p && p.fresh;
@@ -493,21 +520,12 @@ function bringWrapBack(w) {
   if (!lite || !lite.left || !S || !padBytes) return;
   const gen = W.gen(), id = w.id || null;
   _wrapOwed = { gen: gen, id: id };
-  /* THE QUICK RECORD'S SETTINGS, THE STORE'S BYTES. The record in the store
-     is the paper whole as it stood when its bytes were written; how it is set
-     may have changed since without a new write (above). So what is laid back
-     is the quick record with the store's picture, recording and tune. merge()
-     takes it only if those are the bytes the quick record left out (their
-     lengths), and only if the wrap has not been changed since it was read. */
+  /* Laid back as wrapWhole makes it. merge() takes it only if those are the
+     bytes the quick record left out (their lengths), and only if the wrap
+     has not been changed since it was read. */
   const lay = (rec) => {
-    let full = null;
-    try { full = (rec && rec.json) ? JSON.parse(rec.json) : null; } catch (e) { full = null; }
-    if (!full) return false;
-    const whole = Object.assign({}, lite);
-    delete whole.left;
-    if (full.fresh) whole.fresh = full.fresh;
-    if (full.tune) whole.tune = full.tune;
-    return W.merge(lite, whole, gen);
+    const whole = wrapWhole(lite, rec && rec.json);
+    return !!whole && W.merge(lite, whole, gen);
   };
   const laid = (from) => {
     _wrapOwed = null;
@@ -656,6 +674,7 @@ if (typeof loadSkribl === 'function') {
       // ITS WRAPPING PAPER COMES WITH IT (Wrap, step 2): a draft, a backup or
       // Undo's snapshot opens wrapped as it was saved; one with none, unwrapped.
       if (window.SkriblWrapPaper) window.SkriblWrapPaper.restore(data && data.wrap && data.wrap.paper);
+      wrapForget();   // ...and the paper kept for the drawing that made way is not this one's (above)
     }
     return r;
   };
@@ -1681,7 +1700,8 @@ function keptAsSkribl(text, media) {
   return { d, pts, groups, payload: {
     version: 2, schemaVersion: 2, playbackMode: 'replay', fps: null, title: d.title, canvasSize: d.canvasSize,
     pauseMode: d.pauseMode, playSpeed: d.playSpeed || 'auto', playLoop: d.playLoop, takes: d.takes,
-    wrap: media.wrap ? Object.assign({}, d.wrap, { paper: JSON.parse(media.wrap), id: undefined }) : d.wrap,
+    // (The paper as the copy sets it, with the bytes it left out: wrapWhole.)
+    wrap: media.wrap ? Object.assign({}, d.wrap, { paper: wrapWhole(d.wrap && d.wrap.paper, media.wrap) || JSON.parse(media.wrap), id: undefined }) : d.wrap,
     frames: [{ strokes: pts, strokeGroups: groups, baseSnapshot: d.baseSnapshot, background: d.background, recolors: d.recolors,
                photo: media.photo ? Object.assign({}, pm, { data: media.photo, id: undefined }) : null,
                music: media.music ? Object.assign({}, mm, { data: media.music, id: undefined }) : null }]
@@ -2048,7 +2068,6 @@ function reAddMediaFromStore(kind, inputId, meta) {
     _fromStore[kind] = false;   // consumed by the capture listener above; never left armed
     _broughtBack = null;
     _restoring[kind] = false;   // handed to the attach pipeline, which says so itself from here
-    if (!found.id) setTimeout(() => ownKeyFor(kind), 3000);   // from the old one key: a key of its own, behind everything
   }).catch((e) => { if (gen === _mediaSeq[kind]) missed(_errName(e)); else standDown(); });
 }
 

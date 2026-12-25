@@ -517,7 +517,7 @@
           if (!o) throw new Error('the old keys\' places cannot be read');
           o[base] = { id: id, name: rec.name || null, at: Date.now() };
           if (!oldWrite(o)) throw new Error('no room to write its place down');
-          return store.delIf ? store.delIf(base, function (cur) { return sameRecord(cur, rec); }) : false;
+          return store.delIf(base, function (cur) { return sameRecord(cur, rec); });
         }).then(function (went) { done(); return went ? base : null; }, function (e) { done(); throw e; });
       });
     }
@@ -577,7 +577,8 @@
         ks.forEach(function (k) {
           if (typeof k !== 'string') return;
           bases.forEach(function (base) {
-            if (k === base) { if (!wanted(base)) olds.push(base); return; }
+            // (Moved only by a store that can then delete it safely: without that every sweep would copy it again.)
+            if (k === base) { if (store.delIf && !wanted(base)) olds.push(base); return; }
             if (k.indexOf(base + ':') !== 0) return;
             var id = k.slice(base.length + 1);
             if (id && !named(id)) gone.push(k);
@@ -595,7 +596,11 @@
         left = true;
         if (opts.unhold) { try { opts.unhold(); } catch (_) {} }
       });
-      global.addEventListener('pageshow', function (e) { if (e && e.persisted) { left = false; note(); } });
+      // ...and a page that is shown again, or seen again, has not gone after all (kept for Back; or an engine that
+      // says pagehide of a page it only put away): it says what it holds again.
+      var back = function () { if (left) { left = false; note(); } };
+      global.addEventListener('pageshow', back);
+      if (doc && doc.addEventListener) doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'visible') back(); });
     }
     return { mint: mint, key: keyOf, note: note, has: has, find: find, places: places, sweep: sweep };
   }
