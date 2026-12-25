@@ -65,7 +65,7 @@
  * photos alike), and with no photo at all when they had two.
  *
  *   var bytes = SkriblOtherTab.bytes({ name, store, bases, texts, live,
- *                                      legacy, hold, held, unhold, wait })
+ *                                      legacy, loose, hold, held, unhold })
  *   bytes.mint()          a key of its own for a file just attached: an id,
  *                         which the drawing's copy names beside the file's name
  *   bytes.key(base, id)   where those bytes are kept ('pad:photo:<id>'); with
@@ -463,10 +463,7 @@
        loose    the kinds whose bytes a copy with no key is found among by
                 the bytes themselves (a paper has no name): while a copy
                 names one so, none of that kind is taken
-       hold, held, unhold   the slot's own (slot.hold, slot.held, slot.unhold)
-       wait     () -> a promise the sweep waits for first (the page's own
-                drawing coming back: what it is still looking for is not
-                taken from in front of it) */
+       hold, held, unhold   the slot's own (slot.hold, slot.held, slot.unhold) */
   var DAY = 24 * 60 * 60 * 1000, OLD_KEPT = 30 * DAY;
   function bytes(opts) {
     var store = opts.store, bases = opts.bases || [];
@@ -598,7 +595,7 @@
     }
     function sweep() {
       if (!store) return Promise.resolve([]);
-      return Promise.resolve().then(function () { return opts.wait ? opts.wait() : null; }).then(function () { return store.keys(); }).then(function (ks) {
+      return store.keys().then(function (ks) {
         // Read AFTER the keys: a copy or a note written meanwhile is seen.
         var texts = opts.texts(), others = opts.held ? opts.held() : [], old = oldRead();
         if (!texts || !others || !old) return [];

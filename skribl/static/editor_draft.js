@@ -222,9 +222,7 @@ const padBytes = (padSlot && window.SkriblOtherTab.bytes && window.SkriblDraftSt
   loose: ['pad:wrap'],
   hold: (ids) => padSlot.hold(ids),
   held: () => padSlot.held(),
-  unhold: () => padSlot.unhold(),
-  // A paper this page is still looking for is not swept from in front of it (bringWrapBack).
-  wait: () => _wrapSeek
+  unhold: () => padSlot.unhold()
 }) : null;
 /* WHAT THE PAGE HOLDS IS NOT YET THE WHOLE DRAWING while a file is still on
    its way in: one the editor is still looking at, or a paper still owed
@@ -478,7 +476,7 @@ let _wrapKept = null;      // { id, sig, lite }: the paper whose bytes are in th
 let _wrapPut = null;       // { id, sig, lite, quiet }: one on its way there
 let _wrapState = 'none';   // 'none' | 'saving' | 'durable' | 'failed', as a photo's (mediaDraft)
 let _wrapOwed = null;      // { gen, id }: a paper restored and still waiting for its bytes (the wrap as it stood then)
-let _wrapSeek = null;      // the read that is looking for them: a sweep waits for it
+let _wrapSeek = null;      // the read that is looking for them: Save draft waits for it (editor_menu.js busy)
 /* THE QUICK RECORD'S SETTINGS, THE STORE'S BYTES. The record in the store is
    the paper whole as it stood when its bytes were written; how it is set may
    have changed since without a new write (above). So a paper laid back, or
@@ -1852,9 +1850,9 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
   else if (!PAD_DRAFT_OFF && shapeNote) shapeNote.note('pad', null);
   // What no drawing names and nobody holds is taken away a little after the
   // page has opened (lib/othertab.js bytes()). Its own drawing's photo and
-  // song are named by the copy it opened; its paper may be named by none (a
-  // copy with no key), so the sweep waits for the paper's read (`wait`). What
-  // this page holds is said with its first save, a moment on.
+  // song are named by the copy it opened; its paper may be named by no key
+  // at all, and while a copy says a paper so, no paper is taken (`loose`).
+  // What this page holds is said with its first save, a moment on.
   sweepSoon();
   // The canvas shows, laid out early or not (_skribl_fit_boot.html; the early
   // script's own mark comes first): here, with a draft back in its own shape.

@@ -647,7 +647,7 @@ with sync_playwright() as p:
             const noted = [];
             const B = SkriblOtherTab.bytes({ name: NAME, store, bases: ['pad:photo', 'pad:music', 'pad:wrap'], live: () => ['HELD'],
               texts: () => ('texts' in o ? o.texts : [copy('NAMED')]), legacy: (base) => { if (o.legacy === 'throws') throw new Error('a copy will not read'); return (o.legacy || []).indexOf(base) >= 0; },
-              hold: (ids) => { noted.push(ids.slice().sort().join()); return true; }, held: () => ('held' in o ? o.held : ['THEIRS']), wait: o.wait,
+              hold: (ids) => { noted.push(ids.slice().sort().join()); return true; }, held: () => ('held' in o ? o.held : ['THEIRS']),
               loose: ['pad:wrap'] });
             const taken = (await B.sweep()).sort();
             let place = null; try { place = JSON.parse(localStorage.getItem(NAME + ':old')); } catch (e) { place = 'unreadable'; }
@@ -666,8 +666,6 @@ with sync_playwright() as p:
           out.notesUnread = await run({ held: null });
           out.placesUnread = await run({ place: '{"pad:photo":' });
           out.nothing = await run({ texts: [], held: [] });
-          let late = false;
-          out.waits = await run({ wait: () => new Promise((r) => setTimeout(() => { late = true; r(); }, 150)), store: (s) => { const keys = s.keys; s.keys = async () => { s.asked.push('keys ' + (late ? 'after' : 'BEFORE') + ' the wait'); return keys(); }; } });
           // THE OLD ONE KEYS
           out.oldNamed = tidy(await run({ recs: { 'pad:photo': photo, 'pad:wrap': { json: '{"a":1}' }, 'pad:wrap:NOBODYS': { json: '{}' } }, legacy: ['pad:photo', 'pad:wrap'],
             then: async (B, s) => { const f = await B.find('pad:photo', null, 'old.png'); return { found: f ? [f.id ? 'where it went' : 'the old one key', f.rec.name, f.rec.blob] : null }; } }));
@@ -751,8 +749,6 @@ with sync_playwright() as p:
               and "pad:photo:HELD" in rule["nothing"]["left"],
               json.dumps({"copies unread": rule["unread"]["taken"], "notes unread": rule["notesUnread"]["taken"],
                           "places unread": rule["placesUnread"]["taken"], "nobody but this page": rule["nothing"]["taken"]}))
-        check("...and it waits for what the page is still looking for before it reads the store at all",
-              rule["waits"]["asked"][:1] == ["keys after the wait"], json.dumps(rule["waits"]["asked"][:3]))
         om = rule["oldMoved"]
         first = lambda v: (v[0] if isinstance(v, list) and v else v) or {}  # noqa: E731
         om_place = first(((om.get("place") if isinstance(om.get("place"), dict) else None) or {}).get("pad:photo"))
