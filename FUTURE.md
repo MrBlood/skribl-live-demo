@@ -2426,6 +2426,13 @@ app, each its own step: the Gallery's one slider of four and the pen with
 its count by a tile's name; Activity's milestones for the artist; a
 person's page, New | Moving, with its owner's setting and a visitor's
 switch (mocked first). Flows' answers line waits on the owner's word.
+(Built that night: "Flows: the answers line on a slide".)
+
+AND A POST'S OWN PAGE, ON A PHONE (Dec 24; the owner's "All yes" to "Your own
+post, after a friend draws back"; DECISIONS.md, "Your own post says a friend
+drew back"): Home's line on the screen's foot while the page's own draw-backs
+are out of sight, with the drawing fitted whole above it. Still to ask of:
+a profile's tiles, Search, and the Studio's released pieces.
 
 ## 6ap. Compatibility: a profile from your choices, and who you get on with (owner, Nov 29: "Maybe a ranking system that has a compatibility algorithm?")
 

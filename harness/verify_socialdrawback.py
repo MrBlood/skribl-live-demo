@@ -152,14 +152,16 @@ each in a browser with a virtual passkey.
      TWO FILES, below). A drawing made on a phone stands whole above the
      answer bar, as tall as the room there is (postfit.js), measured before
      the page is first shown, never at two sizes; again when the screen's
-     width changes and never for its height alone; left as it was where it
-     would give up more than three tenths. Where friends have drawn back,
+     width changes and never for its height alone; never by more than three
+     tenths of its height, where it stands with its foot under the line; a
+     phone on its side left as it was. Where friends have drawn back,
      Home's own line (its tiles, its words, its label) rests on the foot,
      standing on the answer bar, the drawing fitted above it, as painted,
      light and dark; only while the draw-backs are out of sight, a fade
      either way and never there with them; a tap glides down to them; for
      everybody; never where they are in sight from the first screen; away
-     once an eye has changed what it would say; and a desk as it was.
+     once an eye has changed what it would say; in the Home Screen app,
+     whose page scrolls in a frame; and a desk as it was.
 
 SOCIALDRAWBACK_PART=<n>[,<m>] runs those sections only (calibration). Every
 row was shown red by breaking one part and green as built: DECISIONS.md,
@@ -7145,7 +7147,8 @@ with app.test_request_context("/"):
                   json.dumps({"a draw-back painted": wide27.get("tile"), "line": {x: (wide27.get("peek") or {}).get(x) for x in ("on", "hit", "opacity")},
                               "ever on": wide_on27, "said": wide27.get("tall"), "drawing": [round(wb27.get("w", 0), 1), round(wb27.get("h", 0), 1)]}))
 
-            # ONLY WHERE IT CAN BE DONE KINDLY: two lines of words, fitted to their own room; many lines, left as it was.
+            # NEVER BY MORE THAN THREE TENTHS: two lines of words, fitted to their own room; many lines, held at seven
+            # tenths of the height the stylesheet gave it (611.8px on this screen), its foot under the line.
             kind27 = {}
             for k in ("two lines", "long"):
                 ctx, pg = page27(kai27, k)
@@ -7153,17 +7156,20 @@ with app.test_request_context("/"):
                 close_ctx(ctx, pg)
             tw27, lg27 = kind27["two lines"], kind27["long"]
             twb, lgb = tw27.get("box") or {}, lg27.get("box") or {}
-            check("ONLY WHERE IT CAN BE DONE KINDLY: under words of two lines the drawing is fitted to the room they leave"
-                  " (a line's 28px less than under one); under words many lines long, where it would have to give up"
-                  " more than three tenths, it is left as it was, 70% of the screen, and the line still says so",
+            lg_line27 = ((lg27.get("peek") or {}).get("box") or {}).get("y") or 0
+            check("NEVER BY MORE THAN THREE TENTHS: under words of two lines the drawing is fitted to the room they leave"
+                  " (a line's 28px less than under one); under words many lines long, with less room than seven tenths"
+                  " of its height, it stands at seven tenths (428.2 of 611.8px) and no smaller, its foot under the"
+                  " line, which still says so; so its size goes one way as the words grow, never back up",
                   near27((tw27.get("words") or {}).get("h"), 56, 1) and near27(twb.get("b"), (((tw27.get("peek") or {}).get("box") or {}).get("y") or 0) - 8)
                   and near27(ob.get("h", 0) - twb.get("h", 0), 28, 1.5)
-                  and (lg27.get("words") or {}).get("h", 0) > 200 and lg27.get("tall") == "" and near27(lgb.get("h"), 611.8, 0.6)
-                  and (lg27.get("peek") or {}).get("on") is True,
+                  and (lg27.get("words") or {}).get("h", 0) > 200 and lg27.get("tall") == "428.2px" and near27(lgb.get("h"), 428.2, 0.6)
+                  and lgb.get("b", 0) > lg_line27 > 0 and (lg27.get("peek") or {}).get("on") is True
+                  and ob.get("h", 0) > twb.get("h", 0) > lgb.get("h", 0) > 0,
                   json.dumps({"two lines": {"words": (tw27.get("words") or {}).get("h"), "drawing": round(twb.get("h", 0), 1), "said": tw27.get("tall")},
                               "one line": round(ob.get("h", 0), 1),
                               "many": {"words": (lg27.get("words") or {}).get("h"), "drawing": round(lgb.get("h", 0), 1), "said": lg27.get("tall"),
-                                       "line": (lg27.get("peek") or {}).get("on")}}))
+                                       "its foot": round(lgb.get("b", 0), 1), "line's top": lg_line27, "line": (lg27.get("peek") or {}).get("on")}}))
 
             # BEFORE THE PAGE IS FIRST SHOWN: the fit's script held back, the page waits for it, and the drawing is
             # never at two sizes. Every frame's reading is taken from the first frame there is.
@@ -7191,15 +7197,18 @@ with app.test_request_context("/"):
             # AGAIN WHEN THE SCREEN'S WIDTH CHANGES, NEVER FOR ITS HEIGHT ALONE.
             ctx, pg = page27(kai27, "none")
             was27 = pg.evaluate(READ27)
+            AFTER_SIZE27 = "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(1))))"
             pg.set_viewport_size({"width": 402, "height": 760})
-            pg.wait_for_function("() => innerHeight === 760", timeout=10000)
-            pg.wait_for_timeout(300)
+            pg.wait_for_function("() => innerWidth === 402 && innerHeight === 760", timeout=10000)
+            pg.evaluate(AFTER_SIZE27)
             pg.evaluate("() => window.scrollTo(0, 0)")
+            pg.evaluate(AFTER_SIZE27)
             short27 = pg.evaluate(READ27)
             pg.set_viewport_size({"width": 430, "height": 760})
-            pg.wait_for_function("() => innerWidth === 430", timeout=10000)
-            pg.wait_for_timeout(300)
+            pg.wait_for_function("() => innerWidth === 430 && innerHeight === 760", timeout=10000)
+            pg.evaluate(AFTER_SIZE27)
             pg.evaluate("() => window.scrollTo(0, 0)")
+            pg.evaluate(AFTER_SIZE27)
             turned27 = pg.evaluate(READ27)
             close_ctx(ctx, pg)
             check("AGAIN WHEN THE SCREEN'S WIDTH CHANGES, NEVER FOR ITS HEIGHT ALONE: the screen made 114px shorter (a"
@@ -7210,6 +7219,34 @@ with app.test_request_context("/"):
                   and not near27((turned27.get("box") or {}).get("h"), (was27.get("box") or {}).get("h"), 20),
                   json.dumps({"at first": round((was27.get("box") or {}).get("h", 0), 1), "shorter": round((short27.get("box") or {}).get("h", 0), 1),
                               "wider": [round((turned27.get("box") or {}).get("h", 0), 1), round((turned27.get("box") or {}).get("b", 0), 1), (turned27.get("bar") or {}).get("y")]}))
+
+            # A PHONE ON ITS SIDE IS LEFT AS IT WAS: wider than it is tall, nothing of a drawing fits over the foot and
+            # a phone is turned to see a drawing bigger; upright again, it is fitted as it was. Each size is waited
+            # for by name, and the frame after it, where the page hears of it.
+            AFTER27 = "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(1))))"
+            ctx, pg = page27(kai27, "one")
+            up27 = pg.evaluate(READ27)
+            pg.set_viewport_size({"width": 874, "height": 402})
+            pg.wait_for_function("() => innerWidth === 874 && innerHeight === 402", timeout=10000)
+            pg.evaluate(AFTER27)
+            pg.evaluate("() => window.scrollTo(0, 0)")
+            side27 = pg.evaluate(READ27)
+            pg.set_viewport_size({"width": 402, "height": 874})
+            pg.wait_for_function("() => innerWidth === 402 && innerHeight === 874", timeout=10000)
+            pg.evaluate(AFTER27)
+            pg.evaluate("() => window.scrollTo(0, 0)")
+            pg.evaluate(AFTER27)
+            upright27 = pg.evaluate(READ27)
+            close_ctx(ctx, pg)
+            sb27, ub27, ub2_27 = side27.get("box") or {}, up27.get("box") or {}, upright27.get("box") or {}
+            check("A PHONE ON ITS SIDE IS LEFT AS IT WAS: wider than it is tall, the page says no height for its drawing,"
+                  " which is the stylesheet's own seven tenths of the screen (281.4px), not seven tenths of that; and"
+                  " upright again it is fitted as it was, to 8px over the line",
+                  side27.get("inner") == [874, 402] and side27.get("tall") == "" and near27(sb27.get("h"), 281.4, 0.6)
+                  and up27.get("tall") not in ("", None) and upright27.get("tall") == up27.get("tall") and near27(ub2_27.get("h"), ub27.get("h"), 0.3)
+                  and near27(ub2_27.get("b"), (((upright27.get("peek") or {}).get("box") or {}).get("y") or 0) - 8),
+                  json.dumps({"upright": [up27.get("tall"), round(ub27.get("h", 0), 1)], "on its side": [side27.get("inner"), side27.get("tall"), round(sb27.get("h", 0), 1)],
+                              "upright again": [upright27.get("tall"), round(ub2_27.get("h", 0), 1), round(ub2_27.get("b", 0), 1)]}))
 
             # HER SAY: an eye on this page changes what the line would say, so it stays away until the page is fresh.
             # On the drawing three answered: Theo's hidden (the newest: the first of the row), two are left, their

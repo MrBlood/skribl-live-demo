@@ -5,10 +5,10 @@
  * A post's page gave its drawing seven tenths of the screen's height (the
  * player's own ceiling, inlineplayer.css .is-shaped). On a phone the page's
  * top, its head and its words stand over the drawing, and the answer bar and
- * the bar stand on the screen's foot. At 402 by 874 a drawing made on a
- * phone was 612px tall with room for 589: its last 23px, and the bottom of
- * Watch again, were under the answer bar. At 360 by 740, 63px of it and the
- * whole of Watch again.
+ * the bar stand on the screen's foot. In the Home Screen app on the owner's
+ * phone (a page 402 by 812, the home bar's 34px under the bar) a drawing
+ * made on a phone was 568px tall with room for 493: its last 75px, and the
+ * whole of Watch again, were under the answer bar.
  *
  * So the drawing takes THE ROOM THERE IS, from where it stands to the top of
  * what stands on the screen's foot: the bar, the answer bar, and the answers
@@ -29,10 +29,18 @@
  * script like the page's others, which run before the first paint once the
  * browser has them kept.
  *
- * ONLY WHERE IT CAN BE DONE KINDLY. A drawing that fits is left as it is.
- * One that would have to give up more than three tenths of its height
- * (words many lines long, a phone on its side) is left as it was before,
- * running under the foot. A desk has its own rule, the drawing beside the
+ * NEVER BY MORE THAN THREE TENTHS. A drawing that fits is left as it is.
+ * One with less room than seven tenths of its height (words of three lines
+ * or more, on the owner's phone) stands at seven tenths, its foot under the
+ * foot of the screen by what is left: the drawing is the hero, and a little
+ * of it under a bar is kinder than all of it small. So its size goes one
+ * way as the words grow, and never jumps back. (Left as it was there, a
+ * caption one line longer made the drawing bigger, and cut: seen in the
+ * app's own frame the night it was built.)
+ *
+ * A SCREEN WIDER THAN IT IS TALL IS LEFT AS IT WAS (a phone on its side):
+ * nothing of a drawing fits over the foot there, and a phone is turned to
+ * see a drawing bigger. A desk has its own rule, the drawing beside the
  * talk, and is not touched.
  *
  * AGAIN WHEN THE SCREEN'S WIDTH CHANGES (a phone turned, a window dragged):
@@ -44,7 +52,7 @@
   'use strict';
   var doc = document;
   var PHONE = '(max-width: 899.98px)';
-  var LEAST = 0.7;   // of the height it had: with less room than that, left as it was
+  var LEAST = 0.7;   // of the height it had: it gives up no more than the rest
   var CLEAR = 8;     // px between the drawing's foot and what stands on the screen's foot
   var FOOT = ['.nav', '.ans-bar', '.pp-peek'];
   var wide = null;
@@ -73,14 +81,15 @@
     // Read as the stylesheet alone lays it: what a turn before this one said is taken off first.
     page.style.removeProperty('--page-tall');
     if (!window.matchMedia || !window.matchMedia(PHONE).matches) return;
+    if (window.innerWidth >= window.innerHeight) return;
     var r = box.getBoundingClientRect();
     var tall = r.height;
     // Where it stands with the page at its top: the page's own scroller says how far it is from there
     // (social.js SocialScroll: in the Home Screen app the page's frame scrolls, never the window).
     var gone = window.SocialScroll ? window.SocialScroll.y() : (window.pageYOffset || 0);
     var room = footTop() - CLEAR - (r.top + gone);
-    if (!(tall > 0) || tall <= room + 0.5 || room < tall * LEAST) return;
-    page.style.setProperty('--page-tall', (Math.floor(room * 10) / 10) + 'px');
+    if (!(tall > 0) || tall <= room + 0.5) return;
+    page.style.setProperty('--page-tall', (Math.floor(Math.max(room, tall * LEAST) * 10) / 10) + 'px');
   }
 
   function again() {
