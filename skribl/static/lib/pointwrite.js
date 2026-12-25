@@ -20,6 +20,17 @@
  * and lib/strokelayers.js reads `!p.erase`. Not one of them distinguishes
  * `false` from absent, and verify_sharedrules fails if that stops being true.
  *
+ * AND `start` THE SAME (Dec 24; the developer audit's fourteenth, its other
+ * half). A point marked `start: false` outright was written as it stood, and
+ * the packed form of a long drawing (lib/pointpack.js) keeps exactly what
+ * this writes, so it had no way to say it: ONE such point left a whole long
+ * drawing unpacked, its copy sixteen times the size, which is how the storage
+ * came to refuse it. Every point of a word written in your own hand was
+ * marked so (editor_letters.js, which no longer does), and a file from
+ * elsewhere may be. Every reader tests it for truth, in the scripts and on
+ * the server (`p.start ||`, `!p.start`, `p.get("start")`), as they do
+ * `erase`; verify_sharedrules holds that too.
+ *
  * WHY 0.01px. The canvas is at most 4096 CSS px on its longest edge and draws
  * at a device pixel ratio of at most 3, so 0.01 CSS px is a thirtieth of the
  * smallest thing a screen can show. Sub-pixel positioning survives; the noise
@@ -49,7 +60,7 @@
     var o = {}, k;
     for (k in p) {
       if (!Object.prototype.hasOwnProperty.call(p, k)) continue;
-      if (k === 'erase' && p[k] === false) continue;   // absent reads as false
+      if ((k === 'erase' || k === 'start') && p[k] === false) continue;   // absent reads as false, of each
       if (k === 'x' || k === 'y') o[k] = round(p[k], XY_DP);
       else if (k === 'size') o[k] = round(p[k], SIZE_DP);
       else if (k === 't') o[k] = round(p[k], 0);

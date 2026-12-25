@@ -801,7 +801,10 @@
       // A crumb: what a cut leaves shorter than the line is wide.
       var crumb = cut && (run.length < 2 || len < (run[0] ? run[0].size : 0) * 0.75);
       if (run.length && !crumb) {
-        run.forEach(function (q, i) { q.start = i === 0; });
+        // (A point that is no start carries no `start` at all, as everywhere
+        // else: marked false, every point of a word in your own hand left a
+        // long drawing unpacked, lib/pointwrite.js.)
+        run.forEach(function (q, i) { if (i === 0) q.start = true; else delete q.start; });
         Array.prototype.push.apply(out, run);
         groups.push(run.length);
       } else if (run.length) went = true;

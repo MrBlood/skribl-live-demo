@@ -373,7 +373,7 @@ with sync_playwright() as p:
                      size: 7.343333333333333, t: 124272.30000001192,
                      erase: false, start: true },
                    { x: 3.14159265358979, y: 2.71828182845904, color: '#ffffff',
-                     size: 2.0000000001, t: 8.999999, erase: true }];
+                     size: 2.0000000001, t: 8.999999, erase: true, start: false }];
       const one = { strokes: src, strokeGroups: [2] };
       const out = W.frames([one])[0];
       const raw = JSON.stringify(one), tidy = JSON.stringify(out);
@@ -389,8 +389,9 @@ with sync_playwright() as p:
     # of a device pixel at the largest canvas and dpr this app allows.
     check("...and no point moves as much as a hundredth of a pixel",
           pw["dx"] <= 0.005 and pw["dy"] <= 0.005, f'dx {pw["dx"]}, dy {pw["dy"]}')
-    check("a false erase is left out, a true one is kept",
-          not ("erase" in pw["kept"]) and pw["eraser"]["erase"] is True,
+    check("a false erase is left out, a true one is kept; and a false start is left out, a true one kept",
+          not ("erase" in pw["kept"]) and pw["eraser"]["erase"] is True
+          and not ("start" in pw["eraser"]) and pw["kept"]["start"] is True,
           f'{pw["kept"]} / {pw["eraser"]}')
     check("every other field survives untouched",
           pw["kept"]["color"] == "#26b0ff" and pw["kept"]["start"] is True,
@@ -418,9 +419,12 @@ with sync_playwright() as p:
             with open(os.path.join(_dir, _f)) as _fh: _src = _fh.read()
             _seen += 1
             for _pat in ("erase === false", "erase !== false", "erase === undefined",
-                         "'erase' in ", '"erase" in '):
+                         "'erase' in ", '"erase" in ',
+                         # ...nor a start (Dec 24: a false one is left out as a false erase is)
+                         "start === false", "start !== false", "start === undefined",
+                         "'start' in ", '"start" in '):
                 if _pat in _src: _bad.append(f"{_n}: {_pat}")
-    check("no reader distinguishes erase:false from erase absent, in any of the scripts",
+    check("no reader distinguishes erase:false from erase absent, nor start:false from start absent, in any of the scripts",
           not _bad and _seen > 20, f"{_seen} scripts; " + "; ".join(_bad[:3]))
 
     # BOTH AUTOSAVES WRITE A POINT BY THE SAME RULE (v322 plan, step 1). Flip's
@@ -432,7 +436,7 @@ with sync_playwright() as p:
     _CONFORM = """(pts) => { const dp = (n) => { const s = String(n), i = s.indexOf('.');
           return i < 0 ? 0 : s.length - i - 1; };
         const bad = pts.filter(p => dp(p.x) > 2 || dp(p.y) > 2 || dp(p.size) > 2
-                                    || !Number.isInteger(p.t) || p.erase === false);
+                                    || !Number.isInteger(p.t) || p.erase === false || p.start === false);
         return { n: pts.length, bad: bad.length, first: bad[0] || null }; }"""
     for _route, _cv, _key, _flush, _live in (
             ("/skribl-pad", "#canvas", "skribl_autosave_v1", "flushPadDraft",
@@ -489,6 +493,7 @@ with sync_playwright() as p:
             const q = { x: (rnd() - 0.2) * 5000 / 3, y: (rnd() - 0.2) * 5000 / 7, color: col, size: rnd() * 40,
                         t: rnd() < 0.5 ? Math.floor(rnd() * 9e6) : rnd() * 9e6, erase: er };
             if (j === 0 && rnd() < 0.9) q.start = true;
+            else if (rnd() < 0.15) q.start = false;   // marked "not a start" outright, a line's first point or a later one
             if (j === 0 && water) { q.pen = 'water'; q.wc = paint(); paints++; }
             pts.push(q);
           }
@@ -507,7 +512,6 @@ with sync_playwright() as p:
       const refuse = { 'a key the rule does not write': [[b0, Object.assign({}, b1, { stamp: 'heart' })], [2]],
         'two colours in one stroke': [[b0, Object.assign({}, b1, { color: '#fff' })], [2]],
         'a start that is not the first point': [[b0, Object.assign({}, b1, { start: true })], [2]],
-        'start: false': [[Object.assign({}, b0, { start: false }), b1], [2]],
         'a NaN': [[b0, Object.assign({}, b1, { x: NaN })], [2]],
         'a number written as a string': [[b0, Object.assign({}, b1, { y: '6' })], [2]],
         'groups that do not add up': [[b0, b1], [3]],
@@ -516,6 +520,10 @@ with sync_playwright() as p:
         'paint past the first point of a line': [[Object.assign({ pen: 'water', wc: { do: 'wet' } }, b0), Object.assign({ wc: { do: 'wet' } }, b1)], [2]],
         'erase on half a stroke': [[Object.assign({}, b0, { erase: true }), b1], [2]] };
       const refused = {}; for (const k in refuse) refused[k] = P.pack(refuse[k][0], refuse[k][1]) === null;
+      // A point marked "not a start" outright packs, as one that says nothing of it does, and comes back saying nothing.
+      const notStart = [[Object.assign({}, b0, { start: false }), Object.assign({}, b1, { start: false })], [2]];
+      const nsPacked = P.pack(notStart[0], notStart[1]), nsBack = nsPacked ? P.unpack(JSON.parse(JSON.stringify(nsPacked))).points : null;
+      const falseStart = { packed: !!nsPacked, back: nsBack && nsBack.map((q) => 'start' in q), same: !!nsBack && JSON.stringify(nsBack) === JSON.stringify(notStart[0].map(W.point)) };
       const good = P.pack([b0, b1], [2]), wetOne = P.pack([Object.assign({ pen: 'water', wc: { do: 'wet' } }, b0), b1], [2]);
       const breaks = { 'cut short': Object.assign({}, good, { s: good.s.slice(0, -1) }),
         'a character from outside the form': Object.assign({}, good, { s: 'A' + good.s }),
@@ -526,7 +534,7 @@ with sync_playwright() as p:
       const threw = {}; for (const k in breaks) { try { P.unpack(breaks[k]); threw[k] = false; } catch (e) { threw[k] = true; } }
       const wide = P.pack([{ x: -99999.99, y: 4096, color: '#000', size: 0, t: 7.2e7, start: true }, b1], [2]).s;
       let lo = 0xFFFF, hi = 0; for (const c of wide + good.s) { lo = Math.min(lo, c.charCodeAt(0)); hi = Math.max(hi, c.charCodeAt(0)); }
-      return { trips, off, first, refused, threw, lo, hi, painted, versions: Object.keys(versions).sort(),
+      return { trips, off, first, refused, threw, lo, hi, painted, falseStart, versions: Object.keys(versions).sort(),
                plain: [good.v, 'w' in good, [...good.s].map(c => c.charCodeAt(0) - 256).join(' ')] }; }""")
     check("a packed drawing comes back exactly as the rule writes it (300 random drawings, through JSON)",
           pk["trips"] == 300 and pk["off"] == 0, f'{pk["trips"]} exact, {pk["off"]} off: {pk["first"]}')
@@ -534,12 +542,31 @@ with sync_playwright() as p:
           " (it would have read the paint as ink), and one with none unit for unit what it was",
           pk["painted"] >= 80 and pk["versions"] == ["1", "2 paint"] and pk["plain"] == [1, False, "4 0 4 246 1136 600 20 154 64 0 20"],
           f'{pk["painted"]} painted, versions {pk["versions"]}, a plain one {pk["plain"]}')
+    check("...a point marked \"not a start\" outright packs like one that says nothing of it, and comes back saying nothing,"
+          " exactly as the rule writes it (until Dec 24 one such point left a whole long drawing unpacked)",
+          pk["falseStart"] == {"packed": True, "back": [False, False], "same": True}, str(pk["falseStart"]))
     check("...and what the form cannot describe is refused, never approximated",
           all(pk["refused"].values()), str({k: v for k, v in pk["refused"].items() if not v}) or str(pk["refused"]))
     check("...and a damaged packed drawing throws rather than reading as a smaller one",
           all(pk["threw"].values()), str({k: v for k, v in pk["threw"].items() if not v}) or str(pk["threw"]))
     check("...written only in characters JSON leaves alone and storage keeps: U+0100 to below the surrogates",
           pk["lo"] >= 0x0100 and pk["hi"] < 0xD800, f'U+{pk["lo"]:04X}..U+{pk["hi"]:04X}')
+    # THE DEVELOPER AUDIT'S FOURTEENTH, ITS OTHER HALF (Dec 24): the Pad's own copy of a long drawing whose points
+    # are marked "not a start" outright, as every point of a word in your own hand was and a file from elsewhere may
+    # be. Read off the real serializer, on a drawing laid in as a restore lays one.
+    long_ = _kp.evaluate("""() => { const pts = [], groups = [];
+      for (let g = 0; g < 500; g++) { groups.push(50);
+        for (let j = 0; j < 50; j++) pts.push({ x: (g * 7 + j * 3) % 900, y: (g * 11 + j * 5) % 600, color: '#111111', size: 4, t: (g * 50 + j) * 6, erase: false, start: j === 0 }); }
+      restoreAutosave({ version: 1, strokes: pts, strokeGroups: groups, background: { color: '#f6f2ea' } });
+      const rec = serializeAutosave(), text = JSON.stringify(rec), back = unpackDraft(JSON.parse(text));
+      return { points: strokes.length, markedInMemory: strokes.filter((q) => q.start === false).length, packed: !!rec.packed, plain: Array.isArray(rec.strokes),
+               perPoint: Math.round(text.length / pts.length * 10) / 10, back: back.strokes.length,
+               starts: back.strokes.filter((q) => q.start === true).length, marked: back.strokes.filter((q) => 'start' in q && q.start !== true).length }; }""")
+    check("the audit's fourteenth, its other half: a long drawing (25,000 points) whose points are marked \"not a start\" outright is"
+          " KEPT PACKED, under eight characters a point, and read back with every point and each of its 500 lines' starts, none"
+          " marked; one such point used to leave the whole drawing plain, sixteen times the size",
+          long_["points"] == 25000 and long_["markedInMemory"] == 24500 and long_["packed"] and not long_["plain"] and long_["perPoint"] < 8
+          and long_["back"] == 25000 and long_["starts"] == 500 and long_["marked"] == 0, str(long_))
     _kp.close()
 
     # BOTH PAINTERS TAKE THE UNIFORM-RUN PATH, OR ONE OF THEM BEADS.
