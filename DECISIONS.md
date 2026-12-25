@@ -78524,6 +78524,13 @@ THE OWNER'S WORDS WHILE THIS WAS MENDED (Dec 25, morning; kept here so they are 
 - About 8:21 AM: "Eventually after other stuff is done, we need to focus on optimization (speed/efficiency)".
   CAL'S READING OF IT, until the owner says otherwise: once this fix and Flip's are in, speed and efficiency are
   the work, not one item among six; the order already had speed third and it stays third.
+- About 9:50 AM: "We are coming to the end of the fable 5.2 max use.  We will go back to opus max in a few
+  minutes". The work in hand was written into the pull request so that it carries over whichever model answers;
+  and to "I'd keep this session open until the fix has merged ... After that is the natural place for a fresh
+  session, and I'll offer it then", about 9:55 AM: "Yes.  Keep going and let me know".
+- About 10:15 AM, told that the second cold read had found four more faults at the edges and two older ones, and
+  asked: "May I use one helper once more, to read the new mends cold before it merges? My pick is yes." About
+  11:23 AM: "Yes". ONE helper, for that third read; begun at 11:25 AM.
 - YOUR OWN POST, LOOKED AT ON THE OWNER'S PHONE (live since the night before; it had merged on pictures made
   here, "NOT TESTED ON AN IPHONE"). Asked three times this morning in a line; then, about 9:31 AM, "Not sure what
   I'm 👀 ng for?": the question had never said which screen. Answered with the screen and the tell (one of your
