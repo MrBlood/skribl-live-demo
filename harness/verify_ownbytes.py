@@ -72,7 +72,10 @@ except Exception as exc:                                   # pragma: no cover
 results = []
 check = make_check(results)
 ONLY = {int(x) for x in os.environ.get("OWNBYTES_PART", "").split(",") if x.strip().isdigit()}
-part = lambda n: not ONLY or n in ONLY  # noqa: E731
+# TWO FILES (the docstring): this one runs sections 1 to 9, verify_ownbytes2.py the edges, 10 on. A section asked
+# for by number runs from either.
+HALF = os.environ.get("OWNBYTES_HALF", "1")
+part = lambda n: (n in ONLY) if ONLY else ((n >= 10) == (HALF == "2"))  # noqa: E731
 KEY = "skribl_autosave_v1"
 RED, BLUE = (220, 40, 40), (40, 60, 220)
 
@@ -196,6 +199,117 @@ def open_it(t):
         t.click(".othertab-open")
     until(t, "() => window.__skriblBoot && window.__skriblBoot.pad && !!window.SkriblDraftStore && !document.querySelector('.othertab:not([hidden])')",
                         timeout=20000)
+
+
+# ---- THE EDGES (sections 10 on; verify_ownbytes2.py) ----------------------------------------------------------
+SONG_ON = "() => !!(audioEl && audioEl._fileName) && Number.isFinite(audioDuration) && audioDuration > 0"
+# A new paper, made as the Post sheet's New makes one, and the paper the Pad holds: its picture's own length says which.
+NEW_PAPER = """(rgb) => { const c = document.createElement('canvas'); c.width = 96; c.height = 72; const g = c.getContext('2d');
+  g.fillStyle = 'rgb(' + rgb.join(',') + ')'; g.fillRect(0, 0, 96, 72); for (let i = 0; i < rgb[0] % 7 + 3; i++) g.clearRect(i * 9, i * 5, 4, 4);
+  const pic = c.toDataURL('image/png');
+  return Promise.resolve(SkriblWrapPaper.fresh({ picture: pic, drawing: { version: 2, frames: [{ strokes: [] }] } }))
+    .then(() => { scheduleAutosave(); return pic.length; }); }"""
+PAPER_IS = "() => { const k = SkriblWrapPaper.keep(); return k && k.fresh && k.fresh.picture ? k.fresh.picture.length : null; }"
+WRAP_NAMED = "(k) => { try { const d = JSON.parse(localStorage.getItem(k)); return (d && d.wrap && d.wrap.id) || null; } catch (e) { return null; } }"
+PILL = "() => { const el = document.getElementById('autosaveStatus'), t = document.getElementById('autosaveStatusText'); return el ? { amber: el.classList.contains('partial') && !el.hidden, says: t ? t.textContent.trim() : '' } : null; }"
+PAD_KEYS = "() => window.SkriblDraftStore.keys().then(ks => ks.filter(k => typeof k === 'string' && k.indexOf('pad:') === 0).sort())"
+# The asking whether a held file's bytes are still there is spaced half a minute apart: this makes the next save's the next one.
+ASK_NEXT = "() => { _bytesAskedAt = -1e12; }"
+# THE STORE CAN BE MADE TO REFUSE, by verb and by the start of a key, as a full disk does or a store that will not
+# answer: wrapped as it is defined, and told what to refuse in sessionStorage, so a refusal can be in place as a
+# page opens.
+GATES = """(() => { const read = () => { try { return JSON.parse(sessionStorage.getItem('__refuse') || '{}'); } catch (e) { return {}; } };
+  window.__refuse = (o) => { sessionStorage.setItem('__refuse', JSON.stringify(o || {})); };
+  const no = (verb, key) => (read()[verb] || []).some((p) => String(key).indexOf(p) === 0);
+  let s; Object.defineProperty(window, 'SkriblDraftStore', { configurable: true, get() { return s; },
+    set(v) { if (v && v.put && !v.__gated) { ['put', 'get', 'has'].forEach((verb) => { const f = v[verb]; if (!f) return;
+        v[verb] = function (key) { if (no(verb, key)) { const e = new Error('refused by the row'); e.name = 'QuotaExceededError'; return Promise.reject(e); }
+          return f.apply(this, arguments); }; }); v.__gated = true; }
+      s = v; } }); })()"""
+# A PAGE OF THE CODE BEFORE THE KEYS, as the browser's storage sees one: a writer of the slot with an id of its own
+# that moves another tab's copy aside as it writes (that code's own slot.write, kept here as it was), answers the
+# roll call, and keeps its photo, its song and its paper under the old one keys. It names its files by name alone.
+# The suite cannot load that code itself (CI's checkout has no history); the rehearsal runs the real one
+# (harness/tools/rehearse.py).
+OLD_PAGE = """(k) => { const me = 'old' + Math.random().toString(36).slice(2) + Date.now().toString(36); let adopted = null;
+  const owner = () => { try { return JSON.parse(localStorage.getItem(k + ':owner') || 'null'); } catch (e) { return null; } };
+  const mine = (o) => !o || !o.w || o.w === me || !!(adopted && o.w === adopted.w && o.at === adopted.at);
+  const chan = new BroadcastChannel('skribl-tabs:' + k);
+  chan.onmessage = (e) => { if ((e.data || {}).who) chan.postMessage({ here: me }); };
+  window.O = { id: me,
+    write(text) { const o = owner(), cur = localStorage.getItem(k);
+      if (cur && !mine(o)) localStorage.setItem(k + ':waiting:' + o.w, JSON.stringify({ w: o.w, at: o.at, data: cur }));
+      localStorage.setItem(k, text); localStorage.setItem(k + ':owner', JSON.stringify({ w: me, at: Date.now() })); adopted = null;
+      localStorage.removeItem(k + ':waiting:' + me); } }; }"""
+LAY_OLD = """async (o) => { const S = SkriblDraftStore, blob = (x) => new Blob([new Uint8Array(x.bytes)], { type: x.type });
+  if (o.photo) await S.put('pad:photo', { blob: blob(o.photo), name: o.photo.name, type: o.photo.type, savedAt: o.at || Date.now() });
+  if (o.music) await S.put('pad:music', { blob: blob(o.music), name: o.music.name, type: o.music.type, savedAt: o.at || Date.now() });
+  if (o.wrap) await S.put('pad:wrap', { json: o.wrap });
+  if (o.text && window.O) window.O.write(o.text); }"""
+# A real drawing's copy and its bytes, as this code keeps them, with the keys taken off the copy: what the code
+# before kept. `text2` is the same drawing drawn on (its name says so).
+TAKE_OLD = """async (k) => { const d = JSON.parse(localStorage.getItem(k)), S = SkriblDraftStore;
+  const arr = async (rec) => (rec && rec.blob) ? { bytes: Array.from(new Uint8Array(await rec.blob.arrayBuffer())), name: rec.name, type: rec.type } : null;
+  const out = { photo: d.photoMeta && d.photoMeta.id ? await arr(await S.get('pad:photo:' + d.photoMeta.id)) : null,
+                music: d.musicMeta && d.musicMeta.id ? await arr(await S.get('pad:music:' + d.musicMeta.id)) : null,
+                wrap: d.wrap && d.wrap.id ? ((await S.get('pad:wrap:' + d.wrap.id)) || {}).json || null : null };
+  if (d.photoMeta) delete d.photoMeta.id; if (d.musicMeta) delete d.musicMeta.id; if (d.wrap) delete d.wrap.id;
+  out.text = JSON.stringify(d); d.title = 'Drawn on in the old page'; out.text2 = JSON.stringify(d); return out; }"""
+LIBS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skribl", "static", "lib")
+
+
+def old_page(ctx):
+    pg = ctx.new_page()
+    pg.goto(BASE + "/api/skribls", wait_until="load")
+    with open(os.path.join(LIBS, "draftstore.js"), encoding="utf-8") as fh:
+        pg.evaluate(fh.read())            # the store's own module, for its bytes
+    pg.evaluate(OLD_PAGE, KEY)
+    return pg
+
+
+def unanswering(pg, ms=2500):
+    """A tab that answers nothing for a while, as one asleep in the background does, or one that is busy: its page
+    runs nothing (a tab cannot be put to sleep in this browser: asked, it stayed awake and answered). It begins a
+    moment after this returns; `pg.evaluate("1")` waits for it to be back."""
+    pg.evaluate("(ms) => { setTimeout(() => { const t = Date.now(); while (Date.now() - t < ms) {} }, 30); }", ms)
+    pg.wait_for_timeout(1)
+
+
+def quiet(pg, timeout=12000):
+    """The page's saves are written and nothing more is on its way: the copy and the store's keys the same twice, 0.4 s apart."""
+    was, waited = None, 0
+    while waited < timeout:
+        until(pg, "() => durableRev === draftRev", timeout=4000)
+        now = pg.evaluate("(k) => window.SkriblDraftStore.keys().then(ks => [localStorage.getItem(k), ks.filter(x => String(x).indexOf('pad:') === 0).sort().join()])", KEY)
+        if now == was:
+            return True
+        was = now
+        pg.wait_for_timeout(400)
+        waited += 400
+    return False
+
+
+def new_paper(pg, rgb):
+    pg.evaluate(NEW_PAPER, list(rgb))
+    until(pg, PAPER_IS, timeout=10000)
+
+
+def shown(pg, title=False):
+    """What the Pad shows of a drawing's files: each waited for, none raising."""
+    until(pg, PHOTO_ON, timeout=8000)
+    until(pg, SONG_ON, timeout=8000)
+    until(pg, PAPER_IS, timeout=6000)
+    out = {"photo": pg.evaluate(PHOTO_ON), "rgb": pg.evaluate(PHOTO_RGB),
+           "song": pg.evaluate("() => (audioEl && audioEl._fileName && Number.isFinite(audioDuration)) ? Math.round(audioDuration * 10) / 10 : null"),
+           "paper": pg.evaluate(PAPER_IS), "asked for again": pg.evaluate("() => [!!pendingPhotoMeta, !!pendingMusicMeta]")}
+    if title:
+        out["name"] = pg.evaluate("() => (document.getElementById('skriblName') || {}).value || ''")
+    return out
+
+
+def reopen(pg):
+    pg.reload(wait_until="load")
+    until(pg, "() => window.__skriblBoot && window.__skriblBoot.pad && !!window.SkriblDraftStore", timeout=20000)
 
 
 with sync_playwright() as p:
@@ -729,6 +843,199 @@ with sync_playwright() as p:
               and after["photo"] is True and near(after["rgb"], RED) and after["song"] == 0.4 and after["asked for again"] == [False, False],
               json.dumps({"held": held, "after each refusal": seen, "the copy names": [slot.get("photo"), slot.get("music")], "after a reload": after}))
         check("a refused pick: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
+    # =========================================================================================================
+    # THE EDGES: what the fix's own cold read found (Dec 25), each made to happen here before it was mended.
+    # ---------------------------------------------------------------------------------------------------------
+    if part(10):
+        print("\nOWNBYTES 10 — a page of the code before, still open beside a page of this")
+        ctx = b.new_context()
+        pg = open_pad(ctx)
+        ink(pg); add_photo(pg, "a.png", RED); add_song(pg, "song.wav", 0.4); new_paper(pg, RED)
+        until(pg, WRAP_NAMED, arg=KEY, timeout=15000)
+        kept(pg); quiet(pg)
+        made = pg.evaluate(PAPER_IS)
+        old = pg.evaluate(TAKE_OLD, KEY)
+        ctx.close()
+        have = bool(old.get("photo")) and bool(old.get("music")) and bool(old.get("wrap")) and bool(made)
+
+        def beside(sleeps):
+            """The old page has a drawing on a photo, with a song, wrapped in a new paper, and stays open. A page of this
+            code opens the Pad (the same drawing: it is the newest), draws on, and takes away what no drawing names.
+            Then the old page draws on. Both close. The next visit opens the old page's drawing: with what?"""
+            ctx = b.new_context()
+            o = old_page(ctx)
+            o.evaluate(LAY_OLD, old)
+            n = open_pad(ctx)
+            errs = []
+            n.on("pageerror", lambda e: errs.append(str(e)[:160]))
+            first = shown(n)
+            # Each file is given a key of its own a little after it is back (three seconds, behind everything), and the
+            # copy names it from the save after that.
+            until(n, "() => !!_mediaId.photo && !!_mediaId.music", timeout=15000)
+            ink(n, 60); kept(n); quiet(n)
+            named = n.evaluate(STATE, KEY)["slot"]
+            if sleeps:
+                unanswering(o)
+                n.wait_for_timeout(150)
+            taken = n.evaluate("() => padBytes.sweep(true)")
+            n.wait_for_timeout(500)
+            o.evaluate("(t) => window.O.write(t)", old["text2"])   # (waits for the old page to be back)
+            n.close(); o.close()
+            t = open_pad(ctx)
+            t.on("pageerror", lambda e: errs.append(str(e)[:160]))
+            got = shown(t, title=True)
+            ctx.close()
+            return first, named, taken, got, errs
+
+        for sleeps, label in ((False, "awake"), (True, "answering nothing while this page takes away what nobody names")):
+            first, named, taken, got, errs = beside(sleeps)
+            check(f"an old page ({label}): the page of this code opens its drawing whole (the photo, the song, the paper) and names"
+                  f" keys of its own for them",
+                  have and first["photo"] is True and near(first["rgb"], RED) and first["song"] == 0.4 and first["paper"] == made
+                  and bool(named) and all((named.get(x) or [None, None])[1] for x in ("photo", "music", "wrap")),
+                  json.dumps({"opened": first, "its copy names": named}))
+            check(f"an old page ({label}): it draws on after that, and its drawing, the newest, comes back over ITS PHOTO (red), nothing"
+                  f" asked for again",
+                  got.get("name") == "Drawn on in the old page" and got["photo"] is True and near(got["rgb"], RED) and got["asked for again"][0] is False,
+                  json.dumps({"the sweep took": taken, "the next visit": got}))
+            check(f"an old page ({label}): ...and with ITS SONG (0.4 s), nothing asked for again",
+                  got["song"] == 0.4 and got["asked for again"][1] is False, json.dumps(got))
+            check(f"an old page ({label}): ...and wrapped in ITS PAPER (the picture's own length says which)",
+                  bool(made) and got["paper"] == made, json.dumps({"made": made, "the next visit": got["paper"]}))
+            check(f"an old page ({label}): no page errors", not errs, "; ".join(errs[:2]))
+
+        # THE OLD PAGE HAS POSTED: its code takes the copy away and keeps the photo on the page, for the next drawing
+        # to name. So there is a photo under the old one key that no copy names, put there the day before yesterday,
+        # while a page of this code opens and tidies. Then the old page draws its next drawing on that photo.
+        ctx = b.new_context()
+        o = old_page(ctx)
+        o.evaluate(LAY_OLD, {"photo": old.get("photo"), "at": 0})
+        o.evaluate("""async () => { const r = await SkriblDraftStore.get('pad:photo'); r.savedAt = Date.now() - 2 * 864e5; await SkriblDraftStore.put('pad:photo', r); }""")
+        n = open_pad(ctx)
+        taken = n.evaluate("() => padBytes.sweep(true)")
+        n.wait_for_timeout(500)
+        d = json.loads(old["text2"]); d.pop("musicMeta", None); d.pop("wrap", None)
+        o.evaluate("(t) => window.O.write(t)", json.dumps(d))
+        n.close(); o.close()
+        t = open_pad(ctx)
+        until(t, PHOTO_ON, timeout=8000)
+        got = {"photo": t.evaluate(PHOTO_ON), "rgb": t.evaluate(PHOTO_RGB), "asked for again": t.evaluate("() => !!pendingPhotoMeta")}
+        check("an old page that has posted keeps its photo on the page with no copy naming it (its code's way): a page of this code"
+              " opening meanwhile does not take it from under it, and the old page's next drawing comes back over it (red)",
+              have and got["photo"] is True and near(got["rgb"], RED) and got["asked for again"] is False,
+              json.dumps({"the sweep took": taken, "the next visit": got}))
+        ctx.close()
+
+    # ---------------------------------------------------------------------------------------------------------
+    if part(11):
+        print("\nOWNBYTES 11 — a paper's bytes: written once, and named once they have landed")
+        ctx = b.new_context()
+        ctx.add_init_script(GATES)
+        pg = open_pad(ctx)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        ink(pg); new_paper(pg, RED)
+        until(pg, WRAP_NAMED, arg=KEY, timeout=15000)
+        kept(pg); quiet(pg)
+        made = pg.evaluate(PAPER_IS)
+        k1 = pg.evaluate(WRAP_NAMED, KEY)
+        # TEN SMALL CHANGES (See-through, as the Post sheet's slider makes them), a save after each.
+        for i in range(1, 11):
+            pg.evaluate("(n) => { SkriblWrapPaper.see(n); scheduleAutosave(); }", i * 5)
+            until(pg, "() => durableRev === draftRev", timeout=8000)
+            pg.wait_for_timeout(120)
+        quiet(pg)
+        wraps = [k for k in pg.evaluate(PAD_KEYS) if k.startswith("pad:wrap")]
+        named = pg.evaluate(WRAP_NAMED, KEY)
+        reopen(pg); until(pg, PAPER_IS, timeout=8000)
+        back = {"paper": pg.evaluate(PAPER_IS), "see": pg.evaluate("() => SkriblWrapPaper.state().see")}
+        check("a paper's see-through changed ten times, saved each time: the store holds ONE copy of the paper, under the key the"
+              " drawing's copy names (it held eleven, each the whole paper); and a reload has the paper, as see-through as it was left",
+              bool(made) and wraps == ["pad:wrap:" + str(named)] and back == {"paper": made, "see": 50},
+              json.dumps({"in the store": wraps, "the copy names": named, "after a reload": back}))
+        # A SMALL CHANGE, AND THE STORE REFUSES THE NEXT WRITE (a full disk): the paper that was kept is still the drawing's.
+        pg.evaluate("() => window.__refuse({ put: ['pad:wrap'] })")
+        pg.evaluate("() => { SkriblWrapPaper.see(77); scheduleAutosave(); }")
+        until(pg, "() => durableRev === draftRev", timeout=8000)
+        pg.wait_for_timeout(600)
+        pg.evaluate("() => window.__refuse({})")
+        reopen(pg); until(pg, PAPER_IS, timeout=8000)
+        back = {"paper": pg.evaluate(PAPER_IS), "see": pg.evaluate("() => SkriblWrapPaper.state().see")}
+        check("...a small change made while the store refuses every write of a paper: a reload still has the paper (it had none: the"
+              " copy named a key nothing was ever written under), with the change",
+              back == {"paper": made, "see": 77}, json.dumps({"made": made, "after a reload": back}))
+        # ANOTHER PAPER, AND ITS WRITE DOES NOT LAND: the copy goes on naming the one that is kept, the pill does not
+        # say Saved, and a page that goes then comes back in the paper that was kept. Then the store takes writes
+        # again: the new one lands, is named, and the old one's bytes go.
+        quiet(pg)
+        kept_key = pg.evaluate(WRAP_NAMED, KEY)
+        pg.evaluate("() => window.__refuse({ put: ['pad:wrap'] })")
+        new_paper(pg, BLUE)
+        until(pg, "(m) => { const k = SkriblWrapPaper.keep(); return !!(k && k.fresh && k.fresh.picture && k.fresh.picture.length !== m); }", arg=made, timeout=8000)
+        made2 = pg.evaluate(PAPER_IS)
+        # A copy made at any moment (Open it makes one, a page going makes one) names only a paper whose bytes are there.
+        early = pg.evaluate("""() => { const w = serializeAutosave().wrap || {}; return SkriblDraftStore.keys().then((ks) => ({ id: w.id || null, there: !w.id || ks.indexOf('pad:wrap:' + w.id) >= 0 })); }""")
+        until(pg, "() => durableRev === draftRev", timeout=8000)
+        pg.wait_for_timeout(900)
+        during = {"the copy names": pg.evaluate(WRAP_NAMED, KEY), "pill": pg.evaluate(PILL), "safe to leave": pg.evaluate("() => draftIsDurable()")}
+        reopen(pg); until(pg, PAPER_IS, timeout=8000)
+        after = pg.evaluate(PAPER_IS)
+        check("...another paper chosen while the store refuses its write: a copy made at any moment names only a paper whose bytes"
+              " are in the store; the drawing's copy goes on naming the paper that is kept; the pill says so (amber, not Saved) and"
+              " the drawing is not called safe to leave; and a reload comes back in the paper that was kept (it came back in none)",
+              bool(made2) and made2 != made and early["there"] is True and during["the copy names"] == kept_key
+              and bool(during["pill"]) and during["pill"]["amber"] is True and during["safe to leave"] is False and after == made,
+              json.dumps({"made": [made, made2], "a copy made at once": early, "while it would not land": during, "after a reload": after}))
+        pg.evaluate("() => window.__refuse({})")
+        new_paper(pg, BLUE)
+        until(pg, "(old) => { try { const d = JSON.parse(localStorage.getItem('skribl_autosave_v1')); return !!(d.wrap && d.wrap.id && d.wrap.id !== old); } catch (e) { return false; } }",
+              arg=kept_key, timeout=15000)
+        quiet(pg)
+        k2 = pg.evaluate(WRAP_NAMED, KEY)
+        pg.evaluate("() => padBytes.sweep(false)")
+        wraps = [k for k in pg.evaluate(PAD_KEYS) if k.startswith("pad:wrap")]
+        pill = pg.evaluate(PILL)
+        reopen(pg); until(pg, PAPER_IS, timeout=8000)
+        check("...and once the store takes writes again: the new paper lands under a key of its own, the copy names it, the pill is"
+              " no longer amber, the paper before it is taken by the sweep, and a reload comes back in the new one",
+              bool(k2) and k2 != kept_key and wraps == ["pad:wrap:" + str(k2)] and not (pill or {}).get("amber") and pg.evaluate(PAPER_IS) == made2,
+              json.dumps({"named": k2, "in the store": wraps, "pill": pill, "after a reload": pg.evaluate(PAPER_IS)}))
+        # A HOLDER PUTS THE PAPER BACK AT ONCE: its bytes deleted under an open tab are written again after the next
+        # save that finds them gone, without waiting for another.
+        quiet(pg)
+        key = "pad:wrap:" + str(pg.evaluate(WRAP_NAMED, KEY))
+        pg.evaluate("(k) => SkriblDraftStore.del(k)", key)
+        pg.evaluate(ASK_NEXT)
+        ink(pg, 90); kept(pg)
+        back = False
+        for _ in range(24):
+            if key in pg.evaluate(PAD_KEYS):
+                back = True
+                break
+            pg.wait_for_timeout(250)
+        check("a paper's bytes deleted under an open tab: after ONE save they are written again, under the same key (it waited for a"
+              " second save, which a page that goes never makes)", back, json.dumps({"key": key, "in the store": pg.evaluate(PAD_KEYS)}))
+        # A PAPER STILL OWED WHEN THE DRAWING IS POSTED. The page opened while the store would not give the paper (its
+        # bytes are there; the read failed). A post takes the drawing's copy away and leaves the wrap on the sheet for
+        # the next drawing. The paper's bytes are still this page's to keep: the next drawing's copy names them.
+        ink(pg, 20); kept(pg); quiet(pg)   # (a second save, so the paper's bytes are there whichever way the row above went)
+        had = "pad:wrap:" + str(pg.evaluate(WRAP_NAMED, KEY)) in pg.evaluate(PAD_KEYS)
+        pg.evaluate("() => window.__refuse({ get: ['pad:wrap'] })")
+        reopen(pg)
+        pg.wait_for_timeout(700)
+        owed = pg.evaluate(PAPER_IS)
+        pg.evaluate("() => { clearAutosave(); }")          # what a post does to the kept copy
+        pg.evaluate("() => padBytes.sweep(true)")
+        pg.evaluate("() => window.__refuse({})")
+        ink(pg, 40); kept(pg); quiet(pg)
+        reopen(pg); until(pg, PAPER_IS, timeout=8000)
+        check("a paper the store would not give as the page opened (still owed), and then a post: its bytes are not taken away, the"
+              " next drawing's copy names them, and a reload comes back in the paper",
+              had and owed is None and pg.evaluate(PAPER_IS) == made2,
+              json.dumps({"its bytes were in the store": had, "owed as it opened": owed, "after the next drawing and a reload": pg.evaluate(PAPER_IS)}))
+        check("a paper's bytes: no page errors", not errs, "; ".join(errs[:2]))
         ctx.close()
 
     b.close()
