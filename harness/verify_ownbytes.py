@@ -519,14 +519,15 @@ with sync_playwright() as p:
         after = pg.evaluate(STATE, KEY)
         named = ((after["slot"] or {}).get("photo") or [None, None])[1]
         check("a copy from before this (a file named, no key; its bytes under the old one key): the photo comes back (red), nothing"
-              " asked for again; it is given a key of its own with ONE write, behind everything, the old one key kept beside it"
-              " while the copy still names none; and the next save names the key of its own",
-              near(back["rgb"], RED) and back["asked for again"] is False and bool(own) and puts == ["pad:photo:" + str(own)]
-              and "pad:photo" in mid["keys"] and "pad:photo:" + str(own) in mid["keys"] and named == own,
+              " asked for again; it is given a key of its own with ONE write, behind everything; and the next save names the"
+              " key of its own",
+              near(back["rgb"], RED) and back["asked for again"] is False and bool(own) and puts.count("pad:photo:" + str(own)) == 1
+              and "pad:photo:" + str(own) in mid["keys"] and named == own,
               json.dumps({"back": back, "its own key": own, "puts": puts, "before the next save": mid, "the next save names": named}))
-        taken = pg.evaluate("() => padBytes.sweep()")   # (the page's own comes five seconds after it opened: asked for here, so the row waits for nothing)
+        pg.evaluate("() => padBytes.sweep()")   # (the page's own comes five seconds after it opened: asked for here too; whichever comes first moves it)
+        until(pg, "() => SkriblDraftStore.keys().then((ks) => ks.indexOf('pad:photo') < 0)", timeout=9000)
         gone = pg.evaluate("() => SkriblDraftStore.keys().then(ks => ks.filter(k => String(k).indexOf('pad:') === 0).sort())")
-        place = pg.evaluate("(k) => { try { return (JSON.parse(localStorage.getItem(k + ':old')) || {})['pad:photo'] || null; } catch (e) { return 'unreadable'; } }", KEY)
+        place = pg.evaluate("(k) => { try { return [].concat((JSON.parse(localStorage.getItem(k + ':old')) || {})['pad:photo'] || [])[0] || null; } catch (e) { return 'unreadable'; } }", KEY)
         moved = "pad:photo:" + str((place or {}).get("id")) if isinstance(place, dict) else None
         pg.reload(wait_until="load")
         until(pg, "() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
@@ -534,13 +535,13 @@ with sync_playwright() as p:
             until(pg, PHOTO_ON, timeout=10000)
         except Exception:  # noqa: BLE001
             pass
-        check("...and once every copy names a key of its own, the sweep MOVES what the old one key held to a key of its own and"
-              " writes its place and its name down (a page of the code before this may still hold it, and will name it by name"
-              " alone); the old one key itself is gone, the drawing's own key is untouched, and a reload still has the photo",
-              taken == ["pad:photo"] and isinstance(place, dict) and place.get("name") == "image.png" and bool(place.get("id"))
+        check("...and the sweep MOVES what the old one key held to a key of its own and writes its place and its name down (a"
+              " page of the code before this may still hold it, and will name it by name alone); the old one key itself is"
+              " gone, the drawing's own key is untouched, and a reload still has the photo",
+              isinstance(place, dict) and place.get("name") == "image.png" and bool(place.get("id"))
               and gone == sorted(["pad:photo:" + str(own), moved]) and moved != "pad:photo:" + str(own)
               and pg.evaluate(PHOTO_ON) is True and near(pg.evaluate(PHOTO_RGB), RED),
-              json.dumps({"the sweep took": taken, "its place": place, "left in the store": gone}))
+              json.dumps({"its place": place, "left in the store": gone}))
         check("a copy from before this: no page errors", not errs, "; ".join(errs[:2]))
 
         # ...AND ITS KEY OF ITS OWN IS HELD WHILE IT IS WRITTEN. The store's writes are done off the page, so a key can
@@ -676,6 +677,12 @@ with sync_playwright() as p:
             then: async (B, s) => ({ photo: s.m.get('pad:photo:' + (([].concat((JSON.parse(localStorage.getItem(NAME + ':old') || 'null') || {})['pad:photo'] || [])[0] || {}).id || 'NO PLACE WRITTEN')) || null,
                                      again: (await B.sweep()).sort(), left: [...s.m.keys()].filter((k) => /^pad:(photo|wrap)/.test(k)).length }) }));
           out.oldUnreadable = tidy(await run({ recs: { 'pad:photo': photo }, legacy: 'throws' }));
+          // a page of the code before writes ANOTHER photo there after the first was moved, and that is moved too
+          out.oldTwice = await run({ recs: { 'pad:photo': photo },
+            then: async (B, s) => { s.m.set('pad:photo', { name: 'later.png', savedAt: now, blob: 'LATER' }); await B.sweep();
+              const went = [].concat((JSON.parse(localStorage.getItem(NAME + ':old') || '{}') || {})['pad:photo'] || []);
+              const f1 = await B.find('pad:photo', null, 'old.png'), f2 = await B.find('pad:photo', null, 'later.png');
+              return { places: went.map((e) => e.name), first: f1 ? f1.rec.blob : null, second: f2 ? f2.rec.blob : null, under: s.m.has('pad:photo') }; } });
           // another page wrote there between the copy and the delete: the delete finds another record, and leaves it
           out.oldChanged = tidy(await run({ recs: { 'pad:photo': photo }, store: (s) => { const put = s.put; s.put = async (k, v) => { const r = await put(k, v);
             if (k.indexOf('pad:photo:') === 0) s.m.set('pad:photo', { name: 'newer.png', savedAt: now, blob: 'NEWER' }); return r; }; } }));
@@ -782,6 +789,11 @@ with sync_playwright() as p:
               and "pad:photo" in rule["oldUnreadable"]["taken"]
               and [x.replace("pad:photo:MOVED", "its own key") for x in rule["oldUnreadable"]["asked"] if "pad:photo" in x and "NOBODYS" not in x] == ["put its own key", "delIf pad:photo"],
               json.dumps({"written there meanwhile": rule["oldChanged"], "no room for the copy": rule["oldNoRoom"]["left"], "a copy will not read": rule["oldUnreadable"]}))
+        check("...an old one key moved TWICE (a page of the code before wrote another photo there after the first had been moved):"
+              " both places are remembered, the newest first, each copy finds its own by its name, and nothing is left under"
+              " the old one key",
+              (rule["oldTwice"].get("then") or {}) == {"places": ["later.png", "old.png"], "first": "BYTES", "second": "LATER", "under": False},
+              json.dumps(rule["oldTwice"].get("then")))
         check("where an old one key's bytes went is remembered a month, and they are kept that long whoever names them; after a month"
               " the place is forgotten and they go, unless a copy still names a file of that kind with no key",
               "pad:photo:WENT" in rule["placeNew"]["left"] and "pad:photo:WENT" in rule["placeOld"]["taken"] and rule["placeOld"]["place"] in (None, {})
@@ -834,6 +846,13 @@ with sync_playwright() as p:
           localStorage.removeItem(k + ':holds:torn');
           s.hold([]); out.nothingHeld = localStorage.getItem(k + ':holds:' + s.id);
           s.hold(['A']); s.unhold(); out.unheld = localStorage.getItem(k + ':holds:' + s.id);
+          // amend(): this tab's own copy, where it waits, said again; and only if one waits
+          clear();
+          localStorage.setItem(k, 'NEWEST'); localStorage.setItem(k + ':owner', JSON.stringify({ w: 'x', at: 1 }));
+          out.amendNone = [s.amend('MINE AGAIN'), localStorage.getItem(k + ':waiting:' + s.id), localStorage.getItem(k)];
+          localStorage.setItem(k + ':waiting:' + s.id, JSON.stringify({ w: s.id, at: 77, data: 'MINE' }));
+          const said = s.amend('MINE AGAIN'), rec = JSON.parse(localStorage.getItem(k + ':waiting:' + s.id) || 'null') || {};
+          out.amendMine = [said, rec.w === s.id, rec.at, rec.data, localStorage.getItem(k), JSON.parse(localStorage.getItem(k + ':owner')).w];
           clear(); return out; }""")
         verbs = pg.evaluate("""async () => { const S = SkriblDraftStore, k = 'ownbytes:probe', out = {};
           await S.put(k, { n: 1, savedAt: 5 });
@@ -872,6 +891,11 @@ with sync_playwright() as p:
               lists["none"] == [] and lists["mine"] == ["A", "B"] and lists["notMine"] == [] and lists["others"] == ["W", "X", "Y"]
               and lists["deadGone"] is True and lists["torn"] is None and lists["nothingHeld"] is None and lists["unheld"] is None,
               json.dumps({x: lists[x] for x in ("none", "mine", "notMine", "others", "deadGone", "torn", "nothingHeld", "unheld")}))
+        check("...and a tab's own copy, where it WAITS, said again (amend): written where it waits, as left when it was; the slot"
+              " and whose it is are not touched; and where none of its own waits nothing is written (a copy another tab has"
+              " opened or filed since is not made again)",
+              lists.get("amendNone") == [False, None, "NEWEST"] and lists.get("amendMine") == [True, True, 77, "MINE AGAIN", "NEWEST", "x"],
+              json.dumps({"none waits": lists.get("amendNone"), "its own waits": lists.get("amendMine")}))
         ctx.close()
 
     # ---------------------------------------------------------------------------------------------------------
@@ -938,7 +962,7 @@ with sync_playwright() as p:
         gone0, place0 = None, None
         for _ in range(60):
             gone0 = pg.evaluate("() => window.SkriblDraftStore.keys().then(ks => ks.filter(k => String(k).indexOf('pad:') === 0).sort())")
-            place0 = pg.evaluate("(k) => { try { return (JSON.parse(localStorage.getItem(k + ':old')) || {})['pad:music'] || null; } catch (e) { return null; } }", KEY)
+            place0 = pg.evaluate("(k) => { try { return [].concat((JSON.parse(localStorage.getItem(k + ':old')) || {})['pad:music'] || [])[0] || null; } catch (e) { return null; } }", KEY)
             if place0 and gone0 == ["pad:music:" + str(place0.get("id"))]:
                 break
             pg.wait_for_timeout(250)
@@ -1925,6 +1949,23 @@ with sync_playwright() as p:
               landed and bool(after.get("photo")) and after["photo"][0] == "a.png" and after["photo"][1] not in (None, x)
               and "pad:photo:" + str(after["photo"][1]) in keys and "pad:photo:" + str(x) not in keys,
               json.dumps({"the copy names": after, "in the store": keys, "it had named": x}))
+        # ...AND FROM THEN ON IT IS THAT KEY'S ALONE. Its bytes deleted under the open tab are written again under it
+        # (three seconds in the writing), and a copy written meanwhile still names it, never the key before.
+        x2 = (after.get("photo") or [None, None])[1]
+        pg.evaluate("(k) => SkriblDraftStore.del(k)", "pad:photo:" + str(x2))
+        pg.evaluate("() => window.__refuse({ slow: { verb: 'put', keys: ['pad:photo'], ms: 3000 } })")
+        pg.evaluate(ASK_NEXT)
+        ink(pg, 90)
+        again = until(pg, "() => durableRev === draftRev && mediaDraft.photo === 'saving'", timeout=8000)
+        ink(pg, 110)
+        until(pg, "() => durableRev === draftRev", timeout=8000)
+        meanwhile = pg.evaluate(COPY, KEY)
+        until(pg, "() => mediaDraft.photo === 'durable'", timeout=10000)
+        pg.evaluate("() => window.__refuse({})")
+        check("...and from then on the copy names that key alone: its bytes, deleted under the open tab, are written again under"
+              " it, and a copy written while they are on their way still names it (never the key it went on naming before)",
+              bool(x2) and again and meanwhile.get("photo") == ["a.png", x2] and "pad:photo:" + str(x2) in pg.evaluate(PAD_KEYS),
+              json.dumps({"its key": x2, "found gone and being written again": again, "a copy written meanwhile": meanwhile, "in the store": pg.evaluate(PAD_KEYS)}))
         check("a silent store: no page errors", not errs, "; ".join(errs[:2]))
         ctx.close()
         # THE SAME, AND THE COPY IS FROM BEFORE THE KEYS (a file named, no key; its bytes under the old one key). The
@@ -2125,6 +2166,146 @@ with sync_playwright() as p:
               json.dumps({"made": made, "as Open it was pressed": early, "its key": k7, "in Drafts": drafts, "the waiting copies": waits, "in the store after": keys,
                           "opened again": back}))
         check("Open it too soon: no page errors", not errs and not terrs, "; ".join((errs + terrs)[:2]))
+        ctx.close()
+
+        # ...AND WHILE ITS OWN SONG IS STILL BEING CHECKED (the editor asks the browser whether it will play: four seconds
+        # here). The page does not hold the song yet, so the drawing is not filed as the page holds it.
+        ctx = b.new_context()
+        ctx.add_init_script("""(() => { let f; Object.defineProperty(window, 'skriblDecodeCheckAudio', { configurable: true, get() { return f; },
+            set(v) { f = function (file) { const slow = +(localStorage.getItem('__slowAudio') || 0);
+                return slow ? new Promise((r) => setTimeout(() => v(file).then(r), slow)) : v(file); }; } }); })()""")
+        a17, b17 = open_pad(ctx), open_pad(ctx)
+        errs = []
+        for q in (a17, b17):
+            q.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        ink(a17, -160); kept(a17)
+        ink(b17, 40); add_song(b17, "song.wav", 0.4); kept(b17); quiet(b17)
+        ks = ((b17.evaluate(STATE, KEY)["slot"] or {}).get("music") or [None, None])[1]
+        b17.evaluate("() => localStorage.setItem('__slowAudio', '4000')")
+        a17.close(); b17.close()
+        t, terrs = visit(ctx)
+        early = t.evaluate(SONG_ON)                    # not back yet: the editor is still looking at it
+        open_it(t)
+        t.evaluate("() => localStorage.removeItem('__slowAudio')")
+        t.wait_for_timeout(600)
+        waits = t.evaluate(STATE, KEY)["waiting"]
+        t.evaluate("() => padBytes.sweep()")
+        keys = t.evaluate(PAD_KEYS)
+        back = None
+        if until(t, BAR, timeout=6000):
+            open_it(t)
+            until(t, SONG_ON, timeout=10000)
+            back = t.evaluate("() => (audioEl && audioEl._fileName && Number.isFinite(audioDuration)) ? Math.round(audioDuration * 10) / 10 : null")
+        check("...and pressed while the drawing's own song is still being checked: it waits whole, its copy naming the song's"
+              " key, whose bytes are still there after the page tidies, and Open it brings it back with its song (0.4 s) (it"
+              " was filed without the song, and the song's bytes were then nobody's)",
+              early is False and bool(ks) and ["song.wav", ks] in [w.get("music") for w in waits if isinstance(w, dict)]
+              and "pad:music:" + str(ks) in keys and back == 0.4,
+              json.dumps({"the song there as Open it was pressed": early, "its key": ks, "the waiting copies": waits, "in the store after": keys, "opened again": back}))
+        check("Open it with a song still being checked: no page errors", not errs and not terrs, "; ".join((errs + terrs)[:2]))
+        ctx.close()
+
+        # ...AND A PAPER STILL OWED (the store would not give it at all) as Open it is pressed: the same.
+        ctx = b.new_context()
+        ctx.add_init_script(GATES)
+        a17, b17 = open_pad(ctx), open_pad(ctx)
+        errs = []
+        for q in (a17, b17):
+            q.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        ink(a17, -160); kept(a17)
+        ink(b17, 40); new_paper(b17, RED)
+        until(b17, WRAP_NAMED, arg=KEY, timeout=15000)
+        kept(b17); quiet(b17)
+        made = b17.evaluate(PAPER_IS)
+        k7 = b17.evaluate(WRAP_NAMED, KEY)
+        b17.evaluate("() => localStorage.setItem('__refuse_next', JSON.stringify({ get: ['pad:wrap'] }))")
+        a17.close(); b17.close()
+        t, terrs = visit(ctx)
+        t.wait_for_timeout(900)                        # the read has been refused by now: the paper is owed
+        owed = t.evaluate("() => [SkriblWrapPaper.keep() && !!(SkriblWrapPaper.keep().fresh && SkriblWrapPaper.keep().fresh.picture), wrapOwed()]")
+        open_it(t)
+        t.evaluate("() => window.__refuse({})")
+        t.wait_for_timeout(600)
+        waits = t.evaluate(STATE, KEY)["waiting"]
+        t.evaluate("() => padBytes.sweep()")
+        keys = t.evaluate(PAD_KEYS)
+        back = None
+        if until(t, BAR, timeout=6000):
+            open_it(t)
+            until(t, PAPER_IS, timeout=8000)
+            back = t.evaluate(PAPER_IS)
+        check("...and a paper still OWED as Open it is pressed (the store would not give it): the drawing that makes way waits"
+              " whole, its copy naming the paper's key; and once the store answers, Open it brings it back wrapped",
+              bool(made) and owed == [False, True] and bool(k7) and [True, k7] in [w.get("wrap") for w in waits if isinstance(w, dict)]
+              and "pad:wrap:" + str(k7) in keys and back == made,
+              json.dumps({"made": made, "the paper there, and owed, as Open it was pressed": owed, "its key": k7, "the waiting copies": waits,
+                          "in the store after": keys, "opened again": back}))
+        check("Open it with a paper owed: no page errors", not errs and not terrs, "; ".join((errs + terrs)[:2]))
+        ctx.close()
+
+        # SAVE DRAFT, PRESSED WHILE THE PAPER IS STILL BEING READ BACK: not yet (the draft would be filed without the
+        # paper's picture); once it is back, the draft has it.
+        ctx = b.new_context()
+        ctx.add_init_script(GATES)
+        pg = open_pad(ctx)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        ink(pg); new_paper(pg, RED)
+        until(pg, WRAP_NAMED, arg=KEY, timeout=15000)
+        kept(pg); quiet(pg)
+        made = pg.evaluate(PAPER_IS)
+        pg.evaluate("() => localStorage.setItem('__refuse_next', JSON.stringify({ slow: { verb: 'get', keys: ['pad:wrap'], ms: 4000 } }))")
+        reopen(pg)
+        pg.wait_for_timeout(600)
+        COUNT = "() => Promise.resolve(window.SkriblSavedDrafts.list()).then((l) => (l || []).map((d) => d.id), () => ['unread'])"
+        early = pg.evaluate("() => Promise.resolve(window.SkriblSavedDrafts.save()).then((r) => (r ? 'saved' : 'not yet'), () => 'refused')")
+        early_n = pg.evaluate(COUNT)
+        until(pg, PAPER_IS, timeout=10000)
+        pg.evaluate("() => window.__refuse({})")
+        late = pg.evaluate("() => Promise.resolve(window.SkriblSavedDrafts.save()).then((r) => (r ? 'saved' : 'not yet'), () => 'refused')")
+        ids = pg.evaluate(COUNT)
+        got = None
+        if len(ids) == 1 and ids[0] != "unread":
+            d = open_pad(ctx, f"/skribl-pad?draft={ids[0]}")
+            until(d, PAPER_IS, timeout=10000)
+            got = d.evaluate(PAPER_IS)
+            d.close()
+        check("Save draft, pressed while the paper is still being read back from the store: not yet (it filed the drawing as the"
+              " page then held it, the paper without its picture); pressed once the paper is back, the draft has the paper",
+              bool(made) and early == "not yet" and early_n == [] and late == "saved" and got == made,
+              json.dumps({"made": made, "while it was being read": [early, early_n], "once it was back": [late, ids], "the draft, opened": got}))
+        check("Save draft too soon: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
+        # A WAITING DRAWING WHOSE COPY SAYS A PAPER AND NO KEY (the version before, put back, writes its copies so), and
+        # ANOTHER page tidies. The paper's bytes are among the papers kept and nothing names them: none may go.
+        ctx = b.new_context()
+        a17, b17 = open_pad(ctx), open_pad(ctx)
+        errs = []
+        for q in (a17, b17):
+            q.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        ink(a17, -160); new_paper(a17, RED)
+        until(a17, WRAP_NAMED, arg=KEY, timeout=15000)
+        kept(a17); quiet(a17)
+        made = a17.evaluate(PAPER_IS)
+        k7 = a17.evaluate(WRAP_NAMED, KEY)
+        ink(b17, 40); kept(b17)                        # the wrapped drawing waits
+        a17.close()
+        b17.evaluate("""(k) => { for (const x of Object.keys(localStorage)) { if (x.indexOf(k + ':waiting:') !== 0) continue;
+          const rec = JSON.parse(localStorage.getItem(x)), d = JSON.parse(rec.data); if (d.wrap) delete d.wrap.id;
+          rec.data = JSON.stringify(d); localStorage.setItem(x, JSON.stringify(rec)); } }""", KEY)
+        taken = b17.evaluate("() => padBytes.sweep()")
+        keys = b17.evaluate(PAD_KEYS)
+        b17.close()
+        t, terrs = visit(ctx)
+        open_it(t)
+        until(t, PAPER_IS, timeout=8000)
+        back = t.evaluate(PAPER_IS)
+        check("a WAITING drawing whose copy says a paper and no key, and another page tidies: no paper is taken (its bytes went:"
+              " nothing named them); Open it brings the drawing back in its paper, found among the papers kept by its own bytes",
+              bool(made) and bool(k7) and "pad:wrap:" + str(k7) in keys and taken == [] and back == made,
+              json.dumps({"made": made, "its bytes' key": k7, "the tidying took": taken, "in the store": keys, "after Open it": back}))
+        check("a waiting paper with no key: no page errors", not errs and not terrs, "; ".join((errs + terrs)[:2]))
         ctx.close()
 
     b.close()

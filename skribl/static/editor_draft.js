@@ -211,7 +211,7 @@ const padBytes = (padSlot && window.SkriblOtherTab.bytes && window.SkriblDraftSt
             pend(_picked.photo && _picked.photo.record), pend(_picked.music && _picked.music.record),
             pend(typeof pendingPhotoMeta !== 'undefined' ? pendingPhotoMeta : null),
             pend(typeof pendingMusicMeta !== 'undefined' ? pendingMusicMeta : null),
-            pend(_inFlight.photo), pend(_mediaWas.photo), pend(_mediaWas.music),
+            pend(_inFlight.photo),
             _wrapKept && _wrapKept.id, _wrapPut && _wrapPut.id, _wrapOwed && _wrapOwed.id,
             ..._ownPending].filter(Boolean);
   },
