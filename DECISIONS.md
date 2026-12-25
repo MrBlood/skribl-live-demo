@@ -78459,8 +78459,13 @@ THE OWNER'S WORDS WHILE THIS WAS MENDED (Dec 25, morning; kept here so they are 
 - About 8:21 AM: "Eventually after other stuff is done, we need to focus on optimization (speed/efficiency)".
   CAL'S READING OF IT, until the owner says otherwise: once this fix and Flip's are in, speed and efficiency are
   the work, not one item among six; the order already had speed third and it stays third.
-- ASKED THREE TIMES THIS MORNING AND NOT ANSWERED: how the owner's own post looks on the phone now that it is live
-  (the drawing whole above the bar with the line under it, or too small).
+- YOUR OWN POST, LOOKED AT ON THE OWNER'S PHONE (live since the night before; it had merged on pictures made
+  here, "NOT TESTED ON AN IPHONE"). Asked three times this morning in a line; then, about 9:28 AM, "Not sure what
+  I'm 👀 ng for?": the question had never said which screen. Answered with the screen and the tell (one of your
+  own drawings opened on its own page; the whole drawing above the "Say something…" bar, where a tall one ran
+  under it; about a fifth smaller, to fit). About 9:35 AM: "Post looks good". So the size stands as built. (The
+  owner's eye on the look and the size; the checklist's other lines, the fade and the turn of the phone, were not
+  each asked.) LEARNED: A QUESTION ABOUT A SCREEN NAMES THE SCREEN AND WHAT TO LOOK FOR THE FIRST TIME IT IS ASKED.
 
 NOT TESTED HERE: an iPhone, where IndexedDB has gone unanswered before (the store's own notes). Nothing here waits
 on an answer it does not get: no question is asked of another tab at all, a store that does not answer is "could
