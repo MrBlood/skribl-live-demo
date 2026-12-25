@@ -78443,7 +78443,24 @@ carries a paper now, and LEAVES THE OLD PAGE OPEN:
 
 @@READ@@
 
-@@OWNER@@
+THE OWNER'S WORDS WHILE THIS WAS MENDED (Dec 25, morning; kept here so they are not lost before the handoff):
+- About 7:10 AM, to "may I use one helper to cold-read the two-tabs mends before they merge, as you allowed for the
+  first read? My pick is yes.": "Yes". ONE helper, for that read.
+- About 8:11 AM: "What's coming up?" Answered with the order of work (this fix, Flip's, speed, the walk, security,
+  the checks' hour).
+- About 8:14 AM, of what this fix adds to a first open of the Pad (about 5 KB of 512, one part in a hundred): "Is
+  that a huge file?  Can it be loading that when splash is running?" ANSWERED: no, it is small; and yes in
+  principle: loading the Pad's files ahead is the fifth step of the Nov 8 plan, nothing of it is built, and the
+  unmerged experiment `cal/pad-ahead` (the Pad's files fetched as a finger touches the pencil) has never been
+  measured, nor tried on an iPhone. To be measured in the speed step, the splash as the trigger beside the
+  pencil's touch, on a slow phone and in the iPhone's engine, the numbers to the owner before anything merges.
+  ASKED, twice, and not answered: "shall I measure both when I reach the speed step?", the default yes (a
+  measurement changes nothing, so it is made either way).
+- About 8:21 AM: "Eventually after other stuff is done, we need to focus on optimization (speed/efficiency)".
+  CAL'S READING OF IT, until the owner says otherwise: once this fix and Flip's are in, speed and efficiency are
+  the work, not one item among six; the order already had speed third and it stays third.
+- ASKED THREE TIMES THIS MORNING AND NOT ANSWERED: how the owner's own post looks on the phone now that it is live
+  (the drawing whole above the bar with the line under it, or too small).
 
 NOT TESTED HERE: an iPhone, where IndexedDB has gone unanswered before (the store's own notes). Nothing here waits
 on an answer it does not get: no question is asked of another tab at all, a store that does not answer is "could
