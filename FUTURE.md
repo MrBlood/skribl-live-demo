@@ -3007,6 +3007,13 @@ one small story. It builds no item below. It moves three along: 18b
 21 (what the first friends are told, and a device check of ten minutes), and
 the owner's questions on 47 and 48, which stay the owner's.
 
+SINCE DEC 24 A DAY'S WORK IS WEIGHED AGAINST THE OWNER'S SEVEN WORDS
+(WORKING-AGREEMENTS.md, "What a day's work is weighed against": efficiency,
+speed, ui/ux, security, edge cases, performance, error handling; does it
+work, is it beautiful). An outside developer's audit came on top that noon
+(6bi): twelve of its fourteen ways to lose a drawing were mended that day.
+Where the three days and the seven words stand is the newest Handoff's.
+
 1. Ready for friends, then invite them (the biggest gap is not a feature:
    the owner is Blooby's only member).
 18. M1 A faster first open (6af, the owner's "all yes" of Nov 8): every
@@ -3159,7 +3166,10 @@ Later, when it's calm
     and read cold), the card on a button (lib/learncard.js, 12 KB: a button
     can be held from the first moment, so its settings row has to be right
     before it arrives), then music, export, posting, Text, watercolor,
-    recolor, the eyedropper and the photo extras.
+    recolor, the eyedropper and the photo extras. THE OWNER, Dec 24, shown
+    an outside audit's measure of the editors' files sent as about eight
+    (6bi, its speed notes; our own "eight files" of Dec 20), and asked
+    whether to stay: "Yes, stay on drawing first".
 34. X6 Blooby peeking from the empty places.
 35. N6 Little touches from the first brief: undo you can feel, a colour
     picker that blooms, export progress drawn as a sketch filling in.
@@ -4072,6 +4082,131 @@ SAID TO THE OWNER, AND THEIRS TO DECIDE:
   this writing), so it is the owner's and not begun. Questions before any of it: what else it would give
   (the phone's own share sheet, notifications without the Home Screen step, the App Store's reach) and what
   it would cost every release (review, two builds to keep the same).
+
+## 6bi. The developer audit of Dec 24: fourteen ways a drawing was lost, and its speed notes (owner, Dec 24: "Does this tell you anything new?")
+
+An outside developer's audit of main as it stood on the morning of Dec 24
+(d85a44c), the owner's upload that noon: two passes over the Pad's and Flip's
+recovery of a drawing (opening a file, a save that fails, two tabs), each
+finding with the steps that make it happen, and four speed notes. Its
+headline: "Fix recovery before optimizing startup." None of the fourteen was
+in the record, and eight of our suites over the same ground were green beside
+them. The package is not in the tree (the repository is public); what it
+found is in DECISIONS.md, in Cal's words ("The developer audit of Dec 24, its
+first fixes", and "its second fixes").
+
+THE FOURTEEN, by the audit's own numbers:
+
+1. ~~**A file that is no drawing's wipes the drawing** (High; the Pad).~~
+   **FIXED Dec 24, #1525**: a file is asked what it is before a drawing makes
+   way for it (lib/savedrafts.js `fileKind`).
+2. ~~**Lines all undone are gone from Redo after a reload** (Medium).~~
+   **FIXED Dec 24, #1525.**
+3. ~~**A photo switched off is dropped from the restored drawing**
+   (Medium).~~ **FIXED Dec 24, #1526** (`photoAttached`; off stays out of
+   a post).
+4. ~~**An older "Open it" writes over a newer drawing** (High).~~ **FIXED Dec
+   24, #1525** (lib/othertab.js `swap`).
+5. **A drawing can come back over another tab's photo** (High). NOT MENDED.
+   The store keeps one photo and one song for every tab (`pad:photo`,
+   `pad:music`, `pad:wrap`), and a restore takes whichever is there when its
+   name matches, as a phone's photos' names do. What it takes: each photo and
+   song a key of its own, made when it is attached, named in the drawing's
+   copy (`photoMeta.id`); the old key read for a copy that names none, and
+   given a key of its own as it comes back; the bytes of a drawing nobody
+   comes back to swept (not referred to by the slot or a waiting copy, and
+   older than a day). Seven suites read the key by name (verify_amber,
+   verify_drafts, verify_musicundo, verify_padedges, verify_parity,
+   verify_songoff, verify_ux). About a day's careful work; Flip keeps its
+   photo in its own copy and is not known to have this.
+6. ~~**"Keep for later" files a thin drawing** (High).~~ **FIXED Dec 24,
+   #1526, as far as 5 allows**: the name, the speed, the pauses, the loop
+   and the sittings go with it; a waiting drawing that names a photo or a
+   song stays waiting, whole, until 5 gives its bytes a key of their own.
+7. ~~**"Open it" skips a drawing that is only a photo** (Medium).~~ **FIXED
+   Dec 24, #1525.**
+8. ~~**Flip: an older "Open it" writes over a newer flip** (High).~~ **FIXED
+   Dec 24, #1525** (the same module as 4).
+9. ~~**Flip opens a file that holds no page** (High).~~ **FIXED Dec 24,
+   #1525.**
+10. ~~**The Pad opens two pages as the first alone** (High).~~ **FIXED Dec
+    24, #1525**: more than one page is a flip's, whatever the file says.
+11. ~~**Two tabs saving one draft of this browser's: the second writes over
+    the first** (High).~~ **FIXED Dec 24, #1526** (`local.save` refuses a
+    save made over an older copy, as the account's drafts always have, and
+    Save keeps both).
+12. ~~**Words typed for a post follow a different file** (Medium).~~ **FIXED
+    Dec 24, #1525.**
+13. **A search for "été" misses "Été"** (Medium). On SQLite, which the checks
+    use. On a PostgreSQL whose letters are en_US.UTF-8 (CI's lane, and this
+    box's, asked Dec 24) `'Été' ILIKE 'été'` is true. THE LIVE DATABASE HAS
+    NOT BEEN ASKED: `SHOW lc_ctype` once, on Render, which wants the owner.
+    If it says "C": a folded column to search, with its migration.
+14. ~~**A save that failed is called kept** (High).~~ **FIXED Dec 24,
+    #1525**: a drawing that opens counts as a change. ITS OTHER HALF IS OPEN:
+    one point marked "not a start" outright makes a long drawing unpackable
+    (lib/pointpack.js), its working copy sixteen times the size, which is
+    how the storage came to refuse it.
+
+AND ONE OF CAL'S OWN, found reading for 3: ~~Flip: a photo switched off went
+out with the post~~ (`buildSharePayload` never asked `photoEnabled`). **FIXED
+Dec 24, #1526.**
+
+ITS SPEED NOTES (PERF.md), and where each stands:
+- **Skribl's listing asks for each artist on a page, one at a time** (26
+  reads where 3 do, with a trial change). NOT TO BE BUILT as it stands: that
+  listing is Skribl's own old Gallery page's, kept for old links ("nothing
+  new is built for them"); Blooby's own Gallery reads each artist with its
+  row. First told to the owner as Blooby's Gallery, and corrected the same
+  hour. NOT MEASURED: how many reads Blooby's own Gallery page makes; the
+  audit names two repeated counts of recent plays in social/gallery.py, and
+  index gains it calls uncertain. Measure before proposing anything.
+- **The editors' files sent as about eight** (the Pad ready a third sooner on
+  its rig, and the first thing seen a little later). Our own "eight files" of
+  Dec 20, measured with our own rig. The owner, Dec 24, asked again: "Yes,
+  stay on drawing first" (18b, above).
+- **The Pad's save stutters just under 20,000 points**, where packing begins
+  (75 ms against 19 at 4x slower): try packing from 8,000 to 10,000 points,
+  then measure the restore and two tabs. OPEN.
+- **Hot's reads**: its own word is "profile separately". OPEN, with the
+  Gallery's count above.
+
+AND TO LOOK AT AGAIN, from its follow-ups: the WebM export (a three-page flip
+at 4 fps wrote one video block and said it had succeeded, in its loaded run;
+not reproduced by it outside that run, and not tried here); the names of art
+links and the keyboard on How it works' strip of examples, with a screen
+reader.
+
+## 6bj. Signing in the usual way: a code by email beside the passkey (owner, Dec 24: "Can you login the conventional way?") — PARKED by the owner the same morning
+
+THE OWNER SAID, Dec 24 at about 8:00 AM, of the page "Blooby, walked" (kept as typed):
+
+"I like all your ideas.  Can you login the conventional way?  With an email or text confirmation, or passkey?"
+
+And at about 8:15 AM, to the answer below:
+
+"Hold off on the email (and text) stuff for now.  Keep going on the other stuff"
+
+WHERE IT STANDS: today a passkey only, and Blooby keeps nobody's email or
+phone number (social/models.py, Person). "Passkeys with a link by email" was
+the owner's "all yes" of Nov 10: the passkey half is built, and the email
+half has waited since on an email service ("prices compared, asked first").
+
+WHAT WAS ANSWERED (DECISIONS.md, "The owner's yes to the walk's picks",
+SIGN-IN, ASKED AND PARKED):
+- CAL'S PICK: keep the passkey, and add a six-digit code by email (a code,
+  not November's link: it works whichever device the mail is read on); an
+  email asked for at joining, and optional; NO TEXT (a bill that grows with
+  use and that strangers can run up, phone numbers kept, and the easiest of
+  the three to steal).
+- WHAT IT COSTS, as looked up on Dec 24 (prices move: look again before
+  asking): Resend sends 100 emails a day free and about $20 a month past
+  that; Postmark $15 a month for 10,000; Twilio about 6 cents a text. MONEY,
+  so the owner's yes before any sign-up.
+- NOTHING IS MOCKED OR BUILT. When it is picked up: a mock first (joining
+  with an email, the code's screen, what a wrong or a late code says), then
+  the service chosen with the owner, then the build. It changes what Blooby
+  keeps about a person, so Privacy's words change with it.
 
 ## 7. The honest state
 

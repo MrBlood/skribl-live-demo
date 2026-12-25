@@ -101,6 +101,40 @@ post" now. STILL STALE, AND SAID: its drawn answer under a comment stops on
 today's site (a press in the comment's Pad times out), so the thread it makes
 has words and no drawn comment; the run says so and goes on.
 
+## Walking a practice Blooby
+
+Three tools kept from the walk of Dec 24 (the owner: "Does it work?  Is it
+beautiful?"), each run on `practice_site.py`'s folder with its site up, and
+best `--dressed`, as blooby.app serves it. None is a suite, and each writes
+outside the repository.
+
+`story_walk.py FOLDER` walks one small story on a phone and photographs
+every step: a newcomer joins on an invite, types a line, is interrupted and
+comes back, draws a hill through the real Pad, posts; a friend (Juno) draws
+back a moon; the first artist comes back to Home, Activity and their own
+post. Each step's picture, its seconds and anything the page complained of
+go to `FOLDER/story-light` (`--scheme dark` for the other); `ids.json` there
+names the post and `people.json` keeps the newcomer's cookies, so a mock of
+that post has its scene. About a minute and a half. A second run with the
+same handle signs in again rather than joining; `--handle` makes another
+newcomer, and one more hill.
+
+`tour.py FOLDER WHO` opens some forty-five addresses as one person (or as
+`stranger`) and photographs each whole, at `--sizes` phone (402 by 874),
+phone360, tablet, laptop or desk, and `--schemes` light, dark. For each it
+says what broke: the page's own errors, every answer of 400 or more,
+pictures that did not load, a page wider than its screen, controls under
+30px. It is the white glove's camera (docs/THREE-DAYS.md, 6): run it as the
+owner for the screens full, and as somebody new for them empty.
+
+`authz_probe.py FOLDER` is one person against another's things: a member
+tries what only a thing's owner or an admin may do (about thirty doors),
+then nobody signed in, then the owner's own browser with no token and with
+the right token sent from another site. Then the database is read again,
+and its last line is what matters: NOTHING CHANGED. It goes through any
+door it finds open, so it refuses a site that is not this machine's. Ten
+seconds; run it after any change to who may do what.
+
 ## Mocks
 
 `mock_comments.py` shoots the comment thread the owner said yes to on Nov 17

@@ -77017,3 +77017,317 @@ Home. Main's watch opened issue #1527 at 6:34 PM. THE JOB, RUN AGAIN, WAS GREEN,
 
 LEARNED: A COMMENT THAT SAYS WHAT EVERY RECORDER DOES IS CHECKED AGAINST EACH. Three had been moved to the frame's
 own time and the comment written for all four.
+
+## After v331 -- Handoff, Dec 24 evening: Blooby walked first-hand and mended where it broke, twelve of an outside audit's fourteen, Three small looks, and the next session asked for
+
+Written at about 7:50 PM on Dec 24 (Mountain Time). The session began at 6:14 AM, opened by the session before
+it with docs/NEXT-SESSION.md's message, and ran at max effort; the owner was there, on and off, from about 6:40 AM.
+The note it was opened with is `git show d85a44c:docs/NEXT-SESSION.md`.
+It adds to "Handoff, Dec 24 morning" and CARRIES EVERYTHING THAT WAS OPEN THERE AND IN THE TWO BEFORE IT, so
+what waits is in one place: here. Not sealed since v331, and that is fine.
+
+THE OWNER, at about 4:35 PM: "Yeah.  Start a new session when you can and be comprehensive with your handoff
+and tidy". SO THIS SESSION ENDS HERE AND OPENS THE NEXT ONE, as the two before it did: with
+docs/NEXT-SESSION.md's message, said to be from a session and never in the owner's voice. IT WAS THE OWNER WHO
+ASKED, FOR THE SECOND DAY RUNNING. The agreements say to offer a fresh session at a natural stop, before it is
+asked; the stop was 3:44 PM, when #1525 merged, and it was not offered.
+
+WHAT THE DAY WAS WEIGHED AGAINST, in the owner's words of 7:05 AM (they are in WORKING-AGREEMENTS.md now, "What a
+day's work is weighed against"): "I thought we were going to improve blooby -- efficiency, speed, ui/ux, Security,
+edge cases, performance, error handling.  Is that what we are doing?  Are we doing everything the best way?  Does
+it work?  Is it beautiful?" So Blooby was USED first, as a newcomer, an artist and a friend, and the day's work
+came out of that walk and, from noon, out of an outside developer's audit the owner sent.
+
+MERGED today (Mountain Time), each with its own entry above:
+- #1520, 7:19 AM: three checks that cried wolf on main, each made to happen and then mended.
+- #1521, 8:10 AM: a Flip video's frame is the same each time round (a fix); the walk and the first security pass,
+  recorded.
+- #1522, 10:46 AM: Saved means saved in the Studio (the walk's A); the Gallery's empty words (C); the tip only
+  for those who were here before the move (E); a rule that no page uses the camera, the microphone or the
+  location (S2).
+- #1523, 11:53 AM: it is you, asked once more: the passkey shown first before one is added or removed or the
+  account deleted (S1).
+- #1524, 2:06 PM: with no signal, Blooby's own page in the app (D); an editor that does not come is put away,
+  with a way back; what did not go (a heart, a repost, a bookmark, a follow) is said where the person is looking.
+- #1525, 3:44 PM: the developer audit's first fixes, nine of its fourteen.
+- #1526, 5:59 PM: the developer audit's second fixes: a photo switched off is still the drawing's (and in Flip no
+  longer goes out with the post); Keep for later files the whole drawing or leaves it waiting; one draft saved
+  from two tabs keeps both.
+- #1528, 7:10 PM: Three small looks, the owner's yes to all: the Pad's two lines from the Studio, Make's fit and
+  fade, and the arrow keeps the piece.
+- #1529, 7:21 PM: main red after #1526 and not of it: the pill's check reads the frame's own time (a check's
+  mend; nothing of Blooby changes).
+- This entry's own pull request: the handoff, FUTURE.md 6bi and 6bj, three tools kept from the walk, the pointer.
+
+MAIN, every job read unless it says not:
+- After #1520 (51603214466): TWO REDS, both in verify_flipwater. One was the second-loop row, in the very words
+  #1521 mends. THE OTHER WAS NOT FOUND AND IS OPEN: sqlite 6/16, "the feed's player plays the Flip, each page
+  with its paint (none of its frames bare once it plays)". Every frame was read at this box's speed, slowed four
+  and eight times, and with the third page's answer held three seconds: never bare. The row now names the look it
+  is red for, so the next red says which (the entry "The owner's yes to the walk's picks" has it).
+- After #1521 (51611812641), #1522 (51637422101), #1523 (51647772526), #1524 (51667074390) and #1525
+  (51680558042): 30 of 30 green each (and the smoke job skipped, as on every push to main).
+- After #1526 (51698087353): 29 green and ONE RED THAT WAS A CHECK'S: sqlite 1/16, verify_socialfollow 88/89, the
+  posts' fade under Reduce Motion read as one step of 0.65. Main's watch opened issue #1527 at 6:34 PM. The job,
+  run again, GREEN, and the issue closed itself at 7:01 PM. Its cause was made to happen and mended (#1529, the
+  entry above this one).
+- After #1528 (51707279446), THREE SMALL LOOKS' FIRST FULL RUN, both lanes: 30 of 30 green, read at 7:47 PM.
+- After #1529 (51708696522): begun at 7:47 PM, behind that one. NOT READ. After this entry's own merge: it
+  waits behind #1529's. NOT READ. Both are documents and one check's recorder; THEY ARE THE NEXT SESSION'S FIRST
+  JOB, every job.
+- Issues: #1519 opened by main's watch at 6:48 AM and closed by itself at 8:26 AM. None open as this is written.
+  No pull request open but this one.
+- LIVE: blooby.app looked at from outside at 7:18 PM: it serves main as of #1528 (six of today's files byte for byte
+  main's: lib/savedrafts.js, editor_draft.js, flip.js, lib/othertab.js, the site's social.css and compose.js).
+  A stranger meets only the splash (the front page and seven other addresses: "Coming soon.", and Sign in),
+  the API answers "locked" (403), and POST /pace is refused (403). NOTHING OF TODAY HAS BEEN ON A REAL PHONE.
+
+THE OWNER'S WORDS TODAY, whole, in order (what came of each is in the entries above):
+- about 6:40 AM: "What comes next in the plan?"
+- about 6:41 AM: "It's fine"
+- about 6:50 AM: "You have not told me the plan"
+- about 6:57 AM: "It's fine was the hop.  Is all this work worthwhile?  Are you making blooby better?"
+- about 7:05 AM: the seven words, above.
+- about 8:00 AM, of the page "Blooby, walked": "I like all your ideas.  Can you login the conventional way?  With
+  an email or text confirmation, or passkey?"
+- about 8:15 AM: "Hold off on the email (and text) stuff for now.  Keep going on the other stuff"
+- about 12:12 PM, with the audit's package: "Does this tell you anything new? You can wait to read this? It's an
+  unfinished audit but some observations"
+- about 1:25 PM: "Where are we?"
+- about 1:48 PM: "Three small looks is yes to all"
+- about 3:27 PM: "Where are we?"
+- about 3:37 PM, with a picture of the audit's "Measured speed improvements": "Did you get the data to show you
+  how to achieve this:"
+- about 3:42 PM, to "For the Pad's start, shall I stay on drawing first, as you chose on Dec 20?": "Yes, stay on
+  drawing first"
+- about 4:35 PM: "Yeah.  Start a new session when you can and be comprehensive with your handoff and tidy"
+ASKED AND NOT ANSWERED IN WORDS: "Shall I put the speed work down and mend the audit's finds first?" (about 12:16
+PM) and "Keep mending the audit's finds before going back to speed?" (1:27 PM). Cal went on mending, by the
+owner's own rule that a way to lose what a person made is mended first; the owner saw each status after and did
+not say otherwise. It is not a yes on file.
+
+SAID WRONG TO THE OWNER, AND CORRECTED THE SAME HOUR: at 3:40 PM, that Blooby's Gallery asks the database for
+each artist one at a time, and that the audit's fix for it would be built next. Read against the code before
+building: that is Skribl's OLD Gallery page's list, kept for old links; Blooby's own Gallery reads each artist
+with its row. Said at about 4:27 PM, taken off the list, and corrected in #1525's entry where it was first
+written (the entry "its second fixes" has the whole of it).
+
+WHERE THE OWNER'S SEVEN WORDS STAND, said plainly:
+- EDGE CASES: the day's real work. Twelve of the audit's fourteen ways to lose a drawing or get it back wrong
+  are mended; a drawing made from the Studio is in the Studio when the Pad says Saved, and when you leave by the
+  arrow; an editor that never comes is put away. OPEN: the audit's fifth (two tabs, one photo), below.
+- ERROR HANDLING: with no signal the app shows a page of Blooby's own; a heart or a follow that fails says so
+  where you are looking; a save the phone refused is no longer called kept. OPEN: Skribl's own offline page's
+  words; the audit's note on a WebM export.
+- SECURITY: a first pass, on a practice site (forty-nine tries at other people's things, a block, a letter, the
+  limits, the sign-in code read whole): nothing got through. It found S1 and S2, both built. OPEN: S3 (a
+  question for the owner, below); and NOT DONE: the site's 19,000 lines read line by line, every corner of what
+  is uploaded, the libraries against known holes (no tool for it here), www.blooby.app.
+- SPEED AND PERFORMANCE: NOT IMPROVED TODAY, and nothing measured here. The audit's measures were read; the
+  owner chose again: drawing first. Its next piece is named in FUTURE.md 6ay 18b. Blooby's own Gallery's reads
+  have not been counted.
+- UI/UX: the Gallery's empty words, the tip, the Pad's two lines from the Studio, Make's fit and fade after a
+  draw-back. OWED: the pictures of "your own post" (below). The one board of the white glove is not begun.
+- EFFICIENCY (how the work is done): four long runs of the checks today (49, 38, 85 and 62 minutes), and the
+  breaks before each. The last was avoidable: the quick checks that read the code were run after the long run,
+  not before it. Far more than the hour a day the owner was told. verify_ux stands at 512 s of CI's 600 and is
+  not split.
+- DOES IT WORK? Walked first-hand this morning on a phone, light and dark (a newcomer joins, writes a line,
+  draws a hill, posts; a friend draws back a moon; the first artist comes back): yes, with no error on any
+  page, and eight finds, A to H. A, C, D and E are fixed, B and G built on the owner's yes, F is owed as
+  pictures, H is open.
+- IS IT BEAUTIFUL? Said to the owner with the pictures: mostly yes; clean, alike, and plainly Blooby. The eye
+  is the owner's.
+
+WHERE THE THREE DAYS STAND (docs/THREE-DAYS.md), after today:
+- Day one: 1 (nothing is ever lost) went much further than the brief asked, by the audit. 2 (the wait a hand
+  can feel): the stopwatch counts the Pad and Flip where they open over a page; its last piece (the Pad opened
+  from the Studio) is PARKED, said to the owner that morning: it measures, and nobody feels it. The drawer's
+  markup out of the page is drawing first's next piece.
+- Day two: 3 (a private piece all the way home): "Saved" is true of the Studio, the two lines are quieter, the
+  arrow keeps the piece, and a piece opened from the Studio saves itself. NOT DONE of 3: Kind Kitten as the
+  test (getting back to an earlier try without giving up today's), and whether Text opens by itself when the
+  only thing made was words. 4 (the first five people): walked once, as the story; NOT DONE: one, two and three
+  artists to watch, the reply interrupted and sent again, whose hand is whose. 5: done before today. 6 (the
+  white glove): a first pass on a phone, light and dark, every screen a person meets; NOT DONE: 360 wide, a
+  tablet, a laptop, a desk, and its one board.
+- Day three: its moment ("the first artist discovers what their friend saw") is the walk's F, and the pictures
+  owed. Art in all its forms, and what to say to the first friends: not begun.
+
+WHERE THE AUDIT STANDS: FUTURE.md 6bi, each of the fourteen by its number. Twelve mended; the fifth and the
+thirteenth open. The package itself is in no tree (the repository is public): the owner has the file.
+
+WHERE "THREE SMALL LOOKS" STANDS (https://claude.ai/artifact/DV66RmNjSjPkoY2BcKQawi; the owner's "yes to all"):
+1, 2, 3 and 5 built (#1528); 6 and 7 are as things are; 4 IS OWED, next.
+
+OWED TO THE OWNER, PROMISED AND NOT MADE: THE PICTURES OF "YOUR OWN POST". Their yes to all took the fourth line
+as written: "Your own post: I mock my two ideas, unless you tell me yours." The owner has told none.
+- WHAT IS WRONG TODAY (the walk's F): on her own post, on a phone, with a tall drawing, nothing on the first
+  screen says a friend answered; the draw-back is a small tile a screen down. Home and Activity say it well.
+- THE TWO IDEAS: (A) Home's own answers line (the small tiles and "Juno drew back", `a.db-peek` in
+  _post.html) at the foot of the drawing on the post's own page; (B) the friend's draw-back, small, in a corner
+  of the artist's own drawing.
+- READ THE RECORD FIRST: "Draw-backs on Home" (Nov 29) left that line off a post's own page on purpose ("its
+  strip says it"), and "The art's impact is known, and rewarded by its viewers" (WORKING-AGREEMENTS) says to
+  ask for the owner's ideas first. So the mock shows "now" beside A and B, and says what Nov 29 decided.
+- THE SCENE, in about fifteen minutes: `harness/tools/practice_site.py FOLDER --dressed` (DEMO_FAST=1 will
+  do), then `harness/tools/story_walk.py FOLDER` in light and again in dark with another handle. Its last two
+  pictures are "now"; ids.json names the post; people.json holds the artist's cookies for the mock's own page.
+- AS ALWAYS: a phone (402 by 874, touch) and a desk, light and dark, measured, as a private page, the question
+  in plain words under the pictures, never in the card. Nothing built without a plain yes.
+
+OPEN, AND NOT THE OWNER'S TO ANSWER (fixes merge on green; each says what it takes):
+1. THE AUDIT'S FIFTH: a drawing can come back over another tab's photo (one name, `pad:photo`, for every tab).
+   THE LAST OF THE FOURTEEN THAT BRINGS A DRAWING BACK WRONG. FUTURE.md 6bi, 5, has the plan: about a day,
+   seven suites read the key by name, rehearsed and read cold, since it changes where things live. Put to the
+   owner today with that. Then "Keep for later" can file a drawing with its photo (the sixth's other half).
+2. THE FOURTEENTH'S OTHER HALF: one point marked "not a start" outright makes a long drawing unpackable
+   (lib/pointpack.js), its kept copy sixteen times the size.
+3. THE WALK'S H: on a slow phone the wrapping paper pops as the Post sheet settles (lib/postsheet.js `settle()`
+   begins its 380 ms glide before the first heavy frame). An idea, not tried: the glide made paused and played
+   two frames on, or the paper's tiles decoded first. Measure on a quiet box.
+4. verify_flipwater's row, above: red once on main, not found.
+5. SUITES NEAR CI'S LIMIT, as timed here today, three at a time: verify_ux 512 s of 600; verify_socialcomments 746
+   of the 900 it is given; verify_socialprofile about 470 of 600. Split one (a second file through runpy, as
+   verify_socialapp2 was today) when its hour comes.
+6. THE SAME KIND OF CHECK AS THE MORNING'S THREE: verify_socialfollow's pill went red on main this evening and
+   is mended (#1529, the entry above). Three recorders in verify_socialdrawback still stamp their frames by the
+   check's own clock (FRAMES21, GLIDE22, the card that grows; WORKING-AGREEMENTS names them). Mend each when it
+   goes red, by #1529's recipe, or in the checks' hour.
+7. SKRIBL'S OWN OFFLINE PAGE says "This page opens without a signal once it has been opened with one", and it
+   takes two opens; its title says "Skribl · offline" on blooby.app.
+8. FROM THE AUDIT'S FOLLOW-UPS: a WebM export that wrote one video block and called it done (in its loaded run;
+   not tried here); the names of art links and the keyboard on How it works' strip, with a screen reader.
+9. A POSTED DRAWING OPENED AGAIN (Wrap it again, the Library's Edit) was filed in the Studio at Done as work in
+   progress from 10:46 AM (#1522) until #1528. On the live site only the owner is a member: a stray piece
+   in their Studio from those hours, if any, is theirs to delete.
+10. AN EXPERIMENT, UNMERGED AND UNMEASURED: branch `cal/pad-ahead`, one commit (ab282b4), forty lines in
+    social/static/compose.js: as a finger touches the pencil, the Pad's page is asked for and its files fetched
+    quietly into the browser's own cache (the owner's plan of Nov 8, "What instant means", its fifth). To be
+    measured (harness/tools/firstink.py, Home to Draw, main and it in turns) and shown to the owner before
+    anything of it merges. KEEP THE BRANCH until then.
+
+WAITING FOR THE OWNER, in plain words, the default first (none is a yes until it is said):
+1. YOUR OWN POST: the pictures come first (above), then "A, B, or yours?"
+2. S3: does blooby.app's name point straight at Render, or at Cloudflare first? It decides whose address the
+   sign-in limits count. No default: a fact only the owner's accounts show.
+3. THE THIRTEENTH: one line asked of the live database on Render (`SHOW lc_ctype`), to know whether a search
+   for "été" finds "Été" there. Default: ask it when next at Render.
+4. NEW WORDS AND ONE WAIT, for the owner's eye, each built as a fix: "in another tab" (a draft saved from two
+   tabs is kept as a copy, and says so); the Back that shows under "Opening the Pad…" when nothing has come in
+   six seconds (or an editor's page has come and not said ready in twelve); the arrow may wait up to two seconds
+   to keep a Studio piece; and How it works does not yet say the arrow keeps it. Default: as built; a sentence in
+   How it works if wanted.
+5. SIGN-IN BY EMAIL OR TEXT: PARKED by the owner at 8:15 AM. FUTURE.md 6bj has the answer given, the prices
+   looked up, and Cal's pick (a six-digit code by email beside the passkey; no text). Nothing until it is
+   picked up again.
+6. THE DEC 24 AUDIT'S PACKAGE in the repository, which is public? Default: no; our own words for what it found
+   are in the record, and the owner has the file. (The Dec 22 auditor's, the brief's "With me" 7: default yes,
+   as the three before it.)
+7. WORDS DOWN THE MIDDLE on a computer (https://claude.ai/artifact/NvMQUrpZ18qW94EYaD6UYn). Default: yes.
+8. THE PHONE LOCKING UP: which screen, a screenshot, whether closing always cures it, the Copy log
+   (blooby.app/skribl-pad?inputlog in Safari), and whether the pull un-sticks it.
+9. THE STOPWATCH'S NUMBERS from the owner's phone: the three of "Where that time goes", and the Pad's and Flip's
+   own. And the page-to-page fade (0.28 s) as the first thing to try shorter if a tap still feels long: a mock
+   first.
+10. UNDER REDUCE MOTION THE TICK IS STILL GIVEN ON ANDROID. Default: keep.
+11. PRIVACY'S NEW SENTENCE (Dec 23) is Cal's wording: the owner's to change.
+12. G16'S SENTENCE in Make. Default: yes, in the words the Pad already uses of a drawing.
+13. THE TONGUE'S TWO OFFERS: a stroke of the owner's own hand in its place; B's curled tip as a touch.
+14. A HELPER for a cold read (the drawer's markup, and now the fifth). And BLOOBY AS AN APP STORE APP (FUTURE.md
+    6bh): the owner's, and money; an idea on file.
+15. THE BRIEF'S "WITH ME", 2 TO 6, one at a time: the iPhone by eye and ear (docs/DEVICE-CHECKLIST.md); the two
+    developer demos, blooby.app/feed and /host/ (default: both go on to Home before the lock comes off); the
+    Gallery's address /explore (default: leave it until the name is settled); Flip's Loops on the video's own
+    page (default: yes, a picture first); the first steps' heading (default: keep the count).
+16. AFTER THE THREE DAYS, THE OWNER'S PICK OF WHAT IS NEXT: "Draw to it", drawing live (FUTURE.md 6bg), or a
+    moving glimpse when a drawing's link is shared.
+
+THE OWNER'S OWN STEPS, unchanged but for the first: the device check (docs/DEVICE-CHECKLIST.md opens with ten
+minutes of it; TODAY'S NEW LINES are six sections marked Dec 24: Saved means saved in the Studio; It is you,
+asked once more; No signal, in the Home Screen app; Opening a file, and what comes back; A photo switched off,
+and what waits from another tab; Three small looks); the name searched before friends come; GitHub's old branches
+(this session's are named under STALENESS); the effort variable; P1, backups, which is money. BLOOBTOOB.COM is at
+Cloudflare and is NOT to be pointed anywhere until the owner says so. Inviting friends (21) waits for the owner's
+device check.
+
+THE PRIVATE PAGES made this session, the owner's: "Blooby, walked"
+(https://claude.ai/artifact/Q68wHeXvR9RTbsmq6bsSCp), "Blooby: three small looks"
+(https://claude.ai/artifact/DV66RmNjSjPkoY2BcKQawi), "Blooby with no signal"
+(https://claude.ai/artifact/KaxcSDav9u6HTZLvdMKXfH).
+
+THE NEXT SESSION'S FIRST JOBS, in this order:
+1. MAIN: any run this entry says was not read, every job.
+2. BLOOBY.APP FROM OUTSIDE: the splash for a stranger, and today's files live.
+3. THE PICTURES OWED: "your own post", as above. They are day three's moment.
+4. THE AUDIT'S FIFTH, then the fourteenth's other half: the last ways a drawing comes back wrong.
+5. SPEED, the owner's yes twice: drawing first's next piece (How it works' markup: rehearsed, read cold),
+   measured before and after (verify_firstopen, harness/tools/firstink.py). And count Blooby's own Gallery's
+   reads before proposing anything there.
+6. THE REST OF THE WALK: Flip, the Pad's tools, drawers and menus, comments and drawn comments, letters, the
+   face, search, Settings; 360 wide, a tablet, a laptop, a desk (`harness/tools/tour.py`), toward the one board.
+7. SECURITY, what the first pass left; `harness/tools/authz_probe.py` again after any change to who may do what.
+8. THE CHECKS, an hour: verify_ux split; verify_socialdrawback's three recorders.
+
+STALENESS, CHECKED (docs/TIDY.md, its procedure):
+- THE TREE: clean; the session's branch equal to main; one worktree; no stash; no pull request open but this one.
+- NOTHING RUNNING: no server, browser or database of the session's (the practice site stopped: its folder goes
+  with the container; a new session builds its own, twelve minutes, or three or four with DEMO_FAST=1).
+- START-HERE.md: its opening block and "Known-open" read; they point to 6ay and to the newest Handoff, and
+  nothing in them needed changing. "The live demo" has had the no-signal page's switch since #1524.
+- FUTURE.md: 6ay built no item today (the day was fixes and three looks); 18b has the owner's "Yes, stay on
+  drawing first"; 6bi (the audit) and 6bj (sign-in by email, parked) are new.
+- WORKING-AGREEMENTS.md: its read order as it was. MISSION.md's count is 227 in both places: one quote of today
+  (the seven words, added that morning); nothing said later was about the mission.
+- docs/NEXT-SESSION.md points here.
+- NOTHING OF BLOOBY'S WAS REMOVED today but two sentences (the Gallery's old empty words: no file names them now).
+- NO COLOUR TOKEN CHANGED, so docs/COLOR-TOKENS.md was not made again (the fade's two names are its own rule's,
+  not the theme's).
+- THE DEAD-CLASS SCAN (docs/TIDY.md): none.
+- `verify_docs` green, and the gate's list.
+- OUTSIDE THE TREE: the day's test folders and databases in /tmp removed. BRANCHES ON GITHUB, merged and the
+  owner's to delete: cal/no-signal-page, cal/open-a-file, cal/passkey-shown-first, cal/audit-photo,
+  cal/three-looks. ONE TO KEEP: cal/pad-ahead (the experiment, above). cal/three-days-dec24 is the session's
+  own, equal to main.
+- NOT SEALED since v331.
+
+LEARNED, FOR WHOEVER COMES NEXT (the entries have the rest):
+- THE BOX IS ONE BOX. A long run wants it quiet, three suites at a time; every look, probe or first run beside
+  one can turn a timing row red. So: first runs and the breaks BEFORE the long run, the long run once the code
+  has stopped moving, and WRITING while it runs (the record, the pull request, the next change's rows on paper).
+  Today's long runs: 39 suites in 49 minutes, 43 in 38, 82 in 85, and 42 in 62.
+- THE GATE FIRST, THEN THE BREAKS, THEN THE LONG RUN. `harness/gate.sh` is a minute and a half and reads the code
+  as text. Run after an 85-minute run instead of before it, it found a colour written into a rule; the mend
+  touched the site's stylesheet, and that asks every site suite again: 62 minutes more.
+- BREAKS FIRST, THEN THE LONG RUN. Each set of breaks today changed the code or a row: a flag nothing needed, a
+  row that stopped a file too early, a race, a row that never pressed the real button. After the long run, each
+  would have cost it again.
+- A CONTROL IS A RUN TOO: a suite green alone and red beside two others was a race in the code, not the box.
+- ONE TREE FOR TWO PULL REQUESTS' LONG RUN: a detached worktree, main plus each branch's commits picked onto it
+  (`git cherry-pick origin/main..branch`), the union of their suites run once there. Each pull request says
+  the run was on the tree that holds both, and merges on its own gate and smoke.
+- `harness/tools/breaks.py` takes its SUITE from the folder it is run in and its code from a worktree of that
+  folder's HEAD: nothing is committed there, and no suite file edited, while it runs.
+- AN OUTSIDE PACKAGE IS READ AS TEXT, IN A FOLDER OF ITS OWN, AND NEVER RUN (`python3 -I` to print a file). Its
+  findings are tried by hand on today's code before they are believed, and written in our own words. Its
+  measures are of ITS addresses: which screen asks which address is read off the code before a speed-up is
+  promised to the owner (the Gallery, said wrong).
+- A THING READ IN THE CODE IS SAID AS READ, NOT AS FOUND, until a row is red on it.
+- A WALK IS MADE IN BLOOBY'S OWN DRESS (`practice_site.py FOLDER --dressed`): an editor on a page the site does
+  not call home behaves differently, and the first walk of the Studio was wrong for it.
+- THE THREE TOOLS KEPT FROM THE WALK, each on practice_site.py's folder (harness/tools/README.md, "Walking a
+  practice Blooby"): `story_walk.py` (the story, photographed: a minute and a half), `tour.py` (every page as
+  one person, at five sizes, with what broke), `authz_probe.py` (one member against another's things, then the
+  database read again: ten seconds). Each was run once from its place on the day's code before it
+  was kept: the probe, 49 tries, none through, nothing changed; the tour as the owner at 360 wide, a tablet
+  and a desk, and as a stranger; the story in dark, 28 steps, no complaint.
+- AN ANSWER TO THE OWNER ENDS THE TURN, WHOLE; a line said while tools run reaches them cut short. And a
+  status that promises a time says what the time depends on: "merged by 6:15 PM" hung on a run not yet begun.
+- OFFER THE FRESH SESSION AT THE NATURAL STOP. Two days running the owner had to ask.
+- A RED ON MAIN IS READ BY ITS OWN NUMBERS BEFORE ANYTHING IS SAID OF IT: the row's two fades, 0.258 and 0.651 in
+  the same minute, and a recorder reading a different clock from its three neighbours, said "a check's" before
+  the second try did. The second try (green) closed the issue; the mend is what stops the next one.
+
+RUNNING, AND REMOVED: nothing is running. The practice site and the test servers are stopped, PostgreSQL is down,
+the scratch worktrees are removed. This session's hourly check-in (16 past the hour) is taken off as it goes
+quiet, after the owner is told; no other scheduled task is this session's.
