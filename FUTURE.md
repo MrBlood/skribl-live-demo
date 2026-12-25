@@ -4115,16 +4115,23 @@ THE FOURTEEN, by the audit's own numbers:
 4. ~~**An older "Open it" writes over a newer drawing** (High).~~ **FIXED Dec
    24, #1525** (lib/othertab.js `swap`).
 5. ~~**A drawing can come back over another tab's photo** (High).~~ **FIXED
-   FOR THE PAD** (built Dec 24, night; read cold and mended Dec 25): each
-   photo, song and wrap's paper has a key of its own in the store, which the
-   drawing's copy names. No page deletes bytes: a sweep takes what no copy
-   names and no open page holds, and who holds what is WRITTEN DOWN beside
-   the slot, never asked (a tab asleep answers nothing). The old one keys
-   are moved, never deleted. A picked file is the drawing's once the editor
-   has taken it. A paper's key follows its bytes, and is named once they
-   have landed (lib/othertab.js `bytes()`, lib/draftstore.js `has` and
-   `delIf`, editor_draft.js; verify_ownbytes, verify_ownbytes2; DECISIONS.md,
-   "Each drawing's own bytes").
+   FOR THE PAD** (built Dec 24, night; read cold twice and mended twice,
+   Dec 25): each photo, song and wrap's paper has a key of its own in the
+   store, which the drawing's copy names. No page deletes bytes: a sweep
+   takes what no copy names and no open page holds, and who holds what is
+   WRITTEN DOWN beside the slot, never asked (a tab asleep answers nothing).
+   The old one keys are moved, never deleted, by the first sweep that sees
+   them. A picked file is the drawing's once the editor has taken it, and
+   one re-added for the drawing's own record goes on being named as the
+   record named it until its own bytes have landed. A paper's key follows
+   its bytes, and is named once they have landed; a tab whose drawing waits
+   says its own waiting copy again (lib/othertab.js `bytes()` and
+   `slot.amend`, lib/draftstore.js `has` and `delIf`, editor_draft.js;
+   verify_ownbytes, verify_ownbytes2; DECISIONS.md, "Each drawing's own
+   bytes").
+   WHAT IT CANNOT MEND: a copy written by the code before names its file by
+   name alone, so where its bytes are looked for the same name is the same
+   file, as it always was for that code (the second read's fourth).
    FLIP HAS THE FAULT TOO AND IS NEXT, a pull request of its own (read off
    flip.js on Dec 24, night: saveNow, tryRestore, dropStoredMedia). With a
    photo, a song or a wrap's heavy paper, a Flip save writes a LITE copy to
@@ -4132,9 +4139,13 @@ THE FOURTEEN, by the audit's own numbers:
    under `flip:draft`, again at every save; the song's bytes once, under
    `flip:music`. One key each, for every tab; and a restore takes MEDIA ONLY
    from them, each by NAME against the lite copy's own. What it takes, with
-   the Pad's keeper AS MENDED (`bytes()`, `bases: ['flip:draft',
-   'flip:music']`, the slot's `hold`, `held` and `unhold` handed to it, and
-   `name` the slot's own key):
+   the Pad's keeper AS MENDED TWICE (`bytes()`, `bases: ['flip:draft',
+   'flip:music']`, the slot's `hold`, `held` and `unhold` handed to it,
+   `name` the slot's own key; `loose` for a kind found by its bytes alone,
+   if Flip has one; `slot.amend` when a key lands and the slot is another
+   tab's; a file re-added for a record goes on being named as the record
+   named it until its own has landed; "Open it" waits for what is still
+   coming):
    - `flip:draft:<id>` HAS ONE WRITER: an id that is this tab's for this
      document, made at its first save with media, made again when the
      document changes (flipDocGen), never taken over from a copy. The lite

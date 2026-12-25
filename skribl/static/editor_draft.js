@@ -150,8 +150,10 @@ const MEDIA_STORE_TIMEOUT_MS = 12000;   // Flip's SPILL_TIMEOUT_MS, for the same
    A COPY FROM BEFORE THIS names a file and no id: its bytes are read from the
    old one key, by name, as they always were, or from where that key's bytes
    were moved to (bytes().find). They are given a key of their own quietly
-   once they are back (ownKeyFor), and the copy names it as soon as it has
-   landed (nameSoon). */
+   once they are back (ownKeyFor: one try a visit, three seconds after the
+   file is taken), and the copy names it once it has landed (nameSoon). A
+   song whose length has not come yet goes on being said by its old record
+   until it has (currentMusicMeta). */
 const _mediaId = { photo: null, music: null };
 /* A PICK IS THE DRAWING'S ONCE THE EDITOR HAS TAKEN IT, AND NOT BEFORE (Dec
    25; the first build of this took it at the pick and handed it back on a
@@ -225,14 +227,14 @@ const padBytes = (padSlot && window.SkriblOtherTab.bytes && window.SkriblDraftSt
   wait: () => _wrapSeek
 }) : null;
 /* WHAT THE PAGE HOLDS IS NOT YET THE WHOLE DRAWING while a file is still on
-   its way in: one the editor is still looking at, the paper still being read
-   back, or a paper still owed (the store would not give it). "Open it" keeps
+   its way in: one the editor is still looking at, or a paper still owed
+   (being read back, or the store would not give it: wrapOwed). "Open it" keeps
    this tab's drawing in Drafts as the page holds it, so it must not while
    that is so (Dec 25, the second cold read: pressed in a reload's first
    moments, it filed the drawing without its song or its paper, wrote the
    other over its copy, and their bytes were then nobody's). It waits whole
    instead, its copy naming their keys (lib/othertab.js swap, `aside`). */
-function padStillComing() { return !!(_picked.photo || _picked.music || _wrapSeek); }
+function padStillComing() { return !!(_picked.photo || _picked.music); }
 function padKeepShown() {
   if (padStillComing() || wrapOwed()) return false;
   return window.SkriblOtherTab.keepShown();
@@ -261,8 +263,11 @@ function letBytesGo(kind) {
    next save", and nothing made one, so a page closed then left a copy that
    led only to the old one key). Unless the slot is another tab's newer
    drawing by now and nothing here is new: a save would make this older
-   drawing the newest (flushPadDraft says the same). Its own copy, if it
-   waits, goes on naming what it named, which the sweep leaves for it. */
+   drawing the newest (flushPadDraft says the same). Then its own copy, if
+   it waits, is said again where it waits, naming the key (slot.amend: Dec
+   25, the second cold read; it went on naming what it had named, and a
+   first paper's copy had named nothing, so the paper was nobody's once
+   this tab had gone). */
 function nameSoon() {
   if (PAD_DRAFT_OFF || !padSlot) return;
   if (draftRev === durableRev && padSlot.wouldMove()) {
@@ -337,8 +342,10 @@ function padPickRefused(kind, file) {
      drawing's own photo, handed over by the store a moment ago and still being
      opened, is superseded by the editor as any earlier pick is. Its record is
      the drawing's still: it waits again, and the store is asked for it once
-     more (it is there). One the store's own file was refused for is asked of
-     the person, as it was. */
+     more (it has it, if the pick came while the store's own file was on its
+     way in; over a card that was showing because the store had none, it is
+     asked and answers none again). One the store's own file was refused for
+     is asked of the person, as it was. */
   const rec = c.record;
   const attached = kind === 'photo' ? photoAttached() : !!(audioEl && audioEl._fileName);
   if (rec && !attached) {
@@ -453,14 +460,17 @@ function storeMediaBytes(kind) {
    ten touches); and the copy named the new key before anything was under it,
    so a write that failed, or a page that went first, left a copy that led to
    nothing while the paper it had kept lay unnamed, for the sweep.
-   Now A KEY IS MADE ONLY WHEN THE BYTES CHANGE, and THE COPY NAMES A KEY ONLY
+   Now A KEY IS MADE ONLY FOR BYTES THAT HAVE CHANGED (one for each try at
+   writing them: a write that failed is tried again under a new one, and what
+   the failed one may have left is nobody's), and THE COPY NAMES A KEY ONLY
    ONCE ITS BYTES HAVE LANDED. Until a new paper's have, the copy goes on
    naming the last that did, with the paper as it was kept then
    (_wrapKept.lite); when they land a save names them (nameSoon), and only
    then is the one before nobody's. The bytes set out as soon as the paper
    changes (scheduleAutosave), so by the save that follows they have usually
    landed. A write that fails leaves the last good paper named, the pill says
-   so as it does of a photo's (_wrapState), and each save tries again. Read
+   so as it does of a photo's (_wrapState), and it is tried again at every
+   change and every save. Read
    back, the settings are the quick record's and the bytes the store's
    (bringWrapBack). */
 let _wrapKept = null;      // { id, sig, lite }: the paper whose bytes are in the store, and what a copy says of it
@@ -583,9 +593,13 @@ function bringWrapBack(w) {
   };
   /* A PAPER NAMED WITH NO KEY has no name to be found by. It is a copy's from
      before the keys (under the old one key, or where that key's bytes were
-     moved to), or one the version before, put back, wrote again without the
-     key it did not know of: then it is among the papers kept. Each is tried,
-     and the one whose bytes are the ones left out is it (bytes().places). */
+     moved to); or one the version before, put back, wrote again without the
+     key it did not know of; or this code's own, a first paper whose bytes
+     had not landed as the copy was written. The last two are among the
+     papers kept, and stay there: no paper is taken while a copy names one so
+     (lib/othertab.js, `loose`). Up to eight places are tried, the likeliest
+     first, and the one whose bytes are the ones left out is it, by their
+     lengths (bytes().places; lib/wrappaper.js merge). */
   const seek = id
     ? S.get(padBytes.key('pad:wrap', id)).then((rec) => lay(rec) && laid(id))
     : padBytes.places('pad:wrap').then((list) => list.reduce(
@@ -1260,7 +1274,7 @@ function clearAutosave() {
   // next drawing's, whose copy names the same key, and until then this page
   // holds it (a paper still owed, its bytes not read yet, too: forgotten
   // here, its key was swept before the next drawing could name it). A wrap
-  // that has gone is let go at the next save (storeWrapBytes).
+  // that has gone is let go at the next change (storeWrapBytes).
   if (!PAD_DRAFT_OFF) sweepSoon();
   if (_mediaPresent()) return;
   if (!PAD_DRAFT_OFF) { letBytesGo('photo'); letBytesGo('music'); }
@@ -1837,19 +1851,22 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
   // sheet keep no draft, and leave the Pad's note alone.
   else if (!PAD_DRAFT_OFF && shapeNote) shapeNote.note('pad', null);
   // What no drawing names and nobody holds is taken away a little after the
-  // page has opened, never before its own drawing is back (lib/othertab.js
-  // bytes()). What this page holds is said with its first save, a moment on;
-  // until then the copy it opened names it.
+  // page has opened (lib/othertab.js bytes()). Its own drawing's photo and
+  // song are named by the copy it opened; its paper may be named by none (a
+  // copy with no key), so the sweep waits for the paper's read (`wait`). What
+  // this page holds is said with its first save, a moment on.
   sweepSoon();
   // The canvas shows, laid out early or not (_skribl_fit_boot.html; the early
   // script's own mark comes first): here, with a draft back in its own shape.
   document.documentElement.classList.add('skribl-fit');
 
   // ANOTHER TAB'S DRAWING IS WAITING (lib/othertab.js, T1): offered once the
-  // newest has opened. "Keep for later" files it under Drafts as it is: its
-  // strokes and ground (an autosave holds a photo's or a track's name, never
-  // its bytes, so those stay with the tab that had them). "Open it" keeps the
-  // drawing on screen in Drafts as Save draft would, media and all (D2).
+  // newest has opened. "Keep for later" files it under Drafts whole: its
+  // lines and ground, and its photo, its song and its paper, read by the keys
+  // its copy names (`later`, below); one that cannot be filed whole stays
+  // waiting. "Open it" keeps the drawing on screen in Drafts as Save draft
+  // would, media and all (D2), unless something of it is still on its way
+  // in: then it waits whole (padKeepShown).
   //
   // "Draft restored" is the offer's to say, once no question is showing: said
   // here at boot it sat on the question's words. The same words Flip says,
@@ -1971,13 +1988,16 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
 
 
 // ---------- Media bytes: IndexedDB capture, removal, and restore ----------
-// Bytes are written when the user picks a file, and written AGAIN on later
-// saves while that write has failed (storeMediaBytes, above) — never on every
-// autosave, which would be pure waste, and never on a restore, whose bytes
-// came out of the store a moment ago. Capture-phase listeners see the File
-// before any other handler can clear the input's value. A put that resolves
-// marks the slot durable; one that rejects or hangs marks it failed, which
-// keeps the amber pill up and arms the guard.
+// Bytes are written when the editor TAKES a picked file (padPickTaken), and
+// written AGAIN on later saves while that write has failed (storeMediaBytes,
+// above) — never on every autosave, which would be pure waste, and never for
+// a file the store handed back under a key of its own, whose bytes came out
+// of it a moment ago. (One back from the old one key is written once more,
+// under a key of its own: ownKeyFor. One found gone is written again:
+// bytesStillThere.) Capture-phase listeners see the File before any other
+// handler can clear the input's value. A put that resolves marks the slot
+// durable; one that rejects or hangs marks it failed, which keeps the amber
+// pill up and arms the guard.
 
 const _MEDIA_INPUTS = { photo: 'photoInput', music: 'musicInput' };
 const _MEDIA_REMOVES = { photo: 'photoRemove', music: 'musicRemove' };
@@ -2050,7 +2070,7 @@ Object.keys(_MEDIA_INPUTS).forEach((kind) => {
 
 /* THE BIN'S WAY BACK (editor_music.js putSongBack): a song the bin took and
    its Undo put back is the attached file again, its bytes back in the store,
-   as when it was picked; the remove listener above had deleted them. The file
+   as when it was picked; the remove listener above had let them go. The file
    is asked for before that listener lets it go (padMediaFile). Without it (an
    opened draft's file still being read), the bytes are the song's own. */
 function padMediaFile(kind) { return _mediaFile[kind]; }
@@ -2261,7 +2281,8 @@ if (typeof pendingMusicMeta !== 'undefined') {
 window.addEventListener('pagehide', () => { flushPadDraft(); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { flushPadDraft(); return; }
-  // Back in sight, perhaps after days asleep: what this page holds is said again, and asked for (bytesStillThere).
+  // Back in sight, perhaps after days asleep: what this page holds is said again, and the store is asked for it
+  // (bytesStillThere: at most once in half a minute of this page's own running clock).
   noteBytes();
   bytesStillThere();
 });

@@ -487,8 +487,10 @@
       try { opts.hold(holding()); } catch (_) {}
     }
     /* An id is this page's from the moment it is made: written down here,
-       before its bytes are, so no sweep ever sees a key nobody holds yet.
-       The page puts it where live() finds it in the same turn. */
+       before its bytes are, so that no sweep sees a key nobody holds yet
+       (unless there was no room to write the note: what a sweep then takes,
+       its holder writes again when it next asks). The page puts it where
+       live() finds it in the same turn. */
     function mint() {
       var id = Date.now().toString(36) + '.' + Math.random().toString(36).slice(2, 10);
       fresh[id] = true;

@@ -78237,7 +78237,7 @@ LEARNED:
 - A HOLD MADE BY THE SCRIPT HOLDS THE SCRIPT. To make a slow answer happen, it is slowed where it is made (in the
   page, or in the server), never by sleeping in the thing that is timing it.
 
-## After v331 -- Each drawing's own bytes: two tabs, two photos, and neither comes back over the other's (the developer audit's fifth, the Pad); a pick is the drawing's once the editor has taken it; and who holds what is written down, not asked (Dec 24, night, to Dec 25: built, read cold, mended, read cold again)
+## After v331 -- Each drawing's own bytes: two tabs, two photos, and neither comes back over the other's (the developer audit's fifth, the Pad); a pick is the drawing's once the editor has taken it; and who holds what is written down, not asked (Dec 24, night, to Dec 25: built, read cold, mended, read cold a second time, mended again)
 
 THE AUDIT'S FIFTH, the last of its fourteen not mended ("A drawing can come back over another tab's photo", High).
 The Pad kept ONE photo, ONE song and ONE wrap's paper in the store for every tab (`pad:photo`, `pad:music`,
@@ -78250,8 +78250,10 @@ THIS ENTRY IS WRITTEN AGAIN, WHOLE (it said it would be). The first build (Dec 2
 thirty-six rows, forty-two breaks every one red, eighty suites green and a rehearsal, and was told to the owner as
 "Fixed for the Pad". Its cold read (5:07 to 5:40 AM, one helper, on the owner's "All yes") found seven faults at
 its edges and a list of smaller ones, two of them plain ways to lose a wrapping paper: the report is whole in
-"Handoff, Dec 25 morning". What follows is the fix as it stands after them. What the first build did differently
-is said where it matters and nowhere else.
+"Handoff, Dec 25 morning". Mended for them, it was read cold a second time (9:20 to 10:03 AM, the owner's "Yes"),
+and that reader found four more at its edges and two that were older than the change: "READ COLD A SECOND TIME",
+below, and its report whole at the end of this entry. What follows is the fix as it stands after both. What the
+builds before did differently is said where it matters and nowhere else.
 
 THE MEND (editor_draft.js, EACH FILE'S OWN KEY; lib/othertab.js bytes(), one module for both editors;
 lib/draftstore.js, two new verbs):
@@ -78273,19 +78275,21 @@ lib/draftstore.js, two new verbs):
   call in the rule. If the copies, the notes or the old keys' places cannot ALL be read, nothing goes. A note
   seven days old is a page that died without saying so: ignored and removed (a page asleep that long finds its
   bytes gone when it wakes and saves, and writes them again: the holder, below).
-- THE OLD ONE KEYS ARE MOVED, NEVER DELETED (1, and 8's rollbacks). A page of the code before may still be open,
-  holding in memory what it wrote under `pad:photo`; it writes no note, it will name its file again by name alone
-  at its next save, and it never asks whether its bytes are there. So while a copy names a file of a kind with no
-  key, that kind's old one key stays where it is. Once none does it is MOVED: copied to a key of its own, its
-  place written down (`<key>:old`, `{ base: { id, name, at } }`), and only then deleted, and only if it is still
-  the record that was copied (`store.delIf`, a compare-and-delete in one transaction: an old page may have written
-  there meanwhile). A copy that names a file with no key is looked for under the old one key first and then, by
-  the same name, where that key's bytes went (`bytes().find`); a paper, which has no name, is tried in order: the
-  old one key, where its bytes went, then the papers kept, newest first, each taken only if it is the paper the
-  copy left out (`places`, and lib/wrappaper.js's own length check). The place is remembered a month, and for as
-  long after as a copy still names that kind with no key. Why moved and not left: put the version before back,
-  and that code takes whatever is under the old one key when its NAME is the copy's; left there, an old photo
-  would be drawn under a newer drawing whose photo has the same name.
+- THE OLD ONE KEYS ARE MOVED, NEVER DELETED, AND MOVED AT ONCE (1, 8's rollbacks, and the second read's 3). A page
+  of the code before may still be open, holding in memory what it wrote under `pad:photo`; it writes no note, it
+  will name its file again by name alone at its next save, and it never asks whether its bytes are there. So an
+  old one key is never simply deleted. It is MOVED by the first sweep that sees it, WHOEVER NAMES IT: copied to a
+  key of its own, its place written down (`<key>:old`, `{ base: [{ id, name, at }, ...] }`, the newest first: a
+  page of the code before can write there again, and that is moved too), and only then deleted, and only if it is
+  still the record that was copied (`store.delIf`, a compare-and-delete in one transaction). A copy that names a
+  file with no key is looked for under the old one key first and then, by the same name, where that key's bytes
+  went, the newest so moved that is still there (`bytes().find`); a paper, which has no name, is tried in order:
+  the old one key, where its bytes went, then the papers kept, newest first, each taken only if it is the paper
+  the copy left out (`places`, and lib/wrappaper.js's own length check). Each place is remembered a month, and for
+  as long after as a copy still names that kind with no key. Why moved, and at once: put the version before back,
+  and that code draws whatever is under the old one key under any drawing whose photo has that NAME. (Until the
+  second read it stayed where it was for as long as a copy named it so, and a drawing left waiting by the code
+  before can name one for weeks.)
 - A PICK IS THE DRAWING'S ONCE THE EDITOR HAS TAKEN IT, AND NOT BEFORE (4). The draft's listener runs first, on
   the pick itself, before the editor has looked at the file. The first build took the file there and handed it
   back on a refusal; a copy written while the editor was still looking named the old photo's name with the new
@@ -78294,7 +78298,10 @@ lib/draftstore.js, two new verbs):
   (editor_photo.js, editor_music.js, after their own check): `padPickTaken` makes the key, sends the bytes and
   asks for a save that names them; `padPickRefused` changes nothing, and what the pick took the place of on the
   page (a photo still coming back from the store, one asked for again) waits again and is asked of the store once
-  more.
+  more. AND A FILE RE-ADDED FOR THE DRAWING'S OWN RECORD, BY THE SAME NAME, GOES ON BEING NAMED AS THE RECORD NAMED
+  IT UNTIL ITS OWN BYTES HAVE LANDED (`_mediaWas`, `idNamed`: the second read's 1): by the record's key, or by its
+  name alone for a record from before the keys. So a visit in which the store answers nothing cannot turn a kept
+  file into one nothing names.
 - A PAPER'S KEY FOLLOWS ITS BYTES, AND IS NAMED ONLY ONCE THEY HAVE LANDED (2, 7, the third of 6, the first of
   8). The first build made a key for every change of the wrap's whole text: a slider moved was megabytes written
   again under a new name (eleven papers in the store after ten touches), and the copy named the new key before
@@ -78305,7 +78312,10 @@ lib/draftstore.js, two new verbs):
   changes, not at the save. A write that fails leaves the last good paper named, the pill says so as it does of
   a photo, and each save tries again. Read back, the settings are the quick record's and the bytes the store's
   (`wrapWhole`, which Keep for later uses too). A post does not forget a paper still owed; a document opened
-  forgets the paper of the one that made way (`wrapForget`).
+  forgets the paper of the one that made way (`wrapForget`). A TAB WHOSE DRAWING WAITS (another tab's is the
+  newest) SAYS ITS OWN WAITING COPY AGAIN, WHERE IT WAITS, when a key lands (`slot.amend`: the slot is not
+  touched); and WHILE ANY COPY NAMES A PAPER WITH NO KEY, NO PAPER IS TAKEN (`loose`), since a paper has no name
+  to be found by but its own bytes (the second read's 2).
 - A HOLDER PUTS BACK WHAT IS MISSING (6): a page with a file in hand asks the store, after a save that names it
   (half a minute apart) and when the page is looked at again, whether its bytes are there, and writes again what
   is not: a photo, a song, and the paper, at once. The half minute is counted on a clock that only goes forward,
@@ -78316,7 +78326,10 @@ lib/draftstore.js, two new verbs):
   a page deleted the Pad's own stored photo.)
 - KEEP FOR LATER FILES A WAITING DRAWING WITH ITS PHOTO, ITS SONG AND ITS PAPER (the audit's sixth, which #1526
   mended "as far as 5 allows": it stayed waiting): their bytes are read by the keys the waiting copy names. One
-  from before the keys still stays waiting, and so does one whose bytes are not there.
+  from before the keys still stays waiting, and so does one whose bytes are not there. AND "OPEN IT" DOES NOT FILE
+  WHAT THE PAGE DOES NOT YET HOLD: while this tab's own song is still being checked, or its paper still being read
+  back or owed, its drawing waits whole instead, its copy naming their keys (`padKeepShown`; the second read's 7,
+  older than this change); and Save draft does not file a paper that is still being read back.
 
 THE READER'S EIGHT, EACH MADE TO HAPPEN BEFORE ITS MEND. Seven sections of new rows (10 to 16: the suite's second
 file, `verify_ownbytes2.py`), written against the first build's code (28cc091) and committed red (eb77a33) before
@@ -78441,7 +78454,53 @@ carries a paper now, and LEAVES THE OLD PAGE OPEN:
 
 @@RUN@@
 
-@@READ@@
+READ COLD A SECOND TIME, AND MENDED AGAIN (Dec 25, 9:20 to 10:03 AM; one helper, on the owner's "Yes" of about 7:10
+AM; the reader given the code at 7ac1e83, the version before, and what the change is for as eight promises to the
+person drawing; told to read no record, no test and no pull request, and to run nothing). FOUR FAULTS THE CHANGE
+CAUSED, ONE SUSPICION, TWO THAT WERE THERE BEFORE IT, and fourteen comments that said more than the code did. None
+is in the everyday one-tab path. EACH WAS MADE TO HAPPEN BY A ROW BEFORE ITS MEND (section 17: on the code as it
+stood, six rows red, 7/13, committed as 79e99b6), the suspicion too.
+- ITS 1, a kept photo or song thrown away after the person re-adds it when asked, if the store stays silent for
+  that visit. The copy named the re-added file's new key at once, landed or not; nothing landed; the key that WAS
+  kept was then nobody's, and went. MENDED: A FILE RE-ADDED FOR THE DRAWING'S OWN RECORD, BY THE SAME NAME, GOES ON
+  BEING NAMED AS THE RECORD NAMED IT (by its key, or by its name alone for a record from before the keys) UNTIL ITS
+  OWN BYTES HAVE LANDED (`_mediaWas`, `idNamed`). Then the copy names the new key and the one before is nobody's. A
+  file of another name is another file, named by its own key from the start. So the paper's rule is the photo's
+  and the song's too, where there is something kept to go on naming.
+- ITS 2, a paper whose copy names no key is not protected from another page's sweep. Two tabs; the first paper's
+  bytes four seconds in the landing; the save comes first and names no key; the other tab draws on, so that copy
+  waits; the bytes land; the tab has nothing new and the slot is not its own, so it says nothing, closes, and the
+  paper is nobody's. MENDED TWICE OVER: A TAB SAYS ITS OWN WAITING COPY AGAIN, WHERE IT WAITS (`slot.amend`, from
+  `nameSoon`: the slot is not touched, so the other tab's drawing stays the newest); and WHILE ANY COPY NAMES A
+  PAPER WITH NO KEY, NO PAPER IS TAKEN (`loose`): the version before, put back, writes such copies, and so does
+  "Open it" pressed inside that window, and a paper has no name to be found by but its own bytes.
+- ITS 3, a rollback could draw another drawing's photo under a drawing, and this code, back, then deleted the right
+  one. The old one key stayed where it was for as long as any copy named a file of its kind with no key, and a
+  drawing left waiting by the code before can name one for weeks. MENDED: AN OLD ONE KEY IS MOVED BY THE FIRST
+  SWEEP THAT SEES IT, WHOEVER NAMES IT. Where its bytes went is a LIST now, the newest first (a page of the code
+  before can write there again, and that is moved too); a copy with no key finds its file there by its name.
+- ITS 4, NOT MENDED, AND WHY: a copy written by the code before names its file by NAME ALONE. Where its bytes are
+  looked for (the old one key; where that key's bytes were moved to, for a month), the same name is the same file,
+  as it always was for that code. So a copy the old code wrote, whose own bytes never landed, can be handed an
+  older photo of the same name from where the old key was moved, where the version before would have said "Media
+  missing" (and would have drawn the same older photo had it still been under the old key). It needs the code
+  before writing after this code has run (an old tab left open, or a rollback), a photo of the same name, and its
+  bytes missing. Every copy THIS code writes names a key, and for those the promise holds. Told to the owner.
+- ITS 5, the suspicion, TRUE: after a pick refused late, the store is asked for the photo again with the same
+  record, and the refused pick's own fifteen seconds ran out on the photo that was still opening: "Media missing",
+  and it landed as a new photo, its fit and see-through gone. MENDED: the timer is the pick's own (`arming`).
+- ITS 7 (older than this change, mended here because this change names what is still coming): "Open it" pressed
+  while this tab's own song is still being checked, or its paper still being read back or still owed, filed the
+  drawing in Drafts as the page then held it, without them, and wrote the other drawing over its copy. MENDED: it
+  waits whole instead, its copy naming their keys (`padStillComing`, `padKeepShown`); and Save draft does not file
+  a paper that is still being read back.
+- ITS 6, OLDER THAN THIS CHANGE AND NOT OF IT, A WHOLE DRAWING: one drawing open in two tabs; one tab starts a New
+  drawing and draws; the other is closed untouched; the drawing is nowhere (the first tab's clearing takes the
+  slot as its own because it opened it, and the closing tab, with nothing new, writes nothing). ITS OWN PULL
+  REQUEST, NEXT, with its row first; told to the owner the same hour.
+- ITS COMMENTS: each made true, by the code where the code was wrong (the note of what a page holds is said at
+  every save now, one that is refused and one of nothing too) and by the words where the words were.
+THE REPORT ITSELF is kept below this entry's LEARNED, shortened only where it repeats.
 
 THE OWNER'S WORDS WHILE THIS WAS MENDED (Dec 25, morning; kept here so they are not lost before the handoff):
 - About 7:10 AM, to "may I use one helper to cold-read the two-tabs mends before they merge, as you allowed for the
