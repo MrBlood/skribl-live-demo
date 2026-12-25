@@ -225,9 +225,9 @@ const padBytes = (padSlot && window.SkriblOtherTab.bytes && window.SkriblDraftSt
   unhold: () => padSlot.unhold()
 }) : null;
 /* WHAT THE PAGE HOLDS IS NOT YET THE WHOLE DRAWING while a file is still on
-   its way in: one the editor is still looking at, one the Pad is asking for
-   again or still bringing back, or a paper still owed (being read back, or
-   the store would not give it: wrapOwed). "Open it" keeps
+   its way in: a photo or a song the Pad is asking for again or still
+   bringing back (its record waits, the page has no file), or a paper still
+   owed (being read back, or the store would not give it: wrapOwed). "Open it" keeps
    this tab's drawing in Drafts as the page holds it, so it must not while
    that is so (Dec 25, the second cold read: pressed in a reload's first
    moments, it filed the drawing without its song or its paper, wrote the
@@ -238,7 +238,7 @@ function padStillComing() {
   // the third cold read: filed without it, and its bytes were then nobody's). One still on its way back from the
   // store is the drafts sheet's own to wait for (editor_menu.js busy).
   const asked = typeof pendingPhotoMeta !== 'undefined' && (pendingPhotoMeta || pendingMusicMeta);
-  return !!(_picked.photo || _picked.music || asked);
+  return !!asked;
 }
 function padKeepShown() {
   if (padStillComing() || wrapOwed()) return false;
