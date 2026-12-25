@@ -76603,8 +76603,9 @@ once, because it is about drawings being lost.
 
 WHAT IT IS: a review of main as it stood that morning (d85a44c), in two passes. Fourteen ways a drawing in the Pad
 or Flip is lost or comes back wrong (F01 to F14), each with the steps that make it happen and the lines that cause
-it; three speed findings (the Gallery asks the database for each artist on a page, 26 reads where 3 do, with a
-trial fix; grouping an editor's scripts made it ready a third sooner on their rig; the Pad's save stutters just
+it; three speed findings (Skribl's own listing asks the database for each artist on a page, 26 reads where 3 do,
+with a trial fix [CORRECTED the same day: first written here as "the Gallery"; it is Skribl's old Gallery page's
+list, not Blooby's own Gallery, which reads each artist with its row: the entry "its second fixes"]; grouping an editor's scripts made it ready a third sooner on their rig; the Pad's save stutters just
 under 20,000 points, where packing begins); a WebM export to look at again; accessibility notes. Its headline:
 "Fix recovery before optimizing startup." NONE OF THE FOURTEEN WAS IN THIS RECORD, and eight of our suites that
 cover the same ground were green beside them (404 rows of 404, by the audit's own count). The package itself is
@@ -76746,3 +76747,121 @@ LEARNED:
 - A MARKER IS NOT A SHAPE. "Has a version" and "has a list called frames" were both taken for "is a drawing".
 - "NOTHING CHANGED SINCE THE LAST SAVE" IS NOT "IT IS SAVED": a count of changes cannot say that the last write
   was refused.
+
+## After v331 -- The developer audit, its second fixes: a photo switched off is still the drawing's, Keep for later files the whole drawing or leaves it, one draft saved from two tabs keeps both (Dec 24, about 2:15 PM to 6:15 PM)
+
+THE AUDIT'S THIRD, SIXTH AND ELEVENTH, after its first fixes (the entry before this one). And one of Cal's own,
+found reading for the third.
+
+A PHOTO SWITCHED OFF IS STILL THE DRAWING'S (the third; editor_draft.js `photoAttached`). A photo added, its
+switch turned off, a reload, and the Photo panel said "Add a photo". How it works calls the switch a way to hide
+it.
+- THE CAUSE: whether there is a photo and whether it shows were one question in the Pad, asked of the picture's
+  display, in twelve places. Switched off it was no photo: left out of the kept copy, out of drafts and files,
+  and its bytes left in the store with nothing naming them.
+- TWO QUESTIONS NOW. `photoAttached()` is the first alone: a file named and in the picture, on or off. This
+  browser's own copy, the person's drafts, a file and Undo's snapshot keep a photo that is off, marked so
+  (`enabled: false`: Flip's word for it, and the track's), and it comes back off. Picked again by hand after a
+  restore that could not find its bytes, it shows: the person has just chosen it.
+- OFF STAYS OUT OF WHAT OTHERS SEE. A post, a link and a drawing handed to a host are built from what shows, as
+  they were: `serializeSkribl()` with no `draft` leaves a photo that is off out, as a track that is off is left
+  out. Only the callers that are the person's own copies ask for it (`{ draft: true }`: drafts, Save as a file,
+  New's Undo, the drawing laid back when a file will not open). So nothing that is published can carry one, and
+  the player needs to know nothing of it (app.js is not touched).
+- THE SWITCH HAS THE COPY WRITTEN: flipped alone it wrote nothing, so a reload brought the photo back as it was
+  before the flip.
+- AND A RACE OF THIS BUILD'S OWN, FOUND BY A CONTROL RUN: a photo's bytes are read in and made smaller after it
+  shows, and the read kept them only if the photo still SHOWED when it was done (its test for "not removed
+  meanwhile"). A photo that came back off is switched off as its picture loads, which can be first: one run in
+  a few, on a busy box, its bytes were dropped, and every draft, file and Undo after had no photo. The same was
+  true before today of a person quicker than the read: a photo switched off in its first moment, on again, and
+  no post made after had it, though it showed. The read asks whether the picture still has its file (Remove
+  empties it). The first run of the suite was green; the breaks' control, three suites side by side, was red.
+
+FLIP: A PHOTO SWITCHED OFF WENT OUT WITH THE POST (Cal's, reading for the above; `buildSharePayload`). The post's
+line for the track asks whether it is on, and has since it was written; the line for the photo, three lines
+down, never did. So a photo the artist had hidden played for everybody who opened the post, over a card drawn
+without it. It asks now. The draft keeps the photo, off, as it always did. READ FIRST, THEN SHOWN: said to the owner as something that
+"looks like" it, to be confirmed by a run; the row is red on the line as it was (29/30) and green with the
+question asked.
+
+KEEP FOR LATER FILES THE WHOLE DRAWING, OR IT STAYS WAITING (the sixth). The Pad's own page built a thin draft
+for a drawing waiting from another tab: the lines, the ground and the wrap. The name, the viewers' speed, the
+pauses, the loop, the sittings and the recolours were dropped, a photo and a song outright, and the waiting
+copy, the only whole one, was then removed.
+- It is made as a drawing kept over a host's page is made (`keptAsSkribl`), which carries all of those.
+- A PHOTO OR A SONG IS ANOTHER MATTER, AND IS NOT MENDED HERE: their bytes are the store's one copy for every
+  tab (the fifth), and nothing yet says whose they are. So a waiting drawing that names one is not filed
+  without it. It stays waiting, whole, the Pad says "Couldn’t keep it — it stays waiting" (the words there
+  already were for a drawing with words waiting), and Open it brings it back as a reload would.
+
+ONE DRAFT, SAVED FROM TWO TABS, KEEPS BOTH (the eleventh; lib/savedrafts.js `local.save`). A draft of this
+browser's, open in two tabs and saved from each: the second save wrote over the first without a word. The
+account's drafts have always refused a save made over an older copy (409), and Save has always answered that by
+keeping both; this browser's own store took no notice of the copy a save was made from. It asks now, and Save
+answers as it does: the second is saved as a copy, and says so. ONE NEW PHRASE, for the owner's eye: "in another
+tab" where the account's says "on another device" ("This draft changed in another tab, so yours was saved as a
+copy."). Not as one step: the store reads and writes a moment apart, so two saves in the same instant could
+still both pass.
+
+CHECKS: verify_padedges (the third: six rows; the sixth: two), verify_flipedges (one), verify_drafts (the
+eleventh: two). SHOWN RED: thirteen breaks, each on a copy of the code with a server of its own, every one red, every control
+green.
+- The Pad's (eleven; control 41/41): off is none again 37/41; comes back on 38/41; off goes out with a post 40/41;
+  the switch writes nothing 39/41; a file forgets it was off 40/41; a file is written without it 40/41; Undo
+  forgets the photo that was off 40/41; kept for later, thin 40/41; kept for later without its photo 40/41; off
+  mid-read loses the bytes 39/41.
+- Flip's (control 30/30): a hidden photo goes out with the post 29/30.
+- The drafts' (control 108/108): the second save writes over 106/108, the Pad's row and Flip's.
+- TWO DID NOT DO THEIR JOB THE FIRST TIME. The first control was red (the race, above). And "a file is written
+  without it" stayed green: the row built its file itself and never pressed Save as a file's own way; it does
+  now, and reads the file.
+
+RUN: on one tree with Three small looks, which shares this long run (main 3dc9bf9 with both changes picked onto
+it, 866a219): 82 suites, three at a time, 85.5 minutes. EIGHTY-ONE GREEN (7,366 rows) AND ONE RED THAT IS THE
+LOOKS' OWN: verify_surfaces 15/16, the fade's colour written straight into a rule four times; it is mended in that
+change and is none of this one's (this branch does not touch the site's stylesheet, and the gate, which has
+verify_surfaces, is green on it: below). This change's own suites: verify_padedges 41/41, verify_flipedges 30/30,
+verify_drafts 108/108. What reads the same ground: verify_amber 112/112, verify_parity 436/436, verify_musicundo
+106/106, verify_songoff 17/17, verify_ux 491/491, verify_layout 257/257, verify_helpclaims 47/47, verify_names
+9/9, verify_docs 170/170. verify_ux took 512 s of CI's 600 (514 on main's tree that afternoon): near its limit
+before this change and with it, and to be split. NOT RUN: the full battery; main runs it after the merge.
+
+THE OWNER, about 3:37 PM, with a picture of the audit's summary ("Measured speed improvements": Gallery database
+queries 26 to 3, Gallery response time 12.86 ms to 2.75 ms, Pad startup 1.97 s to 1.32 s, Flip startup 2.05 s
+to 1.49 s): "Did you get the data to show you how to achieve this:". ANSWERED from the package's PERF.md, read
+again first: yes, both, with how each was got.
+- THE PAD AND FLIP STARTING is our own "eight files" of Dec 20, measured with our own rig (harness/tools/
+  h2front.py, its third mode): the editor's 130-odd files sent as about eight. That morning's own measures on the
+  same middling phone: 1.6 s then, 1.2 with eight files, 0.9 drawing first; the owner chose drawing first, and
+  its first piece went in on Dec 23. The audit's own table shows the catch (ready sooner, and the first thing
+  seen later: 616 to 692 ms) and says it does not certify every tool in that mode. ASKED: "For the Pad's start,
+  shall I stay on drawing first, as you chose on Dec 20?" THE OWNER, about 3:42 PM: "Yes, stay on drawing first".
+- THE GALLERY, SAID WRONG AND CORRECTED THE SAME HOUR. Cal told the owner that Blooby's Gallery asks the database
+  for each artist one at a time, and that the change would be built. Read against the code before building, it
+  is not so: the page measured is Skribl's own listing (`/api/skribls`, routes.py `_attach_authors`), which
+  Skribl's old Gallery page asks, the one kept for old links ("nothing new is built for them", Dec 13). Blooby's
+  own Gallery reads each artist with its row (social/gallery.py `_read`). Said to the owner at about 4:27 PM,
+  and taken off the list. Not measured: how many reads Blooby's own Gallery page makes (the audit's fourth
+  speed note names two repeated counts of recent plays there, and index gains it calls uncertain).
+
+STILL NOT MENDED, and what each would take:
+- THE FIFTH, two tabs' photos under one name (`pad:photo`), so a drawing can come back over another tab's photo
+  when both are called the same, as a phone calls them. Each photo and song its own key, named in the drawing's
+  copy; seven suites read the key by name, and the bytes of a drawing nobody comes back to need sweeping. A
+  day's careful work, and then Keep for later can file a drawing with its photo.
+- THE THIRTEENTH, a search for "été" missing "Été". On SQLite, which the checks use; the live site is
+  PostgreSQL, where it depends on the database's own setting for letters. ASKED OF THIS BOX'S POSTGRESQL (its letters en_US.UTF-8, as CI's lane is): 'Été' ILIKE 'été' is true, so there
+  the search finds it. A database made with plain "C" letters would not. To be asked of the live
+  database once (`SHOW lc_ctype`), which wants the owner's Render.
+- The fourteenth's other half (one point marked "not a start" outright makes a long drawing unpackable), and
+  the audit's speed findings.
+
+LEARNED:
+- "THE GALLERY" IS TWO PAGES, AND A MEASURE IS OF ONE OF THEM. The audit measured an address; the answer to the
+  owner named a screen. Which address a screen asks is read off the code before a speed-up is promised for it.
+- A CONTROL IS A RUN TOO. The suite passed alone and failed as the control beside two breaks: the same code, a
+  busier box, and a race. Without the control the breaks would have been read as red for their own reasons.
+- "DOES IT SHOW" HAD BEEN ASKED FOR THREE DIFFERENT THINGS: is there a photo, is it on, and was it removed while
+  being read. Each needs its own question; the third was found only when the first two were pulled apart.
+- A THING READ IN THE CODE IS SAID AS READ, NOT AS FOUND, until a row is red on it (Flip's photo and the post).

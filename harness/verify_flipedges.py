@@ -520,6 +520,39 @@ with sync_playwright() as sp:
           and after == {"title": "", "caption": "", "kept": None},
           _json.dumps({"typed": typed, "after a file refused": kept_on, "after a file opened": after}))
 
+    # A PHOTO SWITCHED OFF STAYS OUT OF A POST (found Dec 24, reading for the Pad's own): the track's line asked
+    # whether it was on, and the photo's never did, so a photo the artist had hidden went out with the post.
+    import base64 as _b64
+    import struct as _struct
+    import zlib as _zlib
+
+    def _png(w, h):
+        raw = b"".join(b"\x00" + bytes([200, 60, 60]) * w for _ in range(h))
+        chunk = lambda t, d: _struct.pack(">I", len(d)) + t + d + _struct.pack(">I", _zlib.crc32(t + d) & 0xFFFFFFFF)   # noqa: E731
+        return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", _struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+                + chunk(b"IDAT", _zlib.compress(raw)) + chunk(b"IEND", b""))
+    photo_at = os.path.join(files, "flip-photo.png")
+    with open(photo_at, "wb") as fh:
+        fh.write(_png(64, 48))
+    pg.set_input_files("#imageInput", photo_at)
+    pg.wait_for_function("() => !!bgImage && !!bgImageObj && bgImageObj.complete && bgImageObj.naturalWidth > 0", timeout=10000)
+    pg.wait_for_timeout(300)
+    SENT = """() => { const p = buildSharePayload(), f = (p.frames || [])[0] || {}, d = serializeFlip();
+      return { post: f.photo ? { data: !!f.photo.data } : null, on: photoEnabled, draft: [!!d.bgImage, d.photo ? d.photo.enabled : null] }; }"""
+    shown_ = pg.evaluate(SENT)
+    pg.evaluate("() => document.getElementById('photoToggle').click()")
+    pg.wait_for_timeout(300)
+    off_ = pg.evaluate(SENT)
+    pg.evaluate("() => document.getElementById('photoToggle').click()")
+    pg.wait_for_timeout(300)
+    check("a photo switched off stays out of a post, as a track that is off does: on, the post carries it; off, the post"
+          " holds no photo, and the draft still does, marked off",
+          shown_ == {"post": {"data": True}, "on": True, "draft": [True, True]}
+          and off_ == {"post": None, "on": False, "draft": [True, False]},
+          _json.dumps({"on": shown_, "off": off_}))
+    pg.evaluate("() => { const r = document.getElementById('imageRemove') || document.getElementById('photoRemove'); if (r) r.click(); }")
+    pg.wait_for_timeout(300)
+
     # A FLIP'S FILE THAT STILL WILL NOT GO IN, made to stop LATE: its pages are in by then, and what follows them (its
     # wrapping paper laid back) throws, once. The pages that were there are laid back, by their name, and the kept
     # copy is theirs. (Stopped early, at its first page, nothing has been replaced yet and there is nothing to lay

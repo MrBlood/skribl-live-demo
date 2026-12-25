@@ -201,6 +201,25 @@ function bringWrapBack(w) {
    a reload could re-attach the PREVIOUS photo (phones name picked photos alike),
    or ask about a file the opened draft never had. Called by loadSkribl in the
    editor; the opened document's own media becomes the stored copy. */
+/* A PHOTO SWITCHED OFF IS STILL THE DRAWING'S (the developer audit of Dec 24,
+   its third: a photo added, its switch turned off, a reload, and the panel
+   said "Add a photo"; How it works calls the switch a way to hide it). Is
+   there one, and does it show, were one question here, asked of the
+   picture's display. photoAttached() is the first alone: a file named and in
+   the picture, on or off (the row's own truth, editor_photo.js padPhotoRow).
+   OFF STAYS OUT OF WHAT OTHERS SEE. A post, a link and a drawing handed to a
+   host are built from what shows, as they were (captureCurrentFrame with no
+   `draft`). Only this browser's own copies and the person's drafts and files
+   keep a photo that is off, marked so (`enabled: false`: Flip's word, and
+   the track's), and it comes back off. */
+function photoAttached() { return !!(photoBgImg && photoBgImg._fileName && photoBgImg.getAttribute('src')); }
+function photoOff() {   // a photo brought back, put as it was left
+  photoEnabled = false;
+  if (typeof syncLayerToggle === 'function') syncLayerToggle(document.getElementById('photoToggle'), false);
+  if (photoBgImg) photoBgImg.style.display = 'none';
+  if (typeof updateRepositionUI === 'function') updateRepositionUI();
+  if (typeof padPhotoRow === 'function') padPhotoRow();
+}
 function padAdoptLoadedMedia(data) {
   // The player keeps no draft: a post viewed on the editor template must never
   // touch the author's stored media (v317 review).
@@ -279,7 +298,15 @@ if (typeof loadSkribl === 'function') {
       // The media only, read where readers read it (app.js currentFrameMedia),
       // not the whole document normalised a second time: for a long drawing
       // that was every point rewritten again, a tenth of opening its file.
-      try { padAdoptLoadedMedia(window.SkriblPayload.currentFrameMedia(data)); } catch (e) { console.error('[skribl] ' + _errName(e)); }
+      try {
+        const media = window.SkriblPayload.currentFrameMedia(data);
+        padAdoptLoadedMedia(media);
+        // ...and a photo that was off comes back off (photoAttached, above):
+        // a draft's, a file's, Undo's, one kept over a host's page. Never the
+        // player's business: nothing published carries one.
+        if (media.photo && media.photo.data && media.photo.enabled === false
+            && !document.body.classList.contains('player-mode')) photoOff();
+      } catch (e) { console.error('[skribl] ' + _errName(e)); }
       // ...and it is not the saved draft that was open (third review): a
       // backup file kept that id, so Save overwrote the draft with it. The
       // callers that ARE a saved draft -- opening one, Undo -- name it again
@@ -325,7 +352,7 @@ bindEl('draftInput', 'change', (e) => {
       // down first, as Save as a file writes it, and laid back if the load
       // stops; its Undo's history is the one thing that does not come back.
       let was = null;
-      try { if (hasContent || strokes.length || _mediaPresent()) was = serializeSkribl(); } catch (err) { was = null; }
+      try { if (hasContent || strokes.length || _mediaPresent()) was = serializeSkribl({ draft: true }); } catch (err) { was = null; }
       let opened = false;
       try { loadSkribl(data, 'Opened your file'); opened = true; }
       catch (err) {
@@ -463,8 +490,9 @@ function serializeAutosave() {
     background: savedBackground(),
     // Metadata only — no bytes. Prefer live media; fall back to pending meta
     // (from a restore where the user hasn't re-added the file yet) so it persists.
-    photoMeta: (photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg._fileName)
-      ? { name: photoBgImg._fileName, fit: photoFit, opacity: photoOpacityVal_, blur: photoBlur_, offset: { x: photoOffsetX, y: photoOffsetY }, zoom: photoZoom }
+    photoMeta: photoAttached()
+      ? { name: photoBgImg._fileName, fit: photoFit, opacity: photoOpacityVal_, blur: photoBlur_, offset: { x: photoOffsetX, y: photoOffsetY }, zoom: photoZoom,
+          ...(photoBgImg.style.display === 'none' ? { enabled: false } : {}) }
       : (typeof pendingPhotoMeta !== 'undefined' ? (pendingPhotoMeta || _inFlight.photo) : null),
     musicMeta: currentMusicMeta(),
     // THE NAME, THE PAUSES AND THE VIEWERS' SPEED (after v326, the Pad review):
@@ -590,8 +618,7 @@ function _pendingMusicLost() {
 function _pendingPhotoLost() {
   if (_restoring.photo) return false;
   if (typeof pendingPhotoMeta !== 'undefined' && _inHand('photo', pendingPhotoMeta)) return false;
-  return !!(typeof pendingPhotoMeta !== 'undefined' && pendingPhotoMeta
-            && !(photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg._fileName));
+  return !!(typeof pendingPhotoMeta !== 'undefined' && pendingPhotoMeta && !photoAttached());
 }
 function _pendingMediaLost() { return _pendingMusicLost() || _pendingPhotoLost(); }
 // A photo or a track IS a draft (v294 audit, finding 1). The empty-state test
@@ -599,7 +626,7 @@ function _pendingMediaLost() { return _pendingMusicLost() || _pendingPhotoLost()
 // "nothing meaningful": never written, never offered back, and the bytes
 // already in IndexedDB became orphans. Flip has always counted media.
 function _mediaPresent() {
-  return !!((photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg._fileName)
+  return !!(photoAttached()
             || (audioEl && audioEl._fileName)
             || (typeof pendingPhotoMeta !== 'undefined' && pendingPhotoMeta)
             || (typeof pendingMusicMeta !== 'undefined' && pendingMusicMeta)
@@ -712,7 +739,7 @@ function writeAutosave() {
     // (v294). The amber below is then a report on THIS save, not a verdict
     // carried from attach time.
     Object.keys(mediaDraft).forEach((kind) => { if (mediaDraft[kind] === 'failed' && _mediaFile[kind]) storeMediaBytes(kind); });
-    const hasPhoto = !!((photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg._fileName)
+    const hasPhoto = !!(photoAttached()
                         || (typeof pendingPhotoMeta !== 'undefined' && pendingPhotoMeta)
                         || _inFlight.photo);
     const hasMusic = !!((audioEl && audioEl._fileName)
@@ -1308,7 +1335,7 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
   shape: () => { const lg = getCanvasLogicalSize(); return Math.round(lg.width) + 'x' + Math.round(lg.height) + 'x1'; },
   text: () => JSON.stringify(serializeAutosave()),
   media: () => ({
-    photo: (photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg._draftData) || null,
+    photo: (photoAttached() && photoBgImg._draftData) || null,
     music: (audioEl && audioEl._draftData) || null,
     wrap: window.SkriblWrapPaper ? window.SkriblWrapPaper.whole() : null
   }),
@@ -1416,15 +1443,26 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
     keep: () => window.SkriblOtherTab.keepShown(),
     fresh: () => window.SkriblOtherTab.wordsAway(),
     later: (text, at) => {
-      let d;
-      try { d = unpackDraft(JSON.parse(text)); } catch (e) { console.error('[skribl] a waiting drawing could not be read:', e); return false; }
-      // Its canvas goes with it, as a post's does: without it the draft opened
-      // on whatever shape the opening window chose.
-      const payload = { version: 2, schemaVersion: 2, playbackMode: 'replay', fps: null, canvasSize: d.canvasSize || null,
-        ...(d.wrap ? { wrap: d.wrap } : {}),
-        frames: [{ strokes: d.strokes || [], strokeGroups: d.strokeGroups || [], baseSnapshot: d.baseSnapshot || null,
-                   background: d.background || null, photo: null, music: null }] };
-      return window.SkriblOtherTab.keepLater('pad', payload, at, d.text, (w) => showToast(w, null));
+      /* THE WHOLE DRAWING, OR IT STAYS WAITING (the developer audit of Dec
+         24, its sixth). This built a thin draft of its own: the lines, the
+         ground and the wrap, and nothing of the name, the speed, the pauses,
+         the loop, the sittings or the recolours; a photo and a song were
+         dropped outright, and the waiting copy, the only whole one, was then
+         removed. It is made as a drawing kept over a host's page is made
+         (keptAsSkribl, above), which carries all of those.
+         A PHOTO OR A SONG is another matter: their bytes are the store's one
+         copy for every tab (pad:photo, pad:music), and nothing yet says
+         whose they are (its fifth: to be given each drawing its own). So a
+         waiting drawing that names one is not filed without it: it stays
+         waiting, whole, in the words there already are for that, and Open it
+         brings it back as a reload would. */
+      let k;
+      try { k = keptAsSkribl(text, {}); } catch (e) { console.error('[skribl] a waiting drawing could not be read:', e); return false; }
+      if ((k.d.photoMeta && k.d.photoMeta.name) || (k.d.musicMeta && k.d.musicMeta.name) || (k.d.wrap && k.d.wrap.paper && k.d.wrap.paper.left)) {
+        showToast('Couldn\u2019t keep it \u2014 it stays waiting', null);
+        return false;
+      }
+      return window.SkriblOtherTab.keepLater('pad', k.payload, at, k.d.text, (w) => showToast(w, null));
     }
   });
   else if (saved && !draftAsked && !onlyUndone) showToast('Draft restored', null);
@@ -1497,6 +1535,7 @@ const _MEDIA_REMOVES = { photo: 'photoRemove', music: 'musicRemove' };
 // multi-megabyte blob that was already there — on a phone, the write that
 // hangs — and sat amber for the deadline over a session that was fine.
 const _fromStore = { photo: false, music: false };
+let _broughtBack = null;   // the record the store is putting back right now (reAddMediaFromStore), else null
 
 function _refreshMediaPill() {
   // Only speak when a save has already spoken — this refines the pill the
@@ -1596,8 +1635,10 @@ function reAddMediaFromStore(kind, inputId, meta) {
     dt.items.add(file);
     input.files = dt.files;
     _fromStore[kind] = true;
+    _broughtBack = meta;        // ...as it was left (a photo that was off comes back off: the re-apply below)
     input.dispatchEvent(new Event('change', { bubbles: true }));
     _fromStore[kind] = false;   // consumed by the capture listener above; never left armed
+    _broughtBack = null;
     _restoring[kind] = false;   // handed to the attach pipeline, which says so itself from here
   }).catch((e) => { if (gen === _mediaSeq[kind]) missed(_errName(e)); else standDown(); });
 }
@@ -1624,6 +1665,9 @@ if (typeof pendingMusicMeta !== 'undefined') {
     if (_inFlight.photo) _inFlight.photo = null;
     if (!pendingPhotoMeta) return;
     const meta = pendingPhotoMeta;
+    // Put back by the store, it comes back as it was left, off if it was off;
+    // picked again by hand, it shows: the person has just chosen it.
+    const asLeft = _broughtBack === meta;
     pendingPhotoMeta = null;
     _inFlight.photo = meta;
     setTimeout(() => {
@@ -1632,7 +1676,7 @@ if (typeof pendingMusicMeta !== 'undefined') {
       _dropStaleReapply();
       // Any photo on the canvas now -- this one, or another the person picked
       // meanwhile -- means there is nothing missing to report.
-      if (photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg._fileName) return;
+      if (photoAttached()) return;
       pendingPhotoMeta = meta;                       // it never landed: missing again
       refreshPendingCards();
       _mediaAlarm();
@@ -1687,6 +1731,7 @@ if (typeof pendingMusicMeta !== 'undefined') {
       updateRepositionUI();
       // The file row says the fit this just brought back (editor_photo.js).
       if (typeof padPhotoRow === 'function') padPhotoRow();
+      if (asLeft && meta.enabled === false) photoOff();
     };
     const onLoad = () => {
       photoBgImg.removeEventListener('load', onLoad);
@@ -1718,7 +1763,7 @@ if (typeof pendingMusicMeta !== 'undefined') {
     pendingPhotoMeta = null;
     _authoringCtl('photoPending').hidden = true;
     photoUploadBtn.hidden = false;
-    if (!photoBgImg || photoBgImg.style.display === 'none') _authoringCtl('photoTabDot').hidden = true;
+    if (!photoAttached()) _authoringCtl('photoTabDot').hidden = true;
     scheduleAutosave();
   });
 }
@@ -1840,7 +1885,7 @@ document.addEventListener('visibilitychange', () => {
 // editor_menu.js and this file), each running long after this script.
 // Moved unchanged from app.js (the seventh carve): what the Pad's one frame
 // holds now, for serializeSkribl below and the autosave.
-function captureCurrentFrame() {
+function captureCurrentFrame(draft) {
   let baseSnapshot = null;
   try {
     if (hasContent && strokes.length === 0) baseSnapshot = drawingPixels().toDataURL();
@@ -1860,8 +1905,12 @@ function captureCurrentFrame() {
     strokeGroups: strokeGroups.slice(),
     baseSnapshot: baseSnapshot,
     background: savedBackground(),
-    photo: photoBgImg && photoBgImg._draftData && photoBgImg.style.display !== 'none'
-      ? { data: photoBgImg._draftData, name: photoBgImg._fileName || null, fit: photoFit, opacity: photoOpacityVal_, blur: photoBlur_, offset: { x: photoOffsetX, y: photoOffsetY }, zoom: photoZoom }
+    // What shows; and, for the person's own copies alone (`draft`), a photo
+    // that is switched off, marked so (photoAttached, above). A post is built
+    // without `draft`: off stays out of it, as a track that is off does.
+    photo: photoBgImg && photoBgImg._draftData && (photoBgImg.style.display !== 'none' || (draft && photoAttached()))
+      ? { data: photoBgImg._draftData, name: photoBgImg._fileName || null, fit: photoFit, opacity: photoOpacityVal_, blur: photoBlur_, offset: { x: photoOffsetX, y: photoOffsetY }, zoom: photoZoom,
+          ...(photoBgImg.style.display === 'none' ? { enabled: false } : {}) }
       : null,
     music: music
   };
@@ -1870,12 +1919,13 @@ function captureCurrentFrame() {
   return frame;
 }
 
-function serializeSkribl() {
+function serializeSkribl(opts) {
   // A frame captures the live drawing (base layer + recorded strokes + media).
   // Frame-format: the drawing lives under frames[] only — no legacy top-level
   // mirror — so the payload stays lean (no duplicated photo/audio blobs). Every
   // reader goes through normalizeSkribl(), which surfaces frame 0 on read.
-  const frame = captureCurrentFrame();
+  // `opts.draft`: one of the person's own copies (a draft, a file, Undo's), which keeps a photo that is off.
+  const frame = captureCurrentFrame(!!(opts && opts.draft));
   return {
     version: 2,             // format marker: drawing lives under frames[]
     schemaVersion: 2,
@@ -1920,7 +1970,7 @@ function saveDraft() {
     showToast('Preparing media — try again in a moment', menuBtn);
     return;
   }
-  const draft = serializeSkribl();
+  const draft = serializeSkribl({ draft: true });
   // A PLAIN DOWNLOAD, NOT JSON (owner, iPhone: Save a backup came out as
   // "blooby-card.skribl.json" in Safari's preview, "Open in...", instead of a
   // saved .skribl). Safari names a download after its type, so a JSON blob

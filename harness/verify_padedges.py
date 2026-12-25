@@ -529,6 +529,218 @@ with sync_playwright() as sp:
                       "opened from Drafts": back7}))
     ctx.close()
 
+    # THE AUDIT'S SIXTH: "Keep for later" files the whole drawing, or it stays waiting. It built a thin draft of its
+    # own (the lines and the ground) and then removed the waiting copy, the only whole one: the name, the speed, the
+    # pauses and the loop went, and a photo outright.
+    print("\nPAD — Keep for later files the whole drawing, or it stays waiting")
+    BAR6 = "() => { const b = document.querySelector('.othertab:not(.sdrafts-ask)'); return !!b && !b.hidden; }"
+    TOAST6 = "() => { const t = document.getElementById('toast'); return t && !t.hidden ? t.textContent.trim() : ''; }"
+    FILED6 = """() => window.SkriblSavedDrafts.list().then(async (l) => { const out = [];
+      for (const d of l) { const r = await window.SkriblDraftStore.get('saved:' + d.id), p = (r && r.payload) || {}, f = (p.frames || [{}])[0];
+        out.push({ name: p.title || null, speed: p.playSpeed, pauses: p.pauseMode, loop: p.playLoop === true,
+                   lines: (f.strokes || []).length, photo: !!(f.photo && f.photo.data) }); }
+      return out; }, () => null)"""
+
+    def waiting6(make):
+        """Two tabs: `make` draws in the first, a plain line in the second; both closed; a third opens, asked."""
+        ctx6 = b.new_context(**DESK)
+
+        def tab6():
+            pg = ctx6.new_page()
+            pg.goto(BASE + "/skribl-pad", wait_until="load")
+            pg.wait_for_function("() => typeof strokeGroups !== 'undefined' && !!window.SkriblDraftStore && !!window.SkriblSavedDrafts", timeout=15000)
+            pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
+            return pg
+        first = tab6()
+        first.evaluate("() => localStorage.clear()")
+        first.reload(wait_until="load")
+        first.wait_for_function("() => typeof strokeGroups !== 'undefined' && !!window.SkriblDraftStore", timeout=15000)
+        second = tab6()
+        make(first)
+        first.wait_for_function("() => !!localStorage.getItem('skribl_autosave_v1')", timeout=10000)
+        first.wait_for_timeout(1500)
+        stroke(second, [(120, 320), (420, 340)], steps=12)
+        second.wait_for_timeout(2200)
+        first.close()
+        second.close()
+        third = tab6()
+        try:
+            third.wait_for_function(BAR6, timeout=6000)
+        except Exception:  # noqa: BLE001 -- read by the row
+            pass
+        return ctx6, third
+
+    def whole6(pg):
+        pg.evaluate("""() => { const n = document.getElementById('skriblName'); n.value = 'Lighthouse';
+            n.dispatchEvent(new Event('input')); setPauseMode('keep'); authorSpeed = 2; authorLoop = true; }""")
+        stroke(pg, [(100, 200), (400, 220)], steps=12)
+
+    ctx6, third = waiting6(whole6)
+    asked6 = third.evaluate(BAR6)
+    if asked6:
+        third.click(".othertab-later")
+        third.wait_for_function("() => { const b = document.querySelector('.othertab:not(.sdrafts-ask)'); return !b || b.hidden; }", timeout=8000)
+        third.wait_for_timeout(400)
+    said6 = third.evaluate(TOAST6)
+    filed6 = third.evaluate(FILED6)
+    check("a waiting drawing kept for later is filed whole: its name, the viewers' 2x, Keep pauses, On a loop and its line"
+          " (the draft held the line and the ground alone), and the Pad says where it went",
+          asked6 and filed6 == [{"name": "Lighthouse", "speed": 2, "pauses": "keep", "loop": True, "lines": 13, "photo": False}]
+          and "Kept in Drafts" in said6, json.dumps({"asked": asked6, "said": said6, "filed": filed6}))
+    ctx6.close()
+
+    def photo6(pg):
+        add_photo(pg)
+        stroke(pg, [(100, 200), (400, 220)], steps=12)
+
+    ctx6, third = waiting6(photo6)
+    asked6 = third.evaluate(BAR6)
+    if asked6:
+        third.click(".othertab-later")
+        third.wait_for_timeout(900)
+    stays = {"asked": asked6, "said": third.evaluate(TOAST6), "still asked": third.evaluate(BAR6), "filed": third.evaluate(FILED6),
+             "waiting": third.evaluate("() => Object.keys(localStorage).filter(k => k.startsWith('skribl_autosave_v1:waiting:')).length")}
+    check("...and one that names a photo is not filed without it (its bytes are the store's one copy for every tab, and"
+          " nothing yet says whose): it stays waiting, whole, the Pad says so, and nothing is filed",
+          asked6 and stays["said"] == "Couldn\u2019t keep it \u2014 it stays waiting" and stays["still asked"] and stays["filed"] == []
+          and stays["waiting"] == 1, json.dumps(stays))
+    ctx6.close()
+
+    # THE AUDIT'S THIRD: a photo switched off is still the drawing's. Added, switched off, a reload, and the panel
+    # said "Add a photo": whether there is one and whether it shows were one question, asked of the picture's display.
+    # editor_draft.js photoAttached. And off stays out of what others see: a post is built from what shows.
+    print("\nPAD — a photo switched off is still the drawing's: it comes back, off; and it stays out of a post")
+    PHOTO_IS = """() => ({ attached: typeof photoAttached === 'function' && photoAttached(),
+      shown: !!(photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg.getAttribute('src')),
+      on: document.getElementById('photoToggle').getAttribute('aria-checked'),
+      hidden: /Hidden/.test(document.getElementById('photoUploadBtn').textContent), lines: strokes.length })"""
+    KEPT_OFF = """() => { try { const r = JSON.parse(localStorage.getItem('skribl_autosave_v1'));
+      return !!(r && r.photoMeta && r.photoMeta.name && r.photoMeta.enabled === false); } catch (e) { return false; } }"""
+    FLIP_IT = "() => document.getElementById('photoToggle').click()"
+
+    def ready3(pg):
+        pg.wait_for_function("() => typeof strokeGroups !== 'undefined' && !!window.SkriblDraftStore", timeout=15000)
+        pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
+
+    ctx, pg, errs = page_on(b)
+    add_photo(pg)
+    stroke(pg, [(100, 100), (240, 160), (360, 120)])
+    pg.wait_for_timeout(2200)                    # the autosave's 1.2 s, and the write
+    pg.evaluate(FLIP_IT)                         # nothing else is changed: the switch alone
+    try:
+        pg.wait_for_function(KEPT_OFF, timeout=6000)
+    except Exception:  # noqa: BLE001 -- read below
+        pass
+    off = dict(pg.evaluate(PHOTO_IS), kept=pg.evaluate(KEPT_OFF))
+    out = pg.evaluate("""() => { const a = serializeSkribl().frames[0].photo, d = serializeSkribl({ draft: true }).frames[0].photo;
+      return { post: a, own: d ? { enabled: d.enabled, data: !!d.data, name: d.name } : null }; }""")
+    check("switched off, the photo is still the drawing's: its row says Hidden, the kept copy says it is there and off"
+          " (written by the switch alone), and what a post would send holds no photo while the person's own copy keeps"
+          " it, marked off",
+          off == {"attached": True, "shown": False, "on": "false", "hidden": True, "lines": off["lines"], "kept": True} and off["lines"] > 5
+          and out == {"post": None, "own": {"enabled": False, "data": True, "name": "padedges-photo.png"}},
+          json.dumps({"the Pad": off, "written out": out}))
+    pg.reload(wait_until="load")
+    ready3(pg)
+    pg.wait_for_timeout(2500)                    # the photo comes back from the store
+    back = pg.evaluate(PHOTO_IS)
+    pg.evaluate(FLIP_IT)
+    pg.wait_for_timeout(300)
+    on = pg.evaluate(PHOTO_IS)
+    check("...a reload brings it back as it was left, off (there, not shown, the switch off, the row Hidden, the line still"
+          " drawn); and the switch turns it on again",
+          back == {"attached": True, "shown": False, "on": "false", "hidden": True, "lines": off["lines"]}
+          and on["attached"] and on["shown"] and on["on"] == "true" and not on["hidden"],
+          json.dumps({"after the reload": back, "switched on": on}))
+    # ...AND THE PERSON'S OWN COPIES KEEP IT OFF: a file, and New's Undo.
+    pg.evaluate(FLIP_IT)
+    pg.wait_for_timeout(300)
+    try:   # its bytes are in hand (a reload reads them in again, a moment after the photo shows)
+        pg.wait_for_function("() => !!photoBgImg._draftData", timeout=8000)
+    except Exception:  # noqa: BLE001 -- read below
+        pass
+    # SAVE AS A FILE, ITS OWN WAY (the function its button ends in), and the file it writes, read: a row that built
+    # the file itself passed with Save as a file writing none of the photo.
+    with pg.expect_download(timeout=15000) as dl3:
+        pg.evaluate("() => saveDraft()")
+    with open(dl3.value.path(), encoding="utf-8") as fh:
+        mine3 = json.load(fh)
+    photo3 = ((mine3.get("frames") or [{}])[0].get("photo") or {})
+    held3 = bool(photo3.get("data")) and photo3.get("enabled") is False
+    pg.click("#menuBtn")
+    pg.wait_for_timeout(400)
+    pg.click("#menuNewTile")
+    pg.wait_for_timeout(400)
+    pg.click("#clearMenuItem")
+    pg.wait_for_timeout(600)
+    new3 = pg.evaluate(PHOTO_IS)
+    undone = pg.evaluate("() => { const u = [...document.querySelectorAll('#toast button')].find(x => /undo/i.test(x.textContent)); if (u) u.click(); return !!u; }")
+    try:   # the lines back, and the photo's row settled: waited for, not paused for
+        pg.wait_for_function("(n) => strokes.length === n && typeof photoAttached === 'function' && photoAttached()", arg=off["lines"], timeout=8000)
+    except Exception:  # noqa: BLE001 -- read below
+        pass
+    pg.wait_for_timeout(300)
+    undo3 = pg.evaluate(PHOTO_IS)
+    ctx.close()
+    ctx, pg, errs2 = page_on(b)
+    ready3(pg)
+    pg.set_input_files("#draftInput", as_file("with-a-photo-off.skribl", mine3))
+    try:
+        pg.wait_for_function("(n) => strokes.length === n && typeof photoAttached === 'function' && photoAttached()", arg=off["lines"], timeout=8000)
+    except Exception:  # noqa: BLE001 -- read below
+        pass
+    pg.wait_for_timeout(300)
+    file3 = pg.evaluate(PHOTO_IS)
+    check("...Save as a file writes the photo into the file, marked off; New takes it away and its Undo brings it back,"
+          " off; and the file opens with its photo there, off",
+          held3 and not new3["attached"] and undone and undo3["attached"] and not undo3["shown"] and undo3["on"] == "false"
+          and file3["attached"] and not file3["shown"] and file3["on"] == "false" and file3["lines"] == off["lines"],
+          json.dumps({"the file holds the photo, off": held3, "after New": new3, "after its Undo": undo3, "the file opened": file3}))
+    ctx.close()
+    # SWITCHED OFF WHILE ITS BYTES ARE STILL BEING READ IN (they are made smaller first, which takes a moment on a
+    # phone's photo; held up here so the switch is surely inside it): the bytes are kept all the same. They were
+    # dropped for good, asked of whether the photo showed: switched on again it showed, and no file or post had it.
+    ctx, pg, errs4 = page_on(b)
+    pg.evaluate("""() => { const real = normalizePhotoDataURL; window.__held = 0;
+      normalizePhotoDataURL = function (f, o) { window.__held++; return new Promise(r => setTimeout(() => r(real(f, o)), 900)); }; }""")
+    pg.set_input_files("#photoInput", PHOTO)
+    pg.wait_for_function(PHOTO_ON, timeout=8000)
+    pg.evaluate(FLIP_IT)                         # off, with the read still out
+    early = pg.evaluate("() => ({ held: window.__held, bytes: !!photoBgImg._draftData })")
+    pg.wait_for_timeout(1500)
+    pg.evaluate(FLIP_IT)                         # on again
+    pg.wait_for_timeout(300)
+    late = pg.evaluate("""() => ({ bytes: !!photoBgImg._draftData, shown: (""" + PHOTO_ON[6:] + """),
+      post: !!(serializeSkribl().frames[0].photo || {}).data })""")
+    check("a photo switched off while its bytes are still being read in keeps them: switched on again it shows, and what a"
+          " post would send holds it (it showed, and nothing made after had it)",
+          early == {"held": 1, "bytes": False} and late == {"bytes": True, "shown": True, "post": True},
+          json.dumps({"switched off mid-read": early, "switched on again": late}))
+    check("no page errors around a photo switched off mid-read", not errs4, "; ".join(errs4[:2]))
+    ctx.close()
+
+    # A PHOTO ALONE, SWITCHED OFF, IS STILL A DRAWING BEGUN: not "nothing on the canvas", its copy not cleared.
+    ctx, pg, errs3 = page_on(b)
+    add_photo(pg)
+    pg.wait_for_timeout(1800)
+    pg.evaluate(FLIP_IT)
+    try:
+        pg.wait_for_function(KEPT_OFF, timeout=6000)
+    except Exception:  # noqa: BLE001 -- read below
+        pass
+    pg.wait_for_timeout(600)
+    alone = {"kept": pg.evaluate(KEPT_OFF), "bytes": pg.evaluate(STORE_HAS, "pad:photo")}
+    pg.reload(wait_until="load")
+    ready3(pg)
+    pg.wait_for_timeout(2500)
+    alone["after the reload"] = pg.evaluate(PHOTO_IS)
+    check("a photo alone, switched off, is still a drawing begun: its copy and its bytes are kept, and a reload brings it"
+          " back, off",
+          alone["kept"] and alone["bytes"] is True and alone["after the reload"]["attached"] and not alone["after the reload"]["shown"]
+          and alone["after the reload"]["on"] == "false", json.dumps(alone))
+    check("no page errors around a photo switched off", not (errs or errs2 or errs3), "; ".join((errs + errs2 + errs3)[:2]))
+    ctx.close()
+
     # THE AUDIT'S FOURTEENTH: a file opened with the storage refusing every write. The pill said so; the Pad's own
     # count said nothing had changed since the last write that took, and Menu > Flip left without a word.
     print("\nPAD — a save that was refused is not called kept: the way to Flip asks first")

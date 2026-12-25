@@ -1346,6 +1346,52 @@ with sync_playwright() as _p2:
               bool(_asked) and bool(_newest) and bool(_old) and _newest[0] > _old[0] and _now is not None and _now != _newest
               and _newest in _wait4, f"this tab showed {_old}; another tab made {_newest}; opened {_now}; waiting {_wait4}")
         _ctx.close()
+    # THE AUDIT'S ELEVENTH: one named draft of this browser's, open in two tabs and saved from each. The second save
+    # wrote over the first without a word; the account's drafts have always refused that (verify_clouddrafts), and
+    # this browser's own took no notice of the copy a save was made from. lib/savedrafts.js local.save.
+    for _ed, _path, _sel, _boot, _pts in (("Pad", "/skribl-pad", "#canvas", "pad", "() => strokes.length"),
+                                          ("Flip", "/flip", "#pad", "flip", "() => frames.reduce((n, f) => n + f.strokes.length, 0)")):
+        def _open11(ctx, url):
+            pg = ctx.new_page()
+            pg.set_viewport_size({"width": 1100, "height": 860})
+            pg.goto(BASE + url, wait_until="load")
+            pg.wait_for_function(f"() => window.__skriblBoot && window.__skriblBoot.{_boot} && !!window.SkriblSavedDrafts")
+            pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+            return pg
+        _SAID11 = "() => (document.getElementById('toast') || document.getElementById('flipChip') || {}).textContent || ''"
+        _SAVE11 = "() => window.SkriblSavedDrafts.save().then(s => s ? s.id : null, e => 'refused: ' + e.message)"
+        _ctx = _b2.new_context()
+        _a = _open11(_ctx, _path)
+        _ink(_a, _sel, -160)
+        _id = _a.evaluate(_SAVE11)
+        _one = _a.evaluate(_pts)
+        _b = _open11(_ctx, f"{_path}?draft={_id}")
+        _b.wait_for_function(f"(n) => ({_pts})() === n", arg=_one, timeout=15000)
+        if _ed == "Pad":   # a draft opens drawn: Keep drawing first, in each tab
+            for _t in (_a, _b):
+                _t.evaluate("() => { const k = document.getElementById('addTakePill'); if (k && !k.hidden && k.getClientRects().length) k.click(); }")
+                _t.wait_for_timeout(300)
+        _ink(_a, _sel, 20)
+        _ida = _a.evaluate(_SAVE11)
+        _two = _a.evaluate(_pts)
+        _ink(_b, _sel, 120); _ink(_b, _sel, 160)
+        _idb = _b.evaluate(_SAVE11)
+        _b.wait_for_timeout(400)
+        _three = _b.evaluate(_pts)
+        _said = _b.evaluate(_SAID11).strip()
+        _kept = _b.evaluate("""() => window.SkriblSavedDrafts.list().then(async (l) => { const out = [];
+          for (const d of l) { const r = await window.SkriblDraftStore.get('saved:' + d.id);
+            out.push([d.id, d.title, ((r && r.payload && r.payload.frames) || []).reduce((n, f) => n + (f.strokes || []).length, 0)]); }
+          return out; })""")
+        _by = {k[0]: k for k in _kept}
+        check(f"{_ed}: one draft of this browser's open in two tabs, saved from each: the second save does not write over the"
+              f" first; both are kept (the first tab's under its id, the second's as a copy with its own lines), and the"
+              f" second tab says so",
+              bool(_id) and _ida == _id and _two > _one and _three > _two and len(_kept) == 2 and _id in _by and _by[_id][2] == _two
+              and _idb not in (None, _id) and _idb in _by and _by[_idb][2] == _three and _by[_idb][1].endswith("(copy)")
+              and _said == "This draft changed in another tab, so yours was saved as a copy.",
+              json.dumps({"ids": [_id, _ida, _idb], "points": [_one, _two, _three], "kept": _kept, "said": _said}))
+        _ctx.close()
     _b2.close()
 
 bad = [r for r in results if not r[0]]
