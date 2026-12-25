@@ -103,8 +103,10 @@ photoInput.addEventListener('change', async (e) => {
   const file = e.target.files[0];
   const seq = ++photoSelectionSeq;
   if (!file) return;
-  // A file refused leaves the photo that was there, on the page and in the
-  // draft's keeping (editor_draft.js padPickRefused, which says why it is told).
+  // THE DRAFT IS TOLD WHICH WAY IT WENT (editor_draft.js, A PICK IS THE
+  // DRAWING'S ONCE THE EDITOR HAS TAKEN IT): refused, and the photo that was
+  // there is still the drawing's, on the page and in its keeping; taken
+  // (below), and this file is, from that moment.
   const refused = () => { if (typeof padPickRefused === 'function') padPickRefused('photo', file); };
   if (!isImageFile(file)) {
     if (seq === photoSelectionSeq) showToast('Please choose an image file — jpg, png, gif, or webp', photoUploadBtn);
@@ -115,6 +117,7 @@ photoInput.addEventListener('change', async (e) => {
   const decodeErr = await skriblDecodeCheckImage(file);
   if (seq !== photoSelectionSeq) return;          // superseded or removed mid-decode
   if (decodeErr) { showToast(decodeErr, photoUploadBtn); photoInput.value = ''; refused(); return; }
+  if (typeof padPickTaken === 'function') padPickTaken('photo', file);
   resetPhotoAdjustments();
   if (photoBgImg._objectUrl) URL.revokeObjectURL(photoBgImg._objectUrl);
   const url = URL.createObjectURL(file);

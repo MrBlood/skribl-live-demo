@@ -7,8 +7,9 @@
  * as a prerequisite. IndexedDB has an origin quota in the hundreds of MB, so a
  * photo and an audio track fit without ceremony.
  *
- * DELIBERATELY TINY. Four verbs over one object store (put, get, del, keys),
- * promises throughout, no schema beyond "value at key". Keys are namespaced by
+ * DELIBERATELY TINY. Six verbs over one object store (put, get, del, keys, and
+ * since Dec 25 has and delIf, below), promises throughout, no schema beyond
+ * "value at key". Keys are namespaced by
  * surface ('pad:photo', 'pad:music', 'flip:draft', 'saved:*') so nothing can
  * collide. Values are plain objects with metadata; a top-level Blob or File in
  * one is stored as its bytes and type and comes back a Blob (BYTES, NOT BLOBS
@@ -454,6 +455,55 @@
     });
   }
 
+  /* IS IT THERE? (Dec 25; the Pad's holder, editor_draft.js bytesStillThere,
+     through lib/othertab.js bytes().) Asked of the store's keys, never by
+     reading megabytes to see whether they come. And a store that does not
+     answer REJECTS here, where keys() gives an empty list for one: "could not
+     ask" was read as "not there", and a photo safely kept was called lost and
+     written again into a store that would not take it. */
+  function hasIdb(key) {
+    return op('readonly', function (store, tx, resolve, reject) {
+      var r = store.count(key);
+      r.onsuccess = function () { resolve(r.result > 0); };
+      r.onerror = function () { reject(r.error || new Error('count failed')); };
+    });
+  }
+  function has(key) {
+    if (shelfKey(key)) {
+      if (readLs(SHELF + key) !== undefined) return Promise.resolve(true);
+      if (readLs(GONE + key) !== undefined) return Promise.resolve(false);
+    }
+    return hasIdb(key).then(function (v) { fine(); return v; }, function (e) {
+      if (broken(e)) note('has', e);
+      throw e;
+    });
+  }
+  /* DELETE IT ONLY IF IT IS STILL WHAT WAS READ (Dec 25; lib/othertab.js
+     bytes(), moving what an old one key held to a key of its own). Read and
+     deleted in ONE transaction, so that a page in another tab cannot put a
+     newer record there in between and lose it to this delete. `same(record)`
+     is asked of the record as it is stored (a file in it is still its bytes,
+     not a Blob: ask of its other fields). True when it went, false when it
+     was not there or not the same. */
+  function delIf(key, same) {
+    return inOrder(key, function () {
+      return op('readwrite', function (store, tx, resolve, reject) {
+        var took = false, g = store.get(key);
+        g.onsuccess = function () {
+          var ok = false;
+          try { ok = g.result !== undefined && !!same(g.result); } catch (e) { ok = false; }
+          if (ok) { store.delete(key); took = true; }
+        };
+        tx.oncomplete = function () { resolve(took); };
+        tx.onerror = function () { reject(tx.error || new Error('delete failed')); };
+        tx.onabort = function () { reject(tx.error || new Error('delete aborted')); };
+      }).then(function (r) { fine(); return r; }, function (e) {
+        if (broken(e)) note('del', e);
+        throw e;
+      });
+    });
+  }
+
   /* Back into IndexedDB once it answers: records first, then deletes, then
      the index -- merged with the one IndexedDB kept, never written over it. */
   var draining = false;
@@ -509,7 +559,7 @@
     };
   }
 
-  var api = { put: put, get: get, del: del, keys: keys, degraded: degraded, state: state };
+  var api = { put: put, get: get, del: del, keys: keys, has: has, delIf: delIf, degraded: degraded, state: state };
   if (typeof window !== 'undefined') window.SkriblDraftStore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();
