@@ -704,6 +704,24 @@ a signal first (that is when the app takes the page it shows with none).
 - [ ] On a slow signal, does the arrow feel stuck? It may wait up to two
       seconds for the piece to be kept. Say if it does.
 
+## A photo that is the drawing's own (Dec 25)
+
+On the Pad, in Safari (two tabs) or the Blooby app (one).
+
+- [ ] Draw on a photo, close Blooby, open the Pad again → your drawing is
+      there over the same photo, and nothing asks for it again.
+- [ ] With a photo under your drawing, tap the photo's button and pick
+      something that is not a picture (a PDF, a song) → the Pad says to
+      choose an image, and YOUR PHOTO IS STILL THERE. Close Blooby and open
+      the Pad again → still there. (It came back with no photo.)
+- [ ] Two Safari tabs on the Pad. Draw on one photo in the first, on another
+      photo in the second. Close both, open the Pad → the newest is there
+      over its own photo, and a line asks about the other. "Open it" → the
+      other drawing, over ITS OWN photo. (It came back over the wrong one,
+      or with none.)
+- [ ] The same, and "Keep for later" → it goes to Drafts; open it from
+      there → its photo is with it.
+
 ## Blooby on the Home Screen
 
 Open Blooby from its Home Screen icon for these.
