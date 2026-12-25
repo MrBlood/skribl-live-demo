@@ -147,6 +147,19 @@ each in a browser with a virtual passkey.
      its link in Home's words (on Kit's drawing, on their own drawing, on a
      drawing across a block); a line never painted before its fold is read;
      a person's page and the first visit's tiles the same.
+ 27. A POST'S OWN PAGE ON A PHONE (the owner's "All yes", Dec 24, to "Your
+     own post, after a friend draws back"; run as verify_socialdrawback2.py:
+     TWO FILES, below). A drawing made on a phone stands whole above the
+     answer bar, as tall as the room there is (postfit.js), measured before
+     the page is first shown, never at two sizes; again when the screen's
+     width changes and never for its height alone; left as it was where it
+     would give up more than three tenths. Where friends have drawn back,
+     Home's own line (its tiles, its words, its label) rests on the foot,
+     standing on the answer bar, the drawing fitted above it, as painted,
+     light and dark; only while the draw-backs are out of sight, a fade
+     either way and never there with them; a tap glides down to them; for
+     everybody; never where they are in sight from the first screen; away
+     once an eye has changed what it would say; and a desk as it was.
 
 SOCIALDRAWBACK_PART=<n>[,<m>] runs those sections only (calibration). Every
 row was shown red by breaking one part and green as built: DECISIONS.md,
@@ -178,13 +191,30 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "harness"))
 sys.path.insert(0, str(ROOT / "harness" / "tools"))
 PART = os.environ.get("SOCIALDRAWBACK_PART", "")
+# TWO FILES (Dec 24): this one runs every section but the ones LATER names, and
+# verify_socialdrawback2.py runs it again with SOCIALDRAWBACK_HALF=2 for those,
+# 10 (no page errors) in both. The suite took 530 s of the 900 CI gives it
+# before section 27 came, and its budget's own note says its next section
+# belongs in a suite of its own (run_harness.sh). Every section makes the
+# people it needs, so none leans on another. SOCIALDRAWBACK_PART runs the
+# sections it names, from either file. THE HALF RUNS ITS OWN SECTIONS, a row at
+# the end, holds each file to its half.
+LATER = frozenset({27})
+HALF = os.environ.get("SOCIALDRAWBACK_HALF", "1")
+if HALF not in ("1", "2"):
+    sys.exit('SOCIALDRAWBACK_HALF names no half: "1" or "2"')
+RAN = []      # the sections this run ran, for THE HALF RUNS ITS OWN SECTIONS
 results = []
 check = make_check(results, with_detail=True)
 
 
 def part(n, label):
-    if PART and str(n) not in PART.split(","):
+    if PART:
+        if str(n) not in PART.split(","):
+            return False
+    elif n != 10 and (n in LATER) != (HALF == "2"):
         return False
+    RAN.append(n)
     print(f"\nSOCIALDRAWBACK {n} — {label}")
     return True
 
@@ -5000,12 +5030,15 @@ with app.app_context():
             ctx, pg = browser_as(b, kai18)
             pg.goto(BASE + f"/p/{posts18['four']}")
             ready(pg)
-            on_page = pg.evaluate("() => document.querySelectorAll('.db-peek').length")
+            # A post's own page has no line under its drawing, where a card has one: its strip says it. What it has
+            # since Dec 24 is the line on the screen's foot, on a phone, while that strip is out of sight (section 27).
+            on_page = pg.evaluate("() => document.querySelectorAll('.db-peek:not(.pp-peek)').length")
             home(pg)
             on_home = pg.evaluate(READ, [posts18["four"]])
             close_ctx(ctx, pg)
             home_words = on_home[posts18["four"]]["words"] if isinstance(on_home.get(posts18["four"]), dict) else None
-            check("on Home as on a person's page; never on the post's own page (its strip says it)",
+            check("on Home as on a person's page; never under the drawing on the post's own page (its strip says it;"
+                  " the line on a phone's foot there is section 27's)",
                   home_words == "Cyd, Mira and Theo drew back" and on_page == 0,
                   json.dumps({"home": home_words or on_home.get(posts18["four"]), "post page": on_page}))
             # IN FLOWS (the owner's "Yes, as shown" to the round-two mock, Nov 29): the line under a slide's words,
@@ -6734,6 +6767,445 @@ with app.test_request_context("/"):
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(26, exc)
 
+    # ----------------------------------------------------------------- 27
+    if part(27, "a post's own page on a phone (the owner's \"All yes\", Dec 24, to \"Your own post, after a friend draws"
+                " back\"): a tall drawing stands whole above the foot; where friends have drawn back, Home's own line"
+                " rests on the foot while the draw-backs are out of sight, and a tap glides down to them; a desk as it was"):
+        try:
+            ana27 = someone(b, "ana27", "Ana Reyes")
+            juno27, mira27, theo27 = (someone(b, h, n) for h, n in (("juno27", "Juno Park"), ("mira27", "Mira Lopez"),
+                                                                     ("theo27", "Theo Lind")))
+            kai27 = someone(b, "kai27", "Kai Rivers")
+
+            def on_phone(seed=0, n=24):
+                """A drawing made on a phone: 378 by 672, every point inside it, under a second long."""
+                pts = [{"x": round(189 + math.cos((i + seed) / 5) * (20 + i * 4), 1),
+                        "y": round(336 + math.sin((i + seed) / 5) * (20 + i * 6), 1),
+                        "color": "#7c5cff", "size": 6, "t": i * 30, "start": i == 0} for i in range(n)]
+                return {"version": 2, "schemaVersion": 2, "playbackMode": "replay",
+                        "canvasSize": {"cssWidth": 378, "cssHeight": 672},
+                        "frames": [{"strokes": pts, "strokeGroups": [len(pts)], "background": {"color": "#f6f2ea"}}]}
+
+            def tile27(rgb):
+                """A tile as an editor sends one: 160 by 120, a blob of colour on the paper."""
+                import io as _io
+                from PIL import Image as _Image, ImageDraw as _Draw
+                im = _Image.new("RGB", (160, 120), (246, 242, 234))
+                _Draw.Draw(im).ellipse((40, 20, 120, 100), fill=rgb)
+                buf = _io.BytesIO()
+                im.save(buf, "PNG")
+                return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+            LONG27 = " ".join(["A line of the poem, and then another,"] * 12)
+            TWO27 = "Section 27, words that run on to a second line"
+            posts27 = {"none": post_payload(ana27, "Section 27, nobody yet", on_phone(1)),
+                       "one": post_payload(ana27, "Section 27, one", on_phone(2)),
+                       "three": post_payload(ana27, "Section 27, three", on_phone(3)),
+                       "two lines": post_payload(ana27, TWO27, on_phone(4)),
+                       "long": post_payload(ana27, LONG27, on_phone(5)),
+                       "wide": post_payload(ana27, "Section 27, wide", drawing(seed=27))}
+            answered27 = {"one": [juno27], "three": [juno27, mira27, theo27], "two lines": [juno27], "long": [juno27],
+                          "wide": [juno27]}
+            colour27 = {"juno27": (40, 170, 90), "mira27": (40, 140, 230), "theo27": (230, 80, 40)}
+            backs27, sent27 = {}, {}
+            for k, people in answered27.items():
+                for i, who in enumerate(people):     # oldest first: the last named is the newest
+                    pay = answer(seed=40 + i) if k == "wide" else on_phone(40 + i)
+                    pay["thumbnailTile"] = tile27(colour27[who.handle])
+                    st_, j_ = draw_back(who, posts27[k], pay)
+                    sent27[f"{k}/{who.handle}"] = st_
+                    backs27[(k, who.handle)] = j_.get("post") if isinstance(j_, dict) else None
+            check("the instrument: six drawings of Ana's, five of them made on a phone (378 by 672), drawn back on once,"
+                  " three times or not at all, every draw-back posted with its tile",
+                  all(posts27.values()) and all(v == 200 for v in sent27.values()) and all(backs27.values()),
+                  json.dumps({"posts": posts27, "sent": sent27}))
+            tsrc27 = lambda k, who: f"/p/{backs27[(k, who.handle)]}/tile"  # noqa: E731
+
+            READ27 = """() => {
+              const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height, b: b.bottom }; };
+              const q = (s) => document.querySelector(s), at = (x, y) => document.elementFromPoint(x, y);
+              const page = q('.post-page'), box = q('.post-page > .post-art .skribl-inline'), peek = q('.pp-peek'), bar = q('.ans-bar');
+              const pk = r(peek), bx = r(box), again = q('.post-page > .post-art .db-end.is-up .db-again'), ag = r(again), tile = q('.db-strip .db-tile');
+              const painted = (el, x, y) => { const e = at(x, y); return !!e && el.contains(e); };
+              return { inner: [innerWidth, innerHeight], docW: document.documentElement.scrollWidth, scrollY: Math.round(scrollY),
+                tall: page.style.getPropertyValue('--page-tall'), box: bx, bar: r(bar), words: r(q('.post-page > .post-words')),
+                foot: bx ? painted(box, bx.x + bx.w / 2, bx.b - 3) : null,
+                again: ag ? { box: ag, whole: painted(again, ag.x + ag.w / 2, ag.y + 3) && painted(again, ag.x + ag.w / 2, ag.b - 3) } : null,
+                peek: peek ? { box: pk, on: peek.classList.contains('is-on'), display: getComputedStyle(peek).display,
+                  opacity: +getComputedStyle(peek).opacity, vis: getComputedStyle(peek).visibility,
+                  hit: !!pk && pk.h > 0 && painted(peek, pk.x + pk.w * 0.75, pk.y + pk.h / 2),
+                  says: peek.querySelector('.db-words').textContent.replace(/\\u00a0/g, ' ').trim(), label: peek.getAttribute('aria-label'),
+                  href: peek.getAttribute('href'), tiles: [...peek.querySelectorAll('.db-ti img')].map(i => new URL(i.src).pathname),
+                  shadow: getComputedStyle(peek).boxShadow, fade: getComputedStyle(peek).transitionDuration,
+                  position: getComputedStyle(peek).position } : null,
+                barEdge: bar ? getComputedStyle(bar).boxShadow : null,
+                row: r(q('.db-strip .db-row')), title: r(q('#dbTitle')), maxY: Math.max(0, Math.round(document.documentElement.scrollHeight - innerHeight)),
+                label: (() => { const l = q('#dbTitle'); if (!l) return null; const t = l.getBoundingClientRect(); return t.bottom > 0 && t.top < innerHeight && painted(l, t.left + 8, t.top + t.height / 2); })(),
+                tile: tile ? (() => { const t = tile.getBoundingClientRect(); return t.bottom > 0 && t.top < innerHeight && painted(tile, t.left + t.width / 2, t.top + 24); })() : null,
+                focus: document.activeElement ? document.activeElement.id : null };
+            }"""
+
+            def page27(who, key, screen="phone", scheme="light", reduced=False):
+                """`key`'s own page as `who`, its replay over and the line's own fifth of a second gone by."""
+                ctx_, pg_ = browser_as(b, who, screen=screen, scheme=scheme, reduced=reduced)
+                pg_.goto(BASE + f"/p/{posts27[key]}")
+                ready(pg_)
+                if not reduced:
+                    try:
+                        pg_.wait_for_function("() => !!document.querySelector('.post-page > .post-art .db-end.is-up')", timeout=20000)
+                    except Exception:  # noqa: BLE001 -- the row that reads Watch again says so
+                        pass
+                pg_.wait_for_timeout(400)
+                return ctx_, pg_
+
+            near27 = lambda a, c, by=1.5: a is not None and c is not None and abs(a - c) <= by  # noqa: E731
+
+            # NOBODY HAS ANSWERED YET: the drawing takes the room there is, to 8px over the answer bar.
+            ctx, pg = page27(kai27, "none")
+            none27 = pg.evaluate(READ27)
+            # ...and the instrument can tell: with the page's own word taken off, the stylesheet alone lays it as it
+            # was before, 70% of the screen, running under the answer bar.
+            bare27 = pg.evaluate("() => { const p = document.querySelector('.post-page'), was = p.style.getPropertyValue('--page-tall'); p.style.removeProperty('--page-tall');"
+                                 " const b = document.querySelector('.post-page > .post-art .skribl-inline').getBoundingClientRect(), bar = document.querySelector('.ans-bar').getBoundingClientRect();"
+                                 " const out = { h: b.height, under: b.bottom - bar.top }; p.style.setProperty('--page-tall', was); return out; }")
+            close_ctx(ctx, pg)
+            nb, nbar = none27.get("box") or {}, none27.get("bar") or {}
+            check("NOBODY HAS ANSWERED YET: on a phone a drawing made on a phone stands whole above the answer bar, as tall"
+                  " as the room there is (8px over the bar), its own shape, Watch again whole on it, no line on the"
+                  " foot, the page no wider than the phone; the stylesheet alone had it 70% of the screen, under the bar",
+                  none27.get("tall", "").endswith("px") and near27(nb.get("b"), nbar.get("y", 0) - 8)
+                  and near27(nb.get("w", 0) / max(nb.get("h", 1), 1), 0.5625, 0.004) and none27.get("foot") is True
+                  and bool(none27.get("again")) and none27["again"]["whole"] and none27["again"]["box"]["b"] <= nbar.get("y", 0)
+                  and none27.get("peek") is None and none27.get("docW") == 402
+                  and near27(bare27["h"], 611.8, 0.6) and bare27["under"] > 20,
+                  json.dumps({"said": none27.get("tall"), "drawing": [round(nb.get("w", 0), 1), round(nb.get("h", 0), 1)],
+                              "its foot": round(nb.get("b", 0), 1), "the bar": nbar.get("y"), "watch again": none27.get("again"),
+                              "line": none27.get("peek"), "wide": none27.get("docW"), "the stylesheet alone": bare27}))
+
+            # A FRIEND HAS DRAWN BACK: Home's own line on the foot, the drawing fitted above it.
+            ctx, pg = page27(kai27, "one")
+            one27 = pg.evaluate(READ27)
+            shot27 = {"light": pg.screenshot()}
+            # The toast keeps clear of the line, as it does of the bars.
+            toast27 = pg.evaluate("""() => new Promise((done) => { window.SocialToast.rise('Section 27', { plain: true });
+              setTimeout(() => { const t = document.querySelector('.mu-toast'), p = document.querySelector('.pp-peek');
+                done(t && p ? { toast: t.getBoundingClientRect().bottom, line: p.getBoundingClientRect().top } : null); }, 700); })""")
+            close_ctx(ctx, pg)
+            ob, obar, opk = one27.get("box") or {}, one27.get("bar") or {}, one27.get("peek") or {}
+            opb = opk.get("box") or {}
+            check("A FRIEND HAS DRAWN BACK: the line is on the screen's foot, painted, from edge to edge, 44px to a finger,"
+                  " standing on the answer bar (whose own hairline steps back: one foot, one edge), and the drawing is"
+                  " fitted above it, 8px clear, whole, Watch again whole on it: nothing lies on the drawing",
+                  opk.get("on") is True and opk.get("display") == "flex" and opk.get("position") == "fixed" and opk.get("opacity") == 1
+                  and opk.get("hit") is True and near27(opb.get("x"), 0, 0.5) and near27(opb.get("w"), 402, 0.5)
+                  and opb.get("h", 0) >= 44 and near27(opb.get("b"), obar.get("y"), 0.6)
+                  and near27(ob.get("b"), opb.get("y", 0) - 8) and one27.get("foot") is True
+                  and bool(one27.get("again")) and one27["again"]["whole"] and one27["again"]["box"]["b"] <= opb.get("y", 0)
+                  and "rgba(0, 0, 0, 0)" in (one27.get("barEdge") or "") and one27.get("docW") == 402,
+                  json.dumps({"line": opk, "drawing": [round(ob.get("w", 0), 1), round(ob.get("h", 0), 1)], "its foot": round(ob.get("b", 0), 1),
+                              "the bar": obar.get("y"), "the bar's edge": one27.get("barEdge"), "watch again": one27.get("again")}))
+            check("...and the toast keeps clear of it, as of the bars",
+                  bool(toast27) and toast27["toast"] <= toast27["line"] + 0.5, json.dumps(toast27))
+
+            # THE SAME LINE AS HOME'S: its words, its tiles, what a screen reader hears.
+            ctx, pg = browser_as(b, kai27)
+            pg.goto(BASE + "/@ana27")
+            ready(pg)
+            pg.wait_for_timeout(400)
+            home27 = pg.evaluate("""(posts) => { const out = {}; for (const [k, p] of Object.entries(posts)) {
+                const l = document.querySelector('.post-card[data-post="' + p + '"] > .db-peek');
+                out[k] = l ? { says: l.querySelector('.db-words').textContent.replace(/\\u00a0/g, ' ').trim(), label: l.getAttribute('aria-label'),
+                               tiles: [...l.querySelectorAll('.db-ti img')].map(i => new URL(i.src).pathname) } : null; } return out; }""",
+                                 {k: posts27[k] for k in ("one", "three")})
+            close_ctx(ctx, pg)
+            ctx, pg = page27(kai27, "three")
+            three27 = pg.evaluate(READ27)
+            close_ctx(ctx, pg)
+            tpk = three27.get("peek") or {}
+            same27 = lambda a, c: bool(a) and bool(c) and all(a.get(x) == c.get(x) for x in ("says", "label", "tiles"))  # noqa: E731
+            check("IT IS HOME'S OWN LINE: the words (\"Juno drew back\"; \"Theo, Mira and Juno drew back\"), the tiles of what"
+                  " each added, newest first, and what a screen reader hears, the same as on her page's cards; it leads"
+                  " down the page, to the draw-backs' own label",
+                  same27(opk, home27.get("one")) and same27(tpk, home27.get("three"))
+                  and opk.get("says") == "Juno drew back" and opk.get("tiles") == [tsrc27("one", juno27)]
+                  and tpk.get("says") == "Theo, Mira and Juno drew back"
+                  and tpk.get("tiles") == [tsrc27("three", theo27), tsrc27("three", mira27), tsrc27("three", juno27)]
+                  and opk.get("href") == "#dbTitle" and tpk.get("on") is True
+                  and near27((three27.get("box") or {}).get("b"), ((tpk.get("box") or {}).get("y") or 0) - 8),
+                  json.dumps({"the page": {k: {x: v.get(x) for x in ("says", "label", "tiles", "href")} for k, v in (("one", opk), ("three", tpk))},
+                              "her page's cards": home27}))
+
+            # AS PAINTED: Home's own inks, on the foot's own paint, light and dark; and no soft shadow.
+            ctx, pg = page27(kai27, "one", scheme="dark")
+            shot27["dark"] = pg.screenshot()
+            dark27 = pg.evaluate(READ27)
+            inks27 = pg.evaluate("() => { const w = document.querySelector('.pp-peek .db-words'), n = w.querySelector('b'), t = document.querySelector('.pp-peek .db-tiles').getBoundingClientRect(), p = document.querySelector('.pp-peek').getBoundingClientRect();"
+                                 " return { words: getComputedStyle(w).color, name: getComputedStyle(n).color, size: getComputedStyle(w).fontSize, weight: getComputedStyle(n).fontWeight, at: [t.right + 5, p.top + p.height / 2] }; }")
+            close_ctx(ctx, pg)
+
+            def lum27(c):
+                f = lambda v: (v / 255 / 12.92) if v / 255 <= 0.03928 else (((v / 255) + 0.055) / 1.055) ** 2.4  # noqa: E731
+                return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2])
+
+            def ratio27(a, c):
+                la, lc = lum27(a), lum27(c)
+                return round((max(la, lc) + 0.05) / (min(la, lc) + 0.05), 2)
+
+            rgb27 = lambda t: tuple(int(float(x)) for x in t[t.index("(") + 1:t.index(")")].split(",")[:3])  # noqa: E731
+            ink27 = {"light": ((75, 85, 99), (20, 23, 29)), "dark": (rgb27(inks27["words"]), rgb27(inks27["name"]))}
+            read27 = {}
+            import io as _io27
+            from PIL import Image as _Im27
+            for scheme in ("light", "dark"):
+                im = _Im27.open(_io27.BytesIO(shot27[scheme])).convert("RGB")
+                ground = im.getpixel((int(inks27["at"][0]), int(inks27["at"][1])))   # the foot's own paint, between the tiles and the words
+                read27[scheme] = {"ground": ground, "words": ratio27(ink27[scheme][0], ground), "names": ratio27(ink27[scheme][1], ground)}
+            soft27 = [x for x in (opk.get("shadow") or "").replace(", ", ",").split(" ") if x.endswith("px")]
+            check("AS PAINTED: its words are Home's own (15px, the names at 600), 4.5:1 or more on the foot's own paint and"
+                  " the names 7:1 or more, light and dark; its one edge a line, no soft shadow",
+                  all(v["words"] >= 4.5 and v["names"] >= 7 for v in read27.values()) and inks27["size"] == "15px"
+                  and inks27["weight"] == "600" and len(soft27) == 4 and soft27[2] == "0px" and (dark27.get("peek") or {}).get("on") is True,
+                  json.dumps({"read": read27, "size": inks27["size"], "names' weight": inks27["weight"], "edge": opk.get("shadow")}))
+
+            # ONLY WHILE THE DRAW-BACKS ARE OUT OF SIGHT.
+            ctx, pg = page27(kai27, "one")
+            seen27 = []
+            top27 = pg.evaluate("() => Math.max(0, document.documentElement.scrollHeight - innerHeight)")
+            for y in list(range(0, int(top27) + 1, 60)) + [int(top27), 0]:
+                pg.evaluate("(y) => window.scrollTo(0, y)", y)
+                pg.wait_for_timeout(330)     # the line's own fifth of a second, and a frame or two
+                r_ = pg.evaluate(READ27)
+                seen27.append({"y": y, "line": bool((r_.get("peek") or {}).get("hit")), "on": (r_.get("peek") or {}).get("on"),
+                               "opacity": (r_.get("peek") or {}).get("opacity"), "vis": (r_.get("peek") or {}).get("vis"),
+                               "label": bool(r_.get("label")), "tile": bool(r_.get("tile")), "edge": r_.get("barEdge")})
+            close_ctx(ctx, pg)
+            first27, last27 = seen27[0], seen27[-1]
+            down27 = [s_ for s_ in seen27 if s_["tile"]]
+            check("ONLY WHILE THE DRAW-BACKS ARE OUT OF SIGHT: at the page's top the line is there, and neither their"
+                  " label nor a draw-back is; scrolled to them it is gone (not painted, not pressed, not read) and the"
+                  " answer bar has its own hairline again; at no place down the page, every 60px of it, is the line"
+                  " painted with their label or with a draw-back; back at the top it is there again",
+                  first27["line"] and first27["on"] and not first27["tile"] and not first27["label"] and bool(down27)
+                  and all(not s_["line"] and s_["on"] is False and s_["opacity"] == 0 and s_["vis"] == "hidden"
+                          and "rgba(0, 0, 0, 0)" not in (s_["edge"] or "") for s_ in down27)
+                  and not any(s_["line"] and (s_["tile"] or s_["label"]) for s_ in seen27) and last27["line"] and last27["on"],
+                  json.dumps([{k: v for k, v in s_.items() if k != "edge"} for s_ in seen27]))
+
+            # IT COMES AND GOES AS A FADE: asked two frames after its word changes, in a page that reads nothing of it
+            # until then (a check of motion must not help the motion).
+            # ...and how far along it is is read off the fade's own clock, held at its half (no frame can come
+            # late to a clock the check holds), then let go.
+            FADE27 = """(y) => new Promise((done) => { const p = document.querySelector('.pp-peek');
+              const mo = new MutationObserver(() => { mo.disconnect(); requestAnimationFrame(() => requestAnimationFrame(() => {
+                const going = p.getAnimations().filter(a => a.transitionProperty === 'opacity' && a.playState === 'running');
+                const out = { running: going.length, on: p.classList.contains('is-on'), opacity: +getComputedStyle(p).opacity };
+                if (going.length === 1) { const a = going[0], was = a.currentTime; out.ms = a.effect.getTiming().duration;
+                  a.pause(); a.currentTime = out.ms / 2; out.half = +getComputedStyle(p).opacity; a.currentTime = was; a.play(); }
+                done(out); })); });
+              mo.observe(p, { attributes: true, attributeFilter: ['class'] });
+              window.scrollTo(0, y); setTimeout(() => done({ never: true }), 3000); })"""
+            fades27 = {}
+            for name, reduced in (("with motion", False), ("reduced", True)):
+                ctx, pg = page27(kai27, "one", reduced=reduced)
+                if reduced:
+                    pg.wait_for_timeout(600)
+                go_ = pg.evaluate(FADE27, int(top27))
+                pg.wait_for_timeout(400)
+                come_ = pg.evaluate(FADE27, 0)
+                fades27[name] = {"going": go_, "coming": come_, "fade": (pg.evaluate(READ27).get("peek") or {}).get("fade")}
+                close_ctx(ctx, pg)
+            fm27, fr27 = fades27["with motion"], fades27["reduced"]
+            check("IT COMES AND GOES AS A FADE, a fifth of a second: two frames after its word changes its opacity is under"
+                  " way, going and coming, 200ms long and at its half where an ease is (0.80 of the way); under Reduce"
+                  " Motion it is put there and taken away, nothing under way",
+                  fm27["going"].get("running") == 1 and fm27["going"].get("ms") == 200 and near27(fm27["going"].get("half"), 0.198, 0.02)
+                  and fm27["going"].get("on") is False
+                  and fm27["coming"].get("running") == 1 and fm27["coming"].get("ms") == 200 and near27(fm27["coming"].get("half"), 0.802, 0.02)
+                  and fm27["coming"].get("on") is True
+                  and fr27["going"].get("running") == 0 and fr27["going"].get("opacity") == 0
+                  and fr27["coming"].get("running") == 0 and fr27["coming"].get("opacity") == 1,
+                  json.dumps(fades27))
+
+            # A TAP GLIDES DOWN TO THEM.
+            GLIDE27 = """() => new Promise((done) => { const ys = [], t0 = document.timeline.currentTime;
+              const tick = (t) => { ys.push([Math.round(t - t0), Math.round(scrollY)]); if (t - t0 < 1600) requestAnimationFrame(tick); else done(ys); };
+              requestAnimationFrame(tick); const p = document.querySelector('.pp-peek'), r = p.getBoundingClientRect();
+              p.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })); })"""
+            taps27 = {}
+            for name, reduced in (("with motion", False), ("reduced", True)):
+                ctx, pg = page27(kai27, "one", reduced=reduced)
+                if reduced:
+                    pg.wait_for_timeout(600)
+                ys_ = pg.evaluate(GLIDE27)
+                pg.wait_for_timeout(350)
+                end_ = pg.evaluate(READ27)
+                taps27[name] = {"ys": ys_, "end": end_}
+                close_ctx(ctx, pg)
+
+            def glide27(ys):
+                at_ = [y for _, y in ys]
+                end_y = at_[-1]
+                steps_ = [b_ - a_ for a_, b_ in zip(at_, at_[1:])]
+                moving = [s_ for s_ in steps_ if s_]
+                return {"to": end_y, "frames moving": len(moving), "back": sum(1 for s_ in steps_ if s_ < 0),
+                        "largest": max(moving) if moving else 0}
+            gm27, gr27 = glide27(taps27["with motion"]["ys"]), glide27(taps27["reduced"]["ys"])
+            em27 = taps27["with motion"]["end"]
+
+            def there27(end):
+                """The label 96px under the screen's top, or the page at its end where it is too short for that."""
+                at_ = (end.get("title") or {}).get("y")
+                return at_ is not None and (near27(at_, 96, 2) or (at_ > 96 and near27(end.get("scrollY"), end.get("maxY"), 2)))
+            check("A TAP GLIDES DOWN TO THEM: the page scrolls by itself over frames (eight or more, none more than a"
+                  " third of the way, never back) until the draw-backs' own label stands 96px under the screen's top (or"
+                  " the page is at its end, where it is too short for that), a draw-back painted and the line gone; a"
+                  " keyboard's place goes with it (the label has the focus)",
+                  gm27["to"] > 100 and gm27["frames moving"] >= 8 and gm27["back"] == 0 and gm27["largest"] <= gm27["to"] * 0.34
+                  and there27(em27) and em27.get("tile") is True
+                  and (em27.get("peek") or {}).get("on") is False and em27.get("focus") == "dbTitle",
+                  json.dumps({"glide": gm27, "label at": (em27.get("title") or {}).get("y"), "focus": em27.get("focus"),
+                              "line": (em27.get("peek") or {}).get("on"), "a draw-back painted": em27.get("tile")}))
+            er27 = taps27["reduced"]["end"]
+            check("...and under Reduce Motion it is put there: the same place, in one step",
+                  gr27["to"] == gm27["to"] and gr27["frames moving"] <= 1 and there27(er27)
+                  and er27.get("focus") == "dbTitle",
+                  json.dumps({"glide": gr27, "label at": (er27.get("title") or {}).get("y")}))
+
+            # EVERYBODY WHO LOOKS: signed out, and the artist herself.
+            who27 = {}
+            for name, who in (("signed out", None), ("her own", ana27)):
+                ctx, pg = page27(who, "one")
+                r_ = pg.evaluate(READ27)
+                who27[name] = {"line": {x: (r_.get("peek") or {}).get(x) for x in ("on", "hit", "says", "tiles")},
+                               "fitted": near27((r_.get("box") or {}).get("b"), (((r_.get("peek") or {}).get("box") or {}).get("y") or 0) - 8)}
+                close_ctx(ctx, pg)
+            check("EVERYBODY WHO LOOKS: signed out, and on her own post, the same line and the drawing fitted above it",
+                  all(v["line"]["on"] is True and v["line"]["hit"] is True and v["line"]["says"] == "Juno drew back"
+                      and v["line"]["tiles"] == [tsrc27("one", juno27)] and v["fitted"] for v in who27.values()),
+                  json.dumps(who27))
+
+            # THE DRAW-BACKS IN SIGHT FROM THE FIRST SCREEN: a wide drawing on a phone. No line, at any moment.
+            ctx, pg = browser_as(b, kai27)
+            pg.add_init_script("window.__on27 = []; new MutationObserver(() => { const p = document.querySelector('.pp-peek'); if (p) window.__on27.push(p.classList.contains('is-on')); })"
+                               ".observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] });")
+            pg.goto(BASE + f"/p/{posts27['wide']}")
+            ready(pg)
+            pg.wait_for_timeout(900)
+            wide27 = pg.evaluate(READ27)
+            wide_on27 = pg.evaluate("() => window.__on27.filter(Boolean).length")
+            close_ctx(ctx, pg)
+            wb27 = wide27.get("box") or {}
+            check("THE DRAW-BACKS IN SIGHT FROM THE FIRST SCREEN (a wide drawing): a draw-back is painted, and the line is"
+                  " never there, not for a moment; the drawing as wide as the page lets it, as before",
+                  wide27.get("tile") is True and (wide27.get("peek") or {}).get("on") is False and wide_on27 == 0
+                  and not (wide27.get("peek") or {}).get("hit") and wide27.get("tall") == "" and near27(wb27.get("w"), 370, 0.6),
+                  json.dumps({"a draw-back painted": wide27.get("tile"), "line": {x: (wide27.get("peek") or {}).get(x) for x in ("on", "hit", "opacity")},
+                              "ever on": wide_on27, "said": wide27.get("tall"), "drawing": [round(wb27.get("w", 0), 1), round(wb27.get("h", 0), 1)]}))
+
+            # ONLY WHERE IT CAN BE DONE KINDLY: two lines of words, fitted to their own room; many lines, left as it was.
+            kind27 = {}
+            for k in ("two lines", "long"):
+                ctx, pg = page27(kai27, k)
+                kind27[k] = pg.evaluate(READ27)
+                close_ctx(ctx, pg)
+            tw27, lg27 = kind27["two lines"], kind27["long"]
+            twb, lgb = tw27.get("box") or {}, lg27.get("box") or {}
+            check("ONLY WHERE IT CAN BE DONE KINDLY: under words of two lines the drawing is fitted to the room they leave"
+                  " (a line's 28px less than under one); under words many lines long, where it would have to give up"
+                  " more than three tenths, it is left as it was, 70% of the screen, and the line still says so",
+                  near27((tw27.get("words") or {}).get("h"), 56, 1) and near27(twb.get("b"), (((tw27.get("peek") or {}).get("box") or {}).get("y") or 0) - 8)
+                  and near27(ob.get("h", 0) - twb.get("h", 0), 28, 1.5)
+                  and (lg27.get("words") or {}).get("h", 0) > 200 and lg27.get("tall") == "" and near27(lgb.get("h"), 611.8, 0.6)
+                  and (lg27.get("peek") or {}).get("on") is True,
+                  json.dumps({"two lines": {"words": (tw27.get("words") or {}).get("h"), "drawing": round(twb.get("h", 0), 1), "said": tw27.get("tall")},
+                              "one line": round(ob.get("h", 0), 1),
+                              "many": {"words": (lg27.get("words") or {}).get("h"), "drawing": round(lgb.get("h", 0), 1), "said": lg27.get("tall"),
+                                       "line": (lg27.get("peek") or {}).get("on")}}))
+
+            # BEFORE THE PAGE IS FIRST SHOWN: the fit's script held back, the page waits for it, and the drawing is
+            # never at two sizes. Every frame's reading is taken from the first frame there is.
+            ctx, pg = browser_as(b, kai27)
+            pg.add_init_script("""window.__h27 = []; (function tick() { const bx = document.querySelector('.post-page > .post-art .skribl-inline');
+              if (bx) window.__h27.push(Math.round(bx.getBoundingClientRect().height * 10) / 10);
+              if (window.__h27.length < 90) requestAnimationFrame(tick); })();""")
+            pg.route("**/postfit.js*", lambda route: (time.sleep(0.7), route.continue_()))
+            pg.goto(BASE + f"/p/{posts27['one']}")
+            ready(pg)
+            pg.wait_for_timeout(500)
+            first_paint27 = pg.evaluate("""() => { const fp = performance.getEntriesByType('paint').map(e => e.startTime).sort((a, c) => a - c)[0],
+                 js = performance.getEntriesByType('resource').find(e => /postfit\\.js/.test(e.name));
+               return { heights: [...new Set(window.__h27)], paint: fp === undefined ? null : Math.round(fp), script: js ? Math.round(js.responseEnd) : null,
+                        tag: (document.querySelector('script[src*="postfit.js"]') || { outerHTML: '' }).outerHTML.replace(/\\?v=[^"]*/, '') }; }""")
+            close_ctx(ctx, pg)
+            check("BEFORE THE PAGE IS FIRST SHOWN: with the fit's script held back 0.7s the page is not painted until it"
+                  " has come and run, and from the first frame there is the drawing is at its one size, never the"
+                  " stylesheet's and then the fitted one",
+                  len(first_paint27["heights"]) == 1 and near27(first_paint27["heights"][0], ob.get("h"), 0.6)
+                  and first_paint27["script"] is not None and first_paint27["script"] >= 650
+                  and (first_paint27["paint"] is None or first_paint27["paint"] >= first_paint27["script"] - 5),
+                  json.dumps(first_paint27))
+
+            # AGAIN WHEN THE SCREEN'S WIDTH CHANGES, NEVER FOR ITS HEIGHT ALONE.
+            ctx, pg = page27(kai27, "none")
+            was27 = pg.evaluate(READ27)
+            pg.set_viewport_size({"width": 402, "height": 760})
+            pg.wait_for_function("() => innerHeight === 760", timeout=10000)
+            pg.wait_for_timeout(300)
+            pg.evaluate("() => window.scrollTo(0, 0)")
+            short27 = pg.evaluate(READ27)
+            pg.set_viewport_size({"width": 430, "height": 760})
+            pg.wait_for_function("() => innerWidth === 430", timeout=10000)
+            pg.wait_for_timeout(300)
+            pg.evaluate("() => window.scrollTo(0, 0)")
+            turned27 = pg.evaluate(READ27)
+            close_ctx(ctx, pg)
+            check("AGAIN WHEN THE SCREEN'S WIDTH CHANGES, NEVER FOR ITS HEIGHT ALONE: the screen made 114px shorter (a"
+                  " phone's own bars, a keyboard) leaves the drawing the size it was; made wider, it is fitted again, to"
+                  " 8px over the answer bar where that stands now",
+                  near27((short27.get("box") or {}).get("h"), (was27.get("box") or {}).get("h"), 0.3)
+                  and near27((turned27.get("box") or {}).get("b"), ((turned27.get("bar") or {}).get("y") or 0) - 8)
+                  and not near27((turned27.get("box") or {}).get("h"), (was27.get("box") or {}).get("h"), 20),
+                  json.dumps({"at first": round((was27.get("box") or {}).get("h", 0), 1), "shorter": round((short27.get("box") or {}).get("h", 0), 1),
+                              "wider": [round((turned27.get("box") or {}).get("h", 0), 1), round((turned27.get("box") or {}).get("b", 0), 1), (turned27.get("bar") or {}).get("y")]}))
+
+            # HER SAY: an eye on this page changes what the line would say, so it stays away until the page is fresh.
+            ctx, pg = page27(ana27, "one")
+            pg.evaluate("() => window.scrollTo(0, document.documentElement.scrollHeight)")
+            pg.wait_for_timeout(350)
+            pg.click("[data-db-strip] [data-eye]")
+            pg.wait_for_timeout(500)
+            pg.evaluate("() => window.scrollTo(0, 0)")
+            pg.wait_for_timeout(450)
+            eye27 = pg.evaluate(READ27)
+            pg.reload()
+            ready(pg)
+            pg.wait_for_timeout(500)
+            eye_after27 = pg.evaluate(READ27)
+            close_ctx(ctx, pg)
+            check("HER SAY: once she has hidden the draw-back with its eye, the line stays away, back at the page's top"
+                  " too (it would name what nobody else is shown now); opened again, the page has no line, and the"
+                  " drawing the room the answer bar leaves",
+                  (eye27.get("peek") or {}).get("on") is False and not (eye27.get("peek") or {}).get("hit") and not eye27.get("tile")
+                  and eye_after27.get("peek") is None
+                  and near27((eye_after27.get("box") or {}).get("b"), ((eye_after27.get("bar") or {}).get("y") or 0) - 8),
+                  json.dumps({"after the eye, at the top": {x: (eye27.get("peek") or {}).get(x) for x in ("on", "hit")},
+                              "opened again": {"line": eye_after27.get("peek"), "drawing's foot": round((eye_after27.get("box") or {}).get("b", 0), 1),
+                                               "the bar": (eye_after27.get("bar") or {}).get("y")}}))
+
+            # A DESK IS AS IT WAS: the draw-backs beside the drawing from the first screen, no line, the desk's own size.
+            ctx, pg = page27(kai27, "three", screen="desk")
+            desk27 = pg.evaluate(READ27)
+            close_ctx(ctx, pg)
+            db27 = desk27.get("box") or {}
+            check("A DESK IS AS IT WAS: no line (not laid out at all), a draw-back painted beside the drawing on the first"
+                  " screen, and the drawing the desk's own size (76% of the window's height), nothing said by the page",
+                  (desk27.get("peek") or {}).get("display") == "none" and desk27.get("tile") is True and desk27.get("tall") == ""
+                  and near27(db27.get("h"), 860 * 0.76, 0.6),
+                  json.dumps({"line": (desk27.get("peek") or {}).get("display"), "a draw-back painted": desk27.get("tile"),
+                              "said": desk27.get("tall"), "drawing": [round(db27.get("w", 0), 1), round(db27.get("h", 0), 1)]}))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(27, exc)
+
     # ----------------------------------------------------------------- 10
     if part(10, "no page errors, no console errors and no CSP violations"):
         try:
@@ -6744,6 +7216,21 @@ with app.test_request_context("/"):
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(10, exc)
     b.close()
+
+# THE HALF RUNS ITS OWN SECTIONS (TWO FILES, above; verify_socialapp's row, Dec 24): run as verify_socialdrawback2.py
+# it runs the sections LATER names, as verify_socialdrawback.py every other one, 10 in both; and every number LATER
+# names is a section of this file. Without this row, a second file that lost its SOCIALDRAWBACK_HALF would run the
+# first half again, green, and the second would go unrun. Which file ran is read off the process's own command line:
+# runpy renames sys.argv[0] to this file. Not asked of a run that names its sections (SOCIALDRAWBACK_PART).
+if not PART:
+    _ran = os.path.basename(next((a for a in getattr(sys, "orig_argv", [])[1:] if a.endswith(".py")), sys.argv[0]))
+    _all = sorted({int(m) for m in re.findall(r"^\s*if part\((\d+),", Path(__file__).read_text(encoding="utf-8"), re.M)})
+    _second = _ran == "verify_socialdrawback2.py"
+    _want = [n for n in _all if n == 10 or (n in LATER) == _second]
+    check(f"the half runs its own sections: run as {_ran}, it ran {len(RAN)} of this file's {len(_all)} (10 in both"
+          f" halves), and LATER names sections of this file",
+          sorted(RAN) == _want and LATER <= set(_all) and len(_all) > len(LATER) >= 1,
+          f"expected {_want}; ran {sorted(RAN)}; LATER beyond the file {sorted(LATER - set(_all))}")
 
 bad = [(n, d) for ok, n, d in results if not ok]
 print("\n" + "=" * 62)

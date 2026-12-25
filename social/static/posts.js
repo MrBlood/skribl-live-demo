@@ -1327,6 +1327,54 @@
   window.SocialPlayOwn = playOwn;
   if (!(/^#c-/.test(window.location.hash || '') && doc.querySelector('[data-comments]'))) playOwn();
 
+  /* ---- a post's own page: THE ANSWERS LINE ON THE FOOT (the owner's "All
+     yes", Dec 24, to "Your own post, after a friend draws back"; post.html
+     says why, social.css .pp-peek how it looks) -----------------------------
+     ONLY WHILE THE DRAW-BACKS ARE OUT OF SIGHT. The line is on (.is-on)
+     while the draw-backs' own label ("1 draw-back", and the row of them
+     under it) is still under what stands on the screen's foot, and off the
+     moment that label would come up over the line: the line steps away and
+     the label and the first of the row are there instead, so nothing is
+     said twice. Asked of the screen as it scrolls (an IntersectionObserver
+     whose foot is the bars' and the line's own height), so the line's going
+     never changes the answer. Scrolled back up, it is there again. A browser
+     with no such observer has no line.
+     A TAP GLIDES DOWN TO THEM: the draw-backs' own label 96px under the
+     screen's top, the page's own scroll (put there under Reduce Motion), and
+     a keyboard's place goes with it (the label takes the focus, unseen).
+     HER SAY CHANGES WHAT IT WOULD SAY: once an eye on this page has hidden a
+     draw-back or brought one back (eye.js, social:eye), the line's tiles
+     and names are no longer the page's, so it stays away until the page is
+     opened again. */
+  var peek = doc.querySelector('[data-pp-peek]');
+  var peekRow = peek ? (doc.querySelector('.db-strip .db-head') || doc.querySelector('.db-strip .db-row')) : null;
+  if (peek && peekRow && window.IntersectionObserver) {
+    var peekStale = false;
+    var peekFoot = 0;
+    ['.nav', '.ans-bar'].forEach(function (sel) {
+      var el = doc.querySelector(sel);
+      if (el && window.getComputedStyle(el).position === 'fixed') peekFoot += el.getBoundingClientRect().height;
+    });
+    var peekWatch = new window.IntersectionObserver(function (seen) {
+      var e = seen[seen.length - 1];
+      // Under the fold (never over the top: scrolled past them, they have been seen).
+      peek.classList.toggle('is-on', !peekStale && !e.isIntersecting && e.boundingClientRect.top > 0);
+    }, { rootMargin: '0px 0px -' + Math.round(peekFoot + Math.max(44, peek.offsetHeight)) + 'px 0px', threshold: 0 });
+    peekWatch.observe(peekRow);
+    peek.addEventListener('click', function (e) {
+      var to = doc.getElementById('dbTitle') || peekRow;
+      if (!to) return;
+      e.preventDefault();
+      var y = to.getBoundingClientRect().top + (window.pageYOffset || 0) - 96;
+      var still = !!(reduced && reduced.matches);
+      try { window.scrollTo({ top: Math.max(0, y), behavior: still ? 'auto' : 'smooth' }); }
+      catch (err) { window.scrollTo(0, Math.max(0, y)); }
+      if (!to.hasAttribute('tabindex')) to.setAttribute('tabindex', '-1');
+      try { to.focus({ preventScroll: true }); } catch (err2) { /* an old browser scrolls to it: the same place */ }
+    });
+    doc.addEventListener('social:eye', function () { peekStale = true; peek.classList.remove('is-on'); });
+  }
+
   /* ---- DRAW BACK, TWO HANDS: what you watch (the owner's "all yes", Nov
      25, to the Two Hands mock: "It changes only what you watch, never the
      drawing") ------------------------------------------------------------

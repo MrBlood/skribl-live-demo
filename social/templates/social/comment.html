@@ -43,7 +43,8 @@
 {% set c = it.c %}{% set who = it.who %}
 
 {% block title %}{% if who %}{{ brand.on(who.display_name) }}{% else %}{{ brand.app_name }}{% endif %}{% endblock %}
-{% block scripts %}<script src="{{ social_asset('posts.js') }}" defer></script>
+{% block scripts %}<script src="{{ social_asset('postfit.js') }}" defer blocking="render"></script>
+<script src="{{ social_asset('posts.js') }}" defer></script>
 {% if me %}<script src="{{ social_asset('mutes.js') }}" defer></script>{% endif %}
 <script src="{{ social_asset('comments.js') }}" defer></script>
 <script src="{{ social_asset('likes.js') }}" defer></script>{% endblock %}
