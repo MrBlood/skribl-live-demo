@@ -28,8 +28,9 @@ both migration chains as Render runs them, in a real browser:
 AND WHAT THE PAD KEEPS IN THE BROWSER (Dec 24, for the developer audit's fifth,
 each drawing's own bytes): on the version before, a drawing begun on the Pad's
 own page over a photo, with a song, its page left open. Under this tree it
-comes back whole; put back, the drawing is whole and nothing of it is dropped
-without a word; and under this tree again the photo and the song are there.
+comes back whole, and another photo is picked. Put back, the drawing is whole
+and the photo picked under this tree is asked for again by name, never
+dropped without a word; and under this tree again it is there, with the song.
 
     python3 harness/tools/rehearse.py [locked] [--before origin/main]
 
@@ -200,9 +201,9 @@ PAD_HAS = """() => new Promise((done) => {
   im.src = photoBgImg.getAttribute('src'); })"""
 
 
-def red_png(w=48, h=36):
+def one_colour_png(rgb=(220, 40, 40), w=48, h=36):
     import struct, zlib
-    raw = b"".join(b"\x00" + bytes((220, 40, 40)) * w for _ in range(h))
+    raw = b"".join(b"\x00" + bytes(rgb) * w for _ in range(h))
     chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)  # noqa: E731
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
 
@@ -327,7 +328,7 @@ def rehearse(p):
     for k in range(14):
         drawn.mouse.move(box["x"] + 120 + k * 7, box["y"] + 140 + (k % 5) * 6)
     drawn.mouse.up()
-    drawn.set_input_files("#photoInput", {"name": "image.png", "mimeType": "image/png", "buffer": red_png()})
+    drawn.set_input_files("#photoInput", {"name": "image.png", "mimeType": "image/png", "buffer": one_colour_png()})
     drawn.set_input_files("#musicInput", {"name": "song.wav", "mimeType": "audio/wav", "buffer": short_wav()})
     drawn.wait_for_function("() => photoBgImg && photoBgImg._fileName && audioEl && audioEl._fileName && Number.isFinite(audioDuration) && audioDuration > 0", timeout=20000)
     drawn.wait_for_function("() => draftIsDurable() && mediaDraft.photo === 'durable' && mediaDraft.music === 'durable'", timeout=30000)
@@ -455,16 +456,22 @@ def rehearse(p):
         drawn.mouse.move(box["x"] + 160 + k * 7, box["y"] + 260 + (k % 4) * 5)
     drawn.mouse.up()
     drawn.wait_for_function("() => draftIsDurable() && mediaDraft.photo === 'durable' && mediaDraft.music === 'durable'", timeout=30000)
+    # ...and ANOTHER PHOTO, PICKED UNDER THIS TREE: its bytes are kept this tree's way alone, where the version before
+    # has never looked.
+    drawn.set_input_files("#photoInput", {"name": "picked-under-this-tree.png", "mimeType": "image/png", "buffer": one_colour_png((40, 60, 220))})
+    drawn.wait_for_function("() => photoBgImg && photoBgImg._fileName === 'picked-under-this-tree.png' && photoBgImg.getAttribute('src')", timeout=20000)
+    drawn.wait_for_function("() => draftIsDurable() && mediaDraft.photo === 'durable' && mediaDraft.music === 'durable'", timeout=30000)
     pad_drawn_on = drawn.evaluate(PAD_HAS)
 
     print(f"\nPUT BACK — {ARGS.before} again")
     pg.goto(BASE + "/studio")
     serve(BEFORE)
     pad_back = pad_again(drawn)
-    check("put back, the Pad's draft opens with every line (the one drawn under this tree too), and its photo and its song are"
-          " each there or asked for again by name, never dropped without a word",
+    check("put back, the Pad's draft opens with every line (the one drawn under this tree too); the photo picked under this"
+          " tree, which the version before has no way to, is ASKED FOR AGAIN by name, never dropped without a word and never"
+          " another photo in its place; its song is there or asked for",
           pad_back["lines"] == pad_drawn_on["lines"] and pad_drawn_on["lines"] > pad_before["lines"]
-          and (pad_back["photo"] or pad_back["asked"][0]) and (pad_back["song"] is not None or pad_back["asked"][1]),
+          and pad_back["asked"][0] is True and not pad_back["photo"] and (pad_back["song"] is not None or pad_back["asked"][1]),
           f"under this tree {pad_drawn_on}; put back {pad_back}")
     for u in ("/", "/social/", "/social/studio", "/social/explore"):
         status, way, _ = follow(BASE + u, cookies(ctx))
@@ -494,8 +501,9 @@ def rehearse(p):
     print("\nTHIS TREE again")
     serve(ROOT)
     pad_again_ = pad_again(drawn)
-    check("...and under this tree again the Pad's draft has its lines, its photo and its song, nothing asked for again",
-          pad_again_["lines"] == pad_drawn_on["lines"] and pad_again_["photo"] and pad_again_["rgb"] == pad_before["rgb"]
+    check("...and under this tree again the Pad's draft has its lines, the photo picked under this tree (its own colour) and its"
+          " song, nothing asked for again",
+          pad_again_["lines"] == pad_drawn_on["lines"] and pad_again_["photo"] and pad_again_["rgb"] == pad_drawn_on["rgb"] != pad_before["rgb"]
           and pad_again_["song"] == pad_before["song"] and pad_again_["asked"] == [False, False], f"{pad_again_}")
     back.goto(BASE + "/social/@owner")
     check("an old address lands", back.url == BASE + "/@owner", back.url)
