@@ -6815,10 +6815,13 @@ with app.test_request_context("/"):
                     st_, j_ = draw_back(who, posts27[k], pay)
                     sent27[f"{k}/{who.handle}"] = st_
                     backs27[(k, who.handle)] = j_.get("post") if isinstance(j_, dict) else None
+            # ...and under the one answered three times, talk enough to scroll past its draw-backs.
+            talk27 = [say(kai27, posts27["three"], f"Section 27, a comment, number {i + 1}")[0] for i in range(14)]
             check("the instrument: six drawings of Ana's, five of them made on a phone (378 by 672), drawn back on once,"
-                  " three times or not at all, every draw-back posted with its tile",
-                  all(posts27.values()) and all(v == 200 for v in sent27.values()) and all(backs27.values()),
-                  json.dumps({"posts": posts27, "sent": sent27}))
+                  " three times or not at all, every draw-back posted with its tile; fourteen comments under one",
+                  all(posts27.values()) and all(v == 200 for v in sent27.values()) and all(backs27.values())
+                  and all(t == 200 for t in talk27),
+                  json.dumps({"posts": posts27, "sent": sent27, "comments": talk27}))
             tsrc27 = lambda k, who: f"/p/{backs27[(k, who.handle)]}/tile"  # noqa: E731
 
             READ27 = """() => {
@@ -6839,7 +6842,7 @@ with app.test_request_context("/"):
                   shadow: getComputedStyle(peek).boxShadow, fade: getComputedStyle(peek).transitionDuration,
                   position: getComputedStyle(peek).position } : null,
                 barEdge: bar ? getComputedStyle(bar).boxShadow : null,
-                row: r(q('.db-strip .db-row')), title: r(q('#dbTitle')), maxY: Math.max(0, Math.round(document.documentElement.scrollHeight - innerHeight)),
+                row: r(q('.db-strip .db-row')), title: r(q('#dbTitle')), head: r(q('.db-strip .db-head')), maxY: Math.max(0, Math.round(document.documentElement.scrollHeight - innerHeight)),
                 label: (() => { const l = q('#dbTitle'); if (!l) return null; const t = l.getBoundingClientRect(); return t.bottom > 0 && t.top < innerHeight && painted(l, t.left + 8, t.top + t.height / 2); })(),
                 tile: tile ? (() => { const t = tile.getBoundingClientRect(); return t.bottom > 0 && t.top < innerHeight && painted(tile, t.left + t.width / 2, t.top + 24); })() : null,
                 focus: document.activeElement ? document.activeElement.id : null };
@@ -6883,9 +6886,18 @@ with app.test_request_context("/"):
                               "line": none27.get("peek"), "wide": none27.get("docW"), "the stylesheet alone": bare27}))
 
             # A FRIEND HAS DRAWN BACK: Home's own line on the foot, the drawing fitted above it.
+            INKS27 = ("() => { const w = document.querySelector('.pp-peek .db-words'), n = w.querySelector('b'), t = document.querySelector('.pp-peek .db-tiles').getBoundingClientRect(), p = document.querySelector('.pp-peek').getBoundingClientRect();"
+                      " return { words: getComputedStyle(w).color, name: getComputedStyle(n).color, size: getComputedStyle(w).fontSize, weight: getComputedStyle(n).fontWeight, at: [t.right + 5, p.top + p.height / 2] }; }")
             ctx, pg = page27(kai27, "one")
             one27 = pg.evaluate(READ27)
             shot27 = {"light": pg.screenshot()}
+            inks27 = {"light": pg.evaluate(INKS27)}
+            # What a keyboard reaches clears the line as it clears the bars: the speed's button, under the fold.
+            keys27 = pg.evaluate("""() => { const b = document.querySelector('.post-page > .post-art .rl-speed'), p = document.querySelector('.pp-peek');
+              if (!b) return null; b.focus(); const r = b.getBoundingClientRect();
+              const out = { button: [Math.round(r.top), Math.round(r.bottom)], line: Math.round(p.getBoundingClientRect().top), on: p.classList.contains('is-on'), focus: document.activeElement === b };
+              window.scrollTo(0, 0); return out; }""")
+            pg.wait_for_timeout(350)
             # The toast keeps clear of the line, as it does of the bars.
             toast27 = pg.evaluate("""() => new Promise((done) => { window.SocialToast.rise('Section 27', { plain: true });
               setTimeout(() => { const t = document.querySelector('.mu-toast'), p = document.querySelector('.pp-peek');
@@ -6906,6 +6918,9 @@ with app.test_request_context("/"):
                               "the bar": obar.get("y"), "the bar's edge": one27.get("barEdge"), "watch again": one27.get("again")}))
             check("...and the toast keeps clear of it, as of the bars",
                   bool(toast27) and toast27["toast"] <= toast27["line"] + 0.5, json.dumps(toast27))
+            check("...and so does what a keyboard reaches: the speed's button, under the fold, is brought to stand over"
+                  " the line, not under it",
+                  bool(keys27) and keys27["focus"] and keys27["on"] and keys27["button"][1] <= keys27["line"], json.dumps(keys27))
 
             # THE SAME LINE AS HOME'S: its words, its tiles, what a screen reader hears.
             ctx, pg = browser_as(b, kai27)
@@ -6939,8 +6954,7 @@ with app.test_request_context("/"):
             ctx, pg = page27(kai27, "one", scheme="dark")
             shot27["dark"] = pg.screenshot()
             dark27 = pg.evaluate(READ27)
-            inks27 = pg.evaluate("() => { const w = document.querySelector('.pp-peek .db-words'), n = w.querySelector('b'), t = document.querySelector('.pp-peek .db-tiles').getBoundingClientRect(), p = document.querySelector('.pp-peek').getBoundingClientRect();"
-                                 " return { words: getComputedStyle(w).color, name: getComputedStyle(n).color, size: getComputedStyle(w).fontSize, weight: getComputedStyle(n).fontWeight, at: [t.right + 5, p.top + p.height / 2] }; }")
+            inks27["dark"] = pg.evaluate(INKS27)
             close_ctx(ctx, pg)
 
             def lum27(c):
@@ -6952,20 +6966,22 @@ with app.test_request_context("/"):
                 return round((max(la, lc) + 0.05) / (min(la, lc) + 0.05), 2)
 
             rgb27 = lambda t: tuple(int(float(x)) for x in t[t.index("(") + 1:t.index(")")].split(",")[:3])  # noqa: E731
-            ink27 = {"light": ((75, 85, 99), (20, 23, 29)), "dark": (rgb27(inks27["words"]), rgb27(inks27["name"]))}
             read27 = {}
             import io as _io27
             from PIL import Image as _Im27
             for scheme in ("light", "dark"):
                 im = _Im27.open(_io27.BytesIO(shot27[scheme])).convert("RGB")
-                ground = im.getpixel((int(inks27["at"][0]), int(inks27["at"][1])))   # the foot's own paint, between the tiles and the words
-                read27[scheme] = {"ground": ground, "words": ratio27(ink27[scheme][0], ground), "names": ratio27(ink27[scheme][1], ground)}
+                at_ = inks27[scheme]["at"]
+                ground = im.getpixel((int(at_[0]), int(at_[1])))   # the foot's own paint, between the tiles and the words
+                read27[scheme] = {"ground": ground, "words": ratio27(rgb27(inks27[scheme]["words"]), ground),
+                                  "names": ratio27(rgb27(inks27[scheme]["name"]), ground)}
             soft27 = [x for x in (opk.get("shadow") or "").replace(", ", ",").split(" ") if x.endswith("px")]
             check("AS PAINTED: its words are Home's own (15px, the names at 600), 4.5:1 or more on the foot's own paint and"
                   " the names 7:1 or more, light and dark; its one edge a line, no soft shadow",
-                  all(v["words"] >= 4.5 and v["names"] >= 7 for v in read27.values()) and inks27["size"] == "15px"
-                  and inks27["weight"] == "600" and len(soft27) == 4 and soft27[2] == "0px" and (dark27.get("peek") or {}).get("on") is True,
-                  json.dumps({"read": read27, "size": inks27["size"], "names' weight": inks27["weight"], "edge": opk.get("shadow")}))
+                  all(v["words"] >= 4.5 and v["names"] >= 7 for v in read27.values())
+                  and all(i_["size"] == "15px" and i_["weight"] == "600" for i_ in inks27.values())
+                  and len(soft27) == 4 and soft27[2] == "0px" and (dark27.get("peek") or {}).get("on") is True,
+                  json.dumps({"read": read27, "size": inks27["light"]["size"], "names' weight": inks27["light"]["weight"], "edge": opk.get("shadow")}))
 
             # ONLY WHILE THE DRAW-BACKS ARE OUT OF SIGHT.
             ctx, pg = page27(kai27, "one")
@@ -6978,6 +6994,25 @@ with app.test_request_context("/"):
                 seen27.append({"y": y, "line": bool((r_.get("peek") or {}).get("hit")), "on": (r_.get("peek") or {}).get("on"),
                                "opacity": (r_.get("peek") or {}).get("opacity"), "vis": (r_.get("peek") or {}).get("vis"),
                                "label": bool(r_.get("label")), "tile": bool(r_.get("tile")), "edge": r_.get("barEdge")})
+            # WHERE IT STEPS AWAY: the label's own line 20px over the answer bar is still under the line, which is
+            # there; 10px over where the line stands, the line is gone and the label is.
+            at27 = pg.evaluate(READ27)
+            head_at27 = (at27.get("head") or {}).get("y", 0) + at27.get("scrollY", 0)
+            edge27 = {}
+            for name, y in (("under the line", head_at27 - ((at27.get("bar") or {}).get("y", 0) - 20)),
+                            ("over it", head_at27 - ((((at27.get("peek") or {}).get("box") or {}).get("y") or 0) - 10))):
+                pg.evaluate("(y) => window.scrollTo(0, y)", y)
+                pg.wait_for_timeout(330)
+                r_ = pg.evaluate(READ27)
+                edge27[name] = {"y": round(y), "line": bool((r_.get("peek") or {}).get("hit")), "label": bool(r_.get("label"))}
+            close_ctx(ctx, pg)
+            # PAST THEM, down among the comments: they have been seen, and the line stays away.
+            ctx, pg = page27(kai27, "three")
+            pg.evaluate("() => window.scrollTo(0, document.documentElement.scrollHeight)")
+            pg.wait_for_timeout(400)
+            past_ = pg.evaluate(READ27)
+            past27 = {"label's foot": round((past_.get("head") or {}).get("b", 0)), "line": (past_.get("peek") or {}).get("on"),
+                      "painted": bool((past_.get("peek") or {}).get("hit"))}
             close_ctx(ctx, pg)
             first27, last27 = seen27[0], seen27[-1]
             down27 = [s_ for s_ in seen27 if s_["tile"]]
@@ -6990,6 +7025,13 @@ with app.test_request_context("/"):
                           and "rgba(0, 0, 0, 0)" not in (s_["edge"] or "") for s_ in down27)
                   and not any(s_["line"] and (s_["tile"] or s_["label"]) for s_ in seen27) and last27["line"] and last27["on"],
                   json.dumps([{k: v for k, v in s_.items() if k != "edge"} for s_ in seen27]))
+            check("...it steps away where their label would come up over it, and not before: with the label's line 20px"
+                  " over the answer bar the line is still there, over it; 10px over where the line stands, the line"
+                  " is gone and the label is painted",
+                  edge27["under the line"]["line"] and not edge27["under the line"]["label"]
+                  and not edge27["over it"]["line"] and edge27["over it"]["label"], json.dumps(edge27))
+            check("...and scrolled past them, down among the comments, it stays away: they have been seen",
+                  past27["label's foot"] < 0 and past27["line"] is False and not past27["painted"], json.dumps(past27))
 
             # IT COMES AND GOES AS A FADE: asked two frames after its word changes, in a page that reads nothing of it
             # until then (a check of motion must not help the motion).
@@ -7033,7 +7075,7 @@ with app.test_request_context("/"):
               p.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })); })"""
             taps27 = {}
             for name, reduced in (("with motion", False), ("reduced", True)):
-                ctx, pg = page27(kai27, "one", reduced=reduced)
+                ctx, pg = page27(kai27, "three", reduced=reduced)   # the long page: the label can stand where it is sent
                 if reduced:
                     pg.wait_for_timeout(600)
                 ys_ = pg.evaluate(GLIDE27)
@@ -7053,13 +7095,11 @@ with app.test_request_context("/"):
             em27 = taps27["with motion"]["end"]
 
             def there27(end):
-                """The label 96px under the screen's top, or the page at its end where it is too short for that."""
-                at_ = (end.get("title") or {}).get("y")
-                return at_ is not None and (near27(at_, 96, 2) or (at_ > 96 and near27(end.get("scrollY"), end.get("maxY"), 2)))
+                """The draw-backs' own label 96px under the screen's top."""
+                return near27((end.get("title") or {}).get("y"), 96, 2)
             check("A TAP GLIDES DOWN TO THEM: the page scrolls by itself over frames (eight or more, none more than a"
-                  " third of the way, never back) until the draw-backs' own label stands 96px under the screen's top (or"
-                  " the page is at its end, where it is too short for that), a draw-back painted and the line gone; a"
-                  " keyboard's place goes with it (the label has the focus)",
+                  " third of the way, never back) until the draw-backs' own label stands 96px under the screen's top, a"
+                  " draw-back painted and the line gone; a keyboard's place goes with it (the label has the focus)",
                   gm27["to"] > 100 and gm27["frames moving"] >= 8 and gm27["back"] == 0 and gm27["largest"] <= gm27["to"] * 0.34
                   and there27(em27) and em27.get("tile") is True
                   and (em27.get("peek") or {}).get("on") is False and em27.get("focus") == "dbTitle",

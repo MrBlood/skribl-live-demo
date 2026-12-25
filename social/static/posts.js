@@ -1331,14 +1331,18 @@
      yes", Dec 24, to "Your own post, after a friend draws back"; post.html
      says why, social.css .pp-peek how it looks) -----------------------------
      ONLY WHILE THE DRAW-BACKS ARE OUT OF SIGHT. The line is on (.is-on)
-     while the draw-backs' own label ("1 draw-back", and the row of them
-     under it) is still under what stands on the screen's foot, and off the
-     moment that label would come up over the line: the line steps away and
-     the label and the first of the row are there instead, so nothing is
-     said twice. Asked of the screen as it scrolls (an IntersectionObserver
-     whose foot is the bars' and the line's own height), so the line's going
-     never changes the answer. Scrolled back up, it is there again. A browser
-     with no such observer has no line.
+     while the draw-backs' own label ("1 draw-back", with the row of them
+     under it) is still under where the line stands, and off the moment that
+     label would come up over it: the line steps away and the label and the
+     first of the row are there instead, so nothing is said twice. Scrolled
+     back up, it is there again; scrolled past them, down among the comments,
+     it stays away (they have been seen).
+     ASKED OF WHERE THE LABEL IS, EACH TIME THE PAGE MOVES, a frame at most
+     after it does. (First built on an IntersectionObserver, which says only
+     when a thing comes into the screen or leaves it: a page sent straight
+     from its top to its end, by the End key or a link to a comment, never
+     had the label on the screen, so nothing was said, and the line stood on
+     among the comments. Its own row found it before it shipped.)
      A TAP GLIDES DOWN TO THEM: the draw-backs' own label 96px under the
      screen's top, the page's own scroll (put there under Reduce Motion), and
      a keyboard's place goes with it (the label takes the focus, unseen).
@@ -1347,22 +1351,28 @@
      and names are no longer the page's, so it stays away until the page is
      opened again. */
   var peek = doc.querySelector('[data-pp-peek]');
-  var peekRow = peek ? (doc.querySelector('.db-strip .db-head') || doc.querySelector('.db-strip .db-row')) : null;
-  if (peek && peekRow && window.IntersectionObserver) {
-    var peekStale = false;
-    var peekFoot = 0;
+  var peekHead = peek ? (doc.querySelector('.db-strip .db-head') || doc.querySelector('.db-strip .db-row')) : null;
+  if (peek && peekHead) {
+    var peekStale = false, peekAsked = false, peekFoot = 0;
+    // What the line stands on: the bar, and the answer bar where the page has one.
     ['.nav', '.ans-bar'].forEach(function (sel) {
       var el = doc.querySelector(sel);
       if (el && window.getComputedStyle(el).position === 'fixed') peekFoot += el.getBoundingClientRect().height;
     });
-    var peekWatch = new window.IntersectionObserver(function (seen) {
-      var e = seen[seen.length - 1];
-      // Under the fold (never over the top: scrolled past them, they have been seen).
-      peek.classList.toggle('is-on', !peekStale && !e.isIntersecting && e.boundingClientRect.top > 0);
-    }, { rootMargin: '0px 0px -' + Math.round(peekFoot + Math.max(44, peek.offsetHeight)) + 'px 0px', threshold: 0 });
-    peekWatch.observe(peekRow);
+    var peekLook = function () {
+      peekAsked = false;
+      // Where the line's own top is: the screen's foot, less what it stands on and its own height.
+      var edge = window.innerHeight - peekFoot - Math.max(44, peek.offsetHeight);
+      var there = peekHead.getClientRects().length > 0 && peekHead.getBoundingClientRect().top >= edge;
+      peek.classList.toggle('is-on', !peekStale && there);
+    };
+    var peekAsk = function () { if (!peekAsked) { peekAsked = true; window.requestAnimationFrame(peekLook); } };
+    window.addEventListener('scroll', peekAsk, { passive: true });
+    window.addEventListener('resize', peekAsk);
+    window.addEventListener('pageshow', peekAsk);
+    peekLook();
     peek.addEventListener('click', function (e) {
-      var to = doc.getElementById('dbTitle') || peekRow;
+      var to = doc.getElementById('dbTitle') || peekHead;
       if (!to) return;
       e.preventDefault();
       var y = to.getBoundingClientRect().top + (window.pageYOffset || 0) - 96;
