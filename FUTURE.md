@@ -4107,29 +4107,28 @@ THE FOURTEEN, by the audit's own numbers:
    a post).
 4. ~~**An older "Open it" writes over a newer drawing** (High).~~ **FIXED Dec
    24, #1525** (lib/othertab.js `swap`).
-5. **A drawing can come back over another tab's photo** (High). NOT MENDED.
-   The store keeps one photo and one song for every tab (`pad:photo`,
-   `pad:music`, `pad:wrap`), and a restore takes whichever is there when its
-   name matches, as a phone's photos' names do. What it takes: each photo and
-   song a key of its own, made when it is attached, named in the drawing's
-   copy (`photoMeta.id`); the old key read for a copy that names none, and
-   given a key of its own as it comes back; the bytes of a drawing nobody
-   comes back to swept (not referred to by the slot or a waiting copy, and
-   older than a day). Five suites read the key by name (verify_amber,
-   verify_drafts, verify_musicundo, verify_padedges, verify_songoff; the
-   "@pad:photo" in verify_parity and verify_ux is those suites' own word for
-   a drawer's opener, not the store's key). About a day's careful work.
-   FLIP HAS IT TOO (read Dec 24, night; this said "not known to have this"):
-   its photo, its song and its wrap's bytes go to the store under one key
-   for every tab (`flip:draft`, the whole drawing written again at each
-   save, and `flip:music`), and a restore takes the media from them when
-   the NAME matches the copy's. So Flip next, a pull request of its own: its
-   copy in the store has one writer (a key made at a tab's first save of a
-   drawing, named in the copy), and its song a key of its own as the Pad's.
+5. ~~**A drawing can come back over another tab's photo** (High).~~ **FIXED
+   FOR THE PAD, Dec 24, night**: each photo, song and wrap's paper has a key
+   of its own in the store, which the drawing's copy names; nothing deletes
+   bytes but a sweep that asks every copy first; a copy from before is read
+   from the old one key and given its own (lib/othertab.js `bytes()`,
+   editor_draft.js; verify_ownbytes). And found beside it: a file the editor
+   refuses, picked over a photo, no longer takes the photo's place in the
+   store.
+   FLIP HAS THE FAULT TOO AND IS NEXT, a pull request of its own: its photo,
+   its song and its wrap's bytes go to the store under one key for every tab
+   (`flip:draft`, the whole drawing written again at each save, and
+   `flip:music`), and a restore takes the media from them when the NAME
+   matches the copy's. Its copy in the store gets one writer (a key made at
+   a tab's first save of a drawing, named in the copy), its song a key of
+   its own as the Pad's, and the same keeper and sweep (`bytes()` with
+   Flip's kinds). Then Flip's own Keep for later can file a waiting flip
+   with its photo.
 6. ~~**"Keep for later" files a thin drawing** (High).~~ **FIXED Dec 24,
-   #1526, as far as 5 allows**: the name, the speed, the pauses, the loop
-   and the sittings go with it; a waiting drawing that names a photo or a
-   song stays waiting, whole, until 5 gives its bytes a key of their own.
+   #1526, and whole since the fifth**: the name, the speed, the pauses, the
+   loop and the sittings go with it, and its photo, its song and its paper,
+   read by the keys the waiting copy names. One from before the keys still
+   stays waiting, whole.
 7. ~~**"Open it" skips a drawing that is only a photo** (Medium).~~ **FIXED
    Dec 24, #1525.**
 8. ~~**Flip: an older "Open it" writes over a newer flip** (High).~~ **FIXED

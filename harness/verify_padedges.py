@@ -543,8 +543,9 @@ with sync_playwright() as sp:
                    lines: (f.strokes || []).length, photo: !!(f.photo && f.photo.data) }); }
       return out; }, () => null)"""
 
-    def waiting6(make):
-        """Two tabs: `make` draws in the first, a plain line in the second; both closed; a third opens, asked."""
+    def waiting6(make, between=None):
+        """Two tabs: `make` draws in the first, a plain line in the second; both closed; a third opens, asked.
+        `between`, if any, is done to the browser once both are closed."""
         ctx6 = b.new_context(**DESK)
 
         def tab6():
@@ -565,6 +566,8 @@ with sync_playwright() as sp:
         second.wait_for_timeout(2200)
         first.close()
         second.close()
+        if between:
+            between(ctx6)
         third = tab6()
         try:
             third.wait_for_function(BAR6, timeout=6000)
@@ -595,15 +598,46 @@ with sync_playwright() as sp:
         add_photo(pg)
         stroke(pg, [(100, 200), (400, 220)], steps=12)
 
+    # ITS PHOTO GOES WITH IT, NOW THAT ITS BYTES ARE ITS OWN (the audit's fifth, Dec 24, night: each file a key of its
+    # own, which the waiting copy names; verify_ownbytes has the two tabs' story). Until then this row was "it stays
+    # waiting", which is still so for a copy from before, below.
+    WAITING6 = "() => Object.keys(localStorage).filter(k => k.startsWith('skribl_autosave_v1:waiting:')).length"
     ctx6, third = waiting6(photo6)
+    asked6 = third.evaluate(BAR6)
+    if asked6:
+        third.click(".othertab-later")
+        try:
+            third.wait_for_function("() => { const b = document.querySelector('.othertab:not(.sdrafts-ask)'); return !b || b.hidden; }", timeout=8000)
+        except Exception:  # noqa: BLE001 -- read by the row
+            pass
+        third.wait_for_timeout(400)
+    with6 = {"asked": asked6, "said": third.evaluate(TOAST6), "still asked": third.evaluate(BAR6), "filed": third.evaluate(FILED6),
+             "waiting": third.evaluate(WAITING6)}
+    check("...and one that names a photo is filed WITH it: the draft holds the photo and the line, the waiting copy goes, and the"
+          " Pad says where it went",
+          asked6 and "Kept in Drafts" in with6["said"] and not with6["still asked"] and with6["waiting"] == 0
+          and len(with6["filed"] or []) == 1 and with6["filed"][0]["photo"] is True and with6["filed"][0]["lines"] == 13,
+          json.dumps(with6))
+    ctx6.close()
+
+    def old_copy6(ctx6):
+        """The waiting copy as one from before each file had a key of its own: it names its photo and no key."""
+        pg = ctx6.new_page()
+        pg.goto(BASE + "/api/skribls")
+        pg.evaluate("""() => { for (const k of Object.keys(localStorage)) { if (!k.startsWith('skribl_autosave_v1:waiting:')) continue;
+            const r = JSON.parse(localStorage.getItem(k)), d = JSON.parse(r.data); if (d.photoMeta) delete d.photoMeta.id;
+            r.data = JSON.stringify(d); localStorage.setItem(k, JSON.stringify(r)); } }""")
+        pg.close()
+
+    ctx6, third = waiting6(photo6, between=old_copy6)
     asked6 = third.evaluate(BAR6)
     if asked6:
         third.click(".othertab-later")
         third.wait_for_timeout(900)
     stays = {"asked": asked6, "said": third.evaluate(TOAST6), "still asked": third.evaluate(BAR6), "filed": third.evaluate(FILED6),
-             "waiting": third.evaluate("() => Object.keys(localStorage).filter(k => k.startsWith('skribl_autosave_v1:waiting:')).length")}
-    check("...and one that names a photo is not filed without it (its bytes are the store's one copy for every tab, and"
-          " nothing yet says whose): it stays waiting, whole, the Pad says so, and nothing is filed",
+             "waiting": third.evaluate(WAITING6)}
+    check("...and one from before that, which names a photo and no key (whose the old one key's bytes are, nothing says), is not"
+          " filed without it: it stays waiting, whole, the Pad says so, and nothing is filed",
           asked6 and stays["said"] == "Couldn\u2019t keep it \u2014 it stays waiting" and stays["still asked"] and stays["filed"] == []
           and stays["waiting"] == 1, json.dumps(stays))
     ctx6.close()

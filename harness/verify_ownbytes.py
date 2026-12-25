@@ -121,11 +121,21 @@ BIN = "() => { const bin = document.getElementById('photoRemove'); bin.click(); 
 near = lambda got, want: bool(got) and all(abs(a - b) <= 12 for a, b in zip(got, want))  # noqa: E731
 
 
+def until(pg, question, arg=None, timeout=10000):
+    """Wait until the page says yes. False if it never does: the rows then say what is there, each by its own name,
+    where a wait that raised would stop the suite at the first thing a broken build did not do."""
+    try:
+        pg.wait_for_function(question, arg=arg, timeout=timeout)
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def open_pad(ctx, url="/skribl-pad"):
     pg = ctx.new_page()
     pg.set_viewport_size({"width": 1100, "height": 860})
     pg.goto(BASE + url, wait_until="load")
-    pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad && !!window.SkriblDraftStore", timeout=20000)
+    until(pg, "() => window.__skriblBoot && window.__skriblBoot.pad && !!window.SkriblDraftStore", timeout=20000)
     pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
     return pg
 
@@ -142,17 +152,17 @@ def ink(pg, dx=0):
 
 def kept(pg):
     """The drawing as it stands is written, and its files' bytes are in the store: asked of the Pad by name."""
-    pg.wait_for_function("() => draftIsDurable() && mediaDraft.photo !== 'saving' && mediaDraft.music !== 'saving'", timeout=20000)
+    until(pg, "() => draftIsDurable() && mediaDraft.photo !== 'saving' && mediaDraft.music !== 'saving'", timeout=20000)
 
 
 def add_photo(pg, name, rgb):
     pg.set_input_files("#photoInput", {"name": name, "mimeType": "image/png", "buffer": png(rgb)})
-    pg.wait_for_function(PHOTO_ON, timeout=10000)
+    until(pg, PHOTO_ON, timeout=10000)
 
 
 def add_song(pg, name, seconds):
     pg.set_input_files("#musicInput", {"name": name, "mimeType": "audio/wav", "buffer": wav(seconds)})
-    pg.wait_for_function("() => !!(audioEl && audioEl._fileName) && Number.isFinite(audioDuration) && audioDuration > 0", timeout=15000)
+    until(pg, "() => !!(audioEl && audioEl._fileName) && Number.isFinite(audioDuration) && audioDuration > 0", timeout=15000)
 
 
 def two_tabs(b, a_does, b_does, spy=False):
@@ -176,7 +186,7 @@ def visit(ctx):
     t = open_pad(ctx)
     errs = []
     t.on("pageerror", lambda e: errs.append(str(e)[:160]))
-    t.wait_for_function(BAR, timeout=10000)
+    until(t, BAR, timeout=10000)
     return t, errs
 
 
@@ -184,7 +194,7 @@ def open_it(t):
     """Open it: this tab's drawing is kept in Drafts, the other becomes the newest, and the page loads again."""
     with t.expect_navigation(wait_until="load", timeout=30000):
         t.click(".othertab-open")
-    t.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad && !!window.SkriblDraftStore && !document.querySelector('.othertab:not([hidden])')",
+    until(t, "() => window.__skriblBoot && window.__skriblBoot.pad && !!window.SkriblDraftStore && !document.querySelector('.othertab:not([hidden])')",
                         timeout=20000)
 
 
@@ -204,11 +214,11 @@ with sync_playwright() as p:
                   and sorted(st["keys"]) == sorted("pad:photo:" + i for i in ids),
                   json.dumps(st))
             t, terrs = visit(ctx)
-            t.wait_for_function(PHOTO_ON, timeout=10000)
+            until(t, PHOTO_ON, timeout=10000)
             newest = t.evaluate(PHOTO_RGB)
             open_it(t)
             try:
-                t.wait_for_function(PHOTO_ON, timeout=10000)
+                until(t, PHOTO_ON, timeout=10000)
             except Exception:  # noqa: BLE001 -- the row says what is there
                 pass
             other = {"photo": t.evaluate(PHOTO_ON), "rgb": t.evaluate(PHOTO_RGB), "name": t.evaluate("() => photoBgImg && photoBgImg._fileName"),
@@ -226,11 +236,11 @@ with sync_playwright() as p:
         print("\nOWNBYTES 2 — a song each, of one name")
         ctx, st, errs = two_tabs(b, lambda pg: add_song(pg, "song.wav", 0.4), lambda pg: add_song(pg, "song.wav", 0.9))
         t, terrs = visit(ctx)
-        t.wait_for_function("() => !!(audioEl && audioEl._fileName) && Number.isFinite(audioDuration) && audioDuration > 0", timeout=15000)
+        until(t, "() => !!(audioEl && audioEl._fileName) && Number.isFinite(audioDuration) && audioDuration > 0", timeout=15000)
         newest = t.evaluate("() => Math.round(audioDuration * 10) / 10")
         open_it(t)
         try:
-            t.wait_for_function("() => !!(audioEl && audioEl._fileName) && Number.isFinite(audioDuration) && audioDuration > 0", timeout=15000)
+            until(t, "() => !!(audioEl && audioEl._fileName) && Number.isFinite(audioDuration) && audioDuration > 0", timeout=15000)
         except Exception:  # noqa: BLE001
             pass
         other = t.evaluate("() => ({ seconds: Number.isFinite(audioDuration) ? Math.round(audioDuration * 10) / 10 : null, name: audioEl && audioEl._fileName, 'asked for again': !!pendingMusicMeta })")
@@ -253,18 +263,18 @@ with sync_playwright() as p:
         def paper(pg, who, rgb):
             pg.evaluate(PAPER, list(rgb))
             made[who] = pg.evaluate(MINE)       # the paper as the Pad keeps it: its picture's own length says which it is
-            pg.wait_for_function("() => { const t = localStorage.getItem('skribl_autosave_v1'); try { const d = JSON.parse(t); return !!(d && d.wrap && d.wrap.id); } catch (e) { return false; } }",
+            until(pg, "() => { const t = localStorage.getItem('skribl_autosave_v1'); try { const d = JSON.parse(t); return !!(d && d.wrap && d.wrap.id); } catch (e) { return false; } }",
                                  timeout=15000)
         ctx, st, errs = two_tabs(b, lambda pg: paper(pg, "a", RED), lambda pg: paper(pg, "b", BLUE))
         t, terrs = visit(ctx)
         try:
-            t.wait_for_function(MINE, timeout=10000)
+            until(t, MINE, timeout=10000)
         except Exception:  # noqa: BLE001
             pass
         newest = t.evaluate(MINE)
         open_it(t)
         try:
-            t.wait_for_function(MINE, timeout=10000)
+            until(t, MINE, timeout=10000)
         except Exception:  # noqa: BLE001
             pass
         other = t.evaluate(MINE)
@@ -288,7 +298,7 @@ with sync_playwright() as p:
           new MutationObserver(() => { const w = el.textContent.trim(); if (w) window.__said.push(w); }).observe(el, { childList: true, characterData: true, subtree: true }); }""")
         t.click(".othertab-later")
         try:
-            t.wait_for_function("() => !document.querySelector('.othertab:not([hidden])')", timeout=15000)
+            until(t, "() => !document.querySelector('.othertab:not([hidden])')", timeout=15000)
         except Exception:  # noqa: BLE001
             pass
         said = t.evaluate("() => window.__said")
@@ -303,7 +313,7 @@ with sync_playwright() as p:
         if drafts:
             d = open_pad(ctx, f"/skribl-pad?draft={drafts[0]['id']}")
             try:
-                d.wait_for_function(PHOTO_ON, timeout=10000)
+                until(d, PHOTO_ON, timeout=10000)
             except Exception:  # noqa: BLE001
                 pass
             opened = {"photo": d.evaluate(PHOTO_ON), "rgb": d.evaluate(PHOTO_RGB), "points": d.evaluate("() => strokes.length")}
@@ -328,9 +338,9 @@ with sync_playwright() as p:
         before = pg.evaluate(STATE, KEY)
         # A reload of a copy that names its key: the photo is back, and the store was asked to write nothing.
         pg.reload(wait_until="load")
-        pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
-        pg.wait_for_function(PHOTO_ON, timeout=10000)
-        pg.wait_for_function("() => typeof _bytesAskedAt !== 'undefined' && draftIsDurable()", timeout=15000)
+        until(pg, "() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
+        until(pg, PHOTO_ON, timeout=10000)
+        until(pg, "() => typeof _bytesAskedAt !== 'undefined' && draftIsDurable()", timeout=15000)
         pg.wait_for_timeout(4200)   # past where a copy from before this would be given its key (3 s): none is written
         quiet = {"puts": [k for k in pg.evaluate("() => window.__puts") if k.startswith("pad:")], "rgb": pg.evaluate(PHOTO_RGB)}
         check("a copy that names its photo's key: a reload brings the photo back and writes no bytes (the store asked for no put)",
@@ -361,10 +371,10 @@ with sync_playwright() as p:
         pg = open_pad(ctx)
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
-        pg.wait_for_function(PHOTO_ON, timeout=10000)
+        until(pg, PHOTO_ON, timeout=10000)
         back = {"rgb": pg.evaluate(PHOTO_RGB), "asked for again": pg.evaluate("() => !!pendingPhotoMeta")}
         try:
-            pg.wait_for_function("() => !!_mediaId.photo", timeout=15000)
+            until(pg, "() => !!_mediaId.photo", timeout=15000)
         except Exception:  # noqa: BLE001
             pass
         own = pg.evaluate("() => _mediaId.photo")
@@ -382,9 +392,9 @@ with sync_playwright() as p:
         pg.evaluate("() => padBytes.sweep(true)")   # (the page's own comes five seconds after it opened: asked for here, so the row waits for nothing)
         gone = pg.evaluate("() => SkriblDraftStore.keys().then(ks => ks.filter(k => String(k).indexOf('pad:') === 0).sort())")
         pg.reload(wait_until="load")
-        pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
+        until(pg, "() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
         try:
-            pg.wait_for_function(PHOTO_ON, timeout=10000)
+            until(pg, PHOTO_ON, timeout=10000)
         except Exception:  # noqa: BLE001
             pass
         check("...and once every copy names a key of its own, the sweep takes the old one key and nothing else; a reload still has"
@@ -406,19 +416,23 @@ with sync_playwright() as p:
             if (!key) await new Promise((r) => setTimeout(r, 50)); }
           const taken = await padBytes.sweep(false);
           const stillThere = (await S.keys()).indexOf(key) >= 0;
+          flushPadDraft();   // a copy written in this moment: the key is not this drawing's until its bytes are known to be there
+          const namedEarly = (JSON.parse(localStorage.getItem('skribl_autosave_v1')).photoMeta || {}).id || null;
           release(); S.put = put;
           for (let i = 0; i < 80 && !_mediaId.photo; i++) await new Promise((r) => setTimeout(r, 50));
-          return { key, taken, stillThere, named: _mediaId.photo ? 'pad:photo:' + _mediaId.photo : null }; }""")
+          return { key, taken, stillThere, namedEarly, named: _mediaId.photo ? 'pad:photo:' + _mediaId.photo : null }; }""")
         ink(pg, 90); kept(pg)
         pg.reload(wait_until="load")
-        pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
+        until(pg, "() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
         try:
-            pg.wait_for_function(PHOTO_ON, timeout=10000)
+            until(pg, PHOTO_ON, timeout=10000)
         except Exception:  # noqa: BLE001
             pass
         check("...a key of its own still being written (in the store, its answer not yet back) is this page's to keep: a sweep in"
-              " that moment leaves it, the page then holds it by that key, and a reload has the photo",
-              bool(held["key"]) and held["stillThere"] is True and held["key"] not in held["taken"] and held["named"] == held["key"]
+              " that moment leaves it, and a copy written in that moment names no key yet (its bytes are not known to be there);"
+              " the page then holds it by that key, and a reload has the photo",
+              bool(held["key"]) and held["stillThere"] is True and held["key"] not in held["taken"] and held["namedEarly"] is None
+              and held["named"] == held["key"]
               and pg.evaluate(PHOTO_ON) is True and near(pg.evaluate(PHOTO_RGB), RED),
               json.dumps(held))
 
@@ -426,21 +440,21 @@ with sync_playwright() as p:
         # picks it again. A copy written WHILE the new file is still being read must already lead to the new bytes.
         pg.evaluate("() => SkriblDraftStore.del('pad:photo:' + _mediaId.photo)")
         pg.reload(wait_until="load")
-        pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
-        pg.wait_for_function("() => !!pendingPhotoMeta && !_restoring.photo", timeout=10000)
+        until(pg, "() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
+        until(pg, "() => !!pendingPhotoMeta && !_restoring.photo", timeout=10000)
         asked = pg.evaluate("() => ({ asked: !!pendingPhotoMeta, id: pendingPhotoMeta && pendingPhotoMeta.id })")
         pg.evaluate("""() => { const real = skriblDecodeCheckImage; window.__slow = true;
           skriblDecodeCheckImage = (f) => new Promise((r) => setTimeout(() => real(f).then(r), 1500)); }""")
         pg.set_input_files("#photoInput", {"name": "image.png", "mimeType": "image/png", "buffer": png(RED)})
-        pg.wait_for_function("(old) => !!_mediaId.photo && _mediaId.photo !== old", arg=asked["id"], timeout=8000)
+        until(pg, "(old) => !!_mediaId.photo && _mediaId.photo !== old", arg=asked["id"], timeout=8000)
         during = pg.evaluate("""(k) => { flushPadDraft(); const d = JSON.parse(localStorage.getItem(k));
           return { reading: !photoAttached(), names: d.photoMeta ? d.photoMeta.id : null, holds: _mediaId.photo }; }""", KEY)
-        pg.wait_for_function(PHOTO_ON, timeout=10000)
+        until(pg, PHOTO_ON, timeout=10000)
         kept(pg)
         pg.reload(wait_until="load")
-        pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
+        until(pg, "() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
         try:
-            pg.wait_for_function(PHOTO_ON, timeout=10000)
+            until(pg, PHOTO_ON, timeout=10000)
         except Exception:  # noqa: BLE001
             pass
         check("a photo asked for again and picked by hand: a copy written while the new file is still being read already names the"
@@ -540,36 +554,65 @@ with sync_playwright() as p:
         ink(pg); add_photo(pg, "image.png", RED); kept(pg)
         had = pg.evaluate(STATE, KEY)
         pg.evaluate(BIN)
-        pg.wait_for_function("() => !photoAttached()", timeout=8000)
+        until(pg, "() => !photoAttached()", timeout=8000)
         now = pg.evaluate(STATE, KEY)
         taken = pg.evaluate("() => padBytes.sweep(false)")
         check("a photo removed: the copy written as it goes names no photo; and, with no other tab open, the sweep takes its bytes",
               bool((had["slot"] or {}).get("photo")) and len(had["keys"]) == 1 and (now["slot"] or {}).get("photo") is None
               and taken == had["keys"] and pg.evaluate(STATE, KEY)["keys"] == [],
               json.dumps({"before": had, "after": now, "the sweep took": taken}))
-        # Picked, and changed before the first save: the first one's key was this page's alone, and the sweep takes it
-        # by itself, five seconds after the file was let go.
+        # A PHOTO CHANGED FOR ANOTHER, once the first is kept and named: the first one's bytes are nobody's after the
+        # next save, and the pick itself asks for the sweep that takes them (five seconds on). Nothing else is waiting
+        # to sweep: the one the page asked for as it opened, and the removal's, are called off first.
+        pg.evaluate("() => { clearTimeout(_sweepTimer); _sweepOld = false; }")
         pg.set_input_files("#photoInput", {"name": "first.png", "mimeType": "image/png", "buffer": png(RED)})
-        pg.wait_for_function("() => !!_mediaId.photo", timeout=8000)
+        until(pg, PHOTO_ON, timeout=8000)
+        kept(pg)
         first = pg.evaluate("() => _mediaId.photo")
+        pg.evaluate("() => { clearTimeout(_sweepTimer); _sweepOld = false; }")
         pg.set_input_files("#photoInput", {"name": "second.png", "mimeType": "image/png", "buffer": png(BLUE)})
-        pg.wait_for_function("(f) => !!_mediaId.photo && _mediaId.photo !== f", arg=first, timeout=8000)
+        until(pg, "(f) => !!_mediaId.photo && _mediaId.photo !== f", arg=first, timeout=8000)
+        kept(pg)
         second = pg.evaluate("() => _mediaId.photo")
+        both = pg.evaluate("() => window.SkriblDraftStore.keys().then(ks => ks.filter(k => String(k).indexOf('pad:photo:') === 0).sort())")
         # (Asked in a loop, each answer awaited: a wait_for_function whose question answers with a promise takes the
         # promise for its yes.)
         left = None
         for _ in range(60):
             left = pg.evaluate("() => window.SkriblDraftStore.keys().then(ks => ks.filter(k => String(k).indexOf('pad:photo:') === 0).sort())")
-            if "pad:photo:" + str(first) not in left and "pad:photo:" + str(second) in left:
+            if left == ["pad:photo:" + str(second)]:
                 break
             pg.wait_for_timeout(250)
-        kept(pg)
-        check("a photo picked and changed before the first save: the first one's key, which no copy ever named, is taken by the"
-              " next sweep, by itself; the second's is kept, and the copy names it",
-              bool(first) and bool(second) and first != second and left == ["pad:photo:" + str(second)]
+        check("a photo changed for another: both are in the store as the second is kept; then the first one's bytes, which no copy"
+              " names any more, are taken by the sweep the pick itself asked for, and the second's are kept",
+              bool(first) and bool(second) and first != second and "pad:photo:" + str(second) in both and "pad:photo:" + str(first) in both
+              and left == ["pad:photo:" + str(second)]
               and ((pg.evaluate(STATE, KEY)["slot"] or {}).get("photo") or [None, None])[1] == second,
-              json.dumps({"first": first, "second": second, "left": left}))
+              json.dumps({"first": first, "second": second, "in the store as the second was kept": both, "left": left}))
         check("letting go: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
+        # WHAT NO DRAWING NAMES IS TAKEN AWAY BY THE PAGE ITSELF, a little after it opens: bytes left by a tab that was
+        # closed before it wrote (a key of its own nobody names), and an old one key no copy needs. Laid in the store
+        # from the Pad's own page, which is left before its own sweep; then the Pad is opened, alone, and waited on.
+        ctx = b.new_context()
+        seed = open_pad(ctx)
+        left0 = seed.evaluate("""async () => { const bytes = new Blob(['left behind'], { type: 'image/png' });
+          await SkriblDraftStore.put('pad:photo:' + (Date.now() - 5000).toString(36) + '.leftover', { blob: bytes, name: 'x.png', type: 'image/png', savedAt: Date.now() });
+          await SkriblDraftStore.put('pad:music', { blob: bytes, name: 'old.wav', type: 'audio/wav', savedAt: Date.now() });
+          return (await SkriblDraftStore.keys()).filter(k => String(k).indexOf('pad:') === 0).sort(); }""")
+        seed.goto(BASE + "/api/skribls")
+        seed.close()
+        pg = open_pad(ctx)
+        gone0 = None
+        for _ in range(60):
+            gone0 = pg.evaluate("() => window.SkriblDraftStore.keys().then(ks => ks.filter(k => String(k).indexOf('pad:') === 0).sort())")
+            if gone0 == []:
+                break
+            pg.wait_for_timeout(250)
+        check("what no drawing names is taken away by the page itself, a little after it opens, with no other tab open: bytes a"
+              " closed tab left under a key nobody names, and an old one key no copy needs",
+              len(left0) == 2 and "pad:music" in left0 and gone0 == [], json.dumps({"laid": left0, "left": gone0}))
         ctx.close()
 
         # ONE DRAWING OPEN IN TWO TABS. A draws it on a photo; B opens the Pad and has the same drawing, the same photo.
@@ -581,18 +624,18 @@ with sync_playwright() as p:
         ink(a, -160); add_photo(a, "image.png", RED); kept(a)
         bb = open_pad(ctx)
         bb.on("pageerror", lambda e: errs.append(str(e)[:160]))
-        bb.wait_for_function(PHOTO_ON, timeout=10000)
+        until(bb, PHOTO_ON, timeout=10000)
         kept(bb)
         key = bb.evaluate("() => 'pad:photo:' + _mediaId.photo")
         a.evaluate(BIN)
-        a.wait_for_function("() => !photoAttached()", timeout=8000)
+        until(a, "() => !photoAttached()", timeout=8000)
         swept = a.evaluate("() => padSlot.alone().then((alone) => padBytes.sweep(false).then((taken) => ({ alone, taken })))")
         there = bb.evaluate("(k) => SkriblDraftStore.get(k).then(r => !!(r && r.blob), () => false)", key)
         ink(bb, 60); kept(bb)
         bb.reload(wait_until="load")
-        bb.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
+        until(bb, "() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
         try:
-            bb.wait_for_function(PHOTO_ON, timeout=10000)
+            until(bb, PHOTO_ON, timeout=10000)
         except Exception:  # noqa: BLE001
             pass
         after = {"photo": bb.evaluate(PHOTO_ON), "rgb": bb.evaluate(PHOTO_RGB), "asked for again": bb.evaluate("() => !!pendingPhotoMeta")}
@@ -625,9 +668,9 @@ with sync_playwright() as p:
             pg.wait_for_timeout(250)
         kept(pg)
         pg.reload(wait_until="load")
-        pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
+        until(pg, "() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
         try:
-            pg.wait_for_function(PHOTO_ON, timeout=10000)
+            until(pg, PHOTO_ON, timeout=10000)
         except Exception:  # noqa: BLE001
             pass
         after = {"photo": pg.evaluate(PHOTO_ON), "rgb": pg.evaluate(PHOTO_RGB), "asked for again": pg.evaluate("() => !!pendingPhotoMeta")}
@@ -657,7 +700,7 @@ with sync_playwright() as p:
             pg.set_input_files(sel, f)
             try:
                 # Taken for the drawing's as it is picked, and handed back as the editor refuses it: waited for by name.
-                pg.wait_for_function(SAME, arg=held, timeout=10000)
+                until(pg, SAME, arg=held, timeout=10000)
             except Exception:  # noqa: BLE001 -- the row says what is held
                 pass
             pg.wait_for_timeout(300)   # (a refusal already said: nothing more is on its way)
@@ -665,10 +708,10 @@ with sync_playwright() as p:
         ink(pg, 70); kept(pg)
         st = pg.evaluate(STATE, KEY)
         pg.reload(wait_until="load")
-        pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
+        until(pg, "() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
         try:
-            pg.wait_for_function(PHOTO_ON, timeout=10000)
-            pg.wait_for_function("() => !!(audioEl && audioEl._fileName) && Number.isFinite(audioDuration) && audioDuration > 0", timeout=15000)
+            until(pg, PHOTO_ON, timeout=10000)
+            until(pg, "() => !!(audioEl && audioEl._fileName) && Number.isFinite(audioDuration) && audioDuration > 0", timeout=15000)
         except Exception:  # noqa: BLE001
             pass
         after = {"photo": pg.evaluate(PHOTO_ON), "rgb": pg.evaluate(PHOTO_RGB),

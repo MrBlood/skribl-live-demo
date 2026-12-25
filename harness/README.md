@@ -515,6 +515,19 @@ stays a sleep.
   without), a pick reaching the drawing; the drawing's ground to the screen's
   edges; who drew it in the top corner across from the x, clear on its
   glass, stepping back with the controls; the x and the button leaving.
+- `verify_ownbytes.py` — each drawing's own bytes (the developer audit of Dec
+  24, its fifth, the Pad): two tabs of one browser, a photo each of one
+  name and of two, a song each, a wrap's paper each, and each drawing comes
+  back with its own; Keep for later files a waiting drawing with its photo;
+  a copy from before the keys still comes back, gets a key of its own with
+  one write, and a restore writes none; the sweep's rule asked of
+  lib/othertab.js itself with a store made for it (what a copy names and
+  what the page holds always stay; at once with no other tab open, a day
+  with one; the old one keys; nothing if the copies cannot all be read); a
+  file let go; one drawing open in two tabs; a holder puts back what is
+  missing; and a pick the editor refuses changes nothing. On main before
+  the mend its first rows were red as the audit said. OWNBYTES_PART=<n>
+  runs sections.
 - `verify_padedges.py` — the Pad's edges a review found after v326, each
   driven on the real page and each red on the code before its fix: the photo
   and the music outlive Clear drawing and a post (a reload said "Media
