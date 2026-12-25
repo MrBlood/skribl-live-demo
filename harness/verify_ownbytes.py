@@ -385,6 +385,63 @@ with sync_playwright() as p:
               gone == ["pad:photo:" + str(own)] and pg.evaluate(PHOTO_ON) is True and near(pg.evaluate(PHOTO_RGB), RED),
               json.dumps({"left in the store": gone}))
         check("a copy from before this: no page errors", not errs, "; ".join(errs[:2]))
+
+        # ...AND ITS KEY OF ITS OWN IS HELD WHILE IT IS WRITTEN. The store's writes are done off the page, so a key can
+        # be in the store before the page hears that it is: nothing names it yet, this page made it, and no copy was
+        # ever written with it. A sweep in that moment must leave it. Made to happen: the write lands, its answer is
+        # kept back, the sweep runs, the answer is let through.
+        held = pg.evaluate("""async () => { const S = SkriblDraftStore, put = S.put; let release; const gate = new Promise((r) => { release = r; });
+          S.put = (k, v) => String(k).indexOf('pad:photo:') === 0 ? put.call(S, k, v).then((r) => gate.then(() => r)) : put.call(S, k, v);
+          const was = _mediaId.photo; _mediaId.photo = null;      // as a file back from the old one key stands, before its own key
+          ownKeyFor('photo');
+          let key = null;
+          for (let i = 0; i < 80 && !key; i++) { key = (await S.keys()).find((k) => String(k).indexOf('pad:photo:') === 0 && k !== 'pad:photo:' + was) || null;
+            if (!key) await new Promise((r) => setTimeout(r, 50)); }
+          const taken = await padBytes.sweep(false);
+          const stillThere = (await S.keys()).indexOf(key) >= 0;
+          release(); S.put = put;
+          for (let i = 0; i < 80 && !_mediaId.photo; i++) await new Promise((r) => setTimeout(r, 50));
+          return { key, taken, stillThere, named: _mediaId.photo ? 'pad:photo:' + _mediaId.photo : null }; }""")
+        ink(pg, 90); kept(pg)
+        pg.reload(wait_until="load")
+        pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
+        try:
+            pg.wait_for_function(PHOTO_ON, timeout=10000)
+        except Exception:  # noqa: BLE001
+            pass
+        check("...a key of its own still being written (in the store, its answer not yet back) is this page's to keep: a sweep in"
+              " that moment leaves it, the page then holds it by that key, and a reload has the photo",
+              bool(held["key"]) and held["stillThere"] is True and held["key"] not in held["taken"] and held["named"] == held["key"]
+              and pg.evaluate(PHOTO_ON) is True and near(pg.evaluate(PHOTO_RGB), RED),
+              json.dumps(held))
+
+        # A PHOTO ASKED FOR AGAIN, PICKED BY HAND. Its bytes went missing (deleted here); the Pad asks for it; the person
+        # picks it again. A copy written WHILE the new file is still being read must already lead to the new bytes.
+        pg.evaluate("() => SkriblDraftStore.del('pad:photo:' + _mediaId.photo)")
+        pg.reload(wait_until="load")
+        pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
+        pg.wait_for_function("() => !!pendingPhotoMeta && !_restoring.photo", timeout=10000)
+        asked = pg.evaluate("() => ({ asked: !!pendingPhotoMeta, id: pendingPhotoMeta && pendingPhotoMeta.id })")
+        pg.evaluate("""() => { const real = skriblDecodeCheckImage; window.__slow = true;
+          skriblDecodeCheckImage = (f) => new Promise((r) => setTimeout(() => real(f).then(r), 1500)); }""")
+        pg.set_input_files("#photoInput", {"name": "image.png", "mimeType": "image/png", "buffer": png(RED)})
+        pg.wait_for_function("(old) => !!_mediaId.photo && _mediaId.photo !== old", arg=asked["id"], timeout=8000)
+        during = pg.evaluate("""(k) => { flushPadDraft(); const d = JSON.parse(localStorage.getItem(k));
+          return { reading: !photoAttached(), names: d.photoMeta ? d.photoMeta.id : null, holds: _mediaId.photo }; }""", KEY)
+        pg.wait_for_function(PHOTO_ON, timeout=10000)
+        kept(pg)
+        pg.reload(wait_until="load")
+        pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
+        try:
+            pg.wait_for_function(PHOTO_ON, timeout=10000)
+        except Exception:  # noqa: BLE001
+            pass
+        check("a photo asked for again and picked by hand: a copy written while the new file is still being read already names the"
+              " new file's key, not the one whose bytes never came; and a reload has the photo, nothing asked for again",
+              asked["asked"] is True and bool(asked["id"]) and during["reading"] is True and during["names"] == during["holds"] != asked["id"]
+              and pg.evaluate(PHOTO_ON) is True and pg.evaluate("() => !!pendingPhotoMeta") is False,
+              json.dumps({"asked for": asked, "written while it was read": during}))
+        check("a copy from before this, and after: no page errors", not errs, "; ".join(errs[:2]))
         ctx.close()
 
     # ---------------------------------------------------------------------------------------------------------
@@ -447,6 +504,21 @@ with sync_playwright() as p:
               rule["unread"]["taken"] == [] and "pad:photo:HELD" in rule["none"]["taken"] and "pad:photo:OLD-NAMED" in rule["none"]["taken"]
               and "pad:photo:YOUNG" in rule["none"]["left"],
               json.dumps({"unreadable": rule["unread"]["taken"], "no copies": rule["none"]["taken"]}))
+        lists = pg.evaluate("""() => { const k = 'ownbytes_test_slot', s = SkriblOtherTab.slot(k), out = {};
+          const clear = () => Object.keys(localStorage).filter((x) => x.indexOf(k) === 0).forEach((x) => localStorage.removeItem(x));
+          clear(); out.empty = s.texts();
+          localStorage.setItem(k, 'NEWEST'); localStorage.setItem(k + ':owner', JSON.stringify({ w: 'x', at: 1 }));
+          localStorage.setItem(k + ':waiting:one', JSON.stringify({ w: 'one', at: 2, data: 'ONE' }));
+          localStorage.setItem(k + ':waiting:' + s.id, JSON.stringify({ w: s.id, at: 3, data: 'MINE' }));
+          out.all = s.texts().slice().sort();
+          localStorage.setItem(k + ':waiting:two', '{"w":"two","at":4,"da');           // a copy that will not read
+          out.unreadable = s.texts();
+          localStorage.setItem(k + ':waiting:two', JSON.stringify({ w: 'two', at: 4 }));   // a copy with no drawing in it
+          out.hollow = s.texts();
+          clear(); return out; }""")
+        check("...the slot's own list is every copy it keeps (the newest, each waiting one, this tab's own too), or NOTHING: one"
+              " copy that will not read, or has no drawing in it, and the list is not given at all",
+              lists == {"empty": [], "all": ["MINE", "NEWEST", "ONE"], "unreadable": None, "hollow": None}, json.dumps(lists))
         check("...a key is the kind and the id ('pad:photo:q'), the old one key with none; and the store is asked whether one is there",
               rule["key"] == ["pad:photo:q", "pad:photo"] and rule["has"] == [True, False], json.dumps({"key": rule["key"], "has": rule["has"]}))
         ctx.close()
@@ -464,9 +536,8 @@ with sync_playwright() as p:
         pg.wait_for_function("() => !photoAttached()", timeout=8000)
         now = pg.evaluate(STATE, KEY)
         taken = pg.evaluate("() => padBytes.sweep(false)")
-        check("a photo removed: the copy written as it goes names no photo, and its bytes are still there at that moment (the"
-              " draft first, the bytes second); then, with no other tab open, the sweep takes them",
-              bool((had["slot"] or {}).get("photo")) and (now["slot"] or {}).get("photo") is None and now["keys"] == had["keys"] and len(had["keys"]) == 1
+        check("a photo removed: the copy written as it goes names no photo; and, with no other tab open, the sweep takes its bytes",
+              bool((had["slot"] or {}).get("photo")) and len(had["keys"]) == 1 and (now["slot"] or {}).get("photo") is None
               and taken == had["keys"] and pg.evaluate(STATE, KEY)["keys"] == [],
               json.dumps({"before": had, "after": now, "the sweep took": taken}))
         # Picked, and changed before the first save: the first one's key was this page's alone, and the sweep takes it
