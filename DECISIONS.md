@@ -78965,3 +78965,119 @@ before unload commits, and equal WAV lengths are read, not seen. 7bd9dff read th
 unchanged files only. Not read in full: flip.js, lib/savedrafts.js backends, lib/postedaudio.js, lib/autosavepill.js,
 editor_compose.js. One slip: a search without a path printed six lines of DECISIONS.md and START-HERE.md (fragments
 about pad:wrap and letBytesGo); the reader did not open either and used nothing from them.
+
+## After v331 -- Handoff, Dec 25 afternoon: the two-tabs fix merged after three cold reads; three of main's reds mended and a fourth waiting; what the reads left for pull requests of their own; a new session asked for, on Opus
+
+WHERE THINGS STAND (Dec 25, about 3:15 PM). This session began at 6:33 AM on the morning handoff's note.
+- MERGED TODAY, four. Three were checks alone (nothing of Blooby's changed): #1539, the stopwatch's flood row held
+  the minute, not a count; #1541, a first open is counted once every file asked for before its mark has come;
+  #1542, the iPhone engine's walk waits for the NEW post's page. Each has its entry above. AND #1534, THE TWO-TABS
+  FIX FOR THE PAD (the developer audit's fifth), at 2:55 PM, main 41aba29: its entry above is whole, with its three
+  cold reads, the second and third readers' reports, 101 breaks, three rehearsals and a long run of 96 suites.
+- MAIN'S RUNS, every job read: after #1532, #1537 and #1539 one red each, all three checks', mended as above. After
+  #1541 (a6b9bd8): GREEN, 30 of 30. After #1542 (7bd9dff, run 51807737120): ONE RED, sqlite 2/16, verify_musiclane
+  43/44, "Flip (phone): on every frame of the taller box's glide, up and back, the lane is the one for that
+  frame's box": on the way back ONE frame was caught mid-glide where the row asks for three; every frame it did
+  catch was right, the desk face passed with nine, and the run before was green. Issue #1543 is open. NOT MENDED,
+  NOT YET MADE TO HAPPEN (the box had the fix's runs all day). The glide is a frame-by-frame tween on the frame's
+  own clock (lib/musictimeline.js `tall`), so a held-up page gives it fewer frames: the row counts frames. TO DO:
+  run it alone; make the red happen with the suite untouched and the browser's processor slowed; then judge the
+  glide by the frames' own times (a gap three frames long is three frames' travel), trying again when a frame ran
+  long. AFTER #1534 (41aba29): NOT READ. It began at 2:55 PM.
+- IN THE FIX'S OWN LONG RUNS, seen and not chased: verify_musicears 112/113 (a frame row) and verify_follow 82/83
+  (a song's last beat), each red once beside two other suites and green in the run that counted. And two suites
+  stand near CI's ten minutes (verify_ux 505 s, verify_musicdoors 522 s): the checks' hour, to split.
+- THE LIVE SITE: looked at from outside at 6:36 AM (a stranger sees only "Coming soon."; the files the same as
+  main's). NOT LOOKED AT since #1534 merged: the three files to compare by their sums are
+  skribl/static/editor_draft.js, lib/othertab.js and lib/draftstore.js. www.blooby.app cannot be reached from a
+  session's network: not tested.
+- NOT SEALED since v331. Nothing asked for one.
+
+WHAT THE READS LEFT, EACH A PULL REQUEST OF ITS OWN, IN THIS ORDER (rows first, each red; read cold in its turn, a
+helper on the owner's word):
+1. A DRAWING OPEN IN TWO TABS IS LOST when one tab starts a New drawing and the other is closed untouched (the
+   second read's sixth; older than the fix, the same in the version before; told to the owner at 10:15 AM as a
+   fix of its own). Tab A draws D; tab B opens the Pad and has D; B: New, then draws; A is closed untouched. The
+   slot is B's new drawing, nothing waits, D is nowhere. Why: lib/othertab.js `remove()` takes the slot as B's own
+   because B opened it, and A's closing flush is skipped (`wouldMove()`: nothing new, the slot is another's).
+   THOUGHT THROUGH, NOT BUILT: a drawing's own id, kept in the slot's owner record beside the writer
+   (`{ w, at, doc }`), carried on when a tab opens a copy and made anew at New, a file opened, a draft opened; a
+   closing tab with nothing new whose drawing is no longer the slot's (another id, or none) writes it as its own
+   waiting copy, never the slot; with the same id it writes nothing, as now. Both editors: Flip uses the same slot.
+2. WORDS TYPED FOR A POST (the first reader's guess; READ OFF THE CODE, NOT YET MADE TO HAPPEN). The copy keeps the
+   Post sheet's title and caption (`post`), and a reload lays them back. "Open it" keeps this tab's drawing in
+   Drafts through each editor's own serialise, which leaves them out, and then reloads: they are in no copy. The
+   Pad's "Keep for later" builds its draft without them (`keptAsSkribl`) and removes the waiting copy; Flip's files
+   the whole copy and lays them back. And a draft opened from Drafts on the Pad does not take the sheet's words
+   away as a file opened does (the audit's twelfth, at another door). The rule already there for Text's box is the
+   one to follow (a drawing with words waiting is not filed without them: it waits whole).
+3. WHAT THE THIRD READ FOUND THAT IS OLDER THAN THE FIX (FUTURE.md 6bi 5, "STILL OPEN AFTER THE FIX"): the Pad asks
+   the store for a drawing's files once and never again; a wrapping paper that did not come back is invisible;
+   Saved said before an opened draft's bytes are written; the list of where old keys went is written whole.
+4. FLIP'S OWN BYTES, with the design as it merged (FUTURE.md 6bi 5 has what it takes). Rehearsed, read cold.
+THEN, as the morning's order had it: SPEED, which the owner made the focus for when the fixes are in ("Eventually
+after other stuff is done, we need to focus on optimization (speed/efficiency)", 8:21 AM): drawing first's next
+piece (How it works' markup out of the first open; the Pad's first open has about 2 KB of its line left, so it
+is the next piece in both senses), measured before and after on a slow phone; THE OWNER'S OWN IDEA, to be
+measured there (8:14 AM: "Can it be loading that when splash is running?": the Pad's files fetched while the
+splash plays, beside the unmerged `cal/pad-ahead`, which fetches them as a finger touches the pencil; the numbers
+to the owner before anything merges); and Blooby's own Gallery's reads counted before anything is proposed. THEN
+the rest of the walk in the phone's own frame; security's leftovers; the checks' hour.
+
+WAITING FOR THE OWNER: nothing asked and unanswered. Answered today, each in the two-tabs entry with its hour: one
+helper for each of the second and third cold reads ("Yes", "Yes"); merging after the third without a fourth
+("Yes"); their own post on the phone ("Post looks good"); to keep this session until the fix had merged and then
+start a fresh one ("Yes.  Keep going and let me know"). The evening handoff's sixteen stand as the morning's
+handoff left them.
+
+THE OWNER'S USAGE, AND WHAT IT ASKS OF A SESSION. At 12:05 PM: "I'm at 95% of fable usage for the week.  Should I
+let it finish on fable?", and at 9:50 AM that they would go back to Opus. The session's own readout
+(`get_session`) said: not in overage; the week resets Tuesday Dec 29 at 4:00 PM. Whether going past the limit is
+charged cannot be seen from a session: say so, never guess. THE NEXT SESSION IS ON OPUS unless the owner says
+otherwise. AND A LARGE SESSION COSTS MORE AT EVERY TURN (this one passed 700,000 tokens of 1,000,000): each turn
+reads all of it again. So: a fresh session after each merged piece of work; machine work chained in one command
+that needs nobody (a rehearsal, then the breaks, then the long run), not a look every two minutes; and no
+"still running" notes.
+
+THE SEVEN WORDS, where each stands after this session:
+- DOES IT WORK, EDGE CASES, ERROR HANDLING: the day. The last of the audit's fourteen ways to lose a drawing is
+  mended for the Pad, with what three cold reads found around it; one more whole-drawing loss (two tabs, New) and
+  one of typed words are known and next; Flip has the two-tabs fault still.
+- IS IT BEAUTIFUL, UI/UX: nothing built. The owner looked at their own post on the phone: "Post looks good".
+- SPEED, EFFICIENCY, PERFORMANCE: NOTHING AGAIN, a second day, and the owner has now asked three times. The fix
+  added about one part in a hundred to a first open. It is the work after the four above.
+- SECURITY: nothing this session.
+- THE CHECKS' HOUR: about an hour and a quarter in the morning, on three of main's reds; a fourth is waiting.
+
+LEARNED, beyond each entry's own:
+- A CHANGE TO WHERE THINGS LIVE IS READ COLD UNTIL A READ FINDS NOTHING NEW AT ITS CORE, AND THEN IT STOPS. Three
+  reads: seven faults, then four, then two of the mends' own with gaps older than the change. Each read cost
+  about 580,000 tokens and three quarters of an hour, and each round of mends an afternoon's rows, breaks and
+  runs. The owner chose the stop; the follow-ups are read in their turn.
+- THE LONG RUN WAITS FOR THE READ. Twice it was started beside a read to save its hour and a half, and twice
+  stopped when the read came back with code to change.
+- A QUESTION ABOUT A SCREEN NAMES THE SCREEN AND WHAT TO LOOK FOR. "How does your own post look?" was asked three
+  times before "Not sure what I'm looking for?".
+- WHEN THE OWNER ASKS ABOUT USAGE OR MONEY, SAY WHAT THE SESSION CAN SEE AND WHAT IT CANNOT.
+- THE BREAKS SAY WHICH LINES A NEWER RULE HAS MADE NEEDLESS: four went green over the day, and each line came out.
+- THE MORNING'S: a guess at a red is made to happen before its mend (the first open's count was explained wrongly
+  first, and the wrong reason was already in a comment); a wait that sleeps in the server stops the check's own
+  clock too, so hold the page, not the server.
+
+STALENESS, CHECKED (docs/TIDY.md): the tree clean and on this handoff's branch from main; the session's worktrees
+removed; no stash. PULL REQUESTS OPEN: this handoff's own. START-HERE's invariants table has the fix's row and
+names its three suites; FUTURE.md 6bi 5 says FIXED FOR THE PAD and what is still open; docs/DEVICE-CHECKLIST.md
+has the fix's lines for the owner's phone ("A photo that is the drawing's own"); harness/README.md, shard.py and
+release_run.py name `verify_ownbytes3.py`. docs/NEXT-SESSION.md points here. WORKING-AGREEMENTS: nothing added
+(what was learned is here; the owner has not been asked to make any of it a rule). No colour changed. `verify_docs`
+green.
+- GITHUB'S BRANCHES, merged and the owner's to delete with the older ones: cal/flood-row, cal/firstopen-whole-page,
+  cal/walk-waits-for-its-post, cal/two-tabs-one-photo, and cal/handoff-dec25-afternoon once this has merged.
+  `cal/pad-ahead` is an unmerged experiment, kept for the speed work.
+- SCHEDULED: this session's hourly check-in ("Cal's hourly check-in while work is under way") is turned off as it
+  goes quiet.
+- RUNNING, AND REMOVED: nothing of the session's is running but a loop that waits for main's run after #1534 and
+  writes it to the scratchpad. Gone with the container: the breaks' list (each is in the fix's entry, a line a
+  break), the three readers' briefs (the morning handoff's LEARNED has their shape; the third added what was known
+  and not to be reported again), the long run's list (every suite that names a picked file, a kept draft or the
+  store, and those that weigh the editors' files: 96).
