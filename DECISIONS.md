@@ -77493,6 +77493,9 @@ without its photo, as it was, 108/109; it stays and Flip says nothing 108/109; t
 the row's own name.
 
 RUN: verify_drafts 109/109 (3.9 minutes), three times over in the round above; the merge gate's own list 25/25.
+- WITH MAIN IN (#1535 merged at 5:05 AM, and it touches flip.js too: four of the eight writers): verify_drafts
+  109/109, verify_flipdraft 28/28, verify_flipedges 30/30, verify_sharedrules 110/110, verify_text 247/247,
+  verify_stamps 76/76, six of six in 6.0 minutes; the gate's list 25/25 again.
 - NOT RUN: anything else. One branch of one button in flip.js; the Pad's own Keep for later is another function.
   Main runs the full battery after the merge.
 
