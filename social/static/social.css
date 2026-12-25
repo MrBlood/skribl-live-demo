@@ -2236,13 +2236,23 @@ button.make-door { width: 100%; border: 0; font: inherit; text-align: left; curs
    of the scroll fade into the sheet while something is still under its foot,
    by as much as is left to see (--cmp-more, 0 to 1: compose.js more), and
    are clear at the end. The one soft edge here, and it is the content's own
-   going, never a shadow laid over it (Crisp, not blurry). The first pair is
-   for a browser that will not take a sum in a colour: the whole fade. */
+   going, never a shadow laid over it (Crisp, not blurry).
+   A MASK READS ONLY HOW SEE-THROUGH ITS COLOUR IS, so what it keeps is any
+   solid one, and it is named once (--cmp-kept: no colour is written into a
+   rule here; verify_surfaces holds the sheet's count). The first rule is the
+   whole fade, for a browser that will not take a sum in a colour; where one
+   will, the foot is as see-through as what is left to see (--cmp-foot). */
 .cmp-scroll.is-more {
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent);
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), rgb(0 0 0 / calc(1 - var(--cmp-more, 1))));
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), rgb(0 0 0 / calc(1 - var(--cmp-more, 1))));
+  --cmp-kept: #000;
+  -webkit-mask-image: linear-gradient(to bottom, var(--cmp-kept) calc(100% - 34px), transparent);
+  mask-image: linear-gradient(to bottom, var(--cmp-kept) calc(100% - 34px), transparent);
+}
+@supports (color: rgb(0 0 0 / calc(1 - 0.5))) {
+  .cmp-scroll.is-more {
+    --cmp-foot: rgb(0 0 0 / calc(1 - var(--cmp-more, 1)));
+    -webkit-mask-image: linear-gradient(to bottom, var(--cmp-kept) calc(100% - 34px), var(--cmp-foot));
+    mask-image: linear-gradient(to bottom, var(--cmp-kept) calc(100% - 34px), var(--cmp-foot));
+  }
 }
 /* NO BOX AROUND THE WORDS: the sheet is the box, and the caret says where you
    type (the composer's B). The site's ring for a text box in focus (#934)

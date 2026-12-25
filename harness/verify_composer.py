@@ -2077,7 +2077,10 @@ with sync_playwright() as p:
                        last: last ? [Math.round(last.height), Math.round(Math.max(0, Math.min(box.bottom, last.bottom) - Math.max(box.top, last.top)))] : null,
                        spare: last ? Math.round(box.bottom - last.bottom) : null,
                        below: Math.round(sc.scrollHeight - sc.clientHeight - sc.scrollTop), more: sc.classList.contains('is-more'),
-                       by: sc.style.getPropertyValue('--cmp-more') || null, fades: mask !== 'none' && /gradient/.test(mask) }; }"""
+                       by: sc.style.getPropertyValue('--cmp-more') || null, fades: mask !== 'none' && /gradient/.test(mask),
+                       // THE MASK'S LAST STOP, as the browser worked it out: how much of the foot is still there (0 gone, 1 whole).
+                       foot: (() => { const m = [...mask.matchAll(/rgba?\\(([^)]*)\\)/g)].pop(); if (!m) return null;
+                                      const n = m[1].split(/[,\\/\\s]+/).filter(Boolean); return n.length > 3 ? Math.round(parseFloat(n[3]) * 100) / 100 : 1; })() }; }"""
             # A frame on, so what watches the sheet's sizes has had its say.
             NEXT = "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))"
 
@@ -2146,10 +2149,12 @@ with sync_playwright() as p:
             edge["at the end"] = foot(pg)
             typed, near, end = edge["four lines typed"], edge["17px from the end"], edge["at the end"]
             check("...it still grows with what is typed (four lines: taller than three and a half), and with the rows pushed"
-                  " under the foot the sheet's edge fades, whole (1.00) with 34px or more below; 17px from the end it is"
-                  " half (0.50); at the end nothing fades",
+                  " under the foot the sheet's edge fades, whole (1.00) with 34px or more below, the foot of the mask gone;"
+                  " 17px from the end it is half (0.50), AND SO IS THE MASK'S FOOT AS THE BROWSER PAINTS IT (the stylesheet"
+                  " reads what the script says); at the end nothing fades",
                   typed["words"] > 92 and more14 >= 34 and typed["more"] and typed["by"] == "1.00" and typed["fades"]
-                  and near["below"] == 17 and near["more"] and near["by"] == "0.50" and near["fades"]
+                  and typed["foot"] == 0
+                  and near["below"] == 17 and near["more"] and near["by"] == "0.50" and near["fades"] and near["foot"] == 0.5
                   and end["below"] <= 1 and not end["more"] and end["by"] is None and not end["fades"],
                   json.dumps(edge))
 
