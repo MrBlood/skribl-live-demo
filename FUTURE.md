@@ -4132,6 +4132,33 @@ THE FOURTEEN, by the audit's own numbers:
    WHAT IT CANNOT MEND: a copy written by the code before names its file by
    name alone, so where its bytes are looked for the same name is the same
    file, as it always was for that code (the second read's fourth).
+   STILL OPEN AFTER THE FIX, each older than it and each made final by a
+   sweep that takes what nothing names (its third cold read, Dec 25; a pull
+   request of their own, read cold in its turn):
+   - **Nothing asks the store again.** The Pad asks the store for a
+     drawing's photo and song once, as the page opens. If that one answer
+     is late or refused, "Media missing" stays for the whole visit over
+     bytes that are kept, and the pill's x, Dismiss, then give them up for
+     good. Ask again: after a save, when the page is looked at, before the
+     card is believed.
+   - **A paper that did not come back is invisible.** Owed and not found
+     has no state: the pill says Saved, the sheet shows no paper, and Save
+     draft, a draft opened over it, New then Undo, or a touch of the wrap
+     drop it. Say it (the pill), ask again, and let nothing file the
+     drawing without it meanwhile.
+   - **Saved, said early**: a draft, a file or Undo opened with a big song
+     says Saved at its first save, before its bytes are written.
+   - The list of where the old one keys went is written whole: two tabs
+     tidying in the same instant could drop a place (a key for each place).
+   - A ROLLBACK KEEPS EVERYTHING ONLY WHILE THE PERSON JUST DRAWS under the
+     version put back: to that code every keyed photo and song is "asked
+     for again", and its own Open it, New then Undo and the pill's x drop
+     the record. Known; nothing here mends the old code.
+   AND TWO OF THEIR OWN, next after this (found by the second read and by
+   the first's guess): one drawing open in two tabs, New in one, the other
+   closed untouched, and the drawing is nowhere (a drawing's own id in the
+   copy); and words typed for a post (its title, its caption) are not kept
+   by "Open it" in either editor, nor by the Pad's "Keep for later".
    FLIP HAS THE FAULT TOO AND IS NEXT, a pull request of its own (read off
    flip.js on Dec 24, night: saveNow, tryRestore, dropStoredMedia). With a
    photo, a song or a wrap's heavy paper, a Flip save writes a LITE copy to
