@@ -4115,10 +4115,17 @@ THE FOURTEEN, by the audit's own numbers:
    copy (`photoMeta.id`); the old key read for a copy that names none, and
    given a key of its own as it comes back; the bytes of a drawing nobody
    comes back to swept (not referred to by the slot or a waiting copy, and
-   older than a day). Seven suites read the key by name (verify_amber,
-   verify_drafts, verify_musicundo, verify_padedges, verify_parity,
-   verify_songoff, verify_ux). About a day's careful work; Flip keeps its
-   photo in its own copy and is not known to have this.
+   older than a day). Five suites read the key by name (verify_amber,
+   verify_drafts, verify_musicundo, verify_padedges, verify_songoff; the
+   "@pad:photo" in verify_parity and verify_ux is those suites' own word for
+   a drawer's opener, not the store's key). About a day's careful work.
+   FLIP HAS IT TOO (read Dec 24, night; this said "not known to have this"):
+   its photo, its song and its wrap's bytes go to the store under one key
+   for every tab (`flip:draft`, the whole drawing written again at each
+   save, and `flip:music`), and a restore takes the media from them when
+   the NAME matches the copy's. So Flip next, a pull request of its own: its
+   copy in the store has one writer (a key made at a tab's first save of a
+   drawing, named in the copy), and its song a key of its own as the Pad's.
 6. ~~**"Keep for later" files a thin drawing** (High).~~ **FIXED Dec 24,
    #1526, as far as 5 allows**: the name, the speed, the pauses, the loop
    and the sittings go with it; a waiting drawing that names a photo or a

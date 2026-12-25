@@ -105,8 +105,9 @@ has words and no drawn comment; the run says so and goes on.
 
 Three tools kept from the walk of Dec 24 (the owner: "Does it work?  Is it
 beautiful?"), each run on `practice_site.py`'s folder with its site up, and
-best `--dressed`, as blooby.app serves it. None is a suite, and each writes
-outside the repository.
+best `--dressed`, as blooby.app serves it; and a fourth from that night,
+the owner's phone's own frame. None is a suite, and each writes outside the
+repository.
 
 `story_walk.py FOLDER` walks one small story on a phone and photographs
 every step: a newcomer joins on an invite, types a line, is interrupted and
@@ -121,11 +122,25 @@ newcomer, and one more hill.
 
 `tour.py FOLDER WHO` opens some forty-five addresses as one person (or as
 `stranger`) and photographs each whole, at `--sizes` phone (402 by 874),
-phone360, tablet, laptop or desk, and `--schemes` light, dark. For each it
+app (below), phone360, tablet, laptop or desk, and `--schemes` light, dark. For each it
 says what broke: the page's own errors, every answer of 400 or more,
 pictures that did not load, a page wider than its screen, controls under
 30px. It is the white glove's camera (docs/THREE-DAYS.md, 6): run it as the
 owner for the screens full, and as somebody new for them empty.
+
+`ownphone.py` is THE OWNER'S PHONE AS THE HOME SCREEN APP FRAMES A PAGE,
+for a mock, a look or the tour (`tour.py --sizes app`). A touch phone 402 by
+874 is the iPhone 17's glass, not the page Blooby is given on it: from its
+Home Screen icon the page is 402 by 812 under the status bar, the phone
+keeps 34px at the foot for its home bar (so the bar stands 99px tall), and
+the page scrolls in a frame, never the window. Kept from Dec 24, when a
+page of pictures taken on the glass told the owner a drawing would stand
+302 by 537 where their phone makes it 248 by 441, and they had said "All
+yes" to the first. A module (`SCREEN`, `dress`, `frame`, `read`,
+`home_bar`: its header says how) and a script: `ownphone.py URL OUT.png
+[--dark] [--cookies FILE] [--wait SELECTOR] [--whole]` takes one picture
+and prints what the page was given. It is Chromium told a size, an inset
+and that it is the app: not an iPhone, and not Safari in a tab.
 
 `authz_probe.py FOLDER` is one person against another's things: a member
 tries what only a thing's owner or an admin may do (about thirty doors),

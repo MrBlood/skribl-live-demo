@@ -77331,3 +77331,64 @@ LEARNED, FOR WHOEVER COMES NEXT (the entries have the rest):
 RUNNING, AND REMOVED: nothing is running. The practice site and the test servers are stopped, PostgreSQL is down,
 the scratch worktrees are removed. This session's hourly check-in (16 past the hour) is taken off as it goes
 quiet, after the owner is told; no other scheduled task is this session's.
+
+## After v331 -- A page of pictures that was not the phone's: the owner's phone as the app frames a page, kept as a tool; and your own post, built and waiting for the owner's word (Dec 24, about 8:00 to 11:00 PM)
+
+THE NEXT SESSION, begun about 8:00 PM on the note the evening's handoff left (docs/NEXT-SESSION.md). Read first
+(the mission, the vision, the agreements, the day's record, the lists), then the three things before asking:
+- MAIN'S RUNS, every job. After #1529: thirty of thirty green. After #1530 (the handoff itself): twenty-nine, and
+  ONE RED, postgresql 10/10, `verify_flipbeat.py` stopped at its ten minutes having printed nothing (exit 124;
+  the three runs before took 171 to 173 s there). Alone here on main: 40/40 in 3.0 minutes. The job run again:
+  green, 169 s, and issue #1531 closed itself at 9:37 PM. NOT MADE TO HAPPEN, so not mended; and a suite stopped
+  at its budget says nothing of where it was, since its words are still in its buffer. For the checks' hour: the
+  suites run unbuffered under run_harness.sh, so the next one names its last row.
+- BLOOBY.APP FROM OUTSIDE: locked, "Coming soon." at every address tried, the lists refused, the health check
+  answering, and ten of its files main's own, byte for byte.
+- THE OWNER TOLD where things stand against the seven words, in one message.
+
+THE PICTURES OWED, AND THE YES. "Blooby: your own post, after a friend draws back" (the fourth of "Three small
+looks"): today beside three ways, light and dark, measured, and "If it is all yes", five lines. THE OWNER, about
+8:50 PM: "All yes". Its C: a tall drawing fits above the answer bar, and Home's own line ("Juno drew back", the
+tiles of what each friend added) rests under it while the draw-backs are out of sight. BUILT that evening, and UP
+AS #1532, NOT MERGED: its own entry comes with it.
+
+THE PAGE WAS NOT THE PHONE'S, and that is why it waits. Its pictures were Chromium at 402 by 874, a touch phone
+the owner's size: the glass. From its Home Screen icon the page is 402 by 812 under the status bar, the phone
+keeps 34px at the foot for its home bar, so the bar stands 99px tall, and the page scrolls in a frame. THE RECORD
+HAD ALL OF IT, measured off the owner's own pictures on Nov 21 ("The moving bottom bar") and in their report of
+Nov 22 ("Screen 402x812"); it was not read before the mock. Found an hour into the build, looking at it in the
+app's frame for the first time:
+
+    a drawing made on a phone      the page said             on the owner's phone
+    today                          344 by 612, 23px under    320 by 568, 75px under the answer bar,
+                                   the bar                   Watch again wholly under it
+    C, a friend has drawn back     302 by 537, 12% smaller   248 by 441, 22% smaller
+    C, nobody has answered         327 by 581, 5% smaller    273 by 485, 15% smaller
+
+A yes given on sizes that were not true is not a yes to the true ones. So the pictures were taken again as the
+phone lays them out; the page was corrected at the same address, the mistake said first; the owner was told
+plainly and asked again, at about 10:20 PM: "Is C still yes, at this size?" (the other honest choice is A,
+today's size with a fifth of the drawing under the bars); and nothing merges until that word.
+
+KEPT FROM IT, so the next mock starts true:
+- `harness/tools/ownphone.py`: the owner's phone as the Home Screen app frames a page (the page's size, the home
+  bar's inset by Chromium's own emulation, the app said so the page scrolls in its frame, the splash played), as a
+  module for a mock and as a script for one picture. It prints what the page was given, read off the page.
+- `harness/tools/tour.py --sizes app`: the white glove's camera in that frame, the first screen of each page.
+- WORKING-AGREEMENTS, beside "A phone in a mock is a touch phone": THE OWNER'S PHONE IN A MOCK IS THE PAGE THE
+  APP IS GIVEN, NOT THE GLASS; the build is looked at in that frame before the yes is read back; and a yes on
+  sizes that were wrong is asked again, the mistake said first and nothing merged.
+
+AND TWO NOTES IN THE LIST MADE TRUE (FUTURE.md 6bi, the audit's fifth, read for it that evening):
+- FLIP HAS THE FIFTH TOO. The list said "not known to have this". Its photo, song and wrap go to the store under
+  one key for every tab, and its restore takes the media from there by name, as the Pad's does. Flip next, a pull
+  request of its own.
+- FIVE SUITES READ THE STORE'S KEY BY NAME, not seven: two of the seven had matched on those suites' own word for
+  a drawer's opener.
+
+NOT TESTED HERE: an iPhone. The tool is Chromium told a size, an inset and that it is the app. Safari in a tab
+gives a page another room again, which nothing here measures.
+
+WAITING FOR THE OWNER: "Is C still yes, at this size?" (#1532, with its long run and its breaks in its own
+description). Everything else on the evening handoff's list as it was.
+
