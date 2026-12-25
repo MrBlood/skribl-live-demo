@@ -77461,3 +77461,46 @@ LEARNED:
 - A ROW CAN HOLD THE BUG IN PLACE. verify_stamps asked for a start written out as false on a stamp's later points,
   and for seven fields on every point: green for a year, and what it held was the cause. A row that pins a shape
   of data says why that shape, or it is pinning an accident.
+
+## After v331 -- Flip: a waiting flip with a photo stays waiting, as the Pad's does (a way to lose a photo, found reading Flip's own code; Dec 25, about 12:40 to 3:00 AM)
+
+FOUND reading flip.js for the developer audit's fifth (two tabs, one photo: the Pad's mend is its own entry). Not
+in the audit, not in the record. A bug fix: merged on green.
+
+WHAT IT WAS. Two tabs of Flip, and one has a flip with a photo or a song. That flip ends up waiting (the other
+tab drew last), and the next visit asks about it. "KEEP FOR LATER" FILED IT IN DRAFTS WITHOUT ITS PHOTO AND ITS
+SONG, and then removed the waiting copy, the only thing that knew which photo it was. flip.js said so itself: "a
+photo or track its tab spilled stays with that tab". It did not stay anywhere: the draft had none, and the bytes
+in the store are whichever tab saved last.
+- WHY: a waiting flip's copy holds no bytes (`mediaInIdb`). They are in the store under one key for every tab
+  (`flip:draft`, `flip:music`), and whose those are nothing says.
+- THE PAD HAD THE SAME, mended on Dec 24 (#1526, the audit's sixth): a waiting drawing that names a photo is not
+  filed without it. Flip's own Keep for later was not asked the same question then.
+
+THE MEND: Flip does what the Pad does. A waiting flip whose copy says its bytes are in the store is NOT FILED
+WITHOUT THEM. It stays waiting, whole; Flip says so in the Pad's words ("Couldn't keep it — it stays waiting");
+and Open it brings it back as a reload would. A flip with no photo and no song is filed as before.
+- WHEN EACH FLIP'S BYTES HAVE A KEY OF THEIR OWN, as the Pad's have with the fifth, Keep for later can file them
+  too: Flip's own piece of that mend, next (FUTURE.md 6bi 5, which has what it takes).
+
+THE PAD: not touched.
+
+CHECK: verify_drafts, TWO TABS: a flip with a photo in one tab (its photo in the store, its copy saying so and
+holding no bytes), a line in the other, both closed; the next visit is asked, Keep for later is pressed: "Couldn't
+keep it — it stays waiting", the question still standing, the waiting copy still there, nothing filed.
+SHOWN RED: two breaks and a control, each on a copy of the code with a server of its own, the suite whole: filed
+without its photo, as it was, 108/109; it stays and Flip says nothing 108/109; the control 109/109. Each red by
+the row's own name.
+
+RUN: verify_drafts 109/109 (3.9 minutes), three times over in the round above; the merge gate's own list 25/25.
+- WITH MAIN IN (#1535 merged at 5:05 AM, and it touches flip.js too: four of the eight writers): verify_drafts
+  109/109, verify_flipdraft 28/28, verify_flipedges 30/30, verify_sharedrules 110/110, verify_text 247/247,
+  verify_stamps 76/76, six of six in 6.0 minutes; the gate's list 25/25 again.
+- NOT RUN: anything else. One branch of one button in flip.js; the Pad's own Keep for later is another function.
+  Main runs the full battery after the merge.
+
+NOT TESTED HERE: an iPhone.
+
+LEARNED:
+- A MEND TO ONE EDITOR'S WAY OF LOSING A THING IS LOOKED FOR IN THE OTHER'S, AT THE SAME DOOR. The Pad's Keep for
+  later was mended; Flip's, the same button, filed a flip without its photo, and its own comment said so.
