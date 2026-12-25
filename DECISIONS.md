@@ -77439,7 +77439,7 @@ minutes, and verify_stamps not run at all: it stopped at its own row, which aske
 marked `start` false, the very thing mended (and a second row asked for the seven fields on every point). Both
 rows ask the rule now, and are red with the stamp's writer put back (74/76, the control 76/76). A second batch of
 fifteen around how lines are made and moved, verify_stamps with them: all green in 5.5 minutes. In all 43 suites,
-8,029 rows: verify_sharedrules 110/110, verify_text 247/247, verify_stamps 76/76, verify_letters 97/97,
+7,367 rows: verify_sharedrules 110/110, verify_text 247/247, verify_stamps 76/76, verify_letters 97/97,
 verify_letterpages 7/7, verify_letterrace 3/3, verify_fill 28/28, verify_emptytake 12/12, verify_padedges 41/41,
 verify_tools 166/166, verify_drafts 108/108, verify_flipdraft 28/28, verify_flipedges 30/30, verify_penpaper
 37/37, verify_watercolor 45/45, verify_tray 153/153, verify_undofast 98/98, verify_parity 436/436, verify_words
