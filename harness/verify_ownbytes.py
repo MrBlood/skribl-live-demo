@@ -57,6 +57,7 @@ import math
 import os
 import struct
 import sys
+import base64
 import zlib
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
@@ -72,10 +73,10 @@ except Exception as exc:                                   # pragma: no cover
 results = []
 check = make_check(results)
 ONLY = {int(x) for x in os.environ.get("OWNBYTES_PART", "").split(",") if x.strip().isdigit()}
-# TWO FILES (the docstring): this one runs sections 1 to 9, verify_ownbytes2.py the edges, 10 on. A section asked
-# for by number runs from either.
+# THREE FILES (the docstring): this one runs sections 1 to 9; verify_ownbytes2.py the first cold read's edges, 10 to
+# 16; verify_ownbytes3.py the second and third reads', 17 on. A section asked for by number runs from any.
 HALF = os.environ.get("OWNBYTES_HALF", "1")
-part = lambda n: (n in ONLY) if ONLY else ((n >= 10) == (HALF == "2"))  # noqa: E731
+part = lambda n: (n in ONLY) if ONLY else (("1" if n < 10 else "2" if n < 17 else "3") == HALF)  # noqa: E731
 KEY = "skribl_autosave_v1"
 RED, BLUE = (220, 40, 40), (40, 60, 220)
 
@@ -671,6 +672,11 @@ with sync_playwright() as p:
             then: async (B, s) => { const f = await B.find('pad:photo', null, 'old.png'); return { found: f ? [f.id ? 'where it went' : 'the old one key', f.rec.name, f.rec.blob] : null }; } }));
           // ...and with no copy naming a paper so, the papers nobody names go
           out.notLoose = await run({ recs: { 'pad:wrap:NOBODYS': { json: '{}' } } });
+          // ...and only the eight newest are kept so (all that are ever tried for such a copy): the older go
+          const ten = Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['pad:wrap:' + (now - (10 - i) * 1000).toString(36) + '.paper' + i, { json: '{}' }]));
+          out.bound = await run({ recs: ten, legacy: ['pad:wrap'] });
+          out.bound = { taken: out.bound.taken.filter((x) => x.indexOf('pad:wrap:') === 0).map((x) => x.slice(-6)).sort(),
+                        left: out.bound.left.filter((x) => x.indexOf('pad:wrap:') === 0).map((x) => x.slice(-6)).sort() };
           out.oldMoved = tidy(await run({ recs: { 'pad:photo': photo, 'pad:wrap': { json: '{"a":1}' } },
             then: async (B, s) => ({ photo: s.m.get('pad:photo:' + (([].concat((JSON.parse(localStorage.getItem(NAME + ':old') || 'null') || {})['pad:photo'] || [])[0] || {}).id || 'NO PLACE WRITTEN')) || null,
                                      again: (await B.sweep()).sort(), left: [...s.m.keys()].filter((k) => /^pad:(photo|wrap)/.test(k)).length }) }));
@@ -768,6 +774,9 @@ with sync_playwright() as p:
               "pad:wrap:NOBODYS" in on["left"] and "pad:photo:NOBODYS" in on["taken"] and "pad:music:NOBODYS" in on["taken"]
               and "pad:wrap:NOBODYS" in rule["notLoose"]["taken"],
               json.dumps({"a copy names a paper with no key": [on["taken"], on["left"]], "none does": rule["notLoose"]["taken"]}))
+        check("...and of the papers kept for such a copy, only the eight newest that nothing names (all that are ever tried for"
+              " it): the older go, so they do not pile up without end",
+              rule["bound"] == {"taken": ["paper0", "paper1"], "left": ["paper" + str(i) for i in range(2, 10)]}, json.dumps(rule["bound"]))
         check("...one that no copy names is MOVED, never just deleted: copied whole to a key of its own FIRST, its place and its name"
               " written down SECOND, and deleted LAST, by the store's own compare-and-delete; the next sweep leaves the moved"
               " bytes where they are",
@@ -840,6 +849,9 @@ with sync_playwright() as p:
           localStorage.setItem(k + ':holds:torn', '{"at":1,"ids":[');
           out.torn = s.held();
           localStorage.removeItem(k + ':holds:torn');
+          // a note taken away from outside (the browser's storage cleared) is written again at the next saying
+          s.hold(['B', 'A']); localStorage.removeItem(k + ':holds:' + s.id); s.hold(['B', 'A']);
+          out.heldAgain = localStorage.getItem(k + ':holds:' + s.id) !== null;
           s.hold([]); out.nothingHeld = localStorage.getItem(k + ':holds:' + s.id);
           s.hold(['A']); s.unhold(); out.unheld = localStorage.getItem(k + ':holds:' + s.id);
           // amend(): this tab's own copy, where it waits, said again; and only if one waits
@@ -887,6 +899,8 @@ with sync_playwright() as p:
               lists["none"] == [] and lists["mine"] == ["A", "B"] and lists["notMine"] == [] and lists["others"] == ["W", "X", "Y"]
               and lists["deadGone"] is True and lists["torn"] is None and lists["nothingHeld"] is None and lists["unheld"] is None,
               json.dumps({x: lists[x] for x in ("none", "mine", "notMine", "others", "deadGone", "torn", "nothingHeld", "unheld")}))
+        check("...and a page's note that is no longer there (the browser's storage cleared under it) is written again the next"
+              " time the page says what it holds, not ten minutes on", lists.get("heldAgain") is True, json.dumps(lists.get("heldAgain")))
         check("...and a tab's own copy, where it WAITS, said again (amend): written where it waits, as left when it was; the slot"
               " and whose it is are not touched; and where none of its own waits nothing is written (a copy another tab has"
               " opened or filed since is not made again)",
@@ -2318,6 +2332,226 @@ with sync_playwright() as p:
               bool(made) and bool(k7) and "pad:wrap:" + str(k7) in keys and taken == [] and back == made,
               json.dumps({"made": made, "its bytes' key": k7, "the tidying took": taken, "in the store": keys, "after Open it": back}))
         check("a waiting paper with no key: no page errors", not errs and not terrs, "; ".join((errs + terrs)[:2]))
+        ctx.close()
+
+    # ---------------------------------------------------------------------------------------------------------
+    if part(18):
+        print("\nOWNBYTES 18 — the third cold read: a paper's write still out, a pick as the page opens, Open it with a photo asked for")
+        WRAP_SAYS = """(k) => { try { const w = (JSON.parse(localStorage.getItem(k)) || {}).wrap || {};
+          return { id: w.id || null, to: w.to || null, ready: (w.paper && w.paper.ready) || null, left: !!(w.paper && w.paper.left) }; } catch (e) { return null; } }"""
+        WRAPS = "() => window.SkriblDraftStore.keys().then(ks => ks.filter(k => typeof k === 'string' && k.indexOf('pad:wrap') === 0).sort())"
+
+        # A PAPER'S WRITE STILL OUT WHEN THE PAPER GOES BACK TO THE ONE ALREADY KEPT. A new paper with a tune is kept
+        # (K1). The store is slow (a phone writing a song-sized record: three seconds). The person taps a ready-made
+        # paper (its tune's bytes set out), then their own paper again before those have landed. The stray write must
+        # not become "the kept paper" when it lands.
+        ctx = b.new_context()
+        ctx.add_init_script(GATES)
+        pg = open_pad(ctx)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        ink(pg); kept(pg)
+        new_paper(pg, RED)
+        tuned = pg.evaluate("(b64) => { const ok = SkriblWrapPaper.setTune({ data: 'data:audio/wav;base64,' + b64, seconds: 0.4, name: 'tune.wav' }); scheduleAutosave(); return ok; }",
+                            base64.b64encode(wav(0.4)).decode())
+        until(pg, "(k) => { try { const d = JSON.parse(localStorage.getItem(k)); return !!(d.wrap && d.wrap.id && _wrapKept && _wrapKept.id === d.wrap.id && !_wrapPut && d.wrap.paper.tune !== undefined) && durableRev === draftRev; } catch (e) { return false; } }",
+              arg=KEY, timeout=15000)
+        quiet(pg)
+        k1, made = pg.evaluate(WRAP_NAMED, KEY), pg.evaluate(PAPER_IS)
+        pg.evaluate("() => window.__refuse({ slow: { verb: 'put', keys: ['pad:wrap'], ms: 3000 } })")
+        pg.evaluate("() => SkriblWrapPaper.pick('confetti').then(() => { scheduleAutosave(); })")
+        out1 = until(pg, "() => !!_wrapPut", timeout=4000)
+        pg.evaluate("() => SkriblWrapPaper.pick('new').then(() => { scheduleAutosave(); })")
+        pg.wait_for_timeout(4600)                      # the stray write has landed by now
+        until(pg, "() => durableRev === draftRev", timeout=8000)
+        pg.wait_for_timeout(1500)
+        says = pg.evaluate(WRAP_SAYS, KEY)
+        sheet = pg.evaluate("() => SkriblWrapPaper.state().name")
+        pg.evaluate("() => window.__refuse({})")
+        pg.evaluate("() => padBytes.sweep()")
+        wraps = pg.evaluate(WRAPS)
+        reopen(pg); until(pg, PAPER_IS, timeout=8000)
+        check("a paper's write still out when the paper goes back to the one already kept (a ready-made paper tapped, then the"
+              " person's own again, on a store three seconds slow): the copy goes on naming the kept paper's key and says that"
+              " paper; its bytes are still there after the page tidies; and a reload comes back in it (the stray write, landing,"
+              " became \"the kept paper\": the copy named a paper that was not on the sheet, and the one on the sheet went)",
+              bool(k1) and bool(made) and tuned is True and out1 and sheet == "new" and bool(says) and says["id"] == k1 and says["ready"] is None
+              and "pad:wrap:" + str(k1) in wraps and pg.evaluate(PAPER_IS) == made,
+              json.dumps({"kept under": k1, "another paper's write was out": out1, "the sheet's paper": sheet, "the copy says": says, "in the store": wraps,
+                          "after a reload": pg.evaluate(PAPER_IS), "made": made}))
+        check("a paper's write still out: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+        # ...AND A PAPER WITH NO BYTES OF ITS OWN TAPPED, THEN THE KEPT ONE AGAIN: nothing is written again, and the copy
+        # names the key that was kept all along.
+        ctx = b.new_context()
+        ctx.add_init_script(SPY)
+        pg = open_pad(ctx)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        ink(pg); new_paper(pg, RED)
+        until(pg, WRAP_NAMED, arg=KEY, timeout=15000)
+        kept(pg); quiet(pg)
+        k1, made = pg.evaluate(WRAP_NAMED, KEY), pg.evaluate(PAPER_IS)
+        pg.evaluate("() => SkriblWrapPaper.pick('confetti').then(() => { scheduleAutosave(); })")
+        until(pg, "(k) => { try { const d = JSON.parse(localStorage.getItem(k)); return !!(d.wrap && d.wrap.paper && d.wrap.paper.ready) && durableRev === draftRev; } catch (e) { return false; } }",
+              arg=KEY, timeout=8000)
+        pg.evaluate("() => SkriblWrapPaper.pick('new').then(() => { scheduleAutosave(); })")
+        again = until(pg, "([k, id]) => { try { const d = JSON.parse(localStorage.getItem(k)); return !!(d.wrap && d.wrap.id === id) && durableRev === draftRev; } catch (e) { return false; } }",
+                      arg=[KEY, k1], timeout=8000)
+        pg.wait_for_timeout(5800)                      # past the page's own tidying
+        puts = [k for k in pg.evaluate("() => window.__puts") if k.startswith("pad:wrap")]
+        wraps = pg.evaluate(WRAPS)
+        check("...and a paper with no bytes of its own tapped, then the kept one again: the copy names the key that was kept all"
+              " along, its bytes are still there after the page tidies, and nothing was written again (the kept paper was"
+              " forgotten at the first tap, let go, and megabytes written afresh under another key at the second)",
+              bool(k1) and again and wraps == ["pad:wrap:" + str(k1)] and puts == ["pad:wrap:" + str(k1)],
+              json.dumps({"kept under": k1, "named again": again, "in the store": wraps, "writes of a paper": puts, "the copy says": pg.evaluate(WRAP_SAYS, KEY)}))
+        check("a paper tapped away and back: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
+        # A WRONG FILE PICKED AS THE PAGE OPENS, while the store's own answer for the drawing's photo is still on its
+        # way (two and a half seconds). The pick is refused. The photo then lands ONCE, as it was set. (The photo
+        # takes the editor a second and a half to open: longer than the gap between two answers, were the store
+        # asked twice, so that neither would have been taken before the other came.)
+        ctx = b.new_context()
+        ctx.add_init_script(GATES)
+        ctx.add_init_script(DECODES)
+        pg = open_pad(ctx)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        add_photo(pg, "second.png", BLUE)
+        pg.evaluate("() => { const el = document.getElementById('photoOpacity'); el.value = 60; el.dispatchEvent(new Event('input', { bubbles: true })); }")
+        ink(pg); kept(pg); quiet(pg)
+        y = pg.evaluate("() => _mediaId.photo")
+        pg.evaluate("""() => { localStorage.setItem('__refuse_next', JSON.stringify({ slow: { verb: 'get', keys: ['pad:photo'], ms: 2500 } }));
+          sessionStorage.setItem('__slowDecode', '1500'); }""")
+        reopen(pg)
+        still_out = pg.evaluate("() => !!_restoring.photo")
+        pg.set_input_files("#photoInput", {"name": "notes.txt", "mimeType": "text/plain", "buffer": b"not a picture"})
+        until(pg, PHOTO_ON, timeout=12000)
+        pg.wait_for_timeout(4500)                      # (a second hand-back would have come, and landed, by now)
+        pg.evaluate("() => { window.__refuse({}); sessionStorage.removeItem('__slowDecode'); }")
+        seen = {"photo": pg.evaluate(PHOTO_ON), "rgb": pg.evaluate(PHOTO_RGB), "asked for again": pg.evaluate("() => !!pendingPhotoMeta"),
+                "see-through": pg.evaluate("() => (photoBgImg && photoBgImg.style.opacity !== '') ? Math.round(parseFloat(photoBgImg.style.opacity) * 100) : null")}
+        ink(pg, 30)
+        until(pg, "() => durableRev === draftRev", timeout=8000)
+        m = pg.evaluate("(k) => (JSON.parse(localStorage.getItem(k)) || {}).photoMeta || null", KEY)
+        check("a file that is no picture, picked as the page opens while the store's own answer for the drawing's photo is still"
+              " on its way: refused, and the photo lands once, as it was set (60% see-through), nothing asked for again; the"
+              " copy written after names it, its key and how it was set (the store was asked a second time, handed the photo"
+              " back twice, and the second landed as a new photo: its settings gone)",
+              still_out is True and seen["photo"] is True and near(seen["rgb"], BLUE) and seen["asked for again"] is False and seen["see-through"] == 60
+              and bool(m) and m.get("id") == y and m.get("opacity") == 0.6,
+              json.dumps({"the store's answer was still out": still_out, "as it landed": seen, "the copy names": m, "its key": y}))
+        check("a wrong file as the page opens: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
+        # OPEN IT, PRESSED WHILE THE PAD IS ASKING FOR THIS DRAWING'S PHOTO AGAIN (the store would not give it this
+        # once; its bytes are there). The page does not hold the photo, so the drawing is not filed as the page holds it.
+        ctx = b.new_context()
+        ctx.add_init_script(GATES)
+        a18, b18 = open_pad(ctx), open_pad(ctx)
+        errs = []
+        for q in (a18, b18):
+            q.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        ink(a18, -160); kept(a18)
+        ink(b18, 40); add_photo(b18, "a.png", RED); kept(b18); quiet(b18)
+        x18 = ((b18.evaluate(STATE, KEY)["slot"] or {}).get("photo") or [None, None])[1]
+        b18.evaluate("() => localStorage.setItem('__refuse_next', JSON.stringify({ get: ['pad:photo'] }))")
+        a18.close(); b18.close()
+        t, terrs = visit(ctx)
+        asked = until(t, "() => !!pendingPhotoMeta && !_restoring.photo", timeout=12000)
+        open_it(t)
+        t.evaluate("() => window.__refuse({})")
+        t.wait_for_timeout(600)
+        waits = t.evaluate(STATE, KEY)["waiting"]
+        t.evaluate("() => padBytes.sweep()")
+        keys = t.evaluate(PAD_KEYS)
+        back = None
+        if until(t, BAR, timeout=6000):
+            open_it(t)
+            until(t, PHOTO_ON, timeout=10000)
+            back = {"photo": t.evaluate(PHOTO_ON), "rgb": t.evaluate(PHOTO_RGB), "asked for again": t.evaluate("() => !!pendingPhotoMeta")}
+        check("Open it, pressed while the Pad is asking for this drawing's photo again (its bytes are in the store; the store"
+              " would not give them this once): the drawing waits whole, its copy naming the photo's key, whose bytes are still"
+              " there after the page tidies; and Open it brings it back over its photo (it was put in Drafts without the photo,"
+              " the other drawing written over the only copy that named it, and the bytes were then nobody's)",
+              asked and bool(x18) and ["a.png", x18] in [w.get("photo") for w in waits if isinstance(w, dict)] and "pad:photo:" + str(x18) in keys
+              and bool(back) and back["photo"] is True and near(back["rgb"], RED) and back["asked for again"] is False,
+              json.dumps({"asked for again": asked, "its key": x18, "the waiting copies": waits, "in the store after": keys, "opened again": back}))
+        check("Open it with a photo asked for: no page errors", not errs and not terrs, "; ".join((errs + terrs)[:2]))
+        ctx.close()
+
+        # A PAPER FOUND GONE, AND THE STORE REFUSES TO TAKE IT AGAIN: the pill does not say Saved at the save after.
+        ctx = b.new_context()
+        ctx.add_init_script(GATES)
+        pg = open_pad(ctx)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        ink(pg); new_paper(pg, RED)
+        until(pg, WRAP_NAMED, arg=KEY, timeout=15000)
+        kept(pg); quiet(pg)
+        key18 = "pad:wrap:" + str(pg.evaluate(WRAP_NAMED, KEY))
+        pg.evaluate("(k) => SkriblDraftStore.del(k)", key18)
+        pg.evaluate("() => window.__refuse({ put: ['pad:wrap'] })")
+        pg.evaluate(ASK_NEXT)
+        ink(pg, 90)
+        found = until(pg, "() => durableRev === draftRev && _wrapState === 'failed'", timeout=10000)
+        ink(pg, 110)
+        until(pg, "() => durableRev === draftRev", timeout=8000)
+        pg.wait_for_timeout(700)
+        after = {"paper": pg.evaluate("() => _wrapState"), "pill": pg.evaluate(PILL), "safe to leave": pg.evaluate("() => draftIsDurable()")}
+        pg.evaluate("() => window.__refuse({})")
+        ink(pg, 130)
+        healed = until(pg, "(k) => SkriblDraftStore.has(k)", arg=key18, timeout=10000)
+        check("a paper's bytes found gone, and the store refusing to take them again: the save after does not call it Saved (the"
+              " paper was the one \"already kept\", so the pill went green over bytes that were not there); once the store"
+              " takes writes, they are written again under the same key",
+              found and after["paper"] != "durable" and bool(after["pill"]) and after["pill"]["amber"] is True and after["safe to leave"] is False and healed,
+              json.dumps({"found gone, and refused": found, "at the save after": after, "written again": healed}))
+        check("a paper found gone and refused: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
+        # A FIRST PAPER'S COPY, WRITTEN BEFORE ITS BYTES HAVE LANDED, SAYS THE KEY THEY ARE GOING TO. Another paper of the
+        # very same lengths is made after it; a drawing left waiting with the first comes back in ITS paper, by that
+        # key, not in whichever paper of that length is newest.
+        ctx = b.new_context()
+        ctx.add_init_script(GATES)
+        pg = open_pad(ctx)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        ink(pg); kept(pg)
+        pg.evaluate("() => window.__refuse({ slow: { verb: 'put', keys: ['pad:wrap'], ms: 4000 } })")
+        new_paper(pg, RED)
+        until(pg, "(k) => { try { const d = JSON.parse(localStorage.getItem(k)); return !!(d && d.wrap && d.wrap.paper && d.wrap.paper.left) && durableRev === draftRev; } catch (e) { return false; } }",
+              arg=KEY, timeout=8000)
+        text_a = pg.evaluate("(k) => localStorage.getItem(k)", KEY)
+        says = pg.evaluate(WRAP_SAYS, KEY)
+        pg.evaluate("([k, t]) => localStorage.setItem(k + ':waiting:other', JSON.stringify({ w: 'other', at: Date.now() - 1000, data: t }))", [KEY, text_a])
+        until(pg, WRAP_NAMED, arg=KEY, timeout=12000)
+        ka = pg.evaluate(WRAP_NAMED, KEY)
+        pg.evaluate("() => window.__refuse({})")
+        new_paper(pg, RED)
+        until(pg, "([k, a]) => { try { const d = JSON.parse(localStorage.getItem(k)); return !!(d.wrap && d.wrap.id && d.wrap.id !== a); } catch (e) { return false; } }",
+              arg=[KEY, ka], timeout=15000)
+        kept(pg); quiet(pg)
+        kb = pg.evaluate(WRAP_NAMED, KEY)
+        pg.evaluate("() => padBytes.sweep()")
+        wraps = pg.evaluate(WRAPS)
+        pg.close()
+        t, terrs = visit(ctx)
+        open_it(t)
+        until(t, PAPER_IS, timeout=8000)
+        until(t, WRAP_NAMED, arg=KEY, timeout=8000)
+        got = t.evaluate(WRAP_NAMED, KEY)
+        check("a first paper's copy, written before its bytes have landed, says the key they are going to: a drawing left waiting"
+              " with it comes back in ITS paper by that key, though another paper of the very same lengths was made since (it"
+              " said no key, and was handed whichever paper of that length was newest: another drawing's, for two gift tunes of"
+              " one length)",
+              bool(says) and says["id"] is None and bool(ka) and says["to"] == ka and bool(kb) and kb != ka
+              and "pad:wrap:" + str(ka) in wraps and got == ka,
+              json.dumps({"the copy written first says": says, "its bytes landed under": ka, "the paper made since": kb, "in the store": wraps, "opened, the copy names": got}))
+        check("a first paper's copy: no page errors", not errs and not terrs, "; ".join((errs + terrs)[:2]))
         ctx.close()
 
     b.close()
