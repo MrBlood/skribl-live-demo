@@ -77491,6 +77491,15 @@ as they were before this and not by it (verify_ux 497 s, verify_musicdoors 521 s
 - NOT READ COLD, AND SO NOT MERGED: the agreements ask that a change to where things live be rehearsed and read
   cold, by a reader given the code and what it is for and none of the reasoning. That reader is a helper, and
   helpers want the owner's word (the evening handoff's fourteenth). Up as a pull request, and asked.
+- READ COLD ON DEC 25 (the owner's "All yes" at about 5:05 AM; one helper, thirty-three minutes), AND NOT TO MERGE
+  AS IT STANDS: seven faults at its edges and a list of smaller ones, none in the everyday one-tab path. An old
+  page beside a new one loses its photo or its paper once the new one has opened its drawing; a wrap's paper is
+  named before its bytes have landed, and written again whole at every small change; "what is let go stays a day"
+  counts the day from when the file was attached; a pick refused late can leave the refused file named; the bin on
+  a compose page still deletes the plain Pad's old key (from before this); "a holder puts back what is missing"
+  has three gaps; a rollback loses a paper made since. THE REPORT IS WHOLE IN main's "Handoff, Dec 25 morning",
+  with Cal's first reading of it. Nothing below this line has been mended for them; this entry is written again
+  when it has.
 
 NOT TESTED HERE: an iPhone, where IndexedDB has gone unanswered before (the store's own notes); nothing here waits
 on an answer it does not get: the roll call is 300 ms, and a sweep that fails takes nothing.
