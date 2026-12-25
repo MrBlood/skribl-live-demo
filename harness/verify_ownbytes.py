@@ -1966,6 +1966,22 @@ with sync_playwright() as p:
               " it, and a copy written while they are on their way still names it (never the key it went on naming before)",
               bool(x2) and again and meanwhile.get("photo") == ["a.png", x2] and "pad:photo:" + str(x2) in pg.evaluate(PAD_KEYS),
               json.dumps({"its key": x2, "found gone and being written again": again, "a copy written meanwhile": meanwhile, "in the store": pg.evaluate(PAD_KEYS)}))
+        # ...AND A FILE OF ANOTHER NAME, picked for the record in such a visit, is another file: the copy says its name
+        # with a key of its own (nothing is under it yet: the pill says so), never its name with the record's key.
+        pg.evaluate("() => localStorage.setItem('__refuse_next', JSON.stringify({ broken: true }))")
+        reopen(pg)
+        until(pg, "() => !!pendingPhotoMeta && !_restoring.photo", timeout=25000)
+        was2 = pg.evaluate("() => pendingPhotoMeta && pendingPhotoMeta.id")
+        pg.set_input_files("#photoInput", {"name": "other.png", "mimeType": "image/png", "buffer": png(BLUE)})
+        until(pg, PHOTO_ON, timeout=10000)
+        until(pg, "() => durableRev === draftRev && mediaDraft.photo !== 'saving'", timeout=20000)
+        pg.wait_for_timeout(1500)
+        other = pg.evaluate(COPY, KEY)
+        pg.evaluate("() => window.__refuse({})")
+        check("...and a file of ANOTHER name picked for the record is another file: the copy says its name with a key of its own,"
+              " never its name with the key of the file it was picked in place of",
+              bool(was2) and bool(other.get("photo")) and other["photo"][0] == "other.png" and other["photo"][1] not in (None, was2),
+              json.dumps({"the record's key": was2, "the copy after": other}))
         check("a silent store: no page errors", not errs, "; ".join(errs[:2]))
         ctx.close()
         # THE SAME, AND THE COPY IS FROM BEFORE THE KEYS (a file named, no key; its bytes under the old one key). The
@@ -2222,7 +2238,7 @@ with sync_playwright() as p:
         a17.close(); b17.close()
         t, terrs = visit(ctx)
         t.wait_for_timeout(900)                        # the read has been refused by now: the paper is owed
-        owed = t.evaluate("() => [SkriblWrapPaper.keep() && !!(SkriblWrapPaper.keep().fresh && SkriblWrapPaper.keep().fresh.picture), wrapOwed()]")
+        owed = t.evaluate("() => { const k = SkriblWrapPaper.keep(); return [!!(k && k.fresh && k.fresh.picture), wrapOwed()]; }")
         open_it(t)
         t.evaluate("() => window.__refuse({})")
         t.wait_for_timeout(600)

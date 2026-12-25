@@ -2311,7 +2311,8 @@ document.addEventListener('visibilitychange', () => {
   // twelve-second deadline after every attach on a phone — a false alarm on
   // the common path, which teaches people to tap Leave unread.
   const GUARD_WAIT_MS = 1500;
-  const writeInFlight = () => mediaDraft.photo === 'saving' || mediaDraft.music === 'saving' || _wrapState === 'saving';
+  // (A paper's write in flight is not counted: the sheet opens at once for it, which is the careful side.)
+  const writeInFlight = () => mediaDraft.photo === 'saving' || mediaDraft.music === 'saving';
   let released = false, waiting = false;   // `waiting`: a tap is polling an in-flight write
   const openSheet = () => {
     leaveSheet.hidden = false;
