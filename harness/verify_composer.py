@@ -139,6 +139,7 @@ except ImportError as exc:
     print(f"SUITE-SKIPPED: {exc} (pip install -r constraints.txt --require-hashes)")
     raise SystemExit(77)
 import artdraw  # noqa: E402
+import waits  # noqa: E402
 
 
 def free_port():
@@ -2059,6 +2060,126 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
         except Exception as exc:  # noqa: BLE001
             stopped(12, exc)
+
+    if part(14, "with a drawing attached the words start two lines tall, and the sheet's edge says when more is below (Dec 24)"):
+        try:
+            # THE OWNER, Dec 24, of the page "Blooby: three small looks": "Three small looks is yes to all". Its third:
+            # "Make, after a draw-back: the last choice cut in half". The four quiet rows under a draw-back's drawing,
+            # and on the owner's phone the fourth was sliced through its words (23 of its 44px showing). FIT: the box
+            # typed in starts two lines tall while a drawing is attached, and still grows. FADE: where something is
+            # still below, the sheet's last 34px fade into it, by as much as is left to see, and are clear at the end.
+            # compose.js shown() and more(); social.css .cmp.has-drawing, .cmp-scroll.is-more.
+            FOOT = """() => { const sc = document.querySelector('#composeSheet .cmp-scroll'), w = document.getElementById('composeWords');
+              const rows = [...document.querySelectorAll('#composeSheet .cmp-who')].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect());
+              const box = sc.getBoundingClientRect(), last = rows[rows.length - 1], cs = getComputedStyle(sc);
+              const mask = cs.webkitMaskImage || cs.maskImage || 'none';
+              return { words: Math.round(w.getBoundingClientRect().height), rows: rows.length,
+                       last: last ? [Math.round(last.height), Math.round(Math.max(0, Math.min(box.bottom, last.bottom) - Math.max(box.top, last.top)))] : null,
+                       spare: last ? Math.round(box.bottom - last.bottom) : null,
+                       below: Math.round(sc.scrollHeight - sc.clientHeight - sc.scrollTop), more: sc.classList.contains('is-more'),
+                       by: sc.style.getPropertyValue('--cmp-more') || null, fades: mask !== 'none' && /gradient/.test(mask),
+                       // THE MASK'S LAST STOP, as the browser worked it out: how much of the foot is still there (0 gone, 1 whole).
+                       foot: (() => { const m = [...mask.matchAll(/rgba?\\(([^)]*)\\)/g)].pop(); if (!m) return null;
+                                      const n = m[1].split(/[,\\/\\s]+/).filter(Boolean); return n.length > 3 ? Math.round(parseFloat(n[3]) * 100) / 100 : 1; })() }; }"""
+            # A frame on, so what watches the sheet's sizes has had its say.
+            NEXT = "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))"
+
+            def foot(pg):
+                pg.evaluate(NEXT)
+                return pg.evaluate(FOOT)
+
+            lior = someone(b, "lior", "Lior Ben")
+            noor = someone(b, "noor", "Noor Haddad")
+            # A DRAWING MADE ON A PHONE (its canvas 378 by 428, the owner's): a draw-back takes the canvas of what it
+            # answers, and it is that shape, taller than a computer's, that left the fourth row cut. (On a computer's
+            # 816 by 612 the rows have 139px to spare, and the box could be any height.)
+            phone14 = {"version": 2, "schemaVersion": 2, "playbackMode": "replay", "canvasSize": {"cssWidth": 378, "cssHeight": 428},
+                       "frames": [{"strokes": [{"x": round(189 + math.cos(i / 9) * (20 + i * 2), 1), "y": round(214 + math.sin(i / 9) * (20 + i * 2), 1),
+                                                "color": "#7c5cff", "size": 6 + (i % 4), "t": i * 30, "start": i == 0} for i in range(40)],
+                                   "strokeGroups": [40], "background": {"color": "#f6f2ea"}}]}
+            st14, made14 = lior.api("POST", "/posts", {"words": "A drawing to answer", "payload": phone14})
+            theirs = (made14 or {}).get("post")
+            ctx, pg = browser_as(b, noor, "phone", "light")
+            seen = {}
+            go(pg, "/")
+            open_composer(pg)
+            seen["nothing attached"] = foot(pg)
+            pg.evaluate("() => document.querySelector('#composeSheet [data-compose-cancel]').click()")
+            pg.wait_for_timeout(700)
+            # A DRAW-BACK, THROUGH THE REAL PAD: the pen on their post, a circle, Done; it comes straight back to Make.
+            go(pg, "/p/" + str(theirs))
+            tap(pg, f'[data-drawback="{theirs}"]')
+            fr = editor_frame(pg, "skribl-pad")
+            if fr:
+                pg.wait_for_function("() => { const w = document.getElementById('composePad'); return !w.hidden && w.classList.contains('is-ready'); }", timeout=20000)
+                fr.evaluate("() => { if (window.SkriblHints) window.SkriblHints.hide(); setTool('pen'); }")
+                artdraw.draw(InFrame(pg, fr), CIRCLE, tempo=2.5, pause_tempo=3)
+                pg.wait_for_timeout(400)
+                if fr.evaluate("() => typeof recording !== 'undefined' && !!recording"):
+                    fr.click("#recordBtn")
+                for _ in range(100):
+                    if pg.evaluate("() => !!(window.SocialComposer && SocialComposer.attached())"):
+                        break
+                    pg.wait_for_timeout(200)
+                pg.wait_for_function("() => document.getElementById('composePad').hidden", timeout=15000)
+                pg.wait_for_timeout(900)
+            seen["a draw-back"] = foot(pg)
+            none, back = seen["nothing attached"], seen["a draw-back"]
+            check("with nothing attached the words box is as it was (three and a half lines, 92px) and nothing fades; after a"
+                  " draw-back on the owner's phone (402 by 874) on a drawing made on one, it starts two lines tall (54px), and"
+                  " the four quiet rows under the drawing are whole, the fourth with a little room under it (less than the"
+                  " 38px the box gave up, so at three and a half lines it was cut): nothing below, nothing fades",
+                  fr is not None and none["words"] == 92 and not none["more"] and not none["fades"]
+                  and back["words"] == 54 and back["rows"] == 4 and back["last"] == [44, 44] and 8 <= back["spare"] < 38
+                  and back["below"] <= 1 and not back["more"] and not back["fades"],
+                  json.dumps(seen))
+
+            # IT STILL GROWS, AND THEN THE EDGE SAYS MORE IS BELOW: whole with 34px or more under the foot, less over
+            # the last of the way down, clear at the end.
+            edge = {}
+            pg.fill("#composeWords", "One line.\nA second.\nA third.\nAnd a fourth, so the rows are pushed under the foot.")
+            pg.wait_for_timeout(300)
+            edge["four lines typed"] = foot(pg)
+            more14 = edge["four lines typed"]["below"]
+            pg.evaluate("(by) => { const sc = document.querySelector('#composeSheet .cmp-scroll'); sc.scrollTop = sc.scrollHeight - sc.clientHeight - by; }", 17)
+            pg.wait_for_timeout(200)
+            edge["17px from the end"] = foot(pg)
+            pg.evaluate("() => { const sc = document.querySelector('#composeSheet .cmp-scroll'); sc.scrollTop = sc.scrollHeight; }")
+            pg.wait_for_timeout(200)
+            edge["at the end"] = foot(pg)
+            typed, near, end = edge["four lines typed"], edge["17px from the end"], edge["at the end"]
+            check("...it still grows with what is typed (four lines: taller than three and a half), and with the rows pushed"
+                  " under the foot the sheet's edge fades, whole (1.00) with 34px or more below, the foot of the mask gone;"
+                  " 17px from the end it is half (0.50), AND SO IS THE MASK'S FOOT AS THE BROWSER PAINTS IT (the stylesheet"
+                  " reads what the script says); at the end nothing fades",
+                  typed["words"] > 92 and more14 >= 34 and typed["more"] and typed["by"] == "1.00" and typed["fades"]
+                  and typed["foot"] == 0
+                  and near["below"] == 17 and near["more"] and near["by"] == "0.50" and near["fades"] and near["foot"] == 0.5
+                  and end["below"] <= 1 and not end["more"] and end["by"] is None and not end["fades"],
+                  json.dumps(edge))
+
+            # A SHORTER PHONE (375 by 667): the rows are below the edge either way there, and only the edge says so.
+            pg.fill("#composeWords", "")
+            pg.wait_for_timeout(200)
+            pg.set_viewport_size({"width": 375, "height": 667})
+            waits.sized(pg, 375, 667)
+            pg.wait_for_timeout(500)
+            short = foot(pg)
+            # ...AND WITH THE DRAWING TAKEN OFF, the box is as it was.
+            pg.set_viewport_size({"width": 402, "height": 874})
+            waits.sized(pg, 402, 874)
+            pg.wait_for_timeout(300)
+            pg.evaluate("() => document.querySelector('#composeSheet [data-compose-remove]').click()")
+            pg.wait_for_timeout(500)
+            off = foot(pg)
+            check("on a shorter phone (375 by 667) the rows are under the foot with the box two lines tall, and the edge fades"
+                  " to say so; with the drawing taken off the box is three and a half lines again and nothing fades",
+                  short["words"] == 54 and short["below"] >= 34 and short["more"] and short["by"] == "1.00" and short["fades"]
+                  and off["words"] == 92 and not off["more"] and not off["fades"],
+                  json.dumps({"a shorter phone": short, "the drawing taken off": off}))
+            close_ctx(ctx, pg)
+        except Exception as exc:  # noqa: BLE001
+            stopped(14, exc)
 
     if part(8, "no page errors, no console errors, no CSP violations"):
         for who in list(_people.values()):
