@@ -77392,3 +77392,128 @@ gives a page another room again, which nothing here measures.
 WAITING FOR THE OWNER: "Is C still yes, at this size?" (#1532, with its long run and its breaks in its own
 description). Everything else on the evening handoff's list as it was.
 
+## After v331 -- Handoff, Dec 25 before dawn: your own post built and waiting on the true pictures, the Pad's last way to bring a drawing back wrong mended and waiting on a cold read, two small mends merged, and the phone's own frame kept as a tool
+
+FOR THE NEXT SESSION. The session before this was asked for by the owner on Dec 24 ("Start a new session when you
+can and be comprehensive with your handoff and tidy") and began about 8:00 PM on docs/NEXT-SESSION.md. THE OWNER
+SPOKE ONCE IN IT: "All yes", at about 8:50 PM, to the page "Your own post, after a friend draws back". Nothing
+else in this entry is a yes to anything.
+
+WHERE EACH THING STANDS:
+- MAIN is 0ebb1c5 (#1533, merged 11:53 PM on Dec 24: the phone's own frame as a tool, the evening's record). Its
+  full run after that merge was read, every job: thirty of thirty green. blooby.app from outside was looked at
+  at about 8:00 PM (the splash everywhere, ten files main's own) and not again: #1533 changes nothing the site
+  serves.
+- FOUR PULL REQUESTS ARE UP AND NONE IS MERGED. Each has its own entry in DECISIONS.md ON ITS OWN BRANCH (not on
+  main until it merges), its rows shown red, its runs:
+  - #1532, YOUR OWN POST (cal/your-own-post): the owner's "All yes", built; 24 rows, 40 breaks, 50 suites
+    (5,122 rows). WAITS FOR THE OWNER'S WORD ON THE TRUE PICTURES (below, 1).
+  - #1534, EACH DRAWING'S OWN BYTES, the audit's fifth for the Pad, and a refused pick (cal/two-tabs-one-photo):
+    36 rows, 42 breaks, rehearsed 30/30, 80 suites (11,398 rows). WAITS FOR A COLD READ, which wants the owner's
+    word for a helper (below, 2).
+  - #1535, ONE SHAPE OR ONE WORD LEFT A LONG DRAWING UNPACKED, the fourteenth's other half (cal/not-a-start): 14
+    breaks, 43 suites (7,367 rows). A FIX, GREEN, READY.
+  - #1536, FLIP'S KEEP FOR LATER, a waiting flip with a photo stays waiting (cal/flip-keep-waits): one row, two
+    breaks, verify_drafts 109/109. A FIX, GREEN, READY.
+- WHY THE TWO FIXES ARE NOT IN: Cal's merge of #1535 at about 2:45 AM was held back by the Claude app's own
+  permission check (the same call had merged #1533 three hours before). It was not tried another way. They merge
+  as soon as the owner allows it, each on its own, main read after each.
+- THE ORDER TO MERGE IN, AND THE ONE CARE IT TAKES: #1535, #1536, then #1534 and #1532 when their words come.
+  Every one of the four adds an entry at the END of DECISIONS.md, and three touch FUTURE.md 6bi and START-HERE's
+  table, so after each merge the next branch takes main in (`git merge origin/main`) and KEEPS BOTH SIDES, the
+  entries in the order they merged; then the gate (verify_docs, and `harness/gen_docs.py` if the module index
+  says stale), the push, the pull request's own check, the merge. No code overlaps but #1534 and Flip's next
+  piece, which is not begun.
+- NOT BEGUN: Flip's own bytes (FUTURE.md 6bi 5 has what it takes, on #1534's branch); speed; the rest of the
+  walk; the checks' hour.
+
+WAITING FOR THE OWNER, in plain words, the default first (none is a yes until it is said):
+1. YOUR OWN POST, ASKED AGAIN (#1532, built, not merged): "Is C still yes, at this size?" The page's first
+   pictures were not the phone's: on the owner's phone the drawing stands 248 by 441, 22% smaller than today, not
+   the 302 by 537 and 12% the page said. The page was corrected the same night with pictures in the phone's own
+   frame (https://claude.ai/artifact/G2TZBKHbftGobELELW41dx). Default: yes. The other honest choice is A, today's
+   size with a fifth of the drawing under the bars. On a yes it merges (its long run and breaks are done); on "too
+   small", its size is one number to talk about.
+2. A HELPER FOR A COLD READ of the Pad's own bytes (#1534): the agreements ask it of a change to where things
+   live, and helpers want the owner's word. Default: yes, one reader, the code and what it is for and none of the
+   reasoning; then it merges. Or "merge it" without.
+3. to 17. THE EVENING HANDOFF'S 2 TO 16, as they were ("Handoff, Dec 24 evening"): S3 (Render or Cloudflare
+   first); the thirteenth's `SHOW lc_ctype`; the new words and one wait; sign-in by email or text (parked); the
+   Dec 24 audit's package in the repository; words down the middle on a computer; the phone locking up; the
+   stopwatch's numbers; the tick under Reduce Motion on Android; Privacy's new sentence; G16's sentence; the
+   tongue's two offers; Blooby as an App Store app; the brief's "With me" 2 to 6; the owner's pick of what is
+   next.
+AND ONE NEW, small: A CHECK OF THE LIBRARIES IN CI? Done by hand tonight (below). As a job on main it would go red
+the day a hole is found in a library, which is the point and is also noise. Default: not yet; by hand at each
+handoff.
+
+THE OWNER'S OWN STEPS, unchanged: the device check (docs/DEVICE-CHECKLIST.md; TODAY'S NEW SECTION is "Your own
+post, after a friend draws back", for after #1532 merges); the name searched before friends come; GitHub's old
+branches; the effort variable; P1, backups, which is money. BLOOBTOOB.COM is at Cloudflare and is NOT to be
+pointed anywhere until the owner says so. Inviting friends (21) waits for the owner's device check.
+
+THE PRIVATE PAGE of this session, the owner's: "Blooby: your own post, after a friend draws back"
+(https://claude.ai/artifact/G2TZBKHbftGobELELW41dx), its second version, the correction first.
+
+SECURITY, what was added to the first pass: THE LIBRARIES AGAINST KNOWN HOLES, which the first pass had no tool
+for. pip-audit, in an environment of its own (it asks PyPI's advisories): the twenty-six libraries Blooby runs on
+(constraints.txt), none known. The test environment's Pillow 13.0.0 has one listed (CVE-2026-137940, no fixed
+version named); it is the harness's own picture reader, reads only pictures the harness made, and is not
+deployed. The two scripts kept in the tree from elsewhere (mp4-muxer 5.2.2, gifenc 1.0.3) were not checked
+against a list: no tool for that here. STILL NOT DONE: the site's lines read one by one; every corner of what is
+uploaded (its rules were read again, an hour would not cover them); www.blooby.app.
+
+THE SEVEN WORDS, where each stands after this session:
+- DOES IT WORK: the story the three days asked for (a newcomer joins, types a line, draws a hill, posts; a friend
+  draws back a moon; the first artist comes back) was walked on a practice copy in light and in dark, 28 steps
+  each, nothing complained of. What that walk does not reach was this session's work: the editors' own recovery
+  (two tabs, a refused file, a long drawing), where three ways to lose or bloat a drawing were found and mended.
+- IS IT BEAUTIFUL: one screen was looked at hard, your own post on a phone. The first pictures of it were not the
+  phone's, which is the session's mistake and its lesson; the true ones are with the owner, who has the eye.
+- EDGE CASES and ERROR HANDLING, most of the night: the audit's fifth (the Pad), a refused pick, the fourteenth's
+  other half (and its real cause, every shape and written word), Flip's Keep for later. Flip's own bytes are
+  next.
+- UI/UX: the answers line on a post's foot and the drawing whole above it, built, waiting on the owner.
+- SECURITY: the libraries checked against known holes, none in what Blooby runs on. The rest of the first pass's
+  "not done" is still not done.
+- SPEED, EFFICIENCY, PERFORMANCE: NOTHING THIS SESSION. Drawing first's next piece was not begun; Blooby's own
+  Gallery's reads were not counted. (The packing mend is a kind of efficiency: a long drawing with a shape in it
+  is kept in a sixteenth of the room.) They are the next session's, after Flip's bytes.
+- THE CHECKS' HOUR: not spent as an hour. Two suites are within a breath of CI's ten minutes (verify_ux 497 s,
+  verify_musicdoors 521 s here); verify_flipbeat was stopped at ten once on GitHub and said nothing of where.
+
+THE NEXT SESSION'S FIRST JOBS, in this order:
+1. MAIN: the run after the last merge of this session, every job, if this entry says it was not read.
+2. BLOOBY.APP FROM OUTSIDE: the splash for a stranger; and that the files merged tonight are live.
+3. THE OWNER'S TWO ANSWERS, if they have come: #1532 (C at its true size: on a yes, merge main into its branch,
+   the gate, merge; then the owner's device list) and #1534 (a helper for the cold read: on a yes, one reader,
+   the code and what it is for; mend what it finds; merge).
+4. FLIP'S OWN BYTES: FUTURE.md 6bi 5 has what it takes, read off the code. On top of #1534 once that is in.
+   Rehearsed, and read cold. Then Flip's Keep for later files a waiting flip with its photo.
+5. SPEED, the owner's yes twice, and nothing done on it this session: drawing first's next piece, measured before
+   and after; and count Blooby's own Gallery's reads before proposing anything there.
+6. THE REST OF THE WALK, now IN THE PHONE'S OWN FRAME (`harness/tools/tour.py --sizes app`, beside 360, a tablet,
+   a laptop, a desk): Flip, the Pad's tools and drawers, comments, letters, the face, search, Settings; toward
+   the one board.
+7. SECURITY, what is still not done (above).
+8. THE CHECKS, an hour: verify_ux and verify_musicdoors split before CI stops one; run_harness.sh runs its suites
+   unbuffered, so one stopped at its budget says its last row; verify_socialdrawback's three recorders.
+
+LEARNED, beyond each entry's own:
+- A MOCK OF THE OWNER'S PHONE IS TAKEN IN THE APP'S OWN FRAME (WORKING-AGREEMENTS has it now, and
+  `harness/tools/ownphone.py` is the frame): the page had said 12% smaller where the phone says 22%.
+- THE BUILD IS LOOKED AT IN THAT FRAME BEFORE THE YES IS READ BACK, and a yes on sizes that were wrong is asked
+  again, the mistake said first and nothing merged.
+- WHILE A LONG RUN HAS THE BOX, WRITE THE NEXT MEND, DO NOT RUN IT. Three mends were written against a busy box
+  and each ran green or nearly at its first run; none cost the long run a row.
+- A CAUSE ON THE LIST IS ASKED OF THE TREE BEFORE IT IS BUILT ON: "a file from elsewhere" was our own shape tool;
+  "Flip is not known to have this" was Flip's own comment saying it had.
+- WHAT ONE EDITOR'S MEND FOUND IS LOOKED FOR IN THE OTHER AT THE SAME DOOR (Flip's Keep for later).
+
+RUNNING, AND REMOVED: nothing is running. The practice site and every test server are stopped, PostgreSQL was never
+started, the scratch worktrees are removed (their branches are on GitHub: the four above, and cal/own-phone,
+merged, to delete with GitHub's other old branches). This session's hourly check-in ("Cal's hourly check-in (Dec 24
+night session)") is taken off as it goes quiet; the two older disabled ones are not this session's. In the
+scratchpad, and gone with the container: the mock's scripts (the frame they needed is `harness/tools/ownphone.py`
+now), the breaks' lists (each is in its entry, one line a break), and pip-audit's own environment (one line:
+`pip-audit -r` over constraints.txt's pins, `--no-deps --disable-pip`, in a venv of its own).
