@@ -8508,3 +8508,91 @@ through its words, 23 of its 44px showing.
   the whole fade, the pair of lines before it.
 
 `verify_composer.py` (section 14) holds it, each row shown red.
+
+## 159. A post's own page on a phone: the drawing whole, and the answers line on the foot (Dec 24)
+
+The owner's "All yes" (Dec 24, about 8:50 PM) to the page "Your own post,
+after a friend draws back", its C and the four lines with it. It was the
+fourth of "Three small looks" ("Your own post: I mock my two ideas, unless
+you tell me yours"), and the moment the three days' brief ends on: the first
+artist comes back and sees what the friend saw.
+
+**What was wrong.** On a phone, a drawing made on a phone took seven tenths
+of the screen's height (the player's own ceiling) and ran under the answer
+bar, its Watch again with it; and the draw-backs on it were a screen down,
+under the player's line, the row and the date. Nothing on the first screen
+of her own post said a friend had answered. Home and Activity said it well.
+A desk already had the draw-backs beside the drawing.
+
+**What Nov 29 decided, and what stays of it.** Home's answers line was left
+off a post's own page on purpose: "its strip says it" (section 73). That
+holds wherever the strip is in sight. So the line here is ONLY THERE WHILE
+THE STRIP IS NOT, and nothing is said twice.
+
+- **The drawing takes the room there is** (`social/static/postfit.js`). From
+  where it stands to the top of what stands on the screen's foot (the bar,
+  the answer bar, and the answers line where there is one), less 8px, said
+  as the page's own ceiling for a drawing (`--page-tall`, on the page), which
+  the page's drawing now reads on a phone as it does on a desk, and the
+  drawn comments under it with it. MEASURED, since where the drawing stands
+  depends on words that wrap; and BEFORE THE PAGE IS FIRST SHOWN
+  (`blocking="render"` on a deferred script in the head: Chromium from 105,
+  Safari from 18.2; elsewhere a deferred script like the rest), so it is
+  never seen at two sizes. Again when the screen's WIDTH changes, never for
+  its height alone (a phone's own bars and its keyboard change that, and a
+  drawing that followed them would jump). NEVER BY MORE THAN THREE TENTHS: a
+  drawing that fits is not touched, and one with less room than seven tenths
+  of its height stands at seven tenths, its foot under the foot of the
+  screen by what is left. So its size goes one way as the words grow. (As
+  first built it was left as it was there, and a caption one line longer
+  made the drawing bigger, and cut: seen in the app's own frame the night it
+  was built, and changed.) A SCREEN WIDER THAN IT IS TALL IS LEFT AS IT WAS:
+  nothing of a drawing fits over the foot of a phone on its side, and a
+  phone is turned to see a drawing bigger.
+- **A tall drawing nobody has answered stands whole too**: the same rule,
+  with no line to keep room for.
+- **The line is Home's own** (`_post.html` `answers_line(c, foot=true)`): the
+  newest three answers as tiles of what each added, and who ("Juno drew
+  back"; "Theo, Mira and Juno drew back"; "Juno, Mira and 46 others drew
+  back"), what a screen reader hears, by the count's own rules. It stands on
+  the answer bar (on the bar where a page has none), on their glass, from
+  edge to edge, 44px to a finger; while it shows, the answer bar's own
+  hairline steps back, so the foot is one surface with one edge. No shadow.
+- **Only while the draw-backs are out of sight** (`posts.js`): on while their
+  own label ("1 draw-back") is still under where the line stands, off the
+  moment the label would come up over it, on again scrolled back, and away
+  for good once scrolled past them. A fade of 0.2s either way; put there and
+  taken away under Reduce Motion. Asked of where the label is each time the
+  page moves (the page's own scroller, `SocialScroll`: in the Home Screen app
+  the page's frame scrolls, never the window).
+- **A tap glides down to them**: the draw-backs' label 96px under the
+  screen's top, and the label takes a keyboard's place. Put there under
+  Reduce Motion.
+- **Everybody who looks sees it**, signed out too, as on Home.
+- **Her say**: once an eye on the page has hidden a draw-back or brought one
+  back, the line would name what is no longer so; it stays away until the
+  page is opened again.
+- **The toast and what a keyboard reaches keep clear of it**, as of the bars
+  (`--pk-room`; the scroller's room, the page's and the app's frame's).
+- **A desk is as it was**: no line (it is not laid out at all), the drawing
+  the desk's own size.
+
+**On the owner's phone**, as Chromium lays it out with the Home Screen app's
+frame, the iPhone 17's screen less its status bar (402 by 812) and the home
+bar's 34px: a drawing made on a phone, under one line of words, was 320 by
+568 with its last 75px and the whole of Watch again under the answer bar; it
+is 248 by 441 with the line under it, and 273 by 485 where nobody has
+answered. Under words of two lines, 232 by 413; of three or more, 224 by 398
+(seven tenths), its last 5px under the line at three, 33px at four, where
+Watch again is half under it. The page the owner said yes to showed a screen
+with no status bar and no home bar (402 by 874: 302 by 537, "12% smaller",
+where the phone's own is 22%); the true pictures were sent the same night,
+and this waited for the owner's word on them.
+
+**Not tested here:** an iPhone. WebKit's first sight of it is main's
+iPhone-engine walk after the merge (`harness/webkit_smoke.py` reads the line
+and the fit on the story's own post). The owner's list has the rest
+(docs/DEVICE-CHECKLIST.md, "Your own post, after a friend draws back").
+
+`verify_socialdrawback2.py` (verify_socialdrawback.py's section 27) holds
+it, each row shown red.

@@ -704,6 +704,33 @@ a signal first (that is when the app takes the page it shows with none).
 - [ ] On a slow signal, does the arrow feel stuck? It may wait up to two
       seconds for the piece to be kept. Say if it does.
 
+## Your own post, after a friend draws back (Dec 24)
+
+In the Blooby app. You need a drawing of yours made on the phone (a tall
+one) that somebody has drawn back on; and one nobody has.
+
+- [ ] Open the one nobody has answered → the whole drawing is on the first
+      screen, its foot clear of the "Say something…" bar, and when it has
+      drawn itself Watch again is whole on it. (It ran under the bar.)
+- [ ] As that page opens, watch the drawing → it is one size from the first
+      moment. It never opens big and then shrinks.
+- [ ] Open the one somebody drew back on → just over the "Say something…"
+      bar, a line with a little tile and "Juno drew back" (your friend's
+      name). The whole drawing is above it; nothing lies on the drawing.
+- [ ] Scroll down slowly → as "1 draw-back" comes up, the line fades away;
+      scroll back up, it fades in again. Never both at once.
+- [ ] Tap the line → the page glides down to the draw-backs.
+- [ ] A post of yours with three or four lines of words over a tall
+      drawing → the drawing is a little smaller than under one line, never
+      tiny, and its foot slips a little under the line. It does not jump
+      back to full size.
+- [ ] Turn the phone sideways → the page is as it always was there. Turn it
+      back → the drawing is whole above the line again.
+- [ ] In Safari (not the app), the same post: scroll so Safari's own bars
+      hide and show → the drawing does not change size as they do.
+- [ ] Is the drawing too small this way? Say so: its size is one number
+      (how much room the line and the bars are given).
+
 ## A photo that is the drawing's own (Dec 25)
 
 On the Pad, in Safari (two tabs) or the Blooby app (one).

@@ -3036,6 +3036,48 @@ a.post-face { text-decoration: none; }
 .db-ti-plate img { position: absolute; left: var(--plate-x); top: var(--plate-y); display: block; width: var(--plate-w);
   max-width: none; height: auto; }
 .db-words { min-width: 0; }
+/* THE ANSWERS LINE ON THE FOOT OF A POST'S OWN PAGE (the owner's "All yes",
+   Dec 24, to "Your own post, after a friend draws back", its C; post.html
+   says why). ON A PHONE, a drawing made on a phone fills the first screen
+   and its draw-backs are a screen down: Home's own line, the same tiles and
+   words, rests on the screen's foot, standing on the answer bar (or on the
+   bar where a page has none) and on their glass, one foot with one edge:
+   while it shows, the answer bar's own hairline steps back. 44px to a
+   finger; its words Home's own, 15px in the row's second ink and the names
+   in the page's (read as painted: 7.2:1 and 17:1 light, 10.3:1 and 17:1
+   dark; on Home 6.98:1 and 10.12:1). The drawing is fitted above it
+   (postfit.js), so nothing lies on a drawing.
+   ONLY WHILE THE DRAW-BACKS ARE OUT OF SIGHT (posts.js, .is-on): it fades
+   in where they are under the fold and away as they come onto the screen,
+   0.2s, and is never there with them; put there and taken away under
+   Reduce Motion. Until the page's script says so it is not seen, not
+   pressed and not read. The toast and the scroller keep clear of it as they
+   do of the bars (--pk-room). A DESK has its draw-backs beside the drawing
+   from the first screen, and no line. */
+.db-peek.pp-peek { display: none; }
+@media (max-width: 899.98px) {
+  .db-peek.pp-peek {
+    position: fixed; z-index: 29; left: 0; right: 0; bottom: calc(65px + var(--ans-room, 0px) + env(safe-area-inset-bottom));
+    display: flex; margin: 0; padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+    background: var(--nav-bg); box-shadow: 0 calc(-1 * var(--edge)) 0 0 var(--nav-line);
+    -webkit-backdrop-filter: saturate(1.4) blur(16px); backdrop-filter: saturate(1.4) blur(16px);
+    opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+  }
+  .db-peek.pp-peek.is-on { opacity: 1; visibility: visible; transition: opacity 0.2s ease; }
+  .db-peek.pp-peek:focus-visible { outline-offset: -3px; border-radius: 0; }
+  body:has(.pp-peek.is-on) { --pk-room: 44px; }
+  body:has(.pp-peek) .ans-bar { transition: box-shadow 0.2s ease; }
+  body:has(.pp-peek.is-on) .ans-bar { box-shadow: 0 calc(-1 * var(--edge)) 0 0 transparent; }
+  /* ...the scroller's, said in whole numbers: it cannot read the body's --ans-room (the bars' own rule, above). */
+  html:has(.pp-peek.is-on) { scroll-padding-bottom: calc(109px + env(safe-area-inset-bottom)); }
+  html:has(.ans-bar):has(.pp-peek.is-on) { scroll-padding-bottom: calc(169px + env(safe-area-inset-bottom)); }
+  /* ...and the Home Screen app's, whose page scrolls in a frame of its own (THE APP'S FRAME, above). */
+  html.is-app body:has(.pp-peek.is-on) { scroll-padding-bottom: calc(109px + env(safe-area-inset-bottom)); }
+  html.is-app body:has(.ans-bar):has(.pp-peek.is-on) { scroll-padding-bottom: calc(169px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .db-peek.pp-peek, .db-peek.pp-peek.is-on, body:has(.pp-peek) .ans-bar { transition: none; }
+}
 /* HER SAY, THE EYE ON HER OWN STRIP (the owner's "All yes to everything", Nov
    20, to the Her say mock's A): on her own post each draw-back's tile and
    its eye sit side by side in one cell, the Gallery tab's own eye (.gal-eye,
@@ -3312,6 +3354,16 @@ a.post-face { text-decoration: none; }
    beside the panel 76vh and 780px (above, where its width is said too: the
    248px rail and the scrollbar, the 388px panel, 24 either side). */
 .post-page { --art-w: 4; --art-h: 3; --page-art: calc(100vw - 32px); --page-tall: min(70vh, 640px); --cm-room: calc(100vw - 116px); }
+/* A TALL DRAWING STANDS WHOLE ABOVE THE FOOT, ON A PHONE (the owner's "All
+   yes", Dec 24; postfit.js). The page's own drawing reads the page's ceiling
+   here too, as it does on a desk (above): the player's own rule is the same
+   70vh and 640px, so until the page says less nothing changes. postfit.js
+   says less where the drawing would run under the answer bar, measured
+   before the page is first shown: the room there is. A drawn comment under
+   it rests no taller than the page's drawing, as before, by the same word. */
+@media (max-width: 899.98px) {
+  .post-page > .post-art .skribl-inline.is-shaped:not(.is-immersive) { width: min(100%, var(--page-tall) * var(--skribl-ar, 1.7778)); }
+}
 @media (min-width: 900px) {
   .post-page:not(:has(> :is(.post-art, .qt-card))) { --page-art: calc(min(100vw - 265px, 1100px) - 436px); }
   .post-page { --cm-room: 256px; }
@@ -4304,7 +4356,7 @@ button.fo-n {
    delete's says no eye (.is-plain). */
 .mu-toasts {
   position: fixed; z-index: 50; left: 0; right: 0;
-  bottom: calc(77px + var(--ans-room, 0px) + env(safe-area-inset-bottom, 0px) + var(--mu-lift, 0px));
+  bottom: calc(77px + var(--ans-room, 0px) + var(--pk-room, 0px) + env(safe-area-inset-bottom, 0px) + var(--mu-lift, 0px));
   display: flex; justify-content: center; pointer-events: none;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
 }

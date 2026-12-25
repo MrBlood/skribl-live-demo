@@ -1327,6 +1327,66 @@
   window.SocialPlayOwn = playOwn;
   if (!(/^#c-/.test(window.location.hash || '') && doc.querySelector('[data-comments]'))) playOwn();
 
+  /* ---- a post's own page: THE ANSWERS LINE ON THE FOOT (the owner's "All
+     yes", Dec 24, to "Your own post, after a friend draws back"; post.html
+     says why, social.css .pp-peek how it looks) -----------------------------
+     ONLY WHILE THE DRAW-BACKS ARE OUT OF SIGHT. The line is on (.is-on)
+     while the draw-backs' own label ("1 draw-back", with the row of them
+     under it) is still under where the line stands, and off the moment that
+     label would come up over it: the line steps away and the label and the
+     first of the row are there instead, so nothing is said twice. Scrolled
+     back up, it is there again; scrolled past them, down among the comments,
+     it stays away (they have been seen).
+     ASKED OF WHERE THE LABEL IS, EACH TIME THE PAGE MOVES, a frame at most
+     after it does. (First built on an IntersectionObserver, which says only
+     when a thing comes into the screen or leaves it: a page sent straight
+     from its top to its end, by the End key or a link to a comment, never
+     had the label on the screen, so nothing was said, and the line stood on
+     among the comments. Its own row found it before it shipped.) THE PAGE'S
+     OWN SCROLLER IS ASKED (social.js SocialScroll): in the Home Screen app
+     the page never scrolls, its frame does, and a listener on the window
+     hears nothing there.
+     A TAP GLIDES DOWN TO THEM: the draw-backs' own label 96px under the
+     screen's top, the page's own scroll (put there under Reduce Motion), and
+     a keyboard's place goes with it (the label takes the focus, unseen).
+     HER SAY CHANGES WHAT IT WOULD SAY: once an eye on this page has hidden a
+     draw-back or brought one back (eye.js, social:eye), the line's tiles
+     and names are no longer the page's, so it stays away until the page is
+     opened again. */
+  var peek = doc.querySelector('[data-pp-peek]');
+  var peekHead = peek ? (doc.querySelector('.db-strip .db-head') || doc.querySelector('.db-strip .db-row')) : null;
+  if (peek && peekHead) {
+    var peekStale = false, peekAsked = false, peekFoot = 0;
+    // What the line stands on: the bar, and the answer bar where the page has one.
+    ['.nav', '.ans-bar'].forEach(function (sel) {
+      var el = doc.querySelector(sel);
+      if (el && window.getComputedStyle(el).position === 'fixed') peekFoot += el.getBoundingClientRect().height;
+    });
+    var peekLook = function () {
+      peekAsked = false;
+      // Where the line's own top is: the screen's foot, less what it stands on and its own height.
+      var edge = window.innerHeight - peekFoot - Math.max(44, peek.offsetHeight);
+      var there = peekHead.getClientRects().length > 0 && peekHead.getBoundingClientRect().top >= edge;
+      peek.classList.toggle('is-on', !peekStale && there);
+    };
+    var peekAsk = function () { if (!peekAsked) { peekAsked = true; window.requestAnimationFrame(peekLook); } };
+    window.SocialScroll.on(peekAsk);
+    window.addEventListener('resize', peekAsk);
+    window.addEventListener('pageshow', peekAsk);
+    peekLook();
+    peek.addEventListener('click', function (e) {
+      var to = doc.getElementById('dbTitle') || peekHead;
+      if (!to) return;
+      e.preventDefault();
+      var y = to.getBoundingClientRect().top + window.SocialScroll.y() - 96;
+      var still = !!(reduced && reduced.matches);
+      window.SocialScroll.to(Math.max(0, y), still ? 'auto' : 'smooth');
+      if (!to.hasAttribute('tabindex')) to.setAttribute('tabindex', '-1');
+      try { to.focus({ preventScroll: true }); } catch (err2) { /* an old browser scrolls to it: the same place */ }
+    });
+    doc.addEventListener('social:eye', function () { peekStale = true; peek.classList.remove('is-on'); });
+  }
+
   /* ---- DRAW BACK, TWO HANDS: what you watch (the owner's "all yes", Nov
      25, to the Two Hands mock: "It changes only what you watch, never the
      drawing") ------------------------------------------------------------

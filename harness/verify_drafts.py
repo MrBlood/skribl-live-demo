@@ -1306,6 +1306,44 @@ with sync_playwright() as _p2:
           f"made {_made}, offered {bool(_offered)}, kept {len(_k)}, opened "
           + (f"{_same['pts']:,} points on {_same['pages']} pages, {_same['off']} off, groups {_same['groups']}" if _same else "nothing"))
     _ctx.close()
+
+    # FLIP, A WAITING FLIP WITH A PHOTO (Dec 25). Its copy holds no bytes: they are the store's one copy for every
+    # tab (flip:draft). Keep for later filed the copy as it was, a draft with no photo, and removed the waiting copy,
+    # the only thing that knew which photo it was. It stays waiting now, whole, as the Pad's does; Open it brings it
+    # back. (When each flip's bytes have a key of their own, this files them: FUTURE.md 6bi 5.)
+    _ctx = _b2.new_context()
+    _ctx.add_init_script(_NOTES)
+    def _flip_tab():
+        pg = _ctx.new_page(); pg.set_viewport_size({"width": 1100, "height": 860})
+        pg.goto(BASE + "/flip", wait_until="load")
+        pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.flip")
+        pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+        return pg
+    _fa = _flip_tab(); _fb = _flip_tab()
+    _ink(_fa, "#pad", -160)
+    _fa.set_input_files("#imageInput", {"name": "image.png", "mimeType": "image/png", "buffer": bytes(_fa.evaluate(MAKE_PNG_FILE))})
+    try:
+        _fa.wait_for_function("() => !!bgImage && _mediaSpillState === 'durable'", timeout=15000)   # its photo is in the store, and its copy says so
+    except Exception:  # noqa: BLE001 -- the row says what was there
+        pass
+    _made_f = _fa.evaluate("() => { const d = JSON.parse(localStorage.getItem('skribl_flip_autosave_v1') || '{}'); return { photo: !!bgImage, inStore: d.mediaInIdb === true, bytesInCopy: typeof d.bgImage === 'string' }; }")
+    _ink(_fb, "#pad", 40); _fb.wait_for_timeout(1800)        # B, one line: A's flip, with its photo, waits
+    _fa.close(); _fb.close()
+    _fc = _flip_tab(); _fc.wait_for_timeout(700)
+    _asked_f = _fc.evaluate(_BAR)
+    if _asked_f:
+        _fc.click(".othertab-later"); _fc.wait_for_timeout(1500)
+    _stays_f = {"asked": bool(_asked_f), "said": _fc.evaluate(_SAID), "still asked": bool(_fc.evaluate(_BAR)),
+                "waiting": len(_fc.evaluate(_WAIT, "skribl_flip_autosave_v1")),
+                "filed": [d.get("title") for d in (_fc.evaluate("() => window.SkriblSavedDrafts.list()") or [])
+                          if (d.get("title") or "").startswith("From another tab")]}
+    check("Flip: a waiting flip with a photo is not filed without it (its copy holds no bytes, and whose the store's one"
+          " copy is nothing says): Keep for later leaves it waiting, whole, Flip says so, and nothing is filed",
+          _made_f == {"photo": True, "inStore": True, "bytesInCopy": False} and _stays_f["asked"]
+          and "Couldn\u2019t keep it \u2014 it stays waiting" in _stays_f["said"] and _stays_f["still asked"]
+          and _stays_f["waiting"] == 1 and _stays_f["filed"] == [],
+          json.dumps({"made": _made_f, "then": _stays_f}))
+    _ctx.close()
     # THE DEVELOPER AUDIT OF DEC 24, its fourth and eighth: a question left standing, another tab drawing on meanwhile,
     # and "Open it" on the old question wrote the waiting drawing over the newest one, which was then in no tab, no
     # draft and no waiting copy. lib/othertab.js swap(). And its seventh, the Pad's: a photo alone is a drawing begun.

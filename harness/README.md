@@ -1890,6 +1890,16 @@ stays a sleep.
 - `verify_socialposts2.py` — its second half: the same file, run with
   `SOCIALPOSTS_HALF=2`, every section `FIRST_HALF` does not name. Section 8
   (no page, console or CSP errors) runs in both.
+- `verify_socialdrawback2.py` — Draw back's second file (Dec 24):
+  `verify_socialdrawback.py` run with `SOCIALDRAWBACK_HALF=2`, the sections
+  its `LATER` names. Today that is 27, a post's own page on a phone: a tall
+  drawing stands whole above the foot (`social/static/postfit.js`), and
+  where friends have drawn back Home's own line rests on the foot while the
+  draw-backs are out of sight (docs/SOCIAL-SITE.md section 159). Section 10
+  (no page errors) runs in both; `SOCIALDRAWBACK_PART=<n>` runs a section
+  from either file. The first file stood at 530 s of the 900 CI gives it,
+  and its budget's own note says its next section belongs in a suite of its
+  own.
 
 ### After v330 — Activity: notifications
 

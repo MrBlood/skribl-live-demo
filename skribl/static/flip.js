@@ -1455,7 +1455,7 @@ function applyPayload(d){
     (Array.isArray(f.strokes) ? f.strokes : []).forEach(st => {
       const pts = st.pts || [];
       pts.forEach((p, i) => flat.push({ x: p.x, y: p.y, color: st.color, size: st.size,
-        t: 0, erase: !!st.erase, start: i === 0 }));
+        t: 0, erase: !!st.erase, ...(i === 0 ? { start: true } : {}) }));
       if (pts.length) groups.push(pts.length);
     });
     return { strokes: flat, strokeGroups: groups, hold: frameHold(f) };
@@ -3081,7 +3081,7 @@ function endStroke(){
     if(pts.length > 1){
       const pcol = penColorFor(color), now = flipNow(tgt);
       for(let i=0;i<pts.length;i++) tgt.strokes.push({ x:pts[i].x, y:pts[i].y, color:pcol,
-        size:size, t:now + i, erase:false, start:i===0 });
+        size:size, t:now + i, erase:false, ...(i===0 ? { start:true } : {}) });
       curCount = pts.length;
     }
     _shapePrev=null; _shapeAnchor=null;
@@ -6707,7 +6707,7 @@ if(window.SkriblText){
     draw: (pts, from, to) => {
       for(let i=from;i<=to;i++){
         const p = pts[i];
-        _txPage.strokes.push({ x:p.x, y:p.y, color:p.color, size:p.size, t:_txT0 + p.t, erase:false, start:i===0 });
+        _txPage.strokes.push({ x:p.x, y:p.y, color:p.color, size:p.size, t:_txT0 + p.t, erase:false, ...(i===0 ? { start:true } : {}) });
         if(_txPage !== frame()) continue;
         if(i === 0) drawDot(ctx, p.x, p.y, p.color, p.size, false);
         else drawLine(ctx, pts[i-1].x, pts[i-1].y, p.x, p.y, p.color, p.size, false);
@@ -12352,7 +12352,7 @@ function doFill(p){
     const pts = SkriblFloodFill.points(run);
     for(let i = 0; i < pts.length; i++){
       f.strokes.push({ x: pts[i].x / DPR, y: pts[i].y / DPR, color: col, size: w,
-                       t: now + (t++), erase: false, start: i === 0 });
+                       t: now + (t++), erase: false, ...(i === 0 ? { start: true } : {}) });
     }
     f.strokeGroups.push(pts.length);
     groups++;
@@ -13761,7 +13761,7 @@ refreshPendingCards();
 
 // ANOTHER TAB'S DRAWING IS WAITING (lib/othertab.js, T1), offered as the
 // Pad's is. A Flip autosave is already a Flip draft, so "Keep for later"
-// files it as it is (a photo or track its tab spilled stays with that tab).
+// files it as it is; one with a photo or a song stays waiting (`later`, below).
 // "Open it" keeps the animation on screen in Drafts as Save draft would (D2),
 // and "Draft restored" is the offer's to say, once no question is showing.
 // A draft on its way from the Library (?draft=) says nothing of the autosave,
@@ -13775,6 +13775,17 @@ if(flipSlot) flipSlot.offer({
   fresh: () => window.SkriblOtherTab.wordsAway(),
   later: (text, at) => {
     let d; try{ d = unpackFrames(JSON.parse(text)); }catch(e){ console.error('[skribl] a waiting animation could not be read:', e); return false; }
+    /* ITS PHOTO AND ITS SONG, OR IT STAYS WAITING (Dec 25; the Pad's rule since
+       the developer audit's sixth, editor_draft.js). A waiting flip's copy
+       holds no bytes: they are in the store, under one key for every tab
+       (flip:draft, flip:music), and whose those are nothing says. Filed as it
+       was, the draft had no photo and no song, and the waiting copy, the only
+       thing that knew which they were, was then removed: gone. So one whose
+       copy says its bytes are in the store is not filed without them. It
+       stays waiting, whole, and Open it brings it back as a reload would.
+       (When each flip's bytes have a key of their own, as the Pad's have,
+       this files them too: FUTURE.md 6bi 5.) */
+    if(d.mediaInIdb){ chip('Couldn\u2019t keep it \u2014 it stays waiting'); return false; }
     return window.SkriblOtherTab.keepLater('flip', d, at, d.text, chip);
   }
 });

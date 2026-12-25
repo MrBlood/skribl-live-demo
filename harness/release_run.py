@@ -180,6 +180,7 @@ BATCHES = [
     ["verify_socialfirst.py"],             # measures — the steps' glide read on every frame, the drawings' turns, the hello and a face through the real Pad; its own server
     ["verify_socialpush.py"],              # measures — the card's glide read on every frame, the card and the switches read from the paint; its own server and a stand-in push service
     ["verify_socialdrawback.py"],          # measures — the faint original read off its own canvas's pixels; its own server
+    ["verify_socialdrawback2.py"],         # measures — the same file's section 27: a post's page on a phone, the drawing's fit and the line on the foot read from the paint, a glide and a fade; its own server
     ["verify_socialart.py"],               # measures — the gold pill and the art head read from the paint, the taps by elementFromPoint; its own server
     ["verify_editpost.py"],                # Edit post: saving, versions, the menu, Make and the editors' Save through the site; its own server and a store of its own
     ["verify_studio.py"],                  # measures — the easel's shape read before and after its player, the tiles and arrow by elementFromPoint; its own server

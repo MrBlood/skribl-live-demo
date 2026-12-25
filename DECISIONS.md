@@ -77392,6 +77392,731 @@ gives a page another room again, which nothing here measures.
 WAITING FOR THE OWNER: "Is C still yes, at this size?" (#1532, with its long run and its breaks in its own
 description). Everything else on the evening handoff's list as it was.
 
+## After v331 -- One shape or one word left a long drawing unpacked: a point is written with a start only where there is one (the developer audit's fourteenth, its other half; Dec 25, about 1:00 to 2:40 AM)
+
+THE AUDIT'S FOURTEENTH, the half #1525 left open: "one point marked 'not a start' outright makes a long drawing
+unpackable (lib/pointpack.js), its working copy sixteen times the size, which is how the storage came to refuse
+it". A bug fix: merged on green.
+
+WHAT IT WAS. Past 20,000 points a drawing's own copy is kept packed, four characters a point. The packed form
+keeps EXACTLY what the rule for writing a point writes (lib/pointwrite.js), and the rule wrote a start that was
+false as it stood, which the packed form has no way to say. So one such point and the whole drawing stayed plain,
+about sixty-four characters a point, in a storage of five million shared by both editors.
+
+AND WHERE SUCH A POINT COMES FROM, which the audit did not say and the list had as "a file from elsewhere": FROM
+EVERY SHAPE, EVERY STAMP, EVERY FILL AND EVERY LINE OF WORDS TEXT WRITES, on the Pad and in Flip. Eight places
+wrote every point but the first as `start: i === 0` (editor_shapes.js, editor_text.js, lib/stamps.js, four in
+flip.js: its shapes, its fill, its Text and an old drawing's migration; and the letter sheet's eraser,
+editor_letters.js). So a long drawing with one square, one star or one word in it could not be packed. Found by
+looking for the writers before believing the list.
+
+THE MEND:
+- THE RULE (lib/pointwrite.js): a start that is false is left out, as a false erase has been since v322. Every
+  reader tests it for truth, in the scripts (`p.start ||`, `!p.start`) and on the server (`p.get("start")`).
+- THE PACKER (lib/pointpack.js): a point marked so packs as one that says nothing, and comes back saying nothing:
+  what the rule writes. So a drawing made before this, and a file from elsewhere, pack too. A start that is true
+  and not on a line's first point is still refused: that is a drawing the form cannot describe.
+- THE WRITERS write a start where there is one and nothing else, all eight.
+
+FLIP: the same rule and packer (one module each), and its own four writers mended with the Pad's.
+
+CHECKS (verify_sharedrules, which holds the rule on both surfaces; verify_text):
+- a false start is left out by the rule, a true one kept; 300 random drawings, a sixth of their points marked
+  false, pack and come back exactly as the rule writes them; one marked so packs and comes back saying nothing;
+- THE AUDIT'S OWN: a Pad drawing of 25,000 points, 24,500 of them marked "not a start", is kept packed, under
+  eight characters a point, and read back with every point and each of its 500 lines' starts;
+- NO SCRIPT WRITES A START AS FALSE (the literal, in every script), and no reader tells false from absent;
+- words written by Text, Pad and Flip: no point of them is marked.
+SHOWN RED: thirteen breaks and two controls, each on a copy of the code with a server of its own, every one red by
+a row's name, the controls 110/110 and 6/6: the rule writes a false start 107/110; the packer refuses one 106/110
+(the audit's own row among its four); the packer takes a start mid-line 109/110; each of the eight writers put
+back as it was, one at a time, 109/110 (seven of them; the Pad's Text and Flip's also 5/6 in verify_text); a
+reader that tells false from absent 109/110.
+
+RUN: verify_sharedrules 110/110 and verify_text's sixth 6/6 at first run. Then the suites around shapes, stamps,
+fill, Text, letters, long drawings and the files the player weighs, three at a time: 28 of 29 green in 19.4
+minutes, and verify_stamps not run at all: it stopped at its own row, which asked that a stamp's second point be
+marked `start` false, the very thing mended (and a second row asked for the seven fields on every point). Both
+rows ask the rule now, and are red with the stamp's writer put back (74/76, the control 76/76). A second batch of
+fifteen around how lines are made and moved, verify_stamps with them: all green in 5.5 minutes. In all 43 suites,
+7,367 rows: verify_sharedrules 110/110, verify_text 247/247, verify_stamps 76/76, verify_letters 97/97,
+verify_letterpages 7/7, verify_letterrace 3/3, verify_fill 28/28, verify_emptytake 12/12, verify_padedges 41/41,
+verify_tools 166/166, verify_drafts 108/108, verify_flipdraft 28/28, verify_flipedges 30/30, verify_penpaper
+37/37, verify_watercolor 45/45, verify_tray 153/153, verify_undofast 98/98, verify_parity 436/436, verify_words
+34/34, verify_motion 22/22, verify_onepill 3265/3265, verify_composer 62/62, verify_seam 628/628, verify_jsstrip
+41/41, verify_player_isolation 85/85, verify_inline 235/235, verify_lib 8/8, verify_docs 170/170,
+verify_socialletters 59/59, verify_tween 161/161, verify_inbetween 67/67, verify_move 82/82, verify_recolor
+118/118, verify_recolorplay 23/23, verify_beading 37/37, verify_strokegroups 24/24, verify_liquify 32/32,
+verify_select 58/58, verify_smudgeblur 95/95, verify_flipmotion 27/27, verify_pages 103/103, verify_helpclaims
+47/47, verify_a11ypages 162/162. The merge gate's own list 25/25.
+- NOT RUN: the full battery, which main runs after the merge.
+
+NOT TESTED HERE: an iPhone.
+
+LEARNED:
+- "A FILE FROM ELSEWHERE" WAS OUR OWN SHAPE TOOL. The list had the cause as something rare; one search for who
+  writes the thing found eight writers. Before a cause is written down as somebody else's, the tree is asked.
+- A COMMENT THAT QUOTES THE LITERAL A CHECK LOOKS FOR TRIPS THE CHECK (the rule's own header said it, and the new
+  row went red on the comment). The agreements already say it; the row found it in a minute.
+- A ROW CAN HOLD THE BUG IN PLACE. verify_stamps asked for a start written out as false on a stamp's later points,
+  and for seven fields on every point: green for a year, and what it held was the cause. A row that pins a shape
+  of data says why that shape, or it is pinning an accident.
+
+## After v331 -- Flip: a waiting flip with a photo stays waiting, as the Pad's does (a way to lose a photo, found reading Flip's own code; Dec 25, about 12:40 to 3:00 AM)
+
+FOUND reading flip.js for the developer audit's fifth (two tabs, one photo: the Pad's mend is its own entry). Not
+in the audit, not in the record. A bug fix: merged on green.
+
+WHAT IT WAS. Two tabs of Flip, and one has a flip with a photo or a song. That flip ends up waiting (the other
+tab drew last), and the next visit asks about it. "KEEP FOR LATER" FILED IT IN DRAFTS WITHOUT ITS PHOTO AND ITS
+SONG, and then removed the waiting copy, the only thing that knew which photo it was. flip.js said so itself: "a
+photo or track its tab spilled stays with that tab". It did not stay anywhere: the draft had none, and the bytes
+in the store are whichever tab saved last.
+- WHY: a waiting flip's copy holds no bytes (`mediaInIdb`). They are in the store under one key for every tab
+  (`flip:draft`, `flip:music`), and whose those are nothing says.
+- THE PAD HAD THE SAME, mended on Dec 24 (#1526, the audit's sixth): a waiting drawing that names a photo is not
+  filed without it. Flip's own Keep for later was not asked the same question then.
+
+THE MEND: Flip does what the Pad does. A waiting flip whose copy says its bytes are in the store is NOT FILED
+WITHOUT THEM. It stays waiting, whole; Flip says so in the Pad's words ("Couldn't keep it — it stays waiting");
+and Open it brings it back as a reload would. A flip with no photo and no song is filed as before.
+- WHEN EACH FLIP'S BYTES HAVE A KEY OF THEIR OWN, as the Pad's have with the fifth, Keep for later can file them
+  too: Flip's own piece of that mend, next (FUTURE.md 6bi 5, which has what it takes).
+
+THE PAD: not touched.
+
+CHECK: verify_drafts, TWO TABS: a flip with a photo in one tab (its photo in the store, its copy saying so and
+holding no bytes), a line in the other, both closed; the next visit is asked, Keep for later is pressed: "Couldn't
+keep it — it stays waiting", the question still standing, the waiting copy still there, nothing filed.
+SHOWN RED: two breaks and a control, each on a copy of the code with a server of its own, the suite whole: filed
+without its photo, as it was, 108/109; it stays and Flip says nothing 108/109; the control 109/109. Each red by
+the row's own name.
+
+RUN: verify_drafts 109/109 (3.9 minutes), three times over in the round above; the merge gate's own list 25/25.
+- WITH MAIN IN (#1535 merged at 5:05 AM, and it touches flip.js too: four of the eight writers): verify_drafts
+  109/109, verify_flipdraft 28/28, verify_flipedges 30/30, verify_sharedrules 110/110, verify_text 247/247,
+  verify_stamps 76/76, six of six in 6.0 minutes; the gate's list 25/25 again.
+- NOT RUN: anything else. One branch of one button in flip.js; the Pad's own Keep for later is another function.
+  Main runs the full battery after the merge.
+
+NOT TESTED HERE: an iPhone.
+
+LEARNED:
+- A MEND TO ONE EDITOR'S WAY OF LOSING A THING IS LOOKED FOR IN THE OTHER'S, AT THE SAME DOOR. The Pad's Keep for
+  later was mended; Flip's, the same button, filed a flip without its photo, and its own comment said so.
+
+## After v331 -- Your own post says a friend drew back: a tall drawing whole above the foot, Home's line under it; and a page of pictures that was not the phone's (Dec 24, the yes at about 8:50 PM; built to about 10:20 PM; the owner's yes to the true pictures, Dec 25 at about 5:05 AM)
+
+THE PAGE, the fourth of "Three small looks" ("Your own post: I mock my two ideas, unless you tell me yours"), owed
+since the morning and the next session's first job: "Blooby: your own post, after a friend draws back". The scene
+is the three days' brief's last: Nell posts a hill, Juno draws back a moon, and Nell opens her own post. Today
+beside three ways (A, Home's line over the foot of the drawing; B, the friend's tile pinned on its corner; C, the
+whole drawing with Home's line under it), light and dark, one answer and three, a small phone, a desk, measured,
+and at its foot "If it is all yes", five lines. THE OWNER, about 8:50 PM: "All yes".
+
+THE FIVE, in the page's words:
+1. "C: a tall drawing fits above the answer bar, and Home's line rests under it when friends have drawn back."
+2. "A tall drawing nobody has answered stands whole too."
+3. "The line is there only while the draw-backs are out of sight, and fades as they come into view. A tap glides
+   down to them."
+4. "Everybody who looks sees it."
+5. "A computer stays as it is."
+
+WHAT NOV 29 DECIDED, AND WHAT STAYS OF IT. Home's answers line was left off a post's own page on purpose ("its
+strip says it"). That holds wherever the strip is in sight: a desk, a wide drawing. On a phone under a tall
+drawing the strip is a screen down. So the line is here ONLY WHILE THE STRIP IS NOT, and nothing is said twice.
+
+BUILT (docs/SOCIAL-SITE.md section 159 has it whole):
+- THE DRAWING TAKES THE ROOM THERE IS (social/static/postfit.js, new; post.html and comment.html load it). From
+  where it stands to 8px over what stands on the screen's foot (the bar, the answer bar, the line), said as the
+  page's own ceiling for a drawing (`--page-tall`, on the page), which the page's drawing now reads on a phone as
+  a desk's does. MEASURED, since where it stands depends on words that wrap. BEFORE THE PAGE IS FIRST SHOWN: its
+  tag says `blocking="render"` (looked up before it was leaned on: Chromium from 105, Safari from 18.2, not
+  Firefox; elsewhere it is a deferred script like the rest). AGAIN WHEN THE SCREEN'S WIDTH CHANGES, never for its
+  height alone (a phone's own bars and its keyboard).
+- THE LINE IS HOME'S OWN (_post.html `answers_line(c, foot=true)`; social.css `.pp-peek`): the same tiles, words
+  and label, fixed on the answer bar (on the bar where a page has none), on the bars' own glass, edge to edge,
+  44px. While it shows the answer bar's hairline steps back: one foot, one edge. No shadow. The toast and what a
+  keyboard reaches keep clear of it, as of the bars.
+- ONLY WHILE THE DRAW-BACKS ARE OUT OF SIGHT (posts.js): on while their own label is under where the line stands,
+  off as it would come up over it, away for good scrolled past them, and away once an eye on the page has changed
+  what it would say (Her say), until the page is opened again. A fade of 0.2s; none under Reduce Motion.
+- A TAP GLIDES DOWN TO THEM, their label 96px under the top, and the label takes a keyboard's place.
+- A DESK IS AS IT WAS: the line is not laid out there.
+
+THE PAGE WAS NOT THE PHONE'S. Its pictures were Chromium at 402 by 874, a touch phone the owner's size: no status
+bar, no home bar, and not the Home Screen app, whose page scrolls in a frame. The owner's phone gives the app's
+page 402 by 812 (their own report of Nov 22, "Screen 402x812"), and the bar keeps the home bar's 34px. Found the
+same night, checking the build in the app's frame:
+
+    a drawing made on a phone      the page said             on the owner's phone
+    today                          344 by 612, 23px under    320 by 568, 75px under the answer bar,
+                                   the bar                   Watch again wholly under it
+    C, a friend has drawn back     302 by 537, 12% smaller   248 by 441, 22% smaller
+    C, nobody has answered         327 by 581, 5% smaller    273 by 485, 15% smaller
+
+A yes given on sizes that were not true is not a yes to the true ones. So: the pictures taken again as the phone
+lays them out (the app's frame, the screen less its status bar, the home bar's inset by Chromium's own emulation;
+today beside built, one answer, three and none, longer words, and A for fairness, which there would put 119px of
+the drawing, a fifth, under the line and the bar); the page corrected at the same address, the mistake said first;
+the owner told plainly and asked again ("Is C still yes, at this size?"); and THE PULL REQUEST UP AND NOT MERGED
+(#1532), waiting for that word.
+
+THE WORD CAME ON DEC 25, AT ABOUT 5:05 AM. Asked once more at 2:53 AM, under the link to the corrected page, in
+plain words and with one other question beside it (a helper to read the two-tabs fix cold, #1534): "is C still yes
+at its true size, 248 by 441 on your phone? ... My pick is still yes", and "If it's all yes: C merges, and one
+helper reads the two-tabs fix before it merges." THE OWNER: "All yes". So it merges, with main taken in first
+(#1535 had merged at 5:05 AM, and #1536 at 5:48).
+
+FOUND BUILDING IT, each by a row or by reading the app's own code:
+- WHERE THE LINE STEPS AWAY. First it stayed until a draw-back's tile showed; with 40px of tiles in sight it was
+  still there. It steps away where the draw-backs' own LABEL would come up over it: the label and the line are
+  never both read.
+- A JUMP TO THE PAGE'S END LEFT IT ON. An IntersectionObserver says nothing when a thing goes from under the
+  screen to over it in one step; down among the comments the line was still up. Where the label is, is asked each
+  time the page moves, once a frame.
+- IN THE HOME SCREEN APP THE PAGE SCROLLS IN A FRAME (`html.is-app body`), never the window: a listener on the
+  window hears nothing there, and `window.scrollTo` moves nothing. Everything here asks the page's own scroller
+  (`SocialScroll`), the fit too; rows open the page as the app does.
+- A CAPTION ONE LINE LONGER MADE THE DRAWING BIGGER. As first built, a drawing that would give up more than three
+  tenths was left as it was. On the owner's phone that began at three lines of words, an everyday caption: 232
+  wide under two lines, 320 and cut under three. Now it gives up no more than three tenths and STANDS THERE
+  (224 by 398), its foot under the line by what is left (5px at three lines, 33 at four), so its size goes one
+  way as the words grow. A screen wider than it is tall is left as it was: a phone is turned to see a drawing
+  bigger.
+
+CHECKS: verify_socialdrawback.py's section 27, twenty-four rows, RUN AS A FILE OF ITS OWN (verify_socialdrawback2.py,
+the app suite's pattern: the first half keeps its fifteen minutes; shard.py, release_run.py and harness/README.md
+name it). Section 18's row now counts Home's line off the page and leaves the foot's to 27. And main's
+iPhone-engine walk (harness/webkit_smoke.py) reads the line and the fit on the story's own post: WebKit's first
+sight of it is after the merge.
+
+SHOWN RED: forty breaks and a control, each on a copy of the code as pushed (298af48) with a server of its own: EVERY
+BREAK RED, THE CONTROL 24/24. (Two earlier rounds, of thirty-three and of eighteen, found two breaks that stayed
+green or stopped the section: the row for Her say, moved to a drawing with three answers; and reads that threw
+where there was no line, made to say so.)
+- The fit: no fit 15/24; ignores the line 17/24; no clearance 16/24; no floor 23/24; left as it was beyond three
+  tenths (the first build's rule) 23/24; smaller than seven tenths 23/24; on its side too 23/24; fitted for the
+  screen's height 23/24; never fitted again 22/24; not before the first paint 23/24; the phone's rule gone from
+  the stylesheet 15/24; reads the window's scroll 23/24.
+- The line: always on 16/24; never on 11/24; on again past them 22/24; watches the tiles, not the label 23/24;
+  steps away early 23/24; asked once 18/24; listens to the window 23/24; her say ignored 23/24; only the artist
+  sees it 2/11 (the section stops at its eleventh row, nine red by name); leads to the page of all 23/24; laid out
+  on a desk 23/24.
+- The tap: jumps 22/24; to the page's top 21/24; the focus left behind 21/24; glides under Reduce Motion 23/24;
+  scrolls the window 23/24; reads the window 23/24.
+- The foot, as painted: the toast under it 23/24; the bar keeps its own edge 23/24; a keyboard's reach under it
+  23/24, and in the app 23/24; goes at once 23/24; comes at once 23/24; fades under Reduce Motion 23/24; a soft
+  shadow 23/24; grey words 23/24; not edge to edge 23/24; stands on the bar alone 15/24.
+
+RUN: the merge gate's own list 25/25, before the push. Then EVERY SITE SUITE, EVERY SUITE THAT READS THE SITE'S
+STYLESHEET OR OPENS A POST'S PAGE, and the iPhone-engine walk on Chromium, as a change to social.css asks: 50
+suites, three at a time, in a clean copy of 298af48, the box given to it: 62.2 minutes, EVERY ONE GREEN, 5,122
+rows, none run twice. Among them verify_socialdrawback 247/247 (9.3 of its 15 minutes) and verify_socialdrawback2
+26/26 (section 27's 24 and the half's own two); verify_social 74/74, verify_socialapp 137/137,
+verify_socialapp2 31/31, verify_socialposts 86/86, verify_socialposts2 153/153, verify_socialcomments 208/208
+(10.9 of its 15 minutes), verify_socialprofile 118/118, verify_socialfollow 89/89, verify_contrast 368/368 and
+verify_contrastdark 368/368, verify_seam 628/628, verify_inline 235/235, verify_text 245/245, verify_composer
+62/62, verify_studio 120/120, verify_keepdrawing 41/41, verify_editpost 45/45, verify_icons 89/89,
+verify_surfaces 16/16, verify_docs 170/170, and the walk 35/35 with its new row. On GitHub the pull request's own
+check (boot and the source suites) is green.
+- WITH MAIN IN (#1535, Dec 25; the drawing engine's, nothing of the site's): on a clean copy of the joined branch,
+  verify_socialdrawback 247/247, verify_socialdrawback2 26/26, verify_socialposts 86/86, verify_socialposts2
+  153/153, four of four in 10.4 minutes; the gate's list 25/25.
+- NOT RUN: the full battery, which main runs after the merge; and WebKit itself, whose first run of the walk's new
+  row is main's.
+
+NOT TESTED HERE: an iPhone. The app's frame is Chromium's emulation of it. In Safari rather than the app, Safari's
+own bars take more room, and the drawing will be smaller again: not measured. docs/DEVICE-CHECKLIST.md, "Your own
+post, after a friend draws back", is the owner's list, and its last line asks whether the drawing is too small.
+
+LEARNED:
+- A PHONE IN A MOCK IS THE OWNER'S PHONE AS THE APP FRAMES IT. A touch phone 402 by 874 is the glass, not the
+  page: the app's page is 402 by 812, its bar 34px taller for the home bar, and it scrolls in a frame. A mock of
+  a screen with anything on its foot is taken in that frame (harness/tools/ownphone.py), and says so.
+  WORKING-AGREEMENTS has the rule.
+- THE BUILD IS LOOKED AT IN THAT FRAME BEFORE THE YES IS READ BACK. The first true look came an hour after "I'm
+  building this first"; it was the look that found the page's mistake, the frame's scroller and the caption's
+  jump.
+- A YES ON NUMBERS THAT WERE WRONG IS ASKED AGAIN, with the mistake said first and the work not merged.
+- A RULE WITH A CLIFF IN IT IS LOOKED AT ON BOTH SIDES OF THE CLIFF. "Left as it was beyond three tenths" read as
+  kind and drew as a jump.
+
+## After v331 -- Handoff, Dec 25 morning: three mends and the owner's C merged and live; the two-tabs fix read cold and NOT merged, its faults whole here; a new session opened at the owner's asking
+
+A SESSION OF ABOUT ELEVEN HOURS (Dec 24, 7:55 PM, to Dec 25, about 7 AM), opened by the session before it with
+docs/NEXT-SESSION.md's message and run at max effort. The owner was there at about 8:50 PM and again from about
+5:00 AM. It ends at the owner's asking, and opens the next one the same way. "Handoff, Dec 24 evening" stands for
+everything this entry does not repeat.
+
+THE OWNER'S WORDS, whole, in order:
+- Dec 24, about 8:50 PM, to the page "Your own post, after a friend draws back" (its C, and four lines with it):
+  "All yes".
+- Dec 25, about 5:03 AM: the app had shown the owner the merge of #1535, which its own permission check had held
+  back twice in the night (below), and the owner allowed it. The app's words for that: "Permission granted for this
+  exact command only, as one whole string ... This covers one run."
+- about 5:05 AM, to the two questions asked at 2:53 AM in plain words ("is C still yes at its true size, 248 by 441
+  on your phone?"; of the two-tabs fix's cold read, "shall I use one for that read?"; and under them "If it's all
+  yes: C merges, and one helper reads the two-tabs fix before it merges"): "All yes".
+- about 5:08 AM: "Why did it stop?  Keep going". (An interrupt from the app had paused the turn. Nothing was lost;
+  what ran behind it kept running.)
+- about 5:44 AM: "What's next". (Answered whole, as the last thing said: the order under THE NEXT SESSION'S FIRST
+  JOBS.)
+- about 6:00 AM: "When it's convenient start a new session. Tidy up and build a comprehensive handoff, let me know
+  when new session started".
+- about 6:11 AM: "What will the next session be?" (Answered: its name, and its work in the order under THE NEXT
+  SESSION'S FIRST JOBS, the two-tabs fix before speed "because it's half done and it's about people not losing a
+  photo", and the question put plainly: keep this order, or speed first?)
+- about 6:13 AM: "Good order!" So the order stands as it is written below, the owner's.
+
+MERGED, in Mountain Time, each with an entry of its own above:
+- #1533, Dec 24 at 11:53 PM (0ebb1c5): THE OWNER'S PHONE AS THE APP FRAMES A PAGE, a tool
+  (harness/tools/ownphone.py; the tour's `app` size) and a rule (WORKING-AGREEMENTS, "AND THE OWNER'S PHONE IN A
+  MOCK IS THE PAGE THE APP IS GIVEN, NOT THE GLASS"), after the session's own page of pictures had said "12%
+  smaller" where the phone says 22%.
+- #1535, Dec 25 at 5:05 AM (d77c664): ONE SHAPE OR ONE WORD LEFT A LONG DRAWING UNPACKED, the developer audit's
+  fourteenth, its other half. Every shape, stamp, fill and line of Text's words marked its points in a way the
+  packed form could not say.
+- #1536, at 5:48 AM (775ca59): FLIP'S KEEP FOR LATER. A waiting flip with a photo was filed without it, and the
+  waiting copy removed; it stays waiting now, as the Pad's does.
+- #1532, at 5:55 AM (8243138): YOUR OWN POST SAYS A FRIEND DREW BACK, the owner's C, on the owner's second yes.
+  LIVE AT 5:55: blooby.app's postfit.js, posts.js and social.css, read from outside a minute after the merge, each
+  the same as main's; a stranger still gets "Coming soon." (The drawing engine's own files were not read from
+  outside: /static/flip.js answers 404 there, so their address is another, not looked for.)
+
+MAIN, every job read unless it says not:
+- after #1533 (51742963887): thirty of thirty green, read at 12:32 AM.
+- after #1535 (51782208736): thirty of thirty green (sixteen on sqlite, ten on postgresql, the MP4, Firefox, the
+  iPhone's engine, and the watch that opens an issue on a red; a pull request's own smoke is the thirty-first,
+  skipped on main), read at 5:47 AM.
+- after #1536 (775ca59): thirty of thirty green, read at 6:25 AM.
+- after #1532 (8243138), WHICH IS THE FIRST RUN OF THE WALK'S NEW ROW ON THE IPHONE'S ENGINE: RUNNING when this was
+  written (51788240330; it began at 6:25 AM as #1536's ended, main's runs going one after another): NOT READ. The
+  next session's first job, with the one after it.
+- after this handoff's own merge: NOT READ. The next session's first job.
+
+OPEN:
+- #1534, THE TWO-TABS FIX (the audit's fifth, for the Pad; cal/two-tabs-one-photo): NOT TO MERGE. Read cold, and
+  faults found at its edges: the next section, whole. It is a DRAFT on GitHub now, so that nothing merges it by
+  mistake; the first section of its description and its own entry on the branch (at ebfa116) say why.
+- this handoff's own pull request (#1537).
+
+HOW THE NIGHT'S TWO MERGES WERE HELD BACK, so that it is not a puzzle again. At about 2:45 AM and again at 2:53 the
+Claude app's own permission check refused Cal's merge of #1535 (the same call had merged #1533 three hours before,
+and merged #1536 and #1532 three hours after). It was not tried another way. The turn was ended on the refused
+call, which is how the app comes to show it to the owner; the owner allowed it at 5:03 AM. So #1535 and #1536, bug
+fixes that were green at 2:46 AM, went in at 5:05 and 5:48.
+
+THE TWO-TABS FIX, READ COLD (Dec 25, 5:07 to 5:40 AM; one helper, on the owner's yes of 5:05).
+The reader was given the tree with the change in it, the change as a diff against the version before (four files:
+skribl/static/editor_draft.js, skribl/static/lib/othertab.js, skribl/static/editor_photo.js,
+skribl/static/editor_music.js), and what the change is for as six promises to the person drawing; it was told to
+read no record, no test and no pull request, and to run nothing (the box was running suites). How it was briefed is
+under LEARNED. It read for thirty-three minutes.
+WHAT FOLLOWS IS THE READER'S REPORT, in its own order and its own words shortened only where they repeat. Its line
+numbers are the branch's at 28cc091. EACH IS READ, NOT FOUND: Cal has since read the same lines of the change and
+agrees with 1, 2, 3, 5, 6 and 7 as written (of 4, only the pick's own listener and padPickRefused: the second
+listener, at 1879 to 1900, was not read). NONE HAS BEEN MADE TO HAPPEN BY A ROW YET.
+Names: the slot is localStorage `skribl_autosave_v1`; its owner `skribl_autosave_v1:owner`; a waiting copy
+`skribl_autosave_v1:waiting:<writer>`; the store is IndexedDB `skribl-drafts`, `media`. The reader found no fault
+in the everyday one-tab path.
+
+1. AN OLD-SCRIPT TAB'S PHOTO, SONG AND PAPER ARE DELETED UNDER IT ONCE A NEW-SCRIPT TAB HAS OPENED ITS DRAWING.
+   What a person loses: the drawing they go on with in a tab opened before the update comes back later with "Media
+   missing", and with no wrapping paper or tune. Certain from reading; to make it happen needs the old scripts in
+   one tab.
+   - Steps (a paper, of any age, the old tab awake). (1) Tab O, the scripts of 0ebb1c5: draw a line, wrap in a New
+     paper (or add a tune), wait for Saved. The slot has `wrap:{paper:{...,left:"n:m"}}` and no `id`, owner O; the
+     store has `pad:wrap = {json}`, which has no `savedAt`. Leave O open. (2) Tab N, the new scripts: open the Pad.
+     N restores O's copy, adopts it, and at 200 ms writes the slot over O's text (owner N; nothing is moved aside).
+     bringWrapBack reads `pad:wrap`, merges, and writes `pad:wrap:<own>`. (3) N's first save after that lands (the
+     200 ms write, a line drawn, or the leaving flush) puts `wrap.id` in the slot. No stored copy now names a paper
+     without an id. (4) The next sweep with `old` (N's own at 5 s if step 3 came first; otherwise reload N or open
+     a third tab): O answers the roll call, `pad:wrap` is read, it has no `savedAt`, it is deleted. (5) In O draw a
+     line. O's old code moves N's text to `...:waiting:<N>` and writes its own, naming the paper with no id. It
+     does not write `pad:wrap` again (it writes only when the paper changes). (6) Close both, open the Pad. The
+     newest drawing, O's: bringWrapBack asks `pad:wrap`, nothing is there, no paper or tune. The older waiting copy
+     still has them.
+   - A photo and a song: the same steps; `pad:photo` and `pad:music` go at step 4 when their `savedAt` is over a
+     day old (a photo attached the day before yesterday), or at any age when O does not answer (asleep, frozen,
+     busy). At step 6: "Media missing — tap to re-add".
+   - A simpler one: O posted (the old clearAutosave removes the slot and keeps the photo on the page, to be named
+     by the next drawing). Any new tab's first sweep then finds no copy naming it and deletes it by the same rule.
+   - Where: lib/othertab.js 415 to 423, the old keys' rule (`if (mine) return null; if (alone) return del(k);` and
+     then `(!rec || !rec.savedAt || Date.now() - rec.savedAt > DAY) ? del(k) : null`); editor_draft.js 154 to 159
+     (`_legacyTexts`), 1560 (`padSlot.adopt()`), 1570, 1578 (`sweepSoon(true)`); lib/othertab.js 190 to 200 (a
+     write over an adopted copy moves nothing aside).
+   - Why: "still somebody's" is judged only from stored copies. A new tab that adopts the old tab's copy replaces
+     it, so no copy names the old key, while the old page still holds the file and will name it at its next save.
+     The old code never asks whether its bytes are still there. The comment at lib/othertab.js 410 to 414 covers
+     only "between writing them and naming them".
+
+2. A WRAPPING PAPER OR GIFT TUNE IS LOST WHEN THE WRITE AFTER A SMALL WRAP CHANGE DOES NOT LAND, and the version
+   before kept it. What a person loses: the paper they drew or the tune they chose, silently; the pill said
+   "Saved". Certain from reading; not checked: whether a store write begun in `pagehide` commits in each browser.
+   - Steps (one tab). (1) Draw, wrap in a New paper (or add a tune), wait for Saved: the slot has `wrap.id = W1`,
+     the store `pad:wrap:W1`. (2) Make the next store write fail: have `SkriblDraftStore.put` reject for keys
+     starting `pad:wrap:` (what a full disk or a store that does not answer gives), or let the page go before it
+     lands. (3) Move See-through (or Fade, or how it comes off). After 1.2 s the save runs: the slot has `wrap.id =
+     W2`; there is no `pad:wrap:W2`; `pad:wrap:W1` is still there. Only the console says anything. (4) Reload.
+     bringWrapBack asks `pad:wrap:W2`: nothing, no merge, no paper, no tune. Five seconds later the sweep (alone)
+     deletes `pad:wrap:W1`.
+   - The version before, the same steps: `pad:wrap` still holds step 1's paper and the reload lays it back, because
+     `merge` compares only the byte lengths in `left` (lib/wrappaper.js 538 to 539).
+   - Three more ways into the same hole. The save that renames the paper can be the page's own leaving flush
+     (`pagehide`, flushPadDraft, writeAutosave, storeWrapBytes), and that write may die with the page. "Open it"
+     when Drafts cannot take the drawing: `current()` runs serializeAutosave, which can mint a wrap id for an
+     unsaved wrap change, and nothing ever writes its bytes (writeAutosave returns at `frozen`). And clearAutosave,
+     after a post, sets `_wrapText = null; _wrapId = null` (line 1001) even while the paper is still owed, its
+     bytes never read into this page (the boot's read failed): the id is then unnamed and swept, where before
+     `pad:wrap` survived for the next reload.
+   - Where: editor_draft.js 303 to 309 (wrapIdNow: `if (text !== _wrapText) { _wrapText = text; _wrapId = (text &&
+     padBytes) ? padBytes.mint() : null; }`), 315 to 329 (storeWrapBytes, which puts after the copy is already
+     written, and whose catch only sets `_wrapStored = undefined`), 336 to 349, 1001.
+   - Why: every change of the wrap's text is a new key, and the copy names that key before anything is under it.
+     The bytes of the copy before are unnamed from that moment.
+
+3. "WHAT IS LET GO STAYS A DAY" IS A DAY FROM WHEN THE FILE WAS ATTACHED, so an older file goes at once under an
+   awake second tab. What a person loses: tab A still shows the photo; its bytes are gone; if A saves and closes
+   before its own check runs, the drawing comes back with "Media missing". Certain from reading for the deletion;
+   the loss after it needs step 6's timing.
+   - Steps (two new-script tabs). (1) Plant a slot text with `photoMeta:{name:'a.png', id:X}`, where X is
+     `(Date.now() - 25*3600*1000).toString(36) + '.aaaaaaaa'`, and in the store `pad:photo:X = {blob, name:'a.png',
+     type, savedAt}`. (2) Open tab A (it restores, adopts, writes at 200 ms: owner A). Draw a line in A and wait
+     for Saved (this stamps `_bytesAskedAt`). (3) Open tab B (it restores A's copy, adopts, writes: owner B; A's
+     text is replaced, nothing waits). Wait 6 s. (4) In B remove the photo (the bin, twice). B's flush writes the
+     slot without `photoMeta`. No copy names X. (5) About 5.3 s later, B's sweep: A answers (not alone), B did not
+     mint X, `age(X) > DAY`, so `pad:photo:X` is deleted. A still shows the photo. This alone breaks "bytes that
+     any drawing still names in any tab are never removed". (6) In A draw a line within 30 s of step 2's save. A's
+     save names X; bytesStillThere returns at its 30 s gate. Reload A: "Media missing — tap to re-add".
+   - With an id under a day old, step 5 keeps X. The same happens with New in B, or when A has posted and keeps the
+     photo on its page: after clearAutosave it is held in memory only.
+   - Where: lib/othertab.js 379 to 382 (`age`: the id's own stamp) and 407 (`if (alone || minted[id] === false ||
+     age(id) > DAY) gone.push(k);`).
+   - Why: the id's stamp is when it was minted; nothing records when it was let go. The header (lib/othertab.js 92
+     to 94) says "With another tab open, what is let go stays a day".
+
+4. A REFUSED PICK DOES CHANGE SOMETHING: a photo record waiting for its file ends up naming the refused file. What
+   a person loses: a photo whose bytes were still in the store (the restore did not decode this time, or its 15 s
+   ran out) is swept after one wrong re-add; on each later load the refused file may be handed back and refused
+   again. Certain from reading; narrow; the version before was worse here (it wrote over the bytes at the pick).
+   - Steps. (1) The slot has `photoMeta:{name:'a.png', id:X}`, the store a good `pad:photo:X`. Make the restore's
+     decode fail once (stub `skriblDecodeCheckImage` for the first call). After 15 s the "re-add" card returns:
+     `pendingPhotoMeta` is the record with `id:X`, `_mediaId.photo = X`. (2) Tap Re-add and pick a file that passes
+     the type test and cannot be decoded (text saved as `b.png`, type `image/png`). (3) The capture listener (1744
+     to 1773): `_mediaId.photo = X2`, `pendingPhotoMeta = made = {..., id:X2}`, a put to `pad:photo:X2`. In the
+     same dispatch the re-apply listener (1887 to 1889): `pendingPhotoMeta = null; _inFlight.photo = meta` (that is
+     `made`). (4) The decode fails, padPickRefused runs. Line 220, `if (kind === 'photo' && pendingPhotoMeta ===
+     p.made) pendingPhotoMeta = p.was.pending;`, is false because `pendingPhotoMeta` is null. `_inFlight.photo`
+     stays `made`. (5) Draw a line: the slot has `photoMeta.id = X2`. At 15 s, line 1897 makes `pendingPhotoMeta =
+     made`. (6) Reload. The restore asks `pad:photo:X2` (the refused file): its name differs, so "Media missing";
+     with the same name, it is refused again with its toast. The 5 s sweep (alone) deletes `pad:photo:X`.
+   - The same family. Between a pick and the editor's answer (up to 10 s, `DECODE_TIMEOUT_MS`), `_mediaId` is
+     already the new file's: a save in that window writes the old name with the new id, and padPickRefused
+     schedules no save to put it right; if the page dies without `pagehide`, or the slot is another tab's, that
+     copy stands. And a pick made while a restored photo is still decoding clears `_inFlight.photo` and supersedes
+     the decode: if that pick is then refused, the drawing's photo record is gone.
+   - A refusal in the same event (not an image, unsupported audio) is sound; so is music.
+   - Where: editor_draft.js 213 to 229, 1759 to 1773, 1879 to 1900. Why: "what was held before" is taken as
+     `_mediaFile`, `_mediaId` and the pending record; for a photo the pending record has moved to `_inFlight.photo`
+     by the time a late refusal comes.
+
+5. ON COMPOSE PAGES THE BIN STILL DELETES THE PLAIN PAD'S OLD ONE KEY. What a person loses: somebody with a Pad
+   draft from before the update (its photo under `pad:photo`) who first uses a post box's Pad and removes a photo
+   or a song there (or presses New) finds the Pad's own draft saying "Media missing". Certain. It was there before
+   this change; it now bites only data not yet moved to a key of its own, and it contradicts the comments at 182
+   and 1787.
+   - Steps. (1) A slot from before: `photoMeta:{name:'a.png'}`, no id; the store has `pad:photo`. (2) The new
+     scripts: open `/skribl-pad?compose=1`, add any photo, tap its bin twice. (3) `pad:photo` is gone. (4) Open the
+     plain Pad: "Media missing".
+   - Where: editor_draft.js 183 to 187 (letBytesGo: `if (padBytes) sweepSoon(); else if (window.SkriblDraftStore)
+     SkriblDraftStore.del('pad:' + kind).catch(() => {});`) and 1789 to 1791. The remove listener has no
+     `PAD_DRAFT_OFF` test; `padBytes` is null on compose, letters, rewrap and reedit pages.
+
+6. "A HOLDER PUTS BACK WHAT IS MISSING" HAS THREE GAPS, all in editor_draft.js 236 to 252; certain from reading.
+   - The 30 s gate is stamped before anything is checked, on the wall clock (237 to 238). A save within 30 s of the
+     last ask checks nothing (3, step 6). After the clock is set back, `Date.now() - _bytesAskedAt < 30000` stays
+     true and it never asks again in that page's life.
+   - A store that is not answering reads as "the bytes are not there": `has()` uses `keys()`, which answers an
+     empty list for a broken store (lib/draftstore.js 450 to 454, `return merge([])`). So `mediaDraft = 'none'`, a
+     rewrite is tried, it fails, and the pill goes amber, "Saved without media", with the leave guard armed, over a
+     photo that is safely kept. To test: once a photo is durable, make `SkriblDraftStore.keys` answer `[]` and save
+     30 s later.
+   - The paper is not put back then: line 250 only sets `_wrapStored = undefined` ("the next save writes it
+     again"). With no next save, the copy names a paper that is not there.
+
+7. WRAP COPIES PILE UP WITHIN A SESSION. What a person may see: the storage filling, then "Saved without media",
+   then 2. Certain that they pile up; whether it ever fills a real quota needs measuring.
+   - Steps: one tab, a paper with a tune that keeps its whole song. Move See-through ten times, pausing over 1.2 s
+     each time. The store holds eleven `pad:wrap:*` records, each the whole paper, recording, tune and song.
+     Nothing asks for a sweep on a wrap change (sweepSoon is called at 185, 228, 320 only when the paper is gone,
+     1002, 1578 and 1773). They stay until a photo or a song is picked or removed, New, a post, or the next load; a
+     day if another Pad tab is open.
+
+8. SMALLER, AND GUESSES.
+   - A ROLLBACK AND THE WRAP (certain). The old code's first save, 200 ms after load, writes the copy again with
+     the paper and no `wrap.id`. After rolling forward the new code reads `pad:wrap`, finds nothing, and its sweep
+     deletes `pad:wrap:<id>`. The lines and the photo are as asked (a missed photo's record keeps its id through
+     the old code).
+   - A rollback and a wrong photo (narrow). An old `pad:photo` lingers until a new-script load after no copy names
+     it. If the person replaced the photo with another of the same name and the rollback comes first, the old code
+     shows the replaced one.
+   - The roll call's 300 ms (a suspicion to test). A tab that is busy, frozen or in the back/forward cache reads as
+     "alone" (lib/othertab.js 167 to 174). A file just picked is in no copy until its first save; that save is 1.2
+     s later, or later still when the decode outlasts 1.2 s (nothing schedules a save when the photo lands). Only
+     the roll call protects it from another tab's sweep. To test: block A's thread 400 ms as B's sweep asks.
+   - A key of its own for old data is "named from the next save", and nothing schedules that save. A tab closed
+     with nothing new while the slot is another tab's (flushPadDraft, line 957) never names it; its waiting copy
+     still points at the shared old key.
+   - "Keep for later" files the original file, not the smaller picture the editor keeps (1639 to 1647). A draft
+     over the server's 8 MB image cap, or with an empty file type, is refused and stays waiting. No loss.
+   - A clock set forward over a day makes every id "old" (as 3).
+   - A caption typed on the Post sheet (`d.post`) is not carried by keptAsSkribl. Not from this change, but more
+     drawings are filed by "Keep for later" now instead of staying waiting. A guess to test.
+
+COMMENTS THAT CLAIM WHAT THE CODE DOES NOT DO (the reader's list; each is to be made true with its mend):
+- lib/othertab.js 84 to 85, "the sweep is the only thing that takes bytes away": letBytesGo's else branch, and
+  storeWrapBytes and clearAutosave without `padBytes`, delete `pad:*` directly, and compose pages always take that
+  branch.
+- lib/othertab.js 92 to 94, "what is let go stays a day": a day from when the id was minted (3).
+- lib/othertab.js 164 to 166, "an open tab answers within a frame or two": only an awake, idle one.
+- lib/othertab.js 410 to 414, the old code "between writing them and naming them": it may also be about to name
+  them again (1).
+- editor_draft.js 142, "nothing here deletes bytes any more": see the first.
+- editor_draft.js 182 and 1787 to 1788, "Its bytes stay until no copy names them", "LET GO, NOT DELETED": deleted
+  at once on compose, letters, rewrap and reedit pages (5).
+- editor_draft.js 204 to 212, "A PICK THE EDITOR REFUSES CHANGES NOTHING ... The refused file's bytes are nobody's,
+  and the sweep takes them": 4, the record can keep the refused file's id, so the sweep never takes it.
+- editor_draft.js 230 to 234, "what is not there is written again from the file in hand": not the paper; not within
+  30 s of the last ask; and "not there" is also what a silent store says (6).
+- editor_draft.js 293 to 298, "the copy names the one it was written with": the copy names it before it is written,
+  and it may never be.
+- editor_draft.js 1754 to 1758, a copy written while the re-added file is read "must lead back to these bytes":
+  only if the new file has the missing one's name; otherwise the restore's name check refuses them.
+- editor_draft.js 1583 to 1587 (unchanged by this), Keep for later files "its strokes and ground ... those stay
+  with the tab that had them": it files the photo, the song and the paper now.
+
+WHAT THE READER WALKED AND FOUND SOUND:
+- One tab: pick, save, reload; close and open; remove; remove then pick; New, Undo, Redo; the song bin's Undo (a
+  new id, the bytes from the file in hand); a `.skribl` file opened; a draft opened; a post, and drawing on with
+  the same photo. The boot's sweep cannot take what the slot's copy names.
+- No cross-writes: every writer of `_mediaFile` and `_mediaId` and every put was listed; none writes one file under
+  another's id. With `padBytes` there, no new write goes to an old one key.
+- A stored copy's ids are never swept: the texts are read after the roll call and the key list, all or nothing;
+  texts that will not read, or a store that will not list, and nothing goes.
+- Two new tabs with different drawings: each comes back over its own. "Open it" and "Keep for later" behave (filed
+  whole, the name checked; it stays waiting when bytes are missing or from before ids).
+- Old data in one tab: read by name from the old key, its own key after 3 s, the old key kept while any copy names
+  a file without an id; a write of its own key that fails leaves the old naming in place.
+- The storage refusing (no IndexedDB, blocked, quota): amber, and a retry at each save. localStorage full: the old
+  copy still names its bytes, so they stay.
+- Other pages: Flip uses only `slot()`, whose behaviour is unchanged; its keys, compose's, the papers' and the
+  drafts' cannot match the sweep's bases. The player page loads neither file. The hash player on the editor's page
+  never sweeps. Compose pages have no slot and no `padBytes` (but for 5).
+- A rollback: the old code opens new copies, the lines whole; a photo is asked for again.
+
+WHAT THE READER DID NOT GET TO: anything a browser does (the order of capture and bubble listeners on the input
+itself; whether a store write begun in `pagehide` commits; BroadcastChannel in frozen or cached pages); flip.js
+beyond its use of `slot()`; editor_compose.js, lib/drawpaper.js and editor_face.js in detail; the drafts' server
+path beyond its size and type caps; how big a whole wrap text really is; the social site's host pages, beyond that
+they load none of the four files.
+
+CAL'S READING OF IT, THOUGHT THROUGH FOR HALF AN HOUR AND NOT BUILT. Where the next session starts thinking, not
+what it must build; none of it is checked against every line.
+- THE ROOT OF 1 AND 3 IS ONE THING. The sweep judges "nobody holds it" from the stored copies and a roll call, and
+  (a) the roll call says who is there, never what they hold; (b) "a day" is counted from when a file was attached
+  (the id's own stamp; an old key's `savedAt`, which a paper has not), never from when it was let go; (c) a tab
+  asleep answers nothing. Of (c), FROM MEMORY AND TO BE LOOKED UP BEFORE IT IS BUILT ON: an iPhone's Safari stops a
+  background tab's scripts; Edge, the owner's browser on Windows, puts background tabs to sleep after a while; a
+  page kept for Back answers nothing either. So "is anybody else there" cannot be known by asking, and a rule that
+  deletes on silence needs another guard. (The roll call itself is older than this change: an old-script tab
+  answers it when awake, which the reader's 1 relies on.)
+- DIRECTIONS WEIGHED FOR IT:
+  - The roll call's answer carries what each tab holds (`{here, holds: [ids]}`): mends an awake tab, not a sleeping
+    one.
+  - A LEDGER in localStorage of what each open tab holds (`<slot>:holds:<tab>`, `{at, ids}`: written as the tab's
+    live set changes and at each save; removed as the page goes when it is not kept for Back; ignored once it is
+    some days old): it covers awake and asleep alike with no asking. Then what no copy names and no tab holds can
+    go AT ONCE, the one-tab case stays as it always was (and the suites' rows about that stand), and the day rule
+    and the roll call can leave the sweep altogether. Cal's lean.
+  - Or everything let go stays a day, counted from when a sweep first saw it unnamed (which has to be written down
+    somewhere too) and nothing goes at once: simplest, but a wrap written again at every change would then pile up
+    for a day (7), so it needs the wrap's mend first.
+- THE OLD ONE KEYS (1) are held by pages of the old code, which write no ledger and cannot say what they hold. Keep
+  each a good while after it is first seen unnamed (days, not one), and never on a roll call. AGAINST THAT, A
+  ROLLBACK (8): the old code, put back, takes whatever is under the old key when a name matches, so the longer an
+  old key lingers the wider the window for a wrong photo of the same name, and a phone names its photos alike. The
+  whole answer for a rollback would be the new code keeping the old one keys as A MIRROR of the newest drawing's
+  bytes (written again when a tab becomes the slot's owner with other files): the old code then finds exactly what
+  it expects, and a paper made under the new code is not lost to it. Its price is a second copy of the newest
+  photo, song and paper, and code that should come out some weeks after. NOT DECIDED. It is engineering unless it
+  changes what somebody could lose; if the choice is "a rollback loses a paper made since", that is put to the
+  owner the same day, with what mending it takes.
+- THE WRAP (2, 7, the third of 6, the first of 8). A key for every change of the wrap's whole text is wrong twice:
+  a small change (See-through) makes a new key for megabytes that did not change, and the copy names the new key
+  before anything is under it. So: THE ID FOLLOWS THE BYTES LEFT OUT OF THE COPY (the paper's drawing, the
+  recording, the tune and its song: what `paper.left` counts), not the settings the copy itself carries;
+  lib/wrappaper.js's `keep({media:false})` and `whole()` say which is which. And THE COPY NAMES A KEY ONLY ONCE ITS
+  BYTES HAVE LANDED: until then it goes on naming the last one that did, with the paper as it was kept then; when
+  the new one lands a save names it, and only then is the old one let go, with a sweep asked for. A write that
+  fails then leaves the last good paper named, which is better than the version before as well as this one; and the
+  pill should not say Saved over a paper that did not land (today only the console says). bytesStillThere writes a
+  missing paper again at once, not "at the next save". clearAutosave does not forget a paper still owed.
+- A REFUSED PICK (4): what was held before a pick includes `_inFlight.photo`, and a copy written while the editor
+  is still looking should name the file the page shows. So the id stays the accepted file's until the editor takes
+  the new one (the pick's own id held aside, in `_picked`), and a refusal ends with a save.
+- THE BIN ON A COMPOSE PAGE (5): one line. The branch that deletes `pad:<kind>` runs only where the Pad's own draft
+  is on. From before this change, and a way to lose the Pad's photo from a post box: it is mended whatever becomes
+  of the rest.
+- bytesStillThere (6): its gate on a clock that cannot go back (`performance.now()`), stamped when the answer
+  comes; and a store that does not answer is "could not ask", never "not there" (ask it in a way that can tell the
+  two apart).
+- THE ROWS FIRST: each of the eight is a row red on 28cc091 before its mend. A page of the old code beside a new
+  one: the rehearsal runs two versions (harness/tools/rehearse.py); or route the four scripts for one page from
+  `git show 0ebb1c5:<path>`.
+- THEN: the breaks (the list of forty-three was in the scratchpad and is gone: the entry on the branch has each in
+  a line); the six suites that read the keys (verify_ownbytes, verify_amber, verify_drafts, verify_musicundo,
+  verify_padedges, verify_songoff); the long run; THE REHEARSAL AGAIN, WITH A WRAP IN ITS THREAD (it carried a
+  photo and a song, and a paper is where 2 and 8 are); and A SECOND COLD READ of the mends if the owner says so
+  (the yes of 5:05 AM was for one helper, for that read).
+- FLIP'S OWN BYTES (FUTURE.md 6bi 5, as the branch has it) wait for all of the above: Flip gets the mended design,
+  not this one.
+
+WAITING FOR THE OWNER: the evening handoff's sixteen stand as written there, but for these.
+- Its 1, YOUR OWN POST: answered twice, built, merged, live. What is the owner's now is the look on the phone:
+  docs/DEVICE-CHECKLIST.md, "Your own post, after a friend draws back (Dec 24)". NOT TESTED ON AN IPHONE.
+- Its 14, A HELPER: the fifth's cold read is done, on the owner's yes. The drawer's markup (drawing first's next
+  piece) will want one too when its turn comes, and so will a second read of the fifth's mends: each is asked for
+  then, the default yes.
+- NOTHING NEW WAS ASKED. Nothing is waiting for an answer this morning.
+
+THE SEVEN WORDS, where each stands after this session:
+- DOES IT WORK: the story the three days asked for (a newcomer joins, types a line, draws a hill, posts; a friend
+  draws back a moon; the first artist comes back) was walked on a practice copy in light and in dark, 28 steps
+  each, nothing complained of. What that walk does not reach was the session's work: how the editors keep and bring
+  back what is being made (a long drawing, two tabs, a refused file), where the audit's last two were taken on and
+  two more ways to lose a thing were found beside them (a pick the editor refuses; Flip's Keep for later). Two are
+  mended and merged (a long drawing with a shape in it; Flip's Keep for later). Two wait in the two-tabs fix, which
+  its own cold read found wanting before it could merge.
+- IS IT BEAUTIFUL: one screen was looked at hard, your own post on a phone. The first pictures of it were not the
+  phone's, which is the session's mistake and its lesson; the true ones went to the owner, who said yes to them. It
+  is live, and the owner has the eye.
+- UI/UX: that screen. Nothing else.
+- EDGE CASES and ERROR HANDLING: most of the night (above).
+- SECURITY: the libraries Blooby runs on, checked against the public list of known holes: none (the twenty-six pins
+  of constraints.txt, by pip-audit in an environment of its own). The test environment's Pillow 13.0.0 has one
+  listed (CVE-2026-137940, no fixed version named); it reads only pictures the harness made and is not deployed.
+  The two scripts kept in the tree from elsewhere (mp4-muxer 5.2.2, gifenc 1.0.3) were not checked against a list:
+  no tool for that here. STILL NOT DONE from the first pass: the site's lines read one by one; every corner of what
+  is uploaded; www.blooby.app.
+- SPEED, EFFICIENCY, PERFORMANCE: NOTHING THIS SESSION, and the owner has said yes to speed twice. Drawing first's
+  next piece was not begun; Blooby's own Gallery's reads were not counted. (The packing mend is a kind of
+  efficiency: a long drawing with a shape in it is kept in a sixteenth of the room.)
+- THE CHECKS' HOUR: not spent as an hour. Seen in passing and left: verify_ux (497 s here) and verify_musicdoors
+  (521 s) are close to the ten minutes GitHub gives one; verify_socialposts and verify_socialposts2 took nine
+  minutes each beside one another; verify_flipbeat was stopped at ten once on GitHub and said nothing of where.
+
+THE NEXT SESSION'S FIRST JOBS, in this order:
+1. MAIN: the run after this handoff's merge, every job; and any above that says NOT READ.
+2. BLOOBY.APP FROM OUTSIDE: the splash for a stranger.
+3. THE TWO-TABS FIX'S MENDS (#1534, above): the rows first, each red; the mends; the breaks; the suites; the
+   rehearsal with a wrap; a second cold read if the owner says so; then it merges, on green, as the bug fix it is.
+   With main taken in first: its entry goes after main's at the end of this file, and FUTURE.md 6bi and
+   START-HERE's table will want joining by hand (LEARNED has the way).
+4. FLIP'S OWN BYTES, with the mended design. Rehearsed, and read cold. Then Flip's Keep for later can file a
+   waiting flip with its photo.
+5. SPEED, the owner's yes twice and nothing done on it for a day: drawing first's next piece (How it works'
+   markup), measured before and after (verify_firstopen, harness/tools/firstink.py); and count Blooby's own
+   Gallery's reads before proposing anything there.
+6. THE REST OF THE WALK, IN THE PHONE'S OWN FRAME (`harness/tools/tour.py --sizes app`, beside 360, a tablet, a
+   laptop, a desk): Flip, the Pad's tools and drawers, comments, letters, the face, search, Settings; toward the
+   one board.
+7. SECURITY, what is still not done (above); `harness/tools/authz_probe.py` again after any change to who may do
+   what.
+8. THE CHECKS, an hour: verify_ux and verify_musicdoors split before GitHub stops one; run_harness.sh runs its
+   suites unbuffered, so that one stopped at its budget says its last row; verify_socialdrawback's three recorders.
+
+LEARNED, beyond each entry's own:
+- A COLD READ FINDS WHAT THE ROWS CANNOT. The two-tabs fix had thirty-six rows, forty-two breaks every one red,
+  eighty suites green and a rehearsal of thirty rows, and a reader with none of the reasoning found seven faults
+  and a list of smaller ones in thirty-three minutes, two of them plain ways to lose a paper. The rows prove what
+  was thought of. So the agreements' rule holds as written, and a change to where things live is not called ready,
+  in a pull request or to the owner, before it has been read cold: it had been said to be "fixed for the Pad".
+- HOW THE READER WAS BRIEFED, for the next one (a fresh helper, never a copy of the session, which would bring the
+  reasoning with it). Given: the tree with the change (a worktree's path); the change as one diff against the merge
+  base (`git diff $(git merge-base origin/main BRANCH) BRANCH -- skribl social`); how to read the version before
+  (`git show BASE:path`); and WHAT IT IS FOR, as the promises to the person using it, numbered, each one checkable
+  (comes back with its own; nothing lost when a write fails or a pick is refused or a tab closes mid-way; what
+  nobody names goes in the end and what anybody names never does; data from the version before keeps everything,
+  old pages beside new; a rollback; what else loads these files). Told: read no DECISIONS, FUTURE, START-HERE,
+  WORKING-AGREEMENTS, docs/, harness/ or pull request; the code's comments are code, to be read and not trusted,
+  and say where one claims what the code does not do; read only, run nothing (the box was busy), start no helper.
+  How to read: of every line that writes, deletes or reads, WHOSE does this let go of, and WHOSE does it write
+  over; then walk two or three tabs taking turns, a version change mid-session, a write that fails, a tab closed
+  between two steps that belong together, a clock that jumps, a browser without the channel, one store cleared and
+  not the other. To send back: each finding as what a person loses, the steps exact enough to write a row from,
+  where, why, and how sure; then the comments that are not true, what was walked and found sound, and what was not
+  got to.
+- A RULE THAT TAKES THINGS AWAY ON SILENCE IS ASKED WHO CANNOT ANSWER. "Nobody answered the roll call" was read as
+  "nobody is there"; a sleeping tab, an old page and a busy one are all there. And A TIME LIMIT IS COUNTED FROM THE
+  EVENT IT IS ABOUT: "stays a day" counted the day from when the file was attached.
+- A MOCK OF THE OWNER'S PHONE IS TAKEN IN THE APP'S OWN FRAME, and THE BUILD IS LOOKED AT IN THAT FRAME BEFORE THE
+  YES IS READ BACK (WORKING-AGREEMENTS has both now; `harness/tools/ownphone.py` is the frame). A yes on sizes that
+  were wrong was asked again, the mistake said first and nothing merged; the owner said yes again in the morning.
+- A CAUSE ON THE LIST IS ASKED OF THE TREE BEFORE IT IS BUILT ON: "a file from elsewhere" was our own shape tool,
+  eight writers of it; "Flip is not known to have this" was Flip's own comment saying it had. AND A ROW CAN HOLD
+  THE BUG IN PLACE: verify_stamps had asked for the very shape that was the fault.
+- WHAT ONE EDITOR'S MEND FOUND IS LOOKED FOR IN THE OTHER AT THE SAME DOOR (Flip's Keep for later, a day after the
+  Pad's).
+- WHILE A LONG RUN HAS THE BOX, WRITE THE NEXT MEND, DO NOT RUN IT. Three mends were written beside two long runs,
+  and neither run lost a row to them.
+- WHEN THE APP HOLDS A CALL BACK, THE TURN ENDS ON THAT CALL, with one sentence on what is left; the owner is then
+  shown it and can allow it. It is not tried another way. And "WHY DID IT STOP?" was an interrupt from the app,
+  which pauses a turn and stops nothing that runs behind it: say so in a line and go on.
+- AN ANSWER TO THE OWNER ENDS THE TURN, AND A ONE-MINUTE NOTE TO ONESELF PICKS THE WORK UP BEHIND IT (the session's
+  own `send_later`, one minute): the owner reads the answer whole and nothing waits ten minutes for a run to wake
+  the session.
+- AFTER EACH MERGE EVERY OTHER OPEN BRANCH TAKES MAIN IN, AND THE END OF THIS FILE CONFLICTS EVERY TIME. The join
+  is main's file and then the branch's own entry: take the merge base's DECISIONS.md, check that main's and the
+  branch's both begin with it, and write main's followed by what the branch added. Four times this morning, a
+  minute each; START-HERE's table once (main's new row, then the branch's changed row). Then verify_docs, and
+  `harness/gen_docs.py` if it says the module index is stale.
+- MAIN'S RUN, WAITED FOR AND READ BY A LOOP, not by coming back to look: ask `actions/runs?head_sha=<the merge's
+  commit>` each minute until every push run there is completed, then `actions/runs/<id>/jobs?per_page=100` and
+  count the jobs by how they ended, naming each that is not a success or skipped. Run behind the turn, it wakes the
+  session when main has reported. (The session's own was twenty lines in the scratchpad.)
+- THE LIVE SITE TELLS WHEN A MERGE HAS LANDED: a file the merge added, asked for from outside
+  (blooby.app/social/static/postfit.js), was 404 and then 200 within a minute or two of the merge; then the site's
+  files compared with main's by their sums.
+
+STALENESS, CHECKED (docs/TIDY.md, its procedure): the tree clean and on main; one worktree; no stash. PULL REQUESTS
+OPEN: #1534, a draft and not to merge, and this handoff's own. No server of the session's running (the practice
+site was stopped at 2:48 AM: a new session builds its own, `harness/tools/practice_site.py FOLDER`, twelve minutes,
+or three or four with DEMO_FAST=1). START-HERE's opening block and its Known-open point here and to 6ay; its
+invariants table has the three mends' rows. FUTURE.md: 6ao has your own post as merged; 6bi 14 is fixed, both
+halves; 6bi 5 says NOT MENDED, which is true of main (the branch has the Pad's part, and what Flip's takes).
+docs/NEXT-SESSION.md points here. docs/DEVICE-CHECKLIST.md has your own post's lines (the two-tabs fix's five are
+on its branch). WORKING-AGREEMENTS: one clause added to "A CHANGE TO WHERE THINGS LIVE" (not called fixed until
+rehearsed and read); its count of the owner's quotes stands, nothing having been said about the mission. Nothing
+was removed this session, so there were no names to search. No colour changed (docs/COLOR-TOKENS.md not made again:
+#1532's two new custom properties, `--page-tall` and `--pk-room`, are lengths). The dead-class scan: none.
+`verify_docs` green.
+- GITHUB'S BRANCHES, the owner's to delete with the older ones: cal/own-phone, cal/not-a-start,
+  cal/flip-keep-waits, cal/your-own-post, and cal/handoff-dec25 once this has merged. cal/two-tabs-one-photo is
+  work in hand.
+- SCHEDULED: this session's hourly check-in ("Cal's hourly check-in (Dec 25 morning)") is taken off as it goes
+  quiet, after the owner is told the new session's name; the night's own was taken off at 2:50 AM. Two older ones,
+  switched off, are other sessions' and were left ("Cal: read main's run after #1315, then off"; "Cal: the card's
+  blooby. strip").
+
+RUNNING, AND REMOVED: nothing is running: no server, no browser, no suite; PostgreSQL was never started. The
+scratch worktrees are removed. In the scratchpad, and gone with the container: the mock's scripts (the frame they
+needed is `harness/tools/ownphone.py` now), the breaks' lists (each is in its entry, a line a break), the cold
+reader's brief (LEARNED has its shape), the loop that waited for main (LEARNED has its two calls) and pip-audit's
+own environment (`pip-audit -r` over constraints.txt's pins, with `--no-deps --disable-pip`, in a venv of its own).
+THE PRIVATE PAGE made this session, the owner's: "Blooby: your own post, after a friend draws back"
+(https://claude.ai/artifact/G2TZBKHbftGobELELW41dx), the corrected one, with the true pictures.
+
 ## After v331 -- Each drawing's own bytes: two tabs, two photos, and neither comes back over the other's (the developer audit's fifth, the Pad); and a pick the editor refuses changes nothing (Dec 24, night, to Dec 25, 2 AM; up, and waiting for a cold read)
 
 THE AUDIT'S FIFTH, the last of its fourteen not mended ("A drawing can come back over another tab's photo", High).
