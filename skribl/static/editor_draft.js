@@ -173,6 +173,23 @@ const _mediaId = { photo: null, music: null };
    still coming back from the store, or asked for again). */
 const _picked = { photo: null, music: null };
 const _refusedFirst = { photo: null, music: null };   // a refusal heard before the pick's own listener ran (an older engine's order)
+/* A FILE RE-ADDED FOR THE DRAWING'S OWN RECORD GOES ON BEING NAMED AS THE
+   RECORD NAMED IT UNTIL ITS OWN BYTES HAVE LANDED (Dec 25; the fix's second
+   cold read). The Pad asks for a file again when it could not have it back
+   (the store answered nothing that visit; the browser could not open it).
+   The file picked for it, by the same name, was given a key of its own and
+   named by it at once: if that write did not land either, the copy led to
+   nothing, and the bytes that WERE kept, under the key the record named, were
+   then nobody's and went. So { id }: what the record named (none: a record
+   from before the keys, found by its name). The copy says that until the new
+   key's bytes are in the store (idNamed); then it names the new one, and the
+   one before is nobody's. A file of another name is another file: it is
+   named by its own key from the start, as any pick is. */
+const _mediaWas = { photo: null, music: null };
+function idNamed(kind) {
+  const was = _mediaWas[kind];
+  return (was && mediaDraft[kind] !== 'durable') ? was.id : _mediaId[kind];
+}
 const _ownPending = new Set();   // keys of their own being written for files from before ids (ownKeyFor)
 const _legacyTexts = (base, texts) => texts.some((t) => {
   const d = JSON.parse(t);   // a copy that will not read throws: the old key is kept (bytes(), `legacy`)
@@ -194,19 +211,34 @@ const padBytes = (padSlot && window.SkriblOtherTab.bytes && window.SkriblDraftSt
             pend(_picked.photo && _picked.photo.record), pend(_picked.music && _picked.music.record),
             pend(typeof pendingPhotoMeta !== 'undefined' ? pendingPhotoMeta : null),
             pend(typeof pendingMusicMeta !== 'undefined' ? pendingMusicMeta : null),
-            pend(_inFlight.photo),
+            pend(_inFlight.photo), pend(_mediaWas.photo), pend(_mediaWas.music),
             _wrapKept && _wrapKept.id, _wrapPut && _wrapPut.id, _wrapOwed && _wrapOwed.id,
             ..._ownPending].filter(Boolean);
   },
   legacy: _legacyTexts,
+  // A paper has no name: one a copy says with no key is found among the papers kept, so none goes meanwhile.
+  loose: ['pad:wrap'],
   hold: (ids) => padSlot.hold(ids),
   held: () => padSlot.held(),
   unhold: () => padSlot.unhold(),
   // A paper this page is still looking for is not swept from in front of it (bringWrapBack).
   wait: () => _wrapSeek
 }) : null;
+/* WHAT THE PAGE HOLDS IS NOT YET THE WHOLE DRAWING while a file is still on
+   its way in: one the editor is still looking at, the paper still being read
+   back, or a paper still owed (the store would not give it). "Open it" keeps
+   this tab's drawing in Drafts as the page holds it, so it must not while
+   that is so (Dec 25, the second cold read: pressed in a reload's first
+   moments, it filed the drawing without its song or its paper, wrote the
+   other over its copy, and their bytes were then nobody's). It waits whole
+   instead, its copy naming their keys (lib/othertab.js swap, `aside`). */
+function padStillComing() { return !!(_picked.photo || _picked.music || _wrapSeek); }
+function padKeepShown() {
+  if (padStillComing() || wrapOwed()) return false;
+  return window.SkriblOtherTab.keepShown();
+}
 function bytesKey(kind) { return padBytes ? padBytes.key('pad:' + kind, _mediaId[kind]) : null; }
-function newBytesId(kind) { _mediaId[kind] = padBytes ? padBytes.mint() : null; }
+function newBytesId(kind) { _mediaWas[kind] = null; _mediaId[kind] = padBytes ? padBytes.mint() : null; }
 // Said again: what this page holds (never from the player: a post viewed on the editor's page holds nothing of
 // the author's). A key is this page's from the moment it is made (bytes().mint says so itself), and a sweep says
 // its own page's first; so this is for a save, which also keeps the note from growing old, and for waking.
@@ -222,6 +254,7 @@ function sweepSoon() {
 // This page holds no file of this kind any more. Its bytes stay until no copy names them and no page holds them (the sweep).
 function letBytesGo(kind) {
   _mediaId[kind] = null;
+  _mediaWas[kind] = null;
   sweepSoon();
 }
 /* A KEY THAT HAS JUST LANDED IS NAMED AT ONCE (Dec 25: it was named "from the
@@ -232,7 +265,11 @@ function letBytesGo(kind) {
    waits, goes on naming what it named, which the sweep leaves for it. */
 function nameSoon() {
   if (PAD_DRAFT_OFF || !padSlot) return;
-  if (draftRev === durableRev && padSlot.wouldMove()) return;
+  if (draftRev === durableRev && padSlot.wouldMove()) {
+    // ...and where its own copy waits it is said again, naming the key: the slot is left as it is (slot.amend).
+    try { if (!padSlot.frozen()) padSlot.amend(JSON.stringify(serializeAutosave())); } catch (e) { console.error('[skribl] a waiting copy could not be said again: ' + _errName(e)); }
+    return;
+  }
   scheduleAutosave();
 }
 /* A file from before ids, back from the old one key: a key of its own, written
@@ -265,6 +302,7 @@ function padPickTaken(kind, file) {
   if (c.fromStore) {
     // Kept already, under the key it came back from: nothing is written again (v294).
     _mediaId[kind] = c.id;
+    _mediaWas[kind] = null;
     mediaDraft[kind] = 'durable';
     _refreshMediaPill();
     // ...and a copy that named no key for it (its bytes were found where an old one key's were moved to) names this one.
@@ -274,12 +312,10 @@ function padPickTaken(kind, file) {
   }
   mediaDraft[kind] = 'none';           // a fresh file is a fresh attempt, never a hung one's shadow
   newBytesId(kind);
-  // A song's record still waiting for a file (a re-add by hand) is this file's from here: its settings go onto
-  // it as its length comes (editor_music.js), and until then the copy says the record, which must lead to these
-  // bytes. (A photo's record is not read once the photo is on the page: photoAttached.)
-  if (kind === 'music' && _mediaId.music && typeof pendingMusicMeta !== 'undefined' && pendingMusicMeta) {
-    pendingMusicMeta = Object.assign({}, pendingMusicMeta, { id: _mediaId.music });
-  }
+  // Picked for the drawing's own record, by its name: named as the record named it until these bytes have landed
+  // (A FILE RE-ADDED FOR THE DRAWING'S OWN RECORD, above). A song's record still waiting for its length goes on
+  // being what the copy says meanwhile (currentMusicMeta), key and all: it is given this file's key as it lands.
+  _mediaWas[kind] = (c.record && c.record.name === file.name) ? { id: c.record.id || null } : null;
   storeMediaBytes(kind);
   sweepSoon();                         // the file this one took the place of, once no copy names it
   _refreshMediaPill();
@@ -380,7 +416,20 @@ function storeMediaBytes(kind) {
   }, MEDIA_STORE_TIMEOUT_MS);
   SkriblDraftStore.put(bytesKey(kind), {
     blob: file, name: file.name, type: file.type, savedAt: Date.now()
-  }).then(() => { if (settled || !current()) return; settled = true; clearTimeout(deadline); mediaDraft[kind] = 'durable'; _refreshMediaPill(); })
+  }).then(() => {
+    if (settled || !current()) return;
+    settled = true; clearTimeout(deadline); mediaDraft[kind] = 'durable'; _refreshMediaPill();
+    // Landed: a file that went on being named as its record named it is named by its own key from here, and the
+    // key before is nobody's (A FILE RE-ADDED FOR THE DRAWING'S OWN RECORD, above).
+    if (_mediaWas[kind]) {
+      _mediaWas[kind] = null;
+      if (kind === 'music' && typeof pendingMusicMeta !== 'undefined' && pendingMusicMeta && pendingMusicMeta.name === file.name) {
+        pendingMusicMeta = Object.assign({}, pendingMusicMeta, { id: _mediaId.music });
+      }
+      nameSoon();
+      sweepSoon();
+    }
+  })
     .catch((e) => { if (settled || !current()) return; settled = true; clearTimeout(deadline); mediaDraft[kind] = 'failed'; _refreshMediaPill();
                     // NAMED, because there is no console on a phone and lib/report.js
                     // carries this line: two screenshots from the owner's iPhone showed
@@ -849,7 +898,7 @@ function serializeAutosave() {
     // Metadata only — no bytes. Prefer live media; fall back to pending meta
     // (from a restore where the user hasn't re-added the file yet) so it persists.
     photoMeta: photoAttached()
-      ? { name: photoBgImg._fileName, ...(_mediaId.photo ? { id: _mediaId.photo } : {}),
+      ? { name: photoBgImg._fileName, ...(idNamed('photo') ? { id: idNamed('photo') } : {}),
           fit: photoFit, opacity: photoOpacityVal_, blur: photoBlur_, offset: { x: photoOffsetX, y: photoOffsetY }, zoom: photoZoom,
           ...(photoBgImg.style.display === 'none' ? { enabled: false } : {}) }
       // ...else its record: asked for again, on its way back in, or waiting behind a pick the editor is still
@@ -913,10 +962,10 @@ function currentMusicMeta() {
   const decoded = Number.isFinite(audioDuration) && audioDuration > 0 && trimEnd > trimStart;
   if (!decoded) {
     if (prev && prev.name === audioEl._fileName) return prev;
-    return { name: audioEl._fileName, ...(_mediaId.music ? { id: _mediaId.music } : {}),
+    return { name: audioEl._fileName, ...(idNamed('music') ? { id: idNamed('music') } : {}),
              trimStart: null, trimEnd: null, crossfadeMs: loopCrossfadeMs, enabled: musicEnabled, tempo: musicTempo, cut: loopCutOnSilence, ...padFollowKept() };
   }
-  return { name: audioEl._fileName, ...(_mediaId.music ? { id: _mediaId.music } : {}),
+  return { name: audioEl._fileName, ...(idNamed('music') ? { id: idNamed('music') } : {}),
            trimStart: trimStart, trimEnd: trimEnd, crossfadeMs: loopCrossfadeMs, enabled: musicEnabled, tempo: musicTempo, cut: loopCutOnSilence, ...padFollowKept() };
 }
 
@@ -953,7 +1002,7 @@ const _mediaAt = { photo: 0, music: 0 };
    killed there came back without it. The settings wait here instead: autosave
    keeps writing them, the load applies them, and a file that never lands puts
    them back as pending when the window closes, card and amber and all. */
-const _inFlight = { photo: null, onLoad: null };
+const _inFlight = { photo: null, onLoad: null, arming: null };
 // The re-apply listener waits for the restored image's load; a decode that
 // fails never fires it, and a later photo with the SAME name (phones call
 // them all image.jpg) would then be dressed in the old one's settings.
@@ -1044,6 +1093,8 @@ function writeAutosave() {
   if (document.body.classList.contains('player-mode') || PAD_DRAFT_OFF) return;
   // "Open it" on a waiting drawing (lib/othertab.js) is reloading this page.
   if (padSlot && padSlot.frozen()) { durableRev = draftRev; return; }
+  // What this page holds, said again at every save: one that is written, one that is refused, one of nothing.
+  noteBytes();
   // Nothing meaningful on the canvas AND nothing undone to preserve → clear any
   // stale save. (Keep it when redo is pending, so undoing to blank then reloading
   // can still redo the undone strokes.) Words waiting in Text's box are
@@ -1100,7 +1151,6 @@ function writeAutosave() {
     }
     durableRev = rev;
     sessionOwnedDraft = true;   // real work written: later empty = deliberate clear
-    noteBytes();          // what this page holds, said again with every save (lib/othertab.js: WHO HOLDS WHAT)
     storeWrapBytes();     // the paper's bytes, if they have changed and are not on their way already
     bytesStillThere();
     // A slot whose bytes failed to store gets another write with every save
@@ -1719,7 +1769,7 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
     try { k = keptAsSkribl(text, media); } catch (e) { console.error('[skribl] a waiting drawing could not be read:', e); return false; }
     return window.SkriblOtherTab.keepLater('pad', k.payload, at, k.d.text, (w) => showToast(w, null));
   },
-  keepShown: () => window.SkriblOtherTab.keepShown(),
+  keepShown: () => padKeepShown(),
   fresh: () => window.SkriblOtherTab.wordsAway(),
   note: (words) => showToast(words, null),
   lay: (text, media) => {
@@ -1820,7 +1870,7 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
     // seventh: "Open it" over a photo with no line yet kept nothing of it,
     // and its bytes stayed in the store with nothing to open them).
     current: () => (hasContent || strokes.length || redoStack.length || wordsWaiting() || _mediaPresent()) ? JSON.stringify(serializeAutosave()) : null,
-    keep: () => window.SkriblOtherTab.keepShown(),
+    keep: () => padKeepShown(),
     fresh: () => window.SkriblOtherTab.wordsAway(),
     later: (text, at) => {
       /* THE WHOLE DRAWING, OR IT STAYS WAITING (the developer audit of Dec
@@ -1992,6 +2042,7 @@ Object.keys(_MEDIA_INPUTS).forEach((kind) => {
     // and every page. On a page that keeps no Pad draft there is nothing of
     // the Pad's to let go, and nothing is (EACH FILE'S OWN KEY, above).
     _mediaId[kind] = null;
+    _mediaWas[kind] = null;
     flushPadDraft();
     letBytesGo(kind);
   });
@@ -2098,8 +2149,12 @@ if (typeof pendingMusicMeta !== 'undefined') {
     const asLeft = _broughtBack === meta;
     pendingPhotoMeta = null;
     _inFlight.photo = meta;
+    // THIS PICK'S OWN (Dec 25, the second cold read). A record asked of the store a second time, after a pick for
+    // it was refused, is the same record: the refused pick's fifteen seconds ran out on the photo that was still
+    // opening, which was called missing and then landed as a new photo, its settings gone.
+    const arming = _inFlight.arming = {};
     setTimeout(() => {
-      if (_inFlight.photo !== meta) return;          // applied, removed, reset or replaced
+      if (_inFlight.photo !== meta || _inFlight.arming !== arming) return;   // applied, removed, reset, replaced, or asked for again
       _inFlight.photo = null;
       _dropStaleReapply();
       // Any photo on the canvas now -- this one, or another the person picked
@@ -2256,7 +2311,7 @@ document.addEventListener('visibilitychange', () => {
   // twelve-second deadline after every attach on a phone — a false alarm on
   // the common path, which teaches people to tap Leave unread.
   const GUARD_WAIT_MS = 1500;
-  const writeInFlight = () => mediaDraft.photo === 'saving' || mediaDraft.music === 'saving';
+  const writeInFlight = () => mediaDraft.photo === 'saving' || mediaDraft.music === 'saving' || _wrapState === 'saving';
   let released = false, waiting = false;   // `waiting`: a tap is polling an in-flight write
   const openSheet = () => {
     leaveSheet.hidden = false;

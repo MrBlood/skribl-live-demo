@@ -634,7 +634,7 @@ with sync_playwright() as p:
           const made = (recs) => { const m = new Map(Object.entries(recs)), asked = [];
             return { m, asked, keys: async () => [...m.keys()], get: async (k) => m.get(k), put: async (k, v) => { asked.push('put ' + k); m.set(k, v); return true; },
                      del: async (k) => { asked.push('del ' + k); m.delete(k); return true; }, has: async (k) => m.has(k),
-                     delIf: async (k, same) => { asked.push('delIf ' + k + (((JSON.parse(localStorage.getItem(NAME + ':old') || '{}'))[k] || {}).id ? '' : ' WITH ITS PLACE NOT WRITTEN'));
+                     delIf: async (k, same) => { asked.push('delIf ' + k + (([].concat((JSON.parse(localStorage.getItem(NAME + ':old') || '{}'))[k] || [])[0] || {}).id ? '' : ' WITH ITS PLACE NOT WRITTEN'));
                        if (m.has(k) && same(m.get(k))) { m.delete(k); return true; } return false; } }; };
           const copy = (named) => JSON.stringify({ photoMeta: { name: 'x.png', id: named } });
           const run = async (o) => {
@@ -646,7 +646,8 @@ with sync_playwright() as p:
             const noted = [];
             const B = SkriblOtherTab.bytes({ name: NAME, store, bases: ['pad:photo', 'pad:music', 'pad:wrap'], live: () => ['HELD'],
               texts: () => ('texts' in o ? o.texts : [copy('NAMED')]), legacy: (base) => { if (o.legacy === 'throws') throw new Error('a copy will not read'); return (o.legacy || []).indexOf(base) >= 0; },
-              hold: (ids) => { noted.push(ids.slice().sort().join()); return true; }, held: () => ('held' in o ? o.held : ['THEIRS']), wait: o.wait });
+              hold: (ids) => { noted.push(ids.slice().sort().join()); return true; }, held: () => ('held' in o ? o.held : ['THEIRS']), wait: o.wait,
+              loose: ['pad:wrap'] });
             const taken = (await B.sweep()).sort();
             let place = null; try { place = JSON.parse(localStorage.getItem(NAME + ':old')); } catch (e) { place = 'unreadable'; }
             const out = { taken, left: [...store.m.keys()].sort(), place, asked: store.asked.slice(), noted };
@@ -656,7 +657,7 @@ with sync_playwright() as p:
           };
           const photo = { name: 'old.png', savedAt: now - 5000, blob: 'BYTES' };
           const tidy = (r) => { // a moved key's id is made as it is moved: said as MOVED, wherever it is
-            const ids = Object.values((r.place && typeof r.place === 'object') ? r.place : {}).map((e) => e && e.id).filter(Boolean);
+            const ids = Object.values((r.place && typeof r.place === 'object') ? r.place : {}).flatMap((v) => [].concat(v || [])).map((e) => e && e.id).filter(Boolean);
             return JSON.parse(ids.reduce((s, id) => s.split(id).join('MOVED'), JSON.stringify(r))); };
           const out = {};
           out.plain = await run({});
@@ -667,9 +668,12 @@ with sync_playwright() as p:
           let late = false;
           out.waits = await run({ wait: () => new Promise((r) => setTimeout(() => { late = true; r(); }, 150)), store: (s) => { const keys = s.keys; s.keys = async () => { s.asked.push('keys ' + (late ? 'after' : 'BEFORE') + ' the wait'); return keys(); }; } });
           // THE OLD ONE KEYS
-          out.oldNamed = tidy(await run({ recs: { 'pad:photo': photo, 'pad:wrap': { json: '{"a":1}' } }, legacy: ['pad:photo', 'pad:wrap'] }));
+          out.oldNamed = tidy(await run({ recs: { 'pad:photo': photo, 'pad:wrap': { json: '{"a":1}' }, 'pad:wrap:NOBODYS': { json: '{}' } }, legacy: ['pad:photo', 'pad:wrap'],
+            then: async (B, s) => { const f = await B.find('pad:photo', null, 'old.png'); return { found: f ? [f.id ? 'where it went' : 'the old one key', f.rec.name, f.rec.blob] : null }; } }));
+          // ...and with no copy naming a paper so, the papers nobody names go
+          out.notLoose = await run({ recs: { 'pad:wrap:NOBODYS': { json: '{}' } } });
           out.oldMoved = tidy(await run({ recs: { 'pad:photo': photo, 'pad:wrap': { json: '{"a":1}' } },
-            then: async (B, s) => ({ photo: s.m.get('pad:photo:' + (((JSON.parse(localStorage.getItem(NAME + ':old') || 'null') || {})['pad:photo'] || {}).id || 'NO PLACE WRITTEN')) || null,
+            then: async (B, s) => ({ photo: s.m.get('pad:photo:' + (([].concat((JSON.parse(localStorage.getItem(NAME + ':old') || 'null') || {})['pad:photo'] || [])[0] || {}).id || 'NO PLACE WRITTEN')) || null,
                                      again: (await B.sweep()).sort(), left: [...s.m.keys()].filter((k) => /^pad:(photo|wrap)/.test(k)).length }) }));
           out.oldUnreadable = tidy(await run({ recs: { 'pad:photo': photo }, legacy: 'throws' }));
           // another page wrote there between the copy and the delete: the delete finds another record, and leaves it
@@ -696,6 +700,13 @@ with sync_playwright() as p:
           localStorage.setItem(NAME + ':old', JSON.stringify({ 'pad:photo': { id: 'WENT', name: 'old.png', at: now } }));
           const F2 = SkriblOtherTab.bytes({ name: NAME, store: S2, bases: ['pad:photo'], texts: () => [] });
           out.find.movedPastAnother = await F2.find('pad:photo', null, 'old.png').then((r) => r ? [r.key, r.id, r.rec.name] : null);
+          // ...several moved by one name: the newest that is still there (the places are kept the newest first)
+          clear();
+          const S3 = made({ 'pad:photo:SECOND': { name: 'a.png', blob: 'second' }, 'pad:photo:FIRST': { name: 'a.png', blob: 'first' } });
+          localStorage.setItem(NAME + ':old', JSON.stringify({ 'pad:photo': [{ id: 'GONE', name: 'a.png', at: now }, { id: 'SECOND', name: 'a.png', at: now - 5 },
+                                                                            { id: 'FIRST', name: 'a.png', at: now - 9 }] }));
+          const F3 = SkriblOtherTab.bytes({ name: NAME, store: S3, bases: ['pad:photo'], texts: () => [] });
+          out.find.newestStillThere = await F3.find('pad:photo', null, 'a.png').then((r) => r ? [r.key, r.rec.blob] : null);
           // places(): a paper named with no key
           const P = made({ 'pad:wrap': { json: '{}' }, ['pad:wrap:' + (now - 3000).toString(36) + '.aaaaaaaa']: { json: 'older' }, ['pad:wrap:' + (now - 1000).toString(36) + '.bbbbbbbb']: { json: 'newer' },
                            'pad:wrap:WENT': { json: 'went' }, 'pad:photo:ONE': {} });
@@ -736,13 +747,24 @@ with sync_playwright() as p:
         check("...and it waits for what the page is still looking for before it reads the store at all",
               rule["waits"]["asked"][:1] == ["keys after the wait"], json.dumps(rule["waits"]["asked"][:3]))
         om = rule["oldMoved"]
-        om_place = ((om.get("place") if isinstance(om.get("place"), dict) else None) or {}).get("pad:photo") or {}
+        first = lambda v: (v[0] if isinstance(v, list) and v else v) or {}  # noqa: E731
+        om_place = first(((om.get("place") if isinstance(om.get("place"), dict) else None) or {}).get("pad:photo"))
+        on = rule["oldNamed"]
+        on_place = first(((on.get("place") if isinstance(on.get("place"), dict) else None) or {}).get("pad:photo"))
         om_photo = om["then"].get("photo") or {}
-        check("an old one key that a copy still names (a file of its kind, no key) is left exactly where it is, and nothing is written",
-              rule["oldNamed"]["taken"] == ["pad:music:NOBODYS", "pad:photo:NOBODYS"] and "pad:photo" in rule["oldNamed"]["left"]
-              and "pad:wrap" in rule["oldNamed"]["left"] and not [x for x in rule["oldNamed"]["asked"] if x.startswith("put") or "delIf" in x]
-              and rule["oldNamed"]["place"] in (None, {}),
-              json.dumps(rule["oldNamed"]))
+        check("an old one key is MOVED by the first sweep that sees it, even one a copy still names by name alone (it stayed"
+              " where it was for as long as one did, where the version before, put back, draws it under any drawing whose"
+              " photo has that name): the copy finds it where it went, by its name",
+              "pad:photo" in on["taken"] and "pad:wrap" in on["taken"] and "pad:photo" not in on["left"] and "pad:wrap" not in on["left"]
+              and on_place.get("name") == "old.png" and on_place.get("id") == "MOVED"
+              and (on.get("then") or {}).get("found") == ["where it went", "old.png", "BYTES"],
+              json.dumps(on))
+        check("...and while a copy names a PAPER with no key (a paper has no name: its bytes are found among the papers kept), no"
+              " paper is taken, whoever sweeps; a photo's and a song's that nothing names still go; with no copy naming a"
+              " paper so, the papers nobody names go too",
+              "pad:wrap:NOBODYS" in on["left"] and "pad:photo:NOBODYS" in on["taken"] and "pad:music:NOBODYS" in on["taken"]
+              and "pad:wrap:NOBODYS" in rule["notLoose"]["taken"],
+              json.dumps({"a copy names a paper with no key": [on["taken"], on["left"]], "none does": rule["notLoose"]["taken"]}))
         check("...one that no copy names is MOVED, never just deleted: copied whole to a key of its own FIRST, its place and its name"
               " written down SECOND, and deleted LAST, by the store's own compare-and-delete; the next sweep leaves the moved"
               " bytes where they are",
@@ -753,12 +775,13 @@ with sync_playwright() as p:
               and om["then"]["again"] == [] and om["then"]["left"] >= 5,
               json.dumps(om))
         check("...if another page has written there meanwhile, the delete finds another record and LEAVES it (the copy made is"
-              " then nobody's, and the newer record is moved by the next sweep); if the copy cannot be written, or a copy will"
-              " not read, the old one key is not touched at all",
+              " then nobody's, and the newer record is moved by the next sweep); if the copy cannot be written the old one key"
+              " is not touched at all; and a copy that will not read changes none of this (it is moved, copied first)",
               "pad:photo" in rule["oldChanged"]["left"] and "pad:photo" not in rule["oldChanged"]["taken"]
               and "pad:photo" in rule["oldNoRoom"]["left"] and rule["oldNoRoom"]["place"] in (None, {})
-              and "pad:photo" in rule["oldUnreadable"]["left"] and not [x for x in rule["oldUnreadable"]["asked"] if x.startswith("put")],
-              json.dumps({"written there meanwhile": rule["oldChanged"], "no room for the copy": rule["oldNoRoom"]["left"], "a copy will not read": rule["oldUnreadable"]["left"]}))
+              and "pad:photo" in rule["oldUnreadable"]["taken"]
+              and [x.replace("pad:photo:MOVED", "its own key") for x in rule["oldUnreadable"]["asked"] if "pad:photo" in x and "NOBODYS" not in x] == ["put its own key", "delIf pad:photo"],
+              json.dumps({"written there meanwhile": rule["oldChanged"], "no room for the copy": rule["oldNoRoom"]["left"], "a copy will not read": rule["oldUnreadable"]}))
         check("where an old one key's bytes went is remembered a month, and they are kept that long whoever names them; after a month"
               " the place is forgotten and they go, unless a copy still names a file of that kind with no key",
               "pad:photo:WENT" in rule["placeNew"]["left"] and "pad:photo:WENT" in rule["placeOld"]["taken"] and rule["placeOld"]["place"] in (None, {})
@@ -767,12 +790,14 @@ with sync_playwright() as p:
                           "31 days, still wanted": [rule["placeOldWanted"]["taken"], rule["placeOldWanted"]["place"]]}))
         check("the record a copy means: under its own key when it names one (and nothing else if that is not there); named with no key,"
               " under the old one key when the name is the copy's, else where that key's bytes were moved to, by the same name"
-              " (so too when an old page has since written another photo under the old one key); what is under the old one"
-              " key by another name, with nothing moved by the copy's, is handed back as it is, for the caller to say whose",
+              " (so too when an old page has since written another photo under the old one key; of several moved by one name,"
+              " the newest that is still there); what is under the old one key by another name, with nothing moved by the"
+              " copy's, is handed back as it is, for the caller to say whose",
               rule["find"] == {"byKey": ["pad:photo:ONE", "ONE", "one.png"], "noSuchKey": None, "oldKey": ["pad:photo", None, "old.png"],
                                "moved": ["pad:music:WENT", "WENT", "song.wav"], "movedOtherName": None,
                                "oldKeyOtherName": ["pad:photo", None, "old.png"],
-                               "movedPastAnother": ["pad:photo:WENT", "WENT", "old.png"]},
+                               "movedPastAnother": ["pad:photo:WENT", "WENT", "old.png"],
+                               "newestStillThere": ["pad:photo:SECOND", "second"]},
               json.dumps(rule["find"]))
         check("a paper named with no key has no name to go by: the places to try are the old one key, then where its bytes were moved"
               " to, then the papers kept, the newest first",
@@ -2081,7 +2106,7 @@ with sync_playwright() as p:
         open_it(t)
         t.evaluate("() => window.__refuse({})")
         t.wait_for_timeout(600)
-        drafts = t.evaluate("() => (window.SkriblSavedDrafts.list() || []).length") or 0
+        drafts = t.evaluate("() => Promise.resolve(window.SkriblSavedDrafts.list()).then((l) => (l || []).length, () => -1)")
         waits = t.evaluate(STATE, KEY)["waiting"]
         t.wait_for_timeout(5600)
         t.evaluate("() => padBytes.sweep()")
