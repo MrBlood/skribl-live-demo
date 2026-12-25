@@ -195,7 +195,7 @@ function idNamed(kind) {
 const _ownPending = new Set();   // keys of their own being written for files from before ids (ownKeyFor)
 const _legacyTexts = (base, texts) => texts.some((t) => {
   const d = JSON.parse(t);   // a copy that will not read throws: the old key is kept (bytes(), `legacy`)
-  if (base === 'pad:wrap') return !!(d.wrap && d.wrap.paper && d.wrap.paper.left && !d.wrap.id);
+  if (base === 'pad:wrap') return !!(d.wrap && d.wrap.paper && d.wrap.paper.left && !d.wrap.id && !d.wrap.to);
   const m = base === 'pad:photo' ? d.photoMeta : d.musicMeta;
   return !!(m && m.name && !m.id);
 });
@@ -214,7 +214,7 @@ const padBytes = (padSlot && window.SkriblOtherTab.bytes && window.SkriblDraftSt
             pend(typeof pendingPhotoMeta !== 'undefined' ? pendingPhotoMeta : null),
             pend(typeof pendingMusicMeta !== 'undefined' ? pendingMusicMeta : null),
             pend(_inFlight.photo),
-            _wrapKept && _wrapKept.id, _wrapPut && _wrapPut.id, _wrapOwed && _wrapOwed.id,
+            _wrapKept && _wrapKept.id, _wrapPut && _wrapPut.id, _wrapOwed && (_wrapOwed.id || _wrapOwed.to),
             ..._ownPending].filter(Boolean);
   },
   legacy: _legacyTexts,
@@ -225,14 +225,20 @@ const padBytes = (padSlot && window.SkriblOtherTab.bytes && window.SkriblDraftSt
   unhold: () => padSlot.unhold()
 }) : null;
 /* WHAT THE PAGE HOLDS IS NOT YET THE WHOLE DRAWING while a file is still on
-   its way in: one the editor is still looking at, or a paper still owed
-   (being read back, or the store would not give it: wrapOwed). "Open it" keeps
+   its way in: one the editor is still looking at, one the Pad is asking for
+   again or still bringing back, or a paper still owed (being read back, or
+   the store would not give it: wrapOwed). "Open it" keeps
    this tab's drawing in Drafts as the page holds it, so it must not while
    that is so (Dec 25, the second cold read: pressed in a reload's first
    moments, it filed the drawing without its song or its paper, wrote the
    other over its copy, and their bytes were then nobody's). It waits whole
    instead, its copy naming their keys (lib/othertab.js swap, `aside`). */
-function padStillComing() { return !!(_picked.photo || _picked.music); }
+function padStillComing() {
+  // ...or one the Pad is asking for again, or that is on its way back in: its record is the drawing's, the page
+  // does not hold the file (Dec 25, the third cold read: filed without it, and its bytes were then nobody's).
+  const asked = typeof pendingPhotoMeta !== 'undefined' && (pendingPhotoMeta || pendingMusicMeta);
+  return !!(_picked.photo || _picked.music || asked || _inFlight.photo || _restoring.photo || _restoring.music);
+}
 function padKeepShown() {
   if (padStillComing() || wrapOwed()) return false;
   return window.SkriblOtherTab.keepShown();
@@ -354,7 +360,10 @@ function padPickRefused(kind, file) {
       pendingMusicMeta = rec;
     }
     if (typeof refreshPendingCards === 'function') refreshPendingCards();
-    if (!c.fromStore && !PAD_DRAFT_OFF) reAddMediaFromStore(kind, _MEDIA_INPUTS[kind], rec);
+    // (Not while the page's own asking as it opened is still out: that answer brings it. Asked again then, the
+    // store handed the photo back twice, and the second landed as a new photo, its settings gone: Dec 25.)
+    if (_restoring[kind]) { /* on its way */ }
+    else if (!c.fromStore && !PAD_DRAFT_OFF) reAddMediaFromStore(kind, _MEDIA_INPUTS[kind], rec);
     else _mediaAlarm();
   }
   _refreshMediaPill();
@@ -497,7 +506,10 @@ function wrapWhole(lite, json) {
    new one's to name while its own bytes are on their way (it would come back
    wrapped in the other drawing's paper). Unless it is the very same paper. */
 function wrapForget() {
-  if (_wrapKept && sameSig(_wrapKept.sig, wrapSig())) return;
+  if (_wrapKept && sameSig(_wrapKept.sig, wrapSig())) {
+    if (_wrapPut && !sameSig(_wrapPut.sig, _wrapKept.sig)) _wrapPut = null;   // a write still out was another paper's
+    return;
+  }
   _wrapKept = null; _wrapPut = null; _wrapOwed = null; _wrapState = 'none';
   sweepSoon();
 }
@@ -515,23 +527,37 @@ function wrapOwed() {
 }
 function wrapKept() {
   const W = window.SkriblWrapPaper, at = wrapPoints();
-  let paper = W ? W.keep({ media: false }) : null, id = null;
+  let paper = W ? W.keep({ media: false }) : null, id = null, to = null;
   if (paper && paper.left && padBytes && !PAD_DRAFT_OFF) {
-    if (wrapOwed()) id = _wrapOwed.id;                                           // as it was kept: the key the copy named, or none
+    if (wrapOwed()) { id = _wrapOwed.id; to = _wrapOwed.to; }                    // as it was kept: the key the copy named, or none
     else if (_wrapKept && sameSig(_wrapKept.sig, wrapSig())) id = _wrapKept.id;  // its bytes are there; how it is set rides here
-    else if (_wrapKept) { paper = _wrapKept.lite; id = _wrapKept.id; }           // another's have not landed: the one that is kept, as it was kept
-    // (else a first paper, its bytes not landed yet: named once they have)
+    else if (_wrapKept && !_wrapKept.away) { paper = _wrapKept.lite; id = _wrapKept.id; }   // another's have not landed: the one that is kept, as it was kept
+    /* ...else a first paper, its bytes not landed yet: the copy says the key
+       they are GOING TO (`to`), and names it (`id`) once they have. A paper has
+       no name: a copy that said no key at all was found its paper by two
+       lengths, among the papers kept, the newest first, and two gift tunes of
+       one length are two papers of one length (Dec 25, the third cold read).
+       Only the version before, put back, writes a paper with no key now. */
+    else if (_wrapPut && sameSig(_wrapPut.sig, wrapSig())) to = _wrapPut.id;
   }
-  return at || paper ? { ...(at ? { at: at } : {}), ...(paper ? { paper: paper } : {}), ...(id ? { id: id } : {}) } : undefined;
+  return at || paper ? { ...(at ? { at: at } : {}), ...(paper ? { paper: paper } : {}), ...(id ? { id: id } : (to ? { to: to } : {})) } : undefined;
 }
 // `again`: the same bytes under the same key once more (bytesStillThere found them gone).
 function storeWrapBytes(again) {
   const W = window.SkriblWrapPaper, S = window.SkriblDraftStore;
   if (!S || !W || !padBytes || PAD_DRAFT_OFF || document.body.classList.contains('player-mode') || wrapOwed()) return;
   const text = W.whole();
-  if (!text) {   // no paper with bytes any more: what was kept is the sweep's, once no copy names it
-    if (_wrapKept || _wrapPut || _wrapState !== 'none') {
-      _wrapKept = null; _wrapPut = null; _wrapState = 'none';
+  /* NO PAPER WITH BYTES ON THE SHEET (a ready-made one, or none). The paper
+     that is kept is not forgotten for that: the person may tap back to it,
+     and its bytes are there. It is put AWAY (no copy says it; this page goes
+     on holding it, and it goes when the page does or when another paper's
+     bytes land). Forgotten at the tap, it was let go, and megabytes were
+     written afresh under another key at the tap back (Dec 25, the third cold
+     read's fourth, the same slip). A write still out is nobody's. */
+  if (!text) {
+    if (_wrapKept) _wrapKept.away = true;
+    if (_wrapPut || _wrapState !== 'none') {
+      _wrapPut = null; _wrapState = 'none';
       sweepSoon(); _refreshMediaPill();
     }
     return;
@@ -539,10 +565,17 @@ function storeWrapBytes(again) {
   const sig = wrapSig();
   if (_wrapPut && sameSig(_wrapPut.sig, sig)) return;   // on its way
   const kept = !!(_wrapKept && sameSig(_wrapKept.sig, sig));
+  if (kept) _wrapKept.away = false;
   // One from the old one key (bringWrapBack) is given a key of its own behind everything, as a photo is.
   const own = kept && !_wrapKept.id;
   if (own && Date.now() < _wrapKept.ownAt) return;
-  if (kept && !own && !again) {
+  // (Found gone, and the write that would have put it back refused: not "kept" until one lands.)
+  if (kept && !own && !again && !_wrapKept.missing) {
+    /* BACK TO THE PAPER THAT IS KEPT, WITH ANOTHER'S WRITE STILL OUT (tapping
+       between papers on a slow store): that write is nobody's when it lands.
+       Left standing, it became "the kept paper" as it landed: the copy named
+       a paper that was not on the sheet, and the one on the sheet was let go. */
+    if (_wrapPut) { _wrapPut = null; sweepSoon(); }
     if (_wrapState !== 'durable') { _wrapState = 'durable'; _refreshMediaPill(); }
     return;
   }
@@ -558,6 +591,7 @@ function storeWrapBytes(again) {
   }, (e) => {
     if (_wrapPut !== put) return;
     _wrapPut = null;
+    if (_wrapKept && _wrapKept.id === put.id) _wrapKept.missing = true;   // written again because it was gone: still gone
     if (!put.quiet) _wrapState = 'failed';   // the copy goes on naming the one that is kept; the next save tries again
     _refreshMediaPill();
     console.error('[skribl] the wrapping paper: store write failed: ' + _errName(e));
@@ -570,8 +604,8 @@ function bringWrapBack(w) {
   if (!W) return;
   W.restore(lite);
   if (!lite || !lite.left || !S || !padBytes) return;
-  const gen = W.gen(), id = w.id || null;
-  _wrapOwed = { gen: gen, id: id };
+  const gen = W.gen(), id = w.id || null, to = (!id && w.to) || null;   // `to`: written before its bytes had landed (wrapKept)
+  _wrapOwed = { gen: gen, id: id, to: to };
   /* Laid back as wrapWhole makes it. merge() takes it only if those are the
      bytes the quick record left out (their lengths), and only if the wrap
      has not been changed since it was read. */
@@ -598,8 +632,8 @@ function bringWrapBack(w) {
      (lib/othertab.js, `loose`). Up to eight places are tried, the likeliest
      first, and the one whose bytes are the ones left out is it, by their
      lengths (bytes().places; lib/wrappaper.js merge). */
-  const seek = id
-    ? S.get(padBytes.key('pad:wrap', id)).then((rec) => lay(rec) && laid(id))
+  const seek = (id || to)
+    ? S.get(padBytes.key('pad:wrap', id || to)).then((rec) => lay(rec) && laid(id || to))
     : padBytes.places('pad:wrap').then((list) => list.reduce(
         (found, place) => found.then((ok) => ok || S.get(place.key).then((rec) => lay(rec) && laid(place.id), () => false)),
         Promise.resolve(false)));
@@ -1759,7 +1793,7 @@ function keptAsSkribl(text, media) {
     version: 2, schemaVersion: 2, playbackMode: 'replay', fps: null, title: d.title, canvasSize: d.canvasSize,
     pauseMode: d.pauseMode, playSpeed: d.playSpeed || 'auto', playLoop: d.playLoop, takes: d.takes,
     // (The paper as the copy sets it, with the bytes it left out: wrapWhole.)
-    wrap: media.wrap ? Object.assign({}, d.wrap, { paper: wrapWhole(d.wrap && d.wrap.paper, media.wrap) || JSON.parse(media.wrap), id: undefined }) : d.wrap,
+    wrap: media.wrap ? Object.assign({}, d.wrap, { paper: wrapWhole(d.wrap && d.wrap.paper, media.wrap) || JSON.parse(media.wrap), id: undefined, to: undefined }) : d.wrap,
     frames: [{ strokes: pts, strokeGroups: groups, baseSnapshot: d.baseSnapshot, background: d.background, recolors: d.recolors,
                photo: media.photo ? Object.assign({}, pm, { data: media.photo, id: undefined }) : null,
                music: media.music ? Object.assign({}, mm, { data: media.music, id: undefined }) : null }]
@@ -1906,7 +1940,7 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
       const pm = k.d.photoMeta, mm = k.d.musicMeta, wr = k.d.wrap, wants = [];
       if (pm && pm.name) wants.push(['photo', pm.id, pm.name]);
       if (mm && mm.name) wants.push(['music', mm.id, mm.name]);
-      if (wr && wr.paper && wr.paper.left) wants.push(['wrap', wr.id, null]);
+      if (wr && wr.paper && wr.paper.left) wants.push(['wrap', wr.id || wr.to, null]);
       if (!wants.length) return window.SkriblOtherTab.keepLater('pad', k.payload, at, k.d.text, say);
       /* WITH ITS OWN BYTES, NOW THAT THEY ARE ITS OWN (its fifth, above): read
          by the keys the waiting copy names, and filed whole. One from before

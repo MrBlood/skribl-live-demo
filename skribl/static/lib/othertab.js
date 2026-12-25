@@ -135,10 +135,13 @@
  * file, as it always was for that code. Every copy THIS code writes names a
  * key.
  * A PAPER HAS NO NAME. A copy that says a paper and no key (the version
- * before, put back, writes one; so does this code for a first paper whose
- * bytes have not landed) is found its bytes among the papers kept, by the
- * bytes themselves (places). So while any copy names a paper so, no paper is
- * taken at all (`loose`).
+ * before, put back, writes one) is found its bytes among the papers kept, by
+ * the lengths of what the copy left out (places; lib/wrappaper.js merge). So
+ * while any copy names a paper so, the eight newest papers that nothing
+ * names are not taken: they are all that are ever tried for it (`loose`).
+ * This code's own copies never say a paper with no key: one written before
+ * a first paper's bytes have landed says the key they are going to
+ * (`wrap.to`, editor_draft.js wrapKept), which is tried first and alone.
  *
  *   slot.hold(ids)        write down what this page holds (a page's note)
  *   slot.held()           what every OTHER page's note names, or null if one
@@ -220,7 +223,8 @@
       if (!s) return false;
       var list = (ids || []).filter(Boolean).map(String).sort();
       var text = list.join(','), now = Date.now();
-      if (text === heldText && now >= heldAt && now - heldAt < AGAIN) return true;
+      // (...unless it is no longer there: the browser's storage emptied under the page.)
+      if (text === heldText && now >= heldAt && now - heldAt < AGAIN && (!list.length || s.getItem(HOLDS + me) !== null)) return true;
       try {
         if (list.length) s.setItem(HOLDS + me, JSON.stringify({ at: now, ids: list })); else s.removeItem(HOLDS + me);
         heldText = text; heldAt = now;
@@ -614,7 +618,7 @@
           for (var b in old) { if (old[b].some(function (e) { return e.id === id; })) return true; }
           return texts.some(function (t) { return t.indexOf(id) >= 0; });
         };
-        var gone = [], olds = [];
+        var gone = [], olds = [], spared = {};
         ks.forEach(function (k) {
           if (typeof k !== 'string') return;
           bases.forEach(function (base) {
@@ -623,9 +627,14 @@
             if (k === base) { if (store.delIf) olds.push(base); return; }
             if (k.indexOf(base + ':') !== 0) return;
             var id = k.slice(base.length + 1);
-            // ...and while a copy names a paper with no key, no paper goes: its bytes are among them (`loose`).
-            if (id && !named(id) && !(loose.indexOf(base) >= 0 && wanted(base))) gone.push(k);
+            // ...and while a copy names a paper with no key, its bytes are among the papers kept (`loose`): the
+            // eight newest that nothing names stay, which are all that are ever tried for it (places); the older go.
+            if (!id || named(id)) return;
+            if (loose.indexOf(base) >= 0 && wanted(base)) (spared[base] = spared[base] || []).push(id); else gone.push(k);
           });
+        });
+        Object.keys(spared).forEach(function (base) {
+          spared[base].sort(function (x, y) { return made(y) - made(x); }).slice(8).forEach(function (id) { gone.push(keyOf(base, id)); });
         });
         return Promise.all([Promise.all(gone.map(del)),
                             Promise.all(olds.map(function (base) { return park(base).catch(function () { return null; }); }))])

@@ -320,6 +320,7 @@ BATCHES = [
     # start; release_run.py --dry-run said so before this line.
     ["verify_ownbytes.py"],                # measures -- two tabs of one browser, a sweep five seconds after a file is let go
     ["verify_ownbytes2.py"],               # measures -- the same file's sections 10 on: a tab that answers nothing for a while, a picture check held a second and a half, half a minute of real time for a clock set back
+    ["verify_ownbytes3.py"],               # measures -- the same file's sections 17 on: a refusal ten seconds late, a store slowed by seconds, a tab's own tidying five seconds on
     ["verify_padedges.py"],                # measures — canvas pixels: an export mid-replay, a draft's see-through strokes
     ["verify_flipedges.py", "verify_words.py"],
     ["verify_viewedges.py"],               # store — posts public fixtures to the shared server, which verify_gallery and verify_hot count

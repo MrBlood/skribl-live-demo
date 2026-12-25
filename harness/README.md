@@ -548,16 +548,22 @@ stays a sleep.
   answer is not "not there"; a clock set back, which takes half a minute of
   real time); a copy from before named by itself; and the version before
   put back (a same-named photo, a paper made since).
-  AND SECTION 17, THE SECOND COLD READ'S (six rows red on the code as it
-  stood): a store that answers nothing for a whole visit and a file re-added
+- `verify_ownbytes3.py` — the same file's sections 17 on (OWNBYTES_HALF=3),
+  WHAT THE SECOND AND THIRD COLD READS FOUND. SECTION 17, THE SECOND'S (six
+  rows red on the code as it stood): a store that answers nothing for a whole visit and a file re-added
   in it (the copy goes on naming the key that is kept; by another name it is
   another file; over a copy from before, by name alone); a paper that lands
   after another tab has drawn on (the tab says its own waiting copy again);
   the old one key under a waiting drawing's name (moved all the same); a
   pick refused ten seconds late; Open it with a song still being checked, a
   paper still being read back, a paper owed; Save draft too soon; a waiting
-  paper with no key and another page's tidying. Five and a half minutes
-  beside others: split it before adding to it.
+  paper with no key and another page's tidying. SECTION 18, THE THIRD'S
+  (six red): a paper's write still out when the paper goes back to the one
+  already kept, and a paper tapped away and back (nothing written again); a
+  wrong file picked as the page opens, while the store's own answer is still
+  on its way; Open it while the Pad is asking for the drawing's photo again;
+  a paper found gone that the store will not take again (not called Saved);
+  a first paper's copy says the key its bytes are going to.
 - `verify_padedges.py` — the Pad's edges a review found after v326, each
   driven on the real page and each red on the code before its fix: the photo
   and the music outlive Clear drawing and a post (a reload said "Media
