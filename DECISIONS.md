@@ -77392,3 +77392,119 @@ gives a page another room again, which nothing here measures.
 WAITING FOR THE OWNER: "Is C still yes, at this size?" (#1532, with its long run and its breaks in its own
 description). Everything else on the evening handoff's list as it was.
 
+## After v331 -- Each drawing's own bytes: two tabs, two photos, and neither comes back over the other's (the developer audit's fifth, the Pad); and a pick the editor refuses changes nothing (Dec 24, night, to Dec 25, 2 AM; up, and waiting for a cold read)
+
+THE AUDIT'S FIFTH, the last of its fourteen not mended ("A drawing can come back over another tab's photo", High).
+The Pad kept ONE photo, ONE song and ONE wrap's paper in the store for every tab (`pad:photo`, `pad:music`,
+`pad:wrap`), and a restore took whichever was there when its name matched, as a phone's photos' names do. Tab A
+draws on a photo; tab B adds another. A's drawing, opened again ("Open it"), came back over B's photo when the two
+files had one name, and with none ("Media missing") when they had two. A bug fix: merged on green.
+
+THE MEND (editor_draft.js, EACH FILE'S OWN KEY; lib/othertab.js bytes(), one module for both editors):
+- A KEY OF ITS OWN FOR EACH FILE, made as it is attached (`pad:photo:<id>`; the id begins with when it was made),
+  and THE DRAWING'S COPY NAMES IT (`photoMeta.id`, `musicMeta.id`, `wrap.id`). A restore asks for that key. A
+  waiting copy is the slot's text moved aside, so it names its own too.
+- WHAT IS UNDER AN ID NEVER CHANGES: another file, or a wrap changed, is another id. So two tabs that opened one
+  drawing hold one id, and neither can change what the other reads.
+- NOTHING DELETES BYTES BUT THE SWEEP, and it asks every copy first (the slot's text and each waiting one,
+  `slot.texts()`: all of them, or none at all if one will not read) and what the page itself holds. What nothing
+  names goes AT ONCE WHEN NO OTHER TAB IS OPEN (the roll call the question already uses: `slot.alone()`), as bytes
+  always went when a drawing let them go; with another tab open, only what this page made and never wrote a copy
+  naming, and what is a day old: that tab may have opened the same drawing and hold the same file.
+- A HOLDER PUTS BACK WHAT IS MISSING: a tab asleep answers no roll call, so a tab that holds a file asks the store,
+  after a save that names it (half a minute apart), whether its bytes are there, and writes them again if not.
+- A COPY FROM BEFORE THIS (a file named, no key) is read from the old one key, by name, as it always was; the file
+  is then given a key of its own behind everything (one write; the pill says nothing: it is kept already), named
+  from the next save, and the old one key goes with the next sweep once no copy needs it.
+- KEEP FOR LATER FILES A WAITING DRAWING WITH ITS PHOTO, ITS SONG AND ITS PAPER (the audit's sixth, which #1526
+  mended "as far as 5 allows": it stayed waiting): their bytes are read by the keys the waiting copy names. One
+  from before ids still stays waiting, and so does one whose bytes are not there.
+
+AND FOUND MENDING IT, a loss older than the audit: A PICK THE EDITOR REFUSES. The draft's listener runs first, on
+the pick itself, and took the file for the drawing's before the editor had looked at it. A file that was no
+picture, picked by mistake over a photo, was refused by the editor and left the photo on the page; and its bytes
+had already been written over the photo's. A reload lost a photo that had never left the page. Now the editor
+tells the draft (editor_photo.js, editor_music.js, `padPickRefused`), which holds what it held before the pick.
+
+FLIP: the keeper is the two editors' one module and Flip does not use it yet. FLIP HAS THE SAME FAULT (its photo,
+song and wrap under `flip:draft` and `flip:music`, one key for every tab, taken back by name), found reading for
+this: FLIP NEXT, a pull request of its own, on the list (FUTURE.md 6bi 5).
+
+CHECKS: a suite of its own, `verify_ownbytes.py`, thirty-six rows, the real Pad in two tabs of one browser, real files on
+the real inputs: two photos of one name and of two, a song each, a wrap's paper each (each drawing back with its
+own); Keep for later with its photo; a copy from before the keys (back from the old one key, a key of its own with
+one write, the old one gone after) and a restore that writes nothing; a key held while it is written; a photo
+asked for again and picked by hand; the sweep's rule asked of the module itself with a store made for it, and the
+slot's own list; a file let go, a photo changed for another, what a closed tab left, one drawing open in two tabs;
+a holder that puts back what is missing; and a pick the editor refuses. ON MAIN BEFORE THE MEND (ecccd27, its
+first rows alone, since the rest ask the new code by name): 4 of 10, the six red exactly the audit's: with one
+name the other drawing came back over the wrong photo, with two names with none and asked for again, a song the
+other tab's (0.9 s for 0.4), and Keep for later "Couldn't keep it". And five suites that read the old keys by name
+follow each file to its own key (verify_amber, verify_drafts, verify_musicundo, verify_padedges, verify_songoff):
+two of verify_amber's rows asked that opening a draft DELETE the stored photo, and ask now what that was for, that
+the drawing's copy names the opened draft's own photo and never the one before; verify_padedges' row for a waiting
+drawing with a photo ("it stays waiting") is two, filed with its photo, and one from before the keys still waiting.
+
+SHOWN RED: forty-two breaks and a control, each on a copy of the code as committed (dbae0df) with a server of its own:
+EVERY BREAK RED BY A ROW'S NAME, THE CONTROL 36/36. (A first round of forty-one found six that "went red" by
+stopping the suite and three that stayed green; the suite was mended, as LEARNED says, and the round run whole
+again.)
+- The keys: one key again 6/14; a restore by name 5/8; the photo's copy names no key 3/8; the song's 1/2; the
+  wrap's 1/2; the wrap under one key 1/2; the wrap read from the old key 1/2.
+- Keep for later: it stays waiting 1/2; filed without its photo 1/2.
+- A copy from before, and restores: a restore writes again 6/8; the old copy not read 4/8; given no key 6/8; named
+  before its bytes land 7/8; its own key not held while written 7/8; a re-add keeps the key that never came 7/8.
+- The sweep's rule: ignores what copies name 4/6; ignores what the page holds 4/6; never by age 4/6; takes the
+  young 10/12; never at once alone 8/12; keeps what was never written 5/6; a roll call unasked counts as alone
+  9/12; the roll call hears nobody 5/6; a copy written marks nothing 5/6; sweeps with the copies unread 5/6; the
+  old keys unasked 4/6; an old key a copy names 5/6; whatever their date 5/6; never at once 5/6; the page's own
+  sweep gone 5/6; the page's own sweep leaves the old keys 5/6; the list given in part 5/6; given when one will
+  not read 5/6; without this tab's own 5/6.
+- Letting go, holding, refusing: the first pick never swept 5/6; a removed photo still named 5/6; the holder never
+  asks 1/2; asks and does nothing 1/2; a refused photo kept 1/2; a refused song kept 1/2; a refused pick keeps
+  its key 1/2; keeps its file 1/2.
+
+REHEARSED (harness/tools/rehearse.py, which now carries a Pad drawing on a photo with a song across both
+versions): 30/30. A Pad drawing begun on the version before, over a photo with a song, its page left open: under this
+tree its line, its photo and its song are back, nothing asked for again, and another photo is picked. PUT BACK:
+every line is there (the one drawn under this tree too); the photo picked under this tree, which the version
+before has no way to, is ASKED FOR AGAIN BY NAME, never dropped without a word and never another photo in its
+place; the song is there. This tree again: the photo and the song are back. So a version put back does not lose a
+drawing; it asks for a photo the newer one attached, and the newer one, back, has it. (The tool's own row for the
+no-signal worker asked that the version before NOT know its script, and had been red by itself since that worker
+merged: it holds either way now.)
+
+RUN: the merge gate's own list 25/25 (verify_docs red once on the way: the module index is a made table, and was
+edited by hand; made again). The five suites that read the keys and the new one, side by side: all green but the
+new suite's own row for the wrap, which read a paper before it had been made. Then, the code still, EVERY SUITE
+THAT TAKES A FILE ON THE PAD OR KEEPS A DRAFT IN EITHER EDITOR, and those that weigh the editors' files: 80
+suites, three at a time, in a clean copy of dbae0df, the box given to it: 77.1 minutes, EVERY ONE GREEN, 11,398
+rows, none run twice. Among them verify_ownbytes 36/36, verify_amber 112/112, verify_drafts 108/108,
+verify_musicundo 106/106, verify_padedges 42/42, verify_songoff 17/17, verify_keepdrawing 41/41, verify_keepsheet
+28/28, verify_clouddrafts 121/121, verify_studio 120/120, verify_wrappaper 48/48, verify_flipdraft 28/28,
+verify_flipedges 30/30, verify_parity 436/436, verify_ux 491/491, verify_a11y 485/485, verify_theme 177/177,
+verify_text 245/245, verify_composer 62/62, verify_sharedrules 107/107, verify_padopen 44/44, verify_firstopen
+17/17, verify_linkpage 61/61, verify_jsstrip 41/41, verify_player_isolation 85/85, verify_seam 628/628,
+verify_inline 235/235, verify_helpclaims 47/47, verify_docs 170/170. Two of the eighty are near CI's ten minutes,
+as they were before this and not by it (verify_ux 497 s, verify_musicdoors 521 s): the checks' hour, to split.
+- NOT RUN: the full battery, which main runs after the merge.
+- NOT READ COLD, AND SO NOT MERGED: the agreements ask that a change to where things live be rehearsed and read
+  cold, by a reader given the code and what it is for and none of the reasoning. That reader is a helper, and
+  helpers want the owner's word (the evening handoff's fourteenth). Up as a pull request, and asked.
+
+NOT TESTED HERE: an iPhone, where IndexedDB has gone unanswered before (the store's own notes); nothing here waits
+on an answer it does not get: the roll call is 300 ms, and a sweep that fails takes nothing.
+
+LEARNED:
+- A ROW THAT ASKS FOR A DELETE IS ASKED WHAT THE DELETE WAS FOR. Two old rows wanted the stored photo gone as a
+  draft opened; what they protected was "a reload never brings back the photo before". The rows say that now.
+- THE LISTENER THAT RUNS FIRST HAS NOT SEEN THE VERDICT. The draft took a picked file at the pick; the editor
+  refused it a moment later. Whatever takes something before a check has run needs to hear the check's no.
+- A WAIT THAT RAISES STOPS THE SUITE AT THE FIRST THING A BROKEN BUILD DID NOT DO: six breaks "went red" by
+  stopping it, with no row's name. Every wait in the new suite answers yes or no, and the rows say what is there.
+- THREE BREAKS STAYED GREEN, and each was code no row held: a key named before its bytes had landed, the page's
+  own sweep as it opens, the sweep a pick asks for. Each has its row now, or would have come out.
+- A LIST OF "SUITES THAT READ THE KEY" MADE BY A WORD WAS TWO TOO MANY: `@pad:photo` is a drawer's opener in two
+  suites' own shorthand.
+- A REHEARSAL'S OWN ROWS GO STALE AS WHAT WAS NEW MERGES. One had been red by itself for days, in a tool nothing
+  runs but a person.
