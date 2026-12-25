@@ -13761,7 +13761,7 @@ refreshPendingCards();
 
 // ANOTHER TAB'S DRAWING IS WAITING (lib/othertab.js, T1), offered as the
 // Pad's is. A Flip autosave is already a Flip draft, so "Keep for later"
-// files it as it is (a photo or track its tab spilled stays with that tab).
+// files it as it is; one with a photo or a song stays waiting (`later`, below).
 // "Open it" keeps the animation on screen in Drafts as Save draft would (D2),
 // and "Draft restored" is the offer's to say, once no question is showing.
 // A draft on its way from the Library (?draft=) says nothing of the autosave,
@@ -13775,6 +13775,17 @@ if(flipSlot) flipSlot.offer({
   fresh: () => window.SkriblOtherTab.wordsAway(),
   later: (text, at) => {
     let d; try{ d = unpackFrames(JSON.parse(text)); }catch(e){ console.error('[skribl] a waiting animation could not be read:', e); return false; }
+    /* ITS PHOTO AND ITS SONG, OR IT STAYS WAITING (Dec 25; the Pad's rule since
+       the developer audit's sixth, editor_draft.js). A waiting flip's copy
+       holds no bytes: they are in the store, under one key for every tab
+       (flip:draft, flip:music), and whose those are nothing says. Filed as it
+       was, the draft had no photo and no song, and the waiting copy, the only
+       thing that knew which they were, was then removed: gone. So one whose
+       copy says its bytes are in the store is not filed without them. It
+       stays waiting, whole, and Open it brings it back as a reload would.
+       (When each flip's bytes have a key of their own, as the Pad's have,
+       this files them too: FUTURE.md 6bi 5.) */
+    if(d.mediaInIdb){ chip('Couldn\u2019t keep it \u2014 it stays waiting'); return false; }
     return window.SkriblOtherTab.keepLater('flip', d, at, d.text, chip);
   }
 });
