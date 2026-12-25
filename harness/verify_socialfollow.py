@@ -694,13 +694,20 @@ CFRAMES = r"""([ms]) => { window.__cf = []; const c = document.querySelector('[d
 
 # Every animation frame for `ms` from now: Home's pill's tint, the posts'
 # opacity, which posts are there, and where the page is scrolled.
+# BY THE FRAME'S OWN TIME (what requestAnimationFrame hands over), as the lists'
+# recorder below. Until Dec 24 this one alone read performance.now() as its turn
+# came: a frame whose read was held up behind other work looked a frame long when
+# it had been three, and three frames of an honest fade read as one step of 0.65
+# (main after #1526, "under Reduce Motion ... the posts only fade", dark: the row
+# asks for 0.35 or less). Made to happen first: one frame held 48 ms before the
+# read, and both of the pill's rows were red at 0.50; with this, green.
 PFRAMES = r"""([ms]) => { window.__pf = []; const seg = document.querySelector('[data-home-pill]'), sl = seg.querySelector('.fo-slider');
-  const swap = document.querySelector('[data-feed-swap]'), feed = document.querySelector('[data-feed]'), t0 = performance.now();
+  const swap = document.querySelector('[data-feed-swap]'), feed = document.querySelector('[data-feed]'), t0 = document.timeline.currentTime;
   const sig = () => [...feed.children].slice(0, 4).map(e => e.getAttribute('data-post') || e.className).join('|') + '#' + feed.children.length;
-  const step = () => { const r = sl.getBoundingClientRect();
-    window.__pf.push({ t: Math.round(performance.now() - t0), x: r.left, w: r.width, op: +getComputedStyle(swap).opacity, sig: sig(),
+  const step = now => { const r = sl.getBoundingClientRect();
+    window.__pf.push({ t: Math.round(now - t0), x: r.left, w: r.width, op: +getComputedStyle(swap).opacity, sig: sig(),
                        y: window.scrollY });
-    if (performance.now() - t0 < ms) requestAnimationFrame(step); };
+    if (now - t0 < ms) requestAnimationFrame(step); };
   requestAnimationFrame(step); }"""
 
 # Every animation frame for `ms` from now: the lists' pill's tint, each list's
