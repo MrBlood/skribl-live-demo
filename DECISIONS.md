@@ -77392,3 +77392,38 @@ gives a page another room again, which nothing here measures.
 WAITING FOR THE OWNER: "Is C still yes, at this size?" (#1532, with its long run and its breaks in its own
 description). Everything else on the evening handoff's list as it was.
 
+## After v331 -- Flip: a waiting flip with a photo stays waiting, as the Pad's does (a way to lose a photo, found reading Flip's own code; Dec 25, about 12:40 to 3:00 AM)
+
+FOUND reading flip.js for the developer audit's fifth (two tabs, one photo: the Pad's mend is its own entry). Not
+in the audit, not in the record. A bug fix: merged on green.
+
+WHAT IT WAS. Two tabs of Flip, and one has a flip with a photo or a song. That flip ends up waiting (the other
+tab drew last), and the next visit asks about it. "KEEP FOR LATER" FILED IT IN DRAFTS WITHOUT ITS PHOTO AND ITS
+SONG, and then removed the waiting copy, the only thing that knew which photo it was. flip.js said so itself: "a
+photo or track its tab spilled stays with that tab". It did not stay anywhere: the draft had none, and the bytes
+in the store are whichever tab saved last.
+- WHY: a waiting flip's copy holds no bytes (`mediaInIdb`). They are in the store under one key for every tab
+  (`flip:draft`, `flip:music`), and whose those are nothing says.
+- THE PAD HAD THE SAME, mended on Dec 24 (#1526, the audit's sixth): a waiting drawing that names a photo is not
+  filed without it. Flip's own Keep for later was not asked the same question then.
+
+THE MEND: Flip does what the Pad does. A waiting flip whose copy says its bytes are in the store is NOT FILED
+WITHOUT THEM. It stays waiting, whole; Flip says so in the Pad's words ("Couldn't keep it — it stays waiting");
+and Open it brings it back as a reload would. A flip with no photo and no song is filed as before.
+- WHEN EACH FLIP'S BYTES HAVE A KEY OF THEIR OWN, as the Pad's have with the fifth, Keep for later can file them
+  too: Flip's own piece of that mend, next (FUTURE.md 6bi 5, which has what it takes).
+
+THE PAD: not touched.
+
+CHECK: verify_drafts, TWO TABS: a flip with a photo in one tab (its photo in the store, its copy saying so and
+holding no bytes), a line in the other, both closed; the next visit is asked, Keep for later is pressed: "Couldn't
+keep it — it stays waiting", the question still standing, the waiting copy still there, nothing filed.
+SHOWN RED: @@BREAKS@@
+
+RUN: @@RUN@@
+
+NOT TESTED HERE: an iPhone.
+
+LEARNED:
+- A MEND TO ONE EDITOR'S WAY OF LOSING A THING IS LOOKED FOR IN THE OTHER'S, AT THE SAME DOOR. The Pad's Keep for
+  later was mended; Flip's, the same button, filed a flip without its photo, and its own comment said so.
