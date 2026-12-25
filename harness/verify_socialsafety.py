@@ -832,15 +832,35 @@ with sync_playwright() as p:
               f"a count {ok_st}; no token {no_token}; another site's {foreign}; first after shown {late_first}; not a count {not_a_count};"
               f" too long {too_long}; a GET {reads}")
         # A FLOOD FILLS NOTHING: six hundred a minute at the most, whoever sends them, and no table is written.
+        # THE RULE IS A MINUTE'S, AND THE MINUTE MOVES (main red after #1532, and not of it: "the first 429 at 593 of
+        # 640; before it [204], after [204, 429]"). The counts this section sent before the flood are in the same
+        # minute's room, which is why the first refusal comes a little before the six hundredth; and each of them
+        # leaves that room as it turns a minute old. This row asked that EVERY count after the first refusal be
+        # refused, which holds only while none of the earlier ones turns a minute old before the flood has ended: on a
+        # runner slow enough to put the flood a minute after them, a few more were taken, as the limit is built to
+        # take them. So the row holds the rule itself: never more than six hundred taken inside a minute, and one
+        # taken after the first refusal only in the room an earlier count left.
         rows_before = db("select count(*) from social_rate_events")[0][0]
-        flood = [c.post_json("/pace", {"page": "home", "lead": 1, "first": 2, "shown": 3})[0] for _ in range(640)]
+        flood, sent_at = [], []
+        for _ in range(640):
+            sent_at.append(time.monotonic())
+            flood.append(c.post_json("/pace", {"page": "home", "lead": 1, "first": 2, "shown": 3})[0])
         rows_after = db("select count(*) from social_rate_events")[0][0]
         first_no = flood.index(429) if 429 in flood else None
-        check("a flood fills nothing: within a minute the six hundredth count is the last taken, every one after it is told to wait"
-              " (429), and nothing is written to the site's tables for any of them",
-              first_no is not None and 500 <= first_no <= 600 and set(flood[:first_no]) == {204} and set(flood[first_no:]) == {429}
-              and rows_after == rows_before,
-              f"the first 429 at {first_no} of 640; before it {sorted(set(flood[:first_no or 0]))}, after {sorted(set(flood[first_no or 0:]))};"
+        took = [at for at, st in zip(sent_at, flood) if st == 204]
+        # A count is taken as its answer is made, a moment after it was sent: so 601 taken, the first and the last
+        # sent under a minute apart, is more than six hundred in a minute whichever way the moments fell.
+        crowded = [i for i in range(600, len(took)) if took[i] - took[i - 600] < 59.0]
+        late = flood[first_no:].count(204) if first_no is not None else 0
+        lasted = sent_at[-1] - sent_at[0]
+        check("a flood fills nothing: no more than six hundred counts are taken in any minute, whoever sends them. The first told"
+              " to wait (429) comes by the six hundred and first, every count before it having been taken; after it one is taken"
+              " only in the room left by a count from before the flood as that turns a minute old, so no more of them than"
+              " there were; and nothing is written to the site's tables for any of them",
+              first_no is not None and 500 <= first_no <= 600 and set(flood) == {204, 429} and set(flood[:first_no]) == {204}
+              and not crowded and (late <= 600 - first_no or lasted >= 59.0) and rows_after == rows_before,
+              f"the first 429 at {first_no} of 640, in {lasted:.1f} s; answers {sorted(set(flood))}; taken after the first refusal {late}"
+              f" (the room earlier counts could leave: {600 - (first_no or 0)}); 601 taken inside a minute {len(crowded)} times;"
               f" rate rows {rows_before} -> {rows_after}")
 
         st, text = Client().get("/privacy")

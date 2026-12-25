@@ -78117,6 +78117,126 @@ own environment (`pip-audit -r` over constraints.txt's pins, with `--no-deps --d
 THE PRIVATE PAGE made this session, the owner's: "Blooby: your own post, after a friend draws back"
 (https://claude.ai/artifact/G2TZBKHbftGobELELW41dx), the corrected one, with the true pictures.
 
+## After v331 -- Main red after #1532, and not of it: the stopwatch's flood row asked more of a minute than a minute holds (Dec 25, about 7:00 to 7:30 AM)
+
+MAIN'S RUN AFTER #1532 (51788240330), every job read at 7:02 AM: 29 green and ONE RED, sqlite 14/16,
+verify_socialsafety 56/57: "a flood fills nothing: within a minute the six hundredth count is the last taken, every
+one after it is told to wait (429)", with "the first 429 at 593 of 640; before it [204], after [204, 429]". #1532 is
+a post's own page and touches nothing of the stopwatch. THE IPHONE ENGINE'S FIRST LOOK AT #1532'S ROW WAS GREEN, as
+were both lanes' draw-back suites. Main's watch opened issue #1538 at 7:01 AM.
+- READ BY ITS OWN NUMBERS FIRST. The limit (social/running.py, PHONE_A_MINUTE) keeps the last six hundred counts
+  it took and refuses one more while the oldest of them is under a minute old. The counts the section itself sends
+  before the flood (the taps, the Pad and Flip opened over a page, the address's own guards) are in that room, which
+  is why the first refusal comes at 593 and not 600. And each of them LEAVES the room as it turns a minute old. The
+  row asked that EVERY count after the first refusal be refused. That holds only while none of the earlier ones
+  turns a minute old before the flood has ended; on a runner slow enough to put the flood's last tenth of a second
+  a minute after one of them, the limit takes one more for each, as it is built to. Blooby was right and the row
+  was not.
+- ALONE HERE: 15/15 (section 0), and with ten busy loops beside it on this box's four cores, 15/15 again: the
+  moment is a tenth of a second wide, and a loaded box does not find it by itself.
+- MADE TO HAPPEN BEFORE THE MEND (a copy of the suite for the purpose, the code untouched: the flood begun 58.3 s
+  after the address's own guards, its tail slowed so the moment is not missed): THE ROW AS IT WAS, RED, "the first
+  429 at 597 of 640; before it [204], after [204, 429]", main's words but for the count; and on the same run THE
+  ROW AS MENDED, green: "taken after the first refusal 3 (the room earlier counts could leave: 3)".
+- THE MEND (the row; nothing of Blooby changes): it holds the rule itself. Every answer is a count taken or told
+  to wait; the first told to wait comes by the six hundred and first, every count before it taken; never 601 taken
+  inside a minute (each count's own time is kept); after the first refusal one is taken only in the room an
+  earlier count left, so no more of them than there were; and no table is written.
+- SHOWN RED: four breaks and a control (harness/tools/breaks.py, the suite's part 0, each on a copy of the code
+  with a server of its own), each red by the row's name with its own numbers: no limit at all ("the first 429 at
+  None", 601 inside a minute 40 times); seven hundred a minute (the same); a refusal that empties the room ("taken
+  after the first refusal 45 (the room earlier counts could leave: 6)"); a count that writes a row ("rate rows 14
+  -> 24"); the control 15/15.
+- RUN: verify_socialsafety whole, alone, 57/57 (3.2 minutes); verify_docs and the merge gate's list on the branch
+  as pushed. NOT RUN: anything else: one row of one suite changed, and nothing of Blooby.
+
+LEARNED: A ROW ABOUT "SO MANY A MINUTE" HOLDS THE MINUTE. What the suite itself did in the minute before is in
+the same room, and leaves it while the row is still looking. A row that says "the Nth is the last" is a fact about
+one moment; the rule is "never more than N inside the time", and each try's own time is what shows it.
+
+## After v331 -- Main red after the morning's handoff, and not of it: a first open was counted before its last files had come (Dec 25, about 7:40 to 8:30 AM)
+
+MAIN'S RUN AFTER #1537 (51792859770, the handoff: documents), every job read at 7:41 AM: 29 green and ONE RED,
+sqlite 2/16, verify_firstopen 16/17: "the measure sees a heavier first open: one more script is one more file and
+its bytes", with "130 -> 132 files; the files after the page +52,633 B, the script 40,007 B". Its own Pad row, the
+same run: "130 files, 499,441 B". Main's watch opened issue #1540 at 7:39 AM.
+- READ BY ITS OWN NUMBERS. 52,633 less the script's 40,007 is 12,626 B, and one file. On this box main's Pad
+  reads 131 files and 512,059 B, every run: 12,618 B and one file more than CI's 130. editor_draft.js, the last
+  script in the Pad's page, is 12,626 B as it comes over the wire in Blooby's dress. So CI's plain open had not
+  counted editor_draft.js, and its heavier open had.
+- THE FIRST GUESS WAS WRONG, AND TRYING TO MAKE IT HAPPEN SAID SO. Cal's first reading: the page had arrived in
+  pieces and its last tag was read after the mark. Made to happen (the page handed over in two pieces, the last
+  tag 1.5 s late): the count did not move, 131. The Pad's scripts are `defer`: none runs until the whole page has
+  been read, so no tag is ever seen after the mark. Nothing was mended on that guess.
+- WHAT IT WAS. The browser writes a file into its list of what the page asked for AS THE FILE FINISHES COMING,
+  not as it is asked for. The Pad's mark is set as app.js ends; the scripts after app.js in the page were asked for
+  with all the others and may still be on their way then (a line can be drawn while they come: verify_padopen).
+  The suite counted as soon as it saw the mark. On a quiet box editor_draft.js lands 17 ms after the mark and the
+  count, 50 ms on, has it; on a slow runner it had not landed.
+- MADE TO HAPPEN BEFORE THE MEND (the suite as it was, behind a proxy that holds editor_draft.js back 1.5 s for the
+  plain Pad's open): the Pad "130 files, 499,437 B", and the row RED, "130 -> 132 files; the files after the page
+  +52,633 B, the script 40,007 B": main's words to the byte.
+- AND THE POST BOX'S COUNT HAD BEEN LOW FROM ITS FIRST DAY. The same proxy, which slows every file a little: the
+  Pad in a post box read 129 files as the mark was seen and 133 once every file had come. Its last three
+  (drawback.js, editor_compose.js, handover.js) had never landed by the count, here or on CI: every run has
+  said "130 files, 509,517 B", and its first open is 133 files and 520,933 B. NO LINE IS MOVED: 141 files and
+  530,000 B stand, and it is inside them, with 9,067 B of room where the run had been saying 20,482. The Pad
+  (131 files, 512,062 B, 7,938 B of room) and Flip (126, 537,238 B) read as they did.
+- THE MEND (the check; nothing of Blooby changes): the count waits until the page has been read to its end and
+  every script of its own has run (DOMContentLoaded), waited for by name. Every file asked for before the mark is
+  in the list by then. The cut is still the mark: what the page asks for by itself afterwards (the ears, How it
+  works) is asked after it, and stays out.
+- THE SAME LATE FILE, AFTER: 17/17, the Pad 131 files and 512,067 B, the row green ("131 -> 132 files; +40,007 B").
+- RUN: verify_firstopen whole, alone, 17/17; verify_docs and the merge gate's list on the branch as pushed.
+
+FOR THE SPEED WORK, WHICH USES THIS MEASURE NEXT (FUTURE.md 6ay 18b): the post box has 9 KB of room, not 20; and
+the two-tabs fix as it stands on its branch adds about 5 KB to every first open (its five scripts, comments
+stripped, as they come over the wire), which would leave the Pad under 3 KB. Said in that pull request.
+
+LEARNED:
+- A GUESS AT A RED IS MADE TO HAPPEN BEFORE ITS MEND, AND THIS ONE DID NOT HAPPEN. The agreements say it; the
+  first mend was written, with its reasons, in the suite's own comment, before the two-piece page had been tried.
+  It read well and was wrong, and it would have merged green: the wait it added was the right wait for another
+  reason.
+- A LIST THE BROWSER FILLS AS THINGS FINISH IS NOT A LIST OF WHAT WAS ASKED. Asked of it early, it is short, and
+  short reads as good: a budget's count that can only err low gives false greens for as long as nobody adds
+  them up. The post box's had for five days.
+- THE NUMBER THAT DOES NOT MATCH IS THE WAY IN: 12,626 B was one file's own size.
+
+## After v331 -- Main red after #1539, and not of it: the iPhone engine's walk waited for a post's page while standing on one (Dec 25, about 8:17 to 8:35 AM)
+
+MAIN'S RUN AFTER #1539 (51799814782; the flood row's mend, a check), every job read at 8:17 AM: 29 green and ONE
+RED, the iPhone engine's lane, webkit_smoke.py 34/35: "a friend draws back on it: theirs under the pen, a line of
+the friend's own, and it is posted", with "the pen's post O7m5r1eQoI4; theirs under 1; posted O7m5r1eQoI4". The
+THIRD red of the morning, a different job each time, and the third that was a check's.
+- READ BY ITS OWN NUMBERS: the id the walk read for the friend's new post is the id of the post being answered.
+  The walk's `send` presses Post and waits "for a post's page" (an address with /p/ in it), then 0.7 s, then reads
+  the address. A draw-back is made FROM the page of the post it answers, which is a post's page already: the wait
+  was over before it began, and what decided was the 0.7 s. On a runner where the draw-back took longer than that
+  to reach the server and come back, the walk read the address it was standing on.
+  harness/tools/story_walk.py, the same story for a person to watch, waits for another address than the hill's;
+  the walk on the iPhone's engine did not.
+- THE FIRST TRY AT MAKING IT HAPPEN PROVED NOTHING, and is said so it is not tried again: the friend's posts held
+  1.5 s by the script (a route that sleeps). The walk as it was: green. A pause in the script stops the script's own
+  clock as well, so the 0.7 s could not run out while the post was held.
+- MADE TO HAPPEN BEFORE THE MEND (the walk on Chromium, as its own header says it is checked here; the friend's
+  page sending its own posts 1.5 s late, held inside the page): the walk as it was, RED, "the pen's post
+  5E2l_7yd_Ro; theirs under 1; posted 5E2l_7yd_Ro", main's shape, and the two rows after it red too (the walk had
+  gone on before the draw-back was posted at all); the walk as mended, the same lateness: 35/35.
+- THE MEND (the walk's `send`; nothing of Blooby changes): it waits for a post's page OTHER THAN THE ONE IT IS ON.
+- RUN: the walk whole on Chromium, twice, as above; verify_docs and the merge gate's list on the branch as pushed.
+  NOT RUN HERE: WebKit itself, which this box has not; its lane runs after the merge.
+
+THE CHECKS' HOUR, said as the agreements ask: about an hour and a quarter of this morning went to three reds on
+main, each a check's and none Blooby's (#1539, #1541, this), worked beside the two-tabs fix. Each was made to happen
+before it was mended; two first tries at that were wrong and said so. The hour a day is spent, and a little over.
+
+LEARNED:
+- A WAIT THAT IS ALREADY TRUE IS A PAUSE. "Wait for a post's page" on a post's page waits for nothing, and the
+  number that follows it is the real wait. A wait names what will be different.
+- A HOLD MADE BY THE SCRIPT HOLDS THE SCRIPT. To make a slow answer happen, it is slowed where it is made (in the
+  page, or in the server), never by sleeping in the thing that is timing it.
+
 ## After v331 -- Each drawing's own bytes: two tabs, two photos, and neither comes back over the other's (the developer audit's fifth, the Pad); and a pick the editor refuses changes nothing (Dec 24, night, to Dec 25, 2 AM; up, and waiting for a cold read)
 
 THE AUDIT'S FIFTH, the last of its fourteen not mended ("A drawing can come back over another tab's photo", High).
