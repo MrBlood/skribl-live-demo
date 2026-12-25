@@ -76865,3 +76865,126 @@ LEARNED:
 - "DOES IT SHOW" HAD BEEN ASKED FOR THREE DIFFERENT THINGS: is there a photo, is it on, and was it removed while
   being read. Each needs its own question; the third was found only when the first two were pulled apart.
 - A THING READ IN THE CODE IS SAID AS READ, NOT AS FOUND, until a row is red on it (Flip's photo and the post).
+
+## After v331 -- Three small looks, the owner's yes to all: the Pad's two lines where there is a Studio, Make's fit and fade, and the arrow keeps the piece (Dec 24, the yes at about 1:48 PM; built to about 7:20 PM)
+
+THE PAGE, made that morning for the picks on "Blooby, walked" that needed the owner's eye before anything was
+touched ("Blooby: three small looks": each question with the real screen as it is, light and dark, at the owner's
+phone's size, the options beside it, measured, and at its foot "If it is all yes", seven lines). THE OWNER, about
+1:48 PM: "Three small looks is yes to all".
+
+THE SEVEN, in the page's words, and what each became:
+1. "From the Studio, the paper's line reads 'This paper stays with your drawing'." BUILT.
+2. "From the Studio, the line above reads 'Blooby records as you go — Done keeps it in your Studio'." BUILT.
+3. "Make after a draw-back: fit, and the fade." BUILT.
+4. "Your own post: I mock my two ideas, unless you tell me yours." A MOCK, not a build: NOT MADE in this session,
+   and owed. It is the next session's first job for the owner ("Handoff, Dec 24 evening" has the scene and the
+   two ideas).
+5. "The Pad and Flip keep a Studio piece as you leave by the arrow." BUILT.
+6. "A piece that keeps itself goes by its date until you name it." As it is: nothing to build.
+7. "The new words stay as written." As they are: nothing to build.
+
+1 AND 2, THE PAD'S TWO LINES (_skribl_paper_pick.html, skribl_editor.html). The Studio says "Just you in here."
+One tap on Draw, and the first thing the Pad said was "Everyone sees it on this paper": the owner's line of Dec
+11, about the paper, and read straight after the Studio's promise it sounded like everyone sees the drawing.
+- WHERE THE PERSON HAS A STUDIO (the Pad's and Flip's own pages, signed in: `skribl_studio`), the paper's line
+  says the rule and nothing of being seen: "This paper stays with your drawing". The line above says where Done
+  puts the drawing, which has been true since that morning (#1522): "... records as you go — Done keeps it in
+  your Studio".
+- EVERYWHERE ELSE THE OWNER'S LINES AS THEY WERE: a post's Pad (Make's Draw), a draw-back, a page with no Studio.
+- FLIP: the paper's line is one include for both editors, so Flip's changes with it. The line above is the
+  Pad's alone: Flip has no Done, and its own line ("Add pages below — they flip into an animation") stays.
+- THE SAME SIZE, WEIGHT AND INK (13px, semibold, the paper's own ink): nothing of the look changes, so no
+  contrast changes. One line with room to spare on the owner's phone and on a small one (360 wide): the mock
+  measured 215px in a canvas 378 wide, 315 on the small phone.
+
+3, MAKE AFTER A DRAW-BACK (compose.js shown() and more(); social.css). The four quiet rows under a draw-back's
+drawing, and on the owner's phone the fourth was sliced through its words, 23 of its 44px showing.
+- FIT: with a drawing attached the box typed in starts two lines tall (54px) where it was three and a half
+  (92). It has one row of its own there and the sheet's floor for it, so it still grows with what is typed. On
+  the owner's phone the four rows are whole, 18px to spare.
+- FADE: where the sheet's scroll still holds something under its foot, its last 34px fade into the sheet, BY AS
+  MUCH AS IS LEFT TO SEE: whole with 34px or more below, less over the last of the way down, clear at the end.
+  The mock's fade was all or nothing; built that way it would pop as the end was reached, and nothing here pops
+  (Kind transitions). It is the content's own going, never a shadow laid over it (Crisp, not blurry), and the
+  one soft edge on the sheet. On a shorter phone (375 by 667) and on a computer the rows are under the foot
+  either way, and only the edge says they exist.
+- Read again whenever the scroll or anything in it changes size (a ResizeObserver): a drawing attached or taken
+  off, the rows, a line typed, the keyboard, the screen turned.
+
+5, THE ARROW KEEPS THE PIECE (lib/savedrafts.js, THE WAY BACK KEEPS THE PIECE TOO). Flip has no Done, so a Flip
+from the Studio reached it only by the menu's Save; a Pad left with a take still open had this device's copy
+alone.
+- Kept as Done keeps it (keepSelf): one piece, quiet, nothing sent while it is drawn; with nothing new since the
+  last keep nothing is written and the arrow goes at once.
+- THE ARROW WAITS FOR IT, TWO SECONDS AT MOST, as it already did for a piece on its way from Done. On a slow
+  signal that is the arrow taking up to two seconds. If the piece has still not landed, the arrow goes and the
+  piece is owed: it reaches the Studio by itself the next time the page opens or the signal is back, as at Done.
+- NOTHING IS SAID ON THE WAY OUT: a note risen as the page goes is a flicker nobody reads. A Studio that is full
+  says so at the next Done, as it does.
+- AND A MEND OF THAT MORNING'S OWN, found writing this: a POSTED drawing opened again (Wrap it again, the
+  Library's Edit) is the post's, never a piece of its own. Done there would have filed a copy of it in the
+  Studio as work in progress; so would the arrow. Neither does.
+
+CHECKS: verify_studio 24 (three rows) and 25 (five); verify_composer 14 (three).
+SHOWN RED: sixteen breaks, each on a copy of the code with a server of its own, every one red, every control
+green.
+- The two lines (control 3/3): the owner's line everywhere 1/3; the new line everywhere 2/3; "post it and it
+  replays" in the Studio 1/3; "Done keeps it" said to everybody 2/3; said to a visitor too 2/3.
+- The arrow (control 5/5): the arrow keeps nothing 1/5; not owed when the Studio cannot take it 4/5; a posted
+  drawing kept as a piece 4/5.
+- Make (control 3/3): three and a half lines still 1/3; three rows of its own still 1/3; no fade 1/3; the fade
+  all or nothing 2/3; the fade stays at the end 2/3; the fade misses a new size 1/3; and, after the long run's
+  find (below), the edge ignores how much is left 2/3; the edge has no mask 1/3 (all eight run again on the
+  mended rule, the control 3/3).
+
+RUN, TWICE.
+- FIRST with the audit's second fixes on one tree, since the two share a long run (main 3dc9bf9 with both changes
+  picked onto it, 866a219): 82 suites, three at a time, 85.5 minutes: 81 green (7,366 rows) and verify_surfaces
+  15/16, this change's own (above). This change's own suites there: verify_studio 120/120, verify_composer 62/62.
+- THEN, the rule mended and this branch on the new main (ba79d9f: the audit's second fixes, #1526, merged at 5:59
+  PM), EVERY SITE SUITE AND EVERY SUITE THAT READS THE SITE'S STYLESHEET, as a change to social.css asks
+  (WORKING-AGREEMENTS, "WHAT EVERY PAGE OF THE SITE CARRIES"): 42 suites, three at a time, 62 minutes, every one
+  green, 4,498 rows. Among them verify_surfaces 16/16, verify_composer 62/62, verify_studio 120/120, verify_social
+  74/74, verify_socialapp 137/137, verify_socialapp2 31/31, verify_socialposts 86/86, verify_socialposts2 153/153,
+  verify_socialcomments 208/208, verify_socialdrawback 246/246, verify_socialfollow 89/89, verify_socialprofile
+  118/118, verify_contrast 368/368, verify_seam 628/628, verify_inline 235/235, verify_text 245/245, verify_docs
+  170/170. verify_socialcomments took 746 s of the 900 CI gives it, as it has for days: on the list to split.
+- NOT RUN: the full battery; main runs it after the merge.
+
+NOT TESTED HERE: an iPhone, and Segoe UI. The fade is a CSS mask with a sum in a colour; a browser that will not
+take the sum keeps the whole fade (the first rule; the graded foot is behind @supports). For the owner's eye on the phone: the four
+rows after a draw-back, and the edge as the sheet is scrolled.
+
+THE FIRST RUN FOUND TWO THINGS:
+- THE NEW LINES WERE SAID TO SOMEBODY SIGNED OUT. A host names its Studio's address to a visitor too, who has
+  none: signed out, the Pad said "Done keeps it in your Studio", where Done keeps it on the device alone. The
+  row for "everywhere else" found it. The lines ask what the keeping asks now (a Studio, and signed in).
+- THE ROW FOR THE FOUR ROWS WAS TRUE OF ANY BOX: on a drawing made on a computer (816 by 612) Make has 139px
+  under the fourth row, and the words box could be any height. The owner's case is a drawing made on a phone
+  (378 by 428, the shape a draw-back takes from what it answers): 17px there at two lines, the mock's 18, and
+  cut at three and a half. The row draws back on one of those.
+
+AND THE LONG RUN FOUND A THIRD (verify_surfaces 15/16, with 81 suites green beside it):
+- THE MASK'S COLOUR WAS WRITTEN STRAIGHT INTO ITS RULE, four times, and the site's stylesheet stood at 17 colours
+  in rules against its ceiling of 13 (the owner's "All yes" of Nov 22: a new colour is a named token). A mask
+  reads only how see-through its colour is, so what it keeps is any solid one: named once now (`--cmp-kept`),
+  and the sheet is at 13.
+- AND WHAT STOOD BESIDE IT: the rule had two pairs of lines, the first "for a browser that will not take a sum in
+  a colour: the whole fade". A line with var() in it is never dropped as it is read, so such a browser would
+  have kept the second pair and, unable to work it out, shown no fade at all. The graded foot (`--cmp-foot`) is
+  behind @supports now, and the first rule is the whole fade: what the comment said is true by construction.
+- THE ROW READS THE MASK AS THE BROWSER PAINTS IT (its last stop: gone with 34px or more below, half with 17).
+  Nothing read it before: the rows read what the script said, and the stylesheet could have ignored it.
+- THE GATE HAS verify_surfaces AND TAKES A MINUTE AND A HALF. Run before the long run, and not only before the
+  push, it would have shown this 85 minutes sooner.
+
+LEARNED:
+- THE GATE FIRST, THEN THE BREAKS, THEN THE LONG RUN. The checks that read the code as text are the quickest and
+  were run last.
+- A LINE THAT SAYS WHERE A DRAWING IS KEPT ASKS WHAT THE KEEPING ASKS. `skribl_studio` reads like "this person
+  has a Studio" and means "this host has one".
+- A MOCK'S NUMBERS ARE OF ITS OWN SCENE. The mock was made on a post drawn on a phone; the first row was made
+  on the harness's own drawing, a computer's, and proved the fit of nothing.
+- THE MOCK SHOWED A FADE AND THE BUILD HAD TO DECIDE HOW IT ENDS. All or nothing pops at the last pixel; by as
+  much as is left to see does not.
