@@ -78604,7 +78604,8 @@ THE OWNER'S WORDS WHILE THIS WAS MENDED (Dec 25, morning; kept here so they are 
   says (not in overage; overage "included"; the week resets Tuesday Dec 29 at 4:00 PM): whether going past the
   limit is charged on the owner's plan cannot be seen from here, and was said so.
 - About 12:15 PM, told of the third read's findings, and asked: "After these mends and a green long run, may I
-  merge without a fourth read? My pick is yes." @@ANSWER@@
+  merge without a fourth read? My pick is yes." About 12:35 PM: "Yes". So it merges on green after the long
+  run; the follow-ups are read cold in their turn.
 - YOUR OWN POST, LOOKED AT ON THE OWNER'S PHONE (live since the night before; it had merged on pictures made
   here, "NOT TESTED ON AN IPHONE"). Asked three times this morning in a line; then, about 9:31 AM, "Not sure what
   I'm 👀 ng for?": the question had never said which screen. Answered with the screen and the tell (one of your
