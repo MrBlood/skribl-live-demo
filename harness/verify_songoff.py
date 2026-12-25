@@ -146,8 +146,13 @@ def run(b, name, path, key, case, text_ms=20000, saved_ms=25000):
         pg.mouse.move(box["x"] + box["width"] * 0.3 + i * 8, box["y"] + box["height"] * 0.4 + (i % 3) * 6)
     pg.mouse.up()
     saved = waits.until(pg, SAVED[name], f"{name}'s song kept", ms=saved_ms) if got_text else False
+    # The Pad's song has a key of its own, the kind and an id (the developer audit's fifth, verify_ownbytes): the
+    # record is read from the one the Pad holds, and the page's own puts are counted for the kind, whatever the id.
+    own = pg.evaluate("() => (typeof _mediaId !== 'undefined' && _mediaId.music) ? 'pad:music:' + _mediaId.music : null") if name == "Pad" else None
+    count = pg.evaluate("() => window.__off")
+    count["puts"][key] = sum(n for k2, n in count["puts"].items() if k2 == key or str(k2).startswith(key + ":"))
     out = {"text": pg.evaluate(TEXT_OF[name]), "text_s": text_s, "saved": saved,
-           "count": pg.evaluate("() => window.__off"), "stored": pg.evaluate(STORED, key), "errs": errs}
+           "count": count, "stored": pg.evaluate(STORED, own or key), "errs": errs}
     c.close()
     return out
 

@@ -25,11 +25,22 @@ both migration chains as Render runs them, in a real browser:
      pages too, through the no-signal worker this tree left on the device.
   4. THIS TREE again, and nothing wrong in its log.
 
+AND WHAT THE PAD KEEPS IN THE BROWSER (Dec 24, for the developer audit's fifth,
+each drawing's own bytes; Dec 25, a paper, and the old page left open): on the
+version before, a drawing begun on the Pad's own page over a photo, with a
+song, wrapped in a new paper, its page LEFT OPEN. Under this tree another tab
+opens the Pad (the same drawing, whole), draws on and tidies; then the page
+of the version before, still open, draws on: its drawing comes back with its
+photo, its song and its paper. Another photo is picked and another paper made.
+Put back, the drawing is whole and the photo picked under this tree is asked
+for again by name, never dropped without a word; and under this tree again
+it is there, with the song, wrapped in the paper made under this tree.
+
     python3 harness/tools/rehearse.py [locked] [--before origin/main]
 
 About three minutes. Not a suite: run it for a change to where things live, or
 to what a browser keeps (an address, a cookie's path, a service worker, the
-manifest), and before a deploy worth being careful about. The addresses it asks
+manifest, a draft's keys in its store), and before a deploy worth being careful about. The addresses it asks
 the version before for are the ones from before Dec 21 (/social/...), which this
 one still answers. Not here: a real phone, a real push service, PostgreSQL.
 """
@@ -180,6 +191,85 @@ BIG = """async (id) => { const tok = document.querySelector('meta[name="social-c
   return [r.status, body.length]; }"""
 WORKERS = """async () => (await navigator.serviceWorker.getRegistrations()).map(r => new URL(r.scope).pathname).sort()"""
 
+# The Pad's own draft, a drawing over a photo with a song: what the page shows of it, read off the page, in words both
+# versions have (the photo's own colour, the song's own length).
+PAD_HAS = """() => new Promise((done) => {
+  const out = { lines: typeof strokes !== 'undefined' ? strokes.length : null,
+                photo: !!(typeof photoBgImg !== 'undefined' && photoBgImg && photoBgImg._fileName && photoBgImg.getAttribute('src')),
+                song: (typeof audioEl !== 'undefined' && audioEl && audioEl._fileName && Number.isFinite(audioDuration)) ? Math.round(audioDuration * 10) / 10 : null,
+                asked: [typeof pendingPhotoMeta !== 'undefined' && !!pendingPhotoMeta, typeof pendingMusicMeta !== 'undefined' && !!pendingMusicMeta], rgb: null,
+                // the paper it is wrapped in: its picture's own length says which (both versions keep one this way)
+                paper: (() => { try { const k = window.SkriblWrapPaper && SkriblWrapPaper.keep(); return (k && k.fresh && k.fresh.picture) ? k.fresh.picture.length : null; } catch (e) { return null; } })() };
+  if (!out.photo) return done(out);
+  const im = new Image(); im.onerror = () => done(out);
+  im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 2; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 2, 2);
+    out.rgb = [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); done(out); };
+  im.src = photoBgImg.getAttribute('src'); })"""
+
+
+def one_colour_png(rgb=(220, 40, 40), w=48, h=36):
+    import struct, zlib
+    raw = b"".join(b"\x00" + bytes(rgb) * w for _ in range(h))
+    chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)  # noqa: E731
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+
+
+def short_wav(seconds=0.6, rate=8000):
+    import math, struct
+    body = b"".join(struct.pack("<h", int(9000 * math.sin(2 * math.pi * 440 * i / rate))) for i in range(int(seconds * rate)))
+    return (b"RIFF" + struct.pack("<I", 36 + len(body)) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 1, rate, rate * 2, 2, 16)
+            + b"data" + struct.pack("<I", len(body)) + body)
+
+
+# A new paper, made as the Post sheet's New makes one; `n` squares cut from it, so that two papers' pictures differ in
+# length. Both versions have these calls.
+NEW_PAPER = """([rgb, n]) => { const c = document.createElement('canvas'); c.width = 96; c.height = 72; const g = c.getContext('2d');
+  g.fillStyle = 'rgb(' + rgb.join(',') + ')'; g.fillRect(0, 0, 96, 72); for (let i = 0; i < n; i++) g.clearRect(i * 9, i * 5, 4 + i, 4);
+  const pic = c.toDataURL('image/png');
+  return Promise.resolve(SkriblWrapPaper.fresh({ picture: pic, drawing: { version: 2, frames: [{ strokes: [] }] } }))
+    .then(() => { scheduleAutosave(); return pic.length; }); }"""
+# What the browser keeps for the Pad: the copy's own words for each file, and the store's keys.
+PAD_KEEPS = """() => { const d = JSON.parse(localStorage.getItem('skribl_autosave_v1') || 'null') || {};
+  return window.SkriblDraftStore.keys().then((ks) => ({ photo: d.photoMeta ? [d.photoMeta.name, d.photoMeta.id || null] : null,
+    music: d.musicMeta ? [d.musicMeta.name, d.musicMeta.id || null] : null, wrap: d.wrap ? [!!(d.wrap.paper && d.wrap.paper.left), d.wrap.id || null] : null,
+    keys: ks.filter((k) => typeof k === 'string' && k.indexOf('pad:') === 0).sort() })); }"""
+
+
+def line(pg, x, y, n=12):
+    box = pg.locator("#canvas").bounding_box()
+    pg.mouse.move(box["x"] + x, box["y"] + y)
+    pg.mouse.down()
+    for k in range(n):
+        pg.mouse.move(box["x"] + x + k * 7, box["y"] + y + (k % 4) * 5)
+    pg.mouse.up()
+
+
+def waited(pg, question, timeout=20000):
+    """Yes or no, never a stop: the row says what is there."""
+    try:
+        pg.wait_for_function(question, timeout=timeout)
+        return True
+    except Exception:        # noqa: BLE001
+        return False
+
+
+def pad_again(pg):
+    """The Pad's page loaded again, and what it shows once what it keeps has come back (or been asked for)."""
+    pg.goto(BASE + "/skribl-pad")
+    pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad", timeout=30000)
+    try:
+        pg.wait_for_function("() => (typeof photoBgImg !== 'undefined' && photoBgImg && photoBgImg._fileName && photoBgImg.getAttribute('src')) || (typeof pendingPhotoMeta !== 'undefined' && !!pendingPhotoMeta && !_restoring.photo)",
+                             timeout=15000)
+        pg.wait_for_function("() => (typeof audioEl !== 'undefined' && audioEl && audioEl._fileName && Number.isFinite(audioDuration) && audioDuration > 0) || (typeof pendingMusicMeta !== 'undefined' && !!pendingMusicMeta && !_restoring.music)",
+                             timeout=15000)
+    except Exception:        # noqa: BLE001 -- the row says what is there
+        pass
+    # ...and its paper, if the copy says it is wrapped in one whose picture was left out of it: back, or not coming.
+    waited(pg, """() => { const d = JSON.parse(localStorage.getItem('skribl_autosave_v1') || 'null'), k = window.SkriblWrapPaper && SkriblWrapPaper.keep();
+      return !(d && d.wrap && d.wrap.paper && d.wrap.paper.left) || !!(k && k.fresh && k.fresh.picture); }""", 12000)
+    pg.wait_for_timeout(600)
+    return pg.evaluate(PAD_HAS)
+
 
 def join(pg):
     """The first person, with a passkey, on the version before."""
@@ -268,7 +358,32 @@ def rehearse(p):
     home.goto(BASE + "/social/?show=everyone")
     settings.goto(BASE + "/social/you")
     settings.wait_for_timeout(700)
-    for q in (making, post, home, settings):
+    # ...and a drawing begun on the Pad's own page, over a photo, with a song: kept in this browser alone.
+    drawn = ctx.new_page()
+    drawn.goto(BASE + "/skribl-pad")
+    drawn.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad", timeout=30000)
+    drawn.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+    box = drawn.locator("#canvas").bounding_box()
+    drawn.mouse.move(box["x"] + 120, box["y"] + 140)
+    drawn.mouse.down()
+    for k in range(14):
+        drawn.mouse.move(box["x"] + 120 + k * 7, box["y"] + 140 + (k % 5) * 6)
+    drawn.mouse.up()
+    drawn.set_input_files("#photoInput", {"name": "image.png", "mimeType": "image/png", "buffer": one_colour_png()})
+    drawn.set_input_files("#musicInput", {"name": "song.wav", "mimeType": "audio/wav", "buffer": short_wav()})
+    drawn.wait_for_function("() => photoBgImg && photoBgImg._fileName && audioEl && audioEl._fileName && Number.isFinite(audioDuration) && audioDuration > 0", timeout=20000)
+    drawn.wait_for_function("() => draftIsDurable() && mediaDraft.photo === 'durable' && mediaDraft.music === 'durable'", timeout=30000)
+    # ...wrapped in a new paper, whose picture the version before keeps beside the photo
+    drawn.evaluate(NEW_PAPER, [[200, 60, 60], 3])
+    papered = waited(drawn, """() => { const d = JSON.parse(localStorage.getItem('skribl_autosave_v1') || 'null');
+      return !!(d && d.wrap && d.wrap.paper && d.wrap.paper.left) && draftIsDurable(); }""")
+    for _ in range(40):
+        if drawn.evaluate("() => SkriblDraftStore.keys().then((ks) => ks.some((k) => String(k).indexOf('pad:wrap') === 0))"):
+            break
+        drawn.wait_for_timeout(250)
+    pad_before = drawn.evaluate(PAD_HAS)
+    print("  the Pad's own draft:", pad_before, "its paper kept:", papered)
+    for q in (making, post, home, settings, drawn):
         q.on("pageerror", lambda e: page_errors.append(str(e)))
 
     print("\nTHIS TREE, in its place")
@@ -374,9 +489,86 @@ def rehearse(p):
     else:
         check("the Render address's top and Pad go to the site's", all(ask(RENDER + u)[:2] == (302, BASE + u) for u in ("/", "/skribl-pad")))
 
+    # THE PAGE OF THE VERSION BEFORE IS STILL OPEN, its scripts the old ones, and ANOTHER TAB OPENS THE PAD UNDER THIS
+    # TREE (the fix's own cold read, its first: this tree's tab took the old page's photo, song and paper from under
+    # it). The new tab opens the same drawing, whole; each file is given a key of its own, the copy names them, it
+    # draws on, and it tidies. Then the old page draws on, in the old code: it names its files by name alone, and
+    # never asks whether their bytes are still there.
+    beside = ctx.new_page()
+    beside.on("pageerror", lambda e: page_errors.append(str(e)))
+    pad_beside = pad_again(beside)
+    check("a second tab opens the Pad under this tree while the page of the version before is still open: the same drawing,"
+          " its line, its photo, its song and its paper, nothing asked for again",
+          bool(pad_before["paper"]) and pad_beside["lines"] == pad_before["lines"] and pad_beside["photo"] and pad_beside["rgb"] == pad_before["rgb"]
+          and pad_beside["song"] == pad_before["song"] and pad_beside["paper"] == pad_before["paper"] and pad_beside["asked"] == [False, False],
+          f"before {pad_before}; the second tab {pad_beside}")
+    named = None
+    for _ in range(80):
+        named = beside.evaluate(PAD_KEEPS)
+        if all((named.get(x) or [None, None])[1] for x in ("photo", "music", "wrap")):
+            break
+        beside.wait_for_timeout(250)
+    beside.evaluate("() => { const k = document.getElementById('addTakePill'); if (k && !k.hidden && k.getClientRects().length) k.click(); }")
+    line(beside, 200, 320)
+    waited(beside, "() => draftIsDurable() && mediaDraft.photo === 'durable' && mediaDraft.music === 'durable'", 30000)
+    took = beside.evaluate("() => padBytes.sweep()")
+    beside.wait_for_timeout(5600)          # ...and its own tidying, five seconds after it opened or let something go
+    after_tidy = beside.evaluate(PAD_KEEPS)
+    check("...this tree gives each of its files a key of its own and its copy names them; it draws on and tidies",
+          all((named.get(x) or [None, None])[1] for x in ("photo", "music", "wrap")), f"{named}; the tidying took {took}; kept after {after_tidy['keys']}")
+    # THE OLD PAGE DRAWS ON (its own scripts: it was never loaded again).
+    old_scripts = drawn.evaluate("() => typeof padPickTaken === 'undefined' && typeof padBytes === 'undefined'")
+    drawn.evaluate("() => { const k = document.getElementById('addTakePill'); if (k && !k.hidden && k.getClientRects().length) k.click(); }")
+    line(drawn, 150, 200)
+    waited(drawn, "() => draftIsDurable()", 30000)
+    drawn.wait_for_timeout(400)
+    old_wrote = drawn.evaluate(PAD_KEEPS)
+    pad_old_drew = drawn.evaluate(PAD_HAS)
+    beside.close()
+    # THE NEXT VISIT, under this tree: the newest drawing is the old page's.
+    pad_this = pad_again(drawn)
+    check("the page of the version before, left open, draws on after that (its copy names its files by name alone): its"
+          " drawing, the newest, comes back under this tree with every line, over ITS PHOTO (its own colour), with ITS SONG"
+          " (its own length), wrapped in ITS PAPER, nothing asked for again",
+          old_scripts and pad_old_drew["lines"] > pad_before["lines"] and pad_this["lines"] == pad_old_drew["lines"]
+          and pad_this["photo"] and pad_this["rgb"] == pad_before["rgb"] and pad_this["song"] == pad_before["song"]
+          and bool(pad_before["paper"]) and pad_this["paper"] == pad_before["paper"] and pad_this["asked"] == [False, False],
+          f"the old page was the old code: {old_scripts}; it wrote {old_wrote}; before {pad_before}; as the old page left it {pad_old_drew}; now {pad_this}")
+    pad_before = dict(pad_before, lines=pad_old_drew["lines"])
+    drawn.wait_for_timeout(3600)      # this tree gives a file kept by the version before a key of its own, a little after
+    drawn.evaluate("() => { const k = document.getElementById('addTakePill'); if (k && !k.hidden && k.getClientRects().length) k.click(); }")
+    box = drawn.locator("#canvas").bounding_box()
+    drawn.mouse.move(box["x"] + 160, box["y"] + 260)
+    drawn.mouse.down()
+    for k in range(10):
+        drawn.mouse.move(box["x"] + 160 + k * 7, box["y"] + 260 + (k % 4) * 5)
+    drawn.mouse.up()
+    drawn.wait_for_function("() => draftIsDurable() && mediaDraft.photo === 'durable' && mediaDraft.music === 'durable'", timeout=30000)
+    # ...and ANOTHER PHOTO, PICKED UNDER THIS TREE: its bytes are kept this tree's way alone, where the version before
+    # has never looked.
+    drawn.set_input_files("#photoInput", {"name": "picked-under-this-tree.png", "mimeType": "image/png", "buffer": one_colour_png((40, 60, 220))})
+    drawn.wait_for_function("() => photoBgImg && photoBgImg._fileName === 'picked-under-this-tree.png' && photoBgImg.getAttribute('src')", timeout=20000)
+    drawn.wait_for_function("() => draftIsDurable() && mediaDraft.photo === 'durable' && mediaDraft.music === 'durable'", timeout=30000)
+    # ...and ANOTHER PAPER, MADE UNDER THIS TREE (the cold read's eighth: the version before, put back, writes the copy
+    # again without the key the paper's bytes are under).
+    drawn.evaluate(NEW_PAPER, [[40, 60, 220], 6])
+    waited(drawn, """() => { const d = JSON.parse(localStorage.getItem('skribl_autosave_v1') || 'null'), k = SkriblWrapPaper.keep();
+      return !!(d && d.wrap && d.wrap.id && _wrapKept && _wrapKept.id === d.wrap.id && k && k.fresh) && draftIsDurable(); }""", 30000)
+    pad_drawn_on = drawn.evaluate(PAD_HAS)
+    kept_under_this = drawn.evaluate(PAD_KEEPS)
+
     print(f"\nPUT BACK — {ARGS.before} again")
     pg.goto(BASE + "/studio")
     serve(BEFORE)
+    pad_back = pad_again(drawn)
+    check("put back, the Pad's draft opens with every line (the one drawn under this tree too); the photo picked under this"
+          " tree, which the version before has no way to, is ASKED FOR AGAIN by name, never dropped without a word and never"
+          " another photo in its place; its song is there or asked for",
+          pad_back["lines"] == pad_drawn_on["lines"] and pad_drawn_on["lines"] > pad_before["lines"]
+          and pad_back["asked"][0] is True and not pad_back["photo"] and (pad_back["song"] is not None or pad_back["asked"][1]),
+          f"under this tree {pad_drawn_on}, kept as {kept_under_this}; put back {pad_back}")
+    drawn.wait_for_timeout(1500)      # the version before writes the copy again as it opens, without the paper's key
+    back_wrote = drawn.evaluate(PAD_KEEPS)
     for u in ("/", "/social/", "/social/studio", "/social/explore"):
         status, way, _ = follow(BASE + u, cookies(ctx))
         check(f"put back, {u} opens, never round and round", status == 200 and len(way) <= 2, f"{status} {way[1:]}")
@@ -394,13 +586,32 @@ def rehearse(p):
             app.evaluate("() => navigator.serviceWorker.controller ? new URL(navigator.serviceWorker.controller.scriptURL).pathname : null")]
     app.goto(BASE + "/explore")
     app.wait_for_timeout(600)
-    check("put back, the app's pages open through the no-signal worker left on the device (its script is nobody's on the"
-          " version before, so it stays as it is)",
-          script != 200 and left[0] and "/" in left[1] and left[2] == "/no-signal.js" and app.url == BASE + "/explore",
-          f"script {script}; {left}; {app.url}")
+    # (Written when the no-signal worker was new, this row asked that the version before NOT know its script, and
+    # went red by itself once that worker had merged: the version before is main, which has it. What it is for is
+    # the same either way: the app's pages open, the worker this tree left still behind them.)
+    check("put back, the app's pages open through the no-signal worker left on the device (the version before's own too, since"
+          " Dec 24; on one from before that its script is nobody's, and it stays as it is)",
+          left[0] and "/" in left[1] and left[2] == "/no-signal.js" and app.url == BASE + "/explore",
+          f"its script on the version before: {script}; {left}; {app.url}")
 
     print("\nTHIS TREE again")
     serve(ROOT)
+    pad_again_ = pad_again(drawn)
+    check("...and under this tree again the Pad's draft has its lines, the photo picked under this tree (its own colour) and its"
+          " song, nothing asked for again",
+          pad_again_["lines"] == pad_drawn_on["lines"] and pad_again_["photo"] and pad_again_["rgb"] == pad_drawn_on["rgb"] != pad_before["rgb"]
+          and pad_again_["song"] == pad_before["song"] and pad_again_["asked"] == [False, False], f"{pad_again_}")
+    drawn.wait_for_timeout(6500)      # past this tree's own tidying, five seconds after it opens
+    line(drawn, 180, 380)
+    waited(drawn, "() => draftIsDurable() && mediaDraft.photo === 'durable'", 30000)
+    drawn.evaluate("() => padBytes.sweep()")
+    pad_kept_on = pad_again(drawn)
+    check("...WRAPPED IN THE PAPER MADE UNDER THIS TREE, which the version before, put back, wrote into its copy with no key:"
+          " found among the papers kept, by its own bytes; and still there after this tree tidies, a line more and a reload",
+          bool(pad_drawn_on["paper"]) and pad_drawn_on["paper"] != pad_before["paper"] and pad_again_["paper"] == pad_drawn_on["paper"]
+          and pad_kept_on["paper"] == pad_drawn_on["paper"] and pad_kept_on["photo"] and pad_kept_on["rgb"] == pad_drawn_on["rgb"],
+          f"made under this tree {pad_drawn_on['paper']} (the first {pad_before['paper']}); the version before wrote {back_wrote};"
+          f" this tree again {pad_again_['paper']}; after tidying and a reload {pad_kept_on}")
     back.goto(BASE + "/social/@owner")
     check("an old address lands", back.url == BASE + "/@owner", back.url)
     app.goto(BASE + "/")

@@ -48,9 +48,108 @@
  *   slot.wouldMove()      a write now would move another tab's drawing aside
  *                         (a flush with nothing new skips it, or a tab closing
  *                         would make its older drawing the newest)
+ *   slot.texts()          every drawing this slot keeps, as text: the newest
+ *                         and each one waiting, this tab's and every other's.
+ *                         null if any of them will not read (so nothing is
+ *                         ever concluded from part of the list)
  *
  * Both editors call the same few; what differs is passed in -- how a drawing
  * becomes a draft, and what this tab is holding now.
+ *
+ * EACH DRAWING'S OWN BYTES (the developer audit of Dec 24, its fifth: "a
+ * drawing can come back over another tab's photo"). A photo, a song and a
+ * wrap's paper are too big for the slot, so their bytes go to the store
+ * (lib/draftstore.js), and they went there under ONE key for every tab: tab
+ * B's photo took the place of tab A's, and A's drawing, opened again, came
+ * back over B's photo when the two files had one name (a phone names its
+ * photos alike), and with no photo at all when they had two.
+ *
+ *   var bytes = SkriblOtherTab.bytes({ name, store, bases, texts, live,
+ *                                      legacy, loose, hold, held, unhold })
+ *   bytes.mint()          a key of its own for a file just attached: an id,
+ *                         which the drawing's copy names beside the file's name
+ *   bytes.key(base, id)   where those bytes are kept ('pad:photo:<id>'); with
+ *                         no id, the old one key ('pad:photo')
+ *   bytes.note()          say again what this page holds (below): after
+ *                         anything it took up or let go
+ *   bytes.has(base, id)   are the bytes there? Rejects when the store cannot
+ *                         be asked: that is not "no" (a holder writes what is
+ *                         not there again, and must not for a silence)
+ *   bytes.find(base, id, name)   the record a copy means, { key, id, rec } or
+ *                         null: under its own key; or, named with no key,
+ *                         under the old one key, or where that key's bytes
+ *                         were moved to (below), by the same name
+ *   bytes.places(base)    for a paper named with no key, which has no name to
+ *                         go by: the keys to try, in order (the old one key,
+ *                         where its bytes were moved to, then the papers kept,
+ *                         newest first)
+ *   bytes.sweep()         take away what no drawing names and nobody holds
+ *                         (below). A promise of the keys it took.
+ *
+ * WHAT IS UNDER AN ID NEVER CHANGES: another file is another id. So two tabs
+ * that opened one drawing hold one id, and neither can change what the other
+ * reads.
+ *
+ * NOTHING IS TAKEN AWAY WHILE A DRAWING NAMES IT OR A PAGE HOLDS IT, and the
+ * sweep is the only thing that takes bytes away. A key goes when no copy this
+ * slot keeps (texts()) names its id AND no open page holds it. What goes then
+ * goes at once.
+ *
+ * WHO HOLDS WHAT IS WRITTEN DOWN, NOT ASKED (Dec 25; the fix's own cold read).
+ * The first build asked: a roll call, and nobody answering in 300 ms was read
+ * as nobody being there. A tab asleep in the background answers nothing, nor
+ * does a busy one, and its photo went from under it; with somebody answering,
+ * what was let go was kept "a day", counted from when the file was ATTACHED,
+ * so yesterday's photo went at once all the same. So each page writes what it
+ * holds beside the slot (`<key>:holds:<page>`, { at, ids }: slot.hold), as it
+ * takes a file up and at every save, and takes its note away as it goes
+ * (pagehide, unless the browser is keeping the page for Back). A sweep reads
+ * every note. No question is asked, so a page that cannot answer loses
+ * nothing. A note seven days old is a page that died without saying so, and
+ * is ignored and removed: a page asleep that long finds, when it wakes and
+ * saves, that its bytes are gone, and writes them again from the file in hand
+ * (the editor's own doing: editor_draft.js bytesStillThere). If the copies or
+ * the notes cannot all be read, nothing goes.
+ *
+ * THE OLD ONE KEYS ('pad:photo', with no id) are a page of the code before
+ * this's, or a copy's that names a file and no key. A page of that code may
+ * still be open, holding in memory what it wrote there, and it writes no
+ * note: it will name its file again, by name alone, at its next save, and it
+ * never asks whether its bytes are still there. So an old one key is never
+ * simply deleted. It is MOVED, by the first sweep that sees it and whoever
+ * names it: copied to a key of its own, its place written down (`<key>:old`,
+ * { base: [{ id, name, at }, ...] }, the newest first), and only then
+ * deleted, and only if it is still the record that was copied (store.delIf:
+ * another page may have written there meanwhile). A copy that names a file
+ * with no key is looked for under the old one key first and then, by the
+ * same name, where that key's bytes went (find). Each place is remembered a
+ * month, and for as long after as a copy still names that kind with no key.
+ * Why moved, and at once (Dec 25, the fix's second cold read; until then it
+ * stayed for as long as a copy named it so): put the version before back (a
+ * rollback), and that code draws whatever is under the old one key under any
+ * drawing whose photo has that NAME. A drawing left waiting by that code can
+ * name it for weeks, and a newer drawing's photo has the same name, as a
+ * phone's do. Gone from there, that code asks for the photo again by name.
+ * WHAT THIS CANNOT MEND: a copy written by the code before names its file by
+ * name alone, so wherever its bytes are looked for, the same name is the same
+ * file, as it always was for that code. Every copy THIS code writes names a
+ * key.
+ * A PAPER HAS NO NAME. A copy that says a paper and no key (the version
+ * before, put back, writes one) is found its bytes among the papers kept, by
+ * the lengths of what the copy left out (places; lib/wrappaper.js merge). So
+ * while any copy names a paper so, the eight newest papers that nothing
+ * names are not taken: they are all that are ever tried for it (`loose`).
+ * This code's own copies never say a paper with no key: one written before
+ * a first paper's bytes have landed says the key they are going to
+ * (`wrap.to`, editor_draft.js wrapKept), which is tried first and alone.
+ *
+ *   slot.hold(ids)        write down what this page holds (a page's note)
+ *   slot.held()           what every OTHER page's note names, or null if one
+ *                         of them will not read; a note seven days old is
+ *                         removed
+ *   slot.unhold()         this page's note, taken away
+ *   slot.amend(text)      this tab's own drawing, where it WAITS, said again
+ *                         (a key that has just landed, named): never the slot
  */
 (function (global) {
   'use strict';
@@ -100,6 +199,7 @@
     var OWNER = key + ':owner';
     var WAIT = key + ':waiting:';
     var KEPT = key + ':kept';   // sessionStorage: "Open it" kept this tab's drawing in Drafts
+    var HOLDS = key + ':holds:';   // what each open page holds, by its bytes' ids (bytes(), below)
     var adopted = null;   // the owner record of the drawing this tab opened
     var frozen = false;   // set by "Open it": this page is about to reload
     var alive = {};       // writers that answered the roll call
@@ -112,6 +212,49 @@
         if (m.here) alive[m.here] = true;
       };
     } catch (_) { chan = null; }
+
+    /* WHAT THIS PAGE HOLDS, WRITTEN DOWN (the header: WHO HOLDS WHAT). Written
+       when it changes, and again every ten minutes it is said, so that a page
+       somebody is using never has an old note. Nothing held is no note. */
+    var STALE = 7 * 24 * 60 * 60 * 1000, AGAIN = 10 * 60 * 1000;
+    var heldText = null, heldAt = 0;
+    function hold(ids) {
+      var s = ls();
+      if (!s) return false;
+      var list = (ids || []).filter(Boolean).map(String).sort();
+      var text = list.join(','), now = Date.now();
+      // (...unless it is no longer there: the browser's storage emptied under the page.)
+      if (text === heldText && now >= heldAt && now - heldAt < AGAIN && (!list.length || s.getItem(HOLDS + me) !== null)) return true;
+      try {
+        if (list.length) s.setItem(HOLDS + me, JSON.stringify({ at: now, ids: list })); else s.removeItem(HOLDS + me);
+        heldText = text; heldAt = now;
+        return true;
+      } catch (_) { heldText = null; return false; }   // no room: said again at the next asking
+    }
+    function unhold() {
+      heldText = null;
+      try { ls().removeItem(HOLDS + me); } catch (_) {}
+    }
+    /* ALL OR NOTHING, as texts() is: a note that will not read may be a
+       page's that holds something. One seven days old is a page that died
+       without saying so (a note in the future is a clock set back, and
+       counts as new). */
+    function held() {
+      var s = ls(), out = [], dead = [];
+      if (!s) return null;
+      try {
+        for (var i = 0; i < s.length; i++) {
+          var k = s.key(i);
+          if (!k || k.indexOf(HOLDS) !== 0 || k === HOLDS + me) continue;
+          var rec = JSON.parse(s.getItem(k));
+          if (!rec || !Array.isArray(rec.ids)) return null;
+          if (Date.now() - rec.at >= STALE) { dead.push(k); continue; }
+          for (var j = 0; j < rec.ids.length; j++) out.push(String(rec.ids[j]));
+        }
+        dead.forEach(function (k) { s.removeItem(k); });
+      } catch (_) { return null; }
+      return out;
+    }
 
     function owner() {
       try { return JSON.parse(ls().getItem(OWNER) || 'null'); } catch (_) { return null; }
@@ -152,6 +295,25 @@
       } catch (_) {}
     }
 
+    /* THIS TAB'S OWN DRAWING, WHERE IT WAITS, SAID AGAIN (Dec 25; the fix's second
+       cold read). A tab whose drawing another tab has moved aside may learn
+       something its waiting copy does not say yet: the key its paper's bytes
+       have just landed under. It must not write the slot for that (its older
+       drawing would become the newest); but the copy that waits is its own.
+       Only if one waits: a copy another tab has opened or filed since is not
+       made again. True if it was said. */
+    function amend(text) {
+      var s = ls();
+      if (!s || frozen) return false;
+      try {
+        var cur = s.getItem(WAIT + me);
+        if (!cur) return false;
+        var rec = JSON.parse(cur);
+        s.setItem(WAIT + me, JSON.stringify({ w: me, at: (rec && rec.at) || Date.now(), data: text }));
+        return true;
+      } catch (_) { return false; }
+    }
+
     function adopt() { adopted = owner(); }
     // Would a write now move another tab's drawing aside? A tab closing with
     // nothing new must not: it would make its old drawing the newest.
@@ -172,6 +334,26 @@
         } catch (_) {}
       }
       return out.sort(function (a, b) { return b.at - a.at; });
+    }
+
+    /* Every drawing this slot keeps, as text, for whoever asks what they
+       name (bytes(), below). ALL OR NOTHING: a list with one copy missing
+       would say that copy names nothing. */
+    function texts() {
+      var s = ls(), out = [];
+      if (!s) return null;
+      try {
+        var cur = s.getItem(key);
+        if (cur) out.push(cur);
+        for (var i = 0; i < s.length; i++) {
+          var k = s.key(i);
+          if (!k || k.indexOf(WAIT) !== 0) continue;
+          var rec = JSON.parse(s.getItem(k));
+          if (!rec || typeof rec.data !== 'string') return null;
+          out.push(rec.data);
+        }
+      } catch (_) { return null; }
+      return out;
     }
 
     var bar = null;
@@ -269,8 +451,210 @@
     }
 
     return { id: me, read: function () { var s = ls(); return s ? s.getItem(key) : null; },
-             write: write, remove: remove, adopt: adopt, offer: offer, waiting: waiting, hide: hide, wouldMove: wouldMove,
-             frozen: function () { return frozen; } };
+             write: write, amend: amend, remove: remove, adopt: adopt, offer: offer, waiting: waiting, hide: hide, wouldMove: wouldMove,
+             texts: texts, hold: hold, held: held, unhold: unhold, frozen: function () { return frozen; } };
+  }
+
+  /* EACH DRAWING'S OWN BYTES (the header says why and the rule). `opts`:
+       name     the slot's own key: the old keys' places are written beside it
+       store    lib/draftstore.js (get, put, del, keys, has, delIf)
+       bases    the kinds this editor keeps (['pad:photo', 'pad:music', ...])
+       texts    () -> every copy that may name an id, or null (slot.texts)
+       live     () -> the ids this page holds now, written yet or not
+       legacy   (base, texts) -> true while a copy still names a file of
+                this kind and no id: where the old one key's bytes went is
+                remembered for it
+       loose    the kinds whose bytes a copy with no key is found among by
+                the bytes themselves (a paper has no name): while a copy
+                names one so, none of that kind is taken
+       hold, held, unhold   the slot's own (slot.hold, slot.held, slot.unhold) */
+  var DAY = 24 * 60 * 60 * 1000, OLD_KEPT = 30 * DAY;
+  function bytes(opts) {
+    var store = opts.store, bases = opts.bases || [];
+    var OLD = opts.name + ':old';   // where each old one key's bytes went: { base: [{ id, name, at }, ...] }, the newest first
+    var loose = opts.loose || [];
+    var fresh = {};     // ids made in this turn, before the page has put them where live() finds them
+    var parking = {};   // ids being written for what an old one key held
+    var left = false;   // the page has gone (pagehide): it holds nothing, whatever is asked after
+    function holding() {
+      var ids = {};
+      (opts.live ? opts.live() : []).forEach(function (id) { if (id) ids[id] = true; });
+      Object.keys(fresh).forEach(function (id) { ids[id] = true; });
+      Object.keys(parking).forEach(function (id) { ids[id] = true; });
+      return Object.keys(ids);
+    }
+    function note() {
+      if (left || !opts.hold) return;
+      try { opts.hold(holding()); } catch (_) {}
+    }
+    /* An id is this page's from the moment it is made: written down here,
+       before its bytes are, so that no sweep sees a key nobody holds yet
+       (unless there was no room to write the note: what a sweep then takes,
+       its holder writes again when it next asks). The page puts it where
+       live() finds it in the same turn. */
+    function mint() {
+      var id = Date.now().toString(36) + '.' + Math.random().toString(36).slice(2, 10);
+      fresh[id] = true;
+      note();
+      Promise.resolve().then(function () { delete fresh[id]; });
+      return id;
+    }
+    function keyOf(base, id) { return id ? base + ':' + id : base; }
+    // An id begins with when it was made.
+    function made(id) {
+      var at = parseInt(String(id).split('.')[0], 36);
+      return isFinite(at) ? at : 0;
+    }
+    function has(base, id) {
+      if (!store || !id) return Promise.resolve(true);
+      var k = keyOf(base, id);
+      if (store.has) return store.has(k);
+      // (A store with no way to ask for one key: its list, unless it has just failed to give one.)
+      return store.keys().then(function (ks) {
+        if (store.degraded && store.degraded()) throw new Error('the store could not be asked');
+        return ks.indexOf(k) >= 0;
+      });
+    }
+    function del(k) { return store.del(k).then(function () { return k; }, function () { return null; }); }
+
+    function oldRead() {
+      try {
+        var o = JSON.parse(ls().getItem(OLD) || '{}'), out = {};
+        if (!o || typeof o !== 'object') return null;
+        Object.keys(o).forEach(function (base) {
+          var list = (Array.isArray(o[base]) ? o[base] : [o[base]]).filter(function (e) { return e && e.id; });
+          if (list.length) out[base] = list;
+        });
+        return out;
+      } catch (_) { return null; }
+    }
+    function oldWrite(o) {
+      try {
+        if (Object.keys(o).length) ls().setItem(OLD, JSON.stringify(o)); else ls().removeItem(OLD);
+        return true;
+      } catch (_) { return false; }
+    }
+    function wants(base, texts) {
+      try { return !!(opts.legacy && opts.legacy(base, texts)); } catch (_) { return true; }   // a copy that will not read may
+    }
+    /* Is what is under a key now the record that was read? Asked of the
+       record as stored, inside the delete's own transaction (store.delIf). */
+    function sameRecord(cur, rec) {
+      if (!cur) return false;
+      if (typeof rec.json === 'string') return cur.json === rec.json;
+      if (cur.name !== rec.name) return false;
+      return (cur.savedAt || 0) === (rec.savedAt || 0);
+    }
+    /* AN OLD ONE KEY, MOVED (the header: THE OLD ONE KEYS). Copied first, its
+       place written down second, deleted last and only if unchanged: stopped
+       anywhere on the way, the bytes are still somewhere a copy can find
+       them. A promise of the old key when it went, else null. */
+    function park(base) {
+      return store.get(base).then(function (rec) {
+        if (!rec) return null;
+        var id = mint();
+        parking[id] = true;
+        var done = function () { delete parking[id]; note(); };
+        return store.put(keyOf(base, id), rec).then(function () {
+          var o = oldRead();
+          if (!o) throw new Error('the old keys\' places cannot be read');
+          o[base] = [{ id: id, name: rec.name || null, at: Date.now() }].concat(o[base] || []);
+          if (!oldWrite(o)) throw new Error('no room to write its place down');
+          return store.delIf(base, function (cur) { return sameRecord(cur, rec); });
+        }).then(function (went) { done(); return went ? base : null; }, function (e) { done(); throw e; });
+      });
+    }
+    /* The record a copy means (the header). Named with no key: the old one
+       key first, as it always was; then, by the same name, where that key's
+       bytes were moved to, the newest so moved that is still there. What is
+       under the old one key by another name is still handed back, so the
+       caller can say whose it found. */
+    function find(base, id, name) {
+      if (!store) return Promise.resolve(null);
+      if (id) return store.get(keyOf(base, id)).then(function (rec) { return rec ? { key: keyOf(base, id), id: id, rec: rec } : null; });
+      return store.get(base).then(function (rec) {
+        var there = rec ? { key: base, id: null, rec: rec } : null;
+        if (rec && (name == null || rec.name === name)) return there;
+        var o = oldRead();
+        var went = ((o && o[base]) || []).filter(function (e) { return name == null || e.name === name; });
+        return went.reduce(function (found, e) {
+          return found.then(function (hit) {
+            return hit || store.get(keyOf(base, e.id)).then(function (moved) { return moved ? { key: keyOf(base, e.id), id: e.id, rec: moved } : null; });
+          });
+        }, Promise.resolve(null)).then(function (hit) { return hit || there; });
+      });
+    }
+    function places(base) {
+      if (!store) return Promise.resolve([]);
+      return store.keys().then(function (ks) {
+        var o = oldRead() || {}, went = (o[base] || []).map(function (e) { return e.id; }), out = [];
+        var ids = ks.filter(function (k) { return typeof k === 'string' && k.indexOf(base + ':') === 0; })
+                    .map(function (k) { return k.slice(base.length + 1); })
+                    .sort(function (x, y) { return made(y) - made(x); });
+        if (ks.indexOf(base) >= 0) out.push({ key: base, id: null });
+        went.forEach(function (id) { if (ids.indexOf(id) >= 0 && out.length < 8) out.push({ key: keyOf(base, id), id: id }); });
+        ids.forEach(function (id) { if (went.indexOf(id) < 0 && out.length < 8) out.push({ key: keyOf(base, id), id: id }); });
+        return out;
+      });
+    }
+    function sweep() {
+      if (!store) return Promise.resolve([]);
+      return store.keys().then(function (ks) {
+        // Read AFTER the keys: a copy or a note written meanwhile is seen.
+        var texts = opts.texts(), others = opts.held ? opts.held() : [], old = oldRead();
+        if (!texts || !others || !old) return [];
+        note();
+        var mine = holding(), now = Date.now(), dropped = false;
+        // Asked once a kind, and only when it matters: it reads every copy through.
+        var asked = {}, wanted = function (base) { if (!(base in asked)) asked[base] = wants(base, texts); return asked[base]; };
+        Object.keys(old).forEach(function (base) {
+          var keep = old[base].filter(function (e) { return now - e.at < OLD_KEPT || wanted(base); });
+          if (keep.length !== old[base].length) dropped = true;
+          if (keep.length) old[base] = keep; else delete old[base];
+        });
+        if (dropped) oldWrite(old);
+        var named = function (id) {
+          if (mine.indexOf(id) >= 0 || others.indexOf(id) >= 0) return true;
+          for (var b in old) { if (old[b].some(function (e) { return e.id === id; })) return true; }
+          return texts.some(function (t) { return t.indexOf(id) >= 0; });
+        };
+        var gone = [], olds = [], spared = {};
+        ks.forEach(function (k) {
+          if (typeof k !== 'string') return;
+          bases.forEach(function (base) {
+            // MOVED, WHOEVER NAMES IT (the header: THE OLD ONE KEYS), and only by a store that can then delete it
+            // safely: without that every sweep would copy it again.
+            if (k === base) { if (store.delIf) olds.push(base); return; }
+            if (k.indexOf(base + ':') !== 0) return;
+            var id = k.slice(base.length + 1);
+            // ...and while a copy names a paper with no key, its bytes are among the papers kept (`loose`): the
+            // eight newest that nothing names stay, which are all that are ever tried for it (places); the older go.
+            if (!id || named(id)) return;
+            if (loose.indexOf(base) >= 0 && wanted(base)) (spared[base] = spared[base] || []).push(id); else gone.push(k);
+          });
+        });
+        Object.keys(spared).forEach(function (base) {
+          spared[base].sort(function (x, y) { return made(y) - made(x); }).slice(8).forEach(function (id) { gone.push(keyOf(base, id)); });
+        });
+        return Promise.all([Promise.all(gone.map(del)),
+                            Promise.all(olds.map(function (base) { return park(base).catch(function () { return null; }); }))])
+          .then(function (r) { return r[0].concat(r[1]).filter(Boolean); });
+      }).catch(function () { return []; });
+    }
+    if (global.addEventListener) {
+      // The page is going, and is not being kept for Back: it holds nothing now.
+      global.addEventListener('pagehide', function (e) {
+        if (e && e.persisted) return;
+        left = true;
+        if (opts.unhold) { try { opts.unhold(); } catch (_) {} }
+      });
+      // ...and a page that is shown again, or seen again, has not gone after all (kept for Back; or an engine that
+      // says pagehide of a page it only put away): it says what it holds again.
+      var back = function () { if (left) { left = false; note(); } };
+      global.addEventListener('pageshow', back);
+      if (doc && doc.addEventListener) doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'visible') back(); });
+    }
+    return { mint: mint, key: keyOf, note: note, has: has, find: find, places: places, sweep: sweep };
   }
 
   /* WHAT BOTH EDITORS DO WITH THE QUESTION'S TWO ANSWERS, on their own pages
@@ -307,5 +691,5 @@
   /* `line()`: the question's line itself ({ bar, words, open, later, x }), for a
      keeper with a store of its own; `words(at)` and `noRoom`, what it says. */
   global.SkriblOtherTab = { slot: slot, line: line, words: waitingWords, noRoom: NO_ROOM,
-                            keepLater: keepLater, keepShown: keepShown, wordsAway: wordsAway };
+                            keepLater: keepLater, keepShown: keepShown, wordsAway: wordsAway, bytes: bytes };
 })(window);

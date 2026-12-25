@@ -580,7 +580,11 @@ with sync_playwright() as pw:
     # -------------------------------------------------------------------- bin
     if part("bin"):
         print("\nTHE BIN'S UNDO")
-    STORE = {"Pad": """() => new Promise((done) => { SkriblDraftStore.get('pad:music').then((r) => done(r ? { size: r.blob ? r.blob.size : null, name: r.name } : null), () => done('error')); })""",
+    # The Pad's: the bytes under the key the drawing's copy names (each song has a key of its own since the developer
+    # audit's fifth, verify_ownbytes; a song the bin took is let go, not deleted, so "gone" is a copy that names none).
+    STORE = {"Pad": """() => new Promise((done) => { let m = null; try { const r = localStorage.getItem('skribl_autosave_v1'); m = r ? JSON.parse(r).musicMeta : null; } catch (e) {}
+               if (!m || !m.name) return done(null);
+               SkriblDraftStore.get(m.id ? 'pad:music:' + m.id : 'pad:music').then((r) => done(r ? { size: r.blob ? r.blob.size : null, name: r.name } : null), () => done('error')); })""",
              # Flip keeps the song's bytes beside its draft since the speed fixes
              # (flip.js musicBlob; 'flip:music'), as the Pad keeps its file.
              "Flip": """() => new Promise((done) => { SkriblDraftStore.get('flip:music').then((r) => done(r ? { size: r.blob ? r.blob.size : null, name: r.name } : null), () => done('error')); })"""}

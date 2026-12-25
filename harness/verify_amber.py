@@ -339,8 +339,8 @@ with sync_playwright() as p:
     s = pg.evaluate(STATE)
     check("Pad GREEN once a track is attached — its bytes are in IndexedDB",
           "partial" not in s["cls"], f"{s['text']!r} dot={s['dot']}")
-    ok_bytes = pg.evaluate("""() => window.SkriblDraftStore.get('pad:music')
-        .then(r => !!(r && r.blob && r.blob.size > 0)).catch(() => false)""")
+    ok_bytes = pg.evaluate("""() => window.SkriblDraftStore.get('pad:music:' + _mediaId.music)
+        .then(r => !!(r && r.blob && r.blob.size > 0)).catch(() => false)""")   # the song's own key (verify_ownbytes)
     check("because the attach stored them", ok_bytes is True)
 
     print("\nPAD — a pending record is the same amber, the same route, the same way out (v294)")
@@ -456,32 +456,42 @@ with sync_playwright() as p:
     # carried that verdict for the whole session: one rejected write was a
     # permanent amber over media that was loaded and in front of the user.
     # Flip re-spills the whole payload on every save and heals by itself.
-    def pad_page(hook):
+    def pad_page(hook, first=1):
         pg = b.new_page(viewport={"width": 1280, "height": 900}, color_scheme="dark")
         pg.goto(BASE+"/skribl-pad", wait_until="load"); waits.settle(pg, 1200)
         pg.evaluate("() => localStorage.clear()")
-        pg.evaluate("""(hook) => { const orig = SkriblDraftStore.put.bind(SkriblDraftStore); window.__puts = 0;
-            SkriblDraftStore.put = (k, v) => { window.__puts++; return (window.__puts === 1) ? hook() : orig(k, v); }; }""".replace("hook()", hook))
+        pg.evaluate("""(first) => { const orig = SkriblDraftStore.put.bind(SkriblDraftStore); window.__puts = 0;
+            SkriblDraftStore.put = (k, v) => { window.__puts++; return (window.__puts <= first) ? hook() : orig(k, v); }; }""".replace("hook()", hook), first)
         box = pg.locator("#canvas").bounding_box()
         return pg, box
     def stroke(pg, box, y):
         pg.mouse.move(box["x"]+120, box["y"]+y); pg.mouse.down()
         for i in range(50): pg.mouse.move(box["x"]+120+i*3, box["y"]+y+math.sin(i/4)*30)
         pg.mouse.up()
-    pg4, box4 = pad_page("Promise.reject(new Error('transient'))")
+    # THE BYTES SET OUT AS THE EDITOR TAKES THE FILE (Dec 25, editor_draft.js padPickTaken: a pick is the drawing's
+    # once the editor has looked at it), and the pill speaks at a save, of that save. So the refusal is held
+    # through the attach's own save (the write as the file is taken, and that save's retry): amber then, by name.
+    # (The row had refused one write and looked half a second after the pick: it read an amber said in the same
+    # turn as the pick, which only a write refused at once, in that turn, ever got.)
+    pg4, box4 = pad_page("Promise.reject(new Error('transient'))", first=2)
     stroke(pg4, box4, 120); waits.settle(pg4, 1800)
-    pg4.set_input_files("#musicInput", WAV); pg4.wait_for_timeout(500)   # before the attach's own save retries
+    pg4.set_input_files("#musicInput", WAV)
+    try:
+        pg4.wait_for_function("() => window.__puts >= 2 && durableRev === draftRev && mediaDraft.music === 'failed'", timeout=8000)
+    except Exception:  # noqa: BLE001 -- the row says what is there
+        pass
     s = pg4.evaluate(STATE)
-    check("Pad: amber after the store refuses the bytes once", "partial" in s["cls"], f"{s['text']!r}")
+    check("Pad: amber after the store refuses the bytes, as the file is taken and again at the save that follows",
+          "partial" in s["cls"] and pg4.evaluate("() => window.__puts") == 2, f"{s['text']!r} puts={pg4.evaluate('() => window.__puts')}")
     r4c, r4why = try_click(pg4, "#autosaveStatusDismiss"); pg4.wait_for_timeout(500)
     check("Pad: acknowledged", r4c and pg4.evaluate("() => document.getElementById('autosaveStatus').hidden") is True, r4why)
     stroke(pg4, box4, 260); waits.settle(pg4, 2500)
     s = pg4.evaluate(STATE)
     puts = pg4.evaluate("() => window.__puts")
     check("Pad: the next save retries the write, the bytes land, and the pill speaks again — green",
-          puts >= 2 and "partial" not in s["cls"] and pg4.evaluate("() => document.getElementById('autosaveStatus').hidden") is False,
+          puts >= 3 and "partial" not in s["cls"] and pg4.evaluate("() => document.getElementById('autosaveStatus').hidden") is False,
           f"puts={puts} {s['text']!r} hidden={pg4.evaluate('() => document.getElementById(\'autosaveStatus\').hidden')}")
-    ok4 = pg4.evaluate("""() => window.SkriblDraftStore.get('pad:music').then(r => !!(r && r.blob && r.blob.size > 0)).catch(() => false)""")
+    ok4 = pg4.evaluate("""() => window.SkriblDraftStore.get('pad:music:' + _mediaId.music).then(r => !!(r && r.blob && r.blob.size > 0)).catch(() => false)""")
     check("Pad: ...because the retry stored them", ok4 is True)
     pg4.close()
 
@@ -759,20 +769,25 @@ with sync_playwright() as p:
         const d = serializeSkribl(); d.photo = { data: png, name: 'new.png', fit: 'contain' }; (d.frames || []).forEach(f => { f.photo = d.photo; });
         loadSkribl(d);
         await new Promise(r => setTimeout(r, 1500));
-        const rec = await SkriblDraftStore.get('pad:photo');
-        const withPhoto = { pending: pendingPhotoMeta, stored: rec && rec.name, slot: mediaDraft.photo };
+        // Each file has a key of its own since the developer audit's fifth (verify_ownbytes): the opened draft's
+        // photo is kept under the key the drawing's copy names, and the session before's is nobody's any more.
+        const rec = _mediaId.photo ? await SkriblDraftStore.get('pad:photo:' + _mediaId.photo) : null;
+        const named = serializeAutosave().photoMeta;
+        const withPhoto = { pending: pendingPhotoMeta, stored: rec && rec.name, slot: mediaDraft.photo,
+                            named: named ? [named.name, !!named.id && named.id === _mediaId.photo] : null };
         const d2 = serializeSkribl(); delete d2.photo; (d2.frames || []).forEach(f => { delete f.photo; });
         pendingPhotoMeta = { name: 'image.jpg' };
         loadSkribl(d2);
         await new Promise(r => setTimeout(r, 800));
-        const rec2 = await SkriblDraftStore.get('pad:photo');
-        return { withPhoto, without: { pending: pendingPhotoMeta, stored: rec2 ? rec2.name : null } };
+        return { withPhoto, without: { pending: pendingPhotoMeta, key: _mediaId.photo, named: serializeAutosave().photoMeta || null } };
     }""", PNG)
-    check("Pad: opening a draft with a photo makes ITS photo the stored copy, and forgets the old one",
+    check("Pad: opening a draft with a photo makes ITS photo the kept one, under a key of its own that the drawing's copy names,"
+          " and forgets the old one",
           opened["withPhoto"]["pending"] is None and opened["withPhoto"]["stored"] == "new.png"
-          and opened["withPhoto"]["slot"] == "durable", str(opened))
-    check("Pad: opening a draft with no photo drops the old stored photo and asks about nothing",
-          opened["without"]["pending"] is None and opened["without"]["stored"] is None, str(opened))
+          and opened["withPhoto"]["slot"] == "durable" and opened["withPhoto"]["named"] == ["new.png", True], str(opened))
+    check("Pad: opening a draft with no photo leaves a drawing that names no photo and holds no key (the old one's bytes are"
+          " nobody's: a reload asks for none) and asks about nothing",
+          opened["without"]["pending"] is None and opened["without"]["key"] is None and opened["without"]["named"] is None, str(opened))
     # A store read still out when a document opens must not land the previous
     # session's file on it (the read is late; the slot has moved on).
     late = pgO.evaluate("""async () => {

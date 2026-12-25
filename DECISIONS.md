@@ -78236,3 +78236,732 @@ LEARNED:
   number that follows it is the real wait. A wait names what will be different.
 - A HOLD MADE BY THE SCRIPT HOLDS THE SCRIPT. To make a slow answer happen, it is slowed where it is made (in the
   page, or in the server), never by sleeping in the thing that is timing it.
+
+## After v331 -- Each drawing's own bytes: two tabs, two photos, and neither comes back over the other's (the developer audit's fifth, the Pad); a pick is the drawing's once the editor has taken it; and who holds what is written down, not asked (Dec 24, night, to Dec 25: built; read cold three times, and mended after each)
+
+THE AUDIT'S FIFTH, the last of its fourteen not mended ("A drawing can come back over another tab's photo", High).
+The Pad kept ONE photo, ONE song and ONE wrap's paper in the store for every tab (`pad:photo`, `pad:music`,
+`pad:wrap`), and a restore took whichever was there when its name matched, as a phone's photos' names do. Tab A
+draws on a photo; tab B adds another. A's drawing, opened again ("Open it"), came back over B's photo when the two
+files had one name, and with none ("Media missing") when they had two. A bug fix: merged on green, once rehearsed
+and read cold.
+
+THIS ENTRY IS WRITTEN AGAIN, WHOLE (it said it would be). The first build (Dec 24, night, to Dec 25, 2 AM) had
+thirty-six rows, forty-two breaks every one red, eighty suites green and a rehearsal, and was told to the owner as
+"Fixed for the Pad". Its cold read (5:07 to 5:40 AM, one helper, on the owner's "All yes") found seven faults at
+its edges and a list of smaller ones, two of them plain ways to lose a wrapping paper: the report is whole in
+"Handoff, Dec 25 morning". Mended for them, it was read cold a second time (9:20 to 10:03 AM, the owner's "Yes"),
+and that reader found four more at its edges and two that were older than the change: "READ COLD A SECOND TIME",
+below, and its report whole at the end of this entry. Mended again, it was read a third time (11:25 AM to 12:08
+PM, the owner's second "Yes"): two more faults of the mends' own, both timing, some small slips, and three gaps
+older than the change ("READ COLD A THIRD TIME", below, and that report after the second). What follows is the fix
+as it stands after all three. What the builds before did differently is said where it matters and nowhere else.
+
+THE MEND (editor_draft.js, EACH FILE'S OWN KEY; lib/othertab.js bytes(), one module for both editors;
+lib/draftstore.js, two new verbs):
+- A KEY OF ITS OWN FOR EACH FILE (`pad:photo:<id>`; the id begins with when it was made), and THE DRAWING'S COPY
+  NAMES IT (`photoMeta.id`, `musicMeta.id`, `wrap.id`). A restore asks for that key. A waiting copy is the slot's
+  text moved aside, so it names its own too. WHAT IS UNDER AN ID NEVER CHANGES: another file is another id. So two
+  tabs that opened one drawing hold one id, and neither can change what the other reads.
+- NO PAGE DELETES BYTES. What no copy names and no open page holds is the sweep's to take, and it goes at once,
+  as bytes always went when a drawing let them go.
+- WHO HOLDS WHAT IS WRITTEN DOWN, NOT ASKED (the reader's 1 and 3, one root). The first build asked: a roll call,
+  and nobody answering in 300 ms was read as nobody being there; with somebody answering, what was let go "stayed
+  a day", counted from when the file was ATTACHED. A tab asleep, a busy one and a page of the code before answer
+  nothing, and yesterday's photo was a day old the moment it was let go. Now each page writes a note beside the
+  slot of what it holds (`<key>:holds:<page>`, `{ at, ids }`: `slot.hold`), from the moment a key is made
+  (`mint()` says so itself, before the bytes are written) and again at every save, and takes it away as it goes
+  (pagehide, unless the browser is keeping the page for Back; a page shown or looked at again says it again). A
+  sweep reads every copy (`slot.texts()`), every other page's note (`slot.held()`) and what its own page holds
+  (`live()`): no question is asked, so a page that cannot answer loses nothing, and there is no day and no roll
+  call in the rule. If the copies, the notes or the old keys' places cannot ALL be read, nothing goes. A note
+  seven days old is a page that died without saying so: ignored and removed (a page asleep that long finds its
+  bytes gone when it wakes and saves, and writes them again: the holder, below).
+- THE OLD ONE KEYS ARE MOVED, NEVER DELETED, AND MOVED AT ONCE (1, 8's rollbacks, and the second read's 3). A page
+  of the code before may still be open, holding in memory what it wrote under `pad:photo`; it writes no note, it
+  will name its file again by name alone at its next save, and it never asks whether its bytes are there. So an
+  old one key is never simply deleted. It is MOVED by the first sweep that sees it, WHOEVER NAMES IT: copied to a
+  key of its own, its place written down (`<key>:old`, `{ base: [{ id, name, at }, ...] }`, the newest first: a
+  page of the code before can write there again, and that is moved too), and only then deleted, and only if it is
+  still the record that was copied (`store.delIf`, a compare-and-delete in one transaction). A copy that names a
+  file with no key is looked for under the old one key first and then, by the same name, where that key's bytes
+  went, the newest so moved that is still there (`bytes().find`); a paper, which has no name, is tried in order:
+  the old one key, where its bytes went, then the papers kept, newest first, each taken only if it is the paper
+  the copy left out (`places`, and lib/wrappaper.js's own length check). Each place is remembered a month, and for
+  as long after as a copy still names that kind with no key. Why moved, and at once: put the version before back,
+  and that code draws whatever is under the old one key under any drawing whose photo has that NAME. (Until the
+  second read it stayed where it was for as long as a copy named it so, and a drawing left waiting by the code
+  before can name one for weeks.)
+- A PICK IS THE DRAWING'S ONCE THE EDITOR HAS TAKEN IT, AND NOT BEFORE (4). The draft's listener runs first, on
+  the pick itself, before the editor has looked at the file. The first build took the file there and handed it
+  back on a refusal; a copy written while the editor was still looking named the old photo's name with the new
+  file's key, and a late refusal could leave the refused file named. Now the pick is held aside (`_picked`), and
+  everything the copy says goes on being about the file the page still shows. The editor says which
+  (editor_photo.js, editor_music.js, after their own check): `padPickTaken` makes the key, sends the bytes and
+  asks for a save that names them; `padPickRefused` changes nothing, and what the pick took the place of on the
+  page (a photo still coming back from the store, one asked for again) waits again and is asked of the store once
+  more (not while the page's own asking as it opened is still out: the third read's 6). AND A FILE RE-ADDED FOR THE DRAWING'S OWN RECORD, BY THE SAME NAME, GOES ON BEING NAMED AS THE RECORD NAMED
+  IT UNTIL ITS OWN BYTES HAVE LANDED (`_mediaWas`, `idNamed`: the second read's 1): by the record's key, or by its
+  name alone for a record from before the keys. So a visit in which the store answers nothing cannot turn a kept
+  file into one nothing names.
+- A PAPER'S KEY FOLLOWS ITS BYTES, AND IS NAMED ONLY ONCE THEY HAVE LANDED (2, 7, the third of 6, the first of
+  8). The first build made a key for every change of the wrap's whole text: a slider moved was megabytes written
+  again under a new name (eleven papers in the store after ten touches), and the copy named the new key before
+  anything was under it. Now a key is made only when what the paper WEIGHS changes (its picture, its recording,
+  its tune: what the quick record leaves out); how see-through it is and how it comes off ride in the quick
+  record. Until a new paper's bytes have landed the copy goes on naming the last that did, as it was kept then;
+  when they land a save names them, and only then is the one before nobody's. The bytes set out as the paper
+  changes, not at the save. A write that fails leaves the last good paper named, the pill says so as it does of
+  a photo, and each save tries again. Read back, the settings are the quick record's and the bytes the store's
+  (`wrapWhole`, which Keep for later uses too). A post does not forget a paper still owed; a document opened
+  forgets the paper of the one that made way (`wrapForget`). A TAB WHOSE DRAWING WAITS (another tab's is the
+  newest) SAYS ITS OWN WAITING COPY AGAIN, WHERE IT WAITS, when a key lands (`slot.amend`: the slot is not
+  touched); and WHILE ANY COPY NAMES A PAPER WITH NO KEY, NO PAPER IS TAKEN (`loose`), since a paper has no name
+  to be found by but its own bytes (the second read's 2). AFTER THE THIRD READ: a copy written before a first
+  paper's bytes have landed says the key they are GOING TO (`wrap.to`), which is tried first and alone on the way
+  back, so only the version before, put back, writes a paper with no key at all; for such a copy the eight newest
+  papers nothing names are kept, which are all that are ever tried for it, and the older go. A paper's write
+  still out when the sheet goes back to the paper already kept is nobody's when it lands (it became "the kept
+  paper"). And a paper with no bytes of its own (a ready-made one) tapped on the sheet PUTS THE KEPT PAPER AWAY,
+  it does not forget it: no copy says it, this page goes on holding it, and a tap back names it again with
+  nothing written.
+- A HOLDER PUTS BACK WHAT IS MISSING (6): a page with a file in hand asks the store, after a save that names it
+  (half a minute apart) and when the page is looked at again, whether its bytes are there, and writes again what
+  is not: a photo, a song, and the paper, at once. The half minute is counted on a clock that only goes forward,
+  from when the answer came. And a store that does not answer is "could not ask", never "not there"
+  (`store.has`, which rejects; the list of keys answers empty for a broken store, as it always has). A paper found
+  gone that the store will not take again is not "kept" until a write lands (the third read's 10a).
+- A POST'S OWN PAD HAS NO KEEPER (5): a compose page, the letter sheet, a post opened again keep no draft of the
+  Pad's, so they write nothing there, let nothing go and sweep nothing. (From before this change: the bin on such
+  a page deleted the Pad's own stored photo.)
+- KEEP FOR LATER FILES A WAITING DRAWING WITH ITS PHOTO, ITS SONG AND ITS PAPER (the audit's sixth, which #1526
+  mended "as far as 5 allows": it stayed waiting): their bytes are read by the keys the waiting copy names. One
+  from before the keys still stays waiting, and so does one whose bytes are not there. AND "OPEN IT" DOES NOT FILE
+  WHAT THE PAGE DOES NOT YET HOLD: while this tab's own song is still being checked, or its paper still being read
+  back or owed, or the Pad is asking for its photo or its song again (the third read's 1), its drawing waits whole
+  instead, its copy naming their keys (`padKeepShown`; older than this change); and Save draft does not file a
+  paper that is still being read back.
+
+THE READER'S EIGHT, EACH MADE TO HAPPEN BEFORE ITS MEND. Seven sections of new rows (10 to 16: the suite's second
+file, `verify_ownbytes2.py`), written against the first build's code (28cc091) and committed red (eb77a33) before
+any mend: TWENTY-TWO ROWS RED, each in the reader's own words for what a person loses.
+- 1, a page of the code before, still open beside a page of this (section 10): 5 red of 11. The old page awake, and
+  the old page answering nothing while the new one tidies: its drawing, drawn on after, came back without its
+  paper, and without its photo and its song when it was "asleep"; an old page that had posted lost the photo it
+  keeps on the page for its next drawing. (The suite cannot load the old code: CI's checkout has no history. Its
+  old page is that code's own slot writer, kept as it was; THE REHEARSAL RUNS THE REAL ONE, below.)
+- 2 and 7, a paper's bytes (section 11): 5 red of 7. Ten touches of See-through left eleven papers in the store; a
+  small change while the store refused writes, and a reload had no paper; another paper chosen while its write
+  would not land, and the copy named a key nothing was under; a paper still owed, and a post, and its bytes went.
+- 3, what another tab still holds (section 12): 3 red of 4. A photo attached yesterday, its drawing open in two
+  tabs, one removes it: it went from under the other, awake or not.
+- 4, a refused pick at its edges (section 13): 3 red of 4. A copy written while the editor still looked named the
+  old name with the new key; a file that was no picture, picked while the drawing's own photo was still coming
+  back, left the drawing with no photo; the reader's own steps (asked for again, a wrong file picked, refused)
+  left the refused file named and the photo's bytes for the sweep.
+- 5, a post's own Pad (section 14): 1 red of 2. The bin there deleted the Pad's own stored photo.
+- 6, a holder asks (section 15): 2 red of 4. A store that did not answer was read as "gone", and the pill said
+  "Saved without media" over a photo safely kept; the clock set back an hour, and the page never asked again.
+- 8, a copy from before by itself, and the version before put back (section 16): 3 red of 5. Opened and left
+  alone, nothing was ever named; a photo changed for another of the same name lay under the old one key for the
+  version before to draw under the newer drawing; a paper made since, and the version before put back, was swept.
+Of the reader's smaller ones: "Keep for later files the original file, not the smaller picture" and "a draft over
+the server's cap stays waiting" are as they were (no loss); "a clock set forward makes every id old" has nothing
+left to bite (no rule counts a file's age); and the guess that Keep for later drops A CAPTION TYPED ON THE POST
+SHEET is read off the code as true of the Pad, and older than this: its own pull request, next (below).
+
+AND SIX MORE, CAL'S OWN READ OF THE MENDS BEFORE ANY HELPER'S (each with a row):
+- a key of its own for an old file was asked for only if the file came back while the page was still on its
+  first drawing (the timer was set where the restore began, not where the file was taken);
+- a pick taken on a page that keeps a drawing over a host's page (a post's own Pad) asked for no save;
+- a page the browser kept for Back, shown again, stayed "gone" and wrote no note;
+- the old one keys were moved by a store that could not then delete them safely (every sweep would have copied
+  them again);
+- Keep for later filed a paper as it stood when its bytes were written, not as it was last set;
+- a document opened over a wrapped drawing went on naming the paper of the drawing that made way.
+
+FLIP: the keeper is the two editors' one module and Flip does not use it yet. FLIP HAS THE SAME FAULT (its photo,
+song and wrap under `flip:draft` and `flip:music`, one key for every tab, taken back by name), found reading for
+this: FLIP NEXT, a pull request of its own, with this design and not the first (FUTURE.md 6bi 5, written again).
+What Flip's page does take from this change today: `slot()` has four calls more, which Flip does not use
+(`texts`, `hold`, `held`, `unhold`), and lib/draftstore.js two verbs (`has`, `delIf`). Nothing Flip calls changed.
+
+CHECKS: a suite of its own in three files, the real Pad in two tabs of one browser, real files on the real inputs.
+`verify_ownbytes.py`, forty-eight rows (sections 1 to 9): two photos of one name and of two, a song each, a paper
+each (each drawing back with its own); Keep for later with its photo; a copy from before the keys (back from the
+old one key, a key of its own with one write, the old one key moved) and a restore that writes nothing; a
+key held while it is written; a photo asked for again and picked by hand; THE SWEEP'S RULE asked of the module
+itself with a store made for it (what goes and what stays; nothing if a copy, a note or a place will not read;
+an old one key moved whoever names it, copied first and deleted last and
+only if unchanged, moved twice and both places kept; a place remembered a month; no paper taken while a copy
+names one with no key; `find` and `places`), the store's two new verbs asked of the store itself (and of a store
+that does not answer), the slot's own list, the pages' notes (a note six days old read, one eight days old
+removed, one torn and nothing given) and a tab's own waiting copy said again; a file let go, a photo
+changed for another, what a closed tab left, one drawing open in two tabs; a holder that puts back what is
+missing; and a pick the editor refuses. `verify_ownbytes2.py`, forty-nine rows (sections 10 to 16, the first
+read's edges, with the rows the breaks asked for). `verify_ownbytes3.py`, thirty-nine rows (section 17, the second
+read's: a store silent for a whole
+visit and a file re-added in it, by the same name, by another, and over a copy from before; a paper that lands
+after another tab has drawn on; the old one key under a waiting drawing's name; a pick refused late; Open it
+with a song still being checked, a paper still being read, a paper owed; Save draft too soon; a waiting paper
+with no key and another page's tidying; section 18, the third read's: a paper's write still out when the paper
+goes back to the one already kept, a paper tapped away and back, a paper put away and not said; a wrong file as
+the page opens; Open it with a photo asked for; a paper gone that the store will not take again; a first paper's
+copy and the key it is going to). ON MAIN BEFORE ANY OF IT (ecccd27, the first rows alone, since the
+rest ask the new code by name): 4 of 10, the six red exactly the audit's. And five suites that read the old keys
+by name follow each file to its own key (verify_amber, verify_drafts, verify_musicundo, verify_padedges,
+verify_songoff): two of verify_amber's rows asked that opening a draft DELETE the stored photo, and ask now what
+that was for, that the drawing's copy names the opened draft's own photo and never the one before;
+verify_padedges' row for a waiting drawing with a photo ("it stays waiting") is two, filed with its photo, and
+one from before the keys still waiting; and verify_amber's row for a store that refuses the bytes once holds the
+refusal through the save (the bytes set out as the file is taken now, and the pill speaks at the save).
+
+SHOWN RED: A HUNDRED AND ONE BREAKS AND THREE CONTROLS, each on a copy of the code as committed with a server of its
+own, three at a time: EVERY BREAK RED BY A ROW'S NAME, THE CONTROLS 48/48, 49/49 AND 39/39. Five rounds, since the
+code moved after each read. After the first read's mends, seventy-one: fifty-seven red by a row, five that "went
+red" by stopping the suite, eight that stayed green, and one break wider than its fault, which made the suite
+crawl; the suite was mended, as LEARNED says, that break written again, and the fourteen run again: all red. After
+the second read's mends, the twenty-nine new and changed ones: twenty-eight red, and one that showed a line another
+line already covered: it came out. Then every one again (ninety): eighty-seven red, two that did not apply (the
+comments they were anchored to had been made true), and one green, the sweep's own wait for the paper's read, which
+"no paper is taken while a copy names one with no key" had made needless: the wait came out with its row. After the
+third read's mends, EVERY ONE AGAIN on the code as then committed (a251a7b), a hundred and two: a hundred red; one
+that did not apply (its line had been written again); and one green, Open it's wait for a pick the editor is still
+looking at, which "a file the Pad is asking for" covers for the drawing's own files, and a pick is not the
+drawing's yet: it came out. The four nearest those two ran again beside their control on the code as it stands
+(266b794; marked * below). Each is the count of the sections it was run against, in a break's own short name:
+- A page's note (lib/othertab.js): no note is written 22/29; other pages notes are not read 24/29; a dead pages note
+  counts 17/18; a torn note reads as nothing held 17/18; this pages own note is read as anothers 17/18; a page that
+  goes leaves its note 3/5; a page gone writes its note again 4/5; a page shown again stays gone 4/5; a page kept
+  for back drops its note 4/5.
+- The sweep: the sweep ignores other pages 23/29; the sweep ignores what its page holds 21/26; the sweep ignores the
+  copies 20/23; sweeps with the copies unread 17/18; sweeps with the notes unread 17/18; sweeps with the places
+  unread 17/18; the sweep does not say its own first 17/18.
+- The old one keys: an old key a copy names stays 38/41; an old key is deleted outright 20/29; an old keys place is
+  not written 20/29; the place holds one 17/18; an old key is deleted before it is copied 15/18; the delete takes
+  whatever is there 17/18; moved bytes are nobodys 15/18; a place is never forgotten 17/18; a place is forgotten
+  though wanted 17/18; find does not look where it went 21/29; find takes what went by another name 16/18; find
+  takes the oldest moved 17/18; find stops at a place whose bytes are gone 17/18; find hands the old key by another
+  name as the one 17/18; places the papers kept before where it went 17/18; silence reads as not there 20/22; a new
+  key is not held at once 17/18.
+- The store's verbs (lib/draftstore.js): the store says no for silence 17/18; delif deletes on a no 17/18; delif
+  never deletes 25/27; delif answers for a silent store 17/18.
+- A pick, and a file from before (editor_draft.js): a pick is taken at the pick 2/7; the copy forgets the record
+  behind a pick 4/5; a refusal puts nothing back 4/5; a refusal does not ask the store again 4/5; the take makes no
+  save 11/13; the take writes no bytes 3/11; the take asks for no sweep 5/6; a refused pick still supersedes 4/5;
+  the post box bin deletes the pads 1/2; a file from the store is written again 7/8; a key of its own is not named
+  8/9; a key of its own is named before it lands 7/8; a key of its own is not held while written 7/8; a file from
+  before gets no key of its own 13/17; a moved file is not named 8/9; the page does not tidy as it opens 5/6; a save
+  says nothing of what is held 9/11.
+- The holder: the holder counts on the wall clock 3/4; the paper waits for another save 12/13; the holder never asks
+  15/19; the holder asks and does nothing 4/6.
+- The paper: a key for every change of the paper 11/13; the paper is named before it lands 10/13; the copy says the
+  new paper under the old key 11/13; the pill says nothing of the paper 12/13; a post forgets the paper 11/13; the
+  papers bytes set out at the save 12/13; a landed paper is not named 14/15; the stores settings win 10/13; keep for
+  later files the paper as first set 12/13; a paper with no key is looked for under the old key alone 17/20; an
+  opened file keeps the other drawings paper 12/13; a paper from the old key gets no key of its own 8/9; a found
+  paper is not said to be held 8/9; a found paper is not named 8/9.
+- The second read's mends: a readded file is named by its new key at once 21/23; a readded file of another name
+  keeps the old key 35/36; the copy names the new key before it lands 21/23; a landed readded file is not named
+  21/23; the key before is never forgotten 22/23; a waiting copy is not said again 22/23; amend writes the slot
+  39/41; amend makes a copy where none waits 17/18; amend forgets when it was left 17/18; papers go while a copy
+  names one with no key 46/50*; the pad names no loose kind 30/32; the reapply timer is the records 22/23; open it
+  files what the page holds 21/23*; an owed paper is filed without 22/23*; save draft does not wait for the paper
+  22/23.
+- The third read's mends: a stray paper write becomes the kept one 15/16; the kept paper is forgotten at a paper
+  with no bytes 14/16; a paper put away is still said 15/16; back at the kept paper it stays away 15/16; a paper
+  found gone is called kept 15/16; a failed rewrite is not remembered 15/16; a first papers copy says no key 14/16;
+  the key to be is not tried 15/16; a copy with a key to be counts as one with none 15/16; a refusal asks the store
+  again while the first is out 15/16; open it files a drawing whose photo is asked for 37/39*; a note that is gone
+  is not written again 17/18; papers pile up for a copy with no key 17/18; the oldest papers are the ones kept
+  17/18.
+
+REHEARSED (harness/tools/rehearse.py, the real version before: main as it stood at 7bd9dff): 33/33, and 33/33
+AGAIN after the second read's mends (the old keys moved at once now, whoever names them) and after the third's. Its Pad
+thread carries a paper, and LEAVES THE OLD PAGE OPEN:
+- BEFORE: a drawing on the Pad's own page over a photo, with a song, wrapped in a new paper, and its page left
+  open, the old scripts in it.
+- THIS TREE in its place. A second tab opens the Pad: the same drawing, whole. Each file is given a key of its
+  own and the copy names them; the tab draws on; and its tidying MOVES the three old one keys, since no copy names
+  a file with no key any more, while the old page is still open. THEN THE OLD PAGE DRAWS ON, in the old code: its
+  copy names its files by name alone, and nothing is under the old one keys. The next visit: its drawing, the
+  newest, with every line, over its photo, with its song, wrapped in its paper, nothing asked for again (found
+  where the old keys' bytes went).
+- Another photo is picked and another paper made under this tree. PUT BACK: every line is there; the photo picked
+  under this tree, which the version before has no way to, is asked for again by name, never dropped and never
+  another in its place; and that code writes the copy again with the paper and no key.
+- THIS TREE AGAIN: the photo and the song are back, and the drawing is wrapped in the paper made under this tree,
+  found among the papers kept by its own bytes; still there after the page's own tidying, a line more and a
+  reload.
+- AND THE SAME REHEARSAL OVER THE FIRST BUILD (28cc091), to see its new rows red: 30/33, the three red its own
+  faults: the files' own keys not named by themselves; the old page, left open, back WITHOUT ITS PAPER (its old one
+  key deleted from under it); the paper made since, gone after the version before had been put back.
+
+RUN: the merge gate's own list, 25/25. Then, the code still, EVERY SUITE THAT TAKES A FILE ON THE PAD OR KEEPS A
+DRAFT IN EITHER EDITOR, those that read the keys, and those that weigh the editors' files: 96 suites, three at a
+time, in a clean copy of the code as committed (266b794), the box given to it: 93.0 minutes, EVERY ONE GREEN,
+13,059 rows, none run twice. Among them verify_ownbytes 48/48, verify_ownbytes2 49/49, verify_ownbytes3 39/39,
+verify_amber 112/112, verify_drafts 109/109, verify_musicundo 106/106, verify_padedges 42/42, verify_songoff 17/17,
+verify_keepdrawing 41/41, verify_keepsheet 28/28, verify_clouddrafts 121/121, verify_studio 120/120,
+verify_wrappaper 48/48, verify_wrapopen 50/50, verify_flipdraft 28/28, verify_flipedges 30/30, verify_parity
+436/436, verify_ux 491/491, verify_a11y 485/485, verify_theme 177/177, verify_text 247/247, verify_composer 62/62,
+verify_sharedrules 110/110, verify_padopen 44/44, verify_firstopen 17/17, verify_linkpage 61/61, verify_jsstrip
+41/41, verify_player_isolation 85/85, verify_seam 628/628, verify_inline 235/235, verify_helpclaims 47/47,
+verify_docs 170/170. Two of the ninety-six are near CI's ten minutes, as they were before this and not by it
+(verify_ux 505 s, verify_musicdoors 522 s): the checks' hour, to split.
+- TWO LONG RUNS BEFORE IT DO NOT COUNT: each was started beside a cold read and stopped when the read came back
+  with code to change (at 48 of 95, and at 33 of 95). In them two suites that time things were red once beside
+  others (verify_musicears 112/113, a frame row; verify_follow 82/83, a song's last beat); both are green in this
+  run (113/113, 83/83). The box, said and not chased.
+- WHAT THIS ADDS TO A FIRST OPEN (verify_firstopen, the page's own count; promised to the owner as numbers): the Pad
+  131 files and 517,797 B of its 520,000 (main this morning: 512,062), 2,203 B of room left; Flip 126 and 539,747
+  of 560,000 (537,238); the Pad in a post box 133 and 526,653 of 530,000 (520,933). About one part in a hundred.
+  THE PAD'S LINE HAS TWO THOUSAND BYTES LEFT: the next thing added to a first open either moves something out first
+  (drawing first's next piece, How it works' markup, is that) or says why the line is raised.
+- NOT RUN: the full battery, which main runs after the merge.
+- READ COLD THREE TIMES; the mends after the third read by nobody but their writer, on the owner's word ("Yes",
+  about 12:45 PM). Its follow-ups are read in their turn.
+
+READ COLD A SECOND TIME, AND MENDED AGAIN (Dec 25, 9:20 to 10:03 AM; one helper, on the owner's "Yes" of about 7:10
+AM; the reader given the code at 7ac1e83, the version before, and what the change is for as eight promises to the
+person drawing; told to read no record, no test and no pull request, and to run nothing). FOUR FAULTS THE CHANGE
+CAUSED, ONE SUSPICION, TWO THAT WERE THERE BEFORE IT, and fourteen comments that said more than the code did. None
+is in the everyday one-tab path. EACH WAS MADE TO HAPPEN BY A ROW BEFORE ITS MEND (section 17: on the code as it
+stood, six rows red, 7/13, committed as 79e99b6), the suspicion too.
+- ITS 1, a kept photo or song thrown away after the person re-adds it when asked, if the store stays silent for
+  that visit. The copy named the re-added file's new key at once, landed or not; nothing landed; the key that WAS
+  kept was then nobody's, and went. MENDED: A FILE RE-ADDED FOR THE DRAWING'S OWN RECORD, BY THE SAME NAME, GOES ON
+  BEING NAMED AS THE RECORD NAMED IT (by its key, or by its name alone for a record from before the keys) UNTIL ITS
+  OWN BYTES HAVE LANDED (`_mediaWas`, `idNamed`). Then the copy names the new key and the one before is nobody's. A
+  file of another name is another file, named by its own key from the start. So the paper's rule is the photo's
+  and the song's too, where there is something kept to go on naming.
+- ITS 2, a paper whose copy names no key is not protected from another page's sweep. Two tabs; the first paper's
+  bytes four seconds in the landing; the save comes first and names no key; the other tab draws on, so that copy
+  waits; the bytes land; the tab has nothing new and the slot is not its own, so it says nothing, closes, and the
+  paper is nobody's. MENDED TWICE OVER: A TAB SAYS ITS OWN WAITING COPY AGAIN, WHERE IT WAITS (`slot.amend`, from
+  `nameSoon`: the slot is not touched, so the other tab's drawing stays the newest); and WHILE ANY COPY NAMES A
+  PAPER WITH NO KEY, NO PAPER IS TAKEN (`loose`): the version before, put back, writes such copies, and so does
+  "Open it" pressed inside that window, and a paper has no name to be found by but its own bytes.
+- ITS 3, a rollback could draw another drawing's photo under a drawing, and this code, back, then deleted the right
+  one. The old one key stayed where it was for as long as any copy named a file of its kind with no key, and a
+  drawing left waiting by the code before can name one for weeks. MENDED: AN OLD ONE KEY IS MOVED BY THE FIRST
+  SWEEP THAT SEES IT, WHOEVER NAMES IT. Where its bytes went is a LIST now, the newest first (a page of the code
+  before can write there again, and that is moved too); a copy with no key finds its file there by its name.
+- ITS 4, NOT MENDED, AND WHY: a copy written by the code before names its file by NAME ALONE. Where its bytes are
+  looked for (the old one key; where that key's bytes were moved to, for a month), the same name is the same file,
+  as it always was for that code. So a copy the old code wrote, whose own bytes never landed, can be handed an
+  older photo of the same name from where the old key was moved, where the version before would have said "Media
+  missing" (and would have drawn the same older photo had it still been under the old key). It needs the code
+  before writing after this code has run (an old tab left open, or a rollback), a photo of the same name, and its
+  bytes missing. Every copy THIS code writes names a key, and for those the promise holds. Told to the owner.
+- ITS 5, the suspicion, TRUE: after a pick refused late, the store is asked for the photo again with the same
+  record, and the refused pick's own fifteen seconds ran out on the photo that was still opening: "Media missing",
+  and it landed as a new photo, its fit and see-through gone. MENDED: the timer is the pick's own (`arming`).
+- ITS 7 (older than this change, mended here because this change names what is still coming): "Open it" pressed
+  while this tab's own song is still being checked, or its paper still being read back or still owed, filed the
+  drawing in Drafts as the page then held it, without them, and wrote the other drawing over its copy. MENDED: it
+  waits whole instead, its copy naming their keys (`padStillComing`, `padKeepShown`); and Save draft does not file
+  a paper that is still being read back.
+- ITS 6, OLDER THAN THIS CHANGE AND NOT OF IT, A WHOLE DRAWING: one drawing open in two tabs; one tab starts a New
+  drawing and draws; the other is closed untouched; the drawing is nowhere (the first tab's clearing takes the
+  slot as its own because it opened it, and the closing tab, with nothing new, writes nothing). ITS OWN PULL
+  REQUEST, NEXT, with its row first; told to the owner the same hour.
+- ITS COMMENTS: each made true, by the code where the code was wrong (the note of what a page holds is said at
+  every save now, one that is refused and one of nothing too) and by the words where the words were.
+THE REPORT ITSELF is kept below this entry's LEARNED, shortened only where it repeats.
+
+READ COLD A THIRD TIME (Dec 25, 11:25 AM to 12:08 PM; one helper, on the owner's "Yes" of about 11:23 AM; the code
+at 67bed21; the same eight promises, and told of the two things known: copies the old code wrote, and the drawing
+open in two tabs). TEN FINDINGS, none in the everyday one-tab path. Two are faults of the second round's own mends,
+both timing; the rest are small slips, limits of a paper that has no name, and gaps older than the change. THOSE
+MENDED WERE ROWS FIRST (section 18 and two of the module's: on the code as it stood, six red of twelve and two of
+eighteen, committed as 33a1d19; one of them, the race, did not happen in the row as first written and was
+tightened until it did).
+- ITS 4 (the mends' own): a paper's write still out is not forgotten when the sheet goes back to the paper already
+  kept; landing, it became "the kept paper", the copy named a paper that was not on the sheet, and the one on the
+  sheet was let go. A slow phone and two taps. MENDED (the stray write is nobody's), and the same slip beside it:
+  a ready-made paper tapped FORGOT the kept paper, which was let go and written afresh, megabytes, at the tap back.
+  The kept paper is put away now, not forgotten.
+- ITS 6 (the mends' own): a wrong file picked as the page opens, while the store's answer for the drawing's photo is
+  still on its way: the refusal asked the store a second time, the photo was handed back twice, and the second
+  landed as a new photo, its fit and see-through gone. MENDED: no second asking while the first is out.
+- ITS 1 (older; this change made it final): "Open it" while the Pad is asking for the drawing's photo or song again
+  filed the drawing without it and wrote the other over the only copy that named its key. MENDED: it waits whole.
+  ITS NOTE ON A ROLLBACK STANDS, AND IS A LIMIT: to the version before, put back, every photo and song this code
+  keeps is "asked for again", so its own Open it, its New then Undo and the pill's x each drop the record, and the
+  bytes are then nobody's when this code returns. A rollback keeps everything only while the person does nothing
+  but draw under the old code. Said to the owner.
+- ITS 7 AND 8, a paper with no key: found by two lengths, newest first, eight at most (two gift tunes of one length
+  are two papers of one length); and while a copy named a paper so, no paper was ever taken. MENDED for every copy
+  this code writes (`wrap.to`), and bounded for the old code's (the eight newest).
+- ITS 10a, 10c: MENDED (a paper found gone and refused is not called Saved; a page's note that is gone is written
+  again). ITS 10d (a pick never answered stays "still coming": Open it then waits whole, which is the careful
+  side): left as it is.
+- ITS 2, AS MEANT: a file of ANOTHER name picked for a "Media missing" card is another file. If its bytes cannot be
+  written that visit, the next asks for it again (the pill had said so), and the file it was picked in place of is
+  let go, as the person chose. The version before did the same in effect.
+- NOT IN THIS PULL REQUEST, each older than the change, and put to the owner the same hour (12:15 PM) as a
+  follow-up of their own (FUTURE.md 6bi 5, "still open after the fix"): ITS 3, a paper that did not come back after
+  a reload is invisible (the pill says Saved; Save draft, a draft opened over it, New then Undo drop it; this
+  change's sweep then takes its bytes, where before they lay unreachable); ITS 5, "Media missing" stays for the
+  whole visit over bytes that are kept when the store's one answer as the page opened was late (nothing asks
+  again); ITS 9, an opened draft says Saved before its photo's or its song's bytes are written. AND ITS 10b, the
+  list of where old keys went is read, changed and written whole, so two tabs tidying in the same instant could
+  drop a place (a suspicion; a key for each place would mend it).
+- ITS COMMENTS: each made true.
+THE THIRD REPORT is kept after the second, below.
+
+THE OWNER'S WORDS WHILE THIS WAS MENDED (Dec 25, morning; kept here so they are not lost before the handoff):
+- About 7:10 AM, to "may I use one helper to cold-read the two-tabs mends before they merge, as you allowed for the
+  first read? My pick is yes.": "Yes". ONE helper, for that read.
+- About 8:11 AM: "What's coming up?" Answered with the order of work (this fix, Flip's, speed, the walk, security,
+  the checks' hour).
+- About 8:14 AM, of what this fix adds to a first open of the Pad (about 5 KB of 512, one part in a hundred): "Is
+  that a huge file?  Can it be loading that when splash is running?" ANSWERED: no, it is small; and yes in
+  principle: loading the Pad's files ahead is the fifth step of the Nov 8 plan, nothing of it is built, and the
+  unmerged experiment `cal/pad-ahead` (the Pad's files fetched as a finger touches the pencil) has never been
+  measured, nor tried on an iPhone. To be measured in the speed step, the splash as the trigger beside the
+  pencil's touch, on a slow phone and in the iPhone's engine, the numbers to the owner before anything merges.
+  ASKED, twice, and not answered: "shall I measure both when I reach the speed step?", the default yes (a
+  measurement changes nothing, so it is made either way).
+- About 8:21 AM: "Eventually after other stuff is done, we need to focus on optimization (speed/efficiency)".
+  CAL'S READING OF IT, until the owner says otherwise: once this fix and Flip's are in, speed and efficiency are
+  the work, not one item among six; the order already had speed third and it stays third.
+- About 9:50 AM: "We are coming to the end of the fable 5.2 max use.  We will go back to opus max in a few
+  minutes". The work in hand was written into the pull request so that it carries over whichever model answers;
+  and to "I'd keep this session open until the fix has merged ... After that is the natural place for a fresh
+  session, and I'll offer it then", about 9:55 AM: "Yes.  Keep going and let me know".
+- About 10:15 AM, told that the second cold read had found four more faults at the edges and two older ones, and
+  asked: "May I use one helper once more, to read the new mends cold before it merges? My pick is yes." About
+  11:23 AM: "Yes". ONE helper, for that third read; begun at 11:25 AM.
+- About 12:05 PM: "I'm at 95% of fable usage for the week.  Should I let it finish on fable?" ANSWERED: yes for
+  this one fix, then Opus for what follows, in a fresh session; that nothing is lost if it runs out part-way (the
+  work is written into the pull request and this record); and, of money, only what the session's own readout
+  says (not in overage; overage "included"; the week resets Tuesday Dec 29 at 4:00 PM): whether going past the
+  limit is charged on the owner's plan cannot be seen from here, and was said so.
+- About 12:15 PM, told of the third read's findings, and asked: "After these mends and a green long run, may I
+  merge without a fourth read? My pick is yes." About 12:45 PM: "Yes". So it merges on green after the long
+  run; the follow-ups are read cold in their turn.
+- YOUR OWN POST, LOOKED AT ON THE OWNER'S PHONE (live since the night before; it had merged on pictures made
+  here, "NOT TESTED ON AN IPHONE"). Asked three times this morning in a line; then, about 9:31 AM, "Not sure what
+  I'm 👀 ng for?": the question had never said which screen. Answered with the screen and the tell (one of your
+  own drawings opened on its own page; the whole drawing above the "Say something…" bar, where a tall one ran
+  under it; about a fifth smaller, to fit). About 9:35 AM: "Post looks good". So the size stands as built. (The
+  owner's eye on the look and the size; the checklist's other lines, the fade and the turn of the phone, were not
+  each asked.) LEARNED: A QUESTION ABOUT A SCREEN NAMES THE SCREEN AND WHAT TO LOOK FOR THE FIRST TIME IT IS ASKED.
+
+NOT TESTED HERE: an iPhone, where IndexedDB has gone unanswered before (the store's own notes). Nothing here waits
+on an answer it does not get: no question is asked of another tab at all, a store that does not answer is "could
+not ask", and a sweep that cannot read everything takes nothing. A tab truly asleep: this browser would not put
+one to sleep when asked (the debugger's own freeze left the page answering), so the rows' sleeping tab is a busy
+one, which answers nothing either. Edge, the owner's browser on Windows, and Safari's own two tabs: the device
+checklist's lines (docs/DEVICE-CHECKLIST.md, "A photo that is the drawing's own").
+
+LEARNED:
+- A RULE THAT TAKES THINGS AWAY ON SILENCE IS ASKED WHO CANNOT ANSWER (the morning's handoff has it; it is this
+  design's root). What a page holds is written down where a sweep can read it; nobody is asked.
+- WHAT A PAGE OF THE CODE BEFORE MAY STILL HOLD IS NEVER DELETED: it is moved, where it went is written down, and
+  what is deleted is only what is still the record that was copied. And it is moved rather than left, because the
+  code before, put back, trusts whatever is there by its name.
+- A KEY IS NAMED ONCE ITS BYTES HAVE LANDED, never as it is made. Until then the copy names the last thing that
+  did land, as it was kept then.
+- THE LISTENER THAT RUNS FIRST HAS NOT SEEN THE VERDICT, SO IT TAKES NOTHING. The first build took the file at the
+  pick and handed it back on a refusal; every copy written in between was wrong. Held aside until the editor says.
+- A ROW THAT ASKS FOR A DELETE IS ASKED WHAT THE DELETE WAS FOR (two old rows wanted the stored photo gone as a
+  draft opened; what they protected was "a reload never brings back the photo before").
+- A WAIT THAT RAISES STOPS THE SUITE AT THE FIRST THING A BROKEN BUILD DID NOT DO; AND SO DOES A ROW'S OWN READING
+  THAT TAKES THE THING FOR GRANTED. Five of this round's breaks "went red" by stopping the suite: a note read as
+  if one were always written, a place as if always written down, and a helper's name taken by a row's variable,
+  which only two sections run in one go ever met (a break's parts run sections together that the suite's two
+  files never do). A row reads what is there "or nothing", and says which.
+- EIGHT BREAKS STAYED GREEN, AND EACH WAS ONE OF TWO WAYS TO THE SAME END: a photo's own key named by the save the
+  paper's landing asked for, and the paper's by the photo's; a found paper's note said a moment later by the
+  page's own tidying; a landed paper named by the save its own change had already asked for. Such a line is held
+  by a row that takes the other way away: a photo alone, a paper alone, a store slow enough that the save comes
+  first, the note read in the very turn it is written.
+- A BREAK IS THE FAULT ITSELF, NO WIDER. "A key for every change of the paper", written as "no two papers are ever
+  the same", made every save ask for another save, for ever, and the suite crawled for twelve minutes. Written
+  again as the first build's own fault (how see-through it is counts as the paper's bytes).
+- THE FIRST EXPLANATION OF A RED IS A GUESS UNTIL IT HAS BEEN MADE TO HAPPEN (this morning's first-open red, in its
+  own entry): the same holds for a fault read off code. Each of the reader's eight was a row red before its mend.
+- A CHANGE IS READ AGAIN AFTER IT IS MENDED, BY A READER WHO HAS NOT SEEN IT. Three of the second read's four were
+  in code written for the first read's findings: the key named as a file is taken, a paper's copy that names no
+  key, the old one key left while a copy named it. The mends had rows, breaks and a rehearsal, as the first build
+  had.
+- WHAT IS KEPT FOR THE PAGE THAT IS LOOKING FOR IT IS NOT KEPT FROM ANOTHER PAGE. The sweep "waited for what the
+  page was still looking for", and only the looking page's own sweep waited. A rule that protects a thing for one
+  page is asked what every other page does to it; so now it is the copy that protects (no paper goes while a copy
+  names one with no key), and the wait came out.
+- A LINE THAT A NEWER RULE COVERS COMES OUT, AND THE BREAKS SAY WHICH. Two went green in the last rounds, each
+  because a newer line had taken its work. And A BREAK ANCHORED TO A COMMENT DIES WHEN THE COMMENT IS MADE TRUE:
+  two "did not apply" after the reader's list of comments was worked through. A break is anchored to code.
+- THE LONG RUN WAITS FOR THE READ. One was started beside the second read to save its hour and a half, and was
+  stopped at 48 of 95 when the read came back with code to change. Beside the third it was started again, as a
+  bet said aloud, and stopped again at 33. Twice is the answer: the read first, then the run.
+- THREE READS, AND EACH FOUND LESS AT THE CORE. The first: a paper lost with two tabs and a slider. The second: a
+  store silent for a whole visit, a paper four seconds in the landing. The third: two taps inside three seconds
+  on a slow phone, and gaps that were there before the change. A read costs about what an hour of the session's
+  own work costs, and its findings need a round of rows, breaks and runs. So A READ HAS A STOPPING POINT TOO: when
+  what it finds is older than the change or needs two rare things at once, the change merges and the rest are
+  follow-ups, each read cold in its turn. The owner decides when (asked at 12:15 PM).
+- WHAT A MEND DELETES, AN OLDER GAP NOW LOSES FOR GOOD. Three of the third read's were silences the code before
+  already had (a file asked for and never asked of the store again; a paper that did not come back); under the
+  old one-key store their bytes lay there, unreachable but there, and a sweep that takes what nothing names
+  makes each silence a loss. A change that starts taking things away is read for every place that stops naming
+  them without meaning to.
+- A LIST OF "SUITES THAT READ THE KEY" MADE BY A WORD WAS TWO TOO MANY: `@pad:photo` is a drawer's opener in two
+  suites' own shorthand.
+- A REHEARSAL'S OWN ROWS GO STALE AS WHAT WAS NEW MERGES. One had been red by itself for days, in a tool nothing
+  runs but a person.
+
+THE SECOND COLD READ (Dec 25, 9:20 to 10:03 AM; one helper, on the owner's "Yes" of 7:10 AM; 42 minutes; the code at
+7ac1e83, the version before 7bd9dff). Its report, its own order, its words shortened only where they repeat. Line
+numbers are 7ac1e83's.
+
+A. FINDINGS (the change's own first; then what was already there)
+
+A1. A KEPT PHOTO OR SONG IS THROWN AWAY AFTER THE PERSON RE-ADDS IT WHEN ASKED, IF THE STORE STAYS SILENT FOR THAT
+VISIT (promises 1, 2). They see "Media missing" a second time for a file whose bytes were safely kept, and five
+seconds into that visit the kept bytes are deleted. Steps: (1) store working: draw, add a.jpg, wait for Saved. Slot
+has photoMeta {name:'a.jpg', id:X}; the store has pad:photo:X. Close. (2) Reopen with IndexedDB not answering for
+the whole visit. After about 4 s the pill is amber and the re-add card shows. Slot still names X. (3) Tap Re-add and
+pick the same a.jpg. padPickTaken mints X2; the put of pad:photo:X2 rejects; pill stays amber. After 1.2 s the slot
+says {name:'a.jpg', id:X2}. Close. (4) Reopen with the store working. find('pad:photo', X2) finds nothing, so "Media
+missing"; the boot sweep then deletes pad:photo:X, which no copy names and no page holds. A song goes the same way;
+its pending record is rewritten to the new id at once. Where: editor_draft.js 258-289 (276, 280-282), 851-854,
+916-920; lib/othertab.js 571-586. Why: for a photo and a song the copy names the new key the moment the editor takes
+the file, landed or not, and the key it named before is then nobody's. The paper is done the other way round
+(459-469). Certain from reading. The version before: no (the failed put left the old record under pad:photo, and the
+next visit found it by name).
+
+A2. A WRAPPING PAPER WHOSE COPY NAMES NO KEY IS NOT PROTECTED FROM THE SWEEP (promises 1, 3, 7). A drawing left
+waiting comes back with no paper, or in the paper before; its pill had turned green. Steps: (1) open two Pad tabs T1
+and T2 while nothing is kept. Draw in T1, then in T2 (D1 waits, slot is D2). (2) Hold SkriblDraftStore.put for keys
+starting pad:wrap: for 4 s. (3) In T1 choose a new paper. After about 1.3 s T1 saves: slot is D1 with
+wrap.paper.left and no wrap.id; pill amber. (4) Inside the 4 s, draw a line in T2. D1 moves to waiting, still with no
+wrap.id. (5) The put lands in T1: pad:wrap:K exists and the pill turns green. nameSoon() returns without saving
+(nothing new, the slot is T2's). Only T1's holds-note names K. (6) Close T1 (the flush is skipped; the note goes at
+pagehide). Open a new Pad tab and wait 6 s: pad:wrap:K is gone. (7) "Open it" on D1 shows no paper. "Keep for later"
+answers "stays waiting", for good. The same copy shape arises two other ways: the old code in a rollback saves wrap
+without id; and "Open it" inside that window, when Drafts cannot take the drawing. Where: editor_draft.js 459-469
+(466), 495-500, 233-237, 1164, 206, 540-544; lib/othertab.js 571-586. Why: the sweep knows ids only. A copy with
+paper.left and no id relies on places() finding its bytes "among the papers kept", but only the seeking page's own
+sweep waits (wait). Any other page's sweep takes them, and so does the opener's own sweep while that copy merely
+waits. Certain from reading; it needs a put slower than the 1.2 s save. The version before: no, in this sequence.
+
+A3. A ROLLBACK CAN DRAW ANOTHER DRAWING'S PHOTO UNDER A DRAWING, AND THE RIGHT ONE IS THEN DELETED (promise 5).
+Steps: (1) plant what two old tabs leave: the store's pad:photo holding RED named 'image.jpg'; a waiting copy with
+photoMeta {name:'image.jpg'} and no id. (2) New code: dismiss the question, draw, add BLUE named 'image.jpg'
+(pad:photo:X3; slot names X3). After 6 s pad:photo is still there, pinned by the waiting copy. (3) Run 7bd9dff: it
+reads pad:photo, the name matches, RED is under the drawing, and its save writes photoMeta with no id. (4) New code
+again: find() by name returns RED; the boot sweep deletes pad:photo:X3. Where: lib/othertab.js 563, 581;
+editor_draft.js 177-182, 2044-2051. Why: the old one key stays for as long as any copy names that kind with no key,
+and "Keep for later" never files such a copy, so it can wait indefinitely. This is exactly the case the header
+gives as the reason for moving the key (othertab.js 128-132). Certain from reading both versions; it needs the
+rollback and a same-named photo, which phones give.
+
+A4. A COPY WITH NO KEY CAN BE HANDED AN OLDER FILE OF THE SAME NAME FROM WHERE THE OLD KEY WAS MOVED (promises 1, 5).
+A photo the drawing never had, where it would have said "Media missing". Plant skribl_autosave_v1:old as
+{"pad:photo":{id:Y1,name:'image.jpg',at:now}}, with pad:photo:Y1 holding RED and no pad:photo. The slot is a copy
+naming 'image.jpg' with no id, whose own bytes never landed under the old code or were deleted by an old page. Open:
+RED is attached, then named by id. Where: lib/othertab.js 528-540. Why: the moved place is found by name alone, and
+remembered a month. Certain from reading; it needs old code writing after a park (a rollback, or an old tab still
+open). The version before: no, it said "Media missing".
+
+A5. SMALL SUSPICION: after a refused hand pick the store is asked again with the same record object, and the first
+pick's 15 s timer can fire on the second attempt: a false "Media missing", and the photo lands with default fit,
+opacity and zoom. Pending record; hand pick refused at about 10 s; the store's file then takes more than 5 s to
+open. Where: editor_draft.js 2101-2111, 316. Why: the timer is keyed on the record object, not on the pick. A
+suspicion to test.
+
+ALREADY IN 7bd9dff; the change neither adds nor mends these.
+
+A6. A DRAWING OPEN IN TAB A IS LOST WHEN TAB B CLEARS IT AND A CLOSES UNCHANGED (promise 2). The whole drawing, with
+nothing said; under this change its photo's bytes are then swept too. Steps: A draws D and it saves. Open B (it
+restores D and its boot save makes B the slot's owner). In B: New Skribl, then draw. Close A without touching it.
+Storage: slot is B's drawing, nothing waiting, D nowhere. Where: lib/othertab.js 274-289; editor_draft.js 1164,
+1199. Why: remove() treats the slot as B's own because B opened it, and A's closing flush is skipped by wouldMove().
+Certain from reading. The version before: yes, identical.
+
+A7. "OPEN IT" PRESSED WHILE A RESTORED SONG IS STILL BEING CHECKED, OR A RESTORED PAPER STILL BEING READ, KEEPS THE
+DRAWING IN DRAFTS WITHOUT THEM (promise 8). The song or paper is gone from the kept drawing; its slot copy is
+overwritten and its bytes swept. Reload a drawing with a long song while another drawing waits; press "Open it"
+before the song's row appears. Where: editor_menu.js 367-371 (busy knows neither _picked nor _wrapSeek);
+lib/savedrafts.js 1405. Certain from reading; a narrow window. The version before: yes.
+
+B. COMMENTS THAT CLAIM WHAT THE CODE DOES NOT DO
+- editor_draft.js 1798-1802: Keep for later "files strokes and ground, and a photo or track stays with the tab that
+  had it". It files the photo, song and paper by the keys the copy names (1825-1868).
+- editor_draft.js 2000-2004: the remove listener "had deleted them". It lets them go; 2009 says it rightly.
+- editor_draft.js 1923-1930: bytes are written "when the user picks a file" and "never on a restore". They are
+  written when the editor takes the file; a file back from the old key is written again 3 s later (ownKeyFor);
+  missing bytes are written again by bytesStillThere.
+- editor_draft.js 150-154 and 227-232: the copy names a landed key at once, and a waiting copy "goes on naming what
+  it named, which the sweep leaves for it". A first paper's waiting copy named nothing (A2). A song whose length has
+  not come keeps its old record with no id (915). A failed ownKeyFor is not tried again that visit.
+- editor_draft.js 407-414: "A key is made only when the bytes change" and "each save tries again". Every retry of a
+  failed write mints a new key, and the retry runs at every change (scheduleAutosave, 1177), not only at a save.
+- editor_draft.js 535-539: a paper named with no key "is among the papers kept". Only until a sweep; a third origin
+  is missing (this code's own first paper not yet named, 466); at most 8 are tried, matched by two lengths.
+- lib/othertab.js 128-132: gone from the old key, the old code asks again and "the copy still names its key". The
+  key is not gone while any such copy waits (A3); the old code drops the key once it has the photo again, and drops a
+  paper's key at its first save.
+- lib/othertab.js 454-456: "no sweep ever sees a key nobody holds yet". hold() can fail for want of room, note()
+  ignores that, and the bytes are written anyway.
+- editor_draft.js 1789-1792: the sweep comes "never before its own drawing is back". It waits only for the paper's
+  read; the photo and song rest on their copy naming them.
+- editor_draft.js 299-305: the store is asked once more "(it is there)". Not for a hand re-add over a card that is
+  showing because the store had none.
+- editor_draft.js 1209-1213: a wrap that has gone is let go "at the next save". At the next change; a save through
+  the empty branch returns first.
+- editor_draft.js 2253-2259: a store write in flight gets 1.5 s before the leave sheet. A paper's write counts as
+  not durable (753) but not as in flight (2259), so the sheet opens at once.
+- editor_draft.js 2209: on coming back "perhaps after days asleep" the store is asked. It is skipped if under 30 s
+  have passed on performance.now(), and the hide-time flush has just asked. Whether that clock counts time asleep is
+  the engine's; not tested.
+- lib/othertab.js 104-106: the note is written "at every save". Not when the slot write fails (1103 comes after
+  it), nor through the empty branch.
+
+C. WALKED AND FOUND SOUND
+- Pairing: every place _mediaId and _mediaFile change, and every put under an existing id. What is under an id never
+  changes, and a copy's name and id are always one file's.
+- Pick held aside, taken, refused at once and refused late, in the modern listener order, for photo and song. A
+  second pick, Remove, or a document opened during the look.
+- Holds: mint notes before bytes; pagehide unholds before the flush; pages kept for Back; left and back.
+- Asleep past 7 days and clock jumps: only bytes no copy names are exposed, and they are rewritten from the file in
+  hand. The promise's "asleep, never removed" is not literally what the code does.
+- localStorage full: the old slot copy keeps its old photo; a note that cannot be written is healed by
+  bytesStillThere after the next good save.
+- One store cleared and not the other, both ways.
+- Sweep and park: all-or-nothing reads, two tabs parking at once, a page dying at each step, delIf against an old
+  page's write.
+- The upgrade path (old key, own key, park), with one tab and two. An old-code tab beside new ones: nothing of
+  either is deleted.
+- "Keep for later" (whole or stays waiting; it files the original file, not the editor's smaller copy) and "Open it"
+  aside copies.
+- No BroadcastChannel; the same drawing in two tabs; New Skribl and its Undo; the bin's Undo.
+- Promise 6: PAD_DRAFT_OFF pages touch no store; the player on the editor's page; Flip is untouched.
+- draftstore has and delIf.
+
+D. NOT COVERED
+- flip.js beyond its slot and store calls; lib/pendingcards.js, autosavepill.js, postsheet.js, composehost.js in
+  full; templates' inline scripts; the server.
+- Engine behaviour: listener order on old engines (the _refusedFirst path does not put back what the pick ended),
+  pagehide on iOS, whether a put commits at unload, audio metadata on iOS.
+
+THE THIRD COLD READ (Dec 25, 11:25 AM to 12:08 PM; one helper, on the owner's "Yes" of about 11:23 AM; 43 minutes;
+the code at 67bed21, the version before 7bd9dff; told of the two things known and not to be reported again). Its
+report, its own order, shortened only where it repeats. Line numbers are 67bed21's.
+
+A. FINDINGS, most serious first
+
+1. "OPEN IT" FILES THIS TAB'S DRAWING WITHOUT A PHOTO OR SONG THE APP IS ASKING FOR AGAIN, THEN WRITES OVER THE ONLY
+COPY THAT NAMED ITS KEY. The person is told "The drawing you had open is in Drafts"; that draft has no photo or
+song, and the bytes, which were kept, are swept. Steps: tab A: one line + photo a.jpg, wait for Saved (slot copy
+photoMeta {name:'a.jpg', id:IA}; store has pad:photo:IA). Plant a waiting copy. Reload with the store's get
+rejecting for pad:photo:* on this load. The page shows the re-add card, the pill "Media missing", and the question.
+Press Open it. After: a draft whose frames[0].photo is null; the slot is the waiting drawing; no localStorage value
+contains IA; after a reload and the sweep, pad:photo:IA is gone. Where: editor_draft.js 237-241 (padKeepShown),
+1889-1890; editor_menu.js 369-374 (busy); lib/savedrafts.js 1405-1412; lib/othertab.js 384-430 (swap). Why:
+padKeepShown says no only for a pick being looked at and an owed paper; a record that is pending is not "busy", and
+serializeSkribl holds only what is on the page. Certain. The version before: the same path and result for the
+drawing (nothing deleted the one-key bytes, but nothing named them). NOTE FOR A ROLLBACK: put the version before
+back and EVERY keyed photo or song is "pending" to it, so its Open it, its New then Undo (the snapshot has no pending
+record) and the pill's x each drop the reference; the first sweep after rolling forward then deletes the bytes. The
+rollback promise holds only while the person does nothing but draw under the old code.
+
+2. RE-ADDING A FILE OF ANOTHER NAME FOR A "MEDIA MISSING" CARD, ON A VISIT WHERE THE STORE IS NOT TAKING WRITES, lets
+go of the kept original and leaves a copy that leads to nothing. Next visit asks for the new file again; the
+original, safely kept all along, has been swept. Where: editor_draft.js 323 (_mediaWas only when names match),
+191-194, 914-917. Certain (the comment at 188-189 says it is meant). The version before: the same in effect.
+
+3. A WRAPPING PAPER (OR ITS TUNE) THAT DID NOT COME BACK AFTER A RELOAD IS INVISIBLE: the pill says "Saved", and
+ordinary actions drop it for good. Steps: paper New (or ready-made + tune), wait until the slot copy has wrap.id=K.
+Reload with get('pad:wrap:K') rejecting (or the key deleted). See: pill "Saved"/"Draft restored",
+skriblMediaStoreState() "paper none", the sheet shows no paper or tune. Then any of: (a) Save draft: the draft has no
+paper; (b) Open a draft... then Open: "The drawing you had open is in Drafts" without the paper, the slot copy
+replaced, K swept later; (c) move See-through or pick a paper: the next slot copy has no wrap.id; (d) New then Undo.
+Where: editor_draft.js 568-610 (_wrapState stays 'none' unless laid), 1187-1188, 514-528; editor_menu.js 369-374;
+lib/savedrafts.js 981-1001; lib/wrappaper.js 457-473, 538-544. Why: "owed and not found" has no state: not pending,
+not busy, not failed. Only Open it checks wrapOwed(). Certain. The version before: the same silence and the same
+drops (its pill never spoke of the paper); it did not delete the bytes.
+
+4. A PAPER WRITE STILL IN FLIGHT IS NOT FORGOTTEN WHEN THE PAPER GOES BACK TO THE ONE ALREADY KEPT; when it lands it
+becomes "the kept paper". For some seconds the kept copy names a paper that is not on the sheet, and the one on the
+sheet has its key let go; a tab closed then comes back in the wrong paper, and a drawn paper not saved to Yours is
+gone. Steps: New paper + a tune, wait for wrap.id=K1. Slow the store's put for 'pad:wrap:' keys by 3 s (a phone
+writing a song-sized record). Click ready-made Stars, then within 3 s the New tile. When the Stars put lands, a put
+K3 for New starts. Before K3 lands, save or close the tab: the slot copy's wrap is {paper:{ready:'stars'}, id:K2}
+while the sheet's paper is 'new'; after the sweep pad:wrap:K1 is gone. If the Stars put fails instead, the pill says
+"Saved without media" over a paper safely kept under K1, until the next save. Where: editor_draft.js 542-550
+(returns 'durable' with _wrapPut left set), 554-558, 524, 502 (wrapForget's early return, the same slip). Certain for
+the state; the loss needs the timing. The version before: no (new state).
+
+5. "MEDIA MISSING" STAYS FOR THE WHOLE VISIT OVER BYTES THAT ARE KEPT, when the store's first answer at boot was late;
+nothing asks again. The card asks for a file the store has; x on the pill, Dismiss, and findings 1 and 2 then lose
+it. Where: editor_draft.js 1844-1845, 2090-2139 (asked at boot, and from 359 only), 1075-1080. Certain. The version
+before: the same single asking.
+
+6. A REFUSED PICK MADE WHILE THE BOOT'S STORE READ IS STILL OUT makes the store hand the photo back twice; its
+settings are lost (Fill, 100%, no blur, centred, and ON if it had been off; the next save writes that over the kept
+settings). Steps: photo with opacity 40%, blur, Fit, moved. Reload with get delayed 600 ms. At 100 ms dispatch change
+on #photoInput with a text file. Let both reads resolve. Where: editor_draft.js 359 (the second asking), 2104/2116,
+2160-2165. Likely (a race, narrow). The version before: no.
+
+7. A COPY THAT NAMES A PAPER WITH NO KEY IS MATCHED BY TWO LENGTHS ONLY, newest first, eight at most. A drawing can
+come back with another drawing's gift tune; its own is then swept. Steps: D1 and D2, each a ready-made paper + a tune
+of the same baked length (the first 20 s of two 44.1 kHz songs); K1 older than K2. Make D1 the slot copy with wrap.id
+removed (what the version before writes when put back; also this code's first paper before it lands). Load: places
+gives K2 first, merge accepts, the copy then names K2. A suspicion to test.
+
+8. WHILE ANY COPY NAMES A PAPER WITH NO KEY, NO PAPER BYTES ARE EVER SWEPT. Storage grows by megabytes per paper or
+tune change until writes start failing. Only Open it on that drawing ends it; a first-paper copy whose bytes never
+landed never ends it, and past eight newer papers cannot be found either. Certain; size depends on use.
+
+9. AN OPENED DRAFT, FILE OR UNDO SAYS "SAVED" BEFORE ITS PHOTO OR SONG BYTES ARE WRITTEN (a large song: data: to File
+takes over 300 ms; at the 300 ms save the pill says Saved, the copy already names the new id; kill the page: "Media
+missing"). Likely. The version before: the same timing.
+
+10. SMALL STATE SLIPS, certain from reading, each needing two rare things: (a) a paper found gone whose re-put fails
+is 'failed'; the next save sets 'durable' because the signature matches: "Saved" over absent bytes for up to 30 s
+(new). (b) the ":old" list is read, changed and written whole; another tab's rewrite in between can drop a place just
+after its old key was deleted (a suspicion). (c) a page trusts its own memory of its note for ten minutes; a note
+removed from outside is not rewritten until then. (d) _picked stays set for good when a pick is superseded with no
+taken or refused (Undo of the bin during a pick's decode); effect only: Open it always waits aside.
+
+BY PROMISE: 1 fails in 5 and 7. 2 fails in 1, 2, 3, 4, 6. 3: nothing named or noted is deleted that I could find;
+"do not pile up" fails in 8. 4: sound, beside the known item. 5: see 1 and 7. 6: sound. 7 fails in 3, 4, 9, 10a. 8:
+Keep for later sound; Open it fails in 1.
+
+B. COMMENTS THAT CLAIM WHAT THE CODE DOES NOT DO
+- lib/othertab.js 137-141, 463-465: found "by the bytes themselves". Two lengths.
+- editor_draft.js 229-236, 1867-1869: anything still on its way in makes Open it wait whole. Not a pending record.
+- editor_draft.js 340-348: the store "is asked for it once more". With the first asking still out, both answer.
+- editor_draft.js 471-472: a failed write "leaves the last good paper named". Not after finding 4.
+- editor_draft.js 1186: a paper not landed "is not Saved". True at a save; not after a reload (finding 3).
+- lib/othertab.js 547-550: "stopped anywhere on the way" the bytes can be found. Not if another tab rewrites ":old".
+- lib/othertab.js 89-91: under an id nothing changes. storeWrapBytes(true) writes the record again as it stands
+  (settings can differ, bytes the same).
+- lib/othertab.js 489-493: a holder "writes again when it next asks". Not for parking or own-key ids.
+- editor_draft.js 16-18: bytes go to the store "when the file is picked". When taken.
+- editor_draft.js 2491-2492: "The player loads this file" (older; the file is editor-only). flip.js 522-523 still
+  says 'pad:music'.
+- lib/othertab.js 16-19 against 98-101: "the tabs answer a roll call" against "a tab asleep answers nothing".
+
+C. WALKED AND FOUND SOUND
+Two and three tabs taking turns (pick, remove, close, reopen, the same drawing in two tabs): every id is named by the
+slot or a waiting copy, or noted, at each step; the sweep reads copies and notes after the keys. First paper, own key
+and re-added file landing in a tab that is no longer newest (amend). Same-name re-add with the store answering and
+not. Refusals at once and late, over nothing, a card, or a hand-back in decode (one read out). Old-engine listener
+order. Document open, New, Undo, bin Undo. Legacy first boot: old key by name, own key, park (copy, place, delIf),
+find after park. Old page beside new: it touches only the one keys, new code never writes them. Rollback while only
+drawing. Store failing: empty keys mean no sweep, has rejects, records kept. Clock both ways; no BroadcastChannel;
+pagehide, pageshow, Back. Flip, Library, post box, letters, rewrap, player: nothing written, let go or swept.
+draftstore has and delIf.
+
+D. NOT GOT TO
+No browser was run: capture order, pagehide on real engines, cross-process localStorage timing, whether a put issued
+before unload commits, and equal WAV lengths are read, not seen. 7bd9dff read through the diff's removed lines and the
+unchanged files only. Not read in full: flip.js, lib/savedrafts.js backends, lib/postedaudio.js, lib/autosavepill.js,
+editor_compose.js. One slip: a search without a path printed six lines of DECISIONS.md and START-HERE.md (fragments
+about pad:wrap and letBytesGo); the reader did not open either and used nothing from them.

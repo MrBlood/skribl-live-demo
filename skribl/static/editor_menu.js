@@ -364,10 +364,13 @@ document.addEventListener('DOMContentLoaded', function () {
     },
     // A photo or track still being read: its name is already the new file's
     // and its bytes are still the old one's (third review).
+    // ...or the wrapping paper still being read back from the store (Dec 25:
+    // Save draft in a reload's first moments filed the paper without its picture).
     busy: function () {
       return !!((typeof mediaBusy !== 'undefined' && mediaBusy > 0)
                 || (typeof _inFlight !== 'undefined' && _inFlight.photo)
-                || (typeof _restoring !== 'undefined' && (_restoring.photo || _restoring.music)));
+                || (typeof _restoring !== 'undefined' && (_restoring.photo || _restoring.music))
+                || (typeof _wrapSeek !== 'undefined' && !!_wrapSeek));
     },
     // ...and media still on its way back from the store, or named by the
     // autosave and not yet put back: what Open it keeps over a Library draft
