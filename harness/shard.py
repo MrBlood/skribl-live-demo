@@ -139,7 +139,7 @@ MEASURED = {
     "verify_socialpush.py": 130, "verify_socialreposts.py": 360, "verify_socialsafety.py": 200,
     "verify_socialsearch.py": 130, "verify_socialsettings.py": 210, "verify_socialwatching.py": 60,
     "verify_songoff.py": 60, "verify_soundfade.py": 60, "verify_stamps.py": 50, "verify_standin.py": 70,
-    "verify_studio.py": 290, "verify_tappause.py": 110, "verify_text.py": 320, "verify_theme.py": 180,
+    "verify_studio.py": 340, "verify_tappause.py": 110, "verify_text.py": 320, "verify_theme.py": 180,
     "verify_tips.py": 90, "verify_tools.py": 210, "verify_tray.py": 70, "verify_undofast.py": 140,
     "verify_ux.py": 460, "verify_videoexport.py": 110, "verify_videopage.py": 250, "verify_viewedges.py": 40,
     "verify_visual.py": 60, "verify_watchfull.py": 110, "verify_waterahead.py": 250,
