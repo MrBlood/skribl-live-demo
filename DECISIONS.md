@@ -77392,6 +77392,76 @@ gives a page another room again, which nothing here measures.
 WAITING FOR THE OWNER: "Is C still yes, at this size?" (#1532, with its long run and its breaks in its own
 description). Everything else on the evening handoff's list as it was.
 
+## After v331 -- One shape or one word left a long drawing unpacked: a point is written with a start only where there is one (the developer audit's fourteenth, its other half; Dec 25, about 1:00 to 2:40 AM)
+
+THE AUDIT'S FOURTEENTH, the half #1525 left open: "one point marked 'not a start' outright makes a long drawing
+unpackable (lib/pointpack.js), its working copy sixteen times the size, which is how the storage came to refuse
+it". A bug fix: merged on green.
+
+WHAT IT WAS. Past 20,000 points a drawing's own copy is kept packed, four characters a point. The packed form
+keeps EXACTLY what the rule for writing a point writes (lib/pointwrite.js), and the rule wrote a start that was
+false as it stood, which the packed form has no way to say. So one such point and the whole drawing stayed plain,
+about sixty-four characters a point, in a storage of five million shared by both editors.
+
+AND WHERE SUCH A POINT COMES FROM, which the audit did not say and the list had as "a file from elsewhere": FROM
+EVERY SHAPE, EVERY STAMP, EVERY FILL AND EVERY LINE OF WORDS TEXT WRITES, on the Pad and in Flip. Eight places
+wrote every point but the first as `start: i === 0` (editor_shapes.js, editor_text.js, lib/stamps.js, four in
+flip.js: its shapes, its fill, its Text and an old drawing's migration; and the letter sheet's eraser,
+editor_letters.js). So a long drawing with one square, one star or one word in it could not be packed. Found by
+looking for the writers before believing the list.
+
+THE MEND:
+- THE RULE (lib/pointwrite.js): a start that is false is left out, as a false erase has been since v322. Every
+  reader tests it for truth, in the scripts (`p.start ||`, `!p.start`) and on the server (`p.get("start")`).
+- THE PACKER (lib/pointpack.js): a point marked so packs as one that says nothing, and comes back saying nothing:
+  what the rule writes. So a drawing made before this, and a file from elsewhere, pack too. A start that is true
+  and not on a line's first point is still refused: that is a drawing the form cannot describe.
+- THE WRITERS write a start where there is one and nothing else, all eight.
+
+FLIP: the same rule and packer (one module each), and its own four writers mended with the Pad's.
+
+CHECKS (verify_sharedrules, which holds the rule on both surfaces; verify_text):
+- a false start is left out by the rule, a true one kept; 300 random drawings, a sixth of their points marked
+  false, pack and come back exactly as the rule writes them; one marked so packs and comes back saying nothing;
+- THE AUDIT'S OWN: a Pad drawing of 25,000 points, 24,500 of them marked "not a start", is kept packed, under
+  eight characters a point, and read back with every point and each of its 500 lines' starts;
+- NO SCRIPT WRITES A START AS FALSE (the literal, in every script), and no reader tells false from absent;
+- words written by Text, Pad and Flip: no point of them is marked.
+SHOWN RED: thirteen breaks and two controls, each on a copy of the code with a server of its own, every one red by
+a row's name, the controls 110/110 and 6/6: the rule writes a false start 107/110; the packer refuses one 106/110
+(the audit's own row among its four); the packer takes a start mid-line 109/110; each of the eight writers put
+back as it was, one at a time, 109/110 (seven of them; the Pad's Text and Flip's also 5/6 in verify_text); a
+reader that tells false from absent 109/110.
+
+RUN: verify_sharedrules 110/110 and verify_text's sixth 6/6 at first run. Then the suites around shapes, stamps,
+fill, Text, letters, long drawings and the files the player weighs, three at a time: 28 of 29 green in 19.4
+minutes, and verify_stamps not run at all: it stopped at its own row, which asked that a stamp's second point be
+marked `start` false, the very thing mended (and a second row asked for the seven fields on every point). Both
+rows ask the rule now, and are red with the stamp's writer put back (74/76, the control 76/76). A second batch of
+fifteen around how lines are made and moved, verify_stamps with them: all green in 5.5 minutes. In all 43 suites,
+7,367 rows: verify_sharedrules 110/110, verify_text 247/247, verify_stamps 76/76, verify_letters 97/97,
+verify_letterpages 7/7, verify_letterrace 3/3, verify_fill 28/28, verify_emptytake 12/12, verify_padedges 41/41,
+verify_tools 166/166, verify_drafts 108/108, verify_flipdraft 28/28, verify_flipedges 30/30, verify_penpaper
+37/37, verify_watercolor 45/45, verify_tray 153/153, verify_undofast 98/98, verify_parity 436/436, verify_words
+34/34, verify_motion 22/22, verify_onepill 3265/3265, verify_composer 62/62, verify_seam 628/628, verify_jsstrip
+41/41, verify_player_isolation 85/85, verify_inline 235/235, verify_lib 8/8, verify_docs 170/170,
+verify_socialletters 59/59, verify_tween 161/161, verify_inbetween 67/67, verify_move 82/82, verify_recolor
+118/118, verify_recolorplay 23/23, verify_beading 37/37, verify_strokegroups 24/24, verify_liquify 32/32,
+verify_select 58/58, verify_smudgeblur 95/95, verify_flipmotion 27/27, verify_pages 103/103, verify_helpclaims
+47/47, verify_a11ypages 162/162. The merge gate's own list 25/25.
+- NOT RUN: the full battery, which main runs after the merge.
+
+NOT TESTED HERE: an iPhone.
+
+LEARNED:
+- "A FILE FROM ELSEWHERE" WAS OUR OWN SHAPE TOOL. The list had the cause as something rare; one search for who
+  writes the thing found eight writers. Before a cause is written down as somebody else's, the tree is asked.
+- A COMMENT THAT QUOTES THE LITERAL A CHECK LOOKS FOR TRIPS THE CHECK (the rule's own header said it, and the new
+  row went red on the comment). The agreements already say it; the row found it in a minute.
+- A ROW CAN HOLD THE BUG IN PLACE. verify_stamps asked for a start written out as false on a stamp's later points,
+  and for seven fields on every point: green for a year, and what it held was the cause. A row that pins a shape
+  of data says why that shape, or it is pinning an accident.
+
 ## After v331 -- Flip: a waiting flip with a photo stays waiting, as the Pad's does (a way to lose a photo, found reading Flip's own code; Dec 25, about 12:40 to 3:00 AM)
 
 FOUND reading flip.js for the developer audit's fifth (two tabs, one photo: the Pad's mend is its own entry). Not

@@ -83,7 +83,11 @@
       // An absent erase and a false one pack alike, as every reader takes them
       // (verify_sharedrules); only a value that is neither is refused.
       if (typeof p.erase !== 'undefined' && typeof p.erase !== 'boolean') return false;
-      if ('start' in p && (p.start !== true || j !== 0)) return false;
+      // An absent start and a false one pack alike too: the rule writes
+      // neither (lib/pointwrite.js, which says what one false start cost).
+      // A true one is a stroke's first point's, or the stroke is not packed.
+      var st = p.start;
+      if (st === true ? j !== 0 : !(st === undefined || st === false)) return false;
       if ('pen' in p && (j !== 0 || !PEN_FLAG[p.pen])) return false;
       // Paint is a water line's, and a water line has its paint.
       if ('wc' in p ? j !== 0 || p.pen !== 'water' || !p.wc || typeof p.wc !== 'object' : p.pen === 'water') return false;
