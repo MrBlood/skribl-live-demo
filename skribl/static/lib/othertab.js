@@ -48,9 +48,46 @@
  *   slot.wouldMove()      a write now would move another tab's drawing aside
  *                         (a flush with nothing new skips it, or a tab closing
  *                         would make its older drawing the newest)
+ *   slot.texts()          every drawing this slot keeps, as text: the newest
+ *                         and each one waiting, this tab's and every other's.
+ *                         null if any of them will not read (so nothing is
+ *                         ever concluded from part of the list)
  *
  * Both editors call the same few; what differs is passed in -- how a drawing
  * becomes a draft, and what this tab is holding now.
+ *
+ * EACH DRAWING'S OWN BYTES (the developer audit of Dec 24, its fifth: "a
+ * drawing can come back over another tab's photo"). A photo, a song and a
+ * wrap's paper are too big for the slot, so their bytes go to the store
+ * (lib/draftstore.js), and they went there under ONE key for every tab: tab
+ * B's photo took the place of tab A's, and A's drawing, opened again, came
+ * back over B's photo when the two files had one name (a phone names its
+ * photos alike), and with no photo at all when they had two.
+ *
+ *   var bytes = SkriblOtherTab.bytes({ store, bases, texts, live, legacy })
+ *   bytes.mint()          a key of its own for a file just attached: an id,
+ *                         which the drawing's copy names beside the file's name
+ *   bytes.key(base, id)   where those bytes are kept ('pad:photo:<id>'); with
+ *                         no id, the old one key ('pad:photo'), which a copy
+ *                         from before this still reads
+ *   bytes.wrote(text)     a copy was written: the ids it names are no longer
+ *                         this page's alone
+ *   bytes.has(base, id)   are the bytes there? (a holder writes them again)
+ *   bytes.sweep(old)      take away what no drawing names any more (below);
+ *                         `old`: the one keys from before this, too
+ *
+ * WHAT IS UNDER AN ID NEVER CHANGES: another file is another id. So two tabs
+ * that opened one drawing hold one id, and neither can change what the other
+ * reads.
+ *
+ * NOTHING IS TAKEN AWAY WHILE A DRAWING NAMES IT, and the sweep is the only
+ * thing that takes bytes away: a key goes when no copy this slot keeps
+ * (texts()) and nothing this page holds (`live`) names its id, AND it is
+ * either this page's own and was never named in a copy this page wrote (a
+ * photo picked and changed before the first save), or more than a day old.
+ * The day is for a tab that has a file in hand and has not written yet (a
+ * tab asleep in the background), whose bytes nothing names so far. And if
+ * the texts cannot all be read, nothing goes.
  */
 (function (global) {
   'use strict';
@@ -174,6 +211,26 @@
       return out.sort(function (a, b) { return b.at - a.at; });
     }
 
+    /* Every drawing this slot keeps, as text, for whoever asks what they
+       name (bytes(), below). ALL OR NOTHING: a list with one copy missing
+       would say that copy names nothing. */
+    function texts() {
+      var s = ls(), out = [];
+      if (!s) return null;
+      try {
+        var cur = s.getItem(key);
+        if (cur) out.push(cur);
+        for (var i = 0; i < s.length; i++) {
+          var k = s.key(i);
+          if (!k || k.indexOf(WAIT) !== 0) continue;
+          var rec = JSON.parse(s.getItem(k));
+          if (!rec || typeof rec.data !== 'string') return null;
+          out.push(rec.data);
+        }
+      } catch (_) { return null; }
+      return out;
+    }
+
     var bar = null;
     function hide() { if (bar) bar.hidden = true; }
     function offer(opts) {
@@ -270,7 +327,78 @@
 
     return { id: me, read: function () { var s = ls(); return s ? s.getItem(key) : null; },
              write: write, remove: remove, adopt: adopt, offer: offer, waiting: waiting, hide: hide, wouldMove: wouldMove,
-             frozen: function () { return frozen; } };
+             texts: texts, frozen: function () { return frozen; } };
+  }
+
+  /* EACH DRAWING'S OWN BYTES (the header says why and the rule). `opts`:
+       store    lib/draftstore.js's four verbs
+       bases    the kinds this editor keeps (['pad:photo', 'pad:music', ...])
+       texts    () -> every copy that may name an id, or null (slot.texts)
+       live     () -> the ids this page holds now, written yet or not
+       legacy   (base, texts) -> true while a copy still names a file of
+                this kind and no id: the old one key is still somebody's */
+  var DAY = 24 * 60 * 60 * 1000;
+  function bytes(opts) {
+    var minted = {};   // this page's ids: true once a copy naming it was written
+    function mint() {
+      var id = Date.now().toString(36) + '.' + Math.random().toString(36).slice(2, 10);
+      minted[id] = false;
+      return id;
+    }
+    function keyOf(base, id) { return id ? base + ':' + id : base; }
+    function wrote(text) {
+      if (typeof text !== 'string') return;
+      Object.keys(minted).forEach(function (id) { if (!minted[id] && text.indexOf(id) >= 0) minted[id] = true; });
+    }
+    // An id begins with when it was made, so its age needs no read of its bytes.
+    function age(id) {
+      var t = parseInt(String(id).split('.')[0], 36);
+      return isFinite(t) && t > 0 ? Date.now() - t : 0;
+    }
+    function has(base, id) {
+      if (!opts.store || !id) return Promise.resolve(true);
+      return opts.store.keys().then(function (ks) { return ks.indexOf(keyOf(base, id)) >= 0; });
+    }
+    function del(k) { return opts.store.del(k).then(function () { return k; }, function () { return null; }); }
+    function sweep(old) {
+      var store = opts.store;
+      if (!store) return Promise.resolve([]);
+      return store.keys().then(function (ks) {
+        // Read AFTER the keys: a copy written while they were being listed is seen.
+        var texts = opts.texts();
+        if (!texts) return [];
+        var live = opts.live ? opts.live() : [];
+        var named = function (id) { return live.indexOf(id) >= 0 || texts.some(function (t) { return t.indexOf(id) >= 0; }); };
+        var gone = [], olds = [];
+        ks.forEach(function (k) {
+          if (typeof k !== 'string') return;
+          opts.bases.forEach(function (base) {
+            if (k === base) { if (old) olds.push(k); return; }
+            if (k.indexOf(base + ':') !== 0) return;
+            var id = k.slice(base.length + 1);
+            if (!id || named(id)) return;
+            if (minted[id] === false || age(id) > DAY) gone.push(k);
+          });
+        });
+        /* The one keys from before this. Still somebody's while a copy names
+           a file of that kind and no id (`legacy`), or while a page of the
+           old code may be between writing them and naming them: so they are
+           read for their own date (a paper's has none, and the old code named
+           it before it wrote it). */
+        var oldGone = Promise.all(olds.map(function (k) {
+          var mine = true;
+          try { mine = !!opts.legacy(k, texts); } catch (_) { mine = true; }
+          if (mine) return null;
+          return store.get(k).then(function (rec) {
+            return (!rec || !rec.savedAt || Date.now() - rec.savedAt > DAY) ? del(k) : null;
+          }, function () { return null; });
+        }));
+        return Promise.all([Promise.all(gone.map(del)), oldGone]).then(function (r) {
+          return r[0].concat(r[1]).filter(Boolean);
+        });
+      }).catch(function () { return []; });
+    }
+    return { mint: mint, key: keyOf, wrote: wrote, has: has, sweep: sweep };
   }
 
   /* WHAT BOTH EDITORS DO WITH THE QUESTION'S TWO ANSWERS, on their own pages
@@ -307,5 +435,5 @@
   /* `line()`: the question's line itself ({ bar, words, open, later, x }), for a
      keeper with a store of its own; `words(at)` and `noRoom`, what it says. */
   global.SkriblOtherTab = { slot: slot, line: line, words: waitingWords, noRoom: NO_ROOM,
-                            keepLater: keepLater, keepShown: keepShown, wordsAway: wordsAway };
+                            keepLater: keepLater, keepShown: keepShown, wordsAway: wordsAway, bytes: bytes };
 })(window);

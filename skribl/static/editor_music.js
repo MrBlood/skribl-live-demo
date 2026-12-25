@@ -340,12 +340,15 @@ musicUploadBtn.addEventListener('click', (e) => {
 musicInput.addEventListener('change', async (e) => {
   const file = e.target.files[0];
   const seq = ++musicSelectionSeq;
+  // A file refused leaves the song that was there, on the page and in the
+  // draft's keeping (editor_draft.js padPickRefused, which says why it is told).
+  const refused = () => { if (typeof padPickRefused === 'function') padPickRefused('music', file); };
   const err = validateMusicFile(file);
-  if (err) { if (seq === musicSelectionSeq) showToast(err, musicUploadBtn); return; }
+  if (err) { if (seq === musicSelectionSeq) showToast(err, musicUploadBtn); refused(); return; }
   // Bytes, not just the label. (Round 6, #7)
   const decodeErr = await skriblDecodeCheckAudio(file);
   if (seq !== musicSelectionSeq) return;          // superseded or removed mid-decode
-  if (decodeErr) { showToast(decodeErr, musicUploadBtn); musicInput.value = ''; return; }
+  if (decodeErr) { showToast(decodeErr, musicUploadBtn); musicInput.value = ''; refused(); return; }
   forgetBinned();   // the bin's Undo is for the song before this one
   if (audioEl && audioEl._objectUrl) URL.revokeObjectURL(audioEl._objectUrl);
   const url = URL.createObjectURL(file);

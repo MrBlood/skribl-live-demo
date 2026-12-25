@@ -339,8 +339,8 @@ with sync_playwright() as p:
     s = pg.evaluate(STATE)
     check("Pad GREEN once a track is attached — its bytes are in IndexedDB",
           "partial" not in s["cls"], f"{s['text']!r} dot={s['dot']}")
-    ok_bytes = pg.evaluate("""() => window.SkriblDraftStore.get('pad:music')
-        .then(r => !!(r && r.blob && r.blob.size > 0)).catch(() => false)""")
+    ok_bytes = pg.evaluate("""() => window.SkriblDraftStore.get('pad:music:' + _mediaId.music)
+        .then(r => !!(r && r.blob && r.blob.size > 0)).catch(() => false)""")   # the song's own key (verify_ownbytes)
     check("because the attach stored them", ok_bytes is True)
 
     print("\nPAD — a pending record is the same amber, the same route, the same way out (v294)")
@@ -481,7 +481,7 @@ with sync_playwright() as p:
     check("Pad: the next save retries the write, the bytes land, and the pill speaks again — green",
           puts >= 2 and "partial" not in s["cls"] and pg4.evaluate("() => document.getElementById('autosaveStatus').hidden") is False,
           f"puts={puts} {s['text']!r} hidden={pg4.evaluate('() => document.getElementById(\'autosaveStatus\').hidden')}")
-    ok4 = pg4.evaluate("""() => window.SkriblDraftStore.get('pad:music').then(r => !!(r && r.blob && r.blob.size > 0)).catch(() => false)""")
+    ok4 = pg4.evaluate("""() => window.SkriblDraftStore.get('pad:music:' + _mediaId.music).then(r => !!(r && r.blob && r.blob.size > 0)).catch(() => false)""")
     check("Pad: ...because the retry stored them", ok4 is True)
     pg4.close()
 
@@ -759,20 +759,25 @@ with sync_playwright() as p:
         const d = serializeSkribl(); d.photo = { data: png, name: 'new.png', fit: 'contain' }; (d.frames || []).forEach(f => { f.photo = d.photo; });
         loadSkribl(d);
         await new Promise(r => setTimeout(r, 1500));
-        const rec = await SkriblDraftStore.get('pad:photo');
-        const withPhoto = { pending: pendingPhotoMeta, stored: rec && rec.name, slot: mediaDraft.photo };
+        // Each file has a key of its own since the developer audit's fifth (verify_ownbytes): the opened draft's
+        // photo is kept under the key the drawing's copy names, and the session before's is nobody's any more.
+        const rec = _mediaId.photo ? await SkriblDraftStore.get('pad:photo:' + _mediaId.photo) : null;
+        const named = serializeAutosave().photoMeta;
+        const withPhoto = { pending: pendingPhotoMeta, stored: rec && rec.name, slot: mediaDraft.photo,
+                            named: named ? [named.name, !!named.id && named.id === _mediaId.photo] : null };
         const d2 = serializeSkribl(); delete d2.photo; (d2.frames || []).forEach(f => { delete f.photo; });
         pendingPhotoMeta = { name: 'image.jpg' };
         loadSkribl(d2);
         await new Promise(r => setTimeout(r, 800));
-        const rec2 = await SkriblDraftStore.get('pad:photo');
-        return { withPhoto, without: { pending: pendingPhotoMeta, stored: rec2 ? rec2.name : null } };
+        return { withPhoto, without: { pending: pendingPhotoMeta, key: _mediaId.photo, named: serializeAutosave().photoMeta || null } };
     }""", PNG)
-    check("Pad: opening a draft with a photo makes ITS photo the stored copy, and forgets the old one",
+    check("Pad: opening a draft with a photo makes ITS photo the kept one, under a key of its own that the drawing's copy names,"
+          " and forgets the old one",
           opened["withPhoto"]["pending"] is None and opened["withPhoto"]["stored"] == "new.png"
-          and opened["withPhoto"]["slot"] == "durable", str(opened))
-    check("Pad: opening a draft with no photo drops the old stored photo and asks about nothing",
-          opened["without"]["pending"] is None and opened["without"]["stored"] is None, str(opened))
+          and opened["withPhoto"]["slot"] == "durable" and opened["withPhoto"]["named"] == ["new.png", True], str(opened))
+    check("Pad: opening a draft with no photo leaves a drawing that names no photo and holds no key (the old one's bytes are"
+          " nobody's: a reload asks for none) and asks about nothing",
+          opened["without"]["pending"] is None and opened["without"]["key"] is None and opened["without"]["named"] is None, str(opened))
     # A store read still out when a document opens must not land the previous
     # session's file on it (the read is late; the slot has moved on).
     late = pgO.evaluate("""async () => {

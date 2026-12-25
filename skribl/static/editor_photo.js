@@ -103,14 +103,18 @@ photoInput.addEventListener('change', async (e) => {
   const file = e.target.files[0];
   const seq = ++photoSelectionSeq;
   if (!file) return;
+  // A file refused leaves the photo that was there, on the page and in the
+  // draft's keeping (editor_draft.js padPickRefused, which says why it is told).
+  const refused = () => { if (typeof padPickRefused === 'function') padPickRefused('photo', file); };
   if (!isImageFile(file)) {
     if (seq === photoSelectionSeq) showToast('Please choose an image file — jpg, png, gif, or webp', photoUploadBtn);
     photoInput.value = '';
+    refused();
     return;
   }
   const decodeErr = await skriblDecodeCheckImage(file);
   if (seq !== photoSelectionSeq) return;          // superseded or removed mid-decode
-  if (decodeErr) { showToast(decodeErr, photoUploadBtn); photoInput.value = ''; return; }
+  if (decodeErr) { showToast(decodeErr, photoUploadBtn); photoInput.value = ''; refused(); return; }
   resetPhotoAdjustments();
   if (photoBgImg._objectUrl) URL.revokeObjectURL(photoBgImg._objectUrl);
   const url = URL.createObjectURL(file);

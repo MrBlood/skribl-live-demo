@@ -76,7 +76,9 @@ with open(PHOTO, "rb") as fh:   # ...and as a file that carries its own photo ho
 INKED = """() => { const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
   let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; }"""
 PHOTO_ON = "() => !!(photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg._fileName)"
-STORE_HAS = "(k) => window.SkriblDraftStore.get(k).then(r => !!(r && r.blob), () => 'error')"
+# The bytes under the key the Pad holds for that kind: each file has one of its own (verify_ownbytes).
+STORE_HAS = ("(k) => { const id = (typeof _mediaId !== 'undefined' && _mediaId[k.split(':')[1]]) || null;"
+             " return window.SkriblDraftStore.get(id ? k + ':' + id : k).then(r => !!(r && r.blob), () => 'error'); }")
 
 
 def page_on(b, path="/skribl-pad"):
@@ -107,7 +109,7 @@ def add_photo(pg):
     # Asked again until it is so, each answer awaited: a wait_for_function whose question answers with a promise
     # takes the promise for its yes, and this one had gone by at once since it was written (Dec 24).
     for _ in range(80):
-        if pg.evaluate("() => window.SkriblDraftStore.get('pad:photo').then(r => !!(r && r.blob), () => false)"):
+        if pg.evaluate(STORE_HAS, "pad:photo") is True:
             break
         pg.wait_for_timeout(100)
     pg.evaluate("() => openDrawer(null)")

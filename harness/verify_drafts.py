@@ -190,8 +190,8 @@ with sync_playwright() as p:
       input.dispatchEvent(new Event('change', { bubbles: true }));
     }""", png)
     pg.wait_for_timeout(2200)   # attach pipeline + IndexedDB put + autosave
-    stored = pg.evaluate("""() => window.SkriblDraftStore.get('pad:photo')
-        .then(r => r ? { name: r.name, size: r.blob.size } : null).catch(e => String(e))""")
+    stored = pg.evaluate("""() => window.SkriblDraftStore.get('pad:photo:' + _mediaId.photo)
+        .then(r => r ? { name: r.name, size: r.blob.size } : null).catch(e => String(e))""")   # the photo's own key (verify_ownbytes)
     check("the attached photo's bytes are in the draft store",
           isinstance(stored, dict) and stored.get("name") == "pin.png" and stored.get("size", 0) > 0,
           str(stored))

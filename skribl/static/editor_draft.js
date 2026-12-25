@@ -130,6 +130,123 @@ const _mediaFile = { photo: null, music: null };
 // Every path that ends a slot's life bumps this, and both arms check it.
 const _mediaSeq = { photo: 0, music: 0 };
 const MEDIA_STORE_TIMEOUT_MS = 12000;   // Flip's SPILL_TIMEOUT_MS, for the same reason
+/* EACH FILE'S OWN KEY (the developer audit of Dec 24, its fifth: "a drawing
+   can come back over another tab's photo"). The store kept one photo and one
+   song for every tab ('pad:photo', 'pad:music'), and a restore took whichever
+   was there when its name matched, as a phone's photos' names do: tab B's
+   photo took the place of tab A's, and A's drawing, opened again, came back
+   over B's photo, or with none.
+   Now a file is given a key of its own as it is attached ('pad:photo:<id>'),
+   the drawing's copy names it (`photoMeta.id`, `musicMeta.id`, `wrap.id`),
+   and a restore asks for that key. What is under an id never changes: another
+   file is another id. And nothing here deletes bytes any more: what no
+   drawing names is the sweep's to take (lib/othertab.js bytes(), which says
+   the rule, and why a day).
+   A COPY FROM BEFORE THIS names a file and no id: its bytes are read from
+   the old one key, by name, as they always were, and are given a key of
+   their own quietly once they are back (ownKeyFor), named from the next
+   save on. */
+const _mediaId = { photo: null, music: null };
+let _wrapId = null;         // the wrap's paper's (below)
+const _picked = { photo: null, music: null };   // the newest pick and what was held before it (padPickRefused)
+const _ownPending = new Set();   // keys of their own being written for files from before ids (ownKeyFor)
+const _legacyTexts = (base, texts) => texts.some((t) => {
+  const d = JSON.parse(t);   // a copy that will not read throws: the old key is kept (bytes(), `legacy`)
+  if (base === 'pad:wrap') return !!(d.wrap && d.wrap.paper && d.wrap.paper.left && !d.wrap.id);
+  const m = base === 'pad:photo' ? d.photoMeta : d.musicMeta;
+  return !!(m && m.name && !m.id);
+});
+const padBytes = (padSlot && window.SkriblOtherTab.bytes && window.SkriblDraftStore) ? window.SkriblOtherTab.bytes({
+  store: window.SkriblDraftStore,
+  bases: ['pad:photo', 'pad:music', 'pad:wrap'],
+  texts: () => padSlot.texts(),
+  // What this page holds, written yet or not: a file in hand, one on its way back in, the wrap's paper.
+  live: () => [_mediaId.photo, _mediaId.music, _wrapId,
+               (typeof pendingPhotoMeta !== 'undefined' && pendingPhotoMeta) ? pendingPhotoMeta.id : null,
+               (typeof pendingMusicMeta !== 'undefined' && pendingMusicMeta) ? pendingMusicMeta.id : null,
+               _inFlight.photo ? _inFlight.photo.id : null, ..._ownPending].filter(Boolean),
+  legacy: _legacyTexts
+}) : null;
+function bytesKey(kind) { return padBytes ? padBytes.key('pad:' + kind, _mediaId[kind]) : 'pad:' + kind; }
+function newBytesId(kind) { _mediaId[kind] = padBytes ? padBytes.mint() : null; }
+let _sweepTimer = 0, _sweepOld = false;
+function sweepSoon(old) {
+  // (Never from the player: a post viewed on the editor's page touches nothing of the author's.)
+  if (!padBytes || PAD_DRAFT_OFF || document.body.classList.contains('player-mode')) return;
+  _sweepOld = _sweepOld || !!old;   // asked for once, kept until a sweep has run
+  clearTimeout(_sweepTimer);
+  _sweepTimer = setTimeout(() => { const o = _sweepOld; _sweepOld = false; padBytes.sweep(o); }, 5000);
+}
+// This page holds no file of this kind any more. Its bytes stay until no copy names them (the sweep).
+function letBytesGo(kind) {
+  _mediaId[kind] = null;
+  if (padBytes) sweepSoon();
+  else if (window.SkriblDraftStore) SkriblDraftStore.del('pad:' + kind).catch(() => {});
+}
+/* A file from before ids, back from the old one key: a key of its own, written
+   quietly behind everything (the pill says nothing of it: its bytes are kept
+   already, where they were). Named from the next save once it has landed; a
+   file changed or removed meanwhile leaves a key nothing names, which the
+   sweep takes. */
+function ownKeyFor(kind) {
+  const file = _mediaFile[kind];
+  if (!padBytes || PAD_DRAFT_OFF || !file || _mediaId[kind]) return;
+  const id = padBytes.mint(), seq = _mediaSeq[kind];
+  // Held as this page's own while it is written: a sweep in that moment sees a
+  // key no copy names yet, made here and never written, and would take it.
+  _ownPending.add(id);
+  SkriblDraftStore.put(padBytes.key('pad:' + kind, id), { blob: file, name: file.name, type: file.type, savedAt: Date.now() })
+    .then(() => { if (seq === _mediaSeq[kind] && _mediaFile[kind] === file && !_mediaId[kind]) _mediaId[kind] = id; _ownPending.delete(id); })
+    .catch((e) => { _ownPending.delete(id); console.error('[skribl] ' + kind + ' bytes: a key of its own could not be written: ' + _errName(e)); });
+}
+/* A PICK THE EDITOR REFUSES CHANGES NOTHING. The change listener (below) runs
+   first, on the pick itself, so it has taken a file for this drawing's before
+   the editor has looked at it (not a picture; a song that will not play). The
+   editor then says no and leaves what was there on the page, and until this
+   the file it refused stayed "the attached file", its bytes written over the
+   good one's: a reload lost a photo that had never left the page. Told of the
+   refusal (editor_photo.js, editor_music.js), this page holds what it held
+   before the pick. The refused file's bytes are nobody's, and the sweep takes
+   them. */
+function padPickRefused(kind, file) {
+  const p = _picked[kind];
+  if (!p || p.file !== file || _mediaFile[kind] !== file) return;   // another pick, a removal or a document since: theirs stands
+  _picked[kind] = null;
+  _mediaSeq[kind]++;   // its write, on its way or landed, describes nothing this page holds
+  _mediaFile[kind] = p.was.file; _mediaAt[kind] = p.was.at; _mediaId[kind] = p.was.id;
+  if (p.made) {
+    if (kind === 'photo' && pendingPhotoMeta === p.made) pendingPhotoMeta = p.was.pending;
+    if (kind === 'music' && pendingMusicMeta === p.made) pendingMusicMeta = p.was.pending;
+  }
+  // What it held is as kept as it was. A write of it still on its way was stood
+  // down by the pick's own, so that one is asked again (the same bytes, the same key).
+  mediaDraft[kind] = (p.was.file && p.was.state === 'durable') ? 'durable' : 'none';
+  if (p.was.file && mediaDraft[kind] === 'none') storeMediaBytes(kind);
+  _refreshMediaPill();
+  sweepSoon();
+}
+/* A HOLDER PUTS BACK WHAT IS MISSING. A tab with a file in hand may find its
+   bytes gone: another tab's sweep, while this one slept a day with a copy not
+   yet written. So after a save that names them, now and then, the store is
+   asked, and what is not there is written again from the file in hand. */
+let _bytesAskedAt = 0;
+function bytesStillThere() {
+  if (!padBytes || PAD_DRAFT_OFF || Date.now() - _bytesAskedAt < 30000) return;
+  _bytesAskedAt = Date.now();
+  ['photo', 'music'].forEach((kind) => {
+    const id = _mediaId[kind];
+    if (!id || !_mediaFile[kind] || mediaDraft[kind] !== 'durable') return;
+    padBytes.has('pad:' + kind, id).then((there) => {
+      if (there || _mediaId[kind] !== id || mediaDraft[kind] !== 'durable') return;
+      mediaDraft[kind] = 'none';
+      storeMediaBytes(kind);
+    }).catch(() => {});
+  });
+  const W = window.SkriblWrapPaper, text = W ? W.whole() : null, wid = _wrapId;
+  if (wid && text && text === _wrapStored) padBytes.has('pad:wrap', wid).then((there) => {
+    if (!there && _wrapId === wid && _wrapStored === text) _wrapStored = undefined;   // the next save writes it again
+  }).catch(() => {});
+}
 function storeMediaBytes(kind) {
   const file = _mediaFile[kind];
   if (!file || PAD_DRAFT_OFF) return;
@@ -154,7 +271,7 @@ function storeMediaBytes(kind) {
     _refreshMediaPill();
     console.error('[skribl] ' + kind + ' bytes: store write did not settle in ' + MEDIA_STORE_TIMEOUT_MS + 'ms');
   }, MEDIA_STORE_TIMEOUT_MS);
-  SkriblDraftStore.put('pad:' + kind, {
+  SkriblDraftStore.put(bytesKey(kind), {
     blob: file, name: file.name, type: file.type, savedAt: Date.now()
   }).then(() => { if (settled || !current()) return; settled = true; clearTimeout(deadline); mediaDraft[kind] = 'durable'; _refreshMediaPill(); })
     .catch((e) => { if (settled || !current()) return; settled = true; clearTimeout(deadline); mediaDraft[kind] = 'failed'; _refreshMediaPill();
@@ -170,16 +287,39 @@ function storeMediaBytes(kind) {
    beside the photo, once each time the wrap changes. Read back, it is laid on
    the paper it was left out of (lib/wrappaper.js merge), and until it is, that
    module says the paper as it was kept, so a save in between writes the same. */
+/* ITS BYTES HAVE A KEY OF THEIR OWN TOO (the audit's fifth, above): one for
+   each paper as it stands, so a wrap that changes is another key, and the
+   copy names the one it was written with (`wrap.id`). _wrapText is the text
+   _wrapId is for; WRAP_OWED while a paper restored is still waiting for its
+   bytes, when the id is the one the copy named and nothing here may change it
+   (a save in that moment writes the copy as it was kept). */
 let _wrapStored = null;   // the bytes the store has, as text; undefined when a write failed
+let _wrapText = null;
+const WRAP_OWED = {};
+let _wrapOwedGen = -1;
+function wrapIdNow() {
+  const W = window.SkriblWrapPaper;
+  if (_wrapText === WRAP_OWED && W && W.gen() === _wrapOwedGen) return _wrapId;
+  const text = W ? W.whole() : null;
+  if (text !== _wrapText) { _wrapText = text; _wrapId = (text && padBytes) ? padBytes.mint() : null; }
+  return _wrapId;
+}
 function wrapKept() {
   const W = window.SkriblWrapPaper, at = wrapPoints(), paper = W ? W.keep({ media: false }) : null;
-  return at || paper ? { ...(at ? { at: at } : {}), ...(paper ? { paper: paper } : {}) } : undefined;
+  const id = (paper && paper.left) ? wrapIdNow() : null;
+  return at || paper ? { ...(at ? { at: at } : {}), ...(paper ? { paper: paper } : {}), ...(id ? { id: id } : {}) } : undefined;
 }
 function storeWrapBytes() {
   const W = window.SkriblWrapPaper, S = window.SkriblDraftStore, text = W ? W.whole() : null;
   if (!S || PAD_DRAFT_OFF || text === _wrapStored) return;
+  if (!text) {   // no paper with bytes any more: what was kept is the sweep's, once no copy names it
+    _wrapStored = null; _wrapText = null; _wrapId = null;
+    if (padBytes) sweepSoon(); else S.del('pad:wrap').catch(() => {});
+    return;
+  }
+  const id = wrapIdNow();   // the id the copy just written names
   _wrapStored = text;
-  (text ? S.put('pad:wrap', { json: text }) : S.del('pad:wrap')).catch((e) => {
+  S.put(padBytes ? padBytes.key('pad:wrap', id) : 'pad:wrap', { json: text }).catch((e) => {
     if (_wrapStored === text) _wrapStored = undefined;   // the next save tries again
     console.error('[skribl] the wrapping paper: store write failed: ' + _errName(e));
   });
@@ -190,9 +330,20 @@ function bringWrapBack(w) {
   if (!W) return;
   W.restore(lite);
   if (!lite || !lite.left || !S) return;
-  const at = W.gen();
-  S.get('pad:wrap').then((r) => { if (r && r.json && W.merge(lite, JSON.parse(r.json), at)) _wrapStored = r.json; })
-    .catch((e) => console.error('[skribl] the wrapping paper: could not be read: ' + _errName(e)));
+  const at = W.gen(), id = (padBytes && w.id) || null;
+  _wrapId = id; _wrapText = WRAP_OWED; _wrapOwedGen = at;
+  S.get(padBytes ? padBytes.key('pad:wrap', id) : 'pad:wrap').then((r) => {
+    if (!(r && r.json && W.merge(lite, JSON.parse(r.json), at))) return;
+    const text = W.whole();
+    _wrapText = _wrapStored = text;   // kept already, under the id it came back from
+    // One from before ids: a key of its own, written behind everything, and named once it has landed.
+    if (!id && padBytes && text) {
+      const own = padBytes.mint();
+      _ownPending.add(own);   // this page's own while it is written (ownKeyFor says why)
+      S.put(padBytes.key('pad:wrap', own), { json: text }).then(() => { if (_wrapText === text && !_wrapId) _wrapId = own; _ownPending.delete(own); })
+        .catch((e) => { _ownPending.delete(own); console.error('[skribl] the wrapping paper: a key of its own could not be written: ' + _errName(e)); });
+    }
+  }).catch((e) => console.error('[skribl] the wrapping paper: could not be read: ' + _errName(e)));
 }
 /* A DOCUMENT OPENED IS THE ONLY DOCUMENT (v317 review). Opening a saved draft,
    a backup, or Undo's snapshot went through loadSkribl, which reset the canvas
@@ -239,9 +390,12 @@ function padAdoptLoadedMedia(data) {
     _mediaFile[kind] = null;
     const m = src[kind];
     if (!(m && m.data)) {
-      if (window.SkriblDraftStore) SkriblDraftStore.del('pad:' + kind).catch(() => {});
+      letBytesGo(kind);
       return;
     }
+    // The opened document's own file, under a key of its own from here: the
+    // copy written while its bytes are still being read names that key already.
+    newBytesId(kind);
     const name = m.name || fallback[kind];
     const mine = _mediaSeq[kind];
     fetch(m.data).then((r) => r.blob()).then((blob) => {
@@ -491,7 +645,8 @@ function serializeAutosave() {
     // Metadata only — no bytes. Prefer live media; fall back to pending meta
     // (from a restore where the user hasn't re-added the file yet) so it persists.
     photoMeta: photoAttached()
-      ? { name: photoBgImg._fileName, fit: photoFit, opacity: photoOpacityVal_, blur: photoBlur_, offset: { x: photoOffsetX, y: photoOffsetY }, zoom: photoZoom,
+      ? { name: photoBgImg._fileName, ...(_mediaId.photo ? { id: _mediaId.photo } : {}),
+          fit: photoFit, opacity: photoOpacityVal_, blur: photoBlur_, offset: { x: photoOffsetX, y: photoOffsetY }, zoom: photoZoom,
           ...(photoBgImg.style.display === 'none' ? { enabled: false } : {}) }
       : (typeof pendingPhotoMeta !== 'undefined' ? (pendingPhotoMeta || _inFlight.photo) : null),
     musicMeta: currentMusicMeta(),
@@ -552,9 +707,11 @@ function currentMusicMeta() {
   const decoded = Number.isFinite(audioDuration) && audioDuration > 0 && trimEnd > trimStart;
   if (!decoded) {
     if (prev && prev.name === audioEl._fileName) return prev;
-    return { name: audioEl._fileName, trimStart: null, trimEnd: null, crossfadeMs: loopCrossfadeMs, enabled: musicEnabled, tempo: musicTempo, cut: loopCutOnSilence, ...padFollowKept() };
+    return { name: audioEl._fileName, ...(_mediaId.music ? { id: _mediaId.music } : {}),
+             trimStart: null, trimEnd: null, crossfadeMs: loopCrossfadeMs, enabled: musicEnabled, tempo: musicTempo, cut: loopCutOnSilence, ...padFollowKept() };
   }
-  return { name: audioEl._fileName, trimStart: trimStart, trimEnd: trimEnd, crossfadeMs: loopCrossfadeMs, enabled: musicEnabled, tempo: musicTempo, cut: loopCutOnSilence, ...padFollowKept() };
+  return { name: audioEl._fileName, ...(_mediaId.music ? { id: _mediaId.music } : {}),
+           trimStart: trimStart, trimEnd: trimEnd, crossfadeMs: loopCrossfadeMs, enabled: musicEnabled, tempo: musicTempo, cut: loopCutOnSilence, ...padFollowKept() };
 }
 
 /* The pill itself — its five states, the wording, and the way out — is
@@ -734,7 +891,9 @@ function writeAutosave() {
     }
     durableRev = rev;
     sessionOwnedDraft = true;   // real work written: later empty = deliberate clear
+    if (padBytes) padBytes.wrote(payload);   // the ids it names are a copy's now, not this page's alone
     storeWrapBytes();
+    bytesStillThere();
     // A slot whose bytes failed to store gets another write with every save
     // (v294). The amber below is then a report on THIS save, not a verdict
     // carried from attach time.
@@ -833,13 +992,13 @@ function clearAutosave() {
   // New Skribl removes the media before it gets here, so its bytes still go.
   // Its wrap's bytes too: a wrap still on the sheet is written again with the
   // next drawing's save.
-  if (window.SkriblDraftStore && !PAD_DRAFT_OFF && _wrapStored !== null) SkriblDraftStore.del('pad:wrap').catch(() => {});
-  _wrapStored = null;
+  // (Let go, not deleted: lib/othertab.js bytes(). Another tab that opened
+  // this drawing may still hold them, and the sweep asks every copy first.)
+  if (window.SkriblDraftStore && !PAD_DRAFT_OFF && _wrapStored !== null && !padBytes) SkriblDraftStore.del('pad:wrap').catch(() => {});
+  _wrapStored = null; _wrapText = null; _wrapId = null;
+  if (!PAD_DRAFT_OFF) sweepSoon();
   if (_mediaPresent()) return;
-  if (window.SkriblDraftStore && !PAD_DRAFT_OFF) {
-    SkriblDraftStore.del('pad:photo').catch(() => {});
-    SkriblDraftStore.del('pad:music').catch(() => {});
-  }
+  if (!PAD_DRAFT_OFF) { letBytesGo('photo'); letBytesGo('music'); }
   mediaDraft.photo = 'none'; mediaDraft.music = 'none';
   _mediaFile.photo = null; _mediaFile.music = null;
   _mediaSeq.photo++; _mediaSeq.music++;   // a write still in flight no longer describes this session
@@ -1322,10 +1481,10 @@ function keptAsSkribl(text, media) {
   return { d, pts, groups, payload: {
     version: 2, schemaVersion: 2, playbackMode: 'replay', fps: null, title: d.title, canvasSize: d.canvasSize,
     pauseMode: d.pauseMode, playSpeed: d.playSpeed || 'auto', playLoop: d.playLoop, takes: d.takes,
-    wrap: media.wrap ? Object.assign({}, d.wrap, { paper: JSON.parse(media.wrap) }) : d.wrap,
+    wrap: media.wrap ? Object.assign({}, d.wrap, { paper: JSON.parse(media.wrap), id: undefined }) : d.wrap,
     frames: [{ strokes: pts, strokeGroups: groups, baseSnapshot: d.baseSnapshot, background: d.background, recolors: d.recolors,
-               photo: media.photo ? Object.assign({}, pm, { data: media.photo }) : null,
-               music: media.music ? Object.assign({}, mm, { data: media.music }) : null }]
+               photo: media.photo ? Object.assign({}, pm, { data: media.photo, id: undefined }) : null,
+               music: media.music ? Object.assign({}, mm, { data: media.music, id: undefined }) : null }]
   } };
 }
 if (window.SkriblKeep) window.SkriblKeep.attach({
@@ -1411,6 +1570,9 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
   // so the next open lays out a new drawing's shape. A post box and the letter
   // sheet keep no draft, and leave the Pad's note alone.
   else if (!PAD_DRAFT_OFF && shapeNote) shapeNote.note('pad', null);
+  // What no drawing names any more is taken away, a little after the page has
+  // opened and never before its own drawing is back (lib/othertab.js bytes()).
+  sweepSoon(true);
   // The canvas shows, laid out early or not (_skribl_fit_boot.html; the early
   // script's own mark comes first): here, with a draft back in its own shape.
   document.documentElement.classList.add('skribl-fit');
@@ -1450,19 +1612,41 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
          dropped outright, and the waiting copy, the only whole one, was then
          removed. It is made as a drawing kept over a host's page is made
          (keptAsSkribl, above), which carries all of those.
-         A PHOTO OR A SONG is another matter: their bytes are the store's one
-         copy for every tab (pad:photo, pad:music), and nothing yet says
-         whose they are (its fifth: to be given each drawing its own). So a
-         waiting drawing that names one is not filed without it: it stays
-         waiting, whole, in the words there already are for that, and Open it
-         brings it back as a reload would. */
+         A PHOTO OR A SONG was another matter while their bytes were the
+         store's one copy for every tab (pad:photo, pad:music) and nothing
+         said whose they were: a waiting drawing that named one was not filed
+         without it, and stayed waiting, whole, in the words there already are
+         for that. It still does where its bytes cannot be had (below). */
       let k;
       try { k = keptAsSkribl(text, {}); } catch (e) { console.error('[skribl] a waiting drawing could not be read:', e); return false; }
-      if ((k.d.photoMeta && k.d.photoMeta.name) || (k.d.musicMeta && k.d.musicMeta.name) || (k.d.wrap && k.d.wrap.paper && k.d.wrap.paper.left)) {
-        showToast('Couldn\u2019t keep it \u2014 it stays waiting', null);
+      const STAYS = 'Couldn\u2019t keep it \u2014 it stays waiting', say = (w) => showToast(w, null);
+      const pm = k.d.photoMeta, mm = k.d.musicMeta, wr = k.d.wrap, wants = [];
+      if (pm && pm.name) wants.push(['photo', pm.id, pm.name]);
+      if (mm && mm.name) wants.push(['music', mm.id, mm.name]);
+      if (wr && wr.paper && wr.paper.left) wants.push(['wrap', wr.id, null]);
+      if (!wants.length) return window.SkriblOtherTab.keepLater('pad', k.payload, at, k.d.text, say);
+      /* WITH ITS OWN BYTES, NOW THAT THEY ARE ITS OWN (its fifth, above): read
+         by the keys the waiting copy names, and filed whole. One from before
+         ids names none, and whose the old one key's bytes are nothing says:
+         it stays waiting, as it did. So does one whose bytes are not there. */
+      if (!padBytes || wants.some((x) => !x[1])) { say(STAYS); return false; }
+      const asText = (blob) => new Promise((res, rej) => {
+        const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error || new Error('read')); r.readAsDataURL(blob);
+      });
+      return Promise.all(wants.map(([kind, id, name]) => SkriblDraftStore.get(padBytes.key('pad:' + kind, id)).then((rec) => {
+        if (kind === 'wrap') { if (!(rec && rec.json)) throw new Error('no paper'); return rec.json; }
+        if (!(rec && rec.blob) || rec.name !== name) throw new Error('no ' + kind);
+        return asText(new Blob([rec.blob], { type: rec.type || rec.blob.type || '' }));
+      }))).then((got) => {
+        const media = {};
+        wants.forEach((x, i) => { media[x[0]] = got[i]; });
+        const whole = keptAsSkribl(text, media);
+        return window.SkriblOtherTab.keepLater('pad', whole.payload, at, whole.d.text, say);
+      }, (e) => {
+        console.error('[skribl] a waiting drawing\u2019s own bytes could not be read: ' + _errName(e));
+        say(STAYS);
         return false;
-      }
-      return window.SkriblOtherTab.keepLater('pad', k.payload, at, k.d.text, (w) => showToast(w, null));
+      });
     }
   });
   else if (saved && !draftAsked && !onlyUndone) showToast('Draft restored', null);
@@ -1557,12 +1741,33 @@ Object.keys(_MEDIA_INPUTS).forEach((kind) => {
   if (input) input.addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
+    // What was held until this pick, should the editor refuse it (padPickRefused, above).
+    const was = { file: _mediaFile[kind], at: _mediaAt[kind], id: _mediaId[kind], state: mediaDraft[kind], pending: null };
     _mediaFile[kind] = file;
     _mediaAt[kind] = Date.now();
     setTimeout(_mediaAlarm, _DECODE_MS + 50);   // the in-hand window closing is news
     if (_fromStore[kind]) { _fromStore[kind] = false; mediaDraft[kind] = 'durable'; _refreshMediaPill(); return; }
     mediaDraft[kind] = 'none';   // a fresh file is a fresh attempt, never a hung one's shadow
+    // A NEW FILE, A KEY OF ITS OWN (the audit's fifth, above). And a record
+    // still waiting for a file (a re-add by hand) names this one's key from
+    // here: its settings go onto this file (below), and a copy written while
+    // it is still being read must lead back to these bytes, not to the ones
+    // that never came.
+    newBytesId(kind);
+    let made = null;
+    if (_mediaId[kind]) {
+      if (kind === 'photo' && typeof pendingPhotoMeta !== 'undefined' && pendingPhotoMeta) {
+        was.pending = pendingPhotoMeta;
+        made = pendingPhotoMeta = Object.assign({}, pendingPhotoMeta, { id: _mediaId.photo });
+      }
+      if (kind === 'music' && typeof pendingMusicMeta !== 'undefined' && pendingMusicMeta) {
+        was.pending = pendingMusicMeta;
+        made = pendingMusicMeta = Object.assign({}, pendingMusicMeta, { id: _mediaId.music });
+      }
+    }
+    _picked[kind] = { file: file, was: was, made: made };
     storeMediaBytes(kind);
+    sweepSoon();   // the file this one took the place of, if no copy ever named it
   }, true);  // capture: run even if a later handler clears the input
   const rm = document.getElementById(_MEDIA_REMOVES[kind]);
   if (rm) rm.addEventListener('click', () => {
@@ -1576,8 +1781,11 @@ Object.keys(_MEDIA_INPUTS).forEach((kind) => {
     // for a file the user had removed. This listener is registered after
     // editor_music.js's and editor_photo.js's, so the media globals are
     // already cleared and the flush writes a record that names no file.
+    // THE BYTES ARE LET GO, NOT DELETED (the audit's fifth): another tab that
+    // opened this drawing may hold them still, and the sweep asks every copy.
+    _mediaId[kind] = null;
     flushPadDraft();
-    if (window.SkriblDraftStore) SkriblDraftStore.del('pad:' + kind).catch(() => {});
+    letBytesGo(kind);
   });
 });
 
@@ -1590,7 +1798,7 @@ function padMediaFile(kind) { return _mediaFile[kind]; }
 function padMediaBack(kind, file, data, name) {
   if (PAD_DRAFT_OFF) return;
   const mine = ++_mediaSeq[kind];
-  const back = (f) => { _mediaFile[kind] = f; mediaDraft[kind] = 'none'; storeMediaBytes(kind); };
+  const back = (f) => { _mediaFile[kind] = f; mediaDraft[kind] = 'none'; newBytesId(kind); storeMediaBytes(kind); };
   if (file) { back(file); return; }
   if (!data) return;
   fetch(data).then((r) => r.blob()).then((blob) => {
@@ -1619,7 +1827,11 @@ function reAddMediaFromStore(kind, inputId, meta) {
   // Only this restore's own flag: a newer one started since keeps its own.
   _restoreGen[kind] = gen;
   const standDown = () => { if (_restoreGen[kind] === gen) _restoring[kind] = false; };
-  SkriblDraftStore.get('pad:' + kind).then((rec) => {
+  // ITS OWN KEY, which the copy names (the audit's fifth, above). A copy from
+  // before ids names none: the old one key, and the name check below is all
+  // that says whose bytes those are, as it always was.
+  const id = (padBytes && meta.id) || null;
+  SkriblDraftStore.get(padBytes ? padBytes.key('pad:' + kind, id) : 'pad:' + kind).then((rec) => {
     if (gen !== _mediaSeq[kind]) { standDown(); return; }
     // The stored bytes must be THE file the metadata describes — a name
     // mismatch means the draft and the blob are from different sessions,
@@ -1635,11 +1847,13 @@ function reAddMediaFromStore(kind, inputId, meta) {
     dt.items.add(file);
     input.files = dt.files;
     _fromStore[kind] = true;
+    _mediaId[kind] = id;        // kept already, under the key it came back from: nothing is written again
     _broughtBack = meta;        // ...as it was left (a photo that was off comes back off: the re-apply below)
     input.dispatchEvent(new Event('change', { bubbles: true }));
     _fromStore[kind] = false;   // consumed by the capture listener above; never left armed
     _broughtBack = null;
     _restoring[kind] = false;   // handed to the attach pipeline, which says so itself from here
+    if (!id) setTimeout(() => ownKeyFor(kind), 3000);   // one from before ids: a key of its own, behind everything
   }).catch((e) => { if (gen === _mediaSeq[kind]) missed(_errName(e)); else standDown(); });
 }
 

@@ -1,0 +1,559 @@
+"""Each drawing's own bytes: two tabs, two photos, and neither comes back over the other's.
+
+The developer audit of Dec 24, its fifth: "a drawing can come back over another
+tab's photo". The Pad kept one photo, one song and one wrap's paper in the
+store for every tab ('pad:photo', 'pad:music', 'pad:wrap'), and a restore took
+whichever was there when its name matched, as a phone's photos' names do. Tab
+A draws on a photo; tab B adds another; A's drawing, opened again, came back
+over B's photo when the two had one name, and with none when they had two.
+
+Now a file's bytes go under a key of their own, which the drawing's copy names
+(editor_draft.js, EACH FILE'S OWN KEY; lib/othertab.js bytes()). Driven through
+the real Pad, two tabs of one browser, real files on the real inputs:
+
+  1. THE AUDIT'S STEPS: two tabs, two photos of one name. The newest opens
+     over its own photo, and "Open it" brings the other drawing back over ITS
+     own. The same with two names, where it came back with none.
+  2. A SONG EACH, of one name: the other drawing comes back with its own.
+  3. A WRAP'S PAPER EACH: the other drawing comes back wrapped in its own.
+  4. KEEP FOR LATER files a waiting drawing WITH its photo, now that the bytes
+     are its own (the audit's sixth left it waiting until this), and a draft
+     opened from there has it.
+  5. A COPY FROM BEFORE THIS (a file named and no key) still comes back, from
+     the old one key; it is given a key of its own behind everything, with one
+     write, and named from the next save. A copy that names its key comes back
+     with no write at all (v294: a restore never writes a photo again).
+  6. THE SWEEP'S RULE, asked of the module itself with a store made for it:
+     what no copy names goes once it is a day old, or at once if this page made
+     it and never wrote a copy naming it; what a copy names, what the page
+     holds, and what is young, stay; the old one keys go only when no copy
+     names a file without a key and they are a day old; and if the copies
+     cannot all be read, nothing goes.
+  7. NOTHING IS DELETED AS A FILE IS LET GO: a photo removed leaves a copy that
+     names none (written first), and its bytes where they were; a photo picked
+     and changed before the first save is taken by the next sweep.
+  8. A HOLDER PUTS BACK WHAT IS MISSING: the bytes deleted under an open tab
+     are written again after its next save, and a reload has the photo.
+  9. A PICK THE EDITOR REFUSES CHANGES NOTHING (found mending the fifth: the
+     Pad took a picked file for the drawing's before it had looked at it, so a
+     file that was no picture, picked by mistake over a photo, was written
+     over the photo's bytes, and a reload lost a photo that had never left the
+     page). A text file and a picture that will not open, each picked over a
+     photo; a text file picked over a song: the page holds what it held, the
+     copy names the same key, and a reload has the photo and the song.
+
+Flip keeps its photo and song another way (the whole drawing under one key)
+and has the same fault: its rows come with its own mend.
+
+OWNBYTES_PART=<n>[,<m>] runs those sections only (calibration).
+"""
+import json
+import math
+import os
+import struct
+import sys
+import zlib
+
+BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from assertions import make_check  # noqa: E402
+
+try:
+    from playwright.sync_api import sync_playwright
+except Exception as exc:                                   # pragma: no cover
+    print(f"SUITE-SKIPPED: playwright unavailable ({exc})")
+    raise SystemExit(77)
+
+results = []
+check = make_check(results)
+ONLY = {int(x) for x in os.environ.get("OWNBYTES_PART", "").split(",") if x.strip().isdigit()}
+part = lambda n: not ONLY or n in ONLY  # noqa: E731
+KEY = "skribl_autosave_v1"
+RED, BLUE = (220, 40, 40), (40, 60, 220)
+
+
+def png(rgb, w=48, h=36):
+    """A real PNG of one colour, so the photo path's validators see a real image and a row can say which it is."""
+    raw = b"".join(b"\x00" + bytes(rgb) * w for _ in range(h))
+
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
+
+def wav(seconds, hz=440, rate=8000):
+    """A real WAV, its length saying which song it is."""
+    n = int(seconds * rate)
+    body = b"".join(struct.pack("<h", int(9000 * math.sin(2 * math.pi * hz * i / rate))) for i in range(n))
+    return (b"RIFF" + struct.pack("<I", 36 + len(body)) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 1, rate, rate * 2, 2, 16)
+            + b"data" + struct.pack("<I", len(body)) + body)
+
+
+PHOTO_ON = "() => !!(photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg._fileName && photoBgImg.getAttribute('src'))"
+# Which photo is under the drawing: its own pixels, read off the picture the page shows.
+PHOTO_RGB = """() => new Promise((done) => { const src = photoBgImg && photoBgImg.getAttribute('src'); if (!src) return done(null);
+  const im = new Image(); im.onerror = () => done(null);
+  im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 2; const x = c.getContext('2d');
+    x.drawImage(im, 0, 0, 2, 2); done([...x.getImageData(0, 0, 1, 1).data].slice(0, 3)); };
+  im.src = src; })"""
+# What the browser keeps: the newest copy, each waiting copy, and the store's keys, with what each copy names.
+STATE = """async (k) => { const named = (t) => { try { const d = JSON.parse(t); return { photo: d.photoMeta ? [d.photoMeta.name, d.photoMeta.id || null] : null,
+      music: d.musicMeta ? [d.musicMeta.name, d.musicMeta.id || null] : null, wrap: d.wrap ? [!!(d.wrap.paper && d.wrap.paper.left), d.wrap.id || null] : null,
+      points: (d.strokes || []).length || (d.packed ? -1 : 0) }; } catch (e) { return 'unreadable'; } };
+  const slot = localStorage.getItem(k);
+  const waiting = Object.keys(localStorage).filter(x => x.startsWith(k + ':waiting:')).sort().map(x => named(JSON.parse(localStorage.getItem(x)).data));
+  const keys = (await window.SkriblDraftStore.keys()).filter(x => typeof x === 'string' && x.indexOf('pad:') === 0).sort();
+  return { slot: slot ? named(slot) : null, waiting, keys }; }"""
+# Every write the page asks of the store, from its first script on: the store is wrapped as it is defined.
+SPY = """(() => { window.__puts = []; let s;
+  Object.defineProperty(window, 'SkriblDraftStore', { configurable: true, get() { return s; },
+    set(v) { if (v && v.put && !v.__spied) { const put = v.put; v.put = function (key) { window.__puts.push(String(key)); return put.apply(this, arguments); }; v.__spied = true; }
+             s = v; } }); })()"""
+BAR = "() => { const b = document.querySelector('.othertab'); return !!b && !b.hidden; }"
+near = lambda got, want: bool(got) and all(abs(a - b) <= 12 for a, b in zip(got, want))  # noqa: E731
+
+
+def open_pad(ctx, url="/skribl-pad"):
+    pg = ctx.new_page()
+    pg.set_viewport_size({"width": 1100, "height": 860})
+    pg.goto(BASE + url, wait_until="load")
+    pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad && !!window.SkriblDraftStore", timeout=20000)
+    pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+    return pg
+
+
+def ink(pg, dx=0):
+    bx = pg.locator("#canvas").bounding_box()
+    x, y = bx["x"] + bx["width"] / 2 + dx, bx["y"] + bx["height"] / 2
+    pg.mouse.move(x, y)
+    pg.mouse.down()
+    for k in range(14):
+        pg.mouse.move(x + k * 6, y + (k % 5) * 5)
+    pg.mouse.up()
+
+
+def kept(pg):
+    """The drawing as it stands is written, and its files' bytes are in the store: asked of the Pad by name."""
+    pg.wait_for_function("() => draftIsDurable() && mediaDraft.photo !== 'saving' && mediaDraft.music !== 'saving'", timeout=20000)
+
+
+def add_photo(pg, name, rgb):
+    pg.set_input_files("#photoInput", {"name": name, "mimeType": "image/png", "buffer": png(rgb)})
+    pg.wait_for_function(PHOTO_ON, timeout=10000)
+
+
+def add_song(pg, name, seconds):
+    pg.set_input_files("#musicInput", {"name": name, "mimeType": "audio/wav", "buffer": wav(seconds)})
+    pg.wait_for_function("() => !!(audioEl && audioEl._fileName) && Number.isFinite(audioDuration) && audioDuration > 0", timeout=15000)
+
+
+def two_tabs(b, a_does, b_does, spy=False):
+    """Two tabs of one browser, both opened blank; A draws and takes its file, then B. Both are closed; the context is handed back."""
+    ctx = b.new_context()
+    if spy:
+        ctx.add_init_script(SPY)
+    errs = []
+    a, bb = open_pad(ctx), open_pad(ctx)
+    for pg in (a, bb):
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+    ink(a, -160); a_does(a); kept(a)
+    ink(bb, 40); b_does(bb); kept(bb)
+    state = bb.evaluate(STATE, KEY)
+    a.close(); bb.close()
+    return ctx, state, errs
+
+
+def visit(ctx):
+    """The next visit: the newest opens, and the other is offered once the roll call has had its answer."""
+    t = open_pad(ctx)
+    errs = []
+    t.on("pageerror", lambda e: errs.append(str(e)[:160]))
+    t.wait_for_function(BAR, timeout=10000)
+    return t, errs
+
+
+def open_it(t):
+    """Open it: this tab's drawing is kept in Drafts, the other becomes the newest, and the page loads again."""
+    with t.expect_navigation(wait_until="load", timeout=30000):
+        t.click(".othertab-open")
+    t.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad && !!window.SkriblDraftStore && !document.querySelector('.othertab:not([hidden])')",
+                        timeout=20000)
+
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+
+    # ---------------------------------------------------------------------------------------------------------
+    if part(1):
+        print("\nOWNBYTES 1 — two tabs, two photos: each drawing comes back over its own")
+        for label, name_a, name_b in (("of one name", "image.png", "image.png"), ("of two names", "hill.png", "moon.png")):
+            ctx, st, errs = two_tabs(b, lambda pg: add_photo(pg, name_a, RED), lambda pg: add_photo(pg, name_b, BLUE))
+            slot, waiting = st["slot"] or {}, st["waiting"]
+            w0 = waiting[0] if waiting and isinstance(waiting[0], dict) else {}
+            ids = [(slot.get("photo") or [None, None])[1], (w0.get("photo") or [None, None])[1]]
+            check(f"two photos {label}: each tab's copy names its photo's own key, two keys, both in the store, and nothing under the old one key",
+                  len(waiting) == 1 and all(ids) and ids[0] != ids[1]
+                  and sorted(st["keys"]) == sorted("pad:photo:" + i for i in ids),
+                  json.dumps(st))
+            t, terrs = visit(ctx)
+            t.wait_for_function(PHOTO_ON, timeout=10000)
+            newest = t.evaluate(PHOTO_RGB)
+            open_it(t)
+            try:
+                t.wait_for_function(PHOTO_ON, timeout=10000)
+            except Exception:  # noqa: BLE001 -- the row says what is there
+                pass
+            other = {"photo": t.evaluate(PHOTO_ON), "rgb": t.evaluate(PHOTO_RGB), "name": t.evaluate("() => photoBgImg && photoBgImg._fileName"),
+                     "asked for again": t.evaluate("() => !!pendingPhotoMeta"), "points": t.evaluate("() => strokes.length")}
+            check(f"two photos {label}: the newest drawing opens over its own photo (blue), and \"Open it\" brings the other back"
+                  f" over ITS own (red), by its own name, nothing asked for again",
+                  near(newest, BLUE) and other["photo"] is True and near(other["rgb"], RED) and other["name"] == name_a
+                  and other["asked for again"] is False and other["points"] > 0,
+                  json.dumps({"the newest": newest, "the other": other}))
+            check(f"two photos {label}: no page errors", not errs and not terrs, "; ".join((errs + terrs)[:2]))
+            ctx.close()
+
+    # ---------------------------------------------------------------------------------------------------------
+    if part(2):
+        print("\nOWNBYTES 2 — a song each, of one name")
+        ctx, st, errs = two_tabs(b, lambda pg: add_song(pg, "song.wav", 0.4), lambda pg: add_song(pg, "song.wav", 0.9))
+        t, terrs = visit(ctx)
+        t.wait_for_function("() => !!(audioEl && audioEl._fileName) && Number.isFinite(audioDuration) && audioDuration > 0", timeout=15000)
+        newest = t.evaluate("() => Math.round(audioDuration * 10) / 10")
+        open_it(t)
+        try:
+            t.wait_for_function("() => !!(audioEl && audioEl._fileName) && Number.isFinite(audioDuration) && audioDuration > 0", timeout=15000)
+        except Exception:  # noqa: BLE001
+            pass
+        other = t.evaluate("() => ({ seconds: Number.isFinite(audioDuration) ? Math.round(audioDuration * 10) / 10 : null, name: audioEl && audioEl._fileName, 'asked for again': !!pendingMusicMeta })")
+        check("two songs of one name: the newest drawing has its own (0.9 s), and \"Open it\" brings the other back with ITS own (0.4 s)",
+              newest == 0.9 and other == {"seconds": 0.4, "name": "song.wav", "asked for again": False}
+              and len([k for k in st["keys"] if k.startswith("pad:music:")]) == 2 and "pad:music" not in st["keys"],
+              json.dumps({"the newest": newest, "the other": other, "kept": st}))
+        check("two songs: no page errors", not errs and not terrs, "; ".join((errs + terrs)[:2]))
+        ctx.close()
+
+    # ---------------------------------------------------------------------------------------------------------
+    if part(3):
+        print("\nOWNBYTES 3 — a wrap's paper each")
+        PAPER = """(rgb) => { const c = document.createElement('canvas'); c.width = 96; c.height = 72; const g = c.getContext('2d');
+          g.fillStyle = 'rgb(' + rgb.join(',') + ')'; g.fillRect(0, 0, 96, 72); for (let i = 0; i < rgb[0] % 7 + 3; i++) g.clearRect(i * 9, i * 5, 4, 4);
+          const pic = c.toDataURL('image/png'); SkriblWrapPaper.fresh({ picture: pic, drawing: { version: 2, frames: [{ strokes: [] }] } });
+          scheduleAutosave(); return pic.length; }"""
+        MINE = "() => { const k = SkriblWrapPaper.keep(); return k && k.fresh && k.fresh.picture ? k.fresh.picture.length : null; }"
+        made = {}
+        def paper(pg, who, rgb):
+            made[who] = pg.evaluate(PAPER, list(rgb))
+            pg.wait_for_function("() => { const t = localStorage.getItem('skribl_autosave_v1'); try { const d = JSON.parse(t); return !!(d && d.wrap && d.wrap.id); } catch (e) { return false; } }",
+                                 timeout=15000)
+        ctx, st, errs = two_tabs(b, lambda pg: paper(pg, "a", RED), lambda pg: paper(pg, "b", BLUE))
+        t, terrs = visit(ctx)
+        try:
+            t.wait_for_function(MINE, timeout=10000)
+        except Exception:  # noqa: BLE001
+            pass
+        newest = t.evaluate(MINE)
+        open_it(t)
+        try:
+            t.wait_for_function(MINE, timeout=10000)
+        except Exception:  # noqa: BLE001
+            pass
+        other = t.evaluate(MINE)
+        slot, w0 = st["slot"] or {}, (st["waiting"] or [{}])[0]
+        wraps = [(slot.get("wrap") or [None, None])[1], ((w0 or {}).get("wrap") or [None, None])[1] if isinstance(w0, dict) else None]
+        check("two wraps, a new paper each: each copy names its paper's own key, and each drawing comes back wrapped in its own"
+              " (the picture's own length says which)",
+              made.get("a") != made.get("b") and all(wraps) and wraps[0] != wraps[1] and "pad:wrap" not in st["keys"]
+              and newest == made.get("b") and other == made.get("a"),
+              json.dumps({"made": made, "the newest": newest, "the other": other, "keys": st["keys"], "named": wraps}))
+        check("two wraps: no page errors", not errs and not terrs, "; ".join((errs + terrs)[:2]))
+        ctx.close()
+
+    # ---------------------------------------------------------------------------------------------------------
+    if part(4):
+        print("\nOWNBYTES 4 — Keep for later files a waiting drawing with its photo")
+        ctx, st, errs = two_tabs(b, lambda pg: add_photo(pg, "image.png", RED), lambda pg: add_photo(pg, "image.png", BLUE))
+        t, terrs = visit(ctx)
+        said = []
+        t.evaluate("""() => { window.__said = []; const el = document.getElementById('toast'); if (!el) return;
+          new MutationObserver(() => { const w = el.textContent.trim(); if (w) window.__said.push(w); }).observe(el, { childList: true, characterData: true, subtree: true }); }""")
+        t.click(".othertab-later")
+        try:
+            t.wait_for_function("() => !document.querySelector('.othertab:not([hidden])')", timeout=15000)
+        except Exception:  # noqa: BLE001
+            pass
+        said = t.evaluate("() => window.__said")
+        drafts = [d for d in (t.evaluate("() => window.SkriblSavedDrafts.list()") or []) if (d.get("title") or "").startswith("From another tab")]
+        still = t.evaluate(STATE, KEY)["waiting"]
+        t.close()
+        opened = None
+        if drafts:
+            d = open_pad(ctx, f"/skribl-pad?draft={drafts[0]['id']}")
+            try:
+                d.wait_for_function(PHOTO_ON, timeout=10000)
+            except Exception:  # noqa: BLE001
+                pass
+            opened = {"photo": d.evaluate(PHOTO_ON), "rgb": d.evaluate(PHOTO_RGB), "points": d.evaluate("() => strokes.length")}
+            d.close()
+        check("Keep for later on a waiting drawing that has a photo: it is filed in Drafts WITH its own photo (red), the waiting"
+              " copy goes, the note says where it went; and the draft, opened, has the photo and its line",
+              len(drafts) == 1 and not still and any("Drafts" in w or "drafts" in w for w in said)
+              and bool(opened) and opened["photo"] is True and near(opened["rgb"], RED) and opened["points"] > 0,
+              json.dumps({"kept": len(drafts), "still waiting": len(still), "said": said, "opened": opened}))
+        check("Keep for later: no page errors", not errs and not terrs, "; ".join((errs + terrs)[:2]))
+        ctx.close()
+
+    # ---------------------------------------------------------------------------------------------------------
+    if part(5):
+        print("\nOWNBYTES 5 — a copy from before this, and a restore that writes nothing")
+        ctx = b.new_context()
+        ctx.add_init_script(SPY)
+        pg = open_pad(ctx)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        ink(pg); add_photo(pg, "image.png", RED); kept(pg)
+        before = pg.evaluate(STATE, KEY)
+        # A reload of a copy that names its key: the photo is back, and the store was asked to write nothing.
+        pg.reload(wait_until="load")
+        pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
+        pg.wait_for_function(PHOTO_ON, timeout=10000)
+        pg.wait_for_function("() => typeof _bytesAskedAt !== 'undefined' && draftIsDurable()", timeout=15000)
+        pg.wait_for_timeout(4200)   # past where a copy from before this would be given its key (3 s): none is written
+        quiet = {"puts": [k for k in pg.evaluate("() => window.__puts") if k.startswith("pad:")], "rgb": pg.evaluate(PHOTO_RGB)}
+        check("a copy that names its photo's key: a reload brings the photo back and writes no bytes (the store asked for no put)",
+              quiet["puts"] == [] and near(quiet["rgb"], RED), json.dumps(quiet))
+        check("a copy that names its key: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
+        # A COPY FROM BEFORE THIS: a file named and no key, its bytes under the old one key. Made from a real drawing's
+        # own copy (its key taken off) and laid in a clean browser as the old code left one, from a page with no editor.
+        ctx = b.new_context()
+        pg = open_pad(ctx)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        ink(pg); add_photo(pg, "image.png", RED); kept(pg)
+        old = pg.evaluate("""async (k) => { const d = JSON.parse(localStorage.getItem(k)), id = d.photoMeta.id;
+          const rec = await SkriblDraftStore.get('pad:photo:' + id);
+          delete d.photoMeta.id;
+          return { id, text: JSON.stringify(d), bytes: Array.from(new Uint8Array(await rec.blob.arrayBuffer())), name: rec.name, type: rec.type }; }""", KEY)
+        pg.close()
+        ctx.close()
+        ctx = b.new_context()
+        ctx.add_init_script(SPY)
+        seed = open_pad(ctx)            # the store is the editors' own page's: its bytes are laid from there...
+        seed.evaluate("""(o) => SkriblDraftStore.put('pad:photo', { blob: new Blob([new Uint8Array(o.bytes)], { type: o.type }), name: o.name, type: o.type, savedAt: Date.now() })""", old)
+        seed.goto(BASE + "/api/skribls")   # ...and its copy from a page with no editor, so nothing writes the slot after it
+        seed.evaluate("([k, t]) => { localStorage.setItem(k, t); localStorage.removeItem(k + ':owner'); }", [KEY, old["text"]])
+        seed.close()
+        pg = open_pad(ctx)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        pg.wait_for_function(PHOTO_ON, timeout=10000)
+        back = {"rgb": pg.evaluate(PHOTO_RGB), "asked for again": pg.evaluate("() => !!pendingPhotoMeta")}
+        try:
+            pg.wait_for_function("() => !!_mediaId.photo", timeout=15000)
+        except Exception:  # noqa: BLE001
+            pass
+        own = pg.evaluate("() => _mediaId.photo")
+        puts = [k for k in pg.evaluate("() => window.__puts") if k.startswith("pad:")]
+        ink(pg, 60); kept(pg)
+        after = pg.evaluate(STATE, KEY)
+        named = ((after["slot"] or {}).get("photo") or [None, None])[1]
+        check("a copy from before this (a file named, no key; its bytes under the old one key): the photo comes back (red), nothing"
+              " asked for again; it is given a key of its own with ONE write, behind everything; the next save names that key;"
+              " and the old one key is still there (it goes when it is a day old and no copy needs it)",
+              near(back["rgb"], RED) and back["asked for again"] is False and bool(own) and puts == ["pad:photo:" + str(own)]
+              and named == own and sorted(after["keys"]) == sorted(["pad:photo", "pad:photo:" + str(own)]),
+              json.dumps({"back": back, "its own key": own, "puts": puts, "the next save names": named, "keys": after["keys"]}))
+        gone = pg.evaluate("""async () => { const rec = await SkriblDraftStore.get('pad:photo');
+          await SkriblDraftStore.put('pad:photo', { blob: rec.blob, name: rec.name, type: rec.type, savedAt: Date.now() - 2 * 864e5 });
+          const taken = await padBytes.sweep(true); return { taken, keys: (await SkriblDraftStore.keys()).filter(k => String(k).indexOf('pad:') === 0).sort() }; }""")
+        pg.reload(wait_until="load")
+        pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
+        pg.wait_for_function(PHOTO_ON, timeout=10000)
+        check("...and once it is two days old, with every copy naming a key of its own, the sweep takes the old one key and nothing"
+              " else; a reload still has the photo",
+              gone["taken"] == ["pad:photo"] and gone["keys"] == ["pad:photo:" + str(own)] and near(pg.evaluate(PHOTO_RGB), RED),
+              json.dumps(gone))
+        check("a copy from before this: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
+    # ---------------------------------------------------------------------------------------------------------
+    if part(6):
+        print("\nOWNBYTES 6 — the sweep's rule")
+        ctx = b.new_context()
+        pg = open_pad(ctx)
+        rule = pg.evaluate("""async () => {
+          const now = Date.now(), DAY = 864e5, id = (t, r) => t.toString(36) + '.' + r;
+          const old = id(now - 2 * DAY, 'aaaaaaaa'), oldNamed = id(now - 3 * DAY, 'bbbbbbbb'), young = id(now - 60000, 'cccccccc'),
+                held = id(now - 5 * DAY, 'dddddddd'), oldSong = id(now - 9 * DAY, 'eeeeeeee');
+          const run = async (o) => {
+            const keys = new Set(['pad:photo:' + old, 'pad:photo:' + oldNamed, 'pad:photo:' + young, 'pad:photo:' + held, 'pad:music:' + oldSong,
+                                  'pad:photo', 'pad:music', 'pad:wrap', 'saved:index', 'saved:abc', 'flip:draft', 'pad:photographs']);
+            const recs = { 'pad:photo': { savedAt: now - 2 * DAY }, 'pad:music': { savedAt: now - 60000 }, 'pad:wrap': { json: '{}' } };
+            const store = { keys: async () => [...keys], del: async (k) => { keys.delete(k); return true; }, get: async (k) => recs[k] };
+            const B = SkriblOtherTab.bytes({ store, bases: ['pad:photo', 'pad:music', 'pad:wrap'], live: () => (o.live || [held]),
+              texts: () => ('texts' in o ? o.texts : ['{"photoMeta":{"name":"x","id":"' + oldNamed + '"}}']),
+              legacy: (base) => (o.legacy || []).indexOf(base) >= 0 });
+            const mine = B.mint(), mineWritten = B.mint();
+            keys.add('pad:photo:' + mine); keys.add('pad:photo:' + mineWritten);
+            B.wrote('{"photoMeta":{"name":"y","id":"' + mineWritten + '"}}');
+            const taken = (await B.sweep(!!o.old)).map((k) => k.replace(mine, 'MINE').replace(mineWritten, 'MINE-WRITTEN')).sort();
+            return { taken, left: [...keys].map((k) => k.replace(mine, 'MINE').replace(mineWritten, 'MINE-WRITTEN')).sort() };
+          };
+          const tag = (r) => JSON.parse(JSON.stringify(r).split(old).join('OLD').split(oldNamed).join('OLD-NAMED').split(young).join('YOUNG').split(held).join('HELD').split(oldSong).join('OLD-SONG'));
+          return { plain: tag(await run({})), olds: tag(await run({ old: true })), oldsNamed: tag(await run({ old: true, legacy: ['pad:photo', 'pad:wrap'] })),
+                   unread: tag(await run({ old: true, texts: null })), none: tag(await run({ texts: [], live: [] })),
+                   has: [await SkriblOtherTab.bytes({ store: { keys: async () => ['pad:photo:x'] }, bases: [], texts: () => [] }).has('pad:photo', 'x'),
+                         await SkriblOtherTab.bytes({ store: { keys: async () => ['pad:photo:x'] }, bases: [], texts: () => [] }).has('pad:photo', 'y')],
+                   key: [SkriblOtherTab.bytes({ bases: [], texts: () => [] }).key('pad:photo', 'q'), SkriblOtherTab.bytes({ bases: [], texts: () => [] }).key('pad:photo', null)] }; }""")
+        check("the sweep: what no copy names and nothing holds goes once it is a day old (a photo's, a song's), and at once if this"
+              " page made it and never wrote a copy naming it; what a copy names, what the page holds, what is young, and what"
+              " this page made and wrote, stay; so does every key that is not one of these kinds",
+              rule["plain"]["taken"] == ["pad:music:OLD-SONG", "pad:photo:MINE", "pad:photo:OLD"]
+              and set(rule["plain"]["left"]) >= {"pad:photo:OLD-NAMED", "pad:photo:YOUNG", "pad:photo:HELD", "pad:photo:MINE-WRITTEN",
+                                                 "pad:photo", "pad:music", "pad:wrap", "saved:index", "saved:abc", "flip:draft", "pad:photographs"},
+              json.dumps(rule["plain"]))
+        check("...the old one keys go only when asked for, when no copy names a file without a key, and when they are a day old (a"
+              " paper's has no date: the old code named it before writing it): the photo's two days old and the paper's go, the"
+              " song's a minute old stays; and one a copy still names stays, whatever its age",
+              "pad:photo" in rule["olds"]["taken"] and "pad:wrap" in rule["olds"]["taken"] and "pad:music" in rule["olds"]["left"]
+              and "pad:photo" in rule["oldsNamed"]["left"] and "pad:wrap" in rule["oldsNamed"]["left"],
+              json.dumps({"asked": rule["olds"]["taken"], "named still": rule["oldsNamed"]["taken"]}))
+        check("...and if the copies cannot all be read, NOTHING goes; with no copy at all and nothing held, everything old does",
+              rule["unread"]["taken"] == [] and "pad:photo:HELD" in rule["none"]["taken"] and "pad:photo:OLD-NAMED" in rule["none"]["taken"]
+              and "pad:photo:YOUNG" in rule["none"]["left"],
+              json.dumps({"unreadable": rule["unread"]["taken"], "no copies": rule["none"]["taken"]}))
+        check("...a key is the kind and the id ('pad:photo:q'), the old one key with none; and the store is asked whether one is there",
+              rule["key"] == ["pad:photo:q", "pad:photo"] and rule["has"] == [True, False], json.dumps({"key": rule["key"], "has": rule["has"]}))
+        ctx.close()
+
+    # ---------------------------------------------------------------------------------------------------------
+    if part(7):
+        print("\nOWNBYTES 7 — nothing is deleted as a file is let go")
+        ctx = b.new_context()
+        pg = open_pad(ctx)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        ink(pg); add_photo(pg, "image.png", RED); kept(pg)
+        had = pg.evaluate(STATE, KEY)
+        pg.evaluate("() => document.getElementById('photoRemove').click()")
+        pg.wait_for_function("() => !photoAttached()", timeout=8000)
+        now = pg.evaluate(STATE, KEY)
+        check("a photo removed: the copy written as it goes names no photo, and its bytes are where they were (another tab that"
+              " opened this drawing may hold them; the sweep asks every copy before it takes anything)",
+              bool((had["slot"] or {}).get("photo")) and (now["slot"] or {}).get("photo") is None and now["keys"] == had["keys"] and len(had["keys"]) == 1,
+              json.dumps({"before": had, "after": now}))
+        # Picked, and changed before the first save: the first one's key was this page's alone, and the sweep takes it.
+        pg.evaluate("() => { clearTimeout(autosaveTimer); }")
+        pg.set_input_files("#photoInput", {"name": "first.png", "mimeType": "image/png", "buffer": png(RED)})
+        pg.wait_for_function("() => !!_mediaId.photo", timeout=8000)
+        first = pg.evaluate("() => { clearTimeout(autosaveTimer); return _mediaId.photo; }")
+        pg.set_input_files("#photoInput", {"name": "second.png", "mimeType": "image/png", "buffer": png(BLUE)})
+        pg.wait_for_function("(f) => !!_mediaId.photo && _mediaId.photo !== f", arg=first, timeout=8000)
+        second = pg.evaluate("() => _mediaId.photo")
+        # (Asked in a loop, each answer awaited: a wait_for_function whose question answers with a promise takes the
+        # promise for its yes.) The sweep comes five seconds after the file was let go.
+        left = None
+        for _ in range(60):
+            left = pg.evaluate("() => window.SkriblDraftStore.keys().then(ks => ks.filter(k => String(k).indexOf('pad:photo:') === 0).sort())")
+            if "pad:photo:" + str(first) not in left and "pad:photo:" + str(second) in left:
+                break
+            pg.wait_for_timeout(250)
+        kept(pg)
+        check("a photo picked and changed before the first save: the first one's key, which no copy ever named, is taken by the"
+              " next sweep; the second's is kept, and the copy names it",
+              bool(first) and bool(second) and "pad:photo:" + str(first) not in left and "pad:photo:" + str(second) in left
+              and ((pg.evaluate(STATE, KEY)["slot"] or {}).get("photo") or [None, None])[1] == second,
+              json.dumps({"first": first, "second": second, "left": left}))
+        check("letting go: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
+    # ---------------------------------------------------------------------------------------------------------
+    if part(8):
+        print("\nOWNBYTES 8 — a holder puts back what is missing")
+        ctx = b.new_context()
+        pg = open_pad(ctx)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        ink(pg); add_photo(pg, "image.png", RED); kept(pg)
+        key = pg.evaluate("() => 'pad:photo:' + _mediaId.photo")
+        gone = pg.evaluate("(k) => SkriblDraftStore.del(k).then(() => SkriblDraftStore.keys()).then(ks => ks.indexOf(k) < 0)", key)
+        pg.evaluate("() => { _bytesAskedAt = 0; }")   # the asking is spaced half a minute apart; this is the next one
+        ink(pg, 80)
+        back = False
+        for _ in range(80):
+            if pg.evaluate("(k) => SkriblDraftStore.get(k).then(r => !!(r && r.blob && r.blob.size > 0), () => false)", key):
+                back = True
+                break
+            pg.wait_for_timeout(250)
+        kept(pg)
+        pg.reload(wait_until="load")
+        pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
+        try:
+            pg.wait_for_function(PHOTO_ON, timeout=10000)
+        except Exception:  # noqa: BLE001
+            pass
+        after = {"photo": pg.evaluate(PHOTO_ON), "rgb": pg.evaluate(PHOTO_RGB), "asked for again": pg.evaluate("() => !!pendingPhotoMeta")}
+        check("the bytes deleted under an open tab: after its next save they are written again from the file in hand, under the same"
+              " key, and a reload has the photo, nothing asked for again",
+              gone is True and back and after == {"photo": True, "rgb": after["rgb"], "asked for again": False} and near(after["rgb"], RED),
+              json.dumps({"deleted": gone, "written again": back, "after a reload": after}))
+        check("a holder: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
+    # ---------------------------------------------------------------------------------------------------------
+    if part(9):
+        print("\nOWNBYTES 9 — a pick the editor refuses changes nothing")
+        ctx = b.new_context()
+        pg = open_pad(ctx)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        ink(pg); add_photo(pg, "image.png", RED); add_song(pg, "song.wav", 0.4); kept(pg)
+        HELD = """() => ({ photo: [_mediaId.photo, _mediaFile.photo && _mediaFile.photo.name, mediaDraft.photo],
+                          music: [_mediaId.music, _mediaFile.music && _mediaFile.music.name, mediaDraft.music], on: photoAttached() })"""
+        held = pg.evaluate(HELD)
+        SAME = "(h) => _mediaId.photo === h.photo[0] && !!_mediaFile.photo && _mediaFile.photo.name === h.photo[1] && _mediaId.music === h.music[0] && !!_mediaFile.music && _mediaFile.music.name === h.music[1]"
+        seen = {}
+        for what, sel, f in (("a text file as a photo", "#photoInput", {"name": "notes.txt", "mimeType": "text/plain", "buffer": b"not a picture"}),
+                             ("a picture that will not open", "#photoInput", {"name": "broken.png", "mimeType": "image/png", "buffer": b"\x89PNG\r\n\x1a\n" + b"no picture here" * 8}),
+                             ("a text file as a song", "#musicInput", {"name": "notes.txt", "mimeType": "text/plain", "buffer": b"not a song"})):
+            pg.set_input_files(sel, f)
+            try:
+                # Taken for the drawing's as it is picked, and handed back as the editor refuses it: waited for by name.
+                pg.wait_for_function(SAME, arg=held, timeout=10000)
+            except Exception:  # noqa: BLE001 -- the row says what is held
+                pass
+            pg.wait_for_timeout(300)   # (a refusal already said: nothing more is on its way)
+            seen[what] = pg.evaluate(HELD)
+        ink(pg, 70); kept(pg)
+        st = pg.evaluate(STATE, KEY)
+        pg.reload(wait_until="load")
+        pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad", timeout=20000)
+        try:
+            pg.wait_for_function(PHOTO_ON, timeout=10000)
+            pg.wait_for_function("() => !!(audioEl && audioEl._fileName) && Number.isFinite(audioDuration) && audioDuration > 0", timeout=15000)
+        except Exception:  # noqa: BLE001
+            pass
+        after = {"photo": pg.evaluate(PHOTO_ON), "rgb": pg.evaluate(PHOTO_RGB),
+                 "song": pg.evaluate("() => (audioEl && audioEl._fileName && Number.isFinite(audioDuration)) ? Math.round(audioDuration * 10) / 10 : null"),
+                 "asked for again": pg.evaluate("() => [!!pendingPhotoMeta, !!pendingMusicMeta]")}
+        slot = st["slot"] or {}
+        check("a file the editor refuses, picked over a photo and over a song (a text file, a picture that will not open): the page"
+              " holds the file, the key and the state it held, the photo still on the page; the copy written after names the same"
+              " keys; and a reload has the photo (red) and the song (0.4 s), nothing asked for again",
+              all(v == held for v in seen.values()) and len(seen) == 3 and held["photo"][2] == "durable" and held["music"][2] == "durable"
+              and (slot.get("photo") or [None, None])[1] == held["photo"][0] and (slot.get("music") or [None, None])[1] == held["music"][0]
+              and after["photo"] is True and near(after["rgb"], RED) and after["song"] == 0.4 and after["asked for again"] == [False, False],
+              json.dumps({"held": held, "after each refusal": seen, "the copy names": [slot.get("photo"), slot.get("music")], "after a reload": after}))
+        check("a refused pick: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
+    b.close()
+
+passed = sum(1 for ok, _ in results if ok)
+bad = [name for ok, name in results if not ok]
+print("\n" + "=" * 62)
+print(f"{passed}/{len(results)} passed" + ("" if not bad else "\nFAILURES:\n  - " + "\n  - ".join(bad)))
+sys.exit(1 if bad else 0)
