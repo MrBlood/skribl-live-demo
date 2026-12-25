@@ -4157,10 +4157,12 @@ THE FOURTEEN, by the audit's own numbers:
     NOT BEEN ASKED: `SHOW lc_ctype` once, on Render, which wants the owner.
     If it says "C": a folded column to search, with its migration.
 14. ~~**A save that failed is called kept** (High).~~ **FIXED Dec 24,
-    #1525**: a drawing that opens counts as a change. ITS OTHER HALF IS OPEN:
-    one point marked "not a start" outright makes a long drawing unpackable
-    (lib/pointpack.js), its working copy sixteen times the size, which is
-    how the storage came to refuse it.
+    #1525**: a drawing that opens counts as a change. ~~Its other half: one
+    point marked "not a start" outright makes a long drawing unpackable.~~
+    **FIXED Dec 25**: the rule leaves a false start out, the packer takes
+    one as saying nothing, and the eight places that wrote one (every shape,
+    stamp, fill and line of Text's words, both editors) write a start only
+    where there is one.
 
 AND ONE OF CAL'S OWN, found reading for 3: ~~Flip: a photo switched off went
 out with the post~~ (`buildSharePayload` never asked `photoEnabled`). **FIXED

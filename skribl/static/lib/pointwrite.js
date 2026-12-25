@@ -20,6 +20,22 @@
  * and lib/strokelayers.js reads `!p.erase`. Not one of them distinguishes
  * `false` from absent, and verify_sharedrules fails if that stops being true.
  *
+ * AND `start` THE SAME (Dec 24 and 25; the developer audit's fourteenth, its
+ * other half). A point whose `start` was written out as false was written as
+ * it stood, and the packed form of a long drawing (lib/pointpack.js) keeps
+ * exactly what this writes, so it had no way to say it: ONE such point left a
+ * whole long drawing unpacked, its copy sixteen times the size, which is how
+ * the storage came to refuse it. And such points were everywhere: EVERY POINT
+ * BUT THE FIRST of every shape, every stamp and every line of words Text
+ * wrote, on the Pad and in Flip (editor_shapes.js, editor_text.js,
+ * lib/stamps.js, four places in flip.js; and the letter sheet's eraser,
+ * editor_letters.js), so one shape or one word in a long drawing was enough.
+ * Each writes a start only where there is one now; a drawing made before,
+ * and a file from elsewhere, is written and packed without them here. Every
+ * reader tests it for truth, in the scripts and on the server (`p.start ||`,
+ * `!p.start`, `p.get("start")`), as they do `erase`; verify_sharedrules holds
+ * that too, and that no script writes one false.
+ *
  * WHY 0.01px. The canvas is at most 4096 CSS px on its longest edge and draws
  * at a device pixel ratio of at most 3, so 0.01 CSS px is a thirtieth of the
  * smallest thing a screen can show. Sub-pixel positioning survives; the noise
@@ -49,7 +65,7 @@
     var o = {}, k;
     for (k in p) {
       if (!Object.prototype.hasOwnProperty.call(p, k)) continue;
-      if (k === 'erase' && p[k] === false) continue;   // absent reads as false
+      if ((k === 'erase' || k === 'start') && p[k] === false) continue;   // absent reads as false, of each
       if (k === 'x' || k === 'y') o[k] = round(p[k], XY_DP);
       else if (k === 'size') o[k] = round(p[k], SIZE_DP);
       else if (k === 't') o[k] = round(p[k], 0);

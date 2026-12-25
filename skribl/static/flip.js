@@ -1455,7 +1455,7 @@ function applyPayload(d){
     (Array.isArray(f.strokes) ? f.strokes : []).forEach(st => {
       const pts = st.pts || [];
       pts.forEach((p, i) => flat.push({ x: p.x, y: p.y, color: st.color, size: st.size,
-        t: 0, erase: !!st.erase, start: i === 0 }));
+        t: 0, erase: !!st.erase, ...(i === 0 ? { start: true } : {}) }));
       if (pts.length) groups.push(pts.length);
     });
     return { strokes: flat, strokeGroups: groups, hold: frameHold(f) };
@@ -3081,7 +3081,7 @@ function endStroke(){
     if(pts.length > 1){
       const pcol = penColorFor(color), now = flipNow(tgt);
       for(let i=0;i<pts.length;i++) tgt.strokes.push({ x:pts[i].x, y:pts[i].y, color:pcol,
-        size:size, t:now + i, erase:false, start:i===0 });
+        size:size, t:now + i, erase:false, ...(i===0 ? { start:true } : {}) });
       curCount = pts.length;
     }
     _shapePrev=null; _shapeAnchor=null;
@@ -6707,7 +6707,7 @@ if(window.SkriblText){
     draw: (pts, from, to) => {
       for(let i=from;i<=to;i++){
         const p = pts[i];
-        _txPage.strokes.push({ x:p.x, y:p.y, color:p.color, size:p.size, t:_txT0 + p.t, erase:false, start:i===0 });
+        _txPage.strokes.push({ x:p.x, y:p.y, color:p.color, size:p.size, t:_txT0 + p.t, erase:false, ...(i===0 ? { start:true } : {}) });
         if(_txPage !== frame()) continue;
         if(i === 0) drawDot(ctx, p.x, p.y, p.color, p.size, false);
         else drawLine(ctx, pts[i-1].x, pts[i-1].y, p.x, p.y, p.color, p.size, false);
@@ -12352,7 +12352,7 @@ function doFill(p){
     const pts = SkriblFloodFill.points(run);
     for(let i = 0; i < pts.length; i++){
       f.strokes.push({ x: pts[i].x / DPR, y: pts[i].y / DPR, color: col, size: w,
-                       t: now + (t++), erase: false, start: i === 0 });
+                       t: now + (t++), erase: false, ...(i === 0 ? { start: true } : {}) });
     }
     f.strokeGroups.push(pts.length);
     groups++;
