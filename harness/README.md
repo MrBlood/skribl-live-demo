@@ -528,7 +528,10 @@ stays a sleep.
   cannot all be read), and the slot's own lists; a file let go; one drawing
   open in two tabs; a holder puts back what is missing; and a pick the
   editor refuses changes nothing. On main before the mend its first rows
-  were red as the audit said. OWNBYTES_PART=<n> runs sections.
+  were red as the audit said. OWNBYTES_PART=<n> runs sections. (Since the
+  second cold read: an old one key is moved by the first sweep, whoever
+  names it, and moved twice keeps both places; no paper is taken while a
+  copy names one with no key; a tab's own waiting copy said again.)
 - `verify_ownbytes2.py` — the same file's sections 10 on (OWNBYTES_HALF=2),
   THE EDGES: what the fix's own cold read found on Dec 25, each made to
   happen on the code as it stood (twenty-two rows red) before it was mended.
@@ -545,6 +548,16 @@ stays a sleep.
   answer is not "not there"; a clock set back, which takes half a minute of
   real time); a copy from before named by itself; and the version before
   put back (a same-named photo, a paper made since).
+  AND SECTION 17, THE SECOND COLD READ'S (six rows red on the code as it
+  stood): a store that answers nothing for a whole visit and a file re-added
+  in it (the copy goes on naming the key that is kept; by another name it is
+  another file; over a copy from before, by name alone); a paper that lands
+  after another tab has drawn on (the tab says its own waiting copy again);
+  the old one key under a waiting drawing's name (moved all the same); a
+  pick refused ten seconds late; Open it with a song still being checked, a
+  paper still being read back, a paper owed; Save draft too soon; a waiting
+  paper with no key and another page's tidying. Five and a half minutes
+  beside others: split it before adding to it.
 - `verify_padedges.py` — the Pad's edges a review found after v326, each
   driven on the real page and each red on the code before its fix: the photo
   and the music outlive Clear drawing and a post (a reload said "Media

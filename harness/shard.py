@@ -64,7 +64,11 @@ Dec 25, EACH DRAWING'S OWN BYTES IN TWO: verify_ownbytes.py gained the edges
 its fix's cold read found (sections 10 to 16: thirty-seven rows, two and a
 half minutes here, one of them half a minute of real time for a clock set
 back). They run as verify_ownbytes2.py (153 s alone here, taken as 300 for
-CI); the first file's nine sections are 74 s here, taken as 150.
+CI); the first file's nine sections are 74 s here, taken as 150. The same
+day its second cold read's rows went in with them (section 17: twenty-three
+more, a refusal ten seconds late and a store silent for a whole visit among
+them): 332 s beside two others here, taken as 540, and TO BE SPLIT before
+anything more is added to it (run_harness.sh stops a suite at ten minutes).
 
 Dec 6, EIGHT SHARDS, AND THE TABLE RE-WEIGHED: sqlite 2/7 was cut at the
 hour on main after #1235 (run 47667615355), its last suite, verify_wrappaper,
@@ -132,7 +136,7 @@ MEASURED = {
     "verify_musiclane.py": 80, "verify_musicsnap.py": 280, "verify_musictall.py": 130,
     "verify_musictempo.py": 190, "verify_musicthree.py": 170, "verify_musictimeline.py": 520,
     "verify_musicundo.py": 260, "verify_offline.py": 50, "verify_onefull.py": 80, "verify_onepill.py": 290,
-    "verify_ownbytes.py": 150, "verify_ownbytes2.py": 300, "verify_padcanvas.py": 50, "verify_padedges.py": 175, "verify_padopen.py": 60, "verify_padrepeat.py": 210,
+    "verify_ownbytes.py": 150, "verify_ownbytes2.py": 540, "verify_padcanvas.py": 50, "verify_padedges.py": 175, "verify_padopen.py": 60, "verify_padrepeat.py": 210,
     "verify_pages.py": 50, "verify_papers.py": 90, "verify_parity.py": 510, "verify_penpaper.py": 70,
     "verify_photoblur.py": 50, "verify_pillfit.py": 40, "verify_player_isolation.py": 60,
     "verify_plays.py": 40, "verify_pointerpad.py": 50, "verify_posted.py": 160, "verify_postgres.py": 50,
