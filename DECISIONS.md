@@ -78386,8 +78386,8 @@ this: FLIP NEXT, a pull request of its own, with this design and not the first (
 What Flip's page does take from this change today: `slot()` has four calls more, which Flip does not use
 (`texts`, `hold`, `held`, `unhold`), and lib/draftstore.js two verbs (`has`, `delIf`). Nothing Flip calls changed.
 
-CHECKS: a suite of its own in two files, the real Pad in two tabs of one browser, real files on the real inputs.
-`verify_ownbytes.py`, forty-six rows (sections 1 to 9): two photos of one name and of two, a song each, a paper
+CHECKS: a suite of its own in three files, the real Pad in two tabs of one browser, real files on the real inputs.
+`verify_ownbytes.py`, forty-eight rows (sections 1 to 9): two photos of one name and of two, a song each, a paper
 each (each drawing back with its own); Keep for later with its photo; a copy from before the keys (back from the
 old one key, a key of its own with one write, the old one key moved) and a restore that writes nothing; a
 key held while it is written; a photo asked for again and picked by hand; THE SWEEP'S RULE asked of the module
@@ -78398,12 +78398,16 @@ names one with no key; `find` and `places`), the store's two new verbs asked of 
 that does not answer), the slot's own list, the pages' notes (a note six days old read, one eight days old
 removed, one torn and nothing given) and a tab's own waiting copy said again; a file let go, a photo
 changed for another, what a closed tab left, one drawing open in two tabs; a holder that puts back what is
-missing; and a pick the editor refuses. `verify_ownbytes2.py`, seventy-two rows (sections 10 to 16, the first
-read's edges, with the rows the breaks asked for; section 17, the second read's: a store silent for a whole
+missing; and a pick the editor refuses. `verify_ownbytes2.py`, forty-nine rows (sections 10 to 16, the first
+read's edges, with the rows the breaks asked for). `verify_ownbytes3.py`, thirty-nine rows (section 17, the second
+read's: a store silent for a whole
 visit and a file re-added in it, by the same name, by another, and over a copy from before; a paper that lands
 after another tab has drawn on; the old one key under a waiting drawing's name; a pick refused late; Open it
 with a song still being checked, a paper still being read, a paper owed; Save draft too soon; a waiting paper
-with no key and another page's tidying). ON MAIN BEFORE ANY OF IT (ecccd27, the first rows alone, since the
+with no key and another page's tidying; section 18, the third read's: a paper's write still out when the paper
+goes back to the one already kept, a paper tapped away and back, a paper put away and not said; a wrong file as
+the page opens; Open it with a photo asked for; a paper gone that the store will not take again; a first paper's
+copy and the key it is going to). ON MAIN BEFORE ANY OF IT (ecccd27, the first rows alone, since the
 rest ask the new code by name): 4 of 10, the six red exactly the audit's. And five suites that read the old keys
 by name follow each file to its own key (verify_amber, verify_drafts, verify_musicundo, verify_padedges,
 verify_songoff): two of verify_amber's rows asked that opening a draft DELETE the stored photo, and ask now what
@@ -78412,59 +78416,68 @@ verify_padedges' row for a waiting drawing with a photo ("it stays waiting") is 
 one from before the keys still waiting; and verify_amber's row for a store that refuses the bytes once holds the
 refusal through the save (the bytes set out as the file is taken now, and the pill speaks at the save).
 
-SHOWN RED: EIGHTY-EIGHT BREAKS AND TWO CONTROLS, each on a copy of the code as committed with a server of its own,
-three at a time: EVERY BREAK RED BY A ROW'S NAME, THE CONTROLS 46/46 AND 72/72. Three rounds, since the code moved
-twice more. After the first read's mends, seventy-one: fifty-seven red by a row, five that "went red" by stopping
-the suite, eight that stayed green, and one break wider than its fault, which made the suite crawl; the suite was
-mended, as LEARNED says, that break written again, and the fourteen run again: all red. After the second read's
-mends, the twenty-nine new and changed ones: twenty-eight red, and one that showed a line another line already
-covered (Open it's wait for the paper's read, which "a paper still owed" includes): it came out. Then EVERY ONE
-AGAIN on the code as then committed (67bed21), ninety: eighty-seven red; two that did not apply (the comments they
-were anchored to had been made true); and one green, the sweep's own wait for the paper's read, which "no paper is
-taken while a copy names one with no key" had made needless: the wait came out, with its row and its two breaks,
-and the eight nearest it ran again beside both controls on the code as it stands (757d88f; marked * below). Each
-is the count of the sections it was run against:
-- A page's note (lib/othertab.js): no note is written 22/28; other pages' notes are not read 23/28; a dead page's
-  note counts 16/17; a torn note reads as nothing held 16/17; this page's own note is read as another's 16/17; a
-  page that goes leaves its note 3/5; a page gone writes its note again 4/5; a page shown again stays gone 4/5; a
-  page kept for Back drops its note 4/5.
-- The sweep: ignores other pages 22/28; ignores what its page holds 20/25; ignores the copies 19/22; sweeps with the
-  copies unread 15/16*; with the notes unread 15/16*; with the places unread 15/16*; does not say its own page's
-  note first 15/16*.
-- The old one keys: one a copy names stays where it is 37/40; one is deleted outright 19/28; its place is not
-  written 19/28; the place holds one 16/17; it is deleted before it is copied 14/17; the delete takes whatever is
-  there 16/17; moved bytes are nobody's 14/17; a place is never forgotten 16/17; a place is forgotten though
-  wanted 16/17; find does not look where it went 20/28; find takes what went by another name 15/17; find takes
-  the oldest moved 16/17; find stops at a place whose bytes are gone 16/17; find hands the old key by another
-  name as the one 16/17; places tries the papers kept before where it went 16/17; silence reads as "not there"
-  19/21; a new key is not held at once 16/17.
-- The store's verbs (lib/draftstore.js): has says no for silence 16/17; delIf deletes on a no 16/17; delIf never
-  deletes 24/26; delIf answers for a silent store 16/17.
+SHOWN RED: A HUNDRED AND ONE BREAKS AND THREE CONTROLS, each on a copy of the code as committed with a server of its
+own, three at a time: EVERY BREAK RED BY A ROW'S NAME, THE CONTROLS 48/48, 49/49 AND 39/39. Five rounds, since the
+code moved after each read. After the first read's mends, seventy-one: fifty-seven red by a row, five that "went
+red" by stopping the suite, eight that stayed green, and one break wider than its fault, which made the suite
+crawl; the suite was mended, as LEARNED says, that break written again, and the fourteen run again: all red. After
+the second read's mends, the twenty-nine new and changed ones: twenty-eight red, and one that showed a line another
+line already covered: it came out. Then every one again (ninety): eighty-seven red, two that did not apply (the
+comments they were anchored to had been made true), and one green, the sweep's own wait for the paper's read, which
+"no paper is taken while a copy names one with no key" had made needless: the wait came out with its row. After the
+third read's mends, EVERY ONE AGAIN on the code as then committed (a251a7b), a hundred and two: a hundred red; one
+that did not apply (its line had been written again); and one green, Open it's wait for a pick the editor is still
+looking at, which "a file the Pad is asking for" covers for the drawing's own files, and a pick is not the
+drawing's yet: it came out. The four nearest those two ran again beside their control on the code as it stands
+(266b794; marked * below). Each is the count of the sections it was run against, in a break's own short name:
+- A page's note (lib/othertab.js): no note is written 22/29; other pages notes are not read 24/29; a dead pages note
+  counts 17/18; a torn note reads as nothing held 17/18; this pages own note is read as anothers 17/18; a page that
+  goes leaves its note 3/5; a page gone writes its note again 4/5; a page shown again stays gone 4/5; a page kept
+  for back drops its note 4/5.
+- The sweep: the sweep ignores other pages 23/29; the sweep ignores what its page holds 21/26; the sweep ignores the
+  copies 20/23; sweeps with the copies unread 17/18; sweeps with the notes unread 17/18; sweeps with the places
+  unread 17/18; the sweep does not say its own first 17/18.
+- The old one keys: an old key a copy names stays 38/41; an old key is deleted outright 20/29; an old keys place is
+  not written 20/29; the place holds one 17/18; an old key is deleted before it is copied 15/18; the delete takes
+  whatever is there 17/18; moved bytes are nobodys 15/18; a place is never forgotten 17/18; a place is forgotten
+  though wanted 17/18; find does not look where it went 21/29; find takes what went by another name 16/18; find
+  takes the oldest moved 17/18; find stops at a place whose bytes are gone 17/18; find hands the old key by another
+  name as the one 17/18; places the papers kept before where it went 17/18; silence reads as not there 20/22; a new
+  key is not held at once 17/18.
+- The store's verbs (lib/draftstore.js): the store says no for silence 17/18; delif deletes on a no 17/18; delif
+  never deletes 25/27; delif answers for a silent store 17/18.
 - A pick, and a file from before (editor_draft.js): a pick is taken at the pick 2/7; the copy forgets the record
   behind a pick 4/5; a refusal puts nothing back 4/5; a refusal does not ask the store again 4/5; the take makes no
   save 11/13; the take writes no bytes 3/11; the take asks for no sweep 5/6; a refused pick still supersedes 4/5;
-  the post box's bin deletes the Pad's 1/2; a file from the store is written again 7/8; a key of its own is not
-  named 8/9; is named before it lands 7/8; is not held while written 7/8; a file from before gets no key of its
-  own 13/17; a moved file is not named 8/9; the page does not tidy as it opens 5/6*; a save says nothing of what
-  is held 9/11.
-- The holder: counts on the wall clock 3/4; the paper waits for another save 12/13; never asks 15/19; asks and does
-  nothing 4/6.
-- The paper: a key for every change 11/13; named before it lands 10/13; the copy says the new paper under the old
-  key 11/13; the pill says nothing of the paper 12/13; a post forgets the paper 11/13*; its bytes set out at the
-  save 12/13; a landed paper is not named 14/15; the store's settings win 10/13; Keep for later files the paper as
-  first set 12/13; a paper with no key is looked for under the old key alone 17/20; an opened file keeps the
-  other drawing's paper 12/13; a paper from the old key gets no key of its own 8/9; a found paper is not said to
-  be held 8/9; a found paper is not named 8/9.
-- The second read's mends: a re-added file is named by its new key at once 21/23; one of another name keeps the
-  old key 35/36; the copy names the new key before it lands 21/23; a landed re-added file is not named 21/23; the
-  key before is never forgotten 22/23; a waiting copy is not said again 22/23; amend writes the slot 38/40; amend
-  makes a copy where none waits 16/17; amend forgets when it was left 16/17; papers go while a copy names one
-  with no key 45/48*; the Pad names no such kind 30/32*; the re-apply's timer is the record's 22/23; Open it files
-  what the page holds 21/23; Open it does not wait for a pick 22/23; an owed paper is filed without 22/23; Save
-  draft does not wait for the paper 22/23.
+  the post box bin deletes the pads 1/2; a file from the store is written again 7/8; a key of its own is not named
+  8/9; a key of its own is named before it lands 7/8; a key of its own is not held while written 7/8; a file from
+  before gets no key of its own 13/17; a moved file is not named 8/9; the page does not tidy as it opens 5/6; a save
+  says nothing of what is held 9/11.
+- The holder: the holder counts on the wall clock 3/4; the paper waits for another save 12/13; the holder never asks
+  15/19; the holder asks and does nothing 4/6.
+- The paper: a key for every change of the paper 11/13; the paper is named before it lands 10/13; the copy says the
+  new paper under the old key 11/13; the pill says nothing of the paper 12/13; a post forgets the paper 11/13; the
+  papers bytes set out at the save 12/13; a landed paper is not named 14/15; the stores settings win 10/13; keep for
+  later files the paper as first set 12/13; a paper with no key is looked for under the old key alone 17/20; an
+  opened file keeps the other drawings paper 12/13; a paper from the old key gets no key of its own 8/9; a found
+  paper is not said to be held 8/9; a found paper is not named 8/9.
+- The second read's mends: a readded file is named by its new key at once 21/23; a readded file of another name
+  keeps the old key 35/36; the copy names the new key before it lands 21/23; a landed readded file is not named
+  21/23; the key before is never forgotten 22/23; a waiting copy is not said again 22/23; amend writes the slot
+  39/41; amend makes a copy where none waits 17/18; amend forgets when it was left 17/18; papers go while a copy
+  names one with no key 46/50*; the pad names no loose kind 30/32; the reapply timer is the records 22/23; open it
+  files what the page holds 21/23*; an owed paper is filed without 22/23*; save draft does not wait for the paper
+  22/23.
+- The third read's mends: a stray paper write becomes the kept one 15/16; the kept paper is forgotten at a paper
+  with no bytes 14/16; a paper put away is still said 15/16; back at the kept paper it stays away 15/16; a paper
+  found gone is called kept 15/16; a failed rewrite is not remembered 15/16; a first papers copy says no key 14/16;
+  the key to be is not tried 15/16; a copy with a key to be counts as one with none 15/16; a refusal asks the store
+  again while the first is out 15/16; open it files a drawing whose photo is asked for 37/39*; a note that is gone
+  is not written again 17/18; papers pile up for a copy with no key 17/18; the oldest papers are the ones kept
+  17/18.
 
 REHEARSED (harness/tools/rehearse.py, the real version before: main as it stood at 7bd9dff): 33/33, and 33/33
-AGAIN on the code as mended after the second read (the old keys moved at once now, whoever names them). Its Pad
+AGAIN after the second read's mends (the old keys moved at once now, whoever names them) and after the third's. Its Pad
 thread carries a paper, and LEAVES THE OLD PAGE OPEN:
 - BEFORE: a drawing on the Pad's own page over a photo, with a song, wrapped in a new paper, and its page left
   open, the old scripts in it.
@@ -78604,7 +78617,7 @@ THE OWNER'S WORDS WHILE THIS WAS MENDED (Dec 25, morning; kept here so they are 
   says (not in overage; overage "included"; the week resets Tuesday Dec 29 at 4:00 PM): whether going past the
   limit is charged on the owner's plan cannot be seen from here, and was said so.
 - About 12:15 PM, told of the third read's findings, and asked: "After these mends and a green long run, may I
-  merge without a fourth read? My pick is yes." About 12:35 PM: "Yes". So it merges on green after the long
+  merge without a fourth read? My pick is yes." About 12:45 PM: "Yes". So it merges on green after the long
   run; the follow-ups are read cold in their turn.
 - YOUR OWN POST, LOOKED AT ON THE OWNER'S PHONE (live since the night before; it had merged on pictures made
   here, "NOT TESTED ON AN IPHONE"). Asked three times this morning in a line; then, about 9:31 AM, "Not sure what
