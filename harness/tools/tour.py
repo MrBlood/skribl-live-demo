@@ -17,8 +17,14 @@ more, pictures that did not load, whether the page is wider than its screen,
 and controls under 30px. One line a page as it goes, and report.json at the
 end, in OUT (FOLDER/tour/WHO unless told).
 
-    --sizes     phone (402 by 874, the owner's), phone360, tablet, laptop, desk;
-                the phones and the tablet are touch screens. Default phone,desk.
+    --sizes     phone (402 by 874, the owner's glass), app, phone360, tablet,
+                laptop, desk; the phones and the tablet are touch screens.
+                Default phone,desk. `app` is the owner's phone AS THE HOME
+                SCREEN APP FRAMES A PAGE (tools/ownphone.py: 402 by 812, the
+                home bar's 34px kept at the foot, the page scrolling in its
+                frame): what stands on a screen's foot is judged there. Its
+                pictures are the first screen alone, since the page itself
+                never scrolls there.
     --schemes   light, dark. Default both.
     --ids FILE  which post, comment and drawing to open, as JSON (post,
                 post_quiet, post_words, post_busy, comment, skribl, other);
@@ -40,6 +46,8 @@ import time
 
 from playwright.sync_api import sync_playwright
 
+import ownphone
+
 ROOT = str(pathlib.Path(__file__).resolve().parents[2])
 if len(sys.argv) < 3 or sys.argv[1].startswith("-") or sys.argv[2].startswith("-"):
     sys.exit(__doc__)
@@ -56,6 +64,7 @@ ONLY = set((arg("--only") or "").split(",")) - {""}
 SIZES = (arg("--sizes") or "phone,desk").split(",")
 SCHEMES = (arg("--schemes") or "light,dark").split(",")
 SCREENS = {"phone": dict(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True, device_scale_factor=1),
+           "app": dict(ownphone.SCREEN, device_scale_factor=1),
            "phone360": dict(viewport={"width": 360, "height": 780}, is_mobile=True, has_touch=True, device_scale_factor=1),
            "tablet": dict(viewport={"width": 820, "height": 1180}, is_mobile=True, has_touch=True, device_scale_factor=1),
            "laptop": dict(viewport={"width": 1280, "height": 800}, device_scale_factor=1),
@@ -142,9 +151,13 @@ def main():
         for size in SIZES:
             for scheme in SCHEMES:
                 ctx = b.new_context(color_scheme=scheme, **SCREENS[size])
+                if size == "app":
+                    ownphone.dress(ctx)
                 if WHO != "stranger":
                     ctx.add_cookies(STATE["people"][WHO]["cookies"])
                 pg = ctx.new_page()
+                if size == "app":
+                    ownphone.frame(pg)
                 errs, bad = [], []
                 pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
                 pg.on("console", lambda m: errs.append("console: " + m.text[:200]) if m.type == "error" else None)
