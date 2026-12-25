@@ -521,13 +521,30 @@ stays a sleep.
   back with its own; Keep for later files a waiting drawing with its photo;
   a copy from before the keys still comes back, gets a key of its own with
   one write, and a restore writes none; the sweep's rule asked of
-  lib/othertab.js itself with a store made for it (what a copy names and
-  what the page holds always stay; at once with no other tab open, a day
-  with one; the old one keys; nothing if the copies cannot all be read); a
-  file let go; one drawing open in two tabs; a holder puts back what is
-  missing; and a pick the editor refuses changes nothing. On main before
-  the mend its first rows were red as the audit said. OWNBYTES_PART=<n>
-  runs sections.
+  lib/othertab.js itself with a store made for it (what a copy names, what
+  this page holds and what another page's note names always stay, and what
+  nobody does goes at once; an old one key is moved, never deleted, and its
+  place remembered; nothing goes if the copies, the notes or the places
+  cannot all be read), and the slot's own lists; a file let go; one drawing
+  open in two tabs; a holder puts back what is missing; and a pick the
+  editor refuses changes nothing. On main before the mend its first rows
+  were red as the audit said. OWNBYTES_PART=<n> runs sections.
+- `verify_ownbytes2.py` — the same file's sections 10 on (OWNBYTES_HALF=2),
+  THE EDGES: what the fix's own cold read found on Dec 25, each made to
+  happen on the code as it stood (twenty-two rows red) before it was mended.
+  A page of the code before this still open beside a page of this (a page
+  in the suite that writes the slot and the old one keys as that code did:
+  the real one is the rehearsal's), awake and answering nothing, and one
+  that has posted; a paper's bytes (ten small changes are one copy in the
+  store; a write that fails leaves the kept paper named and the pill amber;
+  put back at once; still owed through a post); what another tab still
+  holds, yesterday's photo and a tab that answers nothing; a refused pick at
+  its edges (a copy written while the editor looks names one file; a pick
+  over a photo still coming back; the cold read's own steps); a post's own
+  Pad takes nothing of the Pad's drawing; the holder (a store that does not
+  answer is not "not there"; a clock set back, which takes half a minute of
+  real time); a copy from before named by itself; and the version before
+  put back (a same-named photo, a paper made since).
 - `verify_padedges.py` — the Pad's edges a review found after v326, each
   driven on the real page and each red on the code before its fix: the photo
   and the music outlive Clear drawing and a post (a reload said "Media

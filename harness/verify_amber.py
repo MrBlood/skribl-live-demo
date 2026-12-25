@@ -456,30 +456,40 @@ with sync_playwright() as p:
     # carried that verdict for the whole session: one rejected write was a
     # permanent amber over media that was loaded and in front of the user.
     # Flip re-spills the whole payload on every save and heals by itself.
-    def pad_page(hook):
+    def pad_page(hook, first=1):
         pg = b.new_page(viewport={"width": 1280, "height": 900}, color_scheme="dark")
         pg.goto(BASE+"/skribl-pad", wait_until="load"); waits.settle(pg, 1200)
         pg.evaluate("() => localStorage.clear()")
-        pg.evaluate("""(hook) => { const orig = SkriblDraftStore.put.bind(SkriblDraftStore); window.__puts = 0;
-            SkriblDraftStore.put = (k, v) => { window.__puts++; return (window.__puts === 1) ? hook() : orig(k, v); }; }""".replace("hook()", hook))
+        pg.evaluate("""(first) => { const orig = SkriblDraftStore.put.bind(SkriblDraftStore); window.__puts = 0;
+            SkriblDraftStore.put = (k, v) => { window.__puts++; return (window.__puts <= first) ? hook() : orig(k, v); }; }""".replace("hook()", hook), first)
         box = pg.locator("#canvas").bounding_box()
         return pg, box
     def stroke(pg, box, y):
         pg.mouse.move(box["x"]+120, box["y"]+y); pg.mouse.down()
         for i in range(50): pg.mouse.move(box["x"]+120+i*3, box["y"]+y+math.sin(i/4)*30)
         pg.mouse.up()
-    pg4, box4 = pad_page("Promise.reject(new Error('transient'))")
+    # THE BYTES SET OUT AS THE EDITOR TAKES THE FILE (Dec 25, editor_draft.js padPickTaken: a pick is the drawing's
+    # once the editor has looked at it), and the pill speaks at a save, of that save. So the refusal is held
+    # through the attach's own save (the write as the file is taken, and that save's retry): amber then, by name.
+    # (The row had refused one write and looked half a second after the pick: it read an amber said in the same
+    # turn as the pick, which only a write refused at once, in that turn, ever got.)
+    pg4, box4 = pad_page("Promise.reject(new Error('transient'))", first=2)
     stroke(pg4, box4, 120); waits.settle(pg4, 1800)
-    pg4.set_input_files("#musicInput", WAV); pg4.wait_for_timeout(500)   # before the attach's own save retries
+    pg4.set_input_files("#musicInput", WAV)
+    try:
+        pg4.wait_for_function("() => window.__puts >= 2 && durableRev === draftRev && mediaDraft.music === 'failed'", timeout=8000)
+    except Exception:  # noqa: BLE001 -- the row says what is there
+        pass
     s = pg4.evaluate(STATE)
-    check("Pad: amber after the store refuses the bytes once", "partial" in s["cls"], f"{s['text']!r}")
+    check("Pad: amber after the store refuses the bytes, as the file is taken and again at the save that follows",
+          "partial" in s["cls"] and pg4.evaluate("() => window.__puts") == 2, f"{s['text']!r} puts={pg4.evaluate('() => window.__puts')}")
     r4c, r4why = try_click(pg4, "#autosaveStatusDismiss"); pg4.wait_for_timeout(500)
     check("Pad: acknowledged", r4c and pg4.evaluate("() => document.getElementById('autosaveStatus').hidden") is True, r4why)
     stroke(pg4, box4, 260); waits.settle(pg4, 2500)
     s = pg4.evaluate(STATE)
     puts = pg4.evaluate("() => window.__puts")
     check("Pad: the next save retries the write, the bytes land, and the pill speaks again — green",
-          puts >= 2 and "partial" not in s["cls"] and pg4.evaluate("() => document.getElementById('autosaveStatus').hidden") is False,
+          puts >= 3 and "partial" not in s["cls"] and pg4.evaluate("() => document.getElementById('autosaveStatus').hidden") is False,
           f"puts={puts} {s['text']!r} hidden={pg4.evaluate('() => document.getElementById(\'autosaveStatus\').hidden')}")
     ok4 = pg4.evaluate("""() => window.SkriblDraftStore.get('pad:music:' + _mediaId.music).then(r => !!(r && r.blob && r.blob.size > 0)).catch(() => false)""")
     check("Pad: ...because the retry stored them", ok4 is True)
