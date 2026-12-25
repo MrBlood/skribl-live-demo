@@ -78202,3 +78202,37 @@ LEARNED:
   short reads as good: a budget's count that can only err low gives false greens for as long as nobody adds
   them up. The post box's had for five days.
 - THE NUMBER THAT DOES NOT MATCH IS THE WAY IN: 12,626 B was one file's own size.
+
+## After v331 -- Main red after #1539, and not of it: the iPhone engine's walk waited for a post's page while standing on one (Dec 25, about 8:17 to 8:35 AM)
+
+MAIN'S RUN AFTER #1539 (51799814782; the flood row's mend, a check), every job read at 8:17 AM: 29 green and ONE
+RED, the iPhone engine's lane, webkit_smoke.py 34/35: "a friend draws back on it: theirs under the pen, a line of
+the friend's own, and it is posted", with "the pen's post O7m5r1eQoI4; theirs under 1; posted O7m5r1eQoI4". The
+THIRD red of the morning, a different job each time, and the third that was a check's.
+- READ BY ITS OWN NUMBERS: the id the walk read for the friend's new post is the id of the post being answered.
+  The walk's `send` presses Post and waits "for a post's page" (an address with /p/ in it), then 0.7 s, then reads
+  the address. A draw-back is made FROM the page of the post it answers, which is a post's page already: the wait
+  was over before it began, and what decided was the 0.7 s. On a runner where the draw-back took longer than that
+  to reach the server and come back, the walk read the address it was standing on.
+  harness/tools/story_walk.py, the same story for a person to watch, waits for another address than the hill's;
+  the walk on the iPhone's engine did not.
+- THE FIRST TRY AT MAKING IT HAPPEN PROVED NOTHING, and is said so it is not tried again: the friend's posts held
+  1.5 s by the script (a route that sleeps). The walk as it was: green. A pause in the script stops the script's own
+  clock as well, so the 0.7 s could not run out while the post was held.
+- MADE TO HAPPEN BEFORE THE MEND (the walk on Chromium, as its own header says it is checked here; the friend's
+  page sending its own posts 1.5 s late, held inside the page): the walk as it was, RED, "the pen's post
+  5E2l_7yd_Ro; theirs under 1; posted 5E2l_7yd_Ro", main's shape, and the two rows after it red too (the walk had
+  gone on before the draw-back was posted at all); the walk as mended, the same lateness: 35/35.
+- THE MEND (the walk's `send`; nothing of Blooby changes): it waits for a post's page OTHER THAN THE ONE IT IS ON.
+- RUN: the walk whole on Chromium, twice, as above; verify_docs and the merge gate's list on the branch as pushed.
+  NOT RUN HERE: WebKit itself, which this box has not; its lane runs after the merge.
+
+THE CHECKS' HOUR, said as the agreements ask: about an hour and a quarter of this morning went to three reds on
+main, each a check's and none Blooby's (#1539, #1541, this), worked beside the two-tabs fix. Each was made to happen
+before it was mended; two first tries at that were wrong and said so. The hour a day is spent, and a little over.
+
+LEARNED:
+- A WAIT THAT IS ALREADY TRUE IS A PAUSE. "Wait for a post's page" on a post's page waits for nothing, and the
+  number that follows it is the real wait. A wait names what will be different.
+- A HOLD MADE BY THE SCRIPT HOLDS THE SCRIPT. To make a slow answer happen, it is slowed where it is made (in the
+  page, or in the server), never by sleeping in the thing that is timing it.

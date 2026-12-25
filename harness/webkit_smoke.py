@@ -485,10 +485,16 @@ with sync_playwright() as p:
         pg.wait_for_timeout(600)
 
     def send(pg):
+        """Post, and the new post's own page: its id. WAITED FOR AS ANOTHER PAGE THAN THE ONE THE WALK IS ON (main
+        after #1539, and not of it: "the pen's post O7m5r1eQoI4; theirs under 1; posted O7m5r1eQoI4"). A draw-back is
+        made from the page of the post it answers, which is a post's page already: waiting for "a post's page"
+        was over before it began, and 0.7 s on, with the draw-back still on its way to the server on a slow
+        runner, the walk read the address it was standing on and called it the new post."""
+        was = pg.url.split("?")[0].rstrip("/")
         pg.click("#composeSheet [data-compose-post]")
-        pg.wait_for_url(re.compile(r"/p/"), timeout=20000)
+        pg.wait_for_url(lambda u: "/p/" in u and u.split("?")[0].rstrip("/") != was, timeout=20000)
         pg.wait_for_timeout(700)
-        return pg.url.rstrip("/").split("/")[-1]
+        return pg.url.split("?")[0].rstrip("/").split("/")[-1]
 
     def blooby_poem():
         site["base"], site["cookie"], site["people"] = blooby_server()
