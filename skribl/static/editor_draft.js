@@ -214,7 +214,7 @@ const padBytes = (padSlot && window.SkriblOtherTab.bytes && window.SkriblDraftSt
             pend(typeof pendingPhotoMeta !== 'undefined' ? pendingPhotoMeta : null),
             pend(typeof pendingMusicMeta !== 'undefined' ? pendingMusicMeta : null),
             pend(_inFlight.photo),
-            _wrapKept && _wrapKept.id, _wrapPut && _wrapPut.id, _wrapOwed && (_wrapOwed.id || _wrapOwed.to),
+            _wrapKept && _wrapKept.id, _wrapPut && _wrapPut.id, _wrapOwed && _wrapOwed.id,
             ..._ownPending].filter(Boolean);
   },
   legacy: _legacyTexts,
@@ -234,10 +234,11 @@ const padBytes = (padSlot && window.SkriblOtherTab.bytes && window.SkriblDraftSt
    other over its copy, and their bytes were then nobody's). It waits whole
    instead, its copy naming their keys (lib/othertab.js swap, `aside`). */
 function padStillComing() {
-  // ...or one the Pad is asking for again, or that is on its way back in: its record is the drawing's, the page
-  // does not hold the file (Dec 25, the third cold read: filed without it, and its bytes were then nobody's).
+  // ...or one the Pad is asking for again: its record is the drawing's, the page does not hold the file (Dec 25,
+  // the third cold read: filed without it, and its bytes were then nobody's). One still on its way back from the
+  // store is the drafts sheet's own to wait for (editor_menu.js busy).
   const asked = typeof pendingPhotoMeta !== 'undefined' && (pendingPhotoMeta || pendingMusicMeta);
-  return !!(_picked.photo || _picked.music || asked || _inFlight.photo || _restoring.photo || _restoring.music);
+  return !!(_picked.photo || _picked.music || asked);
 }
 function padKeepShown() {
   if (padStillComing() || wrapOwed()) return false;
@@ -1793,7 +1794,7 @@ function keptAsSkribl(text, media) {
     version: 2, schemaVersion: 2, playbackMode: 'replay', fps: null, title: d.title, canvasSize: d.canvasSize,
     pauseMode: d.pauseMode, playSpeed: d.playSpeed || 'auto', playLoop: d.playLoop, takes: d.takes,
     // (The paper as the copy sets it, with the bytes it left out: wrapWhole.)
-    wrap: media.wrap ? Object.assign({}, d.wrap, { paper: wrapWhole(d.wrap && d.wrap.paper, media.wrap) || JSON.parse(media.wrap), id: undefined, to: undefined }) : d.wrap,
+    wrap: media.wrap ? Object.assign({}, d.wrap, { paper: wrapWhole(d.wrap && d.wrap.paper, media.wrap) || JSON.parse(media.wrap), id: undefined }) : d.wrap,
     frames: [{ strokes: pts, strokeGroups: groups, baseSnapshot: d.baseSnapshot, background: d.background, recolors: d.recolors,
                photo: media.photo ? Object.assign({}, pm, { data: media.photo, id: undefined }) : null,
                music: media.music ? Object.assign({}, mm, { data: media.music, id: undefined }) : null }]
@@ -1940,7 +1941,7 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
       const pm = k.d.photoMeta, mm = k.d.musicMeta, wr = k.d.wrap, wants = [];
       if (pm && pm.name) wants.push(['photo', pm.id, pm.name]);
       if (mm && mm.name) wants.push(['music', mm.id, mm.name]);
-      if (wr && wr.paper && wr.paper.left) wants.push(['wrap', wr.id || wr.to, null]);
+      if (wr && wr.paper && wr.paper.left) wants.push(['wrap', wr.id, null]);
       if (!wants.length) return window.SkriblOtherTab.keepLater('pad', k.payload, at, k.d.text, say);
       /* WITH ITS OWN BYTES, NOW THAT THEY ARE ITS OWN (its fifth, above): read
          by the keys the waiting copy names, and filed whole. One from before

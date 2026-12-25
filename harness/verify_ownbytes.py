@@ -232,7 +232,8 @@ GATES = """(() => { const read = () => { try { return JSON.parse(sessionStorage.
   const dead = () => { const e = new Error("This browser's storage did not answer."); e.skriblTimeout = true; return e; };
   let s; Object.defineProperty(window, 'SkriblDraftStore', { configurable: true, get() { return s; },
     set(v) { if (v && v.put && !v.__gated) { ['put', 'get', 'has', 'del', 'delIf'].forEach((verb) => { const f = v[verb]; if (!f) return;
-        v[verb] = function (key) { if (read().broken) return Promise.reject(dead()); if (no(verb, key)) return Promise.reject(full());
+        v[verb] = function (key) { if (verb === 'put') (window.__gputs = window.__gputs || []).push(String(key));
+          if (read().broken) return Promise.reject(dead()); if (no(verb, key)) return Promise.reject(full());
           const ms = slow(verb, key), self = this, args = arguments;
           return ms ? new Promise((r) => setTimeout(r, ms)).then(() => f.apply(self, args)) : f.apply(this, arguments); }; });
         const keys = v.keys; v.keys = function () { return read().broken ? Promise.resolve([]) : keys.apply(this, arguments); };
@@ -2384,7 +2385,7 @@ with sync_playwright() as p:
         # ...AND A PAPER WITH NO BYTES OF ITS OWN TAPPED, THEN THE KEPT ONE AGAIN: nothing is written again, and the copy
         # names the key that was kept all along.
         ctx = b.new_context()
-        ctx.add_init_script(SPY)
+        ctx.add_init_script(GATES)
         pg = open_pad(ctx)
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
@@ -2399,14 +2400,59 @@ with sync_playwright() as p:
         again = until(pg, "([k, id]) => { try { const d = JSON.parse(localStorage.getItem(k)); return !!(d.wrap && d.wrap.id === id) && durableRev === draftRev; } catch (e) { return false; } }",
                       arg=[KEY, k1], timeout=8000)
         pg.wait_for_timeout(5800)                      # past the page's own tidying
-        puts = [k for k in pg.evaluate("() => window.__puts") if k.startswith("pad:wrap")]
+        puts = [k for k in pg.evaluate("() => window.__gputs || []") if k.startswith("pad:wrap")]
         wraps = pg.evaluate(WRAPS)
         check("...and a paper with no bytes of its own tapped, then the kept one again: the copy names the key that was kept all"
               " along, its bytes are still there after the page tidies, and nothing was written again (the kept paper was"
               " forgotten at the first tap, let go, and megabytes written afresh under another key at the second)",
               bool(k1) and again and wraps == ["pad:wrap:" + str(k1)] and puts == ["pad:wrap:" + str(k1)],
               json.dumps({"kept under": k1, "named again": again, "in the store": wraps, "writes of a paper": puts, "the copy says": pg.evaluate(WRAP_SAYS, KEY)}))
+        # ...BACK AT THE KEPT PAPER, IT IS THE KEPT PAPER AGAIN: another paper chosen now, whose bytes the store refuses,
+        # leaves the copy naming the kept one, as it was kept.
+        pg.evaluate("() => window.__refuse({ put: ['pad:wrap'] })")
+        new_paper(pg, BLUE)
+        until(pg, "() => durableRev === draftRev && _wrapState === 'failed'", timeout=10000)
+        pg.wait_for_timeout(500)
+        back_at = pg.evaluate(WRAP_SAYS, KEY)
+        pg.evaluate("() => window.__refuse({})")
+        check("...back at the kept paper, it is the kept paper again: another one chosen then, which the store will not take,"
+              " leaves the copy naming the kept paper's key",
+              bool(back_at) and back_at["id"] == k1 and back_at["to"] is None, json.dumps({"kept under": k1, "the copy says": back_at}))
         check("a paper tapped away and back: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+        # ...AND PUT AWAY, IT IS NOT SAID: the kept paper, a paper with no bytes tapped, then ANOTHER paper whose bytes are
+        # four seconds in the landing. The copy written meanwhile says the new paper and the key it is going to, never
+        # the paper of two taps ago.
+        ctx = b.new_context()
+        ctx.add_init_script(GATES)
+        pg = open_pad(ctx)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        ink(pg); new_paper(pg, RED)
+        until(pg, WRAP_NAMED, arg=KEY, timeout=15000)
+        kept(pg); quiet(pg)
+        k1 = pg.evaluate(WRAP_NAMED, KEY)
+        pg.evaluate("() => SkriblWrapPaper.pick('confetti').then(() => { scheduleAutosave(); })")
+        until(pg, "(k) => { try { const d = JSON.parse(localStorage.getItem(k)); return !!(d.wrap && d.wrap.paper && d.wrap.paper.ready) && durableRev === draftRev; } catch (e) { return false; } }",
+              arg=KEY, timeout=8000)
+        pg.evaluate("() => window.__refuse({ slow: { verb: 'put', keys: ['pad:wrap'], ms: 4000 } })")
+        new_paper(pg, BLUE)
+        until(pg, "(k) => { try { const d = JSON.parse(localStorage.getItem(k)); return !!(d.wrap && d.wrap.paper && d.wrap.paper.left) && durableRev === draftRev; } catch (e) { return false; } }",
+              arg=KEY, timeout=8000)
+        away = pg.evaluate(WRAP_SAYS, KEY)
+        pg.evaluate("() => window.__refuse({})")
+        check("...and put away, the kept paper is not said: after a paper with no bytes, ANOTHER paper chosen, its bytes four"
+              " seconds in the landing: the copy written meanwhile says the new paper and the key it is going to, never the"
+              " kept paper of two taps ago",
+              bool(away) and away["id"] is None and bool(away["to"]) and away["to"] != k1 and away["left"] is True,
+              json.dumps({"kept under": k1, "the copy says": away}))
+        legacy = pg.evaluate("""() => [_legacyTexts('pad:wrap', [JSON.stringify({ wrap: { paper: { left: '1:1' }, to: 'X' } })]),
+                                       _legacyTexts('pad:wrap', [JSON.stringify({ wrap: { paper: { left: '1:1' }, id: 'X' } })]),
+                                       _legacyTexts('pad:wrap', [JSON.stringify({ wrap: { paper: { left: '1:1' } } })])]""")
+        check("...a copy that says the key a paper is going to is not one that names a paper with no key (the papers nobody names"
+              " are not kept back for it); one that says a paper and neither is",
+              legacy == [False, False, True], json.dumps(legacy))
+        check("a paper put away: no page errors", not errs, "; ".join(errs[:2]))
         ctx.close()
 
         # A WRONG FILE PICKED AS THE PAGE OPENS, while the store's own answer for the drawing's photo is still on its
