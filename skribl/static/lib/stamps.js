@@ -140,7 +140,7 @@
         pts.push({ x: cx + flat[k] * s, y: cy + flat[k + 1] * s,
                    color: cols[flat[k + 3]] || '#000000',
                    size: Math.max(0.5, flat[k + 2] * s),
-                   t: t++, erase: !!flat[k + 4], start: k === 0 });
+                   t: t++, erase: !!flat[k + 4], ...(k === 0 ? { start: true } : {}) });
       }
       if (pts.length) out.push(pts);
     }
