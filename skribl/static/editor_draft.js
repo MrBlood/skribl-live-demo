@@ -141,7 +141,8 @@ const MEDIA_STORE_TIMEOUT_MS = 12000;   // Flip's SPILL_TIMEOUT_MS, for the same
    and a restore asks for that key. What is under an id never changes: another
    file is another id. And nothing here deletes bytes any more: what no
    drawing names is the sweep's to take (lib/othertab.js bytes(), which says
-   the rule, and why a day).
+   the rule: at once with no other tab open, as it always was; after a day
+   with one, which may hold the same file).
    A COPY FROM BEFORE THIS names a file and no id: its bytes are read from
    the old one key, by name, as they always were, and are given a key of
    their own quietly once they are back (ownKeyFor), named from the next
@@ -165,7 +166,8 @@ const padBytes = (padSlot && window.SkriblOtherTab.bytes && window.SkriblDraftSt
                (typeof pendingPhotoMeta !== 'undefined' && pendingPhotoMeta) ? pendingPhotoMeta.id : null,
                (typeof pendingMusicMeta !== 'undefined' && pendingMusicMeta) ? pendingMusicMeta.id : null,
                _inFlight.photo ? _inFlight.photo.id : null, ..._ownPending].filter(Boolean),
-  legacy: _legacyTexts
+  legacy: _legacyTexts,
+  alone: () => padSlot.alone()
 }) : null;
 function bytesKey(kind) { return padBytes ? padBytes.key('pad:' + kind, _mediaId[kind]) : 'pad:' + kind; }
 function newBytesId(kind) { _mediaId[kind] = padBytes ? padBytes.mint() : null; }
@@ -226,9 +228,10 @@ function padPickRefused(kind, file) {
   sweepSoon();
 }
 /* A HOLDER PUTS BACK WHAT IS MISSING. A tab with a file in hand may find its
-   bytes gone: another tab's sweep, while this one slept a day with a copy not
-   yet written. So after a save that names them, now and then, the store is
-   asked, and what is not there is written again from the file in hand. */
+   bytes gone: another tab's sweep, while this one was asleep and answered no
+   roll call, its copy not yet written or written over since. So after a save
+   that names them, now and then, the store is asked, and what is not there
+   is written again from the file in hand. */
 let _bytesAskedAt = 0;
 function bytesStillThere() {
   if (!padBytes || PAD_DRAFT_OFF || Date.now() - _bytesAskedAt < 30000) return;

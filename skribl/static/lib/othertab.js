@@ -64,7 +64,7 @@
  * back over B's photo when the two files had one name (a phone names its
  * photos alike), and with no photo at all when they had two.
  *
- *   var bytes = SkriblOtherTab.bytes({ store, bases, texts, live, legacy })
+ *   var bytes = SkriblOtherTab.bytes({ store, bases, texts, live, legacy, alone })
  *   bytes.mint()          a key of its own for a file just attached: an id,
  *                         which the drawing's copy names beside the file's name
  *   bytes.key(base, id)   where those bytes are kept ('pad:photo:<id>'); with
@@ -74,20 +74,31 @@
  *                         this page's alone
  *   bytes.has(base, id)   are the bytes there? (a holder writes them again)
  *   bytes.sweep(old)      take away what no drawing names any more (below);
- *                         `old`: the one keys from before this, too
+ *                         `old`: the one keys from before this, too. A
+ *                         promise of the keys it took.
  *
  * WHAT IS UNDER AN ID NEVER CHANGES: another file is another id. So two tabs
  * that opened one drawing hold one id, and neither can change what the other
  * reads.
  *
  * NOTHING IS TAKEN AWAY WHILE A DRAWING NAMES IT, and the sweep is the only
- * thing that takes bytes away: a key goes when no copy this slot keeps
- * (texts()) and nothing this page holds (`live`) names its id, AND it is
- * either this page's own and was never named in a copy this page wrote (a
- * photo picked and changed before the first save), or more than a day old.
- * The day is for a tab that has a file in hand and has not written yet (a
- * tab asleep in the background), whose bytes nothing names so far. And if
- * the texts cannot all be read, nothing goes.
+ * thing that takes bytes away. A key goes when no copy this slot keeps
+ * (texts()) and nothing this page holds (`live`) names its id, AND one of:
+ *   - no other tab of this editor is open (`alone`, the roll call): then
+ *     nobody else can be holding it, and it goes at once, as it always did;
+ *   - this page made it and never wrote a copy naming it (a photo picked and
+ *     changed before the first save): nobody else can know of it;
+ *   - it is more than a day old.
+ * With another tab open, what is let go stays a day: that tab may have opened
+ * the same drawing and hold the same file, with a copy not written yet. A tab
+ * asleep answers no roll call; so a tab that holds a file asks, after it
+ * saves, whether its bytes are still there, and writes them again if not
+ * (the editor's own doing: editor_draft.js bytesStillThere). And if the
+ * texts cannot all be read, nothing goes.
+ *
+ *   slot.alone()          a promise: true when no other tab of this editor
+ *                         answers the roll call (false where there is no way
+ *                         to ask)
  */
 (function (global) {
   'use strict';
@@ -140,15 +151,27 @@
     var adopted = null;   // the owner record of the drawing this tab opened
     var frozen = false;   // set by "Open it": this page is about to reload
     var alive = {};       // writers that answered the roll call
+    var heard = 0;        // ...and how many answers there have been, for a roll call of its own (alone)
     var chan = null;
     try {
       chan = new global.BroadcastChannel('skribl-tabs:' + key);
       chan.onmessage = function (e) {
         var m = e.data || {};
         if (m.who) chan.postMessage({ here: me });
-        if (m.here) alive[m.here] = true;
+        if (m.here) { alive[m.here] = true; heard++; }
       };
     } catch (_) { chan = null; }
+    /* Is this the only tab of this editor open? The roll call the question
+       waits for (offer), asked again: an open tab answers within a frame or
+       two. With no way to ask, somebody may be there. */
+    function alone() {
+      return new Promise(function (resolve) {
+        if (!chan) { resolve(false); return; }
+        var was = heard;
+        try { chan.postMessage({ who: true }); } catch (_) { resolve(false); return; }
+        setTimeout(function () { resolve(heard === was); }, 300);
+      });
+    }
 
     function owner() {
       try { return JSON.parse(ls().getItem(OWNER) || 'null'); } catch (_) { return null; }
@@ -327,7 +350,7 @@
 
     return { id: me, read: function () { var s = ls(); return s ? s.getItem(key) : null; },
              write: write, remove: remove, adopt: adopt, offer: offer, waiting: waiting, hide: hide, wouldMove: wouldMove,
-             texts: texts, frozen: function () { return frozen; } };
+             texts: texts, alone: alone, frozen: function () { return frozen; } };
   }
 
   /* EACH DRAWING'S OWN BYTES (the header says why and the rule). `opts`:
@@ -336,7 +359,9 @@
        texts    () -> every copy that may name an id, or null (slot.texts)
        live     () -> the ids this page holds now, written yet or not
        legacy   (base, texts) -> true while a copy still names a file of
-                this kind and no id: the old one key is still somebody's */
+                this kind and no id: the old one key is still somebody's
+       alone    () -> a promise: no other tab of this editor is open
+                (slot.alone); without it, somebody may be */
   var DAY = 24 * 60 * 60 * 1000;
   function bytes(opts) {
     var minted = {};   // this page's ids: true once a copy naming it was written
@@ -363,8 +388,10 @@
     function sweep(old) {
       var store = opts.store;
       if (!store) return Promise.resolve([]);
-      return store.keys().then(function (ks) {
-        // Read AFTER the keys: a copy written while they were being listed is seen.
+      var nobody = opts.alone ? Promise.resolve().then(opts.alone).then(function (a) { return a === true; }, function () { return false; })
+                              : Promise.resolve(false);
+      return nobody.then(function (alone) { return store.keys().then(function (ks) {
+        // Read AFTER the roll call and the keys: a copy written meanwhile is seen.
         var texts = opts.texts();
         if (!texts) return [];
         var live = opts.live ? opts.live() : [];
@@ -377,18 +404,19 @@
             if (k.indexOf(base + ':') !== 0) return;
             var id = k.slice(base.length + 1);
             if (!id || named(id)) return;
-            if (minted[id] === false || age(id) > DAY) gone.push(k);
+            if (alone || minted[id] === false || age(id) > DAY) gone.push(k);
           });
         });
         /* The one keys from before this. Still somebody's while a copy names
-           a file of that kind and no id (`legacy`), or while a page of the
-           old code may be between writing them and naming them: so they are
-           read for their own date (a paper's has none, and the old code named
-           it before it wrote it). */
+           a file of that kind and no id (`legacy`). With another tab open,
+           which may be a page of the old code between writing them and naming
+           them, they are read for their own date (a paper's has none, and the
+           old code named it before it wrote it). */
         var oldGone = Promise.all(olds.map(function (k) {
           var mine = true;
           try { mine = !!opts.legacy(k, texts); } catch (_) { mine = true; }
           if (mine) return null;
+          if (alone) return del(k);
           return store.get(k).then(function (rec) {
             return (!rec || !rec.savedAt || Date.now() - rec.savedAt > DAY) ? del(k) : null;
           }, function () { return null; });
@@ -396,7 +424,7 @@
         return Promise.all([Promise.all(gone.map(del)), oldGone]).then(function (r) {
           return r[0].concat(r[1]).filter(Boolean);
         });
-      }).catch(function () { return []; });
+      }); }).catch(function () { return []; });
     }
     return { mint: mint, key: keyOf, wrote: wrote, has: has, sweep: sweep };
   }
