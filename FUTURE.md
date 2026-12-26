@@ -4182,24 +4182,11 @@ THE FOURTEEN, by the audit's own numbers:
    copy). ~~And words typed for a post (its title, its caption) are not kept
    by "Open it" in either editor, nor by the Pad's "Keep for later"~~ **FIXED
    Dec 26** (a draft carries them, and no file does; `verify_postwords.py`).
-   The first three above: DECISIONS.md, "What the store still owes
+    The first three above: DECISIONS.md, "What the store still owes
    a drawing", Dec 26 (`editor_owed.js`, `verify_ownbytes4.py`).
-   THE SAME HOLE IS IN THE THIRD KEEPER, a drawing made over a page (Make's
-   Draw open in two tabs of Blooby on one unfinished drawing;
-   lib/composekeep.js: `flush()` writes nothing where `rev === safe`). READ,
-   NOT YET MADE TO HAPPEN. Its own pull request; thought through Dec 25:
-   - its drawing is in the store, which a page going cannot read, so the
-     door's NOTE says which drawing it is (`of`: when it was begun, and where
-     its first two dozen lines begin, by the rule the slot's `carries` uses,
-     each rounded as a copy writes it);
-   - a page going with nothing new asks the note, and writes its drawing
-     beside the door where nothing of it is there; the door's `storage` event
-     asks the same at once;
-   - AN EMPTY DOOR IS AS OFTEN ONE WHOSE DRAWING WAS POSTED. So New there
-     leaves a word of what it let go (`of`), and a host that takes a drawing
-     leaves one too; only the first makes the other tab keep it;
-   - a copy put there so is marked, and goes when every line it says is at
-     the door again. Rows beside verify_keepdrawing's section 12.
+   ~~THE SAME HOLE IS IN THE THIRD KEEPER, a drawing made over a page~~ **FIXED
+   Dec 26** (lib/composekeep.js `see`, `verify_keepdrawing3.py`, `verify_keepdrawing4.py`; DECISIONS.md,
+   "One drawing open in two tabs of a post, a comment or a letter").
    FLIP, READ AGAIN DEC 25, EVENING, AND A SIMPLER SHAPE FOR IT: a restore
    takes ONLY MEDIA from `flip:draft`; the pages come from the slot's own
    copy, always. So the whole drawing need not be written there at all. A key

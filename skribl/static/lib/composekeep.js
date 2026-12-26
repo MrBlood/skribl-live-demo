@@ -52,6 +52,24 @@
  * and the next editor lets go of what was handed to a host), never of another
  * tab's.
  *
+ * AND ONE DRAWING OPEN IN TWO OF THEM (Dec 26; the Pad's own page has had it
+ * since Dec 25, lib/othertab.js ONE DRAWING IN TWO TABS). A drawing laid in is
+ * that page's to write over, so New there, or every line undone and another
+ * drawn, took it out of the door; and the page still showing it had nothing new
+ * to write, and wrote nothing. It was nowhere. Now a page with nothing new asks
+ * as it goes, and as the door's note changes, whether ANYTHING OF ITS DRAWING
+ * IS STILL AT THE DOOR (see): when nothing is, it waits beside it, to be offered
+ * the next time, and goes again only once all of it is back at the door (New
+ * undone) or in Drafts. A page asleep hears nothing, and one the browser throws
+ * away says nothing: so the page letting the drawing go sets it aside as it
+ * opened it, for the page it came from, where that page answered the roll call
+ * and has not said it was going (leave).
+ * The drawings are in a store that a page going cannot read, so a note says
+ * WHICH DRAWING IT IS (`of`, gist). And a drawing gone from the door is as often
+ * one that was POSTED, with nothing there or the next one begun: a page that
+ * lets a drawing go leaves a word of it at the door (LET), and with no such word
+ * nothing is kept.
+ *
  * Kept a fortnight, as the site keeps a post half written (compose.js KEPT),
  * two dozen at most, the oldest let go first. Compose only: the player and the
  * editors' own pages never load it. Pad and Flip alike: each hands it how it
@@ -60,7 +78,7 @@
 (function (global) {
   'use strict';
 
-  var NOTE = 'skribl_kept:', GONE = 'skribl_gone:', STORE = 'compose:', DAY = 864e5, DAYS = 14, MOST = 24;
+  var NOTE = 'skribl_kept:', GONE = 'skribl_gone:', LET = 'skribl_let:', STORE = 'compose:', DAY = 864e5, DAYS = 14, MOST = 24;
   /* Characters a going page may put in its note: localStorage is about five
      million for the whole address, the Pad's and Flip's own drafts among
      them. A packed drawing of two hours is under a million. */
@@ -81,6 +99,12 @@
   var me = Math.random().toString(36).slice(2) + Date.now().toString(36);
   var adopted = null, home = '', taking = '', alive = {}, chan = null;
   var beside = false;   // this page has a waiting place of its own, written
+  /* ONE DRAWING IN TWO OF THEM: which drawing this page's is, as it last wrote
+     it or laid it in (gist); whether it waits beside the door because another
+     page let it go (see); the drawing this page opened: which (`from`), and as
+     it was then, for the page it came from (leave); and that one once it is put
+     there ({ k, o }). */
+  var of = null, lent = false, from = null, opened = null, put = null;
   var gave = -1;        // the change that was handed to the host: its note says so (`h`)
 
   function note(k) {
@@ -121,6 +145,73 @@
   function aside(who) { return slot + '~' + who; }
   /* Where this page's drawing goes now: the door's own place, or beside it. */
   function place() { return holds(note(slot)) ? slot : aside(me); }
+  /* WHICH DRAWING IT IS, in a few words a note can hold: when it was begun, how
+     many lines it has, where its first two dozen begin, as any copy rounds them,
+     its photo, its song, and the words waiting in Text's box. From the editor
+     as it stands (`first`), never by reading the drawing's text again: that is
+     a long one's whole save over again. */
+  function gist(m) {
+    var f = ed.first(), T = global.SkriblText;
+    function short(u) { return u ? u.length + ':' + u.slice(-24) : 0; }
+    return { b: f.at || 0, n: f.n, l: f.lines.map(function (q) {
+      return [Math.round(q.x * 100) / 100, Math.round(q.y * 100) / 100, Math.round(q.t || 0)].join();
+    }), r: [short(m.photo), short(m.music), (T && T.words && T.words()) || 0] };
+  }
+  /* Is anything of drawing `b` in `a` (each a gist)? One of its lines is enough:
+     drawn on with, or undone in part, it is that drawing further along; with
+     none of its own, its photo, its song or its words. `whole`: all of it. */
+  function shares(a, b, whole) {
+    if (!a || !b || (a.b && b.b && a.b !== b.b)) return false;
+    var l = b.l.map(function (k) { return a.l.indexOf(k) >= 0; });
+    if (whole) return a.n >= b.n && l.every(Boolean) && b.r.every(function (v, i) { return !v || a.r[i] === v; });
+    return l.length ? l.some(Boolean) : b.r.some(function (v, i) { return v && a.r[i] === v; });
+  }
+  /* What was let go at this door, the last six: `kept` where it was filed in
+     Drafts first, so that no other page need keep it too. */
+  function lets() { try { return JSON.parse(global.localStorage.getItem(LET + slot)) || []; } catch (e) { return []; } }
+  function say(list) {
+    try {
+      if (list.length) global.localStorage.setItem(LET + slot, JSON.stringify(list)); else global.localStorage.removeItem(LET + slot);
+    } catch (e) { /* no word of it: another page still showing it keeps nothing more */ }
+  }
+  function tell(it, kept) {
+    if (it) say(lets().filter(function (x) { return !shares(x.of, it); }).concat({ of: it, at: Date.now(), kept: kept ? 1 : 0 }).slice(-6));
+  }
+  /* Drawing `it` goes from the door, by this page. */
+  function leave(it, kept) {
+    tell(it, kept);
+    from = null;
+    if (kept) opened = null; else putAside();
+  }
+  // ...and waits, as this page opened it, for the page it came from (the header), unless that one has written it down itself.
+  function putAside() {
+    var o = opened, S = global.SkriblDraftStore, k = o && aside(o.by);
+    opened = null;
+    if (!o || !alive[o.by] || note(k)) return;
+    var head = Object.assign({}, o.head, { by: o.by, at: Date.now(), let: 1 });
+    if (!(o.text.length < NOTE_MAX && mark(k, Object.assign({ text: o.text }, head))) && !mark(k, head)) return;
+    put = { k: k, o: o };
+    if (S) Promise.all([S.put(STORE + k, { at: head.at, text: o.text })].concat(['photo', 'music', 'wrap'].map(function (x) {
+      return o.media[x] && blobOf(x, o.media[x]).then(function (b) { return S.put(STORE + k + '|' + x, { blob: b }); });
+    }))).catch(function (e) { why('set aside', e); });
+  }
+  /* Asked of a page with nothing new to write, whose drawing was the door's. */
+  function see() {
+    if (!slot || laying || !owned || !of || rev !== safe || gave === rev || !(home === slot || lent) || ed.empty()) return;
+    var n = note(slot), word = lets().filter(function (x) { return shares(x.of, of); })[0];
+    if (lent) {
+      // Only all of it: drawn on here since, or undone in part there, the copy that waits has what the door has not.
+      if (note(aside(me)) && !(n && shares(n.of, of, true)) && !(word && word.kept)) return;
+      // (Or another page has taken it from there, while this one slept: asked of again, as at first.)
+      letGo(aside(me));
+      beside = lent = false;
+      home = slot;
+      bytes = { photo: undefined, music: undefined, wrap: undefined };
+    }
+    if (!word || word.kept || (n && (holds(n) || shares(n.of, of)))) return;
+    write(true, aside(me));
+    lent = !!note(aside(me));
+  }
   function why(what, e) { console.error('[skribl] kept while drawn, ' + what + ': ' + (e ? (e.name || 'Error') + ': ' + e.message : 'unknown')); }
 
   /* ---- a photo and a song: bytes in the store, data: URLs in the editors. A
@@ -133,25 +224,26 @@
       r.readAsDataURL(blob);
     });
   }
+  function blobOf(kind, url) { return kind === 'wrap' ? Promise.resolve(new Blob([url])) : fetch(url).then(function (r) { return r.blob(); }); }
   function keepBytes(k, kind, url) {
     if ((url || null) === bytes[kind]) return null;
     bytes[kind] = url || null;
     if (!url) return global.SkriblDraftStore.del(STORE + k + '|' + kind).catch(function () {});   // taken off: its bytes go too
-    return (kind === 'wrap' ? Promise.resolve(new Blob([url])) : fetch(url).then(function (r) { return r.blob(); }))
-      .then(function (b) { return global.SkriblDraftStore.put(STORE + k + '|' + kind, { blob: b }); })
+    return blobOf(kind, url).then(function (b) { return global.SkriblDraftStore.put(STORE + k + '|' + kind, { blob: b }); })
       .catch(function (e) { if (bytes[kind] === url) bytes[kind] = undefined; throw e; });   // the next write tries again
   }
 
   /* ---- writing it down ------------------------------------------------------ */
   /* `going`: the page may be gone before the store has it. True when it is
-     safe already, whatever happens to the page. */
-  function write(going) {
-    var S = global.SkriblDraftStore, k = place(), r = rev, mine = ++seq, text, m;
+     safe already, whatever happens to the page. `to`: beside the door, this
+     page's drawing let go of by another (see). */
+  function write(going, to) {
+    var S = global.SkriblDraftStore, k = to || place(), r = rev, mine = ++seq, text, m;
     if (ed.empty()) {
       /* Emptied by the person (New, Clear, the last line undone with nothing
          to redo): nothing to keep, as on the editor's own page. Its own, and
          never another tab's. */
-      if (owned) { letGo(k); if (beside) letGo(aside(me)); beside = false; }
+      if (owned) { if (k === slot) leave(of); letGo(k); if (beside) letGo(aside(me)); beside = lent = false; }
       safe = r;
       return true;
     }
@@ -162,6 +254,19 @@
     var head = { at: Date.now(), by: me, photo: !!m.photo, music: !!m.music, wrap: !!m.wrap, shape: ed.shape() };
     var D = global.SkriblSavedDrafts, base = D && D.base ? D.base() : null;
     if (base) head.base = base;                 // the saved draft it was drawn on, as it stood
+    head.of = of = gist(m);
+    if (to) head.let = 1;
+    if (k === slot) {
+      // Every line of what this page opened undone, and another drawn: that one is let go as New lets it go.
+      if (from && !shares(of, from)) leave(from);
+      // At the door (again): not let go; and one put aside for the page it came from is a copy too many, unless that page has drawn on.
+      say(lets().filter(function (x) { return !shares(x.of, of); }));
+      if (put && shares(of, put.o.head.of, true)) {
+        var w = note(put.k);
+        if (w && shares(of, w.of, true)) letGo(put.k);
+        opened = put.o; from = opened.head.of; put = null;
+      }
+    }
     /* The drawing itself in the note only where the page may be going; else a
        note that is there stays as it is until the store has the new one. */
     var here = !!going && text.length < NOTE_MAX && mark(k, Object.assign({ text: text }, head));
@@ -181,7 +286,7 @@
       if (n && (k !== slot || holds(n))) mark(k, head);
       /* In the door's own place, what waited for this page waits no more: its
          own waiting copy, and one it opened from another tab (opened()). */
-      if (k === slot && beside) { letGo(aside(me)); beside = false; }
+      if (k === slot && beside) { letGo(aside(me)); beside = lent = false; }
       if (taking) { letGo(taking); taking = ''; }
     }, function (e) { why('the store', e); });
     return here;
@@ -197,7 +302,8 @@
 
   global.SkriblKeep = {
     /* The editor's side, once, as it starts: { editor, empty(), busy(),
-       shape() -> "WxHxPAGES", text(), media() -> { photo, music, wrap },
+       first() -> { at, n, lines }: when it was begun, how many lines, and where
+       the first two dozen begin; shape() -> "WxHxPAGES", text(), media() -> { photo, music, wrap },
        lay(text, media) }. */
     attach: function (o) { ed = o; },
     /* Something changed: the editor's own autosave trigger. */
@@ -210,7 +316,7 @@
     /* The page may be going: written now. True when it is safe to go. */
     flush: function () {
       if (!slot || laying) return !!slot && rev === held;
-      if (rev === safe) return true;
+      if (rev === safe) { see(); return true; }
       if (rev === begun && !note(home || slot)) return true;   // let go by the host, nothing drawn since
       return write(true);
     },
@@ -237,7 +343,7 @@
     forget: function (k) {
       function door(x) { return x.slice(0, x.lastIndexOf('/')); }
       if (!slot || door(k) !== door(slot)) return false;
-      if (k === slot) unmark(home && home !== slot ? home : place());
+      if (k === slot) { unmark(home && home !== slot ? home : place()); of = from = opened = null; }   // the host has it: an empty canvas after lets go of nothing
       gone(k);
       return true;
     },
@@ -249,6 +355,7 @@
       slot = String(key) + '/' + ed.editor;
       global.setTimeout(sweep, 4000);
       rollCall();
+      global.addEventListener('storage', function (e) { if (e.key === NOTE + slot) see(); });
       /* A host let go of this door's drawing from a page that had no editor
          open for it, and left a word (composehost forget). */
       try { if (global.localStorage.getItem(GONE + slot)) gone(slot); } catch (e) { /* no storage */ }
@@ -284,6 +391,9 @@
         home = slot;
         ed.lay(a[0].text, bytes);
         adopted = { by: n.by, at: n.at };       // shown here, so this page may write over it
+        of = from = gist(bytes);
+        if (n.by) opened = { by: n.by, text: a[0].text, media: Object.assign({}, bytes), head: { photo: n.photo, music: n.music, wrap: n.wrap, shape: n.shape, of: of } };
+        global.setTimeout(function () { if (opened && !alive[opened.by]) opened = null; }, 3000);   // nobody to keep it for
         if (draft && D.current() !== draft.id) D.resume(draft.id);   // still that draft, to save it again
         owned = true;
         safe = rev;
@@ -308,7 +418,9 @@
         var d = e.data || {};
         if (d.who) chan.postMessage({ here: me });
         if (d.here) alive[d.here] = true;
+        if (d.gone) delete alive[d.gone];
       };
+      global.addEventListener('pagehide', function (e) { if (!e.persisted) chan.postMessage({ gone: me }); });
     } catch (e) { chan = null; }
   }
   /* What waits beside this door, from pages that are gone: newest first. */
@@ -322,6 +434,15 @@
         if (n && who !== me && !alive[who] && n.at > Date.now() - DAYS * DAY) out.push({ k: slot + '~' + who, at: n.at });
       }
     } catch (e) { /* no storage: nothing waits */ }
+    /* One set aside whose drawing is whole at the door after all (New undone
+       while the page it was for was asleep) is a copy too many. */
+    var at = (note(slot) || {}).of;
+    out = out.filter(function (w) {
+      var n = note(w.k);
+      if (!n.let || !shares(at, n.of, true)) return true;
+      letGo(w.k);
+      return false;
+    });
     return out.sort(function (a, b) { return b.at - a.at; });
   }
   /* A kept drawing as the editor is handed one: its words, and its photo, its
@@ -367,7 +488,9 @@
           if (!rec) { busy(false); gone(); return null; }
           return Promise.resolve(ed.later(rec.text, rec.media, rec.at)).then(function (ok) {
             busy(false);
-            if (ok) gone();                     // kept in Drafts, and the editor said where
+            if (!ok) return;                    // (kept in Drafts, and the editor said where)
+            tell((note(entry.k) || {}).of, true);
+            gone();
           });
         }).catch(function (e) { busy(false); why('not kept for later', e); });
       };
@@ -382,11 +505,12 @@
               if (!ok) {
                 if (rev !== safe && !write(true)) { q.words.textContent = T.noRoom; return; }
                 me = Math.random().toString(36).slice(2) + Date.now().toString(36);
-                adopted = null;
-                beside = false;
+                adopted = opened = from = null;
+                beside = lent = false;
                 home = '';
                 if (ed.fresh) ed.fresh();       // Text's box is the other's to fill: this page's words wait with its drawing
               }
+              else if (full && place() === slot) leave(of, true);
               q.bar.hidden = true;
               laying = true;
               try {
@@ -418,6 +542,7 @@
       for (var i = global.localStorage.length; i--;) {
         var k = global.localStorage.key(i);
         if (k && k.indexOf(NOTE) === 0) all.push(k.slice(NOTE.length));
+        else if (k && k.indexOf(LET) === 0 && !((JSON.parse(global.localStorage.getItem(k)).pop() || {}).at > Date.now() - DAYS * DAY)) global.localStorage.removeItem(k);
         else if (k && k.indexOf(GONE) === 0 && !(+global.localStorage.getItem(k) > Date.now() - DAYS * DAY)) global.localStorage.removeItem(k);
       }
     } catch (e) { return; }

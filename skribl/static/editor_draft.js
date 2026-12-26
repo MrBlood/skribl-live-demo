@@ -1413,6 +1413,7 @@ function readAutosave() {
 function padUndoAfterLoad() {
   if (!strokeGroups.length) return;
   rebuildHistoryForRestore(strokes.slice(), strokeGroups.slice(), strokeGroups.length, !!preRecordSnapshot);
+  blankUnder();
 }
 window.padUndoAfterLoad = padUndoAfterLoad;
 
@@ -1672,6 +1673,22 @@ function forgetBlankBase(src) {
   img.src = src;
 }
 
+/* ...AND NOT UNDER THE LINES OF A DRAWING HANDED BACK (Dec 26): every take
+   keeps the canvas it began on, blank or not, so a drawing laid in over a page
+   (Make's Draw again, Edit post) and undone to nothing was still "drawn on":
+   no take began on the next line, and it was never in the replay. */
+function blankUnder() {
+  const src = preRecordSnapshot;
+  if (!src) return;
+  const img = new Image();
+  img.onload = () => {
+    if (!blankPixels(img)) return;
+    undoStack.concat(redoStack).forEach((st) => { if (st.base === src && !st.strokes.length) st.hasContent = false; });
+    if (preRecordSnapshot === src && !strokes.length) forgetBlankBase(src);   // undone already
+  };
+  img.src = src;
+}
+
 /* THE SITTINGS' TAKES (app.js `takes`), as a drawing is written: the editor's
    alone, so the link page, which loads app.js too, pays nothing for them. */
 /* Takes as stored: each {at, from} a whole number, from ascending and inside
@@ -1854,6 +1871,12 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
   editor: 'pad',
   empty: () => !hasContent && !strokes.length && !redoStack.length && !_mediaPresent() && !wordsWaiting(),
   busy: () => mediaBusy > 0,
+  first: () => {
+    // The lines undone too, to Redo: they are the drawing's (redoStack[0] is it with every one of them).
+    const all = redoStack.length ? redoStack[0] : { strokes, strokeGroups }, lines = [];
+    for (const q of all.strokes) if (q.start && lines.push(q) > 23) break;
+    return { at: (liveTakes()[0] || {}).at, n: all.strokeGroups.length, lines };
+  },
   shape: () => { const lg = getCanvasLogicalSize(); return Math.round(lg.width) + 'x' + Math.round(lg.height) + 'x1'; },
   text: () => JSON.stringify(serializeAutosave()),
   media: () => ({
@@ -1874,6 +1897,7 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
     loadSkribl(payload, false);
     const undone = d.redoStrokes && d.redoStrokes.length;
     if (groups.length || undone) rebuildHistoryForRestore(undone ? d.redoStrokes : pts, undone ? d.redoStrokeGroups : groups, groups.length, !!preRecordSnapshot);
+    blankUnder();
     if (pm && !media.photo) pendingPhotoMeta = pm;
     if (mm && !media.music) pendingMusicMeta = mm;
     refreshPendingCards();

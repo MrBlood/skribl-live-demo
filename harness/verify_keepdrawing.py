@@ -69,6 +69,15 @@ Flip over the page, and then the page taken away.
      of it is anywhere; and where the store takes what it is given, the
      entry holds nothing, so nothing let go elsewhere comes back out of one.
 
+ 15. ONE DRAWING OPEN IN TWO TABS OF ONE DOOR (Dec 26; the Pad's own page has
+     had it since Dec 25, verify_twotabs). Drawn in one, opened in the other
+     too: New there and another drawn, or every line undone and another drawn,
+     and the first tab closed untouched, and the first drawing was nowhere. It
+     waits beside the door now, and is offered; also where the first tab never
+     gets a last word. AND NOTHING IS ASKED WHERE NOTHING IS LOST: drawn on in
+     the other tab, New undone, posted from it, or filed in Drafts by its
+     "Open it". Pad and Flip.
+
 KEEP_PART=<n>[,<m>] runs those sections only; a section makes what it needs.
 How each row was shown red: DECISIONS.md, "Kept while it is made".
 
@@ -77,7 +86,8 @@ TWO HALVES (Dec 23). Whole, it ran past the ten minutes every suite has on CI
 minutes to eleven, and both lanes cut it off at 600 s with every row it had
 read green). So this file runs sections 1 to 11 as itself, and
 verify_keepdrawing2.py runs it again with KEEPDRAWING_HALF=2 for sections 12,
-13 and 14, with 11 (no page errors) after them there too. A section named by KEEP_PART
+13 and 14, with 11 (no page errors) after them there too; and
+verify_keepdrawing3.py and 4 with KEEPDRAWING_HALF=3 for 15, the Pad and Flip (Dec 26). A section named by KEEP_PART
 runs in either.
 """
 import json
@@ -104,7 +114,7 @@ sys.path.insert(0, str(ROOT / "harness"))
 sys.path.insert(0, str(ROOT / "harness" / "tools"))
 PART = os.environ.get("KEEP_PART", "")
 # The sections verify_keepdrawing2.py runs (TWO HALVES, above); 11 runs last in both.
-SECOND_HALF = {12, 13, 14}
+SECOND_HALF, THIRD = {12, 13, 14}, {15}      # (15: verify_keepdrawing3.py the Pad, verify_keepdrawing4.py Flip)
 HALF = os.environ.get("KEEPDRAWING_HALF", "1")
 results = []
 check = make_check(results, with_detail=True)
@@ -114,7 +124,7 @@ def part(n, label):
     if PART:
         if str(n) not in PART.split(","):
             return False
-    elif n != 11 and (n in SECOND_HALF) != (HALF == "2"):
+    elif n != 11 and ("3" if n in THIRD else "2" if n in SECOND_HALF else "1") != HALF:
         return False
     print(f"\nKEEP {n} — {label}")
     return True
@@ -1975,6 +1985,357 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
         except Exception as exc:  # noqa: BLE001
             stopped(14, exc)
+
+    # ------------------------------------------------------------------ 15
+    if part(15, "one drawing open in two tabs of one door"):
+        LINE = """() => { const b = document.querySelector('.othertab');
+          return b && !b.hidden && b.getClientRects().length ? b.querySelector('.othertab-words').textContent : ''; }"""
+        DOORS = """() => Object.keys(localStorage).filter(k => k.indexOf('skribl_kept:') === 0).sort().map(k => k.replace(/^.*\\/(pad|flip)/, '$1').replace(/~.*$/, '~'))"""
+        import io
+        from PIL import Image as Im15
+        _hill = io.BytesIO()
+        Im15.new("RGB", (120, 90), (214, 120, 70)).save(_hill, "PNG")
+        PNG15 = _hill.getvalue()
+        for ed, needle in (("pad", "skribl-pad"), ("flip", "flip")):
+            if os.environ.get("KEEP_ED", "both") not in (ed, "both"):
+                continue
+            NEW = "() => clearAllWithUndo()" if ed == "pad" else "() => document.getElementById('miClearAll').click()"
+
+            def tab(ctx, want=None, first=None):
+                pg = first or ctx.new_page()
+                pg.on("pageerror", lambda e: ERRS.append(f"a tab's pageerror: {e}"))
+                go(pg, "/")
+                make(pg, ed)
+                fr = ready(pg, needle, want)
+                pg.wait_for_timeout(700)
+                return pg, fr
+
+            # KEEP_STORY=<words>[|<words>] runs only the stories with those words in their name (calibration).
+            class Untold(Exception):
+                pass
+
+            def story(name):
+                w = os.environ.get("KEEP_STORY", "")
+                if w and not any(x in f"{ed} {name}" for x in w.split("|")):
+                    raise Untold
+
+            UNDO_NEW = "() => { const a = [...document.querySelectorAll('button')].find(x => x.textContent.trim() === 'Undo' && x.getClientRects().length && x.id !== 'undoBtn' && x.id !== 'undo'); a.click(); }"
+
+            # A TAB'S EARS. Asleep ("all") it hears nothing and answers nothing; "leaving", it goes with no last word. Put on every
+            # page before its own scripts: Chromium gives a window's own events (storage, pagehide) to its listeners in the order
+            # they came, a capturing one no sooner, so a listener added later silences nobody (Dec 26: six breaks came back green).
+            EARS = """(() => { const was = EventTarget.prototype.addEventListener;
+              EventTarget.prototype.addEventListener = function (t, f, o) {
+                if (typeof f === 'function' && ['storage', 'pagehide', 'visibilitychange', 'beforeunload', 'freeze'].includes(t)) { const g = f;
+                  f = function (e) { if (window.__deaf === 'all' || (window.__deaf === 'leaving' && t !== 'storage')) return undefined; return g.call(this, e); }; }
+                return was.call(this, t, f, o); };
+              const say = BroadcastChannel.prototype.postMessage; BroadcastChannel.prototype.postMessage = function (m) { if (window.__deaf !== 'all') say.call(this, m); }; })();"""
+
+            def ears(pg, how):
+                """This tab "all" asleep, "leaving" with no last word, or awake ("")."""
+                for f in pg.frames:
+                    try:
+                        f.evaluate("(h) => { window.__deaf = h; }", how)
+                    except Exception:  # noqa: BLE001 -- a frame still on its way
+                        pass
+
+            def both(photo=False, asleep=False):
+                """Two lines drawn in one tab (over a photo); the door opened in a second, and they are on its canvas too. `asleep`: the
+                first is, while the second opens, and awake again after."""
+                ctx, pa = browser_as(b, ben)
+                ctx.add_init_script(EARS)
+                pa, fa = tab(ctx, first=pa)
+                if photo:
+                    fa.set_input_files("#photoInput" if ed == "pad" else "#imageInput", files=[{"name": "hill.png", "mimeType": "image/png", "buffer": PNG15}])
+                    fa.wait_for_function("() => typeof photoAttached === 'function' ? photoAttached() && !!photoBgImg._draftData && !mediaBusy : !!bgImage && !flipMediaBusy()", timeout=10000)
+                draw(pa, fa, A, B)
+                pa.wait_for_timeout(1700)
+                if asleep:
+                    ears(pa, "all")
+                pb, fb = tab(ctx, want=2)
+                if asleep:
+                    pb.wait_for_timeout(3300)       # (past the while a page keeps what it opened for one that answers)
+                    ears(pa, "")
+                if photo:
+                    fb.wait_for_function("() => typeof photoAttached === 'function' ? photoAttached() : !!bgImage", timeout=10000)
+                return ctx, pa, pb, fa, fb
+
+            def after(ctx, want):
+                """The door opened again: what is on the canvas, and what it asks."""
+                pg, fr = tab(ctx, want=want)
+                return pg, fr, fr.evaluate(HELD), fr.evaluate(LINE)
+
+            def undo_all(pb, fb):
+                for _ in range(2):
+                    fb.evaluate("() => document.getElementById(document.getElementById('undoBtn') ? 'undoBtn' : 'undo').click()")
+                    pb.wait_for_timeout(150)
+
+            # `end`: how the first tab goes. Closed; thrown away by the browser, with no last word; or ASLEEP since the second
+            # opened (it hears nothing either) and thrown away so.
+            for how, end, photo in (("New", "closed untouched", False), ("New", "thrown away with no last word", False), ("every line undone", "closed untouched", False),
+                                    ("New", "asleep, and then thrown away", True), ("every line undone", "asleep, and then thrown away", False),
+                                    ("New", "asleep as the second opened, awake for this, and thrown away with no last word", False)):
+                try:
+                    story(f"{how}, {end}")
+                    ctx, pa, pb, fa, fb = both(photo, asleep="as the second opened" in end)
+                    one = fa.evaluate(HELD)
+                    there = same(one, fb.evaluate(HELD))
+                    if end != "closed untouched":
+                        ears(pa, "all" if end.startswith("asleep, ") else "leaving")
+                    pb.bring_to_front()
+                    fb.evaluate(NEW) if how == "New" else undo_all(pb, fb)
+                    pb.wait_for_timeout(1700 if how == "New" else 100)
+                    go_on(fb)      # (a drawing laid in is a finished one: Keep drawing)
+                    draw(pb, fb, C)
+                    pb.wait_for_timeout(1700)
+                    other = fb.evaluate(HELD)
+                    pa.close()
+                    pb.close()
+                    pc, fc, now, said = after(ctx, 1)
+                    fine = there and other["lines"] == 1 and same(other, now) and said.startswith("Another drawing is waiting")
+                    got = None
+                    if said:
+                        fc.click(".othertab-open")
+                        pc.wait_for_timeout(2600)
+                        got = fc.evaluate(HELD)
+                    check(f"{ed}: one drawing{' with a photo' if photo else ''} in two tabs, {how} in the second and another drawn, the first {end}:"
+                          " the door opens on the newest, and the first is offered and comes back point for point" + (", its photo with it" if photo else ""),
+                          fine and got is not None and same(one, got) and bool(one["photo"]) == photo and got["photo"] == one["photo"],
+                          f"in both {there}; now {short(now)}; line {said!r}; opened {short(got) if got else None}; was {short(one)}")
+                    close_ctx(ctx, pc)
+                except Untold:
+                    pass
+                except Exception as exc:  # noqa: BLE001
+                    stopped(15, exc)
+
+            # A PHOTO AND NOTHING DRAWN ON IT is a drawing too: its own bytes say which it is.
+            try:
+                story("a photo alone")
+                ctx, pa = browser_as(b, ben)
+                pa, fa = tab(ctx, first=pa)
+                fa.set_input_files("#photoInput" if ed == "pad" else "#imageInput", files=[{"name": "hill.png", "mimeType": "image/png", "buffer": PNG15}])
+                fa.wait_for_function("() => typeof photoAttached === 'function' ? photoAttached() && !!photoBgImg._draftData && !mediaBusy : !!bgImage && !flipMediaBusy()", timeout=10000)
+                pa.wait_for_timeout(1700)
+                pb, fb = tab(ctx)
+                fb.wait_for_function("() => typeof photoAttached === 'function' ? photoAttached() : !!bgImage", timeout=10000)
+                one = fa.evaluate(HELD)
+                pb.bring_to_front()
+                fb.evaluate(NEW)
+                pb.wait_for_timeout(1200)
+                draw(pb, fb, C)
+                pb.wait_for_timeout(1700)
+                pa.close()
+                pb.close()
+                pc, fc, now, said = after(ctx, 1)
+                got = None
+                if said:
+                    fc.click(".othertab-open")
+                    pc.wait_for_timeout(2600)
+                    got = fc.evaluate(HELD)
+                check(f"{ed}: a photo with nothing drawn on it, in two tabs, New in the second and a line drawn, the first closed untouched: the photo is offered and comes back",
+                      bool(one["photo"]) and now["lines"] == 1 and not now["photo"] and got is not None and got["photo"] == one["photo"] and got["lines"] == 0,
+                      f"was {short(one)}; now {short(now)}; line {said!r}; opened {short(got) if got else None}")
+                close_ctx(ctx, pc)
+            except Untold:
+                pass
+            except Exception as exc:  # noqa: BLE001
+                stopped(15, exc)
+
+            # SET ASIDE, THEN DRAWN ON IN THE FIRST; and New undone in the second. What waits has a line the door has not: both stay.
+            try:
+                story("set aside, drawn on")
+                ctx, pa, pb, fa, fb = both()
+                pb.bring_to_front()
+                fb.evaluate(NEW)
+                pb.wait_for_timeout(1700)
+                pa.bring_to_front()
+                go_on(fa)
+                draw(pa, fa, C)
+                pa.wait_for_timeout(1700)
+                more = fa.evaluate(HELD)
+                pb.bring_to_front()
+                fb.evaluate(UNDO_NEW)
+                pb.wait_for_timeout(1700)
+                pa.close()
+                pb.close()
+                pc, fc, now, said = after(ctx, 2)
+                both_ = sorted([now["lines"]] + ([3] if said else []))
+                if said:
+                    fc.click(".othertab-open")
+                    pc.wait_for_timeout(2600)
+                got = fc.evaluate(HELD)
+                check(f"{ed}: ...let go of in the second, drawn on in the first, and New undone in the second: neither is thrown away for the other, the one"
+                      " drawn on is offered or is what the door opens on, whole", more["lines"] == 3 and (same(more, got) or same(more, now)),
+                      f"drawn on {short(more)}; the door {short(now)}; line {said!r}; opened {short(got)}; {both_}")
+                close_ctx(ctx, pc)
+            except Untold:
+                pass
+            except Exception as exc:  # noqa: BLE001
+                stopped(15, exc)
+
+            # THE SAME, WITH THE DOOR HELD BY THE NEW ONE MEANWHILE (a photo on it), so what the first tab draws goes to its own
+            # waiting place, over the copy the second set aside there: New undone, that copy is not "a copy too many" any more.
+            try:
+                story("the door held")
+                ctx, pa, pb, fa, fb = both()
+                pb.bring_to_front()
+                fb.evaluate(NEW)
+                pb.wait_for_timeout(500)
+                fb.set_input_files("#photoInput" if ed == "pad" else "#imageInput", files=[{"name": "hill.png", "mimeType": "image/png", "buffer": PNG15}])
+                fb.wait_for_function("() => typeof photoAttached === 'function' ? photoAttached() && !!photoBgImg._draftData && !mediaBusy : !!bgImage && !flipMediaBusy()", timeout=10000)
+                pb.wait_for_timeout(1700)
+                pa.bring_to_front()
+                go_on(fa)
+                draw(pa, fa, C)
+                pa.wait_for_timeout(1700)
+                more = fa.evaluate(HELD)
+                pb.bring_to_front()
+                can = fb.evaluate("() => [...document.querySelectorAll('button')].some(x => x.textContent.trim() === 'Undo' && x.getClientRects().length && x.id !== 'undoBtn' && x.id !== 'undo')")
+                if can:
+                    fb.evaluate(UNDO_NEW)
+                pb.wait_for_timeout(1700)
+                pa.close()
+                pb.close()
+                pc, fc, now, said = after(ctx, None)
+                if said:
+                    fc.click(".othertab-open")
+                    pc.wait_for_timeout(2600)
+                got = fc.evaluate(HELD)
+                check(f"{ed}: ...and with a photo on the new one before New is undone: the line drawn on in the first is not thrown away with the copy set aside for it",
+                      more["lines"] == 3 and (same(more, got) or same(more, now)), f"New could be undone {can}; drawn on {short(more)}; the door {short(now)}; line {said!r}; opened {short(got)}")
+                close_ctx(ctx, pc)
+            except Untold:
+                pass
+            except Exception as exc:  # noqa: BLE001
+                stopped(15, exc)
+
+            # THE FIRST TAB ASLEEP WHILE ITS WAITING COPY IS TAKEN: opened in a third, which begins another; awake again, and closed,
+            # the first keeps what it still shows, as it would have the first time.
+            try:
+                story("a third tab")
+                ctx, pa, pb, fa, fb = both()
+                one = fa.evaluate(HELD)
+                pb.bring_to_front()
+                fb.evaluate(NEW)
+                pb.wait_for_timeout(1200)
+                draw(pb, fb, C)
+                pb.wait_for_timeout(1700)
+                ears(pa, "all")
+                pb.close()
+                pc, fc, now, said = after(ctx, 1)
+                took = None
+                if said:
+                    fc.click(".othertab-open")
+                    pc.wait_for_timeout(2600)
+                    took = fc.evaluate(HELD)
+                fc.evaluate(NEW)
+                pc.wait_for_timeout(1200)
+                draw(pc, fc, A)
+                pc.wait_for_timeout(1700)
+                ears(pa, "")
+                pa.bring_to_front()
+                pa.close()
+                pc.close()
+                pd, fd, last, asks = after(ctx, 1)
+                got = None
+                if asks:
+                    fd.click(".othertab-open")
+                    pd.wait_for_timeout(2600)
+                    got = fd.evaluate(HELD)
+                check(f"{ed}: the first asleep while its waiting copy was opened in a third tab and let go of there: awake again and closed, what it shows is still kept",
+                      took is not None and same(one, took) and got is not None and same(one, got), f"offered {said!r}, opened {short(took) if took else None}; the last time {asks!r}, {short(got) if got else None}")
+                close_ctx(ctx, pd)
+            except Untold:
+                pass
+            except Exception as exc:  # noqa: BLE001
+                stopped(15, exc)
+
+            # A DRAWING HANDED BACK, UNDONE TO NOTHING, IS A BLANK CANVAS: the next line is a take, in the drawing and its replay.
+            if ed == "pad":
+                try:
+                    story("handed back, a blank canvas")
+                    ctx, pg = browser_as(b, ben)
+                    pg, fr = tab(ctx, first=pg)
+                    draw(pg, fr, A, B)
+                    add_to_post(pg, fr)
+                    tap(pg, "#composeSheet [data-compose-edit]")
+                    fr = ready(pg, needle, 2)
+                    pg.wait_for_timeout(900)
+                    undo_all(pg, fr)
+                    draw(pg, fr, C)
+                    pg.wait_for_timeout(300)
+                    got = fr.evaluate(HELD)
+                    check("pad: a drawing in a post opened again to change, every line undone, and another drawn: the line is in the drawing and its replay",
+                          got["lines"] == 1 and len(got["pts"][0]) > 3, str(short(got)))
+                    close_ctx(ctx, pg)
+                except Untold:
+                    pass
+                except Exception as exc:  # noqa: BLE001
+                    stopped(15, exc)
+
+            # NOTHING IS ASKED WHERE NOTHING IS LOST.
+            def undone(pb, fb):
+                fb.evaluate(NEW)
+                pb.wait_for_timeout(1700)
+                seen["asleep"] = pb.evaluate(DOORS)
+                fb.evaluate(UNDO_NEW)
+                pb.wait_for_timeout(1700)
+
+            def posted(pb, fb):
+                if ed == "pad":
+                    add_to_post(pb, fb)
+                else:
+                    fb.click("#postBtn")
+                    pb.wait_for_timeout(600)
+                    fb.evaluate("() => { const b = document.querySelector('#postAs:not([hidden]) button[data-as=post]'); if (b && !b.classList.contains('on')) b.click(); }")
+                    fb.click("#postSubmitBtn")
+                    pb.wait_for_function("() => !document.querySelector('[data-compose-draft]').hidden", timeout=15000)
+                    pb.wait_for_timeout(500)
+                tap(pb, "#composeSheet [data-compose-post]")
+                pb.wait_for_timeout(2500)
+
+            def posted_and_on(pb, fb):
+                posted(pb, fb)
+                make(pb, ed)
+                fr = ready(pb, needle, None)
+                pb.wait_for_timeout(900)
+                draw(pb, fr, C)
+                pb.wait_for_timeout(1700)
+
+            def asleep_undone(pb, fb):
+                ears(seen["pa"], "all")
+                undone(pb, fb)
+
+            def late_undone(pb, fb):
+                fb.evaluate(NEW)
+                pb.wait_for_timeout(1700)
+                seen["asleep"] = pb.evaluate(DOORS)
+                ears(seen["pa"], "all")          # (a tab thrown away hears nothing after)
+                fb.evaluate(UNDO_NEW)
+                pb.wait_for_timeout(1700)
+            for how, act, want in (("New in the second and its Undo, the first asleep", asleep_undone, 2), ("asleep as the second opened, New there, the first thrown away, and New undone", late_undone, 2), ("drawn on in the second", lambda pb, fb: (go_on(fb), draw(pb, fb, C)), 3), ("New in the second, and its Undo", undone, 2), ("posted from the second", posted, None),
+                                   ("posted from the second, and another begun at the same door", posted_and_on, 1)):
+                try:
+                    story("nothing asked: " + how)
+                    seen = {}
+                    ctx, pa, pb, fa, fb = both(asleep=how.startswith("asleep as"))
+                    seen["pa"] = pa
+                    pb.bring_to_front()
+                    act(pb, fb)
+                    del seen["pa"]
+                    pb.wait_for_timeout(1700)
+                    pa.close()
+                    pb.close()
+                    pc, fc, now, said = after(ctx, want)
+                    kept = pc.evaluate(DOORS)
+                    check(f"{ed}: one drawing in two tabs, {how}, the first closed untouched: nothing is asked, and one drawing is kept, or none",
+                          said == "" and now["lines"] == (want or 0) and kept == ([ed] if want else []) and seen.get("asleep", [ed + "~"]) == [ed + "~"],
+                          f"line {said!r}; lines {now['lines']}; kept {kept}; {seen}")
+                    close_ctx(ctx, pc)
+                except Untold:
+                    pass
+                except Exception as exc:  # noqa: BLE001
+                    stopped(15, exc)
 
     # ------------------------------------------------------------------ 11
     if part(11, "no page errors, no console errors, no CSP violations"):

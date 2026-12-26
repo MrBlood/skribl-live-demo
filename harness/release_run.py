@@ -163,6 +163,8 @@ BATCHES = [
     ["verify_keepsheet.py"],               # measures — papers and lines drawn through the real Pad and Flip, pages lost and a store made slow; its own server
     ["verify_keepdrawing.py"],             # measures — a drawing's rise read on every frame, drawings through the real Pad and Flip, pages lost and come back to; its own server
     ["verify_keepdrawing2.py"],            # measures — the same file's second half, two tabs of one door; its own server
+    ["verify_keepdrawing3.py"],            # measures — the same file's third part, one drawing in two of them, the Pad; its own server
+    ["verify_keepdrawing4.py"],            # measures — ...and on Flip; its own server
     ["verify_socialsafety.py"],            # measures — report and block's sheets read from the paint; its own server
     ["verify_socialcomments.py"],          # measures — comments read from the paint and on every frame; its own server
     ["verify_socialactivity.py"],          # measures — Activity's dot and a landed comment's glow read on every frame; its own server

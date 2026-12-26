@@ -79658,3 +79658,39 @@ second, so there were only two to see. MADE TO HAPPEN on the suite untouched, ev
 Flip in the same words. It counts what a box this slow can show now, by the frame's own clock (one height, where a frame on the way
 was over 40 ms; three as before where none was), and a jump, which has none at any speed, is red on both. (The recipe: the suite run
 by runpy, `Browser.new_context` wrapped to add an init script that holds each frame.)
+
+## After v331 -- One drawing open in two tabs of a post, a comment or a letter; and a drawing undone to nothing that the next line did not join (Dec 26, morning)
+
+THE THIRD KEEPER HAD THE HOLE THE OTHER TWO HAD (mended there Dec 25): the drawing made over a page (lib/composekeep.js),
+Make's Draw say. Drawn in one tab, opened in another too; New there, or every line undone, and another drawn; the first
+tab closed untouched, and the first drawing was nowhere, nothing said. MADE TO HAPPEN on main first, the Pad and Flip.
+
+THE MEND, close to how it was thought through in FUTURE.md 6bi 5: the note at the door says which drawing it is (`of`: when
+it was begun, where its first two dozen lines begin, its photo and song and the words waiting in Text's box, read off the
+editor as it stands and never by reading a long drawing's text again: `gist`, `shares`). A page with nothing new asks, as it
+goes AND as another tab changes the door's note, whether anything of its drawing is still there; when nothing is, it puts it
+beside the door, and the next visit offers it in the words it always has. A drawing gone from the door is as often one that
+was posted, so the page that lets one go leaves a word of it; with no such word nothing is kept. New undone, the copy goes
+again; one filed in Drafts is said to be.
+AND A TAB ASLEEP, or thrown away by the browser with no last word, says nothing: so the tab letting a drawing go sets it aside
+as it opened it, for the tab it came from, where that one answered as it opened.
+
+READ TWICE MORE BEFORE IT RAN, and three corners changed, each with its story: a drawing posted from one tab with another begun
+there would have been offered back by the tab still showing it (the word is asked for whatever the door holds now); New undone
+took away the copy set aside even where the first tab had drawn on over it; and a tab whose waiting copy another had opened
+went on thinking it was kept.
+
+SHOWN RED: eleven breaks, each on its own server, both editors. SIX CAME BACK GREEN THE FIRST TIME, and the check was why: its
+"asleep" tab still heard the other one. CHROMIUM GIVES A WINDOW'S OWN EVENTS (storage, pagehide) TO ITS LISTENERS IN THE ORDER THEY
+WERE ADDED, a capturing one no sooner, so silencing a page after it has loaded silences nothing. Its ears are taken before its
+own scripts now (EARS), a fourth story is told (asleep only while the second opens), and all eleven are red. And the photo in the
+stories was a file no browser would open: the app had said so, and the check had not looked.
+
+AND ONE FOUND BY ITS OWN CHECK, OLDER THAN ALL OF IT: a drawing handed back to the Pad over a page (Make's drawing
+opened again, Edit post), every line undone, still counted as drawn on, because each take keeps the canvas it began on,
+blank or not. So the next line began no take: it was on the canvas and NOT IN THE DRAWING'S REPLAY. The Pad's own page
+has known a blank base since Nov 6 (`forgetBlankBase`); the two ways in over a page did not ask (`blankUnder`).
+
+LEFT, AND SAID: a tab asleep before the other opened answers nothing, so where it is then thrown away the drawing that was let
+go in the other is gone, as on the Pad's own page (Cal's pick there: leave it). Three tabs showing one drawing can each set it
+aside, so it can be offered twice.
