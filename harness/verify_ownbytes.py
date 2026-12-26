@@ -2710,7 +2710,7 @@ with sync_playwright() as p:
         for how, act in (("looked at again", "() => document.dispatchEvent(new Event('visibilitychange'))"), ("a drawer opened", "() => document.dispatchEvent(new CustomEvent('skribl:opened'))")):
             ctx, pg, errs, made, keys = owed(KINDS)
             until(pg, "() => _missed.photo && _missed.music && _missed.wrap && !!window.askLater", timeout=8000)
-            pg.evaluate("() => { clearTimeout(_againTimer); _againTimer = 0; _againN = 3; window.__refuse({}); }")     # (its own three askings, spent)
+            pg.evaluate("() => { clearTimeout(_againTimer); _againTimer = 0; _againN = 3; _againAt = performance.now(); window.__refuse({}); }")     # (its own three askings, spent, and a save's too)
             pg.wait_for_timeout(2600)
             still = pg.evaluate(HAS)
             pg.evaluate(act)

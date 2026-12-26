@@ -1259,8 +1259,9 @@ function writeAutosave() {
     // ...and amber too while a pending record has no bytes behind it: the
     // session has LOST that file, and a green light over a re-add card in a
     // shut drawer was the Pad's state until v294.
+    // ...and an opened drawing's file, on its way to the store before the page has it on (padAdoptLoadedMedia).
     // ...and a paper's bytes are media too: one that has not landed is not "Saved" (until Dec 25 only the console said).
-    showAutosaveStatus(((hasPhoto || hasMusic || _wrapState !== 'none') && !mediaDurabilityOk()) || _pendingMediaLost() || wrapLost()
+    showAutosaveStatus(((hasPhoto || hasMusic || _wrapState !== 'none' || mediaDraft.photo === 'saving' || mediaDraft.music === 'saving') && !mediaDurabilityOk()) || _pendingMediaLost() || wrapLost()
                        ? 'saved-no-media' : 'saved');
   } catch (e) {
     // Quota or private-mode failure — the pill says so, persistently, and
