@@ -1099,7 +1099,8 @@ function saveNow(){
   if (flipSlot && flipSlot.frozen()) return;   // "Open it" is reloading this page (lib/othertab.js)
   _flipDirty = false;
   // Words waiting in Text's box are a page on its way (wordsWaiting, below).
-  const empty = frames.length === 1 && frames[0].strokes.length === 0 && !bgImage && !musicData && !wordsWaiting();
+  // ...and a photo or a song alone that has not come back yet is a flip all the same (storeOwes).
+  const empty = frames.length === 1 && frames[0].strokes.length === 0 && !bgImage && !musicData && !wordsWaiting() && !_pillPending() && !storeOwes();
   if (empty) {
     // Only clear the slot if THIS session put real work in it — then an empty
     // state is a deliberate clear-all. A session that never owned the slot
@@ -1149,8 +1150,9 @@ function saveNow(){
     // was gone while its bytes sat there. The record says they are, until the
     // read lands.
     try {
-      const rec = serializeFlip({ media: !_mediaFetchPending, recipes: true, pack: true });
-      if (_mediaFetchPending) rec.mediaInIdb = true;
+      const owes = storeOwes();   // (...or did not land: storeOwes, below)
+      const rec = serializeFlip({ media: !owes, recipes: true, pack: true });
+      if (owes) rec.mediaInIdb = rec.mediaOmitted = true;   // (both: a restore looks in the store only where a copy says both)
       slotWrite(JSON.stringify(rec));
       // 'saved' when this write omitted nothing AND nothing is waiting; amber
       // when a media record IS waiting to be re-added.
@@ -1173,11 +1175,12 @@ function saveNow(){
       // means hasMedia is FALSE: there is no photo and no track on this page, so
       // this write really did omit nothing. The record is about media the
       // session is still missing, which is a fact about now, not about history.
-      showAutosaveStatus((pendingPhotoMeta || pendingMusicMeta) ? 'saved-no-media' : 'saved');
+      showAutosaveStatus((pendingPhotoMeta || pendingMusicMeta || (owes && !_mediaFetchPending)) ? 'saved-no-media' : 'saved');
       // Reaching here means the document has NO media: whatever is in the
       // store describes media this document no longer has (v294, audit
-      // finding 7). Removing the last track or image lands here.
-      dropStoredMedia();
+      // finding 7). Removing the last track or image lands here. Not what the
+      // store still owes it (storeOwes).
+      if (!owes) dropStoredMedia();
       return;
     } catch (e) {
       if (!isQuotaError(e)) { console.error('[skribl] autosave failed:', e); showAutosaveStatus('failed'); return; }
@@ -1256,7 +1259,14 @@ function saveNow(){
       _musicStoreP = null;
       songOp = SkriblDraftStore.del('flip:music').catch(() => {});
     }
-    Promise.all([SkriblDraftStore.put('flip:draft', { json: JSON.stringify(serializeFlip({ recipes: true, songText: !song })), savedAt: stamp }), songOp])
+    const whole = serializeFlip({ recipes: true, songText: !song });
+    /* ONE RECORD HOLDS THEM ALL, so writing it writes over what the store still
+       owes (storeOwes): a song added while the photo had not come back took the
+       photo's bytes with it. What is owed is read out first and carried across;
+       and where it cannot be read, nothing is written over it, and the next
+       save tries again. */
+    const kept = storeOwes() ? SkriblDraftStore.get('flip:draft').then(carryOwed.bind(null, whole)) : Promise.resolve(whole);
+    Promise.all([kept.then((d) => SkriblDraftStore.put('flip:draft', { json: JSON.stringify(d), savedAt: stamp })), songOp])
       .then(() => { if (settled) return; settled = true; clearTimeout(spillTimer);
                     _mediaSpillState = 'durable';
                     // The session IS fully recoverable now — say so. (Only if
@@ -1381,6 +1391,27 @@ document.addEventListener('visibilitychange', () => {
    make durable? Only the first has anything to re-add. */
 function _pillPending(){
   return (pendingMusicMeta && !musicData) || (pendingPhotoMeta && !bgImage);
+}
+/* WHAT THE STORE STILL OWES THIS FLIP: its read is out, or did not bring back
+   everything the copy names (late, or refused once). THOSE BYTES ARE STILL ITS
+   OWN (Dec 26): the next save found no photo and no song on the page, took the
+   flip for one that has none, wrote a copy that no longer said they were kept,
+   and deleted them, under a pill saying "Media missing". Until they are back, or
+   given up (the x, or the card's Dismiss), every copy goes on saying they are in
+   the store, and nothing here takes them out of it. */
+function storeOwes(){
+  const W = window.SkriblWrapPaper;
+  return _mediaFetchPending || (_mediaRecordInStore && !!(_pillPending() || (W && W.waiting && W.waiting())));
+}
+
+// ...carried from the record that has it into the one about to take its place: by name, as a restore checks it.
+function carryOwed(d, rec){
+  const was = rec && rec.json ? JSON.parse(rec.json) : null, W = window.SkriblWrapPaper;
+  if(!was) return d;
+  if(!d.bgImage && d.photo && was.photo && was.photo.name === d.photo.name) d.bgImage = was.bgImage;
+  if(!d.music && !musicData && d.musicMeta && was.musicMeta && was.musicMeta.name === d.musicMeta.name) d.music = was.music;
+  if(W && W.waiting && W.waiting() && was.wrap && was.wrap.paper) d.wrap = Object.assign({}, d.wrap, { paper: was.wrap.paper });
+  return d;
 }
 
 /* The pill itself — its five states, the wording, and the way out — is
@@ -1631,8 +1662,11 @@ function tryRestore(){
           // The song: its text in the draft (a save from before the speed
           // fixes), or its bytes beside it ('flip:music', saveNow), made text
           // again for the draft's other readers. The same name check either way.
-          const songWanted = !!(d.musicMeta && full.musicMeta && full.musicMeta.name === d.musicMeta.name);
-          const songText = (typeof full.music === 'string' && full.music.slice(0, 10) === 'data:audio') ? full.music : null;
+          // (The bytes beside it have a name of their own, and it is that one: a song added while the draft could not
+          // be written has them there, and nothing in the draft: carryOwed.)
+          const songWanted = !!d.musicMeta;
+          const songText = (songWanted && full.musicMeta && full.musicMeta.name === d.musicMeta.name
+            && typeof full.music === 'string' && full.music.slice(0, 10) === 'data:audio') ? full.music : null;
           const songKept = (songWanted && !songText)
             ? songRead.then((s) => (s && s.blob && s.name === d.musicMeta.name)
                 ? dataURLOf(s.blob).then((t) => ({ blob: s.blob, text: t })) : null).catch(() => null)
@@ -1676,7 +1710,10 @@ function tryRestore(){
             if (musicData) decodeForWaveform();
             fitPad(); buildStrip(); render(); sizeFill(); setBg(bgColor); syncMediaUI();
           });
-        }).catch(() => {}).finally(() => { _mediaFetchPending = false; });
+        }).catch(() => {}).finally(() => {
+          _mediaFetchPending = false;
+          if (storeOwes()) showAutosaveStatus('saved-no-media');   // said as it opens, as the Pad says it, not at the next save
+        });
       }
     }
     // A draft of words alone, waiting in Text's box, is one brought back too
@@ -7528,7 +7565,8 @@ document.addEventListener('DOMContentLoaded', () => {
       || !!pendingPhotoMeta || !!pendingMusicMeta,
     busy: flipMediaBusy,
     // ...and media still on its way back (lib/savedrafts.js keepFirst waits for it).
-    pending: () => _mediaFetchPending || !!pendingPhotoMeta || !!pendingMusicMeta || flipMediaBusy(),
+    // (Lost, not merely unkept: a photo on the page whose bytes the store would not take is whole in a draft.)
+    pending: () => _mediaFetchPending || !!_pillPending() || flipMediaBusy(),
     thumbnail: () => { const c=document.createElement('canvas'); c.width=CW; c.height=CH;
       drawFrameTo(c.getContext('2d'), posterPage()); return c; },
     otherUrl: () => { const a=document.getElementById('padBtn'); return a ? a.getAttribute('href') : null; },
@@ -13779,7 +13817,8 @@ const draftAsked = /[?&]draft=/.test(location.search);
 const shownNow = () => {
   if(nothingToShare() && !musicData && !bgImage && !wordsWaiting()) return null;
   const d = serializeFlip({ media: false, recipes: true, pack: true });
-  if(bgImage || musicData || wrapHeavy() || _mediaFetchPending) d.mediaInIdb = true;
+  if(bgImage || musicData || wrapHeavy() || storeOwes()) d.mediaInIdb = true;
+  if(storeOwes()) d.mediaOmitted = true;
   return d;
 };
 if(flipSlot) flipSlot.watch(shownNow);

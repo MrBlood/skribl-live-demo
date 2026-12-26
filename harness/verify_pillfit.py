@@ -188,6 +188,33 @@ with sync_playwright() as p:
                   f"cosmetic problem for a durability one")
         page.close()
 
+        # KEEP DRAWING, ON THE CANVAS OVER THE TOOL ROW (Dec 26): "Media missing" stood squarely on it, and a press on
+        # Keep drawing was a press on Re-add. The Pad's own drawing, finished, on a phone, and the real pill's own words.
+        if path == "/skribl-pad":
+            page = browser.new_page(viewport={"width": 402, "height": 812}, is_mobile=True, has_touch=True)
+            page.goto(BASE + path, wait_until="load")
+            page.wait_for_timeout(1300)
+            page.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+            c = page.locator("#canvas").bounding_box()
+            page.mouse.move(c["x"] + 80, c["y"] + 200)
+            page.mouse.down()
+            for i in range(12):
+                page.mouse.move(c["x"] + 80 + i * 9, c["y"] + 200 + i % 3 * 3)
+            page.mouse.up()
+            page.wait_for_timeout(300)
+            page.click("#recordBtn")
+            page.wait_for_selector("#addTakePill:not([hidden])", timeout=6000)
+            page.evaluate("() => { clearTimeout(autosaveTimer); pendingPhotoMeta = { name: 'hill.png' }; showAutosaveStatus('saved-no-media'); }")
+            page.wait_for_timeout(700)
+            k = page.evaluate("""() => { const at = (id) => { const e = document.getElementById(id), r = e.getBoundingClientRect();
+                const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (h === e || e.contains(h)); };
+              const p = document.getElementById('autosaveStatus').getBoundingClientRect(), a = document.getElementById('addTakePill').getBoundingClientRect();
+              return { says: document.getElementById('autosaveStatusText').textContent, keep: at('addTakePill'), readd: at('autosaveStatusReadd'), x: at('autosaveStatusDismiss'),
+                       pill: [Math.round(p.top), Math.round(p.bottom)], keepDrawing: [Math.round(a.top), Math.round(a.bottom)] }; }""")
+            check(f"{label}: 'Media missing' stands clear of Keep drawing: each of the two, and the pill's own x, takes a press where it is painted",
+                  k["says"] == "Media missing" and k["keep"] and k["readd"] and k["x"] and k["pill"][1] <= k["keepDrawing"][0], str(k))
+            page.close()
+
         print(f"PILL [{label}] — on a desktop it stays put")
         page = browser.new_page(viewport={"width": 1100, "height": 900})
         page.goto(BASE + path, wait_until="load")
