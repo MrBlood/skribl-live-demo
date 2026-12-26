@@ -3221,6 +3221,25 @@ with _sp() as _pr:
             _c = _pg.evaluate("() => window.__copied || null")
             check(f"POST RESULT ({_name}) at {_w}: Copy link puts the player's absolute link on the clipboard",
                   isinstance(_c, str) and _c.startswith(BASE) and "/s/" in _c, str(_c))
+            # IT SAYS SO ITSELF (the owner, Dec 25: "it should say copied somewhere. If you click a button it should tell
+            # you its outcome"). The editor's own note said it, under this sheet, where nobody saw it. What did not go is
+            # a line under the row, with the link in it.
+            _SAYS = """(id) => { const b = document.getElementById(id), w = b.querySelector('span') || b, r = document.createRange(); r.selectNodeContents(w); const q = r.getBoundingClientRect(),
+                at = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return [w.textContent.trim(), !!at && (b === at || b.contains(at)), Math.round(b.getBoundingClientRect().width)]; }"""
+            _now = _pg.evaluate(_SAYS, "postCopyBtn"); _pg.wait_for_timeout(1900)
+            _then = _pg.evaluate(_SAYS, "postCopyBtn")
+            _pg.evaluate("() => { const real = navigator.clipboard.writeText; window.__real = real; navigator.clipboard.writeText = () => Promise.reject(new Error('no')); }")
+            _pg.click("#postCopyBtn"); _pg.wait_for_timeout(700)
+            _no = _pg.evaluate("""() => { const p = document.getElementById('postSaid') || document.createElement('p'), r = p.getBoundingClientRect(), s = document.getElementById('postSheet').getBoundingClientRect(),
+                on = (y) => { const at = document.elementFromPoint(r.left + r.width / 2, y); return !!at && p.contains(at); };
+                return { words: p.textContent, painted: r.height > 8 && on(r.top + 3) && on(r.bottom - 3), inside: r.left >= s.left && r.right <= s.right }; }""")
+            _pg.evaluate("() => { navigator.clipboard.writeText = window.__real; }")
+            _pg.click("#postCopyBtn"); _pg.wait_for_timeout(700)
+            _gone = _pg.evaluate("() => (document.getElementById('postSaid') || {}).hidden === true")
+            check(f"POST RESULT ({_name}) at {_w}: ...and the button itself says Copied, painted, its width kept, and is Copy link again two seconds on",
+                  _now[:2] == ["Copied", True] and _then[:2] == ["Copy link", True] and _now[2] == _then[2], f"{_now}, then {_then}")
+            check(f"POST RESULT ({_name}) at {_w}: ...where the browser won't copy, a line under the row says the link, painted, in the sheet; it goes once a copy takes",
+                  _c in _no["words"] and _no["painted"] and _no["inside"] and _gone, f"{_no}, gone {_gone}")
         # K1 (SK-AUD-009): the delete key, where you post. Painted (asked of
         # elementFromPoint, not a rect), inside the sheet, a 44px tap, one line,
         # and it copies the very key the posted list holds for this post.
@@ -3254,11 +3273,31 @@ with _sp() as _pr:
                   and _kw["light"]["card"] != _kw["dark"]["card"], str(_kw)[:400])
         if _k:
             _pg.evaluate("() => { window.__copied = null; }")
+            _kwas = _pg.evaluate("() => document.getElementById('postKeyRow').getBoundingClientRect().height + ',' + document.getElementById('postKeyBtn').getBoundingClientRect().width")
             _pg.click("#postKeyBtn"); _pg.wait_for_timeout(300)
+            _ksays = _pg.evaluate("() => { const b = document.getElementById('postKeyBtn'), r = b.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return [b.textContent.trim(), !!at && b.contains(at), document.getElementById('postKeyRow').getBoundingClientRect().height + ',' + r.width]; }")
+            check(f"DELETE KEY ({_name}) at {_w}: ...and says Copied itself, the row as it was", _ksays == ["Copied", True, _kwas], f"{_ksays}, was {_kwas}")
             _kc = _pg.evaluate("""() => { const l = (window.SkriblPosted && window.SkriblPosted.list()) || [];
                 const e = l.find(x => x.title === 'Result probe' && x.tok); return { copied: window.__copied || null, tok: e ? e.tok : null }; }""")
             check(f"DELETE KEY ({_name}) at {_w}: ...and copies the key the posted list holds for this post",
                   bool(_kc["tok"]) and _kc["copied"] == _kc["tok"], str(_kc)[:160])
+        if (_name, _w) == ("Pad", 390):
+            # The next post's row says nothing of the last one's: its link, to copy by hand, is not this one's.
+            _pg.evaluate("() => { navigator.clipboard.writeText = () => Promise.reject(new Error('no')); }")
+            _pg.click("#postCopyBtn"); _pg.wait_for_timeout(500)
+            _had = _pg.evaluate("() => (document.getElementById('postSaid') || {}).textContent || ''")
+            _pg.click("#postAnotherBtn"); _pg.wait_for_timeout(1200)
+            draw(_pg, "#canvas", 150, 300, n=16); _pg.wait_for_timeout(300)
+            _pg.click("#recordBtn"); _pg.wait_for_timeout(500)
+            _pg.click("#postBtn"); _pg.wait_for_timeout(800)
+            _pg.fill("#postTitleInput", "The next one"); _pg.click("#postSubmitBtn")
+            try:
+                _pg.wait_for_selector("#postWatchBtn", state="visible", timeout=20000)
+            except Exception:                                        # noqa: BLE001 -- the row says what was there
+                pass
+            _pg.wait_for_timeout(500)
+            _next = _pg.evaluate("() => { const p = document.getElementById('postSaid'); return [document.getElementById('postCardTitle').textContent, !!p && p.hidden, p ? p.textContent : null]; }")
+            check("POST RESULT (Pad) at 390: ...and the next post's row says nothing of the last one's link", "/s/" in _had and _next == ["The next one", True, ""], f"had {_had!r}, then {_next}")
         _ctx.close()
     _prb.close()
 

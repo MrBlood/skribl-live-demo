@@ -280,6 +280,7 @@
      * and Share where the device has a share sheet. */
     function result(url, title, opts) {
       opts = opts || {};
+      if (said) { said.hidden = true; said.textContent = ''; }   // (an earlier post's words)
       lastPostUrl = url || null;
       lastPostTitle = title || '';
       if (resultRow && lastPostUrl) resultRow.hidden = false;
@@ -866,18 +867,34 @@
       if (!lastPostUrl || !navigator.share) return;
       var abs = new URL(lastPostUrl, location.href).href;
       var title = lastPostTitle || 'My ' + ((window.SKRIBL_WORDS || {}).piece || 'Skribl');
-      try { await navigator.share({ title: title, url: abs }); }
-      catch (e) { if (!e || e.name !== 'AbortError') toast('Sharing didn’t work — open it and copy the link', shareBtn); }
+      try { await navigator.share({ title: title, url: abs }); tell(''); }
+      catch (e) { if (!e || e.name !== 'AbortError') tell('Sharing didn’t work. Here’s the link: ' + abs); }
     });
+    /* WHAT A BUTTON HERE DID IS SAID HERE (the owner, Dec 25: "When you click copy link … it should say copied
+     * somewhere. If you click a button it should tell you its outcome"). It was the editor's own note, which comes up
+     * under this sheet: nobody saw it. The one that copied says "Copied" itself, for two seconds, as the site's own rows
+     * do; what did not go is a line under the row, with the link in it to copy by hand. */
+    var said = $('postSaid'), copiedT = 0, copiedBtn = null;
+    function tell(words) {
+      if (said && (said.textContent || words)) settle([said], function () { said.textContent = words; said.hidden = !words; });
+    }
+    function copied(btn) {
+      function back() { if (copiedBtn) { copiedBtn.w.textContent = copiedBtn.name; copiedBtn.b.style.minWidth = ''; } copiedBtn = null; }
+      clearTimeout(copiedT);
+      back();
+      var w = btn.querySelector('span') || btn;
+      copiedBtn = { b: btn, w: w, name: w.textContent };
+      btn.style.minWidth = btn.offsetWidth + 'px';      // (Copy delete key is as wide as its words)
+      w.textContent = 'Copied';
+      copiedT = setTimeout(back, 2000);
+      tell('');
+    }
     if (keyBtn) keyBtn.addEventListener('click', function () {
       if (!lastKey) return;
       var R = window.SkriblRecoveryKey;
       var done = R && R.copy ? R.copy(lastKey)
         : navigator.clipboard.writeText(lastKey).then(function () { return true; }, function () { return false; });
-      done.then(function (ok) {
-        toast(ok ? 'Delete key copied. Keep it somewhere safe'
-                 : 'Couldn’t copy. The Library has it under Copy key', ok ? null : keyBtn);
-      });
+      done.then(function (ok) { if (ok) copied(keyBtn); else tell('Couldn’t copy. The Library has it under Copy key.'); });
     });
     // The gallery tick says what ticking it means, and for an anonymous
     // author that the key matters most once a post is public.
@@ -970,8 +987,8 @@
     if (copyBtn) copyBtn.addEventListener('click', async function () {
       if (!lastPostUrl) return;
       var abs = new URL(lastPostUrl, location.href).href;
-      try { await navigator.clipboard.writeText(abs); toast('Link copied', null); }
-      catch (e) { toast('Couldn’t copy — open it and copy the address', copyBtn); }
+      try { await navigator.clipboard.writeText(abs); copied(copyBtn); }
+      catch (e) { tell('Here’s the link to copy: ' + abs); }
     });
     if (watchBtn) watchBtn.addEventListener('click', function () {
       if (!lastPostUrl) return;
