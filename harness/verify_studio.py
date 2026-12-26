@@ -3660,6 +3660,10 @@ with sync_playwright() as p:
             try { no = JSON.parse(localStorage.getItem('__refuse27') || '{}'); } catch (e) {}
             return (no[f] || []).some(p => String(k).indexOf(p) === 0) ? Promise.reject(new Error('refused by the row')) : was.apply(this, arguments); }; } v.__gated = true; } s = v; } }); })()"""
         SAID27 = "() => [...document.querySelectorAll('.toast, #toast, .chip, #flipChip')].filter(e => e.getClientRects().length && +getComputedStyle(e).opacity > 0.05).map(e => e.innerText.trim()).filter(Boolean)"
+        # Every write of a piece held so long on its way, in this page (a song from a phone is longer); 0 lets the next go at once.
+        HOLD27 = """(ms) => { if (!window.__fetch27) { window.__fetch27 = window.fetch; window.fetch = function (u, o) {
+          const f = () => window.__fetch27(u, o), m = (o && o.method) || 'GET';
+          return window.__hold27 && /drafts/.test(String(u)) && /POST|PUT/.test(m) ? new Promise(r => setTimeout(r, window.__hold27)).then(f) : f(); }; } window.__hold27 = ms; }"""
         LEFT27 = "() => SkriblDraftStore.keys().then(ks => ks.filter(k => String(k).indexOf('tostudio:') === 0).length)"
 
         def pieces27(who, e_):
@@ -3808,6 +3812,54 @@ with sync_playwright() as p:
                 except Exception as exc:  # noqa: BLE001
                     stopped(27, exc)
 
+            # A SAVE STILL ON ITS WAY WHEN NEW IS PRESSED (a phone, a song): it told the page, not the piece, when it landed,
+            # and the next drawing was written over the first in the Studio. By Done (the Pad) and by the menu's Save.
+            for how27 in (("Done", "the menu's Save") if ed27 == "Pad" else ("the menu's Save",)):
+                who27 = story27("New before its save lands")
+                if not who27:
+                    continue
+                try:
+                    ctx, pg = browser_as(b, who27, "phone", "light", init=GATE27)
+                    pg.goto(BASE + "/studio")
+                    open27(pg)
+                    ready27(pg)
+
+                    line27(pg, 0.3)
+                    if how27 != "Done" and ed27 == "Pad":
+                        # (Done's own keeping is not what this reads: the Pad's take ends first, and lands.)
+                        pg.click("#recordBtn")
+                        pg.wait_for_function("() => !SkriblSavedDrafts.keeping() && !!SkriblSavedDrafts.current()", timeout=10000)
+                        line27(pg, 0.4)
+                        pg.click("#recordBtn")
+                        pg.wait_for_function("() => !SkriblSavedDrafts.keeping()", timeout=10000)
+                        first27 = 2
+                    else:
+                        first27 = 1
+                    pg.evaluate(HOLD27, 3500)
+                    if how27 == "Done":
+                        pg.click("#recordBtn")
+                    else:
+                        pg.evaluate("() => { SkriblSavedDrafts.save(); }")
+                    pg.wait_for_timeout(250)
+                    new27(pg)
+                    for y27 in (0.5, 0.6, 0.7):
+                        line27(pg, y27)
+                    comes27(who27, e27, [[first27, False, False]], secs=8)      # the first save has landed
+                    pg.wait_for_timeout(300)
+                    pg.evaluate(HOLD27, 0)
+                    if ed27 == "Pad":
+                        pg.click("#recordBtn")
+                    if how27 != "Done":
+                        pg.wait_for_function("() => !SkriblSavedDrafts.keeping()", timeout=10000)
+                        pg.evaluate("() => SkriblSavedDrafts.save()")
+                    want27 = [[first27, False, False], [3, False, False]]
+                    got27 = comes27(who27, e27, want27, secs=8)
+                    check(f"{ed27}: New pressed while the drawing's own save ({how27}) is still on its way, and another drawn and saved: both are in the"
+                          " Studio, the first as it was", got27 == sorted(want27), json.dumps({"lines, by piece": got27, "wanted": sorted(want27)}))
+                    close_ctx(ctx, pg)
+                except Exception as exc:  # noqa: BLE001
+                    stopped(27, exc)
+
             who27 = story27("New undone")
             if who27:
                 try:
@@ -3910,9 +3962,10 @@ with sync_playwright() as p:
                     p2 = ctx.new_page()
                     open27(p2, other27)
                     ready27(p2)
-                    # (Each answer held half a second, so that the two would be on their way at once.)
+                    # (Each write held a second, so that the two would be on their way at once.)
                     ctx.unroute("**/api/drafts**")
-                    ctx.route("**/api/drafts**", lambda r_: (time.sleep(0.5), r_.continue_()))
+                    for p_ in (pg, p2):
+                        p_.evaluate(HOLD27, 1000)
                     for p_ in (pg, p2):
                         p_.evaluate("() => { window.dispatchEvent(new Event('online')); }")
                     got27 = comes27(who27, e27, [[1, False, False]])

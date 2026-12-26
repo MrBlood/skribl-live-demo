@@ -70,9 +70,11 @@
     var n = lines().filter(function (x) { return x.k === k && x.id; })[0];
     return n ? { id: n.id, base: n.base } : null;
   }
+  // (Half a minute at most for one's turn: a page put to sleep in the middle of its own would hold it for ever.)
   function turn(run) {
-    var L = global.navigator && global.navigator.locks;
-    return L && L.request ? L.request('skribl-tostudio', run) : run();
+    var L = global.navigator && global.navigator.locks, A = global.AbortSignal;
+    if (!L || !L.request) return run();
+    return L.request('skribl-tostudio', A && A.timeout ? { signal: A.timeout(30000) } : {}, run);
   }
   /* One piece, as Done would have sent it (savedrafts.js keepWrite): over its
      own copy, from the copy it was made from; changed on another device since,

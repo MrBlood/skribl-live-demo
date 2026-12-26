@@ -226,7 +226,8 @@
               later: bar.querySelector('.othertab-later'), x: bar.querySelector('.othertab-x') };
     return asked;
   }
-  function waitingWords(at) { return 'Another drawing is waiting, from a different tab' + when(at) + '.'; }
+  // (`here`: one that was on this very canvas, park.)
+  function waitingWords(at, here) { return 'Another drawing is waiting, ' + (here ? 'left' : 'from a different tab') + when(at) + '.'; }
   var NO_ROOM = 'There\u2019s no room here to keep both. Keep it for later instead.';
 
   /* IS ANYTHING OF ONE DRAWING IN ANOTHER'S COPY (the header: ONE DRAWING IN TWO
@@ -550,7 +551,7 @@
         var words = q.words;
         var openBtn = q.open;
         var laterBtn = q.later;
-        words.textContent = waitingWords(entry.at);
+        words.textContent = waitingWords(entry.at, /^owed-/.test(entry.w));
         /* OPENED THE WAY EVERY VISIT OPENS ONE. The other becomes the newest
            and the page reloads: the editor's own boot restore -- the tested
            path, media and all -- does the rest. Nothing is replaced until this

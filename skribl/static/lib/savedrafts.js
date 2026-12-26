@@ -265,7 +265,16 @@
      second piece nobody made. */
   var studio = !!cfg.studio && !global.SKRIBL_REWRAP && !global.SKRIBL_REEDIT;
   var thin = null;   // the draft the menu's Save last wrote without what had not come back (save)
-  var keepRun = null, keepMore = false, keptWork = null, lookedUp = false, leaving = false;
+  var keepRun = null, keepMore = false, lookedUp = false, leaving = false;
+  /* THE PIECE ON THE CANVAS, as Drafts knows it: its draft's id there, the copy
+     it was made from (`base`), what was kept of it (`work`), whether it only
+     ever kept itself (`only`), and the name it has there (`title`).
+     ONE OF THESE A CANVAS (Dec 26). They were the page's, and a save told the
+     page when it landed: Done, New while it was still on its way, a line, Done,
+     and the page took the second drawing for the first one's piece and wrote it
+     over. New, or a drawing opened, begins another (forget), a save tells the
+     one it was made of, and New's Undo brings that one back (resume). */
+  var cur = { id: null };
   var KEPT_HERE = 'Kept on this device. ';
   function selfKeeps() { return !!(opts && studio && backend === server); }
   var WHO = cfg.who || '1';
@@ -280,7 +289,7 @@
   // One piece's name in this browser, however far along: its editor, the piece it is in the Studio (or was last kept as,
   // after a reload), and where it began; with no line of its own yet, all there is of it.
   function pieceKey(p) {
-    var id = opts._current || (heldWas() || {}).id || '', k = born(p), t = k == null ? begins(p) || work(p) : '', h = 0;
+    var id = cur.id || (heldWas() || {}).id || '', k = born(p), t = k == null ? begins(p) || work(p) : '', h = 0;
     for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
     return [opts.kind, id, k == null ? 'h' + h : k].join(':');
   }
@@ -304,9 +313,9 @@
   }
   // This browser's note of the piece that only ever kept itself (its id): the one the menu's Save still owes a
   // name's asking, however its page comes back to it (taken up again, or opened from the Studio).
-  function selfMark(v) {
+  function selfMark(v, c) {
     try {
-      var k = heldKey() + '.self', id = opts._current || '';
+      var k = heldKey() + '.self', id = (c || cur).id || '';
       if (v === undefined) return !!id && global.localStorage.getItem(k) === id;
       if (v && id) global.localStorage.setItem(k, id);
       else if (!v && global.localStorage.getItem(k) === id) global.localStorage.removeItem(k);
@@ -348,66 +357,64 @@
       if (!leaving && quiet !== true) opts.toast(KEPT_HERE + 'Your Studio gets it when its ' + late() + ' is back.');
       return Promise.resolve(null);
     }
-    var payload, w, Q = global.SkriblToStudio, as;
-    try { payload = opts.serialize(); w = work(payload); as = !opts._current && Q && Q.as(pieceKey(payload)); } catch (e) { return Promise.resolve(null); }
-    if (as) { opts._current = as.id; opts._base = as.base; held(as.id); }   // sent from where it was kept, while this page showed it
-    if (opts._current && w === keptWork) { settled(payload); return Promise.resolve(opts._current); }   // the Studio has it as it is
-    return takeUp(payload, w).then(function () {
-      if (opts._current && w === keptWork) { settled(payload); return opts._current; }
-      return keepWrite(payload, w, true, quiet === true);
+    var c = cur, payload, w, k, Q = global.SkriblToStudio, as;
+    try { payload = opts.serialize(); w = work(payload); k = pieceKey(payload); as = !c.id && Q && Q.as(k); } catch (e) { return Promise.resolve(null); }
+    if (as) { c.id = as.id; c.base = as.base; c.only = true; held(as.id); selfMark(true); }   // sent from where it was kept, while this page showed it
+    if (c.id && w === c.work) { settled(c, k); return Promise.resolve(c.id); }   // the Studio has it as it is
+    // (Its name and its picture now: another drawing may be on the canvas by the time it is sent.)
+    var typed = typedName(), name = global.SkriblName && global.SkriblName.get(), pic = thumbFrom(opts.thumbnail && opts.thumbnail());
+    return takeUp(c, payload, w).then(function () {
+      if (c.id && w === c.work) { settled(c, k); return c.id; }
+      return keepWrite(c, k, { kind: opts.kind, title: typed || c.title || name || 'Untitled Skribl', payload: payload, thumbnail: pic }, w, true, quiet === true);
     });
   }
-  // The Studio has it: nothing of it is owed, here or where it was kept for the Studio (`k`, its name before it was in).
-  function settled(payload, k) {
-    owed(false);
-    if (!k) k = pieceKey(payload);
-    if (queued(k)) queue(function (Q) { Q.gone(k); }).catch(function () { /* sent once more, into the same piece */ });
+  // The Studio has it: nothing of it is owed, on the canvas or where it was kept for the Studio (`k`, its name there).
+  function settled(c, k) {
+    if (c === cur) owed(false);
+    if (k && queued(k)) queue(function (Q) { Q.gone(k); }).catch(function () { /* sent once more, into the same piece */ });
   }
   /* The draft this canvas was, taken up again: once a page, and only the same piece. */
-  function takeUp(payload, w) {
-    if (opts._current || lookedUp) return Promise.resolve();
+  function takeUp(c, payload, w) {
+    if (c.id || lookedUp) return Promise.resolve();
     lookedUp = true;
     var was = heldWas();
     if (!was) return Promise.resolve();
     return backend.load(was.id).then(function (rec) {
-      if (opts._current || !sameStart(rec.payload, payload)) return;
+      if (c.id || !sameStart(rec.payload, payload)) return;
       var same = false;
       try { same = work(rec.payload) === w; } catch (e) {}
       // With no note of the copy it was (kept before Dec 24), only a drawing unchanged is taken up.
       if (!was.base && !same) return;
-      opts._current = was.id;
-      opts._base = was.base || rec.updatedAt || null;
-      opts._selfOnly = selfMark();
-      opts._selfTitle = rec.title || null;
-      if (same) keptWork = w;
-      if (!typedName() && rec.title && global.SkriblName) global.SkriblName.set(rec.title);   // its name comes back with it, as a draft opened brings its own
+      c.id = was.id;
+      c.base = was.base || rec.updatedAt || null;
+      c.only = selfMark(undefined, c);
+      c.title = rec.title || null;
+      if (same) c.work = w;
+      if (c === cur && !typedName() && rec.title && global.SkriblName) global.SkriblName.set(rec.title);   // its name comes back with it, as a draft opened brings its own
     }, function (e) { if (e && e.message === NO_SIGNAL) lookedUp = false; });   // (not looked at: asked again, or it would be kept as a second piece)
   }
-  function keepWrite(payload, w, again, quiet) {
-    var was = opts._current, k = pieceKey(payload);
-    var title = typedName() || opts._selfTitle || (global.SkriblName && global.SkriblName.get()) || 'Untitled Skribl';
-    var body = { kind: opts.kind, title: title, payload: payload, thumbnail: thumbFrom(opts.thumbnail && opts.thumbnail()) };
-    if (was && opts._base) body.baseUpdatedAt = opts._base;
+  function keepWrite(c, k, body, w, again, quiet) {
+    var was = c.id, title = body.title, maybe = was ? null : heldWas();
+    delete body.baseUpdatedAt;
+    if (was && c.base) body.baseUpdatedAt = c.base;
     function landed(sum) {
-      opts._current = sum.id;
-      opts._base = sum.updatedAt || null;
-      if (!was) opts._selfOnly = true;
-      opts._selfTitle = sum.title || title;
-      held(sum.id);
-      selfMark(!!opts._selfOnly);
-      keptWork = w;
-      filed();
-      settled(payload, k);
+      c.id = sum.id;
+      c.base = sum.updatedAt || null;
+      if (!was) c.only = true;
+      c.title = sum.title || title;
+      c.work = w;
+      if (c === cur) { held(sum.id); selfMark(!!c.only); filed(); }
+      settled(c, k);
       return sum.id;
     }
     return backend.save(was, body).then(landed, function (e) {
       // Deleted in the Studio since: what is on the canvas is a new piece.
-      if (was && again && /not found/i.test(e.message)) { opts._current = null; opts._base = null; return keepWrite(payload, w, false, quiet); }
+      if (was && again && /not found/i.test(e.message)) { c.id = null; c.base = null; return keepWrite(c, k, body, w, false, quiet); }
       // Changed on another device since this browser wrote it: both are kept, as Save keeps both.
       if (was && e.conflict) {
         delete body.baseUpdatedAt;
         body.title = title + ' (copy)';
-        was = null;
+        was = maybe = null;
         return backend.save(null, body).then(function (sum) {
           opts.toast('This draft changed on another device, so yours was saved as a copy.');
           return landed(sum);
@@ -418,13 +425,13 @@
     // Owed, whatever the reason, and kept whole for the Studio (WHATEVER THE CANVAS HOLDS BY THEN).
     function notKept(e) {
       var m = e && e.message ? e.message : '';
-      owed(true);
+      if (c === cur) owed(true);
       // (On the way out by the arrow nothing is said, below; nor where nobody pressed anything: it was said at Done.)
       if (!leaving && !quiet) {
         opts.toast(KEPT_HERE + (m === NO_SIGNAL ? 'Your Studio gets it when you\u2019re back online.' : /full/i.test(m) ? m : 'It couldn\u2019t be saved to your Studio just now.'));
       }
       return queue(function (Q) {
-        return Q.keep(k, WHO, { kind: body.kind, title: body.title, payload: payload, thumbnail: body.thumbnail, id: was, base: body.baseUpdatedAt || null, held: was ? null : heldWas() });
+        return Q.keep(k, WHO, { kind: body.kind, title: body.title, payload: body.payload, thumbnail: body.thumbnail, id: was, base: body.baseUpdatedAt || null, held: maybe });
       }).then(function () { return null; }, function () { return null; });
     }
   }
@@ -446,13 +453,14 @@
         });
       }).catch(function () { if (owed()) keepSelf(true); });
     };
-    // One went from where it was kept. The slot may hold it still (Flip sends the Pad's too): its page takes it up again.
+    // One went from where it was kept. A slot may hold it still (Flip sends the Pad's too): its page takes it up again.
     var sent = function (kind, sum) {
-      var k = 'skribl.drafts.held.' + kind;
+      var k = 'skribl.drafts.held.' + kind, S = global.localStorage;
       try {
-        if (global.localStorage.getItem(k)) return;
-        global.localStorage.setItem(k, sum.id);
-        if (sum.updatedAt) global.localStorage.setItem(k + '.base', sum.updatedAt);
+        if (S.getItem(k)) return;
+        S.setItem(k, sum.id);
+        S.setItem(k + '.self', sum.id);
+        if (sum.updatedAt) S.setItem(k + '.base', sum.updatedAt);
       } catch (e) {}
     };
     global.addEventListener('online', flush);
@@ -691,7 +699,7 @@
           var at = Array.prototype.indexOf.call(listEl.querySelectorAll('.sdrafts-row'), row);
           var hadFocus = row.contains(document.activeElement);
           return backend.remove(it.id).then(function () {
-            if (opts._current === it.id) opts._current = null;
+            if (cur.id === it.id) cur.id = null;
             return refresh();
           }).then(function () {
             if (!hadFocus || sheet.hidden) return;
@@ -818,7 +826,7 @@
     try { payload = opts.serialize(); } catch (e) { opts.toast('Could not read the drawing to save it.'); return Promise.resolve(null); }
     var title = (global.SkriblName && global.SkriblName.get()) || 'Untitled Skribl';
     var body = { kind: opts.kind, title: title, payload: payload, thumbnail: thumbFrom(opts.thumbnail && opts.thumbnail()) };
-    var was = opts._current;
+    var c = cur, was = c.id, k = selfKeeps() ? pieceKey(payload) : '';
     /* THE COPY THIS SAVE IS MADE FROM (the v321 audit's SK-AUD-004). An
        account draft can be open on two devices; without this the second save
        replaced the first, silently. The server overwrites only if the stored
@@ -826,7 +834,7 @@
        otherwise -- and then BOTH are kept: this one is saved as a new copy and
        the toast says why. This browser's own store has one writer per draft
        and ignores it. */
-    if (was && opts._base) body.baseUpdatedAt = opts._base;
+    if (was && c.base) body.baseUpdatedAt = c.base;
     var w = null;
     try { w = work(payload); } catch (e) {}
     // Something of it has not come back (keepSelf, NEVER WITHOUT): the draft that has it is not written over. One
@@ -837,31 +845,35 @@
       delete body.baseUpdatedAt;
       body.title = title + ' (copy)';
       return backend.save(null, body).then(function (sum) {
-        opts._current = sum.id;
-        opts._base = sum.updatedAt || null;
-        held(sum.id);
+        c.id = sum.id;
+        c.base = sum.updatedAt || null;
         thin = short ? sum.id : null;
-        // (Its name with it, or the next Save would put the first one's name back on it: two drafts nobody could tell apart.)
-        if (global.SkriblName && global.SkriblName.set) global.SkriblName.set(body.title);
-        opts._selfOnly = false; opts._selfTitle = body.title; selfMark(false);   // (named by the person's own Save, as below)
+        c.only = false; c.title = body.title;   // (named by the person's own Save, as below)
+        if (c === cur) {
+          held(sum.id);
+          // (Its name with it, or the next Save would put the first one's name back on it: two drafts nobody could tell apart.)
+          if (global.SkriblName && global.SkriblName.set) global.SkriblName.set(body.title);
+          selfMark(false);
+        }
+        if (!short) settled(c, k);
         opts.toast(why + ', so ' + (/^This/.test(why) ? 'yours' : 'this') + ' was saved as a copy.');
         return sum;
       }, function (e2) { opts.toast(e2.message); return null; });
     }
     return backend.save(was, body).then(function (sum) {
-      opts._current = sum.id;
-      opts._base = sum.updatedAt || null;
-      held(sum.id);
+      c.id = sum.id;
+      c.base = sum.updatedAt || null;
       thin = short ? sum.id : null;
-      keptWork = w; opts._selfOnly = false; opts._selfTitle = title; selfMark(false); owed(false);   // (keepSelf, above: the Studio has it as it is, under this name)
-      filed();
+      c.work = w; c.only = false; c.title = title;   // (keepSelf, above: the Studio has it as it is, under this name)
+      if (c === cur) { held(sum.id); selfMark(false); filed(); }
+      settled(c, k);
       // "Updated" only when it was: a local store answers a vanished id with a
       // new draft rather than an error.
       opts.toast(was && sum.id === was ? 'Draft updated' : (backend.where === 'account' ? 'Saved to your drafts' : 'Saved to drafts on this browser'));
       return sum;
     }, function (e) {
       // A draft deleted elsewhere since it was opened: save it as a new one.
-      if (was && /not found/i.test(e.message)) { opts._current = null; opts._base = null; return save(); }
+      if (was && /not found/i.test(e.message)) { c.id = null; c.base = null; return save(); }
       // Changed on another device since it was opened: keep both.
       if (was && e.conflict) return asCopy('This draft changed ' + (backend.where === 'account' ? 'on another device' : 'in another tab'));
       opts.toast(e.message);
@@ -882,7 +894,7 @@
   function asks() {
     var el = nameField();
     // (a piece that only ever kept itself, keepSelf, has not been asked its name yet)
-    if (!el || (opts._current && !opts._selfOnly) || !global.SkriblName || !global.SkriblName.open) return false;
+    if (!el || (cur.id && !cur.only) || !global.SkriblName || !global.SkriblName.open) return false;
     var v = el.value.trim();
     return !v || (global.SkriblName.isAuto && global.SkriblName.isAuto(v));
   }
@@ -891,10 +903,10 @@
        it asks anything: come back to and saved from the menu before any Done,
        the drawing was a second piece of the same name, and the name box
        offered a new date name for one that had its own. */
-    if (selfKeeps() && !opts._current && !lookedUp) {
+    if (selfKeeps() && !cur.id && !lookedUp) {
       var p0 = null, w0 = null;
       try { p0 = opts.serialize(); w0 = work(p0); } catch (e) {}
-      if (p0) return takeUp(p0, w0).then(saveAsking);
+      if (p0) return takeUp(cur, p0, w0).then(saveAsking);
     }
     if (!asks()) return save();
     // Refusals first, so the box never opens for a save that cannot happen.
@@ -988,17 +1000,16 @@
       }
       opts.load(rec.payload);
       adopt(id, rec);
-      return { id: id, base: opts._base };
+      return { id: id, base: cur.base };
     }, function (e) { opts.toast(e.message); return null; });
   }
   function adopt(id, rec) {
-    opts._current = id;
-    opts._base = rec.updatedAt || null;
+    cur = { id: id, base: rec.updatedAt || null, title: rec.title || null };
     if (global.SkriblName && rec.title) global.SkriblName.set(rec.title);
     held(id);
     // (keepSelf: the Studio has it as it was opened, so a Done with nothing new writes nothing)
-    try { keptWork = work(rec.payload); } catch (e) { keptWork = null; }
-    opts._selfOnly = selfMark(); opts._selfTitle = rec.title || null;
+    try { cur.work = work(rec.payload); } catch (e) { cur.work = null; }
+    cur.only = selfMark();
     if (pendingRelease && pendingRelease === id) { pendingRelease = null; releasingId = id; postWhenReady(); }
   }
   /* RELEASE: the draft on the canvas, the editor's own Post opens its sheet
@@ -1021,13 +1032,13 @@
      this browser last saw it, beside its id, so a drawing taken up again
      after a reload is written over only from that copy, as Save writes. */
   // What is on the canvas is the draft it was last kept as, with nothing changed since.
-  function unchanged() { try { return !!(opts && opts._current) && work(opts.serialize()) === keptWork; } catch (e) { return false; } }
+  function unchanged() { try { return !!(opts && cur.id) && work(opts.serialize()) === cur.work; } catch (e) { return false; } }
   // It is in Drafts as it stands: another tab showing it, where there is one, need not keep it too (lib/othertab.js).
   function filed(sure) { var T = global.SkriblOtherTab; if (T && T.heard && T.heard() && (sure || unchanged())) T.done(); }
   function held(id) {
     try {
       if (id) global.localStorage.setItem(heldKey(), id); else global.localStorage.removeItem(heldKey());
-      if (id && opts._base) global.localStorage.setItem(heldKey() + '.base', opts._base); else global.localStorage.removeItem(heldKey() + '.base');
+      if (id && cur.base) global.localStorage.setItem(heldKey() + '.base', cur.base); else global.localStorage.removeItem(heldKey() + '.base');
     } catch (e) {}
   }
   function heldWas() {
@@ -1106,14 +1117,16 @@
     var already = was ? backend.load(was).then(function (r) {
       try { return work(r.payload) === work(opts.serialize()); } catch (e) { return false; }
     }, function () { return false; }) : Promise.resolve(false);
+    var c = cur, k = '';
     return already.then(function (same) {
-      if (same) { filed(true); return true; }
+      if (same) { filed(true); if (selfKeeps()) settled(c, pieceKey(opts.serialize())); return true; }
       return until(mustWait).then(function () {
         if (mustWait()) throw new Error('Your ' + late() + ' is still loading.');
-        var title = (global.SkriblName && global.SkriblName.get()) || 'Untitled Skribl';
-        return backend.save(null, { kind: opts.kind, title: title, payload: opts.serialize(),
+        var title = (global.SkriblName && global.SkriblName.get()) || 'Untitled Skribl', payload = opts.serialize();
+        if (selfKeeps()) k = pieceKey(payload);
+        return backend.save(null, { kind: opts.kind, title: title, payload: payload,
                                     thumbnail: thumbFrom(opts.thumbnail && opts.thumbnail()) });
-      }).then(function (sum) { filed(true); try { settled(opts.serialize()); } catch (e) {} return sum; });
+      }).then(function (sum) { filed(true); settled(c, k); return sum; });
     });
   }
   /* WHAT A DRAWING IS, to tell one from another: what the editor would save,
@@ -1458,7 +1471,6 @@
               editor's menu link, toast(msg)} */
     init: function (o) {
       opts = o;
-      opts._current = null;
       var saveBtn = doc.getElementById('saveCloudDraftItem');
       var openBtn = doc.getElementById('openCloudDraftItem');
       if (saveBtn) saveBtn.addEventListener('click', function () { if (opts.closeMenu) opts.closeMenu(); saveAsking(); });
@@ -1476,23 +1488,22 @@
     // `laid`: a document has just been laid in, over what this lets go of (the Pad's load; park, below, came before it).
     // It is not what an Undo asks back: New's own Undo lays its drawing in so, and then asks for what New let go of.
     forget: function (laid) {
-      var was = opts ? opts._current : null;
+      var was = opts ? cur.id : null;
       if (opts) {
         if (!laid) park();
-        if (was || !laid) forgot[was || ''] = { base: opts._base, work: keptWork, only: opts._selfOnly, title: opts._selfTitle, owed: owed() };
+        if (was || !laid) { cur.owed = owed(); forgot[was || ''] = cur; }
         if (selfKeeps()) owed(false);
-        opts._current = null; opts._base = null; held(null);
-        keptWork = null; opts._selfOnly = false; opts._selfTitle = null;
+        cur = { id: null };
+        held(null);
       }
       return was;
     },
     resume: function (id) {
-      var f = forgot[id || ''] || {};
       if (!opts) return;
-      if (f.owed && selfKeeps()) owed(true);
-      if (!id) return;
-      opts._current = id; opts._base = f.base || null; held(id);
-      keptWork = f.work || null; opts._selfOnly = !!f.only; opts._selfTitle = f.title || null;
+      cur = forgot[id || ''] || { id: id || null };
+      held(cur.id);
+      if (cur.only) selfMark(true);   // (its save may have landed since)
+      if (cur.owed && selfKeeps()) owed(true);
     },
     park: park,   // before a document is laid in over the canvas (the Pad's load)
     /* What a parsed file is, before an editor opens it: 'pad', 'flip',
@@ -1501,13 +1512,13 @@
     /* SAVED MEANS SAVED IN THE STUDIO: the Pad asks as Done says Saved. */
     keepSelf: keepSelf,
     keeping: function () { return keepRun; },
-    current: function () { return opts ? opts._current : null; },
+    current: function () { return opts ? cur.id : null; },
     unchanged: unchanged,
-    base: function () { return opts && opts._current ? opts._base : null; },
+    base: function () { return opts && cur.id ? cur.base : null; },
     arriving: function () { return arrived; },
     /* The draft a host's Release opened, while it is still the one on the
        canvas: what its Post as art names, so the host lets it go with the post. */
-    releasing: function () { return opts && releasingId && opts._current === releasingId && !late() ? releasingId : null; },
+    releasing: function () { return opts && releasingId && cur.id === releasingId && !late() ? releasingId : null; },
     where: function () { return backend.where; },
     /* For a page that lists drafts without editing one (the Library's Drafts
        tab, v317): the same storage the sheet reads, so the two cannot differ. */
@@ -1529,11 +1540,11 @@
        while media is still being read, and the drawing is kept another way. */
     keepShown: function () {
       if (!opts || late()) return Promise.resolve(false);   // (not without what has not come back: it waits whole instead)
-      var payload;
-      try { payload = opts.serialize(); } catch (e) { return Promise.resolve(false); }
+      var payload, c = cur, k = '';
+      try { payload = opts.serialize(); if (selfKeeps()) k = pieceKey(payload); } catch (e) { return Promise.resolve(false); }
       var title = (global.SkriblName && global.SkriblName.get()) || 'Untitled Skribl';
       return backend.save(null, { kind: opts.kind, title: title, payload: payload, thumbnail: thumbFrom(opts.thumbnail && opts.thumbnail()) })
-        .then(function () { filed(true); return true; });
+        .then(function () { filed(true); settled(c, k); return true; });
     },
     rowEnd: rowEnd,
     saveFile: saveFile,
