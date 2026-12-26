@@ -1073,7 +1073,6 @@ rather than a shared rule.
 | `report.js` | Pad+Flip+library+gallery | "Report a problem" — the context, collected once, for both editors. |
 | `reveal.js` | Flip | REVEAL, Flip's tool that rubs the page before back onto this page (the owner's idea, Dec 5: "a tool on flip like an eraser that allows you to erase the canvas and reveal the onion skin"; their pick, A: "A is it"). |
 | `rewrap.js` | Pad+Flip | WRAP IT AGAIN (DECISIONS.md, "Wrap, mocked", answer 11): the editor opened on a drawing its author has already posted, to change what shows before Play and nothing else. |
-| `tostudio.js` | Pad+Flip | WHAT THE STUDIO IS OWED, KEPT WHOLE UNTIL IT HAS IT (Dec 26): a drawing Done could not send, in this browser's store for its own person, and sent whatever the canvas holds by then. Comes once the page is up (`_skribl_vendor.html`). |
 | `savedrafts.js` | Pad+Flip+library | Saved drafts — ⋯ "Save draft" and "Open a draft…" on both editors (v316), and the Library's Drafts tab (v317). |
 | `savefile.js` | Pad+Flip | SAVE TO PHOTOS: on a phone or a tablet an exported picture, GIF or video waits in the Export sheet for the phone's own share sheet; elsewhere it downloads, as before. |
 | `scrubkeys.js` | Pad+Flip+player+library+in-post | Keyboard operation and live value for the three playback scrubbers. |
@@ -1097,6 +1096,7 @@ rather than a shared rule.
 | `toolscroll.js` | Pad+Flip | The toolbar on the smallest screens -- Pad's, and Flip's since the dock redesign: one row that scrolls, and says so. |
 | `toolshelf.js` | Pad+Flip | Tool shelf + overflow tray — shared by Pad and Flip. |
 | `tooltip.js` | Pad+Flip+library+gallery+host gallery | Styled tooltips, replacing the browser's. |
+| `tostudio.js` | Pad+Flip | WHAT THE STUDIO IS OWED, KEPT WHOLE UNTIL IT HAS IT (Dec 26; both editors). |
 | `videopage.js` | Pad+Flip | YOUR VIDEO: the page of the Export sheet a video is seen on before it is made. |
 | `videorecord.js` | Pad+Flip | The video both editors make where WebCodecs cannot make an MP4: ONE exporter. |
 | `watchfull.js` | Pad+Flip | Full screen in the editors: the drawing as big as the screen goes, while it plays. |
