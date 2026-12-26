@@ -93,8 +93,11 @@ class Tab:
     def types(self, title, caption):
         """Typed on the Post sheet, a letter at a time, and the sheet put away unposted."""
         self.pg.click("#postBtn")
-        until(self.pg, "() => { const c = document.getElementById('postCaptionInput'); return c && c.offsetParent; }", timeout=6000)
+        until(self.pg, "() => { const c = document.getElementById('postTitleInput'); return c && c.offsetParent; }", timeout=6000)
         self.pg.wait_for_timeout(300)
+        if self.pg.locator("#postCaptionAdd").is_visible():   # (the caption folds: "Add a caption")
+            self.pg.click("#postCaptionAdd")
+        until(self.pg, "() => { const c = document.getElementById('postCaptionInput'); return c && c.offsetParent; }", timeout=6000)
         self.pg.fill("#postTitleInput", "")
         self.pg.type("#postTitleInput", title)
         self.pg.type("#postCaptionInput", caption)
@@ -154,13 +157,14 @@ with sync_playwright() as p:
               there == MINE and sorted(json.dumps(d["post"], sort_keys=True) for d in filed2) == sorted(json.dumps(w, sort_keys=True) for w in (MINE, THEIRS)),
               json.dumps({"on the sheet": there, "in Drafts": filed2}))
         c.kept()
-        # NOWHERE ELSE: a post, the menu's file, a file from the list.
+        # NOWHERE ELSE: a post (which carries its caption as its caption, and no copy of the sheet), the menu's file, a
+        # file from the list.
         out = c.pg.evaluate(f"""async (id) => {{ const has = (d) => JSON.stringify(d).indexOf('harbour') >= 0;
           let saved = null; const make = URL.createObjectURL; URL.createObjectURL = (b) => {{ saved = b; return make.call(URL, b); }};
           const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () {{}};
           try {{ await SkriblSavedDrafts.saveFile({{ id }}); }} finally {{ HTMLAnchorElement.prototype.click = click; URL.createObjectURL = make; }}
           const text = saved ? await saved.text() : '';
-          return {{ post: has(({c.e['sent']})()), file: has(({c.e['file']})()), 'a file from Drafts': text.indexOf('harbour') >= 0, 'that file is a drawing': text.indexOf('"frames"') >= 0 }}; }}""",
+          return {{ post: 'post' in ({c.e['sent']})(), file: has(({c.e['file']})()), 'a file from Drafts': text.indexOf('harbour') >= 0, 'that file is a drawing': text.indexOf('"frames"') >= 0 }}; }}""",
                             filed[0]["id"] if filed else "")
         check(f"{ed}: ...and they go nowhere else: not in a post, nor in a file, the menu's or one saved from the list of drafts",
               out == {"post": False, "file": False, "a file from Drafts": False, "that file is a drawing": True}, json.dumps(out))
