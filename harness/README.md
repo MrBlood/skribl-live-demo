@@ -2156,6 +2156,16 @@ stays a sleep.
   a page in two tabs, what is typed in two, the tabs taking turns, a post
   letting go of its own drawing alone). Section 11 (no page, console or CSP
   errors) runs in both.
+- `verify_keepdrawing3.py` (the Pad) and `verify_keepdrawing4.py` (Flip) — its
+  third part (`KEEPDRAWING_HALF=3`, section 15), ONE DRAWING OPEN IN TWO TABS OF
+  ONE DOOR: New in the second, or every line undone, and another drawn; the
+  first closed untouched, asleep, or thrown away with no last word: the first
+  is offered, whole, its photo with it. Nothing asked where it was drawn on,
+  New undone, or posted. And a drawing opened again to change, undone to
+  nothing: the next line is in its replay. `KEEP_ED=both` runs both editors,
+  `KEEP_STORY=<words>` the stories with those words. TO SILENCE A PAGE, take
+  its ears before its own scripts (`EARS` there): a listener added later, even
+  a capturing one, stops nothing that Chromium gives the window itself.
 - `verify_editpost.py` — Edit post (docs/SOCIAL-SITE.md section 88;
   docs/INTEGRATION.md, "Changing a posted drawing"), through the demo's own
   app on a server of its own with the two-hands switch on: saving (words,

@@ -1215,6 +1215,15 @@ def _site_rows(bb, at_site, at_other):
                mark: !!m && getComputedStyle(m).display !== 'none' && m.getClientRects().length > 0, recording: document.body.classList.contains('recording'),
                said: !!say && !say.hidden && say.classList.contains('show'), play: !document.getElementById('playWrap').hidden,
                over: document.querySelector('.header').classList.contains('over-canvas'), fading: t.getAnimations().length }; }"""
+    def rests(away):
+        """The tab once it has come to rest, away or back, its fade over. WAITED FOR, NEVER A PAUSE: main was red after
+        #1550 on a runner that held the page up past this row's four tenths of a second, the fade begun and not over."""
+        try:
+            q.wait_for_function("(a) => { const t = document.getElementById('modeTab'); return t.classList.contains('away') === a"
+                                " && getComputedStyle(t).opacity === (a ? '0' : '1') && !t.getAnimations().length; }", arg=away, timeout=8000)
+        except Exception:  # noqa: BLE001 -- the row says what is there
+            pass
+        return q.evaluate(SEEN)
     goes = {"rest": q.evaluate(SEEN)}
     cv = q.locator("#canvas").bounding_box()
     q.mouse.move(cv["x"] + 0.25 * cv["width"], cv["y"] + 0.45 * cv["height"])
@@ -1230,8 +1239,7 @@ def _site_rows(bb, at_site, at_other):
     # that does not read it every frame: a check of motion must not help the motion.)
     q.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
     goes["as the line shows"] = q.evaluate(SEEN)
-    q.wait_for_timeout(600)
-    goes["the Saved line"] = q.evaluate(SEEN)
+    goes["the Saved line"] = rests(True)
     try:
         q.wait_for_function("() => { const s = document.getElementById('toast'); return s.hidden || !s.classList.contains('show'); }", timeout=10000)
         q.wait_for_function(TAB_SHOWN, timeout=5000)
@@ -1283,28 +1291,26 @@ def _site_rows(bb, at_site, at_other):
     # The paper under the bar: lib/headerglass.js says so on the header. Said here in its place, with the bar at
     # rest, so that the tab's own answer to it is what is read (a drawer open also takes the frame off the screen).
     q.evaluate("() => document.querySelector('.header').classList.add('over-canvas')")
-    q.wait_for_timeout(400)
-    goes["under the bar"] = q.evaluate(SEEN)
+    goes["under the bar"] = rests(True)
     q.evaluate("() => document.querySelector('.header').classList.remove('over-canvas')")
-    q.wait_for_timeout(400)
-    goes["out again"] = q.evaluate(SEEN)
+    goes["out again"] = rests(False)
     q.evaluate("() => document.getElementById('penToolBtn').click()")
     q.wait_for_timeout(900)
-    goes["a drawer open"] = q.evaluate(SEEN)
+    goes["a drawer open"] = rests(True)
     q.evaluate("() => document.getElementById('penToolBtn').click()")
     q.wait_for_timeout(900)
-    goes["the drawer shut"] = q.evaluate(SEEN)
+    goes["the drawer shut"] = rests(False)
     # THE NAME'S BAR (Dec 23, the tab's first day): the menu's Save opens it under the header, its card ends
     # 12px over the paper on a phone, and the tab, 17 tall, stood 5px into it. Opened by the menu's own row.
     q.evaluate("() => document.getElementById('menuBtn').click()")
     q.wait_for_timeout(500)
     q.evaluate("() => document.getElementById('saveCloudDraftItem').click()")
     q.wait_for_timeout(1000)
-    goes["the name's bar open"] = dict(q.evaluate(SEEN), bar=q.evaluate("""() => { const s = document.getElementById('nameShell'), t = document.getElementById('modeTab').getBoundingClientRect(), b = s.getBoundingClientRect();
+    goes["the name's bar open"] = dict(rests(True), bar=q.evaluate("""() => { const s = document.getElementById('nameShell'), t = document.getElementById('modeTab').getBoundingClientRect(), b = s.getBoundingClientRect();
       return { open: s.classList.contains('open'), into: Math.round((b.bottom - t.top) * 10) / 10 }; }"""))
     q.keyboard.press("Escape")
     q.wait_for_timeout(1000)
-    goes["the name's bar shut"] = q.evaluate(SEEN)
+    goes["the name's bar shut"] = rests(False)
     # ITS FOOT IS THE PAPER'S TOP EDGE WHEREVER THE PAPER IS. Tune open on a phone leaves the paper on a part
     # of a pixel (its drawer's height is not whole), and the last of the drawer's fall moves the paper without
     # resizing it: the tab's foot was rounded off the paper's edge and then left half a pixel into it. Which
@@ -1336,11 +1342,9 @@ def _site_rows(bb, at_site, at_other):
       p.className = 'da-pill'; p.id = 'aPill'; p.textContent = 'Drawing back';
       p.style.cssText = 'position:fixed;left:' + (t.left - 40) + 'px;top:' + (t.top - 2) + 'px;width:' + (t.width + 80) + 'px;height:40px';
       document.body.appendChild(p); }""")
-    q.wait_for_timeout(400)
-    goes["a pill on it"] = q.evaluate(SEEN)
+    goes["a pill on it"] = rests(True)
     q.evaluate("() => document.getElementById('aPill').remove()")
-    q.wait_for_timeout(400)
-    goes["the pill gone"] = q.evaluate(SEEN)
+    goes["the pill gone"] = rests(False)
     q.evaluate("() => document.body.classList.add('player-mode')")
     goes["player"] = q.evaluate("() => getComputedStyle(document.getElementById('modeTab')).display")
     q.evaluate("() => document.body.classList.remove('player-mode')")

@@ -13704,6 +13704,11 @@ if(window.SkriblKeep) window.SkriblKeep.attach({
   editor: 'flip',
   empty: () => !frames.some(f => f.strokes && f.strokes.length) && (!!_db || (frames.length === 1 && !bgImage && !musicData)) && !wordsWaiting(),
   busy: flipMediaBusy,
+  first: () => {
+    const lines = [];
+    for(const f of frames){ if(lines.length > 23) break; for(const q of f.strokes) if(q.start && lines.push(q) > 23) break; }
+    return { at: (flipTakes[0] || {}).at, n: frames.reduce((n, f) => n + f.strokeGroups.length, 0), lines };
+  },
   shape: () => CW + 'x' + CH + 'x' + frames.length,
   text: () => JSON.stringify(serializeFlip({ media: false, recipes: true, pack: true })),
   media: () => ({ photo: (!_db && bgImage) || null, music: (!_db && musicData) || null,
