@@ -120,6 +120,7 @@ GENERATED = {"harness/LAST-RUN.txt", "SHA256SUMS", "README.md",
 # times, and it is the only thing that does.
 BATCHES = [
     ["verify_ux.py"],                      # size
+    ["verify_postresult.py"],              # its section on what is offered once a drawing is posted, on its own since Dec 25: the shared server
     ["verify_a11y.py"],                    # measures — keys against a playing scrubber
     ["verify_a11ypages.py"],               # measures — taps on a playing Flip and Pad, read as they settle
     ["verify_tools.py"],                   # size
