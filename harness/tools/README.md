@@ -178,6 +178,13 @@ editor's next colour mock from it.
 
 ## Checks shown red
 
+`pressglass.py` presses every button of the Pad or of Flip on that phone's
+page and compares the screen before and after: a press that changes nothing on
+it told nobody anything (the owner, Dec 25: "If you click a button it should
+tell you its outcome unless it's a link"). What a press reveals is pressed too.
+Its first walk, 201 presses, found the Post sheet's Copy link silent in both
+editors. The site's own buttons are a suite, `verify_outcomes.py`.
+
 `breaks.py` runs a new check against each part broken on its own server
 (WORKING-AGREEMENTS.md, "Calibrate the instrument before believing it"): a
 JSON file names the suite, the variable that runs part of it, and the breaks,

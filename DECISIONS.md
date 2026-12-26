@@ -79334,3 +79334,72 @@ NOT TESTED HERE: an iPhone (docs/DEVICE-CHECKLIST.md, "A button tells you what i
 LEARNED: THE GLASS IS AN INSTRUMENT OF ITS OWN. A picture before and one after need no list of what a button should do,
 and found in ten minutes what every suite of that sheet had pressed for months: they asked the clipboard, never the
 person.
+
+## After v331 -- Handoff, Dec 25 night: the drawing lost between two tabs, and buttons that say what they did; two more fixes written and not run
+
+WHERE THINGS STAND (Dec 25, about 11:15 PM). This session began on the afternoon handoff's note, at about 4:50 PM: the
+owner's "Yes" to opening it came then, not at 3:05 as the session before had first counted it.
+- MERGED, four, each with its entry above: #1545 (d152136, 5:12 PM), main's reds, checks alone; #1546 (933b827,
+  8:26 PM), ONE DRAWING OPEN IN TWO TABS IS NOT LOST, on the Pad and Flip; #1547 (fcbf546, 9:54 PM), A BUTTON TELLS ITS
+  OUTCOME, the owner's ask of the evening; #1548 (8bd7132, 11:03 PM), the same inside the Pad and Flip.
+- MAIN'S RUNS, every job read: after #1545, #1546 and #1547 GREEN, 30 of 30 each. AFTER #1548: MAINLAST. No issue is
+  open (#1543 closed itself).
+- THE LIVE SITE: looked at from outside at about 5 PM (a stranger sees only "Coming soon."; all 219 scripts and styles
+  main's byte for byte). NOT LOOKED AT since #1546: skribl/static/lib/othertab.js, lib/postsheet.js and
+  social/static/social.js are the three to compare.
+- NOT SEALED since v331.
+
+WHAT THE OWNER SAID, all of it: "Where are we" (5:08 PM); the copy-link message (about 6:05 PM, whole in its entry,
+and in docs/MISSION.md as the 228th quote); "B" (7:27 PM). It is a rule now: WORKING-AGREEMENTS, "A button tells its
+outcome".
+
+NEXT, IN THIS ORDER, each a bug fix of its own (rows first, each red on main; then the mend; breaks; its suites):
+1. WORDS TYPED FOR A POST. `cal/words-for-a-post`, two commits on main, WRITTEN AND NEVER RUN: a draft carries the Post
+   sheet's title and caption (`post`), by Save, by "Open it", by "Keep for later" and by a draft opened over a drawing,
+   and never a post or a file. `harness/verify_postwords.py` (both editors) is its suite. TO DO: the suite red on main,
+   green on it; breaks; verify_drafts, verify_clouddrafts, verify_twotabs and 2, verify_flipdraft, verify_posttitle,
+   verify_library, verify_padedges, verify_socialart, verify_firstopen; its lines in harness/README.md, shard.py,
+   release_run.py, START-HERE.md and here. It adds 106 B to the Pad's first open, which has 402 left.
+2. NOTHING ASKS THE STORE AGAIN, and a paper that did not come back is invisible. `cal/ask-the-store-again`, one commit
+   on top of it, WRITTEN AND NEVER RUN (editor_draft.js `askStoreAgain`, `wrapLost`, `padOwed`; verify_ownbytes
+   section 19, run by verify_ownbytes4.py). IT IS OVER THE PAD'S LINE by about 400 B: all of it is needed only once
+   something did not come, so it goes in a file loaded after one can draw, or behind drawing first's next piece.
+3. THE THIRD KEEPER, a drawing made over a page: the same loss between two tabs, thought through in FUTURE.md 6bi 5.
+4. FLIP'S OWN BYTES: a simpler shape is written there too. Rehearsed; the owner's word before a cold read.
+THEN SPEED, now overdue by a third day: drawing first's next piece (How it works' markup out of the first open) is the
+next piece in both senses, 402 B being all the Pad has left; the owner's idea of loading the Pad's files while the
+splash plays, measured beside `cal/pad-ahead`; and Blooby's own Gallery's reads counted before anything is proposed.
+THEN the rest of the walk in the phone's own frame, toward one board; security's leftovers; the checks' hour (main's
+only slow ones now: verify_musicdoors 522 s here beside others, verify_outcomes to be timed on CI).
+
+WAITING FOR THE OWNER: nothing asked and unanswered. TOLD, AND THEIRS TO CHANGE: a tab asleep before the second one
+opened, and then thrown away, still loses its drawing (Cal's pick: leave it). NOT READ COLD: #1546; a helper is the
+owner's word.
+
+THE SEVEN WORDS, where each stands after this session:
+- DOES IT WORK, EDGE CASES: a whole drawing lost between two tabs, mended by every door found; three smaller ones found
+  reading that mend again.
+- ERROR HANDLING: what did not go is said in view, in every menu of the site and on the Post sheet.
+- UI/UX, IS IT BEAUTIFUL: the owner's own ask, built as they picked it. "B" is theirs over Cal's.
+- SPEED, EFFICIENCY, PERFORMANCE: NOTHING, A THIRD DAY; the Pad's first open is 1,801 B heavier than this morning.
+- SECURITY: nothing.
+- THE CHECKS' HOUR: about forty minutes on main's reds; verify_ux's posted row out on its own.
+
+LEARNED, beyond each entry's own:
+- "WHERE" IS ASKED OF EVERY "SAYS SO". Three rows had passed for weeks on words under Delete, and every suite of the Post
+  sheet had pressed a Copy link that answered under it.
+- A PICTURE BEFORE A PRESS AND ONE AFTER IT is a check that needs no list (harness/tools/pressglass.py).
+- A BACKGROUND JOB HAS TWO HOURS, ITS WAITING INCLUDED. One that began by waiting for another was stopped at the end of
+  its own work. Start it when what it waits for is over.
+- THE SUITES THE LAST RUN HAD NOT REACHED GO FIRST IN THE NEXT ONE.
+- THE GATE'S OWN LIST BEFORE THE PUSH earned its minute and a half again (a shared word typed out in a comment).
+- A HOST'S PAGE LOADED FOR THE FIRST TIME ON A FRESH SERVER TAKES SEVEN SECONDS here, more with three at once: open it
+  once before timing or walking it.
+
+STALENESS, CHECKED (docs/TIDY.md): the session's worktrees removed but this branch's; no stash; START-HERE's
+invariants, harness/README.md, shard.py, release_run.py and docs/DEVICE-CHECKLIST.md carry each fix; FUTURE.md 6bi 5
+says what is written and not run; WORKING-AGREEMENTS has the owner's rule and the count; docs/NEXT-SESSION.md has the
+next note. `verify_docs` green.
+- GITHUB'S BRANCHES, merged and the owner's to delete with the older ones: cal/two-tabs-one-drawing,
+  cal/a-button-says-what-it-did, cal/post-sheet-copied, cal/four-checks, and cal/handoff-dec25-night once this has
+  merged. KEPT: cal/words-for-a-post, cal/ask-the-store-again, cal/pad-ahead.
