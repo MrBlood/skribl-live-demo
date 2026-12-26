@@ -1258,6 +1258,30 @@
   if (kept) adopt(function () { sheet.open(null); lift(); grow(); });
   else bring();
 
+  /* ---- THE PAD'S FILES, ASKED FOR BEFORE THE PAD IS (an experiment, not for merging as it is) ---------- */
+  /* The owner's idea (Dec 26): fetch them while the splash plays. Beside it, his plan of Nov 8: as a finger
+     touches the pencil. Which of the two is the rig's to say (window.__ahead), so both are measured on one
+     tree. The page is read for the addresses of its scripts and styles, and each is fetched quietly into the
+     browser's own cache: nothing runs and nothing shows. */
+  var aheadAsked = false;
+  function ahead() {
+    if (aheadAsked) return;
+    aheadAsked = true;
+    var c = window.navigator.connection, pad = doc.getElementById('composePad');
+    var at = pad && pad.getAttribute('data-compose');
+    if (!at || (c && c.saveData) || !window.fetch) return;
+    fetch(at, { credentials: 'same-origin', priority: 'low' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
+      var had = {}, m, re = /<(?:script[^>]*? src|link rel="stylesheet" href)="(\/[^"]+\?v=[0-9a-f]+)"/g;
+      while ((m = re.exec(html))) if (!had[m[1]]) { had[m[1]] = 1; fetch(m[1], { credentials: 'same-origin', priority: 'low' }).catch(function () {}); }
+      window.__aheadN = Object.keys(had).length;
+    }).catch(function () {});
+  }
+  var when = window.__ahead || '';
+  if (/touch/.test(when)) openers.forEach(function (b) { b.addEventListener('touchstart', ahead, { passive: true }); b.addEventListener('pointerdown', ahead, { passive: true }); });
+  if (/splash/.test(when) && doc.documentElement.classList.contains('is-splashing')) {
+    if (doc.readyState === 'complete') ahead(); else window.addEventListener('load', ahead);
+  }
+
   /* ---- Make, asked for by its address ------------------------------------- */
   /* MAKE YOUR OWN (the cohesion review's fifth decision, the owner's "All
      yes" to its mock, Dec 9): a drawing's link at the site's address says
