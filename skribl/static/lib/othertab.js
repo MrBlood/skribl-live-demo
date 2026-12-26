@@ -78,13 +78,15 @@
  * When nothing is, it waits as any other tab's does. And it asks at once when
  * the slot is emptied by another tab: one the browser throws away in the
  * background says nothing as it goes. NOR DOES ONE ALREADY ASLEEP hear that,
- * so the tab letting the drawing go sets it aside for the page it came from,
- * if that page answered the roll call as this one opened and has not said it
- * was going (leave). A copy set aside so is marked (`let`): it goes again when
- * the drawing turns out to be in the slot after all (New undone). What was
- * posted, or filed in Drafts, as it stands or drawn on since, is kept already
- * and waits for nobody (done; lib/savedrafts.js unchanged). What is left: a
- * tab asleep before the other one opened.
+ * so the tab letting the drawing go sets it aside, as it opened it, for the
+ * page it came from, if that page answered the roll call as this one opened
+ * and has not said it was going (leave). A copy set aside so is marked
+ * (`let`): it goes again when the drawing turns out to be whole in the slot
+ * after all (New undone), or in another that waits. What was posted, or filed
+ * in Drafts, as it stands or drawn on since, is kept already and waits for
+ * nobody (done; lib/savedrafts.js unchanged); nor does one that waits already,
+ * left by a tab that had opened it and has gone. What is left: a tab asleep
+ * before the other one opened.
  *
  * EACH DRAWING'S OWN BYTES (the developer audit of Dec 24, its fifth: "a
  * drawing can come back over another tab's photo"). A photo, a song and a
@@ -228,10 +230,10 @@
      TABS)? `a` is the copy, `b` the drawing, both as kept. Begun at two moments
      they are two drawings, whatever they share (the same word, typed first in
      each, begins its lines in the same places). Else one of its lines is
-     enough, undone ones too (`whole`: every one of them); with none of its
-     own, its photo's or its song's own key, or the words waiting in Text's
-     box. A copy that will not read holds nothing: the drawing waits, and
-     nothing is lost. */
+     enough, undone ones too; with none of its own, its photo's or its song's
+     own key, or the words waiting in Text's box. `whole`: all there is of it,
+     every line and each of those. A copy that will not read holds nothing:
+     the drawing waits, and nothing is lost. */
   function starts(d) {
     var P = global.SkriblPointPack, out = {};
     function take(list, packed) {
@@ -246,9 +248,12 @@
   function carries(a, b, whole) {
     try {
       if (begun(a) && begun(b) && begun(a) !== begun(b)) return false;
-      var theirs = starts(a), mine = Object.keys(starts(b));
-      if (mine.length) return mine[whole ? 'every' : 'some'](function (k) { return theirs[k]; });
-      return ['photoMeta', 'musicMeta'].some(function (k) { return a[k] && b[k] && a[k].id && a[k].id === b[k].id; }) || (!!b.text && a.text === b.text);
+      var theirs = starts(a), lines = Object.keys(starts(b)).map(function (k) { return !!theirs[k]; });
+      var rest = ['photoMeta', 'musicMeta'].filter(function (k) { return b[k] && b[k].id; })
+        .map(function (k) { return !!a[k] && a[k].id === b[k].id; }).concat(b.text ? [a.text === b.text] : []);
+      if (!whole) return (lines.length ? lines : rest).some(Boolean);
+      var all = lines.concat(rest, b.mediaInIdb ? [!!a.mediaInIdb] : []);   // (a flip's photo and song have no key yet)
+      return !!all.length && all.every(Boolean);
     } catch (_) { return false; }
   }
   // A drawing as it stands, in a few characters (done): its lines, their colours, its media and its waiting words.
@@ -344,6 +349,8 @@
       if (frozen) return;
       var s = ls();
       if (!s) throw new Error('no localStorage');
+      // (Every line of what this page opened undone, and another drawn: leave, below.)
+      if (opened && alive[from] && !carries(JSON.parse(text), opened)) leave();
       var o = owner();
       var cur = s.getItem(key);
       if (cur && !mine(o)) {
@@ -383,19 +390,41 @@
       }
     }
     function elsewhere(d) { return (parsed(DONE) || []).indexOf(sum(d)) >= 0; }
+    // What waits beside the slot, this page's own left out: the newest first.
+    function beside() {
+      var s = ls(), out = [];
+      for (var i = 0; s && i < s.length; i++) {
+        var k = s.key(i), rec = k && k.indexOf(WAIT) === 0 && parsed(k);
+        if (rec && rec.data && rec.w !== me) out.push({ key: k, w: rec.w, at: rec.at || 0, data: rec.data, let: rec.let });
+      }
+      return out.sort(function (a, b) { return b.at - a.at; });
+    }
+    // Is all of drawing `d` in one of these?
+    function among(list, d) {
+      return list.some(function (w) { try { return carries(JSON.parse(w.data), d, true); } catch (_) { return false; } });
+    }
+    function open(w) { return !!alive[w.w]; }
+    function shut(w) { return !alive[w.w]; }
     function aside() {
       if (!its || frozen || !ls()) return;
       try {
         var d = its(), there = parsed(key), had = parsed(WAIT + me), S = global.SkriblSavedDrafts;
-        if (!d || (there && carries(there, d)) || elsewhere(d) || (S && S.unchanged && S.unchanged())) {
+        if (!d || (there && carries(there, d)) || elsewhere(d) || (S && S.unchanged && S.unchanged())
+            // ...or it waits already, left by a tab that had opened it and has gone. (An open tab's copy is that tab's to take away.)
+            || among(beside().filter(shut), d)) {
           if (had && had.let) ls().removeItem(WAIT + me);   // one copy too many
         } else if (!had || had.let) put(me, wrote || Date.now(), JSON.stringify(d));
       } catch (e) { console.error('[skribl] the drawing here could not be kept beside another tab\u2019s:', e); }
     }
+    /* The drawing this page opened goes from here, and the page it came from
+       may still show it: it waits for that one as this one opened it. Not
+       where that page has written it down itself since: in the slot, or
+       waiting under its own name with whatever it drew on. */
     function leave() {
       try {
-        var cur = from && alive[from] && mine(owner()) && ls().getItem(key);
-        if (cur && !elsewhere(JSON.parse(cur))) put(from, Date.now(), cur);
+        if (opened && alive[from] && !elsewhere(opened) && !parsed(WAIT + from) && (mine(owner()) || !carries(parsed(key) || {}, opened))) {
+          put(from, Date.now(), JSON.stringify(opened));
+        }
       } catch (e) { console.error('[skribl] a drawing let go could not be kept for the tab it came from:', e); }
       from = opened = null;
     }
@@ -405,11 +434,10 @@
       var d = !frozen && ls() ? its() : null;
       if (!d) return;
       try {
-        var l = [sum(d)];
-        if (opened && carries(d, opened)) l.push(sum(opened));
-        ls().setItem(DONE, JSON.stringify(l.concat(parsed(DONE) || []).slice(0, 12)));
+        said(opened && carries(d, opened) ? [sum(d), sum(opened)] : [sum(d)]);
       } catch (_) {}
     }
+    function said(l) { ls().setItem(DONE, JSON.stringify(l.concat(parsed(DONE) || []).slice(0, 12))); }
 
     function remove() {
       var s = ls();
@@ -449,27 +477,20 @@
     }
 
     function waiting() {
-      var s = ls(), out = [];
-      if (!s) return out;
-      for (var i = 0; i < s.length; i++) {
-        var k = s.key(i);
-        if (!k || k.indexOf(WAIT) !== 0) continue;
-        try {
-          var rec = JSON.parse(s.getItem(k));
-          if (rec && rec.data && rec.w !== me && !alive[rec.w]) out.push({ key: k, at: rec.at || 0, data: rec.data, let: rec.let });
-        } catch (_) {}
-      }
-      // One set aside whose drawing is whole in the slot after all (New was undone), or that waits twice (two tabs
-      // showed it): no question of it.
-      var seen = {};
-      return out.sort(function (a, b) { return b.at - a.at; }).filter(function (w) {
-        var again = false;
-        try {
-          if (w.let) { var d = JSON.parse(w.data), t = sum(d); again = seen[t] || carries(parsed(key) || {}, d, true); seen[t] = true; }
-        } catch (_) {}
-        if (again) s.removeItem(w.key);
-        return !again;
+      var all = beside(), out = all.filter(shut);
+      /* One set aside whose drawing is whole in the slot after all (New was
+         undone), or in another that waits (two tabs showed it), is a copy too
+         many; whole in an open tab's, it is that tab's and not asked about.
+         The oldest first, so that of two alike the newest stays. */
+      out.slice().reverse().forEach(function (w) {
+        var d, rest = out.filter(function (o) { return o !== w; });
+        try { d = w.let && JSON.parse(w.data); } catch (_) {}
+        if (!d) return;
+        if (carries(parsed(key) || {}, d, true) || among(rest, d)) ls().removeItem(w.key);
+        else if (!among(all.filter(open), d)) return;
+        out = rest;
       });
+      return out;
     }
 
     /* Every drawing this slot keeps, as text, for whoever asks what they
@@ -574,7 +595,7 @@
             laterBtn.disabled = openBtn.disabled = false;
             if (!ok) return;   // not kept: it stays waiting, and the editor said why
             owed = null;       // the editor said where it went: that was the note
-            try { ls().removeItem(entry.key); } catch (_) {}
+            try { ls().removeItem(entry.key); said([sum(JSON.parse(entry.data))]); } catch (_) {}
             go();
           }, function () { laterBtn.disabled = openBtn.disabled = false; });
         };

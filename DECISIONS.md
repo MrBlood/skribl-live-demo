@@ -79158,13 +79158,15 @@ THE MEND (lib/othertab.js, one module for both editors; the header there has it 
   song's own key; or its waiting words. Begun at another moment (its first take's), it is another drawing whatever it
   shares: Text's first word lands in the same places in two drawings.
 - IT ASKS AT ONCE WHEN ANOTHER TAB EMPTIES THE SLOT, not only as it goes: one the browser throws away says nothing.
-- AND THE TAB LETTING THE DRAWING GO SETS IT ASIDE FOR THE PAGE IT CAME FROM (`leave`), by every door, if that page
-  answered the roll call as this one opened and has not said it was going (a page says so now, as it goes). A tab
-  asleep in the background, as a phone's is, hears nothing at all.
+- AND THE TAB LETTING THE DRAWING GO SETS IT ASIDE FOR THE PAGE IT CAME FROM (`leave`), as it opened it, which is how
+  that page still shows it; by every door, if that page answered the roll call as this one opened and has not said it
+  was going (a page says so now, as it goes). A tab asleep in the background, as a phone's is, hears nothing at all.
 - NOTHING IS ASKED WHERE NOTHING IS LOST. Posted, or filed in Drafts, as it stands, a drawing is said to be kept
   elsewhere (`SkriblOtherTab.done`; a tab asks Drafts about its own: `SkriblSavedDrafts.unchanged`), and so is the
-  state it was opened in, drawn on since and then posted. A copy set aside is marked (`let`), and goes again when
-  every line of it is back in the slot (New undone), or when two tabs set the same one aside.
+  state it was opened in, drawn on since and then posted; and so is one a third tab was asked about and kept for
+  later. One that waits already, left by a tab that had opened it and has gone, is not set aside a second time. A copy
+  set aside is marked (`let`), and goes again when all of it is back in the slot (New undone), or in another that
+  waits (two tabs set the same one aside); while an open tab has it, it is not asked about.
 - FLIP, BESIDE IT: a waiting flip made by "Open it" where Drafts would not take it said nothing of the photo it had
   left in the store, so Keep for later filed it without it. It says so now, as a save's copy does, and stays waiting.
 
@@ -79176,6 +79178,20 @@ FOUND READING IT AGAIN BEFORE THE BREAKS, each now a row: a posted drawing asked
 second tab opened, or drawn on in the second and posted from there; a piece the Studio had already kept by itself
 asked about; the next visit's tidying dropping a kept drawing because ONE line of it was in the newest (an early
 version of it, opened from a file): it asks for every line.
+
+FOUND BY THE LONG RUN, AND BY READING IT ONCE MORE FOR THAT ONE (each a row, red first on the code before it):
+- `verify_drafts` was red on both editors: "Keep for later files it under Drafts and it stops waiting -- waiting 1".
+  A third tab had opened the drawing and closed; the next save moved it aside under THAT tab's name; and the first
+  tab, closing, set it aside again under its own. One drawing, asked about twice.
+- A TAB ASLEEP LOST ITS OWN LAST LINE. Drawn on in both tabs, the first then asleep and New in the second: what was
+  set aside for the first was the second's copy, written over the one that already waited with the first's own line.
+  Now nothing is written over a copy a page left itself, and what is set aside is the drawing as it was opened.
+- A FOURTH DOOR FOR A TAB ASLEEP: every line undone in the second and another drawn. No button says a drawing has gone
+  that way, so the save that first holds none of it says it.
+- THREE TABS, EACH OPENED FROM THE ONE BEFORE: let go in the last, the drawing waited for the second; let go there, it
+  was dropped, with the first asleep and still showing it.
+- The next visit's tidying read a drawing as whole in the newest by its lines alone, its photo and its waiting words
+  not asked about. It asks for all of it now.
 
 CHECKS: `verify_twotabs.py` (the Pad, and the rule asked of the module) and `verify_twotabs2.py` (the same sections on
 Flip): ROWS_A and ROWS_B rows. A tab asleep is emulated, and the suite says how: none of its page's listeners is called
@@ -79207,3 +79223,5 @@ LEARNED:
   filed, undone, closed first. Each false question was found by reading the mend for who would be asked, and why.
 - WHERE THREE WAYS KEEP ONE THING, EACH HAS A ROW THAT TAKES THE OTHER TWO AWAY: a tab that never answered (only its
   own hearing), a tab asleep (only the other's care), lines undone (only the asking as it goes).
+- A RED THAT IS ONLY A QUESTION TOO MANY IS A REASON TO READ THE WHOLE MEND AGAIN. The long run's one red was a
+  nuisance; reading for it found a way the mend itself lost a line.

@@ -37,8 +37,8 @@ buttons a person presses:
 
 TWO FILES, so each stays well inside the ten minutes a suite is given: this one
 runs the Pad and the rule (5 and 6), verify_twotabs2.py the same sections on
-Flip. TWOTABS_PART=<n>[,<m>] runs those sections only, TWOTABS_ED=Pad or Flip
-that editor from either (calibration).
+Flip. TWOTABS_PART=<n>[,<m>] runs those sections only (3a, 3b and 3c a third of
+the third each), TWOTABS_ED=Pad or Flip that editor from either (calibration).
 """
 import json
 import os
@@ -59,9 +59,9 @@ except ImportError as exc:
 
 results = []
 check = make_check(results, with_detail=True)
-ONLY = {int(x) for x in os.environ.get("TWOTABS_PART", "").split(",") if x.strip().isdigit()}
+ONLY = {x.strip() for x in os.environ.get("TWOTABS_PART", "").split(",") if x.strip()}
 WHICH = os.environ.get("TWOTABS_ED") or os.environ.get("TWOTABS_HALF", "Pad")
-part = lambda n: not ONLY or n in ONLY  # noqa: E731
+part = lambda *n: not ONLY or any(str(x) in ONLY for x in n)  # noqa: E731
 
 ED = {
     "Pad": {"path": "/skribl-pad", "canvas": "#canvas", "key": "skribl_autosave_v1", "boot": "pad", "menu": "#menuBtn",
@@ -210,6 +210,15 @@ def clear(t):
     until(t.pg, f"() => ({t.e['lines']})().length === 0", timeout=4000)
 
 
+def undo_all(t):
+    """Undo, until nothing is left. What is left."""
+    for _ in range(6):
+        if t.lines():
+            t.pg.evaluate("(s) => document.querySelector(s).click()", t.e["undo"])
+            t.pg.wait_for_timeout(250)
+    return t.lines()
+
+
 def post(t):
     """Posted, by the sheet's own button, and the sheet put away. True once it says so."""
     t.done()
@@ -323,7 +332,9 @@ with sync_playwright() as p:
             # Asleep already: nothing of its page runs, by each door the drawing goes out by.
             text, want = another_file(b, ed)
             doors = {"New": lambda t: t.new(), "Clear, and another drawn at once": lambda t: (clear(t), t.line(80)),
-                     "a file opened": lambda t: open_file(t, text, want)}
+                     "a file opened": lambda t: open_file(t, text, want),
+                     "every line undone, and another drawn": lambda t: (undo_all(t), t.line(80).done().kept()),
+                     "drawn on, then New": lambda t: (t.line(80).done().kept(), t.new())}
             got = {}
             for how, go in doors.items():
                 ctx, a, t, d = shared(b, ed)
@@ -332,8 +343,33 @@ with sync_playwright() as p:
                 got[how] = t.copies()["waiting"] == [d]
                 a.close()
                 ctx.close()
-            check(f"{ed}: a tab asleep hears nothing: the tab that lets the drawing go sets it aside for it, whole, by each door",
+            check(f"{ed}: a tab asleep hears nothing: the tab that lets the drawing go sets it aside for it, as it shows it, by each door",
                   all(got.values()), json.dumps(got))
+            # What the sleeping one drew on itself waits already, and is not written over with what the other opened.
+            ctx, a, t, d = shared(b, ed)
+            a.line(-40, -80).done().kept()
+            mine = a.lines()
+            t.line(80).done().kept()
+            sleep(a)
+            t.new()
+            st = t.copies()
+            check(f"{ed}: drawn on in both, the first then asleep, and New in the second: the first's own waits, its last line in it",
+                  len(mine) == 3 and st["waiting"] == [mine], f"it was {mine}; {st}")
+            ctx.close()
+            # Three tabs, each opened from the one before: let go in the last, it waits for the second; let go there, for the first.
+            ctx, a, t, d = shared(b, ed)
+            sleep(a)
+            u = Tab(ctx, ed)
+            until(u.pg, f"(n) => ({u.e['lines']})().length === n", arg=len(d))
+            u.pg.wait_for_timeout(700)
+            u.new().line(80).done().kept()
+            one_ = t.copies()["waiting"]
+            t.new()
+            t.pg.wait_for_timeout(1300)      # (Flip lets its own copy go as it next saves)
+            st = t.kept().copies()
+            check(f"{ed}: three tabs, the first asleep, and New in the last and then in the second: it waits for the first",
+                  one_ == [d] and st["slot"] == u.lines() and st["waiting"] == [d], f"it was {d}; first {one_}, then {st}")
+            ctx.close()
             # ...and New undone, that copy is one too many: the next visit drops it and asks nothing.
             ctx, a, t, d = shared(b, ed)
             sleep(a)
@@ -351,8 +387,8 @@ with sync_playwright() as p:
                   aside == [d] and st["slot"] == d and st["waiting"] == [] and not c.asked, f"set aside {aside}, then {st}, asked {c.asked}")
             ctx.close()
 
-        if part(3):
-            print(f"\nTWO TABS 3 -- {ed}: nothing asked where nothing is lost")
+        if part(3, "3a"):
+            print(f"\nTWO TABS 3a -- {ed}: nothing asked where nothing is lost: drawn on, New undone")
             # The other tab draws on with it.
             ctx, a, t, d = shared(b, ed)
             t.line(80).done().kept()
@@ -400,6 +436,9 @@ with sync_playwright() as p:
             check(f"{ed}: New undone in the other tab: one drawing again, kept once, and nothing is asked",
                   pressed == "Undo" and st["slot"] == d and st["waiting"] == [] and not c.asked, f"pressed {pressed!r}, {st}, asked {c.asked}")
             ctx.close()
+
+        if part(3, "3b"):
+            print(f"\nTWO TABS 3b -- {ed}: nothing asked where nothing is lost: posted, in Drafts, another opened over it")
             # Posted: from the other tab, as it was or drawn on there first; or from this one, before the other opened.
             got = {}
             for how in ("from the other tab", "drawn on there first", "from this one"):
@@ -473,6 +512,9 @@ with sync_playwright() as p:
                 ctx.close()
             check(f"{ed}: another opened over it in the other tab (Open it, a draft): it is in Drafts, or waits where Drafts would not have it, once",
                   got == {"in Drafts": [1, True, True], "Drafts would not": [0, True, True], "a draft opened": [2, True, True]}, json.dumps(got))
+
+        if part(3, "3c"):
+            print(f"\nTWO TABS 3c -- {ed}: nothing asked where nothing is lost: closed first, waiting already, never a drawing")
             # Closed first, then New: the everyday way round.
             ctx, a, t, d = shared(b, ed)
             a.close()
@@ -500,6 +542,33 @@ with sync_playwright() as p:
             check(f"{ed}: two tabs still showing it as a third begins another: it waits once, and is asked about once",
                   c.asked and st["waiting"] == [d], f"asked {c.asked}, {st}")
             ctx.close()
+            # It waits already, under the name of a tab that had opened it and gone (the everyday way: a third tab's save moved it).
+            got = {}
+            for how in ("the first closed", "the first still open"):
+                ctx = b.new_context()
+                a, t = Tab(ctx, ed), Tab(ctx, ed)
+                a.line(-160).line(-150, 70).done().kept()
+                d = a.lines()
+                u = Tab(ctx, ed)
+                until(u.pg, f"(n) => ({u.e['lines']})().length === n", arg=len(d))
+                u.pg.wait_for_timeout(700)
+                u.close()
+                t.line(80).done().kept()
+                left = t.copies()["waiting"]
+                if how == "the first closed":
+                    a.close()
+                t.close()
+                c = visit(ctx, ed)
+                st = c.copies()["waiting"]
+                if c.asked:
+                    c.pg.click(".othertab-later")
+                    until(c.pg, f"() => !({BAR})()", timeout=4000)
+                if how == "the first still open":
+                    a.close()
+                got[how] = [left == [d], st == [d], c.asked, c.copies()["waiting"], c.pg.evaluate("() => window.SkriblSavedDrafts.list().then(l => l.length)")]
+                ctx.close()
+            check(f"{ed}: it waits already, left by a tab that had opened it and gone: once, asked about once, and kept for later it is not kept again",
+                  all(v == [True, True, True, [], 1] for v in got.values()), json.dumps(got))
             # A tab that never held a drawing.
             ctx = b.new_context()
             a, t = Tab(ctx, ed), Tab(ctx, ed)
@@ -536,11 +605,7 @@ with sync_playwright() as p:
             got = {}
             for how in ("kept", "posted"):
                 ctx, a, t, d = shared(b, ed)
-                for _ in range(6):
-                    if t.lines():
-                        t.pg.evaluate("(s) => document.querySelector(s).click()", t.e["undo"])
-                        t.pg.wait_for_timeout(250)
-                gone = t.lines()
+                gone = undo_all(t)
                 t.line(80).done().kept()
                 e = t.lines()
                 if how == "posted":
@@ -603,15 +668,16 @@ with sync_playwright() as p:
           s.watch(() => now);
           localStorage.setItem(K, typeof theirs === 'string' ? theirs : JSON.stringify(pack(theirs)));
           localStorage.setItem(K + ':owner', JSON.stringify({ w: 'another', at: 1 }));
-          if (o.done) { const ch = new BroadcastChannel('skribl-tabs:' + K); ch.postMessage({ here: 'another' }); await new Promise(r => setTimeout(r, 120)); ch.close();
-            SkriblOtherTab.done(); if (o.then) now = pack(o.then); }
+          if (o.beside) localStorage.setItem(K + ':waiting:third', JSON.stringify({ w: 'third', at: 2, data: JSON.stringify(o.beside) }));
+          if (o.done || o.open) { const ch = new BroadcastChannel('skribl-tabs:' + K); ch.postMessage({ here: o.open ? 'third' : 'another' }); await new Promise(r => setTimeout(r, 120)); ch.close(); }
+          if (o.done) { SkriblOtherTab.done(); if (o.then) now = pack(o.then); }
           let asked = 0;
           const set = Storage.prototype.setItem, was = window.SkriblPosted;
           if (o.full) { let room = false; window.SkriblPosted = Object.assign({}, was, { reclaim: () => { asked++; room = o.full === 'room'; return room ? 1 : 0; } });
             Storage.prototype.setItem = function (k, v) { if (!room && String(k).startsWith(K + ':waiting:')) { const e = new Error('full'); e.name = 'QuotaExceededError'; throw e; } return set.call(this, k, v); }; }
           try { s.aside(); } finally { Storage.prototype.setItem = set; window.SkriblPosted = was; }
-          const w = Object.keys(localStorage).filter(k => k.startsWith(K + ':waiting:')).map(k => JSON.parse(localStorage.getItem(k)));
-          return { kept: w.length, whole: w.length === 1 && w[0].data === JSON.stringify(now), slot: localStorage.getItem(K) !== null, asked }; }"""
+          const w = JSON.parse(localStorage.getItem(K + ':waiting:' + s.id));
+          return { kept: w ? 1 : 0, whole: !!w && w.data === JSON.stringify(now), slot: localStorage.getItem(K) !== null, asked }; }"""
 
         def pts(*lines):
             """Lines of three points each, by where they begin."""
@@ -635,6 +701,7 @@ with sync_playwright() as p:
             "words alone, the same there": ({"strokes": [], "text": "a line of a poem"}, {"strokes": [], "text": "a line of a poem"}, None),
             "kept elsewhere as it stands": ({"strokes": OTHER, "takes": T2}, {"strokes": D, "takes": T1}, {"done": True}),
             "nothing on this page": ({"strokes": OTHER, "takes": T2}, None, None),
+            "all of it waits already, left by a tab that has gone": ({"strokes": OTHER, "takes": T2}, {"strokes": D, "takes": T1}, {"beside": {"strokes": MORE, "takes": T1}}),
         }
         waits_ = {
             "another drawing, begun at another moment": ({"strokes": OTHER, "takes": T2}, {"strokes": D, "takes": T1}, None),
@@ -646,6 +713,10 @@ with sync_playwright() as p:
             "words alone, others there": ({"strokes": [], "text": "another poem"}, {"strokes": [], "text": "a line of a poem"}, None),
             "a copy there that will not read": ("{not a drawing", {"strokes": D, "takes": T1}, None),
             "kept elsewhere, and drawn on since": ({"strokes": OTHER, "takes": T2}, {"strokes": D, "takes": T1}, {"done": True, "then": {"strokes": MORE, "takes": T1}}),
+            "all of it waits, an open tab's to take away": ({"strokes": OTHER, "takes": T2}, {"strokes": D, "takes": T1}, {"beside": {"strokes": MORE, "takes": T1}, "open": True}),
+            "one line of it waits": ({"strokes": OTHER, "takes": T2}, {"strokes": D, "takes": T1}, {"beside": {"strokes": D[:3], "takes": T1}}),
+            "its lines wait, and not its photo": ({"strokes": OTHER, "takes": T2}, {"strokes": D, "photoMeta": IMG("a"), "takes": T1}, {"beside": {"strokes": D, "takes": T1}}),
+            "its lines wait, and not the words in Text": ({"strokes": OTHER, "takes": T2}, {"strokes": D, "text": "a line", "takes": T1}, {"beside": {"strokes": D, "takes": T1}}),
         }
         got = {k: ask(*v) for k, v in stays.items()}
         check("still in the newest copy, or kept elsewhere as it stands, or nothing here to keep: nothing more is kept",
@@ -656,22 +727,31 @@ with sync_playwright() as p:
         room = ask({"strokes": OTHER, "takes": T2}, {"strokes": D, "takes": T1}, {"full": "room"})
         none = ask({"strokes": OTHER, "takes": T2}, {"strokes": D, "takes": T1}, {"full": "none"})
         # What the next visit drops of the copies set aside (`let`), and what it never drops.
-        DROP = """([slot, waits]) => { const K = 'two.tabs.drop';
+        DROP = """async ([slot, waits, open]) => { const K = 'two.tabs.drop';
           Object.keys(localStorage).filter(k => k.startsWith(K)).forEach(k => localStorage.removeItem(k));
           localStorage.setItem(K, JSON.stringify(slot));
           waits.forEach(([w, d, l], i) => localStorage.setItem(K + ':waiting:' + w, JSON.stringify(Object.assign({ w, at: 10 + i, data: JSON.stringify(d) }, l ? { let: 1 } : {}))));
-          const left = SkriblOtherTab.slot(K).waiting().map(x => x.key.split(':').pop()).sort();
+          const s = SkriblOtherTab.slot(K);
+          if (open) { const ch = new BroadcastChannel('skribl-tabs:' + K); ch.postMessage({ here: open }); await new Promise(r => setTimeout(r, 120)); ch.close(); }
+          const left = s.waiting().map(x => x.key.split(':').pop()).sort();
           return [left, Object.keys(localStorage).filter(k => k.startsWith(K + ':waiting:')).map(k => k.split(':').pop()).sort()]; }"""
         whole = {"strokes": D, "takes": T1}
+        flip = lambda **k: dict({"frames": [{"strokes": D}], "takes": T1}, **k)  # noqa: E731
         got = {
             "whole in the newest": c.pg.evaluate(DROP, [{"strokes": MORE, "takes": T1}, [["a", whole, True]]]),
+            "whole in one a save moved": c.pg.evaluate(DROP, [{"strokes": OTHER, "takes": T2}, [["a", whole, True], ["b", {"strokes": MORE, "takes": T1}, False]]]),
+            "whole in an open tab's": c.pg.evaluate(DROP, [{"strokes": OTHER, "takes": T2}, [["a", whole, True], ["b", whole, True]], "b"]),
+            "its photo not there": c.pg.evaluate(DROP, [{"strokes": MORE, "takes": T1}, [["a", dict(whole, photoMeta=IMG("a")), True]]]),
+            "a flip's photo not there": c.pg.evaluate(DROP, [flip(), [["a", flip(mediaInIdb=True), True]]]),
             "only in part": c.pg.evaluate(DROP, [{"strokes": D[:3], "takes": T1}, [["a", whole, True]]]),
             "moved aside by a save": c.pg.evaluate(DROP, [{"strokes": MORE, "takes": T1}, [["a", whole, False]]]),
             "set aside twice": c.pg.evaluate(DROP, [{"strokes": OTHER, "takes": T2}, [["a", whole, True], ["b", whole, True]]]),
         }
-        check("the next visit drops a copy set aside whose every line is in the newest, or that waits twice; never one only in part there,"
-              " nor one another tab's save moved aside",
-              got == {"whole in the newest": [[], []], "only in part": [["a"], ["a"]], "moved aside by a save": [["a"], ["a"]], "set aside twice": [["b"], ["b"]]},
+        check("the next visit drops a copy set aside that is whole in the newest, or in another that waits, and does not ask about one an open tab"
+              " has; never one only in part there, nor one a save moved aside",
+              got == {"whole in the newest": [[], []], "whole in one a save moved": [["b"], ["b"]], "whole in an open tab's": [[], ["a", "b"]],
+                      "its photo not there": [["a"], ["a"]], "a flip's photo not there": [["a"], ["a"]],
+                      "only in part": [["a"], ["a"]], "moved aside by a save": [["a"], ["a"]], "set aside twice": [["b"], ["b"]]},
               json.dumps(got))
         check("a full browser is asked for room as a save asks for it, and the drawing then waits; with none to be had, the newest is as it was",
               room == {"kept": 1, "whole": True, "slot": True, "asked": 1} and none["kept"] == 0 and none["slot"] and none["asked"] == 1, f"{room}, {none}")

@@ -569,11 +569,14 @@ stays a sleep.
   nothing one tab does loses what the other still shows. The real Pad, the
   buttons a person presses: New in one tab and the other closed untouched; a
   tab the browser throws away, one that never answered the other, and one
-  asleep; a file opened over it, Clear, every line undone and another drawn;
-  with its photo. AND NOTHING IS ASKED WHERE NOTHING IS LOST: drawn on in the
-  other tab, New undone, posted or filed in Drafts from either tab, closed
-  first. Then the rule itself, asked of lib/othertab.js with copies made for
-  it (`carries`: is anything of this drawing in that copy). A tab asleep is
+  asleep, by every door (what it drew on itself is never written over, and
+  three tabs in a row hand it back one to the next); a file opened over it,
+  Clear, every line undone and another drawn; with its photo. AND NOTHING IS
+  ASKED WHERE NOTHING IS LOST: drawn on in the other tab, New undone, posted
+  or filed in Drafts from either tab, closed first; and once, not twice,
+  where a tab that had opened it left it waiting already. Then the rule
+  itself, asked of lib/othertab.js with copies made for it (`carries`: is
+  anything of this drawing in that copy; is all of it). A tab asleep is
   emulated: none of its page's listeners is called. TWOTABS_PART=<n> runs
   sections, TWOTABS_ED=Pad or Flip an editor.
 - `verify_twotabs2.py` — the same file's first four sections on Flip
