@@ -899,7 +899,8 @@
 
   /* ---- one box ----------------------------------------------------------- */
 
-  function attach(el) {
+  /* `far`: nobody can see it yet (mount), so what is only seen can wait. */
+  function attach(el, far) {
     if (el._skriblInline) return el._skriblInline;
 
     var id = el.getAttribute('data-skribl-id');
@@ -1737,6 +1738,7 @@
     function openLine() {
       var s = line.style, c = line.classList, h;
       waits = false;
+      paintLine();
       if (says) { label = label.replace(', ' + says, ''); says = ''; playEl.removeChild(playEl.lastChild); mark('is-says', false); }
       /* Its own height, read with nothing holding it in before anything is
        * painted: not scrollHeight, which rounds and counts the tap areas that
@@ -1752,7 +1754,7 @@
     /* ---- the line ------------------------------------------------------- */
 
     function paintLine() {
-      if (!scrubUI) return;
+      if (!scrubUI || waits && !lent) return;   // a line that waits is painted as it opens
       var f = frac();
       scrubUI.paint(f);
       if (global.SkriblScrub) global.SkriblScrub.sync(bar, f);
@@ -2442,8 +2444,11 @@
       playEl.appendChild(document.createElement('span')).textContent = says;
       mark('is-says', true);
       el.setAttribute('aria-label', label = (label || 'Play this Skribl') + ', ' + says);
-      fitSays(); tone();
-      if (global.ResizeObserver) new global.ResizeObserver(fitSays).observe(playEl.parentNode);
+      /* Fitted as its box is first laid out (an observer is told before that
+       * frame is painted), all of a page's together: each fitted as it was
+       * attached laid the whole page out again, once a player. */
+      if (global.ResizeObserver) new global.ResizeObserver(fitSays).observe(playEl.parentNode); else fitSays();
+      if (far) later(tone); else tone();
     }
     /* CENTRED ON THE DRAWING'S FOOT AND ALWAYS INSIDE IT (the owner's pick A
      * after v326): it sat in the lower-left corner, and on a drawing about its
@@ -2455,7 +2460,7 @@
       if (!says) return;
       var sp = playEl.lastChild, w = playEl.parentNode.clientWidth - 24;
       if (w <= 0) return;
-      sp.textContent = says;
+      if (sp.textContent !== says) sp.textContent = says;   // the same words written again are a layout again
       if (playEl.offsetWidth > w && bare) sp.textContent = bare;
     }
     /* THE PILL IS GLASS, dark or light by the drawing under it (the owner's
@@ -2470,7 +2475,7 @@
      * light glass. */
     function tone() {
       if (!poster) return;
-      if (!poster.naturalWidth) { poster.addEventListener('load', tone, { once: true }); return; }
+      if (!poster.naturalWidth) { poster.addEventListener('load', function () { if (far) later(tone); else tone(); }, { once: true }); return; }
       var px = readCard(0.2, 0.78, 0.6, 0.22, 8, 4), L = 0, dk = 99, lt = 99, j, g;
       if (!px) return;   // tainted or unreadable: the light glass
       for (j = 0; j < px.length; j += 4) {
@@ -2642,6 +2647,18 @@
     }, { threshold: 0.1 });
   }
 
+  /* WHAT NOBODY CAN SEE YET WAITS ITS TURN (Dec 26). A page of many posts was
+   * seen and then deaf to a finger while every player on it was finished to
+   * the last detail in one go: Home, opened again on a slow phone, half a
+   * second of it. Most of that was tone(): to choose a pill's glass a
+   * drawing's whole picture is unpacked on the spot. So the players on the
+   * screen, and a screen either side, are finished at once, as ever, and the
+   * rest one at a time in the page's idle moments, before anybody scrolls to
+   * them; a finger waits for one at most. */
+  var due = [], idle = global.requestIdleCallback || function (f) { setTimeout(f, 60); };
+  function later(f) { if (due.push(f) < 2) idle(turn); }
+  function turn() { due.shift()(); if (due.length) idle(turn); }
+
   function mount(root) {
     var scope = root || doc;
     /* Only boxes that name a post. A draft's box carries data-skribl-inline
@@ -2650,9 +2667,11 @@
      * that with _skriblInline, but the selector is the honest place to say
      * mount() is for POSTED skribls. */
     var found = scope.querySelectorAll('[data-skribl-inline][data-skribl-id]');
-    var out = [];
+    var out = [], H = global.innerHeight;
+    // Where each stands, read together before anything is written.
+    var far = [].map.call(found, function (e) { var r = e.getBoundingClientRect(); return r.top > 2 * H || r.bottom < -H; });
     for (var i = 0; i < found.length; i++) {
-      var p = attach(found[i]);
+      var p = attach(found[i], far[i]);
       if (p) { out.push(p); if (io) io.observe(found[i]); }
     }
     return out;
