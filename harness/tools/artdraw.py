@@ -152,6 +152,10 @@ def draw(page, strokes, *, seed=1, set_ink=None, canvas="#canvas", logical=None,
             time.sleep(hm.pause(prev_end, st.pts[0], seed) / 1000 * 0.8 / (pause_tempo or tempo))
         t0 = time.perf_counter()
         for k, (x, y, ms, p) in enumerate(pts):
+            # (Slept through but for the last millisecond and a half, which is waited out: a pen's clock, and not a core's worth of heat.)
+            left = ms / 1000 - (time.perf_counter() - t0) - 0.0015
+            if left > 0:
+                time.sleep(left)
             while (time.perf_counter() - t0) * 1000 < ms:
                 pass
             cdp.send("Input.dispatchMouseEvent", {

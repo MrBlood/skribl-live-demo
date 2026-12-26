@@ -2178,6 +2178,16 @@ stays a sleep.
   link sending people on, the key still deleting, a post's drawing refused);
   no page, console or CSP errors. `EDITPOST_PART=<n>[,<m>]` runs those
   sections.
+- **BLOOBY'S LETTERS IN TEXT** (Dec 26): `verify_bloobyletters.py`. The file
+  (every letter there, marker before ink, every o him, the dots pink with ink
+  round them, no letter the same twice, light enough for a phone); his place
+  in the drawer from a 320 phone to a desk; written in his three inks on the
+  Pad and Flip, one Undo; his ink dark or light by the paper and the marker;
+  Thickness his ink's alone; an accent or an @ from Print, dressed as he is;
+  kept and opened again. His outline's colour, Auto and back, on the words
+  and the tile; the words in sight while a tile is open, and under the finger
+  when they are dragged from there; and Text still writing while the file
+  that brings him will not come. LETTERS_PART and LETTERS_ED run some of it.
 
 ## Where a suite's rationale lives
 

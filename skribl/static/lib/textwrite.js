@@ -40,10 +40,16 @@
  * Print. The lettering files are loaded the first time the drawer opens
  * (harness/tools/make_textfonts.py makes them).
  *
+ * BLOOBY'S LETTERS (Dec 26; the owner: "I want it to BE blooby") bring their
+ * own inks and widths, where every other style is one line in the pen's: his
+ * lettering (lib/textlook.js) lays out its own words, says what each line is
+ * drawn in, and keeps a thickness and a colour of its own for his outline.
+ *
  * THE HOOKS (attach):
  *   canvas         the element the words are written on (its box on screen)
  *   logical()      the drawing's own size, { width, height }
  *   pen()          { color, size }: the ink as the pen would lay it
+ *   paper()        the drawing's ground, for an ink that has to show on it
  *   begin()        the words are about to be written: one Undo step, the
  *                  take armed; returns the clock's time now, in ms
  *   draw(pts, from, to)   paint points from..to of the stroke being written
@@ -69,8 +75,8 @@
 (function () {
   'use strict';
 
-  var STYLES = ['yours', 'skribl', 'print', 'script'];
-  var LABEL = { yours: 'Yours', skribl: 'Skribl', print: 'Print', script: 'Script' };
+  var STYLES = ['yours', 'skribl', 'blooby', 'print', 'script'];
+  var LABEL = { yours: 'Yours', skribl: 'Skribl', blooby: 'Blooby', print: 'Print', script: 'Script' };
   // Cap height, as a share of the drawing's shorter side, so one setting
   // suits every shape. EXACT CONTROL (the owner: "shouldn't we have control
   // of thickness on text editor, and font size?", then "all yes"): the Size
@@ -124,7 +130,7 @@
   var editor = null;        // the hooks (attach)
   var files = {};           // style -> lettering, once loaded
   var loading = {};         // style -> Promise
-  var state = { style: null, size: SIZES.M, weight: null, speed: 4 };
+  var state = { style: null, size: SIZES.M, weight: null, his: {}, speed: 4 };   // (his: what Blooby's letters keep of their own)
   var anchor = null;        // where the words sit: the middle of their box, in drawing units
   // ...and where they were PUT (a press, a drag, the start). The words are
   // kept clear of the drawer from here each time, so a drawer that sits on a
@@ -175,11 +181,11 @@
     if (loading[style]) return loading[style];
     var url = urlOf(style);
     if (!url || typeof fetch !== 'function') return Promise.resolve(null);
-    loading[style] = fetch(url).then(function (r) {
+    loading[style] = (style === 'blooby' ? withLook() : Promise.resolve()).then(function () { return fetch(url); }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function (doc) {
-      files[style] = decode(doc);
+      files[style] = doc.kind === 'drawn' ? look.font(doc) : decode(doc);
       return files[style];
     }).catch(function () {
       delete loading[style];   // a later open tries again
@@ -278,6 +284,7 @@
   // One line of words: each letter with its lines placed along the line,
   // x from the line's start, in cap heights, and the line's width.
   function layoutLine(text, font, print) {
+    if (font.lay) return font.lay(text, print);
     var x = 0, out = [], seen = {}, skipped = 0;
     var hand = font.kind === 'hand';
     for (var i = 0; i < text.length; i++) {
@@ -357,6 +364,7 @@
     for (var i = 1; i < l.length; i++) L += Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]);
     return L;
   }
+  function as(line, l) { line.as = l.as; return line; }   // (what a line brings of its own: makePlan)
   function timeGlyph(gl, T) {
     // Returns lines of [x, y, t, w] with t from the words' start, and the end.
     var out = [], t = T, prevEnd = null;
@@ -370,7 +378,7 @@
           last = raw;
           line.push([p[0], p[1], play, p[3]]);
         });
-        out.push(line);
+        out.push(as(line, l));
       });
       return { lines: out, end: play };
     }
@@ -383,7 +391,7 @@
       });
       t += dur;
       prevEnd = l[l.length - 1];
-      out.push(line);
+      out.push(as(line, l));
     });
     return { lines: out, end: t };
   }
@@ -430,7 +438,7 @@
     // The block's middle, between the first line's cap height and the last
     // line's descenders, is the anchor; each line is centred on it.
     var midY = (top + bottom) / 2;
-    var step = Math.max(1.2, cap * 0.035);
+    var step = Math.max(1.2, cap * 0.035), own = font.own ? font.own(o, cap) : null;   // own(line) -> { color, size, step }
     laid.forEach(function (r, li) {
       if (li) T += GAP_LINE;
       var y0 = li * LINE - midY, x0 = -r.width / 2;
@@ -442,7 +450,10 @@
             return { x: (x0 + p[0]) * cap, y: (y0 - p[1]) * cap, t: p[2], w: p[3] };
           });
           if (pts.length === 1) pts.push({ x: pts[0].x, y: pts[0].y, t: pts[0].t, w: pts[0].w });
-          strokes.push(densify(pts, step));
+          var o1 = own && l.as ? own(l) : null;
+          pts = densify(pts, o1 ? o1.step : step);
+          pts.own = o1;
+          strokes.push(pts);
         });
         T = timed.end + NEXT;
       });
@@ -450,23 +461,24 @@
     var size = o.pen ? o.pen.size : 4, color = o.pen ? o.pen.color : '#000';
     var box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }, end = 0;
     strokes = strokes.map(function (pts) {
+      var o1 = pts.own, wide = o1 ? o1.size : size, half = o1 ? wide / 2 : 0;
       return pts.map(function (p) {
         var t = Math.round(p.t / speed);
         end = Math.max(end, t);
-        box.x0 = Math.min(box.x0, p.x); box.x1 = Math.max(box.x1, p.x);
-        box.y0 = Math.min(box.y0, p.y); box.y1 = Math.max(box.y1, p.y);
-        return { x: p.x, y: p.y, t: t, size: Math.round(size * p.w * 100) / 100, color: color };
+        box.x0 = Math.min(box.x0, p.x - half); box.x1 = Math.max(box.x1, p.x + half);
+        box.y0 = Math.min(box.y0, p.y - half); box.y1 = Math.max(box.y1, p.y + half);
+        return { x: p.x, y: p.y, t: t, size: Math.round(wide * p.w * 100) / 100, color: o1 ? o1.color : color };
       });
     });
     // The box the words are moved by is the lines', not the ink's, so it
     // does not jump as letters with tails come and go.
-    var half = widest * cap / 2, pad = size / 2 + 2;
+    var half = widest * cap / 2, pad = own ? 3 : size / 2 + 2;
     var lineBox = { x0: -half - pad, x1: half + pad, y0: (top - midY) * cap - pad, y1: (bottom - midY) * cap + pad };
     if (strokes.length) {
       lineBox.x0 = Math.min(lineBox.x0, box.x0 - pad); lineBox.x1 = Math.max(lineBox.x1, box.x1 + pad);
       lineBox.y0 = Math.min(lineBox.y0, box.y0 - pad); lineBox.y1 = Math.max(lineBox.y1, box.y1 + pad);
     }
-    return { text: text, strokes: strokes, ms: end, cap: cap, box: lineBox, skipped: skipped,
+    return { text: text, strokes: strokes, ms: end, cap: cap, box: lineBox, skipped: skipped, own: !!own,
              points: strokes.reduce(function (a, s) { return a + s.length; }, 0) };
   }
 
@@ -708,7 +720,8 @@
     });
     // Moved, the words' thickness is theirs: the pen stays as it was.
     els.weight.addEventListener('input', function () {
-      state.weight = weightOf(parseInt(els.weight.value, 10));
+      var f = ownWeight(), w = weightOf(parseInt(els.weight.value, 10));
+      if (f) f.weight(w); else state.weight = w;
       keepPrefs();
       refresh();
     });
@@ -793,8 +806,8 @@
     if (!anchor || !sb || !els) return false;
     e.preventDefault();
     try { els.place.setPointerCapture(e.pointerId); } catch (_) {}
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, moved: false,
-             dx: (e.clientX - sb.left) / sb.k - anchor.x, dy: (e.clientY - sb.top) / sb.ky - anchor.y };
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, moved: false, leant: !!(look && look.lean()),
+             dx: (e.clientX - sb.left) / sb.k - anchor.x, dy: (e.clientY - sb.top - (look ? look.lean() : 0)) / sb.ky - anchor.y };   // (held where they show)
     els.place.classList.add('dragging');
     return true;
   }
@@ -807,9 +820,9 @@
   // where they are in the drawing, it takes them as their box would.
   function onWords(pos) {
     if (!anchor || !plan || !plan.strokes.length || !els || els.place.hidden || !isOpen()) return false;
-    var b = plan.box;
+    var b = plan.box, sb = look && look.lean() ? screenBox() : null, y = anchor.y + (sb ? look.lean() / sb.ky : 0);
     return pos.x >= anchor.x + b.x0 && pos.x <= anchor.x + b.x1 &&
-           pos.y >= anchor.y + b.y0 && pos.y <= anchor.y + b.y1;
+           pos.y >= y + b.y0 && pos.y <= y + b.y1;
   }
   // ONCE THE WORDS ARE DOWN, ONLY A DRAG MOVES THEM (the owner, Nov 22, on a
   // desk: "The text on a desktop moves wherever you click", and "all yes",
@@ -830,6 +843,8 @@
     if (!drag || !sb) return;
     want = { x: (drag.px - sb.left) / sb.k - drag.dx, y: (drag.py - sb.top) / sb.ky - drag.dy };
     anchor = clampAnchor(want);
+    // (Taken where an open tile had them, off the drawing: under the finger until the drawing is back under it.)
+    if (drag.leant) drag.leant = look.hold((want.y - anchor.y) * sb.ky);
     position();
   }
 
@@ -907,11 +922,12 @@
       if (p && typeof p.size === 'string' && SIZES[p.size]) state.size = SIZES[p.size];
       else if (p && typeof p.size === 'number' && p.size >= SIZE_MIN && p.size <= SIZE_MAX) state.size = p.size;
       if (p && p.weight === (p.weight | 0) && p.weight >= WEIGHT_MIN && p.weight <= WEIGHT_MAX) state.weight = p.weight;
+      if (p && p.his) state.his = { line: p.his.line > 0 ? p.his.line | 0 : null, edge: /^#[0-9a-f]{6}$/i.test(p.his.edge) ? p.his.edge : null };
       if (p && p.speed >= 0 && p.speed < SPEEDS.length) state.speed = p.speed | 0;
     } catch (e) {}
   }
   function keepPrefs() {
-    try { localStorage.setItem(PREFS_KEY, JSON.stringify({ style: state.style, size: state.size, weight: state.weight, speed: state.speed })); }
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify({ style: state.style, size: state.size, weight: state.weight, his: state.his, speed: state.speed })); }
     catch (e) {}
   }
   // The style a person meets: theirs once they have a hand, else Skribl, and
@@ -928,6 +944,7 @@
   function labelSVG(word, font, print) {
     var r = layoutLine(word, font, print);
     if (!r.glyphs.length) return null;
+    if (font.label) return font.label(r);
     var d = '', lo = Infinity, hi = -Infinity, top = Infinity, bot = -Infinity;
     r.glyphs.forEach(function (g) {
       if (g.space) return;
@@ -987,12 +1004,15 @@
     els.under.hidden = !made;
     els.note.textContent = made ? 'Your hand, ' + made + ' of ' + HAND_OF + ' letters' : '';
     els.hint.textContent = cur === 'yours' ? '1× is your own speed'
-      : cur === 'skribl' ? '1× is ' + ((window.SKRIBL_WORDS || {}).app || 'Skribl') + '’s speed' : '1× is a steady hand';
+      : cur === 'skribl' || cur === 'blooby' ? '1× is ' + LABEL[cur] + '’s speed' : '1× is a steady hand';
   }
   // The two dials, and what they say for this drawing: the letters' height
   // in its px (the share it is kept as suits every shape, the px is what it
   // is here) and the line's width, the pen's until the words have their own.
+  function ownWeight() { var f = files[styleNow()]; return f && f.weight ? f : null; }
   function thickness() {
+    var f = ownWeight();
+    if (f) return f.weight();
     if (state.weight != null) return state.weight;
     var pen = editor ? editor.pen() : null;
     return weightOf(pen ? pen.size : 4);
@@ -1003,6 +1023,8 @@
     els.size.value = String(Math.round(state.size * 1000));
     els.size.setAttribute('aria-valuetext', px + ' pixels tall');
     if (els.sizeOut) els.sizeOut.textContent = px + 'px';
+    var f = ownWeight();
+    els.weight.max = String(f ? f.most() : WEIGHT_MAX);
     els.weight.value = String(w);
     els.weight.setAttribute('aria-valuetext', w + ' pixels');
     if (els.weightOut) els.weightOut.textContent = w + 'px';
@@ -1010,169 +1032,35 @@
     if (els.sizeTile) els.sizeTile.textContent = px + 'px';
     if (els.weightTile) els.weightTile.textContent = w + 'px';
     if (els.speedTile) els.speedTile.textContent = SPEED_TEXT[state.speed];
+    if (look) look.sync();
     paintTiles();
   }
 
-  /* ---- The tiles' pictures ----
-   * EACH TILE DRAWS WHAT IT HOLDS, as the pen drawer's tiles do
-   * (lib/drawtiles.js), in the pen's ink. The owner, of the first pictures
-   * (fixed marks: an Aa, three bars and a dial): "Size thickness speed icons
-   * aren't great. Thickness is okay, but speed is not great", then "All yes"
-   * to the second round's picks:
-   *   Size       three A's in the words' own style: a small and a large at
-   *              the ends, faint, and the words' own between them, as tall as
-   *              the Size, as the pen drawer's Size shows its dots.
-   *   Thickness  a line as thick as the words' own line.
-   *   Speed      a snail and a rabbit with a little slider between them, its
-   *              dot at the speed: a quarter by the snail, 16x by the rabbit
-   *              (Apple puts a tortoise and a hare at the ends of the
-   *              iPhone's speaking-speed slider; Skribl's slow one is a snail).
-   * The snail, the rabbit and the slider's track are the tile's own grey;
-   * what holds a value is the ink, at full strength (a see-through ink drawn
-   * in short pieces would bead where they meet). An ink too near the tile's
-   * ground to see is drawn over a soft edge, as the pen drawer draws a pale
-   * one. A closed drawer's canvases have no size and are painted when it
-   * opens (open() refreshes once it is shown). */
-  /*! The snail and the rabbit below are Lucide icons, SCALED (paths otherwise
-   *  unaltered; the snail's circle written as a path): lucide-static 1.37.0,
-   *  ISC (c) 2026 Lucide Icons and Contributors,
-   *  https://github.com/lucide-icons/lucide */
-  var LUCIDE = {
-    snail: ['M2 13a6 6 0 1 0 12 0 4 4 0 1 0-8 0 2 2 0 0 0 4 0', 'M18 13a8 8 0 1 1-16 0 8 8 0 1 1 16 0',
-            'M2 21h12c4.4 0 8-3.6 8-8V7a2 2 0 1 0-4 0v6', 'M18 3 19.1 5.2', 'M22 3 20.9 5.2'],
-    rabbit: ['M13 16a3 3 0 0 1 2.24 5', 'M18 12h.01',
-             'M18 21h-8a4 4 0 0 1-4-4 7 7 0 0 1 7-7h.2L9.6 6.4a1 1 0 1 1 2.8-2.8L15.8 7h.2c3.3 0 6 2.7 6 6v1a2 2 0 0 1-2 2h-1a3 3 0 0 0-3 3',
-             'M20 8.54V4a2 2 0 1 0-4 0v3', 'M7.612 12.524a3 3 0 1 0-1.6 4.3']
-  };
-  function rgbOf(s) {
-    s = (s || '').trim();
-    var m = /^#([0-9a-f]{6})$/i.exec(s);
-    if (m) return [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16)];
-    m = /rgba?\(([^)]+)\)/.exec(s);
-    return m ? m[1].split(',').slice(0, 3).map(function (v) { return parseFloat(v) || 0; }) : null;
-  }
-  function lum(c) {
-    var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
-    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
-  }
-  function css(c) { return 'rgb(' + c.map(Math.round).join(',') + ')'; }
-  // `c` laid over `g` at `k`, as one opaque colour.
-  function over(c, g, k) { return c.map(function (v, i) { return v * k + g[i] * (1 - k); }); }
-  // The ground a tile's picture sits on: the nearest box with a solid fill.
-  function groundOf(el) {
-    for (; el && el.nodeType === 1; el = el.parentElement) {
-      var bg = getComputedStyle(el).backgroundColor, a = /rgba\([^)]*,\s*([\d.]+)\)/.exec(bg);
-      if (rgbOf(bg) && !(a && parseFloat(a[1]) < 0.5)) return rgbOf(bg);
+  /* ---- What the drawer needs once it is open ----
+   * lib/textlook.js: the tiles' pictures, Blooby's letters, his outline, and
+   * the words kept in sight over a tall drawer. It comes once the page is up
+   * (a first open waits for nothing a drawer holds; FUTURE.md 6af, "drawing
+   * first"), or as the drawer opens if that is sooner. Until it is in, the
+   * tiles say what they hold without a picture. */
+  var look = null, looking = null;
+  function withLook() {
+    if (look) return Promise.resolve(look);
+    if (!looking) {
+      looking = (window.skriblLoadVendor ? window.skriblLoadVendor('textlook') : Promise.reject(new Error('no loader'))).then(function () {
+        look = window.SkriblTextLook({ state: state, files: files, els: function () { return els; }, editor: function () { return editor; },
+          styleNow: styleNow, readHand: readHand, thickness: thickness, makePlan: makePlan, undelta: undelta, printed: fontGlyph, weightOf: weightOf,
+          keepPrefs: keepPrefs, refresh: refresh, still: still, tile: function () { return tileOpen; }, SIZE_MIN: SIZE_MIN, SIZE_MAX: SIZE_MAX, SPEEDS: SPEEDS });
+        if (els) syncSize();
+        return look;
+      }).catch(function (e) { looking = null; throw e; });   // asked for again the next time
     }
-    return [255, 255, 255];
+    return looking;
   }
-  // The words' letters, as the words are written: the style's own strokes
-  // and pressure, `width` the line at full pressure, `cap` a capital's
-  // height, the ink's middle at x and its foot at `foot`.
-  function inkOf(plan) {
-    var b = { x0: Infinity, x1: -Infinity, y1: -Infinity };
-    plan.strokes.forEach(function (s) { s.forEach(function (p) { b.x0 = Math.min(b.x0, p.x); b.x1 = Math.max(b.x1, p.x); b.y1 = Math.max(b.y1, p.y); }); });
-    return b;
-  }
-  function letters(x, plan, b, cx, foot, cap, width, col, edge) {
-    var k = cap / plan.cap, ox = cx - (b.x0 + b.x1) / 2 * k, oy = foot - b.y1 * k;
-    [edge, col].forEach(function (c, pass) {
-      if (!c) return;
-      x.strokeStyle = c;
-      plan.strokes.forEach(function (pts) {
-        for (var i = 1; i < pts.length; i++) {
-          x.lineWidth = Math.max(0.9, width * (pts[i].size || 1)) + (pass ? 0 : 2);
-          x.beginPath(); x.moveTo(ox + pts[i - 1].x * k, oy + pts[i - 1].y * k); x.lineTo(ox + pts[i].x * k, oy + pts[i].y * k); x.stroke();
-        }
-      });
-    });
-  }
-  function lucide(x, name, ox, oy, size, col) {
-    var k = size / 24;
-    x.save();
-    x.translate(ox, oy); x.scale(k, k);
-    x.strokeStyle = col; x.lineWidth = 1.5 / k;
-    LUCIDE[name].forEach(function (d) { x.stroke(new Path2D(d)); });
-    x.restore();
-  }
-  var tilesKey = '';
-  function paintTiles(again) {
-    if (!els || !els.tiles || !editor) return;
-    var arts = els.tiles.querySelectorAll('canvas.tx-art');
-    var st = styleNow(), font = st === 'yours' ? readHand() : files[st];
-    var pen = editor.pen(), ink = rgbOf(pen && pen.color) || [124, 92, 255];
-    var d = Math.min(3, window.devicePixelRatio || 1), sizes = [];
-    for (var i = 0; i < arts.length; i++) sizes.push(arts[i].clientWidth + 'x' + arts[i].clientHeight);
-    var grey0 = arts.length ? getComputedStyle(arts[0]).color : '';
-    var key = [st, !!font, !!files.print, state.size, thickness(), state.speed, ink.join(','), grey0,
-               css(arts.length ? groundOf(arts[0]) : [0, 0, 0]), sizes.join(','), d].join('|');
-    if (key === tilesKey && !again) return;
-    tilesKey = key;
-    var A = font ? makePlan({ text: 'A', font: font, print: files.print, size: 0.1, speed: 4,
-                              canvas: { width: 1000, height: 1000 }, pen: { color: '#000', size: 1 } }) : null;
-    Array.prototype.forEach.call(arts, function (c) {
-      var w = c.clientWidth, h = c.clientHeight;
-      if (!w || !h) { tilesKey = ''; return; }   // closed: painted when it opens
-      c.width = Math.round(w * d); c.height = Math.round(h * d);
-      var x = c.getContext('2d');
-      x.setTransform(d, 0, 0, d, 0, 0);
-      x.clearRect(0, 0, w, h);
-      x.lineCap = 'round'; x.lineJoin = 'round';
-      var ground = groundOf(c), grey = rgbOf(getComputedStyle(c).color) || [90, 90, 100];
-      var la = lum(ink), lb = lum(ground);
-      var pale = (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05) < 1.6;
-      var col = css(ink), edge = pale ? css(over(grey, ground, 0.35)) : null;
-      var kind = c.getAttribute('data-art');
-      if (kind === 'size') {
-        if (!A || !A.strokes.length) return;
-        var f = Math.pow(Math.max(0, (state.size - SIZE_MIN) / (SIZE_MAX - SIZE_MIN)), 0.6);
-        var cap = Math.min(h - 8, 9 + 19 * f);
-        var lg = editor.logical(), real = state.size * (lg ? Math.min(lg.width, lg.height) : 540);
-        var faint = css(over(ink, ground, 0.35)), foot = h / 2 + 14;
-        // Where they sit: a fifth, a half and four fifths of the way, as the
-        // pen's dots; where a wide hand (Script's A) would run one into the
-        // next, close together as a group, smaller only if they must be.
-        var b = inkOf(A), r = (b.x1 - b.x0) / A.cap + 0.08, gap = 4;
-        var caps = [9, cap, 27], at = [w * 0.2, w * 0.5, w * 0.8];
-        var span = function (i) { return r * caps[i] / 2; };
-        if (at[1] - span(1) - at[0] - span(0) < gap || at[2] - span(2) - at[1] - span(1) < gap) {
-          var all = r * (caps[0] + caps[1] + caps[2]) + 2 * gap, fit = Math.min(1, (w - 4) / all);
-          caps = caps.map(function (v) { return v * fit; });
-          var left = (w - (r * (caps[0] + caps[1] + caps[2]) + 2 * gap)) / 2;
-          at = [left + span(0), left + 2 * span(0) + gap + span(1), left + 2 * span(0) + 2 * span(1) + 2 * gap + span(2)];
-        }
-        letters(x, A, b, at[0], foot, caps[0], 1.4, faint, edge);
-        letters(x, A, b, at[2], foot, caps[2], 2.2, faint, edge);
-        letters(x, A, b, at[1], foot, caps[1], Math.max(1.2, Math.min(caps[1] * 0.2, thickness() / real * caps[1])), col, edge);
-      } else if (kind === 'weight') {
-        var lw = 1.5 + 0.5 * Math.min(thickness(), 30);
-        [edge, col].forEach(function (cc, pass) {
-          if (!cc) return;
-          x.strokeStyle = cc; x.lineWidth = lw + (pass ? 0 : 2);
-          x.beginPath();
-          for (var j = 0; j <= 64; j++) {
-            var t = j / 64, px = 10 + t * (w - 20), py = h / 2 + Math.sin(t * Math.PI * 2) * h * 0.16;
-            if (j) x.lineTo(px, py); else x.moveTo(px, py);
-          }
-          x.stroke();
-        });
-      } else if (kind === 'speed') {
-        var S = 18, gap = 5, run = Math.min(52, w - 2 * S - 2 * gap - 8);
-        var left = w / 2 - (2 * S + 2 * gap + run) / 2;
-        lucide(x, 'snail', left, h / 2 - S / 2 - 0.5, S, css(grey));
-        lucide(x, 'rabbit', left + S + gap + run + gap, h / 2 - S / 2 - 1, S, css(grey));
-        var t0 = left + S + gap + 2, t1 = t0 + run - 4, ty = h / 2 + 1;
-        var dot = t0 + (t1 - t0) * state.speed / (SPEEDS.length - 1);
-        x.lineWidth = 2.4;
-        x.strokeStyle = css(over(grey, ground, 0.45));
-        x.beginPath(); x.moveTo(t0, ty); x.lineTo(t1, ty); x.stroke();
-        x.strokeStyle = col;
-        x.beginPath(); x.moveTo(t0, ty); x.lineTo(dot, ty); x.stroke();
-        if (edge) { x.fillStyle = edge; x.beginPath(); x.arc(dot, ty, 5.3, 0, Math.PI * 2); x.fill(); }
-        x.fillStyle = col; x.beginPath(); x.arc(dot, ty, 4.3, 0, Math.PI * 2); x.fill();
-      }
-    });
-  }
+  window.addEventListener('load', function () {
+    var come = function () { withLook().catch(function () { /* as the drawer opens */ }); };
+    if (window.requestIdleCallback) window.requestIdleCallback(come, { timeout: 5000 }); else setTimeout(come, 1500);
+  });
+  function paintTiles(again) { if (look) look.paint(again); }
   function seconds(ms) {
     var s = Math.max(1, Math.round(ms / 1000));
     if (s < 60) return s + ' s';
@@ -1198,7 +1086,7 @@
     }
     var pen = editor.pen();
     plan = makePlan({ text: els.field.value, font: font, print: files.print, size: state.size,
-                      speed: state.speed, canvas: editor.logical(), pen: { color: pen.color, size: thickness() } });
+                      speed: state.speed, canvas: editor.logical(), pen: { color: pen.color, size: thickness() }, paper: editor.paper && editor.paper() });
     els.go.disabled = !plan || !plan.strokes.length;
     els.speedOut.textContent = SPEED_TEXT[state.speed] + (plan && plan.strokes.length ? ' · ' + seconds(plan.ms) : '');
     if (els.skip) els.skip.hidden = !(plan && plan.skipped);
@@ -1216,7 +1104,7 @@
     var sb = screenBox();
     if (!plan || !plan.strokes.length || !anchor || !sb || !isOpen()) { place.hidden = true; placing(false); return; }
     var b = plan.box;
-    var left = sb.left + (anchor.x + b.x0) * sb.k, top = sb.top + (anchor.y + b.y0) * sb.ky;
+    var left = sb.left + (anchor.x + b.x0) * sb.k, top = sb.top + (anchor.y + b.y0) * sb.ky + (look ? look.lean() : 0);
     var w = (b.x1 - b.x0) * sb.k, h = (b.y1 - b.y0) * sb.ky;
     place.hidden = false;
     placing(true);
@@ -1255,11 +1143,14 @@
     // Another tool picked (the pen, the eraser, another shape): Text's drawer
     // goes with it, as a drawer goes when another opens.
     if (editor && editor.active && !editor.active()) { follow = 0; close(); return; }
-    var pen = editor ? editor.pen() : null, penKey = pen ? pen.color + '/' + pen.size : '';
+    var pen = editor ? editor.pen() : null, penKey = pen ? pen.color + '/' + pen.size + '/' + (editor.paper ? editor.paper() : '') : '';
     if (penKey !== lastPen) { var was = lastPen; lastPen = penKey; if (was) refresh(); }
     var sb = screenBox(), key = sb ? [sb.left, sb.top, sb.k].map(function (v) { return Math.round(v * 10); }).join(',') : '';
     // A drag: the words stay under the finger while the drawing moves under it.
-    if (key !== lastBox) { lastBox = key; if (drag && drag.moved) dragTo(); else position(); }
+    // (With a tile open, the words kept in sight: lib/textlook.js peek.)
+    var leaned = look && !(drag && drag.leant) && look.peek(sb && anchor && plan && !(drag && drag.moved)
+      ? { top: sb.top + (anchor.y + plan.box.y0) * sb.ky, bottom: sb.top + (anchor.y + plan.box.y1) * sb.ky, foot: sb.top + sb.lg.height * sb.ky } : null);
+    if (key !== lastBox) { lastBox = key; if (drag && drag.moved) dragTo(); else position(); } else if (leaned) position();
     follow = requestAnimationFrame(followLoop);
   }
 
@@ -1479,7 +1370,8 @@
     load(st === 'yours' ? 'print' : st).then(function () {
       load('print').then(function () { if (isOpen()) { syncStyles(); refresh(); } });
     });
-    ['skribl', 'print', 'script'].forEach(function (k) {
+    withLook().catch(function () { /* the tiles without their pictures */ });
+    ['skribl', 'print', 'script', 'blooby'].forEach(function (k) {
       load(k).then(function () { if (isOpen()) syncStyles(); });
     });
     refresh();
@@ -1496,6 +1388,7 @@
   }
   // What closing leaves, whoever closed it: no words waiting, no keyboard.
   function tidy() {
+    if (look) look.peek(null);      // (the next words begin in their own place)
     var s = els && els.sheet;
     if (!s) return;
     els.place.hidden = true;
@@ -1611,7 +1504,7 @@
     STYLES: STYLES.slice(), SIZES: SIZES, SPEEDS: SPEEDS.slice(), MAX_CHARS: MAX_CHARS,
     SIZE_RANGE: [SIZE_MIN, SIZE_MAX], WEIGHT_RANGE: [WEIGHT_MIN, WEIGHT_MAX],
     // For the checks: the words' size (a share of the drawing) and thickness now.
-    dials: function () { return { size: state.size, weight: thickness(), own: state.weight != null }; },
+    dials: function () { return { size: state.size, weight: thickness(), own: ownWeight() ? !!state.his.line : state.weight != null }; },
     attach: function (hooks) { editor = hooks; resume(); },
     place: function (pos) { place(pos); },
     // The drawing's press with Text chosen: on the words it holds them,

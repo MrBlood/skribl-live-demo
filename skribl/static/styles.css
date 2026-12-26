@@ -2373,8 +2373,10 @@ body.brush-water #colorGroup, body.brush-water #colorTools, body.brush-water #re
 .color-dot[data-ink="dark"] { box-shadow: inset 0 0 0 1px var(--line-loud); }
 /* ...and on the light drawer it does not: there --line-loud is a pale grey,
    and a pale ring inside a black dot read as the SELECTED mark (owner's
-   screenshot, black beside the chosen pink). */
-:root[data-theme="light"] .color-dot[data-ink="dark"] { box-shadow: inset 0 0 0 1px rgba(var(--wash-rgb), 0.08); }
+   screenshot, black beside the chosen pink). (:not(.active): this outranked
+   the ring of a colour that IS picked, so black picked on a light drawer said
+   nothing, on both editors, until Dec 26.) */
+:root[data-theme="light"] .color-dot[data-ink="dark"]:not(.active) { box-shadow: inset 0 0 0 1px rgba(var(--wash-rgb), 0.08); }
 
 .color-dot.active {
   transform: scale(1.08);
@@ -9157,7 +9159,7 @@ html.skribl-sheet { overscroll-behavior-y: none; }
 }
 .tx-drawer.typing > :not(.drawer-detent-handle, .tx-top, .tx-styles) { display: none; }
 /* STYLE STAYS UNDER THE BOX WHILE THE WORDS ARE TYPED (the owner's yes,
-   Nov 22, to the Style While Typing mock): the four looks, each written in
+   Nov 22, to the Style While Typing mock): the looks, each written in
    itself, so the look can change and be watched on the drawing, with no
    caption over them (the group keeps its name, Style, for a screen reader).
    44px, a finger's. An iPhone floats its own strip over the keys (^ v and
@@ -9185,11 +9187,11 @@ html.skribl-sheet { overscroll-behavior-y: none; }
 .tx-k2 { display: grid; gap: 1px; }
 .tx-k2 label { font-weight: 600; }
 .tx-hint { font-size: 13px; font-weight: 400; line-height: 1.3; color: var(--text-secondary); }
-/* Style: four choices, each written in itself. A choice wears the one
+/* Style: five choices since Blooby's letters (Dec 26), each written in itself. A choice wears the one
    pill's tint and ink; with no track to slide along, the chosen card wears
    it itself, as the draw drawer's picture choices do, with a ring so it
    still shows where colours are forced. */
-.tx-styles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: -6px; }
+.tx-styles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: -6px; }
 .tx-style {
   height: 56px; min-width: 0; padding: 0 6px; border-radius: 12px; cursor: pointer;
   display: grid; place-items: center; overflow: hidden;
@@ -9201,8 +9203,8 @@ html.skribl-sheet { overscroll-behavior-y: none; }
    says nothing (as the draw drawer's chosen tile does). */
 .tx-style.on { background: var(--seg-on-fill); color: var(--seg-on-ink); border-color: transparent;
   box-shadow: inset 0 0 0 1.5px var(--ui-hi); outline: 2px solid transparent; outline-offset: -3px; }
-.tx-make { display: grid; justify-items: center; gap: 1px; font-size: 13px; font-weight: 700; line-height: 1.15; color: var(--accent-ink); }
-.tx-make b { font-size: 20px; line-height: 1; font-weight: 600; }
+.tx-make { display: grid; justify-items: center; font-size: 13px; font-weight: 700; line-height: 1.1; color: var(--accent-ink); }
+.tx-make b { font-size: 18px; line-height: .8; font-weight: 600; }
 .tx-under { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: -8px; min-height: 44px; }
 .tx-note { font-size: 13px; line-height: 1.3; color: var(--text-secondary); }
 .tx-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; flex: none;
@@ -9221,12 +9223,17 @@ html.skribl-sheet { overscroll-behavior-y: none; }
 .tx-dials :is(.tx-ctl, .tx-speed-ctl) input[type="range"] { flex: 1; min-width: 0; accent-color: var(--ui-hi); }
 .tx-val { flex: none; min-width: 64px; text-align: right; font-size: 15px; font-weight: 700;
   color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tx-outline { display: grid; gap: 8px; margin-top: 8px; padding-bottom: 4px; }
+.tx-outline[hidden] { display: none; }
+.tx-auto { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--menu-paper); box-shadow: var(--paper-ring);
+  color: var(--text-primary); font: 600 14px/1 var(--font); cursor: pointer; }
+.tx-auto[aria-pressed="true"] { background: var(--seg-on-fill); color: var(--seg-on-ink); box-shadow: none; }
 .tx-go {
   height: 50px; border: 0; border-radius: 14px; cursor: pointer;
   background: var(--accent-fill); color: #fff; font: inherit; font-size: 16px; font-weight: 700;
 }
 .tx-go:disabled { opacity: .45; cursor: default; }
-.tx-style:focus-visible, .tx-link:focus-visible, .tx-go:focus-visible, .tx-field:focus-visible {
+.tx-style:focus-visible, .tx-auto:focus-visible, .tx-link:focus-visible, .tx-go:focus-visible, .tx-field:focus-visible {
   outline: 2px solid var(--focus-ring); outline-offset: 2px;
 }
 /* The words before they are ink: drawn where they will be written, inside a

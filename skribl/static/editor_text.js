@@ -51,6 +51,7 @@
     changed: function () { if (typeof scheduleAutosave === 'function') scheduleAutosave(); },
     logical: getCanvasLogicalSize,
     pen: function () { return { color: penColorFor(color), size: size }; },
+    paper: function () { return bgColor; },
     begin: function () {
       // As startDraw does for a pen: a blank canvas starts its take. A
       // finished take carries on, as Keep drawing does (app.js addTakePill):

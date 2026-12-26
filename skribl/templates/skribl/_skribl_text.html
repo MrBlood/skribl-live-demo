@@ -8,7 +8,8 @@
    (editor_text.js, flip.js).
 
    The lettering is fetched the first time the drawer opens, from the files
-   named here (harness/tools/make_textfonts.py makes them). Make yours and
+   named here (harness/tools/make_textfonts.py makes them; Blooby's letters,
+   make_blooby_letters.py). Make yours and
    Edit your hand go to Your hand (editor_letters.js), which comes back here
    with Write with it. `text_from` is the editor this is in.
 
@@ -37,6 +38,7 @@
      data-print="{{ skribl_asset('fonts/text-print.json') }}"
      data-script="{{ skribl_asset('fonts/text-script.json') }}"
      data-skribl="{{ skribl_asset('fonts/text-skribl.json') }}"
+     data-blooby="{{ skribl_asset('fonts/text-blooby.json') }}"
      data-hand="{{ url_for('.skribl_editor', letters=1, back=text_from) }}">
   {# The drawers' grabber (lib/drawerdetent.js), on a phone as every
      drawer's: a tap closes, a pull down closes. On a desk it stays hidden,
@@ -54,7 +56,8 @@
   <span class="tx-k" id="txStyleLabel">Style</span>
   <div class="tx-styles" id="txStyles" role="group" aria-labelledby="txStyleLabel">
     <button type="button" class="tx-style" data-style="yours">Yours</button>
-    <button type="button" class="tx-style" data-style="skribl">{{ W.app }}</button>
+    <button type="button" class="tx-style" data-style="skribl">Skribl</button>
+    <button type="button" class="tx-style" data-style="blooby">Blooby</button>
     <button type="button" class="tx-style" data-style="print">Print</button>
     <button type="button" class="tx-style" data-style="script">Script</button>
   </div>
