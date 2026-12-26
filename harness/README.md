@@ -1423,6 +1423,13 @@ stays a sleep.
   music early (it ends by the drawing's clock); in full screen it is toned as
   the speed and a pressed full screen are; its glyph at 3:1 or more; posts and
   Flip without it. Each row was shown red by its own break.
+- `verify_postresult.py` — once a drawing is posted, the row of what to do
+  next, on the Pad and Flip, a phone and a desk: Watch, Share and Copy link on
+  one line, the delete key where there is no account, AND WHAT EACH PRESS DID
+  SAID BY THE BUTTON ITSELF (the owner, Dec 25: "it should say copied
+  somewhere"), or by a line in the sheet with the link to copy by hand; never
+  in the editor's own note, which comes up under that sheet. It was
+  `verify_ux.py`'s section until Dec 25 (near CI's ten minutes).
 - `verify_postmoment.py` — Posted!, the moment (the owner: "make it more of a
   moment", "maybe an animated blooby jumping up with his hands in the air?",
   and of the mock, "all yes"): once a drawing has posted, "Posted!" painted on

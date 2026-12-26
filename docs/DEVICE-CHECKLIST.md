@@ -761,6 +761,8 @@ In the Blooby app on your phone.
 - [ ] Your Studio → tap a piece you released → "Copy link" → the button says
       "Copied", and nothing beside it moves. Its ⋯ → "Hide from your Gallery" → it says
       so over the player, with Undo.
+- [ ] In the Pad, post a drawing. On the "Posted!" sheet, "Copy link" → the
+      button itself says "Copied" for two seconds. The same from Flip.
 - [ ] Airplane mode on, ⋯ on your post, "Nobody" under Who can draw back → the
       pill goes back, and the reason is at the foot of the menu, in view,
       without scrolling.

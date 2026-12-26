@@ -79308,3 +79308,29 @@ LEARNED:
 - A WALK THAT PRESSES IS CHEAP AND FINDS WHAT READING DOES NOT. Reading the code found the copying; pressing found the
   Studio's, the letter's word and the build's own slip.
 - WHAT A PRESS CHANGES IS READ IN BOTH WEATHERS: half of these only show with the signal gone.
+
+## After v331 -- The Post sheet's Copy link says so too: the Pad's and Flip's own buttons, pressed (Dec 25, about 9:50 to 11 PM)
+
+THE SAME ASK, IN THE EDITORS ("A button tells its outcome", above; the owner's pick, B). Their buttons were pressed as
+the site's had been, in the owner's phone's own frame, and here by the glass itself: a picture before the press and
+pictures after it, and a press that changes nothing on the screen is a silence. What a press revealed was pressed too,
+two doors deep, three through the menu. 201 presses: the Pad 103, Flip
+98 (one of each kind of button, on a drawing of three lines; not with a photo or a song on it).
+- ONE SILENT IN EACH, the same one: ONCE POSTED, "Copy link" said "Link copied" in the editor's own note, which comes
+  up under the Post sheet. Beside it, by reading: Copy delete key, a copy that failed, a share that failed.
+- MENDED IN ONE PLACE FOR BOTH (`lib/postsheet.js`): the button says "Copied" itself for two seconds, its width kept;
+  what did not go is a line in the sheet, under the row, with the link in it to copy by hand ("Here's the link to copy:
+  ..."), and it goes when a copy takes or the next post comes.
+HELD BY `verify_postresult.py`, 57 rows (both editors, a phone and a desk), every new row red on main as it stood. It is
+verify_ux.py's section on the posted row, out on its own: with these in it that suite took 514 s here beside two others,
+near the 600 s it is given on CI. FIVE BREAKS, four red by name; the fifth, a link too long for the sheet, is not reached by one as short as ours.
+FIRST OPEN: 221 B more on the Pad's (519,598 of 520,000: 402 left).
+RUN: the thirty-nine suites that read the Post sheet, its words, its colours or its weight, three at a time, 39/39
+(verify_ux 504/504 with the section still in it, verify_postmoment 84/84, both contrast censuses 368/368); after the
+section moved, verify_ux 447/447 and verify_postresult 57/57; the merge gate's own list 25/25. NOT RUN: the full battery,
+which main runs after the merge.
+NOT TESTED HERE: an iPhone (docs/DEVICE-CHECKLIST.md, "A button tells you what it did").
+
+LEARNED: THE GLASS IS AN INSTRUMENT OF ITS OWN. A picture before and one after need no list of what a button should do,
+and found in ten minutes what every suite of that sheet had pressed for months: they asked the clipboard, never the
+person.

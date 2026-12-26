@@ -77,7 +77,10 @@ and the rule (236 s alone here), verify_twotabs2.py the same sections on Flip
 (205 s), each taken as twice that for CI.
 
 The same day, EVERY BUTTON PRESSED: verify_outcomes.py, new, is 234 s here
-beside two others, taken as twice that for CI.
+beside two others, taken as twice that for CI. And verify_ux.py, near the 600 s
+it is given there (514 s here beside two others, once the posted row's buttons
+were asked what they say), gave that section to verify_postresult.py (48 s
+here, taken as 90).
 
 Dec 6, EIGHT SHARDS, AND THE TABLE RE-WEIGHED: sqlite 2/7 was cut at the
 hour on main after #1235 (run 47667615355), its last suite, verify_wrappaper,
@@ -150,7 +153,7 @@ MEASURED = {
     "verify_pages.py": 50, "verify_papers.py": 90, "verify_parity.py": 510, "verify_penpaper.py": 70,
     "verify_photoblur.py": 50, "verify_pillfit.py": 40, "verify_player_isolation.py": 60,
     "verify_plays.py": 40, "verify_pointerpad.py": 50, "verify_posted.py": 160, "verify_postgres.py": 50,
-    "verify_postmoment.py": 370, "verify_pull.py": 350, "verify_recolor.py": 100,
+    "verify_postmoment.py": 370, "verify_postresult.py": 90, "verify_pull.py": 350, "verify_recolor.py": 100,
     "verify_recolorplay.py": 40,
     "verify_replayspeed.py": 240, "verify_review.py": 80, "verify_rewrap.py": 50, "verify_sheetfit.py": 90,
     "verify_sheetstill.py": 80, "verify_sheetswipe.py": 180, "verify_smudgeblur.py": 60,
@@ -168,7 +171,7 @@ MEASURED = {
     "verify_studio.py": 340, "verify_tappause.py": 110, "verify_text.py": 320, "verify_theme.py": 180,
     "verify_tips.py": 90, "verify_tools.py": 210, "verify_tray.py": 70, "verify_twotabs.py": 470,
     "verify_twotabs2.py": 410, "verify_undofast.py": 140,
-    "verify_ux.py": 460, "verify_videoexport.py": 110, "verify_videopage.py": 250, "verify_viewedges.py": 40,
+    "verify_ux.py": 420, "verify_videoexport.py": 110, "verify_videopage.py": 250, "verify_viewedges.py": 40,
     "verify_visual.py": 60, "verify_watchfull.py": 110, "verify_waterahead.py": 250,
     "verify_watercolor.py": 120, "verify_waterpaper.py": 100, "verify_wholesong.py": 140,
     "verify_wrap.py": 60, "verify_wrapopen.py": 280, "verify_wrappaper.py": 330,
