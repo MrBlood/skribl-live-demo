@@ -337,6 +337,7 @@
       held(sum.id);
       selfMark(!!opts._selfOnly);
       keptWork = w;
+      filed();
       owed(false);
       return sum.id;
     }
@@ -746,6 +747,7 @@
       opts._base = sum.updatedAt || null;
       held(sum.id);
       keptWork = w; opts._selfOnly = false; opts._selfTitle = title; selfMark(false); owed(false);   // (keepSelf, above: the Studio has it as it is, under this name)
+      filed();
       // "Updated" only when it was: a local store answers a vanished id with a
       // new draft rather than an error.
       opts.toast(was && sum.id === was ? 'Draft updated' : (backend.where === 'account' ? 'Saved to your drafts' : 'Saved to drafts on this browser'));
@@ -921,6 +923,10 @@
   /* AND THE COPY IT WAS (keepSelf, below): the moment the server wrote it, as
      this browser last saw it, beside its id, so a drawing taken up again
      after a reload is written over only from that copy, as Save writes. */
+  // What is on the canvas is the draft it was last kept as, with nothing changed since.
+  function unchanged() { try { return !!(opts && opts._current) && work(opts.serialize()) === keptWork; } catch (e) { return false; } }
+  // It is in Drafts as it stands: another tab showing it, where there is one, need not keep it too (lib/othertab.js).
+  function filed(sure) { var T = global.SkriblOtherTab; if (T && T.heard && T.heard() && (sure || unchanged())) T.done(); }
   function held(id) {
     try {
       if (id) global.localStorage.setItem(heldKey(), id); else global.localStorage.removeItem(heldKey());
@@ -985,7 +991,7 @@
       try { return work(r.payload) === work(opts.serialize()); } catch (e) { return false; }
     }, function () { return false; }) : Promise.resolve(false);
     return already.then(function (same) {
-      if (same) return true;
+      if (same) { filed(true); return true; }
       return new Promise(function (done) {
         var n = 0;
         (function look() {
@@ -997,7 +1003,7 @@
         var title = (global.SkriblName && global.SkriblName.get()) || 'Untitled Skribl';
         return backend.save(null, { kind: opts.kind, title: title, payload: opts.serialize(),
                                     thumbnail: thumbFrom(opts.thumbnail && opts.thumbnail()) });
-      });
+      }).then(function (sum) { filed(true); return sum; });
     });
   }
   /* WHAT A DRAWING IS, to tell one from another: what the editor would save,
@@ -1378,6 +1384,7 @@
     keepSelf: keepSelf,
     keeping: function () { return keepRun; },
     current: function () { return opts ? opts._current : null; },
+    unchanged: unchanged,
     base: function () { return opts && opts._current ? opts._base : null; },
     arriving: function () { return arrived; },
     /* The draft a host's Release opened, while it is still the one on the
@@ -1408,7 +1415,7 @@
       try { payload = opts.serialize(); } catch (e) { return Promise.resolve(false); }
       var title = (global.SkriblName && global.SkriblName.get()) || 'Untitled Skribl';
       return backend.save(null, { kind: opts.kind, title: title, payload: payload, thumbnail: thumbFrom(opts.thumbnail && opts.thumbnail()) })
-        .then(function () { return true; });
+        .then(function () { filed(true); return true; });
     },
     rowEnd: rowEnd,
     saveFile: saveFile,

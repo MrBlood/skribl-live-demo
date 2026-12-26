@@ -32,9 +32,12 @@ song, wrapped in a new paper, its page LEFT OPEN. Under this tree another tab
 opens the Pad (the same drawing, whole), draws on and tidies; then the page
 of the version before, still open, draws on: its drawing comes back with its
 photo, its song and its paper. Another photo is picked and another paper made.
-Put back, the drawing is whole and the photo picked under this tree is asked
-for again by name, never dropped without a word; and under this tree again
-it is there, with the song, wrapped in the paper made under this tree.
+Put back, the drawing is whole and the photo picked under this tree is there,
+or, where the version before keeps no key for each file (any before #1534), is
+asked for again by name, never dropped without a word; and under this tree
+again it is there, with the song, wrapped in the paper made under this tree.
+WHICH VERSION IS BEFORE DECIDES WHAT IS ASKED: main has the keys since Dec 25,
+so the way from before them is rehearsed with `--before 7bd9dff`.
 
     python3 harness/tools/rehearse.py [locked] [--before origin/main]
 
@@ -382,6 +385,7 @@ def rehearse(p):
             break
         drawn.wait_for_timeout(250)
     pad_before = drawn.evaluate(PAD_HAS)
+    drawn.evaluate("() => { window.__fromBefore = true; }")      # (gone with the page, if anything loads it again)
     print("  the Pad's own draft:", pad_before, "its paper kept:", papered)
     for q in (making, post, home, settings, drawn):
         q.on("pageerror", lambda e: page_errors.append(str(e)))
@@ -517,7 +521,8 @@ def rehearse(p):
     check("...this tree gives each of its files a key of its own and its copy names them; it draws on and tidies",
           all((named.get(x) or [None, None])[1] for x in ("photo", "music", "wrap")), f"{named}; the tidying took {took}; kept after {after_tidy['keys']}")
     # THE OLD PAGE DRAWS ON (its own scripts: it was never loaded again).
-    old_scripts = drawn.evaluate("() => typeof padPickTaken === 'undefined' && typeof padBytes === 'undefined'")
+    still, keyed = drawn.evaluate("() => [window.__fromBefore === true, typeof padBytes !== 'undefined']")
+    old_scripts = still and keyed == KEYED
     drawn.evaluate("() => { const k = document.getElementById('addTakePill'); if (k && !k.hidden && k.getClientRects().length) k.click(); }")
     line(drawn, 150, 200)
     waited(drawn, "() => draftIsDurable()", 30000)
@@ -527,7 +532,7 @@ def rehearse(p):
     beside.close()
     # THE NEXT VISIT, under this tree: the newest drawing is the old page's.
     pad_this = pad_again(drawn)
-    check("the page of the version before, left open, draws on after that (its copy names its files by name alone): its"
+    check(f"the page of the version before, left open, draws on after that (its copy names its files {'by their keys' if KEYED else 'by name alone'}): its"
           " drawing, the newest, comes back under this tree with every line, over ITS PHOTO (its own colour), with ITS SONG"
           " (its own length), wrapped in ITS PAPER, nothing asked for again",
           old_scripts and pad_old_drew["lines"] > pad_before["lines"] and pad_this["lines"] == pad_old_drew["lines"]
@@ -561,11 +566,14 @@ def rehearse(p):
     pg.goto(BASE + "/studio")
     serve(BEFORE)
     pad_back = pad_again(drawn)
-    check("put back, the Pad's draft opens with every line (the one drawn under this tree too); the photo picked under this"
-          " tree, which the version before has no way to, is ASKED FOR AGAIN by name, never dropped without a word and never"
-          " another photo in its place; its song is there or asked for",
+    check("put back, the Pad's draft opens with every line (the one drawn under this tree too); the photo picked under this tree "
+          + ("is there, its own colour, and its song, nothing asked for again" if KEYED else
+             "(the version before has no way to it) is ASKED FOR AGAIN by name, never dropped without a word and never another"
+             " photo in its place; its song is there or asked for"),
           pad_back["lines"] == pad_drawn_on["lines"] and pad_drawn_on["lines"] > pad_before["lines"]
-          and pad_back["asked"][0] is True and not pad_back["photo"] and (pad_back["song"] is not None or pad_back["asked"][1]),
+          and ((pad_back["photo"] and pad_back["rgb"] == pad_drawn_on["rgb"] and pad_back["song"] == pad_drawn_on["song"] and pad_back["asked"] == [False, False])
+               if KEYED else
+               (pad_back["asked"][0] is True and not pad_back["photo"] and (pad_back["song"] is not None or pad_back["asked"][1]))),
           f"under this tree {pad_drawn_on}, kept as {kept_under_this}; put back {pad_back}")
     drawn.wait_for_timeout(1500)      # the version before writes the copy again as it opens, without the paper's key
     back_wrote = drawn.evaluate(PAD_KEEPS)
@@ -626,6 +634,7 @@ def rehearse(p):
 
 BEFORE = TMP / "before"
 subprocess.run(["git", "worktree", "add", "-q", "--detach", str(BEFORE), ARGS.before], cwd=ROOT, check=True)
+KEYED = "function bytes(" in (BEFORE / "skribl/static/lib/othertab.js").read_text()      # each file under a key of its own there (#1534)?
 try:
     with sync_playwright() as play:
         rehearse(play)

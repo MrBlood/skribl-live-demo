@@ -47,6 +47,7 @@
      keeps its draft, as its own Post does. */
   function forgetDrawing() {
     try {
+      if (global.SkriblOtherTab) global.SkriblOtherTab.done();
       if (typeof global.clearAutosave === 'function') global.clearAutosave();
     } catch (e) { /* posted all the same */ }
   }

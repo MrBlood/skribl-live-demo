@@ -79136,3 +79136,112 @@ LEARNED:
 - THREE FRAMES SEEN IS THE ROW'S EVIDENCE, NOT BLOOBY'S PROMISE. The promise is that every frame shown is right and
   that none leaps; how many are shown is the machine's. So the evidence is gathered until there is enough of it, and
   the leap is judged by time.
+
+## After v331 -- One drawing open in two tabs: nothing one tab does loses what the other still shows (the second cold read's sixth; Dec 25, about 5:10 to 8:25 PM)
+
+A WHOLE DRAWING, OLDER THAN THE TWO-TABS PHOTO FIX AND FOUND READING IT (A6 of its second cold read; told to the owner
+at 10:15 that morning as a fix of its own). Tab A draws D. Tab B opens the Pad and has D too. In B: New Skribl, and
+something else drawn. A is closed, untouched. D is nowhere, and nothing is said.
+- WHY. The slot is the newest drawing's; opening it makes it a tab's to write over (`adopt`). So B's New took D out as
+  its own, and moved nothing aside. A, closing with nothing new to write and the slot another tab's, left the newest
+  alone: the rule that stops a closing tab making its older drawing the newest (`wouldMove`).
+- MADE TO HAPPEN FIRST, on the Pad and on Flip, two tabs of one browser and the buttons a person presses, on main as
+  it stood (d152136): New, red; AND BY THREE MORE DOORS than the read had found, each red on both editors: a file
+  opened over it in B; Clear drawing and another drawn; every line undone and another drawn. And a tab the browser
+  throws away with no last word, red.
+
+THE MEND (lib/othertab.js, one module for both editors; the header there has it whole):
+- A PAGE GOING WITH NOTHING NEW ASKS WHETHER ANYTHING OF ITS DRAWING IS STILL IN THE NEWEST COPY (`aside`, `carries`).
+  When nothing is, its drawing waits beside it, as one that another tab's save moved aside always has, and the next
+  visit offers it. One of its lines is enough to be "still there": drawn on with, or undone in part, it is that
+  drawing further along, and closing the older tab asks nothing, as now. With no line of its own, its photo's or its
+  song's own key; or its waiting words. Begun at another moment (its first take's), it is another drawing whatever it
+  shares: Text's first word lands in the same places in two drawings.
+- IT ASKS AT ONCE WHEN ANOTHER TAB EMPTIES THE SLOT, not only as it goes: one the browser throws away says nothing.
+- AND THE TAB LETTING THE DRAWING GO SETS IT ASIDE FOR THE PAGE IT CAME FROM (`leave`), as it opened it, which is how
+  that page still shows it; by every door, if that page answered the roll call as this one opened and has not said it
+  was going (a page says so now, as it goes). A tab asleep in the background, as a phone's is, hears nothing at all.
+- NOTHING IS ASKED WHERE NOTHING IS LOST. Posted, or filed in Drafts, as it stands, a drawing is said to be kept
+  elsewhere (`SkriblOtherTab.done`; a tab asks Drafts about its own: `SkriblSavedDrafts.unchanged`), and so is the
+  state it was opened in, drawn on since and then posted; and so is one a third tab was asked about and kept for
+  later. One that waits already, left by a tab that had opened it and has gone, is not set aside a second time. A copy
+  set aside is marked (`let`), and goes again when all of it is back in the slot (New undone), or in another that
+  waits (two tabs set the same one aside); while an open tab has it, it is not asked about.
+- FLIP, BESIDE IT: a waiting flip made by "Open it" where Drafts would not take it said nothing of the photo it had
+  left in the store, so Keep for later filed it without it. It says so now, as a save's copy does, and stays waiting.
+
+NOT AS IT WAS FIRST THOUGHT. The afternoon's handoff had a drawing's own id, kept beside the slot, made anew at New, a
+file and a draft. An id made by hand misses the doors nobody thought of (Clear; every line undone). What is still
+there is asked of the drawing itself, and those two came out right without a line for them.
+
+FOUND READING IT AGAIN BEFORE THE BREAKS, each now a row: a posted drawing asked about, where it was posted before the
+second tab opened, or drawn on in the second and posted from there; a piece the Studio had already kept by itself
+asked about; the next visit's tidying dropping a kept drawing because ONE line of it was in the newest (an early
+version of it, opened from a file): it asks for every line.
+
+FOUND BY THE LONG RUN, AND BY READING IT ONCE MORE FOR THAT ONE (each a row, red first on the code before it):
+- `verify_drafts` was red on both editors: "Keep for later files it under Drafts and it stops waiting -- waiting 1".
+  A third tab had opened the drawing and closed; the next save moved it aside under THAT tab's name; and the first
+  tab, closing, set it aside again under its own. One drawing, asked about twice.
+- A TAB ASLEEP LOST ITS OWN LAST LINE. Drawn on in both tabs, the first then asleep and New in the second: what was
+  set aside for the first was the second's copy, written over the one that already waited with the first's own line.
+  Now nothing is written over a copy a page left itself, and what is set aside is the drawing as it was opened.
+- A FOURTH DOOR FOR A TAB ASLEEP: every line undone in the second and another drawn. No button says a drawing has gone
+  that way, so the save that first holds none of it says it.
+- THREE TABS, EACH OPENED FROM THE ONE BEFORE: let go in the last, the drawing waited for the second; let go there, it
+  was dropped, with the first asleep and still showing it.
+- The next visit's tidying read a drawing as whole in the newest by its lines alone, its photo and its waiting words
+  not asked about. It asks for all of it now.
+- AN EARLY VERSION OF THE SAME DRAWING, kept as a file and opened over it in the second tab: one line of it is on that
+  canvas, so the first tab, closing, took it for the drawing further along and took back the copy the second had just
+  set aside for it. The later lines were nowhere. A copy already set aside goes only when ALL of it is in the newest.
+  (Found by reading why a break had stopped going red: a door's own word, `leave` at a file, was no longer the only
+  thing that kept what it kept, and the case where it still is was this one.)
+
+CHECKS: `verify_twotabs.py` (the Pad, and the rule asked of the module) and `verify_twotabs2.py` (the same sections on
+Flip): 33 and 25 rows. A tab asleep is emulated, and the suite says how: none of its page's listeners is called
+(this browser would not put one to sleep when asked). And one row in `verify_socialart.py`: a post from the Pad's own
+page in Blooby tells the other tabs, once it has gone and not before.
+SHOWN RED: fifty-four breaks (harness/tools/breaks.py, each on a copy of the code with a server of its own), every one
+red by its row's name, the controls green. FIVE HAD STOPPED GOING RED as the mend grew (two things now kept what one
+had), and each was asked what it was still for: that is where the early version of a drawing was found.
+
+WHAT IS LEFT, AND PUT TO THE OWNER THE SAME EVENING: a tab already asleep BEFORE the second one opened, and then thrown
+away without waking. The second cannot know it is there. Mending that would mean a question now and then about a
+drawing somebody had thrown away themselves (a phone puts pages away without a word, so a page that is gone and one
+that is asleep look the same). CAL'S PICK: leave it.
+THE THIRD KEEPER HAS THE SAME HOLE: a drawing made over a page, in Make's Draw (lib/composekeep.js: a page with
+nothing new writes nothing as it goes). Its own pull request, next.
+
+WHAT IT ADDS TO A FIRST OPEN (verify_firstopen): 1,580 B to the Pad's, 517,797 to 519,377 of the 520,000 it is allowed
+(623 left: the next thing the Pad gains at its opening has to bring its own room); Flip's is 541,367 of 560,000, the
+Pad's in a post box 528,227 of 530,000. No file more.
+
+RUN: the long run, fifty-four suites three at a time, on the tree before the last word of this (81e340d): 52 green, and
+two red for one reason, verify_drafts 101/109 and verify_padedges 41/42, the same again alone. A guard had been taken
+out that evening because no break of it went red in the new suite ("Open it" files the drawing on screen and reloads,
+and the page must not set it aside again as it goes); in a tab on its own it is all there is. Put back, with a row of
+its own. Then, on the final code, the ten suites that open a drawing from the question or weigh the first open, 10/10:
+verify_drafts 109/109, verify_padedges 42/42, verify_clouddrafts 121/121, verify_ownbytes 48/48, 49/49 and 39/39,
+verify_flipdraft 28/28, verify_firstopen 17/17, verify_twotabs 33/33 and 25/25; and the merge gate's own list, 25/25.
+REHEARSED (harness/tools/rehearse.py): from main, 33/33, and from the version before each drawing had its own bytes
+(`--before 7bd9dff`), 33/33. Its two rows about that version had gone stale the day it stopped being main; they ask
+by which version is before now. NOT RUN: the full battery, which main runs after the merge.
+
+NOT TESTED HERE: an iPhone's Safari and Edge on Windows with two real tabs (docs/DEVICE-CHECKLIST.md, "One drawing open
+in two tabs"). Whether a tab asleep is told as it is closed is the engine's; where it is not, the other tab has set
+the drawing aside already.
+READ COLD: not yet; the owner's word is asked first (one helper), with this and what follows it. It changes what the
+slot keeps, not where: no key, no address and no table is new but one short list beside the slot (`<key>:done`).
+
+LEARNED:
+- A HOLE FOUND AT ONE DOOR IS TRIED AT EVERY DOOR BEFORE ITS MEND IS CHOSEN. The read had found New. A file, Clear and
+  Undo were the same loss, and they changed what the mend was.
+- A MEND THAT ASKS A QUESTION IS CHECKED FOR THE QUESTION IT SHOULD NOT ASK. Half the rows here hold a silence: posted,
+  filed, undone, closed first. Each false question was found by reading the mend for who would be asked, and why.
+- WHERE THREE WAYS KEEP ONE THING, EACH HAS A ROW THAT TAKES THE OTHER TWO AWAY: a tab that never answered (only its
+  own hearing), a tab asleep (only the other's care), lines undone (only the asking as it goes).
+- A GUARD NO BREAK TURNS RED HERE MAY BE HELD BY ANOTHER SUITE. It goes only once the suites of everything that calls
+  that code have run without it.
+- A RED THAT IS ONLY A QUESTION TOO MANY IS A REASON TO READ THE WHOLE MEND AGAIN. The long run's one red was a
+  nuisance; reading for it found a way the mend itself lost a line.

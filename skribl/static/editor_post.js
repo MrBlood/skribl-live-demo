@@ -826,6 +826,7 @@
       // autosave — otherwise returning to the editor (e.g. via "Make your own
       // Skribl") offers to restore the drawing you just posted. Recovery turns
       // back on by itself as soon as you start a new drawing (scheduleAutosave).
+      if (window.SkriblOtherTab) window.SkriblOtherTab.done();   // another tab showing it need not keep it too
       if (typeof clearAutosave === 'function') clearAutosave();
       if (localOnly) {
         // Saved to this device only (no server, or a temporary server/network

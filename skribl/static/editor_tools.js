@@ -258,6 +258,7 @@
       clearTimeout(armTimer);
       disarm();
       const _clearSnap = hasContent ? makeHistoryState() : null;
+      if (typeof padSlot !== 'undefined' && padSlot) padSlot.leave();   // (it may still be on another tab)
       clearCanvas();
       // The drawing goes and the photo and the music stay (clearCanvas keeps
       // media), so the autosave is rewritten, not dropped: dropping it took

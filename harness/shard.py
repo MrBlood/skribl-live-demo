@@ -72,6 +72,10 @@ with the third read's rows (section 18): sections 17 on run as
 verify_ownbytes3.py (taken as 420 for CI), and verify_ownbytes2.py is its
 sections 10 to 16 again (300).
 
+The same evening, ONE DRAWING IN TWO TABS IN TWO: verify_twotabs.py is the Pad
+and the rule (236 s alone here), verify_twotabs2.py the same sections on Flip
+(205 s), each taken as twice that for CI.
+
 Dec 6, EIGHT SHARDS, AND THE TABLE RE-WEIGHED: sqlite 2/7 was cut at the
 hour on main after #1235 (run 47667615355), its last suite, verify_wrappaper,
 unfinished, and postgresql 2/7 took 58.5 of its 60 minutes. Wrap's suites had
@@ -158,7 +162,8 @@ MEASURED = {
     "verify_socialsearch.py": 130, "verify_socialsettings.py": 210, "verify_socialwatching.py": 60,
     "verify_songoff.py": 60, "verify_soundfade.py": 60, "verify_stamps.py": 50, "verify_standin.py": 70,
     "verify_studio.py": 340, "verify_tappause.py": 110, "verify_text.py": 320, "verify_theme.py": 180,
-    "verify_tips.py": 90, "verify_tools.py": 210, "verify_tray.py": 70, "verify_undofast.py": 140,
+    "verify_tips.py": 90, "verify_tools.py": 210, "verify_tray.py": 70, "verify_twotabs.py": 470,
+    "verify_twotabs2.py": 410, "verify_undofast.py": 140,
     "verify_ux.py": 460, "verify_videoexport.py": 110, "verify_videopage.py": 250, "verify_viewedges.py": 40,
     "verify_visual.py": 60, "verify_watchfull.py": 110, "verify_waterahead.py": 250,
     "verify_watercolor.py": 120, "verify_waterpaper.py": 100, "verify_wholesong.py": 140,

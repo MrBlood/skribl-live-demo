@@ -1367,8 +1367,9 @@ function flushFlipDraft(){
   clearTimeout(_saveT);
   if (window.SkriblKeep) { window.SkriblKeep.flush(); return; }
   // Nothing new, and the slot holds another tab's newer drawing: leave it the
-  // newest (lib/othertab.js, T1), as the Pad's flush does.
-  if (!_flipDirty && flipSlot && flipSlot.wouldMove()) return;
+  // newest (lib/othertab.js, T1), as the Pad's flush does, this one waiting
+  // beside it if nothing of it is there.
+  if (!_flipDirty && flipSlot && flipSlot.wouldMove()) { flipSlot.aside(); return; }
   try { saveNow(); } catch(_) {}
 }
 window.addEventListener('pagehide', flushFlipDraft);
@@ -7207,6 +7208,7 @@ function loadDraftFile(file){
       // A backup file is not the saved draft that was open: Save makes a new one.
       if(window.SkriblSavedDrafts) SkriblSavedDrafts.forget();
       flipDocGen++;
+      if(flipSlot) flipSlot.leave();
       // The two increments the note below describes. They had gone missing
       // while the note stayed (fix review): restored, as described.
       imageSelectionSeq++; musicSelectionSeq++;
@@ -7273,6 +7275,7 @@ function loadDraftFile(file){
 function applyFlipDraftObject(d){
   if(!d || !Array.isArray(d.frames) || !d.frames.length) return;
   flipDocGen++;
+  if(flipSlot) flipSlot.leave();
   if(audioEl){ try{audioEl.pause();}catch(_){}} audioEl=null;
   applyPayload(d);
   // DRAWING BACK: a drawing handed back to edit again lands on her pages,
@@ -8043,6 +8046,7 @@ function showShareFailure(msg){
 function showShareResult(url, key, payload){
   if(!postUI) return;
   const t = document.getElementById('postTitleInput');
+  if(window.SkriblOtherTab) window.SkriblOtherTab.done();   // another tab showing it need not keep it too, as on the Pad
   postUI.setState('success');
   // The sheet's Posted! band says it; the chip peeked out above the sheet.
   postUI.result(url, (t && t.value.trim()) || '', { key: key || null, payload: payload || null });
@@ -13123,6 +13127,7 @@ function clearAllPages(opts){
   // step with the first.
   const doc = (withMedia && flipHasMedia()) ? serializeFlip() : null;
   flipDocGen++;
+  if(flipSlot) flipSlot.leave();   // (these pages may still be on another tab: lib/othertab.js)
   const _draftId = window.SkriblSavedDrafts ? window.SkriblSavedDrafts.forget() : null;   // a new Skribl is a new draft
   clearFramesBackup = { doc: doc, frames: frames.map(deepCopy), idx: idx, fps: fps, subdiv: subdiv, beat: beatBars, draftId: _draftId,
                         bg: bgColor, grain: bgGrain, takes: flipTakes, before: flipBefore,
@@ -13767,10 +13772,20 @@ refreshPendingCards();
 // A draft on its way from the Library (?draft=) says nothing of the autosave,
 // as the Pad's does: the question about it may be showing (lib/savedrafts.js).
 const draftAsked = /[?&]draft=/.test(location.search);
+// This page's flip as a waiting copy holds it, or null with nothing on it. Its
+// photo, its song and a heavy paper are in the store, and it says so, as a
+// save's does (saveNow): without that, Keep for later filed it without them.
+const shownNow = () => {
+  if(nothingToShare() && !musicData && !bgImage && !wordsWaiting()) return null;
+  const d = serializeFlip({ media: false, recipes: true, pack: true });
+  if(bgImage || musicData || wrapHeavy() || _mediaFetchPending) d.mediaInIdb = true;
+  return d;
+};
+if(flipSlot) flipSlot.watch(shownNow);
 if(flipSlot) flipSlot.offer({
   restored: restored && !draftAsked,
   note: chip,
-  current: () => nothingToShare() && !musicData && !bgImage && !wordsWaiting() ? null : JSON.stringify(serializeFlip({ media: false, recipes: true, pack: true })),
+  current: () => { const d = shownNow(); return d && JSON.stringify(d); },
   keep: () => window.SkriblOtherTab.keepShown(),
   fresh: () => window.SkriblOtherTab.wordsAway(),
   later: (text, at) => {

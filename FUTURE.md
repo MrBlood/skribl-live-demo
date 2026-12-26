@@ -4154,11 +4154,41 @@ THE FOURTEEN, by the audit's own numbers:
      version put back: to that code every keyed photo and song is "asked
      for again", and its own Open it, New then Undo and the pill's x drop
      the record. Known; nothing here mends the old code.
-   AND TWO OF THEIR OWN, next after this (found by the second read and by
-   the first's guess): one drawing open in two tabs, New in one, the other
-   closed untouched, and the drawing is nowhere (a drawing's own id in the
-   copy); and words typed for a post (its title, its caption) are not kept
+   AND TWO OF THEIR OWN (found by the second read and by the first's guess):
+   ~~one drawing open in two tabs, New in one, the other closed untouched,
+   and the drawing is nowhere~~ **FIXED Dec 25, evening**, on both editors
+   (DECISIONS.md, "One drawing open in two tabs"; not by a drawing's own id,
+   as first thought: by asking whether anything of it is left in the newest
+   copy). And words typed for a post (its title, its caption) are not kept
    by "Open it" in either editor, nor by the Pad's "Keep for later".
+   THE SAME HOLE IS IN THE THIRD KEEPER, a drawing made over a page (Make's
+   Draw open in two tabs of Blooby on one unfinished drawing;
+   lib/composekeep.js: `flush()` writes nothing where `rev === safe`). READ,
+   NOT YET MADE TO HAPPEN. Its own pull request; thought through Dec 25:
+   - its drawing is in the store, which a page going cannot read, so the
+     door's NOTE says which drawing it is (`of`: when it was begun, and where
+     its first two dozen lines begin, by the rule the slot's `carries` uses,
+     each rounded as a copy writes it);
+   - a page going with nothing new asks the note, and writes its drawing
+     beside the door where nothing of it is there; the door's `storage` event
+     asks the same at once;
+   - AN EMPTY DOOR IS AS OFTEN ONE WHOSE DRAWING WAS POSTED. So New there
+     leaves a word of what it let go (`of`), and a host that takes a drawing
+     leaves one too; only the first makes the other tab keep it;
+   - a copy put there so is marked, and goes when every line it says is at
+     the door again. Rows beside verify_keepdrawing's section 12.
+   FLIP, READ AGAIN DEC 25, EVENING, AND A SIMPLER SHAPE FOR IT: a restore
+   takes ONLY MEDIA from `flip:draft`; the pages come from the slot's own
+   copy, always. So the whole drawing need not be written there at all. A key
+   each for the photo, the song and a wrap's paper, each written once, as the
+   Pad's are (`flip:photo:<id>`, `flip:music:<id>`, `flip:wrap:<id>`), and
+   every save is the slot's copy alone. Today EVERY SAVE OF A FLIP WITH A
+   PHOTO WRITES THE PHOTO AGAIN (its bytes as text, megabytes, into the
+   store): this ends that, so measure a save before and after. The wrap's
+   half of editor_draft.js (`storeWrapBytes`, `bringWrapBack`, `wrapKept`)
+   names nothing of the Pad's but its keeper: one module for both editors,
+   moved whole. What follows is the plan as first written, with the whole
+   drawing under a key of its own.
    FLIP HAS THE FAULT TOO AND IS NEXT, a pull request of its own (read off
    flip.js on Dec 24, night: saveNow, tryRestore, dropStoredMedia). With a
    photo, a song or a wrap's heavy paper, a Flip save writes a LITE copy to
