@@ -152,13 +152,15 @@ SCAN = """(cx) => { const cv = document.getElementById('musicTlCanvas'), d = cv.
   const st = document.getElementById('musicTlStage').getBoundingClientRect();
   return { lane, song: r / d, h: +st.height.toFixed(2), hd: ['tlStart', 'tlEnd'].map((id) => +(document.getElementById(id).getBoundingClientRect().top - st.top).toFixed(2)) }; }"""
 # Every frame from a tap on the taller box until it has held still a while,
-# each reading taken first thing in the next frame (what that frame showed).
+# each reading taken first thing in the next frame (what that frame showed),
+# and carrying the time of the frame that showed it, by the frame's own clock.
 REC = r"""(cx) => new Promise(done => {
-  const scan = new Function('cx', 'return (' + window.__scan + ')(cx)'), out = [], t0 = performance.now();
-  const snap = () => { const s = scan(cx); s.t = Math.round(performance.now() - t0); out.push(s); };
+  const scan = new Function('cx', 'return (' + window.__scan + ')(cx)'), out = [], t0 = document.timeline.currentTime;
+  let shown = t0;
+  const snap = () => { const s = scan(cx); s.t = Math.round((shown - t0) * 10) / 10; out.push(s); };
   snap();
   let still = 0, n = 0;
-  function loop() { snap(); n++; const a = out[out.length - 1], b = out[out.length - 2];
+  function loop(now) { snap(); shown = now; n++; const a = out[out.length - 1], b = out[out.length - 2];
     still = a.h === b.h && a.lane === b.lane ? still + 1 : 0;
     if (still < 12 && n < 120) requestAnimationFrame(loop); else done(out); }
   requestAnimationFrame(loop);
@@ -480,24 +482,43 @@ with sync_playwright() as pw:
             pg.evaluate("(s) => { window.__scan = s; }", SCAN)
             p = pg.evaluate(PAINT)
             cx = (p["marks"][0][0] + p["marks"][0][1]) / 2
-            up = pg.evaluate(REC, cx); pg.wait_for_timeout(600)
-            down = pg.evaluate(REC, cx); pg.wait_for_timeout(300)
-            base = up[0]["h"]
+            ups, downs, base = [], [], None
 
-            def judge(rows, way, end):
-                lanes = [r["lane"] for r in rows]
-                off = [(r["t"], r["h"], r["lane"], lane_for(r["h"], base)) for r in rows if abs(r["lane"] - lane_for(r["h"], base)) > 0.5]
-                back = [round(way * (z - a), 2) for a, z in zip(lanes, lanes[1:]) if way * (z - a) < -0.01]
-                between = sum(1 for r in rows if base + 1 < r["h"] < 2 * base - 1)
-                under = [(r["t"], r["lane"], r["song"], r["hd"]) for r in rows
+            def between(takes):
+                return sum(1 for rows in takes for r in rows if base + 1 < r["h"] < 2 * base - 1)
+
+            # HOW MANY FRAMES A GLIDE OF 220 ms IS SHOWN IN IS THE MACHINE'S: a
+            # page held up shows it in two or three (main red after #1542, every
+            # frame it did show right; and here with the browser slowed six
+            # times). So the box goes up and back until three frames part of the
+            # way have been read each way, and every frame of every take is
+            # judged. A box that does not glide shows none however often it is
+            # asked, and one that leaps is a step too big for its frames' time.
+            for _ in range(8):
+                ups.append(pg.evaluate(REC, cx)); pg.wait_for_timeout(600)
+                downs.append(pg.evaluate(REC, cx)); pg.wait_for_timeout(300)
+                base = base or ups[0][0]["h"]
+                if min(between(ups), between(downs)) >= 3:
+                    break
+
+            def judge(takes, way, end):
+                lanes = [[r["lane"] for r in rows] for rows in takes]
+                off = [(r["t"], r["h"], r["lane"], lane_for(r["h"], base)) for rows in takes for r in rows if abs(r["lane"] - lane_for(r["h"], base)) > 0.5]
+                back = [round(way * (z - a), 2) for ls in lanes for a, z in zip(ls, ls[1:]) if way * (z - a) < -0.01]
+                # The biggest step for a frame of ordinary length (the glide's quickest is a fifth of the way).
+                step = max(abs(z["h"] - a["h"]) / base / max(1, round((z["t"] - a["t"]) * 60 / 1000)) for rows in takes for a, z in zip(rows, rows[1:]))
+                under = [(r["t"], r["lane"], r["song"], r["hd"]) for rows in takes for r in rows
                          if abs(r["song"] - r["lane"] - 8) > 0.5 or any(abs(h - r["lane"] - 8) > 0.5 for h in r["hd"])]
-                return {"ok": not off and not back and between >= 3 and abs(lanes[-1] - end) <= 0.5, "off": off[:4], "back": back, "between": between,
-                        "lanes": sorted(set(lanes)), "last": lanes[-1], "under": under[:4]}
-            gu, gd = judge(up, 1, 52), judge(down, -1, 34)
-            check(f"Flip ({face}): on every frame of the taller box's glide, up and back, the lane is the one for that frame's box, only the way it goes",
+                return {"ok": not off and not back and between(takes) >= 3 and step <= 0.35 and all(abs(ls[-1] - end) <= 0.5 for ls in lanes),
+                        "off": off[:4], "back": back, "between": between(takes), "step": f"{step:.0%}",
+                        "lanes": sorted({v for ls in lanes for v in ls}), "last": [ls[-1] for ls in lanes], "under": under[:4]}
+            gu, gd = judge(ups, 1, 52), judge(downs, -1, 34)
+            check(f"Flip ({face}): on every frame of the taller box's glide, up and back, the lane is the one for that frame's box, only the way it goes,"
+                  " no more than a third of the way in a frame's time",
                   gu["ok"] and gd["ok"],
-                  f"up: {gu['between']} frames between, lanes {gu['lanes']} to {gu['last']}, off its box {gu['off']}, against the way {gu['back']}; "
-                  f"back: {gd['between']} between, lanes {gd['lanes']} to {gd['last']}, off {gd['off']}, against {gd['back']}")
+                  f"up: {gu['between']} frames between in {len(ups)} take(s), at most {gu['step']} of the way in a frame, lanes {gu['lanes']} to {gu['last']}, "
+                  f"off its box {gu['off']}, against the way {gu['back']}; "
+                  f"back: {gd['between']} between, at most {gd['step']}, lanes {gd['lanes']} to {gd['last']}, off {gd['off']}, against {gd['back']}")
             check(f"Flip ({face}): ...and the song and the ends' handles 8px under it on every frame",
                   not gu["under"] and not gd["under"] and gu["between"] >= 3, f"up {gu['under']}; back {gd['under']} (when, the lane, the song's top, the handles)")
             check(f"Flip ({face}): no page errors as the lane glides", not errs, "; ".join(errs[:2]))

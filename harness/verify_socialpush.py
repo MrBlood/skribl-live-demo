@@ -108,6 +108,19 @@ def stopped(n, exc):
     check(f"section {n} ran to its end", False, str(exc).splitlines()[0][:200] if str(exc) else repr(exc))
 
 
+def line_says(pg, ms=8000):
+    """What the panel's line says once it says something. A tap empties it and
+    the answer fills it, when the page has read the answer: some time after the
+    answer is back, and a busy runner took longer than the 300 ms this used to
+    allow (main red after #1534: the line read as '')."""
+    look = "() => document.querySelector('[data-push-panel] .push-said').textContent"
+    try:
+        pg.wait_for_function(f"() => !!({look})().trim()", timeout=ms)
+    except Exception:  # noqa: BLE001 -- still empty: the row says so
+        pass
+    return pg.evaluate(look)
+
+
 try:
     from playwright.sync_api import sync_playwright
 except ImportError as exc:
@@ -1157,7 +1170,7 @@ with sync_playwright() as p:
                           moved == ["On", True] and row_of(ep_h)[3] == 1, f"{moved} {row_of(ep_h)}")
                     pg.route("**/push/prefs", lambda r: r.fulfill(status=503, body="{}", content_type="application/json"))
                     pg.click('[data-push-kind="follows"] [data-choice="on"]')
-                    pg.wait_for_timeout(500)
+                    line_says(pg)
                     back = pg.evaluate("""() => [document.querySelector('[data-push-kind="follows"] [aria-pressed="true"]').textContent,
                       document.querySelector('[data-push-panel] .push-said').textContent]""")
                     check(f"{look}: one the site did not take goes back, and says so kindly", back[0] == "Off"
@@ -1177,8 +1190,7 @@ with sync_playwright() as p:
                     n_ui = len(CAPTURED)
                     with pg.expect_response(lambda r: r.url.endswith("/push/test"), timeout=15000):
                         pg.click("[data-push-test]")
-                    pg.wait_for_timeout(300)
-                    told = pg.evaluate("() => document.querySelector('[data-push-panel] .push-said').textContent")
+                    told = line_says(pg)
                     if SHOTS:
                         pg.evaluate("() => document.querySelectorAll('.nav').forEach(n => { n.style.visibility = 'hidden'; })")
                         pg.evaluate("() => document.querySelector('[data-push-test]').scrollIntoView({block: 'center'})")
@@ -1195,8 +1207,7 @@ with sync_playwright() as p:
                     pg.route("**/push/test", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(
                         {"ok": False, "who": "Apple", "status": 403, "reason": "BadJwtToken"})))
                     pg.click("[data-push-test]")
-                    pg.wait_for_timeout(400)
-                    no = pg.evaluate("() => document.querySelector('[data-push-panel] .push-said').textContent")
+                    no = line_says(pg)
                     check(f"{look}: one turned away says who and what, plainly (\"It didn’t go through: Apple answered"
                           " 403, BadJwtToken.\")", no == "It didn’t go through: Apple answered 403, BadJwtToken.", repr(no))
                     pg.unroute("**/push/test")
