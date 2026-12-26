@@ -689,9 +689,14 @@ SETTINGS = r"""() => { const titles = [...document.querySelectorAll('.panel .pan
 
 # ---- the motion, read on every frame (the mock's judge, frames spanned) ---------
 # The reader sets window.__get; START records it on every animation frame for
-# `ms` into window.__frames while the real tap happens.
-START = r"""([ms]) => { window.__frames = []; const t0 = performance.now(), get = window.__get;
-  const step = () => { const t = performance.now() - t0; window.__frames.push(Object.assign({ t: Math.round(t * 10) / 10 }, get()));
+# `ms` into window.__frames while the real tap happens. EACH READING CARRIES ITS
+# FRAME'S OWN TIME (document.timeline.currentTime), never performance.now(),
+# which says when the reader's turn came: a page held up between a frame's
+# beginning and its read made three frames' ordinary travel "44% in one frame"
+# (main red after #1534; made to happen with one frame held 48 ms before its
+# read).
+START = r"""([ms]) => { window.__frames = []; const t0 = document.timeline.currentTime, get = window.__get;
+  const step = () => { const t = document.timeline.currentTime - t0; window.__frames.push(Object.assign({ t: Math.round(t * 10) / 10 }, get()));
     if (t < ms) requestAnimationFrame(step); };
   requestAnimationFrame(step); }"""
 
@@ -764,7 +769,9 @@ def record(pg, getter, args, ms, act):
 def steps(vals, ts):
     """The biggest share of the whole change in one display frame (a frame the
     browser dropped is the frames it spans, so a busy machine is not read as a
-    jump), and on how many frames it changed."""
+    jump), and for how many display frames it was changing (the dropped ones
+    with them; but of a thing seen to change on fewer than four frames, those
+    alone: it was not watched moving, and a jump across a stall is a jump)."""
     pairs = [(v, t) for v, t in zip(vals, ts) if v is not None]
     if len(pairs) < 2:
         return 0.0, 0
@@ -773,8 +780,8 @@ def steps(vals, ts):
         return 0.0, 0
     prog = [((v - v0) / total, t) for v, t in pairs]
     big = max(abs(b - a) / max(1.0, round((tb - ta) / FRAME_MS)) for (a, ta), (b, tb) in zip(prog, prog[1:]))
-    moving = sum(1 for (a, _), (b, _) in zip(prog, prog[1:]) if abs(b - a) > 0.005)
-    return round(big, 3), moving
+    changed = [max(1, round((tb - ta) / FRAME_MS)) for (a, ta), (b, tb) in zip(prog, prog[1:]) if abs(b - a) > 0.005]
+    return round(big, 3), sum(changed) if len(changed) >= 4 else len(changed)
 
 
 def back(vals):

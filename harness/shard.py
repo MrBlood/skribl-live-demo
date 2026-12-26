@@ -198,7 +198,7 @@ SAME_ON_BOTH = frozenset((
     "verify_musicdoors.py", "verify_musicears.py", "verify_musiclane.py", "verify_musicsnap.py",
     "verify_musictall.py", "verify_musictempo.py", "verify_musicthree.py", "verify_musicundo.py",
     "verify_muxer.py", "verify_names.py", "verify_nametab.py", "verify_newundo.py", "verify_offline.py",
-    "verify_padcanvas.py", "verify_padedges.py", "verify_padopen.py", "verify_pages.py", "verify_pagespan.py",
+    "verify_padcanvas.py", "verify_padopen.py", "verify_pages.py", "verify_pagespan.py",
     "verify_pagewide.py", "verify_parity.py", "verify_pillfit.py",
     "verify_pointerpad.py", "verify_posttitle.py", "verify_prefix.py", "verify_pressure.py", "verify_race.py",
     "verify_report.py", "verify_reveal.py", "verify_runreport.py", "verify_s3.py", "verify_scrub.py",

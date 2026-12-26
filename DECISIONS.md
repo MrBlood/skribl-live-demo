@@ -79081,3 +79081,58 @@ green.
   break), the three readers' briefs (the morning handoff's LEARNED has their shape; the third added what was known
   and not to be reported again), the long run's list (every suite that names a picked file, a kept draft or the
   store, and those that weigh the editors' files: 96).
+
+## After v331 -- Main red after #1542, #1534 and the handoff, and not of them: a suite on the wrong list, and three rows that asked the runner to be quick (#1543; Dec 25, about 4:50 to 5:15 PM)
+
+MAIN'S RUNS, every job read as this session began (Dec 25, 4:52 PM), the last two for the first time: after #1534
+(51853663813), 28 green and TWO RED; after the afternoon's handoff (51854531123), 29 green and ONE RED; and #1543's
+own (51807737120, after #1542), one red, as the handoff said. FOUR CAUSES, every one the checks' and none Blooby's:
+- **A SUITE ON THE WRONG LIST, red on both of the last two runs and on every run to come** (sqlite 4/16, its suites
+  all green, 1,587 rows; the job's last step red). verify_padedges was listed as the same run on both databases
+  (harness/shard.py, SAME_ON_BOTH) and put four statements to its own: since #1534 a waiting drawing with its photo
+  is filed whole, so the suite looks into Drafts. The list's own check says so and names it, as it was built to
+  ("A SUITE LISTED AS THE SAME ON BOTH THAT BEGINS TO POST OR READ A TABLE COMES OFF THE LIST"). OFF THE LIST; run
+  here on PostgreSQL first (its letters in CI's order): 42/42.
+- **#1543, the lane under the taller box (verify_musiclane), "back: 1 between"**: the row asked for three frames part
+  of the way in one glide of 220 ms, and a page held up shows it in fewer. MADE TO HAPPEN, the suite untouched and
+  the browser's processor slowed: at six times two frames each way, at twenty times one, both red in main's shape,
+  every frame they did show right. MENDED: the box goes up and back until three frames part of the way have been
+  read each way (eight goes at most), and every frame of every go is judged; each reading carries the time of the
+  frame that showed it; and a new half that the count used to stand in for: no more than a third of the way in a
+  frame's time (the glide's quickest is 21%, read the same plain, slowed six times and slowed twenty). Slowed
+  twenty times: 6/6.
+- **A card muted on Home (verify_socialmute, postgresql 6/10), "the room 44% of the way in a frame"**: its recorder
+  read `performance.now()`, the turn's clock, the fault WORKING-AGREEMENTS names ("A STEP OF A GLIDE IS TIMED BY THE
+  FRAME'S OWN CLOCK"), in a suite that rule had not reached. MADE TO HAPPEN: one frame held up 48 ms before its
+  read, 37% in light and in dark, and Undo's fade with it. MENDED: the frame's own time
+  (`document.timeline.currentTime`), and how long a thing moved for is counted in frames of ordinary length, the
+  dropped ones with them (of a thing seen to change on fewer than four frames, those alone, so a jump across a
+  stall is still a jump). The same frame held: 12% a frame, 4/4.
+- **The test nudge's line (verify_socialpush, the same job), read as ''**: 300 ms after the site's answer was back,
+  the page had not read it yet. MADE TO HAPPEN: the answer handed to the page 700 ms late, main's words to the
+  letter, and the next row's red with it. MENDED: the three rows that read that line wait for it to say something
+  (`line_says`), never for a pause.
+
+SHOWN RED: eleven breaks and three controls (harness/tools/breaks.py, each on a copy of the code with a server of its
+own), every break red by its row's name, the controls 6/6, 4/4 and 16/16. The lane: no glide at all (none part of the
+way in eight goes); a leap in two (60% in a frame, which the old count alone took for two frames of a glide); the
+lane painted a frame late (what the row was made for); a glide that turns back; a lane that stops short. Muting: the
+room put away at once; closed in a third of the time; opened at once by Undo. The nudge: its line left empty, a
+refusal's, a switch's.
+
+RUN: verify_musiclane, verify_socialmute and verify_socialpush whole, and the merge gate's own list, on the branch as
+pushed (the counts are in its pull request). NOT RUN: the full battery, which main runs after the merge. Nothing of
+Blooby's changed.
+
+THE LIVE SITE, looked at from outside the same hour: a stranger sees only "Coming soon."; and ALL 219 of its scripts
+and styles, Skribl's and the site's, are main's byte for byte (each asked for at the address its page asks,
+`/static/skribl/<file>?v=<its own fingerprint>` and `/social/static/...`, and put beside this tree's own server's).
+So #1534 is live. The afternoon's handoff could not say so: it had asked at an address that was not theirs.
+
+LEARNED:
+- A LIST'S OWN CHECK RUNS ONLY WHERE THE LIST IS USED: a suite that begins to look into a table goes red on main and
+  nowhere before it. Asked before a push, for a suite whose page now files or reads something:
+  `harness/run_harness.sh` prints each suite's statements beside its seconds.
+- THREE FRAMES SEEN IS THE ROW'S EVIDENCE, NOT BLOOBY'S PROMISE. The promise is that every frame shown is right and
+  that none leaps; how many are shown is the machine's. So the evidence is gathered until there is enough of it, and
+  the leap is judged by time.
