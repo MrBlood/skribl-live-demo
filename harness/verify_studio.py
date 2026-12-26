@@ -4175,8 +4175,14 @@ with sync_playwright() as p:
                     got27 = comes27(who27, e27, want27)
                     p2.wait_for_timeout(3500)
                     then27 = pieces27(who27, e27)
-                    check(f"{ed27}: ...two tabs of one editor, a drawing in each, both kept with no signal: as it comes back each is one piece",
-                          got27 == want27 and then27 == want27, json.dumps({"first": got27, "a moment on": then27}))
+                    # ...and the second's, sent from the first's tab, drawn on in its own: that piece further along.
+                    p2.bring_to_front()
+                    line27(p2, 0.85)
+                    p2.wait_for_function(e27["kept"], timeout=8000)
+                    p2.evaluate("() => { SkriblSavedDrafts.keepSelf(); }")
+                    on27 = comes27(who27, e27, [[1, False, False], [3, False, False]], secs=6)
+                    check(f"{ed27}: ...two tabs of one editor, a drawing in each, both kept with no signal: as it comes back each is one piece, and drawn on it is still that piece",
+                          got27 == want27 and then27 == want27 and on27 == [[1, False, False], [3, False, False]], json.dumps({"first": got27, "a moment on": then27, "drawn on": on27}))
                     close_ctx(ctx, pg)
                 except Exception as exc:  # noqa: BLE001
                     stopped(27, exc)

@@ -25,9 +25,9 @@
  *                         on no canvas now, one after another; and one page at
  *                         a time (two open as the signal comes back would each
  *                         send the same piece). io is savedrafts.js's own: who,
- *                         owed(), again() keeps the canvas's, key() its name,
- *                         save, load, same (does it begin as that one does) and
- *                         say(words): said once, where pieces wait for room
+ *                         owed(), again() keeps the canvas's, save, load, same
+ *                         (does it begin as that one does) and say(words): said
+ *                         once, where pieces wait for room
  *
  * FOR ONE PERSON ONLY (`who`, a few letters the server says). A browser can be
  * a family's: a drawing kept with no signal, and somebody else signed in by the
@@ -109,16 +109,12 @@
   }
   function flush(io) {
     return turn(function () {
-      return Promise.resolve(io.owed() ? io.again() : 0).then(function () {
-        var skip = '';
-        try { if (io.owed()) skip = io.key(); } catch (e) {}
-        return send(skip, io);
-      });
+      return Promise.resolve(io.owed() ? io.again() : 0).then(function () { return send(io); });
     });
   }
-  function send(skip, io) {
+  function send(io) {
     var full = '';
-    return lines().filter(function (n) { return n.who === io.who && !n.id && n.k !== skip; }).reduce(function (before, n) {
+    return lines().filter(function (n) { return n.who === io.who && !n.id; }).reduce(function (before, n) {
       return before.then(function () { return store().get(KEY + n.k); }).then(function (r) {
         // (The store has ANSWERED that it has none: nothing left to send.)
         if (!r) { gone(n.k); return; }

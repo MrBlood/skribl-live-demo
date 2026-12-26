@@ -281,7 +281,9 @@
   function owed(v) {
     try {
       var k = heldKey() + '.owed', is = global.localStorage.getItem(k), mine = is === WHO || is === '1';   // ('1': written before it said whose)
-      if (v === undefined) return mine;
+      // (Another tab of this editor has the same note, and lets go of it for a piece of its own: this page's is its own too.)
+      if (v === undefined) return mine || !!cur.owes;
+      cur.owes = !!v;
       if (v) global.localStorage.setItem(k, WHO); else if (mine) global.localStorage.removeItem(k);
     } catch (e) {}
     return false;
@@ -452,8 +454,7 @@
       if (!opts) return;
       queue(function (Q) {
         return Q.flush({ who: WHO, owed: owed, save: backend.save, load: backend.load, same: sameStart,
-                         again: function () { lookedUp = false; return keepSelf(true); },
-                         key: function () { return pieceKey(opts.serialize()); }, say: function (m) { opts.toast(m); } });
+                         again: function () { lookedUp = false; return keepSelf(true); }, say: function (m) { opts.toast(m); } });
       }).catch(function () { if (owed()) keepSelf(true); });
     };
     global.addEventListener('online', flush);
