@@ -155,7 +155,7 @@ MEASURED = {
     "verify_pages.py": 50, "verify_papers.py": 90, "verify_parity.py": 510, "verify_penpaper.py": 70,
     "verify_photoblur.py": 50, "verify_pillfit.py": 40, "verify_player_isolation.py": 60,
     "verify_plays.py": 40, "verify_pointerpad.py": 50, "verify_posted.py": 160, "verify_postgres.py": 50,
-    "verify_postmoment.py": 370, "verify_postresult.py": 40, "verify_pull.py": 350, "verify_recolor.py": 100,
+    "verify_postmoment.py": 370, "verify_postresult.py": 40, "verify_postwords.py": 80, "verify_pull.py": 350, "verify_recolor.py": 100,
     "verify_recolorplay.py": 40,
     "verify_replayspeed.py": 240, "verify_review.py": 80, "verify_rewrap.py": 50, "verify_sheetfit.py": 90,
     "verify_sheetstill.py": 80, "verify_sheetswipe.py": 180, "verify_smudgeblur.py": 60,

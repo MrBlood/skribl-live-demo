@@ -695,7 +695,8 @@
         if (!data || typeof data !== 'object') throw new Error(WORDS.failed);
         if ((data.frames || []).some(function (f) { return f && f.gen; })) throw new Error(WORDS.flip_file);
         var title = data.title || rec.title || cur.title;
-        var file = data.title ? data : Object.assign({}, data, { title: title });
+        var file = Object.assign({}, data, { title: title });
+        delete file.post;   // words typed for a post are not the drawing's to hand round (lib/savedrafts.js saveFile)
         // A plain download, as the editors' own (iPhone Safari named a JSON blob "name.skribl.json").
         var blob = new Blob([JSON.stringify(file)], { type: 'application/octet-stream' });
         var a = doc.createElement('a');

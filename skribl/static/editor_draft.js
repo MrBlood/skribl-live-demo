@@ -1795,6 +1795,7 @@ function keptAsSkribl(text, media) {
   return { d, pts, groups, payload: {
     version: 2, schemaVersion: 2, playbackMode: 'replay', fps: null, title: d.title, canvasSize: d.canvasSize,
     pauseMode: d.pauseMode, playSpeed: d.playSpeed || 'auto', playLoop: d.playLoop, takes: d.takes,
+    post: d.post,   // ...and the words typed for its post, not posted yet: Drafts lays them back (editor_menu.js load)
     // (The paper as the copy sets it, with the bytes it left out: wrapWhole.)
     wrap: media.wrap ? Object.assign({}, d.wrap, { paper: wrapWhole(d.wrap && d.wrap.paper, media.wrap) || JSON.parse(media.wrap), id: undefined }) : d.wrap,
     frames: [{ strokes: pts, strokeGroups: groups, baseSnapshot: d.baseSnapshot, background: d.background, recolors: d.recolors,

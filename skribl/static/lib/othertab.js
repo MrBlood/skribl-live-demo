@@ -232,7 +232,7 @@
      each, begins its lines in the same places). Else one of its lines is
      enough, undone ones too; with none of its own, its photo's or its song's
      own key, or the words waiting in Text's box. `whole`: all there is of it,
-     every line and each of those. A copy that will not read holds nothing:
+     every line, each of those, and the words typed for its post. A copy that will not read holds nothing:
      the drawing waits, and nothing is lost. */
   function starts(d) {
     var P = global.SkriblPointPack, out = {};
@@ -252,13 +252,15 @@
       var rest = ['photoMeta', 'musicMeta'].filter(function (k) { return b[k] && b[k].id; })
         .map(function (k) { return !!a[k] && a[k].id === b[k].id; }).concat(b.text ? [a.text === b.text] : []);
       if (!whole) return (lines.length ? lines : rest).some(Boolean);
-      var all = lines.concat(rest, b.mediaInIdb ? [!!a.mediaInIdb] : []);   // (a flip's photo and song have no key yet)
+      var all = lines.concat(rest, b.mediaInIdb ? [!!a.mediaInIdb] : [],   // (a flip's photo and song have no key yet)
+        b.post ? [JSON.stringify(a.post) === JSON.stringify(b.post)] : []);
       return !!all.length && all.every(Boolean);
     } catch (_) { return false; }
   }
-  // A drawing as it stands, in a few characters (done): its lines, their colours, its media and its waiting words.
+  // A drawing as it stands, in a few characters (done): its lines, their colours, its media, and its words not written
+  // yet or not posted yet.
   function sum(d) {
-    var t = JSON.stringify([d.frames, d.packed, d.strokes, d.recolors, d.photoMeta || d.photo, d.musicMeta, d.text]), h = 0;
+    var t = JSON.stringify([d.frames, d.packed, d.strokes, d.recolors, d.photoMeta || d.photo, d.musicMeta, d.text, d.post]), h = 0;
     for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
     return t.length + '.' + h;
   }

@@ -1178,7 +1178,8 @@
         throw new Error('Only Flip can save this one as a file: open it there.');
       }
       var title = data.title || rec.title || it.title || 'Untitled Skribl';
-      var file = data.title ? data : Object.assign({}, data, { title: title });
+      var file = Object.assign({}, data, { title: title });
+      delete file.post;   // words typed for a post are not the drawing's to hand round
       // A plain download, not JSON, as the editors' own (iPhone Safari named
       // a JSON blob "name.skribl.json" and showed it instead of saving it).
       var blob = new Blob([JSON.stringify(file)], { type: 'application/octet-stream' });

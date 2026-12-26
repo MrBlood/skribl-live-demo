@@ -4159,11 +4159,11 @@ THE FOURTEEN, by the audit's own numbers:
    and the drawing is nowhere~~ **FIXED Dec 25, evening**, on both editors
    (DECISIONS.md, "One drawing open in two tabs"; not by a drawing's own id,
    as first thought: by asking whether anything of it is left in the newest
-   copy). And words typed for a post (its title, its caption) are not kept
-   by "Open it" in either editor, nor by the Pad's "Keep for later":
-   WRITTEN, NOT RUN, on the branch `cal/words-for-a-post` (a draft carries
-   them; `verify_postwords.py`). And the first two above, WRITTEN, NOT RUN,
-   on `cal/ask-the-store-again`, which stands on it (`verify_ownbytes4.py`;
+   copy). ~~And words typed for a post (its title, its caption) are not kept
+   by "Open it" in either editor, nor by the Pad's "Keep for later"~~ **FIXED
+   Dec 26** (a draft carries them, and no file does; `verify_postwords.py`).
+   And the first two above, WRITTEN, NOT RUN,
+   on `cal/ask-the-store-again` (`verify_ownbytes4.py`;
    what asks again belongs in a file that comes after one can draw). What
    each still takes is in DECISIONS.md, "Handoff, Dec 25 night".
    THE SAME HOLE IS IN THE THIRD KEEPER, a drawing made over a page (Make's

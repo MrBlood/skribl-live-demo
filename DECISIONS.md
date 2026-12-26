@@ -79404,3 +79404,31 @@ next note. `verify_docs` green.
 - GITHUB'S BRANCHES, merged and the owner's to delete with the older ones: cal/two-tabs-one-drawing,
   cal/a-button-says-what-it-did, cal/post-sheet-copied, cal/four-checks, and cal/handoff-dec25-night once this has
   merged. KEPT: cal/words-for-a-post, cal/ask-the-store-again, cal/pad-ahead.
+
+## After v331 -- Words typed for a post go where their drawing goes (the first cold read's guess; Dec 26, morning)
+
+The Post sheet's title and caption, typed and not posted yet, are kept in this browser's copy of a drawing, and a
+reload lays them back. THREE DOORS DROPPED THEM: "Open it" (the drawing on screen goes to Drafts, the
+page reloads, and they were in no copy at all); the Pad's "Keep for later" (it filed the waiting drawing without the
+words its copy held, and removed the copy; Flip filed the whole copy and was right); and a draft opened over a drawing
+(the drawing went to Drafts without them, and they stayed on the sheet, now another drawing's). Written on the evening
+of Dec 25 and not run; made to happen this morning on main as it stands (f4d1a7c): 7 of the new suite's 12 rows red.
+
+THE MEND: a draft carries them (`post`, as the browser's copy names it), by Save, "Open it", "Keep for later" and a
+draft opened over a drawing; a drawing opened from Drafts brings its own to the sheet, or none. A copy that waits is not
+tidied away, nor called kept elsewhere, while its words are nowhere else (lib/othertab.js `carries`, `sum`).
+AND NOBODY ELSE GETS THEM: not a post, not the menu's file, not a file from the list of drafts, AND NOT THE STUDIO'S
+"Save as a .skribl file", which hands an account's draft round by a road of its own (social/static/studio.js) and which
+the evening's plan had not listed: found by asking who else reads a draft's payload.
+
+THE CHECK HAD NEVER BEEN RUN, AND TWO OF ITS OWN FAULTS SHOWED: the caption is folded behind "Add a caption", so its
+words were typed into the title; and it took a Flip post's own caption for a leak.
+
+SHOWN RED: eleven breaks, each on its own server, every one red by its row, and four controls green (verify_postwords:
+the Pad's and Flip's save without them, open without clearing or without laying back, Keep for later without them, a
+file with them; verify_twotabs 6: `carries` and `sum` each without the words; verify_studio 15: its file with them).
+`sum`'s had no row until a break of it came back green: "kept elsewhere, and words typed for its post since".
+
+LEARNED: A FRESH COPY'S `origin/main` CAN BE A DAY OLD. This session's was (424973c, Dec 25 morning): the first red "on
+main" was read on yesterday's code, and the branch would have been put on it. Fetch main by its full name before
+anything is compared with it (`git fetch origin main:refs/remotes/origin/main`).

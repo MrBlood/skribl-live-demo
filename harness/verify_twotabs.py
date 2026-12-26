@@ -735,9 +735,11 @@ with sync_playwright() as p:
             "words alone, others there": ({"strokes": [], "text": "another poem"}, {"strokes": [], "text": "a line of a poem"}, None),
             "a copy there that will not read": ("{not a drawing", {"strokes": D, "takes": T1}, None),
             "kept elsewhere, and drawn on since": ({"strokes": OTHER, "takes": T2}, {"strokes": D, "takes": T1}, {"done": True, "then": {"strokes": MORE, "takes": T1}}),
+            "kept elsewhere, and words typed for its post since": ({"strokes": OTHER, "takes": T2}, {"strokes": D, "takes": T1}, {"done": True, "then": {"strokes": D, "takes": T1, "post": {"title": "Lanterns"}}}),
             "all of it waits, an open tab's to take away": ({"strokes": OTHER, "takes": T2}, {"strokes": D, "takes": T1}, {"beside": {"strokes": MORE, "takes": T1}, "open": True}),
             "one line of it waits": ({"strokes": OTHER, "takes": T2}, {"strokes": D, "takes": T1}, {"beside": {"strokes": D[:3], "takes": T1}}),
             "its lines wait, and not its photo": ({"strokes": OTHER, "takes": T2}, {"strokes": D, "photoMeta": IMG("a"), "takes": T1}, {"beside": {"strokes": D, "takes": T1}}),
+            "its lines wait, and not the words for its post": ({"strokes": OTHER, "takes": T2}, {"strokes": D, "post": {"title": "Lanterns"}, "takes": T1}, {"beside": {"strokes": D, "takes": T1}}),
             "its lines wait, and not the words in Text": ({"strokes": OTHER, "takes": T2}, {"strokes": D, "text": "a line", "takes": T1}, {"beside": {"strokes": D, "takes": T1}}),
         }
         got = {k: ask(*v) for k, v in stays.items()}
@@ -774,6 +776,7 @@ with sync_playwright() as p:
             "whole in the newest": c.pg.evaluate(DROP, [{"strokes": MORE, "takes": T1}, [["a", whole, True]]]),
             "whole in one a save moved": c.pg.evaluate(DROP, [{"strokes": OTHER, "takes": T2}, [["a", whole, True], ["b", {"strokes": MORE, "takes": T1}, False]]]),
             "whole in an open tab's": c.pg.evaluate(DROP, [{"strokes": OTHER, "takes": T2}, [["a", whole, True], ["b", whole, True]], "b"]),
+            "its words for a post not there": c.pg.evaluate(DROP, [{"strokes": MORE, "takes": T1}, [["a", dict(whole, post={"title": "Lanterns"}), True]]]),
             "its photo not there": c.pg.evaluate(DROP, [{"strokes": MORE, "takes": T1}, [["a", dict(whole, photoMeta=IMG("a")), True]]]),
             "a flip's photo not there": c.pg.evaluate(DROP, [flip(), [["a", flip(mediaInIdb=True), True]]]),
             "only in part": c.pg.evaluate(DROP, [{"strokes": D[:3], "takes": T1}, [["a", whole, True]]]),
@@ -783,6 +786,7 @@ with sync_playwright() as p:
         check("the next visit drops a copy set aside that is whole in the newest, or in another that waits, and does not ask about one an open tab"
               " has; never one only in part there, nor one a save moved aside",
               got == {"whole in the newest": [[], []], "whole in one a save moved": [["b"], ["b"]], "whole in an open tab's": [[], ["a", "b"]],
+                      "its words for a post not there": [["a"], ["a"]],
                       "its photo not there": [["a"], ["a"]], "a flip's photo not there": [["a"], ["a"]],
                       "only in part": [["a"], ["a"]], "moved aside by a save": [["a"], ["a"]], "set aside twice": [["b"], ["b"]]},
               json.dumps(got))
