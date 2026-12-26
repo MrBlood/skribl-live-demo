@@ -1512,22 +1512,28 @@
     var w = doc.querySelector('[data-word="' + key + '"]');
     return w ? w.textContent : '';
   }
+  /* A day or an hour in the person's own way, its writer made once and kept:
+     asked of the date itself (toLocaleDateString), the browser makes a new
+     one for every time on the page. And a day only where one is said. */
+  var WRITERS = {};
+  function said_(kind, o, d) { return (WRITERS[kind] = WRITERS[kind] || new Intl.DateTimeFormat(undefined, o)).format(d); }
   window.SocialWhen = function (root) {
-    var now = Date.now();
+    var now = Date.now(), year = new Date(now).getFullYear();
+    function day(d) {
+      return d.getFullYear() === year ? said_('day', { month: 'short', day: 'numeric' }, d)
+        : said_('year', { month: 'short', day: 'numeric', year: 'numeric' }, d);
+    }
     Array.prototype.forEach.call((root || doc).querySelectorAll('time[data-when]'), function (t) {
       var d = new Date(t.getAttribute('datetime'));
       if (isNaN(d)) return;
-      var sameYear = d.getFullYear() === new Date(now).getFullYear();
-      var day = d.toLocaleDateString(undefined, sameYear ? { month: 'short', day: 'numeric' }
-                                                         : { month: 'short', day: 'numeric', year: 'numeric' });
       if (t.getAttribute('data-when') === 'at') {
-        t.textContent = word('at').split('{day}').join(day)
-          .split('{time}').join(d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }));
+        t.textContent = word('at').split('{day}').join(day(d))
+          .split('{time}').join(said_('time', { hour: 'numeric', minute: '2-digit' }, d));
         return;
       }
       var mins = Math.floor((now - d) / 60000);
       t.textContent = mins < 1 ? word('now') : mins < 60 ? mins + 'm' : mins < 1440 ? Math.floor(mins / 60) + 'h'
-        : mins < 10080 ? Math.floor(mins / 1440) + 'd' : day;
+        : mins < 10080 ? Math.floor(mins / 1440) + 'd' : day(d);
     });
   };
 

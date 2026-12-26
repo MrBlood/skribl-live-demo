@@ -2968,6 +2968,93 @@ with sync_playwright() as sp:
     check("no page errors with a waiting line under Reduce Motion", not _rerrs, "; ".join(_rerrs[:2]))
     _rc.close()
 
+    # A PAGE OF MANY DRAWINGS (Dec 26, the speed work; the owner, "yes fix Home next"). Home, opened again on a slow
+    # phone, was seen at half a second and deaf to a finger until 1.2: every player on it was finished to the last
+    # detail in one go as the page was read. Counted here, never timed: whose picture is unpacked as the players are
+    # set up (to choose its pill's glass), when the others' are, and how often the page is laid out for it.
+    print("\nTHE POST — a page of many drawings: what nobody can see yet waits its turn")
+    import base64 as _b64m
+    import io as _iom
+    from PIL import Image as _Imm
+
+    def _flat_card(rgb):
+        _o = _iom.BytesIO()
+        _Imm.new("RGB", (1200, 630), rgb).save(_o, "JPEG", quality=80)
+        return "data:image/jpeg;base64," + _b64m.b64encode(_o.getvalue()).decode()
+    _strokes = [{"x": 60 + i * 15, "y": 100 + (i % 7) * 50, "color": "#7c5cff", "size": 8, "t": i * 90, "erase": False,
+                 "start": i == 0} for i in range(44)]
+    _of = {}
+    for _kind, _rgb in (("dark", (18, 20, 28)), ("light", (246, 242, 234))):
+        _of[_kind] = _api_post({"title": f"Many, {_kind}", "version": 2, "schemaVersion": 2, "visibility": "public",
+                                "canvasSize": {"cssWidth": 800, "cssHeight": 600}, "thumbnail": _flat_card(_rgb),
+                                "frames": [{"strokes": _strokes, "strokeGroups": [44]}]})
+    _litems = json.loads(urllib.request.urlopen(BASE + "/api/skribls?limit=100", timeout=20).read())
+    _litems = {i["id"]: i for i in (_litems.get("items", _litems) if isinstance(_litems, dict) else _litems)}
+    _many = []
+    for _i in range(18):
+        _kind = "dark" if _i % 2 else "light"
+        _many.append([f"m{_i}-{_kind}", _render(_of[_kind], True), 150 if _i in (2, 13) else 402])
+    _mc = b.new_context(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True)
+    _mc.add_init_script("""(() => { const W = window.__many = { turn: 0, reads: [], mounting: 0 }, ric = window.requestIdleCallback;
+        window.requestIdleCallback = (f, o) => ric.call(window, (d) => { W.turn++; f(d); W.turn++; }, o);
+        const di = CanvasRenderingContext2D.prototype.drawImage;
+        CanvasRenderingContext2D.prototype.drawImage = function (im) {
+          if (im instanceof HTMLImageElement && im.classList.contains('skribl-inline-poster') && im.closest('#many'))
+            W.reads.push([im.closest('article').id, W.mounting, W.turn]);
+          return di.apply(this, arguments); }; })()""")
+    _mp = _mc.new_page()
+    _merrs = []
+    _mp.on("pageerror", lambda e: _merrs.append(str(e)))
+    browsing.goto(_mp, BASE, "/feed")
+    _mp.wait_for_timeout(600)
+    _near = _mp.evaluate("""async (posts) => { const box = document.createElement('div'); box.id = 'many';
+        box.innerHTML = posts.map(([id, html, w]) => `<article id="${id}" style="box-sizing:border-box;padding:0 16px 40px;width:${w}px">${html}</article>`).join('');
+        document.body.prepend(box); const im = [...box.querySelectorAll('.skribl-inline-poster')]; im.forEach(i => { i.loading = 'eager'; });
+        await Promise.all(im.map(i => i.decode())); window.scrollTo(0, 0);
+        return [...box.children].filter(a => { const r = a.querySelector('.skribl-inline').getBoundingClientRect();
+          return r.top <= 2 * innerHeight && r.bottom >= -innerHeight; }).map(a => a.id); }""", _many)
+    _mcdp = _mc.new_cdp_session(_mp)
+    _mcdp.send("Performance.enable")
+
+    def _layouts():
+        return {m["name"]: m["value"] for m in _mcdp.send("Performance.getMetrics")["metrics"]}["LayoutCount"]
+    _was_l = _layouts()
+    _mp.evaluate("() => { const W = window.__many; W.mounting = 1; SkriblInline.mount(document.getElementById('many')); W.mounting = 0; }")
+    _mp.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+    _laid = _layouts() - _was_l
+    try:
+        _mp.wait_for_function("(n) => new Set(window.__many.reads.map(r => r[0])).size >= n", arg=len(_many), timeout=20000)
+    except Exception:  # noqa: BLE001 -- the rows below say which were never read
+        pass
+    _reads = _mp.evaluate("() => window.__many.reads")
+    _at_once, _after = [r[0] for r in _reads if r[1]], [r for r in _reads if not r[1]]
+    check("as a page of 18 drawings is set up, only the ones on the screen or a screen away have their pictures unpacked at once",
+          0 < len(_near) < 10 and sorted(_at_once) == sorted(_near), f"near {_near}; unpacked at once {_at_once}")
+    check("...and every other after, once each, one at a time, each in an idle moment of its own",
+          sorted(r[0] for r in _after) == sorted(m[0] for m in _many if m[0] not in _near)
+          and len({r[2] for r in _after}) == len(_after) and all(r[2] % 2 for r in _after), str(_after))
+    check("...the page laid out a handful of times for all of them, not once or more a drawing", _laid <= 6, f"{_laid} layouts for {len(_many)}")
+    _ends = _mp.evaluate("""() => [...document.querySelectorAll('#many > article')].map(a => { const b = a.querySelector('.skribl-inline'), p = b.querySelector('.skribl-inline-play');
+        return { id: a.id, dark: b.classList.contains('is-says-dark'), words: p.textContent.trim(), fits: p.offsetWidth <= p.parentNode.clientWidth - 24,
+                 strip: a.querySelector('.rl-strip') ? a.querySelector('.rl-strip').width : null }; })""")
+    _full, _brief = _ends[0]["words"], _ends[2]["words"]
+    check("...and each ends as it always did: the pill's glass its drawing's, the words whole, or the time alone where they do not fit",
+          all(e["dark"] == e["id"].endswith("dark") and e["fits"] for e in _ends) and _full == "drawn in " + _brief
+          and all(e["words"] == (_brief if e["id"].split("-")[0] in ("m2", "m13") else _full) for e in _ends), json.dumps(_ends)[:700])
+    _b0 = _mp.evaluate("() => { const r = document.querySelector('#many .skribl-inline').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 3]; }")
+    _mp.touchscreen.tap(_b0[0], _b0[1])
+    try:
+        _mp.wait_for_function("() => !document.querySelector('#many .skribl-inline-line').classList.contains('is-waiting')", timeout=8000)
+    except Exception:  # noqa: BLE001 -- it never opened: the row says so
+        pass
+    _strip = _mp.evaluate("""() => { const c = document.querySelector('#many .rl-strip'), bar = c.closest('.skribl-inline-scrub'); const x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+        let ink = 0; for (let i = 3; i < x.length; i += 4) if (x[i]) ink++; return { strip: c.width, bar: Math.round(bar.clientWidth * Math.min(2, devicePixelRatio)), ink }; }""")
+    check("a line that waits is not painted while nobody can see it, and is whole as it opens",
+          all(e["strip"] == 300 for e in _ends) and _strip["strip"] == _strip["bar"] and _strip["ink"] > 200,
+          f"at rest {sorted({e['strip'] for e in _ends})} (300 is a canvas nobody has painted); opened {_strip}")
+    check("no page errors on a page of many drawings", not _merrs, "; ".join(_merrs[:2]))
+    _mc.close()
+
     # A DRAWING OF SEVERAL HANDS (docs/INTEGRATION.md, "A drawing of several
     # hands"; Nov 19, the Skribl site's draw-backs, the walkthrough's mocks,
     # choice 6). A host that joins drawings hands over each part's own drawing
