@@ -437,10 +437,10 @@ with sync_playwright() as p:
             open_menu(pg, "/", MINE)
             NAMES = "() => ['copy', 'copy-art', 'share'].map(a => { const b = document.querySelector('#postSheet [data-act=' + a + ']'); return (b.querySelector('.mu-words b') || b.querySelector('span')).textContent.trim(); })"
             pg.locator("#postSheet [data-act=copy]").tap()
-            pg.wait_for_function("() => document.querySelector('#postSheet [data-act=copy]').textContent.trim() === 'Copied'", timeout=3000)
+            pg.wait_for_timeout(300)
             first = pg.evaluate(NAMES)
             pg.locator("#postSheet [data-act=copy-art]").tap()
-            pg.wait_for_function("() => document.querySelector('#postSheet [data-act=copy-art] b').textContent.trim() === 'Copied'", timeout=3000)
+            pg.wait_for_timeout(300)
             second, clip = pg.evaluate(NAMES), pg.evaluate("() => navigator.clipboard.readText()")
             pg.locator("#postSheet [data-act=copy-art]").tap()      # pressed again: said again, for its two seconds
             pg.wait_for_timeout(1500)
@@ -453,7 +453,7 @@ with sync_playwright() as p:
                   first == ["Copied"] + plain[1:] and second == [plain[0], "Copied", plain[2]] and "/s/" in clip and again == second and other == plain, f"{first}, {second}, {clip}, {again}, {other}")
             ctx.close()
         # A desk's toast, which says what the other rows did: as wide as its words, and they stand in its middle.
-        dctx = b.new_context(viewport={"width": 1280, "height": 800}, extra_http_headers={"X-Forwarded-For": una.xff})
+        dctx = b.new_context(viewport={"width": 1280, "height": 800}, permissions=["clipboard-read", "clipboard-write"], extra_http_headers={"X-Forwarded-For": una.xff})
         dctx.add_cookies([{k: v for k, v in c.items() if k in ("name", "value", "domain", "path", "httpOnly", "sameSite", "secure", "expires")} for c in una.ctx.cookies(BASE)])
         q = dctx.new_page()
         q.goto(BASE + "/", wait_until="load")
@@ -464,6 +464,20 @@ with sync_playwright() as p:
           const w = r.getBoundingClientRect(); return [w.left - t.left, t.right - w.right].map(x => Math.round(x * 10) / 10); }"""
         room = q.evaluate(ROOM)
         check("a desk's toast with no Undo has the same room either side of its words", abs(room[0] - room[1]) <= 1.0, f"room {room}")
+        # The Studio's stage on a desk.
+        q.goto(BASE + "/studio", wait_until="load")
+        q.locator("a.st-out[data-piece]").first.click()
+        q.wait_for_selector("[data-studio-easel] [data-studio-copy]", timeout=8000)
+        q.wait_for_timeout(900)
+        ACTS = "() => [...document.querySelectorAll('[data-studio-easel] .st-acts > *')].map(e => { const r = e.getBoundingClientRect(); return [e.textContent.trim(), Math.round(r.left * 2) / 2, Math.round(r.width * 2) / 2]; })"
+        was = q.evaluate(ACTS)
+        q.locator("[data-studio-easel] [data-studio-copy]").click()
+        q.wait_for_timeout(250)
+        now = q.evaluate(ACTS)
+        q.wait_for_timeout(2100)
+        then = q.evaluate(ACTS)
+        check("the Studio's stage on a desk: Copy link says Copied and keeps its width, so nothing beside it moves", [x[1:] for x in now] == [x[1:] for x in was] and "Copied" in [x[0] for x in now] and then == was,
+              f"{was}, {now}, {then}")
         dctx.close()
 
     if part(2, "where the browser won't copy, the link itself, in view"):

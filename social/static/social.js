@@ -149,9 +149,8 @@
      seconds, as Settings' Copy link always was (you.js). One at a time: the
      one that says it is the one on the clipboard, so a second one pressed
      puts the first right at once; and a menu raised for something else finds
-     its rows as they were (SocialCopied.back). The button keeps its width,
-     so nothing beside it moves. A screen reader is told in the sheet it is
-     reading (`spoken`, "Drawing link copied."). */
+     its rows as they were (SocialCopied.back). A screen reader is told in
+     the sheet it is reading (`spoken`, "Drawing link copied."). */
   (function siteCopied() {
     var btn = null, name = '', timer = 0;
     function words(b) { return b.querySelector('.mu-words b') || b.querySelector('span') || b; }
@@ -160,14 +159,12 @@
       clearTimeout(timer);
       words(btn).textContent = name;
       btn.classList.remove('is-copied');
-      btn.style.removeProperty('min-width');
       btn = null;
     }
     window.SocialCopied = function (b, said, spoken) {
       back();
       btn = b;
       name = words(b).textContent;
-      b.style.minWidth = b.offsetWidth + 'px';
       words(b).textContent = said;
       b.classList.add('is-copied');
       timer = setTimeout(back, 2000);
