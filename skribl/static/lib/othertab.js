@@ -413,7 +413,7 @@
         if (!d || (there && carries(there, d, !!had)) || elsewhere(d) || (S && S.unchanged && S.unchanged())
             // ...or it waits already, left by a tab that had opened it and has gone. (An open tab's copy is that tab's to take away.)
             || among(beside().filter(shut), d)) {
-          if (had && had.let) ls().removeItem(WAIT + me);   // one copy too many
+          if (had) ls().removeItem(WAIT + me);   // one copy too many
         } else if (!had || had.let) put(me, wrote || Date.now(), JSON.stringify(d));
       } catch (e) { console.error('[skribl] the drawing here could not be kept beside another tab\u2019s:', e); }
     }
