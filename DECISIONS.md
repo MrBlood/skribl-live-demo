@@ -79475,3 +79475,83 @@ NOT SEEN YET: a cloud session begun since. The next one reads its own level firs
 
 WHAT WAS MADE BELOW MAX THIS MORNING is read again at max: #1550, merged at 7:04 AM, and the two fixes after it before
 they merge. What that finds is in their own entries.
+
+## After v331 -- Nothing is saved over a drawing's own copy while its photo has not come back (Dec 26, morning)
+
+FOUND BY READING, AT MAX, WORK ALREADY GREEN (the owner, 7:27 AM: "Any processes you're currently doing should be max
+effort"). The mend that asks a late store again (the next entry's) had forty suites green behind it. Read again with one
+question, WHO ELSE SAVES THIS DRAWING WHILE ITS PHOTO IS MISSING, it led to losses older than it, live on blooby.app, and
+worse than the one it mends. Each made to happen on main first (773e932), by the buttons a person presses:
+- **THE STUDIO'S COPY, both editors.** A piece with a photo, opened again; the phone's store refuses the photo once (or is
+  late); NOTHING TOUCHED; the back arrow. The piece keeps itself in the Studio as the arrow is tapped (Dec 24), from what
+  is on the canvas: the Studio's copy was written over without its photo. That may be the only copy that has it: a phone
+  short of room lets go of the store and keeps the rest. Its wrapping paper the same, with "Saved" said over it.
+- **THE STUDIO'S RELEASE** then lets go of the Studio's copy for a post that has no photo; and the menu's Save wrote over it.
+- **A PHOTO STILL BEING READ AS THE ARROW IS TAPPED**: the piece was not in the Studio at all.
+- **FLIP DELETED THEM.** One refusal as a flip opened, and the next line drawn took its photo, its song or its paper out of
+  the store for good, under a pill saying "Media missing": the save found none on the page and took the flip for one that
+  has none. A song added meanwhile wrote over the photo. "Open it" filed the flip without them. A paper alone was not even said.
+
+THE RULE NOW: while anything of a drawing is still to come, nothing is saved over the copy that has it.
+- `lib/savedrafts.js` `late()` is asked by every door that writes a drawing somewhere. The Studio's copy is left whole and
+  is OWED the piece, as it is with no signal; it goes by itself once the photo is back. The menu's Save keeps both, once,
+  the copy under a name of its own. A post made of the piece does not let it go. A file still being read is waited for.
+- FLIP (`storeOwes`, `carryOwed`): its copy goes on saying its bytes are kept, nothing deletes them, and a save that must
+  write the one record they share reads out what is owed first and carries it across; where it cannot be read, nothing is
+  written over it. New's Undo, and Undo clear, bring back what was owed as well as the lines. Its own keys (FUTURE.md
+  6bi 5) are still the whole cure for two tabs.
+- NEW WORDS, each in a place that had its like: Done, "Kept on this device. Your Studio gets it when its photo or song is
+  back." (or "its wrapping paper"); Save, "Your photo or song is still missing, so this was saved as a copy."
+- "MEDIA MISSING" STOOD ON KEEP DRAWING, on a phone: the check's own finger could not press it, and a press there was a
+  press on Re-add. `lib/pillfit.js`, whose job that is, had not been told of the pill on the canvas.
+- THE EDITORS' PAGES LOSE THEIR DEVELOPERS' NOTES (forty HTML comments, the template's own now and not sent): the pages
+  are byte for byte what they were without them. It pays for this, on the Pad's first open.
+
+SHOWN RED: thirty breaks, each on its own server, every one red by its row (ten of the Studio's rows in both editors,
+twenty of Flip's), and five controls green. One came back green the first time (a copy that waits, of a flip whose paper
+alone is late, did not say so) and has its row. TWO OF THE CHECK'S OWN STORIES WERE NOT A PERSON'S: a line drawn after New
+withdraws its Undo, so that row was asking for what nobody can do; walked as a person walks it, it showed that Undo brought
+back the lines and no record of the photo at all. And main under the finished checks: red in every row but the guards
+(`verify_latestore` 15 of 27 there).
+
+FOUND BESIDE IT, NOT MENDED HERE: what the Studio is owed does not survive New (FUTURE.md 6bi 5). It is the next but one.
+AND #1550, merged at 7:04 AM, before the owner's word, was read again at max too: nothing found wrong in it.
+
+LEARNED:
+- "WHO ELSE SAVES IT?" is the question for anything that can be missing for a while. The first mend said the pill's truth
+  and asked the store again, and three other doors went on writing the drawing down without its photo.
+- A CHECK'S FINGER THAT CANNOT PRESS A BUTTON HAS FOUND SOMETHING until it is shown otherwise.
+## After v331 -- What the store still owes a drawing is asked for again, and said (the third cold read's; Dec 26, morning)
+
+A PHONE'S STORE CAN BE LATE. The Pad asked it for a drawing's photo and song once, as the page opened, and for its
+wrapping paper once. One refusal then and "Media missing" stood for the whole visit over bytes that were kept, and the
+pill's x gave them up for good; a paper that did not come was gone with NOTHING said: the pill read Saved, and a draft
+opened over the drawing, or New and its Undo, dropped it. Written Dec 25 and not run; made to happen this morning on main.
+
+THE MEND: asked again three times by itself (2, 8 and 30 seconds), after a save, as the page is looked at again, and as
+a drawer or a sheet opens; said meanwhile, a paper's too; a draft is not opened over a drawing whose paper is owed; and
+New and its Undo keep what is owed, before the store has answered as well as after. A store that has ANSWERED that it
+has none is asked again only when somebody looks. AND SAVED WAS SAID EARLY for a drawing opened with a big song: the
+first run showed the mend as written still said it (the pill asked whether the page had the song ON, and it had not yet).
+
+ITS WEIGHT. It was over the Pad's line by about 400 B. The asking again is `editor_owed.js` now, fetched only as a
+drawing's own file is asked for; and the editors' pages no longer carry their developers' notes (forty HTML comments,
+now the template's own, which are not sent): 1.1 KB less on the Pad's page as it comes over the wire, 2 KB on Flip's.
+The Pad's first open: 519,695 B before, 519,185 after, of 520,000 (verify_firstopen).
+
+READ AGAIN AT MAX BEFORE IT MERGED, and five things changed, each with its row:
+- A FILE THE BROWSER CANNOT OPEN was asked for over and over. The store gave it; it is the file. The person is asked, once.
+- AN OLDER TAB, looked at after another had drawn on, had its photo come back and wrote itself over the newest drawing. A
+  tab whose drawing is no longer the newest asks for nothing.
+- A PEN THAT IS DOWN IS NOT INTERRUPTED: by itself it asks as the line ends.
+- "I COULD NOT READ MY LIST" WAS TAKEN FOR "I HAVE NONE", of a paper: it is late, not gone.
+- A DRAFT OPENED OVER A DRAWING WHOSE PAPER IS LATE waits and says so, as it does for a photo; and a paper the store has
+  answered that it has none of holds nobody up.
+
+SHOWN RED: sixteen breaks of section 19, each on its own server. FOUR CAME BACK GREEN THE FIRST TIME, and each said
+something: the asking by itself and the asking at a save hid each other (a row each now); another drawing's fresh start
+and New before the store had answered had no row; and one guard was needless (what asks again already knows a store that
+has none), and came out. Three controls of the whole section, side by side: 18/18 each. SEVEN MORE for what the second
+reading changed, each red by its row. A ROW THAT TOSSED A COIN, found by its own control: it took a paper out of the store
+while the page was open, and the page, doing its job, sometimes wrote it back. The store refuses that one write now, and
+the row said the same twelve times of twelve, four at a time.

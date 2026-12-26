@@ -50,6 +50,10 @@ the real Pad, two tabs of one browser, real files on the real inputs:
 Flip keeps its photo and song another way (the whole drawing under one key)
 and has the same fault: its rows come with its own mend.
 
+Sections 19 on (verify_ownbytes4.py) are what the fix's third cold read left:
+what the store still owes a drawing is asked for again, said while it is owed,
+and kept through New and its Undo.
+
 OWNBYTES_PART=<n>[,<m>] runs those sections only (calibration).
 """
 import json
@@ -73,10 +77,11 @@ except Exception as exc:                                   # pragma: no cover
 results = []
 check = make_check(results)
 ONLY = {int(x) for x in os.environ.get("OWNBYTES_PART", "").split(",") if x.strip().isdigit()}
-# THREE FILES (the docstring): this one runs sections 1 to 9; verify_ownbytes2.py the first cold read's edges, 10 to
-# 16; verify_ownbytes3.py the second and third reads', 17 on. A section asked for by number runs from any.
+# FOUR FILES (the docstring): this one runs sections 1 to 9; verify_ownbytes2.py the first cold read's edges, 10 to
+# 16; verify_ownbytes3.py the second and third reads', 17 and 18; verify_ownbytes4.py what the third left, 19 on. A
+# section asked for by number runs from any.
 HALF = os.environ.get("OWNBYTES_HALF", "1")
-part = lambda n: (n in ONLY) if ONLY else (("1" if n < 10 else "2" if n < 17 else "3") == HALF)  # noqa: E731
+part = lambda n: (n in ONLY) if ONLY else (("1" if n < 10 else "2" if n < 17 else "3" if n < 19 else "4") == HALF)  # noqa: E731
 KEY = "skribl_autosave_v1"
 RED, BLUE = (220, 40, 40), (40, 60, 220)
 
@@ -2598,6 +2603,292 @@ with sync_playwright() as p:
               and "pad:wrap:" + str(ka) in wraps and got == ka,
               json.dumps({"the copy written first says": says, "its bytes landed under": ka, "the paper made since": kb, "in the store": wraps, "opened, the copy names": got}))
         check("a first paper's copy: no page errors", not errs and not terrs, "; ".join((errs + terrs)[:2]))
+        ctx.close()
+
+    # ---------------------------------------------------------------------------------------------------------
+    if part(19):
+        print("\nOWNBYTES 19 — what the store still owes a drawing: asked for again, said while it is owed, and kept through New and Undo")
+        # A drawing over a photo set 60% see-through, with a song, wrapped in a paper of its own, all of it kept; and the
+        # page opened again on a store that will not answer for `what`. What the page then says, and what it asks.
+        KINDS = ["pad:photo", "pad:music", "pad:wrap"]
+        ASKS = """() => { const S = window.SkriblDraftStore; if (S.__asks) return; S.__asks = []; const get = S.get; S.get = function (k) { S.__asks.push([String(k).split(':')[1], Math.round(performance.now())]); return get.apply(S, arguments); }; }"""
+        HAS = "() => ({ photo: !!(photoBgImg && photoBgImg._fileName && photoBgImg.getAttribute('src')), song: !!(audioEl && audioEl._fileName), paper: (" + PAPER_IS + ")(), asked: [!!pendingPhotoMeta, !!pendingMusicMeta] })"
+
+        def owed(what, wrap=True):
+            """The drawing kept, and its page opened again with the store refusing to hand back `what` (kinds of key)."""
+            ctx = b.new_context()
+            ctx.add_init_script(GATES)
+            pg = open_pad(ctx)
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+            add_photo(pg, "hill.png", RED)
+            pg.evaluate("() => { const el = document.getElementById('photoOpacity'); el.value = 60; el.dispatchEvent(new Event('input', { bubbles: true })); }")
+            add_song(pg, "song.wav", 0.6)
+            ink(pg)
+            if wrap:
+                new_paper(pg, RED)
+                until(pg, WRAP_NAMED, arg=KEY, timeout=15000)
+            kept(pg); quiet(pg)
+            made, keys = pg.evaluate(PAPER_IS), pg.evaluate(PAD_KEYS)
+            pg.evaluate("(w) => localStorage.setItem('__refuse_next', JSON.stringify({ get: w }))", what)
+            reopen(pg)
+            pg.evaluate(ASKS)
+            return ctx, pg, errs, made, keys
+        SEEN = "() => Math.round(parseFloat(photoBgImg.style.opacity || '1') * 100)"
+
+        # THE STORE REFUSES AS THE PAGE OPENS, and answers a little later. Nobody does anything.
+        ctx, pg, errs, made, keys = owed(KINDS)
+        until(pg, "() => _missed.photo && _missed.music && _missed.wrap && !!window.askLater", timeout=8000)
+        first, said = pg.evaluate(HAS), pg.evaluate(PILL)
+        pg.wait_for_timeout(3600)      # past the page's first save, which asks too: what brings them back is its own asking
+        pg.evaluate("() => window.__refuse({})")
+        came = until(pg, "() => !!(photoBgImg && photoBgImg._fileName) && !!(audioEl && audioEl._fileName) && !pendingPhotoMeta && !pendingMusicMeta && !!(" + PAPER_IS + ")()", timeout=14000)
+        until(pg, "() => !document.getElementById('autosaveStatus').classList.contains('partial') || document.getElementById('autosaveStatus').hidden", timeout=6000)
+        pg.wait_for_timeout(700)
+        then, now = pg.evaluate(HAS), pg.evaluate(PILL)
+        check("the store refuses a drawing's photo, its song and its paper as the page opens: the pill says so; and once it answers they come"
+              " back by themselves, the photo as see-through as it was, nothing asked for any more and the pill amber no longer",
+              first == {"photo": False, "song": False, "paper": None, "asked": [True, True]} and bool(said) and said["amber"] and said["says"] == "Media missing"
+              and came and then == {"photo": True, "song": True, "paper": made, "asked": [False, False]} and pg.evaluate(SEEN) == 60 and not now["amber"],
+              json.dumps({"as it opened": first, "the pill": said, "then": then, "see-through": pg.evaluate(SEEN), "the pill then": now}))
+        ink(pg, 60); kept(pg); quiet(pg)
+        same_keys = pg.evaluate(PAD_KEYS)
+        check("...and nothing was written again for it: the same keys, the copy naming them", same_keys == keys, f"{keys} -> {same_keys}")
+        check("asked for again: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
+        # A PAPER ALONE, owed: it was invisible.
+        ctx, pg, errs, made, keys = owed(["pad:wrap"])
+        until(pg, "() => _missed.wrap", timeout=8000)
+        until(pg, PHOTO_ON, timeout=8000); until(pg, SONG_ON, timeout=8000)
+        ink(pg, 60)
+        until(pg, "() => durableRev === draftRev", timeout=8000)
+        pg.wait_for_timeout(300)
+        said, named = pg.evaluate(PILL), pg.evaluate(WRAP_NAMED, KEY)
+        check("a paper alone that does not come back is said: after a save the pill is amber, not Saved, and the copy goes on naming its key",
+              pg.evaluate(PAPER_IS) is None and bool(said) and said["amber"] and said["says"] == "Saved without media" and "pad:wrap:" + str(named) in keys,
+              json.dumps({"paper": pg.evaluate(PAPER_IS), "the pill": said, "named": named}))
+        # ...a draft opened over it is refused, and nothing is replaced.
+        lines = pg.evaluate("() => strokes.length")
+        pg.evaluate("""() => { const d = serializeSkribl({ draft: true }); d.title = 'Another'; delete d.takes; for (const q of d.frames[0].strokes) q.y += 90; return SkriblSavedDrafts.keep('pad', 'Another', d); }""")
+        did = pg.evaluate("() => SkriblSavedDrafts.list().then(l => l[0].id)")
+        n0 = pg.evaluate("() => SkriblSavedDrafts.list().then(l => l.length)")
+        pg.evaluate("(id) => { history.replaceState(null, '', location.pathname + '?draft=' + id); localStorage.setItem('__refuse_next', JSON.stringify({ get: ['pad:wrap'] })); }", did)
+        reopen(pg)
+        until(pg, "() => { const q = document.querySelector('.sdrafts-ask'); return !!q && !q.hidden; }", timeout=8000)
+        until(pg, "() => _missed.wrap", timeout=8000)
+        pg.click(".sdrafts-ask .othertab-open")
+        until(pg, "() => /Nothing was replaced/.test(document.querySelector('.sdrafts-ask .othertab-words').textContent)", timeout=12000)
+        words = pg.evaluate("() => document.querySelector('.sdrafts-ask .othertab-words').textContent")
+        check("...and a draft opened over it is not opened while its paper is owed: nothing is filed without it, nothing replaced, and the line says so",
+              words == "Your wrapping paper is still loading. Nothing was replaced." and pg.evaluate("() => strokes.length") == lines and pg.evaluate("() => SkriblSavedDrafts.list().then(l => l.length)") == n0
+              and pg.evaluate(WRAP_NAMED, KEY) == named, json.dumps({"says": words, "lines": [lines, pg.evaluate("() => strokes.length")], "named": pg.evaluate(WRAP_NAMED, KEY)}))
+        # ...Save draft saves what is there, as it always has.
+        ok = pg.evaluate("() => SkriblSavedDrafts.save().then(r => !!r)")
+        check("...Save draft still saves the drawing as it stands", ok is True, str(ok))
+        check("a paper owed: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
+        # THE STORE HAS NO SUCH PAPER, and has said so: a draft opens over the drawing; nobody is stuck behind what is gone.
+        ctx, pg, errs, made, keys = owed([])
+        until(pg, PAPER_IS, timeout=8000)
+        pg.evaluate("""() => { const d = serializeSkribl({ draft: true }); d.title = 'Another'; delete d.takes; for (const q of d.frames[0].strokes) q.y += 90; return SkriblSavedDrafts.keep('pad', 'Another', d); }""")
+        did = pg.evaluate("() => SkriblSavedDrafts.list().then(l => l[0].id)")
+        kept(pg); quiet(pg)
+        # (The page writes again what it finds gone, which is its job: not here.)
+        pg.evaluate("() => { window.__refuse({ put: ['pad:wrap'] }); return SkriblDraftStore.keys().then(ks => Promise.all(ks.filter(k => String(k).indexOf('pad:wrap') === 0).map(k => SkriblDraftStore.del(k)))); }")
+        pg.evaluate("(id) => history.replaceState(null, '', location.pathname + '?draft=' + id)", did)
+        reopen(pg)
+        until(pg, "() => { const q = document.querySelector('.sdrafts-ask'); return !!q && !q.hidden; }", timeout=8000)
+        said = until(pg, "() => _missed.wrap && _none.wrap", timeout=14000)      # (on a busy box its first answer can be late, and is asked for again)
+        pg.click(".sdrafts-ask .othertab-open")
+        came = until(pg, "() => (document.getElementById('skriblName') || {}).value === 'Another'", timeout=9000)
+        check("a paper the store has answered that it has none of holds nobody up: a draft opens over the drawing, which goes to Drafts as it stands",
+              said is True and came and pg.evaluate("() => SkriblSavedDrafts.list().then(l => l.length)") == 2,
+              json.dumps({"none": said, "opened": came, "in Drafts": pg.evaluate("() => SkriblSavedDrafts.list().then(l => l.map(d => d.title))")}))
+        ctx.close()
+
+        # A PAPER ITS COPY NAMES WITH NO KEY (a copy from before the keys), refused: that is late too, never "there is none".
+        ctx, pg, errs, made, keys = owed([])
+        until(pg, PAPER_IS, timeout=8000); kept(pg); quiet(pg)
+        # (Taken off as the page OPENS, before its own code reads the copy: the page before says it again as it goes, key and all.)
+        ctx.add_init_script("""(() => { const k = sessionStorage.getItem('__nokey'); if (!k) return; sessionStorage.removeItem('__nokey');
+          const d = JSON.parse(localStorage.getItem(k)); delete d.wrap.id; delete d.wrap.to; localStorage.setItem(k, JSON.stringify(d)); })()""")
+        pg.evaluate("(k) => { sessionStorage.setItem('__nokey', k); localStorage.setItem('__refuse_next', JSON.stringify({ get: ['pad:wrap'] })); }", KEY)
+        reopen(pg)
+        until(pg, "() => _missed.wrap && !!window.askLater", timeout=8000)
+        said = pg.evaluate("() => [_none.wrap, _wrapOwed.id || _wrapOwed.to]")
+        pg.wait_for_timeout(3600)
+        pg.evaluate("() => window.__refuse({})")
+        came = until(pg, "(n) => (" + PAPER_IS + ")() === n", arg=made, timeout=14000)
+        check("a paper its copy names with no key, refused as the page opens: late, not gone; asked again by itself, it is back", said == [False, None] and came,
+              json.dumps({"none, and the key it names": said, "back": came}))
+        ctx.close()
+
+        # A PHOTO THE STORE GIVES BACK AND THE BROWSER CANNOT OPEN is the person's to add again: said once, and never tried at every look.
+        ctx = b.new_context()
+        ctx.add_init_script(GATES); ctx.add_init_script(DECODES)
+        pg = open_pad(ctx)
+        add_photo(pg, "hill.png", RED); ink(pg); kept(pg); quiet(pg)
+        pg.evaluate("() => sessionStorage.setItem('__failDecode', '9')")
+        reopen(pg)
+        pg.evaluate(ASKS)
+        until(pg, "() => !!pendingPhotoMeta && !_picked.photo && _none.photo === 'bad'", timeout=8000)
+        n1 = pg.evaluate("() => +sessionStorage.getItem('__failDecode')")
+        for _ in range(3):
+            pg.evaluate("() => { document.dispatchEvent(new Event('visibilitychange')); document.dispatchEvent(new CustomEvent('skribl:opened')); _againAt = -1e12; scheduleAutosave(); }")
+            pg.wait_for_timeout(1700)
+        n2, asks = pg.evaluate("() => [+sessionStorage.getItem('__failDecode'), SkriblDraftStore.__asks.filter(a => a[0] === 'photo').length]")
+        said = pg.evaluate(PILL)
+        check("a photo the store gives back and the browser cannot open is asked of the person, once: looked at, a drawer opened and saved three times over, it is not tried again",
+              n1 == 8 and n2 == 8 and asks == 0 and said["says"] == "Media missing", json.dumps({"tries left": [n1, n2], "asked of the store": asks, "the pill": said}))
+        ctx.close()
+
+        # AN OLDER TAB LOOKED AT DOES NOT MAKE ITS DRAWING THE NEWEST. Its photo has not come back; another tab has it, and draws on.
+        ctx, pg, errs, made, keys = owed(["pad:photo"], wrap=False)
+        until(pg, "() => _missed.photo && !!window.askLater", timeout=8000)
+        pg.evaluate("() => { clearTimeout(_againTimer); _againTimer = 0; _againN = 3; _againAt = performance.now(); }")
+        pg.wait_for_timeout(1600); kept(pg)
+        two = open_pad(ctx)
+        until(two, PHOTO_ON, timeout=8000)
+        two.click("#addTakePill"); two.wait_for_timeout(300)      # (a drawing brought back is a finished one: Keep drawing)
+        ink(two, 60); kept(two); quiet(two)
+        SLOT = "(k) => [JSON.parse(localStorage.getItem(k)).strokeGroups.length, Object.keys(localStorage).filter(x => x.indexOf(k + ':waiting:') === 0).length]"
+        before = pg.evaluate(SLOT, KEY)
+        pg.evaluate("() => { window.__refuse({}); document.dispatchEvent(new Event('visibilitychange')); }")
+        pg.wait_for_timeout(2600)
+        after = pg.evaluate(SLOT, KEY)
+        check("an older tab whose photo has not come back, looked at after another tab has drawn on: the newest drawing stays the newest, and nothing is set aside",
+              before == [2, 0] and after == before, json.dumps({"before": before, "after": after}))
+        ctx.close()
+
+        # BY ITSELF, NOT WITH THE PEN DOWN.
+        ctx, pg, errs, made, keys = owed(["pad:photo"], wrap=False)
+        until(pg, "() => _missed.photo && !!window.askLater", timeout=8000)
+        pg.click("#addTakePill"); pg.wait_for_timeout(200)
+        bx = pg.locator("#canvas").bounding_box()
+        pg.mouse.move(bx["x"] + 60, bx["y"] + 90); pg.mouse.down(); pg.mouse.move(bx["x"] + 66, bx["y"] + 92)
+        pg.evaluate("() => { window.__refuse({}); _againAt = performance.now(); clearTimeout(_againTimer); _againTimer = _againN = 0; askLater(); }")
+        for i in range(30):
+            pg.mouse.move(bx["x"] + 60 + i * 4, bx["y"] + 90 + i % 3 * 2); pg.wait_for_timeout(90)
+        down = [pg.evaluate("() => drawing"), pg.evaluate(HAS)["photo"], pg.evaluate("() => performance.now() > 0 && _againN")]
+        pg.mouse.up()
+        came = until(pg, "() => !!(photoBgImg && photoBgImg._fileName) && !pendingPhotoMeta", timeout=6000)
+        check("the store is not asked again by itself while the pen is down: the line first, and the photo as it lifts", down == [True, False, 1] and came,
+              json.dumps({"pen down, photo there, askings": down, "after it lifts": came}))
+        ctx.close()
+
+        # THE STORE THAT HAS NONE is not asked again by itself; looked at again, it is asked once more.
+        ctx, pg, errs, made, keys = owed([], wrap=False)
+        until(pg, PHOTO_ON, timeout=8000)
+        kept(pg); quiet(pg)      # (a page asks whether its bytes are there after a save, and writes again what is not)
+        pg.evaluate("() => Promise.all([SkriblDraftStore.del('pad:photo:' + _mediaId.photo), SkriblDraftStore.del('pad:music:' + _mediaId.music)])")
+        pg.evaluate("() => { window.addEventListener('pagehide', (e) => e.stopImmediatePropagation(), true); }")
+        reopen(pg)
+        pg.evaluate(ASKS)
+        until(pg, "() => _missed.photo && _missed.music", timeout=8000)
+        pg.wait_for_timeout(3200)
+        asks = pg.evaluate("() => SkriblDraftStore.__asks.length")
+        pg.evaluate("() => document.dispatchEvent(new Event('visibilitychange'))")
+        pg.wait_for_timeout(600)
+        looked = pg.evaluate("() => SkriblDraftStore.__asks.map(a => a[0]).sort()")
+        check("a store that has answered it has none is not asked again by itself, and is asked once more when the page is looked at again",
+              asks == 0 and looked == ["music", "photo"], json.dumps({"asked by itself": asks, "as it is looked at": looked}))
+        check("a store that has none: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
+        # IT STAYS SILENT PAST THE THREE ASKINGS, and answers when the page is looked at again, or a drawer is opened.
+        for how, act in (("looked at again", "() => document.dispatchEvent(new Event('visibilitychange'))"), ("a drawer opened", "() => document.dispatchEvent(new CustomEvent('skribl:opened'))")):
+            ctx, pg, errs, made, keys = owed(KINDS)
+            until(pg, "() => _missed.photo && _missed.music && _missed.wrap && !!window.askLater", timeout=8000)
+            pg.evaluate("() => { clearTimeout(_againTimer); _againTimer = 0; _againN = 3; _againAt = performance.now(); window.__refuse({}); }")     # (its own three askings, spent, and a save's too)
+            pg.wait_for_timeout(2600)
+            still = pg.evaluate(HAS)
+            pg.evaluate(act)
+            until(pg, "() => !!(photoBgImg && photoBgImg._fileName) && !!(audioEl && audioEl._fileName) && !pendingPhotoMeta && !pendingMusicMeta && !!(" + PAPER_IS + ")()", timeout=6000)
+            then = pg.evaluate(HAS)
+            check(f"its own askings spent, the store is asked again as the page is seen to ({how}): everything is back",
+                  still["photo"] is False and still["paper"] is None and then == {"photo": True, "song": True, "paper": made, "asked": [False, False]}, json.dumps({"before": still, "then": then}))
+            ctx.close()
+
+        # ...or at a save.
+        ctx, pg, errs, made, keys = owed(KINDS)
+        until(pg, "() => _missed.photo && _missed.music && _missed.wrap && !!window.askLater", timeout=8000)
+        pg.wait_for_timeout(2600)                                                  # (the page's first save, gone by)
+        pg.evaluate("() => { clearTimeout(_againTimer); _againTimer = 0; _againN = 3; _againAt = -1e12; window.__refuse({}); }")
+        ink(pg, 60)
+        until(pg, "() => !!(photoBgImg && photoBgImg._fileName) && !!(audioEl && audioEl._fileName) && !pendingPhotoMeta && !pendingMusicMeta && !!(" + PAPER_IS + ")()", timeout=6000)
+        then = pg.evaluate(HAS)
+        check("its own askings spent, the store is asked again as the drawing is saved: everything is back", then == {"photo": True, "song": True, "paper": made, "asked": [False, False]}, json.dumps(then))
+        ctx.close()
+
+        # ANOTHER DRAWING OPENED: what was missed was the last one's, and it has three askings of its own.
+        ctx, pg, errs, made, keys = owed(KINDS, wrap=False)
+        until(pg, "() => _missed.photo && _missed.music && !!window.askLater", timeout=8000)
+        got = pg.evaluate("""() => { _againN = 3; const d = serializeSkribl({ draft: true }); d.title = 'Another'; d.frames[0].photo = d.frames[0].music = null;
+          loadSkribl(d); return [_missed.photo, _missed.music, _none.photo, _none.music, _againN]; }""")
+        check("another drawing opened over one that is owed its files: nothing of that is this one's, and it has askings of its own", got == [False, False, False, False, 0], str(got))
+        ctx.close()
+
+        # NEW AND ITS UNDO BEFORE THE STORE HAS ANSWERED AT ALL.
+        ctx, pg, errs, made, keys = owed([], wrap=False)
+        until(pg, PHOTO_ON, timeout=8000); until(pg, SONG_ON, timeout=8000); quiet(pg)
+        pg.evaluate("() => localStorage.setItem('__refuse_next', JSON.stringify({ slow: { verb: 'get', keys: ['pad:photo', 'pad:music'], ms: 5000 } }))")
+        reopen(pg)
+        until(pg, "() => typeof padOwed === 'function'", timeout=4000)
+        owes = pg.evaluate("() => { clearAllWithUndo(); return _lent.length; }")
+        pg.wait_for_timeout(700)
+        at = pg.evaluate("() => { const a = document.querySelector('#toast .toast-action'); if (!a) return null; a.click(); return a.textContent.trim(); }")
+        until(pg, "() => !!(photoBgImg && photoBgImg._fileName) && !!(audioEl && audioEl._fileName) && !pendingPhotoMeta && !pendingMusicMeta", timeout=14000)
+        then = pg.evaluate(HAS)
+        check("New, and its Undo, before the store has answered at all: the photo and the song come back with the drawing",
+              then == {"photo": True, "song": True, "paper": None, "asked": [False, False]} and pg.evaluate("() => strokes.length") > 0, json.dumps({"then": then, "pressed": at, "points": pg.evaluate("() => strokes.length"), "owed": owes}))
+        ctx.close()
+
+        # NEW, THEN ITS UNDO, WHILE THE STORE STILL OWES THE DRAWING ITS FILES.
+        ctx, pg, errs, made, keys = owed(KINDS)
+        until(pg, "() => _missed.photo && _missed.music && _missed.wrap && !!window.askLater", timeout=8000)
+        pg.evaluate("() => { clearTimeout(_againTimer); _againTimer = 0; _againN = 3; clearAllWithUndo(); }")
+        pg.wait_for_timeout(1500)
+        blank = pg.evaluate("() => strokes.length")
+        pg.evaluate("() => padBytes.sweep()")                                    # its own tidying, while Undo is offered
+        pg.wait_for_timeout(400)
+        pg.evaluate("() => window.__refuse({})")
+        at = pg.evaluate("() => { const a = document.querySelector('#toast .toast-action'); if (!a) return null; a.click(); return a.textContent.trim(); }")
+        until(pg, "() => !!(photoBgImg && photoBgImg._fileName) && !!(audioEl && audioEl._fileName) && !pendingPhotoMeta && !pendingMusicMeta && !!(" + PAPER_IS + ")()", timeout=9000)
+        then = pg.evaluate(HAS)
+        kept(pg); quiet(pg)
+        reopen(pg)
+        after = shown(pg)
+        check("New, and its Undo, while the store still owes the drawing its files: they come back with it, the photo as see-through as it was, and"
+              " are there after a reload (their records went at New, and the page's own tidying took their bytes)",
+              blank == 0 and at == "Undo" and then == {"photo": True, "song": True, "paper": made, "asked": [False, False]}
+              and after["photo"] and near(after["rgb"], RED) and after["paper"] == made and after["asked for again"] == [False, False] and pg.evaluate(SEEN) == 60,
+              json.dumps({"after Undo": then, "after a reload": after}))
+        check("New and Undo with files owed: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
+        # SAVED IS NOT SAID EARLY: a drawing opened from a file with a big song, its bytes slow to read and slow to land.
+        ctx = b.new_context()
+        ctx.add_init_script(GATES)
+        pg = open_pad(ctx)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        add_song(pg, "song.wav", 0.6); ink(pg); kept(pg)
+        doc = pg.evaluate("() => { const d = serializeSkribl({ draft: true }); d.title = 'Opened'; return d; }")
+        pg.evaluate("""() => { const f = window.fetch; window.fetch = function (u) { const r = f.apply(window, arguments);
+          return String(u).startsWith('data:') ? new Promise(ok => setTimeout(ok, 900)).then(() => r) : r; };
+          window.__pill = []; const t = document.getElementById('autosaveStatusText'), el = document.getElementById('autosaveStatus');
+          new MutationObserver(() => { const w = t.textContent.trim(); if (!el.hidden) window.__pill.push([w, mediaDraft.music]); }).observe(el, { childList: true, characterData: true, subtree: true, attributes: true });
+          window.__refuse({ slow: { verb: 'put', keys: ['pad:music'], ms: 900 } }); }""")
+        pg.evaluate("(d) => loadSkribl(d)", doc)
+        until(pg, "() => mediaDraft.music === 'durable' && durableRev === draftRev", timeout=12000)
+        pg.wait_for_timeout(500)
+        pill = pg.evaluate("() => window.__pill")
+        early = [x for x in pill if x[0] == "Saved" and x[1] != "durable"]
+        check("a drawing opened with a big song: the pill does not say Saved before its bytes have landed, and says it once they have",
+              not early and any(x == ["Saved", "durable"] for x in pill), json.dumps({"said early": early[:3], "all": pill[:12]}))
+        check("a drawing opened with a big song: no page errors", not errs, "; ".join(errs[:2]))
         ctx.close()
 
     b.close()

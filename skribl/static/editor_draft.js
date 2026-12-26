@@ -193,6 +193,19 @@ function idNamed(kind) {
   return (was && mediaDraft[kind] !== 'durable') ? was.id : _mediaId[kind];
 }
 const _ownPending = new Set();   // keys of their own being written for files from before ids (ownKeyFor)
+/* WHAT THE STORE STILL OWES A DRAWING (Dec 25; editor_owed.js has the whole of
+   it). The marks are here, where a read says it did not come. The asking again
+   is needed only by a drawing with files of its own, so it is a file of its
+   own, fetched as the first of them is asked for (owing): a first open does
+   not carry it. */
+const _missed = { photo: false, music: false, wrap: false };   // asked for in this visit, and it did not come: the pill says so while it is asked for again
+const _none = { photo: false, music: false, wrap: false };     // the store answered, and has none ('bad': what it gave back would not open)
+let _lent = [];                  // keys of what the store still owed a drawing New has just put away: its Undo brings them back (padOwed)
+function owing(kind, none) {
+  if (kind) { _missed[kind] = true; _none[kind] = !!none; showAutosaveStatus('saved-no-media'); }
+  if (window.skriblLoadVendor) window.skriblLoadVendor('owed').then(() => { if (kind) askLater(); }, () => { /* asked for again as the next is missed */ });
+}
+function wrapLost() { return wrapOwed() && _missed.wrap; }
 const _legacyTexts = (base, texts) => texts.some((t) => {
   const d = JSON.parse(t);   // a copy that will not read throws: the old key is kept (bytes(), `legacy`)
   if (base === 'pad:wrap') return !!(d.wrap && d.wrap.paper && d.wrap.paper.left && !d.wrap.id && !d.wrap.to);
@@ -215,7 +228,7 @@ const padBytes = (padSlot && window.SkriblOtherTab.bytes && window.SkriblDraftSt
             pend(typeof pendingMusicMeta !== 'undefined' ? pendingMusicMeta : null),
             pend(_inFlight.photo),
             _wrapKept && _wrapKept.id, _wrapPut && _wrapPut.id, _wrapOwed && _wrapOwed.id,
-            ..._ownPending].filter(Boolean);
+            ..._ownPending, ..._lent].filter(Boolean);
   },
   legacy: _legacyTexts,
   // A paper has no name: one a copy says with no key is found among the papers kept, so none goes meanwhile.
@@ -306,6 +319,7 @@ function padPickTaken(kind, file) {
   const c = _picked[kind];
   if (!c || c.file !== file) return;   // another pick, a removal or a document since: theirs stands
   _picked[kind] = null;
+  _missed[kind] = _none[kind] = false;
   _mediaSeq[kind]++;                   // a write of the file before this one describes nothing the page holds now
   _mediaFile[kind] = file;
   _mediaAt[kind] = c.at;
@@ -342,6 +356,7 @@ function padPickRefused(kind, file) {
     return;
   }
   _picked[kind] = null;
+  if (c.fromStore) _none[kind] = 'bad';   // asked of the person from here, never of the store again (editor_owed.js)
   /* WHAT THE PICK TOOK THE PLACE OF COMES BACK. The file the page shows was
      never touched. But a pick also ends whatever was still on its way in: the
      drawing's own photo, handed over by the store a moment ago and still being
@@ -605,8 +620,14 @@ function bringWrapBack(w) {
   if (!W) return;
   W.restore(lite);
   if (!lite || !lite.left || !S || !padBytes) return;
-  const gen = W.gen(), id = w.id || null, to = (!id && w.to) || null;   // `to`: written before its bytes had landed (wrapKept)
-  _wrapOwed = { gen: gen, id: id, to: to };
+  _missed.wrap = _none.wrap = false;
+  _wrapOwed = { gen: W.gen(), id: w.id || null, to: (!w.id && w.to) || null, lite: lite };   // `to`: written before its bytes had landed (wrapKept)
+  owing();
+  seekWrap();
+}
+function seekWrap() {
+  const W = window.SkriblWrapPaper, S = window.SkriblDraftStore;
+  const { gen, id, to, lite } = _wrapOwed;
   /* Laid back as wrapWhole makes it. merge() takes it only if those are the
      bytes the quick record left out (their lengths), and only if the wrap
      has not been changed since it was read. */
@@ -616,12 +637,14 @@ function bringWrapBack(w) {
   };
   const laid = (from) => {
     _wrapOwed = null;
+    _missed.wrap = false;
     _wrapState = 'durable';
     _wrapKept = { id: from || null, sig: wrapSig(), lite: W.keep({ media: false }), ownAt: Date.now() + 3000 };
     // Found under a key the copy did not name: nothing names it yet, so this page says at once that it holds it,
     // and the copy names it from the save that follows.
     if (from && from !== id) { noteBytes(); nameSoon(); }
     if (!from) setTimeout(() => storeWrapBytes(), 3100);  // from the old one key: a key of its own, behind everything
+    _refreshMediaPill();
     return true;
   };
   /* A PAPER NAMED WITH NO KEY has no name to be found by. It is a copy's from
@@ -635,11 +658,22 @@ function bringWrapBack(w) {
      lengths (bytes().places; lib/wrappaper.js merge). */
   const seek = (id || to)
     ? S.get(padBytes.key('pad:wrap', id || to)).then((rec) => lay(rec) && laid(id || to))
-    : padBytes.places('pad:wrap').then((list) => list.reduce(
-        (found, place) => found.then((ok) => ok || S.get(place.key).then((rec) => lay(rec) && laid(place.id), () => false)),
-        Promise.resolve(false)));
-  const mine = _wrapSeek = seek.catch((e) => { console.error('[skribl] the wrapping paper: could not be read: ' + _errName(e)); })
-    .then(() => { if (_wrapSeek === mine) _wrapSeek = null; });
+    : padBytes.places('pad:wrap').then((list) => {
+        let no = null;   // one of them would not be read: then it is not "none of these"
+        return list.reduce((found, place) => found.then((ok) => ok || S.get(place.key).then((rec) => lay(rec) && laid(place.id), (e) => { no = e; return false; })),
+                           Promise.resolve(false)).then((ok) => { if (!ok && no) throw no; return ok; });
+      });
+  /* A PAPER THAT DOES NOT COME BACK IS SAID (Dec 25; the third cold read: the
+     pill said Saved and the sheet showed no paper, and a draft opened over it
+     or New then Undo then dropped it for good). Amber, as for bytes that are
+     not kept, and asked for again. */
+  const mine = _wrapSeek = seek.then((ok) => { if (!ok) _none.wrap = true; }, (e) => { console.error('[skribl] the wrapping paper: could not be read: ' + _errName(e)); })
+    .then(() => {
+      if (_wrapSeek !== mine) return;
+      _wrapSeek = null;
+      if (!wrapOwed()) return;
+      owing('wrap', _none.wrap);
+    });
 }
 /* A DOCUMENT OPENED IS THE ONLY DOCUMENT (v317 review). Opening a saved draft,
    a backup, or Undo's snapshot went through loadSkribl, which reset the canvas
@@ -672,6 +706,8 @@ function padAdoptLoadedMedia(data) {
   // touch the author's stored media (v317 review).
   if (PAD_DRAFT_OFF || document.body.classList.contains('player-mode')) return;
   pendingPhotoMeta = null; pendingMusicMeta = null;
+  _missed.photo = _missed.music = _none.photo = _none.music = false;   // what was missed was the last document's
+  if (window.askAfresh) askAfresh();
   _inFlight.photo = null;
   _dropStaleReapply();
   // A restore decode still running belongs to the document that was replaced.
@@ -693,14 +729,21 @@ function padAdoptLoadedMedia(data) {
     // The opened document's own file, under a key of its own from here: the
     // copy written while its bytes are still being read names that key already.
     newBytesId(kind);
+    // ON ITS WAY FROM HERE, not from when it has been read (Dec 25; the third cold read's ninth): a big song takes
+    // longer to read than the first save waits, and that save said "Saved" over bytes that were nowhere yet.
+    mediaDraft[kind] = 'saving';
     const name = m.name || fallback[kind];
     const mine = _mediaSeq[kind];
     fetch(m.data).then((r) => r.blob()).then((blob) => {
       if (mine !== _mediaSeq[kind]) return;   // replaced again before the bytes arrived
       _mediaFile[kind] = new File([blob], name, { type: blob.type || '' });
       _mediaAt[kind] = Date.now();
+      mediaDraft[kind] = 'none';
       storeMediaBytes(kind);
-    }).catch((e) => { console.error('[skribl] ' + kind + ' bytes: could not read the opened draft\'s file: ' + _errName(e)); });
+    }).catch((e) => {
+      console.error('[skribl] ' + kind + ' bytes: could not read the opened draft\'s file: ' + _errName(e));
+      if (mine === _mediaSeq[kind]) { mediaDraft[kind] = 'failed'; _refreshMediaPill(); }
+    });
   });
   if (typeof refreshPendingCards === 'function') refreshPendingCards();
 }
@@ -1063,7 +1106,7 @@ function _dropStaleReapply() {
 /* When the decode window closes, SAY so: a hidden pill has nothing to refine,
    so a file that never landed has to raise the amber itself. */
 function _mediaAlarm() {
-  if (_pendingMediaLost()) showAutosaveStatus('saved-no-media');
+  if (_pendingMediaLost() || wrapLost()) showAutosaveStatus('saved-no-media');
   else _refreshMediaPill();
 }
 function _inHand(kind, meta) {
@@ -1072,12 +1115,12 @@ function _inHand(kind, meta) {
   return !!(f && meta && f.name === meta.name && Date.now() - at < _DECODE_MS);
 }
 function _pendingMusicLost() {
-  if (_restoring.music) return false;
+  if (_restoring.music && !_missed.music) return false;
   if (typeof pendingMusicMeta !== 'undefined' && _inHand('music', pendingMusicMeta)) return false;
   return !!(typeof pendingMusicMeta !== 'undefined' && pendingMusicMeta && !(audioEl && audioEl._fileName));
 }
 function _pendingPhotoLost() {
-  if (_restoring.photo) return false;
+  if (_restoring.photo && !_missed.photo) return false;
   if (typeof pendingPhotoMeta !== 'undefined' && _inHand('photo', pendingPhotoMeta)) return false;
   return !!(typeof pendingPhotoMeta !== 'undefined' && pendingPhotoMeta && !photoAttached());
 }
@@ -1101,6 +1144,7 @@ function _mediaPresent() {
 if (window.SkriblAutosavePill) window.SkriblAutosavePill.configure({
   pending: _pendingMediaLost,
   open: () => {
+    if (window.askStoreAgain) askStoreAgain(true);
     if (typeof refreshPendingCards === 'function') refreshPendingCards();
     if (typeof _padDrawerCtl !== 'undefined' && _padDrawerCtl) _padDrawerCtl.open(_pendingMusicLost() ? 'music' : 'photo');
   },
@@ -1201,6 +1245,7 @@ function writeAutosave() {
     sessionOwnedDraft = true;   // real work written: later empty = deliberate clear
     storeWrapBytes();     // the paper's bytes, if they have changed and are not on their way already
     bytesStillThere();
+    if (window.askStoreAgain) askStoreAgain();      // ...and what the store still owes the drawing
     // A slot whose bytes failed to store gets another write with every save
     // (v294). The amber below is then a report on THIS save, not a verdict
     // carried from attach time.
@@ -1217,8 +1262,9 @@ function writeAutosave() {
     // ...and amber too while a pending record has no bytes behind it: the
     // session has LOST that file, and a green light over a re-add card in a
     // shut drawer was the Pad's state until v294.
+    // ...and an opened drawing's file, on its way to the store before the page has it on (padAdoptLoadedMedia).
     // ...and a paper's bytes are media too: one that has not landed is not "Saved" (until Dec 25 only the console said).
-    showAutosaveStatus(((hasPhoto || hasMusic || _wrapState !== 'none') && !mediaDurabilityOk()) || _pendingMediaLost()
+    showAutosaveStatus(((hasPhoto || hasMusic || _wrapState !== 'none' || mediaDraft.photo === 'saving' || mediaDraft.music === 'saving') && !mediaDurabilityOk()) || _pendingMediaLost() || wrapLost()
                        ? 'saved-no-media' : 'saved');
   } catch (e) {
     // Quota or private-mode failure — the pill says so, persistently, and
@@ -2056,7 +2102,7 @@ function _refreshMediaPill() {
   // since the save waits for the pen to lift (T1, after v326) the save that
   // retries the bytes is often the only one, so the landing says it.
   const el = document.getElementById('autosaveStatus');
-  const ok = mediaDurabilityOk() && !_pendingMediaLost();
+  const ok = mediaDurabilityOk() && !_pendingMediaLost() && !wrapLost();
   if (!el || (el.hidden && !(ok && el.classList.contains('partial')))) return;
   if (durableRev === draftRev) {
     showAutosaveStatus(ok ? 'saved' : 'saved-no-media');
@@ -2130,13 +2176,14 @@ function reAddMediaFromStore(kind, inputId, meta) {
   // Every way the bytes can fail to come back ends here: the pending record
   // stays, and the pill says so and is the route to the re-add card. This is
   // the ONE place the route amber is raised on restore.
-  const missed = (why) => {
+  const missed = (why, none) => {
     _restoring[kind] = false;
     console.error('[skribl] ' + kind + ' bytes: not restored from the store: ' + why);
-    showAutosaveStatus('saved-no-media');
+    owing(kind, none);
   };
-  if (!window.SkriblDraftStore) { missed('no store'); return; }
+  if (!window.SkriblDraftStore) { missed('no store', true); return; }
   _restoring[kind] = true;
+  owing();
   // A document opened (or New Skribl) while this read was out owns the slot
   // now: a late answer must not put the previous session's file on it.
   const gen = _mediaSeq[kind];
@@ -2149,15 +2196,15 @@ function reAddMediaFromStore(kind, inputId, meta) {
   // before ids names none: the old one key, or where that key's bytes were
   // moved to, by the same name (bytes().find); and the name check below is
   // all that says whose bytes those are, as it always was.
-  if (!padBytes) { missed('no keeper'); return; }
+  if (!padBytes) { missed('no keeper', true); return; }
   padBytes.find('pad:' + kind, meta.id || null, meta.name).then((found) => {
     if (gen !== _mediaSeq[kind]) { standDown(); return; }
     const rec = found && found.rec;
     // The stored bytes must be THE file the metadata describes — a name
     // mismatch means the draft and the blob are from different sessions,
     // and re-attaching the wrong file is worse than the amber pill.
-    if (!rec || !rec.blob) { missed('no record for ' + meta.name); return; }
-    if (rec.name !== meta.name) { missed('record is ' + rec.name + ', draft wants ' + meta.name); return; }
+    if (!rec || !rec.blob) { missed('no record for ' + meta.name, true); return; }
+    if (rec.name !== meta.name) { missed('record is ' + rec.name + ', draft wants ' + meta.name, true); return; }
     const input = document.getElementById(inputId);
     if (!input) { missed('no input'); return; }
     let file;

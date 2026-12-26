@@ -235,6 +235,17 @@
      ONE AT A TIME: a Done while the last one is still on its way waits for
      it and keeps once more, so two taps never make two pieces.
 
+     NEVER WITHOUT WHAT HAS NOT COME BACK (Dec 26). A drawing opened again asks
+     this browser's store for its photo, its song and its paper, and a phone's
+     store can answer late, or refuse. Kept meanwhile, the Studio's copy was
+     written over WITHOUT ITS PHOTO, by nothing more than opening a piece and
+     going back (both editors; made to happen first), and that copy may be the
+     only one that has it. So while anything of it is owed (late) the Studio's
+     copy is left as it is, whole, and is owed the piece as it is owed one with
+     no signal; and it says so at Done, where "Saved" would not be true. The
+     menu's Save keeps both, as for a draft changed on another device; and a
+     post made from the piece does not let it go (releasing). A file still
+     being read is waited for, five seconds at most, as Open it waits (until).
      WHEN IT CANNOT REACH THE STUDIO the drawing is where it always was, on
      the device, and the toast says that in place of "Saved": with no signal
      it is owed (kept in this browser's own notes), and goes by itself when
@@ -245,6 +256,7 @@
      it kept as work in progress, at Done or on the way back, would be a
      second piece nobody made. */
   var studio = !!cfg.studio && !global.SKRIBL_REWRAP && !global.SKRIBL_REEDIT;
+  var thin = null;   // the draft the menu's Save last wrote without what had not come back (save)
   var keepRun = null, keepMore = false, keptWork = null, lookedUp = false, leaving = false;
   var KEPT_HERE = 'Kept on this device. ';
   function selfKeeps() { return !!(opts && studio && backend === server); }
@@ -284,18 +296,24 @@
   function typedName() { var el = nameField(); return el && el.value ? el.value.trim() : ''; }
   // A moment as the server says it two ways (a save's answer ends +00:00, a draft read back ends with nothing): one way.
   function moment(v) { return String(v || '').replace(/(\+00:00|Z)$/, ''); }
-  function keepSelf() {
+  // `quiet`: nobody pressed anything (what was owed, going by itself).
+  function keepSelf(quiet) {
     if (!selfKeeps()) return Promise.resolve(null);
     if (keepRun) { keepMore = true; return keepRun; }
-    var mine = keepRun = keepOnce().then(function (r) {
+    var mine = keepRun = until(function () { return opts.busy && opts.busy(); }).then(function () { return keepOnce(quiet); }).then(function (r) {
       if (keepRun === mine) keepRun = null;
       if (keepMore) { keepMore = false; return keepSelf(); }
       return r;
     });
     return mine;
   }
-  function keepOnce() {
-    if ((opts.busy && opts.busy()) || (opts.hasContent && !opts.hasContent())) return Promise.resolve(null);
+  function keepOnce(quiet) {
+    if (opts.hasContent && !opts.hasContent()) return Promise.resolve(null);
+    if (late()) {
+      owed(true);
+      if (!leaving && quiet !== true) opts.toast(KEPT_HERE + 'Your Studio gets it when its ' + late() + ' is back.');
+      return Promise.resolve(null);
+    }
     var payload, w;
     try { payload = opts.serialize(); w = work(payload); } catch (e) { return Promise.resolve(null); }
     if (opts._current && w === keptWork) { owed(false); return Promise.resolve(opts._current); }   // the Studio has it as it is
@@ -368,8 +386,8 @@
   }
   if (studio && backend === server) {
     // Owed from a time with no signal: it goes when the signal is back, and the next time the page opens.
-    global.addEventListener('online', function () { if (opts && owed()) keepSelf(); });
-    global.setTimeout(function () { if (opts && owed()) keepSelf(); }, 3000);
+    global.addEventListener('online', function () { if (opts && owed()) keepSelf(true); });
+    global.setTimeout(function () { if (opts && owed()) keepSelf(true); }, 3000);
     /* THE WAY BACK KEEPS THE PIECE TOO, AND WAITS FOR IT (two seconds at
        most). First for a piece on its way: Done and then the arrow at once,
        and the page before would be the Studio without it. And, the owner's
@@ -742,10 +760,30 @@
     if (was && opts._base) body.baseUpdatedAt = opts._base;
     var w = null;
     try { w = work(payload); } catch (e) {}
+    // Something of it has not come back (keepSelf, NEVER WITHOUT): the draft that has it is not written over. One
+    // saved so already (thin) never had it, and is this drawing's to go on saving into.
+    var short = !!late();
+    if (was && short && was !== thin) return asCopy('Your ' + late() + ' is still missing');
+    function asCopy(why) {
+      delete body.baseUpdatedAt;
+      body.title = title + ' (copy)';
+      return backend.save(null, body).then(function (sum) {
+        opts._current = sum.id;
+        opts._base = sum.updatedAt || null;
+        held(sum.id);
+        thin = short ? sum.id : null;
+        // (Its name with it, or the next Save would put the first one's name back on it: two drafts nobody could tell apart.)
+        if (global.SkriblName && global.SkriblName.set) global.SkriblName.set(body.title);
+        opts._selfOnly = false; opts._selfTitle = body.title; selfMark(false);   // (named by the person's own Save, as below)
+        opts.toast(why + ', so ' + (/^This/.test(why) ? 'yours' : 'this') + ' was saved as a copy.');
+        return sum;
+      }, function (e2) { opts.toast(e2.message); return null; });
+    }
     return backend.save(was, body).then(function (sum) {
       opts._current = sum.id;
       opts._base = sum.updatedAt || null;
       held(sum.id);
+      thin = short ? sum.id : null;
       keptWork = w; opts._selfOnly = false; opts._selfTitle = title; selfMark(false); owed(false);   // (keepSelf, above: the Studio has it as it is, under this name)
       filed();
       // "Updated" only when it was: a local store answers a vanished id with a
@@ -756,17 +794,7 @@
       // A draft deleted elsewhere since it was opened: save it as a new one.
       if (was && /not found/i.test(e.message)) { opts._current = null; opts._base = null; return save(); }
       // Changed on another device since it was opened: keep both.
-      if (was && e.conflict) {
-        delete body.baseUpdatedAt;
-        body.title = title + ' (copy)';
-        return backend.save(null, body).then(function (sum) {
-          opts._current = sum.id;
-          opts._base = sum.updatedAt || null;
-          held(sum.id);
-          opts.toast('This draft changed ' + (backend.where === 'account' ? 'on another device' : 'in another tab') + ', so yours was saved as a copy.');
-          return sum;
-        }, function (e2) { opts.toast(e2.message); return null; });
-      }
+      if (was && e.conflict) return asCopy('This draft changed ' + (backend.where === 'account' ? 'on another device' : 'in another tab'));
       opts.toast(e.message);
       return null;
     });
@@ -882,7 +910,7 @@
           try { mine = opts.serialize(); } catch (e) {}
           if (selfKeeps() && was && was.id === id && was.base && moment(was.base) === moment(rec.updatedAt) && sameStart(rec.payload, mine)) {
             adopt(id, rec);
-            keepSelf();
+            keepSelf(true);
             return null;
           }
           ask(id, rec);
@@ -984,6 +1012,25 @@
      on their way back from the store (the editor's pending()), so a photo the
      restore has not put back yet is kept with the drawing, not lost. */
   function waiting() { return !!((opts.busy && opts.busy()) || (opts.pending && opts.pending())); }
+  // Asked every tenth of a second, five seconds at most, until it is no longer so.
+  function until(so) {
+    return new Promise(function (done) {
+      var n = 0;
+      (function look() {
+        if (!so() || ++n > 50) { done(); return; }
+        setTimeout(look, 100);
+      })();
+    });
+  }
+  // What this browser's own store still owes the drawing, in a few words, or nothing (keepSelf, NEVER WITHOUT).
+  function late() {
+    var W = global.SkriblWrapPaper;
+    return waiting() ? 'photo or song' : W && W.waiting && W.waiting() ? 'wrapping paper' : '';
+  }
+  /* ...and what a draft opened over the drawing must wait for: filed without it, the drawing's copy here would go, and
+     its bytes with it. Not a paper this browser's store has ANSWERED that it has none of (the editor's gone()): there
+     is nothing left of that to wait for, and a person is never stuck behind it. */
+  function mustWait() { return waiting() || (!!late() && !(opts.gone && opts.gone())); }
   function keepFirst() {
     var was = null;
     try { was = global.localStorage.getItem(heldKey()); } catch (e) {}
@@ -992,14 +1039,8 @@
     }, function () { return false; }) : Promise.resolve(false);
     return already.then(function (same) {
       if (same) { filed(true); return true; }
-      return new Promise(function (done) {
-        var n = 0;
-        (function look() {
-          if (!waiting() || ++n > 50) { done(); return; }
-          setTimeout(look, 100);
-        })();
-      }).then(function () {
-        if (waiting()) throw new Error('Your photo or song is still loading.');
+      return until(mustWait).then(function () {
+        if (mustWait()) throw new Error('Your ' + late() + ' is still loading.');
         var title = (global.SkriblName && global.SkriblName.get()) || 'Untitled Skribl';
         return backend.save(null, { kind: opts.kind, title: title, payload: opts.serialize(),
                                     thumbnail: thumbFrom(opts.thumbnail && opts.thumbnail()) });
@@ -1390,7 +1431,7 @@
     arriving: function () { return arrived; },
     /* The draft a host's Release opened, while it is still the one on the
        canvas: what its Post as art names, so the host lets it go with the post. */
-    releasing: function () { return opts && releasingId && opts._current === releasingId ? releasingId : null; },
+    releasing: function () { return opts && releasingId && opts._current === releasingId && !late() ? releasingId : null; },
     where: function () { return backend.where; },
     /* For a page that lists drafts without editing one (the Library's Drafts
        tab, v317): the same storage the sheet reads, so the two cannot differ. */
@@ -1411,7 +1452,7 @@
        its place (lib/othertab.js, D2). Resolves true once it is kept; false
        while media is still being read, and the drawing is kept another way. */
     keepShown: function () {
-      if (!opts || (opts.busy && opts.busy())) return Promise.resolve(false);
+      if (!opts || late()) return Promise.resolve(false);   // (not without what has not come back: it waits whole instead)
       var payload;
       try { payload = opts.serialize(); } catch (e) { return Promise.resolve(false); }
       var title = (global.SkriblName && global.SkriblName.get()) || 'Untitled Skribl';

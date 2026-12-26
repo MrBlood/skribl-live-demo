@@ -4135,18 +4135,18 @@ THE FOURTEEN, by the audit's own numbers:
    STILL OPEN AFTER THE FIX, each older than it and each made final by a
    sweep that takes what nothing names (its third cold read, Dec 25; a pull
    request of their own, read cold in its turn):
-   - **Nothing asks the store again.** The Pad asks the store for a
+   - FIXED Dec 26: **Nothing asks the store again.** The Pad asks the store for a
      drawing's photo and song once, as the page opens. If that one answer
      is late or refused, "Media missing" stays for the whole visit over
      bytes that are kept, and the pill's x, Dismiss, then give them up for
      good. Ask again: after a save, when the page is looked at, before the
      card is believed.
-   - **A paper that did not come back is invisible.** Owed and not found
+   - FIXED Dec 26: **A paper that did not come back is invisible.** Owed and not found
      has no state: the pill says Saved, the sheet shows no paper, and Save
      draft, a draft opened over it, New then Undo, or a touch of the wrap
      drop it. Say it (the pill), ask again, and let nothing file the
      drawing without it meanwhile.
-   - **Saved, said early**: a draft, a file or Undo opened with a big song
+   - FIXED Dec 26: **Saved, said early**: a draft, a file or Undo opened with a big song
      says Saved at its first save, before its bytes are written.
    - The list of where the old one keys went is written whole: two tabs
      tidying in the same instant could drop a place (a key for each place).
@@ -4154,6 +4154,23 @@ THE FOURTEEN, by the audit's own numbers:
      version put back: to that code every keyed photo and song is "asked
      for again", and its own Open it, New then Undo and the pill's x drop
      the record. Known; nothing here mends the old code.
+   AND THE STUDIO'S COPY, AND FLIP'S, FOUND DEC 26 reading the mend of the
+   first of these again: **FIXED Dec 26** (DECISIONS.md, "Nothing is saved
+   over a drawing's own copy while its photo has not come back";
+   `verify_studio2.py`, `verify_latestore.py`). WHAT IT LEAVES, an idea: a
+   photo this browser has LOST for good (a phone short of room lets go of the
+   store and keeps the rest) is still whole in the Studio's copy, and could be
+   brought back from there as the piece is opened. Only where it is the same
+   photo by its name (one picked since the last keep would be written over by
+   the older), so the editors' `pending()` would have to say which.
+   AND ONE OLDER STILL, READ DEC 26, NOT YET MADE TO HAPPEN, NEXT: WHAT THE
+   STUDIO IS OWED DOES NOT SURVIVE NEW. With no signal Done says "Kept on this
+   device. Your Studio gets it when you're back online", and what goes then is
+   whatever is on the canvas: New, or another drawing opened, in between, and
+   the first is nowhere, its promise with it. The same now of a piece owed for
+   a photo that has not come back. Its own pull request: a drawing the Studio
+   is owed waits beside the slot as it makes way (lib/othertab.js), or is sent
+   from where it is kept.
    AND TWO OF THEIR OWN (found by the second read and by the first's guess):
    ~~one drawing open in two tabs, New in one, the other closed untouched,
    and the drawing is nowhere~~ **FIXED Dec 25, evening**, on both editors
@@ -4162,10 +4179,8 @@ THE FOURTEEN, by the audit's own numbers:
    copy). ~~And words typed for a post (its title, its caption) are not kept
    by "Open it" in either editor, nor by the Pad's "Keep for later"~~ **FIXED
    Dec 26** (a draft carries them, and no file does; `verify_postwords.py`).
-   And the first two above, WRITTEN, NOT RUN,
-   on `cal/ask-the-store-again` (`verify_ownbytes4.py`;
-   what asks again belongs in a file that comes after one can draw). What
-   each still takes is in DECISIONS.md, "Handoff, Dec 25 night".
+   The first three above: DECISIONS.md, "What the store still owes
+   a drawing", Dec 26 (`editor_owed.js`, `verify_ownbytes4.py`).
    THE SAME HOLE IS IN THE THIRD KEEPER, a drawing made over a page (Make's
    Draw open in two tabs of Blooby on one unfinished drawing;
    lib/composekeep.js: `flush()` writes nothing where `rev === safe`). READ,

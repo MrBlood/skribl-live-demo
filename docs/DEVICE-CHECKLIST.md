@@ -795,6 +795,9 @@ On the Pad, in Safari (two tabs) or the Blooby app (one).
       twice). Go back to the first tab: the photo is still there. Draw a
       line, close both tabs, open the Pad → the first tab's drawing is over
       its photo. (It came back with "Media missing".)
+- [ ] In the Studio, a piece with a photo under it: open it, touch nothing,
+      tap the back arrow at once → the piece in the Studio still shows its
+      photo. The same with a flip that has one.
 
 ## Blooby on the Home Screen
 

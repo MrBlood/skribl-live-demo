@@ -548,6 +548,24 @@ stays a sleep.
   answer is not "not there"; a clock set back, which takes half a minute of
   real time); a copy from before named by itself; and the version before
   put back (a same-named photo, a paper made since).
+- `verify_latestore.py` — a late answer from this browser's own store never
+  costs a flip its photo, its song or its wrapping paper: refused as the flip
+  opens, they are still in the store after the next line is drawn (they were
+  deleted), said the while, and back the next time; a photo alone with a line
+  drawn and undone; a song or a photo added meanwhile carries what is owed
+  into the one record they share, and where it cannot be read nothing is
+  written over it; given up with the pill's x they do go, and with New they
+  come back with its Undo; "Open it" files no
+  flip without its photo; and a photo the store would not TAKE is on the page,
+  whole, and is filed. LATESTORE_ONLY=<n> runs a row. The Studio's copy, both
+  editors: `verify_studio2.py` (verify_studio.py's 26).
+- `verify_ownbytes4.py` — the same file's section 19 (OWNBYTES_HALF=4), WHAT
+  THE STORE STILL OWES A DRAWING: a photo, a song and a paper the store
+  refused as the page opened are said by the pill and come back by themselves,
+  at a save, as the page is looked at and as a drawer opens; a store that has
+  none is not asked again by itself; no draft is opened over a drawing whose
+  paper is owed; New and its Undo keep them, before the store has answered
+  too; and Saved is not said while an opened drawing's song is on its way.
 - `verify_ownbytes3.py` — the same file's sections 17 on (OWNBYTES_HALF=3),
   WHAT THE SECOND AND THIRD COLD READS FOUND. SECTION 17, THE SECOND'S (six
   rows red on the code as it stood): a store that answers nothing for a whole visit and a file re-added

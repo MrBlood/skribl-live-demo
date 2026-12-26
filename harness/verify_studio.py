@@ -138,9 +138,21 @@ people.
      waits for the piece; the menu's Save takes it up again too, and names
      it; a full Studio says so in its own words; and in a composer, or signed out,
      Done keeps nothing but what it always did (lib/savedrafts.js keepSelf).
+  26. NEVER WITHOUT WHAT HAS NOT COME BACK (Dec 26; the Pad and Flip): this
+     browser's store refuses a piece's photo as it is opened again. The
+     arrow, nothing touched: the Studio's copy still has the photo (it was
+     written over without it). Drawn on meanwhile, it waits as it was and is
+     owed the line, saying nothing by itself; once the photo is back both go
+     together. The menu's Save keeps both and says why, and the copy is saved
+     into after; the Studio's Release does not let the piece go. Its wrapping
+     paper the same, and Done says where the drawing is. And a photo still
+     being read as the arrow is tapped is waited for. STUDIO_ED=Pad or Flip.
   9. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
-STUDIO_PART=<n>[,<m>] runs those sections only (calibration). Each row was
+TWO HALVES (Dec 26): with 26 it stood near the ten minutes a suite has on CI.
+This file runs sections 1 to 22 as itself, and verify_studio2.py runs it again
+with STUDIO_HALF=2 for 23 to 26, the pieces that keep themselves; 9 is last in
+both. STUDIO_PART=<n>[,<m>] runs those sections only (calibration). Each row was
 shown red by breaking the part it reads, and green as built: DECISIONS.md,
 "The Studio, step 1".
 """
@@ -170,12 +182,17 @@ from assertions import make_check
 
 ROOT = Path(__file__).resolve().parents[1]
 PART = os.environ.get("STUDIO_PART", "")
+HALF = os.environ.get("STUDIO_HALF", "1")
+SECOND_HALF = {23, 24, 25, 26}      # verify_studio2.py's (TWO HALVES, above)
 results = []
 check = make_check(results, with_detail=True)
 
 
 def part(n, label):
-    if PART and str(n) not in PART.split(","):
+    if PART:
+        if str(n) not in PART.split(","):
+            return False
+    elif n != 9 and (n in SECOND_HALF) != (HALF == "2"):
         return False
     print(f"\nSTUDIO {n} — {label}")
     return True
@@ -3399,8 +3416,221 @@ with sync_playwright() as p:
         except Exception as exc:  # noqa: BLE001
             stopped(25, exc)
 
+    if part(26, "a piece whose photo has not come back is never kept in the Studio without it (Dec 26)"):
+        # A PIECE KEEPS ITSELF IN THE STUDIO, at Done and at the arrow (23, 25), and this browser's own store can be late
+        # or refuse as the page opens: the photo is "Media missing" for a while. Kept then, the Studio's copy was written
+        # over WITHOUT ITS PHOTO, by nothing more than opening the piece and going back; and that copy may be the only
+        # one that has it (a phone short of room lets go of the store and keeps the rest). Made to happen on main first.
+        GATE26 = """(() => { let s; Object.defineProperty(window, 'SkriblDraftStore', { configurable: true, get() { return s; },
+          set(v) { if (v && v.get && !v.__gated) { const get = v.get; v.get = function (k) { let no = [];
+            try { no = JSON.parse(localStorage.getItem('__refuse26') || '[]'); } catch (e) {}
+            return no.some(p => String(k).indexOf(p) === 0) ? Promise.reject(new Error('refused by the row')) : get.apply(this, arguments); }; v.__gated = true; } s = v; } }); })()"""
+        buf26 = io.BytesIO()
+        Image.new("RGB", (320, 240), (220, 40, 40)).save(buf26, "PNG")
+        ED26 = {
+            "Pad": {"door": 0, "input": "#photoInput", "key": "pad:photo", "canvas": "#canvas", "boot": "pad", "photo": lambda p_: ((p_.get("frames") or [{}])[0].get("photo") or {}).get("data"),
+                    "on": "() => photoAttached() && !!photoBgImg._draftData && mediaDraft.photo === 'durable'", "lines": "() => strokeGroups.length",
+                    "kept": "() => draftRev === durableRev"},
+            "Flip": {"door": 1, "input": "#imageInput", "key": "flip:draft", "canvas": "#pad", "boot": "flip", "photo": lambda p_: p_.get("bgImage"),
+                     "on": "() => !!bgImage && !_flipDirty", "lines": "() => frames.reduce((n, f) => n + f.strokeGroups.length, 0)", "kept": "() => !_flipDirty"},
+        }
+        MISSING26 = "() => { const t = document.getElementById('autosaveStatusText'), p = document.getElementById('autosaveStatus'); return !!p && !p.hidden && t.textContent.trim() === 'Media missing'; }"
+
+        def one26(who, e_):
+            """Their one piece as the server has it: how many lines, and whether its photo is in it."""
+            items = who.ctx.request.get(BASE + "/api/drafts").json().get("items", [])
+            if len(items) != 1:
+                return {"pieces": len(items)}
+            p_ = who.ctx.request.get(BASE + "/api/drafts/" + items[0]["id"]).json().get("payload") or {}
+            return {"lines": sum(len(f.get("strokeGroups") or []) for f in p_.get("frames") or []), "photo": str(e_["photo"](p_) or "").startswith("data:image")}
+
+        for ed26, e26 in ED26.items():
+            if os.environ.get("STUDIO_ED", ed26) != ed26:
+                continue
+            try:
+                uma = member(b, "uma" if ed26 == "Pad" else "ugo", "Uma Field" if ed26 == "Pad" else "Ugo Field")
+                ctx, pg = browser_as(b, uma, "phone", "light", init=GATE26)
+
+                def open26(lines=None):
+                    """The editor by the Studio's own door, the drawing it was left with back on the canvas."""
+                    studio(pg, wait_player=False)
+                    pg.click(f".st-ways a.make-door >> nth={e26['door']}")
+                    # (Every file in, not only the ones a pen needs: the Pad can be drawn on while its later ones come.)
+                    pg.wait_for_function("(b) => document.readyState === 'complete' && !!(window.__skriblBoot && window.__skriblBoot[b]) && !!window.SkriblSavedDrafts", arg=e26["boot"], timeout=30000)
+                    if lines is not None:
+                        pg.wait_for_function(f"() => ({e26['lines']})() === {lines}", timeout=15000)
+                    pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+
+                def line26(y):
+                    keep = pg.locator("#addTakePill:not([hidden])")
+                    if keep.count() and keep.first.is_visible():
+                        keep.first.click()
+                        pg.wait_for_timeout(400)
+                    # (The canvas where it will stay, and painted there, as 23's pen waits.)
+                    pg.wait_for_function("""(s) => { const c = document.querySelector(s), r = c.getBoundingClientRect(), k = [r.left, r.top, r.width, r.height].join();
+                      const still = window.__box26 === k; window.__box26 = k;
+                      return still && r.width > 50 && document.elementFromPoint(r.left + r.width * 0.2, r.top + r.height * 0.5) === c; }""", arg=e26["canvas"], timeout=10000)
+                    bx = pg.eval_on_selector(e26["canvas"], "c => { const r = c.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
+                    n26 = pg.evaluate(e26["lines"])
+                    pg.mouse.move(bx[0] + bx[2] * 0.2, bx[1] + bx[3] * y)
+                    pg.mouse.down()
+                    for i in range(1, 15):
+                        pg.mouse.move(bx[0] + bx[2] * (0.2 + i * 0.04), bx[1] + bx[3] * y + (i % 3) * 3)
+                        pg.wait_for_timeout(16)
+                    pg.mouse.up()
+                    pg.wait_for_function(f"() => ({e26['lines']})() > {n26}", timeout=5000)
+
+                def back26():
+                    pg.wait_for_function(e26["kept"], timeout=8000)
+                    pg.click(".editor-back")
+                    pg.wait_for_url(re.compile(r"/studio(\?|$)"), timeout=10000)
+                    pg.wait_for_timeout(300)
+                    return one26(uma, e26)
+
+                open26()
+                pg.set_input_files(e26["input"], files=[{"name": "hill.png", "mimeType": "image/png", "buffer": buf26.getvalue()}])
+                pg.wait_for_function(e26["on"], timeout=15000)
+                line26(0.3)
+                pg.wait_for_timeout(1500)
+                pg.wait_for_function(e26["on"], timeout=15000)
+                first26 = back26()
+                # The store refuses the photo as the piece is opened again; nothing is drawn; the arrow.
+                pg.evaluate("(k) => localStorage.setItem('__refuse26', JSON.stringify([k]))", e26["key"])
+                open26(1)
+                pg.wait_for_function(MISSING26, timeout=15000)
+                looked26 = back26()
+                check(f"{ed26}: a piece with a photo, opened again while this browser's store will not give the photo back, and the arrow:"
+                      " the Studio's copy still has its photo", first26 == {"lines": 1, "photo": True} and looked26 == {"lines": 1, "photo": True},
+                      json.dumps({"kept first": first26, "after opening it and going back": looked26}))
+                # ...and drawn on meanwhile: the Studio's copy waits as it was, and is owed the line.
+                open26(1)
+                pg.wait_for_function(MISSING26, timeout=15000)
+                line26(0.6)
+                drawn26 = back26()
+                owed26 = pg.evaluate("(k) => localStorage.getItem('skribl.drafts.held.' + k + '.owed')", e26["boot"])
+                # (Opened again with it still missing: what is owed is tried by itself, three seconds on, and says nothing.)
+                open26(2)
+                pg.wait_for_function("() => performance.now() > 4200", timeout=15000)
+                hush26 = pg.evaluate("() => [...document.querySelectorAll('.toast, #toast, .chip, #flipChip')].filter(e => e.getClientRects().length && +getComputedStyle(e).opacity > 0.05).map(e => e.innerText.trim()).filter(t => /Studio/.test(t))")
+                # RELEASE, posting a piece as art, lets go of the Studio's copy: not of the only one that has its photo.
+                goes26 = pg.evaluate("""async () => { const D = SkriblSavedDrafts, l = await D.list(), id = l[0].id;
+                  history.replaceState(null, '', location.pathname + '?draft=' + id + '&release=1'); return id; }""")
+                pg.reload()
+                pg.wait_for_function("(b) => document.readyState === 'complete' && !!(window.__skriblBoot && window.__skriblBoot[b]) && !!window.SkriblSavedDrafts", arg=e26["boot"], timeout=30000)
+                pg.wait_for_function(MISSING26, timeout=15000)
+                pg.wait_for_timeout(3600)
+                let26 = pg.evaluate("() => { const a = document.querySelector('.sdrafts-ask'); return { asked: !!a && !a.hidden, here: SkriblSavedDrafts.current(), letsGo: SkriblSavedDrafts.releasing() }; }")
+                check(f"{ed26}: ...and a post made of it meanwhile (the Studio's Release) does not let the Studio's piece go",
+                      let26["letsGo"] is None and let26["here"] == goes26 and not let26["asked"], json.dumps(let26 | {"the piece": goes26}))
+                pg.goto(BASE + "/studio")
+                # The store gives it back: opened again, the photo and the line go to the Studio together, by themselves.
+                pg.evaluate("() => localStorage.removeItem('__refuse26')")
+                open26(2)
+                t26 = time.time()
+                came26 = one26(uma, e26)
+                while came26 != {"lines": 2, "photo": True} and time.time() - t26 < 12:
+                    pg.wait_for_timeout(300)
+                    came26 = one26(uma, e26)
+                check(f"{ed26}: ...drawn on while it is missing, the Studio's copy waits as it was, whole, and is owed the line; and once the"
+                      " store gives the photo back the piece goes to the Studio by itself, the photo and the line together",
+                      drawn26 == {"lines": 1, "photo": True} and owed26 == "1" and hush26 == [] and came26 == {"lines": 2, "photo": True},
+                      json.dumps({"drawn on, and back": drawn26, "owed": owed26, "said by itself": hush26, "after the store answers": came26}))
+                # THE MENU'S SAVE, pressed while the photo is missing: both are kept, and it says why; pressed again, no third.
+                pg.evaluate("(k) => localStorage.setItem('__refuse26', JSON.stringify([k]))", e26["key"])
+                open26(2)
+                pg.wait_for_function(MISSING26, timeout=15000)
+                line26(0.8)
+                pg.wait_for_function(e26["kept"], timeout=8000)
+                saves26 = []
+                SAID26 = "() => [...document.querySelectorAll('.toast, #toast, .chip, #flipChip')].some(e => e.getClientRects().length && +getComputedStyle(e).opacity > 0.05 && /saved as a copy|Draft updated|Saved to your drafts/.test(e.innerText))"
+                for _ in range(2):
+                    pg.wait_for_function("() => !(" + SAID26 + ")()", timeout=12000)     # (the last one's word gone first)
+                    pg.evaluate("() => { SkriblSavedDrafts.saveAsking(); }")
+                    pg.wait_for_timeout(500)
+                    if pg.evaluate("() => { const s = document.getElementById('nameShell'); return !!s && s.classList.contains('open'); }"):
+                        pg.press("#skriblName", "Enter")
+                    try:
+                        pg.wait_for_function(SAID26, timeout=8000)
+                    except Exception:  # noqa: BLE001 -- the row says what was said
+                        pass
+                    saves26.append(pg.evaluate("() => ([...document.querySelectorAll('.toast, #toast, .chip, #flipChip')].filter(e => e.getClientRects().length && +getComputedStyle(e).opacity > 0.05).map(e => e.innerText.trim())[0] || '')"))
+                all26 = []
+                for d_ in uma.ctx.request.get(BASE + "/api/drafts").json().get("items", []):
+                    p_ = uma.ctx.request.get(BASE + "/api/drafts/" + d_["id"]).json().get("payload") or {}
+                    all26.append([sum(len(f.get("strokeGroups") or []) for f in p_.get("frames") or []), str(e26["photo"](p_) or "").startswith("data:image"), d_["title"].endswith("(copy)")])
+                check(f"{ed26}: the menu's Save while the photo is missing keeps both: the piece whole as it was, and this one as a copy, and it says why;"
+                      " saved again it is that copy brought up to date, never a third",
+                      saves26 == ["Your photo or song is still missing, so this was saved as a copy.", "Draft updated"] and sorted(all26) == [[2, True, False], [3, False, True]],
+                      json.dumps({"said": saves26, "pieces": all26}))
+                close_ctx(ctx, pg)
+            except Exception as exc:  # noqa: BLE001
+                stopped(26, exc)
+
+            # A PHOTO STILL BEING READ AS THE ARROW IS TAPPED: waited for (two seconds at most), not left out.
+            if ed26 == "Pad":
+                try:
+                    may26 = member(b, "may", "May Field")
+                    ctx, pg = browser_as(b, may26, "phone", "light")
+                    open26()
+                    line26(0.3)
+                    pg.evaluate("() => { const f = normalizePhotoDataURL; window.normalizePhotoDataURL = (...a) => new Promise(r => setTimeout(r, 900)).then(() => f(...a)); }")
+                    pg.set_input_files(e26["input"], files=[{"name": "hill.png", "mimeType": "image/png", "buffer": buf26.getvalue()}])
+                    pg.wait_for_function("() => mediaBusy > 0", timeout=8000)
+                    pg.click(".editor-back")
+                    pg.wait_for_url(re.compile(r"/studio(\?|$)"), timeout=10000)
+                    pg.wait_for_timeout(300)
+                    read26 = one26(may26, e26)
+                    check("Pad: a photo still being read as the arrow is tapped is waited for: the Studio has the piece with its photo",
+                          read26 == {"lines": 1, "photo": True}, json.dumps(read26))
+                    close_ctx(ctx, pg)
+                except Exception as exc:  # noqa: BLE001
+                    stopped(26, exc)
+
+            # ITS WRAPPING PAPER the same (its bytes are kept beside the photo's); Done says where the drawing is; and Release
+            # does not let the piece go from the Studio while something of it is missing.
+            try:
+                who26 = member(b, "una" if ed26 == "Pad" else "udo", "Una Field" if ed26 == "Pad" else "Udo Field")
+                ctx, pg = browser_as(b, who26, "phone", "light", init=GATE26)
+                open26()
+                pg.evaluate("""(u) => Promise.resolve(SkriblWrapPaper.fresh({ picture: u, drawing: { version: 2, frames: [{ strokes: [] }] } }))
+                  .then(() => (typeof scheduleAutosave === 'function' ? scheduleAutosave : scheduleSave)())""",
+                            "data:image/png;base64," + base64.b64encode(buf26.getvalue()).decode())
+                line26(0.3)
+                pg.wait_for_timeout(1500)
+                pg.wait_for_function(e26["kept"], timeout=8000)
+                PAPER26 = lambda p_: str((((p_.get("wrap") or {}).get("paper") or {}).get("fresh") or {}).get("picture") or "").startswith("data:image")  # noqa: E731
+
+                def paper26():
+                    items = who26.ctx.request.get(BASE + "/api/drafts").json().get("items", [])
+                    return [PAPER26(who26.ctx.request.get(BASE + "/api/drafts/" + d_["id"]).json().get("payload") or {}) for d_ in items]
+                pg.click(".editor-back")
+                pg.wait_for_url(re.compile(r"/studio(\?|$)"), timeout=10000)
+                had26 = paper26()
+                pg.evaluate("(k) => localStorage.setItem('__refuse26', JSON.stringify([k]))", "pad:wrap" if ed26 == "Pad" else e26["key"])
+                open26(1)
+                pg.wait_for_timeout(1200)
+                said26 = None
+                if ed26 == "Pad":
+                    line26(0.6)
+                    pg.click("#recordBtn")
+                    pg.wait_for_function("() => !SkriblSavedDrafts.keeping()", timeout=15000)
+                    pg.wait_for_timeout(200)
+                    said26 = pg.evaluate("() => [...document.querySelectorAll('.toast, #toast')].filter(e => e.getClientRects().length).map(e => e.innerText.trim())")
+                pg.click(".editor-back")
+                pg.wait_for_url(re.compile(r"/studio(\?|$)"), timeout=10000)
+                then26 = paper26()
+                check(f"{ed26}: a piece's wrapping paper the same: it has not come back, and the Studio's copy still has it"
+                      + ("; Done says where the drawing is, and what the Studio is waiting for" if ed26 == "Pad" else ""),
+                      had26 == [True] and then26 == [True] and (ed26 != "Pad" or said26 == ["Kept on this device. Your Studio gets it when its wrapping paper is back."]),
+                      json.dumps({"kept first": had26, "after": then26, "Done said": said26}))
+                close_ctx(ctx, pg)
+            except Exception as exc:  # noqa: BLE001
+                stopped(26, exc)
+
     if part(9, "no page errors, no console errors, no CSP violations"):
-        check("no page errors, console errors or CSP violations on any page this suite opened", not ERRS, "; ".join(ERRS[:6]))
+        # (26 has the store refuse on purpose, and the editors name it in the console by their own rule.)
+        real = [e for e in ERRS if "refused by the row" not in e]
+        check("no page errors, console errors or CSP violations on any page this suite opened", not real, "; ".join(real[:6]))
 
     b.close()
 

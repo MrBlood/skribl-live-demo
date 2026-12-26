@@ -8310,6 +8310,14 @@ the Studio, at the moment it says Saved.
 
 `verify_studio.py` 23 and 25 walk each of these, every row shown red.
 
+NEVER WITHOUT WHAT HAS NOT COME BACK (Dec 26). The piece is kept from what is
+on the canvas, and a phone's store can be late with its photo: opened and left
+by the arrow, the Studio's copy was written over without it. While anything of
+the piece is still to come its copy in the Studio is left as it is, whole, and
+is owed the piece; Done says so ("Kept on this device. Your Studio gets it when
+its photo or song is back."); the menu's Save keeps both; and Release does not
+let the piece go. `verify_studio2.py` (23 to 26 since that day).
+
 ## 154. It is you, asked once more (Dec 24)
 
 The security pass of Dec 24 (the page "Blooby, walked", S1; the owner's yes,

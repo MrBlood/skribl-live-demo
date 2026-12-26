@@ -75,8 +75,10 @@
      They are tall, so lifting usually cannot clear them and the pill fades
      instead — which is right: a transient status has no business competing
      with a menu the user just opened, and a WARNING still refuses to fade. */
+  // `#addTakePill` is the Pad's Keep drawing, on the canvas over the tool row (Dec 26): "Media missing" stood
+  // squarely on it on a phone, and a press on Keep drawing was a press on Re-add.
   var BARS = ['.flip-tools', '.toolbar', '#pagebar', '#selbar', '#strip',
-              '.addcol'];
+              '.addcol', '#addTakePill'];
   /* Popovers are FADE-ONLY, never climbed. They joined the target list so the
      pill would yield to them, and on a desktop that is what happened — but on
      a phone the shape pop's top sits mid-screen and the lift "fit", so

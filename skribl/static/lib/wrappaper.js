@@ -543,6 +543,8 @@
       return true;
     },
     gen: function () { return gen; },
+    // A quick record restored, its paper's bytes still to come (merge), or not come at all.
+    waiting: function () { return !!(owed && owed.at === gen); },
     shelf: shelf,
     pick: changes(pick),
     fresh: changes(fresh),
