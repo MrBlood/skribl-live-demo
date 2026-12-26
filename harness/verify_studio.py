@@ -3494,8 +3494,18 @@ with sync_playwright() as p:
                 # (Opened again with it still missing: what is owed is tried by itself, three seconds on, and says nothing.)
                 open26(2)
                 pg.wait_for_function("() => performance.now() > 4200", timeout=15000)
-                hush26 = pg.evaluate("() => [...document.querySelectorAll('.toast, #toast, .chip')].filter(e => e.getClientRects().length).map(e => e.innerText.trim()).filter(t => /Studio/.test(t))")
-                back26()
+                hush26 = pg.evaluate("() => [...document.querySelectorAll('.toast, #toast, .chip, #flipChip')].filter(e => e.getClientRects().length && +getComputedStyle(e).opacity > 0.05).map(e => e.innerText.trim()).filter(t => /Studio/.test(t))")
+                # RELEASE, posting a piece as art, lets go of the Studio's copy: not of the only one that has its photo.
+                goes26 = pg.evaluate("""async () => { const D = SkriblSavedDrafts, l = await D.list(), id = l[0].id;
+                  history.replaceState(null, '', location.pathname + '?draft=' + id + '&release=1'); return id; }""")
+                pg.reload()
+                pg.wait_for_function("(b) => document.readyState === 'complete' && !!(window.__skriblBoot && window.__skriblBoot[b]) && !!window.SkriblSavedDrafts", arg=e26["boot"], timeout=30000)
+                pg.wait_for_function(MISSING26, timeout=15000)
+                pg.wait_for_timeout(3600)
+                let26 = pg.evaluate("() => { const a = document.querySelector('.sdrafts-ask'); return { asked: !!a && !a.hidden, here: SkriblSavedDrafts.current(), letsGo: SkriblSavedDrafts.releasing() }; }")
+                check(f"{ed26}: ...and a post made of it meanwhile (the Studio's Release) does not let the Studio's piece go",
+                      let26["letsGo"] is None and let26["here"] == goes26 and not let26["asked"], json.dumps(let26 | {"the piece": goes26}))
+                pg.goto(BASE + "/studio")
                 # The store gives it back: opened again, the photo and the line go to the Studio together, by themselves.
                 pg.evaluate("() => localStorage.removeItem('__refuse26')")
                 open26(2)
@@ -3515,7 +3525,7 @@ with sync_playwright() as p:
                 line26(0.8)
                 pg.wait_for_function(e26["kept"], timeout=8000)
                 saves26 = []
-                SAID26 = "() => [...document.querySelectorAll('.toast, #toast, .chip')].some(e => e.getClientRects().length && /saved as a copy|Draft updated|Saved to your drafts/.test(e.innerText))"
+                SAID26 = "() => [...document.querySelectorAll('.toast, #toast, .chip, #flipChip')].some(e => e.getClientRects().length && +getComputedStyle(e).opacity > 0.05 && /saved as a copy|Draft updated|Saved to your drafts/.test(e.innerText))"
                 for _ in range(2):
                     pg.wait_for_function("() => !(" + SAID26 + ")()", timeout=12000)     # (the last one's word gone first)
                     pg.evaluate("() => { SkriblSavedDrafts.saveAsking(); }")
@@ -3526,7 +3536,7 @@ with sync_playwright() as p:
                         pg.wait_for_function(SAID26, timeout=8000)
                     except Exception:  # noqa: BLE001 -- the row says what was said
                         pass
-                    saves26.append(pg.evaluate("() => ([...document.querySelectorAll('.toast, #toast, .chip')].filter(e => e.getClientRects().length).map(e => e.innerText.trim())[0] || '')"))
+                    saves26.append(pg.evaluate("() => ([...document.querySelectorAll('.toast, #toast, .chip, #flipChip')].filter(e => e.getClientRects().length && +getComputedStyle(e).opacity > 0.05).map(e => e.innerText.trim())[0] || '')"))
                 all26 = []
                 for d_ in uma.ctx.request.get(BASE + "/api/drafts").json().get("items", []):
                     p_ = uma.ctx.request.get(BASE + "/api/drafts/" + d_["id"]).json().get("payload") or {}
@@ -3535,16 +3545,6 @@ with sync_playwright() as p:
                       " saved again it is that copy brought up to date, never a third",
                       saves26 == ["Your photo or song is still missing, so this was saved as a copy.", "Draft updated"] and sorted(all26) == [[2, True, False], [3, False, True]],
                       json.dumps({"said": saves26, "pieces": all26}))
-                # RELEASE, posting a piece as art, lets go of the Studio's copy: not of the only one that has its photo.
-                goes26 = pg.evaluate("""async () => { const D = SkriblSavedDrafts, l = await D.list(), id = l.find(d => !/copy/.test(d.title)).id;
-                  history.replaceState(null, '', location.pathname + '?draft=' + id + '&release=1'); return id; }""")
-                pg.reload()
-                pg.wait_for_function("(b) => document.readyState === 'complete' && !!(window.__skriblBoot && window.__skriblBoot[b]) && !!window.SkriblSavedDrafts", arg=e26["boot"], timeout=30000)
-                pg.wait_for_function(MISSING26, timeout=15000)
-                pg.wait_for_timeout(3600)
-                let26 = pg.evaluate("() => { const a = document.querySelector('.sdrafts-ask'); return { asked: !!a && !a.hidden, here: SkriblSavedDrafts.current(), letsGo: SkriblSavedDrafts.releasing() }; }")
-                check(f"{ed26}: ...and a post made of it meanwhile does not let the Studio's piece go",
-                      let26["letsGo"] is None and (let26["here"] == goes26 or let26["asked"]), json.dumps(let26 | {"the piece": goes26}))
                 close_ctx(ctx, pg)
             except Exception as exc:  # noqa: BLE001
                 stopped(26, exc)
