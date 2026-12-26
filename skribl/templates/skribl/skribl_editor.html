@@ -165,8 +165,8 @@
     </div>
   </div>
 
-  <!-- Name drawer — a title for the skribl; drops down from the header exactly
-       like the Tune drawer (same grid-rows animation). -->
+  {# Name drawer — a title for the skribl; drops down from the header exactly
+       like the Tune drawer (same grid-rows animation). #}
   <div class="name-shell" id="nameShell" aria-hidden="true" inert>
     <div class="name-clip">
       <div class="name-panel" id="namePanel">
@@ -176,8 +176,8 @@
     </div>
   </div>
 
-  <!-- Tune drawer — attached under the header so it slides down FROM the bar
-       that opens it, exactly like Flip. Same tune-shell markup and animation. -->
+  {# Tune drawer — attached under the header so it slides down FROM the bar
+       that opens it, exactly like Flip. Same tune-shell markup and animation. #}
   <div class="tune-shell" id="tuneShell" aria-hidden="true" inert>
     <div class="tune-clip">
       <div class="tune-panel" id="tunePanel">
@@ -198,7 +198,7 @@
     </div>
   </div>
 
-  <!-- Overflow menu (dropdown on desktop, sheet on mobile) -->
+  {# Overflow menu (dropdown on desktop, sheet on mobile) #}
   <div id="menuOverlay" class="menu-overlay" hidden>
     <div class="menu-sheet" id="menuSheet" role="dialog" aria-modal="true" aria-label="More options">
       {% with kind='pad' %}{% include 'skribl/_skribl_menu.html' %}{% endwith %}
@@ -207,10 +207,10 @@
 
   <input type="file" id="draftInput" aria-label="Open a saved .skribl file" accept=".skribl,application/json,text/plain,application/octet-stream,text/*" style="display:none">
 
-  <!-- Export sheet (shared partial — canonical chooser for Pad + Flip) -->
+  {# Export sheet (shared partial — canonical chooser for Pad + Flip) #}
   {% with kind='pad' %}{% include 'skribl/_skribl_export.html' %}{% endwith %}
 
-  <!-- Post composer sheet (shared partial — the one sheet for Pad + Flip) -->
+  {# Post composer sheet (shared partial — the one sheet for Pad + Flip) #}
   {# A face plays at its host's speed (the face player's), so it asks none. #}
   {% with speed_row=not (face or paper or tune), wrap_row=not (face or paper or tune), plays_row='' if (face or paper or tune) else 'pad' %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
 
@@ -268,19 +268,19 @@
     </div>
     {% if compose %}{% with once_src='brand/hint-snail.json', once_rate=2, once_end='rest', once_share=0.62, once_max=320 %}{% include 'skribl/_skribl_hint_once.html' %}{% endwith %}{% endif %}
     </div>
-    <!-- The post-record lock, made visible: a finished take can't be drawn
+    {# The post-record lock, made visible: a finished take can't be drawn
          over, and this pill is the way forward — tap to append another take.
          Outside the zoom-layer so magnifying the drawing never scales it.
          Hidden while recording/unlocked (app.js updateCanvasLockCue) and
-         during replay preview (body.replaying, CSS). -->
+         during replay preview (body.replaying, CSS). #}
     <button id="addTakePill" class="addtake-pill" type="button" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
       <span>Keep drawing</span>
     </button>
-    <!-- Zoom pill (editor only). Grip = drag-only (move to any corner); the
+    {# Zoom pill (editor only). Grip = drag-only (move to any corner); the
          four buttons below are pure taps. Guarded in app.js so the player,
-         which has no #zoomLayer, is unaffected. -->
-    <!-- Zoom HUD / magnify pill (shared partial — Pad + Flip) -->
+         which has no #zoomLayer, is unaffected. #}
+    {# Zoom HUD / magnify pill (shared partial — Pad + Flip) #}
     {% include 'skribl/_skribl_zoom_hud.html' %}
 
   </div>
@@ -290,7 +290,7 @@
   <div id="padLine" hidden></div>
   </div>
 
-  <!-- Help drawer -->
+  {# Help drawer #}
   {% if not letters %}{% include 'skribl/_skribl_hello.html' %}{% endif %}
   {# YOUR HAND loads on its own (async), here after the words and the hello it
      waits under: it needs nothing the deferred scripts make, and behind them a
@@ -302,10 +302,10 @@
 {# Your Skribls moved to the profile page (/library) in v304; the drawer is not included here. #}
 {% include 'skribl/_skribl_report.html' %}
 
-  <!-- Autosave status (quiet, auto-fading) -->
+  {# Autosave status (quiet, auto-fading) #}
   <div id="autosaveStatus" class="autosave-status" hidden><span class="autosave-dot"></span><span id="autosaveStatusText">Saved</span></div>
 
-  <!-- Toast -->
+  {# Toast #}
   {# role=status/polite, not alert: a toast interrupting every autosave would
    be worse than silence. Failures that need interrupting say so at their
    own call site. aria-atomic because the Undo button is appended INTO
@@ -322,8 +322,8 @@
      copy in the PLAYER's template and the .restore-banner rules went too,
      when the centring census found a control nothing could ever show. #}
 
-  <!-- Read-only player shell (shown only in player-mode) -->
-  <!-- Player shell (shared partial — editor preview + public player) -->
+  {# Read-only player shell (shown only in player-mode) #}
+  {# Player shell (shared partial — editor preview + public player) #}
   {% include 'skribl/_skribl_player_controls.html' %}
 
 
@@ -439,7 +439,7 @@
     </button>
 </div>
 
-  <!-- Draw drawer (shared partial — Pad + Flip) -->
+  {# Draw drawer (shared partial — Pad + Flip) #}
   {% with kind='pad' %}{% include 'skribl/_skribl_draw_drawer.html' %}{% endwith %}
   {# Text's drawer, with the other drawers under the tools (lib/textwrite.js,
      shared with Flip); not on the letter sheet, which writes no words. #}
@@ -461,9 +461,9 @@
        (styles.css, A GIFT'S TUNE). #}
     {% if tune %}<div class="tune-lead"><h2 class="tune-lead-title">Opening music</h2><p class="tune-lead-sub">It plays once, as the paper comes off.</p></div>{% endif %}
     {% include 'skribl/_skribl_media_tabs.html' %}
-    <!-- Music drawer (shared partial — Pad + Flip) -->
+    {# Music drawer (shared partial — Pad + Flip) #}
     {% with kind='pad' %}{% include 'skribl/_skribl_music_drawer.html' %}{% endwith %}
-    <!-- Image drawer (shared partial — Pad + Flip) -->
+    {# Image drawer (shared partial — Pad + Flip) #}
     {% with kind='pad' %}{% include 'skribl/_skribl_image_drawer.html' %}{% endwith %}
   </div>
 
@@ -507,14 +507,14 @@
   window.SKRIBL_PLAYER_TARGET = {{ skribl_player_target | tojson }};
   window.SKRIBL_HOME = {{ skribl_home | tojson }};
   </script>
-  <!-- mp4-muxer (vendored) enables the WebCodecs H.264/AAC MP4 export. Until this
+  {# mp4-muxer (vendored) enables the WebCodecs H.264/AAC MP4 export. Until this
        file is present the MP4 path stays dormant and video export falls back to
-       the MediaRecorder (WebM/MP4) path — so a missing file never breaks export. -->
-  <!-- gifenc (vendored) enables GIF export. Upstream is ESM-only, so this is a
+       the MediaRecorder (WebM/MP4) path — so a missing file never breaks export. #}
+  {# gifenc (vendored) enables GIF export. Upstream is ESM-only, so this is a
        global-publishing IIFE build of gifenc 1.0.3 (see the banner in the file for
        the exact reproduce command) — same file and same `window.gifenc` global
        Flip loads, so both surfaces run one version. Until this file is present the
-       GIF option simply disables itself with a hint — nothing else breaks. -->
+       GIF option simply disables itself with a hint — nothing else breaks. #}
   {% include 'skribl/_skribl_vendor.html' %}
   <script src="{{ skribl_asset('lib/marks.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/slidernudge.js') }}" defer></script>
@@ -617,11 +617,11 @@
      and glides once to show there is more (SK312-005, v315). #}
   <script src="{{ skribl_asset('lib/toolscroll.js') }}" defer></script>
   {# lib/chromefit.js and lib/canvassizes.js load in the head (_skribl_fit_boot.html): the canvas is laid out before it paints. #}
-  <!-- Editors only: the player never posts. See the header of postedaudio.js. -->
+  {# Editors only: the player never posts. See the header of postedaudio.js. #}
   <script src="{{ skribl_asset('lib/postedaudio.js') }}" defer></script>
-  <!-- Editors only, same reason: the share card is composited at POST time.
+  {# Editors only, same reason: the share card is composited at POST time.
        lib/sharecard.js owns where the drawing lands inside it, because the
-       in-post player crops the brand strip back off and the two must agree. -->
+       in-post player crops the brand strip back off and the two must agree. #}
   <script src="{{ skribl_asset('lib/sharecard.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/postedcard.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/constrain.js') }}" defer></script>

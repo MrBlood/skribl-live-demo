@@ -2638,7 +2638,7 @@ with sync_playwright() as p:
 
         # THE STORE REFUSES AS THE PAGE OPENS, and answers a little later. Nobody does anything.
         ctx, pg, errs, made, keys = owed(KINDS)
-        until(pg, "() => _missed.photo && _missed.music && _missed.wrap", timeout=8000)
+        until(pg, "() => _missed.photo && _missed.music && _missed.wrap && !!window.askLater", timeout=8000)
         first, said = pg.evaluate(HAS), pg.evaluate(PILL)
         pg.evaluate("() => window.__refuse({})")
         came = until(pg, "() => !!(photoBgImg && photoBgImg._fileName) && !!(audioEl && audioEl._fileName) && !!(" + PAPER_IS + ")()", timeout=9000)
@@ -2709,7 +2709,7 @@ with sync_playwright() as p:
         # IT STAYS SILENT PAST THE THREE ASKINGS, and answers when the page is looked at again, or a drawer is opened.
         for how, act in (("looked at again", "() => document.dispatchEvent(new Event('visibilitychange'))"), ("a drawer opened", "() => document.dispatchEvent(new CustomEvent('skribl:opened'))")):
             ctx, pg, errs, made, keys = owed(KINDS)
-            until(pg, "() => _missed.photo && _missed.music && _missed.wrap", timeout=8000)
+            until(pg, "() => _missed.photo && _missed.music && _missed.wrap && !!window.askLater", timeout=8000)
             pg.evaluate("() => { clearTimeout(_againTimer); _againTimer = 0; _againN = 3; window.__refuse({}); }")     # (its own three askings, spent)
             pg.wait_for_timeout(2600)
             still = pg.evaluate(HAS)
@@ -2722,7 +2722,7 @@ with sync_playwright() as p:
 
         # NEW, THEN ITS UNDO, WHILE THE STORE STILL OWES THE DRAWING ITS FILES.
         ctx, pg, errs, made, keys = owed(KINDS)
-        until(pg, "() => _missed.photo && _missed.music && _missed.wrap", timeout=8000)
+        until(pg, "() => _missed.photo && _missed.music && _missed.wrap && !!window.askLater", timeout=8000)
         pg.evaluate("() => { clearTimeout(_againTimer); _againTimer = 0; _againN = 3; clearAllWithUndo(); }")
         pg.wait_for_timeout(1500)
         blank = pg.evaluate("() => strokes.length")

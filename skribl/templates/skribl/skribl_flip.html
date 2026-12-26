@@ -11,7 +11,7 @@
    reads the meta on every page and lays each out at 200% zoom. #}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ _brand_name }} · Flip</title>
-<!-- Same design system as the editor: real tokens, .header/.btn/.icon-btn/.slider/.seg-slider. -->
+{# Same design system as the editor: real tokens, .header/.btn/.icon-btn/.slider/.seg-slider. #}
 <link rel="stylesheet" href="{{ skribl_asset('styles.css') }}">
 {# learncard.css: the card on the button (lib/learncard.js), its own sheet so
    the Skribl site can wear the same card; see that sheet's header. #}
@@ -63,9 +63,9 @@
    101 is. #}</span>{% if compose or _back %}</div>{% endif %}
       </div>
       <div class="actions flip-actions" id="actions">
-        <!-- v126: mirrors the Pad's play-wrap — a subdued preview control paired
+        {# v126: mirrors the Pad's play-wrap — a subdued preview control paired
              with a duration badge, so "Post to Skribl" stays the only bold purple
-             moment on the surface. -->
+             moment on the surface. #}
         <div class="play-wrap flip-play-wrap" id="flipPlayWrap" hidden>
           <button type="button" class="btn flip-play btn-icon" id="play" title="Play" aria-label="Play">
             <svg aria-hidden="true" class="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>
@@ -86,7 +86,7 @@
       </div>
     </div>
 
-    <!-- Name drawer — a title for the skribl; drops from the header like Tune. -->
+    {# Name drawer — a title for the skribl; drops from the header like Tune. #}
     <div class="name-shell" id="nameShell" aria-hidden="true" inert>
       <div class="name-clip">
         <div class="name-panel" id="namePanel">
@@ -96,11 +96,11 @@
       </div>
     </div>
 
-    <!-- v130: attached directly under the header so it slides down FROM the bar
+    {# v130: attached directly under the header so it slides down FROM the bar
          that opens it. v129 put it above the strip — visually orphaned at the
          bottom of the screen, nowhere near its toggle. The outer element animates
          grid-template-rows 0fr -> 1fr, which transitions to the content's natural
-         height without hardcoding one. -->
+         height without hardcoding one. #}
     <div class="tune-shell" id="tuneShell" aria-hidden="true" inert>
       <div class="tune-clip">
         <div class="tune-panel" id="tunePanel">
@@ -149,7 +149,7 @@
           </div>
           {% if compose %}{% with once_src='brand/hint-ball.json', once_rate=0.8, once_end='go', once_share=0.5, once_max=240 %}{% include 'skribl/_skribl_hint_once.html' %}{% endwith %}{% endif %}
         </div>
-        <!-- Zoom HUD / magnify pill (shared partial — Pad + Flip) -->
+        {# Zoom HUD / magnify pill (shared partial — Pad + Flip) #}
         {% include 'skribl/_skribl_zoom_hud.html' %}
 
       </div>
@@ -160,25 +160,25 @@
     </div>
 
     <div class="strip-wrap">
-      <!-- Page toolbar (v124). Per-page controls used to overlay the thumbnail at
+      {# Page toolbar (v124). Per-page controls used to overlay the thumbnail at
            18px, covering ~36% of the preview and sitting a few pixels from the
            delete button. They now act on the SELECTED page from here: full-size
            targets, real labels at desktop width, and the destructive Delete kept
-           apart from everything else. -->
+           apart from everything else. #}
       {# Same row, different job. Replacing the page bar rather than adding a bar
          means no extra chrome appears on a phone, where there is none to spare. #}
       <div class="pagebar movebar" id="movebar" role="toolbar" aria-label="Move artwork" hidden>
-        <!-- Carries the page identity the move bar otherwise costs you: it
+        {# Carries the page identity the move bar otherwise costs you: it
              REPLACES the page bar, so entering Move is the exact moment
              "Page 3 / 7" disappears. Written by syncMoveLabel() from the same
              moveTargets() the transform uses, so it cannot disagree with what
-             is actually being moved. -->
+             is actually being moved. #}
         <span class="mb-label" id="mbWho">Page 1</span>
-        <!-- The readout doubles as the entry point for exact coordinates: a
+        {# The readout doubles as the entry point for exact coordinates: a
              drag is right for "about there", typing is right for "exactly 40
              across". A button rather than a span so it is focusable and
              announces as operable; the input is a sibling rather than a
-             contenteditable span so mobile keyboards open numeric. -->
+             contenteditable span so mobile keyboards open numeric. #}
         <button type="button" class="mb-offset" id="mbOffset"
                 aria-label="Move offset in canvas units. Activate to type exact coordinates.">0, 0</button>
         <input class="mb-offset mb-offset-input" id="mbOffsetInput" type="text"
@@ -405,11 +405,11 @@
        this is a RELOCATION, not a rewrite. #}
     </div>
 
-    <!-- Drawers open BELOW the toolbar in normal flow: the canvas above stays
+    {# Drawers open BELOW the toolbar in normal flow: the canvas above stays
          untouched at full size, and the page scrolls to reveal the opened drawer
-         (exactly like the Pad's docked tab panels). -->
+         (exactly like the Pad's docked tab panels). #}
     <div class="flip-drawers" id="flipDrawers">
-      <!-- Draw drawer (shared partial — Pad + Flip) -->
+      {# Draw drawer (shared partial — Pad + Flip) #}
       {% with kind='flip' %}{% include 'skribl/_skribl_draw_drawer.html' %}{% endwith %}
       {# Text's drawer, as on the Pad (lib/textwrite.js). #}
       {% with text_from='flip', part='drawer' %}{% include 'skribl/_skribl_text.html' %}{% endwith %}
@@ -419,9 +419,9 @@
          their role=dialog, and the tablist stays outside them. #}
       <div class="media-card" id="mediaCard">
         {% include 'skribl/_skribl_media_tabs.html' %}
-        <!-- Image drawer (shared partial — Pad + Flip). One image per animation. -->
+        {# Image drawer (shared partial — Pad + Flip). One image per animation. #}
         {% with kind='flip' %}{% include 'skribl/_skribl_image_drawer.html' %}{% endwith %}
-        <!-- Music drawer (shared partial — Pad + Flip). One loop per animation. -->
+        {# Music drawer (shared partial — Pad + Flip). One loop per animation. #}
         {% with kind='flip' %}{% include 'skribl/_skribl_music_drawer.html' %}{% endwith %}
       </div>
 
@@ -437,7 +437,7 @@
        It wears the Pad's bubble (.toast, styles.css): one look for both. #}
     <div class="flip-chip toast" id="flipChip" role="status" aria-live="polite" aria-atomic="true"></div>
 
-    <!-- "More" menu: the Pad's overflow actions — save/load draft + export. -->
+    {# "More" menu: the Pad's overflow actions — save/load draft + export. #}
     {# A real element, not a ::before on the menu: clicks on a pseudo-element
        register on its parent, so a scrim built that way would swallow the
        outside-click that closes the menu. Pad has had this since v131; Flip's
@@ -471,7 +471,7 @@
 
   </div>
 
-  <!-- Autosave status pill (Pad component) + export progress overlay -->
+  {# Autosave status pill (Pad component) + export progress overlay #}
 {# Leave confirm — the Pad's, for the same reason (v294 audit, finding 6):
    the media bytes go to IndexedDB in a write that can die with the page, so
    with the store broken they are exactly the work at risk. Shown only then;
@@ -501,9 +501,9 @@
   {# The box Text's words sit in before they are ink (its drawer is with the others). #}
   {% with text_from='flip', part='place' %}{% include 'skribl/_skribl_text.html' %}{% endwith %}
 
-<!-- Route config. Flip had NO config block: flip.js hardcoded fetch('/api/skribls')
+{# Route config. Flip had NO config block: flip.js hardcoded fetch('/api/skribls')
      and a '/s/' fallback, so it was the one surface a url_prefix would have
-     broken silently. Nonced, matching the Pad and Player. -->
+     broken silently. Nonced, matching the Pad and Player. #}
 <script nonce="{{ csp_nonce }}">
   window.SKRIBL_MODE = "flip";
   window.SKRIBL_DRAFTS = { api: {{ skribl_drafts_api | tojson }}, signedIn: {{ skribl_signed_in | tojson }}, limit: {{ skribl_drafts_limit | tojson }}, studio: {{ (true if skribl_studio else false) | tojson }} };
@@ -518,18 +518,18 @@
   window.SKRIBL_HOME = {{ skribl_home | tojson }};
 </script>
 
-<!-- mp4-muxer (vendored) enables the WebCodecs H.264/AAC MP4 export — same file
+{# mp4-muxer (vendored) enables the WebCodecs H.264/AAC MP4 export — same file
      and same `window.Mp4Muxer` global the Pad loads, so both surfaces run one
      version. Until this file is present the MP4 path stays dormant and video
      export falls back to MediaRecorder (WebM/MP4), so a missing file never
-     breaks export. Classic script: it must execute before flip.js below. -->
+     breaks export. Classic script: it must execute before flip.js below. #}
 
-<!-- gifenc (vendored) enables GIF export — same file and same `window.gifenc`
+{# gifenc (vendored) enables GIF export — same file and same `window.gifenc`
      global the Pad loads, so both surfaces run one version. Upstream is ESM-only,
      so this is a global-publishing IIFE build of gifenc 1.0.3 (the file's banner
      has the exact reproduce command). Until this file is present GIF export shows
      a friendly message, so a missing file never breaks anything else.
-     Classic script: it must execute before flip.js below. -->
+     Classic script: it must execute before flip.js below. #}
   {% include 'skribl/_skribl_vendor.html' %}
   <script src="{{ skribl_asset('lib/marks.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/slidernudge.js') }}" defer></script>
@@ -637,11 +637,11 @@
   <script src="{{ skribl_asset('lib/canvaszoom.js') }}" defer></script>
   {# lib/dragtrack.js: the music trim drags' mouse/touch/touchcancel plumbing, once (v315). #}
   <script src="{{ skribl_asset('lib/dragtrack.js') }}" defer></script>
-  <!-- Editors only: the player never posts. See the header of postedaudio.js. -->
+  {# Editors only: the player never posts. See the header of postedaudio.js. #}
   <script src="{{ skribl_asset('lib/postedaudio.js') }}" defer></script>
-  <!-- Editors only, same reason: the share card is composited at POST time.
+  {# Editors only, same reason: the share card is composited at POST time.
        lib/sharecard.js owns where the drawing lands inside it, because the
-       in-post player crops the brand strip back off and the two must agree. -->
+       in-post player crops the brand strip back off and the two must agree. #}
   <script src="{{ skribl_asset('lib/sharecard.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/postedcard.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/constrain.js') }}" defer></script>
@@ -683,11 +683,11 @@
   <script src="{{ skribl_asset('lib/musicdrawer.js') }}" defer></script>
   {# lib/newundo.js: New Skribl's Undo and Redo, one offer for both editors (the owner's Q4). #}
   <script src="{{ skribl_asset('lib/newundo.js') }}" defer></script>
-  <!-- Flip ONLY, deliberately. flip.js is not served to the player, so nothing
+  {# Flip ONLY, deliberately. flip.js is not served to the player, so nothing
        here reaches a shared link. Adding it to app.js would put it on the
        player's critical path, and that path is currently OVER its byte ratchet
        (234,741 against 232,000) — see verify_player_isolation.py. Pad's global
-       Space handler is unregistered until that debt is paid. -->
+       Space handler is unregistered until that debt is paid. #}
   <script src="{{ skribl_asset('lib/keyregistry.js') }}" defer></script>
   {# tooltip.css travels with lib/tooltip.js — see that sheet's header. #}
   <link rel="stylesheet" href="{{ skribl_asset('tooltip.css') }}">
