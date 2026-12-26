@@ -20,9 +20,6 @@
  *                         `held`, the piece it may be (the last one kept
  *                         here), looked at before it is written over
  *   SkriblToStudio.gone(k)     the Studio has it: nothing more to send
- *   SkriblToStudio.as(k)       { id, base } of a piece sent from here while
- *                         another page still showed it, or null: that page
- *                         writes on into it, and never makes a second
  *   SkriblToStudio.flush(io)   everything owed goes: the canvas's own first,
  *                         further along than what was kept of it, then what is
  *                         on no canvas now, one after another; and one page at
@@ -39,7 +36,9 @@
  * A LINE FOR EACH IS KEPT IN localStorage (NOTE), written once its record has
  * landed and never before: "it is kept" is asked as the canvas is given away,
  * where nothing can be waited for. A record with no line is nobody's: the line
- * goes first. One sent leaves its line a week, saying what it was sent as.
+ * goes first. One sent leaves its line a week, saying what it was sent as (id,
+ * base): another page may still show it, and writes on into that piece, never
+ * a second (savedrafts.js line).
  */
 (function (global) {
   'use strict';
@@ -62,15 +61,9 @@
       return lines().some(function (n) { return n.k === k && !n.id; });   // (the last one kept of it is there still)
     });
   }
-  function gone(k, as) {
-    var was = lines().some(function (n) { return n.k === k; });
-    if (!was && !as) return;
-    try { write(but(k).concat(as ? { k: k, at: Date.now(), id: as.id, base: as.updatedAt } : [])); } catch (e) { return; }   // still said to be owed: sent again, never lost
+  function gone(k, as, who) {
+    try { write(but(k).concat(as ? { k: k, who: who, at: Date.now(), id: as.id, base: as.updatedAt } : [])); } catch (e) { return; }   // still said to be owed: sent again, never lost
     store().del(KEY + k).catch(function () { /* nobody's now */ });
-  }
-  function as(k) {
-    var n = lines().filter(function (x) { return x.k === k && x.id; })[0];
-    return n ? { id: n.id, base: n.base } : null;
   }
   // (Half a minute at most for one's turn: a page put to sleep in the middle of its own would hold it for ever.)
   function turn(run) {
@@ -130,7 +123,7 @@
         // (The store has ANSWERED that it has none: nothing left to send.)
         if (!r) { gone(n.k); return; }
         return put(r, io).then(function (sum) {
-          gone(n.k, sum);
+          gone(n.k, sum, io.who);
           sent(r.kind, sum);
         });
       }).catch(function (e) {
@@ -140,5 +133,5 @@
     }, Promise.resolve()).then(function () { if (full) io.say('A drawing is waiting on this device. ' + full); });
   }
 
-  global.SkriblToStudio = { keep: keep, gone: gone, as: as, flush: flush };
+  global.SkriblToStudio = { keep: keep, gone: gone, flush: flush };
 })(window);

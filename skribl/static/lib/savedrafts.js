@@ -300,10 +300,12 @@
     return (global.SkriblToStudio ? Promise.resolve() : global.skriblLoadVendor ? global.skriblLoadVendor('tostudio') : Promise.reject(new Error('no queue here')))
       .then(function () { return then(global.SkriblToStudio); });
   }
-  // Is this piece kept for the Studio whole? Asked where nothing can be waited for, so of the line it leaves.
-  function queued(k) {
-    try { return (global.localStorage.getItem('skribl.drafts.tostudio') || '').indexOf(JSON.stringify({ k: k, who: WHO }).slice(0, -1)) >= 0; } catch (e) { return false; }
+  // The line a piece kept for the Studio leaves (there: `who` it is for, and what it was sent as): asked here, where
+  // nothing can be waited for. Is it kept whole, and not sent yet?
+  function line(k) {
+    try { return JSON.parse(global.localStorage.getItem('skribl.drafts.tostudio')).filter(function (n) { return n.k === k && n.who === WHO; })[0] || {}; } catch (e) { return {}; }
   }
+  function queued(k) { var n = line(k); return !!n.k && !n.id; }
   /* THE CANVAS IS ABOUT TO BE ANOTHER DRAWING'S: a piece the Studio is owed
      and has not been kept for it waits beside the slot (above). One whose save
      is still on its way waits there too, until it lands (settled). */
@@ -363,9 +365,9 @@
       if (!leaving && quiet !== true) opts.toast(KEPT_HERE + 'Your Studio gets it when its ' + late() + ' is back.');
       return Promise.resolve(null);
     }
-    var c = cur, payload, w, k, Q = global.SkriblToStudio, as;
-    try { payload = opts.serialize(); w = work(payload); k = pieceKey(payload); as = !c.id && Q && Q.as(k); } catch (e) { return Promise.resolve(null); }
-    if (as) { c.id = as.id; c.base = as.base; c.only = true; held(as.id); selfMark(true); }   // sent from where it was kept, while this page showed it
+    var c = cur, payload, w, k, as;
+    try { payload = opts.serialize(); w = work(payload); k = pieceKey(payload); as = line(k); } catch (e) { return Promise.resolve(null); }
+    if (!c.id && as.id) { c.id = as.id; c.base = as.base; c.only = true; held(as.id); selfMark(true); }   // sent from where it was kept, while this page showed it
     if (c.id && w === c.work) { settled(c, k); return Promise.resolve(c.id); }   // the Studio has it as it is
     owed(true);   // from here until it has landed: a page closed while it is on its way sends it the next time it opens
     // (Its name and its picture now: another drawing may be on the canvas by the time it is sent.)

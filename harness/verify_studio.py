@@ -3664,6 +3664,7 @@ with sync_playwright() as p:
         HOLD27 = """(ms) => { if (!window.__fetch27) { window.__fetch27 = window.fetch; window.fetch = function (u, o) {
           const f = () => window.__fetch27(u, o), m = (o && o.method) || 'GET';
           return window.__hold27 && /drafts/.test(String(u)) && /POST|PUT/.test(m) ? new Promise(r => setTimeout(r, window.__hold27)).then(f) : f(); }; } window.__hold27 = ms; }"""
+        ASKS27 = "() => [...document.querySelectorAll('.othertab')].filter(e => !e.hidden).map(e => (e.querySelector('.othertab-words') || e).textContent)"
         LEFT27 = "() => SkriblDraftStore.keys().then(ks => ks.filter(k => String(k).indexOf('tostudio:') === 0).length)"
 
         def pieces27(who, e_):
@@ -3765,6 +3766,13 @@ with sync_playwright() as p:
                 open27(pg, lines=n_)
                 return None
 
+            def keep27(pg):
+                """The piece kept as Done, or the back arrow, keeps it, and the page still here."""
+                if ed27 == "Pad":
+                    pg.click("#recordBtn")
+                else:
+                    pg.evaluate("() => { SkriblSavedDrafts.keepSelf(); }")
+
             def new27(pg):
                 """New Skribl, by the menu's own buttons. (On the Pad a take ends before it can be pressed.)"""
                 pg.click(e27["menu"])
@@ -3859,7 +3867,7 @@ with sync_playwright() as p:
                     # (And nothing of it waits to be asked about the next time: the Studio has it.)
                     open27(pg)
                     pg.wait_for_timeout(1200)
-                    asks27 = pg.evaluate("() => [...document.querySelectorAll('.othertab')].filter(e => !e.hidden).map(e => e.innerText)")
+                    asks27 = pg.evaluate(ASKS27)
                     check(f"{ed27}: New pressed while the drawing's own save ({how27}) is still on its way, and another drawn and saved: both are in the"
                           " Studio, the first as it was, and nothing is left waiting", got27 == sorted(want27) and asks27 == [],
                           json.dumps({"lines, by piece": got27, "wanted": sorted(want27), "asked the next time": asks27}))
@@ -3867,13 +3875,17 @@ with sync_playwright() as p:
                 except Exception as exc:  # noqa: BLE001
                     stopped(27, exc)
 
-            who27 = story27("New undone")
-            if who27:
+            for no27 in (False, True):
+                who27 = story27("New undone" + (", the record refused" if no27 else ""))
+                if not who27:
+                    continue
                 try:
                     ctx, pg = browser_as(b, who27, "phone", "light", init=GATE27)
                     pg.goto(BASE + "/studio")
                     open27(pg)
                     ready27(pg)
+                    if no27:
+                        pg.evaluate("() => localStorage.setItem('__refuse27', JSON.stringify({ put: ['tostudio:'] }))")
                     line27(pg, 0.3)
                     signal27(ctx, False)
                     kept27(pg)
@@ -3885,19 +3897,152 @@ with sync_playwright() as p:
                     pg.wait_for_timeout(900)
                     signal27(ctx, True)
                     got27 = comes27(who27, e27, [[1, False, False]])
-                    # ...and drawn on after, it is that piece further along.
+                    # ...and drawn on after, it is that piece further along; and nothing of it is asked about the next time.
                     line27(pg, 0.6)
                     pg.wait_for_function(e27["kept"], timeout=8000)
                     kept27(pg)
                     on27 = comes27(who27, e27, [[2, False, False]])
-                    check(f"{ed27}: ...New undone while there is no signal: once it is back that is one piece, not two, and drawn on it is that piece further along",
-                          got27 == [[1, False, False]] and on27 == [[2, False, False]], json.dumps({"the signal back": got27, "drawn on": on27}))
+                    open27(pg)
+                    pg.wait_for_timeout(1200)
+                    asks27 = pg.evaluate(ASKS27)
+                    check(f"{ed27}: ...New undone while there is no signal{' (and this browser refusing the record)' if no27 else ''}: once it is back that is one piece, not two, drawn on it is that piece"
+                          " further along, and nothing is left waiting", got27 == [[1, False, False]] and on27 == [[2, False, False]] and asks27 == [],
+                          json.dumps({"the signal back": got27, "drawn on": on27, "asked the next time": asks27}))
                     close_ctx(ctx, pg)
                 except Exception as exc:  # noqa: BLE001
                     stopped(27, exc)
 
-            who27 = story27("a file opened over it")
+            who27 = story27("undone after its save landed")
             if who27:
+                try:
+                    ctx, pg = browser_as(b, who27, "phone", "light", init=GATE27)
+                    pg.goto(BASE + "/studio")
+                    open27(pg)
+                    ready27(pg)
+                    line27(pg, 0.3)
+                    pg.wait_for_function(e27["kept"], timeout=8000)
+                    pg.evaluate(HOLD27, 2500)
+                    keep27(pg)
+                    pg.wait_for_timeout(250)
+                    new27(pg)
+                    landed27 = comes27(who27, e27, [[1, False, False]], secs=8)
+                    pg.evaluate(HOLD27, 0)
+                    pg.wait_for_timeout(300)
+                    undo27(pg)
+                    pg.wait_for_function(f"() => ({e27['lines']})() === 1", timeout=8000)
+                    line27(pg, 0.6)
+                    pg.wait_for_function(e27["kept"], timeout=8000)
+                    keep27(pg)
+                    pg.wait_for_function("() => !SkriblSavedDrafts.keeping()", timeout=15000)
+                    on27 = comes27(who27, e27, [[2, False, False]], secs=6)
+                    # ...the Studio's copy changed on another device, New and its Undo, and drawn on: both are kept.
+                    st27 = elsewhere27(who27, "put", None)
+                    new27(pg)
+                    undo27(pg)
+                    pg.wait_for_function(f"() => ({e27['lines']})() === 2", timeout=8000)
+                    line27(pg, 0.8)
+                    pg.wait_for_function(e27["kept"], timeout=8000)
+                    keep27(pg)
+                    pg.wait_for_function("() => !SkriblSavedDrafts.keeping()", timeout=15000)
+                    both27 = comes27(who27, e27, [[2, False, False], [3, False, True]], secs=6)
+                    check(f"{ed27}: ...New pressed while its save is on its way, and undone once it has landed: drawn on, it is that piece, never a second; and New undone,"
+                          " a change made on another device is still not written over", landed27 == [[1, False, False]] and on27 == [[2, False, False]] and st27 == 200
+                          and both27 == [[2, False, False], [3, False, True]], json.dumps({"landed": landed27, "undone, drawn on": on27, "changed elsewhere": both27}))
+                    close_ctx(ctx, pg)
+                except Exception as exc:  # noqa: BLE001
+                    stopped(27, exc)
+
+            # COME BACK TO WITH NO SIGNAL (a reload; the page knows its piece only by this browser's note, and cannot look at it).
+            who27 = story27("come back to with no signal")
+            if who27:
+                try:
+                    ctx, pg = browser_as(b, who27, "phone", "light", init=GATE27)
+                    pg.goto(BASE + "/studio")
+                    open27(pg)
+                    ready27(pg)
+                    line27(pg, 0.2)
+                    pg.wait_for_function(e27["kept"], timeout=8000)
+                    keep27(pg)
+                    comes27(who27, e27, [[1, False, False]])
+                    pg.wait_for_function("() => !SkriblSavedDrafts.keeping()", timeout=15000)
+                    signal27(ctx, False)
+                    open27(pg, lines=1)
+                    ready27(pg)
+                    line27(pg, 0.4)
+                    pg.wait_for_function(e27["kept"], timeout=8000)
+                    keep27(pg)
+                    pg.wait_for_function("() => !SkriblSavedDrafts.keeping()", timeout=15000)
+                    # The signal is back, and nothing told the page; kept again by the person.
+                    ctx.unroute("**/api/drafts**")
+                    line27(pg, 0.6)
+                    pg.wait_for_function(e27["kept"], timeout=8000)
+                    keep27(pg)
+                    pg.wait_for_function("() => !SkriblSavedDrafts.keeping()", timeout=15000)
+                    one27 = comes27(who27, e27, [[3, False, False]], secs=6)
+                    # ...and the same again, with New before the signal: it goes from where it was kept, into its own piece.
+                    signal27(ctx, False)
+                    open27(pg, lines=3)
+                    ready27(pg)
+                    line27(pg, 0.8)
+                    pg.wait_for_function(e27["kept"], timeout=8000)
+                    keep27(pg)
+                    pg.wait_for_function("() => !SkriblSavedDrafts.keeping()", timeout=15000)
+                    new27(pg)
+                    signal27(ctx, True)
+                    two27 = comes27(who27, e27, [[4, False, False]])
+                    check(f"{ed27}: ...a piece come back to with no signal and drawn on: kept once there is signal it is that piece, never a second; and with New"
+                          " pressed first, the same", one27 == [[3, False, False]] and two27 == [[4, False, False]], json.dumps({"kept again": one27, "New first": two27}))
+                    close_ctx(ctx, pg)
+                except Exception as exc:  # noqa: BLE001
+                    stopped(27, exc)
+
+            # WHAT WAS KEPT FOR THE STUDIO GOES AS SOON AS THE STUDIO HAS IT ANOTHER WAY: the menu's Save; a draft opened over it.
+            who27 = story27("had another way")
+            if who27:
+                try:
+                    ctx, pg = browser_as(b, who27, "phone", "light", init=GATE27)
+                    other_id = save_draft(who27, ed27.lower(), "Another", drawing(seed=3, n=40, flip=ed27 == "Flip"), thumb_of((124, 92, 255), (120, 90)))
+                    pg.goto(BASE + "/studio")
+                    open27(pg)
+                    ready27(pg)
+                    line27(pg, 0.3)
+                    pg.wait_for_function(e27["kept"], timeout=8000)
+                    signal27(ctx, False)
+                    keep27(pg)
+                    pg.wait_for_function("() => !SkriblSavedDrafts.keeping()", timeout=15000)
+                    left27 = [pg.evaluate(LEFT27)]
+                    ctx.unroute("**/api/drafts**")
+                    pg.evaluate("() => SkriblSavedDrafts.save()")
+                    pg.wait_for_timeout(500)
+                    left27.append(pg.evaluate(LEFT27))
+                    line27(pg, 0.5)
+                    pg.wait_for_function(e27["kept"], timeout=8000)
+                    signal27(ctx, False)
+                    keep27(pg)
+                    pg.wait_for_function("() => !SkriblSavedDrafts.keeping()", timeout=15000)
+                    left27.append(pg.evaluate(LEFT27))
+                    ctx.unroute("**/api/drafts**")
+                    pg.evaluate("() => SkriblSavedDrafts.open()")
+                    pg.wait_for_selector(".sdrafts-row", timeout=8000)
+                    pg.evaluate("() => { const r = [...document.querySelectorAll('.sdrafts-row')].find(x => /Another/.test(x.innerText)); (r.querySelector('.sdrafts-open') || r.querySelector('button') || r).click(); }")
+                    pg.wait_for_function("() => SkriblSavedDrafts.current() === " + json.dumps(other_id), timeout=12000)
+                    pg.wait_for_timeout(500)
+                    left27.append(pg.evaluate(LEFT27))
+                    n27_ = len(who27.ctx.request.get(BASE + "/api/drafts").json()["items"])
+                    open27(pg)
+                    ready27(pg)
+                    pg.wait_for_timeout(1200)
+                    then27 = len(who27.ctx.request.get(BASE + "/api/drafts").json()["items"])
+                    check(f"{ed27}: ...what was kept for the Studio is let go once the Studio has it another way: the menu's Save, and a draft opened over it (which files"
+                          " it first); opened again, nothing more is sent", left27 == [1, 0, 1, 0] and then27 == n27_, json.dumps({"kept to send": left27, "pieces": [n27_, then27]}))
+                    close_ctx(ctx, pg)
+                except Exception as exc:  # noqa: BLE001
+                    stopped(27, exc)
+
+            for no27 in (False, True):
+                who27 = story27("a file opened over it" + (", the record refused" if no27 else ""))
+                if not who27:
+                    continue
                 try:
                     ctx, pg = browser_as(b, who27, "phone", "light", init=GATE27)
                     pg.goto(BASE + "/studio")
@@ -3915,11 +4060,21 @@ with sync_playwright() as p:
                     kept27(pg)
                     if ed27 == "Flip":
                         ready27(pg)
+                    if no27:
+                        # (Not kept for the Studio: taken away here, as a store that lost it.)
+                        pg.evaluate("() => { localStorage.removeItem('skribl.drafts.tostudio'); }")
                     pg.set_input_files("#draftInput", files=[{"name": "three.skribl", "mimeType": "application/json", "buffer": file27.encode()}])
                     pg.wait_for_function(f"() => ({e27['lines']})() === 3", timeout=10000)
                     pg.wait_for_timeout(1200)
                     signal27(ctx, True)
                     want27 = [[1, False, False]] + ([[3, False, False]] if ed27 == "Pad" else [])
+                    if no27:
+                        open27(pg)
+                        pg.wait_for_timeout(1200)
+                        asks27 = pg.evaluate(ASKS27)
+                        check(f"{ed27}: ...and where this browser could not keep it for the Studio, it is offered the next time", len(asks27) == 1 and asks27[0].startswith("Another drawing is waiting, left"), json.dumps(asks27))
+                        close_ctx(ctx, pg)
+                        continue
                     got27 = comes27(who27, e27, want27)
                     pg.wait_for_timeout(1500)
                     then27 = pieces27(who27, e27)
@@ -3939,22 +4094,22 @@ with sync_playwright() as p:
                     line27(pg, 0.3)
                     signal27(ctx, False)
                     kept27(pg)
+                    line27(pg, 0.6)      # (...and drawn on since, on the canvas alone)
+                    pg.wait_for_function(e27["kept"], timeout=8000)
                     pg.close()
                     ctx.unroute("**/api/drafts**")
                     pg = ctx.new_page()
                     open27(pg, other27)
                     got27 = comes27(who27, e27, [[1, False, False]])
-                    # ...and its own editor opened after, the drawing still on its canvas: no second piece.
-                    open27(pg, lines=1)
-                    ready27(pg)
-                    pg.wait_for_timeout(1500)
-                    line27(pg, 0.6)
-                    pg.wait_for_function(e27["kept"], timeout=8000)
-                    kept27(pg)
+                    # ...and its own editor opened after, by the Studio's Keep drawing, the drawing still on its canvas and
+                    # further along: it stays, nothing is asked, and it is that piece.
+                    pg.goto(BASE + e27["path"] + "?draft=" + who27.ctx.request.get(BASE + "/api/drafts").json()["items"][0]["id"], referer=BASE + "/studio")
+                    pg.wait_for_function("(b) => document.readyState === 'complete' && !!(window.__skriblBoot && window.__skriblBoot[b]) && !!window.SkriblSavedDrafts", arg=e27["boot"], timeout=30000)
                     on27 = comes27(who27, e27, [[2, False, False]])
-                    check(f"{ed27}: ...the page closed, and the other editor opened once there is signal: it goes from there; and its own editor opened after,"
-                          " still showing it, and drawn on: that piece further along, never a second",
-                          got27 == [[1, False, False]] and on27 == [[2, False, False]], json.dumps({"the other editor": got27, "its own, drawn on": on27}))
+                    ask27 = pg.evaluate("() => { const a = document.querySelector('.sdrafts-ask'); return !!a && !a.hidden; }")
+                    check(f"{ed27}: ...the page closed, and the other editor opened once there is signal: it goes from there; and come back to by the"
+                          " Studio's Keep drawing, drawn on since on its own canvas: it stays, nothing is asked, and it is that piece, never a second",
+                          got27 == [[1, False, False]] and on27 == [[2, False, False]] and not ask27, json.dumps({"the other editor": got27, "its own, further along": on27, "asked": ask27}))
                     close_ctx(ctx, pg)
                 except Exception as exc:  # noqa: BLE001
                     stopped(27, exc)
@@ -4054,7 +4209,7 @@ with sync_playwright() as p:
                     pg.wait_for_timeout(4500)
                     open27(pg)
                     pg.wait_for_timeout(1500)
-                    asks27 = pg.evaluate("() => [...document.querySelectorAll('.othertab')].filter(e => !e.hidden).map(e => e.querySelector('.othertab-words').textContent)")
+                    asks27 = pg.evaluate(ASKS27)
                     on27 = pieces27(who27, e27)
                     check("Pad: ...the app closed while Done's save is still on its way: it goes by itself the next time the Pad opens, no tap asked; and New"
                           " pressed before it has gone, its last line is not lost: in the Studio, or offered",
