@@ -79498,13 +79498,22 @@ THE RULE NOW: while anything of a drawing is still to come, nothing is saved ove
   the copy under a name of its own. A post made of the piece does not let it go. A file still being read is waited for.
 - FLIP (`storeOwes`, `carryOwed`): its copy goes on saying its bytes are kept, nothing deletes them, and a save that must
   write the one record they share reads out what is owed first and carries it across; where it cannot be read, nothing is
-  written over it. Its own keys (FUTURE.md 6bi 5) are still the whole cure for two tabs.
+  written over it. New's Undo, and Undo clear, bring back what was owed as well as the lines. Its own keys (FUTURE.md
+  6bi 5) are still the whole cure for two tabs.
 - NEW WORDS, each in a place that had its like: Done, "Kept on this device. Your Studio gets it when its photo or song is
   back." (or "its wrapping paper"); Save, "Your photo or song is still missing, so this was saved as a copy."
 - "MEDIA MISSING" STOOD ON KEEP DRAWING, on a phone: the check's own finger could not press it, and a press there was a
   press on Re-add. `lib/pillfit.js`, whose job that is, had not been told of the pill on the canvas.
 - THE EDITORS' PAGES LOSE THEIR DEVELOPERS' NOTES (forty HTML comments, the template's own now and not sent): the pages
   are byte for byte what they were without them. It pays for this, on the Pad's first open.
+
+SHOWN RED: twenty-eight breaks, each on its own server, every one red by its row (ten of the Studio's rows in both editors,
+eighteen of Flip's), and four controls green. One came back green the first time (a copy that waits, of a flip whose paper
+alone is late, did not say so) and has its row. TWO OF THE CHECK'S OWN STORIES WERE NOT A PERSON'S: a line drawn after New
+withdraws its Undo, so that row was asking for what nobody can do; walked as a person walks it, it showed that Undo brought
+back the lines and no record of the photo at all. And main under the finished checks: red in every row but the guards.
+
+FOUND BESIDE IT, NOT MENDED HERE: what the Studio is owed does not survive New (FUTURE.md 6bi 5). It is the next one.
 
 LEARNED:
 - "WHO ELSE SAVES IT?" is the question for anything that can be missing for a while. The first mend said the pill's truth

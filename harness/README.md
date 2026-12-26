@@ -554,7 +554,8 @@ stays a sleep.
   deleted), said the while, and back the next time; a photo alone with a line
   drawn and undone; a song or a photo added meanwhile carries what is owed
   into the one record they share, and where it cannot be read nothing is
-  written over it; given up with the pill's x they do go; "Open it" files no
+  written over it; given up with the pill's x they do go, and with New they
+  come back with its Undo; "Open it" files no
   flip without its photo; and a photo the store would not TAKE is on the page,
   whole, and is filed. LATESTORE_ONLY=<n> runs a row. The Studio's copy, both
   editors: `verify_studio2.py` (verify_studio.py's 26).
