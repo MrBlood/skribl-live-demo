@@ -737,6 +737,7 @@ if (typeof loadSkribl === 'function') {
     const r = _loadSkribl.apply(this, arguments);
     // Only a document that actually opened: a refused file changes nothing.
     if (skriblLoadSeq !== before) {
+      if (padSlot) padSlot.leave();   // (what was kept here may still be on another tab: lib/othertab.js)
       // WHAT IS ON THE CANVAS IS NOT WHAT IS KEPT, until its write (a moment
       // on) takes: counted as a change, so leaving before then writes it
       // first, and a write that is refused leaves it known for unkept.
@@ -1257,8 +1258,9 @@ function flushPadDraft() {
   clearTimeout(autosaveTimer);
   if (window.SkriblKeep) return window.SkriblKeep.flush();
   // Nothing new since the last save, and the slot now holds another tab's
-  // newer drawing: leave it the newest (lib/othertab.js, T1).
-  if (draftRev === durableRev && padSlot && padSlot.wouldMove()) return draftIsDurable();
+  // newer drawing: leave it the newest (lib/othertab.js, T1). This page's waits
+  // beside it if nothing of it is there (ONE DRAWING IN TWO TABS).
+  if (draftRev === durableRev && padSlot && padSlot.wouldMove()) { padSlot.aside(); return draftIsDurable(); }
   try { writeAutosave(); } catch (e) {}
   return draftIsDurable();
 }
@@ -1913,13 +1915,15 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
   // the canvas is blank, as it was left, and "Draft restored" over it would
   // say there was something to see.
   const onlyUndone = !!saved && !hasContent && !strokes.length && !_mediaPresent() && !wordsWaiting();
+  // ...a photo or a track alone is a drawing begun too (the audit's
+  // seventh: "Open it" over a photo with no line yet kept nothing of it,
+  // and its bytes stayed in the store with nothing to open them).
+  const shownNow = () => (hasContent || strokes.length || redoStack.length || wordsWaiting() || _mediaPresent()) ? serializeAutosave() : null;
+  if (padSlot) padSlot.watch(shownNow);
   if (padSlot) padSlot.offer({
     restored: !!saved && !draftAsked && !onlyUndone,
     note: (words) => showToast(words, null),
-    // ...a photo or a track alone is a drawing begun too (the audit's
-    // seventh: "Open it" over a photo with no line yet kept nothing of it,
-    // and its bytes stayed in the store with nothing to open them).
-    current: () => (hasContent || strokes.length || redoStack.length || wordsWaiting() || _mediaPresent()) ? JSON.stringify(serializeAutosave()) : null,
+    current: () => { const d = shownNow(); return d && JSON.stringify(d); },
     keep: () => padKeepShown(),
     fresh: () => window.SkriblOtherTab.wordsAway(),
     later: (text, at) => {

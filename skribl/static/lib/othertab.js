@@ -48,6 +48,16 @@
  *   slot.wouldMove()      a write now would move another tab's drawing aside
  *                         (a flush with nothing new skips it, or a tab closing
  *                         would make its older drawing the newest)
+ *   slot.watch(now)       now() -> this page's drawing as it is kept, or null
+ *                         with nothing on it: what the next three ask of it
+ *   slot.aside()          nothing new here, and the slot is another tab's:
+ *                         this page's drawing waits beside it, if nothing of
+ *                         it is left there (below, ONE DRAWING IN TWO TABS)
+ *   slot.leave()          another drawing is taking this one's place here (a
+ *                         file opened; remove() says it by itself)
+ *   SkriblOtherTab.done() this page's drawing is kept elsewhere now, as it
+ *                         stands: posted, or in Drafts
+ *   SkriblOtherTab.heard()   another tab of this editor has been heard from
  *   slot.texts()          every drawing this slot keeps, as text: the newest
  *                         and each one waiting, this tab's and every other's.
  *                         null if any of them will not read (so nothing is
@@ -55,6 +65,26 @@
  *
  * Both editors call the same few; what differs is passed in -- how a drawing
  * becomes a draft, and what this tab is holding now.
+ *
+ * ONE DRAWING IN TWO TABS (Dec 25; the second cold read of the fix below, a
+ * whole drawing each time). A drawing opened in a second tab is that tab's to
+ * write over (adopt). So New there, or a file opened, or Clear and another
+ * drawn, took it out of the slot, and nothing was moved aside, since it was
+ * that tab's own; and the first tab, which still showed it, closed with
+ * nothing new to write and left the newest alone. It was nowhere. Now a page
+ * with nothing new asks, as it is put away or closed, whether ANYTHING OF ITS
+ * DRAWING IS STILL IN THE NEWEST COPY (carries): one line of it is enough,
+ * since drawn on with, or undone in part, it is that drawing further along.
+ * When nothing is, it waits as any other tab's does. And it asks at once when
+ * the slot is emptied by another tab: one the browser throws away in the
+ * background says nothing as it goes. NOR DOES ONE ALREADY ASLEEP hear that,
+ * so the tab letting the drawing go sets it aside for the page it came from,
+ * if that page answered the roll call as this one opened and has not said it
+ * was going (leave). A copy set aside so is marked (`let`): it goes again when
+ * the drawing turns out to be in the slot after all (New undone). What was
+ * posted, or filed in Drafts, as it stands or drawn on since, is kept already
+ * and waits for nobody (done; lib/savedrafts.js unchanged). What is left: a
+ * tab asleep before the other one opened.
  *
  * EACH DRAWING'S OWN BYTES (the developer audit of Dec 24, its fifth: "a
  * drawing can come back over another tab's photo"). A photo, a song and a
@@ -194,12 +224,52 @@
   function waitingWords(at) { return 'Another drawing is waiting, from a different tab' + when(at) + '.'; }
   var NO_ROOM = 'There\u2019s no room here to keep both. Keep it for later instead.';
 
+  /* IS ANYTHING OF ONE DRAWING IN ANOTHER'S COPY (the header: ONE DRAWING IN TWO
+     TABS)? `a` is the copy, `b` the drawing, both as kept. Begun at two moments
+     they are two drawings, whatever they share (the same word, typed first in
+     each, begins its lines in the same places). Else one of its lines is
+     enough, undone ones too (`whole`: every one of them); with none of its
+     own, its photo's or its song's own key, or the words waiting in Text's
+     box. A copy that will not read holds nothing: the drawing waits, and
+     nothing is lost. */
+  function starts(d) {
+    var P = global.SkriblPointPack, out = {};
+    function take(list, packed) {
+      (packed ? P.unpack(packed).points : list || []).forEach(function (q) { if (q && q.start) out[q.x + ',' + q.y + ',' + q.t] = true; });
+    }
+    (d.frames || []).forEach(function (f) { if (f) take(f.strokes, f.packed); });
+    take(d.strokes, d.packed);
+    take(d.redoStrokes, d.redoPacked);
+    return out;
+  }
+  function begun(d) { return (d.takes && d.takes[0] && d.takes[0].at) || 0; }
+  function carries(a, b, whole) {
+    try {
+      if (begun(a) && begun(b) && begun(a) !== begun(b)) return false;
+      var theirs = starts(a), mine = Object.keys(starts(b));
+      if (mine.length) return mine[whole ? 'every' : 'some'](function (k) { return theirs[k]; });
+      return ['photoMeta', 'musicMeta'].some(function (k) { return a[k] && b[k] && a[k].id && a[k].id === b[k].id; }) || (!!b.text && a.text === b.text);
+    } catch (_) { return false; }
+  }
+  // A drawing as it stands, in a few characters (done): its lines, their colours, its media and its waiting words.
+  function sum(d) {
+    var t = JSON.stringify([d.frames, d.packed, d.strokes, d.recolors, d.photoMeta || d.photo, d.musicMeta, d.text]), h = 0;
+    for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
+    return t.length + '.' + h;
+  }
+  var page = null;   // this page's own slot, once it is watched
+
   function slot(key) {
     var me = Math.random().toString(36).slice(2) + Date.now().toString(36);
     var OWNER = key + ':owner';
     var WAIT = key + ':waiting:';
     var KEPT = key + ':kept';   // sessionStorage: "Open it" kept this tab's drawing in Drafts
     var HOLDS = key + ':holds:';   // what each open page holds, by its bytes' ids (bytes(), below)
+    var DONE = key + ':done';      // drawings kept elsewhere as they stood, the last dozen (done, below)
+    var its = null;       // the editor's own word for what its page shows (watch)
+    var wrote = 0;        // when this page last wrote its drawing down
+    var from = null;      // the page whose drawing this one opened, while it shows it
+    var opened = null;    // ...and that drawing as it was then, where that page is open too
     var adopted = null;   // the owner record of the drawing this tab opened
     var frozen = false;   // set by "Open it": this page is about to reload
     var alive = {};       // writers that answered the roll call
@@ -208,10 +278,16 @@
       chan = new global.BroadcastChannel('skribl-tabs:' + key);
       chan.onmessage = function (e) {
         var m = e.data || {};
+        others = true;
         if (m.who) chan.postMessage({ here: me });
-        if (m.here) alive[m.here] = true;
+        if (m.here) {
+          alive[m.here] = true;
+          if (its && m.here === from && !opened) opened = its();
+        }
+        if (m.gone) delete alive[m.gone];
       };
     } catch (_) { chan = null; }
+    var others = !chan;   // another page of this editor has been heard from (or cannot be)
 
     /* WHAT THIS PAGE HOLDS, WRITTEN DOWN (the header: WHO HOLDS WHAT). Written
        when it changes, and again every ten minutes it is said, so that a page
@@ -283,12 +359,62 @@
       s.setItem(key, text);
       try { s.setItem(OWNER, JSON.stringify({ w: me, at: Date.now() })); } catch (_) {}
       adopted = null;
+      wrote = Date.now();
       try { s.removeItem(WAIT + me); } catch (_) {}
+    }
+
+    /* ONE DRAWING IN TWO TABS (the header). */
+    function watch(now) {
+      its = now;
+      page = { done: done, heard: function () { return others; } };
+      // Another tab has emptied the slot (New, Clear, a post): asked now, not only as this page goes. (With a line here
+      // not saved yet, that save is on its way, and takes the copy back.)
+      global.addEventListener('storage', function (e) { if (e.key === key && e.newValue === null) aside(); });
+      global.addEventListener('pagehide', function (e) { if (chan && !e.persisted) chan.postMessage({ gone: me }); });
+    }
+    function parsed(k) { try { return JSON.parse(ls().getItem(k)); } catch (_) { return null; } }
+    // A copy set aside (not moved by a save): `who`'s, and whose drawing is whole in it.
+    function put(who, at, data) {
+      var s = ls(), rec = JSON.stringify({ w: who, at: at, data: data, let: 1 }), P = global.SkriblPosted;
+      try { s.setItem(WAIT + who, rec); } catch (full) {
+        // Room is made as a save makes it (lib/posted.js), or there is none.
+        if (!P || !P.reclaim || !P.reclaim(rec.length)) throw full;
+        s.setItem(WAIT + who, rec);
+      }
+    }
+    function elsewhere(d) { return (parsed(DONE) || []).indexOf(sum(d)) >= 0; }
+    function aside() {
+      if (!its || frozen || !ls()) return;
+      try {
+        var d = its(), there = parsed(key), had = parsed(WAIT + me), S = global.SkriblSavedDrafts;
+        if (!d || (there && carries(there, d)) || elsewhere(d) || (S && S.unchanged && S.unchanged())) {
+          if (had && had.let) ls().removeItem(WAIT + me);   // one copy too many
+        } else if (!had || had.let) put(me, wrote || Date.now(), JSON.stringify(d));
+      } catch (e) { console.error('[skribl] the drawing here could not be kept beside another tab\u2019s:', e); }
+    }
+    function leave() {
+      try {
+        var cur = from && alive[from] && mine(owner()) && ls().getItem(key);
+        if (cur && !elsewhere(JSON.parse(cur))) put(from, Date.now(), cur);
+      } catch (e) { console.error('[skribl] a drawing let go could not be kept for the tab it came from:', e); }
+      from = opened = null;
+    }
+    /* As it stands; and, drawn on here since, as this page opened it, which is
+       how the page it came from still shows it. */
+    function done() {
+      var d = !frozen && ls() ? its() : null;
+      if (!d) return;
+      try {
+        var l = [sum(d)];
+        if (opened && carries(d, opened)) l.push(sum(opened));
+        ls().setItem(DONE, JSON.stringify(l.concat(parsed(DONE) || []).slice(0, 12)));
+      } catch (_) {}
     }
 
     function remove() {
       var s = ls();
       if (!s || frozen) return;
+      leave();
       try {
         if (mine(owner())) { s.removeItem(key); s.removeItem(OWNER); }
         s.removeItem(WAIT + me);
@@ -314,7 +440,7 @@
       } catch (_) { return false; }
     }
 
-    function adopt() { adopted = owner(); }
+    function adopt() { adopted = owner(); from = adopted && adopted.w; }
     // Would a write now move another tab's drawing aside? A tab closing with
     // nothing new must not: it would make its old drawing the newest.
     function wouldMove() {
@@ -330,10 +456,20 @@
         if (!k || k.indexOf(WAIT) !== 0) continue;
         try {
           var rec = JSON.parse(s.getItem(k));
-          if (rec && rec.data && rec.w !== me && !alive[rec.w]) out.push({ key: k, at: rec.at || 0, data: rec.data });
+          if (rec && rec.data && rec.w !== me && !alive[rec.w]) out.push({ key: k, at: rec.at || 0, data: rec.data, let: rec.let });
         } catch (_) {}
       }
-      return out.sort(function (a, b) { return b.at - a.at; });
+      // One set aside whose drawing is whole in the slot after all (New was undone), or that waits twice (two tabs
+      // showed it): no question of it.
+      var seen = {};
+      return out.sort(function (a, b) { return b.at - a.at; }).filter(function (w) {
+        var again = false;
+        try {
+          if (w.let) { var d = JSON.parse(w.data), t = sum(d); again = seen[t] || carries(parsed(key) || {}, d, true); seen[t] = true; }
+        } catch (_) {}
+        if (again) s.removeItem(w.key);
+        return !again;
+      });
     }
 
     /* Every drawing this slot keeps, as text, for whoever asks what they
@@ -452,6 +588,7 @@
 
     return { id: me, read: function () { var s = ls(); return s ? s.getItem(key) : null; },
              write: write, amend: amend, remove: remove, adopt: adopt, offer: offer, waiting: waiting, hide: hide, wouldMove: wouldMove,
+             watch: watch, aside: aside, leave: leave,
              texts: texts, hold: hold, held: held, unhold: unhold, frozen: function () { return frozen; } };
   }
 
@@ -690,6 +827,7 @@
 
   /* `line()`: the question's line itself ({ bar, words, open, later, x }), for a
      keeper with a store of its own; `words(at)` and `noRoom`, what it says. */
-  global.SkriblOtherTab = { slot: slot, line: line, words: waitingWords, noRoom: NO_ROOM,
+  global.SkriblOtherTab = { slot: slot, done: function () { if (page) page.done(); }, heard: function () { return !!page && page.heard(); },
+                            line: line, words: waitingWords, noRoom: NO_ROOM,
                             keepLater: keepLater, keepShown: keepShown, wordsAway: wordsAway, bytes: bytes };
 })(window);

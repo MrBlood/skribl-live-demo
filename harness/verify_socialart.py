@@ -1733,6 +1733,8 @@ with sync_playwright() as p:
             pg.wait_for_timeout(1200)
             refused10 = pg.evaluate(SHEET10)
             said10 = pg.evaluate("() => window.__said10")
+            KEPT10 = "() => JSON.parse(localStorage.getItem('skribl_autosave_v1:done') || '[]').length"
+            kept10 = [pg.evaluate(KEPT10)]
             pg.unroute_all()
             pg.route(lambda u: urllib.parse.urlsplit(u).path == "/posts",
                      lambda route: (sent10.append(route.request.post_data_json), route.continue_()))
@@ -1743,6 +1745,7 @@ with sync_playwright() as p:
             landed10 = {"path": urllib.parse.urlsplit(pg.url).path, "host": urllib.parse.urlsplit(pg.url).hostname,
                         "title": pg.evaluate("() => (document.querySelector('.art-title') || {}).textContent || ''"),
                         "pill": pg.evaluate("() => !!document.querySelector('.art-tag')")}
+            kept10.append(pg.evaluate(KEPT10))
             made10 = db("select p.public_id, p.is_art, p.words, p.title, s.payload_json from social_posts p join skribl_posts s"
                         " on s.public_id = p.skribl_id where p.id > ? order by p.id", (top10,))
             pts10 = None
@@ -1778,6 +1781,9 @@ with sync_playwright() as p:
                                                 "title": "Lanterns from the Pad", "pill": True}
                   and after10 == ["/skribl-pad", 40],
                   json.dumps({"landed": landed10, "back on the Pad": after10}))
+
+            check("...and once it is posted, not before, the Pad's other tabs are told it is kept: one still showing it has"
+                  " no need to keep it too (lib/othertab.js done; verify_twotabs)", kept10 == [0, 1], str(kept10))
 
             # 4. ADD TO A POST: handed into Make, nothing posted, nothing left handed over; the words written there
             # and posted, the post is the words and the drawing. The Pad keeps its drawing until then and after (the
