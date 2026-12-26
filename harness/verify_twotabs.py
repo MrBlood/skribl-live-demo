@@ -249,6 +249,13 @@ def another_file(b, ed, autosave=False):
     return text, want
 
 
+def early(t):
+    """The drawing on this canvas as it was after its first line, as a .skribl file somebody kept then."""
+    return t.pg.evaluate("""() => { const d = %s, f = d.frames[0], n = f.strokes.findIndex((p, i) => i && p.start);
+      f.strokes = f.strokes.slice(0, n); if (f.strokeGroups) f.strokeGroups = [n]; return JSON.stringify(d); }"""
+                         % ("serializeSkribl({ draft: true })" if t.ed == "Pad" else "serializeFlip()"))
+
+
 def open_file(t, text, want):
     t.pg.set_input_files("#draftInput", {"name": "another.skribl", "mimeType": "application/json", "buffer": text.encode()})
     until(t.pg, f"(w) => JSON.stringify(({t.e['lines']})()) === JSON.stringify(w)", arg=want, timeout=8000)
@@ -333,6 +340,7 @@ with sync_playwright() as p:
             text, want = another_file(b, ed)
             doors = {"New": lambda t: t.new(), "Clear, and another drawn at once": lambda t: (clear(t), t.line(80)),
                      "a file opened": lambda t: open_file(t, text, want),
+                     "an early version of it opened from a file": lambda t: (open_file(t, early(t), t.lines()[:1]), t.pg.wait_for_timeout(1300), t.kept()),
                      "every line undone, and another drawn": lambda t: (undo_all(t), t.line(80).done().kept()),
                      "drawn on, then New": lambda t: (t.line(80).done().kept(), t.new())}
             got = {}
@@ -592,6 +600,19 @@ with sync_playwright() as p:
             st = t.copies()
             check(f"{ed}: a file opened over it in the other tab: it waits, whole", opened == want and st["slot"] == want and st["waiting"] == [d], f"opened {opened}, {st}")
             ctx.close()
+            # An early version of the same drawing, kept as a file: one line of it is on the canvas still, and that is not all of it.
+            ctx, a, t, d = shared(b, ed)
+            open_file(t, early(t), d[:1])
+            t.pg.wait_for_timeout(1300)
+            t.kept()
+            opened = t.lines()
+            a.close()
+            st = t.copies()
+            t.close()
+            c = visit(ctx, ed)
+            check(f"{ed}: an early version of it, kept as a file, opened over it in the other tab: it waits, whole, and is asked about",
+                  opened == d[:1] and st == {"slot": d[:1], "waiting": [d]} and c.asked, f"opened {opened}, {st}, asked {c.asked}")
+            ctx.close()
             # Clear, and another drawn.
             ctx, a, t, d = shared(b, ed)
             clear(t)
@@ -603,8 +624,8 @@ with sync_playwright() as p:
             ctx.close()
             # Every line undone, and another drawn: kept there, and posted from there.
             got = {}
-            for how in ("kept", "posted"):
-                ctx, a, t, d = shared(b, ed)
+            for how in ("kept", "posted", "kept, and the first never heard from"):
+                ctx, a, t, d = shared(b, ed, asleep="never" in how)      # (then only its own asking, as it goes, keeps it)
                 gone = undo_all(t)
                 t.line(80).done().kept()
                 e = t.lines()
@@ -614,7 +635,7 @@ with sync_playwright() as p:
                 a.close()
                 got[how] = [gone, len(e), t.copies()["waiting"] == [d]]
                 ctx.close()
-            check(f"{ed}: every line undone in the other tab and another drawn, kept or posted: it is kept, whole",
+            check(f"{ed}: every line undone in the other tab and another drawn, kept or posted, the first heard from or not: it is kept, whole",
                   all(v == [[], 1, True] for v in got.values()), json.dumps(got))
 
     if part(5) and WHICH == "Pad":
@@ -724,6 +745,17 @@ with sync_playwright() as p:
         got = {k: ask(*v) for k, v in waits_.items()}
         check("nothing of it left in the newest copy: it waits, whole, and the newest stays the newest",
               all(g["kept"] == 1 and g["whole"] and g["slot"] for g in got.values()), json.dumps({k: [g["kept"], g["whole"]] for k, g in got.items()}))
+        # A PAGE THAT OPENED ANOTHER'S DRAWING, and posts before its next save: the drawing drawn on, or, every line undone, another.
+        POSTS = """async ([first, now]) => { const K = 'two.tabs.posts';
+          Object.keys(localStorage).filter(k => k.startsWith(K)).forEach(k => localStorage.removeItem(k));
+          localStorage.setItem(K, JSON.stringify(first)); localStorage.setItem(K + ':owner', JSON.stringify({ w: 'another', at: 1 }));
+          const s = SkriblOtherTab.slot(K); let shows = first; s.watch(() => shows); s.adopt();
+          const ch = new BroadcastChannel('skribl-tabs:' + K); ch.postMessage({ here: 'another' }); await new Promise(r => setTimeout(r, 120)); ch.close();
+          shows = now; SkriblOtherTab.done(); s.remove();
+          const w = JSON.parse(localStorage.getItem(K + ':waiting:another')); return w ? w.data === JSON.stringify(first) : 'nothing'; }"""
+        got = [c.pg.evaluate(POSTS, [{"strokes": D, "takes": T1}, x]) for x in ({"strokes": MORE, "takes": T1}, {"strokes": OTHER, "takes": T1})]
+        check("posted before its next save: the drawing it opened, drawn on, is in the post; every line undone and another drawn, it is not,"
+              " and waits for the tab it came from", got == ["nothing", True], str(got))
         room = ask({"strokes": OTHER, "takes": T2}, {"strokes": D, "takes": T1}, {"full": "room"})
         none = ask({"strokes": OTHER, "takes": T2}, {"strokes": D, "takes": T1}, {"full": "none"})
         # What the next visit drops of the copies set aside (`let`), and what it never drops.

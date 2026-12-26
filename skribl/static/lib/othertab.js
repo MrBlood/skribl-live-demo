@@ -406,10 +406,11 @@
     function open(w) { return !!alive[w.w]; }
     function shut(w) { return !alive[w.w]; }
     function aside() {
-      if (!its || frozen || !ls()) return;
+      if (!its || !ls()) return;
       try {
         var d = its(), there = parsed(key), had = parsed(WAIT + me), S = global.SkriblSavedDrafts;
-        if (!d || (there && carries(there, d)) || elsewhere(d) || (S && S.unchanged && S.unchanged())
+        // (One set aside for it already goes only when all of it is there: a file opened over it may be an early version of it.)
+        if (!d || (there && carries(there, d, !!had)) || elsewhere(d) || (S && S.unchanged && S.unchanged())
             // ...or it waits already, left by a tab that had opened it and has gone. (An open tab's copy is that tab's to take away.)
             || among(beside().filter(shut), d)) {
           if (had && had.let) ls().removeItem(WAIT + me);   // one copy too many

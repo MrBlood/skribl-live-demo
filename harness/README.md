@@ -571,7 +571,8 @@ stays a sleep.
   tab the browser throws away, one that never answered the other, and one
   asleep, by every door (what it drew on itself is never written over, and
   three tabs in a row hand it back one to the next); a file opened over it,
-  Clear, every line undone and another drawn; with its photo. AND NOTHING IS
+  an early version of itself kept as a file, Clear, every line undone and
+  another drawn; with its photo. AND NOTHING IS
   ASKED WHERE NOTHING IS LOST: drawn on in the other tab, New undone, posted
   or filed in Drafts from either tab, closed first; and once, not twice,
   where a tab that had opened it left it waiting already. Then the rule

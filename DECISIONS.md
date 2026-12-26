@@ -79192,6 +79192,11 @@ FOUND BY THE LONG RUN, AND BY READING IT ONCE MORE FOR THAT ONE (each a row, red
   was dropped, with the first asleep and still showing it.
 - The next visit's tidying read a drawing as whole in the newest by its lines alone, its photo and its waiting words
   not asked about. It asks for all of it now.
+- AN EARLY VERSION OF THE SAME DRAWING, kept as a file and opened over it in the second tab: one line of it is on that
+  canvas, so the first tab, closing, took it for the drawing further along and took back the copy the second had just
+  set aside for it. The later lines were nowhere. A copy already set aside goes only when ALL of it is in the newest.
+  (Found by reading why a break had stopped going red: a door's own word, `leave` at a file, was no longer the only
+  thing that kept what it kept, and the case where it still is was this one.)
 
 CHECKS: `verify_twotabs.py` (the Pad, and the rule asked of the module) and `verify_twotabs2.py` (the same sections on
 Flip): ROWS_A and ROWS_B rows. A tab asleep is emulated, and the suite says how: none of its page's listeners is called
