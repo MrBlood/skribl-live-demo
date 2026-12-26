@@ -2747,6 +2747,7 @@ with sync_playwright() as p:
         pg.wait_for_timeout(1600); kept(pg)
         two = open_pad(ctx)
         until(two, PHOTO_ON, timeout=8000)
+        two.click("#addTakePill"); two.wait_for_timeout(300)      # (a drawing brought back is a finished one: Keep drawing)
         ink(two, 60); kept(two); quiet(two)
         SLOT = "(k) => [JSON.parse(localStorage.getItem(k)).strokeGroups.length, Object.keys(localStorage).filter(x => x.indexOf(k + ':waiting:') === 0).length]"
         before = pg.evaluate(SLOT, KEY)
@@ -2760,9 +2761,10 @@ with sync_playwright() as p:
         # BY ITSELF, NOT WITH THE PEN DOWN.
         ctx, pg, errs, made, keys = owed(["pad:photo"], wrap=False)
         until(pg, "() => _missed.photo && !!window.askLater", timeout=8000)
+        pg.click("#addTakePill"); pg.wait_for_timeout(200)
         bx = pg.locator("#canvas").bounding_box()
-        pg.mouse.move(bx["x"] + 60, bx["y"] + 90); pg.mouse.down()
-        pg.evaluate("() => { window.__refuse({}); _againAt = performance.now(); }")
+        pg.mouse.move(bx["x"] + 60, bx["y"] + 90); pg.mouse.down(); pg.mouse.move(bx["x"] + 66, bx["y"] + 92)
+        pg.evaluate("() => { window.__refuse({}); _againAt = performance.now(); clearTimeout(_againTimer); _againTimer = _againN = 0; askLater(); }")
         for i in range(30):
             pg.mouse.move(bx["x"] + 60 + i * 4, bx["y"] + 90 + i % 3 * 2); pg.wait_for_timeout(90)
         down = [pg.evaluate("() => drawing"), pg.evaluate(HAS)["photo"], pg.evaluate("() => performance.now() > 0 && _againN")]
