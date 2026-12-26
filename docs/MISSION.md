@@ -113,6 +113,7 @@ Plain words, Cal's, each standing on quotes in the section after this one.
 - Never quietly undo something the owner chose; read the record first.
 - When trusted to decide, decide well and follow through.
 - Say thank you for what works, and say plainly what doesn't.
+- Every session works at max effort, from its first message.
 - Keep going without chatter; come back and finish if a session stalls; hand
   off so a fresh session starts grounded.
 - Never spend money without asking. Checks and audits earn their keep but
@@ -132,7 +133,7 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-228 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+230 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
 one added Dec 12 (the Studio), three Dec 13 (blooby.app only), three Dec 19
 (a drawing's words, the .bloob; tidying before a new session; a key for a
 certificate of authenticity), three Dec 20 (questions about direction:
@@ -145,8 +146,9 @@ with the drawing fitted to it, section 6; the canvas's edge, section 3;
 while people watch, section 6; the question of the three days, section 7,
 22), three Dec 23 (the flourish as a real stroke, one of them said Dec
 11; section 3), two Dec 24 (an answer that did not reach them, section
-5; the question of that morning, section 7, 23), and one Dec 25 (a button
-tells its outcome, section 4).
+5; the question of that morning, section 7, 23), one Dec 25 (a button
+tells its outcome, section 4), and two Dec 26 (max effort, always, one of them
+said Dec 20; section 5).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold. The other files are edited above their lines, so
 a `FUTURE.md:2398` or a `WORKING-AGREEMENTS.md:93` is read at the commit of
@@ -154,7 +156,7 @@ the day it was gathered (`git show 34ebff6b:FUTURE.md | sed -n 2398p`): Dec 1
 `34ebff6b`; Dec 12 `a20b6eb5`; Dec 13 `ed379353`; the Dec 19 quotes' FUTURE.md
 lines, settled Dec 20, `f7a6aa01`. Checked Dec 21: all ninety-seven such
 citations read right there. Dec 21's own name a section (`FUTURE.md` 6bc) or
-a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.md line; Dec 23's name a section (`FUTURE.md` 6aw); Dec 24's name DECISIONS.md lines; Dec 25's names a DECISIONS.md entry.
+a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.md line; Dec 23's name a section (`FUTURE.md` 6aw); Dec 24's name DECISIONS.md lines; Dec 25's and Dec 26's name a DECISIONS.md entry.
 
 ### How to read this
 
@@ -515,6 +517,8 @@ a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.m
 - Stopping for the week: "let's not start anything new" — Nov 22 — `DECISIONS.md:52905`
 - Of tidying before a new session: "Clean as thoroughly as possible. I think this repo is probably messy Make a cleaning up procedure.  The best way (the place you find the most mess) to tidy up before a next sessions.  Anticipate what might get lost and articulate it.  Be subtle nuanced and grounded in our philosophy.  Maintain the deluxe simplicity of power and intuition as kind comfort.  Integrated understanding and contentment.  The knowing that comes with art.  Fun intricacy and exacting truth in delivery.  Beautiful and simple (powerful)." — Dec 19, evening — `DECISIONS.md:68977` (what came of it: `docs/TIDY.md`)
 - Of the parked to-do items: "I'm not sure any of those things on the todo list need to be dealt with immediately, if at all." — Nov 26, as the session closed — `docs/NEXT-SESSION.md:41` as it stood Nov 27 (`git show f57b98c0:docs/NEXT-SESSION.md`; the file only points to the handoff since Dec 19)
+- Of a session's effort: "Why did effort switch back to medium. I want max effort to stay on! Always." — Dec 20, about 7:15 AM — `DECISIONS.md:69617`
+  - And when the next ones had gone on starting at medium: "You never start in max effort mode even though it I ask everytime.  Please write that in" — Dec 26, about 7:25 AM — `DECISIONS.md`, "Max effort, always"
 - Helpers only on request: "use a workflow" — (undated) — `docs/SESSION-CONTEXT.md:454`
 - Twenty minutes after asking "What comes next in the plan?", which Cal had answered while its tools were still running, where the app shows only a shortened line: "You have not told me the plan" — Dec 24, about 6:50 AM — `DECISIONS.md:75942`
 
@@ -548,6 +552,7 @@ a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.m
 - Never quietly undo something the owner chose; check suggestions against what is already there.
 - When trusted to decide, decide well and follow through.
 - Say thank you for what works, and say plainly what does not.
+- Max effort, always, from a session's first message.
 - Keep going without chatter, come back and finish if a session stalls, and hand off so a fresh session starts grounded.
 - When the owner asks, the answer comes whole and last, never in the middle of the work.
 - Never spend money without asking first.

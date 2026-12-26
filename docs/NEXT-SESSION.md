@@ -15,6 +15,12 @@ it points to the entry instead.
 
 ## How to begin
 
+OPEN IT AT MAX EFFORT, ALWAYS (the owner, Dec 20 and again Dec 26;
+WORKING-AGREEMENTS.md, "Max effort, always"): `create_session` with
+`effort: "max"`, then `get_session` on the new one to read `effort_level`
+back. The level is not handed down from the session that opens it. And the
+note's first paragraph after "new session" is always the one about it.
+
 The first message of the session after Dec 25's night, whole. It is written
 in the owner's voice because that is the note's form. THE OWNER DID NOT TYPE
 IT: their yeses are in the record, quoted and dated, never here. (The one
@@ -23,6 +29,9 @@ docs/NEXT-SESSION.md`.) For a later one, keep its shape and take its list
 from the newest handoff:
 
     Hi Cal, new session.
+
+    MAX EFFORT, ALWAYS. Read your own level before anything else
+    (get_session). If it isn't max, that is your first line to me.
 
     READ FIRST, in this order: docs/MISSION.md, docs/VISION.md,
     WORKING-AGREEMENTS.md, then in DECISIONS.md "Handoff, Dec 25 afternoon"
