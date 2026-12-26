@@ -545,8 +545,9 @@ with sync_playwright() as p:
                 e = t.lines()
                 if how == "posted":
                     post(t)
+                    t.new().line(120, 60).done().kept()      # (another after it, or the first tab finds the slot empty and is the newest again)
                 a.close()
-                got[how] = [gone, len(e), t.copies()["waiting"] == [d] or t.copies()["slot"] == d]
+                got[how] = [gone, len(e), t.copies()["waiting"] == [d]]
                 ctx.close()
             check(f"{ed}: every line undone in the other tab and another drawn, kept or posted: it is kept, whole",
                   all(v == [[], 1, True] for v in got.values()), json.dumps(got))
