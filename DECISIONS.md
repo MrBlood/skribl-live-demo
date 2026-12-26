@@ -79137,7 +79137,7 @@ LEARNED:
   that none leaps; how many are shown is the machine's. So the evidence is gathered until there is enough of it, and
   the leap is judged by time.
 
-## After v331 -- One drawing open in two tabs: nothing one tab does loses what the other still shows (the second cold read's sixth; Dec 25, about 5:10 to HOUR)
+## After v331 -- One drawing open in two tabs: nothing one tab does loses what the other still shows (the second cold read's sixth; Dec 25, about 5:10 to 8:25 PM)
 
 A WHOLE DRAWING, OLDER THAN THE TWO-TABS PHOTO FIX AND FOUND READING IT (A6 of its second cold read; told to the owner
 at 10:15 that morning as a fix of its own). Tab A draws D. Tab B opens the Pad and has D too. In B: New Skribl, and
@@ -79199,10 +79199,12 @@ FOUND BY THE LONG RUN, AND BY READING IT ONCE MORE FOR THAT ONE (each a row, red
   thing that kept what it kept, and the case where it still is was this one.)
 
 CHECKS: `verify_twotabs.py` (the Pad, and the rule asked of the module) and `verify_twotabs2.py` (the same sections on
-Flip): ROWS_A and ROWS_B rows. A tab asleep is emulated, and the suite says how: none of its page's listeners is called
+Flip): 33 and 25 rows. A tab asleep is emulated, and the suite says how: none of its page's listeners is called
 (this browser would not put one to sleep when asked). And one row in `verify_socialart.py`: a post from the Pad's own
 page in Blooby tells the other tabs, once it has gone and not before.
-SHOWN RED: BREAKS.
+SHOWN RED: fifty-four breaks (harness/tools/breaks.py, each on a copy of the code with a server of its own), every one
+red by its row's name, the controls green. FIVE HAD STOPPED GOING RED as the mend grew (two things now kept what one
+had), and each was asked what it was still for: that is where the early version of a drawing was found.
 
 WHAT IS LEFT, AND PUT TO THE OWNER THE SAME EVENING: a tab already asleep BEFORE the second one opened, and then thrown
 away without waking. The second cannot know it is there. Mending that would mean a question now and then about a
@@ -79211,9 +79213,20 @@ that is asleep look the same). CAL'S PICK: leave it.
 THE THIRD KEEPER HAS THE SAME HOLE: a drawing made over a page, in Make's Draw (lib/composekeep.js: a page with
 nothing new writes nothing as it goes). Its own pull request, next.
 
-WHAT IT ADDS TO A FIRST OPEN (verify_firstopen): FIRSTOPEN.
+WHAT IT ADDS TO A FIRST OPEN (verify_firstopen): 1,580 B to the Pad's, 517,797 to 519,377 of the 520,000 it is allowed
+(623 left: the next thing the Pad gains at its opening has to bring its own room); Flip's is 541,367 of 560,000, the
+Pad's in a post box 528,227 of 530,000. No file more.
 
-RUN: SUITES.
+RUN: the long run, fifty-four suites three at a time, on the tree before the last word of this (81e340d): 52 green, and
+two red for one reason, verify_drafts 101/109 and verify_padedges 41/42, the same again alone. A guard had been taken
+out that evening because no break of it went red in the new suite ("Open it" files the drawing on screen and reloads,
+and the page must not set it aside again as it goes); in a tab on its own it is all there is. Put back, with a row of
+its own. Then, on the final code, the ten suites that open a drawing from the question or weigh the first open, 10/10:
+verify_drafts 109/109, verify_padedges 42/42, verify_clouddrafts 121/121, verify_ownbytes 48/48, 49/49 and 39/39,
+verify_flipdraft 28/28, verify_firstopen 17/17, verify_twotabs 33/33 and 25/25; and the merge gate's own list, 25/25.
+REHEARSED (harness/tools/rehearse.py): from main, 33/33, and from the version before each drawing had its own bytes
+(`--before 7bd9dff`), 33/33. Its two rows about that version had gone stale the day it stopped being main; they ask
+by which version is before now. NOT RUN: the full battery, which main runs after the merge.
 
 NOT TESTED HERE: an iPhone's Safari and Edge on Windows with two real tabs (docs/DEVICE-CHECKLIST.md, "One drawing open
 in two tabs"). Whether a tab asleep is told as it is closed is the engine's; where it is not, the other tab has set
@@ -79228,5 +79241,7 @@ LEARNED:
   filed, undone, closed first. Each false question was found by reading the mend for who would be asked, and why.
 - WHERE THREE WAYS KEEP ONE THING, EACH HAS A ROW THAT TAKES THE OTHER TWO AWAY: a tab that never answered (only its
   own hearing), a tab asleep (only the other's care), lines undone (only the asking as it goes).
+- A GUARD NO BREAK TURNS RED HERE MAY BE HELD BY ANOTHER SUITE. It goes only once the suites of everything that calls
+  that code have run without it.
 - A RED THAT IS ONLY A QUESTION TOO MANY IS A REASON TO READ THE WHOLE MEND AGAIN. The long run's one red was a
   nuisance; reading for it found a way the mend itself lost a line.
