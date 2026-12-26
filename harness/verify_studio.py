@@ -192,6 +192,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from assertions import make_check
+import waits  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PART = os.environ.get("STUDIO_PART", "")
@@ -2033,6 +2034,7 @@ with sync_playwright() as p:
             # Blooby's, which opens it; Blooby's names its rows for the Pad and Flip, each opening that one's.
             pg.goto(BASE + "/skribl-pad")
             pg.wait_for_function("() => !!(window.SkriblName && window.SkriblName.get)", timeout=30000)
+            waits.help_in(pg)
             how = pg.evaluate("""() => { const d = document.getElementById('helpDrawer'); const o = document.querySelector('.ask-out');
                 const row = [...document.querySelectorAll('.menu-item-text')].find(e => /works/.test(e.textContent));
                 return { drawer: d && d.getAttribute('aria-label'), row: row ? row.firstChild.textContent : null,

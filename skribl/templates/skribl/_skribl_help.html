@@ -1,9 +1,24 @@
 {% set _bn = skribl_brand.label if (skribl_brand and skribl_brand.mark) else 'Skribl' %}{% from 'skribl/_skribl_marks.html' import mark %}
 {# =====================================================================
    Shared "How it works" help drawer — one source of truth for Skribl Pad
-   and Flip. Included by both templates:
-       {% with kind='pad'  %}{% include 'skribl/_skribl_help.html' %}{% endwith %}
-       {% with kind='flip' %}{% include 'skribl/_skribl_help.html' %}{% endwith %}
+   and Flip: its PAGES, everything under the drawer's title, the example
+   full screen, and the little book.
+
+   NOT IN THE EDITORS' PAGES SINCE DEC 26 (FUTURE.md 6ay 18b, "drawing
+   first"). They were two fifths of the Pad's page, and every open waited
+   for them: the first, and every one after, for the page itself is asked
+   for each time. skribl/helppages.py renders this template and sends it as
+   one file of the page's own (help/pages/how-pad.js, its address its content),
+   which comes once the page is up and puts these where they always stood
+   (_skribl_vendor.html, skriblLoadHelp). The drawer itself, its title and
+   its close are in the page: _skribl_help_frame.html.
+
+   Its three parts, between the marks: what goes in the drawer under its
+   title; the example full screen, last in the drawer; the little book,
+   after it. NOTHING HERE MAY DIFFER BY ANYTHING BUT WHAT helppages.py
+   HANDS IT: the page names this file by its content, and whoever asks for
+   it is answered by rendering it again.
+
    Sections common to both apps are written once here; app-specific bits are
    gated on `kind`. Markup + classes match styles.css (.help-drawer, .accordion,
    .help-step, .help-tip, .help-pill), so each app's existing open/close +
@@ -12,13 +27,6 @@
 {% set kind = kind | default('pad') %}
 {% set is_flip = (kind == 'flip') %}
 {% set unit = 'page' if is_flip else 'drawing' %}
-<div id="helpDrawer" class="help-drawer" role="dialog" aria-modal="true" aria-label="{{ W.how }}" hidden>
-  <div class="help-backdrop" id="helpBackdrop"></div>
-  <div class="help-drawer-inner">
-    <div class="help-drawer-head">
-      <span>What would you like to do?</span>
-      <button type="button" id="helpClose" class="help-close" aria-label="Close help drawer">{{ mark('close') }}</button>
-    </div>
     {# ---- ASK (owner, after v323: the Ask mock, "All yes"; FUTURE.md 6p) ----
        How it works opens on one question in your own words. The field stays up
        under the title as the page scrolls; empty, the page below is Ask's home
@@ -453,7 +461,7 @@
     </section>
     {# An answer: its example, its steps, Show me, and what is related (lib/ask.js). #}
     <section class="ask-answer" id="askAnswer" hidden></section>
-  </div>
+<!--/-->
   {# ---- FULL SCREEN (lib/helplearn.js) ----------------------------------
      A tap on any example opens it large over the panel (owner: "we should
      be allowed to click ... and have it full screen"). A replay gets a player
@@ -470,7 +478,7 @@
       </div>
     </div>
   </div>
-</div>
+<!--/-->
 {# THE LITTLE BOOK (lib/book.js; owner, after v323: the little book mock,
    "Yes to all as long as it's kind"). What Ask's New here? opens: one idea a
    page, its example playing, Draw along on a drawing page (lib/drawalong.js).

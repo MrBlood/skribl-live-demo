@@ -14,6 +14,7 @@ The strokes are never destroyed, which is what makes that safe.
 from playwright.sync_api import sync_playwright
 from assertions import make_check
 import browsing
+import waits  # noqa: E402
 import os
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
@@ -109,11 +110,13 @@ with sync_playwright() as p:
     check("no page errors across every resize and export", not errs, "; ".join(errs[:2]))
 
     print("\nHELP — 'How it works' describes what the app now does")
+    waits.help_in(pg)
     flip_help = pg.content()
     for phrase in ("9:16", "Onion skin", "hold", "Size", "Pages"):
         check(f"Flip help mentions {phrase!r}", phrase in flip_help)
     pad = ctx.new_page()
     browsing.goto(pad, BASE, "/skribl-pad")
+    waits.help_in(pad)
     pad_help = pad.content()
     check("Pad help explains New Skribl can be undone",
           "Undo" in pad_help and "New Skribl" in pad_help)

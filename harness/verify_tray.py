@@ -36,6 +36,7 @@ the first version of this suite did not catch:
 import sys
 from assertions import make_check
 import browsing
+import waits  # noqa: E402
 import os
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
@@ -636,6 +637,7 @@ with sync_playwright() as p:
         hp = browser.new_page(viewport={"width": 1200, "height": 950})
         hp.goto(BASE + _path, wait_until="load")
         hp.wait_for_timeout(900)
+        waits.help_in(hp)
         cov = hp.evaluate("""(reg) => {
             const ids = window[reg].list();   // list() returns ids, not objects
             const documented = [...document.querySelectorAll("[data-help-tool]")]

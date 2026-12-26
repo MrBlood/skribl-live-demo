@@ -463,8 +463,7 @@
        slow first open wrote the words 5 to 9 s in, after their safety net had
        shown the typed ones ("it shows the old draw anything while it loads"). #}
     <script src="{{ skribl_asset('lib/handwords.js') }}" async></script>
-    {% with kind='flip' %}{% include 'skribl/_skribl_help.html' %}
-{% endwith %}
+    {% include 'skribl/_skribl_help_frame.html' %}
 {# Your Skribls moved to the profile page (/library) in v304; the drawer is not included here. #}
 {% include 'skribl/_skribl_report.html' %}
     {% with kind='flip' %}{% include 'skribl/_skribl_export.html' %}{% endwith %}
@@ -530,7 +529,7 @@
      has the exact reproduce command). Until this file is present GIF export shows
      a friendly message, so a missing file never breaks anything else.
      Classic script: it must execute before flip.js below. #}
-  {% include 'skribl/_skribl_vendor.html' %}
+  {% with help_which='how-flip' ~ ('-post' if compose else '') %}{% include 'skribl/_skribl_vendor.html' %}{% endwith %}
   <script src="{{ skribl_asset('lib/marks.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/slidernudge.js') }}" defer></script>
 <script src="{{ skribl_asset('lib/media_validation.js') }}" defer></script>
@@ -708,14 +707,14 @@
      for sound. #}
   <script src="{{ skribl_asset('lib/audiosession.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/posted.js') }}" defer></script>
-  {# HOW IT WORKS' OWN SCRIPTS COME ONCE THE PAGE IS UP (_skribl_vendor.html,
-     skriblLoadHelp; Dec 23): the search (lib/helpsearch.js), the examples at
+  {# HOW IT WORKS' PAGES AND ITS OWN SCRIPTS COME ONCE THE PAGE IS UP (_skribl_vendor.html,
+     skriblLoadHelp; Dec 23 and 26): its pages (_skribl_help.html), the search (lib/helpsearch.js), the examples at
      its top (lib/helplearn.js, which fetches the in-post player and the
      examples only when the panel first opens), Ask (lib/ask.js: one question
      in your own words, with Show me), the little book behind Ask's New here?
      and Draw along from its pages (lib/book.js, lib/drawalong.js). In that
      order still, and after the card below: Show me uses its cards. #}
-  {# The card on the button: hold it, rest on it, or ? for names (lib/learncard.js). It reads How it works' examples off the page as a card is shown. #}
+  {# The card on the button: hold it, rest on it, or ? for names (lib/learncard.js). It reads How it works' examples off its pages as a card is shown. #}
   <script src="{{ skribl_asset('lib/learncard.js') }}" defer></script>
   {# The menu's Pad | Flip switch glides before it goes (lib/editorswitch.js); it hears the tap after each editor's leave guard. #}
   <script src="{{ skribl_asset('lib/editorswitch.js') }}" defer></script>

@@ -73,6 +73,7 @@ from pathlib import Path
 
 from assertions import make_check
 import browsing
+import waits
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 STATIC = Path(__file__).resolve().parent.parent / "skribl" / "static"
@@ -211,6 +212,53 @@ with sync_playwright() as p:
                   not q.evaluate("() => !!document.querySelector('.lc-card')"))
             c.close()
         part("hold", hold)
+
+        # 1b. held before How it works' pages have come (Dec 26: they hold its examples, and come once the page is up)
+        def early():
+            c = b.new_context(color_scheme="light", **PHONE)
+            c.add_init_script(FORCE + "try { localStorage.setItem('skribl.learncard.note.v1', '1'); } catch (e) {}")
+            q = c.new_page()
+            errs, held = [], []
+            q.on("pageerror", lambda e: errs.append(str(e)))
+            q.route("**/help/pages/*", lambda r: held.append(r))
+            browsing.goto(q, BASE, route)
+            q.wait_for_timeout(700)
+            q.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
+            cdp = c.new_cdp_session(q)
+            touch_hold(q, cdp, "#penToolBtn", 700)
+            card = q.evaluate(CARD)
+            place = q.evaluate(PLACE, "#penToolBtn")
+            check(f"{name}: held before its example has come, Pen's card says its words all the same, whole and painted, and no picture",
+                  held and card and card["name"] == "Pen" and card["painted"] and card["rowsPainted"] and card["ok"] and not card["example"]
+                  and place["whole"] and place["clear"] and not place["cut"] and not errs, f"{len(held)} held; {card}; {place}; {errs[:2]}")
+            q.click(".lc-card .lc-ok")
+            # A colour picked meanwhile is on Recolor's tip once the pages come (the tip wears the pen's: lib/recolor.js),
+            # and so is what the Help cards switch says of holding (off: where to turn it on).
+            q.evaluate("() => { document.querySelector(\"#colorGroup .color-dot[data-color='#ef4444' i], #colorGroup .color-dot[data-color]:nth-child(3)\").click(); SkriblLearnCard.setOn(false); }")
+            pen = q.evaluate("() => document.querySelector('#recolorBtn .rc-inks').style.getPropertyValue('--recolor-ink')")
+            for r in held:
+                r.continue_()
+            waits.help_in(q)
+            q.wait_for_timeout(200)
+            wears = q.evaluate("""() => ({ tip: document.querySelector('.help-tip .rc-inks').style.getPropertyValue('--recolor-ink'),
+                names: document.querySelector('#learnNames .learn-names-sub').textContent, ask: document.getElementById('helpAskButtons').textContent,
+                shown: getComputedStyle(document.getElementById('penToolBtn')).display !== 'none' })""")
+            check(f"{name}: ...what they say of now is true as they come: Recolor's tip in the pen's colour, the Help cards switch off",
+                  pen and pen != "#7c5cff" and wears["tip"] == pen and "off, in Settings" in wears["names"] and "turn on Help cards" in wears["ask"],
+                  f"pen {pen}; {wears}")
+            q.evaluate("() => SkriblLearnCard.setOn(true)")
+            touch_hold(q, cdp, "#penToolBtn", 700)
+            card = q.evaluate(CARD)
+            check(f"{name}: ...and held again once it has, with its example", card and card["example"] and not errs, f"{card}; {errs[:2]}")
+            q.click(".lc-card .lc-ok")
+            q.evaluate("() => openHelpDrawer()")
+            q.wait_for_timeout(700)
+            q.evaluate("() => document.getElementById('learnNames').click()")
+            q.wait_for_timeout(900)
+            tags = q.evaluate("() => [document.getElementById('helpDrawer').hidden, document.querySelectorAll('.lc-tag').length]")
+            check(f"{name}: ...and Name every button, which came with them, closes How it works and names them", tags[0] and tags[1] >= 6, str(tags))
+            c.close()
+        part("early", early)
 
         # 2. old jobs
         def jobs():

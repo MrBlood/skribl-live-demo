@@ -37,6 +37,7 @@ from urllib.parse import urlsplit
 
 from flask import Blueprint, url_for
 
+from . import helppages
 from .brand import page_words, set_brand_resolver
 from .core import SKRIBL_VERSION
 from .creation import (CreatedPost, ReplacedPost, SkriblIdempotencyRace, SkriblRejected,
@@ -627,8 +628,11 @@ def create_blueprint(session=None, url_prefix=None,
                 # The words a page says for the app and for what you make:
                 # Skribl's, or where a host's brand names the app, the host's
                 # name and "drawing" ("flip" in Flip). brand.py page_words.
-                "skribl_words": page_words}
+                "skribl_words": page_words,
+                # Where the page asks for How it works' pages (helppages.py).
+                "skribl_help_pages": lambda which, brand, studio: helppages.address(bp, which, brand, studio)}
     register_routes(bp, index_route=index_route)
+    helppages.register(bp)
     register_security(bp, SKRIBL_VERSION, player_target=player_target, home=home)
     return bp
 

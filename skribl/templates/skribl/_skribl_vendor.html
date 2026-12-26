@@ -34,10 +34,18 @@
    loaded and is idle (skriblLoadHelp, below), one after another in the order
    the page had them, and then the search is started as each editor started
    it. A tap that needs them sooner asks for them and waits (each editor's
-   openHelpDrawer, a help card's More, a host's "show its help"). The drawer's
-   own markup is still the page's; the card on a button (lib/learncard.js)
-   still comes with the page, since a button can be held from the first
-   moment. #}
+   openHelpDrawer, a help card's More, a host's "show its help"). The card on a
+   button (lib/learncard.js) still comes with the page, since a button can be
+   held from the first moment.
+
+   AND ITS PAGES THE SAME WAY (Dec 26, the next piece): everything under the
+   drawer's title was two fifths of the page itself, which is asked for at
+   every open. `helppages` is that markup, a script of the page's own
+   (skribl/helppages.py) that puts it where it always stood, before the
+   scripts that start on it. The six are asked for together and run one after
+   another, so a tap that cannot wait for idle waits for one trip and not six.
+   Where they cannot come (no signal, and never here before) the drawer opens
+   and says so, and Retry asks again. `help_which` is the page's own. #}
 <script nonce="{{ csp_nonce }}">
   {#- Content-busted URLs, resolved server-side. Presence here means the file is
       deployed and reachable — which is exactly what the export sheet needs to
@@ -53,6 +61,7 @@
     owed: {{ skribl_asset('editor_owed.js') | tojson }},
     tostudio: {{ skribl_asset('lib/tostudio.js') | tojson }},
     textlook: {{ skribl_asset('lib/textlook.js') | tojson }},
+    helppages: {{ skribl_help_pages(help_which, skribl_brand, skribl_studio) | tojson }},
     helpsearch: {{ skribl_asset('lib/helpsearch.js') | tojson }},
     helplearn: {{ skribl_asset('lib/helplearn.js') | tojson }},
     ask: {{ skribl_asset('lib/ask.js') | tojson }},
@@ -81,13 +90,19 @@
     return window._skriblVendorLoads[name];
   };
 
-  {#- How it works' own scripts, once: in the page's old order, then the search
-      started (each editor did that as it booted, when they came with the page).
-      window.SkriblHelpReady says they are in. A load that fails is asked for
-      again by the next call. #}
+  {#- How it works, once: its pages, then its own scripts in the page's old order,
+      then the search started (each editor did that as it booted, when they came
+      with the page). window.SkriblHelpReady says all of it is in. A load that
+      fails is asked for again by the next call. #}
   window.skriblLoadHelp = function () {
     if (window._skriblHelp) return window._skriblHelp;
-    window._skriblHelp = ['helpsearch', 'helplearn', 'ask', 'drawalong', 'book'].reduce(function (before, name) {
+    var parts = ['helppages', 'helpsearch', 'helplearn', 'ask', 'drawalong', 'book'];
+    parts.forEach(function (name) {
+      var l = document.createElement('link');
+      l.rel = 'preload'; l.as = 'script'; l.href = window.SKRIBL_VENDOR[name];
+      document.head.appendChild(l);
+    });
+    window._skriblHelp = parts.reduce(function (before, name) {
       return before.then(function () { return window.skriblLoadVendor(name); });
     }, Promise.resolve()).then(function () {
       if (window.SkriblHelpSearch) window.SkriblHelpSearch.init();
@@ -96,6 +111,17 @@
     }, function (e) { window._skriblHelp = null; throw e; });
     return window._skriblHelp;
   };
+  {#- Retry, in a drawer opened before its pages could come: they start on it as on
+      any opening, which is what they listen for. #}
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('#helpRetry')) return;
+    window.skriblLoadHelp().then(function () {
+      var d = document.getElementById('helpDrawer');
+      if (d.hidden) return;
+      d.hidden = true; d.hidden = false;
+      document.getElementById('helpClose').focus({ preventScroll: true });
+    }, function () { /* still no signal: the lines stay */ });
+  });
   window.addEventListener('load', function () {
     function come() { window.skriblLoadHelp().catch(function () { /* asked for again as it is needed */ }); }
     if (window.requestIdleCallback) window.requestIdleCallback(come, { timeout: 4000 }); else setTimeout(come, 1200);

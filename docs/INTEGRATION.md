@@ -3437,7 +3437,10 @@ Pad, Flip and the library register `/sw.js`, so
 they open without a signal. In an ordinary browser tab nothing is registered. It answers only two kinds of request: a navigation to the Pad, Flip or
 the library, which goes to the network first, every time, and is answered from
 the last copy only when the network fails; and Skribl's content-hashed static
-files. Everything else, your pages included, passes through untouched, as if no
+files. (One of those is not on disk: How it works' pages, `help/pages/` in the
+static folder's addresses, are rendered in your brand's words. If a server of
+yours hands out Skribl's static files itself, let that folder through to the
+app.) Everything else, your pages included, passes through untouched, as if no
 worker were there. Mounted under a prefix, the worker's scope is the prefix and
 it never sees your pages. Mounted at your site's root beside a homepage of
 yours, it is registered once for each of its own pages (`/skribl-pad`, `/flip`,

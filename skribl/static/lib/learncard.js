@@ -352,9 +352,18 @@
   // THE WATCH, the examples' markup: the editors' How it works section, or a
   // host's <template> of the same (the Skribl site's, base.html), whose
   // players stay out of the page until a card plays one. Its attributes are
-  // the element's; its examples are its content.
-  var watchEl = document.getElementById('helpWatch');
-  var watch = watchEl && watchEl.content ? watchEl.content : watchEl;
+  // the element's; its examples are its content. Looked for as a card is
+  // shown, never as the page loads: the editors' comes once the page is up
+  // (_skribl_vendor.html, skriblLoadHelp). A card held in the moment before it
+  // has says its words without a picture, and the next one has it.
+  var watchEl = null, watch = null;
+  function findWatch() {
+    if (!watch) {
+      watchEl = document.getElementById('helpWatch');
+      watch = watchEl && watchEl.content ? watchEl.content : watchEl;
+    }
+    return watch;
+  }
   var ready = null, payloads = {};
   function loadPlayer() {
     if (ready) return ready;
@@ -374,7 +383,7 @@
     try { return !!document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028"'); } catch (e) { return true; }
   }());
   function picture(spec, box) {
-    if (!watch) return null;
+    if (!findWatch()) return null;
     var light = document.documentElement.getAttribute('data-theme') === 'light';
     if (spec.clip) {
       var src = watch.querySelector('.learn-clip[data-clip-name="' + spec.clip + '"]');
@@ -845,6 +854,7 @@
       : 'Or turn on Help cards, in Settings, and ask the buttons themselves.';
   }
   window.addEventListener('storage', function (e) { if (e.key === OFF_KEY) syncSwitch(); });
+  document.addEventListener('skribl:help', syncSwitch);   // How it works' pages have come (helppages.py), and say it too
 
   document.addEventListener('DOMContentLoaded', function () {
     var cseg = document.getElementById('cardSeg');
@@ -853,13 +863,13 @@
       if (b) setCardsOn(b.getAttribute('data-cards') === 'on');
     });
     syncSwitch();
-    var namesBtn = document.getElementById('learnNames');
-    if (namesBtn) {
-      namesBtn.addEventListener('click', function () {
-        if (typeof window.closeHelpDrawer === 'function') window.closeHelpDrawer();
-        setTimeout(function () { tags(true); }, 420);
-      });
-    }
+    // Heard on the page, not on the button: How it works' pages, which hold it,
+    // come after this.
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest || !e.target.closest('#learnNames')) return;
+      if (typeof window.closeHelpDrawer === 'function') window.closeHelpDrawer();
+      setTimeout(function () { tags(true); }, 420);
+    });
 
     if (live && !HOST && window.top === window && !/[?&]compose=1\b/.test(location.search)) {
       var helloComing = !!document.getElementById('skriblHello');

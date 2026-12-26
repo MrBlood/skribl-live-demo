@@ -41,6 +41,7 @@ import sys
 import urllib.error
 import urllib.request
 from assertions import make_check
+import waits  # noqa: E402
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 API = BASE + "/api/skribls"
@@ -820,6 +821,7 @@ with sync_playwright() as p:
           f"{len(foot.split())} words: {foot[:160]}")
     pd2.goto(f"{BASE}/skribl-pad", wait_until="load")
     pd2.wait_for_timeout(1200)
+    waits.help_in(pd2)
     _tip = pd2.evaluate("""() => {
         const d = document.getElementById('helpDrawer'); if (!d) return null;
         const t = [...d.querySelectorAll('.help-tip')].find(

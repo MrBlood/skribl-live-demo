@@ -42,6 +42,7 @@ import os
 import sys
 from assertions import make_check
 import browsing
+import waits  # noqa: E402
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 
@@ -290,6 +291,7 @@ with sync_playwright() as p:
           shape["colors"] == ["#ffffff"], str(shape["colors"]))
 
     print("\nTHE HELP SAYS WHAT IT CANNOT DO")
+    waits.help_in(page)
     help_txt = page.evaluate("""() => {
       const tips = [...document.querySelectorAll('.help-tip')];
       const t = tips.find(e => (e.querySelector('.help-pill')||{}).textContent === 'Tween');

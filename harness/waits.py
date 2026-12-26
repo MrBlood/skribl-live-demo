@@ -68,6 +68,14 @@ def sized(page, width, height, ms=10000):
                  f"the page to be {int(width)}x{int(height)}", ms)
 
 
+def help_in(page, ms=20000):
+    """How it works is in: its pages and its scripts, which come once an editor is up and idle, not with its page
+    (_skribl_vendor.html skriblLoadHelp; the scripts since Dec 23, the pages since Dec 26). Asked for here, so a check
+    that reads what How it works says reads all of it, and never an empty drawer on a busy runner."""
+    page.evaluate("() => { if (window.skriblLoadHelp) window.skriblLoadHelp().catch(() => {}); }")
+    return until(page, "() => window.SkriblHelpReady === true", "How it works to come", ms)
+
+
 # Flip, music chosen: its tab dot is lit (not pending) and the media spill to
 # IndexedDB has finished, so a reload now can bring it back.
 FLIP_MUSIC_SAVED = """() => { const d = document.getElementById('musicTabDot');

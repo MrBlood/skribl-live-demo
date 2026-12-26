@@ -209,14 +209,69 @@ try:
                 pg.fill("#helpSearch", "loop")
                 pg.wait_for_timeout(500)
                 helped = pg.evaluate("""() => ({ ready: !!window.SkriblHelpReady, often: document.querySelectorAll('#askOften > *').length,
-                    answers: !document.getElementById('helpLook').hidden || !document.getElementById('askBest').hidden })""")
+                    answers: !document.getElementById('helpLook').hidden || !document.getElementById('askBest').hidden,
+                    tips: document.querySelectorAll('#helpDrawer .help-tip').length, book: !!document.getElementById('bookRoot') })""")
                 pg.keyboard.press("Escape")
             except Exception as e:  # noqa: BLE001 -- the row says what stopped it
                 helped = {"error": str(e).splitlines()[0][:120]}
-        check("...and How it works opens there whole, its search answering: its own scripts, which come once the page is up,"
-              " were kept as they came",
-              came and bool(helped) and bool(helped.get("ready")) and helped.get("often", 0) >= 3 and bool(helped.get("answers")),
+        check("...and How it works opens there whole, every page of it, its search answering: its pages and its own scripts, which come"
+              " once the page is up, were kept as they came",
+              came and bool(helped) and bool(helped.get("ready")) and helped.get("often", 0) >= 3 and bool(helped.get("answers"))
+              and helped.get("tips", 0) >= 60 and bool(helped.get("book")),
               f"came with a signal: {came}; with none: {helped}")
+        # A PHONE THEY NEVER REACHED (Dec 26): closed in the moment between the page and what comes after it, and opened next
+        # with no signal. The drawer opens and says so, kindly, with nothing thrown and nothing blank; and once there is a
+        # signal, Retry brings them in where it stands.
+        lost, back = None, None
+        LOST = """() => { const d = document.getElementById('helpDrawer'), l = document.getElementById('helpLost'), r = document.getElementById('helpRetry');
+            const seen = (e) => { if (!e || !e.getClientRects().length) return false; const q = e.getBoundingClientRect(),
+              a = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return !!a && (a === e || e.contains(a)); };
+            return { open: !d.hidden, says: l ? l.innerText.replace(/\\s+/g, ' ').trim() : null, retry: seen(r), close: seen(document.getElementById('helpClose')),
+              tips: d.querySelectorAll('.help-tip').length, ask: seen(document.getElementById('helpSearch')) }; }"""
+        if booted:
+            try:
+                gone = pg.evaluate("""async () => { let n = 0; for (const k of await caches.keys()) { const c = await caches.open(k);
+                    for (const r of await c.keys()) if (/\\/help\\/pages\\//.test(r.url)) { await c.delete(r); n++; } } return n; }""")
+                ctx.new_cdp_session(pg).send("Network.clearBrowserCache")
+                pg.reload(wait_until="load")
+                pg.wait_for_function(BOOTED, timeout=10000)
+                pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); document.getElementById('menuBtn').click(); }")
+                pg.wait_for_timeout(250)
+                pg.evaluate("() => document.getElementById('helpItem').click()")
+                pg.wait_for_function("() => !document.getElementById('helpDrawer').hidden", timeout=15000)
+                pg.wait_for_timeout(500)
+                lost = dict(pg.evaluate(LOST), let_go=gone)
+                pg.click("#helpRetry")
+                pg.wait_for_timeout(900)
+                lost["after a Retry with none"] = pg.evaluate(LOST)["says"]
+                if not up():
+                    raise RuntimeError("the instance did not restart")
+                pg.click("#helpRetry")
+                pg.wait_for_function("() => window.SkriblHelpReady === true", timeout=15000)
+                pg.wait_for_timeout(600)
+                back = dict(pg.evaluate(LOST), often=pg.evaluate("() => document.querySelectorAll('#askOften > *').length"),
+                            examples=pg.evaluate("() => document.querySelectorAll('#helpWatch .learn-card').length"),
+                            focus=pg.evaluate("() => document.activeElement && document.activeElement.id"))
+                pg.fill("#helpSearch", "loop")
+                pg.wait_for_timeout(400)
+                back["answers"] = pg.evaluate("() => !document.getElementById('helpLook').hidden || !document.getElementById('askBest').hidden")
+                pg.keyboard.press("Escape"); pg.keyboard.press("Escape")
+                pg.wait_for_timeout(500)
+                last = pg.evaluate(NONCE)
+                down()
+                pg.reload(wait_until="load")
+                pg.wait_for_function(BOOTED, timeout=10000)
+            except Exception as e:  # noqa: BLE001 -- the row says what stopped it
+                lost = lost or {"error": str(e).splitlines()[0][:160]}
+                back = back or {"error": str(e).splitlines()[0][:160]}
+        check("where its pages never reached the phone, the drawer opens all the same and says so, with Retry and its close to press,"
+              " and a Retry with still no signal changes nothing",
+              bool(lost) and lost.get("let_go", 0) >= 1 and lost.get("open") and lost.get("retry") and lost.get("close") and lost.get("tips") == 0
+              and "couldn’t load" in (lost.get("says") or "") and "Check your connection" in (lost.get("says") or "")
+              and lost.get("after a Retry with none") == lost.get("says"), str(lost))
+        check("...and with the signal back, Retry brings them in where it stands: every page, its examples, Ask's home, its search",
+              bool(back) and back.get("open") and back.get("says") is None and back.get("tips", 0) >= 60 and back.get("often", 0) >= 3
+              and back.get("examples", 0) >= 20 and back.get("ask") and back.get("answers") and back.get("focus") == "helpClose", str(back))
         check("...from the last page that loaded, not an older one",
               booted and pg.evaluate(NONCE) == last, f"{pg.evaluate(NONCE)!r} vs {last!r}")
         try:

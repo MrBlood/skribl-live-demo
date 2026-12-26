@@ -40,6 +40,7 @@ import sys
 
 from assertions import make_check
 import browsing
+import waits  # noqa: E402
 
 try:
     from playwright.sync_api import sync_playwright
@@ -97,6 +98,8 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     pad = page(b, "/skribl-pad")
     flip = page(b, "/flip")
+    waits.help_in(pad)
+    waits.help_in(flip)
     T = {"Pad": pad.evaluate(TIPS), "Flip": flip.evaluate(TIPS)}
     P, F = T["Pad"], T["Flip"]
 
@@ -284,7 +287,10 @@ import skribl  # noqa: E402
 _a = Flask(__name__)
 _a.config["SECRET_KEY"] = "harness-words"
 _a.register_blueprint(skribl.create_blueprint(session=False, current_user_id=lambda: "u-1", csrf=False))
-_html = _a.test_client().get("/skribl-pad").get_data(as_text=True)   # the Pad, without the demo's "/skribl-pad"
+_c = _a.test_client()
+_html = _c.get("/skribl-pad").get_data(as_text=True)   # the Pad, without the demo's "/skribl-pad"
+# ...and How it works' pages, which that page asks for once it is up (skribl/helppages.py).
+_html = _c.get(re.search(r'helppages: "([^"]+)"', _html).group(1)).get_data(as_text=True)
 _tip = re.search(r'help-pill">Photo &amp; music</span><div class="help-desc">(.*?)</div>', _html, re.S)
 _tip = re.sub(r"<[^>]+>", "", _tip.group(1)) if _tip else ""
 check("Signed in, Photo & music says they leave this browser only when you Save to your account or Post",

@@ -364,17 +364,19 @@ with sync_playwright() as p:
             # _skribl_vendor.html skriblLoadHelp). Held back here, on each editor: the page is there to draw on, the
             # menu's row waits for them rather than opening a drawer nothing is listening in, and it opens as they
             # arrive with Ask's home filled and its search alive.
-            for name, path, menu, row, ready in (("the Pad", "/skribl-pad", "#menuBtn", "#helpItem", "pad"),
-                                                 ("Flip", "/flip", "#moreBtn", "#miInfo", "flip")):
+            for name, path, menu, row, ready, late in (("the Pad", "/skribl-pad", "#menuBtn", "#helpItem", "pad", "lib/helpsearch.js"),
+                                                       ("Flip", "/flip", "#moreBtn", "#miInfo", "flip", "lib/helpsearch.js"),
+                                                       ("the Pad, its pages the late ones", "/skribl-pad", "#menuBtn", "#helpItem", "pad", "help/pages/how-pad.js"),
+                                                       ("Flip, its pages the late ones", "/flip", "#moreBtn", "#miInfo", "flip", "help/pages/how-flip.js")):
                 c = b.new_context(**PHONE)
                 pg = c.new_page()
                 errs, held = [], []
                 pg.on("pageerror", lambda e: errs.append(str(e)))
-                pg.route("**/lib/helpsearch.js*", lambda r: held.append(r))
+                pg.route(f"**/{late}*", lambda r: held.append(r))
                 pg.goto(BASE + path, wait_until="commit")
                 pg.wait_for_function(f"() => !!(window.__skriblBoot && window.__skriblBoot.{ready})", timeout=30000)
                 pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
-                pg.wait_for_function("() => performance.getEntriesByType('resource').some(e => e.name.includes('helpsearch.js')) || !!window._skriblHelp", timeout=15000)
+                pg.wait_for_function("() => !!window._skriblHelp", timeout=15000)
                 pg.evaluate("(m) => document.querySelector(m).click()", menu)
                 pg.wait_for_timeout(250)
                 pg.evaluate("(r) => document.querySelector(r).click()", row)
@@ -394,7 +396,7 @@ with sync_playwright() as p:
                   answers: !document.getElementById('helpLook').hidden || !document.getElementById('askBest').hidden })""")
                 check(f"{name}: How it works asked for before its own scripts have come: the drawer waits for them, then opens as they"
                       " arrive, Ask's home filled and its search alive, and nothing throws",
-                      len(held) == 1 and waits == {"hidden": True, "ready": False} and opened["open"] and opened["ready"]
+                      len(held) >= 1 and waits == {"hidden": True, "ready": False} and opened["open"] and opened["ready"]
                       and opened["often"] >= 3 and opened["answers"] and not errs,
                       f"{len(held)} held; as it was asked for {waits}; once they came {opened}; {errs[:2]}")
                 c.close()

@@ -20,11 +20,20 @@ Two guards:
 
 And with a search typed, nothing it shows is under 12px, its count included
 (the owner's "all yes" to every word at 12px, Nov 4).
+
+ITS PAGES ARE A FILE OF THEIR OWN since Dec 26 (skribl/helppages.py), named by
+what it says: kept for good by that name alone, never by another, setting no
+cookie, and in no page an editor sends.
 """
+import gzip
 import os
+import re
 import sys
 import time
+import urllib.error
+import urllib.request
 from assertions import make_check
+import waits
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 
@@ -80,6 +89,47 @@ COUNTS = """() => {
   return out;
 }"""
 
+print("\nHELP — its pages, a file of their own")
+
+
+def _get(path):
+    req = urllib.request.Request(BASE + path, headers={"Accept-Encoding": "gzip"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            raw = r.read()
+            SENT[path] = len(raw)
+            return r.status, r.headers, (gzip.decompress(raw) if r.headers.get("Content-Encoding") == "gzip" else raw).decode()
+    except urllib.error.HTTPError as e:
+        return e.code, e.headers, ""
+
+
+SENT = {}     # what came over the wire, by address
+
+
+for surface, path in (("the Pad", "/skribl-pad"), ("the Pad in a post", "/skribl-pad?compose=1"), ("Your hand", "/skribl-pad?letters=1"),
+                      ("Flip", "/flip"), ("Flip in a post", "/flip?compose=1")):
+    _st, _h, page_ = _get(path)
+    at = re.search(r'helppages: "([^"]+)"', page_)
+    at = at.group(1) if at else ""
+    st, h, said = _get(at) if at else (0, {}, "")
+    check(f"{surface}: no word of How it works' pages is in the page it opens with, which names the file they come in",
+          'id="helpDrawer"' in page_ and "help-tip" not in page_ and "learn-card" not in page_ and "bk-root" not in page_ and bool(at),
+          f"named {at!r}; tips in the page {page_.count('help-tip')}")
+    loose = len(gzip.compress(page_.encode(), 1))
+    check(f"{surface}: ...and the page is packed closely, being waited for whole at every open (security.pack)",
+          0 < SENT.get(path, 0) <= 0.92 * loose, f"{SENT.get(path):,} B sent; the quickest packing would be {loose:,} B")
+    check(f"{surface}: ...that file holds them all, kept for good, and sets no cookie",
+          st == 200 and said.count('class="help-tip"') >= 60 and "bookRoot" in said and "learnViewer" in said
+          and h.get("Cache-Control") == "public, max-age=31536000, immutable" and h.get("Content-Encoding") == "gzip"
+          and not h.get("Set-Cookie") and h.get("Content-Type", "").startswith("text/javascript"),
+          f"{st}; {said.count('class=\"help-tip\"')} tips; {h.get('Cache-Control')}; cookie {h.get('Set-Cookie')}")
+    if at:
+        st2, h2, said2 = _get(at.split("?")[0] + "?v=0123abcd")
+        check(f"{surface}: ...asked for by a name it does not have, it says what is true now, and is not kept",
+              st2 == 200 and said2 == said and h2.get("Cache-Control") == "no-cache", f"{st2} {h2.get('Cache-Control')}")
+_st, _h, _b = _get("/static/skribl/help/pages/nobody.js")
+check("an editor there is not has none", _st == 404, str(_st))
+
 with sync_playwright() as p:
     b = p.chromium.launch()
 
@@ -92,6 +142,7 @@ with sync_playwright() as p:
         pg.wait_for_timeout(1400)
         check(f"{surface} loads with no JS errors", not errs, "; ".join(errs[:2]))
 
+        waits.help_in(pg)
         rows = pg.evaluate(COUNTS)
         check(f"{surface}'s help sheet has accordions to check", len(rows) > 0,
               "found none — the selector is wrong, not the page")
@@ -178,6 +229,7 @@ with sync_playwright() as p:
     pg = b.new_page()
     pg.goto(f"{BASE}/flip", wait_until="load")
     pg.wait_for_timeout(1400)
+    waits.help_in(pg)
     # textContent, not innerText: the drawer ships closed with every accordion
     # collapsed, so innerText returns only what is on screen and every check
     # below would fail for a reason that has nothing to do with the help copy.
@@ -215,6 +267,7 @@ with sync_playwright() as p:
     pg = b.new_page()
     pg.goto(f"{BASE}/skribl-pad", wait_until="load")
     pg.wait_for_timeout(1400)
+    waits.help_in(pg)
     ptext = pg.evaluate("() => (document.getElementById('helpDrawer') || document.body).textContent.toLowerCase()")
     check("Pad's help says the same about Delete and the key",
           "takes the skribl down for everyone" in ptext and "copy key" in ptext)
@@ -234,6 +287,7 @@ with sync_playwright() as p:
         sp.on("pageerror", lambda e: serrs.append(str(e)))
         sp.goto(BASE + path, wait_until="load")
         sp.wait_for_timeout(1400)
+        waits.help_in(sp)
         sp.evaluate("() => { const d = document.getElementById('helpDrawer');"
                     " if (d) { d.hidden = false; d.classList.add('open'); } }")
         sp.wait_for_timeout(250)
@@ -611,6 +665,7 @@ with sync_playwright() as p:
             sp = c.new_page()
             sp.goto(BASE + path, wait_until="load")
             sp.wait_for_timeout(1200)
+            waits.help_in(sp)
             sp.evaluate("() => { const d = document.getElementById('helpDrawer');"
                         " if (d) { d.hidden = false; d.classList.add('open'); } }")
             sp.wait_for_timeout(400)

@@ -3178,7 +3178,10 @@ Later, when it's calm
     recolor, the eyedropper and the photo extras. TEXT'S FIRST PIECE, BUILT
     Dec 26 in passing: what its drawer needs once it is open is
     lib/textlook.js, and comes after the page (how: DECISIONS.md, "Handoff,
-    Dec 26 afternoon"). The Pad stands at 519,043 B of 520,000 and the post
+    Dec 26 afternoon"). HOW IT WORKS' PAGES, BUILT Dec 26 (DECISIONS.md,
+    "How it works' pages come once you can draw"): 23 KB off every open of the
+    Pad and 28 off Flip's, first or not, since the page itself is asked for
+    each time. The Pad stands at 519,043 B of 520,000 and the post
     box at 529,088 of 530,000, so the next piece goes first. THE OWNER, Dec 24, shown
     an outside audit's measure of the editors' files sent as about eight
     (6bi, its speed notes; our own "eight files" of Dec 20), and asked

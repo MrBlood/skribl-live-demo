@@ -928,6 +928,7 @@
       new MutationObserver(again).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     }
     try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', again); } catch (e) {}
+    document.addEventListener('skribl:help', again);   // its tip has come with How it works' pages (helppages.py)
   })();
 
   window.SkriblRecolor = { RUN: RUN, tint: tint, painted: painted, changes: changes, index: index, hit: hit, lineOf: lineOf, runner: runner, create: create };

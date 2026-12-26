@@ -1,0 +1,19 @@
+{% from 'skribl/_skribl_marks.html' import mark %}
+{# HOW IT WORKS, THE PART THE PAGE HOLDS: the drawer, its title and its close, so its row in the ⋯ opens it as ever.
+   Everything under the title comes once the page is up (_skribl_help.html says why), and takes the lines below with
+   it. They are what is read where it cannot come: no signal, and never asked for before. The examples' own words for it
+   (outside audit V319-004), and Retry asks again (_skribl_vendor.html). #}
+<div id="helpDrawer" class="help-drawer" role="dialog" aria-modal="true" aria-label="{{ W.how }}" hidden>
+  <div class="help-backdrop" id="helpBackdrop"></div>
+  <div class="help-drawer-inner">
+    <div class="help-drawer-head">
+      <span>What would you like to do?</span>
+      <button type="button" id="helpClose" class="help-close" aria-label="Close help drawer">{{ mark('close') }}</button>
+    </div>
+    <div class="help-learn" id="helpLost"><div class="learn-fail">
+      <svg class="learn-fail-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M8.5 8.6A5 5 0 0 0 6.5 18H17a3.5 3.5 0 0 0 1.9-.6M20.7 14.6A3.5 3.5 0 0 0 17.5 10h-.3A6 6 0 0 0 10.4 5.6"/></svg>
+      <div class="learn-fail-words"><div role="status">Help couldn’t load.</div><div class="learn-fail-sub">Check your connection, then try again.</div></div>
+      <button type="button" class="learn-retry" id="helpRetry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>Retry</button>
+    </div></div>
+  </div>
+</div>
