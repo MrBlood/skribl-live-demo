@@ -72,6 +72,10 @@ with the third read's rows (section 18): sections 17 on run as
 verify_ownbytes3.py (taken as 420 for CI), and verify_ownbytes2.py is its
 sections 10 to 16 again (300).
 
+The same evening, ONE DRAWING IN TWO TABS IN TWO: verify_twotabs.py is the Pad
+and the rule (WEIGH_A s alone here), verify_twotabs2.py the same sections on Flip
+(WEIGH_B s), each taken as twice that for CI.
+
 Dec 6, EIGHT SHARDS, AND THE TABLE RE-WEIGHED: sqlite 2/7 was cut at the
 hour on main after #1235 (run 47667615355), its last suite, verify_wrappaper,
 unfinished, and postgresql 2/7 took 58.5 of its 60 minutes. Wrap's suites had

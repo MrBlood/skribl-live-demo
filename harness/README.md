@@ -564,6 +564,20 @@ stays a sleep.
   on its way; Open it while the Pad is asking for the drawing's photo again;
   a paper found gone that the store will not take again (not called Saved);
   a first paper's copy says the key its bytes are going to.
+- `verify_twotabs.py` — one drawing open in two tabs (found by the second
+  cold read of the two-tabs photo fix, Dec 25; a whole drawing each time):
+  nothing one tab does loses what the other still shows. The real Pad, the
+  buttons a person presses: New in one tab and the other closed untouched; a
+  tab the browser throws away, one that never answered the other, and one
+  asleep; a file opened over it, Clear, every line undone and another drawn;
+  with its photo. AND NOTHING IS ASKED WHERE NOTHING IS LOST: drawn on in the
+  other tab, New undone, posted or filed in Drafts from either tab, closed
+  first. Then the rule itself, asked of lib/othertab.js with copies made for
+  it (`carries`: is anything of this drawing in that copy). A tab asleep is
+  emulated: none of its page's listeners is called. TWOTABS_PART=<n> runs
+  sections, TWOTABS_ED=Pad or Flip an editor.
+- `verify_twotabs2.py` — the same file's first four sections on Flip
+  (TWOTABS_HALF=Flip).
 - `verify_padedges.py` — the Pad's edges a review found after v326, each
   driven on the real page and each red on the code before its fix: the photo
   and the music outlive Clear drawing and a post (a reload said "Media

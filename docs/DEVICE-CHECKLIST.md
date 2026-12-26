@@ -731,6 +731,24 @@ one) that somebody has drawn back on; and one nobody has.
 - [ ] Is the drawing too small this way? Say so: its size is one number
       (how much room the line and the bars are given).
 
+## One drawing open in two tabs (Dec 25)
+
+In Safari, on the Pad or on Flip (the Blooby app has one window, so this is
+the browser's).
+
+- [ ] Draw something. Open the Pad again in a second tab → your drawing is
+      there too. In the second tab: New, and draw something else. Close both
+      tabs, the first one last. Open the Pad → the newest is there, and a line
+      says another drawing is waiting. "Open it" → YOUR FIRST DRAWING, every
+      line. (It was gone, with nothing said.)
+- [ ] The same, but leave the first tab alone in the background for ten
+      minutes before you press New in the second → the same answer.
+- [ ] Draw something, open it in a second tab, draw a little more there and
+      close both → your drawing with the last lines, and NOTHING IS ASKED.
+- [ ] Draw something and Post it. In a second tab open the Pad and draw
+      something else. Close both, open the Pad → nothing is asked about the
+      one you posted.
+
 ## A photo that is the drawing's own (Dec 25)
 
 On the Pad, in Safari (two tabs) or the Blooby app (one).
