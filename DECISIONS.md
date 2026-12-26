@@ -79507,13 +79507,15 @@ THE RULE NOW: while anything of a drawing is still to come, nothing is saved ove
 - THE EDITORS' PAGES LOSE THEIR DEVELOPERS' NOTES (forty HTML comments, the template's own now and not sent): the pages
   are byte for byte what they were without them. It pays for this, on the Pad's first open.
 
-SHOWN RED: twenty-eight breaks, each on its own server, every one red by its row (ten of the Studio's rows in both editors,
-eighteen of Flip's), and four controls green. One came back green the first time (a copy that waits, of a flip whose paper
+SHOWN RED: thirty breaks, each on its own server, every one red by its row (ten of the Studio's rows in both editors,
+twenty of Flip's), and five controls green. One came back green the first time (a copy that waits, of a flip whose paper
 alone is late, did not say so) and has its row. TWO OF THE CHECK'S OWN STORIES WERE NOT A PERSON'S: a line drawn after New
 withdraws its Undo, so that row was asking for what nobody can do; walked as a person walks it, it showed that Undo brought
-back the lines and no record of the photo at all. And main under the finished checks: red in every row but the guards.
+back the lines and no record of the photo at all. And main under the finished checks: red in every row but the guards
+(`verify_latestore` 15 of 27 there).
 
-FOUND BESIDE IT, NOT MENDED HERE: what the Studio is owed does not survive New (FUTURE.md 6bi 5). It is the next one.
+FOUND BESIDE IT, NOT MENDED HERE: what the Studio is owed does not survive New (FUTURE.md 6bi 5). It is the next but one.
+AND #1550, merged at 7:04 AM, before the owner's word, was read again at max too: nothing found wrong in it.
 
 LEARNED:
 - "WHO ELSE SAVES IT?" is the question for anything that can be missing for a while. The first mend said the pill's truth
@@ -79535,9 +79537,21 @@ first run showed the mend as written still said it (the pill asked whether the p
 ITS WEIGHT. It was over the Pad's line by about 400 B. The asking again is `editor_owed.js` now, fetched only as a
 drawing's own file is asked for; and the editors' pages no longer carry their developers' notes (forty HTML comments,
 now the template's own, which are not sent): 1.1 KB less on the Pad's page as it comes over the wire, 2 KB on Flip's.
-The Pad's first open: 519,8xx B before, 518,8xx after, of 520,000 (verify_firstopen).
+The Pad's first open: 519,695 B before, 519,185 after, of 520,000 (verify_firstopen).
+
+READ AGAIN AT MAX BEFORE IT MERGED, and five things changed, each with its row:
+- A FILE THE BROWSER CANNOT OPEN was asked for over and over. The store gave it; it is the file. The person is asked, once.
+- AN OLDER TAB, looked at after another had drawn on, had its photo come back and wrote itself over the newest drawing. A
+  tab whose drawing is no longer the newest asks for nothing.
+- A PEN THAT IS DOWN IS NOT INTERRUPTED: by itself it asks as the line ends.
+- "I COULD NOT READ MY LIST" WAS TAKEN FOR "I HAVE NONE", of a paper: it is late, not gone.
+- A DRAFT OPENED OVER A DRAWING WHOSE PAPER IS LATE waits and says so, as it does for a photo; and a paper the store has
+  answered that it has none of holds nobody up.
 
 SHOWN RED: sixteen breaks of section 19, each on its own server. FOUR CAME BACK GREEN THE FIRST TIME, and each said
 something: the asking by itself and the asking at a save hid each other (a row each now); another drawing's fresh start
 and New before the store had answered had no row; and one guard was needless (what asks again already knows a store that
-has none), and came out. Three controls of the whole section, side by side: 18/18 each.
+has none), and came out. Three controls of the whole section, side by side: 18/18 each. SEVEN MORE for what the second
+reading changed, each red by its row. A ROW THAT TOSSED A COIN, found by its own control: it took a paper out of the store
+while the page was open, and the page, doing its job, sometimes wrote it back. The store refuses that one write now, and
+the row said the same twelve times of twelve, four at a time.
