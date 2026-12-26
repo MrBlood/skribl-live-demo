@@ -8596,3 +8596,41 @@ and the fit on the story's own post). The owner's list has the rest
 
 `verify_socialdrawback2.py` (verify_socialdrawback.py's section 27) holds
 it, each row shown red.
+
+## 160. A button tells you what it did (Dec 25)
+
+The owner, about 6:05 PM on Dec 25, with a picture of their own post's ⋯ on
+their phone: "When you click copy link or copy drawing link it should say
+copied somewhere. If you click a button it should tell you its outcome unless
+it's a link."
+
+**It said so where nobody could see it.** "Link copied." was the menu's own
+last line, under Delete: on the owner's phone that menu is about 450px longer
+than the screen, and the line stood 355 to 393px below the glass. The same
+line held what did not go: Edit post with no signal, and the three "Who can…"
+pills springing back.
+
+**Now:**
+- **A link copied** (a post's, its drawing's, a comment's, and Share… where
+  the browser has no share sheet) puts the menu away, and the site's toast
+  says it just above the bar, as Bookmark's, Pin's and Quiet's do: "Link
+  copied.", or "Drawing link copied."
+- **What did not go** is still said in the sheet's own line, and the line is
+  in view wherever the sheet is scrolled: it keeps the place it has at the
+  end, on the sheet's own paper, with nothing showing under it. Every sheet
+  of the site's has it (`.post-sheet .make-sheet > .say`). So is the link
+  itself, where a browser won't copy it.
+- **The Studio's player** stands over the page on a phone, and the toast rose
+  under it. Its Copy link says "Copied" on the button for two seconds, as
+  Settings' does; and what its ⋯ does ("Hidden from the Gallery", with Undo;
+  "Link copied."; "Saved as a file.") is said over the player, clear of its
+  buttons, with no closed eye beside words that are not about hiding.
+- **A letter's ⋯** said "Sending…" while it deleted or took back. It says
+  "Deleting…" and "Taking it back…".
+- **A desk's toast** is as wide as its words, which stood nearer its right
+  edge (14px and 6px of room). They stand in its middle.
+
+**Every button was pressed to find these**, on a practice Blooby in the
+owner's phone's own frame, with the signal there and with it gone; and
+`verify_outcomes.py` presses them again each time: every one in every ⋯, one
+of each kind on the pages. A menu that only goes away counts as silence.

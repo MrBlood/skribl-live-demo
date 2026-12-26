@@ -103,7 +103,8 @@ Plain words, Cal's, each standing on quotes in the section after this one.
   every time is subtle: magic, not a show.
 - Tools do what their names say and show their real size.
 - Exact controls stay in view; nothing decides for the person.
-- A button says what it makes. One thing looks and works the same everywhere.
+- A button says what it makes, and tells you what it did. One thing looks and
+  works the same everywhere.
 
 **How we work together**
 - Show it before building it; a design change waits for a plain yes, and a
@@ -131,7 +132,7 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-227 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+228 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
 one added Dec 12 (the Studio), three Dec 13 (blooby.app only), three Dec 19
 (a drawing's words, the .bloob; tidying before a new session; a key for a
 certificate of authenticity), three Dec 20 (questions about direction:
@@ -143,8 +144,9 @@ with the drawing fitted to it, section 6; the canvas's edge, section 3;
 "maybe look harder?", section 5), two Dec 22 (an artist drawing live
 while people watch, section 6; the question of the three days, section 7,
 22), three Dec 23 (the flourish as a real stroke, one of them said Dec
-11; section 3), and two Dec 24 (an answer that did not reach them, section
-5; the question of that morning, section 7, 23).
+11; section 3), two Dec 24 (an answer that did not reach them, section
+5; the question of that morning, section 7, 23), and one Dec 25 (a button
+tells its outcome, section 4).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold. The other files are edited above their lines, so
 a `FUTURE.md:2398` or a `WORKING-AGREEMENTS.md:93` is read at the commit of
@@ -152,7 +154,7 @@ the day it was gathered (`git show 34ebff6b:FUTURE.md | sed -n 2398p`): Dec 1
 `34ebff6b`; Dec 12 `a20b6eb5`; Dec 13 `ed379353`; the Dec 19 quotes' FUTURE.md
 lines, settled Dec 20, `f7a6aa01`. Checked Dec 21: all ninety-seven such
 citations read right there. Dec 21's own name a section (`FUTURE.md` 6bc) or
-a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.md line; Dec 23's name a section (`FUTURE.md` 6aw); Dec 24's name DECISIONS.md lines.
+a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.md line; Dec 23's name a section (`FUTURE.md` 6aw); Dec 24's name DECISIONS.md lines; Dec 25's names a DECISIONS.md entry.
 
 ### How to read this
 
@@ -455,6 +457,7 @@ a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.m
 
 - "Make your own should be back to pad, cuz that's what it does, and should" — (undated; after v329) — `DECISIONS.md:26407`
 - Of the Pen's help card: it "opens a drawer but it's not mentioned what a fast tap does" — (undated; after v323) — `DECISIONS.md:18149`
+- With a picture of their own post's ⋯: "This is one example.  I'm sure there are many throughout blooby.  When you click copy link or copy drawing link it should say copied somewhere.  If you click a button it should tell you its outcome unless it's a link.  Does that make sense?" — Dec 25, about 6:05 PM — `DECISIONS.md`, "A button tells its outcome"
 
 #### The same thing looks and works the same everywhere
 
@@ -472,7 +475,7 @@ a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.m
 - What happens every time is subtle: magic, not a show.
 - Tools do what their names say and show their real size.
 - Exact controls stay in view; nothing is automatic that a person cannot set by hand, and defaults do not surprise.
-- A button's words and icon say what it does.
+- A button's words and icon say what it does, and pressing it tells you what happened, where you are looking.
 - One thing looks and works the same in every place it appears.
 
 ---

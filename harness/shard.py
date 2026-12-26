@@ -76,6 +76,9 @@ The same evening, ONE DRAWING IN TWO TABS IN TWO: verify_twotabs.py is the Pad
 and the rule (236 s alone here), verify_twotabs2.py the same sections on Flip
 (205 s), each taken as twice that for CI.
 
+The same day, EVERY BUTTON PRESSED: verify_outcomes.py, new, is WEIGH_O s alone
+here, taken as twice that for CI.
+
 Dec 6, EIGHT SHARDS, AND THE TABLE RE-WEIGHED: sqlite 2/7 was cut at the
 hour on main after #1235 (run 47667615355), its last suite, verify_wrappaper,
 unfinished, and postgresql 2/7 took 58.5 of its 60 minutes. Wrap's suites had

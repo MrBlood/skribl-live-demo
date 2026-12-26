@@ -284,6 +284,18 @@ view, and don't add a button that picks a value for the person.
 **Words follow what the user does.** "Save draft" and "save backup" were confused
 because only one of them makes a `.skribl` file. Label buttons by what they make.
 
+**A button tells its outcome.** The owner, Dec 25, with a picture of their own
+post's ⋯: "When you click copy link or copy drawing link it should say copied
+somewhere. If you click a button it should tell you its outcome unless it's a
+link." It had said so, in a line under Delete, some 390px below the bottom of
+their screen. Cal's reading of it, until the owner says otherwise: told where
+the person who pressed is looking, never only somewhere on the page; what did
+not go as much as what did; a change they can see is telling enough (a pill
+that slides, a heart that fills, a sheet that opens); and a menu that only
+goes away has told nobody anything. (`verify_outcomes.py` presses every button
+of the site's menus and one of each kind on its pages, in the phone's own
+frame, and reads what is painted. A NEW BUTTON ON THE SITE RUNS IT.)
+
 **Blooby is the face of the brand, and he is hand-drawn.** "You talked a lot
 about not losing the sloppiness of him, then you made him perfect and changed the
 vibe completely." Keep his drawn line. He looks best on paper, light backgrounds
