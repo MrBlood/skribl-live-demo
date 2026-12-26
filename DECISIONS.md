@@ -79694,3 +79694,97 @@ has known a blank base since Nov 6 (`forgetBlankBase`); the two ways in over a p
 LEFT, AND SAID: a tab asleep before the other opened answers nothing, so where it is then thrown away the drawing that was let
 go in the other is gone, as on the Pad's own page (Cal's pick there: leave it). Three tabs showing one drawing can each set it
 aside, so it can be offered twice.
+
+## After v331 -- Handoff, Dec 26 afternoon: Blooby's letters and an outline for every style; four ways a drawing was lost, mended; next is SPEED
+
+WHERE THINGS STAND (Dec 26, about 3:45 PM). Opened 6:36 AM on the night's note. At max since 7:24 AM (the settings hold it now).
+- MERGED, SEVEN: #1550 (7:04 AM) words typed for a post; #1551 (7:32) max effort, always; #1553 (9:38) a photo, a song or a
+  paper never lost to a slow store; #1554 (11:12) a drawing still saving is never written over, and what the Studio was
+  promised reaches it; #1555 (12:41 PM) BLOOBY'S LETTERS, his outline's colour the owner's to pick; #1557 (2:20 PM) an outline on
+  every style; #1558 (2:52 PM) one drawing in two tabs of a post. Each has its entry above.
+- MAIN'S RUNS, every job read: after #1550 one red, `verify_hello`'s fade (a pause where a wait belonged; mended in #1558); after
+  #1551, #1553 and #1554 GREEN; after #1555 one shard red, `verify_gallery`'s stopwatch (mended in #1557);
+  after #1557 and #1558 GREEN, 30 of 30 each (the last, run 52013981669, 3:43 PM). AFTER THIS HANDOFF: not read; it changes
+  documents alone.
+- THE LIVE SITE, looked at from outside at 2:53 PM: a stranger sees only "Coming soon."; all 223 of Skribl's scripts, styles and
+  letterings on blooby.app are main's at d0dbf80, byte for byte. So all of it is live.
+- NOT SEALED since v331.
+
+WHAT THE OWNER SAID, all of it, in order: "Where are we?"; "You never start in max effort mode even though it I ask everytime.
+Please write that in"; "Any processes you're currently doing should be max effort"; "Is everything running max now"; "Where are
+we?"; "You've been doing the same thing for 2 days.  When do you get it right?"; "Keep going"; then of fonts: "Can you build an
+additional font for the font library in pad/flip text drawing. From an otf font download?", "The font is personal use.  Can we
+change it slightly?" (no: a changed copy is still theirs), "When you get a minute think about Blooby and skribl and show me
+several fonts you think pair well", "I don't love any of those fonts.  I want it to BE blooby.  It will be blooby.  So try harder
+and think blooby.", "I kind of like where your going but should the pink have outlines and some of the letters don't look right",
+"I love the letters.  Not sure where they go but I love them.  For now can they be a font in the text tool and maybe we can use
+them elsewhere later", "Is there a way to pick the outline color?", "Yes, will the outline be available for all fonts?", and at
+noon "Yes.  Let me know where we are too.  I want to finish everything here, then start a new session for speed hopefully."
+And about 3 PM, to "Shall I open the speed session now?", told first of Flip's photos and of the week's usage: "Keep going, then
+start the speed session".
+And about 3:35 PM, an idea of theirs, whole in FUTURE.md 6az: a drawing and its words, a .skribl and its .bloob, on one canvas
+with a toggle between them, and an editor for the words. Answered: yes, a good one; after speed, mocked first.
+
+NEXT: SPEED, THE OWNER'S OWN WORD FOR THE NEW SESSION, and overdue: asked for three times before this week, and today's fixes
+came first at "Keep going". MEASURE FIRST, each on a slow phone, before and after, in turns (harness/tools/firstink.py; the
+first open's bytes, `verify_firstopen`: the Pad 519,043 B of 520,000, Flip 539,951 of 560,000, the post box 529,088 of
+530,000). In this order, FUTURE.md 6ay 18b:
+1. HOW IT WORKS' MARKUP OUT OF THE FIRST OPEN, about 27 KB as it is sent, the biggest piece there is, and the Pad and the
+   post box have under 1 KB of room each, so it is the next piece in both senses. The service worker has to
+   keep it for a phone with no signal, so it is rehearsed (`harness/tools/rehearse.py`), and a cold read needs the owner's word.
+2. THE OWNER'S IDEA: the Pad's files fetched while the splash plays, measured beside `cal/pad-ahead` (which fetches them as a
+   finger touches the pencil; built, never measured). The numbers go to the owner before anything of either merges.
+3. FLIP'S OWN BYTES (FUTURE.md 6bi 5, "FLIP, READ AGAIN"). It is both: EVERY SAVE OF A FLIP WITH A PHOTO WRITES THE WHOLE PHOTO
+   AGAIN today, megabytes, so measure a save before and after; and it closes THE LAST WAY KNOWN TO LOSE SOMETHING, the owner's
+   rule (never "left, and said"): a flip whose photo the phone has not handed back yet, Done, and New pressed in that moment, goes
+   to the Studio without its photo. It changes where things live: rehearsed, and the owner's word before a cold read.
+4. BLOOBY'S OWN GALLERY: count what its page asks the database before a word is said about it (Dec 24: an outside audit's
+   number for "the Gallery" was Skribl's old page's, and was promised to the owner as Blooby's).
+5. Then the rest of 18b: the card on a button (lib/learncard.js, 12 KB; a button can be held from the first moment), music,
+   export, posting, watercolor, recolor, the eyedropper, the photo extras. TEXT'S FIRST PIECE IS DONE, in passing: what its
+   drawer needs once it is open is `lib/textlook.js` and comes after the page. HOW THAT WAS DONE IS THE RECIPE: the file asked
+   for by name (`skriblLoadVendor`), at idle after load or as the drawer opens, whichever is first; every use of it asks
+   whether it is in; and a row with the file refused, and one with it late.
+
+AFTER SPEED, or beside it, each its own pull request:
+- THE OWNER'S IDEA OF DEC 26, FIRST AFTER SPEED: the paper has a back, the drawing on one side and its words on the other
+  (FUTURE.md 6az, with what is built already, what is missing, and eight questions for the mock). Mock it; build nothing first.
+- FOUND AND NOT MENDED, none of them a drawing lost: opening another draft while a save is on its way files the first twice; the
+  Studio's own page does not send what waits for it (the next editor opened does), and an answer lost on the way makes a second
+  piece (6bi 5, WHAT IT LEAVES); on a computer two people share, the next one's Pad opens with the last drawing on it, and the
+  back arrow would keep it in their Studio (security's list).
+- The rest of the walk, IN THE OWNER'S PHONE'S OWN FRAME (harness/tools/ownphone.py), toward one board; the checks' hour.
+- BLOOBY'S LETTERS ELSEWHERE, the owner's own "later": a gift's card, a Flip's title page, the splash, a first post's hello.
+
+WAITING FOR THE OWNER: nothing asked and unanswered. TOLD, AND THEIRS TO CHANGE: Flip's own bytes rides third in the speed work.
+A HELPER, OR A COLD READ, IS THE OWNER'S WORD each time.
+
+THE SEVEN WORDS, where each stands after this session:
+- DOES IT WORK, EDGE CASES, ERROR HANDLING: the whole morning. All three places a drawing is kept now hold it while a photo is
+  late, while a save is on its way, with no signal, and between two tabs.
+- IS IT BEAUTIFUL, UI/UX: his letters, which the owner loves; an outline for every style; words in sight while they are chosen.
+- SPEED, EFFICIENCY, PERFORMANCE: nothing on purpose, a fourth day; the Pad's first open is 519,043 B against 519,561
+  this morning, with two new things in it.
+- SECURITY: nothing. THE CHECKS' HOUR: two rows of other suites that raced, mended
+  (`verify_hello`, `verify_gallery`), each made to happen first.
+
+LEARNED, beyond each entry's own:
+- A CHECK'S OWN PICTURE CAN BE THE BROKEN PART. A photo typed out by hand opened in one library and in no browser; the app said
+  so, kindly, and the check had not looked.
+- AN ERROR CAUGHT IN SILENCE COSTS THE NEXT PERSON AN HOUR. A `catch` that only means "ask again later" also hid a plain
+  mistake; it says which now.
+- A SILENCED PAGE THAT STILL HEARS makes every break green. Six of eleven, and the fix was right all along; the check was not.
+  `verify_ownbytes.py` silences a page's `pagehide` the same way after it has loaded (its row for a store that has none):
+  worth a look in the checks' hour.
+- A SLOW RUNNER IS MADE HERE by holding every page 85 ms in each frame, the suite untouched (the recipe is in the outline's entry).
+- WRITE WHILE THE BOX RUNS. The outline was built, with its rows, during the letters' long run, and ran green within ten minutes
+  of it ending.
+
+STALENESS, CHECKED (docs/TIDY.md): the session's worktrees removed, what each held first seen to be on main; no stash; no server of
+this session's running. START-HERE's invariants, harness/README.md, shard.py and release_run.py carry each fix;
+docs/DEVICE-CHECKLIST.md has what only the owner's phone can say of his letters and the outline; FUTURE.md 6ay 18b, 6bi 5 and
+6bk (his letters elsewhere, the owner's "later"); docs/MISSION.md the 231st quote; WORKING-AGREEMENTS one rule more (what a
+change to Text's drawer runs); docs/NEXT-SESSION.md the next note. `verify_docs` green.
+- GITHUB'S BRANCHES, merged and the owner's to delete with the older ones: cal/words-for-a-post, cal/max-effort,
+  cal/ask-the-store-again, cal/studio-keeps-the-photo, cal/studio-gets-it-anyway, cal/blooby-letters, cal/outline-all,
+  cal/third-keeper, and cal/handoff-dec26 once this has merged. KEPT: cal/pad-ahead, for the speed work.
