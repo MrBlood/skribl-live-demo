@@ -1,9 +1,8 @@
 # Next session: where the handoff is
 
 The handoff is the newest "Handoff" entry at the bottom of `DECISIONS.md`
-(as of Dec 25, night: "Handoff, Dec 25 night"; what it does not repeat is
-in "Handoff, Dec 25 afternoon", "Dec 25 morning" and "Dec 24 evening", which
-carries the three before it), and
+(as of Dec 26, afternoon: "Handoff, Dec 26 afternoon"; what it does not repeat is
+in "Handoff, Dec 25 night" and the ones that entry names), and
 how to work is `WORKING-AGREEMENTS.md`.
 Read `docs/MISSION.md` first, then that entry, then `START-HERE.md`, as
 WORKING-AGREEMENTS' read order says.
@@ -21,24 +20,22 @@ WORKING-AGREEMENTS.md, "Max effort, always"): `create_session` with
 back. The level is not handed down from the session that opens it. And the
 note's first paragraph after "new session" is always the one about it.
 
-The first message of the session after Dec 25's night, whole. It is written
+The first message of the session after Dec 26's afternoon, whole. It is written
 in the owner's voice because that is the note's form. THE OWNER DID NOT TYPE
 IT: their yeses are in the record, quoted and dated, never here. (The one
-before it, for the evening of Dec 25, is in this file's history: `git log -p
+before it, for the morning of Dec 26, is in this file's history: `git log -p
 docs/NEXT-SESSION.md`.) For a later one, keep its shape and take its list
 from the newest handoff:
 
-    Hi Cal, new session.
+    Hi Cal, new session. This one is for SPEED.
 
     MAX EFFORT, ALWAYS. Read your own level before anything else
     (get_session). If it isn't max, that is your first line to me.
 
     READ FIRST, in this order: docs/MISSION.md, docs/VISION.md,
-    WORKING-AGREEMENTS.md, then in DECISIONS.md "Handoff, Dec 25 afternoon"
-    and every entry after it, down to the newest Handoff ("Handoff, Dec 25
-    night"), then FUTURE.md 6bi (the developer audit; its 5 has what is
-    still open), 6bj, and 6ay (the order of work; 18b is drawing first),
-    then START-HERE.md. No pull request is open.
+    WORKING-AGREEMENTS.md, then in DECISIONS.md "Handoff, Dec 26 afternoon"
+    (it says what is next and how), then FUTURE.md 6ay's 18b (drawing first)
+    and 6af (what instant means), then START-HERE.md. No pull request is open.
 
     MY USAGE IS SHORT THIS WEEK (it resets Tuesday Dec 29 at 4 PM). Use few
     turns: chain machine work in one command that needs nobody, do not look
@@ -47,34 +44,39 @@ from the newest handoff:
 
     THEN, before asking me anything:
     1. Read main's newest runs, every job. A red that measures or times
-       something runs again alone, and is made to happen, before you
-       believe a reason.
+       something is made to happen before you believe a reason.
     2. Look at blooby.app from outside: strangers should see only the
        "Coming soon." splash, and its files should be main's.
-    3. Tell me in a few plain sentences where we are.
+    3. MEASURE, before you change anything: how long Home to Draw, the
+       Studio to Draw, Flip, the post box and Blooby's own Home and Gallery
+       take on a slow phone, and what each one is waiting for. Tell me in a
+       few plain sentences where the time goes, biggest first.
 
-    THEN, in this order (the handoff has each, with what it takes). Each is
-    a bug fix with its own pull request: a check that shows it first, then
-    the mend. They merge on green.
-    1. WORDS TYPED FOR A POST are dropped by "Open it", by the Pad's "Keep
-       for later" and by a draft opened over a drawing. Written, never run:
-       the branch cal/words-for-a-post.
-    2. NOTHING ASKS THE STORE AGAIN for a photo, a song or a paper that did
-       not come. Written, never run: cal/ask-the-store-again. It is too
-       heavy for the Pad's opening as it is; the handoff says how.
-    3. THE THIRD KEEPER, a drawing made over a page, loses one between two
-       tabs as the Pad did.
-    4. FLIP'S OWN BYTES. It changes where things live: rehearse it, and ask
-       me before a cold read.
-    5. SPEED AND EFFICIENCY, which I have asked for three times and which
-       has waited three days: drawing first's next piece, measured before
-       and after on a slow phone; my idea of loading the Pad's files while
-       the splash plays, measured beside the pencil's touch, the numbers to
-       me before anything merges; and count what Blooby's own Gallery asks
-       the database before you propose anything there.
-    6. The rest of the walk, IN MY PHONE'S OWN FRAME
-       (harness/tools/ownphone.py), toward one board; security's
-       leftovers; the checks, about an hour a day.
+    THEN, in this order, each with its own pull request and its own before
+    and after:
+    1. HOW IT WORKS OUT OF THE PAD'S FIRST OPEN (its pages, about 27 KB as
+       they are sent; its scripts are out already). It has to be there with
+       no signal, so rehearse it; ask me before a cold read.
+    2. MY IDEA: load the Pad's files while the splash plays. Measure it
+       beside the pencil's touch (the branch cal/pad-ahead). The numbers to
+       me before anything merges.
+    3. FLIP'S OWN BYTES: a flip with a photo writes the whole photo again at
+       every save, and it is the last way we know to lose something (the
+       photo of a flip, New pressed before the phone has handed it back).
+       Measure a save before and after. Rehearse it; ask me before a cold
+       read.
+    4. BLOOBY'S OWN GALLERY: count what its page asks the database, on
+       Blooby's own address, before you promise me anything about it.
+    5. The rest of what the Pad can wait for: a card on a button, music,
+       export, posting, watercolor, recolor, the eyedropper, the photo
+       extras. Text's went on Dec 26, and how is in the handoff.
 
-    WITH ME, one thing at a time and only when it is mine to decide. A
-    question about a screen says which screen and what to look for.
+    AFTER SPEED, my idea of Dec 26: a drawing and its words on one canvas,
+    with a toggle between them (FUTURE.md 6az). Mock it for me. Build
+    nothing of it before I say yes.
+
+    A faster thing that is less beautiful, or that loses anything somebody
+    made, is not faster. Speed fixes merge on green; anything I would see
+    differently, show me first.
+
+    WITH ME, one thing at a time and only when it is mine to decide.

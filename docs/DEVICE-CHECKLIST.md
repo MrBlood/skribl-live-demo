@@ -804,6 +804,23 @@ On the Pad, in Safari (two tabs) or the Blooby app (one).
 - [ ] A drawing with a whole song: Done, then New at once, draw another, Done
       → both are in the Studio.
 
+## Blooby's letters, and an outline on your words (Dec 26)
+
+- [ ] Pad → Shape → Text → type "hello Blooby" → Style → Blooby: the words are
+      in his letters on the drawing, and each o is a different him.
+- [ ] Tap Outline → a color: his ink changes as you tap. The rainbow dot: the
+      iPhone's own color sheet opens, the words follow your finger in it, and
+      closing it leaves the drawer as it was.
+- [ ] Size well up, a tile open: the words stand under the top bar, never
+      behind it. Drag them from there: they stay under your finger while the
+      drawer steps aside and the drawing comes back.
+- [ ] Style → Print → Thickness → a color under Outline color: a second slider
+      unfolds and nothing jumps. None: it folds away and the page glides.
+- [ ] Write it: each word goes down in the outline's color and then in yours;
+      played back, the same.
+- [ ] Light mode, the pen's colors: tap black → it has a ring round it.
+- [ ] All of it in Flip.
+
 ## Blooby on the Home Screen
 
 Open Blooby from its Home Screen icon for these.

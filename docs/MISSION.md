@@ -133,7 +133,7 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-230 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+231 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
 one added Dec 12 (the Studio), three Dec 13 (blooby.app only), three Dec 19
 (a drawing's words, the .bloob; tidying before a new session; a key for a
 certificate of authenticity), three Dec 20 (questions about direction:
@@ -147,8 +147,8 @@ while people watch, section 6; the question of the three days, section 7,
 22), three Dec 23 (the flourish as a real stroke, one of them said Dec
 11; section 3), two Dec 24 (an answer that did not reach them, section
 5; the question of that morning, section 7, 23), one Dec 25 (a button
-tells its outcome, section 4), and two Dec 26 (max effort, always, one of them
-said Dec 20; section 5).
+tells its outcome, section 4), and three Dec 26 (max effort, always, one of them
+said Dec 20, section 5; letters that are Blooby, section 3).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold. The other files are edited above their lines, so
 a `FUTURE.md:2398` or a `WORKING-AGREEMENTS.md:93` is read at the commit of
@@ -361,6 +361,7 @@ a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.m
 
 #### Blooby: the face of the brand, hand-drawn
 
+- Of letters for Text, shown six ready-made fonts: "I don't love any of those fonts.  I want it to BE blooby.  It will be blooby.  So try harder and think blooby." — Dec 26, late morning — `DECISIONS.md:79600`
 - "You talked a lot about not losing the sloppiness of him, then you made him perfect and changed the vibe completely." — (undated) — `WORKING-AGREEMENTS.md:215`
   - In the record, of a tidied vector Blooby: "you made him perfect and changed the vibe" — (undated; after #316) — `DECISIONS.md:13604`
 - Of a draft that filled the gaps in his colour: "We want the sloppy underneath like real original with the unpainted spots" — (undated; after v320) — `DECISIONS.md:14518`

@@ -460,7 +460,7 @@ code they describe changes; a config check before a release) and not its maratho
 ## Start here (read order for a new session)
 
 0. **`docs/MISSION.md`**: what we're doing here, in the owner's own words:
-   the mission, the vibe, every principle, and 230 of their quotes with their
+   the mission, the vibe, every principle, and 231 of their quotes with their
    sources. Read it first, and be ready to say it back to the owner. Then the
    newest "Handoff" entry at the bottom of `DECISIONS.md`: where things stand.
 1. **`START-HERE.md`**: the session primer and the tree's current state. Its
@@ -620,6 +620,9 @@ that local run is what justifies CI's PR-side trim.
   WHICH PAGES LOAD A FILE IS READ OFF THE TEMPLATE, NOT REMEMBERED: the
   first mend moved the code into a file "both editors load", which only a
   composer does, and verify_book caught it before the push.
+- **A CHANGE TO TEXT'S DRAWER RUNS `verify_text` AND `verify_bloobyletters`**, whichever style it is for: the first
+  names the styles, the kept settings and every button's size, the second his letters, both outlines and the file that
+  comes after the page. (Dec 26: each caught what the other did not.)
 - **A NAME IN THE SITE'S WORDS RUNS `verify_brand`**: the product's, the
   mascot's or the full-screen feed's, in a template, the site's Python or its
   scripts, even as a fallback nobody should ever see. Each is said from

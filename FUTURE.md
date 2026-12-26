@@ -3124,7 +3124,9 @@ Where the three days and the seven words stand is the newest Handoff's.
     back as a draft"): your own posted drawing a draft again, from its ⋯.
     BUILT Dec 20 (DECISIONS.md, "Back to your Studio, built"; the owner's
     "Yes" to the mock's A).
-25. B07 Describe a drawing, mocked with 6az, the .bloob: both are words
+25. A DRAWING AND ITS WORDS ON ONE CANVAS, a toggle between them (the owner,
+    Dec 26: 6az, whole there), and with it:
+    B07 Describe a drawing, mocked with 6az, the .bloob: both are words
     that go with a drawing (a short description read aloud; the drawing's
     own story or lyrics), so they are designed as one, never two boxes
     doing almost the same job.
@@ -3173,7 +3175,11 @@ Later, when it's calm
     and read cold), the card on a button (lib/learncard.js, 12 KB: a button
     can be held from the first moment, so its settings row has to be right
     before it arrives), then music, export, posting, Text, watercolor,
-    recolor, the eyedropper and the photo extras. THE OWNER, Dec 24, shown
+    recolor, the eyedropper and the photo extras. TEXT'S FIRST PIECE, BUILT
+    Dec 26 in passing: what its drawer needs once it is open is
+    lib/textlook.js, and comes after the page (how: DECISIONS.md, "Handoff,
+    Dec 26 afternoon"). The Pad stands at 519,043 B of 520,000 and the post
+    box at 529,088 of 530,000, so the next piece goes first. THE OWNER, Dec 24, shown
     an outside audit's measure of the editors' files sent as about eight
     (6bi, its speed notes; our own "eight files" of Dec 20), and asked
     whether to stay: "Yes, stay on drawing first".
@@ -3256,6 +3262,46 @@ FOR THE MOCK, NONE DECIDED:
    stays the performance, and the words keep its time.
 3. Whether the words can change after the drawing is released.
 4. Whether .bloob is the file's name.
+
+THE OWNER, Dec 26, about 3:35 PM: ONE CANVAS, AND A TOGGLE BETWEEN THEM (kept as typed):
+
+"Add the idea about:  the text (.bloob) that might accompany a .skribl should have a toggle on the art (and maybe it should be in pad/flip editors too) and the text.  Right?  So they partner on the canvas skribl or bloob, toggle?  Does that seem like a good idea?  If so we'll need a text editor similar to skribl pad/flip but only for the text art part"
+
+CAL'S ANSWER, THE SAME AFTERNOON: yes, and it settles question 2 above (where a viewer meets the words) better than any of
+the four places listed there. THE PAPER HAS A BACK. The drawing is on one side and its words on the other, the same paper, the
+same shape, the same place on the screen, as the back of a photograph is; nothing is added under a post or beside it. And the
+words get a whole canvas, made as the drawing was, not a box to type in.
+
+CAL'S READING, until the owner says otherwise:
+- ON THE ART: the toggle is there only where a drawing has words. One with none looks as it does today.
+- THE DRAWING IS THE SIDE YOU MEET FIRST, for now ("right now .skribl has to exist before .bloob"), and turning it over keeps
+  its place in the replay.
+- THE WORDS WRITE THEMSELVES TOO when their side is watched: they are a performance, as the drawing is.
+- IN THE EDITORS, the Pad and Flip alike: the paper has worn its mode's name on a tab since Dec 23. A second tab beside it
+  turns the paper over. No new button in a bar.
+- WHAT MAKES THE TWO DIFFERENT, and why the Text tool is not already this: words written into a drawing become ink, part of
+  its performance. A .bloob's stay WORDS: they can be changed, copied, searched, and read aloud to somebody who cannot see
+  the drawing, which is item 25's other half (B07, describe a drawing). The owner's own line for it, Dec 19: ".skribl is art
+  and .bloob is language".
+
+THE EDITOR IT NEEDS IS SMALLER THAN IT SOUNDS (checked Dec 26). Text already has the five styles, your own hand and Blooby's
+letters among them, the size, the thickness, the outline and its colour, the speed, and words that write themselves in time
+(`lib/textwrite.js` `makePlan`, `lib/textlook.js`); the paper, Undo, the replay and the Studio's drafts are the editors'. WHAT IS
+MISSING: words that stay words after they are written; more than one piece of them on a page, each moved and changed again;
+long ones that wrap, with a side to line up on; and a file of their own. It loads after the page, as Text's look does: the
+Pad's first open has under 1 KB of room.
+
+FOR THE MOCK, beside the four questions above:
+5. The toggle itself, on the art: A, a small two-part pill in its corner (the owner's words for it); B, the paper's corner
+   turned up where there is something on the back, a tap turns it over. Watched beside a tap to pause and the play bar, which
+   are already there.
+6. What it says: "Skribl | Bloob", the owner's, or "Drawing | Words", which nobody has to be told.
+7. A title, a caption AND a .bloob are three places for words. Which does what is said on the screen by where each is, or one
+   of them goes.
+8. Lyrics: a third way to watch, the words over the drawing, each line as the drawing reaches it. Later, if at all.
+DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes: how they made it on one side, what it meant to them on the other.
+
+ITS PLACE: after speed, with item 25 of 6ay, which it now leads. Mocked before anything is built.
 
 Not started. Mocked first, in the Studio, on a phone and a desk, light and
 dark.
@@ -4187,6 +4233,10 @@ THE FOURTEEN, by the audit's own numbers:
    ~~THE SAME HOLE IS IN THE THIRD KEEPER, a drawing made over a page~~ **FIXED
    Dec 26** (lib/composekeep.js `see`, `verify_keepdrawing3.py`, `verify_keepdrawing4.py`; DECISIONS.md,
    "One drawing open in two tabs of a post, a comment or a letter").
+   FOUND DEC 26 BESIDE THESE, AND NOT MENDED, neither of them a loss: opening
+   another draft while a save is on its way files the first twice; and on a
+   computer two people share, the next one's Pad opens with the last drawing
+   on it, and the back arrow would keep it in their Studio (security's list).
    FLIP, READ AGAIN DEC 25, EVENING, AND A SIMPLER SHAPE FOR IT: a restore
    takes ONLY MEDIA from `flip:draft`; the pages come from the slot's own
    copy, always. So the whole drawing need not be written there at all. A key
@@ -4343,6 +4393,19 @@ SIGN-IN, ASKED AND PARKED):
   with an email, the code's screen, what a wrong or a late code says), then
   the service chosen with the owner, then the build. It changes what Blooby
   keeps about a person, so Privacy's words change with it.
+
+## 6bk. Blooby's letters, elsewhere (owner, Dec 26: "maybe we can use them elsewhere later")
+
+THE OWNER, Dec 26, late morning, of the alphabet drawn out of him (kept as typed):
+
+"I love the letters.  Not sure where they go but I love them.  For now can they be a font in the text tool and maybe we can use them elsewhere later"
+
+IN TEXT since that day (`skribl/static/fonts/text-blooby.json`, one file, drawn through the real Pad; its own kind of
+lettering, so anything that can load `lib/textlook.js` can write with it). ELSEWHERE, Cal's thoughts, none of them asked for
+yet: a gift's card; a Flip's title page; the splash; a first post's hello; an empty place's one line. And a second alphabet
+for small words, from his own sign ("blooby." in his handwriting: `docs/brand/wordmark-blooby.svg` has six of its letters). In
+a Flip, his o's could blink. Each is mocked before it is built, and only one at a time on a screen: he is the hero of a word,
+not a typeface for a page.
 
 ## 7. The honest state
 
