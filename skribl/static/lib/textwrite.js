@@ -130,7 +130,7 @@
   var editor = null;        // the hooks (attach)
   var files = {};           // style -> lettering, once loaded
   var loading = {};         // style -> Promise
-  var state = { style: null, size: SIZES.M, weight: null, his: {}, speed: 4 };   // (his: what Blooby's letters keep of their own)
+  var state = { style: null, size: SIZES.M, weight: null, his: {}, rim: {}, speed: 4 };   // (his: Blooby's outline; rim: the other styles', none until a colour is picked. lib/textlook.js)
   var anchor = null;        // where the words sit: the middle of their box, in drawing units
   // ...and where they were PUT (a press, a drag, the start). The words are
   // kept clear of the drawer from here each time, so a drawer that sits on a
@@ -438,12 +438,13 @@
     // The block's middle, between the first line's cap height and the last
     // line's descenders, is the anchor; each line is centred on it.
     var midY = (top + bottom) / 2;
-    var step = Math.max(1.2, cap * 0.035), own = font.own ? font.own(o, cap) : null;   // own(line) -> { color, size, step }
+    var word = 0, step = Math.max(1.2, cap * 0.035), own = font.own ? font.own(o, cap) : null;   // own(line) -> { color, size, step }
     laid.forEach(function (r, li) {
       if (li) T += GAP_LINE;
+      word++;
       var y0 = li * LINE - midY, x0 = -r.width / 2;
       r.glyphs.forEach(function (gl, gi) {
-        if (gl.space) { T += WORD - NEXT; return; }
+        if (gl.space) { T += WORD - NEXT; word++; return; }
         var timed = timeGlyph(gl, T);
         timed.lines.forEach(function (l) {
           var pts = l.map(function (p) {
@@ -453,12 +454,14 @@
           var o1 = own && l.as ? own(l) : null;
           pts = densify(pts, o1 ? o1.step : step);
           pts.own = o1;
+          pts.word = word;
           strokes.push(pts);
         });
         T = timed.end + NEXT;
       });
     });
     var size = o.pen ? o.pen.size : 4, color = o.pen ? o.pen.color : '#000';
+    if (o.rim && !own) strokes = o.rim.lay(strokes, size, color);      // an outline round each word (lib/textlook.js)
     var box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }, end = 0;
     strokes = strokes.map(function (pts) {
       var o1 = pts.own, wide = o1 ? o1.size : size, half = o1 ? wide / 2 : 0;
@@ -472,13 +475,13 @@
     });
     // The box the words are moved by is the lines', not the ink's, so it
     // does not jump as letters with tails come and go.
-    var half = widest * cap / 2, pad = own ? 3 : size / 2 + 2;
+    var half = widest * cap / 2, pad = own || o.rim ? 3 : size / 2 + 2;
     var lineBox = { x0: -half - pad, x1: half + pad, y0: (top - midY) * cap - pad, y1: (bottom - midY) * cap + pad };
     if (strokes.length) {
       lineBox.x0 = Math.min(lineBox.x0, box.x0 - pad); lineBox.x1 = Math.max(lineBox.x1, box.x1 + pad);
       lineBox.y0 = Math.min(lineBox.y0, box.y0 - pad); lineBox.y1 = Math.max(lineBox.y1, box.y1 + pad);
     }
-    return { text: text, strokes: strokes, ms: end, cap: cap, box: lineBox, skipped: skipped, own: !!own,
+    return { text: text, strokes: strokes, ms: end, cap: cap, box: lineBox, skipped: skipped, own: !!(own || o.rim),
              points: strokes.reduce(function (a, s) { return a + s.length; }, 0) };
   }
 
@@ -922,12 +925,15 @@
       if (p && typeof p.size === 'string' && SIZES[p.size]) state.size = SIZES[p.size];
       else if (p && typeof p.size === 'number' && p.size >= SIZE_MIN && p.size <= SIZE_MAX) state.size = p.size;
       if (p && p.weight === (p.weight | 0) && p.weight >= WEIGHT_MIN && p.weight <= WEIGHT_MAX) state.weight = p.weight;
-      if (p && p.his) state.his = { line: p.his.line > 0 ? p.his.line | 0 : null, edge: /^#[0-9a-f]{6}$/i.test(p.his.edge) ? p.his.edge : null };
+      ['his', 'rim'].forEach(function (k) {
+        var q = p && p[k];
+        if (q) state[k] = { line: q.line > 0 ? q.line | 0 : null, edge: /^#[0-9a-f]{6}$/i.test(q.edge) ? q.edge : null };
+      });
       if (p && p.speed >= 0 && p.speed < SPEEDS.length) state.speed = p.speed | 0;
     } catch (e) {}
   }
   function keepPrefs() {
-    try { localStorage.setItem(PREFS_KEY, JSON.stringify({ style: state.style, size: state.size, weight: state.weight, his: state.his, speed: state.speed })); }
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify({ style: state.style, size: state.size, weight: state.weight, his: state.his, rim: state.rim, speed: state.speed })); }
     catch (e) {}
   }
   // The style a person meets: theirs once they have a hand, else Skribl, and
@@ -1050,9 +1056,12 @@
         look = window.SkriblTextLook({ state: state, files: files, els: function () { return els; }, editor: function () { return editor; },
           styleNow: styleNow, readHand: readHand, thickness: thickness, makePlan: makePlan, undelta: undelta, printed: fontGlyph, weightOf: weightOf,
           keepPrefs: keepPrefs, refresh: refresh, still: still, tile: function () { return tileOpen; }, SIZE_MIN: SIZE_MIN, SIZE_MAX: SIZE_MAX, SPEEDS: SPEEDS });
-        if (els) syncSize();
+        if (els) { if (isOpen()) refresh(); else syncSize(); }
         return look;
-      }).catch(function (e) { looking = null; throw e; });   // asked for again the next time
+      }).catch(function (e) {
+        if (window.SkriblTextLook) console.error('[skribl] Text\'s look', e);      // (it came, and would not start)
+        looking = null; throw e;      // asked for again the next time
+      });
     }
     return looking;
   }
@@ -1086,7 +1095,7 @@
     }
     var pen = editor.pen();
     plan = makePlan({ text: els.field.value, font: font, print: files.print, size: state.size,
-                      speed: state.speed, canvas: editor.logical(), pen: { color: pen.color, size: thickness() }, paper: editor.paper && editor.paper() });
+                      speed: state.speed, canvas: editor.logical(), pen: { color: pen.color, size: thickness() }, paper: editor.paper && editor.paper(), rim: look && look.rim() });
     els.go.disabled = !plan || !plan.strokes.length;
     els.speedOut.textContent = SPEED_TEXT[state.speed] + (plan && plan.strokes.length ? ' · ' + seconds(plan.ms) : '');
     if (els.skip) els.skip.hidden = !(plan && plan.skipped);

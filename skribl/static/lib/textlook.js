@@ -122,12 +122,14 @@
     var d = Math.min(3, window.devicePixelRatio || 1), sizes = [];
     for (var i = 0; i < arts.length; i++) sizes.push(arts[i].clientWidth + 'x' + arts[i].clientHeight);
     var grey0 = arts.length ? getComputedStyle(arts[0]).color : '';
-    var key = [st, !!font, !!files.print, state.size, T.thickness(), state.his.edge, state.speed, ink.join(','), grey0,
+    var key = [st, !!font, !!files.print, state.size, T.thickness(), state.his.edge, state.rim.edge, state.rim.line, state.speed, ink.join(','), grey0,
                css(arts.length ? groundOf(arts[0]) : [0, 0, 0]), sizes.join(','), d].join('|');
     if (key === tilesKey && !again) return;
     tilesKey = key;
+    var per = 100 / tall(), rm = rim(per);       // (an A a tenth of a thousand tall; with an outline, its line and its outline to the same scale)
     var A = font ? T.makePlan({ text: 'A', font: font, print: files.print, size: 0.1, speed: 4, canvas: { width: 1000, height: 1000 },
-                                pen: { color: font.own ? pen && pen.color : '#000', size: 1 }, paper: css(arts.length ? groundOf(arts[0]) : [255, 255, 255]) }) : null;
+                                pen: rm ? { color: css(ink), size: T.thickness() * per } : { color: font.own ? pen && pen.color : '#000', size: 1 },
+                                paper: css(arts.length ? groundOf(arts[0]) : [255, 255, 255]), rim: rm }) : null;
     Array.prototype.forEach.call(arts, function (c) {
       var w = c.clientWidth, h = c.clientHeight;
       if (!w || !h) { tilesKey = ''; return; }   // closed: painted when it opens
@@ -145,7 +147,6 @@
         if (!A || !A.strokes.length) return;
         var f = Math.pow(Math.max(0, (state.size - T.SIZE_MIN) / (T.SIZE_MAX - T.SIZE_MIN)), 0.6);
         var cap = Math.min(h - 8, 9 + 19 * f);
-        var lg = editor.logical(), real = state.size * (lg ? Math.min(lg.width, lg.height) : 540);
         var faint = css(over(ink, ground, 0.35)), foot = h / 2 + 14;
         // Where they sit: a fifth, a half and four fifths of the way, as the
         // pen's dots; where a wide hand (Script's A) would run one into the
@@ -161,16 +162,17 @@
         }
         letters(x, A, b, at[0], foot, caps[0], 1.4, faint, edge, ground);
         letters(x, A, b, at[2], foot, caps[2], 2.2, faint, edge, ground);
-        letters(x, A, b, at[1], foot, caps[1], Math.max(1.2, Math.min(caps[1] * 0.2, T.thickness() / real * caps[1])), col, edge);
+        letters(x, A, b, at[1], foot, caps[1], Math.max(1.2, Math.min(caps[1] * 0.2, T.thickness() / tall() * caps[1])), col, edge);
       } else if (kind === 'weight') {
-        // (With Blooby's letters, a stretch of him: his marker with his outline round it, as thick and in the colour it is.)
-        var lw = 1.5 + 0.5 * Math.min(T.thickness(), 30), him = font && font.own ? inksOf(pen && pen.color, css(ground)) : null;
-        [him ? him.k : edge, him ? him.f : col].forEach(function (cc, pass) {
+        // (With an outline, that round it, as thick and in the colour it is: Blooby's marker and his, or the line and its own.)
+        var lw = 1.5 + 0.5 * Math.min(T.thickness(), 30), him = font && font.own ? inksOf(pen && pen.color, css(ground)) : null, broad = him || rm;
+        if (broad) lw = him ? 8 : Math.min(lw + 1, 13);
+        [him ? him.k : rm ? rm.color : edge, him ? him.f : col].forEach(function (cc, pass) {
           if (!cc) return;
-          x.strokeStyle = cc; x.lineWidth = him ? 8 + (pass ? 0 : 2.4 + 1.1 * Math.min(T.thickness(), 14)) : lw + (pass ? 0 : 2);
+          x.strokeStyle = cc; x.lineWidth = lw + (pass ? 0 : broad ? 2.4 + 1.1 * Math.min(him ? T.thickness() : rimWide(), him ? 14 : 9) : 2);
           x.beginPath();
           for (var j = 0; j <= 64; j++) {
-            var t = j / 64, px = 10 + t * (w - 20), py = h / 2 + Math.sin(t * Math.PI * 2) * h * 0.16;
+            var t = j / 64, in_ = broad ? 13 : 10, px = in_ + t * (w - 2 * in_), py = h / 2 + Math.sin(t * Math.PI * 2) * h * 0.16;
             if (j) x.lineTo(px, py); else x.moveTo(px, py);
           }
           x.stroke();
@@ -220,10 +222,8 @@
     var near = Math.abs(f[0] - p[0]) + Math.abs(f[1] - p[1]) + Math.abs(f[2] - p[2]) < 110;
     return { f: rgbOf(pen) ? pen : PURPLE, k: state.his.edge || (shows(DARK) >= shows(LIGHT) ? DARK : LIGHT), p: near ? PALE : PINK };
   }
-  function own() {      // his outline's own width for letters this tall, in px
-    var e = T.editor(), lg = e ? e.logical() : null;
-    return T.weightOf(WIDE * state.size * (lg ? Math.min(lg.width, lg.height) : 540));
-  }
+  function tall() { var e = T.editor(), lg = e ? e.logical() : null; return state.size * (lg ? Math.min(lg.width, lg.height) : 540); }   // a capital, in px
+  function own() { return T.weightOf(WIDE * tall()); }      // his outline's own width for letters this tall
   function font(doc) {
     var u = doc.u, g = {};
     Object.keys(doc.g).forEach(function (ch) {
@@ -285,6 +285,40 @@
     };
     return me;
   }
+  /* ---- AN OUTLINE FOR EVERY STYLE ----
+   * The owner, Dec 26, of Blooby's: "will the outline be available for all
+   * fonts?", and "Yes" to the picture of it. Under Thickness, where his is:
+   * None first, where everybody starts, then the pen's own colours and picker;
+   * and, once there is a colour, a thickness of its own.
+   * A WORD IS WRITTEN TWICE: in the outline's colour, as wide as its line and
+   * the outline on both sides of it, and then in the pen's over that. A word at
+   * a time, so letters that join or touch have one outline round them all and
+   * none across; and a replay shows the sign painter at it. */
+  function rimWide() {      // its own width until it is moved: with the line's, and never so wide that small letters fill in
+    return state.rim.line ? Math.min(20, state.rim.line) : Math.max(1, Math.round(Math.min(1.5 + T.thickness() * 0.3, 0.08 * tall())));
+  }
+  function rim(per) {       // what makePlan is handed, or null (Blooby's have their own, and it lets this be): `per`, the same for letters drawn at another height
+    if (!state.rim.edge) return null;
+    var wide = rimWide() * (per || 1);
+    return { color: state.rim.edge, wide: wide, lay: function (strokes, size, color) {
+      var out = [], later = 0, i = 0, j, k, run, took;
+      function put(s, c, broad, more) {
+        var l = s.map(function (p) { return { x: p.x, y: p.y, t: p.t + later, w: (size * p.w + more) / broad }; });
+        l.own = { color: c, size: broad };
+        out.push(l);
+      }
+      for (; i < strokes.length; i = j) {
+        for (j = i; j < strokes.length && strokes[j].word === strokes[i].word; j++);
+        run = strokes.slice(i, j);
+        took = 160 - run[0][0].t;                                    // (a breath, and over it again)
+        for (k = 0; k < run.length; k++) took = Math.max(took, 160 - run[0][0].t + run[k][run[k].length - 1].t);
+        run.forEach(function (s) { put(s, state.rim.edge, size + 2 * wide, 2 * wide); });
+        later += took;
+        run.forEach(function (s) { put(s, color, size, 0); });
+      }
+      return out;
+    } };
+  }
   function inked(line, ink, wide) { line.as = { ink: ink, wide: wide }; return line; }
   function moved(lines, dx) {
     return lines.map(function (l) { return inked(l.map(function (p) { return [p[0] + dx, p[1], p[2], p[3]]; }), l.as.ink, l.as.wide); });
@@ -296,17 +330,40 @@
     return { lines: out[0].concat(out[1]), adv: gl.adv + 0.16, timed: false };
   }
 
-  /* ---- His outline's tile ----
-   * With his letters the Thickness tile is his Outline's, and says so: the
-   * slider, and under it the colour, Auto first and then the pen's own palette
-   * and picker (lib/palette.js), as they stand in the pen's drawer. */
+  /* ---- The outline's place: the Thickness tile ----
+   * With Blooby's letters the tile is his Outline's, and says so: the slider,
+   * and under it the colour, Auto first and then the pen's own palette and
+   * picker (lib/palette.js), as they stand in the pen's drawer. With any other
+   * style it is the line's Thickness, and under it the same colours for an
+   * outline, None first; a colour picked, the outline's own thickness. */
   var row = null;
+  function mine() { return T.styleNow() === 'blooby' && files.blooby ? state.his : state.rim; }
+  /* Its slider comes with a colour and goes with None, as a tile's comes and
+     goes: it unfolds, and the page glides to show it; it folds, and the page is
+     held and glides back (lib/drawerdetent.js). With the tile shut, at once. */
+  function unfold(r, on) {
+    var els = T.els(), D = window.SkriblDrawerDetent, seen = T.tile() === 'weight' && row.getClientRects().length > 0, moves = seen && !T.still() && !!r.animate;
+    if (!!r._on === on) return;
+    r._on = on;
+    clearTimeout(r._t);
+    if (r.getAnimations) r.getAnimations().forEach(function (a) { a.cancel(); });
+    if (on) {
+      r.hidden = false;
+      if (moves) r.animate([{ opacity: 0, transform: 'scaleY(.92)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+      if (seen) els.sheet.dispatchEvent(new CustomEvent('drawtile', { detail: { open: 'weight', el: row.parentNode, keep: els.place.hidden ? null : els.place } }));
+      return;
+    }
+    if (!moves) { r.hidden = true; return; }
+    var a = r.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scaleY(.94)' }], { duration: 180, easing: 'ease-in', fill: 'forwards' });
+    var gone = function () { r.hidden = true; a.cancel(); };
+    r._t = setTimeout(function () { if (D && D.shrinkGently) D.shrinkGently(els.sheet, gone); else gone(); }, 200);
+  }
   function sync() {
     var els = T.els(), panel = els && els.tiles && els.tiles.querySelector('.dp-panel[data-dp="weight"]');
     if (!panel) return;
     var his = T.styleNow() === 'blooby' && !!files.blooby, name = els.tiles.querySelector('.dp-tile[data-dp="weight"] .dp-k');
     if (name) name.textContent = his ? 'Outline' : 'Thickness';
-    if (!row && his) {
+    if (!row) {
       row = document.createElement('div');
       row.className = 'tx-outline';
       row.id = 'txOutline';
@@ -314,17 +371,24 @@
       row.setAttribute('aria-labelledby', 'txOutlineLabel');
       row.innerHTML = '<div class="tx-row"><span class="tx-k" id="txOutlineLabel">Outline color</span><button type="button" class="tx-auto" id="txAuto">Auto</button></div>'
         + '<div class="color-group" id="txInks"><span class="color-custom-wrap" title="Custom color"><span class="color-dot color-custom" id="txInkDot"></span>'
-        + '<input type="color" id="txInk" value="#1f1b2e" aria-label="Custom outline color"></span></div>';
+        + '<input type="color" id="txInk" value="#1f1b2e" aria-label="Custom outline color"></span></div>'
+        + '<div class="tx-dials" id="txRimRow" hidden><div class="tx-row"><span class="tx-k tx-k2"><label for="txRim">Thickness</label><span class="tx-hint" id="txRimHint">of the outline</span></span>'
+        + '<span class="tx-ctl"><input type="range" class="slider" id="txRim" min="1" max="20" step="1" value="4" aria-describedby="txRimHint"></span><output class="tx-val" id="txRimOut" for="txRim"></output></div></div>';
       panel.appendChild(row);
-      var pick = function (hex) { state.his.edge = hex; T.keepPrefs(); T.refresh(); };
+      var pick = function (hex) { mine().edge = hex; T.keepPrefs(); T.refresh(); };
+      row.querySelector('#txRim').addEventListener('input', function () { state.rim.line = parseInt(this.value, 10); T.keepPrefs(); T.refresh(); });
+      if (window.addSliderNudgers) window.addSliderNudgers(row.querySelector('#txRim'), { step: 1 });
       row.querySelector('#txAuto').addEventListener('click', function () { pick(null); });
       row.querySelector('#txInk').addEventListener('input', function () { pick(this.value); });
       if (window.SkriblPalette) window.SkriblPalette.mount(row.querySelector('#txInks'), { onPick: pick });
     }
-    if (!row) return;
-    row.hidden = !his;
-    var edge = (state.his.edge || '').toLowerCase(), known = false;
+    var edge = (mine().edge || '').toLowerCase(), known = false, r = row.querySelector('#txRim');
+    row.querySelector('#txAuto').textContent = his ? 'Auto' : 'None';
     row.querySelector('#txAuto').setAttribute('aria-pressed', String(!edge));
+    r.value = String(rimWide());
+    r.setAttribute('aria-valuetext', rimWide() + ' pixels');
+    row.querySelector('#txRimOut').textContent = rimWide() + 'px';
+    unfold(row.querySelector('#txRimRow'), !his && !!edge);
     Array.prototype.forEach.call(row.querySelectorAll('.color-dot[data-color]'), function (b) {
       var on = b.dataset.color.toLowerCase() === edge;
       known = known || on;
@@ -362,6 +426,6 @@
     return !!leaning;
   }
 
-  return { paint: paintTiles, font: font, sync: sync, peek: peek, hold: hold, lean: function () { return leaning; } };
+  return { paint: paintTiles, font: font, sync: sync, peek: peek, hold: hold, rim: rim, lean: function () { return leaning; } };
   };
 })();

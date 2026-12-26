@@ -21,13 +21,18 @@ harness/tools/make_blooby_letters.py). On the Pad and on Flip:
   8. HIS OUTLINE'S COLOUR (the owner: "Is there a way to pick the outline color?"): with his letters the Thickness tile is his
      Outline's, with the pen's own colours and picker under the slider and Auto first; one picked, all his ink is in it, words and
      tile alike, and the marker and his pink stay; Auto brings his own back; it is kept for next time, and a setting spoiled on
-     the way is his own again. Another style's tile is its Thickness, with no colours in it. The colour
+     the way is his own again. Another style's tile is its Thickness, and his colour is not its. The colour
      picked wears its ring, black as any other, here and among the pen's own (on a light page black had none until Dec 26).
   9. THE WORDS IN SIGHT: on a phone, a tile open, big words near the top stand under the header and above the tools, gliding there;
      a press on them moves nothing and a drag moves them from where they show; the tile closed they are back, and they are written
      where they were put.
  10. NOT IN THE FIRST OPEN: what Text's drawer needs once it is open (lib/textlook.js) comes after the page is up; while it will
      not come, Text still writes in the other styles, and it is asked for again the next time.
+ 11. AN OUTLINE ON EVERY STYLE (the owner: "will the outline be available for all fonts?", and "Yes" to its picture): under
+     Thickness, None first, and the words are as they always were. A colour picked, each word is written in it first, as wide as
+     its line and the outline on both sides, and then in the pen's over it, a word at a time: Skribl, Print, Script and Yours. Its
+     thickness is its own slider's, which unfolds with a colour and folds away with None, the page gliding; it is kept for next
+     time, comes on by itself where the file that draws it is late, and is not Blooby's, nor his its.
 
 LETTERS_PART=<n>[,<m>] runs those alone (calibration); LETTERS_ED=pad or flip one editor.
 """
@@ -117,8 +122,25 @@ SHOWS = """(cols) => { const c = document.getElementById('txPreview'), d = c.get
   return n; }"""
 
 
-def opened(b, ed, *, dev=PHONE, theme="light", prefs=None):
+def hand():
+    """Your hand, made of Skribl's own a to z (as verify_text's hand_seed makes one), so Yours has letters to write."""
+    owner = json.loads((FILE.parent / "text-skribl.json").read_text(encoding="utf-8"))
+    g = {}
+    for k in "abcdefghijklmnopqrstuvwxyz":
+        p, n = [], []
+        for line in owner["g"][k]:
+            pts = undelta(line, 3)
+            n.append(len(pts))
+            # (Pressed harder in the middle of each line than at its ends, as a pen is.)
+            p += [[round(100 + x / owner["u"] * 116, 2), round(148 - y / owner["u"] * 116, 2), round(4 + 5 * min(i, len(pts) - 1 - i) / max(1, len(pts) / 2), 2), t] for i, (x, y, t) in enumerate(pts)]
+        g[k] = {"p": p, "n": n, "b": [0, 0, 200, 200], "l": [0.16, 0.334, 0.74, 0.94], "c": PURPLE}
+    return {"v": 1, "o": 2, "at": None, "mode": "tiles", "r": True, "g": g}
+
+
+def opened(b, ed, *, dev=PHONE, theme="light", prefs=None, own=None):
     c = b.new_context(color_scheme=theme, **dev)
+    if own:
+        c.add_init_script("if (!sessionStorage.getItem('seeded')) localStorage.setItem('skribl.letters.v1', %s);" % json.dumps(json.dumps(own)))
     c.add_init_script("if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('skribl.text.v1', %s); }"
                       % json.dumps(json.dumps(dict({"style": "blooby", "size": 0.12, "weight": None, "line": None, "speed": 12}, **(prefs or {})))))
     q = c.new_page()
@@ -378,8 +400,8 @@ with sync_playwright() as p:
                   json.dumps({"orange": orange, "from the picker": mine}))
             check(f"{ed}: the colour picked wears its ring, black as well as orange, among his outline's and among the pen's own, light and dark",
                   all(o[1] and k[1] and "0px 0px 0px 4px" in o[0] and k[0] == o[0] for o, k in rings.values()), json.dumps(rings))
-            check(f"{ed}: Print's tile is its Thickness, with no colours, and its line the pen's alone; back to him his colour is there, written so, kept as it was picked, and there the next time",
-                  at_once == "#ff6c2f" and other[1]["says"] == "Thickness" and other[1]["colours"] == 0 and set(other[0]) == {PURPLE} and kept == sorted([PURPLE, PINK, "#0a7d5b"]) and back == swap("#0a7d5b"),
+            check(f"{ed}: Print's tile is its Thickness, his colour is not its, and its line the pen's alone; back to him his colour is there, written so, kept as it was picked, and there the next time",
+                  at_once == "#ff6c2f" and other[1]["says"] == "Thickness" and other[1]["auto"] == "true" and not other[1]["marked"] and set(other[0]) == {PURPLE} and kept == sorted([PURPLE, PINK, "#0a7d5b"]) and back == swap("#0a7d5b"),
                   json.dumps({"kept as picked": at_once, "Print": other, "written in": kept, "next time": back}))
             check(f"{ed}: a setting spoiled on the way is his own again, and Auto brings his own back after a colour", spoiled == n and white == swap("#ffffff") and again[0] == n and again[1]["auto"] == "true",
                   json.dumps({"spoiled": spoiled, "white": white, "Auto": again}))
@@ -485,6 +507,155 @@ with sync_playwright() as p:
             check(f"{ed}: with that file refused, Text opens, says its thickness and writes in Print, and his button says his name in plain letters; the next time it is asked for and he is there",
                   without["tile"].endswith("px") and without["his name"] == "Blooby" and without["lines"] >= 4 and without["asked"] >= 1 and after["his name drawn"] and after["asked"] > without["asked"] and not bad_,
                   json.dumps({"without it": without, "the next time": after, "errors": bad_[:2]}))
+            c.close()
+
+        if part(11, f"an outline on every style, on {ed}"):
+            BLACK = "#141414"
+            PL = """() => { const p = SkriblText.plan(); return p && { ms: p.ms, lines: p.strokes.map(s => { const w = s.map(q => q.size), z = s[s.length - 1];
+              return { ink: s[0].color, w: Math.max(...w), lo: Math.min(...w), at: [s[0].x, s[0].y, z.x, z.y].map(v => Math.round(v * 10) / 10), t: [s[0].t, z.t] }; }) }; }"""
+            CARD = """() => { const v = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(k => Math.round(k * 10) / 10); }, $ = i => document.getElementById(i), n = $('txAuto'), s = $('txRimRow');
+              const d = [...document.querySelectorAll('#txInks .color-dot')].map(v), p = v($('txWeightPanel'));
+              return { tile: document.querySelector('.dp-tile[data-dp=weight] .dp-k').textContent, none: [n.textContent, n.getAttribute('aria-pressed'), v(n)[3] - v(n)[1]], dots: d.length, apart: Math.min(...d.slice(1).map((r, i) => r[0] - d[i][2])),
+                inside: d[0][0] >= p[0] && d[d.length - 1][2] <= p[2] && v(n)[2] <= p[2], slider: s.hidden ? null : { box: v(s), says: $('txRimOut').textContent, at: +$('txRim').value }, foot: innerHeight, over: document.documentElement.scrollWidth - innerWidth,
+                held: document.documentElement.style.minHeight, finger: Math.min(...[...document.querySelectorAll('#txInks .color-dot[data-color]')].map(b => parseFloat(getComputedStyle(b, '::before').height))),
+                tracks: ['txWeight', 'txRim'].map(i => Math.round($(i).getBoundingClientRect().width)) }; }"""
+
+            def pick(q, hex_):
+                q.click(f"#txInks .color-dot[data-color='{hex_}']" if hex_ else "#txAuto")
+
+            def words(plan, bare, edge, ink, wide):
+                """Each word in the outline's colour, whole, and then in the pen's along the very same way; None where it is not so."""
+                a, z, i, said = plan["lines"], bare["lines"], 0, []
+                if len(a) != 2 * len(z):
+                    return [len(a), len(z)]
+                while i < len(a):
+                    n = 0
+                    while i + n < len(a) and a[i + n]["ink"] == edge:
+                        n += 1
+                    under, over = a[i:i + n], a[i + n:i + 2 * n]
+                    k = i // 2
+                    good = n and all(o["ink"] == ink and u["at"] == o["at"] == b_["at"] and abs(o["w"] - b_["w"]) < 0.06 and abs(u["w"] - o["w"] - 2 * wide) < 0.06
+                                     and abs(u["lo"] - o["lo"] - 2 * wide) < 0.06 for u, o, b_ in zip(under, over, z[k:k + n])) and len(over) == n
+                    said.append(n if good else -1)
+                    i += 2 * n or 1
+                run = [t for l in a for t in l["t"][:1]]
+                return said if min(said) > 0 and run == sorted(run) and 1.7 < plan["ms"] / bare["ms"] < 2.6 else said + [plan["ms"] / bare["ms"], "in time" if run == sorted(run) else "out of time"]
+            c, q = opened(b, ed, prefs={"style": "print", "weight": 12, "speed": 4}, own=hand())
+            text(q, "good day")
+            before = q.evaluate(PL)
+            q.click(".dp-tile[data-dp=weight]")
+            q.wait_for_timeout(700)
+            card0 = q.evaluate(CARD)
+            pick(q, BLACK)
+            under_way = q.evaluate("() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => ok(document.getElementById('txRimRow').getAnimations().length))))")
+            q.wait_for_timeout(1300)
+            card1 = q.evaluate(CARD)
+            check(f"{ed}: under Thickness is Outline color, None first and pressed, with the pen's eight and a picker, and the words are the pen's one line as ever; a colour picked,"
+                  " its own thickness unfolds, on screen",
+                  {l["ink"] for l in before["lines"]} == {PURPLE} and card0["tile"] == "Thickness" and card0["none"][:2] == ["None", "true"] and card0["none"][2] >= 44 and card0["dots"] == 9 and card0["slider"] is None
+                  and card1["none"][1] == "false" and card1["slider"] and card1["slider"]["box"][3] <= card1["foot"] and card1["slider"]["says"] == f"{card1['slider']['at']}px" and under_way == 1 and not card1["held"],
+                  json.dumps({"before": card0, "black picked": card1, "unfolding": under_way}))
+            said, bares = {}, {}
+            for st in ("skribl", "print", "script", "yours"):
+                q.click(f".tx-style[data-style={st}]")
+                q.wait_for_timeout(250)
+                lined, auto_ = q.evaluate(PL), q.evaluate("() => +document.getElementById('txRim').value")
+                shows = q.evaluate(SHOWS, [BLACK, PURPLE])
+                pick(q, None)
+                q.wait_for_timeout(500)
+                bares[st] = q.evaluate(PL)
+                pick(q, BLACK)
+                q.wait_for_timeout(500)
+                said[st] = {"lines a word": words(lined, bares[st], BLACK, PURPLE, auto_), "shown, px": shows, "its own thickness": auto_}
+            check(f"{ed}: Skribl, Print, Script and your own hand: each word in the outline's colour first, wider by it on both sides all the way along, and then the pen's over the very same lines,"
+                  " word after word, in about twice the time; and None is the words as they were",
+                  all(len(v["lines a word"]) == 2 and min(v["lines a word"]) > 0 and min(v["shown, px"]) > 60 and v["its own thickness"] >= 2 for v in said.values()) and bares["print"] == before
+                  and len({json.dumps(v) for v in bares.values()}) == 4 and any(l["w"] > 1.4 * l["lo"] for l in bares["yours"]["lines"]), json.dumps(said))
+            q.click(".tx-style[data-style=print]")
+            q.wait_for_timeout(250)
+            q.evaluate("() => { const r = document.getElementById('txRim'); r.value = '9'; r.dispatchEvent(new Event('input', { bubbles: true })); }")
+            q.wait_for_timeout(250)
+            nine, tile = q.evaluate(PL), q.evaluate(TILE)["picture"]
+            q.click(".tx-style[data-style=blooby]")
+            q.wait_for_timeout(700)
+            him, hiscard = q.evaluate(INKS), q.evaluate(CARD)
+            pick(q, "#ff6c2f")
+            q.wait_for_timeout(500)
+            hiscard["with a colour"] = q.evaluate(CARD)["slider"]
+            q.click(".tx-style[data-style=print]")
+            q.wait_for_timeout(700)
+            still_ = q.evaluate(PL)
+            check(f"{ed}: its thickness moved to 9, it is 9 on both sides, and the tile shows both colours; Blooby is not touched by it, nor it by the colour picked for him",
+                  words(nine, bares["print"], BLACK, PURPLE, 9) == said["print"]["lines a word"] and set(tile) == {BLACK, PURPLE} and set(him) == {PURPLE, DARK, PINK} and hiscard["none"][0] == "Auto"
+                  and hiscard["slider"] is None and hiscard["with a colour"] is None and still_ == nine, json.dumps({"at 9": words(nine, bares["print"], BLACK, PURPLE, 9), "tile": tile, "Blooby": him, "his card": hiscard["none"], "back to Print the same": still_ == nine}))
+            q.evaluate("() => { const r = document.getElementById('txSpeed'); r.value = '12'; r.dispatchEvent(new Event('input', { bubbles: true })); }")
+            got = written(q, ed)
+            q.click(e["undo"])
+            q.wait_for_timeout(300)
+            left = len(q.evaluate(LINES, e["got"]))
+            q.reload(wait_until="load")
+            q.wait_for_function("() => !!window.SkriblText", timeout=20000)
+            q.wait_for_timeout(600)
+            text(q, "good day")
+            again = q.evaluate(PL)
+            q.click(".dp-tile[data-dp=weight]")
+            q.wait_for_timeout(900)
+            q.evaluate("""() => { window.__slid = []; const s = document.scrollingElement, tick = () => { window.__slid.push([document.timeline.currentTime, s.scrollTop]); if (window.__slid.length < 120) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }""")
+            pick(q, None)
+            q.wait_for_timeout(1500)
+            slid = q.evaluate("() => window.__slid")
+            steps = [abs(z[1] - a[1]) for a, z in zip(slid, slid[1:]) if z[0] - a[0] <= 40]       # (a frame of ordinary length)
+            none = [q.evaluate(PL), q.evaluate(CARD)]
+            none[1]["the page went, and its longest step"] = [round(abs(slid[-1][1] - slid[0][1])), round(max(steps))]
+            thin = lambda ls: [[l["ink"], l["at"]] for l in ls]  # noqa: E731
+            check(f"{ed}: written, they are those lines in those two colours, and one Undo takes them; the next time the outline is there as it was; None takes it off, its slider folds away, the page gliding, and is let go",
+                  [l["ink"] for l in got] == [l["ink"] for l in nine["lines"]] and left == 0 and thin(again["lines"]) == thin(nine["lines"]) and thin(none[0]["lines"]) == thin(before["lines"])
+                  and none[1]["slider"] is None and none[1]["held"] == "" and none[1]["none"][1] == "true" and 10 < abs(slid[-1][1] - slid[0][1]) and max(steps) < 0.85 * abs(slid[-1][1] - slid[0][1]), json.dumps({"written": len(got), "after Undo": left, "None": none[1]}))
+            errs += q._errs
+            c.close()
+            c, q = opened(b, ed, dev=dict(PHONE, reduced_motion="reduce"), prefs={"style": "print"})
+            text(q, "hi")
+            q.click(".dp-tile[data-dp=weight]")
+            q.wait_for_timeout(500)
+            pick(q, BLACK)
+            calm = q.evaluate("() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => ok([document.getElementById('txRimRow').hidden, document.getElementById('txRimRow').getAnimations().length]))))")
+            pick(q, None)
+            calm.append(q.evaluate("() => document.getElementById('txRimRow').hidden"))
+            errs += q._errs
+            c.close()
+            check(f"{ed}: with Reduce Motion the outline's slider is simply there, and simply gone", calm == [False, 0, True], json.dumps(calm))
+            sizes = {}
+            for name, dev in (("320", dict(PHONE, viewport={"width": 320, "height": 700})), ("375", dict(PHONE, viewport={"width": 375, "height": 667})), ("desk", DESK)):
+                c, q = opened(b, ed, dev=dev, theme="dark" if name == "375" else "light", prefs={"style": "script", "size": 0.04 if name == "320" else 0.12, "rim": {"line": None, "edge": "#ff48b0"}})
+                text(q, "hi")
+                q.click(".dp-tile[data-dp=weight]")
+                q.wait_for_timeout(900)
+                sizes[name] = q.evaluate(CARD)
+                errs += q._errs
+                c.close()
+            check(f"{ed}: on a 320 phone, a 375 one (dark) and a desk: the colours stand apart inside the card, each with a finger's room, None is a finger's height, the page is no wider for it, neither slider's knob lies under its buttons, and round small letters the outline is thin until it is moved",
+                  all(v["apart"] >= 3 and v["finger"] >= 44 and v["inside"] and v["none"][2] >= 44 and v["over"] <= 0 and v["slider"] and min(v["tracks"]) >= 24 for v in sizes.values()) and sizes["320"]["slider"]["at"] <= 2 < sizes["desk"]["slider"]["at"], json.dumps(sizes))
+            c = b.new_context(**PHONE)
+            c.add_init_script("localStorage.setItem('skribl.text.v1', %s);" % json.dumps(json.dumps({"style": "print", "size": 0.12, "weight": 12, "speed": 12, "rim": {"line": 5, "edge": BLACK}})))
+            q = c.new_page()
+            wait_ = []
+            q.route("**/lib/textlook.js*", lambda r: wait_.append(r))
+            browsing.goto(q, BASE, ED[ed]["route"])
+            q.wait_for_function("() => !!window.SkriblText", timeout=20000)
+            q.wait_for_timeout(500)
+            q.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); document.querySelector('#shapeSeg [data-shape=\"text\"]').click(); }")
+            q.wait_for_function("() => !!document.querySelector('.tx-style[data-style=print] svg')", timeout=15000)
+            typed(q, "good day")
+            early = {l["ink"] for l in q.evaluate(PL)["lines"]}
+            for r in wait_:
+                r.continue_()
+            try:
+                q.wait_for_function("(k) => { const p = SkriblText.plan(); return !!p && p.strokes.some(s => s[0].color === k); }", arg=BLACK, timeout=6000)
+            except Exception:  # noqa: BLE001 -- the outline never coming on is this row's red
+                pass
+            late = {l["ink"] for l in q.evaluate(PL)["lines"]}
+            check(f"{ed}: where the file that draws it is late, the words show without it, and it comes on by itself as the file is in", early == {PURPLE} and late == {PURPLE, BLACK} and bool(wait_),
+                  json.dumps({"before": sorted(early), "after": sorted(late)}))
             c.close()
     if not PART:
         real = [x for x in errs if "401" not in x and "403" not in x and "Failed to load resource" not in x]

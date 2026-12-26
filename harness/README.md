@@ -2187,7 +2187,9 @@ stays a sleep.
   kept and opened again. His outline's colour, Auto and back, on the words
   and the tile; the words in sight while a tile is open, and under the finger
   when they are dragged from there; and Text still writing while the file
-  that brings him will not come. LETTERS_PART and LETTERS_ED run some of it.
+  that brings him will not come. And (11) an outline on Skribl, Print, Script
+  and Yours: each word in its colour and then the pen's over it, its slider
+  coming and going with a colour. LETTERS_PART and LETTERS_ED run some of it.
 
 ## Where a suite's rationale lives
 

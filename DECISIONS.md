@@ -79629,3 +79629,32 @@ ELSEWHERE, LATER (the owner's own thought): a gift's card, a Flip's title page, 
 
 LEARNED: "TRY HARDER AND THINK BLOOBY" MEANT LOOK AT HIM. The six fonts were chosen by what they would sit beside; the seventh
 came from the file that draws him, open on the desk. What the owner says a thing should BE is the brief, and it is taken whole.
+
+## After v331 -- An outline on every style of Text (the owner, Dec 26, noon)
+
+"Yes, will the outline be available for all fonts?" (11:35 AM, of Blooby's, his letters on their way in.) Asked, so mocked: Print,
+Script and Skribl, now and with one, in the real drawer; and "Yes." at noon, to the picture and to its one cost, said under it.
+
+IT IS WHERE HIS IS, under Thickness, with the pen's own colours and picker; NONE FIRST, so nobody's words change until they
+pick. A colour picked, a second slider unfolds for how thick (exact control, the owner's rule), and folds away with None. One
+outline for Skribl, Print, Script and Yours, as one Thickness is; Blooby keeps his own.
+
+A WORD IS WRITTEN TWICE, whole in the outline's colour and then in the pen's over it, so it takes about twice the time: the cost
+the owner was told, and Speed is there for it. NOT LETTER BY LETTER: in Script, whose letters join, the next one's outline would
+be drawn across the last one's line at every join.
+
+ITS OWN WIDTH, until it is moved, goes with the line's and is never more than a twelfth of a capital, so small words do not fill in.
+
+ON A 320 PHONE the colours stood edge to edge, Blooby's too, and each slider's knob under its own two buttons, Thickness's before
+any of this: smaller there, and apart, each with a finger's room still.
+
+SHOWN RED: eighteen breaks, each on its own server, every one red by its row. ONE CAME BACK GREEN THE FIRST TIME, an outline
+that thinned where the pen is pressed lightly: none of the check's letters had any pressure in them. The hand it writes with
+presses now. And a name left over from the mock kept the drawer's second file from starting, with nothing said: it is said now.
+
+MAIN RED AFTER #1555, AND NOT OF IT (one shard of twenty-six, run 51998661407, 1:24 PM): `verify_gallery`, "Flip, it opens in a glide, not
+a jump", which asked for three heights of the caption's box on its way and got two. The runner had drawn a frame every tenth of a
+second, so there were only two to see. MADE TO HAPPEN on the suite untouched, every page held 85 ms in each frame: red on the Pad and
+Flip in the same words. It counts what a box this slow can show now, by the frame's own clock (one height, where a frame on the way
+was over 40 ms; three as before where none was), and a jump, which has none at any speed, is red on both. (The recipe: the suite run
+by runpy, `Browser.new_context` wrapped to add an init script that holds each frame.)
