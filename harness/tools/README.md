@@ -342,6 +342,13 @@ S, 8 and 9"): the copy read by `letterfont.py`, those five put in the posted
 set's letters, and `make_textfonts.py` run on the result, so every other
 letter is the file it was.
 
+BLOOBY'S LETTERS (Dec 26) are `make_blooby_letters.py`'s: `text-blooby.json`,
+letters drawn the way he is (his marker, his ink, his pink; every o is him),
+each line then drawn through the real Pad by `artdraw.py` and kept as the Pad
+recorded it. Its docstring has the format and what it needs; `--sheet` makes a
+picture of every letter, which is how a change to one is looked at. They are
+ours to use anywhere, not only in Text. `verify_bloobyletters.py`.
+
 ## Your hand's reader
 
 `letterfont.py` reads a hand posted from Your hand (`/skribl-pad?letters=1`,

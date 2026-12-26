@@ -6740,6 +6740,7 @@ if(window.SkriblText){
     changed: () => scheduleSave(),
     logical: () => ({ width: CW, height: CH }),
     pen: () => ({ color: penColorFor(color), size: size }),
+    paper: () => bgColor,
     begin: () => {
       _txPage = frame(); _txN = 0; _txT0 = performance.now();
       redoStack.length = 0;

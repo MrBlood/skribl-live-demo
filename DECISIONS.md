@@ -79591,3 +79591,41 @@ LEARNED:
   the letter is in the post.
 - THE OWNER'S QUESTION WAS "WHEN DO YOU GET IT RIGHT?" (9 AM), after two days of one way to lose a drawing at a time. The six
   places a drawing is kept were mended one by one; this one was found by asking what each does WHILE IT WAITS.
+
+## After v331 -- Blooby's letters: a style of Text made of him (the owner, Dec 26, late morning)
+
+HOW IT CAME. The owner asked whether an .otf they had found could be another font in Text; it was for personal use, and "can we
+change it slightly?" was answered no (a changed copy is still theirs, and we are artists first). "Think about Blooby and skribl
+and show me several fonts you think pair well": six free ones, each traced to a pen's strokes. "I don't love any of those fonts.
+I want it to BE blooby. It will be blooby. So try harder and think blooby." So no font at all: his own drawing read (flipworks
+`wave`, blooby.py `arm`: a broad marker that misses the edge, ink down one side and then the other, round ends) and an alphabet
+drawn that way. EVERY o IS HIM, in the three moods of his own pictures. "I kind of like where your going but should the pink
+have outlines and some of the letters don't look right", with a picture of c i l j m s w K M N S W ! ? , and the full stop: the dots
+are inked as his hands are, his cheek left bare as it is on him; and every letter was drawn again with its gaps open (they had
+closed, so the ink skipped over them). Then: "I love the letters. Not sure where they go but I love them. For now can they be a
+font in the text tool and maybe we can use them elsewhere later".
+
+WHAT WAS BUILT. A fifth Style in Text, on the Pad and on Flip, his name written in his own letters. His marker is the pen's
+colour (purple until another is picked); an accent or an @ he has no letter for is Print's letter, inked and filled as he is.
+A MARK IS A REAL STROKE: each line of each letter was drawn through the real Pad with a pen's own input and kept as the Pad
+recorded it, two tries of every letter and three of the o.
+
+"IS THERE A WAY TO PICK THE OUTLINE COLOR?" (the owner, of the first picture of him in the drawer.) There was not: his ink chose
+itself, dark or light, whichever shows. With his letters the Thickness tile is his OUTLINE now, and says so: how thick, and
+under it the pen's own colours and picker, Auto first, where he starts. The tile and the A's under Size wear it. The owner's
+"Yes" to it, 11:35 AM, with the next question on its heels: "will the outline be available for all fonts?" (asked, so mocked).
+
+FOUND BY LOOKING AT THE PICTURE, both older than him: a tile open on a phone brought the page up and big words with it, over the
+header, so a size or a colour was chosen on a word nobody could see. They stand under the header now while a tile is open, and
+go back with it; what is written lands where it was put. And a drag begun there keeps them under the finger until the drawing
+has come back under it (lib/textlook.js, peek and hold).
+
+ITS WEIGHT: 1,837 B OVER THE PAD'S LINE, AND NO LINE MOVED. Nobody opens Text before they can draw, so what its drawer needs
+once it is open (the tiles' pictures, his letters, his outline) comes after the page is up, in a file of its own: the Pad's
+first open is smaller with him in it than it was without. While that file will not come, Text writes in the other styles.
+
+ELSEWHERE, LATER (the owner's own thought): a gift's card, a Flip's title page, the splash, a first post's hello. And his sign
+("blooby." in his own handwriting, six letters of a second alphabet) for small words.
+
+LEARNED: "TRY HARDER AND THINK BLOOBY" MEANT LOOK AT HIM. The six fonts were chosen by what they would sit beside; the seventh
+came from the file that draws him, open on the desk. What the owner says a thing should BE is the brief, and it is taken whole.

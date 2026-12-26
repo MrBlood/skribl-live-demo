@@ -952,14 +952,14 @@ with sync_playwright() as p:
         choose_text(q)
         place_words(q, 0.5, 0.35)
         type_words(q, "Ab")
-        q.wait_for_function("() => [...document.querySelectorAll('#txStyles [data-style]')].filter(b => b.dataset.face === 'drawn').length === 3",
+        q.wait_for_function("() => [...document.querySelectorAll('#txStyles [data-style]')].filter(b => b.dataset.face === 'drawn').length === 4",
                             timeout=15000)
         row = q.evaluate("""() => [...document.querySelectorAll('#txStyles [data-style]')].map(b => ({ s: b.dataset.style, face: b.dataset.face,
           on: b.classList.contains('on'), pressed: b.getAttribute('aria-pressed'), svg: !!b.querySelector('svg path'), words: b.textContent.trim() }))""")
         check("with no hand: Yours is + Make yours (a way there, not a choice) and Skribl is chosen",
               row[0]["face"] == "make" and row[0]["pressed"] is None and "Make yours" in row[0]["words"]
               and row[1]["on"] and row[1]["pressed"] == "true" and not any(r2["on"] for r2 in row if r2["s"] != "skribl"), json.dumps(row)[:240])
-        check("Skribl, Print and Script are each written in themselves", all(r2["svg"] for r2 in row[1:]), json.dumps(row)[:200])
+        check("Skribl, Blooby, Print and Script are each written in themselves", len(row) == 5 and all(r2["svg"] for r2 in row[1:]), json.dumps(row)[:300])
         plans = {}
         for st in ("skribl", "print", "script"):
             q.click(f'#txStyles [data-style="{st}"]')
@@ -1044,7 +1044,7 @@ with sync_playwright() as p:
         # Their Large from before the slider is kept as that stop (0.095 of
         # the drawing), and Thickness, never moved, as the pen's (null).
         check("Flip: and Yours is kept for next time, with their own size and speed",
-              yours[1] == {"style": "yours", "size": 0.095, "weight": None, "speed": 6}, json.dumps(yours[1]))
+              yours[1] == {"style": "yours", "size": 0.095, "weight": None, "his": {}, "speed": 6}, json.dumps(yours[1]))
         c.close()
         # Write with it, from Ready, after the 30th letter.
         seed = hand_seed(QUICK[:29])

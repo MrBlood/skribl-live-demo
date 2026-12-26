@@ -170,7 +170,8 @@ MEASURED = {
     "verify_socialpush.py": 130, "verify_socialreposts.py": 360, "verify_socialsafety.py": 200,
     "verify_socialsearch.py": 130, "verify_socialsettings.py": 210, "verify_socialwatching.py": 60,
     "verify_songoff.py": 60, "verify_soundfade.py": 60, "verify_stamps.py": 50, "verify_standin.py": 70,
-    "verify_studio.py": 250, "verify_studio2.py": 330, "verify_tostudio.py": 300, "verify_tostudio2.py": 260, "verify_tappause.py": 110, "verify_text.py": 320, "verify_theme.py": 180,
+    "verify_studio.py": 250, "verify_studio2.py": 330, "verify_tostudio.py": 300, "verify_tostudio2.py": 260, "verify_tappause.py": 110, "verify_text.py": 320,
+    "verify_bloobyletters.py": 210, "verify_theme.py": 180,
     "verify_tips.py": 90, "verify_tools.py": 210, "verify_tray.py": 70, "verify_twotabs.py": 220,
     "verify_twotabs2.py": 200, "verify_undofast.py": 140,
     "verify_ux.py": 450, "verify_videoexport.py": 110, "verify_videopage.py": 250, "verify_viewedges.py": 40,
@@ -219,7 +220,7 @@ SAME_ON_BOTH = frozenset((
     "verify_seam.py", "verify_select.py", "verify_sheetfit.py", "verify_sizeclass.py", "verify_smudgeblur.py",
     "verify_songoff.py", "verify_stamps.py",
     "verify_strokegroups.py", "verify_surfaces.py", "verify_sweepjob.py", "verify_takedown.py",
-    "verify_text.py", "verify_tips.py", "verify_tools.py", "verify_tray.py", "verify_txcontract.py",
+    "verify_text.py", "verify_bloobyletters.py", "verify_tips.py", "verify_tools.py", "verify_tray.py", "verify_txcontract.py",
     "verify_undofast.py", "verify_version.py", "verify_videoexport.py", "verify_videopage.py",
     "verify_waits.py", "verify_watchfull.py", "verify_wateredge.py", "verify_words.py",
 ))
