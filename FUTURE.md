@@ -4135,18 +4135,18 @@ THE FOURTEEN, by the audit's own numbers:
    STILL OPEN AFTER THE FIX, each older than it and each made final by a
    sweep that takes what nothing names (its third cold read, Dec 25; a pull
    request of their own, read cold in its turn):
-   - **Nothing asks the store again.** The Pad asks the store for a
+   - FIXED Dec 26: **Nothing asks the store again.** The Pad asks the store for a
      drawing's photo and song once, as the page opens. If that one answer
      is late or refused, "Media missing" stays for the whole visit over
      bytes that are kept, and the pill's x, Dismiss, then give them up for
      good. Ask again: after a save, when the page is looked at, before the
      card is believed.
-   - **A paper that did not come back is invisible.** Owed and not found
+   - FIXED Dec 26: **A paper that did not come back is invisible.** Owed and not found
      has no state: the pill says Saved, the sheet shows no paper, and Save
      draft, a draft opened over it, New then Undo, or a touch of the wrap
      drop it. Say it (the pill), ask again, and let nothing file the
      drawing without it meanwhile.
-   - **Saved, said early**: a draft, a file or Undo opened with a big song
+   - FIXED Dec 26: **Saved, said early**: a draft, a file or Undo opened with a big song
      says Saved at its first save, before its bytes are written.
    - The list of where the old one keys went is written whole: two tabs
      tidying in the same instant could drop a place (a key for each place).
@@ -4179,10 +4179,8 @@ THE FOURTEEN, by the audit's own numbers:
    copy). ~~And words typed for a post (its title, its caption) are not kept
    by "Open it" in either editor, nor by the Pad's "Keep for later"~~ **FIXED
    Dec 26** (a draft carries them, and no file does; `verify_postwords.py`).
-   And the first two above, WRITTEN, NOT RUN,
-   on `cal/ask-the-store-again` (`verify_ownbytes4.py`;
-   what asks again belongs in a file that comes after one can draw). What
-   each still takes is in DECISIONS.md, "Handoff, Dec 25 night".
+   The first three above: DECISIONS.md, "What the store still owes
+   a drawing", Dec 26 (`editor_owed.js`, `verify_ownbytes4.py`).
    THE SAME HOLE IS IN THE THIRD KEEPER, a drawing made over a page (Make's
    Draw open in two tabs of Blooby on one unfinished drawing;
    lib/composekeep.js: `flush()` writes nothing where `rev === safe`). READ,

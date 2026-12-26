@@ -79519,3 +79519,25 @@ LEARNED:
 - "WHO ELSE SAVES IT?" is the question for anything that can be missing for a while. The first mend said the pill's truth
   and asked the store again, and three other doors went on writing the drawing down without its photo.
 - A CHECK'S FINGER THAT CANNOT PRESS A BUTTON HAS FOUND SOMETHING until it is shown otherwise.
+## After v331 -- What the store still owes a drawing is asked for again, and said (the third cold read's; Dec 26, morning)
+
+A PHONE'S STORE CAN BE LATE. The Pad asked it for a drawing's photo and song once, as the page opened, and for its
+wrapping paper once. One refusal then and "Media missing" stood for the whole visit over bytes that were kept, and the
+pill's x gave them up for good; a paper that did not come was gone with NOTHING said: the pill read Saved, and a draft
+opened over the drawing, or New and its Undo, dropped it. Written Dec 25 and not run; made to happen this morning on main.
+
+THE MEND: asked again three times by itself (2, 8 and 30 seconds), after a save, as the page is looked at again, and as
+a drawer or a sheet opens; said meanwhile, a paper's too; a draft is not opened over a drawing whose paper is owed; and
+New and its Undo keep what is owed, before the store has answered as well as after. A store that has ANSWERED that it
+has none is asked again only when somebody looks. AND SAVED WAS SAID EARLY for a drawing opened with a big song: the
+first run showed the mend as written still said it (the pill asked whether the page had the song ON, and it had not yet).
+
+ITS WEIGHT. It was over the Pad's line by about 400 B. The asking again is `editor_owed.js` now, fetched only as a
+drawing's own file is asked for; and the editors' pages no longer carry their developers' notes (forty HTML comments,
+now the template's own, which are not sent): 1.1 KB less on the Pad's page as it comes over the wire, 2 KB on Flip's.
+The Pad's first open: 519,8xx B before, 518,8xx after, of 520,000 (verify_firstopen).
+
+SHOWN RED: sixteen breaks of section 19, each on its own server. FOUR CAME BACK GREEN THE FIRST TIME, and each said
+something: the asking by itself and the asking at a save hid each other (a row each now); another drawing's fresh start
+and New before the store had answered had no row; and one guard was needless (what asks again already knows a store that
+has none), and came out. Three controls of the whole section, side by side: 18/18 each.

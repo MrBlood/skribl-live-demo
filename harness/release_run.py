@@ -324,6 +324,7 @@ BATCHES = [
     ["verify_ownbytes.py"],                # measures -- two tabs of one browser, a sweep five seconds after a file is let go
     ["verify_ownbytes2.py"],               # measures -- the same file's sections 10 on: a tab that answers nothing for a while, a picture check held a second and a half, half a minute of real time for a clock set back
     ["verify_ownbytes3.py"],               # measures -- the same file's sections 17 on: a refusal ten seconds late, a store slowed by seconds, a tab's own tidying five seconds on
+    ["verify_ownbytes4.py"],               # measures -- the same file's section 19: a store that refuses, or takes five seconds, and what is asked again by the clock
     ["verify_twotabs.py"],                 # measures -- two and three tabs of one browser, each answering the others inside a third of a second
     ["verify_twotabs2.py"],                # measures -- the same file on Flip
     ["verify_latestore.py"],               # measures -- a store that refuses what a flip kept there, and each save after it
