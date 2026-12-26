@@ -164,7 +164,8 @@ people.
 TWO HALVES (Dec 26): with 26 it stood near the ten minutes a suite has on CI.
 This file runs sections 1 to 22 as itself, and verify_studio2.py runs it again
 with STUDIO_HALF=2 for 23 to 26, the pieces that keep themselves, and
-verify_tostudio.py with STUDIO_HALF=3 for 27; 9 is last in each. STUDIO_PART=<n>[,<m>] runs those sections only (calibration). Each row was
+verify_tostudio.py (the Pad) and verify_tostudio2.py (Flip) with
+STUDIO_HALF=3 for 27; 9 is last in each. STUDIO_PART=<n>[,<m>] runs those sections only (calibration). Each row was
 shown red by breaking the part it reads, and green as built: DECISIONS.md,
 "The Studio, step 1".
 """

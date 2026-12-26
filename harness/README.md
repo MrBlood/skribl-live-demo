@@ -559,6 +559,14 @@ stays a sleep.
   flip without its photo; and a photo the store would not TAKE is on the page,
   whole, and is filed. LATESTORE_ONLY=<n> runs a row. The Studio's copy, both
   editors: `verify_studio2.py` (verify_studio.py's 26).
+- **WHAT THE STUDIO WAS PROMISED REACHES IT, AND A SAVE TELLS THE PIECE IT WAS
+  MADE OF** (Dec 26): `verify_tostudio.py` (the Pad) and `verify_tostudio2.py`
+  (Flip), section 27 of verify_studio.py. A drawing kept with no signal, then
+  New, a file opened over it, or the page closed: it is in the Studio once the
+  signal is back, whole and once; New pressed while a save is still on its way,
+  and the next drawing never written over the first; two tabs; somebody else
+  signed in; a full Studio; a store that refuses. STUDIO_ROW=<words> runs the
+  stories those words name.
 - `verify_ownbytes4.py` — the same file's section 19 (OWNBYTES_HALF=4), WHAT
   THE STORE STILL OWES A DRAWING: a photo, a song and a paper the store
   refused as the page opened are said by the pill and come back by themselves,
