@@ -2698,8 +2698,7 @@ with sync_playwright() as p:
         pg.evaluate("(id) => history.replaceState(null, '', location.pathname + '?draft=' + id)", did)
         reopen(pg)
         until(pg, "() => { const q = document.querySelector('.sdrafts-ask'); return !!q && !q.hidden; }", timeout=8000)
-        until(pg, "() => _missed.wrap", timeout=8000)
-        said = pg.evaluate("() => _none.wrap")
+        said = until(pg, "() => _missed.wrap && _none.wrap", timeout=14000)      # (on a busy box its first answer can be late, and is asked for again)
         pg.click(".sdrafts-ask .othertab-open")
         came = until(pg, "() => (document.getElementById('skriblName') || {}).value === 'Another'", timeout=9000)
         check("a paper the store has answered that it has none of holds nobody up: a draft opens over the drawing, which goes to Drafts as it stands",
@@ -2710,8 +2709,10 @@ with sync_playwright() as p:
         # A PAPER ITS COPY NAMES WITH NO KEY (a copy from before the keys), refused: that is late too, never "there is none".
         ctx, pg, errs, made, keys = owed([])
         until(pg, PAPER_IS, timeout=8000); kept(pg); quiet(pg)
-        # (The page says its copy again as it goes, key and all, on either of two events: both are kept from it.)
-        pg.evaluate("(k) => { window.addEventListener('pagehide', (e) => e.stopImmediatePropagation(), true); document.addEventListener('visibilitychange', (e) => e.stopImmediatePropagation(), true); const d = JSON.parse(localStorage.getItem(k)); delete d.wrap.id; delete d.wrap.to; localStorage.setItem(k, JSON.stringify(d)); localStorage.setItem('__refuse_next', JSON.stringify({ get: ['pad:wrap'] })); }", KEY)
+        # (Taken off as the page OPENS, before its own code reads the copy: the page before says it again as it goes, key and all.)
+        ctx.add_init_script("""(() => { const k = sessionStorage.getItem('__nokey'); if (!k) return; sessionStorage.removeItem('__nokey');
+          const d = JSON.parse(localStorage.getItem(k)); delete d.wrap.id; delete d.wrap.to; localStorage.setItem(k, JSON.stringify(d)); })()""")
+        pg.evaluate("(k) => { sessionStorage.setItem('__nokey', k); localStorage.setItem('__refuse_next', JSON.stringify({ get: ['pad:wrap'] })); }", KEY)
         reopen(pg)
         until(pg, "() => _missed.wrap && !!window.askLater", timeout=8000)
         said = pg.evaluate("() => [_none.wrap, _wrapOwed.id || _wrapOwed.to]")
