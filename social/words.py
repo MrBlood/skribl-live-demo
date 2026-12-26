@@ -23,6 +23,8 @@ SITE_WORDS = {
     "pick": "Pick a reason first.",
     # A report, a letter or a reply on its way.
     "sending": "Sending…",
+    # A link on the clipboard: Share… where there is no share sheet, and what a screen reader hears (with a full stop).
+    "link_copied": "Link copied",
 }
 
 #: MAKE'S OWN WORDS, one feature's, not the site's shared book above: what

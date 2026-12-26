@@ -76,8 +76,8 @@ The same evening, ONE DRAWING IN TWO TABS IN TWO: verify_twotabs.py is the Pad
 and the rule (236 s alone here), verify_twotabs2.py the same sections on Flip
 (205 s), each taken as twice that for CI.
 
-The same day, EVERY BUTTON PRESSED: verify_outcomes.py, new, is WEIGH_O s alone
-here, taken as twice that for CI.
+The same day, EVERY BUTTON PRESSED: verify_outcomes.py, new, is 234 s here
+beside two others, taken as twice that for CI.
 
 Dec 6, EIGHT SHARDS, AND THE TABLE RE-WEIGHED: sqlite 2/7 was cut at the
 hour on main after #1235 (run 47667615355), its last suite, verify_wrappaper,
@@ -145,6 +145,7 @@ MEASURED = {
     "verify_musiclane.py": 80, "verify_musicsnap.py": 280, "verify_musictall.py": 130,
     "verify_musictempo.py": 190, "verify_musicthree.py": 170, "verify_musictimeline.py": 520,
     "verify_musicundo.py": 260, "verify_offline.py": 50, "verify_onefull.py": 80, "verify_onepill.py": 290,
+    "verify_outcomes.py": 460,
     "verify_ownbytes.py": 150, "verify_ownbytes2.py": 300, "verify_ownbytes3.py": 420, "verify_padcanvas.py": 50, "verify_padedges.py": 175, "verify_padopen.py": 60, "verify_padrepeat.py": 210,
     "verify_pages.py": 50, "verify_papers.py": 90, "verify_parity.py": 510, "verify_penpaper.py": 70,
     "verify_photoblur.py": 50, "verify_pillfit.py": 40, "verify_player_isolation.py": 60,

@@ -387,7 +387,7 @@
       var act = b.getAttribute('data-lt-act'), id = on.getAttribute('data-letter');
       if (act === 'block') { menu.close(); if (window.SocialSafety) window.SocialSafety.block(page.getAttribute('data-handle'), opener); return; }
       if (act === 'report') { menu.close(); sayIn(reportWrap, ''); report.open(opener); return; }
-      sayIn(sheetWrap, act === 'take-back' ? PAGE.taking : PAGE.deleting);   // (it said "Sending…")
+      sayIn(sheetWrap, act === 'take-back' ? PAGE.taking : PAGE.deleting);   // (it said it was sending)
       post(at(act === 'take-back' ? 'data-take-back' : 'data-delete', id)).then(function (j) {
         if (j.ok) { gone(act === 'take-back' ? PAGE.taken : PAGE.deleted); return; }
         sayIn(sheetWrap, j.error === 'letter_opened' ? PAGE.opened : PAGE.failed);

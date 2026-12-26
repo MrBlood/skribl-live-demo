@@ -79245,3 +79245,66 @@ LEARNED:
   that code have run without it.
 - A RED THAT IS ONLY A QUESTION TOO MANY IS A REASON TO READ THE WHOLE MEND AGAIN. The long run's one red was a
   nuisance; reading for it found a way the mend itself lost a line.
+
+## After v331 -- A button tells its outcome (the owner's ask of Dec 25, about 6:05 PM; built about 6:35 to 9:55 PM)
+
+THE OWNER, with a picture of their own post's ⋯ on their phone (Edit post, Bookmark, Pin to your page, Copy link, Copy
+drawing link, Share…, Quiet this post, Back to your Studio, Who can draw back): "This is one example.  I'm sure there
+are many throughout blooby.  When you click copy link or copy drawing link it should say copied somewhere.  If you
+click a button it should tell you its outcome unless it's a link.  Does that make sense?"
+
+IT SAID SO, WHERE NOBODY COULD SEE IT. "Link copied." was written to the sheet's own line at its very foot, under
+Delete. Measured in the owner's phone's own frame (`harness/tools/ownphone.py`, 402 by 812): at 1167 to 1189px on one
+post and 1205 to 1226 on another, on a screen 812 tall. Bookmark, Pin, Quiet and Mute in the same menu put it away and
+rise the toast; copying had been written before there was one, and no check asked where the words were.
+
+MANY? EVERY BUTTON WAS PRESSED TO SEE (a practice Blooby, each press on a page of its own, what was painted read for
+two seconds after): with the signal there, and again with it gone as the finger came down. Silent, or said off the
+glass: Copy link, Copy drawing link and Share… (with no share sheet) on a post, and Copy link on a comment; with no
+signal, Edit post and the three "Who can…" pills, their reason in the same line; and, once the Studio was walked, its
+player's Copy link and two rows of a released piece's ⋯ (Share…, Hide from your Gallery), the toast rising UNDER the
+player. Everything else pressed told what it did.
+
+PICKED, from pictures at their phone's size, light and dark, "now" beside each ("Now", "A: like Bookmark", "B: on the
+row"): "B", about 7:27 PM. Cal's pick had been A (the menu goes down and the toast says it, as Bookmark's). In B the
+menu stays, and the row itself says "Copied".
+
+BUILT (docs/SOCIAL-SITE.md section 160 has each):
+- THE ROW SAYS IT: "Copied" in the violet ink for two seconds, the menu staying, then its own name again; "Link copied"
+  on Share… where there is no share sheet. One helper, `window.SocialCopied` (social.js), for a post's ⋯, a comment's,
+  the Studio's player and a released piece's menu. One at a time: the one that says it is the one on the clipboard.
+  Nothing beside it moves. A screen reader is told in the sheet it is reading.
+- A sheet's own line is in view wherever the sheet is scrolled: sticky, on the sheet's paper to its foot, in the place
+  it has at the end. One rule in `social.css`, every sheet.
+- The Studio: what its menus did is said over the player and under them, clear of the player's buttons.
+- Words: a letter's ⋯ said "Sending…" as it deleted; a Studio toast about a file or a name wore the closed eye.
+- A desk's toast has the same room either side of its words.
+
+A SLIP OF THE BUILD'S OWN, CAUGHT BY THE WALK: the eye's toast was told to keep clear of the player's buttons through
+the very list its clicks are read by, so a press on Edit in the Studio threw. "No page errors on the way" named it.
+
+HELD BY `verify_outcomes.py`, 12 rows: where a link can be copied; the browser that won't; no signal; every button of
+every ⋯ and one of each kind on twelve pages (85 presses); and the instrument, shown three silences and one that speaks.
+SHOWN RED: sixteen breaks (harness/tools/breaks.py), fifteen red by their rows' names, the controls 9/9 and 3/3. The
+sixteenth stayed green, and it was the build's: a width held for the button while it said "Copied", which its own row
+of buttons already keeps, on the phone and on a desk. It is gone.
+THREE OLDER ROWS HAD READ "says so" ALL ALONG, from the line under Delete (verify_socialart, verify_socialcomments,
+verify_socialposts): right words, wrong place. They read the row now, painted.
+
+RUN: all forty suites that open the site, three at a time, on the branch as built (504abb2): 37 green; two of those old
+rows, red; and verify_sheetstill 27/28, one glide of the Pad's own sheet on a desk, which this does not touch. Then on
+the final code, onto main with #1546 in it: verify_outcomes 12/12, verify_socialcomments 208/208, verify_socialposts
+86/86, verify_socialart 96/96, and verify_sheetstill 28/28, beside others as it had been when it was red: the box, not
+the code. The merge gate's list went red once here (verify_surfaces: a comment of mine typed out "Sending…", one of
+the site's shared words), which is what it is for; and "Link copied" is in that book now (`social/words.py`), where
+five templates had it typed. 25/25 after. NOT RUN: the full battery, which main runs after the merge.
+
+NOT PRESSED: inside the Pad and Flip (a walk of its own, running as this was written). NOT TESTED HERE: an iPhone (docs/DEVICE-CHECKLIST.md, "A button tells
+you what it did").
+
+LEARNED:
+- "IT SAYS SO" IS ASKED WITH "WHERE". A line with the right words, role=status and all, passed every reading but the
+  one that matters: is it on the glass of the person who pressed.
+- A WALK THAT PRESSES IS CHEAP AND FINDS WHAT READING DOES NOT. Reading the code found the copying; pressing found the
+  Studio's, the letter's word and the build's own slip.
+- WHAT A PRESS CHANGES IS READ IN BOTH WEATHERS: half of these only show with the signal gone.
