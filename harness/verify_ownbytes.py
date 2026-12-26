@@ -2640,8 +2640,9 @@ with sync_playwright() as p:
         ctx, pg, errs, made, keys = owed(KINDS)
         until(pg, "() => _missed.photo && _missed.music && _missed.wrap && !!window.askLater", timeout=8000)
         first, said = pg.evaluate(HAS), pg.evaluate(PILL)
+        pg.wait_for_timeout(3600)      # past the page's first save, which asks too: what brings them back is its own asking
         pg.evaluate("() => window.__refuse({})")
-        came = until(pg, "() => !!(photoBgImg && photoBgImg._fileName) && !!(audioEl && audioEl._fileName) && !pendingPhotoMeta && !pendingMusicMeta && !!(" + PAPER_IS + ")()", timeout=9000)
+        came = until(pg, "() => !!(photoBgImg && photoBgImg._fileName) && !!(audioEl && audioEl._fileName) && !pendingPhotoMeta && !pendingMusicMeta && !!(" + PAPER_IS + ")()", timeout=14000)
         until(pg, "() => !document.getElementById('autosaveStatus').classList.contains('partial') || document.getElementById('autosaveStatus').hidden", timeout=6000)
         pg.wait_for_timeout(700)
         then, now = pg.evaluate(HAS), pg.evaluate(PILL)
@@ -2719,6 +2720,40 @@ with sync_playwright() as p:
             check(f"its own askings spent, the store is asked again as the page is seen to ({how}): everything is back",
                   still["photo"] is False and still["paper"] is None and then == {"photo": True, "song": True, "paper": made, "asked": [False, False]}, json.dumps({"before": still, "then": then}))
             ctx.close()
+
+        # ...or at a save.
+        ctx, pg, errs, made, keys = owed(KINDS)
+        until(pg, "() => _missed.photo && _missed.music && _missed.wrap && !!window.askLater", timeout=8000)
+        pg.wait_for_timeout(2600)                                                  # (the page's first save, gone by)
+        pg.evaluate("() => { clearTimeout(_againTimer); _againTimer = 0; _againN = 3; _againAt = -1e12; window.__refuse({}); }")
+        ink(pg, 60)
+        until(pg, "() => !!(photoBgImg && photoBgImg._fileName) && !!(audioEl && audioEl._fileName) && !pendingPhotoMeta && !pendingMusicMeta && !!(" + PAPER_IS + ")()", timeout=6000)
+        then = pg.evaluate(HAS)
+        check("its own askings spent, the store is asked again as the drawing is saved: everything is back", then == {"photo": True, "song": True, "paper": made, "asked": [False, False]}, json.dumps(then))
+        ctx.close()
+
+        # ANOTHER DRAWING OPENED: what was missed was the last one's, and it has three askings of its own.
+        ctx, pg, errs, made, keys = owed(KINDS, wrap=False)
+        until(pg, "() => _missed.photo && _missed.music && !!window.askLater", timeout=8000)
+        got = pg.evaluate("""() => { _againN = 3; const d = serializeSkribl({ draft: true }); d.title = 'Another'; d.frames[0].photo = d.frames[0].music = null;
+          loadSkribl(d); return [_missed.photo, _missed.music, _none.photo, _none.music, _againN]; }""")
+        check("another drawing opened over one that is owed its files: nothing of that is this one's, and it has askings of its own", got == [False, False, False, False, 0], str(got))
+        ctx.close()
+
+        # NEW AND ITS UNDO BEFORE THE STORE HAS ANSWERED AT ALL.
+        ctx, pg, errs, made, keys = owed([], wrap=False)
+        until(pg, PHOTO_ON, timeout=8000); until(pg, SONG_ON, timeout=8000); quiet(pg)
+        pg.evaluate("() => localStorage.setItem('__refuse_next', JSON.stringify({ slow: { verb: 'get', keys: ['pad:photo', 'pad:music'], ms: 5000 } }))")
+        reopen(pg)
+        until(pg, "() => typeof padOwed === 'function'", timeout=4000)
+        pg.evaluate("() => clearAllWithUndo()")
+        pg.wait_for_timeout(700)
+        pg.evaluate("() => { const a = document.querySelector('#toast .toast-action'); if (a) a.click(); }")
+        until(pg, "() => !!(photoBgImg && photoBgImg._fileName) && !!(audioEl && audioEl._fileName)", timeout=14000)
+        then = pg.evaluate(HAS)
+        check("New, and its Undo, before the store has answered at all: the photo and the song come back with the drawing",
+              then == {"photo": True, "song": True, "paper": None, "asked": [False, False]} and pg.evaluate("() => strokes.length") > 0, json.dumps(then))
+        ctx.close()
 
         # NEW, THEN ITS UNDO, WHILE THE STORE STILL OWES THE DRAWING ITS FILES.
         ctx, pg, errs, made, keys = owed(KINDS)

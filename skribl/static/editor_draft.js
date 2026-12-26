@@ -203,7 +203,7 @@ const _none = { photo: false, music: false, wrap: false };     // the store answ
 let _lent = [];                  // keys of what the store still owed a drawing New has just put away: its Undo brings them back (padOwed)
 function owing(kind, none) {
   if (kind) { _missed[kind] = true; _none[kind] = !!none; showAutosaveStatus('saved-no-media'); }
-  if (window.skriblLoadVendor) window.skriblLoadVendor('owed').then(() => { if (kind && !none) askLater(); }, () => { /* asked for again as the next is missed */ });
+  if (window.skriblLoadVendor) window.skriblLoadVendor('owed').then(() => { if (kind) askLater(); }, () => { /* asked for again as the next is missed */ });
 }
 function wrapLost() { return wrapOwed() && _missed.wrap; }
 const _legacyTexts = (base, texts) => texts.some((t) => {
