@@ -301,12 +301,13 @@ with sync_playwright() as p:
             t.close()
             c = visit(ctx, ed)
             first = c.lines()
-            back = None
+            back = left = None
             if c.asked:
                 open_it(c)
                 back = c.lines()
-            check(f"{ed}: ...the next visit opens the newest and offers it, and Open it brings every line of it back",
-                  first == e and c.asked and back == d, f"opened {first}, asked {c.asked}, then {back}")
+                left = [c.pg.evaluate("() => window.SkriblSavedDrafts.list().then(l => l.length)"), c.copies()["waiting"]]
+            check(f"{ed}: ...the next visit opens the newest and offers it, and Open it brings every line of it back; the newest is in Drafts,"
+                  " and waits nowhere", first == e and c.asked and back == d and left == [1, []], f"opened {first}, asked {c.asked}, then {back}; in Drafts and waiting {left}")
             check(f"{ed}: ...no page errors", not (a.errs or t.errs or c.errs), str((a.errs + t.errs + c.errs)[:3]))
             ctx.close()
 

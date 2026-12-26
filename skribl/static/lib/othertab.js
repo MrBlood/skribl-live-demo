@@ -406,7 +406,8 @@
     function open(w) { return !!alive[w.w]; }
     function shut(w) { return !alive[w.w]; }
     function aside() {
-      if (!its || !ls()) return;
+      // (Nor as "Open it" reloads this page: what was here is in Drafts, or waits in the other's place.)
+      if (!its || frozen || !ls()) return;
       try {
         var d = its(), there = parsed(key), had = parsed(WAIT + me), S = global.SkriblSavedDrafts;
         // (One set aside for it already goes only when all of it is there: a file opened over it may be an early version of it.)
