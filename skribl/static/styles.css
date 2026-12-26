@@ -9223,8 +9223,11 @@ html.skribl-sheet { overscroll-behavior-y: none; }
 .tx-dials :is(.tx-ctl, .tx-speed-ctl) input[type="range"] { flex: 1; min-width: 0; accent-color: var(--ui-hi); }
 .tx-val { flex: none; min-width: 64px; text-align: right; font-size: 15px; font-weight: 700;
   color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tx-outline { display: grid; gap: 8px; margin-top: 8px; padding-bottom: 4px; }
-.tx-outline[hidden] { display: none; }
+.tx-outline { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; padding-bottom: 4px; }
+.tx-outline > .tx-dials { margin-top: 6px; transform-origin: top; }
+.tx-outline > .tx-dials[hidden] { display: none; }
+/* The smallest phones: the outline's colours apart, and each slider's knob clear of its two buttons (its words two lines, its number no wider than it is). */
+@media (max-width: 359px) { #txInks .color-dot { width: 22px; height: 22px; --tap-grow: 11px; } .tx-dials { grid-template-columns: 84px minmax(0, 1fr) max-content; column-gap: 8px; } .tx-val { min-width: 36px; } }
 .tx-auto { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--menu-paper); box-shadow: var(--paper-ring);
   color: var(--text-primary); font: 600 14px/1 var(--font); cursor: pointer; }
 .tx-auto[aria-pressed="true"] { background: var(--seg-on-fill); color: var(--seg-on-ink); box-shadow: none; }

@@ -1044,7 +1044,7 @@ with sync_playwright() as p:
         # Their Large from before the slider is kept as that stop (0.095 of
         # the drawing), and Thickness, never moved, as the pen's (null).
         check("Flip: and Yours is kept for next time, with their own size and speed",
-              yours[1] == {"style": "yours", "size": 0.095, "weight": None, "his": {}, "speed": 6}, json.dumps(yours[1]))
+              yours[1] == {"style": "yours", "size": 0.095, "weight": None, "his": {}, "rim": {}, "speed": 6}, json.dumps(yours[1]))
         c.close()
         # Write with it, from Ready, after the 30th letter.
         seed = hand_seed(QUICK[:29])
@@ -1131,7 +1131,10 @@ with sync_playwright() as p:
                 ["size", "#txSizeOut"], ["thickness", "#txWeightOut"], ["speed", "#txSpeedOut"],
                 ["write", "#txGo"], ["drag", ".tx-drag"]]
         TAPS = """() => [...document.querySelectorAll('#txSheet button:not(.slider-nudge-btn), #txSheet a')].filter(b => b.checkVisibility())
-          .map(b => { const r = b.getBoundingClientRect(); return [b.id || b.dataset.style || b.dataset.dp || b.textContent.trim(), Math.min(r.width, r.height)]; })"""
+          .map(b => { const q = b.getBoundingClientRect(), t = getComputedStyle(b, '::before');
+            // (A colour's dot is small to the eye and 44px to the finger, as in the pen's drawer: the band round it, styles.css --tap-grow.)
+            const wide = b.matches('.color-dot') ? [parseFloat(t.width), parseFloat(t.height)] : [q.width, q.height];
+            return [b.id || b.dataset.style || b.dataset.dp || b.dataset.color || b.textContent.trim(), Math.min(...wide)]; })"""
         for dev_name, dev in (("phone", PHONE), ("desk", DESK)):
             for theme in ("light", "dark"):
                 words, taps = {}, []

@@ -352,20 +352,23 @@ with sync_playwright() as sp:
     # (73px of 126 in one frame here, beside three other suites).
     UNFOLD = """() => new Promise(res => {
         const f = document.getElementById('postCaptionField'), hs = [];
-        const t0 = performance.now();
+        const t0 = document.timeline.currentTime;      // (the frame's own clock, not when this check's turn came)
         document.querySelector('#postSheet .post-check').click();
-        (function tick() { const t = performance.now() - t0;
+        (function tick(now) { const t = now - t0;
           hs.push([Math.round(t), f.hidden ? 0 : Math.round(f.getBoundingClientRect().height * 10) / 10]);
-          if (t < 600) requestAnimationFrame(tick); else res(hs); })();
+          if (t < 600) requestAnimationFrame(tick); else res(hs); })(t0);
       })"""
 
     def glide(hs):
-        """(heights on the way, ms until whole, the largest step, whole height)."""
+        """(heights on the way, ms until whole, the largest step, whole height, how many heights a glide shows here). Three,
+        where frames are of ordinary length; one, where this box drew a frame a tenth of a second long on the way (main red after
+        #1555, "2 heights on the way" of a runner's four frames): a jump has none at any length."""
         full = max(h for _, h in hs) if hs else 0
         mid = [h for _, h in hs if 0 < h < full - 1]
         whole = next((t for t, h in hs if h >= full - 0.5), None)
         step = max((abs(b2[1] - a2[1]) for a2, b2 in zip(hs, hs[1:])), default=0)
-        return len(mid), whole, step, full
+        way = [b2[0] - a2[0] for a2, b2 in zip(hs, hs[1:]) if b2[1] > 0 and a2[1] < full - 0.5]
+        return len(mid), whole, step, full, 3 if max(way, default=0) <= 40 else 1
     PAINTED = """() => { const t = document.getElementById('postCaptionInput'); if (!t || !t.getClientRects().length) return false;
         const r = t.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
         return hit === t; }"""
@@ -404,7 +407,7 @@ with sync_playwright() as sp:
         check(f"{name}, gallery=1: the switch to the other editor keeps it (compose=1 and gallery=1)",
               bool(href) and "compose=1" in href and "gallery=1" in href, str(href))
         hs = pg.evaluate(UNFOLD)
-        mid, whole, step, full = glide(hs)
+        mid, whole, step, full, due = glide(hs)
         opened = full > 40 and pg.evaluate(PAINTED)
         check(f"{name}, ticked: the gallery caption opens, painted (the point at its middle is the box)",
               opened, f"heights {hs[-1:]}")
@@ -413,7 +416,7 @@ with sync_playwright() as sp:
             continue
         check(f"{name}, it opens in a glide, not a jump: whole after {whole}ms, {mid} heights on the way"
               f" (the largest step {round(step)} of {round(full)}px)",
-              mid >= 3 and whole is not None and whole >= 200, str(hs))
+              mid >= due and whole is not None and whole >= 200, str(hs))
         pg.fill("#postCaptionInput", TAG + " words kept while folded")
         pg.click("#postSheet .post-check")
         pg.wait_for_timeout(500)
