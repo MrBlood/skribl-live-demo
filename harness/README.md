@@ -645,6 +645,12 @@ stays a sleep.
   opens, on both editors; the delete key everywhere the Library named a
   recovery key; the Library's subtitle; and no script string or template text
   left saying an old name.
+- `verify_postwords.py` — words typed for a post and not posted yet go where
+  their drawing goes, on the Pad and Flip: to Drafts with it, by "Open it", by
+  "Keep for later" and by a draft opened over it, and onto the sheet again as
+  it opens; a draft with none leaves none there; and never in a post or a
+  file. (The Studio's own Save as a file: verify_studio.py, 15.)
+  POSTWORDS_ED=Pad or Flip runs one.
 - `verify_posttitle.py` — the Post title starts from the drawing's name (the
   owner's yes, Q3), on both editors through the one Post sheet
   (lib/postsheet.js): an unnamed drawing's title stays empty, not its date

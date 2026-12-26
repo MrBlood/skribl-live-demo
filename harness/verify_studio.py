@@ -1598,7 +1598,8 @@ with sync_playwright() as p:
             # Two pieces in progress (the second on the easel) and two of art, hers alone, for this section to change.
             f1 = save_draft(ivy, "pad", f"Ivy's first {tag}", drawing(seed=81, n=30), thumb_of((124, 92, 255)))
             # The easel's piece carries its name inside its drawing, as the editors' own save does (serializeAutosave).
-            f2 = save_draft(ivy, "pad", f"Ivy's easel {tag}", dict(drawing(seed=82, n=30), title=f"Ivy's easel {tag}"),
+            f2 = save_draft(ivy, "pad", f"Ivy's easel {tag}", dict(drawing(seed=82, n=30), title=f"Ivy's easel {tag}",
+                                                                          post={"caption": "Typed and not posted"}),
                             thumb_of((31, 27, 46)))
             fa = [post_art(ivy, f"Ivy's art {k} {tag}", 83 + k) for k in range(2)]
             MENU = "(s) => [...document.querySelectorAll(s + ' [data-work-act], ' + s + ' [data-piece-act]')].filter(b => !b.hidden).map(b => b.textContent.trim())"
@@ -1619,7 +1620,7 @@ with sync_playwright() as p:
                     pg.tap("#studioWorkSheet [data-work-act=file]")
                 d = dl.value
                 body = json.loads(open(d.path()).read())
-                seen["file"] = [d.suggested_filename, body.get("title"), len((body.get("frames") or [{}])[0].get("strokes") or [])]
+                seen["file"] = [d.suggested_filename, body.get("title"), len((body.get("frames") or [{}])[0].get("strokes") or []), "Typed and not posted" in json.dumps(body)]
                 pg.wait_for_timeout(500)
                 # RENAME: the easel's piece.
                 pg.tap("[data-studio-easel] [data-work-menu]")
@@ -1656,8 +1657,8 @@ with sync_playwright() as p:
                   ed[0] == f2 and min(ed[1:]) >= 44 and [t[0] for t in td] == [f1] and all(min(t[1:]) >= 44 for t in td)
                   and seen.get("work rows") == ["Save as a .skribl file", "Rename", "Delete"],
                   json.dumps({k: seen.get(k) for k in ("easel dots", "tile dots", "work rows", "stopped")}))
-            check("Save as a .skribl file saves its drawing whole, as a file named for it",
-                  (seen.get("file") or [None])[0] == f"Ivy's easel {tag}.skribl" and (seen.get("file") or [0, 0, 0])[2] == 30,
+            check("Save as a .skribl file saves its drawing whole, as a file named for it, without the words typed for its post and not posted",
+                  (seen.get("file") or [None])[0] == f"Ivy's easel {tag}.skribl" and (seen.get("file") or [0, 0, 0])[2:] == [30, False],
                   json.dumps(seen.get("file")))
             renamed = f"Ivy's easel, renamed {tag}"
             size_now = len(json.dumps(inner, separators=(",", ":"))) + len(got.get("thumbnail") or "")

@@ -325,6 +325,7 @@ BATCHES = [
     ["verify_ownbytes3.py"],               # measures -- the same file's sections 17 on: a refusal ten seconds late, a store slowed by seconds, a tab's own tidying five seconds on
     ["verify_twotabs.py"],                 # measures -- two and three tabs of one browser, each answering the others inside a third of a second
     ["verify_twotabs2.py"],                # measures -- the same file on Flip
+    ["verify_postwords.py"],               # measures -- two tabs of one browser, as verify_twotabs
     ["verify_padedges.py"],                # measures — canvas pixels: an export mid-replay, a draft's see-through strokes
     ["verify_flipedges.py", "verify_words.py"],
     ["verify_viewedges.py"],               # store — posts public fixtures to the shared server, which verify_gallery and verify_hot count

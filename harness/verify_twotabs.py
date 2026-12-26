@@ -735,9 +735,11 @@ with sync_playwright() as p:
             "words alone, others there": ({"strokes": [], "text": "another poem"}, {"strokes": [], "text": "a line of a poem"}, None),
             "a copy there that will not read": ("{not a drawing", {"strokes": D, "takes": T1}, None),
             "kept elsewhere, and drawn on since": ({"strokes": OTHER, "takes": T2}, {"strokes": D, "takes": T1}, {"done": True, "then": {"strokes": MORE, "takes": T1}}),
+            "kept elsewhere, and words typed for its post since": ({"strokes": OTHER, "takes": T2}, {"strokes": D, "takes": T1}, {"done": True, "then": {"strokes": D, "takes": T1, "post": {"title": "Lanterns"}}}),
             "all of it waits, an open tab's to take away": ({"strokes": OTHER, "takes": T2}, {"strokes": D, "takes": T1}, {"beside": {"strokes": MORE, "takes": T1}, "open": True}),
             "one line of it waits": ({"strokes": OTHER, "takes": T2}, {"strokes": D, "takes": T1}, {"beside": {"strokes": D[:3], "takes": T1}}),
             "its lines wait, and not its photo": ({"strokes": OTHER, "takes": T2}, {"strokes": D, "photoMeta": IMG("a"), "takes": T1}, {"beside": {"strokes": D, "takes": T1}}),
+            "its lines wait, and not the words for its post": ({"strokes": OTHER, "takes": T2}, {"strokes": D, "post": {"title": "Lanterns"}, "takes": T1}, {"beside": {"strokes": D, "takes": T1}}),
             "its lines wait, and not the words in Text": ({"strokes": OTHER, "takes": T2}, {"strokes": D, "text": "a line", "takes": T1}, {"beside": {"strokes": D, "takes": T1}}),
         }
         got = {k: ask(*v) for k, v in stays.items()}
