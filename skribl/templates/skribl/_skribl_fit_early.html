@@ -37,7 +37,7 @@
     var num = function (v) { return parseFloat(v) || 0; };
     var water = false;
     {% if not (rewrap or reedit) %}try { water = !note && !/[?&]draft=/.test(location.search) && localStorage.getItem('skribl_brush') === 'watercolor'; } catch (e) { /* the theme's ground */ }{% endif %}
-    // The ground on `el`, and the light canvas's edges and ink on `lit` at once, for the same reason as the words' below.
+    {#- The ground on `el`, and the light canvas's edges and ink on `lit` at once, for the same reason as the words' below. #}
     var paper = function (el, lit) {
       if (!water || !lit) return;
       el.style.backgroundColor = '#f6f2ea';
@@ -46,8 +46,8 @@
       void getComputedStyle(lit).boxShadow;
       lit.style.transition = '';
     };
-    // The words off a canvas with a drawing coming, at once: a frame drawn before this one styled them (unseen, the
-    // canvas not yet shown), and the class alone would fade them out over it for 0.3 s once it showed.
+    {#- The words off a canvas with a drawing coming, at once: a frame drawn before this one styled them (unseen, the
+        canvas not yet shown), and the class alone would fade them out over it for 0.3 s once it showed. #}
     var quiet = function (id) {
       var hint = document.getElementById(id);
       if (!hint) return;
@@ -59,8 +59,8 @@
 {% if kind == 'flip' %}
     var stage = document.querySelector('.flip-stage'), pad = document.getElementById('pad'), strip = document.getElementById('strip');
     if (!stage || !pad) return;
-    // lib/sizeclass.js's class, as it stamps it when flip.js starts it (the body's width against 640): the page bar
-    // hides on a compact one-page Flip, and the row under the canvas is that much shorter.
+    {#- lib/sizeclass.js's class, as it stamps it when flip.js starts it (the body's width against 640): the page bar
+        hides on a compact one-page Flip, and the row under the canvas is that much shorter. #}
     if (!document.body.hasAttribute('data-size')) document.body.setAttribute('data-size', document.body.getBoundingClientRect().width > 640 ? 'regular' : 'compact');
     document.body.classList.toggle('one-page', !(note && note.pages > 1));
     if (strip && !strip.firstElementChild) {
@@ -71,7 +71,7 @@
     }
     if (note && note.ink) quiet('flipEmptyHint');
     paper(pad, document.getElementById('zoomLayer'));
-    // sizeStage(), at rest: the chrome's heights, then the slack in the column.
+    {#- sizeStage(), at rest: the chrome's heights, then the slack in the column. #}
     var px = function (sel) { var el = document.querySelector(sel); return el ? el.offsetHeight : 0; };
     var h = Math.max(220, window.innerHeight - (px('.header') + px('.tune-shell') + px('.flip-tools') + px('.flip-chip') + px('.strip-wrap') + 30));
     stage.style.flex = '0 0 auto';
@@ -92,7 +92,7 @@
       h = Math.max(220, h + Math.round(window.innerHeight - extent));
     }
     stage.style.height = h + 'px';
-    // fitPad(): the stage's reach on a wide window, then the page fitted to the room.
+    {#- fitPad(): the stage's reach on a wide window, then the page fitted to the room. #}
     if (fit && fit.span) fit.span(stage);
     var scs = getComputedStyle(stage);
     var availW = stage.clientWidth - num(scs.paddingLeft) - num(scs.paddingRight);
@@ -122,7 +122,7 @@
     if (document.body.classList.contains('player-mode') || /^#skribl=/.test(location.hash)) return;
     if (note && note.ink) quiet('canvasEmptyHint');
     paper(wrap, wrap);
-    // resizeCanvas(): the drawing's shape, its own if there is a draft.
+    {#- resizeCanvas(): the drawing's shape, its own if there is a draft. #}
     var W = 0, H = 0;
     if (note) { W = note.w; H = note.h; }
     else {
@@ -133,7 +133,7 @@
       if (d) { W = d.w; H = d.h; }
     }
     if (!W || !H) return;
-    // layoutEditorCanvas(): the row's reach, then the room with the drawing out of the way.
+    {#- layoutEditorCanvas(): the row's reach, then the room with the drawing out of the way. #}
     if (fit && fit.span) fit.span(area);
     wrap.style.height = '0px';
     var r = area.getBoundingClientRect(), acs = getComputedStyle(area);

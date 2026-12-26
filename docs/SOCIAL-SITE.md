@@ -8318,6 +8318,18 @@ is owed the piece; Done says so ("Kept on this device. Your Studio gets it when
 its photo or song is back."); the menu's Save keeps both; and Release does not
 let the piece go. `verify_studio2.py` (23 to 26 since that day).
 
+WHAT WAS PROMISED REACHES THE STUDIO, WHATEVER THE CANVAS HOLDS BY THEN (Dec
+26). "Your Studio gets it when you're back online" was true only of what was
+still on the canvas: New in between, and the first was nowhere. It is kept whole
+for the Studio as Done says so (`lib/tostudio.js`), and goes by itself when the
+signal is back, or the next time either editor opens; into its own piece, once;
+to its own person's Studio alone. AND A SAVE TELLS THE PIECE IT WAS MADE OF: New
+pressed while the first was still on its way, and the second drawing was written
+over it. A full Studio says so the next time either editor opens ("A drawing is
+waiting on this device." and the Studio's own words), and it goes once there is
+room. What it leaves: the Studio's own page does not send; the Pad or Flip does.
+`verify_tostudio.py`, `verify_tostudio2.py` (27).
+
 ## 154. It is you, asked once more (Dec 24)
 
 The security pass of Dec 24 (the page "Blooby, walked", S1; the owner's yes,

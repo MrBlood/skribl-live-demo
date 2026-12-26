@@ -776,7 +776,8 @@ if (typeof loadSkribl === 'function') {
     // comes up as every opened drawing does; only for a document the load
     // will take (its own first test), so a refused file leaves the take be.
     if (recording && data && (data.version != null || data.schemaVersion != null || data.frames)) endRecordingTake();
-    const before = skriblLoadSeq;
+    const before = skriblLoadSeq, D = window.SkriblSavedDrafts;
+    if (D) D.park();   // what the Studio is still owed of the drawing that was here
     const r = _loadSkribl.apply(this, arguments);
     // Only a document that actually opened: a refused file changes nothing.
     if (skriblLoadSeq !== before) {
@@ -806,7 +807,7 @@ if (typeof loadSkribl === 'function') {
       // backup file kept that id, so Save overwrote the draft with it. The
       // callers that ARE a saved draft -- opening one, Undo -- name it again
       // after this returns.
-      if (window.SkriblSavedDrafts) window.SkriblSavedDrafts.forget();
+      if (D) D.forget(true);
       // ITS WRAPPING PAPER COMES WITH IT (Wrap, step 2): a draft, a backup or
       // Undo's snapshot opens wrapped as it was saved; one with none, unwrapped.
       if (window.SkriblWrapPaper) window.SkriblWrapPaper.restore(data && data.wrap && data.wrap.paper);

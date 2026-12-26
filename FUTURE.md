@@ -4163,14 +4163,17 @@ THE FOURTEEN, by the audit's own numbers:
    brought back from there as the piece is opened. Only where it is the same
    photo by its name (one picked since the last keep would be written over by
    the older), so the editors' `pending()` would have to say which.
-   AND ONE OLDER STILL, READ DEC 26, NOT YET MADE TO HAPPEN, NEXT: WHAT THE
-   STUDIO IS OWED DOES NOT SURVIVE NEW. With no signal Done says "Kept on this
-   device. Your Studio gets it when you're back online", and what goes then is
-   whatever is on the canvas: New, or another drawing opened, in between, and
-   the first is nowhere, its promise with it. The same now of a piece owed for
-   a photo that has not come back. Its own pull request: a drawing the Studio
-   is owed waits beside the slot as it makes way (lib/othertab.js), or is sent
-   from where it is kept.
+   AND ONE OLDER STILL, READ DEC 26 AND MADE TO HAPPEN: what the Studio was
+   owed did not survive New, and a save still on its way as New was pressed
+   put the NEXT drawing over the first. **FIXED Dec 26** (DECISIONS.md, "A
+   save tells the piece it was made of"; `lib/tostudio.js`,
+   `verify_tostudio.py`). WHAT IT LEAVES: (a) the Studio's own page sends
+   nothing: somebody who looks there first finds the piece only once the Pad
+   or Flip has opened; it could send what waits itself (each record is whole).
+   (b) A save whose ANSWER is lost (it reached us, the signal went) is sent
+   again as a second piece; a name made in the browser for each piece would
+   end that. (c) A flip whose photo is late as New is pressed waits without it
+   (its one record goes with New; the keys of its own, below).
    AND TWO OF THEIR OWN (found by the second read and by the first's guess):
    ~~one drawing open in two tabs, New in one, the other closed untouched,
    and the drawing is nowhere~~ **FIXED Dec 25, evening**, on both editors

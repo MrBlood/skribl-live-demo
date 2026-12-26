@@ -39,9 +39,9 @@
    still comes with the page, since a button can be held from the first
    moment. #}
 <script nonce="{{ csp_nonce }}">
-  // Content-busted URLs, resolved server-side. Presence here means the file is
-  // deployed and reachable — which is exactly what the export sheet needs to
-  // know, and it knows it without paying for the download.
+  {#- Content-busted URLs, resolved server-side. Presence here means the file is
+      deployed and reachable — which is exactly what the export sheet needs to
+      know, and it knows it without paying for the download. #}
   window.SKRIBL_VENDOR = {
     gifenc: {{ skribl_asset('gifenc.min.js') | tojson }},
     mp4muxer: {{ skribl_asset('mp4-muxer.min.js') | tojson }},
@@ -51,6 +51,7 @@
     flipvideo: {{ skribl_asset('flip_video.js') | tojson }},
     videorecord: {{ skribl_asset('lib/videorecord.js') | tojson }},
     owed: {{ skribl_asset('editor_owed.js') | tojson }},
+    tostudio: {{ skribl_asset('lib/tostudio.js') | tojson }},
     helpsearch: {{ skribl_asset('lib/helpsearch.js') | tojson }},
     helplearn: {{ skribl_asset('lib/helplearn.js') | tojson }},
     ask: {{ skribl_asset('lib/ask.js') | tojson }},
@@ -58,9 +59,9 @@
     book: {{ skribl_asset('lib/book.js') | tojson }}
   };
 
-  // Load a vendored library once, on demand. Repeat calls share the in-flight
-  // promise, so double-clicking Export does not fetch it twice. A failed load
-  // clears the cache so a later retry can succeed on a flaky connection.
+  {#- Load a vendored library once, on demand. Repeat calls share the in-flight
+      promise, so double-clicking Export does not fetch it twice. A failed load
+      clears the cache so a later retry can succeed on a flaky connection. #}
   window._skriblVendorLoads = {};
   window.skriblLoadVendor = function (name) {
     var url = window.SKRIBL_VENDOR && window.SKRIBL_VENDOR[name];
@@ -79,10 +80,10 @@
     return window._skriblVendorLoads[name];
   };
 
-  // How it works' own scripts, once: in the page's old order, then the search
-  // started (each editor did that as it booted, when they came with the page).
-  // window.SkriblHelpReady says they are in. A load that fails is asked for
-  // again by the next call.
+  {#- How it works' own scripts, once: in the page's old order, then the search
+      started (each editor did that as it booted, when they came with the page).
+      window.SkriblHelpReady says they are in. A load that fails is asked for
+      again by the next call. #}
   window.skriblLoadHelp = function () {
     if (window._skriblHelp) return window._skriblHelp;
     window._skriblHelp = ['helpsearch', 'helplearn', 'ask', 'drawalong', 'book'].reduce(function (before, name) {

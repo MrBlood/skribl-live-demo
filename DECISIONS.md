@@ -79555,3 +79555,39 @@ has none), and came out. Three controls of the whole section, side by side: 18/1
 reading changed, each red by its row. A ROW THAT TOSSED A COIN, found by its own control: it took a paper out of the store
 while the page was open, and the page, doing its job, sometimes wrote it back. The store refuses that one write now, and
 the row said the same twelve times of twelve, four at a time.
+## After v331 -- A save tells the piece it was made of, and what the Studio was promised reaches it (Dec 26, morning)
+
+THE WORST OF THE DAY, AND FOUND LOOKING FOR ANOTHER. With a good signal, on the live site, in both editors: a drawing, Done
+(or the menu's Save), New while the first was still on its way up, another drawing, Done, and the second was written OVER THE
+FIRST in the Studio. A slow upload was all it took: a song, a photo, a phone. A save told THE PAGE which draft its canvas was,
+and by the time it landed the canvas was another drawing's. Made to happen on the tree before it, both editors, by the buttons.
+
+IT WAS FOUND WRITING THE MEND FOR "NO SIGNAL, THEN NEW" (FUTURE.md 6bi 5): Done says "Kept on this device. Your Studio gets it
+when you're back online", and what went then was whatever was on the canvas. New in between, or a file opened, and the drawing
+it was said of was nowhere. Made to happen too.
+
+THE MEND:
+- ONE STATE A CANVAS (`lib/savedrafts.js` `cur`): New, or a drawing opened, begins another; a save tells the one it was made
+  of; New's Undo brings the first's back, with the copy it was made from (on the Pad that had been lost, so a change made on
+  another device would have been written over after New and its Undo).
+- WHAT DONE COULD NOT SEND IS KEPT WHOLE FOR THE STUDIO (`lib/tostudio.js`, which comes once the page is up): its lines, its
+  photo, its song, its paper, its name and its picture, as they would have been sent. It goes when the signal is back, or the
+  next time EITHER editor opens, whatever the canvas holds by then: into its own piece, once, one page at a time.
+- FOR ITS OWN PERSON ALONE. A family's browser: somebody else signed in by the time the signal is back is not sent it.
+- OWED FROM THE MOMENT IT SETS OUT until it lands, so the app closed in between sends it the next time.
+- WHAT COULD NOT BE KEPT SO WAITS BESIDE THE SLOT, and is offered: "Another drawing is waiting, left at 9:12 AM."
+- A FULL STUDIO, and New: "A drawing is waiting on this device. Your Studio is full. Release a piece, or delete one, to make
+  room for this one." It goes once there is room.
+
+ITS WEIGHT. The Pad's first open was 165 B over its line with this in it. No line moved: what sends comes later, and the
+developers' notes inside two of the page's own scripts stay in the template now, as its HTML comments do since this morning.
+
+SHOWN RED: every story on the tree before it (what was right there already stays right: New undone, two tabs of two editors).
+Twenty-three breaks, each on its own server. TWO CAME BACK GREEN: one was a guard nothing needed, and came out; the other's
+story stopped before the second tab drew on, and goes on now, and is red without its part.
+
+LEARNED:
+- WHAT A LATER ANSWER TELLS, IT TELLS THE THING IT WAS ASKED ABOUT. "The current one" is a question whose answer changes while
+  the letter is in the post.
+- THE OWNER'S QUESTION WAS "WHEN DO YOU GET IT RIGHT?" (9 AM), after two days of one way to lose a drawing at a time. The six
+  places a drawing is kept were mended one by one; this one was found by asking what each does WHILE IT WAITS.

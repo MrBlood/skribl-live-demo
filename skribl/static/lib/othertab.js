@@ -58,6 +58,10 @@
  *   SkriblOtherTab.done() this page's drawing is kept elsewhere now, as it
  *                         stands: posted, or in Drafts
  *   SkriblOtherTab.heard()   another tab of this editor has been heard from
+ *   SkriblOtherTab.park()    this page's drawing makes way, and its maker's
+ *                         Studio is owed it and could not be given it whole
+ *                         (lib/savedrafts.js): it waits, to be offered.
+ *                         Its key, for unpark(key): the Studio has it now
  *   slot.texts()          every drawing this slot keeps, as text: the newest
  *                         and each one waiting, this tab's and every other's.
  *                         null if any of them will not read (so nothing is
@@ -223,7 +227,8 @@
               later: bar.querySelector('.othertab-later'), x: bar.querySelector('.othertab-x') };
     return asked;
   }
-  function waitingWords(at) { return 'Another drawing is waiting, from a different tab' + when(at) + '.'; }
+  // (`here`: one that was on this very canvas, park.)
+  function waitingWords(at, here) { return 'Another drawing is waiting, ' + (here ? 'left' : 'from a different tab') + when(at) + '.'; }
   var NO_ROOM = 'There\u2019s no room here to keep both. Keep it for later instead.';
 
   /* IS ANYTHING OF ONE DRAWING IN ANOTHER'S COPY (the header: ONE DRAWING IN TWO
@@ -375,7 +380,7 @@
     /* ONE DRAWING IN TWO TABS (the header). */
     function watch(now) {
       its = now;
-      page = { done: done, heard: function () { return others; } };
+      page = { done: done, heard: function () { return others; }, park: park };
       // Another tab has emptied the slot (New, Clear, a post): asked now, not only as this page goes. (With a line here
       // not saved yet, that save is on its way, and takes the copy back.)
       global.addEventListener('storage', function (e) { if (e.key === key && e.newValue === null) aside(); });
@@ -431,6 +436,14 @@
         }
       } catch (e) { console.error('[skribl] a drawing let go could not be kept for the tab it came from:', e); }
       from = opened = null;
+    }
+    // The drawing here is owed to its maker's Studio, which has not got it (lib/savedrafts.js park): it waits, as it stands.
+    function park() {
+      try {
+        var d = !frozen && ls() ? its() : null, who = 'owed-' + Date.now().toString(36);
+        if (d) { put(who, Date.now(), JSON.stringify(d)); return WAIT + who; }
+      } catch (e) { console.error('[skribl] a drawing your Studio is owed could not be kept here:', e); }
+      return '';
     }
     /* As it stands; and, drawn on here since, as this page opened it, which is
        how the page it came from still shows it. */
@@ -540,7 +553,7 @@
         var words = q.words;
         var openBtn = q.open;
         var laterBtn = q.later;
-        words.textContent = waitingWords(entry.at);
+        words.textContent = waitingWords(entry.at, /^owed-/.test(entry.w));
         /* OPENED THE WAY EVERY VISIT OPENS ONE. The other becomes the newest
            and the page reloads: the editor's own boot restore -- the tested
            path, media and all -- does the rest. Nothing is replaced until this
@@ -853,6 +866,8 @@
   /* `line()`: the question's line itself ({ bar, words, open, later, x }), for a
      keeper with a store of its own; `words(at)` and `noRoom`, what it says. */
   global.SkriblOtherTab = { slot: slot, done: function () { if (page) page.done(); }, heard: function () { return !!page && page.heard(); },
+                            park: function () { return page ? page.park() : ''; },
+                            unpark: function (k) { try { ls().removeItem(k); } catch (_) {} },
                             line: line, words: waitingWords, noRoom: NO_ROOM,
                             keepLater: keepLater, keepShown: keepShown, wordsAway: wordsAway, bytes: bytes };
 })(window);

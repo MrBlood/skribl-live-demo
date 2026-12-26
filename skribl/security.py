@@ -227,6 +227,17 @@ def _signed_in(bp):
         return False
 
 
+def _who(bp):
+    """A few letters that are always the same for the person signed in and say
+    nothing of them: a drawing this browser keeps for their Studio (no signal
+    at Done, lib/tostudio.js) goes to theirs, whoever is signed in by then."""
+    try:
+        me = bp.skribl_current_user_id()
+    except Exception:
+        me = None
+    return hashlib.sha256(f"skribl-who:{me}".encode()).hexdigest()[:12] if me is not None else ""
+
+
 def pack(bp, resp):
     """Long-cache the busted assets and gzip our own responses.
 
@@ -462,6 +473,7 @@ def register_security(bp, skribl_version, player_target="_blank", home=None):
                 # is signed in, this browser's otherwise (lib/savedrafts.js).
                 "skribl_drafts_api": url_for(".list_saved_drafts"),
                 "skribl_signed_in": _signed_in(bp),
+                "skribl_who": _who(bp),
                 "skribl_drafts_limit": max_drafts(),
                 "skribl_api_base": url_for(".create_skribl"),
                 "skribl_player_base": url_for(".skribl_player", public_id="").rstrip("/"),

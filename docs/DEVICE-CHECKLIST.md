@@ -798,6 +798,11 @@ On the Pad, in Safari (two tabs) or the Blooby app (one).
 - [ ] In the Studio, a piece with a photo under it: open it, touch nothing,
       tap the back arrow at once → the piece in the Studio still shows its
       photo. The same with a flip that has one.
+- [ ] Airplane mode on, with the Pad already open: draw, Done ("Kept on this
+      device. Your Studio gets it when you're back online."), then New and
+      draw another, Done. Airplane mode off → both are in the Studio, one each.
+- [ ] A drawing with a whole song: Done, then New at once, draw another, Done
+      → both are in the Studio.
 
 ## Blooby on the Home Screen
 
