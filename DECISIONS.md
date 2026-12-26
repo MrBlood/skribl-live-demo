@@ -79342,11 +79342,11 @@ owner's "Yes" to opening it came then, not at 3:05 as the session before had fir
 - MERGED, four, each with its entry above: #1545 (d152136, 5:12 PM), main's reds, checks alone; #1546 (933b827,
   8:26 PM), ONE DRAWING OPEN IN TWO TABS IS NOT LOST, on the Pad and Flip; #1547 (fcbf546, 9:54 PM), A BUTTON TELLS ITS
   OUTCOME, the owner's ask of the evening; #1548 (8bd7132, 11:03 PM), the same inside the Pad and Flip.
-- MAIN'S RUNS, every job read: after #1545, #1546 and #1547 GREEN, 30 of 30 each. AFTER #1548: MAINLAST. No issue is
-  open (#1543 closed itself).
-- THE LIVE SITE: looked at from outside at about 5 PM (a stranger sees only "Coming soon."; all 219 scripts and styles
-  main's byte for byte). NOT LOOKED AT since #1546: skribl/static/lib/othertab.js, lib/postsheet.js and
-  social/static/social.js are the three to compare.
+- MAIN'S RUNS, every job read: after #1545, #1546 and #1547 GREEN, 30 of 30 each. After #1548 GREEN too, 30 of 30
+  (run 51906631021, 11:43 PM). No issue is open (#1543 closed itself). AFTER THIS HANDOFF: not read; it changes
+  documents, a tool and the shards' weights.
+- THE LIVE SITE, looked at from outside at 11:44 PM: a stranger sees only "Coming soon."; all 219 of its scripts and
+  styles are main's at 8bd7132, byte for byte. So all four are live.
 - NOT SEALED since v331.
 
 WHAT THE OWNER SAID, all of it: "Where are we" (5:08 PM); the copy-link message (about 6:05 PM, whole in its entry,
@@ -79369,8 +79369,9 @@ NEXT, IN THIS ORDER, each a bug fix of its own (rows first, each red on main; th
 THEN SPEED, now overdue by a third day: drawing first's next piece (How it works' markup out of the first open) is the
 next piece in both senses, 402 B being all the Pad has left; the owner's idea of loading the Pad's files while the
 splash plays, measured beside `cal/pad-ahead`; and Blooby's own Gallery's reads counted before anything is proposed.
-THEN the rest of the walk in the phone's own frame, toward one board; security's leftovers; the checks' hour (main's
-only slow ones now: verify_musicdoors 522 s here beside others, verify_outcomes to be timed on CI).
+THEN the rest of the walk in the phone's own frame, toward one board; security's leftovers; the checks' hour (the
+next to split, by CI's own seconds of the 600 each is given: verify_parity 502, verify_musictimeline 499,
+verify_musicdoors 489).
 
 WAITING FOR THE OWNER: nothing asked and unanswered. TOLD, AND THEIRS TO CHANGE: a tab asleep before the second one
 opened, and then thrown away, still loses its drawing (Cal's pick: leave it). NOT READ COLD: #1546; a helper is the
