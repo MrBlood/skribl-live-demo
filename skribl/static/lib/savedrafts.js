@@ -774,6 +774,7 @@
         thin = short ? sum.id : null;
         // (Its name with it, or the next Save would put the first one's name back on it: two drafts nobody could tell apart.)
         if (global.SkriblName && global.SkriblName.set) global.SkriblName.set(body.title);
+        opts._selfOnly = false; opts._selfTitle = body.title; selfMark(false);   // (named by the person's own Save, as below)
         opts.toast(why + ', so ' + (/^This/.test(why) ? 'yours' : 'this') + ' was saved as a copy.');
         return sum;
       }, function (e2) { opts.toast(e2.message); return null; });

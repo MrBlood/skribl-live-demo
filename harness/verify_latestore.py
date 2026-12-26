@@ -15,7 +15,7 @@ the flip's (flip.js storeOwes), until it is back or given up.
   3. a wrapping paper alone, late: said (amber), and back.
   4. a song added while the photo has not come back: both are back; and where
      the store cannot be read at all, nothing is written over what it holds.
-  5. given up (the pill's x): then the bytes do go.
+  5. given up (the pill's x): then the bytes do go. New, and its Undo: they do not.
   6. "Open it" does not file the flip in Drafts without its photo.
   7. a photo the store would not TAKE is on the page, whole: that one is filed.
 
@@ -189,12 +189,13 @@ with sync_playwright() as p:
         was = f.state()["paper"]
         f.late("flip:")
         first = f.pg.evaluate(PILL)
+        copy = f.pg.evaluate("() => { const d = shownNow(); return [!!d.mediaInIdb, !!d.mediaOmitted]; }")
         f.line(60)
         seen, said = f.state(), f.pg.evaluate(PILL)
         got = f.again()
         check("a wrapping paper alone, late, and a line drawn: the pill does not say Saved, and opened again the paper is back",
-              bool(was) and seen["paper"] is None and first == said == "Saved without media" and got["paper"] == was and got["lines"] == 2,
-              json.dumps({"kept": was, "meanwhile": seen, "pill": said, "opened again": got}))
+              bool(was) and seen["paper"] is None and first == said == "Saved without media" and got["paper"] == was and got["lines"] == 2
+              and copy == [True, True], json.dumps({"kept": was, "meanwhile": seen, "pill": said, "a copy that waits": copy, "opened again": got}))
         f.done(3)
 
     if row(4):
@@ -245,6 +246,21 @@ with sync_playwright() as p:
         check("given up with the pill's x, the photo is let go: nothing of it is left in the store, and it is not asked for again",
               keys == [] and got["photo"] is False and got["asked"] == [False, False] and got["lines"] == 1, json.dumps({"store": keys, "opened again": got}))
         f.done(5)
+
+    if row(5):
+        f = Flip().photo().line()
+        f.late("flip:")
+        f.pg.evaluate("() => newSkriblWithUndo()")
+        f.kept()
+        blank = f.state()
+        f.line(80)                    # (a save with a line and no photo, too)
+        f.pg.evaluate("() => { restoreClear(); }")
+        f.kept()
+        got = f.again()
+        check("New while the photo has not come back, something drawn, and New's Undo: the flip is back, and its photo with it",
+              blank["lines"] == 0 and blank["asked"] == [False, False] and got["photo"] and got["lines"] == 1 and got["asked"] == [False, False],
+              json.dumps({"after New": blank, "opened again": got}))
+        f.done("5, New")
 
     if row(6):
         f = Flip().photo().line()

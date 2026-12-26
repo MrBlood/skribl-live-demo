@@ -79475,3 +79475,38 @@ NOT SEEN YET: a cloud session begun since. The next one reads its own level firs
 
 WHAT WAS MADE BELOW MAX THIS MORNING is read again at max: #1550, merged at 7:04 AM, and the two fixes after it before
 they merge. What that finds is in their own entries.
+
+## After v331 -- Nothing is saved over a drawing's own copy while its photo has not come back (Dec 26, morning)
+
+FOUND BY READING, AT MAX, WORK ALREADY GREEN (the owner, 7:27 AM: "Any processes you're currently doing should be max
+effort"). The mend that asks a late store again (the next entry's) had forty suites green behind it. Read again with one
+question, WHO ELSE SAVES THIS DRAWING WHILE ITS PHOTO IS MISSING, it led to losses older than it, live on blooby.app, and
+worse than the one it mends. Each made to happen on main first (773e932), by the buttons a person presses:
+- **THE STUDIO'S COPY, both editors.** A piece with a photo, opened again; the phone's store refuses the photo once (or is
+  late); NOTHING TOUCHED; the back arrow. The piece keeps itself in the Studio as the arrow is tapped (Dec 24), from what
+  is on the canvas: the Studio's copy was written over without its photo. That may be the only copy that has it: a phone
+  short of room lets go of the store and keeps the rest. Its wrapping paper the same, with "Saved" said over it.
+- **THE STUDIO'S RELEASE** then lets go of the Studio's copy for a post that has no photo; and the menu's Save wrote over it.
+- **A PHOTO STILL BEING READ AS THE ARROW IS TAPPED**: the piece was not in the Studio at all.
+- **FLIP DELETED THEM.** One refusal as a flip opened, and the next line drawn took its photo, its song or its paper out of
+  the store for good, under a pill saying "Media missing": the save found none on the page and took the flip for one that
+  has none. A song added meanwhile wrote over the photo. "Open it" filed the flip without them. A paper alone was not even said.
+
+THE RULE NOW: while anything of a drawing is still to come, nothing is saved over the copy that has it.
+- `lib/savedrafts.js` `late()` is asked by every door that writes a drawing somewhere. The Studio's copy is left whole and
+  is OWED the piece, as it is with no signal; it goes by itself once the photo is back. The menu's Save keeps both, once,
+  the copy under a name of its own. A post made of the piece does not let it go. A file still being read is waited for.
+- FLIP (`storeOwes`, `carryOwed`): its copy goes on saying its bytes are kept, nothing deletes them, and a save that must
+  write the one record they share reads out what is owed first and carries it across; where it cannot be read, nothing is
+  written over it. Its own keys (FUTURE.md 6bi 5) are still the whole cure for two tabs.
+- NEW WORDS, each in a place that had its like: Done, "Kept on this device. Your Studio gets it when its photo or song is
+  back." (or "its wrapping paper"); Save, "Your photo or song is still missing, so this was saved as a copy."
+- "MEDIA MISSING" STOOD ON KEEP DRAWING, on a phone: the check's own finger could not press it, and a press there was a
+  press on Re-add. `lib/pillfit.js`, whose job that is, had not been told of the pill on the canvas.
+- THE EDITORS' PAGES LOSE THEIR DEVELOPERS' NOTES (forty HTML comments, the template's own now and not sent): the pages
+  are byte for byte what they were without them. It pays for this, on the Pad's first open.
+
+LEARNED:
+- "WHO ELSE SAVES IT?" is the question for anything that can be missing for a while. The first mend said the pill's truth
+  and asked the store again, and three other doors went on writing the drawing down without its photo.
+- A CHECK'S FINGER THAT CANNOT PRESS A BUTTON HAS FOUND SOMETHING until it is shown otherwise.

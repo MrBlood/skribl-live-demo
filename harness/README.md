@@ -548,6 +548,16 @@ stays a sleep.
   answer is not "not there"; a clock set back, which takes half a minute of
   real time); a copy from before named by itself; and the version before
   put back (a same-named photo, a paper made since).
+- `verify_latestore.py` — a late answer from this browser's own store never
+  costs a flip its photo, its song or its wrapping paper: refused as the flip
+  opens, they are still in the store after the next line is drawn (they were
+  deleted), said the while, and back the next time; a photo alone with a line
+  drawn and undone; a song or a photo added meanwhile carries what is owed
+  into the one record they share, and where it cannot be read nothing is
+  written over it; given up with the pill's x they do go; "Open it" files no
+  flip without its photo; and a photo the store would not TAKE is on the page,
+  whole, and is filed. LATESTORE_ONLY=<n> runs a row. The Studio's copy, both
+  editors: `verify_studio2.py` (verify_studio.py's 26).
 - `verify_ownbytes3.py` — the same file's sections 17 on (OWNBYTES_HALF=3),
   WHAT THE SECOND AND THIRD COLD READS FOUND. SECTION 17, THE SECOND'S (six
   rows red on the code as it stood): a store that answers nothing for a whole visit and a file re-added

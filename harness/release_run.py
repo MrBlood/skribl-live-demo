@@ -186,6 +186,7 @@ BATCHES = [
     ["verify_socialart.py"],               # measures — the gold pill and the art head read from the paint, the taps by elementFromPoint; its own server
     ["verify_editpost.py"],                # Edit post: saving, versions, the menu, Make and the editors' Save through the site; its own server and a store of its own
     ["verify_studio.py"],                  # measures — the easel's shape read before and after its player, the tiles and arrow by elementFromPoint; its own server
+    ["verify_studio2.py"],                 # measures — the same file's second half, the pieces that keep themselves: a store that refuses, a photo still being read as the arrow is tapped; its own server
     ["verify_socialletters.py"],           # drawn letters' server: who writes, who reads, never listed, held; its own server
     ["verify_clouddrafts.py"],             # measures — real drawings in its own host app (v316)
     ["verify_flipspeed.py"],               # measures — pixels mid-stroke on Flip (v317)
@@ -325,6 +326,7 @@ BATCHES = [
     ["verify_ownbytes3.py"],               # measures -- the same file's sections 17 on: a refusal ten seconds late, a store slowed by seconds, a tab's own tidying five seconds on
     ["verify_twotabs.py"],                 # measures -- two and three tabs of one browser, each answering the others inside a third of a second
     ["verify_twotabs2.py"],                # measures -- the same file on Flip
+    ["verify_latestore.py"],               # measures -- a store that refuses what a flip kept there, and each save after it
     ["verify_postwords.py"],               # measures -- two tabs of one browser, as verify_twotabs
     ["verify_padedges.py"],                # measures — canvas pixels: an export mid-replay, a draft's see-through strokes
     ["verify_flipedges.py", "verify_words.py"],

@@ -1111,7 +1111,7 @@ function saveNow(){
     // aggregate when the flush ate verify_strokegroups' planted draft.)
     if (!_sessionOwnedDraft) return;
     try { slotRemove(); } catch (_) {}
-    dropStoredMedia();   // the draft is gone; its bytes go with it
+    if (!owedAtNew()) dropStoredMedia();   // the draft is gone; its bytes go with it
     return;
   }
   _sessionOwnedDraft = true;
@@ -1180,7 +1180,7 @@ function saveNow(){
       // store describes media this document no longer has (v294, audit
       // finding 7). Removing the last track or image lands here. Not what the
       // store still owes it (storeOwes).
-      if (!owes) dropStoredMedia();
+      if (!owes && !owedAtNew()) dropStoredMedia();
       return;
     } catch (e) {
       if (!isQuotaError(e)) { console.error('[skribl] autosave failed:', e); showAutosaveStatus('failed'); return; }
@@ -1404,6 +1404,8 @@ function storeOwes(){
   return _mediaFetchPending || (_mediaRecordInStore && !!(_pillPending() || (W && W.waiting && W.waiting())));
 }
 
+// ...nor what it owed the flip New has just put away, while New's Undo can bring that flip back (clearAllPages).
+function owedAtNew(){ return !!(clearFramesBackup && clearFramesBackup.owed); }
 // ...carried from the record that has it into the one about to take its place: by name, as a restore checks it.
 function carryOwed(d, rec){
   const was = rec && rec.json ? JSON.parse(rec.json) : null, W = window.SkriblWrapPaper;
@@ -13164,11 +13166,11 @@ function clearAllPages(opts){
   // document through serializeFlip / applyFlipDraftObject -- the pair the saved
   // drafts use -- rather than a second list of photo and track fields to keep in
   // step with the first.
-  const doc = (withMedia && flipHasMedia()) ? serializeFlip() : null;
+  const doc = (withMedia && flipHasMedia()) ? serializeFlip() : null, owed = withMedia && storeOwes();
   flipDocGen++;
   if(flipSlot) flipSlot.leave();   // (these pages may still be on another tab: lib/othertab.js)
   const _draftId = window.SkriblSavedDrafts ? window.SkriblSavedDrafts.forget() : null;   // a new Skribl is a new draft
-  clearFramesBackup = { doc: doc, frames: frames.map(deepCopy), idx: idx, fps: fps, subdiv: subdiv, beat: beatBars, draftId: _draftId,
+  clearFramesBackup = { doc: doc, owed: owed, frames: frames.map(deepCopy), idx: idx, fps: fps, subdiv: subdiv, beat: beatBars, draftId: _draftId,
                         bg: bgColor, grain: bgGrain, takes: flipTakes, before: flipBefore,
                         // ...and its shape, which New Skribl may change (its page in the ⋯ menu).
                         cw: CW, ch: CH,

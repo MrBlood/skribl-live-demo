@@ -138,9 +138,21 @@ people.
      waits for the piece; the menu's Save takes it up again too, and names
      it; a full Studio says so in its own words; and in a composer, or signed out,
      Done keeps nothing but what it always did (lib/savedrafts.js keepSelf).
+  26. NEVER WITHOUT WHAT HAS NOT COME BACK (Dec 26; the Pad and Flip): this
+     browser's store refuses a piece's photo as it is opened again. The
+     arrow, nothing touched: the Studio's copy still has the photo (it was
+     written over without it). Drawn on meanwhile, it waits as it was and is
+     owed the line, saying nothing by itself; once the photo is back both go
+     together. The menu's Save keeps both and says why, and the copy is saved
+     into after; the Studio's Release does not let the piece go. Its wrapping
+     paper the same, and Done says where the drawing is. And a photo still
+     being read as the arrow is tapped is waited for. STUDIO_ED=Pad or Flip.
   9. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
-STUDIO_PART=<n>[,<m>] runs those sections only (calibration). Each row was
+TWO HALVES (Dec 26): with 26 it stood near the ten minutes a suite has on CI.
+This file runs sections 1 to 22 as itself, and verify_studio2.py runs it again
+with STUDIO_HALF=2 for 23 to 26, the pieces that keep themselves; 9 is last in
+both. STUDIO_PART=<n>[,<m>] runs those sections only (calibration). Each row was
 shown red by breaking the part it reads, and green as built: DECISIONS.md,
 "The Studio, step 1".
 """
@@ -170,12 +182,17 @@ from assertions import make_check
 
 ROOT = Path(__file__).resolve().parents[1]
 PART = os.environ.get("STUDIO_PART", "")
+HALF = os.environ.get("STUDIO_HALF", "1")
+SECOND_HALF = {23, 24, 25, 26}      # verify_studio2.py's (TWO HALVES, above)
 results = []
 check = make_check(results, with_detail=True)
 
 
 def part(n, label):
-    if PART and str(n) not in PART.split(","):
+    if PART:
+        if str(n) not in PART.split(","):
+            return False
+    elif n != 9 and (n in SECOND_HALF) != (HALF == "2"):
         return False
     print(f"\nSTUDIO {n} — {label}")
     return True

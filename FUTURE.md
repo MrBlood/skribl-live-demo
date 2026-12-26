@@ -4154,6 +4154,23 @@ THE FOURTEEN, by the audit's own numbers:
      version put back: to that code every keyed photo and song is "asked
      for again", and its own Open it, New then Undo and the pill's x drop
      the record. Known; nothing here mends the old code.
+   AND THE STUDIO'S COPY, AND FLIP'S, FOUND DEC 26 reading the mend of the
+   first of these again: **FIXED Dec 26** (DECISIONS.md, "Nothing is saved
+   over a drawing's own copy while its photo has not come back";
+   `verify_studio2.py`, `verify_latestore.py`). WHAT IT LEAVES, an idea: a
+   photo this browser has LOST for good (a phone short of room lets go of the
+   store and keeps the rest) is still whole in the Studio's copy, and could be
+   brought back from there as the piece is opened. Only where it is the same
+   photo by its name (one picked since the last keep would be written over by
+   the older), so the editors' `pending()` would have to say which.
+   AND ONE OLDER STILL, READ DEC 26, NOT YET MADE TO HAPPEN, NEXT: WHAT THE
+   STUDIO IS OWED DOES NOT SURVIVE NEW. With no signal Done says "Kept on this
+   device. Your Studio gets it when you're back online", and what goes then is
+   whatever is on the canvas: New, or another drawing opened, in between, and
+   the first is nowhere, its promise with it. The same now of a piece owed for
+   a photo that has not come back. Its own pull request: a drawing the Studio
+   is owed waits beside the slot as it makes way (lib/othertab.js), or is sent
+   from where it is kept.
    AND TWO OF THEIR OWN (found by the second read and by the first's guess):
    ~~one drawing open in two tabs, New in one, the other closed untouched,
    and the drawing is nowhere~~ **FIXED Dec 25, evening**, on both editors
