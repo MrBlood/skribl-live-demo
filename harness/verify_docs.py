@@ -2060,6 +2060,25 @@ check("...and it hands decide() every lane's result",
 # by run_harness.sh's own count, and no database named for itself), and the
 # sqlite lane asks every run whether a listed suite still puts nothing there.
 # Read as the workflow's structure and the picker's own output, not as words.
+print("\nDOCS — every session on this repository starts at max effort")
+# THE OWNER HAD TO ASK EVERY TIME (Dec 20: "I want max effort to stay on! Always."; Dec 26: "You never start in max
+# effort mode"). The project's own settings hold it, in the one way of theirs that works: the VARIABLE. The settings
+# key `effortLevel` takes no "max": it is ignored, nothing is said, and the session starts at the model's own default,
+# medium (each tried Dec 26 against Claude Code itself: DECISIONS.md, "Max effort, always"). A release archive carries
+# no .claude, so this is asked of a checkout.
+if (ROOT / ".git").exists():
+    import json as _ej
+    _ef = ROOT / ".claude" / "settings.json"
+    try:
+        _es = _ej.loads(_ef.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        _es = {"unreadable": str(exc)[:120]}
+    _env = _es.get("env") if isinstance(_es.get("env"), dict) else {}
+    check("the project's settings start every session at max effort, by the variable and not by the key that ignores it",
+          _env.get("CLAUDE_CODE_EFFORT_LEVEL") == "max", f".claude/settings.json: {_ej.dumps(_es)[:200]}")
+else:
+    _not_applicable.append("an unpacked archive carries no .claude, so the sessions' effort is not asked")
+
 print("\nCI SHARDS — sqlite runs every suite once; postgresql every suite that can tell a database")
 sys.path.insert(0, str(ROOT / "harness"))
 import shard as _shard

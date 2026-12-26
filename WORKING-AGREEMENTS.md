@@ -13,6 +13,26 @@ where possible.
 owner works on an **iPhone 17 (402×874)** and a **Windows** machine (Segoe UI); this
 box has neither, so say so rather than guess about Safari, Edge, SF or Segoe.
 
+**Max effort, always, from the first message.** The owner, Dec 20: "Why did
+effort switch back to medium. I want max effort to stay on! Always." And on Dec
+26, sessions having gone on starting at medium: "You never start in max effort
+mode even though it I ask everytime.  Please write that in", then "Any processes
+you're currently doing should be max effort".
+- `.claude/settings.json` sets it for every session on this repository, whoever
+  opens it (`CLAUDE_CODE_EFFORT_LEVEL`; the settings key `effortLevel` ignores
+  "max" and says nothing). `verify_docs` holds it there, and only the owner
+  takes it out. While it is in, the app's own effort control does not lower it.
+- A session Cal opens is opened at max too: `create_session` with
+  `effort: "max"`. The level is never handed down from the session that opens it.
+- THE FIRST THING A SESSION DOES IS READ ITS OWN LEVEL (`get_session`,
+  `effort_level`). Anything but max is its first line to the owner, with how to
+  put it right (`/effort max`, or the app's effort control); and what it made
+  before then is read again at max before it merges.
+
+**What the owner says "always" about goes in here, the same day.** The words of
+Dec 20 above were kept, whole, in that day's `DECISIONS.md` entry, and no
+session starts from there: so they had to be said again.
+
 **Time is Mountain Time.** Say times as the owner lives them: MDT in summer
 (UTC−6), MST in winter (UTC−7) — "merges around 10:30 PM", not "04:30 UTC".
 UTC only where CI or GitHub needs it, and then beside the local time.
@@ -440,7 +460,7 @@ code they describe changes; a config check before a release) and not its maratho
 ## Start here (read order for a new session)
 
 0. **`docs/MISSION.md`**: what we're doing here, in the owner's own words:
-   the mission, the vibe, every principle, and 228 of their quotes with their
+   the mission, the vibe, every principle, and 230 of their quotes with their
    sources. Read it first, and be ready to say it back to the owner. Then the
    newest "Handoff" entry at the bottom of `DECISIONS.md`: where things stand.
 1. **`START-HERE.md`**: the session primer and the tree's current state. Its

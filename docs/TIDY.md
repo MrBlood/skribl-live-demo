@@ -153,7 +153,9 @@ About half an hour. In order.
    It merges like any docs change, on a green smoke.
 7. **The owner.** A few lines: it's done, main is green, how to begin ("Hi
    Cal, new session. Read the newest Handoff in DECISIONS.md and pick up from
-   there."), and what is next.
+   there."), and what is next. If this session opens the next one, it opens it
+   AT MAX EFFORT and reads the level back (docs/NEXT-SESSION.md, "How to
+   begin"): it is not handed down, and the owner had to ask every time.
 
 ## The dead-class scan
 

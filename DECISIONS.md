@@ -79432,3 +79432,46 @@ file with them; verify_twotabs 6: `carries` and `sum` each without the words; ve
 LEARNED: A FRESH COPY'S `origin/main` CAN BE A DAY OLD. This session's was (424973c, Dec 25 morning): the first red "on
 main" was read on yesterday's code, and the branch would have been put on it. Fetch main by its full name before
 anything is compared with it (`git fetch origin main:refs/remotes/origin/main`).
+
+## After v331 -- Max effort, always: the project's own settings hold it now (the owner, Dec 26, about 7:25 AM)
+
+THE OWNER, from the phone, a minute after turning this session up to max themselves: "You never start in max effort
+mode even though it I ask everytime.  Please write that in". A few minutes on: "Any processes you're currently doing
+should be max effort".
+
+WHY IT KEPT COMING BACK AT MEDIUM, three things together:
+- THEY HAD SAID IT, AND IT WAS FILED WHERE NO SESSION STARTS. Dec 20, about 7:15 AM: "Why did effort switch back to
+  medium. I want max effort to stay on! Always." It was kept whole in that day's entry, and it was in neither
+  WORKING-AGREEMENTS nor the note a new session is opened with.
+- A SESSION OPENED BY ANOTHER DOES NOT GET ITS LEVEL. The one before opened this one with `create_session` and named no
+  level, so it began at the model's own default, medium by Claude Code's documentation, from 6:36 to 7:24 AM.
+- THE RECORD HAD IT THAT ONLY THE OWNER COULD MAKE IT STICK (Dec 6 and Dec 20), in the environment's settings. That was
+  never done (the environment has no variables today), and it was wrong that there was no other way.
+
+LOOKED UP, THEN TRIED, each in a throwaway folder with a home of its own and no sign-in, so nothing of the owner's usage
+went into it. Claude Code 2.1.358, asked `/effort status`:
+
+    nothing set                                              auto (currently medium)
+    effortLevel "xhigh" in the project's settings            xhigh
+    effortLevel "max" in the project's settings              auto (currently medium): ignored, nothing said
+    env CLAUDE_CODE_EFFORT_LEVEL "max", the same file        max
+    ...driven as a cloud session drives it (stream-json)     max
+    ...and started with a lower level asked for              max
+
+A cloud session does read that file: its other line, the million-token window, shows in this session's own state.
+
+SO:
+- `.claude/settings.json` sets it for every session on this repository, whoever opens it. `verify_docs` holds it there
+  (shown red without the line, and with the key that ignores it in its place).
+- WORKING-AGREEMENTS says it near its top, with the first thing a session does: read its own level, and say so if it is
+  not max. docs/NEXT-SESSION.md and docs/TIDY.md have it for whoever opens the next one, and docs/MISSION.md the words.
+- AND WHAT THE OWNER SAYS "ALWAYS" ABOUT GOES INTO WORKING-AGREEMENTS THE SAME DAY, which is what would have saved them
+  the asking.
+
+WHAT IT COSTS, SAID TO THE OWNER: max uses more of the week's usage; and while the line is in, the app's own effort
+control does not lower a session here. Taking the line out does.
+
+NOT SEEN YET: a cloud session begun since. The next one reads its own level first, and that is the proof.
+
+WHAT WAS MADE BELOW MAX THIS MORNING is read again at max: #1550, merged at 7:04 AM, and the two fixes after it before
+they merge. What that finds is in their own entries.
