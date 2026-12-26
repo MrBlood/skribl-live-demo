@@ -125,26 +125,21 @@
 
   /* ---- a post's link: copied, or the device's own share sheet ------------- */
   function absolute(url) { return new URL(url, window.location.href).href; }
-  /* COPIED, AND IT SAYS SO (the owner, Dec 25, of their own post's menu:
-     "When you click copy link or copy drawing link it should say copied
-     somewhere... If you click a button it should tell you its outcome").
-     The sheet goes down and the site's toast says it, as Bookmark's does. It
-     was said at the sheet's own foot, under Delete, out of sight on a phone.
-     Where the browser won't copy, the sheet stays and says the link itself,
-     at its foot, which is always in view (.post-say). */
-  function copy(url, box, said) {
+  /* COPIED, AND THE ROW SAYS SO (the owner, Dec 25, of their own post's menu;
+     social.js SocialCopied). It was said at the sheet's own foot, under
+     Delete, out of sight on a phone. Where the browser won't copy, the sheet
+     says the link itself, at its foot, which is always in view (.post-say). */
+  function copy(url, box, row, said, spoken) {
     function byHand() { tell(box, say('copy_by_hand', { url: url })); }
+    tell(box, '');
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () {
-        menu.close();
-        markSay(say(said || 'copied'), null, MARK_WAIT, true);
-      }, byHand);
+      navigator.clipboard.writeText(url).then(function () { window.SocialCopied(row, say(said || 'copied_row'), say(spoken || 'copied')); }, byHand);
     } else byHand();
   }
-  function share(url, box) {
+  function share(url, box, row) {
     if (navigator.share) {
       navigator.share({ url: url }).catch(function () { /* closed: nothing to say */ });
-    } else copy(url, box);
+    } else copy(url, box, row, 'copied_share');
   }
 
   /* ---- the post a control belongs to ------------------------------------- */
@@ -386,6 +381,7 @@
         mu.querySelector('[data-mute-say]').textContent = say(current.muted ? 'mu_say_un' : 'mu_say');
       }
       tell(menuWrap.querySelector('[data-post-say]'), '');
+      window.SocialCopied.back();
       var by = whoOf(current), qby = quoteOf(current), cby = commentOf(current);
       if (whoCard) whoCard.hidden = !by || !SW;
       if (cCard) cCard.hidden = !cby || !SW;
@@ -486,12 +482,12 @@
       var a = e.target.closest('[data-act]');
       if (!a || !current) return;
       var act = a.getAttribute('data-act'), box = menuWrap.querySelector('[data-post-say]');
-      if (act === 'copy') copy(current.url, box);
+      if (act === 'copy') copy(current.url, box, a);
       /* The drawing's own link (Skribl's page for it, at this address). */
       else if (act === 'copy-art' && current.skribl) {
-        copy(absolute(menuWrap.getAttribute('data-art-link').replace('__ID__', encodeURIComponent(current.skribl))), box, 'copied_art');
+        copy(absolute(menuWrap.getAttribute('data-art-link').replace('__ID__', encodeURIComponent(current.skribl))), box, a, null, 'copied_art');
       }
-      else if (act === 'share') share(current.url, box);
+      else if (act === 'share') share(current.url, box, a);
       else if (act === 'bookmark') {
         if (markOut) {
           /* Signed out: the small sheet that says how. */

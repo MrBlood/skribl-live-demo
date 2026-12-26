@@ -15,10 +15,14 @@ Driven through the demo's own server in the owner's phone's own frame
 (harness/tools/ownphone.py: 402 by 812, the home bar's 34px kept at the foot),
 by a finger:
 
-  1. A LINK COPIED SAYS SO: a post's and its drawing's, on Home and on its own
-     page, yours and somebody's; a comment's; Share… where the browser has no
-     share sheet; the Studio's player, on its button. The clipboard holds the
-     right address, the menu is down, and the words are painted on the glass.
+  1. A LINK COPIED SAYS SO IN ITS OWN ROW (the owner's pick, B, the same
+     evening: "Copied", in the violet ink, the menu staying where it is): a
+     post's and its drawing's, on Home and on its own page, yours and
+     somebody's; a comment's; Share… where the browser has no share sheet; the
+     Studio's player, on its button, and a released piece's menu. The
+     clipboard holds the right address, the words are painted on the glass,
+     nothing beside them moves, and two seconds on the row is itself again.
+     One says it at a time: the one on the clipboard.
   2. WHERE THE BROWSER WON'T COPY, the menu stays and says the link itself, in
      view wherever the menu is scrolled, in one place, over nothing.
   3. WITH NO SIGNAL, each row of your own post's ⋯ says it did not go, in view.
@@ -226,7 +230,7 @@ LOOK = """() => {
   const mu = document.querySelector('.mu-toast'); if (mu) mu.style.pointerEvents = 'auto';
   const on = (el) => { const r = document.createRange(); r.selectNodeContents(el); const q = r.getBoundingClientRect(); if (q.width < 2 || q.height < 4) return false;
     return [q.top + 2, q.bottom - 2].every(y => { const at = document.elementFromPoint(q.left + q.width / 2, y); return !!at && (at === el || el.contains(at)); }); };
-  const says = [...document.querySelectorAll('[role=status], [role=alert], [aria-live]')].filter(e => !e.hidden && e.getClientRects().length && e.textContent.trim())
+  const says = [...document.querySelectorAll('[role=status], [role=alert], [aria-live]')].filter(e => !e.hidden && !e.closest('.sr') && e.getClientRects().length && e.textContent.trim())
     .map(e => { const w = e.querySelector('.mu-toast-words') || e, t = e.closest('.mu-toast') || e; return [w.textContent.replace(/\\s+/g, ' ').trim(), +getComputedStyle(t).opacity > 0.5 && on(w)]; });
   if (mu) mu.style.pointerEvents = '';
   const up = [...document.querySelectorAll('.make.is-open, .st-view.is-open, [role=dialog]')].filter(e => e.getClientRects().length && !e.closest('[hidden]')).map(e => e.id || e.getAttribute('aria-labelledby') || e.className);
@@ -382,77 +386,85 @@ with sync_playwright() as p:
     HOME, POST, CM = ".post-card[data-post='%s'] [data-post-menu]", ".post-page [data-post-menu]", ".cm[data-comment='%s'] [data-cm-menu]"
     MINE = [(HOME % P1, "#postSheet")]
 
-    if part(1, "a link copied says so, on the glass"):
-        ctx, pg = phone(b, una)
-        places = [("your post's, on Home", "/", MINE, "#postSheet [data-act=copy]", f"/p/{P1}", "Link copied."),
-                  ("its drawing's", "/", MINE, "#postSheet [data-act=copy-art]", "/s/", "Drawing link copied."),
-                  ("somebody's post's", "/", [(HOME % P2, "#postSheet")], "#postSheet [data-act=copy]", f"/p/{P2}", "Link copied."),
-                  ("a post's own page's", f"/p/{P1}", [(POST, "#postSheet")], "#postSheet [data-act=copy]", f"/p/{P1}", "Link copied."),
-                  ("Share…, with no share sheet", "/", MINE, "#postSheet [data-act=share]", f"/p/{P1}", "Link copied."),
-                  ("a comment's", f"/p/{P2}", [(CM % C1, "#commentSheet")], "#commentSheet [data-cm-act=copy]", C1 or "-", "Link copied."),
-                  ("a comment's Share…", f"/p/{P1}", [(CM % C2, "#commentSheet")], "#commentSheet [data-cm-act=share]", C2 or "-", "Link copied.")]
-        got = {}
-        for name, path, doors, sel, want, words in places:
-            open_menu(pg, path, doors)
-            pg.evaluate("() => navigator.clipboard.writeText('nothing yet')")
-            t = told(pg, number(pg, sel))
-            pg.wait_for_timeout(350)
-            clip = pg.evaluate("() => navigator.clipboard.readText()")
-            down = pg.evaluate("(s) => { const e = document.querySelector(s); return !e || !e.classList.contains('is-open'); }", doors[-1][1])
-            got[name] = [t.get("said") == [words], want in clip and clip.startswith(BASE), down] if clip else [t, clip, down]
-            if got[name] != [True, True, True]:
-                got[name] += [t, clip]
-        check("a post's link, its drawing's, a comment's, and Share… with no share sheet: the address is on the clipboard, the menu goes down,"
-              " and the words are on the glass, its drawing's by name", all(v == [True, True, True] for v in got.values()), json.dumps(got))
-        # The words, painted, in both themes, clear of the bar and of the ⋯ that is pressed next; then they go.
-        place = {}
+    if part(1, "a link copied says so, in its own row"):
+        # What a row is: its words, whether they are painted, their ink and its icon's; and where every row of its sheet stands.
+        ROW = """(s) => { const b = document.querySelector(s), w = b.querySelector('.mu-words b') || b.querySelector('span'), ic = b.querySelector('svg'), r = document.createRange(); r.selectNodeContents(w);
+          const q = r.getBoundingClientRect(), at = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2), room = b.closest('[role=dialog]') || document.querySelector('.st-view');
+          const probe = document.createElement('i'); probe.style.color = 'var(--accent-ink)'; room.append(probe); const violet = getComputedStyle(probe).color; probe.remove();
+          const spoken = room.querySelector('[data-copied-spoken]');
+          return { words: w.textContent.trim(), painted: !!at && b.contains(at), violet: getComputedStyle(w).color === violet && getComputedStyle(ic).color === violet, spoken: spoken ? spoken.textContent : null,
+                   tops: [...room.querySelectorAll('.post-act, .st-acts > *')].filter(e => e.getClientRects().length).map(e => { const x = e.getBoundingClientRect(); return [x.left, x.top, x.width, x.height].map(v => Math.round(v * 2) / 2).join(','); }).join(' '),
+                   up: room.closest('.is-open') !== null }; }"""
+        STUDIO = [("a.st-out[data-piece]", ".st-view")]
+        places = [("your post's, on Home", "/", MINE, "#postSheet [data-act=copy]", f"/p/{P1}", "Copied", "Link copied."),
+                  ("its drawing's", "/", MINE, "#postSheet [data-act=copy-art]", "/s/", "Copied", "Drawing link copied."),
+                  ("somebody's post's", "/", [(HOME % P2, "#postSheet")], "#postSheet [data-act=copy]", f"/p/{P2}", "Copied", "Link copied."),
+                  ("a post's own page's", f"/p/{P1}", [(POST, "#postSheet")], "#postSheet [data-act=copy]", f"/p/{P1}", "Copied", "Link copied."),
+                  ("Share…, with no share sheet", "/", MINE, "#postSheet [data-act=share]", f"/p/{P1}", "Link copied", "Link copied."),
+                  ("a comment's", f"/p/{P2}", [(CM % C1, "#commentSheet")], "#commentSheet [data-cm-act=copy]", C1 or "-", "Copied", "Link copied."),
+                  ("a comment's Share…", f"/p/{P1}", [(CM % C2, "#commentSheet")], "#commentSheet [data-cm-act=share]", C2 or "-", "Link copied", "Link copied."),
+                  ("the Studio's player", "/studio", STUDIO, ".st-view [data-studio-copy]", f"/p/{ART}", "Copied", "Link copied."),
+                  ("a released piece's Share…", "/studio", STUDIO + [(".st-view [data-piece-menu]", "#studioPieceSheet")], "#studioPieceSheet [data-piece-act=share]", f"/p/{ART}", "Link copied", "Link copied.")]
         for scheme in ("light", "dark"):
-            c2, q = phone(b, una, scheme)
-            open_menu(q, "/", MINE)
-            told(q, number(q, "#postSheet [data-act=copy]"))
-            q.wait_for_timeout(500)
-            place[scheme] = q.evaluate("""() => { const t = document.querySelector('.mu-toast').getBoundingClientRect(), bar = document.querySelector('nav.nav').getBoundingClientRect();
-              const dots = [...document.querySelectorAll('[data-post-menu]')].map(e => e.getBoundingClientRect()).filter(r => r.width && r.bottom > 0 && r.top < innerHeight);
-              return { 'over the bar': Math.round(bar.top - t.bottom), 'on a ⋯': dots.some(r => r.bottom > t.top && r.top < t.bottom && r.right > t.left && r.left < t.right) }; }""")
-            q.wait_for_timeout(3400)
-            place[scheme]["gone"] = q.evaluate("() => document.querySelector('.mu-toast').hidden")
-            c2.close()
-        check("...above the bar, on no ⋯, and gone by itself, light and dark",
-              all(v["over the bar"] >= 0 and not v["on a ⋯"] and v["gone"] for v in place.values()), json.dumps(place, ensure_ascii=False))
-        # The Studio's player: on its button, for two seconds.
-        pg.goto(BASE + "/studio", wait_until="load")
-        tile = pg.locator("a.st-out[data-piece]").first
-        tile.scroll_into_view_if_needed()
-        still(pg, "a.st-out[data-piece]")
-        tile.tap()
-        pg.wait_for_selector(".st-view.is-open [data-studio-copy]", timeout=8000)
-        still(pg, ".st-view [data-studio-copy]")
-        pg.evaluate("() => navigator.clipboard.writeText('nothing yet')")
-        t = told(pg, number(pg, ".st-view [data-studio-copy]"))
-        BTN = """() => { const b = document.querySelector('.st-view [data-studio-copy]'), r = b.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-          return [b.textContent.trim(), !!at && b.contains(at), Math.round(r.width)]; }"""
-        said = pg.evaluate(BTN)
-        clip = pg.evaluate("() => navigator.clipboard.readText()")
-        pg.wait_for_timeout(2300)
-        after = pg.evaluate(BTN)
-        check("the Studio's player on a phone stands over the page, so its Copy link says Copied on the button itself, and is Copy link again two seconds on",
-              t.get("itself") and said[:2] == ["Copied", True] and clip.startswith(BASE) and after[:2] == ["Copy link", True], f"{t}, {said}, {clip}, then {after}")
-        # A desk: the toast is as wide as its words, and they stand in its middle.
-        dctx = b.new_context(viewport={"width": 1280, "height": 800}, permissions=["clipboard-read", "clipboard-write"], extra_http_headers={"X-Forwarded-For": una.xff})
-        dctx.add_init_script(NOSHARE)
+            ctx, pg = phone(b, una, scheme)
+            got = {}
+            for name, path, doors, sel, want, words, spoken in places:
+                open_menu(pg, path, doors)
+                pg.evaluate("() => navigator.clipboard.writeText('nothing yet')")
+                if doors is STUDIO:      # (the player grows out of its tile, and its words come once it has landed)
+                    pg.wait_for_selector(".st-view-panel.is-landed", timeout=8000)
+                    pg.wait_for_timeout(400)
+                pg.locator(sel).scroll_into_view_if_needed()
+                still(pg, sel)
+                was = pg.evaluate(ROW, sel)
+                t = told(pg, number(pg, sel))
+                pg.wait_for_timeout(250)
+                now = pg.evaluate(ROW, sel)
+                clip = pg.evaluate("() => navigator.clipboard.readText()")
+                pg.wait_for_timeout(2100)
+                then = pg.evaluate(ROW, sel)
+                row = sel.startswith("#")      # (a row of a menu wears the violet; the player's button keeps its own ink)
+                ok = {"said": now["words"] == words and now["painted"] and tells(t), "violet": now["violet"] == row, "spoken": now["spoken"] == spoken, "still up": now["up"],
+                      "the address": want in clip and clip.startswith(BASE), "nothing moved": now["tops"] == was["tops"], "itself again": [then["words"], then["tops"], then["violet"]] == [was["words"], was["tops"], False]}
+                got[name] = "yes" if all(ok.values()) else [k for k, v in ok.items() if not v] + [t, now, clip]
+            check(f"{scheme}: copied from a post, its drawing, a comment, the Studio's player, and by Share… with no share sheet: the address is on the clipboard, the row itself says"
+                  " so, painted, a menu's in the violet ink and still up, nothing beside it moves, and two seconds on it is itself again", all(v == "yes" for v in got.values()), json.dumps(got, ensure_ascii=False)[:1500])
+            if scheme == "dark":
+                check("no page errors", not pg.errs, str(pg.errs[:3]))
+                ctx.close()
+                continue
+            # One at a time, and a menu raised for another post finds its rows as they were.
+            open_menu(pg, "/", MINE)
+            NAMES = "() => ['copy', 'copy-art', 'share'].map(a => { const b = document.querySelector('#postSheet [data-act=' + a + ']'); return (b.querySelector('.mu-words b') || b.querySelector('span')).textContent.trim(); })"
+            pg.locator("#postSheet [data-act=copy]").tap()
+            pg.wait_for_function("() => document.querySelector('#postSheet [data-act=copy]').textContent.trim() === 'Copied'", timeout=3000)
+            first = pg.evaluate(NAMES)
+            pg.locator("#postSheet [data-act=copy-art]").tap()
+            pg.wait_for_function("() => document.querySelector('#postSheet [data-act=copy-art] b').textContent.trim() === 'Copied'", timeout=3000)
+            second, clip = pg.evaluate(NAMES), pg.evaluate("() => navigator.clipboard.readText()")
+            pg.locator("#postSheet [data-act=copy-art]").tap()      # pressed again: said again, for its two seconds
+            pg.wait_for_timeout(1500)
+            again = pg.evaluate(NAMES)
+            pg.evaluate("() => document.querySelector('#postSheet .make-grip').click()")
+            pg.locator(HOME % P2).first.evaluate("(e) => e.click()")
+            other = pg.evaluate(NAMES)
+            plain = ["Copy link", "Copy drawing link", "Share…"]
+            check("one says it at a time, the one on the clipboard; pressed again it says it again; and a menu raised for another post at once has its own names",
+                  first == ["Copied"] + plain[1:] and second == [plain[0], "Copied", plain[2]] and "/s/" in clip and again == second and other == plain, f"{first}, {second}, {clip}, {again}, {other}")
+            ctx.close()
+        # A desk's toast, which says what the other rows did: as wide as its words, and they stand in its middle.
+        dctx = b.new_context(viewport={"width": 1280, "height": 800}, extra_http_headers={"X-Forwarded-For": una.xff})
         dctx.add_cookies([{k: v for k, v in c.items() if k in ("name", "value", "domain", "path", "httpOnly", "sameSite", "secure", "expires")} for c in una.ctx.cookies(BASE)])
         q = dctx.new_page()
         q.goto(BASE + "/", wait_until="load")
-        q.locator(HOME % P1).first.click()
-        q.wait_for_function("() => document.getElementById('postSheet').classList.contains('is-open')")
-        still(q, "#postSheet [role=dialog]")
-        t = told(q, number(q, "#postSheet [data-act=copy]"), act=lambda: q.click("#postSheet [data-act=copy]"))
-        room = q.evaluate("""() => { const t = document.querySelector('.mu-toast').getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(document.querySelector('.mu-toast-words'));
-          const w = r.getBoundingClientRect(); return [w.left - t.left, t.right - w.right].map(x => Math.round(x * 10) / 10); }""")
-        check("on a desk too, its words with the same room either side of them", t.get("said") == ["Link copied."] and abs(room[0] - room[1]) <= 1.0, f"{t}, room {room}")
+        q.wait_for_function("() => !!window.SocialToast")
+        q.evaluate("() => SocialToast.rise('Deleted.', { plain: true })")
+        q.wait_for_timeout(700)
+        ROOM = """() => { const t = document.querySelector('.mu-toast').getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(document.querySelector('.mu-toast-words'));
+          const w = r.getBoundingClientRect(); return [w.left - t.left, t.right - w.right].map(x => Math.round(x * 10) / 10); }"""
+        room = q.evaluate(ROOM)
+        check("a desk's toast with no Undo has the same room either side of its words", abs(room[0] - room[1]) <= 1.0, f"room {room}")
         dctx.close()
-        check("no page errors", not pg.errs, str(pg.errs[:3]))
-        ctx.close()
 
     if part(2, "where the browser won't copy, the link itself, in view"):
         ctx, pg = phone(b, una, init="Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('no')), readText: () => Promise.resolve('') } });")

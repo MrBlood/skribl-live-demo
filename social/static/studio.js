@@ -105,17 +105,6 @@
     var t = (WORDS[word] || '').replace('{url}', url || '');
     if (t && window.SocialToast) window.SocialToast.rise(t, { plain: true, clear: ACTS });
   }
-  /* COPIED, SAID ON THE BUTTON ITSELF for two seconds (as Settings' Copy link does, you.js): on a phone the player
-     stands over the page, and the toast rose under it, unseen (the owner, Dec 25: "it should say copied somewhere"). */
-  function copied(btn) {
-    var w = btn.querySelector('span');
-    if (!w || !WORDS.copied_short) { say('copied'); return; }
-    var was = btn.getAttribute('data-was') || w.textContent;
-    btn.setAttribute('data-was', was);
-    w.textContent = WORDS.copied_short;
-    clearTimeout(btn._was);
-    btn._was = setTimeout(function () { w.textContent = was; }, 2000);
-  }
   function toldOf(el) {
     try { return JSON.parse(el.getAttribute('data-told') || 'null'); } catch (e) { return null; }
   }
@@ -597,7 +586,8 @@
     if (copy) {
       var url = copy.getAttribute('data-studio-copy');
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(function () { copied(copy); }, function () { say('copy_by_hand', url); });
+        /* On the button (social.js SocialCopied): on a phone the player stands over the page, and the toast rose under it. */
+        navigator.clipboard.writeText(url).then(function () { window.SocialCopied(copy, WORDS.copied_row, WORDS.copied); }, function () { say('copy_by_hand', url); });
       } else say('copy_by_hand', url);
       return;
     }
@@ -807,6 +797,7 @@
     pieceWrap.querySelector('[data-piece-act="show"]').hidden = !piece.hidden;
     disarm(pieceWrap, '[data-piece-delete-words]');
     say(pieceWrap.querySelector('[data-piece-say]'), '');
+    window.SocialCopied.back();
     pieceSheet.open(b);
   });
   function tileOf(key) { return doc.querySelector('[data-studio-released] a.st-out[data-piece="' + key + '"]'); }
@@ -820,9 +811,12 @@
     var act = a.getAttribute('data-piece-act'), box = pieceWrap.querySelector('[data-piece-say]');
     if (act !== 'delete') disarm(pieceWrap, '[data-piece-delete-words]');
     if (act === 'share') {
-      pieceSheet.close(true);
-      if (navigator.share) navigator.share({ url: piece.share }).catch(function () {});
-      else if (navigator.clipboard) navigator.clipboard.writeText(piece.share).then(function () { toast('copied'); });
+      /* With no share sheet its link is copied, and the row says so (as a post's ⋯; social.js SocialCopied). */
+      var byHand = function () { say(box, (WORDS.copy_by_hand || '').replace('{url}', piece.share)); };
+      say(box, '');
+      if (navigator.share) { pieceSheet.close(true); navigator.share({ url: piece.share }).catch(function () {}); }
+      else if (navigator.clipboard) navigator.clipboard.writeText(piece.share).then(function () { window.SocialCopied(a, WORDS.copied_share, WORDS.copied); }, byHand);
+      else byHand();
     } else if (act === 'hide' || act === 'show') {
       var tile = tileOf(piece.key), cell = tile && tile.closest('[data-eye-cell]'), eye = cell && cell.querySelector('[data-eye]');
       pieceSheet.close(true);

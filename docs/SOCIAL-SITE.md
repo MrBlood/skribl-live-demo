@@ -8611,20 +8611,25 @@ line held what did not go: Edit post with no signal, and the three "Who can…"
 pills springing back.
 
 **Now:**
-- **A link copied** (a post's, its drawing's, a comment's, and Share… where
-  the browser has no share sheet) puts the menu away, and the site's toast
-  says it just above the bar, as Bookmark's, Pin's and Quiet's do: "Link
-  copied.", or "Drawing link copied."
+- **A link copied says so in its own row** (the owner's pick, B, over the
+  toast Bookmark uses, from pictures at their phone's size, about 7:27 PM):
+  "Copy link", or "Copy drawing link", becomes "Copied" in the small violet
+  ink, its icon with it, and the menu stays where it is. Two seconds on it is
+  itself again, as Settings' Copy link always was. Share…, where the browser
+  has no share sheet, says "Link copied". One says it at a time, the one on
+  the clipboard. A post's menu, a comment's and a released piece's, with one
+  helper for the whole site (`social.js` `SocialCopied`); a screen reader is
+  told which ("Drawing link copied.").
 - **What did not go** is still said in the sheet's own line, and the line is
   in view wherever the sheet is scrolled: it keeps the place it has at the
   end, on the sheet's own paper, with nothing showing under it. Every sheet
   of the site's has it (`.post-sheet .make-sheet > .say`). So is the link
   itself, where a browser won't copy it.
 - **The Studio's player** stands over the page on a phone, and the toast rose
-  under it. Its Copy link says "Copied" on the button for two seconds, as
-  Settings' does; and what its ⋯ does ("Hidden from the Gallery", with Undo;
-  "Link copied."; "Saved as a file.") is said over the player, clear of its
-  buttons, with no closed eye beside words that are not about hiding.
+  under it. Its Copy link says "Copied" on the button, which keeps its width;
+  and what its ⋯ does ("Hidden from the Gallery", with Undo; "Saved as a
+  file."; "Renamed.") is said over the player, clear of its buttons, with no
+  closed eye beside words that are not about hiding.
 - **A letter's ⋯** said "Sending…" while it deleted or took back. It says
   "Deleting…" and "Taking it back…".
 - **A desk's toast** is as wide as its words, which stood nearer its right

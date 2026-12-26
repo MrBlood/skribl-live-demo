@@ -142,6 +142,48 @@
       window.SocialScroll.to(0, still ? 'auto' : 'smooth');
     });
   })();
+  /* A BUTTON THAT COPIED SAYS SO ITSELF (the owner's pick, B, Dec 25: "When
+     you click copy link or copy drawing link it should say copied
+     somewhere"): its own name becomes `said` ("Copied") in the small violet
+     ink, its menu staying where it is, and is itself again after two
+     seconds, as Settings' Copy link always was (you.js). One at a time: the
+     one that says it is the one on the clipboard, so a second one pressed
+     puts the first right at once; and a menu raised for something else finds
+     its rows as they were (SocialCopied.back). The button keeps its width,
+     so nothing beside it moves. A screen reader is told in the sheet it is
+     reading (`spoken`, "Drawing link copied."). */
+  (function siteCopied() {
+    var btn = null, name = '', timer = 0;
+    function words(b) { return b.querySelector('.mu-words b') || b.querySelector('span') || b; }
+    function back() {
+      if (!btn) return;
+      clearTimeout(timer);
+      words(btn).textContent = name;
+      btn.classList.remove('is-copied');
+      btn.style.removeProperty('min-width');
+      btn = null;
+    }
+    window.SocialCopied = function (b, said, spoken) {
+      back();
+      btn = b;
+      name = words(b).textContent;
+      b.style.minWidth = b.offsetWidth + 'px';
+      words(b).textContent = said;
+      b.classList.add('is-copied');
+      timer = setTimeout(back, 2000);
+      var room = b.closest('[role=dialog]') || doc.body, line = room.querySelector('[data-copied-spoken]');
+      if (!line) {
+        line = doc.createElement('p');
+        line.className = 'sr';
+        line.setAttribute('role', 'status');
+        line.setAttribute('data-copied-spoken', '');
+        room.appendChild(line);
+      }
+      line.textContent = '';
+      setTimeout(function () { line.textContent = spoken || said; }, 60);
+    };
+    window.SocialCopied.back = back;
+  })();
   /* THE SITE'S TOAST (window.SocialToast), on every page of the site
      (base.html draws it once): what was done, in a few words, and Undo where
      it can be undone, for seven seconds, the Pad's own time for an Undo;

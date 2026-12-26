@@ -753,13 +753,13 @@ the browser's).
 
 In the Blooby app on your phone.
 
-- [ ] Home → ⋯ on a post of yours with a drawing → "Copy link" → the menu goes
-      down and "Link copied." comes up just above the bar. The same with "Copy
-      drawing link" → "Drawing link copied." Paste each into a note: two
-      different links, and each opens.
+- [ ] Home → ⋯ on a post of yours with a drawing → "Copy link" → the row
+      itself says "Copied" in violet, the menu stays, and two seconds on it
+      says "Copy link" again. The same with "Copy drawing link". Paste each
+      into a note: two different links, and each opens.
 - [ ] A comment's ⋯ → "Copy link" → the same.
-- [ ] Your Studio → tap a piece you released → "Copy link" → the button itself
-      says "Copied" for two seconds. Its ⋯ → "Hide from your Gallery" → it says
+- [ ] Your Studio → tap a piece you released → "Copy link" → the button says
+      "Copied", and nothing beside it moves. Its ⋯ → "Hide from your Gallery" → it says
       so over the player, with Undo.
 - [ ] Airplane mode on, ⋯ on your post, "Nobody" under Who can draw back → the
       pill goes back, and the reason is at the foot of the menu, in view,

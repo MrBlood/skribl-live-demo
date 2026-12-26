@@ -1948,7 +1948,8 @@ stays a sleep.
   pressed it can see it (the owner, Dec 25: "If you click a button it should
   tell you its outcome unless it's a link"). In the owner's phone's own frame,
   by a finger: a link copied from every place one can be, the address on the
-  clipboard and the words on the glass; the browser that won't copy; each row
+  clipboard and "Copied" in the row itself, painted, nothing beside it moving;
+  the browser that won't copy; each row
   of your post's ⋯ with the signal gone; then EVERY button of every ⋯ and one
   of each kind on the site's pages, each on a page of its own. It counts as
   told: words painted on the glass, something opened, another page, or a

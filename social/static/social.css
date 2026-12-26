@@ -2714,6 +2714,8 @@ button.gal-tile { width: 100%; margin: 0; padding: 0; border: 0; background: non
 .post-act .ic-mark .bm-fill { fill: none; }
 .post-act.is-marked .ic-mark { color: var(--accent-ink); }
 .post-act.is-marked .ic-mark .bm-fill { fill: currentColor; }
+/* What has just copied says "Copied" in its own row, in the same violet ink (social.js SocialCopied). */
+.post-act.is-copied > span:not(.mu-words), .post-act.is-copied .mu-words b, .post-act.is-copied .ic { color: var(--accent-ink); }
 .post-say { margin: 10px 4px 0; }
 /* A SHEET'S OWN WORDS ARE IN VIEW WHEREVER IT IS SCROLLED (the owner, Dec 25: "If you click a button it should tell
    you its outcome"). A long menu scrolls within itself on a phone, and what did not go was said at its very foot, under
