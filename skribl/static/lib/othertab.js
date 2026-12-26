@@ -256,9 +256,10 @@
       return !!all.length && all.every(Boolean);
     } catch (_) { return false; }
   }
-  // A drawing as it stands, in a few characters (done): its lines, their colours, its media and its waiting words.
+  // A drawing as it stands, in a few characters (done): its lines, their colours, its media, and its words not written
+  // yet or not posted yet.
   function sum(d) {
-    var t = JSON.stringify([d.frames, d.packed, d.strokes, d.recolors, d.photoMeta || d.photo, d.musicMeta, d.text]), h = 0;
+    var t = JSON.stringify([d.frames, d.packed, d.strokes, d.recolors, d.photoMeta || d.photo, d.musicMeta, d.text, d.post]), h = 0;
     for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
     return t.length + '.' + h;
   }

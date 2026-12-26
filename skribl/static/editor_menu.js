@@ -346,8 +346,19 @@ document.addEventListener('DOMContentLoaded', function () {
   window.SkriblSavedDrafts.init({
     kind: 'pad',
     // One of the person's own copies: it keeps a photo that is switched off (editor_draft.js photoAttached).
-    serialize: function () { return serializeSkribl({ draft: true }); },
-    load: function (d) { loadSkribl(d); },
+    // AND THE WORDS TYPED FOR A POST (Dec 25; the developer audit's twelfth, at Drafts' door): the title and the
+    // caption on the Post sheet, not posted yet, are the drawing's they were typed for. They go to Drafts with it, by
+    // Save, by "Open it" and by a draft opened over it, and are on the sheet again as it opens; a drawing opened from
+    // there brings its own or none. Never in a post, nor in a file (lib/savedrafts.js saveFile).
+    serialize: function () {
+      var d = serializeSkribl({ draft: true }), w = padSheet() && padSheet().words();
+      if (w) d.post = w;
+      return d;
+    },
+    load: function (d) {
+      loadSkribl(d);
+      if (padSheet()) { padSheet().forget(); padSheet().typed(d.post); }
+    },
     // A photo or a track on its own is work too: a draft opened over it keeps
     // it in Drafts first, and it can be saved (v317 review).
     // ...and so is media still on its way: a pending record, a restore still

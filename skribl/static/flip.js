@@ -7518,8 +7518,9 @@ document.addEventListener('DOMContentLoaded', () => {
   if(!window.SkriblSavedDrafts) return;
   window.SkriblSavedDrafts.init({
     kind: 'flip',
-    serialize: () => serializeFlip({ recipes: true }),
-    load: applyFlipDraftObject,
+    // ...with the words typed for its post, and a draft's own on the sheet as it opens, as the Pad's (editor_menu.js).
+    serialize: () => { const d = serializeFlip({ recipes: true }), w = postUI && postUI.words(); if(w) d.post = w; return d; },
+    load: d => { applyFlipDraftObject(d); if(postUI){ postUI.forget(); if(d.post) postUI.typed(d.post); } },
     // Media counts, and so does media still on its way back from the store:
     // a Library link opening a draft over the autosaved photo asks first, as
     // the Pad does (third review).
