@@ -74,6 +74,7 @@
   var desk = window.matchMedia('(min-width: 900px)');
   var still = window.matchMedia('(prefers-reduced-motion: reduce)');
   var EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+  var ACTS = '.st-view.is-open .st-acts > *';   // the player's own buttons, which no toast covers
   var WORDS = {};
   Array.prototype.forEach.call(doc.querySelectorAll('[data-studio-words] [data-word]'), function (w) {
     WORDS[w.getAttribute('data-word')] = w.textContent;
@@ -102,7 +103,7 @@
   function rectOf(el) { var r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }
   function say(word, url) {
     var t = (WORDS[word] || '').replace('{url}', url || '');
-    if (t && window.SocialToast) window.SocialToast.rise(t);
+    if (t && window.SocialToast) window.SocialToast.rise(t, { plain: true, clear: ACTS });
   }
   /* COPIED, SAID ON THE BUTTON ITSELF for two seconds (as Settings' Copy link does, you.js): on a phone the player
      stands over the page, and the toast rose under it, unseen (the owner, Dec 25: "it should say copied somewhere"). */
@@ -642,7 +643,7 @@
   });
   var tokenMeta = doc.querySelector('meta[name="social-csrf"]');
   var siteToken = tokenMeta ? tokenMeta.getAttribute('content') : '';
-  function toast(word) { if (WORDS[word] && window.SocialToast) window.SocialToast.rise(WORDS[word]); }
+  function toast(word) { if (WORDS[word] && window.SocialToast) window.SocialToast.rise(WORDS[word], { plain: true, clear: '.st-view.is-open .st-acts > *' }); }
   // A DRAWING WITH NO NAME (item 15, the owner's yes, Dec 13): "Untitled
   // drawing", or "Untitled flip", as the Pad and Flip say it here; Skribl
   // keeps "Untitled Skribl" as the title of one, and that is what is saved.

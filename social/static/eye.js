@@ -38,6 +38,7 @@
   var tokenMeta = doc.querySelector('meta[name="social-csrf"]');
   var token = tokenMeta ? tokenMeta.getAttribute('content') : '';
   var EYES = '[data-eye-cell] [data-eye]';
+  var CLEAR = EYES + ', .st-view.is-open .st-acts > *';   // what its toast keeps clear of: the Studio's player's own buttons too
 
   function post(url, body) {
     return fetch(url, { method: 'POST', credentials: 'same-origin',
@@ -60,7 +61,7 @@
     return WORDS.eye_failed;
   }
   function say(text, undo) {
-    if (window.SocialToast && text) window.SocialToast.rise(text, { undo: undo || null, clear: EYES });
+    if (window.SocialToast && text) window.SocialToast.rise(text, { undo: undo || null, clear: CLEAR });
   }
 
   /* What a tile shows: hidden from the Gallery, or in it; its eye pressed

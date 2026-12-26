@@ -2717,10 +2717,10 @@ button.gal-tile { width: 100%; margin: 0; padding: 0; border: 0; background: non
 .post-say { margin: 10px 4px 0; }
 /* A SHEET'S OWN WORDS ARE IN VIEW WHEREVER IT IS SCROLLED (the owner, Dec 25: "If you click a button it should tell
    you its outcome"). A long menu scrolls within itself on a phone, and what did not go was said at its very foot, under
-   Delete, where nobody was looking. The words keep the place they have there, on the sheet's own paper. */
+   Delete, where nobody was looking. The words keep the place they have there (a sticky foot is measured from inside the
+   sheet's own padding), on the sheet's own paper, which covers what scrolls under them to the sheet's edge. */
 .post-sheet:not(.cm-sheet) .make-sheet > .say {
-  position: sticky; z-index: 2; bottom: calc(16px + env(safe-area-inset-bottom)); margin: 0 -16px; padding: 10px 20px 0;
-  background: var(--sheet-paper);
+  position: sticky; z-index: 2; bottom: 0; margin: 0 -16px; padding: 10px 20px 0; background: var(--sheet-paper);
 }
 .post-sheet:not(.cm-sheet) .make-sheet > .say::after {
   content: ""; position: absolute; left: 0; right: 0; top: 100%; height: calc(16px + env(safe-area-inset-bottom)); background: inherit;
