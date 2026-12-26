@@ -3675,10 +3675,12 @@ with sync_playwright() as p:
             return sorted(out)
 
         def elsewhere27(who, how, title, **kw):
-            """Their piece of that name renamed or deleted from another device: the answer's status."""
+            """Their piece of that name deleted, or saved over with what it was (`put`), from another device: the status."""
             who.ctx.request.get(BASE + "/api/skribls?limit=1")
             tok = next((c["value"] for c in who.ctx.cookies(BASE) if c["name"] == "skribl_csrf"), "")
             d_ = next(d for d in who.ctx.request.get(BASE + "/api/drafts").json()["items"] if title is None or d["title"] == title)
+            if how == "put":
+                kw["data"] = {"kind": d_["kind"], "title": d_["title"], "payload": who.ctx.request.get(BASE + "/api/drafts/" + d_["id"]).json()["payload"]}
             return getattr(who.ctx.request, how)(BASE + "/api/drafts/" + d_["id"], headers={"X-Skribl-CSRF": tok}, **kw).status
 
         def comes27(who, e_, want, secs=14):
@@ -3704,9 +3706,9 @@ with sync_playwright() as p:
                 return member(b, f"{'w' if ed27 == 'Pad' else 'x'}ren{n27[0]}", f"{'Wren' if ed27 == 'Pad' else 'Xan'} Field {n27[0]}")
 
             def open27(pg, e_=None, lines=None):
-                """An editor opened at its own address, every file in; `lines`: with that much back on its canvas."""
+                """An editor opened from the Studio, every file in; `lines`: with that much back on its canvas."""
                 e_ = e_ or e27
-                pg.goto(BASE + e_["path"])
+                pg.goto(BASE + e_["path"], referer=BASE + "/studio")
                 pg.wait_for_function("(b) => document.readyState === 'complete' && !!(window.__skriblBoot && window.__skriblBoot[b]) && !!window.SkriblSavedDrafts", arg=e_["boot"], timeout=30000)
                 if lines is not None:
                     pg.wait_for_function(f"() => ({e_['lines']})() === {lines}", timeout=15000)
@@ -3764,7 +3766,7 @@ with sync_playwright() as p:
                 return None
 
             def new27(pg):
-                """New Skribl, by the menu's own buttons."""
+                """New Skribl, by the menu's own buttons. (On the Pad a take ends before it can be pressed.)"""
                 pg.click(e27["menu"])
                 pg.wait_for_timeout(350)
                 pg.click("#menuNewTile")
@@ -3854,8 +3856,13 @@ with sync_playwright() as p:
                         pg.evaluate("() => SkriblSavedDrafts.save()")
                     want27 = [[first27, False, False], [3, False, False]]
                     got27 = comes27(who27, e27, want27, secs=8)
+                    # (And nothing of it waits to be asked about the next time: the Studio has it.)
+                    open27(pg)
+                    pg.wait_for_timeout(1200)
+                    asks27 = pg.evaluate("() => [...document.querySelectorAll('.othertab')].filter(e => !e.hidden).map(e => e.innerText)")
                     check(f"{ed27}: New pressed while the drawing's own save ({how27}) is still on its way, and another drawn and saved: both are in the"
-                          " Studio, the first as it was", got27 == sorted(want27), json.dumps({"lines, by piece": got27, "wanted": sorted(want27)}))
+                          " Studio, the first as it was, and nothing is left waiting", got27 == sorted(want27) and asks27 == [],
+                          json.dumps({"lines, by piece": got27, "wanted": sorted(want27), "asked the next time": asks27}))
                     close_ctx(ctx, pg)
                 except Exception as exc:  # noqa: BLE001
                     stopped(27, exc)
@@ -3900,6 +3907,8 @@ with sync_playwright() as p:
                     line27(pg, 0.4)
                     line27(pg, 0.6)
                     file27 = pg.evaluate("() => JSON.stringify(" + ("serializeSkribl({ draft: true })" if ed27 == "Pad" else "serializeFlip()") + ")")
+                    if ed27 == "Pad":
+                        kept27(pg)      # (a take ends before New can be pressed; so those three lines are a piece of their own)
                     new27(pg)
                     line27(pg, 0.3)
                     signal27(ctx, False)
@@ -3910,9 +3919,12 @@ with sync_playwright() as p:
                     pg.wait_for_function(f"() => ({e27['lines']})() === 3", timeout=10000)
                     pg.wait_for_timeout(1200)
                     signal27(ctx, True)
-                    got27 = comes27(who27, e27, [[1, False, False]])
-                    check(f"{ed27}: ...a file opened over it: once the signal is back it is in the Studio, once, and the file on the canvas is not there (nobody asked that)",
-                          got27 == [[1, False, False]], json.dumps(got27))
+                    want27 = [[1, False, False]] + ([[3, False, False]] if ed27 == "Pad" else [])
+                    got27 = comes27(who27, e27, want27)
+                    pg.wait_for_timeout(1500)
+                    then27 = pieces27(who27, e27)
+                    check(f"{ed27}: ...a file opened over it: once the signal is back it is in the Studio, once, and the file on the canvas makes no piece (nobody asked that)",
+                          got27 == want27 and then27 == want27, json.dumps({"pieces": got27, "a moment on": then27, "wanted": want27}))
                     close_ctx(ctx, pg)
                 except Exception as exc:  # noqa: BLE001
                     stopped(27, exc)
@@ -3977,6 +3989,81 @@ with sync_playwright() as p:
                 except Exception as exc:  # noqa: BLE001
                     stopped(27, exc)
 
+            who27 = story27("two tabs of one editor")
+            if who27:
+                try:
+                    ctx, pg = browser_as(b, who27, "phone", "light", init=GATE27)
+                    pg.goto(BASE + "/studio")
+                    open27(pg)
+                    ready27(pg)
+                    line27(pg, 0.3)
+                    pg.wait_for_function(e27["kept"], timeout=8000)
+                    p2 = ctx.new_page()
+                    open27(p2, lines=1)
+                    ready27(p2)
+                    new27(p2)
+                    line27(p2, 0.5)
+                    line27(p2, 0.7)
+                    signal27(ctx, False)
+                    for p_ in (pg, p2):
+                        if ed27 == "Pad":
+                            p_.bring_to_front()
+                            p_.click("#recordBtn")
+                        else:
+                            p_.evaluate("() => { SkriblSavedDrafts.keepSelf(); }")
+                        p_.wait_for_function("() => !SkriblSavedDrafts.keeping()", timeout=15000)
+                        p_.evaluate(HOLD27, 700)
+                    ctx.unroute("**/api/drafts**")
+                    for p_ in (pg, p2):
+                        p_.evaluate("() => { window.dispatchEvent(new Event('online')); }")
+                    want27 = [[1, False, False], [2, False, False]]
+                    got27 = comes27(who27, e27, want27)
+                    p2.wait_for_timeout(3500)
+                    then27 = pieces27(who27, e27)
+                    check(f"{ed27}: ...two tabs of one editor, a drawing in each, both kept with no signal: as it comes back each is one piece",
+                          got27 == want27 and then27 == want27, json.dumps({"first": got27, "a moment on": then27}))
+                    close_ctx(ctx, pg)
+                except Exception as exc:  # noqa: BLE001
+                    stopped(27, exc)
+
+            who27 = story27("closed while its save is on its way")
+            if who27 and ed27 == "Pad":
+                try:
+                    ctx, pg = browser_as(b, who27, "phone", "light", init=GATE27)
+                    pg.goto(BASE + "/studio")
+                    open27(pg)
+                    ready27(pg)
+                    line27(pg, 0.3)
+                    pg.evaluate(HOLD27, 20000)
+                    pg.click("#recordBtn")
+                    pg.wait_for_timeout(500)
+                    pg.close()
+                    none27 = pieces27(who27, e27)
+                    pg = ctx.new_page()
+                    open27(pg, lines=1)
+                    got27 = comes27(who27, e27, [[1, False, False]], secs=9)
+                    # ...and New pressed as it opens again, before it has gone: it is offered, not lost.
+                    line27(pg, 0.6)
+                    pg.evaluate(HOLD27, 20000)
+                    pg.click("#recordBtn")
+                    pg.wait_for_timeout(500)
+                    pg.close()
+                    pg = ctx.new_page()
+                    open27(pg, lines=2)
+                    new27(pg)
+                    pg.wait_for_timeout(4500)
+                    open27(pg)
+                    pg.wait_for_timeout(1500)
+                    asks27 = pg.evaluate("() => [...document.querySelectorAll('.othertab')].filter(e => !e.hidden).map(e => e.querySelector('.othertab-words').textContent)")
+                    on27 = pieces27(who27, e27)
+                    check("Pad: ...the app closed while Done's save is still on its way: it goes by itself the next time the Pad opens, no tap asked; and New"
+                          " pressed before it has gone, its last line is not lost: in the Studio, or offered",
+                          none27 == [] and got27 == [[1, False, False]] and (on27 == [[2, False, False]] or len(asks27) == 1),
+                          json.dumps({"closed": none27, "opened again": got27, "then New at once": on27, "asked": asks27}))
+                    close_ctx(ctx, pg)
+                except Exception as exc:  # noqa: BLE001
+                    stopped(27, exc)
+
             who27 = story27("changed on another device")
             if who27:
                 try:
@@ -3998,8 +4085,8 @@ with sync_playwright() as p:
                     kept27(pg)
                     if ed27 == "Flip":
                         ready27(pg)
-                    # Renamed from another device: the Studio's copy is no longer the one this browser wrote.
-                    r27 = elsewhere27(who27, "patch", None, data={"title": "Named elsewhere"})
+                    # Saved from another device: the Studio's copy is no longer the one this browser wrote.
+                    r27 = elsewhere27(who27, "put", None)
                     new27(pg)
                     line27(pg, 0.7)
                     line27(pg, 0.8)
@@ -4007,7 +4094,7 @@ with sync_playwright() as p:
                     signal27(ctx, True)
                     got27 = comes27(who27, e27, [[1, False, False], [2, False, True]])
                     check(f"{ed27}: ...a piece the Studio has, drawn on with no signal and changed on another device meanwhile, then New: both are kept, this one as a copy",
-                          r27 == 200 and got27 == [[1, False, False], [2, False, True]], json.dumps({"renamed": r27, "pieces": got27}))
+                          r27 == 200 and got27 == [[1, False, False], [2, False, True]], json.dumps({"saved elsewhere": r27, "pieces": got27}))
                     close_ctx(ctx, pg)
                 except Exception as exc:  # noqa: BLE001
                     stopped(27, exc)
@@ -4113,9 +4200,8 @@ with sync_playwright() as p:
                     pg.wait_for_timeout(600)
                     open27(pg)
                     FULL27 = "A drawing is waiting on this device. Your Studio is full. Release a piece, or delete one, to make room for this one."
-                    told27 = []
                     try:
-                        pg.wait_for_function("(w) => [...document.querySelectorAll('.toast, #toast, .chip, #flipChip')].some(e => e.getClientRects().length && e.innerText.trim() === w)", arg=FULL27, timeout=12000)
+                        pg.wait_for_function("(w) => [...document.querySelectorAll('.toast, #toast, .chip, #flipChip')].some(e => e.getClientRects().length && +getComputedStyle(e).opacity > 0.5 && e.innerText.trim() === w)", arg=FULL27, timeout=12000)
                     except Exception:  # noqa: BLE001 -- the row says what was said
                         pass
                     told27 = pg.evaluate(SAID27)

@@ -23,12 +23,14 @@
  *   SkriblToStudio.as(k)       { id, base } of a piece sent from here while
  *                         another page still showed it, or null: that page
  *                         writes on into it, and never makes a second
- *   SkriblToStudio.turn(run)   one page at a time: two open as the signal comes
- *                         back would each send the same piece
- *   SkriblToStudio.send(who, skip, io)   everything of this person's but
- *                         `skip`, one after another. io: savedrafts.js's own
- *                         save, load and same (does it begin as that one does),
- *                         and full(words), said once: a piece waits for room
+ *   SkriblToStudio.flush(io)   everything owed goes: the canvas's own first,
+ *                         further along than what was kept of it, then what is
+ *                         on no canvas now, one after another; and one page at
+ *                         a time (two open as the signal comes back would each
+ *                         send the same piece). io is savedrafts.js's own: who,
+ *                         owed(), again() keeps the canvas's, key() its name,
+ *                         save, load, same (does it begin as that one does) and
+ *                         say(words): said once, where pieces wait for room
  *
  * FOR ONE PERSON ONLY (`who`, a few letters the server says). A browser can be
  * a family's: a drawing kept with no signal, and somebody else signed in by the
@@ -100,22 +102,43 @@
       throw e;
     });
   }
-  function send(who, skip, io) {
+  /* One went from where it was kept. A slot may hold it still (Flip sends the
+     Pad's too): that editor takes it up again, as the piece it only ever kept
+     itself (savedrafts.js takeUp). */
+  function sent(kind, sum) {
+    var k = 'skribl.drafts.held.' + kind, S = global.localStorage;
+    try {
+      if (S.getItem(k)) return;
+      S.setItem(k, sum.id);
+      S.setItem(k + '.self', sum.id);
+      if (sum.updatedAt) S.setItem(k + '.base', sum.updatedAt);
+    } catch (e) { /* no word of it: kept again it is a second piece, never lost */ }
+  }
+  function flush(io) {
+    return turn(function () {
+      return Promise.resolve(io.owed() ? io.again() : 0).then(function () {
+        var skip = '';
+        try { if (io.owed()) skip = io.key(); } catch (e) {}
+        return send(skip, io);
+      });
+    });
+  }
+  function send(skip, io) {
     var full = '';
-    return lines().filter(function (n) { return n.who === who && !n.id && n.k !== skip; }).reduce(function (before, n) {
+    return lines().filter(function (n) { return n.who === io.who && !n.id && n.k !== skip; }).reduce(function (before, n) {
       return before.then(function () { return store().get(KEY + n.k); }).then(function (r) {
         // (The store has ANSWERED that it has none: nothing left to send.)
         if (!r) { gone(n.k); return; }
         return put(r, io).then(function (sum) {
           gone(n.k, sum);
-          io.sent(r.kind, sum);
+          sent(r.kind, sum);
         });
       }).catch(function (e) {
         // It waits for the next time, as it is.
         if (/full/i.test(e.message)) full = e.message;
       });
-    }, Promise.resolve()).then(function () { if (full) io.full(full); });
+    }, Promise.resolve()).then(function () { if (full) io.say('A drawing is waiting on this device. ' + full); });
   }
 
-  global.SkriblToStudio = { keep: keep, gone: gone, as: as, turn: turn, send: send };
+  global.SkriblToStudio = { keep: keep, gone: gone, as: as, flush: flush };
 })(window);

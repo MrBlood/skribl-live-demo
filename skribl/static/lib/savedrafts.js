@@ -286,30 +286,36 @@
     } catch (e) {}
     return false;
   }
-  // One piece's name in this browser, however far along: its editor, the piece it is in the Studio (or was last kept as,
-  // after a reload), and where it began; with no line of its own yet, all there is of it.
+  // One piece's name in this browser, however far along: its editor, the piece it is in the Studio, and where it began;
+  // with no line of its own yet, all there is of it.
   function pieceKey(p) {
-    var id = cur.id || (heldWas() || {}).id || '', k = born(p), t = k == null ? begins(p) || work(p) : '', h = 0;
+    var from = born(p), t = from == null ? begins(p) || work(p) : '', h = 0, was = !cur.id && heldWas();
     for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
-    return [opts.kind, id, k == null ? 'h' + h : k].join(':');
+    function named(id) { return [opts.kind, id || '', from == null ? 'h' + h : from].join(':'); }
+    // (Come back to since a reload, and kept for the Studio before it: that piece still.)
+    return was && queued(named(was.id)) ? named(was.id) : named(cur.id);
   }
   // lib/tostudio.js, which comes once the page is up.
   function queue(then) {
-    var Q = function () { return then(global.SkriblToStudio); };
-    if (global.SkriblToStudio) return Q();
-    return global.skriblLoadVendor ? global.skriblLoadVendor('tostudio').then(Q) : Promise.reject(new Error('no queue here'));
+    return (global.SkriblToStudio ? Promise.resolve() : global.skriblLoadVendor ? global.skriblLoadVendor('tostudio') : Promise.reject(new Error('no queue here')))
+      .then(function () { return then(global.SkriblToStudio); });
   }
   // Is this piece kept for the Studio whole? Asked where nothing can be waited for, so of the line it leaves.
   function queued(k) {
     try { return (global.localStorage.getItem('skribl.drafts.tostudio') || '').indexOf(JSON.stringify({ k: k, who: WHO }).slice(0, -1)) >= 0; } catch (e) { return false; }
   }
   /* THE CANVAS IS ABOUT TO BE ANOTHER DRAWING'S: a piece the Studio is owed
-     and has not been kept for it waits beside the slot (above). */
+     and has not been kept for it waits beside the slot (above). One whose save
+     is still on its way waits there too, until it lands (settled). */
   function park() {
     var T = global.SkriblOtherTab, k;
-    if (!selfKeeps() || !owed() || !T || !T.park || (opts.hasContent && !opts.hasContent())) return;
+    if (!selfKeeps() || !owed() || cur.parked || !T || !T.park || (opts.hasContent && !opts.hasContent())) return;
     try { k = pieceKey(opts.serialize()); } catch (e) { k = null; }
-    if (k && !queued(k)) T.park();
+    if (k && !queued(k)) cur.parked = T.park();
+  }
+  function unpark(c) {
+    if (c.parked) global.SkriblOtherTab.unpark(c.parked);
+    c.parked = '';
   }
   // This browser's note of the piece that only ever kept itself (its id): the one the menu's Save still owes a
   // name's asking, however its page comes back to it (taken up again, or opened from the Studio).
@@ -361,6 +367,7 @@
     try { payload = opts.serialize(); w = work(payload); k = pieceKey(payload); as = !c.id && Q && Q.as(k); } catch (e) { return Promise.resolve(null); }
     if (as) { c.id = as.id; c.base = as.base; c.only = true; held(as.id); selfMark(true); }   // sent from where it was kept, while this page showed it
     if (c.id && w === c.work) { settled(c, k); return Promise.resolve(c.id); }   // the Studio has it as it is
+    owed(true);   // from here until it has landed: a page closed while it is on its way sends it the next time it opens
     // (Its name and its picture now: another drawing may be on the canvas by the time it is sent.)
     var typed = typedName(), name = global.SkriblName && global.SkriblName.get(), pic = thumbFrom(opts.thumbnail && opts.thumbnail());
     return takeUp(c, payload, w).then(function () {
@@ -370,7 +377,9 @@
   }
   // The Studio has it: nothing of it is owed, on the canvas or where it was kept for the Studio (`k`, its name there).
   function settled(c, k) {
+    if (!selfKeeps()) return;
     if (c === cur) owed(false);
+    unpark(c);
     if (k && queued(k)) queue(function (Q) { Q.gone(k); }).catch(function () { /* sent once more, into the same piece */ });
   }
   /* The draft this canvas was, taken up again: once a page, and only the same piece. */
@@ -432,36 +441,18 @@
       }
       return queue(function (Q) {
         return Q.keep(k, WHO, { kind: body.kind, title: body.title, payload: body.payload, thumbnail: body.thumbnail, id: was, base: body.baseUpdatedAt || null, held: maybe });
-      }).then(function () { return null; }, function () { return null; });
+      }).then(function (kept) { if (kept) unpark(c); return null; }, function () { return null; });
     }
   }
   if (studio && backend === server) {
-    /* Owed from a time with no signal: it goes when the signal is back, and the
-       next time the page opens. The canvas's own first, further along than what
-       was kept of it, and then what is on no canvas now. One page at a time. */
+    // Owed from a time with no signal: it goes when the signal is back, and the next time the page opens (lib/tostudio.js).
     var flush = function () {
       if (!opts) return;
       queue(function (Q) {
-        return Q.turn(function () {
-          lookedUp = false;
-          return (owed() ? keepSelf(true) : Promise.resolve()).then(function () {
-            var skip = '';
-            try { if (owed()) skip = pieceKey(opts.serialize()); } catch (e) {}
-            return Q.send(WHO, skip, { save: backend.save, load: backend.load, same: sameStart, sent: sent,
-                                       full: function (m) { opts.toast('A drawing is waiting on this device. ' + m); } });
-          });
-        });
+        return Q.flush({ who: WHO, owed: owed, save: backend.save, load: backend.load, same: sameStart,
+                         again: function () { lookedUp = false; return keepSelf(true); },
+                         key: function () { return pieceKey(opts.serialize()); }, say: function (m) { opts.toast(m); } });
       }).catch(function () { if (owed()) keepSelf(true); });
-    };
-    // One went from where it was kept. A slot may hold it still (Flip sends the Pad's too): its page takes it up again.
-    var sent = function (kind, sum) {
-      var k = 'skribl.drafts.held.' + kind, S = global.localStorage;
-      try {
-        if (S.getItem(k)) return;
-        S.setItem(k, sum.id);
-        S.setItem(k + '.self', sum.id);
-        if (sum.updatedAt) S.setItem(k + '.base', sum.updatedAt);
-      } catch (e) {}
     };
     global.addEventListener('online', flush);
     global.setTimeout(flush, 3000);
@@ -1501,6 +1492,7 @@
     resume: function (id) {
       if (!opts) return;
       cur = forgot[id || ''] || { id: id || null };
+      unpark(cur);
       held(cur.id);
       if (cur.only) selfMark(true);   // (its save may have landed since)
       if (cur.owed && selfKeeps()) owed(true);

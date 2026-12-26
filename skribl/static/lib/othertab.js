@@ -60,7 +60,8 @@
  *   SkriblOtherTab.heard()   another tab of this editor has been heard from
  *   SkriblOtherTab.park()    this page's drawing makes way, and its maker's
  *                         Studio is owed it and could not be given it whole
- *                         (lib/savedrafts.js): it waits, to be offered
+ *                         (lib/savedrafts.js): it waits, to be offered.
+ *                         Its key, for unpark(key): the Studio has it now
  *   slot.texts()          every drawing this slot keeps, as text: the newest
  *                         and each one waiting, this tab's and every other's.
  *                         null if any of them will not read (so nothing is
@@ -439,9 +440,10 @@
     // The drawing here is owed to its maker's Studio, which has not got it (lib/savedrafts.js park): it waits, as it stands.
     function park() {
       try {
-        var d = !frozen && ls() ? its() : null;
-        if (d) put('owed-' + Date.now().toString(36), Date.now(), JSON.stringify(d));
+        var d = !frozen && ls() ? its() : null, who = 'owed-' + Date.now().toString(36);
+        if (d) { put(who, Date.now(), JSON.stringify(d)); return WAIT + who; }
       } catch (e) { console.error('[skribl] a drawing your Studio is owed could not be kept here:', e); }
+      return '';
     }
     /* As it stands; and, drawn on here since, as this page opened it, which is
        how the page it came from still shows it. */
@@ -864,7 +866,8 @@
   /* `line()`: the question's line itself ({ bar, words, open, later, x }), for a
      keeper with a store of its own; `words(at)` and `noRoom`, what it says. */
   global.SkriblOtherTab = { slot: slot, done: function () { if (page) page.done(); }, heard: function () { return !!page && page.heard(); },
-                            park: function () { if (page) page.park(); },
+                            park: function () { return page ? page.park() : ''; },
+                            unpark: function (k) { try { ls().removeItem(k); } catch (_) {} },
                             line: line, words: waitingWords, noRoom: NO_ROOM,
                             keepLater: keepLater, keepShown: keepShown, wordsAway: wordsAway, bytes: bytes };
 })(window);
