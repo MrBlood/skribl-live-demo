@@ -122,6 +122,7 @@ function clearAllWithUndo(again) {
   if (mediaBusy === 0) {
     try { snap = serializeSkribl({ draft: true }); } catch (err) { snap = null; }
   }
+  const owed = typeof padOwed === 'function' ? padOwed() : null;   // what the store still owed it (editor_draft.js)
   resetAll();
   const prevName = window.SkriblName && window.SkriblName.reset ? window.SkriblName.reset() : null;
   // ...and the words typed in Text's box, not yet written (lib/textwrite.js forget).
@@ -134,6 +135,7 @@ function clearAllWithUndo(again) {
     say: (msg, action) => showToast(msg, null, action),
     undo: () => {
       loadSkribl(snap);
+      if (owed) padOwedBack(owed);
       if (window.SkriblName) window.SkriblName.restore(prevName);   // its names come back with it
       if (prevWords && window.SkriblText) window.SkriblText.restore(prevWords);   // the words in Text's box
       if (prevPost) padSheet().typed(prevPost);   // and the Post sheet's
@@ -380,8 +382,10 @@ document.addEventListener('DOMContentLoaded', function () {
     busy: function () {
       return !!((typeof mediaBusy !== 'undefined' && mediaBusy > 0)
                 || (typeof _inFlight !== 'undefined' && _inFlight.photo)
-                || (typeof _restoring !== 'undefined' && (_restoring.photo || _restoring.music))
-                || (typeof _wrapSeek !== 'undefined' && !!_wrapSeek));
+                // (...the first time it is asked for: one that did not come is asked for again behind everything,
+                // and Save saves the drawing as it stands meanwhile, as it always has.)
+                || (typeof _restoring !== 'undefined' && ((_restoring.photo && !_missed.photo) || (_restoring.music && !_missed.music)))
+                || (typeof _wrapSeek !== 'undefined' && !!_wrapSeek && !_missed.wrap));
     },
     // ...and media still on its way back from the store, or named by the
     // autosave and not yet put back: what Open it keeps over a Library draft
@@ -391,7 +395,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 || (typeof _inFlight !== 'undefined' && _inFlight.photo)
                 || (typeof mediaBusy !== 'undefined' && mediaBusy > 0)
                 || (typeof pendingPhotoMeta !== 'undefined' && pendingPhotoMeta)
-                || (typeof pendingMusicMeta !== 'undefined' && pendingMusicMeta));
+                || (typeof pendingMusicMeta !== 'undefined' && pendingMusicMeta)
+                || (typeof wrapOwed === 'function' && wrapOwed()));   // ...or its wrapping paper, still owed
     },
     thumbnail: function () { return window.skriblPreviewCanvas ? window.skriblPreviewCanvas() : document.getElementById('canvas'); },
     otherUrl: function () { var a = document.getElementById('flipBtn'); return a ? a.getAttribute('href') : null; },
