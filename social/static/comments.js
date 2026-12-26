@@ -1051,10 +1051,14 @@
 
   /* ---- a link: copied, or the device's own share sheet ------------------- */
   function absolute(url) { return new URL(url, window.location.href).href; }
+  /* The sheet goes down and the site's toast says it, as a post's does (posts.js COPIED, AND IT SAYS SO). */
   function copy(url, box) {
     function byHand() { tell(box, say('c_copy_by_hand', { url: url })); }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { tell(box, say('c_copied')); }, byHand);
+      navigator.clipboard.writeText(url).then(function () {
+        menu.close();
+        if (window.SocialToast) window.SocialToast.rise(say('c_copied'), { plain: true, wait: 300, clear: '[data-post-menu], [data-cm-menu]' });
+      }, byHand);
     } else byHand();
   }
 

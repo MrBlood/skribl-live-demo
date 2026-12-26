@@ -125,10 +125,20 @@
 
   /* ---- a post's link: copied, or the device's own share sheet ------------- */
   function absolute(url) { return new URL(url, window.location.href).href; }
-  function copy(url, box) {
+  /* COPIED, AND IT SAYS SO (the owner, Dec 25, of their own post's menu:
+     "When you click copy link or copy drawing link it should say copied
+     somewhere... If you click a button it should tell you its outcome").
+     The sheet goes down and the site's toast says it, as Bookmark's does. It
+     was said at the sheet's own foot, under Delete, out of sight on a phone.
+     Where the browser won't copy, the sheet stays and says the link itself,
+     at its foot, which is always in view (.post-say). */
+  function copy(url, box, said) {
     function byHand() { tell(box, say('copy_by_hand', { url: url })); }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { tell(box, say('copied')); }, byHand);
+      navigator.clipboard.writeText(url).then(function () {
+        menu.close();
+        markSay(say(said || 'copied'), null, MARK_WAIT, true);
+      }, byHand);
     } else byHand();
   }
   function share(url, box) {
@@ -479,7 +489,7 @@
       if (act === 'copy') copy(current.url, box);
       /* The drawing's own link (Skribl's page for it, at this address). */
       else if (act === 'copy-art' && current.skribl) {
-        copy(absolute(menuWrap.getAttribute('data-art-link').replace('__ID__', encodeURIComponent(current.skribl))), box);
+        copy(absolute(menuWrap.getAttribute('data-art-link').replace('__ID__', encodeURIComponent(current.skribl))), box, 'copied_art');
       }
       else if (act === 'share') share(current.url, box);
       else if (act === 'bookmark') {

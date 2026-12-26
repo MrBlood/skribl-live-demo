@@ -104,6 +104,17 @@
     var t = (WORDS[word] || '').replace('{url}', url || '');
     if (t && window.SocialToast) window.SocialToast.rise(t);
   }
+  /* COPIED, SAID ON THE BUTTON ITSELF for two seconds (as Settings' Copy link does, you.js): on a phone the player
+     stands over the page, and the toast rose under it, unseen (the owner, Dec 25: "it should say copied somewhere"). */
+  function copied(btn) {
+    var w = btn.querySelector('span');
+    if (!w || !WORDS.copied_short) { say('copied'); return; }
+    var was = btn.getAttribute('data-was') || w.textContent;
+    btn.setAttribute('data-was', was);
+    w.textContent = WORDS.copied_short;
+    clearTimeout(btn._was);
+    btn._was = setTimeout(function () { w.textContent = was; }, 2000);
+  }
   function toldOf(el) {
     try { return JSON.parse(el.getAttribute('data-told') || 'null'); } catch (e) { return null; }
   }
@@ -585,7 +596,7 @@
     if (copy) {
       var url = copy.getAttribute('data-studio-copy');
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(function () { say('copied'); }, function () { say('copy_by_hand', url); });
+        navigator.clipboard.writeText(url).then(function () { copied(copy); }, function () { say('copy_by_hand', url); });
       } else say('copy_by_hand', url);
       return;
     }
