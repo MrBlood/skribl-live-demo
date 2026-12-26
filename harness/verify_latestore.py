@@ -253,14 +253,24 @@ with sync_playwright() as p:
         f.pg.evaluate("() => newSkriblWithUndo()")
         f.kept()
         blank = f.state()
-        f.line(80)                    # (a save with a line and no photo, too)
-        f.pg.evaluate("() => { restoreClear(); }")
+        at = f.pg.evaluate("() => { const a = [...document.querySelectorAll('button')].find(x => x.textContent.trim() === 'Undo' && x.id !== 'undo' && x.getClientRects().length); if (!a) return null; a.click(); return 'Undo'; }")
+        f.kept()
+        back = f.state()
+        got = f.again()
+        check("New while the photo has not come back, its save gone by, and New's Undo: the flip is back, its photo asked for as it was, and opened again it is there",
+              blank["lines"] == 0 and blank["asked"] == [False, False] and at == "Undo" and back["lines"] == 1 and back["asked"] == [True, False]
+              and got["photo"] and got["lines"] == 1 and got["asked"] == [False, False], json.dumps({"after New": blank, "after Undo": back, "opened again": got}))
+        f.done("5, New")
+        f = Flip().paper().line()
+        was = f.state()["paper"]
+        f.late("flip:")
+        f.pg.evaluate("() => clearAllPages()")
+        f.kept()
+        f.pg.evaluate("() => restoreClear()")
         f.kept()
         got = f.again()
-        check("New while the photo has not come back, something drawn, and New's Undo: the flip is back, and its photo with it",
-              blank["lines"] == 0 and blank["asked"] == [False, False] and got["photo"] and got["lines"] == 1 and got["asked"] == [False, False],
-              json.dumps({"after New": blank, "opened again": got}))
-        f.done("5, New")
+        check("...Clear all pages and Undo clear, while the wrapping paper has not come back: the same", bool(was) and got["paper"] == was and got["lines"] == 1, json.dumps(got))
+        f.done("5, Clear")
 
     if row(6):
         f = Flip().photo().line()

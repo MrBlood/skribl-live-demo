@@ -1111,7 +1111,8 @@ function saveNow(){
     // aggregate when the flush ate verify_strokegroups' planted draft.)
     if (!_sessionOwnedDraft) return;
     try { slotRemove(); } catch (_) {}
-    if (!owedAtNew()) dropStoredMedia();   // the draft is gone; its bytes go with it
+    // The draft is gone; its bytes go with it. Not what the store still owed it, while New's Undo can bring it back.
+    if (!(clearFramesBackup && clearFramesBackup.owed)) dropStoredMedia();
     return;
   }
   _sessionOwnedDraft = true;
@@ -1180,7 +1181,7 @@ function saveNow(){
       // store describes media this document no longer has (v294, audit
       // finding 7). Removing the last track or image lands here. Not what the
       // store still owes it (storeOwes).
-      if (!owes && !owedAtNew()) dropStoredMedia();
+      if (!owes) dropStoredMedia();
       return;
     } catch (e) {
       if (!isQuotaError(e)) { console.error('[skribl] autosave failed:', e); showAutosaveStatus('failed'); return; }
@@ -1404,8 +1405,6 @@ function storeOwes(){
   return _mediaFetchPending || (_mediaRecordInStore && !!(_pillPending() || (W && W.waiting && W.waiting())));
 }
 
-// ...nor what it owed the flip New has just put away, while New's Undo can bring that flip back (clearAllPages).
-function owedAtNew(){ return !!(clearFramesBackup && clearFramesBackup.owed); }
 // ...carried from the record that has it into the one about to take its place: by name, as a restore checks it.
 function carryOwed(d, rec){
   const was = rec && rec.json ? JSON.parse(rec.json) : null, W = window.SkriblWrapPaper;
@@ -13166,7 +13165,10 @@ function clearAllPages(opts){
   // document through serializeFlip / applyFlipDraftObject -- the pair the saved
   // drafts use -- rather than a second list of photo and track fields to keep in
   // step with the first.
-  const doc = (withMedia && flipHasMedia()) ? serializeFlip() : null, owed = withMedia && storeOwes();
+  const doc = (withMedia && flipHasMedia()) ? serializeFlip() : null;
+  // ...and what the store still owes these pages (storeOwes): the records of it, which that document does not bring back.
+  const _wp = window.SkriblWrapPaper;
+  const owed = storeOwes() ? { photo: pendingPhotoMeta, music: pendingMusicMeta, paper: _wp && _wp.waiting && _wp.waiting() ? _wp.keep({ media: false }) : null } : null;
   flipDocGen++;
   if(flipSlot) flipSlot.leave();   // (these pages may still be on another tab: lib/othertab.js)
   const _draftId = window.SkriblSavedDrafts ? window.SkriblSavedDrafts.forget() : null;   // a new Skribl is a new draft
@@ -13225,6 +13227,15 @@ bindEl('clear', 'click',e=>{
   armedClear=false; e.currentTarget.classList.remove('armed'); if(lbl) lbl.textContent='Clear all pages'; e.currentTarget.title='Delete all pages (keeps music and background)';
   clearAllPages();
 });
+// What the store still owed the pages that are back: asked for again as it was (the cards, the pill), and theirs in
+// the store all along (saveNow lets nothing of it go while they can come back).
+function owedBack(o){
+  if(!o) return;
+  if(o.photo && !bgImage) pendingPhotoMeta = o.photo;
+  if(o.music && !musicData) pendingMusicMeta = o.music;
+  if(o.paper) window.SkriblWrapPaper.restore(o.paper);
+  refreshPendingCards(); scheduleSave();
+}
 // The way back from a clear: the pages drawer's Undo clear, and New Skribl's
 // Undo (lib/newundo.js). False when there is nothing to bring back.
 function restoreClear(){
@@ -13238,6 +13249,7 @@ function restoreClear(){
     if(b.cw && b.ch) { applyCanvasSize(b.cw, b.ch); syncCanvasSeg(); }   // the shape it was drawn on
     if(b.name && window.SkriblName) window.SkriblName.restore(b.name);
     if(window.SkriblSavedDrafts) window.SkriblSavedDrafts.resume(b.draftId);
+    owedBack(b.owed);
     redoStack.length=0; updateToolState();
     return true;
   }
@@ -13256,6 +13268,7 @@ function restoreClear(){
   if(clearFramesBackup.paper && window.SkriblWrapPaper) window.SkriblWrapPaper.restore(clearFramesBackup.paper);   // and its paper
   flipTakes = clearFramesBackup.takes || []; flipBefore = !!clearFramesBackup.before;   // and its sittings
   docPlaysLoop = !!clearFramesBackup.plays;   // and whether it plays on a loop
+  owedBack(clearFramesBackup.owed);
   clearFramesBackup=null; redoStack.length=0; actionLog.length=0;
   document.getElementById('clearUndo').disabled=true;
   if(_db) dbConform();   // drawing back: on her pages, as it was drawn there
