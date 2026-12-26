@@ -4160,7 +4160,12 @@ THE FOURTEEN, by the audit's own numbers:
    (DECISIONS.md, "One drawing open in two tabs"; not by a drawing's own id,
    as first thought: by asking whether anything of it is left in the newest
    copy). And words typed for a post (its title, its caption) are not kept
-   by "Open it" in either editor, nor by the Pad's "Keep for later".
+   by "Open it" in either editor, nor by the Pad's "Keep for later":
+   WRITTEN, NOT RUN, on the branch `cal/words-for-a-post` (a draft carries
+   them; `verify_postwords.py`). And the first two above, WRITTEN, NOT RUN,
+   on `cal/ask-the-store-again`, which stands on it (`verify_ownbytes4.py`;
+   what asks again belongs in a file that comes after one can draw). What
+   each still takes is in DECISIONS.md, "Handoff, Dec 25 night".
    THE SAME HOLE IS IN THE THIRD KEEPER, a drawing made over a page (Make's
    Draw open in two tabs of Blooby on one unfinished drawing;
    lib/composekeep.js: `flush()` writes nothing where `rev === safe`). READ,
