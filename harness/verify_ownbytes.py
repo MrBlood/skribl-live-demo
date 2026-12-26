@@ -2692,6 +2692,7 @@ with sync_playwright() as p:
         # THE STORE THAT HAS NONE is not asked again by itself; looked at again, it is asked once more.
         ctx, pg, errs, made, keys = owed([], wrap=False)
         until(pg, PHOTO_ON, timeout=8000)
+        kept(pg); quiet(pg)      # (a page asks whether its bytes are there after a save, and writes again what is not)
         pg.evaluate("() => Promise.all([SkriblDraftStore.del('pad:photo:' + _mediaId.photo), SkriblDraftStore.del('pad:music:' + _mediaId.music)])")
         pg.evaluate("() => { window.addEventListener('pagehide', (e) => e.stopImmediatePropagation(), true); }")
         reopen(pg)
@@ -2746,13 +2747,13 @@ with sync_playwright() as p:
         pg.evaluate("() => localStorage.setItem('__refuse_next', JSON.stringify({ slow: { verb: 'get', keys: ['pad:photo', 'pad:music'], ms: 5000 } }))")
         reopen(pg)
         until(pg, "() => typeof padOwed === 'function'", timeout=4000)
-        pg.evaluate("() => clearAllWithUndo()")
+        owes = pg.evaluate("() => { clearAllWithUndo(); return _lent.length; }")
         pg.wait_for_timeout(700)
-        pg.evaluate("() => { const a = document.querySelector('#toast .toast-action'); if (a) a.click(); }")
-        until(pg, "() => !!(photoBgImg && photoBgImg._fileName) && !!(audioEl && audioEl._fileName)", timeout=14000)
+        at = pg.evaluate("() => { const a = document.querySelector('#toast .toast-action'); if (!a) return null; a.click(); return a.textContent.trim(); }")
+        until(pg, "() => !!(photoBgImg && photoBgImg._fileName) && !!(audioEl && audioEl._fileName) && !pendingPhotoMeta && !pendingMusicMeta", timeout=14000)
         then = pg.evaluate(HAS)
         check("New, and its Undo, before the store has answered at all: the photo and the song come back with the drawing",
-              then == {"photo": True, "song": True, "paper": None, "asked": [False, False]} and pg.evaluate("() => strokes.length") > 0, json.dumps(then))
+              then == {"photo": True, "song": True, "paper": None, "asked": [False, False]} and pg.evaluate("() => strokes.length") > 0, json.dumps({"then": then, "pressed": at, "points": pg.evaluate("() => strokes.length"), "owed": owes}))
         ctx.close()
 
         # NEW, THEN ITS UNDO, WHILE THE STORE STILL OWES THE DRAWING ITS FILES.
