@@ -297,7 +297,9 @@ with sync_playwright() as p:
                 f.refuse()
                 f.pg.evaluate("() => { window.addEventListener('pagehide', (e) => e.stopImmediatePropagation(), true); return SkriblDraftStore.del('flip:draft'); }")
             f.pg.goto(BASE + "/flip?draft=" + did, wait_until="load")
-            until(f.pg, "() => { const q = document.querySelector('.sdrafts-ask'); return !!q && !q.hidden; }")
+            if not until(f.pg, "() => { const q = document.querySelector('.sdrafts-ask'); return !!q && !q.hidden; }"):
+                said.append("not asked: that draft is on the canvas already")
+                continue
             f.pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
             f.pg.click(".sdrafts-ask .othertab-open")
             until(f.pg, "() => { const q = document.querySelector('.sdrafts-ask'); return q.hidden || /Nothing was replaced/.test(q.textContent); }", 9000)

@@ -2710,15 +2710,16 @@ with sync_playwright() as p:
         # A PAPER ITS COPY NAMES WITH NO KEY (a copy from before the keys), refused: that is late too, never "there is none".
         ctx, pg, errs, made, keys = owed([])
         until(pg, PAPER_IS, timeout=8000); kept(pg); quiet(pg)
-        pg.evaluate("(k) => { window.addEventListener('pagehide', (e) => e.stopImmediatePropagation(), true); const d = JSON.parse(localStorage.getItem(k)); delete d.wrap.id; delete d.wrap.to; localStorage.setItem(k, JSON.stringify(d)); localStorage.setItem('__refuse_next', JSON.stringify({ get: ['pad:wrap'] })); }", KEY)
+        # (The page says its copy again as it goes, key and all, on either of two events: both are kept from it.)
+        pg.evaluate("(k) => { window.addEventListener('pagehide', (e) => e.stopImmediatePropagation(), true); document.addEventListener('visibilitychange', (e) => e.stopImmediatePropagation(), true); const d = JSON.parse(localStorage.getItem(k)); delete d.wrap.id; delete d.wrap.to; localStorage.setItem(k, JSON.stringify(d)); localStorage.setItem('__refuse_next', JSON.stringify({ get: ['pad:wrap'] })); }", KEY)
         reopen(pg)
         until(pg, "() => _missed.wrap && !!window.askLater", timeout=8000)
-        said = pg.evaluate("() => _none.wrap")
+        said = pg.evaluate("() => [_none.wrap, _wrapOwed.id || _wrapOwed.to]")
         pg.wait_for_timeout(3600)
         pg.evaluate("() => window.__refuse({})")
         came = until(pg, "(n) => (" + PAPER_IS + ")() === n", arg=made, timeout=14000)
-        check("a paper its copy names with no key, refused as the page opens: late, not gone; asked again by itself, it is back", said is False and came,
-              json.dumps({"none": said, "back": came}))
+        check("a paper its copy names with no key, refused as the page opens: late, not gone; asked again by itself, it is back", said == [False, None] and came,
+              json.dumps({"none, and the key it names": said, "back": came}))
         ctx.close()
 
         # A PHOTO THE STORE GIVES BACK AND THE BROWSER CANNOT OPEN is the person's to add again: said once, and never tried at every look.
