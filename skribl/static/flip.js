@@ -1350,6 +1350,7 @@ let _mediaRecordInStore = false;
 // True while tryRestore() is fetching the payload: the record is not this
 // session's to delete until that read has landed (v294 bug check).
 let _mediaFetchPending = false;
+let _storeSaid = false;   // ...and it was answered, not refused
 // Which document is on screen (third review). Opening a saved draft or a file,
 // or New Skribl, starts a new one; the boot restore's late IndexedDB answer
 // belongs to the document it was asked for and is dropped on any other.
@@ -1628,6 +1629,7 @@ function tryRestore(){
         // alongside it (a save from before has none, and its draft the text).
         const songRead = SkriblDraftStore.get('flip:music').catch(() => null);
         SkriblDraftStore.get('flip:draft').then((rec) => {
+          _storeSaid = true;
           if (!rec || !rec.json) return;
           // Another document since the read began: these bytes are not its.
           if (_gen !== flipDocGen) return;
@@ -7568,6 +7570,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ...and media still on its way back (lib/savedrafts.js keepFirst waits for it).
     // (Lost, not merely unkept: a photo on the page whose bytes the store would not take is whole in a draft.)
     pending: () => _mediaFetchPending || !!_pillPending() || flipMediaBusy(),
+    gone: () => _storeSaid,   // (the store has answered, so a paper still to come is one it has not)
     thumbnail: () => { const c=document.createElement('canvas'); c.width=CW; c.height=CH;
       drawFrameTo(c.getContext('2d'), posterPage()); return c; },
     otherUrl: () => { const a=document.getElementById('padBtn'); return a ? a.getAttribute('href') : null; },

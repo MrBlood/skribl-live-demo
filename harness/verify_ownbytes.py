@@ -2681,12 +2681,95 @@ with sync_playwright() as p:
         until(pg, "() => /Nothing was replaced/.test(document.querySelector('.sdrafts-ask .othertab-words').textContent)", timeout=12000)
         words = pg.evaluate("() => document.querySelector('.sdrafts-ask .othertab-words').textContent")
         check("...and a draft opened over it is not opened while its paper is owed: nothing is filed without it, nothing replaced, and the line says so",
-              words.endswith("Nothing was replaced.") and pg.evaluate("() => strokes.length") == lines and pg.evaluate("() => SkriblSavedDrafts.list().then(l => l.length)") == n0
+              words == "Your wrapping paper is still loading. Nothing was replaced." and pg.evaluate("() => strokes.length") == lines and pg.evaluate("() => SkriblSavedDrafts.list().then(l => l.length)") == n0
               and pg.evaluate(WRAP_NAMED, KEY) == named, json.dumps({"says": words, "lines": [lines, pg.evaluate("() => strokes.length")], "named": pg.evaluate(WRAP_NAMED, KEY)}))
         # ...Save draft saves what is there, as it always has.
         ok = pg.evaluate("() => SkriblSavedDrafts.save().then(r => !!r)")
         check("...Save draft still saves the drawing as it stands", ok is True, str(ok))
         check("a paper owed: no page errors", not errs, "; ".join(errs[:2]))
+        ctx.close()
+
+        # THE STORE HAS NO SUCH PAPER, and has said so: a draft opens over the drawing; nobody is stuck behind what is gone.
+        ctx, pg, errs, made, keys = owed([])
+        until(pg, PAPER_IS, timeout=8000)
+        pg.evaluate("""() => { const d = serializeSkribl({ draft: true }); d.title = 'Another'; delete d.takes; for (const q of d.frames[0].strokes) q.y += 90; return SkriblSavedDrafts.keep('pad', 'Another', d); }""")
+        did = pg.evaluate("() => SkriblSavedDrafts.list().then(l => l[0].id)")
+        pg.evaluate("() => { window.addEventListener('pagehide', (e) => e.stopImmediatePropagation(), true); return SkriblDraftStore.keys().then(ks => Promise.all(ks.filter(k => String(k).indexOf('pad:wrap') === 0).map(k => SkriblDraftStore.del(k)))); }")
+        pg.evaluate("(id) => history.replaceState(null, '', location.pathname + '?draft=' + id)", did)
+        reopen(pg)
+        until(pg, "() => { const q = document.querySelector('.sdrafts-ask'); return !!q && !q.hidden; }", timeout=8000)
+        until(pg, "() => _missed.wrap", timeout=8000)
+        said = pg.evaluate("() => _none.wrap")
+        pg.click(".sdrafts-ask .othertab-open")
+        came = until(pg, "() => (document.getElementById('skriblName') || {}).value === 'Another'", timeout=9000)
+        check("a paper the store has answered that it has none of holds nobody up: a draft opens over the drawing, which goes to Drafts as it stands",
+              said is True and came and pg.evaluate("() => SkriblSavedDrafts.list().then(l => l.length)") == 2,
+              json.dumps({"none": said, "opened": came, "in Drafts": pg.evaluate("() => SkriblSavedDrafts.list().then(l => l.map(d => d.title))")}))
+        ctx.close()
+
+        # A PAPER ITS COPY NAMES WITH NO KEY (a copy from before the keys), refused: that is late too, never "there is none".
+        ctx, pg, errs, made, keys = owed([])
+        until(pg, PAPER_IS, timeout=8000); kept(pg); quiet(pg)
+        pg.evaluate("(k) => { window.addEventListener('pagehide', (e) => e.stopImmediatePropagation(), true); const d = JSON.parse(localStorage.getItem(k)); delete d.wrap.id; delete d.wrap.to; localStorage.setItem(k, JSON.stringify(d)); localStorage.setItem('__refuse_next', JSON.stringify({ get: ['pad:wrap'] })); }", KEY)
+        reopen(pg)
+        until(pg, "() => _missed.wrap && !!window.askLater", timeout=8000)
+        said = pg.evaluate("() => _none.wrap")
+        pg.wait_for_timeout(3600)
+        pg.evaluate("() => window.__refuse({})")
+        came = until(pg, "(n) => (" + PAPER_IS + ")() === n", arg=made, timeout=14000)
+        check("a paper its copy names with no key, refused as the page opens: late, not gone; asked again by itself, it is back", said is False and came,
+              json.dumps({"none": said, "back": came}))
+        ctx.close()
+
+        # A PHOTO THE STORE GIVES BACK AND THE BROWSER CANNOT OPEN is the person's to add again: said once, and never tried at every look.
+        ctx = b.new_context()
+        ctx.add_init_script(GATES); ctx.add_init_script(DECODES)
+        pg = open_pad(ctx)
+        add_photo(pg, "hill.png", RED); ink(pg); kept(pg); quiet(pg)
+        pg.evaluate("() => sessionStorage.setItem('__failDecode', '9')")
+        reopen(pg)
+        pg.evaluate(ASKS)
+        until(pg, "() => !!pendingPhotoMeta && !_picked.photo && _none.photo === 'bad'", timeout=8000)
+        n1 = pg.evaluate("() => +sessionStorage.getItem('__failDecode')")
+        for _ in range(3):
+            pg.evaluate("() => { document.dispatchEvent(new Event('visibilitychange')); document.dispatchEvent(new CustomEvent('skribl:opened')); _againAt = -1e12; scheduleAutosave(); }")
+            pg.wait_for_timeout(1700)
+        n2, asks = pg.evaluate("() => [+sessionStorage.getItem('__failDecode'), SkriblDraftStore.__asks.filter(a => a[0] === 'photo').length]")
+        said = pg.evaluate(PILL)
+        check("a photo the store gives back and the browser cannot open is asked of the person, once: looked at, a drawer opened and saved three times over, it is not tried again",
+              n1 == 8 and n2 == 8 and asks == 0 and said["says"] == "Media missing", json.dumps({"tries left": [n1, n2], "asked of the store": asks, "the pill": said}))
+        ctx.close()
+
+        # AN OLDER TAB LOOKED AT DOES NOT MAKE ITS DRAWING THE NEWEST. Its photo has not come back; another tab has it, and draws on.
+        ctx, pg, errs, made, keys = owed(["pad:photo"], wrap=False)
+        until(pg, "() => _missed.photo && !!window.askLater", timeout=8000)
+        pg.evaluate("() => { clearTimeout(_againTimer); _againTimer = 0; _againN = 3; _againAt = performance.now(); }")
+        pg.wait_for_timeout(1600); kept(pg)
+        two = open_pad(ctx)
+        until(two, PHOTO_ON, timeout=8000)
+        ink(two, 60); kept(two); quiet(two)
+        SLOT = "(k) => [JSON.parse(localStorage.getItem(k)).strokeGroups.length, Object.keys(localStorage).filter(x => x.indexOf(k + ':waiting:') === 0).length]"
+        before = pg.evaluate(SLOT, KEY)
+        pg.evaluate("() => { window.__refuse({}); document.dispatchEvent(new Event('visibilitychange')); }")
+        pg.wait_for_timeout(2600)
+        after = pg.evaluate(SLOT, KEY)
+        check("an older tab whose photo has not come back, looked at after another tab has drawn on: the newest drawing stays the newest, and nothing is set aside",
+              before == [2, 0] and after == before, json.dumps({"before": before, "after": after}))
+        ctx.close()
+
+        # BY ITSELF, NOT WITH THE PEN DOWN.
+        ctx, pg, errs, made, keys = owed(["pad:photo"], wrap=False)
+        until(pg, "() => _missed.photo && !!window.askLater", timeout=8000)
+        bx = pg.locator("#canvas").bounding_box()
+        pg.mouse.move(bx["x"] + 60, bx["y"] + 90); pg.mouse.down()
+        pg.evaluate("() => { window.__refuse({}); _againAt = performance.now(); }")
+        for i in range(30):
+            pg.mouse.move(bx["x"] + 60 + i * 4, bx["y"] + 90 + i % 3 * 2); pg.wait_for_timeout(90)
+        down = [pg.evaluate("() => drawing"), pg.evaluate(HAS)["photo"], pg.evaluate("() => performance.now() > 0 && _againN")]
+        pg.mouse.up()
+        came = until(pg, "() => !!(photoBgImg && photoBgImg._fileName) && !pendingPhotoMeta", timeout=6000)
+        check("the store is not asked again by itself while the pen is down: the line first, and the photo as it lifts", down == [True, False, 1] and came,
+              json.dumps({"pen down, photo there, askings": down, "after it lifts": came}))
         ctx.close()
 
         # THE STORE THAT HAS NONE is not asked again by itself; looked at again, it is asked once more.

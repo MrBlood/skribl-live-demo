@@ -285,6 +285,27 @@ with sync_playwright() as p:
               json.dumps({"while late": did, "the copy": copy, "back": now}))
         f.done(6)
 
+    if row(6):
+        f = Flip().paper().line()
+        f.late("flip:")
+        f.pg.evaluate("""() => { const d = serializeFlip({ recipes: true }); d.title = 'Another'; delete d.takes; delete d.wrap; d.frames[0].strokes.forEach(q => { q.y += 60; }); return SkriblSavedDrafts.keep('flip', 'Another', d); }""")
+        did = f.pg.evaluate("() => SkriblSavedDrafts.list().then(l => l[0].id)")
+        said = []
+        for there in (False, True):
+            # (refused first; then it answers, and has none: the flip's own record is gone from it)
+            if there:
+                f.refuse()
+                f.pg.evaluate("() => { window.addEventListener('pagehide', (e) => e.stopImmediatePropagation(), true); return SkriblDraftStore.del('flip:draft'); }")
+            f.pg.goto(BASE + "/flip?draft=" + did, wait_until="load")
+            until(f.pg, "() => { const q = document.querySelector('.sdrafts-ask'); return !!q && !q.hidden; }")
+            f.pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+            f.pg.click(".sdrafts-ask .othertab-open")
+            until(f.pg, "() => { const q = document.querySelector('.sdrafts-ask'); return q.hidden || /Nothing was replaced/.test(q.textContent); }", 9000)
+            said.append(f.pg.evaluate("() => { const q = document.querySelector('.sdrafts-ask'); return q.hidden ? 'opened' : q.querySelector('.othertab-words').textContent; }"))
+        check("a draft opened over a flip whose wrapping paper has not come back: not while it may still come, nothing replaced and the line says so;"
+              " once the store has answered that it has none, it opens", said == ["Your wrapping paper is still loading. Nothing was replaced.", "opened"], json.dumps(said))
+        f.done("6, a draft over it")
+
     if row(7):
         f = Flip()
         f.refuse(put=["flip:"])

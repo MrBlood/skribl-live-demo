@@ -395,9 +395,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 || (typeof _inFlight !== 'undefined' && _inFlight.photo)
                 || (typeof mediaBusy !== 'undefined' && mediaBusy > 0)
                 || (typeof pendingPhotoMeta !== 'undefined' && pendingPhotoMeta)
-                || (typeof pendingMusicMeta !== 'undefined' && pendingMusicMeta)
-                || (typeof wrapOwed === 'function' && wrapOwed()));   // ...or its wrapping paper, still owed
+                || (typeof pendingMusicMeta !== 'undefined' && pendingMusicMeta));
     },
+    // The store has answered, and has no paper of this drawing's (editor_draft.js _none).
+    gone: function () { return typeof _none !== 'undefined' && _none.wrap; },
     thumbnail: function () { return window.skriblPreviewCanvas ? window.skriblPreviewCanvas() : document.getElementById('canvas'); },
     otherUrl: function () { var a = document.getElementById('flipBtn'); return a ? a.getAttribute('href') : null; },
     closeMenu: function () { if (typeof closeMenu === 'function') closeMenu(true); },

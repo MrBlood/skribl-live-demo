@@ -1027,6 +1027,10 @@
     var W = global.SkriblWrapPaper;
     return waiting() ? 'photo or song' : W && W.waiting && W.waiting() ? 'wrapping paper' : '';
   }
+  /* ...and what a draft opened over the drawing must wait for: filed without it, the drawing's copy here would go, and
+     its bytes with it. Not a paper this browser's store has ANSWERED that it has none of (the editor's gone()): there
+     is nothing left of that to wait for, and a person is never stuck behind it. */
+  function holds() { return waiting() || (!!late() && !(opts.gone && opts.gone())); }
   function keepFirst() {
     var was = null;
     try { was = global.localStorage.getItem(heldKey()); } catch (e) {}
@@ -1035,8 +1039,8 @@
     }, function () { return false; }) : Promise.resolve(false);
     return already.then(function (same) {
       if (same) { filed(true); return true; }
-      return until(waiting).then(function () {
-        if (waiting()) throw new Error('Your photo or song is still loading.');
+      return until(holds).then(function () {
+        if (holds()) throw new Error('Your ' + late() + ' is still loading.');
         var title = (global.SkriblName && global.SkriblName.get()) || 'Untitled Skribl';
         return backend.save(null, { kind: opts.kind, title: title, payload: opts.serialize(),
                                     thumbnail: thumbFrom(opts.thumbnail && opts.thumbnail()) });

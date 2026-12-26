@@ -8,6 +8,14 @@
    apart), when the page is looked at again, and as somebody goes to see about
    it (the pill, a drawer, the Post sheet). Once the store has ANSWERED that it
    has none, it is not asked by itself any more (_none).
+   NOT, THOUGH (Dec 26, this read again):
+   - for a file the store gave back and the editor could not open ('bad'): it is
+     the person's to add again, and asked at every look it said "That image could
+     not be opened" at every look;
+   - in a tab whose drawing another tab has gone on with, nothing new here: a file
+     come back is a save, and only looking at the older tab made its drawing the
+     newest again and set the other aside;
+   - by itself with the pen down: a photo opened then holds the line up.
 
    The Pad's alone, fetched as the first of a drawing's files is asked for
    (editor_draft.js owing()), and beside editor_draft.js in every sense: a
@@ -18,8 +26,10 @@ let _againN = 0, _againAt = -1e12, _againTimer = 0;
 function askStoreAgain(sure, timed) {
   if (PAD_DRAFT_OFF || !padBytes || document.body.classList.contains('player-mode')) return;
   if (!sure && !timed && performance.now() - _againAt < 30000) return;
+  if (draftRev === durableRev && padSlot.wouldMove()) return;
+  if (timed && drawing) { _againTimer = setTimeout(() => { _againTimer = 0; askStoreAgain(false, true); }, 400); return; }
   _againAt = performance.now();
-  const owed = (kind, meta, there) => !!(meta && meta.name && !there && !_restoring[kind] && !_picked[kind] && (sure || !_none[kind]));
+  const owed = (kind, meta, there) => !!(meta && meta.name && !there && !_restoring[kind] && !_picked[kind] && _none[kind] !== 'bad' && (sure || !_none[kind]));
   if (owed('photo', pendingPhotoMeta, photoAttached())) reAddMediaFromStore('photo', _MEDIA_INPUTS.photo, pendingPhotoMeta);
   if (owed('music', pendingMusicMeta, !!(audioEl && audioEl._fileName))) reAddMediaFromStore('music', _MEDIA_INPUTS.music, pendingMusicMeta);
   if (wrapOwed() && !_wrapSeek && (sure || !_none.wrap)) seekWrap();

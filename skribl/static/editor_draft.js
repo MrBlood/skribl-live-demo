@@ -199,7 +199,7 @@ const _ownPending = new Set();   // keys of their own being written for files fr
    own, fetched as the first of them is asked for (owing): a first open does
    not carry it. */
 const _missed = { photo: false, music: false, wrap: false };   // asked for in this visit, and it did not come: the pill says so while it is asked for again
-const _none = { photo: false, music: false, wrap: false };     // the store answered, and has none
+const _none = { photo: false, music: false, wrap: false };     // the store answered, and has none ('bad': what it gave back would not open)
 let _lent = [];                  // keys of what the store still owed a drawing New has just put away: its Undo brings them back (padOwed)
 function owing(kind, none) {
   if (kind) { _missed[kind] = true; _none[kind] = !!none; showAutosaveStatus('saved-no-media'); }
@@ -356,6 +356,7 @@ function padPickRefused(kind, file) {
     return;
   }
   _picked[kind] = null;
+  if (c.fromStore) _none[kind] = 'bad';   // asked of the person from here, never of the store again (editor_owed.js)
   /* WHAT THE PICK TOOK THE PLACE OF COMES BACK. The file the page shows was
      never touched. But a pick also ends whatever was still on its way in: the
      drawing's own photo, handed over by the store a moment ago and still being
@@ -657,9 +658,11 @@ function seekWrap() {
      lengths (bytes().places; lib/wrappaper.js merge). */
   const seek = (id || to)
     ? S.get(padBytes.key('pad:wrap', id || to)).then((rec) => lay(rec) && laid(id || to))
-    : padBytes.places('pad:wrap').then((list) => list.reduce(
-        (found, place) => found.then((ok) => ok || S.get(place.key).then((rec) => lay(rec) && laid(place.id), () => false)),
-        Promise.resolve(false)));
+    : padBytes.places('pad:wrap').then((list) => {
+        let no = null;   // one of them would not be read: then it is not "none of these"
+        return list.reduce((found, place) => found.then((ok) => ok || S.get(place.key).then((rec) => lay(rec) && laid(place.id), (e) => { no = e; return false; })),
+                           Promise.resolve(false)).then((ok) => { if (!ok && no) throw no; return ok; });
+      });
   /* A PAPER THAT DOES NOT COME BACK IS SAID (Dec 25; the third cold read: the
      pill said Saved and the sheet showed no paper, and a draft opened over it
      or New then Undo then dropped it for good). Amber, as for bytes that are
