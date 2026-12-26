@@ -5247,7 +5247,7 @@ with sync_playwright() as p:
             cpg.click("#commentSheet [data-cm-act=copy]")
             cpg.wait_for_timeout(400)
             copied = cpg.evaluate("() => navigator.clipboard.readText()")
-            told = cpg.evaluate("() => document.querySelector('[data-cm-sheet-say]').textContent")
+            told = cpg.evaluate("(s) => { const b = document.querySelector(s), w = b.querySelector('.mu-words b') || b.querySelector('span'), r = w.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return at && b.contains(at) ? w.textContent.trim() : 'out of sight'; }", "#commentSheet [data-cm-act=copy]")
             cpg.keyboard.press("Escape")
             cpg.wait_for_timeout(450)
             cpg.goto(BASE + f"/c/{r1}")
@@ -5261,9 +5261,9 @@ with sync_playwright() as p:
             ready(cpg)
             landed_at = cpg.evaluate("() => location.pathname")
             close_ctx(cctx, cpg)
-            check("Copy link puts the comment's own page on the clipboard and says so; on its own page its ⋯ is the same"
+            check("Copy link puts the comment's own page on the clipboard and its own row says so; on its own page its ⋯ is the same"
                   " sheet, and Delete comment takes it and goes to what it answered",
-                  copied == f"{BASE}/c/{r1}" and told == "Link copied."
+                  copied == f"{BASE}/c/{r1}" and told == "Copied"
                   and acts == ["Bookmark", "Copy link", "Share…", "Delete comment"] and landed_at == f"/c/{c1}"
                   and db("select 1 from social_comments where public_id = ?", (r1,)) == [],
                   f"copied {copied}; said {told}; acts {acts}; went to {landed_at}")

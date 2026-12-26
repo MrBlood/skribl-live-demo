@@ -1237,7 +1237,8 @@ with sync_playwright() as p:
         mine = pg.evaluate("() => [...document.querySelectorAll('#postSheet .post-act')].filter(b => !b.hidden).map(b => (b.querySelector('.mu-words b') || b).textContent.trim())")
         pg.click("#postSheet [data-act=copy]")
         pg.wait_for_timeout(400)
-        copied = pg.evaluate("() => document.querySelector('#postSheet [data-post-say]').textContent")
+        # Its own row says it (Dec 25); where the browser won't copy, the sheet says the link itself.
+        copied = pg.evaluate("() => { const w = document.querySelector('#postSheet [data-act=copy] span').textContent.trim(); return w === 'Copied' ? w : document.querySelector('#postSheet [data-post-say]').textContent; }")
         pg.keyboard.press("Escape")
         pg.wait_for_timeout(500)
         jp = juno.pg
@@ -1273,7 +1274,7 @@ with sync_playwright() as p:
                        "Quiet this post", "Back to your Studio", "Delete post"]
               and theirs == ["Bookmark", "Copy link", "Copy drawing link", "Share…", "Quiet this post", "Mute @mira",
                              "Report this post", "Block @mira"]
-              and (copied == "Link copied." or copied.startswith("Here’s the link to copy: " + BASE + f"/p/{pid}")),
+              and (copied == "Copied" or copied.startswith("Here’s the link to copy: " + BASE + f"/p/{pid}")),
               f"mine {mine}; theirs {theirs}; copied {copied!r}")
         check("Report this post rises as a sheet of its own with the Gallery's reasons and A child's safety, none"
               " picked for them (Send says \"Pick a reason first.\" and files nothing); sends"

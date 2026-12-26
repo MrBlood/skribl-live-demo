@@ -2515,16 +2515,16 @@ with sync_playwright() as p:
             pg.tap('#postSheet [data-act="copy-art"]')
             pg.wait_for_timeout(500)
             copied13 = pg.evaluate("() => navigator.clipboard.readText()")
-            told13 = pg.evaluate("() => (document.querySelector('#postSheet [data-post-say]') || {}).textContent || ''")
+            told13 = pg.evaluate("(s) => { const b = document.querySelector(s), w = b.querySelector('.mu-words b') || b.querySelector('span'), r = w.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return at && b.contains(at) ? w.textContent.trim() : 'out of sight'; }", '#postSheet [data-act="copy-art"]')
             back13 = None
             if copied13:
                 pg.goto(copied13, wait_until="load")
                 pg.wait_for_timeout(700)
                 back13 = pg.evaluate("() => { const a = document.querySelector('a.player-home'); return a ? a.getAttribute('href') : null; }")
             close_ctx(ctx, pg)
-            check("Copy drawing link puts the drawing's own link on the clipboard, at the address you are on, and says so;"
+            check("Copy drawing link puts the drawing's own link on the clipboard, at the address you are on, and its own row says so;"
                   " that link's \"‹ Blooby\" leads back to the post",
-                  copied13 == f"{HOME13}/s/{sk13}" and told13.strip() == "Link copied." and back13 == f"/p/{art13}",
+                  copied13 == f"{HOME13}/s/{sk13}" and told13 == "Copied" and back13 == f"/p/{art13}",
                   json.dumps({"copied": copied13, "said": told13, "way back": back13}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(13, exc)

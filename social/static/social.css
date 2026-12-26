@@ -2714,7 +2714,19 @@ button.gal-tile { width: 100%; margin: 0; padding: 0; border: 0; background: non
 .post-act .ic-mark .bm-fill { fill: none; }
 .post-act.is-marked .ic-mark { color: var(--accent-ink); }
 .post-act.is-marked .ic-mark .bm-fill { fill: currentColor; }
+/* What has just copied says "Copied" in its own row, in the same violet ink (social.js SocialCopied). */
+.post-act.is-copied > span:not(.mu-words), .post-act.is-copied .mu-words b, .post-act.is-copied .ic { color: var(--accent-ink); }
 .post-say { margin: 10px 4px 0; }
+/* A SHEET'S OWN WORDS ARE IN VIEW WHEREVER IT IS SCROLLED (the owner, Dec 25: "If you click a button it should tell
+   you its outcome"). A long menu scrolls within itself on a phone, and what did not go was said at its very foot, under
+   Delete, where nobody was looking. The words keep the place they have there (a sticky foot is measured from inside the
+   sheet's own padding), on the sheet's own paper, which covers what scrolls under them to the sheet's edge. */
+.post-sheet:not(.cm-sheet) .make-sheet > .say {
+  position: sticky; z-index: 2; bottom: 0; margin: 0 -16px; padding: 10px 20px 0; background: var(--sheet-paper);
+}
+.post-sheet:not(.cm-sheet) .make-sheet > .say::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: calc(16px + env(safe-area-inset-bottom)); background: inherit;
+}
 .post-lede { margin: 0 4px 14px; color: var(--ink); font-size: 15px; line-height: 1.45; }
 .post-reasons {
   display: flex; flex-direction: column; margin: 0 0 12px; padding: 0; border: 0;
@@ -4377,6 +4389,8 @@ button.fo-n {
 .mu-toast-words { flex: 1; min-width: 0; }
 .mu-toast .mu-undo { flex: none; min-height: 44px; padding: 0 16px; }
 .mu-toast .mu-undo[hidden] { display: none; }
+/* With no Undo beside them the words have the same room on both sides (a desk's toast is as wide as its words: 14px and 6px). */
+.mu-toast:has(.mu-undo[hidden]) { padding-right: 14px; }
 @media (prefers-reduced-motion: no-preference) {
   .mu-toast { transition: opacity 0.22s ease var(--mu-wait, 0.3s), transform 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) var(--mu-wait, 0.3s); }
   .mu-toast.is-going { transition: opacity 0.2s ease, transform 0.2s ease; transform: translateY(6px); }

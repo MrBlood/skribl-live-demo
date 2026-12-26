@@ -749,6 +749,22 @@ the browser's).
       something else. Close both, open the Pad → nothing is asked about the
       one you posted.
 
+## A button tells you what it did (Dec 25)
+
+In the Blooby app on your phone.
+
+- [ ] Home → ⋯ on a post of yours with a drawing → "Copy link" → the row
+      itself says "Copied" in violet, the menu stays, and two seconds on it
+      says "Copy link" again. The same with "Copy drawing link". Paste each
+      into a note: two different links, and each opens.
+- [ ] A comment's ⋯ → "Copy link" → the same.
+- [ ] Your Studio → tap a piece you released → "Copy link" → the button says
+      "Copied", and nothing beside it moves. Its ⋯ → "Hide from your Gallery" → it says
+      so over the player, with Undo.
+- [ ] Airplane mode on, ⋯ on your post, "Nobody" under Who can draw back → the
+      pill goes back, and the reason is at the foot of the menu, in view,
+      without scrolling.
+
 ## A photo that is the drawing's own (Dec 25)
 
 On the Pad, in Safari (two tabs) or the Blooby app (one).

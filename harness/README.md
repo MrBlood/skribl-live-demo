@@ -1944,6 +1944,20 @@ stays a sleep.
 - `verify_socialposts2.py` — its second half: the same file, run with
   `SOCIALPOSTS_HALF=2`, every section `FIRST_HALF` does not name. Section 8
   (no page, console or CSP errors) runs in both.
+- `verify_outcomes.py` — a button tells its outcome, where the person who
+  pressed it can see it (the owner, Dec 25: "If you click a button it should
+  tell you its outcome unless it's a link"). In the owner's phone's own frame,
+  by a finger: a link copied from every place one can be, the address on the
+  clipboard and "Copied" in the row itself, painted, nothing beside it moving;
+  the browser that won't copy; each row
+  of your post's ⋯ with the signal gone; then EVERY button of every ⋯ and one
+  of each kind on the site's pages, each on a page of its own. It counts as
+  told: words painted on the glass, something opened, another page, or a
+  change to it or the page; words said where nobody can see them do not, nor a
+  menu that only goes away. Shown a button that does nothing, one whose words
+  land off the glass and one that only puts the menu away, it calls each a
+  silence. Not here: signing out, the player's own bar (`verify_inline`),
+  inside the Pad and Flip. OUTCOMES_PART=<n>[,<m>] runs sections.
 - `verify_socialdrawback2.py` — Draw back's second file (Dec 24):
   `verify_socialdrawback.py` run with `SOCIALDRAWBACK_HALF=2`, the sections
   its `LATER` names. Today that is 27, a post's own page on a phone: a tall

@@ -74,6 +74,7 @@
   var desk = window.matchMedia('(min-width: 900px)');
   var still = window.matchMedia('(prefers-reduced-motion: reduce)');
   var EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+  var ACTS = '.st-view.is-open .st-acts > *';   // the player's own buttons, which no toast covers
   var WORDS = {};
   Array.prototype.forEach.call(doc.querySelectorAll('[data-studio-words] [data-word]'), function (w) {
     WORDS[w.getAttribute('data-word')] = w.textContent;
@@ -102,7 +103,7 @@
   function rectOf(el) { var r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }
   function say(word, url) {
     var t = (WORDS[word] || '').replace('{url}', url || '');
-    if (t && window.SocialToast) window.SocialToast.rise(t);
+    if (t && window.SocialToast) window.SocialToast.rise(t, { plain: true, clear: ACTS });
   }
   function toldOf(el) {
     try { return JSON.parse(el.getAttribute('data-told') || 'null'); } catch (e) { return null; }
@@ -585,7 +586,8 @@
     if (copy) {
       var url = copy.getAttribute('data-studio-copy');
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(function () { say('copied'); }, function () { say('copy_by_hand', url); });
+        /* On the button (social.js SocialCopied): on a phone the player stands over the page, and the toast rose under it. */
+        navigator.clipboard.writeText(url).then(function () { window.SocialCopied(copy, WORDS.copied_row, WORDS.copied); }, function () { say('copy_by_hand', url); });
       } else say('copy_by_hand', url);
       return;
     }
@@ -631,7 +633,7 @@
   });
   var tokenMeta = doc.querySelector('meta[name="social-csrf"]');
   var siteToken = tokenMeta ? tokenMeta.getAttribute('content') : '';
-  function toast(word) { if (WORDS[word] && window.SocialToast) window.SocialToast.rise(WORDS[word]); }
+  function toast(word) { if (WORDS[word] && window.SocialToast) window.SocialToast.rise(WORDS[word], { plain: true, clear: '.st-view.is-open .st-acts > *' }); }
   // A DRAWING WITH NO NAME (item 15, the owner's yes, Dec 13): "Untitled
   // drawing", or "Untitled flip", as the Pad and Flip say it here; Skribl
   // keeps "Untitled Skribl" as the title of one, and that is what is saved.
@@ -795,6 +797,7 @@
     pieceWrap.querySelector('[data-piece-act="show"]').hidden = !piece.hidden;
     disarm(pieceWrap, '[data-piece-delete-words]');
     say(pieceWrap.querySelector('[data-piece-say]'), '');
+    window.SocialCopied.back();
     pieceSheet.open(b);
   });
   function tileOf(key) { return doc.querySelector('[data-studio-released] a.st-out[data-piece="' + key + '"]'); }
@@ -808,9 +811,12 @@
     var act = a.getAttribute('data-piece-act'), box = pieceWrap.querySelector('[data-piece-say]');
     if (act !== 'delete') disarm(pieceWrap, '[data-piece-delete-words]');
     if (act === 'share') {
-      pieceSheet.close(true);
-      if (navigator.share) navigator.share({ url: piece.share }).catch(function () {});
-      else if (navigator.clipboard) navigator.clipboard.writeText(piece.share).then(function () { toast('copied'); });
+      /* With no share sheet its link is copied, and the row says so (as a post's ⋯; social.js SocialCopied). */
+      var byHand = function () { say(box, (WORDS.copy_by_hand || '').replace('{url}', piece.share)); };
+      say(box, '');
+      if (navigator.share) { pieceSheet.close(true); navigator.share({ url: piece.share }).catch(function () {}); }
+      else if (navigator.clipboard) navigator.clipboard.writeText(piece.share).then(function () { window.SocialCopied(a, WORDS.copied_share, WORDS.copied); }, byHand);
+      else byHand();
     } else if (act === 'hide' || act === 'show') {
       var tile = tileOf(piece.key), cell = tile && tile.closest('[data-eye-cell]'), eye = cell && cell.querySelector('[data-eye]');
       pieceSheet.close(true);

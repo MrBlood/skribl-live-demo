@@ -1051,10 +1051,12 @@
 
   /* ---- a link: copied, or the device's own share sheet ------------------- */
   function absolute(url) { return new URL(url, window.location.href).href; }
-  function copy(url, box) {
+  /* The row says it, as a post's does (posts.js COPIED, AND THE ROW SAYS SO). */
+  function copy(url, box, row, said) {
     function byHand() { tell(box, say('c_copy_by_hand', { url: url })); }
+    tell(box, '');
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { tell(box, say('c_copied')); }, byHand);
+      navigator.clipboard.writeText(url).then(function () { window.SocialCopied(row, say(said || 'c_copied_row'), say('c_copied')); }, byHand);
     } else byHand();
   }
 
@@ -1147,6 +1149,7 @@
       }
       menuWrap.querySelector('[data-cm-act=report]').hidden = current.mine;
       tell(menuWrap.querySelector('[data-cm-sheet-say]'), '');
+      window.SocialCopied.back();
       Array.prototype.forEach.call(menuWrap.querySelectorAll('.post-act'), function (b) { b.disabled = false; });
       menu.open(m);
     }
@@ -1253,7 +1256,7 @@
       var act = b.getAttribute('data-cm-act'), sayIt = menuWrap.querySelector('[data-cm-sheet-say]');
       /* COPY LINK AND SHARE…: the comment's own page, as a post's are its
          own (posts.js says them the same way). */
-      if (act === 'copy') { copy(current.url, sayIt); return; }
+      if (act === 'copy') { copy(current.url, sayIt, b); return; }
       /* BOOKMARK: nothing asked first, as a post's: the sheet goes down, the
          toast says so with Undo, focus back on the ⋯ (signed out, the small
          sheet that says how). */
@@ -1269,7 +1272,7 @@
       }
       if (act === 'share') {
         if (navigator.share) navigator.share({ url: current.url }).catch(function () { /* closed: nothing to say */ });
-        else copy(current.url, sayIt);
+        else copy(current.url, sayIt, b, 'c_copied_share');
         return;
       }
       if (act === 'report' && report) {
