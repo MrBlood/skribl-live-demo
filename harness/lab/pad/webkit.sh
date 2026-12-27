@@ -11,4 +11,5 @@ timeout 500 python harness/verify_bloob.py > /tmp/pb-typing.txt 2>&1
 timeout 200 python harness/lab/pad/tabs.py webkit > /tmp/pb-tabs.txt 2>&1
 timeout 200 python harness/lab/pad/retry.py webkit > /tmp/pb-retry.txt 2>&1
 python harness/lab/pad/hopall.py webkit http://127.0.0.1:5001 > /tmp/pb-hop.txt 2>&1
-for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 typing tabs retry hop; do echo "=== $i"; cut -c1-1500 /tmp/pb-$i.txt | tail -40; done
+timeout 600 python harness/webkit_smoke.py > /tmp/pb-smoke.txt 2>&1
+for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 typing tabs retry hop smoke; do echo "=== $i"; cut -c1-1500 /tmp/pb-$i.txt | tail -40; done
