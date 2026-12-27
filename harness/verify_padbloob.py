@@ -347,7 +347,7 @@ with sync_playwright() as pw:
             q = Pad(b, ctx=p.ctx)
             waits.until(q.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'bloob'"), "the words again")
             now = q.pg.evaluate("() => [bloobKept().text, bloobKept().at, SkriblSides.words.field.value, strokes.length > 0, SkriblSides.side()]")
-            check("typed and closed at once, both are there again, on the side they were left on: " + ("words and a drawing" if drawn else "words alone, before a line is drawn"), now == [POEM, born, POEM, drawn, "bloob"] and not q.errs, json.dumps([now, q.errs]))
+            check(f"typed and closed at once, both are there again, on the side they were left on: {'words and a drawing' if drawn else 'words alone, before a line is drawn'}", now == [POEM, born, POEM, drawn, "bloob"] and not q.errs, json.dumps([now, q.errs]))
             if drawn:      # ...but never under a hand that has gone on: its files held back, a line begun, and they come
                 slow = p.ctx.new_page()
                 gate, shut = [], [True]
@@ -738,7 +738,7 @@ with sync_playwright() as pw:
             lay.append(p.pg.evaluate("() => { const t = document.getElementById('toast').getBoundingClientRect(), s = document.getElementById('modeTab').getBoundingClientRect(), m = document.querySelector('.mode-side[data-side=\"bloob\"]').getBoundingClientRect(), at = document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2); return [t.top - s.bottom, document.getElementById('modeTab').classList.contains('away'), !!at && !!at.closest('.mode-side')]; }"))
             p.turn()
             lay[-1].append(p.pg.evaluate("() => SkriblSides.side()"))
-            p.pg.evaluate("() => showToast('Said again')")
+            p.pg.evaluate("() => { showToast('Said'); return new Promise((ok) => setTimeout(() => { showToast('Said again, over it'); setTimeout(ok, 120); }, 400)); }")
             lay[-1].append(p.pg.evaluate("() => document.getElementById('toast').getBoundingClientRect().top - document.getElementById('modeTab').getBoundingClientRect().bottom"))
             p.ctx.close()
         check("what is said (Done's line, any other) comes in under the two tabs, a phone and a desk, and Bloob can be pressed while it is up", all(v[0] >= 4 and v[1:4] == [False, True, "bloob"] and v[4] >= 0 for v in lay), json.dumps(lay))

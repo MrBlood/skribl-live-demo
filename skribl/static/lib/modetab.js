@@ -49,7 +49,8 @@
  * is its shape cut to it (cut). It is never too wide to show: the way to the words
  * is there on the narrowest paper. A press asks for the other side
  * (window.skriblSide, _skribl_sides.html), and is all this file does about it:
- * the paper is turned over by lib/bloobside.js.
+ * the paper is turned over by lib/bloobside.js. And a line of words does not lie on
+ * them: it is moved under them (under), where the one tab steps aside for it.
  */
 (function (global) {
   'use strict';
@@ -149,6 +150,16 @@
     }
     return false;
   }
+  /* WHAT IS SAID GOES UNDER THE TWO TABS, never on them: they are pressed. Done's own line lay on both for the three seconds it is up, and Bloob could
+     not be pressed the moment a drawing was finished (Apple's own iPhone, Dec 27). Here and not where a toast is placed, which is the link page's
+     to download too (app.js) and knows no tabs. */
+  function under(left, top, w, h) {
+    [].forEach.call(doc.querySelectorAll('.toast'), function (t) {
+      if (t.hidden) return;
+      var cs = global.getComputedStyle(t), b = t.getBoundingClientRect(), y = b.top - new global.DOMMatrixReadOnly(cs.transform).m42;     // (where it stands once it has come in)
+      if (b.width > 0 && b.left < left + w && b.right > left && y < top + h + 8 && y + b.height > top) t.style.top = parseFloat(cs.top) + top + h + 8 - y + 'px';
+    });
+  }
   function place() {
     queued = false;
     if (!settled) return;                                // the header's words have not taken their width yet
@@ -177,6 +188,7 @@
     // placed the tab again and it stood half a pixel into the paper. So it is laid by the paper's own place
     // in the room they share (below: both are in `host`), and goes where the paper goes.
     var top = f.top - h;
+    if (pair) under(left, top, w, h);
     var away = (!pair && most < least) || top < 0 || f.width === 0 || header.classList.contains('over-canvas') || saidOver(left, top, w, h);
     tab.style.left = (left - hr.left - host.clientLeft + host.scrollLeft) + 'px';
     tab.style.top = (top - hr.top - host.clientTop + host.scrollTop) + 'px';
@@ -218,7 +230,7 @@
     var moves = new global.MutationObserver(again);
     moves.observe(header, { attributes: true, attributeFilter: ['class'] });
     var says = doc.querySelectorAll('.toast');
-    for (var i = 0; i < says.length; i++) moves.observe(says[i], { attributes: true, attributeFilter: ['class', 'hidden'] });
+    for (var i = 0; i < says.length; i++) moves.observe(says[i], { attributes: true, attributeFilter: ['class', 'hidden'].concat(pair ? 'style' : []) });      // (one said over another is placed anew)
     // A pill is put into the page as it goes up, and taken out as it comes down (its body's own children).
     moves.observe(doc.body, { childList: true });
   }
