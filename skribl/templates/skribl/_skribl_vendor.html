@@ -43,7 +43,7 @@
    every open. `helppages` is that markup, a script of the page's own
    (skribl/helppages.py) that puts it where it always stood, before the
    scripts that start on it. The six are asked for together and run one after
-   another, so a tap that cannot wait for idle waits for one trip and not six.
+   another, so a tap that cannot wait waits for one trip and not six.
    Where they cannot come (no signal, and never here before) the drawer opens
    and says so, and Retry asks again. `help_which` is the page's own. #}
 <script nonce="{{ csp_nonce }}">
@@ -94,15 +94,15 @@
       then the search started (each editor did that as it booted, when they came
       with the page). window.SkriblHelpReady says all of it is in. A load that
       fails is asked for again by the next call. #}
+  var HELP = ['helppages', 'helpsearch', 'helplearn', 'ask', 'drawalong', 'book'];
   window.skriblLoadHelp = function () {
     if (window._skriblHelp) return window._skriblHelp;
-    var parts = ['helppages', 'helpsearch', 'helplearn', 'ask', 'drawalong', 'book'];
-    parts.forEach(function (name) {
+    HELP.forEach(function (name) {
       var l = document.createElement('link');
       l.rel = 'preload'; l.as = 'script'; l.href = window.SKRIBL_VENDOR[name];
       document.head.appendChild(l);
     });
-    window._skriblHelp = parts.reduce(function (before, name) {
+    window._skriblHelp = HELP.reduce(function (before, name) {
       return before.then(function () { return window.skriblLoadVendor(name); });
     }, Promise.resolve()).then(function () {
       if (window.SkriblHelpSearch) window.SkriblHelpSearch.init();
@@ -119,8 +119,28 @@
       if (!document.getElementById('helpDrawer').hidden) document.getElementById('helpClose').focus({ preventScroll: true });
     }, function () { /* still no signal: the lines stay */ });
   });
+  {#- BY ITSELF, IN TWO STEPS (Dec 26). FETCHED as soon as the page is up and idle, so
+      it is on the phone should the signal go. PUT IN THE PAGE only once no finger, pen or
+      key has moved for a moment: laying it in is a tenth of a second or two of a slow
+      phone, and done as the page went idle it fell on the first line somebody drew.
+      Asked for sooner (its row, a button held), it comes then. #}
   window.addEventListener('load', function () {
+    var idle = function (f) { if (window.requestIdleCallback) window.requestIdleCallback(f, { timeout: 4000 }); else setTimeout(f, 1200); };
+    var moves = ['pointerdown', 'pointermove', 'keydown'], t;
     function come() { window.skriblLoadHelp().catch(function () { /* asked for again as it is needed */ }); }
-    if (window.requestIdleCallback) window.requestIdleCallback(come, { timeout: 4000 }); else setTimeout(come, 1200);
+    function still() {
+      clearTimeout(t);
+      t = setTimeout(function () {
+        moves.forEach(function (e) { document.removeEventListener(e, still, true); });
+        idle(come);
+      }, 2500);
+    }
+    idle(function () {
+      if (window.fetch && !window._skriblHelp) HELP.forEach(function (name) {
+        fetch(window.SKRIBL_VENDOR[name], { credentials: 'same-origin' }).then(function (r) { return r.arrayBuffer(); }).catch(function () { /* asked for again as it is needed */ });
+      });
+    });
+    moves.forEach(function (e) { document.addEventListener(e, still, true); });
+    still();
   });
 </script>

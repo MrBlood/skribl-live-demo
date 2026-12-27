@@ -258,6 +258,23 @@ with sync_playwright() as p:
             tags = q.evaluate("() => [document.getElementById('helpDrawer').hidden, document.querySelectorAll('.lc-tag').length]")
             check(f"{name}: ...and Name every button, which came with them, closes How it works and names them", tags[0] and tags[1] >= 6, str(tags))
             c.close()
+            # A HOLD ASKS FOR THEM, so a button held before they are in the page (they are laid in once the hand has been
+            # still) opens its card at its usual moment with its example; a tap asks for nothing.
+            c = b.new_context(color_scheme="light", **PHONE)
+            c.add_init_script(FORCE + "try { localStorage.setItem('skribl.learncard.note.v1', '1'); } catch (e) {}")
+            q = c.new_page()
+            browsing.goto(q, BASE, route)
+            cdp = c.new_cdp_session(q)
+            for _ in range(4):              # a hand that has not been still: they have come and are not in
+                q.wait_for_timeout(300)
+                q.evaluate("() => { window.SkriblHints && window.SkriblHints.hide(); document.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch' })); }")
+            touch_hold(q, cdp, "#eraserToolBtn", 80)
+            tapped = q.evaluate("() => [!!window._skriblHelp, !!document.getElementById('helpWatch')]")
+            touch_hold(q, cdp, "#penToolBtn", 700)
+            card = q.evaluate(CARD)
+            check(f"{name}: a button held before How it works is in the page brings it: its card opens with its example; a tap does not",
+                  tapped == [False, False] and card and card["name"] == "Pen" and card["example"], f"after a tap {tapped}; {card}")
+            c.close()
         part("early", early)
 
         # 2. old jobs

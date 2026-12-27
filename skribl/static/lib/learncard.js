@@ -357,6 +357,12 @@
   // (_skribl_vendor.html, skriblLoadHelp). A card held in the moment before it
   // has says its words without a picture, and the next one has it.
   var watchEl = null, watch = null;
+  /* A button held or rested on: the editors' examples asked for now, if they
+     are not in the page yet (they come once the hand has been still), so its
+     card has its picture when it opens. A tap is over before this. */
+  function askWatch() {
+    if (!HOST && window.skriblLoadHelp && !window.SkriblHelpReady) window.skriblLoadHelp().catch(function () { /* its words alone, then */ });
+  }
   function findWatch() {
     if (!watch) {
       watchEl = document.getElementById('helpWatch');
@@ -656,17 +662,18 @@
     // why; a desk's rest already opened it, a phone's hold did not).
     if (!hit || hit.spec.tagOnly || !cardsOn()) return;
     var x = e.clientX, y = e.clientY, id = e.pointerId;
-    clearTimeout(hold && hold.t);
-    hold = { id: id, x: x, y: y, t: setTimeout(function () {
+    if (hold) dropHold();
+    hold = { id: id, x: x, y: y, a: setTimeout(askWatch, 150), t: setTimeout(function () {
       hold = null;
       if (open(hit.el, 'hold')) swallowUntil = Date.now() + 1500;
     }, HOLD) };
   }, true);
+  function dropHold() { clearTimeout(hold.t); clearTimeout(hold.a); hold = null; }
   document.addEventListener('pointermove', function (e) {
-    if (hold && e.pointerId === hold.id && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > MOVE) { clearTimeout(hold.t); hold = null; }
+    if (hold && e.pointerId === hold.id && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > MOVE) dropHold();
   }, true);
   function endHold(e) {
-    if (hold && e.pointerId === hold.id) { clearTimeout(hold.t); hold = null; }
+    if (hold && e.pointerId === hold.id) dropHold();
   }
   document.addEventListener('pointerup', endHold, true);
   document.addEventListener('pointercancel', endHold, true);
@@ -695,6 +702,7 @@
   function cancelRest() {
     if (!rest) return;
     clearTimeout(rest.t);
+    clearTimeout(rest.a);
     rest = null;
   }
   document.addEventListener('pointerover', function (e) {
@@ -704,7 +712,7 @@
     if (current && current.el === hit.el) { clearTimeout(leaveTimer); return; }
     if (rest && rest.el === hit.el) return;
     cancelRest();
-    rest = { el: hit.el, t: setTimeout(function () { if (rest && rest.el === hit.el) open(hit.el, 'rest'); }, REST) };
+    rest = { el: hit.el, a: setTimeout(askWatch, 600), t: setTimeout(function () { if (rest && rest.el === hit.el) open(hit.el, 'rest'); }, REST) };
   }, true);
   document.addEventListener('pointerout', function (e) {
     if (!rest && !(current && current.how === 'rest')) return;
@@ -719,6 +727,7 @@
     if (on === undefined) on = !tagLayer;
     if (tagLayer) { tagLayer.remove(); tagLayer = null; }
     if (!on) { if (!cardEl) document.body.classList.remove('lc-open'); return false; }
+    askWatch();
     close(false);
     tagLayer = document.createElement('div');
     tagLayer.className = 'lc-tags';

@@ -400,6 +400,39 @@ with sync_playwright() as p:
                       and opened["often"] >= 3 and opened["answers"] and not errs,
                       f"{len(held)} held; as it was asked for {waits}; once they came {opened}; {errs[:2]}")
                 c.close()
+            # AND NEVER LAID IN UNDER A HAND THAT IS DRAWING (Dec 26: laid in as the page went idle, a tenth of a second or
+            # two of a slow phone, it fell on the first line, which showed later for it). A finger draws from the moment
+            # the page can take a line, a stroke every half second for five seconds: its files have come, and are not in
+            # the page; still for a moment, they are.
+            for name, path, ready, cv_ in (("the Pad", "/skribl-pad", "pad", "#canvas"), ("Flip", "/flip", "flip", "#pad")):
+                c = b.new_context(**PHONE)
+                pg = c.new_page()
+                errs = []
+                pg.on("pageerror", lambda e: errs.append(str(e)))
+                pg.goto(BASE + path, wait_until="commit")
+                pg.wait_for_function(f"() => !!(window.__skriblBoot && window.__skriblBoot.{ready})", timeout=30000)
+                pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+                box = pg.locator(cv_).bounding_box()
+                for k in range(10):
+                    x, y = box["x"] + 40 + (k % 5) * 50, box["y"] + 60 + k * 22
+                    pg.mouse.move(x, y)
+                    pg.mouse.down()
+                    for i in range(1, 7):
+                        pg.mouse.move(x + i * 6, y + (i % 3) * 4)
+                    pg.mouse.up()
+                    pg.wait_for_timeout(430)
+                IN = """() => ({ came: ['how-', 'helpsearch.js', 'book.js'].every(n => performance.getEntriesByType('resource').some(e => e.name.split('/').pop().indexOf(n) === 0)),
+                    page: !!document.getElementById('helpWatch') })"""
+                drawing = pg.evaluate(IN)
+                try:
+                    pg.wait_for_function("() => window.SkriblHelpReady === true", timeout=15000)
+                except Exception:  # noqa: BLE001 -- it never came: the row says so
+                    pass
+                still = pg.evaluate(IN)
+                check(f"{name}: How it works comes to the phone while somebody draws, and into the page only once the hand is still",
+                      drawing == {"came": True, "page": False} and still == {"came": True, "page": True} and not errs,
+                      f"as it was drawn on {drawing}; still {still}; {errs[:2]}")
+                c.close()
 
         if part("press"):
             print("\nA PRESS OR A KEY FINISHES IT AT ONCE")
