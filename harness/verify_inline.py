@@ -4356,9 +4356,13 @@ with sync_playwright() as _pvp:
 # Library's stage, the Post sheet's card, the hello and the help cards, on
 # both editors. Read from the class each page renders, keyed by (route, box),
 # and the composer's box shown to carry it, so the read can tell them apart.
+# HOW IT WORKS' PAGES, the help cards in them, are a file of their own since Dec
+# 26 (skribl/helppages.py): read where the editor's page says they are.
 _pv_boxes = {}
-for _route in ("/feed", "/skribl-pad", "/flip", "/library"):
-    _html = urllib.request.urlopen(BASE + _route, timeout=20).read().decode("utf-8")
+_pv_pages = [(_r, urllib.request.urlopen(BASE + _r, timeout=20).read().decode("utf-8")) for _r in ("/feed", "/skribl-pad", "/flip", "/library")]
+_pv_pages += [(_r + " help", urllib.request.urlopen(BASE + _at.group(1), timeout=20).read().decode("utf-8"))
+              for _r, _html in _pv_pages for _at in [re.search(r'helppages: "([^"]+)"', _html)] if _at]
+for _route, _html in _pv_pages:
     for _n, _m in enumerate(re.finditer(r"<div\b([^>]*)>", _html)):
         _cls = re.search(r'\bclass="([^"]*)"', _m.group(1))
         if not _cls or "skribl-inline" not in _cls.group(1).split():
@@ -4371,7 +4375,7 @@ _pv_stages = {k: v for k, v in _pv_boxes.items() if k[0] != "/feed"}
 _pv_named = {("/skribl-pad", "postCardPlayer"), ("/skribl-pad", "skriblHelloBox"), ("/flip", "postCardPlayer"),
              ("/flip", "skriblHelloBox"), ("/library", "stageBox")}
 check("the Library's stage, the Post sheet's card, the hello and the help cards keep the 16:9 box",
-      _pv_named <= set(_pv_stages) and len(_pv_stages) > len(_pv_named)
+      _pv_named <= set(_pv_stages) and {"/skribl-pad help", "/flip help"} <= {k[0] for k in _pv_stages}
       and not [k for k, v in _pv_stages.items() if "is-preview" in v],
       f"{len(_pv_stages)} boxes read; carrying is-preview: "
       f"{sorted(k for k, v in _pv_stages.items() if 'is-preview' in v)}; "
