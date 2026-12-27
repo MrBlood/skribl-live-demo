@@ -25,6 +25,7 @@ restore, so the last section plants one by hand and reloads.
 import json
 import sys
 from assertions import make_check
+import waits
 import browsing
 import os
 
@@ -49,11 +50,12 @@ FAKE_AUDIO = "data:audio/wav;base64," + ("QUJD" * 300000)
 FAKE_IMAGE = "data:image/png;base64," + ("QUJD" * 120000)
 FAKE_AUDIO_BYTES = 300000 * 3   # "QUJD" is "ABC": what the text is, as bytes
 
-# The song's bytes in the store, kept beside the draft since the speed fixes
-# (flip.js musicBlob, saveNow): their size, type and the song's name, or null.
-SONG_STORED = """() => window.SkriblDraftStore.get('flip:music')
+# A file of the flip's in the store, under the key the slot's copy names (each has one of its own since Dec 26,
+# lib/ownfile.js): its size, type and name, or null.
+STORED = ("(kind) => " + waits.FLIP_FILE + """(kind)
   .then(r => r ? { size: r.blob ? r.blob.size : null, type: r.blob ? r.blob.type : null, name: r.name } : null)
-  .catch(() => 'error')"""
+  .catch(() => 'error')""")
+SONG_STORED = "() => (" + STORED + ")('music')"
 
 DRAW_AND_SAVE = """(m) => {
   frames = [newFrame()]; idx = 0;
@@ -103,15 +105,14 @@ def clean(page):
     page.evaluate("""() => {
       frames = [newFrame()]; idx = 0;
       musicData = null; musicName = ''; bgImage = null; bgImageObj = null; imageName = '';
-      if (typeof forgetMusicBytes === 'function') { forgetMusicBytes(); _musicStoreP = null; }
+      if (typeof forgetMusicBytes === 'function') forgetMusicBytes();
       pendingMusicMeta = null; pendingPhotoMeta = null;
       try { buildStrip(); render(); } catch (e) {}
       for (const k of Object.keys(localStorage))
         if (k.indexOf('skribl') === 0) localStorage.removeItem(k);
     }""")
-    page.evaluate("() => window.SkriblDraftStore "
-                  "? Promise.all([window.SkriblDraftStore.del('flip:draft').catch(()=>{}),"
-                  " window.SkriblDraftStore.del('flip:music').catch(()=>{})]) : null")
+    page.evaluate("() => window.SkriblDraftStore ? window.SkriblDraftStore.keys().then(ks => Promise.all(ks.filter(k => /^flip:/.test(k))"
+                  ".map(k => window.SkriblDraftStore.del(k).catch(()=>{})))) : null")
     page.wait_for_timeout(300)
     left = page.evaluate("() => (localStorage.getItem('skribl_flip_autosave_v1') || '').length")
     if left:
@@ -151,26 +152,18 @@ with sync_playwright() as p:
           "the drawing is what has to survive synchronously; only the bytes moved")
     check("the spill settled as durable", st["spill"] == "durable", str(st["spill"]))
 
-    rec = page.evaluate("() => window.SkriblDraftStore.get('flip:draft')"
-                        ".then(r => ({present: !!r, bytes: r && r.json ? r.json.length : 0,"
-                        " hasBg: !!(r && JSON.parse(r.json).bgImage),"
-                        " hasMusic: !!(r && JSON.parse(r.json).music),"
-                        " claimsOmitted: !!(r && JSON.parse(r.json).mediaOmitted)}))")
+    rec = page.evaluate(STORED, "photo")
     song = page.evaluate(SONG_STORED)
-    # THE SONG IS KEPT AS A FILE (the speed fixes, Nov 5). It was written into
-    # this record as text on every save: a two-minute song's 28 MB, 0.3 to 0.9 s
-    # a save at a slower phone's pace. Its bytes are kept once, beside it.
-    check("IndexedDB has the full record: the photo in the draft, the song's bytes kept beside it",
-          rec["present"] and rec["hasBg"] and isinstance(song, dict) and song["size"] == FAKE_AUDIO_BYTES
-          and song["type"] == "audio/wav" and song["name"] == "track.wav",
-          f"the draft {rec['bytes']:,} B; the song's bytes {song}")
-    check("and the draft leaves the song's text out: a save writes the drawing, not the song",
-          not rec["hasMusic"] and rec["bytes"] < len(FAKE_AUDIO),
-          f"the draft {rec['bytes']:,} B, the song's text {len(FAKE_AUDIO):,} B; {rec}")
-    check("and it does not claim its own bytes are missing",
-          not rec["claimsOmitted"],
-          "pendingPhotoMeta/pendingMusicMeta used to be set on every spill, which "
-          "made serializeFlip() stamp mediaOmitted onto the record that HAS the bytes")
+    # EACH FILE IS KEPT ONCE, AS A FILE (the song since the speed fixes, Nov 5; the photo, and the whole flip no longer
+    # beside them, since Dec 26). They were written as text inside one record on every save: a two-minute song's 28 MB,
+    # 0.3 to 0.9 s a save at a slower phone's pace, and 5 MB a line over a photo.
+    check("IndexedDB has the photo's bytes and the song's, each under the key the copy names",
+          isinstance(rec, dict) and rec == {"size": 120000 * 3, "type": "image/png", "name": "pic.png"}
+          and isinstance(song, dict) and song == {"size": FAKE_AUDIO_BYTES, "type": "audio/wav", "name": "track.wav"},
+          f"the photo {rec}; the song {song}")
+    keys = page.evaluate(waits.FLIP_KEYS)
+    check("and nothing else of the flip's: no copy of the drawing goes there, and neither file twice",
+          sorted(k.split(":")[1] for k in keys) == ["music", "photo"] and all(k.count(":") == 2 for k in keys), str(keys))
 
     print("\nDRAFT — a reload brings the media back")
     page.reload(wait_until="load")
@@ -199,9 +192,8 @@ with sync_playwright() as p:
     check("and does not claim an IndexedDB spill",
           not st["mediaInIdb"],
           "nothing to spill means no round trip and no amber pill")
-    empty = page.evaluate("() => window.SkriblDraftStore.get('flip:draft')"
-                          ".then(r => !r).catch(() => true)")
-    check("nothing was written to IndexedDB", empty)
+    empty = page.evaluate(waits.FLIP_KEYS)
+    check("nothing was written to IndexedDB", empty == [], str(empty))
 
     print("\nDRAFT — drafts saved before this change still restore")
     clean(page)
@@ -239,7 +231,7 @@ with sync_playwright() as p:
       localStorage.setItem('skribl_flip_autosave_v1', raw);
     }""", json.dumps(legacy))
     legacy_page.evaluate("() => window.SkriblDraftStore "
-                         "? window.SkriblDraftStore.del('flip:draft').catch(()=>{}) : null")
+                         "? window.SkriblDraftStore.keys().then(ks => Promise.all(ks.filter(k => /^flip:/.test(k)).map(k => window.SkriblDraftStore.del(k)))) : null")
     legacy_page.reload(wait_until="load")
     legacy_page.wait_for_timeout(1600)
     r = legacy_page.evaluate(RESTORED)
@@ -272,9 +264,9 @@ with sync_playwright() as p:
     # and the song's bytes written to the store.
     COUNT = """() => { window.__d2ab = 0; window.__songPuts = 0;
       const d2ab = window.dataURLToArrayBuffer; window.dataURLToArrayBuffer = function () { window.__d2ab++; return d2ab.apply(this, arguments); };
-      const put = SkriblDraftStore.put; SkriblDraftStore.put = function (k) { if (k === 'flip:music') window.__songPuts++; return put.apply(this, arguments); }; }"""
-    DRAFT_TEXT = """() => SkriblDraftStore.get('flip:draft').then(r => r && r.json
-      ? { bytes: r.json.length, music: !!JSON.parse(r.json).music } : null).catch(() => 'error')"""
+      const put = SkriblDraftStore.put; SkriblDraftStore.put = function (k) { if (/^flip:music/.test(k)) window.__songPuts++; if (!/^flip:(music|photo|wrap):/.test(k) && /^flip:/.test(k)) window.__wholePuts = (window.__wholePuts || 0) + 1; return put.apply(this, arguments); }; }"""
+    # The slot's copy: how much it is, and whether it holds the song itself.
+    DRAFT_TEXT = """() => { const t = localStorage.getItem('skribl_flip_autosave_v1'); return t ? { bytes: t.length, music: !!JSON.parse(t).music, whole: window.__wholePuts || 0 } : null; }"""
 
     def until(pg, expr, ms):
         """True once `expr` holds, False past `ms`: a broken build reads red, not a stopped run."""
@@ -311,9 +303,9 @@ with sync_playwright() as p:
     until(song_page, "() => _mediaSpillState === 'durable'", 8000)
     draft = song_page.evaluate(DRAFT_TEXT)
     puts = song_page.evaluate("() => window.__songPuts")
-    check("every save writes the drawing; the song's bytes are written once, beside it",
+    check("every save writes the drawing and nothing else; the song's bytes are written once, under a key of their own",
           isinstance(first, dict) and first["name"] == "tune.wav" and first["type"] == "audio/wav" and puts == 1
-          and isinstance(draft, dict) and not draft["music"] and draft["bytes"] < 50_000,
+          and isinstance(draft, dict) and not draft["music"] and draft["bytes"] < 50_000 and draft["whole"] == 0,
           f"the song's bytes {first}, written {puts} time(s) in four saves; the draft {draft}")
 
     text_was = song_page.evaluate("() => ({ n: musicData.length, head: musicData.slice(0, 64), tail: musicData.slice(-64) })")
@@ -333,8 +325,9 @@ with sync_playwright() as p:
           f"played from {back['src']!r}; written {back['puts']} time(s) in two saves")
 
     song_page.evaluate("() => { removeMusic(); saveNow(); }")
-    gone = stored_song(song_page, None)
-    check("the song taken away takes its bytes out of the store", gone is None, f"the store still holds {gone}")
+    until(song_page, "() => window.SkriblDraftStore.keys().then(ks => !ks.some(k => /^flip:/.test(k)))", 12000)
+    gone = song_page.evaluate(waits.FLIP_KEYS)
+    check("the song taken away takes its bytes out of the store", gone == [], f"the store still holds {gone}")
     song_page.close()
 
     # A save from before this change kept the song as text inside the draft in
@@ -355,7 +348,7 @@ with sync_playwright() as p:
     draft = old_page.evaluate(DRAFT_TEXT)
     check("an older save, its song as text in the draft, comes back, and the next save keeps the song as a file",
           r["musicBack"] and r["musicLen"] == len(FAKE_AUDIO) and r["musicName"] == "before.wav"
-          and isinstance(moved, dict) and moved["name"] == "before.wav" and isinstance(draft, dict) and not draft["music"],
+          and isinstance(moved, dict) and moved["name"] == "before.wav" and isinstance(draft, dict) and not draft["music"] and draft["whole"] == 0,
           f"back: {r['musicBack']}, {r['musicLen']:,} of {len(FAKE_AUDIO):,} characters, {r['musicName']!r}; "
           f"its bytes then {moved}; the draft then {draft}")
     old_page.close()

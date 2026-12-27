@@ -1120,7 +1120,7 @@ const flipPhoto = window.SkriblOwnFile.keeper(flipKeeps('flip:photo', 'photo'));
 const flipSong = window.SkriblOwnFile.keeper(flipKeeps('flip:music', 'song'));
 const flipWrap = window.SkriblWrapBytes.keeper(Object.assign(flipKeeps('flip:wrap', 'paper'), {
   note: () => flipBytes && flipBytes.note(), asked: () => {}, back: () => {},
-  missed: () => { _storeSaid = true; showAutosaveStatus('saved-no-media'); },
+  missed: (none) => { _storeSaid = none; showAutosaveStatus('saved-no-media'); },
   // One a copy names with no key: as it stood in the whole flip the code before this kept, else among the papers kept.
   places: () => Promise.all([flipOldWhole(), flipBytes.places('flip:wrap')]).then(([old, list]) =>
     (old && old.wrap && old.wrap.paper ? [{ rec: { json: JSON.stringify(old.wrap.paper) }, id: null }] : []).concat(list))
@@ -1266,7 +1266,7 @@ function flipKept(){
 }
 // True while tryRestore() is bringing the photo, the song or the paper back from the store.
 let _mediaFetchPending = false;
-let _storeSaid = false;   // ...and it was answered, not refused
+let _storeSaid = false;   // the store has answered that it has no such paper (and did not only refuse to say)
 // Which document is on screen (third review). Opening a saved draft or a file,
 // or New Skribl, starts a new one; the boot restore's late IndexedDB answer
 // belongs to the document it was asked for and is dropped on any other.
@@ -1515,11 +1515,9 @@ function bringFiles(d){
     : m.id ? under('flip:music', m.id).then((r) => r && asText(r))
     : flipOldWhole().then((old) => old && old.musicMeta && old.musicMeta.name === m.name && typeof old.music === 'string' ? { text: old.music }
       : flipBytes.find('flip:music', null, m.name).then((f) => f && f.rec.blob && f.rec.name === m.name ? asText(f.rec) : null));
-  let quiet = 0;   // how many of them would not answer
-  const each = (ask) => Promise.resolve().then(ask).catch((e) => { quiet++; console.error('[skribl] a flip\u2019s own file could not be read:', e); return null; });
+  const each = (ask) => Promise.resolve().then(ask).catch((e) => { console.error('[skribl] a flip\u2019s own file could not be read:', e); return null; });
   _mediaFetchPending = true;
   Promise.all([each(() => photo(d.photo)), each(() => song(d.musicMeta))]).then(([p, m]) => {
-    if (!quiet) _storeSaid = true;
     if (gen !== flipDocGen) return;
     let touched = false;
     if (m && !musicData && musSeq === musicSelectionSeq && m.text.slice(0, 10) === 'data:audio') {

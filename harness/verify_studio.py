@@ -3446,7 +3446,7 @@ with sync_playwright() as p:
             "Pad": {"door": 0, "input": "#photoInput", "key": "pad:photo", "canvas": "#canvas", "boot": "pad", "photo": lambda p_: ((p_.get("frames") or [{}])[0].get("photo") or {}).get("data"),
                     "on": "() => photoAttached() && !!photoBgImg._draftData && mediaDraft.photo === 'durable'", "lines": "() => strokeGroups.length",
                     "kept": "() => draftRev === durableRev"},
-            "Flip": {"door": 1, "input": "#imageInput", "key": "flip:draft", "canvas": "#pad", "boot": "flip", "photo": lambda p_: p_.get("bgImage"),
+            "Flip": {"door": 1, "input": "#imageInput", "key": "flip:photo", "canvas": "#pad", "boot": "flip", "photo": lambda p_: p_.get("bgImage"),
                      "on": "() => !!bgImage && !_flipDirty", "lines": "() => frames.reduce((n, f) => n + f.strokeGroups.length, 0)", "kept": "() => !_flipDirty"},
         }
         MISSING26 = "() => { const t = document.getElementById('autosaveStatusText'), p = document.getElementById('autosaveStatus'); return !!p && !p.hidden && t.textContent.trim() === 'Media missing'; }"
@@ -3653,7 +3653,7 @@ with sync_playwright() as p:
                     "photo": lambda p_: ((p_.get("frames") or [{}])[0].get("photo") or {}).get("data"),
                     "on": "() => photoAttached() && !!photoBgImg._draftData && mediaDraft.photo === 'durable'",
                     "lines": "() => strokeGroups.length", "kept": "() => draftRev === durableRev"},
-            "Flip": {"path": "/flip", "menu": "#moreBtn", "boot": "flip", "input": "#imageInput", "canvas": "#pad", "start": "#miClearAll", "key": "flip:draft", "wait": "flip_autosave_v1:waiting:",
+            "Flip": {"path": "/flip", "menu": "#moreBtn", "boot": "flip", "input": "#imageInput", "canvas": "#pad", "start": "#miClearAll", "key": "flip:photo", "wait": "flip_autosave_v1:waiting:",
                      "photo": lambda p_: p_.get("bgImage"), "on": "() => !!bgImage && !_flipDirty",
                      "lines": "() => frames.reduce((n, f) => n + f.strokeGroups.length, 0)", "kept": "() => !_flipDirty"},
         }

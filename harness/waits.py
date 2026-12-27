@@ -82,6 +82,14 @@ FLIP_MUSIC_SAVED = """() => { const d = document.getElementById('musicTabDot');
     return !!d && !d.hidden && !d.classList.contains('pending')
         && typeof _mediaSpillState !== 'undefined' && _mediaSpillState === 'durable'; }"""
 
+# What the store has of one of a flip's files ('photo', 'music', 'wrap'), under the key the slot's copy names for it
+# (each has one of its own since Dec 26, lib/ownfile.js): its record, or null where the copy names none or it is not there.
+FLIP_FILE = """((kind) => { let d = null; try { d = JSON.parse(localStorage.getItem('skribl_flip_autosave_v1') || 'null'); } catch (e) {}
+    const m = d && (kind === 'photo' ? d.photo : kind === 'music' ? d.musicMeta : d.wrap);
+    return m && m.id ? window.SkriblDraftStore.get('flip:' + kind + ':' + m.id) : Promise.resolve(null); })"""
+# Every key of Flip's the store holds, by its kind: what no copy names and no page holds goes five seconds after it was let go.
+FLIP_KEYS = "() => window.SkriblDraftStore.keys().then(ks => ks.filter(k => /^flip:/.test(k)).sort())"
+
 # Flip, music chosen where IndexedDB is missing: the track is loaded (dot
 # shown) and the spill has given up, so a reload will have to ask for it back.
 FLIP_MUSIC_UNSAVED = """() => { const d = document.getElementById('musicTabDot');

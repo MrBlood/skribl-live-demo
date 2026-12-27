@@ -35,6 +35,7 @@ import wave
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from assertions import make_check  # noqa: E402
+import waits  # noqa: E402
 
 try:
     from playwright.sync_api import sync_playwright
@@ -169,7 +170,7 @@ with sync_playwright() as p:
         got = f.again()
         check("the store refuses a flip's photo and song as it opens, and a line is drawn: they are still in the store, and opened again they"
               " are back with both lines", seen["photo"] is False and seen["song"] is False and seen["asked"] == [True, True]
-              and keys == ["flip:draft", "flip:music"] and got == BOTH, json.dumps({"as it opened": seen, "pill": [said, said2], "store": keys, "opened again": got}))
+              and sorted(k.rsplit(":", 1)[0] for k in keys) == ["flip:music", "flip:photo"] and got == BOTH, json.dumps({"as it opened": seen, "pill": [said, said2], "store": keys, "opened again": got}))
         check("...and the pill says so the while: Media missing, as it opened and after the line", [said, said2] == ["Media missing"] * 2, json.dumps([said, said2]))
         f.done(1)
 
@@ -224,10 +225,13 @@ with sync_playwright() as p:
         check("...a photo added while the wrapping paper has not come back: the paper is carried too, and both are back",
               bool(was) and got["photo"] and got["paper"] == was, json.dumps({"kept": was, "opened again": got}))
         f.done("4, a paper")
-        # A flip last saved before the song's bytes were kept beside it (Nov 5) has the song's text in the draft itself.
+        # A FLIP LAST SAVED BY THE CODE BEFORE ITS FILES HAD KEYS (Dec 26): the whole of it under one key for every flip, its
+        # photo and (before Nov 5) its song in it as text; and its copy names them by their names alone.
         f = Flip().song().line()
-        f.pg.evaluate("""() => { const S = SkriblDraftStore; return S.get('flip:draft').then(r => { const d = JSON.parse(r.json); d.music = musicData;
-          return S.put('flip:draft', { json: JSON.stringify(d), savedAt: r.savedAt }); }).then(() => S.del('flip:music')); }""")
+        f.pg.evaluate("""() => { const S = SkriblDraftStore, K = 'skribl_flip_autosave_v1', whole = serializeFlip({ recipes: true }), lite = JSON.parse(localStorage.getItem(K));
+          delete lite.musicMeta.id; window.addEventListener('pagehide', (e) => e.stopImmediatePropagation(), true);
+          return S.put('flip:draft', { json: JSON.stringify(whole), savedAt: Date.now() }).then(() => S.keys()).then(ks => Promise.all(ks.filter(k => /^flip:music:/.test(k)).map(k => S.del(k))))
+            .then(() => localStorage.setItem(K, JSON.stringify(lite))); }""")
         f.late("flip:")
         f.refuse()
         f.photo()
@@ -295,7 +299,7 @@ with sync_playwright() as p:
             # (refused first; then it answers, and has none: the flip's own record is gone from it)
             if there:
                 f.refuse()
-                f.pg.evaluate("() => { window.addEventListener('pagehide', (e) => e.stopImmediatePropagation(), true); return SkriblDraftStore.del('flip:draft'); }")
+                f.pg.evaluate("() => { window.addEventListener('pagehide', (e) => e.stopImmediatePropagation(), true); return SkriblDraftStore.keys().then(ks => Promise.all(ks.filter(k => /^flip:wrap:/.test(k)).map(k => SkriblDraftStore.del(k)))); }")
             f.pg.goto(BASE + "/flip?draft=" + did, wait_until="load")
             if not until(f.pg, "() => { const q = document.querySelector('.sdrafts-ask'); return !!q && !q.hidden; }"):
                 said.append("not asked: that draft is on the canvas already")
