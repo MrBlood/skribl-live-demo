@@ -1,9 +1,12 @@
-# A LAB, never merged: questions for the iPhone's engine (WebKit), which this repository's build box has not got.
-name: lab (WebKit)
+# A LAB, never merged: questions for the iPhone's engine, which this repository's build box has not got. Two of them, asked for by a word in
+# the commit's message: [webkit] Playwright's WebKit on Linux; [iphone] Apple's own iPhone 17 simulator, its Safari's engine and its keyboard.
+# Both are GitHub's standard runners, which cost a public repository nothing (docs.github.com, "GitHub Actions billing").
+name: lab
 on: { push: { branches: ["cal/lab-iphone-engine"] } }
 permissions: { contents: read }
 jobs:
   webkit:
+    if: contains(github.event.head_commit.message, '[webkit]')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -18,3 +21,10 @@ jobs:
           for x in home post pad; do ONLY=$x python harness/lab/lab_places.py harness/lab/page /tmp/out > /tmp/$x.txt 2>&1 & done
           wait
           cat /tmp/hop.txt /tmp/home.txt /tmp/post.txt /tmp/pad.txt
+  iphone:
+    if: contains(github.event.head_commit.message, '[iphone]')
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - run: harness/lab/iphone/run.sh

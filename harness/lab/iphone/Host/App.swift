@@ -1,0 +1,31 @@
+import UIKit
+import WebKit
+
+/// The page as the Home Screen app frames it on an iPhone 17: 402 by 812 under the status bar, the home bar's 34 its own.
+/// What the page says of itself (window.LAB(), a string) is put in a label the test can read.
+@main
+final class App: UIResponder, UIApplicationDelegate {
+  var window: UIWindow?
+  func application(_ a: UIApplication, didFinishLaunchingWithOptions o: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+    let w = UIWindow(frame: UIScreen.main.bounds); w.rootViewController = Page(); w.makeKeyAndVisible(); window = w; return true
+  }
+}
+
+final class Page: UIViewController {
+  let web = WKWebView(frame: .zero, configuration: WKWebViewConfiguration()), says = UILabel()
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    view.backgroundColor = UIColor(red: 0.97, green: 0.96, blue: 0.98, alpha: 1)
+    web.scrollView.contentInsetAdjustmentBehavior = .never
+    web.isInspectable = true
+    says.font = .systemFont(ofSize: 1); says.textColor = .clear; says.accessibilityIdentifier = "says"; says.isAccessibilityElement = true
+    for v in [web, says] as [UIView] { v.translatesAutoresizingMaskIntoConstraints = false; view.addSubview(v) }
+    NSLayoutConstraint.activate([web.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor), web.bottomAnchor.constraint(equalTo: view.bottomAnchor), web.leadingAnchor.constraint(equalTo: view.leadingAnchor), web.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+      says.topAnchor.constraint(equalTo: view.topAnchor), says.leadingAnchor.constraint(equalTo: view.leadingAnchor), says.widthAnchor.constraint(equalToConstant: 40), says.heightAnchor.constraint(equalToConstant: 4)])
+    let u = ProcessInfo.processInfo.environment["LAB_URL"] ?? "http://localhost:8765/"
+    web.load(URLRequest(url: URL(string: u)!, cachePolicy: .reloadIgnoringLocalCacheData))
+    Timer.scheduledTimer(withTimeInterval: 0.15, repeats: true) { [weak self] _ in
+      self?.web.evaluateJavaScript("window.LAB ? window.LAB() : ''") { v, _ in self?.says.accessibilityLabel = (v as? String) ?? "" }
+    }
+  }
+}

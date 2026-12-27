@@ -1,0 +1,24 @@
+name: Lab
+options: { bundleIdPrefix: app.blooby.lab, deploymentTarget: { iOS: "18.0" } }
+settings: { base: { CODE_SIGNING_ALLOWED: "NO", CODE_SIGNING_REQUIRED: "NO", SWIFT_VERSION: "5.0", ENABLE_USER_SCRIPT_SANDBOXING: "NO" } }
+targets:
+  Host:
+    type: application
+    platform: iOS
+    sources: [Host]
+    info:
+      path: Host/Info.plist
+      properties:
+        UILaunchScreen: {}
+        NSAppTransportSecurity: { NSAllowsArbitraryLoads: true, NSAllowsLocalNetworking: true }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+  LabUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{ target: Host }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: "YES", TEST_TARGET_NAME: Host } }
+schemes:
+  Lab:
+    build: { targets: { Host: all, LabUITests: [test] } }
+    test: { targets: [LabUITests] }

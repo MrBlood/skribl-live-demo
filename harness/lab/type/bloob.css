@@ -1,0 +1,28 @@
+/* A drawing's words on the back of its paper (lib/bloob.js). It comes with that file, when a Bloob is wanted, never before. */
+.bl-view { position: absolute; left: 0; right: 0; top: 0; height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; border-radius: inherit; scrollbar-width: none; -webkit-tap-highlight-color: transparent; }
+.bl-view::-webkit-scrollbar { display: none; }
+.bl-page { position: relative; }
+.bl-ink, .bl-tile { position: absolute; left: 0; top: 0; pointer-events: none; }
+.bl-set { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+/* The field and its copy: everything that could stand a letter anywhere but where its width says is off. */
+.bl-field, .bl-mirror { margin: 0; border: 0; padding: 0; letter-spacing: 0; word-spacing: 0; text-indent: 0; text-transform: none; font-kerning: none; font-variant-ligatures: none; font-synthesis: none;
+  text-rendering: geometricPrecision; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; hyphens: manual; tab-size: 4; text-align: left; }
+.bl-field { position: relative; display: block; box-sizing: border-box; -webkit-appearance: none; appearance: none; border-radius: 0; outline: none; resize: none; overflow: hidden; background: none;
+  color: transparent; -webkit-text-fill-color: transparent; caret-color: transparent; }
+.bl-field::selection { background: rgba(124, 92, 255, .28); color: transparent; }
+.bl-mirror { position: absolute; visibility: hidden; pointer-events: none; }
+.bl-probe { position: absolute; visibility: hidden; left: 0; top: 0; }
+.bl-caret { position: absolute; left: 0; top: 0; width: 2px; border-radius: 1px; background: var(--accent, #7c5cff); pointer-events: none; }
+.bl-caret.on { animation: bl-caret 1.1s linear infinite; }
+@keyframes bl-caret { 0%, 48% { opacity: 1; } 60%, 88% { opacity: 0; } 100% { opacity: 1; } }
+/* One quiet line on an empty one (5.47 to 1 on the paper). */
+.bl-quiet { position: absolute; left: 0; right: 0; top: 50%; margin: -.7em 12px 0; line-height: 1.4; font-size: 17px; text-align: center; color: #5c6270; pointer-events: none; transition: opacity .18s ease; }
+.bl-writing .bl-quiet { opacity: 0; }
+/* What moves as the keyboard comes and goes. */
+.bl-moves { transition: transform .36s cubic-bezier(.2, .85, .25, 1), opacity .2s ease; will-change: transform; }
+.bl-away { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .bl-caret.on { animation: none; }
+  .bl-moves { transition: opacity .2s ease; }
+  .bl-quiet { transition: none; }
+}
