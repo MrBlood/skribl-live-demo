@@ -124,14 +124,14 @@ function build() {
       <div class="stage" style="left:${q.left}px;top:${q.top}px;width:${q.w}px;height:${q.h}px"><div class="pt-sheet" style="border-radius:${q.r}px"><div class="pt-view"><canvas width="${W}" height="${H}" role="img" aria-label="${ALT[0]}"></canvas></div><div class="pt-rim"></div>${tabs(q.names, 0)}</div><div class="now"></div></div>`;
     cutTabs(el);
     // `side`: what is on each side of the paper, kept whole and out of sight; the paper itself shows the one that is up.
-    return { el, th, drawn: [0, 0], side: [0, 1].map(() => Object.assign(document.createElement('canvas'), { width: W, height: H })), cv: $('.pt-view>canvas', el), rail: $('.rail', el), other: $('.other', el), sheet: $('.pt-sheet', el) };
+    return { el, th, drawn: [-1, -1], side: [0, 1].map(() => Object.assign(document.createElement('canvas'), { width: W, height: H })), cv: $('.pt-view>canvas', el), rail: $('.rail', el), other: $('.other', el), sheet: $('.pt-sheet', el) };
   });
 }
 const shown = (p) => getComputedStyle(p.el).display !== 'none';
 const show = (p) => p.cv.getContext('2d').setTransform(1, 0, 0, 1, 0, 0) || p.cv.getContext('2d').drawImage(p.side[S.side], 0, 0);
 function draw() {
   for (const p of phones) { if (!shown(p)) continue; const k = S.side, to = S.at[k];
-    if (p.drawn[k] !== to || !to) { paintSide(p.side[k], SIDES[k], to, PAPER, to < p.drawn[k] ? 0 : p.drawn[k]); p.drawn[k] = to; } show(p); if (p.rail) rail(p.rail, p.th === 'dark'); }
+    if (p.drawn[k] !== to || !to) { paintSide(p.side[k], SIDES[k], to, PAPER, to < p.drawn[k] ? 0 : Math.max(0, p.drawn[k])); p.drawn[k] = to; } show(p); if (p.rail) rail(p.rail, p.th === 'dark'); }
 }
 // What stands under the paper goes over kindly too: the play bar's last look fades from on top of its next.
 function fadeOff(cv) { if (!cv) return; const c = cv.cloneNode(); c.getContext('2d').drawImage(cv, 0, 0); c.classList.add('gone'); cv.after(c); setTimeout(() => c.remove(), 300); }
@@ -146,9 +146,9 @@ function turn(side) {
   for (const p of up) WAYS[S.way](p, was, side, { half: over, done: () => { if (--left) return; S.turning = false; S.on = S.place === 'post'; draw(); }, at: (k) => S.at[k],
     paint: (q, k, ms) => paintSide(q.cv, SIDES[k], ms, PAPER, 0), bar: (q, k, ms) => { if (q.rail) rail(q.rail, q.th === 'dark', k, ms); } });
 }
-// Both sides as they stand, painted afresh; in the Pad the words have a caret, since somebody is writing them.
+// Both sides as they stand, painted where they are not already; in the Pad the words have a caret, since somebody is writing them.
 function paintSides(k) {
-  for (const p of phones) { const tip = paintSide(p.side[k], SIDES[k], S.at[k], PAPER, 0); p.drawn[k] = S.at[k];
+  for (const p of phones) { if (p.drawn[k] === S.at[k]) continue; const tip = paintSide(p.side[k], SIDES[k], S.at[k], PAPER, 0); p.drawn[k] = S.at[k];
     if (S.place === 'pad' && k && tip) { const c = p.side[k].getContext('2d'); c.fillStyle = '#7c5cff'; c.fillRect(tip[0] + 9, 336, 4.3, 46); } }
 }
 const ICON = { play: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M8 5.500v13l10.500-6.500Z"/></svg>', pause: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg>' };

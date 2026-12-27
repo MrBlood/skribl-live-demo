@@ -4,7 +4,8 @@
 /* As a thing let go on a smooth table comes to rest: off at once, a long soft landing, no bounce. */
 const settle = (x) => (1 - (1 + 7.5 * x) * Math.exp(-7.5 * x)) / (1 - 8.5 * Math.exp(-7.5));
 const easeIO = (x) => (1 - Math.cos(Math.PI * x)) / 2, easeOut = (x) => 1 - Math.pow(1 - x, 2.4), easeIn = (x) => Math.pow(x, 2.2);
-function run(ms, step, done) { const t0 = performance.now(); (function f(now) { const x = Math.min(1, Math.max(0, (now - t0) / ms)); step(x); if (x < 1) requestAnimationFrame(f); else done(); })(t0); }
+/* It sets out from the first frame that is drawn, not from the press: a phone that is late with that frame starts late, and does not jump. */
+function run(ms, step, done) { let t0 = 0; step(0); requestAnimationFrame(function f(now) { t0 = t0 || now; const x = Math.min(1, (now - t0) / ms); step(x); if (x < 1) requestAnimationFrame(f); else done(); }); }
 const WAYS = {
   // THE TAB ITSELF GLIDES. The paper's own tab slides along its edge to the word you press, the letters turning to ink exactly where it
   // passes, and the drawing moves aside with it. Nothing is covered and nothing is undone.
