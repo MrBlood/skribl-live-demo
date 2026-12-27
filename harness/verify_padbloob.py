@@ -774,6 +774,20 @@ with sync_playwright() as pw:
                 check("...turned back while writing, the bar, the paper and the tools are where the drawing has them", end["paper"] == rest["paper"] and end["bar"] == rest["bar"] and left == [[], 0] and not end["over"] and not end["away"], json.dumps([left, end, rest]))
             p.ctx.close()
 
+        # Safari's own card, "Keep it on your Home Screen", stood over the styles, and a press on one was a press on it (Apple's own iPhone).
+        p = Pad(b, **PHONE)
+        p.pg.evaluate("() => { document.getElementById('homeScreenBanner').hidden = false; }")
+        card = [p.pg.evaluate("() => getComputedStyle(document.getElementById('homeScreenBanner')).opacity")]
+        p.turn()
+        p.pg.click("#blStyleBtn")
+        waits.settle(p.pg, 700)
+        card += p.pg.evaluate("() => [...document.querySelectorAll('#blStyles [data-style], #blTiles .dp-tile')].map((e) => { const r = e.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!at && e.contains(at); })")
+        p.pg.evaluate("() => SkriblSides.turn('skribl')")
+        waits.until(p.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'skribl'"), "the drawing")
+        waits.settle(p.pg, 400)
+        card.append(p.pg.evaluate("() => getComputedStyle(document.getElementById('homeScreenBanner')).opacity"))
+        check("Safari's card about the Home Screen is not over the words' drawers: every style and tile is what a press on it meets; and it is there again with the drawing", card == ["1"] + [True] * 7 + ["1"], json.dumps(card))
+        p.ctx.close()
         # What Done says comes in under the tabs, never on them: Bloob is there to be pressed the moment a drawing is finished (and so with every line said).
         lay = []
         for kw in (PHONE, DESK):
