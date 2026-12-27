@@ -1,4 +1,4 @@
-// Editor-only: the Pad's half of the paper's back (lib/bloobside.js has the other, and Flip's will be beside this one).
+// Editor-only: the Pad's half of the paper's back (lib/bloobside.js has the other; Flip's half is flip_bloob.js).
 // What only the Pad knows: its paper and its layer, its drawers, its Play, its take's clock, and where the words are kept
 // (editor_draft.js, THE BLOOB). It comes after the page, with the rest of the words' side (_skribl_sides.html).
 //
@@ -31,17 +31,7 @@
     rate: (ms) => (window.SkriblReplayLine ? SkriblReplayLine.rate(replayChoice, ms) : 1) || 1,
     size: getCanvasLogicalSize,
     paper: () => bgColor,
-    // The paper's own grain on its back too (lib/grain.js), under the words.
-    ground: (c) => {
-      const lg = getCanvasLogicalSize(), d = Math.min(3, window.devicePixelRatio || 1), w = Math.round(canvasWrap.clientWidth * d), h = Math.round(canvasWrap.clientHeight * d);
-      c.hidden = !bgGrain || !window.SkriblGrain;
-      if (c.hidden || !w) return;
-      c.width = w; c.height = h;
-      const x = c.getContext('2d');
-      x.scale(w / lg.width, h / lg.height);
-      SkriblGrain.draw(x, bgGrain, 'under', lg.width, lg.height, bgColor);
-      SkriblGrain.draw(x, bgGrain, 'over', lg.width, lg.height, bgColor);
-    },
+    grain: () => bgGrain,
     leaves: (to) => {
       if (drawing) return false;                      // (a line under the finger: it is finished first)
       if (to !== 'bloob') { hold(false); return true; }
