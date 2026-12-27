@@ -94,6 +94,7 @@ import re
 import sys
 from assertions import make_check
 import browsing
+import waits  # noqa: E402
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 
@@ -618,6 +619,7 @@ with sync_playwright() as p:
     # advice that was correct until v255 and is now the opposite of true. A wrong
     # answer in the help is worse than no answer: it tells someone the workflow
     # they want is unsupported when it is the one that just started working.
+    waits.help_in(page)
     _help = page.evaluate("""() => {
       const tips = [...document.querySelectorAll('.help-tip')];
       const t = tips.find(e => (e.querySelector('.help-pill')||{}).textContent === 'Smear');

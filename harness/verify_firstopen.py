@@ -28,7 +28,9 @@ before a song is added, so they come once the page is up. Each open is held to
 that: not among its files, and there by themselves after. AND HOW IT WORKS' OWN
 SCRIPTS (Dec 23, FUTURE.md 18b's first piece): the search, the examples, Ask,
 the little book and Draw along, five files and about 15 KB over the wire, for
-a drawer nobody opens before they can draw; held the same way.
+a drawer nobody opens before they can draw; held the same way. AND ITS PAGES
+(Dec 26, the next piece): two fifths of the page itself, 23 to 29 KB of what
+each open waited for, the first and every one after.
 
 IN BLOOBY'S OWN DRESS (Dec 23; the owner, docs/THREE-DAYS.md: "Hold the budget
 in Blooby's own dress, the way blooby.app serves it ... Never raise a line or
@@ -181,6 +183,8 @@ BOOT_AT = """(() => { let v; const at = window.__bootAt = {};
 # What a first open no longer waits for, and asks for by itself once the page is up.
 EARS = ("musicears.js",)
 HELP = ("helpsearch.js", "helplearn.js", "ask.js", "drawalong.js", "book.js")
+# ...and its pages, each editor's own file (Dec 26, skribl/helppages.py): two fifths of the page itself until then.
+PAGES = {"the Pad": "how-pad.js", "Flip": "how-flip.js", "the Pad in a post box": "how-pad-post.js"}
 
 
 def first_open(b, path, boot, extra=None, later=()):
@@ -239,7 +243,7 @@ with sync_playwright() as p:
     check("the count is made in Blooby's own dress, as blooby.app serves the Pad: its page asks for the two scripts only"
           " that dress has (posttarget.js, handoff.js)", worn["target"] and worn["handoff"], str(worn))
     for name, bud in BUDGET.items():
-        got = first_open(b, bud["path"], bud["boot"], later=EARS + HELP)
+        got = first_open(b, bud["path"], bud["boot"], later=EARS + (PAGES[name],) + HELP)
         seen[name] = got
         own = all(f in got["names"] for f in bud["own"])
         check(f"{name}: the measure counted the editor's own files ({', '.join(bud['own'])}) and at least a hundred",
@@ -251,10 +255,10 @@ with sync_playwright() as p:
         check(f"{name}: Skribl's ears (lib/musicears.js), which only a song needs, are not among them, and come by themselves after",
               "musicears.js" not in got["names"] and got["came"]["musicears.js"],
               f"among them: {'musicears.js' in got['names']}; came after: {got['came']['musicears.js']}")
-        early = [n for n in HELP if n in got["names"]]
-        never = [n for n in HELP if not got["came"][n]]
-        check(f"{name}: How it works' own scripts (its search, its examples, Ask, the little book, Draw along) are not among them, and"
-              " come by themselves after, every one",
+        early = [n for n in (PAGES[name],) + HELP if n in got["names"]]
+        never = [n for n in (PAGES[name],) + HELP if not got["came"][n]]
+        check(f"{name}: How it works, its pages and its own scripts (its search, its examples, Ask, the little book, Draw along), is not"
+              " among them, and comes by itself after, every file",
               not early and not never, f"among them: {early}; never came: {never}")
         print(f"  {name}: {got['files']} files, {got['bytes']:,} B")
 

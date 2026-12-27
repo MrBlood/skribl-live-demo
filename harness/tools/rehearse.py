@@ -39,6 +39,14 @@ again it is there, with the song, wrapped in the paper made under this tree.
 WHICH VERSION IS BEFORE DECIDES WHAT IS ASKED: main has the keys since Dec 25,
 so the way from before them is rehearsed with `--before 7bd9dff`.
 
+AND HOW IT WORKS WITH NO SIGNAL (Dec 26, its pages a file of their own): a phone
+with the Pad and Flip on its Home Screen since the version before, one page of
+the Pad left open on it. Under this tree How it works opens whole on that page;
+the Pad is opened once, and then the signal goes (the server stopped: a worker's
+own requests do not hear a browser told it is offline): the Pad and its How it
+works open whole, and so does Flip's, which nobody has opened since. Put back,
+and under this tree again, whole each time.
+
     python3 harness/tools/rehearse.py [locked] [--before origin/main]
 
 About three minutes. Not a suite: run it for a change to where things live, or
@@ -238,6 +246,34 @@ PAD_KEEPS = """() => { const d = JSON.parse(localStorage.getItem('skribl_autosav
     keys: ks.filter((k) => typeof k === 'string' && k.indexOf('pad:') === 0).sort() })); }"""
 
 
+# How it works, opened as the menu opens it, and what is there to read: every entry, Ask's home, the little book, an
+# answer to "loop". In words both versions have.
+HOW = """async () => { const nap = (ms) => new Promise((r) => setTimeout(r, ms)), d = document.getElementById('helpDrawer');
+  if (window.SkriblHints) SkriblHints.hide(); openHelpDrawer();
+  for (let i = 0; i < 80 && (d.hidden || !d.classList.contains('open')); i++) await nap(100);
+  await nap(400); const f = document.getElementById('helpSearch'), l = document.getElementById('helpLook'), a = document.getElementById('askBest');
+  if (f) { f.value = 'loop'; f.dispatchEvent(new Event('input', { bubbles: true })); await nap(300); }
+  const out = { open: !d.hidden, entries: d.querySelectorAll('.help-tip').length, asks: document.querySelectorAll('#askOften > *').length,
+    book: !!document.getElementById('bookRoot'), answers: !!l && !l.hidden && !!a && !a.hidden };
+  closeHelpDrawer(); await nap(400); return out; }"""
+
+
+def whole(got):
+    return bool(got) and got["open"] and got["entries"] >= 60 and got["asks"] >= 3 and got["book"] and got["answers"]
+
+
+def how(pg, path=None):
+    """The editor opened at `path` (or the page as it stands), and what its How it works holds; what stopped it, if anything did."""
+    try:
+        if path:
+            pg.goto(BASE + path, wait_until="load", timeout=30000)
+            boot = "flip" if path == "/flip" else "pad"
+            pg.wait_for_function(f"() => window.__skriblBoot && window.__skriblBoot.{boot}", timeout=20000)
+        return pg.evaluate(HOW)
+    except Exception as exc:        # noqa: BLE001 -- the row says so
+        return {"open": False, "why": str(exc).splitlines()[0][:120]}
+
+
 def line(pg, x, y, n=12):
     box = pg.locator("#canvas").bounding_box()
     pg.mouse.move(box["x"] + x, box["y"] + y)
@@ -387,10 +423,37 @@ def rehearse(p):
     pad_before = drawn.evaluate(PAD_HAS)
     drawn.evaluate("() => { window.__fromBefore = true; }")      # (gone with the page, if anything loads it again)
     print("  the Pad's own draft:", pad_before, "its paper kept:", papered)
-    for q in (making, post, home, settings, drawn):
+    # ...and a phone with both editors on its Home Screen, one page of the Pad left open on it.
+    phone = b.new_context(viewport={"width": 402, "height": 812}, is_mobile=True, has_touch=True)
+    phone.add_cookies(ctx.cookies(BASE))
+    phone.add_init_script(APP)
+    left_open, hand = phone.new_page(), phone.new_page()
+    for path in ("/skribl-pad", "/flip", "/skribl-pad", "/flip"):       # the second time through its worker, which keeps them
+        hand.goto(BASE + path, wait_until="load")
+        hand.wait_for_timeout(1300)
+        waited(hand, "() => window.SkriblHelpReady === true", 15000)
+        hand.wait_for_timeout(400)
+    left_open.goto(BASE + "/skribl-pad", wait_until="load")
+    waited(left_open, "() => window.SkriblHelpReady === true", 15000)
+    how_before = how(hand, "/skribl-pad")
+    print("  How it works on the phone:", how_before)
+    for q in (making, post, home, settings, drawn, left_open, hand):
         q.on("pageerror", lambda e: page_errors.append(str(e)))
 
     print("\nTHIS TREE, in its place")
+    serve(ROOT)
+    left_open.bring_to_front()
+    how_left = how(left_open)
+    hand.bring_to_front()
+    how_now = how(hand, "/skribl-pad")
+    waited(hand, "() => window.SkriblHelpReady === true", 15000)
+    hand.wait_for_timeout(900)            # a copy is stored after the page and each file are handed over
+    check("How it works opens whole on the phone's page left open since before, and on the Pad opened since",
+          whole(how_before) and whole(how_left) and whole(how_now), f"before {how_before}; left open {how_left}; now {how_now}")
+    stop()                                # NO SIGNAL
+    how_none, how_flip = how(hand, "/skribl-pad"), how(hand, "/flip")
+    check("...and with no signal: the Pad opens and its How it works is whole, every page of it; and so is Flip's, not opened"
+          " since before this tree", whole(how_none) and whole(how_flip), f"the Pad {how_none}; Flip {how_flip}")
     serve(ROOT)
     making.bring_to_front()
     making.click("[data-compose-post]")
@@ -575,6 +638,11 @@ def rehearse(p):
                if KEYED else
                (pad_back["asked"][0] is True and not pad_back["photo"] and (pad_back["song"] is not None or pad_back["asked"][1]))),
           f"under this tree {pad_drawn_on}, kept as {kept_under_this}; put back {pad_back}")
+    phone.add_cookies(ctx.cookies(BASE))   # (its sign-in was the computer's, which signed out above and in again)
+    hand.bring_to_front()
+    how_back = [how(hand, "/skribl-pad"), how(hand, "/flip")]
+    check("put back, How it works opens whole on the phone, the Pad's and Flip's", all(whole(h) for h in how_back), f"{how_back}")
+    drawn.bring_to_front()
     drawn.wait_for_timeout(1500)      # the version before writes the copy again as it opens, without the paper's key
     back_wrote = drawn.evaluate(PAD_KEEPS)
     for u in ("/", "/social/", "/social/studio", "/social/explore"):
@@ -609,6 +677,10 @@ def rehearse(p):
           " song, nothing asked for again",
           pad_again_["lines"] == pad_drawn_on["lines"] and pad_again_["photo"] and pad_again_["rgb"] == pad_drawn_on["rgb"] != pad_before["rgb"]
           and pad_again_["song"] == pad_before["song"] and pad_again_["asked"] == [False, False], f"{pad_again_}")
+    hand.bring_to_front()
+    how_again = [how(hand, "/skribl-pad"), how(hand, "/flip")]
+    check("...and How it works on the phone, whole again", all(whole(h) for h in how_again), f"{how_again}")
+    drawn.bring_to_front()
     drawn.wait_for_timeout(6500)      # past this tree's own tidying, five seconds after it opens
     line(drawn, 180, 380)
     waited(drawn, "() => draftIsDurable() && mediaDraft.photo === 'durable'", 30000)

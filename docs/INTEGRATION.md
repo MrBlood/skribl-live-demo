@@ -2558,7 +2558,8 @@ skribl.init_skribl(app, ..., brand_resolver=our_brand)
 ```
 
 It is called in the request, once for each editor page (the Pad, Flip, and
-the Pad at `/` if you asked for that route), on Skribl's Library and
+the Pad at `/` if you asked for that route) and once for How it works' pages,
+which each asks for once it is up, on Skribl's Library and
 Gallery, which your own places send on, and on a drawing's link page (below). Answer `None`, or nothing at
 all, and the page is Skribl's own, byte for byte. Otherwise, a mapping of:
 
@@ -2920,7 +2921,8 @@ def where_their_studio_is():
 skribl.set_studio(where_their_studio_is, app=app)
 ```
 
-It is asked once for each of the Pad's and Flip's own pages, in Skribl's
+It is asked once for each of the Pad's and Flip's own pages, and once for the
+How it works pages each asks for once it is up, in Skribl's
 own app too (`?app=1`, where your brand counts only with `own_app`: a
 Studio is the person's own work, not a look), and never on a page opened in
 your composer,
@@ -3437,7 +3439,10 @@ Pad, Flip and the library register `/sw.js`, so
 they open without a signal. In an ordinary browser tab nothing is registered. It answers only two kinds of request: a navigation to the Pad, Flip or
 the library, which goes to the network first, every time, and is answered from
 the last copy only when the network fails; and Skribl's content-hashed static
-files. Everything else, your pages included, passes through untouched, as if no
+files. (One of those is not on disk: How it works' pages, `help/pages/` in the
+static folder's addresses, are rendered in your brand's words. If a server of
+yours hands out Skribl's static files itself, let that folder through to the
+app.) Everything else, your pages included, passes through untouched, as if no
 worker were there. Mounted under a prefix, the worker's scope is the prefix and
 it never sees your pages. Mounted at your site's root beside a homepage of
 yours, it is registered once for each of its own pages (`/skribl-pad`, `/flip`,

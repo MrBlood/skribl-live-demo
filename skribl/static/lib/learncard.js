@@ -352,9 +352,24 @@
   // THE WATCH, the examples' markup: the editors' How it works section, or a
   // host's <template> of the same (the Skribl site's, base.html), whose
   // players stay out of the page until a card plays one. Its attributes are
-  // the element's; its examples are its content.
-  var watchEl = document.getElementById('helpWatch');
-  var watch = watchEl && watchEl.content ? watchEl.content : watchEl;
+  // the element's; its examples are its content. Looked for as a card is
+  // shown, never as the page loads: the editors' comes once the page is up
+  // (_skribl_vendor.html, skriblLoadHelp). A card held in the moment before it
+  // has says its words without a picture, and the next one has it.
+  var watchEl = null, watch = null;
+  /* A button held or rested on: the editors' examples asked for now, if they
+     are not in the page yet (they come once the hand has been still), so its
+     card has its picture when it opens. A tap is over before this. */
+  function askWatch() {
+    if (!HOST && window.skriblLoadHelp && !window.SkriblHelpReady) window.skriblLoadHelp().catch(function () { /* its words alone, then */ });
+  }
+  function findWatch() {
+    if (!watch) {
+      watchEl = document.getElementById('helpWatch');
+      watch = watchEl && watchEl.content ? watchEl.content : watchEl;
+    }
+    return watch;
+  }
   var ready = null, payloads = {};
   function loadPlayer() {
     if (ready) return ready;
@@ -374,7 +389,7 @@
     try { return !!document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028"'); } catch (e) { return true; }
   }());
   function picture(spec, box) {
-    if (!watch) return null;
+    if (!findWatch()) return null;
     var light = document.documentElement.getAttribute('data-theme') === 'light';
     if (spec.clip) {
       var src = watch.querySelector('.learn-clip[data-clip-name="' + spec.clip + '"]');
@@ -647,17 +662,18 @@
     // why; a desk's rest already opened it, a phone's hold did not).
     if (!hit || hit.spec.tagOnly || !cardsOn()) return;
     var x = e.clientX, y = e.clientY, id = e.pointerId;
-    clearTimeout(hold && hold.t);
-    hold = { id: id, x: x, y: y, t: setTimeout(function () {
+    if (hold) dropHold();
+    hold = { id: id, x: x, y: y, a: setTimeout(askWatch, 150), t: setTimeout(function () {
       hold = null;
       if (open(hit.el, 'hold')) swallowUntil = Date.now() + 1500;
     }, HOLD) };
   }, true);
+  function dropHold() { clearTimeout(hold.t); clearTimeout(hold.a); hold = null; }
   document.addEventListener('pointermove', function (e) {
-    if (hold && e.pointerId === hold.id && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > MOVE) { clearTimeout(hold.t); hold = null; }
+    if (hold && e.pointerId === hold.id && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > MOVE) dropHold();
   }, true);
   function endHold(e) {
-    if (hold && e.pointerId === hold.id) { clearTimeout(hold.t); hold = null; }
+    if (hold && e.pointerId === hold.id) dropHold();
   }
   document.addEventListener('pointerup', endHold, true);
   document.addEventListener('pointercancel', endHold, true);
@@ -686,6 +702,7 @@
   function cancelRest() {
     if (!rest) return;
     clearTimeout(rest.t);
+    clearTimeout(rest.a);
     rest = null;
   }
   document.addEventListener('pointerover', function (e) {
@@ -695,7 +712,7 @@
     if (current && current.el === hit.el) { clearTimeout(leaveTimer); return; }
     if (rest && rest.el === hit.el) return;
     cancelRest();
-    rest = { el: hit.el, t: setTimeout(function () { if (rest && rest.el === hit.el) open(hit.el, 'rest'); }, REST) };
+    rest = { el: hit.el, a: setTimeout(askWatch, 600), t: setTimeout(function () { if (rest && rest.el === hit.el) open(hit.el, 'rest'); }, REST) };
   }, true);
   document.addEventListener('pointerout', function (e) {
     if (!rest && !(current && current.how === 'rest')) return;
@@ -710,6 +727,7 @@
     if (on === undefined) on = !tagLayer;
     if (tagLayer) { tagLayer.remove(); tagLayer = null; }
     if (!on) { if (!cardEl) document.body.classList.remove('lc-open'); return false; }
+    askWatch();
     close(false);
     tagLayer = document.createElement('div');
     tagLayer.className = 'lc-tags';
@@ -845,6 +863,7 @@
       : 'Or turn on Help cards, in Settings, and ask the buttons themselves.';
   }
   window.addEventListener('storage', function (e) { if (e.key === OFF_KEY) syncSwitch(); });
+  document.addEventListener('skribl:help', syncSwitch);   // How it works' pages have come (helppages.py), and say it too
 
   document.addEventListener('DOMContentLoaded', function () {
     var cseg = document.getElementById('cardSeg');
@@ -853,13 +872,13 @@
       if (b) setCardsOn(b.getAttribute('data-cards') === 'on');
     });
     syncSwitch();
-    var namesBtn = document.getElementById('learnNames');
-    if (namesBtn) {
-      namesBtn.addEventListener('click', function () {
-        if (typeof window.closeHelpDrawer === 'function') window.closeHelpDrawer();
-        setTimeout(function () { tags(true); }, 420);
-      });
-    }
+    // Heard on the page, not on the button: How it works' pages, which hold it,
+    // come after this.
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest || !e.target.closest('#learnNames')) return;
+      if (typeof window.closeHelpDrawer === 'function') window.closeHelpDrawer();
+      setTimeout(function () { tags(true); }, 420);
+    });
 
     if (live && !HOST && window.top === window && !/[?&]compose=1\b/.test(location.search)) {
       var helloComing = !!document.getElementById('skriblHello');

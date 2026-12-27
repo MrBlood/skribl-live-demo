@@ -359,10 +359,16 @@ def pack(bp, resp):
         # speed instead of ratio. On app.js level 1 is 2.9 ms for 77 KB where
         # level 6 is 9.0 ms for 64 KB — six milliseconds of a worker for
         # thirteen kilobytes, on a response nobody will ask for twice.
+        #
+        # A PAGE IS WAITED FOR WHOLE, EVERY TIME IT OPENS (Dec 26): its scripts
+        # begin once all of it has come, and it goes to a phone as it leaves
+        # here (the live site's edge hands on what we compressed; asked of it
+        # that day). At level 4 the Pad's is 35.6 KB where it was 41.2, for
+        # half a millisecond.
         resp.direct_passthrough = False
         body = resp.get_data()
         if len(body) >= _GZIP_MIN:
-            cand = gzip.compress(body, 1)
+            cand = gzip.compress(body, 4 if resp.mimetype == "text/html" else 1)
             packed = cand if len(cand) < len(body) else None
 
     if packed is not None:

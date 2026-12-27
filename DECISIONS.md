@@ -79788,3 +79788,59 @@ change to Text's drawer runs); docs/NEXT-SESSION.md the next note. `verify_docs`
 - GITHUB'S BRANCHES, merged and the owner's to delete with the older ones: cal/words-for-a-post, cal/max-effort,
   cal/ask-the-store-again, cal/studio-keeps-the-photo, cal/studio-gets-it-anyway, cal/blooby-letters, cal/outline-all,
   cal/third-keeper, and cal/handoff-dec26 once this has merged. KEPT: cal/pad-ahead, for the speed work.
+
+## After v331 -- Where the time goes, measured; and How it works' pages come once you can draw (the owner's speed session, Dec 26, evening)
+
+THE OWNER'S FIRST ASK OF THE SPEED SESSION: measure before anything is changed, and say in plain sentences where the time goes,
+biggest first. On a slow phone (the CPU slowed 4x, 1.6 Mbps, 150 ms, HTTP/2 as phones reach us), from the tap:
+
+                                          the first time ever      opened again
+    the Gallery, 15 drawings              4.4 s to its first       0.4 s
+    Flip, to a first line                 4.5 s                    2.1 s
+    the Studio to Draw, to a first line   4.3 s                    1.7 s
+    Home to Draw, to a first line         3.9 s                    1.9 s
+    Home, to its first drawing            2.5 s                    0.5 s, and deaf to a finger until 1.2
+
+WHAT EACH WAITS FOR: the editors the first time, half a megabyte of files (the phone's own work is a second, hidden behind it);
+opened again, THE PAGE ITSELF, which is asked for at every open and never kept, then the phone starting it; the Gallery the
+first time, its drawings' pictures, 40 to 60 KB each; Home opened again, the phone finishing every drawing's player at once.
+
+THREE THINGS OF THE RIG'S OWN, each of which would have been told to the owner as a finding:
+- Chrome KEEPS NOTHING sent under a certificate it does not trust, so "opened again" through the HTTP/2 front read as the first.
+- THE LOCAL SERVER SENDS BLOOBY'S OWN PAGES PLAIN, and Home read as 200 KB at every open. Asked of blooby.app itself: the edge
+  packs those (25 KB). But WHAT WE PACK OURSELVES GOES ON AS IT IS, the Pad's and Flip's pages, at gzip 1.
+- A hand that strokes every half second reads two trees a tenth of a second apart the wrong way round.
+
+THE FIRST PIECE (FUTURE.md 6ay 18b, the owner's order): How it works' pages, two fifths of the Pad's page, are a file of their
+own (`skribl/helppages.py`), named by what it says, asked for once the page is up. IN THE STATIC FOLDER'S ADDRESSES, so the
+service worker already on a phone keeps it with no signal and had nothing to learn. The page itself is packed at gzip 4 now.
+Before and after, main and this in turns (the last two by a finger that goes down as the editor is ready):
+
+                          the Pad                    Flip                     the post box
+    its page as sent      64.3 to 35.6 KB            70.9 to 36.7 KB          61.8 to 33.4 KB
+    a first open          519,043 to 490,645 B       539,951 to 506,033 B     529,088 to 500,915 B
+    ready, opened again   0.87 to 0.73 s             1.22 to 1.14 s           0.95 to 0.64 s
+    a first line, again   1.35 to 1.16 s             1.64 to 1.49 s
+    a first line, first                              4.11 to 3.86 s
+
+FOUND BY MEASURING IT, NOT BY ANY CHECK: laid into the page as the page went idle, it fell on the first line somebody drew, and
+Flip's came LATER. So it is fetched then (kept, should the signal go) and laid in only once no finger, pen or key has moved for
+two and a half seconds, or as the ⋯ opens (the hand has left the drawing, and How it works is a row in it), or the moment it is
+asked for: its row, a card's More, a button held, the address (?help=1, the site's "How the Pad works").
+(`verify_helpdemos` had said what a tap straight after drawing would cost: 174 workings-out of the page's style before the sheet
+rose. With the ⋯'s rule there is nothing left to lay in when the row is pressed.)
+
+WITH NO SIGNAL it is there whole, rehearsed (`harness/tools/rehearse.py`, open and locked): a phone with the version before on
+its Home Screen, a page of it left open, this one live, the signal gone, the version before put back. A phone it never reached
+says "Help couldn't load. Check your connection, then try again.", with Retry (the owner, shown it: "Words are fine").
+
+SHOWN RED: twenty breaks, each on its own server, every one red by its row but one, a guard nothing needed, which came out.
+
+THE LONG RUN EARNED ITS HOUR, ONCE: thirty suites on the finished code found seven that read How it works before its pages were
+in. Each waits for them by name now (`waits.help_in`), and writing that wait nearly hid the one real fault: a check that ASKS for
+the pages cannot see that nothing else does. The site's own row would have opened the Pad and kept its visitor two and a half
+seconds. Its row asks for nothing now, and its hand is never still.
+
+LEARNED: A PIECE TAKEN OUT OF THE FIRST OPEN HAS TO COME BACK SOMEWHERE, and the moment after "ready" is the worst there is.
+AND SEEN BESIDE IT, NOT MENDED HERE: `lib/labels.js` lays the page out again for each button it reads (0.16 to 0.25 s of a slow
+phone at every open of either editor); Home's players (next, the owner's "yes fix Home next").

@@ -13,8 +13,9 @@ whenever the answer is None.
     skribl.init_skribl(app, ..., brand_resolver=fn)    # or set_brand_resolver(fn, app=app)
 
 `fn()` is called in the request, once for each editor page (the Pad, Flip,
-and the Pad at "/" where the host asked for that route), and answers None or
-a mapping of:
+and the Pad at "/" where the host asked for that route) and once for How it
+works' pages, which the page asks for once it is up (helppages.py), and answers
+None or a mapping of:
 
     mark           the host's own markup for the mark (an <svg>, or an <img>),
                    trusted as the host's own HTML. An <svg> drawn in paths

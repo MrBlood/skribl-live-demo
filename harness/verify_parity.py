@@ -1732,6 +1732,7 @@ with sync_playwright() as p:
             check(f"{_route}, {_k}: a tap on it, or Enter or Space on it, opens the file picker",
                   _chosen == ["click", "Enter", "Space"],
                   f"tap opened the picker, keys asked the input: {_chosen} (keyboard focus: {_fv})")
+        waits.help_in(_q)
         _old = _q.evaluate("""() => [document.getElementById('photoPanel').innerText,
             [...document.querySelectorAll('#helpDrawer .help-pill')].map(e => e.textContent).join('|')]
             .some(t => t.includes('Add an image'))""")

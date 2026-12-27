@@ -48,6 +48,7 @@ import urllib.request
 
 from assertions import make_check
 import browsing
+import waits  # noqa: E402
 import os
 
 try:
@@ -314,6 +315,7 @@ with sync_playwright() as p:
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.on("request", lambda r: fetched.append(r.url.split("?")[0]))
         browsing.goto(pg, BASE, route)
+        waits.help_in(pg)
         pg.wait_for_timeout(900)
 
         # 3. lazy: the editor fetches nothing; How it works fetches what is
@@ -616,6 +618,7 @@ with sync_playwright() as p:
         ctx = b.new_context(viewport={"width": 1200, "height": 900}, reduced_motion="reduce")
         pg = ctx.new_page()
         browsing.goto(pg, BASE, route)
+        waits.help_in(pg)
         pg.wait_for_timeout(800)
         pg.evaluate(OPEN)
         pg.wait_for_timeout(400)
@@ -645,6 +648,7 @@ with sync_playwright() as p:
         pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
         opener = ("#menuBtn", "#helpItem") if name == "Pad" else ("#moreBtn", "#miInfo")
         pg.click(opener[0]); pg.wait_for_timeout(600)
+        waits.until(pg, "() => window.SkriblHelpReady === true", "How it works to come as the menu opens", 20000)
         # The browser's own count of the times it worked out the page's style.
         cdp = ctx.new_cdp_session(pg)
         cdp.send("Performance.enable")
@@ -733,6 +737,7 @@ with sync_playwright() as p:
         ctx = b.new_context(viewport={"width": 390, "height": 600}, has_touch=True)
         pg = ctx.new_page()
         browsing.goto(pg, BASE, route)
+        waits.help_in(pg)
         pg.wait_for_timeout(800)
         pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
         pg.click("#mediaOpenBtn"); pg.wait_for_timeout(900)
@@ -800,6 +805,7 @@ with sync_playwright() as p:
         _gate = _mk_gate(cut)
         pg.route(re.compile(r"/help/(demos|clips)/[^?]*\.(json|mp4|webm)(\?.*)?$"), _gate)
         browsing.goto(pg, BASE, route)
+        waits.help_in(pg)
         pg.wait_for_timeout(800)
         pg.evaluate(OPEN); pg.wait_for_timeout(500)
         pg.evaluate(SHEET); pg.wait_for_timeout(1500)
@@ -834,6 +840,7 @@ with sync_playwright() as p:
                  lambda r: r.abort() if r.request.url.split("?")[0].endswith(_one[0]) else r.continue_())
         _one = [""]
         browsing.goto(pg, BASE, route)
+        waits.help_in(pg)
         pg.wait_for_timeout(800)
         _one[0] = pg.evaluate("() => document.querySelector('#helpWatch .learn-card[data-demo]').getAttribute('data-demo').split('?')[0].split('/').pop()")
         pg.evaluate(OPEN); pg.wait_for_timeout(500)
@@ -911,6 +918,7 @@ with sync_playwright() as p:
 
     def open_row(pg, route):
         browsing.goto(pg, BASE, route)
+        waits.help_in(pg)
         pg.wait_for_timeout(700)
         pg.evaluate(OPEN); pg.wait_for_timeout(500)
         pg.evaluate(SHEET); pg.wait_for_timeout(800)

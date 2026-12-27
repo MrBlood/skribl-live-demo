@@ -35,6 +35,7 @@ import sys
 
 from assertions import make_check
 import browsing
+import waits  # noqa: E402
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 results = []
@@ -145,6 +146,7 @@ def fresh(b, opts, route, scheme="light"):
     errs = []
     q.on("pageerror", lambda e: errs.append(str(e)))
     browsing.goto(q, BASE, route)
+    waits.help_in(q)
     q.wait_for_timeout(900)
     q.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
     return c, q, errs

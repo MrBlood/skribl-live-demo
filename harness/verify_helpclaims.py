@@ -42,6 +42,7 @@ import sys
 
 from assertions import make_check
 import browsing
+import waits  # noqa: E402
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 HARNESS = pathlib.Path(__file__).resolve().parent
@@ -1103,6 +1104,7 @@ with sync_playwright() as p:
     rendered = set()
     for nm, path in SURFACES:
         ctx, pg, errs = fresh(b, path)
+        waits.help_in(pg)
         pills = pg.evaluate(PILLS)
         rendered |= set(pills)
         missing = sorted({x for x in pills if x not in CLAIMS})
