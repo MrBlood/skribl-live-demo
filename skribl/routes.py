@@ -11,6 +11,7 @@ route by literal path any more — see the context processor in __init__.py.
 """
 import base64
 import binascii
+import re
 from datetime import datetime, timedelta, timezone
 
 from flask import (abort, current_app, g, jsonify, make_response, redirect,
@@ -498,6 +499,23 @@ def register_routes(bp, *, index_route=False):
                                letters=letters,
                                letters_over=(letters and {"1": "post", "face": "face"}.get(over)) or None)
 
+    @bp.get("/skribl-pad/files")
+    def skribl_pad_files():
+        """The scripts and styles the Pad's page asks for before it can be drawn on, one address a line."""
+        # FOR A HOST'S PAGE THAT BRINGS THEM AHEAD OF IT (docs/INTEGRATION.md,
+        # "The Pad's files, ahead of the Pad"; the Skribl site's splash).
+        # READ OFF THE PAGE ITSELF, as this same request would be given it
+        # (?compose=1 and all), so the list names nothing the page does not
+        # and forgets nothing it does. AS TEXT, so no token goes out with it
+        # (security.py _hands_out_the_token): it is asked for quietly behind
+        # another page, and an answer that set the cookie could land after the
+        # Pad's own, whose token would then no longer match it.
+        named = re.findall(r'<(?:script[^>]*? src|link rel="stylesheet" href)="(/[^"]+\?v=[0-9a-f]+)"', skribl_editor())
+        resp = make_response("\n".join(dict.fromkeys(named)))
+        resp.mimetype = "text/plain"
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
+
     @bp.get("/flip")
     def skribl_flip():
         """Flip — the frame-by-frame animator."""
@@ -650,11 +668,12 @@ def register_routes(bp, *, index_route=False):
         folder is Skribl's own. Mounted at the root of a host with a homepage
         (index_route False, no folder), the folder is the host's whole site,
         and a worker behind every page of it would be woken by each one for
-        nothing; there it stands behind its own pages alone, a scope each."""
-        folder = url_for(".skribl_sw")[:-len("sw.js")]
+        nothing; there it stands behind its own pages alone, a scope each.
+        (Asked of a host's page too: the Skribl site's, before the Pad.)"""
+        folder = url_for(bp.name + ".skribl_sw")[:-len("sw.js")]
         if index_route or bp.url_prefix:
             return [folder]
-        return [url_for(".skribl_editor"), url_for(".skribl_flip"), url_for(".skribl_library")]
+        return [url_for(f"{bp.name}.{p}") for p in ("skribl_editor", "skribl_flip", "skribl_library")]
     bp.skribl_worker_scopes = worker_scopes
 
     @bp.get("/sw.js")

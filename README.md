@@ -163,6 +163,7 @@ harness/                   Browser test suites (Playwright) + release tooling
 | `/s/<id>/paper/tune` | The gift's tune alone (Wrap, step 4; skribl/papers.py), which the players ask for when the gift is opened and play as its paper comes off. |
 | `/s/<id>/poster` | The idle poster the in-post player and the library tiles show: the drawing, or a blank canvas — never the branded card. |
 | `/skribl-pad` | Pad — the record-and-replay editor. |
+| `/skribl-pad/files` | The scripts and styles the Pad's page asks for before it can be drawn on, one address a line. |
 | `/sw.js` | The service worker that opens the editors with no signal (network first, always). |
 <!-- /GEN:ROUTES -->
 

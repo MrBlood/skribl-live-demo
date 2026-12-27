@@ -80000,3 +80000,59 @@ TEMPLATES AND PAGES AS TEXT, not only in those that open them (the search before
 
 LEARNED: A BOX THAT IS LEFT ALONE RESTARTS, AND TAKES A LONG RUN WITH IT (twice this evening, half an hour after a session went
 quiet). What each suite said is kept as it is said, by the commit it was said of, and the run goes on from there.
+
+## After v331 -- The Pad's files come while the splash plays (the owner's idea; Dec 26, night)
+
+THE OWNER'S OWN IDEA, Dec 25: "Is that a huge file?  Can it be loading that when splash is running?" Measured by the speed session on
+Dec 26 and put to them that evening ("does it go in right after Home?", Cal's pick yes): "What's best efficient style", and, told
+what it buys and what it costs, "If it is a good idea, yes." It is: the splash is time a person is already waiting.
+
+WHAT IT DOES. The Pad's first open, and the first after an update, waits on 132 scripts and styles, half a megabyte. While the Home
+Screen app's splash plays, once Home itself is here, they are brought; in a browser's tab, which has no splash, as the finger comes
+down on Make. Nothing of them runs and nothing shows. What came whole is noted, so a later launch asks one 1.8 KB question (18 ms of
+the server) and an update brings what it changed (`social/static/compose.js` bringPad, Skribl's `lib/bringpad.js` and its list).
+
+AN iPHONE WOULD HAVE HAD NOTHING FROM THE FIRST BUILD BUT THE DOWNLOAD, and no check here could say so. Built as the trial was, a page
+fetching quietly into the browser's cache, it was green on thirteen rows and seventeen breaks and measured at 2.4 seconds saved. The
+iPhone engine's walk, asked on GitHub before it merged, had all 132 asked of the server AGAIN as the Pad opened. Taken apart on a side
+branch, one thing at a time (`cal/lab-iphone-engine`, never merged): WebKit keeps apart what was fetched for a page with a service
+worker behind it, for one with none, and by a worker itself, and lends none of it to another. In a tab nothing has a worker and it
+works; in the Home Screen app Blooby's own no-signal worker stands behind Home and Skribl's behind the Pad. Chrome lends everything to
+everybody; and the stopwatches had blocked workers since they were made, so the app they timed was no phone's.
+SO THEY GO WHERE THE PAD WILL LOOK: in the app, into the store of Skribl's own worker, by its rules, that worker asked for ahead as the
+Pad would ask. The worker on people's phones is untouched. Asked of the iPhone's engine again: Draw asks the server for none.
+
+AND ON A THREAD OF THEIR OWN. Fetched on the page's own thread they took 0.3 s of a slow phone, and the splash paid: 5 late frames in
+330 where there had been 2, three turns in nine with sixteen or more. Brought by a worker: 1 late frame in 358, and 1 in 356 without.
+
+BEFORE AND AFTER, a slow phone (4x slower, 1.6 Mbps, 150 ms), its workers there, from tapping Draw to a first line, the Pad's paper on
+the screen in brackets, main and this in turns, four each:
+      the app, opened for the first time ever    4.16 s (1.26)    1.73 s (0.35)
+      the app, the first open after an update    4.11 s (0.97)    1.74 s (0.35)
+      a browser's tab                            4.27 s (0.95)    3.06 s (0.68)
+Once the files are on the phone nothing changes: it is a first open's gain, and an update's.
+
+THREE MORE THINGS IT IS NOT, each found on the way:
+- NOT THE PAD'S PAGE ITSELF, READ FOR ITS NAMES, as the trial did at every launch: 35 KB to learn that nothing had changed, and THAT PAGE
+  HANDS OUT A TOKEN. Asked for quietly behind another, its answer could land after the Pad's own, and leave the Pad holding one its
+  cookie no longer matched. The list is Skribl's (`GET /skribl-pad/files`), read off the page and sent as text, which hands out none.
+- NOT ALL AT ONCE. All 132 together, a Draw pressed in a tab had its first line sooner and its PAPER LATER, 0.94 to 1.86 s: the Pad's own
+  page waited behind them. A dozen at a time, and no more once an editor is over the page.
+- NOT LOST WHEN THE PAGE IS LEFT. The next page of the same launch goes on with it, splash or none.
+
+SHOWN RED: twenty-six breaks, each on its own copy and server, every one by its row (`verify_socialapp` 24, fourteen rows, counted at the
+server and never timed). Two were green at first, and each row now asks what it had missed (the page's own asking; an error in a tab).
+REHEARSED, open and locked, from the version before How it works moved (`harness/tools/rehearse.py`, 39 of 39 and 40 of 40, with a
+second phone): this tree's files brought while the Pad on it was the version before's, the signal gone before it was opened again,
+and the Pad it had kept opened whole. NOT READ COLD: no worker, address or draft on a phone changes, and what it puts there can always
+be asked for again; a helper is the owner's word.
+
+SAID WRONG TO THE OWNER, AND PUT RIGHT: that phones set to save data are left alone (Chrome on Android tells a page; an iPhone does not).
+
+A TIME IS SAID WITH ITS BOX. "1.2 seconds instead of 4" was the last session's box; this one is half again slower (the Pad opened again:
+1.16 s to a first line there, 1.73 here), and the trial itself read 2.65 here. What holds on both is the shape: the first open is
+about as quick as every later one.
+
+ALSO HERE, a check's: `verify_postwords` was red on main once, on a commit of notes alone, in the order two tabs' drawings opened
+in. Both drawings and their words were safe. Made to happen (a late save of the first tab's), then its rows ask what they are for:
+each drawing's words are its own, whichever opens first.

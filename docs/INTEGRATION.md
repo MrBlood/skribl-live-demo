@@ -3179,6 +3179,42 @@ around your Flask app (middleware), pass the Flask app itself; for anything
 that is not a Flask app with Skribl mounted it does nothing and returns 0.
 Skribl's own `gunicorn.conf.py` does this and logs the count and the time.
 
+### The Pad's files, ahead of the Pad (`/skribl-pad/files`, `lib/bringpad.js`)
+
+The first time somebody opens the Pad, and the first time after you update
+Skribl, their browser fetches about half a megabyte of scripts and styles
+before they can draw. If a page of yours comes before the Pad and has a quiet
+moment, it can bring them then. `GET /skribl-pad/files` is the list: every
+script and style the Pad's page asks for before it can be drawn on, in its
+order, one address a line, as text; ask it with the flags you open the Pad
+with. `lib/bringpad.js` is a worker's script that brings what is on it:
+
+```js
+fetch('/skribl-pad/files?compose=1').then(function (r) { return r.text(); }).then(function (list) {
+  if (localStorage.getItem('pad files') === list) return;            // nothing has changed since
+  var w = new Worker(BRINGPAD);                                       // skribl_asset('lib/bringpad.js')
+  w.onmessage = function (e) { if (e.data === 'whole') localStorage.setItem('pad files', list); w.terminate(); };
+  w.postMessage({ list: list, app: false });
+  // and as the Pad opens: w.postMessage('stop'); it asks for the rest itself
+});
+```
+
+Nothing of them runs until the Pad does. They come a dozen at a time, last in
+the browser's queue and on a thread of their own, so your page moves as it did.
+Every address carries its content's hash, so after an update only what changed
+comes down. The list is never kept, and it hands out no CSRF token, so it can
+be asked for behind any page of yours.
+
+`app: true` IS FOR A HOME SCREEN APP, where Skribl's service worker stands
+behind the Pad: the files go into that worker's own store, by its rules, and
+your page first asks for the worker as the Pad would (`/sw.js`, with the first
+of `bp.skribl_worker_scopes()` as its scope). It has to be there: on an iPhone
+the browser's cache lends a file fetched for one page to no page that has a
+worker of its own. The Skribl site does both, while its app's splash plays and,
+in a tab, as a finger comes down on Make (`social/static/compose.js`,
+`bringPad`), for people who are signed in and not where the browser says it is
+saving data.
+
 ### Your own scripts and styles, sent the same way (`pack_static`)
 
 If your site's files are written in comments as Skribl's are, they go out with

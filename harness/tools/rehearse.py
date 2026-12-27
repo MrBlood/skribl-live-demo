@@ -47,6 +47,12 @@ own requests do not hear a browser told it is offline): the Pad and its How it
 works open whole, and so does Flip's, which nobody has opened since. Put back,
 and under this tree again, whole each time.
 
+AND THE PAD'S FILES BROUGHT AHEAD OF IT (Dec 26): another phone with the Pad on
+its Home Screen since the version before. The app is opened on this tree, and
+its files come while the splash plays; the signal goes before the Pad is opened
+again, and the Pad it kept from the version before still opens whole. ASKED
+ONLY WHERE THE TWO VERSIONS' PADS DIFFER: --before a commit whose Pad does.
+
     python3 harness/tools/rehearse.py [locked] [--before origin/main]
 
 About three minutes. Not a suite: run it for a change to where things live, or
@@ -437,7 +443,18 @@ def rehearse(p):
     waited(left_open, "() => window.SkriblHelpReady === true", 15000)
     how_before = how(hand, "/skribl-pad")
     print("  How it works on the phone:", how_before)
-    for q in (making, post, home, settings, drawn, left_open, hand):
+    # ...and another phone with the Pad on its Home Screen, which will not open it again before the signal goes.
+    phone2 = b.new_context(viewport={"width": 402, "height": 812}, is_mobile=True, has_touch=True)
+    phone2.add_cookies(ctx.cookies(BASE))
+    phone2.add_init_script(APP)
+    ahead = phone2.new_page()
+    for _ in range(2):
+        ahead.goto(BASE + "/skribl-pad", wait_until="load")
+        ahead.wait_for_timeout(1300)
+        waited(ahead, "() => window.SkriblHelpReady === true", 15000)
+        ahead.wait_for_timeout(400)
+    before2 = ahead.evaluate("async () => (await (await caches.open('skribl-files-v1')).keys()).map(k => { const u = new URL(k.url); return u.pathname + u.search; })")
+    for q in (making, post, home, settings, drawn, left_open, hand, ahead):
         q.on("pageerror", lambda e: page_errors.append(str(e)))
 
     print("\nTHIS TREE, in its place")
@@ -450,8 +467,25 @@ def rehearse(p):
     hand.wait_for_timeout(900)            # a copy is stored after the page and each file are handed over
     check("How it works opens whole on the phone's page left open since before, and on the Pad opened since",
           whole(how_before) and whole(how_left) and whole(how_now), f"before {how_before}; left open {how_left}; now {how_now}")
+    # THE PAD'S FILES, BROUGHT AHEAD OF IT (Dec 26, social/static/compose.js bringPad): the other phone opens the app on this
+    # tree, its splash plays, and this tree's files come to where the Pad's worker looks, the Pad not opened.
+    app2 = phone2.new_page()
+    app2.on("pageerror", lambda e: page_errors.append(str(e)))
+    app2.goto(BASE + "/", wait_until="load")
+    waited(app2, "() => !!localStorage.getItem('blooby.pad')", 30000)
+    want = (app2.evaluate("() => localStorage.getItem('blooby.pad')") or "").split("\n")
+    has = app2.evaluate("async () => (await (await caches.open('skribl-files-v1')).keys()).map(k => { const u = new URL(k.url); return u.pathname + u.search; })")
+    kept_names = app2.evaluate("async () => { const c = await caches.open('skribl-pages-v1'), r = await c.match('/skribl-pad'); return r ? ((await r.text()).match(/\\/static\\/skribl\\/[^\"']+\\?v=[0-9a-f]+/g) || []) : []; }")
+    fresh, names2 = [u for u in want if u not in kept_names], [u for u in kept_names if u in before2]
+    check("the app opened on this tree by a phone whose Pad is the version before's: every file of this tree's Pad is where the"
+          " Pad's worker looks, and nothing the kept page names has gone",
+          len(want) > 40 and set(want) <= set(has) and len(names2) > 40 and set(names2) <= set(has),
+          f"{len(want)} asked for, {len(fresh)} of them new since the version before; the kept page names {len(names2)}; missing {sorted(set(want) - set(has))[:3]}")
     stop()                                # NO SIGNAL
     how_none, how_flip = how(hand, "/skribl-pad"), how(hand, "/flip")
+    how_ahead = how(ahead, "/skribl-pad")
+    check("...and the signal gone before that phone opened the Pad again: the Pad it kept from the version before opens whole",
+          whole(how_ahead), how_ahead)
     check("...and with no signal: the Pad opens and its How it works is whole, every page of it; and so is Flip's, not opened"
           " since before this tree", whole(how_none) and whole(how_flip), f"the Pad {how_none}; Flip {how_flip}")
     serve(ROOT)

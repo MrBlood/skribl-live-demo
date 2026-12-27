@@ -144,8 +144,12 @@ with sync_playwright() as p:
         c.booted()
         until(c.pg, f"() => ({c.e['lines']})().length !== 0 && ({c.e['lines']})() > 0", timeout=8000)
         there, filed = c.sheet(), c.drafts()
+        # WHICHEVER WAS SAVED LAST OPENS FIRST (verify_twotabs holds which); what is held here is that each drawing's
+        # words are its own. (Main red once, Dec 26, on a commit of notes alone: the first tab's save came after the
+        # second's, both drawings and their words safe, and the row had asked for the one order.)
+        first, other = (THEIRS, MINE) if came == THEIRS else (MINE, THEIRS)
         check(f"{ed}: Open it: the drawing on screen goes to Drafts with the words typed for its post, and the other's own are on the sheet",
-              came == MINE and there == THEIRS and [d["post"] for d in filed] == [MINE], json.dumps({"on the sheet": came, "in Drafts": filed, "then": there}))
+              came == first and there == other and [d["post"] for d in filed] == [first], json.dumps({"on the sheet": came, "in Drafts": filed, "then": there}))
         # That draft opened over the other: each drawing's words go with it.
         c.go(f"{c.e['path']}?draft={filed[0]['id']}" if filed else None)
         until(c.pg, BAR, timeout=2500)
@@ -154,18 +158,18 @@ with sync_playwright() as p:
         c.pg.wait_for_timeout(500)
         there, filed2 = c.sheet(), c.drafts()
         check(f"{ed}: a draft opened over a drawing: its words are on the sheet, and the drawing that made way took its own to Drafts",
-              there == MINE and sorted(json.dumps(d["post"], sort_keys=True) for d in filed2) == sorted(json.dumps(w, sort_keys=True) for w in (MINE, THEIRS)),
+              there == first and sorted(json.dumps(d["post"], sort_keys=True) for d in filed2) == sorted(json.dumps(w, sort_keys=True) for w in (MINE, THEIRS)),
               json.dumps({"on the sheet": there, "in Drafts": filed2}))
         c.kept()
         # NOWHERE ELSE: a post (which carries its caption as its caption, and no copy of the sheet), the menu's file, a
         # file from the list.
-        out = c.pg.evaluate(f"""async (id) => {{ const has = (d) => JSON.stringify(d).indexOf('harbour') >= 0;
+        out = c.pg.evaluate(f"""async ([id, word]) => {{ const has = (d) => JSON.stringify(d).indexOf(word) >= 0;
           let saved = null; const make = URL.createObjectURL; URL.createObjectURL = (b) => {{ saved = b; return make.call(URL, b); }};
           const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () {{}};
           try {{ await SkriblSavedDrafts.saveFile({{ id }}); }} finally {{ HTMLAnchorElement.prototype.click = click; URL.createObjectURL = make; }}
           const text = saved ? await saved.text() : '';
-          return {{ post: 'post' in ({c.e['sent']})(), file: has(({c.e['file']})()), 'a file from Drafts': text.indexOf('harbour') >= 0, 'that file is a drawing': text.indexOf('"frames"') >= 0 }}; }}""",
-                            filed[0]["id"] if filed else "")
+          return {{ post: 'post' in ({c.e['sent']})(), file: has(({c.e['file']})()), 'a file from Drafts': text.indexOf(word) >= 0, 'that file is a drawing': text.indexOf('"frames"') >= 0 }}; }}""",
+                            [filed[0]["id"] if filed else "", first["caption"]])
         check(f"{ed}: ...and they go nowhere else: not in a post, nor in a file, the menu's or one saved from the list of drafts",
               out == {"post": False, "file": False, "a file from Drafts": False, "that file is a drawing": True}, json.dumps(out))
         # A draft with none leaves none on the sheet.
