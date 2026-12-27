@@ -842,7 +842,8 @@ let _saveT = null;
 // media-spill paths still show "Saving…" while a multi-megabyte write is
 // genuinely pending, and 'failed'/'saved-no-media' still persist.
 var _flipDirty = false;   // an edit since the last save (scheduleSave sets it, saveNow clears it)
-function scheduleSave(){ beatRefit(); _flipDirty = true; if(window.SkriblKeep) window.SkriblKeep.changed(); clearTimeout(_saveT); _saveT = setTimeout(saveWhenLifted, 800);
+function scheduleSave(){ beatRefit(); _flipDirty = true; flipWrap.store();   // (a paper changed sets out at once, as the Pad's)
+  if(window.SkriblKeep) window.SkriblKeep.changed(); clearTimeout(_saveT); _saveT = setTimeout(saveWhenLifted, 800);
   if (typeof updateFlipEmptyHint === 'function') updateFlipEmptyHint(); }
 // media:false drops the base64 bytes but keeps photo/musicMeta, so a restore can
 // rebuild everything except the files themselves and prompt the user to re-add
@@ -1104,8 +1105,9 @@ const flipBytes = (flipSlot && window.SkriblOtherTab.bytes && window.SkriblDraft
 }) : null;
 // What this page holds, written yet or not: what is on it, what the store still owes it, and what New has put away, while its Undo can bring it back.
 function flipHolds(){
-  const o = (clearFramesBackup && clearFramesBackup.owed) || {}, id = (m) => (m && (m.id || m.to)) || null;
-  return [...flipPhoto.ids(), ...flipSong.ids(), ...flipWrap.ids(), id(pendingPhotoMeta), id(pendingMusicMeta), id(o.photo), id(o.music), id(o.wrap)].filter(Boolean);
+  const b = clearFramesBackup || {}, o = b.owed || {}, f = b.files || {}, id = (m) => (m && (m.id || m.to)) || null;
+  return [...flipPhoto.ids(), ...flipSong.ids(), ...flipWrap.ids(), id(pendingPhotoMeta), id(pendingMusicMeta),
+          id(o.photo), id(o.music), id(o.wrap), ...flipPhoto.ids(f.photo || null), ...flipSong.ids(f.music || null)].filter(Boolean);
 }
 let _sweepT = 0;
 function flipSweepSoon(){ if(!flipBytes) return; clearTimeout(_sweepT); _sweepT = setTimeout(() => { flipBytes.sweep(); }, 5000); }
@@ -1127,9 +1129,13 @@ const flipWrap = window.SkriblWrapBytes.keeper(Object.assign(flipKeeps('flip:wra
   places: () => Promise.all([flipOldWhole(), flipBytes.places('flip:wrap')]).then(([old, list]) =>
     (old && old.wrap && old.wrap.paper ? [{ rec: { json: JSON.stringify(old.wrap.paper) }, id: null }] : []).concat(list))
 }));
-// The whole flip as the code before this kept it, or null (read once a visit, and only by a copy that names no key).
+// The whole flip as the code before this kept it, or null: asked only by a copy that names no key, once for all three of
+// its files (a refusal is not remembered, nor is what came: asked again, the store is asked again).
 let _oldWhole = null;
-function flipOldWhole(){ return _oldWhole || (_oldWhole = flipBytes.find('flip:draft', null, null).then((f) => f && f.rec && f.rec.json ? JSON.parse(f.rec.json) : null)); }
+function flipOldWhole(){
+  return _oldWhole || (_oldWhole = flipBytes.find('flip:draft', null, null).then((f) => f && f.rec && f.rec.json ? JSON.parse(f.rec.json) : null)
+    .finally(() => { _oldWhole = null; }));
+}
 // The slot's copy of the flip on this page.
 function flipCopy(){ return serializeFlip({ media: false, recipes: true, pack: true }); }
 // THE DRAFT'S SHAPE, NOTED BESIDE IT (the calm open, part 2; lib/chromefit.js
@@ -1219,6 +1225,9 @@ function saveNow(){
     showAutosaveStatus('failed');
   }
 }
+// A file has just come to the page: its bytes set out now, not at the save (the Pad's rule), so a page put away a moment
+// after a pick has them on their way.
+function fileCame(){ holdFiles(); scheduleSave(); }
 // The photo, the song and the paper as they stand: what is new sets out for the store, what is gone is let go.
 function holdFiles(){
   if (!flipBytes) return;
@@ -1263,7 +1272,7 @@ function flipStands(){
   const st = filesState();
   if (st === 'failed' || (!flipBytes && (bgImage || musicData || wrapHeavy()))) return 'saved-no-media';
   if (st === 'saving') return 'saving';
-  return (_pillPending() || (storeOwes() && !_mediaFetchPending)) ? 'saved-no-media' : 'saved';
+  return (_pillPending() || (flipWrap.owed() && !flipWrap.seeking())) ? 'saved-no-media' : 'saved';
 }
 // One of them has landed, or would not: the pill says it if it is still up for this save (never conjured).
 function flipKept(){
@@ -6881,8 +6890,8 @@ function setBgImage(dataURL, file){ bgImage=dataURL; photoEnabled=true;
     if(typeof m.offY==='number') photoOffY=m.offY;
     photoEnabled = m.enabled!==false;
     pendingPhotoMeta=null; }
-  loadBgImageObj(()=>{ redrawAll(); }); syncMediaUI(); scheduleSave(); }
-function removeBgImage(){ bgImage=null; bgImageObj=null; imageName=''; reposMode=false; pendingPhotoMeta=null; redrawAll(); syncMediaUI(); scheduleSave(); }
+  loadBgImageObj(()=>{ redrawAll(); }); syncMediaUI(); fileCame(); }
+function removeBgImage(){ bgImage=null; bgImageObj=null; photoBlob=photoBlobFor=null; imageName=''; reposMode=false; pendingPhotoMeta=null; redrawAll(); syncMediaUI(); scheduleSave(); }
 imageInput.addEventListener('change',async e=>{ const file=e.target.files&&e.target.files[0]; e.target.value='';
   const _seq=++imageSelectionSeq; if(!file) return;
   flipReading.image=_seq;
@@ -7024,7 +7033,7 @@ function setMusic(dataURL, file){ if(audioEl){ try{audioEl.pause();}catch(_){}} 
   musicPickedFor = pickedFor(pendingMusicMeta, musicName);
   musicEnabled=true; trimStart=0; trimEnd=null; audioDuration=0; loopCrossfadeMs=0; musicTempo=null; loopCutOnSilence=true; currentAudioBuffer=null; musicFresh=true;
   resetMusicView();
-  ensureAudio(); decodeForWaveform(); syncMediaUI(); scheduleSave(); }
+  ensureAudio(); decodeForWaveform(); syncMediaUI(); fileCame(); }
 function removeMusic(){ musicSelectionSeq++; if(typeof stopLoopPreview==='function') stopLoopPreview(); if(audioEl){ try{audioEl.pause();}catch(_){}} audioEl=null;
   forgetMusicBytes(); musicData=null; musicName=''; currentAudioBuffer=null; loopCrossfadeMs=0; musicTempo=null; loopCutOnSilence=false; pendingMusicMeta=null; musicFresh=false;
   if(typeof setCrossfadeUI==='function') setCrossfadeUI();
@@ -8349,7 +8358,7 @@ function putMusicBack(k){
   forgetMusicBytes(); if(k.blob){ musicBlob=k.blob; musicBlobFor=k.data; }   // its bytes come back with it
   musicData=k.data; musicName=k.name; currentAudioBuffer=k.buffer; audioDuration=k.duration; trimStart=k.start; trimEnd=k.end;
   loopCrossfadeMs=k.ms; musicTempo=k.tempo; loopCutOnSilence=k.cut; musicEnabled=k.enabled; audioEl=null; musicFresh=false;
-  setCrossfadeUI(); syncMediaUI(); scheduleSave();
+  setCrossfadeUI(); syncMediaUI(); fileCame();
 }
 function binMusicAgain(){
   flipBinAgain = true;
@@ -13043,10 +13052,12 @@ function clearAllPages(opts){
   // back. This page goes on holding their keys while its Undo can bring them back (flipBytes `live`), and a copy that
   // waits for the Studio names them itself.
   const owed = storeOwes() ? { photo: bgImage ? null : pendingPhotoMeta, music: musicData ? null : pendingMusicMeta, wrap: flipWrap.owed() ? flipWrap.say() : null } : null;
+  // ...and its files as this page keeps them: brought back by its Undo they are under the keys they had, nothing written again.
+  const files = doc ? { photo: flipPhoto.file(), music: flipSong.file() } : null;
   flipDocGen++;
   if(flipSlot) flipSlot.leave();   // (these pages may still be on another tab: lib/othertab.js)
   const _draftId = window.SkriblSavedDrafts ? window.SkriblSavedDrafts.forget() : null;   // a new Skribl is a new draft
-  clearFramesBackup = { doc: doc, owed: owed, frames: frames.map(deepCopy), idx: idx, fps: fps, subdiv: subdiv, beat: beatBars, draftId: _draftId,
+  clearFramesBackup = { doc: doc, owed: owed, files: files, frames: frames.map(deepCopy), idx: idx, fps: fps, subdiv: subdiv, beat: beatBars, draftId: _draftId,
                         bg: bgColor, grain: bgGrain, takes: flipTakes, before: flipBefore,
                         // ...and its shape, which New Skribl may change (its page in the ⋯ menu).
                         cw: CW, ch: CH,
@@ -13119,6 +13130,7 @@ function restoreClear(){
     // load the saved drafts use (which retires the backup itself).
     const b = clearFramesBackup;
     applyFlipDraftObject(b.doc);
+    flipPhoto.again(b.files.photo); flipSong.again(b.files.music);
     if(b.cw && b.ch) { applyCanvasSize(b.cw, b.ch); syncCanvasSeg(); }   // the shape it was drawn on
     if(b.name && window.SkriblName) window.SkriblName.restore(b.name);
     if(window.SkriblSavedDrafts) window.SkriblSavedDrafts.resume(b.draftId);

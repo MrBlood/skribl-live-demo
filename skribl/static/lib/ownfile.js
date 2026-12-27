@@ -22,7 +22,8 @@
  *   photo.back(of, name, make, id)    the store has given these back, from under `id` (null: from before there were keys)
  *   photo.id()                        what a copy names it by, or null
  *   photo.state()                     'none' | 'saving' | 'durable' | 'failed'
- *   photo.ids()                       every key this page holds for it, written yet or not
+ *   photo.file()                      the file as it is kept, for New to put away; photo.again(it), for its Undo
+ *   photo.ids()                       every key this page holds for it, written yet or not; photo.ids(it), for one put away
  *   photo.there()                     is it in the store still? A list of promises: what is gone is written again
  *
  * WHAT IS UNDER AN ID NEVER CHANGES: another file is another id. NOTHING HERE
@@ -43,10 +44,12 @@
     function put(mine) {
       var b = cfg.bytes(), blob = b && mine.make(), n = mine.n = (mine.n || 0) + 1;
       function end(state, e) {
-        if (file !== mine || mine.n !== n || mine.state !== 'saving') return;   // another file since, or given up already
+        if (mine.n !== n || mine.state !== 'saving') return;   // given up already
         clearTimeout(timer);
-        mine.state = state;
+        mine.state = state;                                    // (said of one New has put away too: its Undo may bring it back)
         if (e) console.error('[skribl] ' + cfg.what + ' bytes: ' + e);
+        if (state === 'durable') mine.quiet = false;
+        if (file !== mine) return;                             // another file since
         if (state === 'durable' && mine.was) { mine.was = null; cfg.name(); }
         cfg.changed();
       }
@@ -67,8 +70,9 @@
       if (file.state === 'none' || file.state === 'failed') put(file);
     }
     function back(of, name, make, id) {
-      file = { of: of, name: name, make: make, id: id || null, was: id ? null : { id: null }, state: id ? 'durable' : 'none' };
-      if (!id) setTimeout(cfg.name, 3000);   // from before there were keys: one of its own, behind everything
+      file = { of: of, name: name, make: make, id: id || null, was: id ? null : { id: null }, state: id ? 'durable' : 'none', quiet: !id };
+      // From before there were keys: one of its own, behind everything, and quietly (its bytes are kept, where they were).
+      if (!id) setTimeout(cfg.name, 3000);
     }
     function there() {
       var mine = file, b = cfg.bytes();
@@ -77,8 +81,12 @@
     }
     return { hold: hold, back: back, there: there,
              id: function () { return file ? (file.was ? file.was.id : file.id) : null; },
-             state: function () { return file ? file.state : 'none'; },
-             ids: function () { return file ? [file.id, file.was && file.was.id].filter(Boolean) : []; } };
+             state: function () { return file ? (file.quiet ? 'durable' : file.state) : 'none'; },
+             file: function () { return file; }, again: function (it) { file = it; },
+             ids: function (it) {
+               var f = it === undefined ? file : it;
+               return f ? [f.id, f.was && f.was.id].filter(Boolean) : [];
+             } };
   }
 
   global.SkriblOwnFile = { keeper: keeper };
