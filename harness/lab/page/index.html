@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>A drawing and its words</title>
-<meta name="claude:search" content="An interactive mock-up of a drawing with a second side for its words. A cat drawing and a short handwritten poem share one sheet of paper, with two tabs, Skribl and Bloob, on its top edge; pressing the other makes the tab glide over and the drawing move aside. Tried on a life-size phone in a home feed, on a post and in a drawing editor, in light and dark, with pictures of a gallery, typing with a keyboard, a posting sheet, a flipbook editor and a computer. Lilac and cream, soft and hand-drawn.">
+<meta name="claude:search" content="An interactive mock-up of a drawing with a second side for its words. A cat drawing and a short handwritten poem share one sheet of paper, with two tabs, Skribl and Bloob, on its top edge; pressing the other makes the tab glide over and the drawing move aside. Tried on a life-size phone in a home feed, on a post and in a drawing editor, in light and dark, with pictures of typing with a keyboard, a posting sheet, a flipbook editor and a computer. Lilac and cream, soft and hand-drawn.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="paper.css">
 <style>
@@ -46,7 +46,7 @@ table{border-collapse:collapse;font-size:15px;margin-top:14px;max-width:760px;wi
 @media(prefers-reduced-motion:reduce){.now.show{animation:none}.ph>.other{transition:none}}
 .tag{position:absolute;left:50%;bottom:13px;transform:translateX(-50%);height:40px;display:flex;align-items:center;gap:7px;padding:0 14px 0 10px;border-radius:20px;background:rgba(255,255,255,.68);-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);color:#3a24a8;font:600 14px system-ui,sans-serif;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 .5px rgba(20,23,29,.14),0 1px 2px rgba(10,6,30,.16);pointer-events:none;transition:opacity .16s ease;z-index:3}
 .tag.off{opacity:0}.yes{margin-top:18px}details{margin-top:60px;border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer;font-weight:700;font-size:19px;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}summary::-webkit-details-marker{display:none}summary::before{content:'';width:9px;height:9px;border-right:2.5px solid var(--deep);border-bottom:2.5px solid var(--deep);transform:rotate(-45deg);transition:transform .2s ease;margin:0 4px 0 2px}details[open] summary::before{transform:rotate(45deg)}
-ul.plain{margin:6px 0 0;padding:0 0 0 20px;max-width:62ch}ul.plain li{background:none;box-shadow:none;border-radius:0;padding:3px 0}ul.plain li::before{content:none}.shots.short img{aspect-ratio:402/470;object-fit:cover;object-position:0 100%}
+ul.plain{margin:6px 0 0;padding:0 0 0 20px;max-width:62ch}ul.plain li{background:none;box-shadow:none;border-radius:0;padding:5px 0}ul.plain li::before{content:none}.shots.short img{aspect-ratio:402/470;object-fit:cover;object-position:0 100%}
 @media(prefers-reduced-motion:reduce){.tag,summary::before{transition:none}}
 </style>
 </head>
@@ -61,10 +61,6 @@ ul.plain{margin:6px 0 0;padding:0 0 0 20px;max-width:62ch}ul.plain li{background
 </div></div>
 <p class="say4" id="say4" aria-live="polite"></p>
 <div class="try" id="try"><div class="ph light" data-th="light"></div><div class="ph dark" data-th="dark"></div></div>
-
-<h2>The Gallery</h2>
-<p>A little lilac tab behind a picture says there's a Bloob. No word on it, and nothing moves to make room. It's the same on a profile and in your Studio.</p>
-<div class="shots" id="gals"></div>
 
 <h2>Writing on your phone</h2>
 <p>Tap the paper and the top bar slips away, so your words, their tools and the keyboard all fit. Press Aa and the styles come up in the keyboard's place.</p>
@@ -81,24 +77,21 @@ ul.plain{margin:6px 0 0;padding:0 0 0 20px;max-width:62ch}ul.plain li{background
 <h2>On a computer</h2>
 <div class="desks" id="desks"></div>
 
-<h2>Four things to say yes to</h2>
-<p>Each has my answer, so “all yes” is a whole reply.</p>
-<ol>
-  <li><b>Home</b><span>Both tabs stand on the card, only where there is a Bloob. The words are there whole, with nothing on top of them, and a tap writes them out.</span></li>
-  <li><b>The Gallery, a profile and the Studio</b><span>A little lilac tab behind the picture, with no word on it.</span></li>
-  <li><b>Writing on a phone</b><span>The top bar slips away while the keyboard is up, and comes back when it goes.</span></li>
-  <li><b>Posting</b><span>The Bloob goes with the drawing, unless you choose “Just for me”.</span></li>
-</ol>
-
-<details><summary>What you've already said yes to</summary>
+<h2>What you've said yes to</h2>
 <ul class="plain">
   <li>The tabs say Skribl and Bloob. In the editors they say Pad or Flip, and Bloob.</li>
   <li>The tab glides to the word you press, and the drawing moves aside with it.</li>
+  <li>On Home both tabs stand on the card, only where there is a Bloob. The words are there whole, with nothing on top of them, and a tap writes them out.</li>
+  <li>The Gallery, a profile and the Studio stay exactly as they are. You find a Bloob when you open the drawing.</li>
+  <li>While you type on a phone the top bar slips away, and it comes back when the keyboard goes.</li>
+  <li>When you post, the Bloob goes with the drawing, unless you choose “Just for me”.</li>
   <li>To begin with, a Bloob is words, in Text's five styles, any size and ink, on as many lines as you like.</li>
   <li>The words write themselves, and stay words underneath, to be copied, searched and read aloud.</li>
   <li>You can change them after you post, and it says edited.</li>
   <li>The title names it, a post's words are what you say to people, and the Bloob is part of the art.</li>
 </ul>
+
+<details><summary>Full screen, and a tall drawing</summary>
 <div class="shots" id="seen"></div>
 </details>
 
@@ -192,16 +185,15 @@ requestAnimationFrame(function tick(t) { const d = Math.min(100, t - (was || t))
 
 const fig = (src, cap, alt) => `<figure><img ${/^desk/.test(src) ? 'width="1440" height="900"' : 'width="402" height="812"'} src="img/${src}.webp" alt="${alt}"><figcaption>${cap}</figcaption></figure>`;
 const row = (id, list) => { $(id).innerHTML = list.map((x) => fig(...x)).join(''); };
-row('#gals', [['gal-now-light', 'Today', 'The Gallery today'], ['gal-light', 'Three of these have a Bloob', 'The Gallery with a small lilac tab behind three pictures'], ['gal-dark', 'Dark', 'The same in dark']]);
 row('#writes', [['pad-light-2', 'Nothing written yet: one quiet line', 'An empty Bloob in the Pad'], ['write-type-light', 'Typing', 'The words, their tools and the keyboard, with no top bar'], ['write-style-light', 'Aa pressed: the styles', 'The styles in the keyboard\u2019s place'], ['write-tall-light', 'A tall page: the line you\u2019re on stays in view', 'A tall page while typing'], ['write-type-dark', 'Dark', 'Typing in dark']]);
 row('#posts', [['post-light', 'Before it goes', 'The Post sheet with two tabs on its picture and a choice for the Bloob'], ['post-dark', 'Dark', 'The same in dark']]);
 row('#flips', [['flip-light', 'Flip and Bloob', 'The Bloob side of a flip'], ['flip-dark', 'Dark', 'The same in dark']]);
-row('#desks', [['desk-home-light', 'Home', 'A card on Home on a computer, its words showing'], ['desk-gal-light', 'The Gallery', 'The Gallery on a computer, three pictures with a small lilac tab'], ['desk-pad-light', 'The Pad, the styles open beside the paper', 'The Pad on a computer, on its Bloob side'], ['desk-pad-dark', 'Dark', 'The same in dark'], ['desk-flip-light', 'Flip', 'Flip on a computer, on its Bloob side'], ['desk-home-dark', 'Home, dark', 'A card on Home in dark'], ['desk-light-0', 'A post', 'A post on a computer'], ['desk-dark-1', 'A post, on Bloob, dark', 'The words on a computer in dark']]);
+row('#desks', [['desk-home-light', 'Home', 'A card on Home on a computer, its words showing'], ['desk-pad-light', 'The Pad, the styles open beside the paper', 'The Pad on a computer, on its Bloob side'], ['desk-pad-dark', 'Dark', 'The same in dark'], ['desk-flip-light', 'Flip', 'Flip on a computer, on its Bloob side'], ['desk-home-dark', 'Home, dark', 'A card on Home in dark'], ['desk-light-0', 'A post', 'A post on a computer'], ['desk-dark-1', 'A post, on Bloob, dark', 'The words on a computer in dark']]);
 row('#seen', [['toob-light', 'BloobToob', 'A cat full screen with two tabs on its paper'], ['tall-post-light', 'A tall drawing on a post', 'A tall drawing with tabs'], ['tall-toob-light', 'And in BloobToob', 'The same full screen'], ['pad-tall-light', 'A new Pad', 'An empty Pad with two tabs']]);
 
 // Contrast, as painted: ink on its own ground.
 const L = (h) => { const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, C = (a, b) => { const [x, y] = [L(a), L(b)].sort((p, q) => q - p); return ((x + .05) / (y + .05)).toFixed(2) + ' : 1'; };
-$('#nums').innerHTML = [['The tab you are on, its word on the paper', C('#1f1b2e', '#f6f2ea')], ['The tab you press, its word on lilac', C('#4527c4', '#e2d9ff')], ['The words\u2019 ink on the paper', C('#1f1b2e', '#f6f2ea')], ['\u201cWrite what it means to you\u201d on the paper', C('#5c6270', '#f6f2ea')], ['The Gallery\u2019s little tab, its line on the light page', C('#8b70ee', '#f7f5fa')], ['The same tab, its lilac on the dark page', C('#e2d9ff', '#0d0f16')]].map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+$('#nums').innerHTML = [['The tab you are on, its word on the paper', C('#1f1b2e', '#f6f2ea')], ['The tab you press, its word on lilac', C('#4527c4', '#e2d9ff')], ['The words\u2019 ink on the paper', C('#1f1b2e', '#f6f2ea')], ['\u201cWrite what it means to you\u201d on the paper', C('#5c6270', '#f6f2ea')]].map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
 }</script>
 </body>
 </html>
