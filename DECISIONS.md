@@ -80550,3 +80550,24 @@ pressed at once, inside the three seconds. It looks for help after six seconds n
 it asked for through one. `verify_learncard` held one asking back and let that one go; there are two now (the bytes, then the script), and its hold has a switch.
 
 FLIP: the same file, both editors.
+
+## After v331 -- Main red after #1572, and three of it were the Pad's own: what the two tabs lay over (Dec 27, 4:05 to 5 PM)
+
+SEVEN SHARDS, FOUR SUITES AND A LIST, none of them run before that merge. The Pad's paper had two tabs in the middle of its top edge, standing over the bar, and the paper twelve
+pixels less; what else is in that place, or counts on that size, was not asked. IT WAS ON BLOOBY FOR TWO HOURS.
+- `verify_replayspeed`, both lanes. THE PAD'S OWN, on a desk: the watching speeds open from Play just where the tabs stand, and 8x, 16x and Fit lay under them and could not be pressed. The
+  tabs give way to what hangs from one of the bar's buttons now, as they do to the name's bar, and come back as it shuts (`lib/modetab.js` `saidOver`).
+- FOUND BESIDE IT, by looking as a newcomer does: "You're recording. Tap Done when you're finished.", at somebody's first line, lay on both tabs. It hangs under Done, so the tabs give
+  way to it too. NO CHECK MEETS IT: it keeps away from whoever automates a browser, unless it is asked for (`__skriblTakeHintForce`). Any other hint comes in under the tabs, as a toast does.
+- `verify_drawerside`, one lane. THE PAD'S OWN, and half a pixel: the paper is put on whole pixels 160 ms after it last moved, and nothing told it that a drawer was carrying it, so it was
+  put there half way, a step back in the glide: 18 of 40, up to 0.6 px. It waits until nothing carries it now: 0 of 40.
+- `verify_musicdoors`: the check's. On the second iPhone SE held sideways the drawing is just enough smaller that a drawer opens beside it, as on every bigger phone, where it opened
+  below; the page has nothing to scroll there any more. Looked at: the timeline's copy still shows over the drawer's own column. The row asks the first SE now, 568 by 320.
+- `verify_visual`: the check's. It read the paper's top edge in its middle, where the tabs stand. A fifth of the way along now.
+- THE LIST: `verify_padbloob` posts, so it is not the same on both databases, and comes off `SAME_ON_BOTH`.
+- AND FOUND WHILE FLIP'S SIDE WAS BUILT: a loop sounding in the music drawer went on sounding on the words' side, its button put away with the drawer. Turned over, it stops.
+
+LEARNED: SOMETHING NEW THAT STANDS ON THE EDGE OF THE PAPER RUNS EVERY SUITE THAT OPENS SOMETHING THERE, or reads that edge: `verify_replayspeed`, `verify_drawerside`, `verify_musicdoors`,
+`verify_visual`, `verify_tips`, beside `verify_hello`. It is a rule in WORKING-AGREEMENTS now. And a hint that hides from the checks is looked at by hand.
+
+SHOWN RED: `verify_padbloob` part 15, four rows, each red on main; and the four suites above.

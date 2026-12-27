@@ -21,6 +21,8 @@ page whose own files for them never came as on one that has them.
  10. the tools: a style, a size, a line, an ink, an outline, each kept with the words; a slider's run is one step of Undo; the next one begins as the last looked.
  11. a phone: the bar away and the tabs seen while the keyboard is up; a drawer in the keyboard's place, the tools standing still from one to the next;
      and what is said comes in under the tabs, never on them.
+ 15. the tabs and what else is there: they give way to what hangs from one of the bar's buttons (a desk's speeds, a hint about Done) and come back; and the
+     paper is put on whole pixels only at rest, never while a drawer carries it; and a loop sounding in the music drawer stops as the paper is turned.
  12. the Studio: words first and a drawing after is one piece; a save says `null` where there are none; a piece released stays there with its words.
  13. a look nobody could have made (a file's, a newer page's): the paper stands all the same; Yours on a device with no hand is stood in for, and kept.
  14. after a post the copy with the words stays, and the sheet had said they stay with you.
@@ -28,11 +30,15 @@ page whose own files for them never came as on one that has them.
 PADBLOOB_ONLY=<n>[,<m>] runs those rows (calibration). PADBLOOB_ENGINE=webkit asks another engine (cal/lab-iphone-engine, harness/lab/pad).
 """
 import gzip
+import io
 import json
+import math
 import os
 import re
+import struct
 import sys
 import tempfile
+import wave
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -113,6 +119,15 @@ class Pad:
         return self.pg.evaluate(SLOT)
 
 
+def song(seconds=6, rate=8000, f0=220.0):
+    buf = io.BytesIO()
+    w = wave.open(buf, "wb")
+    w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate)
+    w.writeframes(b"".join(struct.pack("<h", int(9000 * math.sin(2 * math.pi * f0 * i / rate))) for i in range(int(seconds * rate))))
+    w.close()
+    return dict(name="s.wav", mimeType="audio/wav", buffer=buf.getvalue())
+
+
 def contrast(a, b):
     def lum(c):
         v = [x / 255 for x in c]
@@ -170,7 +185,6 @@ with sync_playwright() as pw:
         p.ctx.close()
         # As painted, down a column clear of each word: every line one row of the screen's own pixels, and the one that is up one piece with its paper.
         from PIL import Image
-        import io
         thin = []
         for scheme in ("light", "dark"):
             for dsf in (3, 2, 1):
@@ -985,6 +999,65 @@ with sync_playwright() as pw:
         p.pg.wait_for_timeout(300)
         kept = p.pg.evaluate(SLOT)
         check("the Post sheet says the words stay, only where there are some; what is posted says nothing of them; and once it is, this device's copy still has them with the drawing", none is True and "stays with you" in line[0] and line[1] and len(sent) == 1 and "bloob" not in json.dumps(sent[0]) and POEM.split("\n")[0] not in json.dumps(sent[0]) and kept and kept["bloob"]["text"] == POEM and kept["strokes"], json.dumps([none, line, len(sent), kept and kept.get("bloob")]))
+        p.ctx.close()
+
+    @part(15)
+    def _():
+        # A DESK'S WATCHING SPEEDS hang from the bar where the tabs stand: 8x, 16x and Fit lay under them and could not be pressed (main after #1572).
+        TOPS = "() => [...document.querySelectorAll('#padSpeed .rl-chips button')].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(), a = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!a && e.contains(a); })"
+        AWAY = "() => [getComputedStyle(document.getElementById('modeTab')).opacity, document.getElementById('modeTab').classList.contains('away')]"
+        p = Pad(b)
+        p.line()
+        p.pg.wait_for_timeout(300)
+        p.pg.click("#padSpeed .rl-speed")
+        waits.settle(p.pg, 500)
+        menu = [p.pg.evaluate(TOPS), p.pg.evaluate(AWAY)]
+        r = p.pg.locator("#padSpeed .rl-chips button[data-r='16']").bounding_box()
+        p.pg.mouse.click(r["x"] + r["width"] / 2, r["y"] + r["height"] / 2)      # (whatever is there: under the tabs, it was the tabs)
+        waits.until(p.pg, "() => !document.getElementById('modeTab').classList.contains('away')", "the tabs again", 6000)
+        waits.settle(p.pg, 500)
+        shut = [p.pg.evaluate("() => localStorage.getItem('skribl_replay_rate')"), p.pg.evaluate(AWAY)]
+        check("a desk's watching speeds open where the tabs stand, and the tabs give way: all eight are what a press on them meets, 16x is picked by one, and the tabs are there again as it shuts",
+              menu == [[True] * 8, ["0", True]] and shut == ["16", ["1", False]] and not p.errs, json.dumps([menu, shut, p.errs]))
+        p.ctx.close()
+        # A HINT ABOUT A BUTTON HANGS UNDER IT: "Tap Done when you're finished", at somebody's first line, lay on both tabs. (Shown to nobody who automates a
+        # browser, unless it is asked for.)
+        p = Pad(b, before=lambda g: g.add_init_script("window.__skriblTakeHintForce = true;"), **PHONE)
+        p.line(done=False)
+        waits.until(p.pg, "() => document.querySelector('.skribl-hint--under.in')", "the hint about Done")
+        waits.settle(p.pg, 500)
+        gave = p.pg.evaluate(AWAY)
+        p.pg.click("#recordBtn")
+        waits.until(p.pg, "() => !document.getElementById('modeTab').classList.contains('away')", "the tabs again", 6000)
+        waits.settle(p.pg, 500)
+        back = p.pg.evaluate(AWAY)
+        p.turn()
+        check("a hint that hangs under Done (somebody's first line) is not on the tabs: they give way while it is up, and are there again, to be pressed, once Done is", gave == ["0", True] and back == ["1", False] and not p.errs, json.dumps([gave, back, p.errs]))
+        p.ctx.close()
+        # A DRAWER OPENING BESIDE THE PAPER CARRIES IT, and half a pixel given to it on its way was a step back (18 of 40, on main after #1572).
+        GO = """(open) => new Promise((ok) => { const f = document.querySelector('.canvas-wrap'), out = [], t0 = performance.now(); _padDrawerCtl.open(open ? 'draw' : null);
+          const go = () => { out.push(f.getBoundingClientRect().left); if (performance.now() - t0 < 760) requestAnimationFrame(go); else ok(out); }; requestAnimationFrame(go); })"""
+        carried = []
+        for w in (1366, 1281, 1200):
+            p = Pad(b, viewport={"width": w, "height": 860})
+            p.pg.wait_for_timeout(500)
+            for opens in (True, False, True, False):
+                xs, way = p.pg.evaluate(GO, opens), -1 if opens else 1
+                carried.append([w, opens, round(max((a - c) * way for a, c in zip(xs, xs[1:])), 3), round(abs(xs[-1] - xs[0])), xs[-1] % 1])
+            p.ctx.close()
+        check("a drawer opening or shutting beside the paper carries it one way, never a hair back, and at rest it is on a whole pixel again", all(c[2] <= .05 and c[3] > 60 and c[4] == 0 for c in carried), json.dumps(carried))
+        # A LOOP SOUNDING IN THE MUSIC DRAWER, whose button goes away with the drawer: nothing in view would have stopped it.
+        p = Pad(b)
+        p.pg.evaluate("() => _padDrawerCtl.open('music')")
+        p.pg.set_input_files("#musicInput", song())
+        waits.until(p.pg, "() => !!currentAudioBuffer", "a song")
+        p.pg.wait_for_timeout(400)
+        p.pg.click("#previewLoopBtn")
+        waits.until(p.pg, "() => previewingLoop && _waLoop.playing()", "its loop", 5000)
+        p.turn()
+        quiet = p.pg.evaluate("() => [previewingLoop, _waLoop.playing(), document.getElementById('musicHearLabel').textContent]")
+        p.turn("skribl")
+        check("a loop sounding in the music drawer stops as the paper is turned over, its button away with the drawer, and is still there to hear", quiet[:2] == [False, False] and "Hear" in quiet[2] and p.pg.evaluate("() => !!currentAudioBuffer") and not p.errs, json.dumps([quiet, p.errs]))
         p.ctx.close()
     b.close()
 
