@@ -93,17 +93,22 @@
   {#- How it works, once: its pages, then its own scripts in the page's old order,
       then the search started (each editor did that as it booted, when they came
       with the page). window.SkriblHelpReady says all of it is in. A load that
-      fails is asked for again by the next call. #}
+      fails is asked for again by the next call.
+
+      THE SIX ARE ASKED FOR TOGETHER, by fetch(), and each is put in the page once it
+      is on the phone and the one before it has run. NEVER THROUGH A `preload` (it
+      was, until Dec 27): the iPhone's engine keeps one that failed and answers
+      every later asking for that file with it, so a file lost once was lost until
+      the page was opened again, and Retry did nothing. #}
   var HELP = ['helppages', 'helpsearch', 'helplearn', 'ask', 'drawalong', 'book'];
+  function fetched(name) {
+    return fetch(window.SKRIBL_VENDOR[name], { credentials: 'same-origin' }).then(function (r) { return r.arrayBuffer(); }).catch(function () { /* lost: its script, asked for next, says so */ });
+  }
   window.skriblLoadHelp = function () {
     if (window._skriblHelp) return window._skriblHelp;
-    HELP.forEach(function (name) {
-      var l = document.createElement('link');
-      l.rel = 'preload'; l.as = 'script'; l.href = window.SKRIBL_VENDOR[name];
-      document.head.appendChild(l);
-    });
-    window._skriblHelp = HELP.reduce(function (before, name) {
-      return before.then(function () { return window.skriblLoadVendor(name); });
+    var here = HELP.map(fetched);
+    window._skriblHelp = HELP.reduce(function (before, name, i) {
+      return before.then(function () { return here[i]; }).then(function () { return window.skriblLoadVendor(name); });
     }, Promise.resolve()).then(function () {
       if (window.SkriblHelpSearch) window.SkriblHelpSearch.init();
       window.SkriblHelpReady = true;
@@ -138,11 +143,7 @@
       if (e && e.type === 'pointerdown' && e.target.closest && e.target.closest('#menuBtn, #moreBtn')) { deaf(); setTimeout(come, 450); return; }
       t = setTimeout(function () { deaf(); idle(come); }, 2500);
     }
-    idle(function () {
-      if (window.fetch && !window._skriblHelp) HELP.forEach(function (name) {
-        fetch(window.SKRIBL_VENDOR[name], { credentials: 'same-origin' }).then(function (r) { return r.arrayBuffer(); }).catch(function () { /* asked for again as it is needed */ });
-      });
-    });
+    idle(function () { if (!window._skriblHelp) HELP.forEach(fetched); });
     moves.forEach(function (e) { document.addEventListener(e, still, true); });
     still();
   });
