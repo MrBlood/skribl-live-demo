@@ -80343,7 +80343,7 @@ themselves can open others again.
 
 ## After v331 -- Typing a Bloob, tried first: a real field under the ink, and Apple's own iPhone to try it on (FUTURE.md 6az, before its first step; Dec 27, about 9:30 AM to 10:50)
 
-THE OWNER'S WORDS FOR IT, in the note that opened the session: "Start with typing on my iPhone." Nothing of the Bloob is in the Pad yet: this is the
+THE AGREED ORDER (FUTURE.md 6az: the hard part first), and the note that opened the session asked for it by name. Nothing of the Bloob is in the Pad yet: this is the
 hard part alone, on a page of its own for the owner to try (Settings, Running Blooby, To try; `/running/typing`, the admin's alone).
 
 THE PLAN OF THAT MORNING WAS A HIDDEN FIELD AND A CARET OF OUR OWN, since a phone's own caret, handles and magnifier "would stand in the wrong places"
@@ -80387,3 +80387,37 @@ was only asked to be further on; and a line of the stylesheet that nothing neede
 AGAINST THE PILLARS: powerful, everything a phone can do with words; playful, they are written in five hands as you type; simple, there is nothing to
 learn, since it is a phone's own typing; kind, a mistake is mended as it is everywhere else. BECOMING YOURSELF: it is only a way to write, and it gets out of the way.
 WHAT IT DOES TO THE PAD AND FLIP: nothing yet; one file for both.
+
+## After v331 -- Handoff, Dec 27 late morning: typing a Bloob is on a page for the owner to try, and an iPhone of Apple's to try things on; the Pad's side is next
+
+WHERE THINGS STAND (Dec 27, about 11 AM). One session, opened 9:33 AM on the morning's note, at max throughout.
+- MERGED, ONE: #1567 (10:49 AM, 5ed91cb), typing a Bloob, to try first (the entry just above). Nothing changed in the Pad, Flip, Home or a post.
+- MAIN'S RUNS, every job read: after #1565 (52135067942) and after the morning's record (52135920475), GREEN, whole. AFTER #1567: going as this was written. Read it
+  first; its new part is `webkit_smoke.py`'s "A BLOOB", whose first run in the real engine that is.
+- THE LIVE SITE, from outside, 9:33 AM: a stranger sees only "Coming soon.", 225 of 225 scripts and styles main's. At 10:51 AM, two minutes after #1567 merged, 229 of 229 are
+  its own, and /running/typing is "Coming soon." to a stranger too. NOT SEEN: the owner's own signed-in page there.
+- NOT SEALED since v331.
+
+WHAT THE OWNER SAID: nothing yet but the note that opened the session (Cal's writing, pasted by them). THEIR WORD ON HOW TYPING FEELS IS THE THING TO HEAR FIRST; what to try
+is in docs/DEVICE-CHECKLIST.md, "Typing a Bloob", and was sent to them.
+
+OPEN, IN THE OWNER'S ORDER:
+1. WHAT THEY SAY OF THE TYPING, mended before anything else is begun.
+2. THE BLOOB IN THE PAD (FUTURE.md 6az, step 1), its map read off the code and written there ("THE PAD'S SIDE"). Nothing of it is written. Pictures to the owner before it merges,
+   in their phone's own frame, light and dark, and a desk; the look is agreed (https://claude.ai/artifact/NXjN8YedAKKBXTsxGsBCBe) and the Gallery's cards stay as they are.
+   `/running/typing`, its door on Running Blooby, `typing.html`, `typing.js` and `typing.css` go when it is in.
+3. THEN Flip, posting it, watching it, search: 6az's order, a pull request a step.
+4. LATER, as before: the rest of the trimming (`cal/less-to-do-at-the-start`), and Flip asking the store again by itself (FUTURE.md 6bi 5).
+
+ONE QUESTION FOR THE OWNER, once they have felt it: words longer than the paper go on past its foot and scroll. Cal's answer is yes, since a song is longer than the paper;
+the other way is letters that shrink to fit, which decides for the person.
+
+LEARNED, beyond the entry's own:
+- A THING THOUGHT IMPOSSIBLE IS ASKED ONCE MORE BEFORE IT IS WORKED ROUND. The morning's plan took it as given that a phone's own caret and magnifier could not stand over
+  strokes, and would have cost a home-made paste menu, a home-made magnifier and no dictation worth the name.
+- THE BREAKS FOUND THAT NO ROW LOOKED AT THE INK: each held the field to where the ink was told to go. Ask of a check what it reads, and off what.
+- A SESSION'S ROOM IS THE OWNER'S USAGE. Reading START-HERE whole, the agreements, both visions and the record took a third of this one's before a line was written. The next
+  note asks for less, and says what.
+
+BRANCHES THE OWNER CAN DELETE (only they can): the older ones the last handoff names, and cal/jolly-dijkstra-8a8095 once this is in. KEEP: cal/lab-iphone-engine (Apple's iPhone, and
+the agreed page's source), cal/speed-rigs, cal/less-to-do-at-the-start.
