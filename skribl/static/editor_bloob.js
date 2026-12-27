@@ -10,7 +10,7 @@
 (function () {
   'use strict';
   const tabs = document.getElementById('modeTab'), layer = document.getElementById('zoomLayer');
-  if (!window.SkriblBloobSide || !tabs || !layer || !tabs.classList.contains('mode-pair') || !_padDrawerCtl) return;
+  if (!window.SkriblBloobSide || !window.SkriblBloob || !window.SkriblTextLook || !tabs || !layer || !tabs.classList.contains('mode-pair') || !_padDrawerCtl) return;
 
   let held = 0, holding = 0;
   function hold(on) {

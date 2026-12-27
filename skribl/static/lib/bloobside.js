@@ -311,7 +311,7 @@
     function turn(to) {
       want = to === 'bloob' ? 1 : 0;
       if (busy || want === side) return;
-      var k = want, was = side, x = window.scrollX, y = window.scrollY;
+      var k = want, was = side;
       if (ed.leaves && ed.leaves(to) === false) { want = side; return; }
       busy = true;
       if (words.isPlaying()) words.stop();
@@ -338,7 +338,6 @@
             paper.hidden = true;
             [ed.bar, ed.stage, ed.dock].forEach(function (e) { if (e) e.classList.remove('bl-moves'); });
           }
-          if (window.scrollX !== x || window.scrollY !== y) window.scrollTo(x, y);
           busy = false;
           if (ed.turned) ed.turned(k ? 'bloob' : 'skribl');
           if (k) fromHand();

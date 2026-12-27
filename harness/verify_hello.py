@@ -1242,15 +1242,15 @@ def _site_rows(bb, at_site, at_other):
                mark: !!m && getComputedStyle(m).display !== 'none' && m.getClientRects().length > 0, recording: document.body.classList.contains('recording'),
                said: !!say && !say.hidden && say.classList.contains('show'), play: !document.getElementById('playWrap').hidden,
                over: document.querySelector('.header').classList.contains('over-canvas'), fading: t.getAnimations().length }; }"""
-    def rests(away):
+    def rests(away, on=None):
         """The tab once it has come to rest, away or back, its fade over. WAITED FOR, NEVER A PAUSE: main was red after
         #1550 on a runner that held the page up past this row's four tenths of a second, the fade begun and not over."""
         try:
-            q.wait_for_function("(a) => { const t = document.getElementById('modeTab'); return t.classList.contains('away') === a"
-                                " && getComputedStyle(t).opacity === (a ? '0' : '1') && !t.getAnimations().length; }", arg=away, timeout=8000)
+            (on or q).wait_for_function("(a) => { const t = document.getElementById('modeTab'); return t.classList.contains('away') === a"
+                                        " && getComputedStyle(t).opacity === (a ? '0' : '1') && !t.getAnimations().length; }", arg=away, timeout=8000)
         except Exception:  # noqa: BLE001 -- the row says what is there
             pass
-        return q.evaluate(SEEN)
+        return (on or q).evaluate(SEEN)
     goes = {"rest": q.evaluate(SEEN)}
     cv = q.locator("#canvas").bounding_box()
     q.mouse.move(cv["x"] + 0.25 * cv["width"], cv["y"] + 0.45 * cv["height"])
@@ -1262,11 +1262,9 @@ def _site_rows(bb, at_site, at_other):
     q.wait_for_timeout(500)
     goes["recording"] = q.evaluate(SEEN)
     q.click("#recordBtn")
-    # Two frames after the Saved line shows: is the tab's fade under way? (Asked of its animations, in a page
-    # that does not read it every frame: a check of motion must not help the motion.)
-    q.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-    goes["as the line shows"] = q.evaluate(SEEN)
-    goes["the Saved line"] = rests(True)
+    # The Saved line comes in under the two tabs, which are pressed, and lies on neither (Dec 27, Apple's own iPhone: it lay on both, and Bloob
+    # could not be pressed for as long as it was up). The one tab, in a post box, steps aside for it still: below.
+    goes["the Saved line, under them"] = dict(rests(False), clear=q.evaluate("() => document.getElementById('toast').getBoundingClientRect().top - document.getElementById('modeTab').getBoundingClientRect().bottom"))
     try:
         q.wait_for_function("() => { const s = document.getElementById('toast'); return s.hidden || !s.classList.contains('show'); }", timeout=10000)
         q.wait_for_function(TAB_SHOWN, timeout=5000)
@@ -1307,7 +1305,12 @@ def _site_rows(bb, at_site, at_other):
     k.mouse.up()
     k.wait_for_timeout(400)
     k.click("#recordBtn")
-    k.wait_for_timeout(700)
+    # Two frames after the Saved line shows: is the tab's fade under way? (Asked of its animations, in a page
+    # that does not read it every frame: a check of motion must not help the motion.)
+    k.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+    goes["as the line shows"] = k.evaluate(SEEN)
+    goes["the Saved line"] = rests(True, k)
+    goes["the line gone"] = rests(False, k)
     narrow["after Done"] = k.evaluate(NARROW)
     n.close()
     check("...and kept from the first touch on: in a post box on a 344 phone, where Add gives up its word once Play is in the "
@@ -1375,14 +1378,18 @@ def _site_rows(bb, at_site, at_other):
     q.evaluate("() => document.body.classList.add('player-mode')")
     goes["player"] = q.evaluate("() => getComputedStyle(document.getElementById('modeTab')).display")
     q.evaluate("() => document.body.classList.remove('player-mode')")
-    check("...and it steps aside, by fading: for the Saved line that lies on its place (its fade under way two frames after "
-          "the line shows; gone while it stands; back after it), for a pill that stands on its place (a draw-back's, Draw "
+    check("...and the Saved line comes in under the two tabs, on neither of them, and they are there all the while it is up",
+          goes["the Saved line, under them"]["said"] and not goes["the Saved line, under them"]["away"]
+          and goes["the Saved line, under them"]["opacity"] == "1" and goes["the Saved line, under them"]["clear"] >= 4,
+          json.dumps(goes["the Saved line, under them"]))
+    check("...and it steps aside, by fading: the one tab for the Saved line that lies on its place (in a post box: its fade under way two "
+          "frames after the line shows; gone while it stands; back after it), and the two for a pill that stands on its place (a draw-back's, Draw "
           "along's), for the name's bar open under the header (the menu's Save: its card would have the tab's top in it), "
           "while the paper is under the bar, and with a drawer open on a phone; back each time; and the Pad's own "
           "player never shows it",
           goes["the Saved line"]["said"] and goes["the Saved line"]["away"] and goes["the Saved line"]["opacity"] == "0"
           and goes["as the line shows"]["away"] and goes["as the line shows"]["fading"] > 0
-          and not goes["after it"]["away"] and goes["under the bar"]["opacity"] == "0" and goes["out again"]["opacity"] == "1"
+          and not goes["the line gone"]["away"] and not goes["after it"]["away"] and goes["under the bar"]["opacity"] == "0" and goes["out again"]["opacity"] == "1"
           and goes["a drawer open"]["over"] and goes["a drawer open"]["opacity"] == "0" and goes["the drawer shut"]["opacity"] == "1"
           and goes["a pill on it"]["opacity"] == "0" and goes["the pill gone"]["opacity"] == "1"
           and goes["the name's bar open"]["bar"]["open"] and goes["the name's bar open"]["bar"]["into"] > 0

@@ -74,6 +74,7 @@ class Pad:
     def __init__(self, b, ctx=None, query="", before=None, **kw):
         self.ctx = ctx or b.new_context(**(kw or DESK))
         self.ctx.set_default_timeout(12000)
+        self.ctx.set_default_navigation_timeout(60000)      # (a server just started reads its files through at the first asking)
         self.pg = self.ctx.new_page()
         self.errs = []
         self.pg.on("pageerror", lambda e: self.errs.append(str(e)[:200]))
@@ -346,7 +347,7 @@ with sync_playwright() as pw:
             q = Pad(b, ctx=p.ctx)
             waits.until(q.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'bloob'"), "the words again")
             now = q.pg.evaluate("() => [bloobKept().text, bloobKept().at, SkriblSides.words.field.value, strokes.length > 0, SkriblSides.side()]")
-            check(("words and a drawing" if drawn else "words alone, before a line is drawn") + ": typed and closed at once, both are there again, on the side they were left on", now == [POEM, born, POEM, drawn, "bloob"] and not q.errs, json.dumps([now, q.errs]))
+            check("typed and closed at once, both are there again, on the side they were left on: " + ("words and a drawing" if drawn else "words alone, before a line is drawn"), now == [POEM, born, POEM, drawn, "bloob"] and not q.errs, json.dumps([now, q.errs]))
             if drawn:      # ...but never under a hand that has gone on: its files held back, a line begun, and they come
                 slow = p.ctx.new_page()
                 gate, shut = [], [True]
@@ -427,6 +428,12 @@ with sync_playwright() as pw:
         check("a draft keeps them, opened again it has them, and a letter more is a change to it", same is True and differs is False and p.words() == POEM and not p.errs, json.dumps([same, differs, p.words(), p.errs]))
         # ONLY WORDS, kept before a line is drawn: a small picture of them, and opened on them however it is come to; and a drawing never on another's side.
         o = Pad(b)
+        o.line()
+        o.pg.evaluate("() => SkriblSavedDrafts.save()")
+        waits.until(o.pg, "() => SkriblSavedDrafts.current()", "a drawing's draft")
+        lines = o.pg.evaluate("() => SkriblSavedDrafts.current()")
+        o.pg.evaluate("() => clearAllWithUndo()")
+        waits.until(o.pg, "() => !SkriblSavedDrafts.current() && !strokes.length", "a new one")
         o.turn(); o.write("Only words")
         o.pg.evaluate("() => SkriblSavedDrafts.save()")
         waits.until(o.pg, "() => SkriblSavedDrafts.current()", "the draft")
@@ -456,10 +463,14 @@ with sync_playwright() as pw:
             o.pg.evaluate("() => { const q = document.querySelector('.sdrafts-ask .othertab-open'); if (q) q.click(); }")
             waits.until(o.pg, on, "on its words", 6000)
             came.append(o.pg.evaluate(up))
-        o.pg.goto(PAD + "?draft=" + one)      # (the one with a drawing, from a page that was on its words)
-        waits.until(o.pg, "() => document.querySelector('.sdrafts-ask') || SkriblSavedDrafts.current()", "the drawing's")
+        # (The drawing's, from a page that was on its words, the words' own files a second away: asked for by the page that went, and it is not turned by them.)
+        o.pg.route("**/lib/bloobside.js*", lambda r: (o.pg.wait_for_timeout(1000), r.continue_()))
+        o.pg.goto(PAD + "?draft=" + lines)
+        waits.until(o.pg, "() => document.querySelector('.sdrafts-ask') || strokes.length", "the drawing's")
         o.pg.evaluate("() => { const q = document.querySelector('.sdrafts-ask .othertab-open'); if (q) q.click(); }")
-        o.pg.wait_for_timeout(1200)
+        waits.until(o.pg, "() => strokes.length", "the drawing")
+        o.pg.wait_for_timeout(2600)
+        o.pg.unroute("**/lib/bloobside.js*")
         drawn = o.pg.evaluate("() => [window.SkriblSides ? SkriblSides.side() : 'skribl', strokes.length > 0]")
         o.ctx.close()
         o = Pad(b)
@@ -467,7 +478,7 @@ with sync_playwright() as pw:
         waits.until(o.pg, on, "the file, on its words", 6000)
         came.append(o.pg.evaluate(up))
         check("only words, and nothing drawn: a draft of them has a small picture of them, not of a blank paper, and it opens on them, from New's Undo, over a drawing, over nothing, over itself, and from a file; a drawing opened after is met on the drawing",
-              pic[2] > 60 and came == [words] * 5 and drawn[0] == "skribl" and not o.errs, json.dumps([pic, came, drawn, o.errs]))
+              pic[2] > 60 and came == [words] * 5 and drawn == ["skribl", True] and not o.errs, json.dumps([pic, came, drawn, o.errs]))
         o.ctx.close()
         # A draft from before there was a back: the same drawing, said or not said.
         same = p.pg.evaluate("""async () => { clearAllWithUndo(); await new Promise((r) => setTimeout(r, 700)); return true; }""")
@@ -554,7 +565,7 @@ with sync_playwright() as pw:
     @part(8)
     def _():
         p = Pad(b)
-        p.pg.evaluate("() => setPauseMode('keep')")
+        p.pg.evaluate("() => { setPauseMode('keep'); window.PEN = []; ['pointerup', 'pointerdown'].forEach((k) => document.getElementById('canvas').addEventListener(k, () => PEN.push([k, Date.now()]), true)); }")
         p.line(done=False)
         p.turn()
         clock = [p.pg.evaluate("() => document.getElementById('recTimer').textContent"), p.pg.evaluate("() => Date.now() - startTime")]
@@ -564,8 +575,9 @@ with sync_playwright() as pw:
         p.turn("skribl")
         p.line(.4, .6)
         gap = p.pg.evaluate("() => { const s = strokes, i = s.findIndex((q, k) => k && q.start); return s[i].t - s[i - 1].t; }")
+        by = p.pg.evaluate("() => PEN.filter((q) => q[0] === 'pointerdown')[1][1] - PEN.find((q) => q[0] === 'pointerup')[1]")      # (what went by from one line to the next)
         check("Bloob pressed in the middle of a take leaves it recording with its clock standing still, and with every pause kept the 2.3 s and more spent there are no hole in the replay",
-              still and clock[0] == later[0] and abs(later[1] - clock[1]) < 130 and 0 < gap < 2000, json.dumps([clock, later, gap]))
+              still and clock[0] == later[0] and abs(later[1] - clock[1]) < 130 and 0 < gap <= by - 2250, json.dumps([clock, later, gap, by]))
         p.turn()
         p.write("x")
         p.ctx.close()
@@ -715,6 +727,21 @@ with sync_playwright() as pw:
                 left = p.pg.evaluate("() => [['bl-typing', 'bl-tray', 'bl-under', 'on-bloob'].filter((c) => document.body.classList.contains(c)), document.querySelectorAll('.bl-moves').length]")
                 check("...turned back while writing, the bar, the paper and the tools are where the drawing has them", end["paper"] == rest["paper"] and end["bar"] == rest["bar"] and left == [[], 0] and not end["over"] and not end["away"], json.dumps([left, end, rest]))
             p.ctx.close()
+
+        # What Done says comes in under the tabs, never on them: Bloob is there to be pressed the moment a drawing is finished (and so with every line said).
+        lay = []
+        for kw in (PHONE, DESK):
+            p = Pad(b, **kw)
+            p.line()
+            waits.until(p.pg, "() => document.getElementById('toast').classList.contains('show')", "what Done says")
+            waits.settle(p.pg, 300)
+            lay.append(p.pg.evaluate("() => { const t = document.getElementById('toast').getBoundingClientRect(), s = document.getElementById('modeTab').getBoundingClientRect(), m = document.querySelector('.mode-side[data-side=\"bloob\"]').getBoundingClientRect(), at = document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2); return [t.top - s.bottom, document.getElementById('modeTab').classList.contains('away'), !!at && !!at.closest('.mode-side')]; }"))
+            p.turn()
+            lay[-1].append(p.pg.evaluate("() => SkriblSides.side()"))
+            p.pg.evaluate("() => showToast('Said again')")
+            lay[-1].append(p.pg.evaluate("() => document.getElementById('toast').getBoundingClientRect().top - document.getElementById('modeTab').getBoundingClientRect().bottom"))
+            p.ctx.close()
+        check("what is said (Done's line, any other) comes in under the two tabs, a phone and a desk, and Bloob can be pressed while it is up", all(v[0] >= 4 and v[1:4] == [False, True, "bloob"] and v[4] >= 0 for v in lay), json.dumps(lay))
 
     @part(12)
     def _():

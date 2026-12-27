@@ -201,6 +201,9 @@
   global.addEventListener('pointerdown', function () { touched = true; }, { capture: true, passive: true, once: true });
   global.addEventListener('resize', function () { if (pair && settled) cut(); again(); });
   global.addEventListener('orientationchange', again);
+  // (Pressed while somebody writes: the field keeps its focus until the press has been a press. It went first, the keyboard with it, and the tab slid
+  // out from under the finger: the iPhone's engine, Dec 27.)
+  if (pair) tab.addEventListener('mousedown', function (e) { e.preventDefault(); });
   if (pair) tab.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.mode-side');
     if (b && global.skriblSide) global.skriblSide(b.getAttribute('data-side'));
