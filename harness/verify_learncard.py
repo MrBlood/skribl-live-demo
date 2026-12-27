@@ -218,9 +218,9 @@ with sync_playwright() as p:
             c = b.new_context(color_scheme="light", **PHONE)
             c.add_init_script(FORCE + "try { localStorage.setItem('skribl.learncard.note.v1', '1'); } catch (e) {}")
             q = c.new_page()
-            errs, held = [], []
+            errs, held, shut = [], [], [True]
             q.on("pageerror", lambda e: errs.append(str(e)))
-            q.route("**/help/pages/*", lambda r: held.append(r))
+            q.route("**/help/pages/*", lambda r: held.append(r) if shut[0] else r.continue_())
             browsing.goto(q, BASE, route)
             q.wait_for_timeout(700)
             q.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
@@ -236,6 +236,7 @@ with sync_playwright() as p:
             # and so is what the Help cards switch says of holding (off: where to turn it on).
             q.evaluate("() => { document.querySelector(\"#colorGroup .color-dot[data-color='#ef4444' i], #colorGroup .color-dot[data-color]:nth-child(3)\").click(); SkriblLearnCard.setOn(false); }")
             pen = q.evaluate("() => document.querySelector('#recolorBtn .rc-inks').style.getPropertyValue('--recolor-ink')")
+            shut[0] = False      # (from here on everything is answered: they are asked for twice, their bytes and then the script)
             for r in held:
                 r.continue_()
             waits.help_in(q)

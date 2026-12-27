@@ -80531,3 +80531,22 @@ BRANCHES THE OWNER CAN DELETE (only they can): the older ones the last handoffs 
 cal/speed-rigs, cal/less-to-do-at-the-start.
 
 THE NEXT SESSION'S FIRST MESSAGE is in docs/NEXT-SESSION.md.
+
+## After v331 -- How it works comes again after a file of it was lost, on an iPhone too (Dec 27, 3:30 to 4:15 PM)
+
+FOUND the afternoon before, while the words' own loader was made: `skriblLoadHelp` (`_skribl_vendor.html`) asked for How it works' six files through `<link rel=preload>`, and the
+iPhone's engine always hands back a preload it has, one that failed too. So a file lost once never came, and Retry, in the drawer that says "Help couldn't load", did nothing.
+
+IT IS NOT QUITE AS THE HANDOFF HAD IT ("until the page is opened again"). Asked of that engine properly (`cal/lab-iphone-engine`, harness/lab/pad/again.py: what was lost, how long after, and
+by whom, sixty-four ways): a preload that fails in the page's first three seconds or so is let go once, and one that fails after is kept for as long as the page is open. So it hit just
+the person it should not: somebody who had been drawing a while on a weak signal, and then looked for help.
+
+THE MEND: the bytes by `fetch()`, the six together, and each script put in the page once it is on the phone and the one before it has run. It is still one trip (133 ms there against
+90, on a line with no wait; each file came to the server once). A tap asks anew, as it did, never waiting on what an idle page had asked for: a signal that dies and comes back on another network
+leaves the first asking hanging. Nothing else of ours asks through a preload for what may be asked for twice (the splash's two pictures do, and are asked for once).
+
+SHOWN RED. In the iPhone's engine, the row main now has (`webkit_smoke.py`, "HOW IT WORKS, LOST ONCE"): 41 of 42 on the old loader, 42 on the new. THE ROW'S FIRST DRAFT WAS GREEN ON THE OLD ONE: it
+pressed at once, inside the three seconds. It looks for help after six seconds now, as anybody would. Here, where Chromium forgives a failed preload, `verify_offline` reads the page: none of
+it asked for through one. `verify_learncard` held one asking back and let that one go; there are two now (the bytes, then the script), and its hold has a switch.
+
+FLIP: the same file, both editors.
