@@ -76,11 +76,31 @@ def help_in(page, ms=20000):
     return until(page, "() => window.SkriblHelpReady === true", "How it works to come", ms)
 
 
-# Flip, music chosen: its tab dot is lit (not pending) and the media spill to
-# IndexedDB has finished, so a reload now can bring it back.
+# Flip, music chosen: its tab dot is lit (not pending), its bytes are in IndexedDB, and the copy that names them is
+# written (since Dec 26 the bytes set out at the pick, and may be there before it), so a reload now can bring it back.
 FLIP_MUSIC_SAVED = """() => { const d = document.getElementById('musicTabDot');
     return !!d && !d.hidden && !d.classList.contains('pending')
-        && typeof _mediaSpillState !== 'undefined' && _mediaSpillState === 'durable'; }"""
+        && typeof _mediaSpillState !== 'undefined' && _mediaSpillState === 'durable' && !_flipDirty; }"""
+
+# What the store has of one of a flip's files ('photo', 'music', 'wrap'), under the key the slot's copy names for it
+# (each has one of its own since Dec 26, lib/ownfile.js): its record, or null where the copy names none or it is not there.
+FLIP_FILE = """((kind) => { let d = null; try { d = JSON.parse(localStorage.getItem('skribl_flip_autosave_v1') || 'null'); } catch (e) {}
+    const m = d && (kind === 'photo' ? d.photo : kind === 'music' ? d.musicMeta : d.wrap);
+    return m && m.id ? window.SkriblDraftStore.get('flip:' + kind + ':' + m.id) : Promise.resolve(null); })"""
+# Every key of Flip's the store holds, by its kind: what no copy names and no page holds goes five seconds after it was let go.
+FLIP_KEYS = "() => window.SkriblDraftStore.keys().then(ks => ks.filter(k => /^flip:/.test(k)).sort())"
+
+
+def flip_let_go(page, kind="", secs=12):
+    """Flip's keys (of `kind`) once the store holds none of them, or those still there when `secs` are out. Asked again
+    and again from here: a wait for a function that answers with a promise is over at once, whatever the promise says."""
+    end = time.monotonic() + secs
+    while True:
+        left = [k for k in page.evaluate(FLIP_KEYS) if k.startswith("flip:" + kind)]
+        if not left or time.monotonic() > end:
+            return left
+        page.wait_for_timeout(250)
+
 
 # Flip, music chosen where IndexedDB is missing: the track is loaded (dot
 # shown) and the spill has given up, so a reload will have to ask for it back.

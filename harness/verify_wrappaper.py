@@ -134,6 +134,7 @@ import zlib
 from pathlib import Path
 
 from assertions import make_check
+import waits
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "harness"))
@@ -809,8 +810,8 @@ with sync_playwright() as p:
             slot = pg.evaluate("""() => Object.fromEntries(Object.keys(localStorage).filter(k => /flip_autosave/.test(k)).map(k => {
               const v = localStorage.getItem(k); let p = null; try { const d = JSON.parse(v); p = d && d.wrap && d.wrap.paper; } catch (e) {}
               return [k, { audio: /data:audio/.test(v), fresh: !!(p && p.fresh), tune: !!(p && p.tune), left: (p && p.left) || null }]; }))""")
-            idb = pg.evaluate("""() => SkriblDraftStore.get('flip:draft').then(r => { if (!r) return null; const d = JSON.parse(r.json);
-              const p = d.wrap && d.wrap.paper; return { tune: !!(p && p.tune && p.tune.data), fresh: !!(p && p.fresh && p.fresh.picture) }; })""")
+            idb = pg.evaluate("() => " + waits.FLIP_FILE + """('wrap').then(r => { if (!r) return null; const p = JSON.parse(r.json);
+              return { tune: !!(p && p.tune && p.tune.data), fresh: !!(p && p.fresh && p.fresh.picture) }; })""")
             pg.reload()
             pg.wait_for_timeout(3500)
             after = pg.evaluate("() => { const s = SkriblWrapPaper.state(); return { name: s.name, tune: s.tune }; }")

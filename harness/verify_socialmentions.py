@@ -689,10 +689,21 @@ ANSWERS = r"""(q) => performance.getEntriesByType('resource').filter(e => e.resp
 
 # The list's opacity on every frame from now for `ms`, into window.__mnFrames:
 # [time, laid out (not hidden), opacity].
-LIST_WATCH = r"""([id, ms]) => { const l = document.getElementById(id), t0 = performance.now(); window.__mnFrames = [];
+LIST_WATCH = r"""([id, ms]) => { const l = document.getElementById(id), t0 = performance.now(); window.__mnFrames = []; window.__mnDone = false; let whole = 0;
   (function f() { window.__mnFrames.push([Math.round(performance.now() - t0), !l.hidden && l.getClientRects().length > 0,
                                           +getComputedStyle(l).opacity]);
-    if (performance.now() - t0 < ms) requestAnimationFrame(f); })(); }"""
+    const now = window.__mnFrames[window.__mnFrames.length - 1]; if (now[1] && now[2] === 1) whole++;
+    if (whole < 6 && performance.now() - t0 < ms) requestAnimationFrame(f); else window.__mnDone = true; })(); }"""
+
+
+def watched(pg):
+    """What LIST_WATCH read, once the list has been whole for six frames. (It watched for 1.6 s from before the @ was typed,
+    and read nothing where a busy runner's answer took longer: main red after #1564, one lane.)"""
+    try:
+        pg.wait_for_function("() => window.__mnDone === true", timeout=12000)
+    except Exception:  # noqa: BLE001 -- never whole is the row's own red
+        pass
+    return pg.evaluate("() => window.__mnFrames")
 
 
 def wait_list(pg, list_id, open_=True, timeout=6000):
@@ -1005,9 +1016,9 @@ with sync_playwright() as p:
             open_composer(pg)
             before = pg.evaluate("() => { const t = document.querySelector('#composeSheet .cmp-tools').getBoundingClientRect(),"
                                  " s = document.querySelector('#composeSheet .cmp-scroll'); return [t.top, t.bottom, s.scrollHeight]; }")
-            pg.evaluate(LIST_WATCH, ["composeMentions", 1600])
+            pg.evaluate(LIST_WATCH, ["composeMentions", 11000])
             at_ = typed(pg, "@")
-            frames = pg.evaluate("() => window.__mnFrames")
+            frames = watched(pg)
             after = pg.evaluate("() => { const t = document.querySelector('#composeSheet .cmp-tools').getBoundingClientRect(),"
                                 " s = document.querySelector('#composeSheet .cmp-scroll'); return [t.top, t.bottom, s.scrollHeight]; }")
             f = (at_ or {}).get("field") or {}
@@ -1158,9 +1169,9 @@ with sync_playwright() as p:
             ctx, pg = browser_as(b, mira, screen="phone", scheme="light", reduced=True)
             go(pg, "/", wait=400)
             open_composer(pg)
-            pg.evaluate(LIST_WATCH, ["composeMentions", 1200])
+            pg.evaluate(LIST_WATCH, ["composeMentions", 11000])
             still = typed(pg, "@v")
-            frames = pg.evaluate("() => window.__mnFrames")
+            frames = watched(pg)
             close_ctx(ctx, pg)
             ups = [fr for fr in frames if fr[1]]
             check("under Reduce Motion no fade: from its first frame the list is whole",

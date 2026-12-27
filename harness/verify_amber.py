@@ -88,9 +88,8 @@ with sync_playwright() as p:
     check("GREEN after the drop — the spill made the session recoverable",
           "partial" not in s["cls"] and "failed" not in s["cls"],
           f"{s['text']!r} dot={s['dot']}")
-    spilled = pg.evaluate("""() => window.SkriblDraftStore.get('flip:draft')
-        .then(r => !!(r && r.json)).catch(() => false)""")
-    check("because the full payload is in IndexedDB", spilled is True)
+    spilled = pg.evaluate("() => " + waits.FLIP_FILE + "('music').then(r => !!(r && r.blob)).catch(() => false)")
+    check("because the track's bytes are in IndexedDB, under the key the copy names", spilled is True)
 
     # keep editing — later saves spill again and settle green again
     scribble(pg, box, 5.5); pg.wait_for_timeout(2600)
@@ -542,13 +541,12 @@ with sync_playwright() as p:
     fbox6 = fp6.locator("#pad").bounding_box()
     scribble(fp6, fbox6, 0.0)
     fp6.set_input_files("#musicInput", WAV); waits.until(fp6, waits.FLIP_MUSIC_SAVED, "the track spilled to the store", window=5000)
-    stored6 = fp6.evaluate("() => SkriblDraftStore.get('flip:draft').then(r => !!(r && r.json)).catch(() => false)")
-    check("Flip: the spill put the payload in the store", stored6 is True)
-    fp6.evaluate("() => removeMusic()"); waits.settle(fp6, 2000)
-    left6 = fp6.evaluate("() => SkriblDraftStore.get('flip:draft').then(r => !!(r && r.json)).catch(() => false)")
-    check("Flip: removing the last media deletes the stored payload with it",
-          left6 is False,
-          "the bytes outlive the media that owned them — and the frames are in there twice over")
+    stored6 = fp6.evaluate(waits.FLIP_KEYS)
+    check("Flip: the track's bytes are in the store", len([k for k in stored6 if k.startswith("flip:music:")]) == 1, str(stored6))
+    fp6.evaluate("() => removeMusic()")
+    left6 = waits.flip_let_go(fp6)
+    check("Flip: removing the last media takes its bytes out of the store",
+          left6 == [], f"the bytes outlive the media that owned them: {left6}")
     fp6.close()
 
     pd6 = b.new_page(viewport={"width": 1280, "height": 900}, color_scheme="dark")
@@ -1035,7 +1033,7 @@ with sync_playwright() as p:
     pgF2 = ctxF.new_page(); pgF2.on("pageerror", lambda e: errs.append(f"flip-draft: {e}"))
     pgF2.add_init_script("""(() => { let v; Object.defineProperty(window, 'SkriblDraftStore', { configurable: true, get: () => v,
         set: (x) => { const g = x.get; x.get = function (k) { const pr = g.apply(this, arguments);
-          return k === 'flip:draft' ? pr.then(r => new Promise(res => setTimeout(() => res(r), 3000))) : pr; }; v = x; } }); })();""")
+          return /^flip:photo:/.test(k) ? pr.then(r => new Promise(res => setTimeout(() => res(r), 3000))) : pr; }; v = x; } }); })();""")
     pgF.close()
     pgF2.goto(BASE + "/flip?draft=" + sidF, wait_until="load"); pgF2.wait_for_timeout(900)
     asked = pgF2.evaluate("""() => { const b = document.querySelector('.sdrafts-ask');

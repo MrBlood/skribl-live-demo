@@ -552,13 +552,22 @@ stays a sleep.
   costs a flip its photo, its song or its wrapping paper: refused as the flip
   opens, they are still in the store after the next line is drawn (they were
   deleted), said the while, and back the next time; a photo alone with a line
-  drawn and undone; a song or a photo added meanwhile carries what is owed
-  into the one record they share, and where it cannot be read nothing is
-  written over it; given up with the pill's x they do go, and with New they
+  drawn and undone; a song or a photo added meanwhile leaves what is owed
+  where it is, from before each file had a key of its own too; given up with
+  the pill's x they do go, and with New they
   come back with its Undo; "Open it" files no
   flip without its photo; and a photo the store would not TAKE is on the page,
   whole, and is filed. LATESTORE_ONLY=<n> runs a row. The Studio's copy, both
   editors: `verify_studio2.py` (verify_studio.py's 26).
+- `verify_flipbytes.py` — EACH OF A FLIP'S FILES, KEPT ONCE, UNDER A KEY OF
+  ITS OWN (Dec 26): five lines over a photo are one write to the store, set out
+  at the pick, and a small copy that names it; two tabs' photos of one name,
+  each back under its own flip; Keep for later files a flip with its photo, its
+  song and its paper; one kept by the code before, its files given keys of
+  their own quietly; a store that refuses, hangs, or is emptied under an open
+  page; a file picked again for the one the store would not give back; New and
+  its Undo, with the files late and with them in hand; a paper's settings moved
+  ten times. FLIPBYTES_ONLY=<n> runs a row's section.
 - **WHAT THE STUDIO WAS PROMISED REACHES IT, AND A SAVE TELLS THE PIECE IT WAS
   MADE OF** (Dec 26): `verify_tostudio.py` (the Pad) and `verify_tostudio2.py`
   (Flip), section 27 of verify_studio.py. A drawing kept with no signal, then

@@ -385,7 +385,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 // (...the first time it is asked for: one that did not come is asked for again behind everything,
                 // and Save saves the drawing as it stands meanwhile, as it always has.)
                 || (typeof _restoring !== 'undefined' && ((_restoring.photo && !_missed.photo) || (_restoring.music && !_missed.music)))
-                || (typeof _wrapSeek !== 'undefined' && !!_wrapSeek && !_missed.wrap));
+                || (typeof padWrap !== 'undefined' && !!padWrap.seeking() && !_missed.wrap));
     },
     // ...and media still on its way back from the store, or named by the
     // autosave and not yet put back: what Open it keeps over a Library draft
@@ -399,6 +399,7 @@ document.addEventListener('DOMContentLoaded', function () {
     },
     // The store has answered, and has no paper of this drawing's (editor_draft.js _none).
     gone: function () { return typeof _none !== 'undefined' && _none.wrap; },
+    paperOwed: function () { return wrapOwed(); },
     thumbnail: function () { return window.skriblPreviewCanvas ? window.skriblPreviewCanvas() : document.getElementById('canvas'); },
     otherUrl: function () { var a = document.getElementById('flipBtn'); return a ? a.getAttribute('href') : null; },
     closeMenu: function () { if (typeof closeMenu === 'function') closeMenu(true); },

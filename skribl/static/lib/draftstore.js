@@ -10,7 +10,7 @@
  * DELIBERATELY TINY. Six verbs over one object store (put, get, del, keys, and
  * since Dec 25 has and delIf, below), promises throughout, no schema beyond
  * "value at key". Keys are namespaced by
- * surface ('pad:photo', 'pad:music', 'flip:draft', 'saved:*') so nothing can
+ * surface ('pad:photo:<id>', 'flip:music:<id>', 'saved:*') so nothing can
  * collide. Values are plain objects with metadata; a top-level Blob or File in
  * one is stored as its bytes and type and comes back a Blob (BYTES, NOT BLOBS
  * below), so callers put and get Blobs as they always did.
