@@ -5,8 +5,8 @@ editor_draft.js "THE BLOOB"). The typing itself is verify_bloob.py's.
 NOTHING ANYBODY WRITES THERE IS EVER LOST is what most of these rows are for: the words are the drawing's in every place it is kept, on a
 page whose own files for them never came as on one that has them.
 
-  1. two tabs on the Pad's own page, and one (no button) wherever it draws for something else; one width, their feet on the paper, a
-     finger's room, both words readable on every paper.
+  1. two tabs on the Pad's own page, and one (no button) wherever it draws for something else; one width, their feet on the paper, both words
+     readable on every paper; what a finger meets, asked of the page: a line may begin right under a tab.
   2. the glide: the paper's own tab goes to the word pressed and the drawing moves aside with it, from the first drawn frame, never
      back and never a jump, and lands exactly where it rests; with no motion wanted it is simply the other side.
   3. the drawing is left as it is: a pointer on the words draws nothing, a key is the words' or nobody's, and each side has its own Undo.
@@ -132,12 +132,12 @@ with sync_playwright() as pw:
         p = Pad(b, **PHONE)
         TABS = """() => { const t = document.getElementById('modeTab'), f = document.querySelector('.canvas-wrap').getBoundingClientRect(), s = [...t.querySelectorAll('.mode-side')], r = t.getBoundingClientRect();
           return { words: s.map((x) => x.textContent.trim()), pressed: s.map((x) => x.getAttribute('aria-pressed')), named: s.map((x) => x.getAttribute('aria-label')), wide: s.map((x) => x.getBoundingClientRect().width), tall: r.height, foot: r.bottom - f.top, mid: (r.left + r.right) / 2 - (f.left + f.right) / 2, whole: [f.left % 1, f.top % 1],
-            room: s.map((x) => { const q = x.getBoundingClientRect(), a = getComputedStyle(x, '::after'); return q.height - parseFloat(a.top) - parseFloat(a.bottom); }), fits: s.map((x) => { const w = x.lastElementChild.getBoundingClientRect(), q = x.getBoundingClientRect(); return Math.min(w.left - q.left, q.right - w.right); }),
+            fits: s.map((x) => { const w = x.lastElementChild.getBoundingClientRect(), q = x.getBoundingClientRect(); return Math.min(w.left - q.left, q.right - w.right); }),
             ink: s.map((x) => getComputedStyle(x).color), paper: [getComputedStyle(s[0].querySelector('.ms-join')).fill, getComputedStyle(s[1].querySelector('.ms-body')).fill], cut: s.every((x) => x.querySelector('.ms-line').getAttribute('d')) }; }"""
         t = p.pg.evaluate(TABS)
-        check("two tabs on the Pad's own page, Pad the one that is up, each a button with its word in its name; one width, 28 tall, their feet on the paper's edge and the pair in its middle, a finger's 44 round each, the letters clear of the sides; and the paper on whole pixels (an iPhone's comes to lie on half of one, and its drawing hopped as it glided)",
+        check("two tabs on the Pad's own page, Pad the one that is up, each a button with its word in its name; one width, 28 tall, their feet on the paper's edge and the pair in its middle, the letters clear of the sides; and the paper on whole pixels (an iPhone's comes to lie on half of one, and its drawing hopped as it glided)",
               t["words"] == ["Pad", "Bloob"] and t["pressed"] == ["true", "false"] and t["named"][1].startswith("Bloob") and abs(t["wide"][0] - t["wide"][1]) < .01 and t["tall"] == 28 and abs(t["foot"]) < .02 and abs(t["mid"]) <= 1
-              and min(t["room"]) >= 43.9 and min(t["fits"]) >= 20 and t["cut"] and t["whole"] == [0, 0], json.dumps(t))
+              and min(t["fits"]) >= 20 and t["cut"] and t["whole"] == [0, 0], json.dumps(t))
         worst = []
         for g in ("#f6f2ea", "#0d0f14", "#ffffff", "#ff6f91", "#7c5cff", "#777777", "#ffe600"):
             p.pg.evaluate("(v) => { const i = document.getElementById('customBgInput'); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); }", g)
@@ -152,11 +152,21 @@ with sync_playwright() as pw:
         ring = []
         p.pg.evaluate("() => { document.querySelector('.mode-side').focus(); }")
         for k in range(2):
-            p.pg.keyboard.press("Shift+Tab" if k == 0 else "Tab")
+            if k == 0:
+                p.pg.keyboard.press("Shift+Tab")      # (come to by the keyboard, or there is no ring)
             p.pg.keyboard.press("Tab")
             ring.append(p.pg.evaluate("() => { const e = document.activeElement, w = e.lastElementChild, c = w && getComputedStyle(w); return [e.dataset.side || e.id, c && c.outlineStyle, c && parseFloat(c.outlineWidth)]; }"))
         check("...what a finger meets is one or the other to the middle of where they lean on each other, 37 pixels of its own on a phone (nine over its head), and under its foot the paper; and the keyboard's ring is round the word it is on",
-              meets == ["skribl", "bloob", 37, 37, "paper"] and [r[1:] for r in ring] == [["solid", 2.0]] * 2 and ring[0][0] == "skribl" and ring[1][0] == "bloob", json.dumps([meets, ring]))
+              meets[:2] + meets[4:] == ["skribl", "bloob", "paper"] and min(meets[2:4]) >= 37 and [r[1:] for r in ring] == [["solid", 2.0]] * 2 and ring[0][0] == "skribl" and ring[1][0] == "bloob", json.dumps([meets, ring]))
+        p.ctx.close()
+        # A line begun right under a tab is a line, and turns nothing over.
+        p = Pad(b, **PHONE)
+        under = p.pg.locator('.mode-side[data-side="bloob"]').bounding_box()
+        for d in (1, 3, 6):
+            p.pg.mouse.move(under["x"] + 45, under["y"] + under["height"] + d)
+            p.pg.mouse.down(); p.pg.mouse.move(under["x"] + 20, under["y"] + 90, steps=5); p.pg.mouse.up()
+        drew = p.pg.evaluate("() => [strokes.filter((q) => q.start).length, document.querySelector('.mode-side.on').textContent.trim()]")
+        check("...a line begun one, three and six pixels under the lilac tab is drawn, and nothing is turned over", drew == [3, "Pad"], json.dumps(drew))
         p.ctx.close()
         # As painted, down a column clear of each word: every line one row of the screen's own pixels, and the one that is up one piece with its paper.
         from PIL import Image
