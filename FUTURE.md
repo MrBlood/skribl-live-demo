@@ -3329,6 +3329,8 @@ HOW IT WOULD BE BUILT (Cal's order, until the owner says otherwise), a pull requ
    the Studio's drafts and in the .skribl file. It loads after the page, as Text's look does: the first open has under 1 KB of room.
    BUILT AND IN, Dec 27, the owner's "Yes to all" on its pictures (#1572; DECISIONS.md, "The Bloob in the Pad"): `lib/bloobside.js`, `editor_bloob.js`, `_skribl_sides.html`, the words in `editor_draft.js`.
 2. THE SAME IN FLIP, one for the whole flip, from the one module.
+   BUILT, Dec 27 (DECISIONS.md, "The Bloob in Flip"): `flip_bloob.js`, the words in `flip.js` (THE BLOOB), its pages gliding with the drawing (`lib/bloobside.js` `along`). Apple's
+   iPhone was asked before the owner; how it looks was theirs to say.
 3. POSTING IT: kept with the post, the Post sheet's choice, changed after ("edited"), taken down and reported with its post, in a person's own
    download, and gone with their account. "Just for me" is never sent to anybody else, not hidden on their page.
 4. WATCHING IT: a post, Home, BloobToob, the link page and a post somebody's own page holds, on the play bar, copied and read aloud.

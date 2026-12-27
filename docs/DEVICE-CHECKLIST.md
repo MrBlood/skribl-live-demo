@@ -897,3 +897,18 @@ In the Blooby app: Make, Draw. Two tabs stand on the paper, Pad and Bloob.
       is still up: the message is under the tabs, and Bloob turns the paper.
 - [ ] While you type, tap **Pad** once: the keyboard goes and your drawing is
       there.
+
+## The Bloob in Flip (Dec 27; what Apple's simulator could not say)
+
+In the Blooby app: Make, Flip. Two tabs stand on the paper, Flip and Bloob.
+
+- [ ] Tap **Bloob**: the paper turns as the Pad's does, and your pages go off to
+      the side with the drawing. Tap **Flip**: the page you were on is there, in
+      the same place, its pages under it.
+- [ ] Hold a finger on a page to move it, or press Play, then tap **Bloob**: it
+      stops, and nothing about your pages has changed when you come back.
+- [ ] Tap the paper and write: the keyboard, the ✓ and the tools as in the Pad.
+- [ ] Write a line, swipe the app away, open it, Make, Flip: your words are
+      there, and that is the side that comes up.
+- [ ] Post the flip: the sheet says your words stay with you. They are still
+      behind it after.
