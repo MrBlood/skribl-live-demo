@@ -6,6 +6,10 @@ things stand. This file is the tree's machinery.
 
 ## Next session: read this block first
 
+    READ THE ROWS YOUR CHANGE TOUCHES, NOT ALL OF THEM (Dec 27): the invariants' table
+    below is most of a hundred thousand tokens read whole, a tenth of a session. Look
+    for your files' names and your subject in it, and read those rows to their ends.
+
     result       see harness/RELEASE.md — generated, never typed here
     tree hash    see harness/RELEASE.md — generated, never typed here
     files        see SHA256SUMS — the command below prints the count
