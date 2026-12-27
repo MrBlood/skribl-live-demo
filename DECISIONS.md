@@ -79984,4 +79984,19 @@ LOOKED AT BESIDE MAIN, on a practice Blooby, signed in: Home from top to foot, p
 fifty-one the same to the pixel, and one with 26 pixels a hair off (7 of 255 at most), which nobody can see. Every pill has the
 glass and the words it had.
 
-(The long suites and the pull request are the next session's to write here.)
+AND HURRIED DOWN (Dec 26, about 8:05 PM; the session after): a thumb flicking down Home on a slow phone, in the owner's own frame,
+every second drawing's picture a dark one, four runs each. A drawing's glass is never seen wrong, on main or here (0 ms); a copy
+slowed on purpose shows it wrong for 1.2 s in all, so the look can tell. (Its first two tries could not: one never scrolled, and
+in the other every drawing on the practice site was on light paper.)
+
+THE LONG RUN, on this code: all twenty-six site suites, `verify_gallery` 234/234, `verify_inline` 241/241, `verify_library`
+249/249, `verify_studio` 99/99, `verify_onefull`, `verify_loop`, `verify_wholesong`, `verify_postmoment`, `verify_seam`,
+`verify_player_isolation`, `verify_jsstrip` and the merge gate, every one green.
+
+MAIN WAS RED ON THREE ROWS SINCE #1560, NOT OF THE APP, AND MENDED HERE. `verify_inline` read the help cards off the editor's page,
+and `verify_library` looked for the page How it works is included in: its pages are a file of their own since. Both read them
+where they live now, and were shown red again by breaking each. SO: WHAT MOVES OUT OF A PAGE IS LOOKED FOR IN THE SUITES THAT READ
+TEMPLATES AND PAGES AS TEXT, not only in those that open them (the search before #1560 had asked for its ids, which these never say).
+
+LEARNED: A BOX THAT IS LEFT ALONE RESTARTS, AND TAKES A LONG RUN WITH IT (twice this evening, half an hour after a session went
+quiet). What each suite said is kept as it is said, by the commit it was said of, and the run goes on from there.
