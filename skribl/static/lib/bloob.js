@@ -523,6 +523,8 @@
       redo: function () { back(ahead, past); if (hooks.changed) hooks.changed('words'); },
       can: function () { return { undo: past.length > 0, redo: ahead.length > 0 }; },
       seen: seen,
+      // The top of the paper as it is written, on somebody's own canvas (a draft's small picture, where nothing is drawn).
+      picture: function (x) { if (face) { x.lineCap = x.lineJoin = 'round'; rows.forEach(function (r) { if (r.y - 1.6 * cap < H) row(x, r); }); } },
       now: function () { return { rows: rows.map(function (r) { return { a: r.a, b: r.b, x: r.x, y: r.y, at: r.one.at, type: r.one.type.length }; }), cap: cap, k: k, f: f, tall: tall, padTop: padTop, inner: inner, bare: !!(face && face.bare), caret: now, tiles: Object.keys(tiles).length }; }
     };
   }

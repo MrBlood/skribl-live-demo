@@ -407,7 +407,7 @@ document.addEventListener('DOMContentLoaded', function () {
     paperOwed: function () { return wrapOwed(); },
     // Something of the piece is in no post: its words (editor_draft.js, THE BLOOB). Released, it stays in the Studio too.
     unposted: function () { return typeof bloobKept === 'function' && !!bloobKept(); },
-    thumbnail: function () { return window.skriblPreviewCanvas ? window.skriblPreviewCanvas() : document.getElementById('canvas'); },
+    thumbnail: function () { return bloobSmall() || (window.skriblPreviewCanvas ? window.skriblPreviewCanvas() : document.getElementById('canvas')); },
     otherUrl: function () { var a = document.getElementById('flipBtn'); return a ? a.getAttribute('href') : null; },
     closeMenu: function () { if (typeof closeMenu === 'function') closeMenu(true); },
     toast: function (m) { showToast(m, document.getElementById('menuBtn')); }

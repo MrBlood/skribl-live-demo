@@ -639,7 +639,7 @@ if (typeof loadSkribl === 'function') {
       // Undo's snapshot opens wrapped as it was saved; one with none, unwrapped.
       if (window.SkriblWrapPaper) window.SkriblWrapPaper.restore(data && data.wrap && data.wrap.paper);
       padWrap.forget();   // ...and the paper kept for the drawing that made way is not this one's (above)
-      bloobLaid(data && data.bloob);   // ...and the words on its back, or none
+      bloobLaid(data && data.bloob, bloobAlone());   // ...and the words on its back, or none
     }
     return r;
   };
@@ -757,14 +757,23 @@ function wordsWaiting() {
 let _bloob = null, _bloobUp = false;      // the words, or null; and whether their side is the one that is up
 function bloobOf(b) { return b && typeof b === 'object' && typeof b.text === 'string' && b.text.trim() ? b : null; }
 function bloobKept() { return _bloob; }
-function bloobTyped(b) { _bloob = b; scheduleAutosave(); }
-// Another document is here, with words of its own or none: the drawing is the side it is met on.
-function bloobLaid(b) {
-  _bloob = bloobOf(b);
-  if (!window.SkriblSides) return;
-  SkriblSides.put(_bloob);
-  SkriblSides.turn('skribl');
+// (A save waits for a pause of a second, and somebody writing may not make one: so while they write there is one every few seconds all the same.)
+let _bloobDue = 0;
+function bloobTyped(b) {
+  _bloob = b; scheduleAutosave();
+  if (!_bloobDue) _bloobDue = setTimeout(() => { _bloobDue = 0; if (durableRev !== draftRev) autosaveWhenLifted(); }, 4000);
 }
+// Another document is here, with words of its own or none: the drawing is the side it is met on. BUT ONE THAT IS ONLY WORDS OPENS ON THEM (`alone`, below):
+// a piece kept before a line was drawn came up as an empty drawing, its words behind a tab, and looked as if they had gone.
+function bloobLaid(b, alone) {
+  _bloob = bloobOf(b);
+  const on = !!(_bloob && alone);
+  if (window.SkriblSides) { SkriblSides.put(_bloob); SkriblSides.turn(on ? 'bloob' : 'skribl'); } else if (window.skriblSide) skriblSide(on ? 'bloob' : 'skribl', true);
+}
+// Words, and nothing drawn: no line, no photo, no song. And their small picture then, for where one is kept (the drafts, the Studio): the
+// drawing's is a blank paper.
+function bloobAlone() { return !hasContent && !strokes.length && !_mediaPresent(); }
+function bloobSmall() { return _bloob && bloobAlone() && window.SkriblSides ? SkriblSides.picture(640) : null; }
 // Turned over. Back at the drawing, words that changed go where Done would take the drawing (lib/savedrafts.js keepSelf).
 let _bloobWas = null;
 function bloobSide(up) {
@@ -1824,7 +1833,7 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
     // LEFT ON ITS WORDS, IT IS COME BACK TO THERE: a phone puts an app away in the middle of a poem, and a blank drawing
     // is not where it was left. The paper turns over, which says so. Not where the page was opened for something else (a
     // draft, a post, Text: their own addresses say), and where the words' side cannot come the drawing stands, its words kept.
-    if (saved.side === 'bloob' && _bloob && window.skriblSide && !/[?&](draft|post|text)=/.test(location.search)) window.skriblSide('bloob', true);
+    if (_bloob && window.skriblSide && (/[?&]draft=/.test(location.search) ? bloobAlone() : saved.side === 'bloob' && !/[?&](post|text)=/.test(location.search))) window.skriblSide('bloob', true);
   }
   // A shape noted with no drawing to bring back (one left behind) is dropped,
   // so the next open lays out a new drawing's shape. A post box and the letter
