@@ -180,8 +180,8 @@ Chromium's virtual authenticator for the site's people.
      bringPad, Skribl's own list /skribl-pad/files): the list is the page's
      own and hands out no token; the app opened, each comes once while the
      splash plays, none of it runs, and Draw then asks for none; opened again,
-     the list alone; after an update, what changed alone; one lost on the way
-     is not noted; in a tab, as a finger comes down on Make; nothing for a
+     the list alone; after an update, what changed alone; one answered by an
+     error is not noted; in a tab, as a finger comes down on Make; nothing for a
      phone saving data or somebody signed out, nor by a page in the list's
      place. COUNTED AT THE SERVER, never timed.
 
@@ -4134,14 +4134,16 @@ with sync_playwright() as pw:
             lists, came = asked24(since, files24)
             ran = app.evaluate("""(files) => ({ tags: [...document.querySelectorAll('script[src], link[rel=stylesheet]')]
                 .map(e => e.getAttribute('src') || e.getAttribute('href')).filter(u => files.includes(u)).length,
-              pad: !!(window.__skriblBoot && window.__skriblBoot.pad), over: !document.getElementById('composePad').hidden }) """, files24)
+              pad: !!(window.__skriblBoot && window.__skriblBoot.pad), over: !document.getElementById('composePad').hidden,
+              waited: (() => { const l = performance.getEntriesByType('resource').find(e => e.name.includes('/skribl-pad/files'));
+                return !!l && l.startTime >= performance.getEntriesByType('navigation')[0].loadEventStart; })() }) """, files24)
             home24 = Names24()
             home24.feed(app.content())
-            check("the app opened: while its splash plays, the list is asked for once and every file on it comes, once each;"
-                  " what has come whole is noted; and none of it runs or shows",
+            check("the app opened: while its splash plays, and once Home itself is here, the list is asked for once and every file"
+                  " on it comes, once each; what has come whole is noted; and none of it runs or shows",
                   playing and lists == 1 and noted == "\n".join(files24) and set(came) == set(files24)
                   and all(n == 1 for f, n in came.items() if f not in home24.got)
-                  and ran["tags"] == len(set(files24) & set(home24.got)) and not ran["pad"] and not ran["over"],
+                  and ran["tags"] == len(set(files24) & set(home24.got)) and not ran["pad"] and not ran["over"] and ran["waited"],
                   json.dumps({"splash": playing, "lists": lists, "files": len(came), "of": len(files24),
                               "twice": {f: n for f, n in came.items() if n > 1 and f not in home24.got}, "noted": bool(noted), "ran": ran}))
             whole24 = set(app.evaluate("() => window.__whole || []"))
@@ -4153,18 +4155,20 @@ with sync_playwright() as pw:
                   f"{sorted({x for q in queued.values() for x in q})}; not fetched {[f for f, q in queued.items() if not q][:3]}")
             since = mark24()
             ready = draw24(app)
-            _l, again = asked24(since, files24)
-            check("...so Draw asks the server for none of them, and the Pad can be drawn on", ready and not again,
-                  f"ready {ready}; asked again for {len(again)}: {list(again)[:4]}")
+            lists, again = asked24(since, files24)
+            check("...so Make and Draw ask the server for none of them, nor for the list again, and the Pad can be drawn on",
+                  ready and not again and lists == 0, f"ready {ready}; lists {lists}; asked again for {len(again)}: {list(again)[:4]}")
             app.close()
 
             # A LATER LAUNCH, the same build: the list alone.
             since = mark24()
             app = launch24(ctx)
             app.wait_for_timeout(2500)
-            lists, came = asked24(since, [f for f in files24 if f not in home24.got])
-            check("the app opened again, nothing changed: the list is asked for and nothing else",
-                  lists == 1 and not came, f"lists {lists}; files {list(came)[:4]}")
+            lists, came = asked24(since, files24)
+            # (...asked of the page as well: a file it asked for and had already never reaches the server.)
+            fetched = app.evaluate("() => performance.getEntriesByType('resource').filter(e => e.initiatorType === 'fetch' && e.name.includes('/static/skribl/')).length")
+            check("the app opened again, nothing changed: the list is asked for and nothing else, not even of the phone's own copies",
+                  lists == 1 and not came and fetched == 0, f"lists {lists}; files {list(came)[:4]}; the page asked for {fetched}")
             app.close()
 
             # AN UPDATE: a phone that holds every file but one (that one's address is new to it), and noted the list before.
@@ -4187,17 +4191,17 @@ with sync_playwright() as pw:
                   f"lists {lists}; came {came}; noted the new list {app.evaluate(NOTED24) == chr(10).join(files24)}")
             close_ctx(ctx, app)
 
-            # WHAT DID NOT COME WHOLE IS NOT NOTED: one file lost on the way, and the next launch asks again.
+            # WHAT DID NOT COME IS NOT NOTED: one file answered by an error (a deploy under way), and the next launch asks again.
             ctx, pg = browser_as(b, olga, "phone", "light", ua=IPHONE_UA, init=APP24)
-            ctx.route("**" + new24.split("?")[0] + "*", lambda r: r.abort())
+            ctx.route("**" + new24.split("?")[0] + "*", lambda r: r.fulfill(status=502, body="Bad gateway"))
             app = launch24(ctx)
             app.wait_for_timeout(4000)
             lost24 = app.evaluate(NOTED24)
             ctx.unroute("**" + new24.split("?")[0] + "*")
             app.close()
             app = launch24(ctx)
-            check("a file lost on the way: nothing is noted, and the next launch brings them all",
-                  lost24 is None and noted24(app) == "\n".join(files24), f"noted with one lost: {bool(lost24)}")
+            check("one file answered by an error: nothing is noted, and the next launch brings them all",
+                  lost24 is None and noted24(app) == "\n".join(files24), f"noted with one of them an error: {bool(lost24)}")
             close_ctx(ctx, app)
 
             # A TAB HAS NO SPLASH: nothing at its load, and all of it as the finger comes down on Make.
