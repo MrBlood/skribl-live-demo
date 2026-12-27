@@ -40,6 +40,16 @@
  * too), and while the paper is under the header (a drawer open on a phone,
  * lib/headerglass.js's over-canvas) or has no straight edge wide enough to
  * stand on. The player (body.player-mode) never shows it (styles.css).
+ *
+ * TWO TABS, WHERE A DRAWING HAS A BACK (.mode-pair, the Pad's own page; FUTURE.md
+ * 6az, the owner's yes to it drawn, Dec 27): the pair stands in the paper's middle
+ * on every screen, 28px tall, the two of them one width, so the paper's own tab
+ * is the same at either word and can go from one to the other. Each is as wide as
+ * its word needs in the face the phone draws: the word lays it out, and only then
+ * is its shape cut to it (cut). It is never too wide to show: the way to the words
+ * is there on the narrowest paper. A press asks for the other side
+ * (window.skriblSide, _skribl_sides.html), and is all this file does about it:
+ * the paper is turned over by lib/bloobside.js.
  */
 (function (global) {
   'use strict';
@@ -54,7 +64,8 @@
   var ground = (frame.classList.contains('flip-wrap') && doc.getElementById('pad')) || frame;
   var mark = header.querySelector('.brand, .flip-word');
   var action = doc.getElementById('postBtn');
-  var PAPER = [246, 242, 234], SLATE = [59, 66, 81];
+  var pair = tab.classList.contains('mode-pair') ? [].slice.call(tab.querySelectorAll('.mode-side')) : null;
+  var PAPER = [246, 242, 234], SLATE = pair ? [31, 27, 46] : [59, 66, 81];
   var pin = null, pinWidth = 0, shown = false, queued = false, settled = false, touched = false;
 
   function parts(text) {   // 'rgb(1, 2, 3)' / 'rgba(1 2 3 / .5)' -> [r, g, b, a]
@@ -90,6 +101,33 @@
     if (line) tab.style.setProperty('--tab-line', line); else tab.style.removeProperty('--tab-line');
   }
 
+  // A tab w by h: a foot that flares into the paper's edge, a side leaning a little, a round shoulder.
+  function shape(w, h) {
+    var f = h * .36, s = h * .1, r = h * .4, n = function (v) { return +v.toFixed(2); };
+    return 'M0 ' + n(h) + 'C' + [f * .62, h, f, h - f * .3, f + s * .3, h - f].map(n).join(' ') + 'L' + n(f + s * .85) + ' ' + n(r) +
+      'C' + [f + s + r * .12, r * .36, f + s + r * .45, 0, f + s + r, 0].map(n).join(' ') + 'H' + n(w - f - s - r) +
+      'C' + [w - f - s - r * .45, 0, w - f - s - r * .12, r * .36, w - f - s * .85, r].map(n).join(' ') + 'L' + n(w - f - s * .3) + ' ' + n(h - f) +
+      'C' + [w - f, h - f * .3, w - f * .62, h, w, h].map(n).join(' ');
+  }
+  // Its foot lands in the middle of the paper's own edge line, which lies just inside the paper. The one you are on is laid
+  // over that line, so nothing stands between it and its paper; the other ends above it.
+  function cut() {
+    pair.forEach(function (b) { b.style.width = ''; });
+    var w = Math.ceil(Math.max.apply(null, pair.map(function (b) { return b.getBoundingClientRect().width; })));
+    if (!w) return;
+    pair.forEach(function (b) {
+      b.style.width = w + 'px';
+      var h = b.offsetHeight, v = b.querySelector('svg'), at = function (q) { return v.querySelector(q); };
+      var e = parseFloat(global.getComputedStyle(at('.ms-line')).strokeWidth) || 1, d = shape(w, h + e / 2);
+      v.setAttribute('viewBox', '0 0 ' + w + ' ' + h); v.setAttribute('width', w); v.setAttribute('height', h);
+      at('.ms-body').setAttribute('d', shape(w, h) + 'Z');
+      at('.ms-join').setAttribute('d', d + 'V' + (h + e) + 'H0Z');
+      at('.ms-line').setAttribute('d', d);
+      at('.ms-light').setAttribute('d', 'M' + h * .75 + ' 1.1H' + (w - h * .75));
+      at('.ms-foot').setAttribute('d', 'M0 ' + (h - .3) + 'H' + w);
+    });
+  }
+
   function atRest() {
     if (!mark || !action || action.hidden || doc.body.classList.contains('recording')) return null;
     var m = mark.getBoundingClientRect(), a = action.getBoundingClientRect();
@@ -112,12 +150,12 @@
   function place() {
     queued = false;
     if (!settled) return;                                // the header's words have not taken their width yet
-    if (tab.hidden) tab.hidden = false;                  // laid out from here on; unseen until it has its place
+    if (tab.hidden) { tab.hidden = false; if (pair) cut(); }      // laid out from here on; unseen until it has its place
     var f = frame.getBoundingClientRect(), hr = host.getBoundingClientRect();
     var w = tab.offsetWidth, h = tab.offsetHeight;
     var radius = parseFloat(global.getComputedStyle(frame).borderTopLeftRadius) || 0;
     var cx;
-    if (global.matchMedia('(max-width: 640px)').matches) {
+    if (!pair && global.matchMedia('(max-width: 640px)').matches) {
       if (!touched || pin === null || pinWidth !== global.innerWidth) {
         var rest = atRest();
         if (rest !== null) { pin = rest; pinWidth = global.innerWidth; }
@@ -129,7 +167,7 @@
       cx = (f.left + f.right) / 2;
     }
     var least = f.left + radius + w / 2, most = f.right - radius - w / 2;
-    var left = Math.round(Math.min(most, Math.max(least, cx)) - w / 2);
+    var left = Math.round((pair ? cx : Math.min(most, Math.max(least, cx))) - w / 2);
     // ITS FOOT IS THE PAPER'S TOP EDGE, WHEREVER THAT IS (Dec 23). It was the nearest whole pixel to it, which
     // is the same place while the paper sits on a whole pixel, as it does at rest. With Tune open on a phone
     // the paper sits on a part of one (its drawer's height is not whole): the tab's foot was rounded off the
@@ -137,7 +175,7 @@
     // placed the tab again and it stood half a pixel into the paper. So it is laid by the paper's own place
     // in the room they share (below: both are in `host`), and goes where the paper goes.
     var top = f.top - h;
-    var away = most < least || top < 0 || f.width === 0 || header.classList.contains('over-canvas') || saidOver(left, top, w, h);
+    var away = (!pair && most < least) || top < 0 || f.width === 0 || header.classList.contains('over-canvas') || saidOver(left, top, w, h);
     tab.style.left = (left - hr.left - host.clientLeft + host.scrollLeft) + 'px';
     tab.style.top = (top - hr.top - host.clientTop + host.scrollTop) + 'px';
     if (!shown) {
@@ -159,8 +197,12 @@
   }
   // From the first touch on, the pin is kept (the capture phase: before the stroke's own handlers change the bar).
   global.addEventListener('pointerdown', function () { touched = true; }, { capture: true, passive: true, once: true });
-  global.addEventListener('resize', again);
+  global.addEventListener('resize', function () { if (pair && settled) cut(); again(); });
   global.addEventListener('orientationchange', again);
+  if (pair) tab.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.mode-side');
+    if (b && global.skriblSide) global.skriblSide(b.getAttribute('data-side'));
+  });
   if (typeof global.MutationObserver !== 'undefined') {
     // The ground is the frame's style (the Pad) or the canvas's (Flip); the ring follows the frame's class.
     var look = new global.MutationObserver(repaint);

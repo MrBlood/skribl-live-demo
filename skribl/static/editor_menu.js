@@ -164,7 +164,8 @@ function clearAllWithUndo(again) {
     // owner's iPhone, Nov 22: "Already a fresh one", the words still there).
     const work = hasContent || recorded || (typeof _mediaPresent === 'function' && _mediaPresent())
       || (window.SkriblCanvasGround && bgColor !== window.SkriblCanvasGround.start()) || !!bgGrain
-      || !!(window.SkriblText && window.SkriblText.words && window.SkriblText.words());
+      || !!(window.SkriblText && window.SkriblText.words && window.SkriblText.words())
+      || !!(typeof bloobKept === 'function' && bloobKept());      // ...and the words on its back
     // Redo after an Undo is this Start again, the shape it picked included.
     // It kept the old drawing's shape, so a Redo was not the new drawing.
     const again = () => {
@@ -355,6 +356,9 @@ document.addEventListener('DOMContentLoaded', function () {
     serialize: function () {
       var d = serializeSkribl({ draft: true }), w = padSheet() && padSheet().words();
       if (w) d.post = w;
+      // A SAVE ALWAYS SAYS WHAT IS ON THE BACK OF THE PAPER, none said as none: a save that says nothing of it (a page from
+      // before there was one) leaves a draft's words as they are (skribl/drafts.py), where one that could not show them would lose them.
+      if (!d.bloob && document.querySelector('.mode-pair')) d.bloob = null;
       return d;
     },
     load: function (d) {
@@ -372,6 +376,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 || (typeof photoAttached === 'function' && photoAttached())
                 || (audioEl && audioEl._fileName)
                 || (typeof _mediaPresent === 'function' && _mediaPresent())
+                || (typeof bloobKept === 'function' && bloobKept())      // (words on its back, before a line is drawn)
                 || (typeof _inFlight !== 'undefined' && _inFlight.photo)
                 || (typeof _restoring !== 'undefined' && (_restoring.photo || _restoring.music)));
     },
@@ -385,7 +390,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 // (...the first time it is asked for: one that did not come is asked for again behind everything,
                 // and Save saves the drawing as it stands meanwhile, as it always has.)
                 || (typeof _restoring !== 'undefined' && ((_restoring.photo && !_missed.photo) || (_restoring.music && !_missed.music)))
-                || (typeof _wrapSeek !== 'undefined' && !!_wrapSeek && !_missed.wrap));
+                || (typeof padWrap !== 'undefined' && !!padWrap.seeking() && !_missed.wrap));
     },
     // ...and media still on its way back from the store, or named by the
     // autosave and not yet put back: what Open it keeps over a Library draft
@@ -399,6 +404,9 @@ document.addEventListener('DOMContentLoaded', function () {
     },
     // The store has answered, and has no paper of this drawing's (editor_draft.js _none).
     gone: function () { return typeof _none !== 'undefined' && _none.wrap; },
+    paperOwed: function () { return wrapOwed(); },
+    // Something of the piece is in no post: its words (editor_draft.js, THE BLOOB). Released, it stays in the Studio too.
+    unposted: function () { return typeof bloobKept === 'function' && !!bloobKept(); },
     thumbnail: function () { return window.skriblPreviewCanvas ? window.skriblPreviewCanvas() : document.getElementById('canvas'); },
     otherUrl: function () { var a = document.getElementById('flipBtn'); return a ? a.getAttribute('href') : null; },
     closeMenu: function () { if (typeof closeMenu === 'function') closeMenu(true); },

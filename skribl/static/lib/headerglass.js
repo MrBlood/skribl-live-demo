@@ -37,7 +37,8 @@
       // scrolled, so "no container at rest" still holds. The overlap stays
       // for the canvas moving with no scroll (re-fitting, a drawer above it).
       var scrolled = (global.scrollY || doc.documentElement.scrollTop || 0) > 1;
-      var over = scrolled || (a.bottom > b.top + 1 && a.top < b.bottom - 1 && a.right > b.left && a.left < b.right);
+      // (On the words' side the paper is kept clear of the bar and only passes it on its way: lib/bloob.js room.)
+      var over = scrolled || (!doc.body.classList.contains('on-bloob') && a.bottom > b.top + 1 && a.top < b.bottom - 1 && a.right > b.left && a.left < b.right);
       header.classList.toggle('over-canvas', over);
       // The band's foot (styles.css, .header::before): a fixed strip from the
       // screen's top to here, so it has to be told where "here" is.
@@ -50,6 +51,8 @@
     }
     global.addEventListener('scroll', later, { passive: true });
     global.addEventListener('resize', later);
+    // ...and once either has been moved to its place and has come to rest there: asked half way, it found them one over the other.
+    doc.addEventListener('transitionend', function (e) { if (e.propertyName === 'transform' && (e.target === header || e.target.contains(canvas))) later(); });
     if (global.visualViewport) {
       global.visualViewport.addEventListener('scroll', later, { passive: true });
       global.visualViewport.addEventListener('resize', later);

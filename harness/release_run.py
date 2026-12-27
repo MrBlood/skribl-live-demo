@@ -332,6 +332,9 @@ BATCHES = [
     ["verify_ownbytes4.py"],               # measures -- the same file's section 19: a store that refuses, or takes five seconds, and what is asked again by the clock
     ["verify_twotabs.py"],                 # measures -- two and three tabs of one browser, each answering the others inside a third of a second
     ["verify_twotabs2.py"],                # measures -- the same file on Flip
+    ["verify_flipbytes.py"],               # measures -- a store that hangs, refuses and is slow, and what a sweep takes
+    ["verify_bloob.py"],                   # measures -- canvas pixels: each letter of a field against its ink; a glide, and a keyboard stood in
+    ["verify_padbloob.py"],                # measures -- a glide filmed by its frames' own clock, a take's clock held, a keyboard stood in
     ["verify_latestore.py"],               # measures -- a store that refuses what a flip kept there, and each save after it
     ["verify_postwords.py"],               # measures -- two tabs of one browser, as verify_twotabs
     ["verify_padedges.py"],                # measures — canvas pixels: an export mid-replay, a draft's see-through strokes

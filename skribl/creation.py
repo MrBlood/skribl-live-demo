@@ -420,6 +420,11 @@ def create_post(payload, *, author_id=None, media_store=None,
     _sittings = _payload_sittings(payload)
     payload = dict(strip_payload(payload))
     payload.pop("takes", None)
+    # AND THE WORDS ON THE BACK OF ITS PAPER (a draft's `bloob`, FUTURE.md 6az):
+    # they are the person's own until posting them is built, and the editors
+    # send none. Should a draft's payload ever be handed here as it stands, a
+    # private thing does not become a public one by it.
+    payload.pop("bloob", None)
     payload[STRIPPED] = True
 
     # ---- externalise, then insert -----------------------------------------

@@ -12,7 +12,12 @@ final class App: UIResponder, UIApplicationDelegate {
 }
 
 final class Page: UIViewController {
-  let web = WKWebView(frame: .zero, configuration: WKWebViewConfiguration()), says = UILabel()
+  // A script of the lab's own, put into the page as it begins (LAB_SCRIPT, a file on the Mac): the page is served as it is.
+  let web: WKWebView = {
+    let c = WKWebViewConfiguration()
+    if let p = ProcessInfo.processInfo.environment["LAB_SCRIPT"], let s = try? String(contentsOfFile: p, encoding: .utf8) { c.userContentController.addUserScript(WKUserScript(source: s, injectionTime: .atDocumentStart, forMainFrameOnly: true)) }
+    return WKWebView(frame: .zero, configuration: c)
+  }(), says = UILabel()
   override func viewDidLoad() {
     super.viewDidLoad()
     view.backgroundColor = UIColor(red: 0.97, green: 0.96, blue: 0.98, alpha: 1)

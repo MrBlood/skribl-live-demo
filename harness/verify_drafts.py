@@ -23,6 +23,7 @@ Uses the runner's server on :5001 like the other browser suites.
 import json, re, sys, time
 from pathlib import Path
 from assertions import make_check
+import waits
 import os
 
 try:
@@ -243,17 +244,18 @@ with sync_playwright() as p:
     pg.evaluate("""(bytes) => {
       // Inflate the payload past the fake quota with many strokes, then hand
       // saveNow a media field the same way the app stores one.
-      const big = 'x'.repeat(4000);
-      bgImage = new Image(); imageName = 'pin.png';
-      musicData = 'data:audio/wav;base64,' + big;  // media bytes in the payload
+      const big = 'QUJD'.repeat(1000);
+      bgImage = 'data:image/png;base64,' + btoa(String.fromCharCode(...bytes)); imageName = 'pin.png';
+      musicData = 'data:audio/wav;base64,' + big; musicName = 'pin.wav';  // media bytes in the payload
       frames[0].strokes.push({ x: 1, y: 1, start: true });
       saveNow();
     }""", png)
     pg.wait_for_timeout(1200)   # IndexedDB put settles
-    spilled = pg.evaluate("""() => window.SkriblDraftStore.get('flip:draft')
-        .then(r => r ? { has: !!r.json, marked: JSON.parse(localStorage.getItem('skribl_flip_autosave_v1') || '{}').mediaInIdb === true } : null)
-        .catch(e => String(e))""")
-    check("the full payload landed in IndexedDB and the lite record is marked",
+    spilled = pg.evaluate("() => { const at = " + waits.FLIP_FILE + """; return Promise.all([at('photo'), at('music')])
+        .then(([p, m]) => ({ has: !!(p && p.blob && p.name === 'pin.png' && m && m.blob && m.name === 'pin.wav'),
+                             marked: JSON.parse(localStorage.getItem('skribl_flip_autosave_v1') || '{}').mediaInIdb === true }))
+        .catch(e => String(e)); }""")
+    check("the photo's and the song's bytes landed in IndexedDB, each under the key the copy names, and the copy is marked",
           isinstance(spilled, dict) and spilled.get("has") and spilled.get("marked"),
           str(spilled))
     pill = pg.evaluate("() => { const el = document.getElementById('autosaveStatus');"
@@ -355,9 +357,12 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: f_errors.append(str(e)))
     pg.goto(f"{BASE}/flip", wait_until="load")
     pg.wait_for_timeout(900)
+    # (The bytes set out as the photo is picked, since Dec 26, and a small one is there before the save is: a store that
+    # takes a second and a half, as a phone's does with a real photo, so there is a write to say something of.)
     pg.evaluate("""() => { window.__pill = [];
-      const orig = window.showAutosaveStatus;
+      const orig = window.showAutosaveStatus, put = window.SkriblDraftStore.put;
       window.showAutosaveStatus = function (st) { window.__pill.push(st); return orig.apply(this, arguments); };
+      window.SkriblDraftStore.put = function () { const a = arguments; return new Promise(r => setTimeout(r, 1500)).then(() => put.apply(window.SkriblDraftStore, a)); };
     }""")
     png2 = pg.evaluate(MAKE_PNG_FILE)
     pg.evaluate("""(bytes) => {
@@ -367,7 +372,7 @@ with sync_playwright() as p:
       input.files = dt.files;
       input.dispatchEvent(new Event('change', { bubbles: true }));
     }""", png2)
-    pg.wait_for_timeout(2600)
+    pg.wait_for_timeout(3400)
     seq = pg.evaluate("() => window.__pill")
     check("Flip: the media save is instrumented at all", len(seq) > 0,
           f"{seq} — an empty sequence makes every check below vacuous")
@@ -391,7 +396,7 @@ with sync_playwright() as p:
       window.showAutosaveStatus = function (st) { window.__pill.push(st); return orig.apply(this, arguments); };
       window.SkriblDraftStore.put = function () { return Promise.reject(new Error('forced')); };
     }""")
-    png3 = pg2.evaluate(MAKE_PNG_FILE)
+    png3 = list(pg2.evaluate(MAKE_PNG_FILE)) + [0]   # another photo: the one this page came back with is kept already, and is not written again
     pg2.evaluate("""(bytes) => {
       const f = new File([new Uint8Array(bytes)], 'flip.png', { type: 'image/png' });
       const dt = new DataTransfer(); dt.items.add(f);
@@ -737,7 +742,7 @@ with sync_playwright() as p:
         if _photo:
             # The photo's bytes go to IndexedDB beside the packed record; the
             # reload waits for that write to land, as a person's would have.
-            pg.wait_for_function("() => _mediaSpillState === 'durable'", timeout=8000)
+            pg.wait_for_function("() => !_flipDirty && _mediaSpillState === 'durable'", timeout=8000)
         if _n >= 20000:
             check(f"{_label}: it autosaves, every page packed, in well under a million characters",
                   made["packed"] == made["pages"] and made["plain"] == 0 and 0 < made["chars"] < 1_000_000
@@ -1307,10 +1312,10 @@ with sync_playwright() as _p2:
           + (f"{_same['pts']:,} points on {_same['pages']} pages, {_same['off']} off, groups {_same['groups']}" if _same else "nothing"))
     _ctx.close()
 
-    # FLIP, A WAITING FLIP WITH A PHOTO (Dec 25). Its copy holds no bytes: they are the store's one copy for every
-    # tab (flip:draft). Keep for later filed the copy as it was, a draft with no photo, and removed the waiting copy,
-    # the only thing that knew which photo it was. It stays waiting now, whole, as the Pad's does; Open it brings it
-    # back. (When each flip's bytes have a key of their own, this files them: FUTURE.md 6bi 5.)
+    # FLIP, A WAITING FLIP WITH A PHOTO (Dec 25, and Dec 26). Its copy holds no bytes. Keep for later filed the copy as
+    # it was, a draft with no photo, and removed the waiting copy, the only thing that knew which photo it was; then it
+    # stayed waiting. Now its copy names its photo by a key of its own, and it is filed with it. One from before there
+    # were keys names none, and stays waiting, whole: Open it brings it back.
     _ctx = _b2.new_context()
     _ctx.add_init_script(_NOTES)
     def _flip_tab():
@@ -1323,7 +1328,7 @@ with sync_playwright() as _p2:
     _ink(_fa, "#pad", -160)
     _fa.set_input_files("#imageInput", {"name": "image.png", "mimeType": "image/png", "buffer": bytes(_fa.evaluate(MAKE_PNG_FILE))})
     try:
-        _fa.wait_for_function("() => !!bgImage && _mediaSpillState === 'durable'", timeout=15000)   # its photo is in the store, and its copy says so
+        _fa.wait_for_function("() => !!bgImage && !_flipDirty && _mediaSpillState === 'durable'", timeout=15000)   # its photo is in the store, and its copy says so
     except Exception:  # noqa: BLE001 -- the row says what was there
         pass
     _made_f = _fa.evaluate("() => { const d = JSON.parse(localStorage.getItem('skribl_flip_autosave_v1') || '{}'); return { photo: !!bgImage, inStore: d.mediaInIdb === true, bytesInCopy: typeof d.bgImage === 'string' }; }")
@@ -1333,16 +1338,30 @@ with sync_playwright() as _p2:
     _asked_f = _fc.evaluate(_BAR)
     if _asked_f:
         _fc.click(".othertab-later"); _fc.wait_for_timeout(1500)
-    _stays_f = {"asked": bool(_asked_f), "said": _fc.evaluate(_SAID), "still asked": bool(_fc.evaluate(_BAR)),
-                "waiting": len(_fc.evaluate(_WAIT, "skribl_flip_autosave_v1")),
-                "filed": [d.get("title") for d in (_fc.evaluate("() => window.SkriblSavedDrafts.list()") or [])
-                          if (d.get("title") or "").startswith("From another tab")]}
-    check("Flip: a waiting flip with a photo is not filed without it (its copy holds no bytes, and whose the store's one"
-          " copy is nothing says): Keep for later leaves it waiting, whole, Flip says so, and nothing is filed",
-          _made_f == {"photo": True, "inStore": True, "bytesInCopy": False} and _stays_f["asked"]
-          and "Couldn\u2019t keep it \u2014 it stays waiting" in _stays_f["said"] and _stays_f["still asked"]
-          and _stays_f["waiting"] == 1 and _stays_f["filed"] == [],
-          json.dumps({"made": _made_f, "then": _stays_f}))
+    _FILED_F = """async () => { const out = []; for (const d of await window.SkriblSavedDrafts.list()) if (/^From another tab/.test(d.title || '')) {
+        const r = await window.SkriblDraftStore.get('saved:' + d.id), p = r && r.payload; out.push({ photo: !!p && /^data:image/.test(p.bgImage || ''), lines: p ? p.frames.reduce((n, f) => n + (f.strokeGroups || []).length, 0) : 0,
+          names: !!p && JSON.stringify([p.photo, p.musicMeta, p.wrap, p.mediaInIdb]).indexOf('"id"') >= 0 || !!(p && p.mediaInIdb) }); } return out; }"""
+    _kept_f = {"asked": bool(_asked_f), "said": _fc.evaluate(_SAID), "still asked": bool(_fc.evaluate(_BAR)),
+               "waiting": len(_fc.evaluate(_WAIT, "skribl_flip_autosave_v1")), "filed": _fc.evaluate(_FILED_F)}
+    check("Flip: a waiting flip with a photo is filed with it: Keep for later reads it by the key its copy names, the draft holds"
+          " the photo itself and names no key, and nothing waits any more",
+          _made_f == {"photo": True, "inStore": True, "bytesInCopy": False} and _kept_f["asked"]
+          and "Kept in Drafts on this browser" in _kept_f["said"] and not _kept_f["still asked"] and _kept_f["waiting"] == 0
+          and _kept_f["filed"] == [{"photo": True, "lines": 1, "names": False}], json.dumps({"made": _made_f, "then": _kept_f}))
+    # ...and one whose photo is not there, or was named with no key: it stays waiting, whole, and Flip says so.
+    for _how, _js in (("named with no key, from before", "delete d.photo.id;"), ("its bytes not there", "d.photo.id = 'nobody.s';")):
+        _fc.evaluate("""([js]) => { const d = JSON.parse(localStorage.getItem('skribl_flip_autosave_v1')); d.photo = { fit: 'cover', enabled: true, name: 'image.png', id: 'x' }; d.mediaInIdb = d.mediaOmitted = true;
+            new Function('d', js)(d); localStorage.setItem('skribl_flip_autosave_v1:waiting:another', JSON.stringify({ w: 'another', at: Date.now(), data: JSON.stringify(d) })); }""", [_js])
+        _fd = _flip_tab(); _fd.wait_for_timeout(700)
+        _asked_f = _fd.evaluate(_BAR)
+        if _asked_f:
+            _fd.click(".othertab-later"); _fd.wait_for_timeout(1500)
+        _stays_f = {"asked": bool(_asked_f), "said": _fd.evaluate(_SAID), "still asked": bool(_fd.evaluate(_BAR)),
+                    "waiting": len(_fd.evaluate(_WAIT, "skribl_flip_autosave_v1")), "filed": len(_fd.evaluate(_FILED_F))}
+        _fd.close()
+        check(f"...one whose photo cannot be had ({_how}) is not filed without it: it stays waiting, whole, and Flip says so",
+              _stays_f["asked"] and "Couldn\u2019t keep it \u2014 it stays waiting" in _stays_f["said"] and _stays_f["still asked"]
+              and _stays_f["waiting"] == 1 and _stays_f["filed"] == 1, json.dumps(_stays_f))
     _ctx.close()
     # THE DEVELOPER AUDIT OF DEC 24, its fourth and eighth: a question left standing, another tab drawing on meanwhile,
     # and "Open it" on the old question wrote the waiting drawing over the newest one, which was then in no tab, no

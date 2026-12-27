@@ -855,3 +855,32 @@ Open Blooby from its Home Screen icon for these.
       it with the pictures: its Viewport line says what the phone takes
       its screen for. Swiping the app away and opening it again puts the
       bar right.
+
+## The Pad's files, while the splash plays (Dec 26)
+
+What only the phone can say: this box and GitHub have the iPhone's engine,
+not an iPhone (`DECISIONS.md`, "The Pad's files come while the splash plays").
+
+- [ ] The day something new has gone live: swipe the app away, open it, let
+      the splash play to its end, tap Make → Draw at once → the Pad is there
+      about as quickly as it is any other time, not after a long "Opening
+      the Pad…". The splash moves as it always has.
+- [ ] Then airplane mode, and open the Studio → Draw → the Pad still opens.
+
+## Typing a Bloob (Dec 27; what Apple's simulator could not say)
+
+In the Blooby app: the ☰, Settings, Running Blooby, To try, *Try it*.
+
+- [ ] Tap the paper: the bar slips away and the paper goes up WITH the
+      keyboard, in one movement, nothing jumping. The tools sit on the keys.
+- [ ] Type at your own speed: no letter comes late, and the caret is always
+      right after the last one.
+- [ ] Hold a finger on a word and slide it: the magnifier shows your letters,
+      and the caret goes where the finger does.
+- [ ] Two taps on a word: it is chosen, with its two handles; Copy, then hold
+      somewhere else and Paste.
+- [ ] The microphone on the keyboard: say a sentence. The words come in as
+      ink, and the caret after them.
+- [ ] A song's worth of lines: the paper goes on past its foot, and the line
+      you are on stays in view.
+- [ ] The ✓ over the keys: everything comes back to where it was.

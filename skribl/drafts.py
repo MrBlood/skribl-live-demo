@@ -283,6 +283,26 @@ def _without_kept_wrap(payload):
     return {**payload, "wrap": {**wrap, "paper": paper}}
 
 
+def _with_kept_bloob(payload, stored):
+    """THE WORDS ON THE BACK OF A DRAWING ARE NOT LOST TO A PAGE THAT NEVER
+    HEARD OF THEM (FUTURE.md 6az, step 1). A drawing's own words, its Bloob,
+    ride in its draft as `bloob`. A page from before there was one (a phone not
+    yet on the new version) opens the draft, shows its drawing, and saves it
+    again with no word of them: written over as it came, the draft would lose
+    them. So a save that says NOTHING of them leaves the ones the draft has;
+    every page that knows of them says what there is, `null` where there is
+    none (editor_menu.js), and that is taken at its word."""
+    if "bloob" in payload:
+        return payload
+    if isinstance(stored, str):
+        try:
+            stored = json.loads(stored)
+        except ValueError:
+            return payload
+    kept = stored.get("bloob") if isinstance(stored, dict) else None
+    return {**payload, "bloob": copy.deepcopy(kept)} if kept else payload
+
+
 def _draft_line(payload):
     """A draft's line as text for its column, or None: how long it took to
     draw and, from its takes (the Pad's, and Flip's since M4), in how many
@@ -399,6 +419,8 @@ def save_draft(author_id, payload, *, kind, title=None, thumbnail=None, public_i
             raise DraftNotFound()
         if _instant(locked.updated_at) != _instant(base_updated_at):
             raise DraftConflict(_summary(locked))
+    if public_id is not None and "bloob" not in payload:
+        payload = _with_kept_bloob(payload, _find(owner, public_id).payload_json)
     # The thumbnail is stored beside the payload, so it counts too (the
     # PRE-331 review's 10: up to MAX_THUMBNAIL_CHARS a draft, outside the
     # quota). A draft saved before this keeps its old size until saved again.

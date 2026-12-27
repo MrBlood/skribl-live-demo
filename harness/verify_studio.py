@@ -3446,7 +3446,7 @@ with sync_playwright() as p:
             "Pad": {"door": 0, "input": "#photoInput", "key": "pad:photo", "canvas": "#canvas", "boot": "pad", "photo": lambda p_: ((p_.get("frames") or [{}])[0].get("photo") or {}).get("data"),
                     "on": "() => photoAttached() && !!photoBgImg._draftData && mediaDraft.photo === 'durable'", "lines": "() => strokeGroups.length",
                     "kept": "() => draftRev === durableRev"},
-            "Flip": {"door": 1, "input": "#imageInput", "key": "flip:draft", "canvas": "#pad", "boot": "flip", "photo": lambda p_: p_.get("bgImage"),
+            "Flip": {"door": 1, "input": "#imageInput", "key": "flip:photo", "canvas": "#pad", "boot": "flip", "photo": lambda p_: p_.get("bgImage"),
                      "on": "() => !!bgImage && !_flipDirty", "lines": "() => frames.reduce((n, f) => n + f.strokeGroups.length, 0)", "kept": "() => !_flipDirty"},
         }
         MISSING26 = "() => { const t = document.getElementById('autosaveStatusText'), p = document.getElementById('autosaveStatus'); return !!p && !p.hidden && t.textContent.trim() === 'Media missing'; }"
@@ -3556,19 +3556,23 @@ with sync_playwright() as p:
                 pg.wait_for_function(MISSING26, timeout=15000)
                 line26(0.8)
                 pg.wait_for_function(e26["kept"], timeout=8000)
+                # (What is said is written down in the page as it is seen, so a runner held up between the press and the look
+                # still reads it: main red after #1563, "" where the copy had been made and the word had come and gone.)
                 saves26 = []
-                SAID26 = "() => [...document.querySelectorAll('.toast, #toast, .chip, #flipChip')].some(e => e.getClientRects().length && +getComputedStyle(e).opacity > 0.05 && /saved as a copy|Draft updated|Saved to your drafts/.test(e.innerText))"
-                for _ in range(2):
-                    pg.wait_for_function("() => !(" + SAID26 + ")()", timeout=12000)     # (the last one's word gone first)
+                pg.evaluate("""() => { window.__words26 = []; let was = '';
+                  setInterval(() => { const e = [...document.querySelectorAll('.toast, #toast, .chip, #flipChip')].find(e => e.getClientRects().length && +getComputedStyle(e).opacity > 0.05
+                      && /saved as a copy|Draft updated|Saved to your drafts/.test(e.innerText)), now = e ? e.innerText.trim() : '';
+                    if (now && now !== was) window.__words26.push(now); was = now; }, 40); }""")
+                for n_ in range(2):
                     pg.evaluate("() => { SkriblSavedDrafts.saveAsking(); }")
                     pg.wait_for_timeout(500)
                     if pg.evaluate("() => { const s = document.getElementById('nameShell'); return !!s && s.classList.contains('open'); }"):
                         pg.press("#skriblName", "Enter")
                     try:
-                        pg.wait_for_function(SAID26, timeout=8000)
+                        pg.wait_for_function("(n) => window.__words26.length > n", arg=n_, timeout=20000)
                     except Exception:  # noqa: BLE001 -- the row says what was said
                         pass
-                    saves26.append(pg.evaluate("() => ([...document.querySelectorAll('.toast, #toast, .chip, #flipChip')].filter(e => e.getClientRects().length && +getComputedStyle(e).opacity > 0.05).map(e => e.innerText.trim())[0] || '')"))
+                    saves26.append(pg.evaluate("(n) => window.__words26[n] || ''", n_))
                 all26 = []
                 for d_ in uma.ctx.request.get(BASE + "/api/drafts").json().get("items", []):
                     p_ = uma.ctx.request.get(BASE + "/api/drafts/" + d_["id"]).json().get("payload") or {}
@@ -3638,6 +3642,21 @@ with sync_playwright() as p:
                       + ("; Done says where the drawing is, and what the Studio is waiting for" if ed26 == "Pad" else ""),
                       had26 == [True] and then26 == [True] and (ed26 != "Pad" or said26 == ["Kept on this device. Your Studio gets it when its wrapping paper is back."]),
                       json.dumps({"kept first": had26, "after": then26, "Done said": said26}))
+                # ...and in a visit the paper's own file does not come to (lib/wrappaper.js, a weak signal): the page has no paper to
+                # keep, and the Studio's copy is not written over without it (Dec 27).
+                pg.evaluate("() => localStorage.removeItem('__refuse26')")
+                pg.route("**/lib/wrappaper.js*", lambda r: r.abort())
+                open26(2 if ed26 == "Pad" else 1)
+                lacks26 = pg.evaluate("() => !window.SkriblWrapPaper")
+                line26(0.75)
+                pg.wait_for_timeout(1500)
+                pg.click(".editor-back")
+                pg.wait_for_url(re.compile(r"/studio(\?|$)"), timeout=10000)
+                pg.wait_for_timeout(400)
+                last26 = paper26()
+                pg.unroute("**/lib/wrappaper.js*")
+                check(f"{ed26}: ...and in a visit the paper's own file does not come to, a line drawn and the arrow tapped: the Studio's copy"
+                      " still has it", lacks26 and last26 == [True], json.dumps({"without it": lacks26, "the Studio's": last26}))
                 close_ctx(ctx, pg)
             except Exception as exc:  # noqa: BLE001
                 stopped(26, exc)
@@ -3653,7 +3672,7 @@ with sync_playwright() as p:
                     "photo": lambda p_: ((p_.get("frames") or [{}])[0].get("photo") or {}).get("data"),
                     "on": "() => photoAttached() && !!photoBgImg._draftData && mediaDraft.photo === 'durable'",
                     "lines": "() => strokeGroups.length", "kept": "() => draftRev === durableRev"},
-            "Flip": {"path": "/flip", "menu": "#moreBtn", "boot": "flip", "input": "#imageInput", "canvas": "#pad", "start": "#miClearAll", "key": "flip:draft", "wait": "flip_autosave_v1:waiting:",
+            "Flip": {"path": "/flip", "menu": "#moreBtn", "boot": "flip", "input": "#imageInput", "canvas": "#pad", "start": "#miClearAll", "key": "flip:photo", "wait": "flip_autosave_v1:waiting:",
                      "photo": lambda p_: p_.get("bgImage"), "on": "() => !!bgImage && !_flipDirty",
                      "lines": "() => frames.reduce((n, f) => n + f.strokeGroups.length, 0)", "kept": "() => !_flipDirty"},
         }
@@ -4308,21 +4327,18 @@ with sync_playwright() as p:
                     pg.goto(BASE + "/studio")
                     open27(pg)
                     ready27(pg)
-                    if no27 is None and ed27 == "Pad":
+                    if no27 is None:
                         photo27(pg)
                     line27(pg, 0.3)
                     pg.wait_for_function(e27["kept"], timeout=8000)
                     if no27:
                         pg.evaluate("(n) => localStorage.setItem('__refuse27', JSON.stringify(n))", no27)
-                    elif ed27 == "Pad":
+                    else:                      # (Flip lived this one from Dec 26: until then New took its photo)
                         pg.wait_for_timeout(1500)
                         pg.evaluate("(k) => localStorage.setItem('__refuse27', JSON.stringify({ get: [k] }))", e27["key"])
                         open27(pg, lines=1)
                         ready27(pg)
                         line27(pg, 0.6)
-                    else:
-                        close_ctx(ctx, pg)      # (Flip's photo waits in one record for every flip, which New takes: FUTURE.md 6bi 5)
-                        continue
                     signal27(ctx, False)
                     kept27(pg)
                     if ed27 == "Flip":

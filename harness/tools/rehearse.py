@@ -39,6 +39,11 @@ again it is there, with the song, wrapped in the paper made under this tree.
 WHICH VERSION IS BEFORE DECIDES WHAT IS ASKED: main has the keys since Dec 25,
 so the way from before them is rehearsed with `--before 7bd9dff`.
 
+AND WHAT FLIP KEEPS, THE SAME (Dec 26, its files given keys of their own): a flip over a photo, with a song, wrapped, its
+page left open; this tree's Flip beside it; the old page draws on; another photo and another paper; put back, a line drawn
+there; and under this tree again, every line over the photo, the song and the paper last given it. Its keys are on main
+from that change on: the way from before them is `--before 60d45d1`.
+
 AND HOW IT WORKS WITH NO SIGNAL (Dec 26, its pages a file of their own): a phone
 with the Pad and Flip on its Home Screen since the version before, one page of
 the Pad left open on it. Under this tree How it works opens whole on that page;
@@ -47,9 +52,15 @@ own requests do not hear a browser told it is offline): the Pad and its How it
 works open whole, and so does Flip's, which nobody has opened since. Put back,
 and under this tree again, whole each time.
 
+AND THE PAD'S FILES BROUGHT AHEAD OF IT (Dec 26): another phone with the Pad on
+its Home Screen since the version before. The app is opened on this tree, and
+its files come while the splash plays; the signal goes before the Pad is opened
+again, and the Pad it kept from the version before still opens whole. ASKED
+ONLY WHERE THE TWO VERSIONS' PADS DIFFER: --before a commit whose Pad does.
+
     python3 harness/tools/rehearse.py [locked] [--before origin/main]
 
-About three minutes. Not a suite: run it for a change to where things live, or
+About four minutes. Not a suite: run it for a change to where things live, or
 to what a browser keeps (an address, a cookie's path, a service worker, the
 manifest, a draft's keys in its store), and before a deploy worth being careful about. The addresses it asks
 the version before for are the ones from before Dec 21 (/social/...), which this
@@ -238,12 +249,30 @@ NEW_PAPER = """([rgb, n]) => { const c = document.createElement('canvas'); c.wid
   g.fillStyle = 'rgb(' + rgb.join(',') + ')'; g.fillRect(0, 0, 96, 72); for (let i = 0; i < n; i++) g.clearRect(i * 9, i * 5, 4 + i, 4);
   const pic = c.toDataURL('image/png');
   return Promise.resolve(SkriblWrapPaper.fresh({ picture: pic, drawing: { version: 2, frames: [{ strokes: [] }] } }))
-    .then(() => { scheduleAutosave(); return pic.length; }); }"""
+    .then(() => { typeof scheduleAutosave === 'function' ? scheduleAutosave() : scheduleSave(); return pic.length; }); }"""
 # What the browser keeps for the Pad: the copy's own words for each file, and the store's keys.
 PAD_KEEPS = """() => { const d = JSON.parse(localStorage.getItem('skribl_autosave_v1') || 'null') || {};
   return window.SkriblDraftStore.keys().then((ks) => ({ photo: d.photoMeta ? [d.photoMeta.name, d.photoMeta.id || null] : null,
     music: d.musicMeta ? [d.musicMeta.name, d.musicMeta.id || null] : null, wrap: d.wrap ? [!!(d.wrap.paper && d.wrap.paper.left), d.wrap.id || null] : null,
     keys: ks.filter((k) => typeof k === 'string' && k.indexOf('pad:') === 0).sort() })); }"""
+
+
+# Flip's own flip, the same questions: in words both versions have.
+FLIP_HAS = """() => new Promise((done) => {
+  const out = { lines: frames.reduce((n, f) => n + (f.strokeGroups || []).length, 0), photo: !!bgImage,
+                song: musicData && currentAudioBuffer ? Math.round(currentAudioBuffer.duration * 10) / 10 : null,
+                asked: [!!(pendingPhotoMeta && !bgImage), !!(pendingMusicMeta && !musicData)], rgb: null,
+                paper: (() => { try { const k = window.SkriblWrapPaper && SkriblWrapPaper.keep(); return (k && k.fresh && k.fresh.picture) ? k.fresh.picture.length : null; } catch (e) { return null; } })() };
+  if (!bgImage) return done(out);
+  const im = new Image(); im.onerror = () => done(out);
+  im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 2; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 2, 2);
+    out.rgb = [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); done(out); };
+  im.src = bgImage; })"""
+FLIP_KEEPS = """() => { const d = JSON.parse(localStorage.getItem('skribl_flip_autosave_v1') || 'null') || {};
+  return window.SkriblDraftStore.keys().then((ks) => ({ photo: d.photo ? [d.photo.name, d.photo.id || null] : null,
+    music: d.musicMeta ? [d.musicMeta.name, d.musicMeta.id || null] : null, wrap: d.wrap ? [!!(d.wrap.paper && d.wrap.paper.left), d.wrap.id || null] : null,
+    keys: ks.filter((k) => typeof k === 'string' && k.indexOf('flip:') === 0).sort() })); }"""
+FLIP_KEPT = "() => !_flipDirty && _mediaSpillState === 'durable'"
 
 
 # How it works, opened as the menu opens it, and what is there to read: every entry, Ask's home, the little book, an
@@ -274,8 +303,8 @@ def how(pg, path=None):
         return {"open": False, "why": str(exc).splitlines()[0][:120]}
 
 
-def line(pg, x, y, n=12):
-    box = pg.locator("#canvas").bounding_box()
+def line(pg, x, y, n=12, canvas="#canvas"):
+    box = pg.locator(canvas).bounding_box()
     pg.mouse.move(box["x"] + x, box["y"] + y)
     pg.mouse.down()
     for k in range(n):
@@ -308,6 +337,18 @@ def pad_again(pg):
       return !(d && d.wrap && d.wrap.paper && d.wrap.paper.left) || !!(k && k.fresh && k.fresh.picture); }""", 12000)
     pg.wait_for_timeout(600)
     return pg.evaluate(PAD_HAS)
+
+
+def flip_again(pg):
+    """Flip's page loaded again, and what it shows once what it keeps has come back (or been asked for)."""
+    pg.goto(BASE + "/flip")
+    pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.flip", timeout=30000)
+    pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+    waited(pg, "() => !_mediaFetchPending && (!!bgImage || !!pendingPhotoMeta) && ((!!musicData && !!currentAudioBuffer) || !!pendingMusicMeta)", 15000)
+    waited(pg, """() => { const d = JSON.parse(localStorage.getItem('skribl_flip_autosave_v1') || 'null'), k = window.SkriblWrapPaper && SkriblWrapPaper.keep();
+      return !(d && d.wrap && d.wrap.paper && d.wrap.paper.left) || !!(k && k.fresh && k.fresh.picture); }""", 8000)
+    pg.wait_for_timeout(600)
+    return pg.evaluate(FLIP_HAS)
 
 
 def join(pg):
@@ -423,6 +464,21 @@ def rehearse(p):
     pad_before = drawn.evaluate(PAD_HAS)
     drawn.evaluate("() => { window.__fromBefore = true; }")      # (gone with the page, if anything loads it again)
     print("  the Pad's own draft:", pad_before, "its paper kept:", papered)
+    # ...and a flip the same, on Flip's own page, left open too.
+    flipped = ctx.new_page()
+    flipped.goto(BASE + "/flip")
+    flipped.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.flip", timeout=30000)
+    flipped.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+    line(flipped, 120, 140, canvas="#pad")
+    flipped.set_input_files("#imageInput", {"name": "image.png", "mimeType": "image/png", "buffer": one_colour_png((40, 140, 90))})
+    flipped.set_input_files("#musicInput", {"name": "song.wav", "mimeType": "audio/wav", "buffer": short_wav(0.8)})
+    flipped.wait_for_function("() => !!bgImage && !!musicData && !!currentAudioBuffer", timeout=20000)
+    flipped.evaluate(NEW_PAPER, [[200, 60, 60], 4])
+    waited(flipped, """() => { const d = JSON.parse(localStorage.getItem('skribl_flip_autosave_v1') || 'null');
+      return !!(d && d.photo && d.musicMeta && d.wrap && d.wrap.paper && d.wrap.paper.left) && !_flipDirty && _mediaSpillState === 'durable'; }""", 30000)
+    flip_before = flipped.evaluate(FLIP_HAS)
+    flipped.evaluate("() => { window.__fromBefore = true; }")
+    print("  Flip's own:", flip_before, "kept as:", flipped.evaluate(FLIP_KEEPS))
     # ...and a phone with both editors on its Home Screen, one page of the Pad left open on it.
     phone = b.new_context(viewport={"width": 402, "height": 812}, is_mobile=True, has_touch=True)
     phone.add_cookies(ctx.cookies(BASE))
@@ -437,7 +493,18 @@ def rehearse(p):
     waited(left_open, "() => window.SkriblHelpReady === true", 15000)
     how_before = how(hand, "/skribl-pad")
     print("  How it works on the phone:", how_before)
-    for q in (making, post, home, settings, drawn, left_open, hand):
+    # ...and another phone with the Pad on its Home Screen, which will not open it again before the signal goes.
+    phone2 = b.new_context(viewport={"width": 402, "height": 812}, is_mobile=True, has_touch=True)
+    phone2.add_cookies(ctx.cookies(BASE))
+    phone2.add_init_script(APP)
+    ahead = phone2.new_page()
+    for _ in range(2):
+        ahead.goto(BASE + "/skribl-pad", wait_until="load")
+        ahead.wait_for_timeout(1300)
+        waited(ahead, "() => window.SkriblHelpReady === true", 15000)
+        ahead.wait_for_timeout(400)
+    before2 = ahead.evaluate("async () => (await (await caches.open('skribl-files-v1')).keys()).map(k => { const u = new URL(k.url); return u.pathname + u.search; })")
+    for q in (making, post, home, settings, drawn, flipped, left_open, hand, ahead):
         q.on("pageerror", lambda e: page_errors.append(str(e)))
 
     print("\nTHIS TREE, in its place")
@@ -450,8 +517,25 @@ def rehearse(p):
     hand.wait_for_timeout(900)            # a copy is stored after the page and each file are handed over
     check("How it works opens whole on the phone's page left open since before, and on the Pad opened since",
           whole(how_before) and whole(how_left) and whole(how_now), f"before {how_before}; left open {how_left}; now {how_now}")
+    # THE PAD'S FILES, BROUGHT AHEAD OF IT (Dec 26, social/static/compose.js bringPad): the other phone opens the app on this
+    # tree, its splash plays, and this tree's files come to where the Pad's worker looks, the Pad not opened.
+    app2 = phone2.new_page()
+    app2.on("pageerror", lambda e: page_errors.append(str(e)))
+    app2.goto(BASE + "/", wait_until="load")
+    waited(app2, "() => !!localStorage.getItem('blooby.pad')", 30000)
+    want = (app2.evaluate("() => localStorage.getItem('blooby.pad')") or "").split("\n")
+    has = app2.evaluate("async () => (await (await caches.open('skribl-files-v1')).keys()).map(k => { const u = new URL(k.url); return u.pathname + u.search; })")
+    kept_names = app2.evaluate("async () => { const c = await caches.open('skribl-pages-v1'), r = await c.match('/skribl-pad'); return r ? ((await r.text()).match(/\\/static\\/skribl\\/[^\"']+\\?v=[0-9a-f]+/g) || []) : []; }")
+    fresh, names2 = [u for u in want if u not in kept_names], [u for u in kept_names if u in before2]
+    check("the app opened on this tree by a phone whose Pad is the version before's: every file of this tree's Pad is where the"
+          " Pad's worker looks, and nothing the kept page names has gone",
+          len(want) > 40 and set(want) <= set(has) and len(names2) > 40 and set(names2) <= set(has),
+          f"{len(want)} asked for, {len(fresh)} of them new since the version before; the kept page names {len(names2)}; missing {sorted(set(want) - set(has))[:3]}")
     stop()                                # NO SIGNAL
     how_none, how_flip = how(hand, "/skribl-pad"), how(hand, "/flip")
+    how_ahead = how(ahead, "/skribl-pad")
+    check("...and the signal gone before that phone opened the Pad again: the Pad it kept from the version before opens whole",
+          whole(how_ahead), how_ahead)
     check("...and with no signal: the Pad opens and its How it works is whole, every page of it; and so is Flip's, not opened"
           " since before this tree", whole(how_none) and whole(how_flip), f"the Pad {how_none}; Flip {how_flip}")
     serve(ROOT)
@@ -621,9 +705,49 @@ def rehearse(p):
     # again without the key the paper's bytes are under).
     drawn.evaluate(NEW_PAPER, [[40, 60, 220], 6])
     waited(drawn, """() => { const d = JSON.parse(localStorage.getItem('skribl_autosave_v1') || 'null'), k = SkriblWrapPaper.keep();
-      return !!(d && d.wrap && d.wrap.id && _wrapKept && _wrapKept.id === d.wrap.id && k && k.fresh) && draftIsDurable(); }""", 30000)
+      return !!(d && d.wrap && d.wrap.id && padWrap.kept() === d.wrap.id && k && k.fresh) && draftIsDurable(); }""", 30000)
     pad_drawn_on = drawn.evaluate(PAD_HAS)
     kept_under_this = drawn.evaluate(PAD_KEEPS)
+
+    # FLIP THE SAME: its page of the version before still open, and another tab opens Flip under this tree.
+    beside = ctx.new_page()
+    beside.on("pageerror", lambda e: page_errors.append(str(e)))
+    flip_beside = flip_again(beside)
+    check("Flip: a second tab opens it under this tree while its page of the version before is still open: the same flip, its line,"
+          " its photo, its song and its paper, nothing asked for again",
+          bool(flip_before["paper"]) and flip_beside == flip_before, f"before {flip_before}; the second tab {flip_beside}")
+    for _ in range(80):
+        named = beside.evaluate(FLIP_KEEPS)
+        if all((named.get(x) or [None, None])[1] for x in ("photo", "music", "wrap")):
+            break
+        beside.wait_for_timeout(250)
+    line(beside, 160, 260, canvas="#pad")
+    waited(beside, FLIP_KEPT, 30000)
+    beside.wait_for_timeout(5600)          # ...and its own tidying
+    after_tidy = beside.evaluate(FLIP_KEEPS)
+    check("...this tree gives each of its files a key of its own and its copy names them; it draws on and tidies",
+          all((named.get(x) or [None, None])[1] for x in ("photo", "music", "wrap")), f"{named}; kept after {after_tidy['keys']}")
+    still, keyed = flipped.evaluate("() => [window.__fromBefore === true, typeof flipBytes !== 'undefined']")
+    line(flipped, 200, 200, canvas="#pad")
+    waited(flipped, FLIP_KEPT, 30000)
+    flipped.wait_for_timeout(400)
+    old_wrote, flip_old_drew = flipped.evaluate(FLIP_KEEPS), flipped.evaluate(FLIP_HAS)
+    beside.close()
+    flip_this = flip_again(flipped)
+    check("Flip's page of the version before, left open, draws on after that: its flip, the newest, comes back under this tree with"
+          " every line, over its photo, with its song, wrapped in its paper, nothing asked for again",
+          still and keyed == FLIP_KEYED and flip_old_drew["lines"] > flip_before["lines"] and flip_this == flip_old_drew == dict(flip_before, lines=flip_old_drew["lines"]),
+          f"the old page was the old code: {still and keyed == FLIP_KEYED}; it wrote {old_wrote}; as it left it {flip_old_drew}; now {flip_this}")
+    flipped.wait_for_timeout(3600)
+    # ...then another photo and another paper, given under this tree.
+    flipped.set_input_files("#imageInput", {"name": "picked-under-this-tree.png", "mimeType": "image/png", "buffer": one_colour_png((40, 60, 220))})
+    flipped.wait_for_function("() => imageName === 'picked-under-this-tree.png' && !!bgImage", timeout=20000)
+    flipped.evaluate(NEW_PAPER, [[40, 60, 220], 7])
+    line(flipped, 140, 320, canvas="#pad")
+    waited(flipped, """() => { const d = JSON.parse(localStorage.getItem('skribl_flip_autosave_v1') || 'null');
+      return !!(d && d.photo && d.photo.id && d.photo.name === 'picked-under-this-tree.png' && d.musicMeta && d.musicMeta.id && d.wrap && d.wrap.id && flipWrap.kept() === d.wrap.id)
+        && !_flipDirty && _mediaSpillState === 'durable'; }""", 30000)
+    flip_drawn_on, flip_kept = flipped.evaluate(FLIP_HAS), flipped.evaluate(FLIP_KEEPS)
 
     print(f"\nPUT BACK — {ARGS.before} again")
     pg.goto(BASE + "/studio")
@@ -638,6 +762,17 @@ def rehearse(p):
                if KEYED else
                (pad_back["asked"][0] is True and not pad_back["photo"] and (pad_back["song"] is not None or pad_back["asked"][1]))),
           f"under this tree {pad_drawn_on}, kept as {kept_under_this}; put back {pad_back}")
+    flip_back = flip_again(flipped)
+    line(flipped, 240, 380, canvas="#pad")          # ...and drawn on there
+    waited(flipped, "() => !_flipDirty && _mediaSpillState !== 'saving'", 30000)
+    flipped.wait_for_timeout(600)
+    flip_back_wrote = flipped.evaluate(FLIP_KEEPS)
+    check("put back, Flip opens its flip with every line; the photo picked under this tree "
+          + ("is there, with its song and its paper, nothing asked for again" if FLIP_KEYED else
+             "(the version before has no way to it) is asked for again by name, never another photo in its place; its song is there or asked for"),
+          flip_back["lines"] == flip_drawn_on["lines"] and flip_drawn_on["lines"] > flip_this["lines"]
+          and (flip_back == flip_drawn_on if FLIP_KEYED else flip_back["asked"][0] and not flip_back["photo"] and (flip_back["song"] is not None or flip_back["asked"][1])),
+          f"under this tree {flip_drawn_on}, kept as {flip_kept}; put back {flip_back}, which wrote {flip_back_wrote}")
     phone.add_cookies(ctx.cookies(BASE))   # (its sign-in was the computer's, which signed out above and in again)
     hand.bring_to_front()
     how_back = [how(hand, "/skribl-pad"), how(hand, "/flip")]
@@ -692,6 +827,18 @@ def rehearse(p):
           and pad_kept_on["paper"] == pad_drawn_on["paper"] and pad_kept_on["photo"] and pad_kept_on["rgb"] == pad_drawn_on["rgb"],
           f"made under this tree {pad_drawn_on['paper']} (the first {pad_before['paper']}); the version before wrote {back_wrote};"
           f" this tree again {pad_again_['paper']}; after tidying and a reload {pad_kept_on}")
+    flip_now = flip_again(flipped)
+    flipped.wait_for_timeout(6500)
+    line(flipped, 100, 440, canvas="#pad")
+    waited(flipped, FLIP_KEPT, 30000)
+    flipped.wait_for_timeout(5600)
+    flip_kept_on = flip_again(flipped)
+    want = dict(flip_drawn_on, lines=flip_drawn_on["lines"] + 1)      # (the one drawn on the version before, put back)
+    check("...and Flip's flip under this tree again: every line, the one drawn on the version before put back too, over the photo picked"
+          " under this tree, with its song, wrapped in the paper made under this tree; and all of it still there after it tidies,"
+          " a line more and a reload",
+          flip_now == want and flip_kept_on == dict(want, lines=want["lines"] + 1) and flip_now["rgb"] != flip_before["rgb"] and flip_now["paper"] != flip_before["paper"],
+          f"wanted {want}; {flip_now}; after tidying and a reload {flip_kept_on}")
     back.goto(BASE + "/social/@owner")
     check("an old address lands", back.url == BASE + "/@owner", back.url)
     app.goto(BASE + "/")
@@ -707,6 +854,7 @@ def rehearse(p):
 BEFORE = TMP / "before"
 subprocess.run(["git", "worktree", "add", "-q", "--detach", str(BEFORE), ARGS.before], cwd=ROOT, check=True)
 KEYED = "function bytes(" in (BEFORE / "skribl/static/lib/othertab.js").read_text()      # each file under a key of its own there (#1534)?
+FLIP_KEYED = (BEFORE / "skribl/static/lib/ownfile.js").exists()                         # ...and Flip's?
 try:
     with sync_playwright() as play:
         rehearse(play)

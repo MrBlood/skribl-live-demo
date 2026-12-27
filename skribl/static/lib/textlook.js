@@ -13,13 +13,14 @@
  *     peek    the words kept in sight while a tile is open; true if they moved
  *     hold    the same for a drag that took them there; false once they are home
  *     lean    how far they stand from their own place for that, in screen px
- *   T is the tool's own: its state, its styles, its editor's hooks.
+ *   T is the tool's own: its state, its styles, its editor's hooks; and `id`, what the ids of its outline's row begin with
+ *   ('tx' where it says none): a Bloob's drawer paints its own from here too (lib/bloobside.js), and an id is on a page once.
  */
 (function () {
   'use strict';
   var SVGNS = 'http://www.w3.org/2000/svg';
   window.SkriblTextLook = function (T) {
-  var state = T.state, files = T.files;
+  var state = T.state, files = T.files, ID = T.id || 'tx';
   /* ---- The tiles' pictures ----
    * EACH TILE DRAWS WHAT IT HOLDS, as the pen drawer's tiles do
    * (lib/drawtiles.js), in the pen's ink. The owner, of the first pictures
@@ -366,37 +367,37 @@
     if (!row) {
       row = document.createElement('div');
       row.className = 'tx-outline';
-      row.id = 'txOutline';
+      row.id = ID + 'Outline';
       row.setAttribute('role', 'group');
-      row.setAttribute('aria-labelledby', 'txOutlineLabel');
-      row.innerHTML = '<div class="tx-row"><span class="tx-k" id="txOutlineLabel">Outline color</span><button type="button" class="tx-auto" id="txAuto">Auto</button></div>'
-        + '<div class="color-group" id="txInks"><span class="color-custom-wrap" title="Custom color"><span class="color-dot color-custom" id="txInkDot"></span>'
-        + '<input type="color" id="txInk" value="#1f1b2e" aria-label="Custom outline color"></span></div>'
-        + '<div class="tx-dials" id="txRimRow" hidden><div class="tx-row"><span class="tx-k tx-k2"><label for="txRim">Thickness</label><span class="tx-hint" id="txRimHint">of the outline</span></span>'
-        + '<span class="tx-ctl"><input type="range" class="slider" id="txRim" min="1" max="20" step="1" value="4" aria-describedby="txRimHint"></span><output class="tx-val" id="txRimOut" for="txRim"></output></div></div>';
+      row.setAttribute('aria-labelledby', ID + 'OutlineLabel');
+      row.innerHTML = '<div class="tx-row"><span class="tx-k" id="' + ID + 'OutlineLabel">Outline color</span><button type="button" class="tx-auto" id="' + ID + 'Auto">Auto</button></div>'
+        + '<div class="color-group tx-inks" id="' + ID + 'Inks"><span class="color-custom-wrap" title="Custom color"><span class="color-dot color-custom" id="' + ID + 'InkDot"></span>'
+        + '<input type="color" id="' + ID + 'Ink" value="#1f1b2e" aria-label="Custom outline color"></span></div>'
+        + '<div class="tx-dials" id="' + ID + 'RimRow" hidden><div class="tx-row"><span class="tx-k tx-k2"><label for="' + ID + 'Rim">Thickness</label><span class="tx-hint" id="' + ID + 'RimHint">of the outline</span></span>'
+        + '<span class="tx-ctl"><input type="range" class="slider" id="' + ID + 'Rim" min="1" max="20" step="1" value="4" aria-describedby="' + ID + 'RimHint"></span><output class="tx-val" id="' + ID + 'RimOut" for="' + ID + 'Rim"></output></div></div>';
       panel.appendChild(row);
       var pick = function (hex) { mine().edge = hex; T.keepPrefs(); T.refresh(); };
-      row.querySelector('#txRim').addEventListener('input', function () { state.rim.line = parseInt(this.value, 10); T.keepPrefs(); T.refresh(); });
-      if (window.addSliderNudgers) window.addSliderNudgers(row.querySelector('#txRim'), { step: 1 });
-      row.querySelector('#txAuto').addEventListener('click', function () { pick(null); });
-      row.querySelector('#txInk').addEventListener('input', function () { pick(this.value); });
-      if (window.SkriblPalette) window.SkriblPalette.mount(row.querySelector('#txInks'), { onPick: pick });
+      row.querySelector('#' + ID + 'Rim').addEventListener('input', function () { state.rim.line = parseInt(this.value, 10); T.keepPrefs(); T.refresh(); });
+      if (window.addSliderNudgers) window.addSliderNudgers(row.querySelector('#' + ID + 'Rim'), { step: 1 });
+      row.querySelector('#' + ID + 'Auto').addEventListener('click', function () { pick(null); });
+      row.querySelector('#' + ID + 'Ink').addEventListener('input', function () { pick(this.value); });
+      if (window.SkriblPalette) window.SkriblPalette.mount(row.querySelector('#' + ID + 'Inks'), { onPick: pick });
     }
-    var edge = (mine().edge || '').toLowerCase(), known = false, r = row.querySelector('#txRim');
-    row.querySelector('#txAuto').textContent = his ? 'Auto' : 'None';
-    row.querySelector('#txAuto').setAttribute('aria-pressed', String(!edge));
+    var edge = (mine().edge || '').toLowerCase(), known = false, r = row.querySelector('#' + ID + 'Rim');
+    row.querySelector('#' + ID + 'Auto').textContent = his ? 'Auto' : 'None';
+    row.querySelector('#' + ID + 'Auto').setAttribute('aria-pressed', String(!edge));
     r.value = String(rimWide());
     r.setAttribute('aria-valuetext', rimWide() + ' pixels');
-    row.querySelector('#txRimOut').textContent = rimWide() + 'px';
-    unfold(row.querySelector('#txRimRow'), !his && !!edge);
+    row.querySelector('#' + ID + 'RimOut').textContent = rimWide() + 'px';
+    unfold(row.querySelector('#' + ID + 'RimRow'), !his && !!edge);
     Array.prototype.forEach.call(row.querySelectorAll('.color-dot[data-color]'), function (b) {
       var on = b.dataset.color.toLowerCase() === edge;
       known = known || on;
       b.classList.toggle('active', on);
       b.setAttribute('aria-pressed', String(on));
     });
-    row.querySelector('#txInkDot').classList.toggle('active', !!edge && !known);
-    row.querySelector('#txInk').value = edge || DARK;        // (the picker opens on the colour he has)
+    row.querySelector('#' + ID + 'InkDot').classList.toggle('active', !!edge && !known);
+    row.querySelector('#' + ID + 'Ink').value = edge || DARK;        // (the picker opens on the colour he has)
   }
 
   /* ---- The words kept in sight ----

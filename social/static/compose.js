@@ -1283,7 +1283,7 @@
     if (padAsked || signedOut || !window.Worker || !window.fetch || (nav.connection && nav.connection.saveData)) return;
     padAsked = true;
     if (app) nav.serviceWorker.register(at('sw'), { scope: at('scope') }).catch(function () { /* the Pad asks again */ });
-    fetch(at('files'), { credentials: 'same-origin', priority: 'low' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (list) {
+    fetch(at('files'), { priority: 'low' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (list) {
       if (!/^\/\S+\?v=/.test(list) || window.localStorage.getItem('blooby.pad') === list) { going(false); return; }   // (or a page in its place)
       var w = new Worker(at('bring')), over = new MutationObserver(function () {
         if (doc.body.classList.contains('facepad-open')) w.postMessage('stop');

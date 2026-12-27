@@ -332,8 +332,11 @@
     } catch (e) {}
     return false;
   }
-  // Where a drawing began: its first sitting's own moment where it keeps them, else its first points.
-  function born(p) { var k = p && p.takes && p.takes[0]; return k && typeof k.at === 'number' ? k.at : null; }
+  // Where a drawing began: its first sitting's own moment where it keeps them, or the moment the words on its back were
+  // begun (`bloob.at`), whichever came first; else its first points.
+  function took(p) { var k = p && p.takes && p.takes[0]; return k && typeof k.at === 'number' ? k.at : null; }
+  function wrote(p) { var b = p && p.bloob; return b && typeof b.at === 'number' ? b.at : null; }
+  function born(p) { var t = took(p), w = wrote(p); return t == null ? w : w == null ? t : Math.min(t, w); }
   function begins(p) {
     var st = p && p.frames && p.frames[0] && p.frames[0].strokes;
     if (!st || !st.length || typeof st[0] !== 'object') return null;
@@ -341,7 +344,9 @@
   }
   function sameStart(a, b) {
     if (!a || !b) return false;
-    var ka = born(a), kb = born(b);
+    var ka = took(a), kb = took(b), wa = wrote(a);
+    // (The same words' beginning is the same piece, whichever of the two had a line yet.)
+    if (wa != null && wa === wrote(b)) return true;
     if (ka != null && kb != null) return ka === kb;
     var x = begins(a);
     return !!x && x === begins(b);
@@ -1099,7 +1104,8 @@
   // What this browser's own store still owes the drawing, in a few words, or nothing (keepSelf, NEVER WITHOUT).
   function late() {
     var W = global.SkriblWrapPaper;
-    return waiting() ? 'photo or song' : W && W.waiting && W.waiting() ? 'wrapping paper' : '';
+    // (lib/wrappaper.js itself did not come: the editor's own keeper of the paper says.)
+    return waiting() ? 'photo or song' : (W ? W.waiting && W.waiting() : opts.paperOwed && opts.paperOwed()) ? 'wrapping paper' : '';
   }
   /* ...and what a draft opened over the drawing must wait for: filed without it, the drawing's copy here would go, and
      its bytes with it. Not a paper this browser's store has ANSWERED that it has none of (the editor's gone()): there
@@ -1136,6 +1142,7 @@
   function work(p, inkOnly) {
     return JSON.stringify(p, function (k, v) {
       if (STAMPED[k] || (inkOnly && MEDIA[k])) return undefined;
+      if (k === 'bloob' && !v) return undefined;      // (no words on its back, said or not said: the same drawing)
       if (typeof Blob !== 'undefined' && v instanceof Blob) return { blob: v.size, type: v.type };
       if (!v || typeof v !== 'object' || Array.isArray(v)) return v;
       var o = {};
@@ -1429,9 +1436,9 @@
                 the pages of today (strokeGroups), Flip's first (strokes), a
                 long drawing's packed page, a recipe for a page in between,
                 or a page that holds only what lies under the lines (a
-                painted ground, a photo, a song). A page with no drawing in
-                it at all is still a page: it says so with an empty list,
-                and is not the same as no list.
+                painted ground, a photo, a song), every point of it a point.
+                A page with no drawing in it at all is still a page: it
+                says so with an empty list, and is not the same as no list.
      NEVER A REAL FILE REFUSED: the rule asks for something a drawing holds,
      and takes every kind either editor has written or its reader takes
      (app.js normalizeSkribl, flip.js healFrame); it is not a schema.
@@ -1440,8 +1447,11 @@
     return typeof o.baseSnapshot === 'string' || (!!o.photo && typeof o.photo === 'object') ||
       (!!o.music && typeof o.music === 'object');
   }
+  // A LINE IS MADE OF POINTS, EVERY ONE: a hole in one stopped the page as it was painted, past the moment it could be refused,
+  // and Flip kept the file's copy and never opened again (Dec 26).
+  function points(l) { return !Array.isArray(l) || l.every(function (p) { return !!p && typeof p === 'object'; }); }
   function isPage(f) {
-    return !!f && typeof f === 'object' && !Array.isArray(f) &&
+    return !!f && typeof f === 'object' && !Array.isArray(f) && points(f.strokes) &&
       (Array.isArray(f.strokeGroups) || Array.isArray(f.strokes) ||
        (!!f.packed && typeof f.packed === 'object') || (!!f.gen && typeof f.gen === 'object') || holds(f));
   }
@@ -1452,7 +1462,7 @@
       if (d.playbackMode === 'flip' || d.frames.length > 1) return 'flip';
       return d.playbackMode === 'replay' ? 'pad' : 'either';
     }
-    if (Array.isArray(d.strokes) && (d.strokeGroups == null || Array.isArray(d.strokeGroups))) return 'pad';
+    if (Array.isArray(d.strokes) && points(d.strokes) && (d.strokeGroups == null || Array.isArray(d.strokeGroups))) return 'pad';
     // ...or the first kind with nothing drawn over its photo, its song or
     // its painted ground: it says it is a drawing's (a version) and holds one.
     if (d.strokes == null && (d.version != null || d.schemaVersion != null) && holds(d)) return 'pad';
@@ -1513,7 +1523,7 @@
     arriving: function () { return arrived; },
     /* The draft a host's Release opened, while it is still the one on the
        canvas: what its Post as art names, so the host lets it go with the post. */
-    releasing: function () { return opts && releasingId && cur.id === releasingId && !late() ? releasingId : null; },
+    releasing: function () { return opts && releasingId && cur.id === releasingId && !late() && !(opts.unposted && opts.unposted()) ? releasingId : null; },
     where: function () { return backend.where; },
     /* For a page that lists drafts without editing one (the Library's Drafts
        tab, v317): the same storage the sheet reads, so the two cannot differ. */

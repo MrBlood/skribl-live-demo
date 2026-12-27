@@ -4044,7 +4044,7 @@ with sync_playwright() as pw:
                         " { bubbles: true, pointerType: 'touch' }))")
             # What Skribl's own worker has in its store of files, and what it stands behind.
             STORE24 = """async () => ({ files: (await (await caches.open('skribl-files-v1')).keys()).map(k => { const u = new URL(k.url); return u.pathname + u.search; }),
-              behind: (await navigator.serviceWorker.getRegistrations()).filter(r => r.active && /sw\.js$/.test(r.active.scriptURL)).map(r => new URL(r.scope).pathname) })"""
+              behind: (await navigator.serviceWorker.getRegistrations()).filter(r => r.active && /sw\\.js$/.test(r.active.scriptURL)).map(r => new URL(r.scope).pathname) })"""
             SLOW24 = {"offline": False, "latency": 120, "downloadThroughput": 90 * 1024, "uploadThroughput": 60 * 1024}
 
             def mark24():
@@ -4172,11 +4172,12 @@ with sync_playwright() as pw:
             new24, old24 = next(f for f in files24 if "/app.js?" in f), "/static/skribl/app.js?v=0ld0ld00"
             keptby24 = "/static/skribl/styles.css?v=0ld0ld11"
             pg.goto(BASE + "/build.json")
-            pg.evaluate("""async ([fresh, old, kept, list]) => { const f = await caches.open('skribl-files-v1'), p = await caches.open('skribl-pages-v1');
+            same24 = next(f for f in alone24 if f not in (new24, files24[0]))        # one that did not change, marked where it is kept
+            pg.evaluate("""async ([fresh, old, kept, same, list]) => { const f = await caches.open('skribl-files-v1'), p = await caches.open('skribl-pages-v1');
               await f.delete(fresh); const r = () => new Response('/* before */', { headers: { 'Content-Type': 'text/javascript', 'Cache-Control': 'public, max-age=31536000, immutable' } });
-              await f.put(old, r()); await f.put(kept, r());
+              await f.put(old, r()); await f.put(kept, r()); await f.put(same, r());
               await p.put('/flip', new Response('<link rel="stylesheet" href="' + kept + '">', { headers: { 'Content-Type': 'text/html' } }));
-              localStorage.setItem('blooby.pad', list.replace(fresh, old)); }""", [new24, old24, keptby24, whole24])
+              localStorage.setItem('blooby.pad', list.replace(fresh, old)); }""", [new24, old24, keptby24, same24, whole24])
             since = mark24()
             app = launch24(ctx)
             try:
@@ -4185,10 +4186,11 @@ with sync_playwright() as pw:
                 pass
             lists, came = asked24(since, alone24)
             store = app.evaluate(STORE24)["files"]
+            alone = app.evaluate("async (u) => (await (await (await caches.open('skribl-files-v1')).match(u)).text()) === '/* before */'", same24)
             check("the first launch after an update brings what changed and no other, notes the new list, and lets go of the copy"
                   " before it, but not of one a page kept for no signal still names",
-                  lists == 1 and came == {} and app.evaluate(NOTED24) == whole24 and new24 in store and old24 not in store and keptby24 in store,
-                  f"lists {lists}; came {came} (the browser's own cache has it here); new {new24 in store}; before {old24 in store};"
+                  lists == 1 and came == {} and alone and app.evaluate(NOTED24) == whole24 and new24 in store and old24 not in store and keptby24 in store,
+                  f"lists {lists}; came {came} (the browser's own cache has it here); one that did not change left alone {alone}; new {new24 in store}; before {old24 in store};"
                   f" kept by a page {keptby24 in store}; noted {app.evaluate(NOTED24) == whole24}")
             close_ctx(ctx, app)
 
@@ -4220,16 +4222,16 @@ with sync_playwright() as pw:
             pg.evaluate(FINGER24)
             noted = noted24(pg)
             lists, came = asked24(since, files24)
-            store = pg.evaluate(STORE24)
+            store, idle24 = pg.evaluate(STORE24), len(pg.workers)
             since = mark24()
             ready = draw24(pg)
             _l, again = asked24(since, files24)
             check("in a browser's tab, which has no splash: nothing is asked for as Home opens, all of it as a finger comes down on"
                   " Make, and Draw then asks for none; Skribl's worker is asked for by nobody",
                   quiet == (0, {}) and lists == 1 and noted == whole24 and set(came) == set(files24) and ready and not again
-                  and store == {"files": [], "behind": []},
+                  and store == {"files": [], "behind": []} and idle24 == 0,
                   f"at rest {quiet}; after the finger: lists {lists}, files {len(came)} of {len(files24)}, noted {noted == whole24}; Draw asked"
-                  f" for {len(again)}; the store {len(store['files'])}, workers {store['behind']}")
+                  f" for {len(again)}; the store {len(store['files'])}, workers {store['behind']}, left running {idle24}")
             close_ctx(ctx, pg)
 
             # DRAW PRESSED WHILE THEY ARE STILL COMING: no more are brought once the Pad is over the page (it asks for the rest
@@ -4256,17 +4258,18 @@ with sync_playwright() as pw:
             pg.goto(BASE + "/build.json")
             bring24 = next(u for u in re.findall(r'data-bring="([^"]+)"', olga.pg.request.get(BASE + "/").text()))
             lanes24 = pg.evaluate("""async ([src, list]) => { const js = await (await fetch(src)).text();
-              const shim = `(() => { let now = 0; const seen = self.__seen = { most: 0, asked: 0, how: {} }; self.fetch = (u, o) => { seen.asked++; now++; seen.most = Math.max(seen.most, now);
-                const h = (o && o.priority) + ' ' + (o && o.credentials); seen.how[h] = (seen.how[h] || 0) + 1;
-                return new Promise(ok => setTimeout(() => { now--; ok(new Response('x', { headers: { 'Cache-Control': 'public, immutable' } })); }, 15)); };
+              const shim = `(() => { let now = 0; const seen = self.__seen = { most: 0, asked: 0, read: 0, how: {} }; self.fetch = (u, o) => { seen.asked++; now++; seen.most = Math.max(seen.most, now);
+                const nth = seen.asked, h = String(o && o.priority); seen.how[h] = (seen.how[h] || 0) + 1;
+                return new Promise(ok => setTimeout(() => { const r = new Response('x', { status: self.name === 'wrong' && nth === 30 ? 502 : 200 }), body = r.arrayBuffer.bind(r); r.arrayBuffer = () => { seen.read++; return body(); }; now--; ok(r); }, 15)); };
                 const post = self.postMessage.bind(self); self.postMessage = m => post([m, seen]); })();`;
-              const run = (msgs) => new Promise(ok => { const w = new Worker(URL.createObjectURL(new Blob([shim + js], { type: 'text/javascript' })));
+              const run = (msgs, name) => new Promise(ok => { const w = new Worker(URL.createObjectURL(new Blob([shim + js], { type: 'text/javascript' })), { name });
                 w.onmessage = e => { w.terminate(); ok(e.data); }; msgs(w); });
-              return { all: await run(w => w.postMessage({ list, app: false })),
-                       stopped: await run(w => { w.postMessage({ list, app: false }); setTimeout(() => w.postMessage('stop'), 40); }) }; }""", [bring24, whole24])
+              return { all: await run(w => w.postMessage({ list, app: false }), 'right'), wrong: (await run(w => w.postMessage({ list, app: false }), 'wrong'))[0],
+                       stopped: await run(w => { w.postMessage({ list, app: false }); setTimeout(() => w.postMessage('stop'), 40); }, 'right') }; }""", [bring24, whole24])
             n24 = len(files24)
-            check("a dozen at a time and never more, each low in the browser's queue; told to stop, it asks for no more and says so",
-                  lanes24["all"][0] == "whole" and lanes24["all"][1] == {"most": 12, "asked": n24, "how": {"low same-origin": n24}}
+            check("a dozen at a time and never more, each low in the browser's queue and read to its end; one of them an error, or"
+                  " told to stop, it says they are not all here, and stopped it asks for no more",
+                  lanes24["all"][0] == "whole" and lanes24["all"][1] == {"most": 12, "asked": n24, "read": n24, "how": {"low": n24}} and lanes24["wrong"] == "not"
                   and lanes24["stopped"][0] == "not" and 12 <= lanes24["stopped"][1]["asked"] < n24, json.dumps(lanes24))
             close_ctx(ctx, pg)
 

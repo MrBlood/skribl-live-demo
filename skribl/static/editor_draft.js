@@ -129,7 +129,7 @@ const _mediaFile = { photo: null, music: null };
 // because the retry needs a file the session no longer has (v294 bug check).
 // Every path that ends a slot's life bumps this, and both arms check it.
 const _mediaSeq = { photo: 0, music: 0 };
-const MEDIA_STORE_TIMEOUT_MS = 12000;   // Flip's SPILL_TIMEOUT_MS, for the same reason
+const MEDIA_STORE_TIMEOUT_MS = 12000;   // lib/ownfile.js WAIT, for the same reason
 /* EACH FILE'S OWN KEY (the developer audit of Dec 24, its fifth: "a drawing
    can come back over another tab's photo"). The store kept one photo and one
    song for every tab ('pad:photo', 'pad:music'), and a restore took whichever
@@ -227,8 +227,7 @@ const padBytes = (padSlot && window.SkriblOtherTab.bytes && window.SkriblDraftSt
             pend(typeof pendingPhotoMeta !== 'undefined' ? pendingPhotoMeta : null),
             pend(typeof pendingMusicMeta !== 'undefined' ? pendingMusicMeta : null),
             pend(_inFlight.photo),
-            _wrapKept && _wrapKept.id, _wrapPut && _wrapPut.id, _wrapOwed && _wrapOwed.id,
-            ..._ownPending, ..._lent].filter(Boolean);
+            ...padWrap.ids(), ..._ownPending, ..._lent].filter(Boolean);
   },
   legacy: _legacyTexts,
   // A paper has no name: one a copy says with no key is found among the papers kept, so none goes meanwhile.
@@ -269,7 +268,8 @@ let _sweepTimer = 0;
 function sweepSoon() {
   if (!padBytes || PAD_DRAFT_OFF || document.body.classList.contains('player-mode')) return;
   clearTimeout(_sweepTimer);
-  _sweepTimer = setTimeout(() => { padBytes.sweep(); }, 5000);
+  // (Room made: what the store would not take is offered it again at once.)
+  _sweepTimer = setTimeout(() => { padBytes.sweep().then((gone) => { if (gone.length && [mediaDraft.photo, mediaDraft.music, padWrap.state()].includes('failed')) scheduleAutosave(); }); }, 5000);
 }
 // This page holds no file of this kind any more. Its bytes stay until no copy names them and no page holds them (the sweep).
 function letBytesGo(kind) {
@@ -410,10 +410,7 @@ function bytesStillThere() {
       storeMediaBytes(kind);
     }));
   });
-  const kept = _wrapKept;
-  if (kept && kept.id && _wrapState === 'durable' && !_wrapPut) asks.push(padBytes.has('pad:wrap', kept.id).then((there) => {
-    if (!there && _wrapKept === kept && !_wrapPut) storeWrapBytes(true);   // at once: a page that goes makes no next save
-  }));
+  asks.push(...padWrap.there());
   if (!asks.length) return;
   _bytesAsking = true;
   Promise.all(asks).then(() => { _bytesAskedAt = performance.now(); }, () => { /* could not ask: asked again at the next save */ })
@@ -468,212 +465,41 @@ function storeMediaBytes(kind) {
 }
 /* THE WRAP IS THE DRAWING'S TOO (Dec 21; Flip's autosave has carried it since
    Dec 4, and a reload unwrapped the Pad's). The moment shown before Play
-   (app.js wrapAt) and the wrapping paper ride in the quick record, and what a
-   paper weighs (a new one's picture and recording, its tune) goes to IndexedDB
-   beside the photo. Read back, it is laid on the paper it was left out of
-   (lib/wrappaper.js merge), and until it is, that module says the paper as it
-   was kept, so a save in between writes the same. */
-/* ITS BYTES HAVE A KEY OF THEIR OWN TOO, AND THE KEY FOLLOWS THE BYTES (the
-   audit's fifth; and, Dec 25, its fix's own cold read). What a paper weighs
-   is what is left out of the quick record (`paper.left` says how much:
-   lib/wrappaper.js keep({ media: false })); how see-through it is, how it
-   comes off and what it does before Play ride IN the quick record. The first
-   build made a key for every change of the whole text. So a slider moved was
-   megabytes written again under a new name (eleven papers in the store after
-   ten touches); and the copy named the new key before anything was under it,
-   so a write that failed, or a page that went first, left a copy that led to
-   nothing while the paper it had kept lay unnamed, for the sweep.
-   Now A KEY IS MADE ONLY FOR BYTES THAT HAVE CHANGED (one for each try at
-   writing them: a write that failed is tried again under a new one, and what
-   the failed one may have left is nobody's), and THE COPY NAMES A KEY ONLY
-   ONCE ITS BYTES HAVE LANDED. Until a new paper's have, the copy goes on
-   naming the last that did, with the paper as it was kept then
-   (_wrapKept.lite); when they land a save names them (nameSoon), and only
-   then is the one before nobody's. The bytes set out as soon as the paper
-   changes (scheduleAutosave), so by the save that follows they have usually
-   landed. A write that fails leaves the last good paper named, the pill says
-   so as it does of a photo's (_wrapState), and it is tried again at every
-   change and every save. Read
-   back, the settings are the quick record's and the bytes the store's
-   (bringWrapBack). */
-let _wrapKept = null;      // { id, sig, lite }: the paper whose bytes are in the store, and what a copy says of it
-                           // (id null: under the old one key, where a copy with no key finds it)
-let _wrapPut = null;       // { id, sig, lite, quiet }: one on its way there
-let _wrapState = 'none';   // 'none' | 'saving' | 'durable' | 'failed', as a photo's (mediaDraft)
-let _wrapOwed = null;      // { gen, id }: a paper restored and still waiting for its bytes (the wrap as it stood then)
-let _wrapSeek = null;      // the read that is looking for them: Save draft waits for it (editor_menu.js busy)
-/* THE QUICK RECORD'S SETTINGS, THE STORE'S BYTES. The record in the store is
-   the paper whole as it stood when its bytes were written; how it is set may
-   have changed since without a new write (above). So a paper laid back, or
-   filed with a drawing kept for later, is the quick record with the store's
-   picture, recording and tune. Null when the stored text will not read. */
-function wrapWhole(lite, json) {
-  let full = null;
-  try { full = json ? JSON.parse(json) : null; } catch (e) { full = null; }
-  if (!full || !lite) return null;
-  const whole = Object.assign({}, lite);
-  delete whole.left;
-  if (full.fresh) whole.fresh = full.fresh;
-  if (full.tune) whole.tune = full.tune;
-  return whole;
+   (app.js wrapAt) and the wrapping paper ride in the quick record; what a
+   paper weighs has a key of its own beside the photo's, and that is one rule
+   for both editors (lib/wrapbytes.js, moved there whole from here Dec 26). */
+/* lib/wrapbytes.js DID NOT COME (a weak signal, the first open after an update; the cold read of Dec 27, its first): the
+   editor goes on without it. What the copy said of the paper is said again as it was, its key with it, until somebody
+   changes the paper; its bytes are neither asked for nor written, and the pill says so. (Flip has the same, flip.js.) */
+function paperStand(cfg) {
+  let w = null;
+  const W = () => window.SkriblWrapPaper, now = () => (W() && W().keep({ media: false })) || null, no = () => {};
+  const owed = () => !!(w && w.paper && w.paper.left && now() === w.paper);
+  return { owed, store: no, seek: no, seeking: () => null, there: () => [], forget: () => { if (!owed()) w = null; },
+    state: () => !owed() && W() && W().heavy && W().heavy() ? 'failed' : 'none', ids: () => (w ? [w.id || w.to] : []).filter(Boolean),
+    say: () => { const p = now(); return p && Object.assign({ paper: p }, owed() && (w.id ? { id: w.id } : w.to ? { to: w.to } : null)); },
+    bring: (x) => { w = x && x.paper ? x : null; if (W()) W().restore(w && w.paper); if (owed()) setTimeout(() => cfg.missed(false)); } };
 }
-/* A PAPER IS ONE DOCUMENT'S. A draft, a file or Undo's snapshot opened brings
-   its own wrap whole; what was kept for the drawing that made way is not the
-   new one's to name while its own bytes are on their way (it would come back
-   wrapped in the other drawing's paper). Unless it is the very same paper. */
-function wrapForget() {
-  if (_wrapKept && sameSig(_wrapKept.sig, wrapSig())) {
-    if (_wrapPut && !sameSig(_wrapPut.sig, _wrapKept.sig)) _wrapPut = null;   // a write still out was another paper's
-    return;
-  }
-  _wrapKept = null; _wrapPut = null; _wrapOwed = null; _wrapState = 'none';
-  sweepSoon();
-}
-// What the paper weighs, as it stands: the same while its bytes are the same.
-function wrapSig() {
-  const W = window.SkriblWrapPaper, p = W ? W.keep() : null, f = p && p.fresh;
-  return p ? { picture: (f && f.picture) || null, thumb: (f && f.thumb) || null, drawing: (f && f.drawing) || null, tune: p.tune || null } : null;
-}
-function sameSig(a, b) {
-  return !!a && !!b && a.picture === b.picture && a.thumb === b.thumb && a.drawing === b.drawing && a.tune === b.tune;
-}
-function wrapOwed() {
-  const W = window.SkriblWrapPaper;
-  return !!(_wrapOwed && W && W.gen() === _wrapOwed.gen);
-}
+const padWrap = (window.SkriblWrapBytes ? window.SkriblWrapBytes.keeper : paperStand)({
+  base: 'pad:wrap',
+  bytes: () => PAD_DRAFT_OFF ? null : padBytes,
+  changed: () => _refreshMediaPill(),
+  name: () => nameSoon(),
+  sweep: () => sweepSoon(),
+  note: () => noteBytes(),
+  asked: () => { _missed.wrap = _none.wrap = false; owing(); },
+  back: () => { _missed.wrap = false; },
+  missed: (none) => { _none.wrap = none; owing('wrap', none); }
+});
+function wrapOwed() { return padWrap.owed(); }
 function wrapKept() {
-  const W = window.SkriblWrapPaper, at = wrapPoints();
-  let paper = W ? W.keep({ media: false }) : null, id = null, to = null;
-  if (paper && paper.left && padBytes && !PAD_DRAFT_OFF) {
-    if (wrapOwed()) { id = _wrapOwed.id; to = _wrapOwed.to; }                    // as it was kept: the key the copy named, or none
-    else if (_wrapKept && sameSig(_wrapKept.sig, wrapSig())) id = _wrapKept.id;  // its bytes are there; how it is set rides here
-    else if (_wrapKept && !_wrapKept.away) { paper = _wrapKept.lite; id = _wrapKept.id; }   // another's have not landed: the one that is kept, as it was kept
-    /* ...else a first paper, its bytes not landed yet: the copy says the key
-       they are GOING TO (`to`), and names it (`id`) once they have. A paper has
-       no name: a copy that said no key at all was found its paper by two
-       lengths, among the papers kept, the newest first, and two gift tunes of
-       one length are two papers of one length (Dec 25, the third cold read).
-       Only the version before, put back, writes a paper with no key now. */
-    else if (_wrapPut && sameSig(_wrapPut.sig, wrapSig())) to = _wrapPut.id;
-  }
-  return at || paper ? { ...(at ? { at: at } : {}), ...(paper ? { paper: paper } : {}), ...(id ? { id: id } : (to ? { to: to } : {})) } : undefined;
+  const at = wrapPoints(), p = padWrap.say();
+  return at || p ? { ...(at ? { at: at } : {}), ...(p || {}) } : undefined;
 }
-// `again`: the same bytes under the same key once more (bytesStillThere found them gone).
-function storeWrapBytes(again) {
-  const W = window.SkriblWrapPaper, S = window.SkriblDraftStore;
-  if (!S || !W || !padBytes || PAD_DRAFT_OFF || document.body.classList.contains('player-mode') || wrapOwed()) return;
-  const text = W.whole();
-  /* NO PAPER WITH BYTES ON THE SHEET (a ready-made one, or none). The paper
-     that is kept is not forgotten for that: the person may tap back to it,
-     and its bytes are there. It is put AWAY (no copy says it; this page goes
-     on holding it, and it goes when the page does or when another paper's
-     bytes land). Forgotten at the tap, it was let go, and megabytes were
-     written afresh under another key at the tap back (Dec 25, the third cold
-     read's fourth, the same slip). A write still out is nobody's. */
-  if (!text) {
-    if (_wrapKept) _wrapKept.away = true;
-    if (_wrapPut || _wrapState !== 'none') {
-      _wrapPut = null; _wrapState = 'none';
-      sweepSoon(); _refreshMediaPill();
-    }
-    return;
-  }
-  const sig = wrapSig();
-  if (_wrapPut && sameSig(_wrapPut.sig, sig)) return;   // on its way
-  const kept = !!(_wrapKept && sameSig(_wrapKept.sig, sig));
-  if (kept) _wrapKept.away = false;
-  // One from the old one key (bringWrapBack) is given a key of its own behind everything, as a photo is.
-  const own = kept && !_wrapKept.id;
-  if (own && Date.now() < _wrapKept.ownAt) return;
-  // (Found gone, and the write that would have put it back refused: not "kept" until one lands.)
-  if (kept && !own && !again && !_wrapKept.missing) {
-    /* BACK TO THE PAPER THAT IS KEPT, WITH ANOTHER'S WRITE STILL OUT (tapping
-       between papers on a slow store): that write is nobody's when it lands.
-       Left standing, it became "the kept paper" as it landed: the copy named
-       a paper that was not on the sheet, and the one on the sheet was let go. */
-    if (_wrapPut) { _wrapPut = null; sweepSoon(); }
-    if (_wrapState !== 'durable') { _wrapState = 'durable'; _refreshMediaPill(); }
-    return;
-  }
-  const put = { id: (kept && !own) ? _wrapKept.id : padBytes.mint(), sig: sig, lite: W.keep({ media: false }), quiet: own };
-  _wrapPut = put;
-  if (!own) _wrapState = 'saving';   // (its bytes are kept already, where they were: the pill says nothing of it)
-  S.put(padBytes.key('pad:wrap', put.id), { json: text }).then(() => {
-    if (_wrapPut !== put) return;      // another paper since: this one is nobody's, and the sweep's
-    _wrapPut = null; _wrapKept = put; _wrapState = 'durable';
-    _refreshMediaPill();
-    nameSoon();                        // the copy names it now; then the one before is nobody's
-    sweepSoon();
-  }, (e) => {
-    if (_wrapPut !== put) return;
-    _wrapPut = null;
-    if (_wrapKept && _wrapKept.id === put.id) _wrapKept.missing = true;   // written again because it was gone: still gone
-    if (!put.quiet) _wrapState = 'failed';   // the copy goes on naming the one that is kept; the next save tries again
-    _refreshMediaPill();
-    console.error('[skribl] the wrapping paper: store write failed: ' + _errName(e));
-  });
-}
+function storeWrapBytes() { if (!document.body.classList.contains('player-mode')) padWrap.store(); }
 function bringWrapBack(w) {
-  const W = window.SkriblWrapPaper, S = window.SkriblDraftStore, lite = w && w.paper;
   wrapAt = (w && w.at) | 0; wrapAt = wrapPoints();
-  _wrapKept = null; _wrapPut = null; _wrapOwed = null; _wrapState = 'none';
-  if (!W) return;
-  W.restore(lite);
-  if (!lite || !lite.left || !S || !padBytes) return;
-  _missed.wrap = _none.wrap = false;
-  _wrapOwed = { gen: W.gen(), id: w.id || null, to: (!w.id && w.to) || null, lite: lite };   // `to`: written before its bytes had landed (wrapKept)
-  owing();
-  seekWrap();
-}
-function seekWrap() {
-  const W = window.SkriblWrapPaper, S = window.SkriblDraftStore;
-  const { gen, id, to, lite } = _wrapOwed;
-  /* Laid back as wrapWhole makes it. merge() takes it only if those are the
-     bytes the quick record left out (their lengths), and only if the wrap
-     has not been changed since it was read. */
-  const lay = (rec) => {
-    const whole = wrapWhole(lite, rec && rec.json);
-    return !!whole && W.merge(lite, whole, gen);
-  };
-  const laid = (from) => {
-    _wrapOwed = null;
-    _missed.wrap = false;
-    _wrapState = 'durable';
-    _wrapKept = { id: from || null, sig: wrapSig(), lite: W.keep({ media: false }), ownAt: Date.now() + 3000 };
-    // Found under a key the copy did not name: nothing names it yet, so this page says at once that it holds it,
-    // and the copy names it from the save that follows.
-    if (from && from !== id) { noteBytes(); nameSoon(); }
-    if (!from) setTimeout(() => storeWrapBytes(), 3100);  // from the old one key: a key of its own, behind everything
-    _refreshMediaPill();
-    return true;
-  };
-  /* A PAPER NAMED WITH NO KEY has no name to be found by. It is a copy's from
-     before the keys (under the old one key, or where that key's bytes were
-     moved to); or one the version before, put back, wrote again without the
-     key it did not know of; or this code's own, a first paper whose bytes
-     had not landed as the copy was written. The last two are among the
-     papers kept, and stay there: no paper is taken while a copy names one so
-     (lib/othertab.js, `loose`). Up to eight places are tried, the likeliest
-     first, and the one whose bytes are the ones left out is it, by their
-     lengths (bytes().places; lib/wrappaper.js merge). */
-  const seek = (id || to)
-    ? S.get(padBytes.key('pad:wrap', id || to)).then((rec) => lay(rec) && laid(id || to))
-    : padBytes.places('pad:wrap').then((list) => {
-        let no = null;   // one of them would not be read: then it is not "none of these"
-        return list.reduce((found, place) => found.then((ok) => ok || S.get(place.key).then((rec) => lay(rec) && laid(place.id), (e) => { no = e; return false; })),
-                           Promise.resolve(false)).then((ok) => { if (!ok && no) throw no; return ok; });
-      });
-  /* A PAPER THAT DOES NOT COME BACK IS SAID (Dec 25; the third cold read: the
-     pill said Saved and the sheet showed no paper, and a draft opened over it
-     or New then Undo then dropped it for good). Amber, as for bytes that are
-     not kept, and asked for again. */
-  const mine = _wrapSeek = seek.then((ok) => { if (!ok) _none.wrap = true; }, (e) => { console.error('[skribl] the wrapping paper: could not be read: ' + _errName(e)); })
-    .then(() => {
-      if (_wrapSeek !== mine) return;
-      _wrapSeek = null;
-      if (!wrapOwed()) return;
-      owing('wrap', _none.wrap);
-    });
+  padWrap.bring(w);
 }
 /* A DOCUMENT OPENED IS THE ONLY DOCUMENT (v317 review). Opening a saved draft,
    a backup, or Undo's snapshot went through loadSkribl, which reset the canvas
@@ -755,9 +581,10 @@ function padAdoptLoadedMedia(data) {
 if (typeof resetAll === 'function') {
   const _resetAll = resetAll;
   resetAll = function () {   // eslint-disable-line no-global-assign
+    bloobLaid(null);         // ...and the words on its back, which its Undo's snapshot has (first: clearAutosave asks)
     const r = _resetAll.apply(this, arguments);
     try { padAdoptLoadedMedia({}); } catch (e) { console.error('[skribl] ' + _errName(e)); }
-    if (window.SkriblWrapPaper) window.SkriblWrapPaper.none();   // a new drawing starts unwrapped
+    if (window.SkriblWrapPaper) window.SkriblWrapPaper.none(); else padWrap.forget();   // a new drawing starts unwrapped
     return r;
   };
 }
@@ -811,7 +638,8 @@ if (typeof loadSkribl === 'function') {
       // ITS WRAPPING PAPER COMES WITH IT (Wrap, step 2): a draft, a backup or
       // Undo's snapshot opens wrapped as it was saved; one with none, unwrapped.
       if (window.SkriblWrapPaper) window.SkriblWrapPaper.restore(data && data.wrap && data.wrap.paper);
-      wrapForget();   // ...and the paper kept for the drawing that made way is not this one's (above)
+      padWrap.forget();   // ...and the paper kept for the drawing that made way is not this one's (above)
+      bloobLaid(data && data.bloob);   // ...and the words on its back, or none
     }
     return r;
   };
@@ -849,7 +677,7 @@ bindEl('draftInput', 'change', (e) => {
       // down first, as Save as a file writes it, and laid back if the load
       // stops; its Undo's history is the one thing that does not come back.
       let was = null;
-      try { if (hasContent || strokes.length || _mediaPresent()) was = serializeSkribl({ draft: true }); } catch (err) { was = null; }
+      try { if (hasContent || strokes.length || _mediaPresent() || _bloob) was = serializeSkribl({ draft: true }); } catch (err) { was = null; }
       let opened = false;
       try { loadSkribl(data, 'Opened your file'); opened = true; }
       catch (err) {
@@ -870,7 +698,7 @@ bindEl('draftInput', 'change', (e) => {
 });
 function _errName(e) { return e ? ((e.name || 'Error') + (e.message ? ': ' + e.message : '')) : 'unknown'; }
 // For lib/report.js: the media store as this session sees it.
-window.skriblMediaStoreState = () => 'photo ' + mediaDraft.photo + ', music ' + mediaDraft.music + ', paper ' + _wrapState;
+window.skriblMediaStoreState = () => 'photo ' + mediaDraft.photo + ', music ' + mediaDraft.music + ', paper ' + padWrap.state();
 // One id per page load, stamped into every record this tab writes. Autosave is
 // a single slot per mode (review #20); full multi-draft arbitration needs a
 // project model this tree does not have, but the cheapest and worst clobber —
@@ -891,7 +719,7 @@ function mediaDurabilityOk() {
   // ...and the wrapping paper's bytes, which are the drawing's too (THE WRAP, above).
   return mediaDraft.photo !== 'failed' && mediaDraft.music !== 'failed' &&
          mediaDraft.photo !== 'saving' && mediaDraft.music !== 'saving' &&
-         _wrapState !== 'failed' && _wrapState !== 'saving';
+         padWrap.state() !== 'failed' && padWrap.state() !== 'saving';
 }
 function draftIsDurable() { return durableRev === draftRev && mediaDurabilityOk(); }
 let autosaveTimer = null;
@@ -913,6 +741,39 @@ function wordsBack(d) {
 function wordsWaiting() {
   return !!(window.SkriblText && window.SkriblText.words && window.SkriblText.words());
 }
+/* THE BLOOB: A DRAWING'S OWN WORDS, ON THE BACK OF ITS PAPER (FUTURE.md 6az; the owner's idea, Dec 19 and 26).
+   KEPT HERE, AND TYPED SOMEWHERE ELSE. The typing and its tools come after the page and may not come at all (a weak
+   signal, the first open after an update: _skribl_sides.html), so the words are not theirs to keep. They are this file's:
+   what a copy, a draft or a file brought is said again at every save, as it was, until somebody changes it.
+     { v: 1, at, text, look }   the words as typed, lines and all; `at`, the moment the first was written, which is the
+                                piece's own as its first take's is (lib/savedrafts.js took, wrote); `look`, how they are
+                                written (lib/bloobside.js). The strokes are made from these, and are never kept.
+   WHERE THEY GO: this device's copy, the person's drafts, their files, New's Undo, and one kept over a host's page.
+   WHERE THEY DO NOT: a post, a link, a drawing handed to a host (serializeSkribl without `draft`), until posting them is
+   built. So a post never takes them away: the copy here stays while it has some (clearAutosave), and a piece released
+   from the Studio stays there with them (lib/savedrafts.js releasing).
+   A PAGE THAT CANNOT SHOW THEM KEEPS THEM ALL THE SAME: a draft opened over a host's page is saved with the words it
+   came with. */
+let _bloob = null, _bloobUp = false;      // the words, or null; and whether their side is the one that is up
+function bloobOf(b) { return b && typeof b === 'object' && typeof b.text === 'string' && b.text.trim() ? b : null; }
+function bloobKept() { return _bloob; }
+function bloobTyped(b) { _bloob = b; scheduleAutosave(); }
+// Another document is here, with words of its own or none: the drawing is the side it is met on.
+function bloobLaid(b) {
+  _bloob = bloobOf(b);
+  if (!window.SkriblSides) return;
+  SkriblSides.put(_bloob);
+  SkriblSides.turn('skribl');
+}
+// Turned over. Back at the drawing, words that changed go where Done would take the drawing (lib/savedrafts.js keepSelf).
+let _bloobWas = null;
+function bloobSide(up) {
+  _bloobUp = up;
+  if (up) { _bloobWas = _bloob; return; }
+  if (_bloob !== _bloobWas && window.SkriblSavedDrafts && window.SkriblSavedDrafts.keepSelf) window.SkriblSavedDrafts.keepSelf(true);
+}
+// The words' side could not come: said where the person who pressed is looking.
+window.skriblSidesLate = () => showToast('Your Bloob didn\u2019t reach us. Check your connection and try again.', null);
 function serializeAutosave() {
   let baseSnapshot = null;
   try {
@@ -1009,7 +870,10 @@ function serializeAutosave() {
     // (lib/postsheet.js words()), as Flip's.
     wrap: wrapKept(),
     post: (padSheet() && padSheet().words()) || undefined,
-    text: (window.SkriblText && window.SkriblText.words()) || undefined   // ...and those in Text's box, not yet written
+    text: (window.SkriblText && window.SkriblText.words()) || undefined,   // ...and those in Text's box, not yet written
+    // ...and the words on its back, with the side it was left on.
+    bloob: _bloob || undefined,
+    side: _bloob && _bloobUp ? 'bloob' : undefined
   });
 }
 
@@ -1192,7 +1056,7 @@ function writeAutosave() {
   // stale save. (Keep it when redo is pending, so undoing to blank then reloading
   // can still redo the undone strokes.) Words waiting in Text's box are
   // something on their way to it (wordsWaiting, above).
-  if (!hasContent && strokes.length === 0 && redoStack.length === 0 && !_mediaPresent() && !wordsWaiting()) {
+  if (!hasContent && strokes.length === 0 && redoStack.length === 0 && !_mediaPresent() && !wordsWaiting() && !_bloob) {
     try {
       // Two fences before an empty state may clear the slot:
       //   1. OWNERSHIP — this session must have written real work here first.
@@ -1265,7 +1129,7 @@ function writeAutosave() {
     // shut drawer was the Pad's state until v294.
     // ...and an opened drawing's file, on its way to the store before the page has it on (padAdoptLoadedMedia).
     // ...and a paper's bytes are media too: one that has not landed is not "Saved" (until Dec 25 only the console said).
-    showAutosaveStatus(((hasPhoto || hasMusic || _wrapState !== 'none' || mediaDraft.photo === 'saving' || mediaDraft.music === 'saving') && !mediaDurabilityOk()) || _pendingMediaLost() || wrapLost()
+    showAutosaveStatus(((hasPhoto || hasMusic || padWrap.state() !== 'none' || mediaDraft.photo === 'saving' || mediaDraft.music === 'saving') && !mediaDurabilityOk()) || _pendingMediaLost() || wrapLost()
                        ? 'saved-no-media' : 'saved');
   } catch (e) {
     // Quota or private-mode failure — the pill says so, persistently, and
@@ -1340,6 +1204,8 @@ function autosaveWhenLifted() {
 
 function clearAutosave() {
   clearTimeout(autosaveTimer);
+  // ITS WORDS ARE IN NO POST YET (THE BLOOB): the copy that has them stays, written as it stands. (New takes them first.)
+  if (_bloob && !PAD_DRAFT_OFF && !window.SkriblKeep) { writeAutosave(); return; }
   if (window.SkriblKeep) { window.SkriblKeep.changed(); window.SkriblKeep.save(); }
   if (PAD_DRAFT_OFF) durableRev = draftRev;
   else try { slotRemove(); durableRev = draftRev; } catch (e) {}
@@ -1380,7 +1246,8 @@ function readAutosave() {
     // reader took a copy with nothing ON the canvas for no copy at all, so
     // undoing everything and reloading lost what one Undo fewer kept.
     const hasUndone = Array.isArray(data.redoStrokes) && data.redoStrokes.length > 0;
-    return (hasDrawing || hasMedia || hasWords || hasUndone) ? data : null;
+    // ...or the words on its back, written before a line was drawn.
+    return (hasDrawing || hasMedia || hasWords || hasUndone || bloobOf(data.bloob)) ? data : null;
   } catch (e) {
     // Not silent: a draft that will not read is a drawing the person cannot
     // see. It is not adopted, so it is moved aside, never written over (above).
@@ -1830,6 +1697,7 @@ function restoreAutosave(data) {
   // The wrap, and the words typed for it, now that its lines and its name are in.
   bringWrapBack(data.wrap);
   wordsBack(data);
+  bloobLaid(data.bloob);
 
   // The bytes are asked for next (reAddMediaFromStore, below). The route amber
   // is shown by the store lookup when it MISSES, not here: shown at this
@@ -1860,8 +1728,9 @@ function keptAsSkribl(text, media) {
     version: 2, schemaVersion: 2, playbackMode: 'replay', fps: null, title: d.title, canvasSize: d.canvasSize,
     pauseMode: d.pauseMode, playSpeed: d.playSpeed || 'auto', playLoop: d.playLoop, takes: d.takes,
     post: d.post,   // ...and the words typed for its post, not posted yet: Drafts lays them back (editor_menu.js load)
-    // (The paper as the copy sets it, with the bytes it left out: wrapWhole.)
-    wrap: media.wrap ? Object.assign({}, d.wrap, { paper: wrapWhole(d.wrap && d.wrap.paper, media.wrap) || JSON.parse(media.wrap), id: undefined }) : d.wrap,
+    bloob: d.bloob,   // ...and those on its back
+    // (The paper as the copy sets it, with the bytes it left out: lib/wrapbytes.js whole.)
+    wrap: media.wrap ? Object.assign({}, d.wrap, { paper: window.SkriblWrapBytes.whole(d.wrap && d.wrap.paper, media.wrap) || JSON.parse(media.wrap), id: undefined }) : d.wrap,
     frames: [{ strokes: pts, strokeGroups: groups, baseSnapshot: d.baseSnapshot, background: d.background, recolors: d.recolors,
                photo: media.photo ? Object.assign({}, pm, { data: media.photo, id: undefined }) : null,
                music: media.music ? Object.assign({}, mm, { data: media.music, id: undefined }) : null }]
@@ -1869,7 +1738,7 @@ function keptAsSkribl(text, media) {
 }
 if (window.SkriblKeep) window.SkriblKeep.attach({
   editor: 'pad',
-  empty: () => !hasContent && !strokes.length && !redoStack.length && !_mediaPresent() && !wordsWaiting(),
+  empty: () => !hasContent && !strokes.length && !redoStack.length && !_mediaPresent() && !wordsWaiting() && !_bloob,
   busy: () => mediaBusy > 0,
   first: () => {
     // The lines undone too, to Redo: they are the drawing's (redoStack[0] is it with every one of them).
@@ -1952,6 +1821,10 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
     reAddMediaFromStore('music', 'musicInput', saved.musicMeta);
     // Write a fresh autosave reflecting the restored state.
     setTimeout(writeAutosave, 200);
+    // LEFT ON ITS WORDS, IT IS COME BACK TO THERE: a phone puts an app away in the middle of a poem, and a blank drawing
+    // is not where it was left. The paper turns over, which says so. Not where the page was opened for something else (a
+    // draft, a post, Text: their own addresses say), and where the words' side cannot come the drawing stands, its words kept.
+    if (saved.side === 'bloob' && _bloob && window.skriblSide && !/[?&](draft|post|text)=/.test(location.search)) window.skriblSide('bloob', true);
   }
   // A shape noted with no drawing to bring back (one left behind) is dropped,
   // so the next open lays out a new drawing's shape. A post box and the letter
@@ -1986,11 +1859,11 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
   // ...and nothing is said of a copy that brought back only lines to Redo:
   // the canvas is blank, as it was left, and "Draft restored" over it would
   // say there was something to see.
-  const onlyUndone = !!saved && !hasContent && !strokes.length && !_mediaPresent() && !wordsWaiting();
+  const onlyUndone = !!saved && !hasContent && !strokes.length && !_mediaPresent() && !wordsWaiting() && !_bloob;
   // ...a photo or a track alone is a drawing begun too (the audit's
   // seventh: "Open it" over a photo with no line yet kept nothing of it,
   // and its bytes stayed in the store with nothing to open them).
-  const shownNow = () => (hasContent || strokes.length || redoStack.length || wordsWaiting() || _mediaPresent()) ? serializeAutosave() : null;
+  const shownNow = () => (hasContent || strokes.length || redoStack.length || wordsWaiting() || _mediaPresent() || _bloob) ? serializeAutosave() : null;
   if (padSlot) padSlot.watch(shownNow);
   if (padSlot) padSlot.offer({
     restored: !!saved && !draftAsked && !onlyUndone,
@@ -2563,6 +2436,8 @@ function serializeSkribl(opts) {
     // WHEN EACH TAKE BEGAN (app.js `takes`, the sittings): a draft keeps
     // them; a post's server counts them and keeps only what they add up to.
     ...((k) => k.length ? { takes: k } : {})(liveTakes()),
+    // THE WORDS ON ITS BACK, in the person's own copies alone (THE BLOOB): never in a post, a link or a host's hands.
+    ...(opts && opts.draft && _bloob ? { bloob: _bloob } : {}),
     fps: null,              // replay Skribls don't use fps
     // The same rule Flip writes through — lib/pointwrite.js, so the two
     // surfaces cannot drift on how a point is spelled.

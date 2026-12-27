@@ -415,7 +415,9 @@
    * `lettering` the style's file (and Print, for a hand's missing letters);
    * `canvas` the drawing's size; `pen` the ink. Points are in drawing units
    * from the middle of the words' box, so moving the words moves nothing
-   * else; `ms` is how long they take at this speed. */
+   * else; `ms` is how long they take at this speed. `laid`: the lines are
+   * laid out already, each { glyphs, width, x, y } in capitals, y down to its
+   * baseline (lib/bloob.js: a Bloob's lines stand where its field has them). */
   // A size as a share of the drawing's shorter side: a number, or the name
   // of a stop kept from before the slider (S, M, L).
   function shareOf(size) {
@@ -426,15 +428,15 @@
   function makePlan(o) {
     var font = o.font, print = o.print || null;
     if (!font) return null;
-    var text = clean(o.text || '').slice(0, MAX_CHARS);
+    var text = clean(o.text || '').slice(0, MAX_CHARS), given = o.laid;
     var short = Math.min(o.canvas.width, o.canvas.height);
     var cap = Math.max(6, shareOf(o.size) * short);
     var maxW = (WRAP * o.canvas.width) / cap;
-    var rows = text ? wrap(text, font, print, maxW) : [];
+    var rows = given || (text ? wrap(text, font, print, maxW) : []);
     var speed = SPEEDS[o.speed] || 1;
     var strokes = [], T = 0, skipped = 0, top = -1, bottom = (rows.length - 1) * LINE + DESC;
     var widest = 0;
-    var laid = rows.map(function (row) { var r = layoutLine(row, font, print); widest = Math.max(widest, r.width); skipped += r.skipped; return r; });
+    var laid = rows.map(function (row) { var r = given ? row : layoutLine(row, font, print); widest = Math.max(widest, r.width); skipped += r.skipped; return r; });
     // The block's middle, between the first line's cap height and the last
     // line's descenders, is the anchor; each line is centred on it.
     var midY = (top + bottom) / 2;
@@ -442,7 +444,7 @@
     laid.forEach(function (r, li) {
       if (li) T += GAP_LINE;
       word++;
-      var y0 = li * LINE - midY, x0 = -r.width / 2;
+      var y0 = given ? r.y : li * LINE - midY, x0 = given ? r.x : -r.width / 2;
       r.glyphs.forEach(function (gl, gi) {
         if (gl.space) { T += WORD - NEXT; word++; return; }
         var timed = timeGlyph(gl, T);
@@ -857,7 +859,10 @@
   // unfolds and folds; with Reduce Motion it is simply there, or gone. The
   // drawer is told ('drawtile'), so it brings the slider on screen as the
   // pen's does, on a phone and on a desk (lib/drawerdetent.js).
-  var tileOpen = null, folding = null;
+  // ONE MACHINE, ANY DRAWER'S TILES (`of()`: { tiles, sheet, place }): Text's,
+  // and a Bloob's (lib/bloobside.js).
+  function tileSet(of) {
+  var tileOpen = null, folding = null, els = null;
   function panelOf(k) { return k && els.tiles ? els.tiles.querySelector('.dp-panel[data-dp="' + k + '"]') : null; }
   function finishFold() {
     if (!folding) return;
@@ -876,7 +881,8 @@
     var D = window.SkriblDrawerDetent;
     if (D && D.shrinkGently && !still()) D.shrinkGently(els.sheet, drop); else drop();
   }
-  function showTile(k, instant) {
+  function show(k, instant) {
+    els = of();
     if (!els || !els.tiles) return;
     var was = tileOpen;
     if (was === k) k = null;
@@ -918,6 +924,9 @@
     // on a desk the page glides to show the one and keeps the other in view.
     if (!instant) els.sheet.dispatchEvent(new CustomEvent('drawtile', { detail: { open: k, el: now, keep: els.place && !els.place.hidden ? els.place : null } }));
   }
+  return { show: show, now: function () { return tileOpen; } };
+  }
+  var tiles = tileSet(function () { return els; }), showTile = tiles.show;
   function readPrefs() {
     try {
       var p = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
@@ -978,10 +987,11 @@
     svg.appendChild(path);
     return svg;
   }
-  function syncStyles() {
-    var cur = styleNow(), made = handCount();
-    var print = files.print || null;
-    Array.prototype.forEach.call(els.styles.querySelectorAll('[data-style]'), function (b) {
+  function syncStyles() { hands(els, chips(els.styles, styleNow(), files), styleNow()); }
+  // (`box`: the five; `cur`: the one worn; `files`: the lettering there is. How many letters a hand of theirs has.)
+  function chips(box, cur, files) {
+    var made = handCount(), print = files.print || null;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-style]'), function (b) {
       var st = b.getAttribute('data-style'), on = st === cur;
       var font = st === 'yours' ? (made ? readHand() : null) : files[st];
       var face = st === 'yours' && !made ? 'make' : (font ? 'drawn' : 'word');
@@ -1005,6 +1015,9 @@
       if (svg) b.appendChild(svg);
       else { var w = document.createElement('span'); w.className = 'tx-word'; w.textContent = LABEL[st]; b.appendChild(w); }
     });
+    return made;
+  }
+  function hands(els, made, cur) {
     // With a hand made, how many of its letters and the way back to them; with
     // none, + Make yours is the way there, and the drawer stays short.
     els.under.hidden = !made;
@@ -1055,7 +1068,7 @@
       looking = (window.skriblLoadVendor ? window.skriblLoadVendor('textlook') : Promise.reject(new Error('no loader'))).then(function () {
         look = window.SkriblTextLook({ state: state, files: files, els: function () { return els; }, editor: function () { return editor; },
           styleNow: styleNow, readHand: readHand, thickness: thickness, makePlan: makePlan, undelta: undelta, printed: fontGlyph, weightOf: weightOf,
-          keepPrefs: keepPrefs, refresh: refresh, still: still, tile: function () { return tileOpen; }, SIZE_MIN: SIZE_MIN, SIZE_MAX: SIZE_MAX, SPEEDS: SPEEDS });
+          keepPrefs: keepPrefs, refresh: refresh, still: still, tile: tiles.now, SIZE_MIN: SIZE_MIN, SIZE_MAX: SIZE_MAX, SPEEDS: SPEEDS });
         if (els) { if (isOpen()) refresh(); else syncSize(); }
         return look;
       }).catch(function (e) {
@@ -1490,13 +1503,16 @@
   // as a choice in the drawer is, so the next time is theirs too. The prefs
   // are read first, so the size and speed kept with it are the person's.
   function resume() {
-    var q;
+    var q, to = 'skribl.bloob.hand', back = '';
+    // (Gone to from the words on the back of the paper: back there, and in Yours too. lib/bloobside.js.)
+    try { back = sessionStorage.getItem(to); sessionStorage.removeItem(to); } catch (e) {}
     try { q = new URLSearchParams(window.location.search); } catch (e) { return; }
     if (q.get('text') !== '1') return;
     q.delete('text');
     var rest = q.toString();
     try { history.replaceState(history.state, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash); }
     catch (e) {}
+    if (back && window.skriblSide) { try { sessionStorage.setItem(to, 'back'); } catch (e) {} window.skriblSide('bloob'); return; }
     again();
   }
   // ...and the same from Your hand's layer over this editor (toHand): Yours,
@@ -1540,5 +1556,9 @@
     anchor: function () { return anchor ? { x: anchor.x, y: anchor.y } : null; },
     makePlan: makePlan,
     readHand: readHand,
+    layoutLine: layoutLine, QUOTES: QUOTES,      // (lib/bloob.js: what each letter is, and how wide)
+    // (lib/bloobside.js: a drawer of the same looks for a drawing's own words, with a state of its own)
+    SPEED_TEXT: SPEED_TEXT, printed: fontGlyph, undelta: undelta, weightOf: weightOf, shareOf: shareOf, urlOf: urlOf, seconds: seconds,
+    tileSet: tileSet, chips: chips, hands: hands, handCount: handCount,
   };
 })();

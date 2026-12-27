@@ -641,6 +641,13 @@ that local run is what justifies CI's PR-side trim.
   WHICH PAGES LOAD A FILE IS READ OFF THE TEMPLATE, NOT REMEMBERED: the
   first mend moved the code into a file "both editors load", which only a
   composer does, and verify_book caught it before the push.
+- **A NEW FILE IS ONE NO PHONE HAS YET, AND ON A WEAK SIGNAL IT MAY NOT COME**, at
+  the first open after an update, which is the only one that counts. So a file
+  the editors' keeping leans on is held back in a check (`page.route`), the page
+  drawn on, closed, and opened whole: nothing drawn is lost, and nothing kept is
+  lost to the visit. Code MOVED into a file of its own is a new file. (#1565's
+  cold read: moving a hundred lines had made the Pad's whole saving stop, with
+  nothing said, where that one file did not come. `verify_flipbytes` 10 and 11.)
 - **A CHANGE TO TEXT'S DRAWER RUNS `verify_text` AND `verify_bloobyletters`**, whichever style it is for: the first
   names the styles, the kept settings and every button's size, the second his letters, both outlines and the file that
   comes after the page. (Dec 26: each caught what the other did not.)
@@ -681,6 +688,26 @@ that local run is what justifies CI's PR-side trim.
   thirty-six rows, forty-two breaks and eighty suites green, and rehearsed,
   was told to the owner as "Fixed for the Pad"; its cold read found seven
   faults, two of them ways to lose a wrapping paper.)
+- **APPLE'S OWN iPHONE, FOR WHAT ONLY AN iPHONE CAN SAY** (Dec 27): its
+  keyboard, its magnifier, a chosen word's handles, a page under the
+  keyboard. GitHub's standard Macs run Apple's iPhone 17 simulator, and cost
+  a public repository nothing (GitHub's own billing page: "The use of standard
+  GitHub-hosted runners is free: In public repositories"; a "large" or
+  "xlarge" Mac bills, so never one). On `cal/lab-iphone-engine`,
+  harness/lab/iphone: a page in harness/lab/type, what a finger does in
+  `Typing.swift`, `[iphone]` in the commit's message; about ten minutes later
+  the job's log has what was said and the pictures (`read.py` puts them back
+  together). Its first day it found four faults nothing here could show. It is
+  slow (a key a second) and has no finger, no dictation and no owner's eye.
+- **WHAT ONE PAGE KEEPS FOR ANOTHER IS ASKED OF THE iPHONE'S ENGINE, IN THE
+  APP, WITH ITS WORKERS THERE, before a word of it is said to the owner.**
+  WebKit keeps three sets of copies (for a page with a service worker behind
+  it, for one with none, by a worker itself) and lends none to another; Chrome
+  lends them all. The splash idea was measured at three seconds saved, in
+  Chrome, its workers blocked by the rig, and would have given an iPhone's app
+  the download and nothing else; CI's walk (`webkit_smoke.py`) said so. Where
+  this box has no engine, a side branch with one small workflow of its own asks
+  it in five minutes, for nothing, and is never merged.
 - **A CHECK ASKS FOR A PAGE AT THE ADDRESS PEOPLE USE.** Ninety suites had asked
   "/" for the Pad six weeks after it stopped being the Pad's at blooby.app.
 - All work goes on the branch the session names; it is reused across PRs.
@@ -874,6 +901,19 @@ Liberation Sans.
   a screen with anything on its foot is taken in that frame; the build is
   looked at in it before the yes is read back; and a yes on sizes that were
   wrong is asked again, the mistake said first and nothing merged.
+
+- **A MOCK THAT CAN BE PRESSED IS PRESSED IN THE iPHONE'S ENGINE BEFORE THE OWNER
+  SEES IT**, and what holds a word is sized by that word, never by a guess at
+  its letters. (Dec 27: "It's not ready. Words don't fit in the tabs": an
+  iPhone's letters are a fifth wider than this box's; and the far side of a
+  turning paper showed through, mirrored, on the owner's phone and nowhere
+  here.) This box has no WebKit; GitHub has. Push the page and a script to
+  `cal/lab-iphone-engine`, whose one workflow runs it there, and the pictures
+  come back in the log: about two minutes. AND WHAT WILL LIVE IN TWO PLACES IS
+  TRIED IN BOTH BEFORE ONE WAY IS PICKED: the same tabs stand on a post, where
+  a drawing is watched, and in the Pad, where it is being made. Cal had picked a
+  way on the post alone; in the Pad it looked like losing the
+  drawing, in one look.
 
 ## Decluttering has a stopping condition
 

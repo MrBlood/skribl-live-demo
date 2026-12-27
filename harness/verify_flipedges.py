@@ -467,11 +467,13 @@ with sync_playwright() as sp:
     refused = {}
     for name, doc in (("a list called frames that holds no page", {"frames": [{"color": "red", "delay": 100}], "title": "Unrelated data"}),
                       ("pages where one is no page", dict(mine, frames=[mine["frames"][0], 7, mine["frames"][2]])),
+                      ("a page with a hole in one of its lines", dict(mine, frames=[mine["frames"][0], dict(mine["frames"][1],
+                          strokes=mine["frames"][1]["strokes"][:3] + [None] + mine["frames"][1]["strokes"][4:])])),
                       ("no pages at all", {"name": "settings", "version": 1})):
         got = open_file(pg, as_file("not-a-flip.json", doc))
         refused[name] = {"said": got["said"], "as it was": same(got, was)}
     check("a file that is no flip's is refused (a list called frames that holds no page; one page among them that is none;"
-          " no pages at all): \"Not a valid ...\", and the pages, their name, their history and their kept copy are as"
+          " a hole where one point of a line should be; no pages at all): \"Not a valid ...\", and the pages, their name, their history and their kept copy are as"
           " they were",
           was["pages"] and all(n > 0 for n in was["pages"]) and len(was["pages"]) == 3 and was["kept"] == was["pages"]
           and all(r["said"].startswith("Not a valid") and r["as it was"] for r in refused.values()), _json.dumps({"before": was, "each": refused}))
@@ -483,7 +485,8 @@ with sync_playwright() as sp:
     pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.flip && frames.length === 3", timeout=15000)
     pg.wait_for_timeout(600)
     back = pg.evaluate(STATE)
-    check("...and a reload after all four brings the three pages back, by their name",
+    check("...and a reload after all five brings the three pages back, by their name (after the one with a hole in it, Flip never"
+          " opened again)",
           back["pages"] == was["pages"] and back["name"] == "The flip I am keeping", _json.dumps(back))
 
     # ...AND WHAT IS A FLIP'S STILL OPENS: Flip's own file; one page that does not say; a flip with an empty page in it.

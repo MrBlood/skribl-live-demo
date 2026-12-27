@@ -80000,3 +80000,424 @@ TEMPLATES AND PAGES AS TEXT, not only in those that open them (the search before
 
 LEARNED: A BOX THAT IS LEFT ALONE RESTARTS, AND TAKES A LONG RUN WITH IT (twice this evening, half an hour after a session went
 quiet). What each suite said is kept as it is said, by the commit it was said of, and the run goes on from there.
+
+## After v331 -- The Pad's files come while the splash plays (the owner's idea; Dec 26, night)
+
+THE OWNER'S OWN IDEA, Dec 25: "Is that a huge file?  Can it be loading that when splash is running?" Measured by the speed session on
+Dec 26 and put to them that evening ("does it go in right after Home?", Cal's pick yes): "What's best efficient style", and, told
+what it buys and what it costs, "If it is a good idea, yes." It is: the splash is time a person is already waiting.
+
+WHAT IT DOES. The Pad's first open, and the first after an update, waits on 132 scripts and styles, half a megabyte. While the Home
+Screen app's splash plays, once Home itself is here, they are brought; in a browser's tab, which has no splash, as the finger comes
+down on Make. Nothing of them runs and nothing shows. What came whole is noted, so a later launch asks one 1.8 KB question (18 ms of
+the server) and an update brings what it changed (`social/static/compose.js` bringPad, Skribl's `lib/bringpad.js` and its list).
+
+AN iPHONE WOULD HAVE HAD NOTHING FROM THE FIRST BUILD BUT THE DOWNLOAD, and no check here could say so. Built as the trial was, a page
+fetching quietly into the browser's cache, it was green on thirteen rows and seventeen breaks and measured at 2.4 seconds saved. The
+iPhone engine's walk, asked on GitHub before it merged, had all 132 asked of the server AGAIN as the Pad opened. Taken apart on a side
+branch, one thing at a time (`cal/lab-iphone-engine`, never merged): WebKit keeps apart what was fetched for a page with a service
+worker behind it, for one with none, and by a worker itself, and lends none of it to another. In a tab nothing has a worker and it
+works; in the Home Screen app Blooby's own no-signal worker stands behind Home and Skribl's behind the Pad. Chrome lends everything to
+everybody; and the stopwatches had blocked workers since they were made, so the app they timed was no phone's.
+SO THEY GO WHERE THE PAD WILL LOOK: in the app, into the store of Skribl's own worker, by its rules, that worker asked for ahead as the
+Pad would ask. The worker on people's phones is untouched. Asked of the iPhone's engine again: Draw asks the server for none.
+
+AND ON A THREAD OF THEIR OWN. Fetched on the page's own thread they took 0.3 s of a slow phone, and the splash paid: 5 late frames in
+330 where there had been 2, three turns in nine with sixteen or more. Brought by a worker: 1 late frame in 358, and 1 in 356 without.
+
+BEFORE AND AFTER, a slow phone (4x slower, 1.6 Mbps, 150 ms), its workers there, from tapping Draw to a first line, the Pad's paper on
+the screen in brackets, main and this in turns, four each:
+      the app, opened for the first time ever    4.16 s (1.26)    1.73 s (0.35)
+      the app, the first open after an update    4.11 s (0.97)    1.74 s (0.35)
+      a browser's tab                            4.27 s (0.95)    3.06 s (0.68)
+Once the files are on the phone nothing changes: it is a first open's gain, and an update's.
+
+THREE MORE THINGS IT IS NOT, each found on the way:
+- NOT THE PAD'S PAGE ITSELF, READ FOR ITS NAMES, as the trial did at every launch: 35 KB to learn that nothing had changed, and THAT PAGE
+  HANDS OUT A TOKEN. Asked for quietly behind another, its answer could land after the Pad's own, and leave the Pad holding one its
+  cookie no longer matched. The list is Skribl's (`GET /skribl-pad/files`), read off the page and sent as text, which hands out none.
+- NOT ALL AT ONCE. All 132 together, a Draw pressed in a tab had its first line sooner and its PAPER LATER, 0.94 to 1.86 s: the Pad's own
+  page waited behind them. A dozen at a time, and no more once an editor is over the page.
+- NOT LOST WHEN THE PAGE IS LEFT. The next page of the same launch goes on with it, splash or none.
+
+SHOWN RED: twenty-six breaks, each on its own copy and server, every one by its row (`verify_socialapp` 24, fourteen rows, counted at the
+server and never timed). Two were green at first, and each row now asks what it had missed (the page's own asking; an error in a tab).
+REHEARSED, open and locked, from the version before How it works moved (`harness/tools/rehearse.py`, 39 of 39 and 40 of 40, with a
+second phone): this tree's files brought while the Pad on it was the version before's, the signal gone before it was opened again,
+and the Pad it had kept opened whole. NOT READ COLD: no worker, address or draft on a phone changes, and what it puts there can always
+be asked for again; a helper is the owner's word.
+
+SAID WRONG TO THE OWNER, AND PUT RIGHT: that phones set to save data are left alone (Chrome on Android tells a page; an iPhone does not).
+
+A TIME IS SAID WITH ITS BOX. "1.2 seconds instead of 4" was the last session's box; this one is half again slower (the Pad opened again:
+1.16 s to a first line there, 1.73 here), and the trial itself read 2.65 here. What holds on both is the shape: the first open is
+about as quick as every later one.
+
+ALSO HERE, a check's: `verify_postwords` was red on main once, on a commit of notes alone, in the order two tabs' drawings opened
+in. Both drawings and their words were safe. Made to happen (a late save of the first tab's), then its rows ask what they are for:
+each drawing's words are its own, whichever opens first.
+
+## After v331 -- Flip writes a photo once, and each flip has its own (the developer audit's fifth, on Flip; Dec 26, night)
+
+THE OWNER'S WORDS FOR IT, in the note that opened the session: "a flip with a photo writes the whole photo again with every line, 5 MB a
+time, and it is the last way we know to lose something". Both halves were one cause. Flip kept a photo by writing THE WHOLE FLIP to this
+browser's store, its photo inside it as text, at every save, in ONE PLACE for every tab and every flip. So:
+- a line drawn over a photo cost megabytes;
+- two tabs, two photos named image.jpg (an iPhone names them all alike), and one flip came back over the other's;
+- a flip that waited could not say which photo was its own, so "Keep for later" could not file it;
+- and THE LAST LOSS: New pressed before a phone had handed the photo back, and the one place was the new flip's. The Studio, promised the
+  first, got it without its photo. (`verify_studio` 27 had the scene for the Pad, and skipped Flip with a note saying why.)
+
+NOW, AS THE PAD SINCE DEC 25: a photo, a song and a wrapping paper each have a key of their own, the bytes go there once, set out as the
+file is picked, the slot's small copy names them, AND A SAVE IS THAT COPY ALONE. The paper's half was the Pad's own code and is one file
+for both editors now (`lib/wrapbytes.js`, moved whole, before anything of Flip's was touched, the Pad's suites green over it); the photo's
+and the song's is `lib/ownfile.js`, a keeper each; the rule for what may be thrown away was shared already (`lib/othertab.js` bytes()).
+
+BEFORE AND AFTER, a phone's page four times slower, a 3.7 MB photo, five lines drawn a breath apart, main and this in turns, three each:
+      written to the store for the five lines    24.8 MB, in five writes    nothing
+      the longest frame as a line is saved       67 to 83 ms                17 ms: none dropped
+      from the pick to the photo being safe      1.3 s                      0.9 to 1.1 s
+
+WHAT A PERSON HAS ALREADY IS READ AS IT WAS KEPT. A flip from before names its files by name alone; they are read out of the old record,
+and each is given a key of its own a few seconds later, saying nothing. The old record is moved, never deleted (a page of the version
+before may be open beside this one), but where there is no room to move it and nothing names it (the cold read's fifth, below). If the store will not take the new keys, the old names stand.
+
+READ AGAIN BY ITS OWN AUTHOR, TWICE, BEFORE THE LONG RUN, as somebody would who meant to lose a photo by it. TWO WAYS TO GET THE WRONG
+PHOTO, one of them there all along:
+- A FILE OR A DRAFT OPENED OVER A FLIP WHOSE PHOTO HAD NOT COME BACK WAS OWED THAT PHOTO, and at the next opening it was laid under the new
+  pages. A new flip owes nothing of the last one's now (`applyPayload`); one that will not go in leaves it owed what it was.
+- a draft with a photo, opened over a flip with another, was named by the other's key until its first save.
+And, each with a row:
+- a store that refused once as the old record was asked for was never asked again that visit;
+- a picked file set out at the save, 0.8 s after the pick: at the pick now, and a paper at its change, as the Pad's;
+- New's Undo wrote the photo and the song again under new keys, and a page closed in that moment had neither: they come back under the
+  keys they had, nothing written, even where the write was still out as New was pressed;
+- a photo picked from a file since moved or thrown away could not be written a second time: it is made from what the page holds;
+- a paper slow to come back was called missing while it was on its way; an old flip's new key, refused, turned the pill amber for a photo
+  that was kept.
+
+AND A FILE THAT SHUT FLIP FOR GOOD, found because one of these rows was made carelessly: a `.skribl` with a hole where one point of a line
+should be was "Could not read file", its page stayed, was KEPT, and Flip never opened again in that browser. It is refused at the one
+question both editors ask of a file before a drawing makes way for it (`lib/savedrafts.js` fileKind). None of ours is ever written so.
+
+SHOWN RED: fifty-four breaks, each part taken out on a copy with a server of its own, every one by a row of `verify_flipbytes.py` (63 rows)
+or of the two suites a file's own question lives in. THREE WERE GREEN AT FIRST, and each time the row was at fault: it looked after a line had been
+drawn, and the line did the work; it counted the old record's moving as the new key's try; it asked inside the five seconds in which every
+opening tidies anyway.
+
+REHEARSED (`harness/tools/rehearse.py`, which has a flip now beside its Pad, 44 of 44): Flip's page of the version before left open, over a photo,
+with a song, wrapped; this tree's Flip beside it, the same flip, whole; the old page draws on, and its flip comes back whole; another photo
+and another paper; the version before put back, which asks for the photo by name and never lays another, and a line drawn there; this tree
+again, and every line is over the photo, the song and the paper last given it.
+
+READ COLD, Dec 27, by one helper, the owner's "Yes to all" (given the code and what it is for, never the reasoning). FIVE WAYS TO LOSE SOMETHING BY
+IT, each made to happen here in a browser, a row red before its mend (`verify_flipbytes.py` 10 to 14):
+1. THE PAD KEPT NOTHING WHERE ONE NEW FILE DID NOT COME, and this was the worst, since it was not about photos at all. `lib/wrapbytes.js` is new, so no
+   phone has it yet; on a weak signal, at the first open after the update, the Pad's own saving stopped at the line that asked for it, saying
+   nothing, and what was drawn went with the app. Both editors go on without either new file now (`paperStand`, `keepsNone`), naming what the copy
+   named, and the pill says it is not all here.
+2. ONE VISIT TO FLIP THAT COULD NOT ASK THE STORE (`lib/othertab.js` missing, or a browser that says it has none) saved by itself as it opened, said
+   the photo and the song without their keys, and five seconds into the next visit they were thrown away. Such a visit goes on naming what the
+   copy it opened named (`flipNames`).
+3. A photo added again for one that would not come back, its bytes landing between New and its Undo, went by the OLD one's key for good.
+4. A paper with a gift tune, through Clear all pages and Undo clear, or New and its Undo, was taken for another paper (the same tune in another
+   object), written again, and with a store that took nothing it was lost. The version before lost it through New as well.
+5. Where room was short the old record stood for good, and each new photo that did not fit beside it was refused. It goes once nothing names it, and
+   what was refused is offered again at once. In the Pad too, for an old photo of its own.
+AND A SIXTH, OLDER THAN ALL OF THIS, found by asking the first one's question of the paper's own file: a visit without `lib/wrappaper.js` said "no paper"
+at its first save, and the drawing had lost it, in both editors, since there were papers. The copy goes on saying what it said, and the Studio's
+piece is not saved over without it. NOT COVERED, and said: New and then its Undo inside such a visit brings the pages back without the paper.
+WHAT THE READER FOUND SOUND: tens of thousands of random orders of doing things (draw, pick, remove, New, Undo, Clear, files, drafts, closes, kills)
+on one to three tabs, the store slow, refusing, hanging or full; nothing else that had landed was lost, and no flip came back over another's
+photo. BOTH VERSIONS, and left: a photo picked under the same name before the first is back, and the app killed in the second before it lands,
+opens again as the first photo.
+THE LESSON is a rule now (WORKING-AGREEMENTS): A NEW FILE IS ONE NO PHONE HAS YET, AND ON A WEAK SIGNAL IT MAY NOT COME.
+
+ALSO HERE, two checks that went red on main on commits with nothing wrong in them, each made to happen on purpose, to the letter, and then
+mended:
+- `verify_studio2`, the menu's Save with the photo missing: the word it says had come and gone before a held-up runner looked. What is
+  said is written down in the page as it is seen.
+- `verify_socialmentions`, the @ list's fade: it watched for 1.6 seconds from before the @ was typed. It watches until the list is whole.
+
+## After v331 -- A drawing and its words, mocked: three ways to turn the paper over (FUTURE.md 6az; Dec 27, about 1:50 AM; waiting on the owner)
+
+THE OWNER'S IDEA, Dec 26 ("they partner on the canvas skribl or bloob, toggle?"), and their word on it: two or three ways, which one
+Cal would pick, phone and desk, light and dark, in their phone's own frame, and nothing built before a yes. THE MOCK, "A drawing and its
+words": https://claude.ai/artifact/NXjN8YedAKKBXTsxGsBCBe (the owner's alone), a phone at its own size that can be pressed.
+
+HOW IT WAS MADE. Over pictures of the real pages on the practice site (a post, BloobToob, the Pad, a desk), the phone's in the owner's
+own frame (`harness/tools/ownphone.py`, 402 by 812), with the paper's own place and the play bar drawn live over them. The cat is its own
+recording, stroke for stroke, at its own pace. The words are Text's own plan of them (`lib/textwrite.js`, the Skribl hand), one line at a
+time because Text's box holds one line, their pace set to 16 seconds. Every handle was pressed before it was shown.
+
+THREE WAYS, with one turn (the paper goes over round its upright middle in 0.58 s; for somebody who wants no motion it is simply the other
+side) and each side keeping its own place on the play bar:
+- A, A PILL IN THE CORNER, "Drawing | Words", the owner's words for it. It says both sides at once. It lies on the drawing.
+- B, THE CORNER TURNED UP, 40px, a little of the other side on its underside. The loveliest to turn. Nobody is told what is there, and it
+  takes a corner from the drawing.
+- C, TWO TABS ON THE PAPER'S TOP EDGE: CAL'S PICK. The tab the paper has worn in the editors since Dec 23, and a second beside it. The side
+  you are on is the paper's own colour and joined to it (its word 9.02:1); the other is lilac, a step behind (6.83:1), and is the one to
+  press. The same thing in the Pad, in Flip and on a post, and nothing lies on the drawing.
+
+WHAT C COSTS, looked for before it was recommended. A tall drawing already stands right down to the answers bar on a phone, so with tabs
+above it, it is 472px tall where it was 485 (3%), and 459 where it was 468 (2%) in BloobToob, where there were 10px above the paper. Any
+other drawing is its own size, 13px lower on a phone, and only on a post that has words; on a desk nothing moves. A and B cost nothing there.
+
+IN THE EDITORS: Pad beside Words, and Flip beside Words. Turned over, the tools are the words' own: style (Text's five, your own hand among
+them), size, how the lines line up, undo, redo, ink. They are typed on the paper itself; empty, it has one quiet line, "Write what it means
+to you" (5.47:1).
+
+SIX QUESTIONS, each with Cal's answer, so that "all yes" is a whole reply: the tabs; they say Drawing and Words, since nobody has to be told
+(Skribl and Bloob is the prettier pair, and .bloob can still be the file's name); words alone to begin with, in Text's five styles; they
+write themselves on the same play bar and stay words underneath, to be copied, searched and read aloud; they can be changed after a post,
+and it says edited; the title names it, a post's words are what is said to people, and the words on the back are part of the art and go
+wherever it goes. Lyrics over the drawing, in time with it: later, if at all.
+
+AGAINST THE PILLARS: powerful, a whole side for the words; playful, the paper turns and the words write themselves; simple, two words say what
+there is; kind, a drawing with no words looks exactly as it does today. BECOMING YOURSELF: yes. How they made it is on one side, and what it
+meant to them on the other.
+
+WHAT IT WOULD DO TO THE PAD AND FLIP: shared, one piece for both, the tab's own.
+NOT DRAWN, and to be before anything is built: Home's cards and the Gallery's tiles (does a tile say there are words on the back?), a desk's
+editors, the phone's keyboard up. NOTHING IS BUILT.
+
+THE OWNER, Dec 27, 5:23 AM, with a picture of it on their iPhone: "This is what you are picking.  It's not ready.  Words don't fit in the
+tabs,  it should spin 180 degrees.  I like the tabs, but make them good". So THE TABS ARE THE OWNER'S PICK, and A and B are off the page.
+WHAT THE PICTURE SHOWED, both faults Cal's. The letters ran into the tabs' sides: measured off it, 72px of word in a tab cut for 60,
+which is what it is on this box. The tab's width had been asked of a canvas, off the page, and on an iPhone that came out 12px short of what
+the page draws. And a second pair of tabs, mirrored, stood at the right: the paper was two
+sheets back to back, one told to hide its back, and an iPhone draws the back of what stands out past the sheet's edge all the same. THE
+MOCK HAD BEEN PRESSED IN CHROME ALONE, with the iPhone's engine an hour's asking away on a side branch.
+MADE GOOD, and the same page (its second version):
+- THE TABS: 28px tall, "Drawing" and "Words" as words and no longer small capitals, 14px at 650, as the play line's own small pill. Each is
+  as wide as its word needs in whatever face the phone draws, 12px of air each side: the word lays the tab out, and the shape is cut to it
+  after. The lilac one has a light along its top edge and the paper's own line across its foot, so it stands behind. 14.99:1 and 6.67:1.
+- THE TURN: 180 degrees, the whole paper with its tabs, edge-on half way, in 0.82 s; the edge you press goes away from you. The pair is
+  centred and the two are one width, so it lands exactly where it was with the lilac on the other side.
+- ONE PAPER, NEVER TWO BACK TO BACK: what is on it changes as it is edge-on. Filmed in WebKit 26 on GitHub (`cal/lab-iphone-engine`), both
+  ways, light and dark, frame by frame: with two sheets, one hidden, a frame of the wrong side's ink still showed, and a finger could not
+  find one of the tabs; with one, neither. It is plain paper for the few degrees round edge-on, since that engine shows a canvas's new ink a
+  beat after everything else. A BUILD OF THIS STARTS FROM THAT: one paper.
+WHAT THEY COST, the bigger tabs: a post that has words sits 22px lower on a phone; a tall drawing is 463px where it was 485 (5%), 446 for
+468 in BloobToob (5%); a new Pad's tall page gives up 12 of its 636 (2%), since there the second tab is always to be found. Nothing moves on
+a desk. Five questions are left, each with a default. NOT YET A YES TO BUILD.
+
+THE OWNER, about 5:45 AM: "Rather than flipping it 180, is there other ways to transition between tabs?" Four to try on the same page (its
+third version), each pressed there and back in the iPhone's engine, light and dark, before it was shown:
+- INK, CAL'S PICK. The paper never moves. The drawing runs backwards off it in about half a second, its play bar with it, and the words write
+  themselves in its place; going back, the words run off and the drawing draws itself in again, up to where it was left. It is the one way
+  that could only be Blooby's: it needs the recording of how the thing was made. It is also the calmest, since nothing moves but the ink, and
+  what a person who wants no motion has already. TO BE WEIGHED IN A BUILD: a long drawing runs back in the same half second, so the player
+  has to paint it by moments and not line by line; a photo or a painted ground under it has no lines to run back, and would fade.
+- SHUFFLE, 0.62 s. The top sheet slips off to the side and tucks in behind the other: two sheets with a tab each, as in a folder. The
+  playful one, and the nearest to what tabs are. Both begin and end exactly where they rest (its first build let a tab hop by 5px).
+- SLIDE, 0.42 s. The paper stays and the two sides pass across it. The quietest, and what every phone has taught people.
+- TURN, 0.82 s. The half turn above. The most like paper in the hand, and the slowest.
+
+THE OWNER, about 6:10 AM, in place of a pick: "Can you visit this site: https://www.awwwards.com/sites/mosbys-files". It is Mosby's Files, by the
+studio Tubik (https://tubikstudio.com/works/mosbyfiles), an archive whose whole navigation is folders with cut tabs. The awards page turns
+machines away; the studio's own write-up and its films were read instead, frame by frame, its phone film too. WHAT IT DOES. At rest, a stack of
+solid, saturated folders, each with its tab; press one and it lifts out, swings a quarter turn and stands open, the paper lying INSIDE it with
+its colour as a border and the tabs down the side. From one tab to another, a COVER hinged on the left edge swings shut over the page, in the
+colour of the tab pressed, waits, and opens on the next: about 1.3 s in all.
+A FIFTH WAY FROM IT (the page's fourth version), the idea and nothing of its look: FOLDER, 0.76 s. A lilac cover, exactly the colour of the
+tab that was pressed, swings shut over the one side, joins its tab, and opens on the other. The boldest of the five, and the one that makes
+most of the tabs. Against it: for a moment the drawing is behind a plain sheet, where with ink it is never covered. CAL'S PICK STAYS INK.
+Its cover is a DRAWN shape, four corners worked out as a door's are, and not the browser's 3D: WebKit on GitHub flattened a plain sheet of colour
+turned in 3D to a slant, seen only by looking at its film.
+
+THE OWNER, about 6:30 AM: "I like your ideas and bloob/skribl tabs, but I'm not sure which transition is best". CAL'S READING, said back to them:
+the tabs carry their own pair of names, SKRIBL AND BLOOB (in the editors Pad and Bloob, Flip and Bloob), which settles the first of the five
+questions; the other four they like, and a plain yes is still to come. On the site today no screen says "a bloob", so the word is free.
+WHY NONE OF THE FIVE WAS IT. They had been tried on a post alone, where a drawing is WATCHED. The same tabs are in the Pad, where somebody is
+in the middle of MAKING it, and there INK, Cal's pick until then, takes the drawing off line by line as Undo does held down: for half a second
+it looks lost. Tried there, it was plain in one look. FOLDER shuts a cover on it. SHUFFLE greyed both sheets half way, and as the two changed
+places a third of the paper changed in one frame. SLIDE moved what was on the paper and left the tabs to change colour by themselves. TURN is
+the one they had asked to go from.
+GLIDE, CAL'S PICK, 0.48 s, nine tenths of the way in a quarter of a second and no bounce. The paper's OWN TAB slides along its edge to the word
+you press, the letters turning to ink exactly where it passes, and the drawing moves aside with it. Nothing is covered and nothing is undone.
+It is the site's own pill, which slides before a page changes, made of paper. The words still write themselves once they are there, so what
+only Blooby can do is kept. And it is the same for every drawing: two pictures move and nothing is painted, so a photo, a Flip or a two-hour
+piece costs no more than a doodle, where Ink would have had to be made light for a long one.
+HELD TO. Each way held at its first and its last frame and laid over the page at rest: the glide is at most 11 of 255 off, on a hairline (a tab
+two pixels off its word, on purpose: 212 and more). 29 frames there and back, 17 ms each, none late; on a processor six times slower the first
+is up to 83 ms late and the rest go on from there, where it had JUMPED: it had set out from the press, and now from its first drawn frame.
+In the iPhone's engine (WebKit 26 on GitHub, run 52117642329), pressed four times each on a post and in the Pad, light and dark: no fault, and no hop at either end.
+THE PAGE, its fifth version: a switch, On a post or In the Pad, and three ways, Glide, Ink and Folder. Shuffle, Slide and Turn are put away.
+Every picture lower down has the new names.
+
+THE OWNER, about 6:52 AM: "Yes to all". TO WHAT, as it had been put to them: GLIDE; the names, SKRIBL AND BLOOB; Cal's other four answers (a
+Bloob is words to begin with, in Text's five styles; they write themselves and stay words underneath; they can be changed after a post, and it
+says edited; the title names it, a post's words are what is said to people, the Bloob is part of the art); that the places not yet drawn be
+drawn next, with nothing built before the owner has seen those and said yes; and Flip's photos, "merge it" or "have a helper read it first",
+which Cal took as both: read cold, then merged.
+
+THE PLACES THAT WERE LEFT, DRAWN (the page's seventh version, the same address), light and dark, phone and desk, over the real pages:
+- HOME. Both tabs stand on the card, only where there is a Bloob, 26px more of it. There a side waits WHOLE, as a
+  drawing does, so the words can be read in passing; a tap writes them. NOTHING LIES ON THEM: the ▶ and its line, which a drawing wears at its foot
+  there, ran against the words' last line, so a Bloob has none.
+- THE GALLERY, a profile, the Studio: a small lilac tab behind the picture (42 by 10px on a phone, 54 by 13 on a desk), with no word on it. It
+  stands in the room already between two rows, so nothing moves. Its line is 3.43:1 on the light page (the tabs' own line was 2.50, too faint
+  for a mark that says something by itself); its lilac is 14.22:1 on the dark one. What it says is said in the tile's own label too.
+- WRITING ON A PHONE. The page is 812 tall and an iPhone's keys take 336 of it, with its own strip lying over the 60 above them: 416 are left. The
+  bar (72), the tabs (28), the paper (284) and the tools (56) are 440. So THE BAR SLIPS AWAY WHILE THE KEYBOARD IS UP: tabs, paper and
+  tools are 368, with 48 to stand apart in. Aa puts the styles in the keyboard's place, in the drawer Text has, without its box, since the words are typed on the paper. A
+  tall page goes on under the tools, and the line being written stays in view.
+- THE POST SHEET. Its picture wears both tabs, so the words can be read over before they go, and under the title one more choice in the sheet's
+  own pill: "Goes with it" (already chosen: the owner's yes, "it goes wherever the art goes") or "Just for me", when the second tab is there for
+  its maker and nobody else. ASKED FOR because somebody may write there what they never meant to be read; a post must not be how they find out.
+- FLIP. One Bloob for the whole flip, never one a page. The pages step aside while it is written.
+- A DESK. The words' tools stand in the bar under their names (Style, Size, Line up), with Text's drawer beside the paper. FOUND BY DRAWING IT: with
+  a drawer open the paper goes left, and the tabs ran into the blooby logo. So the paper starts 12px lower there, as it does on a phone (1.7% of
+  it), in the Pad and in Flip.
+PRESSED in the iPhone's engine (WebKit 26 on GitHub, run 52121927530) on Home, on a post and in the Pad, light and dark, there and back twice, and here: no fault, and no hop at either end.
+FOR THE BUILD, seen there alone: Home's paper was drawn one of the screen's pixels higher the moment it moved, and back as it landed. The first
+reason given (its own half pixel) was a guess, and wrong; asked one thing at a time (its tag, glass, round corners, a layer of its own), it was none of
+them: the phone on the page stood on a fraction of a pixel, where the words above it ended, and that engine rounds a moving picture otherwise than a
+still one. On whole pixels, no hop. EVERY PAPER ON THE SITE STANDS WHERE ITS WORDS END, so the build stands the paper on whole pixels before it
+moves, and asks it of that engine (`cal/lab-iphone-engine`, hop.py).
+FOUR THINGS WAIT ON THE OWNER, each with Cal's answer, "all yes" a whole reply: Home's tabs; the little tab in the Gallery; the bar slipping away; "Goes
+with it" chosen first.
+
+THE OWNER, about 7:30 AM: "Yes, except I don't really want to mess with the gallery cards.  Putting a tab there makes it look less crisp.  Not
+sure what to do, but the tab looks cheap on the gallery page". So THREE ARE YES (Home's tabs, the bar slipping away, "Goes with it" chosen
+first), and THE GALLERY'S CARDS ARE LEFT ALONE, on a profile and in the Studio too: nothing on a small picture says there is a Bloob, and it is
+found when the drawing is opened, where the tabs are. What was wrong with it, for the next mark somebody wants there: ten pixels of lilac over a
+clean edge is a smudge on it, however it was measured (3.43:1); a wall of drawings is crisp because every card ends the same way. IT IS BUILT
+NEXT, in the order FUTURE.md 6az gives (Cal had said from Tuesday, when the owner's usage resets; the owner, about 7:40 AM: "We don't need to
+wait until Tuesday, but if you want a new session, we can do that when you're in a good place"). NOTHING IS BUILT YET.
+
+## After v331 -- Handoff, Dec 27 morning: Flip's photos are in, read cold; a drawing and its words agreed, its tabs Skribl and Bloob, and built next
+
+WHERE THINGS STAND (Dec 27, morning). One session, opened on the evening's note of Dec 26, at max throughout.
+- MERGED, THREE: #1563 (Dec 26, 8:59 PM), Home answers a finger sooner; #1564 (11:39 PM), the Pad's files come while the splash plays, the owner's own
+  idea; #1565 (Dec 27, 9:07 AM, 98a00dd), Flip writes a photo once and each flip has its own. Their entries are above.
+- #1565 WAS READ COLD by one helper, the owner's word for it ("Yes to all"), and that was the hour best spent of the day: five ways to lose something, the
+  worst of them nothing to do with photos (moving a hundred lines into a file of its own had made the Pad's saving stop where that one file did
+  not come), and an older one beside them. All six are mended, each with a row red first.
+- THE OWNER'S IDEA IS AGREED (the entry just above, "A drawing and its words, mocked"): the tabs, their names SKRIBL AND BLOOB, the glide between them, Home, typing
+  on a phone, the Post sheet, Flip, a desk. The Gallery's cards are left alone. NOTHING OF IT IS BUILT.
+- MAIN'S RUNS, every job read: after #1563 (52053881961) one red, `verify_studio2`; after #1564 (52070051870) one red, `verify_socialmentions`; both a check's impatience,
+  mended in #1565. After #1565: run 52135067942 was going as this was written, and GitHub's whole battery had been green on the very same code just before (52129765842, every job). Read it
+  first; with it green, GitHub's own "main is red" (#1562) closes itself.
+- THE LIVE SITE, from outside: at 9:09 AM a stranger sees only "Coming soon."; 225 of 225 scripts and styles are main's at #1565. NOT SEEN: the owner's own signed-in page there, or any of it on their phone.
+- NOT SEALED since v331.
+- THIS ENVIRONMENT'S NETWORK lets six more addresses through, approved by the owner on two cards for one look at a site they sent: www.awwwards.com,
+  assets.awwwards.com, tubikstudio.com, www.mosbyfiles.com, tubik.b-cdn.net, cdn.prod.website-files.com. Theirs to keep or take out.
+
+WHAT THE OWNER SAID, all of it: "I thought you said you started a new session" (it was this one, opened by the last); "What's best efficient style" and
+"If it is a good idea, yes.", to whether the splash goes in right after Home; of the first mock, with a picture, "This is what you are picking.  It's not
+ready.  Words don't fit in the tabs,  it should spin 180 degrees.  I like the tabs, but make them good"; "Rather than flipping it 180, is there other ways to
+transition between tabs?"; "Can you visit this site:" (Mosby's Files); "I like your ideas and bloob/skribl tabs, but I'm not sure which transition is best";
+"Yes to all"; "Yes, except I don't really want to mess with the gallery cards.  Putting a tab there makes it look less crisp.  Not sure what to do, but the
+tab looks cheap on the gallery page"; and "We don't need to wait until Tuesday, but if you want a new session, we can do that when you're in a good place".
+
+OPEN, IN THE OWNER'S ORDER:
+1. SKRIBL AND BLOOB, built, a pull request a step, in FUTURE.md 6az's order, each shown to the owner. What is known before the first line of it is written there too
+   (BEFORE THE FIRST LINE OF IT): the hard part is typing on an iPhone over letters that are strokes, so a small page of only that comes first.
+2. LATER: the rest of the trimming (`cal/less-to-do-at-the-start`; FUTURE.md 18b); Flip asking the store again by itself, as the Pad does (FUTURE.md 6bi 5).
+A HELPER, OR A COLD READ, IS THE OWNER'S WORD each time.
+
+ON THE OWNER'S PHONE, one look worth asking for: swipe the app away, open it, let the splash finish, then Make and Draw. The Pad should be there about as
+quickly as it ever is. (Slow phone here, from the tap to a first line: 4.2 s before, 1.7 after.)
+
+THE SEVEN WORDS after this session: SPEED, EFFICIENCY, PERFORMANCE: three pieces, all in. EDGE CASES, ERROR HANDLING: the last ways we knew to lose a photo are shut, with
+six more a stranger's eye or its question found. UI/UX, IS IT BEAUTIFUL: nothing on screen changed yet; the idea is agreed, picture by picture. SECURITY:
+nothing. DOES IT WORK: Blooby was used, first-hand, on Home and in every screen the mock is drawn over.
+
+LEARNED, beyond the entries' own:
+- READ YOUR OWN CHANGE AS SOMEBODY WHO MEANT TO LOSE SOMETHING BY IT, after it is green and before the long run; THEN HAVE IT READ BY SOMEBODY ELSE ALL THE SAME.
+  Both found things the other had not.
+- A BREAK THAT STAYS GREEN IS A ROW THAT ASKS THE WRONG THING: seven of fifty-four in the end, and each row had been about to be believed.
+- A PICK IS TRIED ON THE WORST CASE, AND IN EVERY PLACE IT WILL LIVE, before it is recommended: the tabs on a tall drawing; the ways between them in the Pad, where
+  the one Cal had picked looked like losing the drawing.
+- A GUESS AT A CAUSE IS ASKED ONE THING AT A TIME: the paper's half-pixel jump on an iPhone's engine was mended wrongly once, on a guess, before it was.
+- A BOX LEFT ALONE FOR HALF AN HOUR RESTARTS and takes what was running with it. Push early; keep what each suite said by its commit.
+
+BRANCHES THE OWNER CAN DELETE (only they can), all merged or finished with: cal/home-answers-sooner, cal/how-it-works-later, cal/handoff-dec26-evening,
+cal/splash-brings-the-pad, cal/pad-while-the-splash-plays, cal/pad-ahead, cal/flip-own-bytes, and cal/words-mocked once this is in. KEEP: cal/lab-iphone-engine (how a page is
+asked of the iPhone's engine, and the agreed page's source), cal/speed-rigs, cal/less-to-do-at-the-start.
+
+THE NEXT SESSION'S FIRST MESSAGE is in docs/NEXT-SESSION.md, for the owner to paste. This session was the last one another could open; a session the owner opens
+themselves can open others again.
+
+## After v331 -- Typing a Bloob, tried first: a real field under the ink, and Apple's own iPhone to try it on (FUTURE.md 6az, before its first step; Dec 27, about 9:30 AM to 10:50)
+
+THE AGREED ORDER (FUTURE.md 6az: the hard part first), and the note that opened the session asked for it by name. Nothing of the Bloob is in the Pad yet: this is the
+hard part alone, on a page of its own for the owner to try (Settings, Running Blooby, To try; `/running/typing`, the admin's alone).
+
+THE PLAN OF THAT MORNING WAS A HIDDEN FIELD AND A CARET OF OUR OWN, since a phone's own caret, handles and magnifier "would stand in the wrong places"
+over letters that are strokes. IT IS THE OTHER WAY ROUND NOW: THEY STAND IN THE RIGHT ONES. The field lies exactly over the ink, and is set in a face
+made on the spot (`lib/bloob.js` widths: a TrueType file of a few KB, in the page's memory, never fetched) that has no ink, only widths, each character
+as wide as its letter is written in the style picked, one's own hand among them. So the phone's own letters are there, unseen, under ours: a tap, a held finger
+and its magnifier, two taps and the two handles, Cut, Copy, Paste, corrections, dictation, a keyboard's arrows, a screen reader and Undo are the phone's
+own work, and land on the ink. What is ours is the caret, since a phone's own is late when the paper moves.
+- HOW NEAR: each letter of the field drawn as a box and read off the paint against its ink, five styles, three sizes, three ways of lining up: 0.4 px at the worst.
+- A HAND HAS TWO TRIES AT SOME LETTERS (e, t, a ...), of two widths; a field has one width a letter. Both stand in the middle of the two's mean.
+- WHERE A LINE BREAKS IS ASKED OF THE PAGE, a second copy of the field's text out of sight: worked out by us as well, it would one day differ by a word.
+- A CHARACTER NO STYLE HAS (an emoji, another alphabet) stays in the words and is shown in the phone's own face, in the words' ink. Text leaves such out.
+- WORDS PAST THE PAPER'S FOOT GO ON, and the paper scrolls to the line being written. A poem or a song's words are longer than the paper more often than not,
+  and nothing had been said of it: NOT ASKED OF THE OWNER YET, and theirs to say once they have felt it.
+- THE LINES STAND 2.25 CAPITALS APART (Text's own are 1.7; the agreed pictures' four lines were 2.9, with which a song shows six lines on the paper).
+
+AN iPHONE TO TRY IT ON, AT LAST. GitHub's Macs run Apple's own iPhone 17 simulator (iOS 26.5: its engine, its keyboard, its magnifier), and a standard Mac
+costs a public repository nothing (GitHub's own billing page, read that morning). It is on `cal/lab-iphone-engine`, harness/lab/iphone: push a page with
+[iphone] in the commit's message, and about ten minutes later what it said and its pictures are in the job's log. It answers what this box and Playwright's
+WebKit never could. NOT A PHONE all the same: no real finger, no dictation, no pace (its keys come a second apart).
+WHAT IT FOUND, all four unseen here:
+- THE WORDS STOOD TOO HIGH. The paper's room over the keys was read off boxes that were half way through their glide, since a phone says twice that its keyboard is
+  coming. Where a thing is LAID OUT is asked now, whatever is moving it.
+- A CHOSEN WORD HAD NO HANDLES. An iPhone colours them, and the word, as it would the caret, and ours is drawn by us, so the field's could not be seen. With a word chosen
+  the field gives it Skribl purple, and the phone's own handles are in it.
+- A LINE BROKE INSIDE A WORD ("every s / ingle day"). That engine gives a line's first letter two boxes, an empty one at the end of the line before and then its own;
+  the first was believed. Main asks WebKit this after every merge now (`webkit_smoke.py`, A BLOOB).
+- UP, DOWN AND UP AGAIN, on a phone slow to bring its keyboard: nine tenths of a second was waited for it. Over two now, and one that never comes is not looked for again.
+AND SEEN THERE WORKING: a first tap at a word's end, two taps and the handles, Cut, Copy, Paste and Replace, "teh cat" corrected to "The cat", the magnifier with our own ink in it,
+a tall paper with its line over the tools, and everything back where it was after the ✓.
+
+A PHONE'S PAGE IS NOT SLID: the first tap is the page's own, asked for with `preventScroll`, and WebKit's own source says why it works
+(WKContentViewInteraction.mm, `_zoomToRevealFocusedElement` returns before it scrolls or magnifies). Every tap after it is the phone's own.
+
+PACE, a phone four times slower than this box: a letter shows in 11 ms with a line or two written, 16 with a thousand letters, 31 with three thousand.
+
+CHECKED: `verify_bloob.py`, 36 rows. SHOWN RED: twenty-four breaks, each part taken out on a copy with a server of its own. Three stayed green, and each said something: the ink moved
+aside from its letters and nothing noticed (every row held the field to where the ink was TOLD to go: the ink itself is read off the canvas now); what stands after an emoji
+was only asked to be further on; and a line of the stylesheet that nothing needed, which is out. `lib/textwrite.js` lays lines out as it did, and takes ones laid out already.
+
+AGAINST THE PILLARS: powerful, everything a phone can do with words; playful, they are written in five hands as you type; simple, there is nothing to
+learn, since it is a phone's own typing; kind, a mistake is mended as it is everywhere else. BECOMING YOURSELF: it is only a way to write, and it gets out of the way.
+WHAT IT DOES TO THE PAD AND FLIP: nothing yet; one file for both.
+
+## After v331 -- Handoff, Dec 27 late morning: typing a Bloob is on a page for the owner to try, and an iPhone of Apple's to try things on; the Pad's side is next
+
+WHERE THINGS STAND (Dec 27, about 11 AM). One session, opened 9:33 AM on the morning's note, at max throughout.
+- MERGED, ONE: #1567 (10:49 AM, 5ed91cb), typing a Bloob, to try first (the entry just above). Nothing changed in the Pad, Flip, Home or a post.
+- MAIN'S RUNS, every job read: after #1565 (52135067942) and after the morning's record (52135920475), GREEN, whole. AFTER #1567: going as this was written. Read it
+  first; its new part is `webkit_smoke.py`'s "A BLOOB", whose first run in the real engine that is.
+- THE LIVE SITE, from outside, 9:33 AM: a stranger sees only "Coming soon.", 225 of 225 scripts and styles main's. At 10:51 AM, two minutes after #1567 merged, 229 of 229 are
+  its own, and /running/typing is "Coming soon." to a stranger too. NOT SEEN: the owner's own signed-in page there.
+- NOT SEALED since v331.
+
+WHAT THE OWNER SAID: nothing yet but the note that opened the session (Cal's writing, pasted by them). THEIR WORD ON HOW TYPING FEELS IS THE THING TO HEAR FIRST; what to try
+is in docs/DEVICE-CHECKLIST.md, "Typing a Bloob", and was sent to them.
+
+OPEN, IN THE OWNER'S ORDER:
+1. WHAT THEY SAY OF THE TYPING, mended before anything else is begun.
+2. THE BLOOB IN THE PAD (FUTURE.md 6az, step 1), its map read off the code and written there ("THE PAD'S SIDE"). Nothing of it is written. Pictures to the owner before it merges,
+   in their phone's own frame, light and dark, and a desk; the look is agreed (https://claude.ai/artifact/NXjN8YedAKKBXTsxGsBCBe) and the Gallery's cards stay as they are.
+   `/running/typing`, its door on Running Blooby, `typing.html`, `typing.js` and `typing.css` go when it is in.
+3. THEN Flip, posting it, watching it, search: 6az's order, a pull request a step.
+4. LATER, as before: the rest of the trimming (`cal/less-to-do-at-the-start`), and Flip asking the store again by itself (FUTURE.md 6bi 5).
+
+ONE QUESTION FOR THE OWNER, once they have felt it: words longer than the paper go on past its foot and scroll. Cal's answer is yes, since a song is longer than the paper;
+the other way is letters that shrink to fit, which decides for the person.
+
+LEARNED, beyond the entry's own:
+- A THING THOUGHT IMPOSSIBLE IS ASKED ONCE MORE BEFORE IT IS WORKED ROUND. The morning's plan took it as given that a phone's own caret and magnifier could not stand over
+  strokes, and would have cost a home-made paste menu, a home-made magnifier and no dictation worth the name.
+- THE BREAKS FOUND THAT NO ROW LOOKED AT THE INK: each held the field to where the ink was told to go. Ask of a check what it reads, and off what.
+- A SESSION'S ROOM IS THE OWNER'S USAGE. Reading START-HERE whole, the agreements, both visions and the record took a third of this one's before a line was written. The next
+  note asks for less, and says what.
+
+BRANCHES THE OWNER CAN DELETE (only they can): the older ones the last handoff names, and cal/jolly-dijkstra-8a8095 once this is in. KEEP: cal/lab-iphone-engine (Apple's iPhone, and
+the agreed page's source), cal/speed-rigs, cal/less-to-do-at-the-start.

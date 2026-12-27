@@ -585,9 +585,8 @@ with sync_playwright() as pw:
     STORE = {"Pad": """() => new Promise((done) => { let m = null; try { const r = localStorage.getItem('skribl_autosave_v1'); m = r ? JSON.parse(r).musicMeta : null; } catch (e) {}
                if (!m || !m.name) return done(null);
                SkriblDraftStore.get(m.id ? 'pad:music:' + m.id : 'pad:music').then((r) => done(r ? { size: r.blob ? r.blob.size : null, name: r.name } : null), () => done('error')); })""",
-             # Flip keeps the song's bytes beside its draft since the speed fixes
-             # (flip.js musicBlob; 'flip:music'), as the Pad keeps its file.
-             "Flip": """() => new Promise((done) => { SkriblDraftStore.get('flip:music').then((r) => done(r ? { size: r.blob ? r.blob.size : null, name: r.name } : null), () => done('error')); })"""}
+             # Flip's the same since Dec 26 (lib/ownfile.js): under the key its copy names.
+             "Flip": "() => " + waits.FLIP_FILE + "('music').then((r) => r ? { size: r.blob ? r.blob.size : null, name: r.name } : null, () => 'error')"}
     META = "() => { const r = localStorage.getItem('skribl_autosave_v1'); if (!r) return null; const d = JSON.parse(r); return d.musicMeta ? d.musicMeta.name : 'none'; }"
 
     def stored(pg, name, want, ms=8000):
