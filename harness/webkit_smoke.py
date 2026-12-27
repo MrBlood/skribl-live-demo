@@ -70,6 +70,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from assertions import make_check
+import bloobpage
 import browsing
 
 try:
@@ -722,6 +723,25 @@ with sync_playwright() as p:
         section("Blooby, the app", blooby_app, left_open)
         print("\nBLOOBY: THE PAD'S FILES, WHILE THE SPLASH PLAYS")
         section("Blooby, the Pad's files", blooby_ahead, left_open)
+
+    def typing():
+        # A DRAWING'S WORDS, TYPED INTO A FIELD UNDER THEIR INK (lib/bloob.js; verify_bloob.py). This engine sets the field in the face made
+        # on the spot, breaks its lines and says where its letters are by rules of its own: a line's first letter has two boxes here, and
+        # until Dec 27 the ink broke a line inside a word for it. (Seen on Apple's own iPhone first: cal/lab-iphone-engine, harness/lab/iphone.)
+        words = "Nobody asked her.\nShe came with the house, sat down where the sun was, and waited for it to come back, every single day of it.\n\nQuick jazzy wolves"
+        for style in ("skribl", "blooby", "script"):
+            pg = ctx.new_page()
+            watched(pg, f"/a-bloob ({style})", HOST)
+            bloobpage.mount(pg, BASE, boxes=True, bloob={"text": words, "look": {"style": style, "align": "center" if style == "script" else "left"}})
+            pg.wait_for_timeout(300)
+            worst, missing, seen, said = bloobpage.apart(pg)
+            inside = [said["text"][r["a"] - 6:r["a"] + 6] for r in said["rows"] if r["a"] and said["text"][r["a"] - 1] not in " \n"]
+            check(f"a Bloob in {style}: every letter its field holds stands where its ink does, and no line breaks inside a word",
+                  worst <= 1.5 and not missing and not inside and seen > 90 and not said["bare"], f"{seen} letters, {worst}px at the worst; not matched {missing[:2]}; broken {inside[:3]}; inner {said['inner']}")
+            done(pg)
+
+    print("\nA BLOOB: ITS FIELD UNDER ITS INK")
+    section("a Bloob's field", typing, left_open)
 
     print("\nEVERY PAGE")
     for rec in pages_seen:

@@ -23,7 +23,6 @@ The page they are tried on (/running/typing, the admin's alone) is verify_social
 BLOOB_ONLY=<n>[,<m>] runs those rows (calibration). What only an iPhone can say is asked of Apple's own simulator, harness/lab on
 cal/lab-iphone-engine.
 """
-import io
 import json
 import os
 import sys
@@ -32,10 +31,11 @@ BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from assertions import make_check  # noqa: E402
 import waits  # noqa: E402
+from bloobpage import MOUNT, TELL, apart, mount  # noqa: E402
 
 try:
     from playwright.sync_api import sync_playwright
-    from PIL import Image
+    import PIL  # noqa: F401
 except ImportError as exc:
     print(f"SUITE-SKIPPED: {exc}")
     print("No assertions were executed. This is NOT evidence that a Bloob's field lies under its ink.")
@@ -46,21 +46,6 @@ check = make_check(results, with_detail=True)
 ONLY = {x.strip() for x in os.environ.get("BLOOB_ONLY", "").split(",") if x.strip()}
 row = lambda n: not ONLY or str(n) in ONLY  # noqa: E731
 
-S = "/static/skribl/"
-PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>A Bloob</title><meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="%(s)sbloob.css"><style>html,body{margin:0;height:100%%;overflow:hidden;background:#fff}#room{position:fixed;inset:0;overflow:hidden}
-#bar{position:absolute;left:0;right:0;top:0;height:72px;background:#eee}#stage{position:absolute;left:12px;right:12px;top:262px}#paper{position:relative;aspect-ratio:4/3;border-radius:24px;background:#f6f2ea;overflow:hidden}
-#dock{position:absolute;left:0;right:0;bottom:34px;height:56px;background:#ddd}.tall #stage{left:24px;right:24px;top:92px}.tall #paper{aspect-ratio:9/16}</style></head><body%(cls)s>
-<div id="room"><div id="bar" class="bl-moves"></div><div id="stage" class="bl-moves"><div id="paper"></div></div><div id="dock" class="bl-moves"></div></div>
-<div id="txSheet" hidden data-print="%(s)sfonts/text-print.json" data-script="%(s)sfonts/text-script.json" data-skribl="%(s)sfonts/text-skribl.json" data-blooby="%(s)sfonts/text-blooby.json"></div>
-<script src="%(s)slib/textwrite.js"></script><script src="%(s)slib/bloob.js"></script></body></html>"""
-MOUNT = """(o) => { window.skriblLoadVendor = () => new Promise((ok, no) => { if (window.SkriblTextLook) return ok(); const s = document.createElement('script'); s.src = '%slib/textlook.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
-  const f = HTMLElement.prototype.focus; window.ASKED = []; HTMLElement.prototype.focus = function (q) { ASKED.push(q && q.preventScroll === true); return f.apply(this, arguments); };
-  window.SAID = []; window.B = SkriblBloob.mount(document.getElementById('paper'), { size: () => o.tall ? { width: 531, height: 944 } : { width: 816, height: 612 }, paper: () => o.paper || '#f6f2ea', changed: (w) => SAID.push(w), played: (on) => SAID.push(on ? 'plays' : 'rests') });
-  B.fit(); return B.put(o.bloob || null).then(() => true); }""" % S
-TELL = """() => { const n = B.now(), f = B.field; return { text: f.value, a: f.selectionStart, b: f.selectionEnd, on: document.activeElement === f, cap: n.cap, k: n.k, tall: n.tall, bare: n.bare, inner: n.inner, caret: n.caret,
-  rows: n.rows, scroll: B.view.scrollTop, room: B.view.clientHeight, sh: f.scrollHeight, ch: f.clientHeight, look: B.look(), can: B.can() }; }"""
-BOXES = ".bl-ink,.bl-caret,.bl-quiet{display:none!important}.bl-field{color:#e00!important;-webkit-text-fill-color:#e00!important}"
 POEM = "Nobody asked her.\nShe came with the house, sat down where the sun was, and waited for it to come back.\n\nQuick jazzy wolves “vex” GRUMPY kids’ big fjord…"
 
 
@@ -69,48 +54,7 @@ def page_for(b, dsf=3, touch=False, tall=False, motion=None, boxes=False, bloob=
     pg = c.new_page()
     pg.errs = []
     pg.on("pageerror", lambda e: pg.errs.append(str(e)))
-    pg.route("**/a-bloob", lambda r: r.fulfill(body=PAGE % {"s": S, "cls": ' class="tall"' if tall else ""}, content_type="text/html"))
-    if boxes:
-        pg.add_init_script("window.SKRIBL_BLOOB_BOXES = true")
-    if before:
-        pg.add_init_script(before)
-    pg.goto(BASE + "/a-bloob")
-    pg.evaluate(MOUNT, {"tall": tall, "bloob": bloob, "paper": paper})
-    waits.until(pg, "() => B.now().rows.length > 0", "the Bloob's lines")
-    if boxes:
-        pg.add_style_tag(content=BOXES)
-    return pg
-
-
-def apart(pg, dsf=3):
-    """Each letter's box, as painted, against where the ink puts it: the worst edge, in screen px of the page, and what was not there."""
-    said = pg.evaluate(TELL)
-    view = pg.evaluate("() => { const r = B.view.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
-    im = Image.open(io.BytesIO(pg.screenshot(clip={"x": view[0], "y": view[1], "width": view[2], "height": view[3]}))).convert("RGB")
-    px, k, cap = im.load(), said["k"], said["cap"]
-    worst, missing, seen = 0.0, [], 0
-    for r in said["rows"]:
-        y = int(((r["y"] - 0.35 * cap) * k - said["scroll"]) * dsf)
-        if not 0 <= y < im.height:
-            continue
-        runs, start = [], None
-        for x in range(im.width + 1):
-            red = x < im.width and px[x, y][0] > 200 and px[x, y][1] < 110
-            if red and start is None:
-                start = x
-            elif not red and start is not None:
-                runs.append((start / dsf, x / dsf))
-                start = None
-        line = said["text"][r["a"]:r["b"]]
-        want = [((r["x"] + (r["at"][i] * 0.75 + r["at"][i + 1] * 0.25) * cap) * k, (r["x"] + (r["at"][i] * 0.25 + r["at"][i + 1] * 0.75) * cap) * k) for i, ch in enumerate(line) if ch not in " \t"]
-        if len(runs) != len(want):
-            missing.append((line[:30], len(runs), len(want)))
-            continue
-        seen += len(want)
-        worst = max([worst] + [max(abs(a - c), abs(b_ - d)) for (a, b_), (c, d) in zip(runs, want)])
-        if os.environ.get("BLOOB_SAY"):
-            print("     ", line[:24], [round(a - c, 2) for (a, _), (c, _d) in zip(runs, want)][::6])
-    return round(worst, 2), missing, seen, said
+    return mount(pg, BASE, tall=tall, boxes=boxes, bloob=bloob, before=before, paper=paper)
 
 
 # A hand of one's own, small: a few letters drawn wide and a few narrow (Your hand's store, editor_letters.js).
@@ -140,6 +84,15 @@ with sync_playwright() as p:
         lines = [said["text"][r["a"]:r["b"]] for r in said["rows"]]
         check("a word wider than the paper, two empty lines and spaces at a line's start: the lines are the field's own, and each letter is where its ink is",
               w <= 1.0 and not missing and "".join(lines) == said["text"].replace("\n", "") and lines.count("") == 2 and said["sh"] <= said["ch"] + 1, json.dumps({"worst": w, "missing": missing, "lines": lines}))
+        pg.context.close()
+        # AN iPHONE GIVES A LINE'S FIRST LETTER TWO BOXES, an empty one at the end of the line before and its own (found on Apple's own, Dec 27:
+        # "every s / ingle day"). Stood in here, since this browser gives one.
+        pg = page_for(b, bloob={"text": POEM, "look": {"style": "print"}}, before="""(() => { const own = Range.prototype.getClientRects; Range.prototype.getClientRects = function () { const q = [...own.call(this)], n = this.startContainer, i = this.startOffset;
+          if (n.nodeType === 3 && i > 0 && q.length === 1) { const r = document.createRange(); r.setStart(n, i - 1); r.setEnd(n, i); const p = own.call(r)[0]; if (p && p.top < q[0].top - 1) { q.unshift(new DOMRect(p.right, p.top, 0, p.height)); window.TWICE = (window.TWICE || 0) + 1; } } return q; }; })()""")
+        said, twice = pg.evaluate(TELL), pg.evaluate("() => window.TWICE || 0")
+        lines = [said["text"][r["a"]:r["b"]] for r in said["rows"]]
+        starts = [r["a"] for r in said["rows"] if r["a"] and said["text"][r["a"] - 1] not in " \n"]
+        check("as an iPhone answers, two boxes for a line's first letter: no line breaks inside a word", twice > 0 and not starts and len(lines) >= 6, json.dumps([twice, lines], ensure_ascii=False))
         pg.context.close()
 
     if row(2):
