@@ -30,8 +30,8 @@ const WAYS = {
     const w = p.sheet.offsetWidth, h = p.sheet.offsetHeight, far = 1300, c = document.createElement('div'); c.className = 'pt-cover'; c.innerHTML = '<svg aria-hidden="true"><path/></svg>'; p.sheet.parentElement.insertBefore(c, p.sheet.nextSibling);
     const door = c.querySelector('path'), n = (v) => v.toFixed(2);
     const pose = (open) => {   // a quarter turn, 1 open and 0 shut: the free edge comes toward the eye, so it is taller
-      const a = open * Math.PI / 2, s = far / (far - w * Math.sin(a)), W = w * Math.cos(a) * s, t = h / 2 * (1 - s), b = h / 2 * (1 + s), rx = 14 * Math.cos(a) * s, ry = 14 * s, k = (t - 0) / (W || 1);
-      door.setAttribute('d', `M0 0L${n(W - rx)} ${n(k * (W - rx))}Q${n(W)} ${n(t)} ${n(W)} ${n(t + ry)}L${n(W)} ${n(b - ry)}Q${n(W)} ${n(b)} ${n(W - rx)} ${n(h - k * (W - rx))}L0 ${n(h)}Z`);
+      const a = open * Math.PI / 2, s = far / (far - w * Math.sin(a)), W = w * Math.cos(a) * s, t = h / 2 * (1 - s), b = h / 2 * (1 + s), rx = 14 * Math.cos(a) * s, ry = 14 * s, k = t / (W || 1), l = Math.min(14 * Math.cos(a), W / 2);
+      door.setAttribute('d', `M0 14Q0 0 ${n(l)} ${n(k * l)}L${n(W - rx)} ${n(k * (W - rx))}Q${n(W)} ${n(t)} ${n(W)} ${n(t + ry)}L${n(W)} ${n(b - ry)}Q${n(W)} ${n(b)} ${n(W - rx)} ${n(h - k * (W - rx))}L${n(l)} ${n(h - k * l)}Q0 ${n(h)} 0 ${n(h - 14)}Z`);
       c.style.setProperty('--turned', Math.sin(a).toFixed(3)); c.style.visibility = W < .5 ? 'hidden' : 'visible';
     };
     pose(1); p.sheet.classList.add('pt-shut');
