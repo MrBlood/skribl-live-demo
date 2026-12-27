@@ -2094,7 +2094,13 @@ with sync_playwright() as sp:
     #   Dec 22), +101 B: a drawing shown larger than it was drawn is painted
     #   that much larger, so it fills the frame its card did (adopt). 101,017 B
     #   measured.
-    EMBED_RATCHET = 101_017
+    # RAISED (what nobody can see yet waits its turn, the owner's speed session,
+    #   "yes fix Home next", Dec 26), +550 B, all inlineplayer.js: where every
+    #   player on the page stands, read together (mount); the ones more than a
+    #   screen away finished one at a time as the page goes idle (later, turn);
+    #   and the line that waits painted as it opens. It buys a Home that answers
+    #   a finger sooner. 101,567 B measured.
+    EMBED_RATCHET = 101_567
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone

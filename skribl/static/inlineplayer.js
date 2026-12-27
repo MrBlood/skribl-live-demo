@@ -2656,8 +2656,8 @@
    * rest one at a time in the page's idle moments, before anybody scrolls to
    * them; a finger waits for one at most. */
   var due = [], idle = global.requestIdleCallback || function (f) { setTimeout(f, 60); };
-  function later(f) { if (due.push(f) < 2) idle(turn); }
-  function turn() { due.shift()(); if (due.length) idle(turn); }
+  function later(f) { if (due.push(f) < 2) idle(turn, { timeout: 500 }); }
+  function turn() { var f = due.shift(); if (due.length) idle(turn, { timeout: 500 }); f(); }
 
   function mount(root) {
     var scope = root || doc;
