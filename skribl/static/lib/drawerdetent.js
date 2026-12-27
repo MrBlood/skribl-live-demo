@@ -96,8 +96,6 @@
       sideBox(panel).scrollTop = 0;
       return;
     }
-    // (A drawer in a phone's keyboard's place is on the screen already, and the page stands still: lib/bloobside.js.)
-    if (panel.classList.contains('bl-drawer') && getComputedStyle(panel).position === 'fixed') return;
     function target() {
       var r = panel.getBoundingClientRect();
       var scroller = document.scrollingElement || document.documentElement;
