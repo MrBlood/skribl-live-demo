@@ -126,6 +126,9 @@ with sync_playwright() as p:
         pg.keyboard.press("Backspace")
         pg.keyboard.type("x")
         three = pg.evaluate(TELL)
+        # The new line glides the words up half a line, and the caret with them: read once they rest (main red after #1567, on a runner that had drawn
+        # no frame since the line was typed; the same number to its last digit with the glide held at its first moment).
+        waits.until(pg, "() => !document.querySelector('.bl-page').getAnimations().length", "the words at rest")
         shown = pg.evaluate("() => { const c = document.querySelector('.bl-caret'), r = c.getBoundingClientRect(), v = B.view.getBoundingClientRect(), n = B.now(); return { x: (r.left + 1 - v.left) / n.k, foot: (r.bottom - v.top) / n.k, tall: r.height / n.k, own: getComputedStyle(B.field).caretColor, on: c.classList.contains('on') }; }")
         last = three["rows"][0]
         check("typed, on two lines: the words are the field's own, and the caret stands after the last letter",
