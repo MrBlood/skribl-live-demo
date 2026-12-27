@@ -157,9 +157,9 @@ with sync_playwright() as pw:
                 p.pg.wait_for_timeout(400)
                 at = p.pg.evaluate("() => [...document.querySelectorAll('.mode-side')].map((x) => { const r = x.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })")
                 for k, (x, y, w, h) in enumerate(at):
-                    im = Image.open(io.BytesIO(p.pg.screenshot(clip={"x": x + (27 if k == 0 else w - 24.8), "y": y - 3, "width": 1, "height": h + 7}, scale="device"))).convert("RGB")
+                    im = Image.open(io.BytesIO(p.pg.screenshot(clip={"x": int(x + (27 if k == 0 else w - 24.1)), "y": y - 3, "width": 1, "height": h + 7}, scale="device"))).convert("RGB")
                     runs = []
-                    for c in (im.getpixel((0, i)) for i in range(im.height)):
+                    for c in (im.getpixel((dsf // 2, i)) for i in range(im.height)):
                         if runs and max(abs(a - q) for a, q in zip(runs[-1][0], c)) <= 3:
                             runs[-1][1] += 1
                         else:
@@ -209,7 +209,8 @@ with sync_playwright() as pw:
               and said[0]["last"] > wide * .97 and said[1]["last"] < wide * .03, json.dumps([said, wide]))
         # Its first frame and its last, held, against the page at rest: nothing hops as it sets out or lands, and nothing is left behind (Keep drawing goes
         # with its drawing). The tabs and the whole paper, on a phone too, whose paper may stand on half a pixel.
-        HELD = """(to) => { document.querySelector('.mode-side[data-side="' + to + '"]').click(); return new Promise((ok) => { const go = () => { const m = document.querySelector('.mode-move'); if (!m) return requestAnimationFrame(go); window.RUNS = document.getAnimations().filter((a) => a.effect.getTiming().duration === 480 && a.effect.getKeyframes().length > 20); hold(0).then(() => ok(RUNS.length)); }; go(); }); }"""
+        HELD = """(to) => { const later = window.setTimeout; window.setTimeout = (f, ms, ...a) => later(f, ms === 980 ? 6e4 : ms, ...a);      // (it lands by itself in a second: held, it waits)
+            document.querySelector('.mode-side[data-side="' + to + '"]').click(); return new Promise((ok) => { const go = () => { const m = document.querySelector('.mode-move'); if (!m) return requestAnimationFrame(go); window.setTimeout = later; window.RUNS = document.getAnimations().filter((a) => a.effect.getTiming().duration === 480 && a.effect.getKeyframes().length > 20); hold(0).then(() => ok(RUNS.length)); }; go(); }); }"""
         from PIL import Image, ImageChops
         import io
         off, kept = [], p
