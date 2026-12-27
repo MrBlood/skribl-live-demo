@@ -554,9 +554,18 @@ print("\nEXT-P1-13 — the help drawer describes the ownership model in force")
 _KEY_CLAIM = "this browser holds the key"
 _ACCOUNT_CLAIM = "belong to your account"
 
+def _whole(client, r, **kw):
+    """What a page says, How it works' pages with it: it asks for those once it is up (skribl/helppages.py)."""
+    import re
+    html = r.get_data(as_text=True)
+    m = re.search(r'helppages: "([^"]+)"', html)
+    return html + (client.get(m.group(1), **kw).get_data(as_text=True) if m else "")
+
+
 for _route, _surface in (("/skribl-pad", "Pad"), ("/flip", "Flip")):
-    _anon_html = host_app(None)[0].test_client().get(_route).get_data(as_text=True)
-    _in_html = host_app(7)[0].test_client().get(_route).get_data(as_text=True)
+    _anon_c, _in_c = host_app(None)[0].test_client(), host_app(7)[0].test_client()
+    _anon_html = _whole(_anon_c, _anon_c.get(_route))
+    _in_html = _whole(_in_c, _in_c.get(_route))
 
     # Keyed on the tip's own PILL, not the words: since v314 the name
     # ("Your Skribl Library") is also the menu row's text a few lines away.
@@ -1027,13 +1036,15 @@ def _brand_host(resolver=None, **kw):
     return a
 
 
-def _page(app, route, host="brand.example"):
-    """The page as sent, its nonce taken out; a page that raised says what."""
+def _page(app, route, host="brand.example", whole=False):
+    """The page as sent (with How it works' pages: `whole`), its nonce taken out; a page that raised says what."""
     try:
-        r = app.test_client().get(route, base_url="http://" + host)
+        c_ = app.test_client()
+        r = c_.get(route, base_url="http://" + host)
+        said = _whole(c_, r, base_url="http://" + host) if whole else r.get_data(as_text=True)
     except Exception as exc:  # noqa: BLE001 (a red row, not a stopped suite)
         return 500, f"raised {exc!r}"
-    return r.status_code, _re.sub(r'nonce="[^"]*"', 'nonce="N"', r.get_data(as_text=True))
+    return r.status_code, _re.sub(r'nonce="[^"]*"', 'nonce="N"', said)
 
 
 def _for_host(answer, host="brand.example"):
@@ -1055,14 +1066,14 @@ check("(setup) the Pad and Flip render in a throwaway host, with Skribl's own ma
       all(st == 200 and f'id="skink-m{sw}"' in h and "getItem('skribl.hello.v2')" in h and "brand-own" not in h
           for r, _, sw in _EDITORS for st, h in [_plainp[r]]),
       "; ".join(f"{r}: {_plainp[r][0]}" for r, _, _ in _EDITORS))
-_same = {name: all(_page(app, r, host) == _page(_plain, r, host) for r, _, _ in _EDITORS)
+_same = {name: all(_page(app, r, host, whole=True) == _page(_plain, r, host, whole=True) for r, _, _ in _EDITORS)
          for name, app, host in (("answering None", _quiet, "brand.example"),
                                  ("answering an empty mapping", _empty, "brand.example"),
                                  ("answering for another address", _brand, "other.example"))}
 check("no brand, an answer of None, an empty answer, or an answer for another address: the Pad and Flip "
       "are Skribl's, byte for byte", all(_same.values()), str(_same))
 for _route, _mode, _sw in _EDITORS:
-    _st, _h = _page(_brand, _route)
+    _st, _h = _page(_brand, _route, whole=True)
     _slot = _re.search(r'<span class="brand-own" style="--brand-own-units: ([\d.]+)">(.*?)</span>', _h, _re.S)
     _header = _h.split('<div class="header">', 1)[-1].split("</div>", 1)[0] if '<div class="header">' in _h else ""
     check(f"{_mode}, at the host's address: its mark stands where the signature stood, its markup as given, "

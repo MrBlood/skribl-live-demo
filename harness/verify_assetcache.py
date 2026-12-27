@@ -131,7 +131,9 @@ import mimetypes
 PAGES = ("/skribl-pad", "/flip", "/feed", "/skribl-pad?compose=1",
          "/flip?compose=1", "/skribl-pad?letters=1", "/library", "/gallery")
 BUSTED = re.compile(r"""(/static/skribl/[^"'\s?]+)\?v=([0-9a-f]{8})""")
-asked = {pg: set(BUSTED.findall(c.get(pg).get_data(as_text=True))) for pg in PAGES}
+# (How it works' pages are an address under the same folder and no file of it: rendered as they are asked for, and in
+# neither cache, skribl/helppages.py.)
+asked = {pg: {k for k in BUSTED.findall(c.get(pg).get_data(as_text=True)) if "/help/pages/" not in k[0]} for pg in PAGES}
 lexed = {k for k in set().union(*asked.values()) if k[0].endswith((".js", ".css"))}
 zipped = set()
 

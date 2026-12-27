@@ -34,7 +34,9 @@ from pathlib import Path
 from assertions import make_check
 
 ROOT = Path(__file__).resolve().parents[1]
-PORT = 5019
+with socket.socket() as _s:      # a free one, so two of these can run side by side (harness/tools/breaks.py)
+    _s.bind(("127.0.0.1", 0))
+    PORT = _s.getsockname()[1]
 BASE = f"http://127.0.0.1:{PORT}"
 
 results = []

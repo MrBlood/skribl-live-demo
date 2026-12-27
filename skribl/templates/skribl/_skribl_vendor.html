@@ -111,15 +111,12 @@
     }, function (e) { window._skriblHelp = null; throw e; });
     return window._skriblHelp;
   };
-  {#- Retry, in a drawer opened before its pages could come: they start on it as on
-      any opening, which is what they listen for. #}
+  {#- Retry, in a drawer opened before its pages could come: they come in where it
+      stands, and start as they find it. #}
   document.addEventListener('click', function (e) {
     if (!e.target.closest || !e.target.closest('#helpRetry')) return;
     window.skriblLoadHelp().then(function () {
-      var d = document.getElementById('helpDrawer');
-      if (d.hidden) return;
-      d.hidden = true; d.hidden = false;
-      document.getElementById('helpClose').focus({ preventScroll: true });
+      if (!document.getElementById('helpDrawer').hidden) document.getElementById('helpClose').focus({ preventScroll: true });
     }, function () { /* still no signal: the lines stay */ });
   });
   window.addEventListener('load', function () {
