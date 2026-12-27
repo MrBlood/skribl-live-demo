@@ -38,7 +38,7 @@ def say(ok, words):
 
 with sync_playwright() as p:
     b = getattr(p, ENG).launch()
-    for place in ("home", "post", "pad"):
+    for place in os.environ.get("ONLY", "home,post,pad").split(","):
         for th in ("light", "dark"):
             c = b.new_context(viewport={"width": 402, "height": 860}, is_mobile=True, has_touch=True, device_scale_factor=2, color_scheme=th)
             q = c.new_page()
@@ -73,7 +73,7 @@ with sync_playwright() as p:
                     rows.append(shots)
                 n = q.evaluate(NOW)
                 ok = n["on"] == [NAMES[place][side]] and n["sheets"] == 1 and n["canvases"] == 1 and not n["left"] and n["fingers"] == NAMES[place]
-                ok = ok and (n["other"] == bool(side) if place != "home" else n["tag"] == ["drawn in 32 sec", "written in 16 sec"][side])
+                ok = ok and (n["other"] == bool(side) if place != "home" else n["tag"] == ["drawn in 32 sec", "away"][side])
                 if not ok:
                     fine = False
                     print("     ", place, th, side, n)
@@ -94,7 +94,7 @@ with sync_playwright() as p:
                 for k, f in enumerate(shots):
                     o.paste(f, (k * (w + 8), r * (h + 8)))
             o.save(os.path.join(OUT, f"{ENG}-{place}-{th}.png"))
-            if os.environ.get("PRINT") and (place == "home" or th == "light"):
+            if os.environ.get("PRINT") and place == "home":
                 o.thumbnail((2400, 2400))
                 raw = io.BytesIO()
                 o.save(raw, "JPEG", quality=78)

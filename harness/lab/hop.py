@@ -40,7 +40,7 @@ def apart(a, b):
 bad = 0
 with sync_playwright() as p:
     b = getattr(p, ENG).launch()
-    for place in ("home", "post", "pad"):
+    for place in os.environ.get("ONLY", "home,post,pad").split(","):
         for th in ("light", "dark"):
             c = b.new_context(viewport={"width": 402, "height": 860}, is_mobile=True, has_touch=True, device_scale_factor=2, color_scheme=th)
             q = c.new_page()

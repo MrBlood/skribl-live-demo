@@ -84,7 +84,7 @@ ul.plain{margin:6px 0 0;padding:0 0 0 20px;max-width:62ch}ul.plain li{background
 <h2>Four things to say yes to</h2>
 <p>Each has my answer, so “all yes” is a whole reply.</p>
 <ol>
-  <li><b>Home</b><span>Both tabs stand on the card, only where there is a Bloob. The words are there whole, and ▶ writes them out.</span></li>
+  <li><b>Home</b><span>Both tabs stand on the card, only where there is a Bloob. The words are there whole, with nothing on top of them, and a tap writes them out.</span></li>
   <li><b>The Gallery, a profile and the Studio</b><span>A little lilac tab behind the picture, with no word on it.</span></li>
   <li><b>Writing on a phone</b><span>The top bar slips away while the keyboard is up, and comes back when it goes.</span></li>
   <li><b>Posting</b><span>The Bloob goes with the drawing, unless you choose “Just for me”.</span></li>
@@ -114,9 +114,9 @@ ul.plain{margin:6px 0 0;padding:0 0 0 20px;max-width:62ch}ul.plain li{background
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SIDES = [CAT, WORDS], END = SIDES.map(endOf);
 // Where the paper stands on each page: on Home it waits whole, on a post it plays, in the Pad it is what somebody is in the middle of making.
-const PLACES = { home: { names: ['Skribl', 'Bloob'], left: 72, top: 297.5, w: 314, h: 235.5, r: 14 }, post: { names: ['Skribl', 'Bloob'], left: 16, top: 210, w: 370, h: 277.5, r: 14 }, pad: { names: ['Pad', 'Bloob'], left: 12, top: 262, w: 378, h: 284, r: 24 } }, RAIL = 504.5, SAY = 535.5;
+const PLACES = { home: { names: ['Skribl', 'Bloob'], left: 72, top: 298, w: 314, h: 236, r: 14 }, post: { names: ['Skribl', 'Bloob'], left: 16, top: 210, w: 370, h: 277.5, r: 14 }, pad: { names: ['Pad', 'Bloob'], left: 12, top: 262, w: 378, h: 284, r: 24 } }, RAIL = 504.5, SAY = 535.5;
 const TOLD = {
-  home: ['On Home, both sides are there whole,', 'so you can read as you scroll. Tap the paper and it draws, or writes, itself.'],
+  home: ['On Home, both sides are there whole,', 'so you can read as you scroll, with nothing lying on the words. A tap on the paper writes them out.'],
   post: ['On a post, the words write themselves,', 'and the play bar is theirs while you watch.'],
   pad: ['In the Pad, the tools change with the tab,', 'and you type right on the paper.']
 };
@@ -132,15 +132,15 @@ function rail(cv, dark, side = S.side, at = S.at[side]) {
 }
 const dpr = Math.min(3, devicePixelRatio || 1);
 const ALT = ['A cat, sitting, looking to one side', 'Nobody asked her. She came with the house, sat down where the sun was, and waited for it to come back.'];
-let phones = []; const SAYS = ['drawn in 32 sec', 'written in 16 sec'];
-// On Home the tag at the paper's foot steps back while anything moves.
-const tags = () => { for (const p of phones) if (p.tag) { p.tag.classList.toggle('off', S.turning || S.on); if (!S.turning) $('span', p.tag).textContent = SAYS[S.side]; } };
+let phones = [];
+// On Home the drawing's tag steps back while anything moves, and on the words: nothing lies on a Bloob.
+const tags = () => { for (const p of phones) if (p.tag) p.tag.classList.toggle('off', S.turning || S.on || S.side === 1); };
 function build() {
   const q = PLACES[S.place], pad = S.place === 'pad', W = Math.round(q.w * dpr), H = Math.round(q.h * dpr);
   phones = $$('.ph').map((el) => {
     const th = el.dataset.th;
     el.innerHTML = (S.place === 'home' ? `<img src="img/homebase-${th}.webp" alt="">` : pad ? `<img src="img/padbase-${th}-0.webp" alt=""><img class="other" src="img/padbase-${th}-1.webp" alt="">` : `<img src="img/post-${th}-22.webp" alt=""><img class="say other" src="img/say-${th}.webp" alt="" style="top:${SAY}px"><canvas class="rail" width="${300 * dpr}" height="${18 * dpr}" style="top:${RAIL}px"></canvas>`) + `
-      <div class="stage" style="left:${q.left}px;top:${q.top}px;width:${q.w}px;height:${q.h}px"><div class="pt-sheet" style="border-radius:${q.r}px"><div class="pt-view"><canvas width="${W}" height="${H}" role="img" aria-label="${ALT[0]}"></canvas></div><div class="pt-rim"></div>${tabs(q.names, 0)}</div>${S.place === 'home' ? `<div class="tag"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>${SAYS[0]}</span></div>` : ''}<div class="now"></div></div>`;
+      <div class="stage" style="left:${q.left}px;top:${q.top}px;width:${q.w}px;height:${q.h}px"><div class="pt-sheet" style="border-radius:${q.r}px"><div class="pt-view"><canvas width="${W}" height="${H}" role="img" aria-label="${ALT[0]}"></canvas></div><div class="pt-rim"></div>${tabs(q.names, 0)}</div>${S.place === 'home' ? `<div class="tag"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>drawn in 32 sec</span></div>` : ''}<div class="now"></div></div>`;
     cutTabs(el);
     // `side`: what is on each side of the paper, kept whole and out of sight; the paper itself shows the one that is up.
     return { el, th, drawn: [-1, -1], side: [0, 1].map(() => Object.assign(document.createElement('canvas'), { width: W, height: H })), cv: $('.pt-view>canvas', el), rail: $('.rail', el), other: $('.other', el), tag: $('.tag', el), sheet: $('.pt-sheet', el) };
