@@ -20,7 +20,8 @@
  *     ed.drawers        the editor's drawers (lib/drawers.js): the words' own three join them;  ed.after  what they stand after
  *     ed.play           { wrap, button, face(on) }  the bar's Play, and how it is made to say Stop;  ed.rate(ms)  how fast to watch
  *     ed.size(), paper(), grain()   the drawing's size, its paper's colour, and its paper's grain (lib/grain.js), or ''
- *     ed.leaves(to)     about to turn to 'bloob' or 'skribl': false, and it does not;  ed.turned(to)  it has
+ *     ed.leaves(to)     about to turn to 'bloob' or 'skribl': false, and it does not;  ed.turning(to)  the glide is about to begin, and what the bar
+ *                       shows of a side is the other's from its first frame;  ed.turned(to)  it has landed
  *     ed.changed(b)     { v, at, text, look }, or null when there are no words;  ed.rests()  the writing has stopped
  *     ed.full(n)        the paper holds n letters, and what was typed or pasted fills it
  *     ed.hand()         Make yours and Edit your hand: go there, to come back to the words
@@ -348,6 +349,7 @@
       function over() {
         paper.style.visibility = '';
         reach(!!k); sync();
+        if (ed.turning) ed.turning(k ? 'bloob' : 'skribl');
         glide(was, k, function () {
           tabs(k);
           aside.forEach(function (c) { c.style.visibility = k ? 'hidden' : ''; });

@@ -9,8 +9,8 @@ NOTHING ANYBODY WRITES THERE IS EVER LOST is what most of these rows are for, on
   2. the glide: THE PAGES GO WITH THE DRAWING, as far and as fast, and come back with it; the paper is the same size in the same place on both sides, the
      pages' own place under it empty; held at its first moment and its last it is the page at rest; with no motion wanted it is simply the other side.
   3. the pages are left as they are: a pointer on the words draws nothing, a key turns no page, copies none and is no tool's; each side has its own Undo.
-  4. what has to end first does: a flip playing stops, a page's drawing being moved is where it was moved to, the color picker is put away; and with something
-     under a finger the paper is not turned over at all.
+  4. what has to end first does: a flip playing stops, and a loop sounding in the music drawer; a page's drawing being moved is where it was moved to; the color
+     picker, a photo being placed and a page's menu are put away; and with something under a finger the paper is not turned over at all.
   5. kept on this device: typed, closed, come back to (on the side it was left on), with a line drawn and with none; every few seconds while somebody
      writes; rubbed out; and Clear all pages, which is about pages, leaves the words where they are.
   6. New takes both sides and its Undo brings both back, with a photo and with none; a file and a draft carry them; what is posted, and a page to draw a
@@ -22,16 +22,20 @@ NOTHING ANYBODY WRITES THERE IS EVER LOST is what most of these rows are for, on
  11. the paper's own color and grain are the words' too, as painted, whatever becomes of them.
  12. the Studio: the words go there when the writing rests; a save says `null` where there are none; a piece released stays there with its words.
  13. after a post the copy with the words stays, and the sheet had said they stay with you. In a post's own Flip a draft's words are kept, and not posted.
+ 14. Make yours, from the words' own styles: to Your hand and back to the words, every one of them there.
 
 FLIPBLOOB_ONLY=<n>[,<m>] runs those rows (calibration). FLIPBLOOB_ENGINE=webkit asks another engine (cal/lab-iphone-engine, harness/lab/pad).
 """
 import gzip
 import io
 import json
+import math
 import os
 import re
+import struct
 import sys
 import tempfile
+import wave
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -71,6 +75,15 @@ POEM = "Nobody asked her.\nShe came with the house"
 SLOT = f"() => JSON.parse(localStorage.getItem('{KEY}') || 'null')"
 WEBKIT = os.environ.get("FLIPBLOOB_ENGINE") == "webkit"
 PNG = ("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mNk+M9Qz0AEYBxVSF+FABJADveWkH6oAAAAAElFTkSuQmCC")
+
+
+def song(seconds=6, rate=8000, f0=220.0):
+    buf = io.BytesIO()
+    w = wave.open(buf, "wb")
+    w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate)
+    w.writeframes(b"".join(struct.pack("<h", int(9000 * math.sin(2 * math.pi * f0 * i / rate))) for i in range(int(seconds * rate))))
+    w.close()
+    return dict(name="s.wav", mimeType="audio/wav", buffer=buf.getvalue())
 
 
 def side(to):
@@ -285,11 +298,21 @@ with sync_playwright() as pw:
         p.pg.mouse.down(); p.pg.mouse.move(r["x"] + 260, r["y"] + r["height"] - 90, steps=5); p.pg.mouse.up()
         rings = p.pg.evaluate("() => [toolBadge, eraserCursor, brushCursor, liquifyCursor].filter((e) => e.getClientRects().length && getComputedStyle(e).opacity !== '0').length")
         p.pg.evaluate("() => document.activeElement.blur()")
+        waits.settle(p.pg, 400)
+        seen = p.pg.evaluate("() => { const at = (e) => { const r = e.getBoundingClientRect(), q = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return q; }; const own = [...document.querySelectorAll('.bl-tool')].map((e) => { const q = at(e); return e.disabled || (!!q && e.contains(q)); }), its = [...document.querySelector('.flip-tools').children].filter((e) => e.id !== 'bloobDock' && e.getClientRects().length); return [own.every(Boolean), its.length > 3, its.every((e) => getComputedStyle(e).opacity === '0')]; }")
+        check("on the words' side their own tools are the ones that are seen and pressed, and none of the drawing's", seen == [True, True, True], json.dumps(seen))
         for k in ("e", "g", "[", "ArrowRight", "ArrowLeft", "Shift+ArrowRight", "Control+c", "Control+v", "Escape"):
             p.pg.keyboard.press(k)
         quiet = p.pg.evaluate("() => { const c = document.getElementById('flipChip'); return !c.classList.contains('show') || !/cop|page/i.test(c.textContent); }")
         now = p.pg.evaluate(STATE)
         check("on the words' side a pointer draws nothing and shows no ring, and a key is no page's and no tool's (the arrows turn none, Shift and an arrow picks none, Copy and Paste take none, e, g and [ do nothing)", now == was and rings == 0 and quiet, json.dumps([was, now, rings, quiet]))
+        p.pg.focus("#blLineBtn"); p.pg.keyboard.press("Space")      # (a button come to by the keyboard keeps its Space)
+        spaced = p.pg.evaluate("() => [SkriblSides.words.look().align, SkriblSides.words.isPlaying()]")
+        p.pg.keyboard.press("Space"); p.pg.keyboard.press("Space")      # (round again, to the left)
+        p.pg.evaluate("() => document.activeElement.blur()")
+        check("...and Space on a button come to by the keyboard is that button's", spaced == ["center", False], json.dumps(spaced))
+        for _ in range(3):
+            p.pg.keyboard.press("Control+z")
         p.pg.keyboard.press("Control+z"); p.pg.keyboard.press("Control+z")
         gone = [p.words(), p.pg.evaluate(STATE) == was]
         p.pg.keyboard.press("Control+y"); p.pg.keyboard.press("Control+y")
@@ -340,8 +363,32 @@ with sync_playwright() as pw:
         put = p.pg.evaluate("() => [picking, tuneIsOpen(), _flipDrawerCtl.current()]")
         p.turn("skribl")
         check("...and the color picker, Tune and an open drawer are put away", pick == [True, True] and put == [False, False, None], json.dumps([pick, put]))
+        p.pg.evaluate("(u) => { setBgImage(u, null); }", PNG)
+        waits.until(p.pg, "() => !!bgImage && !document.getElementById('photoRepositionBtn')?.disabled", "a photo")
+        p.pg.evaluate("() => { repositionBtn.click(); openPageOps(document.querySelector('#strip .frame.on'), idx); }")
+        placing = p.pg.evaluate("() => [reposMode, !!_opsMenu]")
+        p.turn()
+        placed = p.pg.evaluate("() => [reposMode, !!_opsMenu, repositionBtn.getAttribute('aria-pressed')]")
+        p.turn("skribl")
+        check("...and so are a photo being placed and a page's own menu", placing == [True, True] and placed == [False, False, "false"], json.dumps([placing, placed]))
+        q = Flip(b)
+        q.pg.evaluate("() => _flipDrawerCtl.open('music')")
+        q.pg.set_input_files("#musicInput", song())
+        waits.until(q.pg, "() => !!currentAudioBuffer", "a song")
+        q.pg.wait_for_timeout(400)
+        q.pg.click("#previewLoopBtn")
+        waits.until(q.pg, "() => previewingLoop", "its loop", 5000)
+        q.turn()
+        check("...and a loop sounding in the music drawer stops, since there is nothing in view to stop it with", q.pg.evaluate("() => [previewingLoop, _waLoop.playing()]") == [False, False] and not q.errs, json.dumps(q.errs))
+        q.ctx.close()
         # WITH SOMETHING UNDER A FINGER it is not turned over: the drag would go on with its paper gone from under it.
         still = []
+        p.pg.evaluate("() => { photoZoom = 1.4; repositionBtn.click(); }")
+        p.pg.mouse.move(r["x"] + r["width"] * .45, r["y"] + r["height"] * .45); p.pg.mouse.down(); p.pg.mouse.move(r["x"] + r["width"] * .5, r["y"] + r["height"] * .5, steps=3)
+        p.pg.evaluate("() => skriblSide('bloob')")
+        still.append(["a photo", p.pg.evaluate("() => [SkriblSides.side(), SkriblSides.moving()]")])
+        p.pg.mouse.up()
+        p.pg.evaluate("() => { repositionBtn.click(); }")
         for tool in ("pen", "eraser", "liquify", "smudge", "blur", "select", "reveal", "artmove"):
             p.pg.evaluate("(t) => { setTool(t); }", tool)
             p.pg.mouse.move(r["x"] + r["width"] * .45, r["y"] + r["height"] * .45); p.pg.mouse.down(); p.pg.mouse.move(r["x"] + r["width"] * .5, r["y"] + r["height"] * .5, steps=3)
@@ -487,6 +534,18 @@ with sync_playwright() as pw:
         o.pg.click("#flipChip .toast-action")
         waits.until(o.pg, side("bloob"), "Undo, and its words", 6000)
         came = [o.pg.evaluate(up)]
+        # New, from its own page in the menu, with nothing but words: it is work, and New takes it, with its way back.
+        o.pg.click("#moreBtn")
+        o.pg.wait_for_timeout(350)
+        o.pg.click("#menuNewTile")
+        o.pg.wait_for_timeout(350)
+        o.pg.click("#miClearAll")
+        waits.until(o.pg, side("skribl"), "a new one, from the menu", 6000)
+        menu = o.pg.evaluate("() => [bloobKept(), document.getElementById('flipChip').textContent]")
+        check("New from the menu with only words written takes them, and offers its way back (it is no \"fresh one\")", menu[0] is None and "Undo" in menu[1], json.dumps(menu))
+        # A photo behind the pages is something to be met on: words with it, and no line, open on the pages.
+        pic2 = o.pg.evaluate("(u) => { applyFlipDraftObject({ schemaVersion: 2, playbackMode: 'flip', fps: 12, canvasSize: { cssWidth: 816, cssHeight: 612 }, frames: [{ strokes: [], strokeGroups: [], background: '#f6f2ea' }], bgImage: u, photo: { fit: 'cover', name: 'a.png' }, bloob: { v: 1, at: 9, text: 'Behind a photo', look: {} } }); return new Promise((ok) => setTimeout(() => ok([SkriblSides.side(), bloobKept().text]), 900)); }", PNG)
+        check("...and words with a photo and no line are met on the photo", pic2 == ["skribl", "Behind a photo"], json.dumps(pic2))
         for first in ("a drawing", "nothing"):
             o.pg.evaluate("() => newSkriblWithUndo()")
             waits.until(o.pg, "() => !bloobKept()", "a new one")
@@ -525,6 +584,19 @@ with sync_playwright() as pw:
         waits.until(r.pg, "async () => (await SkriblSavedDrafts.list()).length > 0", "it is filed")
         got = r.pg.evaluate("async () => { const out = [bloobKept(), frames[0].strokes.length > 0]; for (const i of await SkriblSavedDrafts.list()) { const d = await SkriblDraftStore.get('saved:' + i.id); out.push(d.payload.bloob && d.payload.bloob.text); } return out; }")
         check("another tab's flip kept for later is filed with its words, and the one that is open has none of them", got == [None, True, "Mine and more"], json.dumps(got))
+        p.ctx.close()
+        # ONLY WORDS ON THE PAGE, and another tab's flip opened over them: they are kept in Drafts first, as a drawn one is.
+        p = Flip(b)
+        p.turn(); p.write("Only these"); p.flush()
+        p.pg.evaluate("(k) => { const d = JSON.parse(localStorage.getItem(k)); delete d.bloob; delete d.side; d.frames = [{ strokes: [{ x: 9, y: 9, color: '#7c5cff', size: 6, t: 0, start: true }, { x: 90, y: 90, color: '#7c5cff', size: 6, t: 9 }], strokeGroups: [2], background: '#f6f2ea' }]; localStorage.setItem(k + ':waiting:another', JSON.stringify({ w: 'another', at: Date.now(), data: JSON.stringify(d) })); }", KEY)
+        p.pg.close()
+        r = Flip(b, ctx=p.ctx)
+        waits.until(r.pg, "() => document.querySelector('.othertab:not([hidden]) .othertab-open')", "the other tab's flip, offered")
+        r.pg.click(".othertab:not([hidden]) .othertab-open")
+        waits.until(r.pg, "() => window.__skriblBoot && __skriblBoot.flip && frames[0].strokes.length && !bloobKept()", "it is open")
+        kept_ = r.pg.evaluate("async () => { const out = []; for (const i of await SkriblSavedDrafts.list()) { const d = await SkriblDraftStore.get('saved:' + i.id); out.push(d.payload.bloob && d.payload.bloob.text); } return out; }")
+        waiting = r.pg.evaluate("(K) => Object.keys(localStorage).filter((k) => k.startsWith(K + ':waiting:')).map((k) => (JSON.parse(JSON.parse(localStorage.getItem(k)).data).bloob || {}).text)", KEY)
+        check("only words on the page, and another tab's flip opened over them: the words are kept first", "Only these" in kept_ + waiting, json.dumps([kept_, waiting]))
         p.ctx.close()
         for how in ("typed in both", "typed in one, and a new flip begun in the other"):
             p = Flip(b)
@@ -603,9 +675,22 @@ with sync_playwright() as pw:
         waits.until(p.pg, "() => !SkriblSides.words.isPlaying()", "it ends", 30000)
         took = p.pg.evaluate("(t) => (performance.now() - t) / SkriblSides.words.length()", t0)
         check("...Space plays them too, at the speed picked for watching the pages (4 times)", a == [True, False] and .18 < took < .42, json.dumps([a, took]))
+        p.pg.evaluate("() => { document.getElementById('flipChip').textContent = ''; window.WAS = bloobKept(); SkriblSides.words.start(); document.execCommand('selectAll'); document.execCommand('insertText', false, 'and so on '.repeat(700)); }")
+        p.pg.wait_for_timeout(200)
+        full = p.pg.evaluate("() => [bloobKept().text.length, document.getElementById('flipChip').textContent]")
+        check("a paste longer than the paper holds is cut where a phone cuts it, and it is said", full == [5000, "A Bloob holds 5,000 letters, and this one is full."], json.dumps(full))
+        p.pg.evaluate("() => bloobLaid(WAS)")
+        waits.until(p.pg, side("skribl"), "the pages"); p.turn(); p.pg.wait_for_timeout(300)
         p.pg.click("#play")
         p.turn("skribl")
         gone = p.pg.evaluate("() => [SkriblSides.words.isPlaying(), document.getElementById('flipPlayWrap').getClientRects().length, document.body.classList.contains('bl-playing'), document.getElementById('play').disabled]")
+        # What the bar shows is the coming side's from the glide's first frame: it stood there greyed until the paper had landed, and then lit (Apple's own iPhone, Dec 27).
+        GOES = "(to) => new Promise((ok) => { skriblSide(to); const go = () => { if (!document.querySelector('.mode-move')) return requestAnimationFrame(go); const w = document.getElementById('flipPlayWrap'), v = document.getElementById('play'); ok([SkriblSides.moving(), w.getClientRects().length, v.disabled, getComputedStyle(v).opacity]); }; requestAnimationFrame(go); })"
+        glides = []
+        for to in ("bloob", "skribl"):
+            glides.append(p.pg.evaluate(GOES, to))
+            waits.until(p.pg, side(to), "it lands")
+        check("...and over a flip of one page the words' Play is lit from the first frame of the glide, and gone from the first of the one back", glides == [[True, 1, False, "1"], [True, 0, True, glides[1][3]]], json.dumps(glides))
         p.page(); p.line(.4, .5)
         p.pg.click("#play")
         own = p.pg.evaluate("() => [playing, SkriblSides.words.isPlaying(), document.getElementById('flipDuration').getClientRects().length > 0]")
@@ -637,6 +722,12 @@ with sync_playwright() as pw:
             waits.settle(p.pg, 500)
             up = p.pg.evaluate(WHERE)
             check(f"a phone, {shape} paper, the keyboard up: the bar is away, the tabs and the paper at the top of the screen, the tools standing on the keys", up["bar"][1] <= 0 and up["tabs"][0] == 8 and up["paper"][0] == 36 and up["dock"][1] <= 416 and not up["away"] and up["page"] == [0, 402], json.dumps(up))
+            if shape == "tall":      # (a tall paper goes on under the tools: from there down it is the page's own ground that is seen, not the paper)
+                im = Image.open(io.BytesIO(p.pg.screenshot())).convert("RGB")
+                s2 = im.width / 402
+                pick = lambda x, y: im.getpixel((int(x * s2), int(y * s2)))  # noqa: E731, B023
+                paper_, under_ = pick(up_x := p.pg.evaluate("() => { const r = document.querySelector('.flip-wrap').getBoundingClientRect(); return r.left + r.width / 2; }"), up["dock"][0] - 20), [pick(up_x, y) for y in (up["dock"][0] + 4, up["dock"][1] - 4, up["dock"][1] + 40)]
+                check("...and a tall paper that goes on under the tools is not seen there", list(paper_) == hexed(p.pg.evaluate("() => bgColor")) and all(max(abs(a - c) for a, c in zip(u, paper_)) > 1 for u in under_), json.dumps([paper_, under_, up]))
             stands = []
             for q in ("#blStyleBtn", "#blSizeBtn", "#blInkBtn"):
                 p.pg.evaluate("(q) => document.querySelector(q).click()", q)
@@ -672,7 +763,19 @@ with sync_playwright() as pw:
             lay.append(p.pg.evaluate("() => { const t = document.getElementById('flipChip').getBoundingClientRect(), s = document.getElementById('modeTab').getBoundingClientRect(), m = document.querySelector('.mode-side[data-side=\"bloob\"]').getBoundingClientRect(), at = document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2); return [Math.max(t.top - s.bottom, s.top - t.bottom), document.getElementById('modeTab').classList.contains('away'), !!at && !!at.closest('.mode-side'), t.width > 40]; }"))
             p.turn()
             p.ctx.close()
-        check("what is said is never on the two tabs, a phone (where there is room for it over them) and a desk (where it comes in under), and Bloob can be pressed while it is up", all(v[0] >= 0 and v[1:] == [False, True, True] for v in lay), json.dumps(lay))
+        # ...nor is a hint: the first visit's "New here?" hung over half of Bloob on a phone, and one said in the middle of a desk is where the tabs are.
+        for kw, say in ((PHONE, None), (DESK, "SkriblHints.show('a hint of this row', 'Drag anywhere to move the drawing. The faint page beneath is your reference.')")):
+            c = b.new_context(**kw)
+            g = c.new_page()
+            g.goto(FLIP)
+            waits.until(g, "() => window.__skriblBoot && __skriblBoot.flip && !document.getElementById('modeTab').hidden", "Flip")
+            if say:
+                g.evaluate("(s) => { SkriblHints.hide(); (0, eval)(s); }", say)
+            waits.until(g, "() => document.querySelector('.skribl-hint.in')", "the hint")
+            waits.settle(g, 500)
+            lay.append(g.evaluate("() => { const t = document.querySelector('.skribl-hint').getBoundingClientRect(), s = document.getElementById('modeTab').getBoundingClientRect(), m = document.querySelector('.mode-side[data-side=\"bloob\"]').getBoundingClientRect(), at = document.elementFromPoint(m.right - 12, m.top + m.height / 2); return [Math.max(t.top - s.bottom, s.top - t.bottom, t.left - s.right), document.getElementById('modeTab').classList.contains('away'), !!at && !!at.closest('.mode-side'), t.width > 40]; }"))
+            c.close()
+        check("what is said is never on the two tabs, a phone (where there is room for it over them) and a desk (where it comes in under), a hint no more than a line of words, and Bloob can be pressed while it is up", len(lay) == 4 and all(v[0] >= 0 and v[1:] == [False, True, True] for v in lay), json.dumps(lay))
 
     @part(11)
     def _():
@@ -825,6 +928,25 @@ with sync_playwright() as pw:
         got = g.evaluate("() => { SkriblComposeLoad({ schemaVersion: 2, playbackMode: 'flip', fps: 12, canvasSize: { cssWidth: 816, cssHeight: 612 }, frames: [{ strokes: [{ x: 9, y: 9, color: '#7c5cff', size: 6, t: 0, start: true }, { x: 90, y: 90, color: '#7c5cff', size: 6, t: 9 }], strokeGroups: [2] }], bloob: { v: 1, at: 4, text: 'From the Studio', look: {} } }); return [bloobKept().text, serializeFlip({ media: false, recipes: true, pack: true }).bloob.text, JSON.stringify(buildSharePayload()).includes('From the Studio')]; }")
         check("a draft with words opened in a post's Flip, which has no back to show them on: kept with it as they came, and not in what is posted", got == ["From the Studio", "From the Studio", False] and not errs, json.dumps([got, errs]))
         c.close()
+
+    @part(14)
+    def _():
+        p = Flip(b)
+        p.line(); p.page(); p.turn(); p.write()
+        p.pg.click("#blStyleBtn")
+        waits.until(p.pg, "() => document.querySelector('#blStyles [data-style=\"yours\"]').getClientRects().length", "the styles")
+        p.pg.click('#blStyles [data-style="yours"]')
+        p.pg.wait_for_url("**letters=1**", timeout=15000)
+        there = p.pg.url
+        # (A hand made there, as Your hand keeps one; and the way back it gives.)
+        waits.until(p.pg, "() => window.__skriblBoot && __skriblBoot.pad", "Your hand")
+        p.pg.evaluate("() => localStorage.setItem('skribl.letters.v1', JSON.stringify({ v: 1, glyphs: {} }))")
+        p.pg.goto(FLIP + "?text=1")
+        waits.until(p.pg, side("bloob"), "back on the words")
+        back = p.pg.evaluate("() => [bloobKept().text, frames.map((f) => f.strokeGroups.length), SkriblSides.side(), location.search, document.getElementById('txSheet').hidden]")
+        check("Make yours, from the words' styles, goes to Your hand and says it is Flip's to come back to; back, it is on the words, every one of them and the pages there, and Text's own drawer is not opened over them",
+              "back=flip" in there and back == [POEM, [1, 1], "bloob", "", True] and not p.errs, json.dumps([there, back, p.errs]))
+        p.ctx.close()
     b.close()
 
 bad = [r for r in results if not r[0]]

@@ -39,7 +39,8 @@
       bloobSide(true);
       return true;
     },
-    turned: (to) => { if (to !== 'bloob') bloobSide(false); updateToolState(); },
+    turning: () => updateToolState(),      // (Play is lit where there is something to play on the side that is coming)
+    turned: (to) => { if (to !== 'bloob') bloobSide(false); },
     changed: (b) => bloobTyped(b),
     rests: () => bloobRests(),
     full: (n) => chip('A Bloob holds ' + n.toLocaleString() + ' letters, and this one is full.'),

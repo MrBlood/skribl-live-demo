@@ -350,10 +350,11 @@ with sync_playwright() as p:
         const L = p => 0.2126 * ch(p[0]) + 0.7152 * ch(p[1]) + 0.0722 * ch(p[2]);
         const cr = (p, q) => { const a = L(p), b = L(q); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
         const band = (pts, page, ground) => pts.map(([a, b]) => px(a, b)).filter(p => cr(p, page) >= 1.05 && cr(p, ground) >= 1.05);
-        // the frame's left side at its middle, and its top at its middle; the clip starts 12 screen px outside
-        const midY = Math.round(img.height / 2), midX = Math.round(img.width / 2);
+        // the frame's left side at its middle, and its top a fifth of the way along it (the paper's tabs stand on its middle);
+        // the clip starts 12 screen px outside
+        const midY = Math.round(img.height / 2), topX = Math.round(img.width / 5);
         const side = band([...Array(16).keys()].map(i => [12 + i, midY]), px(0, midY), px(40, midY));
-        const top = band([...Array(16).keys()].map(i => [midX, 12 + i]), px(midX, 0), px(midX, 40));
+        const top = band([...Array(16).keys()].map(i => [topX, 12 + i]), px(topX, 0), px(topX, 40));
         // outside the frame, from its edge out: at its side, and at its foot (a third along, clear of what sits under it)
         const lum = (a, b) => px(a, b).reduce((s, v) => s + v, 0) / 3, fx = Math.round(img.width * 0.3);
         const drop = { side: [...Array(12).keys()].map(i => Math.round(lum(11 - i, midY))), foot: [...Array(12).keys()].map(i => Math.round(lum(fx, img.height - 12 + i))) };
