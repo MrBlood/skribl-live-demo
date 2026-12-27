@@ -1280,9 +1280,18 @@
     }
     quietly(at).then(function (r) { return r.text(); }).then(function (list) {
       if (!/^\/\S+\?v=/.test(list) || window.localStorage.getItem('blooby.pad') === list) return null;   // (or a page in its place)
-      return Promise.all(list.split('\n').map(function (url) {
-        return quietly(url).then(function (r) { return r.arrayBuffer(); });   // read to its end, so it is kept whole
-      })).then(function () { window.localStorage.setItem('blooby.pad', list); });
+      var left = list.split('\n'), lanes = [];
+      /* A DOZEN AT A TIME, never all: what somebody does next (a picture
+         scrolled to, the Pad itself) waits behind a few small files and not a
+         hundred. And no more once an editor is over the page: it asks for the
+         rest itself, in its own order. */
+      function next() {
+        if (!left.length) return null;
+        if (doc.querySelector('.facepad:not([hidden])')) throw 0;
+        return quietly(left.shift()).then(function (r) { return r.arrayBuffer(); }).then(next);   // each read to its end, so it is kept whole
+      }
+      while (lanes.length < 12) lanes.push(next());
+      return Promise.all(lanes).then(function () { window.localStorage.setItem('blooby.pad', list); });
     }).catch(function () { /* the Pad asks for them itself, as ever */ });
   }
   openers.forEach(function (o) { o.addEventListener('pointerdown', bringPad); });

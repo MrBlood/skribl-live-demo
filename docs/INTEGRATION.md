@@ -3196,8 +3196,9 @@ fetch('/skribl-pad/files?compose=1').then(function (r) { return r.text(); }).the
 });
 ```
 
-Nothing of them runs until the Pad does. Every address carries its content's
-hash, so keep the list you fetched last and fetch nothing while it is the same;
+Nothing of them runs until the Pad does. There are more than a hundred, so ask
+for a dozen at a time and stop once the Pad is open: all at once, whatever the
+person does next waits behind them. Every address carries its content's hash, so keep the list you fetched last and fetch nothing while it is the same;
 after an update only what changed comes down. The answer is never kept, and it
 hands out no CSRF token, so it can be asked for behind any page of yours.
 Mounted under a prefix it moves with the rest

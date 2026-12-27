@@ -181,7 +181,8 @@ Chromium's virtual authenticator for the site's people.
      own and hands out no token; the app opened, each comes once while the
      splash plays, none of it runs, and Draw then asks for none; opened again,
      the list alone; after an update, what changed alone; one answered by an
-     error is not noted; in a tab, as a finger comes down on Make; nothing for a
+     error is not noted; in a tab, as a finger comes down on Make; a dozen
+     at a time, and no more once the Pad is over the page; nothing for a
      phone saving data or somebody signed out, nor by a page in the list's
      place. COUNTED AT THE SERVER, never timed.
 
@@ -4050,14 +4051,23 @@ with sync_playwright() as pw:
 
             def launch24(ctx, queue=None):
                 """The app opened: a page of its own (a launch is a page the app has not had before), on Home. QUEUE: on a
-                phone's signal, and what each file was fetched as and where it stood in the browser's queue is put there."""
+                phone's signal, and what each file was fetched as and where it stood in the browser's queue is put there,
+                with the most of Skribl's files the page ever had on their way at once ("most")."""
                 page = ctx.new_page()
                 page.on("pageerror", lambda e: ERRS.append(f"24, the app: {e}"))
                 if queue is not None:
                     cdp = ctx.new_cdp_session(page)
                     cdp.send("Network.enable")
-                    cdp.on("Network.requestWillBeSent", lambda e: queue.setdefault(
-                        e["request"]["url"].split(BASE)[-1], []).append((e.get("type"), e["request"]["initialPriority"])))
+                    going = set()
+
+                    def sent(e):
+                        queue.setdefault(e["request"]["url"].split(BASE)[-1], []).append((e.get("type"), e["request"]["initialPriority"]))
+                        if e.get("type") == "Fetch" and "/static/skribl/" in e["request"]["url"]:
+                            going.add(e["requestId"])
+                            queue["most"] = max(queue.get("most", 0), len(going))
+                    cdp.on("Network.requestWillBeSent", sent)
+                    cdp.on("Network.loadingFinished", lambda e: going.discard(e["requestId"]))
+                    cdp.on("Network.loadingFailed", lambda e: going.discard(e["requestId"]))
                     cdp.send("Network.emulateNetworkConditions", {"offline": False, "latency": 40, "downloadThroughput": 300 * 1024,
                                                                  "uploadThroughput": 100 * 1024})
                 page.goto(BASE + "/", wait_until="commit")
@@ -4150,9 +4160,11 @@ with sync_playwright() as pw:
             check("...noted only once every one of them is here to its last byte", set(files24) <= whole24,
                   f"noted with {len(set(files24) - whole24)} of {len(files24)} still coming: {sorted(set(files24) - whole24)[:3]}")
             queued = {f: [q for t, q in queue24.get(f, []) if t == "Fetch"] for f in files24}
-            check("...each fetched behind everything else (low in the browser's queue, where a fetch of its own is high)",
-                  all(q and set(q) <= {"Low", "VeryLow"} for q in queued.values()),
-                  f"{sorted({x for q in queued.values() for x in q})}; not fetched {[f for f, q in queued.items() if not q][:3]}")
+            check("...each fetched behind everything else (low in the browser's queue, where a fetch of its own is high), and never"
+                  " more than a dozen on their way at once",
+                  all(q and set(q) <= {"Low", "VeryLow"} for q in queued.values()) and 6 <= queue24.get("most", 0) <= 12,
+                  f"{sorted({x for q in queued.values() for x in q})}; at most {queue24.get('most')} at once;"
+                  f" not fetched {[f for f, q in queued.items() if not q][:3]}")
             since = mark24()
             ready = draw24(app)
             lists, again = asked24(since, files24)
@@ -4215,6 +4227,25 @@ with sync_playwright() as pw:
             check("in a browser's tab, which has no splash: nothing is asked for as Home opens, and all of it as a finger comes"
                   " down on Make", quiet == (0, {}) and lists == 1 and noted == "\n".join(files24) and set(came) == set(files24),
                   f"at rest {quiet}; after the finger: lists {lists}, files {len(came)} of {len(files24)}, noted {bool(noted)}")
+            close_ctx(ctx, pg)
+
+            # DRAW PRESSED WHILE THEY ARE STILL COMING: the page asks for no more once the Pad is over it (the Pad asks for the
+            # rest itself, in its own order), notes nothing, and the Pad can be drawn on.
+            ASKS24 = """(() => { const f = window.fetch, asks = window.__asks = []; window.fetch = function (u) {
+              if (String((u && u.url) || u).includes('/static/skribl/')) asks.push(!!document.querySelector('.facepad:not([hidden])'));
+              return f.apply(this, arguments); }; })()"""
+            ctx, pg = browser_as(b, olga, "phone", "light", ua=IPHONE_UA, init=(ASKS24,))
+            go(pg, "/", wait=600)
+            cdp24 = ctx.new_cdp_session(pg)
+            cdp24.send("Network.enable")
+            cdp24.send("Network.emulateNetworkConditions", {"offline": False, "latency": 120, "downloadThroughput": 90 * 1024, "uploadThroughput": 60 * 1024})
+            ready = draw24(pg)
+            asks = pg.evaluate("() => window.__asks")
+            noted = pg.evaluate(NOTED24)
+            check("Draw pressed while they are still coming: the page asks for no more once the Pad is over it, and notes nothing;"
+                  " the Pad brings the rest itself and can be drawn on",
+                  ready and 12 <= len(asks) < len(files24) and not any(asks) and noted is None,
+                  f"ready {ready}; the page had asked for {len(asks)} of {len(files24)}, {sum(asks)} of them under the Pad; noted {bool(noted)}")
             close_ctx(ctx, pg)
 
             # NOBODY ELSE'S DATA: a phone that says it is saving it, and somebody signed out, are asked nothing for.
