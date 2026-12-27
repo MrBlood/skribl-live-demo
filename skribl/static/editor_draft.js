@@ -129,7 +129,7 @@ const _mediaFile = { photo: null, music: null };
 // because the retry needs a file the session no longer has (v294 bug check).
 // Every path that ends a slot's life bumps this, and both arms check it.
 const _mediaSeq = { photo: 0, music: 0 };
-const MEDIA_STORE_TIMEOUT_MS = 12000;   // Flip's SPILL_TIMEOUT_MS, for the same reason
+const MEDIA_STORE_TIMEOUT_MS = 12000;   // lib/ownfile.js WAIT, for the same reason
 /* EACH FILE'S OWN KEY (the developer audit of Dec 24, its fifth: "a drawing
    can come back over another tab's photo"). The store kept one photo and one
    song for every tab ('pad:photo', 'pad:music'), and a restore took whichever

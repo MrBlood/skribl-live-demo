@@ -72,12 +72,6 @@ const FLIP_NO_DRAFT = FLIP_COMPOSE || !!window.SKRIBL_REWRAP || !!window.SKRIBL_
    row. Cost follows the PERIMETER rather than the area, which is both cheaper
    on ordinary shapes and exact on diagonals -- a fixed band took the union of
    its rows and drew a perforated line down every slope. */
-/* How long the media spill gets before its bytes are called lost. Long enough
-   that a slow phone writing several megabytes finishes honestly; short enough
-   that a write which has silently died does not hold the pill on "Saving..."
-   for the rest of the session. */
-const SPILL_TIMEOUT_MS = 12000;
-
 const FILL_TOLERANCE = 32;
 
 const pad = document.getElementById('pad');
@@ -525,9 +519,10 @@ let musicBlob = null, musicBlobUrl = null;
 // The text those bytes are, so a song changed by any other way than the ones
 // below (a harness, a later path) is never played or kept as the last one.
 let musicBlobFor = null;
-// The song's bytes in the store ('flip:music'): which Blob, and its write, so a
-// save writes them only when they are not the ones already there or on the way.
-let _musicStoreP = null;
+// The photo's bytes, as the song's above: the file picked, or made once from its
+// text; and the record either was picked for, where the store would not give its
+// own back (lib/ownfile.js `was`).
+let photoBlob = null, photoBlobFor = null, photoPickedFor = null, musicPickedFor = null;
 /* Media the session has LOST — a photo or track whose bytes never landed, kept
    so the same file can be re-added with its settings intact. Declared UP HERE
    with the rest of the media state rather than beside tryRestore(), because
@@ -916,6 +911,11 @@ function genSame(a, b){ return !!a && !!b && a === b; }
 function wrapHeavy(){ return !!(window.SkriblWrapPaper && window.SkriblWrapPaper.heavy && window.SkriblWrapPaper.heavy()); }
 function serializeFlip(opts){
   const withMedia = !opts || opts.media !== false;
+  // THE SLOT'S OWN COPY names its photo, its song and its paper by their keys (EACH FILE'S OWN KEY, by flipBytes);
+  // a file, a draft or a post holds the bytes themselves and names nothing.
+  const own = !!(opts && opts.pack && flipBytes);
+  const named = (meta, id) => { const { id: _was, ...m } = meta; return own && id ? Object.assign(m, { id: id }) : m; };
+  const kept = own && !!(bgImage || musicData || wrapHeavy() || storeOwes());
   // Opt-in: the autosave asks, saveDraft()'s .skribl file never does.
   const recipes = !!(opts && opts.recipes);
   const doc = {
@@ -936,7 +936,7 @@ function serializeFlip(opts){
     // out, as a photo's and a song's are: kept in IndexedDB with them (saveNow).
     ...((w) => (w.page != null || w.paper) ? { wrap: w } : {})({
       ...(wrapRaw() || {}),
-      ...((k) => k ? { paper: k } : {})(window.SkriblWrapPaper && window.SkriblWrapPaper.keep(withMedia ? undefined : { media: false })) }),
+      ...(own ? flipWrap.say() || {} : ((k) => k ? { paper: k } : {})(window.SkriblWrapPaper && window.SkriblWrapPaper.keep(withMedia ? undefined : { media: false }))) }),
     // The words typed on the Post sheet and not posted yet, in this browser's
     // own saves alone (`pack`), as the Pad's: never in a file or a post.
     ...((w) => w ? { post: w } : {})((opts && opts.pack && postUI && postUI.words()) || null),
@@ -958,13 +958,14 @@ function serializeFlip(opts){
     // When it was worked on (flipTakes), only once it has been.
     ...(flipTakes.length ? { takes: flipTakes.map(k => ({ at: k.at, end: k.end })) } : {}),
     editIdx: idx,
-    mediaOmitted: ((!withMedia && !!(bgImage || musicData || wrapHeavy())) || !!(pendingPhotoMeta || pendingMusicMeta)) || undefined,
+    mediaOmitted: kept || ((!withMedia && !!(bgImage || musicData || wrapHeavy())) || !!(pendingPhotoMeta || pendingMusicMeta)) || undefined,
+    ...(kept ? { mediaInIdb: true } : {}),   // (the word a copy has always had for it: the version before reads it too)
     bgImage: withMedia ? (bgImage || null) : null,
-    // songText:false, the autosave's: the song's bytes are kept beside the
-    // draft in the store ('flip:music', saveNow), so the draft leaves its text out.
-    music: (withMedia && !(opts && opts.songText === false)) ? (musicData || null) : null,
-    photo: bgImage ? { fit:photoFit, opacity:photoOpacity, blur:photoBlur, zoom:photoZoom, offX:photoOffX, offY:photoOffY, enabled:photoEnabled, name:imageName } : (pendingPhotoMeta || null),
-    musicMeta: musicData ? { enabled:musicEnabled, trimStart:trimStart, trimEnd:trimEnd, crossfadeMs:loopCrossfadeMs, name:musicName, tempo:musicTempo, cut:loopCutOnSilence } : (pendingMusicMeta || null),
+    music: withMedia ? (musicData || null) : null,
+    photo: bgImage ? named({ fit:photoFit, opacity:photoOpacity, blur:photoBlur, zoom:photoZoom, offX:photoOffX, offY:photoOffY, enabled:photoEnabled, name:imageName }, flipPhoto.id())
+      : pendingPhotoMeta ? named(pendingPhotoMeta, pendingPhotoMeta.id) : null,
+    musicMeta: musicData ? named({ enabled:musicEnabled, trimStart:trimStart, trimEnd:trimEnd, crossfadeMs:loopCrossfadeMs, name:musicName, tempo:musicTempo, cut:loopCutOnSilence }, flipSong.id())
+      : pendingMusicMeta ? named(pendingMusicMeta, pendingMusicMeta.id) : null,
     // writeFrames AFTER the map, never before: genRecipe is keyed on the live
     // frame objects, and tidying first would hand it copies it has never seen.
     frames: writeFrames(frames.map((f, i) => {
@@ -1014,11 +1015,9 @@ function serializeFlip(opts){
    strokes are kept packed, about four characters a point, lossless against the
    rule; under it the record is the plain JSON it always was, key for key.
 
-   ONLY THE localStorage COPIES. The slot, the lite record beside a spilled
-   photo or track, and a drawing moved aside for another tab are packed. The
-   IndexedDB record is not (its frames are never applied, only its bytes), and
-   neither is a saved draft or a .skribl file: other readers -- the server, the
-   Library, the Pad -- read those, and none of them unpacks.
+   ONLY THE localStorage COPIES. The slot and a drawing moved aside for another
+   tab are packed. A saved draft and a .skribl file are not: other readers --
+   the server, the Library, the Pad -- read those, and none of them unpacks.
 
    A page pack() cannot describe stays plain, and a recipe has no points to
    pack. Every reader of a packed record goes through unpackFrames(). */
@@ -1068,6 +1067,69 @@ let _sessionOwnedDraft = false;   // set on the first non-empty save this sessio
 // drawing, it moves it aside, and the next visit offers it. A host's composer
 // keeps no Flip draft, so no slot.
 const flipSlot = (window.SkriblOtherTab && !FLIP_NO_DRAFT) ? window.SkriblOtherTab.slot(AUTOSAVE_KEY) : null;
+/* EACH FILE'S OWN KEY (Dec 26; the developer audit's fifth, on Flip). A photo, a
+   song and a wrapping paper are too big for the slot, so their bytes go to this
+   browser's store. Until now one place there held the whole flip, its photo inside
+   it as text, written again at every save, for every tab and every drawing alike:
+   5 MB a line; a drawing come back over another tab's photo; and New pressed before
+   a phone had handed the photo back, the flip went to the Studio without it, the
+   last way known to lose something.
+   Now each has a key of its own ('flip:photo:<id>'), its bytes are written once
+   (lib/ownfile.js; the paper's, lib/wrapbytes.js, the Pad's rule), the slot's copy
+   names them, and A SAVE IS THAT COPY ALONE. No page deletes bytes: what no copy
+   names and no open page holds is the sweep's (lib/othertab.js bytes(), which says
+   the rule). A COPY FROM BEFORE names no key: its bytes are read from where they
+   were ('flip:draft', the whole flip as it stood; 'flip:music', a song), by name,
+   or from where a sweep has moved them, and have a key of their own from the next
+   save that lands. A browser with no store to write to keeps the old way: the
+   whole of it in the slot, if it fits (saveNow). */
+const FLIP_BASES = ['flip:photo', 'flip:music', 'flip:wrap', 'flip:draft'];
+const flipBytes = (flipSlot && window.SkriblOtherTab.bytes && window.SkriblDraftStore && typeof indexedDB !== 'undefined') ? window.SkriblOtherTab.bytes({
+  name: AUTOSAVE_KEY,
+  store: window.SkriblDraftStore,
+  bases: FLIP_BASES,
+  texts: () => flipSlot.texts(),
+  // What this page holds, written yet or not: what is on it, what the store still owes it, and what New has put away, while its Undo can bring it back.
+  live: () => {
+    const o = (clearFramesBackup && clearFramesBackup.owed) || {}, id = (m) => (m && (m.id || m.to)) || null;
+    return [...flipPhoto.ids(), ...flipSong.ids(), ...flipWrap.ids(), id(pendingPhotoMeta), id(pendingMusicMeta), id(o.photo), id(o.music), id(o.wrap)].filter(Boolean);
+  },
+  legacy: (base, texts) => texts.some((t) => {
+    const d = JSON.parse(t), paper = !!(d.wrap && d.wrap.paper && d.wrap.paper.left && !d.wrap.id && !d.wrap.to);   // (a copy that will not read throws: the old key is kept)
+    if (!d.mediaInIdb) return false;
+    if (base === 'flip:wrap') return paper;
+    const song = !!(d.musicMeta && d.musicMeta.name && !d.musicMeta.id);
+    return base === 'flip:music' ? song : base === 'flip:draft' && (song || paper || !!(d.photo && d.photo.name && !d.photo.id));
+  }),
+  loose: ['flip:wrap'],   // a paper has no name: while a copy says one with no key, no paper is taken
+  hold: (ids) => flipSlot.hold(ids),
+  held: () => flipSlot.held(),
+  unhold: () => flipSlot.unhold()
+}) : null;
+let _sweepT = 0;
+function flipSweepSoon(){ if(!flipBytes) return; clearTimeout(_sweepT); _sweepT = setTimeout(() => { flipBytes.sweep(); }, 5000); }
+/* A key has just landed: a save names it. Not where the slot is another tab's newer
+   flip by now and nothing here is new (flushFlipDraft says the same): its own copy
+   is said again where it waits. */
+function flipNameSoon(){
+  if(!_flipDirty && flipSlot && flipSlot.wouldMove()){ try{ if(!flipSlot.frozen()) flipSlot.amend(JSON.stringify(flipCopy())); }catch(e){ console.error('[skribl] a waiting copy could not be said again:', e); } return; }
+  scheduleSave();
+}
+const flipKeeps = (base, what) => ({ base: base, what: what, bytes: () => flipBytes, changed: () => flipKept(), name: () => flipNameSoon(), sweep: () => flipSweepSoon() });
+const flipPhoto = window.SkriblOwnFile.keeper(flipKeeps('flip:photo', 'photo'));
+const flipSong = window.SkriblOwnFile.keeper(flipKeeps('flip:music', 'song'));
+const flipWrap = window.SkriblWrapBytes.keeper(Object.assign(flipKeeps('flip:wrap', 'paper'), {
+  note: () => flipBytes && flipBytes.note(), asked: () => {}, back: () => {},
+  missed: () => { _storeSaid = true; showAutosaveStatus('saved-no-media'); },
+  // One a copy names with no key: as it stood in the whole flip the code before this kept, else among the papers kept.
+  places: () => Promise.all([flipOldWhole(), flipBytes.places('flip:wrap')]).then(([old, list]) =>
+    (old && old.wrap && old.wrap.paper ? [{ rec: { json: JSON.stringify(old.wrap.paper) }, id: null }] : []).concat(list))
+}));
+// The whole flip as the code before this kept it, or null (read once a visit, and only by a copy that names no key).
+let _oldWhole = null;
+function flipOldWhole(){ return _oldWhole || (_oldWhole = flipBytes.find('flip:draft', null, null).then((f) => f && f.rec && f.rec.json ? JSON.parse(f.rec.json) : null)); }
+// The slot's copy of the flip on this page.
+function flipCopy(){ return serializeFlip({ media: false, recipes: true, pack: true }); }
 // THE DRAFT'S SHAPE, NOTED BESIDE IT (the calm open, part 2; lib/chromefit.js
 // note, which the head loads): its size, its pages and whether there is ink,
 // small enough to read before anything paints, so _skribl_fit_early.html lays
@@ -1111,8 +1173,7 @@ function saveNow(){
     // aggregate when the flush ate verify_strokegroups' planted draft.)
     if (!_sessionOwnedDraft) return;
     try { slotRemove(); } catch (_) {}
-    // The draft is gone; its bytes go with it. Not what the store still owed it, while New's Undo can bring it back.
-    if (!(clearFramesBackup && clearFramesBackup.owed)) dropStoredMedia();
+    holdFiles();   // the draft is gone, and this page holds none of its files: they are the sweep's, once nobody does
     return;
   }
   _sessionOwnedDraft = true;
@@ -1121,250 +1182,97 @@ function saveNow(){
   // is ~6.7 MB on its own. Written there, a ~5 MB origin quota becomes the
   // thing standing between a user and their drawing -- and the budget is
   // SHARED, so Flip's draft sitting on 2.7 MB makes the Pad's autosave fail.
-  //
-  // So the spill to IndexedDB is the NORMAL path, not the emergency one:
-  // strokes and media METADATA go to localStorage (small, synchronous, fast to
-  // restore), media BYTES go to IndexedDB, whose quota is measured in hundreds
-  // of MB. The restore side merges the two.
-  //
-  // app.js's serializeAutosave() stores "metadata only -- no bytes" for the
-  // same reason. This is the same rule with the bytes kept rather than
-  // dropped.
-  // ...and the wrap's: a new paper's picture and recording, the gift's tune
-  // (lib/wrappaper.js heavy(); a tune alone can be four megabytes).
-  const hasMedia = !!(bgImage || musicData || wrapHeavy());
-  // BOTH, not just the library. lib/draftstore.js loads and defines its API
-  // whether or not IndexedDB exists — it reports the absence by rejecting, which
-  // is asynchronous and far too late to choose a strategy. Testing only for the
-  // library meant a browser with IndexedDB disabled took the spill path anyway,
-  // the put rejected, and a track small enough to fit perfectly well in
-  // localStorage came back as "Saved without media". verify_fix.py runs its
-  // whole context with window.indexedDB undefined and caught exactly that.
-  const canSpill = !!window.SkriblDraftStore && typeof indexedDB !== 'undefined';
-  if (!hasMedia) {
-    // Nothing to spill: the lite payload IS the full payload, so this is one
-    // synchronous write and no IndexedDB round trip.
-    //
-    // UNLESS ITS BYTES ARE ON THEIR WAY BACK (Dec 21): a page put away before a
-    // restore's read had landed was written as having none in the store, and
-    // the next one never looked for them, so a photo, a song or a drawn paper
-    // was gone while its bytes sat there. The record says they are, until the
-    // read lands.
-    try {
-      const owes = storeOwes();   // (...or did not land: storeOwes, below)
-      const rec = serializeFlip({ media: !owes, recipes: true, pack: true });
-      if (owes) rec.mediaInIdb = rec.mediaOmitted = true;   // (both: a restore looks in the store only where a copy says both)
-      slotWrite(JSON.stringify(rec));
-      // 'saved' when this write omitted nothing AND nothing is waiting; amber
-      // when a media record IS waiting to be re-added.
-      //
-      // BOTH STATES ARE THE SAME STATE IN THE DRAFT -- mediaOmitted set, a
-      // pending record restored, no bytes -- so there is nothing here to
-      // discriminate on. Either the warning is shown or the loss is silent, and
-      // silent means reloading a session whose track never saved says "Saved"
-      // with the track gone.
-      //
-      // What makes a permanent amber intolerable is not that it is wrong, it is
-      // that it goes nowhere. The re-add card is the only control that clears a
-      // pending record, and that card measures 0x0 until its drawer is opened.
-      // So the pill is the route to it (lib/autosavepill.js), and carries its
-      // own x as well, so the record can be given up without the drawer trip.
-      // Either way the record is cleared, which schedules a save, which reports
-      // plain 'saved' -- the amber ends because the situation did.
-      //
-      // A pending record is checked rather than hasMedia because reaching here
-      // means hasMedia is FALSE: there is no photo and no track on this page, so
-      // this write really did omit nothing. The record is about media the
-      // session is still missing, which is a fact about now, not about history.
-      showAutosaveStatus((pendingPhotoMeta || pendingMusicMeta || (owes && !_mediaFetchPending)) ? 'saved-no-media' : 'saved');
-      // Reaching here means the document has NO media: whatever is in the
-      // store describes media this document no longer has (v294, audit
-      // finding 7). Removing the last track or image lands here. Not what the
-      // store still owes it (storeOwes).
-      if (!owes) dropStoredMedia();
-      return;
-    } catch (e) {
-      if (!isQuotaError(e)) { console.error('[skribl] autosave failed:', e); showAutosaveStatus('failed'); return; }
-      // A drawing alone over quota means something else on the origin is
-      // hogging it; fall through to the reclaim path at the bottom.
-    }
-  } else if (!canSpill) {
+  // So each goes to the store ONCE, under a key of its own (EACH FILE'S OWN
+  // KEY, above), and the slot's copy names it.
+  holdFiles();
+  let text;
+  if (!flipBytes && (bgImage || musicData || wrapHeavy())) {
     // Private-mode browsers and disabled IndexedDB have nowhere to put the
     // bytes. Try the old way — the whole payload into localStorage — and let
     // the quota decide. This is the ONLY route that still attempts it.
-    try {
-      slotWrite(JSON.stringify(serializeFlip({ recipes: true, pack: true })));
-      showAutosaveStatus('saved');
-      return;
-    } catch (e) {
-      if (!isQuotaError(e)) { console.error('[skribl] autosave failed:', e); showAutosaveStatus('failed'); return; }
-    }
-  }
-  // pendingPhotoMeta / pendingMusicMeta are set ONLY when the bytes fail to
-  // reach IndexedDB, in the .catch below. They used to be set here,
-  // unconditionally, which was right when reaching this code meant the bytes
-  // had already been dropped — it is wrong now that reaching it is the normal
-  // way media gets saved. Nothing visible depended on it (every re-add card is
-  // guarded by `&& !bgImage` / `&& !musicData`, and the live values are still in
-  // memory), but serializeFlip() reads them for `mediaOmitted`, so the FULL
-  // record written below would have claimed its own bytes were missing.
-  const stamp = Date.now();
-  if (window.SkriblDraftStore) {
-    _mediaSpillState = 'saving';
-    _mediaRecordInStore = true;   // a put is on its way; the record is ours to clean up
-    // A PUT THAT NEVER SETTLES IS NOT A PUT THAT IS STILL WORKING. IndexedDB on
-    // iOS Safari can accept a multi-megabyte write and then neither resolve nor
-    // reject it, and nothing below has a timeout of its own: the promise simply
-    // never runs, _mediaSpillState stays 'saving' forever, and the pill sits on
-    // "Saving..." for the rest of the session -- reported from the live demo as
-    // "saving stays blinking". Every later save then re-enters this branch and
-    // reports 'saving' again, so the state is not just stuck, it is sticky.
-    //
-    // So the spill races a deadline. Past it the bytes are treated as lost,
-    // which is the truthful reading: a write that has not landed in twelve
-    // seconds is not one a reload can count on. A late resolve is ignored --
-    // `settled` guards both arms -- because by then the amber has already told
-    // the user the truth and flipping it back to green would un-tell it.
-    let settled = false;
-    const spillTimer = setTimeout(() => {
-      if (settled) return;
-      settled = true;
-      _mediaSpillState = 'failed';
-      if (bgImage) pendingPhotoMeta = { fit:photoFit, opacity:photoOpacity, blur:photoBlur,
-                                        zoom:photoZoom, offX:photoOffX, offY:photoOffY,
-                                        enabled:photoEnabled, name:imageName };
-      if (musicData) pendingMusicMeta = { enabled:musicEnabled, trimStart:trimStart,
-                                          trimEnd:trimEnd, crossfadeMs:loopCrossfadeMs,
-                                          name:musicName, tempo:musicTempo, cut:loopCutOnSilence };
-      showAutosaveStatus('saved-no-media');
-      console.error('[skribl] media spill to IndexedDB timed out after ' + SPILL_TIMEOUT_MS + 'ms');
-    }, SPILL_TIMEOUT_MS);
-    // THE SONG'S BYTES GO BESIDE THE DRAFT, ONCE (the speed fixes, Nov 5;
-    // musicBlob says why): written when they are not the ones already in the
-    // store or on their way there, and the draft then leaves the song's text
-    // out. A song whose bytes could not be had keeps its text in the draft, as
-    // before. Both writes landing is what makes the media durable.
-    const song = musicData ? musicBytes() : null;
-    let songOp = Promise.resolve();
-    if (song) {
-      if (!_musicStoreP || _musicStoreP.blob !== song) {
-        const mine = { blob: song, promise: null };
-        mine.promise = SkriblDraftStore.put('flip:music', { blob: song, name: musicName, savedAt: stamp })
-          .catch((e) => { if (_musicStoreP === mine) _musicStoreP = null; throw e; });   // the next save tries again
-        _musicStoreP = mine;
-      }
-      songOp = _musicStoreP.promise;
-    } else if (_musicStoreP) {
-      // The song taken away: its bytes leave the store too (a failure here is
-      // not the drawing's; the restore's name check refuses stale bytes anyway).
-      _musicStoreP = null;
-      songOp = SkriblDraftStore.del('flip:music').catch(() => {});
-    }
-    const whole = serializeFlip({ recipes: true, songText: !song });
-    /* ONE RECORD HOLDS THEM ALL, so writing it writes over what the store still
-       owes (storeOwes): a song added while the photo had not come back took the
-       photo's bytes with it. What is owed is read out first and carried across;
-       and where it cannot be read, nothing is written over it, and the next
-       save tries again. */
-    const kept = storeOwes() ? SkriblDraftStore.get('flip:draft').then(carryOwed.bind(null, whole)) : Promise.resolve(whole);
-    Promise.all([kept.then((d) => SkriblDraftStore.put('flip:draft', { json: JSON.stringify(d), savedAt: stamp })), songOp])
-      .then(() => { if (settled) return; settled = true; clearTimeout(spillTimer);
-                    _mediaSpillState = 'durable';
-                    // The session IS fully recoverable now — say so. (Only if
-                    // the pill still shows this save's amber; never conjure.)
-                    const el = document.getElementById('autosaveStatus');
-                    if (el && !el.hidden) showAutosaveStatus('saved'); })
-      .catch((e3) => { if (settled) return; settled = true; clearTimeout(spillTimer);
-                       _mediaSpillState = 'failed';
-                       // NOW the bytes really are lost, so the next restore has
-                       // to offer the re-add cards. This is the one place that
-                       // is true.
-                       if (bgImage) pendingPhotoMeta = { fit:photoFit, opacity:photoOpacity, blur:photoBlur,
-                                                         zoom:photoZoom, offX:photoOffX, offY:photoOffY,
-                                                         enabled:photoEnabled, name:imageName };
-                       if (musicData) pendingMusicMeta = { enabled:musicEnabled, trimStart:trimStart,
-                                                           trimEnd:trimEnd, crossfadeMs:loopCrossfadeMs,
-                                                           name:musicName, tempo:musicTempo, cut:loopCutOnSilence };
-                       showAutosaveStatus('saved-no-media');
-                       console.error('[skribl] media spill to IndexedDB failed:', e3); });
-  } else {
-    _mediaSpillState = 'failed';
+    // (flipBytes asks for indexedDB itself, not only for lib/draftstore.js,
+    // which loads whether or not there is one: verify_fix.py runs its whole
+    // context with window.indexedDB undefined.)
+    try { slotWrite(JSON.stringify(serializeFlip({ recipes: true, pack: true }))); showAutosaveStatus('saved'); return; }
+    catch (e) { if (!isQuotaError(e)) { console.error('[skribl] autosave failed:', e); showAutosaveStatus('failed'); return; } }
   }
   try {
-    const lite = serializeFlip({ media: false, recipes: true, pack: true });
-    lite.mediaInIdb = true; lite.idbSavedAt = stamp;
-    slotWrite(JSON.stringify(lite));
-    // THE DRAWING IS SAFE; THE MEDIA BYTES ARE STILL IN FLIGHT. Until v229 this
-    // painted the amber 'saved-no-media' unconditionally, and that is a warning
-    // about a failure that has not happened and usually never will — reaching
-    // this code is the NORMAL way media is saved, as the comment 80 lines up
-    // says outright. Instrumented, the real sequence was:
-    //     put:start bytes=4215866
-    //     pill:saved-no-media      (+1ms)
-    //     put:RESOLVED / pill:saved (+13ms)
-    // 13ms of amber on a desktop is invisible, which is exactly why it shipped.
-    // On a phone writing multiple megabytes it is visible, and if the write is
-    // slow or never settles it is permanent — an amber durability warning
-    // parked on a session that is fine.
-    //
-    // 'saving' is the honest description of a pending write, it already stays
-    // up without fading, and the .then/.catch above resolve it to 'saved' or to
-    // a 'saved-no-media' that is TRUE. When there is no store to spill to,
-    // _mediaSpillState is already 'failed' and the amber is earned.
-    showAutosaveStatus(_mediaSpillState === 'saving' ? 'saving' : 'saved-no-media');
-  } catch (e2) {
-    // Last ditch: Flip has already dropped the media bytes and the lite payload
-    // STILL will not fit. Make room the same way Pad does -- sweep orphaned
-    // local-save payloads first (nothing can reach those), then evict the
-    // oldest saved Skribl -- and try once more before saying it failed.
-    let recovered = false;
-    if (window.SkriblPosted && window.SkriblPosted.reclaim) {
-      try {
-        const body = JSON.stringify(lite);
-        if (window.SkriblPosted.reclaim(body.length)) {
-          slotWrite(body);
-          // Same reasoning as the write above: reclaiming space says nothing
-          // about whether the media reached IndexedDB.
-          showAutosaveStatus(_mediaSpillState === 'saving' ? 'saving' : 'saved-no-media');
-          recovered = true;
-        }
-      } catch (e3) { /* fall through to the honest failure below */ }
-    }
-    if (!recovered) {
-      console.error('[skribl] autosave failed even without media:', e2);
-      showAutosaveStatus('failed');
-    }
+    slotWrite(text = JSON.stringify(flipCopy()));
+    showAutosaveStatus(flipStands());
+    filesStillThere();
+  } catch (e) {
+    if (!isQuotaError(e)) { console.error('[skribl] autosave failed:', e); showAutosaveStatus('failed'); return; }
+    // The pages alone will not fit: something else on the origin is hogging
+    // it. Make room the same way Pad does -- sweep orphaned local-save
+    // payloads first (nothing can reach those), then evict the oldest saved
+    // Skribl -- and try once more before saying it failed.
+    try {
+      if (text && window.SkriblPosted && window.SkriblPosted.reclaim && window.SkriblPosted.reclaim(text.length)) {
+        slotWrite(text);
+        showAutosaveStatus(flipStands());
+        return;
+      }
+    } catch (e3) { /* fall through to the honest failure below */ }
+    console.error('[skribl] autosave failed even without media:', e);
+    showAutosaveStatus('failed');
   }
 }
-// 'none' until a quota fallback happens; then tracks whether the full payload
-// made it to IndexedDB. 'failed' means the amber pill is telling the truth
-// the old way: settings survive, bytes do not.
+// The photo, the song and the paper as they stand: what is new sets out for the store, what is gone is let go.
+function holdFiles(){
+  if (!flipBytes) return;
+  flipPhoto.hold(bgImage, imageName, photoBytes, photoPickedFor);
+  flipSong.hold(musicData, musicName, musicBytes, musicPickedFor);
+  flipWrap.store();
+  flipBytes.note();
+}
+/* A PAGE WITH A FILE IN HAND MAY FIND ITS BYTES GONE (its own note of what it
+   holds a week old, it was asleep that long, and another page's sweep; or the
+   browser emptying one store and not the other). So after a save that names
+   them, now and then, the store is asked, and what is not there is written
+   again from what is in hand (the Pad's, editor_draft.js bytesStillThere: the
+   same clock, and a store that does not answer is "could not ask", never "not
+   there"). */
+let _askedAt = -1e12, _asking = false;
+function filesStillThere(){
+  if (!flipBytes || _asking || performance.now() - _askedAt < 30000) return;
+  const asks = [...flipPhoto.there(), ...flipSong.there(), ...flipWrap.there()];
+  if (!asks.length) return;
+  _asking = true;
+  Promise.all(asks).then(() => { _askedAt = performance.now(); }, () => { /* could not ask: asked again at the next save */ }).then(() => { _asking = false; });
+}
+/* HOW ITS FILES STAND: 'none' (it has none), 'saving' (one is on its way to the
+   store), 'durable' (all of them are there), 'failed' (one would not go: the
+   pages are kept, that file is not, and the next save tries again). */
 let _mediaSpillState = 'none';
-// IS THERE A RECORD IN THE STORE? Set when this session spills, and at restore
-// when the lite record says the bytes are in IndexedDB. Nothing ever deleted
-// flip:draft before v294 (audit finding 7): remove the track, or clear
-// everything, and the lite record forgot the media while the payload — frames
-// and bytes together — sat in the store until the next save that happened to
-// have media. The bytes go when the media goes now, through this one owner.
-let _mediaRecordInStore = false;
-// True while tryRestore() is fetching the payload: the record is not this
-// session's to delete until that read has landed (v294 bug check).
+function filesState(){
+  const all = flipBytes ? [flipPhoto.state(), flipSong.state(), flipWrap.state()] : [];
+  return _mediaSpillState = ['failed', 'saving', 'durable'].find((x) => all.includes(x)) || 'none';
+}
+/* What the pill says of a copy that has just been written. AMBER IS FOR WHAT IS
+   TRUE: a file that would not go, or one the flip names and does not have. While
+   a write is out it says so, and stays up without fading. What makes a lasting
+   amber bearable is that it goes somewhere: the pill opens the drawer with the
+   card that puts the file back, and carries its own x (lib/autosavepill.js). */
+function flipStands(){
+  const st = filesState();
+  if (st === 'failed' || (!flipBytes && (bgImage || musicData || wrapHeavy()))) return 'saved-no-media';
+  if (st === 'saving') return 'saving';
+  return (_pillPending() || (storeOwes() && !_mediaFetchPending)) ? 'saved-no-media' : 'saved';
+}
+// One of them has landed, or would not: the pill says it if it is still up for this save (never conjured).
+function flipKept(){
+  const el = document.getElementById('autosaveStatus'), says = flipStands();
+  if (el && (!el.hidden || says === 'saved-no-media')) showAutosaveStatus(says);
+}
+// True while tryRestore() is bringing the photo, the song or the paper back from the store.
 let _mediaFetchPending = false;
 let _storeSaid = false;   // ...and it was answered, not refused
 // Which document is on screen (third review). Opening a saved draft or a file,
 // or New Skribl, starts a new one; the boot restore's late IndexedDB answer
 // belongs to the document it was asked for and is dropped on any other.
 let flipDocGen = 0;
-function dropStoredMedia(){
-  if(_mediaFetchPending) return;
-  if(!_mediaRecordInStore || !window.SkriblDraftStore) return;
-  _mediaRecordInStore = false;
-  _musicStoreP = null;
-  SkriblDraftStore.del('flip:draft').catch(()=>{});
-  SkriblDraftStore.del('flip:music').catch(()=>{});   // the song's bytes, kept beside it
-}
 // For lib/report.js: the media store as this session sees it.
-window.skriblMediaStoreState = () => 'spill ' + _mediaSpillState;
+window.skriblMediaStoreState = () => 'photo ' + flipPhoto.state() + ', music ' + flipSong.state() + ', paper ' + flipWrap.state();
 // Never with the pen down: the Pad's rule (editor_draft.js autosaveWhenLifted,
 // the owner's T1 after v326). The debounce starts at a change, so a save could
 // land in the middle of the next stroke; it waits for the finger to lift.
@@ -1373,8 +1281,8 @@ function saveWhenLifted(){
   saveNow();
 }
 // Flush NOW — the 800ms debounce must never be a loss window (review P0-2).
-// saveNow() is synchronous for the localStorage half; the IndexedDB half was
-// written at the last quota save and only re-runs if this flush hits quota too.
+// saveNow() is synchronous for the localStorage half; a file's bytes went to
+// the store when the file came, and nothing here waits on them.
 function flushFlipDraft(){
   clearTimeout(_saveT);
   if (window.SkriblKeep) { window.SkriblKeep.flush(); return; }
@@ -1396,24 +1304,11 @@ function _pillPending(){
 }
 /* WHAT THE STORE STILL OWES THIS FLIP: its read is out, or did not bring back
    everything the copy names (late, or refused once). THOSE BYTES ARE STILL ITS
-   OWN (Dec 26): the next save found no photo and no song on the page, took the
-   flip for one that has none, wrote a copy that no longer said they were kept,
-   and deleted them, under a pill saying "Media missing". Until they are back, or
-   given up (the x, or the card's Dismiss), every copy goes on saying they are in
-   the store, and nothing here takes them out of it. */
+   OWN (Dec 26): until they are back, or given up (the x, or the card's
+   Dismiss), every copy goes on naming them, and nothing takes what a copy
+   names. */
 function storeOwes(){
-  const W = window.SkriblWrapPaper;
-  return _mediaFetchPending || (_mediaRecordInStore && !!(_pillPending() || (W && W.waiting && W.waiting())));
-}
-
-// ...carried from the record that has it into the one about to take its place: by name, as a restore checks it.
-function carryOwed(d, rec){
-  const was = rec && rec.json ? JSON.parse(rec.json) : null, W = window.SkriblWrapPaper;
-  if(!was) return d;
-  if(!d.bgImage && d.photo && was.photo && was.photo.name === d.photo.name) d.bgImage = was.bgImage;
-  if(!d.music && !musicData && d.musicMeta && was.musicMeta && was.musicMeta.name === d.musicMeta.name) d.music = was.music;
-  if(W && W.waiting && W.waiting() && was.wrap && was.wrap.paper) d.wrap = Object.assign({}, d.wrap, { paper: was.wrap.paper });
-  return d;
+  return _mediaFetchPending || _pillPending() || flipWrap.owed();
 }
 
 /* The pill itself — its five states, the wording, and the way out — is
@@ -1540,6 +1435,7 @@ function applyPayload(d){
   }
   bgImage  = (typeof d.bgImage === 'string' && d.bgImage.slice(0,10) === 'data:image') ? d.bgImage : null;
   forgetMusicBytes();   // a new document: the last song's bytes were its own
+  photoPickedFor = musicPickedFor = null;   // ...and nothing on it was picked for a record of the last one's
   musicData = (typeof d.music === 'string' && d.music.slice(0,10) === 'data:audio') ? d.music : null;
   musicFresh = false;   // a draft's loop is its own, never Skribl's pick over it
   const ph = d.photo || {};
@@ -1593,12 +1489,74 @@ function applyPayload(d){
   beatRefit();
   return frames.some(f => f.strokes.length);
 }
-let _wrapGen = -1;
-// Media the autosave had to drop (too big for localStorage). Mirrors the Pad:
-// the settings survive, the bytes don't, and the drawers show a "Re-add" card.
+/* WHAT A COPY NAMES, BROUGHT BACK FROM THE STORE. The pages are the slot's own
+   copy, always, and are on the page already (tryRestore); this brings only what
+   a copy leaves out: its photo, its song and its wrapping paper, each asked for
+   by the key it names. One from before there were keys names none: its photo is
+   in the whole flip kept then, by name, and its song there or beside it.
+   NOTHING THE PAGE HAS ALREADY IS WRITTEN OVER. A photo or a song chosen or taken
+   away meanwhile is the person's newer word on it, even before its bytes have
+   landed; and another document since the asking wants none of it. (Until Dec 26
+   one record held them all, and a comparison of the slot's text as it was when
+   the read began refused the lot whenever a save had landed in between: every
+   save rewrites savedAt, so the photo never came back from a restore that did
+   nothing wrong.)
+   A PLACE THAT WOULD NOT ANSWER IS NOT "NOT THERE": the flip goes on naming what
+   it named, and the pill says it is missing (storeOwes). */
+function bringFiles(d){
+  if (!flipBytes || !d.mediaInIdb) return;
+  const gen = flipDocGen, imgSeq = imageSelectionSeq, musSeq = musicSelectionSeq;
+  const under = (base, id) => window.SkriblDraftStore.get(flipBytes.key(base, id)).then((r) => r && r.blob ? r : null);
+  const asText = (r) => dataURLOf(r.type && r.type !== r.blob.type ? new Blob([r.blob], { type: r.type }) : r.blob).then((text) => ({ text: text, blob: r.blob }));
+  const photo = (m) => !(m && (m.id || m.name)) ? null
+    : m.id ? under('flip:photo', m.id).then((r) => r && asText(r))
+    : flipOldWhole().then((old) => old && old.photo && old.photo.name === m.name && old.bgImage ? { text: old.bgImage } : null);
+  const song = (m) => !(m && (m.id || m.name)) ? null
+    : m.id ? under('flip:music', m.id).then((r) => r && asText(r))
+    : flipOldWhole().then((old) => old && old.musicMeta && old.musicMeta.name === m.name && typeof old.music === 'string' ? { text: old.music }
+      : flipBytes.find('flip:music', null, m.name).then((f) => f && f.rec.blob && f.rec.name === m.name ? asText(f.rec) : null));
+  let quiet = 0;   // how many of them would not answer
+  const each = (ask) => Promise.resolve().then(ask).catch((e) => { quiet++; console.error('[skribl] a flip\u2019s own file could not be read:', e); return null; });
+  _mediaFetchPending = true;
+  Promise.all([each(() => photo(d.photo)), each(() => song(d.musicMeta))]).then(([p, m]) => {
+    if (!quiet) _storeSaid = true;
+    if (gen !== flipDocGen) return;
+    let touched = false;
+    if (m && !musicData && musSeq === musicSelectionSeq && m.text.slice(0, 10) === 'data:audio') {
+      forgetMusicBytes(); musicData = m.text;
+      if (m.blob) { musicBlob = m.blob; musicBlobFor = m.text; }
+      flipSong.back(m.text, d.musicMeta.name, musicBytes, d.musicMeta.id);
+      pendingMusicMeta = null; touched = true;
+    }
+    if (p && !bgImage && imgSeq === imageSelectionSeq && p.text.slice(0, 10) === 'data:image') {
+      bgImage = p.text;
+      if (p.blob) { photoBlob = p.blob; photoBlobFor = p.text; }
+      flipPhoto.back(p.text, d.photo.name, photoBytes, d.photo.id);
+      pendingPhotoMeta = null; touched = true;
+    }
+    if (!touched) return;
+    // Mirror the draft-FILE load tail (loadDraftFile below): restore the
+    // image OBJECT and DECODE the audio — without the decode a restored
+    // draft posts the whole sample instead of the cropped loop (measured
+    // there: 3,528,082 B vs 588,082 B for the same 5s loop) and shows a
+    // blank waveform. Then refresh the media UI, or the drawer dots and
+    // re-add cards keep describing the media-less record this replaced.
+    loadBgImageObj(() => { applyBg(); render(); });
+    ensureAudio();
+    if (musicData) decodeForWaveform();
+    fitPad(); buildStrip(); render(); sizeFill(); setBg(bgColor); syncMediaUI();
+  }).catch((e) => { console.error('[skribl] a flip\u2019s own files could not be laid back:', e); }).finally(() => {
+    _mediaFetchPending = false;
+    flipBytes.note();
+    if (storeOwes() && !flipWrap.seeking()) showAutosaveStatus('saved-no-media');   // said as it opens, as the Pad says it, not at the next save
+  });
+  if (d.wrap && d.wrap.paper && d.wrap.paper.left) flipWrap.bring(d.wrap);
+}
+// The flip this browser kept, brought back as Flip opens. The settings of a
+// photo or a song it names survive whatever becomes of the bytes: until those are
+// back the drawers show a "Re-add" card, the Pad's.
 function tryRestore(){
   if (FLIP_NO_DRAFT) return false;   // compose starts blank; the host holds the work (and Wrap it again lays the post)
-  _wrapGen = -1;   // the wrap as the restore below leaves it (lib/wrappaper.js gen()); none yet
   try {
     const raw = localStorage.getItem(AUTOSAVE_KEY);
     if (!raw) return false;
@@ -1608,128 +1566,20 @@ function tryRestore(){
     try { unpackFrames(d); }
     catch (e) { console.error('[skribl] the saved animation could not be read:', e); return false; }
     if (d.mediaOmitted) {
-      pendingMusicMeta = (d.musicMeta && d.musicMeta.name) ? d.musicMeta : null;
-      pendingPhotoMeta = (d.photo && d.photo.name) ? d.photo : null;
-      // The bytes may be sitting in IndexedDB from the quota spill. Restore
-      // the media-less payload synchronously below (the drawing appears at
-      // once), then swap in the full payload when the async read lands — but
-      // ONLY if nothing has been edited in the gap and the two records are
-      // from the same save, else the fetch would overwrite live work with a
-      // stale copy. On any miss, the pendingMeta re-add cards above are the
-      // fallback, exactly as before.
-      if (d.mediaInIdb && window.SkriblDraftStore) {
-        _mediaRecordInStore = true;   // written by an earlier session; still ours to clean up
-        // ...and OFF LIMITS until this read lands. A save that runs while the
-        // fetch is in flight takes the no-media path (the payload has not been
-        // applied yet) and would delete the very record being read — reload,
-        // background the app, and the media is gone for good.
-        _mediaFetchPending = true;
-        const _gen = flipDocGen, _imgSeq = imageSelectionSeq, _musSeq = musicSelectionSeq;
-        // The song's bytes, kept beside the draft since the speed fixes: read
-        // alongside it (a save from before has none, and its draft the text).
-        const songRead = SkriblDraftStore.get('flip:music').catch(() => null);
-        SkriblDraftStore.get('flip:draft').then((rec) => {
-          _storeSaid = true;
-          if (!rec || !rec.json) return;
-          // Another document since the read began: these bytes are not its.
-          if (_gen !== flipDocGen) return;
-          // NOT a byte comparison of the record as it was when the read
-          // started (`localStorage.getItem(KEY) !== raw`). Every save rewrites
-          // `savedAt`, so any autosave landing in the gap makes the string
-          // differ and the merge is refused as "edited since" -- and the media
-          // never returns from a restore that did nothing wrong. Serviceable
-          // while this path only ran after a quota failure; wrong now that it
-          // is how media normally comes back.
-          //
-          // What actually has to be true is narrower: nothing may overwrite
-          // media the session already has. If bgImage or musicData is set by
-          // the time this lands, the user has loaded something newer and these
-          // bytes are stale -- refuse them individually below. Identity is
-          // still checked by NAME against the meta the lite record carries, so
-          // a swapped file is refused and same-name bytes from one save earlier
-          // are the same file.
-          const full = JSON.parse(rec.json);
-          // Apply MEDIA ONLY, never the frames. The lite localStorage record
-          // is always the newest drawing: the pagehide flush rewrites it
-          // synchronously while its IndexedDB put can die with the page — so
-          // the full payload here may be one save older, and applying it
-          // wholesale could revert strokes. (A savedAt-equality guard was the
-          // first version of this merge; it refused that dying-flush case
-          // entirely, which meant the media never came back after exactly the
-          // navigation the flush exists to survive.) The bytes are the only
-          // thing the lite record lacks, and their identity is checked by
-          // NAME against the meta the lite record itself carries — a swapped
-          // file has a different name and is refused; same-name bytes from
-          // one save earlier are the same file.
-          //
-          // The song: its text in the draft (a save from before the speed
-          // fixes), or its bytes beside it ('flip:music', saveNow), made text
-          // again for the draft's other readers. The same name check either way.
-          // (The bytes beside it have a name of their own, and it is that one: a song added while the draft could not
-          // be written has them there, and nothing in the draft: carryOwed.)
-          const songWanted = !!d.musicMeta;
-          const songText = (songWanted && full.musicMeta && full.musicMeta.name === d.musicMeta.name
-            && typeof full.music === 'string' && full.music.slice(0, 10) === 'data:audio') ? full.music : null;
-          const songKept = (songWanted && !songText)
-            ? songRead.then((s) => (s && s.blob && s.name === d.musicMeta.name)
-                ? dataURLOf(s.blob).then((t) => ({ blob: s.blob, text: t })) : null).catch(() => null)
-            : Promise.resolve(null);
-          return songKept.then((kept) => {
-            if (_gen !== flipDocGen) return;   // another document while the bytes were read
-            let touched = false;
-            // ...and a track or photo chosen or removed meanwhile is the user's
-            // newer word on that slot, even before its bytes have landed.
-            if (!musicData && _musSeq === musicSelectionSeq && songWanted) {
-              if (songText) {
-                musicData = songText;
-                pendingMusicMeta = null; touched = true;
-              } else if (kept && kept.text.slice(0, 10) === 'data:audio') {
-                forgetMusicBytes(); musicData = kept.text; musicBlob = kept.blob; musicBlobFor = kept.text;
-                _musicStoreP = { blob: kept.blob, promise: Promise.resolve() };   // these bytes are the store's already
-                pendingMusicMeta = null; touched = true;
-              }
-            }
-            if (!bgImage && _imgSeq === imageSelectionSeq &&
-                typeof full.bgImage === 'string' && full.bgImage.slice(0, 10) === 'data:image' &&
-                d.photo && full.photo && full.photo.name === d.photo.name) {
-              bgImage = full.bgImage;
-              pendingPhotoMeta = null; touched = true;
-            }
-            // The wrap's paper with its bytes (a new one's picture, the tune),
-            // when they are the ones the quick record left out and the wrap is
-            // as it was restored (lib/wrappaper.js merge): nothing else here
-            // depends on it.
-            if (window.SkriblWrapPaper && window.SkriblWrapPaper.merge && d.wrap && full.wrap)
-              window.SkriblWrapPaper.merge(d.wrap.paper, full.wrap.paper, _wrapGen);
-            if (!touched) return;
-            // Mirror the draft-FILE load tail (loadDraftFile below): restore the
-            // image OBJECT and DECODE the audio — without the decode a restored
-            // draft posts the whole sample instead of the cropped loop (measured
-            // there: 3,528,082 B vs 588,082 B for the same 5s loop) and shows a
-            // blank waveform. Then refresh the media UI, or the drawer dots and
-            // re-add cards keep describing the media-less record this replaced.
-            loadBgImageObj(() => { applyBg(); render(); });
-            ensureAudio();
-            if (musicData) decodeForWaveform();
-            fitPad(); buildStrip(); render(); sizeFill(); setBg(bgColor); syncMediaUI();
-          });
-        }).catch(() => {}).finally(() => {
-          _mediaFetchPending = false;
-          if (storeOwes()) showAutosaveStatus('saved-no-media');   // said as it opens, as the Pad says it, not at the next save
-        });
-      }
+      pendingMusicMeta = (d.musicMeta && (d.musicMeta.name || d.musicMeta.id)) ? d.musicMeta : null;
+      pendingPhotoMeta = (d.photo && (d.photo.name || d.photo.id)) ? d.photo : null;
     }
     // A draft of words alone, waiting in Text's box, is one brought back too
     // (wordsWaiting): owned, said, and on the paper and the shape it had.
     const ok = applyPayload(d) || !!(d.text && window.SkriblText);
-    _wrapGen = window.SkriblWrapPaper && window.SkriblWrapPaper.gen ? window.SkriblWrapPaper.gen() : 0;
+    if (d.mediaOmitted) bringFiles(d);
     // A successful restore is taking OWNERSHIP of the slot: the session now
     // holds its content, so clearing everything and flushing empty is a
     // deliberate clear and may remove the key — even inside the first save's
     // debounce window (verify_fix TEST 5 hits exactly that window). A record
     // this function REJECTS confers nothing: the tab is still empty, still
     // doesn't own the slot, and the idle-flush fence keeps protecting it.
-    if (ok) { _sessionOwnedDraft = true; if (flipSlot) flipSlot.adopt(); }
+    if (ok || storeOwes()) { _sessionOwnedDraft = true; if (flipSlot) flipSlot.adopt(); }
     return ok;
   } catch (e) { return false; }
 }
@@ -7011,7 +6861,11 @@ function loadBgImageObj(cb){
   im.src=bgImage;
 }
 function redrawAll(){ render(); refreshAllThumbs(); }
-function setBgImage(dataURL){ bgImage=dataURL; photoEnabled=true; photoFit='cover'; photoOpacity=1; photoBlur=0; photoZoom=1; photoOffX=0.5; photoOffY=0.5; reposMode=false;
+// `file`: the photo picked, kept as its bytes. Picked for the record of one the store would not give back, it is that one's (photoPickedFor).
+const pickedFor = (m, name) => (m && m.name===name) ? { id: m.id || null } : null;
+function setBgImage(dataURL, file){ bgImage=dataURL; photoEnabled=true;
+  if(file){ photoBlob = file.type===dataURLType(dataURL) ? file : new Blob([file], { type:dataURLType(dataURL) }); photoBlobFor = dataURL; }
+  photoPickedFor = pickedFor(pendingPhotoMeta, imageName); photoFit='cover'; photoOpacity=1; photoBlur=0; photoZoom=1; photoOffX=0.5; photoOffY=0.5; reposMode=false;
   // Re-adding a file the autosave had to drop — restore its saved framing rather
   // than the defaults above. (Keeps the newly picked filename, not the old one.)
   if(pendingPhotoMeta){ const m=pendingPhotoMeta;
@@ -7036,7 +6890,7 @@ imageInput.addEventListener('change',async e=>{ const file=e.target.files&&e.tar
   // FileReader unguarded — a slower read could still overwrite a newer choice,
   // or restore an image after removal. Carried through every async stage now.
   const r=new FileReader();
-  r.onload=()=>{ if(_seq!==imageSelectionSeq) return; flipReading.image=0; setBgImage(String(r.result)); };
+  r.onload=()=>{ if(_seq!==imageSelectionSeq) return; flipReading.image=0; setBgImage(String(r.result), file); };
   r.onerror=()=>{ if(_seq!==imageSelectionSeq) return; flipReading.image=0; chip('That image could not be read.'); };
   r.readAsDataURL(file); });
 
@@ -7066,6 +6920,14 @@ function mediaToArrayBuffer(u){
 // A data URL's own type ('audio/wav' from 'data:audio/wav;base64,...').
 function dataURLType(u){ const c=u.indexOf(','), s=u.indexOf(';');
   return u.slice(5, s>0 && s<c ? s : c) || 'application/octet-stream'; }
+// The photo's bytes: the file picked, or made once from its text and kept.
+function photoBytes(){
+  if(photoBlob && photoBlobFor===bgImage) return photoBlob;
+  photoBlob=null;
+  if(typeof bgImage!=='string' || bgImage.slice(0,5)!=='data:') return null;
+  try{ photoBlob=new Blob([dataURLToArrayBuffer(bgImage)], { type:dataURLType(bgImage) }); photoBlobFor=bgImage; }catch(_){ photoBlob=null; }
+  return photoBlob;
+}
 // The song's bytes (musicBlob, where it is declared, says why): the file
 // picked, or made once from its text and kept.
 function musicBytes(){
@@ -7155,6 +7017,7 @@ function ensureAudio(){
 function setMusic(dataURL, file){ if(audioEl){ try{audioEl.pause();}catch(_){}} audioEl=null;
   forgetMusicBytes(); musicData=dataURL;
   if(file){ musicBlob = file.type ? file : new Blob([file], { type:dataURLType(dataURL) }); musicBlobFor = dataURL; }
+  musicPickedFor = pickedFor(pendingMusicMeta, musicName);
   musicEnabled=true; trimStart=0; trimEnd=null; audioDuration=0; loopCrossfadeMs=0; musicTempo=null; loopCutOnSilence=true; currentAudioBuffer=null; musicFresh=true;
   resetMusicView();
   ensureAudio(); decodeForWaveform(); syncMediaUI(); scheduleSave(); }
@@ -7284,6 +7147,7 @@ function loadDraftFile(file){
       // opened file brought of its own is on the sheet (applyPayload laid
       // those in). A file that did not go in leaves them where they are.
       else if(postUI){ postUI.forget(); if(d.post) postUI.typed(d.post); }
+      flipWrap.forget();   // (the paper kept for the flip that made way is not this one's)
       invalidateClearUndo();
       loadBgImageObj(()=>{ applyBg(); render(); });
       ensureAudio();
@@ -7304,7 +7168,7 @@ function loadDraftFile(file){
       fitPad(); buildStrip(); render(); sizeFill(); setBg(bgColor); syncMediaUI();
       // Best-effort, and in a task of its own: on a long Flip writing it is a
       // fifth of the opening (A LONG FLIP OPENS WITHOUT A FREEZE, by paintTiles).
-      if(!FLIP_NO_DRAFT) setTimeout(() => { try{ slotWrite(JSON.stringify(serializeFlip({ recipes: true, pack: true }))); }catch(_){ } }, 0);
+      if(!FLIP_NO_DRAFT) setTimeout(() => { try{ saveNow(); }catch(_){ } }, 0);
       else if(FLIP_COMPOSE) scheduleSave();
       chip(ok ? 'Opened your file' : 'Could not read file');
     }catch(err){ chip('Could not read file'); }
@@ -7319,6 +7183,7 @@ function applyFlipDraftObject(d){
   if(flipSlot) flipSlot.leave();
   if(audioEl){ try{audioEl.pause();}catch(_){}} audioEl=null;
   applyPayload(d);
+  flipWrap.forget();   // the paper kept for the flip that made way is not this one's
   // DRAWING BACK: a drawing handed back to edit again lands on her pages,
   // her shape, paper and picture, as it was drawn there (dbConform).
   if(_db) dbConform();
@@ -7570,7 +7435,7 @@ document.addEventListener('DOMContentLoaded', () => {
     busy: flipMediaBusy,
     // ...and media still on its way back (lib/savedrafts.js keepFirst waits for it).
     // (Lost, not merely unkept: a photo on the page whose bytes the store would not take is whole in a draft.)
-    pending: () => _mediaFetchPending || !!_pillPending() || flipMediaBusy(),
+    pending: () => _mediaFetchPending || !!flipWrap.seeking() || !!_pillPending() || flipMediaBusy(),
     gone: () => _storeSaid,   // (the store has answered, so a paper still to come is one it has not)
     thumbnail: () => { const c=document.createElement('canvas'); c.width=CW; c.height=CH;
       drawFrameTo(c.getContext('2d'), posterPage()); return c; },
@@ -13170,9 +13035,10 @@ function clearAllPages(opts){
   // drafts use -- rather than a second list of photo and track fields to keep in
   // step with the first.
   const doc = (withMedia && flipHasMedia()) ? serializeFlip() : null;
-  // ...and what the store still owes these pages (storeOwes): the records of it, which that document does not bring back.
-  const _wp = window.SkriblWrapPaper;
-  const owed = storeOwes() ? { photo: pendingPhotoMeta, music: pendingMusicMeta, paper: _wp && _wp.waiting && _wp.waiting() ? _wp.keep({ media: false }) : null } : null;
+  // ...and what the store still owes these pages (storeOwes): the records of it, which that document does not bring
+  // back. This page goes on holding their keys while its Undo can bring them back (flipBytes `live`), and a copy that
+  // waits for the Studio names them itself.
+  const owed = storeOwes() ? { photo: bgImage ? null : pendingPhotoMeta, music: musicData ? null : pendingMusicMeta, wrap: flipWrap.owed() ? flipWrap.say() : null } : null;
   flipDocGen++;
   if(flipSlot) flipSlot.leave();   // (these pages may still be on another tab: lib/othertab.js)
   const _draftId = window.SkriblSavedDrafts ? window.SkriblSavedDrafts.forget() : null;   // a new Skribl is a new draft
@@ -13231,13 +13097,12 @@ bindEl('clear', 'click',e=>{
   armedClear=false; e.currentTarget.classList.remove('armed'); if(lbl) lbl.textContent='Clear all pages'; e.currentTarget.title='Delete all pages (keeps music and background)';
   clearAllPages();
 });
-// What the store still owed the pages that are back: asked for again as it was (the cards, the pill), and theirs in
-// the store all along (saveNow lets nothing of it go while they can come back).
+// What the store still owed the pages that are back: named again as it was (the cards, the pill), and asked for again.
 function owedBack(o){
   if(!o) return;
   if(o.photo && !bgImage) pendingPhotoMeta = o.photo;
   if(o.music && !musicData) pendingMusicMeta = o.music;
-  if(o.paper) window.SkriblWrapPaper.restore(o.paper);
+  bringFiles({ mediaInIdb: true, photo: bgImage ? null : o.photo, musicMeta: musicData ? null : o.music, wrap: o.wrap });
   refreshPendingCards(); scheduleSave();
 }
 // The way back from a clear: the pages drawer's Undo clear, and New Skribl's
@@ -13835,36 +13700,36 @@ refreshPendingCards();
 // A draft on its way from the Library (?draft=) says nothing of the autosave,
 // as the Pad's does: the question about it may be showing (lib/savedrafts.js).
 const draftAsked = /[?&]draft=/.test(location.search);
-// This page's flip as a waiting copy holds it, or null with nothing on it. Its
-// photo, its song and a heavy paper are in the store, and it says so, as a
-// save's does (saveNow): without that, Keep for later filed it without them.
-const shownNow = () => {
-  if(nothingToShare() && !musicData && !bgImage && !wordsWaiting()) return null;
-  const d = serializeFlip({ media: false, recipes: true, pack: true });
-  if(bgImage || musicData || wrapHeavy() || storeOwes()) d.mediaInIdb = true;
-  if(storeOwes()) d.mediaOmitted = true;
-  return d;
-};
+// This page's flip as a waiting copy holds it, or null with nothing on it: its photo, its song and its paper named by
+// their keys, as a save names them, one the store still owes it too.
+const shownNow = () => (nothingToShare() && !musicData && !bgImage && !wordsWaiting() && !storeOwes()) ? null : flipCopy();
 if(flipSlot) flipSlot.watch(shownNow);
 if(flipSlot) flipSlot.offer({
   restored: restored && !draftAsked,
   note: chip,
   current: () => { const d = shownNow(); return d && JSON.stringify(d); },
-  keep: () => window.SkriblOtherTab.keepShown(),
+  // (Not while something of it is still on its way in: it waits whole, naming what the store has: the Pad's, editor_draft.js padStillComing.)
+  keep: () => storeOwes() ? false : window.SkriblOtherTab.keepShown(),
   fresh: () => window.SkriblOtherTab.wordsAway(),
   later: (text, at) => {
     let d; try{ d = unpackFrames(JSON.parse(text)); }catch(e){ console.error('[skribl] a waiting animation could not be read:', e); return false; }
-    /* ITS PHOTO AND ITS SONG, OR IT STAYS WAITING (Dec 25; the Pad's rule since
-       the developer audit's sixth, editor_draft.js). A waiting flip's copy
-       holds no bytes: they are in the store, under one key for every tab
-       (flip:draft, flip:music), and whose those are nothing says. Filed as it
-       was, the draft had no photo and no song, and the waiting copy, the only
-       thing that knew which they were, was then removed: gone. So one whose
-       copy says its bytes are in the store is not filed without them. It
-       stays waiting, whole, and Open it brings it back as a reload would.
-       (When each flip's bytes have a key of their own, as the Pad's have,
-       this files them too: FUTURE.md 6bi 5.) */
-    if(d.mediaInIdb){ chip('Couldn\u2019t keep it \u2014 it stays waiting'); return false; }
+    /* ITS PHOTO, ITS SONG AND ITS PAPER, OR IT STAYS WAITING (Dec 25; the Pad's
+       rule since the developer audit's sixth, editor_draft.js). A waiting flip's
+       copy holds no bytes: it names them, and they are read by those keys and
+       filed with it. One from before there were keys names none, and whose the
+       bytes in the store are nothing says; so it stays waiting, whole, and Open
+       it brings it back as a reload would. So does one whose bytes are not there. */
+    const stays = () => { chip('Couldn\u2019t keep it \u2014 it stays waiting'); return false; };
+    const paper = d.wrap && d.wrap.paper && d.wrap.paper.left ? d.wrap : null, wants = [];
+    if(d.mediaInIdb){
+      if(d.photo) wants.push(['flip:photo', d.photo.id, (r) => dataURLOf(r.blob).then((t) => { d.bgImage = t; delete d.photo.id; })]);
+      if(d.musicMeta) wants.push(['flip:music', d.musicMeta.id, (r) => dataURLOf(r.blob).then((t) => { d.music = t; delete d.musicMeta.id; })]);
+      if(paper) wants.push(['flip:wrap', paper.id, (r) => { const whole = window.SkriblWrapBytes.whole(paper.paper, r.json); if(!whole) throw new Error('no paper'); d.wrap = Object.assign({}, paper, { paper: whole }); delete d.wrap.id; }]);
+      if(!wants.length || !flipBytes || wants.some((w) => !w[1])) return stays();
+    }
+    if(wants.length) return Promise.all(wants.map(([base, id, lay]) => window.SkriblDraftStore.get(flipBytes.key(base, id)).then((r) => { if(!r) throw new Error('nothing under ' + base); return lay(r); })))
+      .then(() => { delete d.mediaInIdb; delete d.mediaOmitted; return window.SkriblOtherTab.keepLater('flip', d, at, d.text, chip); },
+            (e) => { console.error('[skribl] a waiting animation\u2019s own files could not be read:', e); return stays(); });
     return window.SkriblOtherTab.keepLater('flip', d, at, d.text, chip);
   }
 });
@@ -13872,6 +13737,8 @@ else if (restored && !draftAsked) chip('Draft restored');
 // A restored animation already near the limit was told so before the reload.
 if (restored && _lengthNote) _lengthNote.prime(window.SkriblPointBudget.docShare(frames));
 window.addEventListener('load', ()=>{ sizeStage(); positionToolSlider(); syncSelBar(); });
+// What no flip names and nobody holds is taken away a little after the page has opened (lib/othertab.js bytes()).
+flipSweepSoon();
 
 // Report sheet — shared via lib/report.js so the two editors collect the same
 // context. Null-safe: without the lib the menu item simply does nothing.

@@ -254,10 +254,10 @@
     try {
       if (begun(a) && begun(b) && begun(a) !== begun(b)) return false;
       var theirs = starts(a), lines = Object.keys(starts(b)).map(function (k) { return !!theirs[k]; });
-      var rest = ['photoMeta', 'musicMeta'].filter(function (k) { return b[k] && b[k].id; })
+      var rest = ['photoMeta', 'photo', 'musicMeta'].filter(function (k) { return b[k] && b[k].id; })   // (`photo`: Flip's word for it)
         .map(function (k) { return !!a[k] && a[k].id === b[k].id; }).concat(b.text ? [a.text === b.text] : []);
       if (!whole) return (lines.length ? lines : rest).some(Boolean);
-      var all = lines.concat(rest, b.mediaInIdb ? [!!a.mediaInIdb] : [],   // (a flip's photo and song have no key yet)
+      var all = lines.concat(rest, b.mediaInIdb ? [!!a.mediaInIdb] : [],   // (a flip from before its files had keys)
         b.post ? [JSON.stringify(a.post) === JSON.stringify(b.post)] : []);
       return !!all.length && all.every(Boolean);
     } catch (_) { return false; }
