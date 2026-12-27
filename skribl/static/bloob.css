@@ -43,7 +43,8 @@
 .bl-grain[hidden] { display: none; }
 /* What is on the frame and not on the drawing (Keep drawing, the magnifier's pill) steps back with it. */
 .canvas-wrap > :not(.bl-paper, .zoom-layer) { transition: opacity .2s ease; }
-body.on-bloob .canvas-wrap > :not(.bl-paper, .zoom-layer) { opacity: 0; pointer-events: none; }
+body.on-bloob .canvas-wrap > :not(.bl-paper, .zoom-layer) { pointer-events: none; }
+body.on-bloob:not(.bl-turning) .canvas-wrap > :not(.bl-paper, .zoom-layer) { opacity: 0; }
 body:not(.on-bloob) .bl-paper { touch-action: none; }      /* (going by, as the drawing comes back: a finger put down there is the drawing's) */
 /* THE TOOLS stand where the drawing's do, and the one set fades into the other. */
 .bl-dock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 4px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s ease, visibility 0s .25s; }

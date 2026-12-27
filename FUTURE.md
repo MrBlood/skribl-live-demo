@@ -3338,8 +3338,8 @@ BEFORE THE FIRST LINE OF IT (read off the code, Dec 27, and Cal's thinking while
 - WHAT IT HOLDS: the text as it was typed, line breaks and all, and one look for the whole of it to begin with (style, size, thickness, speed,
   ink, and which side its lines stand on). The strokes are made from that, never kept in the slot. A POST keeps both, the text and the strokes it
   was written with: a watcher needs no lettering file, "Yours" is somebody's own hand that no watcher has, and a look never changes under a post.
-- THE TYPING IS BUILT (Dec 27; DECISIONS.md, "Typing a Bloob, tried first"): `lib/bloob.js` and `bloob.css`, on a page of its own for the owner to try
-  (`/running/typing`, behind Running Blooby's To try). NOT AS WAS PLANNED HERE, and better: the field is not a hidden one with a caret of ours standing in for a
+- THE TYPING IS BUILT (Dec 27; DECISIONS.md, "Typing a Bloob, tried first"): `lib/bloob.js` and `bloob.css`, on a page of its own for the owner to try until the
+  Pad had it (that page is gone). NOT AS WAS PLANNED HERE, and better: the field is not a hidden one with a caret of ours standing in for a
   phone's; it lies exactly under the ink, in a face made on the spot that has only widths, so a phone's own magnifier, handles, Paste and dictation land on
   the words. `mount(paper, hooks)` is a Bloob on any element; `room({ bar, stage, dock })` is the bar that slips away; `makePlan` takes lines laid out already.
 - WORDS LONGER THAN THE PAPER (a song's) go on past its foot and scroll, the line being written in view: the owner's "Yes, keep it scrolling", Dec 27, asked beside

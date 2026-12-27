@@ -388,14 +388,30 @@
         go(out, function (e) { return { translate: px(way * e * dOut) }; }),
         go(into, function (e) { return { translate: px(-way * (1 - e) * dIn) }; })
       ];
+      // What stands on the drawing goes with it (Keep drawing, the magnifier's card): it blinked out where it stood, over a drawing already leaving.
+      [].forEach.call(ed.frame.children, function (c) {
+        if (c !== paper && c !== ed.layer && c.getClientRects().length) runs.push(go(c, function (e) { return { translate: px(to ? way * e * far : -way * (1 - e) * far) }; }));
+      });
+      body.classList.add('bl-turning');
       var ended = false;
-      function end() { if (ended) return; ended = true; landing = null; clearTimeout(late); done(); runs.forEach(function (a) { a.cancel(); }); m.remove(); }
+      function end() { if (ended) return; ended = true; landing = null; clearTimeout(late); body.classList.remove('bl-turning'); done(); runs.forEach(function (a) { a.cancel(); }); m.remove(); }
       var late = setTimeout(end, MS + 500);      // (a page put away in the middle hears of no end)
       runs[5].onfinish = end;
       landing = end;
     }
 
+    // This side as it stands, w px wide: its paper, its grain and the first of its words.
+    function picture(w) {
+      var o = ed.size(), c = document.createElement('canvas'), g = document.createElement('canvas'), x = c.getContext('2d');
+      c.width = w; c.height = Math.round(w * o.height / o.width);
+      x.fillStyle = ed.paper(); x.fillRect(0, 0, c.width, c.height);
+      if (ed.ground) { ed.ground(g); if (!g.hidden && g.width) x.drawImage(g, 0, 0, c.width, c.height); }
+      x.scale(w / o.width, w / o.width);
+      words.picture(x);
+      return c;
+    }
+
     put(null);
-    return { turn: turn, side: function () { return side ? 'bloob' : 'skribl'; }, moving: function () { return busy; }, put: put, words: words, drawers: Object.keys(boxes), trail: function () { return trail.join('\n'); } };
+    return { turn: turn, picture: picture, side: function () { return side ? 'bloob' : 'skribl'; }, moving: function () { return busy; }, put: put, words: words, drawers: Object.keys(boxes), trail: function () { return trail.join('\n'); } };
   };
 })();

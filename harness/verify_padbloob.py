@@ -202,26 +202,41 @@ with sync_playwright() as pw:
         check("the glide: the paper's own tab goes from its word to the one that was pressed, never back, never more than a third of the way in one frame and where it should be by then on every one, the drawing and the words moving as one beside it, both ways",
               all(s["frames"] >= 8 and s["back"] >= -.6 and s["pace"] <= .34 and s["off"] <= 1 and s["apart"] <= 3 for s in said) and said[0]["runs"] == [0, wide] and said[1]["runs"] == [wide, 0]
               and said[0]["last"] > wide * .97 and said[1]["last"] < wide * .03, json.dumps([said, wide]))
-        # Its first frame and its last, held, against the page at rest: nothing hops as it sets out or lands.
-        HELD = """(to) => { document.querySelector('.mode-side[data-side="' + to + '"]').click(); return new Promise((ok) => { const go = () => { const m = document.querySelector('.mode-move'); if (!m) return requestAnimationFrame(go); window.RUNS = document.getAnimations().filter((a) => a.effect.getTiming().duration === 480 && a.effect.getKeyframes().length > 20); RUNS.forEach((a) => { a.pause(); a.currentTime = 0; }); ok(RUNS.length); }; go(); }); }"""
+        # Its first frame and its last, held, against the page at rest: nothing hops as it sets out or lands, and nothing is left behind (Keep drawing goes
+        # with its drawing). The tabs and the whole paper, on a phone too, whose paper may stand on half a pixel.
+        HELD = """(to) => { document.querySelector('.mode-side[data-side="' + to + '"]').click(); return new Promise((ok) => { const go = () => { const m = document.querySelector('.mode-move'); if (!m) return requestAnimationFrame(go); window.RUNS = document.getAnimations().filter((a) => a.effect.getTiming().duration === 480 && a.effect.getKeyframes().length > 20); hold(0).then(() => ok(RUNS.length)); }; go(); }); }"""
         from PIL import Image, ImageChops
         import io
-        area = p.pg.evaluate("() => { const t = document.getElementById('modeTab').getBoundingClientRect(); return { x: t.left - 6, y: t.top - 2, width: t.width + 12, height: t.height + 12 }; }")
-        shot = lambda: Image.open(io.BytesIO(p.pg.screenshot(clip=area))).convert("RGB")  # noqa: E731
-        off = []
-        for to in ("bloob", "skribl"):
-            p.pg.mouse.move(5, 5)
-            rest = shot()
-            n = p.pg.evaluate(HELD, to)
-            first = shot()
-            p.pg.evaluate("() => RUNS.forEach((a) => { a.currentTime = 479.9; })")
-            last = shot()
-            p.pg.evaluate("() => RUNS.forEach((a) => a.play())")
-            waits.until(p.pg, SIDE.replace("(s)", "()").replace("=== s", f"=== '{to}'"), "the landing")
-            p.pg.evaluate("() => { if (document.activeElement) document.activeElement.blur(); }")
-            end = shot()
-            off.append([n, max(max(c) for c in ImageChops.difference(rest, first).getextrema()), max(max(c) for c in ImageChops.difference(end, last).getextrema())])
-        check("...its first frame is the tabs as they were and its last as they will rest, to a shade (24 of 255 at the most, on a line's edge)", all(o[0] == 6 and o[1] <= 24 and o[2] <= 24 for o in off), json.dumps(off))
+        off, kept = [], p
+        for where in ("desk", "phone"):
+            if where == "phone":
+                p = Pad(b, **PHONE)
+                p.line(); p.turn(); p.write(); p.turn("skribl")
+            p.pg.wait_for_timeout(2600)      # (what Done said has gone)
+            p.pg.evaluate("() => { window.hold = (t) => { RUNS.forEach((a) => { a.pause(); a.currentTime = t; }); return new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))); }; }")
+            area = p.pg.evaluate("() => { const f = document.querySelector('.canvas-wrap').getBoundingClientRect(); return { x: 0, y: f.top - 30, width: innerWidth, height: f.height + 34 }; }")
+            shot = lambda: Image.open(io.BytesIO(p.pg.screenshot(clip=area))).convert("RGB")  # noqa: B023, E731
+
+            def apart(a, z):
+                """The furthest any of the screen's pixels is from what it was, and how many are plainly another colour."""
+                h = ImageChops.difference(a, z).convert("L").histogram()
+                return [max(i for i, v in enumerate(h) if v), sum(h[25:])]
+            for to in ("bloob", "skribl"):
+                p.pg.mouse.move(5, 5)
+                rest = shot()
+                n = p.pg.evaluate(HELD, to)
+                first = shot()
+                p.pg.evaluate("() => hold(479.9)")
+                last = shot()
+                p.pg.evaluate("() => RUNS.forEach((a) => a.play())")
+                waits.until(p.pg, SIDE.replace("(s)", "()").replace("=== s", f"=== '{to}'"), "the landing")
+                p.pg.evaluate("() => { if (document.activeElement) document.activeElement.blur(); }")
+                p.pg.wait_for_timeout(450)
+                off.append([where, to, n, apart(rest, first), apart(last, shot())])
+        # (A letter of the pill's is painted a shade apart as it lands: under two hundred pixels of the million.)
+        check("...held at its first moment the page is the page as it was, and at its last as it will rest, tabs, paper, ink and pill: nothing hops, and nothing is left behind", len(off) == 4 and all(o[2] >= 7 and o[3][1] < 200 and o[4][1] < 200 for o in off), json.dumps(off))
+        p.ctx.close()
+        p = kept
         # Under way by itself, in a page that does not read it every frame.
         p.pg.evaluate("() => { window.SEEN = null; document.querySelector('.mode-side[data-side=\"bloob\"]').click(); const go = () => { if (!document.querySelector('.mode-move')) return requestAnimationFrame(go); let n = 0; const ask = () => { if (n++ < 4) return requestAnimationFrame(ask); SEEN = document.querySelector('.mode-move') ? document.querySelector('.mode-move').getAnimations().map((a) => [a.playState, a.currentTime > 0]) : 'gone'; }; ask(); }; go(); }")
         waits.until(p.pg, "() => window.SEEN !== null", "the look")
@@ -410,6 +425,50 @@ with sync_playwright() as pw:
         p.pg.evaluate("() => { const b = document.querySelector('.sdrafts-ask .othertab-open'); if (b) b.click(); }")
         waits.until(p.pg, "() => bloobKept()", "its words")
         check("a draft keeps them, opened again it has them, and a letter more is a change to it", same is True and differs is False and p.words() == POEM and not p.errs, json.dumps([same, differs, p.words(), p.errs]))
+        # ONLY WORDS, kept before a line is drawn: a small picture of them, and opened on them however it is come to; and a drawing never on another's side.
+        o = Pad(b)
+        o.turn(); o.write("Only words")
+        o.pg.evaluate("() => SkriblSavedDrafts.save()")
+        waits.until(o.pg, "() => SkriblSavedDrafts.current()", "the draft")
+        only = o.pg.evaluate("() => SkriblSavedDrafts.current()")
+        pic = o.pg.evaluate("""async () => { const r = await SkriblDraftStore.get('saved:' + SkriblSavedDrafts.current()), i = new Image(); i.src = r.thumbnail; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height;
+          const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let k = 0; k < d.length; k += 4) if (d[k] < 130) n++; return [c.width, c.height, n]; }""")
+        with o.pg.expect_download() as d:
+            o.pg.evaluate("() => saveDraft()")
+        g = os.path.join(tempfile.mkdtemp(), "b.skribl")
+        d.value.save_as(g)
+        up = "() => [window.SkriblSides ? SkriblSides.side() : 'skribl', bloobKept() && bloobKept().text]"
+        on, words = SIDE.replace("(s)", "()").replace("=== s", "=== 'bloob'"), ["bloob", "Only words"]
+        o.pg.evaluate("() => clearAllWithUndo()")
+        waits.until(o.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'skribl'"), "a new drawing")
+        o.pg.click(".toast-action")
+        waits.until(o.pg, on, "Undo, and its words", 6000)
+        came = [o.pg.evaluate(up)]
+        for first in ("a drawing", "nothing", "itself"):
+            if first != "itself":
+                o.pg.evaluate("() => clearAllWithUndo()")
+                waits.until(o.pg, "() => !bloobKept()", "a new one")
+            if first == "a drawing":
+                o.line()
+            o.flush()
+            o.pg.goto(PAD + "?draft=" + only)
+            waits.until(o.pg, "() => document.querySelector('.sdrafts-ask') || (window.SkriblSides && SkriblSides.side() === 'bloob')", "it opens", 6000)
+            o.pg.evaluate("() => { const q = document.querySelector('.sdrafts-ask .othertab-open'); if (q) q.click(); }")
+            waits.until(o.pg, on, "on its words", 6000)
+            came.append(o.pg.evaluate(up))
+        o.pg.goto(PAD + "?draft=" + one)      # (the one with a drawing, from a page that was on its words)
+        waits.until(o.pg, "() => document.querySelector('.sdrafts-ask') || SkriblSavedDrafts.current()", "the drawing's")
+        o.pg.evaluate("() => { const q = document.querySelector('.sdrafts-ask .othertab-open'); if (q) q.click(); }")
+        o.pg.wait_for_timeout(1200)
+        drawn = o.pg.evaluate("() => [window.SkriblSides ? SkriblSides.side() : 'skribl', strokes.length > 0]")
+        o.ctx.close()
+        o = Pad(b)
+        o.pg.set_input_files("#draftInput", g)
+        waits.until(o.pg, on, "the file, on its words", 6000)
+        came.append(o.pg.evaluate(up))
+        check("only words, and nothing drawn: a draft of them has a small picture of them, not of a blank paper, and it opens on them, from New's Undo, over a drawing, over nothing, over itself, and from a file; a drawing opened after is met on the drawing",
+              pic[2] > 60 and came == [words] * 5 and drawn[0] == "skribl" and not o.errs, json.dumps([pic, came, drawn, o.errs]))
+        o.ctx.close()
         # A draft from before there was a back: the same drawing, said or not said.
         same = p.pg.evaluate("""async () => { clearAllWithUndo(); await new Promise((r) => setTimeout(r, 700)); return true; }""")
         p.line()
@@ -621,11 +680,11 @@ with sync_playwright() as pw:
             stands = []
             for q in ("#blStyleBtn", "#blSizeBtn", "#blInkBtn"):
                 if q == "#blStyleBtn":      # (an iPhone's page can be scrolled by its keyboard's height while that is up)
-                    p.pg.evaluate("() => { const d = document.createElement('div'); d.id = 'more'; d.style.height = '700px'; document.body.appendChild(d); }")
+                    p.pg.evaluate("() => { const d = document.createElement('div'); d.id = 'more'; d.style.height = '700px'; document.body.appendChild(d); window.WENT = 0; addEventListener('scroll', () => { WENT = Math.max(WENT, scrollY); }); }")
                 p.pg.click(q)
                 p.pg.evaluate("() => keysUp(0)")
                 waits.settle(p.pg, 700)
-                p.pg.evaluate("() => { const d = document.getElementById('more'); if (d) { window.WENT = scrollY; d.remove(); } }")
+                p.pg.evaluate("() => { const d = document.getElementById('more'); if (d) { WENT = Math.max(WENT, scrollY); d.remove(); } }")
                 stands.append(p.pg.evaluate(WHERE))
             s = stands[0]
             check("...a drawer comes in the keyboard's place, the bar back and the tabs under it, the paper over the tools and the tools on the drawer, and the page never moves", s["bar"][0] >= 0 and s["tabs"][0] >= s["bar"][1] and not s["away"] and not s["over"] and s["dock"][0] >= 300 and s["tray"][0] >= s["dock"][1] and s["tray"][1] <= 812 and all(x["page"] == [0, 402] for x in stands) and p.pg.evaluate("() => WENT") == 0, json.dumps([p.pg.evaluate("() => WENT"), stands]))
@@ -654,7 +713,7 @@ with sync_playwright() as pw:
                 waits.settle(p.pg, 600)
                 end = p.pg.evaluate(WHERE)
                 left = p.pg.evaluate("() => [['bl-typing', 'bl-tray', 'bl-under', 'on-bloob'].filter((c) => document.body.classList.contains(c)), document.querySelectorAll('.bl-moves').length]")
-                check("...turned back while writing, the bar, the paper and the tools are where the drawing has them", end["paper"] == rest["paper"] and end["bar"] == rest["bar"] and left == [[], 0], json.dumps([left, end, rest]))
+                check("...turned back while writing, the bar, the paper and the tools are where the drawing has them", end["paper"] == rest["paper"] and end["bar"] == rest["bar"] and left == [[], 0] and not end["over"] and not end["away"], json.dumps([left, end, rest]))
             p.ctx.close()
 
     @part(12)
@@ -744,9 +803,9 @@ with sync_playwright() as pw:
                 bad.append([look, got])
         check("a look nobody could have made (another page's, a file's, none) leaves the words standing and is kept as it came until somebody changes it", not bad and not p.errs, json.dumps([bad, p.errs]))
         got = p.pg.evaluate("""async () => { localStorage.removeItem('skribl.letters.v1'); const inks = [];
-          for (const style of ['print', 'skribl', 'yours']) { bloobLaid({ v: 1, at: 1, text: 'In my hand', look: { style, size: .06 } }); await skriblSide('bloob'); await new Promise((r) => setTimeout(r, 900));
+          for (const style of ['skribl', 'print', 'yours']) { bloobLaid({ v: 1, at: 1, text: 'In my hand', look: { style, size: .06 } }); await skriblSide('bloob'); await new Promise((r) => setTimeout(r, 900));
             inks.push([...document.querySelectorAll('.bl-tile')].map((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0, on = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 60) { on++; h = (h * 31 + i) | 0; } return on + ':' + h; }).join()); }
-          return [inks[2] === inks[1] && inks[1] !== inks[0] && !/^0:/.test(inks[1]), bloobKept().look.style, SkriblSides.words.look().style]; }""")
+          return [inks[2] === inks[0] && inks[1] !== inks[0] && !/^0:/.test(inks[0]), bloobKept().look.style, SkriblSides.words.look().style]; }""")
         p.write("!")
         check("words in a hand this device has not got are shown in Skribl's, and are still in Yours in what is kept, a letter more or none", got == [True, "yours", "yours"] and p.pg.evaluate("() => bloobKept().look.style") == "yours", json.dumps(got))
         p.pg.evaluate("() => bloobLaid({ v: 1, at: 1, text: 'x'.repeat(9000) + ' the end', look: {} })")
