@@ -1036,8 +1036,8 @@ def _brand_host(resolver=None, **kw):
     return a
 
 
-def _page(app, route, host="brand.example", whole=False):
-    """The page as sent (with How it works' pages: `whole`), its nonce taken out; a page that raised says what."""
+def _page(app, route, host="brand.example", whole=True):
+    """The page as sent, How it works' pages with it (`whole`), its nonce taken out; a page that raised says what."""
     try:
         c_ = app.test_client()
         r = c_.get(route, base_url="http://" + host)
@@ -1062,18 +1062,19 @@ _hello_only = _brand_host(_for_host({"label": "Example", "hello": "/static/examp
                                      "hello_key": "example.hello.v1"}))
 _EDITORS = (("/skribl-pad", "Pad", "101"), ("/flip", "Flip", "95"))
 _plainp = {r: _page(_plain, r) for r, _, _ in _EDITORS}
+_plain_sent = {r: _page(_plain, r, whole=False) for r, _, _ in _EDITORS}     # ...the page alone, as sent
 check("(setup) the Pad and Flip render in a throwaway host, with Skribl's own mark and hello",
       all(st == 200 and f'id="skink-m{sw}"' in h and "getItem('skribl.hello.v2')" in h and "brand-own" not in h
           for r, _, sw in _EDITORS for st, h in [_plainp[r]]),
       "; ".join(f"{r}: {_plainp[r][0]}" for r, _, _ in _EDITORS))
-_same = {name: all(_page(app, r, host, whole=True) == _page(_plain, r, host, whole=True) for r, _, _ in _EDITORS)
+_same = {name: all(_page(app, r, host) == _page(_plain, r, host) for r, _, _ in _EDITORS)
          for name, app, host in (("answering None", _quiet, "brand.example"),
                                  ("answering an empty mapping", _empty, "brand.example"),
                                  ("answering for another address", _brand, "other.example"))}
 check("no brand, an answer of None, an empty answer, or an answer for another address: the Pad and Flip "
       "are Skribl's, byte for byte", all(_same.values()), str(_same))
 for _route, _mode, _sw in _EDITORS:
-    _st, _h = _page(_brand, _route, whole=True)
+    _st, _h = _page(_brand, _route)
     _slot = _re.search(r'<span class="brand-own" style="--brand-own-units: ([\d.]+)">(.*?)</span>', _h, _re.S)
     _header = _h.split('<div class="header">', 1)[-1].split("</div>", 1)[0] if '<div class="header">' in _h else ""
     check(f"{_mode}, at the host's address: its mark stands where the signature stood, its markup as given, "
@@ -1294,8 +1295,8 @@ _own_asked_after = len(_asked)
 _own_make = _strip(_own_cl.get("/skribl-pad?compose=1", base_url="http://brand.example"))
 _own_make_flip = _strip(_own_cl.get("/flip?compose=1", base_url="http://brand.example"))
 _own_asked_make = len(_asked) - _own_asked_after
-_plain_pad = _page(_plain, "/skribl-pad")
-_plain_flip = _page(_plain, "/flip")
+_plain_pad = _page(_plain, "/skribl-pad", whole=False)
+_plain_flip = _page(_plain, "/flip", whole=False)
 check("Skribl's own app (its manifest's start address, ?app=1): the Pad is Skribl's own, byte for byte as with no"
       " brand at all: the host's answer, asked, does not count there without `own_app`",
       _own_first == _plain_pad and _own_asked_first == 1,
@@ -2335,7 +2336,7 @@ def _st_tile(html, lid):
 
 _LIDS = {"/skribl-pad": "postedItem", "/flip": "miPosted"}
 _st_none = _st_host(None)
-_same_st = {r: _st_page(_st_none, r) == _plainp[r] for r, _, _ in _EDITORS}
+_same_st = {r: _st_page(_st_none, r) == _plain_sent[r] for r, _, _ in _EDITORS}
 check("unset, or answered None, the Pad and Flip are Skribl's own, byte for byte: the ☰'s Library tile as it was",
       all(_same_st.values()) and all('aria-label="Your Skribl Library"' in _plainp[r][1]
                                      and "data-studio-tile" not in _plainp[r][1] for r, _, _ in _EDITORS),

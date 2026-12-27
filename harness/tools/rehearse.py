@@ -638,6 +638,7 @@ def rehearse(p):
                if KEYED else
                (pad_back["asked"][0] is True and not pad_back["photo"] and (pad_back["song"] is not None or pad_back["asked"][1]))),
           f"under this tree {pad_drawn_on}, kept as {kept_under_this}; put back {pad_back}")
+    phone.add_cookies(ctx.cookies(BASE))   # (its sign-in was the computer's, which signed out above and in again)
     hand.bring_to_front()
     how_back = [how(hand, "/skribl-pad"), how(hand, "/flip")]
     check("put back, How it works opens whole on the phone, the Pad's and Flip's", all(whole(h) for h in how_back), f"{how_back}")
