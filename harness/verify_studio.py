@@ -4308,21 +4308,18 @@ with sync_playwright() as p:
                     pg.goto(BASE + "/studio")
                     open27(pg)
                     ready27(pg)
-                    if no27 is None and ed27 == "Pad":
+                    if no27 is None:
                         photo27(pg)
                     line27(pg, 0.3)
                     pg.wait_for_function(e27["kept"], timeout=8000)
                     if no27:
                         pg.evaluate("(n) => localStorage.setItem('__refuse27', JSON.stringify(n))", no27)
-                    elif ed27 == "Pad":
+                    else:                      # (Flip lived this one from Dec 26: until then New took its photo)
                         pg.wait_for_timeout(1500)
                         pg.evaluate("(k) => localStorage.setItem('__refuse27', JSON.stringify({ get: [k] }))", e27["key"])
                         open27(pg, lines=1)
                         ready27(pg)
                         line27(pg, 0.6)
-                    else:
-                        close_ctx(ctx, pg)      # (Flip's photo waits in one record for every flip, which New takes: FUTURE.md 6bi 5)
-                        continue
                     signal27(ctx, False)
                     kept27(pg)
                     if ed27 == "Flip":
