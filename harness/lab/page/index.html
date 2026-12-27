@@ -26,7 +26,7 @@ p{margin:0 0 12px;max-width:62ch}.soft{color:var(--soft)}
 .ph>img{position:absolute;left:0;top:0;width:402px;height:812px;display:block}.ph>.say{left:16px;width:370px;height:30px}.ph>[hidden]{display:none}
 .ph .rail{position:absolute;left:16px;width:300px;height:18px;display:block}
 .stage{position:absolute;left:16px;width:370px;height:277.5px}
-.stage>.pt-sheet{inset:0}.stage>.pt-sheet[inert]{visibility:hidden}
+.stage>.pt-sheet{inset:0}
 .now{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fff;color:#1f1b2e;display:grid;place-items:center;opacity:0;pointer-events:none;box-shadow:0 0 0 .5px #cfc4f5}
 .now.show{animation:now .8s ease both}@keyframes now{0%{opacity:0;transform:scale(.86)}18%,55%{opacity:1;transform:none}100%{opacity:0}}
 .shots{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x proximity;margin:18px -18px 0;padding:0 18px 10px}
@@ -98,28 +98,31 @@ function rail(cv, dark) {
   BARS[S.side].forEach((h, i) => { c.fillStyle = (i + .5) / 60 <= f ? '#7c5cff' : dark ? '#3d317a' : '#c2b3fc'; c.fillRect(i * 5 + 1, 9 - h / 2, 3, h); }); c.restore();
   c.fillStyle = '#7c5cff'; c.beginPath(); c.roundRect(Math.min(298, f * w), 1, 2, 16, 1); c.fill();
 }
-const dpr = Math.min(3, devicePixelRatio || 1);
+const dpr = Math.min(3, devicePixelRatio || 1), W = Math.round(370 * dpr), H = Math.round(277.5 * dpr);
+const ALT = ['A cat, sitting, looking to one side', 'Nobody asked her. She came with the house, sat down where the sun was, and waited for it to come back.'];
 const phones = $$('.ph').map((el) => {
   const th = el.dataset.th;
   el.innerHTML = `<img src="img/post-${th}-${DOWN}.webp" alt=""><img class="say" src="img/say-${th}.webp" alt="" style="top:${SAY}px" hidden><canvas class="rail" width="${300 * dpr}" height="${18 * dpr}" style="top:${RAIL}px"></canvas>
-    <div class="stage" style="top:${Y}px">${[0, 1].map((i) => `<div class="pt-sheet"${i ? ' inert' : ''}><canvas width="${Math.round(370 * dpr)}" height="${Math.round(277.5 * dpr)}" role="img" aria-label="${i ? 'Nobody asked her. She came with the house, sat down where the sun was, and waited for it to come back.' : 'A cat, sitting, looking to one side'}"></canvas><div class="pt-rim"></div><div class="pt-shade"></div>${tabs(NAMES, i)}</div>`).join('')}<div class="now"></div></div>`;
+    <div class="stage" style="top:${Y}px"><div class="pt-sheet"><canvas width="${W}" height="${H}" role="img" aria-label="${ALT[0]}"></canvas><div class="pt-rim"></div><div class="pt-shade"></div>${tabs(NAMES, 0)}</div><div class="now"></div></div>`;
   cutTabs(el);
-  return { el, th, drawn: [0, 0], cv: $$('.pt-sheet>canvas', el), rail: $('.rail', el), say: $('.say', el), sheets: $$('.pt-sheet', el) };
+  // `side`: what is on each side of the paper, kept whole and out of sight; the paper itself shows the one that is up.
+  return { el, th, drawn: [0, 0], side: [0, 1].map(() => Object.assign(document.createElement('canvas'), { width: W, height: H })), cv: $('.pt-sheet>canvas', el), rail: $('.rail', el), say: $('.say', el), sheet: $('.pt-sheet', el) };
 });
+const show = (p) => p.cv.getContext('2d').setTransform(1, 0, 0, 1, 0, 0) || p.cv.getContext('2d').drawImage(p.side[S.side], 0, 0);
 function draw() {
   for (const p of phones) { if (getComputedStyle(p.el).display === 'none') continue; const k = S.side, to = S.at[k];
-    if (p.drawn[k] !== to || !to) { paintSide(p.cv[k], SIDES[k], to, PAPER, to < p.drawn[k] ? 0 : p.drawn[k]); p.drawn[k] = to; } rail(p.rail, p.th === 'dark'); }
+    if (p.drawn[k] !== to || !to) { paintSide(p.side[k], SIDES[k], to, PAPER, to < p.drawn[k] ? 0 : p.drawn[k]); p.drawn[k] = to; } show(p); rail(p.rail, p.th === 'dark'); }
 }
 function turn(side) {
   if (side === S.side || S.turning) return;
-  const was = S.side, up = (p) => p.sheets.forEach((x, i) => { x.inert = i !== side; x.style.visibility = ''; });
-  const over = () => { if (S.side === side) return; S.side = side; for (const p of phones) p.say.hidden = !side; draw(); };      // half way: the other side's play bar and its line
-  if (still) { over(); phones.forEach(up); return; }
-  S.turning = true; paintSides(side); let left = phones.length;
-  for (const p of phones) spin(p.sheets[was], p.sheets[side], side ? 1 : -1, 820, over, () => { up(p); if (--left) return; S.turning = false; S.on = true; draw(); });
+  // Edge-on: the other side's ink, its tab, its play bar and its line, all at once.
+  const over = () => { if (S.side === side) return; S.side = side; for (const p of phones) { p.say.hidden = !side; tabOn(p.sheet, side); p.cv.setAttribute('aria-label', ALT[side]); } draw(); };
+  if (still) return over();
+  S.turning = true; let left = phones.length;
+  for (const p of phones) spin(p.sheet, side ? 1 : -1, 820, over, () => { if (--left) return; S.turning = false; S.on = true; draw(); });
 }
-// What is on the far side is on it before it comes round.
-function paintSides(k) { for (const p of phones) { paintSide(p.cv[k], SIDES[k], S.at[k], PAPER, 0); p.drawn[k] = S.at[k]; } }
+// Both sides as they stand, painted afresh.
+function paintSides(k) { for (const p of phones) { paintSide(p.side[k], SIDES[k], S.at[k], PAPER, 0); p.drawn[k] = S.at[k]; } }
 const ICON = { play: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M8 5.500v13l10.500-6.500Z"/></svg>', pause: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg>' };
 $('#try').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (b) return turn(+b.dataset.side);

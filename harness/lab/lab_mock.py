@@ -22,11 +22,12 @@ class Q(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Q, directory=ROOT))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f"http://127.0.0.1:{srv.server_port}/index.html"
-AT = [0, 220, 330, 395, 425, 490, 600, 830]
+AT = [0, 230, 340, 395, 412, 428, 480, 600, 840]
 LIVE = "[...document.querySelectorAll('#try .ph')].find(x => getComputedStyle(x).display !== 'none')"
-FIT = "() => { const e = " + LIVE + "; return [...e.querySelectorAll('.pt-sheet')].filter(s => !s.inert)[0].querySelectorAll('.pt-tab').length && [...[...e.querySelectorAll('.pt-sheet')].filter(s => !s.inert)[0].querySelectorAll('.pt-tab')].map(t => { const w = t.getBoundingClientRect(), s = t.querySelector('span').getBoundingClientRect(), side = 28 * .46; return { word: t.textContent, tab: +w.width.toFixed(1), letters: +s.width.toFixed(1), 'air left': +(s.left - w.left - side).toFixed(1), 'air right': +(w.right - s.right - side).toFixed(1) }; }); }"
-SEEN = "() => { const e = " + LIVE + ", r = e.querySelector('.stage').getBoundingClientRect(); return { 'tabs that can be seen': [...e.querySelectorAll('.pt-tabs')].filter(t => getComputedStyle(t).visibility === 'visible').map(t => [...t.children].map(b => b.textContent + (b.classList.contains('pt-on') ? ' (on)' : '')).join(', ')), 'under a finger at the words tab': (document.elementFromPoint(r.left + r.width / 2 + 42, r.top - 14) || {}).textContent, paper: getComputedStyle([...e.querySelectorAll('.pt-sheet')].find(s => !s.inert)).transform }; }"
-TAB = "(i) => { const e = " + LIVE + ", t = [...e.querySelectorAll('.pt-sheet')].find(s => !s.inert).querySelector('.pt-tab[data-side=\"' + i + '\"]').getBoundingClientRect(); return [t.left + t.width / 2, t.top + t.height / 2]; }"
+FIT = "() => { const e = " + LIVE + "; return [...e.querySelectorAll('.pt-tab')].map(t => { const w = t.getBoundingClientRect(), s = t.querySelector('span').getBoundingClientRect(), side = 28 * .46; return { word: t.textContent, tab: +w.width.toFixed(1), letters: +s.width.toFixed(1), 'air left': +(s.left - w.left - side).toFixed(1), 'air right': +(w.right - s.right - side).toFixed(1) }; }); }"
+SEEN = "() => { const e = " + LIVE + ", r = e.querySelector('.stage').getBoundingClientRect(); return { 'tabs that can be seen': [...e.querySelectorAll('.pt-tabs')].filter(t => getComputedStyle(t).visibility === 'visible').map(t => [...t.children].map(b => b.textContent + (b.classList.contains('pt-on') ? ' (on)' : '')).join(', ')), 'under a finger at the words tab': (document.elementFromPoint(r.left + r.width / 2 + 42, r.top - 14) || {}).textContent, paper: getComputedStyle(e.querySelector('.pt-sheet')).transform }; }"
+UNDER = "() => { const e = " + LIVE + "; return [...e.querySelectorAll('.pt-tab')].map(t => { const r = t.getBoundingClientRect(), x = document.elementFromPoint(r.left + r.width / 2, r.top + 12); return t.textContent + ': ' + (x ? x.tagName + ' ' + x.textContent : null); }); }"
+TAB = "(i) => { const e = " + LIVE + ", t = e.querySelector('.pt-tab[data-side=\"' + i + '\"]').getBoundingClientRect(); return [t.left + t.width / 2, t.top + t.height / 2]; }"
 
 
 def strip(frames, name):
@@ -38,7 +39,7 @@ def strip(frames, name):
         x += f.width + 8
     o.save(os.path.join(OUT, name + ".png"))
     if os.environ.get("PRINT"):
-        o.thumbnail((2000, 2000))
+        o.thumbnail((3400, 3400))
         raw = io.BytesIO()
         o.save(raw, "JPEG", quality=82)
         t = base64.b64encode(raw.getvalue()).decode()
@@ -76,6 +77,7 @@ with sync_playwright() as p:
                 shots.append(Image.open(io.BytesIO(q.screenshot(clip=clip))).convert("RGB"))
             print("   ", way, q.evaluate(SEEN))
             q.clock.run_for(2600)
+            print('       a moment later, under a finger:', q.evaluate(UNDER))
             shots.append(Image.open(io.BytesIO(q.screenshot(clip=clip))).convert("RGB"))
             if way == "over" or not face:
                 strip(shots, name + "-" + way)

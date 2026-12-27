@@ -24,17 +24,20 @@ function cutTabs(root) {
     }
   }
 }
-/* THE TURN: THE WHOLE PAPER, ITS TABS WITH IT, HALF WAY ROUND: 180 degrees. ONLY ONE SIDE IS EVER THERE: the one you see goes out to
-   edge-on, the other takes its place at that moment, edge-on too, and comes in. So nothing of the far side can show through (an
-   iPhone drew the back of the tabs through the paper, Dec 27). `way`: the edge you press goes away from you. */
-function spin(from, to, way, ms, half, done) {
-  let over = false; const t0 = performance.now(), ease = (x) => (1 - Math.cos(Math.PI * x)) / 2, shade = (el, a) => { el.style.setProperty('--turned', a.toFixed(3)); };
-  const pose = (el, deg) => { el.style.transform = deg ? `perspective(1500px) rotateY(${deg.toFixed(2)}deg)` : ''; shade(el, Math.abs(Math.sin(deg * Math.PI / 180))); };
+/* Which of the two is on, said again: they are one width, so nothing moves. */
+function tabOn(root, side) { root.querySelectorAll('.pt-tab').forEach((t, i) => { t.classList.toggle('pt-on', i === side); t.setAttribute('aria-pressed', i === side); }); }
+/* THE TURN: THE WHOLE PAPER, ITS TABS WITH IT, HALF WAY ROUND: 180 degrees. THERE IS ONE PAPER, NEVER TWO BACK TO BACK: as it is
+   edge-on, when nothing of it can be seen, `half` puts on it what is on its other side, and it comes round from there. Two sheets,
+   one hidden behind the other, showed through on an iPhone (Dec 27: the back's tabs, mirrored; then a frame of its ink).
+   `way`: 1 or -1, so that the edge you press goes away from you. */
+function spin(el, way, ms, half, done) {
+  let over = false; const t0 = performance.now(), ease = (x) => (1 - Math.cos(Math.PI * x)) / 2;
   (function step(now) {
     const x = Math.min(1, Math.max(0, (now - t0) / ms)), a = 180 * ease(x), far = a >= 90;
     if (far && !over) { over = true; half(); }
-    from.style.visibility = far ? 'hidden' : 'visible'; to.style.visibility = far ? 'visible' : 'hidden';
-    pose(from, far ? 0 : way * a); pose(to, far ? way * (a - 180) : 0);
-    if (x < 1) requestAnimationFrame(step); else { pose(from, 0); pose(to, 0); done(); }
+    const deg = way * (far ? a - 180 : a);
+    el.style.transform = x < 1 ? `perspective(1500px) rotateY(${deg.toFixed(2)}deg)` : '';
+    el.style.setProperty('--turned', x < 1 ? Math.abs(Math.sin(a * Math.PI / 180)).toFixed(3) : '0');
+    if (x < 1) requestAnimationFrame(step); else done();
   })(t0);
 }
