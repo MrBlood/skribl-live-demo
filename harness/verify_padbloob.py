@@ -776,9 +776,9 @@ with sync_playwright() as pw:
             p.ctx.close()
 
         # Safari's own card, "Keep it on your Home Screen", stood over the styles, and a press on one was a press on it (Apple's own iPhone).
-        p = Pad(b, **PHONE)
-        p.pg.evaluate("() => { document.getElementById('homeScreenBanner').hidden = false; }")
-        card = [p.pg.evaluate("() => getComputedStyle(document.getElementById('homeScreenBanner')).opacity")]
+        p = Pad(b, user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1", **PHONE)
+        waits.until(p.pg, "() => !document.getElementById('homeScreenBanner').hidden", "Safari's card", 9000)
+        card = [p.pg.evaluate("() => document.getElementById('homeScreenBanner').hidden ? 'never came' : getComputedStyle(document.getElementById('homeScreenBanner')).opacity")]
         p.turn()
         p.pg.click("#blStyleBtn")
         waits.settle(p.pg, 700)
@@ -799,8 +799,9 @@ with sync_playwright() as pw:
             lay.append(p.pg.evaluate("() => { const t = document.getElementById('toast').getBoundingClientRect(), s = document.getElementById('modeTab').getBoundingClientRect(), m = document.querySelector('.mode-side[data-side=\"bloob\"]').getBoundingClientRect(), at = document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2); return [t.top - s.bottom, document.getElementById('modeTab').classList.contains('away'), !!at && !!at.closest('.mode-side')]; }"))
             p.turn()
             lay[-1].append(p.pg.evaluate("() => SkriblSides.side()"))
-            p.pg.evaluate("() => { showToast('Said'); return new Promise((ok) => setTimeout(() => { showToast('Said again, over it'); setTimeout(ok, 120); }, 400)); }")
-            lay[-1].append(p.pg.evaluate("() => document.getElementById('toast').getBoundingClientRect().top - document.getElementById('modeTab').getBoundingClientRect().bottom"))
+            # (One said over another: read as each frame is painted, not as it is made.)
+            lay[-1].append(p.pg.evaluate("""() => { showToast('Said'); return new Promise((ok) => setTimeout(() => { let n = 0, least = 1e9; const c = new MessageChannel(), go = () => requestAnimationFrame(() => c.port2.postMessage(0));
+              c.port1.onmessage = () => { least = Math.min(least, document.getElementById('toast').getBoundingClientRect().top - document.getElementById('modeTab').getBoundingClientRect().bottom); if (n++ < 12) go(); else ok(least); }; showToast('Said again, over it'); go(); }, 400)); }"""))
             p.ctx.close()
         check("what is said (Done's line, any other) comes in under the two tabs, a phone and a desk, and Bloob can be pressed while it is up", all(v[0] >= 4 and v[1:4] == [False, True, "bloob"] and v[4] >= 0 for v in lay), json.dumps(lay))
 
@@ -884,6 +885,7 @@ with sync_playwright() as pw:
         p.pg.close()
         # ...and as the writing stops, with nothing turned and nothing opened (a phone's own check mark).
         p = Pad(b, ctx=c, before=again)
+        p.pg.wait_for_timeout(3400)      # (past the moment a page sends what it owed as it opened)
         waits.until(p.pg, "() => document.querySelector('.mode-side') && !SkriblSavedDrafts.keeping()", "the piece")
         p.turn(); p.pg.evaluate("() => { SkriblSides.words.start(); document.execCommand('selectAll'); }"); p.pg.keyboard.type("Last")
         n = len(sent)
