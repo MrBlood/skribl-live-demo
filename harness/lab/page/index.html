@@ -182,7 +182,7 @@ const told = () => { $('#say4').innerHTML = `<b>${TOLD[S.place][0]}</b> ${TOLD[S
 $('#themes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || S.turning) return; S.th = b.dataset.th; theme(); });
 // The phone stands on whole pixels, whatever the words above it come to: on a fraction of one, an iPhone's engine draws the paper a pixel
 // higher the moment it moves (Dec 27).
-const fit = () => { const w = $('main').clientWidth, t = $('#try'); t.style.setProperty('--fit', innerWidth < 900 ? Math.min(1.08, w / 402) : 1); t.style.marginTop = ''; const y = t.getBoundingClientRect().top + scrollY; t.style.marginTop = (Math.ceil(y) - y).toFixed(3) + 'px'; };
+const fit = () => { const w = $('main').clientWidth, t = $('#try'); t.style.setProperty('--fit', innerWidth < 900 ? Math.min(1.08, w / 402) : 1); t.style.paddingTop = ''; const y = t.getBoundingClientRect().top + scrollY; t.style.paddingTop = (Math.ceil(y) - y).toFixed(4) + 'px'; };
 // On a post it plays from the start; in the Pad the drawing is there whole, and two and a half lines are written.
 const place = (n) => { S.place = n; S.side = 0; S.at = n === 'pad' ? [END[0], 9300] : still || n === 'home' ? END.slice() : [0, 0]; S.on = n === 'post'; $$('button', $('#places')).forEach((b) => b.setAttribute('aria-pressed', b.dataset.place === n)); build(); theme(); told(); tags(); fit(); };
 $('#places').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || S.turning || b.dataset.place === S.place) return; place(b.dataset.place); });
