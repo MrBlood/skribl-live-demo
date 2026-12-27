@@ -1,8 +1,8 @@
 # Next session: where the handoff is
 
 The handoff is the newest "Handoff" entry at the bottom of `DECISIONS.md`
-(as of Dec 27, late morning: "Handoff, Dec 27 late morning"; what it does
-not repeat is in "Handoff, Dec 27 morning" and the ones that entry names), and
+(as of Dec 27, afternoon: "Handoff, Dec 27 afternoon"; what it does
+not repeat is in "Handoff, Dec 27 late morning" and the ones that entry names), and
 how to work is `WORKING-AGREEMENTS.md`.
 Read `docs/MISSION.md` first, then that entry, then `START-HERE.md`, as
 WORKING-AGREEMENTS' read order says.
@@ -20,7 +20,7 @@ WORKING-AGREEMENTS.md, "Max effort, always"): `create_session` with
 back. The level is not handed down from the session that opens it. And the
 note's first paragraph after "new session" is always the one about it.
 
-The first message of the session after Dec 27's late morning, whole. It is
+The first message of the session after Dec 27's afternoon, whole. It is
 written in the owner's voice because that is the note's form. THE OWNER DID
 NOT TYPE IT: their yeses are in the record, quoted and dated, never here.
 (The ones before it are in this file's history: `git log -p
@@ -33,10 +33,10 @@ from the newest handoff:
     (get_session). If it isn't max, that is your first line to me.
 
     READ FIRST: docs/MISSION.md to the end of "Saying it back", then in
-    DECISIONS.md "Handoff, Dec 27 late morning" and the entry just above
-    it ("Typing a Bloob, tried first"), then FUTURE.md 6az, whole ("THE
-    PAD'S SIDE, READ OFF ITS CODE" is your map). WORKING-AGREEMENTS.md
-    loads itself. START-HERE.md is long: read the rows your change touches.
+    DECISIONS.md "Handoff, Dec 27 afternoon" and the entry just above it
+    ("The Bloob in the Pad"), then FUTURE.md 6az's numbered steps.
+    WORKING-AGREEMENTS.md loads itself. START-HERE.md is long: read the
+    rows your change touches. That is all; the rest is looked up.
 
     WHAT YOU START NEXT IS WHAT I NAMED NEXT, and a piece that is written
     and green goes in before the next one is opened.
@@ -46,18 +46,23 @@ from the newest handoff:
     a run every few minutes, and do not send "still running" notes. Start
     no helper unless I say so.
 
-    BEFORE ANYTHING: read main's newest run, every job, and look at
-    blooby.app from outside: strangers should see only the "Coming soon."
-    splash, and its files should be main's.
+    BEFORE ANYTHING: read main's newest run, every job (its WebKit lane has
+    new rows, "THE BLOOB IN THE PAD"), and look at blooby.app from outside:
+    strangers should see only the "Coming soon." splash, and its files
+    should be main's.
 
-    THEN: what I say about typing on my phone (Settings, Running Blooby,
-    To try), if I have said it: mend that first.
+    THEN: what I say of the Bloob on my phone, if I have said it: mend that
+    first.
 
-    THEN: THE BLOOB IN THE PAD, FUTURE.md 6az's step 1: the two tabs, the
-    glide, the words typed on the paper with their own tools, kept with
-    the drawing on this device, in the Studio's drafts and in the .skribl
-    file. The look is agreed. Try it on Apple's iPhone before mine, and
-    show me pictures before it goes in.
+    THEN: HOW IT WORKS ON AN iPHONE, a small one: a file of it lost once
+    never comes again until the page is opened anew, so Retry does nothing.
+    The cause, the mend and how to ask an iPhone's engine are in the
+    handoff. It merges on green.
+
+    THEN: THE BLOOB IN FLIP, FUTURE.md 6az's step 2: one for the whole
+    flip, from the one module. The look is agreed. Try it on Apple's iPhone
+    before mine (harness/lab/pad on cal/lab-iphone-engine), look at its
+    pictures close to, and show me pictures before it goes in.
 
     Nothing anybody makes is ever lost to it. Speed fixes merge on green;
     anything I would see differently, show me first.
