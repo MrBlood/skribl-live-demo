@@ -80056,3 +80056,65 @@ about as quick as every later one.
 ALSO HERE, a check's: `verify_postwords` was red on main once, on a commit of notes alone, in the order two tabs' drawings opened
 in. Both drawings and their words were safe. Made to happen (a late save of the first tab's), then its rows ask what they are for:
 each drawing's words are its own, whichever opens first.
+
+## After v331 -- Flip writes a photo once, and each flip has its own (the developer audit's fifth, on Flip; Dec 26, night)
+
+THE OWNER'S WORDS FOR IT, in the note that opened the session: "a flip with a photo writes the whole photo again with every line, 5 MB a
+time, and it is the last way we know to lose something". Both halves were one cause. Flip kept a photo by writing THE WHOLE FLIP to this
+browser's store, its photo inside it as text, at every save, in ONE PLACE for every tab and every flip. So:
+- a line drawn over a photo cost megabytes;
+- two tabs, two photos named image.jpg (an iPhone names them all alike), and one flip came back over the other's;
+- a flip that waited could not say which photo was its own, so "Keep for later" could not file it;
+- and THE LAST LOSS: New pressed before a phone had handed the photo back, and the one place was the new flip's. The Studio, promised the
+  first, got it without its photo. (`verify_studio` 27 had the scene for the Pad, and skipped Flip with a note saying why.)
+
+NOW, AS THE PAD SINCE DEC 25: a photo, a song and a wrapping paper each have a key of their own, the bytes go there once, set out as the
+file is picked, the slot's small copy names them, AND A SAVE IS THAT COPY ALONE. The paper's half was the Pad's own code and is one file
+for both editors now (`lib/wrapbytes.js`, moved whole, before anything of Flip's was touched, the Pad's suites green over it); the photo's
+and the song's is `lib/ownfile.js`, a keeper each; the rule for what may be thrown away was shared already (`lib/othertab.js` bytes()).
+
+BEFORE AND AFTER, a phone's page four times slower, a 3.7 MB photo, five lines drawn a breath apart, main and this in turns, three each:
+      written to the store for the five lines    24.8 MB, in five writes    nothing
+      the longest frame as a line is saved       67 to 83 ms                17 ms: none dropped
+      from the pick to the photo being safe      1.3 s                      0.9 to 1.1 s
+
+WHAT A PERSON HAS ALREADY IS READ AS IT WAS KEPT. A flip from before names its files by name alone; they are read out of the old record,
+and each is given a key of its own a few seconds later, saying nothing. The old record is moved, never deleted (a page of the version
+before may be open beside this one). If the store will not take the new keys, the old names stand.
+
+READ AGAIN BY ITS OWN AUTHOR, TWICE, BEFORE THE LONG RUN, as somebody would who meant to lose a photo by it. TWO WAYS TO GET THE WRONG
+PHOTO, one of them there all along:
+- A FILE OR A DRAFT OPENED OVER A FLIP WHOSE PHOTO HAD NOT COME BACK WAS OWED THAT PHOTO, and at the next opening it was laid under the new
+  pages. A new flip owes nothing of the last one's now (`applyPayload`); one that will not go in leaves it owed what it was.
+- a draft with a photo, opened over a flip with another, was named by the other's key until its first save.
+And, each with a row:
+- a store that refused once as the old record was asked for was never asked again that visit;
+- a picked file set out at the save, 0.8 s after the pick: at the pick now, and a paper at its change, as the Pad's;
+- New's Undo wrote the photo and the song again under new keys, and a page closed in that moment had neither: they come back under the
+  keys they had, nothing written, even where the write was still out as New was pressed;
+- a photo picked from a file since moved or thrown away could not be written a second time: it is made from what the page holds;
+- a paper slow to come back was called missing while it was on its way; an old flip's new key, refused, turned the pill amber for a photo
+  that was kept.
+
+AND A FILE THAT SHUT FLIP FOR GOOD, found because one of these rows was made carelessly: a `.skribl` with a hole where one point of a line
+should be was "Could not read file", its page stayed, was KEPT, and Flip never opened again in that browser. It is refused at the one
+question both editors ask of a file before a drawing makes way for it (`lib/savedrafts.js` fileKind). None of ours is ever written so.
+
+SHOWN RED: thirty-five breaks, each part taken out on a copy with a server of its own, every one by a row of `verify_flipbytes.py` (36 rows)
+or of the two suites a file's own question lives in. THREE WERE GREEN AT FIRST, and each time the row was at fault: it looked after a line had been
+drawn, and the line did the work; it counted the old record's moving as the new key's try; it asked inside the five seconds in which every
+opening tidies anyway.
+
+REHEARSED (`harness/tools/rehearse.py`, which has a flip now beside its Pad, 44 of 44): Flip's page of the version before left open, over a photo,
+with a song, wrapped; this tree's Flip beside it, the same flip, whole; the old page draws on, and its flip comes back whole; another photo
+and another paper; the version before put back, which asks for the photo by name and never lays another, and a line drawn there; this tree
+again, and every line is over the photo, the song and the paper last given it.
+
+NOT READ COLD BY ANOTHER, and so not called fixed (WORKING-AGREEMENTS; the Pad's own had seven faults found that way): a helper is the
+owner's word, asked for that night.
+
+ALSO HERE, two checks that went red on main on commits with nothing wrong in them, each made to happen on purpose, to the letter, and then
+mended:
+- `verify_studio2`, the menu's Save with the photo missing: the word it says had come and gone before a held-up runner looked. What is
+  said is written down in the page as it is seen.
+- `verify_socialmentions`, the @ list's fade: it watched for 1.6 seconds from before the @ was typed. It watches until the list is whole.
