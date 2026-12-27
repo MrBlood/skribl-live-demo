@@ -157,7 +157,7 @@ with app.test_request_context("/"):
 
 
 def blooby_server():
-    """A server of the smoke's own, and its two members' cookies: (its address, the cookie's name, {handle: value})."""
+    """A server of the smoke's own, and its two members' cookies: (its address, the cookie's name, {handle: value}, its log)."""
     import owndb
     tmp = tempfile.mkdtemp(prefix="smoke-blooby-")
     own = owndb.fresh(os.path.join(tmp, "site.db"))
@@ -192,7 +192,7 @@ def blooby_server():
             time.sleep(0.25)
     else:
         raise RuntimeError(f"the smoke's own site on {port} did not answer: {open(os.path.join(tmp, 'server.log')).read()[-400:]}")
-    return base, who["cookie"], who["people"]
+    return base, who["cookie"], who["people"], log.name
 
 
 #: One finger, played by events of a finger's shape made in the page: down at (x, y0), drawn to y1 in steps, each on
@@ -397,7 +397,7 @@ with sync_playwright() as p:
         done(pg)
 
     # ---------------------------------------------------------------- BLOOBY'S OWN PAGES
-    site = {"base": "", "post": "", "hill": ""}
+    site = {"base": "", "post": "", "hill": "", "log": ""}
     LINE = "A hill, and the moon over it."
     OPEN_MAKE = "() => [...document.querySelectorAll('[data-make]')].find(m => m.getClientRects().length).click()"
     WORDS = "() => document.getElementById('composeWords').value"
@@ -497,7 +497,7 @@ with sync_playwright() as p:
         return pg.url.split("?")[0].rstrip("/").split("/")[-1]
 
     def blooby_poem():
-        site["base"], site["cookie"], site["people"] = blooby_server()
+        site["base"], site["cookie"], site["people"], site["log"] = blooby_server()
         print(f"    (the smoke's own site: {site['base']}, two members made without a passkey)")
         mira = member("mira")
         pg = opened(mira, "/")
@@ -664,6 +664,42 @@ with sync_playwright() as p:
         done(pg)
         mira.close()
 
+    def blooby_ahead():
+        # THE PAD'S FILES WHILE THE SPLASH PLAYS (the owner's idea, Dec 26; social/static/compose.js bringPad; every other
+        # row of it is verify_socialapp 24's). Asked of this engine: is the file a page fetched quietly the one the Pad
+        # then finds? COUNTED AT THE SERVER, by its log. A BROWSER KEPT ON DISK, as a phone's is: this engine keeps no
+        # files at all for a private one, and would say no to a question nobody asked.
+        def asked(since, files):
+            with open(site["log"], encoding="utf-8", errors="replace") as fh:
+                fh.seek(since)
+                got = [ln.split('"GET ', 1)[1].split(" ", 1)[0] for ln in fh if '"GET ' in ln]
+            return [f for f in files if f in got]
+        kept = getattr(p, ENGINE).launch_persistent_context(tempfile.mkdtemp(prefix="smoke-kept-"), **device)
+        try:
+            kept.add_cookies([{"name": site["cookie"], "value": site["people"]["mira"], "url": site["base"], "httpOnly": True, "sameSite": "Lax"}])
+            kept.add_init_script("Object.defineProperty(navigator, 'standalone', { get: () => true });")
+            since = os.path.getsize(site["log"])
+            pg = opened(kept, "/", settle=0)
+            splash = pg.evaluate("() => document.documentElement.classList.contains('is-splashing')")
+            try:
+                pg.wait_for_function("() => localStorage.getItem('blooby.pad')", timeout=30000)
+            except Exception:  # noqa: BLE001 -- the row says nothing was noted
+                pass
+            files = (pg.evaluate("() => localStorage.getItem('blooby.pad')") or "").split("\n")
+            came = asked(since, files)
+            pg.wait_for_function("() => !document.documentElement.classList.contains('is-splashing')", timeout=15000)
+            since = os.path.getsize(site["log"])
+            make(pg)
+            pg.tap("#composeSheet [data-compose-open=pad]")
+            fr = the_editor(pg)
+            again = asked(since, files)
+            check("the app opened: the Pad's files come while its splash plays, and Draw then asks the server for none of them",
+                  splash and len(files) > 40 and came == files and bool(fr) and not again,
+                  f"splash {splash}; {len(came)} of {len(files)} came; Draw asked again for {len(again)}: {again[:3]}")
+            done(pg)
+        finally:
+            kept.close()
+
     print("\nTHE PAD")
     section("the Pad", pad, left_open)
     print("\nFLIP")
@@ -684,6 +720,8 @@ with sync_playwright() as p:
         section("Blooby, the rooms", blooby_rooms, left_open)
         print("\nBLOOBY: THE APP'S PULL, AND THE PHONE'S STOPWATCH")
         section("Blooby, the app", blooby_app, left_open)
+        print("\nBLOOBY: THE PAD'S FILES, WHILE THE SPLASH PLAYS")
+        section("Blooby, the Pad's files", blooby_ahead, left_open)
 
     print("\nEVERY PAGE")
     for rec in pages_seen:

@@ -3179,6 +3179,33 @@ around your Flask app (middleware), pass the Flask app itself; for anything
 that is not a Flask app with Skribl mounted it does nothing and returns 0.
 Skribl's own `gunicorn.conf.py` does this and logs the count and the time.
 
+### The Pad's files, ahead of the Pad (`/skribl-pad/files`)
+
+The first time somebody opens the Pad, and the first time after you update
+Skribl, their browser fetches about half a megabyte of scripts and styles
+before they can draw. If a page of yours comes before the Pad and has a quiet
+moment, it can bring them then. `GET /skribl-pad/files` is the list: every
+script and style the Pad's page asks for before it can be drawn on, in its
+order, one address a line, as text. Ask it with the flags you open the Pad
+with, fetch each, and the browser's own cache hands them over when the Pad
+asks:
+
+```js
+fetch('/skribl-pad/files?compose=1').then(function (r) { return r.text(); }).then(function (list) {
+  list.split('\n').forEach(function (url) { fetch(url, { priority: 'low' }); });
+});
+```
+
+Nothing of them runs until the Pad does. Every address carries its content's
+hash, so keep the list you fetched last and fetch nothing while it is the same;
+after an update only what changed comes down. The answer is never kept, and it
+hands out no CSRF token, so it can be asked for behind any page of yours.
+Mounted under a prefix it moves with the rest
+(`url_for("skribl.skribl_pad_files", compose=1)`). The Skribl site does this
+while its Home Screen app's splash plays (`social/static/compose.js`,
+`bringPad`), for people who are signed in and not where the browser says it is
+saving data.
+
 ### Your own scripts and styles, sent the same way (`pack_static`)
 
 If your site's files are written in comments as Skribl's are, they go out with

@@ -175,7 +175,17 @@ Chromium's virtual authenticator for the site's people.
      empty; the same on a page gone stale; with the line in view the line
      says it and no toast rises.
 
-  TWO FILES: this one runs every section but 21 to 23, verify_socialapp2.py
+  24. THE PAD'S FILES, HERE BEFORE THE PAD IS ASKED FOR (the owner's idea,
+     Dec 26: "Can it be loading that when splash is running?"; compose.js
+     bringPad, Skribl's own list /skribl-pad/files): the list is the page's
+     own and hands out no token; the app opened, each comes once while the
+     splash plays, none of it runs, and Draw then asks for none; opened again,
+     the list alone; after an update, what changed alone; one lost on the way
+     is not noted; in a tab, as a finger comes down on Make; nothing for a
+     phone saving data or somebody signed out, nor by a page in the list's
+     place. COUNTED AT THE SERVER, never timed.
+
+  TWO FILES: this one runs every section but 21 to 24, verify_socialapp2.py
   those, 10 in both (LATER, below).
 
 SOCIALAPP_PART=<n>[,<m>] runs those sections only (calibration); a section
@@ -217,7 +227,7 @@ PART = os.environ.get("SOCIALAPP_PART", "")
 # minutes. Every section makes the people it needs, so none leans on another.
 # SOCIALAPP_PART runs the sections it names, from either file. THE HALF RUNS
 # ITS OWN SECTIONS, a row at the end, holds each file to its half.
-LATER = frozenset({21, 22, 23})
+LATER = frozenset({21, 22, 23, 24})
 HALF = os.environ.get("SOCIALAPP_HALF", "1")
 if HALF not in ("1", "2"):
     sys.exit('SOCIALAPP_HALF names no half: "1" or "2"')
@@ -4019,6 +4029,219 @@ with sync_playwright() as pw:
             close_ctx(ctx, pg)
         except Exception as exc:  # noqa: BLE001
             stopped(23, exc)
+
+    if part(24, "the Pad's files come while the splash plays, or as a finger comes down on Make (the owner's idea, Dec 26)"):
+        try:
+            # WHAT THE SERVER WAS ASKED FOR says what came from the phone's own copy and what did not: nothing here is
+            # timed, and nothing is routed but where a row says so (a routed page keeps no copies at all).
+            LIST24 = "/skribl-pad/files?compose=1"
+            NOTED24 = "() => localStorage.getItem('blooby.pad')"
+            APP24 = (STANDALONE,)
+
+            def mark24():
+                return os.path.getsize(LOG)
+
+            def asked24(since, files):
+                """Since then: how often the list was asked for, and which of `files` the server was asked for, how often."""
+                with open(LOG, encoding="utf-8", errors="replace") as fh:
+                    fh.seek(since)
+                    got = re.findall(r'"GET (\S+) HTTP', fh.read())
+                return got.count(LIST24), {f: got.count(f) for f in files if f in got}
+
+            def launch24(ctx, queue=None):
+                """The app opened: a page of its own (a launch is a page the app has not had before), on Home. QUEUE: on a
+                phone's signal, and what each file was fetched as and where it stood in the browser's queue is put there."""
+                page = ctx.new_page()
+                page.on("pageerror", lambda e: ERRS.append(f"24, the app: {e}"))
+                if queue is not None:
+                    cdp = ctx.new_cdp_session(page)
+                    cdp.send("Network.enable")
+                    cdp.on("Network.requestWillBeSent", lambda e: queue.setdefault(
+                        e["request"]["url"].split(BASE)[-1], []).append((e.get("type"), e["request"]["initialPriority"])))
+                    cdp.send("Network.emulateNetworkConditions", {"offline": False, "latency": 40, "downloadThroughput": 300 * 1024,
+                                                                 "uploadThroughput": 100 * 1024})
+                page.goto(BASE + "/", wait_until="commit")
+                page.wait_for_function("() => document.readyState === 'complete' && !!window.SocialSheet", timeout=15000)
+                return page
+
+            def noted24(page, secs=20):
+                try:
+                    page.wait_for_function(NOTED24, timeout=secs * 1000)
+                except Exception:  # noqa: BLE001 -- the row says it was never noted
+                    pass
+                return page.evaluate(NOTED24)
+
+            def draw24(page):
+                """Make, then Draw: the Pad once it can be drawn on."""
+                page.wait_for_function("() => !document.documentElement.classList.contains('is-splashing')", timeout=12000)
+                page.tap("nav.nav .tab-make")
+                page.wait_for_function("() => { const m = document.getElementById('composeSheet'); return !!m && !m.hidden; }", timeout=10000)
+                page.wait_for_timeout(500)
+                page.tap("#composeSheet [data-compose-open=pad]")
+                end = time.time() + 30
+                while time.time() < end:
+                    fr = next((f for f in page.frames if "/skribl-pad" in (f.url or "") and "compose=1" in (f.url or "")), None)
+                    try:
+                        if fr:
+                            fr.wait_for_function("() => !!(window.__skriblBoot && window.__skriblBoot.pad)", timeout=1000)
+                            return True
+                    except Exception:  # noqa: BLE001 -- not yet
+                        pass
+                    page.wait_for_timeout(200)
+                return False
+
+            olga = member(b, "olga", "Olga Fenn")
+
+            # THE LIST IS THE PAGE'S OWN: read off the Pad's page by a reader that is not the one that made it.
+            import html.parser
+
+            class Names24(html.parser.HTMLParser):
+                def __init__(self):
+                    super().__init__()
+                    self.got = []
+
+                def handle_starttag(self, tag, attrs):
+                    a = dict(attrs)
+                    u = a.get("src") if tag == "script" else a.get("href") if tag == "link" and a.get("rel") == "stylesheet" else None
+                    if u and u not in self.got:
+                        self.got.append(u)
+            st24, h24, body24 = get(LIST24)
+            pst24, ph24, page24 = get("/skribl-pad?compose=1")
+            reader = Names24()
+            reader.feed(page24.decode("utf-8"))
+            files24 = body24.decode("utf-8").split("\n")
+            check("Skribl says which files the Pad asks for before it can be drawn on: every script and style its page names, in"
+                  " the page's order, one address a line, as text and never kept",
+                  st24 == 200 and files24 == reader.got and len(files24) > 40 and h24.get_content_type() == "text/plain"
+                  and h24.get("Cache-Control") == "no-store",
+                  f"{st24} {h24.get_content_type()} {h24.get('Cache-Control')}; {len(files24)} listed, {len(reader.got)} on the page;"
+                  f" apart {sorted(set(files24) ^ set(reader.got))[:4]}")
+            check("...and it hands out no token, as the page does (asked for behind a page, it could land after the Pad's own)",
+                  not h24.get_all("Set-Cookie") and any("skribl_csrf=" in c for c in (ph24.get_all("Set-Cookie") or [])),
+                  f"the list set {h24.get_all('Set-Cookie')}; the page set {len(ph24.get_all('Set-Cookie') or [])}")
+
+            # THE APP OPENED FOR THE FIRST TIME: while the splash plays, each once; nothing of it runs or shows.
+            # What had come, to its last byte, at the moment the list was noted:
+            WHOLE24 = """(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) {
+              if (k === 'blooby.pad') window.__whole = performance.getEntriesByType('resource').filter(e => e.responseEnd > 0)
+                .map(e => { const u = new URL(e.name); return u.pathname + u.search; });
+              return set.call(this, k, v); }; })()"""
+            ctx, pg = browser_as(b, olga, "phone", "light", ua=IPHONE_UA, init=APP24 + (WHOLE24,))
+            since, queue24 = mark24(), {}
+            app = launch24(ctx, queue24)
+            playing = app.evaluate("() => document.documentElement.classList.contains('is-splashing')")
+            noted = noted24(app)
+            lists, came = asked24(since, files24)
+            ran = app.evaluate("""(files) => ({ tags: [...document.querySelectorAll('script[src], link[rel=stylesheet]')]
+                .map(e => e.getAttribute('src') || e.getAttribute('href')).filter(u => files.includes(u)).length,
+              pad: !!(window.__skriblBoot && window.__skriblBoot.pad), over: !document.getElementById('composePad').hidden }) """, files24)
+            home24 = Names24()
+            home24.feed(app.content())
+            check("the app opened: while its splash plays, the list is asked for once and every file on it comes, once each;"
+                  " what has come whole is noted; and none of it runs or shows",
+                  playing and lists == 1 and noted == "\n".join(files24) and set(came) == set(files24)
+                  and all(n == 1 for f, n in came.items() if f not in home24.got)
+                  and ran["tags"] == len(set(files24) & set(home24.got)) and not ran["pad"] and not ran["over"],
+                  json.dumps({"splash": playing, "lists": lists, "files": len(came), "of": len(files24),
+                              "twice": {f: n for f, n in came.items() if n > 1 and f not in home24.got}, "noted": bool(noted), "ran": ran}))
+            whole24 = set(app.evaluate("() => window.__whole || []"))
+            check("...noted only once every one of them is here to its last byte", set(files24) <= whole24,
+                  f"noted with {len(set(files24) - whole24)} of {len(files24)} still coming: {sorted(set(files24) - whole24)[:3]}")
+            queued = {f: [q for t, q in queue24.get(f, []) if t == "Fetch"] for f in files24}
+            check("...each fetched behind everything else (low in the browser's queue, where a fetch of its own is high)",
+                  all(q and set(q) <= {"Low", "VeryLow"} for q in queued.values()),
+                  f"{sorted({x for q in queued.values() for x in q})}; not fetched {[f for f, q in queued.items() if not q][:3]}")
+            since = mark24()
+            ready = draw24(app)
+            _l, again = asked24(since, files24)
+            check("...so Draw asks the server for none of them, and the Pad can be drawn on", ready and not again,
+                  f"ready {ready}; asked again for {len(again)}: {list(again)[:4]}")
+            app.close()
+
+            # A LATER LAUNCH, the same build: the list alone.
+            since = mark24()
+            app = launch24(ctx)
+            app.wait_for_timeout(2500)
+            lists, came = asked24(since, [f for f in files24 if f not in home24.got])
+            check("the app opened again, nothing changed: the list is asked for and nothing else",
+                  lists == 1 and not came, f"lists {lists}; files {list(came)[:4]}")
+            app.close()
+
+            # AN UPDATE: a phone that holds every file but one (that one's address is new to it), and noted the list before.
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, olga, "phone", "light", ua=IPHONE_UA, init=APP24)
+            pg.goto(BASE + "/build.json")
+            new24 = next(f for f in files24 if "/app.js?" in f)
+            pg.evaluate("""async ([files, fresh]) => { for (const f of files) if (f !== fresh) await (await fetch(f)).arrayBuffer();
+              localStorage.setItem('blooby.pad', files.map(f => f === fresh ? f.replace(/v=\\w+/, 'v=0ld0ld00') : f).join('\\n')); }""", [files24, new24])
+            was24 = pg.evaluate(NOTED24)
+            since = mark24()
+            app = launch24(ctx)
+            try:
+                app.wait_for_function("(l) => localStorage.getItem('blooby.pad') === l", arg="\n".join(files24), timeout=20000)
+            except Exception:  # noqa: BLE001 -- the row says so
+                pass
+            lists, came = asked24(since, [f for f in files24 if f not in home24.got])
+            check("the first launch after an update brings the one file that changed and no other, and notes the new list",
+                  was24 != "\n".join(files24) and lists == 1 and came == {new24: 1} and app.evaluate(NOTED24) == "\n".join(files24),
+                  f"lists {lists}; came {came}; noted the new list {app.evaluate(NOTED24) == chr(10).join(files24)}")
+            close_ctx(ctx, app)
+
+            # WHAT DID NOT COME WHOLE IS NOT NOTED: one file lost on the way, and the next launch asks again.
+            ctx, pg = browser_as(b, olga, "phone", "light", ua=IPHONE_UA, init=APP24)
+            ctx.route("**" + new24.split("?")[0] + "*", lambda r: r.abort())
+            app = launch24(ctx)
+            app.wait_for_timeout(4000)
+            lost24 = app.evaluate(NOTED24)
+            ctx.unroute("**" + new24.split("?")[0] + "*")
+            app.close()
+            app = launch24(ctx)
+            check("a file lost on the way: nothing is noted, and the next launch brings them all",
+                  lost24 is None and noted24(app) == "\n".join(files24), f"noted with one lost: {bool(lost24)}")
+            close_ctx(ctx, app)
+
+            # A TAB HAS NO SPLASH: nothing at its load, and all of it as the finger comes down on Make.
+            ctx, pg = browser_as(b, olga, "phone", "light", ua=IPHONE_UA)
+            since = mark24()
+            go(pg, "/", wait=1500)
+            quiet = asked24(since, [f for f in files24 if f not in home24.got])
+            pg.evaluate("() => document.querySelector('nav.nav .tab-make').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))")
+            noted = noted24(pg)
+            lists, came = asked24(since, files24)
+            check("in a browser's tab, which has no splash: nothing is asked for as Home opens, and all of it as a finger comes"
+                  " down on Make", quiet == (0, {}) and lists == 1 and noted == "\n".join(files24) and set(came) == set(files24),
+                  f"at rest {quiet}; after the finger: lists {lists}, files {len(came)} of {len(files24)}, noted {bool(noted)}")
+            close_ctx(ctx, pg)
+
+            # NOBODY ELSE'S DATA: a phone that says it is saving it, and somebody signed out, are asked nothing for.
+            none24 = {}
+            for name24, who24, init24 in (("saving data", olga, APP24 + ("Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true });",)),
+                                          ("signed out", None, APP24)):
+                ctx, pg = browser_as(b, who24, "phone", "light", ua=IPHONE_UA, init=init24)
+                since = mark24()
+                app = launch24(ctx)
+                app.wait_for_timeout(2000)
+                app.evaluate("() => { const m = document.querySelector('nav.nav .tab-make'); if (m) m.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' })); }")
+                app.wait_for_timeout(1000)
+                none24[name24] = (app.evaluate("() => [document.documentElement.classList.contains('is-app'), !!document.querySelector('nav.nav .tab-make')]"),
+                                  asked24(since, [f for f in files24 if f not in home24.got]), app.evaluate(NOTED24))
+                close_ctx(ctx, app)
+            check("a phone that says it is saving data, and somebody signed out: nothing is asked for, by the splash or by Make",
+                  all(v == ([True, True], (0, {}), None) for v in none24.values()), json.dumps(none24))
+
+            # ANOTHER PAGE WHERE THE LIST SHOULD BE (the site locked again behind an open page, a sign-in that ended).
+            ctx, pg = browser_as(b, olga, "phone", "light", ua=IPHONE_UA, init=APP24)
+            ctx.route("**/skribl-pad/files*", lambda r: r.fulfill(status=200, content_type="text/html", body="<!doctype html>\n<title>Blooby</title>\n<p>Coming soon.</p>"))
+            seen24 = []
+            ctx.on("request", lambda r: seen24.append(r.url))
+            app = launch24(ctx)
+            app.wait_for_timeout(2500)
+            odd24 = [u for u in seen24 if "%3C" in u or "<" in u]
+            check("a page in the list's place is not taken for one: nothing is asked for by it, and nothing noted",
+                  any("/skribl-pad/files" in u for u in seen24) and not odd24 and app.evaluate(NOTED24) is None, f"asked {odd24[:3]}")
+            close_ctx(ctx, app)
+        except Exception as exc:  # noqa: BLE001
+            stopped(24, exc)
 
     if part(10, "no page errors, no console errors and no CSP violations"):
         try:

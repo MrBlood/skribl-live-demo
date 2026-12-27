@@ -1258,6 +1258,38 @@
   if (kept) adopt(function () { sheet.open(null); lift(); grow(); });
   else bring();
 
+  /* ---- THE PAD'S FILES, HERE BEFORE THE PAD IS ASKED FOR -------------------- */
+  /* THE OWNER'S IDEA (Dec 26: "Can it be loading that when splash is
+     running?", and that evening "If it is a good idea, yes"). The Pad's first
+     open, and the first after an update, waits on half a megabyte of files.
+     So they are fetched while the app's splash plays, and in a tab, which has
+     none, as a finger comes down on Make: Skribl says which they are
+     (skribl_pad_files, data-files), each is fetched behind everything else
+     into the browser's own cache, and nothing of them runs or shows. WHAT HAS
+     COME WHOLE IS NOTED (the list itself), so a later launch asks for the list
+     alone, and an update brings only what it changed. Not for somebody signed
+     out, who may never draw; nor on a phone that says it is saving data (an
+     iPhone does not say). */
+  var padAsked = false;
+  function bringPad() {
+    var at = doc.getElementById('composePad').getAttribute('data-files'), net = window.navigator.connection;
+    if (padAsked || signedOut || !at || !window.fetch || (net && net.saveData)) return;
+    padAsked = true;
+    function quietly(url) {
+      return fetch(url, { credentials: 'same-origin', priority: 'low' }).then(function (r) { if (!r.ok) throw r.status; return r; });
+    }
+    quietly(at).then(function (r) { return r.text(); }).then(function (list) {
+      if (!/^\/\S+\?v=/.test(list) || window.localStorage.getItem('blooby.pad') === list) return null;   // (or a page in its place)
+      return Promise.all(list.split('\n').map(function (url) {
+        return quietly(url).then(function (r) { return r.arrayBuffer(); });   // read to its end, so it is kept whole
+      })).then(function () { window.localStorage.setItem('blooby.pad', list); });
+    }).catch(function () { /* the Pad asks for them itself, as ever */ });
+  }
+  openers.forEach(function (o) { o.addEventListener('pointerdown', bringPad); });
+  if (doc.documentElement.classList.contains('is-splashing')) {
+    if (doc.readyState === 'complete') bringPad(); else window.addEventListener('load', bringPad);
+  }
+
   /* ---- Make, asked for by its address ------------------------------------- */
   /* MAKE YOUR OWN (the cohesion review's fifth decision, the owner's "All
      yes" to its mock, Dec 9): a drawing's link at the site's address says
