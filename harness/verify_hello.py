@@ -1316,6 +1316,12 @@ def _site_rows(bb, at_site, at_other):
     goes["the Saved line"] = rests(True, k)
     goes["the line gone"] = rests(False, k)
     narrow["after Done"] = k.evaluate(NARROW)
+    # (The one tab's foot is the paper's top edge on any part of a pixel, too: ITS FOOT, below.)
+    EDGE = """() => { const t = document.getElementById('modeTab').getBoundingClientRect(), f = document.querySelector('.canvas-wrap').getBoundingClientRect();
+      return { foot: Math.round(t.bottom * 1000) / 1000, paper: Math.round(f.top * 1000) / 1000, away: document.getElementById('modeTab').classList.contains('away') }; }"""
+    k.evaluate("() => { document.querySelector('.header').style.marginBottom = '7.3px'; }")
+    k.wait_for_timeout(500)
+    part = k.evaluate(EDGE)
     n.close()
     check("...and kept from the first touch on: in a post box on a 344 phone, where Add gives up its word once Play is in the "
           "bar (so halfway from the mark to Add has moved), the tab is where it stood before the line",
@@ -1348,11 +1354,10 @@ def _site_rows(bb, at_site, at_other):
     # ITS FOOT IS THE PAPER'S TOP EDGE WHEREVER THE PAPER IS. Tune open on a phone leaves the paper on a part
     # of a pixel (its drawer's height is not whole), and the last of the drawer's fall moves the paper without
     # resizing it: the tab's foot was rounded off the paper's edge and then left half a pixel into it. Which
-    # part of a pixel is the face's doing, so the paper is put on one here: the bar's own margin, 7.3px.
+    # part of a pixel is the face's doing, so the paper is put on one here: the bar's own margin, 7.3px. THE PAPER WITH
+    # TWO SIDES GOES TO THE NEAREST WHOLE ONE (lib/modetab.js whole: an iPhone's drawing hopped as it glided), its tabs with it.
     q.evaluate("() => { document.querySelector('.header').style.marginBottom = '7.3px'; }")
     q.wait_for_timeout(500)
-    EDGE = """() => { const t = document.getElementById('modeTab').getBoundingClientRect(), f = document.querySelector('.canvas-wrap').getBoundingClientRect();
-      return { foot: Math.round(t.bottom * 1000) / 1000, paper: Math.round(f.top * 1000) / 1000, away: document.getElementById('modeTab').classList.contains('away') }; }"""
     edge = {"the paper on a part of a pixel": q.evaluate(EDGE)}
     q.evaluate("() => { document.querySelector('.header').style.marginBottom = ''; }")
     q.wait_for_timeout(500)
@@ -1363,11 +1368,13 @@ def _site_rows(bb, at_site, at_other):
     q.evaluate("() => document.getElementById('tuneBtn').click()")
     q.wait_for_timeout(1000)
     edge["Tune shut"] = q.evaluate(EDGE)
+    edge["the one tab's"] = part
     check("...and its foot is the paper's top edge wherever the paper is: put on a part of a pixel (the bar's margin, 7.3px), the "
-          "tab's foot is there with it, to the hundredth, and back with it; and with Tune open on a phone, whose drawer leaves "
-          "the paper where its own height says, the same",
+          "one tab's foot is there with it, to the hundredth, and the paper with two sides goes to a whole one, its tabs with it, and back; "
+          "and with Tune open on a phone, whose drawer leaves the paper where its own height says, the same",
           all(abs(v["foot"] - v["paper"]) < 0.01 and not v["away"] for v in edge.values())
-          and abs(edge["the paper on a part of a pixel"]["paper"] - round(edge["the paper on a part of a pixel"]["paper"])) > 0.2
+          and abs(part["paper"] - round(part["paper"])) > 0.2
+          and abs(edge["the paper on a part of a pixel"]["paper"] - round(edge["the paper on a part of a pixel"]["paper"])) <= 0.02
           and edge["Tune open"]["open"] and edge["Tune open"]["paper"] > edge["and back"]["paper"] + 100,
           json.dumps(edge))
     # A pill on its place: a draw-back's "Drawing back on ..." and Draw along's stand on the paper's top edge
