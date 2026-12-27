@@ -80421,3 +80421,76 @@ LEARNED, beyond the entry's own:
 
 BRANCHES THE OWNER CAN DELETE (only they can): the older ones the last handoff names, and cal/jolly-dijkstra-8a8095 once this is in. KEEP: cal/lab-iphone-engine (Apple's iPhone, and
 the agreed page's source), cal/speed-rigs, cal/less-to-do-at-the-start.
+
+## After v331 -- The Bloob in the Pad: two tabs, the glide between them, and a drawing's words kept with it (FUTURE.md 6az, step 1; Dec 27, 11 AM to 3 PM)
+
+THE LOOK WAS AGREED ("Yes to all", the morning's page: https://claude.ai/artifact/NXjN8YedAKKBXTsxGsBCBe). This is it built, in the Pad alone. On the Pad's own page
+the paper has two tabs, Pad and Bloob. Pressed, the paper's own tab slides to the word and the drawing moves aside with it; the words are typed on the paper, with six
+tools of their own standing where the drawing's six stand (style, size, line up, undo, redo, ink), and Play writes them out. Where the Pad draws something for something
+else (a post, a face, a wrapping paper, a gift's tune, Your hand) it is the one tab it was.
+
+WHERE THE WORDS ARE KEPT, AND BY WHAT. In the drawing's copy on the device, its drafts, the Studio and its `.skribl` file; New takes both sides and its Undo brings both
+back. A post, a link and a host's page are handed none of it until posting is built (step 3), so a post never takes them away: the copy on the device stays, a piece
+released from the Studio stays there too, and the Post sheet says so ("Your Bloob stays with you. It can’t go in a post yet.").
+- THEY ARE `editor_draft.js`'s, WHICH IS ALWAYS THERE, NEVER THE TYPING'S, which comes after the page and may not come (a weak signal, the first open after an
+  update). A page whose own files for them never came says them again at every save, just as they were.
+- EVERY SAVE SAYS THEM, `null` where there are none; a save that says nothing of them is a page from before there was a back, and the server keeps the ones it has
+  (`skribl/drafts.py`).
+- A SAVE WAITS FOR A PAUSE, AND SOMEBODY WRITING MAY NOT MAKE ONE: so there is one every four seconds while they write, all the same.
+
+THE TAKE STANDS STILL while the words are written: with Pauses on Keep the time spent there would be a hole in the drawing's replay.
+
+FOUND BY USING IT, not by any check of it:
+- SOMEBODY WHO ONLY WRITES. A piece of words alone was filed with a picture of a blank paper, and opened on a blank drawing, its words behind a tab: kept, and looking
+  lost. Its small picture is the words now, and it opens on them.
+- KEEP DRAWING STOOD STILL, and faded, while its drawing slid away from under it. What stands on the drawing goes with it.
+- THE TABS' LINE WAS SOFT: laid on the shape's own top, half of it was on one row of the screen's pixels and half on the next, over a paper whose edge is one crisp row.
+- READ COLD, by Cal, as somebody who meant to lose something by it. WORDS HAVE NO DONE: a signed-in person who typed and swiped the app away had them on that phone and never in
+  their Studio, not even the next time, since nothing had changed since. What is written goes there when the writing stops now (the field left, a sheet opened, the paper turned
+  back), and until it has gone the piece is owed (`lib/savedrafts.js` `owe`), so it goes the next time the page opens. A PASTE LONGER THAN THE PAPER HOLDS (5,000 letters) was cut
+  by the phone without a word: it is said. NEW, pressed while a photo is still being read, cleared everything and offered no Undo, as it always had: it waits for the photo now, in
+  the words Save already had.
+- WORDS TOOK 62 SECONDS TO WRITE where the agreed page had taken 16: a Bloob begins at 4x. (Text still begins at 1x.)
+
+FOUND BY THE iPHONE'S ENGINE AND BY APPLE'S OWN iPHONE, all unseen here (`cal/lab-iphone-engine`, harness/lab/pad: the Pad itself, on GitHub's Mac, in Blooby's dress):
+- TWO CARETS, ours and a thin blue one of the phone's. The line that hides the phone's (`caret-color: transparent`) had been taken out that same morning as "a line of the stylesheet that nothing
+  needed": every engine here lets the caret follow the letters' colour, which is transparent already, and an iPhone draws its own blue one instead. Seen in the first picture looked at close
+  to. A LINE NO BREAK HERE CAN SHOW NEEDED MAY BE AN iPHONE'S: ask one before it goes.
+- SAFARI'S OWN CARD, "Keep Blooby on your Home Screen", lay over the styles, and a press on one was a press on the card. It is away on the words' side.
+- STYLE TO SIZE: the card dropped away and the next climbed up from under the screen. Seen in a picture taken a moment too soon. One card for another changes where it stands now.
+- WHAT DONE SAYS LAY ON THE TABS for three seconds, so Bloob could not be pressed the moment a drawing was finished; "Draft restored" the same. The owner's rule is
+  that feedback never covers a button somebody is pressing: the tabs are buttons now, and what is said comes in under them. The one tab, on Flip and in a post box, steps aside as before.
+- PAD PRESSED WHILE THE KEYBOARD IS UP DID NOTHING on a slow machine: the press took the field's focus first, the keyboard went, and the tab slid out from under it.
+- A FILE LOST ONCE WAS LOST FOR THE VISIT. Asked for through `<link rel=preload>`, one that fails is kept by that engine, and every later asking for the same file is answered with the
+  failure. The words' own loader asks for nothing that way. HOW IT WORKS DOES, and is broken so on an iPhone today: its Retry never comes. Next, in a pull request of its own.
+- TWO TABS CLOSED IN ONE BREATH LOST THE FIRST ONE'S DRAWING, older than the Bloob and nothing to do with words: Safari tells one tab what another wrote a moment late, so the second
+  to close took the slot for its own still and wrote over it. A page put away with another about leaves its drawing where it would wait as well (`lib/othertab.js` `away`).
+- THE DRAWING HOPPED A THIRD OF A PIXEL as it set out and as it landed: on an iPhone 17 the paper came to lie at 25.5, half of one of its pixels, where a thing at rest is drawn on the
+  nearest and a moving one where it is. The paper lies on whole pixels now, wherever it can be turned over (`lib/modetab.js` `whole`).
+
+FOUND BY THE SUITES THAT READ EVERY CONTROL, and by asking the page what a finger meets, where Cal had measured a box: EACH TAB REACHED SEVEN PIXELS DOWN OVER THE PAPER, so a line begun
+right under one turned the paper over instead. The paper has its whole edge again; a tab reaches nine pixels up instead, over the bar's own margin (37 tall to a finger on a phone), and
+where the two lean on one another each takes its half.
+
+WHAT DIFFERS FROM THE AGREED PAGE, each said to the owner with the pictures: Magnify and Draw in full screen are away on the words' side; Play there says how long the
+words take, with the speed and the loop put away; Line up steps through left, middle and right at each press; Size and Ink are small cards, as Style is; what is said comes in
+under the tabs; the page to try typing on has gone, the Pad having it now (anything typed there is still in that phone's storage, with no page to show it). AND THE PAPER GIVES THE TABS TWELVE
+PIXELS: they stand 28 tall where the one stood 17, so a drawing is 1 to 2 in a hundred smaller (351 by 624 on the owner's phone; 886 for 898 tall in a desk's full screen, whose size had been the
+owner's yes: said to them).
+
+WHAT IT DOES TO FLIP: nothing yet, and it is made to be Flip's next (step 2). One module for both (`lib/bloobside.js`, `lib/bloob.js`, `bloob.css`); the Pad's own half is
+sixty lines (`editor_bloob.js`). Flip's tab is as it was.
+
+THE FIRST OPEN carries the two tabs and the words' keeping and nothing else: 495,848 B before the Pad can be drawn on, 24 KB under its line. The rest is fetched once the page is idle, and put in the page by a press.
+
+SHOWN RED: `verify_padbloob.py`, fourteen parts, 73 rows, and eighty breaks, each part taken out on a copy with a server of its own. SEVENTEEN STAYED GREEN at
+first, and each said something. Thirteen were rows that asked the wrong thing: a wait that never came and was not asserted (what the tab says when its files do not
+come); a hand this device has not got, "shown in Skribl's" by letters left over from the row before; four presses in one breath, which is one press, and never one
+half way across. Four were code that nothing needed, and it is out. Then each row was read again with the words' glide held back most of a second, as a busy runner
+does: none was impatient. ASKED OF THE iPHONE'S ENGINE TOO, every part (one row there leans on holding a file back in a way that engine's driver does not take; a server that is
+truly slow says what it asks, and it is right), and two of the things it found are main's to ask after every merge (`webkit_smoke.py`, "THE BLOOB IN THE PAD").
+MAIN WAS RED THAT MORNING for a row that was impatient, in the suite of the day before: a caret read while the words were still on their way up (`verify_bloob.py`, #1571).
+
+AGAINST THE PILLARS: powerful, a drawing can have words, in five hands, that stay words; playful, they write themselves, and the paper has a back; simple, one word to press,
+and it is the phone's own typing; kind, nothing written is ever lost to it, and nothing about it is in anybody's way who only draws. DOES IT HELP SOMEBODY BECOME MORE
+FULLY THEMSELVES? Yes: how they made it on one side, what it meant to them on the other.
