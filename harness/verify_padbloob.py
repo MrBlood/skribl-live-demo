@@ -145,6 +145,18 @@ with sync_playwright() as pw:
             q = p.pg.evaluate(TABS)
             worst.append((min(contrast(rgb(i), rgb(f)) for i, f in zip(q["ink"], q["paper"])), g, rgb(q["paper"][0]) == [int(g[i:i + 2], 16) for i in (1, 3, 5)]))
         check("...the one that is up wears the paper's colour whatever it is, and both words read on it at 4.5 to 1 or more", all(w[0] >= 4.5 and w[2] for w in worst), json.dumps([[round(w[0], 2), w[1], w[2]] for w in worst]))
+        # What a finger meets, asked of the page and not of the boxes: each tab to the very middle of where they lean on one another, and from nine pixels over
+        # its head to its foot, where the paper begins (a line may begin there). And the keyboard's ring, round the word.
+        meets = p.pg.evaluate("""() => { const s = [...document.querySelectorAll('.mode-side')].map((x) => [x, x.getBoundingClientRect()]), at = (x, y) => { const e = document.elementFromPoint(x, y), m = e && e.closest('.mode-side'); return m ? m.dataset.side : e && e.closest('.canvas-wrap') ? 'paper' : '-'; };
+          const mid = (s[0][1].right + s[1][1].left) / 2, y = s[0][1].top + 20; return [at(mid - .6, y), at(mid + .6, y), ...s.map(([, r]) => { const x = r.left + r.width / 2; let n = 0; for (let d = -14; d < r.height + 8; d++) if (at(x, r.top + d + .5) !== '-' && at(x, r.top + d + .5) !== 'paper') n++; return n; }), at(s[1][1].left + 45, s[1][1].bottom + 1)]; }""")
+        ring = []
+        p.pg.evaluate("() => { document.querySelector('.mode-side').focus(); }")
+        for k in range(2):
+            p.pg.keyboard.press("Shift+Tab" if k == 0 else "Tab")
+            p.pg.keyboard.press("Tab")
+            ring.append(p.pg.evaluate("() => { const e = document.activeElement, w = e.lastElementChild, c = w && getComputedStyle(w); return [e.dataset.side || e.id, c && c.outlineStyle, c && parseFloat(c.outlineWidth)]; }"))
+        check("...what a finger meets is one or the other to the middle of where they lean on each other, 37 pixels of its own on a phone (nine over its head), and under its foot the paper; and the keyboard's ring is round the word it is on",
+              meets == ["skribl", "bloob", 37, 37, "paper"] and [r[1:] for r in ring] == [["solid", 2.0]] * 2 and ring[0][0] == "skribl" and ring[1][0] == "bloob", json.dumps([meets, ring]))
         p.ctx.close()
         # As painted, down a column clear of each word: every line one row of the screen's own pixels, and the one that is up one piece with its paper.
         from PIL import Image
@@ -740,15 +752,15 @@ with sync_playwright() as pw:
             for q in ("#blStyleBtn", "#blSizeBtn", "#blInkBtn"):
                 if q == "#blStyleBtn":      # (an iPhone's page can be scrolled by its keyboard's height while that is up)
                     p.pg.evaluate("() => { const d = document.createElement('div'); d.id = 'more'; d.style.height = '700px'; document.body.appendChild(d); window.WENT = 0; addEventListener('scroll', () => { WENT = Math.max(WENT, scrollY); }); }")
-                at.append(p.pg.evaluate("(q) => new Promise((ok) => { document.querySelector(q).click(); requestAnimationFrame(() => requestAnimationFrame(() => ok(Math.round(document.querySelector('.bl-drawer:not([hidden])').getBoundingClientRect().top)))); })", q))
+                at.append(p.pg.evaluate("(q) => new Promise((ok) => { document.querySelector(q).click(); setTimeout(() => ok(document.querySelector('.bl-drawer:not([hidden])').getAnimations().some((a) => a.effect.getKeyframes().some((k) => /translateY/.test(k.transform)))), 0); })", q))      # (does it rise?)
+
                 p.pg.evaluate("() => keysUp(0)")
                 waits.settle(p.pg, 700)
                 p.pg.evaluate("() => { const d = document.getElementById('more'); if (d) { WENT = Math.max(WENT, scrollY); d.remove(); } }")
                 stands.append(p.pg.evaluate(WHERE))
             s = stands[0]
             check("...a drawer comes in the keyboard's place, the bar back and the tabs under it, the paper over the tools and the tools on the drawer, and the page never moves", s["bar"][0] >= 0 and s["tabs"][0] >= s["bar"][1] and not s["away"] and not s["over"] and s["dock"][0] >= 300 and s["tray"][0] >= s["dock"][1] and s["tray"][1] <= 812 and all(x["page"] == [0, 402] for x in stands) and p.pg.evaluate("() => WENT") == 0, json.dumps([p.pg.evaluate("() => WENT"), stands]))
-            rise = [a - x["tray"][0] for a, x in zip(at, stands)]
-            check("...from one drawer to the next the tools stand still (under six pixels), and the next one is there where the last one was, from its first frame: only the first rises", max(x["dock"][0] for x in stands) - min(x["dock"][0] for x in stands) < 6 and rise[0] > 100 and max(abs(v) for v in rise[1:]) <= 6, json.dumps([[x["dock"] for x in stands], rise]))
+            check("...from one drawer to the next the tools stand still (under six pixels), and the next one is there where the last one was, from its first frame: only the first rises", max(x["dock"][0] for x in stands) - min(x["dock"][0] for x in stands) < 6 and at == [True, False, False], json.dumps([[x["dock"] for x in stands], at]))
             p.pg.click("#blInkBtn")
             waits.settle(p.pg, 700)
             if shape == "tall":      # (writing, and done with it: on its way back the paper passes the bar)

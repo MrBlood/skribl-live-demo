@@ -1623,6 +1623,8 @@ with _sp204() as _p:
             if (isGhost(j) || isToast(j)) continue;
             if (els[i].contains(els[j]) || els[j].contains(els[i])) continue;
             if (tucked.has(els[i]) || tucked.has(els[j])) continue;
+            // The paper's two tabs lean on one another at the foot, as a folder's do; what each takes of a press is cut between them (verify_padbloob).
+            if (els[i].classList.contains('mode-side') && els[j].classList.contains('mode-side')) continue;
             const a = rects[i].r, b = rects[j].r;
             const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
             const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
