@@ -94,7 +94,8 @@ UNDO = {"Pad": "#undoBtn", "Flip": "#undo"}
 WATCH_BTN = {"Pad": "#padLine .full-btn", "Flip": "#flipSpeeds .full-btn"}
 PLAY = {"Pad": "#playBtn", "Flip": "#play"}
 # The mock's sizes in full screen (the owner's yes was to these).
-FULL = {("Pad", 1920): (1197, 898), ("Flip", 1920): (932, 699)}
+# (The Pad's was the mock's 1197 by 898 until its paper had two tabs, Dec 27: they stand 28 tall where one stood 17, and the paper gives them twelve.)
+FULL = {("Pad", 1920): (1181, 886), ("Flip", 1920): (932, 699)}
 EDITORS = [e for e in ("Pad", "Flip") if not ONLY or e == ONLY]
 
 
