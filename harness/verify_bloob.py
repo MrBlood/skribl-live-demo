@@ -79,6 +79,14 @@ with sync_playwright() as p:
             check(f"{style}: every letter the field holds stands where its ink does, in three sizes and lined up three ways", not bad and n > 780 and not pg.errs and not said["bare"],
                   json.dumps({"letters": n, "worst, px": worst, "wrong": bad[:3], "errors": pg.errs[:2]}))
             pg.context.close()
+            # AND THE INK ITSELF IS IN THE MIDDLE OF ITS LETTER'S ROOM, read off the canvas: the boxes above are held to where the ink is TOLD to go.
+            pg = page_for(b, before=HAND if style == "yours" else None, bloob={"text": "o o o o o o o", "look": {"style": style, "size": 0.09}})
+            off = pg.evaluate("""() => { const n = B.now(), r = n.rows[0], c = document.querySelector('.bl-tile'), k = c.width / 816, y0 = Math.round((r.y - 1.4 * n.cap) * k), h = Math.round(1.9 * n.cap * k), d = c.getContext('2d').getImageData(0, y0, c.width, h).data, out = [];
+              for (let i = 0; i < 13; i += 2) { const a = Math.round((r.x + (r.at[i] - .16) * n.cap) * k), z = Math.round((r.x + (r.at[i + 1] + .16) * n.cap) * k); let lo = 1e9, hi = -1;
+                for (let x = a; x < z; x++) for (let y = 0; y < h; y++) if (d[(y * c.width + x) * 4 + 3] > 90) { lo = Math.min(lo, x); hi = Math.max(hi, x); break; }
+                out.push(+(((lo + hi) / 2 / k - r.x) / n.cap - (r.at[i] + r.at[i + 1]) / 2).toFixed(3)); } return out; }""")
+            check(f"...and its ink stands in the middle of that letter's room, both its tries", len(off) == 7 and all(v == v and abs(v) < 0.13 for v in off), json.dumps(off))
+            pg.context.close()
         pg = page_for(b, boxes=True, bloob={"text": "Donaudampfschifffahrtsgesellschaftskapitaenswitwe\n\n\n  two in, and a very long line that must turn over somewhere near here\nend ", "look": {"style": "skribl"}})
         w, missing, seen, said = apart(pg)
         lines = [said["text"][r["a"]:r["b"]] for r in said["rows"]]
@@ -102,7 +110,8 @@ with sync_playwright() as p:
           return [...'🐈Ωм'].map(ch => { const i = f.indexOf(ch), x0 = (r.x + r.at[i] * n.cap) * d, x1 = (r.x + r.at[i + (ch.length > 1 ? 2 : 1)] * n.cap) * d, q = g.getImageData(x0, (r.y - n.cap * 1.4) * d, Math.max(1, x1 - x0), n.cap * 1.8 * d).data; let on = 0; for (let j = 3; j < q.length; j += 4) if (q[j] > 60) on++; return [ch, Math.round(x1 - x0), on]; }); }""")
         at = said["rows"][0]["at"]
         check("a letter no style has is kept in the words and shown, in the phone's own face", said["text"] == "a cat 🐈 sat, Ω then мир ok" and all(q[1] > 8 and q[2] > 20 for q in ink), json.dumps(ink, ensure_ascii=False))
-        check("...and what stands after it is further on, never on top of it", all(at[i + 1] >= at[i] for i in range(len(at) - 1)) and said["rows"][0]["type"] == 3, json.dumps([round(v, 1) for v in at]))
+        own = pg.evaluate("() => { const m = document.querySelector('.bl-mirror > div').firstChild, r = document.createRange(), v = B.view.getBoundingClientRect(), n = B.now(), q = n.rows[0]; return [9, 17, 25].map(i => { r.setStart(m, i); r.setEnd(m, i + 1); return +(((r.getBoundingClientRect().left - v.left) / n.k - q.x) / n.cap - q.at[i]).toFixed(3); }); }")
+        check("...and what stands after it stands where the field has it, never on top of it", all(at[i + 1] >= at[i] for i in range(len(at) - 1)) and said["rows"][0]["type"] == 3 and max(abs(v) for v in own) < 0.06, json.dumps(own))
         pg.context.close()
 
     if row(3):

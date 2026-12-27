@@ -9,7 +9,7 @@
 .bl-field, .bl-mirror { margin: 0; border: 0; padding: 0; letter-spacing: 0; word-spacing: 0; text-indent: 0; text-transform: none; font-kerning: none; font-variant-ligatures: none; font-synthesis: none;
   text-rendering: geometricPrecision; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; hyphens: manual; tab-size: 4; text-align: left; }
 .bl-field { position: relative; display: block; box-sizing: border-box; -webkit-appearance: none; appearance: none; border-radius: 0; outline: none; resize: none; overflow: hidden; background: none;
-  color: transparent; -webkit-text-fill-color: transparent; caret-color: transparent; }
+  color: transparent; -webkit-text-fill-color: transparent; }      /* (and so its caret: ours stands there) */
 .bl-field.bl-range { caret-color: var(--bl-violet); }
 .bl-field::selection { background: var(--bl-chosen); color: transparent; }
 .bl-mirror { position: absolute; visibility: hidden; pointer-events: none; }
