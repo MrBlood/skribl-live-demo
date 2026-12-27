@@ -684,6 +684,13 @@ with sync_playwright() as pw:
         p.pg.click("#play")
         p.turn("skribl")
         gone = p.pg.evaluate("() => [SkriblSides.words.isPlaying(), document.getElementById('flipPlayWrap').getClientRects().length, document.body.classList.contains('bl-playing'), document.getElementById('play').disabled]")
+        # What the bar shows is the coming side's from the glide's first frame: it stood there greyed until the paper had landed, and then lit (Apple's own iPhone, Dec 27).
+        GOES = "(to) => new Promise((ok) => { skriblSide(to); const go = () => { if (!document.querySelector('.mode-move')) return requestAnimationFrame(go); const w = document.getElementById('flipPlayWrap'), v = document.getElementById('play'); ok([SkriblSides.moving(), w.getClientRects().length, v.disabled, getComputedStyle(v).opacity]); }; requestAnimationFrame(go); })"
+        glides = []
+        for to in ("bloob", "skribl"):
+            glides.append(p.pg.evaluate(GOES, to))
+            waits.until(p.pg, side(to), "it lands")
+        check("...and over a flip of one page the words' Play is lit from the first frame of the glide, and gone from the first of the one back", glides == [[True, 1, False, "1"], [True, 0, True, glides[1][3]]], json.dumps(glides))
         p.page(); p.line(.4, .5)
         p.pg.click("#play")
         own = p.pg.evaluate("() => [playing, SkriblSides.words.isPlaying(), document.getElementById('flipDuration').getClientRects().length > 0]")
