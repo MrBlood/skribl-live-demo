@@ -1,8 +1,8 @@
 # Next session: where the handoff is
 
 The handoff is the newest "Handoff" entry at the bottom of `DECISIONS.md`
-(as of Dec 26, afternoon: "Handoff, Dec 26 afternoon"; what it does not repeat is
-in "Handoff, Dec 25 night" and the ones that entry names), and
+(as of Dec 26, evening: "Handoff, Dec 26 evening"; what it does not repeat is
+in "Handoff, Dec 26 afternoon" and the ones that entry names), and
 how to work is `WORKING-AGREEMENTS.md`.
 Read `docs/MISSION.md` first, then that entry, then `START-HERE.md`, as
 WORKING-AGREEMENTS' read order says.
@@ -20,63 +20,70 @@ WORKING-AGREEMENTS.md, "Max effort, always"): `create_session` with
 back. The level is not handed down from the session that opens it. And the
 note's first paragraph after "new session" is always the one about it.
 
-The first message of the session after Dec 26's afternoon, whole. It is written
+The first message of the session after Dec 26's evening, whole. It is written
 in the owner's voice because that is the note's form. THE OWNER DID NOT TYPE
 IT: their yeses are in the record, quoted and dated, never here. (The one
-before it, for the morning of Dec 26, is in this file's history: `git log -p
+before it, for speed, is in this file's history: `git log -p
 docs/NEXT-SESSION.md`.) For a later one, keep its shape and take its list
 from the newest handoff:
 
-    Hi Cal, new session. This one is for SPEED.
+    Hi Cal, new session. Still SPEED, and then my idea.
 
     MAX EFFORT, ALWAYS. Read your own level before anything else
     (get_session). If it isn't max, that is your first line to me.
 
     READ FIRST, in this order: docs/MISSION.md, docs/VISION.md,
-    WORKING-AGREEMENTS.md, then in DECISIONS.md "Handoff, Dec 26 afternoon"
-    (it says what is next and how), then FUTURE.md 6ay's 18b (drawing first)
-    and 6af (what instant means), then START-HERE.md. No pull request is open.
+    WORKING-AGREEMENTS.md, then in DECISIONS.md "Handoff, Dec 26 evening"
+    (what is open, on which branch, and what is left of each) and the entry
+    just above it ("Where the time goes"), then FUTURE.md 6bi 5 and 6az, then
+    START-HERE.md. No pull request is open.
+
+    I ASKED THE LAST SESSION "Are you getting hazy on the mission?" It had
+    spent three hours on one piece's checks while what I asked for next sat
+    written. So: what you start next is what I named next, and a piece that
+    is written and green goes in before the next one is opened.
 
     MY USAGE IS SHORT THIS WEEK (it resets Tuesday Dec 29 at 4 PM). Use few
     turns: chain machine work in one command that needs nobody, do not look
     in on a run every few minutes, and do not send "still running" notes.
     Start no helper unless I say so.
 
-    THEN, before asking me anything:
-    1. Read main's newest runs, every job. A red that measures or times
-       something is made to happen before you believe a reason.
-    2. Look at blooby.app from outside: strangers should see only the
-       "Coming soon." splash, and its files should be main's.
-    3. MEASURE, before you change anything: how long Home to Draw, the
-       Studio to Draw, Flip, the post box and Blooby's own Home and Gallery
-       take on a slow phone, and what each one is waiting for. Tell me in a
-       few plain sentences where the time goes, biggest first.
+    BEFORE ANYTHING: read main's newest runs, every job (the one after #1560
+    was not read), and look at blooby.app from outside: strangers should see
+    only the "Coming soon." splash, and its files should be main's.
 
-    THEN, in this order, each with its own pull request and its own before
-    and after:
-    1. HOW IT WORKS OUT OF THE PAD'S FIRST OPEN (its pages, about 27 KB as
-       they are sent; its scripts are out already). It has to be there with
-       no signal, so rehearse it; ask me before a cold read.
-    2. MY IDEA: load the Pad's files while the splash plays. Measure it
-       beside the pencil's touch (the branch cal/pad-ahead). The numbers to
-       me before anything merges.
-    3. FLIP'S OWN BYTES: a flip with a photo writes the whole photo again at
-       every save, and it is the last way we know to lose something (the
-       photo of a flip, New pressed before the phone has handed it back).
-       Measure a save before and after. Rehearse it; ask me before a cold
-       read.
-    4. BLOOBY'S OWN GALLERY: count what its page asks the database, on
-       Blooby's own address, before you promise me anything about it.
-    5. The rest of what the Pad can wait for: a card on a button, music,
-       export, posting, watercolor, recolor, the eyedropper, the photo
-       extras. Text's went on Dec 26, and how is in the handoff.
+    THEN, in this order (I settled it on the evening of Dec 26: "Yes, mock my
+    idea after Home and Flip's photos"), each its own pull request, and the
+    speed ones with their own before and after:
+    1. HOME. It is written and nearly proven (cal/home-answers-sooner). Put
+       it on today's main, run what the handoff lists, and get it in.
+    2. FLIP'S PHOTOS: a flip with a photo writes the whole photo again with
+       every line, 5 MB a time, and it is the last way we know to lose
+       something. The before is measured (FUTURE.md 6bi 5). Rehearse it; ask
+       me before a cold read.
+    3. MY IDEA, MOCKED: a drawing and its words on one canvas, with a toggle
+       between them (FUTURE.md 6az has it whole, with its questions). Phone
+       and desk, light and dark, in my phone's own frame. Two or three ways,
+       and which one you would pick. Build nothing of it before I say yes.
 
-    AFTER SPEED, my idea of Dec 26: a drawing and its words on one canvas,
-    with a toggle between them (FUTURE.md 6az). Mock it for me. Build
-    nothing of it before I say yes.
+    ONE QUESTION WAITS FOR ME, so ask it once, in plain words, before you
+    start on Flip: does my splash idea (the Pad's files while the splash
+    plays) go in right after Home? You measured it at the end of the evening
+    and it was far more than you had told me: a first line in 1.2 seconds
+    instead of 4 the first time the app is opened, and after an update. It is
+    mostly built. Your pick is yes. Until I answer, the order above stands.
+
+    LATER, not now: the rest of the trimming. The Gallery is counted: nothing
+    to gain there.
+
+    THE LAST SESSION'S BOX is still running Home's long suites and sends you
+    what they said by message, about 8:15 PM. If it never comes, run them.
 
     A faster thing that is less beautiful, or that loses anything somebody
     made, is not faster. Speed fixes merge on green; anything I would see
     differently, show me first.
 
     WITH ME, one thing at a time and only when it is mine to decide.
+
+    THIS IS THE LAST SESSION ANOTHER ONE CAN OPEN. At your end, write the
+    next note in docs/NEXT-SESSION.md and give it to me to paste myself.

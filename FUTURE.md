@@ -4250,7 +4250,14 @@ THE FOURTEEN, by the audit's own numbers:
    Pad's are (`flip:photo:<id>`, `flip:music:<id>`, `flip:wrap:<id>`), and
    every save is the slot's copy alone. Today EVERY SAVE OF A FLIP WITH A
    PHOTO WRITES THE PHOTO AGAIN (its bytes as text, megabytes, into the
-   store): this ends that, so measure a save before and after. The wrap's
+   store): this ends that, so measure a save before and after. THE BEFORE,
+   Dec 26 (`flipsave.py`, on the branch cal/speed-rigs; a phone 4x slower): with a
+   3.9 MB photo, five lines drawn a breath apart are five saves, each writing
+   5.2 MB to the store, 26 MB for five lines; with no photo nothing goes to
+   the store, and the slot's own copy is 1 to 4 KB either way. The page is held
+   60 to 99 ms three times a line with the photo, once in five lines without:
+   how much of that is the save, and how much the photo painted again, was not
+   taken apart. The wrap's
    half of editor_draft.js (`storeWrapBytes`, `bringWrapBack`, `wrapKept`)
    names nothing of the Pad's but its keeper: one module for both editors,
    moved whole. What follows is the plan as first written, with the whole
@@ -4350,9 +4357,13 @@ ITS SPEED NOTES (PERF.md), and where each stands:
   listing is Skribl's own old Gallery page's, kept for old links ("nothing
   new is built for them"); Blooby's own Gallery reads each artist with its
   row. First told to the owner as Blooby's Gallery, and corrected the same
-  hour. NOT MEASURED: how many reads Blooby's own Gallery page makes; the
-  audit names two repeated counts of recent plays in social/gallery.py, and
-  index gains it calls uncertain. Measure before proposing anything.
+  hour. COUNTED Dec 26, on a practice Blooby, at Blooby's own address: a
+  page of fifteen drawings makes 23 reads, newest or Hot, each asked once for
+  all of them (one is asked twice, a hundredth of a millisecond), under a
+  millisecond together. NOTHING TO GAIN THERE. What Hot costs once there are
+  many plays to count is not measured; there is one member. The audit's two
+  repeated counts of recent plays in social/gallery.py were not seen (each is
+  asked once); its index gains it calls uncertain itself.
 - **The editors' files sent as about eight** (the Pad ready a third sooner on
   its rig, and the first thing seen a little later). Our own "eight files" of
   Dec 20, measured with our own rig. The owner, Dec 24, asked again: "Yes,
@@ -4360,8 +4371,8 @@ ITS SPEED NOTES (PERF.md), and where each stands:
 - **The Pad's save stutters just under 20,000 points**, where packing begins
   (75 ms against 19 at 4x slower): try packing from 8,000 to 10,000 points,
   then measure the restore and two tabs. OPEN.
-- **Hot's reads**: its own word is "profile separately". OPEN, with the
-  Gallery's count above.
+- **Hot's reads**: its own word is "profile separately". Counted with the
+  Gallery's, above: no more than newest.
 
 AND TO LOOK AT AGAIN, from its follow-ups: the WebM export (a three-page flip
 at 4 fps wrote one video block and said it had succeeded, in its loaded run;

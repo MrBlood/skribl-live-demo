@@ -821,6 +821,19 @@ On the Pad, in Safari (two tabs) or the Blooby app (one).
 - [ ] Light mode, the pen's colors: tap black → it has a ring round it.
 - [ ] All of it in Flip.
 
+## How it works once you can draw, and Home as it opens (Dec 26)
+
+- [ ] The one-glance tell for the new build: open the Pad with airplane mode
+      on, having opened it once before with a signal and drawn for a moment →
+      `•••` → How it works is there whole, its words and its little book (the
+      examples' own drawings need the signal, and say so).
+- [ ] With a signal: open the Pad and draw at once. The first line is there
+      under your finger; then `•••` → How it works rises with its words in it,
+      no blank sheet and no jump. The same in Flip.
+- [ ] Hold a button for a moment → its card, and More on it opens its page.
+- [ ] Signed out, on the site's How it works → "How the Pad works" → the Pad
+      opens with How it works rising by itself, with no wait.
+
 ## Blooby on the Home Screen
 
 Open Blooby from its Home Screen icon for these.

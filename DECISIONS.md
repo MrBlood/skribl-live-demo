@@ -79845,6 +79845,110 @@ LEARNED: A PIECE TAKEN OUT OF THE FIRST OPEN HAS TO COME BACK SOMEWHERE, and the
 AND SEEN BESIDE IT, NOT MENDED HERE: `lib/labels.js` lays the page out again for each button it reads (0.16 to 0.25 s of a slow
 phone at every open of either editor); Home's players (next, the owner's "yes fix Home next").
 
+## After v331 -- Handoff, Dec 26 evening: where the time goes; How it works out of the first open; Home is next, written and nearly proven
+
+WHERE THINGS STAND (Dec 26, about 7:45 PM). The speed session, opened 3:48 PM on the afternoon's note, at max throughout.
+- MERGED, ONE: #1560 (7:20 PM), How it works comes once you can draw. Its entry is above, with where the time goes.
+- MAIN'S RUNS, every job read: after #1558 (run 52013981669) and after the afternoon's handoff (run 52020408678), GREEN. AFTER
+  #1560 (run 52043649298: Firefox and the MP4 green, the rest going as this was written) AND THIS HANDOFF: NOT READ WHOLE. The
+  next session's first job.
+- THE LIVE SITE, looked at from outside at 7:23 PM: a stranger sees only "Coming soon."; all 222 of its scripts and styles are
+  #1560's, byte for byte, so How it works' change is live. A STRANGER WHO ASKS FOR ITS NEW FILE GETS THE LOCK'S PAGE, marked never
+  to be kept, and Cloudflare passes it by: looked at, because an address ending .js is what an edge likes to keep. NOT SEEN: the
+  owner's own signed-in page there.
+- NOT SEALED since v331.
+
+WHAT THE OWNER SAID, all of it, in order: "Words are fine, and yes fix Home next" (the words for no signal; and Home put next);
+"Keep going, let me know when it's done"; "Are you getting hazy on the mission?"; "We should start a new session when you can";
+"Just be comprehensive" (of this handoff); "What are we doing here?"; "Yes, mock my idea after Home and Flip's photos".
+
+OF THE THIRD, kept because it was fair. Three hours in, nothing had reached Blooby. Home's fix had sat written since about 5 PM
+behind How it works' checks, and Cal had just told the owner of starting on Flip's photos, minutes after they had said Home. The
+answer given: the mission has not moved (people talk in drawings; speed is only less waiting before your first line and before
+the first drawing you watch), the evening had. SO, FOR EVERY SESSION: WHAT IS STARTED NEXT IS WHAT THE OWNER NAMED NEXT, in what
+is said to them and in what is done; and a piece that is written and green goes in before the next one is opened.
+
+OPEN, IN THE OWNER'S ORDER, settled this evening: "Yes, mock my idea after Home and Flip's photos". No pull request is open.
+1. HOME ANSWERS A FINGER SOONER: branch `cal/home-answers-sooner`, on the main that has #1560, its entry for this file written in
+   it. Home, opened again, was painted at half a second and deaf to a finger well after it on a slow phone: every drawing's player
+   on the page was finished to its last detail in one go. Now the ones on the screen and a screen either side are done at once, as
+   ever, and the rest one at a time in idle moments.
+   PROVEN SO FAR: `verify_inline`'s new section, and ten breaks of it, nine red by their rows (the tenth, a line nothing needed,
+   is out); `verify_inline`, `verify_seam`, `verify_player_isolation` and `verify_jsstrip` whole, 4 of 4, before that line came out. Before
+   and after, signed in: a finger put down as Home appears waits 209 ms at worst, then 52; the longest hold in one go 494 ms, then
+   123. The first drawing shows no sooner: this is Home answering, not Home arriving.
+   LEFT: every site suite (`verify_social*.py`, twenty-six, about 35 minutes three at a time: social.js and the in-post player are
+   on every page), and those that play a post: `verify_inline` whole, `verify_gallery`, `verify_library`, `verify_studio`,
+   `verify_onefull`, `verify_loop`, `verify_wholesong`, `verify_postmoment`, `verify_jsstrip`. THE LAST SESSION'S BOX WAS STILL
+   RUNNING THESE as this was written, and sends what they said by message; if nothing has come by the time Home is all that is
+   left, run them. Then look at Home first-hand, both themes, scrolling fast (nothing should look different), and merge.
+2. FLIP'S OWN BYTES, FUTURE.md 6bi 5, "FLIP, READ AGAIN": nothing built, THE BEFORE MEASURED: five lines on a flip with a photo are
+   five saves of 5.2 MB each, the same photo every time. Read again tonight, and the simpler shape there holds: a key each for the
+   photo, the song and a heavy paper, each written once by the keeper the Pad has (`lib/othertab.js` bytes()); every save is the
+   slot's copy alone; a restore takes only media from the store, by key, or by name from the old two keys; and the wrap's half of
+   editor_draft.js moves whole into one module for both. WHERE IT TOUCHES flip.js: serializeFlip and saveNow (what is written),
+   tryRestore (what is taken), dropStoredMedia (lets go, deletes nothing), clearAllPages and owedBack (New, and its Undo, with a
+   photo still on its way), the offer's `later` (files a waiting flip with its photo, once it has a key), setBgImage,
+   removeBgImage and the draw-back's own photo (which is hers, never kept as the person's). It is also THE LAST WAY KNOWN TO LOSE
+   SOMETHING: New pressed before the phone has handed the photo back, and the flip goes to the Studio without it. Rehearsed, and
+   the owner's word before a cold read.
+3. THE OWNER'S IDEA, MOCKED: a drawing and its words on one canvas, a toggle between them (FUTURE.md 6az, whole there, with what
+   there is to build on and what the mock has to ask). BUILD NOTHING BEFORE THEIR YES.
+LATER, on the speed list:
+- THE OWNER'S OTHER IDEA, THE PAD'S FILES WHILE THE SPLASH PLAYS: measured at last, and THE BIGGEST SAVING OF THE EVENING.
+  From tapping Draw on Home to a first line, on a slow phone, four turns each:
+      the app, opened for the first time ever       4.04 s; 2.96 with the pencil's touch; 1.23 with the splash
+      the app, the first open after an update       3.90 s; 2.89; 1.28
+      a browser's tab (no splash)                   3.92 s; 2.97
+  THE SPLASH PLAYS THE SAME with the files coming behind it: the same handful of late frames, the same worst one, gone at the
+  same moment (three turns each, both opens). Once the files are on the phone nothing changes: it is a first open's gain, and an
+  update's. ITS COST: whoever opens the app signed in fetches the Pad's half a megabyte whether they draw or not, once until it
+  changes (never on a phone told to save data). `cal/pad-while-the-splash-plays` has all three ways behind `window.__ahead`,
+  about 24 lines of social/static/compose.js. LEFT TO DO: the splash's way with the touch behind it for a tab, its rows (asked
+  once, nothing on a phone that saves data, nothing signed out, the splash's frames counted), and the owner's word first ("The
+  numbers to me before anything merges").
+- BLOOBY'S OWN GALLERY, COUNTED, DONE: a page of fifteen drawings asks the database 23 times, newest or Hot, under a millisecond in
+  all, each once for all fifteen. Nothing to gain there. Its first visit waits for its pictures, 40 to 63 KB each, 658 KB for
+  fifteen (as WebP, 242): a smaller one is blurry on a phone, and another format is shown to the owner first.
+- TWO TENTHS OF A SECOND AT EVERY OPEN OF EITHER EDITOR, nothing given up for it: `cal/less-to-do-at-the-start` (lib/labels.js
+  reads every button before it writes any), written, not run.
+- The rest of 18b, by weight there.
+
+ONE QUESTION FOR THE OWNER, told to them with its numbers at the end of this session: DOES THE SPLASH IDEA GO IN RIGHT AFTER HOME?
+Their "after Home and Flip's photos" was given on Cal's word that what was left on the speed list was tenths of a second a piece,
+and of this one that was wrong; it had not been measured. CAL'S PICK, YES: it is their own idea, most of it is built, and it is
+what somebody new feels first. Until they answer, the order above stands.
+A HELPER, OR A COLD READ, IS THE OWNER'S WORD each time.
+
+THE STOPWATCHES, on `cal/speed-rigs` (harness/tools/speed, its README says how to set up a fresh box in two commands). Main has
+the finished ones: `firstink.py`, `firstline.py` (a finger that goes down as an editor is ready), `h2front.py` (put right).
+
+THE SEVEN WORDS, where each stands after this session:
+- SPEED, EFFICIENCY, PERFORMANCE: measured, whole, for the first time; one piece in and live, one nearly; the Gallery counted.
+- DOES IT WORK, ERROR HANDLING: help with no signal, there or saying so kindly. EDGE CASES: nothing else.
+- IS IT BEAUTIFUL, UI/UX: nothing. SECURITY: nothing. THE CHECKS' HOUR: well over it, on one piece.
+
+LEARNED, beyond the entry's own:
+- A CHANGE TO WHEN A THING COMES RUNS EVERY SUITE THAT READS THE THING, before the long run and not by it: a grep for its ids is a
+  minute (twenty-six suites touch How it works), and the long run found seven of them one hour late.
+- "TENTHS OF A SECOND" WAS SAID TO THE OWNER, OF A LIST THAT HAD THE SPLASH IDEA ON IT, BEFORE IT HAD BEEN MEASURED, and their
+  order was asked for on it. It is the biggest saving of the evening. Measure first, then say what a list is worth; and the
+  mistake was told to them with the numbers.
+- A STOPWATCH SIGNED OUT READS ANOTHER PAGE. Home's first before-and-after was taken at 127.0.0.1 with cookies for localhost: a
+  visitor's Home, half the work. Its numbers were thrown away. Print who is signed in beside every number.
+- A WAIT PUT IN A CHECK HIDES WHAT THE WAIT ASKS FOR. The suite that opens the Pad by its address was given one, and stopped
+  seeing that nothing else brought the pages.
+
+STALENESS, CHECKED (docs/TIDY.md): START-HERE, docs/INTEGRATION.md, FUTURE.md 18b and the tools' README went with #1560;
+docs/DEVICE-CHECKLIST.md has what only the owner's phone can say of help with no signal; docs/NEXT-SESSION.md the next note.
+`verify_docs` green. No stash. ONE THING STILL GOING as this was written: Home's long suites, on this session's box, which then has
+nothing left to do; its three-hourly check-in is deleted.
+- GITHUB'S BRANCHES. Merged and the owner's to delete with the older ones: cal/how-it-works-later, and cal/handoff-dec26-evening
+  once this has merged. KEPT, each named above: cal/home-answers-sooner, cal/pad-while-the-splash-plays, cal/pad-ahead,
+  cal/less-to-do-at-the-start, cal/speed-rigs.
+- THIS LINE OF SESSIONS ENDS WITH THE NEXT ONE: a session can open the next only eight deep, and the next is the eighth. At its
+  end it writes the note in docs/NEXT-SESSION.md and gives it to the owner to paste into a new session by hand.
+
 ## After v331 -- Home answers a finger sooner: what nobody can see yet waits its turn (the owner's "yes fix Home next", Dec 26, evening)
 
 HOME, OPENED AGAIN ON A SLOW PHONE, was on the screen and then deaf to a finger while it finished itself. Every drawing on the
