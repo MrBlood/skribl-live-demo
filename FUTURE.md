@@ -3342,8 +3342,8 @@ BEFORE THE FIRST LINE OF IT (read off the code, Dec 27, and Cal's thinking while
   (`/running/typing`, behind Running Blooby's To try). NOT AS WAS PLANNED HERE, and better: the field is not a hidden one with a caret of ours standing in for a
   phone's; it lies exactly under the ink, in a face made on the spot that has only widths, so a phone's own magnifier, handles, Paste and dictation land on
   the words. `mount(paper, hooks)` is a Bloob on any element; `room({ bar, stage, dock })` is the bar that slips away; `makePlan` takes lines laid out already.
-- NOT ASKED OF THE OWNER YET, and theirs once they have felt it: words longer than the paper (a song's) go on past its foot and scroll, the line being written
-  in view. On a post, at rest, that is a paper with more under its foot; watched, it moves up as the words are written.
+- WORDS LONGER THAN THE PAPER (a song's) go on past its foot and scroll, the line being written in view: the owner's "Yes, keep it scrolling", Dec 27, asked beside
+  letters that shrink to fit. So on a post, at rest, that is a paper with more under its foot; watched, it moves up as the words are written.
 - THE SMALL COPY AND THE STUDIO: a `bloob` beside `wrap` in the slot's copy, a draft and a file. The server keeps a part of a draft it does not know (up to
   its bound for all such, `_validate_payload_extra`), so the first step needs nothing of it. BUT A PAGE FROM BEFORE LOSES IT: the Studio's piece opened on
   another phone still on the version before, and saved, comes back with no `bloob`. So a save always says it, `null` where there is none, and where a

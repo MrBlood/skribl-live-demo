@@ -80357,7 +80357,7 @@ own work, and land on the ink. What is ours is the caret, since a phone's own is
 - WHERE A LINE BREAKS IS ASKED OF THE PAGE, a second copy of the field's text out of sight: worked out by us as well, it would one day differ by a word.
 - A CHARACTER NO STYLE HAS (an emoji, another alphabet) stays in the words and is shown in the phone's own face, in the words' ink. Text leaves such out.
 - WORDS PAST THE PAPER'S FOOT GO ON, and the paper scrolls to the line being written. A poem or a song's words are longer than the paper more often than not,
-  and nothing had been said of it: NOT ASKED OF THE OWNER YET, and theirs to say once they have felt it.
+  and nothing had been said of it. ASKED THAT MORNING, with the other way beside it (letters that shrink to fit): "Yes, keep it scrolling" (the owner, about 11:25 AM).
 - THE LINES STAND 2.25 CAPITALS APART (Text's own are 1.7; the agreed pictures' four lines were 2.9, with which a song shows six lines on the paper).
 
 AN iPHONE TO TRY IT ON, AT LAST. GitHub's Macs run Apple's own iPhone 17 simulator (iOS 26.5: its engine, its keyboard, its magnifier), and a standard Mac
@@ -80409,8 +80409,8 @@ OPEN, IN THE OWNER'S ORDER:
 3. THEN Flip, posting it, watching it, search: 6az's order, a pull request a step.
 4. LATER, as before: the rest of the trimming (`cal/less-to-do-at-the-start`), and Flip asking the store again by itself (FUTURE.md 6bi 5).
 
-ONE QUESTION FOR THE OWNER, once they have felt it: words longer than the paper go on past its foot and scroll. Cal's answer is yes, since a song is longer than the paper;
-the other way is letters that shrink to fit, which decides for the person.
+THE ONE QUESTION ASKED, ANSWERED (about 11:25 AM, before this session had closed): words longer than the paper go on past its foot and scroll, "Yes, keep it scrolling". They have
+not said yet how typing feels on their phone.
 
 LEARNED, beyond the entry's own:
 - A THING THOUGHT IMPOSSIBLE IS ASKED ONCE MORE BEFORE IT IS WORKED ROUND. The morning's plan took it as given that a phone's own caret and magnifier could not stand over
