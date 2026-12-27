@@ -301,11 +301,24 @@ with sync_playwright() as pw:
         waits.settle(p.pg, 400)
         seen = p.pg.evaluate("() => { const at = (e) => { const r = e.getBoundingClientRect(), q = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return q; }; const own = [...document.querySelectorAll('.bl-tool')].map((e) => { const q = at(e); return e.disabled || (!!q && e.contains(q)); }), its = [...document.querySelector('.flip-tools').children].filter((e) => e.id !== 'bloobDock' && e.getClientRects().length); return [own.every(Boolean), its.length > 3, its.every((e) => getComputedStyle(e).opacity === '0')]; }")
         check("on the words' side their own tools are the ones that are seen and pressed, and none of the drawing's", seen == [True, True, True], json.dumps(seen))
+        moved = []      # (after each: a page to the right and one to the left again is the page it was)
         for k in ("e", "g", "[", "ArrowRight", "ArrowLeft", "Shift+ArrowRight", "Control+c", "Control+v", "Escape"):
             p.pg.keyboard.press(k)
+            if p.pg.evaluate(STATE) != was:
+                moved.append(k)
         quiet = p.pg.evaluate("() => { const c = document.getElementById('flipChip'); return !c.classList.contains('show') || !/cop|page/i.test(c.textContent); }")
         now = p.pg.evaluate(STATE)
-        check("on the words' side a pointer draws nothing and shows no ring, and a key is no page's and no tool's (the arrows turn none, Shift and an arrow picks none, Copy and Paste take none, e, g and [ do nothing)", now == was and rings == 0 and quiet, json.dumps([was, now, rings, quiet]))
+        check("on the words' side a pointer draws nothing and shows no ring, and a key is no page's and no tool's (the arrows turn none, Shift and an arrow picks none, Copy and Paste take none, e, g and [ do nothing)", now == was and not moved and rings == 0 and quiet, json.dumps([was, now, moved, rings, quiet]))
+        # With a sheet over the words the pages' keys are nobody's: Undo took a line off a page, behind them.
+        p.pg.click("#moreBtn")
+        waits.settle(p.pg, 500)
+        for k in ("Control+z", "e", "g", "ArrowRight"):
+            p.pg.keyboard.press(k)
+        sheet = p.pg.evaluate("() => [!moreMenu.hidden, bloobKept().text]") + [p.pg.evaluate(STATE) == was]
+        p.pg.keyboard.press("Escape")
+        waits.settle(p.pg, 500)
+        sheet.append(p.words())      # (the browser's own Undo, which works on the words' field from anywhere, says so a moment later)
+        check("...nor with the menu open over them: Undo takes nothing off a page behind nor a word of theirs, and no key picks a tool or turns a page", sheet == [True, "One two", True, "One two"], json.dumps(sheet))
         p.pg.focus("#blLineBtn"); p.pg.keyboard.press("Space")      # (a button come to by the keyboard keeps its Space)
         spaced = p.pg.evaluate("() => [SkriblSides.words.look().align, SkriblSides.words.isPlaying()]")
         p.pg.keyboard.press("Space"); p.pg.keyboard.press("Space")      # (round again, to the left)
@@ -558,14 +571,19 @@ with sync_playwright() as pw:
             o.pg.evaluate("() => { const q = document.querySelector('.sdrafts-ask .othertab-open'); if (q) q.click(); }")
             waits.until(o.pg, side("bloob"), "on its words", 6000)
             came.append(o.pg.evaluate(up))
+        # ...and pressed again in the Studio with this device's own copy being it already, left on its empty pages: nothing is brought, and it is still only words.
+        o.turn("skribl"); o.flush()
+        o.pg.goto(FLIP + "?draft=" + only)
+        waits.until(o.pg, side("bloob"), "on its words again", 6000)
+        came.append(o.pg.evaluate(up))
         o.pg.goto(FLIP + "?draft=" + lines)
         waits.until(o.pg, "() => document.querySelector('.sdrafts-ask') || (window.frames && frames[0] && frames[0].strokes && frames[0].strokes.length)", "the drawn one")
         o.pg.evaluate("() => { const q = document.querySelector('.sdrafts-ask .othertab-open'); if (q) q.click(); }")
         waits.until(o.pg, "() => frames[0].strokes.length", "its line")
         o.pg.wait_for_timeout(900)
         drawn = o.pg.evaluate("() => [window.SkriblSides ? SkriblSides.side() : 'skribl', frames[0].strokes.length > 0]")
-        check("only words, and nothing drawn: a draft of them has a small picture of them, not of a blank page, and it opens on them, from New's Undo, over a flip and over nothing; one that is drawn on is met on its pages",
-              pic[2] > 60 and came == [["bloob", "Only words"]] * 3 and drawn == ["skribl", True] and not o.errs, json.dumps([pic, came, drawn, o.errs, has]))
+        check("only words, and nothing drawn: a draft of them has a small picture of them, not of a blank page, and it opens on them, from New's Undo, over a flip, over nothing and over its own copy here; one that is drawn on is met on its pages",
+              pic[2] > 60 and came == [["bloob", "Only words"]] * 4 and drawn == ["skribl", True] and not o.errs, json.dumps([pic, came, drawn, o.errs, has]))
         o.ctx.close()
 
     @part(7)
@@ -855,9 +873,11 @@ with sync_playwright() as pw:
         check("words written go to the Studio when the writing rests, where there is one, before a line is drawn; come back to and drawn on, it is that same piece further along, and never a second",
               first == ["POST", "First the words", 1] and len(store) == 1 and sent[-1][0] == "PUT" and sent[-1][2]["bloob"]["text"] == "First the words, then more" and bool(sent[-1][2]["frames"][0]["strokes"]) and "side" not in sent[-1][2], json.dumps([first, list(store), [[x[0], x[1]] for x in sent]]))
         n = len(sent)
+        p.pg.evaluate("() => { window.READ = 0; const f = serializeFlip; window.serializeFlip = (o) => { READ++; return f(o); }; }")
         p.turn(); p.turn("skribl")
         p.pg.wait_for_timeout(500)
-        check("...looked at and turned from, nothing is sent", len(sent) == n, json.dumps([n, len(sent)]))
+        read = p.pg.evaluate("() => READ")
+        check("...looked at and turned from, nothing is sent, and the flip is not read through to find that out", len(sent) == n and read == 0, json.dumps([n, len(sent), read]))
         p.turn(); p.write(", and later"); p.flush()
         p.pg.close()
         n = len(sent)

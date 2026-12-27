@@ -324,6 +324,30 @@ with sync_playwright() as pw:
         back = p.words()
         grid = p.pg.evaluate("() => document.getElementById('gridBtn').getAttribute('aria-checked')")
         check("on the words' side a pointer draws nothing and shows no eraser, a key is no tool's (p, g, [), and Undo and Redo are the words' own, there and back", now == was and ring == "none" and gone is None and back == "One two" and grid == "false", json.dumps([was[:3], now[:3], ring, gone, back, grid]))
+        # With a sheet over the words the drawing's keys are nobody's: Undo took a line off it, behind them.
+        p.pg.click("#menuBtn")
+        waits.settle(p.pg, 500)
+        for k in ("Control+z", "p", "g"):
+            p.pg.keyboard.press(k)
+        sheet = p.pg.evaluate("() => [!document.getElementById('menuOverlay').hidden, [strokes.length, undoStack.length, tool, JSON.stringify(strokes)], document.getElementById('gridBtn').getAttribute('aria-checked'), bloobKept().text]")
+        p.pg.keyboard.press("Escape")
+        waits.settle(p.pg, 500)
+        sheet.append(p.words())      # (the browser's own Undo, which works on the words' field from anywhere, says so a moment later)
+        check("...nor with the menu open over them: Undo takes nothing off the drawing behind nor a word of theirs, and no key picks a tool", sheet == [True, was, "false", "One two", "One two"], json.dumps([sheet[0], sheet[1][:3], sheet[2:]]))
+        # A slider of theirs, just moved: it has the keyboard still, and Ctrl+Z takes back what it did.
+        p.pg.click("#blSizeBtn")
+        waits.settle(p.pg, 500)
+        SIZE = "() => [+SkriblSides.words.look().size.toFixed(3), +document.getElementById('blSizeBar').value]"
+        sizes, s_ = [p.pg.evaluate(SIZE)], p.pg.locator("#blSizeBar").bounding_box()
+        p.pg.mouse.move(s_["x"] + s_["width"] * .5, s_["y"] + s_["height"] / 2); p.pg.mouse.down(); p.pg.mouse.move(s_["x"] + s_["width"] * .8, s_["y"] + s_["height"] / 2, steps=6); p.pg.mouse.up()
+        p.pg.wait_for_timeout(150)
+        sizes.append(p.pg.evaluate(SIZE))
+        for k in ("Control+z", "Control+y", "Control+z"):
+            p.pg.keyboard.press(k)
+            p.pg.wait_for_timeout(120)
+            sizes.append(p.pg.evaluate(SIZE))
+        check("...a slider just moved has the keyboard still, and Undo there takes its run back, and Redo brings it", sizes[1][0] > sizes[0][0] + .02 and sizes[2] == sizes[4] == sizes[0] and sizes[3] == sizes[1] and p.words() == "One two", json.dumps([sizes, p.words()]))
+        p.pg.click("#blSizeBtn")
         p.turn("skribl")
         p.pg.keyboard.press("Control+z")
         after = p.pg.evaluate("() => [strokes.length, bloobKept() && bloobKept().text]")
