@@ -1,0 +1,15 @@
+/* The tabs: 28px, letters 14px at 650, as the play line's own small pill. The word lays each out; tabs.js cuts the shape to it. */
+.pt-tabs{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);display:flex;z-index:2}
+.pt-tab{all:unset;box-sizing:border-box;position:relative;height:28px;padding:1px 25px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-weight:650;font-size:14px;line-height:27px;text-align:center;white-space:nowrap;color:#4527c4;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.pt-tab+.pt-tab{margin-left:-13px}
+.pt-tab svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}.pt-tab span{position:relative}
+.pt-body{fill:#e2d9ff;fill:color-mix(in srgb,#e2d9ff,#1b1240 calc(var(--turned,0)*22%))}
+.pt-hi{fill:none;stroke:#fff;stroke-width:.9;stroke-opacity:.75;stroke-linecap:round}.pt-ln{fill:none;stroke:#bfb0f4;stroke-width:.6}.pt-foot{fill:none;stroke:#b3a2ee;stroke-width:.6}
+.pt-on{z-index:1;color:#1f1b2e;cursor:default}.pt-on .pt-body{fill:#f6f2ea;fill:color-mix(in srgb,#f6f2ea,#1b1240 calc(var(--turned,0)*22%))}
+.pt-on .pt-hi,.pt-on .pt-foot{display:none}.pt-on .pt-ln{stroke:var(--edge,#dad4ec);stroke-width:.5}
+.pt-tab::after{content:'';position:absolute;inset:-10px 6px -8px}
+.pt-tab:not(.pt-on):active span{opacity:.72}
+.pt-shade{position:absolute;inset:0;border-radius:inherit;background:#1b1240;opacity:calc(var(--turned,0)*.22);pointer-events:none}
+.pt-sheet{position:absolute;border-radius:14px;background:#f6f2ea}
+.pt-sheet canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;display:block}
+.pt-sheet .pt-rim{position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 .5px var(--edge,#dad4ec);pointer-events:none}

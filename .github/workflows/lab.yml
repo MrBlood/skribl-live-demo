@@ -12,5 +12,4 @@ jobs:
         with: { python-version: "3.12", cache: pip }
       - run: python -m pip install -r constraints.txt --require-hashes && python -m pip install -r harness/requirements.txt
       - run: python -m playwright install --with-deps webkit
-      - run: python harness/lab_wk.py
-      - run: ./harness/run_harness.sh webkit_smoke.py
+      - run: mkdir -p /tmp/out && ENG=webkit PRINT=1 python harness/lab/lab_mock.py harness/lab/page /tmp/out

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A drawing and its words</title>
+<meta name="claude:search" content="An interactive mock-up of a paper with two sides: a cat drawing that draws itself on the front, and a short handwritten poem that writes itself on the back. Two tabs stand on the paper's top edge; pressing the other one spins the whole paper round, on a life-size phone in light and dark. Also shown in a drawing editor, full screen and on a computer. Lilac and cream, soft and hand-drawn.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="paper.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f4fb,#0d0f16);--ink:light-dark(#15131f,#eef0f7);--soft:light-dark(#555b6b,#a9b0c2);--card:light-dark(#ffffff,#171a26);--line:light-dark(#dcd4f3,#2f2b4d);--lilac:light-dark(#e6dfff,#352a63);--deep:#6d4cf0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:0 auto;padding:28px 18px 72px}
+h1{font-size:clamp(32px,7vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800}
+h2{font-size:clamp(24px,5vw,30px);line-height:1.12;letter-spacing:-.012em;margin:60px 0 8px;font-weight:750}
+p{margin:0 0 12px;max-width:62ch}.soft{color:var(--soft)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.seg{display:flex;background:var(--card);border-radius:24px;box-shadow:inset 0 0 0 1px var(--line);padding:3px}
+.seg button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 16px;border-radius:21px;font-weight:650;font-size:16px;display:flex;align-items:center;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--lilac);color:var(--ink)}
+.seg button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}.pt-tab:focus-visible span{outline:2px solid var(--deep);outline-offset:3px;border-radius:5px}
+.try{display:grid;grid-template-columns:auto;justify-content:start;gap:28px;margin-inline:-18px}
+.ph{position:relative;width:402px;height:812px;overflow:hidden;background:#f7f5fa;zoom:var(--fit,1)}
+.ph.dark{background:#0d0f16;--edge:#3f3863}.ph.light{--edge:#dad4ec}
+.ph>img{position:absolute;left:0;top:0;width:402px;height:812px;display:block}.ph>.say{left:16px;width:370px;height:30px}.ph>[hidden]{display:none}
+.ph .rail{position:absolute;left:16px;width:300px;height:18px;display:block}
+.stage{position:absolute;left:16px;width:370px;height:277.5px}
+.stage>.pt-sheet{inset:0}.stage>.pt-sheet[inert]{visibility:hidden}
+.now{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fff;color:#1f1b2e;display:grid;place-items:center;opacity:0;pointer-events:none;box-shadow:0 0 0 .5px #cfc4f5}
+.now.show{animation:now .8s ease both}@keyframes now{0%{opacity:0;transform:scale(.86)}18%,55%{opacity:1;transform:none}100%{opacity:0}}
+.shots{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x proximity;margin:18px -18px 0;padding:0 18px 10px}
+figure{margin:0;flex:none;scroll-snap-align:center;width:min(402px,86vw)}figure img{display:block;width:100%;height:auto;border-radius:22px;box-shadow:0 0 0 1px var(--line)}
+figcaption{font-size:15px;color:var(--soft);margin-top:10px}
+.desks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}.desks figure{width:auto}.desks img{border-radius:12px}
+ol{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:14px;max-width:760px;counter-reset:q}
+li{counter-increment:q;background:var(--card);border-radius:18px;padding:16px 18px 16px 54px;position:relative;box-shadow:inset 0 0 0 1px var(--line)}
+li::before{content:counter(q);position:absolute;left:14px;top:15px;width:27px;height:27px;border-radius:50%;background:var(--lilac);display:grid;place-items:center;font-weight:700;font-size:15px}
+li b{display:block}li span{color:var(--soft)}
+table{border-collapse:collapse;font-size:15px;margin-top:14px;max-width:760px;width:100%}td{padding:8px 10px 8px 0;border-top:1px solid var(--line);vertical-align:top}td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-right:0}
+@media(min-width:900px){.try{grid-template-columns:auto auto;margin-inline:0}.ph{border-radius:34px;box-shadow:0 0 0 1px var(--line)}.themes{display:none}}
+@media(max-width:899px){.ph.off{display:none}.desks{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.now.show{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>A drawing and its words</h1>
+<p><b>Tap Words.</b> The whole paper goes round, tabs and all, and the words write themselves on the other side. Tap Drawing and it comes back round, with the cat where you left it.</p>
+<p class="soft">A mock over the real pages, at your phone's own size. Nothing is built.</p>
+<div class="bar"><div class="seg themes" id="themes" role="group" aria-label="Light or dark">
+  <button type="button" data-th="light" aria-pressed="true">Light</button><button type="button" data-th="dark" aria-pressed="false">Dark</button>
+</div></div>
+<div class="try" id="try"><div class="ph light" data-th="light"></div><div class="ph dark" data-th="dark"></div></div>
+
+<h2>In the Pad and in Flip</h2>
+<p>The same two tabs, where the Pad's small one is today. Turn the paper over and the tools change with it: style, size, how the lines line up, undo, redo and ink. You type right on the paper, in any of Text's five styles, your own hand among them.</p>
+<div class="shots" id="pads"></div>
+<p class="soft" style="margin-top:14px">In Flip the first tab says Flip. The phone's keyboard comes up as you type, and is not drawn here.</p>
+
+<h2>Full screen</h2>
+<div class="shots" id="toobs"></div>
+
+<h2>A tall drawing, where there is least room</h2>
+<p>This is what the tabs cost. A tall drawing already stands right down to the foot of a phone, so with words on its back it is 5% smaller. In the Pad, the tall page gives up 2%. A drawing with no words stays exactly as it is.</p>
+<div class="shots" id="talls"></div>
+
+<h2>On a desk</h2>
+<div class="desks" id="desks"></div>
+
+<h2>Five small questions</h2>
+<p>Each has my answer, so “all yes” is a whole reply.</p>
+<ol>
+  <li><b>What do the tabs say?</b><span>Drawing and Words, because nobody has to be told. Skribl and Bloob is the prettier pair, and .bloob can still be the file's name.</span></li>
+  <li><b>What can go on the words' side, to begin with?</b><span>Words, in Text's five styles, any size and ink, on as many lines as you like. Pictures and sound later, if ever.</span></li>
+  <li><b>Do the words write themselves?</b><span>Yes, on the same play bar, in their own time. They stay words underneath, so they can be copied, searched, and read aloud to somebody who can't see the drawing.</span></li>
+  <li><b>Can you change them after you post?</b><span>Yes, like a post's words, and it says edited.</span></li>
+  <li><b>A title, a post's words, and now these. Which is which?</b><span>The title names it. The post's words are what you say to people. The words on the back are part of the art, and go wherever it goes.</span></li>
+</ol>
+
+<h2>What was measured</h2>
+<table id="nums"></table>
+<p class="soft" style="margin-top:14px">Each tab is 28px tall and as wide as its word needs in your phone's own letters. A finger has 44px of it. On a phone a post with words sits 22px lower; on a desk nothing moves. The pictures lower down were taken on this machine, so their letters are its own. The cat, the names and the poem are the practice site's.</p>
+</main>
+<script src="data.js"></script>
+<script src="paper.js"></script>
+<script src="tabs.js"></script>
+<script>{
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SIDES = [CAT, WORDS], END = SIDES.map(endOf), NAMES = ['Drawing', 'Words'], DOWN = 22, Y = 188 + DOWN, RAIL = 482.5 + DOWN, SAY = 513.5 + DOWN;
+const S = { th: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', side: 0, at: still ? END.slice() : [0, 0], on: true, turning: false };
+if (document.documentElement.dataset.theme) S.th = document.documentElement.dataset.theme;
+// How fast the hand went, for the play bar: sixty bars, taller where more was drawn.
+const BARS = SIDES.map((s, k) => { const b = new Array(60).fill(0); for (const [, p] of s) for (let i = 4; i < p.length; i += 4) b[Math.min(59, Math.floor(p[i + 3] / END[k] * 60))] += Math.hypot(p[i] - p[i - 4], p[i + 1] - p[i - 3]); const m = Math.max(...b); return b.map((v) => 5 + 8 * Math.sqrt(v / m)); });
+function rail(cv, dark) {
+  const c = cv.getContext('2d'), f = S.at[S.side] / END[S.side], w = 300, k = cv.width / w; c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, w, 18);
+  c.fillStyle = dark ? '#1a192f' : '#eae5fa'; c.beginPath(); c.roundRect(0, 0, w, 18, 9); c.fill(); c.save(); c.clip();
+  BARS[S.side].forEach((h, i) => { c.fillStyle = (i + .5) / 60 <= f ? '#7c5cff' : dark ? '#3d317a' : '#c2b3fc'; c.fillRect(i * 5 + 1, 9 - h / 2, 3, h); }); c.restore();
+  c.fillStyle = '#7c5cff'; c.beginPath(); c.roundRect(Math.min(298, f * w), 1, 2, 16, 1); c.fill();
+}
+const dpr = Math.min(3, devicePixelRatio || 1);
+const phones = $$('.ph').map((el) => {
+  const th = el.dataset.th;
+  el.innerHTML = `<img src="img/post-${th}-${DOWN}.webp" alt=""><img class="say" src="img/say-${th}.webp" alt="" style="top:${SAY}px" hidden><canvas class="rail" width="${300 * dpr}" height="${18 * dpr}" style="top:${RAIL}px"></canvas>
+    <div class="stage" style="top:${Y}px">${[0, 1].map((i) => `<div class="pt-sheet"${i ? ' inert' : ''}><canvas width="${Math.round(370 * dpr)}" height="${Math.round(277.5 * dpr)}" role="img" aria-label="${i ? 'Nobody asked her. She came with the house, sat down where the sun was, and waited for it to come back.' : 'A cat, sitting, looking to one side'}"></canvas><div class="pt-rim"></div><div class="pt-shade"></div>${tabs(NAMES, i)}</div>`).join('')}<div class="now"></div></div>`;
+  cutTabs(el);
+  return { el, th, drawn: [0, 0], cv: $$('.pt-sheet>canvas', el), rail: $('.rail', el), say: $('.say', el), sheets: $$('.pt-sheet', el) };
+});
+function draw() {
+  for (const p of phones) { if (getComputedStyle(p.el).display === 'none') continue; const k = S.side, to = S.at[k];
+    if (p.drawn[k] !== to || !to) { paintSide(p.cv[k], SIDES[k], to, PAPER, to < p.drawn[k] ? 0 : p.drawn[k]); p.drawn[k] = to; } rail(p.rail, p.th === 'dark'); }
+}
+function turn(side) {
+  if (side === S.side || S.turning) return;
+  const was = S.side, up = (p) => p.sheets.forEach((x, i) => { x.inert = i !== side; x.style.visibility = ''; });
+  const over = () => { if (S.side === side) return; S.side = side; for (const p of phones) p.say.hidden = !side; draw(); };      // half way: the other side's play bar and its line
+  if (still) { over(); phones.forEach(up); return; }
+  S.turning = true; paintSides(side); let left = phones.length;
+  for (const p of phones) spin(p.sheets[was], p.sheets[side], side ? 1 : -1, 820, over, () => { up(p); if (--left) return; S.turning = false; S.on = true; draw(); });
+}
+// What is on the far side is on it before it comes round.
+function paintSides(k) { for (const p of phones) { paintSide(p.cv[k], SIDES[k], S.at[k], PAPER, 0); p.drawn[k] = S.at[k]; } }
+const ICON = { play: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M8 5.500v13l10.500-6.500Z"/></svg>', pause: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg>' };
+$('#try').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (b) return turn(+b.dataset.side);
+  if (S.turning || !e.target.closest('.pt-sheet')) return;
+  if (S.at[S.side] >= END[S.side]) { S.at[S.side] = 0; S.on = true; } else S.on = !S.on;
+  for (const n of $$('.now')) { n.innerHTML = S.on ? ICON.play : ICON.pause; n.classList.remove('show'); void n.offsetWidth; n.classList.add('show'); }
+});
+const theme = () => { $$('button', $('#themes')).forEach((b) => b.setAttribute('aria-pressed', b.dataset.th === S.th)); for (const p of phones) p.el.classList.toggle('off', p.th !== S.th); cutTabs($('#try')); paintSides(0); paintSides(1); draw(); };
+$('#themes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || S.turning) return; S.th = b.dataset.th; theme(); });
+const fit = () => { const w = $('main').clientWidth; $('#try').style.setProperty('--fit', innerWidth < 900 ? Math.min(1.08, w / 402) : 1); };
+theme(); fit(); addEventListener('resize', () => { fit(); cutTabs($('#try')); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => cutTabs($('#try')));
+let was = 0, seen = true; const watch = new IntersectionObserver((r) => { seen = r[0].isIntersecting; }); watch.observe($('#try'));
+requestAnimationFrame(function tick(t) { const d = Math.min(100, t - (was || t)); was = t; if (seen && S.on && !S.turning && S.at[S.side] < END[S.side]) { S.at[S.side] = Math.min(END[S.side], S.at[S.side] + d); draw(); } requestAnimationFrame(tick); });
+
+const fig = (src, cap, alt) => `<figure><img ${/^desk/.test(src) ? 'width="1440" height="900"' : 'width="402" height="812"'} src="img/${src}.webp" alt="${alt}"><figcaption>${cap}</figcaption></figure>`;
+$('#pads').innerHTML = fig('pad-tall-light', 'A new Pad', 'An empty Pad with two tabs on its paper, Pad and Words') + fig('pad-light-0', 'Drawn on', 'The Pad with a cat drawn on it') + fig('pad-light-1', 'Turned over, writing', 'The words\u2019 side in the Pad, two and a half lines written') + fig('pad-light-2', 'Nothing written yet: one quiet line', 'An empty words\u2019 side') + fig('pad-tall-dark', 'Dark', 'An empty Pad in dark') + fig('pad-dark-1', 'Dark, writing', 'The Pad in dark, the words\u2019 side');
+$('#toobs').innerHTML = fig('toob-light', 'BloobToob, light', 'A cat full screen with two tabs on its paper, light') + fig('toob-dark', 'BloobToob, dark', 'The same in dark');
+$('#talls').innerHTML = fig('tall-now', 'Today', 'A tall drawing on a post today') + fig('tall-post-light', 'With tabs: 463px tall where it was 485', 'The same with tabs') + fig('tall-toob-light', 'BloobToob: 446px tall where it was 468', 'The same in BloobToob') + fig('tall-post-dark', 'Dark', 'The same on a post, dark') + fig('tall-toob-dark', 'Dark, BloobToob', 'The same in BloobToob, dark');
+$('#desks').innerHTML = fig('desk-light-0', 'Light, the drawing', 'A post on a desk, light') + fig('desk-light-1', 'Turned over', 'The words on a desk, light') + fig('desk-dark-0', 'Dark, the drawing', 'A post on a desk, dark') + fig('desk-dark-1', 'Turned over', 'The words on a desk, dark');
+
+// Contrast, as painted: ink on its own ground.
+const L = (h) => { const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, C = (a, b) => { const [x, y] = [L(a), L(b)].sort((p, q) => q - p); return ((x + .05) / (y + .05)).toFixed(2) + ' : 1'; };
+$('#nums').innerHTML = [['The tab you are on, its word on the paper', C('#1f1b2e', '#f6f2ea')], ['The tab you press, its word on lilac', C('#4527c4', '#e2d9ff')], ['The words\u2019 ink on the paper', C('#1f1b2e', '#f6f2ea')], ['\u201cWrite what it means to you\u201d on the paper', C('#5c6270', '#f6f2ea')]].map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+}</script>
+</body>
+</html>
