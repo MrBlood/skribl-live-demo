@@ -20,6 +20,8 @@ p{margin:0 0 12px;max-width:62ch}.soft{color:var(--soft)}
 .seg button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 16px;border-radius:21px;font-weight:650;font-size:16px;display:flex;align-items:center;color:var(--soft)}
 .seg button[aria-pressed=true]{background:var(--lilac);color:var(--ink)}
 .seg button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}.pt-tab:focus-visible span{outline:2px solid var(--deep);outline-offset:3px;border-radius:5px}
+.say4{margin:0 0 14px;min-height:3em}
+@media(max-width:480px){.ways{width:100%}.ways button{flex:1;justify-content:center;padding:0 6px}}
 .try{display:grid;grid-template-columns:auto;justify-content:start;gap:28px;margin-inline:-18px}
 .ph{position:relative;width:402px;height:812px;overflow:hidden;background:#f7f5fa;zoom:var(--fit,1)}
 .ph.dark{background:#0d0f16;--edge:#3f3863}.ph.light{--edge:#dad4ec}
@@ -46,11 +48,14 @@ table{border-collapse:collapse;font-size:15px;margin-top:14px;max-width:760px;wi
 <body>
 <main>
 <h1>A drawing and its words</h1>
-<p><b>Tap Words.</b> The whole paper goes round, tabs and all, and the words write themselves on the other side. Tap Drawing and it comes back round, with the cat where you left it.</p>
+<p><b>Four ways to go from the drawing to its words.</b> Pick one, then tap the tabs, there and back.</p>
 <p class="soft">A mock over the real pages, at your phone's own size. Nothing is built.</p>
-<div class="bar"><div class="seg themes" id="themes" role="group" aria-label="Light or dark">
+<div class="bar"><div class="seg ways" id="ways" role="group" aria-label="How it changes">
+  <button type="button" data-way="ink" aria-pressed="true">Ink</button><button type="button" data-way="shuffle" aria-pressed="false">Shuffle</button><button type="button" data-way="slide" aria-pressed="false">Slide</button><button type="button" data-way="turn" aria-pressed="false">Turn</button>
+</div><div class="seg themes" id="themes" role="group" aria-label="Light or dark">
   <button type="button" data-th="light" aria-pressed="true">Light</button><button type="button" data-th="dark" aria-pressed="false">Dark</button>
 </div></div>
+<p class="say4" id="say4" aria-live="polite"></p>
 <div class="try" id="try"><div class="ph light" data-th="light"></div><div class="ph dark" data-th="dark"></div></div>
 
 <h2>In the Pad and in Flip</h2>
@@ -85,17 +90,24 @@ table{border-collapse:collapse;font-size:15px;margin-top:14px;max-width:760px;wi
 <script src="data.js"></script>
 <script src="paper.js"></script>
 <script src="tabs.js"></script>
+<script src="ways.js"></script>
 <script>{
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SIDES = [CAT, WORDS], END = SIDES.map(endOf), NAMES = ['Drawing', 'Words'], DOWN = 22, Y = 188 + DOWN, RAIL = 482.5 + DOWN, SAY = 513.5 + DOWN;
-const S = { th: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', side: 0, at: still ? END.slice() : [0, 0], on: true, turning: false };
+const TOLD = {
+  ink: ['The paper never moves.', 'The drawing runs backwards off it, and the words write themselves in its place. Going back, the cat draws itself in again, up to where you left it. Only something that remembers how it was drawn can do this.'],
+  shuffle: ['The top sheet slips off and tucks in behind.', 'Two sheets, a tab each, as in a folder.'],
+  slide: ['The two sides pass across the paper.', 'The quiet one, and the quickest. Every phone has taught it to people already.'],
+  turn: ['The whole paper goes round, 180 degrees.', 'The most like paper in your hand, and the slowest.']
+};
+const S = { way: 'ink', th: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', side: 0, at: still ? END.slice() : [0, 0], on: true, turning: false };
 if (document.documentElement.dataset.theme) S.th = document.documentElement.dataset.theme;
 // How fast the hand went, for the play bar: sixty bars, taller where more was drawn.
 const BARS = SIDES.map((s, k) => { const b = new Array(60).fill(0); for (const [, p] of s) for (let i = 4; i < p.length; i += 4) b[Math.min(59, Math.floor(p[i + 3] / END[k] * 60))] += Math.hypot(p[i] - p[i - 4], p[i + 1] - p[i - 3]); const m = Math.max(...b); return b.map((v) => 5 + 8 * Math.sqrt(v / m)); });
-function rail(cv, dark) {
-  const c = cv.getContext('2d'), f = S.at[S.side] / END[S.side], w = 300, k = cv.width / w; c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, w, 18);
+function rail(cv, dark, side = S.side, at = S.at[side]) {
+  const c = cv.getContext('2d'), f = at / END[side], w = 300, k = cv.width / w; c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, w, 18);
   c.fillStyle = dark ? '#1a192f' : '#eae5fa'; c.beginPath(); c.roundRect(0, 0, w, 18, 9); c.fill(); c.save(); c.clip();
-  BARS[S.side].forEach((h, i) => { c.fillStyle = (i + .5) / 60 <= f ? '#7c5cff' : dark ? '#3d317a' : '#c2b3fc'; c.fillRect(i * 5 + 1, 9 - h / 2, 3, h); }); c.restore();
+  BARS[side].forEach((h, i) => { c.fillStyle = (i + .5) / 60 <= f ? '#7c5cff' : dark ? '#3d317a' : '#c2b3fc'; c.fillRect(i * 5 + 1, 9 - h / 2, 3, h); }); c.restore();
   c.fillStyle = '#7c5cff'; c.beginPath(); c.roundRect(Math.min(298, f * w), 1, 2, 16, 1); c.fill();
 }
 const dpr = Math.min(3, devicePixelRatio || 1), W = Math.round(370 * dpr), H = Math.round(277.5 * dpr);
@@ -103,10 +115,10 @@ const ALT = ['A cat, sitting, looking to one side', 'Nobody asked her. She came 
 const phones = $$('.ph').map((el) => {
   const th = el.dataset.th;
   el.innerHTML = `<img src="img/post-${th}-${DOWN}.webp" alt=""><img class="say" src="img/say-${th}.webp" alt="" style="top:${SAY}px" hidden><canvas class="rail" width="${300 * dpr}" height="${18 * dpr}" style="top:${RAIL}px"></canvas>
-    <div class="stage" style="top:${Y}px"><div class="pt-sheet"><canvas width="${W}" height="${H}" role="img" aria-label="${ALT[0]}"></canvas><div class="pt-rim"></div><div class="pt-shade"></div>${tabs(NAMES, 0)}</div><div class="now"></div></div>`;
+    <div class="stage" style="top:${Y}px"><div class="pt-sheet"><div class="pt-view"><canvas width="${W}" height="${H}" role="img" aria-label="${ALT[0]}"></canvas></div><div class="pt-rim"></div><div class="pt-shade"></div>${tabs(NAMES, 0)}</div><div class="now"></div></div>`;
   cutTabs(el);
   // `side`: what is on each side of the paper, kept whole and out of sight; the paper itself shows the one that is up.
-  return { el, th, drawn: [0, 0], side: [0, 1].map(() => Object.assign(document.createElement('canvas'), { width: W, height: H })), cv: $('.pt-sheet>canvas', el), rail: $('.rail', el), say: $('.say', el), sheet: $('.pt-sheet', el) };
+  return { el, th, drawn: [0, 0], side: [0, 1].map(() => Object.assign(document.createElement('canvas'), { width: W, height: H })), cv: $('.pt-view>canvas', el), rail: $('.rail', el), say: $('.say', el), sheet: $('.pt-sheet', el) };
 });
 const show = (p) => p.cv.getContext('2d').setTransform(1, 0, 0, 1, 0, 0) || p.cv.getContext('2d').drawImage(p.side[S.side], 0, 0);
 function draw() {
@@ -114,12 +126,15 @@ function draw() {
     if (p.drawn[k] !== to || !to) { paintSide(p.side[k], SIDES[k], to, PAPER, to < p.drawn[k] ? 0 : p.drawn[k]); p.drawn[k] = to; } show(p); rail(p.rail, p.th === 'dark'); }
 }
 function turn(side) {
-  if (side === S.side || S.turning) return;
+  if (side === S.side || S.turning) return; const was = S.side;
   // Edge-on: the other side's ink, its tab, its play bar and its line, all at once.
   const over = () => { if (S.side === side) return; S.side = side; for (const p of phones) { p.say.hidden = !side; tabOn(p.sheet, side); p.cv.setAttribute('aria-label', ALT[side]); } draw(); };
   if (still) return over();
-  S.turning = true; let left = phones.length;
-  for (const p of phones) spin(p.sheet, side ? 1 : -1, 820, over, () => { if (--left) return; S.turning = false; S.on = true; draw(); });
+  const up = phones.filter((p) => getComputedStyle(p.el).display !== 'none'); S.turning = true; let left = up.length;
+  // (Both sides as they stand, on every phone, before anything moves.)
+  paintSides(0); paintSides(1);
+  for (const p of up) WAYS[S.way](p, was, side, { half: over, done: () => { if (--left) return; S.turning = false; S.on = true; draw(); }, at: (k) => S.at[k],
+    paint: (q, k, ms) => paintSide(q.cv, SIDES[k], ms, PAPER, 0), bar: (q, k, ms) => rail(q.rail, q.th === 'dark', k, ms) });
 }
 // Both sides as they stand, painted afresh.
 function paintSides(k) { for (const p of phones) { paintSide(p.side[k], SIDES[k], S.at[k], PAPER, 0); p.drawn[k] = S.at[k]; } }
@@ -131,6 +146,8 @@ $('#try').addEventListener('click', (e) => {
   for (const n of $$('.now')) { n.innerHTML = S.on ? ICON.play : ICON.pause; n.classList.remove('show'); void n.offsetWidth; n.classList.add('show'); }
 });
 const theme = () => { $$('button', $('#themes')).forEach((b) => b.setAttribute('aria-pressed', b.dataset.th === S.th)); for (const p of phones) p.el.classList.toggle('off', p.th !== S.th); cutTabs($('#try')); paintSides(0); paintSides(1); draw(); };
+const told = () => { $$('button', $('#ways')).forEach((b) => b.setAttribute('aria-pressed', b.dataset.way === S.way)); $('#say4').innerHTML = `<b>${TOLD[S.way][0]}</b> ${TOLD[S.way][1]}`; };
+$('#ways').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || S.turning) return; S.way = b.dataset.way; told(); }); told();
 $('#themes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || S.turning) return; S.th = b.dataset.th; theme(); });
 const fit = () => { const w = $('main').clientWidth; $('#try').style.setProperty('--fit', innerWidth < 900 ? Math.min(1.08, w / 402) : 1); };
 theme(); fit(); addEventListener('resize', () => { fit(); cutTabs($('#try')); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => cutTabs($('#try')));

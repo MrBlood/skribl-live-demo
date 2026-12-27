@@ -26,7 +26,7 @@ function cutTabs(root) {
 }
 /* Which of the two is on, said again: they are one width, so nothing moves. */
 function tabOn(root, side) { root.querySelectorAll('.pt-tab').forEach((t, i) => { t.classList.toggle('pt-on', i === side); t.setAttribute('aria-pressed', i === side); }); }
-/* THE TURN: THE WHOLE PAPER, ITS TABS WITH IT, HALF WAY ROUND: 180 degrees. THERE IS ONE PAPER, NEVER TWO BACK TO BACK: as it is
+/* THE TURN (one of ways.js's four): THE WHOLE PAPER, ITS TABS WITH IT, HALF WAY ROUND: 180 degrees. THERE IS ONE PAPER, NEVER TWO BACK TO BACK: as it is
    edge-on, when nothing of it can be seen, `half` puts on it what is on its other side, and it comes round from there. Two sheets,
    one hidden behind the other, showed through on an iPhone (Dec 27: the back's tabs, mirrored; then a frame of its ink).
    `way`: 1 or -1, so that the edge you press goes away from you. */
