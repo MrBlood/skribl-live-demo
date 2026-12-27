@@ -10,14 +10,17 @@ page whose own files for them never came as on one that has them.
   2. the glide: the paper's own tab goes to the word pressed and the drawing moves aside with it, from the first drawn frame, never
      back and never a jump, and lands exactly where it rests; with no motion wanted it is simply the other side.
   3. the drawing is left as it is: a pointer on the words draws nothing, a key is the words' or nobody's, and each side has its own Undo.
-  4. kept on this device: typed, closed, come back to (on the side it was left on), with a line drawn and with none.
-  5. New takes both sides, and its Undo brings both back; a file and a draft carry them; a post, a link and a host never do.
-  6. another tab's drawing with words, kept for later, is filed with them.
+  4. kept on this device: typed, closed, come back to (on the side it was left on), with a line drawn and with none; and every few seconds while
+     somebody writes without a pause.
+  5. New takes both sides, and its Undo brings both back; a file and a draft carry them; a post, a link and a host never do. ONLY WORDS: a small
+     picture of them, not of a blank paper, and opened on them.
+  6. another tab's drawing with words, kept for later, is filed with them; one drawing in two tabs, words in each; and both closed in one breath.
   7. ANY OF THE FILES NOT COMING: the words kept are said again as they were, at every save; the tab says it could not; and it comes when it can.
   8. the take: the time spent on the words is not a hole in the replay, and its readout stands still.
   9. Play is the words' on their side, and the drawing's on its own.
  10. the tools: a style, a size, a line, an ink, an outline, each kept with the words; a slider's run is one step of Undo; the next one begins as the last looked.
- 11. a phone: the bar away and the tabs seen while the keyboard is up; a drawer in the keyboard's place, the tools standing still from one to the next.
+ 11. a phone: the bar away and the tabs seen while the keyboard is up; a drawer in the keyboard's place, the tools standing still from one to the next;
+     and what is said comes in under the tabs, never on them.
  12. the Studio: words first and a drawing after is one piece; a save says `null` where there are none; a piece released stays there with its words.
  13. a look nobody could have made (a file's, a newer page's): the paper stands all the same; Yours on a device with no hand is stood in for, and kept.
  14. after a post the copy with the words stays, and the sheet had said they stay with you.
@@ -390,9 +393,15 @@ with sync_playwright() as pw:
         kept = p.pg.evaluate("() => bloobKept()")
         out = p.pg.evaluate("() => ({ mine: serializeSkribl({ draft: true }).bloob, post: 'bloob' in serializeSkribl(), auto: serializeAutosave().bloob })")
         check("a file, a draft and this device's copy have the words, as typed and as they look; what a post, a link or a host is handed says nothing of them", out == {"mine": kept, "post": False, "auto": kept}, json.dumps(out))
+        p.pg.evaluate("() => beginMediaRead()")      # (a photo on its way in: New would have no Undo, so it waits)
         p.pg.click("#menuBtn")
         p.pg.click("#menuNewTile")
         p.pg.wait_for_timeout(350)
+        p.pg.click("#clearMenuItem")
+        p.pg.wait_for_timeout(300)
+        early = p.pg.evaluate("() => [document.getElementById('toast').textContent, strokes.length > 0, bloobKept() && bloobKept().text]")
+        p.pg.evaluate("() => endMediaRead()")
+        check("New pressed while a photo is still being read waits for it and says so: there would be no Undo, and everything is still there", early == ["Preparing media \u2014 try again in a moment", True, POEM], json.dumps(early))
         p.pg.click("#clearMenuItem")
         waits.until(p.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'skribl'"), "the new drawing")
         waits.until(p.pg, "() => document.getElementById('menuOverlay').hidden", "the menu gone")

@@ -2216,7 +2216,7 @@ stays a sleep.
   drawing left as it is, the tools, a phone's keyboard and drawers, the take's
   clock, Play and the keys; and, for most of it, THAT NOTHING WRITTEN IS EVER
   LOST: closed at once, New and its Undo, a file, a draft, another tab, two
-  tabs on one drawing, a post, a piece released, and each of the five files
+  tabs on one drawing (and both closed in one breath), a post, a piece released, and each of the five files
   that bring the words' side held back in turn. PADBLOOB_ONLY=<n>[,<m>] runs
   those parts. What an iPhone does with it is `webkit_smoke.py`'s after a
   merge, and Apple's own simulator's before one (`cal/lab-iphone-engine`).

@@ -1264,6 +1264,10 @@ def _site_rows(bb, at_site, at_other):
     q.click("#recordBtn")
     # The Saved line comes in under the two tabs, which are pressed, and lies on neither (Dec 27, Apple's own iPhone: it lay on both, and Bloob
     # could not be pressed for as long as it was up). The one tab, in a post box, steps aside for it still: below.
+    try:
+        q.wait_for_function("() => { const t = document.getElementById('toast'); return t.classList.contains('show') && !t.getAnimations().length; }", timeout=5000)      # (it has come in)
+    except Exception:  # noqa: BLE001 -- the row says so
+        pass
     goes["the Saved line, under them"] = dict(rests(False), clear=q.evaluate("() => document.getElementById('toast').getBoundingClientRect().top - document.getElementById('modeTab').getBoundingClientRect().bottom"))
     try:
         q.wait_for_function("() => { const s = document.getElementById('toast'); return s.hidden || !s.classList.contains('show'); }", timeout=10000)

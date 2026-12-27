@@ -891,4 +891,9 @@ In the Blooby app: Make, Draw. Two tabs stand on the paper, Pad and Bloob.
 - [ ] The ✓ over the keys: everything comes back to where it was.
 - [ ] Write a line, swipe the app away, open it, Make, Draw: your words are
       there, and that is the side that comes up.
-- [ ] Back to the Studio, open the piece again: your words are behind it.
+- [ ] Back to the Studio, open the piece again: your words are behind it. One
+      with only words, nothing drawn, opens on them.
+- [ ] Finish a drawing with **Done** and tap **Bloob** at once, while "Saved."
+      is still up: the message is under the tabs, and Bloob turns the paper.
+- [ ] While you type, tap **Pad** once: the keyboard goes and your drawing is
+      there.
