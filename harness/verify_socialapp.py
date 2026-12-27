@@ -4044,7 +4044,7 @@ with sync_playwright() as pw:
                         " { bubbles: true, pointerType: 'touch' }))")
             # What Skribl's own worker has in its store of files, and what it stands behind.
             STORE24 = """async () => ({ files: (await (await caches.open('skribl-files-v1')).keys()).map(k => { const u = new URL(k.url); return u.pathname + u.search; }),
-              behind: (await navigator.serviceWorker.getRegistrations()).filter(r => r.active && /sw\.js$/.test(r.active.scriptURL)).map(r => new URL(r.scope).pathname) })"""
+              behind: (await navigator.serviceWorker.getRegistrations()).filter(r => r.active && /sw\\.js$/.test(r.active.scriptURL)).map(r => new URL(r.scope).pathname) })"""
             SLOW24 = {"offline": False, "latency": 120, "downloadThroughput": 90 * 1024, "uploadThroughput": 60 * 1024}
 
             def mark24():
