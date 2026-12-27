@@ -208,7 +208,9 @@ that shows under an impatient finger, read off Chrome's own film of the screen
 with nothing asked of the page (Home to Draw, the Studio to Draw, Flip, a draft
 coming back whole, a post's picture; docs/THREE-DAYS.md, "The wait a hand can
 feel"). It needs a site with people on it and their cookies in a STATE.json,
-as its docstring says. The rest are below.
+as its docstring says. `firstline.py` is the finer one, for two trees a tenth
+of a second apart: a finger that goes down the moment the editor is ready, how
+long until its line shows, and what the page was busy with. The rest are below.
 
 `h2front.py` puts HTTP/2, as phones reach Blooby, in front of a local server,
 and can load an editor's deferred scripts in one file, two, eight, or eight
