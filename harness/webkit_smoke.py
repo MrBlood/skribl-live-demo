@@ -794,7 +794,9 @@ with sync_playwright() as p:
 
     def help_again():
         # HOW IT WORKS, LOST ONCE (verify_offline.py is Chromium's word on the rest of it). This engine keeps a `preload` that failed and hands it to
-        # every later asking for that file, so Retry did nothing until the page was opened again (Dec 27). A context of its own: files are held back.
+        # every later asking for that file, so Retry did nothing until the page was opened again (Dec 27). ONLY ONE THAT FAILED ONCE THE PAGE HAD BEEN
+        # OPEN A WHILE: those of its first three seconds or so it lets go, and a row that looked for help at once was green on the old loader. So it
+        # is looked for after a while, as anybody would. A context of its own: files are held back.
         c = b.new_context(**device)
         c.add_init_script("try { localStorage.setItem('skribl.hello.v1', '1'); } catch (e) {}")
         pg = c.new_page()
@@ -809,6 +811,7 @@ with sync_playwright() as p:
         pg.route(re.compile(r"/help/pages/|/lib/(helpsearch|helplearn|ask|drawalong|book)\.js"), gate)
         browsing.goto(pg, BASE, "/skribl-pad")
         pg.wait_for_function("() => window.__skriblBoot && __skriblBoot.pad")
+        pg.wait_for_timeout(6000)
         pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
         pg.evaluate("() => document.getElementById('menuBtn').click()")      # (opened as verify_offline opens it; Retry is the press)
         pg.wait_for_timeout(250)
