@@ -80590,13 +80590,19 @@ WHAT FLIP HAS THAT THE PAD HAS NOT, each found by asking what is under way as th
 - WITH SOMETHING UNDER A FINGER it does not turn: a line, a rub of any of the tools, a page's drawing or a photo being dragged, a pinch.
 - A page's drawing on its way stays where it was dragged to (one step for Undo); a photo being placed is placed; the color picker, Tune, a page's own menu and an open drawer are put away; the pages
   and a sounding loop stop.
-- THE PAGES' KEYS ARE NOT THE WORDS': arrows, Delete, the letters that pick a tool. Turned over, none of them reaches a page.
+- THE PAGES' KEYS ARE NOT THE WORDS': the arrows, Copy and Paste, the letters that pick a tool. Turned over, none of them reaches a page.
 
 FOUND BY LOOKING:
 - A PHONE'S PAGE SLID 16px UP as a words' drawer opened: Flip leaves 24px under its open drawers, and the words' stand in the keyboard's place, at the screen's foot. No room is left under those.
 - "NEW HERE?" LAY OVER HALF OF THE WORD BLOOB, on Apple's own iPhone. What is said goes under the tabs, and now a hint does too. The Pad had one worse, found by asking it the same: main's red of this
   afternoon has it.
 - PLAY STAYED GREY WHILE THE PAPER SLID, then went black: read off Apple's film of the glide. It is the coming side's from the first frame.
+- A SIXTH OF THE PAPER'S EDGE UNDER THE TAB THAT IS UP, now and then, in the iPhone's engine: the tab was laid just on that line, and covers it and a little more now.
+
+FOUND BY A BREAK THAT STAYED GREEN, and it was the Pad's as much as Flip's: the row about keys pressed an arrow to the right and one to the left, and ended on the page it began on. Asked key by key,
+and with a sheet open over the words, two things were wrong on Blooby that day: CTRL+Z WITH THE ⋯ OPEN took a line off the drawing behind the words, which nobody could see (and with that stopped, the
+BROWSER'S OWN UNDO took back the last word instead: it works on the words' field from anywhere); and CTRL+Z AFTER MOVING SIZE, SPEED OR THICKNESS did nothing, the slider having the keyboard still. On the
+words' side a key is the words' or nobody's (`lib/bloobside.js`), for both editors.
 
 WHAT IS A LITTLE DIFFERENT on Flip, said to the owner with the pictures: the two tabs ask 12px more over the paper than the one did, as in the Pad, so a flip as tall as its screen allows is 2 in a
 hundred smaller (676 by 507 on a desk, for 692 by 519); on the owner's phone a square flip is the size it was.

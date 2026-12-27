@@ -967,6 +967,15 @@ with sync_playwright() as pw:
         check("Make yours, from the words' styles, goes to Your hand and says it is Flip's to come back to; back, it is on the words, every one of them and the pages there, and Text's own drawer is not opened over them",
               "back=flip" in there and back == [POEM, [1, 1], "bloob", "", True] and not p.errs, json.dumps([there, back, p.errs]))
         p.ctx.close()
+        # ...and where nothing tells the page that it is going (a phone may not), they are kept before it goes all the same.
+        p = Flip(b, before=lambda g: g.add_init_script("for (const k of ['pagehide', 'visibilitychange', 'beforeunload', 'freeze']) addEventListener(k, (e) => e.stopImmediatePropagation(), true);"))
+        p.turn(); p.write("Kept")
+        p.pg.click("#blStyleBtn")
+        waits.until(p.pg, "() => document.querySelector('#blStyles [data-style=\"yours\"]').getClientRects().length", "the styles")
+        p.pg.evaluate("() => { bloobTyped({ ...bloobKept(), text: 'Kept on the way' }); document.querySelector('#blStyles [data-style=\"yours\"]').click(); }")
+        p.pg.wait_for_url("**letters=1**", timeout=15000)
+        check("...and the last of them is kept before the page goes there, whether or not a phone says that it is going", p.pg.evaluate("(k) => (JSON.parse(localStorage.getItem(k) || '{}').bloob || {}).text", KEY) == "Kept on the way" and not p.errs, json.dumps(p.errs))
+        p.ctx.close()
     b.close()
 
 bad = [r for r in results if not r[0]]
