@@ -15,12 +15,15 @@ no page holds and no copy names is swept by the one keeper both use (lib/otherta
      come back, each gets a key of its own, and the copy names it only once it is there; opened again they are back. Where
      the store will not take them: nothing is said (they are kept, where they were), and the copy goes on naming them so.
   5. a store that will not take the photo: said (amber), and taken at the next save once it will; one emptied under a page
-     that has the photo in hand is given it again, under the same key; a write that hangs is given up, and tried again.
+     that has the photo in hand is given it again, under the same key, the file it was picked from thrown away since; a
+     write that hangs is given up, and tried again.
   6. a photo and a song the store would not give back, picked again by the person while it will not take them either: the
      copy goes on naming the ones that are kept, and opened again those are back.
   7. New while the photo has not come back, and its Undo: the photo comes back by itself, with no reload; one from before
      there were keys too. New and its Undo with the files in hand: under the keys they had, nothing written again.
   8. a paper's setting moved ten times: its bytes are written once; and one slow to come back is not called missing.
+  9. nothing of the flip that made way: a file opened over one whose photo has not come back owes nothing of it, and one
+     that will not go in leaves it owed what it was; a draft with a photo, opened over another, is never named by its key.
 
 FLIPBYTES_ONLY=<n>[,<m>] runs those rows (calibration).
 """
@@ -31,6 +34,7 @@ import math
 import os
 import struct
 import sys
+import tempfile
 import wave
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
@@ -316,22 +320,34 @@ with sync_playwright() as p:
 
     if row(5):
         ctx = browser()
-        t = Tab(ctx).refuse(put=["flip:"]).photo()
+        t = Tab(ctx).refuse(put=["flip:"])
+        # (Picked from files on a real disk, which go in a moment: downloads, tidied away.)
+        with tempfile.TemporaryDirectory() as where:
+            for name, data, field in (("image.jpg", RED, "#imageInput"), ("loop.wav", SONG, "#musicInput")):
+                path = os.path.join(where, name)
+                with open(path, "wb") as f:
+                    f.write(data)
+                t.pg.set_input_files(field, path)
+            t.until("() => !!bgImage && !!musicData && !!currentAudioBuffer && !flipMediaBusy()")
+            t.kept()
         t.line()
         said, state = t.ask(PILL), t.ask("() => _mediaSpillState")
         t.refuse().line(40)
         took, now, keys = t.ask(PILL), t.ask("() => _mediaSpillState"), t.ask(waits.FLIP_KEYS)
-        check("a store that will not take the photo: the pill says so and stays; the next save tries again, and once it is taken"
-              " says Saved", said == "Saved without media" and state == "failed" and now == "durable" and took == "Saved" and len(keys) == 1,
+        check("a store that will not take the photo and the song: the pill says so and stays; the next save tries again, and once"
+              " they are taken says Saved", said == "Saved without media" and state == "failed" and now == "durable" and took == "Saved" and len(keys) == 2,
               json.dumps({"refused": [said, state], "then": [took, now], "in the store": keys}))
-        t.ask("(k) => { _askedAt = -1e12; return SkriblDraftStore.del(k); }", keys[0] if keys else "")
+        t.ask("(ks) => { _askedAt = -1e12; return Promise.all(ks.map(k => SkriblDraftStore.del(k))); }", keys)
         t.line(80)
         for _ in range(20):
-            if t.ask(waits.FLIP_KEYS):
+            if t.ask(waits.FLIP_KEYS) == keys:
                 break
             t.pg.wait_for_timeout(200)
-        check("...and emptied under a page that has the photo in hand, the store is given it again, under the key the copy names",
-              t.ask(waits.FLIP_KEYS) == keys and t.ask(COPY)["photo"][1] == keys[0].split(":", 2)[2], json.dumps({"was": keys, "is": t.ask(waits.FLIP_KEYS)}))
+        copy = t.ask(COPY)
+        check("...and emptied under a page that has them in hand, the store is given both again, under the keys the copy names (the"
+              " files they were picked from are long gone)",
+              t.ask(waits.FLIP_KEYS) == keys == sorted(["flip:photo:" + str(copy["photo"][1]), "flip:music:" + str(copy["song"][1])]),
+              json.dumps({"was": keys, "is": t.ask(waits.FLIP_KEYS), "the copy": copy}))
         t.slow(put=["flip:photo", -1])                  # (WebKit on a phone can hang a write for good)
         t.pg.set_input_files("#imageInput", files=[{"name": "image.jpg", "mimeType": "image/jpeg", "buffer": BLUE}])
         t.pg.wait_for_timeout(1800)
@@ -444,6 +460,55 @@ with sync_playwright() as p:
         check("a paper slow to come back, a line drawn meanwhile: the pill says Saved, the copy goes on naming it, and it comes",
               meanwhile == ["Saved", True, keys[0].split(":", 2)[2]] and came, json.dumps({"meanwhile": meanwhile, "it came": came}))
         end(8, ctx, t)
+    if row(9):
+        ctx = browser()
+        t = Tab(ctx).line().line(40)
+        two = t.ask("() => JSON.stringify(serializeFlip())")          # a flip of two lines and no photo, saved as a file
+        ctx.close()
+        ctx = browser()
+        t = Tab(ctx).photo().line()
+        was, named = t.ask(STATE), t.ask(COPY)["photo"]
+        t.refuse(get=["flip:"]).go()
+        # A FILE THAT WILL NOT GO IN, its pages in by then (made to stop late, once, as verify_flipedges makes it).
+        t.ask("""() => { const W = SkriblWrapPaper, real = W.restore; let n = 0;
+          W.restore = function () { if (!n++) throw new Error('a file that stops going in'); return real.apply(this, arguments); }; }""")
+        t.pg.set_input_files("#draftInput", files=[{"name": "stops.skribl", "mimeType": "application/octet-stream", "buffer": two.encode()}])
+        t.until("() => /Could not read file/.test(document.getElementById('flipChip').textContent)")
+        t.pg.wait_for_timeout(200)
+        t.kept()
+        still = t.ask(COPY)
+        t.refuse().go()
+        back = t.ask(STATE)
+        check("a file that will not go in, opened over a flip whose photo has not come back: the flip is still owed it, names it,"
+              " and opened again it is there", still["photo"] == named and back == was, json.dumps({"named": named, "then": still["photo"], "opened again": back}))
+        t.refuse(get=["flip:"]).go()
+        t.pg.set_input_files("#draftInput", files=[{"name": "two.skribl", "mimeType": "application/octet-stream", "buffer": two.encode()}])
+        t.until("() => frames.reduce((n, f) => n + f.strokeGroups.length, 0) === 2")
+        t.pg.wait_for_timeout(200)
+        t.kept()
+        copy, said, card = t.ask(COPY), t.ask(PILL), t.ask("() => !!pendingPhotoMeta")
+        t.refuse().go()
+        now = t.ask(STATE)
+        check("a file opened over it, with no photo of its own: it owes nothing of the last one's, nothing is said to be missing, and"
+              " opened again it has none (the last one's was laid under its pages)",
+              copy["photo"] is None and not copy["inStore"] and said == "Saved" and not card and now == {"photo": None, "song": None, "paper": None, "lines": 2},
+              json.dumps({"the copy": copy, "the pill": said, "a card asks": card, "opened again": now}))
+        end(9, ctx, t)
+        ctx = browser()
+        t = Tab(ctx).photo(BLUE, "sky.jpg").line()
+        did = t.ask("async () => (await SkriblSavedDrafts.save()).id")
+        t.ask("() => newSkriblWithUndo()")
+        t.photo(RED, "hill.jpg").line(30).line(60)
+        at = t.ask("""async (id) => { const p = (await SkriblDraftStore.get('saved:' + id)).payload, was = flipCopy().photo; applyFlipDraftObject(p);
+            const c = flipCopy(); return { was: [was.name, was.id], now: [c.photo.name, c.photo.id || null] }; }""", did)
+        t.pg.wait_for_timeout(200)
+        t.kept()
+        under = t.ask("() => " + waits.FLIP_FILE + "('photo').then(r => r && r.blob ? [r.name, r.blob.size] : null)")
+        check("a draft with a photo opened over a flip with another: the copy says its photo by a key of its own from the first"
+              " moment, never by the other's, and what is under that key is its photo",
+              at["was"][0] == "hill.jpg" and at["now"][0] == "sky.jpg" and bool(at["now"][1]) and at["now"][1] != at["was"][1] and under == ["sky.jpg", len(BLUE)],
+              json.dumps({"at once": at, "kept": under, "the photo": len(BLUE)}))
+        end("9, a draft", ctx, t)
     b.close()
 
 bad = [r for r in results if not r[0]]

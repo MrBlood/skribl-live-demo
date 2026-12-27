@@ -1136,8 +1136,9 @@ function flipOldWhole(){
   return _oldWhole || (_oldWhole = flipBytes.find('flip:draft', null, null).then((f) => f && f.rec && f.rec.json ? JSON.parse(f.rec.json) : null)
     .finally(() => { _oldWhole = null; }));
 }
-// The slot's copy of the flip on this page.
-function flipCopy(){ return serializeFlip({ media: false, recipes: true, pack: true }); }
+// The slot's copy of the flip on this page. It names what is ON the page, so that is held first: a draft just opened, its
+// photo not held yet, was named by the key of the flip that made way for it.
+function flipCopy(){ filesOut(); return serializeFlip({ media: false, recipes: true, pack: true }); }
 // THE DRAFT'S SHAPE, NOTED BESIDE IT (the calm open, part 2; lib/chromefit.js
 // note, which the head loads): its size, its pages and whether there is ink,
 // small enough to read before anything paints, so _skribl_fit_early.html lays
@@ -1229,11 +1230,15 @@ function saveNow(){
 // after a pick has them on their way.
 function fileCame(){ holdFiles(); scheduleSave(); }
 // The photo, the song and the paper as they stand: what is new sets out for the store, what is gone is let go.
-function holdFiles(){
+function filesOut(){
   if (!flipBytes) return;
   flipPhoto.hold(bgImage, imageName, photoBytes, photoPickedFor);
   flipSong.hold(musicData, musicName, musicBytes, musicPickedFor);
   flipWrap.store();
+}
+function holdFiles(){
+  if (!flipBytes) return;
+  filesOut();
   flipBytes.note();
   // What this page held at the last save and does not now (a file taken away or given up, New) is nobody's, perhaps.
   const ids = flipHolds().sort().join();
@@ -1450,7 +1455,9 @@ function applyPayload(d){
   }
   bgImage  = (typeof d.bgImage === 'string' && d.bgImage.slice(0,10) === 'data:image') ? d.bgImage : null;
   forgetMusicBytes();   // a new document: the last song's bytes were its own
-  photoPickedFor = musicPickedFor = null;   // ...and nothing on it was picked for a record of the last one's
+  // ...and it owes nothing of the last one's (a photo that had not come back was laid under the draft opened over it), nor
+  // was anything on it picked for the last one's record. What a copy says is still to come is said after this (tryRestore).
+  photoPickedFor = musicPickedFor = pendingPhotoMeta = pendingMusicMeta = null;
   musicData = (typeof d.music === 'string' && d.music.slice(0,10) === 'data:audio') ? d.music : null;
   musicFresh = false;   // a draft's loop is its own, never Skribl's pick over it
   const ph = d.photo || {};
@@ -1578,14 +1585,14 @@ function tryRestore(){
     // restores nothing, and leaves the slot alone (the session owns nothing).
     try { unpackFrames(d); }
     catch (e) { console.error('[skribl] the saved animation could not be read:', e); return false; }
-    if (d.mediaOmitted) {
-      pendingMusicMeta = (d.musicMeta && (d.musicMeta.name || d.musicMeta.id)) ? d.musicMeta : null;
-      pendingPhotoMeta = (d.photo && (d.photo.name || d.photo.id)) ? d.photo : null;
-    }
     // A draft of words alone, waiting in Text's box, is one brought back too
     // (wordsWaiting): owned, said, and on the paper and the shape it had.
     const ok = applyPayload(d) || !!(d.text && window.SkriblText);
-    if (d.mediaOmitted) bringFiles(d);
+    if (d.mediaOmitted) {
+      pendingMusicMeta = (d.musicMeta && (d.musicMeta.name || d.musicMeta.id)) ? d.musicMeta : null;
+      pendingPhotoMeta = (d.photo && (d.photo.name || d.photo.id)) ? d.photo : null;
+      bringFiles(d);
+    }
     // A successful restore is taking OWNERSHIP of the slot: the session now
     // holds its content, so clearing everything and flushing empty is a
     // deliberate clear and may remove the key — even inside the first save's
@@ -6933,9 +6940,10 @@ function mediaToArrayBuffer(u){
 // A data URL's own type ('audio/wav' from 'data:audio/wav;base64,...').
 function dataURLType(u){ const c=u.indexOf(','), s=u.indexOf(';');
   return u.slice(5, s>0 && s<c ? s : c) || 'application/octet-stream'; }
-// The photo's bytes: the file picked, or made once from its text and kept.
-function photoBytes(){
-  if(photoBlob && photoBlobFor===bgImage) return photoBlob;
+// The photo's bytes: the file picked, or made once from its text and kept. `again`: they are wanted a second time, and a
+// file picked may have been moved or thrown away since; what the page holds of it is its text.
+function photoBytes(again){
+  if(photoBlob && photoBlobFor===bgImage && !(again && photoBlob instanceof File)) return photoBlob;
   photoBlob=null;
   if(typeof bgImage!=='string' || bgImage.slice(0,5)!=='data:') return null;
   try{ photoBlob=new Blob([dataURLToArrayBuffer(bgImage)], { type:dataURLType(bgImage) }); photoBlobFor=bgImage; }catch(_){ photoBlob=null; }
@@ -6943,9 +6951,9 @@ function photoBytes(){
 }
 // The song's bytes (musicBlob, where it is declared, says why): the file
 // picked, or made once from its text and kept.
-function musicBytes(){
-  if(musicBlob && musicBlobFor===musicData) return musicBlob;
-  if(musicBlob) forgetMusicBytes();   // the song changed under them
+function musicBytes(again){
+  if(musicBlob && musicBlobFor===musicData && !(again && musicBlob instanceof File)) return musicBlob;
+  if(musicBlob && musicBlobFor!==musicData) forgetMusicBytes();   // the song changed under them
   if(typeof musicData!=='string' || musicData.slice(0,5)!=='data:') return null;
   try{ musicBlob=new Blob([dataURLToArrayBuffer(musicData)], { type:dataURLType(musicData) }); musicBlobFor=musicData; }catch(_){ musicBlob=null; }
   return musicBlob;
@@ -7144,7 +7152,7 @@ function loadDraftFile(file){
       // THE PAGES THAT WERE THERE ARE KEPT UNTIL THE NEW ONES ARE IN: written
       // down first, as Save as a file writes them, and laid back if the file
       // does not go in (a page that is a page and still will not read).
-      let was=null;
+      let was=null; const owed=flipOwed();
       try{ was=serializeFlip(); }catch(_){ was=null; }
       // IT WENT IN UNLESS IT THREW: applyPayload's own answer is "is there
       // ink", and a flip with nothing drawn yet is a flip (its own Save as a
@@ -7161,6 +7169,7 @@ function loadDraftFile(file){
       // those in). A file that did not go in leaves them where they are.
       else if(postUI){ postUI.forget(); if(d.post) postUI.typed(d.post); }
       flipWrap.forget();   // (the paper kept for the flip that made way is not this one's)
+      if(!ok) owedBack(owed);
       invalidateClearUndo();
       loadBgImageObj(()=>{ applyBg(); render(); });
       ensureAudio();
@@ -13051,7 +13060,7 @@ function clearAllPages(opts){
   // ...and what the store still owes these pages (storeOwes): the records of it, which that document does not bring
   // back. This page goes on holding their keys while its Undo can bring them back (flipBytes `live`), and a copy that
   // waits for the Studio names them itself.
-  const owed = storeOwes() ? { photo: bgImage ? null : pendingPhotoMeta, music: musicData ? null : pendingMusicMeta, wrap: flipWrap.owed() ? flipWrap.say() : null } : null;
+  const owed = flipOwed();
   // ...and its files as this page keeps them: brought back by its Undo they are under the keys they had, nothing written again.
   const files = doc ? { photo: flipPhoto.file(), music: flipSong.file() } : null;
   flipDocGen++;
@@ -13112,7 +13121,11 @@ bindEl('clear', 'click',e=>{
   armedClear=false; e.currentTarget.classList.remove('armed'); if(lbl) lbl.textContent='Clear all pages'; e.currentTarget.title='Delete all pages (keeps music and background)';
   clearAllPages();
 });
-// What the store still owed the pages that are back: named again as it was (the cards, the pill), and asked for again.
+// What the store still owes the pages on the page: the records of it, or null; and, those pages back, named again as it was
+// (the cards, the pill) and asked for again.
+function flipOwed(){
+  return storeOwes() ? { photo: bgImage ? null : pendingPhotoMeta, music: musicData ? null : pendingMusicMeta, wrap: flipWrap.owed() ? flipWrap.say() : null } : null;
+}
 function owedBack(o){
   if(!o) return;
   if(o.photo && !bgImage) pendingPhotoMeta = o.photo;

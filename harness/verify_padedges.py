@@ -340,11 +340,14 @@ with sync_playwright() as sp:
     for name, doc in (("says version 1 and nothing else", {"name": "settings", "version": 1}),
                       ("a list called frames that holds no page", {"frames": [{"color": "red", "delay": 100}], "title": "Unrelated data", "version": 2}),
                       ("a list of pages where one is no page", {"schemaVersion": 2, "playbackMode": "replay", "frames": [another["frames"][0], "a page"]}),
+                      ("a hole where one point of a line should be", dict(another, frames=[dict(another["frames"][0],
+                          strokes=another["frames"][0]["strokes"][:2] + [None] + another["frames"][0]["strokes"][3:])])),
+                      ("the first Pad's kind of file with a hole in a line", dict(first_kind, strokes=[None] + first_kind["strokes"][1:])),
                       ("a list at the top", [1, 2, 3])):
         got = open_file(pg, as_file("not-a-drawing.json", doc))
         refused[name] = {"said": got["said"], "as it was": {k: got[k] for k in was if k != "said"} == {k: was[k] for k in was if k != "said"}}
     check("a file that is no drawing's is refused, whatever marker it carries (a version and nothing else; a list called frames"
-          " that holds no page; one page among them that is none; a list): \""
+          " that holds no page; one page among them that is none; a hole where a point of a line should be; a list): \""
           + NOT_A_DRAFT + "\", and the drawing, its name, its Undo and its kept copy are as they were",
           was["points"] > 5 and was["kept"] == was["points"] and was["undo"]
           and all(r["said"] == NOT_A_DRAFT and r["as it was"] for r in refused.values()), json.dumps({"before": was, "each": refused}))

@@ -17,8 +17,8 @@
  *     name     () a save, to name a key that has just landed
  *   });
  *   photo.hold(of, name, make, was)   at every save: what the page holds now. `of`, what tells one file from another
- *                                     (its text), or null for none; `make()`, its Blob; `was`, { id }, the record it
- *                                     was picked for (below). A file already kept, or on its way, is left alone.
+ *                                     (its text), or null for none; `make(again)`, its Blob (`again`: a second
+ *                                     time of asking); `was`, { id }, the record it was picked for (below). A file already kept, or on its way, is left alone.
  *   photo.back(of, name, make, id)    the store has given these back, from under `id` (null: from before there were keys)
  *   photo.id()                        what a copy names it by, or null
  *   photo.state()                     'none' | 'saving' | 'durable' | 'failed'
@@ -42,7 +42,7 @@
   function keeper(cfg) {
     var file = null;   // { of, name, make, id, was, state, n }
     function put(mine) {
-      var b = cfg.bytes(), blob = b && mine.make(), n = mine.n = (mine.n || 0) + 1;
+      var b = cfg.bytes(), n = mine.n = (mine.n || 0) + 1, blob = b && mine.make(n > 1);
       function end(state, e) {
         if (mine.n !== n || mine.state !== 'saving') return;   // given up already
         clearTimeout(timer);
