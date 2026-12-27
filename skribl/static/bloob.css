@@ -93,6 +93,8 @@ body.on-bloob.bl-words .bl-time { display: inline-flex; }
   @media (max-width: 359px) { .bl-dock { padding: 0 4px; } }
   /* In the keyboard's place (lib/bloob.js room): the tools stand on it, and one for another is a swap, all of one height. */
   .bl-drawer { position: fixed; z-index: 60; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); width: auto; max-width: none; min-height: 244px; margin: 0; box-sizing: border-box; }
+  /* (Flip leaves room under an open drawer for its last row, and the page scrolled by it: this one is on the screen, not in the page.) */
+  .flip-drawers:has(> .bl-drawer:not([hidden])) { padding-bottom: env(safe-area-inset-bottom, 0px); }
   #blSize > .tx-dials, #blInk > .tx-row { margin-top: auto; }
   #blSize > .tx-dials, #blInk > .tx-inks { margin-bottom: auto; }
   .bl-drawer.bl-going[hidden] { display: flex !important; }
