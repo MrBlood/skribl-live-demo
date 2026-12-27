@@ -303,7 +303,7 @@ with sync_playwright() as p:
         t.ask(OLDEN, [K])
         t.refuse(put=["flip:"]).go()
         t.pg.wait_for_timeout(5500)               # (its own key is tried for behind everything, three seconds in)
-        tried = t.ask(PUTS)
+        tried = [k for k, _ in t.ask(PUTS) if k.startswith("flip:photo:")]     # (the old place itself is moved meanwhile)
         t.line(60)
         said, copy = t.ask(PILL), t.ask(COPY)
         t.go()
