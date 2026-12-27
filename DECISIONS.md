@@ -80494,3 +80494,40 @@ MAIN WAS RED THAT MORNING for a row that was impatient, in the suite of the day 
 AGAINST THE PILLARS: powerful, a drawing can have words, in five hands, that stay words; playful, they write themselves, and the paper has a back; simple, one word to press,
 and it is the phone's own typing; kind, nothing written is ever lost to it, and nothing about it is in anybody's way who only draws. DOES IT HELP SOMEBODY BECOME MORE
 FULLY THEMSELVES? Yes: how they made it on one side, what it meant to them on the other.
+
+## After v331 -- Handoff, Dec 27 afternoon: the Bloob is in the Pad; How it works on an iPhone first, then the Bloob in Flip
+
+WHERE THINGS STAND (Dec 27, about 3:30 PM). One session, opened 10:51 AM on the late morning's note, at max throughout; its conversation was shortened once.
+- MERGED, TWO: #1571 (11:53 AM, c446bbe), main's one red row since #1567, a check's impatience; and #1572 (3:19 PM, c56268d), THE BLOOB IN THE PAD (the entry just above).
+- MAIN'S RUNS, every job read: after #1567 (52147742980) and after the record's #1569 (52152909627), one red each, the caret's row of `verify_bloob.py`; after #1571 (52155561913) GREEN,
+  whole. AFTER #1572: going as this was written. Read it first: its WebKit lane has rows it never had, "THE BLOOB IN THE PAD".
+- THE LIVE SITE, from outside, 3:22 PM, three minutes after #1572 went in: a stranger sees only "Coming soon.", 229 of 229 scripts and styles main's. NOT SEEN: the owner's own signed-in page there, or any of it on their phone.
+- NOT SEALED since v331.
+
+WHAT THE OWNER SAID, all of it: "We have already compacted the conversation once.  That was fast"; "Carry on and let me know when a natural place to start a new session"; "How far away
+from a new session?"; and, of the pictures of the Bloob in the Pad and what differs from the agreed page (the entry above), "Yes to all, let me know when next session". THEY HAVE NOT SAID
+YET HOW IT FEELS ON THEIR PHONE: docs/DEVICE-CHECKLIST.md, "The Bloob in the Pad", is what to try.
+
+OPEN, IN THE OWNER'S ORDER:
+1. WHAT THEY SAY OF IT ON THEIR PHONE, mended before anything else is begun.
+2. HOW IT WORKS, LOST ONCE, NEVER COMES AGAIN ON AN iPHONE. Small, known, and on Blooby today: `_skribl_vendor.html` `skriblLoadHelp` asks for its files through `<link rel=preload>`, and that
+   engine answers every later asking with the one that failed, so Retry does nothing until the page is opened again. The mend is a `fetch()` of each in its place, so nothing that failed is
+   kept, and the scripts one after another as they are. Ask it of the engine: harness/lab/pad/retry.py on `cal/lab-iphone-engine` says "not" four times of How it works and "came" of the
+   words' side. A row for main in `webkit_smoke.py`. The twenty-six suites of WORKING-AGREEMENTS ("A SUITE THAT READS HOW IT WORKS"). Merges on green.
+3. THE BLOOB IN FLIP, FUTURE.md 6az's step 2: one for the whole flip, from the one module. Flip's own half is what `editor_bloob.js` is to the Pad (sixty lines: its paper, its layer, its
+   drawers, its Play, where the words are kept). Read that file and the entry above before a line of it. Pictures to the owner before it merges.
+4. THEN posting it, watching it, search: 6az's order, a pull request a step.
+5. LATER, as before: the rest of the trimming (`cal/less-to-do-at-the-start`), and Flip asking the store again by itself (FUTURE.md 6bi 5).
+
+LEARNED, beyond the entry's own:
+- APPLE'S iPHONE IS WORTH ASKING OF THE REAL PAGE, NOT ONLY OF A TRIAL OF IT. The morning's page had one caret; the Pad had two. Nine things in one afternoon, none of them seen here.
+  harness/lab/pad on the lab branch is the Pad itself, in Blooby's dress, on GitHub's Mac: `[iphone-pad]` and `[webkit-pad]` in the commit's message, about fifteen minutes, free.
+- LOOK AT A PICTURE CLOSE TO, the way the owner does. The second caret was in three sheets before it was seen.
+- A BOX IS NOT WHAT A FINGER MEETS. The tabs' reach was measured off its rule for half a day, and it lay over the paper.
+- WHAT NOTHING HERE NEEDS MAY BE AN iPHONE'S: a line taken out on a break that stayed green came back with a caret.
+- USE IT AS SOMEBODY WHO DOES HALF OF IT: words and no drawing, typed and swiped away. Both looked, or were, lost, under seventy green rows.
+
+BRANCHES THE OWNER CAN DELETE (only they can): the older ones the last handoffs name, and cal/bloob-row-waits, and cal/the-bloob-in-the-pad once this is in. KEEP: cal/lab-iphone-engine,
+cal/speed-rigs, cal/less-to-do-at-the-start.
+
+THE NEXT SESSION'S FIRST MESSAGE is in docs/NEXT-SESSION.md.
