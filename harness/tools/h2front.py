@@ -29,6 +29,12 @@ its own script. A measuring rig only: nothing ships joined.
 
 Bundles are made on the first ask of each page and kept for the front's life;
 restart it after a change to the editors.
+
+OPENED AGAIN, not only the first time: Chrome keeps nothing it was sent under a
+certificate it does not trust, so a second open through this front read as slow
+as the first until the browser was told to take this one certificate for good
+(Dec 26): launch it with --ignore-certificate-errors-spki-list=<the hash
+harness/tools/firstline.py prints how to make>.
 """
 import gzip
 import hashlib
@@ -146,5 +152,12 @@ async def app(scope, receive, send):
     raw = b"".join([c async for c in r.aiter_raw()])
     h = [(k.encode(), v.encode()) for k, v in r.headers.multi_items()
          if k.lower() not in ("content-length", "transfer-encoding", "connection")]
+    # AS THE LIVE EDGE DOES (asked of blooby.app, Dec 26): what the server sent plain is compressed on its way (Blooby's
+    # own pages; brotli there, and gzip 6 is within a few per cent of it), and what it compressed itself goes on as it is
+    # (the Pad's and Flip's pages, every file).
+    if (not r.headers.get("content-encoding") and len(raw) > 1024 and "gzip" in hdrs.get("accept-encoding", "")
+            and r.headers.get("content-type", "").startswith(("text/", "application/json", "application/javascript", "image/svg"))):
+        raw = gzip.compress(raw, 6)
+        h.append((b"content-encoding", b"gzip"))
     await send({"type": "http.response.start", "status": r.status_code, "headers": h})
     await send({"type": "http.response.body", "body": raw})
