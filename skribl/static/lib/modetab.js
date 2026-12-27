@@ -150,6 +150,19 @@
     }
     return false;
   }
+  /* THE PAPER LIES ON WHOLE PIXELS, where it can be turned over. In the middle of a phone it may come to lie on half of one (25.5 on an iPhone 17). At rest every
+     engine draws it on the nearest; moving, the iPhone's draws it where it is, so the drawing hopped by a third of a pixel as it set out and as it landed
+     (Dec 27). Asked only of a paper at rest: one on its way is on any part of a pixel. */
+  function whole() {
+    var d = global.devicePixelRatio || 1, u = d % 1 ? d : 1;
+    if (global.scrollY || global.getComputedStyle(host).transform !== 'none') return;
+    ['left', 'top'].forEach(function (s) {
+      var at = frame.getBoundingClientRect()[s], off = Math.round(at * u) / u - at, to;
+      if (Math.abs(off) < .02) return;
+      to = (parseFloat(frame.style[s]) || 0) + off;
+      frame.style[s] = to - Math.round(to) + 'px';
+    });
+  }
   /* WHAT IS SAID GOES UNDER THE TWO TABS, never on them: they are pressed. Done's own line lay on both for the three seconds it is up, and Bloob could
      not be pressed the moment a drawing was finished (Apple's own iPhone, Dec 27). Here and not where a toast is placed, which is the link page's
      to download too (app.js) and knows no tabs. */
@@ -164,6 +177,7 @@
     queued = false;
     if (!settled) return;                                // the header's words have not taken their width yet
     if (tab.hidden) { tab.hidden = false; if (pair) cut(); }      // laid out from here on; unseen until it has its place
+    if (pair) whole();
     var f = frame.getBoundingClientRect(), hr = host.getBoundingClientRect();
     var w = tab.offsetWidth, h = tab.offsetHeight;
     var radius = parseFloat(global.getComputedStyle(frame).borderTopLeftRadius) || 0;
@@ -213,6 +227,8 @@
   global.addEventListener('pointerdown', function () { touched = true; }, { capture: true, passive: true, once: true });
   global.addEventListener('resize', function () { if (pair && settled) cut(); again(); });
   global.addEventListener('orientationchange', again);
+  // (Read while the paper is on its way, its place and its room's are two moments apart: read again once it rests.)
+  doc.addEventListener('transitionend', function (e) { if (/^(transform|left)$/.test(e.propertyName) && e.target.contains(frame)) again(); });
   // (Pressed while somebody writes: the field keeps its focus until the press has been a press. It went first, the keyboard with it, and the tab slid
   // out from under the finger: the iPhone's engine, Dec 27.)
   if (pair) tab.addEventListener('mousedown', function (e) { e.preventDefault(); });
