@@ -32,7 +32,7 @@
   var left = null;
 
   function get(url) {
-    return self.fetch(url, { credentials: 'same-origin', priority: 'low' }).then(function (r) {
+    return self.fetch(url, { priority: 'low' }).then(function (r) {
       if (!r.ok) throw r.status;
       return r;
     });
