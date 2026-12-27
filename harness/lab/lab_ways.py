@@ -12,7 +12,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 ROOT, OUT, ENG = sys.argv[1], sys.argv[2], os.environ.get("ENG", "chromium")
-WAYS = {"ink": [0, 120, 230, 340, 470, 700, 1000], "shuffle": [0, 130, 230, 310, 390, 480, 640], "slide": [0, 90, 170, 210, 250, 330, 440], "turn": [0, 230, 340, 412, 480, 600, 840]}
+WAYS = {"folder": [0, 90, 180, 300, 370, 560, 690], "ink": [0, 120, 230, 340, 470, 700, 1000], "shuffle": [0, 130, 230, 310, 390, 480, 640], "slide": [0, 90, 170, 210, 250, 330, 440], "turn": [0, 230, 340, 412, 480, 600, 840]}
 
 
 class Q(http.server.SimpleHTTPRequestHandler):

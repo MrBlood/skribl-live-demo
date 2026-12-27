@@ -17,3 +17,5 @@
 .pt-view{position:absolute;inset:0;overflow:hidden;border-radius:inherit;background:#f6f2ea}
 .pt-leaf{inset:0;pointer-events:none}
 .pt-glide .pt-body,.pt-glide .pt-ln{transition:fill .3s ease,stroke .3s ease}.pt-glide .pt-tab{transition:color .3s ease}
+.pt-cover{position:absolute;inset:0;border-radius:4px 14px 14px 4px;transform-origin:0 50%;z-index:4;pointer-events:none;background:#e2d9ff;background:color-mix(in srgb,#e2d9ff,#5b45c9 calc(var(--turned,0)*40%));box-shadow:0 0 0 .5px #bfb0f4}
+.pt-shut .pt-foot{opacity:0}

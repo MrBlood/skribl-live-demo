@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>A drawing and its words</title>
-<meta name="claude:search" content="An interactive mock-up of a paper with two sides: a cat drawing that draws itself on the front, and a short handwritten poem that writes itself on the back. Two tabs stand on the paper's top edge; pressing the other one spins the whole paper round, on a life-size phone in light and dark. Also shown in a drawing editor, full screen and on a computer. Lilac and cream, soft and hand-drawn.">
+<meta name="claude:search" content="An interactive mock-up of a paper with two sides: a cat drawing that draws itself on the front, and a short handwritten poem that writes itself on the back. Two tabs stand on the paper's top edge; pressing the other goes from one side to the other in any of five ways (the ink itself changing, a folder's cover, a shuffle, a slide, a turn), on a life-size phone in light and dark. Also shown in a drawing editor, full screen and on a computer. Lilac and cream, soft and hand-drawn.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="paper.css">
 <style>
@@ -20,8 +20,8 @@ p{margin:0 0 12px;max-width:62ch}.soft{color:var(--soft)}
 .seg button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 16px;border-radius:21px;font-weight:650;font-size:16px;display:flex;align-items:center;color:var(--soft)}
 .seg button[aria-pressed=true]{background:var(--lilac);color:var(--ink)}
 .seg button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}.pt-tab:focus-visible span{outline:2px solid var(--deep);outline-offset:3px;border-radius:5px}
-.say4{margin:0 0 14px;min-height:3em}
-@media(max-width:480px){.ways{width:100%}.ways button{flex:1;justify-content:center;padding:0 6px}}
+.say4{margin:0 0 14px;min-height:4.5em}.pick{color:light-dark(#5b3fd6,#b9a9ff);font-weight:750}
+@media(max-width:480px){.ways{width:100%}.ways button{flex:1;justify-content:center;padding:0 2px;font-size:15px}}
 .try{display:grid;grid-template-columns:auto;justify-content:start;gap:28px;margin-inline:-18px}
 .ph{position:relative;width:402px;height:812px;overflow:hidden;background:#f7f5fa;zoom:var(--fit,1)}
 .ph.dark{background:#0d0f16;--edge:#3f3863}.ph.light{--edge:#dad4ec}
@@ -48,12 +48,12 @@ table{border-collapse:collapse;font-size:15px;margin-top:14px;max-width:760px;wi
 <body>
 <main>
 <h1>A drawing and its words</h1>
-<p><b>Four ways to go from the drawing to its words.</b> Pick one, then tap the tabs, there and back.</p>
+<p><b>Five ways to go from the drawing to its words.</b> Pick one, then tap the tabs, there and back.</p>
 <p class="soft">A mock over the real pages, at your phone's own size. Nothing is built.</p>
-<div class="bar"><div class="seg ways" id="ways" role="group" aria-label="How it changes">
-  <button type="button" data-way="ink" aria-pressed="true">Ink</button><button type="button" data-way="shuffle" aria-pressed="false">Shuffle</button><button type="button" data-way="slide" aria-pressed="false">Slide</button><button type="button" data-way="turn" aria-pressed="false">Turn</button>
-</div><div class="seg themes" id="themes" role="group" aria-label="Light or dark">
+<div class="bar"><div class="seg themes" id="themes" role="group" aria-label="Light or dark">
   <button type="button" data-th="light" aria-pressed="true">Light</button><button type="button" data-th="dark" aria-pressed="false">Dark</button>
+</div><div class="seg ways" id="ways" role="group" aria-label="How it changes">
+  <button type="button" data-way="ink" aria-pressed="true">Ink</button><button type="button" data-way="folder" aria-pressed="false">Folder</button><button type="button" data-way="shuffle" aria-pressed="false">Shuffle</button><button type="button" data-way="slide" aria-pressed="false">Slide</button><button type="button" data-way="turn" aria-pressed="false">Turn</button>
 </div></div>
 <p class="say4" id="say4" aria-live="polite"></p>
 <div class="try" id="try"><div class="ph light" data-th="light"></div><div class="ph dark" data-th="dark"></div></div>
@@ -95,9 +95,10 @@ table{border-collapse:collapse;font-size:15px;margin-top:14px;max-width:760px;wi
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SIDES = [CAT, WORDS], END = SIDES.map(endOf), NAMES = ['Drawing', 'Words'], DOWN = 22, Y = 188 + DOWN, RAIL = 482.5 + DOWN, SAY = 513.5 + DOWN;
 const TOLD = {
-  ink: ['The paper never moves.', 'The drawing runs backwards off it, and the words write themselves in its place. Going back, the cat draws itself in again, up to where you left it. Only something that remembers how it was drawn can do this.'],
+  ink: ['The paper never moves.', 'The drawing runs backwards off it, and the words write themselves in its place.'],
+  folder: ['A cover swings shut and opens on the other side.', 'From the site you sent, done our way: hinged on the left, in lilac, and quicker.'],
   shuffle: ['The top sheet slips off and tucks in behind.', 'Two sheets, a tab each, as in a folder.'],
-  slide: ['The two sides pass across the paper.', 'The quiet one, and the quickest. Every phone has taught it to people already.'],
+  slide: ['The two sides pass across the paper.', 'The quiet one, and the quickest.'],
   turn: ['The whole paper goes round, 180 degrees.', 'The most like paper in your hand, and the slowest.']
 };
 const S = { way: 'ink', th: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', side: 0, at: still ? END.slice() : [0, 0], on: true, turning: false };
@@ -146,7 +147,7 @@ $('#try').addEventListener('click', (e) => {
   for (const n of $$('.now')) { n.innerHTML = S.on ? ICON.play : ICON.pause; n.classList.remove('show'); void n.offsetWidth; n.classList.add('show'); }
 });
 const theme = () => { $$('button', $('#themes')).forEach((b) => b.setAttribute('aria-pressed', b.dataset.th === S.th)); for (const p of phones) p.el.classList.toggle('off', p.th !== S.th); cutTabs($('#try')); paintSides(0); paintSides(1); draw(); };
-const told = () => { $$('button', $('#ways')).forEach((b) => b.setAttribute('aria-pressed', b.dataset.way === S.way)); $('#say4').innerHTML = `<b>${TOLD[S.way][0]}</b> ${TOLD[S.way][1]}`; };
+const told = () => { $$('button', $('#ways')).forEach((b) => b.setAttribute('aria-pressed', b.dataset.way === S.way)); $('#say4').innerHTML = `${S.way === 'ink' ? '<span class="pick">My pick.</span> ' : ''}<b>${TOLD[S.way][0]}</b> ${TOLD[S.way][1]}`; };
 $('#ways').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || S.turning) return; S.way = b.dataset.way; told(); }); told();
 $('#themes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || S.turning) return; S.th = b.dataset.th; theme(); });
 const fit = () => { const w = $('main').clientWidth; $('#try').style.setProperty('--fit', innerWidth < 900 ? Math.min(1.08, w / 402) : 1); };

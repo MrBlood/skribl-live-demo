@@ -1,7 +1,7 @@
-/* FOUR WAYS TO GO FROM ONE SIDE TO THE OTHER, each told: the phone `p`, the side it is on and the side it goes to; `half`, which puts the
+/* FIVE WAYS TO GO FROM ONE SIDE TO THE OTHER, each told: the phone `p`, the side it is on and the side it goes to; `half`, which puts the
    other side, its tab and its play bar in place; `done`. `at(k)`: how far side k has been drawn; `paint(p, k, ms)`: the paper with side k drawn
    as far as ms; `bar(p, share)`: the play bar's own place. */
-const easeIO = (x) => (1 - Math.cos(Math.PI * x)) / 2;
+const easeIO = (x) => (1 - Math.cos(Math.PI * x)) / 2, easeOut = (x) => 1 - Math.pow(1 - x, 2.4), easeIn = (x) => Math.pow(x, 2.2);
 function run(ms, step, done) { const t0 = performance.now(); (function f(now) { const x = Math.min(1, Math.max(0, (now - t0) / ms)); step(x); if (x < 1) requestAnimationFrame(f); else done(); })(t0); }
 /* A sheet of its own for a moment: side k's ink, and only side k's tab. */
 function leaf(p, k, up) {
@@ -22,6 +22,14 @@ const WAYS = {
       a.style.transform = `translate(${(way * out * 64).toFixed(2)}%, ${(out * 3).toFixed(2)}%) rotate(${(way * out * 5).toFixed(2)}deg) scale(${(1 - .04 * out).toFixed(4)})`; a.style.setProperty('--turned', out.toFixed(3));
       b.style.transform = `scale(${(1 - .035 * dip).toFixed(4)})`; b.style.setProperty('--turned', (.6 * dip).toFixed(3));
     }, () => { p.sheet.style.visibility = ''; a.remove(); b.remove(); x.done(); });
+  },
+
+  // A folder's cover, hinged on the paper's left edge, swings shut over the one side and opens again on the other.
+  folder(p, from, to, x) {
+    const c = document.createElement('div'); c.className = 'pt-cover'; p.sheet.parentElement.insertBefore(c, p.sheet.nextSibling);
+    const pose = (open) => { c.style.transform = `perspective(1300px) rotateY(${(-open * 90).toFixed(2)}deg)`; c.style.setProperty('--turned', Math.sin(open * Math.PI / 2).toFixed(3)); };
+    pose(1); p.sheet.classList.add('pt-shut');
+    run(360, (t) => pose(1 - easeOut(t)), () => { p.sheet.classList.add('pt-glide'); x.half(); run(400, (t) => pose(easeIn(t)), () => { c.remove(); p.sheet.classList.remove('pt-shut'); setTimeout(() => p.sheet.classList.remove('pt-glide'), 60); x.done(); }); });
   },
 
   // The paper stays, and the two sides pass across it, side by side.
