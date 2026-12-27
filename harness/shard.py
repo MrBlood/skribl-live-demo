@@ -220,7 +220,7 @@ SAME_ON_BOTH = frozenset((
     "verify_seam.py", "verify_select.py", "verify_sheetfit.py", "verify_sizeclass.py", "verify_smudgeblur.py",
     "verify_songoff.py", "verify_stamps.py",
     "verify_strokegroups.py", "verify_surfaces.py", "verify_sweepjob.py", "verify_takedown.py",
-    "verify_text.py", "verify_bloob.py", "verify_bloobyletters.py", "verify_tips.py", "verify_tools.py", "verify_tray.py", "verify_txcontract.py",
+    "verify_text.py", "verify_bloob.py", "verify_bloobyletters.py", "verify_padbloob.py", "verify_tips.py", "verify_tools.py", "verify_tray.py", "verify_txcontract.py",
     "verify_undofast.py", "verify_version.py", "verify_videoexport.py", "verify_videopage.py",
     "verify_waits.py", "verify_watchfull.py", "verify_wateredge.py", "verify_words.py",
 ))

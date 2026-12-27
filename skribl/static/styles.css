@@ -614,6 +614,38 @@ body.canvas-wide .app { background: transparent; border-left-color: transparent;
   .mode-tab { width: 78px; height: 19px; }
   .mode-tab-word { font-size: 12px; padding-bottom: 5px; }
 }
+/* TWO TABS, WHERE A DRAWING HAS A BACK (FUTURE.md 6az; the owner, Dec 27: "I like the tabs, but make them
+   good", then "Yes to all" to the pair drawn): the Pad's own page, Pad and Bloob. 28px tall, their words 14px at
+   650, one width (the wider word's), the shape cut to it by lib/modetab.js. The side you are on is the paper's
+   own colour, its line the paper's own, joined to it; the other is lilac with a light along its top (its word
+   6.67 to 1), stands behind, and is the one to press. A finger's room round each (::after). The paper starts
+   12px lower for them, on a phone and a desk alike: the row's own padding, which both fits read. */
+.canvas-area.has-pair { padding-top: 34px; }
+.post-bloob { margin: 0; font-size: 14px; line-height: 1.35; text-align: center; color: var(--text-secondary); }
+.post-bloob[hidden] { display: none; }
+.mode-pair { --side-paper: #e2d9ff; --side-ink: #4527c4; --side-line: #bfb0f4; --side-foot: #b3a2ee; --side-light: rgba(255, 255, 255, .75);
+  position: absolute; z-index: 1; left: 0; top: 0; display: flex; height: 28px; -webkit-user-select: none; user-select: none; opacity: 1; transition: opacity .16s ease; }
+.mode-pair[hidden], body.player-mode .mode-pair { display: none; }
+.mode-pair.away { opacity: 0; pointer-events: none; }
+.mode-side { position: relative; flex: none; box-sizing: border-box; height: 28px; margin: 0; padding: 1px 25px 0; border: 0; background: none; display: flex; align-items: center; justify-content: center;
+  font: inherit; font-weight: 650; font-size: 14px; line-height: 1; white-space: nowrap; color: var(--side-ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mode-side + .mode-side { margin-left: -13px; }
+.mode-side svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.mode-side > span { position: relative; display: block; text-box: trim-both cap alphabetic; transition: opacity .12s ease; }
+.mode-side::after { content: ''; position: absolute; inset: -9px 6px -7px; }
+.mode-side:not(.on):active > span, .mode-side[aria-busy="true"] > span { opacity: .6; }
+.mode-side .ms-body { fill: var(--side-paper); }
+.mode-side .ms-join { display: none; fill: var(--tab-fill, transparent); }
+.mode-side :is(.ms-light, .ms-foot, .ms-line) { fill: none; stroke-width: var(--edge, 1px); }
+.mode-side .ms-light { stroke: var(--side-light); stroke-linecap: round; }
+.mode-side .ms-foot { stroke: var(--side-foot); }
+.mode-side .ms-line { stroke: var(--side-line); }
+.mode-side.on { z-index: 1; color: var(--tab-ink, currentColor); cursor: default; }
+.mode-side.on .ms-join { display: inline; }
+.mode-side.on :is(.ms-body, .ms-light, .ms-foot) { display: none; }
+.mode-side.on .ms-line { stroke: var(--tab-line, transparent); }
+.mode-side:focus-visible { outline: none; }
+.mode-side:focus-visible > span { outline: 2px solid var(--focus-ring); outline-offset: 3px; border-radius: 4px; }
 /* The gradient the signature is inked with: accent melting to accent-2, the
    same pair in both themes, and ONE sweep across the whole line of handwriting
    rather than one per word. The stops live HERE as CSS so they stay tokens; the
@@ -2095,7 +2127,7 @@ body.replaying .addtake-pill { opacity: 0; pointer-events: none; }
    stays. Its look is the drawer's own: no new colour or word. */
 body.drawers-beside :is(.canvas-area, #toolBar, .flip-stage, .strip-wrap, .flip-tools) { left: calc(-1 * var(--side-shift, 0px)); }
 /* (.drawer-leaving: a drawer closed beside the drawing keeps its place while it slides away, lib/drawers.js leave().) */
-body.drawers-beside :is(#drawPanel, #mediaCard, #txSheet).drawer-side, :is(#drawPanel, #mediaCard, #txSheet).drawer-leaving {
+body.drawers-beside :is(#drawPanel, #mediaCard, #txSheet, .bl-drawer).drawer-side, :is(#drawPanel, #mediaCard, #txSheet, .bl-drawer).drawer-leaving {
   position: fixed; top: var(--side-top, 90px); right: max(16px, env(safe-area-inset-right, 0px)); bottom: auto; left: auto;
   width: var(--side-w, 392px); max-width: calc(100vw - 32px);
   /* The window's height below its top; where Flip's pages run under it (a window too narrow for them to slide clear), it ends above them (--side-max, lib/drawers.js). */
@@ -9227,7 +9259,7 @@ html.skribl-sheet { overscroll-behavior-y: none; }
 .tx-outline > .tx-dials { margin-top: 6px; transform-origin: top; }
 .tx-outline > .tx-dials[hidden] { display: none; }
 /* The smallest phones: the outline's colours apart, and each slider's knob clear of its two buttons (its words two lines, its number no wider than it is). */
-@media (max-width: 359px) { #txInks .color-dot { width: 22px; height: 22px; --tap-grow: 11px; } .tx-dials { grid-template-columns: 84px minmax(0, 1fr) max-content; column-gap: 8px; } .tx-val { min-width: 36px; } }
+@media (max-width: 359px) { .tx-inks .color-dot { width: 22px; height: 22px; --tap-grow: 11px; } .tx-dials { grid-template-columns: 84px minmax(0, 1fr) max-content; column-gap: 8px; } .tx-val { min-width: 36px; } }
 .tx-auto { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--menu-paper); box-shadow: var(--paper-ring);
   color: var(--text-primary); font: 600 14px/1 var(--font); cursor: pointer; }
 .tx-auto[aria-pressed="true"] { background: var(--seg-on-fill); color: var(--seg-on-ink); box-shadow: none; }

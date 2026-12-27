@@ -46,6 +46,9 @@
     },
     onOpen: () => {
       pendingLocalId = null; openChips(false); renderSpeed();
+      // The words on the back of its paper are in no post yet, and the sheet says so (editor_draft.js, THE BLOOB).
+      const stays = document.getElementById('postBloob');
+      if (stays) stays.hidden = !bloobKept();
       baseDecoded().then((late) => { if (late && ui.isOpen()) ui.repaint(); });   // (baseDecoded, below)
       // A whole song is squeezed while its title is typed, once the sheet is
       // up (lib/postedaudio.js ready): Post then sends it at once.

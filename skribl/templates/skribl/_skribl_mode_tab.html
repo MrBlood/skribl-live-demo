@@ -22,6 +22,24 @@
    is drawn twice as wide as the edge and cut to the shape, which leaves its
    inner half on the fill: an inset line, as the frame's own ring is. It has
    no stroke along its foot, where the frame's line runs. #}
+{# TWO TABS, WHERE A DRAWING HAS A BACK (`mode_pair`; FUTURE.md 6az, the owner's
+   "I like the tabs, but make them good" and "Yes to all", Dec 27): the Pad's
+   own page. The side you are on is the paper's own colour and joined to it;
+   the other is lilac, a step behind, and is the one to press. These ARE
+   buttons: a press turns the paper over (window.skriblSide,
+   _skribl_vendor.html). Each is as wide as its word needs in whatever face the
+   phone draws: the word lays the tab out, and lib/modetab.js cuts the shape to
+   it after. Everywhere the Pad draws something for something else (a post, a
+   face, a wrapping paper, Your hand) it is the one tab, as before. #}
+{% if mode_pair|default(false) %}
+<div class="mode-pair" id="modeTab" role="group" aria-label="The two sides of the paper" hidden>
+  {% for side, word, on in (('skribl', mode_word|capitalize, true), ('bloob', 'Bloob', false)) %}
+  <button type="button" class="mode-side{{ ' on' if on }}" data-side="{{ side }}" aria-pressed="{{ 'true' if on else 'false' }}"{% if not on %} aria-label="Bloob, the words on the back of your drawing"{% endif %}>
+    <svg aria-hidden="true" focusable="false"><path class="ms-body"/><path class="ms-join"/><path class="ms-light"/><path class="ms-foot"/><path class="ms-line"/></svg><span>{{ word }}</span>
+  </button>
+  {% endfor %}
+</div>
+{% else %}
 <span class="mode-tab" id="modeTab" aria-hidden="true" hidden>
   <svg viewBox="0 0 70 17" preserveAspectRatio="none" focusable="false" aria-hidden="true">
     <defs><clipPath id="modeTabShape"><path d="M0 17C11 17 8 0 19 0H51C62 0 59 17 70 17Z"/></clipPath></defs>
@@ -30,3 +48,4 @@
   </svg>
   <span class="mode-tab-word"><span>{{ mode_word }}</span></span>
 </span>
+{% endif %}

@@ -859,7 +859,10 @@
   // unfolds and folds; with Reduce Motion it is simply there, or gone. The
   // drawer is told ('drawtile'), so it brings the slider on screen as the
   // pen's does, on a phone and on a desk (lib/drawerdetent.js).
-  var tileOpen = null, folding = null;
+  // ONE MACHINE, ANY DRAWER'S TILES (`of()`: { tiles, sheet, place }): Text's,
+  // and a Bloob's (lib/bloobside.js).
+  function tileSet(of) {
+  var tileOpen = null, folding = null, els = null;
   function panelOf(k) { return k && els.tiles ? els.tiles.querySelector('.dp-panel[data-dp="' + k + '"]') : null; }
   function finishFold() {
     if (!folding) return;
@@ -878,7 +881,8 @@
     var D = window.SkriblDrawerDetent;
     if (D && D.shrinkGently && !still()) D.shrinkGently(els.sheet, drop); else drop();
   }
-  function showTile(k, instant) {
+  function show(k, instant) {
+    els = of();
     if (!els || !els.tiles) return;
     var was = tileOpen;
     if (was === k) k = null;
@@ -920,6 +924,9 @@
     // on a desk the page glides to show the one and keeps the other in view.
     if (!instant) els.sheet.dispatchEvent(new CustomEvent('drawtile', { detail: { open: k, el: now, keep: els.place && !els.place.hidden ? els.place : null } }));
   }
+  return { show: show, now: function () { return tileOpen; } };
+  }
+  var tiles = tileSet(function () { return els; }), showTile = tiles.show;
   function readPrefs() {
     try {
       var p = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
@@ -980,10 +987,11 @@
     svg.appendChild(path);
     return svg;
   }
-  function syncStyles() {
-    var cur = styleNow(), made = handCount();
-    var print = files.print || null;
-    Array.prototype.forEach.call(els.styles.querySelectorAll('[data-style]'), function (b) {
+  function syncStyles() { hands(els, chips(els.styles, styleNow(), files), styleNow()); }
+  // (`box`: the five; `cur`: the one worn; `files`: the lettering there is. How many letters a hand of theirs has.)
+  function chips(box, cur, files) {
+    var made = handCount(), print = files.print || null;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-style]'), function (b) {
       var st = b.getAttribute('data-style'), on = st === cur;
       var font = st === 'yours' ? (made ? readHand() : null) : files[st];
       var face = st === 'yours' && !made ? 'make' : (font ? 'drawn' : 'word');
@@ -1007,6 +1015,9 @@
       if (svg) b.appendChild(svg);
       else { var w = document.createElement('span'); w.className = 'tx-word'; w.textContent = LABEL[st]; b.appendChild(w); }
     });
+    return made;
+  }
+  function hands(els, made, cur) {
     // With a hand made, how many of its letters and the way back to them; with
     // none, + Make yours is the way there, and the drawer stays short.
     els.under.hidden = !made;
@@ -1057,7 +1068,7 @@
       looking = (window.skriblLoadVendor ? window.skriblLoadVendor('textlook') : Promise.reject(new Error('no loader'))).then(function () {
         look = window.SkriblTextLook({ state: state, files: files, els: function () { return els; }, editor: function () { return editor; },
           styleNow: styleNow, readHand: readHand, thickness: thickness, makePlan: makePlan, undelta: undelta, printed: fontGlyph, weightOf: weightOf,
-          keepPrefs: keepPrefs, refresh: refresh, still: still, tile: function () { return tileOpen; }, SIZE_MIN: SIZE_MIN, SIZE_MAX: SIZE_MAX, SPEEDS: SPEEDS });
+          keepPrefs: keepPrefs, refresh: refresh, still: still, tile: tiles.now, SIZE_MIN: SIZE_MIN, SIZE_MAX: SIZE_MAX, SPEEDS: SPEEDS });
         if (els) { if (isOpen()) refresh(); else syncSize(); }
         return look;
       }).catch(function (e) {
@@ -1492,13 +1503,16 @@
   // as a choice in the drawer is, so the next time is theirs too. The prefs
   // are read first, so the size and speed kept with it are the person's.
   function resume() {
-    var q;
+    var q, to = 'skribl.bloob.hand', back = '';
+    // (Gone to from the words on the back of the paper: back there, and in Yours too. lib/bloobside.js.)
+    try { back = sessionStorage.getItem(to); sessionStorage.removeItem(to); } catch (e) {}
     try { q = new URLSearchParams(window.location.search); } catch (e) { return; }
     if (q.get('text') !== '1') return;
     q.delete('text');
     var rest = q.toString();
     try { history.replaceState(history.state, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash); }
     catch (e) {}
+    if (back && window.skriblSide) { try { sessionStorage.setItem(to, 'back'); } catch (e) {} window.skriblSide('bloob'); return; }
     again();
   }
   // ...and the same from Your hand's layer over this editor (toHand): Yours,
@@ -1543,5 +1557,8 @@
     makePlan: makePlan,
     readHand: readHand,
     layoutLine: layoutLine, QUOTES: QUOTES,      // (lib/bloob.js: what each letter is, and how wide)
+    // (lib/bloobside.js: a drawer of the same looks for a drawing's own words, with a state of its own)
+    SPEED_TEXT: SPEED_TEXT, printed: fontGlyph, undelta: undelta, weightOf: weightOf, shareOf: shareOf, urlOf: urlOf, seconds: seconds,
+    tileSet: tileSet, chips: chips, hands: hands, handCount: handCount,
   };
 })();

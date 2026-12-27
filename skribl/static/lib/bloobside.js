@@ -1,0 +1,402 @@
+/* THE PAPER'S BACK, IN AN EDITOR (FUTURE.md 6az; the owner's idea, Dec 19 and 26, and "Yes to all" to it drawn, Dec 27).
+ *
+ * A drawing is on one side of its paper and its words, its Bloob, on the other: the same paper, the same shape, the same
+ * place. Two tabs on its top edge say which side is up (lib/modetab.js stands them there), and a press on the other turns it
+ * over. Turned over, the tools are the words' own. The typing itself is lib/bloob.js; this is what stands round it: the
+ * glide, the tools and their drawers, Play, the keys and the keyboard. One file for the Pad and Flip; what only an editor
+ * knows it hands over (`ed`, below). It comes after the page (_skribl_sides.html).
+ *
+ * GLIDE (the owner's pick of six ways): the paper's OWN TAB slides along its edge to the word that was pressed, the letters
+ * turning to ink exactly where it passes, and the drawing moves aside with it. Nothing is covered and nothing is undone.
+ * Every piece of it is one animation from the same first frame, so a late phone starts late and does not jump; with no
+ * motion wanted it is simply the other side.
+ *
+ * THE DRAWING IS LEFT AS IT IS: its layer stands aside, unseen and out of reach, and nothing here writes a line of it. What
+ * is typed is told to the editor (ed.changed), which keeps it with the drawing.
+ *
+ *   SkriblBloobSide(ed) -> { turn(to), side(), moving(), put(bloob), words, trail() }
+ *     ed.frame, layer, tabs, bar, stage, dock   the paper's frame, what is drawn on it, its tabs, and what moves for a keyboard
+ *     ed.drawers        the editor's drawers (lib/drawers.js): the words' own three join them;  ed.after  what they stand after
+ *     ed.play           { wrap, button, face(on) }  the bar's Play, and how it is made to say Stop;  ed.rate(ms)  how fast to watch
+ *     ed.size(), paper(), ground(canvas)   the drawing's size, its paper's colour, and its paper's grain laid on a canvas
+ *     ed.leaves(to)     about to turn to 'bloob' or 'skribl': false, and it does not;  ed.turned(to)  it has
+ *     ed.changed(b)     { v, at, text, look }, or null when there are no words
+ *     ed.hand()         Make yours and Edit your hand: go there, to come back to the words
+ *     ed.free(target)   a key pressed there is a control's own (a button reached by Tab keeps Space)
+ *     ed.places()       the drawing's own tools, first to last: on a phone the words' stand where they do
+ */
+(function () {
+  'use strict';
+  var T = window.SkriblText, B = window.SkriblBloob, doc = document;
+  if (!T || !B) return;
+  var MS = 480, STEPS = 30, LOOK = 'skribl.bloob.look', HAND = 'skribl.bloob.hand';
+
+  // As a thing let go on a smooth table comes to rest: off at once, a long soft landing, no bounce.
+  function settle(x) { return (1 - (1 + 7.5 * x) * Math.exp(-7.5 * x)) / (1 - 8.5 * Math.exp(-7.5)); }
+  function el(tag, cls, into, html) { var e = doc.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; if (into) into.appendChild(e); return e; }
+  function icon(d, more) { return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + (more || '') + '</svg>'; }
+  // (The two letters are Print's own strokes.)
+  var AA = '<path d="M1.8 15.4 6.2 3.400 10.400 15.400M3.500 10.950H8.800M13.300 7.900 14.500 7.200 15.600 6.900 16.700 6.800 17.550 7.150 18.250 7.800 18.700 8.700 18.800 10V15.400M18.700 13.900 17.100 15 16.150 15.300 15.100 15.400 14.200 15.150 13.500 14.650 12.950 13.900V12.750L13.350 11.900 14.300 11.150 15.250 10.800 16.400 10.450 17.450 10.250 18.700 10.200"/>';
+  var SIZES = '<path d="M1.700 18.200 4.780 9.870 7.660 18.200M2.900 15.120H6.550M10.100 18.200 15.400 3.800 20.400 18.200M12.150 12.860H18.460"/>';
+  var LINES = { left: 'M4 6h16M4 10.670h10M4 15.330h16M4 20h10', center: 'M4 6h16M7 10.670h10M4 15.330h16M7 20h10', right: 'M4 6h16M10 10.670h10M4 15.330h16M10 20h10' };
+  var SIDES = { left: 'on the left', center: 'in the middle', right: 'on the right' };
+  var UNDO = icon('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-1"/>'), REDO = icon('<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h1"/>');
+  var GRIP = function (name) { return '<div class="drawer-detent-handle" role="button" tabindex="0" aria-label="Close ' + name + '"><div class="drawer-detent-pill"></div></div>'; };
+  function dial(id, name, min, max, hint) {
+    return '<div class="tx-dials"><div class="tx-row"><span class="tx-k tx-k2"><label for="' + id + '">' + name + '</label>' + (hint ? '<span class="tx-hint" id="' + id + 'Hint">' + hint + '</span>' : '') + '</span>' +
+      '<span class="tx-ctl"><input type="range" class="slider" id="' + id + '" min="' + min + '" max="' + max + '" step="1"' + (hint ? ' aria-describedby="' + id + 'Hint"' : '') + '></span><output class="tx-val" id="' + id + 'Out" for="' + id + '"></output></div></div>';
+  }
+  function tile(k, name, id) {
+    return '<button type="button" class="dp-tile" data-dp="' + k + '" aria-expanded="false" aria-controls="' + id + 'Panel"><canvas class="dp-art tx-art" data-art="' + k + '" aria-hidden="true"></canvas><span class="dp-k">' + name + '</span> <span class="dp-v" id="' + id + 'Tile"></span></button>';
+  }
+
+  window.SkriblBloobSide = function (ed) {
+    var side = 0, want = 0, busy = false, body = doc.body, still = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+    var small = window.matchMedia('(max-width: 640px)'), hands = window.matchMedia('(hover: none)');
+    function $(id) { return doc.getElementById(id); }
+
+    /* ---- The paper ---- */
+    var paper = el('div', 'bl-paper'), grain = el('canvas', 'bl-grain', paper);
+    paper.id = 'bloobPaper'; paper.hidden = true; grain.setAttribute('aria-hidden', 'true');
+    ed.frame.appendChild(paper);
+    // What is pressed here is the words': the frame's own handlers (the eraser's ring, a pinch) never hear of it.
+    ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'mousedown', 'mousemove', 'mouseup', 'touchstart', 'touchmove', 'touchend', 'touchcancel', 'click', 'dblclick', 'wheel'].forEach(function (k) {
+      paper.addEventListener(k, function (e) { e.stopPropagation(); }, { passive: true });
+    });
+
+    /* ---- The tools: in the bar's place, under their names where there is room ---- */
+    var dock = el('div', 'bl-dock', null,
+      '<button type="button" class="bl-tool" id="blStyleBtn" aria-label="Style" title="Style, thickness and speed">' + icon(AA, '<path class="bl-wave" d="M2.500 20c2.200-1.900 4.400-1.900 6.600 0s4.400 1.900 6.600 0 2.700-1.500 3.800-1.200"/>') + '<span class="tool-btn-label">Style</span></button>' +
+      '<button type="button" class="bl-tool" id="blSizeBtn" aria-label="Size" title="How big the words are">' + icon(SIZES) + '<span class="tool-btn-label">Size</span></button>' +
+      '<button type="button" class="bl-tool" id="blLineBtn" title="Which side the lines stand on">' + icon('<path id="blLines"/>') + '<span class="tool-btn-label">Line up</span></button>' +
+      '<button type="button" class="bl-tool undo-btn bl-do" id="blUndoBtn" aria-label="Undo" title="Undo">' + UNDO + '</button><button type="button" class="bl-tool undo-btn" id="blRedoBtn" aria-label="Redo" title="Redo">' + REDO + '</button>' +
+      '<button type="button" class="bl-tool bl-do" id="blInkBtn" aria-label="Ink" title="The color of the words"><svg aria-hidden="true" viewBox="0 0 24 24"><path class="bl-drop" d="M12 2.800C12 2.800 5.300 10.700 5.300 15A6.700 6.700 0 0 0 18.700 15C18.700 10.700 12 2.800 12 2.800Z"/></svg></button>');
+    dock.id = 'bloobDock'; dock.setAttribute('role', 'group'); dock.setAttribute('aria-label', 'Tools for your words'); dock.inert = true;
+    ed.dock.appendChild(dock);
+    function drawer(id, name, html) {
+      var d = el('div', 'tab-panel tx-drawer bl-drawer', null, GRIP(name) + html);
+      d.id = id; d.setAttribute('role', 'region'); d.setAttribute('aria-label', name + ' of your words'); d.hidden = true;
+      (ed.after || ed.dock).parentNode.insertBefore(d, (ed.after || ed.dock).nextSibling);
+      return d;
+    }
+    var inkBox = drawer('blInk', 'Ink', '<div class="tx-row"><span class="tx-k" id="blInkLabel">Ink</span><button type="button" class="tx-auto" id="blInkAuto">Auto</button></div>' +
+      '<div class="color-group tx-inks" id="blInks" role="group" aria-labelledby="blInkLabel"><span class="color-custom-wrap" title="Custom color"><span class="color-dot color-custom" id="blInkDot"></span><input type="color" id="blInkPick" value="#1f1b2e" aria-label="Custom ink"></span></div>');
+    var sizeBox = drawer('blSize', 'Size', dial('blSizeBar', 'Size', 25, 200));
+    var styleBox = drawer('blStyle', 'Style', '<span class="tx-k" id="blStyleLabel">Style</span><div class="tx-styles" id="blStyles" role="group" aria-labelledby="blStyleLabel">' +
+      ['yours', 'skribl', 'blooby', 'print', 'script'].map(function (s) { return '<button type="button" class="tx-style" data-style="' + s + '">' + s.charAt(0).toUpperCase() + s.slice(1) + '</button>'; }).join('') + '</div>' +
+      '<div class="tx-under" id="blUnder" hidden><span class="tx-note" id="blNote"></span><button type="button" class="tx-link" id="blEdit">Edit your hand</button></div>' +
+      '<div class="dp tx-tiles bl-tiles" id="blTiles"><div class="dp-tiles" role="group" aria-label="Thickness and speed">' + tile('weight', 'Thickness', 'blWeight') + tile('speed', 'Speed', 'blSpeed') + '</div>' +
+      '<div class="dp-panel" id="blWeightPanel" data-dp="weight" hidden>' + dial('blWeight', 'Thickness', T.WEIGHT_RANGE[0], T.WEIGHT_RANGE[1]) + '</div>' +
+      '<div class="dp-panel" id="blSpeedPanel" data-dp="speed" hidden>' + dial('blSpeed', 'Speed', 0, T.SPEEDS.length - 1, '1× is your own speed') + '</div></div>');
+    var boxes = { blstyle: [styleBox, 'blStyleBtn'], blsize: [sizeBox, 'blSizeBtn'], blink: [inkBox, 'blInkBtn'] };
+    var time = el('span', 'duration-badge bl-time', ed.play.wrap);
+
+    /* ---- The words ---- */
+    var born = 0, trail = [], began = performance.now();
+    function note(w) {      // what the keyboard and the paper did, for Report a problem: never the words
+      if (trail.length && trail[trail.length - 1].replace(/^\+\d+ms /, '') === w) return;
+      trail.push('+' + Math.round(performance.now() - began) + 'ms ' + w);
+      if (trail.length > 60) trail.shift();
+    }
+    var words = B.mount(paper, {
+      size: ed.size, paper: ed.paper, load: load, rim: function () { return look.rim(); },
+      changed: function (why) {
+        var b = words.get(), any = !!b.text.trim();
+        if (any) born = born || Date.now();
+        ed.changed(any ? { v: 1, at: born, text: b.text, look: b.look } : null);
+        if (why === 'look') keepLook();
+        sync();
+      },
+      played: function (on) { ed.play.face(on); body.classList.toggle('bl-playing', on); }
+    });
+    var field = words.field;
+    /* A NEW ONE BEGINS AS THE LAST ONE LOOKED, its ink and its side apart: those are chosen for a paper and for words. */
+    function keepLook() {
+      var l = words.look();
+      try { localStorage.setItem(LOOK, JSON.stringify({ style: l.style, size: l.size, weight: l.weight, speed: l.speed, his: l.his, rim: l.rim })); } catch (e) { /* the next one begins plain */ }
+    }
+    function newLook() {
+      var l = null;
+      try { l = JSON.parse(localStorage.getItem(LOOK)); } catch (e) { /* plain */ }
+      // (Four times the hand's own pace: a verse in a quarter of a minute, as it was agreed drawn. At the hand's own a song would take a quarter of an hour.)
+      l = l && typeof l === 'object' ? l : { style: T.handCount() ? 'yours' : 'skribl', speed: 8 };
+      return sound(l);
+    }
+    // A look from a file, a draft or this browser is held to what the drawers can say, so nothing in one can stop the paper.
+    function sound(l) {
+      var o = Object.assign({}, l), hex = /^#[0-9a-f]{6}$/i, S = T.SPEEDS.length;
+      if (T.STYLES.indexOf(o.style) < 0) o.style = 'skribl';
+      o.size = +o.size > 0 ? T.shareOf(+o.size) : 0.05;
+      o.weight = T.weightOf(+o.weight || 4);
+      o.speed = o.speed >= 0 && o.speed < S ? o.speed | 0 : 4;
+      o.ink = hex.test(o.ink) ? o.ink : null;
+      if (!LINES[o.align]) o.align = 'left';
+      ['his', 'rim'].forEach(function (k) { var q = o[k] || {}; o[k] = { line: q.line > 0 ? Math.min(60, +q.line) : null, edge: hex.test(q.edge) ? q.edge : null }; });
+      return o;
+    }
+    function put(b) {
+      born = b && +b.at || 0;
+      return words.put(b ? { text: String(b.text), look: sound(b.look || {}) } : { text: '', look: newLook() }).then(sync);
+    }
+
+    /* ---- What the drawers say of them ---- */
+    // Blooby's letters are the words' own copy, since his outline is theirs and not Text's.
+    var files = {}, his = null;
+    function load(st) {
+      if (files[st]) return Promise.resolve(files[st]);
+      if (st !== 'blooby') return T.load(st).then(function (f) { if (f && st !== 'yours') files[st] = f; return f; });
+      his = his || fetch(T.urlOf(st)).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (d) { return (files[st] = look.font(d)); });
+      return his.catch(function () { his = null; return null; });
+    }
+    function styleNow() { var s = words.look().style; return s === 'yours' && !T.handCount() ? 'skribl' : s; }
+    function own() { var f = files[styleNow()]; return f && f.weight ? f : null; }
+    function thickness() { var f = own(); return f ? f.weight() : words.look().weight; }
+    var tiles = T.tileSet(function () { return { tiles: $('blTiles'), sheet: styleBox }; });
+    var ELS = { tiles: $('blTiles'), styles: $('blStyles'), sheet: styleBox, place: { hidden: true, style: {} }, under: $('blUnder'), note: $('blNote'), hint: $('blSpeedHint') };
+    var look = window.SkriblTextLook({ id: 'blo', state: words.look(), files: files, els: function () { return ELS; },
+      editor: function () { return { pen: function () { return { color: words.ink(), size: thickness() }; }, paper: ed.paper, logical: ed.size, dock: function () { return ed.dock; } }; },
+      styleNow: styleNow, readHand: T.readHand, thickness: thickness, makePlan: T.makePlan, undelta: T.undelta, printed: T.printed, weightOf: T.weightOf,
+      keepPrefs: function () { words.touched('outline'); }, refresh: function () {}, still: function () { return still.matches; }, tile: tiles.now,
+      SIZE_MIN: T.SIZE_RANGE[0], SIZE_MAX: T.SIZE_RANGE[1], SPEEDS: T.SPEEDS });
+
+    function sync() {
+      var l = words.look(), can = words.can(), any = !!field.value.trim(), s = ed.size(), px = Math.round(l.size * Math.min(s.width, s.height)), w = thickness();
+      $('blUndoBtn').disabled = !can.undo; $('blRedoBtn').disabled = !can.redo;
+      $('blLines').setAttribute('d', LINES[l.align]);
+      $('blLineBtn').setAttribute('aria-label', 'Line up, ' + SIDES[l.align]);
+      dock.style.setProperty('--bl-ink', words.ink());
+      body.classList.toggle('bl-words', any);
+      clearTimeout(sync.t);
+      sync.t = setTimeout(function () { var t = Math.round(words.length() / 1000); time.textContent = Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }, any ? 260 : 0);
+      if (!styleBox.hidden) {
+        T.hands(ELS, T.chips(ELS.styles, styleNow(), files), styleNow());
+        var f = own(), bar = $('blWeight');
+        bar.max = String(f ? f.most() : T.WEIGHT_RANGE[1]); bar.value = String(w); bar.setAttribute('aria-valuetext', w + ' pixels');
+        $('blWeightOut').textContent = $('blWeightTile').textContent = w + 'px';
+        $('blSpeed').value = String(l.speed); $('blSpeed').setAttribute('aria-valuetext', T.SPEED_TEXT[l.speed]);
+        $('blSpeedTile').textContent = T.SPEED_TEXT[l.speed];
+        $('blSpeedOut').textContent = T.SPEED_TEXT[l.speed] + (any ? ' · ' + T.seconds(words.length()) : '');
+        look.sync(); look.paint();
+      }
+      if (!sizeBox.hidden) { $('blSizeBar').value = String(Math.round(l.size * 1000)); $('blSizeBar').setAttribute('aria-valuetext', px + ' pixels tall'); $('blSizeBarOut').textContent = px + 'px'; }
+      if (!inkBox.hidden) {
+        var ink = (l.ink || '').toLowerCase(), known = false;
+        $('blInkAuto').setAttribute('aria-pressed', String(!ink));
+        [].forEach.call(inkBox.querySelectorAll('.color-dot[data-color]'), function (b) { var on = b.dataset.color.toLowerCase() === ink; known = known || on; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+        $('blInkDot').classList.toggle('active', !!ink && !known);
+        $('blInkPick').value = ink || words.ink();
+      }
+    }
+    // Everything a drawer changes goes through here: the words are written again as they are, on the paper.
+    function wear(more, run) { words.look(more, run).then(sync); }
+
+    /* ---- What a press does ---- */
+    function open(name) { if (small.matches && doc.activeElement === field) field.blur(); ed.drawers.open(ed.drawers.isOpen(name) ? null : name); }
+    var press = {
+      blStyleBtn: function () { open('blstyle'); }, blSizeBtn: function () { open('blsize'); }, blInkBtn: function () { open('blink'); },
+      // One press, the next way: the button shows which, and the lines go there.
+      blLineBtn: function () { var a = words.look().align; wear({ align: a === 'left' ? 'center' : a === 'center' ? 'right' : 'left' }); },
+      blUndoBtn: function () { words.undo(); sync(); }, blRedoBtn: function () { words.redo(); sync(); },
+      blInkAuto: function () { wear({ ink: null }); }, blEdit: toHand
+    };
+    // Back from Your hand: in Yours, once there is one, since that is what was just being made (as Text does).
+    function fromHand() {
+      var back = '';
+      try { back = sessionStorage.getItem(HAND); if (back === 'back') sessionStorage.removeItem(HAND); } catch (e) { return; }
+      if (back === 'back' && T.handCount() && words.look().style !== 'yours') wear({ style: 'yours' });
+    }
+    function toHand() { try { sessionStorage.setItem(HAND, '1'); } catch (e) { /* it comes back to the drawing */ } ed.hand(); }
+    [dock, styleBox, sizeBox, inkBox].forEach(function (box) {
+      // A press on a tool keeps the caret, and so a phone's keyboard, where they are.
+      box.addEventListener('mousedown', function (e) { if (doc.activeElement === field && !/^(INPUT|SELECT)$/.test(e.target.tagName)) e.preventDefault(); });
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('button');
+        if (!b) return;
+        if (press[b.id]) return press[b.id]();
+        if (b.classList.contains('dp-tile')) { tiles.show(b.getAttribute('data-dp')); return look.paint(); }
+        if (b.hasAttribute('data-style')) { var st = b.getAttribute('data-style'); if (st === 'yours' && !T.handCount()) toHand(); else wear({ style: st }); }
+      });
+    });
+    $('blSizeBar').addEventListener('input', function () { wear({ size: T.shareOf(+this.value / 1000) }, 'size'); });
+    $('blWeight').addEventListener('input', function () { var f = own(), w = T.weightOf(+this.value); if (f) { f.weight(w); words.touched('weight').then(sync); } else wear({ weight: w }, 'weight'); });
+    $('blSpeed').addEventListener('input', function () { wear({ speed: +this.value | 0 }, 'speed'); });
+    $('blInkPick').addEventListener('input', function () { wear({ ink: this.value }, 'ink'); });
+    if (window.addSliderNudgers) [['blSizeBar', 5], ['blWeight', 1], ['blSpeed', 1]].forEach(function (q) { window.addSliderNudgers($(q[0]), { step: q[1] }); });
+    if (window.SkriblPalette) window.SkriblPalette.mount($('blInks'), { onPick: function (hex) { wear({ ink: hex }); } });
+
+    /* ---- The drawers: among the editor's own, one open at a time. On a phone, in the keyboard's place ---- */
+    var room = null;
+    function tray() {      // a phone's open drawer of the words', or null
+      if (!small.matches || side !== 1) return null;
+      for (var k in boxes) if (!boxes[k][0].hidden) return boxes[k][0];
+      return null;
+    }
+    Object.keys(boxes).forEach(function (k) {
+      var d = boxes[k][0];
+      ed.drawers.add(k, { panel: d, button: $(boxes[k][1]), openClass: 'on', aria: true,
+        onOpen: function () { d.classList.add('open'); tiles.show(null, true); ['skribl', 'print', 'script', 'blooby'].forEach(function (st) { load(st).then(function () { if (!styleBox.hidden) sync(); }); }); sync(); moved(d, true); },
+        onClose: function () { d.classList.remove('open'); moved(d, false); } });
+      if (window.SkriblDrawerDetent) window.SkriblDrawerDetent.attach(d, { close: function () { ed.drawers.open(null); }, dock: ed.dock });
+      if (window.ResizeObserver) new ResizeObserver(function () { if (room && tray() === d) room.go('drawer'); }).observe(d);
+    });
+    // On a phone it rises where the keyboard does, and goes as it goes; one for another is a swap, and the tools stand still.
+    var up = null;
+    function moved(d, on) {
+      if (!small.matches || side !== 1) return;
+      var was = up;
+      up = on ? d : null;
+      if (on && was && was !== d) return room && room.go('drawer');
+      Promise.resolve().then(function () {      // (the machine shuts one before it opens the next)
+        if (on ? up !== d : up) return;
+        if (room) room.go('drawer');
+        if (still.matches || !d.animate) return;
+        var way = [{ transform: 'translateY(calc(100% + 60px))' }, { transform: 'none' }];
+        if (!on) { way.reverse(); d.classList.add('bl-going'); d.inert = true; }
+        var a = d.animate(way, { duration: 360, easing: 'cubic-bezier(.2, .85, .25, 1)' });
+        if (!on) a.onfinish = a.oncancel = function () { d.classList.remove('bl-going'); d.inert = false; };
+      });
+    }
+
+    /* ---- Watched, on the bar's own Play ---- */
+    ed.play.wrap.addEventListener('click', function (e) {
+      if (side !== 1 || !ed.play.button.contains(e.target)) return;
+      e.preventDefault(); e.stopPropagation();
+      if (words.isPlaying()) return words.stop();
+      ed.drawers.open(null);
+      words.play(ed.rate ? ed.rate(words.length()) : 1);
+    }, true);
+
+    /* ---- The keys ----
+     * On this side a key is the words' or nobody's: never a tool of the drawing, which nobody can see. */
+    window.addEventListener('keydown', function (e) {
+      if (side !== 1 || e.defaultPrevented) return;
+      var t = e.target, here = t === field, typing = here || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '') || t.isContentEditable, cmd = e.ctrlKey || e.metaKey, k = e.key;
+      if (t.closest && t.closest('[role="dialog"], .menu-overlay')) return;
+      function mine() { e.preventDefault(); e.stopImmediatePropagation(); }
+      if (cmd && !e.altKey && /^[zy]$/i.test(k) && (!typing || here)) { mine(); if (/y/i.test(k) || e.shiftKey) words.redo(); else words.undo(); return sync(); }
+      if (k === 'Escape') { if (words.isPlaying()) { mine(); words.stop(); } else if (ed.drawers.current() && boxes[ed.drawers.current()]) { mine(); ed.drawers.open(null); } else if (here) field.blur(); return; }
+      if (typing || cmd || e.altKey) return;
+      if (k === ' ') { if (ed.free && ed.free(t)) return; mine(); if (!e.repeat && field.value.trim()) ed.play.button.click(); return; }
+      if (k && k.length === 1 && k !== '?') e.stopImmediatePropagation();
+    }, true);
+    // Writing ends a watching, and puts a phone's drawer away: the keyboard stands where it was.
+    field.addEventListener('focus', function () { if (words.isPlaying()) words.stop(); if (tray()) ed.drawers.open(null); });
+    ['beforeinput', 'compositionstart', 'compositionend', 'paste', 'cut', 'blur'].forEach(function (k) { field.addEventListener(k, function (e) { note(k + (e.inputType ? ' ' + e.inputType : '')); }); });
+
+    /* ---- The paper has another size on the screen ---- */
+    // On a phone each tool stands exactly where one of the drawing's does, so one set gives way to the other on the spot.
+    function stand() {
+      var mine = [].slice.call(dock.querySelectorAll('.bl-tool')), at = dock.getBoundingClientRect();
+      var its = (ed.places ? ed.places() : []).map(function (e) { return e.getBoundingClientRect(); }).filter(function (r) { return r.width; });
+      var row = small.matches && its.length === mine.length && its.every(function (r) { return r.right <= at.right + 1 && Math.abs(r.top + r.height / 2 - its[0].top - its[0].height / 2) < 2; });
+      dock.classList.toggle('bl-set', row);
+      mine.forEach(function (b, i) { b.style.left = row ? (its[i].left + its[i].width / 2 - at.left - b.offsetWidth / 2).toFixed(1) + 'px' : ''; });
+    }
+    function lay() {
+      if (paper.hidden) return;
+      stand();
+      words.fit();
+      if (ed.ground) ed.ground(grain);
+    }
+    if (window.ResizeObserver) new ResizeObserver(lay).observe(paper);
+    if (window.MutationObserver) new MutationObserver(function () { if (side !== 1) return; words.refresh('paper').then(sync); if (ed.ground) ed.ground(grain); }).observe(ed.frame, { attributes: true, attributeFilter: ['class', 'style'] });
+
+    /* ---- Turned over ---- */
+    function reach(on) {      // what can be got at, on this side and on the other
+      [].forEach.call(ed.dock.children, function (c) { if (c !== dock) c.inert = on; });
+      ed.layer.inert = on; dock.inert = !on;
+      body.classList.toggle('on-bloob', on);
+    }
+    function tabs(k) { [].forEach.call(ed.tabs.querySelectorAll('.mode-side'), function (b, i) { b.classList.toggle('on', i === k); b.setAttribute('aria-pressed', String(i === k)); }); }
+    function turn(to) {
+      want = to === 'bloob' ? 1 : 0;
+      if (busy || want === side) return;
+      var k = want, was = side, x = window.scrollX, y = window.scrollY;
+      if (ed.leaves && ed.leaves(to) === false) { want = side; return; }
+      busy = true;
+      if (words.isPlaying()) words.stop();
+      ed.drawers.open(null);
+      note('to ' + to);
+      var ready = null;
+      if (k) {
+        paper.hidden = false; paper.style.visibility = 'hidden';
+        [ed.bar, ed.stage, ed.dock].forEach(function (e) { if (e) e.classList.add('bl-moves'); });
+        room = room || B.room({ bar: ed.bar, stage: ed.stage, dock: ed.dock, bloob: words, lead: 28, tray: tray, note: note });
+        lay();
+        ready = words.refresh('turn');
+      } else field.blur();
+      side = k;
+      // (Its words are there before it moves, where that is no wait: a lettering still on its way comes as it can.)
+      if (k) Promise.race([Promise.resolve(ready), new Promise(function (ok) { setTimeout(ok, 160); })]).then(over); else over();
+      function over() {
+        paper.style.visibility = '';
+        reach(!!k); sync();
+        glide(was, k, function () {
+          tabs(k);
+          ed.layer.style.visibility = k ? 'hidden' : '';
+          if (!k) {
+            paper.hidden = true;
+            if (room) room.rest();
+            [ed.bar, ed.stage, ed.dock].forEach(function (e) { if (e) e.classList.remove('bl-moves'); });
+          }
+          if (window.scrollX !== x || window.scrollY !== y) window.scrollTo(x, y);
+          busy = false;
+          if (ed.turned) ed.turned(k ? 'bloob' : 'skribl');
+          if (k) fromHand();
+          if (want !== side) return turn(want ? 'bloob' : 'skribl');
+          // With a keyboard of its own (a desk) the caret is there to write at; a phone's comes with a tap on the paper.
+          if (k && !hands.matches) words.start();
+        });
+      }
+    }
+    /* A PEN PUT DOWN AS THE DRAWING COMES BACK DRAWS. A quick hand taps Pad and is drawing before the paper has landed: the press fell on the
+     * words going by, and the first line was lost. So a press on the paper ends the glide where it was going, and is the drawing's. */
+    var landing = null;
+    ed.frame.addEventListener('pointerdown', function (e) {
+      if (!landing || side !== 0) return;
+      e.stopPropagation(); e.preventDefault();
+      landing();
+      var c = ed.layer.querySelector('canvas');
+      if (c) c.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, composed: true, pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary, pressure: e.pressure, width: e.width, height: e.height,
+        button: e.button, buttons: e.buttons, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey, metaKey: e.metaKey }));
+    }, true);
+    function glide(from, to, done) {
+      var both = [].slice.call(ed.tabs.querySelectorAll('.mode-side')), w = both[0].offsetWidth, at = both.map(function (b) { return b.offsetLeft; }), way = to ? -1 : 1;
+      if (still.matches || !paper.animate || !w) return done();
+      ed.layer.style.visibility = '';
+      // The paper's own tab, on its way: its letters stay where they are, and are ink only inside it.
+      var m = el('div', 'mode-move', ed.tabs, '<span class="mode-side on" style="width:' + w + 'px"></span><div class="mode-lens"><div class="mode-said">' +
+        both.map(function (b, i) { return '<span class="mode-side on" style="left:' + at[i] + 'px;width:' + w + 'px"><span>' + b.lastElementChild.textContent + '</span></span>'; }).join('') + '</div></div>');
+      m.setAttribute('aria-hidden', 'true'); m.style.width = w + 'px';
+      m.firstChild.appendChild(both[from].querySelector('svg').cloneNode(true));
+      both.forEach(function (b, i) { b.classList.remove('on'); b.setAttribute('aria-pressed', String(i === to)); });
+      // (A drawing magnified reaches past its paper: it goes as far as takes it all off.)
+      var f = ed.frame.getBoundingClientRect(), l = ed.layer.getBoundingClientRect(), far = Math.max(f.width, l.right - f.left) + f.width * .04;
+      function go(e, fr) {
+        var list = [];
+        for (var i = 0; i <= STEPS; i++) list.push(fr(settle(i / STEPS)));
+        return e.animate(list, { duration: MS, easing: 'linear', fill: 'both' });
+      }
+      function tab(e) { return at[from] + (at[to] - at[from]) * e; }
+      function px(v) { return v.toFixed(2) + 'px 0'; }
+      var out = to ? ed.layer : paper, into = to ? paper : ed.layer, dOut = out === paper ? f.width * 1.04 : far, dIn = into === paper ? f.width * 1.04 : far;
+      var runs = [
+        go(m, function (e) { return { transform: 'translateX(' + tab(e).toFixed(2) + 'px)' }; }),
+        go(m.querySelector('.mode-said'), function (e) { return { transform: 'translateX(' + (-tab(e)).toFixed(2) + 'px)' }; }),
+        // (The lilac one under it comes as it leaves and goes as it lands: two shapes laid edge on edge show a hairline round them.)
+        go(both[from].querySelector('svg'), function (e) { return { opacity: Math.min(1, e * 12).toFixed(3) }; }),
+        go(both[to].querySelector('svg'), function (e) { return { opacity: Math.min(1, (1 - e) * 12).toFixed(3) }; }),
+        go(out, function (e) { return { translate: px(way * e * dOut) }; }),
+        go(into, function (e) { return { translate: px(-way * (1 - e) * dIn) }; })
+      ];
+      var ended = false;
+      function end() { if (ended) return; ended = true; landing = null; clearTimeout(late); done(); runs.forEach(function (a) { a.cancel(); }); m.remove(); }
+      var late = setTimeout(end, MS + 500);      // (a page put away in the middle hears of no end)
+      runs[5].onfinish = end;
+      landing = end;
+    }
+
+    put(null);
+    return { turn: turn, side: function () { return side ? 'bloob' : 'skribl'; }, moving: function () { return busy; }, put: put, words: words, drawers: Object.keys(boxes), trail: function () { return trail.join('\n'); } };
+  };
+})();

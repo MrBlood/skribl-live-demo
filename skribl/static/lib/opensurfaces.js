@@ -48,7 +48,7 @@
     ['skribl-sheet', '.menu-overlay:not([hidden]), #moreMenu:not([hidden]), #savedDraftsSheet:not([hidden]),'
       + ' #helpDrawer:not([hidden]), #drawPanel:not([hidden]), #photoPanel:not([hidden]),'
       + ' #musicPanel:not([hidden]), .flip-export:not([hidden]), .pm-overlay:not([hidden]),'
-      + ' .sheet:not([hidden]), #txSheet:not([hidden])']
+      + ' .sheet:not([hidden]), #txSheet:not([hidden]), .bl-drawer:not([hidden])']
   ];
   /* Any element that could be one of those surfaces, open or shut. */
   var ANY = '.tab-panel, #drawPanel, .menu-overlay, #moreMenu, #helpDrawer, #savedDraftsSheet,'

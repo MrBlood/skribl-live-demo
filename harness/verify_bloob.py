@@ -18,7 +18,7 @@ is hidden, and the boxes are read off the paint, one by one, against where the i
      all of it back after; a keyboard that takes no room moves nothing.
  11. the phone colours a chosen word as it would the caret: with a word chosen the field has one to give, and with none it has not.
 
-The page they are tried on (/running/typing, the admin's alone) is verify_socialsafety's.
+In the Pad, with its tabs, its tools and where the words are kept, they are verify_padbloob.py's.
 
 BLOOB_ONLY=<n>[,<m>] runs those rows (calibration). What only an iPhone can say is asked of Apple's own simulator, harness/lab on
 cal/lab-iphone-engine.

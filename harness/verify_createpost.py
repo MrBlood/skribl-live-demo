@@ -268,6 +268,11 @@ with host.app_context():
     check("visibility defaults to unlisted, NOT public",
           made3.post.visibility == "unlisted", made3.post.visibility)
     db.session.rollback()
+    # THE WORDS ON THE BACK OF A DRAWING (a draft's `bloob`, FUTURE.md 6az) are the person's own until posting them is built:
+    # should a draft's payload ever be handed here as it stands, it does not become public by it.
+    made_b = skribl.create_post(payload(title="With words", bloob={"v": 1, "at": 5, "text": "Nobody asked her", "look": {}}), author_id=7)
+    said_b = json.dumps(made_b.post.payload_json)
+    check("a payload with words on the back of its drawing is posted without them", "bloob" not in said_b and "Nobody asked" not in said_b and "strokes" in said_b, said_b[:160])
     made4 = skribl.create_post(payload(title="Feed", visibility="public"),
                                author_id=7)
     check("a host feed asks for public explicitly and gets it",

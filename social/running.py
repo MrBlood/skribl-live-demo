@@ -239,14 +239,4 @@ def register(bp):
         me = _admin()
         return _page("running.html", here="running", me=me, token=csrf_token(), s=stats())
 
-    @bp.get("/running/typing")
-    @_rests()
-    def typing():
-        """TYPING, TO TRY (FUTURE.md 6az, the Bloob's first piece): the words
-        on the back of a drawing, typed with a phone's own keyboard, on a page
-        of their own for the admin alone until the Pad has them. Nothing typed
-        there leaves the phone."""
-        me = _admin()
-        return _page("typing.html", here="typing", me=me)
-
     return bp
