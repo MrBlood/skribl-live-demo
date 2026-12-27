@@ -423,15 +423,40 @@ with sync_playwright() as p:
                     pg.wait_for_timeout(430)
                 IN = """() => ({ came: ['how-', 'helpsearch.js', 'book.js'].every(n => performance.getEntriesByType('resource').some(e => e.name.split('/').pop().indexOf(n) === 0)),
                     page: !!document.getElementById('helpWatch') })"""
-                drawing = pg.evaluate(IN)
+                under = pg.evaluate(IN)
                 try:
                     pg.wait_for_function("() => window.SkriblHelpReady === true", timeout=15000)
                 except Exception:  # noqa: BLE001 -- it never came: the row says so
                     pass
                 still = pg.evaluate(IN)
                 check(f"{name}: How it works comes to the phone while somebody draws, and into the page only once the hand is still",
-                      drawing == {"came": True, "page": False} and still == {"came": True, "page": True} and not errs,
-                      f"as it was drawn on {drawing}; still {still}; {errs[:2]}")
+                      under == {"came": True, "page": False} and still == {"came": True, "page": True} and not errs,
+                      f"as it was drawn on {under}; still {still}; {errs[:2]}")
+                c.close()
+                # ...OR AS THE ⋯ OPENS, where How it works is a row: the hand has left the drawing. It is never still here
+                # (the pointer moves all along), so nothing but the menu can bring them.
+                c = b.new_context(**PHONE)
+                pg = c.new_page()
+                pg.goto(BASE + path, wait_until="commit")
+                pg.wait_for_function(f"() => !!(window.__skriblBoot && window.__skriblBoot.{ready})", timeout=30000)
+                pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+                box = pg.locator(cv_).bounding_box()
+                def move():
+                    global _k
+                    _k += 1
+                    pg.mouse.move(box["x"] + 30 + (_k * 7) % 200, box["y"] + 40 + (_k * 5) % 90)
+                _k = 0
+                for _ in range(12):
+                    move(); pg.wait_for_timeout(80)
+                was = pg.evaluate("() => window.SkriblHelpReady === true")
+                pg.locator("#menuBtn, #moreBtn").first.click()
+                for _ in range(110):
+                    move(); pg.wait_for_timeout(80)
+                    if pg.evaluate("() => window.SkriblHelpReady === true"):
+                        break
+                check(f"{name}: ...or as its ⋯ opens, the hand never still, so its row has them when it is pressed",
+                      was is False and pg.evaluate(IN)["page"] and not pg.evaluate("() => { const m = document.getElementById('menuSheet') || document.getElementById('moreMenu'); return m.hidden; }"),
+                      f"before the menu {was}; after it {pg.evaluate(IN)}")
                 c.close()
 
         if part("press"):

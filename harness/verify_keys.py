@@ -30,6 +30,7 @@ from playwright.sync_api import sync_playwright
 from assertions import make_check
 import source
 import browsing
+import waits  # noqa: E402
 import os
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -129,6 +130,7 @@ with sync_playwright() as sp:
     # THE CASE THE STATIC CHECK CANNOT SEE. Two scoped Escape claims are correct
     # individually and wrong together, and only opening both surfaces at once
     # reveals it. This is the shape of the arrow-key bug, one level subtler.
+    waits.help_in(pg)   # (asked for sooner it would open as its pages arrive, after the press below)
     pg.evaluate("() => KeyRegistry.reset()")
     opened = pg.evaluate("""() => {
       const out = [];

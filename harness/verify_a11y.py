@@ -518,6 +518,8 @@ with sync_playwright() as p:
     for _surface in ("/skribl-pad", "/flip", "/gallery", "/library") + tuple(_COMPOSE):
         pg = browser.new_page(viewport={"width": 1280, "height": 900})
         browsing.goto(pg, BASE, _surface)
+        if pg.evaluate("() => !!window.skriblLoadHelp"):
+            waits.help_in(pg)   # How it works' own dialogs come once the hand is still
         # Prime the runtime-built dialog so the census can see it (see above).
         for _prime, _shut in (
                 ("present({key:'census'})", "close()"),

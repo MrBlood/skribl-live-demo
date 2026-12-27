@@ -1004,6 +1004,7 @@ with sync_playwright() as p:
             again(q)
             touch_hold(q, cdp, "#eraserToolBtn", 700)
             held = q.evaluate(ERASER)
+            waits.help_in(q)
             words = q.evaluate(WORDS)
             check(f"{name}: Off is kept, and a hold opens no card: its lift is a tap (the eraser is picked)",
                   bool(seg1) and seg1["on"] == "off" and seg1["stored"] == "1" and not held[0] and held[1], f"{seg1}; {held}")

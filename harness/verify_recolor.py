@@ -590,6 +590,7 @@ with sync_playwright() as pw:
             q = c.new_page()
             browsing.goto(q, BASE, route)
             q.evaluate("() => { window.SkriblHints && SkriblHints.hide && SkriblHints.hide(); }")
+            waits.help_in(q)
             q.evaluate(ED[route]["drawer"]); q.wait_for_timeout(600)
             ground = _rgb(q.evaluate("() => getComputedStyle(document.getElementById('recolorBtn')).backgroundColor"))
             grey = _rgb(q.evaluate("() => getComputedStyle(document.getElementById('recolorBtn')).color"))

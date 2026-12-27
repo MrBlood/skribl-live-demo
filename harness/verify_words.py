@@ -87,6 +87,8 @@ def page(b, path, view=DESK, signed=False):
         pg.route(re.compile(r"/(skribl-pad|flip)(\?.*)?$"), as_signed)
     browsing.goto(pg, BASE, path)
     pg.wait_for_timeout(1200)
+    if path.split("?")[0] in ("/skribl-pad", "/flip"):
+        waits.help_in(pg)
     return pg
 
 
@@ -98,8 +100,6 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     pad = page(b, "/skribl-pad")
     flip = page(b, "/flip")
-    waits.help_in(pad)
-    waits.help_in(flip)
     T = {"Pad": pad.evaluate(TIPS), "Flip": flip.evaluate(TIPS)}
     P, F = T["Pad"], T["Flip"]
 

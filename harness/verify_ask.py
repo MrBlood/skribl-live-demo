@@ -32,6 +32,7 @@ import sys
 
 from assertions import make_check
 import browsing
+import waits  # noqa: E402
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 results = []
@@ -60,13 +61,15 @@ VIEW = """() => ({ home: !document.getElementById('helpWatch').hidden, look: !do
   field: document.getElementById('helpSearch').value, focus: document.activeElement && (document.activeElement.id || document.activeElement.className) })"""
 
 
-def fresh(b, opts, route, scheme="light"):
+def fresh(b, opts, route, scheme="light", asked=True):
     c = b.new_context(color_scheme=scheme, **opts)
     c.add_init_script("try { localStorage.setItem('skribl.learncard.note.v1', '1'); } catch (e) {}")
     q = c.new_page()
     errs = []
     q.on("pageerror", lambda e: errs.append(str(e)))
     browsing.goto(q, BASE, route)
+    if asked:
+        waits.help_in(q)
     q.wait_for_timeout(900)
     q.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
     return c, q, errs
@@ -269,13 +272,22 @@ with sync_playwright() as p:
         c.close()
 
         # 6. Asked for from outside: by the address, and by a host's message.
-        c, q, errs = fresh(b, PHONE, route + "?help=1")
+        # (Nothing here asks for its pages, which come once a hand is still or the ⋯ opens, and this hand never is:
+        # the address alone brings them, Dec 26.)
+        c, q, errs = fresh(b, PHONE, route + "?help=1", asked=False)
+        for k in range(120):
+            if q.evaluate("() => !document.getElementById('helpDrawer').hidden && !!document.getElementById('helpWatch')"):
+                break
+            q.mouse.move(40 + (k * 7) % 200, 300 + (k * 5) % 90)
+            q.wait_for_timeout(80)
         q.wait_for_timeout(600)
-        v = q.evaluate(VIEW)
+        v = q.evaluate(VIEW) if q.evaluate("() => !!document.getElementById('helpWatch')") else {"open": False, "home": False, "answer": False}
         at = q.evaluate("() => location.pathname + location.search")
         painted = q.evaluate(PAINTED, "#helpSearch")
         q.reload()
         q.wait_for_timeout(1500)
+        waits.help_in(q)
+        q.wait_for_timeout(300)
         again = q.evaluate(VIEW)
         check(f"{name}: its own address with ?help=1 opens How it works once the page has loaded, on Ask's home, painted;"
               " the flag has left the address, and a reload does not open it again",

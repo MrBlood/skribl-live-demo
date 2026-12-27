@@ -123,17 +123,20 @@
       it is on the phone should the signal go. PUT IN THE PAGE only once no finger, pen or
       key has moved for a moment: laying it in is a tenth of a second or two of a slow
       phone, and done as the page went idle it fell on the first line somebody drew.
-      Asked for sooner (its row, a button held), it comes then. #}
+      OR AS THE ⋯ OPENS, once its own rise is done: the hand has left the drawing, and
+      How it works is a row in it. Asked for sooner (that row, a button held), it comes
+      then. #}
   window.addEventListener('load', function () {
     var idle = function (f) { if (window.requestIdleCallback) window.requestIdleCallback(f, { timeout: 4000 }); else setTimeout(f, 1200); };
     var moves = ['pointerdown', 'pointermove', 'keydown'], t;
     function come() { window.skriblLoadHelp().catch(function () { /* asked for again as it is needed */ }); }
-    function still() {
+    {#- Its own address asks for it (?help=1, the site's rows for a visitor: lib/ask.js opens it as it starts). #}
+    if (/[?&]help=1(&|$)/.test(location.search)) { come(); return; }
+    function deaf() { clearTimeout(t); moves.forEach(function (e) { document.removeEventListener(e, still, true); }); }
+    function still(e) {
       clearTimeout(t);
-      t = setTimeout(function () {
-        moves.forEach(function (e) { document.removeEventListener(e, still, true); });
-        idle(come);
-      }, 2500);
+      if (e && e.type === 'pointerdown' && e.target.closest && e.target.closest('#menuBtn, #moreBtn')) { deaf(); setTimeout(come, 450); return; }
+      t = setTimeout(function () { deaf(); idle(come); }, 2500);
     }
     idle(function () {
       if (window.fetch && !window._skriblHelp) HELP.forEach(function (name) {
