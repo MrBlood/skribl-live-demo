@@ -624,7 +624,7 @@ body.canvas-wide .app { background: transparent; border-left-color: transparent;
 .post-bloob { margin: 0; font-size: 14px; line-height: 1.35; text-align: center; color: var(--text-secondary); }
 .post-bloob[hidden] { display: none; }
 .mode-pair { --side-paper: #e2d9ff; --side-ink: #4527c4; --side-line: #bfb0f4; --side-foot: #b3a2ee; --side-light: rgba(255, 255, 255, .75);
-  position: absolute; z-index: 1; left: 0; top: 0; display: flex; height: 28px; -webkit-user-select: none; user-select: none; opacity: 1; transition: opacity .16s ease; }
+  position: absolute; z-index: 31; left: 0; top: 0; display: flex; height: 28px; -webkit-user-select: none; user-select: none; opacity: 1; transition: opacity .16s ease; }
 .mode-pair[hidden], body.player-mode .mode-pair { display: none; }
 .mode-pair.away { opacity: 0; pointer-events: none; }
 .mode-side { position: relative; flex: none; box-sizing: border-box; height: 28px; margin: 0; padding: 1px 25px 0; border: 0; background: none; display: flex; align-items: center; justify-content: center;
@@ -632,7 +632,11 @@ body.canvas-wide .app { background: transparent; border-left-color: transparent;
 .mode-side + .mode-side { margin-left: -13px; }
 .mode-side svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .mode-side > span { position: relative; display: block; text-box: trim-both cap alphabetic; transition: opacity .12s ease; }
-.mode-side::after { content: ''; position: absolute; inset: -9px 6px -7px; }
+/* What takes the press: nine pixels over its head as well (in the bar's own margin, so the two stand over the bar), cut where they lean on one another, half to
+   each, AND NOTHING UNDER ITS FOOT: that is the paper, where a line may begin. */
+.mode-side { pointer-events: none; }
+.mode-side::after { content: ''; position: absolute; inset: -9px 6.5px 0; pointer-events: auto; }
+.mode-pair.away .mode-side::after { pointer-events: none; }
 .mode-side:not(.on):active > span, .mode-side[aria-busy="true"] > span { opacity: .6; }
 .mode-side .ms-body { fill: var(--side-paper); }
 .mode-side .ms-join { display: none; fill: var(--tab-fill, transparent); }
@@ -644,7 +648,7 @@ body.canvas-wide .app { background: transparent; border-left-color: transparent;
 .mode-side.on .ms-join { display: inline; }
 .mode-side.on :is(.ms-body, .ms-light, .ms-foot) { display: none; }
 .mode-side.on .ms-line { stroke: var(--tab-line, transparent); }
-.mode-side:focus-visible { outline: none; }
+.mode-side:focus-visible { outline: 2px solid transparent; }      /* (seen where the system draws its own colours; the ring is round the word) */
 .mode-side:focus-visible > span { outline: 2px solid var(--focus-ring); outline-offset: 3px; border-radius: 4px; }
 /* The gradient the signature is inked with: accent melting to accent-2, the
    same pair in both themes, and ONE sweep across the whole line of handwriting
