@@ -79825,13 +79825,21 @@ Before and after, main and this in turns (the last two by a finger that goes dow
 
 FOUND BY MEASURING IT, NOT BY ANY CHECK: laid into the page as the page went idle, it fell on the first line somebody drew, and
 Flip's came LATER. So it is fetched then (kept, should the signal go) and laid in only once no finger, pen or key has moved for
-two and a half seconds, or the moment it is asked for: its row in the menu, a card's More, a button held.
+two and a half seconds, or as the ⋯ opens (the hand has left the drawing, and How it works is a row in it), or the moment it is
+asked for: its row, a card's More, a button held, the address (?help=1, the site's "How the Pad works").
+(`verify_helpdemos` had said what a tap straight after drawing would cost: 174 workings-out of the page's style before the sheet
+rose. With the ⋯'s rule there is nothing left to lay in when the row is pressed.)
 
 WITH NO SIGNAL it is there whole, rehearsed (`harness/tools/rehearse.py`, open and locked): a phone with the version before on
 its Home Screen, a page of it left open, this one live, the signal gone, the version before put back. A phone it never reached
 says "Help couldn't load. Check your connection, then try again.", with Retry (the owner, shown it: "Words are fine").
 
-SHOWN RED: seventeen breaks, each on its own server, every one red by its row but one, a guard nothing needed, which came out.
+SHOWN RED: twenty breaks, each on its own server, every one red by its row but one, a guard nothing needed, which came out.
+
+THE LONG RUN EARNED ITS HOUR, ONCE: thirty suites on the finished code found seven that read How it works before its pages were
+in. Each waits for them by name now (`waits.help_in`), and writing that wait nearly hid the one real fault: a check that ASKS for
+the pages cannot see that nothing else does. The site's own row would have opened the Pad and kept its visitor two and a half
+seconds. Its row asks for nothing now, and its hand is never still.
 
 LEARNED: A PIECE TAKEN OUT OF THE FIRST OPEN HAS TO COME BACK SOMEWHERE, and the moment after "ready" is the worst there is.
 AND SEEN BESIDE IT, NOT MENDED HERE: `lib/labels.js` lays the page out again for each button it reads (0.16 to 0.25 s of a slow
