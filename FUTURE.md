@@ -3337,12 +3337,12 @@ BEFORE THE FIRST LINE OF IT (read off the code, Dec 27, and Cal's thinking while
 - WHAT IT HOLDS: the text as it was typed, line breaks and all, and one look for the whole of it to begin with (style, size, thickness, speed,
   ink, and which side its lines stand on). The strokes are made from that, never kept in the slot. A POST keeps both, the text and the strokes it
   was written with: a watcher needs no lettering file, "Yours" is somebody's own hand that no watcher has, and a look never changes under a post.
-- THE PLANNER IS THERE: `lib/textwrite.js` `makePlan` turns words into timed strokes and breaks long lines already (`wrap`). It has to learn four things,
-  as options, so Text and the Bloob stay one: to keep a line break (`clean` makes it a space), to stand lines left or right (they are centred), more than
-  200 characters, and to say where each letter stands, for a caret.
-- THE HARD PART IS TYPING ON AN iPHONE, SO IT IS TRIED FIRST. The letters are strokes, so the phone's own caret, its handles and its magnifier would stand in the
-  wrong places. A field that is there and not seen (16px or more, or the page is magnified) takes the keys, paste, dictation and corrections, and the
-  caret is ours, drawn where the planner says. A small page of only that, in the iPhone's engine and then on the owner's phone, before anything else.
+- THE TYPING IS BUILT (Dec 27; DECISIONS.md, "Typing a Bloob, tried first"): `lib/bloob.js` and `bloob.css`, on a page of its own for the owner to try
+  (`/running/typing`, behind Running Blooby's To try). NOT AS WAS PLANNED HERE, and better: the field is not a hidden one with a caret of ours standing in for a
+  phone's; it lies exactly under the ink, in a face made on the spot that has only widths, so a phone's own magnifier, handles, Paste and dictation land on
+  the words. `mount(paper, hooks)` is a Bloob on any element; `room({ bar, stage, dock })` is the bar that slips away; `makePlan` takes lines laid out already.
+- NOT ASKED OF THE OWNER YET, and theirs once they have felt it: words longer than the paper (a song's) go on past its foot and scroll, the line being written
+  in view. On a post, at rest, that is a paper with more under its foot; watched, it moves up as the words are written.
 - THE SMALL COPY AND THE STUDIO: a `bloob` beside `wrap` in the slot's copy, a draft and a file. The server keeps a part of a draft it does not know (up to
   its bound for all such, `_validate_payload_extra`), so the first step needs nothing of it. BUT A PAGE FROM BEFORE LOSES IT: the Studio's piece opened on
   another phone still on the version before, and saved, comes back with no `bloob`. So a save always says it, `null` where there is none, and where a
@@ -3351,6 +3351,22 @@ BEFORE THE FIRST LINE OF IT (read off the code, Dec 27, and Cal's thinking while
   Undo brings both back; Play plays the side that is up; each side has its own Undo; a letter typed is never a shortcut.
 - THE TAKE: Bloob pressed while the Pad is recording. The time spent writing must not be a hole in the drawing's replay.
 - NOT WHERE A DRAWING IS MADE FOR SOMETHING ELSE, to begin with: a draw-back, a letter, a wrapping paper, a gift's tune, Your hand.
+- THE PAD'S SIDE, READ OFF ITS CODE (Dec 27, for whoever builds step 1):
+  - The tab is `_skribl_mode_tab.html`, inside `.canvas-area` beside the frame, placed by `lib/modetab.js` (`verify_hello` holds it). Two real buttons there
+    only on the Pad's OWN page: not `compose`, `face`, `paper`, `tune`, `letters`, `rewrap` or `reedit`, which keep the one tab as it is. The bigger tabs want
+    `.canvas-area`'s top padding at 34 (it is 22); the fit reads it, early and late.
+  - The words' paper is a child of `.canvas-wrap` over `#zoomLayer`, so it is the frame's size, corners and clip for nothing; the glide moves both by
+    `translate`, since the zoom has `transform`. What is pressed on it must never reach the frame's own handlers.
+  - The files come after the page by `skriblLoadVendor` (`_skribl_vendor.html`), as Text's look does. The first open has room again: about 27 KB on the Pad and
+    48 on Flip, since How it works moved out. A press on the tab before they are in asks for them and goes when they are.
+  - `room({ bar: .header, stage: .canvas-area, dock: #toolBar })`; the words' own tools stand over `#toolBar`'s, which are unseen meanwhile.
+  - Aa's drawer: `SkriblTextLook(T)` (`lib/textlook.js`) makes one for whatever `T` it is handed, so a second, with the Bloob's state, paints the same tiles and
+    outline; its ids (`txOutline`, `txAuto`, `txRim` ...) want a prefix first, since an id is on a page once.
+  - Kept: in `editor_draft.js`, `serializeAutosave` beside `wrap`; `serializeSkribl` only where it is told `draft`, so never in a post, a link or a host's hands;
+    the `loadSkribl` and `resetAll` hooks there (New, its Undo, a file and a draft all come through them); and `wordsWaiting()`, which every "nothing here" asks.
+  - The take: `startTime` moves on by the time spent on the words. Play is asked for on `#playBtn` before the Pad's own handler. A key pressed on the words' side
+    is the words' (Undo, Redo, Space) or nobody's.
+- AN iPHONE TO ASK: Apple's own simulator, on GitHub (WORKING-AGREEMENTS.md, "Apple's own iPhone").
 - THE PAGE the owner agreed to is https://claude.ai/artifact/NXjN8YedAKKBXTsxGsBCBe; its source, and the two checks that press it in the iPhone's engine
   (`lab_places.py`, `hop.py`), are on `cal/lab-iphone-engine` under harness/lab. The glide's own rules are in it: it sets out from its first drawn
   frame, the paper on whole pixels, and lands where it will rest.
