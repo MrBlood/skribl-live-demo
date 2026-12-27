@@ -1379,7 +1379,10 @@ _call = lambda name: re.compile(
 # A PARTIAL has what it needs through the pages that include it. How it
 # works (_skribl_help.html) fetches the player when the panel opens; its
 # script tags are the editors', so the pair is asked of EVERY page that
-# includes it -- one includer losing a module still fails here, named.
+# includes it -- one includer losing a module still fails here, named. Its
+# pages are a file of their own since Dec 26 (skribl/helppages.py), laid in the
+# drawer a page holds: whoever holds that drawer (_skribl_help_frame.html) is
+# whose tags it leans on.
 _srcs = {t.name: t.read_text(encoding="utf-8") for t in sorted(_TPL.glob("*.html"))}
 # Includes are read with {# comments #} stripped: the help partial's own header
 # SHOWS the include line it is used with, and read as prose it would count as
@@ -1392,7 +1395,7 @@ _includers = lambda name: [n for n, s in _code.items() if n != name and
 def _has(name, asset):
     if _call(asset).search(_srcs[name]):
         return True
-    inc = _includers(name)
+    inc = _includers("_skribl_help_frame.html" if name == "_skribl_help.html" else name)
     return bool(inc) and all(_call(asset).search(_srcs[i]) for i in inc)
 
 
