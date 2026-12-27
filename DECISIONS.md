@@ -79948,3 +79948,55 @@ nothing left to do; its three-hourly check-in is deleted.
   cal/less-to-do-at-the-start, cal/speed-rigs.
 - THIS LINE OF SESSIONS ENDS WITH THE NEXT ONE: a session can open the next only eight deep, and the next is the eighth. At its
   end it writes the note in docs/NEXT-SESSION.md and gives it to the owner to paste into a new session by hand.
+
+## After v331 -- Home answers a finger sooner: what nobody can see yet waits its turn (the owner's "yes fix Home next", Dec 26, evening)
+
+HOME, OPENED AGAIN ON A SLOW PHONE, was on the screen and then deaf to a finger while it finished itself. Every drawing on the
+page has a player, and each was finished to its last detail in one go as the page was read, the ones far below as much as the
+first. Read off the processor (4x slower): 304 ms unpacking every drawing's whole picture on the spot, to choose whether its pill
+is dark glass or light; 93 painting the strip of each line nobody could see; 51 laying the page out again for each pill's words;
+and 45 because every time on the page made a date writer of its own.
+
+WHAT CHANGED, and nothing on the screen is meant to look different:
+- THE PLAYERS ON THE SCREEN, AND A SCREEN EITHER SIDE, ARE FINISHED AT ONCE, as ever; the rest one at a time in the page's idle
+  moments (`skribl/static/inlineplayer.js` later, turn), nearest first, before anybody scrolls to them. Where each stands is
+  read together, before anything is written (mount). An iPhone has no idle moments to ask for: one every 60 ms there.
+- A LINE THAT WAITS IS NOT PAINTED WHILE IT DOES. It is painted as it is first given its width.
+- THE PILL'S WORDS ARE FITTED TOGETHER, by the observer that fits them again anyway, and written only when they change.
+- THE SITE'S TIMES: one writer for days and one for hours, kept (`social/static/social.js` SocialWhen); a day only where one is said.
+On both, the Pad and Flip alike: they share the in-post player. The editors themselves load none of this at their open.
+
+BEFORE AND AFTER, a phone 4x slower, signed in, seventeen drawings, six turns each: a finger put down as Home appears waits 209 ms
+at worst before and 52 after; the longest the page is held in one go, with every picture already on the phone, 494 ms before and
+123 after. When the first drawing shows is the same (340 and 336 ms). So it is Home answering, not Home sooner.
+
+SHOWN RED, each on its own server, by `verify_inline`'s new section, "a page of many drawings" (eighteen of them, two too narrow
+for their words): every picture unpacked at once; the near ones made to wait; all the waiting done in one moment; none of it ever
+done; the words fitted as each is attached, never fitted, or written again unchanged; the places read one by one; the hidden
+strips painted. Nine of ten. The tenth, painting the line as it opens, went green: its observer does it, and it came out.
+
+WHAT IT COSTS A HOST: 537 B of the in-post player, 101,554 of 101,554.
+
+LEARNED: THE FIRST BEFORE-AND-AFTER WAS OF ANOTHER PAGE. The stopwatch asked 127.0.0.1 with a sign-in kept for localhost, and
+timed a visitor's Home, half the work. It says who is signed in beside its numbers now.
+
+LOOKED AT BESIDE MAIN, on a practice Blooby, signed in: Home from top to foot, phone and desk, light and dark, fifty-two screens;
+fifty-one the same to the pixel, and one with 26 pixels a hair off (7 of 255 at most), which nobody can see. Every pill has the
+glass and the words it had.
+
+AND HURRIED DOWN (Dec 26, about 8:05 PM; the session after): a thumb flicking down Home on a slow phone, in the owner's own frame,
+every second drawing's picture a dark one, four runs each. A drawing's glass is never seen wrong, on main or here (0 ms); a copy
+slowed on purpose shows it wrong for 1.2 s in all, so the look can tell. (Its first two tries could not: one never scrolled, and
+in the other every drawing on the practice site was on light paper.)
+
+THE LONG RUN, on this code: all twenty-six site suites, `verify_gallery` 234/234, `verify_inline` 241/241, `verify_library`
+249/249, `verify_studio` 99/99, `verify_onefull`, `verify_loop`, `verify_wholesong`, `verify_postmoment`, `verify_seam`,
+`verify_player_isolation`, `verify_jsstrip` and the merge gate, every one green.
+
+MAIN WAS RED ON THREE ROWS SINCE #1560, NOT OF THE APP, AND MENDED HERE. `verify_inline` read the help cards off the editor's page,
+and `verify_library` looked for the page How it works is included in: its pages are a file of their own since. Both read them
+where they live now, and were shown red again by breaking each. SO: WHAT MOVES OUT OF A PAGE IS LOOKED FOR IN THE SUITES THAT READ
+TEMPLATES AND PAGES AS TEXT, not only in those that open them (the search before #1560 had asked for its ids, which these never say).
+
+LEARNED: A BOX THAT IS LEFT ALONE RESTARTS, AND TAKES A LONG RUN WITH IT (twice this evening, half an hour after a session went
+quiet). What each suite said is kept as it is said, by the commit it was said of, and the run goes on from there.
