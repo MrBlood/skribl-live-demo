@@ -98,8 +98,9 @@
       THE SIX ARE ASKED FOR TOGETHER, by fetch(), and each is put in the page once it
       is on the phone and the one before it has run. NEVER THROUGH A `preload` (it
       was, until Dec 27): the iPhone's engine keeps one that failed and answers
-      every later asking for that file with it, so a file lost once was lost until
-      the page was opened again, and Retry did nothing. #}
+      every later asking for that file with it (but for one of the page's first
+      three seconds, which it lets go), so a file lost once was lost until the page
+      was opened again, and Retry did nothing. #}
   var HELP = ['helppages', 'helpsearch', 'helplearn', 'ask', 'drawalong', 'book'];
   function fetched(name) {
     return fetch(window.SKRIBL_VENDOR[name], { credentials: 'same-origin' }).then(function (r) { return r.arrayBuffer(); }).catch(function () { /* lost: its script, asked for next, says so */ });
