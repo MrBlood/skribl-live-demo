@@ -148,9 +148,12 @@ WEARS = r"""([sel, tok]) => { const e = [...document.querySelectorAll(sel)].find
   e.parentElement.appendChild(p); const want = getComputedStyle(p).backgroundColor; p.remove();
   return { got: getComputedStyle(e).backgroundColor, want }; }"""   # an element's own paint against its token, resolved where it sits
 SIDEWAYS = dict(viewport={"width": 874, "height": 402}, device_scale_factor=2, is_mobile=True, has_touch=True)
-# An iPhone SE held sideways, its 375 less Safari's bar: where the timeline
-# can scroll away under Exact times.
-SMALL_SIDEWAYS = dict(SIDEWAYS, viewport={"width": 667, "height": 340})
+# The first iPhone SE held sideways: where the timeline can scroll away under
+# Exact times. (It was the second one's, 667 by 340. Since the paper has two
+# tabs, Dec 27, the Pad's drawing is 12px shorter there, so the drawer fits
+# beside it as it does on every bigger phone held sideways, and the page has
+# nothing to scroll.)
+SMALL_SIDEWAYS = dict(SIDEWAYS, viewport={"width": 568, "height": 320})
 WORK = {"Pad": "drawing", "Flip": "flip"}
 PLAY = {"Pad": "#playBtn", "Flip": "#play"}
 

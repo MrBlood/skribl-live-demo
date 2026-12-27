@@ -139,10 +139,11 @@
   // A line of words lying on the tab's place (the Pad's toast, Flip's chip: there while they `show`), or a
   // pill (Draw back's, Draw along's: there while it is in the page), or THE NAME'S BAR (Dec 23, the tab's
   // first day: the menu's Save opens it under the header, its card ends 12px over the paper on a phone, and
-  // the tab, 17 tall, stood 5px into it). OR A HINT THAT HANGS UNDER THE BUTTON IT IS ABOUT (Dec 27: "Tap Done when you're
-  // finished", at somebody's first line, lay on both tabs): its place is the button's, so the tabs give way until it goes.
+  // the tab, 17 tall, stood 5px into it). OR WHAT HANGS FROM ONE OF THE BAR'S BUTTONS (Dec 27, the two tabs' first
+  // day): a desk's watching speeds, whose last three lay under the tabs and could not be pressed; and a hint about a
+  // button ("Tap Done when you're finished", at somebody's first line), whose place is that button's.
   function saidOver(left, top, w, h) {
-    var says = doc.querySelectorAll('.toast, .da-pill, .name-shell.open, .skribl-hint--under.in');
+    var says = doc.querySelectorAll('.toast, .da-pill, .name-shell.open, .header .rl-chips:not([hidden]), .skribl-hint--under.in');
     for (var i = 0; i < says.length; i++) {
       var t = says[i];
       if (t.hidden || (t.classList.contains('toast') && !t.classList.contains('show'))) continue;
@@ -156,6 +157,12 @@
      (Dec 27). ONLY ONCE IT RESTS: before the tabs are first seen, and then when nothing has moved it for a moment, so a drawer that carries it is not
      followed frame by frame; and always the same way from where it would lie by itself, so it comes back to where it was. */
   var calm = 0;
+  function rests() {      // (never on its way: a drawer opening beside it carries it, and half a pixel given then was a step back in the glide)
+    clearTimeout(calm);
+    calm = setTimeout(function () {
+      if ([host, frame].some(function (e) { return e.getAnimations && e.getAnimations().length; })) rests(); else if (whole()) again();
+    }, 160);
+  }
   function whole() {
     var d = global.devicePixelRatio || 1, u = d % 1 ? d : 1, moved = false;
     if (global.scrollY || global.getComputedStyle(host).transform !== 'none') return false;
@@ -169,7 +176,8 @@
   }
   /* WHAT IS SAID GOES UNDER THE TWO TABS, never on them: they are pressed. Done's own line lay on both for the three seconds it is up, and Bloob could
      not be pressed the moment a drawing was finished (Apple's own iPhone, Dec 27). Here and not where a toast is placed, which is the link page's
-     to download too (app.js) and knows no tabs. A hint is said too (Flip's "New here?" lay over half of Bloob on a phone). */
+     to download too (app.js) and knows no tabs. A hint is said too (Flip's "New here?" lay over half of Bloob on a phone), but for one
+     that hangs under its button (saidOver). */
   function under(left, top, w, h) {
     [].forEach.call(doc.querySelectorAll('.toast, .skribl-hint:not(.skribl-hint--under)'), function (t) {
       if (t.hidden) return;
@@ -182,7 +190,7 @@
     if (!settled) return;                                // the header's words have not taken their width yet
     if (tab.hidden) { tab.hidden = false; if (pair) cut(); }      // laid out from here on; unseen until it has its place
     if (pair && !shown) whole();
-    else if (pair) { clearTimeout(calm); calm = setTimeout(function () { if (whole()) again(); }, 160); }
+    else if (pair) rests();
     var f = frame.getBoundingClientRect(), hr = host.getBoundingClientRect();
     var w = tab.offsetWidth, h = tab.offsetHeight;
     var radius = parseFloat(global.getComputedStyle(frame).borderTopLeftRadius) || 0;
@@ -255,6 +263,8 @@
       again();
     });
     moves.observe(header, { attributes: true, attributeFilter: ['class'] });
+    // ...and what opens from the bar and shuts (the watching speeds), wherever in it that is.
+    new global.MutationObserver(again).observe(header, { attributes: true, attributeFilter: ['hidden'], subtree: true });
     var says = doc.querySelectorAll('.toast');
     for (var i = 0; i < says.length; i++) moves.observe(says[i], { attributes: true, attributeFilter: ['class', 'hidden'].concat(pair ? 'style' : []) });      // (one said over another is placed anew)
     // A pill is put into the page as it goes up, and taken out as it comes down (its body's own children).
