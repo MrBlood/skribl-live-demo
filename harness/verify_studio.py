@@ -3556,19 +3556,23 @@ with sync_playwright() as p:
                 pg.wait_for_function(MISSING26, timeout=15000)
                 line26(0.8)
                 pg.wait_for_function(e26["kept"], timeout=8000)
+                # (What is said is written down in the page as it is seen, so a runner held up between the press and the look
+                # still reads it: main red after #1563, "" where the copy had been made and the word had come and gone.)
                 saves26 = []
-                SAID26 = "() => [...document.querySelectorAll('.toast, #toast, .chip, #flipChip')].some(e => e.getClientRects().length && +getComputedStyle(e).opacity > 0.05 && /saved as a copy|Draft updated|Saved to your drafts/.test(e.innerText))"
-                for _ in range(2):
-                    pg.wait_for_function("() => !(" + SAID26 + ")()", timeout=12000)     # (the last one's word gone first)
+                pg.evaluate("""() => { window.__words26 = []; let was = '';
+                  setInterval(() => { const e = [...document.querySelectorAll('.toast, #toast, .chip, #flipChip')].find(e => e.getClientRects().length && +getComputedStyle(e).opacity > 0.05
+                      && /saved as a copy|Draft updated|Saved to your drafts/.test(e.innerText)), now = e ? e.innerText.trim() : '';
+                    if (now && now !== was) window.__words26.push(now); was = now; }, 40); }""")
+                for n_ in range(2):
                     pg.evaluate("() => { SkriblSavedDrafts.saveAsking(); }")
                     pg.wait_for_timeout(500)
                     if pg.evaluate("() => { const s = document.getElementById('nameShell'); return !!s && s.classList.contains('open'); }"):
                         pg.press("#skriblName", "Enter")
                     try:
-                        pg.wait_for_function(SAID26, timeout=8000)
+                        pg.wait_for_function("(n) => window.__words26.length > n", arg=n_, timeout=20000)
                     except Exception:  # noqa: BLE001 -- the row says what was said
                         pass
-                    saves26.append(pg.evaluate("() => ([...document.querySelectorAll('.toast, #toast, .chip, #flipChip')].filter(e => e.getClientRects().length && +getComputedStyle(e).opacity > 0.05).map(e => e.innerText.trim())[0] || '')"))
+                    saves26.append(pg.evaluate("(n) => window.__words26[n] || ''", n_))
                 all26 = []
                 for d_ in uma.ctx.request.get(BASE + "/api/drafts").json().get("items", []):
                     p_ = uma.ctx.request.get(BASE + "/api/drafts/" + d_["id"]).json().get("payload") or {}

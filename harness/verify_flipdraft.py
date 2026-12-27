@@ -300,7 +300,7 @@ with sync_playwright() as p:
     first = stored_song(song_page, song_size)
     for _ in range(3):   # three more saves, as three more strokes would make
         song_page.evaluate("() => saveNow()"); song_page.wait_for_timeout(400)
-    until(song_page, "() => _mediaSpillState === 'durable'", 8000)
+    until(song_page, "() => !_flipDirty && _mediaSpillState === 'durable'", 8000)
     draft = song_page.evaluate(DRAFT_TEXT)
     puts = song_page.evaluate("() => window.__songPuts")
     check("every save writes the drawing and nothing else; the song's bytes are written once, under a key of their own",

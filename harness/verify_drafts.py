@@ -357,9 +357,12 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: f_errors.append(str(e)))
     pg.goto(f"{BASE}/flip", wait_until="load")
     pg.wait_for_timeout(900)
+    # (The bytes set out as the photo is picked, since Dec 26, and a small one is there before the save is: a store that
+    # takes a second and a half, as a phone's does with a real photo, so there is a write to say something of.)
     pg.evaluate("""() => { window.__pill = [];
-      const orig = window.showAutosaveStatus;
+      const orig = window.showAutosaveStatus, put = window.SkriblDraftStore.put;
       window.showAutosaveStatus = function (st) { window.__pill.push(st); return orig.apply(this, arguments); };
+      window.SkriblDraftStore.put = function () { const a = arguments; return new Promise(r => setTimeout(r, 1500)).then(() => put.apply(window.SkriblDraftStore, a)); };
     }""")
     png2 = pg.evaluate(MAKE_PNG_FILE)
     pg.evaluate("""(bytes) => {
@@ -369,7 +372,7 @@ with sync_playwright() as p:
       input.files = dt.files;
       input.dispatchEvent(new Event('change', { bubbles: true }));
     }""", png2)
-    pg.wait_for_timeout(2600)
+    pg.wait_for_timeout(3400)
     seq = pg.evaluate("() => window.__pill")
     check("Flip: the media save is instrumented at all", len(seq) > 0,
           f"{seq} — an empty sequence makes every check below vacuous")
@@ -739,7 +742,7 @@ with sync_playwright() as p:
         if _photo:
             # The photo's bytes go to IndexedDB beside the packed record; the
             # reload waits for that write to land, as a person's would have.
-            pg.wait_for_function("() => _mediaSpillState === 'durable'", timeout=8000)
+            pg.wait_for_function("() => !_flipDirty && _mediaSpillState === 'durable'", timeout=8000)
         if _n >= 20000:
             check(f"{_label}: it autosaves, every page packed, in well under a million characters",
                   made["packed"] == made["pages"] and made["plain"] == 0 and 0 < made["chars"] < 1_000_000
@@ -1325,7 +1328,7 @@ with sync_playwright() as _p2:
     _ink(_fa, "#pad", -160)
     _fa.set_input_files("#imageInput", {"name": "image.png", "mimeType": "image/png", "buffer": bytes(_fa.evaluate(MAKE_PNG_FILE))})
     try:
-        _fa.wait_for_function("() => !!bgImage && _mediaSpillState === 'durable'", timeout=15000)   # its photo is in the store, and its copy says so
+        _fa.wait_for_function("() => !!bgImage && !_flipDirty && _mediaSpillState === 'durable'", timeout=15000)   # its photo is in the store, and its copy says so
     except Exception:  # noqa: BLE001 -- the row says what was there
         pass
     _made_f = _fa.evaluate("() => { const d = JSON.parse(localStorage.getItem('skribl_flip_autosave_v1') || '{}'); return { photo: !!bgImage, inStore: d.mediaInIdb === true, bytesInCopy: typeof d.bgImage === 'string' }; }")

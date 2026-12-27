@@ -76,11 +76,11 @@ def help_in(page, ms=20000):
     return until(page, "() => window.SkriblHelpReady === true", "How it works to come", ms)
 
 
-# Flip, music chosen: its tab dot is lit (not pending) and the media spill to
-# IndexedDB has finished, so a reload now can bring it back.
+# Flip, music chosen: its tab dot is lit (not pending), its bytes are in IndexedDB, and the copy that names them is
+# written (since Dec 26 the bytes set out at the pick, and may be there before it), so a reload now can bring it back.
 FLIP_MUSIC_SAVED = """() => { const d = document.getElementById('musicTabDot');
     return !!d && !d.hidden && !d.classList.contains('pending')
-        && typeof _mediaSpillState !== 'undefined' && _mediaSpillState === 'durable'; }"""
+        && typeof _mediaSpillState !== 'undefined' && _mediaSpillState === 'durable' && !_flipDirty; }"""
 
 # What the store has of one of a flip's files ('photo', 'music', 'wrap'), under the key the slot's copy names for it
 # (each has one of its own since Dec 26, lib/ownfile.js): its record, or null where the copy names none or it is not there.
