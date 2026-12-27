@@ -891,6 +891,19 @@ Liberation Sans.
   looked at in it before the yes is read back; and a yes on sizes that were
   wrong is asked again, the mistake said first and nothing merged.
 
+- **A MOCK THAT CAN BE PRESSED IS PRESSED IN THE iPHONE'S ENGINE BEFORE THE OWNER
+  SEES IT**, and what holds a word is sized by that word, never by a guess at
+  its letters. (Dec 27: "It's not ready. Words don't fit in the tabs": an
+  iPhone's letters are a fifth wider than this box's; and the far side of a
+  turning paper showed through, mirrored, on the owner's phone and nowhere
+  here.) This box has no WebKit; GitHub has. Push the page and a script to
+  `cal/lab-iphone-engine`, whose one workflow runs it there, and the pictures
+  come back in the log: about two minutes. AND WHAT WILL LIVE IN TWO PLACES IS
+  TRIED IN BOTH BEFORE ONE WAY IS PICKED: the same tabs stand on a post, where
+  a drawing is watched, and in the Pad, where it is being made. Cal had picked a
+  way on the post alone; in the Pad it looked like losing the
+  drawing, in one look.
+
 ## Decluttering has a stopping condition
 
 Clean up only when a targeted review finds a specific duplicated, stale,

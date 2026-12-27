@@ -3312,8 +3312,48 @@ DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes: how they made it on one
 
 ITS PLACE: after speed, with item 25 of 6ay, which it now leads. Mocked before anything is built.
 
-Not started. Mocked first, in the Studio, on a phone and a desk, light and
-dark.
+MOCKED Dec 27, on a phone and a desk, light and dark (DECISIONS.md, "A drawing and its words, mocked"; the page:
+https://claude.ai/artifact/NXjN8YedAKKBXTsxGsBCBe). THE OWNER PICKED THE TABS, 5:23 AM: "I like the tabs, but make them good"; made
+good the same morning, with a true half turn; and, asked for other ways between the two, five to try (ink, folder, shuffle, slide, turn;
+folder from the site they sent, Mosby's Files; Cal's pick is ink). THEN, about 6:30 AM: "I like your ideas and bloob/skribl tabs, but I'm not sure
+which transition is best". So the tabs say SKRIBL AND BLOOB (Pad and Bloob, Flip and Bloob, in the editors), and a sixth way was made
+that is right in the Pad as well as on a post, GLIDE, now Cal's pick: the paper's own tab slides to the word you press and the drawing
+moves aside with it. THE OWNER, about 6:52 AM: "Yes to all": the glide, the names, and
+Cal's four other answers. THE REST OF THE PLACES ARE DRAWN on the same page (Home, the Gallery's small lilac tab, typing with the keyboard up,
+the Post sheet's "Goes with it" or "Just for me", Flip, a desk). YES TO ALL OF IT, about 7:30 AM, except the Gallery's small tab ("it
+looks cheap on the gallery page"): small pictures stay exactly as they are. TO BE BUILT NEXT, in
+a new session: "We don't need to wait until Tuesday".
+
+HOW IT WOULD BE BUILT (Cal's order, until the owner says otherwise), a pull request a step, nothing seen by anybody else before the third:
+1. THE BLOOB IN THE PAD: the tabs, the glide, words typed on the paper that wrap and line up, kept as words with the drawing on this device, in
+   the Studio's drafts and in the .skribl file. It loads after the page, as Text's look does: the first open has under 1 KB of room.
+2. THE SAME IN FLIP, one for the whole flip, from the one module.
+3. POSTING IT: kept with the post, the Post sheet's choice, changed after ("edited"), taken down and reported with its post, in a person's own
+   download, and gone with their account. "Just for me" is never sent to anybody else, not hidden on their page.
+4. WATCHING IT: a post, Home, BloobToob, the link page and a post somebody's own page holds, on the play bar, copied and read aloud.
+5. SEARCH finding what a Bloob says. (No mark on a small picture, in the Gallery or anywhere: the owner's word.)
+
+BEFORE THE FIRST LINE OF IT (read off the code, Dec 27, and Cal's thinking while drawing it; none of it is decided by the owner but what is above):
+- WHAT IT HOLDS: the text as it was typed, line breaks and all, and one look for the whole of it to begin with (style, size, thickness, speed,
+  ink, and which side its lines stand on). The strokes are made from that, never kept in the slot. A POST keeps both, the text and the strokes it
+  was written with: a watcher needs no lettering file, "Yours" is somebody's own hand that no watcher has, and a look never changes under a post.
+- THE PLANNER IS THERE: `lib/textwrite.js` `makePlan` turns words into timed strokes and breaks long lines already (`wrap`). It has to learn four things,
+  as options, so Text and the Bloob stay one: to keep a line break (`clean` makes it a space), to stand lines left or right (they are centred), more than
+  200 characters, and to say where each letter stands, for a caret.
+- THE HARD PART IS TYPING ON AN iPHONE, SO IT IS TRIED FIRST. The letters are strokes, so the phone's own caret, its handles and its magnifier would stand in the
+  wrong places. A field that is there and not seen (16px or more, or the page is magnified) takes the keys, paste, dictation and corrections, and the
+  caret is ours, drawn where the planner says. A small page of only that, in the iPhone's engine and then on the owner's phone, before anything else.
+- THE SMALL COPY AND THE STUDIO: a `bloob` beside `wrap` in the slot's copy, a draft and a file. The server keeps a part of a draft it does not know (up to
+  its bound for all such, `_validate_payload_extra`), so the first step needs nothing of it. BUT A PAGE FROM BEFORE LOSES IT: the Studio's piece opened on
+  another phone still on the version before, and saved, comes back with no `bloob`. So a save always says it, `null` where there is none, and where a
+  save says nothing of it the server keeps the one it has. That is the first step's too.
+- A VISIT ITS FILE DOES NOT COME TO goes on saying what the copy said (WORKING-AGREEMENTS: A NEW FILE IS ONE NO PHONE HAS YET). New takes both sides and its
+  Undo brings both back; Play plays the side that is up; each side has its own Undo; a letter typed is never a shortcut.
+- THE TAKE: Bloob pressed while the Pad is recording. The time spent writing must not be a hole in the drawing's replay.
+- NOT WHERE A DRAWING IS MADE FOR SOMETHING ELSE, to begin with: a draw-back, a letter, a wrapping paper, a gift's tune, Your hand.
+- THE PAGE the owner agreed to is https://claude.ai/artifact/NXjN8YedAKKBXTsxGsBCBe; its source, and the two checks that press it in the iPhone's engine
+  (`lab_places.py`, `hop.py`), are on `cal/lab-iphone-engine` under harness/lab. The glide's own rules are in it: it sets out from its first drawn
+  frame, the paper on whole pixels, and lands where it will rest.
 
 ## 6ba. What BloobToob shows, and the Gallery's eye (owner, Dec 19: "Make a note")
 
