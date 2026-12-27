@@ -3,7 +3,7 @@ import AppKit
 // frames FILM OUT.jpg WIDTH t t t ... : those moments of the film side by side
 let a = CommandLine.arguments, asset = AVURLAsset(url: URL(fileURLWithPath: a[1])), g = AVAssetImageGenerator(asset: asset)
 g.requestedTimeToleranceBefore = .zero; g.requestedTimeToleranceAfter = .zero; g.appliesPreferredTrackTransform = true
-let w = CGFloat(Double(a[3])!), times = a[4...].map { Double($0)! }
+let w = CGFloat(Double(a[3])!), times: [Double] = a[4] == "each" ? stride(from: Double(a[5])!, to: Double(a[6])!, by: Double(a[7])!).map { $0 } : a[4...].map { Double($0)! }
 var pics: [CGImage] = []
 for t in times { if let i = try? g.copyCGImage(at: CMTime(seconds: t, preferredTimescale: 600), actualTime: nil) { pics.append(i) } }
 guard let one = pics.first else { print("no frames"); exit(0) }

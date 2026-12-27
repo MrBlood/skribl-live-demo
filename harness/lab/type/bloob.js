@@ -152,7 +152,13 @@
       return inner;
     }
     var range = doc.createRange();
-    function box(node, i, j) { range.setStart(node, i); range.setEnd(node, j); var q = range.getClientRects(); return q.length ? q[0] : range.getBoundingClientRect(); }
+    // Where a letter is. (An iPhone gives a line's first letter two boxes: an empty one at the end of the line before, then its own.)
+    function box(node, i, j) {
+      range.setStart(node, i); range.setEnd(node, j);
+      var q = range.getClientRects(), n = q.length;
+      while (n > 1 && !q[n - 1].width) n--;
+      return n ? q[n - 1] : range.getBoundingClientRect();
+    }
     function measure(e, s, half) {
       var node = e.firstChild, n = s.length, out = [], a = 0, lo, hi, m, t;
       if (!n) return [{ a: 0, b: 0 }];
@@ -521,7 +527,7 @@
       if (o.note) o.note(why + ' seen ' + Math.round(s.foot - s.top) + '@' + Math.round(s.top) + ' of ' + tall + ' page ' + Math.round(window.scrollY) + (on ? ' writing' : '') + (up ? ' up' : ''));
     }
     field.addEventListener('focus', function () {
-      clearTimeout(late); late = setTimeout(function () { late = 0; go('no keys'); }, 900); go('focus');
+      clearTimeout(late); late = setTimeout(function () { late = 0; if (seen().keys < 80) keys = 0; go('no keys'); }, 2200); go('focus');
     });
     field.addEventListener('blur', function () { clearTimeout(late); late = 0; setTimeout(function () { go('blur'); }, 0); });
     if (v) { v.addEventListener('resize', function () { go('resize'); }); v.addEventListener('scroll', function () { hold(); go('scroll'); }); }

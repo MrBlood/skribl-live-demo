@@ -22,6 +22,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 const Q = new URLSearchParams(location.search);
 window.SKRIBL_BLOOB_BOXES = Q.has('boxes');
 window.skriblLoadVendor = (n) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = n + '.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+if (Q.has('fresh')) localStorage.removeItem('try');
 if (Q.has('tall')) document.documentElement.classList.add('tall');
 if (Q.has('boxes')) document.head.insertAdjacentHTML('beforeend', '<style>.bl-field{color:rgba(255,40,40,.35)!important;-webkit-text-fill-color:rgba(255,40,40,.35)!important;caret-color:#e00!important}</style>');
 const TRAIL = [], T0 = performance.now(); let sent = 0;

@@ -23,9 +23,16 @@ def film(name, t, ats, w=230):
     r = subprocess.run(["/tmp/frames", OUT + "film.mov", f"/tmp/{name}.jpg", str(w)] + [f"{max(0, t + a):.3f}" for a in ats], capture_output=True, text=True)
     if os.path.exists(f"/tmp/{name}.jpg"): out("film-" + name, Image.open(f"/tmp/{name}.jpg"), 70)
     else: print("no film", name, r.stdout, r.stderr[:200])
-T = [0, 0.08, 0.16, 0.24, 0.32, 0.4, 0.5, 0.65, 0.9]
-up, down = when(r"== film up"), when(r"== film down")
-def first(pat, after):      # the page's own word for it, once the finger is down
-    return next((float(l.split("|")[0][5:]) - start for l in said if l.startswith("NOTE ") and re.search(pat, l) and after is not None and float(l.split("|")[0][5:]) - start >= after), None)
-film("up", first(r"\| *\+\d+ focus ", up), [t - 0.1 for t in T]); film("down", first(r"\| *\+\d+ blur ", down), [t - 0.1 for t in T])
-film("held", when(r"== held"), [0.4, 0.8, 1.1, 1.4, 1.7, 2.1]); film("enter", when(r"== film enter"), [0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.5])
+def moves(name, t):      # (the paper's own top edge, and the top of what is over the page from the foot: its keys)
+    if t is None: return print("no moment for", name)
+    subprocess.run(["/tmp/frames", OUT + "film.mov", f"/tmp/{name}.jpg", "100", "each", str(max(0, t - 0.3)), str(t + 3.2), "0.04"], capture_output=True, text=True)
+    if not os.path.exists(f"/tmp/{name}.jpg"): return print("no film for", name)
+    im = Image.open(f"/tmp/{name}.jpg").convert("RGB"); n = im.width // 106; k = 402 / 100; rows = []
+    for i in range(n):
+        x0 = i * 106; paper = next((y for y in range(20, im.height) if abs(im.getpixel((x0 + 8, y))[0] - 246) < 5 and abs(im.getpixel((x0 + 8, y))[2] - 234) < 6), None)
+        keys = next((y for y in range(im.height // 3, im.height) if all(abs(im.getpixel((x0 + 50, y + d))[0] - 222) < 8 and abs(im.getpixel((x0 + 50, y + d))[1] - 224) < 8 for d in (0, 3))), None)
+        rows.append((round(-0.3 + i * 0.04, 2), paper and round(paper * k), keys and round(keys * k)))
+    print("MOVES", name, [r for j, r in enumerate(rows) if j == 0 or r[1:] != rows[j - 1][1:]])
+    keep = [j for j, r in enumerate(rows) if j and r[1:] != rows[j - 1][1:]]
+    if keep: a, b = max(0, keep[0] - 1), min(n, keep[-1] + 2); step = max(1, (b - a) // 12); s = Image.new("RGB", (106 * len(range(a, b, step)), im.height), "white"); [s.paste(im.crop((j * 106, 0, j * 106 + 100, im.height)), (106 * c, 0)) for c, j in enumerate(range(a, b, step))]; out("moves-" + name, s, 80)
+moves("up", when(r"== film up")); moves("down", when(r"== film down"))
