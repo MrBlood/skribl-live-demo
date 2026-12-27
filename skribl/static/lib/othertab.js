@@ -177,7 +177,7 @@
  * names are not taken: they are all that are ever tried for it (`loose`).
  * This code's own copies never say a paper with no key: one written before
  * a first paper's bytes have landed says the key they are going to
- * (`wrap.to`, editor_draft.js wrapKept), which is tried first and alone.
+ * (`wrap.to`, lib/wrapbytes.js say), which is tried first and alone.
  *
  *   slot.hold(ids)        write down what this page holds (a page's note)
  *   slot.held()           what every OTHER page's note names, or null if one

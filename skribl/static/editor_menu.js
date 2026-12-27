@@ -385,7 +385,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 // (...the first time it is asked for: one that did not come is asked for again behind everything,
                 // and Save saves the drawing as it stands meanwhile, as it always has.)
                 || (typeof _restoring !== 'undefined' && ((_restoring.photo && !_missed.photo) || (_restoring.music && !_missed.music)))
-                || (typeof _wrapSeek !== 'undefined' && !!_wrapSeek && !_missed.wrap));
+                || (typeof padWrap !== 'undefined' && !!padWrap.seeking() && !_missed.wrap));
     },
     // ...and media still on its way back from the store, or named by the
     // autosave and not yet put back: what Open it keeps over a Library draft

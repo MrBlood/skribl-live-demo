@@ -722,6 +722,8 @@
   {# Kept while it is drawn, over a host's page (lib/composekeep.js), as the Pad's. Compose only. #}
   {% if compose %}<script src="{{ skribl_asset('lib/composekeep.js') }}" defer></script>{% endif %}
   <script src="{{ skribl_asset('lib/othertab.js') }}" defer></script>
+  {# lib/wrapbytes.js: the wrapping paper's bytes, kept once under a key of their own; both editors' rule. #}
+  <script src="{{ skribl_asset('lib/wrapbytes.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/savedrafts.js') }}" defer></script>
   {# lib/chromefit.js and lib/canvassizes.js load in the head (_skribl_fit_boot.html): the canvas is laid out before it paints. #}
   <script src="{{ skribl_asset('flip.js') }}" defer></script>

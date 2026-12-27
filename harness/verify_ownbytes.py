@@ -2054,8 +2054,8 @@ with sync_playwright() as p:
         made = t1.evaluate(PAPER_IS)
         ink(t2, 80); kept(t2)                          # inside the four seconds: T1's drawing waits, as it was written
         newest = (t2.evaluate(STATE, KEY)["slot"] or {}).get("points")
-        landed = until(t1, "() => _wrapState === 'durable' && !!(_wrapKept && _wrapKept.id)", timeout=12000)
-        k17 = t1.evaluate("() => (_wrapKept && _wrapKept.id) || null")
+        landed = until(t1, "() => padWrap.state() === 'durable' && !!padWrap.kept()", timeout=12000)
+        k17 = t1.evaluate("() => padWrap.kept()")
         t1.wait_for_timeout(1800)                      # (past where a save of its own would have come)
         said = t2.evaluate(STATE, KEY)
         t1.close()
@@ -2360,13 +2360,13 @@ with sync_playwright() as p:
         new_paper(pg, RED)
         tuned = pg.evaluate("(b64) => { const ok = SkriblWrapPaper.setTune({ data: 'data:audio/wav;base64,' + b64, seconds: 0.4, name: 'tune.wav' }); scheduleAutosave(); return ok; }",
                             base64.b64encode(wav(0.4)).decode())
-        until(pg, "(k) => { try { const d = JSON.parse(localStorage.getItem(k)); return !!(d.wrap && d.wrap.id && _wrapKept && _wrapKept.id === d.wrap.id && !_wrapPut && d.wrap.paper.tune !== undefined) && durableRev === draftRev; } catch (e) { return false; } }",
+        until(pg, "(k) => { try { const d = JSON.parse(localStorage.getItem(k)); return !!(d.wrap && d.wrap.id && padWrap.kept() === d.wrap.id && !padWrap.writing() && d.wrap.paper.tune !== undefined) && durableRev === draftRev; } catch (e) { return false; } }",
               arg=KEY, timeout=15000)
         quiet(pg)
         k1, made = pg.evaluate(WRAP_NAMED, KEY), pg.evaluate(PAPER_IS)
         pg.evaluate("() => window.__refuse({ slow: { verb: 'put', keys: ['pad:wrap'], ms: 3000 } })")
         pg.evaluate("() => SkriblWrapPaper.pick('confetti').then(() => { scheduleAutosave(); })")
-        out1 = until(pg, "() => !!_wrapPut", timeout=4000)
+        out1 = until(pg, "() => padWrap.writing()", timeout=4000)
         pg.evaluate("() => SkriblWrapPaper.pick('new').then(() => { scheduleAutosave(); })")
         pg.wait_for_timeout(4600)                      # the stray write has landed by now
         until(pg, "() => durableRev === draftRev", timeout=8000)
@@ -2416,7 +2416,7 @@ with sync_playwright() as p:
         # leaves the copy naming the kept one, as it was kept.
         pg.evaluate("() => window.__refuse({ put: ['pad:wrap'] })")
         new_paper(pg, BLUE)
-        until(pg, "() => durableRev === draftRev && _wrapState === 'failed'", timeout=10000)
+        until(pg, "() => durableRev === draftRev && padWrap.state() === 'failed'", timeout=10000)
         pg.wait_for_timeout(500)
         back_at = pg.evaluate(WRAP_SAYS, KEY)
         pg.evaluate("() => window.__refuse({})")
@@ -2547,11 +2547,11 @@ with sync_playwright() as p:
         pg.evaluate("() => window.__refuse({ put: ['pad:wrap'] })")
         pg.evaluate(ASK_NEXT)
         ink(pg, 90)
-        found = until(pg, "() => durableRev === draftRev && _wrapState === 'failed'", timeout=10000)
+        found = until(pg, "() => durableRev === draftRev && padWrap.state() === 'failed'", timeout=10000)
         ink(pg, 110)
         until(pg, "() => durableRev === draftRev", timeout=8000)
         pg.wait_for_timeout(700)
-        after = {"paper": pg.evaluate("() => _wrapState"), "pill": pg.evaluate(PILL), "safe to leave": pg.evaluate("() => draftIsDurable()")}
+        after = {"paper": pg.evaluate("() => padWrap.state()"), "pill": pg.evaluate(PILL), "safe to leave": pg.evaluate("() => draftIsDurable()")}
         pg.evaluate("() => window.__refuse({})")
         ink(pg, 130)
         healed = until(pg, "(k) => SkriblDraftStore.has(k)", arg=key18, timeout=10000)
@@ -2717,7 +2717,7 @@ with sync_playwright() as p:
         pg.evaluate("(k) => { sessionStorage.setItem('__nokey', k); localStorage.setItem('__refuse_next', JSON.stringify({ get: ['pad:wrap'] })); }", KEY)
         reopen(pg)
         until(pg, "() => _missed.wrap && !!window.askLater", timeout=8000)
-        said = pg.evaluate("() => [_none.wrap, _wrapOwed.id || _wrapOwed.to]")
+        said = pg.evaluate("() => [_none.wrap, (padWrap.say() || {}).id || (padWrap.say() || {}).to]")
         pg.wait_for_timeout(3600)
         pg.evaluate("() => window.__refuse({})")
         came = until(pg, "(n) => (" + PAPER_IS + ")() === n", arg=made, timeout=14000)

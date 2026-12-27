@@ -19,7 +19,7 @@
 
    The Pad's alone, fetched as the first of a drawing's files is asked for
    (editor_draft.js owing()), and beside editor_draft.js in every sense: a
-   plain script, sharing its names (_missed, _none, _lent, wrapOwed, seekWrap,
+   plain script, sharing its names (_missed, _none, _lent, wrapOwed, padWrap,
    reAddMediaFromStore). What editor_draft.js asks of it says `window.` first. */
 let _againN = 0, _againAt = -1e12, _againTimer = 0;
 // `sure`: somebody is looking, so it is asked whatever it said before.
@@ -32,7 +32,7 @@ function askStoreAgain(sure, timed) {
   const owed = (kind, meta, there) => !!(meta && meta.name && !there && !_restoring[kind] && !_picked[kind] && _none[kind] !== 'bad' && (sure || !_none[kind]));
   if (owed('photo', pendingPhotoMeta, photoAttached())) reAddMediaFromStore('photo', _MEDIA_INPUTS.photo, pendingPhotoMeta);
   if (owed('music', pendingMusicMeta, !!(audioEl && audioEl._fileName))) reAddMediaFromStore('music', _MEDIA_INPUTS.music, pendingMusicMeta);
-  if (wrapOwed() && !_wrapSeek && (sure || !_none.wrap)) seekWrap();
+  if (wrapOwed() && !padWrap.seeking() && (sure || !_none.wrap)) padWrap.seek();
 }
 // Another document: its own three askings (editor_draft.js padAdoptLoadedMedia).
 function askAfresh() { clearTimeout(_againTimer); _againTimer = _againN = 0; }

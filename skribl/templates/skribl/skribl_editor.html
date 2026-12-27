@@ -695,6 +695,8 @@
   {# Kept while it is drawn, over a host's page (lib/composekeep.js, Dec 21). Compose only. #}
   {% if compose and not letters %}<script src="{{ skribl_asset('lib/composekeep.js') }}" defer></script>{% endif %}
   <script src="{{ skribl_asset('lib/othertab.js') }}" defer></script>
+  {# lib/wrapbytes.js: the wrapping paper's bytes, kept once under a key of their own; both editors' rule. #}
+  <script src="{{ skribl_asset('lib/wrapbytes.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/savedrafts.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/holdtiming.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/pointwrite.js') }}" defer></script>
