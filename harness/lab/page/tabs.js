@@ -38,6 +38,7 @@ function spin(el, way, ms, half, done) {
     const deg = way * (far ? a - 180 : a);
     el.style.transform = x < 1 ? `perspective(1500px) rotateY(${deg.toFixed(2)}deg)` : '';
     el.style.setProperty('--turned', x < 1 ? Math.abs(Math.sin(a * Math.PI / 180)).toFixed(3) : '0');
+    el.classList.toggle('pt-edge', x < 1 && Math.abs(a - 90) < 7);   // a sliver: plain paper, for the few frames in which a canvas may still show what it showed
     if (x < 1) requestAnimationFrame(step); else done();
   })(t0);
 }

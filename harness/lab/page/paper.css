@@ -13,3 +13,4 @@
 .pt-sheet{position:absolute;border-radius:14px;background:#f6f2ea}
 .pt-sheet canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;display:block}
 .pt-sheet .pt-rim{position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 .5px var(--edge,#dad4ec);pointer-events:none}
+.pt-edge canvas{opacity:0}
