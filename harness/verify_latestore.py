@@ -229,7 +229,8 @@ with sync_playwright() as p:
         # photo and (before Nov 5) its song in it as text; and its copy names them by their names alone.
         f = Flip().song().line()
         f.pg.evaluate("""() => { const S = SkriblDraftStore, K = 'skribl_flip_autosave_v1', whole = serializeFlip({ recipes: true }), lite = JSON.parse(localStorage.getItem(K));
-          delete lite.musicMeta.id; window.addEventListener('pagehide', (e) => e.stopImmediatePropagation(), true);
+          delete lite.musicMeta.id; flipSlot.write = () => {};   // (this page writes no more: as it goes it would say the song's key again)
+         
           return S.put('flip:draft', { json: JSON.stringify(whole), savedAt: Date.now() }).then(() => S.keys()).then(ks => Promise.all(ks.filter(k => /^flip:music:/.test(k)).map(k => S.del(k))))
             .then(() => localStorage.setItem(K, JSON.stringify(lite))); }""")
         f.late("flip:")
@@ -245,7 +246,7 @@ with sync_playwright() as p:
         f.pg.click("#autosaveStatusDismiss")
         f.pg.wait_for_timeout(300)
         f.kept()
-        keys = f.pg.evaluate(KEYS)
+        keys = waits.flip_let_go(f.pg)
         got = f.again()
         check("given up with the pill's x, the photo is let go: nothing of it is left in the store, and it is not asked for again",
               keys == [] and got["photo"] is False and got["asked"] == [False, False] and got["lines"] == 1, json.dumps({"store": keys, "opened again": got}))

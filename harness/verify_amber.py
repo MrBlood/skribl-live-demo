@@ -544,8 +544,7 @@ with sync_playwright() as p:
     stored6 = fp6.evaluate(waits.FLIP_KEYS)
     check("Flip: the track's bytes are in the store", len([k for k in stored6 if k.startswith("flip:music:")]) == 1, str(stored6))
     fp6.evaluate("() => removeMusic()")
-    waits.until(fp6, "() => window.SkriblDraftStore.keys().then(ks => !ks.some(k => /^flip:/.test(k)))", "the track's bytes to be let go", window=12000)
-    left6 = fp6.evaluate(waits.FLIP_KEYS)
+    left6 = waits.flip_let_go(fp6)
     check("Flip: removing the last media takes its bytes out of the store",
           left6 == [], f"the bytes outlive the media that owned them: {left6}")
     fp6.close()

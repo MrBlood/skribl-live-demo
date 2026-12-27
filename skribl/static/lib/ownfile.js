@@ -15,7 +15,6 @@
  *     bytes    () -> lib/othertab.js's keeper, or null where this page keeps nothing
  *     changed  () how it stands has changed (state(), below): the pill
  *     name     () a save, to name a key that has just landed
- *     sweep    () something has been let go
  *   });
  *   photo.hold(of, name, make, was)   at every save: what the page holds now. `of`, what tells one file from another
  *                                     (its text), or null for none; `make()`, its Blob; `was`, { id }, the record it
@@ -48,7 +47,7 @@
         clearTimeout(timer);
         mine.state = state;
         if (e) console.error('[skribl] ' + cfg.what + ' bytes: ' + e);
-        if (state === 'durable' && mine.was) { mine.was = null; cfg.name(); cfg.sweep(); }
+        if (state === 'durable' && mine.was) { mine.was = null; cfg.name(); }
         cfg.changed();
       }
       var timer = 0;
@@ -61,12 +60,8 @@
     }
     function hold(of, name, make, was) {
       if (!cfg.bytes()) return;
-      if (!of) {
-        if (file) { file = null; cfg.sweep(); }
-        return;
-      }
+      if (!of) { file = null; return; }
       if (!file || file.of !== of) {
-        if (file) cfg.sweep();   // the one before it
         file = { of: of, name: name, make: make, id: null, was: was || null, state: 'none' };
       } else file.make = make;
       if (file.state === 'none' || file.state === 'failed') put(file);

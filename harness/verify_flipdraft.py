@@ -325,8 +325,7 @@ with sync_playwright() as p:
           f"played from {back['src']!r}; written {back['puts']} time(s) in two saves")
 
     song_page.evaluate("() => { removeMusic(); saveNow(); }")
-    until(song_page, "() => window.SkriblDraftStore.keys().then(ks => !ks.some(k => /^flip:/.test(k)))", 12000)
-    gone = song_page.evaluate(waits.FLIP_KEYS)
+    gone = waits.flip_let_go(song_page)
     check("the song taken away takes its bytes out of the store", gone == [], f"the store still holds {gone}")
     song_page.close()
 

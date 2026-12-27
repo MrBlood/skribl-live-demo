@@ -1089,11 +1089,7 @@ const flipBytes = (flipSlot && window.SkriblOtherTab.bytes && window.SkriblDraft
   store: window.SkriblDraftStore,
   bases: FLIP_BASES,
   texts: () => flipSlot.texts(),
-  // What this page holds, written yet or not: what is on it, what the store still owes it, and what New has put away, while its Undo can bring it back.
-  live: () => {
-    const o = (clearFramesBackup && clearFramesBackup.owed) || {}, id = (m) => (m && (m.id || m.to)) || null;
-    return [...flipPhoto.ids(), ...flipSong.ids(), ...flipWrap.ids(), id(pendingPhotoMeta), id(pendingMusicMeta), id(o.photo), id(o.music), id(o.wrap)].filter(Boolean);
-  },
+  live: () => flipHolds(),
   legacy: (base, texts) => texts.some((t) => {
     const d = JSON.parse(t), paper = !!(d.wrap && d.wrap.paper && d.wrap.paper.left && !d.wrap.id && !d.wrap.to);   // (a copy that will not read throws: the old key is kept)
     if (!d.mediaInIdb) return false;
@@ -1106,6 +1102,11 @@ const flipBytes = (flipSlot && window.SkriblOtherTab.bytes && window.SkriblDraft
   held: () => flipSlot.held(),
   unhold: () => flipSlot.unhold()
 }) : null;
+// What this page holds, written yet or not: what is on it, what the store still owes it, and what New has put away, while its Undo can bring it back.
+function flipHolds(){
+  const o = (clearFramesBackup && clearFramesBackup.owed) || {}, id = (m) => (m && (m.id || m.to)) || null;
+  return [...flipPhoto.ids(), ...flipSong.ids(), ...flipWrap.ids(), id(pendingPhotoMeta), id(pendingMusicMeta), id(o.photo), id(o.music), id(o.wrap)].filter(Boolean);
+}
 let _sweepT = 0;
 function flipSweepSoon(){ if(!flipBytes) return; clearTimeout(_sweepT); _sweepT = setTimeout(() => { flipBytes.sweep(); }, 5000); }
 /* A key has just landed: a save names it. Not where the slot is another tab's newer
@@ -1115,10 +1116,11 @@ function flipNameSoon(){
   if(!_flipDirty && flipSlot && flipSlot.wouldMove()){ try{ if(!flipSlot.frozen()) flipSlot.amend(JSON.stringify(flipCopy())); }catch(e){ console.error('[skribl] a waiting copy could not be said again:', e); } return; }
   scheduleSave();
 }
-const flipKeeps = (base, what) => ({ base: base, what: what, bytes: () => flipBytes, changed: () => flipKept(), name: () => flipNameSoon(), sweep: () => flipSweepSoon() });
+const flipKeeps = (base, what) => ({ base: base, what: what, bytes: () => flipBytes, changed: () => flipKept(), name: () => flipNameSoon() });
 const flipPhoto = window.SkriblOwnFile.keeper(flipKeeps('flip:photo', 'photo'));
 const flipSong = window.SkriblOwnFile.keeper(flipKeeps('flip:music', 'song'));
 const flipWrap = window.SkriblWrapBytes.keeper(Object.assign(flipKeeps('flip:wrap', 'paper'), {
+  sweep: () => flipSweepSoon(),
   note: () => flipBytes && flipBytes.note(), asked: () => {}, back: () => {},
   missed: (none) => { _storeSaid = none; showAutosaveStatus('saved-no-media'); },
   // One a copy names with no key: as it stood in the whole flip the code before this kept, else among the papers kept.
@@ -1224,7 +1226,11 @@ function holdFiles(){
   flipSong.hold(musicData, musicName, musicBytes, musicPickedFor);
   flipWrap.store();
   flipBytes.note();
+  // What this page held at the last save and does not now (a file taken away or given up, New) is nobody's, perhaps.
+  const ids = flipHolds().sort().join();
+  if (ids !== _heldAt) { _heldAt = ids; flipSweepSoon(); }
 }
+let _heldAt = '';
 /* A PAGE WITH A FILE IN HAND MAY FIND ITS BYTES GONE (its own note of what it
    holds a week old, it was asleep that long, and another page's sweep; or the
    browser emptying one store and not the other). So after a save that names

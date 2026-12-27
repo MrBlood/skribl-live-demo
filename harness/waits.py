@@ -90,6 +90,18 @@ FLIP_FILE = """((kind) => { let d = null; try { d = JSON.parse(localStorage.getI
 # Every key of Flip's the store holds, by its kind: what no copy names and no page holds goes five seconds after it was let go.
 FLIP_KEYS = "() => window.SkriblDraftStore.keys().then(ks => ks.filter(k => /^flip:/.test(k)).sort())"
 
+
+def flip_let_go(page, kind="", secs=12):
+    """Flip's keys (of `kind`) once the store holds none of them, or those still there when `secs` are out. Asked again
+    and again from here: a wait for a function that answers with a promise is over at once, whatever the promise says."""
+    end = time.monotonic() + secs
+    while True:
+        left = [k for k in page.evaluate(FLIP_KEYS) if k.startswith("flip:" + kind)]
+        if not left or time.monotonic() > end:
+            return left
+        page.wait_for_timeout(250)
+
+
 # Flip, music chosen where IndexedDB is missing: the track is loaded (dot
 # shown) and the spill has given up, so a reload will have to ask for it back.
 FLIP_MUSIC_UNSAVED = """() => { const d = document.getElementById('musicTabDot');
