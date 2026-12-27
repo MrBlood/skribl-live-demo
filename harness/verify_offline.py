@@ -257,6 +257,7 @@ try:
                 pg.fill("#helpSearch", "loop")
                 pg.wait_for_timeout(400)
                 back["answers"] = pg.evaluate("() => !document.getElementById('helpLook').hidden || !document.getElementById('askBest').hidden")
+                back["preloads"] = pg.evaluate("() => [...document.querySelectorAll('link[rel~=preload]')].map(l => l.getAttribute('href').split('?')[0].split('/').pop())")
                 pg.keyboard.press("Escape"); pg.keyboard.press("Escape")
                 pg.wait_for_timeout(500)
                 last = pg.evaluate(NONCE)
@@ -274,6 +275,10 @@ try:
         check("...and with the signal back, Retry brings them in where it stands: every page, its examples, Ask's home, its search",
               bool(back) and back.get("open") and back.get("says") is None and back.get("tips", 0) >= 60 and back.get("often", 0) >= 3
               and back.get("examples", 0) >= 20 and back.get("ask") and back.get("answers") and back.get("focus") == "helpClose", str(back))
+        # (An iPhone's engine keeps a preload that failed and hands it to every later asking, so Retry would have done nothing there: webkit_smoke.py
+        # asks that engine, after a merge. Chromium forgives it, so here it is the page that is asked.)
+        check("...none of it asked for through a `preload`, which an iPhone never asks for again once it has failed",
+              bool(back) and back.get("preloads") == [], str((back or {}).get("preloads")))
         check("...from the last page that loaded, not an older one",
               booted and pg.evaluate(NONCE) == last, f"{pg.evaluate(NONCE)!r} vs {last!r}")
         try:
