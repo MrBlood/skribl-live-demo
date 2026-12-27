@@ -867,10 +867,13 @@ not an iPhone (`DECISIONS.md`, "The Pad's files come while the splash plays").
       the Pad…". The splash moves as it always has.
 - [ ] Then airplane mode, and open the Studio → Draw → the Pad still opens.
 
-## Typing a Bloob (Dec 27; what Apple's simulator could not say)
+## The Bloob in the Pad (Dec 27; what Apple's simulator could not say)
 
-In the Blooby app: the ☰, Settings, Running Blooby, To try, *Try it*.
+In the Blooby app: Make, Draw. Two tabs stand on the paper, Pad and Bloob.
 
+- [ ] Tap **Bloob**: the paper's own tab slides over to it, its letters turning
+      dark as it passes, and your drawing moves aside. Tap **Pad**: it is there
+      as you left it. Tap Pad and draw at once: your first line is whole.
 - [ ] Tap the paper: the bar slips away and the paper goes up WITH the
       keyboard, in one movement, nothing jumping. The tools sit on the keys.
 - [ ] Type at your own speed: no letter comes late, and the caret is always
@@ -883,4 +886,9 @@ In the Blooby app: the ☰, Settings, Running Blooby, To try, *Try it*.
       ink, and the caret after them.
 - [ ] A song's worth of lines: the paper goes on past its foot, and the line
       you are on stays in view.
+- [ ] **Aa** while you type: the keyboard goes and the styles come up in its
+      place, in one movement. Size and the drop: the tools stay where they are.
 - [ ] The ✓ over the keys: everything comes back to where it was.
+- [ ] Write a line, swipe the app away, open it, Make, Draw: your words are
+      there, and that is the side that comes up.
+- [ ] Back to the Studio, open the piece again: your words are behind it.

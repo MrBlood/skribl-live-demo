@@ -336,7 +336,6 @@
           ed.layer.style.visibility = k ? 'hidden' : '';
           if (!k) {
             paper.hidden = true;
-            if (room) room.rest();
             [ed.bar, ed.stage, ed.dock].forEach(function (e) { if (e) e.classList.remove('bl-moves'); });
           }
           if (window.scrollX !== x || window.scrollY !== y) window.scrollTo(x, y);

@@ -109,8 +109,10 @@
       'C' + [w - f - s - r * .45, 0, w - f - s - r * .12, r * .36, w - f - s * .85, r].map(n).join(' ') + 'L' + n(w - f - s * .3) + ' ' + n(h - f) +
       'C' + [w - f, h - f * .3, w - f * .62, h, w, h].map(n).join(' ');
   }
-  // Its foot lands in the middle of the paper's own edge line, which lies just inside the paper. The one you are on is laid
-  // over that line, so nothing stands between it and its paper; the other ends above it.
+  // EACH LINE IS ONE ROW OF THE SCREEN'S OWN PIXELS, as the paper's edge is (Dec 27: laid on the shape's own top it lay half on one row and half on
+  // the next, a soft line over a crisp one). So the shape goes down half a line: its top line is the tab's first row, and its foot lands in the
+  // middle of the paper's edge line, which lies just inside the paper. The one you are on is laid over that line, so nothing stands
+  // between it and its paper; the other ends above it.
   function cut() {
     pair.forEach(function (b) { b.style.width = ''; });
     var w = Math.ceil(Math.max.apply(null, pair.map(function (b) { return b.getBoundingClientRect().width; })));
@@ -118,13 +120,13 @@
     pair.forEach(function (b) {
       b.style.width = w + 'px';
       var h = b.offsetHeight, v = b.querySelector('svg'), at = function (q) { return v.querySelector(q); };
-      var e = parseFloat(global.getComputedStyle(at('.ms-line')).strokeWidth) || 1, d = shape(w, h + e / 2);
+      var e = parseFloat(global.getComputedStyle(at('.ms-line')).strokeWidth) || 1, d = shape(w, h), half = 'translate(0 ' + e / 2 + ')';
       v.setAttribute('viewBox', '0 0 ' + w + ' ' + h); v.setAttribute('width', w); v.setAttribute('height', h);
-      at('.ms-body').setAttribute('d', shape(w, h) + 'Z');
-      at('.ms-join').setAttribute('d', d + 'V' + (h + e) + 'H0Z');
-      at('.ms-line').setAttribute('d', d);
-      at('.ms-light').setAttribute('d', 'M' + h * .75 + ' 1.1H' + (w - h * .75));
-      at('.ms-foot').setAttribute('d', 'M0 ' + (h - .3) + 'H' + w);
+      at('.ms-body').setAttribute('d', d + 'Z');
+      at('.ms-join').setAttribute('d', d + 'V' + (h + e / 2) + 'H0Z'); at('.ms-join').setAttribute('transform', half);
+      at('.ms-line').setAttribute('d', d); at('.ms-line').setAttribute('transform', half);
+      at('.ms-light').setAttribute('d', 'M' + h * .75 + ' ' + (Math.round(1.1 / e) + .5) * e + 'H' + (w - h * .75));
+      at('.ms-foot').setAttribute('d', 'M0 ' + (h - e / 2) + 'H' + w);
     });
   }
 

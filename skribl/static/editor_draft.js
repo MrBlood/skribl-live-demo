@@ -757,7 +757,12 @@ function wordsWaiting() {
 let _bloob = null, _bloobUp = false;      // the words, or null; and whether their side is the one that is up
 function bloobOf(b) { return b && typeof b === 'object' && typeof b.text === 'string' && b.text.trim() ? b : null; }
 function bloobKept() { return _bloob; }
-function bloobTyped(b) { _bloob = b; scheduleAutosave(); }
+// (A save waits for a pause of a second, and somebody writing may not make one: so while they write there is one every few seconds all the same.)
+let _bloobDue = 0;
+function bloobTyped(b) {
+  _bloob = b; scheduleAutosave();
+  if (!_bloobDue) _bloobDue = setTimeout(() => { _bloobDue = 0; if (durableRev !== draftRev) autosaveWhenLifted(); }, 4000);
+}
 // Another document is here, with words of its own or none: the drawing is the side it is met on.
 function bloobLaid(b) {
   _bloob = bloobOf(b);

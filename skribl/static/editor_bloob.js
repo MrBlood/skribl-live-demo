@@ -16,8 +16,9 @@
   function hold(on) {
     clearInterval(holding); holding = 0;
     if (!recording) return;
-    if (on) held = Date.now() - startTime; else startTime = Date.now() - held;
-    if (on) holding = setInterval(() => { if (recording) startTime = Date.now() - held; else { clearInterval(holding); holding = 0; } }, 40);
+    if (!on) return;
+    held = Date.now() - startTime;
+    holding = setInterval(() => { if (recording) startTime = Date.now() - held; else { clearInterval(holding); holding = 0; } }, 40);
   }
 
   window.SkriblSides = window.SkriblBloobSide({
