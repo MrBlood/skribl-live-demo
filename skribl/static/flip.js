@@ -915,8 +915,10 @@ function serializeFlip(opts){
   // THE SLOT'S OWN COPY names its photo, its song and its paper by their keys (EACH FILE'S OWN KEY, by flipBytes);
   // a file, a draft or a post holds the bytes themselves and names nothing.
   const own = !!(opts && opts.pack && flipBytes);
-  const named = (meta, id) => { const { id: _was, ...m } = meta; return own && id ? Object.assign(m, { id: id }) : m; };
-  const kept = own && !!(bgImage || musicData || wrapHeavy() || storeOwes());
+  // ...and a page that cannot ask there goes on naming what the copy it opened named (flipNames).
+  const names = own || !!(opts && opts.pack && flipNames);
+  const named = (meta, id) => { const { id: _was, ...m } = meta; return names && id ? Object.assign(m, { id: id }) : m; };
+  const kept = own ? !!(bgImage || musicData || wrapHeavy() || storeOwes()) : names && !!(_pillPending() || flipWrap.owed());
   // Opt-in: the autosave asks, saveDraft()'s .skribl file never does.
   const recipes = !!(opts && opts.recipes);
   const doc = {
@@ -937,7 +939,7 @@ function serializeFlip(opts){
     // out, as a photo's and a song's are: kept in IndexedDB with them (saveNow).
     ...((w) => (w.page != null || w.paper) ? { wrap: w } : {})({
       ...(wrapRaw() || {}),
-      ...(own ? flipWrap.say() || {} : ((k) => k ? { paper: k } : {})(window.SkriblWrapPaper && window.SkriblWrapPaper.keep(withMedia ? undefined : { media: false }))) }),
+      ...(own || (opts && opts.pack && flipWrap.owed()) ? flipWrap.say() || {} : ((k) => k ? { paper: k } : {})(window.SkriblWrapPaper && window.SkriblWrapPaper.keep(withMedia ? undefined : { media: false }))) }),
     // The words typed on the Post sheet and not posted yet, in this browser's
     // own saves alone (`pack`), as the Pad's: never in a file or a post.
     ...((w) => w ? { post: w } : {})((opts && opts.pack && postUI && postUI.words()) || null),
@@ -1085,7 +1087,7 @@ const flipSlot = (window.SkriblOtherTab && !FLIP_NO_DRAFT) ? window.SkriblOtherT
    save that lands. A browser with no store to write to keeps the old way: the
    whole of it in the slot, if it fits (saveNow). */
 const FLIP_BASES = ['flip:photo', 'flip:music', 'flip:wrap', 'flip:draft'];
-const flipBytes = (flipSlot && window.SkriblOtherTab.bytes && window.SkriblDraftStore && typeof indexedDB !== 'undefined') ? window.SkriblOtherTab.bytes({
+const flipBytes = (flipSlot && window.SkriblOtherTab.bytes && window.SkriblDraftStore && window.SkriblOwnFile && window.SkriblWrapBytes && typeof indexedDB !== 'undefined') ? window.SkriblOtherTab.bytes({
   name: AUTOSAVE_KEY,
   store: window.SkriblDraftStore,
   bases: FLIP_BASES,
@@ -1110,7 +1112,12 @@ function flipHolds(){
           id(o.photo), id(o.music), id(o.wrap), ...flipPhoto.ids(f.photo || null), ...flipSong.ids(f.music || null)].filter(Boolean);
 }
 let _sweepT = 0;
-function flipSweepSoon(){ if(!flipBytes) return; clearTimeout(_sweepT); _sweepT = setTimeout(() => { flipBytes.sweep(); }, 5000); }
+// (Room made: what the store would not take is offered it again at once.)
+function flipSweepSoon(){ if(!flipBytes) return; clearTimeout(_sweepT); _sweepT = setTimeout(() => { flipBytes.sweep().then((gone) => { if(gone.length && filesState() === 'failed') scheduleSave(); }); }, 5000); }
+/* A VISIT THAT CANNOT ASK THE STORE (one of the files that do it did not come, or the browser says it has none) GOES ON
+   NAMING WHAT THE COPY IT OPENED NAMED, until the person changes it (the cold read of Dec 27, its second). Such a visit
+   saves by itself as it opens; it said the photo and the song without their keys, and with that they were nobody's. */
+let flipNames = false;
 /* A key has just landed: a save names it. Not where the slot is another tab's newer
    flip by now and nothing here is new (flushFlipDraft says the same): its own copy
    is said again where it waits. */
@@ -1119,9 +1126,24 @@ function flipNameSoon(){
   scheduleSave();
 }
 const flipKeeps = (base, what) => ({ base: base, what: what, bytes: () => flipBytes, changed: () => flipKept(), name: () => flipNameSoon() });
-const flipPhoto = window.SkriblOwnFile.keeper(flipKeeps('flip:photo', 'photo'));
-const flipSong = window.SkriblOwnFile.keeper(flipKeeps('flip:music', 'song'));
-const flipWrap = window.SkriblWrapBytes.keeper(Object.assign(flipKeeps('flip:wrap', 'paper'), {
+// (lib/ownfile.js did not come: this page keeps none of its own, as one with no store does.)
+const keepsNone = () => ({ hold(){}, back(){}, again(){}, there: () => [], ids: () => [], id: () => null, file: () => null, state: () => 'none' });
+const flipFile = window.SkriblOwnFile ? window.SkriblOwnFile.keeper : keepsNone;
+/* lib/wrapbytes.js DID NOT COME (a weak signal, the first open after an update; the cold read of Dec 27, its first): the
+   editor goes on without it. What the copy said of the paper is said again as it was, its key with it, until somebody
+   changes the paper; its bytes are neither asked for nor written, and the pill says so. (The Pad has the same, editor_draft.js.) */
+function paperStand(cfg) {
+  let w = null;
+  const W = () => window.SkriblWrapPaper, now = () => (W() && W().keep({ media: false })) || null, no = () => {};
+  const owed = () => !!(w && w.paper && w.paper.left && now() === w.paper);
+  return { owed, store: no, seek: no, seeking: () => null, there: () => [], forget: () => { if (!owed()) w = null; },
+    state: () => !owed() && W() && W().heavy && W().heavy() ? 'failed' : 'none', ids: () => (w ? [w.id || w.to] : []).filter(Boolean),
+    say: () => { const p = now(); return p && Object.assign({ paper: p }, owed() && (w.id ? { id: w.id } : w.to ? { to: w.to } : null)); },
+    bring: (x) => { w = x && x.paper ? x : null; if (W()) W().restore(w && w.paper); if (owed()) setTimeout(() => cfg.missed(false)); } };
+}
+const flipPhoto = flipFile(flipKeeps('flip:photo', 'photo'));
+const flipSong = flipFile(flipKeeps('flip:music', 'song'));
+const flipWrap = (window.SkriblWrapBytes ? window.SkriblWrapBytes.keeper : paperStand)(Object.assign(flipKeeps('flip:wrap', 'paper'), {
   sweep: () => flipSweepSoon(),
   note: () => flipBytes && flipBytes.note(), asked: () => {}, back: () => {},
   missed: (none) => { _storeSaid = none; showAutosaveStatus('saved-no-media'); },
@@ -1526,7 +1548,13 @@ function applyPayload(d){
    A PLACE THAT WOULD NOT ANSWER IS NOT "NOT THERE": the flip goes on naming what
    it named, and the pill says it is missing (storeOwes). */
 function bringFiles(d){
-  if (!flipBytes || !d.mediaInIdb) return;
+  if (!d.mediaInIdb) return;
+  if (!flipBytes) {
+    flipNames = true;
+    if (d.wrap && d.wrap.paper && d.wrap.paper.left) flipWrap.bring(d.wrap);
+    setTimeout(() => { if (storeOwes()) showAutosaveStatus('saved-no-media'); });
+    return;
+  }
   const gen = flipDocGen, imgSeq = imageSelectionSeq, musSeq = musicSelectionSeq;
   const under = (base, id) => window.SkriblDraftStore.get(flipBytes.key(base, id)).then((r) => r && r.blob ? r : null);
   const asText = (r) => dataURLOf(r.type && r.type !== r.blob.type ? new Blob([r.blob], { type: r.type }) : r.blob).then((text) => ({ text: text, blob: r.blob }));
@@ -1570,7 +1598,7 @@ function bringFiles(d){
     flipBytes.note();
     if (storeOwes() && !flipWrap.seeking()) showAutosaveStatus('saved-no-media');   // said as it opens, as the Pad says it, not at the next save
   });
-  if (d.wrap && d.wrap.paper && d.wrap.paper.left) flipWrap.bring(d.wrap);
+  if (d.wrap && d.wrap.paper && (d.wrap.paper.left || !window.SkriblWrapPaper)) flipWrap.bring(d.wrap);
 }
 // The flip this browser kept, brought back as Flip opens. The settings of a
 // photo or a song it names survive whatever becomes of the bytes: until those are
@@ -1589,10 +1617,12 @@ function tryRestore(){
     // (wordsWaiting): owned, said, and on the paper and the shape it had.
     const ok = applyPayload(d) || !!(d.text && window.SkriblText);
     if (d.mediaOmitted) {
-      pendingMusicMeta = (d.musicMeta && (d.musicMeta.name || d.musicMeta.id)) ? d.musicMeta : null;
-      pendingPhotoMeta = (d.photo && (d.photo.name || d.photo.id)) ? d.photo : null;
+      // (One the copy holds itself is here already: a page with no store writes what it can into the copy.)
+      pendingMusicMeta = (!musicData && d.musicMeta && (d.musicMeta.name || d.musicMeta.id)) ? d.musicMeta : null;
+      pendingPhotoMeta = (!bgImage && d.photo && (d.photo.name || d.photo.id)) ? d.photo : null;
       bringFiles(d);
     }
+    if (!window.SkriblWrapPaper && !flipWrap.owed() && d.wrap) flipWrap.bring(d.wrap);   // (its paper is said again as it was: lib/wrapbytes.js)
     // A successful restore is taking OWNERSHIP of the slot: the session now
     // holds its content, so clearing everything and flushing empty is a
     // deliberate clear and may remove the key — even inside the first save's
@@ -7459,6 +7489,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // (Lost, not merely unkept: a photo on the page whose bytes the store would not take is whole in a draft.)
     pending: () => _mediaFetchPending || !!flipWrap.seeking() || !!_pillPending() || flipMediaBusy(),
     gone: () => _storeSaid,   // (the store has answered, so a paper still to come is one it has not)
+    paperOwed: () => flipWrap.owed(),
     thumbnail: () => { const c=document.createElement('canvas'); c.width=CW; c.height=CH;
       drawFrameTo(c.getContext('2d'), posterPage()); return c; },
     otherUrl: () => { const a=document.getElementById('padBtn'); return a ? a.getAttribute('href') : null; },
@@ -13076,7 +13107,7 @@ function clearAllPages(opts){
                         paper: window.SkriblWrapPaper ? window.SkriblWrapPaper.keep() : null,
                         // ...and Plays: a new Skribl plays once.
                         plays: docPlaysLoop };
-  if(window.SkriblWrapPaper) window.SkriblWrapPaper.none();
+  if(window.SkriblWrapPaper) window.SkriblWrapPaper.none(); else flipWrap.forget();
   if(withMedia) docPlaysLoop = false;   // New Skribl; Clear all pages keeps it, as it keeps the ground
   /* THE SUBDIVISION BELONGS TO THE DOCUMENT, so it goes when the document does.
      subdiv only ever grew: a cleared page kept the finer time grid of the pages

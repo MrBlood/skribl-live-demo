@@ -724,7 +724,7 @@
        place written down second, deleted last and only if unchanged: stopped
        anywhere on the way, the bytes are still somewhere a copy can find
        them. A promise of the old key when it went, else null. */
-    function park(base) {
+    function park(base, wanted) {
       return store.get(base).then(function (rec) {
         if (!rec) return null;
         var id = mint();
@@ -736,7 +736,14 @@
           o[base] = [{ id: id, name: rec.name || null, at: Date.now() }].concat(o[base] || []);
           if (!oldWrite(o)) throw new Error('no room to write its place down');
           return store.delIf(base, function (cur) { return sameRecord(cur, rec); });
-        }).then(function (went) { done(); return went ? base : null; }, function (e) { done(); throw e; });
+        }).then(function (went) { done(); return went ? base : null; }, function (e) {
+          done();
+          /* NO ROOM FOR THE COPY, AND NOTHING THIS BROWSER KEEPS NAMES THE OLD ONE: it goes, unmoved (the cold read of
+             Dec 27, its fifth). It stood for good: each new photo that did not fit beside it was refused, and what
+             was in the way was nobody's. Asked again here, not as the sweep began; one that will not read may. */
+          if (/Quota/i.test(String(e && e.name)) && !wanted()) return store.delIf(base, function (cur) { return sameRecord(cur, rec); }).then(function (went) { return went ? base : null; });
+          throw e;
+        });
       });
     }
     /* The record a copy means (the header). Named with no key: the old one
@@ -812,7 +819,8 @@
           spared[base].sort(function (x, y) { return made(y) - made(x); }).slice(8).forEach(function (id) { gone.push(keyOf(base, id)); });
         });
         return Promise.all([Promise.all(gone.map(del)),
-                            Promise.all(olds.map(function (base) { return park(base).catch(function () { return null; }); }))])
+                            Promise.all(olds.map(function (base) {
+                              return park(base, function () { var t = opts.texts(); return !t || wants(base, t); }).catch(function () { return null; }); }))])
           .then(function (r) { return r[0].concat(r[1]).filter(Boolean); });
       }).catch(function () { return []; });
     }

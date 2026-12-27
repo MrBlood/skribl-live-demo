@@ -641,6 +641,13 @@ that local run is what justifies CI's PR-side trim.
   WHICH PAGES LOAD A FILE IS READ OFF THE TEMPLATE, NOT REMEMBERED: the
   first mend moved the code into a file "both editors load", which only a
   composer does, and verify_book caught it before the push.
+- **A NEW FILE IS ONE NO PHONE HAS YET, AND ON A WEAK SIGNAL IT MAY NOT COME**, at
+  the first open after an update, which is the only one that counts. So a file
+  the editors' keeping leans on is held back in a check (`page.route`), the page
+  drawn on, closed, and opened whole: nothing drawn is lost, and nothing kept is
+  lost to the visit. Code MOVED into a file of its own is a new file. (#1565's
+  cold read: moving a hundred lines had made the Pad's whole saving stop, with
+  nothing said, where that one file did not come. `verify_flipbytes` 10 and 11.)
 - **A CHANGE TO TEXT'S DRAWER RUNS `verify_text` AND `verify_bloobyletters`**, whichever style it is for: the first
   names the styles, the kept settings and every button's size, the second his letters, both outlines and the file that
   comes after the page. (Dec 26: each caught what the other did not.)

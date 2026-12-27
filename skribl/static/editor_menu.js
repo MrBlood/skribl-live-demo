@@ -399,6 +399,7 @@ document.addEventListener('DOMContentLoaded', function () {
     },
     // The store has answered, and has no paper of this drawing's (editor_draft.js _none).
     gone: function () { return typeof _none !== 'undefined' && _none.wrap; },
+    paperOwed: function () { return wrapOwed(); },
     thumbnail: function () { return window.skriblPreviewCanvas ? window.skriblPreviewCanvas() : document.getElementById('canvas'); },
     otherUrl: function () { var a = document.getElementById('flipBtn'); return a ? a.getAttribute('href') : null; },
     closeMenu: function () { if (typeof closeMenu === 'function') closeMenu(true); },

@@ -48,9 +48,13 @@
         clearTimeout(timer);
         mine.state = state;                                    // (said of one New has put away too: its Undo may bring it back)
         if (e) console.error('[skribl] ' + cfg.what + ' bytes: ' + e);
-        if (state === 'durable') mine.quiet = false;
-        if (file !== mine) return;                             // another file since
-        if (state === 'durable' && mine.was) { mine.was = null; cfg.name(); }
+        /* ITS OWN BYTES ARE IN: from here it goes by its own key, one New has put away too (the cold read of Dec 27, its
+           third: asked of the file on the page alone, a photo that landed between New and its Undo went by the key of the
+           one it was picked for from then on, and the bytes just added were nobody's). */
+        var was = state === 'durable' && mine.was;
+        if (state === 'durable') { mine.quiet = false; mine.was = null; }
+        if (file !== mine) return;                             // another file since, or put away
+        if (was) cfg.name();
         cfg.changed();
       }
       var timer = 0;

@@ -268,7 +268,8 @@ let _sweepTimer = 0;
 function sweepSoon() {
   if (!padBytes || PAD_DRAFT_OFF || document.body.classList.contains('player-mode')) return;
   clearTimeout(_sweepTimer);
-  _sweepTimer = setTimeout(() => { padBytes.sweep(); }, 5000);
+  // (Room made: what the store would not take is offered it again at once.)
+  _sweepTimer = setTimeout(() => { padBytes.sweep().then((gone) => { if (gone.length && [mediaDraft.photo, mediaDraft.music, padWrap.state()].includes('failed')) scheduleAutosave(); }); }, 5000);
 }
 // This page holds no file of this kind any more. Its bytes stay until no copy names them and no page holds them (the sweep).
 function letBytesGo(kind) {
@@ -467,7 +468,19 @@ function storeMediaBytes(kind) {
    (app.js wrapAt) and the wrapping paper ride in the quick record; what a
    paper weighs has a key of its own beside the photo's, and that is one rule
    for both editors (lib/wrapbytes.js, moved there whole from here Dec 26). */
-const padWrap = window.SkriblWrapBytes.keeper({
+/* lib/wrapbytes.js DID NOT COME (a weak signal, the first open after an update; the cold read of Dec 27, its first): the
+   editor goes on without it. What the copy said of the paper is said again as it was, its key with it, until somebody
+   changes the paper; its bytes are neither asked for nor written, and the pill says so. (Flip has the same, flip.js.) */
+function paperStand(cfg) {
+  let w = null;
+  const W = () => window.SkriblWrapPaper, now = () => (W() && W().keep({ media: false })) || null, no = () => {};
+  const owed = () => !!(w && w.paper && w.paper.left && now() === w.paper);
+  return { owed, store: no, seek: no, seeking: () => null, there: () => [], forget: () => { if (!owed()) w = null; },
+    state: () => !owed() && W() && W().heavy && W().heavy() ? 'failed' : 'none', ids: () => (w ? [w.id || w.to] : []).filter(Boolean),
+    say: () => { const p = now(); return p && Object.assign({ paper: p }, owed() && (w.id ? { id: w.id } : w.to ? { to: w.to } : null)); },
+    bring: (x) => { w = x && x.paper ? x : null; if (W()) W().restore(w && w.paper); if (owed()) setTimeout(() => cfg.missed(false)); } };
+}
+const padWrap = (window.SkriblWrapBytes ? window.SkriblWrapBytes.keeper : paperStand)({
   base: 'pad:wrap',
   bytes: () => PAD_DRAFT_OFF ? null : padBytes,
   changed: () => _refreshMediaPill(),
@@ -570,7 +583,7 @@ if (typeof resetAll === 'function') {
   resetAll = function () {   // eslint-disable-line no-global-assign
     const r = _resetAll.apply(this, arguments);
     try { padAdoptLoadedMedia({}); } catch (e) { console.error('[skribl] ' + _errName(e)); }
-    if (window.SkriblWrapPaper) window.SkriblWrapPaper.none();   // a new drawing starts unwrapped
+    if (window.SkriblWrapPaper) window.SkriblWrapPaper.none(); else padWrap.forget();   // a new drawing starts unwrapped
     return r;
   };
 }

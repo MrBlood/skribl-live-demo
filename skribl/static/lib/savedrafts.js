@@ -1099,7 +1099,8 @@
   // What this browser's own store still owes the drawing, in a few words, or nothing (keepSelf, NEVER WITHOUT).
   function late() {
     var W = global.SkriblWrapPaper;
-    return waiting() ? 'photo or song' : W && W.waiting && W.waiting() ? 'wrapping paper' : '';
+    // (lib/wrappaper.js itself did not come: the editor's own keeper of the paper says.)
+    return waiting() ? 'photo or song' : (W ? W.waiting && W.waiting() : opts.paperOwed && opts.paperOwed()) ? 'wrapping paper' : '';
   }
   /* ...and what a draft opened over the drawing must wait for: filed without it, the drawing's copy here would go, and
      its bytes with it. Not a paper this browser's store has ANSWERED that it has none of (the editor's gone()): there

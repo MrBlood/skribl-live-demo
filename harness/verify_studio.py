@@ -3642,6 +3642,21 @@ with sync_playwright() as p:
                       + ("; Done says where the drawing is, and what the Studio is waiting for" if ed26 == "Pad" else ""),
                       had26 == [True] and then26 == [True] and (ed26 != "Pad" or said26 == ["Kept on this device. Your Studio gets it when its wrapping paper is back."]),
                       json.dumps({"kept first": had26, "after": then26, "Done said": said26}))
+                # ...and in a visit the paper's own file does not come to (lib/wrappaper.js, a weak signal): the page has no paper to
+                # keep, and the Studio's copy is not written over without it (Dec 27).
+                pg.evaluate("() => localStorage.removeItem('__refuse26')")
+                pg.route("**/lib/wrappaper.js*", lambda r: r.abort())
+                open26(2 if ed26 == "Pad" else 1)
+                lacks26 = pg.evaluate("() => !window.SkriblWrapPaper")
+                line26(0.75)
+                pg.wait_for_timeout(1500)
+                pg.click(".editor-back")
+                pg.wait_for_url(re.compile(r"/studio(\?|$)"), timeout=10000)
+                pg.wait_for_timeout(400)
+                last26 = paper26()
+                pg.unroute("**/lib/wrappaper.js*")
+                check(f"{ed26}: ...and in a visit the paper's own file does not come to, a line drawn and the arrow tapped: the Studio's copy"
+                      " still has it", lacks26 and last26 == [True], json.dumps({"without it": lacks26, "the Studio's": last26}))
                 close_ctx(ctx, pg)
             except Exception as exc:  # noqa: BLE001
                 stopped(26, exc)

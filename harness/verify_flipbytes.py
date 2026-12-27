@@ -24,6 +24,18 @@ no page holds and no copy names is swept by the one keeper both use (lib/otherta
   8. a paper's setting moved ten times: its bytes are written once; and one slow to come back is not called missing.
   9. nothing of the flip that made way: a file opened over one whose photo has not come back owes nothing of it, and one
      that will not go in leaves it owed what it was; a draft with a photo, opened over another, is never named by its key.
+  THE COLD READ'S FIVE (Dec 27):
+ 10. one of the files this is made of does not come, one visit (a weak signal, the first open after an update): the Pad and Flip
+     are drawn on and keep it, and nothing that was kept before is lost to the visit. (Without the paper's own file,
+     lib/wrappaper.js, a visit lost the drawing its paper before any of this too.)
+ 11. a visit to Flip that cannot ask the store at all (lib/othertab.js missing; a browser that says it has no store), nothing
+     touched: the next has the photo, the song and the paper, from before there were keys too.
+ 12. a photo and a song added again for ones the store would not give back, New pressed before their bytes have landed, then
+     its Undo: they go by their own keys from there, and opened again they are the ones that were added.
+ 13. a wrapping paper with a gift tune, through Clear all pages and Undo clear, and through New and its Undo, while the store
+     will not take a thing: it is the paper that is kept already, and it comes back.
+ 14. room for one photo and no more, and the old record in it: once no flip names it it goes, and the photo that would not fit
+     is taken with nothing done.
 
 FLIPBYTES_ONLY=<n>[,<m>] runs those rows (calibration).
 """
@@ -63,8 +75,11 @@ GATE = """(() => { const no = (verb, key) => { try { return ((JSON.parse(localSt
     set(v) { if (v && v.put && !v.__gated) { const put = v.put, get = v.get;
         const slow = (verb, key) => { try { const w = (JSON.parse(localStorage.getItem('__slow') || '{}'))[verb]; return w && String(key).indexOf(w[0]) === 0 ? w[1] : 0; } catch (e) { return 0; } };
         const late = (verb, key, go) => { const ms = slow(verb, key); return ms < 0 ? new Promise(() => {}) : ms ? new Promise(r => setTimeout(r, ms)).then(go) : go(); };
+        const weigh = (x) => x ? (x.blob ? x.blob.size : JSON.stringify(x).length) : 0;
+        const room = (key, val) => { const most = +(localStorage.getItem('__room') || 0); return !most ? Promise.resolve() : v.keys()
+          .then(ks => Promise.all(ks.filter(k => k !== key).map(k => get.call(v, k).then(weigh)))).then(ws => { if (ws.reduce((a, b) => a + b, 0) + weigh(val) > most) throw new DOMException('no room (the row)', 'QuotaExceededError'); }); };
         v.put = function (key, val) { window.__puts.push([String(key), val && val.blob ? val.blob.size : JSON.stringify(val || null).length]);
-          return no('put', key) ? Promise.reject(new Error('refused by the row')) : late('put', key, () => put.call(v, key, val)); };
+          return no('put', key) ? Promise.reject(new Error('refused by the row')) : late('put', key, () => room(key, val).then(() => put.call(v, key, val))); };
         v.get = function (key) { return no('get', key) ? Promise.reject(new Error('refused by the row')) : late('get', key, () => get.call(v, key)); };
         v.__gated = true; } s = v; } }); })()"""
 PUTS = "() => window.__puts.filter(p => /^flip:/.test(p[0]))"
@@ -72,6 +87,7 @@ PUTS = "() => window.__puts.filter(p => /^flip:/.test(p[0]))"
 STATE = """async () => { const sum = async (t) => { if (!t) return null; const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(d)].slice(0, 6).map(x => x.toString(16).padStart(2, '0')).join(''); };
   const p = SkriblWrapPaper.keep(); return { photo: await sum(bgImage), song: musicData ? [musicName, musicData.length] : null, paper: p && p.fresh ? await sum(p.fresh.picture) : null,
     lines: frames.reduce((n, f) => n + f.strokeGroups.length, 0) }; }"""
+TUNE = "() => { const p = SkriblWrapPaper.keep(); return p && p.tune ? [p.tune.name, p.tune.data.length] : null; }"
 COPY = "() => { const t = localStorage.getItem('" + K + "'), d = JSON.parse(t || 'null'); return d && { size: t.length, data: /data:(image|audio)/.test(t), photo: d.photo && [d.photo.name, d.photo.id || null], song: d.musicMeta && [d.musicMeta.name, d.musicMeta.id || null], paper: d.wrap && (d.wrap.id || null), inStore: !!d.mediaInIdb }; }"
 # AS THE CODE BEFORE THIS LEFT ONE: the whole flip in one place, its song's bytes beside it, and a copy that names each by its
 # name alone (the paper by nothing but its lengths). The page writes no more.
@@ -158,6 +174,18 @@ class Tab:
         self.until("() => { const k = SkriblWrapPaper.keep(); return !!(k && k.fresh); }")
         return self.kept()
 
+    def tune(self):
+        self.pg.evaluate("(u) => { SkriblWrapPaper.setTune({ data: u, seconds: 0.8, name: 'a gift', of: 0.8 }); scheduleSave(); }",
+                         "data:audio/wav;base64," + base64.b64encode(SONG).decode())
+        return self.kept()
+
+    def without(self, *files):
+        """From here a visit lacks these of the page's own files."""
+        self.pg.unroute_all(behavior="ignoreErrors")
+        for f in files:
+            self.pg.route("**/" + f + "*", lambda r: r.abort())
+        return self
+
     def line(self, dy=0):
         bx = self.pg.locator("#pad").bounding_box()
         x, y = bx["x"] + bx["width"] * 0.3, bx["y"] + bx["height"] * 0.35 + dy
@@ -178,11 +206,40 @@ class Tab:
         return self.pg.evaluate(js, *a)
 
 
+PAD = "skribl_autosave_v1"
+PAD_STATE = "() => { const k = window.SkriblWrapPaper && SkriblWrapPaper.keep(); return { lines: strokeGroups.length, paper: k && k.fresh ? k.fresh.picture.length : null, tune: k && k.tune ? k.tune.data.length : null }; }"
+
+
+def pad(pg, *missing, paper=True):
+    """The Pad opened in `pg`, without the files named."""
+    pg.unroute_all(behavior="ignoreErrors")
+    for f in missing:
+        pg.route("**/" + f + "*", lambda r: r.abort())
+    pg.goto(BASE + "/skribl-pad", wait_until="load")
+    pg.wait_for_function("() => typeof strokes !== 'undefined' && " + ("!!window.SkriblWrapPaper" if paper else "true"), timeout=20000)
+    pg.wait_for_timeout(1500)
+    pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+
+
+def pad_line(pg, dy=0):
+    if pg.locator("#addTakePill").is_visible():        # a drawing that has come back is drawn on from its Keep drawing
+        pg.click("#addTakePill")
+        pg.wait_for_timeout(400)
+    bx = pg.locator("#canvas").bounding_box()
+    x, y = bx["x"] + bx["width"] * 0.3, bx["y"] + bx["height"] * 0.35 + dy
+    pg.mouse.move(x, y)
+    pg.mouse.down()
+    for k in range(12):
+        pg.mouse.move(x + k * 6, y + (k % 3) * 3)
+    pg.mouse.up()
+    pg.wait_for_timeout(1800)
+
+
 with sync_playwright() as p:
     b = p.chromium.launch()
 
     def browser():
-        ctx = b.new_context()
+        ctx = b.new_context(service_workers="block")
         ctx.add_init_script(GATE)
         return ctx
 
@@ -379,9 +436,11 @@ with sync_playwright() as p:
               and back == {**was, "lines": 2}, json.dumps({"kept as": [named["photo"], named["song"]], "named then": [said["photo"], said["song"]], "back": back}))
         # ...and once their own bytes have landed, they are named by their own keys, and the ones before go.
         t.refuse(get=["flip:"]).go()
-        t.photo(RED).song().line(90)
-        t.until("() => { const d = JSON.parse(localStorage.getItem('" + K + "')); return !!d.photo.id && d.photo.id !== '" + str(named["photo"][1])
-                + "' && !!d.musicMeta.id && d.musicMeta.id !== '" + str(named["song"][1]) + "'; }")
+        t.slow(put=["flip:", 1800])          # (landing after the pick's own save, and nothing done from there)
+        t.photo(RED).song()
+        alone = t.until("() => { const d = JSON.parse(localStorage.getItem('" + K + "')); return !!d.photo.id && d.photo.id !== '" + str(named["photo"][1])
+                        + "' && !!d.musicMeta.id && d.musicMeta.id !== '" + str(named["song"][1]) + "'; }", 8000)
+        t.slow().line(90)
         new = t.ask(COPY)
         ours = sorted(["flip:photo:" + str(new["photo"][1]), "flip:music:" + str(new["song"][1])])
         for _ in range(48):
@@ -389,9 +448,9 @@ with sync_playwright() as p:
             if keys == ours:
                 break
             t.pg.wait_for_timeout(250)
-        check("...and taken, each is named by a key of its own, and the ones before are let go",
-              new["photo"][1] != named["photo"][1] and new["song"][1] != named["song"][1] and keys == ours,
-              json.dumps({"before": [named["photo"], named["song"]], "now": [new["photo"], new["song"]], "in the store": keys}))
+        check("...and taken, each is named by a key of its own as it lands, with nothing else done, and the ones before are let go",
+              alone and new["photo"][1] != named["photo"][1] and new["song"][1] != named["song"][1] and keys == ours,
+              json.dumps({"by itself": alone, "before": [named["photo"], named["song"]], "now": [new["photo"], new["song"]], "in the store": keys}))
         end(6, ctx, t)
 
     if row(7):
@@ -509,6 +568,214 @@ with sync_playwright() as p:
               at["was"][0] == "hill.jpg" and at["now"][0] == "sky.jpg" and bool(at["now"][1]) and at["now"][1] != at["was"][1] and under == ["sky.jpg", len(BLUE)],
               json.dumps({"at once": at, "kept": under, "the photo": len(BLUE)}))
         end("9, a draft", ctx, t)
+
+    if row(10):
+        ctx = browser()
+        pg, errs = ctx.new_page(), []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        pg.set_viewport_size({"width": 1100, "height": 860})
+        pad(pg)
+        pad_line(pg)
+        pg.evaluate("([u, a]) => Promise.resolve(SkriblWrapPaper.fresh({ picture: u, drawing: { version: 2, frames: [{ strokes: [] }] } })).then(() => { SkriblWrapPaper.setTune({ data: a, seconds: 0.8, name: 'a gift', of: 0.8 }); scheduleAutosave(); })",
+                    ["data:image/jpeg;base64," + base64.b64encode(picture((255, 210, 230), 3, (300, 220))).decode(), "data:audio/wav;base64," + base64.b64encode(SONG).decode()])
+        pg.wait_for_timeout(2500)
+        was = pg.evaluate(PAD_STATE)
+        key = pg.evaluate("(k) => JSON.parse(localStorage.getItem(k)).wrap.id", PAD)
+        pad(pg, "lib/wrapbytes.js")
+        came = pg.evaluate("() => strokeGroups.length")
+        pad_line(pg, 60)
+        said = pg.evaluate("(k) => { const d = JSON.parse(localStorage.getItem(k)); return [d.strokeGroups ? d.strokeGroups.length : null, d.wrap && d.wrap.id]; }", PAD)
+        pill = pg.evaluate(PILL)
+        pg.wait_for_timeout(5500)
+        pad(pg)
+        now = pg.evaluate(PAD_STATE)
+        check("the Pad opened once without lib/wrapbytes.js: the drawing is there and drawn on, the line is kept, the copy goes on naming the"
+              " paper and the pill says it is not all here; opened again whole, both lines are back, and the paper with its picture and its tune",
+              was["paper"] and was["tune"] and came == 1 and said[1] == key and bool(key) and pill == "Saved without media" and now == {**was, "lines": 2} and not errs,
+              json.dumps({"kept": was, "opened with": came, "the copy then": said, "its key": key, "the pill": pill, "opened again": now, "errors": errs[:2]}))
+        # AND ONE THAT WAS SO BEFORE ANY OF THIS: without the paper's own file, the first save of the visit said no paper.
+        pad(pg, "lib/wrappaper.js", paper=False)
+        pad_line(pg, 90)
+        said, pill = pg.evaluate("(k) => { const d = JSON.parse(localStorage.getItem(k)); return d.wrap && d.wrap.id; }", PAD), pg.evaluate(PILL)
+        pg.wait_for_timeout(5500)
+        pad(pg)
+        now = pg.evaluate(PAD_STATE)
+        check("...and once without lib/wrappaper.js, where there is no paper to ask: the copy goes on saying what it said, the pill says it is"
+              " not all here, and opened again whole it is there", said == key and pill == "Saved without media" and now == {**was, "lines": 3} and not errs,
+              json.dumps({"named": said, "its key": key, "the pill": pill, "opened again": now, "errors": errs[:2]}))
+        ctx.close()
+        for gone in ("lib/ownfile.js", "lib/wrapbytes.js", "lib/wrappaper.js"):
+            ctx = browser()
+            t = Tab(ctx).photo().song().paper().tune().line()
+            was, tune, named = t.ask(STATE), t.ask(TUNE), t.ask(COPY)
+            t.without(gone).go()
+            here = t.ask("() => frames.reduce((n, f) => n + f.strokeGroups.length, 0)")
+            t.line(60)
+            then = t.ask(COPY)
+            t.pg.wait_for_timeout(5600)
+            said = t.ask(PILL)
+            t.without().go()
+            now = t.ask(STATE)
+            check(f"Flip opened once without {gone}: it opens, is drawn on, and says it is not all here; opened again whole, the photo, the"
+                  " song and the paper are the ones that were kept, and both lines are there; and the copy it left names all three as they were",
+                  here == 1 and [then[k] for k in ("photo", "song", "paper")] == [named[k] for k in ("photo", "song", "paper")] and all(named[k] for k in ("photo", "song", "paper")) and said == ("Media missing" if gone != "lib/wrappaper.js" else "Saved without media") and now == {**was, "lines": 2} and t.ask(TUNE) == tune and bool(tune),
+                  json.dumps({"kept": was, "the pill": said, "named": [named, then], "opened again": now, "its tune": [tune, t.ask(TUNE)]}))
+            end("10, " + gone, ctx, t)
+        # ...a ready-made paper too, which has nothing in the store to be asked for.
+        ctx = browser()
+        t = Tab(ctx).line()
+        t.ask("() => Promise.resolve(SkriblWrapPaper.choose('plaid')).then(() => scheduleSave())")
+        t.kept()
+        t.without("lib/wrappaper.js").go()
+        t.line(60)
+        t.without().go()
+        name = t.ask("() => (SkriblWrapPaper.keep() || {}).name || SkriblWrapPaper.state().name")
+        check("a flip in a ready-made paper, opened once without lib/wrappaper.js and drawn on: opened again whole it is in it still", name == "plaid", str(name))
+        end("10, ready-made", ctx, t)
+
+    if row(11):
+        for how in ("lib/othertab.js missing", "no store in the browser", "lib/othertab.js missing, a flip from before there were keys"):
+            ctx = browser()
+            t = Tab(ctx).photo().song().paper().line()
+            was = t.ask(STATE)
+            if "before" in how:
+                t.ask(OLDEN, [K])
+            t.pg.close()
+            u = ctx.new_page()
+            if "no store" in how:
+                u.add_init_script("Object.defineProperty(window, 'indexedDB', { configurable: true, value: undefined });")
+            else:
+                u.route("**/lib/othertab.js*", lambda r: r.abort())
+            u.goto(BASE + "/flip", wait_until="load")
+            u.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.flip", timeout=20000)
+            u.wait_for_timeout(2600)                  # (opening it saves it, by itself, and nothing is touched)
+            said = u.evaluate(COPY)
+            u.close()
+            t = Tab(ctx)
+            now = t.ask(STATE)
+            t.pg.wait_for_timeout(6500)               # (past the sweep every opening makes, and once more)
+            t.go()
+            then = t.ask(STATE)
+            check(f"Flip opened once with {how}, and nothing touched: the copy goes on naming what it named, and the visits after have the"
+                  " photo, the song and the paper", said["inStore"] and now == was and then == was,
+                  json.dumps({"kept": was, "the copy that visit left": said, "the next": now, "and the one after": then}))
+            end("11, " + how, ctx, t)
+        # ...and a photo added in such a visit is kept as it always was, in the copy itself; what is not touched is still named.
+        ctx = browser()
+        t = Tab(ctx).photo().song().paper().line()
+        was, named = t.ask(STATE), t.ask(COPY)
+        t.pg.close()
+        u = ctx.new_page()
+        u.add_init_script("Object.defineProperty(window, 'indexedDB', { configurable: true, value: undefined });")
+        u.goto(BASE + "/flip", wait_until="load")
+        u.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.flip", timeout=20000)
+        u.wait_for_timeout(1500)
+        u.set_input_files("#imageInput", files=[{"name": "sky.jpg", "mimeType": "image/jpeg", "buffer": BLUE}])
+        u.wait_for_function("() => !!bgImage && !flipMediaBusy()", timeout=12000)
+        u.wait_for_timeout(2200)
+        blue, said = u.evaluate(STATE)["photo"], u.evaluate(COPY)
+        u.close()
+        t = Tab(ctx)
+        now, card = t.ask(STATE), t.ask("() => !!pendingPhotoMeta || !!pendingMusicMeta")
+        t.line(60)
+        copy = t.ask(COPY)
+        t.go()
+        then = t.ask(STATE)
+        check("a photo added in a visit with no store: the copy holds it itself and goes on naming the song and the paper; the next visit has"
+              " all three, asks for nothing, and gives the photo a key of its own",
+              said["data"] and said["photo"] == ["sky.jpg", None] and said["song"] == named["song"] and said["paper"] == named["paper"] and now == {**was, "photo": blue} and not card
+              and not copy["data"] and bool(copy["photo"][1]) and copy["song"] == named["song"] and then == {**was, "photo": blue, "lines": 2},
+              json.dumps({"named": named, "the copy that visit left": said, "the next": now, "a card asks": card, "its copy": copy, "and the one after": then}))
+        end("11, a photo added", ctx, t)
+
+    if row(12):
+        UNDO = "() => { const a = [...document.querySelectorAll('.toast-action')].find(x => x.textContent.trim() === 'Undo'); a.click(); }"
+        ctx = browser()
+        t = Tab(ctx).photo(RED).song().line()
+        t.refuse(get=["flip:"]).go()
+        t.slow(put=["flip:", 2600])
+        t.pg.set_input_files("#imageInput", files=[{"name": "image.jpg", "mimeType": "image/jpeg", "buffer": BLUE}])
+        t.pg.set_input_files("#musicInput", files=[{"name": "loop.wav", "mimeType": "audio/wav", "buffer": SONG}])
+        t.until("() => !!bgImage && !!musicData && !flipMediaBusy() && !!currentAudioBuffer")
+        t.ask("() => newSkriblWithUndo()")
+        t.pg.wait_for_timeout(4200)                   # New has been saved, and both writes have landed with nothing on the page
+        t.slow()
+        t.ask(UNDO)
+        t.until("() => !!bgImage && !!musicData")
+        t.line(60)
+        was, copy, keys = t.ask(STATE), t.ask(COPY), t.ask(waits.FLIP_KEYS)
+        t.refuse().go()
+        now = t.ask(STATE)
+        check("a photo and a song added again for ones the store would not give back, New pressed before they had landed, and its Undo:"
+              " the copy names the ones that were added, and opened again they are what is there",
+              all(k in keys for k in ("flip:photo:" + str(copy["photo"][1]), "flip:music:" + str(copy["song"][1]))) and now == was and was["lines"] == 2,
+              json.dumps({"the copy": copy, "in the store": keys, "left": was, "opened again": now}))
+        end(12, ctx, t)
+
+    if row(13):
+        UNDO = "() => { const a = [...document.querySelectorAll('.toast-action')].find(x => x.textContent.trim() === 'Undo'); a.click(); }"
+        for how, away, back in (("Clear all pages and Undo clear", "() => clearAllPages()", "() => restoreClear()"), ("New and its Undo", "() => newSkriblWithUndo()", UNDO)):
+            ctx = browser()
+            t = Tab(ctx).paper().tune().line()
+            was, tune, puts = t.ask(STATE), t.ask(TUNE), len(t.ask(PUTS))
+            t.refuse(put=["flip:"])
+            t.ask(away)
+            t.pg.wait_for_timeout(5800)               # (the empty flip has been saved, and what nobody holds has gone)
+            t.ask(back)
+            t.until("() => !!(SkriblWrapPaper.keep() || {}).fresh")
+            t.kept()
+            said, more = t.ask(PILL), len(t.ask(PUTS)) - puts
+            t.refuse().go()
+            t.pg.wait_for_timeout(300)
+            now = t.ask(STATE)
+            check(f"a paper with a gift tune, through {how}, the store taking nothing: it is the one that is kept, nothing is written again, the"
+                  " pill says Saved, and opened again it is there with its tune",
+                  now == was and t.ask(TUNE) == tune and bool(tune) and more == 0 and said == "Saved",
+                  json.dumps({"kept": was, "opened again": now, "its tune": [tune, t.ask(TUNE)], "written meanwhile": more, "the pill": said}))
+            end("13, " + how, ctx, t)
+
+    if row(14):
+        ctx = browser()
+        t = Tab(ctx).photo(RED).line()
+        t.ask(OLDEN, [K])
+        old = t.ask("() => SkriblDraftStore.get('flip:draft').then(r => JSON.stringify(r).length)")
+        t.ask("(n) => localStorage.setItem('__room', String(n))", old + 60000)
+        t.go()
+        t.pg.wait_for_timeout(3600)                   # (a key of its own was tried for it, and there is no room)
+        t.ask("() => removeBgImage()")
+        t.ask("() => newSkriblWithUndo()")
+        t.kept()
+        t.pg.set_input_files("#imageInput", files=[{"name": "sky.jpg", "mimeType": "image/jpeg", "buffer": BLUE}])
+        t.until("() => !!bgImage && !flipMediaBusy()")
+        blue = t.ask(STATE)["photo"]
+        first = t.ask(waits.FLIP_KEYS)
+        took = t.until("() => _mediaSpillState === 'durable'", 14000)
+        t.kept()
+        keys, said = t.ask(waits.FLIP_KEYS), t.ask(PILL)
+        t.go()
+        now = t.ask(STATE)
+        check("room for one photo, and the old record in it, named by nothing any more: it goes, and the new photo is taken with nothing done;"
+              " opened again it is there", "flip:draft" in first and took and "flip:draft" not in keys and len(keys) == 1 and said in ("Saved", "") and now["photo"] == blue,
+              json.dumps({"in the store at first": first, "then": keys, "it was taken": took, "the pill": said, "opened again": now["photo"] == blue}))
+        end(14, ctx, t)
+        ctx = browser()
+        pg, errs = ctx.new_page(), []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        pg.set_viewport_size({"width": 1100, "height": 860})
+        pad(pg)
+        pg.evaluate("(u) => fetch(u).then(r => r.blob()).then(blob => SkriblDraftStore.put('pad:photo', { blob, name: 'old.jpg', type: 'image/jpeg', savedAt: 1 }))", "data:image/jpeg;base64," + base64.b64encode(RED).decode())
+        pg.evaluate("(n) => localStorage.setItem('__room', String(n))", max(len(RED), len(BLUE)) + 60000)
+        pad(pg)
+        pg.set_input_files("#photoInput", files=[{"name": "sky.jpg", "mimeType": "image/jpeg", "buffer": BLUE}])
+        try:
+            pg.wait_for_function("() => mediaDraft.photo === 'durable'", timeout=15000)
+        except Exception:  # noqa: BLE001 -- the row says what is there
+            pass
+        pg.wait_for_timeout(600)
+        keys, state = pg.evaluate("() => SkriblDraftStore.keys().then(ks => ks.filter(k => /^pad:/.test(k)).sort())"), pg.evaluate("() => mediaDraft.photo")
+        check("...and in the Pad, an old photo of its own from before there were keys, named by nothing: it goes, and the new one is taken with"
+              " nothing done", state == "durable" and "pad:photo" not in keys and len(keys) == 1 and not errs, json.dumps({"in the store": keys, "the photo": state, "errors": errs[:2]}))
+        ctx.close()
     b.close()
 
 bad = [r for r in results if not r[0]]

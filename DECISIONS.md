@@ -80080,7 +80080,7 @@ BEFORE AND AFTER, a phone's page four times slower, a 3.7 MB photo, five lines d
 
 WHAT A PERSON HAS ALREADY IS READ AS IT WAS KEPT. A flip from before names its files by name alone; they are read out of the old record,
 and each is given a key of its own a few seconds later, saying nothing. The old record is moved, never deleted (a page of the version
-before may be open beside this one). If the store will not take the new keys, the old names stand.
+before may be open beside this one), but where there is no room to move it and nothing names it (the cold read's fifth, below). If the store will not take the new keys, the old names stand.
 
 READ AGAIN BY ITS OWN AUTHOR, TWICE, BEFORE THE LONG RUN, as somebody would who meant to lose a photo by it. TWO WAYS TO GET THE WRONG
 PHOTO, one of them there all along:
@@ -80100,7 +80100,7 @@ AND A FILE THAT SHUT FLIP FOR GOOD, found because one of these rows was made car
 should be was "Could not read file", its page stayed, was KEPT, and Flip never opened again in that browser. It is refused at the one
 question both editors ask of a file before a drawing makes way for it (`lib/savedrafts.js` fileKind). None of ours is ever written so.
 
-SHOWN RED: thirty-five breaks, each part taken out on a copy with a server of its own, every one by a row of `verify_flipbytes.py` (36 rows)
+SHOWN RED: fifty-four breaks, each part taken out on a copy with a server of its own, every one by a row of `verify_flipbytes.py` (63 rows)
 or of the two suites a file's own question lives in. THREE WERE GREEN AT FIRST, and each time the row was at fault: it looked after a line had been
 drawn, and the line did the work; it counted the old record's moving as the new key's try; it asked inside the five seconds in which every
 opening tidies anyway.
@@ -80110,8 +80110,28 @@ with a song, wrapped; this tree's Flip beside it, the same flip, whole; the old 
 and another paper; the version before put back, which asks for the photo by name and never lays another, and a line drawn there; this tree
 again, and every line is over the photo, the song and the paper last given it.
 
-NOT READ COLD BY ANOTHER, and so not called fixed (WORKING-AGREEMENTS; the Pad's own had seven faults found that way): a helper is the
-owner's word, asked for that night.
+READ COLD, Dec 27, by one helper, the owner's "Yes to all" (given the code and what it is for, never the reasoning). FIVE WAYS TO LOSE SOMETHING BY
+IT, each made to happen here in a browser, a row red before its mend (`verify_flipbytes.py` 10 to 14):
+1. THE PAD KEPT NOTHING WHERE ONE NEW FILE DID NOT COME, and this was the worst, since it was not about photos at all. `lib/wrapbytes.js` is new, so no
+   phone has it yet; on a weak signal, at the first open after the update, the Pad's own saving stopped at the line that asked for it, saying
+   nothing, and what was drawn went with the app. Both editors go on without either new file now (`paperStand`, `keepsNone`), naming what the copy
+   named, and the pill says it is not all here.
+2. ONE VISIT TO FLIP THAT COULD NOT ASK THE STORE (`lib/othertab.js` missing, or a browser that says it has none) saved by itself as it opened, said
+   the photo and the song without their keys, and five seconds into the next visit they were thrown away. Such a visit goes on naming what the
+   copy it opened named (`flipNames`).
+3. A photo added again for one that would not come back, its bytes landing between New and its Undo, went by the OLD one's key for good.
+4. A paper with a gift tune, through Clear all pages and Undo clear, or New and its Undo, was taken for another paper (the same tune in another
+   object), written again, and with a store that took nothing it was lost. The version before lost it through New as well.
+5. Where room was short the old record stood for good, and each new photo that did not fit beside it was refused. It goes once nothing names it, and
+   what was refused is offered again at once. In the Pad too, for an old photo of its own.
+AND A SIXTH, OLDER THAN ALL OF THIS, found by asking the first one's question of the paper's own file: a visit without `lib/wrappaper.js` said "no paper"
+at its first save, and the drawing had lost it, in both editors, since there were papers. The copy goes on saying what it said, and the Studio's
+piece is not saved over without it. NOT COVERED, and said: New and then its Undo inside such a visit brings the pages back without the paper.
+WHAT THE READER FOUND SOUND: tens of thousands of random orders of doing things (draw, pick, remove, New, Undo, Clear, files, drafts, closes, kills)
+on one to three tabs, the store slow, refusing, hanging or full; nothing else that had landed was lost, and no flip came back over another's
+photo. BOTH VERSIONS, and left: a photo picked under the same name before the first is back, and the app killed in the second before it lands,
+opens again as the first photo.
+THE LESSON is a rule now (WORKING-AGREEMENTS): A NEW FILE IS ONE NO PHONE HAS YET, AND ON A WEAK SIGNAL IT MAY NOT COME.
 
 ALSO HERE, two checks that went red on main on commits with nothing wrong in them, each made to happen on purpose, to the letter, and then
 mended:

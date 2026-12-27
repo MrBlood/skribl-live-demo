@@ -52,8 +52,20 @@
 (function (global) {
   'use strict';
   function why(e) { return e ? ((e.name || 'Error') + (e.message ? ': ' + e.message : '')) : 'unknown'; }
+  /* THE SAME TUNE IS THE SAME BYTES, whichever object says it: laid back (Undo clear, New's Undo, a draft), a tune is made
+     again from what was kept (lib/wrappaper.js tuneOf). Asked by the object, the paper that was kept was taken for another,
+     written under a new key, and the copy named that one: with a store that took nothing it was lost (the cold read of Dec
+     27, its fourth). */
+  function alike(a, b) {
+    if (a === b) return true;
+    if (!a || !b) return false;
+    var ks = Object.keys(a);
+    return ks.length === Object.keys(b).length && ks.every(function (k) {
+      return a[k] === b[k] || (typeof a[k] === 'object' && JSON.stringify(a[k]) === JSON.stringify(b[k]));
+    });
+  }
   function same(a, b) {
-    return !!a && !!b && a.picture === b.picture && a.thumb === b.thumb && a.drawing === b.drawing && a.tune === b.tune;
+    return !!a && !!b && a.picture === b.picture && a.thumb === b.thumb && a.drawing === b.drawing && alike(a.tune, b.tune);
   }
   /* THE QUICK RECORD'S SETTINGS, THE STORE'S BYTES. The record in the store is
      the paper whole as it stood when its bytes were written; how it is set may
@@ -78,6 +90,10 @@
     var state = 'none';
     var owed = null;       // { gen, id, to, lite }: a paper restored and still waiting for its bytes (the wrap as it stood then)
     var asking = null;     // the read that is looking for them: Save draft waits for it
+    /* lib/wrappaper.js ITSELF DID NOT COME (a weak signal): there is no paper on the sheet to ask, and a copy that said none
+       lost the drawing its own at the first save, which a visit makes by itself (Dec 27; so since there were papers). What
+       the copy said is said again as it was, until another document is on the canvas (forget). */
+    var mute = null;
     function W() { return global.SkriblWrapPaper; }
     function S() { return global.SkriblDraftStore; }
     function key(id) { return cfg.bytes().key(cfg.base, id); }
@@ -94,6 +110,7 @@
        new one's to name while its own bytes are on their way (it would come back
        wrapped in the other drawing's paper). Unless it is the very same paper. */
     function forget() {
+      mute = null;
       if (kept && same(kept.sig, sig())) {
         if (put && !same(put.sig, kept.sig)) put = null;   // a write still out was another paper's
         return;
@@ -104,10 +121,11 @@
     }
 
     function say() {
+      if (!W()) return mute;
       var paper = W() ? W().keep({ media: false }) : null, id = null, to = null;
-      if (paper && paper.left && cfg.bytes()) {
-        if (isOwed()) { id = owed.id; to = owed.to; }                 // as it was kept: the key the copy named, or none
-        else if (kept && same(kept.sig, sig())) id = kept.id;         // its bytes are there; how it is set rides here
+      if (paper && paper.left && isOwed()) { id = owed.id; to = owed.to; }   // as it was kept: the key the copy named, or none (by a page that cannot ask for it, too)
+      else if (paper && paper.left && cfg.bytes()) {
+        if (kept && same(kept.sig, sig())) id = kept.id;         // its bytes are there; how it is set rides here
         else if (kept && !kept.away) { paper = kept.lite; id = kept.id; }   // another's have not landed: the one that is kept, as it was kept
         /* ...else a first paper, its bytes not landed yet: the copy says the key
            they are GOING TO (`to`), and names it (`id`) once they have. A paper has
@@ -181,15 +199,19 @@
       var lite = w && w.paper;
       kept = put = owed = null;
       state = 'none';
+      mute = !W() && lite ? Object.assign({ paper: lite }, w.id ? { id: w.id } : w.to ? { to: w.to } : null) : null;
+      if (mute) setTimeout(function () { cfg.missed(false); });
       if (!W()) return;
       W().restore(lite);
-      if (!lite || !lite.left || !S() || !cfg.bytes()) return;
+      if (!lite || !lite.left) return;
       owed = { gen: W().gen(), id: w.id || null, to: (!w.id && w.to) || null, lite: lite };   // `to`: written before its bytes had landed (say)
+      if (!S() || !cfg.bytes()) return;   // a page that cannot ask goes on saying what the copy said
       cfg.asked();
       seek();
     }
 
     function seek() {
+      if (!owed || !S() || !cfg.bytes()) return;
       var gen = owed.gen, id = owed.id, to = owed.to, lite = owed.lite;
       /* Laid back as whole() makes it. merge() takes it only if those are the
          bytes the quick record left out (their lengths), and only if the wrap
@@ -253,10 +275,10 @@
       return [cfg.bytes().has(cfg.base, was.id).then(function (is) { if (!is && kept === was && !put) store(true); })];
     }
 
-    return { say: say, store: store, bring: bring, seek: seek, forget: forget, there: there, owed: isOwed,
+    return { say: say, store: store, bring: bring, seek: seek, forget: forget, there: there, owed: function () { return !!mute || isOwed(); },
              state: function () { return state; }, seeking: function () { return asking; },
              kept: function () { return (kept && kept.id) || null; }, writing: function () { return !!put; },
-             ids: function () { return [kept && kept.id, put && put.id, owed && owed.id].filter(Boolean); } };
+             ids: function () { return [kept && kept.id, put && put.id, owed && owed.id, mute && (mute.id || mute.to)].filter(Boolean); } };
   }
 
   global.SkriblWrapBytes = { keeper: keeper, whole: whole };
