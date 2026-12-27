@@ -24,10 +24,16 @@ const WAYS = {
     }, () => { p.sheet.style.visibility = ''; a.remove(); b.remove(); x.done(); });
   },
 
-  // A folder's cover, hinged on the paper's left edge, swings shut over the one side and opens again on the other.
+  // A folder's cover, hinged on the paper's left edge, swings shut over the one side and opens again on the other. ITS SHAPE IS DRAWN, NOT
+  // LEFT TO THE BROWSER'S 3D: a plain sheet of colour is a shape with four corners, and one engine flattened it to a slant (Dec 27).
   folder(p, from, to, x) {
-    const c = document.createElement('div'); c.className = 'pt-cover'; p.sheet.parentElement.insertBefore(c, p.sheet.nextSibling);
-    const pose = (open) => { c.style.transform = `perspective(1300px) rotateY(${(-open * 90).toFixed(2)}deg)`; c.style.setProperty('--turned', Math.sin(open * Math.PI / 2).toFixed(3)); };
+    const w = p.sheet.offsetWidth, h = p.sheet.offsetHeight, far = 1300, c = document.createElement('div'); c.className = 'pt-cover'; c.innerHTML = '<svg aria-hidden="true"><path/></svg>'; p.sheet.parentElement.insertBefore(c, p.sheet.nextSibling);
+    const door = c.querySelector('path'), n = (v) => v.toFixed(2);
+    const pose = (open) => {   // a quarter turn, 1 open and 0 shut: the free edge comes toward the eye, so it is taller
+      const a = open * Math.PI / 2, s = far / (far - w * Math.sin(a)), W = w * Math.cos(a) * s, t = h / 2 * (1 - s), b = h / 2 * (1 + s), rx = 14 * Math.cos(a) * s, ry = 14 * s, k = (t - 0) / (W || 1);
+      door.setAttribute('d', `M0 0L${n(W - rx)} ${n(k * (W - rx))}Q${n(W)} ${n(t)} ${n(W)} ${n(t + ry)}L${n(W)} ${n(b - ry)}Q${n(W)} ${n(b)} ${n(W - rx)} ${n(h - k * (W - rx))}L0 ${n(h)}Z`);
+      c.style.setProperty('--turned', Math.sin(a).toFixed(3)); c.style.visibility = W < .5 ? 'hidden' : 'visible';
+    };
     pose(1); p.sheet.classList.add('pt-shut');
     run(360, (t) => pose(1 - easeOut(t)), () => { p.sheet.classList.add('pt-glide'); x.half(); run(400, (t) => pose(easeIn(t)), () => { c.remove(); p.sheet.classList.remove('pt-shut'); setTimeout(() => p.sheet.classList.remove('pt-glide'), 60); x.done(); }); });
   },
