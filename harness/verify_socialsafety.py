@@ -1424,9 +1424,11 @@ with sync_playwright() as p:
         nctx, npg = browser_as(b, None)
         anon = status(npg, "/reports")
         anon_run = status(npg, "/running")
+        anon_try = [status(npg, "/running/typing"), npg.content().count("tyPaper"), npg.title() == (status(npg, "/running/no-such"), npg.title())[1]]
         close_ctx(nctx, npg)
         not_admin = status(ora.pg, "/reports")
         not_admin_run = status(ora.pg, "/running")
+        not_admin_try = [status(ora.pg, "/running/typing"), ora.pg.content().count("tyPaper")]
         status(ora.pg, "/you")
         ora_panel = ora.pg.evaluate("() => !!document.getElementById('runTitle')")
         pg = mira.pg
@@ -1438,6 +1440,9 @@ with sync_playwright() as p:
         panel = pg.evaluate("() => { const t = document.getElementById('runTitle'); return t ? t.nextElementSibling.textContent : null; }")
         old_panels = pg.evaluate("() => !!(document.getElementById('repTitle') || document.getElementById('invTitle'))")
         run_st = status(pg, "/running")
+        try_door = pg.evaluate("() => { const a = document.querySelector('[aria-labelledby=runTry] a.btn'); return a && new URL(a.href).pathname; }")
+        admin_try = [status(pg, "/running/typing"), pg.evaluate("() => { const q = document.querySelector('#tyPaper .bl-field'), a = document.querySelector('.ty-bar a'); return [!!q, a && new URL(a.href).pathname]; }")]
+        status(pg, "/running")
         run_row = pg.evaluate("""() => { const r = document.querySelector('[aria-labelledby=runNeeds] .key'); if (!r) return null;
             const a = r.querySelector('a.btn'); return { name: r.querySelector('.key-name').textContent.trim(),
             go: a && a.textContent.trim(), href: a && new URL(a.href).pathname }; }""")
@@ -1470,6 +1475,9 @@ with sync_playwright() as p:
               run_st == 200 and anon_run == 404 and not_admin_run == 404 and ora_panel is False
               and run_row == {"name": "3 reports open", "go": "See", "href": "/reports"},
               f"admin {run_st}; signed out {anon_run}; not an admin {not_admin_run}, panel {ora_panel}; first row {run_row}")
+        check("what is being made is the admin's to try (a page of its own, its door on Running Blooby, a way back on it): to anybody else it is a page that is not there",
+              admin_try == [200, [True, "/running"]] and try_door == "/running/typing" and anon_try == [404, 0, True] and not_admin_try == [404, 0],
+              f"admin {admin_try}, door {try_door}; signed out {anon_try}; not an admin {not_admin_try}")
         check("Running Blooby says how quickly pages answer, from the pages it has answered: a figure in seconds",
               bool(pace_row) and re.fullmatch(r"Pages answer in (under 0\.1 s|about \d+\.\d s)", pace_row) is not None,
               f"{pace_row!r}")

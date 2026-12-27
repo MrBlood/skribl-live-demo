@@ -80340,3 +80340,50 @@ asked of the iPhone's engine, and the agreed page's source), cal/speed-rigs, cal
 
 THE NEXT SESSION'S FIRST MESSAGE is in docs/NEXT-SESSION.md, for the owner to paste. This session was the last one another could open; a session the owner opens
 themselves can open others again.
+
+## After v331 -- Typing a Bloob, tried first: a real field under the ink, and Apple's own iPhone to try it on (FUTURE.md 6az, before its first step; Dec 27, about 9:30 AM to 10:50)
+
+THE OWNER'S WORDS FOR IT, in the note that opened the session: "Start with typing on my iPhone." Nothing of the Bloob is in the Pad yet: this is the
+hard part alone, on a page of its own for the owner to try (Settings, Running Blooby, To try; `/running/typing`, the admin's alone).
+
+THE PLAN OF THAT MORNING WAS A HIDDEN FIELD AND A CARET OF OUR OWN, since a phone's own caret, handles and magnifier "would stand in the wrong places"
+over letters that are strokes. IT IS THE OTHER WAY ROUND NOW: THEY STAND IN THE RIGHT ONES. The field lies exactly over the ink, and is set in a face
+made on the spot (`lib/bloob.js` widths: a TrueType file of a few KB, in the page's memory, never fetched) that has no ink, only widths, each character
+as wide as its letter is written in the style picked, one's own hand among them. So the phone's own letters are there, unseen, under ours: a tap, a held finger
+and its magnifier, two taps and the two handles, Cut, Copy, Paste, corrections, dictation, a keyboard's arrows, a screen reader and Undo are the phone's
+own work, and land on the ink. What is ours is the caret, since a phone's own is late when the paper moves.
+- HOW NEAR: each letter of the field drawn as a box and read off the paint against its ink, five styles, three sizes, three ways of lining up: 0.4 px at the worst.
+- A HAND HAS TWO TRIES AT SOME LETTERS (e, t, a ...), of two widths; a field has one width a letter. Both stand in the middle of the two's mean.
+- WHERE A LINE BREAKS IS ASKED OF THE PAGE, a second copy of the field's text out of sight: worked out by us as well, it would one day differ by a word.
+- A CHARACTER NO STYLE HAS (an emoji, another alphabet) stays in the words and is shown in the phone's own face, in the words' ink. Text leaves such out.
+- WORDS PAST THE PAPER'S FOOT GO ON, and the paper scrolls to the line being written. A poem or a song's words are longer than the paper more often than not,
+  and nothing had been said of it: NOT ASKED OF THE OWNER YET, and theirs to say once they have felt it.
+- THE LINES STAND 2.25 CAPITALS APART (Text's own are 1.7; the agreed pictures' four lines were 2.9, with which a song shows six lines on the paper).
+
+AN iPHONE TO TRY IT ON, AT LAST. GitHub's Macs run Apple's own iPhone 17 simulator (iOS 26.5: its engine, its keyboard, its magnifier), and a standard Mac
+costs a public repository nothing (GitHub's own billing page, read that morning). It is on `cal/lab-iphone-engine`, harness/lab/iphone: push a page with
+[iphone] in the commit's message, and about ten minutes later what it said and its pictures are in the job's log. It answers what this box and Playwright's
+WebKit never could. NOT A PHONE all the same: no real finger, no dictation, no pace (its keys come a second apart).
+WHAT IT FOUND, all four unseen here:
+- THE WORDS STOOD TOO HIGH. The paper's room over the keys was read off boxes that were half way through their glide, since a phone says twice that its keyboard is
+  coming. Where a thing is LAID OUT is asked now, whatever is moving it.
+- A CHOSEN WORD HAD NO HANDLES. An iPhone colours them, and the word, as it would the caret, and ours is drawn by us, so the field's could not be seen. With a word chosen
+  the field gives it Skribl purple, and the phone's own handles are in it.
+- A LINE BROKE INSIDE A WORD ("every s / ingle day"). That engine gives a line's first letter two boxes, an empty one at the end of the line before and then its own;
+  the first was believed. Main asks WebKit this after every merge now (`webkit_smoke.py`, A BLOOB).
+- UP, DOWN AND UP AGAIN, on a phone slow to bring its keyboard: nine tenths of a second was waited for it. Over two now, and one that never comes is not looked for again.
+AND SEEN THERE WORKING: a first tap at a word's end, two taps and the handles, Cut, Copy, Paste and Replace, "teh cat" corrected to "The cat", the magnifier with our own ink in it,
+a tall paper with its line over the tools, and everything back where it was after the ✓.
+
+A PHONE'S PAGE IS NOT SLID: the first tap is the page's own, asked for with `preventScroll`, and WebKit's own source says why it works
+(WKContentViewInteraction.mm, `_zoomToRevealFocusedElement` returns before it scrolls or magnifies). Every tap after it is the phone's own.
+
+PACE, a phone four times slower than this box: a letter shows in 11 ms with a line or two written, 16 with a thousand letters, 31 with three thousand.
+
+CHECKED: `verify_bloob.py`, 36 rows. SHOWN RED: twenty-four breaks, each part taken out on a copy with a server of its own. Three stayed green, and each said something: the ink moved
+aside from its letters and nothing noticed (every row held the field to where the ink was TOLD to go: the ink itself is read off the canvas now); what stands after an emoji
+was only asked to be further on; and a line of the stylesheet that nothing needed, which is out. `lib/textwrite.js` lays lines out as it did, and takes ones laid out already.
+
+AGAINST THE PILLARS: powerful, everything a phone can do with words; playful, they are written in five hands as you type; simple, there is nothing to
+learn, since it is a phone's own typing; kind, a mistake is mended as it is everywhere else. BECOMING YOURSELF: it is only a way to write, and it gets out of the way.
+WHAT IT DOES TO THE PAD AND FLIP: nothing yet; one file for both.

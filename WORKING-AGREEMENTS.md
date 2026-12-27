@@ -688,6 +688,17 @@ that local run is what justifies CI's PR-side trim.
   thirty-six rows, forty-two breaks and eighty suites green, and rehearsed,
   was told to the owner as "Fixed for the Pad"; its cold read found seven
   faults, two of them ways to lose a wrapping paper.)
+- **APPLE'S OWN iPHONE, FOR WHAT ONLY AN iPHONE CAN SAY** (Dec 27): its
+  keyboard, its magnifier, a chosen word's handles, a page under the
+  keyboard. GitHub's standard Macs run Apple's iPhone 17 simulator, and cost
+  a public repository nothing (GitHub's own billing page: "The use of standard
+  GitHub-hosted runners is free: In public repositories"; a "large" or
+  "xlarge" Mac bills, so never one). On `cal/lab-iphone-engine`,
+  harness/lab/iphone: a page in harness/lab/type, what a finger does in
+  `Typing.swift`, `[iphone]` in the commit's message; about ten minutes later
+  the job's log has what was said and the pictures (`read.py` puts them back
+  together). Its first day it found four faults nothing here could show. It is
+  slow (a key a second) and has no finger, no dictation and no owner's eye.
 - **WHAT ONE PAGE KEEPS FOR ANOTHER IS ASKED OF THE iPHONE'S ENGINE, IN THE
   APP, WITH ITS WORKERS THERE, before a word of it is said to the owner.**
   WebKit keeps three sets of copies (for a page with a service worker behind
