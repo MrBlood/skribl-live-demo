@@ -855,3 +855,14 @@ Open Blooby from its Home Screen icon for these.
       it with the pictures: its Viewport line says what the phone takes
       its screen for. Swiping the app away and opening it again puts the
       bar right.
+
+## The Pad's files, while the splash plays (Dec 26)
+
+What only the phone can say: this box and GitHub have the iPhone's engine,
+not an iPhone (`DECISIONS.md`, "The Pad's files come while the splash plays").
+
+- [ ] The day something new has gone live: swipe the app away, open it, let
+      the splash play to its end, tap Make → Draw at once → the Pad is there
+      about as quickly as it is any other time, not after a long "Opening
+      the Pad…". The splash moves as it always has.
+- [ ] Then airplane mode, and open the Studio → Draw → the Pad still opens.

@@ -681,6 +681,15 @@ that local run is what justifies CI's PR-side trim.
   thirty-six rows, forty-two breaks and eighty suites green, and rehearsed,
   was told to the owner as "Fixed for the Pad"; its cold read found seven
   faults, two of them ways to lose a wrapping paper.)
+- **WHAT ONE PAGE KEEPS FOR ANOTHER IS ASKED OF THE iPHONE'S ENGINE, IN THE
+  APP, WITH ITS WORKERS THERE, before a word of it is said to the owner.**
+  WebKit keeps three sets of copies (for a page with a service worker behind
+  it, for one with none, by a worker itself) and lends none to another; Chrome
+  lends them all. The splash idea was measured at three seconds saved, in
+  Chrome, its workers blocked by the rig, and would have given an iPhone's app
+  the download and nothing else; CI's walk (`webkit_smoke.py`) said so. Where
+  this box has no engine, a side branch with one small workflow of its own asks
+  it in five minutes, for nothing, and is never merged.
 - **A CHECK ASKS FOR A PAGE AT THE ADDRESS PEOPLE USE.** Ninety suites had asked
   "/" for the Pad six weeks after it stopped being the Pad's at blooby.app.
 - All work goes on the branch the session names; it is reused across PRs.

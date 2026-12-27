@@ -3185,7 +3185,10 @@ Later, when it's calm
     post box at 500,915 of 530,000 and Flip at 506,033 of 560,000. WHAT EACH OF
     THE REST WEIGHS on the Pad, Dec 26, as it is sent: music 49 KB, posting 45,
     watercolor 18, Text 17, recolor 13, the card on a button 12, export 11, the
-    photo 8, the eyedropper 6. THE OWNER, Dec 24, shown
+    photo 8, the eyedropper 6. AND THE PAD'S FILES COME WHILE THE
+    SPLASH PLAYS (Dec 26, the owner's idea; DECISIONS.md, by that name), so in
+    the app what is left here is felt only where the splash was cut short, in
+    a tab, and in Flip, whose own files wait still: the same could bring them. THE OWNER, Dec 24, shown
     an outside audit's measure of the editors' files sent as about eight
     (6bi, its speed notes; our own "eight files" of Dec 20), and asked
     whether to stay: "Yes, stay on drawing first".
