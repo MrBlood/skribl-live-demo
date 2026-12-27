@@ -157,9 +157,9 @@ with sync_playwright() as pw:
                 p.pg.wait_for_timeout(400)
                 at = p.pg.evaluate("() => [...document.querySelectorAll('.mode-side')].map((x) => { const r = x.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })")
                 for k, (x, y, w, h) in enumerate(at):
-                    im = Image.open(io.BytesIO(p.pg.screenshot(clip={"x": x + (27 if k == 0 else w - 24.8), "y": y - 3, "width": 1, "height": h + 7}, scale="device"))).convert("RGB")
+                    im = Image.open(io.BytesIO(p.pg.screenshot(clip={"x": int(x + (27 if k == 0 else w - 24.1)), "y": y - 3, "width": 1, "height": h + 7}, scale="device"))).convert("RGB")
                     runs = []
-                    for c in (im.getpixel((0, i)) for i in range(im.height)):
+                    for c in (im.getpixel((dsf // 2, i)) for i in range(im.height)):
                         if runs and max(abs(a - q) for a, q in zip(runs[-1][0], c)) <= 3:
                             runs[-1][1] += 1
                         else:
@@ -209,7 +209,8 @@ with sync_playwright() as pw:
               and said[0]["last"] > wide * .97 and said[1]["last"] < wide * .03, json.dumps([said, wide]))
         # Its first frame and its last, held, against the page at rest: nothing hops as it sets out or lands, and nothing is left behind (Keep drawing goes
         # with its drawing). The tabs and the whole paper, on a phone too, whose paper may stand on half a pixel.
-        HELD = """(to) => { document.querySelector('.mode-side[data-side="' + to + '"]').click(); return new Promise((ok) => { const go = () => { const m = document.querySelector('.mode-move'); if (!m) return requestAnimationFrame(go); window.RUNS = document.getAnimations().filter((a) => a.effect.getTiming().duration === 480 && a.effect.getKeyframes().length > 20); hold(0).then(() => ok(RUNS.length)); }; go(); }); }"""
+        HELD = """(to) => { const later = window.setTimeout; window.setTimeout = (f, ms, ...a) => later(f, ms === 980 ? 6e4 : ms, ...a);      // (it lands by itself in a second: held, it waits)
+            document.querySelector('.mode-side[data-side="' + to + '"]').click(); return new Promise((ok) => { const go = () => { const m = document.querySelector('.mode-move'); if (!m) return requestAnimationFrame(go); window.setTimeout = later; window.RUNS = document.getAnimations().filter((a) => a.effect.getTiming().duration === 480 && a.effect.getKeyframes().length > 20); hold(0).then(() => ok(RUNS.length)); }; go(); }); }"""
         from PIL import Image, ImageChops
         import io
         off, kept = [], p
@@ -774,6 +775,20 @@ with sync_playwright() as pw:
                 check("...turned back while writing, the bar, the paper and the tools are where the drawing has them", end["paper"] == rest["paper"] and end["bar"] == rest["bar"] and left == [[], 0] and not end["over"] and not end["away"], json.dumps([left, end, rest]))
             p.ctx.close()
 
+        # Safari's own card, "Keep it on your Home Screen", stood over the styles, and a press on one was a press on it (Apple's own iPhone).
+        p = Pad(b, **PHONE)
+        p.pg.evaluate("() => { document.getElementById('homeScreenBanner').hidden = false; }")
+        card = [p.pg.evaluate("() => getComputedStyle(document.getElementById('homeScreenBanner')).opacity")]
+        p.turn()
+        p.pg.click("#blStyleBtn")
+        waits.settle(p.pg, 700)
+        card += p.pg.evaluate("() => [...document.querySelectorAll('#blStyles [data-style], #blTiles .dp-tile')].map((e) => { const r = e.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!at && e.contains(at); })")
+        p.pg.evaluate("() => SkriblSides.turn('skribl')")
+        waits.until(p.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'skribl'"), "the drawing")
+        waits.settle(p.pg, 400)
+        card.append(p.pg.evaluate("() => getComputedStyle(document.getElementById('homeScreenBanner')).opacity"))
+        check("Safari's card about the Home Screen is not over the words' drawers: every style and tile is what a press on it meets; and it is there again with the drawing", card == ["1"] + [True] * 7 + ["1"], json.dumps(card))
+        p.ctx.close()
         # What Done says comes in under the tabs, never on them: Bloob is there to be pressed the moment a drawing is finished (and so with every line said).
         lay = []
         for kw in (PHONE, DESK):
@@ -840,6 +855,20 @@ with sync_playwright() as pw:
         p.pg.wait_for_timeout(600)
         p.turn("skribl")
         check("...looked at and turned from, nothing is sent; a word more, and it is", quiet and len(sent) == n + 1 and sent[-1][2]["bloob"]["text"] == "First the words, then more", json.dumps([quiet, n, len(sent), sent[-1][2]["bloob"] and sent[-1][2]["bloob"]["text"]]))
+        # Typed, and the app put away before the paper was turned back: the Studio has them the next time it is.
+        p.turn(); p.write(", and later"); p.flush()
+        n = len(sent)
+        p.pg.close()
+        p = Pad(b, ctx=c, before=again)
+        waits.until(p.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'bloob'"), "its words again")
+        for _ in range(80):      # (what is owed goes a few seconds after the page opens)
+            if len(sent) > n:
+                break
+            p.pg.wait_for_timeout(100)
+        p.turn("skribl")
+        p.pg.wait_for_timeout(500)
+        check("...typed, and the app put away in the middle: the Studio is sent them as it opens the next time, once", len(sent) == n + 1 and sent[-1][1] == "d1" and sent[-1][2]["bloob"]["text"] == "First the words, then more, and later", json.dumps([n, len(sent), sent[-1][1], sent[-1][2]["bloob"]]))
+        n = len(sent) - 1
         p.pg.evaluate("() => { finishedRecording = false; beginRecording(true); }")
         p.line(.5, .7, done=False)
         p.turn(); p.turn("skribl")
@@ -852,6 +881,16 @@ with sync_playwright() as pw:
         p.turn(); p.pg.keyboard.press("Control+a"); p.pg.keyboard.press("Backspace"); p.turn("skribl")
         p.pg.wait_for_timeout(600)
         check("...rubbed out, the save says there are none (null), which a page from before there was a back never says", "bloob" in sent[-1][2] and sent[-1][2]["bloob"] is None and len(sent) == n + 2, json.dumps([len(sent), sent[-1][2].get("bloob", "unsaid")]))
+        p.pg.close()
+        # New, straight from the words: the menu opens and they are sent, before there is a new drawing to be sent in their place.
+        p = Pad(b, ctx=c, before=again)
+        waits.until(p.pg, "() => document.querySelector('.mode-side') && !SkriblSavedDrafts.keeping()", "the piece")
+        p.turn(); p.pg.evaluate("() => { SkriblSides.words.start(); document.execCommand('selectAll'); }"); p.pg.keyboard.type("Last words")
+        n = len(sent)
+        p.pg.click("#menuBtn"); p.pg.click("#menuNewTile"); p.pg.wait_for_timeout(350); p.pg.click("#clearMenuItem")
+        waits.until(p.pg, "() => !bloobKept()", "a new one")
+        p.pg.wait_for_timeout(500)
+        check("New pressed straight from the words: the Studio has every one of them", len(sent) == n + 1 and sent[-1][2]["bloob"]["text"] == "Last words", json.dumps([len(sent) - n, sent[-1][2].get("bloob")]))
         p.pg.close()
         # Released from the Studio: let go with the post only if the post has all of it.
         store["d1"]["payload"]["bloob"] = {"v": 1, "at": 7, "text": "Mine", "look": {}}
@@ -881,6 +920,11 @@ with sync_playwright() as pw:
           return [inks[2] === inks[0] && inks[1] !== inks[0] && !/^0:/.test(inks[0]), bloobKept().look.style, SkriblSides.words.look().style]; }""")
         p.write("!")
         check("words in a hand this device has not got are shown in Skribl's, and are still in Yours in what is kept, a letter more or none", got == [True, "yours", "yours"] and p.pg.evaluate("() => bloobKept().look.style") == "yours", json.dumps(got))
+        # A phone cuts a paste off where the room ends, without a word: it is said.
+        p.pg.evaluate("() => { document.getElementById('toast').textContent = ''; SkriblSides.words.start(); document.execCommand('selectAll'); document.execCommand('insertText', false, 'and so on '.repeat(700)); }")
+        p.pg.wait_for_timeout(200)
+        full = p.pg.evaluate("() => [bloobKept().text.length, document.getElementById('toast').textContent]")
+        check("a paste longer than the paper holds is cut where a phone cuts it, and it is said", full == [5000, "A Bloob holds 5,000 letters, and this one is full."], json.dumps(full))
         p.pg.evaluate("() => bloobLaid({ v: 1, at: 1, text: 'x'.repeat(9000) + ' the end', look: {} })")
         p.pg.wait_for_timeout(200)
         check("more words than can be typed here are kept whole", p.pg.evaluate("() => [SkriblSides.words.field.value.length, serializeAutosave().bloob.text.endsWith('the end')]") == [9008, True], json.dumps(p.pg.evaluate("() => SkriblSides.words.field.value.length")))

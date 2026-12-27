@@ -20,7 +20,8 @@
  *     ed.play           { wrap, button, face(on) }  the bar's Play, and how it is made to say Stop;  ed.rate(ms)  how fast to watch
  *     ed.size(), paper(), ground(canvas)   the drawing's size, its paper's colour, and its paper's grain laid on a canvas
  *     ed.leaves(to)     about to turn to 'bloob' or 'skribl': false, and it does not;  ed.turned(to)  it has
- *     ed.changed(b)     { v, at, text, look }, or null when there are no words
+ *     ed.changed(b)     { v, at, text, look }, or null when there are no words;  ed.rests()  the writing has stopped
+ *     ed.full(n)        the paper holds n letters, and what was typed or pasted fills it
  *     ed.hand()         Make yours and Edit your hand: go there, to come back to the words
  *     ed.free(target)   a key pressed there is a control's own (a button reached by Tab keeps Space)
  *     ed.places()       the drawing's own tools, first to last: on a phone the words' stand where they do
@@ -107,6 +108,7 @@
         if (why === 'look') keepLook();
         sync();
       },
+      full: function (n) { if (ed.full) ed.full(n); },
       played: function (on) { ed.play.face(on); body.classList.toggle('bl-playing', on); }
     });
     var field = words.field;
@@ -281,6 +283,7 @@
     }, true);
     // Writing ends a watching, and puts a phone's drawer away: the keyboard stands where it was.
     field.addEventListener('focus', function () { if (words.isPlaying()) words.stop(); if (tray()) ed.drawers.open(null); });
+    if (ed.rests) field.addEventListener('blur', ed.rests);
     ['beforeinput', 'compositionstart', 'compositionend', 'paste', 'cut', 'blur'].forEach(function (k) { field.addEventListener(k, function (e) { note(k + (e.inputType ? ' ' + e.inputType : '')); }); });
 
     /* ---- The paper has another size on the screen ---- */

@@ -411,6 +411,8 @@
       if (typed && /\s$/.test(e.data || '')) lastWhy = 'a word';      // (a word and the space after it are one)
       last = state();
       draw('typed');
+      // (A phone cuts a paste off at the end of the room without a word.)
+      if (field.value.length >= MOST && hooks.full) hooks.full(MOST);
       if (hooks.changed) hooks.changed('words');
     });
     function moveOn() { if (doc.activeElement === field) { if (last) { last.a = field.selectionStart; last.b = field.selectionEnd; } point(); follow(); } }
