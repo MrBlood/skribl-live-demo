@@ -2629,9 +2629,12 @@ function showToast(msg, anchorEl, action) {
   // there (lib/drawerdetent.js), and the fallback sat on its tools, the
   // other place this rule keeps clear. (The player has no toolbar:
   // toolBarEl is null there.)
+  // ...and under the paper's two tabs, which are pressed (_skribl_mode_tab.html): Done's own line lay on them.
+  const sides = document.querySelector('.mode-pair');
   const belowHeader = () => {
-    const h = box(head), d = box(toolBarEl);
+    const h = box(head), d = box(toolBarEl), t = box(sides);
     let y = h && h.bottom > 0 ? h.bottom : 0;
+    if (t && t.top < y + 8 + toast.offsetHeight) y = Math.max(y, t.bottom);
     if (y && d && d.top < y + 8 + toast.offsetHeight) y = Math.max(y, d.bottom);
     toast.style.position = 'fixed';
     toast.style.top = y ? Math.round(y + 8) + 'px' : 'calc(16px + env(safe-area-inset-top))';
@@ -2648,7 +2651,7 @@ function showToast(msg, anchorEl, action) {
       const r = box(el);
       return r && t.top < r.bottom && t.bottom > r.top && t.left < r.right && t.right > r.left;
     };
-    if (hits(head) || hits(toolBarEl)) belowHeader();
+    if (hits(head) || hits(toolBarEl) || hits(sides)) belowHeader();
   } else {
     belowHeader();
   }

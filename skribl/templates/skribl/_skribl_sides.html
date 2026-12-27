@@ -4,7 +4,7 @@
    once the page is up and idle, so it is on the phone should the signal go, and
    PUT IN THE PAGE when it is asked for: a press on the tab, or a drawing that
    was left on its words (editor_draft.js). `side_script` is the editor's own
-   half (editor_bloob.js). After _skribl_vendor.html, whose loader it uses.
+   half (editor_bloob.js). After _skribl_vendor.html, whose list of files it adds to.
 
      skriblSide('bloob' | 'skribl', itself)   turn the paper over; a promise of true
                                       once it is on its way, false if it did not go.
@@ -37,16 +37,20 @@
       document.head.appendChild(l);
     });
   }
+  {#- All four at once, run in this order (async = false), and all four again where one did not come: each only says what it is, and the last starts
+      them, if it has them all. NEVER THROUGH A `preload`: the iPhone's engine keeps one that failed, and every later asking for the same file is
+      answered with it, so once lost it was lost until the page was opened again. #}
+  function script(n) {
+    return new Promise(function (ok, no) {
+      var s = document.createElement('script');
+      s.async = false; s.src = V[n];
+      s.onload = ok; s.onerror = function () { s.remove(); no(new Error(n + ' did not come')); };
+      document.head.appendChild(s);
+    });
+  }
   window.skriblLoadSides = function () {
     if (coming) return coming;
-    ALL.forEach(function (n) {
-      var l = document.createElement('link');
-      l.rel = 'preload'; l.as = 'script'; l.href = V[n];
-      document.head.appendChild(l);
-    });
-    coming = Promise.all([sheet(), ALL.reduce(function (before, n) {
-      return before.then(function () { return window.skriblLoadVendor(n); });
-    }, Promise.resolve())]).then(function () {
+    coming = Promise.all([sheet()].concat(ALL.map(script))).then(function () {
       if (!window.SkriblSides) throw new Error('it came, and would not start');
       return window.SkriblSides;
     });
