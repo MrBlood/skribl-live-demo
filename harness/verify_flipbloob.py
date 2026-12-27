@@ -672,7 +672,19 @@ with sync_playwright() as pw:
             lay.append(p.pg.evaluate("() => { const t = document.getElementById('flipChip').getBoundingClientRect(), s = document.getElementById('modeTab').getBoundingClientRect(), m = document.querySelector('.mode-side[data-side=\"bloob\"]').getBoundingClientRect(), at = document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2); return [Math.max(t.top - s.bottom, s.top - t.bottom), document.getElementById('modeTab').classList.contains('away'), !!at && !!at.closest('.mode-side'), t.width > 40]; }"))
             p.turn()
             p.ctx.close()
-        check("what is said is never on the two tabs, a phone (where there is room for it over them) and a desk (where it comes in under), and Bloob can be pressed while it is up", all(v[0] >= 0 and v[1:] == [False, True, True] for v in lay), json.dumps(lay))
+        # ...nor is a hint: the first visit's "New here?" hung over half of Bloob on a phone, and one said in the middle of a desk is where the tabs are.
+        for kw, say in ((PHONE, None), (DESK, "SkriblHints.show('a hint of this row', 'Drag anywhere to move the drawing. The faint page beneath is your reference.')")):
+            c = b.new_context(**kw)
+            g = c.new_page()
+            g.goto(FLIP)
+            waits.until(g, "() => window.__skriblBoot && __skriblBoot.flip && !document.getElementById('modeTab').hidden", "Flip")
+            if say:
+                g.evaluate("(s) => { SkriblHints.hide(); (0, eval)(s); }", say)
+            waits.until(g, "() => document.querySelector('.skribl-hint.in')", "the hint")
+            waits.settle(g, 500)
+            lay.append(g.evaluate("() => { const t = document.querySelector('.skribl-hint').getBoundingClientRect(), s = document.getElementById('modeTab').getBoundingClientRect(), m = document.querySelector('.mode-side[data-side=\"bloob\"]').getBoundingClientRect(), at = document.elementFromPoint(m.right - 12, m.top + m.height / 2); return [Math.max(t.top - s.bottom, s.top - t.bottom, t.left - s.right), document.getElementById('modeTab').classList.contains('away'), !!at && !!at.closest('.mode-side'), t.width > 40]; }"))
+            c.close()
+        check("what is said is never on the two tabs, a phone (where there is room for it over them) and a desk (where it comes in under), a hint no more than a line of words, and Bloob can be pressed while it is up", len(lay) == 4 and all(v[0] >= 0 and v[1:] == [False, True, True] for v in lay), json.dumps(lay))
 
     @part(11)
     def _():

@@ -826,6 +826,21 @@ with sync_playwright() as pw:
             lay[-1].append(p.pg.evaluate("""() => { showToast('Said'); return new Promise((ok) => setTimeout(() => { let n = 0, least = 1e9; const c = new MessageChannel(), go = () => requestAnimationFrame(() => c.port2.postMessage(0));
               c.port1.onmessage = () => { least = Math.min(least, document.getElementById('toast').getBoundingClientRect().top - document.getElementById('modeTab').getBoundingClientRect().bottom); if (n++ < 12) go(); else ok(least); }; showToast('Said again, over it'); go(); }, 400)); }"""))
             p.ctx.close()
+        # A HINT THAT HANGS UNDER THE BUTTON IT IS ABOUT has that button's place, not one under the tabs: "Tap Done when you're finished", at somebody's first line,
+        # lay on both of them. They give way to it, and are there again as it goes. (Shown to nobody who automates a browser, unless it is asked for.)
+        p = Pad(b, before=lambda g: g.add_init_script("window.__skriblTakeHintForce = true;"), **PHONE)
+        p.line(done=False)
+        waits.until(p.pg, "() => document.querySelector('.skribl-hint--under.in')", "the hint about Done")
+        waits.settle(p.pg, 500)
+        AWAY = "() => [getComputedStyle(document.getElementById('modeTab')).opacity, document.getElementById('modeTab').classList.contains('away')]"
+        gave = p.pg.evaluate(AWAY)
+        p.pg.click("#recordBtn")
+        waits.until(p.pg, "() => !document.getElementById('modeTab').classList.contains('away')", "the tabs again", 6000)
+        waits.settle(p.pg, 500)
+        back = p.pg.evaluate(AWAY)
+        p.turn()
+        check("a hint that hangs under Done (somebody's first line) is not on the tabs: they give way while it is up, and are there again, to be pressed, once Done is", gave == ["0", True] and back == ["1", False] and not p.errs, json.dumps([gave, back, p.errs]))
+        p.ctx.close()
         check("what is said (Done's line, any other) comes in under the two tabs, a phone and a desk, and Bloob can be pressed while it is up", all(v[0] >= 4 and v[1:4] == [False, True, "bloob"] and v[4] >= 0 for v in lay), json.dumps(lay))
 
     @part(12)

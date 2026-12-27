@@ -139,9 +139,10 @@
   // A line of words lying on the tab's place (the Pad's toast, Flip's chip: there while they `show`), or a
   // pill (Draw back's, Draw along's: there while it is in the page), or THE NAME'S BAR (Dec 23, the tab's
   // first day: the menu's Save opens it under the header, its card ends 12px over the paper on a phone, and
-  // the tab, 17 tall, stood 5px into it).
+  // the tab, 17 tall, stood 5px into it). OR A HINT THAT HANGS UNDER THE BUTTON IT IS ABOUT (Dec 27: "Tap Done when you're
+  // finished", at somebody's first line, lay on both tabs): its place is the button's, so the tabs give way until it goes.
   function saidOver(left, top, w, h) {
-    var says = doc.querySelectorAll('.toast, .da-pill, .name-shell.open');
+    var says = doc.querySelectorAll('.toast, .da-pill, .name-shell.open, .skribl-hint--under.in');
     for (var i = 0; i < says.length; i++) {
       var t = says[i];
       if (t.hidden || (t.classList.contains('toast') && !t.classList.contains('show'))) continue;
@@ -168,9 +169,9 @@
   }
   /* WHAT IS SAID GOES UNDER THE TWO TABS, never on them: they are pressed. Done's own line lay on both for the three seconds it is up, and Bloob could
      not be pressed the moment a drawing was finished (Apple's own iPhone, Dec 27). Here and not where a toast is placed, which is the link page's
-     to download too (app.js) and knows no tabs. */
+     to download too (app.js) and knows no tabs. A hint is said too (Flip's "New here?" lay over half of Bloob on a phone). */
   function under(left, top, w, h) {
-    [].forEach.call(doc.querySelectorAll('.toast'), function (t) {
+    [].forEach.call(doc.querySelectorAll('.toast, .skribl-hint:not(.skribl-hint--under)'), function (t) {
       if (t.hidden) return;
       var cs = global.getComputedStyle(t), b = t.getBoundingClientRect(), y = b.top - new global.DOMMatrixReadOnly(cs.transform).m42;     // (where it stands once it has come in)
       if (b.width > 0 && b.left < left + w && b.right > left && y < top + h + 8 && y + b.height > top) t.style.top = parseFloat(cs.top) + top + h + 8 - y + 'px';
@@ -247,7 +248,12 @@
     if (ground !== frame) look.observe(ground, { attributes: true, attributeFilter: ['style', 'class'] });
     // The theme changes the ring's ink on a dark ground.
     look.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    var moves = new global.MutationObserver(again);
+    // (The hints' bubble is one node, made the first time there is something to say: lib/hints.js.)
+    var hint = null;
+    var moves = new global.MutationObserver(function () {
+      if (!hint && (hint = doc.querySelector('.skribl-hint'))) moves.observe(hint, { attributes: true, attributeFilter: ['class', 'hidden'] });
+      again();
+    });
     moves.observe(header, { attributes: true, attributeFilter: ['class'] });
     var says = doc.querySelectorAll('.toast');
     for (var i = 0; i < says.length; i++) moves.observe(says[i], { attributes: true, attributeFilter: ['class', 'hidden'].concat(pair ? 'style' : []) });      // (one said over another is placed anew)
