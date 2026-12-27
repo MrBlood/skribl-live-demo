@@ -46,6 +46,7 @@
       if (drawing) return false;                      // (a line under the finger: it is finished first)
       if (to !== 'bloob') { hold(false); return true; }
       if (playing) stopPlayback();
+      if (previewingLoop) stopLoopPreview();          // (its button goes away with the music drawer)
       if (pickingColor) stopPicking();
       if (typeof exitReposition === 'function') exitReposition();
       if (window._skriblClosePadTune) window._skriblClosePadTune();

@@ -600,6 +600,12 @@ that local run is what justifies CI's PR-side trim.
   block, reached a host's page; and the sheet had been made again before
   that line went in, so `verify_seam` was red here first and was mended
   without the question it was asking.)
+- **WHAT STANDS ON THE PAPER'S EDGE, OR CHANGES THE PAPER'S SIZE, RUNS WHAT ELSE
+  OPENS THERE**: `verify_replayspeed`, `verify_drawerside`, `verify_musicdoors`,
+  `verify_visual`, `verify_tips` and `verify_hello`, on both editors. And it is
+  looked at with everything that opens from the bar open, a hint too: some hide
+  from a browser that is automated. (Main red after #1572, seven shards: the
+  two tabs lay over a desk's watching speeds, live for two hours.)
 - **A NEW CONTROL IN A DRAWER OR A BAR RUNS `verify_helpclaims`**: it reads the
   name of every one of them and asks that How it works describes it. (#1463,
   caught here with three.)
