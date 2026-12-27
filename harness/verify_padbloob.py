@@ -532,6 +532,39 @@ with sync_playwright() as pw:
             got = r.pg.evaluate("() => Object.keys(localStorage).filter((k) => k === 'skribl_autosave_v1' || /^skribl_autosave_v1:waiting:/.test(k)).map((k) => { const v = JSON.parse(localStorage.getItem(k)), d = k.includes(':waiting:') ? JSON.parse(v.data) : v; return d.bloob ? d.bloob.text : null; }).filter(Boolean).sort()")
             check(f"one drawing open in two tabs, words {how}: nothing that was typed is dropped as a copy too many", [w for w in want if w in got] == want, json.dumps(got))
             p.ctx.close()
+        # CLOSED IN ONE BREATH, the second not yet told what the first has just written (Safari tells it a moment late: made to happen here by leaving
+        # the second with what it last read).
+        LATE = """() => { const K = 'skribl_autosave_v1', was = { [K]: localStorage.getItem(K), [K + ':owner']: localStorage.getItem(K + ':owner') }, get = Storage.prototype.getItem;
+          Storage.prototype.getItem = function (k) { return k in was ? was[k] : get.call(this, k); }; }"""
+        HERE = "() => Object.keys(localStorage).filter((k) => k === 'skribl_autosave_v1' || /^skribl_autosave_v1:waiting:/.test(k)).map((k) => { const w = k.includes(':waiting:'), v = JSON.parse(localStorage.getItem(k)), d = w ? JSON.parse(v.data) : v; return [w ? 'waits' : 'slot', (d.strokes || []).filter((q) => q.start).length, d.bloob ? d.bloob.text : null]; }).sort()"
+        breath = {}
+        for what in ("words", "lines"):
+            for late in (True, False):
+                p = Pad(b)
+                p.line()
+                if what == "words":
+                    p.turn(); p.write("Mine")
+                p.flush()
+                q = Pad(b, ctx=p.ctx)
+                q.pg.wait_for_timeout(700)      # (the first has answered it)
+                q.pg.evaluate("() => { clearAllWithUndo(); flushPadDraft(); }")
+                q.line(.5, .5)
+                q.flush()
+                if what == "words":
+                    p.write(" one")
+                else:
+                    p.pg.evaluate("() => { finishedRecording = false; beginRecording(true); }")
+                    p.line(.3, .7, done=False)
+                if late:
+                    q.pg.evaluate(LATE)
+                p.pg.close(); q.pg.close()
+                r = Pad(b, ctx=p.ctx)
+                r.pg.wait_for_timeout(900)
+                breath[f"{what}, {'told late' if late else 'told'}"] = r.pg.evaluate(HERE)
+                p.ctx.close()
+        mine = {"words": lambda v: any(x[2] == "Mine one" for x in v), "lines": lambda v: any(x[1] == 2 for x in v)}
+        check("...and both closed in one breath, the second not yet told of the first's save: what was typed or drawn an instant before is there at the next visit, with the other tab's, one copy of each",
+              all(mine[k.split(",")[0]](v) and any(x[1] == 1 and x[2] is None for x in v) and len(v) == 2 for k, v in breath.items()), json.dumps(breath))
 
     @part(7)
     def _():

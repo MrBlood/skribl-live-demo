@@ -92,6 +92,13 @@
  * left by a tab that had opened it and has gone. What is left: a tab asleep
  * before the other one opened.
  *
+ * TWO TABS CLOSED IN ONE BREATH (Dec 27; the iPhone's own engine, asked). Safari tells
+ * one tab what another has written a moment late. So the second to close took
+ * the slot for its own still, and wrote over the drawing the first had put
+ * there an instant before. A page put away with another about leaves its
+ * drawing where it would wait as well (write, `away`): whole in the slot at
+ * the next visit, as it is but for that, it goes without a word.
+ *
  * EACH DRAWING'S OWN BYTES (the developer audit of Dec 24, its fifth: "a
  * drawing can come back over another tab's photo"). A photo, a song and a
  * wrap's paper are too big for the slot, so their bytes go to the store
@@ -289,6 +296,9 @@
     var adopted = null;   // the owner record of the drawing this tab opened
     var frozen = false;   // set by "Open it": this page is about to reload
     var alive = {};       // writers that answered the roll call
+    var away = false;     // this page is being put away
+    global.addEventListener('pagehide', function () { away = true; }, true);
+    global.addEventListener('pageshow', function () { away = false; }, true);
     var chan = null;
     try {
       chan = new global.BroadcastChannel('skribl-tabs:' + key);
@@ -378,7 +388,10 @@
       try { s.setItem(OWNER, JSON.stringify({ w: me, at: Date.now() })); } catch (_) {}
       adopted = null;
       wrote = Date.now();
-      try { s.removeItem(WAIT + me); } catch (_) {}
+      try {
+        if (away && others) s.setItem(WAIT + me, JSON.stringify({ w: me, at: wrote, data: text, let: 1 }));
+        else s.removeItem(WAIT + me);
+      } catch (_) { try { s.removeItem(WAIT + me); } catch (e) {} }      // (no room for two: it is in the slot)
     }
 
     /* ONE DRAWING IN TWO TABS (the header). */
