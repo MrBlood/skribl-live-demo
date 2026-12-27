@@ -1210,8 +1210,8 @@ function bloobLaid(b, alone){
   const to = _bloob && alone ? 'bloob' : 'skribl';
   if(window.SkriblSides){ SkriblSides.put(_bloob); SkriblSides.turn(to); } else if(window.skriblSide) skriblSide(to, true);
 }
-// Words, and nothing drawn on any page: no line, no photo, no song.
-function bloobAlone(){ return !frames.some(f => f.strokes.length) && !flipHasMedia() && !storeOwes(); }
+// Words, and nothing drawn on any page: no line, no photo, no song (nor one still on its way back).
+function bloobAlone(){ return !frames.some(f => f.strokes.length) && !flipHasMedia(); }
 function bloobSmall(){ return _bloob && bloobAlone() && window.SkriblSides ? SkriblSides.picture(640) : null; }
 function bloobRests(){
   if(_bloobSent || !window.SkriblSavedDrafts) return;
