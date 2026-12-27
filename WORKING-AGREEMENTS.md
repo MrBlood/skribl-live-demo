@@ -135,6 +135,16 @@ the owner, who has the eye); and the checks and the record are means: about an
 hour a day on the checks, said when it is spent, and a red that is a check's
 is mended once it is shown, in a line, not a morning.
 
+**What is started next is what the owner named next** (Dec 26: "Are you
+getting hazy on the mission?"). Three hours into a session for speed nothing
+had reached Blooby. The first piece was in its second long run; Home's, which
+the owner had just put next ("yes fix Home next"), sat written and not run;
+and Cal had told them of starting on the piece after it. So the order is the
+owner's, in what is done and in what is said to them; a piece that is written
+and green goes in before the next one is opened; and an hour's run is weighed
+against what it holds up. Asked that, the honest answer is the mission in two
+plain sentences, then where the day drifted, then what changes now.
+
 **When the owner's usage runs out mid-work, come back and finish.** The owner,
 Nov 20: "if you ever stop because a session stalls due to me using all
 processing for a session wake up when it comes back and finish". (That night
@@ -460,7 +470,7 @@ code they describe changes; a config check before a release) and not its maratho
 ## Start here (read order for a new session)
 
 0. **`docs/MISSION.md`**: what we're doing here, in the owner's own words:
-   the mission, the vibe, every principle, and 231 of their quotes with their
+   the mission, the vibe, every principle, and 232 of their quotes with their
    sources. Read it first, and be ready to say it back to the owner. Then the
    newest "Handoff" entry at the bottom of `DECISIONS.md`: where things stand.
 1. **`START-HERE.md`**: the session primer and the tree's current state. Its
@@ -485,7 +495,9 @@ reading them over a long one carrying a compacted summary. AND OFFER IT: on Dec
 23 the owner had to ask ("We've compacted the conversation a bunch is there a
 way to start another session?"). At a natural stop in a long session, say so
 and offer the handoff, before it is asked. (Dec 24, again: the stop was a
-merge at 3:44 PM, and the owner asked at 4:35.)
+merge at 3:44 PM, and the owner asked at 4:35. Dec 26, a third time: the
+conversation had been shortened once, and the owner asked first, "We should
+start a new session when you can".)
 
 ## How work ships here
 
@@ -561,6 +573,15 @@ that local run is what justifies CI's PR-side trim.
   `verify_socialmute` and `verify_socialsafety`, which list the menu word for
   word: it opens your own post's ⋯ on a phone and reads how the sheet holds
   it. (Main red after #1273.)
+- **A SUITE THAT READS HOW IT WORKS WAITS FOR IT BY NAME** (`waits.help_in`):
+  its pages are not in the Pad's or Flip's page any more, they come once the
+  hand is still, as the ⋯ opens, or when they are asked for. BUT A ROW ABOUT
+  WHAT BRINGS THEM ASKS FOR NOTHING, and keeps the hand moving: the wait asks
+  for them itself. A change to when or how they come runs the twenty-six suites
+  that touch it (`grep -lE "helpWatch|helpDrawer|askAnswer|bookRoot|SkriblHelp"
+  harness/verify_*.py` finds most). (#1560: seven of them read it an hour too
+  soon, and the wait put in an eighth hid that the site's own "How the Pad
+  works" had stopped opening it at once.)
 - **WHAT THE PLAYER LOADS RUNS `verify_player_isolation` AND `verify_jsstrip`
   TOGETHER**: they hold the same script budget, each in its own copy, and the
   first also weighs the link page's HTML. A budget raised in one is raised in

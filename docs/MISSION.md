@@ -133,7 +133,7 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-231 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+232 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
 one added Dec 12 (the Studio), three Dec 13 (blooby.app only), three Dec 19
 (a drawing's words, the .bloob; tidying before a new session; a key for a
 certificate of authenticity), three Dec 20 (questions about direction:
@@ -147,8 +147,9 @@ while people watch, section 6; the question of the three days, section 7,
 22), three Dec 23 (the flourish as a real stroke, one of them said Dec
 11; section 3), two Dec 24 (an answer that did not reach them, section
 5; the question of that morning, section 7, 23), one Dec 25 (a button
-tells its outcome, section 4), and three Dec 26 (max effort, always, one of them
-said Dec 20, section 5; letters that are Blooby, section 3).
+tells its outcome, section 4), and four Dec 26 (max effort, always, one of them
+said Dec 20, section 5; letters that are Blooby, section 3;
+the question of that evening, section 7, 24).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold. The other files are edited above their lines, so
 a `FUTURE.md:2398` or a `WORKING-AGREEMENTS.md:93` is read at the commit of
@@ -641,3 +642,5 @@ In order, as far as the record allows; each with what came of it.
     - What came of it: two answers. Cal's, from an evening in the app: *nothing new; make what Blooby already does feel finished* (six jobs, each on a measure). The auditor's: a story to make true (somebody types a line of a poem, is interrupted, comes back, draws a hill; a friend draws a moon; the first artist sees what the friend saw), and four real finds, one of them a loss Cal had left. Then the owner's "can you integrate their ideas with ours?  consideration as an exercise.  is it kind advice?" (Cal: *yes, and kinder than I was about the lost words*), and "you can use your prompt": the two as one brief for a fresh session, `docs/THREE-DAYS.md`. The lost words were mended the same night.
 23. "I thought we were going to improve blooby -- efficiency, speed, ui/ux, Security, edge cases, performance, error handling.  Is that what we are doing?  Are we doing everything the best way?  Does it work?  Is it beautiful?" — Dec 24, about 7:05 AM, a few minutes after "Is all this work worthwhile?  Are you making blooby better?" (`DECISIONS.md:75944`), on a morning that had gone to three false alarms of the checks — `DECISIONS.md:75946`
     - What came of it: Cal's honest answer, against the owner's own seven words: *partly, and this morning, no* (edge cases, real work; speed measured and not improved; the look at every screen not begun; security not touched, and not in the brief at all); *the best way? No: too much of the time goes to the checks and the record*; and of the last two, *not to be said without looking*. Then the order turned round: Blooby used first-hand before its checks are tended, and the fixes in the owner's order (what breaks, security, speed, the looks), the checks kept to about an hour a day (WORKING-AGREEMENTS, *What a day's work is weighed against*).
+24. "Are you getting hazy on the mission?", then "What are we doing here?" — Dec 26, about 6:45 and 7:25 PM, three hours into the session for speed — `DECISIONS.md`, "Handoff, Dec 26 evening"
+    - What came of it: Cal's honest answers, *on the mission, no; on tonight's work, yes, a bit* (nothing had reached Blooby in three hours, and Cal had begun on the piece after the one the owner had just put next), and *we're making a place where people talk in drawings; tonight is one small part of that*. The rule it left is WORKING-AGREEMENTS', "What is started next is what the owner named next"; and "Yes, mock my idea after Home and Flip's photos": a drawing and its words on one canvas comes before the rest of the speed list.
