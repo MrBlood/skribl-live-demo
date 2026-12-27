@@ -26,6 +26,7 @@ LIVE = "const e = [...document.querySelectorAll('#try .ph')].find(x => getComput
 
 
 def shot(q):
+    q.add_style_tag(content='.tag{visibility:hidden}')
     q.wait_for_timeout(380)     # what fades under the paper has faded
     box = q.evaluate("() => { " + LIVE + " const r = e.querySelector('.pt-sheet').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
     return Image.open(io.BytesIO(q.screenshot(clip={"x": 0, "y": box[1] - 34, "width": 402, "height": box[3] + 36}))).convert("RGB")
@@ -39,13 +40,13 @@ def apart(a, b):
 bad = 0
 with sync_playwright() as p:
     b = getattr(p, ENG).launch()
-    for place in ("post", "pad"):
+    for place in ("home", "post", "pad"):
         for th in ("light", "dark"):
             c = b.new_context(viewport={"width": 402, "height": 860}, is_mobile=True, has_touch=True, device_scale_factor=2, color_scheme=th)
             q = c.new_page()
             q.goto(f"http://127.0.0.1:{srv.server_port}/index.html")
-            for way in sys.argv[2:] or ("glide", "ink", "folder"):
-                q.evaluate("(a) => { document.querySelector('#places [data-place=\"' + (a[1] === 'pad' ? 'post' : 'pad') + '\"]').click(); document.querySelector('#places [data-place=\"' + a[1] + '\"]').click(); document.querySelector('#ways [data-way=\"' + a[0] + '\"]').click(); document.getElementById('try').scrollIntoView(); }", [way, place])
+            for way in ("glide",):
+                q.evaluate("(a) => { document.querySelector('#places [data-place=\"' + (a[1] === 'pad' ? 'post' : 'pad') + '\"]').click(); document.querySelector('#places [data-place=\"' + a[1] + '\"]').click(); document.getElementById('try').scrollIntoView(); }", [way, place])
                 if place == "post":
                     q.wait_for_timeout(900)
                     q.evaluate("() => { " + LIVE + " e.querySelector('.pt-view').click(); }")       # stopped: nothing plays while it is looked at
@@ -69,7 +70,7 @@ with sync_playwright() as p:
                             mid = shot(q)
                     if place == "post":       # it plays on once it has landed: stop it before looking
                         q.evaluate("() => { const S0 = performance.now(); }")
-                    after = shot(q) if place == "pad" else None
+                    after = shot(q) if place != "post" else None
                     out, land = apart(before, first), apart(last, after) if after else None
                     # On a post the ink goes on writing as soon as the way has landed: there only the tabs are laid over one another.
                     if place == "post":

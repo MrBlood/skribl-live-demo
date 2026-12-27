@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>A drawing and its words</title>
-<meta name="claude:search" content="An interactive mock-up of a paper with two sides: a cat drawing that draws itself on the front, and a short handwritten poem that writes itself on the back. Two tabs stand on the paper's top edge; Skribl and Bloob; pressing the other goes from one side to the other in any of three ways (the paper's tab gliding along its edge with the drawing moving aside, the ink itself changing, a folder's cover), on a life-size phone in light and dark, on a post and in a drawing editor. Also shown full screen and on a computer. Lilac and cream, soft and hand-drawn.">
+<meta name="claude:search" content="An interactive mock-up of a drawing with a second side for its words. A cat drawing and a short handwritten poem share one sheet of paper, with two tabs, Skribl and Bloob, on its top edge; pressing the other makes the tab glide over and the drawing move aside. Tried on a life-size phone in a home feed, on a post and in a drawing editor, in light and dark, with pictures of a gallery, typing with a keyboard, a posting sheet, a flipbook editor and a computer. Lilac and cream, soft and hand-drawn.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="paper.css">
 <style>
@@ -20,8 +20,8 @@ p{margin:0 0 12px;max-width:62ch}.soft{color:var(--soft)}
 .seg button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 16px;border-radius:21px;font-weight:650;font-size:16px;display:flex;align-items:center;color:var(--soft)}
 .seg button[aria-pressed=true]{background:var(--lilac);color:var(--ink)}
 .seg button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}.pt-tab:focus-visible span{outline:2px solid var(--deep);outline-offset:3px;border-radius:5px}
-.say4{margin:0 0 14px;min-height:6em}.pick{color:light-dark(#5b3fd6,#b9a9ff);font-weight:750}
-@media(max-width:480px){.bar{gap:9px;justify-content:space-between}.themes button,.places button{padding:0 12px;font-size:15px}.ways{width:100%}.ways button{flex:1;justify-content:center}}
+.say4{margin:0 0 14px;min-height:4.6em}.bar{margin:14px 0 12px}.pick{color:light-dark(#5b3fd6,#b9a9ff);font-weight:750}
+@media(max-width:480px){.bar{gap:8px;justify-content:space-between}.themes button,.places button{padding:0 11px;font-size:15px}}
 .try{display:grid;grid-template-columns:auto;justify-content:start;gap:28px;margin-inline:-18px}
 .ph{position:relative;width:402px;height:812px;overflow:hidden;background:#f7f5fa;zoom:var(--fit,1)}
 .ph.dark{background:#0d0f16;--edge:#3f3863}.ph.light{--edge:#dad4ec}
@@ -44,50 +44,67 @@ table{border-collapse:collapse;font-size:15px;margin-top:14px;max-width:760px;wi
 @media(min-width:900px){.try{grid-template-columns:auto auto;margin-inline:0}.ph{border-radius:34px;box-shadow:0 0 0 1px var(--line)}.themes{display:none}}
 @media(max-width:899px){.ph.off{display:none}.desks{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.now.show{animation:none}.ph>.other{transition:none}}
+.tag{position:absolute;left:50%;bottom:13px;transform:translateX(-50%);height:40px;display:flex;align-items:center;gap:7px;padding:0 14px 0 10px;border-radius:20px;background:rgba(255,255,255,.68);-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);color:#3a24a8;font:600 14px system-ui,sans-serif;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 .5px rgba(20,23,29,.14),0 1px 2px rgba(10,6,30,.16);pointer-events:none;transition:opacity .16s ease;z-index:3}
+.tag.off{opacity:0}.yes{margin-top:18px}details{margin-top:60px;border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer;font-weight:700;font-size:19px;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}summary::-webkit-details-marker{display:none}summary::before{content:'';width:9px;height:9px;border-right:2.5px solid var(--deep);border-bottom:2.5px solid var(--deep);transform:rotate(-45deg);transition:transform .2s ease;margin:0 4px 0 2px}details[open] summary::before{transform:rotate(45deg)}
+ul.plain{margin:6px 0 0;padding:0 0 0 20px;max-width:62ch}ul.plain li{background:none;box-shadow:none;border-radius:0;padding:3px 0}ul.plain li::before{content:none}.shots.short img{aspect-ratio:402/470;object-fit:cover;object-position:0 100%}
+@media(prefers-reduced-motion:reduce){.tag,summary::before{transition:none}}
 </style>
 </head>
 <body>
 <main>
 <h1>A drawing and its words</h1>
-<p><b>The tabs say Skribl and Bloob now.</b> Tap them, there and back, on a post and then in the Pad.</p>
-<p class="soft">A mock over the real pages, at your phone's own size. Nothing is built.</p>
+<p><b>Everywhere the tabs would be.</b> Tap Skribl and Bloob on Home, on a post and in the Pad.</p>
 <div class="bar"><div class="seg themes" id="themes" role="group" aria-label="Light or dark">
   <button type="button" data-th="light" aria-pressed="true">Light</button><button type="button" data-th="dark" aria-pressed="false">Dark</button>
 </div><div class="seg places" id="places" role="group" aria-label="Where">
-  <button type="button" data-place="post" aria-pressed="true">On a post</button><button type="button" data-place="pad" aria-pressed="false">In the Pad</button>
-</div><div class="seg ways" id="ways" role="group" aria-label="How it changes">
-  <button type="button" data-way="glide" aria-pressed="true">Glide</button><button type="button" data-way="ink" aria-pressed="false">Ink</button><button type="button" data-way="folder" aria-pressed="false">Folder</button>
+  <button type="button" data-place="home" aria-pressed="true">Home</button><button type="button" data-place="post" aria-pressed="false">A post</button><button type="button" data-place="pad" aria-pressed="false">The Pad</button>
 </div></div>
 <p class="say4" id="say4" aria-live="polite"></p>
 <div class="try" id="try"><div class="ph light" data-th="light"></div><div class="ph dark" data-th="dark"></div></div>
 
-<h2>In the Pad and in Flip</h2>
-<p>The same two tabs, where the Pad's small one is today. Go to Bloob and the tools change with it: style, size, how the lines line up, undo, redo and ink. You type right on the paper, in any of Text's five styles, your own hand among them.</p>
-<div class="shots" id="pads"></div>
-<p class="soft" style="margin-top:14px">In Flip the first tab says Flip. The phone's keyboard comes up as you type, and is not drawn here.</p>
+<h2>The Gallery</h2>
+<p>A little lilac tab behind a picture says there's a Bloob. No word on it, and nothing moves to make room. It's the same on a profile and in your Studio.</p>
+<div class="shots" id="gals"></div>
 
-<h2>Full screen</h2>
-<div class="shots" id="toobs"></div>
+<h2>Writing on your phone</h2>
+<p>Tap the paper and the top bar slips away, so your words, their tools and the keyboard all fit. Press Aa and the styles come up in the keyboard's place.</p>
+<div class="shots" id="writes"></div>
 
-<h2>A tall drawing, where there is least room</h2>
-<p>This is what the tabs cost. A tall drawing already stands right down to the foot of a phone, so with words on its back it is 5% smaller. In the Pad, the tall page gives up 2%. A drawing with no words stays exactly as it is.</p>
-<div class="shots" id="talls"></div>
+<h2>When you post it</h2>
+<p>The picture has both tabs, so you can read your words over before they go. “Goes with it” is already chosen. “Just for me” keeps them to yourself: the second tab is there for you, and for nobody else.</p>
+<div class="shots" id="posts"></div>
 
-<h2>On a desk</h2>
+<h2>In Flip</h2>
+<p>One Bloob for the whole flip, not one a page. Your pages step aside while you write, and they're there again when you go back.</p>
+<div class="shots" id="flips"></div>
+
+<h2>On a computer</h2>
 <div class="desks" id="desks"></div>
 
-<h2>Four small questions</h2>
+<h2>Four things to say yes to</h2>
 <p>Each has my answer, so “all yes” is a whole reply.</p>
 <ol>
-  <li><b>What can go on Bloob, to begin with?</b><span>Words, in Text's five styles, any size and ink, on as many lines as you like. Pictures and sound later, if ever.</span></li>
-  <li><b>Do the words write themselves?</b><span>Yes, on the same play bar, in their own time. They stay words underneath, so they can be copied, searched, and read aloud to somebody who can't see the drawing.</span></li>
-  <li><b>Can you change them after you post?</b><span>Yes, like a post's words, and it says edited.</span></li>
-  <li><b>A title, a post's words, and now these. Which is which?</b><span>The title names it. The post's words are what you say to people. The words on the back are part of the art, and go wherever it goes.</span></li>
+  <li><b>Home</b><span>Both tabs stand on the card, only where there is a Bloob. The words are there whole, and ▶ writes them out.</span></li>
+  <li><b>The Gallery, a profile and the Studio</b><span>A little lilac tab behind the picture, with no word on it.</span></li>
+  <li><b>Writing on a phone</b><span>The top bar slips away while the keyboard is up, and comes back when it goes.</span></li>
+  <li><b>Posting</b><span>The Bloob goes with the drawing, unless you choose “Just for me”.</span></li>
 </ol>
+
+<details><summary>What you've already said yes to</summary>
+<ul class="plain">
+  <li>The tabs say Skribl and Bloob. In the editors they say Pad or Flip, and Bloob.</li>
+  <li>The tab glides to the word you press, and the drawing moves aside with it.</li>
+  <li>To begin with, a Bloob is words, in Text's five styles, any size and ink, on as many lines as you like.</li>
+  <li>The words write themselves, and stay words underneath, to be copied, searched and read aloud.</li>
+  <li>You can change them after you post, and it says edited.</li>
+  <li>The title names it, a post's words are what you say to people, and the Bloob is part of the art.</li>
+</ul>
+<div class="shots" id="seen"></div>
+</details>
 
 <h2>What was measured</h2>
 <table id="nums"></table>
-<p class="soft" style="margin-top:14px">Each tab is 28px tall and as wide as its word needs in your phone's own letters. A finger has 44px of it. On a phone a post with words sits 22px lower; on a desk nothing moves. The pictures lower down were taken on this machine, so their letters are its own. The cat, the names and the poem are the practice site's.</p>
+<p class="soft" style="margin-top:14px">This is a mock over the real pages, at your phone's own size, and nothing is built. With a Bloob, a card on Home is 26px taller, a post sits 22px lower on a phone, and a tall drawing is 5% smaller. On a computer the Pad's paper starts 12px lower, so the tabs stay clear of the blooby logo. A drawing with no Bloob stays exactly as it is, everywhere. The keyboard is drawn here, not photographed. The cat, the names and the poem are the practice site's.</p>
 </main>
 <script src="data.js"></script>
 <script src="paper.js"></script>
@@ -96,14 +113,14 @@ table{border-collapse:collapse;font-size:15px;margin-top:14px;max-width:760px;wi
 <script>{
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SIDES = [CAT, WORDS], END = SIDES.map(endOf);
-// Where the paper stands on each page: on a post it plays, in the Pad it is what somebody is in the middle of making.
-const PLACES = { post: { names: ['Skribl', 'Bloob'], left: 16, top: 210, w: 370, h: 277.5, r: 14 }, pad: { names: ['Pad', 'Bloob'], left: 12, top: 262, w: 378, h: 284, r: 24 } }, RAIL = 504.5, SAY = 535.5;
+// Where the paper stands on each page: on Home it waits whole, on a post it plays, in the Pad it is what somebody is in the middle of making.
+const PLACES = { home: { names: ['Skribl', 'Bloob'], left: 72, top: 297.5, w: 314, h: 235.5, r: 14 }, post: { names: ['Skribl', 'Bloob'], left: 16, top: 210, w: 370, h: 277.5, r: 14 }, pad: { names: ['Pad', 'Bloob'], left: 12, top: 262, w: 378, h: 284, r: 24 } }, RAIL = 504.5, SAY = 535.5;
 const TOLD = {
-  glide: ['The tab glides to the word you press, and the drawing moves aside with it.', 'Nothing is covered and nothing is undone, so it feels right in the Pad too.'],
-  ink: ['The drawing runs backwards off the paper, and the words write themselves in its place.', 'Lovely on a post. In the Pad it looks, for a moment, as if you had lost your drawing.'],
-  folder: ['A cover swings shut and opens on the other side.', 'From the site you sent. The boldest, and your drawing is behind it for a moment.']
+  home: ['On Home, both sides are there whole,', 'so you can read as you scroll. Tap the paper and it draws, or writes, itself.'],
+  post: ['On a post, the words write themselves,', 'and the play bar is theirs while you watch.'],
+  pad: ['In the Pad, the tools change with the tab,', 'and you type right on the paper.']
 };
-const S = { way: 'glide', place: 'post', th: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', side: 0, at: still ? END.slice() : [0, 0], on: true, turning: false };
+const S = { place: 'home', th: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', side: 0, at: still ? END.slice() : [0, 0], on: true, turning: false };
 if (document.documentElement.dataset.theme) S.th = document.documentElement.dataset.theme;
 // How fast the hand went, for the play bar: sixty bars, taller where more was drawn.
 const BARS = SIDES.map((s, k) => { const b = new Array(60).fill(0); for (const [, p] of s) for (let i = 4; i < p.length; i += 4) b[Math.min(59, Math.floor(p[i + 3] / END[k] * 60))] += Math.hypot(p[i] - p[i - 4], p[i + 1] - p[i - 3]); const m = Math.max(...b); return b.map((v) => 5 + 8 * Math.sqrt(v / m)); });
@@ -115,16 +132,18 @@ function rail(cv, dark, side = S.side, at = S.at[side]) {
 }
 const dpr = Math.min(3, devicePixelRatio || 1);
 const ALT = ['A cat, sitting, looking to one side', 'Nobody asked her. She came with the house, sat down where the sun was, and waited for it to come back.'];
-let phones = [];
+let phones = []; const SAYS = ['drawn in 32 sec', 'written in 16 sec'];
+// On Home the tag at the paper's foot steps back while anything moves.
+const tags = () => { for (const p of phones) if (p.tag) { p.tag.classList.toggle('off', S.turning || S.on); if (!S.turning) $('span', p.tag).textContent = SAYS[S.side]; } };
 function build() {
   const q = PLACES[S.place], pad = S.place === 'pad', W = Math.round(q.w * dpr), H = Math.round(q.h * dpr);
   phones = $$('.ph').map((el) => {
     const th = el.dataset.th;
-    el.innerHTML = (pad ? `<img src="img/padbase-${th}-0.webp" alt=""><img class="other" src="img/padbase-${th}-1.webp" alt="">` : `<img src="img/post-${th}-22.webp" alt=""><img class="say other" src="img/say-${th}.webp" alt="" style="top:${SAY}px"><canvas class="rail" width="${300 * dpr}" height="${18 * dpr}" style="top:${RAIL}px"></canvas>`) + `
-      <div class="stage" style="left:${q.left}px;top:${q.top}px;width:${q.w}px;height:${q.h}px"><div class="pt-sheet" style="border-radius:${q.r}px"><div class="pt-view"><canvas width="${W}" height="${H}" role="img" aria-label="${ALT[0]}"></canvas></div><div class="pt-rim"></div>${tabs(q.names, 0)}</div><div class="now"></div></div>`;
+    el.innerHTML = (S.place === 'home' ? `<img src="img/homebase-${th}.webp" alt="">` : pad ? `<img src="img/padbase-${th}-0.webp" alt=""><img class="other" src="img/padbase-${th}-1.webp" alt="">` : `<img src="img/post-${th}-22.webp" alt=""><img class="say other" src="img/say-${th}.webp" alt="" style="top:${SAY}px"><canvas class="rail" width="${300 * dpr}" height="${18 * dpr}" style="top:${RAIL}px"></canvas>`) + `
+      <div class="stage" style="left:${q.left}px;top:${q.top}px;width:${q.w}px;height:${q.h}px"><div class="pt-sheet" style="border-radius:${q.r}px"><div class="pt-view"><canvas width="${W}" height="${H}" role="img" aria-label="${ALT[0]}"></canvas></div><div class="pt-rim"></div>${tabs(q.names, 0)}</div>${S.place === 'home' ? `<div class="tag"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>${SAYS[0]}</span></div>` : ''}<div class="now"></div></div>`;
     cutTabs(el);
     // `side`: what is on each side of the paper, kept whole and out of sight; the paper itself shows the one that is up.
-    return { el, th, drawn: [-1, -1], side: [0, 1].map(() => Object.assign(document.createElement('canvas'), { width: W, height: H })), cv: $('.pt-view>canvas', el), rail: $('.rail', el), other: $('.other', el), sheet: $('.pt-sheet', el) };
+    return { el, th, drawn: [-1, -1], side: [0, 1].map(() => Object.assign(document.createElement('canvas'), { width: W, height: H })), cv: $('.pt-view>canvas', el), rail: $('.rail', el), other: $('.other', el), tag: $('.tag', el), sheet: $('.pt-sheet', el) };
   });
 }
 const shown = (p) => getComputedStyle(p.el).display !== 'none';
@@ -138,13 +157,12 @@ function fadeOff(cv) { if (!cv) return; const c = cv.cloneNode(); c.getContext('
 function turn(side) {
   if (side === S.side || S.turning) return; const was = S.side;
   // The other side's ink, its tab, and what stands under it, all at once.
-  const over = () => { if (S.side === side) return; S.side = side; for (const p of phones) { if (!still) fadeOff(p.rail); p.other.classList.toggle('on', !!side); tabOn(p.sheet, side); p.cv.setAttribute('aria-label', ALT[side]); } draw(); };
-  if (still) return over();
-  const up = phones.filter(shown); S.turning = true; let left = up.length;
+  const over = () => { if (S.side === side) return; S.side = side; for (const p of phones) { if (!still) fadeOff(p.rail); if (p.other) p.other.classList.toggle('on', !!side); tabOn(p.sheet, side); p.cv.setAttribute('aria-label', ALT[side]); } draw(); };
+  if (still) { over(); return tags(); }
+  const up = phones.filter(shown); S.turning = true; tags(); let left = up.length;
   // (Both sides as they stand, on every phone, before anything moves.)
   paintSides(0); paintSides(1);
-  for (const p of up) WAYS[S.way](p, was, side, { half: over, done: () => { if (--left) return; S.turning = false; S.on = S.place === 'post'; draw(); }, at: (k) => S.at[k],
-    paint: (q, k, ms) => paintSide(q.cv, SIDES[k], ms, PAPER, 0), bar: (q, k, ms) => { if (q.rail) rail(q.rail, q.th === 'dark', k, ms); } });
+  for (const p of up) glide(p, was, side, { half: over, done: () => { if (--left) return; S.turning = false; S.on = S.place === 'post'; if (S.place === 'home') S.at = END.slice(); draw(); tags(); } });
 }
 // Both sides as they stand, painted where they are not already; in the Pad the words have a caret, since somebody is writing them.
 function paintSides(k) {
@@ -156,29 +174,32 @@ $('#try').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (b) return turn(+b.dataset.side);
   if (S.turning || S.place === 'pad' || !e.target.closest('.pt-sheet')) return;
   if (S.at[S.side] >= END[S.side]) { S.at[S.side] = 0; S.on = true; } else S.on = !S.on;
+  tags();
   for (const n of $$('.now')) { n.innerHTML = S.on ? ICON.play : ICON.pause; n.classList.remove('show'); void n.offsetWidth; n.classList.add('show'); }
 });
 const theme = () => { $$('button', $('#themes')).forEach((b) => b.setAttribute('aria-pressed', b.dataset.th === S.th)); for (const p of phones) p.el.classList.toggle('off', p.th !== S.th); cutTabs($('#try')); paintSides(0); paintSides(1); draw(); };
-const told = () => { $$('button', $('#ways')).forEach((b) => b.setAttribute('aria-pressed', b.dataset.way === S.way)); $('#say4').innerHTML = `${S.way === 'glide' ? '<span class="pick">My pick.</span> ' : ''}<b>${TOLD[S.way][0]}</b> ${TOLD[S.way][1]}`; };
-$('#ways').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || S.turning) return; S.way = b.dataset.way; told(); }); told();
+const told = () => { $('#say4').innerHTML = `<b>${TOLD[S.place][0]}</b> ${TOLD[S.place][1]}`; };
 $('#themes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || S.turning) return; S.th = b.dataset.th; theme(); });
 const fit = () => { const w = $('main').clientWidth; $('#try').style.setProperty('--fit', innerWidth < 900 ? Math.min(1.08, w / 402) : 1); };
 // On a post it plays from the start; in the Pad the drawing is there whole, and two and a half lines are written.
-const place = (n) => { S.place = n; S.side = 0; S.at = n === 'pad' ? [END[0], 9300] : still ? END.slice() : [0, 0]; S.on = n === 'post'; $$('button', $('#places')).forEach((b) => b.setAttribute('aria-pressed', b.dataset.place === n)); build(); theme(); };
+const place = (n) => { S.place = n; S.side = 0; S.at = n === 'pad' ? [END[0], 9300] : still || n === 'home' ? END.slice() : [0, 0]; S.on = n === 'post'; $$('button', $('#places')).forEach((b) => b.setAttribute('aria-pressed', b.dataset.place === n)); build(); theme(); told(); tags(); };
 $('#places').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || S.turning || b.dataset.place === S.place) return; place(b.dataset.place); });
-place('post'); fit(); addEventListener('resize', () => { fit(); cutTabs($('#try')); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => cutTabs($('#try')));
+place('home'); fit(); addEventListener('resize', () => { fit(); cutTabs($('#try')); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => cutTabs($('#try')));
 let was = 0, seen = true; const watch = new IntersectionObserver((r) => { seen = r[0].isIntersecting; }); watch.observe($('#try'));
-requestAnimationFrame(function tick(t) { const d = Math.min(100, t - (was || t)); was = t; if (seen && S.on && !S.turning && S.at[S.side] < END[S.side]) { S.at[S.side] = Math.min(END[S.side], S.at[S.side] + d); draw(); } requestAnimationFrame(tick); });
+requestAnimationFrame(function tick(t) { const d = Math.min(100, t - (was || t)); was = t; if (seen && S.on && !S.turning && S.at[S.side] < END[S.side]) { S.at[S.side] = Math.min(END[S.side], S.at[S.side] + d); draw(); if (S.place === 'home' && S.at[S.side] >= END[S.side]) { S.on = false; tags(); } } requestAnimationFrame(tick); });
 
 const fig = (src, cap, alt) => `<figure><img ${/^desk/.test(src) ? 'width="1440" height="900"' : 'width="402" height="812"'} src="img/${src}.webp" alt="${alt}"><figcaption>${cap}</figcaption></figure>`;
-$('#pads').innerHTML = fig('pad-tall-light', 'A new Pad', 'An empty Pad with two tabs on its paper, Pad and Bloob') + fig('pad-light-0', 'Drawn on', 'The Pad with a cat drawn on it') + fig('pad-light-1', 'On Bloob, writing', 'The words\u2019 side in the Pad, two and a half lines written') + fig('pad-light-2', 'Nothing written yet: one quiet line', 'An empty words\u2019 side') + fig('pad-tall-dark', 'Dark', 'An empty Pad in dark') + fig('pad-dark-1', 'Dark, writing', 'The Pad in dark, the words\u2019 side');
-$('#toobs').innerHTML = fig('toob-light', 'BloobToob, light', 'A cat full screen with two tabs on its paper, light') + fig('toob-dark', 'BloobToob, dark', 'The same in dark');
-$('#talls').innerHTML = fig('tall-now', 'Today', 'A tall drawing on a post today') + fig('tall-post-light', 'With tabs: 463px tall where it was 485', 'The same with tabs') + fig('tall-toob-light', 'BloobToob: 446px tall where it was 468', 'The same in BloobToob') + fig('tall-post-dark', 'Dark', 'The same on a post, dark') + fig('tall-toob-dark', 'Dark, BloobToob', 'The same in BloobToob, dark');
-$('#desks').innerHTML = fig('desk-light-0', 'Light, the drawing', 'A post on a desk, light') + fig('desk-light-1', 'Light, Bloob', 'The words on a desk, light') + fig('desk-dark-0', 'Dark, the drawing', 'A post on a desk, dark') + fig('desk-dark-1', 'Dark, Bloob', 'The words on a desk, dark');
+const row = (id, list) => { $(id).innerHTML = list.map((x) => fig(...x)).join(''); };
+row('#gals', [['gal-now-light', 'Today', 'The Gallery today'], ['gal-light', 'Three of these have a Bloob', 'The Gallery with a small lilac tab behind three pictures'], ['gal-dark', 'Dark', 'The same in dark']]);
+row('#writes', [['pad-light-2', 'Nothing written yet: one quiet line', 'An empty Bloob in the Pad'], ['write-type-light', 'Typing', 'The words, their tools and the keyboard, with no top bar'], ['write-style-light', 'Aa pressed: the styles', 'The styles in the keyboard\u2019s place'], ['write-tall-light', 'A tall page: the line you\u2019re on stays in view', 'A tall page while typing'], ['write-type-dark', 'Dark', 'Typing in dark']]);
+row('#posts', [['post-light', 'Before it goes', 'The Post sheet with two tabs on its picture and a choice for the Bloob'], ['post-dark', 'Dark', 'The same in dark']]);
+row('#flips', [['flip-light', 'Flip and Bloob', 'The Bloob side of a flip'], ['flip-dark', 'Dark', 'The same in dark']]);
+row('#desks', [['desk-home-light', 'Home', 'A card on Home on a computer, its words showing'], ['desk-gal-light', 'The Gallery', 'The Gallery on a computer, three pictures with a small lilac tab'], ['desk-pad-light', 'The Pad, the styles open beside the paper', 'The Pad on a computer, on its Bloob side'], ['desk-pad-dark', 'Dark', 'The same in dark'], ['desk-flip-light', 'Flip', 'Flip on a computer, on its Bloob side'], ['desk-home-dark', 'Home, dark', 'A card on Home in dark'], ['desk-light-0', 'A post', 'A post on a computer'], ['desk-dark-1', 'A post, on Bloob, dark', 'The words on a computer in dark']]);
+row('#seen', [['toob-light', 'BloobToob', 'A cat full screen with two tabs on its paper'], ['tall-post-light', 'A tall drawing on a post', 'A tall drawing with tabs'], ['tall-toob-light', 'And in BloobToob', 'The same full screen'], ['pad-tall-light', 'A new Pad', 'An empty Pad with two tabs']]);
 
 // Contrast, as painted: ink on its own ground.
 const L = (h) => { const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, C = (a, b) => { const [x, y] = [L(a), L(b)].sort((p, q) => q - p); return ((x + .05) / (y + .05)).toFixed(2) + ' : 1'; };
-$('#nums').innerHTML = [['The tab you are on, its word on the paper', C('#1f1b2e', '#f6f2ea')], ['The tab you press, its word on lilac', C('#4527c4', '#e2d9ff')], ['The words\u2019 ink on the paper', C('#1f1b2e', '#f6f2ea')], ['\u201cWrite what it means to you\u201d on the paper', C('#5c6270', '#f6f2ea')]].map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+$('#nums').innerHTML = [['The tab you are on, its word on the paper', C('#1f1b2e', '#f6f2ea')], ['The tab you press, its word on lilac', C('#4527c4', '#e2d9ff')], ['The words\u2019 ink on the paper', C('#1f1b2e', '#f6f2ea')], ['\u201cWrite what it means to you\u201d on the paper', C('#5c6270', '#f6f2ea')], ['The Gallery\u2019s little tab, its line on the light page', C('#8b70ee', '#f7f5fa')], ['The same tab, its lilac on the dark page', C('#e2d9ff', '#0d0f16')]].map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
 }</script>
 </body>
 </html>

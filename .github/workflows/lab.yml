@@ -14,7 +14,7 @@ jobs:
       - run: python -m playwright install --with-deps webkit
       - run: |
           mkdir -p /tmp/out; export ENG=webkit PRINT=1
-          for w in glide ink folder; do python harness/lab/lab_three.py harness/lab/page /tmp/out $w > /tmp/$w.txt 2>&1 & done
-          python harness/lab/hop.py harness/lab/page glide > /tmp/hop.txt 2>&1 &
+          python harness/lab/lab_places.py harness/lab/page /tmp/out > /tmp/places.txt 2>&1 &
+          python harness/lab/hop.py harness/lab/page > /tmp/hop.txt 2>&1 &
           wait
-          cat /tmp/hop.txt /tmp/glide.txt /tmp/ink.txt /tmp/folder.txt
+          cat /tmp/hop.txt /tmp/places.txt
