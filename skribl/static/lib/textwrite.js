@@ -415,7 +415,9 @@
    * `lettering` the style's file (and Print, for a hand's missing letters);
    * `canvas` the drawing's size; `pen` the ink. Points are in drawing units
    * from the middle of the words' box, so moving the words moves nothing
-   * else; `ms` is how long they take at this speed. */
+   * else; `ms` is how long they take at this speed. `laid`: the lines are
+   * laid out already, each { glyphs, width, x, y } in capitals, y down to its
+   * baseline (lib/bloob.js: a Bloob's lines stand where its field has them). */
   // A size as a share of the drawing's shorter side: a number, or the name
   // of a stop kept from before the slider (S, M, L).
   function shareOf(size) {
@@ -426,15 +428,15 @@
   function makePlan(o) {
     var font = o.font, print = o.print || null;
     if (!font) return null;
-    var text = clean(o.text || '').slice(0, MAX_CHARS);
+    var text = clean(o.text || '').slice(0, MAX_CHARS), given = o.laid;
     var short = Math.min(o.canvas.width, o.canvas.height);
     var cap = Math.max(6, shareOf(o.size) * short);
     var maxW = (WRAP * o.canvas.width) / cap;
-    var rows = text ? wrap(text, font, print, maxW) : [];
+    var rows = given || (text ? wrap(text, font, print, maxW) : []);
     var speed = SPEEDS[o.speed] || 1;
     var strokes = [], T = 0, skipped = 0, top = -1, bottom = (rows.length - 1) * LINE + DESC;
     var widest = 0;
-    var laid = rows.map(function (row) { var r = layoutLine(row, font, print); widest = Math.max(widest, r.width); skipped += r.skipped; return r; });
+    var laid = rows.map(function (row) { var r = given ? row : layoutLine(row, font, print); widest = Math.max(widest, r.width); skipped += r.skipped; return r; });
     // The block's middle, between the first line's cap height and the last
     // line's descenders, is the anchor; each line is centred on it.
     var midY = (top + bottom) / 2;
@@ -442,7 +444,7 @@
     laid.forEach(function (r, li) {
       if (li) T += GAP_LINE;
       word++;
-      var y0 = li * LINE - midY, x0 = -r.width / 2;
+      var y0 = given ? r.y : li * LINE - midY, x0 = given ? r.x : -r.width / 2;
       r.glyphs.forEach(function (gl, gi) {
         if (gl.space) { T += WORD - NEXT; word++; return; }
         var timed = timeGlyph(gl, T);
@@ -1540,5 +1542,6 @@
     anchor: function () { return anchor ? { x: anchor.x, y: anchor.y } : null; },
     makePlan: makePlan,
     readHand: readHand,
+    layoutLine: layoutLine, QUOTES: QUOTES,      // (lib/bloob.js: what each letter is, and how wide)
   };
 })();
