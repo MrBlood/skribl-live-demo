@@ -131,13 +131,13 @@ with sync_playwright() as pw:
     def _():
         p = Pad(b, **PHONE)
         TABS = """() => { const t = document.getElementById('modeTab'), f = document.querySelector('.canvas-wrap').getBoundingClientRect(), s = [...t.querySelectorAll('.mode-side')], r = t.getBoundingClientRect();
-          return { words: s.map((x) => x.textContent.trim()), pressed: s.map((x) => x.getAttribute('aria-pressed')), named: s.map((x) => x.getAttribute('aria-label')), wide: s.map((x) => x.getBoundingClientRect().width), tall: r.height, foot: r.bottom - f.top, mid: (r.left + r.right) / 2 - (f.left + f.right) / 2,
+          return { words: s.map((x) => x.textContent.trim()), pressed: s.map((x) => x.getAttribute('aria-pressed')), named: s.map((x) => x.getAttribute('aria-label')), wide: s.map((x) => x.getBoundingClientRect().width), tall: r.height, foot: r.bottom - f.top, mid: (r.left + r.right) / 2 - (f.left + f.right) / 2, whole: [f.left % 1, f.top % 1],
             room: s.map((x) => { const q = x.getBoundingClientRect(), a = getComputedStyle(x, '::after'); return q.height - parseFloat(a.top) - parseFloat(a.bottom); }), fits: s.map((x) => { const w = x.lastElementChild.getBoundingClientRect(), q = x.getBoundingClientRect(); return Math.min(w.left - q.left, q.right - w.right); }),
             ink: s.map((x) => getComputedStyle(x).color), paper: [getComputedStyle(s[0].querySelector('.ms-join')).fill, getComputedStyle(s[1].querySelector('.ms-body')).fill], cut: s.every((x) => x.querySelector('.ms-line').getAttribute('d')) }; }"""
         t = p.pg.evaluate(TABS)
-        check("two tabs on the Pad's own page, Pad the one that is up, each a button with its word in its name; one width, 28 tall, their feet on the paper's edge and the pair in its middle, a finger's 44 round each, the letters clear of the sides",
+        check("two tabs on the Pad's own page, Pad the one that is up, each a button with its word in its name; one width, 28 tall, their feet on the paper's edge and the pair in its middle, a finger's 44 round each, the letters clear of the sides; and the paper on whole pixels (an iPhone's comes to lie on half of one, and its drawing hopped as it glided)",
               t["words"] == ["Pad", "Bloob"] and t["pressed"] == ["true", "false"] and t["named"][1].startswith("Bloob") and abs(t["wide"][0] - t["wide"][1]) < .01 and t["tall"] == 28 and abs(t["foot"]) < .02 and abs(t["mid"]) <= 1
-              and min(t["room"]) >= 43.9 and min(t["fits"]) >= 20 and t["cut"], json.dumps(t))
+              and min(t["room"]) >= 43.9 and min(t["fits"]) >= 20 and t["cut"] and t["whole"] == [0, 0], json.dumps(t))
         worst = []
         for g in ("#f6f2ea", "#0d0f14", "#ffffff", "#ff6f91", "#7c5cff", "#777777", "#ffe600"):
             p.pg.evaluate("(v) => { const i = document.getElementById('customBgInput'); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); }", g)
@@ -882,15 +882,23 @@ with sync_playwright() as pw:
         p.pg.wait_for_timeout(600)
         check("...rubbed out, the save says there are none (null), which a page from before there was a back never says", "bloob" in sent[-1][2] and sent[-1][2]["bloob"] is None and len(sent) == n + 2, json.dumps([len(sent), sent[-1][2].get("bloob", "unsaid")]))
         p.pg.close()
-        # New, straight from the words: the menu opens and they are sent, before there is a new drawing to be sent in their place.
+        # ...and as the writing stops, with nothing turned and nothing opened (a phone's own check mark).
         p = Pad(b, ctx=c, before=again)
         waits.until(p.pg, "() => document.querySelector('.mode-side') && !SkriblSavedDrafts.keeping()", "the piece")
-        p.turn(); p.pg.evaluate("() => { SkriblSides.words.start(); document.execCommand('selectAll'); }"); p.pg.keyboard.type("Last words")
+        p.turn(); p.pg.evaluate("() => { SkriblSides.words.start(); document.execCommand('selectAll'); }"); p.pg.keyboard.type("Last")
+        n = len(sent)
+        p.pg.evaluate("() => document.activeElement.blur()")
+        p.pg.wait_for_timeout(600)
+        check("...and as the writing stops: the field left, with nothing turned over and nothing opened, the Studio has it", len(sent) == n + 1 and sent[-1][2]["bloob"]["text"] == "Last", json.dumps([len(sent) - n, sent[-1][2].get("bloob")]))
+        # New, straight from the words: the menu opens and they are sent as they stand, before there is a new drawing to be sent in their place. (Another way
+        # of lining up, chosen with nobody writing: the opening is all there is to send it.)
+        p.write(" words"); p.pg.evaluate("() => document.activeElement.blur()"); p.pg.wait_for_timeout(500)
+        p.pg.click("#blLineBtn")
         n = len(sent)
         p.pg.click("#menuBtn"); p.pg.click("#menuNewTile"); p.pg.wait_for_timeout(350); p.pg.click("#clearMenuItem")
         waits.until(p.pg, "() => !bloobKept()", "a new one")
         p.pg.wait_for_timeout(500)
-        check("New pressed straight from the words: the Studio has every one of them", len(sent) == n + 1 and sent[-1][2]["bloob"]["text"] == "Last words", json.dumps([len(sent) - n, sent[-1][2].get("bloob")]))
+        check("New pressed straight from the words: the Studio has every one of them", len(sent) == n + 1 and sent[-1][2]["bloob"]["text"] == "Last words" and sent[-1][2]["bloob"]["look"]["align"] == "center", json.dumps([len(sent) - n, sent[-1][2].get("bloob")]))
         p.pg.close()
         # Released from the Studio: let go with the post only if the post has all of it.
         store["d1"]["payload"]["bloob"] = {"v": 1, "at": 7, "text": "Mine", "look": {}}
