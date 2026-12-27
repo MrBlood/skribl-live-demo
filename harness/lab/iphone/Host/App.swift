@@ -30,6 +30,7 @@ final class Page: UIViewController {
     let u = ProcessInfo.processInfo.environment["LAB_URL"] ?? "http://localhost:8765/"
     web.load(URLRequest(url: URL(string: u)!, cachePolicy: .reloadIgnoringLocalCacheData))
     Timer.scheduledTimer(withTimeInterval: 0.15, repeats: true) { [weak self] _ in
+      if let c = self?.web.themeColor { self?.view.backgroundColor = c }      // (what is behind the clock, as a Home Screen app has it)
       self?.web.evaluateJavaScript("window.LAB ? window.LAB() : ''") { v, _ in self?.says.accessibilityLabel = (v as? String) ?? "" }
     }
   }

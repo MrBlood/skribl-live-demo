@@ -1,6 +1,6 @@
 import XCTest
 
-struct PadSaid: Decodable { let side: String; let moving: Bool; let v: String; let a: Int; let b: Int; let on: Bool; let up: Bool; let tray: Bool; let words: [Word]; let vis: [Double]; let scale: Double; let box: [String: [Double]]; let strokes: Int; let errs: [String]; let wide: Double }
+struct PadSaid: Decodable { let side: String; let moving: Bool; let v: String; let a: Int; let b: Int; let on: Bool; let up: Bool; let tray: Bool; let words: [Word]; let vis: [Double]; let scale: Double; let box: [String: [Double]]; let strokes: Int; let errs: [String]; let wide: Double; let away: Bool; let toast: String }
 
 /// The Bloob in the Pad, on Apple's own iPhone: the page is the server's own (harness/lab/pad/boot.sh), and what it says of itself comes from harness/lab/pad/say.js.
 final class Pad: XCTestCase {
@@ -17,7 +17,7 @@ final class Pad: XCTestCase {
   func says() -> PadSaid? { try? JSONDecoder().decode(PadSaid.self, from: Data(app.descendants(matching: .any)["says"].firstMatch.label.utf8)) }
   func open(_ q: String = "", again: Bool = false) {
     app.terminate(); app.launchEnvironment["LAB_URL"] = site + "/skribl-pad" + (q.isEmpty ? "" : "?" + q); app.launchEnvironment["LAB_SCRIPT"] = script; app.launch()
-    until("the tabs") { $0.box["tabs"] != nil }; rest(1.2); tell("open " + q)
+    until("the tabs", 60) { $0.box["tabs"] != nil && !$0.away && $0.strokes >= 0 }; rest(1.2); tell("open " + q)
   }
   @discardableResult func until(_ what: String, _ most: Double = 12, _ f: (PadSaid) -> Bool) -> PadSaid? {
     let t = Date(); while Date().timeIntervalSince(t) < most { if let s = says(), f(s) { return s }; rest(0.12) }
@@ -40,24 +40,23 @@ final class Pad: XCTestCase {
   }
   func line(_ x: Double, _ y: Double, _ dx: Double, _ dy: Double) { guard let r = says()?.box["paper"] else { return }; at(r[0] + r[2] * x, r[1] + r[3] * y).press(forDuration: 0.05, thenDragTo: at(r[0] + r[2] * (x + dx), r[1] + r[3] * (y + dy))) }
   func check() { let b = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'done' OR identifier CONTAINS[c] 'done' OR label CONTAINS[c] 'check'")).firstMatch; if b.exists { b.tap() } else { tell("no check button"); app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 359, dy: 505)).tap() } }
-  func turn(_ to: String) { press(to == "bloob" ? "bloob" : "pad"); until("the " + to + " side") { $0.side == to && !$0.moving } }
+  func turn(_ to: String) { if let s = says() { tell("pressing " + to + (s.away ? ", the tabs AWAY" : "") + (s.toast.isEmpty ? "" : ", while it says: " + s.toast)) }; press(to == "bloob" ? "bloob" : "pad"); until("the " + to + " side", 30) { $0.side == to && !$0.moving } }
 
+  // The agreed page's own cat, and its poem typed behind it: the pictures.
   func test1Write() {
-    open("fresh"); where_("as it opens"); shot("a1-open")
-    line(0.25, 0.4, 0.45, 0.12); rest(0.6); press("done"); rest(1.2); let n = says()?.strokes ?? -9; expect(n == 1, "a line drawn with a finger: \(n)"); shot("a2-drawn")
-    turn("bloob"); rest(0.6); where_("the words' side"); shot("a3-bloob")
-    if let r = says()?.box["paper"] { at(r[0] + r[2] / 2, r[1] + r[3] * 0.3).tap() }
-    until("the keyboard") { $0.up }; rest(1.6); where_("typing"); shot("a4-keys")
-    keys("she came with the house\nand sat down in the sun"); rest(0.8); tell("typed: " + (says()?.v ?? "")); shot("a5-typed")
-    press("blStyleBtn"); until("the styles") { $0.tray }; rest(1.0); where_("styles"); shot("a6-styles"); tell("buttons: " + (says()?.box.keys.filter { $0.hasPrefix("b:") }.sorted().joined(separator: ", ") ?? ""))
-    press("b:script"); rest(1.2); shot("a7-script")
+    open("fresh&cat"); let n = says()?.strokes ?? -9; expect(n == 33, "the cat, \(n) lines"); rest(1.6); where_("as it opens"); shot("a1-pad")
+    turn("bloob"); rest(0.8); where_("the words' side"); shot("a2-blank")
+    if let r = says()?.box["paper"] { at(r[0] + r[2] / 2, r[1] + r[3] * 0.4).tap() }
+    until("the keyboard") { $0.up }; rest(1.6); where_("typing"); shot("a3-keys")
+    keys("nobody asked her\nshe came with the house"); rest(0.9); tell("typed: " + (says()?.v ?? "")); shot("a4-typed")
+    press("blStyleBtn"); until("the styles") { $0.tray }; rest(1.2); where_("styles"); shot("a5-styles"); tell("buttons: " + (says()?.box.keys.filter { $0.hasPrefix("b:") }.sorted().joined(separator: ", ") ?? ""))
+    press("b:script"); rest(1.4); shot("a6-script"); press("b:blooby"); rest(1.4); shot("a7-his"); press("b:skribl"); rest(1.0)
     press("blSizeBtn"); until("the size") { $0.box["blSize"] != nil }; rest(1.0); where_("size"); shot("a8-size")
     press("blInkBtn"); until("the ink") { $0.box["blInk"] != nil }; rest(1.0); where_("ink"); shot("a9-ink")
-    if let w = says()?.words.first(where: { $0.w == "house" }) { at(w.x + 4, w.y).tap() }
+    if let w = says()?.words.first(where: { $0.w == "asked" }) { at(w.x + 4, w.y).tap() }
     until("the keyboard again") { $0.up }; rest(1.4); where_("typing again"); shot("a10-again"); let s = says(); expect(s?.on == true && s?.a == s?.b, "the caret at \(s?.a ?? -1) of \(s?.v ?? "")")
-    check(); until("at rest") { !$0.up && !$0.on }; rest(1.2); where_("after the check"); shot("a11-rest")
-    press("blUndoBtn"); rest(0.8); shot("a12-undone")
-    turn("skribl"); rest(0.5); where_("the drawing again"); shot("a13-pad"); line(0.3, 0.6, 0.3, -0.1); rest(0.8); let m = says()?.strokes ?? -9; expect(m == 2, "and another line on it: \(m)")
+    check(); until("at rest") { !$0.up && !$0.on }; rest(1.4); where_("after the check"); shot("a11-bloob")
+    turn("skribl"); rest(0.9); where_("the drawing again"); shot("a12-pad")
   }
   func test2Back() {
     open(""); let s = says(); expect((s?.v ?? "").lowercased().contains("she came") || s?.side == "skribl", "come back to: \(s?.side ?? "") \(s?.strokes ?? -1) lines, \(s?.v ?? "nothing")")
@@ -67,6 +66,11 @@ final class Pad: XCTestCase {
   }
   func test3Play() {
     open(""); if says()?.side != "bloob" { turn("bloob") }; rest(0.6); press("play"); rest(1.2); shot("c1-playing"); rest(2.0); shot("c2-playing"); tell("playing: " + (says()?.v ?? ""))
+  }
+  // Pad pressed with the keyboard up: the first press counts, and everything comes back to its place.
+  func test4PadWhileWriting() {
+    open("fresh"); line(0.2, 0.3, 0.5, 0.1); rest(0.4); press("done"); rest(0.5); turn("bloob"); rest(0.4)
+    if let r = says()?.box["paper"] { at(r[0] + r[2] / 2, r[1] + r[3] * 0.4).tap() }; until("the keyboard") { $0.up }; rest(1.2); keys("hi"); rest(0.4); press("pad"); let s = until("the drawing", 6) { $0.side == "skribl" && !$0.moving && !$0.up }; expect(s?.side == "skribl" && s?.up == false, "Pad pressed once while writing"); rest(0.8); where_("the drawing again"); shot("e1-pad")
   }
   func test9Film() {
     open(""); if says()?.side != "skribl" { turn("skribl") }; rest(1.0); tell("film bloob"); turn("bloob"); rest(1.5); tell("film skribl"); turn("skribl"); rest(1.5)

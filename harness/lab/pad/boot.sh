@@ -6,4 +6,4 @@ export DATABASE_URL="sqlite:////tmp/lab-$PORT.db" SECRET_KEY=lab SKRIBL_ALLOW_SQ
 /tmp/lab-venv/bin/python3 -c "from app import app, db; app.app_context().push(); db.create_all()"
 nohup /tmp/lab-venv/bin/python3 -m flask --app app run --port "$PORT" --no-reload > /tmp/lab-server.log 2>&1 &
 for i in $(seq 80); do c=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT/skribl-pad" || true); [ "$c" = 200 ] && break; sleep 0.5; done
-echo "the Pad answers $c on $PORT"; [ "$c" = 200 ] || { tail -30 /tmp/lab-server.log; exit 1; }
+echo "the Pad answers $c on $PORT"; python3 harness/lab/pad/warm.py "http://127.0.0.1:$PORT" || true; [ "$c" = 200 ] || { tail -30 /tmp/lab-server.log; exit 1; }
