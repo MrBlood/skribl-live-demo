@@ -80571,3 +80571,33 @@ LEARNED: SOMETHING NEW THAT STANDS ON THE EDGE OF THE PAPER RUNS EVERY SUITE THA
 `verify_visual`, `verify_tips`, beside `verify_hello`. It is a rule in WORKING-AGREEMENTS now. And a hint that hides from the checks is looked at by hand.
 
 SHOWN RED: `verify_padbloob` part 15, four rows, each red on main; and the four suites above.
+
+## After v331 -- The Bloob in Flip: one for the whole flip, its pages stepping aside with the drawing (FUTURE.md 6az, step 2; Dec 27, afternoon and evening)
+
+THE LOOK WAS AGREED with the Pad's ("Yes to all", Dec 27, the morning's page, Flip among its pictures). At 3:30 PM, their phone showing the Pad opened from inside a post with its one tab, the owner
+asked "Should there be another tab?", was told yes, but only once a post can hold a Bloob, or the words would be written there and left behind; and said the order: "Flip next, then posts".
+
+WHAT IT IS. On Flip's own page the paper has the Pad's two tabs, Flip and Bloob, from the one module (`lib/bloobside.js`, `lib/bloob.js`, `bloob.css`); Flip's half is `flip_bloob.js`. ONE BLOOB FOR THE
+WHOLE FLIP, never one a page. Its pages belong to the drawing, so they go off with it, fading, since there is no edge for them to go behind, and come back with it; THEIR PLACE STAYS EMPTY while the words
+are written, so nothing is laid out again and the paper is the same size in the same place on both sides. Play writes the words out, at the speed picked for watching the pages. In a post's Flip, a
+wrapping paper's and a change to one already posted there is the one tab it was.
+
+WHERE THE WORDS ARE KEPT: `flip.js` itself (THE BLOOB), by the Pad's rules, in the Pad's places: this device's copy, the Studio and its drafts, a file, New and its Undo, another tab's waiting copy;
+never in a post, a link or a host's hands, and the Post sheet says so. NO PAGE IS MADE, CHANGED OR NAMED BY THEM. A flip of only words has their picture in the Studio, opens on them, and New asks before
+it takes them. A save from a page that knows nothing of them leaves a draft's as they are (the server's, since step 1).
+
+WHAT FLIP HAS THAT THE PAD HAS NOT, each found by asking what is under way as the paper is turned:
+- WITH SOMETHING UNDER A FINGER it does not turn: a line, a rub of any of the tools, a page's drawing or a photo being dragged, a pinch.
+- A page's drawing on its way stays where it was dragged to (one step for Undo); a photo being placed is placed; the color picker, Tune, a page's own menu and an open drawer are put away; the pages
+  and a sounding loop stop.
+- THE PAGES' KEYS ARE NOT THE WORDS': arrows, Delete, the letters that pick a tool. Turned over, none of them reaches a page.
+
+FOUND BY LOOKING:
+- A PHONE'S PAGE SLID 16px UP as a words' drawer opened: Flip leaves 24px under its open drawers, and the words' stand in the keyboard's place, at the screen's foot. No room is left under those.
+- "NEW HERE?" LAY OVER HALF OF THE WORD BLOOB, on Apple's own iPhone. What is said goes under the tabs, and now a hint does too. The Pad had one worse, found by asking it the same: main's red of this
+  afternoon has it.
+- PLAY STAYED GREY WHILE THE PAPER SLID, then went black: read off Apple's film of the glide. It is the coming side's from the first frame.
+
+WHAT IS A LITTLE DIFFERENT on Flip, said to the owner with the pictures: the two tabs ask 12px more over the paper than the one did, as in the Pad, so a flip as tall as its screen allows is 2 in a
+hundred smaller (676 by 507 on a desk, for 692 by 519); on the owner's phone a square flip is the size it was.
+
