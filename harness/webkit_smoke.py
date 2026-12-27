@@ -27,6 +27,7 @@ itself, on Playwright's "iPhone 15" (its screen, scale, touch and user agent):
     canvas's one close shadow falls on the page beside it;
   * a drawing's words, its Bloob: the field's letters under their ink; and in
     the Pad, the paper turned over and back;
+  * How it works, lost on the way once: Retry brings it;
   * on every page: no script throws, nothing is logged as an error, and no
     request to Skribl fails or answers 400 or more. Warnings are printed, not
     failed. A page with any of these is saved as a full-page screenshot under
@@ -790,6 +791,45 @@ with sync_playwright() as p:
 
     print("\nTHE BLOOB IN THE PAD")
     section("the Bloob in the Pad", turned_over, left_open)
+
+    def help_again():
+        # HOW IT WORKS, LOST ONCE (verify_offline.py is Chromium's word on the rest of it). This engine keeps a `preload` that failed and hands it to
+        # every later asking for that file, so Retry did nothing until the page was opened again (Dec 27). A context of its own: files are held back.
+        c = b.new_context(**device)
+        c.add_init_script("try { localStorage.setItem('skribl.hello.v1', '1'); } catch (e) {}")
+        pg = c.new_page()
+        stop, held = [True], []
+
+        def gate(route):
+            if stop[0]:
+                held.append(route.request.url.split("?")[0].rsplit("/", 1)[-1])
+                route.abort()
+            else:
+                route.continue_()
+        pg.route(re.compile(r"/help/pages/|/lib/(helpsearch|helplearn|ask|drawalong|book)\.js"), gate)
+        browsing.goto(pg, BASE, "/skribl-pad")
+        pg.wait_for_function("() => window.__skriblBoot && __skriblBoot.pad")
+        pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+        pg.evaluate("() => document.getElementById('menuBtn').click()")      # (opened as verify_offline opens it; Retry is the press)
+        pg.wait_for_timeout(250)
+        pg.evaluate("() => document.getElementById('helpItem').click()")
+        lost = pg.wait_for_function("""() => { const d = document.getElementById('helpDrawer'), r = document.getElementById('helpRetry');
+            return !d.hidden && r && r.getClientRects().length ? document.getElementById('helpLost').innerText.replace(/\\s+/g, ' ').trim() : null; }""", timeout=20000).json_value()
+        stop[0] = False
+        pg.tap("#helpRetry")
+        try:
+            pg.wait_for_function("() => window.SkriblHelpReady === true", timeout=15000)
+        except Exception:  # noqa: BLE001 -- the check says so
+            pass
+        got = pg.evaluate("""() => ({ ready: !!window.SkriblHelpReady, says: !!document.getElementById('helpLost'), tips: document.querySelectorAll('#helpDrawer .help-tip').length,
+            examples: document.querySelectorAll('#helpWatch .learn-card').length, often: document.querySelectorAll('#askOften > *').length })""")
+        check("How it works lost on the way: it says so, and Retry brings all of it where it stands",
+              bool(held) and "couldn’t load" in lost and got["ready"] and not got["says"] and got["tips"] >= 60 and got["examples"] >= 20 and got["often"] >= 3,
+              f"{sorted(set(held))} {lost!r} {got}")
+        c.close()
+
+    print("\nHOW IT WORKS, LOST ONCE")
+    section("How it works, lost once", help_again, left_open)
 
     print("\nEVERY PAGE")
     for rec in pages_seen:

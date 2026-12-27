@@ -129,14 +129,14 @@ with sync_playwright() as p:
         # The new line glides the words up half a line, and the caret with them: read once they rest (main red after #1567, on a runner that had drawn
         # no frame since the line was typed; the same number to its last digit with the glide held at its first moment).
         waits.until(pg, "() => !document.querySelector('.bl-page').getAnimations().length", "the words at rest")
-        shown = pg.evaluate("() => { const c = document.querySelector('.bl-caret'), r = c.getBoundingClientRect(), v = B.view.getBoundingClientRect(), n = B.now(); return { x: (r.left + 1 - v.left) / n.k, foot: (r.bottom - v.top) / n.k, tall: r.height / n.k, own: getComputedStyle(B.field).caretColor, said: B.field.computedStyleMap ? String(B.field.computedStyleMap().get('caret-color')) : 'as asked', on: c.classList.contains('on') }; }")
+        shown = pg.evaluate("() => { const c = document.querySelector('.bl-caret'), r = c.getBoundingClientRect(), v = B.view.getBoundingClientRect(), n = B.now(); return { x: (r.left + 1 - v.left) / n.k, foot: (r.bottom - v.top) / n.k, tall: r.height / n.k, own: getComputedStyle(B.field).caretColor, said: [...document.styleSheets].flatMap((s) => [...s.cssRules]).filter((r) => r.selectorText && B.field.matches(r.selectorText) && r.style.caretColor).map((r) => r.style.caretColor).pop() || 'nothing', on: c.classList.contains('on') }; }")
         last = three["rows"][0]
         check("typed, on two lines: the words are the field's own, and the caret stands after the last letter",
               one["text"] == "One two\nthree" and one["a"] == 13 and abs(one["caret"]["x"] - (one["rows"][1]["x"] + one["rows"][1]["at"][5] * one["cap"])) < 0.5 and one["caret"]["row"] == 1, json.dumps(one["caret"]))
         check("up, and to the line's start: the caret is there", two["a"] == 0 and two["caret"]["row"] == 0 and abs(two["caret"]["x"] - two["rows"][0]["x"]) < 0.5, json.dumps(two["caret"]))
         check("...and to its end, a letter gone and another in its place: painted at that letter, as tall as the letters, and the browser's own is not seen",
               three["text"] == "One twx\nthree" and shown["on"] and abs(shown["x"] - (last["x"] + last["at"][7] * three["cap"])) < 2.5 and last["y"] < shown["foot"] < last["y"] + 0.8 * three["cap"]
-              and 1.2 * three["cap"] < shown["tall"] < 1.9 * three["cap"] and shown["own"] in ("rgba(0, 0, 0, 0)", "transparent") and shown["said"] != "auto", json.dumps(shown))      # (`auto` is an iPhone's own blue caret beside ours)
+              and 1.2 * three["cap"] < shown["tall"] < 1.9 * three["cap"] and shown["own"] in ("rgba(0, 0, 0, 0)", "transparent") and shown["said"] == "transparent", json.dumps(shown))      # (said, not left to follow the letters' colour as it does here: an iPhone then draws its own blue one)
         check("the page was told each time", pg.evaluate("() => SAID.length") >= 14, "")
         pg.context.close()
 

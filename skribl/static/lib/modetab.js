@@ -152,16 +152,19 @@
   }
   /* THE PAPER LIES ON WHOLE PIXELS, where it can be turned over. In the middle of a phone it may come to lie on half of one (25.5 on an iPhone 17). At rest every
      engine draws it on the nearest; moving, the iPhone's draws it where it is, so the drawing hopped by a third of a pixel as it set out and as it landed
-     (Dec 27). Asked only of a paper at rest: one on its way is on any part of a pixel. */
+     (Dec 27). ONLY ONCE IT RESTS: before the tabs are first seen, and then when nothing has moved it for a moment, so a drawer that carries it is not
+     followed frame by frame; and always the same way from where it would lie by itself, so it comes back to where it was. */
+  var calm = 0;
   function whole() {
-    var d = global.devicePixelRatio || 1, u = d % 1 ? d : 1;
-    if (global.scrollY || global.getComputedStyle(host).transform !== 'none') return;
+    var d = global.devicePixelRatio || 1, u = d % 1 ? d : 1, moved = false;
+    if (global.scrollY || global.getComputedStyle(host).transform !== 'none') return false;
     ['left', 'top'].forEach(function (s) {
-      var at = frame.getBoundingClientRect()[s], off = Math.round(at * u) / u - at, to;
-      if (Math.abs(off) < .02) return;
-      to = (parseFloat(frame.style[s]) || 0) + off;
-      frame.style[s] = to - Math.round(to) + 'px';
+      var had = parseFloat(frame.style[s]) || 0, own = frame.getBoundingClientRect()[s] - had;      // (where it would lie by itself)
+      var to = Math.round((Math.ceil(own * u - 0.5) / u - own) * 64) / 64;                         // (a page's own smallest step)
+      if (Math.abs(to) < .02) to = 0;
+      if (Math.abs(to - had) >= .01) { frame.style[s] = to ? to + 'px' : ''; moved = true; }
     });
+    return moved;
   }
   /* WHAT IS SAID GOES UNDER THE TWO TABS, never on them: they are pressed. Done's own line lay on both for the three seconds it is up, and Bloob could
      not be pressed the moment a drawing was finished (Apple's own iPhone, Dec 27). Here and not where a toast is placed, which is the link page's
@@ -177,7 +180,8 @@
     queued = false;
     if (!settled) return;                                // the header's words have not taken their width yet
     if (tab.hidden) { tab.hidden = false; if (pair) cut(); }      // laid out from here on; unseen until it has its place
-    if (pair) whole();
+    if (pair && !shown) whole();
+    else if (pair) { clearTimeout(calm); calm = setTimeout(function () { if (whole()) again(); }, 160); }
     var f = frame.getBoundingClientRect(), hr = host.getBoundingClientRect();
     var w = tab.offsetWidth, h = tab.offsetHeight;
     var radius = parseFloat(global.getComputedStyle(frame).borderTopLeftRadius) || 0;

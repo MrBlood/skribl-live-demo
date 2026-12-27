@@ -103,7 +103,9 @@ ROW = {"Pad": ".canvas-area", "Flip": ".flip-stage"}
 DOCK = {"Pad": "#toolBar", "Flip": ".flip-tools"}
 # Measured on the mock (the owner's yes was to these): the demo drawings at
 # their own sizes, on the two screens' browser windows.
-SHOWN = {("Pad", 1920): (1017, 763), ("Pad", 2560): (1491, 1118),
+# (The Pad's were the mock's 1017 by 763 and 1491 by 1118 until its paper had two tabs, Dec 27: they stand 28 tall where one stood 17, and the paper gives
+# them twelve pixels. Said to the owner with the pictures: "Yes to all".)
+SHOWN = {("Pad", 1920): (1001, 751), ("Pad", 2560): (1475, 1106),
          ("Flip", 1920): (752, 564), ("Flip", 2560): (1225, 919)}
 WINDOWS = {1920: (1920, 945), 2560: (2560, 1300)}
 # Flip at 1920 has no room past 1:1 (its page bar and strip stay under the
