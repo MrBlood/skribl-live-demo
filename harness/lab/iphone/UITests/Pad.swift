@@ -51,7 +51,7 @@ final class Pad: XCTestCase {
     keys("nobody asked her\nshe came with the house"); rest(0.9); tell("typed: " + (says()?.v ?? "")); shot("a4-typed")
     press("blStyleBtn"); until("the styles") { $0.tray }; rest(1.2); where_("styles"); shot("a5-styles"); tell("buttons: " + (says()?.box.keys.filter { $0.hasPrefix("b:") }.sorted().joined(separator: ", ") ?? ""))
     press("b:script"); rest(1.4); shot("a6-script"); press("b:blooby"); rest(1.4); shot("a7-his"); press("b:skribl"); rest(1.0)
-    press("blSizeBtn"); until("the size") { $0.box["blSize"] != nil }; rest(1.0); where_("size"); shot("a8-size")
+    press("blSizeBtn"); until("the size") { $0.box["blSize"] != nil && $0.box["blStyle"] == nil }; rest(1.0); where_("size"); shot("a8-size")
     press("blInkBtn"); until("the ink") { $0.box["blInk"] != nil }; rest(1.0); where_("ink"); shot("a9-ink")
     if let w = says()?.words.first(where: { $0.w == "asked" }) { at(w.x + 4, w.y).tap() }
     until("the keyboard again") { $0.up }; rest(1.4); where_("typing again"); shot("a10-again"); let s = says(); expect(s?.on == true && s?.a == s?.b, "the caret at \(s?.a ?? -1) of \(s?.v ?? "")")

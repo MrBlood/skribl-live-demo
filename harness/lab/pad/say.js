@@ -2,8 +2,8 @@
 (function () {
   var errs = []; window.addEventListener('error', function (e) { errs.push(String(e.message) + ' ' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
   window.addEventListener('unhandledrejection', function (e) { errs.push('promise: ' + (e.reason && e.reason.message || e.reason)); });
-  try { localStorage.setItem('skribl.hello.v1', '1'); } catch (e) {}
-  if (/[?&]fresh/.test(location.search)) { try { var k = []; for (var i = 0; i < localStorage.length; i++) k.push(localStorage.key(i)); k.forEach(function (n) { if (n !== 'skribl.hello.v1') localStorage.removeItem(n); }); } catch (e) {} }
+  try { localStorage.setItem('skribl.hello.v1', '1'); localStorage.setItem('skribl_homescreen_hint_v1', '1'); } catch (e) {}      // (as in the Home Screen app, whose user has both behind them)
+  if (/[?&]fresh/.test(location.search)) { try { var k = []; for (var i = 0; i < localStorage.length; i++) k.push(localStorage.key(i)); k.forEach(function (n) { if (n !== 'skribl.hello.v1' && n !== 'skribl_homescreen_hint_v1') localStorage.removeItem(n); }); } catch (e) {} }
   if (/[?&]cat/.test(location.search) && window.KEPT) { try { localStorage.setItem('skribl_autosave_v1', window.KEPT); } catch (e) {} }
   function box(q) { var e = typeof q === 'string' ? document.querySelector(q) : q; if (!e || !e.getClientRects().length || getComputedStyle(e).visibility === 'hidden') return null; var r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(function (v) { return Math.round(v * 10) / 10; }); }
   window.LAB = function () { try { return lab(); } catch (e) { return JSON.stringify({ side: '', moving: true, v: '', a: 0, b: 0, on: false, up: false, tray: false, words: [], vis: [], scale: 0, box: {}, strokes: -2, errs: ['LAB ' + e.message], wide: 0, away: true, toast: '' }); } };

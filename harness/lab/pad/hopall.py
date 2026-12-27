@@ -4,7 +4,7 @@ from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 ENG, B = sys.argv[1], sys.argv[2] + '/skribl-pad'
 UP="() => window.__skriblBoot && __skriblBoot.pad && !document.getElementById('modeTab').hidden"
-HELD="""(to) => { document.querySelector('.mode-side[data-side="' + to + '"]').click(); return new Promise((ok) => { const go = () => { const m = document.querySelector('.mode-move'); if (!m) return requestAnimationFrame(go); window.RUNS = document.getAnimations().filter((a) => a.effect.getTiming().duration === 480 && a.effect.getKeyframes().length > 20); RUNS.forEach((a) => { a.pause(); a.currentTime = 0; }); requestAnimationFrame(() => requestAnimationFrame(() => ok(RUNS.length))); }; go(); }); }"""
+HELD="""(to) => { const later = window.setTimeout; window.setTimeout = (f, ms, ...a) => later(f, ms === 980 ? 6e4 : ms, ...a); document.querySelector('.mode-side[data-side="' + to + '"]').click(); return new Promise((ok) => { const go = () => { const m = document.querySelector('.mode-move'); if (!m) return requestAnimationFrame(go); window.setTimeout = later; window.RUNS = document.getAnimations().filter((a) => a.effect.getTiming().duration === 480 && a.effect.getKeyframes().length > 20); RUNS.forEach((a) => { a.pause(); a.currentTime = 0; }); requestAnimationFrame(() => requestAnimationFrame(() => ok(RUNS.length))); }; go(); }); }"""
 KW={'phone':dict(viewport={'width':402,'height':812},device_scale_factor=3,is_mobile=True,has_touch=True),'small':dict(viewport={'width':375,'height':667},device_scale_factor=2,is_mobile=True,has_touch=True),'desk':dict(viewport={'width':1281,'height':860},device_scale_factor=1)}
 with sync_playwright() as pw:
     b=getattr(pw,ENG).launch()
