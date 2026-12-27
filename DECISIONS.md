@@ -79876,4 +79876,8 @@ WHAT IT COSTS A HOST: 537 B of the in-post player, 101,554 of 101,554.
 LEARNED: THE FIRST BEFORE-AND-AFTER WAS OF ANOTHER PAGE. The stopwatch asked 127.0.0.1 with a sign-in kept for localhost, and
 timed a visitor's Home, half the work. It says who is signed in beside its numbers now.
 
-(The suites, the pull request and the look at Home first-hand are the next session's to write here.)
+LOOKED AT BESIDE MAIN, on a practice Blooby, signed in: Home from top to foot, phone and desk, light and dark, fifty-two screens;
+fifty-one the same to the pixel, and one with 26 pixels a hair off (7 of 255 at most), which nobody can see. Every pill has the
+glass and the words it had.
+
+(The long suites and the pull request are the next session's to write here.)
