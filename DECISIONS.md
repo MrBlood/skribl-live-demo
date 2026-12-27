@@ -79831,7 +79831,7 @@ WITH NO SIGNAL it is there whole, rehearsed (`harness/tools/rehearse.py`, open a
 its Home Screen, a page of it left open, this one live, the signal gone, the version before put back. A phone it never reached
 says "Help couldn't load. Check your connection, then try again.", with Retry (the owner, shown it: "Words are fine").
 
-SHOWN RED: twenty breaks, each on its own server, every one red by its row but one, a guard nothing needed, which came out.
+SHOWN RED: seventeen breaks, each on its own server, every one red by its row but one, a guard nothing needed, which came out.
 
 LEARNED: A PIECE TAKEN OUT OF THE FIRST OPEN HAS TO COME BACK SOMEWHERE, and the moment after "ready" is the worst there is.
 AND SEEN BESIDE IT, NOT MENDED HERE: `lib/labels.js` lays the page out again for each button it reads (0.16 to 0.25 s of a slow
