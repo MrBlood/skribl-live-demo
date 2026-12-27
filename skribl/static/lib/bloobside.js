@@ -275,10 +275,12 @@
      * On this side a key is the words' or nobody's: never a tool of the drawing, which nobody can see. */
     window.addEventListener('keydown', function (e) {
       if (side !== 1 || e.defaultPrevented) return;
-      var t = e.target, here = t === field, typing = here || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '') || t.isContentEditable, cmd = e.ctrlKey || e.metaKey, k = e.key;
-      if (t.closest && t.closest('[role="dialog"], .menu-overlay')) return;
+      var t = e.target, here = t === field, typing = here || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '') || t.isContentEditable, cmd = e.ctrlKey || e.metaKey, k = e.key, turns = cmd && !e.altKey && /^[zy]$/i.test(k);
       function mine() { e.preventDefault(); e.stopImmediatePropagation(); }
-      if (cmd && !e.altKey && /^[zy]$/i.test(k) && (!typing || here)) { mine(); if (/y/i.test(k) || e.shiftKey) words.redo(); else words.undo(); return sync(); }
+      // (A sheet over them has keys of its own, and Undo there is nobody's: left alone, the drawing took back a line of it, or the browser a word of theirs.)
+      if (t.closest && t.closest('[role="dialog"], .menu-overlay')) { if (turns && !typing) mine(); return; }
+      // (A slider just moved still has the keyboard, and what is wanted back is what it did.)
+      if (turns && (!typing || here || t.type === 'range')) { mine(); if (/y/i.test(k) || e.shiftKey) words.redo(); else words.undo(); return sync(); }
       if (k === 'Escape') { if (words.isPlaying()) { mine(); words.stop(); } else if (ed.drawers.current() && boxes[ed.drawers.current()]) { mine(); ed.drawers.open(null); } else if (here) field.blur(); return; }
       if (typing || cmd || e.altKey) return;
       if (k === ' ') { if (ed.free && ed.free(t)) return; mine(); if (!e.repeat && field.value.trim()) ed.play.button.click(); return; }

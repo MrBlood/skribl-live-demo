@@ -124,7 +124,8 @@
       var e = parseFloat(global.getComputedStyle(at('.ms-line')).strokeWidth) || 1, d = shape(w, h), half = 'translate(0 ' + e / 2 + ')';
       v.setAttribute('viewBox', '0 0 ' + w + ' ' + h); v.setAttribute('width', w); v.setAttribute('height', h);
       at('.ms-body').setAttribute('d', d + 'Z');
-      at('.ms-join').setAttribute('d', d + 'V' + (h + e / 2) + 'H0Z'); at('.ms-join').setAttribute('transform', half);
+      // (Over the paper's own edge and a little more: laid just on it, an iPhone's engine left a sixth of the line showing across the foot, now and then.)
+      at('.ms-join').setAttribute('d', d + 'V' + (h + e) + 'H0Z'); at('.ms-join').setAttribute('transform', half);
       at('.ms-line').setAttribute('d', d); at('.ms-line').setAttribute('transform', half);
       at('.ms-light').setAttribute('d', 'M' + h * .75 + ' ' + (Math.round(1.1 / e) + .5) * e + 'H' + (w - h * .75));
       at('.ms-foot').setAttribute('d', 'M0 ' + (h - e / 2) + 'H' + w);

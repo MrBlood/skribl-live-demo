@@ -130,7 +130,7 @@
   }
 
   document.addEventListener('keydown', function (e) {
-    if (_padTyping(e.target)) return;
+    if (_padTyping(e.target) || document.body.classList.contains('on-bloob')) return;   // (its words are the side that is up: no tool is in sight)
     if (e.ctrlKey || e.metaKey || e.altKey) return;   // leave Ctrl+Z and friends alone
     var k = e.key;
     if (k === 'p' || k === 'P') { if (typeof setTool === 'function') setTool('pen'); return; }
