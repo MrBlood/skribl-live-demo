@@ -51,8 +51,8 @@ final class Pad: XCTestCase {
     keys("nobody asked her\nshe came with the house"); rest(0.9); tell("typed: " + (says()?.v ?? "")); shot("a4-typed")
     press("blStyleBtn"); until("the styles") { $0.tray }; rest(1.2); where_("styles"); shot("a5-styles"); tell("buttons: " + (says()?.box.keys.filter { $0.hasPrefix("b:") }.sorted().joined(separator: ", ") ?? ""))
     press("b:script"); rest(1.4); shot("a6-script"); press("b:blooby"); rest(1.4); shot("a7-his"); press("b:skribl"); rest(1.0)
-    press("blSizeBtn"); until("the size") { $0.box["blSize"] != nil && $0.box["blStyle"] == nil }; rest(1.0); where_("size"); shot("a8-size")
-    press("blInkBtn"); until("the ink") { $0.box["blInk"] != nil }; rest(1.0); where_("ink"); shot("a9-ink")
+    press("blSizeBtn"); until("the size") { $0.box["blSize"] != nil && $0.box["blStyle"] == nil }; rest(2.0); where_("size"); shot("a8-size")
+    press("blInkBtn"); until("the ink") { $0.box["blInk"] != nil }; rest(2.0); where_("ink"); shot("a9-ink")
     if let w = says()?.words.first(where: { $0.w == "asked" }) { at(w.x + 4, w.y).tap() }
     until("the keyboard again") { $0.up }; rest(1.4); where_("typing again"); shot("a10-again"); let s = says(); expect(s?.on == true && s?.a == s?.b, "the caret at \(s?.a ?? -1) of \(s?.v ?? "")")
     check(); until("at rest") { !$0.up && !$0.on }; rest(1.4); where_("after the check"); shot("a11-bloob")
@@ -61,8 +61,8 @@ final class Pad: XCTestCase {
   func test2Back() {
     open(""); let s = says(); expect((s?.v ?? "").lowercased().contains("she came") || s?.side == "skribl", "come back to: \(s?.side ?? "") \(s?.strokes ?? -1) lines, \(s?.v ?? "nothing")")
     turn("bloob"); rest(1.0); let t = says(); expect((t?.v ?? "").lowercased().contains("she came"), "the words after the app was swiped away: " + (t?.v ?? "")); shot("b1-back")
-    if let r = says()?.box["paper"] { at(r[0] + r[2] / 2, r[1] + r[3] * 0.8).tap() }; until("the keyboard") { $0.up }; rest(1.2); keys(" once"); rest(0.4); app.terminate(); rest(0.5)
-    open("", again: true); let u = says(); expect(u?.side == "bloob", "swiped away half a second after a word, and it opens on the side it was left on: \(u?.side ?? "")"); expect((u?.v ?? "").hasSuffix("once"), "with the last word: " + (u?.v ?? "")); rest(0.6); shot("b2-back-again"); where_("back")
+    if let r = says()?.box["paper"] { at(r[0] + r[2] / 2, r[1] + r[3] * 0.8).tap() }; until("the keyboard") { $0.up }; rest(1.2); keys(" once"); rest(0.4); XCUIDevice.shared.press(.home); rest(0.5); app.terminate(); rest(0.5)
+    open("", again: true); let u = says(); expect(u?.side == "bloob", "swiped away half a second after a word, and it opens on the side it was left on: \(u?.side ?? "")"); expect((u?.v ?? "").hasSuffix("once"), "with the last word: " + (u?.v ?? "").replacingOccurrences(of: "\n", with: " / ")); rest(0.6); shot("b2-back-again"); where_("back")
   }
   func test3Play() {
     open(""); if says()?.side != "bloob" { turn("bloob") }; rest(0.6); press("play"); rest(1.2); shot("c1-playing"); rest(2.0); shot("c2-playing"); tell("playing: " + (says()?.v ?? ""))
