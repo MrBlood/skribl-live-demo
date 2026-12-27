@@ -615,12 +615,12 @@ body.canvas-wide .app { background: transparent; border-left-color: transparent;
   .mode-tab-word { font-size: 12px; padding-bottom: 5px; }
 }
 /* TWO TABS, WHERE A DRAWING HAS A BACK (FUTURE.md 6az; the owner, Dec 27: "I like the tabs, but make them
-   good", then "Yes to all" to the pair drawn): the Pad's own page, Pad and Bloob. 28px tall, their words 14px at
+   good", then "Yes to all" to the pair drawn): the Pad's own page, Pad and Bloob, and Flip's, Flip and Bloob. 28px tall, their words 14px at
    650, one width (the wider word's), the shape cut to it by lib/modetab.js. The side you are on is the paper's
    own colour, its line the paper's own, joined to it; the other is lilac with a light along its top (its word
    6.67 to 1), stands behind, and is the one to press. A finger's room round each (::after). The paper starts
    12px lower for them, on a phone and a desk alike: the row's own padding, which both fits read. */
-.canvas-area.has-pair { padding-top: 34px; }
+:is(.canvas-area, .flip-stage).has-pair { padding-top: 34px; }
 .post-bloob { margin: 0; font-size: 14px; line-height: 1.35; text-align: center; color: var(--text-secondary); }
 .post-bloob[hidden] { display: none; }
 .mode-pair { --side-paper: #e2d9ff; --side-ink: #4527c4; --side-line: #bfb0f4; --side-foot: #b3a2ee; --side-light: rgba(255, 255, 255, .75);

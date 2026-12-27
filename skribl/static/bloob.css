@@ -43,9 +43,13 @@
 .bl-grain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .bl-grain[hidden] { display: none; }
 /* What is on the frame and not on the drawing (Keep drawing, the magnifier's pill) steps back with it. */
-.canvas-wrap > :not(.bl-paper, .zoom-layer) { transition: opacity .2s ease; }
-body.on-bloob .canvas-wrap > :not(.bl-paper, .zoom-layer) { pointer-events: none; }
-body.on-bloob:not(.bl-turning) .canvas-wrap > :not(.bl-paper, .zoom-layer) { opacity: 0; }
+:is(.canvas-wrap, .flip-wrap) > :not(.bl-paper, .zoom-layer) { transition: opacity .2s ease; }
+body.on-bloob :is(.canvas-wrap, .flip-wrap) > :not(.bl-paper, .zoom-layer) { pointer-events: none; }
+body.on-bloob:not(.bl-turning) :is(.canvas-wrap, .flip-wrap) > :not(.bl-paper, .zoom-layer) { opacity: 0; }
+/* (Flip's paper is painted with its pages, which have gone: its frame has it while the words are up, and on the way.) */
+body:is(.on-bloob, .bl-turning) .flip-wrap { background: var(--paper); }
+/* (Its pages fade as they go, and WebKit may not paint a frosted panel again once its own opacity has been moved: no glass meanwhile, on a paper that hides what is under it.) */
+body:is(.on-bloob, .bl-turning) .strip-wrap { -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* (Safari's own "Keep it on your Home Screen" card stands over a phone's tools: over the words' drawers too, where a press on a style was a press on it.) */
 .hs-banner { transition: opacity .2s ease; }
 body.on-bloob .hs-banner { opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s .2s; }
@@ -53,7 +57,7 @@ body:not(.on-bloob) .bl-paper { touch-action: none; }      /* (going by, as the 
 /* THE TOOLS stand where the drawing's do, and the one set fades into the other. */
 .bl-dock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 4px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s ease, visibility 0s .25s; }
 body.on-bloob .bl-dock { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .25s ease; }
-body.on-bloob #toolBar > :not(.bl-dock) { opacity: 0; pointer-events: none; }
+body.on-bloob :is(#toolBar, .flip-tools) > :not(.bl-dock) { opacity: 0; pointer-events: none; }
 body.bl-playing .bl-dock { opacity: 0; pointer-events: none; }
 .bl-tool { position: relative; flex: none; min-width: 44px; height: 44px; margin: 0; padding: 0 12px 0 9px; border: 0; border-radius: 12px; background: none; display: flex; align-items: center; justify-content: center; gap: 7px;
   color: var(--text-tool-lit); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s ease, color .15s ease, opacity .15s ease; }
@@ -76,9 +80,9 @@ button.tx-link { border: 0; background: none; font: inherit; font-size: 14px; fo
 .bl-drawer .tx-inks { margin-top: 2px; }
 /* The bar's Play is the words' on their side: there when there are words, and it says how long they take. */
 .bl-time { display: none; }
-body.on-bloob #playWrap > :is(#durationBadge, #padSpeed) { display: none !important; }
-body.on-bloob #playWrap { display: none !important; }
-body.on-bloob.bl-words:not(.recording) #playWrap { display: inline-flex !important; }      /* (whatever the drawing's own has to say of it) */
+body.on-bloob :is(#playWrap, #flipPlayWrap) > :is(#durationBadge, #padSpeed, #flipDuration) { display: none !important; }
+body.on-bloob :is(#playWrap, #flipPlayWrap) { display: none !important; }
+body.on-bloob.bl-words:not(.recording) :is(#playWrap, #flipPlayWrap) { display: inline-flex !important; }      /* (whatever the drawing's own has to say of it) */
 body.on-bloob.bl-words .bl-time { display: inline-flex; }
 @media (max-width: 640px) {
   .bl-dock { justify-content: space-between; padding: 0 22px 0 27px; }
@@ -92,8 +96,8 @@ body.on-bloob.bl-words .bl-time { display: inline-flex; }
   #blSize > .tx-dials, #blInk > .tx-row { margin-top: auto; }
   #blSize > .tx-dials, #blInk > .tx-inks { margin-bottom: auto; }
   .bl-drawer.bl-going[hidden] { display: flex !important; }
-  body:is(.bl-typing, .bl-tray) #toolBar { overflow: visible; }      /* (the narrowest phones' bar scrolls, and would cut its cover off) */
+  body:is(.bl-typing, .bl-tray) :is(#toolBar, .flip-tools) { overflow: visible; }      /* (the narrowest phones' bar scrolls, and would cut its cover off) */
   body:is(.bl-typing, .bl-tray) .app { overflow: clip; }      /* (nothing on its way makes the page taller than the screen) */
   /* A tall paper goes on under the tools: the page's own ground from there down, and a line where it goes in. */
-  .bl-under #toolBar::before { content: ''; position: absolute; z-index: -1; left: var(--bl-out, 0px); right: var(--bl-out, 0px); top: 0; height: var(--bl-below, 100%); background: var(--surface-raised); box-shadow: 0 calc(-1 * var(--edge)) 0 0 var(--hairline-strong); pointer-events: none; }
+  .bl-under :is(#toolBar, .flip-tools)::before { content: ''; position: absolute; z-index: -1; left: var(--bl-out, 0px); right: var(--bl-out, 0px); top: 0; height: var(--bl-below, 100%); background: var(--surface-raised); box-shadow: 0 calc(-1 * var(--edge)) 0 0 var(--hairline-strong); pointer-events: none; }
 }

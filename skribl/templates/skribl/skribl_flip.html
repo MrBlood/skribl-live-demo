@@ -1,4 +1,8 @@
 {% from 'skribl/_skribl_marks.html' import mark_templates %}{% set _own = skribl_brand and skribl_brand.mark %}{% set _brand_name = skribl_brand.label if _own else 'Skribl' %}{% set W = skribl_words(skribl_brand, true) %}{% set _back = skribl_brand and skribl_brand.back and not compose %}
+{#  THE PAPER'S BACK (FUTURE.md 6az, step 2): two tabs, and words of the flip's own,
+    on Flip's own page alone, as on the Pad's (skribl_editor.html). Not in a post,
+    nor over one already posted. #}
+{% set two_sides = not (compose or rewrap or reedit) %}
 {% from 'skribl/_skribl_marks.html' import mark %}
 <!DOCTYPE html>
 {% import 'skribl/_skribl_homescreen.html' as hs with context %}
@@ -129,8 +133,8 @@
       </div>
     </div>
 
-    <div class="flip-stage" role="main">
-      {% with mode_word='FLIP' %}{% include 'skribl/_skribl_mode_tab.html' %}{% endwith %}
+    <div class="flip-stage{{ ' has-pair' if two_sides }}" role="main">
+      {% with mode_word='FLIP', mode_pair=two_sides %}{% include 'skribl/_skribl_mode_tab.html' %}{% endwith %}
       <div class="flip-wrap">
         {# THE CANVAS HAS A NAME (SK-AUD-004), and flip.js keeps the page in it
            ("Drawing canvas, page 3 of 12") where it writes the page counter. #}
@@ -496,7 +500,7 @@
      flip is not as clean as pad"). One partial for both editors, as the export
      chooser is; lib/postsheet.js is its behaviour and shareSkribl drives it. #}
   {# Flip's drawings play rather than draw themselves, and the posted line says so. #}
-  {% with posted_line='Anyone with the link can watch it play.', wrap_row=true, plays_row='flip' %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
+  {% with posted_line='Anyone with the link can watch it play.', wrap_row=true, plays_row='flip', bloob_line=two_sides %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
   {# The box Text's words sit in before they are ink (its drawer is with the others). #}
   {% with text_from='flip', part='place' %}{% include 'skribl/_skribl_text.html' %}{% endwith %}
 
@@ -530,6 +534,7 @@
      a friendly message, so a missing file never breaks anything else.
      Classic script: it must execute before flip.js below. #}
   {% with help_which='how-flip' ~ ('-post' if compose else '') %}{% include 'skribl/_skribl_vendor.html' %}{% endwith %}
+  {% if two_sides %}{% with side_script='flip_bloob.js' %}{% include 'skribl/_skribl_sides.html' %}{% endwith %}{% endif %}
   <script src="{{ skribl_asset('lib/marks.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/slidernudge.js') }}" defer></script>
 <script src="{{ skribl_asset('lib/media_validation.js') }}" defer></script>
