@@ -67,12 +67,13 @@
       if (!file || file.of !== of) {
         file = { of: of, name: name, make: make, id: null, was: was || null, state: 'none' };
       } else file.make = make;
+      if (file.quiet && Date.now() < file.ownAt) return;
       if (file.state === 'none' || file.state === 'failed') put(file);
     }
     function back(of, name, make, id) {
-      file = { of: of, name: name, make: make, id: id || null, was: id ? null : { id: null }, state: id ? 'durable' : 'none', quiet: !id };
+      file = { of: of, name: name, make: make, id: id || null, was: id ? null : { id: null }, state: id ? 'durable' : 'none', quiet: !id, ownAt: Date.now() + 3000 };
       // From before there were keys: one of its own, behind everything, and quietly (its bytes are kept, where they were).
-      if (!id) setTimeout(cfg.name, 3000);
+      if (!id) setTimeout(cfg.name, 3100);
     }
     function there() {
       var mine = file, b = cfg.bytes();

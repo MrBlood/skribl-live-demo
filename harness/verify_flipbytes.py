@@ -8,7 +8,7 @@ each file's bytes go to the store once, under a key the copy names. The Pad's ro
 no page holds and no copy names is swept by the one keeper both use (lib/othertab.js bytes(), read there).
 
   1. five lines over a photo: one write to the store, the photo's, set out at the pick; the copy small, and no copy of the
-     drawing kept there; reopened, the same photo to the byte, and nothing written again.
+     drawing kept there; reopened, the same photo to the byte, and nothing written again; taken off, its bytes go.
   2. two tabs, two photos of one name (a phone names its photos alike): each flip comes back over its own.
   3. one that waits, with a photo, a song and a paper, goes to Drafts whole by Keep for later, and names no key there.
   4. a flip kept by the code before this (the whole of it in one place, named by name): its photo, its song and its paper
@@ -209,6 +209,10 @@ with sync_playwright() as p:
         t.line(150)
         check("...opened again it is the same photo to the byte, and neither that nor another line writes it again",
               now == was and t.ask(PUTS) == [] and t.ask(waits.FLIP_KEYS) == keys, json.dumps({"left": was, "back": now, "written": t.ask(PUTS)}))
+        t.pg.wait_for_timeout(5500)               # (past the sweep every opening makes)
+        t.ask("() => removeBgImage()")
+        left = waits.flip_let_go(t.pg)
+        check("...and taken off the page, its bytes go too, a few seconds on, with nothing else done", left == [], str(left))
         end(1, ctx, t)
 
     if row(2):
@@ -299,8 +303,9 @@ with sync_playwright() as p:
         t.ask(OLDEN, [K])
         t.refuse(put=["flip:"]).go()
         t.pg.wait_for_timeout(5500)               # (its own key is tried for behind everything, three seconds in)
+        tried = t.ask(PUTS)
         t.line(60)
-        tried, said, copy = t.ask(PUTS), t.ask(PILL), t.ask(COPY)
+        said, copy = t.ask(PILL), t.ask(COPY)
         t.go()
         now = t.ask(STATE)
         check("...and where the store will not take them under keys of their own, nothing is said of it (they are kept, where they"
