@@ -22,7 +22,7 @@
   if (!T || !T.layoutLine) return;
 
   var CAP = 0.7;                   // a capital, as a share of the field's own em (as most faces have it)
-  var UP = 1.2, DOWN = 0.5;        // a line's room over its baseline and under it, in capitals: together, Text's own step from line to line
+  var UP = 1.48, DOWN = 0.77;      // a line's room over its baseline and under it, in capitals: more than Text's, since a Bloob is there to be read
   var LINE = UP + DOWN;
   var EDGE = 0.08;                 // the margin, a share of the paper's width
   var LEAST = 16.5;                // a field's letters are never set smaller than this, or an iPhone magnifies the page
@@ -43,10 +43,11 @@
         w: function (s) { for (var i = 0; i < s.length; i++) b.push(s.charCodeAt(i) & 255); return t; } };
       fill(t); return b;
     }
-    var up = Math.round(UP * CAP * U), down = Math.round(DOWN * CAP * U), most = Math.max.apply(null, adv), loca = [0], glyf = [];
+    var up = Math.round(UP * CAP * U), down = Math.round(DOWN * CAP * U), most = Math.max.apply(null, adv), loca = [0], glyf = [], side = [];
     adv.forEach(function (a, i) {
-      if (!i || (boxes && a > 60)) {      // (the first is the one for a character it has not got: a speck)
-        var x0 = i ? 20 : 0, x1 = i ? a - 20 : 1, y1 = i ? CAP * U : 1;
+      side[i] = 0;
+      if (!i || (boxes && codes[i - 1] !== 32 && codes[i - 1] !== 160)) {      // (the first is the one for a character it has not got: a speck)
+        var x0 = i ? Math.round(a / 4) : 0, x1 = i ? Math.round(a * 3 / 4) : 1, y1 = i ? CAP * U : 1; side[i] = x0;
         glyf = glyf.concat(table(function (t) { t.s(1, x0, 0, x1, y1, 3, 0); t.b.push(1, 1, 1, 1); t.s(x0, 0, x1 - x0, 0, 0, y1, 0, -y1); while (t.b.length % 4) t.b.push(0); }));
       }
       loca.push(glyf.length / 2);
@@ -62,7 +63,7 @@
       'glyf': glyf,
       'head': table(function (t) { t.l(0x10000, 0x10000, 0, 0x5F0F3CF5).s(3, U).l(0, 0, 0, 0).s(0, 0, most, up, 0, 6, 2, 0, 0); }),
       'hhea': table(function (t) { t.l(0x10000).s(up, -down, 0, most, 0, 0, most, 1, 0, 0, 0, 0, 0, 0, 0, n); }),
-      'hmtx': table(function (t) { adv.forEach(function (a) { t.s(a, 0); }); }),
+      'hmtx': table(function (t) { adv.forEach(function (a, i) { t.s(a, side[i]); }); }),
       'loca': table(function (t) { loca.forEach(function (v) { t.s(v); }); }),
       'maxp': table(function (t) { t.l(0x10000).s(n, 4, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0); }),
       'name': table(function (t) { var at = 0; t.s(0, names.length, 6 + 12 * names.length); names.forEach(function (s, i) { t.s(3, 1, 0x409, i + 1, 2 * s.length, at); at += 2 * s.length; }); names.forEach(function (s) { for (var i = 0; i < s.length; i++) t.s(s.charCodeAt(i)); }); }),
@@ -117,7 +118,7 @@
 
   function mount(paper, hooks) {
     var doc = document, face = null, wanting = 0;
-    var look = { style: 'skribl', size: 0.05, weight: 4, speed: 4, ink: '#1f1b2e', align: 'left', rim: null };
+    var look = { style: 'skribl', size: 0.05, weight: 4, speed: 4, ink: null, align: 'left', rim: null };
     function el(tag, cls, into) { var e = doc.createElement(tag); e.className = cls; if (into) into.appendChild(e); return e; }
     var view = el('div', 'bl-view', paper), page = el('div', 'bl-page', view), ink = el('div', 'bl-ink', page), caret = el('i', 'bl-caret', page), set = el('div', 'bl-set', page);
     var mirror = el('div', 'bl-mirror', set), field = el('textarea', 'bl-field', set), quiet = el('p', 'bl-quiet', paper);
@@ -130,6 +131,14 @@
     var W = 0, H = 0, k = 1, f = 1, cap = 0, inner = null;      // the paper; screen px to one of its units; the field's own scale; a capital
     var rows = [], cache = {}, tiles = {}, tall = 0, padTop = 0, now = null;
     var still = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+
+    // The ink picked, or the one each style is at home in: Blooby's own purple, and for the rest a dark one, or a light one on dark paper.
+    function inkNow() {
+      if (look.ink) return look.ink;
+      if (look.style === 'blooby') return '#7c5cff';
+      var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hooks.paper ? hooks.paper() || '' : '');
+      return m && 0.3 * parseInt(m[1], 16) + 0.59 * parseInt(m[2], 16) + 0.11 * parseInt(m[3], 16) < 110 ? '#f6f2ea' : '#1f1b2e';
+    }
 
     /* ---- Where the lines are ---- */
     // What a phone's own field keeps inside its box at the sides: the width at which two words that just fit a line do.
@@ -207,7 +216,7 @@
         var e = mirror.children[i];
         if (fresh || !e._rows) e._rows = measure(e, s, half);
         e._rows.forEach(function (r) {
-          var line = s.slice(r.a, r.b), id = [key, look.weight, look.ink, look.speed, line].join('|'), x = 0;
+          var line = s.slice(r.a, r.b), id = [key, look.weight, inkNow(), look.speed, line].join('|'), x = 0;
           if (look.align !== 'left') {
             if (left == null) left = mirror.getBoundingClientRect().left;
             x = line ? (box(e.firstChild, r.a, r.a + 1).left - left) / k : (W - 2 * edge) / (look.align === 'center' ? 2 : 1);
@@ -234,7 +243,7 @@
     function strokesOf(one) {
       if (!one.strokes) {
         var p = one.glyphs.length ? T.makePlan({ laid: [{ glyphs: one.glyphs, width: one.width, skipped: 0, x: 0, y: 0 }], font: face.font, print: face.print, size: look.size, speed: look.speed,
-          canvas: { width: W, height: H }, pen: { color: look.ink, size: look.weight }, paper: hooks.paper && hooks.paper(), rim: look.rim }) : { strokes: [], ms: 0 };
+          canvas: { width: W, height: H }, pen: { color: inkNow(), size: look.weight }, paper: hooks.paper && hooks.paper(), rim: look.rim }) : { strokes: [], ms: 0 };
         one.strokes = p.strokes; one.ms = p.ms;
         p.strokes.forEach(function (s) { s.even = s.every(function (q) { return q.size === s[0].size; }); });
       }
@@ -253,7 +262,7 @@
     function row(c, r) {
       c.save(); c.translate(r.x, r.y);
       strokesOf(r.one).forEach(function (s) { stroke(c, s, 0, s.length - 1); });
-      r.one.type.forEach(function (t) { c.font = '400 ' + cap / CAP + 'px ' + FACE.slice(2); c.fillStyle = look.ink; c.fillText(t.s, t.x * cap, 0); });
+      r.one.type.forEach(function (t) { c.font = '400 ' + cap / CAP + 'px ' + FACE.slice(2); c.fillStyle = inkNow(); c.fillText(t.s, t.x * cap, 0); });
       c.restore();
     }
     function paint(all) {
@@ -293,16 +302,30 @@
     function point() {
       var on = doc.activeElement === field, a = field.selectionStart, b = field.selectionEnd, p = on && a === b ? place(a) : null;
       caret.style.opacity = p ? '' : '0';
+      // (An iPhone colours a chosen word and its two handles as it would the caret, and draws none for one that cannot be seen.)
+      field.classList.toggle('bl-range', on && a !== b);
       caret.classList.toggle('on', !!p);
       now = place(b);
       if (p) {
         var key = [p.x, p.y, k, cap].join();
         caret.style.height = 1.5 * cap * k + 'px';
-        caret.style.transform = 'translate(' + (p.x * k - 1).toFixed(2) + 'px,' + ((p.y - 1.22 * cap) * k).toFixed(2) + 'px)';
+        caret.style.transform = 'translate(' + (p.x * k - 1).toFixed(2) + 'px,' + ((p.y - 1.24 * cap) * k).toFixed(2) + 'px)';
         // It stands still while it is moving on, and begins to come and go once it rests.
         if (key !== said) { said = key; if (caret.getAnimations) caret.getAnimations().forEach(function (q) { q.currentTime = 0; }); }
       }
       return now;
+    }
+    // The words glide from where they were seen to where they are now.
+    function glide(by, ms) {
+      if (Math.abs(by) > 1 && !still.matches && page.animate) page.animate([{ transform: 'translateY(' + by + 'px)' }, { transform: 'none' }], { duration: ms, easing: 'cubic-bezier(.2,.85,.25,1)' });
+    }
+    // How much of the paper can be seen (null: all of it): the rest is under a phone's keyboard and the tools on it.
+    function seen(px) {
+      var y = view.scrollTop, tallest = paper.clientHeight, to = px != null && px < tallest ? Math.max(60, px) + 'px' : '';
+      if (view.style.height === to) return;
+      view.style.height = to;
+      point(); follow(); paint();
+      glide(view.scrollTop - y, 360);
     }
     // The line being written stays in view, with a line's room over it and under it.
     function follow() {
@@ -341,7 +364,7 @@
       paint(); point(); follow();
       // The words stand in the paper's middle while they fit it, so another line moves them all up half a line: they glide there.
       var by = move.from + (view.scrollTop - y);
-      if (why === 'typed' && Math.abs(by) > 1 && !still.matches && page.animate) page.animate([{ transform: 'translateY(' + by + 'px)' }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      if (why === 'typed') glide(by, 200);
       if (hooks.caret && now) hooks.caret((now.y - 1.3 * cap) * k - view.scrollTop, (now.y + 0.6 * cap) * k - view.scrollTop);
     }
     field.addEventListener('beforeinput', function (e) {
@@ -433,7 +456,7 @@
         while (j.r < rows.length) {
           var r = rows[j.r], list = r.one.strokes, u = t - r.at;
           if (u < 0) break;
-          if (!r.typed && r.one.type.length) { r.typed = true; on(r, function (c) { r.one.type.forEach(function (q) { c.font = '400 ' + cap / CAP + 'px ' + FACE.slice(2); c.fillStyle = look.ink; c.fillText(q.s, q.x * cap, 0); }); }); }
+          if (!r.typed && r.one.type.length) { r.typed = true; on(r, function (c) { r.one.type.forEach(function (q) { c.font = '400 ' + cap / CAP + 'px ' + FACE.slice(2); c.fillStyle = inkNow(); c.fillText(q.s, q.x * cap, 0); }); }); }
           while (j.s < list.length) {
             var pts = list[j.s], e = j.p;
             while (e < pts.length && pts[e].t <= u) e++;
@@ -457,7 +480,7 @@
       undo: function () { if (lastWhy && last) { lastWhy = ''; } back(past, ahead); if (hooks.changed) hooks.changed('words'); },
       redo: function () { back(ahead, past); if (hooks.changed) hooks.changed('words'); },
       can: function () { return { undo: past.length > 0, redo: ahead.length > 0 }; },
-      follow: function () { point(); follow(); },
+      seen: seen,
       now: function () { return { rows: rows.map(function (r) { return { a: r.a, b: r.b, x: r.x, y: r.y, at: r.one.at, type: r.one.type.length }; }), cap: cap, k: k, f: f, tall: tall, padTop: padTop, inner: inner, bare: !!(face && face.bare), caret: now, tiles: Object.keys(tiles).length }; }
     };
   }
@@ -468,25 +491,23 @@
    * with a keyboard is the same page. A tall paper goes on under the tools, and its words keep the line being written over them.
    * A phone does not say how tall its keyboard is until it is up, so the last one is remembered and gone along with; a keyboard of
    * its own (a tablet's cover) takes no room, and then everything stays where it is.
-   *   o: { bar, stage, dock }  what moves;  bloob  the one written on;  top()  the room over the paper for its tabs;  note(words)  for a report */
+   *   o: { bar, stage, dock }  what moves (the stage holds the paper, and its tabs);  bloob  the one written on;  note(words)  for a report */
   function room(o) {
-    var KEY = 'skribl.keys', up = false, keys = 0, tall = 0, wide = 0, late = 0, v = window.visualViewport, view = o.bloob.view, field = o.bloob.field;
+    var KEY = 'skribl.keys', AIR = 8, up = false, keys = 0, tall = 0, wide = 0, late = 0, v = window.visualViewport, sheet = o.bloob.view.parentNode, field = o.bloob.field;
     try { var kept = JSON.parse(localStorage.getItem(KEY) || 'null'); if (kept && kept.w === window.innerWidth) keys = kept.h; } catch (e) {}
     function seen() { return v ? { top: v.offsetTop, foot: v.offsetTop + v.height, keys: tall - v.height } : { top: 0, foot: window.innerHeight, keys: 0 }; }
-    function rest(e) { var t = e.style.transform; e.style.transition = 'none'; e.style.transform = ''; var r = e.getBoundingClientRect(); e.style.transform = t; void e.offsetTop; e.style.transition = ''; return r; }
+    // Where a thing is LAID OUT, whatever is moving it and however far it has got (a box being moved is read half way).
+    function laid(e) { var p = e.offsetParent || document.body; return p.getBoundingClientRect().top + p.clientTop - (p === document.body ? 0 : p.scrollTop) + e.offsetTop; }
+    function within(e, into) { var y = 0; while (e && e !== into) { y += e.offsetTop; e = e.offsetParent; } return y; }
     function to(e, y, gone) { if (!e) return; e.style.transform = y ? 'translateY(' + y + 'px)' : ''; e.classList.toggle('bl-away', !!gone); }
     function hold() {      // (the page itself holds still: what a phone moves to show the field is put back before it is painted)
       if (up && (window.scrollY || (v && v.offsetTop))) window.scrollTo(0, 0);
     }
     function set(foot) {
-      var top = 0, paper = view.getBoundingClientRect(), stage = rest(o.stage), dock = rest(o.dock), bar = o.bar ? rest(o.bar) : null, h = dock.height;
-      var y = top + 8 + (o.top ? o.top() : 0) - stage.top - (o.top ? o.top() : 0);
       document.body.classList.add('bl-typing');
-      to(o.bar, bar ? -bar.bottom - 8 : 0, true); to(o.stage, y); to(o.dock, foot - dock.bottom);
-      var from = paper.top - o.stage.getBoundingClientRect().top;   // (as it stands in its stage, wherever that is on its way)
-      var left = foot - h - (stage.top + y + from);
-      view.style.height = left < o.bloob.now().tall && left < view.parentNode.clientHeight ? Math.max(60, left) + 'px' : '';
-      o.bloob.follow();
+      if (o.bar) to(o.bar, -(laid(o.bar) + o.bar.offsetHeight + AIR), true);
+      to(o.stage, AIR - laid(o.stage)); to(o.dock, foot - laid(o.dock) - o.dock.offsetHeight);
+      o.bloob.seen(foot - o.dock.offsetHeight - AIR - within(sheet, o.stage));
     }
     function go(why) {
       if (v && window.innerWidth !== wide) { wide = window.innerWidth; tall = 0; }
@@ -496,7 +517,7 @@
       var was = up;
       up = on && (here || (late && keys > 0));
       if (up) { set(here ? s.foot - (s.top || 0) : tall - keys); hold(); }
-      else if (was) { document.body.classList.remove('bl-typing'); to(o.bar, 0); to(o.stage, 0); to(o.dock, 0); view.style.height = ''; o.bloob.follow(); }
+      else if (was) { document.body.classList.remove('bl-typing'); to(o.bar, 0); to(o.stage, 0); to(o.dock, 0); o.bloob.seen(null); }
       if (o.note) o.note(why + ' seen ' + Math.round(s.foot - s.top) + '@' + Math.round(s.top) + ' of ' + tall + ' page ' + Math.round(window.scrollY) + (on ? ' writing' : '') + (up ? ' up' : ''));
     }
     field.addEventListener('focus', function () {

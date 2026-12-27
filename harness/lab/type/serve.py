@@ -11,7 +11,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
             q = os.path.join(base, name)
             if os.path.exists(q): return q
         return os.path.join(HERE, name)
-    def end_headers(self): self.send_header('Cache-Control', 'no-store'); super().end_headers()
+    def end_headers(self): self.send_header('Cache-Control', 'no-store'); self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'"); super().end_headers()
     def do_POST(self):
         print(f'NOTE {time.time():.3f}| ' + self.rfile.read(int(self.headers.get('Content-Length') or 0)).decode('utf-8', 'replace'), flush=True)
         self.send_response(204); self.end_headers()

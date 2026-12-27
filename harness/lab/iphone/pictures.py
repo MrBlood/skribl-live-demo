@@ -14,7 +14,7 @@ for i in range(0, len(shots), 4):
     for k, m in enumerate(ims): s.paste(m, (408 * k, 0))
     out("+".join(os.path.basename(p)[:-4] for p in shots[i:i + 4]), s)
 said = open(OUT + "said.txt", encoding="utf-8", errors="replace").read().splitlines()
-start = next((float(l.split()[1]) for l in said if l.startswith("FILM ")), None)
+start = float(open(OUT + "film.at").read()) if os.path.exists(OUT + "film.at") else None
 def when(pat, n=0):
     a = [float(l.split("|")[0][5:]) for l in said if l.startswith("NOTE ") and re.search(pat, l)]
     return a[n] - start if start and len(a) > n else None
@@ -23,6 +23,9 @@ def film(name, t, ats, w=230):
     r = subprocess.run(["/tmp/frames", OUT + "film.mov", f"/tmp/{name}.jpg", str(w)] + [f"{max(0, t + a):.3f}" for a in ats], capture_output=True, text=True)
     if os.path.exists(f"/tmp/{name}.jpg"): out("film-" + name, Image.open(f"/tmp/{name}.jpg"), 70)
     else: print("no film", name, r.stdout, r.stderr[:200])
-film("up", when(r"\| *\+\d+ focus "), [-0.05, 0.05, 0.12, 0.2, 0.28, 0.36, 0.46, 0.6, 0.9])
-film("down", when(r"\| *\+\d+ blur "), [-0.05, 0.05, 0.12, 0.2, 0.28, 0.36, 0.46, 0.6, 0.9])
-film("held", when(r"== held"), [0.3, 0.7, 1.0, 1.3, 1.6, 1.9, 2.2])
+T = [0, 0.08, 0.16, 0.24, 0.32, 0.4, 0.5, 0.65, 0.9]
+up, down = when(r"== film up"), when(r"== film down")
+def first(pat, after):      # the page's own word for it, once the finger is down
+    return next((float(l.split("|")[0][5:]) - start for l in said if l.startswith("NOTE ") and re.search(pat, l) and after is not None and float(l.split("|")[0][5:]) - start >= after), None)
+film("up", first(r"\| *\+\d+ focus ", up), [t - 0.1 for t in T]); film("down", first(r"\| *\+\d+ blur ", down), [t - 0.1 for t in T])
+film("held", when(r"== held"), [0.4, 0.8, 1.1, 1.4, 1.7, 2.1]); film("enter", when(r"== film enter"), [0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.5])
