@@ -840,6 +840,20 @@ with sync_playwright() as pw:
         p.pg.wait_for_timeout(600)
         p.turn("skribl")
         check("...looked at and turned from, nothing is sent; a word more, and it is", quiet and len(sent) == n + 1 and sent[-1][2]["bloob"]["text"] == "First the words, then more", json.dumps([quiet, n, len(sent), sent[-1][2]["bloob"] and sent[-1][2]["bloob"]["text"]]))
+        # Typed, and the app put away before the paper was turned back: the Studio has them the next time it is.
+        p.turn(); p.write(", and later"); p.flush()
+        n = len(sent)
+        p.pg.close()
+        p = Pad(b, ctx=c, before=again)
+        waits.until(p.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'bloob'"), "its words again")
+        for _ in range(80):      # (what is owed goes a few seconds after the page opens)
+            if len(sent) > n:
+                break
+            p.pg.wait_for_timeout(100)
+        p.turn("skribl")
+        p.pg.wait_for_timeout(500)
+        check("...typed, and the app put away in the middle: the Studio is sent them as it opens the next time, once", len(sent) == n + 1 and sent[-1][1] == "d1" and sent[-1][2]["bloob"]["text"] == "First the words, then more, and later", json.dumps([n, len(sent), sent[-1][1], sent[-1][2]["bloob"]]))
+        n = len(sent) - 1
         p.pg.evaluate("() => { finishedRecording = false; beginRecording(true); }")
         p.line(.5, .7, done=False)
         p.turn(); p.turn("skribl")
@@ -852,6 +866,16 @@ with sync_playwright() as pw:
         p.turn(); p.pg.keyboard.press("Control+a"); p.pg.keyboard.press("Backspace"); p.turn("skribl")
         p.pg.wait_for_timeout(600)
         check("...rubbed out, the save says there are none (null), which a page from before there was a back never says", "bloob" in sent[-1][2] and sent[-1][2]["bloob"] is None and len(sent) == n + 2, json.dumps([len(sent), sent[-1][2].get("bloob", "unsaid")]))
+        p.pg.close()
+        # New, straight from the words: the menu opens and they are sent, before there is a new drawing to be sent in their place.
+        p = Pad(b, ctx=c, before=again)
+        waits.until(p.pg, "() => document.querySelector('.mode-side') && !SkriblSavedDrafts.keeping()", "the piece")
+        p.turn(); p.pg.evaluate("() => { SkriblSides.words.start(); document.execCommand('selectAll'); }"); p.pg.keyboard.type("Last words")
+        n = len(sent)
+        p.pg.click("#menuBtn"); p.pg.click("#menuNewTile"); p.pg.wait_for_timeout(350); p.pg.click("#clearMenuItem")
+        waits.until(p.pg, "() => !bloobKept()", "a new one")
+        p.pg.wait_for_timeout(500)
+        check("New pressed straight from the words: the Studio has every one of them", len(sent) == n + 1 and sent[-1][2]["bloob"]["text"] == "Last words", json.dumps([len(sent) - n, sent[-1][2].get("bloob")]))
         p.pg.close()
         # Released from the Studio: let go with the post only if the post has all of it.
         store["d1"]["payload"]["bloob"] = {"v": 1, "at": 7, "text": "Mine", "look": {}}

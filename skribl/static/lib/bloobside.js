@@ -281,6 +281,7 @@
     }, true);
     // Writing ends a watching, and puts a phone's drawer away: the keyboard stands where it was.
     field.addEventListener('focus', function () { if (words.isPlaying()) words.stop(); if (tray()) ed.drawers.open(null); });
+    if (ed.rests) field.addEventListener('blur', ed.rests);
     ['beforeinput', 'compositionstart', 'compositionend', 'paste', 'cut', 'blur'].forEach(function (k) { field.addEventListener(k, function (e) { note(k + (e.inputType ? ' ' + e.inputType : '')); }); });
 
     /* ---- The paper has another size on the screen ---- */

@@ -55,8 +55,10 @@
     },
     turned: (to) => { if (to !== 'bloob') bloobSide(false); },
     changed: (b) => bloobTyped(b),
+    rests: () => bloobRests(),
     hand: () => { flushPadDraft(); window.location.href = document.getElementById('txSheet').getAttribute('data-hand'); },
     free: (t) => !!(window.SkriblCanvasZoom && window.SkriblCanvasZoom.ownsSpace(t))
   });
   SkriblSides.put(bloobKept());
+  document.addEventListener('skribl:opened', () => bloobRests());
 })();

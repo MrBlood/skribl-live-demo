@@ -758,9 +758,10 @@ let _bloob = null, _bloobUp = false;      // the words, or null; and whether the
 function bloobOf(b) { return b && typeof b === 'object' && typeof b.text === 'string' && b.text.trim() ? b : null; }
 function bloobKept() { return _bloob; }
 // (A save waits for a pause of a second, and somebody writing may not make one: so while they write there is one every few seconds all the same.)
-let _bloobDue = 0;
+let _bloobDue = 0, _bloobSent = true;
 function bloobTyped(b) {
   _bloob = b; scheduleAutosave();
+  if (_bloobSent) { _bloobSent = false; if (window.SkriblSavedDrafts) window.SkriblSavedDrafts.owe(); }
   if (!_bloobDue) _bloobDue = setTimeout(() => { _bloobDue = 0; if (durableRev !== draftRev) autosaveWhenLifted(); }, 4000);
 }
 // Another document is here, with words of its own or none: the drawing is the side it is met on. BUT ONE THAT IS ONLY WORDS OPENS ON THEM (`alone`, below):
@@ -774,13 +775,15 @@ function bloobLaid(b, alone) {
 // drawing's is a blank paper.
 function bloobAlone() { return !hasContent && !strokes.length && !_mediaPresent(); }
 function bloobSmall() { return _bloob && bloobAlone() && window.SkriblSides ? SkriblSides.picture(640) : null; }
-// Turned over. Back at the drawing, words that changed go where Done would take the drawing (lib/savedrafts.js keepSelf).
-let _bloobWas = null;
-function bloobSide(up) {
-  _bloobUp = up;
-  if (up) { _bloobWas = _bloob; return; }
-  if (_bloob !== _bloobWas && window.SkriblSavedDrafts && window.SkriblSavedDrafts.keepSelf) window.SkriblSavedDrafts.keepSelf(true);
+// WHAT IS WRITTEN GOES TO THE STUDIO AS A DRAWING DOES AT DONE (lib/savedrafts.js keepSelf), and has no Done: so it goes when the writing stops (the field is
+// left, a sheet opens over it: New is in one) and when the paper is turned back. Until it has gone the piece is owed (bloobTyped), so words typed as the
+// app was swiped away are sent the next time it opens. A take still going on is not sent for them: its Done takes both.
+function bloobRests() {
+  if (_bloobSent || recording || !window.SkriblSavedDrafts) return;
+  _bloobSent = true;
+  window.SkriblSavedDrafts.keepSelf(true);
 }
+function bloobSide(up) { _bloobUp = up; if (!up) bloobRests(); }
 // The words' side could not come: said where the person who pressed is looking.
 window.skriblSidesLate = () => showToast('Your Bloob didn\u2019t reach us. Check your connection and try again.', null);
 function serializeAutosave() {

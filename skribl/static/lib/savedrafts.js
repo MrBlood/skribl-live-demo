@@ -1516,6 +1516,9 @@
     fileKind: fileKind,
     /* SAVED MEANS SAVED IN THE STUDIO: the Pad asks as Done says Saved. */
     keepSelf: keepSelf,
+    /* ...and something of the piece has no Done to say it (words typed on its back): owed from now, so a page put away in the middle
+       sends it the next time it opens, and New sets it aside (park). */
+    owe: function () { if (selfKeeps()) owed(true); },
     keeping: function () { return keepRun; },
     current: function () { return opts ? cur.id : null; },
     unchanged: unchanged,
