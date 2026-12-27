@@ -736,18 +736,19 @@ with sync_playwright() as pw:
             waits.settle(p.pg, 500)
             up = p.pg.evaluate(WHERE)
             check(f"a phone, {shape} paper, the keyboard up: the bar is away, the tabs and the paper at the top of the screen, the tools standing on the keys", up["bar"][1] <= 0 and up["tabs"][0] == 8 and up["paper"][0] == 36 and up["dock"][1] <= 416 and not up["away"], json.dumps(up))
-            stands = []
+            stands, at = [], []
             for q in ("#blStyleBtn", "#blSizeBtn", "#blInkBtn"):
                 if q == "#blStyleBtn":      # (an iPhone's page can be scrolled by its keyboard's height while that is up)
                     p.pg.evaluate("() => { const d = document.createElement('div'); d.id = 'more'; d.style.height = '700px'; document.body.appendChild(d); window.WENT = 0; addEventListener('scroll', () => { WENT = Math.max(WENT, scrollY); }); }")
-                p.pg.click(q)
+                at.append(p.pg.evaluate("(q) => new Promise((ok) => { document.querySelector(q).click(); requestAnimationFrame(() => requestAnimationFrame(() => ok(Math.round(document.querySelector('.bl-drawer:not([hidden])').getBoundingClientRect().top)))); })", q))
                 p.pg.evaluate("() => keysUp(0)")
                 waits.settle(p.pg, 700)
                 p.pg.evaluate("() => { const d = document.getElementById('more'); if (d) { WENT = Math.max(WENT, scrollY); d.remove(); } }")
                 stands.append(p.pg.evaluate(WHERE))
             s = stands[0]
             check("...a drawer comes in the keyboard's place, the bar back and the tabs under it, the paper over the tools and the tools on the drawer, and the page never moves", s["bar"][0] >= 0 and s["tabs"][0] >= s["bar"][1] and not s["away"] and not s["over"] and s["dock"][0] >= 300 and s["tray"][0] >= s["dock"][1] and s["tray"][1] <= 812 and all(x["page"] == [0, 402] for x in stands) and p.pg.evaluate("() => WENT") == 0, json.dumps([p.pg.evaluate("() => WENT"), stands]))
-            check("...from one drawer to the next the tools stand still (under six pixels)", max(x["dock"][0] for x in stands) - min(x["dock"][0] for x in stands) < 6, json.dumps([x["dock"] for x in stands]))
+            rise = [a - x["tray"][0] for a, x in zip(at, stands)]
+            check("...from one drawer to the next the tools stand still (under six pixels), and the next one is there where the last one was, from its first frame: only the first rises", max(x["dock"][0] for x in stands) - min(x["dock"][0] for x in stands) < 6 and rise[0] > 100 and max(abs(v) for v in rise[1:]) <= 6, json.dumps([[x["dock"] for x in stands], rise]))
             p.pg.click("#blInkBtn")
             waits.settle(p.pg, 700)
             if shape == "tall":      # (writing, and done with it: on its way back the paper passes the bar)
