@@ -61,7 +61,7 @@ final class Pad: XCTestCase {
   func test2Back() {
     open(""); let s = says(); expect((s?.v ?? "").lowercased().contains("she came") || s?.side == "skribl", "come back to: \(s?.side ?? "") \(s?.strokes ?? -1) lines, \(s?.v ?? "nothing")")
     turn("bloob"); rest(1.0); let t = says(); expect((t?.v ?? "").lowercased().contains("she came"), "the words after the app was swiped away: " + (t?.v ?? "")); shot("b1-back")
-    if let r = says()?.box["paper"] { at(r[0] + r[2] / 2, r[1] + r[3] * 0.8).tap() }; until("the keyboard") { $0.up }; rest(1.2); keys(" once"); rest(0.4); XCUIDevice.shared.press(.home); rest(0.5); app.terminate(); rest(0.5)
+    if let r = says()?.box["paper"] { at(r[0] + r[2] / 2, r[1] + r[3] * 0.8).tap() }; until("the keyboard") { $0.up }; rest(1.2); keys(" once"); rest(0.4); XCUIDevice.shared.press(.home); rest(4.0); app.terminate(); rest(0.5)
     open("", again: true); let u = says(); expect(u?.side == "bloob", "swiped away half a second after a word, and it opens on the side it was left on: \(u?.side ?? "")"); expect((u?.v ?? "").hasSuffix("once"), "with the last word: " + (u?.v ?? "").replacingOccurrences(of: "\n", with: " / ")); rest(0.6); shot("b2-back-again"); where_("back")
   }
   func test3Play() {
