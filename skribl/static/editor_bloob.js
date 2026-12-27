@@ -56,6 +56,7 @@
     turned: (to) => { if (to !== 'bloob') bloobSide(false); },
     changed: (b) => bloobTyped(b),
     rests: () => bloobRests(),
+    full: (n) => showToast('A Bloob holds ' + n.toLocaleString() + ' letters, and this one is full.', null),
     hand: () => { flushPadDraft(); window.location.href = document.getElementById('txSheet').getAttribute('data-hand'); },
     free: (t) => !!(window.SkriblCanvasZoom && window.SkriblCanvasZoom.ownsSpace(t))
   });

@@ -905,6 +905,11 @@ with sync_playwright() as pw:
           return [inks[2] === inks[0] && inks[1] !== inks[0] && !/^0:/.test(inks[0]), bloobKept().look.style, SkriblSides.words.look().style]; }""")
         p.write("!")
         check("words in a hand this device has not got are shown in Skribl's, and are still in Yours in what is kept, a letter more or none", got == [True, "yours", "yours"] and p.pg.evaluate("() => bloobKept().look.style") == "yours", json.dumps(got))
+        # A phone cuts a paste off where the room ends, without a word: it is said.
+        p.pg.evaluate("() => { document.getElementById('toast').textContent = ''; SkriblSides.words.start(); document.execCommand('selectAll'); document.execCommand('insertText', false, 'and so on '.repeat(700)); }")
+        p.pg.wait_for_timeout(200)
+        full = p.pg.evaluate("() => [bloobKept().text.length, document.getElementById('toast').textContent]")
+        check("a paste longer than the paper holds is cut where a phone cuts it, and it is said", full == [5000, "A Bloob holds 5,000 letters, and this one is full."], json.dumps(full))
         p.pg.evaluate("() => bloobLaid({ v: 1, at: 1, text: 'x'.repeat(9000) + ' the end', look: {} })")
         p.pg.wait_for_timeout(200)
         check("more words than can be typed here are kept whole", p.pg.evaluate("() => [SkriblSides.words.field.value.length, serializeAutosave().bloob.text.endsWith('the end')]") == [9008, True], json.dumps(p.pg.evaluate("() => SkriblSides.words.field.value.length")))
