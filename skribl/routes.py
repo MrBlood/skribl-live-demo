@@ -668,11 +668,12 @@ def register_routes(bp, *, index_route=False):
         folder is Skribl's own. Mounted at the root of a host with a homepage
         (index_route False, no folder), the folder is the host's whole site,
         and a worker behind every page of it would be woken by each one for
-        nothing; there it stands behind its own pages alone, a scope each."""
-        folder = url_for(".skribl_sw")[:-len("sw.js")]
+        nothing; there it stands behind its own pages alone, a scope each.
+        (Asked of a host's page too: the Skribl site's, before the Pad.)"""
+        folder = url_for(bp.name + ".skribl_sw")[:-len("sw.js")]
         if index_route or bp.url_prefix:
             return [folder]
-        return [url_for(".skribl_editor"), url_for(".skribl_flip"), url_for(".skribl_library")]
+        return [url_for(f"{bp.name}.{p}") for p in ("skribl_editor", "skribl_flip", "skribl_library")]
     bp.skribl_worker_scopes = worker_scopes
 
     @bp.get("/sw.js")

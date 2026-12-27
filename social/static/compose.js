@@ -1262,40 +1262,46 @@
   /* THE OWNER'S IDEA (Dec 26: "Can it be loading that when splash is
      running?", and that evening "If it is a good idea, yes"). The Pad's first
      open, and the first after an update, waits on half a megabyte of files.
-     So they are fetched while the app's splash plays, and in a tab, which has
-     none, as a finger comes down on Make: Skribl says which they are
-     (skribl_pad_files, data-files), each is fetched behind everything else
-     into the browser's own cache, and nothing of them runs or shows. WHAT HAS
-     COME WHOLE IS NOTED (the list itself), so a later launch asks for the list
-     alone, and an update brings only what it changed. Not for somebody signed
-     out, who may never draw; nor on a phone that says it is saving data (an
-     iPhone does not say). */
-  var padAsked = false;
+     So they come while the app's splash plays, once this page itself is here;
+     and in a tab, which has none, as a finger comes down on Make. Skribl says
+     which they are (data-files, skribl_pad_files) and brings them in a worker
+     of its own (data-bring, lib/bringpad.js: a thread apart, so the splash
+     and Make's sheet move as they did), to where the Pad will look: the
+     browser's cache in a tab; in the app, the store of the worker that stands
+     behind the Pad, asked for here as the Pad itself asks for it
+     (lib/offline.js). WHAT CAME WHOLE IS NOTED (the list itself), so a later
+     launch asks for the list alone, and an update brings only what it
+     changed. NO MORE ONCE AN EDITOR IS OVER THE PAGE: it asks for the rest in
+     its own order. Left for another page before they are all here, that page
+     goes on with it. Not for somebody signed out, who may never draw; nor
+     where the browser says it is saving data (an iPhone does not say). */
+  var padAsked = false, GOING = 'blooby.pad.going';
+  function going(on) { try { if (on) window.sessionStorage.setItem(GOING, '1'); else window.sessionStorage.removeItem(GOING); } catch (e) { /* this page alone, then */ } }
   function bringPad() {
-    var at = doc.getElementById('composePad').getAttribute('data-files'), net = window.navigator.connection;
-    if (padAsked || signedOut || !at || !window.fetch || (net && net.saveData)) return;
+    var pad = doc.getElementById('composePad'), nav = window.navigator, app = doc.documentElement.classList.contains('is-app') && !!nav.serviceWorker;
+    function at(k) { return pad.getAttribute('data-' + k); }
+    if (padAsked || signedOut || !window.Worker || !window.fetch || (nav.connection && nav.connection.saveData)) return;
     padAsked = true;
-    function quietly(url) {
-      return fetch(url, { credentials: 'same-origin', priority: 'low' }).then(function (r) { if (!r.ok) throw r.status; return r; });
-    }
-    quietly(at).then(function (r) { return r.text(); }).then(function (list) {
-      if (!/^\/\S+\?v=/.test(list) || window.localStorage.getItem('blooby.pad') === list) return null;   // (or a page in its place)
-      var left = list.split('\n'), lanes = [];
-      /* A DOZEN AT A TIME, never all: what somebody does next (a picture
-         scrolled to, the Pad itself) waits behind a few small files and not a
-         hundred. And no more once an editor is over the page: it asks for the
-         rest itself, in its own order. */
-      function next() {
-        if (!left.length) return null;
-        if (doc.querySelector('.facepad:not([hidden])')) throw 0;
-        return quietly(left.shift()).then(function (r) { return r.arrayBuffer(); }).then(next);   // each read to its end, so it is kept whole
-      }
-      while (lanes.length < 12) lanes.push(next());
-      return Promise.all(lanes).then(function () { window.localStorage.setItem('blooby.pad', list); });
+    if (app) nav.serviceWorker.register(at('sw'), { scope: at('scope') }).catch(function () { /* the Pad asks again */ });
+    fetch(at('files'), { credentials: 'same-origin', priority: 'low' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (list) {
+      if (!/^\/\S+\?v=/.test(list) || window.localStorage.getItem('blooby.pad') === list) { going(false); return; }   // (or a page in its place)
+      var w = new Worker(at('bring')), over = new MutationObserver(function () {
+        if (doc.body.classList.contains('facepad-open')) w.postMessage('stop');
+      });
+      going(app);
+      over.observe(doc.body, { attributes: true, attributeFilter: ['class'] });
+      w.onmessage = function (e) {
+        if (e.data === 'whole') { window.localStorage.setItem('blooby.pad', list); going(false); }
+        over.disconnect();
+        w.terminate();
+      };
+      w.postMessage({ list: list, app: app });
     }).catch(function () { /* the Pad asks for them itself, as ever */ });
   }
   openers.forEach(function (o) { o.addEventListener('pointerdown', bringPad); });
-  if (doc.documentElement.classList.contains('is-splashing')) {
+  var onTheWay = false;
+  try { onTheWay = window.sessionStorage.getItem(GOING) === '1'; } catch (e) { /* none */ }
+  if (onTheWay || doc.documentElement.classList.contains('is-splashing')) {
     if (doc.readyState === 'complete') bringPad(); else window.addEventListener('load', bringPad);
   }
 

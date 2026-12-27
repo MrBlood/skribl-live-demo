@@ -604,6 +604,8 @@ def init_social(app, *, session=None, url_prefix="", skribl_blueprint="skribl"):
                # Make's two doors, Skribl's own pages, from its own routes.
                "pad_url": url_for(skribl_blueprint + ".skribl_editor"),
                "flip_url": url_for(skribl_blueprint + ".skribl_flip"),
+               # What Skribl's own worker stands behind when it answers the Pad (the first of its places; _compose.html).
+               "pad_scope": current_app.blueprints[skribl_blueprint].skribl_worker_scopes()[0],
                # The browser's bar in the page's ground (base.html).
                "site_ground": SITE_GROUND,
                # THE FULL-SCREEN FEED'S WAY IN (the owner's notes v3; brand.py):
