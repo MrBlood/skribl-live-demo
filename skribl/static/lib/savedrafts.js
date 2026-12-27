@@ -332,8 +332,11 @@
     } catch (e) {}
     return false;
   }
-  // Where a drawing began: its first sitting's own moment where it keeps them, else its first points.
-  function born(p) { var k = p && p.takes && p.takes[0]; return k && typeof k.at === 'number' ? k.at : null; }
+  // Where a drawing began: its first sitting's own moment where it keeps them, or the moment the words on its back were
+  // begun (`bloob.at`), whichever came first; else its first points.
+  function took(p) { var k = p && p.takes && p.takes[0]; return k && typeof k.at === 'number' ? k.at : null; }
+  function wrote(p) { var b = p && p.bloob; return b && typeof b.at === 'number' ? b.at : null; }
+  function born(p) { var t = took(p), w = wrote(p); return t == null ? w : w == null ? t : Math.min(t, w); }
   function begins(p) {
     var st = p && p.frames && p.frames[0] && p.frames[0].strokes;
     if (!st || !st.length || typeof st[0] !== 'object') return null;
@@ -341,7 +344,9 @@
   }
   function sameStart(a, b) {
     if (!a || !b) return false;
-    var ka = born(a), kb = born(b);
+    var ka = took(a), kb = took(b), wa = wrote(a);
+    // (The same words' beginning is the same piece, whichever of the two had a line yet.)
+    if (wa != null && wa === wrote(b)) return true;
     if (ka != null && kb != null) return ka === kb;
     var x = begins(a);
     return !!x && x === begins(b);
@@ -1137,6 +1142,7 @@
   function work(p, inkOnly) {
     return JSON.stringify(p, function (k, v) {
       if (STAMPED[k] || (inkOnly && MEDIA[k])) return undefined;
+      if (k === 'bloob' && !v) return undefined;      // (no words on its back, said or not said: the same drawing)
       if (typeof Blob !== 'undefined' && v instanceof Blob) return { blob: v.size, type: v.type };
       if (!v || typeof v !== 'object' || Array.isArray(v)) return v;
       var o = {};
@@ -1510,6 +1516,9 @@
     fileKind: fileKind,
     /* SAVED MEANS SAVED IN THE STUDIO: the Pad asks as Done says Saved. */
     keepSelf: keepSelf,
+    /* ...and something of the piece has no Done to say it (words typed on its back): owed from now, so a page put away in the middle
+       sends it the next time it opens, and New sets it aside (park). */
+    owe: function () { if (selfKeeps()) owed(true); },
     keeping: function () { return keepRun; },
     current: function () { return opts ? cur.id : null; },
     unchanged: unchanged,
@@ -1517,7 +1526,7 @@
     arriving: function () { return arrived; },
     /* The draft a host's Release opened, while it is still the one on the
        canvas: what its Post as art names, so the host lets it go with the post. */
-    releasing: function () { return opts && releasingId && cur.id === releasingId && !late() ? releasingId : null; },
+    releasing: function () { return opts && releasingId && cur.id === releasingId && !late() && !(opts.unposted && opts.unposted()) ? releasingId : null; },
     where: function () { return backend.where; },
     /* For a page that lists drafts without editing one (the Library's Drafts
        tab, v317): the same storage the sheet reads, so the two cannot differ. */

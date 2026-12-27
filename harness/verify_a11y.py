@@ -1209,6 +1209,9 @@ with sync_playwright() as p:
         // edge (Flip at 390 lays its body 10px wider than the html box, and the
         // body's overflow-x:hidden propagates to the viewport). Nothing there
         // can be tapped, so nothing there is dead space.
+        // THE PAPER'S TWO TABS stand between the bar and the paper (_skribl_mode_tab.html, Dec 27): under their foot a line may begin, and over
+        // their head is the bar, so the rest of a finger's 44 is not theirs to take. What they do take, 37 of it on a phone, is verify_padbloob's.
+        if (e && el.classList.contains('mode-side') && e.closest('.canvas-wrap, .header')) return 'neighbour';
         return e ? (isCtrl(e) ? 'neighbour' : 'dead') : 'edge'; };
       const dead = [], floor = [];
       // THE ONE TIER THAT RECORDS A SMALLER BOX. Below 360px Flip's tool bar

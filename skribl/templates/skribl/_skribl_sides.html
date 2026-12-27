@@ -1,0 +1,86 @@
+{# THE WORDS' SIDE COMES AFTER THE PAGE (FUTURE.md 6az): the paper's back, its
+   tools and the typing itself are for somebody who has pressed Bloob, and nobody
+   does that before they can draw. So none of it is in the first open: FETCHED
+   once the page is up and idle, so it is on the phone should the signal go, and
+   PUT IN THE PAGE when it is asked for: a press on the tab, or a drawing that
+   was left on its words (editor_draft.js). `side_script` is the editor's own
+   half (editor_bloob.js). After _skribl_vendor.html, whose list of files it adds to.
+
+     skriblSide('bloob' | 'skribl', itself)   turn the paper over; a promise of true
+                                      once it is on its way, false if it did not go.
+                                      `itself`: nobody pressed anything (a drawing
+                                      come back to on its words), so nothing is said
+                                      where it cannot come
+
+   AND NEVER UNDER A HAND THAT HAS GONE ON. On a slow signal the files are seconds
+   away, and the drawing is there to draw on meanwhile: whoever has begun
+   something else by the time they come is left where they are.
+
+   WHERE IT CANNOT COME (no signal, and never here before) the tab says so, and
+   the drawing is as it was; its words are the drawing's all the same, kept and
+   said again at every save (editor_draft.js, THE BLOOB). #}
+<script nonce="{{ csp_nonce }}">
+(function () {
+  var V = window.SKRIBL_VENDOR;
+  V.bloobcss = {{ skribl_asset('bloob.css') | tojson }};
+  V.bloob = {{ skribl_asset('lib/bloob.js') | tojson }};
+  V.bloobside = {{ skribl_asset('lib/bloobside.js') | tojson }};
+  V.bloobhere = {{ skribl_asset(side_script) | tojson }};
+  var ALL = ['textlook', 'bloob', 'bloobside', 'bloobhere'], coming = null, asked = '';
+  function sheet() {
+    return new Promise(function (ok, no) {
+      var l = document.getElementById('bloobCss');
+      if (l) l.remove();
+      l = document.createElement('link');
+      l.id = 'bloobCss'; l.rel = 'stylesheet'; l.href = V.bloobcss;
+      l.onload = ok; l.onerror = function () { l.remove(); no(new Error('its look did not come')); };
+      document.head.appendChild(l);
+    });
+  }
+  {#- All four at once, run in this order (async = false), and all four again where one did not come: each only says what it is, and the last starts
+      them, if it has them all. NEVER THROUGH A `preload`: the iPhone's engine keeps one that failed, and every later asking for the same file is
+      answered with it, so once lost it was lost until the page was opened again. #}
+  function script(n) {
+    return new Promise(function (ok, no) {
+      var s = document.createElement('script');
+      s.async = false; s.src = V[n];
+      s.onload = ok; s.onerror = function () { s.remove(); no(new Error(n + ' did not come')); };
+      document.head.appendChild(s);
+    });
+  }
+  window.skriblLoadSides = function () {
+    if (coming) return coming;
+    coming = Promise.all([sheet()].concat(ALL.map(script))).then(function () {
+      if (!window.SkriblSides) throw new Error('it came, and would not start');
+      return window.SkriblSides;
+    });
+    coming.catch(function () { coming = null; });      // (asked for again by the next press)
+    return coming;
+  };
+  window.skriblSide = function (to, itself) {
+    asked = to;
+    if (to !== 'bloob' && !window.SkriblSides) return Promise.resolve(true);      // (the drawing's side is up: nothing has been turned)
+    var tab = document.querySelector('.mode-side[data-side="bloob"]'), slow = setTimeout(function () { if (tab) tab.setAttribute('aria-busy', 'true'); }, 200);
+    var on = false, began = ['pointerdown', 'keydown'], go = function (e) { if (!(e.target.closest && e.target.closest('.mode-pair'))) on = true; };
+    if (!window.SkriblSides) began.forEach(function (k) { document.addEventListener(k, go, true); });
+    function done() { clearTimeout(slow); if (tab) tab.removeAttribute('aria-busy'); began.forEach(function (k) { document.removeEventListener(k, go, true); }); }
+    // (By itself it waits for the page to be up: what a page loads as it opens holds up all that comes after it.)
+    var first = itself && document.readyState !== 'complete' ? new Promise(function (ok) { window.addEventListener('load', ok, { once: true }); }) : Promise.resolve();
+    return first.then(window.skriblLoadSides).then(function (S) { done(); if (on) return false; S.turn(asked); return true; }, function (e) {
+      done();
+      console.error('[skribl] the words\' side did not come: ' + (e && e.message));
+      if (!itself && !on && window.skriblSidesLate) window.skriblSidesLate();
+      return false;
+    });
+  };
+  window.addEventListener('load', function () {
+    var come = function () {
+      if (!window.fetch || coming) return;
+      ['bloobcss'].concat(ALL).forEach(function (n) {
+        fetch(V[n], { credentials: 'same-origin' }).then(function (r) { return r.arrayBuffer(); }).catch(function () { /* asked for again by a press */ });
+      });
+    };
+    if (window.requestIdleCallback) window.requestIdleCallback(come, { timeout: 6000 }); else setTimeout(come, 2000);
+  });
+})();
+</script>

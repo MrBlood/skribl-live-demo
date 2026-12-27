@@ -92,6 +92,13 @@
  * left by a tab that had opened it and has gone. What is left: a tab asleep
  * before the other one opened.
  *
+ * TWO TABS CLOSED IN ONE BREATH (Dec 27; the iPhone's own engine, asked). Safari tells
+ * one tab what another has written a moment late. So the second to close took
+ * the slot for its own still, and wrote over the drawing the first had put
+ * there an instant before. A page put away with another about leaves its
+ * drawing where it would wait as well (write, `away`): whole in the slot at
+ * the next visit, as it is but for that, it goes without a word.
+ *
  * EACH DRAWING'S OWN BYTES (the developer audit of Dec 24, its fifth: "a
  * drawing can come back over another tab's photo"). A photo, a song and a
  * wrap's paper are too big for the slot, so their bytes go to the store
@@ -236,8 +243,11 @@
      they are two drawings, whatever they share (the same word, typed first in
      each, begins its lines in the same places). Else one of its lines is
      enough, undone ones too; with none of its own, its photo's or its song's
-     own key, or the words waiting in Text's box. `whole`: all there is of it,
-     every line, each of those, and the words typed for its post. A copy that will not read holds nothing:
+     own key, the words waiting in Text's box, or those on its back, begun at one
+     moment. `whole`: all there is of it, every line, each of those, the words
+     typed for its post, and the ones on its back AS THEY STAND (Dec 27: the
+     same lines in two tabs, a poem typed behind one of them, and the copy that
+     had it was judged one too many). A copy that will not read holds nothing:
      the drawing waits, and nothing is lost. */
   function starts(d) {
     var P = global.SkriblPointPack, out = {};
@@ -255,17 +265,18 @@
       if (begun(a) && begun(b) && begun(a) !== begun(b)) return false;
       var theirs = starts(a), lines = Object.keys(starts(b)).map(function (k) { return !!theirs[k]; });
       var rest = ['photoMeta', 'photo', 'musicMeta'].filter(function (k) { return b[k] && b[k].id; })   // (`photo`: Flip's word for it)
-        .map(function (k) { return !!a[k] && a[k].id === b[k].id; }).concat(b.text ? [a.text === b.text] : []);
+        .map(function (k) { return !!a[k] && a[k].id === b[k].id; }).concat(b.text ? [a.text === b.text] : [],
+          b.bloob ? [!!a.bloob && (whole ? JSON.stringify(a.bloob) === JSON.stringify(b.bloob) : a.bloob.at === b.bloob.at)] : []);
       if (!whole) return (lines.length ? lines : rest).some(Boolean);
       var all = lines.concat(rest, b.mediaInIdb ? [!!a.mediaInIdb] : [],   // (a flip from before its files had keys)
         b.post ? [JSON.stringify(a.post) === JSON.stringify(b.post)] : []);
       return !!all.length && all.every(Boolean);
     } catch (_) { return false; }
   }
-  // A drawing as it stands, in a few characters (done): its lines, their colours, its media, and its words not written
-  // yet or not posted yet.
+  // A drawing as it stands, in a few characters (done): its lines, their colours, its media, its words not written
+  // yet or not posted yet, and the ones on its back.
   function sum(d) {
-    var t = JSON.stringify([d.frames, d.packed, d.strokes, d.recolors, d.photoMeta || d.photo, d.musicMeta, d.text, d.post]), h = 0;
+    var t = JSON.stringify([d.frames, d.packed, d.strokes, d.recolors, d.photoMeta || d.photo, d.musicMeta, d.text, d.post].concat(d.bloob ? [d.bloob] : [])), h = 0;
     for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
     return t.length + '.' + h;
   }
@@ -285,6 +296,9 @@
     var adopted = null;   // the owner record of the drawing this tab opened
     var frozen = false;   // set by "Open it": this page is about to reload
     var alive = {};       // writers that answered the roll call
+    var away = false;     // this page is being put away
+    global.addEventListener('pagehide', function () { away = true; }, true);
+    global.addEventListener('pageshow', function () { away = false; }, true);
     var chan = null;
     try {
       chan = new global.BroadcastChannel('skribl-tabs:' + key);
@@ -374,7 +388,10 @@
       try { s.setItem(OWNER, JSON.stringify({ w: me, at: Date.now() })); } catch (_) {}
       adopted = null;
       wrote = Date.now();
-      try { s.removeItem(WAIT + me); } catch (_) {}
+      try {
+        if (away && others) s.setItem(WAIT + me, JSON.stringify({ w: me, at: wrote, data: text, let: 1 }));
+        else s.removeItem(WAIT + me);
+      } catch (_) { try { s.removeItem(WAIT + me); } catch (e) {} }      // (no room for two: it is in the slot)
     }
 
     /* ONE DRAWING IN TWO TABS (the header). */

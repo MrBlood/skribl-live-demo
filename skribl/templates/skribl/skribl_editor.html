@@ -1,4 +1,9 @@
 {% from 'skribl/_skribl_marks.html' import mark_templates %}{% set _own = skribl_brand and skribl_brand.mark %}{% set _brand_name = skribl_brand.label if _own else 'Skribl' %}{% set W = skribl_words(skribl_brand, false) %}{% set _back = skribl_brand and skribl_brand.back and not compose %}
+{#  THE PAPER'S BACK (FUTURE.md 6az): two tabs, and words of the drawing's own, on
+    the Pad's own page alone. Not where it is drawing something for something else
+    (a post, a face, a wrapping paper, a gift's tune, Your hand), nor over a drawing
+    already posted. #}
+{% set two_sides = not (compose or letters or rewrap or reedit) %}
 {#  THE MUSIC GLYPH, DEFINED ONCE -- in _skribl_music_glyph.html, imported
     here and by the Photo | Music tab strip (_skribl_media_tabs.html) and the
     music drawer (_skribl_music_drawer.html), which both editors include. See
@@ -212,10 +217,10 @@
 
   {# Post composer sheet (shared partial — the one sheet for Pad + Flip) #}
   {# A face plays at its host's speed (the face player's), so it asks none. #}
-  {% with speed_row=not (face or paper or tune), wrap_row=not (face or paper or tune), plays_row='' if (face or paper or tune) else 'pad' %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
+  {% with speed_row=not (face or paper or tune), wrap_row=not (face or paper or tune), plays_row='' if (face or paper or tune) else 'pad', bloob_line=two_sides %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
 
-  <div class="canvas-area" role="main">
-  {% with mode_word='PAD' %}{% include 'skribl/_skribl_mode_tab.html' %}{% endwith %}
+  <div class="canvas-area{{ ' has-pair' if two_sides }}" role="main">
+  {% with mode_word='PAD', mode_pair=two_sides %}{% include 'skribl/_skribl_mode_tab.html' %}{% endwith %}
   <div class="canvas-wrap">
     <div id="zoomLayer" class="zoom-layer">
     <img id="photoBgImg" class="photo-bg-img" style="display:none" alt="">
@@ -515,6 +520,7 @@
        Flip loads, so both surfaces run one version. Until this file is present the
        GIF option simply disables itself with a hint — nothing else breaks. #}
   {% with help_which='how-pad' ~ ('-post' if compose else '-hand' if letters else '') %}{% include 'skribl/_skribl_vendor.html' %}{% endwith %}
+  {% if two_sides %}{% with side_script='editor_bloob.js' %}{% include 'skribl/_skribl_sides.html' %}{% endwith %}{% endif %}
   <script src="{{ skribl_asset('lib/marks.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/slidernudge.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/media_validation.js') }}" defer></script>

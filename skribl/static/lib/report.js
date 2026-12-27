@@ -145,6 +145,9 @@
     // (lib/textwrite.js trail), one a line, never the words.
     var typed = safe(function () { return global.SkriblText && global.SkriblText.trail ? global.SkriblText.trail() : ''; }, '');
     if (typed) typed.split('\n').forEach(function (t) { lines.push('Text: ' + t); });
+    // ...and to the words on the back of the paper (lib/bloobside.js), the same way: never the words.
+    var backs = safe(function () { return global.SkriblSides ? global.SkriblSides.trail() : ''; }, '');
+    if (backs) backs.split('\n').forEach(function (t) { lines.push('Bloob: ' + t); });
 
     // Flip and Pad expose different globals; ask for what each one has and skip
     // the rest rather than reporting a misleading zero.

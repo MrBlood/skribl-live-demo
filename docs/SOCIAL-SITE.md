@@ -7786,11 +7786,6 @@ Blooby, built").
   - **Totals:** people, drawings posted (from the site's own posts: the
     site never reads Skribl's rows, and no seam counts them all), posts
     this week, invites used of made. Nothing about any one person.
-  - **To try** (Dec 27): what is being made, for the owner to try on
-    their own phone before anybody else has it; now typing a Bloob
-    (`/running/typing`, `typing.html`, `typing.js`: Skribl's
-    `lib/bloob.js` on a page of its own, FUTURE.md 6az), the admin's
-    alone as this page is. It goes once the Pad has it.
   - **Switches:** the lock (`BLOOBY_LOCK`, on wherever the site's home
     address is set) and Two hands (`SKRIBL_SOCIAL_TWO_HANDS`), said in words;
     they are switched on the host, not here.

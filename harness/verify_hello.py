@@ -702,16 +702,18 @@ HEAD = """() => { const b = document.querySelector('.header .brand, .flip-word')
 # frame's top edge (_skribl_mode_tab.html, lib/modetab.js, styles.css THE MODE
 # ON A TAB). As the page lays it out: the tab, the frame it stands on, the
 # word's capitals, the mark and the action it is pinned between on a phone,
-# what it wears, and what it does not do (say anything, take a tap).
-TABQ = """() => { const t = document.getElementById('modeTab'); if (!t) return null;
+# what it wears, and what it does not do (say anything, take a tap). ON THE PAD'S
+# OWN PAGE THERE ARE TWO since Dec 27, a drawing and its words (.mode-pair,
+# FUTURE.md 6az): the same is read of the pair, and its word is the one that is up.
+TABQ = """() => { const t = document.getElementById('modeTab'); if (!t) return null; const up = t.querySelector('.mode-side.on');
   const flip = !!document.querySelector('.flip-wrap'), frame = document.querySelector(flip ? '.flip-wrap' : '.canvas-wrap');
   const L = document.querySelector('.header .brand, .flip-word'), post = document.getElementById('postBtn'), h = document.querySelector('.header');
-  const w = t.querySelector('.mode-tab-word'), caps = w && w.firstElementChild, cs = getComputedStyle(t), ws = w && getComputedStyle(w), ks = caps && getComputedStyle(caps);
+  const w = up || t.querySelector('.mode-tab-word'), caps = w && w.lastElementChild, cs = getComputedStyle(t), ws = w && getComputedStyle(w), ks = caps && getComputedStyle(caps);
   const R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; };
   const tr = R(t), at = document.elementFromPoint(tr[0] + tr[2] / 2, tr[1] + tr[3] / 2), cv = document.querySelector(flip ? '#pad' : '#canvas');
   return { tab: tr, frame: R(frame), radius: parseFloat(getComputedStyle(frame).borderTopLeftRadius), caps: caps ? R(caps) : null,
     mark: R(L), post: post && post.getClientRects().length ? R(post) : null, header: [h.getBoundingClientRect().top, h.getBoundingClientRect().bottom],
-    words: t.textContent.trim(), hidden: t.getAttribute('aria-hidden'), shown: !t.hidden && !t.classList.contains('away') && cs.opacity === '1',
+    words: t.textContent.trim().replace(/\\s+/g, ' '), pair: up ? [...t.querySelectorAll('.mode-side')].map(R) : null, hidden: t.getAttribute('aria-hidden'), shown: !t.hidden && !t.classList.contains('away') && cs.opacity === '1',
     display: cs.display, taps: cs.pointerEvents, hit: !!at && (at === t || t.contains(at)), inFrame: frame.contains(t),
     fill: t.style.getPropertyValue('--tab-fill'), ink: t.style.getPropertyValue('--tab-ink'), line: t.style.getPropertyValue('--tab-line'),
     ground: getComputedStyle(flip ? cv : frame).backgroundColor, size: ws ? parseFloat(ws.fontSize) : null, weight: ws ? ws.fontWeight : null,
@@ -976,10 +978,30 @@ def _site_rows(bb, at_site, at_other):
 
     # THE LOCKUP: each editor, phone and desk, light and dark, at the site's
     # address and at the other, read as the page has it and as it is painted.
-    heads = []
+    heads, tabs, pairs = [], [], []
+
+    def mode_of(q, dev):
+        """The mode's tab as laid out, and on a phone as painted (the pair as laid out: its paint is verify_padbloob's)."""
+        try:
+            q.wait_for_function(TAB_SHOWN, timeout=10000)
+        except Exception:  # noqa: BLE001 -- not shown: the rows say so
+            pass
+        m = q.evaluate(TABQ)
+        if dev == "phone" and m and not m["pair"] and _rgb(m["fill"]) and _rgb(m["ink"]):
+            bx, by, bw, bh = m["tab"]
+            o = (math.floor(bx) - 4, math.floor(by) - 6)
+            m["paint"] = tab_painted(
+                q.screenshot(clip={"x": o[0], "y": o[1], "width": math.ceil(bw) + 8, "height": math.ceil(bh) + 14}, scale="device"),
+                o, m["tab"], _rgb(m["fill"]), _rgb(m["ink"]), q.evaluate("() => devicePixelRatio"))
+        return m
     for dev, opts in (("phone", PHONE), ("desk", DESK)):
         for scheme in ("light", "dark"):
             c = bb.new_context(color_scheme=scheme, **opts)
+            q = c.new_page()
+            q.goto(at_site + "/skribl-pad?compose=1", wait_until="load")
+            q.wait_for_timeout(600)
+            tabs.append((dev, scheme, "Pad", "in a post box", mode_of(q, dev)))
+            q.close()
             for route, mode in (("/skribl-pad", "Pad"), ("/flip", "Flip")):
                 pair = {}
                 for name, base in (("site", at_site), ("other", at_other)):
@@ -987,18 +1009,7 @@ def _site_rows(bb, at_site, at_other):
                     q.goto(base + route, wait_until="load")
                     q.wait_for_timeout(600)
                     h = q.evaluate(HEAD)
-                    try:
-                        q.wait_for_function(TAB_SHOWN, timeout=10000)
-                    except Exception:  # noqa: BLE001 -- not shown: the rows say so
-                        pass
-                    h["mode"] = q.evaluate(TABQ)
-                    if dev == "phone" and h["mode"] and _rgb(h["mode"]["fill"]) and _rgb(h["mode"]["ink"]):
-                        bx, by, bw, bh = h["mode"]["tab"]
-                        o = (math.floor(bx) - 4, math.floor(by) - 6)
-                        h["mode"]["paint"] = tab_painted(
-                            q.screenshot(clip={"x": o[0], "y": o[1], "width": math.ceil(bw) + 8, "height": math.ceil(bh) + 14},
-                                         scale="device"), o, h["mode"]["tab"], _rgb(h["mode"]["fill"]), _rgb(h["mode"]["ink"]),
-                            q.evaluate("() => devicePixelRatio"))
+                    (pairs if mode == "Pad" else tabs).append((dev, scheme, mode, name, mode_of(q, dev)))
                     if name == "site" and h["slot"]:
                         x, y, ww, hh = h["slot"]
                         dpr = q.evaluate("() => devicePixelRatio")
@@ -1100,93 +1111,86 @@ def _site_rows(bb, at_site, at_other):
     word_says = (f"{TAB['phone']['word']:g}px on a phone and {TAB['desk']['word']:g} on a desk")
     foot_says = f"their foot {TAB['phone']['stands']}px over the tab's on a phone, {TAB['desk']['stands']} on a desk"
     bad, said = [], []
-    for dev, scheme, mode, pr in heads:
-        for name in ("site", "other"):
-            m = pr[name].get("mode")
-            if not m:
-                bad.append(f"{dev} {scheme} {mode} {name}: no tab")
-                continue
-            tx, ty, tw, th = m["tab"]
-            fx, fy, fw, fh = m["frame"]
-            whole = all(abs(v - round(v)) < 0.01 for v in (tx, ty, tw, th))
-            straight = tx >= fx + m["radius"] - 0.01 and tx + tw <= fx + fw - m["radius"] + 0.01
-            size = TAB[dev]["box"]
-            said.append(f"{dev} {scheme} {mode} {name}: {tw:g} by {th:g} at {tx:g}, {ty:g}; its foot {ty + th:g}, the frame's top {fy:g}")
-            if not (m["shown"] and abs((ty + th) - round(fy)) < 0.01 and whole and straight and (round(tw), round(th)) == size
-                    and not m["inFrame"] and not m["box"] and m["words"] == mode.upper()):
-                bad.append(said[-1] + f"; shown {m['shown']}, in the frame {m['inFrame']}, a box left {m['box']}, says {m['words']!r}")
-    check("THE MODE ON A TAB, SITTING ON THE PAPER (the owner's pick, Dec 23: \"I picked b -on the paper\"): at both "
-          "addresses PAD and FLIP stand on a tab whose foot is the frame's top edge, with no air under it, on whole pixels, "
+    for dev, scheme, mode, name, m in tabs:
+        if not m or m["pair"]:
+            bad.append(f"{dev} {scheme} {mode} {name}: " + ("two tabs" if m else "no tab"))
+            continue
+        tx, ty, tw, th = m["tab"]
+        fx, fy, fw, fh = m["frame"]
+        whole = all(abs(v - round(v)) < 0.01 for v in (tx, ty, tw, th))
+        straight = tx >= fx + m["radius"] - 0.01 and tx + tw <= fx + fw - m["radius"] + 0.01
+        size = TAB[dev]["box"]
+        said.append(f"{dev} {scheme} {mode} {name}: {tw:g} by {th:g} at {tx:g}, {ty:g}; its foot {ty + th:g}, the frame's top {fy:g}")
+        if not (m["shown"] and abs((ty + th) - round(fy)) < 0.01 and whole and straight and (round(tw), round(th)) == size
+                and not m["inFrame"] and not m["box"] and m["words"] == mode.upper()):
+            bad.append(said[-1] + f"; shown {m['shown']}, in the frame {m['inFrame']}, a box left {m['box']}, says {m['words']!r}")
+    check("THE MODE ON A TAB, SITTING ON THE PAPER (the owner's pick, Dec 23: \"I picked b -on the paper\"): on Flip at both "
+          "addresses, and on the Pad where it draws for something else (a post box; its own page has two, below), FLIP and PAD "
+          "stand on a tab whose foot is the frame's top edge, with no air under it, on whole pixels, "
           f"on the frame's straight edge clear of its corners; {tab_says}; a sibling of the "
           "frame, never in it; and no box is left beside the mark; phone and desk, light and dark",
-          heads and not bad, "; ".join(bad[:3]) or "; ".join(said[:2]))
+          len(tabs) == 12 and not bad, "; ".join(bad[:3]) or "; ".join(said[:2]))
     bad, said = [], []
-    for dev, scheme, mode, pr in heads:
-        for name in ("site", "other"):
-            m = pr[name].get("mode")
-            if not m:
-                bad.append(f"{dev} {scheme} {mode} {name}: no tab")
-                continue
-            tx, ty, tw, th = m["tab"]
-            fx, fy, fw, fh = m["frame"]
-            if dev == "phone":
-                want = (m["mark"][0] + m["mark"][2] + m["post"][0]) / 2 if m["post"] else None
-                what = "halfway from the mark to the action"
-            else:
-                want, what = fx + fw / 2, "the paper's middle"
-            off = None if want is None else (tx + tw / 2) - want
-            said.append(f"{dev} {scheme} {mode} {name}: {off:+.2f}px from {what}" if off is not None else f"{dev} {scheme} {mode} {name}: no action")
-            if off is None or abs(off) > 0.51:
-                bad.append(said[-1])
+    for dev, scheme, mode, name, m in tabs:
+        if not m:
+            bad.append(f"{dev} {scheme} {mode} {name}: no tab")
+            continue
+        tx, ty, tw, th = m["tab"]
+        fx, fy, fw, fh = m["frame"]
+        if dev == "phone":
+            want = (m["mark"][0] + m["mark"][2] + m["post"][0]) / 2 if m["post"] else None
+            what = "halfway from the mark to the action"
+        else:
+            want, what = fx + fw / 2, "the paper's middle"
+        off = None if want is None else (tx + tw / 2) - want
+        said.append(f"{dev} {scheme} {mode} {name}: {off:+.2f}px from {what}" if off is not None else f"{dev} {scheme} {mode} {name}: no action")
+        if off is None or abs(off) > 0.51:
+            bad.append(said[-1])
     check("...across, on a phone it is halfway between the mark and the header's action (read with the header at rest; "
           "to the whole pixel), and on a desk it is centred on the paper",
-          heads and not bad, "; ".join(bad[:3]) or "; ".join(said[:2] + said[-2:]))
+          tabs and not bad, "; ".join(bad[:3]) or "; ".join(said[:2] + said[-2:]))
     bad, said = [], []
-    for dev, scheme, mode, pr in heads:
-        for name in ("site", "other"):
-            m = pr[name].get("mode")
-            if not m:
-                bad.append(f"{dev} {scheme} {mode} {name}: no tab")
-                continue
-            fill, ink = _rgb(m["fill"]), _rgb(m["ink"])
-            ratio = contrast(ink, fill) if fill and ink else 0
-            want_ink = (59, 66, 81) if scheme == "light" else (255, 255, 255)   # slate on Paper, white on Dark
-            cy, ch = m["caps"][1], m["caps"][3]
-            above, below = cy - m["tab"][1], m["tab"][1] + m["tab"][3] - cy - ch
-            stands = TAB[dev]["stands"]               # its baseline over the tab's foot: a whole pixel
-            said.append(f"{dev} {scheme} {mode} {name}: {ratio:.2f}:1")
-            if not (fill and fill == _rgb(m["ground"]) and ink == want_ink and ratio >= 4.5 and m["line"]
-                    and m["weight"] == "700" and abs(m["size"] - TAB[dev]["word"]) <= 0.01 and m["size"] > 10
-                    and m["trim"] == "trim-both" and m["edge"] == "cap alphabetic" and m["track"] > 0 and abs(m["back"]) < 0.01
-                    and abs(below - stands) <= 0.05 and 0.6 * m["size"] <= ch <= 0.8 * m["size"]
-                    and m["hidden"] == "true" and m["taps"] == "none" and not m["hit"]):
-                bad.append(f"{dev} {scheme} {mode} {name}: " + json.dumps(
-                    {k: m[k] for k in ("fill", "ground", "ink", "line", "weight", "size", "trim", "edge", "track", "back",
-                                       "hidden", "taps", "hit")}) + f" {ratio:.2f}:1, {above:.2f} above and {below:.2f} below")
+    for dev, scheme, mode, name, m in tabs:
+        if not m:
+            bad.append(f"{dev} {scheme} {mode} {name}: no tab")
+            continue
+        fill, ink = _rgb(m["fill"]), _rgb(m["ink"])
+        ratio = contrast(ink, fill) if fill and ink else 0
+        want_ink = (59, 66, 81) if scheme == "light" else (255, 255, 255)   # slate on Paper, white on Dark
+        cy, ch = m["caps"][1], m["caps"][3]
+        above, below = cy - m["tab"][1], m["tab"][1] + m["tab"][3] - cy - ch
+        stands = TAB[dev]["stands"]               # its baseline over the tab's foot: a whole pixel
+        said.append(f"{dev} {scheme} {mode} {name}: {ratio:.2f}:1")
+        if not (fill and fill == _rgb(m["ground"]) and ink == want_ink and ratio >= 4.5 and m["line"]
+                and m["weight"] == "700" and abs(m["size"] - TAB[dev]["word"]) <= 0.01 and m["size"] > 10
+                and m["trim"] == "trim-both" and m["edge"] == "cap alphabetic" and m["track"] > 0 and abs(m["back"]) < 0.01
+                and abs(below - stands) <= 0.05 and 0.6 * m["size"] <= ch <= 0.8 * m["size"]
+                and m["hidden"] == "true" and m["taps"] == "none" and not m["hit"]):
+            bad.append(f"{dev} {scheme} {mode} {name}: " + json.dumps(
+                {k: m[k] for k in ("fill", "ground", "ink", "line", "weight", "size", "trim", "edge", "track", "back",
+                                   "hidden", "taps", "hit")}) + f" {ratio:.2f}:1, {above:.2f} above and {below:.2f} below")
     check("...in the paper's own colour as painted (Paper in light, Dark in dark), with the frame's own ring for its line, its "
           f"word slate on Paper and white on Dark, never under 4.5 to 1; 700, {word_says} (no words "
           f"at 10px or under, A11Y 20), the capitals trimmed to their own height and stood on a whole pixel ({foot_says}), "
           "the tracking's last space taken back; nothing said aloud (the lockup's name says the mode) and no tap taken "
           "(what is under a finger there is not the tab); at both addresses",
-          heads and not bad, "; ".join(bad[:2]) or "; ".join(sorted(set(x.split(": ")[1] for x in said))))
+          tabs and not bad, "; ".join(bad[:2]) or "; ".join(sorted(set(x.split(": ")[1] for x in said))))
     bad, said = [], []
-    for dev, scheme, mode, pr in heads:
+    for dev, scheme, mode, name, m in tabs:
         if dev != "phone":
             continue
-        for name in ("site", "other"):
-            m = pr[name].get("mode") or {}
-            pt = m.get("paint")
-            if not (pt and pt["word"]):
-                bad.append(f"{scheme} {mode} {name}: not painted ({pt})")
-                continue
-            w = pt["word"]
-            rows = round(m["tab"][3] * m["dpr"])
-            said.append(f"{scheme} {mode} {name}: its line {pt['top_line']} row, its fill {pt['fill_rows']} of {rows}, air {pt['air']}, "
-                        f"the frame's line {pt['foot_line']}; the word {w['across']:+.2f} across, {w['above']:.2f} above, {w['below']:.2f} below")
-            if not (pt["top_line"] == 1 and pt["fill_rows"] == rows - 1 and pt["air"] == 0 and pt["foot_line"] == 1
-                    and abs(w["across"]) <= 0.4 and abs(w["below"] - TAB["phone"]["stands"]) <= 0.34
-                    and 0.6 * TAB["phone"]["word"] <= w["tall"] <= 0.8 * TAB["phone"]["word"]):
-                bad.append(said[-1])
+        pt = (m or {}).get("paint")
+        if not (pt and pt["word"]):
+            bad.append(f"{scheme} {mode} {name}: not painted ({pt})")
+            continue
+        w = pt["word"]
+        rows = round(m["tab"][3] * m["dpr"])
+        said.append(f"{scheme} {mode} {name}: its line {pt['top_line']} row, its fill {pt['fill_rows']} of {rows}, air {pt['air']}, "
+                    f"the frame's line {pt['foot_line']}; the word {w['across']:+.2f} across, {w['above']:.2f} above, {w['below']:.2f} below")
+        if not (pt["top_line"] == 1 and pt["fill_rows"] == rows - 1 and pt["air"] == 0 and pt["foot_line"] == 1
+                and abs(w["across"]) <= 0.4 and abs(w["below"] - TAB["phone"]["stands"]) <= 0.34
+                and 0.6 * TAB["phone"]["word"] <= w["tall"] <= 0.8 * TAB["phone"]["word"]):
+            bad.append(said[-1])
     check("...and as painted, on a phone (3x; both addresses, light and dark), down its flat top: one row of the screen's "
           "own pixels for its line, its fill every row after to its foot, no row of air, and the frame's own line one row "
           f"right under it, unbroken; its word in the middle across (0.4px), its foot {TAB['phone']['stands']}px over the tab's (to one of the "
@@ -1194,6 +1198,29 @@ def _site_rows(bb, at_site, at_other):
           "one, it is painted there)",
           said and not bad, "; ".join(bad[:3]) or "; ".join(said[:2]))
 
+    # TWO TABS ON THE PAD'S OWN PAGE (Dec 27, FUTURE.md 6az): its drawing and its words. How they are painted and glide, and
+    # what is behind them, is verify_padbloob's; here, that they stand on the paper as the one tab does, at both addresses.
+    bad, said = [], []
+    for dev, scheme, mode, name, m in pairs:
+        if not m or not m["pair"]:
+            bad.append(f"{dev} {scheme} {name}: " + ("one tab" if m else "no tabs"))
+            continue
+        tx, ty, tw, th = m["tab"]
+        fx, fy, fw, fh = m["frame"]
+        fill, ink = _rgb(m["fill"]), _rgb(m["ink"])
+        ratio = contrast(ink, fill) if fill and ink else 0
+        want_ink = (31, 27, 46) if scheme == "light" else (255, 255, 255)
+        one, two = m["pair"]
+        said.append(f"{dev} {scheme} {name}: {tw:g} by {th:g}, {tx + tw / 2 - fx - fw / 2:+.2f}px from the paper's middle, its foot {ty + th - fy:+.2f}, {ratio:.2f}:1")
+        if not (m["shown"] and abs(ty + th - fy) < 0.02 and th == 28 and abs(tx - round(tx)) < 0.01 and abs(tx + tw / 2 - fx - fw / 2) <= 0.51
+                and tx >= fx + m["radius"] and tx + tw <= fx + fw - m["radius"] and one[2] == two[2] and not m["inFrame"] and not m["box"]
+                and m["words"] == "Pad Bloob" and fill == _rgb(m["ground"]) and ink == want_ink and ratio >= 4.5
+                and m["size"] == 14 and m["hidden"] is None and m["taps"] == "auto" and m["hit"]):
+            bad.append(said[-1] + " " + json.dumps({k: m[k] for k in ("shown", "words", "pair", "fill", "ground", "ink", "size", "hidden", "taps", "hit", "inFrame", "box")}))
+    check("TWO TABS ON THE PAD'S OWN PAGE, a drawing and its words, at both addresses, phone and desk, light and dark: Pad and Bloob, one width, "
+          "28 tall, in the middle of the paper and on its straight edge, their foot its top edge; the one that is up in the paper's own colour as "
+          "painted, its word at 4.5 to 1 or more; and they are pressed, where the one tab never was",
+          len(pairs) == 8 and not bad, "; ".join(bad[:2]) or "; ".join(said[:2] + said[-2:]))
     # ...AND IT STAYS WHERE IT IS (the mock's find: placed by the bar's own
     # things each time, it hopped 40px as the first line began, the mark
     # having given way to the take's readout, and back at Done). Read once with
@@ -1215,15 +1242,15 @@ def _site_rows(bb, at_site, at_other):
                mark: !!m && getComputedStyle(m).display !== 'none' && m.getClientRects().length > 0, recording: document.body.classList.contains('recording'),
                said: !!say && !say.hidden && say.classList.contains('show'), play: !document.getElementById('playWrap').hidden,
                over: document.querySelector('.header').classList.contains('over-canvas'), fading: t.getAnimations().length }; }"""
-    def rests(away):
+    def rests(away, on=None):
         """The tab once it has come to rest, away or back, its fade over. WAITED FOR, NEVER A PAUSE: main was red after
         #1550 on a runner that held the page up past this row's four tenths of a second, the fade begun and not over."""
         try:
-            q.wait_for_function("(a) => { const t = document.getElementById('modeTab'); return t.classList.contains('away') === a"
-                                " && getComputedStyle(t).opacity === (a ? '0' : '1') && !t.getAnimations().length; }", arg=away, timeout=8000)
+            (on or q).wait_for_function("(a) => { const t = document.getElementById('modeTab'); return t.classList.contains('away') === a"
+                                        " && getComputedStyle(t).opacity === (a ? '0' : '1') && !t.getAnimations().length; }", arg=away, timeout=8000)
         except Exception:  # noqa: BLE001 -- the row says what is there
             pass
-        return q.evaluate(SEEN)
+        return (on or q).evaluate(SEEN)
     goes = {"rest": q.evaluate(SEEN)}
     cv = q.locator("#canvas").bounding_box()
     q.mouse.move(cv["x"] + 0.25 * cv["width"], cv["y"] + 0.45 * cv["height"])
@@ -1235,11 +1262,13 @@ def _site_rows(bb, at_site, at_other):
     q.wait_for_timeout(500)
     goes["recording"] = q.evaluate(SEEN)
     q.click("#recordBtn")
-    # Two frames after the Saved line shows: is the tab's fade under way? (Asked of its animations, in a page
-    # that does not read it every frame: a check of motion must not help the motion.)
-    q.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-    goes["as the line shows"] = q.evaluate(SEEN)
-    goes["the Saved line"] = rests(True)
+    # The Saved line comes in under the two tabs, which are pressed, and lies on neither (Dec 27, Apple's own iPhone: it lay on both, and Bloob
+    # could not be pressed for as long as it was up). The one tab, in a post box, steps aside for it still: below.
+    try:
+        q.wait_for_function("() => { const t = document.getElementById('toast'); return t.classList.contains('show') && !t.getAnimations().length; }", timeout=5000)      # (it has come in)
+    except Exception:  # noqa: BLE001 -- the row says so
+        pass
+    goes["the Saved line, under them"] = dict(rests(False), clear=q.evaluate("() => document.getElementById('toast').getBoundingClientRect().top - document.getElementById('modeTab').getBoundingClientRect().bottom"))
     try:
         q.wait_for_function("() => { const s = document.getElementById('toast'); return s.hidden || !s.classList.contains('show'); }", timeout=10000)
         q.wait_for_function(TAB_SHOWN, timeout=5000)
@@ -1280,8 +1309,19 @@ def _site_rows(bb, at_site, at_other):
     k.mouse.up()
     k.wait_for_timeout(400)
     k.click("#recordBtn")
-    k.wait_for_timeout(700)
+    # Two frames after the Saved line shows: is the tab's fade under way? (Asked of its animations, in a page
+    # that does not read it every frame: a check of motion must not help the motion.)
+    k.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+    goes["as the line shows"] = k.evaluate(SEEN)
+    goes["the Saved line"] = rests(True, k)
+    goes["the line gone"] = rests(False, k)
     narrow["after Done"] = k.evaluate(NARROW)
+    # (The one tab's foot is the paper's top edge on any part of a pixel, too: ITS FOOT, below.)
+    EDGE = """() => { const t = document.getElementById('modeTab').getBoundingClientRect(), f = document.querySelector('.canvas-wrap').getBoundingClientRect();
+      return { foot: Math.round(t.bottom * 1000) / 1000, paper: Math.round(f.top * 1000) / 1000, away: document.getElementById('modeTab').classList.contains('away') }; }"""
+    k.evaluate("() => { document.querySelector('.header').style.marginBottom = '7.3px'; }")
+    k.wait_for_timeout(500)
+    part = k.evaluate(EDGE)
     n.close()
     check("...and kept from the first touch on: in a post box on a 344 phone, where Add gives up its word once Play is in the "
           "bar (so halfway from the mark to Add has moved), the tab is where it stood before the line",
@@ -1314,11 +1354,10 @@ def _site_rows(bb, at_site, at_other):
     # ITS FOOT IS THE PAPER'S TOP EDGE WHEREVER THE PAPER IS. Tune open on a phone leaves the paper on a part
     # of a pixel (its drawer's height is not whole), and the last of the drawer's fall moves the paper without
     # resizing it: the tab's foot was rounded off the paper's edge and then left half a pixel into it. Which
-    # part of a pixel is the face's doing, so the paper is put on one here: the bar's own margin, 7.3px.
+    # part of a pixel is the face's doing, so the paper is put on one here: the bar's own margin, 7.3px. THE PAPER WITH
+    # TWO SIDES GOES TO THE NEAREST WHOLE ONE (lib/modetab.js whole: an iPhone's drawing hopped as it glided), its tabs with it.
     q.evaluate("() => { document.querySelector('.header').style.marginBottom = '7.3px'; }")
     q.wait_for_timeout(500)
-    EDGE = """() => { const t = document.getElementById('modeTab').getBoundingClientRect(), f = document.querySelector('.canvas-wrap').getBoundingClientRect();
-      return { foot: Math.round(t.bottom * 1000) / 1000, paper: Math.round(f.top * 1000) / 1000, away: document.getElementById('modeTab').classList.contains('away') }; }"""
     edge = {"the paper on a part of a pixel": q.evaluate(EDGE)}
     q.evaluate("() => { document.querySelector('.header').style.marginBottom = ''; }")
     q.wait_for_timeout(500)
@@ -1329,11 +1368,13 @@ def _site_rows(bb, at_site, at_other):
     q.evaluate("() => document.getElementById('tuneBtn').click()")
     q.wait_for_timeout(1000)
     edge["Tune shut"] = q.evaluate(EDGE)
+    edge["the one tab's"] = part
     check("...and its foot is the paper's top edge wherever the paper is: put on a part of a pixel (the bar's margin, 7.3px), the "
-          "tab's foot is there with it, to the hundredth, and back with it; and with Tune open on a phone, whose drawer leaves "
-          "the paper where its own height says, the same",
+          "one tab's foot is there with it, to the hundredth, and the paper with two sides goes to a whole one, its tabs with it, and back; "
+          "and with Tune open on a phone, whose drawer leaves the paper where its own height says, the same",
           all(abs(v["foot"] - v["paper"]) < 0.01 and not v["away"] for v in edge.values())
-          and abs(edge["the paper on a part of a pixel"]["paper"] - round(edge["the paper on a part of a pixel"]["paper"])) > 0.2
+          and abs(part["paper"] - round(part["paper"])) > 0.2
+          and abs(edge["the paper on a part of a pixel"]["paper"] - round(edge["the paper on a part of a pixel"]["paper"])) <= 0.02
           and edge["Tune open"]["open"] and edge["Tune open"]["paper"] > edge["and back"]["paper"] + 100,
           json.dumps(edge))
     # A pill on its place: a draw-back's "Drawing back on ..." and Draw along's stand on the paper's top edge
@@ -1348,14 +1389,18 @@ def _site_rows(bb, at_site, at_other):
     q.evaluate("() => document.body.classList.add('player-mode')")
     goes["player"] = q.evaluate("() => getComputedStyle(document.getElementById('modeTab')).display")
     q.evaluate("() => document.body.classList.remove('player-mode')")
-    check("...and it steps aside, by fading: for the Saved line that lies on its place (its fade under way two frames after "
-          "the line shows; gone while it stands; back after it), for a pill that stands on its place (a draw-back's, Draw "
+    check("...and the Saved line comes in under the two tabs, on neither of them, and they are there all the while it is up",
+          goes["the Saved line, under them"]["said"] and not goes["the Saved line, under them"]["away"]
+          and goes["the Saved line, under them"]["opacity"] == "1" and goes["the Saved line, under them"]["clear"] >= 4,
+          json.dumps(goes["the Saved line, under them"]))
+    check("...and it steps aside, by fading: the one tab for the Saved line that lies on its place (in a post box: its fade under way two "
+          "frames after the line shows; gone while it stands; back after it), and the two for a pill that stands on its place (a draw-back's, Draw "
           "along's), for the name's bar open under the header (the menu's Save: its card would have the tab's top in it), "
           "while the paper is under the bar, and with a drawer open on a phone; back each time; and the Pad's own "
           "player never shows it",
           goes["the Saved line"]["said"] and goes["the Saved line"]["away"] and goes["the Saved line"]["opacity"] == "0"
           and goes["as the line shows"]["away"] and goes["as the line shows"]["fading"] > 0
-          and not goes["after it"]["away"] and goes["under the bar"]["opacity"] == "0" and goes["out again"]["opacity"] == "1"
+          and not goes["the line gone"]["away"] and not goes["after it"]["away"] and goes["under the bar"]["opacity"] == "0" and goes["out again"]["opacity"] == "1"
           and goes["a drawer open"]["over"] and goes["a drawer open"]["opacity"] == "0" and goes["the drawer shut"]["opacity"] == "1"
           and goes["a pill on it"]["opacity"] == "0" and goes["the pill gone"]["opacity"] == "1"
           and goes["the name's bar open"]["bar"]["open"] and goes["the name's bar open"]["bar"]["into"] > 0

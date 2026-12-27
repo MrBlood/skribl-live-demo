@@ -74,6 +74,11 @@
         <div class="post-preview" id="postPreview">
           <img id="postPreviewImg" class="post-preview-img" alt="Preview of your {{ W.piece }}">
         </div>
+        {#- THE WORDS ON THE BACK OF ITS PAPER ARE NOT IN A POST YET (FUTURE.md
+            6az: posting them is a step of its own), and it is said where
+            somebody is about to post, never found out after. Shown only where
+            there are some (editor_post.js). #}
+        {% if bloob_line|default(false) %}<p class="post-bloob" id="postBloob" hidden>Your Bloob stays with you. It can&rsquo;t go in a post yet.</p>{% endif %}
         {# ADDED TO A POST (compose mode), the host's composer already has the
            words for the post, so the sheet asks no title: the field stays in
            the page, hidden, because both editors read it, and the host titles

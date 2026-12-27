@@ -2209,6 +2209,17 @@ stays a sleep.
   that brings him will not come. And (11) an outline on Skribl, Print, Script
   and Yours: each word in its colour and then the pen's over it, its slider
   coming and going with a colour. LETTERS_PART and LETTERS_ED run some of it.
+- **A DRAWING'S WORDS, ITS BLOOB** (Dec 27): `verify_bloob.py`, the typing (each
+  letter of the field read off the paint against its ink; BLOOB_ONLY runs some
+  of it), and `verify_padbloob.py`, the words in the Pad: the two tabs, the
+  glide by its frames' own clock and by its first and last frame held, the
+  drawing left as it is, the tools, a phone's keyboard and drawers, the take's
+  clock, Play and the keys; and, for most of it, THAT NOTHING WRITTEN IS EVER
+  LOST: closed at once, New and its Undo, a file, a draft, another tab, two
+  tabs on one drawing (and both closed in one breath), a post, a piece released, and each of the five files
+  that bring the words' side held back in turn. PADBLOOB_ONLY=<n>[,<m>] runs
+  those parts. What an iPhone does with it is `webkit_smoke.py`'s after a
+  merge, and Apple's own simulator's before one (`cal/lab-iphone-engine`).
 
 ## Where a suite's rationale lives
 

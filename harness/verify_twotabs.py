@@ -66,15 +66,15 @@ part = lambda *n: not ONLY or any(str(x) in ONLY for x in n)  # noqa: E731
 ED = {
     "Pad": {"path": "/skribl-pad", "canvas": "#canvas", "key": "skribl_autosave_v1", "boot": "pad", "menu": "#menuBtn",
             "start": "#clearMenuItem", "kept": "() => draftIsDurable()", "undo": "#undoBtn", "clear": "#clearDrawerBtn", "say": "#toast",
-            "lines": "() => strokes.filter(p => p.start).map(p => Math.round(p.x) + ',' + Math.round(p.y))"},
+            "lines": "() => strokes.filter(p => p.start).map(p => Math.round(+p.x.toFixed(2)) + ',' + Math.round(+p.y.toFixed(2)))"},
     "Flip": {"path": "/flip", "canvas": "#pad", "key": "skribl_flip_autosave_v1", "boot": "flip", "menu": "#moreBtn",
              "start": "#miClearAll", "kept": "() => !_flipDirty", "undo": "#undo", "clear": "#clear", "say": "#flipChip",
-             "lines": "() => frames.flatMap(f => f.strokes).filter(p => p.start).map(p => Math.round(p.x) + ',' + Math.round(p.y))"},
+             "lines": "() => frames.flatMap(f => f.strokes).filter(p => p.start).map(p => Math.round(+p.x.toFixed(2)) + ',' + Math.round(+p.y.toFixed(2)))"},
 }
 # What the browser keeps of one editor: the newest copy and each one waiting, as the lines each holds (where each begins).
 COPIES = """(k) => { const lines = (t) => { try { const d = JSON.parse(t);
       const pts = d.frames ? d.frames.flatMap(f => f.strokes || []) : (d.strokes || []);
-      return pts.filter(p => p.start).map(p => Math.round(p.x) + ',' + Math.round(p.y)); } catch (e) { return ['unreadable']; } };
+      return pts.filter(p => p.start).map(p => Math.round(+p.x.toFixed(2)) + ',' + Math.round(+p.y.toFixed(2))); } catch (e) { return ['unreadable']; } };
   const slot = localStorage.getItem(k);
   return { slot: slot ? lines(slot) : null,
            waiting: Object.keys(localStorage).filter(x => x.startsWith(k + ':waiting:')).sort().map(x => lines(JSON.parse(localStorage.getItem(x)).data)) }; }"""

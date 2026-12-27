@@ -267,6 +267,22 @@ try:
         st2, got = api(pa, "GET", "/" + did)
         check("an overwrite keeps the id and takes the new title",
               st == 200 and got.get("title") == "Spiral 2", f"{st} {got and got.get('title')}")
+        # THE WORDS ON THE BACK OF A DRAWING (`bloob`, FUTURE.md 6az) are not lost to a page that never heard of them: a save that
+        # says nothing of them leaves the draft's as they are, a save that says none (null) is taken at its word, and a post has none.
+        mine = {"v": 1, "at": 5, "text": "Nobody asked her", "look": {"style": "skribl", "size": 0.05}}
+        withs = {**payload, "bloob": mine}
+        st, sb = api(pa, "POST", "", {"kind": "pad", "title": "With words", "payload": withs})
+        bid = (sb or {}).get("id", "none")
+        seen_b = []
+        for body in ({"payload": payload}, {"payload": payload, "baseUpdatedAt": None}, {"payload": {**payload, "bloob": {**mine, "text": "She came"}}}, {"payload": {**payload, "bloob": None}}, {"payload": payload}):
+            if "baseUpdatedAt" in body:
+                body["baseUpdatedAt"] = api(pa, "GET", "/" + bid)[1]["updatedAt"]
+            st_b, _ = api(pa, "PUT", "/" + bid, {"kind": "pad", "title": "With words", **body})
+            got_b = api(pa, "GET", "/" + bid)[1]["payload"]
+            seen_b.append((st_b, (got_b.get("bloob") or {}).get("text"), got_b.get("frames") == payload.get("frames")))
+        check("a draft's own words are still there after a save that says nothing of them (a page from before there were any), with and without the copy it was made from; a save that says others has those, and one that says none has none",
+              seen_b == [(200, "Nobody asked her", True), (200, "Nobody asked her", True), (200, "She came", True), (200, None, True), (200, None, True)], json.dumps(seen_b))
+        api(pa, "DELETE", "/" + bid)
         st, bad = api(pa, "POST", "", {"kind": "pad", "payload": "not an object"})
         check("a payload that is not an object is 400", st == 400, f"{st} {bad}")
         st, bad = api(pa, "POST", "", {"kind": "movie", "payload": payload})

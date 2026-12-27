@@ -56,7 +56,7 @@ def script(which, brand, studio):
     flip = WHICH[which][0]
     under, full, book = render_template(
         "skribl/_skribl_help.html", kind="flip" if flip else "pad", W=page_words(brand, flip),
-        skribl_brand=brand, skribl_studio=studio).split(BETWEEN)
+        skribl_brand=brand, skribl_studio=studio, bloob=which == "how-pad").split(BETWEEN)      # (the Pad's own page has the paper's back)
     return ("(function(d){var w=d.getElementById('helpDrawer'),p=w&&w.querySelector('.help-drawer-inner'),"
             "l=d.getElementById('helpLost');if(!p||d.getElementById('helpWatch'))return;if(l)l.remove();"
             "p.insertAdjacentHTML('beforeend'," + _quoted(under) + ");"
