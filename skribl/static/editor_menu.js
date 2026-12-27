@@ -113,8 +113,8 @@ function resetAll() {
 // SAME serialize/apply pair the draft and autosave paths use (serializeSkribl /
 // loadSkribl), so media returns too and there is no parallel restore logic.
 // Skipped while mediaBusy > 0 — the same guard saveDraft() uses — because the
-// snapshot would capture a half-loaded photo or track. The clear still happens in
-// that case, just without the undo offer.
+// snapshot would capture a half-loaded photo or track. New asks nobody to do
+// without it: it is not pressed until they are in (initNewSkribl, below).
 function clearAllWithUndo(again) {
   // A new Skribl is a new draft: the next Save must not overwrite the old one.
   const prevDraft = window.SkriblSavedDrafts ? window.SkriblSavedDrafts.forget() : null;
@@ -154,6 +154,8 @@ function clearAllWithUndo(again) {
   if (!item) return;
   item.addEventListener('click', () => {
     if (recording) { showToast('Tap Done to finish this take first', item); return; }
+    // (A photo or a song still being read is in no snapshot, so there would be no Undo to bring anything back: it waits, as Save does.)
+    if (mediaBusy > 0) { showToast('Preparing media \u2014 try again in a moment', item); return; }
     const want = window.SkriblMenuPages ? window.SkriblMenuPages.chosenSize() : null;
     const seg = want && document.querySelector('#canvasSeg button[data-size="' + want + '"]');
     const reshape = !!(seg && !seg.classList.contains('on'));

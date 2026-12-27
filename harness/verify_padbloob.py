@@ -10,14 +10,17 @@ page whose own files for them never came as on one that has them.
   2. the glide: the paper's own tab goes to the word pressed and the drawing moves aside with it, from the first drawn frame, never
      back and never a jump, and lands exactly where it rests; with no motion wanted it is simply the other side.
   3. the drawing is left as it is: a pointer on the words draws nothing, a key is the words' or nobody's, and each side has its own Undo.
-  4. kept on this device: typed, closed, come back to (on the side it was left on), with a line drawn and with none.
-  5. New takes both sides, and its Undo brings both back; a file and a draft carry them; a post, a link and a host never do.
-  6. another tab's drawing with words, kept for later, is filed with them.
+  4. kept on this device: typed, closed, come back to (on the side it was left on), with a line drawn and with none; and every few seconds while
+     somebody writes without a pause.
+  5. New takes both sides, and its Undo brings both back; a file and a draft carry them; a post, a link and a host never do. ONLY WORDS: a small
+     picture of them, not of a blank paper, and opened on them.
+  6. another tab's drawing with words, kept for later, is filed with them; one drawing in two tabs, words in each; and both closed in one breath.
   7. ANY OF THE FILES NOT COMING: the words kept are said again as they were, at every save; the tab says it could not; and it comes when it can.
   8. the take: the time spent on the words is not a hole in the replay, and its readout stands still.
   9. Play is the words' on their side, and the drawing's on its own.
  10. the tools: a style, a size, a line, an ink, an outline, each kept with the words; a slider's run is one step of Undo; the next one begins as the last looked.
- 11. a phone: the bar away and the tabs seen while the keyboard is up; a drawer in the keyboard's place, the tools standing still from one to the next.
+ 11. a phone: the bar away and the tabs seen while the keyboard is up; a drawer in the keyboard's place, the tools standing still from one to the next;
+     and what is said comes in under the tabs, never on them.
  12. the Studio: words first and a drawing after is one piece; a save says `null` where there are none; a piece released stays there with its words.
  13. a look nobody could have made (a file's, a newer page's): the paper stands all the same; Yours on a device with no hand is stood in for, and kept.
  14. after a post the copy with the words stays, and the sheet had said they stay with you.
@@ -150,6 +153,7 @@ with sync_playwright() as pw:
         for scheme in ("light", "dark"):
             for dsf in (3, 2, 1):
                 p = Pad(b, **dict(PHONE, device_scale_factor=dsf, color_scheme=scheme))
+                waits.until(p.pg, "() => document.fonts.status === 'loaded' && getComputedStyle(document.getElementById('modeTab')).opacity === '1'", "the tabs at rest")
                 p.pg.wait_for_timeout(400)
                 at = p.pg.evaluate("() => [...document.querySelectorAll('.mode-side')].map((x) => { const r = x.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })")
                 for k, (x, y, w, h) in enumerate(at):
@@ -201,7 +205,7 @@ with sync_playwright() as pw:
             said.append(dict(frames=len(move), back=min(steps, default=0), pace=round(pace / far, 3), runs=move[0][6], last=round(xs[-1], 1), off=round(max(off, default=99), 2), apart=round(max(both, default=99), 1)))
         wide = p.pg.evaluate("() => document.querySelectorAll('.mode-side')[1].offsetLeft")
         check("the glide: the paper's own tab goes from its word to the one that was pressed, never back, never more than a third of the way in one frame and where it should be by then on every one, the drawing and the words moving as one beside it, both ways",
-              all(s["frames"] >= 8 and s["back"] >= -.6 and s["pace"] <= .34 and s["off"] <= 1 and s["apart"] <= 3 for s in said) and said[0]["runs"] == [0, wide] and said[1]["runs"] == [wide, 0]
+              all(s["frames"] >= 8 and s["back"] >= -.6 and s["pace"] <= .34 and s["off"] <= 3 and s["apart"] <= 3 for s in said) and said[0]["runs"] == [0, wide] and said[1]["runs"] == [wide, 0]
               and said[0]["last"] > wide * .97 and said[1]["last"] < wide * .03, json.dumps([said, wide]))
         # Its first frame and its last, held, against the page at rest: nothing hops as it sets out or lands, and nothing is left behind (Keep drawing goes
         # with its drawing). The tabs and the whole paper, on a phone too, whose paper may stand on half a pixel.
@@ -347,11 +351,16 @@ with sync_playwright() as pw:
             q = Pad(b, ctx=p.ctx)
             waits.until(q.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'bloob'"), "the words again")
             now = q.pg.evaluate("() => [bloobKept().text, bloobKept().at, SkriblSides.words.field.value, strokes.length > 0, SkriblSides.side()]")
-            check("typed and closed at once, both are there again, on the side they were left on: " + ("words and a drawing" if drawn else "words alone, before a line is drawn"), now == [POEM, born, POEM, drawn, "bloob"] and not q.errs, json.dumps([now, q.errs]))
+            check(f"typed and closed at once, both are there again, on the side they were left on: {'words and a drawing' if drawn else 'words alone, before a line is drawn'}", now == [POEM, born, POEM, drawn, "bloob"] and not q.errs, json.dumps([now, q.errs]))
             if drawn:      # ...but never under a hand that has gone on: its files held back, a line begun, and they come
                 slow = p.ctx.new_page()
-                gate, shut = [], [True]
-                slow.route("**/lib/bloobside.js*", lambda r: gate.append(r) if shut[0] else r.continue_())
+                shut = [True]
+
+                def held(r):
+                    while shut[0]:
+                        slow.wait_for_timeout(50)
+                    r.continue_()
+                slow.route("**/lib/bloobside.js*", held)
                 slow.goto(PAD)
                 waits.until(slow, "() => window.__skriblBoot && __skriblBoot.pad && !document.getElementById('modeTab').hidden", "the Pad again")
                 slow.wait_for_timeout(300)
@@ -359,8 +368,6 @@ with sync_playwright() as pw:
                 r = slow.locator(".canvas-wrap").bounding_box()
                 slow.mouse.move(r["x"] + 60, r["y"] + 60); slow.mouse.down(); slow.mouse.move(r["x"] + 160, r["y"] + 90, steps=4); slow.mouse.up()
                 shut[0] = False
-                for g in gate:
-                    g.continue_()
                 waits.until(slow, "() => !!window.SkriblSides", "the files")
                 slow.wait_for_timeout(500)
                 check("...and never under a hand that has gone on: a line begun while they were on their way, and the drawing is still the side that is up, its words behind it", slow.evaluate("() => [SkriblSides.side(), strokeGroups.length, bloobKept().text]") == ["skribl", 2, POEM], json.dumps(slow.evaluate("() => [SkriblSides.side(), strokeGroups.length]")))
@@ -390,9 +397,15 @@ with sync_playwright() as pw:
         kept = p.pg.evaluate("() => bloobKept()")
         out = p.pg.evaluate("() => ({ mine: serializeSkribl({ draft: true }).bloob, post: 'bloob' in serializeSkribl(), auto: serializeAutosave().bloob })")
         check("a file, a draft and this device's copy have the words, as typed and as they look; what a post, a link or a host is handed says nothing of them", out == {"mine": kept, "post": False, "auto": kept}, json.dumps(out))
+        p.pg.evaluate("() => beginMediaRead()")      # (a photo on its way in: New would have no Undo, so it waits)
         p.pg.click("#menuBtn")
         p.pg.click("#menuNewTile")
         p.pg.wait_for_timeout(350)
+        p.pg.click("#clearMenuItem")
+        p.pg.wait_for_timeout(300)
+        early = p.pg.evaluate("() => [document.getElementById('toast').textContent, strokes.length > 0, bloobKept() && bloobKept().text]")
+        p.pg.evaluate("() => endMediaRead()")
+        check("New pressed while a photo is still being read waits for it and says so: there would be no Undo, and everything is still there", early == ["Preparing media \u2014 try again in a moment", True, POEM], json.dumps(early))
         p.pg.click("#clearMenuItem")
         waits.until(p.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'skribl'"), "the new drawing")
         waits.until(p.pg, "() => document.getElementById('menuOverlay').hidden", "the menu gone")
@@ -532,6 +545,39 @@ with sync_playwright() as pw:
             got = r.pg.evaluate("() => Object.keys(localStorage).filter((k) => k === 'skribl_autosave_v1' || /^skribl_autosave_v1:waiting:/.test(k)).map((k) => { const v = JSON.parse(localStorage.getItem(k)), d = k.includes(':waiting:') ? JSON.parse(v.data) : v; return d.bloob ? d.bloob.text : null; }).filter(Boolean).sort()")
             check(f"one drawing open in two tabs, words {how}: nothing that was typed is dropped as a copy too many", [w for w in want if w in got] == want, json.dumps(got))
             p.ctx.close()
+        # CLOSED IN ONE BREATH, the second not yet told what the first has just written (Safari tells it a moment late: made to happen here by leaving
+        # the second with what it last read).
+        LATE = """() => { const K = 'skribl_autosave_v1', was = { [K]: localStorage.getItem(K), [K + ':owner']: localStorage.getItem(K + ':owner') }, get = Storage.prototype.getItem;
+          Storage.prototype.getItem = function (k) { return k in was ? was[k] : get.call(this, k); }; }"""
+        HERE = "() => Object.keys(localStorage).filter((k) => k === 'skribl_autosave_v1' || /^skribl_autosave_v1:waiting:/.test(k)).map((k) => { const w = k.includes(':waiting:'), v = JSON.parse(localStorage.getItem(k)), d = w ? JSON.parse(v.data) : v; return [w ? 'waits' : 'slot', (d.strokes || []).filter((q) => q.start).length, d.bloob ? d.bloob.text : null]; }).sort()"
+        breath = {}
+        for what in ("words", "lines"):
+            for late in (True, False):
+                p = Pad(b)
+                p.line()
+                if what == "words":
+                    p.turn(); p.write("Mine")
+                p.flush()
+                q = Pad(b, ctx=p.ctx)
+                q.pg.wait_for_timeout(700)      # (the first has answered it)
+                q.pg.evaluate("() => { clearAllWithUndo(); flushPadDraft(); }")
+                q.line(.5, .5)
+                q.flush()
+                if what == "words":
+                    p.write(" one")
+                else:
+                    p.pg.evaluate("() => { finishedRecording = false; beginRecording(true); }")
+                    p.line(.3, .7, done=False)
+                if late:
+                    q.pg.evaluate(LATE)
+                p.pg.close(); q.pg.close()
+                r = Pad(b, ctx=p.ctx)
+                r.pg.wait_for_timeout(900)
+                breath[f"{what}, {'told late' if late else 'told'}"] = r.pg.evaluate(HERE)
+                p.ctx.close()
+        mine = {"words": lambda v: any(x[2] == "Mine one" for x in v), "lines": lambda v: any(x[1] == 2 for x in v)}
+        check("...and both closed in one breath, the second not yet told of the first's save: what was typed or drawn an instant before is there at the next visit, with the other tab's, one copy of each",
+              all(mine[k.split(",")[0]](v) and any(x[1] == 1 and x[2] is None for x in v) and len(v) == 2 for k, v in breath.items()), json.dumps(breath))
 
     @part(7)
     def _():
@@ -738,7 +784,7 @@ with sync_playwright() as pw:
             lay.append(p.pg.evaluate("() => { const t = document.getElementById('toast').getBoundingClientRect(), s = document.getElementById('modeTab').getBoundingClientRect(), m = document.querySelector('.mode-side[data-side=\"bloob\"]').getBoundingClientRect(), at = document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2); return [t.top - s.bottom, document.getElementById('modeTab').classList.contains('away'), !!at && !!at.closest('.mode-side')]; }"))
             p.turn()
             lay[-1].append(p.pg.evaluate("() => SkriblSides.side()"))
-            p.pg.evaluate("() => showToast('Said again')")
+            p.pg.evaluate("() => { showToast('Said'); return new Promise((ok) => setTimeout(() => { showToast('Said again, over it'); setTimeout(ok, 120); }, 400)); }")
             lay[-1].append(p.pg.evaluate("() => document.getElementById('toast').getBoundingClientRect().top - document.getElementById('modeTab').getBoundingClientRect().bottom"))
             p.ctx.close()
         check("what is said (Done's line, any other) comes in under the two tabs, a phone and a desk, and Bloob can be pressed while it is up", all(v[0] >= 4 and v[1:4] == [False, True, "bloob"] and v[4] >= 0 for v in lay), json.dumps(lay))

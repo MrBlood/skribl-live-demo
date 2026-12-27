@@ -25,6 +25,8 @@ itself, on Playwright's "iPhone 15" (its screen, scale, touch and user agent):
   * a photo behind the drawing, zoomed in, stays inside the canvas's round
     corners on both editors (Safari has let a moving layer out of one), and the
     canvas's one close shadow falls on the page beside it;
+  * a drawing's words, its Bloob: the field's letters under their ink; and in
+    the Pad, the paper turned over and back;
   * on every page: no script throws, nothing is logged as an error, and no
     request to Skribl fails or answers 400 or more. Warnings are printed, not
     failed. A page with any of these is saved as a full-page screenshot under
@@ -742,6 +744,52 @@ with sync_playwright() as p:
 
     print("\nA BLOOB: ITS FIELD UNDER ITS INK")
     section("a Bloob's field", typing, left_open)
+
+    def turned_over():
+        # THE BLOOB IN THE PAD (verify_padbloob.py is Chromium's word on all of it). What this engine did of its own, Dec 27, and would do again:
+        # a file that once did not come never came again while it was asked for through a `preload`, and Pad pressed while somebody writes took
+        # the field's focus and not the press. A context of its own: a file is held back in it.
+        c = b.new_context(**device)
+        c.add_init_script("try { localStorage.setItem('skribl.hello.v1', '1'); } catch (e) {}")
+        pg = c.new_page()
+        thrown = []
+        pg.on("pageerror", lambda e: thrown.append(str(e)[:200]))
+        stop = [True]
+        pg.route("**/lib/bloob.js*", lambda r: r.abort() if stop[0] else r.continue_())
+        browsing.goto(pg, BASE, "/skribl-pad")
+        pg.wait_for_function("() => !document.getElementById('modeTab').hidden && document.querySelectorAll('.mode-side').length === 2")
+        up = "(s) => !!window.SkriblSides && SkriblSides.side() === s && !SkriblSides.moving() && !document.querySelector('.mode-move')"
+        bloob, pad = (pg.locator(f'.mode-side[data-side="{s}"]') for s in ("bloob", "skribl"))
+        bloob.tap()
+        pg.wait_for_function("() => /Bloob/.test(document.getElementById('toast').textContent)", timeout=15000)
+        stop[0] = False
+        bloob.tap()
+        try:
+            pg.wait_for_function(up, arg="bloob", timeout=15000)
+        except Exception:  # noqa: BLE001 -- the check says so
+            pass
+        check("Bloob pressed, one of its files lost: it is said, and the next press brings it", pg.evaluate(up, "bloob"),
+              pg.evaluate("() => document.getElementById('toast').textContent"))
+        pg.evaluate("() => SkriblSides.words.start()")
+        pg.keyboard.type("Nobody asked her")
+        # The keyboard up, as a phone says it; then Pad, once, and the keyboard gone as it goes.
+        pg.evaluate("""() => { const v = visualViewport, h = v.height; let k = 396; Object.defineProperty(v, 'height', { get: () => h - k }); window.keysGone = () => { k = 0; v.dispatchEvent(new Event('resize')); }; v.dispatchEvent(new Event('resize')); }""")
+        pg.wait_for_timeout(700)
+        writing = pg.evaluate("() => document.body.classList.contains('bl-typing')")
+        pad.click()
+        pg.evaluate("() => keysGone()")
+        try:
+            pg.wait_for_function(up, arg="skribl", timeout=8000)
+        except Exception:  # noqa: BLE001 -- the check says so
+            pass
+        pg.wait_for_timeout(500)
+        end = pg.evaluate("() => [SkriblSides.side(), document.body.classList.contains('bl-typing'), bloobKept() && bloobKept().text, Math.round(document.querySelector('.canvas-wrap').getBoundingClientRect().top - document.querySelector('.header').getBoundingClientRect().bottom)]")
+        check("Pad pressed once while somebody writes: the drawing is up, the paper under the bar again, and the words are kept",
+              writing and end[:3] == ["skribl", False, "Nobody asked her"] and end[3] > 0 and not thrown, f"{writing} {end} {thrown[:2]}")
+        c.close()
+
+    print("\nTHE BLOOB IN THE PAD")
+    section("the Bloob in the Pad", turned_over, left_open)
 
     print("\nEVERY PAGE")
     for rec in pages_seen:
