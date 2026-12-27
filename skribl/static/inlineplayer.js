@@ -1738,7 +1738,6 @@
     function openLine() {
       var s = line.style, c = line.classList, h;
       waits = false;
-      paintLine();
       if (says) { label = label.replace(', ' + says, ''); says = ''; playEl.removeChild(playEl.lastChild); mark('is-says', false); }
       /* Its own height, read with nothing holding it in before anything is
        * painted: not scrollHeight, which rounds and counts the tap areas that
@@ -1754,7 +1753,7 @@
     /* ---- the line ------------------------------------------------------- */
 
     function paintLine() {
-      if (!scrubUI || waits && !lent) return;   // a line that waits is painted as it opens
+      if (!scrubUI || waits && !lent) return;   // a line that waits is painted as it is first given its width (below, its observer)
       var f = frac();
       scrubUI.paint(f);
       if (global.SkriblScrub) global.SkriblScrub.sync(bar, f);
