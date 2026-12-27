@@ -5,7 +5,7 @@ struct PadSaid: Decodable { let side: String; let moving: Bool; let v: String; l
 /// The Bloob in the Pad, on Apple's own iPhone: the page is the server's own (harness/lab/pad/boot.sh), and what it says of itself comes from harness/lab/pad/say.js.
 final class Pad: XCTestCase {
   var app = XCUIApplication()
-  let out = ProcessInfo.processInfo.environment["LAB_OUT"] ?? "/tmp/lab", site = ProcessInfo.processInfo.environment["LAB_SITE"] ?? "http://localhost:5001", script = ProcessInfo.processInfo.environment["LAB_SCRIPT"] ?? "", mark = ProcessInfo.processInfo.environment["LAB_MARK"] ?? ""
+  let out = ProcessInfo.processInfo.environment["LAB_OUT"] ?? "/tmp/lab", site = ProcessInfo.processInfo.environment["LAB_SITE"] ?? "http://localhost:5001", script = ProcessInfo.processInfo.environment["LAB_SCRIPT"] ?? "", mark = ProcessInfo.processInfo.environment["LAB_MARK"] ?? "", path = ProcessInfo.processInfo.environment["LAB_PATH"] ?? "/skribl-pad"
   let top = 62.0
 
   func tell(_ s: String) {
@@ -16,7 +16,7 @@ final class Pad: XCTestCase {
   func shot(_ n: String) { try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(out)/\(n)\(mark).png")); tell("shot " + n + mark) }
   func says() -> PadSaid? { try? JSONDecoder().decode(PadSaid.self, from: Data(app.descendants(matching: .any)["says"].firstMatch.label.utf8)) }
   func open(_ q: String = "", again: Bool = false) {
-    app.terminate(); app.launchEnvironment["LAB_URL"] = site + "/skribl-pad" + (q.isEmpty ? "" : "?" + q); app.launchEnvironment["LAB_SCRIPT"] = script; app.launch()
+    app.terminate(); app.launchEnvironment["LAB_URL"] = site + path + (q.isEmpty ? "" : "?" + q); app.launchEnvironment["LAB_SCRIPT"] = script; app.launch()
     until("the tabs", 60) { $0.box["tabs"] != nil && !$0.away && $0.strokes >= 0 }; rest(1.2); tell("open " + q)
   }
   @discardableResult func until(_ what: String, _ most: Double = 12, _ f: (PadSaid) -> Bool) -> PadSaid? {
@@ -27,7 +27,7 @@ final class Pad: XCTestCase {
   func on(_ n: String) -> XCUICoordinate? { guard let r = says()?.box[n] else { tell("NOT  no box for " + n); return nil }; return at(r[0] + r[2] / 2, r[1] + r[3] / 2) }
   func press(_ n: String) { on(n)?.tap() }
   func expect(_ ok: Bool, _ w: String) { tell((ok ? "ok   " : "NOT  ") + w) }
-  func where_(_ w: String) { if let s = says() { tell(w + ": " + ["bar", "tabs", "paper", "tools", "blStyle", "blSize", "blInk"].compactMap { n in s.box[n].map { n + " " + $0.map { String(format: "%g", $0) }.joined(separator: ",") } }.joined(separator: "; ") + " | seen \(s.vis) scale \(s.scale) wide \(s.wide) \(s.side) on \(s.on) up \(s.up) tray \(s.tray) strokes \(s.strokes) errs \(s.errs)") } }
+  func where_(_ w: String) { if let s = says() { tell(w + ": " + ["bar", "tabs", "paper", "pages", "tools", "blStyle", "blSize", "blInk"].compactMap { n in s.box[n].map { n + " " + $0.map { String(format: "%g", $0) }.joined(separator: ",") } }.joined(separator: "; ") + " | seen \(s.vis) scale \(s.scale) wide \(s.wide) \(s.side) on \(s.on) up \(s.up) tray \(s.tray) strokes \(s.strokes) errs \(s.errs)") } }
   func keys(_ s: String) {
     let k = app.keyboards
     for c in s {
@@ -44,7 +44,7 @@ final class Pad: XCTestCase {
 
   // The agreed page's own cat, and its poem typed behind it: the pictures.
   func test1Write() {
-    open("fresh&cat"); let n = says()?.strokes ?? -9; expect(n == 33, "the cat, \(n) lines"); rest(1.6); where_("as it opens"); shot("a1-pad")
+    open("fresh&cat"); let n = says()?.strokes ?? -9; expect(n == (path == "/flip" ? 198 : 33), "the cat, \(n) lines"); rest(1.6); where_("as it opens"); shot("a1-pad")
     turn("bloob"); rest(0.8); where_("the words' side"); shot("a2-blank")
     if let r = says()?.box["paper"] { at(r[0] + r[2] / 2, r[1] + r[3] * 0.4).tap() }
     until("the keyboard") { $0.up }; rest(1.6); where_("typing"); shot("a3-keys")
@@ -69,7 +69,7 @@ final class Pad: XCTestCase {
   }
   // Pad pressed with the keyboard up: the first press counts, and everything comes back to its place.
   func test4PadWhileWriting() {
-    open("fresh"); line(0.2, 0.3, 0.5, 0.1); rest(0.4); press("done"); rest(0.5); turn("bloob"); rest(0.4)
+    open("fresh"); line(0.2, 0.3, 0.5, 0.1); rest(0.4); if path != "/flip" { press("done") }; rest(0.5); turn("bloob"); rest(0.4)
     if let r = says()?.box["paper"] { at(r[0] + r[2] / 2, r[1] + r[3] * 0.4).tap() }; until("the keyboard") { $0.up }; rest(1.2); keys("hi"); rest(0.4); press("pad"); let s = until("the drawing", 6) { $0.side == "skribl" && !$0.moving && !$0.up }; expect(s?.side == "skribl" && s?.up == false, "Pad pressed once while writing"); rest(0.8); where_("the drawing again"); shot("e1-pad")
   }
   func test9Film() {
