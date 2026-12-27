@@ -131,13 +131,13 @@ with sync_playwright() as pw:
     def _():
         p = Pad(b, **PHONE)
         TABS = """() => { const t = document.getElementById('modeTab'), f = document.querySelector('.canvas-wrap').getBoundingClientRect(), s = [...t.querySelectorAll('.mode-side')], r = t.getBoundingClientRect();
-          return { words: s.map((x) => x.textContent.trim()), pressed: s.map((x) => x.getAttribute('aria-pressed')), named: s.map((x) => x.getAttribute('aria-label')), wide: s.map((x) => x.getBoundingClientRect().width), tall: r.height, foot: r.bottom - f.top, mid: (r.left + r.right) / 2 - (f.left + f.right) / 2,
+          return { words: s.map((x) => x.textContent.trim()), pressed: s.map((x) => x.getAttribute('aria-pressed')), named: s.map((x) => x.getAttribute('aria-label')), wide: s.map((x) => x.getBoundingClientRect().width), tall: r.height, foot: r.bottom - f.top, mid: (r.left + r.right) / 2 - (f.left + f.right) / 2, whole: [f.left % 1, f.top % 1],
             room: s.map((x) => { const q = x.getBoundingClientRect(), a = getComputedStyle(x, '::after'); return q.height - parseFloat(a.top) - parseFloat(a.bottom); }), fits: s.map((x) => { const w = x.lastElementChild.getBoundingClientRect(), q = x.getBoundingClientRect(); return Math.min(w.left - q.left, q.right - w.right); }),
             ink: s.map((x) => getComputedStyle(x).color), paper: [getComputedStyle(s[0].querySelector('.ms-join')).fill, getComputedStyle(s[1].querySelector('.ms-body')).fill], cut: s.every((x) => x.querySelector('.ms-line').getAttribute('d')) }; }"""
         t = p.pg.evaluate(TABS)
-        check("two tabs on the Pad's own page, Pad the one that is up, each a button with its word in its name; one width, 28 tall, their feet on the paper's edge and the pair in its middle, a finger's 44 round each, the letters clear of the sides",
+        check("two tabs on the Pad's own page, Pad the one that is up, each a button with its word in its name; one width, 28 tall, their feet on the paper's edge and the pair in its middle, a finger's 44 round each, the letters clear of the sides; and the paper on whole pixels (an iPhone's comes to lie on half of one, and its drawing hopped as it glided)",
               t["words"] == ["Pad", "Bloob"] and t["pressed"] == ["true", "false"] and t["named"][1].startswith("Bloob") and abs(t["wide"][0] - t["wide"][1]) < .01 and t["tall"] == 28 and abs(t["foot"]) < .02 and abs(t["mid"]) <= 1
-              and min(t["room"]) >= 43.9 and min(t["fits"]) >= 20 and t["cut"], json.dumps(t))
+              and min(t["room"]) >= 43.9 and min(t["fits"]) >= 20 and t["cut"] and t["whole"] == [0, 0], json.dumps(t))
         worst = []
         for g in ("#f6f2ea", "#0d0f14", "#ffffff", "#ff6f91", "#7c5cff", "#777777", "#ffe600"):
             p.pg.evaluate("(v) => { const i = document.getElementById('customBgInput'); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); }", g)
@@ -736,18 +736,19 @@ with sync_playwright() as pw:
             waits.settle(p.pg, 500)
             up = p.pg.evaluate(WHERE)
             check(f"a phone, {shape} paper, the keyboard up: the bar is away, the tabs and the paper at the top of the screen, the tools standing on the keys", up["bar"][1] <= 0 and up["tabs"][0] == 8 and up["paper"][0] == 36 and up["dock"][1] <= 416 and not up["away"], json.dumps(up))
-            stands = []
+            stands, at = [], []
             for q in ("#blStyleBtn", "#blSizeBtn", "#blInkBtn"):
                 if q == "#blStyleBtn":      # (an iPhone's page can be scrolled by its keyboard's height while that is up)
                     p.pg.evaluate("() => { const d = document.createElement('div'); d.id = 'more'; d.style.height = '700px'; document.body.appendChild(d); window.WENT = 0; addEventListener('scroll', () => { WENT = Math.max(WENT, scrollY); }); }")
-                p.pg.click(q)
+                at.append(p.pg.evaluate("(q) => new Promise((ok) => { document.querySelector(q).click(); requestAnimationFrame(() => requestAnimationFrame(() => ok(Math.round(document.querySelector('.bl-drawer:not([hidden])').getBoundingClientRect().top)))); })", q))
                 p.pg.evaluate("() => keysUp(0)")
                 waits.settle(p.pg, 700)
                 p.pg.evaluate("() => { const d = document.getElementById('more'); if (d) { WENT = Math.max(WENT, scrollY); d.remove(); } }")
                 stands.append(p.pg.evaluate(WHERE))
             s = stands[0]
             check("...a drawer comes in the keyboard's place, the bar back and the tabs under it, the paper over the tools and the tools on the drawer, and the page never moves", s["bar"][0] >= 0 and s["tabs"][0] >= s["bar"][1] and not s["away"] and not s["over"] and s["dock"][0] >= 300 and s["tray"][0] >= s["dock"][1] and s["tray"][1] <= 812 and all(x["page"] == [0, 402] for x in stands) and p.pg.evaluate("() => WENT") == 0, json.dumps([p.pg.evaluate("() => WENT"), stands]))
-            check("...from one drawer to the next the tools stand still (under six pixels)", max(x["dock"][0] for x in stands) - min(x["dock"][0] for x in stands) < 6, json.dumps([x["dock"] for x in stands]))
+            rise = [a - x["tray"][0] for a, x in zip(at, stands)]
+            check("...from one drawer to the next the tools stand still (under six pixels), and the next one is there where the last one was, from its first frame: only the first rises", max(x["dock"][0] for x in stands) - min(x["dock"][0] for x in stands) < 6 and rise[0] > 100 and max(abs(v) for v in rise[1:]) <= 6, json.dumps([[x["dock"] for x in stands], rise]))
             p.pg.click("#blInkBtn")
             waits.settle(p.pg, 700)
             if shape == "tall":      # (writing, and done with it: on its way back the paper passes the bar)
@@ -776,9 +777,9 @@ with sync_playwright() as pw:
             p.ctx.close()
 
         # Safari's own card, "Keep it on your Home Screen", stood over the styles, and a press on one was a press on it (Apple's own iPhone).
-        p = Pad(b, **PHONE)
-        p.pg.evaluate("() => { document.getElementById('homeScreenBanner').hidden = false; }")
-        card = [p.pg.evaluate("() => getComputedStyle(document.getElementById('homeScreenBanner')).opacity")]
+        p = Pad(b, user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1", **PHONE)
+        waits.until(p.pg, "() => !document.getElementById('homeScreenBanner').hidden", "Safari's card", 9000)
+        card = [p.pg.evaluate("() => document.getElementById('homeScreenBanner').hidden ? 'never came' : getComputedStyle(document.getElementById('homeScreenBanner')).opacity")]
         p.turn()
         p.pg.click("#blStyleBtn")
         waits.settle(p.pg, 700)
@@ -799,8 +800,9 @@ with sync_playwright() as pw:
             lay.append(p.pg.evaluate("() => { const t = document.getElementById('toast').getBoundingClientRect(), s = document.getElementById('modeTab').getBoundingClientRect(), m = document.querySelector('.mode-side[data-side=\"bloob\"]').getBoundingClientRect(), at = document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2); return [t.top - s.bottom, document.getElementById('modeTab').classList.contains('away'), !!at && !!at.closest('.mode-side')]; }"))
             p.turn()
             lay[-1].append(p.pg.evaluate("() => SkriblSides.side()"))
-            p.pg.evaluate("() => { showToast('Said'); return new Promise((ok) => setTimeout(() => { showToast('Said again, over it'); setTimeout(ok, 120); }, 400)); }")
-            lay[-1].append(p.pg.evaluate("() => document.getElementById('toast').getBoundingClientRect().top - document.getElementById('modeTab').getBoundingClientRect().bottom"))
+            # (One said over another: read as each frame is painted, not as it is made.)
+            lay[-1].append(p.pg.evaluate("""() => { showToast('Said'); return new Promise((ok) => setTimeout(() => { let n = 0, least = 1e9; const c = new MessageChannel(), go = () => requestAnimationFrame(() => c.port2.postMessage(0));
+              c.port1.onmessage = () => { least = Math.min(least, document.getElementById('toast').getBoundingClientRect().top - document.getElementById('modeTab').getBoundingClientRect().bottom); if (n++ < 12) go(); else ok(least); }; showToast('Said again, over it'); go(); }, 400)); }"""))
             p.ctx.close()
         check("what is said (Done's line, any other) comes in under the two tabs, a phone and a desk, and Bloob can be pressed while it is up", all(v[0] >= 4 and v[1:4] == [False, True, "bloob"] and v[4] >= 0 for v in lay), json.dumps(lay))
 
@@ -882,15 +884,24 @@ with sync_playwright() as pw:
         p.pg.wait_for_timeout(600)
         check("...rubbed out, the save says there are none (null), which a page from before there was a back never says", "bloob" in sent[-1][2] and sent[-1][2]["bloob"] is None and len(sent) == n + 2, json.dumps([len(sent), sent[-1][2].get("bloob", "unsaid")]))
         p.pg.close()
-        # New, straight from the words: the menu opens and they are sent, before there is a new drawing to be sent in their place.
+        # ...and as the writing stops, with nothing turned and nothing opened (a phone's own check mark).
         p = Pad(b, ctx=c, before=again)
+        p.pg.wait_for_timeout(3400)      # (past the moment a page sends what it owed as it opened)
         waits.until(p.pg, "() => document.querySelector('.mode-side') && !SkriblSavedDrafts.keeping()", "the piece")
-        p.turn(); p.pg.evaluate("() => { SkriblSides.words.start(); document.execCommand('selectAll'); }"); p.pg.keyboard.type("Last words")
+        p.turn(); p.pg.evaluate("() => { SkriblSides.words.start(); document.execCommand('selectAll'); }"); p.pg.keyboard.type("Last")
+        n = len(sent)
+        p.pg.evaluate("() => document.activeElement.blur()")
+        p.pg.wait_for_timeout(600)
+        check("...and as the writing stops: the field left, with nothing turned over and nothing opened, the Studio has it", len(sent) == n + 1 and sent[-1][2]["bloob"]["text"] == "Last", json.dumps([len(sent) - n, sent[-1][2].get("bloob")]))
+        # New, straight from the words: the menu opens and they are sent as they stand, before there is a new drawing to be sent in their place. (Another way
+        # of lining up, chosen with nobody writing: the opening is all there is to send it.)
+        p.write(" words"); p.pg.evaluate("() => document.activeElement.blur()"); p.pg.wait_for_timeout(500)
+        p.pg.click("#blLineBtn")
         n = len(sent)
         p.pg.click("#menuBtn"); p.pg.click("#menuNewTile"); p.pg.wait_for_timeout(350); p.pg.click("#clearMenuItem")
         waits.until(p.pg, "() => !bloobKept()", "a new one")
         p.pg.wait_for_timeout(500)
-        check("New pressed straight from the words: the Studio has every one of them", len(sent) == n + 1 and sent[-1][2]["bloob"]["text"] == "Last words", json.dumps([len(sent) - n, sent[-1][2].get("bloob")]))
+        check("New pressed straight from the words: the Studio has every one of them", len(sent) == n + 1 and sent[-1][2]["bloob"]["text"] == "Last words" and sent[-1][2]["bloob"]["look"]["align"] == "center", json.dumps([len(sent) - n, sent[-1][2].get("bloob")]))
         p.pg.close()
         # Released from the Studio: let go with the post only if the post has all of it.
         store["d1"]["payload"]["bloob"] = {"v": 1, "at": 7, "text": "Mine", "look": {}}

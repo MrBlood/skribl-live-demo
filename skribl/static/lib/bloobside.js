@@ -241,17 +241,18 @@
       if (window.SkriblDrawerDetent) window.SkriblDrawerDetent.attach(d, { close: function () { ed.drawers.open(null); }, dock: ed.dock });
       if (window.ResizeObserver) new ResizeObserver(function () { if (room && tray() === d) room.go('drawer'); }).observe(d);
     });
-    // On a phone it rises where the keyboard does, and goes as it goes; one for another is a swap, and the tools stand still.
-    var up = null;
+    // On a phone it rises where the keyboard does, and goes as it goes. ONE FOR ANOTHER CHANGES WHERE IT STANDS: the tools and the card stay, and what is on it comes in.
+    var up = null, left = null;
     function moved(d, on) {
       if (!small.matches || side !== 1) return;
-      var was = up;
-      up = on ? d : null;
-      if (on && was && was !== d) return room && room.go('drawer');
-      Promise.resolve().then(function () {      // (the machine shuts one before it opens the next)
+      var other = on && left;      // (the machine shuts one before it opens the next)
+      up = on ? d : null; left = on ? null : d;
+      Promise.resolve().then(function () {
         if (on ? up !== d : up) return;
+        left = null;
         if (room) room.go('drawer');
         if (still.matches || !d.animate) return;
+        if (other) return void [].forEach.call(d.children, function (c) { c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }); });
         var way = [{ transform: 'translateY(calc(100% + 60px))' }, { transform: 'none' }];
         if (!on) { way.reverse(); d.classList.add('bl-going'); d.inert = true; }
         var a = d.animate(way, { duration: 360, easing: 'cubic-bezier(.2, .85, .25, 1)' });
