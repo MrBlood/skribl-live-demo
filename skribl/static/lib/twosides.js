@@ -59,6 +59,12 @@
       var f = el.getBoundingClientRect(), y = f.top + global.pageYOffset, off = Math.round(y) - y;
       if (!on || !f.width) return;
       if (Math.abs(off) > .01) el.style.top = off.toFixed(3) + 'px';
+      // THEY STAND ON THE STRAIGHT OF ITS EDGE: a tall drawing's paper may be hardly wider than they are (a phone on its side, a small one), and a
+      // foot hung in the air past its round corner. The corner is as round as they leave it; and under ten pixels of that, they are smaller.
+      var wide = tabs.offsetWidth, room = (f.width - wide) / 2;
+      el.style.setProperty('--two-room', Math.max(10, Math.floor(room)) + 'px');
+      el.style.setProperty('--two-wide', wide + 28 + 'px');
+      tabs.style.transform = room < 10 ? 'scale(' + Math.max(.6, (f.width - 20) / wide).toFixed(3) + ')' : '';
       var h = on.getBoundingClientRect(), out = o && o.inside ? 0 : parseFloat(global.getComputedStyle(tabs.querySelector('.ms-line')).strokeWidth) || 1;
       tabs.style.left = Math.round(f.left + f.width / 2 - tabs.offsetWidth / 2) - h.left - on.clientLeft + on.scrollLeft + 'px';
       tabs.style.top = f.top + off - tabs.offsetHeight - out - h.top - on.clientTop + on.scrollTop + 'px';

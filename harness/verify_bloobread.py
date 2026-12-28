@@ -411,6 +411,35 @@ with sync_playwright() as pw:
         check("a card on Home is 26px taller for them and a post's drawing 22 lower on a phone, as they were drawn; and that room is there before any script, so nothing moves when they come",
               near(high[0] - high[1], 26) and near(tops[0] - tops[1], 22) and near(tops[2], tops[0], .75) and near(tops[3], tops[1], .75), json.dumps([high, tops]))
 
+        # ON A PAPER HARDLY WIDER THAN THEY ARE: a tall drawing on a phone on its side, a small phone, and the owner's own on a link's page.
+        thin, bad_ = post("A tall one.", write(POEM, {"style": "print"}, TALL), size=TALL), {}
+        EDGE_ = "(q) => { const t = [...document.querySelectorAll(q + ' [data-skribl-two]')].filter((e) => e.getClientRects().length)[0], e = t.nextElementSibling, a = t.getBoundingClientRect(), f = e.getBoundingClientRect(), r = parseFloat(getComputedStyle(e).borderTopLeftRadius); return { paper: +f.width.toFixed(1), tall: +f.height.toFixed(1), left: +(a.left - f.left).toFixed(1), right: +(f.right - a.right).toFixed(1), round: r, big: +(a.width / t.offsetWidth).toFixed(3), foot: +(f.top - a.bottom).toFixed(1), all: innerHeight }; }"
+        saw = {}
+        for name, (vw, vh) in (("side", (874, 402)), ("small", (320, 568)), ("own", (402, 812))):
+            s = See(b, **{**PHONE, "viewport": {"width": vw, "height": vh}})
+            for place in ("page", "home", "toob", "link"):
+                if place == "link":
+                    s.pg.goto(BASE + "/s/" + thin[1])
+                    s.q = "body"
+                    s.pg.wait_for_function("() => { const t = document.querySelector('[data-skribl-two]'); return t && t._two && !t.hidden && !t.getAnimations().length; }")
+                    s.pg.wait_for_timeout(250)
+                else:
+                    getattr(s, place)(thin[0])
+                z = saw[f"{name} {place}"] = s.pg.evaluate(EDGE_, s.q)
+                ok_ = min(z["left"], z["right"]) >= z["round"] - .6 and (z["big"] == 1 or z["left"] >= 9.4) if z["paper"] >= 122 else z["big"] == .6
+                if not ok_ or z["round"] < 10 or (place == "toob" and z["tall"] > max(66.5, vh - 335.5)) or not -1.1 <= z["foot"] <= 1.1 or (place in ("page", "home") and not near(z["paper"] / z["tall"], TALL[0] / TALL[1], .02)):
+                    bad_[f"{name} {place}"] = z
+            s.close()
+        # ...in a face wider than any here.
+        s = See(b, before=lambda x: x.pg.add_init_script("document.addEventListener('DOMContentLoaded', () => { const e = document.createElement('style'); e.textContent = '.mode-side { letter-spacing: 3px !important; }'; document.head.appendChild(e); })"), **{**PHONE, "viewport": {"width": 874, "height": 402}}).page(thin[0])
+        s.pg.wait_for_timeout(250)
+        z = saw["side page, a wide face"] = s.pg.evaluate(EDGE_, s.q)
+        if z["big"] != 1 or z["paper"] < 210 or min(z["left"], z["right"]) < z["round"] - .6:
+            bad_["wide face"] = z
+        s.close()
+        check("...on a paper hardly wider than they are, they stand on the straight of its edge: it is as wide as they ask where a page lets it be, its corners no rounder than they leave them, and they are smaller where nothing else will do",
+              not bad_ and saw["own link"]["big"] == 1 and saw["side page"]["big"] == 1, json.dumps(bad_ or saw))
+
     @part(3)
     def _():
         s = See(b, **PHONE).home(A)
@@ -727,10 +756,25 @@ with sync_playwright() as pw:
             if s.touch:
                 s.run("() => P.play()")
                 s.pg.wait_for_function("() => !!document.querySelector('.chrome-asleep')", timeout=9000)
-                s.press("skribl")      # (a finger, once)
+                r_ = s.pg.locator(s.q + " " + TWO + ' > [data-side="skribl"]').first.bounding_box()
+                cdp = s.ctx.new_cdp_session(s.pg) if ENGINE == "chromium" else None
+                if cdp:      # (a finger, and what the page is while it is down)
+                    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": r_["x"] + r_["width"] / 2, "y": r_["y"] + r_["height"] / 2}]})
+                    s.pg.wait_for_timeout(60)
+                    lie_ = s.pg.evaluate("() => !!document.querySelector('.chrome-asleep')")
+                    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+                    s.pg.wait_for_function(SIDE, arg=[s.q, "skribl"])
+                    up_ = s.pg.evaluate("() => !document.querySelector('.chrome-asleep')")
+                else:
+                    s.press("skribl")
+                    lie_ = up_ = True
                 s.press("bloob")
-                check("...the tabs do not step back with the controls, so a finger's first press on one turns the paper over", True)
-            check("...and gone to from the words' line it opens on them, the drawing left as it was", s.look()["side"] == "bloob" and s.pg.evaluate(band)["says"].startswith("Written in") and s.look()["drawing"] != "playing", json.dumps(s.look()))
+                s.pg.wait_for_function("() => /^Written in/.test(document.querySelector('.player-bar .rl-text').textContent.trim())", timeout=1500)      # (the controls are its own the frame after it lands)
+                s.run("() => P.play()")
+                s.pg.wait_for_function("() => !!document.querySelector('.chrome-asleep')", timeout=9000)
+                up_ = up_ and s.run("() => { T.querySelector(':scope > .on').click(); return !document.querySelector('.chrome-asleep'); }")
+                check("...the tabs do not step back with the controls, so a finger's first press on one turns the paper over; the controls come back once it has, not under it", lie_ and up_, json.dumps([lie_, up_]))
+            check("...and gone to from the words' line it opens on them, the drawing left as it was", s.look()["side"] == "bloob" and s.pg.evaluate(band)["says"].startswith("Written in") and s.look()["drawing"] != "playing", json.dumps([s.look(), s.pg.evaluate(band)]))
             s.close()
 
         s = See(b, **PHONE).home(A)

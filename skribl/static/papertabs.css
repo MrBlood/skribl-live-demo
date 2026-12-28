@@ -44,10 +44,14 @@
 .bw-said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: pre-wrap; }
 .bw-plain { box-sizing: border-box; margin: 0; padding: 24px 8%; font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: break-word; }
 /* ---- On a post (lib/twosides.js): they stand on its drawing's box, in the room its margin leaves them from the first paint ---- */
-[data-skribl-two] { z-index: 2; animation: two-come .2s ease-out; }
+[data-skribl-two] { z-index: 2; transform-origin: 50% 100%; animation: two-come .2s ease-out; }
 /* (Its words lie over all that is the drawing's own, and under nothing else: a full screen's controls stand over both.) */
 [data-skribl-two] + .skribl-inline { --paper-ground: var(--bg-elev, #0b0d12); margin-top: 26px; isolation: isolate; }
 @keyframes two-come { from { opacity: 0; } }
+/* THEY STAND ON THE STRAIGHT OF ITS EDGE (lib/twosides.js place): its paper is as wide as they are and a round corner each side, where a page lets it
+   be, and its corners no rounder than they leave them. */
+[data-skribl-two] + .skribl-inline:not(.is-immersive) { min-width: min(100%, var(--two-wide, 195px)); border-radius: min(var(--radius, 16px), var(--two-room, 99px)); }
+body.has-two .canvas-wrap:not(:fullscreen, .is-immersive-page) { border-radius: min(var(--r-frame, 14px), var(--two-room, 99px)); }
 /* In full screen the paper is a paper still, as big as the screen lets it be with its tabs over it, and in the screen's middle wherever there is the
    room (under it, where the drawing alone stands). */
 [data-skribl-two] + .skribl-inline.is-immersive { --over: calc(40px + env(safe-area-inset-top)); --tall: min(calc(100vw / var(--skribl-ar, 1.7778)), calc(100dvh - var(--over)));
