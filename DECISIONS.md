@@ -80572,6 +80572,72 @@ LEARNED: SOMETHING NEW THAT STANDS ON THE EDGE OF THE PAPER RUNS EVERY SUITE THA
 
 SHOWN RED: `verify_padbloob` part 15, four rows, each red on main; and the four suites above.
 
+## After v331 -- Main red after #1575, one job of thirty: a hold that was let go once (Dec 27, 5:20 to 5:40 PM)
+
+`verify_padopen` holds back a file of How it works, presses the menu's row, and lets the file go. Since #1575 that file is asked for as the page goes idle, again by the press, and again as it is put in the
+page: what came a moment after the letting go was held for good, and the suite ended waiting for a field that never came. MADE TO HAPPEN before its mend: the old suite, letting go of a copy of its list,
+stops on that same line every time. The hold has a switch now, as `verify_learncard`'s has had since #1575: 50 of 50. The check's alone; nothing on Blooby.
+
+## After v331 -- Handoff, Dec 27 evening: the Bloob in Flip is built and waits for the owner's yes; then posting one, as its own thing
+
+WHERE THINGS STAND (Dec 27, about 6:15 PM). One session, opened 3:28 PM on the afternoon's note, at max throughout; its conversation was shortened once.
+- MERGED, TWO, AND THIS RECORD: #1575 (4:15 PM), How it works comes again on an iPhone; #1576 (4:36 PM), what the Pad's two tabs lay over. Each has its entry above. This one carries a check's mend.
+- UP, NOT MERGED: #1577, THE BLOOB IN FLIP, on `cal/the-bloob-in-flip`. Its own entry is at the bottom of DECISIONS.md THERE, whole: read it before touching it. IT NEEDS TWO THINGS:
+  1. THE OWNER'S PLAIN YES. They have had its pictures since 5:43 PM (Apple's iPhone, light and dark; the turn at half speed; a desk, today's Flip on top), asked "OK to put it in?". No answer as this
+     is written; "Are we almost done?" was not one.
+  2. THE WHOLE BATTERY GREEN ON ITS NEWEST COMMIT, asked for on the branch about 6:20 PM: `gh api "repos/MrBlood/skribl-live-demo/actions/workflows/harness.yml/runs?branch=cal/the-bloob-in-flip"`, the
+     newest, every job. (An earlier one, 52192266194, is of the code before its last mends.)
+  Then: squash-merge with no AI trailers, main's run after it, every job, and the site's files against main's.
+- MAIN'S RUNS, every job read: after #1572 (52180265703) seven red, and after the afternoon's handoff (52181098967) six, the same faults, all mended by #1576; after #1576 (52189078003) twenty-nine green and
+  ONE RED, `verify_padopen`, the entry just above. AFTER THIS ONE: going as you read. Read it first; green, it closes issue #1574 by itself.
+- THE LIVE SITE, from outside, 5:46 PM: a stranger sees only "Coming soon." at /, /skribl-pad, /flip, /home, /gallery and /studio; at 4:42 PM, 229 of 229 scripts and styles were main's. NOT SEEN: the
+  owner's own signed-in page.
+- NOT SEALED since v331.
+
+WHAT THE OWNER SAID, all of it:
+- 3:30 PM, with a picture of the Pad opened from inside a post, one tab on it: "Should there be another tab?" Told: yes, once a post can hold a Bloob; until then the words would be written there and left
+  behind. Then the order, theirs: "Flip next, then posts".
+- 5:21 PM: "When do you check".
+- 5:42 PM: "Are we almost done?  Ready for next session?  The perfect spot to do the best comprehensive handoff".
+- 5:44 PM, of the words' editor: "Make sure that the editor needs to be its own thing so it can be powerful eventually as its own art form.  Maybe merge into .bloob eventually?  Does this make sense?" Told:
+  yes. Kept in FUTURE.md 6az ("THE EDITOR FOR THE WORDS IS ITS OWN THING") with what it asks of step 3, and in MISSION.md.
+THEY HAVE NOT SAID YET HOW THE BLOOB IN THE PAD FEELS ON THEIR PHONE: docs/DEVICE-CHECKLIST.md, "The Bloob in the Pad".
+
+OPEN, IN THE OWNER'S ORDER:
+1. WHAT THEY SAY OF FLIP'S PICTURES, and of either Bloob on their phone: mended before anything else is begun. Flip merges on their yes and a green battery.
+2. POSTING A BLOOB, FUTURE.md 6az step 3. Its map is written there ("POSTING IT, READ OFF THE CODE"), with the measure that changes what was planned (the strokes of a song are five to eight megabytes and
+   over what a post may hold; the letters it used, once each, are not), and with the owner's word that the editor is its own thing. A pull request a piece, and nobody else sees any of it before it is whole:
+   a. ONE KEEPER OF THE WORDS for both editors, in the page itself (`verify_surfaces` counts eight names twice; the why is in Flip's branch). No change on screen: merges on green.
+   b. THE SERVER knows a Bloob: its own module, bounded and checked; kept with a post, changed with it, let go with it, read by whoever looks at a report; "Just for me" never in the answer everybody gets.
+   c. THE EDITORS IN A POST have the second tab, and the Post sheet its choice. The look is agreed (https://claude.ai/artifact/NXjN8YedAKKBXTsxGsBCBe); pictures to the owner all the same before it merges.
+3. THEN watching it (step 4) and finding it (step 5).
+4. LATER, as before: the rest of the trimming (`cal/less-to-do-at-the-start`), and Flip asking the store again by itself (FUTURE.md 6bi 5).
+
+LEARNED, beyond the entries' own:
+- THE WHOLE BATTERY, ASKED FOR ON THE BRANCH, BEFORE A CHANGE LIKE THIS MERGES. #1572 went in on the suites it seemed to need and was on Blooby for two hours with three faults in it. For #1577 it was run first,
+  there and here, and found, before anybody could meet them, that the foot of Post was Bloob's under a tall flip on a phone, and that the paper moved half a pixel a second after it was first seen. It costs
+  nothing. It is a rule in WORKING-AGREEMENTS now.
+- A BREAK THAT STAYS GREEN IS READ TO ITS END, not marked down as a weak row. Eleven of eighty-five did. One was a row that pressed right and then left and ended where it began; asked key by key, it led to
+  two things wrong on Blooby that afternoon (Ctrl+Z with a sheet over the words, and after moving a slider).
+- THE OWNER'S PICTURE IS LOOKED AT CLOSE TO BEFORE IT IS SENT. "Saved" lay on the words where the fourth line of a poem goes, in a picture already laid out for them.
+- THIS BOX'S `origin/main` IS OLDER THAN ITS OWN HEAD WHEN A SESSION OPENS. `git fetch origin main` before the first branch, or it is cut from an older main.
+- WHEN AN iPHONE'S TEST FAILS, READ THE FIRST FAILURE FIRST. The simulator could not take its first picture, so that test ended before a word was typed, and the next one said the words were gone. They had never
+  been. And in its engine two boxes read in one frame can be a thousandth of a second apart: a glide read off boxes there is not the glide.
+- `harness/tools/breaks.py` HAS NO CLOCK: a break that hangs its suite holds a third of the run until that suite's own process is ended.
+
+THE LAB (`cal/lab-iphone-engine`, never merged): bring the code by merging its branch in, and ask by a word in the commit's message. `[iphone-flip]` is Apple's iPhone 17 with Flip, six tests and its pictures,
+light and dark, fifteen to twenty minutes; `[webkit-flip]` Flip's suite and the Pad's in its engine, six to ten; `[iphone-pad]`, `[webkit-pad]`, `[webkit-help]` and `[webkit-starts]` the rest. harness/lab/flip holds
+this session's breaks (`breaks-*.json`, for `harness/tools/breaks.py`), the measure of a Bloob's weight (`size.py`), what a finger meets between the bar and the tabs (`reach.py`), and how the owner's pictures were
+made (`ownerpics.py`, `gif.py`, `sheets.py`).
+
+STALENESS, CHECKED: FUTURE.md 6az (its steps, the map for 3, the plan it corrects), MISSION.md's count (233), docs/NEXT-SESSION.md. START-HERE, the phone checklist and the harness guide say Flip's Bloob on its own
+branch, and come in with it.
+
+BRANCHES THE OWNER CAN DELETE (only they can): the older ones the last handoffs name, and cal/help-comes-again, cal/what-the-tabs-lay-over, cal/held-with-a-switch if it is there, and this one once it is in. KEEP:
+cal/the-bloob-in-flip until it is merged, cal/lab-iphone-engine, cal/speed-rigs, cal/less-to-do-at-the-start.
+
+THE NEXT SESSION'S FIRST MESSAGE is in docs/NEXT-SESSION.md.
+
 ## After v331 -- The Bloob in Flip: one for the whole flip, its pages stepping aside with the drawing (FUTURE.md 6az, step 2; Dec 27, afternoon and evening)
 
 THE LOOK WAS AGREED with the Pad's ("Yes to all", Dec 27, the morning's page, Flip among its pictures). At 3:30 PM, their phone showing the Pad opened from inside a post with its one tab, the owner
@@ -80629,4 +80695,3 @@ NOT TESTED HERE: a real iPhone, a real finger, dictation, Windows.
 
 AGAINST THE PILLARS: powerful, a flip can have words too, in the same five hands; playful, the pages run off with the cat and come back with her; simple, the same two tabs in the same place, and nothing
 new to learn; kind, no page is ever touched by the words, and nothing written is lost. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes, as in the Pad: what they made move, and what it meant.
-

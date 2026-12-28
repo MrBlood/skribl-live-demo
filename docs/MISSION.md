@@ -133,7 +133,7 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-232 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+233 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
 one added Dec 12 (the Studio), three Dec 13 (blooby.app only), three Dec 19
 (a drawing's words, the .bloob; tidying before a new session; a key for a
 certificate of authenticity), three Dec 20 (questions about direction:
@@ -147,9 +147,10 @@ while people watch, section 6; the question of the three days, section 7,
 22), three Dec 23 (the flourish as a real stroke, one of them said Dec
 11; section 3), two Dec 24 (an answer that did not reach them, section
 5; the question of that morning, section 7, 23), one Dec 25 (a button
-tells its outcome, section 4), and four Dec 26 (max effort, always, one of them
+tells its outcome, section 4), four Dec 26 (max effort, always, one of them
 said Dec 20, section 5; letters that are Blooby, section 3;
-the question of that evening, section 7, 24).
+the question of that evening, section 7, 24), and one Dec 27 (the words' editor
+as an art form of its own, section 1).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold. The other files are edited above their lines, so
 a `FUTURE.md:2398` or a `WORKING-AGREEMENTS.md:93` is read at the commit of
@@ -157,7 +158,7 @@ the day it was gathered (`git show 34ebff6b:FUTURE.md | sed -n 2398p`): Dec 1
 `34ebff6b`; Dec 12 `a20b6eb5`; Dec 13 `ed379353`; the Dec 19 quotes' FUTURE.md
 lines, settled Dec 20, `f7a6aa01`. Checked Dec 21: all ninety-seven such
 citations read right there. Dec 21's own name a section (`FUTURE.md` 6bc) or
-a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.md line; Dec 23's name a section (`FUTURE.md` 6aw); Dec 24's name DECISIONS.md lines; Dec 25's and Dec 26's name a DECISIONS.md entry.
+a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.md line; Dec 23's name a section (`FUTURE.md` 6aw); Dec 24's name DECISIONS.md lines; Dec 25's and Dec 26's name a DECISIONS.md entry; Dec 27's names a section (`FUTURE.md` 6az).
 
 ### How to read this
 
@@ -213,6 +214,7 @@ a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.m
 - "What are we doing here?  Are we staying true?  Let's get perspective.  We're artists first.  We need to create a world away from the social media part, where artists can be alone creating art.  Saving drafts, building a library as an artist, then releasing the art when it's ready.  The way we are is good, like you post and add a doodle, but also.. artists will release art they've created over days, weeks, months..  we need to save space for serious art, but acknowledge fun fast art.  Just a way to make profile go to skribl away from social media.  A separate place where you make the art.  You're safe from the masses, until you're ready" — Dec 12, about 5:35 PM — `DECISIONS.md:63599`
   - Its name, the Studio, and mocks first: the owner's "Yes = yup" to both, about 5:46 PM — `DECISIONS.md:63594`
 - "Put this in the studio ideas:  connect a document to the art.  Maybe a narrative or lyrics or anything .. also maybe a wysiwyg editor for that file.  Maybe that's too much at first, but the idea is that part of the art is the accompanying text document (or rich doc, maybe media).  So .skribl and .bloob go together.  .skribl is art and .bloob is language?  I know they are both art no matter the medium, but I can't really explain the differences and the similarities but they go together.  They don't have to, but right now .skribl has to exist before .bloob.  Eventually maybe .bloobs would be first with .skribl not necessary, but for now bloob goes with skribl not other way around.  Does this make sense." — Dec 19, mid-afternoon — `FUTURE.md:3021`
+- Of the editor for those words, the day it went into the Pad and was built for Flip: "Make sure that the editor needs to be its own thing so it can be powerful eventually as its own art form.  Maybe merge into .bloob eventually?  Does this make sense?" — Dec 27, 5:44 PM — `FUTURE.md` 6az
 
 #### Becoming yourself: the purpose beneath (Dec 21)
 
