@@ -175,7 +175,7 @@
     /* WHAT A SEARCH FOUND OF THEM, lit where its ink is and in view, for as long as they are all there to be read. */
     function light(i, j) {
       var page = B.view.firstElementChild, L = B.laid, all = page.getBoundingClientRect(), at = [];
-      if (L) at = global.SkriblBloobWatch.spot(B.as, B.text, i, j).map(function (q) { return [q.x - .2 * L.cap, q.y - 1.4 * L.cap, q.wide + .4 * L.cap, 1.95 * L.cap].map(function (v, k) { return v / (k % 2 ? L.tall : L.page[0]); }); });
+      if (L) at = global.SkriblBloobWatch.spot(B.as, B.text, i, j).map(function (q) { return [q.x - .13 * L.cap, q.y - 1.4 * L.cap, q.wide + .26 * L.cap, 1.95 * L.cap].map(function (v, k) { return v / (k % 2 ? L.tall : L.page[0]); }); });
       else {      // (in plain letters: where the page has put them)
         var r = doc.createRange(), n = page.lastChild.firstChild;
         r.setStart(n, Math.min(i, n.length)); r.setEnd(n, Math.min(j, n.length));
@@ -231,7 +231,7 @@
         if (k) {
           if (!B.been) { B.view.scrollTop = 0; if (write) to.seek(0); }
           if (fit) fit();
-          if (!B.been && at) light(+at[1], +at[2]);
+          if (!B.been && !B.not && at) light(+at[1], +at[2]);
           B.been = true;
         }
         lineTo(k);

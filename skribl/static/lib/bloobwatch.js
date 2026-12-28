@@ -90,7 +90,7 @@
   }
   // (A line's letters are kept in the order of its text, a space none of them, and what no style has a letter for a run of its own: told apart by where each stands.)
   function spot(as, text, from, to) {
-    var out = [];
+    var out = [], pen = as.pens.reduce(function (m, p) { return Math.max(m, (p[1] + p[2]) / 2); }, 0);
     as.lines.forEach(function (r) {
       var s = text.slice(r.at[0], r.at[1]), run = (r.type || []).map(function (q) { return { x: q[1], n: q[0].length, l: 0, r: q[2] }; }), a = Infinity, b = -Infinity, c = 0, i;
       if (r.at[1] <= from || r.at[0] >= to) return;
@@ -104,7 +104,7 @@
         if (r.at[0] + c < to && r.at[0] + c + q.n > from) { a = Math.min(a, q.x + q.l); b = Math.max(b, q.x + q.r); }
         c += q.n;
       });
-      if (b > a) out.push({ x: r.x + a / 1000 * as.cap, y: r.y, wide: (b - a) / 1000 * as.cap });
+      if (b > a) out.push({ x: r.x + a / 1000 * as.cap - pen, y: r.y, wide: (b - a) / 1000 * as.cap + 2 * pen });
     });
     return out;
   }

@@ -278,7 +278,7 @@ def _():
     check("what a database found and the words do not have (a letter the two do not hold alike) is their first line, nothing lit", none == {"before": "", "said": "", "after": "Hello there", "at": None}, str(none))
     pid, sid = mira.share("<i>a \"kestrel\" <script>alert(1)</script> & <b>\n</a>")
     page = juno.get("/search?q=kestrel").get_data(as_text=True)
-    check("words that a page would read as more are words on it", lines(page) == [('<i>a "', "kestrel", '" <script>alert(1)</script> & <b>')] and "<script>alert(1)" not in page and shows(rows(page), pid) and "alert(1)" in rows(page)[0][1], str([lines(page), rows(page)]))
+    check("words that a page would read as more are words on it", lines(page) == [('<i>a "', "kestrel", '" <script>alert(1)</script> & <b>')] and "<script>alert(1)" not in page and "<i>a " not in page and shows(rows(page), pid) and "alert(1)" in rows(page)[0][1], str([lines(page), rows(page)]))
 
 
 def edit(who, pid, **payload):

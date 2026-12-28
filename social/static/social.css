@@ -298,7 +298,7 @@
     --btn2-bg: #332a58;
     --btn2-line: rgba(167, 146, 255, 0.4);
     --btn2-ink: #eef1f6;
-  --lit: #3d3179;
+    --lit: #3d3179;
     --float-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 22px -12px rgba(0, 0, 0, 0.8);
     --nav-bg: rgba(11, 13, 18, 0.92);
     --nav-line: rgba(255, 255, 255, 0.09);
