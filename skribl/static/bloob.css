@@ -30,18 +30,22 @@
   .bl-quiet { transition: none; }
 }
 /* ---- The paper's back, in an editor (lib/bloobside.js) ---- */
-/* The words' paper lies over the drawing's layer, in the frame's own corners; the frame's colour shows through both. */
+/* The words' paper lies over the drawing's layer, in the frame's own corners and the drawing's own colour, with the drawing on it as it shows from under them
+   (lib/bloobside.js pale). It comes and goes in one fade, so only the ink is seen to change. */
 .bl-paper { position: absolute; inset: 0; z-index: 8; border-radius: inherit; overflow: hidden; cursor: text; touch-action: manipulation; }
+.bl-paper::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--canvas-ring); pointer-events: none; }
 .bl-paper[hidden] { display: none; }
+/* (Flip's own edge is its frame's, over its pages: over the words' paper too.) */
+body:is(.on-bloob, .bl-turning) .flip-wrap::after { z-index: 9; }
+.bl-under-ink { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+body.bl-turning :is(.bl-paper, .strip-wrap) { will-change: opacity; }
 .bl-paper .bl-field:focus-visible { outline: none; }
 .bl-grain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .bl-grain[hidden] { display: none; }
 /* What is on the frame and not on the drawing (Keep drawing, the magnifier's pill) steps back with it. */
 :is(.canvas-wrap, .flip-wrap) > :not(.bl-paper, .zoom-layer) { transition: opacity .2s ease; }
 body.on-bloob :is(.canvas-wrap, .flip-wrap) > :not(.bl-paper, .zoom-layer) { pointer-events: none; }
-body.on-bloob:not(.bl-turning) :is(.canvas-wrap, .flip-wrap) > :not(.bl-paper, .zoom-layer) { opacity: 0; }
-/* (Flip's paper is painted with its pages, which have gone: its frame has it while the words are up, and on the way.) */
-body:is(.on-bloob, .bl-turning) .flip-wrap { background: var(--paper); }
+body.on-bloob :is(.canvas-wrap, .flip-wrap) > :not(.bl-paper, .zoom-layer) { opacity: 0; }
 /* (Its pages fade as they go, and WebKit may not paint a frosted panel again once its own opacity has been moved: no glass meanwhile, on a paper that hides what is under it.) */
 body:is(.on-bloob, .bl-turning) .strip-wrap { -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* (Safari's own "Keep it on your Home Screen" card stands over a phone's tools: over the words' drawers too, where a press on a style was a press on it.) */
@@ -94,7 +98,6 @@ body.on-bloob.bl-words .bl-time { display: inline-flex; }
   .bl-drawer.bl-going[hidden] { display: flex !important; }
   body:is(.bl-typing, .bl-tray) :is(#toolBar, .flip-tools) { overflow: visible; }      /* (the narrowest phones' bar scrolls, and would cut its cover off) */
   body:is(.bl-typing, .bl-tray) .app { overflow: clip; }      /* (nothing on its way makes the page taller than the screen) */
-  body.bl-typing .mode-side::after { top: -8px; }      /* (the bar is away, and the glass's edge is over their head) */
   /* Writing, there is nowhere for "Saved" but on the words, where the next line would go: it says nothing then. One that failed is said all the same. */
   body.bl-typing .autosave-status:not(.failed, .partial) { opacity: 0; }
   /* A tall paper goes on under the tools: the page's own ground from there down, and a line where it goes in. */

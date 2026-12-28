@@ -1,5 +1,5 @@
 {% from 'skribl/_skribl_marks.html' import mark_templates %}{% set _own = skribl_brand and skribl_brand.mark %}{% set _brand_name = skribl_brand.label if _own else 'Skribl' %}{% set W = skribl_words(skribl_brand, false) %}{% set _back = skribl_brand and skribl_brand.back and not compose %}
-{#  THE PAPER'S BACK (FUTURE.md 6az): two tabs, and words of the drawing's own, on
+{#  THE PAPER'S BACK (FUTURE.md 6az): the pill in the bar, and words of the drawing's own, on
     the Pad's own page, and in a post whose host takes them (`bloob`, routes.py
     _takes_words). Not where it is drawing something for something else (a comment,
     a letter, a draw-back, a face, a wrapping paper, a gift's tune, Your hand), nor
@@ -19,7 +19,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ _brand_name }} Pad</title>
   <link rel="stylesheet" href="{{ skribl_asset('styles.css') }}">
-  {% if two_sides %}<link rel="stylesheet" href="{{ skribl_asset('papertabs.css') }}">{% endif %}
+  {% if two_sides %}<link rel="stylesheet" href="{{ skribl_asset('sidepill.css') }}">{% endif %}{% if bloob_goes %}<link rel="stylesheet" href="{{ skribl_asset('papertabs.css') }}">{% endif %}
 {# learncard.css: the card on the button (lib/learncard.js), its own sheet so
    the Skribl site can wear the same card; see that sheet's header. #}
 <link rel="stylesheet" href="{{ skribl_asset('learncard.css') }}">
@@ -93,7 +93,7 @@
     <button type="button" class="icon-btn compose-close editor-back" id="editorBackBtn" aria-label="Back" title="Back">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
     </button>{% endif %}
-    <div class="brand" role="img" aria-label="{{ _brand_name }} Pad" title="{{ _brand_name }} Pad">
+    {% if two_sides %}{% with mode_word='Pad' %}{% include 'skribl/_skribl_side_pill.html' %}{% endwith %}{% else %}<div class="brand" role="img" aria-label="{{ _brand_name }} Pad" title="{{ _brand_name }} Pad">
       {# brand_sweep 101 = mark 65 + word origin offset (4px flex gap minus
          the -8px tail pull-back, in 30-unit svg units) + pad's 39: the
          signature runs 0->101 of one gradient, as it did when the written
@@ -102,7 +102,7 @@
          gradient's id stays apart from the one under the player
          (_skribl_brand_mark.html says why). #}
       <span>{% if _own %}{% include 'skribl/_skribl_brand_own.html' %}{% else %}{% with brand_sweep=101 %}{% include 'skribl/_skribl_brand_mark.html' %}{% endwith %}{% endif %}</span>
-    </div>
+    </div>{% endif %}
 
     {% if compose or _back %}</div>{% endif %}
 
@@ -160,13 +160,6 @@
         {# A FACE (?face=1) is not added to a post: it is kept as your face. #}
         <span class="btn-label">{% if face %}Use<span class="post-long"> this face</span>{% elif paper %}Use this paper{% elif tune %}Use this tune{% elif compose %}Add<span class="post-long"> to {{ into or "post" }}</span>{% else %}Post<span class="post-long"> to {{ _brand_name }}</span>{% endif %}</span>
       </button>
-      {# Tune (the tune drawer; "Canvas settings" until after v323, a name the canvas shape was never in) — in the header, mirroring Flip exactly,
-         so the drawer slides down FROM the bar that opens it. It sits AFTER
-         the take's controls, beside the menu: Record/Play/Post are the take,
-         settings and the menu are the pair that adjusts things (owner's
-         layout B). While a take records, Record -- "Done" then -- moves to
-         sit beside the readout (app.js, startRecording). #}
-      <button type="button" id="tuneBtn" class="icon-btn tune-tool" aria-expanded="false" aria-controls="tunePanel" title="Tune" aria-label="Tune"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="8" x2="20" y2="8"/><circle cx="15" cy="8" r="2.4" fill="var(--surface-raised)"/><line x1="4" y1="16" x2="20" y2="16"/><circle cx="9" cy="16" r="2.4" fill="var(--surface-raised)"/></svg></button>
       <button type="button" id="menuBtn" class="icon-btn" title="More" aria-label="More options" aria-haspopup="dialog" aria-controls="menuSheet" aria-expanded="false">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
       </button>
@@ -189,11 +182,7 @@
   <div class="tune-shell" id="tuneShell" aria-hidden="true" inert>
     <div class="tune-clip">
       <div class="tune-panel" id="tunePanel">
-        {# The panel NAMES itself (owner, v316 polish): the header button is a bare
-           sliders glyph with no room for a word on a phone, so one tap is how it is
-           learned — and this is what that tap teaches. Same words as the button's
-           aria-label, so the two cannot disagree. #}
-        <div class="tune-title" aria-hidden="true">Tune</div>
+        {% include 'skribl/_skribl_tune_head.html' %}
         <div class="tune-row" id="tuneGridRow"><span class="tune-label"><span class="tune-name">Grid</span><span class="tune-hint">alignment guides</span></span><button type="button" id="gridBtn" class="onion-tint" role="switch" aria-checked="false" title="Overlay alignment guides on the canvas" aria-label="Grid overlay"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="1.5"/><line x1="4" y1="10.7" x2="20" y2="10.7"/><line x1="4" y1="17.3" x2="20" y2="17.3"/><line x1="10.7" y1="4" x2="10.7" y2="20"/><line x1="17.3" y1="4" x2="17.3" y2="20"/></svg></button><span class="onion-group" id="gridDensityGroup" hidden><span class="seg onion-seg" id="gridDensitySeg" role="group" aria-label="Grid density" title="How fine the alignment grid is"><span class="seg-slider"></span><button type="button" data-density="coarse" title="Fewer, larger cells">Coarse</button><button type="button" data-density="medium" class="on" title="The default grid">Medium</button><button type="button" data-density="fine" title="More, smaller cells">Fine</button></span></span></div>
         <div class="tune-row" id="tuneLayersRow"><span class="tune-label"><span class="tune-name">Stroke layers</span><span class="tune-hint">no dark spots where see-through ink overlaps</span></span><button type="button" id="strokeLayersBtn" class="onion-tint" role="switch" aria-checked="true" title="Draw each see-through stroke on its own layer, so overlaps inside one stroke do not stack into dark spots" aria-label="Stroke layers"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.25 3 9.75l9 4.5 9-4.5-9-4.5z"/><path d="M3 14.25l9 4.5 9-4.5"/></svg></button></div>
         <div class="tune-row" id="tuneMirrorRow"><span class="tune-label"><span class="tune-name">Mirror</span><span class="tune-hint">reflects across the canvas centre</span></span><span class="seg onion-seg" id="mirrorSeg" role="group" aria-label="Mirror drawing"><span class="seg-slider"></span><button type="button" data-mirror="off" class="on" title="No mirroring">Off</button><button type="button" data-mirror="vertical" title="Mirror left to right" aria-label="Mirror left to right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M12 3v18" stroke-dasharray="2.5 2.5" opacity=".75"/><path d="M9.5 8 5 12l4.5 4"/><path d="M14.5 8 19 12l-4.5 4"/></svg></button><button type="button" data-mirror="horizontal" title="Mirror top to bottom" aria-label="Mirror top to bottom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M3 12h18" stroke-dasharray="2.5 2.5" opacity=".75"/><path d="M8 9.5 12 5l4 4.5"/><path d="M8 14.5 12 19l4-4.5"/></svg></button><button type="button" data-mirror="both" title="Four-way mirror" aria-label="Four-way mirror"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M12 3v18M3 12h18" stroke-dasharray="2.5 2.5" opacity=".75"/><path d="M9 5.5H5.5V9M15 5.5h3.5V9M9 18.5H5.5V15M15 18.5h3.5V15"/></svg></button></span></div>
@@ -222,8 +211,8 @@
   {# A face plays at its host's speed (the face player's), so it asks none. #}
   {% with speed_row=not (face or paper or tune), wrap_row=not (face or paper or tune), plays_row='' if (face or paper or tune) else 'pad' %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
 
-  <div class="canvas-area{{ ' has-pair' if two_sides }}" role="main">
-  {% with mode_word='PAD', mode_pair=two_sides %}{% include 'skribl/_skribl_mode_tab.html' %}{% endwith %}
+  <div class="canvas-area{{ ' has-sides' if two_sides }}" role="main">
+  {% if not two_sides %}{% with mode_word='PAD' %}{% include 'skribl/_skribl_mode_tab.html' %}{% endwith %}{% endif %}
   <div class="canvas-wrap">
     <div id="zoomLayer" class="zoom-layer">
     <img id="photoBgImg" class="photo-bg-img" style="display:none" alt="">
@@ -572,9 +561,11 @@
   <script src="{{ skribl_asset('lib/pendingcards.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/drawers.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/headerglass.js') }}" defer></script>
-  {# The mode's word on its tab: where it stands on the paper, and its colour (lib/modetab.js). It only watches. #}
-  <script src="{{ skribl_asset('lib/papertabs.js') }}" defer></script>
-  <script src="{{ skribl_asset('lib/modetab.js') }}" defer></script>
+  {# The pill in the bar, where the paper has two sides (lib/sidepill.js); where it has one, the mode's word on its tab, where it stands on the paper and its
+     colour (lib/modetab.js: it only watches). lib/papertabs.js: that word's ink, and the two tabs a post's picture has on the Post sheet. #}
+  {% if two_sides %}<script src="{{ skribl_asset('lib/sidepill.js') }}" defer></script>{% endif %}
+  {% if bloob_goes or not two_sides %}<script src="{{ skribl_asset('lib/papertabs.js') }}" defer></script>{% endif %}
+  {% if not two_sides %}<script src="{{ skribl_asset('lib/modetab.js') }}" defer></script>{% endif %}
   <script src="{{ skribl_asset('lib/autosavepill.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/toolshelf.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/gridoverlay.js') }}" defer></script>

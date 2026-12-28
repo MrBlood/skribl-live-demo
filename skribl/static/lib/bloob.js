@@ -598,8 +598,9 @@
   }
 
   /* ---- Writing on a phone ----
-   * THE BAR SLIPS AWAY WHILE THE KEYBOARD IS UP (the owner's yes, Dec 27): the paper goes to the top with its tabs, and the tools
-   * sit on the keys. Nothing is laid out again for it: the three only move, from where they rest, so a page that comes and goes
+   * THE BAR STAYS WHILE THE KEYBOARD IS UP: it has the pill in it, which is the way back to the drawing (Dec 28; it had slipped away since Dec 27, when the way
+   * back was on the paper). The paper stands right under it, and the tools sit on the keys. ONLY WHERE THERE WOULD BE NO ROOM TO WRITE IN (a phone on its side) does
+   * it slip away still, until the keyboard goes. Nothing is laid out again for it: the three only move, from where they rest, so a page that comes and goes
    * with a keyboard is the same page. A tall paper goes on under the tools, and its words keep the line being written over them.
    * A phone does not say how tall its keyboard is until it is up, so the last one is remembered and gone along with; a keyboard of
    * its own (a tablet's cover) takes no room, and then everything stays where it is.
@@ -608,11 +609,11 @@
    * taller one goes on under the tools (.bl-under).
    * IN A FRAME OVER A PAGE (a post's editor) the keyboard is the page's to say, and a frame is told nothing of it: so it is asked of the outermost
    * window there is, and read in this one's own px (lib/textwrite.js outer).
-   *   o: { bar, stage, dock }  what moves (the stage holds the paper, and its tabs);  bloob  the one written on;  note(words)  for a report;
-   *      lead    the px kept over the paper for its tabs (else what the stage has there);  tray()  a phone's open drawer, or null */
+   *   o: { bar, stage, dock }  what moves (the stage holds the paper);  bloob  the one written on;  note(words)  for a report;
+   *      tray()  a phone's open drawer, or null */
   function room(o) {
     var out = T.outer ? T.outer() : { w: window, off: 0 }, W = out.w, framed = W !== window;
-    var KEY = 'skribl.keys', AIR = 8, up = false, tray = null, keys = 0, tall = 0, wide = 0, late = 0, v = W.visualViewport, sheet = o.bloob.view.parentNode, field = o.bloob.field;
+    var KEY = 'skribl.keys', AIR = 8, LEAST = 120, up = false, tray = null, keys = 0, tall = 0, wide = 0, late = 0, v = W.visualViewport, sheet = o.bloob.view.parentNode, field = o.bloob.field;
     try { var kept = JSON.parse(localStorage.getItem(KEY) || 'null'); if (kept && kept.w === W.innerWidth) keys = kept.h; } catch (e) {}
     function seen() {
       if (!v) return { top: 0, foot: window.innerHeight, keys: 0 };
@@ -632,10 +633,12 @@
       if (v && (v.offsetTop || framed && W.scrollY !== home)) W.scrollTo(0, home);
     }
     function set(foot, keys, top0) {      // (`top0`: where what can be seen begins, in a frame whose page a phone has moved)
-      var c = document.body.classList, at = within(sheet, o.stage), lead = o.lead == null ? at : o.lead, h = sheet.offsetHeight;
+      var c = document.body.classList, at = within(sheet, o.stage), h = sheet.offsetHeight, y = top0 || 0;
+      var bar = laid(o.bar) + o.bar.offsetHeight, floor = foot - o.dock.offsetHeight - AIR, away = keys && floor - y - bar < LEAST;
       c.toggle('bl-typing', keys); c.toggle('bl-tray', !keys);
-      if (o.bar) { if (keys) to(o.bar, -(laid(o.bar) + o.bar.offsetHeight + AIR), true); else to(o.bar, 0); }
-      var lid = (keys || !o.bar ? top0 || 0 : laid(o.bar) + o.bar.offsetHeight) + AIR + lead, floor = foot - o.dock.offsetHeight - AIR;
+      if (away) to(o.bar, -(bar + AIR), true); else to(o.bar, y);
+      // (Right under the bar, as a tall paper rests: one that has the page's height stays where it is.)
+      var lid = y + (away ? AIR : Math.min(bar + AIR, Math.max(bar, laid(o.stage) + at)));
       var top = keys || h > floor - lid ? lid : Math.round(lid + (floor - lid - h) / 2);
       to(o.stage, top - at - laid(o.stage)); to(o.dock, foot - laid(o.dock) - o.dock.offsetHeight);
       c.toggle('bl-under', top + h > floor + AIR); o.dock.style.setProperty('--bl-below', Math.max(0, tall - foot + o.dock.offsetHeight) + 'px'); o.dock.style.setProperty('--bl-out', -Math.round(o.dock.getBoundingClientRect().left) + 'px');

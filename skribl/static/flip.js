@@ -13303,7 +13303,9 @@ function setTune(open){
   const follow=()=>{ sizeStage(); if(performance.now()-t0 < 320) requestAnimationFrame(follow); };
   requestAnimationFrame(follow);
 }
-if(tuneBtn) tuneBtn.addEventListener('click',()=>setTune(!tuneIsOpen()));
+// From the ⋯, which goes away as Tune comes down from the bar; and out by its own Done (_skribl_tune_head.html).
+if(tuneBtn) tuneBtn.addEventListener('click',()=>{ closeMenu(); setTune(!tuneIsOpen()); });
+bindEl('tuneDone','click',()=>setTune(false));
 // Escape closes it, like every other transient surface here.
 KeyRegistry.register({surface:'flip', label:'close the tune panel',
   keys:['Escape'], scope:()=>tuneIsOpen()});

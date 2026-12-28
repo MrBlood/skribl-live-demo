@@ -91,6 +91,11 @@
     {# How it works stays first and tinted (owner chose B): the first thing a
        new person sees when they open ⋯. #}
     <button type="button" class="menu-item menu-feature" id="{{ ids.help }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor"/></svg><span class="menu-item-text">{{ W.how }}<span class="menu-item-sub">Ask in your own words</span></span>{{ chev }}</button>
+    {# TUNE, the drawing's own settings, in the ⋯ since the pill took the room its
+       button had in the bar (the owner's pick, Dec 28: "Long moves the settings
+       button into the ⋯"). A press puts the menu away and Tune comes down from
+       the bar, as it did (editor_tune.js, flip.js); Done in it is the way out. #}
+    <button type="button" class="menu-item" id="tuneBtn" aria-expanded="false" aria-controls="tunePanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="8" x2="20" y2="8"/><circle cx="15" cy="8" r="2.6" fill="var(--menu-card)"/><line x1="4" y1="16" x2="20" y2="16"/><circle cx="9" cy="16" r="2.6" fill="var(--menu-card)"/></svg><span class="menu-item-text">Tune<span class="menu-item-sub">{{ 'Speed, onion skin and grid' if is_flip else 'Grid, mirror, pauses and speed' }}</span></span>{{ chev }}</button>
     {% if not compose %}{{ hs.row() }}{{ hs.reload_row() }}{% endif %}
     {# Drafts and backups, one row (owner: "Could drafts and backups be one
        choice"): the drafts sheet holds this drawing's name and Save, every

@@ -135,7 +135,7 @@
  *
  * A DRAWING'S OWN WORDS (`bloob: true`; FUTURE.md 6az): a host whose posts take
  * them (skribl/bloobs.py) says so here, and the editor's address asks for the
- * paper's back (&bloob=1), so it has its two tabs from the first frame. Never
+ * paper's back (&bloob=1), so it has its pill from the first frame (_skribl_side_pill.html). Never
  * drawing back: that is an answer on somebody else's paper, and holds none. The
  * words come back in the payload (`payload.bloob`), and go in again with it.
  *

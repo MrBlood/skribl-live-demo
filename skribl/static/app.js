@@ -1811,7 +1811,7 @@ function _recordBtnHome() {
 // than a line connecting from wherever the previous take ended.
 function beginRecording(continueTake) {
   // v208 (v207 review F4): close the Pad tune drawer before recording. The
-  // recording CSS hides #tuneBtn; leaving #tuneShell open would strand an
+  // recording CSS hides the ⋯ Tune is in; leaving #tuneShell open would strand an
   // expanded drawer with no visible opener. Editor-only hook (player has none).
   window._skriblClosePadTune?.();
   if (!continueTake) {
@@ -2350,7 +2350,7 @@ if (playScrub) {
 // short of initBrandFit() below, which the PLAYER executes — its inner fit()
 // is why the header brand collapses correctly on a shared link.
 (function initBrandFit() {
-  const brand = document.querySelector('.brand');
+  const brand = document.querySelector('.brand, .side-pill');      // (the pill gives way by itself, to 99px, and is never put away)
   const brandText = brand && brand.querySelector(':scope > span');
   const actions = document.getElementById('actions');
   const header = document.querySelector('.header');
