@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tabs down the side</title>
-<meta name="claude:search" content="Four ways to put tabs at the side in a drawing app on a computer, to open its Pen, Text, Photo and Music drawers in one press. Each is a working mock over the real screens, in light and dark, for a sketch pad and a flipbook editor.">
+<meta name="claude:search" content="Tabs on the window’s edge in a drawing app on a computer, to open its Pen, Text, Photo and Music drawers in one press. A working mock over the real screens, in light and dark, for a sketch pad and a flipbook editor.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 :root{color-scheme:light;--bg:#f7f5fa;--ink:#14171d;--soft:#4b5563;--line:#dcd4f3;--card:#fff;--lilac:#e2d9ff;--deep:#6d4cf0}
@@ -27,6 +27,9 @@ p{margin:0;padding:8px 0 0;text-wrap:pretty;max-width:66ch}.t>p{max-width:66ch}.
 .whole{margin:8px 16px 0;border-radius:8px}
 @media(min-width:760px){.far{display:none}.near{margin-left:16px;margin-right:16px;border-radius:14px;box-shadow:0 0 0 1px var(--line)}}
 ul{margin:0;padding:8px 0 0 20px;max-width:64ch}li{padding:5px 0}
+.row{position:relative;overflow:hidden;overflow:clip;margin-top:8px}.row img{position:absolute;left:0;top:0;width:1440px;height:789px;transform-origin:0 0;max-width:none}
+figure{margin:0}figcaption{padding-top:20px;font-weight:650;color:var(--ink)}.four .near{margin-top:6px}
+@media(min-width:760px){.four{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}}
 /* A pictured desk, 1440 by 789, made of the real app's own pieces; shown at --k of its size. */
 .desk { position: relative; width: 1440px; height: 789px; overflow: hidden; overflow: clip; transform-origin: 0 0; font: 600 12px/1 Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f7f5fc; -webkit-user-select: none; user-select: none; }
 .desk.dark { background: #0d1017; }
@@ -92,22 +95,33 @@ ul{margin:0;padding:8px 0 0 20px;max-width:64ch}li{padding:5px 0}
 .way-d .st { overflow: hidden; margin: -3px 0 -3px -3px; padding: 0; width: 65px; }
 .way-d .in { position: absolute; left: 3px; top: 3px; width: 92px; height: calc(var(--n) * 56px + 6px); }
 .way-d .st i { right: auto; width: 62px; }
+/* E: THE OWNER'S, on the edge: the drawers' own paper and line, and the ink, the letters and the lilac tile of the row under the drawing, all read off the app.
+   Open, they are one piece with the drawer: its frame is drawn here (.frame) with theirs, so the two meet with no seam (.join takes the line off between them). */
+.way-e { --paper: #f3f0ff; --line: #cbbeff; --ink: #48505d; --tile: #dbd3fb; --on: #301c8c; --edge: 0 0 0 .5px var(--line), 0 1px 0 rgba(60, 40, 140, .13); }
+.dark.way-e { --paper: #17142a; --line: #3c3561; --ink: #a8b2c1; --tile: #26224a; --on: #dad1ff; --edge: 0 0 0 .5px var(--line), inset 0 1px 0 rgba(255, 255, 255, .07); }
+.way-e .st { width: 62px; height: calc(var(--n) * 56px + 10px); border-radius: 16px 0 0 16px; background: var(--paper); box-shadow: var(--edge); font-size: 13px; }
+.way-e .st.open { border-top-left-radius: 0; } .way-e .st.open.under { border-bottom-left-radius: 0; }
+.way-e .st i { height: 56px; margin-top: 5px; left: 5px; right: 5px; color: var(--ink); gap: 7px; }
+.way-e .st svg { width: 22px; height: 22px; } .way-e .st svg.pen { width: 34px; height: 20px; }
+.way-e .card { position: absolute; left: 5px; right: 5px; top: 6px; height: 54px; border-radius: 12px; background: var(--tile); opacity: 0; transition: opacity .16s ease; }
+.way-e .open .card { opacity: 1; }
+.way-e .st i.on { color: var(--on); }
+.way-e .frame { position: absolute; width: 392px; border-radius: 16px 0 0 16px; background: var(--paper); box-shadow: var(--edge); opacity: 0; }
+.way-e .frame.long { border-bottom-right-radius: 16px; }
+.way-e .dr { clip-path: inset(6.5px round 13px); }
+.way-e .join { position: absolute; z-index: 1; left: -2px; top: 0; width: 4px; background: var(--paper); opacity: 0; }
+.dark.way-e .join { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07); }
+.way-e .open .join { opacity: 1; }
 
 </style>
 </head>
 <body>
 <main>
-<div class="t"><h1>Tabs down the side</h1><p class="lead">Your idea, on the real Pad and Flip. Press a tab and its drawer opens. Press it again, or your drawing, and it goes.</p><p class="small">For a computer. Nothing’s built yet.</p></div>
+<div class="t"><h1>Tabs down the side</h1><p class="lead">On the edge, in lilac, with a drawer out. The tabs, the drawers and the row at the bottom are all one set of colors now.</p><p>Press a tab and its drawer opens. Press it again, or your drawing, and it goes.</p><p class="small">For a computer. Nothing’s built yet.</p></div>
 <div class="pick"><div><div class="seg" id="ed" role="group" aria-label="Which editor"><button type="button" data-v="pad">Pad</button><button type="button" data-v="flip">Flip</button></div><div class="seg" id="th" role="group" aria-label="Light or dark"><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div></div></div>
 
-<section><div class="t"><h2>1. On the edge, in the pill’s paper</h2><p>They come out of the side of your window and never move, so your hand learns where they are. The cream card goes to whichever drawer’s open, the way it does for Pad and Bloob. <b>This is the one I’d pick.</b></p></div>
-<div class="near"><div class="desk" data-way="d"></div></div><div class="far"><p class="small t">The whole screen</p><div class="whole"><div class="desk" data-way="d" data-mirror="1"></div></div></div></section>
-<section><div class="t"><h2>2. On the edge, in the drawers’ lilac</h2><p>The same place, quieter. It’s the color the drawers are now.</p></div>
-<div class="near"><div class="desk" data-way="c"></div></div><div class="far"><p class="small t">The whole screen</p><div class="whole"><div class="desk" data-way="c" data-mirror="1"></div></div></div></section>
-<section><div class="t"><h2>3. Beside your drawing</h2><p>Closer to your pen on a big screen. They step aside with your drawing when a drawer opens.</p></div>
-<div class="near"><div class="desk" data-way="a"></div></div><div class="far"><p class="small t">The whole screen</p><div class="whole"><div class="desk" data-way="a" data-mirror="1"></div></div></div></section>
-<section><div class="t"><h2>4. On your drawing’s own edge</h2><p>Paper tabs, like the dividers in a sketchbook. The one you open is one piece with its drawer.</p></div>
-<div class="near"><div class="desk" data-way="b"></div></div><div class="far"><p class="small t">The whole screen</p><div class="whole"><div class="desk" data-way="b" data-mirror="1"></div></div></div></section>
+<section><div class="near"><div class="desk" data-id="main" data-way="e" data-open="pen"></div></div><div class="far"><p class="small t">The row at the bottom, the same size</p><div class="row"><img id="row" alt="The row of tools under the drawing"></div><p class="small t">The whole screen</p><div class="whole"><div class="desk" data-id="main" data-way="e" data-open="pen" data-mirror=1></div></div></div></section>
+<section><div class="t"><h2>Each drawer, out</h2><p>The drawer and its tabs are one piece. Your drawing steps aside for it and comes back.</p></div><div class="four"><figure><figcaption class="small t">Pen</figcaption><div class="near"><div class="desk" data-id="pen" data-way="e" data-open="pen"></div></div></figure><figure><figcaption class="small t">Text</figcaption><div class="near"><div class="desk" data-id="text" data-way="e" data-open="text"></div></div></figure><figure><figcaption class="small t">Photo</figcaption><div class="near"><div class="desk" data-id="photo" data-way="e" data-open="photo"></div></div></figure><figure><figcaption class="small t">Music</figcaption><div class="near"><div class="desk" data-id="music" data-way="e" data-open="music"></div></div></figure></div></section>
 <section class="t"><h2>What’s in them</h2><p>Pen, Text, Photo and Music: the four drawers there are on a computer. On your words they’d be Style, Size and Ink.</p><p>Text hides behind Shape today, two presses in the Pad and three in Flip. Here it’s one.</p>
 <h2>What it would change</h2><ul><li>The photo-and-music button leaves the row under your drawing, on a computer only. It’d be there twice. (It’s gone in these pictures.)</li><li>Pen, Eraser and Shape stay in that row. They’re what’s in your hand; the tabs are what’s in the drawers.</li><li>The › on a drawer goes. Its tab does that.</li><li>In a small window, with no room beside your drawing, it all stays as it is now.</li></ul></section>
 </main>
@@ -128,6 +142,7 @@ ul{margin:0;padding:8px 0 0 20px;max-width:64ch}li{padding:5px 0}
     if (way === 'a') { const d = W - 16 - 392, t = d - 10 - 62, s = Math.max(P - (t - 14), clear(d - 16)); return { shut: P + 14, open: t, drawer: d, shift: Math.max(0, s) }; }
     if (way === 'b') { const d = W - 16 - 392, s = Math.max(P - 1 - (d - 61), clear(d - 16)); const t = P - 1 - Math.max(0, s); return { shut: P - 1, open: t, drawer: d, shift: Math.max(0, s), gap: d - 61 - t }; }
     if (way === 'c' || way === 'd') { const t = 1440 - (way === 'd' ? 62 : 60), d = t - 10 - 392; return { shut: t, open: t, drawer: d, shift: Math.max(0, P - (d - 16), clear(d - 16)), w: 1440 - t }; }
+    if (way === 'e') { const t = 1440 - 62, d = t - 392; return { shut: t, open: t, drawer: d, shift: Math.max(0, P - (d - 16), clear(d - 16)), w: 62 }; }
     const d = W - 16 - 392; return { shut: 0, open: 0, drawer: d, shift: Math.max(0, P - (d - 40), clear(d - 16)) };
   }
   function item(k, y) { return `<i data-k="${k}" style="top:${y}px"><svg class="${k}" viewBox="${k === 'pen' ? '-28.78 -11.21 39.99 23.85' : '0 0 24 24'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg><b>${NAME[k]}</b></i>`; }
@@ -136,9 +151,9 @@ ul{margin:0;padding:8px 0 0 20px;max-width:64ch}li{padding:5px 0}
     const kept = ['seen', 'close'].filter((c) => el.classList.contains(c)); el.className = ['desk', `way-${o.way}`, o.th, ...kept].join(' '); el.style.setProperty('--n', keys.length); el.style.setProperty('--gap', (p.gap || 0) + 'px');
     const list = (f) => keys.map((k, i) => f(k, i * step)).join('');
     const st = o.way === 'a' || o.way === 'd' ? `${o.way === 'd' ? '<span class="in">' : ''}<span class="art groove"></span>${list(item)}<span class="card"><span class="art face"></span><span class="lens"><span class="said">${list(item)}</span></span></span>${o.way === 'd' ? '</span>' : ''}`
-      : o.way === 'b' ? list((k, y) => `<span class="tab" data-k="${k}" style="top:${y + 18}px">${item(k, 0).replace(' style="top:0px"', '')}</span>`) : `<span class="card"></span>${list(item)}`;
+      : o.way === 'b' ? list((k, y) => `<span class="tab" data-k="${k}" style="top:${y + 18}px">${item(k, 0).replace(' style="top:0px"', '')}</span>`) : `<span class="card"></span>${list(item)}${o.way === 'e' ? '<span class="join"></span>' : ''}`;
     el.innerHTML = `<img class="pg" src="${src('page')}" alt=""><div class="col"><img src="${src('col')}" alt="${o.ed === 'pad' ? 'The Pad' : 'Flip'} on a computer"></div>`
-      + `${keys.map((k) => `<img class="dr" data-k="${k}" src="${src(k)}" alt="" style="left:${p.drawer - 4}px;top:${TOP - 4}px">`).join('')}<div class="st" style="left:${p.shut}px;top:${TOP}px">${st}</div>`
+      + (o.way === 'e' ? `<span class="frame" style="left:${p.drawer}px;top:${TOP}px"></span>` : '') + `${keys.map((k) => `<img class="dr" data-k="${k}" src="${src(k)}" alt="" style="left:${p.drawer - 4}px;top:${TOP - 4}px">`).join('')}<div class="st" style="left:${p.shut}px;top:${TOP}px">${st}</div>`
       + keys.map((k, i) => `<button type="button" data-k="${k}" aria-pressed="false" aria-label="${NAME[k]}" style="width:${p.w || 62}px;height:${step}px;top:${TOP + i * step + (o.way === 'b' ? 16 : 3)}px;left:${p.shut}px;z-index:4"></button>`).join('')
       + `<button type="button" class="away" aria-label="Put the drawer away" tabindex="-1" style="left:0;top:${TOP}px;width:1440px;height:713px;z-index:1;cursor:default"></button>`;
     const col = el.querySelector('.col'), tabs = el.querySelector('.st'), card = el.querySelector('.card'), said = el.querySelector('.said'), hits = [...el.querySelectorAll('button[data-k]')], drs = [...el.querySelectorAll('.dr')];
@@ -148,7 +163,14 @@ ul{margin:0;padding:8px 0 0 20px;max-width:64ch}li{padding:5px 0}
       const was = on; on = k === on ? null : k; const ms = quick ? 0 : MS, x = on ? -p.shift : 0, tx = (on ? p.open : p.shut) - p.shut;
       go(col, { transform: `translateX(${x}px)` }, ms); go(tabs, { transform: `translateX(${tx}px)` }, ms); tabs.classList.toggle('open', !!on);
       hits.forEach((b) => { b.style.transform = `translateX(${tx}px)`; b.style.width = (p.w || 62) + (on ? p.gap || 0 : 0) + 'px'; b.setAttribute('aria-pressed', String(b.dataset.k === on)); });
-      el.querySelectorAll('.tab, .way-c i, .desk.way-c i').forEach((t) => t.classList.toggle('on', t.dataset.k === on));
+      el.querySelectorAll(o.way === 'b' ? '.tab' : o.way === 'c' || o.way === 'e' ? '.st i' : '.none').forEach((t) => t.classList.toggle('on', t.dataset.k === on));
+      const join = tabs.querySelector('.join');
+      if (join) {      // (the drawer's own frame, with theirs)
+        const f = el.querySelector('.frame'), own = keys.length * 56 + 10, h = on ? drs.find((x) => x.dataset.k === on).offsetHeight - 8 : 0;
+        if (on) { f.style.height = h + 'px'; f.classList.toggle('long', h > own); tabs.classList.toggle('under', h >= own); join.style.height = Math.min(h, own) + 'px'; }
+        if (on && !was) { go(f, { transform: 'translateX(24px)', opacity: 0 }, 0); void f.offsetWidth; }
+        go(f, { transform: on ? 'none' : 'translateX(24px)', opacity: on ? 1 : 0 }, on ? ms : ms * .7);
+      }
       if (card && on) { const y = keys.indexOf(on) * step, m = was ? 300 : 0; go(card, { transform: `translateY(${y}px)` }, m); if (m) card.style.transition += ', opacity .16s ease'; else { void card.offsetWidth; card.style.transition = 'opacity .16s ease'; } if (said) go(said, { transform: `translateY(${-y}px)` }, m); }
       drs.forEach((d) => { const up = d.dataset.k === on; if (up) { if (!was) { go(d, { transform: 'translateX(24px)', opacity: 0 }, 0); void d.offsetWidth; go(d, { transform: 'none', opacity: 1 }, ms); } else go(d, { transform: 'none', opacity: 1 }, 0); } else go(d, { transform: on ? 'none' : 'translateX(24px)', opacity: 0 }, on || d.dataset.k !== was ? 0 : ms * .7); });
       if (o.said) o.said(on);
@@ -156,7 +178,7 @@ ul{margin:0;padding:8px 0 0 20px;max-width:64ch}li{padding:5px 0}
     hits.forEach((b) => b.addEventListener('click', () => open(b.dataset.k))); 
     // (Anywhere but the drawer itself.)
     el.querySelector('.away').addEventListener('click', (e) => { const d = on && drs.find((x) => x.dataset.k === on).getBoundingClientRect(); if (d && !(e.clientX > d.left && e.clientX < d.right && e.clientY > d.top && e.clientY < d.bottom)) open(on); });
-    if (o.open) open(o.open, true);
+    if (o.open) { const im = drs.find((x) => x.dataset.k === o.open), go_ = () => { if (on === null) open(o.open, true); }; if (im.complete && im.naturalWidth) go_(); else im.addEventListener('load', go_, { once: true }); }
     el.querySelectorAll('img').forEach((i) => { if (i.decode) i.decode().catch(() => {}); });
     if (!el.dataset.watched && window.IntersectionObserver) { el.dataset.watched = '1'; new IntersectionObserver((l) => l.forEach((e) => el.classList.toggle('seen', e.isIntersecting)), { rootMargin: '200px' }).observe(el.parentElement || el); }
     return { open, plan: p, on: () => on };
@@ -166,18 +188,20 @@ ul{margin:0;padding:8px 0 0 20px;max-width:64ch}li{padding:5px 0}
 </script>
 <script>
 { const $ = (q) => document.querySelector(q), S = { ed: 'pad', th: matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light' };
-  const all = [...document.querySelectorAll('.desk')].map((el) => ({ el, way: el.dataset.way, mirror: !!el.dataset.mirror, on: null }));
+  const all = [...document.querySelectorAll('.desk')].map((el) => ({ el, id: el.dataset.id, way: el.dataset.way, mirror: !!el.dataset.mirror, on: el.dataset.open || null }));
   function show() {
     for (const k of ['ed', 'th']) document.querySelectorAll(`#${k} button`).forEach((e) => e.setAttribute('aria-pressed', String(e.dataset.v === S[k])));
-    for (const d of all) d.api = Desk(d.el, { way: d.way, ed: S.ed, th: S.th, open: d.on, said: (on) => { d.on = on; if (d.mirror) return; const m = all.find((x) => x.mirror && x.way === d.way); if (m && m.api && m.api.on() !== on) m.api.open(on || m.api.on()); } });
+    for (const d of all) d.api = Desk(d.el, { way: d.way, ed: S.ed, th: S.th, open: d.on, said: (on) => { d.on = on; if (d.mirror) return; const m = all.find((x) => x.mirror && x.id === d.id); if (m && m.api && m.api.on() !== on) m.api.open(on || m.api.on()); } });
+    $('#row').src = `img/${S.ed}-col-${S.th}.webp`; $('.row').style.background = S.th === 'dark' ? '#0f1218' : '#f7f5fa';
     for (const d of all) if (d.mirror) { d.el.inert = true; d.el.setAttribute('aria-hidden', 'true'); }
   }
   for (const k of ['ed', 'th']) $('#' + k).onclick = (e) => { const t = e.target.closest('button'); if (t) { S[k] = t.dataset.v; show(); } };
   // On a phone, up close: the corner where the tabs are. On a computer, the whole screen.
   function fit() {
-    const w = innerWidth, near = w < 760, k = near ? w / 560 : Math.min(1, ($('main').clientWidth - 32) / 1440);
-    document.querySelectorAll('.near').forEach((n) => { n.style.height = (near ? 440 : 789) * k + 'px'; n.firstElementChild.style.transform = `scale(${k}) translateX(${near ? -880 : 0}px)`; n.firstElementChild.classList.toggle('close', near); });
-    const v = (w - 32) / 1440; document.querySelectorAll('.whole').forEach((n) => { n.style.height = 789 * v + 'px'; n.firstElementChild.style.transform = `scale(${v})`; });
+    const w = innerWidth, near = w < 760;
+    document.querySelectorAll('.near').forEach((n) => { const k = near ? w / 560 : Math.min(1, n.clientWidth / 1440); n.style.height = (near ? 440 : 789) * k + 'px'; n.firstElementChild.style.transform = `scale(${k}) translateX(${near ? -880 : 0}px)`; n.firstElementChild.classList.toggle('close', near); });
+    const v = (w - 32) / 1440, r = $('.row'), k = w / 560; document.querySelectorAll('.whole').forEach((n) => { n.style.height = 789 * v + 'px'; n.firstElementChild.style.transform = `scale(${v})`; });
+    r.style.height = 84 * k + 'px'; r.firstElementChild.style.transform = `scale(${k}) translate(-440px, -704px)`;
   }
   show(); fit(); addEventListener('resize', fit); }
 </script>

@@ -1,19 +1,17 @@
 """The page: one file, with the desk's css and js in it, and the pictures beside it."""
 S = "/tmp/claude-0/s/154058375957/scratchpad/side/"
 css, js = open(S + "desk.css").read(), open(S + "desk.js").read()
-WAYS = [("d", "1. On the edge, in the pill’s paper", "They come out of the side of your window and never move, so your hand learns where they are. The cream card goes to whichever drawer’s open, the way it does for Pad and Bloob.", "This is the one I’d pick."),
-        ("c", "2. On the edge, in the drawers’ lilac", "The same place, quieter. It’s the color the drawers are now.", ""),
-        ("a", "3. Beside your drawing", "Closer to your pen on a big screen. They step aside with your drawing when a drawer opens.", ""),
-        ("b", "4. On your drawing’s own edge", "Paper tabs, like the dividers in a sketchbook. The one you open is one piece with its drawer.", "")]
-sections = "".join(f'''
-<section><div class="t"><h2>{h}</h2><p>{p}{f' <b>{pick}</b>' if pick else ''}</p></div>
-<div class="near"><div class="desk" data-way="{w}"></div></div><div class="far"><p class="small t">The whole screen</p><div class="whole"><div class="desk" data-way="{w}" data-mirror="1"></div></div></div></section>''' for w, h, p, pick in WAYS)
+NAMES = {"pen": "Pen", "text": "Text", "photo": "Photo", "music": "Music"}
+def desk(i, k, mirror=False): return f'<div class="desk" data-id="{i}" data-way="e" data-open="{k}"{" data-mirror=1" if mirror else ""}></div>'
+sections = f'''
+<section><div class="near">{desk("main", "pen")}</div><div class="far"><p class="small t">The row at the bottom, the same size</p><div class="row"><img id="row" alt="The row of tools under the drawing"></div><p class="small t">The whole screen</p><div class="whole">{desk("main", "pen", True)}</div></div></section>
+<section><div class="t"><h2>Each drawer, out</h2><p>The drawer and its tabs are one piece. Your drawing steps aside for it and comes back.</p></div><div class="four">''' + "".join(f'<figure><figcaption class="small t">{n}</figcaption><div class="near">{desk(k, k)}</div></figure>' for k, n in NAMES.items()) + "</div></section>"
 html = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Tabs down the side</title>
-<meta name="claude:search" content="Four ways to put tabs at the side in a drawing app on a computer, to open its Pen, Text, Photo and Music drawers in one press. Each is a working mock over the real screens, in light and dark, for a sketch pad and a flipbook editor.">
+<meta name="claude:search" content="Tabs on the window’s edge in a drawing app on a computer, to open its Pen, Text, Photo and Music drawers in one press. A working mock over the real screens, in light and dark, for a sketch pad and a flipbook editor.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 :root{{color-scheme:light;--bg:#f7f5fa;--ink:#14171d;--soft:#4b5563;--line:#dcd4f3;--card:#fff;--lilac:#e2d9ff;--deep:#6d4cf0}}
@@ -37,12 +35,15 @@ p{{margin:0;padding:8px 0 0;text-wrap:pretty;max-width:66ch}}.t>p{{max-width:66c
 .whole{{margin:8px 16px 0;border-radius:8px}}
 @media(min-width:760px){{.far{{display:none}}.near{{margin-left:16px;margin-right:16px;border-radius:14px;box-shadow:0 0 0 1px var(--line)}}}}
 ul{{margin:0;padding:8px 0 0 20px;max-width:64ch}}li{{padding:5px 0}}
+.row{{position:relative;overflow:hidden;overflow:clip;margin-top:8px}}.row img{{position:absolute;left:0;top:0;width:1440px;height:789px;transform-origin:0 0;max-width:none}}
+figure{{margin:0}}figcaption{{padding-top:20px;font-weight:650;color:var(--ink)}}.four .near{{margin-top:6px}}
+@media(min-width:760px){{.four{{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}}}}
 {css}
 </style>
 </head>
 <body>
 <main>
-<div class="t"><h1>Tabs down the side</h1><p class="lead">Your idea, on the real Pad and Flip. Press a tab and its drawer opens. Press it again, or your drawing, and it goes.</p><p class="small">For a computer. Nothing’s built yet.</p></div>
+<div class="t"><h1>Tabs down the side</h1><p class="lead">On the edge, in lilac, with a drawer out. The tabs, the drawers and the row at the bottom are all one set of colors now.</p><p>Press a tab and its drawer opens. Press it again, or your drawing, and it goes.</p><p class="small">For a computer. Nothing’s built yet.</p></div>
 <div class="pick"><div><div class="seg" id="ed" role="group" aria-label="Which editor"><button type="button" data-v="pad">Pad</button><button type="button" data-v="flip">Flip</button></div><div class="seg" id="th" role="group" aria-label="Light or dark"><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div></div></div>
 {sections}
 <section class="t"><h2>What’s in them</h2><p>Pen, Text, Photo and Music: the four drawers there are on a computer. On your words they’d be Style, Size and Ink.</p><p>Text hides behind Shape today, two presses in the Pad and three in Flip. Here it’s one.</p>
@@ -53,18 +54,20 @@ ul{{margin:0;padding:8px 0 0 20px;max-width:64ch}}li{{padding:5px 0}}
 </script>
 <script>
 {{ const $ = (q) => document.querySelector(q), S = {{ ed: 'pad', th: matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light' }};
-  const all = [...document.querySelectorAll('.desk')].map((el) => ({{ el, way: el.dataset.way, mirror: !!el.dataset.mirror, on: null }}));
+  const all = [...document.querySelectorAll('.desk')].map((el) => ({{ el, id: el.dataset.id, way: el.dataset.way, mirror: !!el.dataset.mirror, on: el.dataset.open || null }}));
   function show() {{
     for (const k of ['ed', 'th']) document.querySelectorAll(`#${{k}} button`).forEach((e) => e.setAttribute('aria-pressed', String(e.dataset.v === S[k])));
-    for (const d of all) d.api = Desk(d.el, {{ way: d.way, ed: S.ed, th: S.th, open: d.on, said: (on) => {{ d.on = on; if (d.mirror) return; const m = all.find((x) => x.mirror && x.way === d.way); if (m && m.api && m.api.on() !== on) m.api.open(on || m.api.on()); }} }});
+    for (const d of all) d.api = Desk(d.el, {{ way: d.way, ed: S.ed, th: S.th, open: d.on, said: (on) => {{ d.on = on; if (d.mirror) return; const m = all.find((x) => x.mirror && x.id === d.id); if (m && m.api && m.api.on() !== on) m.api.open(on || m.api.on()); }} }});
+    $('#row').src = `img/${{S.ed}}-col-${{S.th}}.webp`; $('.row').style.background = S.th === 'dark' ? '#0f1218' : '#f7f5fa';
     for (const d of all) if (d.mirror) {{ d.el.inert = true; d.el.setAttribute('aria-hidden', 'true'); }}
   }}
   for (const k of ['ed', 'th']) $('#' + k).onclick = (e) => {{ const t = e.target.closest('button'); if (t) {{ S[k] = t.dataset.v; show(); }} }};
   // On a phone, up close: the corner where the tabs are. On a computer, the whole screen.
   function fit() {{
-    const w = innerWidth, near = w < 760, k = near ? w / 560 : Math.min(1, ($('main').clientWidth - 32) / 1440);
-    document.querySelectorAll('.near').forEach((n) => {{ n.style.height = (near ? 440 : 789) * k + 'px'; n.firstElementChild.style.transform = `scale(${{k}}) translateX(${{near ? -880 : 0}}px)`; n.firstElementChild.classList.toggle('close', near); }});
-    const v = (w - 32) / 1440; document.querySelectorAll('.whole').forEach((n) => {{ n.style.height = 789 * v + 'px'; n.firstElementChild.style.transform = `scale(${{v}})`; }});
+    const w = innerWidth, near = w < 760;
+    document.querySelectorAll('.near').forEach((n) => {{ const k = near ? w / 560 : Math.min(1, n.clientWidth / 1440); n.style.height = (near ? 440 : 789) * k + 'px'; n.firstElementChild.style.transform = `scale(${{k}}) translateX(${{near ? -880 : 0}}px)`; n.firstElementChild.classList.toggle('close', near); }});
+    const v = (w - 32) / 1440, r = $('.row'), k = w / 560; document.querySelectorAll('.whole').forEach((n) => {{ n.style.height = 789 * v + 'px'; n.firstElementChild.style.transform = `scale(${{v}})`; }});
+    r.style.height = 84 * k + 'px'; r.firstElementChild.style.transform = `scale(${{k}}) translate(-440px, -704px)`;
   }}
   show(); fit(); addEventListener('resize', fit); }}
 </script>
