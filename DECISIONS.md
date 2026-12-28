@@ -80722,3 +80722,15 @@ FOUND BUILDING THE NEXT PIECE, by a row of its own that asked why a poem of two 
 paper's end, unseen, where there was then something to scroll to: a finger on the words pushed them up by 56px in the owner's Pad, live since this afternoon, and by 302 in Flip, whose square paper is 378 tall: nearly all of
 them off it. The last piece ends where the paper does. A row each in `verify_padbloob` and `verify_flipbloob`, a phone and a desk: a short poem does not move, a song goes to its own foot and no further ([302, 213] and
 [56, 14] before, none after). Nobody has said they met it. It is what a first minute with a finger finds, and no row had put one there.
+
+## After v331 -- A version put back over a newer database starts (Dec 27, 11 PM to midnight)
+
+FOUND BY REHEARSING A DEPLOY that brings a table with it (`harness/tools/rehearse.py`: the version before, this one in its place, the version before put back). PUT BACK, IT DID NOT START. A start brings the tables up first
+(`alembic upgrade head`), and Alembic stops at a revision it has never heard of: "Can't locate revision identified by ...". So the way back from any change with a new table was shut, though the health check was written to
+welcome a version put back ("a Render rollback's", Nov 29), and had never been asked with the start's own command before it. Nobody has met it: nothing on Blooby has had to be put back.
+
+There is nothing to bring up then, so it says so in the log and starts over the database as it is, which is what the version before does in every deploy already, serving on over tables its successor has just brought up. Only
+for that one ask: a step back or a stamp from a revision nobody here knows still stops (`skribl/putback.py`, asked by the chain's own `env.py`). The site's own chain is as it was: it has never stopped a start (what it cannot
+do is logged, and the site is served on). It had been given the same at first, and the whole battery said why not: the site may not reach into Skribl for it, and a chain that cannot run must go on saying so.
+
+IT HELPS FROM THE VERSION THAT HAS IT ON, so it goes in before the next table does. SHOWN RED: `verify_health.py`, three rows more, four breaks. A deploy that goes forward is as it was.

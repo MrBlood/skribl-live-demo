@@ -121,10 +121,31 @@ check("brought up to date again (the next start's migration): 200, with no resta
       rc == 0 and stamped() == [HEAD] and st == 200, f"upgrade {rc} stamped {stamped()}; {st} {body!r}")
 
 NEWER = "f00dfeedbeef"
+with sqlite3.connect(DB) as con:
+    SKRIBL_HEAD = con.execute("select version_num from alembic_version").fetchone()[0]
 db_do("update social_alembic_version set version_num = ?", NEWER)
 st, body, _ = ask()
 check("a revision this code does not know (a newer deploy's, or what a Render rollback leaves): 200",
       NEWER not in KNOWN and stamped() == [NEWER] and st == 200, f"stamped {stamped()}; {st} {body!r}")
+
+# A VERSION PUT BACK: the start's own command, over a database a newer version brought up. (The site's chain, run after it,
+# has never stopped a start: verify_socialauth, "a site chain that fails".)
+db_do("update alembic_version set version_num = ?", NEWER)
+with sqlite3.connect(DB) as con:
+    before_ = con.execute("select name, sql from sqlite_master order by name").fetchall()
+started = alembic("upgrade", "head", site=False)
+with sqlite3.connect(DB) as con:
+    after_ = con.execute("select name, sql from sqlite_master order by name").fetchall()
+    at_ = con.execute("select version_num from alembic_version").fetchall()
+check("...and this version starts over it: the start's own `alembic upgrade head` has nothing to bring up, says so, and touches nothing",
+      started[0] == 0 and "a newer version brought it to" in started[1][0] and NEWER in started[1][0]
+      and before_ == after_ and at_ == [(NEWER,)], json.dumps([started, at_]))
+others = [alembic(*a, site=False) for a in (("downgrade", "-1"), ("upgrade", "+1"), ("stamp", "head"))]
+check("...and nothing else asked of a revision nobody here knows goes through: a step back, a step on, a stamp",
+      all(o[0] != 0 and NEWER in o[1][0] for o in others), json.dumps(others))
+db_do("update alembic_version set version_num = ?", SKRIBL_HEAD)
+rc, said = alembic("upgrade", "head", site=False)
+check("...and at the head it is as it was: nothing to do, nothing said of a newer one", rc == 0 and "newer version" not in said[0], json.dumps([rc, said]))
 
 db_do("delete from social_alembic_version")
 st, body, _ = ask()
