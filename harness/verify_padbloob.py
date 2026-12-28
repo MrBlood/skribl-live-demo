@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""A drawing's words on the back of its paper, in the Pad (FUTURE.md 6az, step 1; lib/bloobside.js, editor_bloob.js, lib/modetab.js,
-_skribl_bloob_keep.html). The typing itself is verify_bloob.py's.
+"""A drawing's words on the back of its paper, in the Pad (FUTURE.md 6az, step 1; lib/bloobside.js, editor_bloob.js, lib/sidepill.js,
+_skribl_bloob_keep.html). The typing itself is verify_bloob.py's; what is asked of the pill is in pill.py, for Flip's suite too.
 
 NOTHING ANYBODY WRITES THERE IS EVER LOST is what most of these rows are for: the words are the drawing's in every place it is kept, on a
 page whose own files for them never came as on one that has them.
 
-  1. two tabs on the Pad's own page, and one (no button) wherever it draws for something else; one width, their feet on the paper, both words
-     readable on every paper; what a finger meets, asked of the page: a line may begin right under a tab.
-  2. the glide: the paper's own tab goes to the word pressed and the drawing moves aside with it, from the first drawn frame, never
-     back and never a jump, and lands exactly where it rests; with no motion wanted it is simply the other side.
+  1. the pill in the bar of the Pad's own page and a post's, and blooby. with one small tab on the paper wherever the Pad draws for something else; its words
+     readable light and dark; what a finger meets, asked of the page; every width of phone; and a line may begin right under the bar.
+  2. pressed, the card goes over and the drawing fades under the words with it, never back and never a jump, and lands exactly where it rests; PUSHED, the paper is
+     as far as the card, and let go early nothing has happened; the drawing stays under the words, pale, and is as it was when it is back; with no
+     motion wanted it is simply the other side; and a press before the page's own files have run is a press all the same.
   3. the drawing is left as it is: a pointer on the words draws nothing, a key is the words' or nobody's, and each side has its own Undo.
   4. kept on this device: typed, closed, come back to (on the side it was left on), with a line drawn and with none; and every few seconds while
      somebody writes without a pause.
@@ -19,9 +20,9 @@ page whose own files for them never came as on one that has them.
   8. the take: the time spent on the words is not a hole in the replay, and its readout stands still.
   9. Play is the words' on their side, and the drawing's on its own.
  10. the tools: a style, a size, a line, an ink, an outline, each kept with the words; a slider's run is one step of Undo; the next one begins as the last looked.
- 11. a phone: the bar away and the tabs seen while the keyboard is up; a drawer in the keyboard's place, the tools standing still from one to the next;
-     and what is said comes in under the tabs, never on them.
- 15. the tabs and what else is there: they give way to what hangs from one of the bar's buttons (a desk's speeds, a hint about Done) and come back; and the
+ 11. a phone: the bar, and the pill in it, stay while the keyboard is up, but where there would be no room to write; a drawer in the keyboard's place, the tools
+     standing still from one to the next; and what is said is never on the pill.
+ 15. the pill and what else is there: a desk's speeds hang clear of it, and a take on a phone has its place until Done; and the
      paper is put on whole pixels only at rest, never while a drawer carries it; and a loop sounding in the music drawer stops as the paper is turned.
  12. the Studio: words first and a drawing after is one piece; a save says `null` where there are none; a piece released stays there with its words.
  13. a look nobody could have made (a file's, a newer page's): the paper stands all the same; Yours on a device with no hand is stood in for, and kept.
@@ -43,6 +44,7 @@ import wave
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from assertions import make_check  # noqa: E402
+import pill  # noqa: E402
 import waits  # noqa: E402
 
 try:
@@ -76,7 +78,7 @@ PHONE = dict(viewport={"width": 402, "height": 812}, device_scale_factor=2, is_m
 POEM = "Nobody asked her.\nShe came with the house"
 QUIET = "() => { try { localStorage.setItem('skribl.hello.v1', '1'); } catch (e) {} }"
 SLOT = "() => JSON.parse(localStorage.getItem('skribl_autosave_v1') || 'null')"
-SIDE = "(s) => !!window.SkriblSides && SkriblSides.side() === s && !SkriblSides.moving() && !document.querySelector('.mode-move')"
+SIDE = "(s) => !!window.SkriblSides && SkriblSides.side() === s && !SkriblSides.moving()"
 
 
 class Pad:
@@ -91,7 +93,7 @@ class Pad:
         if before:
             before(self.pg)
         self.pg.goto(PAD + query)
-        waits.until(self.pg, "() => window.__skriblBoot && __skriblBoot.pad && !document.getElementById('modeTab').hidden", "the Pad")
+        waits.until(self.pg, "() => window.__skriblBoot && __skriblBoot.pad && !!window.SkriblSidePill", "the Pad")
 
     def line(self, x=.3, y=.4, done=True):
         r = self.pg.locator(".canvas-wrap").bounding_box()      # (the paper's frame: what is on it may be on its way)
@@ -105,7 +107,7 @@ class Pad:
             self.pg.click("#recordBtn")
 
     def turn(self, to="bloob"):
-        self.pg.click(f'.mode-side[data-side="{to}"]')
+        self.pg.click(f'.sp-side[data-side="{to}"]')
         waits.until(self.pg, SIDE.replace("(s)", "()").replace("=== s", f"=== '{to}'"), f"the {to} side")
 
     def write(self, text=POEM):
@@ -137,193 +139,247 @@ def no_keeper(route):
     route.fulfill(status=a.status, headers={k: v for k, v in a.headers.items() if k.lower() not in ("content-encoding", "content-length")}, body=out)
 
 
-def contrast(a, b):
-    def lum(c):
-        v = [x / 255 for x in c]
-        v = [x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in v]
-        return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]
-    x, y = sorted((lum(a), lum(b)), reverse=True)
-    return (x + .05) / (y + .05)
-
-
-rgb = lambda s: [float(v) for v in re.findall(r"[\d.]+", s or "")[:3]]  # noqa: E731
-
 with sync_playwright() as pw:
     b = getattr(pw, os.environ.get("PADBLOOB_ENGINE", "chromium")).launch()
 
     @part(1)
     def _():
         p = Pad(b, **PHONE)
-        TABS = """() => { const t = document.getElementById('modeTab'), f = document.querySelector('.canvas-wrap').getBoundingClientRect(), s = [...t.querySelectorAll('.mode-side')], r = t.getBoundingClientRect();
-          return { words: s.map((x) => x.textContent.trim()), pressed: s.map((x) => x.getAttribute('aria-pressed')), named: s.map((x) => x.getAttribute('aria-label')), wide: s.map((x) => x.getBoundingClientRect().width), tall: r.height, foot: r.bottom - f.top, mid: (r.left + r.right) / 2 - (f.left + f.right) / 2, whole: [f.left % 1, f.top % 1],
-            fits: s.map((x) => { const w = x.lastElementChild.getBoundingClientRect(), q = x.getBoundingClientRect(); return Math.min(w.left - q.left, q.right - w.right); }),
-            ink: s.map((x) => getComputedStyle(x).color), paper: [getComputedStyle(s[0].querySelector('.ms-join')).fill, getComputedStyle(s[1].querySelector('.ms-body')).fill], cut: s.every((x) => x.querySelector('.ms-line').getAttribute('d')) }; }"""
-        t = p.pg.evaluate(TABS)
-        check("two tabs on the Pad's own page, Pad the one that is up, each a button with its word in its name; one width, 28 tall, their feet on the paper's edge and the pair in its middle, the letters clear of the sides; and the paper on whole pixels (an iPhone's comes to lie on half of one, and its drawing hopped as it glided)",
-              t["words"] == ["Pad", "Bloob"] and t["pressed"] == ["true", "false"] and t["named"][1].startswith("Bloob") and abs(t["wide"][0] - t["wide"][1]) < .01 and t["tall"] == 28 and abs(t["foot"]) < .02 and abs(t["mid"]) <= 1
-              and min(t["fits"]) >= 20 and t["cut"] and t["whole"] == [0, 0], json.dumps(t))
-        worst = []
-        for g in ("#f6f2ea", "#0d0f14", "#ffffff", "#ff6f91", "#7c5cff", "#777777", "#ffe600"):
-            p.pg.evaluate("(v) => { const i = document.getElementById('customBgInput'); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); }", g)
-            p.pg.wait_for_timeout(90)
-            q = p.pg.evaluate(TABS)
-            worst.append((min(contrast(rgb(i), rgb(f)) for i, f in zip(q["ink"], q["paper"])), g, rgb(q["paper"][0]) == [int(g[i:i + 2], 16) for i in (1, 3, 5)]))
-        check("...the one that is up wears the paper's colour whatever it is, and both words read on it at 4.5 to 1 or more", all(w[0] >= 4.5 and w[2] for w in worst), json.dumps([[round(w[0], 2), w[1], w[2]] for w in worst]))
-        # What a finger meets, asked of the page and not of the boxes: each tab to the very middle of where they lean on one another, and from nine pixels over
-        # its head to its foot, where the paper begins (a line may begin there). And the keyboard's ring, round the word.
-        meets = p.pg.evaluate("""() => { const s = [...document.querySelectorAll('.mode-side')].map((x) => [x, x.getBoundingClientRect()]), at = (x, y) => { const e = document.elementFromPoint(x, y), m = e && e.closest('.mode-side'); return m ? m.dataset.side : e && e.closest('.canvas-wrap') ? 'paper' : '-'; };
-          const mid = (s[0][1].right + s[1][1].left) / 2, y = s[0][1].top + 20; return [at(mid - .6, y), at(mid + .6, y), ...s.map(([, r]) => { const x = r.left + r.width / 2; let n = 0; for (let d = -14; d < r.height + 8; d++) if (at(x, r.top + d + .5) !== '-' && at(x, r.top + d + .5) !== 'paper') n++; return n; }), at(s[1][1].left + 45, s[1][1].bottom + 1)]; }""")
-        ring = []
-        p.pg.evaluate("() => { document.querySelector('.mode-side').focus(); }")
+        t = pill.look(p.pg)
+        check("the pill in the Pad's own bar, where the word blooby. stood: Pad, the side that is up, and Bloob, each a button that says so; 144 by 34 and level with Post; nothing stands on the paper, which begins where the bar ends, on whole pixels; and Tune's button is gone from the bar",
+              t["words"] == ["Pad", "Bloob"] and t["pressed"] == ["true", "false"] and t["named"][1].startswith("Bloob") and t["group"] == "group: The two sides of the paper" and t["box"][2:] == [144, 34] and abs(t["level"]) <= .6
+              and 0 <= t["under"] <= 1 and t["whole"] == [0, 0] and t["onPaper"] == 0 and t["brand"] == 0 and not t["tune"], json.dumps(t))
+        m, ring = pill.meets(p.pg), []
+        p.pg.evaluate("() => { document.querySelector('.sp-side').focus(); }")
         for k in range(2):
             if k == 0:
                 p.pg.keyboard.press("Shift+Tab")      # (come to by the keyboard, or there is no ring)
             p.pg.keyboard.press("Tab")
-            ring.append(p.pg.evaluate("() => { const e = document.activeElement, w = e.lastElementChild, c = w && getComputedStyle(w); return [e.dataset.side || e.id, c && c.outlineStyle, c && parseFloat(c.outlineWidth)]; }"))
-        check("...what a finger meets is one or the other to the middle of where they lean on each other, all 28 of it and more over its head, and under its foot the paper; and the keyboard's ring is round the word it is on",
-              meets[:2] + meets[4:] == ["skribl", "bloob", "paper"] and min(meets[2:4]) >= 34 and [r[1:] for r in ring] == [["solid", 2.0]] * 2 and ring[0][0] == "skribl" and ring[1][0] == "bloob", json.dumps([meets, ring]))
+            ring.append(p.pg.evaluate("() => { const c = getComputedStyle(document.getElementById('sidePill')); return [document.activeElement.dataset.side, c.outlineStyle, parseFloat(c.outlineWidth)]; }"))
+        p.pg.keyboard.press("Enter")
+        waits.until(p.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'bloob'"), "the words, by a key")
+        key = pill.state(p.pg)
+        check("...a finger meets one word or the other to the very middle, from end to end and a whole 44 tall, and the bar's own buttons have theirs; and by a keyboard each has the ring and Enter turns the paper",
+              m["mid"] == m["ends"] == ["skribl", "bloob"] and min(m["tall"]) >= 44 and not m["short"] and ring == [["skribl", "solid", 2], ["bloob", "solid", 2]] and key["on"] == "Bloob" and not p.errs, json.dumps([m, ring, key, p.errs]))
         p.ctx.close()
-        # Between the bar's buttons and the tabs: each button has the 44 it is owed, down to under its foot, and each tab has the rest, to 44 of its own and no more.
-        BETWEEN = """() => { const at = (x, y) => document.elementFromPoint(x, y), out = { short: [], tabs: [], room: 0 }; let low = 0;
-          for (const b of document.querySelectorAll('.header button, .header a[href]')) { const r = b.getBoundingClientRect(), x = r.left + r.width / 2, m = (r.top + r.bottom) / 2; if (!r.width) continue; low = Math.max(low, r.bottom, m + 22); if (b.disabled || !b.contains(at(x, m))) continue; if ([r.top + 1, r.bottom - 1, m + 21].some((y) => { const e = at(x, y); return e && e.closest('.mode-side'); })) out.short.push(b.id); }
-          for (const t of document.querySelectorAll('.mode-side')) { const r = t.getBoundingClientRect(), x = r.left + r.width / 2; let n = 0; for (let y = r.bottom - .5; t.contains(at(x, y)) && n < 60; y--) n++; out.tabs.push(n); out.room = Math.min(44, 28 + Math.floor(r.top - low)); } return out; }"""
-        got = []
-        for w, h_ in ((402, 812), (375, 667), (1280, 860)):
-            p = Pad(b, **(dict(PHONE, viewport={"width": w, "height": h_}) if w < 700 else DESK))
-            p.line()
-            p.pg.wait_for_timeout(3400)      # (what Done said has gone)
-            got.append(p.pg.evaluate(BETWEEN))
-            p.ctx.close()
-        check("...and over their heads they take what the bar's buttons leave and nothing of a button's own: Play, Post and the rest answer to under their feet, drawn on, a phone, a small one and a desk", all(not q["short"] and min(q["tabs"]) == max(q["tabs"]) and q["room"] - 1 <= q["tabs"][0] <= 45 for q in got), json.dumps(got))
-        # A line begun right under a tab is a line, and turns nothing over.
-        p = Pad(b, **PHONE)
-        under = p.pg.locator('.mode-side[data-side="bloob"]').bounding_box()
-        for d in (1, 3, 6):
-            p.pg.mouse.move(under["x"] + 45, under["y"] + under["height"] + d)
-            p.pg.mouse.down(); p.pg.mouse.move(under["x"] + 20, under["y"] + 90, steps=5); p.pg.mouse.up()
-        drew = p.pg.evaluate("() => [strokes.filter((q) => q.start).length, document.querySelector('.mode-side.on').textContent.trim()]")
-        check("...a line begun one, three and six pixels under the lilac tab is drawn, and nothing is turned over", drew == [3, "Pad"], json.dumps(drew))
-        p.ctx.close()
-        # As painted, down a column clear of each word: every line one row of the screen's own pixels, and the one that is up one piece with its paper.
-        from PIL import Image
-        thin = []
+        reads = {}
         for scheme in ("light", "dark"):
-            for dsf in (3, 2, 1):
-                p = Pad(b, **dict(PHONE, device_scale_factor=dsf, color_scheme=scheme))
-                waits.until(p.pg, "() => document.fonts.status === 'loaded' && getComputedStyle(document.getElementById('modeTab')).opacity === '1'", "the tabs at rest")
-                p.pg.wait_for_timeout(400)
-                at = p.pg.evaluate("() => [...document.querySelectorAll('.mode-side')].map((x) => { const r = x.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })")
-                for k, (x, y, w, h) in enumerate(at):
-                    im = Image.open(io.BytesIO(p.pg.screenshot(clip={"x": int(x + (27 if k == 0 else w - 24.1)), "y": y - 3, "width": 1, "height": h + 7}, scale="device"))).convert("RGB")
-                    runs = []
-                    for c in (im.getpixel((dsf // 2, i)) for i in range(im.height)):
-                        if runs and max(abs(a - q) for a, q in zip(runs[-1][0], c)) <= 3:
-                            runs[-1][1] += 1
-                        else:
-                            runs.append([c, 1])
-                    n = [r[1] for r in runs]
-                    light = round(1.1 * dsf)      # (which row its light lies on)
-                    want = [3 * dsf, 1, (h + 4) * dsf - 1] if k == 0 else [v for v in (3 * dsf, 1, light - 1, 1, h * dsf - light - 2, 1, 1, 4 * dsf - 1) if v]
-                    ok = n == want
-                    if not ok:
-                        thin.append([scheme, dsf, k, runs])
+            p = Pad(b, **dict(PHONE, color_scheme=scheme))
+            reads[scheme] = pill.painted(p.pg)
+            p.turn()
+            p.pg.wait_for_timeout(300)
+            reads[scheme] += pill.painted(p.pg)
+            p.ctx.close()
+        check("...its two words read on what is painted behind them at 4.5 to 1 or more, light and dark, on the card and in the groove, whichever side is up", all(min(v) >= 4.5 for v in reads.values()), json.dumps(reads))
+        # The bar at every width, on the Pad's own page and in a post (whose way back is there, and whose button says Add): blank, drawn on, and on the words.
+        tight, seen = [], []
+        for query in ("", "?compose=1&bloob=1"):
+            for w in (320, 344, 360, 375, 393, 430, 640, 1024):
+                p = Pad(b, query=query, viewport={"width": w, "height": 780}, **({"is_mobile": True, "has_touch": True} if w < 641 else {}))
+                got = [pill.room(p.pg)]
+                p.line(y=.3)
+                p.pg.wait_for_timeout(250)
+                got.append(pill.room(p.pg))
+                p.turn(); p.write("Hi")
+                p.pg.wait_for_timeout(350)
+                got.append(pill.room(p.pg))
+                seen.append([w, [g["pill"] for g in got]])
+                tight += [[query, w, k, g] for k, g in zip(("blank", "drawn", "words"), got) if not pill.roomy(g)]
                 p.ctx.close()
-        check("...as painted, light and dark, at one, two and three of the screen's pixels: each line is one row of them (its edge, its light, its foot, the paper's), and under the edge of the one that is up there is nothing but its paper", not thin, json.dumps(thin))
+        check("...and from 320 to 1024 wide, on its own page and in a post, blank, drawn on and on the words, nothing in the bar is over anything else or off its end, and both words are whole: the pill gives way from 144 to 99 and is never put away", not tight, json.dumps(tight or seen)[:900])
+        # A line begun right under the bar is a line, and turns nothing over.
+        p = Pad(b, **PHONE)
+        r, f = p.pg.locator('.sp-side[data-side="bloob"]').bounding_box(), p.pg.locator(".canvas-wrap").bounding_box()
+        for d in (1, 3, 6):
+            p.pg.mouse.move(r["x"] + 40, f["y"] + d)
+            p.pg.mouse.down(); p.pg.mouse.move(r["x"] + 20, f["y"] + 90, steps=5); p.pg.mouse.up()
+        drew = p.pg.evaluate("() => [strokes.filter((q) => q.start).length, document.querySelector('.sp-side[aria-pressed=\"true\"]').textContent.trim()]")
+        check("...a line begun one, three and six pixels into the paper, right under the pill, is drawn, and nothing is turned over", drew == [3, "Pad"], json.dumps(drew))
+        p.ctx.close()
         one = {}
-        for what, q in (("a post", "?compose=1"), ("a face", "?compose=1&face=1"), ("Your hand", "?letters=1"), ("a wrapping paper", "?compose=1&paper=1"), ("a gift's tune", "?compose=1&tune=1")):
+        for what, q in (("a post whose host takes no words", "?compose=1"), ("a comment", "?compose=1&into=comment"), ("a face", "?compose=1&face=1"), ("Your hand", "?letters=1"), ("a wrapping paper", "?compose=1&paper=1"), ("a gift's tune", "?compose=1&tune=1")):
             c = b.new_context(**DESK)
             g = c.new_page()
             g.goto(PAD + q)
-            one[what] = g.evaluate("() => { const t = document.getElementById('modeTab'); return [t.tagName, document.querySelectorAll('.mode-side').length, !!window.skriblSide]; }")
+            one[what] = g.evaluate("() => [document.getElementById('modeTab').tagName, document.querySelectorAll('.side-pill, .sp-side').length, !!window.skriblSide, document.querySelectorAll('.header .brand').length, document.querySelectorAll('.header #tuneBtn').length]")
             c.close()
-        check("...and where the Pad draws for something else it is the one tab it was, with nothing to press", all(v == ["SPAN", 0, False] for v in one.values()), json.dumps(one))
+        check("...and where the Pad draws for something else there is no pill: the bar says whose it is, one small tab says Pad, nothing there turns, and Tune is in the ⋯ there too", all(v == ["SPAN", 0, False, 1, 0] for v in one.values()), json.dumps(one))
 
     @part(2)
     def _():
-        FILM = """(to) => new Promise((ok) => { const out = [], t = document.getElementById('modeTab'), at = () => { const m = t.querySelector('.mode-move'), l = document.getElementById('zoomLayer').getBoundingClientRect(), w = document.getElementById('bloobPaper'), q = w && !w.hidden ? w.getBoundingClientRect() : null, f = document.querySelector('.canvas-wrap').getBoundingClientRect();
-            const g = m && m.getAnimations()[0], k = g && g.effect.getComputedTiming().progress, X = (i) => parseFloat(g.effect.getKeyframes()[i].transform.slice(11)), i = k == null ? 0 : Math.min(29, Math.floor(k * 30));
-            return [m ? m.getBoundingClientRect().left - t.getBoundingClientRect().left : null, l.left - f.left, q ? q.left - f.left : null, f.width, k == null ? null : X(i) + (X(i + 1) - X(i)) * (k * 30 - i), g ? [X(0), X(30)] : null]; };
-            let n = 0; document.querySelector('.mode-side[data-side="' + to + '"]').click(); const go = (now) => { out.push([now, ...at()]); if (n++ < 400 && (!out.some((o) => o[1] != null) || t.querySelector('.mode-move'))) requestAnimationFrame(go); else ok(out); }; requestAnimationFrame(go); })"""
         p = Pad(b)
         p.line()
         p.turn(); p.write(); p.turn("skribl")      # (its files in, its words there)
-        said = []
-        for to in ("bloob", "skribl"):
-            film = p.pg.evaluate(FILM, to)
-            move = [f for f in film if f[1] is not None]
-            xs = [f[1] for f in move]
-            way = 1 if to == "bloob" else -1
-            steps = [(d - a) * way for a, d in zip(xs, xs[1:])]
-            far = abs(xs[-1] - xs[0]) or 1
-            # a step is judged for a frame of ordinary length, by the frames' own clock
-            pace = max(((d[1] - a[1]) * way * 16.7 / max(16.7, d[0] - a[0]) for a, d in zip(move, move[1:])), default=0)
-            both = [abs((f[3] - f[2]) - f[4] * 1.04) for f in move if f[3] is not None]
-            off = [abs(f[1] - f[5]) for f in move if f[5] is not None]
-            said.append(dict(frames=len(move), back=min(steps, default=0), pace=round(pace / far, 3), runs=move[0][6], last=round(xs[-1], 1), off=round(max(off, default=99), 2), apart=round(max(both, default=99), 1)))
-        wide = p.pg.evaluate("() => document.querySelectorAll('.mode-side')[1].offsetLeft")
-        check("the glide: the paper's own tab goes from its word to the one that was pressed, never back, never more than a third of the way in one frame and where it should be by then on every one, the drawing and the words moving as one beside it, both ways",
-              all(s["frames"] >= 8 and s["back"] >= -.6 and s["pace"] <= .34 and s["off"] <= 3 and s["apart"] <= 3 for s in said) and said[0]["runs"] == [0, wide] and said[1]["runs"] == [wide, 0]
-              and said[0]["last"] > wide * .97 and said[1]["last"] < wide * .03, json.dumps([said, wide]))
-        # Its first frame and its last, held, against the page at rest: nothing hops as it sets out or lands, and nothing is left behind (Keep drawing goes
-        # with its drawing). The tabs and the whole paper, on a phone too, whose paper may stand on half a pixel.
-        HELD = """(to) => { const later = window.setTimeout; window.setTimeout = (f, ms, ...a) => later(f, ms === 980 ? 6e4 : ms, ...a);      // (it lands by itself in a second: held, it waits)
-            document.querySelector('.mode-side[data-side="' + to + '"]').click(); return new Promise((ok) => { const go = () => { const m = document.querySelector('.mode-move'); if (!m) return requestAnimationFrame(go); window.setTimeout = later; window.RUNS = document.getAnimations().filter((a) => a.effect.getTiming().duration === 480 && a.effect.getKeyframes().length > 20); hold(0).then(() => ok(RUNS.length)); }; go(); }); }"""
+        said = {to: pill.film(p.pg, to) for to in ("bloob", "skribl")}
+        check("a word pressed: the card goes to it from where it stands and the words' paper comes with it over the drawing (or goes), both ways, never back, never more than a third of the way in one frame, and the letters stay where they are as it goes by",
+              all(pill.glides(m, to) for to, m in said.items()), json.dumps(said))
+        # Its first moment and its last, held, against the page at rest: nothing hops as it sets out or lands. On a phone too, whose paper may stand on half a pixel.
+        HELD = """(to) => { const later = window.setTimeout; window.setTimeout = (f, ms, ...a) => later(f, ms > 700 && ms < 900 ? 6e4 : ms, ...a);      // (it lands by itself in a second: held, it waits)
+            document.querySelector('.sp-side[data-side="' + to + '"]').click(); return new Promise((ok) => { const go = () => { const w = document.getElementById('bloobPaper'); window.RUNS = document.getAnimations().filter((a) => a.effect.getKeyframes().length > 20); if (!RUNS.some((a) => a.effect.target === w)) return requestAnimationFrame(go); window.setTimeout = later; hold(0).then(() => ok(RUNS.length)); }; go(); }); }"""
         from PIL import Image, ImageChops
-        import io
         off, kept = [], p
         for where in ("desk", "phone"):
             if where == "phone":
                 p = Pad(b, **PHONE)
                 p.line(); p.turn(); p.write(); p.turn("skribl")
-            p.pg.wait_for_timeout(2600)      # (what Done said has gone)
+            p.pg.add_style_tag(content="#addTakePill, .toast, .autosave-status { visibility: hidden !important; }")      # (what is on the frame has a fade of its own: asked below)
             p.pg.evaluate("() => { window.hold = (t) => { RUNS.forEach((a) => { a.pause(); a.currentTime = t; }); return new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))); }; }")
-            area = p.pg.evaluate("() => { const f = document.querySelector('.canvas-wrap').getBoundingClientRect(); return { x: 0, y: f.top - 30, width: innerWidth, height: f.height + 34 }; }")
+            area = p.pg.evaluate("() => { const f = document.querySelector('.canvas-wrap').getBoundingClientRect(); return { x: f.left - 4, y: f.top - 4, width: f.width + 8, height: f.height + 8 }; }")
             shot = lambda: Image.open(io.BytesIO(p.pg.screenshot(clip=area))).convert("RGB")  # noqa: B023, E731
 
             def apart(a, z):
                 """The furthest any of the screen's pixels is from what it was, and how many are plainly another colour."""
                 h = ImageChops.difference(a, z).convert("L").histogram()
-                return [max(i for i, v in enumerate(h) if v), sum(h[25:])]
+                return [max(i for i, v in enumerate(h) if v), sum(h[8:])]
             for to in ("bloob", "skribl"):
                 p.pg.mouse.move(5, 5)
+                p.pg.wait_for_timeout(350)
                 rest = shot()
                 n = p.pg.evaluate(HELD, to)
                 first = shot()
-                p.pg.evaluate("() => hold(479.9)")
+                p.pg.evaluate("() => hold(339.9)")
                 last = shot()
                 p.pg.evaluate("() => RUNS.forEach((a) => a.play())")
                 waits.until(p.pg, SIDE.replace("(s)", "()").replace("=== s", f"=== '{to}'"), "the landing")
                 p.pg.evaluate("() => { if (document.activeElement) document.activeElement.blur(); }")
-                p.pg.wait_for_timeout(450)
+                p.pg.wait_for_timeout(350)
                 off.append([where, to, n, apart(rest, first), apart(last, shot())])
-        # (A letter of the pill's is painted a shade apart as it lands: under two hundred pixels of the million.)
-        check("...held at its first moment the page is the page as it was, and at its last as it will rest, tabs, paper, ink and pill: nothing hops, and nothing is left behind", len(off) == 4 and all(o[2] >= 7 and o[3][1] < 200 and o[4][1] < 200 for o in off), json.dumps(off))
+        check("...held at its first moment the paper is the paper as it was, and at its last as it will rest, ground, ink and edge: nothing hops, a desk and a phone", len(off) == 4 and all(o[2] == 3 and o[3][1] < 40 and o[4][1] < 40 for o in off), json.dumps(off))
         p.ctx.close()
         p = kept
         # Under way by itself, in a page that does not read it every frame.
-        p.pg.evaluate("() => { window.SEEN = null; document.querySelector('.mode-side[data-side=\"bloob\"]').click(); const go = () => { if (!document.querySelector('.mode-move')) return requestAnimationFrame(go); let n = 0; const ask = () => { if (n++ < 4) return requestAnimationFrame(ask); SEEN = document.querySelector('.mode-move') ? document.querySelector('.mode-move').getAnimations().map((a) => [a.playState, a.currentTime > 0]) : 'gone'; }; ask(); }; go(); }")
+        p.pg.evaluate("() => { window.SEEN = null; document.querySelector('.sp-side[data-side=\"bloob\"]').click(); const w = document.getElementById('bloobPaper'); const go = () => { if (!w.getAnimations().length) return requestAnimationFrame(go); let n = 0; const ask = () => { if (n++ < 4) return requestAnimationFrame(ask); SEEN = [w, document.getElementById('sideCard')].map((e) => e.getAnimations().map((a) => [a.playState, a.currentTime > 0])); }; ask(); }; go(); }")
         waits.until(p.pg, "() => window.SEEN !== null", "the look")
-        check("...and it is under way a few frames after it begins, with nobody reading it", p.pg.evaluate("() => SEEN") == [["running", True]], json.dumps(p.pg.evaluate("() => SEEN")))
+        check("...and both are under way a few frames after it begins, with nobody reading them", p.pg.evaluate("() => SEEN") == [[["running", True]]] * 2, json.dumps(p.pg.evaluate("() => SEEN")))
         errs = p.errs
         p.ctx.close()
         p = Pad(b, reduced_motion="reduce", **DESK)
-        p.pg.evaluate("() => { window.MOVED = 0; new MutationObserver((l) => l.forEach((m) => m.addedNodes.forEach((e) => { if (e.className === 'mode-move') MOVED++; }))).observe(document.getElementById('modeTab'), { childList: true }); }")
-        p.pg.click('.mode-side[data-side="bloob"]')
-        waits.until(p.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'bloob'"), "the words' side")
-        at = p.pg.evaluate("() => [MOVED > 0, getComputedStyle(document.getElementById('zoomLayer')).visibility, document.getElementById('bloobPaper').hidden, document.querySelector('.mode-side.on').textContent.trim()]")
-        check("...and for somebody who wants no motion it is simply the other side", at == [False, "hidden", False, "Bloob"] and not errs + p.errs, json.dumps([at, errs, p.errs]))
-        # Pressed there and back at once: it ends where it was last asked to be.
+        p.turn()
+        p.pg.evaluate("() => { window.MOVED = 0; const go = () => { MOVED += document.getAnimations().filter((a) => a.effect.getKeyframes().length > 20).length; requestAnimationFrame(go); }; go(); }")
+        p.turn("skribl"); p.turn()
+        at = p.pg.evaluate("() => [MOVED, getComputedStyle(document.getElementById('zoomLayer')).visibility, document.getElementById('bloobPaper').hidden]") + [pill.state(p.pg)["card"]]
+        check("...and for somebody who wants no motion it is simply the other side", at == [0, "hidden", False, 1] and not errs + p.errs, json.dumps([at, errs, p.errs]))
         p.ctx.close()
+        # Pressed there and back at once: it ends where it was last asked to be.
         p = Pad(b)
         p.turn(); p.turn("skribl")
-        p.pg.evaluate("() => { const s = document.querySelectorAll('.mode-side'); s[1].click(); s[0].click(); s[1].click(); s[0].click(); }")
-        waits.until(p.pg, "() => SkriblSides.side() === 'skribl' && !SkriblSides.moving() && !document.querySelector('.mode-move') && !document.body.classList.contains('on-bloob')", "the last one asked for", 6000)
-        four = p.pg.evaluate("() => document.querySelector('.mode-side.on').textContent.trim()")
-        p.pg.evaluate("() => { document.querySelectorAll('.mode-side')[1].click(); const go = () => { const m = document.querySelector('.mode-move'); if (!m) return requestAnimationFrame(go); setTimeout(() => { window.MID = !!document.querySelector('.mode-move'); document.querySelectorAll('.mode-side')[0].click(); }, 100); }; go(); }")
-        waits.until(p.pg, "() => window.MID !== undefined && !SkriblSides.moving() && !document.querySelector('.mode-move') && SkriblSides.side() === 'skribl'", "back again", 6000)
-        mid = p.pg.evaluate("() => [MID, document.querySelector('.mode-side.on').textContent.trim(), SkriblSides.side()]")
-        check("...pressed four times in one breath, or again half way across, it ends on the side that was asked for last", four == "Pad" and mid == [True, "Pad", "skribl"] and not p.errs, json.dumps([four, mid, p.errs]))
+        p.pg.evaluate("() => { const s = document.querySelectorAll('.sp-side'); s[1].click(); s[0].click(); s[1].click(); s[0].click(); }")
+        waits.until(p.pg, "() => SkriblSides.side() === 'skribl' && !SkriblSides.moving() && !document.body.classList.contains('on-bloob')", "the last one asked for", 6000)
+        p.pg.wait_for_timeout(400)
+        four = pill.state(p.pg)
+        p.pg.evaluate("() => { const s = document.querySelectorAll('.sp-side'); s[1].click(); setTimeout(() => { window.MID = SkriblSides.moving(); s[0].click(); }, 170); }")
+        waits.until(p.pg, "() => window.MID !== undefined && !SkriblSides.moving() && SkriblSides.side() === 'skribl'", "back again", 6000)
+        p.pg.wait_for_timeout(400)
+        mid = [p.pg.evaluate("() => MID"), pill.state(p.pg)]
+        rest = lambda q: [q["card"], q["paper"], q["on"], q["side"], q["moving"], q["body"]] == [0, 0, "Pad", "skribl", False, False]  # noqa: E731
+        check("...pressed four times in one breath, or again half way across, it ends on the side that was asked for last, the card there too", rest(four) and mid[0] is True and rest(mid[1]) and not p.errs, json.dumps([four, mid, p.errs]))
+        # Pressed where it is already: it moves a little, that way, and comes back; nothing is turned.
+        nudge = p.pg.evaluate("""() => new Promise((ok) => { const out = [], c = document.getElementById('sideCard'), w = document.querySelector('.sp-well'); document.querySelector('.sp-side').click(); let n = 0; const go = () => { out.push((c.getBoundingClientRect().left - w.getBoundingClientRect().left - .967) / c.getBoundingClientRect().width); if (n++ < 40) requestAnimationFrame(go); else ok([Math.max(...out), out[out.length - 1], SkriblSides.moving(), SkriblSides.side()]); }; requestAnimationFrame(go); })""")
+        check("...the word it is on, pressed, moves the card a little the way it goes, and it comes back", .05 < nudge[0] < .16 and abs(nudge[1]) < .01 and nudge[2:] == [False, "skribl"], json.dumps(nudge))
         p.ctx.close()
+
+        # ---- pushed ----
+        for kw in (PHONE, DESK):
+            where = "a phone" if kw is PHONE else "a desk"
+            p = Pad(b, **kw)
+            p.line(done=False)
+            p.turn() if kw is DESK else (p.pg.click("#recordBtn"), p.turn())
+            p.write(); p.turn("skribl")
+            p.pg.evaluate("() => _padDrawerCtl.open('draw')")
+            waits.settle(p.pg, 600)
+            was = p.pg.evaluate("() => [_padDrawerCtl.current(), recording, recording ? Date.now() - startTime : 0]")
+            t0 = p.pg.evaluate("() => performance.now()")
+            held = pill.push(p.pg, 1 / 3)
+            p.pg.wait_for_timeout(500)
+            now, gone = p.pg.evaluate("() => [_padDrawerCtl.current(), recording, recording ? Date.now() - startTime : 0]"), p.pg.evaluate("() => performance.now()") - t0
+            clock = abs(now[2] - was[2] - gone) < 60 if was[1] else True      # (a take goes on: its clock was never held)
+            check(f"{where}: pushed a third of the way by a finger, the words are as far there as the card (off softly: a quarter), the drawing still the side that is up; let go, it is all as it was, the drawer open and a take's clock running",
+                  abs(held["card"] - .33) <= .03 and .19 <= held["paper"] <= .33 and held["on"] == "Pad" and not held["body"] and rest(pill.state(p.pg)) and now[:2] == was[:2] and clock, json.dumps([held, pill.state(p.pg), was, now, round(gone)]))
+            p.pg.evaluate("() => _padDrawerCtl.open(null)")
+            waits.settle(p.pg, 500)
+            held = pill.push(p.pg, .75)
+            waits.until(p.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'bloob'"), "the words, by a push", 5000)
+            p.pg.wait_for_timeout(350)
+            over = pill.state(p.pg)
+            back = pill.push(p.pg, .4)      # (from there, and let go early: still there)
+            p.pg.wait_for_timeout(450)
+            still = pill.state(p.pg)
+            pill.push(p.pg, .3, steps=3, each=6, wait=0)      # (flicked)
+            waits.until(p.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'skribl'"), "the drawing, by a flick", 5000)
+            p.pg.wait_for_timeout(350)
+            check(f"{where}: ...pushed past the middle it goes on to the words; pushed back less than half way it stays with them; and flicked, it goes",
+                  abs(held["card"] - .75) <= .03 and held["paper"] > .8 and [over["card"], over["paper"], over["on"], over["body"]] == [1, 1, "Bloob", True] and abs(back["card"] - .6) <= .03 and back["on"] == "Bloob" and .55 < back["paper"] < .75
+                  and [still["card"], still["paper"], still["on"], still["body"]] == [1, 1, "Bloob", True] and rest(pill.state(p.pg)) and not p.errs, json.dumps([held, over, back, still, pill.state(p.pg), p.errs]))
+            p.ctx.close()
+        p = Pad(b)
+        p.line(); p.turn(); p.turn("skribl")
+        pill.push(p.pg, .4, let_go=False)
+        p.pg.evaluate("() => document.getElementById('sidePill').dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: 1 }))")
+        p.pg.wait_for_timeout(500)
+        cancelled = pill.state(p.pg)
+        p.pg.mouse.up()
+        p.pg.evaluate("() => { drawing = true; }")
+        under = pill.push(p.pg, .8)
+        p.pg.wait_for_timeout(500)
+        kept = pill.state(p.pg)
+        p.pg.evaluate("() => { drawing = false; }")
+        wrong = pill.push(p.pg, -.5)      # (away from the other side: it is at its end)
+        p.pg.wait_for_timeout(400)
+        check("a push the phone takes away (a call, a swipe of its own) leaves it where it was; it cannot be pushed from under a line being drawn; and the wrong way it does not go", rest(cancelled) and under["paper"] == 0 and rest(kept) and wrong["card"] == 0 and wrong["paper"] == 0 and rest(pill.state(p.pg)) and not p.errs, json.dumps([cancelled, under, kept, wrong, p.errs]))
+        p.ctx.close()
+
+        # ---- the drawing, under its words ----
+        pale = {}
+        for ground, ink in (("#f6f2ea", "#1f1b2e"), ("#f6f2ea", "#ff6f91"), ("#0d0f14", "#f6f2ea")):
+            p = Pad(b, **dict(DESK, device_scale_factor=2))
+            p.pg.evaluate("(v) => { const i = document.getElementById('customBgInput'); i.value = v[0]; i.dispatchEvent(new Event('input', { bubbles: true })); color = v[1]; size = 16; }", [ground, ink])
+            p.line(.3, .3)
+            p.pg.wait_for_timeout(300)
+            r = p.pg.locator(".canvas-wrap").bounding_box()
+            spot = lambda: [list(Image.open(io.BytesIO(p.pg.screenshot(clip={"x": round(r["x"] + r["width"] * fx), "y": round(r["y"] + r["height"] * fy), "width": 1, "height": 1}))).convert("RGB").getpixel((0, 0))) for fx, fy in ((.3, .3), (.7, .7))]  # noqa: B023, E731
+            before = spot()
+            mine = p.pg.evaluate("() => [JSON.stringify(strokes), canvas.toDataURL()]")
+            p.turn()
+            p.pg.wait_for_timeout(400)
+            on = spot()
+            p.write("Hm")
+            word = p.pg.evaluate("() => SkriblSides.words.ink()")
+            p.turn("skribl")
+            p.pg.wait_for_timeout(400)
+            pale[ground + " " + ink] = dict(before=before, on=on, after=spot(), same=mine == p.pg.evaluate("() => [JSON.stringify(strokes), canvas.toDataURL()]"), reads=round(pill.contrast([int(word[i:i + 2], 16) for i in (1, 3, 5)], on[0]), 1), step=round(pill.contrast(on[0], on[1]), 2))
+            p.ctx.close()
+        dark = pale["#f6f2ea #1f1b2e"]["on"][0]
+        check("the drawing stays under its words, pale: there to be seen (1.05 to 1.6 to 1 on its paper), a dark line violet and never grey, a pink one pink, a light one on dark paper violet; the words read over it at 9 to 1; the paper round it is its own colour; and back on the drawing nothing of it has changed",
+              all(v["same"] and v["before"] == v["after"] and v["on"][1] == v["before"][1] and 1.05 <= v["step"] <= 1.6 and v["reads"] >= 9 for v in pale.values()) and dark[2] - dark[1] >= 8 and pale["#f6f2ea #ff6f91"]["on"][0][0] - pale["#f6f2ea #ff6f91"]["on"][0][1] >= 12, json.dumps(pale))
+        # What is on the frame and not on the drawing (Keep drawing) steps back with it, and is there again.
+        p = Pad(b, **PHONE)
+        p.line()
+        waits.until(p.pg, "() => !document.getElementById('addTakePill').hidden", "Keep drawing")
+        ADD = "() => { const e = document.getElementById('addTakePill'), r = e.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return [+(+getComputedStyle(e).opacity).toFixed(1), !!at && e.contains(at)]; }"
+        p.pg.wait_for_timeout(500)
+        steps = [p.pg.evaluate(ADD)]
+        for to in ("bloob", "skribl"):
+            p.turn(to)
+            p.pg.wait_for_timeout(450)
+            steps.append(p.pg.evaluate(ADD))
+        check("...and what stands on the drawing (Keep drawing) steps back with it, out of a finger's reach, and is there again with it", steps == [[1, True], [0, False], [1, True]], json.dumps(steps))
+        p.ctx.close()
+        # THE PILL IS THERE FROM THE FIRST PAINT, and the page's own files are not: pressed while they were on their way, the words' files ran ahead of them and found no page.
+        c = b.new_context(**DESK)
+        slow = [True]
+        c.route("**/static/skribl/editor_draft.js*", lambda r: (r.request.frame.page.wait_for_timeout(0) if False else None, __import__("time").sleep(1.2), r.continue_()) if slow[0] else r.continue_())
+        g = c.new_page()
+        said_ = []
+        g.on("pageerror", lambda e: said_.append(str(e)[:200]))
+        g.goto(PAD, wait_until="commit")
+        g.wait_for_function("() => !!window.SkriblSidePill")
+        early = g.evaluate("() => typeof bloob === 'undefined'")
+        g.click('.sp-side[data-side="bloob"]')
+        waits.until(g, SIDE.replace("(s)", "()").replace("=== s", "=== 'bloob'"), "the words", 9000)
+        g.wait_for_timeout(400)
+        got = pill.state(g)
+        check("a press on the pill before the page's own files have run waits for them, and is a press all the same: the words' side is up, and nothing went wrong", early and [got["card"], got["on"], got["paper"]] == [1, "Bloob", 1] and not said_, json.dumps([early, got, said_]))
+        c.close()
 
     @part(3)
     def _():
@@ -403,7 +459,7 @@ with sync_playwright() as pw:
         # Pad tapped, and drawing at once: the first line is whole, from where the pen was put down.
         p.turn("skribl"); p.pg.keyboard.press("Escape"); p.turn()
         r = p.pg.locator(".canvas-wrap").bounding_box()
-        at = p.pg.locator('.mode-side[data-side="skribl"]').bounding_box()
+        at = p.pg.locator('.sp-side[data-side="skribl"]').bounding_box()
         n, late = p.pg.evaluate("() => strokeGroups.length"), []
         for wait in (0, 120, 300):
             if p.pg.evaluate("() => SkriblSides.side()") != "bloob":
@@ -439,7 +495,7 @@ with sync_playwright() as pw:
                 shut, kept = [True], []      # (held by a switch and let go by turning it, never by a loop in the handler: the file is asked for twice, and on a busy box the second asking was stuck in the first's)
                 slow.route("**/lib/bloobside.js*", lambda r: kept.append(r) if shut[0] else r.continue_())
                 slow.goto(PAD)
-                waits.until(slow, "() => window.__skriblBoot && __skriblBoot.pad && !document.getElementById('modeTab').hidden", "the Pad again")
+                waits.until(slow, "() => window.__skriblBoot && __skriblBoot.pad && !!window.SkriblSidePill", "the Pad again")
                 slow.wait_for_timeout(300)
                 slow.evaluate("() => beginRecording(true)")
                 r = slow.locator(".canvas-wrap").bounding_box()
@@ -455,7 +511,7 @@ with sync_playwright() as pw:
             q.pg.close()
             q = Pad(b, ctx=p.ctx)
             q.pg.wait_for_timeout(500)
-            check("...left on the drawing, it is come back to there, the words behind it", q.pg.evaluate("() => document.querySelector('.mode-side.on').textContent.trim()") == "Pad" and q.words() == POEM, json.dumps(q.words()))
+            check("...left on the drawing, it is come back to there, the words behind it", q.pg.evaluate("() => document.querySelector('.sp-side[aria-pressed=\"true\"]').textContent.trim()") == "Pad" and q.words() == POEM, json.dumps(q.words()))
             q.turn()
             q.pg.keyboard.press("Control+a"); q.pg.keyboard.press("Backspace")
             left = q.flush()
@@ -678,14 +734,14 @@ with sync_playwright() as pw:
             p = Pad(b, ctx=c)
             p.line()
             one = p.flush()["bloob"]
-            p.pg.click('.mode-side[data-side="bloob"]')
+            p.pg.click('.sp-side[data-side="bloob"]')
             waits.until(p.pg, "() => { const t = document.getElementById('toast'); return !t.hidden && /Bloob/.test(t.textContent); }", "it is said", 5000)
-            up = p.pg.evaluate("() => [document.querySelector('.mode-side.on').textContent.trim(), document.body.classList.contains('on-bloob'), document.getElementById('toast').textContent]")
+            up = p.pg.evaluate("() => [document.querySelector('.sp-side[aria-pressed=\"true\"]').textContent.trim(), document.body.classList.contains('on-bloob'), document.getElementById('toast').textContent]")
             p.line(.4, .6, done=False)
             p.pg.close()
             p = Pad(b, ctx=c)
             two = p.pg.evaluate(SLOT)["bloob"]
-            p.pg.click('.mode-side[data-side="bloob"]')
+            p.pg.click('.sp-side[data-side="bloob"]')
             waits.until(p.pg, "() => /Bloob/.test(document.getElementById('toast').textContent)", "said again", 5000)
             stop[0] = False
             p.turn()      # (the same page, asked again)
@@ -872,7 +928,7 @@ with sync_playwright() as pw:
                 p.pg.evaluate("() => keysUp(396)")
                 waits.settle(p.pg, 700)
                 check("...a tap on the paper puts the drawer away and the keyboard stands where it was", p.pg.evaluate("() => [document.getElementById('blSize').hidden, document.activeElement === SkriblSides.words.field]") == [True, True] and p.pg.evaluate(WHERE)["paper"][0] == 36 and not p.errs, json.dumps(p.errs))
-                p.pg.click('.mode-side[data-side="skribl"]')
+                p.pg.click('.sp-side[data-side="skribl"]')
                 p.pg.evaluate("() => keysUp(0)")
                 waits.until(p.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'skribl'"), "the drawing")
                 waits.settle(p.pg, 600)
@@ -1015,7 +1071,7 @@ with sync_playwright() as pw:
         # ...and as the writing stops, with nothing turned and nothing opened (a phone's own check mark).
         p = Pad(b, ctx=c, before=again)
         p.pg.wait_for_timeout(3400)      # (past the moment a page sends what it owed as it opened)
-        waits.until(p.pg, "() => document.querySelector('.mode-side') && !SkriblSavedDrafts.keeping()", "the piece")
+        waits.until(p.pg, "() => document.querySelector('.sp-side') && !SkriblSavedDrafts.keeping()", "the piece")
         p.turn(); p.pg.evaluate("() => { SkriblSides.words.start(); document.execCommand('selectAll'); }"); p.pg.keyboard.type("Last")
         n = len(sent)
         p.pg.evaluate("() => document.activeElement.blur()")
