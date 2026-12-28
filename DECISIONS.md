@@ -80975,6 +80975,10 @@ sentence that says so; and a long title pushed "Just for you" off the end of its
 SHOWN RED: a hundred and three breaks, each on a copy: `verify_findbloob.py` (59 rows, in the merge gate), `verify_socialbloobs.py` (55, in a browser). Fourteen stayed green at first: one was a line nothing needs, and it is out, as three others had gone before it; the rest have rows that go red without them. Both suites on PostgreSQL as well, its letters ordered as
 CI's are.
 
+THE WHOLE BATTERY ON ITS BRANCH (GitHub, 52289904463, on 686e5fcf): twenty-five jobs green and four red, over three rows. ONE WAS THIS PIECE'S: the files a drawing with words loads grew by 2,280 bytes, and their ceiling is raised with its reason (`verify_jsstrip.py`, 29,421). ONE A CHECK'S OLD RACE, in `verify_bloobpost`
+on a PostgreSQL lane: it heard the site's answer a moment before the post was written down, and asked for the words too soon; made to happen by a commit held up for a second, red with the same words, and green mended (it keeps an answer once it has gone out). ONE A LOOK HELD UP on a busy
+machine, `verify_musictall`'s glide within 400 ms ("a look held 382ms"), nothing this touches.
+
 WHAT IT DOES TO THE PAD AND FLIP: nothing in either. What they draw and write is found alike.
 AGAINST THE PILLARS: powerful, a line somebody half remembers leads back to the drawing it was written behind; playful, the paper turns over to it by itself; simple, the words you typed are lit in both places; kind, what is just for you is found by you, and says so. DOES IT HELP SOMEBODY BECOME MORE FULLY
 THEMSELVES? Yes: what they wrote to themselves can be come back to.
