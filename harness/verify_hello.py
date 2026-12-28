@@ -1221,7 +1221,7 @@ def _site_rows(bb, at_site, at_other):
     check("TWO TABS ON EACH EDITOR'S OWN PAGE, a drawing and its words, at both addresses, phone and desk, light and dark: Pad and Bloob, Flip and Bloob, one width, "
           "28 tall, in the middle of the paper and on its straight edge, their foot its top edge; the one that is up in the paper's own colour as "
           "painted, its word at 4.5 to 1 or more; and they are pressed, where the one tab never was",
-          len(pairs) == 8 and not bad, "; ".join(bad[:2]) or "; ".join(said[:2] + said[-2:]))
+          len(pairs) == 16 and not bad, "; ".join(bad[:2]) or "; ".join(said[:2] + said[-2:]))
     # ...AND IT STAYS WHERE IT IS (the mock's find: placed by the bar's own
     # things each time, it hopped 40px as the first line began, the mark
     # having given way to the take's readout, and back at Done). Read once with

@@ -80606,6 +80606,15 @@ and with a sheet open over the words, two things were wrong on Blooby that day: 
 BROWSER'S OWN UNDO took back the last word instead: it works on the words' field from anywhere); and CTRL+Z AFTER MOVING SIZE, SPEED OR THICKNESS did nothing, the slider having the keyboard still. On the
 words' side a key is the words' or nobody's (`lib/bloobside.js`), for both editors.
 
+CAUGHT BY RUNNING ALL OF IT BEFORE IT WENT IN, here and on its own branch, where the Pad's had been run after:
+- THE FOOT OF POST WAS BLOOB'S. Each tab took nine pixels over its head from a finger, whatever stood there. Under a tall flip on a phone that was the lowest five of the Post button itself, so a press there
+  turned the paper over and posted nothing; on the Pad, the rest of the 44 a finger is owed under Play and Post. A tab takes what the bar's buttons leave now, to a whole finger's 44 where there is the room
+  (over a square flip on the owner's phone there is), and nothing of a button's own (`lib/modetab.js` reach).
+- HALF A PIXEL, A SECOND LATE. The paper is put on whole pixels as the tabs come, which on a slow phone is a second after it is first seen: it moved. The early fit does it before the first frame now, both
+  editors (`lib/chromefit.js` whole; `_skribl_fit_early.html`).
+- WHAT WAS THE CHECKS': `verify_hello` and `verify_a11y` knew one tab on Flip; `verify_drawerside` measured the paper where the pages are the wider and decide the slide, by the owner's rule of Dec 10;
+  `verify_bigcanvas` and `verify_drawfull` held Flip to the size before the tabs' twelve pixels (in full screen on a 1920 by 1080, 914 by 687 for 932 by 699); `verify_surfaces` counts what both editors keep.
+
 WHAT IS A LITTLE DIFFERENT on Flip, said to the owner with the pictures: the two tabs ask 12px more over the paper than the one did, as in the Pad, so a flip as tall as its screen allows is 2 in a
 hundred smaller (676 by 507 on a desk, for 692 by 519); on the owner's phone a square flip is the size it was.
 
