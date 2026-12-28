@@ -401,10 +401,9 @@ def _later(path):
     is held to the same question. The list's own script reads some of them too (it starts How it works'
     search), so its text is a reader."""
     body = re.sub(r"\{#.*?#\}", "", path.read_text(encoding="utf-8"), flags=re.S)
-    if "_skribl_vendor.html" not in body:
-        return [], ""
-    vend = re.sub(r"\{#.*?#\}", "", (_TPL / "_skribl_vendor.html").read_text(encoding="utf-8"), flags=re.S)
-    return re.findall(r"skribl_asset\('([^']+)'\)\s*\|\s*tojson", vend), vend
+    # (And _skribl_sides.html's, since Dec 28: the words' side of the paper, which turns it as far as the pill has been pushed, is lib/sidepill.js's reader.)
+    vend = "".join(re.sub(r"\{#.*?#\}", "", (_TPL / n).read_text(encoding="utf-8"), flags=re.S) for n in ("_skribl_vendor.html", "_skribl_sides.html") if n in body)
+    return re.findall(r"skribl_asset\('([^']+)'\)\s*\|\s*tojson", vend) + re.findall(r"side_script='([^']+)'", body), vend
 
 
 def _unread(asset, siblings):

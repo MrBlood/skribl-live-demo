@@ -252,8 +252,16 @@ with sync_playwright() as p:
             up, n = pg.evaluate(WHERE), pg.evaluate(TELL)
             line = (n["caret"]["y"] + 0.4 * n["cap"]) * n["k"] - n["scroll"] + pg.evaluate("() => B.view.getBoundingClientRect().top")
             word = "a tall paper" if tall else "the paper"
-            check(f"the keyboard up: the bar is away, {word} is at the top, the tools stand on the keys and the line being written is over them",
-                  up["typing"] and up["bar"][1] <= 0 and up["stage"][0] == 8 and up["dock"][1] == 416 and line <= up["dock"][0] and (not tall or up["view"] <= up["dock"][0]), json.dumps([up, round(line)]))
+            check(f"the keyboard up: the bar is where it was, {word} is right under it, the tools stand on the keys and the line being written is over them",
+                  up["typing"] and up["bar"] == rest["bar"] and up["stage"][0] == up["bar"][1] + 8 and up["dock"][1] == 416 and line <= up["dock"][0] and (not tall or up["view"] <= up["dock"][0]), json.dumps([up, round(line)]))
+            # (A keyboard that leaves less than 120px to write in under the bar, a phone's on its side: the bar goes, and comes back as there is room.)
+            pg.evaluate("() => keysUp(600)")
+            waits.settle(pg, 500)
+            low = pg.evaluate(WHERE)
+            pg.evaluate("() => keysUp(396)")
+            waits.settle(pg, 500)
+            check(f"...one that leaves no room to write under the bar: the bar is away, {word} at the top, and it is there again with the room",
+                  low["bar"][1] <= 0 and low["stage"][0] == 8 and low["dock"][1] == 212 and pg.evaluate(WHERE) == up, json.dumps([low, pg.evaluate(WHERE)]))
             pg.evaluate("() => { B.field.blur(); keysUp(0); }")
             waits.settle(pg, 500)
             check(f"...and gone: {word}, the bar and the tools are where they were", pg.evaluate(WHERE) == rest, json.dumps([rest, pg.evaluate(WHERE)]))

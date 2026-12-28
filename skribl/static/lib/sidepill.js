@@ -11,6 +11,7 @@
  *   SkriblSidePill.to(k)            the card goes to side k (0 the drawing, 1 its words) from wherever it stands
  *   SkriblSidePill.glide(e, ms, f)  an element on the same clock and by the same path as the card: f(0..1) is what it looks like on the way
  *   SkriblSidePill.MS               how long a whole way takes
+ *   SkriblSidePill.whole()          the paper on whole pixels now, by whoever has just given it another size (lib/drawers.js): not a moment after it has landed
  *
  * AND THE PAPER LIES ON WHOLE PIXELS (rests, below), where it can be turned over. */
 (function (global) {
@@ -129,7 +130,7 @@
      (Dec 27). ONLY ONCE IT RESTS, so a drawer that carries it is not followed frame by frame; and always the same way from where it would lie by itself, so it
      comes back to where it was. The early fit did it before the first frame (lib/chromefit.js whole). */
   var frame = doc.querySelector('.canvas-wrap, .flip-wrap'), host = frame && frame.parentNode, calm = 0;
-  function whole() { return !global.scrollY && global.getComputedStyle(host).transform === 'none' && global.SkriblChromeFit.whole(frame); }
+  function whole() { return !!(frame && global.SkriblChromeFit) && !global.scrollY && global.getComputedStyle(host).transform === 'none' && global.SkriblChromeFit.whole(frame); }
   function rests() {
     clearTimeout(calm);
     calm = setTimeout(function () {
@@ -143,5 +144,5 @@
     doc.addEventListener('transitionend', function (e) { if (/^(transform|left)$/.test(e.propertyName) && e.target.contains(frame)) rests(); });
   }
 
-  global.SkriblSidePill = { to: to, glide: glide, MS: MS, now: now, el: el };
+  global.SkriblSidePill = { to: to, glide: glide, MS: MS, now: now, el: el, whole: whole };
 })(window);

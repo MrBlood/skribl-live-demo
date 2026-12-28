@@ -2351,10 +2351,9 @@ if (playScrub) {
 // is why the header brand collapses correctly on a shared link.
 (function initBrandFit() {
   const brand = document.querySelector('.brand, .side-pill');      // (the pill gives way by itself, to 99px, and is never put away)
-  const brandText = brand && brand.querySelector(':scope > span');
   const actions = document.getElementById('actions');
   const header = document.querySelector('.header');
-  if (!brand || !brandText || !actions || !header) return;
+  if (!brand || !actions || !header) return;
   // NOT `scrollWidth > clientWidth`. That detects the cluster pushing PAST the
   // header's edge -- but on a phone the header's controls are laid out ON TOP
   // of the wordmark, so nothing pushes past anything: at 375 the tune glyph
