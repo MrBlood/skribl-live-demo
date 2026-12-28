@@ -51,8 +51,8 @@ from PIL import Image  # noqa: E402
 
 OWN = owndb.fresh(os.path.join(tempfile.mkdtemp(prefix="skribl-bloobread-"), "words.db"))
 os.environ.update({"DATABASE_URL": OWN.url, "SECRET_KEY": "harness-bloobread-suite", "SKRIBL_CSRF_PROTECT": "1", "SKRIBL_RATE_MAX_POSTS": "1000000",
-                   "SKRIBL_RATE_MAX_ATTEMPTS": "1000000", "SKRIBL_SOCIAL_HOME_HOSTS": "localhost", "BLOOBY_LOCK": "0", "SKRIBL_SOCIAL_BLOOBS": "1"})
-for _k in ("SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES"):
+                   "SKRIBL_RATE_MAX_ATTEMPTS": "1000000", "SKRIBL_SOCIAL_HOME_HOSTS": "localhost", "BLOOBY_LOCK": "0"})
+for _k in ("SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_SOCIAL_BLOOBS"):
     os.environ.pop(_k, None)
 
 from werkzeug.serving import make_server  # noqa: E402

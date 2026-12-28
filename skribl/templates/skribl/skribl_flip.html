@@ -535,7 +535,7 @@
      has the exact reproduce command). Until this file is present GIF export shows
      a friendly message, so a missing file never breaks anything else.
      Classic script: it must execute before flip.js below. #}
-  {% with help_which='how-flip' ~ ('-post' if compose else '') %}{% include 'skribl/_skribl_vendor.html' %}{% endwith %}
+  {% with help_which='how-flip' ~ ('-post' if compose else '') ~ ('-bloob' if bloob_goes else '') %}{% include 'skribl/_skribl_vendor.html' %}{% endwith %}
   {% include 'skribl/_skribl_bloob_keep.html' %}
   {% if two_sides %}{% with side_script='flip_bloob.js' %}{% include 'skribl/_skribl_sides.html' %}{% endwith %}{% endif %}
   <script src="{{ skribl_asset('lib/marks.js') }}" defer></script>

@@ -69,17 +69,15 @@ def takes_bloobs():
     """WHETHER A POST HERE TAKES ITS DRAWING'S OWN WORDS, its Bloob (FUTURE.md
     6az, step 3), so whether the editors offer it: the second tab in a post's
     Pad and Flip, and the Post sheet's "Goes with it" or "Just for me".
-    SKRIBL_SOCIAL_BLOOBS in the app's config or its environment, OFF until a
-    post shows them too: the sheet says "Anyone who can see the drawing can
-    read it", and until then nobody could. (What a post was handed is kept
-    either way: posts.post_new.)"""
+    On, since a post shows them too (step 4). SKRIBL_SOCIAL_BLOOBS=0 in the
+    app's config or its environment puts it away without a deploy: no post is
+    offered any then, and what posts have already is read as before."""
     import os
     from flask import current_app
-    from .drawback import _ON
     v = current_app.config.get("SKRIBL_SOCIAL_BLOOBS")
     if v is None:
         v = os.environ.get("SKRIBL_SOCIAL_BLOOBS", "")
-    return str(v).strip().lower() in _ON
+    return str(v).strip().lower() not in ("0", "off", "false", "no")
 
 
 def skribl_post_target(editor_path):

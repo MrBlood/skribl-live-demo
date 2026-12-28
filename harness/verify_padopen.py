@@ -366,8 +366,8 @@ with sync_playwright() as p:
             # arrive with Ask's home filled and its search alive.
             for name, path, menu, row, ready, late in (("the Pad", "/skribl-pad", "#menuBtn", "#helpItem", "pad", "lib/helpsearch.js"),
                                                        ("Flip", "/flip", "#moreBtn", "#miInfo", "flip", "lib/helpsearch.js"),
-                                                       ("the Pad, its pages the late ones", "/skribl-pad", "#menuBtn", "#helpItem", "pad", "help/pages/how-pad.js"),
-                                                       ("Flip, its pages the late ones", "/flip", "#moreBtn", "#miInfo", "flip", "help/pages/how-flip.js")):
+                                                       ("the Pad, its pages the late ones", "/skribl-pad", "#menuBtn", "#helpItem", "pad", "help/pages/how-pad"),
+                                                       ("Flip, its pages the late ones", "/flip", "#moreBtn", "#miInfo", "flip", "help/pages/how-flip")):
                 c = b.new_context(**PHONE)
                 pg = c.new_page()
                 errs, held, shut = [], [], [True]

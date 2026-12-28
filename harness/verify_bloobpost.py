@@ -290,6 +290,7 @@ with sync_playwright() as pw:
 
     @part(1)
     def _():
+        app.config.pop("SKRIBL_SOCIAL_BLOOBS", None)      # (as the site is, nobody having said anything of it)
         s = See(b)
         fr = s.make()
         t = fr.evaluate(TABS)
@@ -348,6 +349,24 @@ with sync_playwright() as pw:
         s = See(b).go("/explore")
         fr = s.make()
         off = fr.evaluate(TABS)
+        # HOW IT WORKS says it as it is, on each page: in a post, on the Pad's own page, and where posts take none.
+        HOW = r"""async () => { await skriblLoadHelp(); const p = [...document.querySelectorAll('#helpDrawer .help-pill')].find((x) => x.textContent.trim() === 'Bloob'), d = p && p.parentNode.querySelector('.help-desc').textContent;
+          return d && [/Goes with it/.test(d) && /Just for me/.test(d), /doesn\u2019t carry them yet/.test(d), /in your drafts/.test(d)]; }"""
+        how = [fr.evaluate(HOW)]
+        switch(True)
+        for path in ("/skribl-pad", "/flip"):
+            s.pg.goto(BASE + path)
+            s.pg.wait_for_function("() => window.__skriblBoot && !document.getElementById('modeTab').hidden")
+            how.append(s.pg.main_frame.evaluate(HOW))
+        for kind in ("pad", "flip"):
+            t_ = See(b)
+            how.append(t_.make(kind).evaluate(HOW))
+            t_.close()
+        switch(False)
+        s.pg.goto(BASE + "/skribl-pad")
+        s.pg.wait_for_function("() => window.__skriblBoot && !document.getElementById('modeTab').hidden")
+        how.append(s.pg.main_frame.evaluate(HOW))
+        check("How it works says what a post here does with them, in a post and on the editors' own pages, and nothing where there are none", how == [None, [True, False, True], [True, False, True], [True, False, False], [True, False, False], [False, True, True]], json.dumps(how))
         s.pg.goto(BASE + "/skribl-pad")
         s.fr = s.pg.main_frame
         s.fr.wait_for_function("() => window.__skriblBoot && !document.getElementById('modeTab').hidden")

@@ -1032,6 +1032,7 @@ rather than a shared rule.
 | `keyregistry.js` | Flip | lib/keyregistry.js — what is bound to which key, and whether two things answer at once. |
 | `labels.js` | Pad+Flip+library+gallery+host gallery | WORDS IN A BUTTON SIT IN THE MIDDLE BY THEIR CAPITALS, in any font. |
 | `learncard.js` | Pad+Flip | The card on the button: help where the question is (owner, after v323: "Can we combine them so we get the best, most helpful yet unobtrusive?", then "All yes" to the button cards mock). |
+| `linksides.js` | player | THE LINK PAGE'S PAPER, TURNED OVER TO ITS WORDS (FUTURE.md 6az, step 4): /s/<id>, for a drawing with words on its back that whoever opened it may read. |
 | `looptrim.js` | Pad+Flip+player | Loop trim clamping — the rule both editors apply six times between them. |
 | `lostlift.js` | Pad+Flip | A stroke whose lift never came — the two editors only, never the player. |
 | `marks.js` | Pad+Flip+library+gallery | The app's marks for controls a script builds: plus, minus, close, check, arrow, chev, cloned from the <template id="skriblMark-NAME"> that _skribl_marks.html puts on the page, so a script and a template draw the same mark from one source. |
@@ -1062,7 +1063,7 @@ rather than a shared rule.
 | `palette.js` | Pad+Flip | The pen palette — one list, both editors. |
 | `paperdraws.js` | player+in-post | A PAPER THAT DRAWS ITSELF (Wrap, step 3, Before Play; DECISIONS.md, "Wrap, mocked", answer 6), on the link page and on a card (the in-post player). |
 | `paperpick.js` | Pad+Flip | The papers on a new drawing's empty canvas, said: a tap is the draw drawer's own pick, and a stroke that starts on one is a stroke (THE PAPER, SAID: the owner's B, Dec 11; DECISIONS.md, "The paper, said"). |
-| `papertabs.js` | Pad+Flip+in-post | THE TWO TABS OF A PAPER: a drawing on one side, its words, its Bloob, on the other (FUTURE.md 6az; the owner's yes to them drawn, Dec 27). |
+| `papertabs.js` | Pad+Flip+player+in-post | THE TWO TABS OF A PAPER: a drawing on one side, its words, its Bloob, on the other (FUTURE.md 6az; the owner's yes to them drawn, Dec 27). |
 | `pendingcards.js` | Pad+Flip | The file rows of the Photo and Music drawers -- the drop area until a file is added, then the file itself and its bin -- with the "re-add your file" cards and the tab dots that hint media is waiting: one implementation for both editors. |
 | `penswoosh.js` | Pad+Flip | The pen SWOOSH — the pen button drawn as the stroke it will make. |
 | `photoblur.js` | Pad+Flip+player+library+in-post | A background photo's blur, in the drawing's own pixels and with no rim at its edges, wherever it shows. |
@@ -1115,7 +1116,7 @@ rather than a shared rule.
 | `toolshelf.js` | Pad+Flip | Tool shelf + overflow tray — shared by Pad and Flip. |
 | `tooltip.js` | Pad+Flip+library+gallery+host gallery | Styled tooltips, replacing the browser's. |
 | `tostudio.js` | Pad+Flip | WHAT THE STUDIO IS OWED, KEPT WHOLE UNTIL IT HAS IT (Dec 26; both editors). |
-| `twosides.js` | in-post | A POST'S PAPER, TURNED OVER TO ITS WORDS (FUTURE.md 6az, step 4; the owner's "Yes to all" to it drawn, Dec 27). |
+| `twosides.js` | player+in-post | A POST'S PAPER, TURNED OVER TO ITS WORDS (FUTURE.md 6az, step 4; the owner's "Yes to all" to it drawn, Dec 27). |
 | `videopage.js` | Pad+Flip | YOUR VIDEO: the page of the Export sheet a video is seen on before it is made. |
 | `videorecord.js` | Pad+Flip | The video both editors make where WebCodecs cannot make an MP4: ONE exporter. |
 | `watchfull.js` | Pad+Flip | Full screen in the editors: the drawing as big as the screen goes, while it plays. |

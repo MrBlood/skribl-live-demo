@@ -8693,7 +8693,7 @@ back of a drawing in the Pad or Flip can go in its post.
   cheap on the gallery page"): the Gallery, a profile's tiles and the Studio
   are as they were.
 
-THE SWITCH. `SKRIBL_SOCIAL_BLOOBS=1` in the site's settings (`compose.py`
-takes_bloobs). OFF until a post shows them too, since the sheet says that
-anybody can read them. Off, the editors are as they were and the Pad's own
-sheet says that the words stay.
+THE SWITCH. On. `SKRIBL_SOCIAL_BLOOBS=0` in the site's settings (`compose.py`
+takes_bloobs) puts it away with no deploy: the editors are as they were and the
+Pad's own sheet says that the words stay; what posts have already is read as
+before. (`harness/verify_bloobpost.py`, `harness/verify_bloobread.py`.)

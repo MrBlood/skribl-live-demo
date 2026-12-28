@@ -522,7 +522,7 @@
        the exact reproduce command) — same file and same `window.gifenc` global
        Flip loads, so both surfaces run one version. Until this file is present the
        GIF option simply disables itself with a hint — nothing else breaks. #}
-  {% with help_which='how-pad' ~ ('-post' if compose else '-hand' if letters else '') %}{% include 'skribl/_skribl_vendor.html' %}{% endwith %}
+  {% with help_which='how-pad' ~ ('-post' if compose else '-hand' if letters else '') ~ ('-bloob' if bloob_goes else '') %}{% include 'skribl/_skribl_vendor.html' %}{% endwith %}
   {% include 'skribl/_skribl_bloob_keep.html' %}
   {% if two_sides %}{% with side_script='editor_bloob.js' %}{% include 'skribl/_skribl_sides.html' %}{% endwith %}{% endif %}
   <script src="{{ skribl_asset('lib/marks.js') }}" defer></script>

@@ -26,7 +26,8 @@ true now, and not kept, as a stale ?v= of a file is answered. Nothing is
 remembered between the two, so any worker of any server can answer.
 
 `which` says what the page is, where that changes the words: a drawing in a
-host's composer, and Your hand, keep nothing in a Studio.
+host's composer, and Your hand, keep nothing in a Studio; and whether the
+posts made there take the words on the back of the paper (`-bloob`).
 """
 import gzip
 import hashlib
@@ -36,9 +37,11 @@ from flask import current_app, render_template, request, url_for
 from .brand import page_brand, page_words
 from .studiolink import page_studio
 
-#: which: (Flip's, inside a host's composer, on Your hand)
-WHICH = {"how-pad": (False, False, False), "how-pad-post": (False, True, False), "how-pad-hand": (False, False, True),
-         "how-flip": (True, False, False), "how-flip-post": (True, True, False)}
+#: which: (Flip's, inside a host's composer, on Your hand, what its paper's back does: "stays" with the drawing, "goes" with its post, or there is none)
+WHICH = {"how-pad": (False, False, False, "stays"), "how-pad-bloob": (False, False, False, "goes"), "how-pad-hand": (False, False, True, None),
+         "how-pad-post": (False, True, False, None), "how-pad-post-bloob": (False, True, False, "goes"),
+         "how-flip": (True, False, False, "stays"), "how-flip-bloob": (True, False, False, "goes"),
+         "how-flip-post": (True, True, False, None), "how-flip-post-bloob": (True, True, False, "goes")}
 
 #: What stands between the template's three parts.
 BETWEEN = "<!--/-->"
@@ -53,10 +56,10 @@ def script(which, brand, studio):
     """The file's bytes: it puts How it works' pages in the drawer the page holds, once, and says so ('skribl:help' on
     the document) to what dresses a part of them: the Help cards switch's words (lib/learncard.js), Recolor's drop in
     the pen's colour (lib/recolor.js)."""
-    flip = WHICH[which][0]
+    flip, post, _hand, back = WHICH[which]
     under, full, book = render_template(
         "skribl/_skribl_help.html", kind="flip" if flip else "pad", W=page_words(brand, flip),
-        skribl_brand=brand, skribl_studio=studio, bloob=which in ("how-pad", "how-flip")).split(BETWEEN)      # (the Pad's own page and Flip's have the paper's back)
+        skribl_brand=brand, skribl_studio=studio, bloob=back, in_post=post).split(BETWEEN)
     return ("(function(d){var w=d.getElementById('helpDrawer'),p=w&&w.querySelector('.help-drawer-inner'),"
             "l=d.getElementById('helpLost');if(!p||d.getElementById('helpWatch'))return;if(l)l.remove();"
             "p.insertAdjacentHTML('beforeend'," + _quoted(under) + ");"
@@ -80,7 +83,7 @@ def register(bp):
         """How it works' pages for the Pad or Flip, as a script that puts them in its drawer."""
         if which not in WHICH:
             return current_app.response_class("", status=404, mimetype="text/javascript")
-        _flip, post, hand = WHICH[which]
+        _flip, post, hand, _back = WHICH[which]
         body = script(which, page_brand(composing=post), None if post or hand else page_studio())
         same = request.args.get("v") == _bust(body)
         resp = current_app.response_class(body, mimetype="text/javascript")
