@@ -1,5 +1,5 @@
 /* A pictured desk, 1440 by 789, made of the real app's own pieces; shown at --k of its size. */
-.desk { position: relative; width: 1440px; height: 789px; overflow: hidden; transform-origin: 0 0; font: 600 12px/1 Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f7f5fc; -webkit-user-select: none; user-select: none; }
+.desk { position: relative; width: 1440px; height: 789px; overflow: hidden; overflow: clip; transform-origin: 0 0; font: 600 12px/1 Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f7f5fc; -webkit-user-select: none; user-select: none; }
 .desk.dark { background: #0d1017; }
 .desk, .desk * { -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !important; box-sizing: border-box; }
 .desk img { position: absolute; display: block; -webkit-user-drag: none; pointer-events: none; }

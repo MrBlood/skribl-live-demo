@@ -32,7 +32,7 @@ p{{margin:0;padding:8px 0 0;text-wrap:pretty;max-width:66ch}}.t>p{{max-width:66c
 .seg button{{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-height:40px;border-radius:20px;font-weight:650;font-size:15px;line-height:40px;text-align:center;color:var(--soft);-webkit-tap-highlight-color:transparent}}
 .seg button[aria-pressed=true]{{background:var(--lilac);color:var(--ink)}}
 .seg button:focus-visible{{outline:3px solid var(--deep);outline-offset:2px}}
-.near,.whole{{position:relative;overflow:hidden;margin-top:14px}}
+.near,.whole{{position:relative;overflow:hidden;overflow:clip;margin-top:14px}}
 .near .desk,.whole .desk{{position:absolute;left:0;top:0}}
 .whole{{margin:8px 16px 0;border-radius:8px}}
 @media(min-width:760px){{.far{{display:none}}.near{{margin-left:16px;margin-right:16px;border-radius:14px;box-shadow:0 0 0 1px var(--line)}}}}
