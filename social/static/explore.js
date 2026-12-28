@@ -106,7 +106,7 @@
      says so of the drawings). */
   function empties() {
     var key = grid.children.length ? '' : who ? who
-      : !shown.q ? (blank ? '' : shown.sort === 'moving' ? 'moving' : shown.show) : (box && box.querySelector('.fp-row, .post-card') ? 'search-people' : 'search');
+      : !shown.q ? (blank ? '' : shown.sort === 'moving' ? 'moving' : shown.show) : (box && box.querySelector('.fp-row, .post-card, .fb-row') ? 'search-people' : 'search');
     Array.prototype.forEach.call(nones, function (n) { n.hidden = n.getAttribute('data-gal-none') !== key; });
   }
   /* The tiles fade out (social.css, .gal-swap.is-out); this waits for them

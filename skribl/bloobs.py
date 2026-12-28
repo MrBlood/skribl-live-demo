@@ -49,6 +49,9 @@ taken it back.
   * bloob_for(public_id, v)    (post, words) for the person looking; read_bloob
                                is the same for a host (skribl.read_bloob)
   * said_for_all(post_ids)     the words everybody can read, for a report
+  * search_bloobs(q, v)        the drawings whose words say it, to join to a
+                               host's own posts (skribl.search_bloobs), and
+                               bloob_line, the line of them that does
 
 WHERE THE TABLE IS NOT THERE (a host that took this code and has not run the
 revision), nothing here touches it, asked once per engine as papers.py asks. A
@@ -362,6 +365,119 @@ def read_bloob(public_id, *, viewer_id=None):
     that makes a new post of an old one (its maker's own) has them here, with
     the look they are opened again with."""
     return bloob_for(public_id, viewer_id)[1]
+
+
+# ---- Found ------------------------------------------------------------------
+
+#: A SEARCH READS WORDS AS SOMEBODY REMEMBERS THEM, in a Bloob and in what is
+#: asked alike. These are put aside: a phone's keyboard curls an apostrophe, a
+#: desk's leaves it straight, somebody in a hurry leaves it out, and a line may
+#: be asked for in quotation marks...
+_ASIDE = "'\u2019\u2018\"\u201c\u201d"
+#: ...and each of these is only a space between two words: nobody remembers a
+#: poem's commas, or where its lines ended.
+_GAPS = "\n\t\u00a0\u2028,.;:!?\u2026-\u2013\u2014()"
+#: How much of a long line a result shows before what was found, and in all.
+_LEAD, _SHOWN = 28, 160
+
+
+def _asked(q):
+    """The words of a search, as those of a Bloob are read by one."""
+    return "".join(" " if c in _GAPS else c for c in str(q or "") if c not in _ASIDE).split()
+
+
+def search_bloobs(q, *, viewer_id=None, link_only=False):
+    """WHAT A BLOOB SAYS, FOUND (FUTURE.md 6az, step 5): the drawings whose
+    own words hold `q`, as a SUBQUERY for a host to join to its own posts, so
+    its search is one query on its own rows, by its own rules, paged by its
+    own cursor. One row per drawing: its public id as `skribl_id`, `text` (all
+    its words; bloob_line says which of them were found) and `just_me`.
+
+    NEVER ONE THAT IS JUST FOR ITS MAKER, EXCEPT TO ITS MAKER: `viewer_id` is
+    the person looking, as the host hands Skribl its current user id, or None
+    for nobody, and `just_me` is True on those of theirs, so a page can say
+    that nobody else is shown it. For anybody else there is no row, and
+    nothing says that there might have been.
+
+    link_only   of the ones that go with their drawing, the link-only
+                (unlisted) ones too, and not only the public: FOR A HOST THAT
+                JOINS THEM TO POSTS OF ITS OWN, whose rows say who is shown a
+                post. In no list otherwise: that is what link-only is.
+
+    What is private, or a host holds back, is its maker's alone, and a drawing
+    that was changed is its newest version. describe_posts, for the ones a
+    host shows, applies the visibility policy as every read does.
+
+    HOW IT READS THEM: as somebody remembers them. `q` anywhere, in any case,
+    whatever commas, dashes and line ends there are between its words, its
+    apostrophes put aside (_ASIDE, _GAPS). Nothing asked finds nothing, and so
+    does a site where the table is not there.
+
+        said = skribl.search_bloobs("the moss", viewer_id=me.id, link_only=True)
+        rows = (sa.select(Post, said.c.text, said.c.just_me)
+                .join(said, said.c.skribl_id == Post.skribl_id)
+                .order_by(Post.created_at.desc()))
+    """
+    p, b, words = SkriblPost, SkriblPostBloob, _asked(q)
+    if not words or not bloobs_ready():      # (the same three columns, and no row: the table is not named where it is not there)
+        return (sa.select(p.public_id.label("skribl_id"), p.public_id.label("text"), sa.false().label("just_me"))
+                .where(sa.false()).subquery("skribl_bloobs_found"))
+    flat, like = b.text, " ".join(words)
+    for c in _ASIDE:
+        flat = sa.func.replace(flat, c, "")
+    if " " in like:
+        for c in _GAPS:
+            flat = sa.func.replace(flat, c, " ")
+        for _ in range(3):                   # (up to eight in a row are one: a verse's end is two or three)
+            flat = sa.func.replace(flat, "  ", " ")
+    for c in "\\%_":
+        like = like.replace(c, "\\" + c)
+    own = p.user_id == normalise_user_id(viewer_id) if viewer_id is not None else sa.false()
+    listed = p.visibility.in_(("public", "unlisted") if link_only else ("public",))
+    return (sa.select(p.public_id.label("skribl_id"), b.text.label("text"), (b.who != "all").label("just_me"))
+            .join(b, b.post_id == p.id)
+            .where(p.replaced_by.is_(None), flat.ilike(f"%{like}%", escape="\\"),
+                   sa.or_(own, sa.and_(b.who == "all", listed)))
+            .subquery("skribl_bloobs_found"))
+
+
+def _found(text, q):
+    """Where `q` first stands in the words, (start, end), read as search_bloobs
+    reads them; None where it does not."""
+    aside, gap = f"[{re.escape(_ASIDE)}]*", f"[\\s{re.escape(_ASIDE + _GAPS)}]+"
+    said = [aside.join(re.escape(c) for c in w) for w in _asked(q)]
+    hit = re.search(gap.join(said), text, re.IGNORECASE) if said else None
+    return hit.span() if hit else None
+
+
+def bloob_line(text, q):
+    """THE LINE THAT WAS FOUND, for a search's result (search_bloobs):
+    {"before", "said", "after"}, which side by side are the line, `said` the
+    words as they were written, and "at": [start, end], where those stand in
+    the whole, counted as a browser counts (UTF-16), so the page that shows
+    the drawing can light them (skribl_inline's `data-find`).
+
+    A long line (a story has no lines to break it) is shown from a few words
+    before what was found, "\u2026" for the rest; and what was found across
+    two has " / " where the first one ended, as a poem is quoted. Where `q` is
+    not to be found again, the first line there is, with nothing `said` and
+    None for "at"."""
+    hit = _found(text, q)
+    if hit is None:
+        a = b = len(text) - len(text.lstrip())
+    else:
+        a, b = hit
+    end = text.find("\n", b)
+    before, after = text[text.rfind("\n", 0, a) + 1:a].lstrip(), text[b:len(text) if end < 0 else end].rstrip()
+    if len(before) > _LEAD:
+        cut = before[-_LEAD:]
+        before = "\u2026" + (cut[cut.index(" ") + 1:] if " " in cut.rstrip() else cut)
+    room = max(0, _SHOWN - len(before) - (b - a))
+    if len(after) > room:
+        cut = after[:room]
+        after = (cut[:cut.rindex(" ")] if " " in cut.strip() else cut).rstrip() + "\u2026"
+    return {"before": before, "said": re.sub(r"\s*\n\s*", " / ", text[a:b]), "after": after,
+            "at": [_units(text[:a]), _units(text[:b])] if hit else None}
 
 
 def said_for_all(post_ids):

@@ -17,6 +17,10 @@
  * AND THEY STAY WORDS: over the ink lies the same text, unseen, each line where its ink is, to be chosen and copied, as it was typed, line breaks
  * and all; and once more, whole, for whoever hears a page. A character no lettering has is seen there, in the phone's own face.
  *
+ * OPENED ON ITS WORDS (skribl_inline's `bloob_at`, on the tabs as `data-at`: a search found a line of them): the drawing is there first, as ever, and
+ * the paper turns over as they come. They are there whole, and those that were looked for are lit until they are written out. One in its wrapping
+ * paper is opened first.
+ *
  * WHERE HOW THEY WERE WRITTEN IS NOT KEPT (`as`), they are there to read in plain letters, and there is nothing to play.
  *
  *   SkriblTwoSides.card(el, me, tabs, line, o)   `el` the drawing's box, `me` its player, `tabs` its two tabs, just before it, `line` its line, after.
@@ -37,6 +41,7 @@
     if (!T || !line || tabs._two) return;
     tabs.classList.toggle('is-in', !!(o && o.inside));
     var up = 0, want = 0, going = false, B = null, coming = null, seen = false, ran = [false, false], fill, ink, edge, fit = null;
+    var at = /^(\d+)-(\d+)$/.exec(tabs.getAttribute('data-at'));      // (opened on its words, those of them lit: the header)
     tabs._two = { side: function () { return up ? 'bloob' : 'skribl'; }, words: function () { return B; } };
 
     /* ---- Where they stand: on the paper's edge, in its middle, and in its colour ---- */
@@ -133,6 +138,7 @@
       new global.MutationObserver(function () {
         var on = box.classList.contains('is-playing');
         press.textContent = on ? 'Pause' : 'Write it out';
+        if (on || box.classList.contains('is-paused')) dark();
         if (on) follow();
       }).observe(box, { attributes: true, attributeFilter: ['class'] });
     }
@@ -165,6 +171,23 @@
         at.map(function (e) { return e.offsetWidth; }).forEach(function (r, i) { if (r && at[i]._wide) at[i].style.transform = 'translateY(-1em) scaleX(' + (at[i]._wide * k / r).toFixed(4) + ')'; });
       };
     }
+
+    /* WHAT A SEARCH FOUND OF THEM, lit where it stands and in view, for as long as they are all there to be read. */
+    function light(i, j) {
+      var page = B.view.firstElementChild, all = page.getBoundingClientRect(), first = null;
+      [].forEach.call(page.querySelectorAll('.skribl-words-line, .bw-plain'), function (e) {
+        var n = e.firstChild, a = Math.max(0, i - (e._at || 0)), b = Math.min(n ? n.length : 0, j - (e._at || 0)), r = doc.createRange();
+        if (a >= b) return;
+        r.setStart(n, a); r.setEnd(n, b);
+        [].forEach.call(r.getClientRects(), function (c) {
+          var m = make('i', 'skribl-words-lit', page);
+          m.style.cssText = 'left:' + (c.left - all.left) / all.width * 100 + '%;top:' + (c.top - all.top) / all.height * 100 + '%;width:' + c.width / all.width * 100 + '%;height:' + c.height / all.height * 100 + '%';
+          first = first || m;
+        });
+      });
+      if (first) B.view.scrollTop = first.offsetTop - B.view.clientHeight / 3;
+    }
+    function dark() { [].forEach.call(B.view.querySelectorAll('.skribl-words-lit'), function (e) { e.remove(); }); }
 
     /* The line being written is in view, and the paper goes up under it as one thing: a little of the way at each frame, never a hop. Moved by a
        hand on the way, it is that hand's until they are written again. */
@@ -207,8 +230,9 @@
         B.box.hidden = false;
         if (k) {
           if (!B.been) { B.view.scrollTop = 0; if (write) to.seek(0); }
-          B.been = true;
           if (fit) fit();
+          if (!B.been && at) light(+at[1], +at[2]);
+          B.been = true;
         }
         lineTo(k);
         T.glide({ tabs: tabs, frame: el, sides: [el.querySelector('canvas') || el.firstElementChild, B.box], still: still.matches }, up, k, function () {
@@ -262,6 +286,7 @@
       global.setTimeout(function () { if (!B) ask(); }, 700);      // (once its drawing is well under way)
     }
     watched();
+    if (at && !tabs.hidden) turn(1);
     new global.MutationObserver(watched).observe(el, { attributes: true, attributeFilter: ['class'] });
     el.addEventListener('transitionend', function (e) { if (e.target === el) show(); });      // (its line may change as its drawing comes: the link page's)
     if (global.ResizeObserver) { var ro = new global.ResizeObserver(show); ro.observe(el); ro.observe(el.parentNode); }

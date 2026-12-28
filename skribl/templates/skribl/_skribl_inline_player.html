@@ -208,7 +208,7 @@
   <div class="skribl-inline-err" hidden></div>
 {%- endmacro %}
 
-{% macro skribl_inline(public_id, alt='', bp='skribl', canvas_w=None, canvas_h=None, progress=true, title=None, line=true, line_info=None, line_waits=false, marks=None, full=false, full_meta=None, api=None, poster=None, label=None, wrap=None, sharp=false, comes_off=None, ground=None, bloob=none) -%}
+{% macro skribl_inline(public_id, alt='', bp='skribl', canvas_w=None, canvas_h=None, progress=true, title=None, line=true, line_info=None, line_waits=false, marks=None, full=false, full_meta=None, api=None, poster=None, label=None, wrap=None, sharp=false, comes_off=None, ground=None, bloob=none, bloob_at=none) -%}
 {# is-muted and is-silent are the pre-script truth: sound is off by default, and
    nothing yet knows whether this Skribl has any. inlineplayer.js clears
    is-silent when the payload turns out to carry a loop.
@@ -318,7 +318,12 @@
     for such a box alone. The room the tabs stand in is the box's own margin,
     from the first paint (papertabs.css), so nothing moves when they come.
     Only where the drawing has a line; None, and the box is as it always was,
-    to the byte. #}
+    to the byte.
+    `bloob_at` ("12-16", what a search found: bloobs.bloob_line's `at`) opens
+    it ON ITS WORDS: the drawing is there first, as ever, and the paper turns
+    over as they come, whole, those letters of them lit until they are written
+    out ("0-0": none). For a page about one drawing, which does not then begin
+    to play it. #}
 {%- set shaped = line and canvas_w and canvas_h %}
 {%- set whole = sharp and shaped and not poster %}
 {%- set wrapped = wrap is mapping %}
@@ -328,7 +333,7 @@
 {%- endif %}
 {%- if bloob and line %}
 <link rel="stylesheet" href="{{ skribl_asset('papertabs.css') }}">
-{%- set two = " data-skribl-two=\"" ~ url_for(bp ~ '.skribl_bloob', public_id=public_id) ~ "\"" ~ (" style=\"--tab-fill: " ~ ground ~ "\"" if ground else "") %}
+{%- set two = " data-skribl-two=\"" ~ url_for(bp ~ '.skribl_bloob', public_id=public_id) ~ "\"" ~ (" data-at=\"" ~ bloob_at ~ "\"" if bloob_at else "") ~ (" style=\"--tab-fill: " ~ ground ~ "\"" if ground else "") %}
 {% call paper_tabs('Skribl', more=two|safe, their='the') %}
 <template>
 {{ words_box() }}
