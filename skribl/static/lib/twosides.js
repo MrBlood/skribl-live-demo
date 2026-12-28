@@ -113,7 +113,7 @@
       B.player = global.SkriblInline.attach(box, { version: 2, playbackMode: 'replay', pauseMode: 'keep', playSpeed: 1, canvasSize: { cssWidth: w, cssHeight: L.tall }, background: { color: fill }, frames: [{ strokes: S }] },
         { dpr: Math.max(.5, Math.min(Math.max(1, sharp), Math.sqrt(MOST / (w * L.tall)))) });
       box.hidden = true;
-      if (B.player) B.player.ground = me.ground;
+      if (B.player) { B.player.ground = me.ground; B.player.back = me; me.back = B.player; }
       // (A drag that has chosen some of the words is no tap on the paper.)
       box.addEventListener('click', function (e) { var s = global.getSelection && global.getSelection(); if (s && !s.isCollapsed && box.contains(s.anchorNode)) { e.stopPropagation(); e.preventDefault(); } }, true);
       ['wheel', 'touchmove'].forEach(function (k) { view.addEventListener(k, function () { B.hand = true; }, { passive: true }); });

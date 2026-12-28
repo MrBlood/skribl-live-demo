@@ -2242,8 +2242,10 @@
       /* One post plays at a time. An AMBIENT player (How it works' silent
        * examples, attach(el, p, { ambient: true })) is outside that rule both
        * ways: it stops nothing when it starts, and a post starting does not
-       * stop it, so a panel of examples can loop together. */
-      if (!me.ambient) for (var i = 0; i < players.length; i++) if (players[i] !== me && !players[i].ambient) players[i].settle();
+       * stop it, so a panel of examples can loop together. NOR IS THE OTHER
+       * SIDE OF ITS OWN PAPER another post (`back`, lib/twosides.js): a drawing
+       * turned over waits where it was. */
+      if (!me.ambient) for (var i = 0; i < players.length; i++) if (players[i] !== me && players[i] !== me.back && !players[i].ambient) players[i].settle();
       /* Mid-race the drawing is not where it was pointed yet, and the first
        * frame would draw the rest of the way at once: the freeze the race is
        * there to avoid. The box says it plays now, the sound is unlocked now,
