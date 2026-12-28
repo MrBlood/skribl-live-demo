@@ -24,7 +24,7 @@
   --floor: linear-gradient(180deg, #ded6f3, #eae2ff); --shade: rgba(158, 141, 218, .8); --rim: rgba(158, 141, 218, .36);
   --wall: linear-gradient(90deg, rgba(120, 101, 190, .42), rgba(120, 101, 190, 0) 20px), linear-gradient(180deg, #7865be 6px, #b6abdc 60px, #d8d0ef 60%, #f5f3fd 97%);
   --lip: 0 2.2px 1.6px rgba(255, 255, 255, .95), 0 -1.8px 1.6px rgba(84, 66, 150, .22); --gap: rgba(58, 40, 128, .60); --cast: rgba(58, 40, 128, .46); --word: #55459b; }
-.dark.way-a .st { --floor: linear-gradient(180deg, #171427, #19162b); --shade: rgba(3, 3, 8, .96); --rim: rgba(3, 3, 8, .42);
+.dark:is(.way-a, .way-d) .st { --floor: linear-gradient(180deg, #171427, #19162b); --shade: rgba(3, 3, 8, .96); --rim: rgba(3, 3, 8, .42);
   --wall: linear-gradient(90deg, rgba(3, 3, 8, .82), rgba(3, 3, 8, 0) 24px), linear-gradient(180deg, #020206 8px, #2a2540 60px, #3c365a 60%, #564e7f 97%);
   --lip: 0 2.2px 1.6px rgba(255, 255, 255, .26), 0 -1.8px 1.6px rgba(0, 0, 0, .5); --gap: rgba(0, 0, 2, .88); --cast: rgba(0, 0, 2, .8); --word: #b9afe4; }
 :is(.way-a, .way-d) .art { position: absolute; left: 0; top: 0; width: 300%; height: 300%; transform: scale(calc(1 / 3)); transform-origin: 0 0; border-radius: calc(var(--r) * 3); }
