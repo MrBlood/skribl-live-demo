@@ -1,0 +1,41 @@
+T = "skribl/static/lib/twosides.js"; P = "skribl/static/inlineplayer.js"; C = "skribl/static/papertabs.css"; M = "skribl/templates/skribl/_skribl_inline_player.html"; W = "social/static/watch.js"; S = "social/static/social.css"; F = "skribl/static/lib/postfull.js"; FB = "skribl/static/lib/fullbar.js"; SF = "skribl/static/lib/smartfade.js"; D = "skribl/describing.py"; BW = "skribl/static/lib/bloobwatch.js"
+B = [
+ ("busy3", T, "      if (going || up === k) return;\n", "", "4"),
+ ("changed", T, "        if (want !== k) { going = false; if (want !== up) turn(want); return; }\n", "", "10"),
+ ("after", T, "          if (want !== k) { turn(want); return; }\n", "", "4"),
+ ("stillwrite", T, "write = !!to && !still.matches && (", "write = !!to && (", "11"),
+ ("clean", T, " if (write) to.seek(0); }", " }", "4"),
+ ("sets", T, "          T.set(tabs, k);\n", "", "3"),
+ ("resized", T, "    if (global.ResizeObserver) { var ro = new global.ResizeObserver(function () { show(); if (up && fit) fit(); }); ro.observe(el); ro.observe(el.parentNode); }\n", "", "11"),
+ ("resizefit", T, "show(); if (up && fit) fit(); });", "show(); });", "11"),
+ ("slow", T, "      var slow = global.setTimeout(function () { bloob.setAttribute('aria-busy', 'true'); }, 200);\n", "      var slow = 0;\n", "10"),
+ ("unslow", T, "        bloob.removeAttribute('aria-busy');\n", "", "10"),
+ # the player
+ ("srcs", P, "if (TWO_SRC && two && two.hasAttribute('data-skribl-two')) Promise.all", "if (TWO_SRC) Promise.all", "2"),
+ ("line_", P, "el._line || el.nextElementSibling", "el.nextElementSibling", "3"),
+ ("opennow", P, "      if (now) { c.remove('is-waiting'); return; }", "      if (now) { c.remove('is-waiting'); }", "3"),
+ ("copies", P, "&& !(wrote && state === 'idle')) seekCache", ") seekCache", "6"),
+ ("hands", P, "    var hands = wrote ? brief : ps.length < 2", "    var hands = ps.length < 2", "3"),
+ ("drag1", P, "return !wrote && (!me.up || me.up() === me); });", "return (!me.up || me.up() === me); });", "5"),
+ ("drag2", P, "return !wrote && (!me.up || me.up() === me); });", "return !wrote; });", "5"),
+ # laid out
+ ("few", BW, "        if (far) pts = fewer(pts, far * cap, .002 * cap);\n", "", "6"),
+ ("coarse", BW, ".002 * cap);", ".05 * cap);", "7"),
+ ("farther", BW, "step = Math.max(1.2, cap * (far || 0.035))", "step = Math.max(1.2, cap * 0.035)", "6"),
+ ("wideline", BW, "wide: end, from: T0", "from: T0", "5"),
+ ("typewide", BW, "      var end = (r.type || []).reduce(function (m, q) { return Math.max(m, (q[1] + q[2]) / 1000 * cap); }, 0);\n", "      var end = 0;\n", "6"),
+ # full screen
+ ("stagetabs", F, "    if (two && two.hasAttribute('data-skribl-two')) st.appendChild(two);\n", "", "8"),
+ ("fromline", F, "    if (p && p.classList.contains('skribl-inline-line')) p = p.previousElementSibling;      // (the words' own line, after the drawing's)\n", "", "8"),
+ ("sidenow", F, "    function now() { return pl.up ? pl.up() : pl; }\n", "    function now() { return pl; }\n", "8"),
+ ("notplay", F, "        if (now() === pl && !pl.state().loaded) pl.play();\n", "        if (!pl.state().loaded) pl.play();\n", "8"),
+ ("unband", FB, "      if (wired && wired.unband) wired.unband();      // (its own line back to it: the paper was turned over, or this is the end)\n", "", "8"),
+ ("outside2", SF, "y > a.bottom) return out;\n", "y > a.bottom) return m;\n", "8"),
+ ("onwrap", FB, "      on: wrap,\n", "", "8"),
+ # told
+ ("whoall", "skribl/bloobs.py", "    return \"all\" if who == \"all\" else \"me\" if _owns(post, viewer_id) else None\n", "    return \"all\" if who == \"all\" else \"me\"\n", "1"),
+ ("noline", M, "{%- if bloob and line %}", "{%- if bloob %}", "1"),
+ ("describe", D, "bloob=bloob_shown(r[0], r[-1], viewer_id) if words else None)", "bloob=None)", "1"),
+ ("sharpat", D, "r[-2 if words else -1]", "r[-1]", "1"),
+ ("theirs", M, "their='the') %}", ") %}", "2"),
+]
