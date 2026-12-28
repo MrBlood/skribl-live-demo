@@ -57,7 +57,8 @@ with sync_playwright() as pw:
         for way in WAYS:
             for place in ("home", "post", "pad", "desk"):
                 q.evaluate("([w, p]) => { document.querySelector(`#which [data-way='${w}']`).click(); document.querySelector(`#where [data-place='${p}']`).click(); const r = document.querySelector('#ph').getBoundingClientRect(); scrollTo(0, r.top + scrollY - (p === 'desk' ? 200 : 0)); }", [way, place]); q.wait_for_timeout(420); rest = q.screenshot()
-                press = (lambda n: q.evaluate("(n) => MOCK.there.stage.querySelector(`[data-side='${n}']`).click()", n)) if place == "desk" else (lambda n: q.locator(f'#ph [data-side="{n}"]').last.tap())
+                # (the pen on a post is drawing: a dot on its way is pressed where it is, not waited for)
+                press = (lambda n: q.evaluate("(n) => MOCK.there.stage.querySelector(`[data-side='${n}']`).click()", n)) if place == "desk" or (way, place) == ("pen", "post") else (lambda n: q.locator(f'#ph [data-side="{n}"]').last.tap())
                 press(1); q.wait_for_timeout(500); mid = q.screenshot(); q.wait_for_timeout(2300); a = q.evaluate(THERE); open_ = q.screenshot(); press(0); q.wait_for_timeout(2100); z = q.evaluate(THERE)
                 say(there(a, z), f"{way} {place}: there and back {'' if there(a, z) else (a, z)}"); shots += [rest, mid, open_] if place in ("post", "pad") else [rest] if place == "home" else [open_]
         picture(f"{TH}-places" + (("-" + WAYS[0]) if len(WAYS) < 5 else ""), shots, 430, 8)
