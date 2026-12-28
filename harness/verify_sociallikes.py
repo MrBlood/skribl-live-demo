@@ -966,12 +966,13 @@ LINE_BOXES = r"""(sel) => { const root = document.querySelector(sel), t = root.q
 # painted: which one, its middle, its size, its opacity, its ground colour,
 # the time (T, the page's clock), and where the playhead is drawn then (head,
 # the middle of the line's playhead mark, and the scrubber's width).
-RISE = r"""([sel, ms]) => { window.__rf = []; const root = document.querySelector(sel), t0 = performance.now(); let n = 0;
-  const step = () => { const T = performance.now(), hd = root.querySelector('.rl-head'), sc = root.querySelector('.skribl-inline-scrub');
+RISE = r"""([sel, ms]) => { window.__rf = []; window.__rt = []; const root = document.querySelector(sel), t0 = performance.now(); let n = 0;
+  const step = (ts) => { const T = performance.now(), hd = root.querySelector('.rl-head'), sc = root.querySelector('.skribl-inline-scrub');
     const head = hd ? hd.getBoundingClientRect().left + 1 : null, bw = sc ? sc.getBoundingClientRect().width : null;
+    window.__rt.push(ts);
     root.querySelectorAll('.lk-rise, .lk-glow').forEach(e => { if (!e.__k) e.__k = ++n;
-      const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
-      window.__rf.push({ T, t: Math.round(T - t0), k: e.__k, c: e.className, x: r.left + r.width / 2, y: r.top + r.height / 2,
+      const r = e.getBoundingClientRect(), cs = getComputedStyle(e), go = e.getAnimations()[0];
+      window.__rf.push({ T, ts, set: go && go.startTime !== null ? go.startTime : ts, t: Math.round(T - t0), k: e.__k, c: e.className, x: r.left + r.width / 2, y: r.top + r.height / 2,
                          w: Math.round(r.width * 100) / 100, h: Math.round(r.height * 100) / 100, o: +cs.opacity,
                          bg: cs.backgroundColor, head, bw }); });
     if (T - t0 < ms) requestAnimationFrame(step); };
@@ -1043,26 +1044,41 @@ def dot_pixels(pg, sel):
     return out
 
 
-def rise_of(fs, dot):
+def rise_of(fs, dot, frames):
     """A heart rising from `dot`, read on every frame (RISE): it starts at the
     dot, fades in (never whole on its first frame, no frame more than half its
     strength at once), rises about 30px over many frames (none carries a
     quarter of the way), never grows past its 14px, and is gone in about a
-    second."""
+    second.
+
+    BY THE FRAMES' OWN CLOCK, each step judged for a frame of ordinary length,
+    the first from when the heart set out (WORKING-AGREEMENTS, "A step of a
+    glide"): read after a frame seven frames long it is seven frames on, and
+    has not hopped. (Main red after #1583, a row older than that rule: one dark
+    heart in 32 frames where there are 60, "9.38" in one read.) So it is gone
+    between the last frame that had it and the first that did not (`frames`:
+    every frame's time, with a heart in it or none)."""
     one = [f for f in fs if fs and f["k"] == fs[0]["k"]]
     if not one or not dot:
         return {"ok": False, "seen": len(one), "dot": bool(dot)}
+    at = [one[0]["set"]] + [f["ts"] for f in one]
+    long = [max(1.0, (q - p) / (1000 / 60)) for p, q in zip(at, at[1:])]
     pos = [dot["cy"]] + [f["y"] for f in one]
     rise = max(dot["cy"] - f["y"] for f in one)
     steps = [abs(q - p) for p, q in zip(pos, pos[1:])]
     ops = [0.0] + [f["o"] for f in one]
-    out = {"frames": len(one), "rise": round(rise, 2), "moving": len([s for s in steps if s > 0.05]),
-           "step": round(max(steps), 2), "first": round(one[0]["o"], 3),
-           "o_step": round(max(abs(q - p) for p, q in zip(ops, ops[1:])), 3),
-           "grow": round(max(max(f["w"], f["h"]) for f in one) - 14, 2), "life": round(one[-1]["T"] - one[0]["T"]),
-           "from": [round(one[0]["x"] - dot["cx"], 2), round(one[0]["y"] - dot["cy"], 2)]}
-    out["ok"] = (26 <= rise <= 34 and out["moving"] >= 20 and out["step"] <= 0.25 * rise and out["first"] < 0.5
-                 and out["o_step"] < 0.5 and out["grow"] <= 0.5 and 850 <= out["life"] <= 1150
+    moving = [n for d, n in zip(steps, long) if d > 0.05]
+    after = [t for t in frames if t > at[-1]]
+    out = {"frames": len(one), "rise": round(rise, 2), "moving": len(moving), "worth": round(sum(moving), 1),
+           "longest": round(max(long), 1), "read": round(max(steps), 2),
+           "step": round(max(d / n for d, n in zip(steps, long)), 2), "first": round(one[0]["o"] / long[0], 3),
+           "o_step": round(max(abs(q - p) / n for p, q, n in zip(ops, ops[1:], long)), 3),
+           "grow": round(max(max(f["w"], f["h"]) for f in one) - 14, 2),
+           "life": [round(at[-1] - at[0]), round(after[0] - at[0]) if after else None],
+           "from": [round(one[0]["x"] - dot["cx"], 2), round((one[0]["y"] - dot["cy"]) / long[0], 2)]}
+    out["ok"] = (26 <= rise <= 34 and out["moving"] >= 8 and out["worth"] >= 20 and out["step"] <= 0.25 * rise
+                 and out["first"] < 0.5 and out["o_step"] < 0.5 and out["grow"] <= 0.5
+                 and bool(after) and out["life"][0] <= 1150 and out["life"][1] >= 850
                  and abs(out["from"][0]) < 0.6 and -3 < out["from"][1] <= 0.6)
     return out
 
@@ -2582,12 +2598,12 @@ with sync_playwright() as p:
                 peak = pg.evaluate(RISE_PAINT, sel)
                 shot = Image.open(io.BytesIO(pg.screenshot())).convert("RGB") if peak else None
                 pg.wait_for_timeout(1100)
-                fs = pg.evaluate("() => window.__rf")
+                fs, times = pg.evaluate("() => [window.__rf, window.__rt]")
                 pg.evaluate("() => SkriblInline.mount(document.querySelector('.post-page > .post-art'))[0].pause()")
                 after = pg.evaluate(DOTS, sel)
                 close_ctx(ctx, pg)
                 d5 = dots["dots"][0] if dots["dots"] else None
-                glides[scheme] = rise_of([f for f in fs if f["c"] == "lk-rise"], d5)
+                glides[scheme] = rise_of([f for f in fs if f["c"] == "lk-rise"], d5, times)
                 stays[scheme] = bool(d5) and [(d["x"], d["n"], d["op"]) for d in after["dots"]] == [
                     (d["x"], d["n"], d["op"]) for d in dots["dots"]]
                 paper = px(shot, peak["paper"][0], peak["paper"][1]) if peak else None
@@ -2706,7 +2722,7 @@ with sync_playwright() as p:
                         " const p = SkriblInline.mount(document.querySelector('.post-page > .post-art'))[0];"
                         " p.setLoop(true); p.seek(0); p.setRate(16); p.play(); }")
             pg.wait_for_timeout(3700)
-            fs = pg.evaluate("() => window.__rf")
+            fs, times = pg.evaluate("() => [window.__rf, window.__rt]")
             mk = pg.evaluate("() => window.__mk")
             pg.evaluate("() => SkriblInline.mount(document.querySelector('.post-page > .post-art'))[0].pause()")
             close_ctx(ctx, pg)
@@ -2714,21 +2730,28 @@ with sync_playwright() as p:
             for f in fs:
                 if f["c"] == "lk-rise":
                     rs.setdefault(f["k"], []).append(f)
-            born = sorted(v[0]["T"] for v in rs.values())
+            # WHEN EACH SET OUT: in the frame before the first that shows it (its
+            # dot is reached in a frame's own work, and it is there in the next).
+            # One frame held up is not hearts too close, nor one that is late.
+            was = {k: max((t for t in times if t < v[0]["ts"]), default=v[0]["ts"]) for k, v in rs.items()}
+            born = sorted(was.values())
             gaps = [q - p for p, q in zip(born, born[1:])]
             air = max((len({f["k"] for f in fs if f["c"] == "lk-rise" and f["T"] == T}) for T in {f["T"] for f in fs}), default=0)
             # NEVER LATE, judged by the playhead itself: each heart starts at a
             # dot, and on its first frame the playhead is at that dot or just
             # past it: by three frames of the playhead's travel at 16x, worked
             # out from this line's width and the piece's length (about 3px when
-            # the heart took room on the line; the line is wider since Nov 13).
+            # the heart took room on the line; the line is wider since Nov 13),
+            # and by as much more as that first frame was late.
             # Not by the events: a host can send one again, late. (The busy
             # piece's last like is 3% before its end, so no heart is born as the
             # playhead comes round.)
             behind = [round(v[0]["head"] - v[0]["x"], 2) for v in rs.values() if v[0]["head"] is not None]
             at_dot = all(any(abs(v[0]["x"] - d["cx"]) < 1 for d in busy["dots"]) for v in rs.values())
             per_frame = busy["w"] / (busy["play"] / 16) * (1000 / 60) if busy.get("play") else 1
-            fresh = at_dot and len(behind) == len(rs) and all(0 <= d <= 3 * max(1, per_frame) for d in behind)
+            late = [max(1.0, (v[0]["ts"] - was[k]) / (1000 / 60)) for k, v in rs.items() if v[0]["head"] is not None]
+            fresh = at_dot and len(behind) == len(rs) and all(0 <= d <= (2 + n) * max(1, per_frame)
+                                                              for d, n in zip(behind, late))
             check("calm at 16x: on a busy drawing (40 likes, %d dots) the playhead reaches dots by the dozen, and at"
                   " most three hearts are in the air, each a third of a second or more after the one before, each"
                   " rising from a dot just reached (never late)" % len(busy["dots"]),
@@ -2736,7 +2759,7 @@ with sync_playwright() as p:
                   and fresh,
                   json.dumps({"dots": len(busy["dots"]), "reached": len(mk), "hearts": len(rs), "most in the air": air,
                               "closest": round(min(gaps or [0])), "fresh": fresh, "behind the playhead": behind,
-                              "a frame's travel": round(per_frame, 2)}))
+                              "a frame's travel": round(per_frame, 2), "longest first frame": round(max(late or [0]), 1)}))
             # NOTHING ELSE MOVES on Home's card while a heart rises from its line,
             # and a heart takes no tap: one on the drawing where it is pauses it.
             ctx, pg = browser_as(b, wim)

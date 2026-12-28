@@ -817,9 +817,11 @@ blank page as full, imports that parsed but did not import.)
   and verify_socialposts' fade, which had 0.1 to spare.) It was in
   verify_socialfollow's pill until Dec 24 (main red after #1526, a fade's step
   of 0.65: made to happen with one frame held up before its read, then
-  mended). The same clock is still in three of verify_socialdrawback's
-  recorders (FRAMES21, GLIDE22, and the card that grows): mend each when it
-  is red, by that recipe.
+  mended), and in verify_sociallikes' rising heart until Dec 28 (main red after
+  #1583: a page held up is put on the browser from outside the suite, at a
+  glide's start, middle and end). The same clock is still in three of
+  verify_socialdrawback's recorders (FRAMES21, GLIDE22, and the card that
+  grows): mend each when it is red, by that recipe.
 - **A CHECK WAITS FOR THE THING, NEVER FOR A PAUSE OF ITS OWN CHOOSING**, when
   the thing is another program's to bring: a list filled as its answers come,
   a drawing an editor hands back. A pause is a guess, and a busy runner

@@ -1874,6 +1874,15 @@ def register(bp, skribl_blueprint="skribl"):
                  "sk": sk, "who": who}
         return _post_page(cards([entry], me)[0], me)
 
+    def letters_at():
+        """OPENED ON ITS WORDS (?bloob=12-16: a row of Search's Bloobs,
+        gallery.bloob_rows): which of the letters of the drawing's own words
+        were found, for its player to turn the paper over to and light
+        (skribl_inline's `bloob_at`). None for a page opened as any other, and
+        for anything that is not two numbers."""
+        said = request.args.get("bloob") or ""
+        return said if re.fullmatch(r"[0-9]{1,5}-[0-9]{1,5}", said) else None
+
     def _post_page(card, me):
         """A post's page, or a drawing's: the draw-backs on it and its
         comments (a post's, or since the owner's yes on Nov 12, a drawing's:
@@ -1926,7 +1935,8 @@ def register(bp, skribl_blueprint="skribl"):
                                        else url_for("social.static", filename="blooby-icon-512.png"))
         return _page("post.html", here="post", card=card, backs=backs, backs_shown=shown, backs_hidden=hidden,
                      backs_every=every, start=start, share_url=public_origin() + card["url"], token=csrf_token(), cm=cm,
-                     lk=lk, signin_here=url_for("social.signin", next=card["url"]), share_pic=share_pic)
+                     lk=lk, signin_here=url_for("social.signin", next=card["url"]), share_pic=share_pic,
+                     bloob_at=letters_at())
 
     def _seen_post(public_id):
         """(its card, me) for a post this viewer may see, or None: as gone to

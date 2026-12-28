@@ -76,6 +76,10 @@ body.has-two .canvas-wrap:not(:fullscreen, .is-immersive-page) { border-radius: 
 .skribl-words-line, .skribl-words-type { position: absolute; white-space: pre; transform-origin: 0 50%; transform: translateY(-1em); }
 .skribl-words-type { pointer-events: none; -webkit-user-select: none; user-select: none; }
 .skribl-words-lines ::selection { background: var(--words-chosen); }
+/* What a search found of them (lib/twosides.js light), in the light chosen words have. */
+.skribl-words-lit { position: absolute; border-radius: 4px; background: var(--words-chosen); pointer-events: none; animation: skribl-words-lit .4s ease-out; }
+@keyframes skribl-words-lit { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .skribl-words-lit { animation: none; } }
 .skribl-words-play { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
 .skribl-inline.is-words:has(.skribl-words-play:focus-visible) { outline: 2px solid var(--words-ring); outline-offset: -4px; }
 .skribl-inline.is-plain-words { cursor: default; }

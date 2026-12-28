@@ -80874,3 +80874,107 @@ for that one ask: a step back or a stamp from a revision nobody here knows still
 do is logged, and the site is served on). It had been given the same at first, and the whole battery said why not: the site may not reach into Skribl for it, and a chain that cannot run must go on saying so.
 
 IT HELPS FROM THE VERSION THAT HAS IT ON, so it goes in before the next table does. SHOWN RED: `verify_health.py`, three rows more, four breaks. A deploy that goes forward is as it was.
+
+## After v331 -- Main red after #1583, one job of thirty: a heart that rose while its page was held up (Dec 28, 2:33 to 2:45 AM)
+
+MAIN'S FIRST WHOLE RUN WITH ALL OF THE BLOOB IN IT (52257477978, on 769bf19e): twenty-nine green, one red, one row of `verify_sociallikes` (sqlite, shard 3): the small heart that rises from a dot on a replay's line, in dark, "9.38" of
+its 30px in one read. The same row had read 1.37 on the three runs before it, the branch's own with the same code among them, and in light on this one.
+
+A CHECK'S, SHOWN BEFORE IT WAS MENDED: the suite untouched and its browser's page held up three times for 130 ms while the heart rose gave the same red, 8.89, dark alone. The row counted pixels from one look to the next
+whatever time lay between them, by `performance.now()`: WORKING-AGREEMENTS, "A step of a glide", which is younger than the row. It is by the frames' own clock now, each step for a frame of ordinary length, the first from
+when the heart set out; and the heart is gone between the last frame that had it and the first that did not. Held up at its start, in its middle and at its end, it reads as it does on a quiet page.
+ITS NEIGHBOUR HAD IT TOO ("calm at 16x"): held up as a heart set out, two hearts 333 ms apart were read 166 apart. Mended with it.
+SHOWN RED: fifteen breaks of the heart (a hop half way, four steps, whole at once, a short rise and a long one, gone too soon, too late or never, beside its dot and above it, growing, blinking; and at 16x too close, a crowd, born
+late), each on the row that should say so. Nothing on Blooby changes.
+
+## After v331 -- Handoff, Dec 28, the small hours: a Bloob can be posted and read; then what the owner says of it on their phone, then finding one
+
+WHERE THINGS STAND (Dec 28, about 1:35 AM). One session, opened 5:54 PM on the evening's note, at max throughout; its conversation was shortened once.
+- MERGED, FOUR, AND THIS RECORD: #1581 (1:07 AM), a version put back over a newer database starts; #1577 (1:15 AM), the Bloob in Flip; #1580 (1:20 AM), the server's part of posting one; #1582 (1:25 AM), posting a Bloob and
+  reading one. Each has its entry above. FUTURE.md 6az's steps 1 to 4 are on Blooby.
+- MAIN'S RUNS: after #1579 (52203181905) twenty-nine green. After #1581 (52253649070): thirty green. #1577's, #1580's and #1582's own never ran: GitHub keeps one run waiting on main, and each newer one took the place of the one before it. AFTER #1583 (52257477978), WHICH HAS ALL OF
+  IT: twenty-nine green and one red, a check's, the entry just above. AFTER THIS ONE: read it first, every job; green, it closes issue #1584 by itself.
+- THE LIVE SITE, from outside: at 1:27 AM, 235 of 235 scripts and styles were main's, `/healthz` said ok (so the new table was made: a start stops without it), and a stranger saw only "Coming soon." at /, /skribl-pad, /flip, /home,
+  /gallery, /studio, /bloobtoob, a post's address and a link's. NOT SEEN: the owner's own signed-in pages.
+- NOT SEALED since v331.
+
+WHAT THE OWNER SAID, all of it:
+- Dec 27, 5:59 PM, to Flip's pictures: "Yes".
+- 6:41 PM: "How long till we got it?"
+- Dec 28, 1:02 AM: "Where are we."
+- 1:07 AM, to the pictures of posting and reading (sent 8:20 PM and 1:03 AM), and to merging all four: "All yes".
+- 1:10 AM: "Should we start a new session at some point?  When it's the right time?" Told: yes, once these are in and main has checked itself; the note written and the session opened for them.
+THEY HAVE NOT SAID YET HOW EITHER BLOOB FEELS ON THEIR PHONE: docs/DEVICE-CHECKLIST.md, the Pad's, Flip's, and "Posting a Bloob, and reading one".
+
+A MERGE CAN BE REFUSED BY THE SESSION'S OWN AUTO MODE ("Destructive or Unwanted Actions"). It was, for #1580, about 8 PM, and it was not tried another way: what was ready was named to the owner in plain words, and all four went in on their
+"All yes". So a session that works through a night says early what it will need to merge.
+
+OPEN, IN THE OWNER'S ORDER:
+1. WHAT THEY SAY OF THE BLOOB ON THEIR PHONE, written, posted and read: mended before anything else is begun.
+2. FINDING ONE (FUTURE.md 6az step 5): Search finds what a Bloob says. One that is just for its maker is found by its maker alone.
+3. SMALL, SEEN AND NOT TOUCHED: a drawing with words added to a post shows no sign of them in Make itself, only on the sheet before it (a question of look, so the owner's); and leaving full screen on a tall drawing's own page
+   comes back to the page's top, words or none, as it did before.
+4. LATER, as before: the rest of the trimming (`cal/less-to-do-at-the-start`), and Flip asking the store again by itself (FUTURE.md 6bi 5).
+
+LEARNED, beyond the entries' own:
+- APPLE'S OWN iPHONE FOUND WHAT TWO HUNDRED AND SEVENTY BREAKS HAD NOT: a post's screen gone blank a few lines into a poem, a held word that took the whole paper, a tab's press lost in full screen. A phone's keyboard, its choosing and its
+  clicks are its own. It is asked before the pictures go to the owner, not after.
+- A SUITE'S TALLY IS SHOWN RED TOO. `verify_bloobpost` counted the wrong thing and said 49 of 49 for hours. A suite that prints a red row and ends well is red now, in both runners.
+- THE LAB'S SERVER WANTS WHAT BLOOBY'S HAS. Without SKRIBL_CSRF_PROTECT it knew nobody, and said to somebody that the words they had just written were gone. It was the rig's, and it still showed a hole worth closing.
+- THE WHOLE BATTERY WAS RUN FOUR TIMES ON THE BRANCH before it went in, and each of the first three had reds no smaller run had asked about. The last was twenty-nine green.
+- A DEPLOY THAT BRINGS A TABLE IS REHEARSED (`harness/tools/rehearse.py --before <what main will be>`). Its "put back" had never been asked over a newer database, and the way back was shut.
+
+THE LAB (`cal/lab-iphone-engine`, never merged): harness/lab/post/README.md says what each rig is and what word in a commit's message asks for which phone.
+
+BRANCHES THE OWNER CAN DELETE (only they can): the older ones the last handoffs name, and cal/the-bloob-in-flip, cal/one-keeper-of-the-words, cal/the-server-knows-a-bloob, cal/a-version-put-back-starts, cal/posting-a-bloob, and this one once it is
+in. KEEP: cal/lab-iphone-engine, cal/speed-rigs, cal/less-to-do-at-the-start.
+
+THE NEXT SESSION'S FIRST MESSAGE is in docs/NEXT-SESSION.md.
+
+## After v331 -- Skribl and Bloob, without tabs: three museum ways, mocked (Dec 28, 3:48 to 4:20 AM; waiting on the owner)
+
+THE OWNER, Dec 28, about 3:48 AM, the night the Bloob could first be posted and read (kept on one line, as typed): "I'm not sure the tabs are the best looking way to show pad/bloob.  What other ways?  Be very creative and luxury like a high class museum?"
+WHAT WOULD CHANGE: the pair of tabs on the paper's top edge (Pad and Bloob, Flip and Bloob, Skribl and Bloob on a post). They were the owner's own pick on Dec 27 ("I like the tabs, but make them good"); seen on their phone, two folder tabs crowding a title.
+
+THE MOCK, "Skribl and Bloob, without tabs": https://claude.ai/artifact/PrPeL2wDHwhTjNsZRxfKAJ (the owner's alone). Each way at full size to press, then a phone in the owner's own frame (Home, a post, the Pad), light and dark, and a post on a computer; the tabs as they
+are beside them. The drawing and the poem are recordings made in the real Pad on the practice site. Its source: `cal/lab-iphone-engine`, harness/lab/museum.
+- HELD TO THE LIGHT, CAL'S PICK. A museum's brass picture lamp over the paper, the two names at its two ends. Press Bloob and the light comes from behind: the drawing goes faint, in lilac, and its words write themselves over it. WHY: the drawing never leaves, which is the
+  owner's first word on it ("they partner on the canvas", Dec 26); it is what Draw back does already, theirs faint under your pen; nothing moves and nothing lies on the drawing at rest; it takes no more room than the tabs; and it is the least to build, since the words' paper already lies
+  over the drawing and has only to let it through. AGAINST IT: words over a picture are a little less clean than on bare paper, and a photo would have to be fainter still.
+- THE SCROLL. One long paper, as a painting and the poem about it are in the old collections: a silk roll with gold ends at the side that is still rolled up, a bare gold rod at the other. Pressed, or pulled with a finger, it rolls on. The pen's own wave is woven in the silk. Four silks were
+  tried; the brand's full violet was too loud beside a drawing, so it is lilac. In the Pad a wide paper gives up 3% for its rolls.
+- THE SMALL PICTURE. The first line hangs under the drawing in its own hand, so the words are met before anything is pressed. Pressed, the two trade places, and the drawing hangs small over its words. 30px more on a post than the tabs, 26 on a card.
+- A BRASS TITLE PLATE under the paper was made too and left out: beside the others it looked like a luggage tag.
+MEASURED, on the ground each stands on: the name to press 7.6:1 in light and 9.9:1 in dark (the lilac tab: 6.7), the name you are on 15.5 and 16.6, the poem over the faint drawing 11.8.
+WHAT IT WOULD DO TO THE PAD AND FLIP: the same for both, from the one module. ONE PLACE EACH WAY IS NOT DRAWN YET: Flip, a tall drawing, BloobToob, full screen, writing with the keyboard up. They are drawn once a way is picked.
+FOUND BY THE iPHONE'S ENGINE, before the owner saw it: pulling the silk chose the page in blue; and a drawing pressed half drawn hung over its words as an empty picture (it is whole now, there and behind the light).
+AGAINST THE PILLARS: powerful, a drawing and its words on one canvas; playful, a lamp to press, silk to pull; simple, two words say what there is; kind, what somebody drew stays under what they wrote. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes: they see what they made while they say what it meant.
+NOTHING IS BUILT. The tabs stay until the owner says.
+
+## After v331 -- Finding a Bloob: Search finds what a drawing says on its back (FUTURE.md 6az, step 5; Dec 28, 3:40 to 5 AM)
+
+THE LAST STEP OF THE FIVE. Until now somebody who remembered a line of a poem had no way back to it: Search said "No drawings match that." with four people's words in front of it.
+
+WHAT SOMEBODY MEETS. On Search, after People and Posts and right over the drawings, "Bloobs": a row each, the drawing small, THE LINE THAT WAS FOUND with the words of the search lit in lilac, and under it the title and whose it is; two of them and See all, as Posts are.
+Pressed, the post opens: its drawing first, as ever, and the paper goes over to the words by itself, whole, with the found ones lit on their own ink until they are written out. The drawing plays by itself the first time it is turned back to.
+
+NEVER ONE THAT IS JUST FOR ITS MAKER, EXCEPT FOR ITS MAKER. Hers says "Just for you", with a lock, so nobody has to wonder who else is shown it. To a friend, an admin and somebody signed out, every address that searches answers for those words, to the letter, as it does for words nobody ever wrote.
+
+WHAT WAS DECIDED ON THE WAY, each Cal's until the owner says otherwise:
+- READ AS SOMEBODY REMEMBERS THEM. Nobody types a poem's commas or knows where its lines ended; a phone's keyboard curls an apostrophe, a desk's leaves it straight, and somebody in a hurry leaves it out. All of that is put aside, in the words and in what is asked: "knocked i dont" finds
+  "knocked. / I don’t". Accents are not, yet: that is so of posts and titles too, and is one change for all of Search.
+- BY WHAT THEY SAY AND NOTHING ELSE. A name finds its person and what they drew, as before; if it found their Bloobs as well, one name would fill the page three times.
+- A SECTION OF ROWS, NOT A MARK ON A TILE. The owner's word on small pictures stands ("it looks cheap on the gallery page"), and a tile that says nothing of why it was found reads as a mistake.
+- THEY ARE DRAWINGS, so where no other is found the page neither heads an empty "Drawings" nor says there are none.
+- THE GALLERY'S BOX IS AS IT WAS: a wall of pictures, found by name. So is the Studio's own box: it looks through names. Whether it should look through your words too is a question for the owner, and a small piece.
+- NO TABLE AND NO COLUMN. The words are read where they lie. It is a small site's search; when there are thousands of them it wants a column of its own, and the seam's name and shape stay.
+
+FOUND ON THE WAY, before anybody met one: the light was measured on the unseen text over the ink and sat a hair to the left of the hand, so it is measured on the ink itself (`lib/bloobwatch.js` spot); an outlined hand's was too narrow; words that did not reach the phone had the light on the
+sentence that says so; and a long title pushed "Just for you" off the end of its line, the one thing there that must never be cut. ITS SUITE COUNTED WRONGLY TOO, in its first hour, as `verify_bloobpost` had the night before: 56 of 56 with six red rows above it. The runners have caught that since; it was read.
+
+SHOWN RED: a hundred and three breaks, each on a copy: `verify_findbloob.py` (59 rows, in the merge gate), `verify_socialbloobs.py` (55, in a browser). Fourteen stayed green at first: one was a line nothing needs, and it is out, as three others had gone before it; the rest have rows that go red without them. Both suites on PostgreSQL as well, its letters ordered as
+CI's are.
+
+WHAT IT DOES TO THE PAD AND FLIP: nothing in either. What they draw and write is found alike.
+AGAINST THE PILLARS: powerful, a line somebody half remembers leads back to the drawing it was written behind; playful, the paper turns over to it by itself; simple, the words you typed are lit in both places; kind, what is just for you is found by you, and says so. DOES IT HELP SOMEBODY BECOME MORE FULLY
+THEMSELVES? Yes: what they wrote to themselves can be come back to.

@@ -169,3 +169,16 @@ jobs:
       - run: python -m pip install -r harness/requirements.txt
       - run: bash harness/ci-apt-sources.sh; python -m playwright install --with-deps webkit
       - run: ENG=webkit PRINT=1 python harness/lab/museum/press.py harness/lab/museum/page /tmp/out ${{ matrix.th }}
+  # Search's Bloobs and the post a row opens, in the iPhone's engine: the suite itself, a part to a machine.
+  webkit-find:
+    if: contains(github.event.head_commit.message, '[webkit-find]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { part: ["1", "2,7", "3", "4,5", "6"] } }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with: { python-version: "3.12", cache: pip }
+      - run: python -m pip install -r constraints.txt --require-hashes && python -m pip install -r harness/requirements.txt
+      - run: bash harness/ci-apt-sources.sh; python -m playwright install --with-deps webkit
+      - run: SOCIALBLOOBS_ENGINE=webkit SOCIALBLOOBS_ONLY=${{ matrix.part }} python harness/verify_socialbloobs.py

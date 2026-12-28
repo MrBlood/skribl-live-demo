@@ -38,7 +38,7 @@ from urllib.parse import urlsplit
 from flask import Blueprint, url_for
 
 from . import helppages
-from .bloobs import read_bloob
+from .bloobs import bloob_line, read_bloob, search_bloobs
 from .brand import page_words, set_brand_resolver
 from .core import SKRIBL_VERSION
 from .creation import (CreatedPost, ReplacedPost, SkriblIdempotencyRace, SkriblRejected,
@@ -107,6 +107,12 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # looking may read them (skribl/bloobs.py; docs/INTEGRATION.md,
            # "A drawing's own words").
            "read_bloob",
+           # ...and the drawings whose words say something, as a subquery a
+           # host joins to its own posts, and the line of them that does: a
+           # host's search (skribl/bloobs.py; docs/INTEGRATION.md, "Finding
+           # what a Bloob says"). Never one that is just for its maker,
+           # except to its maker.
+           "search_bloobs", "bloob_line",
            # ...and the line of a drawing a host builds and serves itself
            # (skribl/describing.py line_of; docs/INTEGRATION.md, "A drawing
            # of several hands").

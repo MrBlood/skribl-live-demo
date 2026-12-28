@@ -3330,16 +3330,20 @@ HOW IT WOULD BE BUILT (Cal's order, until the owner says otherwise), a pull requ
    BUILT AND IN, Dec 27, the owner's "Yes to all" on its pictures (#1572; DECISIONS.md, "The Bloob in the Pad"): `lib/bloobside.js`, `editor_bloob.js`, `_skribl_sides.html`, the words in `editor_draft.js`.
 2. THE SAME IN FLIP, one for the whole flip, from the one module.
    BUILT, Dec 27 (DECISIONS.md, "The Bloob in Flip"): `flip_bloob.js`, the words in `flip.js` (THE BLOOB), its pages gliding with the drawing (`lib/bloobside.js` `along`). Apple's
-   iPhone was asked before the owner, and how it looks was theirs to say: "Yes" (5:59 PM).
+   iPhone was asked before the owner, and how it looks was theirs to say: "Yes" (5:59 PM). IN, Dec 28 (#1577).
 3. POSTING IT: kept with the post, the Post sheet's choice, changed after ("edited"), taken down and reported with its post, in a person's own
    download, and gone with their account. "Just for me" is never sent to anybody else, not hidden on their page.
    a. ONE KEEPER OF THE WORDS for both editors: BUILT, Dec 27 (`_skribl_bloob_keep.html`; DECISIONS.md, "One keeper of the words"). In the page itself, so they are there whenever the page is.
    b. THE SERVER'S PART: BUILT, Dec 27 (`skribl/bloobs.py`; DECISIONS.md, "A post keeps its drawing's words").
-   c. THE EDITORS' PART: BUILT, Dec 27 (DECISIONS.md, "Posting a Bloob"): the second tab in Make's Pad and Flip, the sheet's "Goes with it" or "Just for me", its words read over there, changed after, posted again. Goes in with step 4.
+   c. THE EDITORS' PART: BUILT, Dec 27 (DECISIONS.md, "Posting a Bloob"): the second tab in Make's Pad and Flip, the sheet's "Goes with it" or "Just for me", its words read over there, changed after, posted again. IN, Dec 28 (#1582).
       (A person's own download, two lines up, is not built for anything yet: `docs/SOCIAL-SITE.md` has it. When it is, a post's words go in it, `skribl.read_bloob`.)
 4. WATCHING IT: a post, Home, BloobToob, the link page and a post somebody's own page holds, on the play bar, copied and read aloud.
-   BUILT, Dec 27 (DECISIONS.md, "Reading a Bloob"): `lib/twosides.js`, `lib/linksides.js`, `lib/bloobwatch.js`. Waits for the owner's yes to its pictures.
+   BUILT, Dec 27 (DECISIONS.md, "Reading a Bloob"): `lib/twosides.js`, `lib/linksides.js`, `lib/bloobwatch.js`. IN, Dec 28 (#1582), the owner's "All yes" (1:07 AM).
 5. SEARCH finding what a Bloob says. (No mark on a small picture, in the Gallery or anywhere: the owner's word.)
+   BUILT, Dec 28 (DECISIONS.md, "Finding a Bloob"): Skribl's `search_bloobs` and `bloob_line`, Search's Bloobs, a row that opens the post on those words. ITS PICTURES WAIT ON THE OWNER.
+
+HOW THE TWO SIDES ARE SHOWN IS OPEN AGAIN (the owner, Dec 28, about 3:48 AM: "I'm not sure the tabs are the best looking way to show pad/bloob."): three museum ways are mocked and wait on their pick, a lamp that lights the paper from behind (Cal's),
+a silk scroll, and a small picture that trades places with the first line (DECISIONS.md, "Skribl and Bloob, without tabs"). It comes before anything else of the Bloob that anybody sees.
 
 THE EDITOR FOR THE WORDS IS ITS OWN THING (the owner, Dec 27, 5:44 PM, while the handoff before step 3 was being written; kept on one line, as typed):
 "Make sure that the editor needs to be its own thing so it can be powerful eventually as its own art form.  Maybe merge into .bloob eventually?  Does this make sense?"

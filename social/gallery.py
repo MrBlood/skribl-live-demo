@@ -120,10 +120,11 @@ def wants(args, me):
 def who_wants(args, q, posts=False):
     """SEE ALL (finding people): "people" when the address asks for the people
     a search finds alone (?who=people) and there is a search; on Search
-    (`posts`), "posts" for its posts of words alone (?who=posts: B13); else
+    (`posts`), "posts" for its posts of words alone (?who=posts: B13) and
+    "bloobs" for what drawings say on their backs (?who=bloobs); else
     nothing, the Gallery."""
     who = args.get("who")
-    return who if q and (who == "people" or (posts and who == "posts")) else ""
+    return who if q and (who == "people" or (posts and who in ("posts", "bloobs"))) else ""
 
 
 def _signin_here():
@@ -264,15 +265,20 @@ def gallery_skribls():
                     drawings.with_only_columns(d.skribl_id))
 
 
-def _read(viewer, show="everyone", sort="new", q="", before=None, limit=PAGE, person=None, mine=False, art=True):
+def _read(viewer, show="everyone", sort="new", q="", before=None, limit=PAGE, person=None, mine=False, art=True, said=None):
     """A page of the Gallery: (entries, next cursor or None), newest first or
     Hot, both reads a page long in the same order, merged into one. Each
     entry as posts.cards() reads one: a post's (kind "p"), or a drawing shown
     outside a post (kind "s", its skribl's id and visibility; cards() asks
     Skribl the rest). A cursor names its own order (a Hot one starts "h.");
-    one that cannot be read ends the list rather than starting it again."""
+    one that cannot be read ends the list rather than starting it again.
+    `said`, newest first: only the drawings in Skribl's search_bloobs, each
+    entry with its words and whether they are just its maker's (found_bloobs)."""
     from .posts import _cursor, _entry, _uncursor, newest_first
     posts, drawings, d = _reads(viewer, show, q, person, mine, art)
+    if said is not None:
+        posts = posts.join(said, said.c.skribl_id == Post.skribl_id).add_columns(said.c.text, said.c.just_me)
+        drawings = drawings.join(said, said.c.skribl_id == d.skribl_id).add_columns(said.c.text, said.c.just_me)
     sess = site().session()
 
     def drawing(row, hot=None):
@@ -323,8 +329,10 @@ def _read(viewer, show="everyone", sort="new", q="", before=None, limit=PAGE, pe
     if at:
         posts = posts.where(_after(Post.created_at, Post.public_id, "p", at))
         drawings = drawings.where(_after(d.created_at, d.skribl_id, "s", at))
-    both = ([_entry(p, who) for p, who in sess.execute(posts.limit(limit + 1)).all()]
-            + [drawing(r) for r in sess.execute(drawings.limit(limit + 1)).all()])
+    both = ([dict(_entry(r[0], r[1]), **({"said": tuple(r[2:])} if said is not None else {}))
+             for r in sess.execute(posts.limit(limit + 1)).all()]
+            + [dict(drawing(r), **({"said": tuple(r[4:])} if said is not None else {}))
+               for r in sess.execute(drawings.limit(limit + 1)).all()])
     both.sort(key=newest_first, reverse=True)
     page_ = both[:limit]
     return page_, (_cursor(page_[-1]) if (len(both) > limit and page_) else None)
@@ -369,6 +377,51 @@ def found_posts(viewer, q, before=None, limit=None):
     rows = site().session().execute(sel).all()
     entries = [_entry(p, who) for p, who in rows[:limit]]
     return entries, (_cursor(entries[-1]) if len(rows) > limit and entries else None)
+
+
+#: SEARCH FINDS WHAT A BLOOB SAYS (FUTURE.md 6az, step 5): how many its Bloobs
+#: section shows before See all.
+BLOOBS_SECTION = 2
+
+
+def found_bloobs(viewer, q, before=None, limit=None):
+    """SEARCH FINDS WHAT A BLOOB SAYS (FUTURE.md 6az, step 5: the owner's idea
+    of Dec 19, a drawing's own words on the back of its paper): the drawings
+    whose words hold `q`, newest first, (entries, next cursor or None), a page
+    at a time by Home's cursor, in a post or not, as Search's drawings are
+    read (_read) and by every rule they have: nothing taken down, nothing its
+    maker hid from the Gallery, nobody a block hides either way and nobody
+    `viewer` muted.
+
+    NEVER ONE THAT IS JUST FOR ITS MAKER, EXCEPT TO ITS MAKER: that is Skribl's
+    to say (search_bloobs), and it is asked as the person looking.
+
+    By what they SAY and nothing else: a name finds its person, and what they
+    drew, as ever."""
+    from skribl import search_bloobs
+    from .posts import PAGE as HOME_PAGE
+    said = search_bloobs(q, viewer_id=viewer.public_id if viewer else None, link_only=True)
+    return _read(viewer, before=before, limit=limit or HOME_PAGE, art=False, said=said)
+
+
+def bloob_rows(entries, viewer, q):
+    """What a found Bloob's row shows (_people.html bloob_row): the line of it
+    that says `q` (Skribl's bloob_line), and under it the drawing it is on the
+    back of, as that drawing's tile names it; where the row goes, the post's
+    page, which opens on those words (?bloob=<where they stand>,
+    posts.letters_at); and what it is called to a screen reader. JUST ITS
+    MAKER'S says so on the row, so nobody has to wonder who else is shown it."""
+    from skribl import bloob_line
+    words = {e["post"].skribl_id if e["kind"] == "p" else e["sk"]["id"]: e["said"] for e in entries}
+    out = []
+    for t in tiles(entries, viewer):
+        text, just_me = words[t["sk"]["id"]]
+        line = bloob_line(text, q)
+        whole = " ".join((line["before"] + line["said"] + line["after"]).split())
+        on = f"{t['title']}, art by {t['name']}" if t["art"] else f"{t['name']}\u2019s {'Flip' if (t['sk'].get('kind') == 'flip') else 'drawing'}"
+        out.append(dict(t, line=line, just_me=bool(just_me), open="{}?bloob={}-{}".format(t["url"], *(line["at"] or (0, 0))),
+                        label=f"\u201c{whole}\u201d, on the back of {on}" + (". Just for you" if just_me else "")))
+    return out
 
 
 def page(viewer, show="everyone", sort="new", q="", before=None, limit=PAGE, art=True):
@@ -709,7 +762,11 @@ def search_page():
     POSTS TOO (B13: the owner's "Yes to all", Dec 18, to its mock's A):
     between People and the drawings, the posts of words alone it finds
     (found_posts), two of Home's own cards, then See all, its own page
-    (?who=posts), every one newest first with Load more."""
+    (?who=posts), every one newest first with Load more.
+
+    AND WHAT A BLOOB SAYS (FUTURE.md 6az, step 5): after the posts, right over
+    the drawings, two rows of them (found_bloobs), then See all, its own page
+    (?who=bloobs)."""
     from .people import PAGE, SECTION, find
     from .posts import cards
     me = current_person()
@@ -717,7 +774,11 @@ def search_page():
     who = who_wants(request.args, q, posts=True)
     common = dict(here="search", q=q, who=who, more_url=url_for("social.search_more"),
                   token=csrf_token() if me is not None else None, signin_here=_signin_here(),
-                  posts=[], posts_more=False)
+                  posts=[], posts_more=False, bloobs=[], bloobs_more=False)
+    if who == "bloobs":
+        said, nxt = found_bloobs(me, q)
+        return render_template("social/search.html", tiles=[], next=nxt, people=[], people_more=False,
+                               **dict(common, bloobs=bloob_rows(said, me, q)))
     if who == "posts":
         found, nxt = found_posts(me, q)
         return render_template("social/search.html", tiles=[], next=nxt, people=[], people_more=False,
@@ -730,9 +791,11 @@ def search_page():
     entries, nxt = page(me, "everyone", "new", q, art=False)
     people, more = find(me, q, SECTION)
     found, found_next = found_posts(me, q, limit=POSTS_SECTION)
+    said, said_next = found_bloobs(me, q, limit=BLOOBS_SECTION)
     return render_template("social/search.html", tiles=tiles(entries, me), next=nxt, people=people,
                            people_more=more is not None,
-                           **dict(common, posts=cards(found, me), posts_more=found_next is not None))
+                           **dict(common, posts=cards(found, me), posts_more=found_next is not None,
+                                  bloobs=bloob_rows(said, me, q), bloobs_more=said_next is not None))
 
 
 def _more(at):
@@ -743,8 +806,9 @@ def _more(at):
     the people alone, as their rows ({html, next, q, who}). Search has no
     pills: everyone's drawings, newest first, whatever the address says; and
     no search there is nothing at all (the page shows its recent searches).
-    Search's first page brings its Posts too, with its People (B13); and its
-    See all of posts (?who=posts), a page of Home's own cards."""
+    Search's first page brings its Posts too, with its People (B13), and its
+    Bloobs; and its See all of posts (?who=posts), a page of Home's own cards,
+    of Bloobs (?who=bloobs), a page of their rows."""
     from .people import PAGE, SECTION, find
     from .posts import cards
     me = current_person()
@@ -759,6 +823,10 @@ def _more(at):
         found, nxt = found_posts(me, q, before)
         html = render_template("social/_post_cards.html", cards=cards(found, me), me=me)
         return jsonify({"html": html, "next": nxt, "q": q, "who": "posts"})
+    if who == "bloobs":
+        said, nxt = found_bloobs(me, q, before)
+        html = render_template("social/_bloob_rows.html", rows=bloob_rows(said, me, q))
+        return jsonify({"html": html, "next": nxt, "q": q, "who": "bloobs"})
     if who:
         people, nxt = find(me, q, PAGE, before)
         html = render_template("social/_people_rows.html", people=people)
@@ -768,14 +836,17 @@ def _more(at):
     if before and len(before) > 200:
         before = "?"
     entries, nxt = page(me, show, sort, q, before, art=at != "social.search")
-    html = render_template("social/_gallery_tiles.html", tiles=tiles(entries, me))
+    shown = tiles(entries, me)
+    html = render_template("social/_gallery_tiles.html", tiles=shown)
     out = {"html": html, "next": nxt, "show": show, "sort": sort, "q": q}
     if not before:
         people, more = find(me, q, SECTION) if q else ([], None)
         found, found_next = found_posts(me, q, limit=POSTS_SECTION) if at == "social.search" else ([], None)
+        said, said_next = found_bloobs(me, q, limit=BLOOBS_SECTION) if at == "social.search" else ([], None)
         out["people"] = render_template("social/_people_box.html", people=people, people_more=more is not None,
                                         q=q, at=at, posts=cards(found, me) if found else [],
-                                        posts_more=found_next is not None)
+                                        posts_more=found_next is not None, bloobs=bloob_rows(said, me, q),
+                                        bloobs_more=said_next is not None, any_tiles=bool(shown))
     return jsonify(out)
 
 

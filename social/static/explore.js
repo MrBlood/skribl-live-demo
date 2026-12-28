@@ -103,9 +103,9 @@
   }
   /* Nothing to show says why, in its own words for the way of looking (a
      search that found people, or on Search posts (B13), but no drawings
-     says so of the drawings). */
+     says so of the drawings; one that found Bloobs has found drawings). */
   function empties() {
-    var key = grid.children.length ? '' : who ? who
+    var key = grid.children.length || (box && box.querySelector('.fb-row')) ? '' : who ? who
       : !shown.q ? (blank ? '' : shown.sort === 'moving' ? 'moving' : shown.show) : (box && box.querySelector('.fp-row, .post-card') ? 'search-people' : 'search');
     Array.prototype.forEach.call(nones, function (n) { n.hidden = n.getAttribute('data-gal-none') !== key; });
   }
