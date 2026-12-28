@@ -772,6 +772,14 @@ with sync_playwright() as pw:
                 s.press("bloob")
                 s.pg.wait_for_function("() => /^Written in/.test(document.querySelector('.player-bar .rl-text').textContent.trim())", timeout=1500)      # (the controls are its own the frame after it lands)
                 check("...the tabs do not step back with the controls, so a finger's first press on one turns the paper over; the controls come back once it has, not under it", lie_ and up_, json.dumps([lie_, up_]))
+                s.run("() => { P.seek(0); P.play(); }")
+                s.pg.wait_for_function("() => !!document.querySelector('.chrome-asleep')", timeout=9000)
+                s.tap(.5, .5)
+                s.pg.wait_for_timeout(150)
+                one_ = [s.look()["state"], s.pg.evaluate("() => !document.querySelector('.chrome-asleep')")]
+                s.tap(.5, .5)
+                s.pg.wait_for_timeout(150)
+                check("...a finger's first tap on the paper there only brings them back, and the next holds the words, as on any drawing", one_ == ["playing", True] and s.look()["state"] == "paused", json.dumps([one_, s.look()["state"]]))
             check("...and gone to from the words' line it opens on them, the drawing left as it was", s.look()["side"] == "bloob" and s.pg.evaluate(band)["says"].startswith("Written in") and s.look()["drawing"] != "playing", json.dumps([s.look(), s.pg.evaluate(band)]))
             s.close()
 
