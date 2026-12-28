@@ -1,0 +1,328 @@
+{
+ "suite": "verify_flipbloob.py",
+ "only_var": "FLIPBLOOB_ONLY",
+ "breaks": [
+  {
+   "name": "held-drawing",
+   "parts": "4",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "drawing || pinching || fieldActive || liquifying || selecting || moveDragging || reposActive || !!_rv",
+   "new": "pinching || fieldActive || liquifying || selecting || moveDragging || reposActive || !!_rv"
+  },
+  {
+   "name": "held-pinching",
+   "parts": "4",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "drawing || pinching || fieldActive || liquifying || selecting || moveDragging || reposActive || !!_rv",
+   "new": "drawing || fieldActive || liquifying || selecting || moveDragging || reposActive || !!_rv"
+  },
+  {
+   "name": "held-fieldActive",
+   "parts": "4",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "drawing || pinching || fieldActive || liquifying || selecting || moveDragging || reposActive || !!_rv",
+   "new": "drawing || pinching || liquifying || selecting || moveDragging || reposActive || !!_rv"
+  },
+  {
+   "name": "held-liquifying",
+   "parts": "4",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "drawing || pinching || fieldActive || liquifying || selecting || moveDragging || reposActive || !!_rv",
+   "new": "drawing || pinching || fieldActive || selecting || moveDragging || reposActive || !!_rv"
+  },
+  {
+   "name": "held-selecting",
+   "parts": "4",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "drawing || pinching || fieldActive || liquifying || selecting || moveDragging || reposActive || !!_rv",
+   "new": "drawing || pinching || fieldActive || liquifying || moveDragging || reposActive || !!_rv"
+  },
+  {
+   "name": "held-moveDragging",
+   "parts": "4",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "drawing || pinching || fieldActive || liquifying || selecting || moveDragging || reposActive || !!_rv",
+   "new": "drawing || pinching || fieldActive || liquifying || selecting || reposActive || !!_rv"
+  },
+  {
+   "name": "held-reposActive",
+   "parts": "4",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "drawing || pinching || fieldActive || liquifying || selecting || moveDragging || reposActive || !!_rv",
+   "new": "drawing || pinching || fieldActive || liquifying || selecting || moveDragging || !!_rv"
+  },
+  {
+   "name": "held-reveal",
+   "parts": "4",
+   "file": "skribl/static/flip_bloob.js",
+   "old": " || reposActive || !!_rv",
+   "new": " || reposActive"
+  },
+  {
+   "name": "plays-on",
+   "parts": "4",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "      if (playing) stop();\n",
+   "new": ""
+  },
+  {
+   "name": "loop-sounds-on",
+   "parts": "4",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "      if (previewingLoop) stopLoopPreview();\n",
+   "new": ""
+  },
+  {
+   "name": "picker-stays",
+   "parts": "4",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "      if (picking) setPicking(false);\n",
+   "new": ""
+  },
+  {
+   "name": "move-lost",
+   "parts": "4",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "      if (moveMode) commitMove();",
+   "new": "      if (moveMode) cancelMove();"
+  },
+  {
+   "name": "move-stays",
+   "parts": "4",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "      if (moveMode) commitMove();",
+   "new": "      //"
+  },
+  {
+   "name": "placing-stays",
+   "parts": "4",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "      if (reposMode) { reposMode = false; syncPhotoUI(); }\n",
+   "new": ""
+  },
+  {
+   "name": "page-menu-stays",
+   "parts": "4",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "      closePageOps();\n",
+   "new": ""
+  },
+  {
+   "name": "tune-stays",
+   "parts": "4",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "      if (tuneIsOpen()) setTune(false);\n",
+   "new": ""
+  },
+  {
+   "name": "rings-stay",
+   "parts": "3",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "      hideCursors();\n",
+   "new": ""
+  },
+  {
+   "name": "side-unsaid",
+   "parts": "5",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "      bloobSide(true);\n",
+   "new": ""
+  },
+  {
+   "name": "turned-unsaid",
+   "parts": "5,12",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "    turned: (to) => { if (to !== 'bloob') bloobSide(false); },",
+   "new": "    turned: (to) => {},"
+  },
+  {
+   "name": "turned-play",
+   "parts": "9",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "    turning: () => updateToolState(),      // (Play is lit where there is something to play on the side that is coming)\n",
+   "new": ""
+  },
+  {
+   "name": "own-pace",
+   "parts": "9",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "    rate: () => flipRate,\n",
+   "new": "    rate: () => 1,\n"
+  },
+  {
+   "name": "no-grain",
+   "parts": "11",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "    grain: () => bgGrain,\n",
+   "new": ""
+  },
+  {
+   "name": "not-along",
+   "parts": "2",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "tabs: tabs, along: [at('.strip-wrap')],",
+   "new": "tabs: tabs,"
+  },
+  {
+   "name": "full-silent",
+   "parts": "9",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "    full: (n) => chip(",
+   "new": "    full: (n) => ((s) => s)("
+  },
+  {
+   "name": "hand-not-kept",
+   "parts": "14",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "    hand: () => { flushFlipDraft(); ",
+   "new": "    hand: () => { "
+  },
+  {
+   "name": "space-taken",
+   "parts": "3",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "    free: (t) => !!(window.SkriblCanvasZoom && window.SkriblCanvasZoom.ownsSpace(t))",
+   "new": "    free: (t) => false"
+  },
+  {
+   "name": "opened-unheard",
+   "parts": "12",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "  document.addEventListener('skribl:opened', () => bloobRests());\n",
+   "new": ""
+  },
+  {
+   "name": "places-off",
+   "parts": "10",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "'#toolGroup > .tool-btn, #undo, #redo, #mediaOpenBtn'",
+   "new": "'#undo, #redo, #mediaOpenBtn'"
+  },
+  {
+   "name": "along-in-reach",
+   "parts": "2",
+   "file": "skribl/static/lib/bloobside.js",
+   "old": "      aside.forEach(function (c) { c.inert = on; });",
+   "new": "      ed.layer.inert = on;"
+  },
+  {
+   "name": "along-seen",
+   "parts": "2",
+   "file": "skribl/static/lib/bloobside.js",
+   "old": "          aside.forEach(function (c) { c.style.visibility = k ? 'hidden' : ''; });",
+   "new": "          ed.layer.style.visibility = k ? 'hidden' : '';"
+  },
+  {
+   "name": "along-late",
+   "parts": "2",
+   "file": "skribl/static/lib/bloobside.js",
+   "old": "      aside.forEach(function (c) { c.style.visibility = ''; });\n",
+   "new": "      ed.layer.style.visibility = '';\n"
+  },
+  {
+   "name": "along-still",
+   "parts": "2",
+   "file": "skribl/static/lib/bloobside.js",
+   "old": "        if (c.getClientRects().length) runs.push(go(c, function (e) { var q = to ? e : 1 - e;",
+   "new": "        if (false) runs.push(go(c, function (e) { var q = to ? e : 1 - e;"
+  },
+  {
+   "name": "along-no-fade",
+   "parts": "2",
+   "file": "skribl/static/lib/bloobside.js",
+   "old": "opacity: Math.max(0, 1 - q * 1.5).toFixed(3) }",
+   "new": "opacity: 1 }"
+  },
+  {
+   "name": "along-other-way",
+   "parts": "2",
+   "file": "skribl/static/lib/bloobside.js",
+   "old": "translate: px((to ? way : -way) * q * f.width * 1.04)",
+   "new": "translate: px(way * q * f.width * 1.04)"
+  },
+  {
+   "name": "css-frame",
+   "parts": "11",
+   "file": "skribl/static/bloob.css",
+   "old": "body:is(.on-bloob, .bl-turning) .flip-wrap { background: var(--paper); }\n",
+   "new": ""
+  },
+  {
+   "name": "css-frame-turning",
+   "parts": "2",
+   "file": "skribl/static/bloob.css",
+   "old": "body:is(.on-bloob, .bl-turning) .flip-wrap { background: var(--paper); }",
+   "new": "body.on-bloob .flip-wrap { background: var(--paper); }"
+  },
+  {
+   "name": "css-tools",
+   "parts": "3",
+   "file": "skribl/static/bloob.css",
+   "old": "body.on-bloob :is(#toolBar, .flip-tools) > :not(.bl-dock) {",
+   "new": "body.on-bloob #toolBar > :not(.bl-dock) {"
+  },
+  {
+   "name": "css-play",
+   "parts": "9",
+   "file": "skribl/static/bloob.css",
+   "old": "body.on-bloob.bl-words:not(.recording) :is(#playWrap, #flipPlayWrap) {",
+   "new": "body.on-bloob.bl-words:not(.recording) #playWrap {"
+  },
+  {
+   "name": "css-play-none",
+   "parts": "9",
+   "file": "skribl/static/bloob.css",
+   "old": "body.on-bloob :is(#playWrap, #flipPlayWrap) { display: none !important; }\n",
+   "new": "body.on-bloob #playWrap { display: none !important; }\n"
+  },
+  {
+   "name": "css-time",
+   "parts": "9",
+   "file": "skribl/static/bloob.css",
+   "old": ":is(#durationBadge, #padSpeed, #flipDuration)",
+   "new": ":is(#durationBadge, #padSpeed)"
+  },
+  {
+   "name": "css-room",
+   "parts": "10",
+   "file": "skribl/static/bloob.css",
+   "old": "  .flip-drawers:has(> .bl-drawer:not([hidden])) { padding-bottom: env(safe-area-inset-bottom, 0px); }\n",
+   "new": ""
+  },
+  {
+   "name": "css-under",
+   "parts": "10",
+   "file": "skribl/static/bloob.css",
+   "old": "  .bl-under :is(#toolBar, .flip-tools)::before {",
+   "new": "  .bl-under #toolBar::before {"
+  },
+  {
+   "name": "css-hud",
+   "parts": "2",
+   "file": "skribl/static/bloob.css",
+   "old": "body.on-bloob:not(.bl-turning) :is(.canvas-wrap, .flip-wrap) >",
+   "new": "body.on-bloob:not(.bl-turning) .canvas-wrap >"
+  },
+  {
+   "name": "no-air",
+   "parts": "1",
+   "file": "skribl/static/styles.css",
+   "old": ":is(.canvas-area, .flip-stage).has-pair { padding-top: 34px; }",
+   "new": ".canvas-area.has-pair { padding-top: 34px; }"
+  },
+  {
+   "name": "in-a-post",
+   "parts": "1",
+   "file": "skribl/templates/skribl/skribl_flip.html",
+   "old": "{% set two_sides = not (compose or rewrap or reedit) %}",
+   "new": "{% set two_sides = not (rewrap or reedit) %}"
+  },
+  {
+   "name": "hint-on-them",
+   "parts": "10",
+   "file": "skribl/static/lib/modetab.js",
+   "old": "'.toast, .skribl-hint:not(.skribl-hint--under)'",
+   "new": "'.toast'"
+  }
+ ]
+}

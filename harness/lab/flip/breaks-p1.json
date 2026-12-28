@@ -1,0 +1,38 @@
+{
+ "suite": "verify_padbloob.py",
+ "only_var": "PADBLOOB_ONLY",
+ "breaks": [
+  {
+   "name": "control",
+   "parts": "3"
+  },
+  {
+   "name": "slider-undo",
+   "file": "skribl/static/lib/bloobside.js",
+   "old": " || t.type === 'range')) {",
+   "new": ")) {",
+   "parts": "3"
+  },
+  {
+   "name": "sheet-undo",
+   "file": "skribl/static/lib/bloobside.js",
+   "old": "{ if (turns && !typing) mine(); return; }",
+   "new": "return;",
+   "parts": "3"
+  },
+  {
+   "name": "pad-tools",
+   "file": "skribl/static/editor_tune.js",
+   "old": " || document.body.classList.contains('on-bloob')) return;",
+   "new": ") return;",
+   "parts": "3"
+  },
+  {
+   "name": "loop-sounds-on",
+   "parts": "15",
+   "file": "skribl/static/editor_bloob.js",
+   "old": "      if (previewingLoop) stopLoopPreview();",
+   "new": "      "
+  }
+ ]
+}

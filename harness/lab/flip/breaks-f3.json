@@ -1,0 +1,73 @@
+{
+ "suite": "verify_flipbloob.py",
+ "only_var": "FLIPBLOOB_ONLY",
+ "breaks": [
+  {
+   "name": "control",
+   "parts": "1,3,14"
+  },
+  {
+   "name": "css-frame-turning",
+   "parts": "2",
+   "file": "skribl/static/bloob.css",
+   "old": "body:is(.on-bloob, .bl-turning) .flip-wrap { background: var(--paper); }",
+   "new": "body.on-bloob .flip-wrap { background: var(--paper); }"
+  },
+  {
+   "name": "css-hud",
+   "parts": "3",
+   "file": "skribl/static/bloob.css",
+   "old": "body.on-bloob:not(.bl-turning) :is(.canvas-wrap, .flip-wrap) >",
+   "new": "body.on-bloob:not(.bl-turning) .canvas-wrap >"
+  },
+  {
+   "name": "no-air",
+   "parts": "1",
+   "file": "skribl/static/styles.css",
+   "old": ":is(.canvas-area, .flip-stage).has-pair { padding-top: 34px; }",
+   "new": ".canvas-area.has-pair { padding-top: 34px; }"
+  },
+  {
+   "name": "keys-arrows",
+   "parts": "3",
+   "file": "skribl/static/flip.js",
+   "old": " || e.shiftKey || bloobOn()) return;",
+   "new": " || e.shiftKey) return;"
+  },
+  {
+   "name": "keys-tools",
+   "parts": "3",
+   "file": "skribl/static/flip.js",
+   "old": "  if(_typingEl(e.target) || bloobOn()) return;",
+   "new": "  if(_typingEl(e.target)) return;"
+  },
+  {
+   "name": "draft-side",
+   "parts": "6",
+   "file": "skribl/static/flip.js",
+   "old": "(draftAsked ? bloobAlone() : leftOn",
+   "new": "(false ? bloobAlone() : leftOn"
+  },
+  {
+   "name": "rests-each-time",
+   "parts": "12",
+   "file": "skribl/static/flip.js",
+   "old": "  if(_bloobSent || !window.SkriblSavedDrafts) return;\n  _bloobSent = true;",
+   "new": "  if(!window.SkriblSavedDrafts) return;\n  _bloobSent = true;"
+  },
+  {
+   "name": "hand-not-kept",
+   "parts": "14",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "    hand: () => { flushFlipDraft(); ",
+   "new": "    hand: () => { "
+  },
+  {
+   "name": "sheet-undo",
+   "file": "skribl/static/lib/bloobside.js",
+   "old": "{ if (turns && !typing) mine(); return; }",
+   "new": "return;",
+   "parts": "3"
+  }
+ ]
+}

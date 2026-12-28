@@ -1,0 +1,283 @@
+{
+ "suite": "verify_flipbloob.py",
+ "only_var": "FLIPBLOOB_ONLY",
+ "breaks": [
+  {
+   "name": "control",
+   "parts": "4,9,11,13,14"
+  },
+  {
+   "name": "copy-says-nothing",
+   "parts": "5,6",
+   "file": "skribl/static/flip.js",
+   "old": "    ...(_bloob ? { bloob: _bloob } : {}),\n",
+   "new": ""
+  },
+  {
+   "name": "side-not-said",
+   "parts": "5",
+   "file": "skribl/static/flip.js",
+   "old": "    ...(_bloob && _bloobUp && opts && opts.pack ? { side: 'bloob' } : {}),\n",
+   "new": ""
+  },
+  {
+   "name": "not-laid",
+   "parts": "5,6",
+   "file": "skribl/static/flip.js",
+   "old": "  bloobLaid(d.bloob, !boot && bloobAlone());   //",
+   "new": "  //"
+  },
+  {
+   "name": "boot-turns-it",
+   "parts": "5",
+   "file": "skribl/static/flip.js",
+   "old": "  bloobLaid(d.bloob, !boot && bloobAlone());",
+   "new": "  bloobLaid(d.bloob, bloobAlone());"
+  },
+  {
+   "name": "words-alone-not-restored",
+   "parts": "5",
+   "file": "skribl/static/flip.js",
+   "old": " || !!(d.text && window.SkriblText) || !!_bloob;",
+   "new": " || !!(d.text && window.SkriblText);"
+  },
+  {
+   "name": "left-on",
+   "parts": "5",
+   "file": "skribl/static/flip.js",
+   "old": "    leftOn = d.side === 'bloob' ? 'bloob' : '';\n",
+   "new": ""
+  },
+  {
+   "name": "words-alone-empty",
+   "parts": "5",
+   "file": "skribl/static/flip.js",
+   "old": " && !_pillPending() && !storeOwes() && !_bloob;",
+   "new": " && !_pillPending() && !storeOwes();"
+  },
+  {
+   "name": "no-four-seconds",
+   "parts": "5",
+   "file": "skribl/static/flip.js",
+   "old": "  if(!_bloobDue) _bloobDue = setTimeout(() => { _bloobDue = 0; if(_flipDirty) saveWhenLifted(); }, 4000);\n",
+   "new": ""
+  },
+  {
+   "name": "typed-asks-no-save",
+   "parts": "5",
+   "file": "skribl/static/flip.js",
+   "old": "  scheduleSave();\n  if(_bloobSent){",
+   "new": "  if(_bloobSent){"
+  },
+  {
+   "name": "way-back-over-words",
+   "parts": "6",
+   "file": "skribl/static/flip.js",
+   "old": "  if(clearFramesBackup && clearFramesBackup.media) invalidateClearUndo();",
+   "new": "  if(false) invalidateClearUndo();"
+  },
+  {
+   "name": "clear-undo-gone",
+   "parts": "5",
+   "file": "skribl/static/flip.js",
+   "old": "  if(clearFramesBackup && clearFramesBackup.media) invalidateClearUndo();",
+   "new": "  if(clearFramesBackup) invalidateClearUndo();"
+  },
+  {
+   "name": "new-keeps-them",
+   "parts": "6",
+   "file": "skribl/static/flip.js",
+   "old": "  if(withMedia) bloobLaid(null);",
+   "new": "  if(false) bloobLaid(null);"
+  },
+  {
+   "name": "clear-takes-them",
+   "parts": "5",
+   "file": "skribl/static/flip.js",
+   "old": "  if(withMedia) bloobLaid(null);",
+   "new": "  bloobLaid(null);"
+  },
+  {
+   "name": "new-backup-none",
+   "parts": "6",
+   "file": "skribl/static/flip.js",
+   "old": "bloob: withMedia ? _bloob : null, doc",
+   "new": "bloob: null, doc"
+  },
+  {
+   "name": "undo-lays-none",
+   "parts": "6",
+   "file": "skribl/static/flip.js",
+   "old": "  if(clearFramesBackup.media) bloobLaid(clearFramesBackup.bloob, bloobAlone());",
+   "new": "  if(false) bloobLaid(clearFramesBackup.bloob, bloobAlone());"
+  },
+  {
+   "name": "clear-undo-lays",
+   "parts": "5",
+   "file": "skribl/static/flip.js",
+   "old": "  if(clearFramesBackup.media) bloobLaid(clearFramesBackup.bloob, bloobAlone());",
+   "new": "  bloobLaid(clearFramesBackup.bloob, bloobAlone());"
+  },
+  {
+   "name": "no-content",
+   "parts": "6,12",
+   "file": "skribl/static/flip.js",
+   "old": "      || !!pendingPhotoMeta || !!pendingMusicMeta || !!_bloob,",
+   "new": "      || !!pendingPhotoMeta || !!pendingMusicMeta,"
+  },
+  {
+   "name": "null-unsaid",
+   "parts": "12",
+   "file": "skribl/static/flip.js",
+   "old": "      if(!d.bloob && document.querySelector('.mode-pair')) d.bloob = null; return d; },",
+   "new": "      return d; },"
+  },
+  {
+   "name": "released-gone",
+   "parts": "12",
+   "file": "skribl/static/flip.js",
+   "old": "    unposted: () => !!_bloob,",
+   "new": "    unposted: () => false,"
+  },
+  {
+   "name": "blank-picture",
+   "parts": "6",
+   "file": "skribl/static/flip.js",
+   "old": "const w=bloobSmall(); if(w) return w; ",
+   "new": ""
+  },
+  {
+   "name": "alone-with-a-photo",
+   "parts": "6",
+   "file": "skribl/static/flip.js",
+   "old": "function bloobAlone(){ return !frames.some(f => f.strokes.length) && !flipHasMedia(); }",
+   "new": "function bloobAlone(){ return !frames.some(f => f.strokes.length); }"
+  },
+  {
+   "name": "alone-with-lines",
+   "parts": "6",
+   "file": "skribl/static/flip.js",
+   "old": "function bloobAlone(){ return !frames.some(f => f.strokes.length) && !flipHasMedia(); }",
+   "new": "function bloobAlone(){ return !flipHasMedia(); }"
+  },
+  {
+   "name": "menu-fresh-one",
+   "parts": "6",
+   "file": "skribl/static/flip.js",
+   "old": "      && !(window.SkriblText && window.SkriblText.words && window.SkriblText.words()) && !_bloob;",
+   "new": "      && !(window.SkriblText && window.SkriblText.words && window.SkriblText.words());"
+  },
+  {
+   "name": "open-it-over",
+   "parts": "7",
+   "file": "skribl/static/flip.js",
+   "old": " && !wordsWaiting() && !storeOwes() && !_bloob) ? null : flipCopy();",
+   "new": " && !wordsWaiting() && !storeOwes()) ? null : flipCopy();"
+  },
+  {
+   "name": "under-a-paper",
+   "parts": "6",
+   "file": "skribl/static/flip.js",
+   "old": "    delete d.bloob;   //",
+   "new": "    //"
+  },
+  {
+   "name": "sheet-silent",
+   "parts": "13",
+   "file": "skribl/static/flip.js",
+   "old": "if(stays) stays.hidden = !_bloob;",
+   "new": "if(stays) stays.hidden = true;"
+  },
+  {
+   "name": "sheet-always",
+   "parts": "13",
+   "file": "skribl/static/flip.js",
+   "old": "if(stays) stays.hidden = !_bloob;",
+   "new": "if(stays) stays.hidden = false;"
+  },
+  {
+   "name": "play-disabled",
+   "parts": "9",
+   "file": "skribl/static/flip.js",
+   "old": "  playBtn.disabled = !bloobOn() && frames.length < 2",
+   "new": "  playBtn.disabled = frames.length < 2"
+  },
+  {
+   "name": "keys-copy",
+   "parts": "3",
+   "file": "skribl/static/flip.js",
+   "old": "  if(playing || moveMode || bloobOn()) return;",
+   "new": "  if(playing || moveMode) return;"
+  },
+  {
+   "name": "keys-arrows",
+   "parts": "3",
+   "file": "skribl/static/flip.js",
+   "old": " || e.shiftKey || bloobOn()) return;",
+   "new": " || e.shiftKey) return;"
+  },
+  {
+   "name": "keys-tools",
+   "parts": "3",
+   "file": "skribl/static/flip.js",
+   "old": "  if(_typingEl(e.target) || bloobOn()) return;",
+   "new": "  if(_typingEl(e.target)) return;"
+  },
+  {
+   "name": "no-paper",
+   "parts": "11,2",
+   "file": "skribl/static/flip.js",
+   "old": " document.querySelector('.flip-wrap').style.setProperty('--paper', bgColor);",
+   "new": ""
+  },
+  {
+   "name": "boot-stays",
+   "parts": "5",
+   "file": "skribl/static/flip.js",
+   "old": "if(_bloob && window.skriblSide && (draftAsked",
+   "new": "if(false && (draftAsked"
+  },
+  {
+   "name": "draft-side",
+   "parts": "6",
+   "file": "skribl/static/flip.js",
+   "old": "(draftAsked ? bloobAlone() : leftOn",
+   "new": "(false ? bloobAlone() : leftOn"
+  },
+  {
+   "name": "rests-silent",
+   "parts": "12",
+   "file": "skribl/static/flip.js",
+   "old": "  _bloobSent = true;\n  window.SkriblSavedDrafts.keepSelf(true);",
+   "new": "  _bloobSent = true;"
+  },
+  {
+   "name": "rests-each-time",
+   "parts": "12",
+   "file": "skribl/static/flip.js",
+   "old": "  if(_bloobSent || !window.SkriblSavedDrafts) return;\n  _bloobSent = true;",
+   "new": "  if(!window.SkriblSavedDrafts) return;\n  _bloobSent = true;"
+  },
+  {
+   "name": "not-owed",
+   "parts": "12",
+   "file": "skribl/static/flip.js",
+   "old": "if(window.SkriblSavedDrafts) window.SkriblSavedDrafts.owe(); }",
+   "new": "}"
+  },
+  {
+   "name": "late-silent",
+   "parts": "8",
+   "file": "skribl/static/flip.js",
+   "old": "window.skriblSidesLate = () => chip(",
+   "new": "window.skriblSidesLate = () => (() => {})("
+  },
+  {
+   "name": "play-late",
+   "parts": "9",
+   "file": "skribl/static/flip_bloob.js",
+   "old": "    turning: () => updateToolState(),      // (Play is lit where there is something to play on the side that is coming)\n    turned: (to) => { if (to !== 'bloob') bloobSide(false); },\n",
+   "new": "    turned: (to) => { if (to !== 'bloob') bloobSide(false); updateToolState(); },\n"
+  }
+ ]
+}
