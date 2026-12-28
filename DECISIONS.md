@@ -81021,3 +81021,30 @@ THE LAB (`cal/lab-iphone-engine`, never merged): `harness/lab/museum`, the three
 BRANCHES THE OWNER CAN DELETE (only they can): the older ones the last handoffs name, and cal/the-museum-ways and cal/finding-a-bloob once this is in. KEEP: cal/lab-iphone-engine, cal/speed-rigs, cal/less-to-do-at-the-start.
 
 THE NEXT SESSION'S FIRST MESSAGE is in docs/NEXT-SESSION.md.
+
+## After v331 -- Skribl and Bloob, eight more ways, mocked (Dec 28, 6:15 to 7:10 AM; waiting on the owner)
+
+THE OWNER, Dec 28, about 6:25 AM, asked once, in words under the page of the three museum ways, what is not right yet about them, with two more told in words, the wall label and two panels (kept on one line, as typed): "You're doing great with those ideas, but I need to see more ideas before I decide.  Show me several more ideas."
+WHAT CAL SAID OF THE THREE, pressing them again with fresh eyes: they were overdressed. The brass lamp and the silk are props, and a great museum is nearly bare: the picture, good light, a small card in good type.
+
+THE MOCK, "Skribl and Bloob, more ways": https://claude.ai/artifact/WeAk18sMf8n3VhX3ZSHHRt (the owner's alone). Eight, numbered, so a number is an answer; each to press at full size, then on Home, on a post and in the Pad on a phone in the owner's own frame, and on a computer, light and dark, the tabs as they are beside them. The same drawing and
+the same poem as the first page's, recorded in the real Pad. Its source: `cal/lab-iphone-engine`, harness/lab/museum/more.
+1. THE WALL LABEL. A small card under the drawing, "Bloob" and its first line, as a museum sets words beside a painting. Pressed, light comes through the paper: the drawing goes faint, in lilac, and its words write themselves over it. 38px more on a post. On a computer it hangs beside the drawing.
+2. THE TISSUE LEAF, as fine old art books lay over a plate, with words on it. Folded back behind the paper; pressed, it falls over the drawing, which shows through, and the words write themselves on it. No more room than the tabs.
+3. THE VIOLET LIGHT, CAL'S PICK. A museum's violet lamp finds writing the eye cannot see. A small violet point beside "Bloob"; pressed, the light spreads over the paper from there, the drawing in dim violet and the words glowing. Or the light is held and moved over the drawing, and finds them a few at a time. No more
+   room than the tabs. WHY: it is the brand's own purple and nobody else's; the drawing never leaves; nothing lies on it at rest; and it is the one that is fun to touch. AGAINST IT: the words glow white, whatever ink they were written in, which wants a word from the owner before it is built.
+4. THE OPERA LINE. Under the picture, on the same paper, a line for its words, and they go by one at a time while the drawing draws itself. Pressed, the line goes up to its place and the rest come. Nobody has to press anything to meet them. 25px more on a post. IT IS THE ONE THAT MAKES WATCHING A DRAWING BETTER, and it could
+   go with any of the others. AGAINST IT: with a long Bloob and a quick drawing, only some of its lines can go by.
+5. THE SEAL. The old painters of China and Japan wrote the poem in the picture's own sky and pressed a seal beside it. Here the maker's initial, cut in purple; pressed, the words are written into the picture where the maker put them, and the drawing never fades. 22px less on a post. AGAINST IT: it lies on the drawing's corner, and on
+   a phone the words are small, so it suits short ones; a long one would need another way.
+6. THE FOLDED NOTE, tucked behind the drawing. Pressed, it slides out, unfolds in three, and is as big as its words need; the drawing shows round it. No more room than the tabs.
+7. TWO PANELS on one fold, as a painted screen stands. The edge of the words, seen at a slant, is beside the drawing; pressed, or slid with a finger, the one opens as the other closes. The drawing is 4% smaller.
+8. TWO WORDS in good type, no tab, and under the one you are on the stroke the site already draws under a profile's tabs. Then the light, as in 1. 8px more than the tabs.
+MEASURED, on the ground each stands on, the word to press in light and in dark, then the poem where it crosses the drawing: label 8.9, 8.9, 11.8; leaf 8.2, 8.0, 10.8; violet 7.6, 9.9, 5.1; opera 15.0, 15.0, 11.8; seal 5.3, 5.3, 15.0; note 6.9, 6.9, 15.7; panels 7.6, 9.9, 15.0; words 7.6, 9.9, 11.8. The tabs: 6.7, 6.7, 15.0.
+PRESSED in the iPhone's engine before the owner saw it (WebKit on GitHub, 52309420227), light and dark: every way there and back at full size and in its four places, the light held and moved, the panels slid; nothing wrong. Pressed again after the last two small mends (52310326292): the same, but for dark in its four
+places, where the machine was still fetching the engine when the page was sent.
+TWO CHOICES IN ONE, seen by drawing them: what is pressed, and what happens then. Either half of one can go with the other half of another.
+WHAT IT WOULD DO TO THE PAD AND FLIP: the same for both, from the one module. NOT DRAWN YET, for any of the eight: Flip, a tall drawing, BloobToob, full screen, writing with the keyboard up, and a photo or a dark paper under the words. They are drawn once a way is picked.
+FOUND BY LOOKING, before it was sent: a way pressed while its drawing was still drawing itself left it half made under words that let it be seen (it goes on now, under the seal's and the note's); a page's own `.sl` moved the seal's, the first page's lesson over again; and grey lines through the leaf were dingy, so they are lilac.
+AGAINST THE PILLARS: powerful, a drawing and its words on one canvas; playful, a light to hold, a note to unfold; simple, one thing to press; kind, the drawing stays while its words are read, in all but one. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes: what they made and what it meant are met together.
+NOTHING IS BUILT. The tabs stay until the owner says.
