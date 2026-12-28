@@ -796,6 +796,9 @@ with sync_playwright() as pw:
             waits.settle(p.pg, 500)
             up = p.pg.evaluate(WHERE)
             check(f"a phone, {shape} paper, the keyboard up: the bar is away, the tabs and the paper at the top of the screen, the tools standing on the keys", up["bar"][1] <= 0 and up["tabs"][0] == 8 and up["paper"][0] == 36 and up["dock"][1] <= 416 and not up["away"], json.dumps(up))
+            # "Saved", while somebody writes on a phone, had nowhere to be but on the words, where the next line would go: it says nothing then. A save that failed is said all the same.
+            PILL = "async (s) => { flushPadDraft(); await new Promise((ok) => setTimeout(ok, 400)); SkriblAutosavePill.show(s); const e = document.getElementById('autosaveStatus'), at = () => getComputedStyle(e).opacity, rest = (n) => new Promise((ok) => setTimeout(ok, n)); let was = ''; await rest(90); for (let i = 0; i < 24 && (was !== at() || !/^[01]$/.test(was)); i++) { was = at(); await rest(90); } return was; }"      # (no save of its own on the way, and its fade over)
+            said = [p.pg.evaluate(PILL, s) for s in ("saved", "failed", "saved")]
             stands, at = [], []
             for q in ("#blStyleBtn", "#blSizeBtn", "#blInkBtn"):
                 if q == "#blStyleBtn":      # (an iPhone's page can be scrolled by its keyboard's height while that is up)
@@ -811,6 +814,8 @@ with sync_playwright() as pw:
             check("...from one drawer to the next the tools stand still (under six pixels), and the next one is there where the last one was, from its first frame: only the first rises", max(x["dock"][0] for x in stands) - min(x["dock"][0] for x in stands) < 6 and at == [True, False, False], json.dumps([[x["dock"] for x in stands], at]))
             p.pg.click("#blInkBtn")
             waits.settle(p.pg, 700)
+            said.append(p.pg.evaluate(PILL, "saved"))
+            check("...\"Saved\" does not lie on the words while they are written; a save that failed is said there all the same, and \"Saved\" again once the keyboard has gone", said == ["0", "1", "0", "1"], json.dumps(said))
             if shape == "tall":      # (writing, and done with it: on its way back the paper passes the bar)
                 r = p.pg.locator("#bloobPaper").bounding_box()
                 p.pg.touchscreen.tap(r["x"] + r["width"] / 2, r["y"] + r["height"] / 2)

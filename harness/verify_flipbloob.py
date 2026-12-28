@@ -760,6 +760,9 @@ with sync_playwright() as pw:
             waits.settle(p.pg, 500)
             up = p.pg.evaluate(WHERE)
             check(f"a phone, {shape} paper, the keyboard up: the bar is away, the tabs and the paper at the top of the screen, the tools standing on the keys", up["bar"][1] <= 0 and up["tabs"][0] == 8 and up["paper"][0] == 36 and up["dock"][1] <= 416 and not up["away"] and up["page"] == [0, 402], json.dumps(up))
+            # "Saved", while somebody writes on a phone, had nowhere to be but on the words, where the next line would go: it says nothing then. A save that failed is said all the same.
+            PILL = "async (s) => { flushFlipDraft(); await new Promise((ok) => setTimeout(ok, 400)); SkriblAutosavePill.show(s); const e = document.getElementById('autosaveStatus'), at = () => getComputedStyle(e).opacity, rest = (n) => new Promise((ok) => setTimeout(ok, n)); let was = ''; await rest(90); for (let i = 0; i < 24 && (was !== at() || !/^[01]$/.test(was)); i++) { was = at(); await rest(90); } return was; }"      # (no save of its own on the way, and its fade over)
+            said = [p.pg.evaluate(PILL, s) for s in ("saved", "failed", "saved")]
             if shape == "tall":      # (a tall paper goes on under the tools: from there down it is the page's own ground that is seen, not the paper)
                 im = Image.open(io.BytesIO(p.pg.screenshot())).convert("RGB")
                 s2 = im.width / 402
@@ -778,6 +781,8 @@ with sync_playwright() as pw:
             p.pg.click("#blInkBtn")
             waits.settle(p.pg, 700)
             check("...shut, everything is where it was", p.pg.evaluate(WHERE) == rest, json.dumps([rest, p.pg.evaluate(WHERE)]))
+            said.append(p.pg.evaluate(PILL, "saved"))
+            check("...\"Saved\" does not lie on the words while they are written; a save that failed is said there all the same, and \"Saved\" again once the keyboard has gone", said == ["0", "1", "0", "1"], json.dumps(said))
             check("...and each of the words' tools stands just where one of Flip's does", len(mine) == len(drawn) == 6 and max(abs(a - c) for a, c in zip(mine, drawn)) <= .6, json.dumps([len(mine), len(drawn), [round(a - c, 2) for a, c in zip(mine, drawn)]]))
             r = p.pg.locator("#bloobPaper").bounding_box()
             p.pg.touchscreen.tap(r["x"] + 120, r["y"] + 60)
