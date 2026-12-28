@@ -81139,3 +81139,22 @@ PRESSED in the iPhone's engine before the owner saw it (WebKit on GitHub, 523475
 THE STORE WAS TRIED from this side before it was trusted (a document written, read and taken out), and against a stand-in in both engines: kept, changed, found again after a reload and on another phone, and sent again after it had stopped answering. NOT TESTED: the page's own writing to the real store, which only the owner's signed-in page can do; on a real phone.
 NOTHING IS BUILT. The tabs stay until the owner says.
 
+## After v331 -- The owner's answers: twelve yes, ten kept for another day; and what stands above the paper, refined (Dec 28, 10:38 to 10:55 AM; waiting on the owner)
+
+THE OWNER, Dec 28, 10:38 AM (kept on one line, as typed): "I'm done (for now, but don't totally scuttle the rest - some decent ideas we may come back too). Also I'm not 100% about the replacement for the folder tabs in the editor.  The words you used look a little big in the artifact.  Let's refine that"
+THEIR ANSWERS, given on "Yes or no" between 10:28 and 10:38 and read from its store (22 of 22, none left open, no word added):
+- YES, TWELVE: 9 the signature; 8 two words in the Pad (AND SEE ABOVE: not settled); the first time; of the ten that open from a name, SIX: 14 evening, 16 the tide, 15 still water, 18 the wind, 11 the pen, the lamp; of the nine that open their own way, THREE: the small picture, 4 the opera line, 5 the seal.
+- NOT NOW, TEN, AND KEPT BY THE OWNER'S WORD: 17 the flipbook, 13 the wash, 3 the violet light, 2 the leaf, the scroll, 1 the label, 6 the note, 7 two panels, 10 the door, 12 the walk. (The violet light and the wash were each answered twice before they were left at no.) All ten work today on that page, and their source is kept (FUTURE.md 6az, "Kept for another day").
+A YES IS "PLAN TO BUILD IT", AS THE PAGE SAID. NOT ONE LINE IS BUILT, and the owner is to be shown the order and to say go. Cal's order, until they say otherwise: signing once, and the signature on posts and Home with the first time; then the Pad and Flip; then the six ways, one at a time, evening first, with the place where a maker picks one;
+then the three that open their own way, each DRAWN FIRST beside a name, since nobody has seen a drawing that has both.
+
+WHAT STANDS ABOVE THE PAPER, which side you are on and the way to the other. THE OWNER WAS RIGHT, AND BY HOW MUCH: today's tabs say it at 14px, "Post" in the bar over them is 13, and Cal's two words were 17, the biggest words up there. "Above the paper": https://claude.ai/artifact/VwZ1Zhsg2ASzDA8sCrVKbb (the owner's alone; slug ea5dc5d3-0f22-498c-9381-92d20c669dae;
+what they pick, and the size they set with its slider, are in its store at `top/pick`). Four side by side, all to be pressed, over the real Pad on their phone and on a computer, light and dark, and each in the whole Pad and in Flip:
+- TWO SMALL WORDS, 14px, the pen's stroke under the one you are on. The lightest; the stroke is all that says where you are.
+- ONE TAB, CAL'S PICK. The paper's own tab reaches up to the word you are on and slides over when the other is touched; the lilac one behind it is gone. It is the owner's folder tab (Dec 27: "I like the tabs, but make them good") with half as much there, and the paper itself says where you are.
+- A SMALL SWITCH, the Pad's own choice pill. The plainest to understand, and one more box; it stands closest under Post.
+- TODAY'S TABS, as they are.
+MEASURED, the word you are on and the other, light then dark: small words 16.6 and 7.6, 16.6 and 9.9; one tab 15.0 and 7.6, 15.0 and 9.9; the switch 8.5 and 6.7 in light; today's tabs 15.0 and 6.7.
+SEEN AT SIX TIMES ITS SIZE: the tab's foot landed a third of a pixel above the paper's line. On this page's paper the line is within the edge and not outside it as the real one's is; drawn onto it, the two are one line. A BUILD OF IT starts from the real tab's own numbers (lib/papertabs.js), which have this right.
+PRESSED in the iPhone's engine (WebKit on GitHub, 52351256181, and 52351746928 in light), light and dark: 20 rows each and none wrong. (The very last touch, the tab's foot brought onto the line, reported in light; the dark one's machine was still fetching its browser when this was written, and all 20 were green there in Chrome.) NOT TESTED: on a phone.
+

@@ -3414,6 +3414,11 @@ BEFORE THE FIRST LINE OF IT (read off the code, Dec 27, and Cal's thinking while
   (`lab_places.py`, `hop.py`), are on `cal/lab-iphone-engine` under harness/lab. The glide's own rules are in it: it sets out from its first drawn
   frame, the paper on whole pixels, and lands where it will rest.
 
+THE SIGNATURE, Dec 28 (DECISIONS.md, the entries from "Skribl and Bloob, eight more ways, mocked" on). The owner, of twenty-two ways to go between a drawing and its words, all of them working: YES to the signature (the maker's own name, in the corner
+of any drawing that has words, turns its lines into them), to the first time somebody meets one, to evening, the tide, still water, the wind, the pen and the lamp as ways the words arrive once a name is touched, and to the small picture, the opera line and the seal, which open their own way. Nothing is built; what stands above the paper in the editors is being refined first.
+KEPT FOR ANOTHER DAY, by the owner's word ("don't totally scuttle the rest - some decent ideas we may come back too"): the flipbook, the wash, the violet light, the leaf, the scroll, the label, the note, two panels, the door, the walk. Every one of them works, on "Yes or no" (https://claude.ai/artifact/LPJW8ASs1jrZcps3QeisXr), and their source is on the branch
+`cal/lab-iphone-engine`, under harness/lab/museum: yes (all of them), pad, signed, own, more. THAT BRANCH IS NOT TO BE DELETED while they are kept.
+
 ## 6ba. What BloobToob shows, and the Gallery's eye (owner, Dec 19: "Make a note")
 
 The owner, Dec 19, early evening: "Make a note that .skribls that are
