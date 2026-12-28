@@ -1276,7 +1276,12 @@ with sync_playwright() as sp:
     #   (app.js, +457); the artist's clock begun again (lib/replayline.js, +30).
     #   Spent first: the wipe is a recolour's own repaint with nothing in it, and
     #   the bar, the scrub and the shape needed nothing. 176,988 measured.
-    BYTES_RATCHET, BYTES_TARGET = 176_988, 153_800
+    # RAISED (a mend, Dec 27), +164 B, all app.js: a Flip held on its link's
+    #   page, or pointed at on its bar, went back to its first page at the next
+    #   Play, since what said "from the beginning" was a count of points a Flip
+    #   has none of; and its bar's very end showed that page, blank where it
+    #   draws itself. Its last page is said once now for both. 177,152 measured.
+    BYTES_RATCHET, BYTES_TARGET = 177_152, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:

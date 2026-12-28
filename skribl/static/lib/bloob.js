@@ -623,8 +623,13 @@
     function laid(e) { var p = e.offsetParent || document.body; return p.getBoundingClientRect().top + p.clientTop - (p === document.body ? 0 : p.scrollTop) + e.offsetTop; }
     function within(e, into) { var y = 0; while (e && e !== into) { y += e.offsetTop; e = e.offsetParent; } return y; }
     function to(e, y, gone) { if (!e) return; e.style.transform = y ? 'translateY(' + y + 'px)' : ''; e.classList.toggle('bl-away', !!gone); }
-    function hold() {      // (the page itself holds still: what a phone moves to show the field is put back before it is painted)
-      if (up && (window.scrollY || (!framed && v && v.offsetTop))) window.scrollTo(0, 0);
+    /* THE PAGE ITSELF HOLDS STILL: what a phone moves to show the field is put back before it is painted. IN A FRAME IT IS THE PAGE IT IS OVER THAT
+       MOVES, though nothing on it can be scrolled (Apple's own iPhone, Dec 27: a few lines into a poem in a post, all of it had slid off the screen). */
+    var home = 0;
+    function hold() {
+      if (!up) return;
+      if (window.scrollY) window.scrollTo(0, 0);
+      if (v && (v.offsetTop || framed && W.scrollY !== home)) W.scrollTo(0, home);
     }
     function set(foot, keys, top0) {      // (`top0`: where what can be seen begins, in a frame whose page a phone has moved)
       var c = document.body.classList, at = within(sheet, o.stage), lead = o.lead == null ? at : o.lead, h = sheet.offsetHeight;
@@ -654,12 +659,17 @@
       if (o.note) o.note(why + ' seen ' + Math.round(s.foot - s.top) + '@' + Math.round(s.top) + ' of ' + tall + ' page ' + Math.round(window.scrollY) + (on ? ' writing' : '') + (up ? ' up' : ''));
     }
     field.addEventListener('focus', function () {
+      if (framed && !up) home = W.scrollY;
       clearTimeout(late); late = setTimeout(function () { late = 0; if (seen().keys < 80) keys = 0; go('no keys'); }, 2200); go('focus');
     });
     field.addEventListener('blur', function () { clearTimeout(late); late = 0; setTimeout(function () { go('blur'); }, 0); });
     function resized() { go('resize'); }
     function moved() { hold(); go('scroll'); }
-    function hear(on) { [['resize', resized], ['scroll', moved]].forEach(function (q) { v[on ? 'addEventListener' : 'removeEventListener'](q[0], q[1]); }); }
+    function hear(on) {
+      var f = on ? 'addEventListener' : 'removeEventListener';
+      v[f]('resize', resized); v[f]('scroll', moved);
+      if (framed) W[f]('scroll', hold);
+    }
     // (Another window's: let go as this page goes, so it never calls into a page that has gone.)
     if (v) { hear(true); if (framed) { window.addEventListener('pagehide', function () { try { hear(false); } catch (e) {} }); window.addEventListener('pageshow', function (e) { if (e.persisted) hear(true); }); } }
     window.addEventListener('scroll', hold, { passive: true });

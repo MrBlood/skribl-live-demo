@@ -806,6 +806,8 @@ with sync_playwright() as pw:
         # A keyboard stood in on the page the frame is over, as an iPhone has it: that page's visual viewport is shorter, and the frame's own says nothing.
         KEYS = """(() => { if (window !== window.top) return; const v = window.visualViewport, h = Object.getOwnPropertyDescriptor(VisualViewport.prototype, 'height').get; window.KB = 0; Object.defineProperty(v, 'height', { get: () => h.call(v) - window.KB });
           window.keysUp = (n) => { window.KB = n; v.dispatchEvent(new Event('resize')); };
+          window.KT = 0; Object.defineProperty(v, 'offsetTop', { get: () => window.KT }); const real = window.scrollTo; window.scrollTo = function () { if (KT) { KT = 0; v.dispatchEvent(new Event('scroll')); } return real.apply(window, arguments); };
+          window.slid = (n) => { window.KT = n; v.dispatchEvent(new Event('scroll')); };
           window.EARS = 0; const on = v.addEventListener, off = v.removeEventListener; v.addEventListener = function () { EARS++; return on.apply(v, arguments); }; v.removeEventListener = function () { EARS--; return off.apply(v, arguments); }; })()"""
         s = See(b, before=lambda z: z.pg.add_init_script(KEYS), **PHONE)
         fr = s.make()
@@ -820,6 +822,11 @@ with sync_playwright() as pw:
         up = fr.evaluate(AT)
         check("in a post the keyboard is the page's to say, not the frame's: it comes, the bar slips away, the tools sit on the keys and the line being written is seen", up["typing"] and up["bar"] <= 0 and abs(up["tools"][1] - (812 - 336)) <= 1 and up["paper"] < rest["paper"] and up["caret"][1] < up["tools"][0]
               and up["own"] == 812, json.dumps([rest, up]))
+        # The page under it slid by the phone to show the field, as an iPhone does some lines on: put back, at once, and nothing of the editor's has moved.
+        s.pg.evaluate("() => slid(403)")
+        s.pg.wait_for_timeout(120)
+        z = [s.pg.evaluate("() => [KT, scrollY]"), fr.evaluate(AT)]
+        check("...the page under it, slid away by the phone to show the field, is put back where it was", z[0] == [0, 0] and z[1]["tools"] == up["tools"] and z[1]["paper"] == up["paper"] and z[1]["caret"] == up["caret"], json.dumps([up, z]))
         s.pg.evaluate("() => keysUp(0)")
         fr.evaluate("() => document.activeElement.blur()")
         down = None

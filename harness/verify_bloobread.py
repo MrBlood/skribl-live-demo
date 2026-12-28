@@ -18,6 +18,7 @@ person would have written. How they get into a post is verify_bloobpost.py's; wh
  11. no motion wanted; a wrapped drawing; the page's other light; another width.
  12. the page a drawing's link opens (lib/linksides.js), whose own controls are the side's that is up.
  13. no page error, and nothing the page's own policy refused.
+ 14. a Flip's, one for all its pages: the same, wherever it is watched.
 
 BLOOBREAD_ONLY=<n>[,<m>] runs those parts (calibration). BLOOBREAD_ENGINE=webkit asks another engine.
 """
@@ -876,6 +877,53 @@ with sync_playwright() as pw:
         lie = s.run("() => [...W.box.querySelectorAll('.skribl-words-line')].map((e, i) => { const L = W.laid.lines[i], k = W.view.firstElementChild.clientWidth / W.laid.page[0]; return L.wide ? Math.abs(e.getBoundingClientRect().width - L.wide * k) : 0; })")
         check("...and where the page itself gives the drawing another width, the tabs are in its middle and each line on its ink", 0 <= four[1] <= 1.05 and abs(four[2]) <= 1 and max(lie) < 2, json.dumps([four, lie]))
         check("the page's other light, or another width: the tabs are on their paper still, and wear its line", one[0] != two[0] and two[0].strip() in two[3] and all(0 <= x[1] <= 1.05 and abs(x[2]) <= 1 for x in (one, two, three)), json.dumps([one, two, three]))
+        s.close()
+
+    @part(14)
+    def _():
+        w, h = WIDE
+        pages = [{"strokes": [{"x": w * (.2 + .012 * i), "y": h * (.2 + .1 * n), "t": i * 12, "p": .6, "color": "#7c5cff", "size": 6, "start": not i} for i in range(50)], "strokeGroups": [50], "baseSnapshot": None, "background": {"color": "#f6f2ea"}, "photo": None, "music": None} for n in range(8)]
+        a = MIRA.post("/posts", {"words": "Eight pages.", "payload": {"version": 2, "schemaVersion": 2, "playbackMode": "flip", "fps": 2, "frames": pages, "canvasSize": {"cssWidth": w, "cssHeight": h}, "bloob": {**poem, "for": "all"}}})
+        assert a and a.get("bloob") == "all", a
+        F_ = a["post"]
+        f_sid = OWN.connect().execute("select skribl_id from social_posts where public_id = ?", (F_,)).fetchone()[0]
+        s = See(b).page(F_)
+        s.until("E._skriblInline.state().kind === 'flip' && E._skriblInline.state().state === 'playing' && E._skriblInline.state().elapsedMs > 700")
+        one = s.look()
+        s.press("bloob")
+        s.until("P.state().state === 'playing' && P.state().elapsedMs > 600")
+        two = s.look()
+        s.press("skribl")
+        s.pg.wait_for_timeout(200)
+        thr = s.look()
+        check("a Flip's words write themselves on its post, its pages waiting on the one they were at; turned back they go on from it, and the line is each side's own", one["says"].startswith("8 pages") and two["says"].startswith("Written in") and two["drawing"] == "paused" and 700 < two["dms"] < 2400
+              and thr["drawing"] == "playing" and two["dms"] <= thr["dms"] < two["dms"] + 900 and thr["says"].startswith("8 pages"), json.dumps([one, two, thr]))
+        s.close()
+        s = See(b, **PHONE).home(F_)
+        s.press("bloob")
+        home = [s.look()["words"], s.look()["state"], s.ink() > 700]
+        s.close()
+        s = See(b, **PHONE).toob(F_)
+        s.press("bloob")
+        s.until("P.state().state === 'playing'")
+        s.close()
+        s = See(b)
+        s.pg.goto(BASE + "/s/" + f_sid)
+        s.pg.wait_for_function("() => { const t = document.querySelector('[data-skribl-two]'); return t && t._two && !t.hidden; }")
+        s.q = "body"
+        say = "() => [...document.querySelectorAll('.rl-text')].filter((e) => e.getClientRects().length).map((e) => e.textContent.replace(/\\s+/g, ' ').trim().slice(0, 12))"
+        far = "() => parseFloat(document.getElementById('playerProgressFill').style.width)"
+        s.pg.click("#playerPlayBtn")
+        s.pg.wait_for_timeout(1200)
+        lk = [s.pg.evaluate(say)]
+        s.press("bloob")
+        s.until("P.state().state === 'playing' && P.state().elapsedMs > 300")
+        at = s.pg.evaluate(far)
+        lk.append(s.pg.evaluate(say))
+        s.press("skribl")
+        s.pg.wait_for_timeout(300)
+        lk += [s.pg.evaluate(say), at, s.pg.evaluate(far), s.pg.evaluate("() => document.getElementById('playerPlayBtn').getAttribute('aria-label')")]
+        check("...as they do on Home, in BloobToob and on the page its link opens", home == [True, "idle", True] and lk[0] == lk[2] != lk[1] and lk[1][0].startswith("Written") and 5 < lk[3] <= lk[4] and lk[5] == "Pause", json.dumps([home, lk]))
         s.close()
 
     @part(12)
