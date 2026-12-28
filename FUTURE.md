@@ -3333,6 +3333,8 @@ HOW IT WOULD BE BUILT (Cal's order, until the owner says otherwise), a pull requ
    iPhone was asked before the owner; how it looks was theirs to say.
 3. POSTING IT: kept with the post, the Post sheet's choice, changed after ("edited"), taken down and reported with its post, in a person's own
    download, and gone with their account. "Just for me" is never sent to anybody else, not hidden on their page.
+   ITS FIRST PIECE IS ONE KEEPER OF THE WORDS for both editors (Dec 27): the twenty lines that keep them are in `editor_draft.js` and again in `flip.js`, since a file of their own may not come and
+   words a save does not say are lost. In the page itself, as `_skribl_vendor.html`'s loader is, they are there whenever the page is; posting adds to those same lines, and would add to them twice.
 4. WATCHING IT: a post, Home, BloobToob, the link page and a post somebody's own page holds, on the play bar, copied and read aloud.
 5. SEARCH finding what a Bloob says. (No mark on a small picture, in the Gallery or anywhere: the owner's word.)
 
