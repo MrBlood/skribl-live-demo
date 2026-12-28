@@ -25,7 +25,7 @@ if [ "${ONLY:-}" = make ]; then
   go $T/test5Make
   xcrun simctl ui "$UDID" appearance dark; MARK=-dark go $T/test5Make
 else
-  [ "${ONLY:-}" = read ] && { go $T/test1Read $T/test3Song; } || go $T/test2Home $T/test4Toob $T/test3Song $T/test1Read $T/test6Link
+  [ "${ONLY:-}" = read ] && { go $T/test3Song; } || go $T/test2Home $T/test4Toob $T/test3Song $T/test1Read $T/test6Link
   xcrun simctl io "$UDID" recordVideo --codec=h264 --force /tmp/lab/film.mov > /tmp/film.txt 2>&1 & FILM=$!
   for i in $(seq 60); do grep -q "ecording started" /tmp/film.txt 2>/dev/null && break; sleep 0.2; done; python3 -c "import time; print(time.time())" > /tmp/lab/film.at
   go $T/test9Film

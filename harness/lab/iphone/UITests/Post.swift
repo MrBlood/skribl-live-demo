@@ -71,7 +71,9 @@ final class Post: XCTestCase {
     open("/p/" + (ids["mira"] ?? "") + "?down=90"); rest(1.5); where_("a tall one"); shot("c1-tall"); turn("bloob"); rest(2.0); press("paper", 0.5, 0.9); rest(0.4); let a = says()
     push("paper", 0.7, 0.3); rest(1.2); let b = says(); expect((b?.push ?? 0) > (a?.push ?? 0) + 40 && b?.y == a?.y, "a finger pushes the words, not the page: \(a?.push ?? -1) to \(b?.push ?? -1), page \(a?.y ?? -1) to \(b?.y ?? -1)"); shot("c2-pushed")
     press("full"); until("full screen") { $0.box["exit"] != nil }; rest(1.2); where_("full screen"); shot("c3-full"); press("skribl"); until("the drawing there") { $0.side == "skribl" }; rest(1.4); where_("full, the drawing"); shot("c4-full-drawing")
-    press("bloob"); until("the words there") { $0.side == "bloob" }; rest(1.0); push("paper", 0.6, 0.35); rest(0.8); tell("pushed there: " + line()); shot("c5-full-words"); press("exit"); rest(1.2); if says()?.box["exit"] != nil && (says()?.box["paper"]?[2] ?? 0) > 390 { tell("still in it: its controls had stepped back, and the first tap brings them"); press("exit"); rest(1.4) }; where_("left"); shot("c6-left"); tell("errs \(says()?.errs ?? [])")
+    rest(3.2); shot("c4b-stepped-back"); press("bloob"); until("the words there, at the first press, the controls away") { $0.side == "bloob" }; rest(1.0); where_("full, the words"); shot("c5-full-words")
+    rest(3.4); press("skribl"); until("and the drawing, the same") { $0.side == "skribl" }; rest(0.6); press("bloob"); until("the words once more") { $0.side == "bloob" }; push("paper", 0.6, 0.35); rest(0.8); tell("pushed there: " + line())
+    press("exit"); rest(1.2); if says()?.box["exit"] != nil && (says()?.box["paper"]?[2] ?? 0) > 390 { tell("still in it: its controls had stepped back, and the first tap brings them"); press("exit"); rest(1.4) }; where_("left"); shot("c6-left"); tell("errs \(says()?.errs ?? [])")
   }
   func test4Toob() {
     open("/watch?show=everyone&start=" + (ids["juno"] ?? "")); rest(1.5); where_("BloobToob"); shot("d1-toob"); turn("bloob"); rest(2.6); shot("d2-words"); tell("there: " + line())
