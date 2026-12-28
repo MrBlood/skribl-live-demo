@@ -58,7 +58,7 @@ with sync_playwright() as pw:
         if not phone:
             press(q.locator("#ed [data-v=pad]")); q.wait_for_timeout(400); q.evaluate("() => document.querySelector('.near .desk[data-id=main]').parentElement.scrollIntoView({ block: 'start' })"); q.evaluate("() => scrollBy(0, -80)"); press(q.locator(".near .desk[data-id=main] button[data-k=text]")) if q.evaluate(AT, "main")["on"] != ["text"] else None; settled(q, "main", ["text"])
             r = q.evaluate("""() => { const d = document.querySelector('.near .desk[data-id=main]'), k = new DOMMatrix(getComputedStyle(d).transform).a, b = d.getBoundingClientRect(), s = -new DOMMatrix(getComputedStyle(d.querySelector('.col')).transform).e, at = (x, y) => [b.left + x * k, b.top + y * k], c = (q) => getComputedStyle(d.querySelector(q)).color;
-              return { tabs: at(1381, 200), drawer: at(1100, 82), tile: at(1396, 146), pen: at(490 - s, 724), ink: c('.st i[data-k=music]'), on: c('.st i[data-k=text]') }; }""")
+              return { tabs: at(1371, 200), drawer: at(1100, 82), tile: at(1386, 146), pen: at(490 - s, 724), ink: c('.st i[data-k=music]'), on: c('.st i[data-k=text]') }; }""")
             im = Image.open(io.BytesIO(q.screenshot())).convert("RGB"); px = {k: im.getpixel((round(v[0]), round(v[1]))) for k, v in r.items() if k not in ("ink", "on")}; near = lambda a, b: max(abs(x - y) for x, y in zip(a, b)) <= 3
             want = {"light": ("rgb(72, 80, 93)", "rgb(48, 28, 140)"), "dark": ("rgb(168, 178, 193)", "rgb(218, 209, 255)")}[TH]
             say(near(px["tabs"], px["drawer"]) and near(px["tile"], px["pen"]) and (r["ink"], r["on"]) == want, f"the tabs are the drawer's own color, the open one Pen's own tile, and their words the bottom row's own ink {px} {r['ink']} {r['on']}")

@@ -44,7 +44,7 @@ figure{{margin:0}}figcaption{{padding-top:20px;font-weight:650;color:var(--ink)}
 </head>
 <body>
 <main>
-<div class="t"><h1>Tabs down the side</h1><p class="lead">On the edge, in lilac, with a drawer out. The tabs, the drawers and the row at the bottom are all one set of colors now.</p><p>Press a tab and its drawer opens. Press it again, or your drawing, and it goes.</p><p class="small">For a computer. Nothing’s built yet.</p></div>
+<div class="t"><h1>Tabs down the side</h1><p class="lead">At the edge, in lilac, with a border all the way round now, the right side too. The tabs, the drawers and the row at the bottom are one set of colors.</p><p>Press a tab and its drawer opens. Press it again, or your drawing, and it goes.</p><p class="small">For a computer. Nothing’s built yet.</p></div>
 <div class="pick"><div><div class="seg" id="ed" role="group" aria-label="Which editor"><button type="button" data-v="pad">Pad</button><button type="button" data-v="flip">Flip</button></div><div class="seg" id="th" role="group" aria-label="Light or dark"><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div></div></div>
 {sections}
 <section class="t"><h2>What’s in them</h2><p>Pen, Text, Photo and Music: the four drawers there are on a computer. On your words they’d be Style, Size and Ink.</p><p>Text hides behind Shape today, two presses in the Pad and three in Flip. Here it’s one.</p>

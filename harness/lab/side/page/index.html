@@ -100,7 +100,8 @@ figure{margin:0}figcaption{padding-top:20px;font-weight:650;color:var(--ink)}.fo
    Open, they are one piece with the drawer: its frame is drawn here (.frame) with theirs, so the two meet with no seam (.join takes the line off between them). */
 .way-e { --paper: #f3f0ff; --line: #cbbeff; --ink: #48505d; --tile: #dbd3fb; --on: #301c8c; --edge: 0 0 0 .5px var(--line), 0 1px 0 rgba(60, 40, 140, .13); }
 .dark.way-e { --paper: #17142a; --line: #3c3561; --ink: #a8b2c1; --tile: #26224a; --on: #dad1ff; --edge: 0 0 0 .5px var(--line), inset 0 1px 0 rgba(255, 255, 255, .07); }
-.way-e .st { width: 62px; height: calc(var(--n) * 56px + 10px); border-radius: 16px 0 0 16px; background: var(--paper); box-shadow: var(--edge); font-size: 13px; }
+/* (A line all the way round, the owner's "right border", and 10px of air by the window, which would swallow it: what the page keeps at its side for a scrollbar.) */
+.way-e .st { width: 62px; height: calc(var(--n) * 56px + 10px); border-radius: 16px; background: var(--paper); box-shadow: var(--edge); font-size: 13px; }
 .way-e .st.open { border-top-left-radius: 0; } .way-e .st.open.under { border-bottom-left-radius: 0; }
 .way-e .st i { height: 56px; margin-top: 5px; left: 5px; right: 5px; color: var(--ink); gap: 7px; }
 .way-e .st svg { width: 22px; height: 22px; } .way-e .st svg.pen { width: 34px; height: 20px; }
@@ -118,7 +119,7 @@ figure{margin:0}figcaption{padding-top:20px;font-weight:650;color:var(--ink)}.fo
 </head>
 <body>
 <main>
-<div class="t"><h1>Tabs down the side</h1><p class="lead">On the edge, in lilac, with a drawer out. The tabs, the drawers and the row at the bottom are all one set of colors now.</p><p>Press a tab and its drawer opens. Press it again, or your drawing, and it goes.</p><p class="small">For a computer. Nothing’s built yet.</p></div>
+<div class="t"><h1>Tabs down the side</h1><p class="lead">At the edge, in lilac, with a border all the way round now, the right side too. The tabs, the drawers and the row at the bottom are one set of colors.</p><p>Press a tab and its drawer opens. Press it again, or your drawing, and it goes.</p><p class="small">For a computer. Nothing’s built yet.</p></div>
 <div class="pick"><div><div class="seg" id="ed" role="group" aria-label="Which editor"><button type="button" data-v="pad">Pad</button><button type="button" data-v="flip">Flip</button></div><div class="seg" id="th" role="group" aria-label="Light or dark"><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div></div></div>
 
 <section><div class="near"><div class="desk" data-id="main" data-way="e" data-open="pen"></div></div><div class="far"><p class="small t">The row at the bottom, the same size</p><div class="row"><img id="row" alt="The row of tools under the drawing"></div><p class="small t">The whole screen</p><div class="whole"><div class="desk" data-id="main" data-way="e" data-open="pen" data-mirror=1></div></div></div></section>
@@ -143,7 +144,7 @@ figure{margin:0}figcaption{padding-top:20px;font-weight:650;color:var(--ink)}.fo
     if (way === 'a') { const d = W - 16 - 392, t = d - 10 - 62, s = Math.max(P - (t - 14), clear(d - 16)); return { shut: P + 14, open: t, drawer: d, shift: Math.max(0, s) }; }
     if (way === 'b') { const d = W - 16 - 392, s = Math.max(P - 1 - (d - 61), clear(d - 16)); const t = P - 1 - Math.max(0, s); return { shut: P - 1, open: t, drawer: d, shift: Math.max(0, s), gap: d - 61 - t }; }
     if (way === 'c' || way === 'd') { const t = 1440 - (way === 'd' ? 62 : 60), d = t - 10 - 392; return { shut: t, open: t, drawer: d, shift: Math.max(0, P - (d - 16), clear(d - 16)), w: 1440 - t }; }
-    if (way === 'e') { const t = 1440 - 62, d = t - 392; return { shut: t, open: t, drawer: d, shift: Math.max(0, P - (d - 16), clear(d - 16)), w: 62 }; }
+    if (way === 'e') { const t = 1440 - 10 - 62, d = t - 392; return { shut: t, open: t, drawer: d, shift: Math.max(0, P - (d - 16), clear(d - 16)), w: 62 }; }
     const d = W - 16 - 392; return { shut: 0, open: 0, drawer: d, shift: Math.max(0, P - (d - 40), clear(d - 16)) };
   }
   function item(k, y) { return `<i data-k="${k}" style="top:${y}px"><svg class="${k}" viewBox="${k === 'pen' ? '-28.78 -11.21 39.99 23.85' : '0 0 24 24'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg><b>${NAME[k]}</b></i>`; }
