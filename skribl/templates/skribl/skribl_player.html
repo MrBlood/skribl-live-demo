@@ -28,7 +28,7 @@
        match — measure both rather than trusting a figure here; this comment
        said 123 KB long after styles.css had grown past twice that. Regenerate with harness/tools/cssgraph.py;
        verify_cssplit.py fails if this file and styles.css disagree. -->
-  <link rel="stylesheet" href="{{ skribl_asset('player.css') }}">
+  <link rel="stylesheet" href="{{ skribl_asset('player.css') }}">{% if bloob %}<link rel="stylesheet" href="{{ skribl_asset('papertabs.css') }}">{% endif %}
   {# The theme boot, so an embedding host's ?theme=light lands before first
      paint. The light ramp itself reaches player.css through css_live.json
      (":root[data-theme=\"light\"]" is listed as live for the player).
@@ -44,7 +44,7 @@
       of the body (player.css, THE APP'S TOP EDGE). -#}
   {% include 'skribl/_skribl_app_boot.html' %}
 </head>
-<body class="player-mode{% if skribl_home %} has-home{% endif %}">
+<body class="player-mode{% if skribl_home %} has-home{% endif %}{% if bloob %} has-two{% endif %}">
   {#- THE APP'S TOP EDGE: a strip of the page's own ground, from the Home
       Screen alone, so iOS 26 lays no glass blur over the top of the page. -#}
   <div class="app-edge" aria-hidden="true"></div>
@@ -100,6 +100,15 @@
      Markup that nothing can wire up is dead weight on every shared link. #}
 
   <div class="canvas-area" role="main">
+  {#- A DRAWING WITH WORDS ON ITS BACK (skribl/bloobs.py), for whoever may read them: the paper's two tabs, and under the paper the words' own bar, times
+      and line, in the page's own clothes (lib/linksides.js). Nothing of it is here for any other drawing. -#}
+  {%- if bloob %}
+  {%- set two = " data-skribl-two=\"" ~ url_for(".skribl_bloob", public_id=public_id) ~ "\" data-files=\"" ~ skribl_asset("inlineplayer.js") ~ " " ~ skribl_asset("lib/bloobwatch.js") ~ "\"" ~ (" data-wrapped" if bloob_wrapped else "") ~ (" style=\"--tab-fill: " ~ bloob_ground ~ "\"" if bloob_ground else "")
+      ~ " data-hold='<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"6\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\"/><rect x=\"14\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\"/></svg>'" %}
+  {%- from 'skribl/_skribl_mode_tab.html' import paper_tabs %}{% from 'skribl/_skribl_inline_player.html' import words_box %}
+  {% call paper_tabs('Skribl', more=two|safe, their='the') %}<template>{{ words_box() }}
+  <div class="skribl-inline-line two-line"><div class="skribl-inline-scrub player-progress rl-scrub" aria-label="Scrub"></div><div class="player-time" aria-hidden="true"><span>0:00</span><span>0:00</span></div><div class="skribl-inline-say"></div></div></template>{% endcall %}
+  {%- endif %}
   <div class="canvas-wrap">
     <img id="photoBgImg" class="photo-bg-img" style="display:none" alt="">
     {# The player's canvas is read-only, so it is simply an image with the
@@ -333,6 +342,7 @@
   <script src="{{ skribl_asset('lib/seekcache.js') }}" defer></script>
   {# lib/capmore.js: the caption at two lines with a more, as the gallery's. #}
   <script src="{{ skribl_asset('lib/capmore.js') }}" defer></script>
-  <script src="{{ skribl_asset('app.js') }}" defer></script>
+  {% if bloob %}<script src="{{ skribl_asset('lib/papertabs.js') }}" defer></script><script src="{{ skribl_asset('lib/twosides.js') }}" defer></script><script src="{{ skribl_asset('lib/linksides.js') }}" defer></script>
+  {% endif %}<script src="{{ skribl_asset('app.js') }}" defer></script>
 </body>
 </html>

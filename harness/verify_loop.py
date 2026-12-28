@@ -131,6 +131,42 @@ with sync_playwright() as p:
         check("/s/ ×2: the stretch runs twice, then page 9",
               9 in seq and passes(upto) == 2, str(seq))
 
+    print("\nTHE /s/ PLAYER, HELD — it goes on from the page it was on (until Dec 27 every Play there began at page 0)")
+    def held_s(pid, ms, point=None, loops=False):
+        """Played for `ms` and held (or pointed at on its bar), then let go: the page it stood on, and what came after."""
+        pg = ctx.new_page()
+        browsing.goto(pg, BASE, f"/s/{pid}")
+        await_player(pg, what="the loop fixture's player")
+        if loops:
+            pg.click("#playerLoopBtn")
+        if point is None:
+            pg.click("#playerPlayBtn")
+            pg.wait_for_timeout(ms)
+            pg.click("#playerPlayBtn")
+        else:
+            pg.evaluate("(f) => __skriblPlayerSeek(f)", point)
+        pg.wait_for_timeout(120)
+        stood = pg.evaluate(SAMPLER, ["#canvas", COLS, W, 60])
+        pg.click("#playerPlayBtn")
+        seq = pg.evaluate(SAMPLER, ["#canvas", COLS, W, ms if loops else 420])
+        said = pg.get_attribute("#playerPlayBtn", "aria-label")
+        pg.close()
+        return stood, seq, said
+    plain_id = plain.get("id") if isinstance(plain, dict) else None
+    if fid and tid and plain_id:
+        stood, seq, _s = held_s(fid, 1500)
+        check("/s/ forever, held and let go: it goes on waving, and never draws the card again", len(stood) == 1 and 1 <= stood[0] <= 8 and len(seq) > 2 and 0 not in seq and seq[0] in (stood[0], stood[0] % 8 + 1), str([stood, seq]))
+        stood, seq, _s = held_s(plain_id, 900)
+        check("/s/ held, any Flip: on from the page it was on, to its last", len(stood) == 1 and 0 < stood[0] < 9 and seq[0] in (stood[0], stood[0] + 1) and seq == sorted(seq), str([stood, seq]))
+        stood, seq, _s = held_s(plain_id, 0, point=.7)
+        check("/s/ pointed at on its bar: on from there", len(stood) == 1 and stood[0] > 4 and seq[0] in (stood[0], stood[0] + 1) and seq == sorted(seq), str([stood, seq]))
+        stood, seq, said = held_s(plain_id, 0, point=1)
+        check("/s/ pointed at its very end, Play is from the beginning", stood == [9] and 0 in seq and said == "Pause", str([stood, seq, said]))
+        stood, seq, _s = held_s(fid, 0, point=1)
+        check("/s/ forever, pointed at the end of its bar: a page of the stretch still, never the one after it, and on from there", len(stood) == 1 and 1 <= stood[0] <= 8 and len(seq) > 2 and all(1 <= k <= 8 for k in seq), str([stood, seq]))
+        stood, seq, _s = held_s(plain_id, 2300, loops=True)
+        check("/s/ held on its second time round, with Loop on: on from the page it was on", len(stood) == 1 and stood[0] < 9 and seq[0] in (stood[0], stood[0] + 1), str([stood, seq]))
+
     print("\nTHE IN-POST PLAYER — the same answers on the feed")
     fp = ctx.new_page()
     browsing.goto(fp, BASE, "/feed")

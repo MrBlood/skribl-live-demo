@@ -2100,7 +2100,16 @@ with sync_playwright() as sp:
     #   screen away finished one at a time as the page goes idle (later, turn);
     #   and a line that waits not painted while it does. It buys a Home that
     #   answers a finger sooner. 101,554 B measured.
-    EMBED_RATCHET = 101_554
+    # RAISED (a drawing's words read where it is watched, FUTURE.md 6az step 4,
+    #   the owner's "Yes to all" to it drawn, Dec 27), +566 B, all
+    #   inlineplayer.js: what turns a paper over is named and fetched for a box
+    #   that has the two tabs, and for no other (lib/twosides.js and what it
+    #   reads, 0 B here); its words are played by this same player, which
+    #   says "Written in" of them, leaves a finger on them to choose and to
+    #   push, and copies no tall paper until somebody jumps; and a line open on
+    #   one side of the paper is open on the other, neither side another post
+    #   to the other. 102,120 B measured.
+    EMBED_RATCHET = 102_120
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone
@@ -2181,7 +2190,10 @@ with sync_playwright() as sp:
     #   state, one function where three places said "the editor is up", two
     #   constants used once said where they are used, and the refusal's reason
     #   in its comment (-222 B). 5,362 B measured.
-    COMPOSE_RATCHET = 5_364
+    # RAISED (a drawing's own words go with it, FUTURE.md 6az step 3, Dec 27),
+    #   +130 B: one option, `bloob`, said to the editor in its address, and not
+    #   where the drawing answers another. 5,494 B measured.
+    COMPOSE_RATCHET = 5_494
     _ch = [u for u in _all_urls if "composehost.js" in u]
     check("the feed page loads lib/composehost.js exactly once",
           len(_ch) == 1, str(_ch))

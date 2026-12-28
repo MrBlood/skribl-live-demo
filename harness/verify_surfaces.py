@@ -167,7 +167,10 @@ shared = sorted(app_fns & flip_fns)
 # twice. The cure is one keeper in the page itself, there whenever the page is,
 # and it is the first piece of posting them (FUTURE.md 6az, step 3), which
 # adds to the same eight.
-PARALLEL_RATCHET = 57
+# 57 -> 49, by that cure (the same evening): _skribl_bloob_keep.html, one keeper
+# in both editors' pages. Each editor hands it its own four or five answers and
+# has a plain one for a page from just before there was a keeper (below).
+PARALLEL_RATCHET = 49
 check(f"the Pad (app.js and its editor modules) and flip.js define at most "
       f"{PARALLEL_RATCHET} of the same function names", len(shared) <= PARALLEL_RATCHET,
       f"{len(shared)}: {', '.join(shared[:8])}... — each one is a fix that has "
@@ -189,6 +192,29 @@ check("both editors are told where the player opens",
       "SKRIBL_PLAYER_TARGET" in editor_html and "SKRIBL_PLAYER_TARGET" in flip_html,
       "Pad navigated in place and Flip opened a tab, for no reason beyond one "
       "being a <button> and the other an <a>")
+
+keep_html = (TPL / "_skribl_bloob_keep.html").read_text(encoding="utf-8")
+loose = {"skribl_editor.html": editor_html, "skribl_flip.html": flip_html}
+nested = {k: re.findall(r"\{%-?\s*(?:(end)?(if|for|with))\b[^%]*%\}|(\{%\s*include 'skribl/_skribl_bloob_keep.html'\s*%\})", v) for k, v in loose.items()}
+
+
+def deep(marks):
+    """How many conditions the keeper is under on that page (None: it is not there)."""
+    at = 0
+    for end, word, keeper in marks:
+        if keeper:
+            return at
+        if word == "if":
+            at += -1 if end else 1
+    return None
+
+
+mine = {f.name: re.findall(r"\bfunction\s+(bloob(?!On\b)\w*)|\blet\s+(_bloob\w*)", f.read_text(encoding="utf-8"))
+        for f in [STATIC / "flip.js"] + sorted(STATIC.glob("editor_*.js"))}
+check("a drawing's words have one keeper, in the page itself on every page of both editors, whatever it is opened for; neither has another of its own",
+      all(deep(m) == 0 for m in nested.values()) and "window.SkriblBloobKeep = function (ed)" in keep_html and not any(mine.values())
+      and all((STATIC / f).read_text(encoding="utf-8").count("window.SkriblBloobKeep && window.SkriblBloobKeep(ed)") == 1 for f in ("flip.js", "editor_draft.js")),
+      f"{ {k: deep(m) for k, m in nested.items()} }, { {k: v for k, v in mine.items() if v} }")
 
 check("neither surface hardcodes a link target",
       'target="_blank"' not in flip_html and 'target="_blank"' not in editor_html,

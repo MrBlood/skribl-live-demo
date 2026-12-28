@@ -12,6 +12,7 @@ counts, listed apart, not counted as ok, its red failures said again, exit 3.
 No browser and no server: the runner's reporting is driven with results built
 here, and its re-run step with a stand-in for the suite it would run.
 """
+import re
 import sys
 from pathlib import Path
 
@@ -96,6 +97,25 @@ check("...the summary says so under its own heading, and the run is still green:
       code_near == 0 and "NEAR CI'S LIMIT" in text_near and "verify_keepdrawing.py took 655 s" in text_near
       and "3/3 suites ok" in text_near, text_near)
 check("...and a run with none near says nothing of it", "NEAR CI'S LIMIT" not in text_ok, text_ok)
+
+print("\nBOTH RUNNERS — a suite that printed a red row and said it passed is red (Dec 27)")
+lies = res("verify_bloobpost.py", 0, 49, 49, ["[FAIL] ...and once the post has them, nothing is kept here"])
+text_lie, code_lie = rp.report([ok, lies], 1.0)
+check("exit 0, its own count whole, and a [FAIL] in what it printed: a failure, said as one, with the row", rp.verdict(lies) == "fail" and code_lie == 1
+      and "its own count is wrong" in rp.line(lies) and "nothing is kept here" in text_lie and rp.verdict(ok) == "ok", text_lie)
+sh = Path(rp.HARNESS, "run_harness.sh").read_text(encoding="utf-8")
+at = sh.find("its own count is wrong")
+check("...the serial runner and CI's shards the same, before the verdict is given", 0 < at < sh.find("if [ \"$rc\" -ne 0 ] || [ -z \"$line\" ]; then"), str(at))
+
+
+def by_name(text):
+    """Whether a suite's summary asks a row for its name where it means its result (results holds (ok, name[, detail]))."""
+    return "make_check(results" in text and bool(re.search(r"for (\w+) in results if (?:not )?\1\[1\]", text))
+
+
+bad_one = "check = make_check(results)\nfails = [r for r in results if not r" + "[1]]"
+wrong = sorted(p.name for p in Path(rp.HARNESS).glob("verify_*.py") if by_name(p.read_text(encoding="utf-8")))
+check("...and no suite counts its rows by their names, which are never empty", by_name(bad_one) and not by_name(bad_one.replace("[1]", "[0]")) and wrong == [], str(wrong))
 
 passed = sum(1 for ok_, _ in results if ok_)
 bad = [n for ok_, n in results if not ok_]

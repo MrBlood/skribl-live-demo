@@ -595,7 +595,7 @@
     post(wrap.getAttribute('data-post-new'), { art: true, title: title, payload: payload, key: artKey }).then(function (j) {
       if (j.ok && j.go) {
         artKey = '';
-        over.forget(over.what, made);
+        if (has(j, payload)) over.forget(over.what, made);
         if (att && att.over === over) att = null;
         keepNow(true);
         var then = doc.querySelector('[data-compose-then]');
@@ -606,6 +606,10 @@
       over.refuse(why(j));
     });
   }
+
+  /* ITS OWN WORDS, its Bloob (Skribl's skribl/bloobs.py), ARE LET GO OF HERE ONLY ONCE THE ANSWER SAYS THE POST HAS THEM: without that, what this
+     device keeps of the drawing stays, whole, and they are not lost to a post that could not take them. */
+  function has(j, payload) { return !(payload && payload.bloob) || !!j.bloob; }
 
   /* ---- Post ----------------------------------------------------------------- */
   function post(url, body) {
@@ -667,9 +671,11 @@
          data-compose-then), else the post's own page. */
       var then = doc.querySelector('[data-compose-then]');
       if (j.ok && j.go) {
-        forget();
-        if (att && att.over) att.over.forget(att.door, att.made);
-        postKey = '';
+        if (has(j, body.payload)) {
+          forget();
+          if (att && att.over) att.over.forget(att.door, att.made);
+          postKey = '';
+        }
         /* POSTED, THE BOX IS EMPTY BEFORE THE PAGE IS LEFT (Dec 23, found by the
            row for a phone that can keep nothing): a browser keeps a field's
            words for Back, so a posted line stood in Make again on coming
@@ -1499,7 +1505,7 @@
     post(info.save, body).then(function (j) {
       if (j.ok && j.go) {
         K.drop('edit:' + info.save);
-        if (editing.over) editing.over.forget(editing.door);
+        if (editing.over && has(j, body.payload)) editing.over.forget(editing.door);
         window.location.assign(j.go);
         return;
       }
@@ -1528,7 +1534,7 @@
     if (sending) return;
     sending = true;
     post(editing.info.save, { payload: payload, title: title }).then(function (j) {
-      if (j.ok && j.go) { over.forget(editing.door); window.location.assign(j.go); return; }
+      if (j.ok && j.go) { if (has(j, payload)) over.forget(editing.door); window.location.assign(j.go); return; }
       sending = false;
       over.refuse(why(j));
     });

@@ -65,6 +65,32 @@ def sign_in_to_post():
     }
 
 
+def takes_bloobs():
+    """WHETHER A POST HERE TAKES ITS DRAWING'S OWN WORDS, its Bloob (FUTURE.md
+    6az, step 3), so whether the editors offer it: the second tab in a post's
+    Pad and Flip, and the Post sheet's "Goes with it" or "Just for me".
+    On, since a post shows them too (step 4). SKRIBL_SOCIAL_BLOOBS=0 in the
+    app's config or its environment puts it away without a deploy: no post is
+    offered any then, and what posts have already is read as before.
+
+    NOR WHERE SKRIBL IS NOT TOLD WHO IS ASKING (app.py: the site's people are
+    Skribl's only with SKRIBL_CSRF_PROTECT on, as blooby.app has it). Words
+    are read at Skribl's own address, which asks; and words "Just for me",
+    kept there and let go of by the editor, nobody could ever have read again
+    (a lab's server, Dec 27: "There's nothing on the back anymore" to the
+    person who had just written them)."""
+    import os
+    from flask import current_app
+    from .security import current_user_id
+    me = current_user_id()
+    if me and not any(getattr(b, "skribl_current_user_id", lambda: None)() == me for b in current_app.blueprints.values()):
+        return False
+    v = current_app.config.get("SKRIBL_SOCIAL_BLOOBS")
+    if v is None:
+        v = os.environ.get("SKRIBL_SOCIAL_BLOOBS", "")
+    return str(v).strip().lower() not in ("0", "off", "false", "no")
+
+
 def skribl_post_target(editor_path):
     """WHERE THE SITE'S PEOPLE POST FROM SKRIBL'S OWN PAGES (the map, part
     three, decision 8: Skribl's own app at blooby.app; docs/SOCIAL-SITE.md
@@ -89,6 +115,7 @@ def skribl_post_target(editor_path):
         "token": {"header": CSRF_HEADER, "value": csrf_token() if me is not None else ""},
         "signin_url": url_for("social.signin", next=editor_path + "?post=1"),
         "add_url": url_for("social.home", make="handed"),
+        "bloob": takes_bloobs(),
         "words": dict(sign_in_to_post(), art=W["art_as"], post=W["art_add"], line=W["art_line"],
                       button=W["art_as"], busy=W["posting"], untitled=W["art_untitled"], refused=refused),
     }

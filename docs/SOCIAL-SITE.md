@@ -8659,3 +8659,45 @@ pills springing back.
 owner's phone's own frame, with the signal there and with it gone; and
 `verify_outcomes.py` presses them again each time: every one in every ⋯, one
 of each kind on the pages. A menu that only goes away counts as silence.
+
+## 161. A drawing's own words, its Bloob, in its post (Dec 27)
+
+The owner's idea (Dec 19 and 26, FUTURE.md 6az), their "Yes to all" to it drawn
+and their order, "Flip next, then posts" (Dec 27). What a person writes on the
+back of a drawing in the Pad or Flip can go in its post.
+
+- **Make's Pad and Flip have the paper's two sides** (`_compose.html`
+  `data-bloob`, Skribl's `lib/composehost.js` `bloob`), a saved draft opened
+  there too. Never a draw-back, a comment, a letter or a face: those are made
+  for something that holds no words, and each has its one tab as before.
+- **The Post sheet asks who they are for**, under the title: "Goes with it",
+  chosen, "Anyone who can see the drawing can read it."; or "Just for me",
+  "Only you can read it. Nobody else is told it's there." Its picture has the
+  paper's own two tabs, so the words are read over as they will be.
+- **"Just for me" is never sent to anybody else** (Skribl's
+  `skribl/bloobs.py`), and is kept with the piece on every device of theirs.
+- **Nothing is let go of here until the answer says the post has them**
+  (`compose.js` has; `posts.py` post_new, post_edit answer `bloob`): the
+  drawing kept on the device, and the Studio's draft of one that is released.
+- **Edit post** opens the drawing with its words on their side, as they looked
+  and for whom they were; changed, taken out or left alone, so is the post's.
+- **Whoever answers a report** reads the ones everybody could: "On the back of
+  it:", on the Reports page (`reports.py` _bloob).
+- **They are read where the drawing is watched**, by whoever may (`_post.html`
+  player, Skribl's `skribl_inline(bloob=...)`): two tabs on the paper's edge on
+  Home, on a post's own page, in BloobToob and in full screen, for a post that
+  has some and no other. On Home they are there whole until a tap; where the
+  drawing draws itself they write themselves; in BloobToob the side that is up
+  is the one a tap, Space and the next slide are about (`watch.js` playerOf).
+- **A small picture says nothing of them** (the owner, Dec 27: "the tab looks
+  cheap on the gallery page"): the Gallery, a profile's tiles and the Studio
+  are as they were.
+
+THE SWITCH. On. `SKRIBL_SOCIAL_BLOOBS=0` in the site's settings (`compose.py`
+takes_bloobs) puts it away with no deploy: the editors are as they were and the
+Pad's own sheet says that the words stay; what posts have already is read as
+before. Nor are they offered where Skribl is not told who the site's people are
+(SKRIBL_CSRF_PROTECT off): words just for their maker could be read by nobody.
+(`harness/verify_bloobpost.py`, `harness/verify_bloobread.py`; what a phone does
+with them, `cal/lab-iphone-engine` harness/lab/iphone; the deploy,
+`harness/tools/rehearse.py`.)

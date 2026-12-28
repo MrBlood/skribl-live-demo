@@ -63,7 +63,8 @@ import weakref
 import sqlalchemy as sa
 from sqlalchemy.orm import defer
 
-from .models import SkriblPost, SkriblPostBloob, normalise_user_id, session
+from .models import SkriblPost, SkriblPostBloob, SkriblPostPaper, normalise_user_id, session
+from .papers import papers_ready
 from .validation import MAX_CANVAS_EDGE
 
 #: Letters a Bloob holds, as the paper does (lib/bloob.js MOST), counted as a
@@ -297,6 +298,31 @@ def _owns(post, viewer_id):
             and normalise_user_id(post.user_id) == normalise_user_id(viewer_id))
 
 
+def bloob_shown(post, who, viewer_id):
+    """Whether the person looking is told there is something on this paper's
+    back, `who` being its row's own (None: no row): "all"; "me", its maker
+    alone; or None. (Anything that is not "all" is its maker's.)"""
+    if who is None:
+        return None
+    return "all" if who == "all" else "me" if _owns(post, viewer_id) else None
+
+
+def bloob_told(post, viewer_id):
+    """What the link page is told of a post's words (skribl_player.html):
+    `bloob`, as bloob_shown says it, whether the drawing is wrapped in paper,
+    and its ground where it is a plain colour. Empty where there is nothing
+    for this viewer to be told."""
+    if not bloobs_ready():
+        return {}
+    row = session().query(SkriblPostBloob.who).filter_by(post_id=post.id).first()
+    shown = row and bloob_shown(post, row.who, viewer_id)
+    if not shown:
+        return {}
+    wrapped = papers_ready() and session().query(SkriblPostPaper.post_id).filter_by(post_id=post.id).first() is not None
+    ground = post.ground if isinstance(post.ground, str) and _HEX.fullmatch(post.ground) else None
+    return {"bloob": shown, "bloob_wrapped": wrapped, "bloob_ground": ground}
+
+
 def bloob_for(public_id, viewer_id):
     """(post, words) for the person looking, the drawing left in the database:
     the one reader. (None, None) for a post that is not there or that they may
@@ -317,7 +343,7 @@ def bloob_for(public_id, viewer_id):
     if post is None or not post.visible_to(viewer_id):
         return None, None
     # (Anything that is not for everybody is its maker's: a word this code does not know opens nothing.)
-    if row is None or (row.who != "all" and not _owns(post, viewer_id)):
+    if row is None or bloob_shown(post, row.who, viewer_id) is None:
         return post, None
     doc = row.doc_json if isinstance(row.doc_json, dict) else {}
     words = {"v": doc.get("v", 1), "text": row.text}

@@ -794,7 +794,7 @@ with sync_playwright() as p:
         except Exception:  # noqa: BLE001 -- the check says so
             pass
         pg.wait_for_timeout(500)
-        end = pg.evaluate("""(f) => [SkriblSides.side(), document.body.classList.contains('bl-typing'), bloobKept() && bloobKept().text, Math.round(document.querySelector(f).getBoundingClientRect().top - document.querySelector('.header').getBoundingClientRect().bottom),
+        end = pg.evaluate("""(f) => [SkriblSides.side(), document.body.classList.contains('bl-typing'), bloob.kept() && bloob.kept().text, Math.round(document.querySelector(f).getBoundingClientRect().top - document.querySelector('.header').getBoundingClientRect().bottom),
           [...document.querySelectorAll('.strip-wrap')].map((e) => [e.inert, getComputedStyle(e).visibility, getComputedStyle(e).opacity])]""", frame)
         check(f"{first} pressed once while somebody writes: the drawing is up, the paper under the bar again, and the words are kept" + (", and the pages are there to press" if path == "/flip" else ""),
               writing and end[:3] == ["skribl", False, "Nobody asked her"] and end[3] > 0 and end[4] == ([[False, "visible", "1"]] if path == "/flip" else []) and not thrown, f"{writing} {end} {thrown[:2]}")

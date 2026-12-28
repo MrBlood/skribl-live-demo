@@ -614,42 +614,11 @@ body.canvas-wide .app { background: transparent; border-left-color: transparent;
   .mode-tab { width: 78px; height: 19px; }
   .mode-tab-word { font-size: 12px; padding-bottom: 5px; }
 }
-/* TWO TABS, WHERE A DRAWING HAS A BACK (FUTURE.md 6az; the owner, Dec 27: "I like the tabs, but make them
-   good", then "Yes to all" to the pair drawn): the Pad's own page, Pad and Bloob, and Flip's, Flip and Bloob. 28px tall, their words 14px at
-   650, one width (the wider word's), the shape cut to it by lib/modetab.js. The side you are on is the paper's
-   own colour, its line the paper's own, joined to it; the other is lilac with a light along its top (its word
-   6.67 to 1), stands behind, and is the one to press. A finger's room round each (::after). The paper starts
-   12px lower for them, on a phone and a desk alike: the row's own padding, which both fits read. */
+/* TWO TABS, WHERE A DRAWING HAS A BACK (FUTURE.md 6az): they are papertabs.css's. The paper starts 12px lower for them, on a phone and a desk alike: the
+   row's own padding, which both fits read. */
 :is(.canvas-area, .flip-stage).has-pair { padding-top: 34px; }
 .post-bloob { margin: 0; font-size: 14px; line-height: 1.35; text-align: center; color: var(--text-secondary); }
 .post-bloob[hidden] { display: none; }
-.mode-pair { --side-paper: #e2d9ff; --side-ink: #4527c4; --side-line: #bfb0f4; --side-foot: #b3a2ee; --side-light: rgba(255, 255, 255, .75);
-  position: absolute; z-index: 31; left: 0; top: 0; display: flex; height: 28px; -webkit-user-select: none; user-select: none; opacity: 1; transition: opacity .16s ease; }
-.mode-pair[hidden], body.player-mode .mode-pair { display: none; }
-.mode-pair.away { opacity: 0; pointer-events: none; }
-.mode-side { position: relative; flex: none; box-sizing: border-box; height: 28px; margin: 0; padding: 1px 25px 0; border: 0; background: none; display: flex; align-items: center; justify-content: center;
-  font: inherit; font-weight: 650; font-size: 14px; line-height: 1; white-space: nowrap; color: var(--side-ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.mode-side + .mode-side { margin-left: -13px; }
-.mode-side svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-.mode-side > span { position: relative; display: block; text-box: trim-both cap alphabetic; transition: opacity .12s ease; }
-/* What takes the press: over its head as well, as far as the bar's own buttons leave (lib/modetab.js reach), cut where they lean on one another, half to
-   each, AND NOTHING UNDER ITS FOOT: that is the paper, where a line may begin. */
-.mode-side { pointer-events: none; }
-.mode-side::after { content: ''; position: absolute; inset: calc(-1 * var(--over, 0px)) 6.5px 0; pointer-events: auto; }
-.mode-pair.away .mode-side::after { pointer-events: none; }
-.mode-side:not(.on):active > span, .mode-side[aria-busy="true"] > span { opacity: .6; }
-.mode-side .ms-body { fill: var(--side-paper); }
-.mode-side .ms-join { display: none; fill: var(--tab-fill, transparent); }
-.mode-side :is(.ms-light, .ms-foot, .ms-line) { fill: none; stroke-width: var(--edge, 1px); }
-.mode-side .ms-light { stroke: var(--side-light); stroke-linecap: round; }
-.mode-side .ms-foot { stroke: var(--side-foot); }
-.mode-side .ms-line { stroke: var(--side-line); }
-.mode-side.on { z-index: 1; color: var(--tab-ink, currentColor); cursor: default; }
-.mode-side.on .ms-join { display: inline; }
-.mode-side.on :is(.ms-body, .ms-light, .ms-foot) { display: none; }
-.mode-side.on .ms-line { stroke: var(--tab-line, transparent); }
-.mode-side:focus-visible { outline: 2px solid transparent; }      /* (seen where the system draws its own colours; the ring is round the word) */
-.mode-side:focus-visible > span { outline: 2px solid var(--focus-ring); outline-offset: 3px; border-radius: 4px; }
 /* The gradient the signature is inked with: accent melting to accent-2, the
    same pair in both themes, and ONE sweep across the whole line of handwriting
    rather than one per word. The stops live HERE as CSS so they stay tokens; the
@@ -4816,7 +4785,7 @@ body.player-mode #canvasEmptyHint { display: none !important; }
   #postSheet .export-sub { padding: 0 16px 12px; }
   #postSheet .post-body { padding: 4px 16px 12px; }
   #postSheet .post-as { margin: 4px 16px 8px; }
-  #postSheet .post-preview { --post-cap: 300px; }
+  #postSheet .post-preview { --post-cap: var(--post-cap-was); --post-cap-was: 300px; }
   /* The Pad's sheet carries "Viewers start at" (about 96px) and Plays (about
      86px, Dec 20), and the preview gives that height back on a short desk
      window, so everything but the Wrap row fits a 1280x800 screen without
@@ -4825,7 +4794,9 @@ body.player-mode #canvasEmptyHint { display: none !important; }
      in Inter; 560 in CI's DejaVu Sans) and the 24px it keeps clear of the
      window; 160 is as small as a preview stays readable. Flip's sheet, with
      Plays and no speed row, fits under its 300px preview. */
-  #postSheet:has(.post-speed) .post-preview { --post-cap: max(160px, min(300px, calc(100dvh - 591px))); }
+  #postSheet:has(.post-speed) .post-preview { --post-cap-was: max(160px, min(300px, calc(100dvh - 591px))); }
+  /* (...but not under what its words are read at, where it has some: at 160 they were 8px tall.) */
+  #postSheet:has(.post-speed) #postTabs:not([hidden]) + .post-preview { --post-cap-was: max(240px, min(300px, calc(100dvh - 715px))); }
   #postSheet .post-submit { padding: 14px; font-size: 15px; margin: 4px 12px 8px; }
 }
 
@@ -4906,8 +4877,22 @@ body.player-mode #canvasEmptyHint { display: none !important; }
 
 /* WHERE A VIEWER STARTS (the Pad's Post sheet): the editors' own segmented
    pill, full width, and one line under it saying what the choice does. */
-:is(.post-speed, .post-plays) .seg { display: flex; width: 100%; --seg-h: 44px; }   /* opted in: a tap target, measured here */
-:is(.post-speed, .post-plays) .seg > button { flex: 1 1 0; min-width: 0; padding: 0 6px; white-space: nowrap; }
+:is(.post-speed, .post-plays, .post-its-bloob) .seg { display: flex; width: 100%; --seg-h: 44px; }   /* opted in: a tap target, measured here */
+:is(.post-speed, .post-plays, .post-its-bloob) .seg > button { flex: 1 1 0; min-width: 0; padding: 0 6px; white-space: nowrap; }
+/* ITS BLOOB (lib/postsheet.js; FUTURE.md 6az, step 3): the picture wears the
+   paper's own two tabs, standing on its edge line, and its words lie on it
+   as they will on the post, longer than it is to scroll to. */
+.post-its-bloob[hidden] { display: none; }
+#postTabs { position: relative; align-self: center; flex: none; --tab-line: var(--hairline); margin: 2px 0 calc(var(--edge) - 12px); }
+.post-preview { position: relative; }
+/* A TALL PAPER IS GIVEN THE HEIGHT TO BE READ AT: held to 240 it was 136 wide on a phone, narrower than its own two tabs, its words 8px tall. As
+   wide as they are with a round corner each side (--post-wide: lib/postsheet.js); one taller than that still keeps that width, its own ground
+   beside the drawing. */
+#postSheet #postTabs:not([hidden]) + .post-preview { min-width: min(calc(100% - 2px), var(--post-wide, 191px));
+  --post-cap: max(var(--post-cap-was, 240px), min(344px, calc(var(--post-wide, 191px) / var(--post-ratio, 1.6) + 2px))); }
+.post-words { position: absolute; inset: 0; box-sizing: border-box; padding: 24px 8%; overflow: auto; font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: break-word; }
+.post-words:has(.bw-view) { padding: 0; overflow: hidden; }
+.post-words[hidden] { display: none; }
 .post-speed-hint { font-size: 13px; font-weight: 400; color: var(--text-muted); line-height: 1.35; }
 /* PLAYS, ONCE OR ON A LOOP (lib/postsheet.js syncPlays): "Viewers start at"'s
    own shape. A Flip whose pages loop forever has nothing to ask, and the

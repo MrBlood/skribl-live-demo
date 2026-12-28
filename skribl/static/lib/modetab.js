@@ -46,7 +46,7 @@
  * on every screen, 28px tall, the two of them one width, so the paper's own tab
  * is the same at either word and can go from one to the other. Each is as wide as
  * its word needs in the face the phone draws: the word lays it out, and only then
- * is its shape cut to it (cut). It is never too wide to show: the way to the words
+ * is its shape cut to it (lib/papertabs.js cut). It is never too wide to show: the way to the words
  * is there on the narrowest paper. A press asks for the other side
  * (window.skriblSide, _skribl_sides.html), and is all this file does about it:
  * the paper is turned over by lib/bloobside.js. And a line of words does not lie on
@@ -56,7 +56,8 @@
   'use strict';
   var doc = global.document;
   var tab = doc.getElementById('modeTab');
-  if (!tab || !tab.parentNode) return;
+  var T = global.SkriblPaperTabs;
+  if (!tab || !tab.parentNode || !T) return;
   var host = tab.parentNode;
   var frame = host.querySelector('.canvas-wrap, .flip-wrap');
   var header = doc.querySelector('.header');
@@ -75,15 +76,6 @@
     var p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
     return p.length < 3 || p.some(isNaN) ? null : [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
   }
-  function lin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
-  function lum(c) { return 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]); }
-  function ratio(a, b) { return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); }
-  // The word's ink for a ground: the measure is WCAG's contrast, as painted.
-  function inkFor(fill) {
-    var L = lum(fill);
-    if (ratio(L, lum(SLATE)) >= 7) return 'rgb(' + SLATE.join(', ') + ')';
-    return ratio(L, 0) >= ratio(L, 1) ? 'rgb(0, 0, 0)' : 'rgb(255, 255, 255)';
-  }
   // The frame's own edge: the inset shadow it wears, on itself (the Pad) or on
   // its ::after (Flip). Its colour, as computed.
   function ring() {
@@ -97,39 +89,9 @@
     var fill = parts(global.getComputedStyle(ground).backgroundColor);
     if (!fill || fill[3] === 0) fill = PAPER.concat(1);
     tab.style.setProperty('--tab-fill', 'rgb(' + fill.slice(0, 3).join(', ') + ')');
-    tab.style.setProperty('--tab-ink', inkFor(fill));
+    tab.style.setProperty('--tab-ink', T.ink(fill, SLATE));
     var line = ring();
     if (line) tab.style.setProperty('--tab-line', line); else tab.style.removeProperty('--tab-line');
-  }
-
-  // A tab w by h: a foot that flares into the paper's edge, a side leaning a little, a round shoulder.
-  function shape(w, h) {
-    var f = h * .36, s = h * .1, r = h * .4, n = function (v) { return +v.toFixed(2); };
-    return 'M0 ' + n(h) + 'C' + [f * .62, h, f, h - f * .3, f + s * .3, h - f].map(n).join(' ') + 'L' + n(f + s * .85) + ' ' + n(r) +
-      'C' + [f + s + r * .12, r * .36, f + s + r * .45, 0, f + s + r, 0].map(n).join(' ') + 'H' + n(w - f - s - r) +
-      'C' + [w - f - s - r * .45, 0, w - f - s - r * .12, r * .36, w - f - s * .85, r].map(n).join(' ') + 'L' + n(w - f - s * .3) + ' ' + n(h - f) +
-      'C' + [w - f, h - f * .3, w - f * .62, h, w, h].map(n).join(' ');
-  }
-  // EACH LINE IS ONE ROW OF THE SCREEN'S OWN PIXELS, as the paper's edge is (Dec 27: laid on the shape's own top it lay half on one row and half on
-  // the next, a soft line over a crisp one). So the shape goes down half a line: its top line is the tab's first row, and its foot lands in the
-  // middle of the paper's edge line, which lies just inside the paper. The one you are on is laid over that line, so nothing stands
-  // between it and its paper; the other ends above it.
-  function cut() {
-    pair.forEach(function (b) { b.style.width = ''; });
-    var w = Math.ceil(Math.max.apply(null, pair.map(function (b) { return b.getBoundingClientRect().width; })));
-    if (!w) return;
-    pair.forEach(function (b) {
-      b.style.width = w + 'px';
-      var h = b.offsetHeight, v = b.querySelector('svg'), at = function (q) { return v.querySelector(q); };
-      var e = parseFloat(global.getComputedStyle(at('.ms-line')).strokeWidth) || 1, d = shape(w, h), half = 'translate(0 ' + e / 2 + ')';
-      v.setAttribute('viewBox', '0 0 ' + w + ' ' + h); v.setAttribute('width', w); v.setAttribute('height', h);
-      at('.ms-body').setAttribute('d', d + 'Z');
-      // (Over the paper's own edge and a little more: laid just on it, an iPhone's engine left a sixth of the line showing across the foot, now and then.)
-      at('.ms-join').setAttribute('d', d + 'V' + (h + e) + 'H0Z'); at('.ms-join').setAttribute('transform', half);
-      at('.ms-line').setAttribute('d', d); at('.ms-line').setAttribute('transform', half);
-      at('.ms-light').setAttribute('d', 'M' + h * .75 + ' ' + (Math.round(1.1 / e) + .5) * e + 'H' + (w - h * .75));
-      at('.ms-foot').setAttribute('d', 'M0 ' + (h - e / 2) + 'H' + w);
-    });
   }
 
   function atRest() {
@@ -191,7 +153,7 @@
   function place() {
     queued = false;
     if (!settled) return;                                // the header's words have not taken their width yet
-    if (tab.hidden) { tab.hidden = false; if (pair) cut(); }      // laid out from here on; unseen until it has its place
+    if (tab.hidden) { tab.hidden = false; if (pair) T.cut(tab); }      // laid out from here on; unseen until it has its place
     if (pair && !shown) whole();
     else if (pair) rests();
     var f = frame.getBoundingClientRect(), hr = host.getBoundingClientRect();
@@ -241,7 +203,7 @@
   }
   // From the first touch on, the pin is kept (the capture phase: before the stroke's own handlers change the bar).
   global.addEventListener('pointerdown', function () { touched = true; }, { capture: true, passive: true, once: true });
-  global.addEventListener('resize', function () { if (pair && settled) cut(); again(); });
+  global.addEventListener('resize', function () { if (pair && settled) T.cut(tab); again(); });
   global.addEventListener('orientationchange', again);
   // (Read while the paper is on its way, its place and its room's are two moments apart: read again once it rests.)
   doc.addEventListener('transitionend', function (e) { if (/^(transform|left)$/.test(e.propertyName) && e.target.contains(frame)) again(); });

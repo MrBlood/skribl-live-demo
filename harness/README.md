@@ -2233,6 +2233,18 @@ stays a sleep.
   back, deleted, taken down, reported, back in the Studio and posted again; and
   a site whose revision has not run. POSTBLOOB_ONLY=<n>[,<m>]. It is in the
   merge gate: it needs neither a browser nor a server, and takes seconds.
+  AND THE WAY THERE, `verify_bloobpost.py`: the site itself in a browser: the
+  second tab in Make's Pad and Flip and nowhere a
+  drawing is made for something else, the Post sheet's "Goes with it" or "Just
+  for me", the words read over on its picture, posted both ways, changed after,
+  and nothing let go of here until the answer says they are kept.
+  BLOOBPOST_ONLY=<n>[,<m>]; BLOOBPOST_ENGINE=webkit where there is one.
+  AND READING THEM, `verify_bloobread.py`: on a post, Home, BloobToob, in full
+  screen and on the page a link opens: who has the second tab at all, the ink
+  against what was typed, letter for letter, a song longer than its paper, what
+  a tap does where the drawing was at rest and where it has been played, the
+  paper on whole pixels at three densities, a page held up, their files not
+  come. BLOOBREAD_ONLY=<n>[,<m>]; BLOOBREAD_ENGINE=webkit where there is one.
 
 ## Where a suite's rationale lives
 

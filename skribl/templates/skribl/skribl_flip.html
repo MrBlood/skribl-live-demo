@@ -1,8 +1,9 @@
 {% from 'skribl/_skribl_marks.html' import mark_templates %}{% set _own = skribl_brand and skribl_brand.mark %}{% set _brand_name = skribl_brand.label if _own else 'Skribl' %}{% set W = skribl_words(skribl_brand, true) %}{% set _back = skribl_brand and skribl_brand.back and not compose %}
 {#  THE PAPER'S BACK (FUTURE.md 6az, step 2): two tabs, and words of the flip's own,
-    on Flip's own page alone, as on the Pad's (skribl_editor.html). Not in a post,
-    nor over one already posted. #}
-{% set two_sides = not (compose or rewrap or reedit) %}
+    on Flip's own page and in a post whose host takes them, as in the Pad
+    (skribl_editor.html, and `bloob_goes` there). Not over one already posted. #}
+{% set two_sides = not (rewrap or reedit) and (not compose or bloob|default(false)) %}
+{% set bloob_goes = two_sides and (bloob|default(false) or (post_target|default(none) and post_target.bloob)) %}
 {% from 'skribl/_skribl_marks.html' import mark %}
 <!DOCTYPE html>
 {% import 'skribl/_skribl_homescreen.html' as hs with context %}
@@ -17,6 +18,7 @@
 <title>{{ _brand_name }} · Flip</title>
 {# Same design system as the editor: real tokens, .header/.btn/.icon-btn/.slider/.seg-slider. #}
 <link rel="stylesheet" href="{{ skribl_asset('styles.css') }}">
+{% if two_sides %}<link rel="stylesheet" href="{{ skribl_asset('papertabs.css') }}">{% endif %}
 {# learncard.css: the card on the button (lib/learncard.js), its own sheet so
    the Skribl site can wear the same card; see that sheet's header. #}
 <link rel="stylesheet" href="{{ skribl_asset('learncard.css') }}">
@@ -500,7 +502,7 @@
      flip is not as clean as pad"). One partial for both editors, as the export
      chooser is; lib/postsheet.js is its behaviour and shareSkribl drives it. #}
   {# Flip's drawings play rather than draw themselves, and the posted line says so. #}
-  {% with posted_line='Anyone with the link can watch it play.', wrap_row=true, plays_row='flip', bloob_line=two_sides %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
+  {% with posted_line='Anyone with the link can watch it play.', wrap_row=true, plays_row='flip' %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
   {# The box Text's words sit in before they are ink (its drawer is with the others). #}
   {% with text_from='flip', part='place' %}{% include 'skribl/_skribl_text.html' %}{% endwith %}
 
@@ -533,7 +535,8 @@
      has the exact reproduce command). Until this file is present GIF export shows
      a friendly message, so a missing file never breaks anything else.
      Classic script: it must execute before flip.js below. #}
-  {% with help_which='how-flip' ~ ('-post' if compose else '') %}{% include 'skribl/_skribl_vendor.html' %}{% endwith %}
+  {% with help_which='how-flip' ~ ('-post' if compose else '') ~ ('-bloob' if bloob_goes else '') %}{% include 'skribl/_skribl_vendor.html' %}{% endwith %}
+  {% include 'skribl/_skribl_bloob_keep.html' %}
   {% if two_sides %}{% with side_script='flip_bloob.js' %}{% include 'skribl/_skribl_sides.html' %}{% endwith %}{% endif %}
   <script src="{{ skribl_asset('lib/marks.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/slidernudge.js') }}" defer></script>
@@ -589,6 +592,7 @@
   <script src="{{ skribl_asset('lib/drawers.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/headerglass.js') }}" defer></script>
   {# The mode's word on its tab: where it stands on the page, and its colour (lib/modetab.js). It only watches. #}
+  <script src="{{ skribl_asset('lib/papertabs.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/modetab.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/autosavepill.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/toolshelf.js') }}" defer></script>

@@ -2072,7 +2072,7 @@ with sync_playwright() as pw:
                 u, i, a, g = v.get("up") or {}, v.get("in") or {}, v.get("after") or {}, v.get("again") or {}
                 return bool(u == {"at": "/how", "sheet": True, "sheetSeen": False, "editor": v["wrap"], "front": True, "attached": None,
                                   "focus": "the editor"}
-                            and i.get("at") == at + "?compose=1" and i.get("help") and i.get("home") and i.get("add", "").startswith("Add")
+                            and i.get("at") == at + "?compose=1&bloob=1" and i.get("help") and i.get("home") and i.get("add", "").startswith("Add")
                             and a == {"at": "/how", "sheet": False, "sheetSeen": False, "editor": None, "front": False, "attached": None,
                                       "focus": "the row"}
                             and g.get("help") and g.get("home") and g.get("mark") == i.get("mark") and not v.get("stopped"))
@@ -4037,7 +4037,7 @@ with sync_playwright() as pw:
             # WHAT THE SERVER WAS ASKED FOR says what came from the phone's own copy and what did not: nothing here is
             # timed, and nothing is routed but where a row says so (a routed page keeps no copies at all). THAT AN iPHONE
             # KEEPS ITS COPIES APART (lib/bringpad.js) no Chromium can say: webkit_smoke asks its engine.
-            LIST24 = "/skribl-pad/files?compose=1"
+            LIST24 = "/skribl-pad/files?compose=1&bloob=1"      # (a post here takes a drawing's own words: the Pad that will be opened)
             NOTED24 = "() => localStorage.getItem('blooby.pad')"
             APP24 = (STANDALONE,)
             FINGER24 = ("() => document.querySelector('nav.nav .tab-make').dispatchEvent(new PointerEvent('pointerdown',"
@@ -4112,7 +4112,7 @@ with sync_playwright() as pw:
                     if u and u not in self.got:
                         self.got.append(u)
             st24, h24, body24 = get(LIST24)
-            pst24, ph24, page24 = get("/skribl-pad?compose=1")
+            pst24, ph24, page24 = get("/skribl-pad?compose=1&bloob=1")
             named24 = Names24(page24.decode("utf-8")).got
             files24 = body24.decode("utf-8").split("\n")
             whole24 = "\n".join(files24)

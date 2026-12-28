@@ -257,6 +257,9 @@ with sync_playwright() as sp:
     # with recolours, so it is not a download every viewer pays (counted
     # alone below), and verify_player_isolation, which counts what the page
     # really fetches, would disagree with a list that took it in.
+    # (NOR WHAT ONLY A DRAWING WITH WORDS ON ITS BACK LOADS, `{% if bloob %}`: weighed by itself below.)
+    _two = "".join(re.findall(r"\{%-?\s*if bloob\s*-?%\}(.*?)\{%-?\s*endif\s*-?%\}", _body, re.S))
+    _body = re.sub(r"\{%-?\s*if bloob\s*-?%\}.*?\{%-?\s*endif\s*-?%\}", "", _body, flags=re.S)
     player_js = [a for a in re.findall(r"<script\b[^>]*\bsrc=\"\{\{\s*skribl_asset\('([^']+)'\)\s*\}\}\"", _body)
                  if a.endswith(".js")]
     check("the player's JS list came from the template, not a hand list",
@@ -523,8 +526,13 @@ with sync_playwright() as sp:
     # And RAISED, in both places together, by a short drawing that draws itself
     # again under one (the same "All yes"), +1,400 B: its list laid that many
     # times, and its ink taken off and faded between. 176,988 measured.
+    # And RAISED, in both places together, by a mend (Dec 27), +164 B: a Flip
+    # held on its link's page, or pointed at on its bar, went back to its first
+    # page at the next Play (app.js play, seekTo; verify_loop has the rows).
+    # Spent first: its last page said once for its end and for its bar's
+    # (+201 B before). 177,152 measured.
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 176_988,
+          lean_total <= 177_152,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
@@ -618,6 +626,14 @@ with sync_playwright() as sp:
     _gr = len(strip_bytes((STATIC / "lib" / "grain.js").read_bytes(), "lib/grain.js"))
     check("the module a drawing on a paper fetches stays under its own ratchet",
           _gr <= 13_642, f"{_gr:,} B parsed")
+    # A DRAWING WITH WORDS ON ITS BACK (Dec 27): its two tabs, turning over, this page's controls handed to the words, and the
+    # laying out of what a post keeps. Loaded for such a drawing alone (with inlineplayer.js, a post's own player, weighed in
+    # verify_inline), and by no other page's viewer. 27,141 measured.
+    _tw = re.findall(r"skribl_asset\([\"']([^\"']+\.js)[\"']\)", _two)
+    _twb = sum(len(strip_bytes((STATIC / f).read_bytes(), f)) for f in _tw if f != "inlineplayer.js")
+    check("the modules a drawing with words on its back loads stay under their own ratchet",
+          sorted(_tw) == ["inlineplayer.js", "lib/bloobwatch.js", "lib/linksides.js", "lib/papertabs.js", "lib/twosides.js"] and _twb <= 27_141,
+          f"{_twb:,} B parsed: {', '.join(_tw)}")
     # START-HERE concluded from a function count that reaching 153,600 needs a
     # separate player entry point, and the v199 handoff concluded from a
     # predicted 153,741 that it does not. Both were wrong in opposite
@@ -797,7 +813,10 @@ with sync_playwright() as sp:
     #
     # AND 1,400 B MORE for a short drawing that draws itself again under one
     # (the same "All yes"), spent first as verify_player_isolation's line says.
-    _target = 176_994
+    #
+    # AND 164 B MORE for a mend (Dec 27): a Flip goes on from the page it was
+    # held on, or pointed at, on its link's page.
+    _target = 177_158
     _margin = _target - lean_total
     check(f"REACHES the {_target:,} target (strip + whitespace collapse; 153,800 once its debt is paid)",
           lean_total <= _target,

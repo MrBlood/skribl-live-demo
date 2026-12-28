@@ -1535,6 +1535,9 @@
     // The drawing's press with Text chosen: on the words it holds them,
     // anywhere else it says where they go (onWords, above).
     press: function (e, pos) { press(e, pos); },
+    // The outermost window this page may read, whose keyboard it is, and how
+    // far down it this one begins (outer, above; lib/bloob.js room asks it).
+    outer: outer,
     // What the keyboard did while the drawer was up (note, above), for
     // Report a problem: one reading a line, oldest first; '' when none.
     trail: function () { return trail.join('\n'); },
@@ -1557,6 +1560,7 @@
     makePlan: makePlan,
     readHand: readHand,
     layoutLine: layoutLine, QUOTES: QUOTES,      // (lib/bloob.js: what each letter is, and how wide)
+    timed: timeGlyph, PACE: { next: NEXT, word: WORD, line: GAP_LINE },      // (...and how long each takes, for what a post keeps of them)
     // (lib/bloobside.js: a drawer of the same looks for a drawing's own words, with a state of its own)
     SPEED_TEXT: SPEED_TEXT, printed: fontGlyph, undelta: undelta, weightOf: weightOf, shareOf: shareOf, urlOf: urlOf, seconds: seconds,
     tileSet: tileSet, chips: chips, hands: hands, handCount: handCount,

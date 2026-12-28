@@ -435,6 +435,14 @@ $suite $((t_tenths / 10)).$((t_tenths % 10)) $((q1 - q0))"
     continue
   fi
 
+  # A SUITE THAT PRINTED A RED ROW AND SAID IT PASSED IS RED (Dec 27:
+  # verify_bloobpost read the wrong field of its rows, so it ended "49/49
+  # passed" whatever it had printed). No suite of a green run prints one.
+  if [ "$rc" -eq 0 ] && grep -qE '^[[:space:]]*\[FAIL\]' "$log"; then
+    echo "  $suite printed a red row and exited 0: its own count is wrong"
+    rc=1
+  fi
+
   if [ "$rc" -ne 0 ] || [ -z "$line" ]; then
     BAD=$((BAD + 1)); RC=1
     _note_failures "$suite" "$log"

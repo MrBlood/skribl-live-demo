@@ -24,6 +24,12 @@ and answers None (Skribl's own Post, as it is) or a mapping of:
     signin_url  a path on this site that signs the person in and comes back
     add_url     a path on this site where a drawing handed over is added to a
                 post (lib/handoff.js holds it for the page there)
+    bloob       (may be left out) True where the host's posts take a drawing's
+                own words, its Bloob (skribl/bloobs.py): the sheet then asks who
+                they are for and sends them, `payload["bloob"]`, and the
+                host's answer says "bloob" once they are kept, or the editor
+                goes on keeping them. Without it they stay with their maker,
+                and the sheet says so
     words       the host's words, each a string: art, post (the sheet's two
                 ways), line, post_line (the line under each), button, busy,
                 untitled; signin_title, signin_line, signin_button, signin_how,
@@ -51,6 +57,7 @@ from collections.abc import Mapping
 from flask import current_app
 
 _KEYS = ("signed_in", "post_url", "token", "signin_url", "add_url", "words")
+_MAY = ("bloob",)
 _WORDS = ("art", "post", "line", "post_line", "button", "busy", "untitled",
           "signin_title", "signin_line", "signin_button", "signin_how", "signin_new", "keep")
 _HEADER = re.compile(r"[A-Za-z0-9-]{1,64}\Z")
@@ -107,12 +114,14 @@ def page_post_target():
         return None
     if not isinstance(got, Mapping):
         raise TypeError(f"post target: a mapping or None. Got {type(got).__name__}.")
-    unknown = set(got) - set(_KEYS)
+    unknown = set(got) - set(_KEYS) - set(_MAY)
     if unknown or set(_KEYS) - set(got):
-        raise ValueError(f"post target: exactly {', '.join(_KEYS)}. "
+        raise ValueError(f"post target: exactly {', '.join(_KEYS)}, and {', '.join(_MAY)} if you like. "
                          f"Unknown {sorted(unknown)}, missing {sorted(set(_KEYS) - set(got))}.")
     if not isinstance(got["signed_in"], bool):
         raise ValueError("post target signed_in: True or False.")
+    if not isinstance(got.get("bloob", False), bool):
+        raise ValueError("post target bloob: True or False.")
     tok = got["token"]
     if (not isinstance(tok, Mapping) or set(tok) != {"header", "value"}
             or not isinstance(tok["header"], str) or not _HEADER.match(tok["header"])
@@ -133,6 +142,7 @@ def page_post_target():
         "token": {"header": tok["header"], "value": tok["value"]},
         "signin_url": _path("signin_url", got["signin_url"]),
         "add_url": _path("add_url", got["add_url"]),
+        "bloob": got.get("bloob", False),
         "words": dict({k: _text(k, words[k]) for k in _WORDS},
                       refused={_text("refused key", k, 40): _text(f"refused.{k}", v) for k, v in refused.items()}),
     }

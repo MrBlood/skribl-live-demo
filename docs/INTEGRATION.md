@@ -360,9 +360,10 @@ stores a skribl's public id on each; `skribl.describe_posts(ids,
 viewer_id=...)` hands back, by public id, the listing's own item for each
 (`id`, `title`, `caption`, `kind`, `pages`, `canvas_w`, `canvas_h`, `line`,
 `views`, `user_id`, `visibility`, `created_at`), its `ground`, its
-`on_photo`, its `wrap`, its `comes_off` and its `sharp`, so a page of your
-feed reads its drawings' sizes, lines, plays, grounds, pictures and papers in
-one query without importing Skribl's models:
+`on_photo`, its `wrap`, its `comes_off`, its `sharp` and its `bloob`
+(whether there are words on its back for this viewer, below), so a page of
+your feed reads its drawings' sizes, lines, plays, grounds, pictures and
+papers in one query without importing Skribl's models:
 
 ```python
 drawings = skribl.describe_posts([p.skribl_id for p in posts], viewer_id=me_id)
@@ -2032,6 +2033,16 @@ made = create_post(drawing, author_id=current_user.id, bloob=True)
 made.bloob      # "all" or "me" once they are kept with the post; None: they were not
 ```
 
+**Ask for them, in one of two places.** In your own composer, `bloob: true`
+where you make its editor (`SkriblComposeHost.create({ frame, src, bloob:
+true, ... })`): the editor opens with the paper's two sides, its Post sheet
+asks who the words are for, and they come back in the payload. A draw-back
+never has them, whatever you say, and nor does a comment's, a letter's or a
+face's editor, which you open without it. From Skribl's own pages,
+`"bloob": True` in what your `post_target` answers (below). Say neither, and
+an editor keeps them with the drawing on its maker's own device and tells them
+so on the sheet.
+
 Tell your composer what `made.bloob` says. Until it hears that they were kept
 an editor goes on keeping them itself, and where you say nothing (`bloob` is
 `False` unless you pass it) they are left out as if they had not been sent: so
@@ -2053,6 +2064,32 @@ your own "post it again" can hand an editor the whole of it. A drawing taken
 back as a draft (`draft_from_post`) has them; one deleted, or its author's
 account, takes them with it; and whoever answers a report reads the ones
 everybody could (`list_reports`, below).
+
+**Show them where the drawing is watched**: `skribl_inline(..., bloob=sk.bloob)`,
+`describe_posts`' own word for it: `"all"`, `"me"` for a maker whose words are
+just theirs, and None for everybody else, so nobody is told. The box gets the
+paper's two tabs, Skribl and Bloob, standing on its edge in 26px of room that is
+there from the first paint. Pressed, the words come from their own address and
+the paper is turned over (`lib/twosides.js`): there whole on a card that waits for
+a tap, and writing themselves where the drawing has been watched, played by the
+same player with its own line under them ("Written in 16 sec"), and still words:
+chosen, copied as they were typed, and read aloud. What that takes (three small
+files and a sheet) is linked and fetched for such a box alone; a page of drawings
+without words pays nothing. It wants the drawing's line (`line=True`), and a
+drawing you build yourself (`api`) has none. A tall drawing's box is at least as
+wide as its two tabs and a round corner each side (195px); where you give the
+box a height it must keep, say `min-width: 0`, and its tabs are smaller instead.
+
+**Skribl has to know who is asking** (`current_user_id`): words just for their
+maker are read at Skribl's own address, and where it is told of nobody they
+could never be read again. A host that does not tell it should not say `bloob`.
+
+`skribl:turned` comes from the box, bubbling, as it lands on its other side,
+`detail.side` `"bloob"` or `"skribl"`; `player.up()` is the player of the side
+that is up, for a page with a transport of its own (null where the words are
+there only to read). What the words' own player says (`skribl:ended`) stays with
+them: listen on the way in (`addEventListener(..., true)`) if you want it.
+(`harness/verify_bloobread.py`.)
 
 "Just for me" needs somebody signed in: with no `author_id` there is nobody to
 show them to again, and `create_post` raises `SkriblRejected`, so whoever has
@@ -2893,8 +2930,8 @@ skribl.init_skribl(app, ..., post_target=where_they_post)
 It is asked in the request, once for each plain editor page: never for one
 opened in your composer (`compose=1`), Your hand, a face, a paper, a tune or
 Wrap it again. It answers `None` (Skribl's own Post, byte for byte as it
-was) or a mapping of exactly these, which the page carries as data and
-never runs:
+was) or a mapping of exactly these (and `bloob`, if you like), which the
+page carries as data and never runs:
 
 - `signed_in`: whether the person is signed in to your site.
 - `post_url`: a path on your site that takes art. The page sends a JSON
@@ -2918,6 +2955,11 @@ never runs:
   once: `SkriblHandoff.take()` answers `{payload, preview}` (the drawing as
   your composer's Add hands one back, and its picture), or `null` when
   there is none or it is a day old.
+- `bloob`: may be left out. `True` where your posts take a drawing's own
+  words ("A drawing's own words: its Bloob", above): the sheet then asks who
+  they are for and sends them in the payload, and your answer says
+  `"bloob": "all"` or `"me"` once they are kept, or this page goes on
+  keeping them.
 - `words`: each a string of your own: `art` and `post` (the sheet's two
   ways), `line` and `post_line` (the line under each), `button`, `busy`
   and `untitled` (art's button, what it says while it goes, the title's

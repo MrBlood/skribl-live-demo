@@ -1,9 +1,11 @@
 {% from 'skribl/_skribl_marks.html' import mark_templates %}{% set _own = skribl_brand and skribl_brand.mark %}{% set _brand_name = skribl_brand.label if _own else 'Skribl' %}{% set W = skribl_words(skribl_brand, false) %}{% set _back = skribl_brand and skribl_brand.back and not compose %}
 {#  THE PAPER'S BACK (FUTURE.md 6az): two tabs, and words of the drawing's own, on
-    the Pad's own page alone. Not where it is drawing something for something else
-    (a post, a face, a wrapping paper, a gift's tune, Your hand), nor over a drawing
-    already posted. #}
-{% set two_sides = not (compose or letters or rewrap or reedit) %}
+    the Pad's own page, and in a post whose host takes them (`bloob`, routes.py
+    _takes_words). Not where it is drawing something for something else (a comment,
+    a letter, a draw-back, a face, a wrapping paper, a gift's tune, Your hand), nor
+    over a drawing already posted. `bloob_goes`: a post made here takes them too. #}
+{% set two_sides = not (letters or rewrap or reedit) and (not compose or bloob|default(false)) %}
+{% set bloob_goes = two_sides and (bloob|default(false) or (post_target|default(none) and post_target.bloob)) %}
 {#  THE MUSIC GLYPH, DEFINED ONCE -- in _skribl_music_glyph.html, imported
     here and by the Photo | Music tab strip (_skribl_media_tabs.html) and the
     music drawer (_skribl_music_drawer.html), which both editors include. See
@@ -17,6 +19,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ _brand_name }} Pad</title>
   <link rel="stylesheet" href="{{ skribl_asset('styles.css') }}">
+  {% if two_sides %}<link rel="stylesheet" href="{{ skribl_asset('papertabs.css') }}">{% endif %}
 {# learncard.css: the card on the button (lib/learncard.js), its own sheet so
    the Skribl site can wear the same card; see that sheet's header. #}
 <link rel="stylesheet" href="{{ skribl_asset('learncard.css') }}">
@@ -217,7 +220,7 @@
 
   {# Post composer sheet (shared partial — the one sheet for Pad + Flip) #}
   {# A face plays at its host's speed (the face player's), so it asks none. #}
-  {% with speed_row=not (face or paper or tune), wrap_row=not (face or paper or tune), plays_row='' if (face or paper or tune) else 'pad', bloob_line=two_sides %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
+  {% with speed_row=not (face or paper or tune), wrap_row=not (face or paper or tune), plays_row='' if (face or paper or tune) else 'pad' %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
 
   <div class="canvas-area{{ ' has-pair' if two_sides }}" role="main">
   {% with mode_word='PAD', mode_pair=two_sides %}{% include 'skribl/_skribl_mode_tab.html' %}{% endwith %}
@@ -519,7 +522,8 @@
        the exact reproduce command) — same file and same `window.gifenc` global
        Flip loads, so both surfaces run one version. Until this file is present the
        GIF option simply disables itself with a hint — nothing else breaks. #}
-  {% with help_which='how-pad' ~ ('-post' if compose else '-hand' if letters else '') %}{% include 'skribl/_skribl_vendor.html' %}{% endwith %}
+  {% with help_which='how-pad' ~ ('-post' if compose else '-hand' if letters else '') ~ ('-bloob' if bloob_goes else '') %}{% include 'skribl/_skribl_vendor.html' %}{% endwith %}
+  {% include 'skribl/_skribl_bloob_keep.html' %}
   {% if two_sides %}{% with side_script='editor_bloob.js' %}{% include 'skribl/_skribl_sides.html' %}{% endwith %}{% endif %}
   <script src="{{ skribl_asset('lib/marks.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/slidernudge.js') }}" defer></script>
@@ -569,6 +573,7 @@
   <script src="{{ skribl_asset('lib/drawers.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/headerglass.js') }}" defer></script>
   {# The mode's word on its tab: where it stands on the paper, and its colour (lib/modetab.js). It only watches. #}
+  <script src="{{ skribl_asset('lib/papertabs.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/modetab.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/autosavepill.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/toolshelf.js') }}" defer></script>

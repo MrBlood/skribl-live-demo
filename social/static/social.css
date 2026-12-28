@@ -2501,6 +2501,11 @@ button.gal-tile { width: 100%; margin: 0; padding: 0; border: 0; background: non
   .post-card { cursor: pointer; }
 }
 .post-art { margin-top: 12px; }
+/* A DRAWING WITH WORDS ON ITS BACK HAS THE PAPER'S TWO TABS ON IT (Skribl's papertabs.css; the owner's "Yes to all" to
+   it drawn, Dec 27): the room they stand in is over the paper, beside the 12px it has and never in place of it, so a card on
+   Home is 26px taller. On its own page the paper is 22 lower: the words over it have air of their own there. */
+.post-art:has(> [data-skribl-two]) { display: flow-root; }
+.post-page > .post-art:has(> [data-skribl-two]) { margin-top: 8px; }
 /* THE ROW under every post (the quick-patterns mock's B; the owner's "Yes on
    everything", Nov 13; the reposts mock, the owner's "All yes", Nov 14): the
    comments, the repost, the heart and the ⋯; Share is in the ⋯. No "Open ›"
@@ -2947,6 +2952,10 @@ a.post-face { text-decoration: none; }
 .db-end button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .db-ended .skribl-inline-play { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .db-end { transform: none; } }
+/* On a slide a tall drawing is narrower than the two pills are side by side (282px of it on the owner's phone, and 288 of them): a little less air in
+   each and they stand in it whole; where it is narrower still, one stands over the other. */
+.wt-slide .db-end { flex-wrap: wrap; }
+.wt-slide .db-end button { padding: 0 13px; }
 /* IN A POST'S FULL SCREEN DRAW BACK RISES ALONE (the W8 mock's A and its
    second pick; the owner's "All yes", Dec 18; lib/postfull.js puts the box in
    .is-immersive). The band's Restart and Play are the end's Watch again, so
@@ -4843,6 +4852,13 @@ body.watching .main > .col { max-width: none; padding: 0; margin: 0; }
 .wt-slide > .post-card:has(> .db-peek) { grid-template-rows: calc(100% - 288px) minmax(0, 1fr) auto auto auto auto; }
 .wt-slide > .post-card:has(> .db-peek) .post-art > .skribl-inline {
   width: min(100%, calc((100dvh - 362px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * var(--skribl-ar, 1.333))); }
+/* A DRAWING WITH WORDS ON ITS BACK HERE (Skribl's papertabs.css; the owner's "Yes to all" to it drawn, Dec 27): its two tabs
+   stand on it in the same room, so a tall drawing is 26px shorter (5% on the owner's phone) and a wide one the size it was.
+   They stay as the rest goes quiet: they are the paper's own edge. */
+.wt-slide .post-art > [data-skribl-two] + .skribl-inline { min-width: 0; margin-top: 26px;
+  width: min(100%, calc((100dvh - 336px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * var(--skribl-ar, 1.333))); }
+.wt-slide > .post-card:has(> .db-peek) .post-art > [data-skribl-two] + .skribl-inline {
+  width: min(100%, calc((100dvh - 388px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * var(--skribl-ar, 1.333))); }
 .wt-slide .post-card > .db-peek { grid-row: 5; grid-column: 2; margin: 6px 0 0; z-index: 1; }
 .wt-slide > .post-card:has(> .db-peek) .post-art > .skribl-inline-line { grid-row: 6; }
 html .wt-slide .skribl-inline-line .skribl-inline-full { display: none; }
