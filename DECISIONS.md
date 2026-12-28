@@ -80930,3 +80930,23 @@ BRANCHES THE OWNER CAN DELETE (only they can): the older ones the last handoffs 
 in. KEEP: cal/lab-iphone-engine, cal/speed-rigs, cal/less-to-do-at-the-start.
 
 THE NEXT SESSION'S FIRST MESSAGE is in docs/NEXT-SESSION.md.
+
+## After v331 -- Skribl and Bloob, without tabs: three museum ways, mocked (Dec 28, 3:48 to 4:20 AM; waiting on the owner)
+
+THE OWNER, Dec 28, about 3:48 AM, the night the Bloob could first be posted and read (kept on one line, as typed): "I'm not sure the tabs are the best looking way to show pad/bloob.  What other ways?  Be very creative and luxury like a high class museum?"
+WHAT WOULD CHANGE: the pair of tabs on the paper's top edge (Pad and Bloob, Flip and Bloob, Skribl and Bloob on a post). They were the owner's own pick on Dec 27 ("I like the tabs, but make them good"); seen on their phone, two folder tabs crowding a title.
+
+THE MOCK, "Skribl and Bloob, without tabs": https://claude.ai/artifact/PrPeL2wDHwhTjNsZRxfKAJ (the owner's alone). Each way at full size to press, then a phone in the owner's own frame (Home, a post, the Pad), light and dark, and a post on a computer; the tabs as they
+are beside them. The drawing and the poem are recordings made in the real Pad on the practice site. Its source: `cal/lab-iphone-engine`, harness/lab/museum.
+- HELD TO THE LIGHT, CAL'S PICK. A museum's brass picture lamp over the paper, the two names at its two ends. Press Bloob and the light comes from behind: the drawing goes faint, in lilac, and its words write themselves over it. WHY: the drawing never leaves, which is the
+  owner's first word on it ("they partner on the canvas", Dec 26); it is what Draw back does already, theirs faint under your pen; nothing moves and nothing lies on the drawing at rest; it takes no more room than the tabs; and it is the least to build, since the words' paper already lies
+  over the drawing and has only to let it through. AGAINST IT: words over a picture are a little less clean than on bare paper, and a photo would have to be fainter still.
+- THE SCROLL. One long paper, as a painting and the poem about it are in the old collections: a silk roll with gold ends at the side that is still rolled up, a bare gold rod at the other. Pressed, or pulled with a finger, it rolls on. The pen's own wave is woven in the silk. Four silks were
+  tried; the brand's full violet was too loud beside a drawing, so it is lilac. In the Pad a wide paper gives up 3% for its rolls.
+- THE SMALL PICTURE. The first line hangs under the drawing in its own hand, so the words are met before anything is pressed. Pressed, the two trade places, and the drawing hangs small over its words. 30px more on a post than the tabs, 26 on a card.
+- A BRASS TITLE PLATE under the paper was made too and left out: beside the others it looked like a luggage tag.
+MEASURED, on the ground each stands on: the name to press 7.6:1 in light and 9.9:1 in dark (the lilac tab: 6.7), the name you are on 15.6 and 16.5, the poem over the faint drawing 11.7.
+WHAT IT WOULD DO TO THE PAD AND FLIP: the same for both, from the one module. ONE PLACE EACH WAY IS NOT DRAWN YET: Flip, a tall drawing, BloobToob, full screen, writing with the keyboard up. They are drawn once a way is picked.
+FOUND BY THE iPHONE'S ENGINE, before the owner saw it: pulling the silk chose the page in blue; and a drawing pressed half drawn hung over its words as an empty picture (it is whole now, there and behind the light).
+AGAINST THE PILLARS: powerful, a drawing and its words on one canvas; playful, a lamp to press, silk to pull; simple, two words say what there is; kind, what somebody drew stays under what they wrote. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes: they see what they made while they say what it meant.
+NOTHING IS BUILT. The tabs stay until the owner says.
