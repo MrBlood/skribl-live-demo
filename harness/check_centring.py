@@ -509,7 +509,7 @@ def editor_common(pg, menu, export_item, canvas):
     # Its two pages (after v323): New Skribl and Settings.
     click(pg, "#menuNewTile", 500); yield "menu, new skribl"; esc(pg)
     click(pg, "#menuSettingsItem", 500); yield "menu, settings"; esc(pg); esc(pg)
-    click(pg, "#tuneBtn"); click(pg, "#gridBtn"); yield "settings, grid"; click(pg, "#gridBtn"); click(pg, "#tuneBtn")
+    waits.tune(pg); click(pg, "#gridBtn"); yield "settings, grid"; click(pg, "#gridBtn"); waits.tune(pg)
     js(pg, "() => { if (window.SkriblRecoveryKey) SkriblRecoveryKey.present({ key: 'skrb_centring_key' }); }"); pg.wait_for_timeout(400)
     yield "recovery key"
     js(pg, "() => window.SkriblRecoveryKey && SkriblRecoveryKey.close()")
@@ -573,7 +573,7 @@ def editor_common(pg, menu, export_item, canvas):
 
 def pad_states(pg):
     yield "rest"
-    click(pg, "#tuneBtn"); yield "canvas settings"; click(pg, "#tuneBtn")
+    waits.tune(pg); yield "canvas settings"; waits.tune(pg)
     yield from editor_common(pg, "#menuBtn", "#exportItem", "#canvas")
     click(pg, "#shapeToolBtn"); yield "shape card"; esc(pg); click(pg, "#penToolBtn")
     click(pg, "#magnifyBtn"); yield "zoom"; esc(pg)
@@ -601,7 +601,7 @@ def pad_states(pg):
 
 def flip_states(pg):
     yield "rest"
-    click(pg, "#tuneBtn"); yield "playback settings"; click(pg, "#tuneBtn")
+    waits.tune(pg); yield "playback settings"; waits.tune(pg)
     yield from editor_common(pg, "#moreBtn", "#miExport", "#pad")
     draw(pg, "#pad"); click(pg, "#addcopy"); draw(pg, "#pad"); click(pg, "#addcopy"); yield "pages"
     click(pg, "#pbLoop"); js(pg, "() => typeof loopCycle === 'function' && !document.querySelector('.loopchip') && loopCycle()"); yield "a loop"
