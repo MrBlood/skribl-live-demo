@@ -4413,11 +4413,14 @@ function showPlayerError(msg, canRetry) {
     if (isFlip) {
       const cycT = flipDurMs ? (targetMs % flipDurMs) : 0;
       // A SCRUB ASKED FOR THIS PAGE: no finish-first guard (lib/holdtiming.js).
-      if (flipPlan) {
+      // Its very end is its last page, whole, and Play begins again from there.
+      const end = frac === 1 && flipEnds();
+      if (end) flipLast();
+      else if (flipPlan) {
         const _s = _hold.displayAt(flipPlan, flipFrames, targetMs, null);
         drawFlipFrame(_s.index, _s.progress); lastShown.slot = _s.slot;
       } else drawFlipFrame(flipIndexAt(cycT), 0);
-      elapsedBase = targetMs; setProgress(frac); hideNib();
+      elapsedBase = end ? 0 : targetMs; setProgress(frac); hideNib();
       return;
     }
     // The bar and the clock are where it was pointed AT ONCE, while a far
@@ -4483,6 +4486,8 @@ function showPlayerError(msg, canRetry) {
     return (performance.now() - segStart) * replayRate;
   }
 
+  function flipEnds() { return !(flipPlan && flipPlan.forever); }
+  function flipLast() { drawFlipFrame(flipPlan ? flipPlan.slots[flipPlan.slots.length - 1] : flipFrames.length - 1, 1); }
   function frame() {
     let elapsed = elapsedBase + segElapsed();
     // THE PAPER IS STILL COMING OFF (unwrap's lead): the clock reads before
@@ -4504,10 +4509,7 @@ function showPlayerError(msg, canRetry) {
       // The dot is drawFlipFrame's now: shown on a page that draws, hidden on the rest.
       // A FOREVER loop never ends, whatever the player's own loop says: the
       // stretch is meant to keep going for as long as it is on screen.
-      if (!loop && !(flipPlan && flipPlan.forever) && elapsed >= flipEndMs) {
-        drawFlipFrame(flipPlan ? flipPlan.slots[flipPlan.slots.length - 1] : flipFrames.length - 1, 1);
-        onEnded(); return;
-      }
+      if (!loop && flipEnds() && elapsed >= flipEndMs) { flipLast(); onEnded(); return; }
       rafId = requestAnimationFrame(frame);
       return;
     }
@@ -4548,7 +4550,8 @@ function showPlayerError(msg, canRetry) {
       // by starting a silent source on the suspended context (v210).
       try { audioCtx.resume(); } catch (e) { console.warn('skribl: resume threw', e); }
     }
-    const fresh = idx === 0;
+    // (A FLIP COUNTS NO POINTS: held, or pointed at on its bar, it goes on from where its clock stands.)
+    const fresh = !(isFlip ? elapsedBase : idx);
     const begin = () => {
       running = true;
       if (fresh) strokeComp = strokeCompositor(ctx, canvas);
