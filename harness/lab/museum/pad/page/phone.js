@@ -4,7 +4,7 @@ const GEO = {      // where the paper stands (as the real ones do), and its own 
 }, KEYS = 338, SAMPLE = { tall: "She isn't waiting for you. She just likes to sit here and face the door.", wide: "She isn't waiting for you. She just likes to sit here and face the door.", flip: "Hello. I've been waving since Tuesday. Wave back?" };
 /* The pen's own stroke, as wide as what stands over it. */
 function stroke(e, w, col) { e.width = Math.round((w + 6) * DPR); e.height = 11 * DPR; e.style.width = w + 6 + 'px'; const c = e.getContext('2d'); c.scale(DPR, DPR); c.translate((w + 6) / 2, 5.4); c.rotate(.045); c.scale(.29, .29); c.lineCap = 'round'; c.strokeStyle = col; penLine(c, 0, -53, w / .29, 1); }
-const said = (names) => `<div class="two" role="group" aria-label="The drawing or its words">${names.map((n, i) => `<button type="button" data-side="${i}">${n}<canvas class="pen"></canvas></button>`).join('')}</div>`;
+const said = (names) => `<div class="two" role="group" aria-label="The drawing or its words">${names.map((n, i) => `<button type="button" data-side="${i}" aria-pressed="${!i}"${i ? '' : ' class="on"'}>${n}<canvas class="pen"></canvas></button>`).join('')}</div>`;      // (the one you are on is on from the first frame: nothing to wait for)
 
 class Phone {
   constructor(el, o) {
