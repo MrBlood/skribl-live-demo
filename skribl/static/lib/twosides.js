@@ -146,7 +146,7 @@
         e.clipboardData.setData('text/plain', text.slice(Math.min(i, j), Math.max(i, j)));
         e.preventDefault();
       });
-      fit = function () {      // each as wide as its ink, in whatever face the phone has
+      fit = function () {      // each as wide as its ink, in whatever face the phone has (and at any width of the paper after: a letter is a share of it)
         var k = into.clientWidth / w;
         at.forEach(function (e) { e.style.transform = ''; });
         at.map(function (e) { return e.offsetWidth; }).forEach(function (r, i) { if (r && at[i]._wide) at[i].style.transform = 'translateY(-1em) scaleX(' + (at[i]._wide * k / r).toFixed(4) + ')'; });
@@ -247,7 +247,7 @@
     watched();
     new global.MutationObserver(watched).observe(el, { attributes: true, attributeFilter: ['class'] });
     el.addEventListener('transitionend', function (e) { if (e.target === el) show(); });      // (its line may change as its drawing comes: the link page's)
-    if (global.ResizeObserver) { var ro = new global.ResizeObserver(function () { show(); if (up && fit) fit(); }); ro.observe(el); ro.observe(el.parentNode); }
+    if (global.ResizeObserver) { var ro = new global.ResizeObserver(show); ro.observe(el); ro.observe(el.parentNode); }
     function again() { if (!tabs.hidden) { dress(); place(); } }
     global.addEventListener('resize', again);
     // The page's other light: the paper's line is another.
