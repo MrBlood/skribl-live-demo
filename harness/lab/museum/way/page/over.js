@@ -20,26 +20,26 @@ class Way_ {
 class Sheet extends Way_ {
   made() { const g = this.p.g; this.b = make('button', 'behind', '<span></span>', `left:${g.x + 12}px;top:${g.y - 24}px;width:${g.w - 24}px`); this.p.board.insertBefore(this.b, this.p.leaf.stage); }
   go(side) { this.b.firstChild.textContent = this.p.names[side ? 0 : 1]; this.label(this.b, side); }
-  over(to, done) {
-    const p = this.p, s = p.leaf.stage, g = ghostOf(p), v = make('div', 'veil'), w = make('div', 'veil'), k = (p.g.w - 24) / p.g.w; there(p, to); p.board.append(g); g.append(v); s.append(w); this.b.style.opacity = 0; s.style.transformOrigin = g.style.transformOrigin = '50% 0'; const put = (e, y, z) => { e.style.transform = `translateY(${y.toFixed(2)}px) scale(${z.toFixed(4)})`; };
-    run(560, (x) => {      // the one behind goes up and out, they change places, and it comes down on top
-      if (!s.isConnected) return false; const a = smooth(part(x, 0, .5)), b = smooth(part(x, .5, 1)); g.style.zIndex = x < .5 ? 3 : 1; s.style.zIndex = x < .5 ? 1 : 3;
-      if (x < .5) { put(s, mix(-24, -46, a), mix(k, .95, a)); put(g, mix(0, 14, a), mix(1, .985, a)); } else { put(s, mix(-46, 0, b), mix(.95, 1, b)); put(g, mix(14, -24, b), mix(.985, k, b)); } w.style.opacity = 1 - smooth(part(x, .3, .8)); v.style.opacity = smooth(part(x, .45, .95));
-    }, () => { g.remove(); w.remove(); s.style.transform = s.style.zIndex = s.style.transformOrigin = ''; this.b.style.opacity = ''; done(); });
+  over(to, done) {      // the front one slips down out of the way, the one behind comes forward, and the first is tucked in at the back
+    const p = this.p, s = p.leaf.stage, g = ghostOf(p), k = (p.g.w - 24) / p.g.w, w = make('div', 'veil', `<span style="font-size:${(14 / k).toFixed(2)}px;line-height:${(25 / k).toFixed(2)}px">${this.b.textContent}</span>`), far = 812 - p.g.y + 40, b = this.b; there(p, to); g.classList.add('afloat'); p.board.append(g); s.append(w); b.style.visibility = 'hidden'; s.style.transformOrigin = '50% 0'; g.style.zIndex = 3; s.style.zIndex = 1;
+    run(560, (x) => {
+      if (!s.isConnected) return false; const a = smooth(part(x, .06, .84)), d = x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2; s.style.transform = `translateY(${mix(-24, 0, a).toFixed(2)}px) scale(${mix(k, 1, a).toFixed(4)})`; g.style.transform = `translateY(${(far * d).toFixed(2)}px) rotate(${(1.8 * d).toFixed(3)}deg)`; w.style.opacity = 1 - smooth(part(x, 0, .2));      // (it takes the paper's colour while it is still the one behind: lilac over paper is muddy)
+    }, () => {
+      g.remove(); w.remove(); s.style.transform = s.style.zIndex = s.style.transformOrigin = ''; b.style.transform = 'translateY(24px)'; b.style.visibility = ''; done(); run(220, (x) => { if (!b.isConnected) return false; b.style.transform = x < 1 ? `translateY(${(24 * (1 - x) ** 3).toFixed(2)}px)` : ''; });
+    });
   }
 }
 
 /* ---- A real folder: the tab stands at the corner and is one with the edge, and the other half is a little taller behind it ---- */
 class Folder extends Way_ {
   made() {
-    const g = this.p.g, h = 28; this.back = make('div', 'fold-back', '', `left:${g.x}px;top:${g.y - 5}px;width:${g.w}px;--r:${this.p.leaf.r}px`); this.p.board.insertBefore(this.back, this.p.leaf.stage);
+    const g = this.p.g, h = 28; this.back = make('div', 'fold-back', '', `left:${g.x}px;top:${g.y - 5}px;width:${g.w}px;--r:${this.p.leaf.r}px`); this.p.board.classList.add('is-folder'); this.p.board.insertBefore(this.back, this.p.leaf.stage);
     this.tabs = this.p.names.map((n, i) => { const b = make('button', 'fold-tab', `<svg aria-hidden="true"><path class="fb"/><path class="fl"/></svg><span>${n}</span>`); b.dataset.side = i; b.classList.toggle('two_', !!i); this.p.board.append(b); return b; }); const [a, z] = this.tabs, wa = Math.ceil(a.offsetWidth), wz = Math.ceil(z.offsetWidth), cut = (e, w, d, body) => { const v = e.firstChild; v.setAttribute('width', w); v.setAttribute('height', h + 30); v.setAttribute('viewBox', `0 0 ${w} ${h + 30}`); v.children[0].setAttribute('d', body); v.children[1].setAttribute('d', d); e.style.width = w + 'px'; };
-    this.shape = [(low) => { const w = wa, H = h + low, f = 10, s = 3, r = 11; const top = `M.25 ${H + 24}V13Q.25 .25 13 .25H${w - f - s - r}C${w - f - s - 5} .25 ${w - f - s - 1.4} 4 ${w - f - 2.6} ${r}L${w - f - .9} ${H - f}C${w - f} ${H - 3} ${w - 6.2} ${H} ${w} ${H}`; cut(a, w, top, `${top}V${H + 1}H24V${H + 24}Z`); }, (low) => { const w = wz, d = tabShape(w, h + low); cut(z, w, d, d + `V${h + low + 1}H0Z`); }]; this.wa = wa;
+    this.shape = [(low) => { const w = wa, H = h + low, f = 10, s = 3, r = 11; const top = `M.25 ${H + 24}V13Q.25 .25 13 .25H${w - f - s - r}C${w - f - s - 5} .25 ${w - f - s - 1.4} 4 ${w - f - 2.6} ${r}L${w - f - .9} ${H - f}C${w - f} ${H - 3} ${w - 6.2} ${H} ${w} ${H}`; cut(a, w, top, `${top}V${H + 1}H24V${H + 24}Z`); }, (low) => { const w = wz, d = tabShape(w, h + low); cut(z, w, d, d + `V${h + low + 1}H0Z`); }]; this.wa = wa; this.tabs.forEach((b, i) => { b.style.left = g.x + (i ? wa - 11 : 0) + 'px'; });
   }
-  go(side) {
-    const g = this.p.g; this.tabs.forEach((b, i) => { const on = i === side; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', i ? 'Bloob, its words' : this.p.names[0] + ', the drawing'); b.style.left = g.x + (i ? this.wa - 11 : 0) + 'px'; b.style.top = g.y - 28 - (on ? 0 : 5) + 'px'; this.shape[i](on ? .25 : 6); if (on) this.p.board.append(b); else this.p.board.insertBefore(b, this.p.leaf.stage); });
-    this.p.leaf.stage.classList.toggle('squared', side === 0); this.back.classList.toggle('round', side === 1);
-  }
+  put(i, up) { this.shape[i](mix(6, .25, up)); this.tabs[i].style.top = (this.p.g.y - 33 + 5 * up).toFixed(2) + 'px'; }      // (the half behind stands five px taller, and every tab's foot stays on the paper's edge)
+  go(side) { this.tabs.forEach((b, i) => { const on = i === side; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', i ? 'Bloob, its words' : this.p.names[0] + ', the drawing'); this.put(i, on ? 1 : 0); }); this.p.leaf.stage.classList.toggle('squared', side === 0); }
+  glide(to) { run(220, (x) => { if (!this.back.isConnected) return false; const e = smooth(x); this.put(to, e); this.put(1 - to, 1 - e); }); }
 }
 
 /* ---- The turned corner: a corner of the sheet folded over, with the other side's name on its back; touched, the sheet peels away from there ---- */
@@ -58,8 +58,8 @@ class Corner extends Way_ {
   }
   go(side) { this.b.firstChild.textContent = this.p.names[side ? 0 : 1]; this.label(this.b, side); }
   over(to, done) {
-    const p = this.p, g = p.g, s = p.leaf.stage, old = ghostOf(p), all = g.w + g.h, paper = s.querySelector('.paper'); there(p, to); p.board.insertBefore(old, this.top); paper.style.clipPath = paper.style.webkitClipPath = ''; this.under.style.opacity = 0; this.b.style.opacity = 0;
-    run(720, (x) => { if (!s.isConnected) return false; const q = x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2; this.fold(mix(this.leg, all, q), old); }, () => { old.remove(); this.under.style.opacity = ''; run(200, (x) => { if (!s.isConnected) return false; this.fold(Math.max(.5, this.leg * (1 - (1 - x) ** 3))); this.b.style.opacity = x; }, () => { this.b.style.opacity = ''; }); done(); });
+    const p = this.p, g = p.g, s = p.leaf.stage, old = ghostOf(p), all = g.w + g.h, paper = s.querySelector('.paper'); there(p, to); p.board.insertBefore(old, this.top); paper.style.clipPath = paper.style.webkitClipPath = ''; this.under.style.opacity = 0;
+    run(720, (x) => { if (!s.isConnected) return false; const q = x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2; const c = mix(this.leg, all, q), d = (c - this.leg) / 2; this.fold(c, old); this.b.style.opacity = 1 - part(x, 0, .16); this.b.style.transform = `translate(${-d.toFixed(2)}px,${d.toFixed(2)}px)`; }, () => { old.remove(); this.b.style.opacity = 0; this.b.style.transform = ''; this.under.style.opacity = ''; run(200, (x) => { if (!s.isConnected) return false; this.fold(Math.max(.5, this.leg * (1 - (1 - x) ** 3))); this.b.style.opacity = x; }, () => { this.b.style.opacity = ''; }); done(); });
   }
 }
 
@@ -67,12 +67,13 @@ class Corner extends Way_ {
 class Cord extends Way_ {
   made() {
     const g = this.p.g; this.light = make('i', 'lit-paper'); this.p.leaf.stage.querySelector('.paper').prepend(this.light); this.c = make('div', 'cord', '<i class="line"></i><button type="button" class="tag"><i></i><span></span></button>', `left:${g.x + g.w - 46}px;top:${g.y}px`); this.p.board.append(this.c); this.b = this.c.querySelector('button'); let id = null, y0 = 0, far = 0;
-    this.b.addEventListener('pointerdown', (e) => { if (this.p.leaf.moving) return; id = e.pointerId; y0 = e.clientY; far = 0; this.c.style.transition = 'none'; try { this.b.setPointerCapture(id); } catch (x) {} }); this.b.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; far = Math.max(0, Math.min(46, (e.clientY - y0) / (this.p.el.getBoundingClientRect().width / 402))); this.c.style.transform = `translateY(${far.toFixed(1)}px)`; });
-    const up = (e) => { if (e.pointerId !== id) return; id = null; if (far < 4) { this.c.style.transform = ''; return; } this.p.held = true; setTimeout(() => { this.p.held = false; }, 0); this.from = far; if (far > 14) this.p.go(this.p.side ? 0 : 1); else this.spring(far, 0); }; this.b.addEventListener('pointerup', up); this.b.addEventListener('pointercancel', up);
+    this.b.addEventListener('pointerdown', (e) => { if (this.p.leaf.moving) return; id = e.pointerId; y0 = e.clientY; far = 0; this.swing = null; this.c.style.transition = 'none'; try { this.b.setPointerCapture(id); } catch (x) {} }); this.b.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; far = Math.max(0, Math.min(46, (e.clientY - y0) / (this.p.el.getBoundingClientRect().width / 402))); this.c.style.transform = `translateY(${far.toFixed(1)}px)`; });
+    const up = (e) => { if (e.pointerId !== id) return; id = null; if (far < 4) { this.c.style.transform = ''; return; } this.p.held = true; setTimeout(() => { this.p.held = false; }, 0); if (still) { this.c.style.transform = ''; if (far > 14) this.p.go(this.p.side ? 0 : 1); return; } if (far > 14) { this.from = far; this.p.go(this.p.side ? 0 : 1); } else this.spring(far, 0); }; this.b.addEventListener('pointerup', up); this.b.addEventListener('pointercancel', up);
   }
   go(side) { this.b.lastChild.textContent = this.p.names[side ? 0 : 1]; this.label(this.b, side); this.light.style.opacity = side && !this.p.seeing ? 1 : 0; this.c.classList.toggle('is-lit', side === 1 && !this.p.seeing); }
-  spring(from, turn) { if (still) { this.c.style.transform = ''; return; } run(900, (x) => { if (!this.c.isConnected) return false; const e = Math.exp(-5.2 * x), y = from * e * Math.cos(x * 15), a = turn * e * Math.sin(x * 17); this.c.style.transform = `translateY(${y.toFixed(2)}px) rotate(${a.toFixed(2)}deg)`; }, () => { this.c.style.transform = ''; }); }
-  pulled() { const f = this.from || 0; this.from = 0; if (f) return this.spring(f, 7); run(130, (x) => { this.c.style.transform = `translateY(${(16 * smooth(x)).toFixed(2)}px)`; }, () => this.spring(16, 7)); }
+  spring(from, turn) { const id = this.swing = {}; run(900, (x) => { if (!this.c.isConnected || this.swing !== id) return false; const e = Math.exp(-5.2 * x), y = from * e * Math.cos(x * 15), a = turn * e * Math.sin(x * 17); this.c.style.transform = `translateY(${y.toFixed(2)}px) rotate(${a.toFixed(2)}deg)`; }, () => { this.c.style.transform = ''; }); }
+  pull(then) { if (this.moving) return; this.moving = true; this.swing = null; run(120, (x) => { if (!this.c.isConnected) return false; this.c.style.transform = `translateY(${(16 * smooth(x)).toFixed(2)}px)`; }, () => { this.moving = false; this.from = 16; then(); }); }      // (touched, it is drawn down first, and the light comes on at the bottom, as a lamp's does)
+  glide() { const f = this.from || 16; this.from = 0; this.spring(f, 7); }
 }
 
 /* ---- Pick up the letters: nothing over the paper; what you hold is the side you are on ---- */

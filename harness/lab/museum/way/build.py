@@ -5,6 +5,7 @@ for n in "fonts textwrite seven wave juno paper ink hand tabs leaf ways".split()
 shutil.copy(T + "phone.js", P + "phone.js"); shutil.copy(Y + "pad.css", P + "pad.css")
 for n in "bar bg dock0 dock1 strip flipdock keys".split():
     for t in ("light", "dark"): shutil.copy(f"{Y}img/{n}-{t}.webp", f"{P}img/{n}-{t}.webp")
+import subprocess, sys; subprocess.run([sys.executable, "way/bar.py"], check=True)
 I = json.load(open("way/icons.json")); open(P + "icons.js", "w").write("/* The Pad's own tools, as they are drawn on a phone, on both sides of the paper. */\nconst ICONS = " + json.dumps({k: [{"id": i["id"], "svg": i["svg"]} for i in v] for k, v in I.items()}, separators=(",", ":")) + ";\n")
 s = open(P + "phone.js").read()
 def sub(a, b, n=1):
@@ -14,9 +15,10 @@ sub("    this.tops = new Tops(this.look, this.names); q('.tops-at').append(this.
 sub("this.carry(); this.set(); this.sign();", "this.tops = new OVER[this.look](this); this.carry(); this.set(); this.sign();")
 sub("if (this.look === 'corner' && this.kind === 'tall') Object.assign(g, { x: 18, y: 71, w: 366, h: 651 });", "if ((this.look === 'hold' || this.look === 'fold') && this.kind === 'tall') Object.assign(g, { x: 18, y: 71, w: 366, h: 651 }); if (this.look === 'sheet' && this.kind === 'tall') Object.assign(g, { y: 97 });")
 sub("this.look === 'corner' ? 12 : 39", "this.look === 'hold' || this.look === 'fold' ? 12 : 39", 2)
-sub("this.side = to; this.seeing = false; this.typing = !!to && !this.text.trim(); this.set(); L.quick(to, !!to, () => this.sign(), this.look === 'tabs'); }", "this.side = to; this.seeing = false; const write = !!to && !this.text.trim(); if (!this.tops.over || still) { this.typing = write; this.set(); if (this.tops.pulled && !still) this.tops.pulled(); return L.quick(to, !!to, () => this.sign(), this.look === 'tabs'); }\n    this.typing = false; const was = L.moving; L.moving = true; this.el.classList.toggle('typing', false); this.quietly = true; this.set(); L.moving = was; this.tops.over(to, () => { this.quietly = false; L.moving = false; this.tops.go(this.side); this.typing = write; this.set(); this.sign(); }); if (this.look !== 'word') L.moving = true; }      // (the paper goes over first, and the keyboard comes after)")
+sub("this.side = to; this.seeing = false; this.typing = !!to && !this.text.trim(); this.set(); L.quick(to, !!to, () => this.sign(), this.look === 'tabs'); }", "if (this.tops.pull && !still && !this.tops.from) return this.tops.pull(() => this.go(to)); this.side = to; this.seeing = false; const write = !!to && !this.text.trim(); if (!this.tops.over || still) { this.typing = write; this.set(); if (this.tops.glide && !still) this.tops.glide(to); return L.quick(to, !!to, () => this.sign(), this.look === 'tabs'); }\n    this.typing = false; const was = L.moving; L.moving = true; this.el.classList.toggle('typing', false); this.quietly = true; this.set(); L.moving = was; this.tops.over(to, () => { this.quietly = false; L.moving = false; this.tops.go(this.side); this.typing = write; this.set(); this.sign(); }); if (this.look !== 'word') L.moving = true; }      // (the paper goes over first, and the keyboard comes after)")
 sub("    this.tops.go(this.side);\n", "    if (!this.quietly) this.tops.go(this.side);\n")
 sub("const none = !this.text && this.side === 1 && !this.seeing;", "const none = !this.text && this.side === 1 && !this.seeing && !this.quietly;")
+sub("if (!this.side || this.seeing) { this.seeing = false;", "if (!this.side) { this.go(1); await nap(300); while (on() && (this.leaf.moving || this.quietly || this.tops.moving)) await nap(60); await nap(420); } else if (this.seeing) { this.seeing = false;")
 sub("i % 4 === 1 ? v * .75 + 556 : v * .75", "i % 4 === 1 ? v * .75 + (ME.low == null ? 556 : ME.low) : v * .75")
 open(P + "phone.js", "w").write(s)
 # the deck: what keeps the answers and lists them is the page before's, and what is shown is a phone each
