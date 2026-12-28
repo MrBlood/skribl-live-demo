@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skribl and Bloob, in its own ink</title>
+<meta name="claude:search" content="An interactive mock-up with five ways to go from a drawing to the words that belong to it, each made only of the drawing's own ink: a signature that turns the lines of the drawing into handwriting, a poem hidden behind a door in the drawing, a pen that goes on writing when the drawing is done, a line that walks from one paper to the next, and a wash of violet paint that brings up words in white wax. Each is touched at full size, then tried on a life-size phone and a computer, in light and dark.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="own.css">
+<style>
+:root{color-scheme:light;--bg:#f7f5fa;--ink:#14171d;--soft:#4b5563;--card:#fff;--line:#dcd4f3;--lilac:#e2d9ff;--go:#4c31c4;--edge:#dad4ec;--deep:#6d4cf0}
+:root.dark{color-scheme:dark;--bg:#0f1218;--ink:#eef1f6;--soft:#b7bfcc;--card:#1a1730;--line:#2f2b4d;--lilac:#3d3179;--go:#c1b2ff;--edge:#3f3863;--deep:#c1b2ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip;transition:background .25s ease}
+main{max-width:1160px;margin:0 auto;padding:28px 16px 80px;overflow-x:clip}
+h1{font-size:clamp(33px,8.4vw,50px);line-height:1.04;letter-spacing:-.022em;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(23px,5.8vw,28px);line-height:1.14;letter-spacing:-.012em;margin:0;font-weight:750;text-wrap:balance}
+p{margin:0;max-width:58ch}.small{font-size:15px;color:var(--soft)}
+.seg{display:flex;width:max-content;max-width:100%;background:var(--card);border-radius:24px;box-shadow:inset 0 0 0 1px var(--line);padding:3px}
+.seg button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 16px;border-radius:21px;font-weight:650;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--soft);white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.seg button[aria-pressed=true]{background:var(--lilac);color:var(--ink)}
+.seg button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+#themes{margin-top:20px}
+.way{margin-top:54px}.way>.head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.pick{font-size:14px;font-weight:700;line-height:1;padding:7px 11px;border-radius:15px;background:var(--lilac);color:var(--ink);white-space:nowrap}
+.hold{position:relative;margin:0 auto 0 0}.way p{margin-top:12px}.way p+p{margin-top:6px}
+.ways{display:grid;gap:0 64px}
+@media(min-width:860px){.ways{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding-inline:32px}}
+@media(min-width:1290px){main{max-width:1280px}.ways{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 48px}}
+.part{margin-top:76px}.part>h2+*{margin-top:14px}
+#which{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;border-radius:26px}#which button{padding:0 6px;font-size:15px}
+#where{width:100%;margin-top:10px}#where button{flex:1 1 auto;padding:0 8px;font-size:15px}
+@media(min-width:860px){#which{grid-template-columns:repeat(5,auto);width:max-content}#which button{padding:0 16px}#where{width:max-content}#where button{padding:0 16px}}
+.told{margin:14px 0}
+.try{margin-inline:-16px;display:grid;justify-content:start}.try.desk{margin-inline:0}
+.ph{position:relative;width:402px;height:812px;overflow:hidden;zoom:var(--fit,1);background:var(--bg)}.ph.desk{width:1440px;height:900px;border-radius:40px}
+.slab{position:absolute;left:0;width:402px;background-size:402px 812px;background-repeat:no-repeat;transition:opacity .28s ease}
+.ph .rail{position:absolute;left:16px;width:300px;height:18px;display:block}
+@media(min-width:900px){.try{margin-inline:0}.ph:not(.desk){border-radius:34px;box-shadow:0 0 0 1px var(--line)}.ph.desk{border-radius:16px;box-shadow:0 0 0 1px var(--line)}}
+#kept{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;margin-top:16px}#kept a{color:inherit;text-decoration:none;font-size:15px;font-weight:600;display:grid;gap:7px;border-radius:12px}#kept img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 0 0 1px var(--line)}#kept a:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
+@media(min-width:700px){#kept{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(min-width:1100px){#kept{grid-template-columns:repeat(6,minmax(0,1fr))}}
+table{border-collapse:collapse;font-size:15px;line-height:1.35;max-width:640px;width:100%}td,th{padding:11px 12px 11px 0;border-top:1px solid var(--line);vertical-align:top;text-align:left;font-weight:400}td:last-child,th:last-child{padding-right:0}thead th{border:0;font-weight:700;padding-top:0}tbody th{font-weight:650;white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+@media(max-width:600px){table{font-size:14px}td,th{padding-right:9px}}
+@media(prefers-reduced-motion:reduce){body,.slab{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Skribl and Bloob, in its own ink</h1>
+<p>Five that only Blooby could do, because it remembers every line you draw. None of them has a button. Each has one small thing, made of ink, to touch. And with nothing over the paper, a post is 22px shorter than with the tabs.</p>
+<div class="seg" id="themes" role="group" aria-label="Light or dark"><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div>
+
+<div class="ways" id="ways">
+  <section class="way"><div class="head"><h2>9. The signature</h2><span class="pick">My pick</span></div>
+    <div class="hold" data-way="sign"></div>
+    <p>Every painting is signed, and so is every letter. Touch the name, and the lines of the drawing lift off the paper and become its words. The first line you drew is the first words you wrote, all in the same ink. Your name never moves. It signs both.</p>
+    <p>Or slide a finger across the drawing, and do it at your own speed.</p>
+    <p class="small">A photo has no lines to lift, so it would fade. In a very long drawing, a few hundred of its lines would do it and the rest step back.</p></section>
+  <section class="way"><div class="head"><h2>10. Behind the door</h2></div>
+    <div class="hold" data-way="door"></div>
+    <p>The words live inside the drawing, wherever you hide them. Here there’s a light on behind the door. Touch the door and you step in. Press anywhere to step back out.</p>
+    <p class="small">You choose the place: a door, the sun, an empty bit of sky. Blooby keeps your lines, not a picture of them, so they stay crisp however close you come.</p></section>
+  <section class="way"><div class="head"><h2>11. The pen goes on</h2></div>
+    <div class="hold" data-way="pen"></div>
+    <p>When the drawing is finished, the pen doesn’t stop. It crosses the paper, the drawing steps back, and it writes the words. One performance, on one play bar. Slide along the bar to go from one to the other by hand.</p>
+    <p class="small">The small dot is the pen. While it waits, touch it to go straight to the words, and touch it again to come back.</p></section>
+  <section class="way"><div class="head"><h2>12. A line goes for a walk</h2></div>
+    <div class="hold" data-way="walk"></div>
+    <p>The painter Paul Klee wrote about a line that goes for a walk. Here your ground doesn’t stop at the edge of the paper. Touch the end of it, or pull the paper along with a finger, and the line leads you on, up into the first letter.</p>
+    <p class="small">It’s all one long paper, with no seam.</p></section>
+  <section class="way"><div class="head"><h2>13. A wash of colour</h2></div>
+    <div class="hold" data-way="wash"></div>
+    <p>Children know this one: write in white wax, and nobody can see it until you paint over it. Brush your finger over the drawing and the words come up under the paint. Or touch the dab of paint, and one brushstroke does it.</p>
+    <p class="small">The words come up white, whatever ink they were written in.</p></section>
+</div>
+
+<section class="part">
+  <h2>In their places</h2>
+  <div class="seg" id="which" role="group" aria-label="Which way"><button type="button" data-way="sign">9 Signature</button><button type="button" data-way="door">10 Door</button><button type="button" data-way="pen">11 Pen</button><button type="button" data-way="walk">12 Walk</button><button type="button" data-way="wash">13 Wash</button></div>
+  <div class="seg" id="where" role="group" aria-label="Where"><button type="button" data-place="home">Home</button><button type="button" data-place="post">A post</button><button type="button" data-place="pad">The Pad</button><button type="button" data-place="desk">Computer</button></div>
+  <p class="told" id="told" aria-live="polite"></p>
+  <div class="try" id="try"><div class="ph" id="ph"></div></div>
+</section>
+
+<section class="part">
+  <h2>Kept, all eleven</h2>
+  <p>Nothing has been put away. Touch one to go back to its page.</p>
+  <div id="kept"></div>
+</section>
+
+<section class="part">
+  <h2>What was measured</h2>
+  <p class="small">How clearly each stands on its ground. 4.5 is the least a small word should have, and 3 a small mark.</p>
+  <table id="nums"></table>
+  <p class="small" style="margin-top:16px">This is a mock over the real pages, at your phone’s own size. Nothing is built. The house, the poem and the names are the practice site’s.</p>
+</section>
+</main>
+<script src="data.js"></script>
+<script src="paper.js"></script>
+<script src="ink.js"></script>
+<script src="own.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

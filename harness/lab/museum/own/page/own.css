@@ -1,0 +1,22 @@
+/* the paper */
+.stage{position:absolute;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;--ui:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.paper{position:absolute;inset:0;border-radius:var(--r);overflow:hidden;background:#f6f2ea}
+.paper::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .5px var(--edge);pointer-events:none}
+.paper canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+:where(.stage) button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+:where(.stage) button:focus-visible{outline:2px solid #6d4cf0;outline-offset:1px;border-radius:8px}
+.trace{opacity:0}.fly{visibility:hidden}
+.lt-back{position:absolute;inset:0;opacity:0;background:radial-gradient(86% 96% at 50% 46%,#fff 0,#fffefb 52%,#fbf7ef 84%,#f6f2ea 108%)}
+/* 9. the signature */
+.way-sign,.way-walk,.way-wash{touch-action:pan-y}
+.signed{position:absolute;right:9px;bottom:7px;width:74px;height:44px;transform-origin:100% 100%}.sig{display:block;width:74px;height:44px}
+/* 10. behind the door */
+.door,.out{position:absolute}.out{inset:0;border-radius:var(--r)}
+/* 11. the pen */
+.nib{position:absolute;left:-4.5px;top:-4.5px;width:9px;height:9px;border-radius:50%;background:#6d4cf0;box-shadow:0 0 0 1.5px #fffdf9;pointer-events:none}
+.waits{position:absolute;left:-24px;top:-24px;width:48px;height:48px;border-radius:50%}
+/* 12. the line */
+.tail{position:absolute;width:44px;height:44px}.tail.r{left:calc(100% - 20px)}.tail.l{right:calc(100% - 20px)}.tl{position:absolute;top:15px;width:16px;height:14px}.tail.r .tl{left:20px}.tail.l .tl{right:20px}
+/* 13. the paint */
+.dab{position:absolute;right:3px;bottom:3px;width:44px;height:44px;transform-origin:100% 100%}.db{display:block;width:44px;height:44px}
+.bar2{position:absolute;left:0;display:block;touch-action:none;cursor:pointer}
