@@ -2254,7 +2254,7 @@ stays a sleep.
   the rows on a phone, a desk and the narrowest phone, light and dark; the post
   a row opens, its words lit where their ink is in every style, for how long,
   and what is in the way of it (a wrapped drawing, words that do not come).
-  SOCIALBLOOBS_ONLY=<n>[,<m>].
+  SOCIALBLOOBS_ONLY=<n>[,<m>]; SOCIALBLOOBS_ENGINE=webkit where there is one.
 
 ## Where a suite's rationale lives
 

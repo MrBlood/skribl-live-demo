@@ -14,7 +14,7 @@ have written. Who finds what, and that words just for their maker are found by n
   7. See all and Load more; a keyboard; the search as it was on the way back, and among the recent ones.
   8. no page error, and nothing the page's own policy refused.
 
-SOCIALBLOOBS_ONLY=<n>[,<m>] runs those parts (calibration).
+SOCIALBLOOBS_ONLY=<n>[,<m>] runs those parts (calibration). SOCIALBLOOBS_ENGINE=webkit asks another engine.
 """
 import hashlib
 import hmac
@@ -218,7 +218,7 @@ rgb = lambda s: [float(v) for v in re.findall(r"[\d.]+", s or "")[:3]]  # noqa: 
 near = lambda a, b, by=1: abs(a - b) <= by  # noqa: E731
 
 with sync_playwright() as pw:
-    b = pw.chromium.launch()
+    b = getattr(pw, os.environ.get("SOCIALBLOOBS_ENGINE", "chromium")).launch()
 
     # WRITTEN BY THE PAD ITSELF, each of them.
     pen = See(b, mira, **DESK)
