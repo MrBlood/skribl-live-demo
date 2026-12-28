@@ -81294,3 +81294,16 @@ THE CHECKS.
 NOT TESTED: on the owner's phone, or under any finger; Windows' own letters (Segoe UI); a screen reader. `docs/DEVICE-CHECKLIST.md`, "The pill, in the Pad and Flip", says what only a phone can.
 
 AND AN IDEA OF THE OWNER'S, about 2:10 PM, while this was being checked (as typed): "One idea I had is on desktop is there should be tabs on the side to open the drawers so you can click pen or media or text, etc with ease.  After this work now, maybe ask some probing questions and do some mocks." Filed whole in FUTURE.md 6bl; it is what comes next, and was drawn while the last of these checks ran.
+
+## After v331 -- A tab closed a moment after another's save wrote over it (Dec 28, afternoon; a fix, found by a row that was red once in a hundred)
+
+FOUND WHILE THE PILL WAS BEING CHECKED, AND NOT THE PILL'S: `verify_flipbloob`, "one flip open in two tabs, words typed in both", red once on GitHub (52387091562, one PostgreSQL shard of ten) and green everywhere else. Not put down to the box:
+the step was looped here on a slowed page, saying what each tab left, and on about the ninetieth time a word was gone. It is on main, and has been since the slot was given an owner (v321's T1, Dec 25's fix on top of it).
+WHAT HAPPENS. One drawing in two tabs. The first saved a moment ago; the second types and saves; the first is closed before the browser has told it (some tens of milliseconds, on a busy machine). It closes as if the newest copy were still its own,
+writes its older drawing over the second's, and moves nothing aside, since it knows of nothing. The second is still open, with nothing new to write. Closed later, it asks whether anything of its drawing is still in the newest copy, and ONE LINE IS ENOUGH for that, since drawn on with it is the same drawing
+further along; the lines are there, so it leaves. Its last line, or the words just typed on its back, are nowhere. (Both closed in one breath was found and mended on Dec 27. This is the one that stays open.)
+MENDED (`lib/othertab.js`). Whoever writes the newest signs it with the copies it had seen (`saw`: who wrote each, and when), carrying on what the one before it had. A tab whose last copy is not among them was written over by one that did not know: it asks for the WHOLE of its drawing there, and what is not there waits beside it,
+at once where the browser tells it so, else as it goes; the next visit offers it, as any other tab's. Nothing more is asked of anybody whose copy was seen.
+OLD AND NEW TOGETHER: a page from before this signs with no list, so a new page beside it asks the harder question of what the old one wrote: at worst one offer more of a drawing it has already, and nothing lost. An old page reads the new signature and does not mind what is in it.
+WHAT IS LEFT: a tab the browser had already put to sleep, or killed, in that same moment.
+THE CHECK, `verify_twotabs` part 7 (the Pad; `verify_twotabs2` Flip): the late moment made on purpose, by leaving the first tab with what it last read. A line, and words, each kept beside the newest and offered; and a tab whose last save another had opened and drawn on is not kept twice. Red on main for both editors, three rows of four, before the mend.

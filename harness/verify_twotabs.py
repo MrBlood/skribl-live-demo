@@ -699,14 +699,19 @@ with sync_playwright() as p:
         a.line(-40, -80).done().kept()
         t.line(80).done().kept()
         a.line(-90, 60).done().kept()
-        n = Tab(ctx, ed)      # (a third opens the first's, and goes on with it)
+        # (A third opens the first's and goes on with it: a line undone, two more drawn, each saved, so the first's is not whole in it.)
+        n = Tab(ctx, ed)
         until(n.pg, f"(n) => ({n.e['lines']})().length === n", arg=4)
         n.pg.wait_for_timeout(350)
-        n.line(120, 90).done().kept()
+        first = a.lines()
+        n.pg.evaluate("(s) => document.querySelector(s).click()", n.e["undo"])
+        until(n.pg, f"() => ({n.e['lines']})().length === 3")
+        n.kept().line(120, 90).done().kept().line(130, -90).done().kept()
         a.close()
         n.pg.wait_for_timeout(250)
         st = n.copies()
-        check(f"{ed}: a tab whose last save was opened in another and drawn on there is not kept a second time", st["slot"] == n.lines() and len(n.lines()) == 5 and st["waiting"] == [t.lines()], f"{st}; the second's {t.lines()}")
+        check(f"{ed}: a tab whose last save was opened in another and changed there, saved more than once since, is not kept a second time",
+              st["slot"] == n.lines() and len(n.lines()) == 5 and not set(first) <= set(n.lines()) and st["waiting"] == [t.lines()], f"the first's {first}; {st}; the second's {t.lines()}")
         ctx.close()
 
     if part(5) and WHICH == "Pad":

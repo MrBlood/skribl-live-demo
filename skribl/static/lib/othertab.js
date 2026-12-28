@@ -7,7 +7,7 @@
  * press a button before closing the tab.
  *
  * Now no save replaces another tab's drawing. The slot remembers who wrote it
- * (`<key>:owner`, { w: writer, at: time }). A tab about to write over a drawing
+ * (`<key>:owner`, { w: writer, at: time, saw: the copies it had seen }). A tab about to write over a drawing
  * it neither wrote nor opened moves that drawing aside first, to
  * `<key>:waiting:<writer>`; a tab that writes the slot takes its own waiting
  * copy back. So the slot always holds the newest drawing, and every other
@@ -98,6 +98,18 @@
  * there an instant before. A page put away with another about leaves its
  * drawing where it would wait as well (write, `away`): whole in the slot at
  * the next visit, as it is but for that, it goes without a word.
+ *
+ * AND ONE CLOSED WHILE THE OTHER STAYS OPEN (Dec 28; a row that was red once in
+ * a hundred, on a slow machine). The same late moment, and the one written over
+ * is there still: closed later, with nothing new, it found its lines in the
+ * newest copy, one being enough, and left; its last line, or the words just
+ * typed on its back, were nowhere. So whoever writes the newest signs it with
+ * the copies it had SEEN (`saw`: who wrote each, and when), and carries on what
+ * the one before it had. A page whose last copy is not among them was written
+ * over by one that did not know (ranOver): it asks for the whole of its drawing
+ * there and not for a line of it, and what is not there waits, at once where
+ * the browser tells it so, else as it goes. (A page from before this signs with
+ * none: it is asked the harder question too, and no more than that.)
  *
  * EACH DRAWING'S OWN BYTES (the developer audit of Dec 24, its fifth: "a
  * drawing can come back over another tab's photo"). A photo, a song and a
@@ -361,25 +373,14 @@
     function owner() {
       try { return JSON.parse(ls().getItem(OWNER) || 'null'); } catch (_) { return null; }
     }
-    /* TOLD LATE (Dec 28). What one tab writes, another is told a moment
-       after; on a busy machine a tab can be closed inside that moment. It
-       closed as if the newest copy were still its own, wrote its older
-       drawing over the other's and moved nothing aside; the other, closed
-       later with nothing new, found its lines there (carries) and left. Its
-       last line, or the words it had just typed, were nowhere.
-       So whoever writes the newest signs it with the copies it had SEEN
-       (`saw`: who wrote each, and when), and carries on what the one before
-       it had. A page whose last copy is not among them was written over by
-       one that did not know: it asks for the whole of its drawing there and
-       not for a line of it, and what is not there waits (aside), at once
-       where the browser tells it so, else as it goes. (A page from before
-       this signs with none: asked the harder question too, and no more.) */
+    // The copies whoever wrote the newest had seen, with that one: what the next signs with (the header, ONE CLOSED WHILE THE OTHER STAYS OPEN).
     function seen(o) {
       var had = (o && o.saw) || {}, out = {};
       Object.keys(had).sort(function (a, b) { return had[b] - had[a]; }).slice(0, 11).forEach(function (w) { out[w] = had[w]; });
       if (o && o.w) out[o.w] = o.at;
       return out;
     }
+    // This page's last copy was written over by one that had not seen it, and so moved nothing aside.
     function ranOver() {
       var o = owner();
       return !!(wrote && o && o.w && o.w !== me && !(((o.saw || {})[me] || 0) >= wrote));
