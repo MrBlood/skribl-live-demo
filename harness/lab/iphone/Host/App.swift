@@ -28,7 +28,11 @@ final class Page: UIViewController {
     NSLayoutConstraint.activate([web.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor), web.bottomAnchor.constraint(equalTo: view.bottomAnchor), web.leadingAnchor.constraint(equalTo: view.leadingAnchor), web.trailingAnchor.constraint(equalTo: view.trailingAnchor),
       says.topAnchor.constraint(equalTo: view.topAnchor), says.leadingAnchor.constraint(equalTo: view.leadingAnchor), says.widthAnchor.constraint(equalToConstant: 40), says.heightAnchor.constraint(equalToConstant: 4)])
     let u = ProcessInfo.processInfo.environment["LAB_URL"] ?? "http://localhost:8765/"
-    web.load(URLRequest(url: URL(string: u)!, cachePolicy: .reloadIgnoringLocalCacheData))
+    let go = { [web] in _ = web.load(URLRequest(url: URL(string: u)!, cachePolicy: .reloadIgnoringLocalCacheData)) }
+    // (Who is looking, where the lab says: LAB_COOKIE, name=value.)
+    if let c = ProcessInfo.processInfo.environment["LAB_COOKIE"], let i = c.firstIndex(of: "="), let k = HTTPCookie(properties: [.domain: "localhost", .path: "/", .name: String(c[..<i]), .value: String(c[c.index(after: i)...]), .expires: Date(timeIntervalSinceNow: 86400)]) {
+      web.configuration.websiteDataStore.httpCookieStore.setCookie(k) { go() }
+    } else { go() }
     Timer.scheduledTimer(withTimeInterval: 0.15, repeats: true) { [weak self] _ in
       if let c = self?.web.themeColor { self?.view.backgroundColor = c }      // (what is behind the clock, as a Home Screen app has it)
       self?.web.evaluateJavaScript("window.LAB ? window.LAB() : ''") { v, _ in self?.says.accessibilityLabel = (v as? String) ?? "" }

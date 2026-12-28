@@ -1,6 +1,6 @@
 import XCTest
 
-struct PostSaid: Decodable { let at: String; let side: String; let moving: Bool; let words: String; let ms: Int; let total: Int; let drawing: String; let over: Int; let push: Int; let y: Int; let sel: String; let v: String; let on: Bool; let up: Bool; let keys: Int; let says: String; let box: [String: [Double]]; let errs: [String] }
+struct PostSaid: Decodable { let at: String; let side: String; let moving: Bool; let words: String; let ms: Int; let total: Int; let drawing: String; let over: Int; let push: Int; let y: Int; let sel: String; let v: String; let on: Bool; let up: Bool; let keys: Int; let says: String; let box: [String: [Double]]; let errs: [String]; let trail: String?; let glides: String? }
 
 /// A post with something on its back, on Apple's own iPhone: read with a finger, chosen, pushed up, in full screen, in BloobToob; and one made, in the editor over a page, on the phone's own keyboard.
 final class Post: XCTestCase {
@@ -19,7 +19,7 @@ final class Post: XCTestCase {
   func raw() -> String { app.descendants(matching: .any)["says"].firstMatch.label }
   func says() -> PostSaid? { try? JSONDecoder().decode(PostSaid.self, from: Data(raw().utf8)) }
   func open(_ path: String, _ box: String = "bloob") {
-    app.terminate(); app.launchEnvironment["LAB_URL"] = site + path; app.launchEnvironment["LAB_SCRIPT"] = script; app.launch()
+    app.terminate(); app.launchEnvironment["LAB_URL"] = site + path; app.launchEnvironment["LAB_SCRIPT"] = script; if let c = E["LAB_COOKIE"] { app.launchEnvironment["LAB_COOKIE"] = c }; app.launch()
     until("the page, its " + box, 60) { $0.box[box] != nil }; rest(1.0); tell("open " + path)
   }
   @discardableResult func until(_ what: String, _ most: Double = 14, _ f: (PostSaid) -> Bool) -> PostSaid? {
@@ -64,7 +64,7 @@ final class Post: XCTestCase {
   }
   // A song on a tall paper: more than it holds, pushed up with a finger; its full screen; its tabs there.
   func test3Song() {
-    open("/p/" + (ids["mira"] ?? "")); rest(1.5); where_("a tall one"); shot("c1-tall"); turn("bloob"); rest(2.0); press("paper", 0.5, 0.9); rest(0.4); let a = says()
+    open("/p/" + (ids["mira"] ?? "") + "?down=170"); rest(1.5); where_("a tall one"); shot("c1-tall"); turn("bloob"); rest(2.0); press("paper", 0.5, 0.9); rest(0.4); let a = says()
     push("paper", 0.7, 0.3); rest(1.2); let b = says(); expect((b?.push ?? 0) > (a?.push ?? 0) + 40 && b?.y == a?.y, "a finger pushes the words, not the page: \(a?.push ?? -1) to \(b?.push ?? -1), page \(a?.y ?? -1) to \(b?.y ?? -1)"); shot("c2-pushed")
     press("full"); until("full screen") { $0.box["exit"] != nil }; rest(1.2); where_("full screen"); shot("c3-full"); press("skribl"); until("the drawing there") { $0.side == "skribl" }; rest(1.4); where_("full, the drawing"); shot("c4-full-drawing")
     press("bloob"); until("the words there") { $0.side == "bloob" }; rest(1.0); push("paper", 0.6, 0.35); rest(0.8); tell("pushed there: " + line()); shot("c5-full-words"); press("exit"); rest(1.4); where_("left"); shot("c6-left"); tell("errs \(says()?.errs ?? [])")
@@ -77,13 +77,13 @@ final class Post: XCTestCase {
   func test5Make() {
     open("/explore?make", "make"); rest(0.6); press("make"); until("the Pad over the page", 40) { $0.box["tools"] != nil && $0.box["bloob"] != nil }; rest(1.8); where_("the Pad in a post"); shot("e1-pad")
     if let r = says()?.box["paper"] { at(r[0] + r[2] * 0.25, r[1] + r[3] * 0.35).press(forDuration: 0.05, thenDragTo: at(r[0] + r[2] * 0.75, r[1] + r[3] * 0.5)) }; rest(0.6); press("done"); rest(1.0)
-    turn("bloob"); rest(0.6); shot("e2-blank"); press("paper", 0.5, 0.4); until("the keyboard") { $0.up && $0.keys > 100 }; rest(1.6); where_("typing, in a post"); shot("e3-keys")
+    turn("bloob"); rest(0.6); shot("e2-blank"); press("paper", 0.5, 0.4); until("the keyboard") { $0.up && $0.keys > 100 }; rest(1.6); where_("typing, in a post"); tell("what moved: " + (says()?.trail ?? "")); shot("e3-keys")
     if let s = says(), let t = s.box["tools"] { expect(abs(t[1] + t[3] - Double(812 - s.keys)) <= 14, "the tools sit on the keyboard: their foot \(t[1] + t[3]), its top \(812 - s.keys)"); if let k = s.box["caret"] { expect(k[1] > 0 && k[1] + k[3] < t[1], "the caret is seen: \(k)") } }
-    keys("nobody asked her\nshe came with the house\nand sat down in the sun\nas if she had always\nlived here"); rest(0.9); tell("typed: " + (says()?.v ?? "").replacingOccurrences(of: "\n", with: " / ")); where_("typed"); shot("e4-typed")
+    keys("nobody asked her\nshe came with the house\nand sat down in the sun\nas if she had always\nlived here"); rest(0.9); tell("typed: " + (says()?.v ?? "").replacingOccurrences(of: "\n", with: " / ")); where_("typed"); tell("what moved: " + (says()?.trail ?? "")); shot("e4-typed")
     if let s = says(), let t = s.box["tools"], let k = s.box["caret"] { expect(k[1] > 0 && k[1] + k[3] <= t[1] + 1, "five lines on, the caret is seen still: \(k), tools \(t[1])") }
     press("style"); rest(1.6); shot("e5-style"); press("skribl"); until("the drawing again") { $0.side == "skribl" && !$0.moving }; rest(1.8); where_("back on the drawing"); shot("e6-pad")
     press("post"); until("the sheet") { $0.box["s:go"] != nil }; rest(1.4); shot("e7-sheet"); press("s:bloob"); until("the words on the sheet") { $0.side == "bloob" && !$0.moving }; rest(0.6); shot("e8-sheet-words")
-    press("s:me"); rest(0.9); shot("e9-me"); press("s:go"); until("its post", 40) { $0.at.hasPrefix("/p/") }; until("its tabs", 20) { $0.box["bloob"] != nil }; rest(2.0); where_("posted"); shot("e10-posted"); turn("bloob"); rest(2.5); shot("e11-posted-words"); tell("errs \(says()?.errs ?? [])")
+    press("s:me"); rest(0.9); shot("e9-me"); tell("glides: " + (says()?.glides ?? "")); press("s:go"); until("its post", 40) { $0.at.hasPrefix("/p/") }; until("its tabs", 20) { $0.box["bloob"] != nil }; rest(2.0); where_("posted"); shot("e10-posted"); turn("bloob"); rest(2.5); shot("e11-posted-words"); tell("glides: " + (says()?.glides ?? "")); tell("errs \(says()?.errs ?? [])")
   }
   func test6Link() {
     open("/s/" + (ids["link"] ?? "") + "?nobody"); rest(1.6); where_("a link"); shot("f1-link"); turn("bloob"); rest(2.6); shot("f2-link-words"); let a = says(); push("paper", 0.7, 0.3); rest(1.0); tell("pushed: \(a?.push ?? -1) to \(says()?.push ?? -1), page \(a?.y ?? -1) to \(says()?.y ?? -1)"); turn("skribl"); rest(0.8); shot("f3-link-back"); tell("errs \(says()?.errs ?? [])")

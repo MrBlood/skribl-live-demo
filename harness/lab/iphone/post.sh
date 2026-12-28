@@ -17,15 +17,21 @@ xcodebuild build-for-testing -project Lab.xcodeproj -scheme Lab -destination "ge
 echo "built after ${SECONDS}s"; wait $BOOT; [ -s /tmp/seat.js ] || { echo "NOBODY IS SEATED"; cat /tmp/boot.txt; exit 1; }
 cat /tmp/seat.js ../pad/saypost.js > /tmp/lab/say.js
 IDS=$(python3 -c "import json; s=json.loads(open('/tmp/seat.js').read()[len('window.SEAT = '):-2]); print(','.join(k+'='+v for k,v in s['posts'].items())+',link='+s['links']['mira'])"); echo "$IDS"
-go() { TEST_RUNNER_LAB_OUT=/tmp/lab TEST_RUNNER_LAB_MARK="${MARK:-}" TEST_RUNNER_LAB_POSTS="$IDS" TEST_RUNNER_LAB_SITE=http://localhost:5001 TEST_RUNNER_LAB_SCRIPT=/tmp/lab/say.js xcodebuild test-without-building -project Lab.xcodeproj -scheme Lab -destination "id=$UDID" -derivedDataPath /tmp/dd "$@" >> /tmp/test.txt 2>&1; echo "tested after ${SECONDS}s"; }
+COOKIE=$(python3 -c "import json; s=json.loads(open('/tmp/seat.js').read()[len('window.SEAT = '):-2]); print(s['name']+'='+s['value'])")
+go() { TEST_RUNNER_LAB_COOKIE="$COOKIE" TEST_RUNNER_LAB_OUT=/tmp/lab TEST_RUNNER_LAB_MARK="${MARK:-}" TEST_RUNNER_LAB_POSTS="$IDS" TEST_RUNNER_LAB_SITE=http://localhost:5001 TEST_RUNNER_LAB_SCRIPT=/tmp/lab/say.js xcodebuild test-without-building -project Lab.xcodeproj -scheme Lab -destination "id=$UDID" -derivedDataPath /tmp/dd "$@" >> /tmp/test.txt 2>&1; echo "tested after ${SECONDS}s"; }
 T=-only-testing:LabUITests/Post
 xcrun simctl ui "$UDID" appearance light
-go $T/test1Read $T/test2Home $T/test3Song $T/test4Toob $T/test5Make $T/test6Link
-xcrun simctl io "$UDID" recordVideo --codec=h264 --force /tmp/lab/film.mov > /tmp/film.txt 2>&1 & FILM=$!
-for i in $(seq 60); do grep -q "ecording started" /tmp/film.txt 2>/dev/null && break; sleep 0.2; done; python3 -c "import time; print(time.time())" > /tmp/lab/film.at
-go $T/test9Film
-kill -INT $FILM; sleep 5
-xcrun simctl ui "$UDID" appearance dark; MARK=-dark go $T/test1Read $T/test5Make
+if [ "${ONLY:-}" = make ]; then
+  go $T/test5Make
+  xcrun simctl ui "$UDID" appearance dark; MARK=-dark go $T/test5Make
+else
+  go $T/test2Home $T/test4Toob $T/test3Song $T/test1Read $T/test6Link
+  xcrun simctl io "$UDID" recordVideo --codec=h264 --force /tmp/lab/film.mov > /tmp/film.txt 2>&1 & FILM=$!
+  for i in $(seq 60); do grep -q "ecording started" /tmp/film.txt 2>/dev/null && break; sleep 0.2; done; python3 -c "import time; print(time.time())" > /tmp/lab/film.at
+  go $T/test9Film
+  kill -INT $FILM; sleep 5
+  xcrun simctl ui "$UDID" appearance dark; MARK=-dark go $T/test2Home
+fi
 kill $SERVE
 grep -E "error:|Test Case.*(passed|failed)" /tmp/test.txt | cut -c1-300 | head -30
 echo "===== SAID"; cut -c1-1000 /tmp/lab/said.txt; echo "===== SERVER"; grep -E '" (4|5)[0-9][0-9] ' /tmp/lab-server.log | sort | uniq -c | head -20; echo "===== PICTURES"; LAB_BIG='(a[1-6]|b[1-3]|c[1-5]|d[1-4]|e([1-9]|1[01])|f[12])-' python3 padpics.py

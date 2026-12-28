@@ -5,9 +5,21 @@
   var errs = []; window.addEventListener('error', function (e) { errs.push(String(e.message) + ' ' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
   window.addEventListener('unhandledrejection', function (e) { errs.push('promise: ' + (e.reason && e.reason.message || e.reason)); });
   try { ['skribl.hello.v1', 'skribl_homescreen_hint_v1'].forEach(function (k) { localStorage.setItem(k, '1'); }); sessionStorage.setItem('blooby.splash.launch', '1'); } catch (e) {}
+  // Every time the page is moved or what can be seen of it changes: when, by what, its scroll, the visual viewport's own top and height, the page's height, and where the editor's frame is.
+  var trail = [], T0 = performance.now(), was = '';
+  function note(why) { var V = window.visualViewport, f = document.querySelector('#composePad .facepad-frame'), n = [Math.round(scrollY), Math.round(V.offsetTop), Math.round(V.height), innerHeight, f ? Math.round(f.getBoundingClientRect().top) : '-'].join('/'); if (n === was) return; was = n; trail.push(Math.round(performance.now() - T0) + why + n); if (trail.length > 60) trail.shift(); }
+  ['resize', 'scroll'].forEach(function (k) { visualViewport.addEventListener(k, function () { note('v' + k[0]); }); window.addEventListener(k, function () { note('w' + k[0]); }); });
+  // Each glide of a paper turning over: where, how many frames it was seen in, how long, how many things were moving.
+  var glides = [], going = null;
+  requestAnimationFrame(function look() {
+    note('f'); var f = document.querySelector('#composePad.is-ready .facepad-frame'), D = f && f.contentDocument, X = D && D.querySelector('.mode-move') ? D : document.querySelector('.mode-move') ? document : null;
+    if (X) { if (!going) { going = { at: X === document ? 'page' : X.querySelector('#postOverlay.open') ? 'sheet' : 'editor', t: performance.now(), n: 0, most: 0 }; glides.push(going); } going.n++; going.ms = Math.round(performance.now() - going.t); going.most = Math.max(going.most, X.getAnimations ? X.getAnimations().filter(function (a) { return a.effect && a.effect.getTiming().duration === 480; }).length : -1); } else going = null;
+    requestAnimationFrame(look);
+  });
   var S = window.SEAT, out = /[?&]nobody/.test(location.search);
   if (S && !out && document.cookie.indexOf(S.name + '=') < 0) { document.cookie = S.name + '=' + S.value + '; path=/; max-age=86400'; if (document.cookie.indexOf(S.name + '=') >= 0) location.reload(); }
   var want = (/[?&]lab=([^&]+)/.exec(location.search) || [])[1], brought = false;
+  var down = (/[?&]down=(\d+)/.exec(location.search) || [])[1]; if (down) addEventListener('load', function () { setTimeout(function () { scrollTo(0, +down); }, 600); });
   if (/[?&]make/.test(location.search)) var open_ = setInterval(function () { if (window.SocialComposer) { clearInterval(open_); SocialComposer.open(null); } }, 200);      // (Make, open as the page is)
   function r4(e, dx, dy) { if (!e || !e.getClientRects().length || getComputedStyle(e).visibility === 'hidden') return null; var r = e.getBoundingClientRect(); return [r.left + (dx || 0), r.top + (dy || 0), r.width, r.height].map(Math.round); }
   window.LAB = function () { try { return lab(); } catch (e) { return JSON.stringify({ at: location.pathname, side: '', moving: true, words: '', ms: 0, total: 0, drawing: '', over: 0, push: 0, y: 0, sel: '', v: '', on: false, up: false, keys: 0, rate: 0, says: '', box: {}, errs: ['LAB ' + e.message] }); } };
@@ -21,7 +33,7 @@
       d.side = near._two ? near._two.side() : ''; d.moving = !!near.querySelector('.mode-move'); d.words = w && !w.box.hidden && s ? s.state : ''; d.ms = s ? Math.round(s.elapsedMs) : 0; d.total = s ? Math.round(s.totalMs) : 0; d.drawing = q ? q.state : '';
       d.over = w ? w.view.scrollHeight - w.view.clientHeight : 0; d.push = w ? Math.round(w.view.scrollTop) : 0;
       put('skribl', near.querySelector(':scope > [data-side="skribl"]')); put('bloob', near.querySelector(':scope > [data-side="bloob"]')); put('paper', E); put('tabs', near);
-      if (w) { [].slice.call(w.view.querySelectorAll('.two-line'), 0, 12).forEach(function (l, i) { put('line' + i, l); }); }
+      if (w) { [].slice.call(w.view.querySelectorAll('.skribl-words-line'), 0, 12).forEach(function (l, i) { put('line' + i, l); }); }
       var art = near.closest('.post-art'), line = art && [].filter.call(art.querySelectorAll('.skribl-inline-line'), function (e) { return !e.hidden && e.getBoundingClientRect().height > 4; })[0];
       if (line) { put('line', line); put('full', line.querySelector('.skribl-inline-full')); d.says = (line.querySelector('.rl-text, .skribl-inline-say') || line).textContent.replace(/\s+/g, ' ').trim().slice(0, 80); }
     }
@@ -36,6 +48,7 @@
         d.side = X.querySelector('.post-words:not([hidden])') ? 'bloob' : 'skribl'; d.moving = !!X.querySelector('#postTabs .mode-move'); }
     }
     var V = window.visualViewport; d.keys = V ? Math.round(innerHeight - V.height) : 0; d.y = Math.round(window.scrollY + (V ? V.offsetTop : 0));
+    d.trail = trail.slice(-14).join(' '); d.glides = glides.map(function (g) { return g.at + ' ' + g.n + 'f ' + g.ms + 'ms ' + g.most; }).join(', ');
     return JSON.stringify(d);
   }
 })();
