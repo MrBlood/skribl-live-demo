@@ -124,7 +124,8 @@
       var e = parseFloat(global.getComputedStyle(at('.ms-line')).strokeWidth) || 1, d = shape(w, h), half = 'translate(0 ' + e / 2 + ')';
       v.setAttribute('viewBox', '0 0 ' + w + ' ' + h); v.setAttribute('width', w); v.setAttribute('height', h);
       at('.ms-body').setAttribute('d', d + 'Z');
-      at('.ms-join').setAttribute('d', d + 'V' + (h + e / 2) + 'H0Z'); at('.ms-join').setAttribute('transform', half);
+      // (Over the paper's own edge and a little more: laid just on it, an iPhone's engine left a sixth of the line showing across the foot, now and then.)
+      at('.ms-join').setAttribute('d', d + 'V' + (h + e) + 'H0Z'); at('.ms-join').setAttribute('transform', half);
       at('.ms-line').setAttribute('d', d); at('.ms-line').setAttribute('transform', half);
       at('.ms-light').setAttribute('d', 'M' + h * .75 + ' ' + (Math.round(1.1 / e) + .5) * e + 'H' + (w - h * .75));
       at('.ms-foot').setAttribute('d', 'M0 ' + (h - e / 2) + 'H' + w);
@@ -163,20 +164,23 @@
       if ([host, frame].some(function (e) { return e.getAnimations && e.getAnimations().length; })) rests(); else if (whole()) again();
     }, 160);
   }
-  function whole() {
-    var d = global.devicePixelRatio || 1, u = d % 1 ? d : 1, moved = false;
-    if (global.scrollY || global.getComputedStyle(host).transform !== 'none') return false;
-    ['left', 'top'].forEach(function (s) {
-      var had = parseFloat(frame.style[s]) || 0, own = frame.getBoundingClientRect()[s] - had;      // (where it would lie by itself)
-      var to = Math.round((Math.ceil(own * u - 0.5) / u - own) * 64) / 64;                         // (a page's own smallest step)
-      if (Math.abs(to) < .02) to = 0;
-      if (Math.abs(to - had) >= .01) { frame.style[s] = to ? to + 'px' : ''; moved = true; }
+  function whole() {      // (the early fit did it before the first frame: lib/chromefit.js whole)
+    return !global.scrollY && global.getComputedStyle(host).transform === 'none' && global.SkriblChromeFit.whole(frame);
+  }
+  /* OVER THEIR HEAD A FINGER HAS WHAT THE BAR'S BUTTONS LEAVE: a whole finger's 44 where there is the room, and nothing that is a button's own. It was nine
+     pixels whatever stood there, and with a tall flip on a phone the foot of Post was Bloob's: a press on it turned the paper over (Dec 27). */
+  function reach(top, h) {
+    var low = 0;
+    [].forEach.call(header.querySelectorAll('button, a[href]'), function (b) {
+      var r = b.getBoundingClientRect();
+      if (r.width) low = Math.max(low, r.bottom, (r.top + r.bottom) / 2 + 22);
     });
-    return moved;
+    tab.style.setProperty('--over', Math.max(0, Math.min(44 - h, Math.floor(top - low))) + 'px');
   }
   /* WHAT IS SAID GOES UNDER THE TWO TABS, never on them: they are pressed. Done's own line lay on both for the three seconds it is up, and Bloob could
      not be pressed the moment a drawing was finished (Apple's own iPhone, Dec 27). Here and not where a toast is placed, which is the link page's
-     to download too (app.js) and knows no tabs. A hint is said too, but for one that hangs under its button (saidOver). */
+     to download too (app.js) and knows no tabs. A hint is said too (Flip's "New here?" lay over half of Bloob on a phone), but for one
+     that hangs under its button (saidOver). */
   function under(left, top, w, h) {
     [].forEach.call(doc.querySelectorAll('.toast, .skribl-hint:not(.skribl-hint--under)'), function (t) {
       if (t.hidden) return;
@@ -214,7 +218,7 @@
     // placed the tab again and it stood half a pixel into the paper. So it is laid by the paper's own place
     // in the room they share (below: both are in `host`), and goes where the paper goes.
     var top = f.top - h;
-    if (pair) under(left, top, w, h);
+    if (pair) { under(left, top, w, h); reach(top, h); }
     var away = (!pair && most < least) || top < 0 || f.width === 0 || header.classList.contains('over-canvas') || saidOver(left, top, w, h);
     tab.style.left = (left - hr.left - host.clientLeft + host.scrollLeft) + 'px';
     tab.style.top = (top - hr.top - host.clientTop + host.scrollTop) + 'px';
@@ -257,8 +261,11 @@
     look.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     // (The hints' bubble is one node, made the first time there is something to say: lib/hints.js.)
     var hint = null;
-    var moves = new global.MutationObserver(function () {
+    var moves = new global.MutationObserver(function (seen) {
       if (!hint && (hint = doc.querySelector('.skribl-hint'))) moves.observe(hint, { attributes: true, attributeFilter: ['class', 'hidden'] });
+      // WHAT IS SAID IS UNDER THE TWO BEFORE IT IS EVER SEEN. Put there a frame later it stood on them first, and on a busy phone it hopped out from under them, its
+      // Undo with it: a press on Undo fell where it had been, which was Bloob, and turned the paper over (Dec 27, a late frame on GitHub's own machine).
+      if (pair && shown && seen.some(function (m) { return m.target !== header && m.target !== doc.body; })) { place(); moves.takeRecords(); }      // (what this moved is its own doing)
       again();
     });
     moves.observe(header, { attributes: true, attributeFilter: ['class'] });

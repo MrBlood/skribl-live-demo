@@ -2218,8 +2218,14 @@ stays a sleep.
   LOST: closed at once, New and its Undo, a file, a draft, another tab, two
   tabs on one drawing (and both closed in one breath), a post, a piece released, and each of the five files
   that bring the words' side held back in turn. PADBLOOB_ONLY=<n>[,<m>] runs
-  those parts. What an iPhone does with it is `webkit_smoke.py`'s after a
-  merge, and Apple's own simulator's before one (`cal/lab-iphone-engine`).
+  those parts. AND `verify_flipbloob.py`, the same in Flip, where it is Flip's
+  own: one for the whole flip and its pages gliding away with the drawing, a
+  flip kept word for word wherever a flip is kept, what is under way as the
+  paper is turned (a line, a pinch, a drag, a loop, a photo being placed), and
+  each of its files held back in turn. FLIPBLOOB_ONLY=<n>[,<m>];
+  FLIPBLOOB_ENGINE=webkit where there is one. What an iPhone does with them is
+  `webkit_smoke.py`'s after a merge, and Apple's own simulator's before one
+  (`cal/lab-iphone-engine`).
   AND A POST THAT KEEPS THEM, `verify_postbloob.py`: in process, on a database of
   its own, people signed in with the site's own cookie. "Just for me" asked of
   every page and answer a friend, an admin and somebody signed out can get;

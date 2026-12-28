@@ -80551,7 +80551,7 @@ it asked for through one. `verify_learncard` held one asking back and let that o
 
 FLIP: the same file, both editors.
 
-## After v331 -- Main red after #1572, and three of it were the Pad's own: what the two tabs lay over (Dec 27, 4:05 to 5 PM)
+## After v331 -- Main red after #1572, and three of it were the Pad's own: what the two tabs lay over (Dec 27, 4:05 to 4:40 PM)
 
 SEVEN SHARDS, FOUR SUITES AND A LIST, none of them run before that merge. The Pad's paper had two tabs in the middle of its top edge, standing over the bar, and the paper twelve
 pixels less; what else is in that place, or counts on that size, was not asked. IT WAS ON BLOOBY FOR TWO HOURS.
@@ -80677,3 +80677,93 @@ stayed green. The revision goes up, down and up again on PostgreSQL.
 
 WHAT IT DOES TO THE PAD AND FLIP: nothing until the next piece, and the same for both.
 DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? It is what lets them say the true thing, and choose who hears it.
+
+## After v331 -- The Bloob in Flip: one for the whole flip, its pages stepping aside with the drawing (FUTURE.md 6az, step 2; Dec 27, afternoon and evening)
+
+THE LOOK WAS AGREED with the Pad's ("Yes to all", Dec 27, the morning's page, Flip among its pictures). At 3:30 PM, their phone showing the Pad opened from inside a post with its one tab, the owner
+asked "Should there be another tab?", was told yes, but only once a post can hold a Bloob, or the words would be written there and left behind; and said the order: "Flip next, then posts".
+
+WHAT IT IS. On Flip's own page the paper has the Pad's two tabs, Flip and Bloob, from the one module (`lib/bloobside.js`, `lib/bloob.js`, `bloob.css`); Flip's half is `flip_bloob.js`. ONE BLOOB FOR THE
+WHOLE FLIP, never one a page. Its pages belong to the drawing, so they go off with it, fading, since there is no edge for them to go behind, and come back with it; THEIR PLACE STAYS EMPTY while the words
+are written, so nothing is laid out again and the paper is the same size in the same place on both sides. Play writes the words out, at the speed picked for watching the pages. In a post's Flip, a
+wrapping paper's and a change to one already posted there is the one tab it was.
+
+WHERE THE WORDS ARE KEPT: `flip.js` itself (THE BLOOB), by the Pad's rules, in the Pad's places: this device's copy, the Studio and its drafts, a file, New and its Undo, another tab's waiting copy;
+never in a post, a link or a host's hands, and the Post sheet says so. NO PAGE IS MADE, CHANGED OR NAMED BY THEM. A flip of only words has their picture in the Studio, opens on them, and New asks before
+it takes them. A save from a page that knows nothing of them leaves a draft's as they are (the server's, since step 1).
+
+WHAT FLIP HAS THAT THE PAD HAS NOT, each found by asking what is under way as the paper is turned:
+- WITH SOMETHING UNDER A FINGER it does not turn: a line, a rub of any of the tools, a page's drawing or a photo being dragged, a pinch.
+- A page's drawing on its way stays where it was dragged to (one step for Undo); a photo being placed is placed; the color picker, Tune, a page's own menu and an open drawer are put away; the pages
+  and a sounding loop stop.
+- THE PAGES' KEYS ARE NOT THE WORDS': the arrows, Copy and Paste, the letters that pick a tool. Turned over, none of them reaches a page.
+
+FOUND BY LOOKING:
+- A PHONE'S PAGE SLID 16px UP as a words' drawer opened: Flip leaves 24px under its open drawers, and the words' stand in the keyboard's place, at the screen's foot. No room is left under those.
+- "NEW HERE?" LAY OVER HALF OF THE WORD BLOOB, on Apple's own iPhone. What is said goes under the tabs, and now a hint does too. The Pad had one worse, found by asking it the same: main's red of this
+  afternoon has it.
+- PLAY STAYED GREY WHILE THE PAPER SLID, then went black: read off Apple's film of the glide. It is the coming side's from the first frame.
+- A SIXTH OF THE PAPER'S EDGE UNDER THE TAB THAT IS UP, now and then, in the iPhone's engine: the tab was laid just on that line, and covers it and a little more now.
+- "SAVED" LAY ON THE WORDS while they were written, on a phone, where the fourth line of a poem goes, every few seconds: with the keyboard up there is nowhere else for it. It says nothing then; a save
+  that failed is said there all the same. The Pad's as much as Flip's, and seen in the first picture for the owner that was looked at close to.
+
+FOUND BY A BREAK THAT STAYED GREEN, and it was the Pad's as much as Flip's: the row about keys pressed an arrow to the right and one to the left, and ended on the page it began on. Asked key by key,
+and with a sheet open over the words, two things were wrong on Blooby that day: CTRL+Z WITH THE ⋯ OPEN took a line off the drawing behind the words, which nobody could see (and with that stopped, the
+BROWSER'S OWN UNDO took back the last word instead: it works on the words' field from anywhere); and CTRL+Z AFTER MOVING SIZE, SPEED OR THICKNESS did nothing, the slider having the keyboard still. On the
+words' side a key is the words' or nobody's (`lib/bloobside.js`), for both editors.
+
+CAUGHT BY RUNNING ALL OF IT BEFORE IT WENT IN, here and on its own branch, where the Pad's had been run after:
+- THE FOOT OF POST WAS BLOOB'S. Each tab took nine pixels over its head from a finger, whatever stood there. Under a tall flip on a phone that was the lowest five of the Post button itself, so a press there
+  turned the paper over and posted nothing; on the Pad, the rest of the 44 a finger is owed under Play and Post. A tab takes what the bar's buttons leave now, to a whole finger's 44 where there is the room
+  (over a square flip on the owner's phone there is), and nothing of a button's own (`lib/modetab.js` reach).
+- HALF A PIXEL, A SECOND LATE. The paper is put on whole pixels as the tabs come, which on a slow phone is a second after it is first seen: it moved. The early fit does it before the first frame now, both
+  editors (`lib/chromefit.js` whole; `_skribl_fit_early.html`).
+- WHAT WAS THE CHECKS': `verify_hello` and `verify_a11y` knew one tab on Flip; `verify_drawerside` measured the paper where the pages are the wider and decide the slide, by the owner's rule of Dec 10;
+  `verify_bigcanvas` and `verify_drawfull` held Flip to the size before the tabs' twelve pixels (in full screen on a 1920 by 1080, 914 by 687 for 932 by 699); `verify_surfaces` counts what both editors keep.
+
+WHAT IS A LITTLE DIFFERENT on Flip, said to the owner with the pictures: the two tabs ask 12px more over the paper than the one did, as in the Pad, so a flip as tall as its screen allows is 2 in a
+hundred smaller (676 by 507 on a desk, for 692 by 519); on the owner's phone a square flip is the size it was.
+
+SHOWN RED: `verify_flipbloob.py`, fourteen parts, and eighty-five breaks, each on a copy with a server of its own. ELEVEN STAYED GREEN at first. Three were lines that nothing needs, and they are out (the
+color picker goes with its drawer, a page's menu with the press outside it, a tool's ring as the pointer leaves). Eight were rows that asked too little: the arrows; a sheet over the words; a piece of only
+words opened over its own copy here; whether a flip is read through again for nothing; the last words kept on the way to Your hand by a phone that does not say it is going; paper all across half way
+through the glide; the magnifier's card; the air over the tabs on a desk. Each is red without its line now, and the Pad's half of the same is in `verify_padbloob`.
+ASKED OF THE iPHONE'S ENGINE, every part, green (what a box says there twice in one frame can be a thousandth of a second apart, so a glide read off boxes is not the glide: its pieces begin at one moment,
+`cal/lab-iphone-engine` harness/lab/pad/starts.py), and of Apple's own iPhone 17, light and dark: six tests, no fault, the words back after the app was swiped away. Main asks that engine about Flip after
+every merge now (`webkit_smoke.py`).
+NOT TESTED HERE: a real iPhone, a real finger, dictation, Windows.
+
+THE OWNER'S YES, Dec 27, 5:59 PM, to "Is Flip's Bloob OK to go in, as pictured?", under the pictures and what differs (the tabs, one Bloob for the whole flip, the pages sliding off and their place staying
+empty, the 2 in a hundred): "Yes".
+
+AGAINST THE PILLARS: powerful, a flip can have words too, in the same five hands; playful, the pages run off with the cat and come back with her; simple, the same two tabs in the same place, and nothing
+new to learn; kind, no page is ever touched by the words, and nothing written is lost. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes, as in the Pad: what they made move, and what it meant.
+
+## After v331 -- What is said stands under the two tabs before it is ever seen (Dec 27, 7:05 to 7:15 PM)
+
+THE WHOLE RUN OF THE BLOOB IN FLIP, asked for before it went in, had one red of twenty-nine: `verify_twotabs2`, New undone in Flip, the copy set aside still there at the next visit. It read as something lost by New's
+Undo. It was a press that missed. With two tabs on Flip's paper what is said is moved out from under them (`lib/modetab.js` under), and it was moved A FRAME AFTER IT APPEARED: "New... Undo" stood on the tabs first
+and then 26px lower. The check read where Undo was and pressed there; on a machine whose frame was late, Bloob was there by then, and the paper turned over.
+
+MADE TO HAPPEN before its mend, the page's frames held up a tenth of a second: Undo at 89, then at 115. A PERSON WOULD HAVE SEEN IT TOO, on a phone with a lot to do: words that hop as they come. And it was the Pad's as
+much as Flip's, live since this afternoon. It is moved in the same moment it is said now, before anything is painted. A row each in `verify_flipbloob` and `verify_padbloob`, in a page whose next frame never comes: red
+without it (24px onto the tabs), green with it, for what is said and for one said over another. The check that went red is as it was.
+
+## After v331 -- A short poem stays on its paper (Dec 27, 7:15 to 7:20 PM)
+
+FOUND BUILDING THE NEXT PIECE, by a row of its own that asked why a poem of two lines had something under its foot. The words' ink is laid in pieces 340px tall (`lib/bloob.js` paint), and the last one hung below the
+paper's end, unseen, where there was then something to scroll to: a finger on the words pushed them up by 56px in the owner's Pad, live since this afternoon, and by 302 in Flip, whose square paper is 378 tall: nearly all of
+them off it. The last piece ends where the paper does. A row each in `verify_padbloob` and `verify_flipbloob`, a phone and a desk: a short poem does not move, a song goes to its own foot and no further ([302, 213] and
+[56, 14] before, none after). Nobody has said they met it. It is what a first minute with a finger finds, and no row had put one there.
+
+## After v331 -- A version put back over a newer database starts (Dec 27, 11 PM to midnight)
+
+FOUND BY REHEARSING A DEPLOY that brings a table with it (`harness/tools/rehearse.py`: the version before, this one in its place, the version before put back). PUT BACK, IT DID NOT START. A start brings the tables up first
+(`alembic upgrade head`), and Alembic stops at a revision it has never heard of: "Can't locate revision identified by ...". So the way back from any change with a new table was shut, though the health check was written to
+welcome a version put back ("a Render rollback's", Nov 29), and had never been asked with the start's own command before it. Nobody has met it: nothing on Blooby has had to be put back.
+
+There is nothing to bring up then, so it says so in the log and starts over the database as it is, which is what the version before does in every deploy already, serving on over tables its successor has just brought up. Only
+for that one ask: a step back or a stamp from a revision nobody here knows still stops (`skribl/putback.py`, asked by the chain's own `env.py`). The site's own chain is as it was: it has never stopped a start (what it cannot
+do is logged, and the site is served on). It had been given the same at first, and the whole battery said why not: the site may not reach into Skribl for it, and a chain that cannot run must go on saying so.
+
+IT HELPS FROM THE VERSION THAT HAS IT ON, so it goes in before the next table does. SHOWN RED: `verify_health.py`, three rows more, four breaks. A deploy that goes forward is as it was.

@@ -280,6 +280,11 @@ with sync_playwright() as pw:
             # can end (R: the page keeps a scrollbar's gutter at each edge);
             # its tab stands TAB out of it, and the drawing EDGE clear of that.
             want = max(0, SIDE_W + TAB + 2 * EDGE - (R - (cr[0] + cr[2])))
+            # IN FLIP THE PAGES ARE IN THE COLUMN TOO (the owner, Dec 10; FLIP'S STRIP UNDER THE DRAWING, below): it slides until the strip as well ends
+            # EDGE short of the drawer, and where the strip is the wider of the two, the strip decides (1536x864 since the paper has two tabs, Dec 27).
+            st0 = rest["moved"][0] if ed == "Flip" else None
+            strip = max(0, SIDE_W + 2 * EDGE - (R - (st0[0] + st0[2]))) if st0 else 0
+            decides, want = strip > want + 1.5, max(want, strip)
 
             def placed(g):
                 cv, d = g["canvas"], g["drawer"]
@@ -296,10 +301,13 @@ with sync_playwright() as pw:
             # Only as far as needed: slid, the drawing ends EDGE from the
             # drawer's tab; not slid, it already ended that far from it or more.
             gap = g["drawer"][0] - TAB - (g["canvas"][0] + g["canvas"][2]) if g["drawer"] else None
-            far = gap is not None and ((slid > 0.5 and abs(gap - EDGE) <= 1.5) or (abs(slid) <= 0.5 and gap >= EDGE - 1))
+            far = gap is not None and ((slid > 0.5 and (gap >= EDGE - 1.5 if decides else abs(gap - EDGE) <= 1.5)) or (abs(slid) <= 0.5 and gap >= EDGE - 1))
+            if decides:
+                short = g["drawer"][0] - (g["moved"][0][0] + g["moved"][0][2])
+                far = far and abs(short - EDGE) <= 1.5
             moved_ok = all(m0 and m1 and abs((m0[0] - m1[0]) - slid) <= 1 for m0, m1 in zip(rest["moved"], g["moved"]))
             same = lambda u, v: u is not None and v is not None and all(abs(x - y) <= 0.5 for x, y in zip(u, v))
-            ends = f"it ends {EDGE}px from the drawer's tab" if want else f"it has {EDGE}px or more already"
+            ends = f"the strip under it ends {EDGE}px from the drawer" if decides else f"it ends {EDGE}px from the drawer's tab" if want else f"it has {EDGE}px or more already"
             check(f"{ed} {size[0]}x{size[1]}: the drawing slides left only as far as the drawer needs ({want:.0f}px here: {ends}),"
                   " what sits under it with it by as much; the header stays; closed, everything is back",
                   far and abs(slid - want) <= 1.5 and moved_ok and rest["header"] == g["header"] and back is not None

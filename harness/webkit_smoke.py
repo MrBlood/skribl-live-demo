@@ -756,10 +756,10 @@ with sync_playwright() as p:
     print("\nA BLOOB: ITS FIELD UNDER ITS INK")
     section("a Bloob's field", typing, left_open)
 
-    def turned_over():
-        # THE BLOOB IN THE PAD (verify_padbloob.py is Chromium's word on all of it). What this engine did of its own, Dec 27, and would do again:
-        # a file that once did not come never came again while it was asked for through a `preload`, and Pad pressed while somebody writes took
-        # the field's focus and not the press. A context of its own: a file is held back in it.
+    def turned_over(first="Pad", path="/skribl-pad", frame=".canvas-wrap", say="toast"):
+        # THE BLOOB IN THE PAD, AND IN FLIP (verify_padbloob.py and verify_flipbloob.py are Chromium's word on all of it). What this engine did of its
+        # own, Dec 27, and would do again: a file that once did not come never came again while it was asked for through a `preload`, and Pad pressed
+        # while somebody writes took the field's focus and not the press. A context of its own: a file is held back in it.
         c = b.new_context(**device)
         c.add_init_script("try { localStorage.setItem('skribl.hello.v1', '1'); } catch (e) {}")
         pg = c.new_page()
@@ -767,20 +767,20 @@ with sync_playwright() as p:
         pg.on("pageerror", lambda e: thrown.append(str(e)[:200]))
         stop = [True]
         pg.route("**/lib/bloob.js*", lambda r: r.abort() if stop[0] else r.continue_())
-        browsing.goto(pg, BASE, "/skribl-pad")
+        browsing.goto(pg, BASE, path)
         pg.wait_for_function("() => !document.getElementById('modeTab').hidden && document.querySelectorAll('.mode-side').length === 2")
         up = "(s) => !!window.SkriblSides && SkriblSides.side() === s && !SkriblSides.moving() && !document.querySelector('.mode-move')"
         bloob, pad = (pg.locator(f'.mode-side[data-side="{s}"]') for s in ("bloob", "skribl"))
         bloob.tap()
-        pg.wait_for_function("() => /Bloob/.test(document.getElementById('toast').textContent)", timeout=15000)
+        pg.wait_for_function("(id) => /Bloob/.test(document.getElementById(id).textContent)", arg=say, timeout=15000)
         stop[0] = False
         bloob.tap()
         try:
             pg.wait_for_function(up, arg="bloob", timeout=15000)
         except Exception:  # noqa: BLE001 -- the check says so
             pass
-        check("Bloob pressed, one of its files lost: it is said, and the next press brings it", pg.evaluate(up, "bloob"),
-              pg.evaluate("() => document.getElementById('toast').textContent"))
+        check(f"{first}: Bloob pressed, one of its files lost: it is said, and the next press brings it", pg.evaluate(up, "bloob"),
+              pg.evaluate("(id) => document.getElementById(id).textContent", say))
         pg.evaluate("() => SkriblSides.words.start()")
         pg.keyboard.type("Nobody asked her")
         # The keyboard up, as a phone says it; then Pad, once, and the keyboard gone as it goes.
@@ -794,13 +794,15 @@ with sync_playwright() as p:
         except Exception:  # noqa: BLE001 -- the check says so
             pass
         pg.wait_for_timeout(500)
-        end = pg.evaluate("() => [SkriblSides.side(), document.body.classList.contains('bl-typing'), bloobKept() && bloobKept().text, Math.round(document.querySelector('.canvas-wrap').getBoundingClientRect().top - document.querySelector('.header').getBoundingClientRect().bottom)]")
-        check("Pad pressed once while somebody writes: the drawing is up, the paper under the bar again, and the words are kept",
-              writing and end[:3] == ["skribl", False, "Nobody asked her"] and end[3] > 0 and not thrown, f"{writing} {end} {thrown[:2]}")
+        end = pg.evaluate("""(f) => [SkriblSides.side(), document.body.classList.contains('bl-typing'), bloobKept() && bloobKept().text, Math.round(document.querySelector(f).getBoundingClientRect().top - document.querySelector('.header').getBoundingClientRect().bottom),
+          [...document.querySelectorAll('.strip-wrap')].map((e) => [e.inert, getComputedStyle(e).visibility, getComputedStyle(e).opacity])]""", frame)
+        check(f"{first} pressed once while somebody writes: the drawing is up, the paper under the bar again, and the words are kept" + (", and the pages are there to press" if path == "/flip" else ""),
+              writing and end[:3] == ["skribl", False, "Nobody asked her"] and end[3] > 0 and end[4] == ([[False, "visible", "1"]] if path == "/flip" else []) and not thrown, f"{writing} {end} {thrown[:2]}")
         c.close()
 
-    print("\nTHE BLOOB IN THE PAD")
+    print("\nTHE BLOOB IN THE PAD, AND IN FLIP")
     section("the Bloob in the Pad", turned_over, left_open)
+    section("the Bloob in Flip", lambda: turned_over("Flip", "/flip", ".flip-wrap", "flipChip"), left_open)
 
     def help_again():
         # HOW IT WORKS, LOST ONCE (verify_offline.py is Chromium's word on the rest of it). This engine keeps a `preload` that failed and hands it to

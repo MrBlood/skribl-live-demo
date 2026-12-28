@@ -156,7 +156,18 @@ shared = sorted(app_fns & flip_fns)
 # written once and paint themselves, so the strip's and the loop detail's
 # adapters left both files -- drawWaveform, drawZoomWaveform, formatTimeH,
 # getZoomWindow, requestZoomWaveformDraw, updateZoomHandles -- and none came in.
-PARALLEL_RATCHET = 49
+# 49 -> 57, counted honestly: the words on the back of the paper (the Bloob
+# in Flip, Dec 27). The typing, the glide, the tools and Play are ONE
+# (lib/bloobside.js, lib/bloob.js). What is twice is the twenty lines that
+# KEEP the words: bloobOf, bloobKept, bloobTyped, bloobLaid, bloobAlone,
+# bloobSmall, bloobRests, bloobSide. They are in each editor's own file because
+# a file of their own may not come (the first open after an update, a weak
+# signal), and words a save does not say are words lost. Three ask an editor's
+# own questions (its save, its drawing, its take); five are the same line
+# twice. The cure is one keeper in the page itself, there whenever the page is,
+# and it is the first piece of posting them (FUTURE.md 6az, step 3), which
+# adds to the same eight.
+PARALLEL_RATCHET = 57
 check(f"the Pad (app.js and its editor modules) and flip.js define at most "
       f"{PARALLEL_RATCHET} of the same function names", len(shared) <= PARALLEL_RATCHET,
       f"{len(shared)}: {', '.join(shared[:8])}... — each one is a fix that has "
