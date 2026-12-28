@@ -543,15 +543,17 @@
    * Phones only -- 640px and under, lib/sizeclass.js's compact boundary,
    * asked of the media query because the Pad does not load that lib -- since
    * a short desktop window can legitimately scroll. "Nothing open" means no drawer in any machine,
-   * no visible modal or menu, and no text field being typed in, whose
-   * keyboard moves the page on purpose. Never during a touch: it waits for
+   * no visible modal or menu, no Tune (Dec 28: on a phone under 700px tall its
+   * last rows are under the fold, and Onion skin, scrolled to, slid away again
+   * a quarter of a second after the finger left), and no text field being
+   * typed in, whose keyboard moves the page on purpose. Never during a touch: it waits for
    * the scroll to stop, so it cannot fight a finger or a bounce. */
   var touches = 0, settle = null;
   function somethingOpen() {
     for (var i = 0; i < machines.length; i++) if (machines[i].current() != null) return true;
     var a = document.activeElement;
     if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return true;
-    var shown = document.querySelectorAll('[aria-modal="true"], .menu-overlay.open, .flip-menu');
+    var shown = document.querySelectorAll('[aria-modal="true"], .menu-overlay.open, .flip-menu, .tune-shell.open');
     for (var j = 0; j < shown.length; j++) {
       var el = shown[j];
       if (!el.hidden && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden') return true;

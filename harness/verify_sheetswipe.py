@@ -571,6 +571,32 @@ with sync_playwright() as p:
         kept = pg.evaluate("() => Math.round(window.scrollY)")
         check(f"{who}: with a drawer open it does not pull the page away from it",
               kept > 0, f"scrollY {kept}")
+        # ...NOR FROM AN OPEN TUNE (Dec 28). On a phone this tall Flip's last row, Onion skin, is under the fold: scrolled to, it slid away
+        # again a quarter of a second after the finger had left. Dragged with a real finger here, left a second, then pressed.
+        browsing.pad_drawer_close(pg, settle=700)
+        waits.tune(pg)
+        pg.wait_for_timeout(500)
+        row = "#onion" if page == "Flip" else "#pauseSeg [data-pause='keep']"
+        LAST = """(s) => { const e = document.querySelector(s), r = e.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return { y: Math.round(scrollY), painted: !!at && (at === e || e.contains(at)), on: e.className + e.getAttribute('aria-checked') + e.getAttribute('aria-pressed'), at: [r.left + r.width / 2, r.top + r.height / 2] }; }"""
+        was = pg.evaluate(LAST, row)
+        cdp = ctx.new_cdp_session(pg)
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": 130, "y": 430}]})
+        for k in range(1, 15):
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": 130, "y": 430 - 11 * k}]})
+            pg.wait_for_timeout(16)
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        pg.wait_for_timeout(1000)
+        there = pg.evaluate(LAST, row)
+        pg.touchscreen.tap(*there["at"])
+        pg.wait_for_timeout(300)
+        then = pg.evaluate(LAST, row)
+        pg.evaluate("() => document.getElementById('tuneDone').click()")
+        pg.wait_for_timeout(1200)
+        end = pg.evaluate(HOME)
+        check(f"{who}: with Tune open, scrolled to its last row by a finger, it stays there and the row can be pressed; put away, the page is home",
+              was["y"] == 0 and (page == "Pad" or not was["painted"]) and there["y"] > 60 and there["painted"] and then["on"] != was["on"]
+              and end["y"] == 0 and end["painted"], f"{was} -> {there} -> {then['on']!r}; put away {end}")
         check(f"{who}: no page errors", not errs, "; ".join(errs[:2]))
         ctx.close()
 

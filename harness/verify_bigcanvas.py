@@ -338,7 +338,8 @@ with sync_playwright() as sp:
               f"{crisp} of {len(got)} lines crisp (pixels dark, darkest: {got[:2]} ... {got[len(got) // 2]}); "
               f"bitmap {m['bitmap'][0]}x{m['bitmap'][1]}, {m['inner'][0]:.2f}x{m['inner'][1]:.2f} inside the frame; lines kept {still}")
         c.close()
-    for name, w, h, dpr in (("Pad", 640, 600, 2), ("Pad", 1440, 900, 1.25), ("Flip", 1000, 800, 1.25)):
+    # (1440 by 870: under the Pad's ceiling, three times its own size, which a window 30px taller now shows a drawing this small past.)
+    for name, w, h, dpr in (("Pad", 640, 600, 2), ("Pad", 1440, 870, 1.25), ("Flip", 1000, 800, 1.25)):
         if name not in eds("pixels"):
             continue
         c, pg, errs = editor(b, name, w, h, demo=False, device_scale_factor=dpr)
@@ -351,9 +352,9 @@ with sync_playwright() as sp:
     # Laid through the transform, a layer is stretched only where CW*RS runs
     # half a pixel or more past its whole pixels (under that the browser lays
     # it one for one anyway), so these rows ask a ratio that does, both ways:
-    # 400x300 at 1.25x on a 1000x800 window, 691.67 by 518.75.
+    # 400x300 at 1.25x on a 1000x774 window, 691.67 by 518.75.
     if "Flip" in eds("pixels"):
-        c, pg, errs = editor(b, "Flip", 1000, 800, demo=False, device_scale_factor=1.25)
+        c, pg, errs = editor(b, "Flip", 1000, 774, demo=False, device_scale_factor=1.25)
         small(pg, "Flip")
         r = pg.evaluate(LAID)
         check("Flip: grown, a page is laid on the pad pixel for pixel: the pad is the page's own layer over the ground",

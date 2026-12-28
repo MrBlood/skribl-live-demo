@@ -604,7 +604,7 @@ with sync_playwright() as pw:
         ctx.close()
         # the header still fits on a phone with the drop in it
         fits = {}
-        for w in (360, 375, 402, 440):
+        for w in (351, 360, 366, 375, 402, 440):
             ctx = b.new_context(viewport={"width": w, "height": 800}, device_scale_factor=2, is_mobile=True, has_touch=True)
             pg = ctx.new_page()
             watch(pg, "flip-fit")
@@ -619,16 +619,15 @@ with sync_playwright() as pw:
               const boxes = ['#sidePill', '#play', '#wetDrop', '#postBtn', '#moreBtn'].map(s => document.querySelector(s))
                 .filter(x => x && x.offsetParent && x.getBoundingClientRect().width).map(x => { const q = x.getBoundingClientRect(); return [Math.round(q.left), Math.round(q.right)]; })
                 .sort((a, z) => a[0] - z[0]);
-              const on = boxes.every(q => q[0] >= 0 && q[1] <= innerWidth), apart = boxes.every((q, i) => !i || q[0] >= boxes[i - 1][1]);
+              const on = boxes.every(q => q[0] >= 0 && q[1] <= innerWidth), apart = boxes.every((q, i) => !i || q[0] >= boxes[i - 1][1] + 4);
               const m = document.querySelector('#strip > .frame.on .tilewet');
               return { on, apart, painted: !d.hidden && (e === d || d.contains(e)), letDry: !document.getElementById('wcLetDry').disabled, tile: m ? m.dataset.state : '', boxes }; }""")
             ctx.close()
-        check("Flip's header keeps its room on a phone: the pill and every control on the screen and none over another (360, 375, 402,"
-              " 440); the drop beside Play where it fits (375, 402 and 440: at 375 and 402 again since the mode's word left the bar"
-              " for its tab on the page, the owner's pick of Dec 23; the box of Dec 19 had taken that room), and where it does not"
-              " (360) the page's tile carries it, Let it dry lit all the same; no mode beside the mark at any of them",
-              all(v["on"] and v["apart"] and v["letDry"] and v["tile"] == "moving" and not v["box"] for v in fits.values())
-              and fits[375]["painted"] and fits[402]["painted"] and fits[440]["painted"] and not fits[360]["painted"], json.dumps(fits))
+        check("Flip's header keeps its room on a phone: the pill and every control on the screen and each 4px clear of the next (351, 360, 366, 375, 402,"
+              " 440); the drop beside Play where it fits beside the pill at its shortest (375, 402 and 440), and where it does not"
+              " (351 to 366) the page's tile carries it, Let it dry lit all the same",
+              all(v["on"] and v["apart"] and v["letDry"] and v["tile"] == "moving" for v in fits.values())
+              and all(fits[w]["painted"] == (w >= 375) for w in fits), json.dumps(fits))
 
     check("no page errors and no console errors, in every page the suite opened", not ERRS, f"{len(ERRS)}: {ERRS[:4]}")
     b.close()

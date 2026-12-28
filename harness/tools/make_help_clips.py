@@ -661,6 +661,7 @@ def clip_smear(page, rec):
 def clip_onion(page, rec):
     import artdraw
     logical = flip_ready(page)
+    page.evaluate("() => setOnion(false)")      # (its switch too: Flip starts with it on, and it is turned on here)
     flip_draw(page, [ground(), ball(260, 240)], logical)
     page.click("#addblank"); page.wait_for_timeout(500)
     page.evaluate("() => window.__fingerHide && window.__fingerHide()")
@@ -1022,11 +1023,22 @@ def clip_feel(page, rec):
 # mirror) and the Pad's Watching speed plays Speed's clip, the same setting
 # under the replay.
 def tune(page, *sels, after=700):
-    """Tune opened from the ⋯ it is in (since Dec 28; it had a button in the bar), each control in it tapped, and put away by its Done."""
+    """Tune opened from the ⋯ it is in (since Dec 28; it had a button in the bar), each control in it tapped, and put away by its Done.
+    A row under the foot of the screen is scrolled to, and the page back up to Done, as a finger does it (a press off the screen is no press:
+    Onion skin, Flip's last row, was filmed never turned on, and nothing said so: so the row says, after, that it changed)."""
     tap(page, "#menuBtn, #moreBtn", after=520, frm=(-90, 30))
     tap(page, "#tuneBtn", after=650, frm=(-60, -30))
+    went, on = 0, "(s) => { const e = document.querySelector(s); return e.className + e.getAttribute('aria-checked') + e.getAttribute('aria-pressed'); }"
     for sel in sels:
+        b, was = page.locator(sel).bounding_box(), page.evaluate(on, sel)
+        low = round(b["y"] + b["height"] + 44 - page.viewport_size["height"])
+        if low > 0:
+            swipe_up(page, 200, 470, low, ms=520); went += low
         tap(page, sel, after=650, frm=(-110, 24))
+        if page.evaluate(on, sel) == was:
+            raise SystemExit(f"tune: {sel} was pressed, and did not change")
+    if went:
+        swipe_up(page, 200, 330, -went, ms=520)
     tap(page, "#tuneDone", after=after, frm=(-70, 30))
 
 

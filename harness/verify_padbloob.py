@@ -374,6 +374,7 @@ with sync_playwright() as pw:
         def gate(r):
             if os.environ.get("PADBLOOB_ENGINE") == "webkit":      # (which never lets go of one that was held)
                 time.sleep(1.2)
+                shut[0] = False
             elif shut[0]:
                 return held_.append(r)
             r.continue_()
