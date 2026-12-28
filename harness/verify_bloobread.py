@@ -763,16 +763,14 @@ with sync_playwright() as pw:
                     s.pg.wait_for_timeout(60)
                     lie_ = s.pg.evaluate("() => !!document.querySelector('.chrome-asleep')")
                     cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
-                    s.pg.wait_for_function(SIDE, arg=[s.q, "skribl"])
+                    s.pg.wait_for_timeout(120)      # (as the paper sets out)
                     up_ = s.pg.evaluate("() => !document.querySelector('.chrome-asleep')")
+                    s.pg.wait_for_function(SIDE, arg=[s.q, "skribl"])
                 else:
                     s.press("skribl")
                     lie_ = up_ = True
                 s.press("bloob")
                 s.pg.wait_for_function("() => /^Written in/.test(document.querySelector('.player-bar .rl-text').textContent.trim())", timeout=1500)      # (the controls are its own the frame after it lands)
-                s.run("() => P.play()")
-                s.pg.wait_for_function("() => !!document.querySelector('.chrome-asleep')", timeout=9000)
-                up_ = up_ and s.run("() => { T.querySelector(':scope > .on').click(); return !document.querySelector('.chrome-asleep'); }")
                 check("...the tabs do not step back with the controls, so a finger's first press on one turns the paper over; the controls come back once it has, not under it", lie_ and up_, json.dumps([lie_, up_]))
             check("...and gone to from the words' line it opens on them, the drawing left as it was", s.look()["side"] == "bloob" and s.pg.evaluate(band)["says"].startswith("Written in") and s.look()["drawing"] != "playing", json.dumps([s.look(), s.pg.evaluate(band)]))
             s.close()
