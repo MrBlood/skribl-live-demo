@@ -76,8 +76,7 @@ const WAYS = {
   /* ---- The panel: the small painting under the big one ---- */
   panel: { up: 22, more: 30, ms: 620, small: 44, gap: 8,
     html: (p) => `<div class="pl a"><canvas class="c0" width="${p.cw}" height="${p.ch}"></canvas><canvas class="mini"></canvas></div><div class="pl b"><canvas class="c1" width="${p.cw}" height="${p.ch}"></canvas><i class="rest"></i></div><button type="button" class="pl-press" data-side="1"></button>`,
-    made(p) { const m = $1(p.stage, '.mini'), w = WAYS.panel.small / p.h * p.w; m.width = Math.round(w * DPR * 2); m.height = Math.round(WAYS.panel.small * DPR * 2); },
-    drawn(p, side, at) { if (!side) paintSide($1(p.stage, '.mini'), DRAWN, at, PAPER, 0); },
+    made(p) { const m = $1(p.stage, '.mini'), w = WAYS.panel.small / p.h * p.w; m.width = Math.round(w * DPR * 2); m.height = Math.round(WAYS.panel.small * DPR * 2); paintSide(m, DRAWN, Infinity, PAPER, 0); },      // (all of it, however far it has been drawn)
     set(p, s) {
       const { small, gap } = WAYS.panel, a = $1(p.stage, '.pl.a'), b = $1(p.stage, '.pl.b'), ha = mix(p.h, small, s), hb = mix(small, p.h, s), k = p.w / 816, z = ha / p.h;
       a.style.transform = `scale(${z.toFixed(5)})`; a.style.borderRadius = mix(p.r, 5, s) / z + 'px'; a.style.setProperty('--e', .5 / z + 'px');      // (the drawing whole, paper and all: a small picture over the words)

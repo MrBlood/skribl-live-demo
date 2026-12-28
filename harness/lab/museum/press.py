@@ -95,11 +95,11 @@ with sync_playwright() as pw:
     for i in range(1, 15):
         q.mouse.move(x - 9 * i, y)
         q.wait_for_timeout(16)
-    p, pull = q.evaluate(ONE, "scroll"), q.screenshot()
+    p, pull, chosen = q.evaluate(ONE, "scroll"), q.screenshot(), q.evaluate("() => !getSelection().isCollapsed")
     q.mouse.up()
     q.wait_for_timeout(1200)
     e = q.evaluate(ONE, "scroll")
-    say(.25 < p["s"] < .45 and e["s"] in (0, 1) and e["side"] == e["s"] and not e["moving"], f"{ENG} {TH}: the silk goes with the finger and rests at an end ({p['s']}, then {e['s']})")
+    say(.25 < p["s"] < .45 and e["s"] in (0, 1) and e["side"] == e["s"] and not e["moving"] and not chosen, f"{ENG} {TH}: the silk goes with the finger and rests at an end ({p['s']}, then {e['s']}), and chooses nothing on the page ({chosen})")
     shots = [pull]
     for way in ("light", "scroll", "panel"):
         for place in ("home", "post", "pad"):

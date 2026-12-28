@@ -36,7 +36,6 @@ class Piece {
       const to = this.at[k]; if (this.painted[k] === to) return; const from = to < this.painted[k] ? 0 : Math.max(0, this.painted[k]);
       const tip = paintSide(this.c[k], SIDES[k], to, null, from); this.painted[k] = to;
       if (this.typed && k && tip) { const c = this.c[1].getContext('2d'); c.fillStyle = '#7c5cff'; c.fillRect(tip[0] + 12, 314, 4.4, 48); }
-      if (this.W.drawn) this.W.drawn(this, k, to);
     });
   }
   put(s) { this.s = s; this.W.set(this, s); }
@@ -52,7 +51,7 @@ class Piece {
   pull() {
     $$('.pull', this.stage).forEach((h) => {
       let x0 = 0, s0 = 0, moved = 0, last = 0, v = 0, id = null; const k = () => this.stage.getBoundingClientRect().width;
-      h.addEventListener('pointerdown', (e) => { if (this.moving) return; id = e.pointerId; x0 = last = e.clientX; s0 = this.s; moved = v = 0; this.on = false; h.setPointerCapture(id); });
+      h.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') e.preventDefault(); if (this.moving) return; id = e.pointerId; x0 = last = e.clientX; s0 = this.s; moved = v = 0; this.on = false; h.setPointerCapture(id); });
       h.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; const d = e.clientX - x0; moved = Math.max(moved, Math.abs(d)); v = e.clientX - last; last = e.clientX; if (moved > 5) this.put(clamp(s0 - d / k())); });
       const up = (e) => { if (e.pointerId !== id) return; id = null; this.pulled = true; setTimeout(() => { this.pulled = false; }, 0); if (moved <= 5) return this.turn(this.side ? 0 : 1); const to = Math.abs(v) > 3 ? (v < 0 ? 1 : 0) : this.s > .5 ? 1 : 0; if (this.s === to) { this.side = to; this.told(); this.on = !still && to && this.at[1] < END[1]; } else this.turn(to); };
       h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
