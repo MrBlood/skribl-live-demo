@@ -70,6 +70,7 @@ def part(n):
 
 
 PAD = BASE + "/skribl-pad"
+PNG = ("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mNk+M9Qz0AEYBxVSF+FABJADveWkH6oAAAAAElFTkSuQmCC")
 DESK = dict(viewport={"width": 1280, "height": 860}, device_scale_factor=1)
 PHONE = dict(viewport={"width": 402, "height": 812}, device_scale_factor=2, is_mobile=True, has_touch=True)
 POEM = "Nobody asked her.\nShe came with the house"
@@ -574,6 +575,14 @@ with sync_playwright() as pw:
         check("only words, and nothing drawn: a draft of them has a small picture of them, not of a blank paper, and it opens on them, from New's Undo, over a drawing, over nothing, over itself, and from a file; a drawing opened after is met on the drawing",
               pic[2] > 60 and came == [words] * 5 and drawn == ["skribl", True] and not o.errs, json.dumps([pic, came, drawn, o.errs]))
         o.ctx.close()
+        # A photo is something to be met on: words with it, and no line, open on the drawing.
+        o = Pad(b)
+        met = o.pg.evaluate("(u) => { loadSkribl({ version: 2, schemaVersion: 2, playbackMode: 'replay', canvasSize: { cssWidth: 816, cssHeight: 612 }, frames: [{ strokes: [], strokeGroups: [], background: { color: '#f6f2ea' }, photo: { data: u, name: 'a.png', fit: 'cover' } }], bloob: { v: 1, at: 9, text: 'Behind a photo', look: {} } }); return new Promise((ok) => setTimeout(() => ok([window.SkriblSides ? SkriblSides.side() : 'skribl', bloob.kept().text, _mediaPresent()]), 1200)); }", PNG)
+        check("...and words with a photo and no line are met on the photo", met == ["skribl", "Behind a photo", True], json.dumps(met))
+        # What is no Bloob at all, in a file or a copy, is none: kept, said again and asked about by nobody.
+        none = o.pg.evaluate("""() => [5, 'x', [], { text: 5 }, { text: ' \\n ' }, { v: 1, look: {} }].map((q) => { loadSkribl({ version: 2, schemaVersion: 2, playbackMode: 'replay', canvasSize: { cssWidth: 816, cssHeight: 612 }, frames: [{ strokes: [], strokeGroups: [] }], bloob: q }); return [bloob.kept(), 'bloob' in serializeAutosave(), 'bloob' in serializeSkribl({ draft: true })]; })""")
+        check("...and what is no words at all where a Bloob would be (a number, an empty line, nothing) is none", none == [[None, False, False]] * 6 and not o.errs, json.dumps([none, o.errs]))
+        o.ctx.close()
         # A draft from before there was a back: the same drawing, said or not said.
         same = p.pg.evaluate("""async () => { clearAllWithUndo(); await new Promise((r) => setTimeout(r, 700)); return true; }""")
         p.line()
@@ -972,12 +981,13 @@ with sync_playwright() as pw:
         n = len(sent) - 1
         p.pg.evaluate("() => { finishedRecording = false; beginRecording(true); }")
         p.line(.5, .7, done=False)
-        p.turn(); p.turn("skribl")
+        p.turn(); p.write("!"); p.turn("skribl")
         p.pg.wait_for_timeout(400)
-        check("...nor is a take that is still going on, for a look at the words", len(sent) == n + 1, json.dumps([n, len(sent)]))
+        going = len(sent)
         p.pg.click("#recordBtn")
         waits.until(p.pg, "() => !SkriblSavedDrafts.keeping()", "Done, and it is")
         p.pg.wait_for_timeout(300)
+        check("...nor is a take that is still going on, for a word written in the middle of it: its Done takes both", going == n + 1 and len(sent) == n + 2 and sent[-1][2]["bloob"]["text"].endswith("later!"), json.dumps([n, going, len(sent), sent[-1][2]["bloob"]["text"]]))
         n = len(sent) - 1
         p.turn(); p.pg.keyboard.press("Control+a"); p.pg.keyboard.press("Backspace"); p.turn("skribl")
         p.pg.wait_for_timeout(600)

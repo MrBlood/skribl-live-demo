@@ -80638,6 +80638,13 @@ cal/the-bloob-in-flip until it is merged, cal/lab-iphone-engine, cal/speed-rigs,
 
 THE NEXT SESSION'S FIRST MESSAGE is in docs/NEXT-SESSION.md.
 
+## After v331 -- Main red after #1578, one job of thirty: a page put away with something still on its way (Dec 27, 5:55 to 6:30 PM)
+
+`webkit_smoke`, "no request to Skribl or to Blooby failed": since #1575 a post's Pad asks for How it works' pages as it goes idle, by `fetch()`, and on that runner the drawing was added, and the Pad closed,
+while they were on their way. The iPhone's engine says such a request was cancelled; nobody was waiting for it. MADE TO HAPPEN before its mend, in that engine, on a server slow for just that file
+(`cal/lab-iphone-engine`, harness/lab/pad/putaway.sh): 41 of 42 every time, and 42 of 42 mended, the same server. (Chromium says nothing of a request that went with its frame, so it could not be shown here.)
+A request that was cancelled AND whose page has gone is not counted; one that failed any other way is, and so is one cancelled on a page that is still there. The check's alone; nothing on Blooby.
+
 ## After v331 -- The Bloob in Flip: one for the whole flip, its pages stepping aside with the drawing (FUTURE.md 6az, step 2; Dec 27, afternoon and evening)
 
 THE LOOK WAS AGREED with the Pad's ("Yes to all", Dec 27, the morning's page, Flip among its pictures). At 3:30 PM, their phone showing the Pad opened from inside a post with its one tab, the owner
@@ -80693,5 +80700,23 @@ ASKED OF THE iPHONE'S ENGINE, every part, green (what a box says there twice in 
 every merge now (`webkit_smoke.py`).
 NOT TESTED HERE: a real iPhone, a real finger, dictation, Windows.
 
+THE OWNER'S YES, Dec 27, 5:59 PM, to "Is Flip's Bloob OK to go in, as pictured?", under the pictures and what differs (the tabs, one Bloob for the whole flip, the pages sliding off and their place staying
+empty, the 2 in a hundred): "Yes".
+
 AGAINST THE PILLARS: powerful, a flip can have words too, in the same five hands; playful, the pages run off with the cat and come back with her; simple, the same two tabs in the same place, and nothing
 new to learn; kind, no page is ever touched by the words, and nothing written is lost. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes, as in the Pad: what they made move, and what it meant.
+
+## After v331 -- One keeper of the words, for the Pad and Flip alike (FUTURE.md 6az, step 3 a; Dec 27, 6 to 6:40 PM)
+
+THE TWENTY LINES THAT KEEP A DRAWING'S WORDS were in `editor_draft.js`, and again in `flip.js`; posting them would have added to both. They are one now, IN THE PAGE ITSELF (`_skribl_bloob_keep.html`), on every page of
+both editors, its two tabs or not: a file of its own may not come, and words a save does not say are words lost. Each editor hands it four or five answers (its save, whether anything is drawn, whether a take is going on,
+where to say a thing). NOTHING IS DIFFERENT ON SCREEN. The names both editors define are forty-nine again, for fifty-seven (`verify_surfaces`).
+
+A PAGE FROM JUST BEFORE. Blooby is updated while somebody has it open, so a page with no keeper in it can be handed the new files, in the one moment between the two. Each editor has a plain keeper for that: it says again what
+a copy brought. Without it the Pad's whole saving stopped there, with nothing said.
+
+MENDED ON THE WAY: a flip of only words over somebody's post (a draft of them, opened there) was taken for an empty one and let go as its page went; the Pad's was kept.
+
+SHOWN RED: thirty-two breaks of the keeper and its answers, each on a server of its own. SEVEN STAYED GREEN at first. One was a guard nothing needs any more (every page has the keeper), and it is out. Six were rows that had
+never been asked: a look changed on a phone with nobody writing, a word written in the middle of a take, a drawing's own small picture under its words, a page opened to post, words with a photo in the Pad, and what is no
+Bloob at all in a file.
