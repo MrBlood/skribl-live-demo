@@ -132,8 +132,9 @@ WIDE, TALL = (816, 612), (531, 944)
 
 def drawing(size=WIDE, ground="#f6f2ea"):
     w, h = size
+    under = {"background": {"color": ground}} if ground else {}
     pts = [{"x": w * (.2 + .012 * i), "y": h * (.5 + .25 * (-1) ** j * (i / 50 - .5) ** 2 * 4), "t": j * 700 + i * 12, "p": .6, "color": "#7c5cff", "size": 6, "start": not i} for j in (0, 1) for i in range(50)]
-    return {"frames": [{"strokes": pts, "strokeGroups": [50, 50], "background": {"color": ground}}], "background": {"color": ground},
+    return {"frames": [{"strokes": pts, "strokeGroups": [50, 50], **under}], **under,
             "canvasSize": {"cssWidth": w, "cssHeight": h}, "playbackMode": "replay", "version": 2, "schemaVersion": 2}
 
 
@@ -326,6 +327,14 @@ with sync_playwright() as pw:
                     if x:
                         bad[f"{scheme} {k} {where.__name__}"] = x[:3]
                 s.close()
+        s = See(b, **{**PHONE, "device_scale_factor": 3}).home(A)
+        whole = []
+        for by in (.37, .62, 0):
+            s.pg.evaluate("([q, by]) => { document.querySelector(q).style.marginTop = by + 'px'; dispatchEvent(new Event('resize')); }", [s.q, by])
+            s.pg.wait_for_timeout(120)
+            whole.append([s.run("() => { const y = E.getBoundingClientRect().top + scrollY; return +(y - Math.round(y)).toFixed(3); }"), len(seams(s))])
+        s.close()
+        check("...the paper on a whole pixel wherever the words over it end, as an iPhone needs of a picture that moves", all(abs(x[0]) < .03 and not x[1] for x in whole), json.dumps(whole))
         check("each tab stands on its paper with nothing between them, light and dark, at one, two and three pixels a point, on a card whose words end on a fraction of one", not bad, json.dumps(bad))
         s = See(b, **PHONE).home(A)
         g = s.run("""() => { const r = T.getBoundingClientRect(), f = E.getBoundingClientRect(), S = [...T.children].filter((c) => c.matches('.mode-side')), c = (e) => getComputedStyle(e);
@@ -334,11 +343,19 @@ with sync_playwright() as pw:
             comes: c(T).animationName, over: S.map((x) => { const q = x.getBoundingClientRect(); return document.elementFromPoint(q.left + q.width / 2, q.top - 6) === x; }), line: T.closest('.post-card').querySelector('.post-words, .post-head').getBoundingClientRect().bottom, whole: f.top }; }""")
         r2 = [contrast(rgb(g["ink"][0]), rgb(g["on"])), contrast(rgb(g["ink"][1]), rgb(g["off"]))]
         check("Skribl and Bloob, one width, in the paper's middle; the drawing's is up, in the paper's own colour, and both words read (7 and 4.5 to 1 or more)",
-              g["words"] == ["Skribl", "Bloob"] and g["wide"][0] == g["wide"][1] and near(sum(g["tab"][:2]), sum(g["paper"][:2]), 1.5) and 0 <= g["paper"][2] - g["tab"][2] <= 1 and g["on"] == g["ground"] and g["pressed"] == ["true", "false"]
+              g["words"] == ["Skribl", "Bloob"] and g["wide"][0] == g["wide"][1] and near(sum(g["tab"][:2]), sum(g["paper"][:2]), 1.5) and near(g["paper"][2] - g["tab"][2], .5, .06) and g["on"] == g["ground"] and g["pressed"] == ["true", "false"]
               and r2[0] >= 7 and r2[1] >= 4.5, json.dumps([g, r2]))
         check("...a finger has them from eight pixels over their heads, the words of the post over them are clear of them, and they come up gently", all(g["over"]) and g["tab"][2] - 28 >= g["line"] - .5 and g["comes"] == "two-come", json.dumps(g))
         high = [s.pg.evaluate("(q) => document.querySelector(q).getBoundingClientRect().height", f'.post-card[data-post="{p}"]') for p in (A, N)]
         s.close()
+        U, u_sid = post("Nobody knows its ground.", bare, ground=None)
+        dark = []
+        for p in (A, U):
+            s = See(b, color_scheme="dark").home(p)
+            dark.append(s.run("() => { const S = [...T.children].filter((c) => c.matches('.mode-side')), c = (e) => getComputedStyle(e); return [c(S[0]).color, c(S[0].querySelector('.ms-join')).fill, c(E).backgroundColor, c(S[1]).color, c(S[1].querySelector('.ms-body')).fill]; }"))
+            s.close()
+        r3 = [min(contrast(rgb(d[0]), rgb(d[1])), contrast(rgb(d[3]), rgb(d[4]))) for d in dark]
+        check("...on the dark page as on the light, and where a drawing's ground is not known the tab is its box's own colour", all(rgb(d[1]) == rgb(d[2]) for d in dark) and dark[0][1] != dark[1][1] and min(r3) >= 4.5, json.dumps([dark, r3]))
         s = See(b)
         s.pg.goto(BASE + "/p/" + N)
         s.pg.wait_for_function("() => { const p = document.querySelector('.post-page [data-skribl-inline]')._skriblInline; return p && p.state().elapsedMs > 0; }")
@@ -378,6 +395,15 @@ with sync_playwright() as pw:
         check("on Home the words are asked for as a finger comes down on their tab, once, and never before", asked == 0 and ahead == 1 and len(s.asked) == 1 and s.asked[0].endswith(f"/s/{a_sid}/bloob.json"), json.dumps(s.asked))
         check("...the paper's own tab glides to the word pressed, the drawing going aside with it and the words coming, all under way two frames on", moved == [1, 1, 1], json.dumps(moved))
         check("...and there they are, whole and still, as the drawing was: the card the height it was, its post not opened", now["words"] and now["state"] == "idle" and whole > 900 and now["card"] == was["card"] and now["top"] == was["top"] and now["url"] == "/" and now["says"] is None and now["over"] == 0, json.dumps([was, now, whole]))
+        wide = []
+        for w_ in (320, 360, 375, 390, 393, 412, 430, 402):
+            s.pg.set_viewport_size({"width": w_, "height": 812})
+            s.pg.wait_for_function("(w) => innerWidth === w", arg=w_)
+            s.pg.wait_for_timeout(60)
+            wide.append(s.look()["over"])
+        check("...and a poem that is all on its paper has nothing to push, on any phone", wide == [0] * 8, json.dumps(wide))
+        s.pg.evaluate("(q) => document.querySelector(q).scrollIntoView({ block: 'center' })", s.q)
+        s.pg.wait_for_timeout(150)
         on = s.run("() => { const r = E.getBoundingClientRect(), hit = [[.5, .93], [.5, .5], [.1, .1], [.9, .9]].map(([x, y]) => document.elementFromPoint(r.left + r.width * x, r.top + r.height * y)); return hit.map((e) => !!e.closest('.is-words') && !e.closest('button')); }")
         check("...nothing lies on them: no Play, where a drawing has its own", on == [True] * 4, json.dumps(on))
         s.tap()
@@ -506,13 +532,17 @@ with sync_playwright() as pw:
         out = [x for x in v if not -4 <= x[1] <= x[2] + 8]
         hops = max((abs(q[3] - p[3]) for p, q in zip(v[3:], v[4:]) if q[0] > p[0]), default=0)
         check("written, it begins at the first line and the one being written is always in view, the paper going up under it with no hop, at sixteen times the pace", len(v) > 40 and not out and v[-1][3] > z["over"] * .8 and hops < v[0][2] * .5, json.dumps([len(v), out[:3], hops, v[-1]]))
-        s.run("() => { P.setRate(4); P.play(); }")
-        s.until("P.state().elapsedMs > 5000")
+        s.run("() => { P.setRate(16); P.play(); }")
+        s.until("P.state().elapsedMs > 60000")
+        s.run("() => P.setRate(1)")
         r = s.run("() => { const q = E.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }")
         s.run("() => { W.view.dispatchEvent(new Event('touchmove', { bubbles: true })); W.view.scrollTop = 0; }")
-        s.pg.wait_for_timeout(1300)
+        s.pg.wait_for_timeout(700)
         z = s.look()
-        check("...and a hand that has pushed it is not fought: it stays where it was put while they are written on", z["state"] == "playing" and z["at"] == 0, json.dumps([z, r]))
+        s.run("() => { P.seek(0); P.setRate(16); P.play(); }")
+        s.until("P.state().elapsedMs > 60000")
+        y = s.look()
+        check("...and a hand that has pushed it is not fought: it stays where it was put while they are written on, until they are written again", z["state"] == "playing" and z["at"] == 0 and y["at"] > 300, json.dumps([z, r, y]))
         s.close()
         F, f_sid = post("Nearly all a paper holds.", write("\n".join([SONG] * 4)[:4900], {"style": "print"}, TALL), size=TALL)
         s = See(b, **{**PHONE, "device_scale_factor": 3}).home(F)
@@ -658,10 +688,13 @@ with sync_playwright() as pw:
         MIRA.post(f"/p/{G}/edit", {"payload": {**drawing(), "bloob": None}})
         s.press("bloob")
         z = s.run("() => W.box.querySelector('.bw-plain').textContent")
-        check("...taken off the post while its page was open, it says there is nothing there anymore", z == "There\u2019s nothing on the back anymore.", json.dumps(z))
+        n = len(s.asked)
+        s.press("skribl")
+        s.press("bloob")
+        check("...taken off the post while its page was open, it says there is nothing there anymore, and asks again at the next press", z == "There\u2019s nothing on the back anymore." and n in (1, 2) and len(s.asked) == 2 * n, json.dumps([z, n, len(s.asked)]))      # (its old address goes on to its newest: two requests an asking)
         s.close()
         P_, p_sid = post("Plain.", bare)
-        s = See(b).home(P_)
+        s = See(b, color_scheme="dark").home(P_)
         was = s.look()["card"]
         s.press("bloob")
         z = s.run("() => { const p = W.box.querySelector('.bw-plain'), c = getComputedStyle(p); return { text: p.textContent, ink: c.color, pre: c.whiteSpace, size: parseFloat(c.fontSize), pick: c.userSelect, player: W.player, press: W.box.querySelector('.skribl-words-play').hidden, up: E._skriblInline.up() }; }")
@@ -670,6 +703,12 @@ with sync_playwright() as pw:
         n = s.look()
         check("words whose writing was not kept are there to read in plain letters, dark on the paper and as they were typed, with nothing to play", z["text"] == POEM and contrast(rgb(z["ink"]), (246, 242, 234)) >= 7 and z["pre"] == "pre-wrap" and z["size"] >= 14 and z["player"] is None and z["press"] and z["up"] is None
               and n["drawing"] == "idle" and n["card"] == was and n["url"] == "/", json.dumps([z, n]))
+        s.close()
+        s = See(b).page(P_)
+        was = s.run("() => T.closest('.post-art').getBoundingClientRect().height")
+        s.press("bloob")
+        z = s.run("() => [getComputedStyle(W.row).visibility, W.row.getBoundingClientRect().height, T.closest('.post-art').getBoundingClientRect().height]")
+        check("...and on its own page the room its bar would have stays, with nothing in it, so nothing under it moves", z[0] == "hidden" and near(z[2], was, 1.5), json.dumps([was, z]))
         s.close()
         hold = lambda x: x.pg.route("**/lib/twosides.js*", lambda r: r.abort())  # noqa: E731
         s = See(b, before=hold)

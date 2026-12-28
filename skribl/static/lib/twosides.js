@@ -77,7 +77,6 @@
       return coming || (coming = Promise.all([global.fetch(tabs.getAttribute('data-skribl-two'), { credentials: 'same-origin' }), o && o.need && o.need()]).then(function (r) {
         r = r[0];
         if (r.ok) return r.json();
-        coming = null;
         return r.status === 404 ? { not: 'There’s nothing on the back anymore.' } : Promise.reject();
       }).catch(function () { coming = null; return { not: 'The words didn’t reach us. Check your connection and try again.' }; }));
     }
@@ -115,8 +114,7 @@
         { dpr: Math.max(.5, Math.min(Math.max(1, sharp), Math.sqrt(MOST / (w * L.tall)))) });
       box.hidden = true;
       if (B.player) B.player.ground = me.ground;
-      // The button there for a keyboard is pressed as itself, once; and a drag that has chosen some of the words is no tap on the paper.
-      press.addEventListener('keydown', function (e) { e.stopPropagation(); });
+      // (A drag that has chosen some of the words is no tap on the paper.)
       box.addEventListener('click', function (e) { var s = global.getSelection && global.getSelection(); if (s && !s.isCollapsed && box.contains(s.anchorNode)) { e.stopPropagation(); e.preventDefault(); } }, true);
       ['wheel', 'touchmove'].forEach(function (k) { view.addEventListener(k, function () { B.hand = true; }, { passive: true }); });
       new global.MutationObserver(function () {
@@ -136,7 +134,7 @@
         return e;
       }
       L.lines.forEach(function (r) {
-        var e = span('skribl-words-line', text.slice(r.at[0], r.at[1]).replace(/\s+$/, ''), r.x, r, '');
+        var e = span('skribl-words-line', text.slice(r.at[0], r.at[1]), r.x, r, '');
         e._at = r.at[0]; e._wide = r.wide;
         at.push(e);
         r.type.forEach(function (q) { span('skribl-words-type', q[0], r.x + q[1] / 1000 * L.cap, r, ';color:' + L.ink)._from = r.from; });
@@ -206,7 +204,7 @@
           reach(k);
           if (!k) {
             B.box.hidden = true;
-            if (B.not) { B.box.remove(); B.row.remove(); B = fit = null; }      // (asked for again the next time)
+            if (B.not) { B.box.remove(); B.row.remove(); B = fit = coming = null; }      // (asked for again the next time)
           }
           if (want !== k) { turn(want); return; }
           if (write) to.play();
