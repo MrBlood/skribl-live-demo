@@ -223,8 +223,11 @@
     look.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     // (The hints' bubble is one node, made the first time there is something to say: lib/hints.js.)
     var hint = null;
-    var moves = new global.MutationObserver(function () {
+    var moves = new global.MutationObserver(function (seen) {
       if (!hint && (hint = doc.querySelector('.skribl-hint'))) moves.observe(hint, { attributes: true, attributeFilter: ['class', 'hidden'] });
+      // WHAT IS SAID IS UNDER THE TWO BEFORE IT IS EVER SEEN. Put there a frame later it stood on them first, and on a busy phone it hopped out from under them, its
+      // Undo with it: a press on Undo fell where it had been, which was Bloob, and turned the paper over (Dec 27, a late frame on GitHub's own machine).
+      if (pair && shown && seen.some(function (m) { return m.target !== header && m.target !== doc.body; })) { place(); moves.takeRecords(); }      // (what this moved is its own doing)
       again();
     });
     moves.observe(header, { attributes: true, attributeFilter: ['class'] });

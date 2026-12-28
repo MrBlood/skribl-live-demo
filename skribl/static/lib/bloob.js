@@ -289,9 +289,10 @@
       for (i = Math.max(0, Math.floor((top - seen / 2) / th)); i * th < Math.min(tall, top + seen * 1.5); i++) on[i] = 1;
       Object.keys(tiles).forEach(function (j) { if (!on[j]) { tiles[j].remove(); delete tiles[j]; } });
       Object.keys(on).forEach(function (j) {
-        var t = tiles[j], y = j * th, w = Math.round(W * k * d), h = Math.round(TILE * d);
+        // (The last one ends where the paper does: whatever hung under its foot was there to scroll to, and a finger pushed a short poem up off its paper.)
+        var t = tiles[j], y = j * th, high = Math.max(1, Math.min(TILE, Math.floor(tall * k - j * TILE))), w = Math.round(W * k * d), h = Math.round(high * d);
         if (!t) { t = tiles[j] = el('canvas', 'bl-tile', ink); t.style.top = j * TILE + 'px'; }
-        if (t.width !== w || t.height !== h) { t.width = w; t.height = h; t.style.width = W * k + 'px'; t.style.height = TILE + 'px'; t._had = null; }
+        if (t.width !== w || t.height !== h) { t.width = w; t.height = h; t.style.width = W * k + 'px'; t.style.height = high + 'px'; t._had = null; }
         var here = rows.filter(function (r) { return r.y + cap > y && r.y - 1.6 * cap < y + th; }), had = t._had, c = t.getContext('2d');
         // Only the lines that changed are painted again, with the ones either side of them (a tail reaches down into the next).
         var a = 0, b = here.length, m = had ? had.length : 0;
