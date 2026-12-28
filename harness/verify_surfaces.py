@@ -213,7 +213,7 @@ mine = {f.name: re.findall(r"\bfunction\s+(bloob(?!On\b)\w*)|\blet\s+(_bloob\w*)
         for f in [STATIC / "flip.js"] + sorted(STATIC.glob("editor_*.js"))}
 check("a drawing's words have one keeper, in the page itself on every page of both editors, whatever it is opened for; neither has another of its own",
       all(deep(m) == 0 for m in nested.values()) and "window.SkriblBloobKeep = function (ed)" in keep_html and not any(mine.values())
-      and all((STATIC / f).read_text(encoding="utf-8").count("window.SkriblBloobKeep ||") == 1 for f in ("flip.js", "editor_draft.js")),
+      and all((STATIC / f).read_text(encoding="utf-8").count("window.SkriblBloobKeep && window.SkriblBloobKeep(ed)") == 1 for f in ("flip.js", "editor_draft.js")),
       f"{ {k: deep(m) for k, m in nested.items()} }, { {k: v for k, v in mine.items() if v} }")
 
 check("neither surface hardcodes a link target",

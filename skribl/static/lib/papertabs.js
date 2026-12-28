@@ -33,7 +33,8 @@
       'C' + [w - f - s - r * .45, 0, w - f - s - r * .12, r * .36, w - f - s * .85, r].map(n).join(' ') + 'L' + n(w - f - s * .3) + ' ' + n(h - f) +
       'C' + [w - f, h - f * .3, w - f * .62, h, w, h].map(n).join(' ');
   }
-  function both(tabs) { return [].slice.call(tabs.querySelectorAll('.mode-side')); }
+  // The two themselves: in a glide the paper's own tab is in there as well, on its way, in the same clothes.
+  function both(tabs) { return [].slice.call(tabs.querySelectorAll(':scope > .mode-side')); }
   // EACH LINE IS ONE ROW OF THE SCREEN'S OWN PIXELS, as the paper's edge is (Dec 27: laid on the shape's own top it lay half on one row and half on
   // the next, a soft line over a crisp one). So the shape goes down half a line: its top line is the tab's first row, and its foot lands in the
   // middle of the paper's edge line, which lies just inside the paper. The one you are on is laid over that line, so nothing stands

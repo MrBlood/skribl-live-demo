@@ -433,6 +433,8 @@
   /* WATERCOLOR'S WATER, ONLY FOR A POST THAT HAS SOME (lib/watercolor.js; the
    * owner's "All yes", Dec 16): named on this script's tag, fetched once. */
   var WATER_SRC = CUR && CUR.getAttribute('data-watercolor');
+  // What turns a paper over to its words (lib/twosides.js, and what it reads), fetched only for a box that has the two tabs.
+  var TWO_SRC = CUR && CUR.getAttribute('data-two');
   function hasWater(st) {
     for (var k = 0; k < (st || []).length; k++) if ((k === 0 || st[k].start) && st[k].pen === 'water') return true;
     return false;
@@ -924,7 +926,7 @@
     var playEl = el.querySelector('.skribl-inline-play');
     /* THE LINE UNDER THE DRAWING (v322): the macro's next sibling, holding the
      * scrubber, the words and -- off the drawing now -- mute and loop. */
-    var line = el.nextElementSibling;
+    var line = el._line || el.nextElementSibling;   // (a paper's words lie inside its box, and their line stands after the drawing's: lib/twosides.js)
     if (!line || !line.classList.contains('skribl-inline-line')) line = null;
     /* A LINE THAT WAITS (skribl_inline line_waits=...): no room and nothing
      * shown at rest, the play button saying what the line would, as a card
@@ -1034,6 +1036,7 @@
        * the host's, the clock is still this one. */
       play: play,
       pause: pause,
+      open: function () { if (waits) openLine(1); },
       hush: giftOff,      // a finished drawing's gift tune, scrolled past (the observer, below)
       want: want,         // its tune's bytes, the box in view (the observer)
       toggle: function () { if (state === 'playing' || queued) pause(); else play(); },
@@ -1668,7 +1671,8 @@
            * from where the canvas stands; anything else that repaints starts
            * from a copy at or before `at`, or from nothing as it always did. */
           var SC = global.SkriblSeekCache;
-          if (SC && !seekCache && timeline.length) seekCache = SC.make(canvas, timeline, { source: seekSource, put: seekPut });
+          // (Words shown whole take no copies: a song's paper is tall, and copying it seven times over was most of the wait for it. The first jump does.)
+          if (SC && !seekCache && timeline.length && !(state === 'idle' && info && info.wrote)) seekCache = SC.make(canvas, timeline, { source: seekSource, put: seekPut });
           var s = seekCache && seekCache.start(seekCache.indexAt(at), jump && drawn > 0 ? drawn : null, ctx);
           if (s) drawn = s.index;   // put() rebuilt the compositor if it restored a copy
           else { clear(); drawn = seekCache && timeline.turns ? global.SkriblHold.turnAt(timeline, seekCache.indexAt(at)) : 0; comp = makeCompositor(ctx, canvas, timeline, pixelRatio); }
@@ -1735,10 +1739,11 @@
      * line's own again. Under Reduce Motion only the fade is left
      * (inlineplayer.css), so the room is there before anything in it is
      * seen. */
-    function openLine() {
+    function openLine(now) {
       var s = line.style, c = line.classList, h;
       waits = false;
       if (says) { label = label.replace(', ' + says, ''); says = ''; playEl.removeChild(playEl.lastChild); mark('is-says', false); }
+      if (now) { c.remove('is-waiting'); return; }      // (open already on the paper's other side, so the card is that tall: lib/twosides.js)
       /* Its own height, read with nothing holding it in before anything is
        * painted: not scrollHeight, which rounds and counts the tap areas that
        * reach past the line (a Flip's read 8px tall). It ends at the first of
@@ -2427,7 +2432,7 @@
      * words: text, never markup. */
     var brief = RL && info && !(info.pages > 1) && info.drawn > 0 ? RL.words(info.drawn) : '';
     var ps = brief && Array.isArray(info.parts) ? info.parts : [];
-    var hands = ps.length < 2 ? '' : ps.length > 3 ? brief + (info.people > 1 ? ' by ' + info.people + ' people' : '') : ps.map(RL.words).join(' + ');
+    var hands = info && info.wrote ? brief : ps.length < 2 ? '' : ps.length > 3 ? brief + (info.people > 1 ? ' by ' + info.people + ' people' : '') : ps.map(RL.words).join(' + ');
     var says = (!line || waits) && RL && info && playEl && (info.pages > 1 ? info.pages + ' pages' : brief ? (info.by ? info.by + ' \u00b7 ' : 'drawn in ') + brief : '');
     /* OVER 3 WEEKS (the Studio's sittings, Dec 12): made across days, it
      * says so after its time, and a Flip after its pages (M4, Dec 19), which
@@ -2570,7 +2575,7 @@
          * and the click either ends with is not a tap. The box keeps up and
          * down for the page's scroll and a pinch for its zoom, and a long press
          * opens no menu (inlineplayer.css: touch-action, touch-callout). */
-        scrubUI.drag(el, function () { return true; });
+        scrubUI.drag(el, function () { return !(info && info.wrote) && (!me.up || me.up() === me); });   // (words are pushed up and down, and chosen to be copied)
         if (global.ResizeObserver) new global.ResizeObserver(function () { paintLine(); }).observe(bar);
       }
       if (sayEl) {
@@ -2592,7 +2597,7 @@
           lead: function () {
             var n = flipFrames ? flipFrames.length : payload ? 0 : pagesN;
             return n > 1 ? '<b>' + n + ' pages</b><span class="rl-m"> · </span>'
-              : hands ? '<span class="rl-m">Drawn in </span><b>' + hands + '</b><span class="rl-m"> · </span>' : '';
+              : hands ? '<span class="rl-m">' + (info.wrote ? 'Written' : 'Drawn') + ' in </span><b>' + hands + '</b><span class="rl-m"> · </span>' : '';
           }
         });
         var fit0 = sayEl.querySelector('[data-r="fit"]');
@@ -2609,6 +2614,8 @@
       if (WRAP_SRC) need(WRAP_SRC).then(function () { if (global.SkriblWrapOpen) global.SkriblWrapOpen.card(el, me, wr); });
     }
 
+    var two = el.previousElementSibling;
+    if (TWO_SRC && two && two.hasAttribute('data-skribl-two')) Promise.all(TWO_SRC.split(' ').map(need)).then(function () { if (global.SkriblTwoSides) global.SkriblTwoSides.card(el, me, two, line); });
     applySound();
     applyLoop();
     return me;

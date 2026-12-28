@@ -614,42 +614,11 @@ body.canvas-wide .app { background: transparent; border-left-color: transparent;
   .mode-tab { width: 78px; height: 19px; }
   .mode-tab-word { font-size: 12px; padding-bottom: 5px; }
 }
-/* TWO TABS, WHERE A DRAWING HAS A BACK (FUTURE.md 6az; the owner, Dec 27: "I like the tabs, but make them
-   good", then "Yes to all" to the pair drawn): the Pad's own page, Pad and Bloob, and Flip's, Flip and Bloob. 28px tall, their words 14px at
-   650, one width (the wider word's), the shape cut to it by lib/modetab.js. The side you are on is the paper's
-   own colour, its line the paper's own, joined to it; the other is lilac with a light along its top (its word
-   6.67 to 1), stands behind, and is the one to press. A finger's room round each (::after). The paper starts
-   12px lower for them, on a phone and a desk alike: the row's own padding, which both fits read. */
+/* TWO TABS, WHERE A DRAWING HAS A BACK (FUTURE.md 6az): they are papertabs.css's. The paper starts 12px lower for them, on a phone and a desk alike: the
+   row's own padding, which both fits read. */
 :is(.canvas-area, .flip-stage).has-pair { padding-top: 34px; }
 .post-bloob { margin: 0; font-size: 14px; line-height: 1.35; text-align: center; color: var(--text-secondary); }
 .post-bloob[hidden] { display: none; }
-.mode-pair { --side-paper: #e2d9ff; --side-ink: #4527c4; --side-line: #bfb0f4; --side-foot: #b3a2ee; --side-light: rgba(255, 255, 255, .75);
-  position: absolute; z-index: 31; left: 0; top: 0; display: flex; height: 28px; -webkit-user-select: none; user-select: none; opacity: 1; transition: opacity .16s ease; }
-.mode-pair[hidden], body.player-mode .mode-pair { display: none; }
-.mode-pair.away { opacity: 0; pointer-events: none; }
-.mode-side { position: relative; flex: none; box-sizing: border-box; height: 28px; margin: 0; padding: 1px 25px 0; border: 0; background: none; display: flex; align-items: center; justify-content: center;
-  font: inherit; font-weight: 650; font-size: 14px; line-height: 1; white-space: nowrap; color: var(--side-ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.mode-side + .mode-side { margin-left: -13px; }
-.mode-side svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-.mode-side > span { position: relative; display: block; text-box: trim-both cap alphabetic; transition: opacity .12s ease; }
-/* What takes the press: over its head as well, as far as the bar's own buttons leave (lib/modetab.js reach), cut where they lean on one another, half to
-   each, AND NOTHING UNDER ITS FOOT: that is the paper, where a line may begin. */
-.mode-side { pointer-events: none; }
-.mode-side::after { content: ''; position: absolute; inset: calc(-1 * var(--over, 0px)) 6.5px 0; pointer-events: auto; }
-.mode-pair.away .mode-side::after { pointer-events: none; }
-.mode-side:not(.on):active > span, .mode-side[aria-busy="true"] > span { opacity: .6; }
-.mode-side .ms-body { fill: var(--side-paper); }
-.mode-side .ms-join { display: none; fill: var(--tab-fill, transparent); }
-.mode-side :is(.ms-light, .ms-foot, .ms-line) { fill: none; stroke-width: var(--edge, 1px); }
-.mode-side .ms-light { stroke: var(--side-light); stroke-linecap: round; }
-.mode-side .ms-foot { stroke: var(--side-foot); }
-.mode-side .ms-line { stroke: var(--side-line); }
-.mode-side.on { z-index: 1; color: var(--tab-ink, currentColor); cursor: default; }
-.mode-side.on .ms-join { display: inline; }
-.mode-side.on :is(.ms-body, .ms-light, .ms-foot) { display: none; }
-.mode-side.on .ms-line { stroke: var(--tab-line, transparent); }
-.mode-side:focus-visible { outline: 2px solid transparent; }      /* (seen where the system draws its own colours; the ring is round the word) */
-.mode-side:focus-visible > span { outline: 2px solid var(--focus-ring); outline-offset: 3px; border-radius: 4px; }
 /* The gradient the signature is inked with: accent melting to accent-2, the
    same pair in both themes, and ONE sweep across the whole line of handwriting
    rather than one per word. The stops live HERE as CSS so they stay tokens; the

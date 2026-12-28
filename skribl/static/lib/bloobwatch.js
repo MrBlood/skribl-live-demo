@@ -2,7 +2,10 @@
  * whoever has no lettering file, and never sees the hand it was written in but for the letters it used. Nothing here knows of the Pad, of Flip or of
  * a drawing: a page can have it with no player beside it.
  *
- *   SkriblBloobWatch.lay(as) -> { page, cap, ink, strokes, lines, ms, tall }   the words as strokes, in the paper's own units, each with when it is written
+ *   SkriblBloobWatch.lay(as, far) -> { page, cap, ink, strokes, lines, ms, tall }   the words as strokes, in the paper's own units, each with when it is written;
+ *                                                                              and its lines, each with where it stands, how wide its ink is, and when. `far`: how
+ *                                                                              far apart two points of a line may be, in capitals, and then no more of them
+ *                                                                              than its shape asks for (0.035, and all there are, where none is said)
  *   SkriblBloobWatch.paint(context, laid, from, to, top, foot)   what is written between two moments, in ms (to: Infinity, all of it), of what lies
  *                                                                between two heights of the paper (none said: all of it)
  *   SkriblBloobWatch.on(box, { text, as }, o) -> { fit(), off() }   the words on a paper: `box` lies over it and is its size, and the paper's own colour
@@ -23,13 +26,33 @@
     }
     return out;
   }
-  function lay(as) {
-    var cap = as.cap, step = Math.max(1.2, cap * 0.035), all = [], lines = [], T0 = 0, H = as.page[1];
+  // ...and none that says nothing: a hand's letter is some sixty points, and where the line runs straight on and as wide, a few say it all. `off`: how
+  // far from its line one that is left out may lie.
+  function fewer(pts, far, off) {
+    var out = [pts[0]], i = 0, n = pts.length;
+    while (i < n - 1) {
+      for (var j = i + 1; j < n - 1 && says(i, j + 1); j++);
+      out.push(pts[j]); i = j;
+    }
+    function says(i, j) {
+      var a = pts[i], b = pts[j], x = b.x - a.x, y = b.y - a.y, d = Math.hypot(x, y);
+      if (d > far) return false;
+      for (var k = i + 1; k < j; k++) {
+        var p = pts[k], u = p.x - a.x, v = p.y - a.y, f = d ? (u * x + v * y) / (d * d) : 0;
+        if (f < 0 || f > 1 || Math.abs(u * y - v * x) > off * (d || 1) || Math.hypot(u, v) > d + off || Math.abs(a.w + (b.w - a.w) * f - p.w) > .04) return false;
+      }
+      return true;
+    }
+    return out;
+  }
+  function lay(as, far) {
+    var cap = as.cap, step = Math.max(1.2, cap * (far || 0.035)), all = [], lines = [], T0 = 0, H = as.page[1];
     // Each letter once: its lines, from its own start and its own baseline.
     var letters = as.letters.map(function (one) {
       var end = 0, made = one.map(function (l) {
         var x = 0, y = 0, t = 0, w = 0, pts = [];
         for (var i = 1; i + 3 < l.length; i += 4) { x += l[i]; y += l[i + 1]; t += l[i + 2]; w += l[i + 3]; pts.push({ x: x / 1000 * cap, y: -y / 1000 * cap, t: t, w: w / 100 }); end = Math.max(end, t); }
+        if (far) pts = fewer(pts, far * cap, .002 * cap);
         if (pts.length === 1) pts.push(pts[0]);
         return { pen: l[0], pts: pts };
       });
@@ -54,7 +77,9 @@
         s.even = s.pts.every(function (p) { return p.size === s.pts[0].size; });
         all.push(s);
       });
-      lines.push({ at: r.at, x: r.x, y: r.y, from: T0, to: T0 + ms, type: r.type || [] });
+      var end = (r.type || []).reduce(function (m, q) { return Math.max(m, (q[1] + q[2]) / 1000 * cap); }, 0);
+      here.forEach(function (s) { s.pts.forEach(function (p) { end = Math.max(end, p.x - r.x); }); });
+      lines.push({ at: r.at, x: r.x, y: r.y, wide: end, from: T0, to: T0 + ms, type: r.type || [] });
       T0 += ms + (ms ? BREATH : 0);
     });
     // (The room over the first line is the room under the last.)

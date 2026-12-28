@@ -256,7 +256,7 @@ def _():
         return w
     line = lambda **m: [dict(copy.deepcopy(AS["lines"][0]), **m)] + copy.deepcopy(AS["lines"][1:])  # noqa: E731
     bad = {"a string": "x", "no page": but(page=None), "a page of words": but(page=["a", "b"]), "a page too big": but(page=[300, 90000]), "no capital": but(cap=0), "a capital of NaN": but(cap="NaN"), "no pace": but(pace=0),
-           "a colour that is more": but(pens=[["#1f1b2e;background:url(x)", 4, 0], AS["pens"][1]]), "a pen too many": but(pens=[["#1f1b2e", 4, 0]] * 40), "no pens": but(pens=[]),
+           "a colour that is more": but(pens=[["#1f1b2e;background:url(x)", 4, 0], AS["pens"][1]]), "a pen too many": but(pens=[["#1f1b2e", 4, 0]] * 2001), "no pens": but(pens=[]),
            "a letter with a word in it": but(letters=[[["x", 0, 0, 0, 0]], PEN]), "a letter cut short": but(letters=[[[0, 1, 2, 3]], PEN]), "a pen not there": but(letters=[[[7, 0, 0, 0, 100]], PEN]), "true for a number": but(letters=[[[0, True, 0, 0, 100]], PEN]),
            "a line past the end": but(lines=line(at=[0, 400])[:1]), "a line backwards": but(lines=line(at=[22, 0])), "lines out of order": but(lines=list(reversed(copy.deepcopy(AS["lines"])))), "a letter not there": but(lines=line(put=[9, 0, 0], over=[0])), "a letter and a half": but(lines=line(put=[0, 0, 0, 1], over=[0])),
            "before it began": but(lines=line(put=[0, 0, -5], over=[0])), "an outline too few": but(lines=line(over=[0])), "words it does not say": but(lines=line(type=[["shouting", 0, 10]])), "no lines": but(lines=[]), "too many letters": but(letters=[PEN] * 2001),

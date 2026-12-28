@@ -29,20 +29,7 @@
   .bl-moves { transition: opacity .2s ease; }
   .bl-quiet { transition: none; }
 }
-/* ---- Read, or watched (lib/bloobwatch.js) ---- */
-.bw-view { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-tap-highlight-color: transparent; }
-.bw-view::-webkit-scrollbar { display: none; }
-.bw-page { position: relative; min-height: 100%; }
-.bw-tile { position: absolute; left: 0; pointer-events: none; }
-.bw-said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: pre-wrap; }
-.bw-plain { box-sizing: border-box; margin: 0; padding: 24px 8%; font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: break-word; }
-/* ---- The paper's back, in an editor (lib/bloobside.js) ----
-   Two tabs' letters and the paper's own tab on its way between them (the tabs themselves are the first open's: styles.css). */
-.mode-move { position: absolute; left: 0; top: 0; height: 28px; z-index: 3; pointer-events: none; }
-.mode-move > .mode-side { display: block; padding: 0; margin: 0; }
-.mode-lens { position: absolute; z-index: 2; left: 11px; right: 11px; top: 0; bottom: 0; overflow: hidden; }
-.mode-said { position: absolute; left: -11px; top: 0; height: 28px; }
-.mode-said > .mode-side { position: absolute; top: 0; margin: 0; }
+/* ---- The paper's back, in an editor (lib/bloobside.js) ---- */
 /* The words' paper lies over the drawing's layer, in the frame's own corners; the frame's colour shows through both. */
 .bl-paper { position: absolute; inset: 0; z-index: 8; border-radius: inherit; overflow: hidden; cursor: text; touch-action: manipulation; }
 .bl-paper[hidden] { display: none; }

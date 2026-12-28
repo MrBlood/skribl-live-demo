@@ -33,13 +33,15 @@
    wrapping paper, a comment, Your hand) it is the one tab, as before. And the
    Post sheet's picture of the paper has the same two (paper_tabs,
    _skribl_post.html), so the words are read over before they go. #}
-{% macro paper_tabs(first, id) %}
-<div class="mode-pair" id="{{ id }}" role="group" aria-label="The two sides of the paper" hidden>
+{#  (`id`: the page's own; none for a post's, of which there are many. `more`: what a post's says of itself, and `caller`: what it holds
+     beside its two buttons, _skribl_inline_player.html.) #}
+{% macro paper_tabs(first, id='', more='', their='your') %}
+<div class="mode-pair"{% if id %} id="{{ id }}"{% endif %}{{ more }} role="group" aria-label="The two sides of the paper" hidden>
   {% for side, word, on in (('skribl', first, true), ('bloob', 'Bloob', false)) %}
-  <button type="button" class="mode-side{{ ' on' if on }}" data-side="{{ side }}" aria-pressed="{{ 'true' if on else 'false' }}"{% if not on %} aria-label="Bloob, the words on the back of your drawing"{% endif %}>
+  <button type="button" class="mode-side{{ ' on' if on }}" data-side="{{ side }}" aria-pressed="{{ 'true' if on else 'false' }}"{% if not on %} aria-label="Bloob, the words on the back of {{ their }} drawing"{% endif %}>
     <svg aria-hidden="true" focusable="false"><path class="ms-body"/><path class="ms-join"/><path class="ms-light"/><path class="ms-foot"/><path class="ms-line"/></svg><span>{{ word }}</span>
   </button>
-  {% endfor %}
+  {% endfor %}{{ caller() if caller }}
 </div>
 {% endmacro %}
 {% if mode_pair|default(false) %}

@@ -40,6 +40,7 @@
     play.
 #}
 
+{% from 'skribl/_skribl_mode_tab.html' import paper_tabs %}
 {% macro skribl_inline_assets() -%}
 <link rel="stylesheet" href="{{ skribl_asset('inlineplayer.css') }}">
 {# lib/canvassizes.js: the default canvas size for a Skribl authored before Pad
@@ -107,8 +108,10 @@
    (skribl_inline's `wrap`). data-photoblur: lib/photoblur.js, a photo softened in
    the drawing's own pixels with no rim, fetched the same way, only for a post whose
    photo is softened. data-grain: lib/grain.js, the grain of the paper a drawing is
-   on (the papers, A), fetched the same way, only for a post on a paper. #}
-<script src="{{ skribl_asset('inlineplayer.js') }}" data-recolorplay="{{ skribl_asset('lib/recolorplay.js') }}" data-wrapopen="{{ skribl_asset('lib/wrapopen.js') }}" data-photoblur="{{ skribl_asset('lib/photoblur.js') }}" data-grain="{{ skribl_asset('lib/grain.js') }}" data-watercolor="{{ skribl_asset('lib/watercolor.js') }}" defer></script>
+   on (the papers, A), fetched the same way, only for a post on a paper. data-two: what
+   turns a paper over to its words, its Bloob (lib/twosides.js, and what it reads), the
+   same way, only for a post that has some for whoever is looking. #}
+<script src="{{ skribl_asset('inlineplayer.js') }}" data-recolorplay="{{ skribl_asset('lib/recolorplay.js') }}" data-wrapopen="{{ skribl_asset('lib/wrapopen.js') }}" data-photoblur="{{ skribl_asset('lib/photoblur.js') }}" data-grain="{{ skribl_asset('lib/grain.js') }}" data-watercolor="{{ skribl_asset('lib/watercolor.js') }}" data-two="{{ skribl_asset('lib/papertabs.js') }} {{ skribl_asset('lib/bloobwatch.js') }} {{ skribl_asset('lib/twosides.js') }}" defer></script>
 {%- endmacro %}
 
 {#  A POST'S FULL SCREEN (the owner's "yes to A", Nov 16): what a page that
@@ -196,7 +199,7 @@
   <div class="skribl-inline-err" hidden></div>
 {%- endmacro %}
 
-{% macro skribl_inline(public_id, alt='', bp='skribl', canvas_w=None, canvas_h=None, progress=true, title=None, line=true, line_info=None, line_waits=false, marks=None, full=false, full_meta=None, api=None, poster=None, label=None, wrap=None, sharp=false, comes_off=None, ground=None) -%}
+{% macro skribl_inline(public_id, alt='', bp='skribl', canvas_w=None, canvas_h=None, progress=true, title=None, line=true, line_info=None, line_waits=false, marks=None, full=false, full_meta=None, api=None, poster=None, label=None, wrap=None, sharp=false, comes_off=None, ground=None, bloob=none) -%}
 {# is-muted and is-silent are the pre-script truth: sound is off by default, and
    nothing yet knows whether this Skribl has any. inlineplayer.js clears
    is-silent when the payload turns out to carry a loop.
@@ -296,12 +299,38 @@
     takes the drawing's shape, so the picture is the box; a host's own
     `poster` comes first (two hands: the picture of both). Leave it out and
     the box rests on the card's crop, as before. #}
+{#  `bloob` (Dec 27; FUTURE.md 6az, step 4) is describe_posts' own: "all" or
+    "me" where the drawing has words on its back that whoever is looking may
+    read (skribl/bloobs.py), and the box gets the paper's two tabs, Skribl and
+    Bloob, standing on its edge. Pressed, the words are asked for at their own
+    address, which asks who is asking, and the paper is turned over
+    (lib/twosides.js): they are there whole, and a tap writes them out, on the
+    same player and a line of their own. What they need is linked and fetched
+    for such a box alone. The room the tabs stand in is the box's own margin,
+    from the first paint (papertabs.css), so nothing moves when they come.
+    Only where the drawing has a line; None, and the box is as it always was,
+    to the byte. #}
 {%- set shaped = line and canvas_w and canvas_h %}
 {%- set whole = sharp and shaped and not poster %}
 {%- set wrapped = wrap is mapping %}
 {%- set said = label or 'Play this Skribl' %}
 {%- if wrapped %}{% if said.startswith('Play') %}{% set said = 'Open' ~ said[4:] %}{% endif %}
 <link rel="stylesheet" href="{{ skribl_asset('wrapopen.css') }}">
+{%- endif %}
+{%- if bloob and line %}
+<link rel="stylesheet" href="{{ skribl_asset('papertabs.css') }}">
+{%- set two = " data-skribl-two=\"" ~ url_for(bp ~ '.skribl_bloob', public_id=public_id) ~ "\"" ~ (" style=\"--tab-fill: " ~ ground ~ "\"" if ground else "") %}
+{% call paper_tabs('Skribl', more=two|safe, their='the') %}
+<template>
+<div class="skribl-inline is-words has-line is-muted is-silent" role="group" aria-label="Bloob, the words on the back of the drawing">
+  <div class="skribl-words-view"><div class="skribl-words-page"><canvas class="skribl-inline-canvas" hidden></canvas><div class="skribl-words-lines" aria-hidden="true"></div></div></div>
+  <p class="bw-said"></p>
+  <button type="button" class="skribl-words-play">Write it out</button>
+  <div class="skribl-inline-prog" hidden></div><div class="skribl-inline-nib"></div><div class="skribl-inline-err" hidden></div>
+</div>
+{{ _skribl_inline_line(line_waits, full) }}
+</template>
+{% endcall %}
 {%- endif %}
 <div class="skribl-inline is-muted is-silent{% if line %} has-line{% endif %}{% if shaped %} is-shaped{% endif %}{% if wrapped %} is-wrapped{% endif %}"
      data-skribl-inline

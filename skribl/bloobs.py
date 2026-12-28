@@ -179,7 +179,8 @@ def _writing(way, text):
     if not (isinstance(page, list) and len(page) == 2 and all(_num(v, 1, MAX_CANVAS_EDGE) for v in page)
             and _num(cap, 1, MAX_CANVAS_EDGE) and _num(pace, 0.1, 64)):
         return None
-    if not (isinstance(pens, list) and 1 <= len(pens) <= 12
+    # (A pen is a colour and a width, and Blooby's own letters are drawn with a width of its own for nearly every line: 121 of them for a poem.)
+    if not (isinstance(pens, list) and 1 <= len(pens) <= 2000
             and all(isinstance(p, list) and len(p) == 3 and _color(p[0]) and _num(p[1], 0, 2000) and _num(p[2], 0, 2000)
                     for p in pens)):
         return None
@@ -296,6 +297,15 @@ def _owns(post, viewer_id):
             and normalise_user_id(post.user_id) == normalise_user_id(viewer_id))
 
 
+def bloob_shown(post, who, viewer_id):
+    """Whether the person looking is told there is something on this paper's
+    back, `who` being its row's own (None: no row): "all"; "me", its maker
+    alone; or None. (Anything that is not "all" is its maker's.)"""
+    if who is None:
+        return None
+    return "all" if who == "all" else "me" if _owns(post, viewer_id) else None
+
+
 def bloob_for(public_id, viewer_id):
     """(post, words) for the person looking, the drawing left in the database:
     the one reader. (None, None) for a post that is not there or that they may
@@ -316,7 +326,7 @@ def bloob_for(public_id, viewer_id):
     if post is None or not post.visible_to(viewer_id):
         return None, None
     # (Anything that is not for everybody is its maker's: a word this code does not know opens nothing.)
-    if row is None or (row.who != "all" and not _owns(post, viewer_id)):
+    if row is None or bloob_shown(post, row.who, viewer_id) is None:
         return post, None
     doc = row.doc_json if isinstance(row.doc_json, dict) else {}
     words = {"v": doc.get("v", 1), "text": row.text}

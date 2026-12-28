@@ -39,6 +39,9 @@
     st = doc.createElement('div');
     st.className = 'skribl-post-stage';
     box.parentNode.insertBefore(st, box);
+    // (A paper with words on its back brings its two tabs: lib/twosides.js.)
+    var two = st.previousElementSibling;
+    if (two && two.hasAttribute('data-skribl-two')) st.appendChild(two);
     st.appendChild(box);
     return st;
   }
@@ -47,6 +50,7 @@
      it, or inside it once the box has its stage. */
   function boxOf(btn) {
     var line = btn.closest('.skribl-inline-line'), p = line && line.previousElementSibling;
+    if (p && p.classList.contains('skribl-inline-line')) p = p.previousElementSibling;      // (the words' own line, after the drawing's)
     if (!p) return null;
     return p.matches('[data-skribl-inline]') ? p : p.querySelector('[data-skribl-inline]');
   }
@@ -80,10 +84,12 @@
 
   function make(st, box, pl) {
     var big = false, m = meta(box), it = {};
+    // The side of its paper that is up: the drawing's player, or the words' (none, where how they were written is not kept).
+    function now() { return pl.up ? pl.up() : pl; }
     /* The band sees the player only while full screen is up, so it borrows
        the post's line then, and lets it go when it ends. */
     it.bar = global.SkriblFullBar.attach(st, {
-      player: function () { return big ? pl : null; },
+      player: function () { return big ? now() : null; },
       meta: function () { return m; },
       onExit: function () { it.imm.close(); }
     });
@@ -118,7 +124,7 @@
       box.classList.toggle('is-immersive', big);
       box.classList.toggle('is-bare', big);
       if (big) {
-        if (!pl.state().loaded) pl.play();
+        if (now() === pl && !pl.state().loaded) pl.play();
         it.bar.running(true);
         /* THE FOCUS GOES WITH IT, onto the band's Play: the button that
            opened it stays under the full screen, and a keyboard's next Tab
