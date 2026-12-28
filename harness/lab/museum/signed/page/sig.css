@@ -1,0 +1,32 @@
+/* the paper */
+.stage{position:absolute;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;--ui:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.paper{position:absolute;inset:0;border-radius:var(--r);overflow:hidden;background:#f6f2ea}
+.paper::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .5px var(--edge);pointer-events:none}
+.paper canvas,.paper img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+:where(.stage) button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+:where(.stage) button:focus-visible{outline:2px solid #6d4cf0;outline-offset:1px;border-radius:8px}
+.trace{opacity:0}.stage:not(.signs) .fly{visibility:hidden}.stage:not(.signs) .trace{display:none}
+/* a signed drawing */
+.signs,.way-night,.way-flip,.way-wind{touch-action:pan-y}
+.signed{position:absolute;right:8px;bottom:6px}.signed::after{content:'';position:absolute;inset:-8px -8px -6px -10px}.sig{display:block;width:100%;height:100%}
+/* 14. the first star */
+.first{position:absolute;right:7px;top:7px;width:44px;height:44px;transform-origin:100% 0}.fs{display:block;width:44px;height:44px}
+/* 15. the water */
+.all{position:absolute;inset:0;border-radius:var(--r)}
+/* 16. the tide */
+.shore{position:absolute;left:0;right:0;bottom:0;height:44px;touch-action:none}
+/* 17. the flipbook */
+.book{position:absolute;left:0;top:0;pointer-events:none}.way-flip .corner{position:absolute;right:-8px;bottom:-10px;width:64px;height:64px}
+/* 18. the wind */
+.gust{position:absolute;right:6px;bottom:4px;width:48px;height:44px;transform-origin:100% 100%}.gs{display:block;width:48px;height:44px}
+/* a Home to scroll */
+.home{position:relative;width:402px;height:812px;overflow:hidden;overflow:clip;zoom:var(--fit,1);background:var(--bg)}
+.roll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-top:16px}.roll::-webkit-scrollbar{display:none}
+.post{position:relative;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.post .face{position:absolute;left:16px;top:2px;width:44px;height:44px;border-radius:50%}
+.post p{position:absolute;left:72px;margin:0;max-width:none;white-space:nowrap}.post .line1{top:0;display:flex;align-items:center;gap:8px;height:26px}.post b{font-size:18.5px;font-style:italic;font-weight:780;letter-spacing:-.01em}
+.tag{display:block;width:56px;height:26px;background-size:402px 812px;background-position:-200.5px -163px;border-radius:13px}
+.post .who{top:25px;font-size:15.5px;line-height:22px;color:var(--soft)}
+.slot{position:absolute;left:72px;top:58px}
+.acts,.rule{position:absolute;left:0;width:402px;background-size:402px 812px}.acts{height:36px;background-position:0 -487px}.rule{height:18px;background-position:0 -541px}
+.nav{position:absolute;left:0;bottom:0;width:402px;height:99px;background-size:402px 812px;background-position:0 -713px;pointer-events:none}

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skribl and Bloob, signed</title>
+<meta name="claude:search" content="An interactive mock-up of signed drawings whose own lines turn into handwriting when the maker's name is touched: a snail drawn in one line, a cat, a watercolour jellyfish, a pug, a skull in a hat, a butterfly and a footballer, then a life-size phone feed of them to scroll. Below are five more ways to go from a drawing to its words: an evening sky where the words come out like stars, ripples in still water, a tide, a flipbook and a gust of wind. In light and dark.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="sig.css">
+<style>
+:root{color-scheme:light;--bg:#f7f5fa;--ink:#14171d;--soft:#4b5563;--card:#fff;--line:#dcd4f3;--lilac:#e2d9ff;--go:#4c31c4;--edge:#dad4ec;--deep:#6d4cf0}
+:root.dark{color-scheme:dark;--bg:#0f1218;--ink:#eef1f6;--soft:#b7bfcc;--card:#1a1730;--line:#2f2b4d;--lilac:#3d3179;--go:#c1b2ff;--edge:#3f3863;--deep:#c1b2ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip;transition:background .25s ease}
+main{max-width:1160px;margin:0 auto;padding:28px 16px 80px;overflow-x:clip}
+h1{font-size:clamp(33px,8.4vw,50px);line-height:1.04;letter-spacing:-.022em;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(28px,7vw,36px);line-height:1.1;letter-spacing:-.016em;margin:0;font-weight:780;text-wrap:balance}
+h3{font-size:clamp(21px,5.4vw,24px);line-height:1.18;letter-spacing:-.01em;margin:0;font-weight:740;text-wrap:balance}
+p{margin:0;max-width:58ch}.small{font-size:15px;color:var(--soft)}
+.seg{display:flex;width:max-content;max-width:100%;background:var(--card);border-radius:24px;box-shadow:inset 0 0 0 1px var(--line);padding:3px}
+.seg button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 16px;border-radius:21px;font-weight:650;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--soft);white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.seg button[aria-pressed=true]{background:var(--lilac);color:var(--ink)}
+.seg button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+#themes{margin-top:20px}
+.one{margin-top:44px}.one>h3,.way>.head{margin-bottom:10px}.one p,.way p{margin-top:12px}.way p+p{margin-top:6px}
+.way{margin-top:50px}.way>.head{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.pick{font-size:14px;font-weight:700;line-height:1;padding:7px 11px;border-radius:15px;background:var(--lilac);color:var(--ink);white-space:nowrap}
+.hold{position:relative;margin:0 auto 0 0}
+.many{display:grid;gap:0 64px}
+@media(min-width:860px){.many{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding-inline:32px}}
+@media(min-width:1290px){main{max-width:1280px}.many{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 48px}}
+.part{margin-top:84px}.part>h2+*{margin-top:12px}
+#which{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;border-radius:26px}#which button{padding:0 6px;font-size:15px}
+#where{width:100%;margin-top:10px}#where button{flex:1 1 auto;padding:0 8px;font-size:15px}
+@media(min-width:860px){#which{grid-template-columns:repeat(5,auto);width:max-content}#which button{padding:0 16px}#where{width:max-content}#where button{padding:0 16px}}
+.told{margin:14px 0}
+.try{margin-inline:-16px;display:grid;justify-content:start}.try.desk{margin-inline:0}#feedAt{margin-top:18px}
+.ph{position:relative;width:402px;height:812px;overflow:hidden;overflow:clip;zoom:var(--fit,1);background:var(--bg)}.ph.desk{width:1440px;height:900px;border-radius:40px}
+.slab{position:absolute;left:0;width:402px;background-size:402px 812px;background-repeat:no-repeat;transition:opacity .28s ease}
+.ph .rail{position:absolute;left:16px;width:300px;height:18px;display:block}
+@media(min-width:900px){.try{margin-inline:0}.ph:not(.desk),.home{border-radius:34px;box-shadow:0 0 0 1px var(--line)}.ph.desk{border-radius:16px;box-shadow:0 0 0 1px var(--line)}}
+@media(max-width:899px){.home{box-shadow:0 -1px 0 var(--line),0 1px 0 var(--line)}}
+#kept{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;margin-top:16px}#kept a{color:inherit;text-decoration:none;font-size:15px;font-weight:600;display:grid;gap:7px;border-radius:12px}#kept img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 0 0 1px var(--line)}#kept a:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
+@media(min-width:700px){#kept{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(min-width:1100px){#kept{grid-template-columns:repeat(8,minmax(0,1fr))}}
+table{border-collapse:collapse;font-size:15px;line-height:1.35;max-width:640px;width:100%}td,th{padding:11px 12px 11px 0;border-top:1px solid var(--line);vertical-align:top;text-align:left;font-weight:400}td:last-child,th:last-child{padding-right:0}thead th{border:0;font-weight:700;padding-top:0}tbody th{font-weight:650}
+.num{font-variant-numeric:tabular-nums}
+@media(max-width:600px){table{font-size:14px}td,th{padding-right:9px}}
+@media(prefers-reduced-motion:reduce){body,.slab{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>The signature, on other drawings</h1>
+<p>Seven real drawings from the Pad, each with its own words and its own name. Touch the name, or slide a finger across. Touch the paper and it draws itself again.</p>
+<div class="seg" id="themes" role="group" aria-label="Light or dark"><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div>
+
+<div class="many">
+  <section class="one"><h3>All in one line</h3><div class="signs-at" data-sign="snail"></div><p>The whole snail is a single line, so a single line writes the words.</p></section>
+  <section class="one"><h3>A cat</h3><div class="signs-at" data-sign="cat"></div><p>Thirty-three lines, three whiskers on each side. The ears and eyes give their colour to the words, and it turns to ink as they land.</p></section>
+  <section class="one"><h3>Watercolour, on a tall paper</h3><div class="signs-at" data-sign="jellyfish"></div><p>Paint has no line to lift. It fades, and the ink on top of it becomes the words.</p></section>
+  <section class="one"><h3>A coat of colour</h3><div class="signs-at" data-sign="pug"></div><p>The coat was brushed on, stroke by stroke, so it comes off like wool.</p></section>
+  <section class="one"><h3>A lot of black</h3><div class="signs-at" data-sign="skull"></div><p>Even the solid black unwinds, because it was drawn as a scribble.</p></section>
+  <section class="one"><h3>Drawn with Mirror</h3><div class="signs-at" data-sign="mirror"></div><p>One wing goes, and then the other.</p></section>
+  <section class="one"><h3>A person</h3><div class="signs-at" data-sign="footballer"></div><p>Fifty-three lines, nearly all of them short.</p></section>
+</div>
+
+<section class="part">
+  <h2>On Home, one after another</h2>
+  <p>Scroll it, and touch any name.</p>
+  <div class="try" id="feedAt"><div class="home" id="feed"></div></div>
+</section>
+
+<section class="part">
+  <h2>Five more ideas</h2>
+  <p>On the same drawing as all the others, so you can compare.</p>
+  <div class="many">
+  <section class="way"><div class="head"><h3>14. The colours of an evening</h3><span class="pick">My pick</span></div>
+    <div class="hold" data-way="night"></div>
+    <p>The stars are there all day. You just can’t see them. Touch the first star, or slide a finger across, and evening comes. The sky goes through its colours, the drawing becomes a silhouette, and the words come out as stars do.</p>
+    <p class="small">The words are always starlight, whatever ink they were written in.</p></section>
+  <section class="way"><div class="head"><h3>15. Still water</h3></div>
+    <div class="hold" data-way="water"></div>
+    <p>The drawing is lying in still water. Touch it anywhere, and rings go out from your finger. When the water is calm again, it’s your words.</p>
+    <p class="small">There’s nothing at all to look for. But today a touch on a post pauses the drawing, so one of the two would need another way.</p></section>
+  <section class="way"><div class="head"><h3>16. The tide</h3></div>
+    <div class="hold" data-way="tide"></div>
+    <p>Everybody has written in the sand. There’s a line of water at the foot of the paper, breathing. Touch it, or pull it up. It comes in over the drawing, and as it goes out again your words are there.</p>
+    <p class="small">It covers the very foot of a drawing.</p></section>
+  <section class="way"><div class="head"><h3>17. The flipbook</h3></div>
+    <div class="hold" data-way="flip"></div>
+    <p>There’s a little stack of pages under the drawing. Flick the corner, and the lines turn into words a page at a time, each page drawn again by hand. Or slide, and riffle it with your thumb.</p>
+    <p class="small">It’s the signature’s own idea, done the way Flip would do it.</p></section>
+  <section class="way"><div class="head"><h3>18. The wind</h3></div>
+    <div class="hold" data-way="wind"></div>
+    <p>Now and then a breath of wind goes through, and every line leans and stands up again. Brush it the way the wind blows. The lines let go, stream across, and settle as words.</p>
+    <p class="small">The same ink as the signature, moving another way.</p></section>
+  </div>
+</section>
+
+<section class="part">
+  <h2>The five, in their places</h2>
+  <div class="seg" id="which" role="group" aria-label="Which way"><button type="button" data-way="night">14 Evening</button><button type="button" data-way="water">15 Water</button><button type="button" data-way="tide">16 Tide</button><button type="button" data-way="flip">17 Flipbook</button><button type="button" data-way="wind">18 Wind</button></div>
+  <div class="seg" id="where" role="group" aria-label="Where"><button type="button" data-place="home">Home</button><button type="button" data-place="post">A post</button><button type="button" data-place="pad">The Pad</button><button type="button" data-place="desk">Computer</button></div>
+  <p class="told" id="told" aria-live="polite"></p>
+  <div class="try" id="try"><div class="ph" id="ph"></div></div>
+</section>
+
+<section class="part">
+  <h2>Kept, all sixteen</h2>
+  <p>Touch one to go back to its page.</p>
+  <div id="kept"></div>
+</section>
+
+<section class="part">
+  <h2>What was measured</h2>
+  <p class="small">How clearly each stands on its ground, at its hardest. 4.5 is the least a small word should have, and 3 a small mark.</p>
+  <table id="nums"></table>
+  <p class="small" style="margin-top:16px">This is a mock, at your phone’s own size. Nothing is built. The drawings are the ones from How it works, recorded in the real Pad. The words and the names are made up for this page, and written in the hands the Pad already has.</p>
+</section>
+</main>
+<script src="data.js"></script>
+<script src="seven.js"></script>
+<script src="paper.js"></script>
+<script src="ink.js"></script>
+<script src="five.js"></script>
+<script src="signed.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
