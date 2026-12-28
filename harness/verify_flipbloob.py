@@ -159,6 +159,10 @@ with sync_playwright() as pw:
         check("two tabs on Flip's own page, Flip the one that is up, each a button; one width, 28 tall, their feet on the paper's edge and the pair in its middle, clear of the bar's buttons, the paper on whole pixels",
               t["words"] == ["Flip", "Bloob"] and t["pressed"] == ["true", "false"] and t["named"][1].startswith("Bloob") and abs(t["wide"][0] - t["wide"][1]) < .01 and t["tall"] == 28 and abs(t["foot"]) < .02 and abs(t["mid"]) <= 1
               and t["whole"] == [0, 0] and t["bar"] >= 4, json.dumps(t))
+        q = Flip(b, **dict(DESK, viewport={"width": 1440, "height": 900}))
+        air = q.pg.evaluate(TABS)["bar"]
+        check("...and on a desk, where the paper is as tall as its screen allows, they have air under the bar's buttons still", air >= 10, json.dumps(air))
+        q.ctx.close()
         worst = []
         for g in ("#f6f2ea", "#0d0f14", "#ffffff", "#ff6f91", "#7c5cff", "#777777"):
             p.pg.evaluate("(v) => setBg(v)", g)
@@ -248,13 +252,14 @@ with sync_playwright() as pw:
         # Its first frame and its last, held, against the page at rest: the tabs, the paper and the pages, which nothing may leave behind.
         HELD = """(to) => { const later = window.setTimeout; window.setTimeout = (f, ms, ...a) => later(f, ms === 980 ? 6e4 : ms, ...a);      // (it lands by itself in a second: held, it waits)
             document.querySelector('.mode-side[data-side="' + to + '"]').click(); return new Promise((ok) => { const go = () => { const m = document.querySelector('.mode-move'); if (!m) return requestAnimationFrame(go); window.setTimeout = later; window.RUNS = document.getAnimations().filter((a) => a.effect.getTiming().duration === 480 && a.effect.getKeyframes().length > 20); hold(0).then(() => ok(RUNS.length)); }; go(); }); }"""
-        off = []
+        off, bare = [], []
         for kw in (DESK, PHONE):
             p = Flip(b, **kw)
             p.line(); p.page(); p.line(.4, .5); p.turn(); p.write(); p.turn("skribl")
             p.pg.wait_for_timeout(2600)      # (what the save said has gone)
             p.pg.evaluate("() => { window.hold = (t) => { RUNS.forEach((a) => { a.pause(); a.currentTime = t; }); return new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))); }; }")
             area = p.pg.evaluate("() => { const f = document.querySelector('.flip-wrap').getBoundingClientRect(), s = document.querySelector('.strip-wrap').getBoundingClientRect(); return { x: 0, y: f.top - 30, width: innerWidth, height: s.bottom - f.top + 32 }; }")
+            f_ = p.pg.evaluate("() => { const f = document.querySelector('.flip-wrap').getBoundingClientRect(); return [f.left, f.width, f.height]; }")
             shot = lambda: Image.open(io.BytesIO(p.pg.screenshot(clip=area))).convert("RGB")  # noqa: B023, E731
 
             def apart(a, z):
@@ -266,6 +271,10 @@ with sync_playwright() as pw:
                 rest = shot()
                 n = p.pg.evaluate(HELD, to)
                 first = shot()
+                # (Half way, a line across the paper over the ink on either side: where one has gone and the other has not come yet it is paper still.)
+                p.pg.evaluate("() => hold(110)")
+                mid, d_ = shot(), kw["device_scale_factor"]
+                bare.append([kw is PHONE, to, sum(1 for x in range(int((f_[0] + 4) * d_), int((f_[0] + f_[1] - 4) * d_)) if max(abs(v - q) for v, q in zip(mid.getpixel((x, int((30 + f_[2] * .14) * d_))), hexed(p.pg.evaluate("() => bgColor")))) > 3)])
                 p.pg.evaluate("() => hold(479.9)")
                 last = shot()
                 p.pg.evaluate("() => RUNS.forEach((a) => a.play())")
@@ -275,6 +284,7 @@ with sync_playwright() as pw:
                 off.append([kw is PHONE, to, n, apart(rest, first), apart(last, shot())])
             p.ctx.close()
         check("...held at its first moment the page is the page as it was, and at its last as it will rest, tabs, paper, ink and pages: nothing hops, and nothing is left behind", len(off) == 4 and all(o[2] >= 7 and o[3][1] < 200 and o[4][1] < 200 for o in off), json.dumps(off))
+        check("...and half way, between the drawing and the words, there is paper all across", len(bare) == 4 and not any(n for _, _, n in bare), json.dumps(bare))
         p = Flip(b, reduced_motion="reduce", **DESK)
         p.line(); p.page()
         p.turn()
@@ -350,6 +360,16 @@ with sync_playwright() as pw:
             p.pg.mouse.up()
             late.append(p.pg.evaluate("() => { const f = frames[idx], q = f.strokes[f.strokes.length - f.strokeGroups[f.strokeGroups.length - 1]]; return [f.strokeGroups.length, +(q.x / CW).toFixed(2), +(q.y / CH).toFixed(2), SkriblSides.side(), document.getElementById('bloobPaper').hidden, getComputedStyle(document.querySelector('.strip-wrap')).visibility]; }"))
         check("Flip pressed and the pen put down at once, a moment later, and half way: each first line is there, from where it was begun, the drawing up and its pages under it", [x[0] for x in late] == [n + 1, n + 2, n + 3] and all(abs(x[1] - .6) < .02 and abs(x[2] - .7) < .02 and x[3:] == ["skribl", True, "visible"] for x in late) and not p.errs, json.dumps([n, late, p.errs]))
+        # MAGNIFIED, and turned over: the magnifier's card belongs to the drawing. It is not on the words, nor where a press on them would meet it.
+        p.pg.evaluate("() => { ZoomView.enable(); ZoomView.setPct(200); }")
+        waits.settle(p.pg, 400)
+        HUD = "() => { const h = document.getElementById('zoomHud'), r = h.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return [r.width > 0, getComputedStyle(h).opacity, !!t && h.contains(t)]; }"
+        card = [p.pg.evaluate(HUD)]
+        for to in ("bloob", "skribl"):
+            p.turn(to)
+            waits.settle(p.pg, 400)
+            card.append(p.pg.evaluate(HUD))
+        check("magnified and turned over: its card is not on the words, nor in the way of a press on them, and is there again with the drawing", card == [[True, "1", True], [True, "0", False], [True, "1", True]], json.dumps(card))
         p.ctx.close()
 
     @part(4)
@@ -740,6 +760,9 @@ with sync_playwright() as pw:
             waits.settle(p.pg, 500)
             up = p.pg.evaluate(WHERE)
             check(f"a phone, {shape} paper, the keyboard up: the bar is away, the tabs and the paper at the top of the screen, the tools standing on the keys", up["bar"][1] <= 0 and up["tabs"][0] == 8 and up["paper"][0] == 36 and up["dock"][1] <= 416 and not up["away"] and up["page"] == [0, 402], json.dumps(up))
+            # "Saved", while somebody writes on a phone, had nowhere to be but on the words, where the next line would go: it says nothing then. A save that failed is said all the same.
+            PILL = "async (s) => { flushFlipDraft(); await new Promise((ok) => setTimeout(ok, 400)); SkriblAutosavePill.show(s); const e = document.getElementById('autosaveStatus'), at = () => getComputedStyle(e).opacity, rest = (n) => new Promise((ok) => setTimeout(ok, n)); let was = ''; await rest(90); for (let i = 0; i < 24 && (was !== at() || !/^[01]$/.test(was)); i++) { was = at(); await rest(90); } return was; }"      # (no save of its own on the way, and its fade over)
+            said = [p.pg.evaluate(PILL, s) for s in ("saved", "failed", "saved")]
             if shape == "tall":      # (a tall paper goes on under the tools: from there down it is the page's own ground that is seen, not the paper)
                 im = Image.open(io.BytesIO(p.pg.screenshot())).convert("RGB")
                 s2 = im.width / 402
@@ -758,6 +781,8 @@ with sync_playwright() as pw:
             p.pg.click("#blInkBtn")
             waits.settle(p.pg, 700)
             check("...shut, everything is where it was", p.pg.evaluate(WHERE) == rest, json.dumps([rest, p.pg.evaluate(WHERE)]))
+            said.append(p.pg.evaluate(PILL, "saved"))
+            check("...\"Saved\" does not lie on the words while they are written; a save that failed is said there all the same, and \"Saved\" again once the keyboard has gone", said == ["0", "1", "0", "1"], json.dumps(said))
             check("...and each of the words' tools stands just where one of Flip's does", len(mine) == len(drawn) == 6 and max(abs(a - c) for a, c in zip(mine, drawn)) <= .6, json.dumps([len(mine), len(drawn), [round(a - c, 2) for a, c in zip(mine, drawn)]]))
             r = p.pg.locator("#bloobPaper").bounding_box()
             p.pg.touchscreen.tap(r["x"] + 120, r["y"] + 60)
@@ -966,6 +991,15 @@ with sync_playwright() as pw:
         back = p.pg.evaluate("() => [bloobKept().text, frames.map((f) => f.strokeGroups.length), SkriblSides.side(), location.search, document.getElementById('txSheet').hidden]")
         check("Make yours, from the words' styles, goes to Your hand and says it is Flip's to come back to; back, it is on the words, every one of them and the pages there, and Text's own drawer is not opened over them",
               "back=flip" in there and back == [POEM, [1, 1], "bloob", "", True] and not p.errs, json.dumps([there, back, p.errs]))
+        p.ctx.close()
+        # ...and where nothing tells the page that it is going (a phone may not), they are kept before it goes all the same.
+        p = Flip(b, before=lambda g: g.add_init_script("for (const k of ['pagehide', 'visibilitychange', 'beforeunload', 'freeze']) addEventListener(k, (e) => e.stopImmediatePropagation(), true);"))
+        p.turn(); p.write("Kept")
+        p.pg.click("#blStyleBtn")
+        waits.until(p.pg, "() => document.querySelector('#blStyles [data-style=\"yours\"]').getClientRects().length", "the styles")
+        p.pg.evaluate("() => { bloobTyped({ ...bloobKept(), text: 'Kept on the way' }); document.querySelector('#blStyles [data-style=\"yours\"]').click(); }")
+        p.pg.wait_for_url("**letters=1**", timeout=15000)
+        check("...and the last of them is kept before the page goes there, whether or not a phone says that it is going", p.pg.evaluate("(k) => (JSON.parse(localStorage.getItem(k) || '{}').bloob || {}).text", KEY) == "Kept on the way" and not p.errs, json.dumps(p.errs))
         p.ctx.close()
     b.close()
 

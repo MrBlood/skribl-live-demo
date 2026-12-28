@@ -30,12 +30,9 @@
       if (to !== 'bloob') return true;
       if (playing) stop();
       if (previewingLoop) stopLoopPreview();
-      if (picking) setPicking(false);
       if (moveMode) commitMove();      // (where the page's drawing was dragged to is where it is, as Done has it)
       if (reposMode) { reposMode = false; syncPhotoUI(); }
-      closePageOps();
       if (tuneIsOpen()) setTune(false);
-      hideCursors();
       bloobSide(true);
       return true;
     },
