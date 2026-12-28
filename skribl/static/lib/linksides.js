@@ -12,7 +12,7 @@
 (function () {
   'use strict';
   var doc = document, at = function (q) { return doc.querySelector(q); }, id = function (n) { return doc.getElementById('player' + n); };
-  var tabs = at('[data-skribl-two]'), wrap = at('.canvas-wrap'), bar = id('Bar'), app = at('.app'), S = window.SkriblTwoSides;
+  var tabs = at('[data-skribl-two]'), wrap = at('.canvas-wrap'), bar = id('Bar'), S = window.SkriblTwoSides;
   var play = id('PlayBtn'), again = id('RestartBtn'), loop = id('LoopBtn'), mute = id('MuteBtn'), leave = id('FullExit');
   if (!tabs || !wrap || !bar || !S || !play) return;
 
