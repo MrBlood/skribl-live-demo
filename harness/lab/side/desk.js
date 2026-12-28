@@ -19,7 +19,7 @@
   function item(k, y) { return `<i data-k="${k}" style="top:${y}px"><svg class="${k}" viewBox="${k === 'pen' ? '-28.78 -11.21 39.99 23.85' : '0 0 24 24'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg><b>${NAME[k]}</b></i>`; }
   window.Desk = function (el, o) {
     const keys = o.keys || KEYS, step = o.way === 'b' ? 58 : 56, p = plan(o.way, o.ed), src = (n) => `${o.base || 'img/'}${o.ed}-${n}-${o.th}.webp`;
-    el.className = `desk way-${o.way} ${o.th}`; el.style.setProperty('--n', keys.length);
+    const seen = el.classList.contains('seen'); el.className = `desk way-${o.way} ${o.th}${seen ? ' seen' : ''}`; el.style.setProperty('--n', keys.length);
     const list = (f) => keys.map((k, i) => f(k, i * step)).join('');
     const st = o.way === 'a' ? `<span class="art groove"></span>${list(item)}<span class="card"><span class="art face"></span><span class="lens"><span class="said">${list(item)}</span></span></span>`
       : o.way === 'b' ? list((k, y) => `<span class="tab" data-k="${k}" style="top:${y + 18}px">${item(k, 0).replace(' style="top:0px"', '')}</span>`) : `<span class="card"></span>${list(item)}`;
@@ -41,6 +41,8 @@
     }
     hits.forEach((b) => b.addEventListener('click', () => open(b.dataset.k))); el.querySelector('.away').addEventListener('click', () => { if (on) open(on); });
     if (o.open) open(o.open, true);
+    el.querySelectorAll('img').forEach((i) => { if (i.decode) i.decode().catch(() => {}); });
+    if (!el.dataset.watched && window.IntersectionObserver) { el.dataset.watched = '1'; new IntersectionObserver((l) => l.forEach((e) => el.classList.toggle('seen', e.isIntersecting)), { rootMargin: '200px' }).observe(el.parentElement || el); }
     return { open, plan: p, on: () => on };
   };
 })();
