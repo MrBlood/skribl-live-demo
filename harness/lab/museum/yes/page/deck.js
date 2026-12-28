@@ -110,7 +110,10 @@ function lay_() {
   const o = $(".which", card); if (o && !o.children.length) { o.innerHTML = [['house', 'The house'], ['cat', 'The cat'], ['blooby', 'Blooby, a Flip']].map(([id, n]) => `<button type="button" data-on="${id}" aria-label="${n}" aria-pressed="${id === on}"><canvas width="${56 * DPR}" height="${42 * DPR}"></canvas></button>`).join(''); $$('button', o).forEach((e) => { const q = $('canvas', e); q.base = 816; paintSide(q, DOCS[e.dataset.on].drawn, Infinity, PAPER, 0); e.onclick = () => { on = e.dataset.on; $$('button', o).forEach((z) => z.setAttribute('aria-pressed', z === e)); lay_(); }; }); }
 }
 function thePhone(b) {
-  b.innerHTML = '<div class="row_ top"><button type="button" class="big" id="forme">Write it for me</button><button type="button" class="quiet" id="over">Start over</button><button type="button" class="quiet" id="kind">Try it in Flip</button></div><div class="fit"><div class="ph"></div></div>'; fit(); const p = new Phone($('.ph', b)); live = { tick() {}, phone: p };
+  b.innerHTML = '<div class="row_ top"><button type="button" class="big" id="forme">Write it for me</button><button type="button" class="quiet" id="over">Start over</button><button type="button" class="quiet" id="kind">Try it in Flip</button></div><div class="fit"><div class="ph"></div></div>'; fit(); const soon = still ? (f) => f() : (f) => requestAnimationFrame(() => setTimeout(f, 40)); live = { tick() {}, moving: true }; soon(() => { if ($('.ph', b) && b.isConnected) build(b); });
+}
+function build(b) {
+  const p = new Phone($('.ph', b)); live = { tick() {}, phone: p }; $('.ph', b).classList.add('is-in');
   $('#forme').onclick = () => { const r = $('.ph', b).getBoundingClientRect(); if (r.top < -40 || r.bottom > innerHeight + 60) scrollTo({ top: r.top + scrollY - 8, behavior: still ? 'auto' : 'smooth' }); p.perform(); }; $('#over').onclick = () => { p.text = ''; ME.place = null; p.build(); }; $('#kind').onclick = (e) => { p.kind = p.kind === 'flip' ? 'tall' : 'flip'; p.text = ''; ME.place = null; p.build(); e.target.textContent = p.kind === 'flip' ? 'Back to the Pad' : 'Try it in Flip'; };
 }
 const fit = () => $$('.fit').forEach((t) => t.style.setProperty('--fit', innerWidth < 760 ? Math.min(1.08, t.clientWidth / 402) : 1));
@@ -135,7 +138,7 @@ addEventListener('keydown', (e) => { if (e.metaKey || e.ctrlKey || e.altKey || /
 const night = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; function theme() { const d = night(); if (d === dark && theme.done) return; theme.done = true; dark = d; document.documentElement.classList.toggle('dark', d); if (at >= 0 && at < N) lay_(); }
 new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme); let wide = innerWidth; addEventListener('resize', () => { fit(); if (innerWidth !== wide) { wide = innerWidth; if (at >= 0 && at < N && !IDEAS[at].phone) lay_(); } }); document.addEventListener('touchstart', () => {}, { passive: true });
 let was = 0; requestAnimationFrame(function tick(t) { const d = Math.min(100, t - (was || t)); was = t; if (live && live.tick && !document.hidden) live.tick(d); requestAnimationFrame(tick); });
-theme(); open_(); const start = (d) => { if (d && d.at >= 0) show(Math.min(N, d.at)); else intro(true); tell(); };
+theme(); setTimeout(() => ['bar', 'bg', 'dock0', 'dock1', 'keys', 'strip', 'flipdock', 'home'].forEach((n) => { new Image().src = `img/${n}-${dark ? 'dark' : 'light'}.webp`; }), 900); open_(); const start = (d) => { if (d && d.at >= 0) show(Math.min(N, d.at)); else intro(true); tell(); };
 if (window.claude && window.claude.hot) { window.claude.hot.snapshot && window.claude.hot.snapshot(() => ({ at })); if (window.claude.hot.ready) window.claude.hot.ready(start); else start(window.claude.hot.data || {}); } else start({});
 window.MOCK = { show, get at() { return at; }, get live() { return live; }, said, keep, ME, IDEAS, on: (d) => { on = d; lay_(); } };      // (for the checks that press it)
 }
