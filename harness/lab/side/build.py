@@ -37,6 +37,7 @@ p{{margin:0;padding:8px 0 0;text-wrap:pretty;max-width:66ch}}.t>p{{max-width:66c
 ul{{margin:0;padding:8px 0 0 20px;max-width:64ch}}li{{padding:5px 0}}
 .row{{position:relative;overflow:hidden;overflow:clip;margin-top:8px}}.row img{{position:absolute;left:0;top:0;width:1440px;height:789px;transform-origin:0 0;max-width:none}}
 figure{{margin:0}}figcaption{{padding-top:20px;font-weight:650;color:var(--ink)}}.four .near{{margin-top:6px}}
+@media(max-width:759px){{.four figure:first-child{{display:none}}}}      /* (Pen is out at the top of the page) */
 @media(min-width:760px){{.four{{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}}}}
 {css}
 </style>

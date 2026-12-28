@@ -40,7 +40,7 @@ with sync_playwright() as pw:
         press = (lambda l: l.tap()) if phone else (lambda l: l.click())
         for ed in ("pad", "flip"):
             press(q.locator(f"#ed [data-v={ed}]")); q.wait_for_timeout(500)
-            for way in GAP:
+            for way in GAP if not phone else [k for k in GAP if k != "pen"]:
                 q.evaluate("(w) => document.querySelector(`.near .desk[data-id=${w}]`).parentElement.scrollIntoView({ block: 'center' })", way); q.wait_for_timeout(200); tab = lambda k: q.locator(f".near .desk[data-id={way}] button[data-k={k}]"); s0 = q.evaluate(AT, way); began = s0["up"]
                 if began: press(tab(began[0])); s0 = settled(q, way, [])[0]
                 ok = began == ([] if ed == "flip" else ["pen" if way == "main" else way]) and s0["up"] == [] and s0["on"] == [] and s0["paper"] == 0 and s0["hits"]; seen = {}
