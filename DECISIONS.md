@@ -80715,3 +80715,10 @@ and then 26px lower. The check read where Undo was and pressed there; on a machi
 MADE TO HAPPEN before its mend, the page's frames held up a tenth of a second: Undo at 89, then at 115. A PERSON WOULD HAVE SEEN IT TOO, on a phone with a lot to do: words that hop as they come. And it was the Pad's as
 much as Flip's, live since this afternoon. It is moved in the same moment it is said now, before anything is painted. A row each in `verify_flipbloob` and `verify_padbloob`, in a page whose next frame never comes: red
 without it (24px onto the tabs), green with it, for what is said and for one said over another. The check that went red is as it was.
+
+## After v331 -- A short poem stays on its paper (Dec 27, 7:15 to 7:20 PM)
+
+FOUND BUILDING THE NEXT PIECE, by a row of its own that asked why a poem of two lines had something under its foot. The words' ink is laid in pieces 340px tall (`lib/bloob.js` paint), and the last one hung below the
+paper's end, unseen, where there was then something to scroll to: a finger on the words pushed them up by 56px in the owner's Pad, live since this afternoon, and by 302 in Flip, whose square paper is 378 tall: nearly all of
+them off it. The last piece ends where the paper does. A row each in `verify_padbloob` and `verify_flipbloob`, a phone and a desk: a short poem does not move, a song goes to its own foot and no further ([302, 213] and
+[56, 14] before, none after). Nobody has said they met it. It is what a first minute with a finger finds, and no row had put one there.
