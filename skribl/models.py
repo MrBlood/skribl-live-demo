@@ -1208,6 +1208,35 @@ class SkriblPostPaper(SkriblBase):
     )
 
 
+class SkriblPostBloob(SkriblBase):
+    """A drawing's own words, its Bloob, kept beside its post (FUTURE.md 6az;
+    skribl/bloobs.py, the one place that knows what one is).
+
+    BESIDE IT AND NEVER IN IT: `mine` is words just for their maker, and the
+    drawing's payload is read in a dozen places that hand it on. `text` is the
+    words as they were typed, a column of its own because they are words: to be
+    read by whoever looks at a report, and one day found by a search. `doc_json`
+    is the rest of it: how they are written, to be opened again, and how they
+    were, for whoever watches them.
+
+    It goes with its post: deletion.py deletes it explicitly, and the ON
+    DELETE CASCADE is the net. A post with no words has no row, and a version
+    that has been changed has none either: they are the newest's."""
+    __tablename__ = "skribl_post_bloobs"
+
+    post_id = Column(Integer, primary_key=True, autoincrement=False)
+    text = Column(Text, nullable=False)
+    doc_json = Column(JSON, nullable=False)
+    mine = Column(Boolean, nullable=False)
+    created_at = Column(DateTime(timezone=True),
+                        default=lambda: datetime.now(timezone.utc), nullable=False)
+
+    __table_args__ = (
+        ForeignKeyConstraint(["post_id"], ["skribl_posts.id"],
+                             name="fk_post_bloob_post", ondelete="CASCADE"),
+    )
+
+
 class SkriblView(SkriblBase):
     """A counted play (v304): this client watched this post today.
 
