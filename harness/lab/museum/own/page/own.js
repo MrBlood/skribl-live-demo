@@ -73,12 +73,22 @@ const WAYS = {
       c.lineWidth = 2.6; c.lineCap = 'round'; for (const q of p.path) for (let h = 0; h < HAIRS; h += 1) { const d = NOISE[(h * 7 + q.n * 13) % 64] - .5; if (Math.abs(d) < .2) continue; c.strokeStyle = d > 0 ? 'rgba(255,255,255,.085)' : 'rgba(38,8,130,.16)'; hair(c, q, h, q.x0 - 60, q.x1 + 60); c.stroke(); }
       paintOver(c, recolour(DRAWN, { '#7c5cff': '#7d5ef4', '#ff6f91': '#9a55d8' }, '#4b2cc0'), p.under == null ? Infinity : p.under); paintOver(c, recolour(WRITTEN, {}, '#fffdf8'), wrote(p)); if (p.typed) caret(c, '#e2d9ff'); if (p.s) this.set(p, p.s);
     },
+    /* Only what the brush has just gone over is painted, and only what it goes back over is lifted. */
     set(p, s) {
-      const f = $1(p.stage, '.fly'), any = s > 0 || p.hand.length > 1; show(f, any); toggle(p, $1(p.stage, '.dab'), s); if (!any) return;
-      const B = at816(p, p.body); B.lineCap = 'round'; B.lineWidth = 4.1; B.strokeStyle = '#000'; let left = p.long * s;
-      for (const q of p.path) { if (left <= 0) break; const w = q.x1 - q.x0, go = Math.min(1, left / (w + 60)); left -= w + 60; for (let h = 0; h < HAIRS; h++) { const a = q.x0 - 22 * NOISE[(h * 5 + q.n * 11) % 64], b = q.x1 + 26 * NOISE[(h * 3 + q.n * 17 + 9) % 64], [x0, x1] = q.n % 2 ? [mix(b, a, go), b] : [a, mix(a, b, go)]; if (x1 - x0 > 1) { hair(B, q, h, x0, x1); B.stroke(); } } }
-      const keep = p.side === 1 && s < 1 ? Math.round(p.hand.length * s) : p.hand.length; if (keep > 1) for (let h = 0; h < HAIRS; h++) { const v = (h / (HAIRS - 1) - .5) * 104, skip = Math.floor(3 * NOISE[(h * 5) % 64]); B.beginPath(); for (let i = skip; i < keep; i++) { const x = p.hand[i][0] + v * .2, y = p.hand[i][1] + v; if (i === skip) B.moveTo(x, y); else B.lineTo(x, y); } B.stroke(); }
-      B.globalCompositeOperation = 'source-in'; B.setTransform(1, 0, 0, 1, 0, 0); B.drawImage(p.look, 0, 0); const c = at816(p, f); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(p.body, 0, 0);
+      const f = $1(p.stage, '.fly'), used = p.hand.length > 1, any = s > 0 || used; show(f, any); toggle(p, $1(p.stage, '.dab'), s); const B = p.body.getContext('2d');
+      if (!any) { if (p.did || p.laid) { at816(p, p.body); p.did = p.laid = 0; } return; }
+      B.setTransform(p.cw / U, 0, 0, p.cw / U, 0, 0); B.lineCap = 'round'; B.strokeStyle = '#000'; const was = p.did || 0; p.did = s;
+      if (s !== was) {
+        const back = s < was; B.globalCompositeOperation = back ? 'destination-out' : 'source-over'; B.lineWidth = back ? 7 : 4.1; let gone = 0; const all = p.path.map((q) => { const w = q.x1 - q.x0 + 60, r = [q, w, gone]; gone += w; return r; }); if (back) all.reverse();
+        for (const [q, w, from] of all) {
+          const g = (v) => clamp((p.long * v - from) / w), a = g(Math.min(s, was)), b = g(Math.max(s, was)); if (a === b) continue;
+          for (let h = 0; h < HAIRS; h++) { const l = q.x0 - 22 * NOISE[(h * 5 + q.n * 11) % 64], r = q.x1 + 26 * NOISE[(h * 3 + q.n * 17 + 9) % 64], [x0, x1] = q.n % 2 ? [mix(r, l, b), mix(r, l, a)] : [mix(l, r, a), mix(l, r, b)]; hair(B, q, h, x0 - (back ? 0 : 1), x1 + (back ? 0 : 1)); B.stroke(); }
+          if (back && q.n) { const u = p.path[q.n - 1]; B.globalCompositeOperation = 'source-over'; B.lineWidth = 4.1; for (let h = HAIRS - 4; h < HAIRS; h++) { hair(B, u, h, u.x0 - 22 * NOISE[(h * 5 + u.n * 11) % 64], u.x1 + 26 * NOISE[(h * 3 + u.n * 17 + 9) % 64]); B.stroke(); } B.globalCompositeOperation = 'destination-out'; B.lineWidth = 7; }      // (the line above keeps its own foot)
+        }
+      }
+      B.globalCompositeOperation = 'source-over'; B.lineWidth = 4.9; for (let i = Math.max(1, p.laid || 1); i < p.hand.length; i++) for (let h = 0; h < HAIRS; h++) { if (i < 1 + 3 * NOISE[(h * 5) % 64]) continue; const v = (h / (HAIRS - 1) - .5) * 104; B.beginPath(); B.moveTo(p.hand[i - 1][0] + v * .2, p.hand[i - 1][1] + v); B.lineTo(p.hand[i][0] + v * .2, p.hand[i][1] + v); B.stroke(); } p.laid = p.hand.length;
+      f.style.opacity = p.side === 1 && used ? part(s, 0, .35) : p.dry == null ? 1 : p.dry;
+      const c = f.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, f.width, f.height); c.drawImage(p.body, 0, 0); c.globalCompositeOperation = 'source-in'; c.drawImage(p.look, 0, 0); c.globalCompositeOperation = 'source-over';
     } }
 };
 

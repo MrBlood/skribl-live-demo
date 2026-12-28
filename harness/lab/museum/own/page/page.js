@@ -45,7 +45,7 @@ class Piece {
     });
     const up = (v_) => {
       if (v_.pointerId !== id) return; id = null; if (far < 8) return; this.held = true; setTimeout(() => { this.held = false; }, 0);
-      if (W.paints) { if (this.side || !this.hand.length) return; const n = this.hand.length; if (n > 46) return this.turn(1, true); const t0 = performance.now(), dry = (now) => { const q = clamp((now - t0) / 380); this.hand.length = Math.round(n * (1 - q)); W.set(this, 0); if (q < 1) requestAnimationFrame(dry); }; return requestAnimationFrame(dry); }
+      if (W.paints) { if (this.side || !this.hand.length) return; const n = this.hand.length; if (n > 46) return this.turn(1, true); const t0 = performance.now(), dry = (now) => { const q = clamp((now - t0) / 380); if (q < 1) { $1(this.stage, '.fly').style.opacity = 1 - smooth(q); requestAnimationFrame(dry); } else { this.hand.length = 0; W.set(this, 0); $1(this.stage, '.fly').style.opacity = 1; } }; return requestAnimationFrame(dry); }
       const go = Math.abs(v) > 3 ? (v * W.slide.dir > 0 ? 1 : 0) : this.s > .4 ? 1 : 0; this.turn(go, true);
     };
     e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up);
