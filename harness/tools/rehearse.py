@@ -58,6 +58,12 @@ its files come while the splash plays; the signal goes before the Pad is opened
 again, and the Pad it kept from the version before still opens whole. ASKED
 ONLY WHERE THE TWO VERSIONS' PADS DIFFER: --before a commit whose Pad does.
 
+AND THE WORDS ON THE BACK OF A PAPER (Dec 27, a post that takes them): on the version before, a poem written behind a
+drawing on the Pad's own page and on Flip's, each page LEFT OPEN on it. Under this tree those pages write on; another tab
+opens each, its words there, and posts it: the Pad's for its maker alone, Flip's for everybody. Put back, the posts open
+as posts do there, and what the browser keeps opens; and under this tree again both posts have their words, for whom they
+were, as they were typed. (Asked of each editor of the version before that has the paper's two sides: the Pad since Dec 27.)
+
     python3 harness/tools/rehearse.py [locked] [--before origin/main]
 
 About four minutes. Not a suite: run it for a change to where things live, or
@@ -402,6 +408,64 @@ def draw_in_make(pg):
     pg.fill("#composeSheet [data-compose-words]", "Drawn before the change, posted after it")
 
 
+# The words on the back of a paper: what the browser keeps of them, in words both versions have.
+def back_kept(pg, slot):
+    return pg.evaluate("(k) => { const d = JSON.parse(localStorage.getItem(k) || 'null'); return d && d.bloob ? d.bloob.text : null; }", slot)
+
+
+def back_write(pg, text, slot, first=False):
+    """Typed on the back of the paper, and kept."""
+    pg.bring_to_front()
+    if first:
+        pg.click('#modeTab [data-side="bloob"]')
+    pg.wait_for_function("() => !!window.SkriblSides && SkriblSides.side() === 'bloob' && !SkriblSides.moving()", timeout=20000)
+    pg.evaluate("() => { SkriblSides.words.start(); const f = SkriblSides.words.field; f.setSelectionRange(f.value.length, f.value.length); }")
+    pg.keyboard.insert_text(text)
+    for _ in range(60):
+        if (back_kept(pg, slot) or "").endswith(text):
+            return True
+        pg.wait_for_timeout(200)
+    return False
+
+
+def back_open(ctx, path, boot):
+    pg = ctx.new_page()
+    pg.on("pageerror", lambda e: page_errors.append(f"{path}: {e}"))
+    pg.add_init_script("try { localStorage.setItem('skribl.hello.v1', '1'); } catch (e) {}")
+    pg.goto(BASE + path)
+    pg.wait_for_function(f"() => window.__skriblBoot && window.__skriblBoot.{boot}", timeout=30000)
+    pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+    return pg
+
+
+def back_post(ctx, path, boot, slot, who):
+    """The piece another tab finds there, with its words, posted as art from its sheet: what it found, what the sheet asked, what the site answered."""
+    pg = back_open(ctx, path, boot)
+    found = back_kept(pg, slot)
+    pg.evaluate("() => document.getElementById('postBtn').click()")
+    pg.wait_for_selector("#postOverlay.open")
+    pg.wait_for_timeout(900)
+    asks = pg.evaluate("() => { const r = document.getElementById('postItsBloob'); return !!r && !r.hidden; }")
+    if who == "me":
+        pg.click('#postItsBloobSeg [data-who="me"]')
+    pg.evaluate("() => { const b = document.querySelector('#postAs:not([hidden]) button[data-as=art]'); if (b && !b.classList.contains('on')) b.click(); }")
+    pg.fill("#postTitleInput", "Rehearsed " + boot)
+    with pg.expect_response(lambda r: r.url.split("?")[0].endswith("/posts") and r.request.method == "POST") as got:
+        pg.click("#postSubmitBtn")
+    said = got.value.json()
+    pg.wait_for_url("**/p/*", timeout=20000)
+    pg.close()
+    return found, asks, said
+
+
+def back_read(pid, who_is):
+    """What a post's words are for whoever is asking: (its page's tabs, the words' own answer)."""
+    sid = db(f"select skribl_id from social_posts where public_id = '{pid}'")[0][0]
+    page = ask(BASE + "/p/" + pid, who_is)
+    w = ask(f"{BASE}/s/{sid}/bloob.json", who_is)
+    return page[0], page[2].count("data-skribl-two="), (json.loads(w[2]).get("text") if w[0] == 200 else w[0])
+
+
 def cookies(ctx):
     return "; ".join(f"{c['name']}={c['value']}" for c in ctx.cookies(BASE))
 
@@ -507,8 +571,38 @@ def rehearse(p):
     for q in (making, post, home, settings, drawn, flipped, left_open, hand, ahead):
         q.on("pageerror", lambda e: page_errors.append(str(e)))
 
+    # ...and a poem behind a drawing, on each editor's own page, in a browser of its own, both pages left open on it.
+    backs = {}
+    if any(BACKS.values()):
+        bctx = b.new_context(viewport={"width": 1280, "height": 860})
+        bctx.add_cookies(ctx.cookies(BASE))
+        for name, path, boot, slot, canvas in (("the Pad", "/skribl-pad", "pad", "skribl_autosave_v1", "#canvas"), ("Flip", "/flip", "flip", "skribl_flip_autosave_v1", "#pad")):
+            if not BACKS[boot]:
+                continue
+            q = back_open(bctx, path, boot)
+            line(q, 160, 180, canvas=canvas)
+            if boot == "pad":
+                q.click("#recordBtn")
+                q.wait_for_timeout(300)
+            wrote = back_write(q, "Moss asleep on the stone,", slot, first=True)
+            backs[name] = dict(page=q, path=path, boot=boot, slot=slot, wrote=wrote)
+        print("  words behind a drawing:", {n: (v["wrote"], back_kept(v["page"], v["slot"])) for n, v in backs.items()})
+
     print("\nTHIS TREE, in its place")
     serve(ROOT)
+    for name, v in backs.items():
+        v["on"] = back_write(v["page"], "\nand nobody told him", v["slot"])
+        v["whose"] = "me" if v["boot"] == "pad" else "all"
+        v["found"], v["asks"], v["said"] = back_post(bctx, v["path"], v["boot"], v["slot"], v["whose"])
+        v["text"] = "Moss asleep on the stone,\nand nobody told him"
+        pid = (v["said"].get("go") or "").split("/p/")[-1].split("?")[0]
+        v["pid"] = pid
+        v["mine"], v["theirs"] = back_read(pid, cookies(bctx)), back_read(pid, None)
+        want = (200, 1, v["text"])
+        check(f"words written behind a drawing on {name} of the version before: that page writes on, another tab opens on them, and they go"
+              f" in its post {'for its maker alone' if v['whose'] == 'me' else 'for everybody'}",
+              v["wrote"] and v["on"] and v["found"] == v["text"] and v["asks"] and v["said"].get("bloob") == v["whose"] and v["mine"] == want
+              and v["theirs"] == (want if v["whose"] == "all" else (200, 0, 404)), f"{ {k: v[k] for k in ('wrote', 'on', 'found', 'asks', 'said', 'mine', 'theirs')} }")
     left_open.bring_to_front()
     how_left = how(left_open)
     hand.bring_to_front()
@@ -762,6 +856,15 @@ def rehearse(p):
                if KEYED else
                (pad_back["asked"][0] is True and not pad_back["photo"] and (pad_back["song"] is not None or pad_back["asked"][1]))),
           f"under this tree {pad_drawn_on}, kept as {kept_under_this}; put back {pad_back}")
+    for name, v in backs.items():
+        p_ = ask(BASE + "/p/" + v["pid"], cookies(bctx))
+        q = back_open(bctx, v["path"], v["boot"])
+        q.wait_for_timeout(900)
+        v["page"].bring_to_front()
+        v["still"] = back_write(v["page"], ".", v["slot"])
+        check(f"put back, a post with words from {name} opens as a post does there, the editor opens, and the page left open since before writes on",
+              p_[0] == 200 and v["text"].split(chr(10))[0] not in p_[2] and v["still"] and q.evaluate("() => !!document.getElementById('modeTab')"), f"{p_[0]} {v['still']}")
+        q.close()
     flip_back = flip_again(flipped)
     line(flipped, 240, 380, canvas="#pad")          # ...and drawn on there
     waited(flipped, "() => !_flipDirty && _mediaSpillState !== 'saving'", 30000)
@@ -807,6 +910,11 @@ def rehearse(p):
 
     print("\nTHIS TREE again")
     serve(ROOT)
+    for name, v in backs.items():
+        now = [back_read(v["pid"], cookies(bctx)), back_read(v["pid"], None)]
+        kept_ = back_kept(v["page"], v["slot"])
+        check(f"...and under this tree again the post from {name} has its words, for whom they were, and the browser has the page's own",
+              now == [v["mine"], v["theirs"]] and kept_ == v["text"] + ".", f"{now}; kept {kept_!r}")
     pad_again_ = pad_again(drawn)
     check("...and under this tree again the Pad's draft has its lines, the photo picked under this tree (its own colour) and its"
           " song, nothing asked for again",
@@ -855,6 +963,7 @@ BEFORE = TMP / "before"
 subprocess.run(["git", "worktree", "add", "-q", "--detach", str(BEFORE), ARGS.before], cwd=ROOT, check=True)
 KEYED = "function bytes(" in (BEFORE / "skribl/static/lib/othertab.js").read_text()      # each file under a key of its own there (#1534)?
 FLIP_KEYED = (BEFORE / "skribl/static/lib/ownfile.js").exists()                         # ...and Flip's?
+BACKS = {"pad": (BEFORE / "skribl/static/editor_bloob.js").exists(), "flip": (BEFORE / "skribl/static/flip_bloob.js").exists()}      # which of its editors have the paper's back?
 try:
     with sync_playwright() as play:
         rehearse(play)

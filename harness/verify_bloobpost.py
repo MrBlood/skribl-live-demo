@@ -362,6 +362,14 @@ with sync_playwright() as pw:
             t_ = See(b)
             how.append(t_.make(kind).evaluate(HOW))
             t_.close()
+        # A site that does not tell Skribl who is asking: nobody could read theirs again, so nobody is offered to leave any.
+        skribl_bp, told = app.blueprints["skribl"], app.blueprints["skribl"].skribl_current_user_id
+        skribl_bp.skribl_current_user_id = lambda: None
+        t_ = See(b)
+        untold = t_.make().evaluate(TABS)
+        t_.close()
+        skribl_bp.skribl_current_user_id = told
+        check("...nor where Skribl is not told who is asking, since words just for their maker could be read by nobody there", not untold["two"] and not untold["goes"], json.dumps(untold))
         switch(False)
         s.pg.goto(BASE + "/skribl-pad")
         s.pg.wait_for_function("() => window.__skriblBoot && !document.getElementById('modeTab').hidden")

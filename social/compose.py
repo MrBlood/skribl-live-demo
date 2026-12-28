@@ -71,9 +71,20 @@ def takes_bloobs():
     Pad and Flip, and the Post sheet's "Goes with it" or "Just for me".
     On, since a post shows them too (step 4). SKRIBL_SOCIAL_BLOOBS=0 in the
     app's config or its environment puts it away without a deploy: no post is
-    offered any then, and what posts have already is read as before."""
+    offered any then, and what posts have already is read as before.
+
+    NOR WHERE SKRIBL IS NOT TOLD WHO IS ASKING (app.py: the site's people are
+    Skribl's only with SKRIBL_CSRF_PROTECT on, as blooby.app has it). Words
+    are read at Skribl's own address, which asks; and words "Just for me",
+    kept there and let go of by the editor, nobody could ever have read again
+    (a lab's server, Dec 27: "There's nothing on the back anymore" to the
+    person who had just written them)."""
     import os
     from flask import current_app
+    from .security import current_user_id
+    me = current_user_id()
+    if me and not any(getattr(b, "skribl_current_user_id", lambda: None)() == me for b in current_app.blueprints.values()):
+        return False
     v = current_app.config.get("SKRIBL_SOCIAL_BLOOBS")
     if v is None:
         v = os.environ.get("SKRIBL_SOCIAL_BLOOBS", "")
