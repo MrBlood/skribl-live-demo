@@ -1665,7 +1665,7 @@ with sync_playwright() as p:
             check("Make yours, in the Pad the composer opened: Your hand opens over that Pad, three frames deep (the page,"
                   " the composer's Pad, Your hand), saying \"Your drawing is waiting in your post.\"; the page, the sheet and"
                   " the composer's frame are where they were, the Pad still at compose=1 with every stroke and Add its button",
-                  before["strokes"] > 20 and up["host"] == {"at": "/", "sheet": True, "pad": True, "src": "/skribl-pad?compose=1",
+                  before["strokes"] > 20 and up["host"] == {"at": "/", "sheet": True, "pad": True, "src": "/skribl-pad?compose=1&bloob=1",
                                                             "attached": None}
                   and up["pad"] == dict(before, hand=True, text=False) and up["depth"] == 2
                   and up["hand"] == {"at": "/skribl-pad?letters=1&back=pad&over=1", "over": "post",

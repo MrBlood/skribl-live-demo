@@ -80798,6 +80798,10 @@ WHAT WAS DECIDED ON THE WAY, each Cal's until the owner says otherwise:
 IN A POST THE EDITOR IS A FRAME, and a frame is not told of a phone's keyboard: its own window says that nothing has changed. So the keyboard is asked of the page it is over (`lib/textwrite.js` outer), the frame's own place
 on that page counted, and that page is let go of as the editor closes.
 
+FOUND BY APPLE'S OWN iPHONE, which was handed a post to make: A FEW LINES INTO A POEM THE WHOLE SCREEN WENT BLANK. The words were there and kept, and nothing could be seen but the keyboard. To show the field the phone slides
+the page the editor is over, though nothing on it can be scrolled; on the Pad's own page that is put back before it is painted (step 1), and in a frame it is the other page that moves, which nobody was putting back. It is
+now, to where it stood (`lib/bloob.js` hold). Nothing here had shown it: a browser with no phone's keyboard slides nothing. There is a stand-in for the slide in the suite now, and each piece of the mend goes red without it.
+
 SHOWN RED: `verify_bloobpost.py`, twelve parts, sixty-nine breaks, each on a copy. THIRTY STAYED GREEN at first, nearly half: the suite walked the way a careful person goes and never the ways between. Two were lines nothing
 needs, and they are out. For the rest it has a part of its own now, "between two things": the words asked for twice, slow, changed meanwhile, the sheet put away half way through the glide, pressed three times in a tenth of
 a second, posted the moment the sheet is up, chosen again while it is on its way out, a file that never comes. AND IT COUNTED WRONGLY ALL THE WHILE: its tally read the row's words where it should have read whether the row
@@ -80835,8 +80839,24 @@ FOUND BY LOOKING, AND BY TRYING IT AS A PERSON WOULD:
   time, when the words were already written and nothing started. It was found by a rig for the iPhone, tried here first on a real drawing: the first thing it said was "idle" where it should have said "paused". One paper is one
   post (`inlineplayer.js` `back`), and there are rows for the first turn and for turning to and fro while each side is going.
 
-SHOWN RED: `verify_bloobread.py`, thirteen parts, a hundred and sixty-four breaks, each on a copy. FORTY-FOUR STAYED GREEN at first: seven were lines nothing needs, and they are out; the rest have rows that go red without them.
+- A FLIP HELD ON THE PAGE ITS LINK OPENS WENT BACK TO ITS FIRST PAGE at the next Play, words or none, and pointed at on its bar it did the same: on Blooby since that page has had Flips. What said "from the beginning" there was a
+  count of points, and a Flip has none. It goes on from the page it was on; at the very end of its bar it shows its last page, where it had shown its first, blank if that one draws itself (`app.js`; `verify_loop`, read off the
+  paint). Found asking whether a Flip's words are read as a drawing's are, which no row had.
+- THE LINK'S PAGE DREW THE PAPER'S LINE TWICE round the words in the iPhone's engine, and once here.
+
+SHOWN RED: `verify_bloobread.py`, fourteen parts, a hundred and seventy breaks, each on a copy. FORTY-FOUR STAYED GREEN at first: seven were lines nothing needs, and they are out; the rest have rows that go red without them.
 
 WHAT IT DOES TO THE PAD AND FLIP: nothing in either editor. What they draw is watched so, both alike.
 AGAINST THE PILLARS: powerful, a drawing and its words in one paper; playful, the paper turns over and the words write themselves; simple, two tabs that say what they are; kind, what is just for its maker is not even hinted
 at. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes: it is where somebody else meets them.
+
+## After v331 -- A version put back over a newer database starts (Dec 27, 11 PM to midnight)
+
+FOUND BY REHEARSING A DEPLOY that brings a table with it (`harness/tools/rehearse.py`: the version before, this one in its place, the version before put back). PUT BACK, IT DID NOT START. A start brings the tables up first
+(`alembic upgrade head`), and Alembic stops at a revision it has never heard of: "Can't locate revision identified by ...". So the way back from any change with a new table was shut, though the health check was written to
+welcome a version put back ("a Render rollback's", Nov 29), and had never been asked with the start's own command before it. Nobody has met it: nothing on Blooby has had to be put back.
+
+There is nothing to bring up then, so it says so in the log and starts over the database as it is, which is what the version before does in every deploy already, serving on over tables its successor has just brought up. Only
+for that one ask: a step back or a stamp from a revision nobody here knows still stops (`skribl/putback.py`, asked by both chains' `env.py`).
+
+IT HELPS FROM THE VERSION THAT HAS IT ON, so it goes in before the next table does. SHOWN RED: `verify_health.py`, three rows more, five breaks. A deploy that goes forward is as it was.

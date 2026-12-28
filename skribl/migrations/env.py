@@ -15,6 +15,7 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from skribl.models import SkriblBase
+from skribl.putback import newer
 
 config = context.config
 
@@ -173,6 +174,8 @@ def run_migrations_online():
     )
     with connectable.connect() as connection:
         _repair_stamped_over_drift(connection)
+        if newer(context, connection):      # (this version put back over a database a newer one brought up: skribl/putback.py)
+            return
         context.configure(
             connection=connection,
             target_metadata=target_metadata,

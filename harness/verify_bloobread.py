@@ -317,6 +317,17 @@ with sync_playwright() as pw:
             who = [{k: v["bloob"] for k, v in skribl.describe_posts([a_sid, m_sid, n_sid], viewer_id=v).items()} for v in (mira[1], juno[1], None)]
         with app.app_context():
             sharp = [v["sharp"] for v in skribl.describe_posts([a_sid, m_sid, n_sid]).values()]
+        s = See(b, mira).page(M)
+        s.press("bloob")
+        own_ = s.run("() => W.box.textContent.includes('Only mine to read')")
+        s.close()
+        s = See(b, mira)
+        s.pg.goto(BASE + "/s/" + m_sid)
+        s.q = "body"
+        s.pg.wait_for_function("() => { const t = document.querySelector('[data-skribl-two]'); return t && t._two && !t.hidden; }")
+        s.press("bloob")
+        check("...who turns it over, on its post and on its link's page, and reads them", own_ and s.run("() => W.box.textContent.includes('Only mine to read')"), json.dumps(own_))
+        s.close()
         check("...and nothing else it says of a post is any different for it", sharp == [False] * 3, json.dumps(sharp))
         check("a host is told which posts have some for this viewer, and for whom they are, never what they say", who[0] == {a_sid: "all", m_sid: "me", n_sid: None} and who[1] == who[2] == {a_sid: "all", m_sid: None, n_sid: None}, json.dumps(who))
         with app.test_request_context("/"):

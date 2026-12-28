@@ -362,6 +362,14 @@ with sync_playwright() as pw:
             t_ = See(b)
             how.append(t_.make(kind).evaluate(HOW))
             t_.close()
+        # A site that does not tell Skribl who is asking: nobody could read theirs again, so nobody is offered to leave any.
+        skribl_bp, told = app.blueprints["skribl"], app.blueprints["skribl"].skribl_current_user_id
+        skribl_bp.skribl_current_user_id = lambda: None
+        t_ = See(b)
+        untold = t_.make().evaluate(TABS)
+        t_.close()
+        skribl_bp.skribl_current_user_id = told
+        check("...nor where Skribl is not told who is asking, since words just for their maker could be read by nobody there", not untold["two"] and not untold["goes"], json.dumps(untold))
         switch(False)
         s.pg.goto(BASE + "/skribl-pad")
         s.pg.wait_for_function("() => window.__skriblBoot && !document.getElementById('modeTab').hidden")
@@ -846,6 +854,31 @@ with sync_playwright() as pw:
         check("...and where its frame stands lower on the page the tools are on the keys still", abs(low["tools"][1] + 40 - (812 - 336)) <= 1 and low["caret"][1] < low["tools"][0], json.dumps(low))
         s.pg.evaluate("() => keysUp(0)")
         s.pg.wait_for_timeout(300)
+        # ...on a host whose page can be scrolled under its editor, and was.
+        t_ = See(b, before=lambda z: z.pg.add_init_script(KEYS), **PHONE)
+        t_.pg.goto(BASE + "/explore")
+        t_.pg.add_style_tag(content="html, body, body.facepad-open { position: static !important; overflow: visible !important; height: auto !important; min-height: 3000px !important; }")
+        t_.pg.evaluate("() => window.scrollTo(0, 240)")
+        g_ = t_.make()
+        t_.pg.evaluate("() => { document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, 240); }")
+        t_.line()
+        t_.write(back=False)
+        g_.evaluate("() => SkriblSides.words.start()")
+        t_.pg.evaluate("() => keysUp(336)")
+        g_.wait_for_function("() => document.body.classList.contains('bl-typing')")
+        t_.pg.wait_for_timeout(300)
+        went = [t_.pg.evaluate("() => scrollY")]
+        t_.pg.evaluate("() => { document.scrollingElement.scrollTop = 640; }")
+        t_.pg.wait_for_timeout(200)
+        went.append(t_.pg.evaluate("() => scrollY"))
+        t_.pg.evaluate("() => keysUp(0)")
+        g_.evaluate("() => document.activeElement.blur()")
+        t_.pg.wait_for_timeout(400)
+        t_.pg.evaluate("() => { document.scrollingElement.scrollTop = 640; }")
+        t_.pg.wait_for_timeout(200)
+        went.append(t_.pg.evaluate("() => scrollY"))
+        check("...on a page that can be scrolled, back to where that page was, and it is the person's again once they have done", went == [240, 240, 640], json.dumps(went))
+        t_.close()
         # ...and a tablet, on a host whose editor is smaller than its page, its keyboard up before the editor was opened: how tall it is, the page says.
         t_ = See(b, before=lambda z: z.pg.add_init_script(KEYS), viewport={"width": 1180, "height": 820}, device_scale_factor=1, is_mobile=True, has_touch=True)
         t_.pg.goto(BASE + "/explore")
