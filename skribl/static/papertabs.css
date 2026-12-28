@@ -74,8 +74,6 @@
 .skribl-words-play { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
 .skribl-inline.is-words:has(.skribl-words-play:focus-visible) { outline: 2px solid var(--words-ring); outline-offset: -4px; }
 .skribl-inline.is-plain-words { cursor: default; }
-.skribl-inline-line.is-empty { visibility: hidden; }
-.skribl-inline-line.is-empty:not(.is-waiting) { min-height: 54px; }
 @media (prefers-reduced-motion: reduce) { [data-skribl-two] { animation: none; } }
 /* ---- On the link page (lib/linksides.js) ----
    The tabs' room is over the paper there too, 26px of it, and the fit counts it (app.js playerReservedV reads the padding). */

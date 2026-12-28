@@ -567,12 +567,12 @@ with host.app_context():
     # is read on Home's cards by verify_socialposts 32. How that paper comes
     # off is `comes_off`, None here too (16; the Gallery's tile, 34 there).
     check("...each item is the listing's own (feed_dict), the drawing's ground, whether it is on a picture,"
-          " its paper and how that comes off (none here), whether it has its sharp picture (not here), with no"
+          " its paper and how that comes off (none here), whether it has its sharp picture (not here), whether there are words on its back (none), with no"
           " payload in it",
-          {k: v for k, v in _item.items() if k not in ("ground", "on_photo", "wrap", "comes_off", "sharp")} == _row.feed_dict()
+          {k: v for k, v in _item.items() if k not in ("ground", "on_photo", "wrap", "comes_off", "sharp", "bloob")} == _row.feed_dict()
           and _item.get("ground") == "#101418" and _item.get("on_photo") is False
           and "wrap" in _item and _item["wrap"] is None and "comes_off" in _item and _item["comes_off"] is None
-          and _item.get("sharp") is False
+          and _item.get("sharp") is False and "bloob" in _item and _item["bloob"] is None
           and "payload" not in _item and "payload_json" not in _item
           and {"canvas_w", "canvas_h", "line", "views", "title", "caption"} <= set(_item),
           f"keys {sorted(_item)}; ground {_item.get('ground')!r}; on_photo {_item.get('on_photo')!r};"

@@ -93,7 +93,7 @@
       ['skribl:ended', 'skribl:mark'].forEach(function (k) { box.addEventListener(k, function (e) { e.stopPropagation(); }); });
       if (!L) {
         page.textContent = '';
-        box.classList.add('is-plain-words'); row.classList.add('is-empty', 'is-on');
+        box.classList.add('is-plain-words');      // (and its line stays unseen, in the room it has: nothing gives it its bar)
         press.hidden = true;
         make('p', 'bw-plain', page).textContent = d.text || d.not;
         page.lastChild.style.color = ink;
@@ -235,9 +235,7 @@
     tabs.addEventListener('pointerdown', function (e) { if (!B && bloob.contains(e.target)) ask(); }, { passive: true });
     tabs.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('.mode-side');
-      if (!b) return;
-      e.stopPropagation(); e.preventDefault();      // (a card is a link to its post)
-      turn(b === bloob ? 1 : 0);
+      if (b) turn(b === bloob ? 1 : 0);
     });
 
     function watched() {
