@@ -28,7 +28,7 @@ button.name::after{content:'';position:absolute;inset:-10px -22px -4px}
 .seal{position:absolute;right:9px;bottom:9px;width:40px;height:40px;transform-origin:100% 100%}.mark{display:block;width:40px;height:40px}.seal::after{content:'';position:absolute;inset:-6px}
 .way-leaf .name.r{right:22px}
 /* 6. the note */
-.way-note .nt-go{right:22px;width:92px;justify-content:center;transform:rotate(-2.3deg);height:26px;padding:0;color:#4527c4}
+.way-note .nt-go{right:20px;width:110px;justify-content:center;transform:rotate(-2.3deg);height:21px;padding:0;color:#4527c4}.way-note .nt-go::after{inset:-16px -14px -8px}
 .way-note .c1{pointer-events:none}
 /* 7. two panels */
 .slide{position:absolute;inset:0;touch-action:pan-y}.edge{position:absolute;top:-8px;bottom:-8px;width:46px;cursor:pointer}.edge.r{right:-16px}.edge.l{left:-16px}

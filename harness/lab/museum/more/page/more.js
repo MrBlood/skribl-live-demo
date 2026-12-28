@@ -129,8 +129,8 @@ const WAYS = {
     html: (p) => `<div class="paper"><canvas class="c0" width="${p.cw}" height="${p.ch}"></canvas></div>${cv(p, 'over', p.w + 60, p.h + 80)}<canvas class="c1 on-note" width="${p.cw}" height="${p.ch}"></canvas>${name(p, 0)}<button type="button" class="name r nt-go" data-side="1">Bloob</button>`,
     made(p) { const o = $1(p.stage, '.over'); o.style.cssText = `left:-30px;top:-56px;width:${p.w + 60}px;height:${p.h + 80}px`; p.k = p.w / 370; $1(p.stage, '.c1').style.transform = `rotate(-1.3deg) translateX(${(27 * p.k).toFixed(1)}px)`; },
     set(p, s) {
-      const c = fresh($1(p.stage, '.over')), w = p.w, h = p.h, k = p.k, W = 308 * k, H = 189 * k, T = H / 3, rest = 92 / W, q = smooth(part(s, 0, .5)), out = smooth(part(s, 0, .14)), z = mix(rest, 1, smooth(part(s, .1, .52))); c.translate(30, 56);
-      const x = mix(w - 22 - 46, w / 2, smooth(part(s, .1, .52))), y = mix(-8.5, h / 2, smooth(part(s, .12, .54))) - 17 * out * (1 - part(s, .14, .5)), a = mix(-.04, -.0227, q), u1 = smooth(part(s, .46, .78)), u2 = smooth(part(s, .66, 1));
+      const c = fresh($1(p.stage, '.over')), w = p.w, h = p.h, k = p.k, W = 308 * k, H = 189 * k, T = H / 3, rest = 110 / W, q = smooth(part(s, 0, .5)), out = smooth(part(s, 0, .14)), z = mix(rest, 1, smooth(part(s, .1, .52))); c.translate(30, 56);
+      const x = mix(w - 20 - 55, w / 2, smooth(part(s, .1, .52))), y = mix(-10.2, h / 2, smooth(part(s, .12, .54))) - 17 * out * (1 - part(s, .14, .5)), a = mix(-.04, -.0227, q), u1 = smooth(part(s, .46, .78)), u2 = smooth(part(s, .66, 1));
       const FRONT = '#f9f6ff', BACK = '#e6dcff', LINE = '#c3b3f0', q1 = (n) => n.toFixed(2);
       c.save(); if (s < .13) { c.beginPath(); c.rect(-30, -56, w + 60, 56); c.clip(); }      // (still behind the paper)
       c.translate(x, y); c.rotate(a); c.scale(z, z); c.lineWidth = .8 / z; c.strokeStyle = LINE; c.lineJoin = 'round';
