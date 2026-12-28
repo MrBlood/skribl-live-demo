@@ -80874,3 +80874,48 @@ for that one ask: a step back or a stamp from a revision nobody here knows still
 do is logged, and the site is served on). It had been given the same at first, and the whole battery said why not: the site may not reach into Skribl for it, and a chain that cannot run must go on saying so.
 
 IT HELPS FROM THE VERSION THAT HAS IT ON, so it goes in before the next table does. SHOWN RED: `verify_health.py`, three rows more, four breaks. A deploy that goes forward is as it was.
+
+## After v331 -- Handoff, Dec 28, the small hours: a Bloob can be posted and read; then what the owner says of it on their phone, then finding one
+
+WHERE THINGS STAND (Dec 28, about 1:35 AM). One session, opened 5:54 PM on the evening's note, at max throughout; its conversation was shortened once.
+- MERGED, FOUR, AND THIS RECORD: #1581 (1:07 AM), a version put back over a newer database starts; #1577 (1:15 AM), the Bloob in Flip; #1580 (1:20 AM), the server's part of posting one; #1582 (1:25 AM), posting a Bloob and
+  reading one. Each has its entry above. FUTURE.md 6az's steps 1 to 4 are on Blooby.
+- MAIN'S RUNS: after #1579 (52203181905) twenty-nine green. After #1581 (52253649070): going as this is written, the code from before Flip. #1577's, #1580's and
+  #1582's own were never begun: GitHub keeps one run waiting on main, and each newer one took the place of the one before it. AFTER THIS ONE: the run that has all of it. Read it first, every job; the same code was twenty-nine
+  green on its branch an hour before.
+- THE LIVE SITE, from outside: at 1:27 AM, 235 of 235 scripts and styles were main's, `/healthz` said ok (so the new table was made: a start stops without it), and a stranger saw only "Coming soon." at /, /skribl-pad, /flip, /home,
+  /gallery, /studio, /bloobtoob, a post's address and a link's. NOT SEEN: the owner's own signed-in pages.
+- NOT SEALED since v331.
+
+WHAT THE OWNER SAID, all of it:
+- Dec 27, 5:59 PM, to Flip's pictures: "Yes".
+- 6:41 PM: "How long till we got it?"
+- Dec 28, 1:02 AM: "Where are we."
+- 1:07 AM, to the pictures of posting and reading (sent 8:20 PM and 1:03 AM), and to merging all four: "All yes".
+- 1:10 AM: "Should we start a new session at some point?  When it's the right time?" Told: yes, once these are in and main has checked itself; the note written and the session opened for them.
+THEY HAVE NOT SAID YET HOW EITHER BLOOB FEELS ON THEIR PHONE: docs/DEVICE-CHECKLIST.md, the Pad's, Flip's, and "Posting a Bloob, and reading one".
+
+A MERGE CAN BE REFUSED BY THE SESSION'S OWN AUTO MODE ("Destructive or Unwanted Actions"). It was, for #1580, about 8 PM, and it was not tried another way: what was ready was named to the owner in plain words, and all four went in on their
+"All yes". So a session that works through a night says early what it will need to merge.
+
+OPEN, IN THE OWNER'S ORDER:
+1. WHAT THEY SAY OF THE BLOOB ON THEIR PHONE, written, posted and read: mended before anything else is begun.
+2. FINDING ONE (FUTURE.md 6az step 5): Search finds what a Bloob says. One that is just for its maker is found by its maker alone.
+3. SMALL, SEEN AND NOT TOUCHED: a drawing with words added to a post shows no sign of them in Make itself, only on the sheet before it (a question of look, so the owner's); and leaving full screen on a tall drawing's own page
+   comes back to the page's top, words or none, as it did before.
+4. LATER, as before: the rest of the trimming (`cal/less-to-do-at-the-start`), and Flip asking the store again by itself (FUTURE.md 6bi 5).
+
+LEARNED, beyond the entries' own:
+- APPLE'S OWN iPHONE FOUND WHAT TWO HUNDRED AND SEVENTY BREAKS HAD NOT: a post's screen gone blank a few lines into a poem, a held word that took the whole paper, a tab's press lost in full screen. A phone's keyboard, its choosing and its
+  clicks are its own. It is asked before the pictures go to the owner, not after.
+- A SUITE'S TALLY IS SHOWN RED TOO. `verify_bloobpost` counted the wrong thing and said 49 of 49 for hours. A suite that prints a red row and ends well is red now, in both runners.
+- THE LAB'S SERVER WANTS WHAT BLOOBY'S HAS. Without SKRIBL_CSRF_PROTECT it knew nobody, and said to somebody that the words they had just written were gone. It was the rig's, and it still showed a hole worth closing.
+- THE WHOLE BATTERY WAS RUN FOUR TIMES ON THE BRANCH before it went in, and each of the first three had reds no smaller run had asked about. The last was twenty-nine green.
+- A DEPLOY THAT BRINGS A TABLE IS REHEARSED (`harness/tools/rehearse.py --before <what main will be>`). Its "put back" had never been asked over a newer database, and the way back was shut.
+
+THE LAB (`cal/lab-iphone-engine`, never merged): harness/lab/post/README.md says what each rig is and what word in a commit's message asks for which phone.
+
+BRANCHES THE OWNER CAN DELETE (only they can): the older ones the last handoffs name, and cal/the-bloob-in-flip, cal/one-keeper-of-the-words, cal/the-server-knows-a-bloob, cal/a-version-put-back-starts, cal/posting-a-bloob, and this one once it is
+in. KEEP: cal/lab-iphone-engine, cal/speed-rigs, cal/less-to-do-at-the-start.
+
+THE NEXT SESSION'S FIRST MESSAGE is in docs/NEXT-SESSION.md.
