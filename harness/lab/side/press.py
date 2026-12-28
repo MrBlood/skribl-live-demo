@@ -26,8 +26,8 @@ GAP = {"a": 10, "b": -1, "c": 10}
 def settled(q, way, want):
     """Watched, by the page's own frames, until the drawer wanted is up and all is still: (as it stands, where the paper was on the way, how long it took)."""
     r = q.evaluate("""([way, want, at]) => new Promise((done) => { const f = eval(at), t0 = performance.now(), seen = []; let last = '', same = 0;
-      const go = () => { const z = f(way), k = JSON.stringify([z.up, z.paper, z.part]); seen.push(z.paper); same = k === last ? same + 1 : 0; last = k;
-        const t = performance.now() - t0; if ((same > 5 && !z.part && JSON.stringify(z.up) === JSON.stringify(want)) || t > 4000) done([z, [...new Set(seen)], Math.round(t)]); else requestAnimationFrame(go); }; go(); })""", [way, want, AT])
+      const go = () => { const z = f(way), k = JSON.stringify([z.up, z.paper, z.part, z.card]); seen.push(z.paper); same = k === last ? same + 1 : 0; last = k;
+        const t = performance.now() - t0; if ((same > 5 && !z.part && JSON.stringify(z.up) === JSON.stringify(want) && (!want.length || z.card !== false)) || t > 4000) done([z, [...new Set(seen)], Math.round(t)]); else requestAnimationFrame(go); }; go(); })""", [way, want, AT])
     return r
 with sync_playwright() as pw:
     b = getattr(pw, ENG).launch()
