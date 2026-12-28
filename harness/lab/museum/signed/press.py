@@ -37,6 +37,9 @@ def picture(name, high=560, per=6):
         print("ENDPICTURE", flush=True)
 
 
+# What is painted in the air, half way: how much of the canvas the ink moves on has something on it (a place is not a picture).
+AIR = """(p) => { const f = p.fly || p.stage.querySelector('.fly,.sea'); if (!f || f.width < 40 || getComputedStyle(f).visibility === 'hidden') return 0; const d = f.getContext('2d').getImageData(0, 0, f.width, f.height).data; let n = 0, all = 0;
+  for (let i = 3; i < d.length; i += 148) { all++; if (d[i] > 40) n++; } return +(100 * n / all).toFixed(2); }"""
 SAY = "(p) => ({ side: p.side, s: +p.s.toFixed(3), moving: p.moving, at: [].concat(p.at).map(Math.round) })"
 with sync_playwright() as pw:
     b = getattr(pw, ENG).launch()
@@ -57,9 +60,9 @@ with sync_playwright() as pw:
     if "signed" in PART:
         for d in SEVEN:
             s = f'.signs-at[data-sign="{d}"]'; centre(s); st = "(d) => (%s)(MOCK.sign(d))" % SAY
-            q.locator(f"{s} .signed").tap(); q.wait_for_timeout(750); half = q.evaluate(st, d); shots.append(q.screenshot()); q.wait_for_timeout(1500); a = q.evaluate(st, d); shots.append(q.screenshot())
+            q.locator(f"{s} .signed").tap(); q.wait_for_timeout(750); half = q.evaluate(st, d); air = q.evaluate("(d) => (%s)(MOCK.sign(d))" % AIR, d); shots.append(q.screenshot()); q.wait_for_timeout(1500); a = q.evaluate(st, d); shots.append(q.screenshot())
             q.locator(f"{s} .signed").tap(); q.wait_for_timeout(2250); z = q.evaluate(st, d)
-            say(0 < half["s"] < 1 and a["side"] == 1 and not a["moving"] and z["side"] == 0 and z["s"] == 0 and not z["moving"], f"{d}: the name, there and back ({half['s']}, {a['side']}, {z['side']})")
+            say(0 < half["s"] < 1 and air > .4 and a["side"] == 1 and not a["moving"] and z["side"] == 0 and z["s"] == 0 and not z["moving"], f"{d}: the name, there and back ({half['s']}, {air}% of it ink in the air, {a['side']}, {z['side']})")
         for d in ("snail", "pug"):
             s = f'.signs-at[data-sign="{d}"]'; centre(s); slide(s, 10); p = q.evaluate("(d) => (%s)(MOCK.sign(d))" % SAY, d); shots.append(q.screenshot()); chosen = q.evaluate("() => !getSelection().isCollapsed"); q.mouse.up(); q.wait_for_timeout(1700); e = q.evaluate("(d) => (%s)(MOCK.sign(d))" % SAY, d)
             say(.3 < p["s"] < .9 and e["side"] == e["s"] and not e["moving"] and not chosen, f"{d}: goes with a finger, and settles ({p['s']}, then {e['side']})")
@@ -68,14 +71,14 @@ with sync_playwright() as pw:
         q.evaluate("() => { const r = document.querySelector('#feed').getBoundingClientRect(); scrollTo(0, r.top + scrollY); }"); q.wait_for_timeout(500)
         for d in ("cat", "jellyfish", "skull"):
             q.evaluate("(d) => { const R = document.querySelector('.roll'), e = R.querySelector(`.slot[data-sign='${d}']`).closest('.post'); R.scrollTop = e.offsetTop - 60; }", d); q.wait_for_timeout(700); shots.append(q.screenshot())
-            q.locator(f'#feed .slot[data-sign="{d}"] .signed').tap(); q.wait_for_timeout(700); shots.append(q.screenshot()); q.wait_for_timeout(1500); a = q.evaluate("(d) => (%s)(MOCK.sign(d, true))" % SAY, d); shots.append(q.screenshot()); say(a["side"] == 1 and not a["moving"], f"on Home, {d}: its name, and its words are there")
+            q.locator(f'#feed .slot[data-sign="{d}"] .signed').tap(); q.wait_for_timeout(700); air = q.evaluate("(d) => (%s)(MOCK.sign(d, true))" % AIR, d); shots.append(q.screenshot()); q.wait_for_timeout(1500); a = q.evaluate("(d) => (%s)(MOCK.sign(d, true))" % SAY, d); shots.append(q.screenshot()); say(air > .4 and a["side"] == 1 and not a["moving"], f"on Home, {d}: its name, {air}% of it ink in the air, and its words are there")
         picture(f"{TH}-home", 620, 9)
     if "five" in PART:
         st = "(w) => (%s)(MOCK.get(w))" % SAY
         for w in WAYS:
-            s = f'.hold[data-way="{w}"]'; centre(s); q.locator(f'{s} [data-side="1"]').first.tap(); q.wait_for_timeout(900); half = q.evaluate(st, w); shots.append(q.screenshot()); q.wait_for_timeout(2500); a = q.evaluate(st, w); shots.append(q.screenshot())
+            s = f'.hold[data-way="{w}"]'; centre(s); q.locator(f'{s} [data-side="1"]').first.tap(); q.wait_for_timeout(900); half = q.evaluate(st, w); air = q.evaluate("(w) => (%s)(MOCK.get(w))" % AIR, w); shots.append(q.screenshot()); q.wait_for_timeout(2500); a = q.evaluate(st, w); shots.append(q.screenshot())
             q.locator(f'{s} [data-side="0"]').first.tap(); q.wait_for_timeout(3300); z = q.evaluate(st, w)
-            say(0 < half["s"] < 1 and a["side"] == 1 and not a["moving"] and z["side"] == 0 and z["s"] == 0 and not z["moving"], f"{w}: there and back ({half['s']}, {a['side']}, {z['side']})")
+            say(0 < half["s"] < 1 and air > .4 and a["side"] == 1 and not a["moving"] and z["side"] == 0 and z["s"] == 0 and not z["moving"], f"{w}: there and back ({half['s']}, {air}% painted on the way, {a['side']}, {z['side']})")
         for w in [x for x in WAYS if x in ("night", "flip", "wind")]:
             s = f'.hold[data-way="{w}"]'; centre(s); slide(s + ' .stage', 10); p = q.evaluate(st, w); shots.append(q.screenshot()); q.mouse.up(); q.wait_for_timeout(2400); e = q.evaluate(st, w)
             say(.3 < p["s"] < .9 and e["side"] == e["s"] and not e["moving"], f"{w}: goes with a finger, and settles ({p['s']}, then {e['side']})")
