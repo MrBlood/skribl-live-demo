@@ -2101,14 +2101,15 @@ with sync_playwright() as sp:
     #   and a line that waits not painted while it does. It buys a Home that
     #   answers a finger sooner. 101,554 B measured.
     # RAISED (a drawing's words read where it is watched, FUTURE.md 6az step 4,
-    #   the owner's "Yes to all" to it drawn, Dec 27), +540 B, all
+    #   the owner's "Yes to all" to it drawn, Dec 27), +566 B, all
     #   inlineplayer.js: what turns a paper over is named and fetched for a box
     #   that has the two tabs, and for no other (lib/twosides.js and what it
     #   reads, 0 B here); its words are played by this same player, which
     #   says "Written in" of them, leaves a finger on them to choose and to
     #   push, and copies no tall paper until somebody jumps; and a line open on
-    #   one side of the paper is open on the other. 102,094 B measured.
-    EMBED_RATCHET = 102_094
+    #   one side of the paper is open on the other, neither side another post
+    #   to the other. 102,120 B measured.
+    EMBED_RATCHET = 102_120
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone

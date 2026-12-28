@@ -28,8 +28,7 @@
        match — measure both rather than trusting a figure here; this comment
        said 123 KB long after styles.css had grown past twice that. Regenerate with harness/tools/cssgraph.py;
        verify_cssplit.py fails if this file and styles.css disagree. -->
-  <link rel="stylesheet" href="{{ skribl_asset('player.css') }}">
-  {% if bloob %}<link rel="stylesheet" href="{{ skribl_asset('papertabs.css') }}">{% endif %}
+  <link rel="stylesheet" href="{{ skribl_asset('player.css') }}">{% if bloob %}<link rel="stylesheet" href="{{ skribl_asset('papertabs.css') }}">{% endif %}
   {# The theme boot, so an embedding host's ?theme=light lands before first
      paint. The light ramp itself reaches player.css through css_live.json
      (":root[data-theme=\"light\"]" is listed as live for the player).

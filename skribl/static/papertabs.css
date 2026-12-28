@@ -39,7 +39,7 @@
 /* ---- Read, or watched (lib/bloobwatch.js) ---- */
 .bw-view { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-tap-highlight-color: transparent; }
 .bw-view::-webkit-scrollbar { display: none; }
-.bw-page { position: relative; min-height: 100%; }
+.bw-page { position: relative; min-height: 100%; overflow: hidden; }
 .bw-tile { position: absolute; left: 0; pointer-events: none; }
 .bw-said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: pre-wrap; }
 .bw-plain { box-sizing: border-box; margin: 0; padding: 24px 8%; font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: break-word; }
