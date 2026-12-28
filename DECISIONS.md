@@ -80982,3 +80982,37 @@ machine, `verify_musictall`'s glide within 400 ms ("a look held 382ms"), nothing
 WHAT IT DOES TO THE PAD AND FLIP: nothing in either. What they draw and write is found alike.
 AGAINST THE PILLARS: powerful, a line somebody half remembers leads back to the drawing it was written behind; playful, the paper turns over to it by itself; simple, the words you typed are lit in both places; kind, what is just for you is found by you, and says so. DOES IT HELP SOMEBODY BECOME MORE FULLY
 THEMSELVES? Yes: what they wrote to themselves can be come back to.
+
+## After v331 -- Handoff, Dec 28, before dawn: finding a Bloob; then how a drawing and its words are shown
+
+WHERE THINGS STAND. One session, opened 3:34 AM on the small hours' note, at max throughout; its conversation was shortened once.
+- THIS ENTRY CAME IN WITH #1586: finding a Bloob, the last of FUTURE.md 6az's five steps, and the record of the three museum ways. Nothing else merged.
+- MAIN'S RUNS: the one before this (52269535098, #1585's) was read at 3:40 AM, every job green, and it closed the red after #1583. AFTER THIS ONE: read it first, every job.
+- THE LIVE SITE, from outside, at 3:40 AM: 235 of 235 scripts and styles were main's, `/healthz` said ok, and a stranger saw only "Coming soon.". NOT SEEN: the owner's own signed-in pages.
+- NOT SEALED since v331.
+
+WHAT THE OWNER SAID, all of it:
+- Dec 28, about 3:48 AM: "I'm not sure the tabs are the best looking way to show pad/bloob.  What other ways?  Be very creative and luxury like a high class museum?"
+THEY HAVE NOT SAID YET HOW EITHER BLOOB FEELS ON THEIR PHONE: docs/DEVICE-CHECKLIST.md, the Pad's, Flip's, "Posting a Bloob, and reading one" and "Finding a Bloob".
+
+OPEN, IN THE OWNER'S ORDER:
+1. WHAT THEY SAY OF THE BLOOB ON THEIR PHONE: mended before anything else is begun.
+2. HOW A DRAWING AND ITS WORDS ARE SHOWN, instead of the tabs: "Skribl and Bloob, without tabs", above. THEIR PICK OF THE THREE HAS NOT BEEN SAID. Once it is: drawn first where it has not been (Flip, a tall drawing, BloobToob, full screen, writing with the keyboard up), pressed in the iPhone's
+   engine, shown; built after a yes. WHERE IT GOES: the tabs are cut, inked and glided by `skribl/static/lib/papertabs.js`, look as `skribl/static/papertabs.css` says, and are written once, `paper_tabs` in `_skribl_mode_tab.html`. `lib/modetab.js` stands them on an editor's paper and `lib/bloobside.js` turns
+   it over; `lib/twosides.js` is a post's and a card's, `lib/linksides.js` the link page's, `lib/postsheet.js` the Post sheet's picture. Their suites: `verify_padbloob`, `verify_flipbloob`, `verify_bloobread`, `verify_bloobpost`, `verify_socialbloobs`, `verify_jsstrip` (what a drawing with words may weigh), CI's
+   `webkit_smoke.py`, and all that WORKING-AGREEMENTS names for what stands on the paper's edge. IF IT IS THE LIGHT: the words' own box lies over the drawing already and is let through (about 85% paper in the mock); what shows under them is always the whole drawing, never the half it had got to; a dark paper keeps its colour; a
+   photo is fainter still. A row of Search that opens a post on its words goes over by the same press.
+3. TWO QUESTIONS, SMALL: whether the Studio's own box should look through your words too (it looks through names); and whether accents should be put aside, in all of Search at once.
+4. SMALL, SEEN AND NOT TOUCHED, from the last handoff: a drawing with words added to a post shows no sign of them in Make itself, only on the sheet before it; and leaving full screen on a tall drawing's own page comes back to the page's top.
+5. LATER, as before: the rest of the trimming (`cal/less-to-do-at-the-start`), and Flip asking the store again by itself (FUTURE.md 6bi 5).
+
+LEARNED, beyond the entries' own:
+- A CHECK THAT LISTENS FROM INSIDE THE SITE HEARS AN ANSWER BEFORE IT IS TRUE. `after_request` runs before the site's own commit; what it heard is kept with `resp.call_on_close`, once the answer has gone out.
+- A SUITE OF THE SITE'S CAN BE RUN WHOLE IN THE iPHONE'S ENGINE, in parts side by side, on GitHub: `verify_socialbloobs` takes `SOCIALBLOOBS_ENGINE=webkit`, five machines, under two minutes. It asks more than a rig made to look.
+- A PRESSABLE MOCK KEEPS ITS OWN CLASS NAMES. The lamp's `.bar` was the page's `.bar` too, and one of them moved the other.
+
+THE LAB (`cal/lab-iphone-engine`, never merged): `harness/lab/museum`, the three ways to press, asked for by `[webkit-museum]` in a commit's message; `[webkit-find]` runs finding's suite.
+
+BRANCHES THE OWNER CAN DELETE (only they can): the older ones the last handoffs name, and cal/the-museum-ways and cal/finding-a-bloob once this is in. KEEP: cal/lab-iphone-engine, cal/speed-rigs, cal/less-to-do-at-the-start.
+
+THE NEXT SESSION'S FIRST MESSAGE is in docs/NEXT-SESSION.md.

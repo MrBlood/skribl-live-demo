@@ -939,3 +939,17 @@ In the Blooby app, signed in.
       it goes on from the page it was on.
 - [ ] The ⋯ on your post, Edit drawing: your words are behind it. Change one,
       save, and the post has the new one.
+
+## Finding a Bloob (Dec 28; the suite has run in the iPhone's engine, not on a phone)
+
+In the Blooby app, signed in, with a post of your own that has words.
+
+- [ ] Search, and type a line of it as you remember it, no commas: under
+      "Bloobs" there is a row with your line, the words you typed lit.
+- [ ] A word with an apostrophe (don't), typed on the phone's own keyboard,
+      and once without it: found both times.
+- [ ] Tap the row: the post opens on the drawing, the paper goes over to the
+      words by itself, and the light is on the letters, not beside them.
+- [ ] Turn back to the drawing: it plays, from its start.
+- [ ] Words that are "Just for me": you find them, with "Just for you" and a
+      lock. From another account, the same search finds nothing.
