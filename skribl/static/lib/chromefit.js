@@ -138,6 +138,20 @@
     return r;
   }
 
+  /* THE PAPER ON WHOLE PIXELS, where it can be turned over (lib/modetab.js, THE PAPER LIES ON WHOLE PIXELS, says why): nudged
+   * from where it would lie by itself, always the same way, so it comes back to where it was. Here, for the early fit to do it
+   * before anything paints: done as the tabs came, a second later on a slow phone, the paper was seen to move half a pixel. */
+  function whole(frame) {
+    var d = global.devicePixelRatio || 1, u = d % 1 ? d : 1, moved = false;
+    ['left', 'top'].forEach(function (s) {
+      var had = parseFloat(frame.style[s]) || 0, own = frame.getBoundingClientRect()[s] - had;      // (where it would lie by itself)
+      var to = Math.round((Math.ceil(own * u - 0.5) / u - own) * 64) / 64;                         // (a page's own smallest step)
+      if (Math.abs(to) < .02) to = 0;
+      if (Math.abs(to - had) >= .01) { frame.style[s] = to ? to + 'px' : ''; moved = true; }
+    });
+    return moved;
+  }
+
   /* A DRAFT'S SHAPE, NOTED BESIDE IT (the calm open, part 2). Each editor
    * notes its drawing's shape beside its draft as it saves it, and drops the
    * note with the draft: the size, Flip's page count, and whether there is
@@ -188,6 +202,6 @@
     return n && px(n.w) && px(n.h) ? n : null;
   }
 
-  global.SkriblChromeFit = { watch: watch, span: span, columnWidth: columnWidth, reach: reach, roomOf: roomOf, startShape: startShape,
+  global.SkriblChromeFit = { watch: watch, span: span, whole: whole, columnWidth: columnWidth, reach: reach, roomOf: roomOf, startShape: startShape,
                              padShape: padShape, note: note, noted: noted, coming: coming, hold: hold, arrived: arrived };
 })(window);

@@ -945,6 +945,9 @@ function serializeFlip(opts){
     ...((w) => w ? { post: w } : {})((opts && opts.pack && postUI && postUI.words()) || null),
     // ...and those in Text's box, not yet written (lib/textwrite.js words()).
     ...((w) => w ? { text: w } : {})((opts && opts.pack && window.SkriblText && window.SkriblText.words()) || null),
+    // The words on the back of its paper (THE BLOOB), and, in this browser's own copy, whether they are the side that is up.
+    ...(_bloob ? { bloob: _bloob } : {}),
+    ...(_bloob && _bloobUp && opts && opts.pack ? { side: 'bloob' } : {}),
     // Timing does not need this -- fps and hold decide it -- but the SPEED
     // CONTROL does, or a reopened draft lights the wrong button. Omitted at the
     // default so an unsubdivided document writes what it always wrote.
@@ -1186,6 +1189,39 @@ function slotRemove(){
 function wordsWaiting(){
   return !!(window.SkriblText && window.SkriblText.words && window.SkriblText.words());
 }
+/* THE BLOOB: A FLIP'S OWN WORDS, ON THE BACK OF ITS PAPER (FUTURE.md 6az, step 2): one for the whole of it, never one a page.
+   The Pad's, name for name; the why of each is said there (editor_draft.js, THE BLOOB). KEPT HERE, AND TYPED SOMEWHERE ELSE:
+   the typing comes after the page and may not come (_skribl_sides.html), so what a copy, a draft or a file brought is said
+   again at every save as it was, until somebody changes it. In every copy serializeFlip makes, all of them the person's own;
+   in no post, link or host's hands until posting them is built (buildSharePayload, and the sheet's `under`). */
+let _bloob = null, _bloobUp = false, _bloobDue = 0, _bloobSent = true;
+function bloobOf(b){ return b && typeof b === 'object' && typeof b.text === 'string' && b.text.trim() ? b : null; }
+function bloobKept(){ return _bloob; }
+function bloobTyped(b){
+  _bloob = b;
+  if(clearFramesBackup && clearFramesBackup.media) invalidateClearUndo();   // (New's way back would write over them, and has no end: a line drawn ends it too)
+  scheduleSave();
+  if(_bloobSent){ _bloobSent = false; if(window.SkriblSavedDrafts) window.SkriblSavedDrafts.owe(); }
+  if(!_bloobDue) _bloobDue = setTimeout(() => { _bloobDue = 0; if(_flipDirty) saveWhenLifted(); }, 4000);
+}
+// Another flip is here, with words of its own or none: its pages are the side it is met on, unless it is only words (`alone`).
+function bloobLaid(b, alone){
+  _bloob = bloobOf(b);
+  const to = _bloob && alone ? 'bloob' : 'skribl';
+  if(window.SkriblSides){ SkriblSides.put(_bloob); SkriblSides.turn(to); } else if(window.skriblSide) skriblSide(to, true);
+}
+// Words, and nothing drawn on any page: no line, no photo, no song (nor one still on its way back).
+function bloobAlone(){ return !frames.some(f => f.strokes.length) && !flipHasMedia(); }
+function bloobSmall(){ return _bloob && bloobAlone() && window.SkriblSides ? SkriblSides.picture(640) : null; }
+function bloobRests(){
+  if(_bloobSent || !window.SkriblSavedDrafts) return;
+  _bloobSent = true;
+  window.SkriblSavedDrafts.keepSelf(true);
+}
+function bloobSide(up){ _bloobUp = up; if(!up) bloobRests(); }
+window.skriblSidesLate = () => chip('Your Bloob didn\u2019t reach us. Check your connection and try again.');
+// Their side is the one that is up: the pages are out of sight, so no key is theirs, and Play is not.
+function bloobOn(){ return document.body.classList.contains('on-bloob'); }
 function saveNow(){
   if (window.SkriblKeep) { window.SkriblKeep.save(); return; }   // over a host's page (lib/composekeep.js)
   if (FLIP_NO_DRAFT) return;   // compose keeps no draft (see FLIP_COMPOSE), nor Wrap it again
@@ -1193,7 +1229,7 @@ function saveNow(){
   _flipDirty = false;
   // Words waiting in Text's box are a page on its way (wordsWaiting, below).
   // ...and a photo or a song alone that has not come back yet is a flip all the same (storeOwes).
-  const empty = frames.length === 1 && frames[0].strokes.length === 0 && !bgImage && !musicData && !wordsWaiting() && !_pillPending() && !storeOwes();
+  const empty = frames.length === 1 && frames[0].strokes.length === 0 && !bgImage && !musicData && !wordsWaiting() && !_pillPending() && !storeOwes() && !_bloob;
   if (empty) {
     // Only clear the slot if THIS session put real work in it — then an empty
     // state is a deliberate clear-all. A session that never owned the slot
@@ -1397,7 +1433,7 @@ function exportSet(frac, label){ const f=document.getElementById('flipExportFill
 function exportHide(){ const o=document.getElementById('flipExport'); if(!o || o.hidden) return;
   const inside=o.contains(document.activeElement); o.hidden=true;
   if(inside && window.SkriblModal) window.SkriblModal.close(o); }
-function applyPayload(d){
+function applyPayload(d, boot){
   actionLog.length=0; redoStack.length=0;   // a new document, no history (clearAllPages says why)
   // Adopt the loaded draft's name into the tab (blank keeps the auto-default).
   if(window.SkriblName && d && d.title && !/^Untitled Skribl$/.test(d.title)) window.SkriblName.set(d.title);
@@ -1531,6 +1567,7 @@ function applyPayload(d){
   // the pages and the beat it came with.
   beatBars = beatOf(d.beat);
   beatRefit();
+  bloobLaid(d.bloob, !boot && bloobAlone());   // ...and the words on its back, or none (which side is up as Flip opens is the boot's to say)
   return frames.some(f => f.strokes.length);
 }
 /* WHAT A COPY NAMES, BROUGHT BACK FROM THE STORE. The pages are the slot's own
@@ -1603,6 +1640,7 @@ function bringFiles(d){
 // The flip this browser kept, brought back as Flip opens. The settings of a
 // photo or a song it names survive whatever becomes of the bytes: until those are
 // back the drawers show a "Re-add" card, the Pad's.
+let leftOn = '';   // the side the copy brought back was left on (THE BLOOB)
 function tryRestore(){
   if (FLIP_NO_DRAFT) return false;   // compose starts blank; the host holds the work (and Wrap it again lays the post)
   try {
@@ -1615,7 +1653,8 @@ function tryRestore(){
     catch (e) { console.error('[skribl] the saved animation could not be read:', e); return false; }
     // A draft of words alone, waiting in Text's box, is one brought back too
     // (wordsWaiting): owned, said, and on the paper and the shape it had.
-    const ok = applyPayload(d) || !!(d.text && window.SkriblText);
+    const ok = applyPayload(d, true) || !!(d.text && window.SkriblText) || !!_bloob;
+    leftOn = d.side === 'bloob' ? 'bloob' : '';
     if (d.mediaOmitted) {
       // (One the copy holds itself is here already: a page with no store writes what it can into the copy.)
       pendingMusicMeta = (!musicData && d.musicMeta && (d.musicMeta.name || d.musicMeta.id)) ? d.musicMeta : null;
@@ -4094,7 +4133,7 @@ if(window.KeyRegistry){
     keys:['Mod+v'], scope:()=>!!(pageClip && pageClip.length)});
 }
 document.addEventListener('keydown', e=>{
-  if(playing || moveMode) return;
+  if(playing || moveMode || bloobOn()) return;
   // Never steal a key from a text field — the share sheet's title and caption
   // inputs live on this page, and Cmd+C in one of them must copy the TEXT.
   // typingTarget() is the existing answer to this question in this file; a
@@ -4854,7 +4893,7 @@ window.addEventListener('keydown', e=>{
   // page range (v226). Without it both handlers ran and a single press moved
   // two pages — the range grew twice as fast as the key was pressed, which
   // reads as the selection being broken rather than as two features colliding.
-  if(typingTarget(e.target) || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+  if(typingTarget(e.target) || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || bloobOn()) return;
   const dir = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
   if(!dir) return;
   e.preventDefault();
@@ -4878,12 +4917,13 @@ const playBtn=document.getElementById('play');
 // that refreshes the tool state mid-playback must not put "Flip through the
 // pages" back over a Stop button), otherwise what a press will do.
 function playTitle(){
+  if(bloobOn()) return playBtn.classList.contains('playing') ? 'Stop' : 'Play';   // (the words', on their side)
   return playing ? 'Stop' : playBtn.disabled ? 'Add a second page to flip'
     : (frames.some(frameDraw) ? 'Flip through the pages — drawing pages draw themselves'
                              : 'Flip through the pages');
 }
 function updateToolState(){
-  playBtn.disabled = frames.length < 2 && !frames.some(frameDraw);
+  playBtn.disabled = !bloobOn() && frames.length < 2 && !frames.some(frameDraw);
   playBtn.title = playTitle();
   // hide the whole control until there is something to play, matching the
   // Pad (playWrap.hidden = !recorded). Showing Play on a one-page animation
@@ -4892,7 +4932,7 @@ function updateToolState(){
   // never hide it mid-playback, which would yank the Stop button out from under
   // the user.
   const _pw = document.getElementById('flipPlayWrap');
-  if(_pw) _pw.hidden = playBtn.disabled && !playing;
+  if(_pw) _pw.hidden = playBtn.disabled && !playing;   // (on the words' side it is the words' to show: bloob.css)
   if(typeof syncFlipDuration==='function') syncFlipDuration();
   const undoB=document.getElementById('undo');
   undoB.disabled = frame().strokeGroups.length === 0
@@ -6502,7 +6542,7 @@ opacityFill();
 /* ---- background: painted into the canvas backdrop; the eraser reveals it ---- */
 const bgGroup=document.getElementById('bgGroup');
 const customBgInput=document.getElementById('customBgInput'), customBgBtn=document.getElementById('customBgBtn');
-function applyBg(){ pad.style.backgroundColor = bgColor; pad.style.backgroundImage = 'none'; markLightGround(); render(); layGrainOver(); refreshAllThumbs(); paintPenSwoosh(); }
+function applyBg(){ pad.style.backgroundColor = bgColor; document.querySelector('.flip-wrap').style.setProperty('--paper', bgColor); pad.style.backgroundImage = 'none'; markLightGround(); render(); layGrainOver(); refreshAllThumbs(); paintPenSwoosh(); }
 // The header has no card at rest; its ground returns while the drawing is
 // under it (lib/headerglass.js).
 if (window.SkriblHeaderGlass) window.SkriblHeaderGlass.wire(document.querySelector('.header'), pad);
@@ -7477,20 +7517,23 @@ document.addEventListener('DOMContentLoaded', () => {
   window.SkriblSavedDrafts.init({
     kind: 'flip',
     // ...with the words typed for its post, and a draft's own on the sheet as it opens, as the Pad's (editor_menu.js).
-    serialize: () => { const d = serializeFlip({ recipes: true }), w = postUI && postUI.words(); if(w) d.post = w; return d; },
+    // A save always says what is on the back of the paper, none said as none (the Pad's, and why: editor_menu.js).
+    serialize: () => { const d = serializeFlip({ recipes: true }), w = postUI && postUI.words(); if(w) d.post = w;
+      if(!d.bloob && document.querySelector('.mode-pair')) d.bloob = null; return d; },
     load: d => { applyFlipDraftObject(d); if(postUI){ postUI.forget(); if(d.post) postUI.typed(d.post); } },
     // Media counts, and so does media still on its way back from the store:
     // a Library link opening a draft over the autosaved photo asks first, as
     // the Pad does (third review).
     hasContent: () => !nothingToShare() || !!musicData || _mediaFetchPending
-      || !!pendingPhotoMeta || !!pendingMusicMeta,
+      || !!pendingPhotoMeta || !!pendingMusicMeta || !!_bloob,      // (words on its back, before a line is drawn)
     busy: flipMediaBusy,
     // ...and media still on its way back (lib/savedrafts.js keepFirst waits for it).
     // (Lost, not merely unkept: a photo on the page whose bytes the store would not take is whole in a draft.)
     pending: () => _mediaFetchPending || !!flipWrap.seeking() || !!_pillPending() || flipMediaBusy(),
     gone: () => _storeSaid,   // (the store has answered, so a paper still to come is one it has not)
     paperOwed: () => flipWrap.owed(),
-    thumbnail: () => { const c=document.createElement('canvas'); c.width=CW; c.height=CH;
+    unposted: () => !!_bloob,   // its words are in no post: released, it stays in the Studio too
+    thumbnail: () => { const w=bloobSmall(); if(w) return w; const c=document.createElement('canvas'); c.width=CW; c.height=CH;
       drawFrameTo(c.getContext('2d'), posterPage()); return c; },
     otherUrl: () => { const a=document.getElementById('padBtn'); return a ? a.getAttribute('href') : null; },
     closeMenu: () => closeMenu(),
@@ -7957,6 +8000,7 @@ var postUI = window.SkriblPostSheet ? window.SkriblPostSheet.attach({
   // faint under a wrapping paper's pen, the paper drawn in the Pad.
   under: () => {
     const d = serializeFlip({ media: false }), k = Math.max(0, frames.indexOf(posterPage()));
+    delete d.bloob;   // (a page to draw a paper over: the words on its back are not that)
     if (Array.isArray(d.frames) && d.frames[k]) d.frames = [d.frames[k]];
     d.playbackMode = 'replay';
     return d;
@@ -7980,7 +8024,9 @@ var postUI = window.SkriblPostSheet ? window.SkriblPostSheet.attach({
   },
   // Opened by its host (a Change under a draw-back, Wrap it again), as Add
   // opened it: nothing plays under it (openShareCompose).
-  onOpen: () => { if(playing) stop(); setTimeout(() => { songReady().catch(() => {}); }, 600); },   // a whole song, squeezed while its title is typed
+  onOpen: () => { if(playing) stop();
+    const stays = document.getElementById('postBloob'); if(stays) stays.hidden = !_bloob;   // the words on its back are in no post yet, and it says so
+    setTimeout(() => { songReady().catch(() => {}); }, 600); },   // a whole song, squeezed while its title is typed
   // Its words, its wrap and Plays are saved as they are chosen, as the Pad's.
   changed: () => scheduleSave()
 }) : null;
@@ -13097,7 +13143,7 @@ function clearAllPages(opts){
   flipDocGen++;
   if(flipSlot) flipSlot.leave();   // (these pages may still be on another tab: lib/othertab.js)
   const _draftId = window.SkriblSavedDrafts ? window.SkriblSavedDrafts.forget() : null;   // a new Skribl is a new draft
-  clearFramesBackup = { doc: doc, owed: owed, files: files, frames: frames.map(deepCopy), idx: idx, fps: fps, subdiv: subdiv, beat: beatBars, draftId: _draftId,
+  clearFramesBackup = { media: withMedia, bloob: withMedia ? _bloob : null, doc: doc, owed: owed, files: files, frames: frames.map(deepCopy), idx: idx, fps: fps, subdiv: subdiv, beat: beatBars, draftId: _draftId,
                         bg: bgColor, grain: bgGrain, takes: flipTakes, before: flipBefore,
                         // ...and its shape, which New Skribl may change (its page in the ⋯ menu).
                         cw: CW, ch: CH,
@@ -13120,6 +13166,7 @@ function clearAllPages(opts){
   // a deleted page into the new drawing, or threw and left every later
   // stroke throwing until a reload.
   frames=[newFrame()]; idx=0; redoStack.length=0; actionLog.length=0;
+  if(withMedia) bloobLaid(null);   // ...nor the words on the back of the last one's paper (Clear all pages keeps them: they are no page's)
   flipTakes = []; flipBefore = false;   // ...and no sittings: what is drawn next is drawn new (Undo brings them back)
   // The selection counters move first, so a photo or track still being read --
   // or still on its way back from the draft store -- lands on nothing.
@@ -13198,6 +13245,7 @@ function restoreClear(){
   flipTakes = clearFramesBackup.takes || []; flipBefore = !!clearFramesBackup.before;   // and its sittings
   docPlaysLoop = !!clearFramesBackup.plays;   // and whether it plays on a loop
   owedBack(clearFramesBackup.owed);
+  if(clearFramesBackup.media) bloobLaid(clearFramesBackup.bloob, bloobAlone());   // and the words on its back
   clearFramesBackup=null; redoStack.length=0; actionLog.length=0;
   document.getElementById('clearUndo').disabled=true;
   if(_db) dbConform();   // drawing back: on her pages, as it was drawn there
@@ -13328,7 +13376,7 @@ KeyRegistry.register({surface:'flip', label:'brush size', keys:['[',']'],
 KeyRegistry.register({surface:'flip', label:'grid', keys:['g'],
   scope:()=>!playing && !moveMode});
 window.addEventListener('keydown', e=>{
-  if(_typingEl(e.target)) return;
+  if(_typingEl(e.target) || bloobOn()) return;   // (Undo, Redo and Space are the words' there: lib/bloobside.js)
   if((e.ctrlKey||e.metaKey) && (e.key.toLowerCase()==='y' || (e.shiftKey && e.key.toLowerCase()==='z'))){ e.preventDefault(); groundTurned(redoStack, actionLog, redoStroke); return; }
   if((e.ctrlKey||e.metaKey) && !e.shiftKey && e.key.toLowerCase()==='z'){ e.preventDefault(); groundTurned(actionLog, redoStack, undoStroke); return; }
   // Space = play / stop (when not magnified — Space pans the zoomed canvas instead),
@@ -13536,7 +13584,7 @@ bindEl('miInfo', 'click',()=>{ closeMenu(); openHelpDrawer(); });
     const reshape=!!(preset && preset.id!==currentSizeId());
     // Words typed in Text's box and not yet written are work too (the Pad's).
     const empty = frames.length===1 && frames[0].strokes.length===0 && !flipHasMedia()
-      && !(window.SkriblText && window.SkriblText.words && window.SkriblText.words());
+      && !(window.SkriblText && window.SkriblText.words && window.SkriblText.words()) && !_bloob;
     closeMenu(); disarmAll();
     if(!empty) newSkriblWithUndo(preset);
     else if(reshape){ applyCanvasSize(preset.w, preset.h); syncCanvasSeg(); }
@@ -13762,7 +13810,7 @@ refreshPendingCards();
 const draftAsked = /[?&]draft=/.test(location.search);
 // This page's flip as a waiting copy holds it, or null with nothing on it: its photo, its song and its paper named by
 // their keys, as a save names them, one the store still owes it too.
-const shownNow = () => (nothingToShare() && !musicData && !bgImage && !wordsWaiting() && !storeOwes()) ? null : flipCopy();
+const shownNow = () => (nothingToShare() && !musicData && !bgImage && !wordsWaiting() && !storeOwes() && !_bloob) ? null : flipCopy();
 if(flipSlot) flipSlot.watch(shownNow);
 if(flipSlot) flipSlot.offer({
   restored: restored && !draftAsked,
@@ -13796,6 +13844,8 @@ if(flipSlot) flipSlot.offer({
 else if (restored && !draftAsked) chip('Draft restored');
 // A restored animation already near the limit was told so before the reload.
 if (restored && _lengthNote) _lengthNote.prime(window.SkriblPointBudget.docShare(frames));
+// LEFT ON ITS WORDS, IT IS COME BACK TO THERE (the Pad's rule, editor_draft.js: not where the page's own address says what it is for).
+if(_bloob && window.skriblSide && (draftAsked ? bloobAlone() : leftOn === 'bloob' && !/[?&](post|text)=/.test(location.search))) window.skriblSide('bloob', true);
 window.addEventListener('load', ()=>{ sizeStage(); positionToolSlider(); syncSelBar(); });
 // What no flip names and nobody holds is taken away a little after the page has opened (lib/othertab.js bytes()).
 flipSweepSoon();

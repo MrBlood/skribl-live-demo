@@ -16,10 +16,12 @@
  *
  *   SkriblBloobSide(ed) -> { turn(to), side(), moving(), put(bloob), words, trail() }
  *     ed.frame, layer, tabs, bar, stage, dock   the paper's frame, what is drawn on it, its tabs, and what moves for a keyboard
+ *     ed.along          what belongs to the drawing outside its frame (Flip's pages, under it): it goes as the drawing goes, and its place stays empty
  *     ed.drawers        the editor's drawers (lib/drawers.js): the words' own three join them;  ed.after  what they stand after
  *     ed.play           { wrap, button, face(on) }  the bar's Play, and how it is made to say Stop;  ed.rate(ms)  how fast to watch
- *     ed.size(), paper(), ground(canvas)   the drawing's size, its paper's colour, and its paper's grain laid on a canvas
- *     ed.leaves(to)     about to turn to 'bloob' or 'skribl': false, and it does not;  ed.turned(to)  it has
+ *     ed.size(), paper(), grain()   the drawing's size, its paper's colour, and its paper's grain (lib/grain.js), or ''
+ *     ed.leaves(to)     about to turn to 'bloob' or 'skribl': false, and it does not;  ed.turning(to)  the glide is about to begin, and what the bar
+ *                       shows of a side is the other's from its first frame;  ed.turned(to)  it has landed
  *     ed.changed(b)     { v, at, text, look }, or null when there are no words;  ed.rests()  the writing has stopped
  *     ed.full(n)        the paper holds n letters, and what was typed or pasted fills it
  *     ed.hand()         Make yours and Edit your hand: go there, to come back to the words
@@ -273,10 +275,12 @@
      * On this side a key is the words' or nobody's: never a tool of the drawing, which nobody can see. */
     window.addEventListener('keydown', function (e) {
       if (side !== 1 || e.defaultPrevented) return;
-      var t = e.target, here = t === field, typing = here || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '') || t.isContentEditable, cmd = e.ctrlKey || e.metaKey, k = e.key;
-      if (t.closest && t.closest('[role="dialog"], .menu-overlay')) return;
+      var t = e.target, here = t === field, typing = here || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '') || t.isContentEditable, cmd = e.ctrlKey || e.metaKey, k = e.key, turns = cmd && !e.altKey && /^[zy]$/i.test(k);
       function mine() { e.preventDefault(); e.stopImmediatePropagation(); }
-      if (cmd && !e.altKey && /^[zy]$/i.test(k) && (!typing || here)) { mine(); if (/y/i.test(k) || e.shiftKey) words.redo(); else words.undo(); return sync(); }
+      // (A sheet over them has keys of its own, and Undo there is nobody's: left alone, the drawing took back a line of it, or the browser a word of theirs.)
+      if (t.closest && t.closest('[role="dialog"], .menu-overlay')) { if (turns && !typing) mine(); return; }
+      // (A slider just moved still has the keyboard, and what is wanted back is what it did.)
+      if (turns && (!typing || here || t.type === 'range')) { mine(); if (/y/i.test(k) || e.shiftKey) words.redo(); else words.undo(); return sync(); }
       if (k === 'Escape') { if (words.isPlaying()) { mine(); words.stop(); } else if (ed.drawers.current() && boxes[ed.drawers.current()]) { mine(); ed.drawers.open(null); } else if (here) field.blur(); return; }
       if (typing || cmd || e.altKey) return;
       if (k === ' ') { if (ed.free && ed.free(t)) return; mine(); if (!e.repeat && field.value.trim()) ed.play.button.click(); return; }
@@ -296,19 +300,31 @@
       dock.classList.toggle('bl-set', row);
       mine.forEach(function (b, i) { b.style.left = row ? (its[i].left + its[i].width / 2 - at.left - b.offsetWidth / 2).toFixed(1) + 'px' : ''; });
     }
+    // The paper's own grain on its back too, under the words.
+    function ground(c) {
+      var key = ed.grain && window.SkriblGrain ? ed.grain() : '', s = ed.size(), d = Math.min(3, window.devicePixelRatio || 1), w = Math.round(ed.frame.clientWidth * d), h = Math.round(ed.frame.clientHeight * d);
+      c.hidden = !key;
+      if (!key || !w) return;
+      c.width = w; c.height = h;
+      var x = c.getContext('2d');
+      x.scale(w / s.width, h / s.height);
+      window.SkriblGrain.draw(x, key, 'under', s.width, s.height, ed.paper());
+      window.SkriblGrain.draw(x, key, 'over', s.width, s.height, ed.paper());
+    }
     function lay() {
       if (paper.hidden) return;
       stand();
       words.fit();
-      if (ed.ground) ed.ground(grain);
+      ground(grain);
     }
     if (window.ResizeObserver) new ResizeObserver(lay).observe(paper);
-    if (window.MutationObserver) new MutationObserver(function () { if (side !== 1) return; words.refresh('paper').then(sync); if (ed.ground) ed.ground(grain); }).observe(ed.frame, { attributes: true, attributeFilter: ['class', 'style'] });
+    if (window.MutationObserver) new MutationObserver(function () { if (side !== 1) return; words.refresh('paper').then(sync); ground(grain); }).observe(ed.frame, { attributes: true, attributeFilter: ['class', 'style'] });
 
     /* ---- Turned over ---- */
+    var aside = [ed.layer].concat(ed.along || []);      // the drawing's own, in its frame and out of it
     function reach(on) {      // what can be got at, on this side and on the other
       [].forEach.call(ed.dock.children, function (c) { if (c !== dock) c.inert = on; });
-      ed.layer.inert = on; dock.inert = !on;
+      aside.forEach(function (c) { c.inert = on; }); dock.inert = !on;
       body.classList.toggle('on-bloob', on);
     }
     function tabs(k) { [].forEach.call(ed.tabs.querySelectorAll('.mode-side'), function (b, i) { b.classList.toggle('on', i === k); b.setAttribute('aria-pressed', String(i === k)); }); }
@@ -335,9 +351,10 @@
       function over() {
         paper.style.visibility = '';
         reach(!!k); sync();
+        if (ed.turning) ed.turning(k ? 'bloob' : 'skribl');
         glide(was, k, function () {
           tabs(k);
-          ed.layer.style.visibility = k ? 'hidden' : '';
+          aside.forEach(function (c) { c.style.visibility = k ? 'hidden' : ''; });
           if (!k) {
             paper.hidden = true;
             [ed.bar, ed.stage, ed.dock].forEach(function (e) { if (e) e.classList.remove('bl-moves'); });
@@ -365,7 +382,7 @@
     function glide(from, to, done) {
       var both = [].slice.call(ed.tabs.querySelectorAll('.mode-side')), w = both[0].offsetWidth, at = both.map(function (b) { return b.offsetLeft; }), way = to ? -1 : 1;
       if (still.matches || !paper.animate || !w) return done();
-      ed.layer.style.visibility = '';
+      aside.forEach(function (c) { c.style.visibility = ''; });
       // The paper's own tab, on its way: its letters stay where they are, and are ink only inside it.
       var m = el('div', 'mode-move', ed.tabs, '<span class="mode-side on" style="width:' + w + 'px"></span><div class="mode-lens"><div class="mode-said">' +
         both.map(function (b, i) { return '<span class="mode-side on" style="left:' + at[i] + 'px;width:' + w + 'px"><span>' + b.lastElementChild.textContent + '</span></span>'; }).join('') + '</div></div>');
@@ -395,6 +412,10 @@
       [].forEach.call(ed.frame.children, function (c) {
         if (c !== paper && c !== ed.layer && c.getClientRects().length) runs.push(go(c, function (e) { return { translate: px(to ? way * e * far : -way * (1 - e) * far) }; }));
       });
+      // ...and so does what is its own outside the frame, fading, since there is no edge there for it to go behind.
+      aside.slice(1).forEach(function (c) {
+        if (c.getClientRects().length) runs.push(go(c, function (e) { var q = to ? e : 1 - e; return { translate: px((to ? way : -way) * q * f.width * 1.04), opacity: Math.max(0, 1 - q * 1.5).toFixed(3) }; }));
+      });
       body.classList.add('bl-turning');
       var ended = false;
       function end() { if (ended) return; ended = true; landing = null; clearTimeout(late); body.classList.remove('bl-turning'); done(); runs.forEach(function (a) { a.cancel(); }); m.remove(); }
@@ -408,7 +429,8 @@
       var o = ed.size(), c = document.createElement('canvas'), g = document.createElement('canvas'), x = c.getContext('2d');
       c.width = w; c.height = Math.round(w * o.height / o.width);
       x.fillStyle = ed.paper(); x.fillRect(0, 0, c.width, c.height);
-      if (ed.ground) { ed.ground(g); if (!g.hidden && g.width) x.drawImage(g, 0, 0, c.width, c.height); }
+      ground(g);
+      if (!g.hidden && g.width) x.drawImage(g, 0, 0, c.width, c.height);
       x.scale(w / o.width, w / o.width);
       words.picture(x);
       return c;
