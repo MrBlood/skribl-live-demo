@@ -48,6 +48,7 @@
         d.side = X.querySelector('.post-words:not([hidden])') ? 'bloob' : 'skribl'; d.moving = !!X.querySelector('#postTabs .mode-move'); }
     }
     var V = window.visualViewport; d.keys = V ? Math.round(innerHeight - V.height) : 0; d.y = Math.round(window.scrollY + (V ? V.offsetTop : 0));
+    var Q = getSelection(); if (Q.rangeCount && !Q.isCollapsed) { var nm = function (n, o) { n = n.nodeType === 3 ? n.parentNode : n; return (n.className || n.tagName) + '@' + o; }, U = Q.getRangeAt(0), rr = [].slice.call(U.getClientRects(), 0, 4).map(function (r) { return [r.left, r.top, r.width, r.height].map(Math.round).join(','); }); d.picked = nm(U.startContainer, U.startOffset) + ' to ' + nm(U.endContainer, U.endOffset) + ' ' + rr.join(' '); }
     d.trail = trail.slice(-14).join(' '); d.glides = glides.map(function (g) { return g.at + ' ' + g.n + 'f ' + g.ms + 'ms ' + g.most; }).join(', ');
     return JSON.stringify(d);
   }

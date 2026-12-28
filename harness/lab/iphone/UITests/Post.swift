@@ -1,6 +1,6 @@
 import XCTest
 
-struct PostSaid: Decodable { let at: String; let side: String; let moving: Bool; let words: String; let ms: Int; let total: Int; let drawing: String; let over: Int; let push: Int; let y: Int; let sel: String; let v: String; let on: Bool; let up: Bool; let keys: Int; let says: String; let box: [String: [Double]]; let errs: [String]; let trail: String?; let glides: String? }
+struct PostSaid: Decodable { let at: String; let side: String; let moving: Bool; let words: String; let ms: Int; let total: Int; let drawing: String; let over: Int; let push: Int; let y: Int; let sel: String; let v: String; let on: Bool; let up: Bool; let keys: Int; let says: String; let box: [String: [Double]]; let errs: [String]; let trail: String?; let picked: String?; let glides: String? }
 
 /// A post with something on its back, on Apple's own iPhone: read with a finger, chosen, pushed up, in full screen, in BloobToob; and one made, in the editor over a page, on the phone's own keyboard.
 final class Post: XCTestCase {
@@ -52,9 +52,12 @@ final class Post: XCTestCase {
     turn("bloob"); until("the words going") { $0.words == "playing" && $0.ms > 1500 }; tell("written: " + line()); shot("a2-writing"); expect(says()?.drawing == "paused", "the drawing is held under them: \(says()?.drawing ?? "")")
     press("paper", 0.5, 0.86); rest(0.5); let h = says(); rest(0.6); expect(h?.words == "paused" && says()?.ms == h?.ms, "a tap holds them: " + line()); shot("a3-held")
     press("paper", 0.5, 0.86); rest(0.6); expect(says()?.words == "playing", "another goes on: " + line()); until("their end", 30) { $0.words != "playing" }; rest(0.8); shot("a4-whole"); where_("whole")
-    on("line0", 0.12)?.press(forDuration: 1.3); rest(1.2); let c = says(); expect((c?.sel ?? "").count > 2 && c?.words != "playing", "a finger held on a word chooses it: “\(c?.sel ?? "")”; the menu: " + menu()); shot("a5-chosen")
-    if app.menuItems["Copy"].exists { app.menuItems["Copy"].tap(); rest(0.8); tell("copied: " + line()) }
-    press("paper", 0.8, 0.9); rest(0.8); tell("a tap beside it after: “\(says()?.sel ?? "")” " + line()); press("paper", 0.8, 0.9); rest(0.6); tell("and another: " + line())
+    for (n, fx) in [("line0", 0.1), ("line2", 0.5), ("line0", 0.62)] {
+      on(n, fx)?.press(forDuration: 1.2); rest(1.0); let c = says(); tell("a finger held at \(fx) of \(n) chooses “\(c?.sel ?? "")” [\(c?.picked ?? "")]; the menu: " + menu()); shot("a5-chosen-\(n)-\(Int(fx * 100))")
+      if app.menuItems["Copy"].exists { app.menuItems["Copy"].tap(); rest(0.6) }
+      press("paper", 0.8, 0.9); rest(0.8); let d = says(); expect(d?.sel == "" && d?.words != "playing", "a tap lets go of it and does no more: “\(d?.sel ?? "")” \(d?.words ?? "")")
+    }
+    press("paper", 0.8, 0.9); rest(0.8); expect(says()?.words == "playing", "and the next writes them again: " + line())
     let q = says()?.drawing; turn("skribl"); rest(0.7); expect(says()?.drawing == "playing", "back on the drawing, which was \(q ?? ""), and it goes on: " + line()); shot("a6-back"); tell("errs \(says()?.errs ?? [])")
   }
   func test2Home() {

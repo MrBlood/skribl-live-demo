@@ -7,7 +7,7 @@ def out(name, im, q=74):
     print(f"PICTURE {name} {len(t)}")
     for i in range(0, len(t), 3000): print("PIC|" + t[i:i + 3000])
     print("ENDPICTURE", flush=True)
-key = lambda p: ("dark" in p, os.path.basename(p)[0], int(re.search(r"\d+", os.path.basename(p)).group()))
+key = lambda p: ("dark" in p, os.path.basename(p)[0], int(re.search(r"\d+", os.path.basename(p)).group()), os.path.basename(p))
 shots = sorted(glob.glob(OUT + "*.png"), key=key)
 for i in range(0, len(shots), 4):
     ims = [Image.open(p).convert("RGB") for p in shots[i:i + 4]]; ims = [m.resize((402, round(m.height * 402 / m.width)), Image.LANCZOS) for m in ims]
