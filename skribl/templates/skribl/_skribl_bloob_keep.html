@@ -86,7 +86,7 @@ window.SkriblBloobKeep = function (ed) {
     said: function (slot) { return !words ? {} : slot && up ? { bloob: words, side: 'bloob' } : { bloob: words }; },
     {#- A save that says nothing of them, from a page before there was a back, leaves a draft's as they are
         (skribl/drafts.py), where one that could not show them would lose them: so this page's own always says. #}
-    always: function (d) { if (!d.bloob && document.querySelector('.mode-pair')) d.bloob = null; return d; },
+    always: function (d) { if (!d.bloob) d.bloob = null; return d; },
     {#- (The drawing's own is a blank paper then.) #}
     small: function () { return words && ed.blank() && window.SkriblSides ? SkriblSides.picture(640) : null; },
     {#- LEFT ON ITS WORDS, IT IS COME BACK TO THERE: a phone puts an app away in the middle of a poem, and a blank
