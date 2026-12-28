@@ -80875,14 +80875,25 @@ do is logged, and the site is served on). It had been given the same at first, a
 
 IT HELPS FROM THE VERSION THAT HAS IT ON, so it goes in before the next table does. SHOWN RED: `verify_health.py`, three rows more, four breaks. A deploy that goes forward is as it was.
 
+## After v331 -- Main red after #1583, one job of thirty: a heart that rose while its page was held up (Dec 28, 2:33 to 2:45 AM)
+
+MAIN'S FIRST WHOLE RUN WITH ALL OF THE BLOOB IN IT (52257477978, on 769bf19e): twenty-nine green, one red, one row of `verify_sociallikes` (sqlite, shard 3): the small heart that rises from a dot on a replay's line, in dark, "9.38" of
+its 30px in one read. The same row had read 1.37 on the three runs before it, the branch's own with the same code among them, and in light on this one.
+
+A CHECK'S, SHOWN BEFORE IT WAS MENDED: the suite untouched and its browser's page held up three times for 130 ms while the heart rose gave the same red, 8.89, dark alone. The row counted pixels from one look to the next
+whatever time lay between them, by `performance.now()`: WORKING-AGREEMENTS, "A step of a glide", which is younger than the row. It is by the frames' own clock now, each step for a frame of ordinary length, the first from
+when the heart set out; and the heart is gone between the last frame that had it and the first that did not. Held up at its start, in its middle and at its end, it reads as it does on a quiet page.
+ITS NEIGHBOUR HAD IT TOO ("calm at 16x"): held up as a heart set out, two hearts 333 ms apart were read 166 apart. Mended with it.
+SHOWN RED: fifteen breaks of the heart (a hop half way, four steps, whole at once, a short rise and a long one, gone too soon, too late or never, beside its dot and above it, growing, blinking; and at 16x too close, a crowd, born
+late), each on the row that should say so. Nothing on Blooby changes.
+
 ## After v331 -- Handoff, Dec 28, the small hours: a Bloob can be posted and read; then what the owner says of it on their phone, then finding one
 
 WHERE THINGS STAND (Dec 28, about 1:35 AM). One session, opened 5:54 PM on the evening's note, at max throughout; its conversation was shortened once.
 - MERGED, FOUR, AND THIS RECORD: #1581 (1:07 AM), a version put back over a newer database starts; #1577 (1:15 AM), the Bloob in Flip; #1580 (1:20 AM), the server's part of posting one; #1582 (1:25 AM), posting a Bloob and
   reading one. Each has its entry above. FUTURE.md 6az's steps 1 to 4 are on Blooby.
-- MAIN'S RUNS: after #1579 (52203181905) twenty-nine green. After #1581 (52253649070): going as this is written, the code from before Flip. #1577's, #1580's and
-  #1582's own were never begun: GitHub keeps one run waiting on main, and each newer one took the place of the one before it. AFTER THIS ONE: the run that has all of it. Read it first, every job; the same code was twenty-nine
-  green on its branch an hour before.
+- MAIN'S RUNS: after #1579 (52203181905) twenty-nine green. After #1581 (52253649070): thirty green. #1577's, #1580's and #1582's own never ran: GitHub keeps one run waiting on main, and each newer one took the place of the one before it. AFTER #1583 (52257477978), WHICH HAS ALL OF
+  IT: twenty-nine green and one red, a check's, the entry just above. AFTER THIS ONE: read it first, every job; green, it closes issue #1584 by itself.
 - THE LIVE SITE, from outside: at 1:27 AM, 235 of 235 scripts and styles were main's, `/healthz` said ok (so the new table was made: a start stops without it), and a stranger saw only "Coming soon." at /, /skribl-pad, /flip, /home,
   /gallery, /studio, /bloobtoob, a post's address and a link's. NOT SEEN: the owner's own signed-in pages.
 - NOT SEALED since v331.
