@@ -1,0 +1,43 @@
+/* the paper */
+.stage{position:absolute;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;--ui:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.paper{position:absolute;inset:0;border-radius:var(--r);overflow:hidden;background:#f6f2ea}
+.paper::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .5px var(--edge);pointer-events:none}
+.paper.clear{background:none;pointer-events:none}.paper.clear::after{display:none}
+.stage canvas.c0,.stage canvas.c1,.stage .ghost,.stage .v0{position:absolute;left:0;top:0;width:100%;height:var(--h);display:block}
+.ghost{opacity:0}.over,.fly,.foot{position:absolute;left:0;pointer-events:none;display:block}
+:where(.stage) button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+:where(.stage) button:focus-visible{outline:2px solid #6d4cf0;outline-offset:3px;border-radius:6px}
+/* the light behind the paper: white in the middle, the paper's own colour at its edge */
+.lt-back{position:absolute;inset:0;opacity:0;background:radial-gradient(86% 96% at 50% 46%,#fff 0,#fffefb 52%,#fbf7ef 84%,#f6f2ea 108%)}
+/* the other side's name, over the paper's end */
+.name{position:absolute;bottom:100%;height:28px;padding:0 2px 3px;display:flex;align-items:center;font:600 15px/1 var(--ui);letter-spacing:-.005em;color:var(--go)}
+.name.l{left:4px}.name.r{right:4px}
+button.name::after{content:'';position:absolute;inset:-10px -22px -4px}
+/* 1. the wall label: card on board, so its foot has a thickness and no shadow */
+.card{position:absolute;left:0;top:calc(100% + 10px);display:grid;min-width:min(236px,72%);max-width:100%;padding:9px 16px 10px 13px;border-radius:2.5px;background:#fffefb;color:#1f1b2e;font:450 15px/1.25 var(--ui);box-shadow:0 0 0 .5px var(--rim),0 1.5px 0 .5px var(--rim)}
+.card>span{grid-area:1/1;display:grid;gap:2px}.card>span>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card b{font-weight:680;font-size:13px;color:#4527c4}.card .b{opacity:0}
+.card.big{font-size:17px;padding:13px 20px 14px 17px;max-width:none;width:max-content}.card.big b{font-size:15px}
+/* 3. the violet light */
+.vl{position:absolute;inset:0;visibility:hidden}.vl-rim{position:absolute;border-radius:50%;box-shadow:0 0 0 1.5px #cbbcff;pointer-events:none;display:none}
+.vl-go{gap:7px;touch-action:none}.vl-dot{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 50% 42%,#efe8ff 0,#b49cff 34%,#7c5cff 72%,#5a35e0 100%);box-shadow:0 0 0 1px var(--dot)}
+/* 4. the opera line */
+.op-line{position:absolute;left:14px;right:14px;top:var(--h);height:.75px;background:#d8cfe9}
+.op-back{position:absolute;left:0;right:0;top:var(--h);height:var(--m);display:flex;align-items:center;justify-content:center;font:600 15px/1 var(--ui);color:#4527c4;opacity:0}
+.op-press{position:absolute;left:0;right:0}
+/* 5. the seal */
+.seal{position:absolute;right:9px;bottom:9px;width:40px;height:40px;transform-origin:100% 100%}.mark{display:block;width:40px;height:40px}.seal::after{content:'';position:absolute;inset:-6px}
+.way-leaf .name.r{right:22px}
+/* 6. the note */
+.way-note .nt-go{right:22px;width:92px;justify-content:center;transform:rotate(-2.3deg);height:26px;padding:0;color:#4527c4}
+.way-note .c1{pointer-events:none}
+/* 7. two panels */
+.slide{position:absolute;inset:0;touch-action:pan-y}.edge{position:absolute;top:-8px;bottom:-8px;width:46px;cursor:pointer}.edge.r{right:-16px}.edge.l{left:-16px}
+.way-panels{touch-action:pan-y}
+/* 8. two words */
+.two{position:absolute;left:0;bottom:100%;height:34px;display:flex;gap:20px;align-items:flex-start;white-space:nowrap}
+.two button{position:relative;padding:2px 1px 0;font:670 17px/1.2 var(--ui);letter-spacing:-.012em;color:var(--go);transition:color .25s ease}.two button.on{color:var(--here)}
+.two button::after{content:'';position:absolute;inset:-6px -11px -8px}
+.pen{position:absolute;left:50%;top:19px;width:50px;height:14px;margin-left:-25px;pointer-events:none;color:#7c5cff;opacity:0;transition:opacity .12s ease-out}.on .pen{opacity:1;transition:none}
+.pen svg{display:block;width:100%;height:100%;overflow:visible}.flourish-pen{fill:none;stroke:currentColor;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2}
+.drawn .flourish-pen{animation:pen-in .32s cubic-bezier(.6,0,.3,1) both}@keyframes pen-in{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.drawn .flourish-pen{animation:none}.pen,.two button{transition:none}}

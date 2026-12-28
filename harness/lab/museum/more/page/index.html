@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skribl and Bloob, more ways</title>
+<meta name="claude:search" content="An interactive mock-up with eight museum-like ways to go between a drawing and the words that belong to it: a wall label, a leaf of tissue, a violet lamp, a line of words like at the opera, a maker's seal, a folded note, two hinged panels, and two plain words with a pen stroke. Each is pressed at full size on a drawing of a house and a handwritten poem, then tried on a life-size phone in a feed, on a post, in a drawing editor and on a computer, in light and dark. Lilac, cream and ink.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="tabs.css">
+<link rel="stylesheet" href="more.css">
+<style>
+:root{color-scheme:light;--bg:#f7f5fa;--ink:#14171d;--soft:#4b5563;--card:#fff;--line:#dcd4f3;--lilac:#e2d9ff;--here:#1f1b2e;--go:#4c31c4;--edge:#dad4ec;--rim:#d3c8ee;--dot:#5a35e0;--deep:#6d4cf0}
+:root.dark{color-scheme:dark;--bg:#0f1218;--ink:#eef1f6;--soft:#b7bfcc;--card:#1a1730;--line:#2f2b4d;--lilac:#3d3179;--here:#eef1f6;--go:#c1b2ff;--edge:#3f3863;--rim:#8d80bd;--dot:#d9ceff;--deep:#c1b2ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip;transition:background .25s ease}
+main{max-width:1160px;margin:0 auto;padding:28px 16px 80px;overflow-x:clip}
+h1{font-size:clamp(33px,8.4vw,50px);line-height:1.04;letter-spacing:-.022em;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(23px,5.8vw,28px);line-height:1.14;letter-spacing:-.012em;margin:0;font-weight:750;text-wrap:balance}
+p{margin:0;max-width:58ch}.small{font-size:15px;color:var(--soft)}
+.seg{display:flex;width:max-content;max-width:100%;background:var(--card);border-radius:24px;box-shadow:inset 0 0 0 1px var(--line);padding:3px}
+.seg button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 16px;border-radius:21px;font-weight:650;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--soft);white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.seg button[aria-pressed=true]{background:var(--lilac);color:var(--ink)}
+.seg button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+#themes{margin-top:20px}
+.way{margin-top:54px}.way>.head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.pick{font-size:14px;font-weight:700;line-height:1;padding:7px 11px;border-radius:15px;background:var(--lilac);color:var(--ink);white-space:nowrap}
+.hold{position:relative;margin:0 auto 0 0}.way p{margin-top:12px}.way p+p{margin-top:6px}
+.ways{display:grid;gap:0 64px}
+@media(min-width:860px){.ways{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding-inline:32px}}
+@media(min-width:1290px){main{max-width:1280px}.ways{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 48px}}
+.part{margin-top:76px}.part>h2+*{margin-top:14px}
+#which{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;border-radius:26px}#which button{padding:0 6px;font-size:15px}
+#where{width:100%;margin-top:10px}#where button{flex:1 1 auto;padding:0 8px;font-size:15px}
+@media(min-width:860px){#which{grid-template-columns:repeat(9,auto);width:max-content}#which button{padding:0 14px}#where{width:max-content}#where button{padding:0 16px}}
+.told{margin:14px 0}
+.try{margin-inline:-16px;display:grid;justify-content:start}.try.desk{margin-inline:0}
+.ph{position:relative;width:402px;height:812px;overflow:hidden;zoom:var(--fit,1);background:var(--bg)}.ph.desk{width:1440px;height:900px;border-radius:40px}
+.sl{position:absolute;left:0;width:402px;background-size:402px 812px;background-repeat:no-repeat;transition:opacity .28s ease}
+.ph .rail{position:absolute;left:16px;width:300px;height:18px;display:block}
+@media(min-width:900px){.try{margin-inline:0}.ph:not(.desk){border-radius:34px;box-shadow:0 0 0 1px var(--line)}.ph.desk{border-radius:16px;box-shadow:0 0 0 1px var(--line)}}
+table{border-collapse:collapse;font-size:15px;line-height:1.35;max-width:820px;width:100%}td,th{padding:11px 12px 11px 0;border-top:1px solid var(--line);vertical-align:top;text-align:left;font-weight:400}td:last-child,th:last-child{padding-right:0}thead th{border:0;font-weight:700;padding-top:0}tbody th{font-weight:650}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:600px){table{font-size:14px}td,th{padding-right:9px}}
+a{color:var(--go)}
+@media(prefers-reduced-motion:reduce){body,.sl{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="pen-cut"><path d="M1.7 11.6L1.9 11.6L2.1 11.6L2.3 11.6L2.6 11.7L3.2 11.7L4.8 11.7L8.3 11.6L12.6 11.6L17.0 11.5L21.3 11.3L25.4 11.2L29.3 11.0L33.0 10.9L36.6 10.7L39.7 10.5L42.4 10.2L44.4 10.0L45.4 9.8L46.1 9.7L46.6 9.5L47.0 9.4L47.4 9.3L47.7 9.2L48.1 9.1L48.5 8.8L48.8 8.4L49.0 7.9L48.9 7.4L48.6 7.0L48.2 6.7L47.8 6.6L47.3 6.6L46.9 6.8L46.6 6.9L46.3 7.0L46.0 7.1L45.5 7.3L44.9 7.4L44.0 7.6L42.1 7.9L39.5 8.2L36.4 8.5L32.9 8.8L29.2 9.1L25.3 9.3L21.2 9.5L16.9 9.6L12.6 9.8L8.3 10.0L4.7 10.1L3.2 10.2L2.6 10.3L2.2 10.3L2.0 10.3L1.8 10.4L1.5 10.5L1.3 10.6L1.2 10.7L1.1 10.9L1.0 11.1L1.1 11.3L1.3 11.5L1.4 11.6Z"/></clipPath></defs></svg>
+<main>
+<h1>Skribl and Bloob, more ways</h1>
+<p>Eight new ones to press. Press again to come back. They’re numbered, so you can just tell me the numbers you like.</p>
+<div class="seg" id="themes" role="group" aria-label="Light or dark"><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div>
+
+<div class="ways" id="ways">
+  <section class="way"><div class="head"><h2>1. The wall label</h2></div>
+    <div class="hold" data-way="label"></div>
+    <p>A small card under the drawing, the way a museum sets words beside a painting. Press it and light comes through the paper: your drawing goes faint, and its words write themselves over it.</p>
+    <p class="small">A post stands 38px taller than with the tabs. On a computer, the card hangs beside the drawing.</p></section>
+  <section class="way"><div class="head"><h2>2. The tissue leaf</h2></div>
+    <div class="hold" data-way="leaf"></div>
+    <p>Fine old art books lay a thin leaf of tissue over each picture, with words on it. Here it’s folded back. Press Bloob and it falls over your drawing, and the words write themselves on it.</p>
+    <p class="small">No more room than the tabs.</p></section>
+  <section class="way"><div class="head"><h2>3. The violet light</h2><span class="pick">My pick</span></div>
+    <div class="hold" data-way="violet"></div>
+    <p>Museums shine a violet lamp on old paintings to find writing the eye can’t see. Press Bloob and the words glow. Or hold the light and move it over the drawing, to find them a few at a time.</p>
+    <p class="small">No more room than the tabs. The words glow white, whatever ink they were written in.</p></section>
+  <section class="way"><div class="head"><h2>4. The opera line</h2></div>
+    <div class="hold" data-way="opera"></div>
+    <p>At the opera, the words run on a line over the stage as they’re sung. Here they go by under your drawing while it draws itself. Press the line and they all come up.</p>
+    <p class="small">Nobody has to press anything to meet your words. A post stands 25px taller than with the tabs.</p></section>
+  <section class="way"><div class="head"><h2>5. The seal</h2></div>
+    <div class="hold" data-way="seal"></div>
+    <p>The old painters of China and Japan wrote the poem in the picture’s own sky, and pressed their seal beside it. Yours is your initial. Press it, and your words are written into the picture, where you chose to put them.</p>
+    <p class="small">The drawing never fades, and a post is 22px shorter. But it sits on the drawing’s corner, and on a phone the words come out small, so it suits short ones.</p></section>
+  <section class="way"><div class="head"><h2>6. The folded note</h2></div>
+    <div class="hold" data-way="note"></div>
+    <p>A note tucked behind the drawing. Press it and it slides out, unfolds, and the words write themselves on it. Your drawing still shows around it.</p>
+    <p class="small">No more room than the tabs. The note is as big as your words need.</p></section>
+  <section class="way"><div class="head"><h2>7. Two panels</h2></div>
+    <div class="hold" data-way="panels"></div>
+    <p>One piece with a fold in it, like the painted screens that stand open in a museum. The edge of the words shows beside your drawing. Press it, or slide across with a finger.</p>
+    <p class="small">No more room than the tabs. The drawing is 4% smaller.</p></section>
+  <section class="way"><div class="head"><h2>8. Two words</h2></div>
+    <div class="hold" data-way="words"></div>
+    <p>No tabs and no props: two words in good type, and under the one you’re on, the pen stroke that already sits under the tabs on your profile. It draws itself as you press. Then the light comes through.</p>
+    <p class="small">8px more than the tabs.</p></section>
+  <section class="way"><div class="head"><h2>What you have now</h2></div>
+    <div class="hold" data-way="now"></div>
+    <p>Two tabs on the paper’s top edge.</p></section>
+</div>
+
+<section class="part">
+  <h2>In their places</h2>
+  <div class="seg" id="which" role="group" aria-label="Which way"><button type="button" data-way="label">1 Label</button><button type="button" data-way="leaf">2 Leaf</button><button type="button" data-way="violet">3 Violet</button><button type="button" data-way="opera">4 Opera</button><button type="button" data-way="seal">5 Seal</button><button type="button" data-way="note">6 Note</button><button type="button" data-way="panels">7 Panels</button><button type="button" data-way="words">8 Words</button><button type="button" data-way="now">Now</button></div>
+  <div class="seg" id="where" role="group" aria-label="Where"><button type="button" data-place="home">Home</button><button type="button" data-place="post">A post</button><button type="button" data-place="pad">The Pad</button><button type="button" data-place="desk">Computer</button></div>
+  <p class="told" id="told" aria-live="polite"></p>
+  <div class="try" id="try"><div class="ph" id="ph"></div></div>
+</section>
+
+<section class="part">
+  <h2>Side by side</h2>
+  <table>
+    <thead><tr><th>Way</th><th>Words before you press</th><th>Your drawing, once you do</th></tr></thead>
+    <tbody>
+      <tr><th>1 Label</th><td>The first line</td><td>Stays, faint</td></tr>
+      <tr><th>2 Leaf</th><td>None</td><td>Stays, seen through the leaf</td></tr>
+      <tr><th>3 Violet</th><td>None, or a few under the light</td><td>Stays, in violet</td></tr>
+      <tr><th>4 Opera</th><td>All of them, a line at a time</td><td>Stays, faint</td></tr>
+      <tr><th>5 Seal</th><td>None</td><td>Stays, whole</td></tr>
+      <tr><th>6 Note</th><td>None</td><td>Shows round the note</td></tr>
+      <tr><th>7 Panels</th><td>Their edge</td><td>Folds away to an edge</td></tr>
+      <tr><th>8 Words</th><td>None</td><td>Stays, faint</td></tr>
+      <tr><th>Now</th><td>None</td><td>Slides away</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="part">
+  <h2>What was measured</h2>
+  <p class="small">How clearly each word stands on its ground. 4.5 is the least a small word should have.</p>
+  <table id="nums"></table>
+  <p class="small" style="margin-top:16px">This is a mock over the real pages, at your phone’s own size. Nothing is built. The house, the poem and the names are the practice site’s. The first three ways, the lamp, the scroll and the small picture, are still on <a href="https://claude.ai/artifact/PrPeL2wDHwhTjNsZRxfKAJ">their own page</a>.</p>
+</section>
+</main>
+<script src="data.js"></script>
+<script src="paper.js"></script>
+<script src="tabs.js"></script>
+<script src="more.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
