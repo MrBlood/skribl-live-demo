@@ -6,6 +6,8 @@ shutil.copy(T + "phone.js", P + "phone.js"); shutil.copy(Y + "pad.css", P + "pad
 for n in "bar bg dock0 dock1 strip flipdock keys".split():
     for t in ("light", "dark"): shutil.copy(f"{Y}img/{n}-{t}.webp", f"{P}img/{n}-{t}.webp")
 import subprocess, sys; subprocess.run([sys.executable, "way/bar.py"], check=True)
+l = open(P + "leaf.js").read(); a = "let t0 = 0;\n    const go = (now) => { if (!this.stage.isConnected) return; t0 = t0 || now;"; assert l.count(a) == 1
+open(P + "leaf.js", "w").write(l.replace(a, "let t0 = 0; if (glide) this.fly.style.transform = `translateX(${(to ? 1 : -1) * 104}%)`; else this.fly.style.opacity = 0;      // (its first step at once: laid down now and faded from the next frame on, both sides stood there for one frame)\n    const go = (now) => { if (!this.stage.isConnected) return; t0 = t0 || now;"))
 I = json.load(open("way/icons.json")); open(P + "icons.js", "w").write("/* The Pad's own tools, as they are drawn on a phone, on both sides of the paper. */\nconst ICONS = " + json.dumps({k: [{"id": i["id"], "svg": i["svg"]} for i in v] for k, v in I.items()}, separators=(",", ":")) + ";\n")
 s = open(P + "phone.js").read()
 def sub(a, b, n=1):
