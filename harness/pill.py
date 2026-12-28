@@ -59,14 +59,14 @@ def contrast(a, b):
 
 
 def painted(page):
-    """[the word it is on, the other]: each word's ink against what is painted round its letters, the least of it."""
+    """[the word it is on, the other]: each word's ink against what is painted round its letters, the least of it (not under them, where a "p" has its tail)."""
     from PIL import Image
     r = page.evaluate("""() => { const p = document.getElementById('sidePill'), k = [...p.querySelectorAll('.sp-side')].findIndex((b) => b.getAttribute('aria-pressed') === 'true'), rgb = (e) => getComputedStyle(e).color.match(/[\\d.]+/g).slice(0, 3).map(Number);
       return [k, 1 - k].map((i, n) => { const b = p.querySelectorAll('.sp-side')[i], q = b.querySelector('span > span').getBoundingClientRect(); return { ink: rgb(n ? b : p.querySelector('.sp-said')), box: { x: q.left - 5, y: q.top - 3, width: q.width + 10, height: q.height + 6 } }; }); }""")
     out = []
     for w in r:
         im = Image.open(io.BytesIO(page.screenshot(clip=w["box"]))).convert("RGB")
-        edge = [im.getpixel((x, y)) for x in range(im.width) for y in (0, im.height - 1)] + [im.getpixel((x, y)) for y in range(im.height) for x in (0, im.width - 1)]
+        edge = [im.getpixel((x, 0)) for x in range(im.width)] + [im.getpixel((x, y)) for y in range(im.height) for x in (0, im.width - 1)]
         out.append(round(min(contrast(w["ink"], c) for c in edge), 2))
     return out
 

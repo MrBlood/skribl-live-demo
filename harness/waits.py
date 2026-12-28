@@ -358,3 +358,21 @@ def settle(page, ms):
         else:
             quiet_since = None
         page.wait_for_timeout(min(25, max(1, left)))
+
+
+def tune(page, open=None):
+    """Tune, opened from the ⋯ it is in (since Dec 28, when the pill took its button's room in the bar) or shut by its own Done: whichever it is not, or what
+    `open` says. Back once it has come to rest."""
+    is_open = page.evaluate("() => document.getElementById('tuneShell').classList.contains('open')")
+    if open is None:
+        open = not is_open
+    if open == is_open:
+        return
+    if open:
+        page.click("#menuBtn, #moreBtn")
+        page.wait_for_selector("#tuneBtn", state="visible", timeout=5000)
+        page.click("#tuneBtn")
+    else:
+        page.click("#tuneDone")
+    page.wait_for_function("(o) => document.getElementById('tuneShell').classList.contains('open') === o", arg=open, timeout=5000)
+    page.wait_for_timeout(420)      # (the menu has gone and the drawer has opened: both are glides)

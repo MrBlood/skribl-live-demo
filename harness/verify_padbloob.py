@@ -875,7 +875,8 @@ with sync_playwright() as pw:
     def _():
         KEYS = """(() => { const v = window.visualViewport; window.KB = 0; const h = Object.getOwnPropertyDescriptor(VisualViewport.prototype, 'height').get; Object.defineProperty(v, 'height', { get: () => h.call(v) - window.KB }); window.keysUp = (n) => { window.KB = n; v.dispatchEvent(new Event('resize')); }; })()"""
         WHERE = """() => { const r = (q) => { const e = document.querySelector(q); if (!e) return null; const list = []; for (let x = e; x && x !== document.body; x = x.parentElement) { list.push([x, x.style.transition]); x.style.transition = 'none'; } const g = e.getAnimations(); g.forEach((a) => a.finish && a.effect.getTiming().iterations === 1 && a.finish()); const b = e.getBoundingClientRect(); list.forEach(([x, w]) => { x.style.transition = w; }); return [Math.round(b.top), Math.round(b.bottom)]; };
-          return { bar: r('.header'), tabs: r('#modeTab'), away: document.getElementById('modeTab').classList.contains('away'), paper: r('.canvas-wrap'), dock: r('#bloobDock'), tray: r('.bl-drawer:not([hidden])'), page: [scrollY, document.documentElement.scrollWidth], over: document.querySelector('.header').classList.contains('over-canvas') }; }"""
+          const pl = document.getElementById('sidePill').getBoundingClientRect(), on = (q) => { const e = document.querySelector('.sp-side[data-side="' + q + '"]').getBoundingClientRect(), a = document.elementFromPoint(e.left + e.width / 2, e.top + e.height / 2); return !!a && !!a.closest('.sp-side[data-side="' + q + '"]'); };
+          return { bar: r('.header'), pill: [Math.round(pl.top), Math.round(pl.bottom)], pressed: [on('skribl'), on('bloob')], paper: r('.canvas-wrap'), dock: r('#bloobDock'), tray: r('.bl-drawer:not([hidden])'), page: [scrollY, document.documentElement.scrollWidth], over: document.querySelector('.header').classList.contains('over-canvas') }; }"""
         for shape in ("tall", "wide"):
             p = Pad(b, before=lambda g: g.add_init_script(KEYS), **PHONE)
             if shape == "wide":
@@ -891,7 +892,8 @@ with sync_playwright() as pw:
             p.pg.keyboard.type("Nobody asked her")
             waits.settle(p.pg, 500)
             up = p.pg.evaluate(WHERE)
-            check(f"a phone, {shape} paper, the keyboard up: the bar is away, the tabs and the paper at the top of the screen, the tools standing on the keys", up["bar"][1] <= 0 and up["tabs"][0] == 8 and up["paper"][0] == 36 and up["dock"][1] <= 416 and not up["away"], json.dumps(up))
+            check(f"a phone, {shape} paper, the keyboard up: the bar is where it was, the pill in it to be pressed, the paper right under it (a tall one has not moved), and the tools standing on the keys",
+                  up["bar"] == rest["bar"] and up["pressed"] == [True, True] and up["pill"][1] < up["paper"][0] and 0 <= up["paper"][0] - up["bar"][1] <= 8 and (shape == "wide" or up["paper"][0] == rest["paper"][0]) and up["dock"][1] <= 416, json.dumps([rest, up]))
             # "Saved", while somebody writes on a phone, had nowhere to be but on the words, where the next line would go: it says nothing then. A save that failed is said all the same.
             PILL = "async (s) => { flushPadDraft(); await new Promise((ok) => setTimeout(ok, 400)); SkriblAutosavePill.show(s); const e = document.getElementById('autosaveStatus'), at = () => getComputedStyle(e).opacity, rest = (n) => new Promise((ok) => setTimeout(ok, n)); let was = ''; await rest(90); for (let i = 0; i < 24 && (was !== at() || !/^[01]$/.test(was)); i++) { was = at(); await rest(90); } return was; }"      # (no save of its own on the way, and its fade over)
             said = [p.pg.evaluate(PILL, s) for s in ("saved", "failed", "saved")]
@@ -906,7 +908,7 @@ with sync_playwright() as pw:
                 p.pg.evaluate("() => { const d = document.getElementById('more'); if (d) { WENT = Math.max(WENT, scrollY); d.remove(); } }")
                 stands.append(p.pg.evaluate(WHERE))
             s = stands[0]
-            check("...a drawer comes in the keyboard's place, the bar back and the tabs under it, the paper over the tools and the tools on the drawer, and the page never moves", s["bar"][0] >= 0 and s["tabs"][0] >= s["bar"][1] and not s["away"] and not s["over"] and s["dock"][0] >= 300 and s["tray"][0] >= s["dock"][1] and s["tray"][1] <= 812 and all(x["page"] == [0, 402] for x in stands) and p.pg.evaluate("() => WENT") == 0, json.dumps([p.pg.evaluate("() => WENT"), stands]))
+            check("...a drawer comes in the keyboard's place, the bar and the pill where they were, the paper over the tools and the tools on the drawer, and the page never moves", s["bar"] == rest["bar"] and s["pressed"] == [True, True] and s["paper"][0] >= s["bar"][1] and not s["over"] and s["dock"][0] >= 300 and s["tray"][0] >= s["dock"][1] and s["tray"][1] <= 812 and all(x["page"] == [0, 402] for x in stands) and p.pg.evaluate("() => WENT") == 0, json.dumps([p.pg.evaluate("() => WENT"), stands]))
             check("...from one drawer to the next the tools stand still (under six pixels), and the next one is there where the last one was, from its first frame: only the first rises", max(x["dock"][0] for x in stands) - min(x["dock"][0] for x in stands) < 6 and at == [True, False, False], json.dumps([[x["dock"] for x in stands], at]))
             p.pg.click("#blInkBtn")
             waits.settle(p.pg, 700)
@@ -917,8 +919,8 @@ with sync_playwright() as pw:
                 p.pg.touchscreen.tap(r["x"] + r["width"] / 2, r["y"] + r["height"] / 2)
                 p.pg.evaluate("() => { keysUp(396); setTimeout(() => keysUp(396), 90); }")
                 waits.settle(p.pg, 700)
-                cards = p.pg.evaluate("""() => new Promise((ok) => { let n = 0, over = 0, away = 0; document.activeElement.blur(); keysUp(0); const go = () => { over += document.querySelector('.header').classList.contains('over-canvas'); away += document.getElementById('modeTab').classList.contains('away'); if (n++ < 60) requestAnimationFrame(go); else ok([over, away]); }; go(); })""")
-                check("...written on and done with, the paper goes back past the bar, which never takes it for something under it: no card on it, and the tabs there all the way", cards == [0, 0], json.dumps(cards))
+                cards = p.pg.evaluate("""() => new Promise((ok) => { let n = 0, over = 0; document.activeElement.blur(); keysUp(0); const go = () => { over += document.querySelector('.header').classList.contains('over-canvas'); if (n++ < 60) requestAnimationFrame(go); else ok(over); }; go(); })""")
+                check("...written on and done with, the paper goes back under the bar, which never takes it for something it lies on: no card on it all the way", cards == 0, json.dumps(cards))
             check("...shut, everything is where it was", p.pg.evaluate(WHERE) == rest, json.dumps([rest, p.pg.evaluate(WHERE)]))
             if shape == "tall":
                 check("...and each of the words' tools stands just where one of the drawing's does", len(mine) == len(drawn) and max(abs(a - c) for a, c in zip(mine, drawn)) <= .6, json.dumps([[round(a - c, 2) for a, c in zip(mine, drawn)]]))
@@ -927,15 +929,29 @@ with sync_playwright() as pw:
                 p.pg.touchscreen.tap(r["x"] + 120, r["y"] + 60)
                 p.pg.evaluate("() => keysUp(396)")
                 waits.settle(p.pg, 700)
-                check("...a tap on the paper puts the drawer away and the keyboard stands where it was", p.pg.evaluate("() => [document.getElementById('blSize').hidden, document.activeElement === SkriblSides.words.field]") == [True, True] and p.pg.evaluate(WHERE)["paper"][0] == 36 and not p.errs, json.dumps(p.errs))
+                check("...a tap on the paper puts the drawer away and the keyboard stands where it was", p.pg.evaluate("() => [document.getElementById('blSize').hidden, document.activeElement === SkriblSides.words.field]") == [True, True] and p.pg.evaluate(WHERE)["paper"][0] == rest["paper"][0] and not p.errs, json.dumps(p.errs))
                 p.pg.click('.sp-side[data-side="skribl"]')
                 p.pg.evaluate("() => keysUp(0)")
                 waits.until(p.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'skribl'"), "the drawing")
                 waits.settle(p.pg, 600)
                 end = p.pg.evaluate(WHERE)
                 left = p.pg.evaluate("() => [['bl-typing', 'bl-tray', 'bl-under', 'on-bloob'].filter((c) => document.body.classList.contains(c)), document.querySelectorAll('.bl-moves').length]")
-                check("...turned back while writing, the bar, the paper and the tools are where the drawing has them", end["paper"] == rest["paper"] and end["bar"] == rest["bar"] and left == [[], 0] and not end["over"] and not end["away"], json.dumps([left, end, rest]))
+                check("...turned back while writing, the bar, the paper and the tools are where the drawing has them", end["paper"] == rest["paper"] and end["bar"] == rest["bar"] and left == [[], 0] and not end["over"], json.dumps([left, end, rest]))
             p.ctx.close()
+
+        # ONLY WHERE THERE WOULD BE NO ROOM TO WRITE IN (a phone on its side) does the bar slip away still, and it is there again when the keyboard goes.
+        p = Pad(b, before=lambda g: g.add_init_script(KEYS), **dict(PHONE, viewport={"width": 812, "height": 380}))
+        p.turn()
+        side_, flat = p.pg.evaluate(WHERE), None
+        r = p.pg.locator("#bloobPaper").bounding_box()
+        p.pg.touchscreen.tap(r["x"] + r["width"] / 2, r["y"] + r["height"] / 2)
+        p.pg.evaluate("() => { keysUp(170); setTimeout(() => keysUp(170), 90); }")
+        waits.settle(p.pg, 700)
+        flat = p.pg.evaluate(WHERE)
+        p.pg.evaluate("() => { document.activeElement.blur(); keysUp(0); }")
+        waits.settle(p.pg, 700)
+        check("a phone on its side, where the keyboard leaves no room for the bar and a line of writing: the bar slips away for it, the paper at the top of the screen, and both are where they were once it has gone", flat["bar"][1] <= 0 and flat["paper"][0] == 8 and p.pg.evaluate(WHERE) == side_ and not p.errs, json.dumps([side_, flat, p.pg.evaluate(WHERE), p.errs]))
+        p.ctx.close()
 
         # Safari's own card, "Keep it on your Home Screen", stood over the styles, and a press on one was a press on it (Apple's own iPhone).
         p = Pad(b, user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1", **PHONE)
@@ -951,21 +967,21 @@ with sync_playwright() as pw:
         card.append(p.pg.evaluate("() => getComputedStyle(document.getElementById('homeScreenBanner')).opacity"))
         check("Safari's card about the Home Screen is not over the words' drawers: every style and tile is what a press on it meets; and it is there again with the drawing", card == ["1"] + [True] * 7 + ["1"], json.dumps(card))
         p.ctx.close()
-        # What Done says comes in under the tabs, never on them: Bloob is there to be pressed the moment a drawing is finished (and so with every line said).
+        # What is said (Done's line, any other, a hint) is never on the pill, which can be pressed the moment a drawing is finished: read as each frame is painted, from the first.
         lay = []
         for kw in (PHONE, DESK):
             p = Pad(b, **kw)
             p.line()
             waits.until(p.pg, "() => document.getElementById('toast').classList.contains('show')", "what Done says")
             waits.settle(p.pg, 300)
-            lay.append(p.pg.evaluate("() => { const t = document.getElementById('toast').getBoundingClientRect(), s = document.getElementById('modeTab').getBoundingClientRect(), m = document.querySelector('.mode-side[data-side=\"bloob\"]').getBoundingClientRect(), at = document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2); return [t.top - s.bottom, document.getElementById('modeTab').classList.contains('away'), !!at && !!at.closest('.mode-side')]; }"))
+            CLEAR = "(() => { const t = document.getElementById('toast').getBoundingClientRect(), s = document.getElementById('sidePill').getBoundingClientRect(); return Math.max(t.top - s.bottom, s.top - t.bottom, t.left - s.right, s.left - t.right); })()"
+            lay.append([p.pg.evaluate("() => " + CLEAR)])
             p.turn()
             lay[-1].append(p.pg.evaluate("() => SkriblSides.side()"))
-            # (One said over another: read as each frame is painted, not as it is made.)
             lay[-1].append(p.pg.evaluate("""() => { showToast('Said'); return new Promise((ok) => setTimeout(() => { let n = 0, least = 1e9; const c = new MessageChannel(), go = () => requestAnimationFrame(() => c.port2.postMessage(0));
-              c.port1.onmessage = () => { least = Math.min(least, document.getElementById('toast').getBoundingClientRect().top - document.getElementById('modeTab').getBoundingClientRect().bottom); if (n++ < 12) go(); else ok(least); }; showToast('Said again, over it'); go(); }, 400)); }"""))
+              c.port1.onmessage = () => { least = Math.min(least, """ + CLEAR + """); if (n++ < 12) go(); else ok(least); }; showToast('Said again, over it'); go(); }, 400)); }"""))
             p.ctx.close()
-        check("what is said (Done's line, any other) comes in under the two tabs, a phone and a desk, and Bloob can be pressed while it is up", all(v[0] >= 4 and v[1:4] == [False, True, "bloob"] and v[4] >= 0 for v in lay), json.dumps(lay))
+        check("what is said (Done's line, any other over it) comes in clear of the pill from its first frame, a phone and a desk, and Bloob can be pressed while it is up", all(v[0] >= 4 and v[1] == "bloob" and v[2] >= 4 for v in lay), json.dumps(lay))
         # A SHORT ONE STAYS WHERE IT IS: the ink is laid in pieces taller than what is left of the paper, and a finger could push the words up by what hung under its foot.
         # And a long one goes to its own foot and no further.
         ends = []
@@ -978,16 +994,6 @@ with sync_playwright() as pw:
                 ends.append(p.pg.evaluate("() => { const v = SkriblSides.words.view, n = SkriblSides.words.now(); v.scrollTop = 1e6; return [Math.round(v.scrollTop), Math.round(n.tall * n.k - v.clientHeight)]; }"))
                 p.ctx.close()
         check("a short poem's paper does not move under a finger, there is nothing under its foot; a song's goes to the song's own foot and no further, a phone and a desk", all(abs(a - e) <= 1 for a, e in ends) and [e[0] for e in ends[::2]] == [0, 0] and min(e[0] for e in ends[1::2]) > 200, json.dumps(ends))
-        # BEFORE IT IS EVER SEEN: put there a frame late, it hopped out from under them on a busy phone, and a press on its Undo fell on Bloob, where Undo had been.
-        first = []
-        for kw in (PHONE, DESK):
-            p = Pad(b, **kw)
-            p.pg.wait_for_timeout(400)
-            first.append(p.pg.evaluate("""() => { const q = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; const at = () => { const t = document.getElementById('toast').getBoundingClientRect(), s = document.getElementById('modeTab').getBoundingClientRect();
-              return Math.max(t.top - s.bottom, s.top - t.bottom); }, soon = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = ok; c.port2.postMessage(0); });
-              showToast('New. Undo?'); return soon().then(() => { const one = at(); showToast('Said over it'); return soon().then(() => { window.requestAnimationFrame = q; return [one, at()]; }); }); }"""))
-            p.ctx.close()
-        check("...and it is there from the first, before a frame is painted, and so is one said over another", all(v >= -6.1 for f in first for v in f), json.dumps(first))
 
     @part(12)
     def _():
@@ -1151,37 +1157,43 @@ with sync_playwright() as pw:
 
     @part(15)
     def _():
-        # A DESK'S WATCHING SPEEDS hang from the bar where the tabs stand: 8x, 16x and Fit lay under them and could not be pressed (main after #1572).
+        # A DESK'S WATCHING SPEEDS hang from the bar, beside the pill and never under it or on it. (Three of them had lain under the tabs: main after #1572.)
         TOPS = "() => [...document.querySelectorAll('#padSpeed .rl-chips button')].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(), a = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!a && e.contains(a); })"
-        AWAY = "() => [getComputedStyle(document.getElementById('modeTab')).opacity, document.getElementById('modeTab').classList.contains('away')]"
         p = Pad(b)
         p.line()
         p.pg.wait_for_timeout(300)
         p.pg.click("#padSpeed .rl-speed")
         waits.settle(p.pg, 500)
-        menu = [p.pg.evaluate(TOPS), p.pg.evaluate(AWAY)]
+        menu = [p.pg.evaluate(TOPS), pill.meets(p.pg)["ends"]]
         r = p.pg.locator("#padSpeed .rl-chips button[data-r='16']").bounding_box()
-        p.pg.mouse.click(r["x"] + r["width"] / 2, r["y"] + r["height"] / 2)      # (whatever is there: under the tabs, it was the tabs)
-        waits.until(p.pg, "() => !document.getElementById('modeTab').classList.contains('away')", "the tabs again", 6000)
-        waits.settle(p.pg, 500)
-        shut = [p.pg.evaluate("() => localStorage.getItem('skribl_replay_rate')"), p.pg.evaluate(AWAY)]
-        check("a desk's watching speeds open where the tabs stand, and the tabs give way: all eight are what a press on them meets, 16x is picked by one, and the tabs are there again as it shuts",
-              menu == [[True] * 8, ["0", True]] and shut == ["16", ["1", False]] and not p.errs, json.dumps([menu, shut, p.errs]))
+        p.pg.mouse.click(r["x"] + r["width"] / 2, r["y"] + r["height"] / 2)
+        p.pg.wait_for_timeout(300)
+        rate = p.pg.evaluate("() => localStorage.getItem('skribl_replay_rate')")
+        check("a desk's watching speeds, open: all eight are what a press on them meets, 16x is picked by one, and both words of the pill can be pressed beside them", menu == [[True] * 8, ["skribl", "bloob"]] and rate == "16" and not p.errs, json.dumps([menu, rate, p.errs]))
         p.ctx.close()
-        # A HINT ABOUT A BUTTON HANGS UNDER IT: "Tap Done when you're finished", at somebody's first line, lay on both tabs. (Shown to nobody who automates a
-        # browser, unless it is asked for.)
-        p = Pad(b, before=lambda g: g.add_init_script("window.__skriblTakeHintForce = true;"), **PHONE)
-        p.line(done=False)
-        waits.until(p.pg, "() => document.querySelector('.skribl-hint--under.in')", "the hint about Done")
-        waits.settle(p.pg, 500)
-        gave = p.pg.evaluate(AWAY)
-        p.pg.click("#recordBtn")
-        waits.until(p.pg, "() => !document.getElementById('modeTab').classList.contains('away')", "the tabs again", 6000)
-        waits.settle(p.pg, 500)
-        back = p.pg.evaluate(AWAY)
-        p.turn()
-        check("a hint that hangs under Done (somebody's first line) is not on the tabs: they give way while it is up, and are there again, to be pressed, once Done is", gave == ["0", True] and back == ["1", False] and not p.errs, json.dumps([gave, back, p.errs]))
-        p.ctx.close()
+        # WHILE A TAKE RECORDS its timer has the pill's place on a phone, as it had the word's, and gives it back at Done; a desk has room for both. And on the words' side
+        # the pill is there whatever records, since it is the way back.
+        got = {}
+        for where, kw in (("phone", PHONE), ("desk", DESK)):
+            p = Pad(b, before=lambda g: g.add_init_script("window.__skriblTakeHintForce = true;"), **kw)
+            SEE = "() => { const v = (q) => { const e = document.querySelector(q), r = e && e.getBoundingClientRect(); return !!r && r.width > 0 && getComputedStyle(e).visibility !== 'hidden'; }; return [v('#sidePill'), v('#recTimer'), v('#recordBtn')]; }"
+            p.line(done=False)
+            waits.until(p.pg, "() => document.querySelector('.skribl-hint--under.in')", "the hint about Done")
+            waits.settle(p.pg, 400)
+            got[where] = [p.pg.evaluate(SEE)]
+            p.pg.evaluate("() => skriblSide('bloob')")
+            waits.until(p.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'bloob'"), "the words, in the middle of a take")
+            waits.settle(p.pg, 400)
+            got[where].append(p.pg.evaluate(SEE)[:1] + pill.meets(p.pg)["ends"])
+            p.turn("skribl")
+            p.pg.click("#recordBtn")
+            waits.settle(p.pg, 600)
+            got[where].append(p.pg.evaluate(SEE))
+            p.turn()
+            got[where].append(p.errs)
+            p.ctx.close()
+        check("while a take records the timer and Done have the pill's place on a phone, and it is there again, to be pressed, at Done; on a desk both are there; and on the words' side it is always there, the way back",
+              got["phone"][0] == [False, True, True] and got["desk"][0] == [True, True, True] and all(got[w][1] == [True, "skribl", "bloob"] and got[w][2][0] and not got[w][3] for w in got), json.dumps(got))
         # A DRAWER OPENING BESIDE THE PAPER CARRIES IT, and half a pixel given to it on its way was a step back (18 of 40, on main after #1572).
         GO = """(open) => new Promise((ok) => { const f = document.querySelector('.canvas-wrap'), out = [], t0 = performance.now(); _padDrawerCtl.open(open ? 'draw' : null);
           const go = () => { out.push(f.getBoundingClientRect().left); if (performance.now() - t0 < 760) requestAnimationFrame(go); else ok(out); }; requestAnimationFrame(go); })"""

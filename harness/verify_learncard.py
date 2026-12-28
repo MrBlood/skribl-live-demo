@@ -862,13 +862,13 @@ with sync_playwright() as p:
 
             def ensure(q):
                 if not q.evaluate(OPEN):
-                    q.click("#tuneBtn")
+                    waits.tune(q)
                     q.wait_for_timeout(700)
             c, q = fresh(b, PHONE, route)
             got = []
             q.on("response", lambda r: got.append((r.url.split("?")[0], r.status)))
             cdp = c.new_cdp_session(q)
-            q.click("#tuneBtn")
+            waits.tune(q)
             q.wait_for_timeout(700)
             pressed, closed = {}, []
             for row, ctl, nm, line, rows, ex in ROWS:
@@ -938,7 +938,7 @@ with sync_playwright() as p:
             c.close()
             # On a desk: resting on a row grows its card; ? the same.
             c, q = fresh(b, DESK, route)
-            q.click("#tuneBtn")
+            waits.tune(q)
             q.wait_for_timeout(700)
             rest_row = ROWS[3] if name == "Pad" else ROWS[0]
             x, y = center(q, rest_row[0] + " .tune-name")

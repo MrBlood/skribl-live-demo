@@ -879,7 +879,7 @@ with sync_playwright() as p:
             pg.click("#menuSettingsItem")
         else:
             _seg = "#fps"              # Speed, in the Tune drawer
-            pg.click("#tuneBtn")
+            waits.tune(pg)
         pg.wait_for_timeout(400)
         _btns = pg.locator(f"{_seg} button")
         _n = _btns.count()
@@ -1853,7 +1853,7 @@ with sync_playwright() as p:
         _pg.emulate_media(forced_colors="active")
         _pg.goto(BASE + _path, wait_until="load")
         _pg.wait_for_timeout(700)
-        _pg.click("#tuneBtn")
+        waits.tune(_pg)
         _pg.wait_for_timeout(400)
         _st = _pg.evaluate(STATE, _seg)
         check(f"{_name}: under forced colours the selected option of {_seg} looks different from an unselected one",

@@ -250,9 +250,11 @@
       padTop = Math.max(edge, (H - rows.length * step) / 2);
       tall = Math.max(H, 2 * padTop + rows.length * step);
       rows.forEach(function (r, i) { r.y = padTop + (i * LINE + UP) * cap; });
-      field.style.paddingTop = padTop * f + 'px'; field.style.height = tall * f + 'px';
+      // (Words that fit their paper are just as tall as it is on the screen, whose height is a whole px where the drawing's own may not be: they went up by one under a finger.)
+      var foot = tall > H ? tall * k : Math.min(tall * k, paper.clientHeight || Infinity);
+      field.style.paddingTop = padTop * f + 'px'; field.style.height = foot / k * f + 'px';
       mirror.style.top = padTop * f + 'px'; mirror.style.left = edge * f + 'px';
-      page.style.height = tall * k + 'px';
+      page.style.height = foot + 'px';
       quiet.style.opacity = text ? '0' : '';
       return { from: was.length ? (wasTop - padTop) * k : 0, taller: tall !== wasTall };
     }
