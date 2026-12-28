@@ -1,8 +1,9 @@
 {% from 'skribl/_skribl_marks.html' import mark_templates %}{% set _own = skribl_brand and skribl_brand.mark %}{% set _brand_name = skribl_brand.label if _own else 'Skribl' %}{% set W = skribl_words(skribl_brand, true) %}{% set _back = skribl_brand and skribl_brand.back and not compose %}
 {#  THE PAPER'S BACK (FUTURE.md 6az, step 2): two tabs, and words of the flip's own,
-    on Flip's own page alone, as on the Pad's (skribl_editor.html). Not in a post,
-    nor over one already posted. #}
-{% set two_sides = not (compose or rewrap or reedit) %}
+    on Flip's own page and in a post whose host takes them, as in the Pad
+    (skribl_editor.html, and `bloob_goes` there). Not over one already posted. #}
+{% set two_sides = not (rewrap or reedit) and (not compose or bloob|default(false)) %}
+{% set bloob_goes = two_sides and (bloob|default(false) or (post_target|default(none) and post_target.bloob)) %}
 {% from 'skribl/_skribl_marks.html' import mark %}
 <!DOCTYPE html>
 {% import 'skribl/_skribl_homescreen.html' as hs with context %}
@@ -500,7 +501,7 @@
      flip is not as clean as pad"). One partial for both editors, as the export
      chooser is; lib/postsheet.js is its behaviour and shareSkribl drives it. #}
   {# Flip's drawings play rather than draw themselves, and the posted line says so. #}
-  {% with posted_line='Anyone with the link can watch it play.', wrap_row=true, plays_row='flip', bloob_line=two_sides %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
+  {% with posted_line='Anyone with the link can watch it play.', wrap_row=true, plays_row='flip' %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
   {# The box Text's words sit in before they are ink (its drawer is with the others). #}
   {% with text_from='flip', part='place' %}{% include 'skribl/_skribl_text.html' %}{% endwith %}
 
@@ -590,6 +591,7 @@
   <script src="{{ skribl_asset('lib/drawers.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/headerglass.js') }}" defer></script>
   {# The mode's word on its tab: where it stands on the page, and its colour (lib/modetab.js). It only watches. #}
+  <script src="{{ skribl_asset('lib/papertabs.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/modetab.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/autosavepill.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/toolshelf.js') }}" defer></script>

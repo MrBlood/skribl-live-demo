@@ -605,24 +605,31 @@
    * AND A DRAWER IN THE KEYBOARD'S PLACE (the same yes: "Aa puts the styles in the keyboard's place"): the tools stand on it as they do on the
    * keys, and the bar stays, since there is room for it. A paper that fits between the two stands in the middle of the room there is; a
    * taller one goes on under the tools (.bl-under).
+   * IN A FRAME OVER A PAGE (a post's editor) the keyboard is the page's to say, and a frame is told nothing of it: so it is asked of the outermost
+   * window there is, and read in this one's own px (lib/textwrite.js outer).
    *   o: { bar, stage, dock }  what moves (the stage holds the paper, and its tabs);  bloob  the one written on;  note(words)  for a report;
    *      lead    the px kept over the paper for its tabs (else what the stage has there);  tray()  a phone's open drawer, or null */
   function room(o) {
-    var KEY = 'skribl.keys', AIR = 8, up = false, tray = null, keys = 0, tall = 0, wide = 0, late = 0, v = window.visualViewport, sheet = o.bloob.view.parentNode, field = o.bloob.field;
-    try { var kept = JSON.parse(localStorage.getItem(KEY) || 'null'); if (kept && kept.w === window.innerWidth) keys = kept.h; } catch (e) {}
-    function seen() { return v ? { top: v.offsetTop, foot: v.offsetTop + v.height, keys: tall - v.height } : { top: 0, foot: window.innerHeight, keys: 0 }; }
+    var out = T.outer ? T.outer() : { w: window, off: 0 }, W = out.w, framed = W !== window;
+    var KEY = 'skribl.keys', AIR = 8, up = false, tray = null, keys = 0, tall = 0, wide = 0, late = 0, v = W.visualViewport, sheet = o.bloob.view.parentNode, field = o.bloob.field;
+    try { var kept = JSON.parse(localStorage.getItem(KEY) || 'null'); if (kept && kept.w === W.innerWidth) keys = kept.h; } catch (e) {}
+    function seen() {
+      if (!v) return { top: 0, foot: window.innerHeight, keys: 0 };
+      if (framed) out = T.outer();
+      return { top: v.offsetTop - out.off, foot: v.offsetTop - out.off + v.height, keys: tall - v.height };
+    }
     // Where a thing is LAID OUT, whatever is moving it and however far it has got (a box being moved is read half way).
     function laid(e) { var p = e.offsetParent || document.body; return p.getBoundingClientRect().top + p.clientTop - (p === document.body ? 0 : p.scrollTop) + e.offsetTop; }
     function within(e, into) { var y = 0; while (e && e !== into) { y += e.offsetTop; e = e.offsetParent; } return y; }
     function to(e, y, gone) { if (!e) return; e.style.transform = y ? 'translateY(' + y + 'px)' : ''; e.classList.toggle('bl-away', !!gone); }
     function hold() {      // (the page itself holds still: what a phone moves to show the field is put back before it is painted)
-      if (up && (window.scrollY || (v && v.offsetTop))) window.scrollTo(0, 0);
+      if (up && (window.scrollY || (!framed && v && v.offsetTop))) window.scrollTo(0, 0);
     }
-    function set(foot, keys) {
+    function set(foot, keys, top0) {      // (`top0`: where what can be seen begins, in a frame whose page a phone has moved)
       var c = document.body.classList, at = within(sheet, o.stage), lead = o.lead == null ? at : o.lead, h = sheet.offsetHeight;
       c.toggle('bl-typing', keys); c.toggle('bl-tray', !keys);
       if (o.bar) { if (keys) to(o.bar, -(laid(o.bar) + o.bar.offsetHeight + AIR), true); else to(o.bar, 0); }
-      var lid = (keys || !o.bar ? 0 : laid(o.bar) + o.bar.offsetHeight) + AIR + lead, floor = foot - o.dock.offsetHeight - AIR;
+      var lid = (keys || !o.bar ? top0 || 0 : laid(o.bar) + o.bar.offsetHeight) + AIR + lead, floor = foot - o.dock.offsetHeight - AIR;
       var top = keys || h > floor - lid ? lid : Math.round(lid + (floor - lid - h) / 2);
       to(o.stage, top - at - laid(o.stage)); to(o.dock, foot - laid(o.dock) - o.dock.offsetHeight);
       c.toggle('bl-under', top + h > floor + AIR); o.dock.style.setProperty('--bl-below', Math.max(0, tall - foot + o.dock.offsetHeight) + 'px'); o.dock.style.setProperty('--bl-out', -Math.round(o.dock.getBoundingClientRect().left) + 'px');
@@ -633,14 +640,14 @@
       to(o.bar, 0); to(o.stage, 0); to(o.dock, 0); o.bloob.seen(null);
     }
     function go(why) {
-      if (v && window.innerWidth !== wide) { wide = window.innerWidth; tall = 0; }
-      if (v) tall = Math.max(tall, window.innerHeight, v.height);
+      if (v && W.innerWidth !== wide) { wide = W.innerWidth; tall = 0; }
+      if (v) tall = Math.max(tall, W.innerHeight, v.height);
       var s = seen(), on = document.activeElement === field, here = s.keys > 80;
-      if (on && here) { if (Math.abs(keys - s.keys) > 1) { keys = s.keys; try { localStorage.setItem(KEY, JSON.stringify({ w: window.innerWidth, h: keys })); } catch (e) {} } }
+      if (on && here) { if (Math.abs(keys - s.keys) > 1) { keys = s.keys; try { localStorage.setItem(KEY, JSON.stringify({ w: W.innerWidth, h: keys })); } catch (e) {} } }
       var was = up || tray;
       up = on && (here || (late && keys > 0));
       tray = !up && o.tray ? o.tray() : null;
-      if (up) { set(here ? s.foot - (s.top || 0) : tall - keys, true); hold(); }
+      if (up) { set(!here ? tall - keys - out.off : framed ? s.foot : s.foot - (s.top || 0), true, framed ? Math.max(0, s.top) : 0); hold(); }
       else if (tray) set(laid(tray) - AIR, false);
       else if (was) rest();
       if (o.note) o.note(why + ' seen ' + Math.round(s.foot - s.top) + '@' + Math.round(s.top) + ' of ' + tall + ' page ' + Math.round(window.scrollY) + (on ? ' writing' : '') + (up ? ' up' : ''));
@@ -649,7 +656,11 @@
       clearTimeout(late); late = setTimeout(function () { late = 0; if (seen().keys < 80) keys = 0; go('no keys'); }, 2200); go('focus');
     });
     field.addEventListener('blur', function () { clearTimeout(late); late = 0; setTimeout(function () { go('blur'); }, 0); });
-    if (v) { v.addEventListener('resize', function () { go('resize'); }); v.addEventListener('scroll', function () { hold(); go('scroll'); }); }
+    function resized() { go('resize'); }
+    function moved() { hold(); go('scroll'); }
+    function hear(on) { [['resize', resized], ['scroll', moved]].forEach(function (q) { v[on ? 'addEventListener' : 'removeEventListener'](q[0], q[1]); }); }
+    // (Another window's: let go as this page goes, so it never calls into a page that has gone.)
+    if (v) { hear(true); if (framed) { window.addEventListener('pagehide', function () { try { hear(false); } catch (e) {} }); window.addEventListener('pageshow', function (e) { if (e.persisted) hear(true); }); } }
     window.addEventListener('scroll', hold, { passive: true });
     go('begin');
     return { isUp: function () { return up; }, go: go, rest: rest };

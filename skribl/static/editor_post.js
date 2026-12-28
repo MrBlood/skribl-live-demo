@@ -46,7 +46,6 @@
     },
     onOpen: () => {
       pendingLocalId = null; openChips(false); renderSpeed();
-      bloob.sheet();   // (the words on the back of its paper: _skribl_bloob_keep.html)
       baseDecoded().then((late) => { if (late && ui.isOpen()) ui.repaint(); });   // (baseDecoded, below)
       // A whole song is squeezed while its title is typed, once the sheet is
       // up (lib/postedaudio.js ready): Post then sends it at once.
@@ -62,6 +61,8 @@
       const b = speedSeg.querySelector('button[data-speed="' + cur + '"]');
       return b ? b.textContent.trim() : null;
     },
+    // ITS OWN WORDS, and who they are for (lib/postsheet.js, ITS BLOOB; _skribl_bloob_keep.html).
+    bloob: () => bloob,
     // PLAYS, ONCE OR ON A LOOP (lib/postsheet.js syncPlays): app.js's
     // authorLoop, which serializeSkribl() posts as `playLoop`.
     plays: { get: () => authorLoop, set: (on) => { authorLoop = !!on; } },
@@ -687,7 +688,9 @@
       if (cropped && follow && follow.at && musicTempo) music.tempo = Object.assign({}, musicTempo, { phase: musicTempo.phase - by });
       media.setMusic(music);
     }
-    return payload;
+    // ITS OWN WORDS, on the back of its paper (FUTURE.md 6az), where a post made here takes them: how they are written, and who they are for.
+    await bloob.ready();
+    return bloob.into(payload);
   }
 
   /* A GIFT'S TUNE (Wrap, step 4; ?tune=1, the Add a tune layer,

@@ -1610,7 +1610,9 @@ def register(bp, skribl_blueprint="skribl"):
         # piece moves from Working on to Released, never both and never
         # neither. Only the poster's own draft, and only for art; one already
         # gone, or never theirs, changes nothing (skribl.drop_draft).
-        released = body.get("draft") if art else None
+        # AND NEVER WITH WORDS THE POST HAS NOT: said to be on its back and
+        # not kept (`made.bloob`), they are in the draft alone, so it stays.
+        released = body.get("draft") if art and (made.bloob or not drawing.get("bloob")) else None
         if isinstance(released, str) and 0 < len(released) <= 32:
             from skribl import drop_draft
             drop_draft(me.public_id, released)

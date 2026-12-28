@@ -1288,6 +1288,7 @@
 
     var pad = window.SkriblComposeHost.create({
       editor: o.editor,
+      bloob: wrap.hasAttribute('data-bloob'),      // (its posts take a drawing's own words: _compose.html)
       frame: frame,
       src: wrap.getAttribute('data-compose'),
       onOpen: function () {

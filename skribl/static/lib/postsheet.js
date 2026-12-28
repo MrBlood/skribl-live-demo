@@ -760,6 +760,108 @@
       changed();
     });
 
+    /* ITS BLOOB, ITS OWN WORDS (FUTURE.md 6az, step 3; the look the owner
+     * agreed to, Dec 27). cfg.bloob() is the page's keeper of them
+     * (_skribl_bloob_keep.html). Where the posts made here take them, the
+     * sheet asks who they are for, "Goes with it" or "Just for me", and its
+     * picture has the paper's own two tabs, so they are read over as they
+     * will be. Where they do not, one line says that they stay. */
+    var staysLine = $('postBloob'), forRow = $('postItsBloob'), forSeg = $('postItsBloobSeg'), forHint = $('postItsBloobHint');
+    function keeper() { return cfg.bloob ? cfg.bloob() : null; }
+    function forSay(who) {
+      forSeg.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-who') === who); });
+      forHint.textContent = forHint.getAttribute('data-' + who);
+    }
+    function syncBloob() {
+      var B = keeper(), any = !!(B && B.kept());
+      if (staysLine) staysLine.hidden = !any;
+      if (forRow) {
+        forRow.hidden = !any;
+        if (any) forSay(B.who());
+        if (any && window.SkriblSegSlider) window.SkriblSegSlider.track(forSeg);
+      }
+      sidesShow(any);
+      // (Made while the title is typed, so Post sends them at once.)
+      if (any && B.goes) setTimeout(function () { B.ready(); }, 600);
+    }
+    if (forSeg) forSeg.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-who]'), B = keeper();
+      if (!b || !B || posting || b.classList.contains('on')) return;
+      settle([forHint], function () { B.choose(b.getAttribute('data-who')); forSay(B.who()); });
+    });
+    /* The picture's two sides: the tabs are the paper's own, its colour and its
+     * edge, and the words are laid on it when they are asked for. It opens on
+     * the drawing. */
+    var tabsTpl = $('postTabsTpl'), two = null;
+    function sidesShow(on) {
+      var T = window.SkriblPaperTabs;
+      if (!on || !tabsTpl || !T || previewFrame.style.display === 'none') {
+        if (two) { sideNow(); two.tabs.hidden = true; }
+        return;
+      }
+      if (!two) {
+        previewFrame.parentNode.insertBefore(tabsTpl.content.cloneNode(true), previewFrame);
+        two = { tabs: $('postTabs'), box: document.createElement('div'), up: 0, want: 0, going: false, end: null, on: null };
+        two.box.className = 'post-words';
+        two.box.hidden = true;
+        previewFrame.appendChild(two.box);
+        two.tabs.addEventListener('click', function (e) {
+          var b = e.target.closest('.mode-side');
+          if (b) sideTo(b.getAttribute('data-side') === 'bloob' ? 1 : 0);
+        });
+      }
+      sideNow();
+      two.tabs.hidden = false;
+      T.cut(two.tabs);
+      previewFrame.style.setProperty('--post-wide', two.tabs.offsetWidth + 24 + 'px');      // (a tall picture is as wide as they are: styles.css)
+      var bg = /(\d+)\D+(\d+)\D+(\d+)/.exec(getComputedStyle(previewFrame).backgroundColor) || [0, 246, 242, 234];
+      bg = [+bg[1], +bg[2], +bg[3]];
+      two.ink = T.ink(bg);
+      two.tabs.style.setProperty('--tab-fill', 'rgb(' + bg.join(', ') + ')');
+      two.tabs.style.setProperty('--tab-ink', two.ink);
+    }
+    function sideNow() {
+      two.want = 0;
+      if (two.end) two.end();
+      if (two.up) sideUp(0);
+    }
+    function sideUp(k) {
+      two.up = k;
+      window.SkriblPaperTabs.set(two.tabs, k);
+      previewImg.style.visibility = k ? 'hidden' : '';
+      two.box.hidden = !k;
+      if (!k && two.on) { two.on.off(); two.on = null; }
+    }
+    /* THE WORDS ARE WHAT WILL GO: written as a post keeps them, by what a
+     * watcher will have (lib/bloobwatch.js). Their files may not come, on a
+     * weak signal: then they are here to read in plain letters, as they would
+     * be there. */
+    function sideWords() {
+      var B = keeper(), W = window.SkriblBloobWatch, d = B && B.kept();
+      two.box.hidden = false;
+      if (W && d) two.on = W.on(two.box, { text: d.text, as: B.written() }, { ink: two.ink });
+      else { two.box.textContent = d ? d.text : ''; two.box.style.color = two.ink; }
+    }
+    function sideTo(k) {
+      two.want = k;
+      if (two.going || two.up === k) return;
+      two.going = true;
+      var tab = two.tabs.querySelector('[data-side="bloob"]'), slow = setTimeout(function () { tab.setAttribute('aria-busy', 'true'); }, 200);
+      (k ? keeper().ready() : Promise.resolve()).then(function () {
+        clearTimeout(slow);
+        tab.removeAttribute('aria-busy');
+        if (two.want !== k || overlay.hidden) { two.going = false; if (two.want !== two.up && !overlay.hidden) sideTo(two.want); return; }
+        if (k) sideWords();
+        previewImg.style.visibility = '';
+        two.end = window.SkriblPaperTabs.glide({ tabs: two.tabs, frame: previewFrame, sides: [previewImg, two.box], still: still() }, two.up, k, function () {
+          two.end = null;
+          two.going = false;
+          sideUp(k);
+          if (two.want !== k) sideTo(two.want);
+        });
+      });
+    }
+
     function open() {
       setState('idle');
       if (cfg.onOpen) cfg.onOpen();
@@ -798,6 +900,7 @@
       }
       clearTimeout(closeTimer);
       overlay.hidden = false;
+      syncBloob();
       keepBar();
       capHand = false; captionInput.style.height = ''; fitCaption(true);   // the caption fits its words again
       footEdge();

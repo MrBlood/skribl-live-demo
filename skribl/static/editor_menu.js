@@ -404,8 +404,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // The store has answered, and has no paper of this drawing's (editor_draft.js _none).
     gone: function () { return typeof _none !== 'undefined' && _none.wrap; },
     paperOwed: function () { return wrapOwed(); },
-    // Something of the piece is in no post: its words (_skribl_bloob_keep.html). Released, it stays in the Studio too.
-    unposted: function () { return typeof bloob !== 'undefined' && !!bloob.kept(); },
+    // Something of the piece would be in no post: its words, where the posts made here take none (_skribl_bloob_keep.html). Released, it stays in the Studio too.
+    unposted: function () { return typeof bloob !== 'undefined' && bloob.stays(); },
     thumbnail: function () { return bloob.small() || (window.skriblPreviewCanvas ? window.skriblPreviewCanvas() : document.getElementById('canvas')); },
     otherUrl: function () { var a = document.getElementById('flipBtn'); return a ? a.getAttribute('href') : null; },
     closeMenu: function () { if (typeof closeMenu === 'function') closeMenu(true); },

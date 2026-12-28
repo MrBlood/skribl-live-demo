@@ -24,9 +24,10 @@
   var V = window.SKRIBL_VENDOR;
   V.bloobcss = {{ skribl_asset('bloob.css') | tojson }};
   V.bloob = {{ skribl_asset('lib/bloob.js') | tojson }};
+  V.bloobwatch = {{ skribl_asset('lib/bloobwatch.js') | tojson }};
   V.bloobside = {{ skribl_asset('lib/bloobside.js') | tojson }};
   V.bloobhere = {{ skribl_asset(side_script) | tojson }};
-  var ALL = ['textlook', 'bloob', 'bloobside', 'bloobhere'], coming = null, asked = '';
+  var ALL = ['textlook', 'bloob', 'bloobwatch', 'bloobside', 'bloobhere'], coming = null, asked = '';
   function sheet() {
     return new Promise(function (ok, no) {
       var l = document.getElementById('bloobCss');
@@ -37,7 +38,7 @@
       document.head.appendChild(l);
     });
   }
-  {#- All four at once, run in this order (async = false), and all four again where one did not come: each only says what it is, and the last starts
+  {#- All of them at once, run in this order (async = false), and all again where one did not come: each only says what it is, and the last starts
       them, if it has them all. NEVER THROUGH A `preload`: the iPhone's engine keeps one that failed, and every later asking for the same file is
       answered with it, so once lost it was lost until the page was opened again. #}
   function script(n) {
@@ -60,7 +61,7 @@
   window.skriblSide = function (to, itself) {
     asked = to;
     if (to !== 'bloob' && !window.SkriblSides) return Promise.resolve(true);      // (the drawing's side is up: nothing has been turned)
-    var tab = document.querySelector('.mode-side[data-side="bloob"]'), slow = setTimeout(function () { if (tab) tab.setAttribute('aria-busy', 'true'); }, 200);
+    var tab = document.querySelector('#modeTab [data-side="bloob"]'), slow = setTimeout(function () { if (tab) tab.setAttribute('aria-busy', 'true'); }, 200);
     var on = false, began = ['pointerdown', 'keydown'], go = function (e) { if (!(e.target.closest && e.target.closest('.mode-pair'))) on = true; };
     if (!window.SkriblSides) began.forEach(function (k) { document.addEventListener(k, go, true); });
     function done() { clearTimeout(slow); if (tab) tab.removeAttribute('aria-busy'); began.forEach(function (k) { document.removeEventListener(k, go, true); }); }

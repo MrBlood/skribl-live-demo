@@ -164,15 +164,18 @@
     </section>
   </div>
 </div>
-<div class="facepad" id="composePad" hidden data-lost="{{ site_words.network }}" data-back="Back" data-compose="{{ url_for(skribl_bp ~ '.skribl_editor', compose=1) }}"
-     data-files="{{ url_for(skribl_bp ~ '.skribl_pad_files', compose=1) }}" data-bring="{{ skribl_asset('lib/bringpad.js') }}" data-sw="{{ url_for(skribl_bp ~ '.skribl_sw') }}" data-scope="{{ pad_scope }}">
+{#  data-bloob: a post here takes its drawing's own words (compose.py
+    takes_bloobs), so the paper in both of Make's editors has its back
+    (Skribl's lib/composehost.js; never drawing back on somebody). #}
+<div class="facepad" id="composePad" hidden data-lost="{{ site_words.network }}" data-back="Back" data-compose="{{ url_for(skribl_bp ~ '.skribl_editor', compose=1) }}"{{ ' data-bloob' if post_bloobs }}
+     data-files="{{ url_for(skribl_bp ~ '.skribl_pad_files', compose=1, bloob=1 if post_bloobs else None) }}" data-bring="{{ skribl_asset('lib/bringpad.js') }}" data-sw="{{ url_for(skribl_bp ~ '.skribl_sw') }}" data-scope="{{ pad_scope }}">
   <div class="facepad-scrim"></div>
   <div class="facepad-sheet" role="dialog" aria-modal="true" aria-label="Draw for your post">
     <p class="facepad-wait">Opening the Pad…</p>
     <iframe class="facepad-frame" title="The Pad: draw for your post"></iframe>
   </div>
 </div>
-<div class="facepad" id="composeFlip" hidden data-lost="{{ site_words.network }}" data-back="Back" data-compose="{{ url_for(skribl_bp ~ '.skribl_flip', compose=1) }}">
+<div class="facepad" id="composeFlip" hidden data-lost="{{ site_words.network }}" data-back="Back" data-compose="{{ url_for(skribl_bp ~ '.skribl_flip', compose=1) }}"{{ ' data-bloob' if post_bloobs }}>
   <div class="facepad-scrim"></div>
   <div class="facepad-sheet" role="dialog" aria-modal="true" aria-label="Make a flip for your post">
     <p class="facepad-wait">Opening Flip…</p>

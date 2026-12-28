@@ -65,6 +65,23 @@ def sign_in_to_post():
     }
 
 
+def takes_bloobs():
+    """WHETHER A POST HERE TAKES ITS DRAWING'S OWN WORDS, its Bloob (FUTURE.md
+    6az, step 3), so whether the editors offer it: the second tab in a post's
+    Pad and Flip, and the Post sheet's "Goes with it" or "Just for me".
+    SKRIBL_SOCIAL_BLOOBS in the app's config or its environment, OFF until a
+    post shows them too: the sheet says "Anyone who can see the drawing can
+    read it", and until then nobody could. (What a post was handed is kept
+    either way: posts.post_new.)"""
+    import os
+    from flask import current_app
+    from .drawback import _ON
+    v = current_app.config.get("SKRIBL_SOCIAL_BLOOBS")
+    if v is None:
+        v = os.environ.get("SKRIBL_SOCIAL_BLOOBS", "")
+    return str(v).strip().lower() in _ON
+
+
 def skribl_post_target(editor_path):
     """WHERE THE SITE'S PEOPLE POST FROM SKRIBL'S OWN PAGES (the map, part
     three, decision 8: Skribl's own app at blooby.app; docs/SOCIAL-SITE.md
@@ -89,6 +106,7 @@ def skribl_post_target(editor_path):
         "token": {"header": CSRF_HEADER, "value": csrf_token() if me is not None else ""},
         "signin_url": url_for("social.signin", next=editor_path + "?post=1"),
         "add_url": url_for("social.home", make="handed"),
+        "bloob": takes_bloobs(),
         "words": dict(sign_in_to_post(), art=W["art_as"], post=W["art_add"], line=W["art_line"],
                       button=W["art_as"], busy=W["posting"], untitled=W["art_untitled"], refused=refused),
     }

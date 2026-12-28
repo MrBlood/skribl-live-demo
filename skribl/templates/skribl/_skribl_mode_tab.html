@@ -29,16 +29,21 @@
    buttons: a press turns the paper over (window.skriblSide,
    _skribl_vendor.html). Each is as wide as its word needs in whatever face the
    phone draws: the word lays the tab out, and lib/modetab.js cuts the shape to
-   it after. Everywhere the Pad draws something for something else (a post, a
-   face, a wrapping paper, Your hand) it is the one tab, as before. #}
-{% if mode_pair|default(false) %}
-<div class="mode-pair" id="modeTab" role="group" aria-label="The two sides of the paper" hidden>
-  {% for side, word, on in (('skribl', mode_word|capitalize, true), ('bloob', 'Bloob', false)) %}
+   it after. Everywhere the Pad draws something for something else (a face, a
+   wrapping paper, a comment, Your hand) it is the one tab, as before. And the
+   Post sheet's picture of the paper has the same two (paper_tabs,
+   _skribl_post.html), so the words are read over before they go. #}
+{% macro paper_tabs(first, id) %}
+<div class="mode-pair" id="{{ id }}" role="group" aria-label="The two sides of the paper" hidden>
+  {% for side, word, on in (('skribl', first, true), ('bloob', 'Bloob', false)) %}
   <button type="button" class="mode-side{{ ' on' if on }}" data-side="{{ side }}" aria-pressed="{{ 'true' if on else 'false' }}"{% if not on %} aria-label="Bloob, the words on the back of your drawing"{% endif %}>
     <svg aria-hidden="true" focusable="false"><path class="ms-body"/><path class="ms-join"/><path class="ms-light"/><path class="ms-foot"/><path class="ms-line"/></svg><span>{{ word }}</span>
   </button>
   {% endfor %}
 </div>
+{% endmacro %}
+{% if mode_pair|default(false) %}
+{{ paper_tabs(mode_word|capitalize, 'modeTab') }}
 {% else %}
 <span class="mode-tab" id="modeTab" aria-hidden="true" hidden>
   <svg viewBox="0 0 70 17" preserveAspectRatio="none" focusable="false" aria-hidden="true">

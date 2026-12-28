@@ -1190,11 +1190,13 @@ function wordsWaiting(){
 }
 /* THE BLOOB: A FLIP'S OWN WORDS, ON THE BACK OF ITS PAPER (FUTURE.md 6az): one for the whole of it, never one a page. ONE KEEPER FOR
    BOTH EDITORS, in the page itself: what they are, where they go and where they do not are said there (_skribl_bloob_keep.html). Here is
-   only what Flip knows. In every copy serializeFlip makes, all of them the person's own; in no post, link or host's hands until posting
-   them is built (buildSharePayload, and the sheet's `under`).
-   (...or a plain one, for a page from just before there was a keeper, its files the new ones already: what a copy brought is said again.) */
-const bloob = (window.SkriblBloobKeep || ((ed, b = null) => ({ kept: () => b, laid: (x) => { b = x || null; }, typed: (x) => { b = x; ed.save(); }, real: (x) => x || null,
-  said: () => (b ? { bloob: b } : {}), always: (d) => d, small: () => null, rests(){}, side(){}, again(){}, sheet(){} })))({
+   only what Flip knows. In every copy serializeFlip makes, all of them the person's own; in a post only as its maker said on the sheet
+   (buildSharePayload), and in nothing else that is handed on (the sheet's `under`).
+   (A page from just before may have no keeper, or an older one, its files the new ones already: what it has not is said plainly here, and what a
+   copy brought is said again.) */
+const bloob = ((ed, b = null) => Object.assign({ goes: false, kept: () => b, laid: (x) => { b = x || null; }, typed: (x) => { b = x; ed.save(); }, real: (x) => x || null,
+  said: () => (b ? { bloob: b } : {}), always: (d) => d, small: () => null, rests() {}, side() {}, again() {}, ready: () => Promise.resolve(), into: (p) => p, posted() {},
+  only() { return !!this.kept(); }, stays() { return !!this.kept(); } }, window.SkriblBloobKeep && window.SkriblBloobKeep(ed)))({
   // (New's way back would write over them, and has no end: a line drawn ends it too.)
   save: () => { if(clearFramesBackup && clearFramesBackup.media) invalidateClearUndo(); scheduleSave(); },
   soon: () => { if(_flipDirty) saveWhenLifted(); },
@@ -7513,7 +7515,7 @@ document.addEventListener('DOMContentLoaded', () => {
     pending: () => _mediaFetchPending || !!flipWrap.seeking() || !!_pillPending() || flipMediaBusy(),
     gone: () => _storeSaid,   // (the store has answered, so a paper still to come is one it has not)
     paperOwed: () => flipWrap.owed(),
-    unposted: () => !!bloob.kept(),   // its words are in no post: released, it stays in the Studio too
+    unposted: () => bloob.stays(),   // its words would be in no post: released, it stays in the Studio too
     thumbnail: () => { const w=bloob.small(); if(w) return w; const c=document.createElement('canvas'); c.width=CW; c.height=CH;
       drawFrameTo(c.getContext('2d'), posterPage()); return c; },
     otherUrl: () => { const a=document.getElementById('padBtn'); return a ? a.getAttribute('href') : null; },
@@ -7546,6 +7548,7 @@ let sharing=false;
    payload is built. One nothing here can make small, too big as it is, throws
    with the words for the sheet (`say`). */
 async function songReady(){
+  await bloob.ready();      // (and how the words on its back are written, for a post that takes them)
   if(window._skriblDecodePending){ try{ await window._skriblDecodePending; }catch(_){} }
   const PA=window.SkriblPostedAudio, song=_loopNow();
   if(!musicData || !musicEnabled || _db || !PA || !PA.isLong(song)) return;
@@ -7651,7 +7654,8 @@ function buildSharePayload(){
   if (_db){ const _own = dbCard(true); if (_own) _payload.thumbnailOwn = _own; }
   /* ...and the TILE: his lines cut close, as the Pad's (lib/postedcard.js tile). */
   if (_db){ const _tile = dbAnswerTile(); if (_tile) _payload.thumbnailTile = _tile; }
-  return _payload;
+  /* ITS OWN WORDS (THE BLOOB), where a post made here takes them, as the Pad's. */
+  return bloob.into(_payload);
 }
 
 /* WHICH PAGE THE CARD SHOWS, and why it is not simply page 0. The in-post
@@ -8006,8 +8010,8 @@ var postUI = window.SkriblPostSheet ? window.SkriblPostSheet.attach({
   // Opened by its host (a Change under a draw-back, Wrap it again), as Add
   // opened it: nothing plays under it (openShareCompose).
   onOpen: () => { if(playing) stop();
-    bloob.sheet();   // (the words on its back: _skribl_bloob_keep.html)
     setTimeout(() => { songReady().catch(() => {}); }, 600); },   // a whole song, squeezed while its title is typed
+  bloob: () => bloob,      // (the words on its back, and who they are for: _skribl_bloob_keep.html)
   // Its words, its wrap and Plays are saved as they are chosen, as the Pad's.
   changed: () => scheduleSave()
 }) : null;
@@ -13661,7 +13665,7 @@ if(window.SkriblKeep) window.SkriblKeep.attach({
   first: () => {
     const lines = [];
     for(const f of frames){ if(lines.length > 23) break; for(const q of f.strokes) if(q.start && lines.push(q) > 23) break; }
-    return { at: (flipTakes[0] || {}).at, n: frames.reduce((n, f) => n + f.strokeGroups.length, 0), lines };
+    return { at: (flipTakes[0] || {}).at, n: frames.reduce((n, f) => n + f.strokeGroups.length, 0), lines, bloob: bloob.kept() };
   },
   shape: () => CW + 'x' + CH + 'x' + frames.length,
   text: () => JSON.stringify(serializeFlip({ media: false, recipes: true, pack: true })),

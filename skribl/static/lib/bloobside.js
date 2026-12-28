@@ -3,13 +3,10 @@
  * A drawing is on one side of its paper and its words, its Bloob, on the other: the same paper, the same shape, the same
  * place. Two tabs on its top edge say which side is up (lib/modetab.js stands them there), and a press on the other turns it
  * over. Turned over, the tools are the words' own. The typing itself is lib/bloob.js; this is what stands round it: the
- * glide, the tools and their drawers, Play, the keys and the keyboard. One file for the Pad and Flip; what only an editor
+ * tools and their drawers, Play, the keys and the keyboard. One file for the Pad and Flip; what only an editor
  * knows it hands over (`ed`, below). It comes after the page (_skribl_sides.html).
  *
- * GLIDE (the owner's pick of six ways): the paper's OWN TAB slides along its edge to the word that was pressed, the letters
- * turning to ink exactly where it passes, and the drawing moves aside with it. Nothing is covered and nothing is undone.
- * Every piece of it is one animation from the same first frame, so a late phone starts late and does not jump; with no
- * motion wanted it is simply the other side.
+ * THE GLIDE from one side to the other is lib/papertabs.js's.
  *
  * THE DRAWING IS LEFT AS IT IS: its layer stands aside, unseen and out of reach, and nothing here writes a line of it. What
  * is typed is told to the editor (ed.changed), which keeps it with the drawing.
@@ -24,18 +21,17 @@
  *                       shows of a side is the other's from its first frame;  ed.turned(to)  it has landed
  *     ed.changed(b)     { v, at, text, look }, or null when there are no words;  ed.rests()  the writing has stopped
  *     ed.full(n)        the paper holds n letters, and what was typed or pasted fills it
- *     ed.hand()         Make yours and Edit your hand: go there, to come back to the words
+ *     ed.hand(back)     Make yours and Edit your hand: go there, to come back to the words; true where it opened over this page (a post's
+ *                       editor, which keeps nothing for the trip), and `back` once it has gone
  *     ed.free(target)   a key pressed there is a control's own (a button reached by Tab keeps Space)
  *     ed.places()       the drawing's own tools, first to last: on a phone the words' stand where they do
  */
 (function () {
   'use strict';
   var T = window.SkriblText, B = window.SkriblBloob, doc = document;
-  if (!T || !B) return;
-  var MS = 480, STEPS = 30, LOOK = 'skribl.bloob.look', HAND = 'skribl.bloob.hand';
+  if (!T || !B || !window.SkriblPaperTabs) return;
+  var LOOK = 'skribl.bloob.look', HAND = 'skribl.bloob.hand';
 
-  // As a thing let go on a smooth table comes to rest: off at once, a long soft landing, no bounce.
-  function settle(x) { return (1 - (1 + 7.5 * x) * Math.exp(-7.5 * x)) / (1 - 8.5 * Math.exp(-7.5)); }
   function el(tag, cls, into, html) { var e = doc.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; if (into) into.appendChild(e); return e; }
   function icon(d, more) { return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + (more || '') + '</svg>'; }
   // (The two letters are Print's own strokes.)
@@ -209,7 +205,12 @@
       try { back = sessionStorage.getItem(HAND); if (back === 'back') sessionStorage.removeItem(HAND); } catch (e) { return; }
       if (back === 'back' && T.handCount() && words.look().style !== 'yours') wear({ style: 'yours' });
     }
-    function toHand() { try { sessionStorage.setItem(HAND, '1'); } catch (e) { /* it comes back to the drawing */ } ed.hand(); }
+    function toHand() {
+      ed.drawers.open(null);
+      try { sessionStorage.setItem(HAND, '1'); } catch (e) { /* it comes back to the drawing */ }
+      if (!ed.hand(function () { if (T.handCount()) wear({ style: 'yours' }); else sync(); })) return;
+      try { sessionStorage.removeItem(HAND); } catch (e) { /* nothing was left */ }
+    }
     [dock, styleBox, sizeBox, inkBox].forEach(function (box) {
       // A press on a tool keeps the caret, and so a phone's keyboard, where they are.
       box.addEventListener('mousedown', function (e) { if (doc.activeElement === field && !/^(INPUT|SELECT)$/.test(e.target.tagName)) e.preventDefault(); });
@@ -327,7 +328,6 @@
       aside.forEach(function (c) { c.inert = on; }); dock.inert = !on;
       body.classList.toggle('on-bloob', on);
     }
-    function tabs(k) { [].forEach.call(ed.tabs.querySelectorAll('.mode-side'), function (b, i) { b.classList.toggle('on', i === k); b.setAttribute('aria-pressed', String(i === k)); }); }
     function turn(to) {
       want = to === 'bloob' ? 1 : 0;
       if (busy || want === side) return;
@@ -352,8 +352,10 @@
         paper.style.visibility = '';
         reach(!!k); sync();
         if (ed.turning) ed.turning(k ? 'bloob' : 'skribl');
-        glide(was, k, function () {
-          tabs(k);
+        body.classList.add('bl-turning');
+        landing = window.SkriblPaperTabs.glide({ tabs: ed.tabs, frame: ed.frame, sides: [ed.layer, paper], along: aside.slice(1), still: still.matches }, was, k, function () {
+          landing = null; body.classList.remove('bl-turning');
+          window.SkriblPaperTabs.set(ed.tabs, k);
           aside.forEach(function (c) { c.style.visibility = k ? 'hidden' : ''; });
           if (!k) {
             paper.hidden = true;
@@ -379,49 +381,14 @@
       if (c) c.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, composed: true, pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary, pressure: e.pressure, width: e.width, height: e.height,
         button: e.button, buttons: e.buttons, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey, metaKey: e.metaKey }));
     }, true);
-    function glide(from, to, done) {
-      var both = [].slice.call(ed.tabs.querySelectorAll('.mode-side')), w = both[0].offsetWidth, at = both.map(function (b) { return b.offsetLeft; }), way = to ? -1 : 1;
-      if (still.matches || !paper.animate || !w) return done();
-      aside.forEach(function (c) { c.style.visibility = ''; });
-      // The paper's own tab, on its way: its letters stay where they are, and are ink only inside it.
-      var m = el('div', 'mode-move', ed.tabs, '<span class="mode-side on" style="width:' + w + 'px"></span><div class="mode-lens"><div class="mode-said">' +
-        both.map(function (b, i) { return '<span class="mode-side on" style="left:' + at[i] + 'px;width:' + w + 'px"><span>' + b.lastElementChild.textContent + '</span></span>'; }).join('') + '</div></div>');
-      m.setAttribute('aria-hidden', 'true'); m.style.width = w + 'px';
-      m.firstChild.appendChild(both[from].querySelector('svg').cloneNode(true));
-      both.forEach(function (b, i) { b.classList.remove('on'); b.setAttribute('aria-pressed', String(i === to)); });
-      // (A drawing magnified reaches past its paper: it goes as far as takes it all off.)
-      var f = ed.frame.getBoundingClientRect(), l = ed.layer.getBoundingClientRect(), far = Math.max(f.width, l.right - f.left) + f.width * .04;
-      function go(e, fr) {
-        var list = [];
-        for (var i = 0; i <= STEPS; i++) list.push(fr(settle(i / STEPS)));
-        return e.animate(list, { duration: MS, easing: 'linear', fill: 'both' });
-      }
-      function tab(e) { return at[from] + (at[to] - at[from]) * e; }
-      function px(v) { return v.toFixed(2) + 'px 0'; }
-      var out = to ? ed.layer : paper, into = to ? paper : ed.layer, dOut = out === paper ? f.width * 1.04 : far, dIn = into === paper ? f.width * 1.04 : far;
-      var runs = [
-        go(m, function (e) { return { transform: 'translateX(' + tab(e).toFixed(2) + 'px)' }; }),
-        go(m.querySelector('.mode-said'), function (e) { return { transform: 'translateX(' + (-tab(e)).toFixed(2) + 'px)' }; }),
-        // (The lilac one under it comes as it leaves and goes as it lands: two shapes laid edge on edge show a hairline round them.)
-        go(both[from].querySelector('svg'), function (e) { return { opacity: Math.min(1, e * 12).toFixed(3) }; }),
-        go(both[to].querySelector('svg'), function (e) { return { opacity: Math.min(1, (1 - e) * 12).toFixed(3) }; }),
-        go(out, function (e) { return { translate: px(way * e * dOut) }; }),
-        go(into, function (e) { return { translate: px(-way * (1 - e) * dIn) }; })
-      ];
-      // What stands on the drawing goes with it (Keep drawing, the magnifier's card): it blinked out where it stood, over a drawing already leaving.
-      [].forEach.call(ed.frame.children, function (c) {
-        if (c !== paper && c !== ed.layer && c.getClientRects().length) runs.push(go(c, function (e) { return { translate: px(to ? way * e * far : -way * (1 - e) * far) }; }));
-      });
-      // ...and so does what is its own outside the frame, fading, since there is no edge there for it to go behind.
-      aside.slice(1).forEach(function (c) {
-        if (c.getClientRects().length) runs.push(go(c, function (e) { var q = to ? e : 1 - e; return { translate: px((to ? way : -way) * q * f.width * 1.04), opacity: Math.max(0, 1 - q * 1.5).toFixed(3) }; }));
-      });
-      body.classList.add('bl-turning');
-      var ended = false;
-      function end() { if (ended) return; ended = true; landing = null; clearTimeout(late); body.classList.remove('bl-turning'); done(); runs.forEach(function (a) { a.cancel(); }); m.remove(); }
-      var late = setTimeout(end, MS + 500);      // (a page put away in the middle hears of no end)
-      runs[5].onfinish = end;
-      landing = end;
+    /* HOW THE WORDS ARE WRITTEN, for a post (lib/bloob.js writing): a promise of it. Where a line breaks is the page's to say, so a side that is not up
+     * is laid out first, where nobody sees it. */
+    function writing() {
+      var was = paper.hidden;
+      if (was) { paper.style.visibility = 'hidden'; paper.hidden = false; }
+      function back() { if (was && !side && !busy) { paper.hidden = true; paper.style.visibility = ''; } }
+      words.fit();
+      return words.refresh('post').then(function () { var w = words.writing(); back(); return w; }, function (e) { back(); throw e; });
     }
 
     // This side as it stands, w px wide: its paper, its grain and the first of its words.
@@ -437,6 +404,6 @@
     }
 
     put(null);
-    return { turn: turn, picture: picture, side: function () { return side ? 'bloob' : 'skribl'; }, moving: function () { return busy; }, put: put, words: words, drawers: Object.keys(boxes), trail: function () { return trail.join('\n'); } };
+    return { turn: turn, picture: picture, writing: writing, side: function () { return side ? 'bloob' : 'skribl'; }, moving: function () { return busy; }, put: put, words: words, drawers: Object.keys(boxes), trail: function () { return trail.join('\n'); } };
   };
 })();

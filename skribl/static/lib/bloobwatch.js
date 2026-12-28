@@ -2,12 +2,17 @@
  * whoever has no lettering file, and never sees the hand it was written in but for the letters it used. Nothing here knows of the Pad, of Flip or of
  * a drawing: a page can have it with no player beside it.
  *
- *   SkriblBloobWatch.lay(as) -> { page, strokes, lines, ms }   the words as strokes, in the paper's own units, each with when it is written
- *   SkriblBloobWatch.paint(context, laid, from, to)            what is written between two moments, in ms (to: Infinity, all of it)
+ *   SkriblBloobWatch.lay(as) -> { page, cap, ink, strokes, lines, ms, tall }   the words as strokes, in the paper's own units, each with when it is written
+ *   SkriblBloobWatch.paint(context, laid, from, to, top, foot)   what is written between two moments, in ms (to: Infinity, all of it), of what lies
+ *                                                                between two heights of the paper (none said: all of it)
+ *   SkriblBloobWatch.on(box, { text, as }, o) -> { fit(), off() }   the words on a paper: `box` lies over it and is its size, and the paper's own colour
+ *                                                                shows through. As many as it holds, and the rest under its foot, to scroll to.
+ *                                                                Without `as` they are there to read in plain letters, in `o.ink`
  */
 (function () {
   'use strict';
-  var FACE = 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif', CAP = 0.7, BREATH = 320;
+  var doc = document, FACE = 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif', CAP = 0.7, BREATH = 320, TILE = 340;
+  var UP = 1.48, DOWN = 0.77;      // (a line's room over its baseline and under it, in capitals: lib/bloob.js's own)
   // Points no further apart than `step`, the time and the pressure shared out along the way, so the pen moves smoothly and a line swells evenly.
   function closer(pts, step) {
     var out = [pts[0]];
@@ -19,7 +24,7 @@
     return out;
   }
   function lay(as) {
-    var cap = as.cap, step = Math.max(1.2, cap * 0.035), all = [], lines = [], T0 = 0;
+    var cap = as.cap, step = Math.max(1.2, cap * 0.035), all = [], lines = [], T0 = 0, H = as.page[1];
     // Each letter once: its lines, from its own start and its own baseline.
     var letters = as.letters.map(function (one) {
       var end = 0, made = one.map(function (l) {
@@ -52,17 +57,21 @@
       lines.push({ at: r.at, x: r.x, y: r.y, from: T0, to: T0 + ms, type: r.type || [] });
       T0 += ms + (ms ? BREATH : 0);
     });
-    return { page: as.page, cap: cap, ink: as.pens[0] && as.pens[0][0], strokes: all, lines: lines, ms: T0 };
+    // (The room over the first line is the room under the last.)
+    var first = lines[0], last = lines[lines.length - 1];
+    return { page: as.page, cap: cap, ink: as.pens[0] && as.pens[0][0], strokes: all, lines: lines, ms: T0, tall: Math.max(H, last.y + DOWN * cap + Math.max(0, first.y - UP * cap)) };
   }
-  function paint(c, laid, from, to) {
+  function paint(c, laid, from, to, top, foot) {
+    var cap = laid.cap;
+    function out(y) { return top != null && (y + cap < top || y - 1.6 * cap > foot); }
     c.lineCap = c.lineJoin = 'round';
     laid.lines.forEach(function (r) {
-      if (r.from < from || r.from > to) return;
-      r.type.forEach(function (q) { c.font = '400 ' + laid.cap / CAP + 'px ' + FACE; c.fillStyle = laid.ink; c.fillText(q[0], r.x + q[1] / 1000 * laid.cap, r.y, q[2] / 1000 * laid.cap + 0.5); });
+      if (r.from < from || r.from > to || out(r.y)) return;
+      r.type.forEach(function (q) { c.font = '400 ' + cap / CAP + 'px ' + FACE; c.fillStyle = laid.ink; c.fillText(q[0], r.x + q[1] / 1000 * cap, r.y, q[2] / 1000 * cap + 0.5); });
     });
     laid.strokes.forEach(function (s) {
       var p = s.pts;
-      if (p[p.length - 1].t < from || p[0].t > to) return;
+      if (p[p.length - 1].t < from || p[0].t > to || out(s.y)) return;
       c.strokeStyle = s.color;
       if (s.even && p[0].t >= from && p[p.length - 1].t <= to) {      // (one width all along: in one piece, so nothing beads where two pieces meet)
         c.lineWidth = p[0].size; c.beginPath(); c.moveTo(p[0].x, p[0].y);
@@ -76,5 +85,43 @@
       }
     });
   }
-  window.SkriblBloobWatch = { lay: lay, paint: paint };
+
+  function el(tag, cls, into) { var e = doc.createElement(tag); e.className = cls; into.appendChild(e); return e; }
+  function on(box, words, o) {
+    var laid = words.as ? lay(words.as) : null, tiles = {}, k = 0;
+    box.textContent = '';
+    var view = el('div', 'bw-view', box), page = el('div', 'bw-page', view), said = el('p', laid ? 'bw-said' : 'bw-plain', page);
+    said.textContent = words.text;      // (the words themselves, for whoever hears them)
+    if (!laid && o && o.ink) said.style.color = o.ink;
+    // The ink, in canvases only as many as can be seen and a little over: a song's is longer than a phone lets one canvas be.
+    function draw() {
+      if (!laid || !k) return;
+      var d = Math.min(3, window.devicePixelRatio || 1), th = TILE / k, top = view.scrollTop / k, seen = view.clientHeight / k, here = {}, i;
+      for (i = Math.max(0, Math.floor((top - seen / 2) / th)); i * th < Math.min(laid.tall, top + seen * 1.5); i++) here[i] = 1;
+      Object.keys(tiles).forEach(function (j) { if (!here[j]) { tiles[j].remove(); delete tiles[j]; } });
+      Object.keys(here).forEach(function (j) {
+        if (tiles[j]) return;
+        var t = tiles[j] = el('canvas', 'bw-tile', page), c = t.getContext('2d'), y = j * th;
+        t.setAttribute('aria-hidden', 'true');
+        t.width = Math.round(laid.page[0] * k * d); t.height = Math.round(TILE * d);
+        t.style.cssText = 'top:' + j * TILE + 'px;width:' + laid.page[0] * k + 'px;height:' + TILE + 'px';
+        c.setTransform(d * k, 0, 0, d * k, 0, -y * d * k);
+        paint(c, laid, 0, Infinity, y, y + th);
+      });
+    }
+    function fit() {      // the paper has a size, or another
+      var w = box.clientWidth;
+      if (!laid || !w || w / laid.page[0] === k) return;
+      k = w / laid.page[0];
+      Object.keys(tiles).forEach(function (j) { tiles[j].remove(); delete tiles[j]; });
+      page.style.height = laid.tall * k + 'px';
+      draw();
+    }
+    view.addEventListener('scroll', draw, { passive: true });
+    var watch = window.ResizeObserver ? new ResizeObserver(fit) : null;
+    if (watch) watch.observe(box);
+    fit();
+    return { fit: fit, off: function () { if (watch) watch.disconnect(); box.textContent = ''; } };
+  }
+  window.SkriblBloobWatch = { lay: lay, paint: paint, on: on };
 })();

@@ -6,12 +6,13 @@
    _skribl_sides.html), so the words are not theirs to keep. They are this
    one's: what a copy, a draft or a file brought is said again at every save, as
    it was, until somebody changes it.
-     { v: 1, at, text, look }   the words as typed, lines and all; `at`, the
-                                moment the first was written, which is the
+     { v: 1, at, text, look, for }   the words as typed, lines and all; `at`,
+                                the moment the first was written, which is the
                                 piece's own as its first take's is
                                 (lib/savedrafts.js took, wrote); `look`, how
-                                they are written (lib/bloobside.js). The strokes
-                                are made from these, and are never kept.
+                                they are written (lib/bloobside.js); `for`, "me"
+                                once somebody has said they are just for them.
+                                The strokes are made from these, and are never kept.
 
    IN THE PAGE ITSELF, never in a file of its own: a file may not come, and words
    that a save does not say are words lost. (Until Dec 27 it was twenty lines in
@@ -21,11 +22,16 @@
 
    ONE FOR THE WHOLE of a drawing or a flip, never one a page.
    WHERE THEY GO: this device's copy, the person's drafts, their files, New's
-   Undo, and one kept over a host's page.
-   WHERE THEY DO NOT: a post, a link, a drawing handed to a host, until posting
-   them is built. So a post never takes them away: the copy here stays while it
-   has some (clearAutosave), and a piece released from the Studio stays there
-   with them (lib/savedrafts.js releasing).
+   Undo, and one kept over a host's page. AND A POST, where the posts made here
+   take them (`goes`: the host said so, routes.py _takes_words, posttarget.py
+   bloob; step 3), for whoever its maker said on the Post sheet (choose): for
+   everybody who sees the drawing, or just for them, and that is never sent to
+   anybody else (skribl/bloobs.py). NEVER IN A LINK, NOR IN WHAT ANYTHING ELSE
+   IS HANDED: only `into` puts them in a payload, and only a post asks it.
+   THEY LEAVE HERE ONCE A POST HAS THEM, and says so (posted), never before: the
+   copy here stays while it has some that no post has (only, clearAutosave), and
+   where a post here takes none, a piece released from the Studio stays there
+   with them (stays; lib/savedrafts.js releasing).
    A PAGE THAT CANNOT SHOW THEM KEEPS THEM ALL THE SAME: a draft opened over a
    host's page is saved with the words it came with. So every editor page has
    this, its two tabs or not.
@@ -42,7 +48,16 @@
        always(d)       a draft's: none said as none
        small()         their picture, where there is nothing drawn to show
        again(left)     come back to, as the page opens: on the side it was left
-       sheet()         the Post sheet's line about them
+       goes            whether a post made here takes them
+       who(), choose(who)   who they are for: "all", or "me", just their maker
+       ready()         a promise: how they are written is made, for whoever
+                       watches (lib/bloob.js writing), or cannot be
+       into(p)         a post's payload `p`, with them in it: null where there
+                       are none, so a posted drawing whose words were taken out
+                       has none. `as`, how they are written, where ready had it
+       written()       ...that alone, for the sheet's own picture of them
+       posted(b)       a post has `b`, as it was handed (into)
+       only(), stays() they are in no post; a post made here would leave them
      ed.save()    it changed: the editor's own save, after its pause
      ed.soon()    ...a save now, if one is owed and no line is under a finger
      ed.blank()   nothing is drawn: no line, no photo, no song
@@ -50,8 +65,12 @@
      ed.say(w)    said where the person who pressed is looking #}
 <script nonce="{{ csp_nonce }}">
 window.SkriblBloobKeep = function (ed) {
-  var words = null, up = false, due = 0, sent = true;
+  var GOES = {{ (bloob_goes|default(false))|tojson }};
+  var words = null, mine = false, up = false, due = 0, sent = true;
+  var way = null, making = null, there = '';      {# how they are written, and of which; being made; and the ones a post has #}
   function real(b) { return b && typeof b === 'object' && typeof b.text === 'string' && b.text.trim() ? b : null; }
+  function said(b) { return JSON.stringify([b.text, b.look]); }
+  function plus(b, more) { b = Object.assign({}, b, more); Object.keys(more).forEach(function (k) { if (more[k] === undefined) delete b[k]; }); return b; }
   function drafts() { return window.SkriblSavedDrafts; }
   {#- WHAT IS WRITTEN GOES TO THE STUDIO AS A DRAWING DOES AT DONE (lib/savedrafts.js keepSelf), and has no Done: so it
       goes when the writing stops (the field is left, a sheet opens over it: New is in one) and when the paper is turned
@@ -64,21 +83,27 @@ window.SkriblBloobKeep = function (ed) {
   }
   {#- The words' side could not come (_skribl_sides.html). #}
   window.skriblSidesLate = function () { ed.say('Your Bloob didn\u2019t reach us. Check your connection and try again.'); };
+  {#- (A save waits for a pause of a second or so, and somebody writing may not make one: so while they write there is
+      one every few seconds all the same.) #}
+  function changed(b) {
+    words = b; ed.save();
+    if (sent) { sent = false; if (drafts()) drafts().owe(); }
+    if (!due) due = setTimeout(function () { due = 0; ed.soon(); }, 4000);
+  }
   return {
     kept: function () { return words; },
-    {#- (A save waits for a pause of a second or so, and somebody writing may not make one: so while they write there is
-        one every few seconds all the same.) #}
-    typed: function (b) {
-      words = b; ed.save();
-      if (sent) { sent = false; if (drafts()) drafts().owe(); }
-      if (!due) due = setTimeout(function () { due = 0; ed.soon(); }, 4000);
-    },
+    typed: function (b) { changed(b && mine ? plus(b, { for: 'me' }) : b); },
     rests: rests,
     side: function (on) { up = on; if (!on) rests(); },
     {#- The drawing is the side it is met on. BUT ONE THAT IS ONLY WORDS OPENS ON THEM: a piece kept before a line was
         drawn came up as an empty drawing, its words behind a tab, and looked as if they had gone. #}
     laid: function (b, open) {
       words = real(b);
+      {#- (Whatever is not said to be for everybody is its maker's, as the server reads it. And back from a post, they
+          bring how they were written: it is a post's, and is not kept here.) #}
+      mine = !!words && !!words.for && words.for !== 'all';
+      way = words && words.as ? { of: said(words), as: words.as } : null;
+      if (words && words.as) words = plus(words, { as: undefined });
       var to = words && open && ed.blank() ? 'bloob' : 'skribl';
       if (window.SkriblSides) { SkriblSides.put(words); SkriblSides.turn(to); } else if (window.skriblSide) skriblSide(to, true);
     },
@@ -97,8 +122,33 @@ window.SkriblBloobKeep = function (ed) {
       var q = location.search;
       if (words && window.skriblSide && (/[?&]draft=/.test(q) ? ed.blank() : left === 'bloob' && !/[?&](post|text)=/.test(q))) skriblSide('bloob', true);
     },
-    {#- They are in no post yet, and the sheet says so. #}
-    sheet: function () { var line = document.getElementById('postBloob'); if (line) line.hidden = !words; }
+    goes: GOES,
+    who: function () { return mine ? 'me' : 'all'; },
+    {#- Kept with the piece, wherever it is: said to be just for them on one device, they are not everybody's on the next. #}
+    choose: function (to) {
+      mine = to === 'me';
+      if (words) { changed(plus(words, { for: mine ? 'me' : undefined })); rests(); }
+    },
+    {#- (Its files may not be here, on a weak signal: the words go all the same, to be read in plain letters, and a post
+        is not held up for long. Asked for as the sheet opens, and again as it is posted.) #}
+    ready: function () {
+      if (!GOES || !words) return Promise.resolve();
+      if (making) return making;
+      var b = words, late = new Promise(function (ok) { setTimeout(ok, 5000); });
+      making = Promise.race([late, (window.SkriblSides ? Promise.resolve(SkriblSides) : skriblLoadSides()).then(function (S) { return S.writing(); })
+        .then(function (as) { if (as && words && said(words) === said(b)) way = { of: said(b), as: as }; })])
+        .catch(function (e) { console.error('[skribl] how the words are written could not be made: ' + (e && e.message)); })
+        .then(function () { making = null; });
+      return making;
+    },
+    written: function () { return words && way && way.of === said(words) ? way.as : null; },
+    into: function (p) {
+      if (GOES) p.bloob = words ? Object.assign({ v: 1, text: words.text, look: words.look, for: this.who() }, this.written() ? { as: way.as } : {}) : null;
+      return p;
+    },
+    posted: function (b) { if (b) there = said(b); },
+    only: function () { return !!words && said(words) !== there; },
+    stays: function () { return !!words && !GOES; }
   };
 };
 </script>

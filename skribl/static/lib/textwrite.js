@@ -1535,6 +1535,9 @@
     // The drawing's press with Text chosen: on the words it holds them,
     // anywhere else it says where they go (onWords, above).
     press: function (e, pos) { press(e, pos); },
+    // The outermost window this page may read, whose keyboard it is, and how
+    // far down it this one begins (outer, above; lib/bloob.js room asks it).
+    outer: outer,
     // What the keyboard did while the drawer was up (note, above), for
     // Report a problem: one reading a line, oldest first; '' when none.
     trail: function () { return trail.join('\n'); },

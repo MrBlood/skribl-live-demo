@@ -6,7 +6,7 @@
 // THE PAGES STEP ASIDE WITH THE DRAWING, and their place under the paper stays theirs: nothing is laid out again for the words, so the paper is
 // the same size in the same place on both sides, and the pages are there again as they were.
 //
-// LOAD ORDER: classic script reading globals flip.js declares. Never in a post's Flip, and never on the player.
+// LOAD ORDER: classic script reading globals flip.js declares. In a post's Flip only where its posts take the words, and never on the player.
 (function () {
   'use strict';
   const tabs = document.getElementById('modeTab'), layer = document.getElementById('zoomLayer'), at = (q) => document.querySelector(q);
@@ -41,7 +41,12 @@
     changed: (b) => bloob.typed(b),
     rests: () => bloob.rests(),
     full: (n) => chip('A Bloob holds ' + n.toLocaleString() + ' letters, and this one is full.'),
-    hand: () => { flushFlipDraft(); window.location.href = document.getElementById('txSheet').getAttribute('data-hand'); },
+    hand: (back) => {
+      const at = document.getElementById('txSheet').getAttribute('data-hand');
+      if (window.SkriblHandOver && window.SkriblHandOver.open(at, back)) return true;      // (in a post: over it, as Text goes there)
+      flushFlipDraft(); window.location.href = at;
+      return false;
+    },
     free: (t) => !!(window.SkriblCanvasZoom && window.SkriblCanvasZoom.ownsSpace(t))
   });
   SkriblSides.put(bloob.kept());

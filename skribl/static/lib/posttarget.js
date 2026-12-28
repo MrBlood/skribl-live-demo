@@ -97,6 +97,8 @@
         // Opened where the host says: a path on this site, never another's.
         if (j.ok && typeof j.go === 'string' && j.go.charAt(0) === '/' && j.go.charAt(1) !== '/') {
           key = '';
+          // ITS OWN WORDS ARE IN A POST ONCE THE HOST SAYS SO (`bloob`; posttarget.py): until then this page's copy goes on having them.
+          if (j.bloob && typeof bloob === 'object') bloob.posted(payload.bloob);
           forgetDrawing();
           global.location.assign(j.go);
           return;

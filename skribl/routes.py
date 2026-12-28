@@ -410,6 +410,13 @@ def register_routes(bp, *, index_route=False):
         return (request.args.get("lines") == "1",
                 "comment" if request.args.get("into") == "comment" else None)
 
+    def _takes_words(compose):
+        """WHETHER THIS PAPER HAS A BACK INSIDE A HOST'S POST: the drawing's own words, its Bloob (FUTURE.md 6az, step 3). Only
+        where the host says its posts take them, ?bloob=1 (docs/INTEGRATION.md, "A drawing's own words"), so nobody writes
+        something here that what it goes into cannot hold. The host leaves it out for a comment, a letter and a draw-back
+        (lib/composehost.js does, for a host that says `bloob`)."""
+        return bool(compose) and request.args.get("bloob") == "1"
+
     def _rewrap_id(other_mode):
         """WRAP IT AGAIN (lib/rewrap.js): ?wrap=<id> opens the editor on that
         posted drawing, its sheet wrap-only. Only a well-formed id, and never
@@ -494,6 +501,7 @@ def register_routes(bp, *, index_route=False):
         reedit = _reedit_id(compose or face or letters or paper or tune)
         straight, into = _composing_for(compose and not (face or paper or tune))
         return render_template("skribl/skribl_editor.html", compose=compose, straight=straight, into=into,
+                               bloob=_takes_words(compose and not (face or paper or tune or straight or into)),
                                skribl_brand=page_brand(composing=compose), rewrap=rewrap, reedit=reedit,
                                post_target=None if (compose or letters or rewrap or reedit) else page_post_target(),
                                # A HOST'S STUDIO (skribl/studiolink.py): the ☰'s Library tile goes there.
@@ -538,6 +546,7 @@ def register_routes(bp, *, index_route=False):
         reedit = _reedit_id(compose)
         straight, into = _composing_for(compose)
         return render_template("skribl/skribl_flip.html", compose=compose, straight=straight, into=into,
+                               bloob=_takes_words(compose and not (straight or into)),
                                skribl_brand=page_brand(composing=compose), rewrap=rewrap, reedit=reedit,
                                post_target=None if (compose or rewrap or reedit) else page_post_target(),
                                skribl_studio=None if compose else page_studio(),
@@ -1872,6 +1881,13 @@ def register_routes(bp, *, index_route=False):
         # Its small one (/s/<id>/poster?w=s) the same.
         payload.pop("thumbnail", None)
         payload.pop("thumbnailSmall", None)
+
+        # ITS OWN WORDS, for its maker about to change it (?for=edit; bloobs.py), with the look they are opened again with: the
+        # one place a drawing is handed out with them, and to nobody else. (A change that says nothing of them leaves them.)
+        if request.args.get("for") == "edit":
+            words = bloob_for(public_id, bp.skribl_current_user_id())[1]
+            if words and "look" in words:
+                payload["bloob"] = words
 
         body = {
             "id": post.public_id,

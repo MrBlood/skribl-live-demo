@@ -48,7 +48,12 @@
     changed: (b) => bloob.typed(b),
     rests: () => bloob.rests(),
     full: (n) => showToast('A Bloob holds ' + n.toLocaleString() + ' letters, and this one is full.', null),
-    hand: () => { flushPadDraft(); window.location.href = document.getElementById('txSheet').getAttribute('data-hand'); },
+    hand: (back) => {
+      const at = document.getElementById('txSheet').getAttribute('data-hand');
+      if (window.SkriblHandOver && window.SkriblHandOver.open(at, back)) return true;      // (in a post: over it, as Text goes there)
+      flushPadDraft(); window.location.href = at;
+      return false;
+    },
     free: (t) => !!(window.SkriblCanvasZoom && window.SkriblCanvasZoom.ownsSpace(t))
   });
   SkriblSides.put(bloob.kept());
