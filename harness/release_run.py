@@ -336,6 +336,9 @@ BATCHES = [
     ["verify_bloob.py"],                   # measures -- canvas pixels: each letter of a field against its ink; a glide, and a keyboard stood in
     ["verify_padbloob.py"],                # measures -- a glide filmed by its frames' own clock, a take's clock held, a keyboard stood in
     ["verify_flipbloob.py"],               # measures -- the same on Flip: its glide held and filmed, its pages with it, a phone's keyboard stood in
+    ["verify_postbloob.py"],               # in process, a database of its own
+    ["verify_bloobpost.py"],               # measures -- the site in a browser: a glide's own clock, painted ink, a keyboard stood in on the page over a frame
+    ["verify_bloobread.py"],               # measures -- the same, where a post is watched: ink against what was typed, a tab's edge at three densities, a page held up
     ["verify_latestore.py"],               # measures -- a store that refuses what a flip kept there, and each save after it
     ["verify_postwords.py"],               # measures -- two tabs of one browser, as verify_twotabs
     ["verify_padedges.py"],                # measures — canvas pixels: an export mid-replay, a draft's see-through strokes

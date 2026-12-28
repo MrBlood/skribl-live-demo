@@ -253,12 +253,22 @@ with sync_playwright() as p:
         pg.on("pageerror", lambda e: rec["thrown"].append(str(e)[:300]))
         pg.on("console", lambda m: (rec["errors"] if m.type == "error" else rec["warnings"]).append(m.text[:300])
               if m.type in ("error", "warning") else None)
-        pg.on("requestfailed", lambda r: rec["failed"].append(f"{r.method} {r.url[:160]}: {r.failure}")
+        pg.on("requestfailed", lambda r: rec["failed"].append((f"{r.method} {r.url[:160]}: {r.failure}", r))
               if urlparse(r.url).netloc == host else None)
-        pg.on("response", lambda r: rec["failed"].append(f"{r.request.method} {r.url[:160]}: HTTP {r.status}")
+        pg.on("response", lambda r: rec["failed"].append((f"{r.request.method} {r.url[:160]}: HTTP {r.status}", None))
               if r.status >= 400 and urlparse(r.url).netloc == host else None)
         pages_seen.append(rec)
         return rec
+
+    def failed(rec):
+        """What a page asked for and did not get. NOT WHAT WAS STILL ON ITS WAY WHEN ITS PAGE WAS PUT AWAY: a post's Pad closed as
+        its drawing is added, How it works still coming behind it for whoever might ask (main red after #1578, one row)."""
+        def put_away(r):
+            try:
+                return bool(re.search("cancel|abort", r.failure or "", re.I)) and r.frame.is_detached()
+            except Exception:   # (a worker's own asking has no page)
+                return False
+        return [t for t, r in rec["failed"] if not (r and put_away(r))]
 
     def page(path):
         """Open `path` with its listeners on: what it throws, logs and fails."""
@@ -276,7 +286,7 @@ with sync_playwright() as p:
         fail or stopped a step, keep a full-page screenshot of it as it is."""
         rec = next(r for r in pages_seen if r["pg"] is pg)
         rec["closed"] = True
-        if SHOTS and (broke or rec["thrown"] or rec["errors"] or rec["failed"]):
+        if SHOTS and (broke or rec["thrown"] or rec["errors"] or failed(rec)):
             os.makedirs(SHOTS, exist_ok=True)
             name = rec["path"].strip("/").replace("/", "-") or "pad"
             try:
@@ -784,7 +794,7 @@ with sync_playwright() as p:
         except Exception:  # noqa: BLE001 -- the check says so
             pass
         pg.wait_for_timeout(500)
-        end = pg.evaluate("""(f) => [SkriblSides.side(), document.body.classList.contains('bl-typing'), bloobKept() && bloobKept().text, Math.round(document.querySelector(f).getBoundingClientRect().top - document.querySelector('.header').getBoundingClientRect().bottom),
+        end = pg.evaluate("""(f) => [SkriblSides.side(), document.body.classList.contains('bl-typing'), bloob.kept() && bloob.kept().text, Math.round(document.querySelector(f).getBoundingClientRect().top - document.querySelector('.header').getBoundingClientRect().bottom),
           [...document.querySelectorAll('.strip-wrap')].map((e) => [e.inert, getComputedStyle(e).visibility, getComputedStyle(e).opacity])]""", frame)
         check(f"{first} pressed once while somebody writes: the drawing is up, the paper under the bar again, and the words are kept" + (", and the pages are there to press" if path == "/flip" else ""),
               writing and end[:3] == ["skribl", False, "Nobody asked her"] and end[3] > 0 and end[4] == ([[False, "visible", "1"]] if path == "/flip" else []) and not thrown, f"{writing} {end} {thrown[:2]}")
@@ -844,8 +854,8 @@ with sync_playwright() as p:
           "; ".join(f"{r['path']}: {t}" for r in pages_seen for t in r["thrown"][:2])[:600])
     check("no page logged an error", not any(r["errors"] for r in pages_seen),
           "; ".join(f"{r['path']}: {t}" for r in pages_seen for t in r["errors"][:2])[:600])
-    check("no request to Skribl or to Blooby failed or answered 400 or more", not any(r["failed"] for r in pages_seen),
-          "; ".join(f"{r['path']}: {t}" for r in pages_seen for t in r["failed"][:2])[:600])
+    check("no request to Skribl or to Blooby failed or answered 400 or more", not any(failed(r) for r in pages_seen),
+          "; ".join(f"{r['path']}: {t}" for r in pages_seen for t in failed(r)[:2])[:600])
 
     print(f"\nLOAD TIMES ({ENGINE}, {PHONE}; ms from the start of each navigation, from its own timing)")
     for path, t in timings:

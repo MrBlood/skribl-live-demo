@@ -69,6 +69,7 @@ from .models import (SkriblPost, SkriblReport, session as resolve_session,
                      visibility_values)
 # The queue's groups, as a host's own Reports page reads them too
 # (skribl/moderation.py, docs/INTEGRATION.md "Your own reports page").
+from .bloobs import said_for_all
 from .moderation import open_reports  # noqa: F401  (also takedown.open_reports)
 from .sweep import _load_app, EXIT_CANNOT_RUN
 
@@ -179,6 +180,7 @@ def main(argv=None, out=sys.stdout):
 
         if args.reports:
             groups = open_reports()
+            words = said_for_all(post.id for post, _ in groups)
             print(f"{len(groups)} post(s) with open reports.", file=out)
             for post, rows in groups:
                 reasons = {}
@@ -191,6 +193,8 @@ def main(argv=None, out=sys.stdout):
                 print(f"  {post.public_id}  {post.visibility}  "
                       f"{len(rows)} report(s)  {why}  latest {rows[0].created_at}\n"
                       f"    title : {_plain(post.title) or '(untitled)'}", file=out)
+                if post.id in words:
+                    print(f"    words : {_plain(words[post.id])}", file=out)
                 for r in rows:
                     if r.note:
                         print(f"    note  : {_plain(r.note)}", file=out)

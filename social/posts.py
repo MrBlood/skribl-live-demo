@@ -1468,10 +1468,12 @@ def register(bp, skribl_blueprint="skribl"):
             if not (isinstance(key, str) and _KEY_RE.fullmatch(key)):
                 return _json_error("bad", 400)
             made_by_key = site().session().execute(
-                sa.select(Post.public_id).where(Post.person_id == me.id, Post.client_key == key)).scalar()
+                sa.select(Post.public_id, Post.skribl_id).where(Post.person_id == me.id, Post.client_key == key)).first()
             if made_by_key is not None:
-                return jsonify({"ok": True, "post": made_by_key, "again": True,
-                                "go": url_for("social.post_page", public_id=made_by_key)})
+                from skribl import read_bloob
+                words = read_bloob(made_by_key[1], viewer_id=me.public_id) if made_by_key[1] else None
+                return jsonify({"ok": True, "post": made_by_key[0], "again": True, **({"bloob": words["for"]} if words else {}),
+                                "go": url_for("social.post_page", public_id=made_by_key[0])})
         words, problem = check_words(body.get("words"))
         if problem:
             return _json_error(problem, 400)
@@ -1573,8 +1575,12 @@ def register(bp, skribl_blueprint="skribl"):
         # two-hands draw-back is not, yet (the seventh answer: "hands").
         from .drawback import drawable
         undrawable = "hands" if (quoting or {}).get("two_hands") else drawable(drawing)
+        # ITS OWN WORDS, its Bloob (FUTURE.md 6az; Skribl's, skribl/bloobs.py):
+        # a post's drawing takes them, for everybody or just for its maker. (A
+        # draw-back has none, to begin with: its drawing is two people's, made
+        # of their lines and nothing else, drawback.join.)
         try:
-            made = create_post(drawing, author_id=me.public_id)
+            made = create_post(drawing, author_id=me.public_id, bloob=True)
         except SkriblRejected as exc:
             return _json_error("rejected", exc.status if 400 <= exc.status < 500 else 400,
                                message=exc.message)
@@ -1604,12 +1610,15 @@ def register(bp, skribl_blueprint="skribl"):
         # piece moves from Working on to Released, never both and never
         # neither. Only the poster's own draft, and only for art; one already
         # gone, or never theirs, changes nothing (skribl.drop_draft).
-        released = body.get("draft") if art else None
+        # AND NEVER WITH WORDS THE POST HAS NOT: said to be on its back and
+        # not kept (`made.bloob`), they are in the draft alone, so it stays.
+        released = body.get("draft") if art and (made.bloob or not drawing.get("bloob")) else None
         if isinstance(released, str) and 0 < len(released) <= 32:
             from skribl import drop_draft
             drop_draft(me.public_id, released)
         mentioned(row)
-        return jsonify({"ok": True, "post": row.public_id,
+        # (`bloob`: who its words are for, once they are kept, so the editor that has them knows it may stop keeping them.)
+        return jsonify({"ok": True, "post": row.public_id, **({"bloob": made.bloob} if made.bloob else {}),
                         "go": url_for("social.post_page", public_id=row.public_id)})
 
     def _drawing_back(me, oid, payload):
@@ -2106,10 +2115,14 @@ def register(bp, skribl_blueprint="skribl"):
         me, row = got
         if not row.skribl_id or row.is_drawback:
             return _json_error("gone", 404)
-        from skribl import describe_posts, read_payload
+        from skribl import describe_posts, read_bloob, read_payload
         payload = read_payload(row.skribl_id, viewer_id=me.public_id, inline_media=True)
         if payload is None:
             return _json_error("drawing_gone", 404)
+        # ...and its own words, whoever they were for: they are its maker's, who is the one asking.
+        words = read_bloob(row.skribl_id, viewer_id=me.public_id)
+        if words:
+            payload["bloob"] = words
         sk = describe_posts([row.skribl_id], viewer_id=me.public_id).get(row.skribl_id) or {}
         # ITS PICTURES, where it has them: a drawing read whole keeps no card
         # (read_payload leaves it out), and a copy posted straight from Make
@@ -2171,7 +2184,7 @@ def register(bp, skribl_blueprint="skribl"):
                 from .mentions import rewrite_post
                 sess.flush()
                 rewrite_post(row)
-        payload = body.get("payload")
+        payload, kept_words = body.get("payload"), None
         if payload is not None:
             if not isinstance(payload, dict) or not row.skribl_id:
                 return _json_error("no_drawing", 400)
@@ -2189,7 +2202,8 @@ def register(bp, skribl_blueprint="skribl"):
             # where one names this version, it is kept whole beside the new.
             keep = sess.execute(sa.select(Post.id).where(Post.drawn_on_skribl_id == row.skribl_id).limit(1)).first()
             try:
-                made = replace_post(row.skribl_id, drawing, author_id=me.public_id, keep_previous=keep is not None)
+                made = replace_post(row.skribl_id, drawing, author_id=me.public_id, keep_previous=keep is not None,
+                                    bloob=True)
             except SkriblRejected as exc:
                 return _json_error("rejected", exc.status if 400 <= exc.status < 500 else 400, message=exc.message)
             except SkriblUnavailable:
@@ -2198,6 +2212,7 @@ def register(bp, skribl_blueprint="skribl"):
                 return _json_error("drawing_gone", 404)
             row.skribl_id = made.public_id
             row.undrawable = drawable(drawing)
+            kept_words = made.bloob
             changed = True
         elif row.is_art and title != row.title:
             # An art post's title is its drawing's, kept in Skribl: it
@@ -2209,7 +2224,7 @@ def register(bp, skribl_blueprint="skribl"):
         if changed:
             row.edited_at = utcnow()
         sess.flush()
-        return jsonify({"ok": True, "post": row.public_id, "edited": changed,
+        return jsonify({"ok": True, "post": row.public_id, "edited": changed, **({"bloob": kept_words} if kept_words else {}),
                         "go": url_for("social.post_page", public_id=row.public_id)})
 
     def _eye_asked(key="gallery"):

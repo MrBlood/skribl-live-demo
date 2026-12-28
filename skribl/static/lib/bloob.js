@@ -289,9 +289,10 @@
       for (i = Math.max(0, Math.floor((top - seen / 2) / th)); i * th < Math.min(tall, top + seen * 1.5); i++) on[i] = 1;
       Object.keys(tiles).forEach(function (j) { if (!on[j]) { tiles[j].remove(); delete tiles[j]; } });
       Object.keys(on).forEach(function (j) {
-        var t = tiles[j], y = j * th, w = Math.round(W * k * d), h = Math.round(TILE * d);
+        // (The last one ends where the paper does: whatever hung under its foot was there to scroll to, and a finger pushed a short poem up off its paper.)
+        var t = tiles[j], y = j * th, high = Math.max(1, Math.min(TILE, Math.floor(tall * k - j * TILE))), w = Math.round(W * k * d), h = Math.round(high * d);
         if (!t) { t = tiles[j] = el('canvas', 'bl-tile', ink); t.style.top = j * TILE + 'px'; }
-        if (t.width !== w || t.height !== h) { t.width = w; t.height = h; t.style.width = W * k + 'px'; t.style.height = TILE + 'px'; t._had = null; }
+        if (t.width !== w || t.height !== h) { t.width = w; t.height = h; t.style.width = W * k + 'px'; t.style.height = high + 'px'; t._had = null; }
         var here = rows.filter(function (r) { return r.y + cap > y && r.y - 1.6 * cap < y + th; }), had = t._had, c = t.getContext('2d');
         // Only the lines that changed are painted again, with the ones either side of them (a tail reaches down into the next).
         var a = 0, b = here.length, m = had ? had.length : 0;
@@ -509,6 +510,71 @@
       });
     }
 
+    /* ---- What a post keeps of them ----
+     * THE LETTERS THEY WERE WRITTEN WITH, ONCE EACH, AND WHERE AND WHEN EACH OF THEM STANDS, so whoever watches needs no lettering file, a look never
+     * changes under a post, and of somebody's own hand only the letters they wrote with are in it. (The strokes written out are five to eight
+     * megabytes for a song: measured, Dec 27.) lib/bloobwatch.js writes them out again; skribl/bloobs.py checks them.
+     *   { page: [w, h]      the paper, in the drawing's own units, which cap, x, y and a pen's widths are in
+     *     cap, pace         a capital's height; how many times the hand's own pace they are written at (all times here are at one time)
+     *     pens              [[color, wide, more], ...]: a line is `wide` by the hand's pressure, and `more` wider whatever that was (an outline)
+     *     letters           [letter, ...], a letter its lines, a line [pen, x, y, t, w, dx, dy, dt, dw, ...]: thousandths of a capital, y up from the
+     *                       baseline, ms from the letter's start, and the pressure in hundredths; each point after the first said from the one before
+     *     lines             [{ at: [a, b], x, y, put, over, type }, ...]: which of the text it is; where it stands, y its baseline; [letter, x, t, ...],
+     *                       x in thousandths of a capital from the line's start; when each is written in the outline first, where there is one
+     *                       (pens[1]); and [[characters, x, wide], ...] no style has a letter for } */
+    function writing() {
+      if (!face || !field.value.trim()) return null;
+      var pens = [], letters = [], had = {}, P = T.PACE, dress = { pen: { color: inkNow(), size: look.weight }, paper: hooks.paper && hooks.paper() };
+      var own = face.font.own ? face.font.own(dress, cap) : null, rim = !own && hooks.rim ? hooks.rim() : null;
+      function near(v, by) { return Math.round(v * by); }
+      function pen(color, wide, more) {
+        var p = [color, near(wide, 100) / 100, near(more || 0, 100) / 100], s = p.join(), i = pens.map(function (q) { return q.join(); }).indexOf(s);
+        return i < 0 ? pens.push(p) - 1 : i;
+      }
+      if (!own) { pen(dress.pen.color, look.weight); if (rim) pens.push([rim.color, near(look.weight, 100) / 100, near(2 * rim.wide, 100) / 100]); }
+      function letter(c, n) {
+        var k = c + n, m = had[k];
+        if (m) return m;
+        var end = 0, lines = [];
+        face.letters[c].tries[n].forEach(function (g, i) {
+          var one = T.timed(g, i ? end + P.next : 0);
+          end = one.end;
+          one.lines.forEach(function (l) {
+            var as = own && l.as ? own(l) : null, out = [as ? pen(as.color, as.size) : 0], was = [0, 0, 0, 0];
+            l.forEach(function (p) { [near(p[0], 1000), near(p[1], 1000), Math.round(p[2]), near(p[3], 100)].forEach(function (v, j) { out.push(v - was[j]); was[j] = v; }); });
+            lines.push(out);
+          });
+        });
+        return (had[k] = { id: letters.push(lines) - 1, took: end });
+      }
+      var lines = rows.map(function (r) {
+        var s = field.value.slice(r.a, r.b), at = r.one.at, seen = {}, t = 0, word = 0, put = [], marks = [], i, c, l, n, m, wide;
+        for (i = 0; i < s.length; i++) {
+          c = s[i]; l = face.letters[c];
+          if (!l) continue;
+          if (!l.tries) { t += P.word - P.next; word++; continue; }
+          n = seen[c] || 0; seen[c] = n + 1; m = letter(c, n % 2);
+          wide = face.bare ? at[i + 1] - at[i] : l.wide;
+          put.push([m.id, near(at[i] + (wide - l.wide) / 2, 1000), t]);
+          marks.push([{ x: 0, y: 0, t: t, w: 1 }, { x: 0, y: 0, t: t + m.took, w: 1 }]); marks[marks.length - 1].word = word;
+          t += m.took + P.next;
+        }
+        var out = { at: [r.a, r.b], x: near(r.x, 100) / 100, y: near(r.y, 100) / 100, put: [] };
+        if (rim && put.length) {      // (which letter is written when is the outline's own to say: lib/textlook.js lay)
+          out.over = []; n = 0;
+          var laid = rim.lay(marks, look.weight, dress.pen.color);
+          for (i = 0; i < put.length;) {
+            for (m = i; m < put.length && marks[m].word === marks[i].word; m++);
+            for (c = i; c < m; c++) out.over.push(Math.round(laid[n++][0].t));
+            for (; i < m; i++) put[i][2] = laid[n++][0].t;
+          }
+        }
+        put.forEach(function (p) { out.put.push(p[0], p[1], Math.round(p[2])); });
+        if (r.one.type.length) out.type = r.one.type.map(function (q) { return [q.s, near(q.x, 1000), near(at[q.b] - at[q.b - q.s.length], 1000)]; });
+        return out;
+      });
+      return { page: [W, H], cap: near(cap, 100) / 100, pace: T.SPEEDS[look.speed] || 1, pens: pens, letters: letters, lines: lines };
+    }
     // How long the words take to write themselves, in ms: each line its own time, and a breath between two.
     function length() {
       if (!face) return 0;
@@ -516,7 +582,7 @@
     }
     return {
       field: field, view: view, fit: fit, play: play, stop: stop, start: start, isPlaying: function () { return !!job; }, length: length, ink: inkNow,
-      get: function () { return { text: field.value, look: JSON.parse(JSON.stringify(look)) }; },
+      get: function () { return { text: field.value, look: JSON.parse(JSON.stringify(look)) }; }, writing: writing,
       put: function (b) { stop(); wear(b && b.look); field.value = b && b.text || ''; past = []; ahead = []; lastWhy = ''; last = state(); if (view.scrollTop) view.scrollTop = 0; return refresh('put'); },
       look: function (more, run) { if (!more) return look; var was = state(); Object.assign(look, more); return looked(was, run); },
       // The same for a change made on the look itself (an outline's colour or its width: lib/textlook.js).
@@ -540,24 +606,31 @@
    * AND A DRAWER IN THE KEYBOARD'S PLACE (the same yes: "Aa puts the styles in the keyboard's place"): the tools stand on it as they do on the
    * keys, and the bar stays, since there is room for it. A paper that fits between the two stands in the middle of the room there is; a
    * taller one goes on under the tools (.bl-under).
+   * IN A FRAME OVER A PAGE (a post's editor) the keyboard is the page's to say, and a frame is told nothing of it: so it is asked of the outermost
+   * window there is, and read in this one's own px (lib/textwrite.js outer).
    *   o: { bar, stage, dock }  what moves (the stage holds the paper, and its tabs);  bloob  the one written on;  note(words)  for a report;
    *      lead    the px kept over the paper for its tabs (else what the stage has there);  tray()  a phone's open drawer, or null */
   function room(o) {
-    var KEY = 'skribl.keys', AIR = 8, up = false, tray = null, keys = 0, tall = 0, wide = 0, late = 0, v = window.visualViewport, sheet = o.bloob.view.parentNode, field = o.bloob.field;
-    try { var kept = JSON.parse(localStorage.getItem(KEY) || 'null'); if (kept && kept.w === window.innerWidth) keys = kept.h; } catch (e) {}
-    function seen() { return v ? { top: v.offsetTop, foot: v.offsetTop + v.height, keys: tall - v.height } : { top: 0, foot: window.innerHeight, keys: 0 }; }
+    var out = T.outer ? T.outer() : { w: window, off: 0 }, W = out.w, framed = W !== window;
+    var KEY = 'skribl.keys', AIR = 8, up = false, tray = null, keys = 0, tall = 0, wide = 0, late = 0, v = W.visualViewport, sheet = o.bloob.view.parentNode, field = o.bloob.field;
+    try { var kept = JSON.parse(localStorage.getItem(KEY) || 'null'); if (kept && kept.w === W.innerWidth) keys = kept.h; } catch (e) {}
+    function seen() {
+      if (!v) return { top: 0, foot: window.innerHeight, keys: 0 };
+      if (framed) out = T.outer();
+      return { top: v.offsetTop - out.off, foot: v.offsetTop - out.off + v.height, keys: tall - v.height };
+    }
     // Where a thing is LAID OUT, whatever is moving it and however far it has got (a box being moved is read half way).
     function laid(e) { var p = e.offsetParent || document.body; return p.getBoundingClientRect().top + p.clientTop - (p === document.body ? 0 : p.scrollTop) + e.offsetTop; }
     function within(e, into) { var y = 0; while (e && e !== into) { y += e.offsetTop; e = e.offsetParent; } return y; }
     function to(e, y, gone) { if (!e) return; e.style.transform = y ? 'translateY(' + y + 'px)' : ''; e.classList.toggle('bl-away', !!gone); }
     function hold() {      // (the page itself holds still: what a phone moves to show the field is put back before it is painted)
-      if (up && (window.scrollY || (v && v.offsetTop))) window.scrollTo(0, 0);
+      if (up && (window.scrollY || (!framed && v && v.offsetTop))) window.scrollTo(0, 0);
     }
-    function set(foot, keys) {
+    function set(foot, keys, top0) {      // (`top0`: where what can be seen begins, in a frame whose page a phone has moved)
       var c = document.body.classList, at = within(sheet, o.stage), lead = o.lead == null ? at : o.lead, h = sheet.offsetHeight;
       c.toggle('bl-typing', keys); c.toggle('bl-tray', !keys);
       if (o.bar) { if (keys) to(o.bar, -(laid(o.bar) + o.bar.offsetHeight + AIR), true); else to(o.bar, 0); }
-      var lid = (keys || !o.bar ? 0 : laid(o.bar) + o.bar.offsetHeight) + AIR + lead, floor = foot - o.dock.offsetHeight - AIR;
+      var lid = (keys || !o.bar ? top0 || 0 : laid(o.bar) + o.bar.offsetHeight) + AIR + lead, floor = foot - o.dock.offsetHeight - AIR;
       var top = keys || h > floor - lid ? lid : Math.round(lid + (floor - lid - h) / 2);
       to(o.stage, top - at - laid(o.stage)); to(o.dock, foot - laid(o.dock) - o.dock.offsetHeight);
       c.toggle('bl-under', top + h > floor + AIR); o.dock.style.setProperty('--bl-below', Math.max(0, tall - foot + o.dock.offsetHeight) + 'px'); o.dock.style.setProperty('--bl-out', -Math.round(o.dock.getBoundingClientRect().left) + 'px');
@@ -568,14 +641,14 @@
       to(o.bar, 0); to(o.stage, 0); to(o.dock, 0); o.bloob.seen(null);
     }
     function go(why) {
-      if (v && window.innerWidth !== wide) { wide = window.innerWidth; tall = 0; }
-      if (v) tall = Math.max(tall, window.innerHeight, v.height);
+      if (v && W.innerWidth !== wide) { wide = W.innerWidth; tall = 0; }
+      if (v) tall = Math.max(tall, W.innerHeight, v.height);
       var s = seen(), on = document.activeElement === field, here = s.keys > 80;
-      if (on && here) { if (Math.abs(keys - s.keys) > 1) { keys = s.keys; try { localStorage.setItem(KEY, JSON.stringify({ w: window.innerWidth, h: keys })); } catch (e) {} } }
+      if (on && here) { if (Math.abs(keys - s.keys) > 1) { keys = s.keys; try { localStorage.setItem(KEY, JSON.stringify({ w: W.innerWidth, h: keys })); } catch (e) {} } }
       var was = up || tray;
       up = on && (here || (late && keys > 0));
       tray = !up && o.tray ? o.tray() : null;
-      if (up) { set(here ? s.foot - (s.top || 0) : tall - keys, true); hold(); }
+      if (up) { set(!here ? tall - keys - out.off : framed ? s.foot : s.foot - (s.top || 0), true, framed ? Math.max(0, s.top) : 0); hold(); }
       else if (tray) set(laid(tray) - AIR, false);
       else if (was) rest();
       if (o.note) o.note(why + ' seen ' + Math.round(s.foot - s.top) + '@' + Math.round(s.top) + ' of ' + tall + ' page ' + Math.round(window.scrollY) + (on ? ' writing' : '') + (up ? ' up' : ''));
@@ -584,7 +657,11 @@
       clearTimeout(late); late = setTimeout(function () { late = 0; if (seen().keys < 80) keys = 0; go('no keys'); }, 2200); go('focus');
     });
     field.addEventListener('blur', function () { clearTimeout(late); late = 0; setTimeout(function () { go('blur'); }, 0); });
-    if (v) { v.addEventListener('resize', function () { go('resize'); }); v.addEventListener('scroll', function () { hold(); go('scroll'); }); }
+    function resized() { go('resize'); }
+    function moved() { hold(); go('scroll'); }
+    function hear(on) { [['resize', resized], ['scroll', moved]].forEach(function (q) { v[on ? 'addEventListener' : 'removeEventListener'](q[0], q[1]); }); }
+    // (Another window's: let go as this page goes, so it never calls into a page that has gone.)
+    if (v) { hear(true); if (framed) { window.addEventListener('pagehide', function () { try { hear(false); } catch (e) {} }); window.addEventListener('pageshow', function (e) { if (e.persisted) hear(true); }); } }
     window.addEventListener('scroll', hold, { passive: true });
     go('begin');
     return { isUp: function () { return up; }, go: go, rest: rest };

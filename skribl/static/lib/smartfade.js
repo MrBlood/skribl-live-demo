@@ -163,7 +163,8 @@
       if (!on) return;
       var cv = o.canvas && o.canvas();
       if (!cv || !cv.width || !bar.isConnected || (o.photo && o.photo())) { cols = head = null; return off(); }
-      var m = ground(cv), a = drawn(cv), b = bar.getBoundingClientRect();
+      // (What is round the drawing: its own ground run out to the screen's edge, or the page, where it is a paper still: lib/twosides.js.)
+      var m = ground(cv), out = o.on ? ground(o.on) : m, a = drawn(cv), b = bar.getBoundingClientRect();
       if (!cols) cols = foot(cv, m);
       if (!cols || !b.width || a.right - a.left < 8) return off();
       var s = bar.style, n = cols.length, w = a.right - a.left;
@@ -174,7 +175,7 @@
       bar.classList.add('is-smart');
       function by(cs) {
         return function (x, y) {
-          if (x < a.left || x > a.right || y < a.top || y > a.bottom) return m;
+          if (x < a.left || x > a.right || y < a.top || y > a.bottom) return out;
           return cs[Math.max(0, Math.min(n - 1, Math.floor((x - a.left) / w * n)))];
         };
       }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A drawing's words on the back of its paper, in the Pad (FUTURE.md 6az, step 1; lib/bloobside.js, editor_bloob.js, lib/modetab.js,
-editor_draft.js "THE BLOOB"). The typing itself is verify_bloob.py's.
+_skribl_bloob_keep.html). The typing itself is verify_bloob.py's.
 
 NOTHING ANYBODY WRITES THERE IS EVER LOST is what most of these rows are for: the words are the drawing's in every place it is kept, on a
 page whose own files for them never came as on one that has them.
@@ -70,6 +70,7 @@ def part(n):
 
 
 PAD = BASE + "/skribl-pad"
+PNG = ("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mNk+M9Qz0AEYBxVSF+FABJADveWkH6oAAAAAElFTkSuQmCC")
 DESK = dict(viewport={"width": 1280, "height": 860}, device_scale_factor=1)
 PHONE = dict(viewport={"width": 402, "height": 812}, device_scale_factor=2, is_mobile=True, has_touch=True)
 POEM = "Nobody asked her.\nShe came with the house"
@@ -112,7 +113,7 @@ class Pad:
         self.pg.keyboard.type(text)
 
     def words(self):
-        return self.pg.evaluate("() => { const b = bloobKept(); return b && b.text; }")
+        return self.pg.evaluate("() => { const b = bloob.kept(); return b && b.text; }")
 
     def flush(self):
         self.pg.evaluate("() => flushPadDraft()")
@@ -126,6 +127,14 @@ def song(seconds=6, rate=8000, f0=220.0):
     w.writeframes(b"".join(struct.pack("<h", int(9000 * math.sin(2 * math.pi * f0 * i / rate))) for i in range(int(seconds * rate))))
     w.close()
     return dict(name="s.wav", mimeType="audio/wav", buffer=buf.getvalue())
+
+
+def no_keeper(route):
+    """An editor's page as it was just before it had a keeper of the words (_skribl_bloob_keep.html), its files the new ones: what somebody has who opens it
+    in the moment Blooby is being updated."""
+    a = route.fetch()
+    out = re.sub(r"<script nonce=\"[^\"]*\">\s*window\.SkriblBloobKeep = .*?</script>", "", a.text(), flags=re.S)
+    route.fulfill(status=a.status, headers={k: v for k, v in a.headers.items() if k.lower() not in ("content-encoding", "content-length")}, body=out)
 
 
 def contrast(a, b):
@@ -171,9 +180,21 @@ with sync_playwright() as pw:
                 p.pg.keyboard.press("Shift+Tab")      # (come to by the keyboard, or there is no ring)
             p.pg.keyboard.press("Tab")
             ring.append(p.pg.evaluate("() => { const e = document.activeElement, w = e.lastElementChild, c = w && getComputedStyle(w); return [e.dataset.side || e.id, c && c.outlineStyle, c && parseFloat(c.outlineWidth)]; }"))
-        check("...what a finger meets is one or the other to the middle of where they lean on each other, 37 pixels of its own on a phone (nine over its head), and under its foot the paper; and the keyboard's ring is round the word it is on",
-              meets[:2] + meets[4:] == ["skribl", "bloob", "paper"] and min(meets[2:4]) >= 37 and [r[1:] for r in ring] == [["solid", 2.0]] * 2 and ring[0][0] == "skribl" and ring[1][0] == "bloob", json.dumps([meets, ring]))
+        check("...what a finger meets is one or the other to the middle of where they lean on each other, all 28 of it and more over its head, and under its foot the paper; and the keyboard's ring is round the word it is on",
+              meets[:2] + meets[4:] == ["skribl", "bloob", "paper"] and min(meets[2:4]) >= 34 and [r[1:] for r in ring] == [["solid", 2.0]] * 2 and ring[0][0] == "skribl" and ring[1][0] == "bloob", json.dumps([meets, ring]))
         p.ctx.close()
+        # Between the bar's buttons and the tabs: each button has the 44 it is owed, down to under its foot, and each tab has the rest, to 44 of its own and no more.
+        BETWEEN = """() => { const at = (x, y) => document.elementFromPoint(x, y), out = { short: [], tabs: [], room: 0 }; let low = 0;
+          for (const b of document.querySelectorAll('.header button, .header a[href]')) { const r = b.getBoundingClientRect(), x = r.left + r.width / 2, m = (r.top + r.bottom) / 2; if (!r.width) continue; low = Math.max(low, r.bottom, m + 22); if (b.disabled || !b.contains(at(x, m))) continue; if ([r.top + 1, r.bottom - 1, m + 21].some((y) => { const e = at(x, y); return e && e.closest('.mode-side'); })) out.short.push(b.id); }
+          for (const t of document.querySelectorAll('.mode-side')) { const r = t.getBoundingClientRect(), x = r.left + r.width / 2; let n = 0; for (let y = r.bottom - .5; t.contains(at(x, y)) && n < 60; y--) n++; out.tabs.push(n); out.room = Math.min(44, 28 + Math.floor(r.top - low)); } return out; }"""
+        got = []
+        for w, h_ in ((402, 812), (375, 667), (1280, 860)):
+            p = Pad(b, **(dict(PHONE, viewport={"width": w, "height": h_}) if w < 700 else DESK))
+            p.line()
+            p.pg.wait_for_timeout(3400)      # (what Done said has gone)
+            got.append(p.pg.evaluate(BETWEEN))
+            p.ctx.close()
+        check("...and over their heads they take what the bar's buttons leave and nothing of a button's own: Play, Post and the rest answer to under their feet, drawn on, a phone, a small one and a desk", all(not q["short"] and min(q["tabs"]) == max(q["tabs"]) and q["room"] - 1 <= q["tabs"][0] <= 45 for q in got), json.dumps(got))
         # A line begun right under a tab is a line, and turns nothing over.
         p = Pad(b, **PHONE)
         under = p.pg.locator('.mode-side[data-side="bloob"]').bounding_box()
@@ -329,7 +350,7 @@ with sync_playwright() as pw:
         waits.settle(p.pg, 500)
         for k in ("Control+z", "p", "g"):
             p.pg.keyboard.press(k)
-        sheet = p.pg.evaluate("() => [!document.getElementById('menuOverlay').hidden, [strokes.length, undoStack.length, tool, JSON.stringify(strokes)], document.getElementById('gridBtn').getAttribute('aria-checked'), bloobKept().text]")
+        sheet = p.pg.evaluate("() => [!document.getElementById('menuOverlay').hidden, [strokes.length, undoStack.length, tool, JSON.stringify(strokes)], document.getElementById('gridBtn').getAttribute('aria-checked'), bloob.kept().text]")
         p.pg.keyboard.press("Escape")
         waits.settle(p.pg, 500)
         sheet.append(p.words())      # (the browser's own Undo, which works on the words' field from anywhere, says so a moment later)
@@ -350,7 +371,7 @@ with sync_playwright() as pw:
         p.pg.click("#blSizeBtn")
         p.turn("skribl")
         p.pg.keyboard.press("Control+z")
-        after = p.pg.evaluate("() => [strokes.length, bloobKept() && bloobKept().text]")
+        after = p.pg.evaluate("() => [strokes.length, bloob.kept() && bloob.kept().text]")
         p.pg.keyboard.press("Control+y")
         check("...and back on the drawing's, Undo is the drawing's: its line goes and comes, the words as they were", after == [0, "One two"] and p.pg.evaluate("() => strokes.length") == was[0] and not p.errs, json.dumps([after, p.errs]))
         reach = p.pg.evaluate("() => [document.getElementById('bloobDock').inert, document.getElementById('zoomLayer').inert, document.getElementById('penToolBtn').closest('[inert]') === null]")
@@ -407,21 +428,16 @@ with sync_playwright() as pw:
                 p.line()
             p.turn()
             p.write()
-            born = p.pg.evaluate("() => bloobKept().at")
+            born = p.pg.evaluate("() => bloob.kept().at")
             p.pg.close()      # (closed at once, no pause for a save)
             q = Pad(b, ctx=p.ctx)
             waits.until(q.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'bloob'"), "the words again")
-            now = q.pg.evaluate("() => [bloobKept().text, bloobKept().at, SkriblSides.words.field.value, strokes.length > 0, SkriblSides.side()]")
+            now = q.pg.evaluate("() => [bloob.kept().text, bloob.kept().at, SkriblSides.words.field.value, strokes.length > 0, SkriblSides.side()]")
             check(f"typed and closed at once, both are there again, on the side they were left on: {'words and a drawing' if drawn else 'words alone, before a line is drawn'}", now == [POEM, born, POEM, drawn, "bloob"] and not q.errs, json.dumps([now, q.errs]))
             if drawn:      # ...but never under a hand that has gone on: its files held back, a line begun, and they come
                 slow = p.ctx.new_page()
-                shut = [True]
-
-                def held(r):
-                    while shut[0]:
-                        slow.wait_for_timeout(50)
-                    r.continue_()
-                slow.route("**/lib/bloobside.js*", held)
+                shut, kept = [True], []      # (held by a switch and let go by turning it, never by a loop in the handler: the file is asked for twice, and on a busy box the second asking was stuck in the first's)
+                slow.route("**/lib/bloobside.js*", lambda r: kept.append(r) if shut[0] else r.continue_())
                 slow.goto(PAD)
                 waits.until(slow, "() => window.__skriblBoot && __skriblBoot.pad && !document.getElementById('modeTab').hidden", "the Pad again")
                 slow.wait_for_timeout(300)
@@ -429,9 +445,11 @@ with sync_playwright() as pw:
                 r = slow.locator(".canvas-wrap").bounding_box()
                 slow.mouse.move(r["x"] + 60, r["y"] + 60); slow.mouse.down(); slow.mouse.move(r["x"] + 160, r["y"] + 90, steps=4); slow.mouse.up()
                 shut[0] = False
+                for r_ in kept:
+                    r_.continue_()
                 waits.until(slow, "() => !!window.SkriblSides", "the files")
                 slow.wait_for_timeout(500)
-                check("...and never under a hand that has gone on: a line begun while they were on their way, and the drawing is still the side that is up, its words behind it", slow.evaluate("() => [SkriblSides.side(), strokeGroups.length, bloobKept().text]") == ["skribl", 2, POEM], json.dumps(slow.evaluate("() => [SkriblSides.side(), strokeGroups.length]")))
+                check("...and never under a hand that has gone on: a line begun while they were on their way, and the drawing is still the side that is up, its words behind it", slow.evaluate("() => [SkriblSides.side(), strokeGroups.length, bloob.kept().text]") == ["skribl", 2, POEM], json.dumps(slow.evaluate("() => [SkriblSides.side(), strokeGroups.length]")))
                 slow.close()
             q.turn("skribl")
             q.pg.close()
@@ -455,7 +473,7 @@ with sync_playwright() as pw:
         p = Pad(b)
         p.line()
         p.turn(); p.write()
-        kept = p.pg.evaluate("() => bloobKept()")
+        kept = p.pg.evaluate("() => bloob.kept()")
         out = p.pg.evaluate("() => ({ mine: serializeSkribl({ draft: true }).bloob, post: 'bloob' in serializeSkribl(), auto: serializeAutosave().bloob })")
         check("a file, a draft and this device's copy have the words, as typed and as they look; what a post, a link or a host is handed says nothing of them", out == {"mine": kept, "post": False, "auto": kept}, json.dumps(out))
         p.pg.evaluate("() => beginMediaRead()")      # (a photo on its way in: New would have no Undo, so it waits)
@@ -464,16 +482,16 @@ with sync_playwright() as pw:
         p.pg.wait_for_timeout(350)
         p.pg.click("#clearMenuItem")
         p.pg.wait_for_timeout(300)
-        early = p.pg.evaluate("() => [document.getElementById('toast').textContent, strokes.length > 0, bloobKept() && bloobKept().text]")
+        early = p.pg.evaluate("() => [document.getElementById('toast').textContent, strokes.length > 0, bloob.kept() && bloob.kept().text]")
         p.pg.evaluate("() => endMediaRead()")
         check("New pressed while a photo is still being read waits for it and says so: there would be no Undo, and everything is still there", early == ["Preparing media \u2014 try again in a moment", True, POEM], json.dumps(early))
         p.pg.click("#clearMenuItem")
         waits.until(p.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'skribl'"), "the new drawing")
         waits.until(p.pg, "() => document.getElementById('menuOverlay').hidden", "the menu gone")
-        new = p.pg.evaluate("() => [bloobKept(), strokes.length, SkriblSides.words.field.value, SkriblSides.words.can().undo, SkriblSides.side()]")
+        new = p.pg.evaluate("() => [bloob.kept(), strokes.length, SkriblSides.words.field.value, SkriblSides.words.can().undo, SkriblSides.side()]")
         p.pg.click(".toast-action")
-        waits.until(p.pg, "() => bloobKept()", "Undo")
-        check("New takes both sides, on whichever it was asked, and leaves nothing of the old words' Undo; its own Undo brings both back", new == [None, 0, "", False, "skribl"] and p.pg.evaluate("() => [bloobKept(), strokes.length > 0, SkriblSides.words.field.value]") == [kept, True, POEM], json.dumps(new))
+        waits.until(p.pg, "() => bloob.kept()", "Undo")
+        check("New takes both sides, on whichever it was asked, and leaves nothing of the old words' Undo; its own Undo brings both back", new == [None, 0, "", False, "skribl"] and p.pg.evaluate("() => [bloob.kept(), strokes.length > 0, SkriblSides.words.field.value]") == [kept, True, POEM], json.dumps(new))
         with p.pg.expect_download() as d:
             p.pg.evaluate("() => { closeMenu(true); saveDraft(); }")
         f = os.path.join(tempfile.mkdtemp(), "a.skribl")
@@ -483,9 +501,9 @@ with sync_playwright() as pw:
         p.line(.5, .6)
         p.turn(); p.write("Others")
         p.pg.set_input_files("#draftInput", f)
-        waits.until(p.pg, "() => bloobKept() && bloobKept().text !== 'Others'", "the file")
+        waits.until(p.pg, "() => bloob.kept() && bloob.kept().text !== 'Others'", "the file")
         waits.until(p.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'skribl'"), "its drawing")
-        check("Save as a file, opened somewhere else over a drawing with words of its own: this one's come with it, the drawing up", p.pg.evaluate("() => [bloobKept(), SkriblSides.words.field.value, SkriblSides.side()]") == [kept, POEM, "skribl"], json.dumps(p.words()))
+        check("Save as a file, opened somewhere else over a drawing with words of its own: this one's come with it, the drawing up", p.pg.evaluate("() => [bloob.kept(), SkriblSides.words.field.value, SkriblSides.side()]") == [kept, POEM, "skribl"], json.dumps(p.words()))
         # Drafts, on this browser: saved, another opened over it, and this one again; unchanged is unchanged.
         p.pg.evaluate("() => SkriblSavedDrafts.save()")
         waits.until(p.pg, "() => SkriblSavedDrafts.current()", "the draft")
@@ -496,9 +514,9 @@ with sync_playwright() as pw:
         p.pg.evaluate("() => clearAllWithUndo()")
         p.line(.2, .2)
         p.pg.goto(PAD + "?draft=" + one)
-        waits.until(p.pg, "() => document.querySelector('.sdrafts-ask') || (bloobKept() && bloobKept().text)", "the draft again")
+        waits.until(p.pg, "() => document.querySelector('.sdrafts-ask') || (bloob.kept() && bloob.kept().text)", "the draft again")
         p.pg.evaluate("() => { const b = document.querySelector('.sdrafts-ask .othertab-open'); if (b) b.click(); }")
-        waits.until(p.pg, "() => bloobKept()", "its words")
+        waits.until(p.pg, "() => bloob.kept()", "its words")
         check("a draft keeps them, opened again it has them, and a letter more is a change to it", same is True and differs is False and p.words() == POEM and not p.errs, json.dumps([same, differs, p.words(), p.errs]))
         # ONLY WORDS, kept before a line is drawn: a small picture of them, and opened on them however it is come to; and a drawing never on another's side.
         o = Pad(b)
@@ -518,7 +536,7 @@ with sync_playwright() as pw:
             o.pg.evaluate("() => saveDraft()")
         g = os.path.join(tempfile.mkdtemp(), "b.skribl")
         d.value.save_as(g)
-        up = "() => [window.SkriblSides ? SkriblSides.side() : 'skribl', bloobKept() && bloobKept().text]"
+        up = "() => [window.SkriblSides ? SkriblSides.side() : 'skribl', bloob.kept() && bloob.kept().text]"
         on, words = SIDE.replace("(s)", "()").replace("=== s", "=== 'bloob'"), ["bloob", "Only words"]
         o.pg.evaluate("() => clearAllWithUndo()")
         waits.until(o.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'skribl'"), "a new drawing")
@@ -528,7 +546,7 @@ with sync_playwright() as pw:
         for first in ("a drawing", "nothing", "itself"):
             if first != "itself":
                 o.pg.evaluate("() => clearAllWithUndo()")
-                waits.until(o.pg, "() => !bloobKept()", "a new one")
+                waits.until(o.pg, "() => !bloob.kept()", "a new one")
             if first == "a drawing":
                 o.line()
             o.flush()
@@ -553,6 +571,14 @@ with sync_playwright() as pw:
         came.append(o.pg.evaluate(up))
         check("only words, and nothing drawn: a draft of them has a small picture of them, not of a blank paper, and it opens on them, from New's Undo, over a drawing, over nothing, over itself, and from a file; a drawing opened after is met on the drawing",
               pic[2] > 60 and came == [words] * 5 and drawn == ["skribl", True] and not o.errs, json.dumps([pic, came, drawn, o.errs]))
+        o.ctx.close()
+        # A photo is something to be met on: words with it, and no line, open on the drawing.
+        o = Pad(b)
+        met = o.pg.evaluate("(u) => { loadSkribl({ version: 2, schemaVersion: 2, playbackMode: 'replay', canvasSize: { cssWidth: 816, cssHeight: 612 }, frames: [{ strokes: [], strokeGroups: [], background: { color: '#f6f2ea' }, photo: { data: u, name: 'a.png', fit: 'cover' } }], bloob: { v: 1, at: 9, text: 'Behind a photo', look: {} } }); return new Promise((ok) => setTimeout(() => ok([window.SkriblSides ? SkriblSides.side() : 'skribl', bloob.kept().text, _mediaPresent()]), 1200)); }", PNG)
+        check("...and words with a photo and no line are met on the photo", met == ["skribl", "Behind a photo", True], json.dumps(met))
+        # What is no Bloob at all, in a file or a copy, is none: kept, said again and asked about by nobody.
+        none = o.pg.evaluate("""() => [5, 'x', [], { text: 5 }, { text: ' \\n ' }, { v: 1, look: {} }].map((q) => { loadSkribl({ version: 2, schemaVersion: 2, playbackMode: 'replay', canvasSize: { cssWidth: 816, cssHeight: 612 }, frames: [{ strokes: [], strokeGroups: [] }], bloob: q }); return [bloob.kept(), 'bloob' in serializeAutosave(), 'bloob' in serializeSkribl({ draft: true })]; })""")
+        check("...and what is no words at all where a Bloob would be (a number, an empty line, nothing) is none", none == [[None, False, False]] * 6 and not o.errs, json.dumps([none, o.errs]))
         o.ctx.close()
         # A draft from before there was a back: the same drawing, said or not said.
         same = p.pg.evaluate("""async () => { clearAllWithUndo(); await new Promise((r) => setTimeout(r, 700)); return true; }""")
@@ -581,7 +607,7 @@ with sync_playwright() as pw:
         waits.until(r.pg, "() => document.querySelector('.othertab:not([hidden]) .othertab-later')", "the other tab's drawing, offered")
         r.pg.click(".othertab:not([hidden]) .othertab-later")
         waits.until(r.pg, "async () => (await SkriblSavedDrafts.list()).length > 0", "it is filed")
-        got = r.pg.evaluate("async () => { const out = [bloobKept(), strokes.length > 0]; for (const i of await SkriblSavedDrafts.list()) { const d = await SkriblDraftStore.get('saved:' + i.id); out.push(d.payload.bloob && d.payload.bloob.text); } return out; }")
+        got = r.pg.evaluate("async () => { const out = [bloob.kept(), strokes.length > 0]; for (const i of await SkriblSavedDrafts.list()) { const d = await SkriblDraftStore.get('saved:' + i.id); out.push(d.payload.bloob && d.payload.bloob.text); } return out; }")
         check("another tab's drawing kept for later is filed with its words, and the one that is open has none of them", got == [None, True, "Mine and more"], json.dumps(got))
         p.ctx.close()
         # ONE DRAWING IN TWO TABS, WORDS TYPED IN EACH: the lines are the same, so only the words tell the two apart.
@@ -663,11 +689,25 @@ with sync_playwright() as pw:
             waits.until(p.pg, "() => /Bloob/.test(document.getElementById('toast').textContent)", "said again", 5000)
             stop[0] = False
             p.turn()      # (the same page, asked again)
-            here = p.pg.evaluate("() => window.SkriblSides ? [SkriblSides.words.field.value, strokes.length > 0, SkriblSides.words.look().align, bloobKept().look.from] : null")
+            here = p.pg.evaluate("() => window.SkriblSides ? [SkriblSides.words.field.value, strokes.length > 0, SkriblSides.words.look().align, bloob.kept().look.from] : null")
             if not (one == two == WORDS and up == ["Pad", False, "Your Bloob didn\u2019t reach us. Check your connection and try again."] and here == [WORDS["text"], True, "right", "a page to come"] and not [e for e in p.errs]):
                 lost.append([name, one == WORDS, two == WORDS, up, here, p.errs])
             c.close()
         check("each of the five files that bring the words' side held back in turn: a drawing goes on, the words it had are said again at every save just as they were, the tab says it could not come, and the next press brings it when it can", not lost, json.dumps(lost)[:900])
+        c = b.new_context(**DESK)
+        c.route(PAD, no_keeper)
+        c.add_init_script("if (!localStorage.getItem('put')) { localStorage.setItem('put', '1'); localStorage.setItem('skribl_autosave_v1', JSON.stringify({ version: 1, savedAt: new Date().toISOString(), strokes: [], strokeGroups: [], canvasSize: { cssWidth: 816, cssHeight: 612 }, bloob: " + json.dumps(WORDS) + " })); }")
+        p = Pad(b, ctx=c)
+        p.line()
+        one = [p.pg.evaluate("() => typeof SkriblBloobKeep"), p.flush()]
+        p.pg.close()
+        p = Pad(b, ctx=c)
+        two = [p.pg.evaluate("() => strokes.length > 0"), p.pg.evaluate(SLOT)["bloob"]]
+        p.turn(); p.write(" and more")
+        more = p.flush()["bloob"]["text"]
+        check("a page from just before there was a keeper of the words, its files the new ones already: the drawing is kept and comes back, the words it had are said again just as they were, and what is typed there is kept",
+              one[0] == "undefined" and one[1]["bloob"] == WORDS and two == [True, WORDS] and more == WORDS["text"] + " and more" and not p.errs, json.dumps([one[0], one[1].get("bloob"), two, more, p.errs])[:900])
+        c.close()
 
     @part(8)
     def _():
@@ -716,7 +756,7 @@ with sync_playwright() as pw:
         a = p.pg.evaluate("() => SkriblSides.words.isPlaying()")
         p.pg.evaluate("() => SkriblSides.words.start()")
         p.pg.keyboard.type("!")
-        check("...Space plays them too, and writing ends it, every word there", a and p.pg.evaluate("() => [SkriblSides.words.isPlaying(), bloobKept().text]") == [False, "One two three four five!"], json.dumps(a))
+        check("...Space plays them too, and writing ends it, every word there", a and p.pg.evaluate("() => [SkriblSides.words.isPlaying(), bloob.kept().text]") == [False, "One two three four five!"], json.dumps(a))
         p.pg.click("#playBtn")
         p.turn("skribl")
         gone = p.pg.evaluate("() => [SkriblSides.words.isPlaying(), document.getElementById('playWrap').getClientRects().length, document.body.classList.contains('bl-playing')]")
@@ -732,7 +772,7 @@ with sync_playwright() as pw:
         p = Pad(b)
         p.turn()
         p.write("One two three")
-        look = lambda: p.pg.evaluate("() => bloobKept().look")  # noqa: E731
+        look = lambda: p.pg.evaluate("() => bloob.kept().look")  # noqa: E731
         p.pg.click("#blStyleBtn")
         waits.until(p.pg, "() => document.querySelector('#blStyles [data-style=\"blooby\"][data-face=\"drawn\"]')", "the styles, written")
         p.pg.click('#blStyles [data-style="script"]')
@@ -870,6 +910,28 @@ with sync_playwright() as pw:
               c.port1.onmessage = () => { least = Math.min(least, document.getElementById('toast').getBoundingClientRect().top - document.getElementById('modeTab').getBoundingClientRect().bottom); if (n++ < 12) go(); else ok(least); }; showToast('Said again, over it'); go(); }, 400)); }"""))
             p.ctx.close()
         check("what is said (Done's line, any other) comes in under the two tabs, a phone and a desk, and Bloob can be pressed while it is up", all(v[0] >= 4 and v[1:4] == [False, True, "bloob"] and v[4] >= 0 for v in lay), json.dumps(lay))
+        # A SHORT ONE STAYS WHERE IT IS: the ink is laid in pieces taller than what is left of the paper, and a finger could push the words up by what hung under its foot.
+        # And a long one goes to its own foot and no further.
+        ends = []
+        for kw in (PHONE, DESK):
+            for words in ("Nobody asked her", "\n".join(f"Line {i} of a song" for i in range(40))):
+                p = Pad(b, **kw)
+                p.turn()
+                p.write(words)
+                p.pg.wait_for_timeout(300)
+                ends.append(p.pg.evaluate("() => { const v = SkriblSides.words.view, n = SkriblSides.words.now(); v.scrollTop = 1e6; return [Math.round(v.scrollTop), Math.round(n.tall * n.k - v.clientHeight)]; }"))
+                p.ctx.close()
+        check("a short poem's paper does not move under a finger, there is nothing under its foot; a song's goes to the song's own foot and no further, a phone and a desk", all(abs(a - e) <= 1 for a, e in ends) and [e[0] for e in ends[::2]] == [0, 0] and min(e[0] for e in ends[1::2]) > 200, json.dumps(ends))
+        # BEFORE IT IS EVER SEEN: put there a frame late, it hopped out from under them on a busy phone, and a press on its Undo fell on Bloob, where Undo had been.
+        first = []
+        for kw in (PHONE, DESK):
+            p = Pad(b, **kw)
+            p.pg.wait_for_timeout(400)
+            first.append(p.pg.evaluate("""() => { const q = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; const at = () => { const t = document.getElementById('toast').getBoundingClientRect(), s = document.getElementById('modeTab').getBoundingClientRect();
+              return Math.max(t.top - s.bottom, s.top - t.bottom); }, soon = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = ok; c.port2.postMessage(0); });
+              showToast('New. Undo?'); return soon().then(() => { const one = at(); showToast('Said over it'); return soon().then(() => { window.requestAnimationFrame = q; return [one, at()]; }); }); }"""))
+            p.ctx.close()
+        check("...and it is there from the first, before a frame is painted, and so is one said over another", all(v >= -6.1 for f in first for v in f), json.dumps(first))
 
     @part(12)
     def _():
@@ -938,12 +1000,13 @@ with sync_playwright() as pw:
         n = len(sent) - 1
         p.pg.evaluate("() => { finishedRecording = false; beginRecording(true); }")
         p.line(.5, .7, done=False)
-        p.turn(); p.turn("skribl")
+        p.turn(); p.write("!"); p.turn("skribl")
         p.pg.wait_for_timeout(400)
-        check("...nor is a take that is still going on, for a look at the words", len(sent) == n + 1, json.dumps([n, len(sent)]))
+        going = len(sent)
         p.pg.click("#recordBtn")
         waits.until(p.pg, "() => !SkriblSavedDrafts.keeping()", "Done, and it is")
         p.pg.wait_for_timeout(300)
+        check("...nor is a take that is still going on, for a word written in the middle of it: its Done takes both", going == n + 1 and len(sent) == n + 2 and sent[-1][2]["bloob"]["text"].endswith("later!"), json.dumps([n, going, len(sent), sent[-1][2]["bloob"]["text"]]))
         n = len(sent) - 1
         p.turn(); p.pg.keyboard.press("Control+a"); p.pg.keyboard.press("Backspace"); p.turn("skribl")
         p.pg.wait_for_timeout(600)
@@ -964,7 +1027,7 @@ with sync_playwright() as pw:
         p.pg.click("#blLineBtn")
         n = len(sent)
         p.pg.click("#menuBtn"); p.pg.click("#menuNewTile"); p.pg.wait_for_timeout(350); p.pg.click("#clearMenuItem")
-        waits.until(p.pg, "() => !bloobKept()", "a new one")
+        waits.until(p.pg, "() => !bloob.kept()", "a new one")
         p.pg.wait_for_timeout(500)
         check("New pressed straight from the words: the Studio has every one of them", len(sent) == n + 1 and sent[-1][2]["bloob"]["text"] == "Last words" and sent[-1][2]["bloob"]["look"]["align"] == "center", json.dumps([len(sent) - n, sent[-1][2].get("bloob")]))
         p.pg.close()
@@ -974,9 +1037,9 @@ with sync_playwright() as pw:
         p = Pad(b, ctx=c, query="?draft=d1&release=1", before=again)
         waits.until(p.pg, "() => SkriblSavedDrafts.current() === 'd1' || document.querySelector('.sdrafts-ask')", "the piece")
         p.pg.evaluate("() => { const o = document.querySelector('.sdrafts-ask .othertab-open'); if (o) o.click(); }")
-        waits.until(p.pg, "() => SkriblSavedDrafts.current() === 'd1' && bloobKept()", "with its words")
+        waits.until(p.pg, "() => SkriblSavedDrafts.current() === 'd1' && bloob.kept()", "with its words")
         held = p.pg.evaluate("() => SkriblSavedDrafts.releasing()")
-        gone = p.pg.evaluate("() => { bloobLaid(null); return SkriblSavedDrafts.releasing(); }")
+        gone = p.pg.evaluate("() => { bloob.laid(null); return SkriblSavedDrafts.releasing(); }")
         check("a piece released with words on its back stays in the Studio with them; one with none goes with its post, as before", held is None and gone == "d1", json.dumps([held, gone]))
         c.close()
 
@@ -986,22 +1049,22 @@ with sync_playwright() as pw:
         p.turn()
         bad = []
         for look in ({"style": "comic", "size": "huge", "weight": None, "speed": 99, "ink": "red", "align": "up", "his": 4, "rim": "x"}, {}, None, {"style": ["print"], "size": -4, "ink": "#12345", "rim": {"line": -2, "edge": 7}}, {"size": 9, "weight": 900, "speed": -1}):
-            got = p.pg.evaluate("async (l) => { bloobLaid({ v: 1, at: 1, text: 'It stands', look: l }); await new Promise((r) => setTimeout(r, 60)); const w = SkriblSides.words, n = w.now(); return [w.field.value, n.rows.length, n.cap > 0 && isFinite(n.cap), JSON.stringify(bloobKept().look) === JSON.stringify(l)]; }", look)
+            got = p.pg.evaluate("async (l) => { bloob.laid({ v: 1, at: 1, text: 'It stands', look: l }); await new Promise((r) => setTimeout(r, 60)); const w = SkriblSides.words, n = w.now(); return [w.field.value, n.rows.length, n.cap > 0 && isFinite(n.cap), JSON.stringify(bloob.kept().look) === JSON.stringify(l)]; }", look)
             if got[0] != "It stands" or not 1 <= got[1] <= 3 or got[2:] != [True, True]:
                 bad.append([look, got])
         check("a look nobody could have made (another page's, a file's, none) leaves the words standing and is kept as it came until somebody changes it", not bad and not p.errs, json.dumps([bad, p.errs]))
         got = p.pg.evaluate("""async () => { localStorage.removeItem('skribl.letters.v1'); const inks = [];
-          for (const style of ['skribl', 'print', 'yours']) { bloobLaid({ v: 1, at: 1, text: 'In my hand', look: { style, size: .06 } }); await skriblSide('bloob'); await new Promise((r) => setTimeout(r, 900));
+          for (const style of ['skribl', 'print', 'yours']) { bloob.laid({ v: 1, at: 1, text: 'In my hand', look: { style, size: .06 } }); await skriblSide('bloob'); await new Promise((r) => setTimeout(r, 900));
             inks.push([...document.querySelectorAll('.bl-tile')].map((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0, on = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 60) { on++; h = (h * 31 + i) | 0; } return on + ':' + h; }).join()); }
-          return [inks[2] === inks[0] && inks[1] !== inks[0] && !/^0:/.test(inks[0]), bloobKept().look.style, SkriblSides.words.look().style]; }""")
+          return [inks[2] === inks[0] && inks[1] !== inks[0] && !/^0:/.test(inks[0]), bloob.kept().look.style, SkriblSides.words.look().style]; }""")
         p.write("!")
-        check("words in a hand this device has not got are shown in Skribl's, and are still in Yours in what is kept, a letter more or none", got == [True, "yours", "yours"] and p.pg.evaluate("() => bloobKept().look.style") == "yours", json.dumps(got))
+        check("words in a hand this device has not got are shown in Skribl's, and are still in Yours in what is kept, a letter more or none", got == [True, "yours", "yours"] and p.pg.evaluate("() => bloob.kept().look.style") == "yours", json.dumps(got))
         # A phone cuts a paste off where the room ends, without a word: it is said.
         p.pg.evaluate("() => { document.getElementById('toast').textContent = ''; SkriblSides.words.start(); document.execCommand('selectAll'); document.execCommand('insertText', false, 'and so on '.repeat(700)); }")
         p.pg.wait_for_timeout(200)
-        full = p.pg.evaluate("() => [bloobKept().text.length, document.getElementById('toast').textContent]")
+        full = p.pg.evaluate("() => [bloob.kept().text.length, document.getElementById('toast').textContent]")
         check("a paste longer than the paper holds is cut where a phone cuts it, and it is said", full == [5000, "A Bloob holds 5,000 letters, and this one is full."], json.dumps(full))
-        p.pg.evaluate("() => bloobLaid({ v: 1, at: 1, text: 'x'.repeat(9000) + ' the end', look: {} })")
+        p.pg.evaluate("() => bloob.laid({ v: 1, at: 1, text: 'x'.repeat(9000) + ' the end', look: {} })")
         p.pg.wait_for_timeout(200)
         check("more words than can be typed here are kept whole", p.pg.evaluate("() => [SkriblSides.words.field.value.length, serializeAutosave().bloob.text.endsWith('the end')]") == [9008, True], json.dumps(p.pg.evaluate("() => SkriblSides.words.field.value.length")))
         p.ctx.close()

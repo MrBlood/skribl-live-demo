@@ -25,9 +25,9 @@ What the host does NOT need to give up: its own CSP (Skribl's is attached to the
 blueprint, not the app), its own error handlers, its own template namespace
 (everything lives under templates/skribl/), or its own static route.
 
-Tables: `skribl.models.SkriblBase.metadata` covers exactly Skribl's eleven
+Tables: `skribl.models.SkriblBase.metadata` covers exactly Skribl's twelve
 tables (posts, rate events, post-media associations, the pictures kept beside
-each post, the wrapping paper kept beside a wrapped one, idempotency keys, pending-media claims, reports, views, saved
+each post, the wrapping paper kept beside a wrapped one, the words on the back of one, idempotency keys, pending-media claims, reports, views, saved
 drafts, and the wrapping papers an artist keeps), so the host can migrate them with
 its own Alembic setup.
 """
@@ -38,6 +38,7 @@ from urllib.parse import urlsplit
 from flask import Blueprint, url_for
 
 from . import helppages
+from .bloobs import read_bloob
 from .brand import page_words, set_brand_resolver
 from .core import SKRIBL_VERSION
 from .creation import (CreatedPost, ReplacedPost, SkriblIdempotencyRace, SkriblRejected,
@@ -102,6 +103,10 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # plays by public id, for the person looking (skribl/describing.py,
            # docs/INTEGRATION.md "Putting a Skribl inside your own posts").
            "describe_posts", "read_payload",
+           # ...and the words on the back of one, its Bloob, as the person
+           # looking may read them (skribl/bloobs.py; docs/INTEGRATION.md,
+           # "A drawing's own words").
+           "read_bloob",
            # ...and the line of a drawing a host builds and serves itself
            # (skribl/describing.py line_of; docs/INTEGRATION.md, "A drawing
            # of several hands").

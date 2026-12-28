@@ -470,7 +470,7 @@ code they describe changes; a config check before a release) and not its maratho
 ## Start here (read order for a new session)
 
 0. **`docs/MISSION.md`**: what we're doing here, in the owner's own words:
-   the mission, the vibe, every principle, and 232 of their quotes with their
+   the mission, the vibe, every principle, and 233 of their quotes with their
    sources. Read it first, and be ready to say it back to the owner. Then the
    newest "Handoff" entry at the bottom of `DECISIONS.md`: where things stand.
 1. **`START-HERE.md`**: the session primer and the tree's current state. Its
@@ -521,6 +521,13 @@ that local run is what justifies CI's PR-side trim.
 - **Open the PR as soon as the new check is green** and let slower suites run
   alongside CI; update the description before merging. One PR per screen, not
   per fix.
+- **A CHANGE TO WHAT AN EDITOR SHOWS EVERYBODY IS RUN WHOLE BEFORE IT MERGES**,
+  on its own branch, by GitHub: `gh api -X POST
+  repos/MrBlood/skribl-live-demo/actions/workflows/harness.yml/dispatches -f
+  ref=<branch>`. Nothing is billed for it, and it runs while the owner looks at
+  the pictures. (#1572 was run on the suites it seemed to need, and three
+  faults of it were on Blooby for two hours; #1577 was run first, and its were
+  found before anybody met one. Cal's rule, until the owner says otherwise.)
 - **THE BREAKS FIRST, THEN THE LONG RUN, AND THE BOX QUIET WHILE IT RUNS.** A
   long run (the affected suites, three at a time) is started once the code
   has stopped moving, in a clean worktree of its own; every look, probe or
@@ -602,7 +609,8 @@ that local run is what justifies CI's PR-side trim.
   without the question it was asking.)
 - **WHAT STANDS ON THE PAPER'S EDGE, OR CHANGES THE PAPER'S SIZE, RUNS WHAT ELSE
   OPENS THERE**: `verify_replayspeed`, `verify_drawerside`, `verify_musicdoors`,
-  `verify_visual`, `verify_tips` and `verify_hello`, on both editors. And it is
+  `verify_visual`, `verify_tips`, `verify_hello`, `verify_layout`, `verify_a11y`,
+  `verify_identity` and `verify_bigcanvas`, on both editors. And it is
   looked at with everything that opens from the bar open, a hint too: some hide
   from a browser that is automated. (Main red after #1572, seven shards: the
   two tabs lay over a desk's watching speeds, live for two hours.)
@@ -647,6 +655,10 @@ that local run is what justifies CI's PR-side trim.
   WHICH PAGES LOAD A FILE IS READ OFF THE TEMPLATE, NOT REMEMBERED: the
   first mend moved the code into a file "both editors load", which only a
   composer does, and verify_book caught it before the push.
+- **A FILE A CHECK HOLDS BACK IS HELD BY A SWITCH**, and let go by turning it:
+  a file may be asked for twice, and one let go once holds the second asking for
+  good. (Main red after #1575, `verify_padopen`; `verify_learncard` the same
+  afternoon.)
 - **A NEW FILE IS ONE NO PHONE HAS YET, AND ON A WEAK SIGNAL IT MAY NOT COME**, at
   the first open after an update, which is the only one that counts. So a file
   the editors' keeping leans on is held back in a check (`page.route`), the page

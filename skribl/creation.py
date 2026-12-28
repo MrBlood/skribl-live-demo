@@ -64,6 +64,7 @@ from flask import current_app
 from sqlalchemy.exc import IntegrityError
 
 from .core import MAX_CAPTION_CHARS, MAX_TITLE_CHARS, MEDIA_CLAIM_TTL
+from .bloobs import BloobRefused, check_bloob, drop_bloob, keep_bloob, kept_for, move_bloob
 from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia,
                      SkriblPendingMedia, SkriblReport, SkriblView,
                      normalise_user_id, session, visibility_values)
@@ -187,15 +188,20 @@ class CreatedPost:
     one back there, which is the half that makes keeping it worth anything —
     a credential a product can only issue is not a recovery story. See
     `skribl/deletion.py`.
+
+    `bloob` is who the drawing's own words are for, "all" or "me", ONCE THEY
+    ARE KEPT with it (bloobs.py); None where it has none and where they were
+    not kept, so whoever has them goes on having them. Tell the editor.
     """
 
-    __slots__ = ("public_id", "post", "media_keys", "delete_token")
+    __slots__ = ("public_id", "post", "media_keys", "delete_token", "bloob")
 
-    def __init__(self, public_id, post, media_keys, delete_token=None):
+    def __init__(self, public_id, post, media_keys, delete_token=None, bloob=None):
         self.public_id = public_id
         self.post = post
         self.media_keys = media_keys
         self.delete_token = delete_token
+        self.bloob = bloob
 
 
 # A capability the CLIENT minted and holds: 32-128 urlsafe-base64 characters,
@@ -282,8 +288,34 @@ def _take_sharp(payload):
     return payload, clean_sharp(payload.pop("thumbnailLarge"))
 
 
+def _take_bloob(payload, takes, author_id):
+    """(payload without `bloob`, the words to keep or None): the words on the
+    back of a drawing's paper (FUTURE.md 6az; bloobs.py, which checks them and
+    says what they are). THE ONE PLACE THAT LETS THEM IN, and only for a caller
+    whose posts take them: a draft's are its maker's own, and a draft's payload
+    is handed here in more places than one (a face, a letter, a comment's
+    drawing, a wrapping paper), so a private thing does not become a public one
+    because nobody thought of it. Taken out before anything measures the
+    drawing, and never in what is stored of it."""
+    if "bloob" not in payload:
+        return payload, None
+    payload = dict(payload)
+    said = payload.pop("bloob")
+    if not takes:
+        return payload, None
+    try:
+        got = check_bloob(said)
+    except BloobRefused as exc:
+        raise SkriblRejected(exc.message)
+    # JUST FOR WHOM? With nobody signed in there is nobody to show them to ever
+    # again, so they are not taken: the editor that has them goes on having them.
+    if got and got["for"] == "me" and author_id is None:
+        raise SkriblRejected("A Bloob just for you needs you signed in.")
+    return payload, got
+
+
 def create_post(payload, *, author_id=None, media_store=None,
-                idempotency=None, delete_token=None):
+                idempotency=None, delete_token=None, bloob=False):
     """Validate `payload` and insert a Skribl post on the host's session.
 
     payload       the client's JSON object (see serializeSkribl). Visibility,
@@ -308,6 +340,10 @@ def create_post(payload, *, author_id=None, media_store=None,
                   lost response: a token the client already holds survives
                   the answer never arriving, where one the server minted and
                   returned exactly once does not. Stored as a hash either way.
+    bloob         whether this caller's posts take a drawing's own words, its
+                  Bloob (payload["bloob"]; bloobs.py). False, and they are
+                  left out as if they had not been sent: what makes a face or
+                  a letter of a drawing says nothing here and takes none.
 
     Returns CreatedPost. Raises SkriblRejected for anything the caller can fix,
     SkriblIdempotencyRace when a concurrent request won the key, and
@@ -329,6 +365,8 @@ def create_post(payload, *, author_id=None, media_store=None,
     # ITS SHARP PICTURE (the owner, Dec 13: "The resolution on the feed images
     # is poor"), the same way: `thumbnailLarge`, kept beside it, never in it.
     payload, sharp = _take_sharp(payload)
+    # ITS WORDS, its Bloob, the same way: kept beside it, never in it.
+    payload, words = _take_bloob(payload, bloob, author_id)
     for key in ("strokes", "strokeGroups"):
         if key in payload and not isinstance(payload[key], list):
             raise SkriblRejected(f"'{key}' must be a list.")
@@ -420,11 +458,6 @@ def create_post(payload, *, author_id=None, media_store=None,
     _sittings = _payload_sittings(payload)
     payload = dict(strip_payload(payload))
     payload.pop("takes", None)
-    # AND THE WORDS ON THE BACK OF ITS PAPER (a draft's `bloob`, FUTURE.md 6az):
-    # they are the person's own until posting them is built, and the editors
-    # send none. Should a draft's payload ever be handed here as it stands, a
-    # private thing does not become a public one by it.
-    payload.pop("bloob", None)
     payload[STRIPPED] = True
 
     # ---- externalise, then insert -----------------------------------------
@@ -568,6 +601,7 @@ def create_post(payload, *, author_id=None, media_store=None,
                 _wrap = stored_payload.get("wrap")
                 keep_paper(post.id, wrap_paper, ground=paper_ground, drawing=paper_drawing,
                            stored=_wrap.get("paper") if isinstance(_wrap, dict) else None, tune=paper_tune)
+                kept_words = keep_bloob(post.id, words)
                 # The pending-media claim has done its job the moment the
                 # association is in this transaction: from here the association
                 # is what protects the object, so drop the claim IN THE SAME
@@ -610,7 +644,7 @@ def create_post(payload, *, author_id=None, media_store=None,
                 # caller's generic handler report THIS error.
                 raise
             continue
-        return CreatedPost(candidate, post, media_keys, delete_token)
+        return CreatedPost(candidate, post, media_keys, delete_token, kept_words)
 
     raise SkriblUnavailable()
 
@@ -632,15 +666,16 @@ class ReplacedPost:
     as CreatedPost's are; `previous_id` the version it replaced, kept whole
     where the caller asked (`kept`) and emptied otherwise. A host points its
     own row at `public_id` in the same transaction, and leaves whatever of
-    its own named `previous_id` naming it."""
+    its own named `previous_id` naming it. `bloob` is CreatedPost's."""
 
-    __slots__ = ("public_id", "post", "previous_id", "kept")
+    __slots__ = ("public_id", "post", "previous_id", "kept", "bloob")
 
-    def __init__(self, public_id, post, previous_id, kept):
+    def __init__(self, public_id, post, previous_id, kept, bloob=None):
         self.public_id = public_id
         self.post = post
         self.previous_id = previous_id
         self.kept = kept
+        self.bloob = bloob
 
 
 def _media_slot(payload, label, value):
@@ -698,7 +733,8 @@ def _carried_media(old, payload, media_store):
 def _empty_version(row):
     """An earlier version nobody's row names: its drawing, pictures, paper
     and media let go (the sweeper collects bytes nothing else holds), the
-    row kept so its old link still finds the newest."""
+    row kept so its old link still finds the newest. (Its words have gone to
+    the newest already, or gone: replace_post.)"""
     (session().query(SkriblPostMedia)
      .filter(SkriblPostMedia.post_id == row.id)
      .delete(synchronize_session=False))
@@ -710,7 +746,7 @@ def _empty_version(row):
 
 
 def replace_post(public_id, payload, *, author_id=None, delete_token=None,
-                 require_author=True, keep_previous=False, media_store=None):
+                 require_author=True, keep_previous=False, media_store=None, bloob=False):
     """Change a posted drawing: `payload` becomes its newest version.
 
     Authorised as deleting it is (deletion._authorised_post: its author, the
@@ -725,6 +761,14 @@ def replace_post(public_id, payload, *, author_id=None, delete_token=None,
     payload is, checked by create_post as a post is (so a refusal raises
     SkriblRejected with the same words), its media bar those it already had
     (_carried_media), its pictures and its paper.
+
+    ITS WORDS (`bloob`, as create_post has it; bloobs.py). A change that says
+    something of them says what they are now, None for none. One that says
+    nothing, from a page that does not know of them or a caller that takes
+    none, leaves the drawing the words it has, for whom they were: the rule its
+    drafts have (drafts._with_kept_bloob). And they are the newest version's
+    alone: one kept because a draw-back answered it keeps its drawing, and no
+    words its maker has changed or taken back.
 
     keep_previous  keep the version before it whole, because something of
                    the host's names it (a draw-back keeps the drawing it
@@ -749,9 +793,14 @@ def replace_post(public_id, payload, *, author_id=None, delete_token=None,
         payload["title"] = old.title
     if "caption" not in payload and old.caption:
         payload["caption"] = old.caption
-    made = create_post(payload, author_id=old.user_id, media_store=media_store)
+    said = bloob and "bloob" in payload
+    made = create_post(payload, author_id=old.user_id, media_store=media_store, bloob=bloob)
     new = made.post
     s = session()
+    if said:
+        drop_bloob(old.id)
+    else:
+        move_bloob(old.id, new.id)
     if carried:
         stored = json.loads(json.dumps(new.payload_json))
         for label, address, _key in carried:
@@ -777,4 +826,4 @@ def replace_post(public_id, payload, *, author_id=None, delete_token=None,
     if not keep_previous:
         _empty_version(old)
     s.flush()
-    return ReplacedPost(new.public_id, new, old.public_id, bool(keep_previous))
+    return ReplacedPost(new.public_id, new, old.public_id, bool(keep_previous), kept_for(new.id))

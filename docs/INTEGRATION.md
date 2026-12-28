@@ -360,9 +360,10 @@ stores a skribl's public id on each; `skribl.describe_posts(ids,
 viewer_id=...)` hands back, by public id, the listing's own item for each
 (`id`, `title`, `caption`, `kind`, `pages`, `canvas_w`, `canvas_h`, `line`,
 `views`, `user_id`, `visibility`, `created_at`), its `ground`, its
-`on_photo`, its `wrap`, its `comes_off` and its `sharp`, so a page of your
-feed reads its drawings' sizes, lines, plays, grounds, pictures and papers in
-one query without importing Skribl's models:
+`on_photo`, its `wrap`, its `comes_off`, its `sharp` and its `bloob`
+(whether there are words on its back for this viewer, below), so a page of
+your feed reads its drawings' sizes, lines, plays, grounds, pictures and
+papers in one query without importing Skribl's models:
 
 ```python
 drawings = skribl.describe_posts([p.skribl_id for p in posts], viewer_id=me_id)
@@ -2015,6 +2016,80 @@ refused there with 409 first. `GET /api/skribls/<id>?for=edit` with the key in
 `"changeWhere": "post"` for one your posts hold), so the editor says so before
 anybody draws.
 
+## A drawing's own words: its Bloob
+
+A drawing made in the Pad or in Flip can have words on the back of its paper
+(a poem, a song, what it means to its maker): its **Bloob**. A post may carry
+them, and its maker says who they are for: everybody who sees the drawing, or
+**just its maker**.
+
+The editor hands them back in the payload, `payload["bloob"]`:
+`{"v": 1, "text", "look", "as", "for"}`, `"for"` being `"all"` or `"me"`
+(`skribl/bloobs.py` says what each part is). **They are taken only where you
+say your posts take them:**
+
+```python
+made = create_post(drawing, author_id=current_user.id, bloob=True)
+made.bloob      # "all" or "me" once they are kept with the post; None: they were not
+```
+
+**Ask for them, in one of two places.** In your own composer, `bloob: true`
+where you make its editor (`SkriblComposeHost.create({ frame, src, bloob:
+true, ... })`): the editor opens with the paper's two sides, its Post sheet
+asks who the words are for, and they come back in the payload. A draw-back
+never has them, whatever you say, and nor does a comment's, a letter's or a
+face's editor, which you open without it. From Skribl's own pages,
+`"bloob": True` in what your `post_target` answers (below). Say neither, and
+an editor keeps them with the drawing on its maker's own device and tells them
+so on the sheet.
+
+Tell your composer what `made.bloob` says. Until it hears that they were kept
+an editor goes on keeping them itself, and where you say nothing (`bloob` is
+`False` unless you pass it) they are left out as if they had not been sent: so
+a face, a letter or an avatar made of somebody's draft never carries words
+they had written to themselves. `replace_post` takes the same argument, and a
+change that says nothing of the words leaves the drawing the ones it has.
+
+**They are kept beside the drawing, never in it** (`skribl_post_bloobs`), so
+nothing that reads a drawing (`read_payload`, `describe_posts`, the replay)
+can hand on words that are one person's. They have an address of their own,
+`GET /s/<id>/bloob.json`, which asks who is asking: the words, where this
+viewer may see the drawing and may have them; 404 with one answer for a
+drawing that is not there, one with no words, and one whose words are just for
+its maker. It is never kept by a cache.
+
+`read_bloob(id, viewer_id=...)` is the same answer in your own code: a mapping
+of the words, or None. Its maker is handed the `look` and the `for` too, so
+your own "post it again" can hand an editor the whole of it. A drawing taken
+back as a draft (`draft_from_post`) has them; one deleted, or its author's
+account, takes them with it; and whoever answers a report reads the ones
+everybody could (`list_reports`, below).
+
+**Show them where the drawing is watched**: `skribl_inline(..., bloob=sk.bloob)`,
+`describe_posts`' own word for it: `"all"`, `"me"` for a maker whose words are
+just theirs, and None for everybody else, so nobody is told. The box gets the
+paper's two tabs, Skribl and Bloob, standing on its edge in 26px of room that is
+there from the first paint. Pressed, the words come from their own address and
+the paper is turned over (`lib/twosides.js`): there whole on a card that waits for
+a tap, and writing themselves where the drawing has been watched, played by the
+same player with its own line under them ("Written in 16 sec"), and still words:
+chosen, copied as they were typed, and read aloud. What that takes (three small
+files and a sheet) is linked and fetched for such a box alone; a page of drawings
+without words pays nothing. It wants the drawing's line (`line=True`), and a
+drawing you build yourself (`api`) has none.
+
+`skribl:turned` comes from the box, bubbling, as it lands on its other side,
+`detail.side` `"bloob"` or `"skribl"`; `player.up()` is the player of the side
+that is up, for a page with a transport of its own (null where the words are
+there only to read). What the words' own player says (`skribl:ended`) stays with
+them: listen on the way in (`addEventListener(..., true)`) if you want it.
+(`harness/verify_bloobread.py`.)
+
+"Just for me" needs somebody signed in: with no `author_id` there is nobody to
+show them to again, and `create_post` raises `SkriblRejected`, so whoever has
+them goes on having them. Where the revision that adds the table has not run,
+a post is made as ever and `made.bloob` is None. (`harness/verify_postbloob.py`.)
+
 ## Your own reports page: list_reports and close_reports
 
 The Gallery puts Report on every tile, and a drawing's link page has one too;
@@ -2030,6 +2105,7 @@ for group in list_reports(limit=100):     # a child's safety first, then the mos
     group["id"], group["title"], group["user_id"], group["visibility"]
     group["count"], group["reasons"]      # {"spam": 2, "child_safety": 1}
     group["notes"], group["child_safety"], group["first"], group["latest"]
+    group["words"]                        # what the back of its paper says, where everybody could read it, or None
 
 close_reports(public_id)                  # looked at: its open reports closed, nothing taken down
 set_post_visibility(public_id, "withheld", require_author=False)   # taken down, a copy kept
@@ -2848,8 +2924,8 @@ skribl.init_skribl(app, ..., post_target=where_they_post)
 It is asked in the request, once for each plain editor page: never for one
 opened in your composer (`compose=1`), Your hand, a face, a paper, a tune or
 Wrap it again. It answers `None` (Skribl's own Post, byte for byte as it
-was) or a mapping of exactly these, which the page carries as data and
-never runs:
+was) or a mapping of exactly these (and `bloob`, if you like), which the
+page carries as data and never runs:
 
 - `signed_in`: whether the person is signed in to your site.
 - `post_url`: a path on your site that takes art. The page sends a JSON
@@ -2873,6 +2949,11 @@ never runs:
   once: `SkriblHandoff.take()` answers `{payload, preview}` (the drawing as
   your composer's Add hands one back, and its picture), or `null` when
   there is none or it is a day old.
+- `bloob`: may be left out. `True` where your posts take a drawing's own
+  words ("A drawing's own words: its Bloob", above): the sheet then asks who
+  they are for and sends them in the payload, and your answer says
+  `"bloob": "all"` or `"me"` once they are kept, or this page goes on
+  keeping them.
 - `words`: each a string of your own: `art` and `post` (the sheet's two
   ways), `line` and `post_line` (the line under each), `button`, `busy`
   and `untitled` (art's button, what it says while it goes, the title's
@@ -3431,8 +3512,8 @@ is refused.
 
 ## Database and migrations
 
-Skribl ships Alembic migrations for its own eleven tables (`skribl_posts`,
-`skribl_post_media`, `skribl_post_pictures`, `skribl_post_papers`, `skribl_rate_events`, `skribl_idempotency`,
+Skribl ships Alembic migrations for its own twelve tables (`skribl_posts`,
+`skribl_post_media`, `skribl_post_pictures`, `skribl_post_papers`, `skribl_post_bloobs`, `skribl_rate_events`, `skribl_idempotency`,
 `skribl_pending_media`, `skribl_reports`, `skribl_views`, `skribl_drafts`, `skribl_papers`). Two supported
 approaches:
 

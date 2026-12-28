@@ -613,9 +613,10 @@
       /* No player is no wiring: a post's full screen hands its player only
          while it is up (lib/postfull.js), so the next time it opens, the band
          borrows the post's line afresh. */
-      if (!pl) { wired = null; return; }
       if (pl === wired) return;
+      if (wired && wired.unband) wired.unband();      // (its own line back to it: the paper was turned over, or this is the end)
       wired = pl;
+      if (!pl) return;
       if (prog) prog.remove();
       if (words) words.remove();
       prog = doc.createElement('div');
@@ -672,6 +673,7 @@
         return c && !c.hidden ? c : null;
       },
       contain: true,
+      on: wrap,
       glass: '.player-btn:not(.primary), .rl-speed',
       words: '.player-time > span, .rl-drawn, .rl-m, .rl-skip',
       also: [x]   // the x in the top corner wears the band's glass (No dinge, the last four)

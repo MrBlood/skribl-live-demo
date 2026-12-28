@@ -1,12 +1,12 @@
 // Flip-only: Flip's half of the paper's back (lib/bloobside.js has the other; the Pad's half is editor_bloob.js). ONE BLOOB FOR THE
 // WHOLE FLIP, never one a page (the owner's yes to it drawn, Dec 27). What only Flip knows: its paper and its layer, its pages under it,
-// its drawers, its Play, what has to end before the paper is turned over, and where the words are kept (flip.js, THE BLOOB).
-// It comes after the page, with the rest of the words' side (_skribl_sides.html).
+// its drawers, its Play, and what has to end before the paper is turned over. The words are kept by the page itself
+// (_skribl_bloob_keep.html). It comes after the page, with the rest of the words' side (_skribl_sides.html).
 //
 // THE PAGES STEP ASIDE WITH THE DRAWING, and their place under the paper stays theirs: nothing is laid out again for the words, so the paper is
 // the same size in the same place on both sides, and the pages are there again as they were.
 //
-// LOAD ORDER: classic script reading globals flip.js declares. Never in a post's Flip, and never on the player.
+// LOAD ORDER: classic script reading globals flip.js declares. In a post's Flip only where its posts take the words, and never on the player.
 (function () {
   'use strict';
   const tabs = document.getElementById('modeTab'), layer = document.getElementById('zoomLayer'), at = (q) => document.querySelector(q);
@@ -33,17 +33,22 @@
       if (moveMode) commitMove();      // (where the page's drawing was dragged to is where it is, as Done has it)
       if (reposMode) { reposMode = false; syncPhotoUI(); }
       if (tuneIsOpen()) setTune(false);
-      bloobSide(true);
+      bloob.side(true);
       return true;
     },
     turning: () => updateToolState(),      // (Play is lit where there is something to play on the side that is coming)
-    turned: (to) => { if (to !== 'bloob') bloobSide(false); },
-    changed: (b) => bloobTyped(b),
-    rests: () => bloobRests(),
+    turned: (to) => { if (to !== 'bloob') bloob.side(false); },
+    changed: (b) => bloob.typed(b),
+    rests: () => bloob.rests(),
     full: (n) => chip('A Bloob holds ' + n.toLocaleString() + ' letters, and this one is full.'),
-    hand: () => { flushFlipDraft(); window.location.href = document.getElementById('txSheet').getAttribute('data-hand'); },
+    hand: (back) => {
+      const at = document.getElementById('txSheet').getAttribute('data-hand');
+      if (window.SkriblHandOver && window.SkriblHandOver.open(at, back)) return true;      // (in a post: over it, as Text goes there)
+      flushFlipDraft(); window.location.href = at;
+      return false;
+    },
     free: (t) => !!(window.SkriblCanvasZoom && window.SkriblCanvasZoom.ownsSpace(t))
   });
-  SkriblSides.put(bloobKept());
-  document.addEventListener('skribl:opened', () => bloobRests());
+  SkriblSides.put(bloob.kept());
+  document.addEventListener('skribl:opened', () => bloob.rests());
 })();

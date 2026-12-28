@@ -3330,17 +3330,49 @@ HOW IT WOULD BE BUILT (Cal's order, until the owner says otherwise), a pull requ
    BUILT AND IN, Dec 27, the owner's "Yes to all" on its pictures (#1572; DECISIONS.md, "The Bloob in the Pad"): `lib/bloobside.js`, `editor_bloob.js`, `_skribl_sides.html`, the words in `editor_draft.js`.
 2. THE SAME IN FLIP, one for the whole flip, from the one module.
    BUILT, Dec 27 (DECISIONS.md, "The Bloob in Flip"): `flip_bloob.js`, the words in `flip.js` (THE BLOOB), its pages gliding with the drawing (`lib/bloobside.js` `along`). Apple's
-   iPhone was asked before the owner; how it looks was theirs to say.
+   iPhone was asked before the owner, and how it looks was theirs to say: "Yes" (5:59 PM).
 3. POSTING IT: kept with the post, the Post sheet's choice, changed after ("edited"), taken down and reported with its post, in a person's own
    download, and gone with their account. "Just for me" is never sent to anybody else, not hidden on their page.
-   ITS FIRST PIECE IS ONE KEEPER OF THE WORDS for both editors (Dec 27): the twenty lines that keep them are in `editor_draft.js` and again in `flip.js`, since a file of their own may not come and
-   words a save does not say are lost. In the page itself, as `_skribl_vendor.html`'s loader is, they are there whenever the page is; posting adds to those same lines, and would add to them twice.
+   a. ONE KEEPER OF THE WORDS for both editors: BUILT, Dec 27 (`_skribl_bloob_keep.html`; DECISIONS.md, "One keeper of the words"). In the page itself, so they are there whenever the page is.
+   b. THE SERVER'S PART: BUILT, Dec 27 (`skribl/bloobs.py`; DECISIONS.md, "A post keeps its drawing's words"). No editor sends any yet, so nobody sees it.
+      (A person's own download, two lines up, is not built for anything yet: `docs/SOCIAL-SITE.md` has it. When it is, a post's words go in it, `skribl.read_bloob`.)
 4. WATCHING IT: a post, Home, BloobToob, the link page and a post somebody's own page holds, on the play bar, copied and read aloud.
 5. SEARCH finding what a Bloob says. (No mark on a small picture, in the Gallery or anywhere: the owner's word.)
 
+THE EDITOR FOR THE WORDS IS ITS OWN THING (the owner, Dec 27, 5:44 PM, while the handoff before step 3 was being written; kept on one line, as typed):
+"Make sure that the editor needs to be its own thing so it can be powerful eventually as its own art form.  Maybe merge into .bloob eventually?  Does this make sense?"
+Told: yes, and it is Dec 19 again (".skribl is art and .bloob is language? ... Eventually maybe .bloobs would be first with .skribl not necessary", above). CAL'S READING, until the owner says otherwise,
+and what it asks of whoever builds step 3 and after:
+- WRITING IS AN ART FORM BESIDE DRAWING, not a drawing's caption. Its editor is one module (`lib/bloob.js` the typing, `lib/bloobside.js` what stands round it) that knows nothing of the Pad or
+  Flip but what they hand it, and it stays so: nothing about words goes into `app.js`, `flip.js` or a drawing's own payload beyond keeping the words and handing them on.
+- ITS DOCUMENT IS ITS OWN: `{ v, at, text, look }`, versioned, sound without a drawing. It rides in a `.skribl` file and a draft as `bloob` today. "MERGE INTO .bloob": in time the words are a `.bloob` of
+  their own, a file, a piece in the Studio and a post with no drawing behind it if somebody wants; and a `.skribl` with words on its back goes on opening for ever. Ask the owner which they mean, one
+  file for both or a file for each, when it is next, with a picture. Not before.
+- SO NOTHING BUILT NOW ASSUMES A DRAWING IS THERE: a post holds a drawing, a Bloob, or both; the server has one place that knows what a Bloob is (its own module, as `skribl/wrapping.py` is a wrap's), and
+  the watching of one is a part a page can have with no player beside it.
+- ROOM TO GROW, none of it asked for yet: a look for one word or one line, its own paper, its own music, the writing's own pace and pauses as it was written, a page of its own in Make beside Pad and Flip.
+
+POSTING IT, READ OFF THE CODE (Dec 27, evening; for whoever builds step 3, and none of it decided by the owner but what is above):
+- (THE SERVER'S SIDE OF THIS IS BUILT: b, above. What a post keeps is as Cal's pick here says, measured again: a poem 7 to 31 KB, a song of 1,550 letters 27 to 60, and painted from it the words are the editor's
+  own to the edge of a line, in every style.)
+- WHAT A POST KEEPS IS NOT THE STROKES WRITTEN OUT, as was planned below. Measured: a letter is 60 to 90 points once it is ink, so a poem of 100 letters is 6,000 to 9,000 points (0.4 MB), a song of 1,550 is
+  87,000 to 137,000 (5 to 8 MB), and a full paper of 5,000 is 280,000 to 440,000 (16 to 27 MB). A whole post may hold 200,000 (`skribl/validation.py` MAX_TOTAL_POINTS). CAL'S PICK, NOT BUILT: the text, the
+  look, where each line broke, and THE LETTERS IT USED, once each, as their lettering or the person's own hand has them (a lettering file is 17 to 133 KB whole). It is small, it needs no lettering file at the
+  watcher's, a look still never changes under a post, and of somebody's own hand only the letters they wrote with are in it. The watcher writes them out by the same sums (`lib/textwrite.js` makePlan, which
+  the player does not have: `verify_player_isolation` and `verify_jsstrip` hold its budget, so it comes only with a post that has words).
+- THE SERVER drops `bloob` from every post today (`skribl/creation.py` create_post, "AND THE WORDS ON THE BACK OF ITS PAPER"; `verify_createpost` holds it): that line becomes the one place that lets it in,
+  bounded and checked. A post changed after is `replace_post`, which may keep the version before it. A post let go of empties `payload_json`: words kept anywhere else must go there too. Reports, takedowns,
+  a person's own download and the end of an account each read a post; the words are text somebody can be hurt by, so whoever looks at a report reads them.
+- "JUST FOR ME" IS NEVER SENT TO ANYBODY ELSE, and the agreed page says the second tab is there for its maker. A post's replay is one answer for everybody, kept by caches: so words for one person are never
+  in it, and come from an address of their own that asks who is asking.
+- THE EDITORS IN A POST have the one tab (`two_sides` in `skribl_editor.html` and `skribl_flip.html` leaves out `compose`). The second comes to a plain post's Pad and Flip here, which is what the owner asked at
+  3:30 PM ("Should there be another tab?"); a face, a wrapping paper, a gift's tune and Your hand keep one. What they hand their host goes through `serializeSkribl` and `buildSharePayload`, kept meanwhile by
+  `lib/composekeep.js`; a draft's words opened there are already kept as they came.
+- THE POST SHEET says "Your Bloob stays with you. It can't go in a post yet." (`_skribl_post.html` `postBloob`): it becomes the choice, "Goes with it" (chosen) or "Just for me", as the agreed page draws it.
+
 BEFORE THE FIRST LINE OF IT (read off the code, Dec 27, and Cal's thinking while drawing it; none of it is decided by the owner but what is above):
 - WHAT IT HOLDS: the text as it was typed, line breaks and all, and one look for the whole of it to begin with (style, size, thickness, speed,
-  ink, and which side its lines stand on). The strokes are made from that, never kept in the slot. A POST keeps both, the text and the strokes it
+  ink, and which side its lines stand on). The strokes are made from that, never kept in the slot. A POST keeps both (NOT SO: measured, they are too many; POSTING IT, above), the text and the strokes it
   was written with: a watcher needs no lettering file, "Yours" is somebody's own hand that no watcher has, and a look never changes under a post.
 - THE TYPING IS BUILT (Dec 27; DECISIONS.md, "Typing a Bloob, tried first"): `lib/bloob.js` and `bloob.css`, on a page of its own for the owner to try until the
   Pad had it (that page is gone). NOT AS WAS PLANNED HERE, and better: the field is not a hidden one with a caret of ours standing in for a

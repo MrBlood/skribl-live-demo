@@ -28,6 +28,7 @@ from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia, SkriblPostP
                      session, apply_feed_filter, author_dict, gallery_holds, sources_for, visibility_held)
 from .views import count_view, purge_views
 from .pictures import copy_pictures, picture_for, sharp_for
+from .bloobs import bloob_for, bloob_told, kept_for
 from .brand import APP_PARAM, keep_own_app, page_brand, page_words, shown_title
 from .posttarget import page_post_target
 from .moved import app_moving, send_on
@@ -305,8 +306,14 @@ def _as_shown(post):
     of them reads the payload.
     """
     listed = post.feed_dict()
-    return {"hasAudio": bool(post.has_audio), "canvas_w": listed["canvas_w"],
-            "canvas_h": listed["canvas_h"], "line": listed["line"]}
+    shown = {"hasAudio": bool(post.has_audio), "canvas_w": listed["canvas_w"],
+             "canvas_h": listed["canvas_h"], "line": listed["line"]}
+    # WHO ITS WORDS ARE FOR, once they are kept (bloobs.py): said to whoever
+    # made it, so their editor knows it may stop keeping them.
+    words = kept_for(post.id)
+    if words:
+        shown["bloob"] = words
+    return shown
 
 
 def register_routes(bp, *, index_route=False):
@@ -403,6 +410,13 @@ def register_routes(bp, *, index_route=False):
         return (request.args.get("lines") == "1",
                 "comment" if request.args.get("into") == "comment" else None)
 
+    def _takes_words(compose):
+        """WHETHER THIS PAPER HAS A BACK INSIDE A HOST'S POST: the drawing's own words, its Bloob (FUTURE.md 6az, step 3). Only
+        where the host says its posts take them, ?bloob=1 (docs/INTEGRATION.md, "A drawing's own words"), so nobody writes
+        something here that what it goes into cannot hold. The host leaves it out for a comment, a letter and a draw-back
+        (lib/composehost.js does, for a host that says `bloob`)."""
+        return bool(compose) and request.args.get("bloob") == "1"
+
     def _rewrap_id(other_mode):
         """WRAP IT AGAIN (lib/rewrap.js): ?wrap=<id> opens the editor on that
         posted drawing, its sheet wrap-only. Only a well-formed id, and never
@@ -487,6 +501,7 @@ def register_routes(bp, *, index_route=False):
         reedit = _reedit_id(compose or face or letters or paper or tune)
         straight, into = _composing_for(compose and not (face or paper or tune))
         return render_template("skribl/skribl_editor.html", compose=compose, straight=straight, into=into,
+                               bloob=_takes_words(compose and not (face or paper or tune or straight or into)),
                                skribl_brand=page_brand(composing=compose), rewrap=rewrap, reedit=reedit,
                                post_target=None if (compose or letters or rewrap or reedit) else page_post_target(),
                                # A HOST'S STUDIO (skribl/studiolink.py): the ☰'s Library tile goes there.
@@ -531,6 +546,7 @@ def register_routes(bp, *, index_route=False):
         reedit = _reedit_id(compose)
         straight, into = _composing_for(compose)
         return render_template("skribl/skribl_flip.html", compose=compose, straight=straight, into=into,
+                               bloob=_takes_words(compose and not (straight or into)),
                                skribl_brand=page_brand(composing=compose), rewrap=rewrap, reedit=reedit,
                                post_target=None if (compose or rewrap or reedit) else page_post_target(),
                                skribl_studio=None if compose else page_studio(),
@@ -726,6 +742,7 @@ def register_routes(bp, *, index_route=False):
         pre = None              # what the page can lay out before the drawing arrives
         ground = None           # the ground of a paper that draws itself
         kind = None             # "pad" or "flip", for the page's words (page_words)
+        bloob = {}              # whether there is something on its back for whoever is looking (bloobs.py)
         try:
             # A savepoint, not a rollback: this route is render-always by
             # design, so a database error must not take the page down — but the
@@ -778,6 +795,7 @@ def register_routes(bp, *, index_route=False):
                     ground = None
                 if post is not None:
                     title, caption, kind = post.title, post.caption, post.kind
+                    bloob = bloob_told(post, bp.skribl_current_user_id())
                     # THE PAGE AT ONCE (the posting mock's 2b, B). A long
                     # drawing's payload takes seconds to arrive and to paint,
                     # and the page stood blank all that time. Its size is a
@@ -845,8 +863,8 @@ def register_routes(bp, *, index_route=False):
             og_image=url_for(".skribl_card", public_id=public_id, _external=True),
             og_url=url_for(".skribl_player", public_id=public_id, _external=True),
             pre=pre, pre_title=title, pre_caption=caption, paper_ground=ground,
-            skribl_brand=brand, post_kind=kind,
-        ), (404 if found is False else 200)
+            skribl_brand=brand, post_kind=kind, **bloob,
+        ), (404 if found is False else 200), ({"Cache-Control": "private, no-store"} if bloob.get("bloob") == "me" else {})
 
     def _onward(post, always=False):
         """Where a request for an EARLIER VERSION of a drawing goes on to
@@ -1129,6 +1147,24 @@ def register_routes(bp, *, index_route=False):
             pass
         return jsonify({"error": "No tune here."}), 404
 
+    @bp.get("/s/<public_id>/bloob.json")
+    def skribl_bloob(public_id):
+        """The words on the back of a post's paper, its Bloob (bloobs.py), for
+        whoever turns it over. AN ADDRESS OF THEIR OWN THAT ASKS WHO IS ASKING:
+        words just for their maker are 404 to anybody else, as a drawing with
+        none is and one this viewer may not see, so nobody is told there are
+        any. Never kept by a cache: they can be changed, and taken back. An
+        earlier version's are the newest's (creation.replace_post)."""
+        post = words = None
+        if _valid_public_id(public_id):
+            post, words = bloob_for(public_id, bp.skribl_current_user_id())
+        onward = _onward(post, always=True)
+        if onward is not None:
+            return onward
+        resp = jsonify(words if words is not None else {"error": "No words here."})
+        resp.headers["Cache-Control"] = "private, no-store"
+        return (resp, 200) if words is not None else (resp, 404)
+
     @bp.post("/api/skribls")
     def create_skribl():
         """Create a post."""
@@ -1227,7 +1263,8 @@ def register_routes(bp, *, index_route=False):
                                # one (SK-AUD-001; see create_post). Anonymous
                                # only; create_post ignores it for an owner.
                                delete_token=_client_capability(
-                                   request.headers.get("X-Skribl-Delete-Token")))
+                                   request.headers.get("X-Skribl-Delete-Token")),
+                               bloob=True)
         except SkriblIdempotencyRace:
             # A concurrent request committed first under this key. Resolve to
             # the winner — same fingerprint rule as the fast path, so a
@@ -1847,6 +1884,13 @@ def register_routes(bp, *, index_route=False):
         payload.pop("thumbnail", None)
         payload.pop("thumbnailSmall", None)
 
+        # ITS OWN WORDS, for its maker about to change it (?for=edit; bloobs.py), with the look they are opened again with: the
+        # one place a drawing is handed out with them, and to nobody else. (A change that says nothing of them leaves them.)
+        if request.args.get("for") == "edit":
+            words = bloob_for(public_id, bp.skribl_current_user_id())[1]
+            if words and "look" in words:
+                payload["bloob"] = words
+
         body = {
             "id": post.public_id,
             "title": post.title,
@@ -2339,7 +2383,7 @@ def register_routes(bp, *, index_route=False):
             # author_id None: the key alone authorises (deletion._authorised_post).
             made = replace_post(public_id, body["payload"], author_id=None,
                                 delete_token=token if isinstance(token, str) and token else None,
-                                media_store=bp.skribl_media_store)
+                                media_store=bp.skribl_media_store, bloob=True)
         except SkriblRejected as exc:
             return jsonify({"error": exc.message}), exc.status if 400 <= exc.status < 500 else 400
         except SkriblUnavailable:
@@ -2349,7 +2393,8 @@ def register_routes(bp, *, index_route=False):
         except SkriblNotFound as exc:
             return jsonify({"error": exc.message}), 404
         # Flushed, not committed: the host's teardown commits, as for a post.
-        return jsonify({"id": made.public_id, "was": public_id,
+        # (`bloob`: who its words are for, where it has some kept, as a post's answer says it: _as_shown.)
+        return jsonify({"id": made.public_id, "was": public_id, **({"bloob": made.bloob} if made.bloob else {}),
                         "url": url_for(".skribl_player", public_id=made.public_id, _external=True)})
 
     @bp.put("/api/skribls/<public_id>/wrap")

@@ -133,6 +133,12 @@
  * never posts from the browser at all. A module that posted for them would have
  * to guess which. See docs/INTEGRATION.md.
  *
+ * A DRAWING'S OWN WORDS (`bloob: true`; FUTURE.md 6az): a host whose posts take
+ * them (skribl/bloobs.py) says so here, and the editor's address asks for the
+ * paper's back (&bloob=1), so it has its two tabs from the first frame. Never
+ * drawing back: that is an answer on somebody else's paper, and holds none. The
+ * words come back in the payload (`payload.bloob`), and go in again with it.
+ *
  * NO ROUTE LITERALS. `src` is passed in, because only the server knows where
  * the blueprint is mounted (verify_seam.py SECTION 1 enforces this).
  *
@@ -265,7 +271,7 @@
       if (!current || frame.getAttribute('src') !== current || inside !== door) {
         /* First open, reopened after a clear(), or opened for something else
            (keep). `ready` will arrive and rule 2 does not apply yet. */
-        load(src);
+        load(home());
       } else if (loaded && payload && payloadEditor === frameEditor) {
         /* RULE 2. Already loaded, so no second `ready` is coming; push the held
            drawing or the author reopens an empty canvas over their own work. */
@@ -273,6 +279,8 @@
       }
       shown();
     }
+    /* The editor's address for what it is about to be opened for (A DRAWING'S OWN WORDS, the header). */
+    function home() { return opts.bloob && !under ? src + (src.indexOf('?') >= 0 ? '&' : '?') + 'bloob=1' : src; }
     /* A fresh editor in the frame, for what keep() last said (`loads` counts
        them: a host with a veil of its own over the frame asks, fresh). */
     var loads = 0;
@@ -334,7 +342,7 @@
       under = o && o.payload ? { payload: o.payload, first: o.first || '', own: !!o.own, paper: !!o.paper, lines: !!o.lines } : null;
       payload = guideFile = null;
       payloadEditor = frameEditor = 'pad';
-      load(src);
+      load(home());
       shown();
     }
 
@@ -364,7 +372,8 @@
     function openDraft(id) {
       if (!id) return;
       payload = guideFile = null;
-      load(src + (src.indexOf('?') >= 0 ? '&' : '?') + 'draft=' + encodeURIComponent(String(id)));
+      var at = home();
+      load(at + (at.indexOf('?') >= 0 ? '&' : '?') + 'draft=' + encodeURIComponent(String(id)));
       shown();
     }
 

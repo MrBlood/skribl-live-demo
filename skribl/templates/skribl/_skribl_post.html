@@ -6,6 +6,7 @@
 {% from 'skribl/_skribl_music_glyph.html' import music_glyph %}
 {% from 'skribl/_skribl_marks.html' import mark %}
 {% from 'skribl/_skribl_inline_player.html' import skribl_inline_draft %}
+{% from 'skribl/_skribl_mode_tab.html' import paper_tabs %}
 {#- THE GALLERY TICK. One box, two questions: posting for itself, whether the
     drawing goes in Skribl's public gallery; added to a host's post (compose
     mode, when the host asked with ?gallery=1), whether it also goes in that
@@ -71,14 +72,20 @@
         </div>
       </div>
       <div class="post-body" id="postBody">
+        {#- ITS PICTURE HAS THE PAPER'S OWN TWO TABS where it has words that a post
+            takes (FUTURE.md 6az, step 3; the look the owner agreed to, Dec 27),
+            so they can be read over as they will be. In a <template> until
+            there are some: the page's own tabs are the paper's
+            (lib/postsheet.js, ITS BLOOB). #}
+        {% if bloob_goes|default(false) %}<template id="postTabsTpl">{{ paper_tabs('Skribl', 'postTabs') }}</template>{% endif %}
         <div class="post-preview" id="postPreview">
           <img id="postPreviewImg" class="post-preview-img" alt="Preview of your {{ W.piece }}">
         </div>
-        {#- THE WORDS ON THE BACK OF ITS PAPER ARE NOT IN A POST YET (FUTURE.md
-            6az: posting them is a step of its own), and it is said where
-            somebody is about to post, never found out after. Shown only where
-            there are some (editor_post.js). #}
-        {% if bloob_line|default(false) %}<p class="post-bloob" id="postBloob" hidden>Your Bloob stays with you. It can&rsquo;t go in a post yet.</p>{% endif %}
+        {#- WHERE THE POSTS MADE HERE TAKE NO WORDS (`bloob_goes`: the host has not
+            said they do), the ones on the back of its paper stay, and it is said
+            where somebody is about to post, never found out after. Shown only
+            where there are some (lib/postsheet.js). #}
+        {% if two_sides|default(false) and not bloob_goes|default(false) %}<p class="post-bloob" id="postBloob" hidden>Your Bloob stays with you. It can&rsquo;t go in a post yet.</p>{% endif %}
         {# ADDED TO A POST (compose mode), the host's composer already has the
            words for the post, so the sheet asks no title: the field stays in
            the page, hidden, because both editors read it, and the host titles
@@ -89,6 +96,20 @@
            Rendered here rather than hidden by script, so the sheet never shows
            a field for a frame that it then takes away. #}
         <div class="post-fields"{% if compose and not gallery_choice and not speed_row and not wrap_row and not plays_row %} hidden{% endif %}>
+          {# ITS BLOOB, ITS WORDS: WHO THEY ARE FOR (FUTURE.md 6az, step 3; the
+             owner's idea, Dec 26, and "Yes to all" to it drawn, Dec 27).
+             "Goes with it", chosen; or "Just for me", which is never sent to
+             anybody else (skribl/bloobs.py). Shown where the drawing has some,
+             under its title and over the rest; kept with the piece
+             (_skribl_bloob_keep.html choose), so words that are just for
+             somebody are so on every device of theirs. #}
+          {% if bloob_goes|default(false) %}
+          <div class="post-field post-its-bloob" id="postItsBloob" hidden>
+            <span class="post-field-label" id="postItsBloobLabel">Bloob <span class="post-field-optional">its words</span></span>
+            <span class="seg" id="postItsBloobSeg" role="group" aria-labelledby="postItsBloobLabel"><span class="seg-slider"></span><button type="button" data-who="all" class="on">Goes with it</button><button type="button" data-who="me">Just for me</button></span>
+            <span class="post-speed-hint" id="postItsBloobHint" data-all="Anyone who can see the drawing can read it." data-me="Only you can read it. Nobody else is told it&rsquo;s there.">Anyone who can see the drawing can read it.</span>
+          </div>
+          {% endif %}
           {# WRAP, A MOMENT (the owner's own idea, Dec 1; the mock's A, Dec 2:
              DECISIONS.md, "Wrap, mocked"). What shows before Play, under the
              picture it changes: on the Pad a slider through the replay with a

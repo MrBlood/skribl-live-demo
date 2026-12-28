@@ -20,6 +20,7 @@ they flush and never commit (docs/INTEGRATION.md, "Transactions").
 """
 from datetime import timezone
 
+from .bloobs import said_for_all
 from .models import SkriblPost, SkriblReport, session
 
 __all__ = ["open_reports", "list_reports", "close_reports"]
@@ -61,19 +62,25 @@ def list_reports(limit=100):
         count         how many open reports
         reasons       {reason: how many}, from skribl.core.REPORT_REASONS
         notes         what reporters wrote, newest first (no names: none kept)
+        words         what the back of its paper says, where everybody who
+                      sees it can read it (bloobs.py), or None: words can hurt,
+                      and whoever answers a report reads them. Never one just
+                      for its maker: nobody else has seen it
         child_safety  True if any report is for a child's safety
         first, latest when the first and the newest report came (ISO, UTC)
 
     At most `limit` groups (1-500)."""
     limit = max(1, min(int(limit), 500))
     out = []
-    for post, rows in open_reports()[:limit]:
+    groups = open_reports()[:limit]
+    words = said_for_all(post.id for post, _ in groups)
+    for post, rows in groups:
         reasons = {}
         for r in rows:
             reasons[r.reason] = reasons.get(r.reason, 0) + 1
         out.append({"id": post.public_id, "title": post.title, "user_id": post.user_id,
                     "visibility": post.visibility, "count": len(rows), "reasons": reasons,
-                    "notes": [r.note for r in rows if r.note],
+                    "notes": [r.note for r in rows if r.note], "words": words.get(post.id),
                     "child_safety": "child_safety" in reasons,
                     "first": _iso(min(r.created_at for r in rows)),
                     "latest": _iso(max(r.created_at for r in rows))})

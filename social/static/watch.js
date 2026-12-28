@@ -53,11 +53,13 @@
     var el = s && s.querySelector('.post-art [data-skribl-inline]');
     if (!el) return null;
     if (!el._skriblInline && window.SkriblInline) window.SkriblInline.mount(s);
-    return el._skriblInline || null;
+    /* A drawing with words on its back (Skribl's lib/twosides.js): the side
+       of the paper that is up is the one that plays here. */
+    var pl = el._skriblInline || null;
+    return pl && pl.up ? pl.up() : pl;
   }
-  function lineOf(s) {
-    var el = s && s.querySelector('.post-art [data-skribl-inline]');
-    try { return JSON.parse((el && el.getAttribute('data-skribl-line')) || 'null') || {}; } catch (e) { return {}; }
+  function lineOf(pl) {
+    try { return JSON.parse(pl.el.getAttribute('data-skribl-line') || 'null') || {}; } catch (e) { return {}; }
   }
 
   /* ---- quiet ------------------------------------------------------------ */
@@ -93,14 +95,18 @@
       window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
     } catch (e) { /* an address it cannot write: Flows from its start, as before */ }
   }
+  /* The pace somebody chose for what plays here goes on to what plays next: a
+     slide, or the other side of this one's paper. */
+  function paced(s, pl) { s._wtPlays = pl; s._wtRate = pl.rate(); }
+  function chose() {
+    var pl = on && on._wtPlays, r = pl && pl.rate();
+    if (r && Math.abs(r - on._wtRate) > 1e-6) viewerRate = r;
+  }
   function start(s) {
     if (on === s) return;
-    var was = on, pl0 = playerOf(was);
-    if (pl0) {
-      var r = pl0.rate();
-      if (was._wtRate && r && Math.abs(r - was._wtRate) > 1e-6) viewerRate = r;
-      pl0.pause();
-    }
+    var pl0 = playerOf(on);
+    chose();
+    if (pl0) pl0.pause();
     on = s;
     slides().forEach(function (x) { x.classList.toggle('is-on', x === s); });
     remember(s);
@@ -117,11 +123,11 @@
        data-watch-start, which the player has read already) is theirs: no
        Fit of this feed's own over it. */
     else if (!doc.documentElement.hasAttribute('data-watch-start')) {
-      var ln = lineOf(s);
+      var ln = lineOf(pl);
       var plays = ln.play || ln.drawn || 0;      // how long it plays (long pauses skipped), not how long it took
       if (ln.speed == null && plays > FIT_OVER && pl.rate() === 1) pl.setRate(Math.max(1, plays / FIT_MS));
     }
-    s._wtRate = pl.rate();
+    paced(s, pl);
     pl.seek(0);
     /* A drawing wrapped in paper waits for the tap that opens it (Wrap,
        step 3): its paper and Open tag, as on its link page. */
@@ -277,9 +283,19 @@
     if (!on || !on.contains(e.target)) return;
     loud();
     ended(true);
-  });
+  }, true);      // (on its way in: the words on a paper's back say it to nobody outside, as the drawing's own end is another thing)
   /* Watch again (the drawing's own) plays it from its start: the player's
      own button; whatever plays, the hint goes. */
+  /* The paper turned over to its words, or back: what is under it now is
+     not over, and is watched like any other. */
+  box.addEventListener('skribl:turned', function () {
+    chose();
+    var pl = playerOf(on);
+    if (pl) { if (viewerRate) pl.setRate(viewerRate); paced(on, pl); }
+    ended(false);
+    loud();
+    quietSoon();
+  });
   box.addEventListener('click', function (e) {
     if (!e.target.closest || !e.target.closest('.post-art button')) return;
     setTimeout(function () {

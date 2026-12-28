@@ -50,7 +50,8 @@ from .creation import _installed_media_store
 from .mediameta import STRIPPED, strip_payload
 from .storage import _MEDIA_LABEL_RE, KEY_RE, is_data_url
 from .validation import _iter_media_items
-from .models import (SkriblPost, SkriblPostPaper, SkriblPostPicture, SkriblView, apply_feed_filter,
+from .bloobs import bloob_shown, bloobs_ready
+from .models import (SkriblPost, SkriblPostBloob, SkriblPostPaper, SkriblPostPicture, SkriblView, apply_feed_filter,
                      normalise_user_id, session)
 from .papers import (GROUND_RE, PAPER_OFF, paper_draws_ready, paper_off_ready, paper_rest_ready, paper_tune_ready,
                      papers_ready)
@@ -71,7 +72,8 @@ def describe_posts(public_ids, *, viewer_id=None):
     `ground`: the colour the drawing is painted on, "#rrggbb", or None,
     `on_photo`: whether it is made on a picture, True or False, `wrap`: its
     wrapping paper, for skribl_inline(wrap=...), `comes_off`: how that
-    paper comes off, and `sharp`: whether it has its sharp picture.
+    paper comes off, `sharp`: whether it has its sharp picture, and
+    `bloob`: whether there is something on its back for this viewer.
 
     wrap        None where the drawing is wrapped in no paper (or the paper's
                 table is not there); {} for a Still paper; and for one that
@@ -100,6 +102,13 @@ def describe_posts(public_ids, *, viewer_id=None):
                 rests on it whole (/s/<id>/poster?w=l). False for a drawing
                 from before it, and where its column is not there
                 (pictures.large_ready). Whether, never the picture.
+
+    bloob       "all" where the drawing's own words, its Bloob, go with it
+                (bloobs.py), for skribl_inline(bloob=...), which gives its box
+                the paper's two tabs; "me" where they are just for its maker
+                and that is who is asking; None where there are none, and for
+                anybody else where they are just for its maker, so nobody is
+                told. Whether, never the words.
 
     ground      as the player paints a drawing's first page (inlineplayer.js:
                 frames[0]'s background colour, else the payload's own, the
@@ -181,11 +190,16 @@ def describe_posts(public_ids, *, viewer_id=None):
     if sharp:
         q = q.add_columns(SkriblPostPicture.large.is_not(None)).outerjoin(
             SkriblPostPicture, SkriblPostPicture.post_id == SkriblPost.id)
+    # ITS OWN WORDS (bloobs.py): for whom, never what. The very last column.
+    words = bloobs_ready()
+    if words:
+        q = q.add_columns(SkriblPostBloob.who).outerjoin(SkriblPostBloob, SkriblPostBloob.post_id == SkriblPost.id)
     rows = q.options(sa.orm.defer(SkriblPost.payload_json)).filter(SkriblPost.public_id.in_(ids)).all()
     return {r[0].public_id: dict(r[0].feed_dict(), ground=_ground(r[1]), on_photo=bool(r[2]),
                                  wrap=_wrap(r[3:8]) if paper else None,
                                  comes_off=r[8] if paper and r[3] is not None and r[8] in PAPER_OFF else None,
-                                 sharp=bool(r[-1]) if sharp else False)
+                                 sharp=bool(r[-2 if words else -1]) if sharp else False,
+                                 bloob=bloob_shown(r[0], r[-1], viewer_id) if words else None)
             for r in rows if r[0].visible_to(viewer_id)}
 
 

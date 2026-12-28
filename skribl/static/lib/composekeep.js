@@ -147,15 +147,16 @@
   function place() { return holds(note(slot)) ? slot : aside(me); }
   /* WHICH DRAWING IT IS, in a few words a note can hold: when it was begun, how
      many lines it has, where its first two dozen begin, as any copy rounds them,
-     its photo, its song, and the words waiting in Text's box. From the editor
+     its photo, its song, the words waiting in Text's box, and its own words, its
+     Bloob: when the first was written, and what they say. From the editor
      as it stands (`first`), never by reading the drawing's text again: that is
      a long one's whole save over again. */
   function gist(m) {
-    var f = ed.first(), T = global.SkriblText;
+    var f = ed.first(), T = global.SkriblText, w = f.bloob;
     function short(u) { return u ? u.length + ':' + u.slice(-24) : 0; }
     return { b: f.at || 0, n: f.n, l: f.lines.map(function (q) {
       return [Math.round(q.x * 100) / 100, Math.round(q.y * 100) / 100, Math.round(q.t || 0)].join();
-    }), r: [short(m.photo), short(m.music), (T && T.words && T.words()) || 0] };
+    }), r: [short(m.photo), short(m.music), (T && T.words && T.words()) || 0, (w && w.at) || 0, w ? short(w.text) : 0] };
   }
   /* Is anything of drawing `b` in `a` (each a gist)? One of its lines is enough:
      drawn on with, or undone in part, it is that drawing further along; with
@@ -302,8 +303,8 @@
 
   global.SkriblKeep = {
     /* The editor's side, once, as it starts: { editor, empty(), busy(),
-       first() -> { at, n, lines }: when it was begun, how many lines, and where
-       the first two dozen begin; shape() -> "WxHxPAGES", text(), media() -> { photo, music, wrap },
+       first() -> { at, n, lines, bloob }: when it was begun, how many lines, where
+       the first two dozen begin, and its own words; shape() -> "WxHxPAGES", text(), media() -> { photo, music, wrap },
        lay(text, media) }. */
     attach: function (o) { ed = o; },
     /* Something changed: the editor's own autosave trigger. */

@@ -184,7 +184,7 @@ BOOT_AT = """(() => { let v; const at = window.__bootAt = {};
 EARS = ("musicears.js",)
 HELP = ("helpsearch.js", "helplearn.js", "ask.js", "drawalong.js", "book.js")
 # ...and its pages, each editor's own file (Dec 26, skribl/helppages.py): two fifths of the page itself until then.
-PAGES = {"the Pad": "how-pad.js", "Flip": "how-flip.js", "the Pad in a post box": "how-pad-post.js"}
+PAGES = {"the Pad": "how-pad-bloob.js", "Flip": "how-flip-bloob.js", "the Pad in a post box": "how-pad-post.js"}      # (-bloob: a post made there takes the words on its paper's back)
 
 
 def first_open(b, path, boot, extra=None, later=()):
