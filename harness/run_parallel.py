@@ -155,10 +155,12 @@ def verdict(r):
     missing prerequisite (verify_mp4 without real Chrome): run_harness.sh
     reports it as SKIPPED, apart from the passes and not as a failure, and so
     does this. A re-run alone (it carries the red run as "first") that passed
-    is intermittent; one that failed again is a failure."""
+    is intermittent; one that failed again is a failure. AND ONE THAT PRINTED A
+    RED ROW AND SAID IT PASSED IS RED (Dec 27: verify_bloobpost read the wrong
+    field of its rows, so it ended "49/49 passed" whatever it had printed)."""
     if r["code"] == 77:
         return "skip"
-    ok = r["code"] == 0 and r["counts"] and r["counts"][0] == r["counts"][1]
+    ok = r["code"] == 0 and r["counts"] and r["counts"][0] == r["counts"][1] and not r["fails"]
     if ok and r.get("first"):
         return "intermittent"
     return "ok" if ok else "fail"
@@ -178,7 +180,8 @@ def line(r):
         return (f"  {r['suite']}: {state} -- {got(f)} passed beside others, {got(r)} alone "
                 f"({f['secs'] / 60:.1f} + {r['secs'] / 60:.1f} min)")
     state = "ok" if v == "ok" else f"FAIL -- exit {r['code']}"
-    return f"  {r['suite']}: {state} -- {got(r)} passed ({r['secs'] / 60:.1f} min)"
+    wrong = ", and it printed a red row: its own count is wrong" if v == "fail" and r["code"] == 0 and r["fails"] else ""
+    return f"  {r['suite']}: {state} -- {got(r)} passed ({r['secs'] / 60:.1f} min){wrong}"
 
 
 def ci_budget(suite, text=None):

@@ -28,7 +28,7 @@ from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia, SkriblPostP
                      session, apply_feed_filter, author_dict, gallery_holds, sources_for, visibility_held)
 from .views import count_view, purge_views
 from .pictures import copy_pictures, picture_for, sharp_for
-from .bloobs import bloob_for, kept_for
+from .bloobs import bloob_for, bloob_told, kept_for
 from .brand import APP_PARAM, keep_own_app, page_brand, page_words, shown_title
 from .posttarget import page_post_target
 from .moved import app_moving, send_on
@@ -742,6 +742,7 @@ def register_routes(bp, *, index_route=False):
         pre = None              # what the page can lay out before the drawing arrives
         ground = None           # the ground of a paper that draws itself
         kind = None             # "pad" or "flip", for the page's words (page_words)
+        bloob = {}              # whether there is something on its back for whoever is looking (bloobs.py)
         try:
             # A savepoint, not a rollback: this route is render-always by
             # design, so a database error must not take the page down — but the
@@ -794,6 +795,7 @@ def register_routes(bp, *, index_route=False):
                     ground = None
                 if post is not None:
                     title, caption, kind = post.title, post.caption, post.kind
+                    bloob = bloob_told(post, bp.skribl_current_user_id())
                     # THE PAGE AT ONCE (the posting mock's 2b, B). A long
                     # drawing's payload takes seconds to arrive and to paint,
                     # and the page stood blank all that time. Its size is a
@@ -861,8 +863,8 @@ def register_routes(bp, *, index_route=False):
             og_image=url_for(".skribl_card", public_id=public_id, _external=True),
             og_url=url_for(".skribl_player", public_id=public_id, _external=True),
             pre=pre, pre_title=title, pre_caption=caption, paper_ground=ground,
-            skribl_brand=brand, post_kind=kind,
-        ), (404 if found is False else 200)
+            skribl_brand=brand, post_kind=kind, **bloob,
+        ), (404 if found is False else 200), ({"Cache-Control": "private, no-store"} if bloob.get("bloob") == "me" else {})
 
     def _onward(post, always=False):
         """Where a request for an EARLIER VERSION of a drawing goes on to

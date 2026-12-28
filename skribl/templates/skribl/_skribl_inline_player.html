@@ -41,6 +41,15 @@
 #}
 
 {% from 'skribl/_skribl_mode_tab.html' import paper_tabs %}
+{#  A drawing's own words on their paper, empty until lib/twosides.js fills it: a post's, and the link page's (skribl_player.html). #}
+{% macro words_box() -%}
+<div class="skribl-inline is-words has-line is-muted is-silent" role="group" aria-label="Bloob, the words on the back of the drawing">
+  <div class="skribl-words-view"><div class="skribl-words-page"><canvas class="skribl-inline-canvas" hidden></canvas><div class="skribl-words-lines" aria-hidden="true"></div></div></div>
+  <p class="bw-said"></p>
+  <button type="button" class="skribl-words-play">Write it out</button>
+  <div class="skribl-inline-prog" hidden></div><div class="skribl-inline-nib"></div><div class="skribl-inline-err" hidden></div>
+</div>
+{%- endmacro %}
 {% macro skribl_inline_assets() -%}
 <link rel="stylesheet" href="{{ skribl_asset('inlineplayer.css') }}">
 {# lib/canvassizes.js: the default canvas size for a Skribl authored before Pad
@@ -322,12 +331,7 @@
 {%- set two = " data-skribl-two=\"" ~ url_for(bp ~ '.skribl_bloob', public_id=public_id) ~ "\"" ~ (" style=\"--tab-fill: " ~ ground ~ "\"" if ground else "") %}
 {% call paper_tabs('Skribl', more=two|safe, their='the') %}
 <template>
-<div class="skribl-inline is-words has-line is-muted is-silent" role="group" aria-label="Bloob, the words on the back of the drawing">
-  <div class="skribl-words-view"><div class="skribl-words-page"><canvas class="skribl-inline-canvas" hidden></canvas><div class="skribl-words-lines" aria-hidden="true"></div></div></div>
-  <p class="bw-said"></p>
-  <button type="button" class="skribl-words-play">Write it out</button>
-  <div class="skribl-inline-prog" hidden></div><div class="skribl-inline-nib"></div><div class="skribl-inline-err" hidden></div>
-</div>
+{{ words_box() }}
 {{ _skribl_inline_line(line_waits, full) }}
 </template>
 {% endcall %}

@@ -8683,6 +8683,15 @@ back of a drawing in the Pad or Flip can go in its post.
   and for whom they were; changed, taken out or left alone, so is the post's.
 - **Whoever answers a report** reads the ones everybody could: "On the back of
   it:", on the Reports page (`reports.py` _bloob).
+- **They are read where the drawing is watched**, by whoever may (`_post.html`
+  player, Skribl's `skribl_inline(bloob=...)`): two tabs on the paper's edge on
+  Home, on a post's own page, in BloobToob and in full screen, for a post that
+  has some and no other. On Home they are there whole until a tap; where the
+  drawing draws itself they write themselves; in BloobToob the side that is up
+  is the one a tap, Space and the next slide are about (`watch.js` playerOf).
+- **A small picture says nothing of them** (the owner, Dec 27: "the tab looks
+  cheap on the gallery page"): the Gallery, a profile's tiles and the Studio
+  are as they were.
 
 THE SWITCH. `SKRIBL_SOCIAL_BLOOBS=1` in the site's settings (`compose.py`
 takes_bloobs). OFF until a post shows them too, since the sheet says that

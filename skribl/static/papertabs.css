@@ -5,7 +5,7 @@
    6.67 to 1), stands behind, and is the one to press. A finger's room round each (::after). */
 .mode-pair { --side-paper: #e2d9ff; --side-ink: #4527c4; --side-line: #bfb0f4; --side-foot: #b3a2ee; --side-light: rgba(255, 255, 255, .75);
   position: absolute; z-index: 31; left: 0; top: 0; display: flex; height: 28px; -webkit-user-select: none; user-select: none; opacity: 1; transition: opacity .16s ease; }
-.mode-pair[hidden], body.player-mode .mode-pair { display: none; }
+.mode-pair[hidden], body.player-mode .mode-pair:not([data-skribl-two]) { display: none; }
 .mode-pair.away { opacity: 0; pointer-events: none; }
 .mode-side { position: relative; flex: none; box-sizing: border-box; height: 28px; margin: 0; padding: 1px 25px 0; border: 0; background: none; display: flex; align-items: center; justify-content: center;
   font: inherit; font-weight: 650; font-size: 14px; line-height: 1; white-space: nowrap; color: var(--side-ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -57,10 +57,10 @@
 @media (max-width: 600px) { [data-skribl-two] + .skribl-inline.is-immersive { --over: calc(92px + env(safe-area-inset-top)); } }
 [data-skribl-two] .mode-side::after { inset: -8px 6.5px 0; }
 /* A post's paper has its line round it, outside (an editor's is within it): the lilac one stands on the paper, over that line, or a dark hairline showed between the two. */
-[data-skribl-two] .mode-side:not(.on) :is(.ms-body, .ms-foot) { transform: translateY(var(--edge, 1px)); }
-.skribl-inline .skribl-inline.is-words { position: absolute; inset: 0; z-index: 9; width: 100%; height: 100%; aspect-ratio: auto; margin: 0; border: 0; border-radius: 0; box-shadow: none; background: inherit; cursor: pointer;
+[data-skribl-two]:not(.is-in) .mode-side:not(.on) :is(.ms-body, .ms-foot) { transform: translateY(var(--edge, 1px)); }
+.skribl-inline.is-words.is-words { position: absolute; inset: 0; z-index: 9; width: 100%; height: 100%; aspect-ratio: auto; margin: 0; border: 0; border-radius: 0; box-shadow: none; background: inherit; cursor: pointer;
   --words-chosen: rgba(124, 92, 255, .28); --words-ring: var(--accent, #7c5cff); touch-action: pan-y pinch-zoom; -webkit-touch-callout: default; }
-.skribl-inline .skribl-inline.is-words[hidden], .skribl-inline-line[hidden] { display: none; }
+.skribl-inline.is-words.is-words[hidden], .skribl-inline-line[hidden] { display: none; }
 .skribl-words-view { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
 .skribl-words-view::-webkit-scrollbar { display: none; }
 .is-whole > .skribl-words-view { overflow: hidden; }
@@ -74,5 +74,22 @@
 .skribl-words-play { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
 .skribl-inline.is-words:has(.skribl-words-play:focus-visible) { outline: 2px solid var(--words-ring); outline-offset: -4px; }
 .skribl-inline.is-plain-words { cursor: default; }
-.skribl-inline-line.is-empty { visibility: hidden; min-height: 54px; }
+.skribl-inline-line.is-empty { visibility: hidden; }
+.skribl-inline-line.is-empty:not(.is-waiting) { min-height: 54px; }
 @media (prefers-reduced-motion: reduce) { [data-skribl-two] { animation: none; } }
+/* ---- On the link page (lib/linksides.js) ----
+   The tabs' room is over the paper there too, 26px of it, and the fit counts it (app.js playerReservedV reads the padding). */
+body.has-two .app { padding-top: 46px; }
+@media (max-width: 640px) { body.has-two.has-home .app { padding-top: calc(env(safe-area-inset-top, 0px) + 80px); } }
+@media (max-height: 480px) { body.has-two .app { padding-top: 36px; } }
+.two-line { display: contents; }
+.two-line[hidden] { display: none; }
+.canvas-wrap > .skribl-inline.is-words.is-words { inset: auto; left: 50%; top: 50%; width: var(--dw, 100%); height: var(--dh, 100%); transform: translate(-50%, -50%); z-index: 2; display: block; overflow: hidden; background: inherit; border-radius: inherit; box-shadow: inherit; }
+/* (The frame's line is within it, so the words' paper has it too, over them.) */
+.canvas-wrap > .is-words::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inherit; pointer-events: none; }
+.canvas-wrap > .skribl-inline.is-words.is-words[hidden] { display: none; }
+.canvas-wrap > .is-words .skribl-inline-canvas { position: absolute; display: block; }
+.canvas-wrap > .is-words .skribl-inline-canvas[hidden] { display: none; }
+/* (The pen's dot is a post's player's: inlineplayer.css, which this page does not load.) */
+.canvas-wrap > .is-words .skribl-inline-nib { position: absolute; width: var(--nb, 8px); height: var(--nb, 8px); border-radius: 50%; background: var(--nib-c, currentColor); transform: translate(-50%, -50%); opacity: 0; pointer-events: none;
+  box-shadow: 0 0 calc(var(--nb, 8px) * 0.9) calc(var(--nb, 8px) * 0.34) color-mix(in srgb, var(--nib-c, currentColor) 90%, transparent); }

@@ -360,9 +360,10 @@ stores a skribl's public id on each; `skribl.describe_posts(ids,
 viewer_id=...)` hands back, by public id, the listing's own item for each
 (`id`, `title`, `caption`, `kind`, `pages`, `canvas_w`, `canvas_h`, `line`,
 `views`, `user_id`, `visibility`, `created_at`), its `ground`, its
-`on_photo`, its `wrap`, its `comes_off` and its `sharp`, so a page of your
-feed reads its drawings' sizes, lines, plays, grounds, pictures and papers in
-one query without importing Skribl's models:
+`on_photo`, its `wrap`, its `comes_off`, its `sharp` and its `bloob`
+(whether there are words on its back for this viewer, below), so a page of
+your feed reads its drawings' sizes, lines, plays, grounds, pictures and
+papers in one query without importing Skribl's models:
 
 ```python
 drawings = skribl.describe_posts([p.skribl_id for p in posts], viewer_id=me_id)
@@ -2063,6 +2064,26 @@ your own "post it again" can hand an editor the whole of it. A drawing taken
 back as a draft (`draft_from_post`) has them; one deleted, or its author's
 account, takes them with it; and whoever answers a report reads the ones
 everybody could (`list_reports`, below).
+
+**Show them where the drawing is watched**: `skribl_inline(..., bloob=sk.bloob)`,
+`describe_posts`' own word for it: `"all"`, `"me"` for a maker whose words are
+just theirs, and None for everybody else, so nobody is told. The box gets the
+paper's two tabs, Skribl and Bloob, standing on its edge in 26px of room that is
+there from the first paint. Pressed, the words come from their own address and
+the paper is turned over (`lib/twosides.js`): there whole on a card that waits for
+a tap, and writing themselves where the drawing has been watched, played by the
+same player with its own line under them ("Written in 16 sec"), and still words:
+chosen, copied as they were typed, and read aloud. What that takes (three small
+files and a sheet) is linked and fetched for such a box alone; a page of drawings
+without words pays nothing. It wants the drawing's line (`line=True`), and a
+drawing you build yourself (`api`) has none.
+
+`skribl:turned` comes from the box, bubbling, as it lands on its other side,
+`detail.side` `"bloob"` or `"skribl"`; `player.up()` is the player of the side
+that is up, for a page with a transport of its own (null where the words are
+there only to read). What the words' own player says (`skribl:ended`) stays with
+them: listen on the way in (`addEventListener(..., true)`) if you want it.
+(`harness/verify_bloobread.py`.)
 
 "Just for me" needs somebody signed in: with no `author_id` there is nobody to
 show them to again, and `create_post` raises `SkriblRejected`, so whoever has

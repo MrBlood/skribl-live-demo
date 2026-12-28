@@ -519,6 +519,8 @@ with sync_playwright() as pw:
             fr.fill("#postTitleInput", "The heron")
             if who == "me":
                 s.choose("me")
+            # (Kept a moment after the last change of it, and a busy machine's moment is longer: waited for by name.)
+            s.pg.wait_for_function("() => Object.keys(localStorage).some((k) => k.startsWith('skribl_kept:'))")
             keep = s.pg.evaluate(KEPT)
             body, a = s.posted(lambda: fr.click("#postSubmitBtn"))
             sid = sid_of(a.get("post"))
@@ -834,7 +836,7 @@ if not ONLY or "11" in ONLY:
     check("no page error, no error on the console, and nothing the page's own policy refused", not ERRS, "; ".join(ERRS)[:900])
 
 SRV.shutdown()
-fails = [r for r in results if not r[1]]
+fails = [r for r in results if not r[0]]
 print("\n" + "=" * 62)
-print(f"{len(results) - len(fails)}/{len(results)} passed" + ("  FAILURES: " + ", ".join(r[0] for r in fails) if fails else ""))
+print(f"{len(results) - len(fails)}/{len(results)} passed" + ("  FAILURES: " + ", ".join(r[1] for r in fails) if fails else ""))
 raise SystemExit(1 if fails else 0)

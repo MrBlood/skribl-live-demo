@@ -9,6 +9,7 @@
  *       o.tabs, o.frame       the tabs, and the paper they stand on
  *       o.sides               [the drawing's layer, the words'], each over the whole of the paper
  *       o.along               what belongs to the drawing outside the paper (Flip's pages): it goes as the drawing goes, fading
+ *       o.stays               what lies on the paper and is not the drawing's (the link page's own x)
  *       o.still               no motion is wanted
  */
 (function (global) {
@@ -69,7 +70,7 @@
    * motion wanted it is simply the other side. */
   function glide(o, from, to, done) {
     var pair = both(o.tabs), w = pair[0].offsetWidth, at = pair.map(function (b) { return b.offsetLeft; }), way = to ? -1 : 1;
-    var layer = o.sides[0], words = o.sides[1], along = o.along || [];
+    var layer = o.sides[0], words = o.sides[1], along = o.along || [], stays = o.stays || [];
     if (o.still || !words.animate || !w) { done(); return null; }
     [layer].concat(along).forEach(function (c) { c.style.visibility = ''; });
     // The paper's own tab, on its way: its letters stay where they are, and are ink only inside it.
@@ -99,7 +100,7 @@
     ];
     // What stands on the drawing goes with it (Keep drawing, the magnifier's card): it blinked out where it stood, over a drawing already leaving.
     [].forEach.call(o.frame.children, function (c) {
-      if (c !== words && c !== layer && c.getClientRects().length) runs.push(go(c, function (e) { return { translate: px(to ? way * e * far : -way * (1 - e) * far) }; }));
+      if (c !== words && c !== layer && stays.indexOf(c) < 0 && c.getClientRects().length) runs.push(go(c, function (e) { return { translate: px(to ? way * e * far : -way * (1 - e) * far) }; }));
     });
     // ...and so does what is its own outside the frame, fading, since there is no edge there for it to go behind.
     along.forEach(function (c) {

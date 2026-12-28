@@ -19,7 +19,9 @@
  *
  * WHERE HOW THEY WERE WRITTEN IS NOT KEPT (`as`), they are there to read in plain letters, and there is nothing to play.
  *
- *   SkriblTwoSides.card(el, me, tabs, line)   `el` the drawing's box, `me` its player, `tabs` its two tabs, just before it, `line` its line, after
+ *   SkriblTwoSides.card(el, me, tabs, line, o)   `el` the drawing's box, `me` its player, `tabs` its two tabs, just before it, `line` its line, after.
+ *       o.need() a promise of what else is wanted before words can be played (the link page: lib/linksides.js), o.stays what in the box is not the
+ *       drawing's, o.inside the paper's line is within it
  *   me.up()                                   the player of the side that is up; null where that is words in plain letters
  *   `skribl:turned` from the box, { side }    it has been turned over, "bloob" or "skribl", and what plays there has begun
  */
@@ -30,9 +32,10 @@
   function make(tag, cls, into) { var e = doc.createElement(tag); if (cls) e.className = cls; into.appendChild(e); return e; }
   function rgb(c) { return /(\d+)\D+(\d+)\D+(\d+)/.exec(c); }
 
-  function card(el, me, tabs, line) {
-    var T = global.SkriblPaperTabs, W = global.SkriblBloobWatch, bloob = tabs.querySelector('[data-side="bloob"]');
-    if (!T || !W || !line || tabs._two) return;
+  function card(el, me, tabs, line, o) {
+    var T = global.SkriblPaperTabs, bloob = tabs.querySelector('[data-side="bloob"]'), stays = o && o.stays || [];
+    if (!T || !line || tabs._two) return;
+    tabs.classList.toggle('is-in', !!(o && o.inside));
     var up = 0, want = 0, going = false, B = null, coming = null, seen = false, ran = [false, false], fill, ink, fit = null;
     tabs._two = { side: function () { return up ? 'bloob' : 'skribl'; }, words: function () { return B; } };
 
@@ -55,9 +58,9 @@
       var f = el.getBoundingClientRect(), y = f.top + global.pageYOffset, off = Math.round(y) - y;
       if (!on || !f.width) return;
       if (Math.abs(off) > .01) el.style.top = off.toFixed(3) + 'px';
-      var o = on.getBoundingClientRect(), edge = parseFloat(global.getComputedStyle(tabs.querySelector('.ms-line')).strokeWidth) || 1;
-      tabs.style.left = Math.round(f.left + f.width / 2 - tabs.offsetWidth / 2) - o.left - on.clientLeft + on.scrollLeft + 'px';
-      tabs.style.top = f.top + off - tabs.offsetHeight - edge - o.top - on.clientTop + on.scrollTop + 'px';
+      var h = on.getBoundingClientRect(), edge = o && o.inside ? 0 : parseFloat(global.getComputedStyle(tabs.querySelector('.ms-line')).strokeWidth) || 1;
+      tabs.style.left = Math.round(f.left + f.width / 2 - tabs.offsetWidth / 2) - h.left - on.clientLeft + on.scrollLeft + 'px';
+      tabs.style.top = f.top + off - tabs.offsetHeight - edge - h.top - on.clientTop + on.scrollTop + 'px';
     }
     // (A wrapped one shows its paper first, and nothing of what is on its back: they come once it is opened.)
     function show() {
@@ -67,7 +70,8 @@
 
     /* ---- The words ---- */
     function ask() {
-      return coming || (coming = global.fetch(tabs.getAttribute('data-skribl-two'), { credentials: 'same-origin' }).then(function (r) {
+      return coming || (coming = Promise.all([global.fetch(tabs.getAttribute('data-skribl-two'), { credentials: 'same-origin' }), o && o.need && o.need()]).then(function (r) {
+        r = r[0];
         if (r.ok) return r.json();
         coming = null;
         return r.status === 404 ? { not: 'There’s nothing on the back anymore.' } : Promise.reject();
@@ -75,7 +79,7 @@
     }
     function lay(d) {
       var t = tabs.querySelector('template').content.cloneNode(true), box = t.querySelector('.is-words'), row = t.querySelector('.skribl-inline-line');
-      var view = box.querySelector('.skribl-words-view'), page = box.querySelector('.skribl-words-page'), press = box.querySelector('.skribl-words-play'), L = d.as ? W.lay(d.as, .11) : null;      // (a point every tenth of a capital: a letter is some two dozen, a frame's worth or two at a time as it is written)
+      var view = box.querySelector('.skribl-words-view'), page = box.querySelector('.skribl-words-page'), press = box.querySelector('.skribl-words-play'), W = global.SkriblBloobWatch, L = d.as && W ? W.lay(d.as, .11) : null;      // (a point every tenth of a capital: a letter is some two dozen, a frame's worth or two at a time as it is written)
       B = { box: box, row: row, view: view, not: !!d.not, player: null, laid: L };
       box.hidden = row.hidden = true;
       box.querySelector('.bw-said').textContent = d.text || d.not;
@@ -152,6 +156,7 @@
     function follow() {
       var L = B.laid, v = B.view, types = B.box.querySelectorAll('.skribl-words-type');
       B.hand = false;
+      if (B.player.playhead().ms < 60) v.scrollTop = 0;      // (from the first line, on a paper wiped clean)
       if (B.follow) return;
       B.follow = true;
       global.requestAnimationFrame(function go() {
@@ -163,8 +168,8 @@
         for (i = 0; i < L.lines.length && L.lines[i].from <= at; i++) n = i;
         var r = L.lines[n], room = v.clientHeight, foot = (r.y + 1.9 * L.cap) * k, top = (r.y - 1.9 * L.cap) * k, y = v.scrollTop, to = top < y ? top : foot > y + room ? foot - room : y;
         to = Math.max(0, Math.min(v.scrollHeight - room, to));
-        if (at < 60) y = to = 0;      // (from the first line, on a paper wiped clean)
-        v.scrollTop = still.matches || Math.abs(to - y) < 1 ? to : y + (to - y) * .16;
+        // (Sixteen times as fast, the paper goes up as much faster, or the pen would be under its foot.)
+        v.scrollTop = still.matches || Math.abs(to - y) < 1 ? to : y + (to - y) * (1 - Math.pow(.84, Math.max(1, B.player.rate())));
       });
     }
 
@@ -191,7 +196,7 @@
           if (fit) fit();
         }
         lineTo(k);
-        T.glide({ tabs: tabs, frame: el, sides: [el.firstElementChild, B.box], still: still.matches }, up, k, function () {
+        T.glide({ tabs: tabs, frame: el, sides: [el.querySelector('canvas') || el.firstElementChild, B.box], stays: stays, still: still.matches }, up, k, function () {
           going = false; up = k;
           T.set(tabs, k);
           reach(k);
@@ -215,7 +220,7 @@
     // The drawing's box is a button that plays it; with the words up it is the paper they are on, and what is the drawing's is out of reach.
     var kept = {};
     function reach(k) {
-      [].forEach.call(el.children, function (c) { if (c !== B.box) c.inert = !!k; });
+      [].forEach.call(el.children, function (c) { if (c !== B.box && stays.indexOf(c) < 0) c.inert = !!k; });
       ['role', 'tabindex', 'aria-label'].forEach(function (n) {
         if (k) { kept[n] = el.getAttribute(n); el.removeAttribute(n); } else if (kept[n] != null) el.setAttribute(n, kept[n]);
       });
