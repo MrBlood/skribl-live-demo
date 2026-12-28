@@ -80950,3 +80950,31 @@ WHAT IT WOULD DO TO THE PAD AND FLIP: the same for both, from the one module. ON
 FOUND BY THE iPHONE'S ENGINE, before the owner saw it: pulling the silk chose the page in blue; and a drawing pressed half drawn hung over its words as an empty picture (it is whole now, there and behind the light).
 AGAINST THE PILLARS: powerful, a drawing and its words on one canvas; playful, a lamp to press, silk to pull; simple, two words say what there is; kind, what somebody drew stays under what they wrote. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes: they see what they made while they say what it meant.
 NOTHING IS BUILT. The tabs stay until the owner says.
+
+## After v331 -- Finding a Bloob: Search finds what a drawing says on its back (FUTURE.md 6az, step 5; Dec 28, 3:40 to 5 AM)
+
+THE LAST STEP OF THE FIVE. Until now somebody who remembered a line of a poem had no way back to it: Search said "No drawings match that." with four people's words in front of it.
+
+WHAT SOMEBODY MEETS. On Search, after People and Posts and right over the drawings, "Bloobs": a row each, the drawing small, THE LINE THAT WAS FOUND with the words of the search lit in lilac, and under it the title and whose it is; two of them and See all, as Posts are.
+Pressed, the post opens: its drawing first, as ever, and the paper goes over to the words by itself, whole, with the found ones lit on their own ink until they are written out. The drawing plays by itself the first time it is turned back to.
+
+NEVER ONE THAT IS JUST FOR ITS MAKER, EXCEPT FOR ITS MAKER. Hers says "Just for you", with a lock, so nobody has to wonder who else is shown it. To a friend, an admin and somebody signed out, every address that searches answers for those words, to the letter, as it does for words nobody ever wrote.
+
+WHAT WAS DECIDED ON THE WAY, each Cal's until the owner says otherwise:
+- READ AS SOMEBODY REMEMBERS THEM. Nobody types a poem's commas or knows where its lines ended; a phone's keyboard curls an apostrophe, a desk's leaves it straight, and somebody in a hurry leaves it out. All of that is put aside, in the words and in what is asked: "knocked i dont" finds
+  "knocked. / I don’t". Accents are not, yet: that is so of posts and titles too, and is one change for all of Search.
+- BY WHAT THEY SAY AND NOTHING ELSE. A name finds its person and what they drew, as before; if it found their Bloobs as well, one name would fill the page three times.
+- A SECTION OF ROWS, NOT A MARK ON A TILE. The owner's word on small pictures stands ("it looks cheap on the gallery page"), and a tile that says nothing of why it was found reads as a mistake.
+- THEY ARE DRAWINGS, so where no other is found the page neither heads an empty "Drawings" nor says there are none.
+- THE GALLERY'S BOX IS AS IT WAS: a wall of pictures, found by name. So is the Studio's own box: it looks through names. Whether it should look through your words too is a question for the owner, and a small piece.
+- NO TABLE AND NO COLUMN. The words are read where they lie. It is a small site's search; when there are thousands of them it wants a column of its own, and the seam's name and shape stay.
+
+FOUND ON THE WAY, before anybody met one: the light was measured on the unseen text over the ink and sat a hair to the left of the hand, so it is measured on the ink itself (`lib/bloobwatch.js` spot); an outlined hand's was too narrow; words that did not reach the phone had the light on the
+sentence that says so; and a long title pushed "Just for you" off the end of its line, the one thing there that must never be cut. ITS SUITE COUNTED WRONGLY TOO, in its first hour, as `verify_bloobpost` had the night before: 56 of 56 with six red rows above it. The runners have caught that since; it was read.
+
+SHOWN RED: a hundred and three breaks, each on a copy: `verify_findbloob.py` (59 rows, in the merge gate), `verify_socialbloobs.py` (55, in a browser). Fourteen stayed green at first: one was a line nothing needs, and it is out, as three others had gone before it; the rest have rows that go red without them. Both suites on PostgreSQL as well, its letters ordered as
+CI's are.
+
+WHAT IT DOES TO THE PAD AND FLIP: nothing in either. What they draw and write is found alike.
+AGAINST THE PILLARS: powerful, a line somebody half remembers leads back to the drawing it was written behind; playful, the paper turns over to it by itself; simple, the words you typed are lit in both places; kind, what is just for you is found by you, and says so. DOES IT HELP SOMEBODY BECOME MORE FULLY
+THEMSELVES? Yes: what they wrote to themselves can be come back to.
