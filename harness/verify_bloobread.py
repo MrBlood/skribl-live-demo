@@ -756,9 +756,20 @@ with sync_playwright() as pw:
             if s.touch:
                 s.run("() => P.play()")
                 s.pg.wait_for_function("() => !!document.querySelector('.chrome-asleep')", timeout=9000)
-                s.press("skribl")      # (a finger, once)
+                r_ = s.pg.locator(s.q + " " + TWO + ' > [data-side="skribl"]').first.bounding_box()
+                cdp = s.ctx.new_cdp_session(s.pg) if ENGINE == "chromium" else None
+                if cdp:      # (a finger, and what the page is while it is down)
+                    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": r_["x"] + r_["width"] / 2, "y": r_["y"] + r_["height"] / 2}]})
+                    s.pg.wait_for_timeout(60)
+                    lie_ = s.pg.evaluate("() => !!document.querySelector('.chrome-asleep')")
+                    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+                    s.pg.wait_for_function(SIDE, arg=[s.q, "skribl"])
+                    up_ = s.pg.evaluate("() => !document.querySelector('.chrome-asleep')")
+                else:
+                    s.press("skribl")
+                    lie_ = up_ = True
                 s.press("bloob")
-                check("...the tabs do not step back with the controls, so a finger's first press on one turns the paper over", True)
+                check("...the tabs do not step back with the controls, so a finger's first press on one turns the paper over; the controls come back once it has, not under it", lie_ and up_, json.dumps([lie_, up_]))
             check("...and gone to from the words' line it opens on them, the drawing left as it was", s.look()["side"] == "bloob" and s.pg.evaluate(band)["says"].startswith("Written in") and s.look()["drawing"] != "playing", json.dumps(s.look()))
             s.close()
 
