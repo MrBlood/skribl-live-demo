@@ -9,8 +9,8 @@
 // LOAD ORDER: classic script reading globals app.js, editor_draw.js and editor_draft.js declare. Never on the player.
 (function () {
   'use strict';
-  const tabs = document.getElementById('modeTab'), layer = document.getElementById('zoomLayer');
-  if (!window.SkriblBloobSide || !window.SkriblBloob || !window.SkriblTextLook || !tabs || !layer || !tabs.classList.contains('mode-pair') || !_padDrawerCtl) return;
+  const layer = document.getElementById('zoomLayer');
+  if (!window.SkriblBloobSide || !window.SkriblBloob || !window.SkriblTextLook || !document.getElementById('sidePill') || !layer || !_padDrawerCtl) return;
 
   let held = 0, holding = 0;
   function hold(on) {
@@ -22,7 +22,7 @@
   }
 
   window.SkriblSides = window.SkriblBloobSide({
-    frame: canvasWrap, layer: layer, tabs: tabs,
+    frame: canvasWrap, layer: layer,
     bar: document.querySelector('.header'), stage: canvasArea, dock: document.getElementById('toolBar'),
     places: () => ['penToolBtn', 'eraserToolBtn', 'shapeToolBtn', 'undoBtn', 'redoBtn', 'mediaOpenBtn'].map((id) => document.getElementById(id)),
     drawers: _padDrawerCtl, after: document.getElementById('txSheet'),
@@ -32,17 +32,26 @@
     size: getCanvasLogicalSize,
     paper: () => bgColor,
     grain: () => bgGrain,
-    leaves: (to) => {
+    // Its lines and its paint, as they stand (a replay has ended: may), and its photo as it lies.
+    ink: (c) => {
+      const s = getCanvasLogicalSize();
+      if (PW.wc) PW.wc.draw(c);
+      c.drawImage(canvas, 0, 0, s.width, s.height);
+    },
+    photo: (c, a) => { const s = getCanvasLogicalSize(); skriblPhotoInto(c, s.width, s.height, a); },
+    may: () => {
       if (drawing) return false;                      // (a line under the finger: it is finished first)
-      if (to !== 'bloob') { hold(false); return true; }
       if (playing) stopPlayback();
+      return true;
+    },
+    leaves: (to) => {
+      if (to !== 'bloob') return hold(false);
       if (previewingLoop) stopLoopPreview();          // (its button goes away with the music drawer)
       if (pickingColor) stopPicking();
       if (typeof exitReposition === 'function') exitReposition();
       if (window._skriblClosePadTune) window._skriblClosePadTune();
       bloob.side(true);
       hold(true);
-      return true;
     },
     turned: (to) => { if (to !== 'bloob') bloob.side(false); },
     changed: (b) => bloob.typed(b),

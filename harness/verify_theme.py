@@ -508,14 +508,20 @@ with sync_playwright() as p:
         # PAD looked like a sticker stuck onto the header. Reported from a
         # phone, which is where the two surfaces sit side by side. The pin is
         # PARITY rather than a literal: whatever the marks wear, they wear the
-        # same thing, which is the property that was actually broken.
-        mark = page.evaluate("""() => {
+        # same thing, which is the property that was actually broken. (Read where
+        # the editors draw for something else: on their own pages the pill stands
+        # in the mark's place since Dec 28.)
+        naked = browser.new_page(viewport={"width": 1000, "height": 900}, storage_state=page.context.storage_state())
+        naked.goto(BASE + path + "?compose=1", wait_until="load")
+        naked.wait_for_timeout(500)
+        mark = naked.evaluate("""() => {
           const m = document.querySelector('.brand .brand-mark')
                  || document.querySelector('.flip-word .brand-mark');
           if (!m) return null;
           const cs = getComputedStyle(m);
           return { shadow: cs.boxShadow, radius: cs.borderRadius };
         }""")
+        naked.close()
         check(f"{label}: the wordmark wears no tile — no plate, no drop shadow",
               mark is not None
               and mark["shadow"] in ("none", "")

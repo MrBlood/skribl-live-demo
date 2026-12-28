@@ -339,7 +339,7 @@ with sync_playwright() as p:
             q.click("#penToolBtn"); settle(q, 300); browsing.pad_drawer_close(q)
         else:
             q.evaluate("() => setTool('pen')")
-        q.click("#tuneBtn"); q.wait_for_selector("#tuneShell.open", timeout=3000)
+        waits.tune(q); q.wait_for_selector("#tuneShell.open", timeout=3000)
         # LET THE DRAWER FINISH OPENING before a switch inside it is clicked.
         # Playwright's click waits for a target that is still sliding open and,
         # finding it clipped by the opening drawer, scrolls the page to look for
@@ -355,7 +355,7 @@ with sync_playwright() as p:
             q.click("#onion")
         settle(q)
         yield "tune"
-        q.click("#tuneBtn"); settle(q, 500)
+        waits.tune(q); settle(q, 500)
         browsing.pad_drawer(q, "photo")
         q.set_input_files("#photoInput" if ed == "pad" else "#imageInput",
                           {"name": "p.png", "mimeType": "image/png",
@@ -501,7 +501,7 @@ with sync_playwright() as p:
             c = ctx_for("dark", "desk"); q = c.new_page()
             if route in ("/skribl-pad", "/flip"):
                 browsing.goto(q, BASE, route)
-                q.click("#tuneBtn"); q.wait_for_selector("#tuneShell.open", timeout=3000)
+                waits.tune(q); q.wait_for_selector("#tuneShell.open", timeout=3000)
             else:
                 q.goto(BASE + route, wait_until="load")
             settle(q)
@@ -525,7 +525,7 @@ with sync_playwright() as p:
             fb = q.evaluate(FB)
             if route in ("/skribl-pad", "/flip"):
                 # Photo | Music lives in the media card, not in Tune.
-                q.click("#tuneBtn"); settle(q, 400)
+                waits.tune(q); settle(q, 400)
                 browsing.pad_drawer(q, "photo"); settle(q)
                 fb += [f for f in q.evaluate(FB) if f["key"] == "mediaTabs"]
                 check(f"FALLBACK: {route} had Photo | Music's placed pill to take away",
@@ -556,9 +556,9 @@ with sync_playwright() as p:
             c = ctx_for("dark", "desk", forced=True); q = c.new_page()
             if route in ("/skribl-pad", "/flip"):
                 browsing.goto(q, BASE, route); settle(q)
-                q.click("#tuneBtn"); q.wait_for_selector("#tuneShell.open", timeout=3000); settle(q, 400)
+                waits.tune(q); q.wait_for_selector("#tuneShell.open", timeout=3000); settle(q, 400)
                 rows = q.evaluate(EDGE)
-                q.click("#tuneBtn"); settle(q, 400)
+                waits.tune(q); settle(q, 400)
                 browsing.pad_drawer(q, "draw"); settle(q, 400)
                 rows += q.evaluate(EDGE)
                 browsing.pad_drawer(q, "photo"); settle(q, 400)
@@ -644,15 +644,13 @@ with sync_playwright() as p:
             # Closing the last drawer glides the page home (lib/drawers.js holds
             # its height while it does); a rect read mid-glide is the wrong one.
             q.wait_for_function("() => window.scrollY === 0", timeout=5000); settle(q, 100)
-            # (d) the open Tune button keeps its tint.
-            tb = q.query_selector("#tuneBtn").bounding_box()
-            mid = {"x": tb["x"] + 4, "y": tb["y"] + tb["height"] / 2 - 2, "width": 4, "height": 4}
-            shut = Image.open(io.BytesIO(q.screenshot(clip=mid))).convert("RGB").getpixel((1, 1))
-            q.click("#tuneBtn"); settle(q, 600)
-            opened = Image.open(io.BytesIO(q.screenshot(clip=mid))).convert("RGB").getpixel((1, 1))
-            check(f"(d) {route}: the open Tune button is tinted, in pixels",
-                  max(abs(shut[i] - opened[i]) for i in range(3)) >= 12, f"shut {shut} open {opened}")
-            q.click("#tuneBtn"); settle(q, 400)
+            # (d) the open ⋯ is tinted. (It was the open Tune button's: that is a row of the ⋯ since Dec 28.)
+            more = "#menuBtn" if ed == "pad" else "#moreBtn"
+            tints = [q.evaluate("(s) => getComputedStyle(document.querySelector(s)).backgroundColor", more)]
+            q.click(more); settle(q, 600)
+            tints.append(q.evaluate("(s) => getComputedStyle(document.querySelector(s)).backgroundColor", more))
+            check(f"(d) {route}: the ⋯ is tinted while its menu is open", tints[0] != tints[1] and not tints[1].endswith(", 0)") and tints[1] != "transparent", str(tints))
+            q.keyboard.press("Escape"); settle(q, 500)
             # (c)(g) were the loop detail's Loop | Start | End following the
             # state; the seg went with the loop detail in step 2.
             if ed == "flip":
@@ -738,7 +736,7 @@ with sync_playwright() as p:
                     elif sel == "#drawPanel":
                         browsing.pad_drawer(q, "draw")
                     elif sel == "#tuneShell":
-                        q.click("#tuneBtn"); q.wait_for_selector("#tuneShell.open", timeout=3000)
+                        waits.tune(q); q.wait_for_selector("#tuneShell.open", timeout=3000)
                     else:
                         q.click("#toolMoreBtn"); q.wait_for_selector("#toolTray:not([hidden])", timeout=3000)
                     settle(q, 500)
@@ -886,11 +884,11 @@ with sync_playwright() as p:
             c = ctx_for(theme, "phone"); q = c.new_page()
             browsing.goto(q, BASE, "/skribl-pad"); settle(q)
             tint = q.evaluate(TINT)
-            q.click("#tuneBtn"); settle(q, 500)
-            t = q.evaluate(LOOK, "#tuneBtn")
-            check(f"TINTS [{theme}]: the open Tune button wears the tint and no ring",
+            q.click("#menuBtn"); settle(q, 500)
+            t = q.evaluate(LOOK, "#menuBtn")
+            check(f"TINTS [{theme}]: the open ⋯ wears the tint and no ring",
                   t and t["bg"] == tint and t["shadow"] == "none", f"{t}, tint {tint}")
-            q.click("#tuneBtn"); settle(q, 400)
+            q.keyboard.press("Escape"); settle(q, 500)
             q.click("#mediaOpenBtn"); settle(q, 500)
             md = q.evaluate(LOOK, "#mediaOpenBtn")
             check(f"TINTS [{theme}]: the open Media button wears the selected tool's tile (owner, B), rounded like it",

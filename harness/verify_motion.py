@@ -145,11 +145,11 @@ with sync_playwright() as p:
     print("\nTHE FIRST STROKE (Pad, phone) — a fade-through, not a cut")
     ctx, pg = phone(b)
     open_editor(pg, "/skribl-pad")
-    rows = record(pg, [[".header > .brand", "opacity"], ["#recIndicator", "opacity"],
-                       [".header > .brand", "display"]], 900, lambda: stroke(pg))
-    brand = [r[0] for r in rows if r[2] != "none"]
-    check("the mark and the controls fade out over several frames",
-          between(brand, 1, 0) >= 2, f"{between(brand, 1, 0)} frames between")
+    rows = record(pg, [["#sidePill", "opacity"], ["#recIndicator", "opacity"],
+                       ["#sidePill", "display"]], 900, lambda: stroke(pg))
+    pill = [r[0] for r in rows if r[2] != "none"]
+    check("the pill and the controls fade out over several frames",
+          between(pill, 1, 0) >= 2, f"{between(pill, 1, 0)} frames between")
     check("...and are gone once they have", rows[-1][2] == "none", rows[-1][2])
     rec = [r[1] for r in rows]
     check("the take's readout fades in over several frames",

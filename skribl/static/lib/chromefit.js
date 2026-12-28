@@ -138,7 +138,7 @@
     return r;
   }
 
-  /* THE PAPER ON WHOLE PIXELS, where it can be turned over (lib/modetab.js, THE PAPER LIES ON WHOLE PIXELS, says why): nudged
+  /* THE PAPER ON WHOLE PIXELS, where it can be turned over (lib/sidepill.js, THE PAPER LIES ON WHOLE PIXELS, says why): nudged
    * from where it would lie by itself, always the same way, so it comes back to where it was. Here, for the early fit to do it
    * before anything paints: done as the tabs came, a second later on a slow phone, the paper was seen to move half a pixel. */
   function whole(frame) {

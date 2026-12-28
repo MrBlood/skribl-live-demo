@@ -22,17 +22,16 @@
    is drawn twice as wide as the edge and cut to the shape, which leaves its
    inner half on the fill: an inset line, as the frame's own ring is. It has
    no stroke along its foot, where the frame's line runs. #}
-{# TWO TABS, WHERE A DRAWING HAS A BACK (`mode_pair`; FUTURE.md 6az, the owner's
-   "I like the tabs, but make them good" and "Yes to all", Dec 27): the Pad's
-   own page. The side you are on is the paper's own colour and joined to it;
-   the other is lilac, a step behind, and is the one to press. These ARE
-   buttons: a press turns the paper over (window.skriblSide,
-   _skribl_vendor.html). Each is as wide as its word needs in whatever face the
-   phone draws: the word lays the tab out, and lib/modetab.js cuts the shape to
-   it after. Everywhere the Pad draws something for something else (a face, a
-   wrapping paper, a comment, Your hand) it is the one tab, as before. And the
-   Post sheet's picture of the paper has the same two (paper_tabs,
-   _skribl_post.html), so the words are read over before they go. #}
+{# TWO TABS, WHERE A DRAWING IS READ WITH ITS WORDS (paper_tabs; FUTURE.md
+   6az, the owner's "I like the tabs, but make them good" and "Yes to all",
+   Dec 27): on a post, on the page a link opens, and on the Post sheet's
+   picture, so the words are read over before they go. The side you are on is
+   the paper's own colour and joined to it; the other is lilac, a step behind,
+   and is the one to press. Each is as wide as its word needs in whatever face
+   the phone draws (lib/papertabs.js cut). IN THE EDITORS THEMSELVES THE PILL
+   HAS TAKEN THEIR PLACE (_skribl_side_pill.html, Dec 28), and here is only the
+   one tab of a paper with one side (a face, a wrapping paper, a comment, Your
+   hand). #}
 {#  (`id`: the page's own; none for a post's, of which there are many. `more`: what a post's says of itself, and `caller`: what it holds
      beside its two buttons, _skribl_inline_player.html.) #}
 {% macro paper_tabs(first, id='', more='', their='your') %}
@@ -44,9 +43,6 @@
   {% endfor %}{{ caller() if caller }}
 </div>
 {% endmacro %}
-{% if mode_pair|default(false) %}
-{{ paper_tabs(mode_word|capitalize, 'modeTab') }}
-{% else %}
 <span class="mode-tab" id="modeTab" aria-hidden="true" hidden>
   <svg viewBox="0 0 70 17" preserveAspectRatio="none" focusable="false" aria-hidden="true">
     <defs><clipPath id="modeTabShape"><path d="M0 17C11 17 8 0 19 0H51C62 0 59 17 70 17Z"/></clipPath></defs>
@@ -55,4 +51,3 @@
   </svg>
   <span class="mode-tab-word"><span>{{ mode_word }}</span></span>
 </span>
-{% endif %}

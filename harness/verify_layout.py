@@ -62,6 +62,7 @@ import tempfile
 
 from playwright.sync_api import sync_playwright
 from assertions import make_check
+import waits  # noqa: E402
 import browsing
 import os
 
@@ -240,7 +241,7 @@ HEADER_GEOMETRY = """() => {
   if (!h || !a) return null;
   const cs = getComputedStyle(h);
   const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-  const brand = h.querySelector('.brand');
+  const brand = h.querySelector('.side-pill, .brand');
   const brandW = (brand && brand.offsetParent) ? brand.getBoundingClientRect().width : 0;
   return {
     height: +h.getBoundingClientRect().height.toFixed(1),
@@ -1349,7 +1350,7 @@ with sync_playwright() as p:
     _ctx = browser.new_context(viewport={"width": 390, "height": 664}, is_mobile=True, has_touch=True)
     _pg = _ctx.new_page()
     browsing.goto(_pg, BASE, "/flip")
-    _pg.click("#tuneBtn"); _pg.wait_for_timeout(700)
+    waits.tune(_pg); _pg.wait_for_timeout(700)
     _st = _pg.evaluate("() => [document.querySelector('.tune-shell').classList.contains('open'),"
                        " document.querySelector('.flip-stage').offsetHeight, innerHeight]")
     check("/flip 390x664, Tune open: the stage keeps its 52vh floor",

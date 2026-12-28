@@ -1,8 +1,8 @@
 # Next session: where the handoff is
 
 The handoff is the newest "Handoff" entry at the bottom of `DECISIONS.md`
-(as of Dec 28: "Handoff, Dec 28, the small hours"; what it does not repeat
-is in "Handoff, Dec 27 evening" and the ones that entry names), and
+(as of Dec 28: "Handoff, Dec 28, early afternoon"; what it does not repeat
+is in "Handoff, Dec 28, before dawn" and the ones that entry names), and
 how to work is `WORKING-AGREEMENTS.md`.
 Read `docs/MISSION.md` first, then that entry, then `START-HERE.md`, as
 WORKING-AGREEMENTS' read order says.
@@ -20,7 +20,7 @@ WORKING-AGREEMENTS.md, "Max effort, always"): `create_session` with
 back. The level is not handed down from the session that opens it. And the
 note's first paragraph after "new session" is always the one about it.
 
-The first message of the session after Dec 28's small hours, whole. It is
+The first message of the session after Dec 28's early afternoon, whole. It is
 written in the owner's voice because that is the note's form. THE OWNER DID
 NOT TYPE IT: their yeses are in the record, quoted and dated, never here.
 (The ones before it are in this file's history: `git log -p
@@ -33,32 +33,40 @@ from the newest handoff:
     (get_session). If it isn't max, that is your first line to me.
 
     READ FIRST: docs/MISSION.md to the end of "Saying it back"; then in
-    DECISIONS.md "Handoff, Dec 28, the small hours"; then FUTURE.md 6az,
-    from "HOW IT WOULD BE BUILT" to "ROOM TO GROW". WORKING-AGREEMENTS.md
-    loads itself. START-HERE.md is long: read the rows your change touches.
-    That is all; the rest is looked up.
+    DECISIONS.md the last two entries: "The pill in Blooby's own glass, and
+    why the words had looked too big" and "Handoff, Dec 28, early
+    afternoon"; and "The owner's answers: twelve yes, ten kept for another
+    day" when you come to the signature. WORKING-AGREEMENTS.md loads itself.
+    START-HERE.md is long: read the rows your change touches. That is all;
+    the rest is looked up.
 
     WHAT YOU START NEXT IS WHAT I NAMED NEXT, and a piece that is written
     and green goes in before the next one is opened.
 
-    MY USAGE resets Tuesday Dec 29 at 4 PM. Until then use few turns:
-    chain machine work in one command that needs nobody, do not look in on
-    a run every few minutes, and do not send "still running" notes. Start
-    no helper unless I say so.
+    I HAVE PLENTY OF USAGE (my words, Dec 28). Still: chain machine work in
+    one command that needs nobody, and do not send "still running" notes.
+    Start no helper unless I say so.
 
     BEFORE ANYTHING: `git fetch origin main` (this box opens with an older
     one). Read main's newest run, every job. Look at blooby.app from
     outside: strangers should see only the "Coming soon." splash, and its
     files should be main's.
 
-    THEN: what I say of the Bloob on my phone, written, posted and read:
-    mend that first (docs/DEVICE-CHECKLIST.md, "Posting a Bloob, and
-    reading one", is what only my phone can say). If I have said nothing
-    yet, ask me once, in words, and carry on.
+    THEN: what I say of the Bloob on my phone, written, posted, read and
+    found: mend that first (docs/DEVICE-CHECKLIST.md). I was asked this
+    morning and have not said; do not ask again, just listen for it.
 
-    THEN: FINDING ONE, FUTURE.md 6az's step 5: Search finds what a Bloob
-    says. Never one that is just for its maker, except for its maker. Show
-    me pictures before I would see any of it.
+    THEN: THE PILL, IN PAPER, LONG, in the Pad and Flip, in place of the two
+    tabs. I picked it on "From Pad to Bloob", and I SAID GO (Dec 28,
+    1:13 PM, asked whether to merge the notes and open a session to build it:
+    "I have plenty of usage.  Merge then start a new session at max!").
+    Draw it first where I have not seen it: on a computer, on a blank
+    canvas, and the ⋯ with Tune in it. Show me those, all at once, with
+    every word at the size my phone gives it (WORKING-AGREEMENTS), then
+    build. It goes live once I have seen it.
+
+    AFTER IT: signing once, and the signature on posts and Home, with the
+    first time somebody meets one. The handoff has the whole order.
 
     A merge may be refused by the session's own auto mode until I have said
     yes to it in that session, in my own words. Ask me once, plainly, naming

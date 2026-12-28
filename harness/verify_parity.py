@@ -245,11 +245,13 @@ with sync_playwright() as p:
     pad.wait_for_timeout(400)
     flip.wait_for_timeout(400)
 
-    # offsetParent, not .hidden: an author `display` beats the UA [hidden] rule,
+    # Its boxes, not .hidden: an author `display` beats the UA [hidden] rule,
     # which is how a bar stayed on screen for four versions while reporting
-    # hidden === true.
+    # hidden === true. (And not offsetParent, which a drawer beside the drawing
+    # has none of: this window is now tall enough for a tall drawing on the Pad,
+    # which leaves room for the drawer at its side.)
     shown = "() => { const e = document.getElementById('drawPanel');" \
-            " return !!e && e.offsetParent !== null; }"
+            " return !!e && e.getClientRects().length > 0; }"
     check("the draw drawer opens on both",
           pad.evaluate(shown) and flip.evaluate(shown),
           f"pad={pad.evaluate(shown)}, flip={flip.evaluate(shown)}")
@@ -1156,8 +1158,9 @@ with sync_playwright() as p:
 
     print("\nPARITY — the two headers are one design")
     # From a phone: "flip top menu is super tight compared to
-    # pad's spacing which feels appropriate." Pad's header holds five things —
-    # wordmark, tune, play, a Post pill with its label, more. Flip's held six:
+    # pad's spacing which feels appropriate." Pad's header held five things —
+    # wordmark, tune, play, a Post pill with its label, more (since Dec 28 four:
+    # the pill that turns the paper over, play, Post, more). Flip's held six:
     # a back arrow first, and the compact tiers paid for it by dropping Post's
     # label, shrinking every control to 33/31/30px and halving the gaps. The
     # back link lives in Flip's ⋯ menu now, the mirror of Pad's Flip Mode row,
@@ -1167,20 +1170,20 @@ with sync_playwright() as p:
     HEADER = """() => {
       const h = document.querySelector('.header'); if (!h) return null;
       const vis = el => el.offsetParent !== null && el.getBoundingClientRect().width > 0;
-      const role = el => el.matches('.brand, .flip-word') ? 'wordmark' : el.id === 'tuneBtn' ? 'tune'
+      const role = el => el.matches('.brand, .flip-word') ? 'wordmark' : el.id === 'sidePill' ? 'the pill'
         : el.closest('.play-wrap') ? 'play' : el.id === 'postBtn' ? 'post'
         : (el.id === 'menuBtn' || el.id === 'moreBtn') ? 'more' : (el.id || el.className);
-      const ctrls = [...h.querySelectorAll('button, a, .brand, .flip-word')].filter(vis)
-        .filter(el => !el.closest('.duration-badge') && !(el.matches('a') && el.closest('.brand, .flip-word')));
+      const ctrls = [...h.querySelectorAll('button, a, .brand, .flip-word, .side-pill')].filter(vis)
+        .filter(el => !el.matches('.sp-side') && !el.closest('.duration-badge') && !(el.matches('a') && el.closest('.brand, .flip-word')));
       const items = ctrls.map(el => { const r = el.getBoundingClientRect(); return { role: role(el), x: r.left, w: Math.round(r.width), h: Math.round(r.height) }; })
         .sort((a, b) => a.x - b.x);
       const gaps = items.slice(1).map((it, i) => Math.round(it.x - (items[i].x + items[i].w)));
       const post = document.getElementById('postBtn'); const lbl = post && post.querySelector('.btn-label');
-      const mark = h.querySelector('.brand-mark'); const cs = getComputedStyle(h);
+      const mark = document.getElementById('sidePill').getBoundingClientRect(); const cs = getComputedStyle(h);
       return { roles: items.map(i => i.role), heights: items.map(i => i.role + ':' + i.h),
                gaps: gaps, minGap: gaps.length ? Math.min(...gaps) : null,
                postLabel: lbl && getComputedStyle(lbl).display !== 'none' ? lbl.textContent.replace(/\\s+/g, ' ').trim() : null,
-               mark: mark ? Math.round(mark.getBoundingClientRect().height) : null,
+               mark: [mark.left - h.getBoundingClientRect().left, mark.top - h.getBoundingClientRect().top, mark.width, mark.height].map(v => +v.toFixed(1)),
                pad: [Math.round(parseFloat(cs.paddingLeft)), Math.round(parseFloat(cs.paddingTop))].join('/'),
                height: Math.round(h.getBoundingClientRect().height) }; }"""
     for _w, _vp in (("1280", {"width": 1280, "height": 900}), ("390", {"width": 390, "height": 844}), ("360", {"width": 360, "height": 780})):
@@ -1192,17 +1195,17 @@ with sync_playwright() as p:
               f"pad {_ph and _ph['roles']} flip {_fh and _fh['roles']}")
         check(f"header at {_w}: every item is the same height on both", _ph and _fh and _ph["heights"] == _fh["heights"],
               f"pad {_ph and _ph['heights']} flip {_fh and _fh['heights']}")
-        # The FIRST gap is the free space after the wordmark, and the two words
-        # are different widths by nature ("pad" against "flip"); the gaps that
+        # The FIRST gap is the free space after the pill, whatever the controls leave
+        # (Flip's Play is on its bar before there is anything to play); the gaps that
         # are design are the ones between the controls.
         check(f"header at {_w}: the gaps between the controls match (within 1px)",
               _ph and _fh and len(_ph["gaps"]) == len(_fh["gaps"]) and all(abs(a - c) <= 1 for a, c in zip(_ph["gaps"][1:], _fh["gaps"][1:])),
               f"pad {_ph and _ph['gaps']} flip {_fh and _fh['gaps']}")
         check(f"header at {_w}: Post carries its label on both", _ph and _fh and _ph["postLabel"] and _ph["postLabel"] == _fh["postLabel"],
               f"pad {_ph and _ph['postLabel']!r} flip {_fh and _fh['postLabel']!r}")
-        check(f"header at {_w}: the wordmark is the same height, and the card the same padding and height",
-              _ph and _fh and _ph["mark"] == _fh["mark"] and _ph["pad"] == _fh["pad"] and abs(_ph["height"] - _fh["height"]) <= 1,
-              f"pad mark {_ph and _ph['mark']} pad {_ph and _ph['pad']} h {_ph and _ph['height']}; flip mark {_fh and _fh['mark']} pad {_fh and _fh['pad']} h {_fh and _fh['height']}")
+        check(f"header at {_w}: the pill stands in the same place in it at the same size, and the card the same padding and height",
+              _ph and _fh and max(abs(a - c) for a, c in zip(_ph["mark"], _fh["mark"])) <= 0.6 and _ph["pad"] == _fh["pad"] and abs(_ph["height"] - _fh["height"]) <= 1,
+              f"pad pill {_ph and _ph['mark']} pad {_ph and _ph['pad']} h {_ph and _ph['height']}; flip pill {_fh and _fh['mark']} pad {_fh and _fh['pad']} h {_fh and _fh['height']}")
         _pp.close(); _fp.close()
 
     # ---- paint target: one module now, driven on each editor --------------
@@ -1368,7 +1371,10 @@ with sync_playwright() as p:
             _q.evaluate("() => { if (recording) document.getElementById('recordBtn').click(); }")
         _q.wait_for_timeout(300)
         _q.evaluate("(id) => document.getElementById(id).click()", _btn)
-        _q.wait_for_timeout(150)
+        try:      # (once its colour has come: 150 ms was a guess, and a busy box read it on the way)
+            _q.wait_for_function("(id) => { const e = document.getElementById(id); return e.classList.contains('playing') && !e.getAnimations().length; }", arg=_btn, timeout=3000)
+        except Exception:  # noqa: BLE001 -- a pulse never ends: the row reads what is there
+            pass
         _d = _q.evaluate(DISC, {"btn": _btn, "wrap": _wrap})
         _bg = _d["bg"]
         _tinted = (len(_bg) == 4 and _bg[3] >= 0.1 and _bg[2] > 200 and _bg[2] > _bg[0] + 80)
@@ -1377,9 +1383,9 @@ with sync_playwright() as p:
               and all("inset" in r and r.count("px") == 4 for r in _d["ring"]), f"{_d}")
         _q.close()
 
-    # The header's Tune button is a bare sliders glyph — no room for a word on
-    # a phone — so the panel it opens names itself, in the button's own words.
-    print("\nPARITY — the Tune panel names itself on both, in the button's words")
+    # Tune is a row of the ⋯, which has gone by the time it is open, so the panel
+    # names itself, in the row's own word, and beside it is the way out: Done.
+    print("\nPARITY — the Tune panel names itself on both, in its row's word, with Done beside it")
     for _route in ("/skribl-pad", "/flip"):
         _q = b.new_page(viewport={"width": 390, "height": 844})
         _q.goto(BASE + _route, wait_until="load"); _q.wait_for_timeout(700)
@@ -1387,10 +1393,16 @@ with sync_playwright() as p:
         _q.evaluate("() => document.getElementById('tuneBtn').click()"); _q.wait_for_timeout(700)
         _t = _q.evaluate("""() => { const t = document.querySelector('#tunePanel .tune-title'); if (!t) return null;
             const r = t.getBoundingClientRect(), el = document.elementFromPoint(r.left + 4, r.top + r.height / 2);
-            return { text: t.textContent.trim(), label: document.getElementById('tuneBtn').getAttribute('aria-label'),
-                     painted: el === t, first: t === document.getElementById('tunePanel').firstElementChild }; }""")
-        check(f"{_route}: the open panel shows its title first, and it is the button's name",
-              bool(_t) and _t["painted"] and _t["first"] and _t["text"].lower() == (_t["label"] or "").lower(), str(_t))
+            const w = document.querySelector('#tuneBtn .menu-item-text'), d = document.getElementById('tuneDone'), q = d.getBoundingClientRect(), at = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
+            const tall = (() => { let n = 0; for (let y = -30; y <= 30; y++) { const e = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2 + y); n += !!e && d.contains(e); } return n; })();
+            return { text: t.textContent.trim(), label: w.firstChild.textContent.trim(), done: d.textContent.trim(), reach: !!at && d.contains(at), tall,
+                     painted: el === t, first: t.parentNode === document.getElementById('tunePanel').firstElementChild }; }""")
+        check(f"{_route}: the open panel shows its title first, and it is its row's name in the ⋯",
+              bool(_t) and _t["painted"] and _t["first"] and _t["text"] == _t["label"] == "Tune", str(_t))
+        _q.click("#tuneDone"); _q.wait_for_timeout(500)
+        _t["left"] = _q.evaluate("() => [document.getElementById('tuneShell').classList.contains('open'), document.getElementById('tuneShell').offsetHeight, document.getElementById('tuneShell').inert, document.getElementById('tuneBtn').getAttribute('aria-expanded')]")
+        check(f"{_route}: ...with Done beside it, a whole finger tall, which puts it away (its button in the bar had been the way out, and is gone)",
+              _t["done"] == "Done" and _t["reach"] and _t["tall"] >= 43 and _t["left"] == [False, 0, True, "false"], str(_t))
         _q.close()
 
     # Found by the bottom-bar drawing test: on a phone the Pad's colour drawer
@@ -2555,7 +2567,7 @@ with sync_playwright() as p:
             _q = b.new_page(viewport={"width": 1280, "height": 900})
             browsing.goto(_q, BASE, f"{_route}?theme={_theme}")
             _q.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
-            _q.click("#tuneBtn"); _q.wait_for_timeout(450)
+            waits.tune(_q); _q.wait_for_timeout(450)
             _ids = ["gridBtn", "strokeLayersBtn"] + (["arcGuideBtn", "onion"] if _route == "/flip" else [])
             # Switch each ON, whatever it starts as: Stroke layers and Flip's
             # onion skin start on, so a blind click would turn them off.
@@ -2565,7 +2577,7 @@ with sync_playwright() as p:
             _q.mouse.move(2, 2); _q.wait_for_timeout(350)
             _sw[_route] = _q.evaluate(_SW, _ids)
             if _route == "/flip":
-                _q.click("#tuneBtn"); _q.wait_for_timeout(300)
+                waits.tune(_q); _q.wait_for_timeout(300)
                 _q.click("#pbDraw"); _q.wait_for_timeout(300)
                 _hov = _q.evaluate("() => { const e = document.getElementById('pbDraw'), c = getComputedStyle(e); "
                                    "return { on: e.getAttribute('aria-checked') === 'true', bg: c.backgroundColor, ink: c.color }; }")
@@ -2620,13 +2632,13 @@ with sync_playwright() as p:
         if (k === 'play') { o.word = lab ? lab.textContent.trim() : null;
                             o.wordShown = !!lab && getComputedStyle(lab).display !== 'none' && lab.getBoundingClientRect().width > 0;
                             o.shadow = c.textShadow; }
-        if (k !== 'wrap' && k !== 'tune') o.name = e.getAttribute('aria-label') || e.getAttribute('title') || e.getAttribute('data-tip');
+        if (k !== 'wrap') o.name = e.getAttribute('aria-label') || e.getAttribute('title') || e.getAttribute('data-tip');
         out[k] = o;
       }
       return out; }"""
-    _PAIRS = {"pad": {"play": "#playBtn", "wrap": "#playWrap", "more": "#menuBtn", "tune": "#tuneBtn",
+    _PAIRS = {"pad": {"play": "#playBtn", "wrap": "#playWrap", "more": "#menuBtn", "pill": "#sidePill",
                       "undo": "#undoBtn", "redo": "#redoBtn", "post": "#postBtn"},
-              "flip": {"play": "#play", "wrap": "#flipPlayWrap", "more": "#moreBtn", "tune": "#tuneBtn",
+              "flip": {"play": "#play", "wrap": "#flipPlayWrap", "more": "#moreBtn", "pill": "#sidePill",
                        "undo": "#undo", "redo": "#redo", "post": "#postBtn"}}
     for _form, _vp, _mob in (("phone", {"width": 402, "height": 874}, True),
                              ("desk", {"width": 1280, "height": 860}, False)):
@@ -2675,7 +2687,7 @@ with sync_playwright() as p:
                         _diffs.append(f"{_ctl} missing")
                         continue
                     _diffs += [f"{_ctl}.{_p}: Pad {_a[_p]!r}, Flip {_b2.get(_p)!r}" for _p in _a if _a[_p] != _b2.get(_p)]
-                check(f"{_form} {_theme} {_st}: Flip's Play, ⋯, settings, Undo, Redo and Post read as the Pad's",
+                check(f"{_form} {_theme} {_st}: Flip's Play, ⋯, pill, Undo, Redo and Post read as the Pad's",
                       not _diffs, "; ".join(_diffs[:6]) + (f" (+{len(_diffs) - 6} more)" if len(_diffs) > 6 else ""))
 
     print("\nPARITY — the Flip matches: the dock while playing, a lit ⋯, the settings rows, the desk dock's words")
@@ -3081,9 +3093,9 @@ with sync_playwright() as p:
                 _pg.evaluate(f"() => ({_say})('Draft restored')")
                 _pg.wait_for_timeout(400)
                 _before = _pg.evaluate(_UP, _sel)
-                _pg.click("#tuneBtn")
+                waits.tune(_pg)
             elif _case == "while open":
-                _pg.click("#tuneBtn")
+                waits.tune(_pg)
                 _pg.wait_for_timeout(450)
                 _pg.evaluate(f"() => ({_say})('About Tune')")
             elif _case == "undo up before":
@@ -3092,7 +3104,7 @@ with sync_playwright() as p:
                 _at = _pg.evaluate(f"""() => {{ const b = document.querySelector('{_sel} .toast-action'); if (!b) return null;
                     const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }}""")
                 _before = bool(_at) and _pg.evaluate("([x, y]) => { const e = document.elementFromPoint(x, y); return !!(e && e.closest('.toast-action')); }", _at)
-                _pg.click("#tuneBtn")
+                waits.tune(_pg)
             else:
                 _pg.evaluate(f"""(first) => {{ const open = () => document.getElementById('tuneBtn').click();
                     const say = () => ({_say})('About Tune');

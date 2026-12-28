@@ -13,6 +13,7 @@ change the format, and this suite is the baseline they will have to preserve.
 import os
 from playwright.sync_api import sync_playwright
 from assertions import make_check
+import waits  # noqa: E402
 import browsing
 
 # Overridable so this suite can be pointed at a dev server while the harness
@@ -77,7 +78,7 @@ with sync_playwright() as p:
     # Onion depth/tint moved out of the header into the settings drawer, so
     # they are opened rather than revealed, and the row DIMS when onion is off
     # instead of hiding (hiding made the panel jump height while toggling).
-    flip.click("#tuneBtn")
+    waits.tune(flip)
     flip.wait_for_timeout(350)
     check("the settings drawer opens",
           flip.evaluate("() => document.getElementById('tuneShell').classList.contains('open')"))
@@ -127,7 +128,7 @@ with sync_playwright() as p:
     check("the more-menu stays on screen with the drawer open",
           flip.evaluate("""() => document.getElementById('moreBtn').getBoundingClientRect().right
                             <= innerWidth + 1"""))
-    flip.click("#tuneBtn")
+    waits.tune(flip)
     # Wait for the grid-template-rows transition to actually SETTLE rather than
     # sleeping a fixed 300ms and hoping. The fixed wait was a race: it read
     # 0.015625 on one run and 2.234375 on another — the second is a fifth of a

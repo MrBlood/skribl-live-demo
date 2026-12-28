@@ -24,6 +24,7 @@ import os
 import sys
 
 from assertions import make_check
+import waits  # noqa: E402
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 results = []
@@ -101,11 +102,11 @@ with sync_playwright() as pw:
         after = q.evaluate(BOX, "#canvas")
         check(f"the window resized with the {name} drawer open keeps the canvas, and so does shutting it",
               during == full and after == full, f"fresh {full}, resized with it open {during}, shut {after}")
-    q.click("#tuneBtn")
+    waits.tune(q)
     q.wait_for_timeout(700)
     jiggle(q, DESK["width"], DESK["height"])
     during = q.evaluate(BOX, "#canvas")
-    q.click("#tuneBtn")
+    waits.tune(q)
     q.wait_for_timeout(800)
     after = q.evaluate(BOX, "#canvas")
     check("the window resized with Tune open keeps the canvas, and so does shutting Tune (a desk)",
@@ -114,11 +115,11 @@ with sync_playwright() as pw:
 
     c, q = page(b, "/skribl-pad", PHONE)
     full = q.evaluate(BOX, "#canvas")
-    q.click("#tuneBtn")
+    waits.tune(q)
     q.wait_for_timeout(700)
     jiggle(q, 402, 874)
     during = q.evaluate(BOX, "#canvas")
-    q.click("#tuneBtn")
+    waits.tune(q)
     q.wait_for_timeout(800)
     after = q.evaluate(BOX, "#canvas")
     check("...and on a phone, Tune open through a fit (a toolbar sliding) keeps the canvas",

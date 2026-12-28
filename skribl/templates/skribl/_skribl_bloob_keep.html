@@ -35,7 +35,7 @@
    (lib/savedrafts.js releasing).
    A PAGE THAT CANNOT SHOW THEM KEEPS THEM ALL THE SAME: a draft opened over a
    host's page is saved with the words it came with. So every editor page has
-   this, its two tabs or not.
+   this, a pill in its bar or not.
 
      SkriblBloobKeep(ed) -> the words, and what is asked of them:
        kept()          { v, at, text, look }, or null
@@ -96,7 +96,7 @@ window.SkriblBloobKeep = function (ed) {
     rests: rests,
     side: function (on) { up = on; if (!on) rests(); },
     {#- The drawing is the side it is met on. BUT ONE THAT IS ONLY WORDS OPENS ON THEM: a piece kept before a line was
-        drawn came up as an empty drawing, its words behind a tab, and looked as if they had gone. #}
+        drawn came up as an empty drawing, its words a press away, and looked as if they had gone. #}
     laid: function (b, open) {
       words = real(b);
       {#- (Whatever is not said to be for everybody is its maker's, as the server reads it. And back from a post, they

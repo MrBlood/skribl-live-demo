@@ -350,13 +350,13 @@ with sync_playwright() as p:
             q.wait_for_timeout(300)
             t = q.evaluate("""() => [...document.querySelectorAll('.lc-tag')].map(t => { const r = t.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
                                 return [t.textContent, !!at && t.contains(at)]; })""")
-            want = {"Pen", "Eraser", "Undo", "Redo", "Photo and music", "Tune", "Menu"}
+            want = {"Pen", "Eraser", "Undo", "Redo", "Photo and music", "Post", "Menu"}      # (Tune is a row of the menu, in words, and so are the pill's two)
             check(f"{name}: ? puts a painted name tag on every button ({len(t)})",
                   want <= {x[0] for x in t} and all(x[1] for x in t), str(t))
-            q.locator(".lc-tag", has_text="Tune").click()
+            q.locator(".lc-tag", has_text="Menu").click()
             q.wait_for_timeout(300)
             card = q.evaluate(CARD)
-            check(f"{name}: a tag opens that button's card, and the tags go", card and card["name"] == "Tune"
+            check(f"{name}: a tag opens that button's card, and the tags go", card and card["name"] == "Menu"
                   and not q.evaluate("() => !!document.querySelector('.lc-tag')"), str(card))
             q.keyboard.press("Escape")
             q.wait_for_timeout(200)
@@ -441,7 +441,7 @@ with sync_playwright() as p:
             c, q = fresh(b, PHONE, route)
             missing, seen = [], []
             for sel in ("#penToolBtn", "#eraserToolBtn", "#shapeToolBtn", "#toolMoreBtn", "#mediaOpenBtn",
-                        "#postBtn", "#tuneBtn", "#menuBtn", "#moreBtn"):
+                        "#postBtn", "#menuBtn", "#moreBtn"):
                 if not q.evaluate("(s) => { const e = document.querySelector(s); return !!e && !!e.getClientRects().length; }", sel):
                     continue
                 seen.append(sel)
@@ -862,13 +862,13 @@ with sync_playwright() as p:
 
             def ensure(q):
                 if not q.evaluate(OPEN):
-                    q.click("#tuneBtn")
+                    waits.tune(q)
                     q.wait_for_timeout(700)
             c, q = fresh(b, PHONE, route)
             got = []
             q.on("response", lambda r: got.append((r.url.split("?")[0], r.status)))
             cdp = c.new_cdp_session(q)
-            q.click("#tuneBtn")
+            waits.tune(q)
             q.wait_for_timeout(700)
             pressed, closed = {}, []
             for row, ctl, nm, line, rows, ex in ROWS:
@@ -938,7 +938,7 @@ with sync_playwright() as p:
             c.close()
             # On a desk: resting on a row grows its card; ? the same.
             c, q = fresh(b, DESK, route)
-            q.click("#tuneBtn")
+            waits.tune(q)
             q.wait_for_timeout(700)
             rest_row = ROWS[3] if name == "Pad" else ROWS[0]
             x, y = center(q, rest_row[0] + " .tune-name")
@@ -1013,14 +1013,14 @@ with sync_playwright() as p:
                   words[0] == "Help cards are off, in Settings" and words[1] == "Or turn on Help cards, in Settings, and ask the buttons themselves.", str(words))
             q.evaluate("() => window.SkriblLearnCard.tags(true)")
             q.wait_for_timeout(300)
-            tg = q.locator(".lc-tag", has_text="Tune")
+            tg = q.locator(".lc-tag", has_text="Menu")
             if tg.count():
                 tg.first.click()
                 q.wait_for_timeout(300)
             asked = q.evaluate(CARD)
             q.evaluate("() => window.SkriblLearnCard.close()")
             check(f"{name}: ...and ? still names every button, and a tag opens its card",
-                  bool(asked) and asked["name"] == "Tune" and asked["painted"], str(asked))
+                  bool(asked) and asked["name"] == "Menu" and asked["painted"], str(asked))
             settings(q)
             q.click('#cardSeg [data-cards="on"]')
             q.wait_for_timeout(300)

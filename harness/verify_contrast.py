@@ -59,6 +59,7 @@ import sys
 import wave
 
 from assertions import make_check
+import waits  # noqa: E402
 import browsing
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
@@ -781,7 +782,7 @@ def surfaces(name, ids, q, canvas, btn):
         q.click("#askAnswer .ask-show"); q.wait_for_timeout(1500)
 
     def tune():
-        q.click("#tuneBtn"); q.wait_for_timeout(700)
+        waits.tune(q); q.wait_for_timeout(700)
 
     # Flip's Tune with Beat as the speed (Match the beat): its button lit and
     # the round's choices open under Speed, with the line saying what the

@@ -2,7 +2,7 @@
    tools and the typing itself are for somebody who has pressed Bloob, and nobody
    does that before they can draw. So none of it is in the first open: FETCHED
    once the page is up and idle, so it is on the phone should the signal go, and
-   PUT IN THE PAGE when it is asked for: a press on the tab, or a drawing that
+   PUT IN THE PAGE when it is asked for: a finger on the pill, or a drawing that
    was left on its words (editor_draft.js). `side_script` is the editor's own
    half (editor_bloob.js). After _skribl_vendor.html, whose list of files it adds to.
 
@@ -16,7 +16,7 @@
    away, and the drawing is there to draw on meanwhile: whoever has begun
    something else by the time they come is left where they are.
 
-   WHERE IT CANNOT COME (no signal, and never here before) the tab says so, and
+   WHERE IT CANNOT COME (no signal, and never here before) the page says so, and
    the drawing is as it was; its words are the drawing's all the same, kept and
    said again at every save (_skribl_bloob_keep.html). #}
 <script nonce="{{ csp_nonce }}">
@@ -49,9 +49,12 @@
       document.head.appendChild(s);
     });
   }
+  {#- NEVER BEFORE THE PAGE'S OWN FILES HAVE RUN: the pill is there from the first paint, and pressed while they were still coming these ran ahead of
+      them and found no page to turn over. (They have once the page is said to be read: each is `defer`.) #}
+  var read = new Promise(function (ok) { document.addEventListener('DOMContentLoaded', ok, { once: true }); });
   window.skriblLoadSides = function () {
     if (coming) return coming;
-    coming = Promise.all([sheet()].concat(ALL.map(script))).then(function () {
+    coming = read.then(function () { return Promise.all([sheet()].concat(ALL.map(script))); }).then(function () {
       if (!window.SkriblSides) throw new Error('it came, and would not start');
       return window.SkriblSides;
     });
@@ -61,8 +64,8 @@
   window.skriblSide = function (to, itself) {
     asked = to;
     if (to !== 'bloob' && !window.SkriblSides) return Promise.resolve(true);      // (the drawing's side is up: nothing has been turned)
-    var tab = document.querySelector('#modeTab [data-side="bloob"]'), slow = setTimeout(function () { if (tab) tab.setAttribute('aria-busy', 'true'); }, 200);
-    var on = false, began = ['pointerdown', 'keydown'], go = function (e) { if (!(e.target.closest && e.target.closest('.mode-pair'))) on = true; };
+    var tab = document.querySelector('#sidePill [data-side="bloob"]'), slow = setTimeout(function () { if (tab) tab.setAttribute('aria-busy', 'true'); }, 200);
+    var on = false, began = ['pointerdown', 'keydown'], go = function (e) { if (!(e.target.closest && e.target.closest('.side-pill'))) on = true; };
     if (!window.SkriblSides) began.forEach(function (k) { document.addEventListener(k, go, true); });
     function done() { clearTimeout(slow); if (tab) tab.removeAttribute('aria-busy'); began.forEach(function (k) { document.removeEventListener(k, go, true); }); }
     // (By itself it waits for the page to be up: what a page loads as it opens holds up all that comes after it.)

@@ -83,10 +83,6 @@
      down the whole menu. .seg-slider was already in styles.css; half a
      component in each file is what made that possible. */
 
-  /* Onion toggle — the pad's own icon-toggle (.tool-open + magnify active state). */
-  /* 36, matching the ⋯ beside it and Pad's header (v225). It was 34 -- two
-     pixels short of everything else in the row, for no reason anyone recorded. */
-  .tune-tool { width: 36px; height: 36px; flex: none; }
   /* THE PAD'S ⋯, glyph and all: 36 at every tier (v293), a rounded square
      with a 22px mark, not a circle with a 19px one (one Play/Stop round,
      owner: "all yes"). */
@@ -1317,7 +1313,6 @@
    never changes height mid-toggle. */
 #tuneOnionRow.muted { opacity: 0.4; }
 
-.tune-tool.open { color: var(--seg-on-ink); background: var(--seg-on-fill); }
 
   /* ---- export options (Size / Pages) -------------------------------------
      These classes had NO rules anywhere in the tree. The markup shipped and

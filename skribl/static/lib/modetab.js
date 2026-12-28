@@ -1,4 +1,6 @@
-/* The mode's word on a tab that sits on the paper (the Pad and Flip).
+/* The mode's word on a tab that sits on the paper (the Pad and Flip), WHERE THE PAPER HAS ONE SIDE: a comment's drawing, a face, a wrapping paper, Your hand,
+ * one already posted. Where it has two the pill in the bar says which editor this is, and nothing stands on the paper (lib/sidepill.js, Dec 28; two tabs did,
+ * for a day).
  *
  * THE OWNER'S IDEA AND PICK (Dec 23, from the mock "PAD and FLIP as a tab on
  * the paper": "I picked b -on the paper"). The word was in a purple box beside
@@ -40,17 +42,6 @@
  * too), and while the paper is under the header (a drawer open on a phone,
  * lib/headerglass.js's over-canvas) or has no straight edge wide enough to
  * stand on. The player (body.player-mode) never shows it (styles.css).
- *
- * TWO TABS, WHERE A DRAWING HAS A BACK (.mode-pair, the Pad's own page; FUTURE.md
- * 6az, the owner's yes to it drawn, Dec 27): the pair stands in the paper's middle
- * on every screen, 28px tall, the two of them one width, so the paper's own tab
- * is the same at either word and can go from one to the other. Each is as wide as
- * its word needs in the face the phone draws: the word lays it out, and only then
- * is its shape cut to it (lib/papertabs.js cut). It is never too wide to show: the way to the words
- * is there on the narrowest paper. A press asks for the other side
- * (window.skriblSide, _skribl_sides.html), and is all this file does about it:
- * the paper is turned over by lib/bloobside.js. And a line of words does not lie on
- * them: it is moved under them (under), where the one tab steps aside for it.
  */
 (function (global) {
   'use strict';
@@ -66,8 +57,7 @@
   var ground = (frame.classList.contains('flip-wrap') && doc.getElementById('pad')) || frame;
   var mark = header.querySelector('.brand, .flip-word');
   var action = doc.getElementById('postBtn');
-  var pair = tab.classList.contains('mode-pair') ? [].slice.call(tab.querySelectorAll('.mode-side')) : null;
-  var PAPER = [246, 242, 234], SLATE = pair ? [31, 27, 46] : [59, 66, 81];
+  var PAPER = [246, 242, 234], SLATE = [59, 66, 81];
   var pin = null, pinWidth = 0, shown = false, queued = false, settled = false, touched = false;
 
   function parts(text) {   // 'rgb(1, 2, 3)' / 'rgba(1 2 3 / .5)' -> [r, g, b, a]
@@ -102,9 +92,8 @@
   // A line of words lying on the tab's place (the Pad's toast, Flip's chip: there while they `show`), or a
   // pill (Draw back's, Draw along's: there while it is in the page), or THE NAME'S BAR (Dec 23, the tab's
   // first day: the menu's Save opens it under the header, its card ends 12px over the paper on a phone, and
-  // the tab, 17 tall, stood 5px into it). OR WHAT HANGS FROM ONE OF THE BAR'S BUTTONS (Dec 27, the two tabs' first
-  // day): a desk's watching speeds, whose last three lay under the tabs and could not be pressed; and a hint about a
-  // button ("Tap Done when you're finished", at somebody's first line), whose place is that button's.
+  // the tab, 17 tall, stood 5px into it). OR WHAT HANGS FROM ONE OF THE BAR'S BUTTONS (Dec 27): a desk's watching
+  // speeds, and a hint about a button ("Tap Done when you're finished", at somebody's first line), whose place is that button's.
   function saidOver(left, top, w, h) {
     var says = doc.querySelectorAll('.toast, .da-pill, .name-shell.open, .header .rl-chips:not([hidden]), .skribl-hint--under.in');
     for (var i = 0; i < says.length; i++) {
@@ -115,52 +104,15 @@
     }
     return false;
   }
-  /* THE PAPER LIES ON WHOLE PIXELS, where it can be turned over. In the middle of a phone it may come to lie on half of one (25.5 on an iPhone 17). At rest every
-     engine draws it on the nearest; moving, the iPhone's draws it where it is, so the drawing hopped by a third of a pixel as it set out and as it landed
-     (Dec 27). ONLY ONCE IT RESTS: before the tabs are first seen, and then when nothing has moved it for a moment, so a drawer that carries it is not
-     followed frame by frame; and always the same way from where it would lie by itself, so it comes back to where it was. */
-  var calm = 0;
-  function rests() {      // (never on its way: a drawer opening beside it carries it, and half a pixel given then was a step back in the glide)
-    clearTimeout(calm);
-    calm = setTimeout(function () {
-      if ([host, frame].some(function (e) { return e.getAnimations && e.getAnimations().length; })) rests(); else if (whole()) again();
-    }, 160);
-  }
-  function whole() {      // (the early fit did it before the first frame: lib/chromefit.js whole)
-    return !global.scrollY && global.getComputedStyle(host).transform === 'none' && global.SkriblChromeFit.whole(frame);
-  }
-  /* OVER THEIR HEAD A FINGER HAS WHAT THE BAR'S BUTTONS LEAVE: a whole finger's 44 where there is the room, and nothing that is a button's own. It was nine
-     pixels whatever stood there, and with a tall flip on a phone the foot of Post was Bloob's: a press on it turned the paper over (Dec 27). */
-  function reach(top, h) {
-    var low = 0;
-    [].forEach.call(header.querySelectorAll('button, a[href]'), function (b) {
-      var r = b.getBoundingClientRect();
-      if (r.width) low = Math.max(low, r.bottom, (r.top + r.bottom) / 2 + 22);
-    });
-    tab.style.setProperty('--over', Math.max(0, Math.min(44 - h, Math.floor(top - low))) + 'px');
-  }
-  /* WHAT IS SAID GOES UNDER THE TWO TABS, never on them: they are pressed. Done's own line lay on both for the three seconds it is up, and Bloob could
-     not be pressed the moment a drawing was finished (Apple's own iPhone, Dec 27). Here and not where a toast is placed, which is the link page's
-     to download too (app.js) and knows no tabs. A hint is said too (Flip's "New here?" lay over half of Bloob on a phone), but for one
-     that hangs under its button (saidOver). */
-  function under(left, top, w, h) {
-    [].forEach.call(doc.querySelectorAll('.toast, .skribl-hint:not(.skribl-hint--under)'), function (t) {
-      if (t.hidden) return;
-      var cs = global.getComputedStyle(t), b = t.getBoundingClientRect(), y = b.top - new global.DOMMatrixReadOnly(cs.transform).m42;     // (where it stands once it has come in)
-      if (b.width > 0 && b.left < left + w && b.right > left && y < top + h + 8 && y + b.height > top) t.style.top = parseFloat(cs.top) + top + h + 8 - y + 'px';
-    });
-  }
   function place() {
     queued = false;
     if (!settled) return;                                // the header's words have not taken their width yet
-    if (tab.hidden) { tab.hidden = false; if (pair) T.cut(tab); }      // laid out from here on; unseen until it has its place
-    if (pair && !shown) whole();
-    else if (pair) rests();
+    tab.hidden = false;                                  // laid out from here on; unseen until it has its place
     var f = frame.getBoundingClientRect(), hr = host.getBoundingClientRect();
     var w = tab.offsetWidth, h = tab.offsetHeight;
     var radius = parseFloat(global.getComputedStyle(frame).borderTopLeftRadius) || 0;
     var cx;
-    if (!pair && global.matchMedia('(max-width: 640px)').matches) {
+    if (global.matchMedia('(max-width: 640px)').matches) {
       if (!touched || pin === null || pinWidth !== global.innerWidth) {
         var rest = atRest();
         if (rest !== null) { pin = rest; pinWidth = global.innerWidth; }
@@ -172,7 +124,7 @@
       cx = (f.left + f.right) / 2;
     }
     var least = f.left + radius + w / 2, most = f.right - radius - w / 2;
-    var left = Math.round((pair ? cx : Math.min(most, Math.max(least, cx))) - w / 2);
+    var left = Math.round(Math.min(most, Math.max(least, cx)) - w / 2);
     // ITS FOOT IS THE PAPER'S TOP EDGE, WHEREVER THAT IS (Dec 23). It was the nearest whole pixel to it, which
     // is the same place while the paper sits on a whole pixel, as it does at rest. With Tune open on a phone
     // the paper sits on a part of one (its drawer's height is not whole): the tab's foot was rounded off the
@@ -180,8 +132,7 @@
     // placed the tab again and it stood half a pixel into the paper. So it is laid by the paper's own place
     // in the room they share (below: both are in `host`), and goes where the paper goes.
     var top = f.top - h;
-    if (pair) { under(left, top, w, h); reach(top, h); }
-    var away = (!pair && most < least) || top < 0 || f.width === 0 || header.classList.contains('over-canvas') || saidOver(left, top, w, h);
+    var away = most < least || top < 0 || f.width === 0 || header.classList.contains('over-canvas') || saidOver(left, top, w, h);
     tab.style.left = (left - hr.left - host.clientLeft + host.scrollLeft) + 'px';
     tab.style.top = (top - hr.top - host.clientTop + host.scrollTop) + 'px';
     if (!shown) {
@@ -203,17 +154,10 @@
   }
   // From the first touch on, the pin is kept (the capture phase: before the stroke's own handlers change the bar).
   global.addEventListener('pointerdown', function () { touched = true; }, { capture: true, passive: true, once: true });
-  global.addEventListener('resize', function () { if (pair && settled) T.cut(tab); again(); });
+  global.addEventListener('resize', again);
   global.addEventListener('orientationchange', again);
   // (Read while the paper is on its way, its place and its room's are two moments apart: read again once it rests.)
   doc.addEventListener('transitionend', function (e) { if (/^(transform|left)$/.test(e.propertyName) && e.target.contains(frame)) again(); });
-  // (Pressed while somebody writes: the field keeps its focus until the press has been a press. It went first, the keyboard with it, and the tab slid
-  // out from under the finger: the iPhone's engine, Dec 27.)
-  if (pair) tab.addEventListener('mousedown', function (e) { e.preventDefault(); });
-  if (pair) tab.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('.mode-side');
-    if (b && global.skriblSide) global.skriblSide(b.getAttribute('data-side'));
-  });
   if (typeof global.MutationObserver !== 'undefined') {
     // The ground is the frame's style (the Pad) or the canvas's (Flip); the ring follows the frame's class.
     var look = new global.MutationObserver(repaint);
@@ -223,18 +167,15 @@
     look.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     // (The hints' bubble is one node, made the first time there is something to say: lib/hints.js.)
     var hint = null;
-    var moves = new global.MutationObserver(function (seen) {
+    var moves = new global.MutationObserver(function () {
       if (!hint && (hint = doc.querySelector('.skribl-hint'))) moves.observe(hint, { attributes: true, attributeFilter: ['class', 'hidden'] });
-      // WHAT IS SAID IS UNDER THE TWO BEFORE IT IS EVER SEEN. Put there a frame later it stood on them first, and on a busy phone it hopped out from under them, its
-      // Undo with it: a press on Undo fell where it had been, which was Bloob, and turned the paper over (Dec 27, a late frame on GitHub's own machine).
-      if (pair && shown && seen.some(function (m) { return m.target !== header && m.target !== doc.body; })) { place(); moves.takeRecords(); }      // (what this moved is its own doing)
       again();
     });
     moves.observe(header, { attributes: true, attributeFilter: ['class'] });
     // ...and what opens from the bar and shuts (the watching speeds), wherever in it that is.
     new global.MutationObserver(again).observe(header, { attributes: true, attributeFilter: ['hidden'], subtree: true });
     var says = doc.querySelectorAll('.toast');
-    for (var i = 0; i < says.length; i++) moves.observe(says[i], { attributes: true, attributeFilter: ['class', 'hidden'].concat(pair ? 'style' : []) });      // (one said over another is placed anew)
+    for (var i = 0; i < says.length; i++) moves.observe(says[i], { attributes: true, attributeFilter: ['class', 'hidden'] });
     // A pill is put into the page as it goes up, and taken out as it comes down (its body's own children).
     moves.observe(doc.body, { childList: true });
   }

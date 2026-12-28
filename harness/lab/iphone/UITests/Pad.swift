@@ -72,6 +72,19 @@ final class Pad: XCTestCase {
     open("fresh"); line(0.2, 0.3, 0.5, 0.1); rest(0.4); if path != "/flip" { press("done") }; rest(0.5); turn("bloob"); rest(0.4)
     if let r = says()?.box["paper"] { at(r[0] + r[2] / 2, r[1] + r[3] * 0.4).tap() }; until("the keyboard") { $0.up }; rest(1.2); keys("hi"); rest(0.4); press("pad"); let s = until("the drawing", 6) { $0.side == "skribl" && !$0.moving && !$0.up }; expect(s?.side == "skribl" && s?.up == false, "Pad pressed once while writing"); rest(0.8); where_("the drawing again"); shot("e1-pad")
   }
+  // The card pushed by a finger: a third of the way and let go, and nothing has happened; most of the way, and it goes; and back with the keyboard up.
+  func push(_ from: String, _ to: String, _ far: Double) {
+    guard let a = says()?.box[from], let z = says()?.box[to] else { tell("NOT  no pill to push"); return }
+    let y = a[1] + a[3] / 2, x = a[0] + a[2] / 2, d = z[0] + z[2] / 2 - x
+    at(x, y).press(forDuration: 0.05, thenDragTo: at(x + d * far, y), withVelocity: .slow, thenHoldForDuration: 0.4)
+  }
+  func test5Push() {
+    open("fresh&cat"); push("pad", "bloob", 0.3); rest(0.9); var s = says(); expect(s?.side == "skribl" && s?.moving == false, "pushed a third and let go: \(s?.side ?? "") \(s?.moving ?? true)"); shot("p1-let-go")
+    push("pad", "bloob", 0.85); s = until("the words, by a push") { $0.side == "bloob" && !$0.moving }; expect(s?.side == "bloob", "pushed most of the way: \(s?.side ?? "")"); rest(0.6); shot("p2-over")
+    if let r = says()?.box["paper"] { at(r[0] + r[2] / 2, r[1] + r[3] * 0.4).tap() }; until("the keyboard") { $0.up }; rest(1.4); keys("hi"); rest(0.6); where_("typing, the bar there"); shot("p3-typing")
+    push("bloob", "pad", 0.3); rest(0.9); s = says(); expect(s?.side == "bloob" && s?.up == true, "a third of the way back, with the keyboard up: \(s?.side ?? ""), the keyboard \(s?.up ?? false)")
+    push("bloob", "pad", 0.85); s = until("the drawing, by a push") { $0.side == "skribl" && !$0.moving && !$0.up }; expect(s?.side == "skribl" && s?.up == false, "and all of it: \(s?.side ?? "")"); rest(0.8); where_("the drawing again"); shot("p4-back"); expect((says()?.v ?? "").lowercased().hasSuffix("hi"), "with its word: " + (says()?.v ?? ""))
+  }
   func test9Film() {
     open(""); if says()?.side != "skribl" { turn("skribl") }; rest(1.0); tell("film bloob"); turn("bloob"); rest(1.5); tell("film skribl"); turn("skribl"); rest(1.5)
   }

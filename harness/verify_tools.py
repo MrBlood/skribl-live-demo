@@ -46,6 +46,7 @@ import math as _math
 import re as _re2
 import pathlib
 from assertions import make_check
+import waits  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 results = []
@@ -95,7 +96,7 @@ with sync_playwright() as _b1:
         _p1.goto(BASE + "/skribl-pad", wait_until="load"); _p1.wait_for_timeout(700)
         _p1.evaluate("() => localStorage.clear()")
         _p1.reload(wait_until="load"); _p1.wait_for_timeout(700)
-        _p1.click("#tuneBtn"); _p1.wait_for_timeout(300)
+        waits.tune(_p1); _p1.wait_for_timeout(300)
         if _want_on:
             check("V213c the Stroke layers row exists in the tune drawer and defaults ON",
                   _p1.locator("#strokeLayersBtn").count() == 1 and
@@ -103,7 +104,7 @@ with sync_playwright() as _b1:
                   f"aria-checked={_p1.get_attribute('#strokeLayersBtn', 'aria-checked')}")
         else:
             _p1.click("#strokeLayersBtn"); _p1.wait_for_timeout(200)
-        _p1.click("#tuneBtn"); _p1.wait_for_timeout(250)
+        waits.tune(_p1); _p1.wait_for_timeout(250)
         _p1.evaluate("() => { const s=document.getElementById('opacitySlider');"
                      " if(s){ s.value=35; s.dispatchEvent(new Event('input',{bubbles:true})); } }")
         _p1.wait_for_timeout(150)
@@ -132,7 +133,7 @@ with sync_playwright() as _b1:
     _p1f.goto(BASE + "/flip", wait_until="load"); _p1f.wait_for_timeout(800)
     _p1f.evaluate("() => localStorage.clear()")
     _p1f.reload(wait_until="load"); _p1f.wait_for_timeout(800)
-    _p1f.click("#tuneBtn"); _p1f.wait_for_timeout(300)
+    waits.tune(_p1f); _p1f.wait_for_timeout(300)
     check("V213c flip has the SAME Stroke layers row, defaulting ON",
           _p1f.locator("#strokeLayersBtn").count() == 1 and
           _p1f.get_attribute("#strokeLayersBtn", "aria-checked") == "true",
@@ -267,7 +268,7 @@ with sync_playwright() as _b3:
     _p3.goto(BASE + "/skribl-pad", wait_until="load"); _p3.wait_for_timeout(800)
     _p3.evaluate("() => localStorage.clear()")
     _p3.reload(wait_until="load"); _p3.wait_for_timeout(800)
-    _p3.click("#tuneBtn"); _p3.wait_for_timeout(250)
+    waits.tune(_p3); _p3.wait_for_timeout(250)
     _p3.click("#gridBtn"); _p3.wait_for_timeout(400)
 
     for _preset in ("classic", "square", "tall"):
@@ -371,7 +372,7 @@ with sync_playwright() as _b4:
           f"adopted={_rt['adopted']!r}, viewer {_rt['viewerSees']}ms "
           f"vs author {_rt['authorSaw']}ms")
 
-    _p4.click("#tuneBtn"); _p4.wait_for_timeout(300)
+    waits.tune(_p4); _p4.wait_for_timeout(300)
     _p4.evaluate("() => { const b = document.querySelector("
                  "'#pauseSeg [data-pause=\"trim\"]'); if (b) b.click(); }")
     _p4.wait_for_timeout(250)

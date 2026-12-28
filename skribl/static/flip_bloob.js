@@ -9,13 +9,13 @@
 // LOAD ORDER: classic script reading globals flip.js declares. In a post's Flip only where its posts take the words, and never on the player.
 (function () {
   'use strict';
-  const tabs = document.getElementById('modeTab'), layer = document.getElementById('zoomLayer'), at = (q) => document.querySelector(q);
-  if (!window.SkriblBloobSide || !window.SkriblBloob || !window.SkriblTextLook || !tabs || !layer || !tabs.classList.contains('mode-pair')) return;
+  const layer = document.getElementById('zoomLayer'), at = (q) => document.querySelector(q);
+  if (!window.SkriblBloobSide || !window.SkriblBloob || !window.SkriblTextLook || !document.getElementById('sidePill') || !layer) return;
   // Something under a finger is finished first: a line, a rub, a pinch, a page or a photo being dragged.
   const held = () => drawing || pinching || fieldActive || liquifying || selecting || moveDragging || reposActive || !!_rv;
 
   window.SkriblSides = window.SkriblBloobSide({
-    frame: at('.flip-wrap'), layer: layer, tabs: tabs, along: [at('.strip-wrap')],
+    frame: at('.flip-wrap'), layer: layer, along: [at('.strip-wrap')],
     bar: at('.header'), stage: at('.flip-stage'), dock: at('.flip-tools'),
     places: () => [...document.querySelectorAll('#toolGroup > .tool-btn, #undo, #redo, #mediaOpenBtn')],
     drawers: _flipDrawerCtl, after: document.getElementById('txSheet'),
@@ -25,16 +25,17 @@
     size: () => ({ width: CW, height: CH }),
     paper: () => bgColor,
     grain: () => bgGrain,
+    // The page you are on, as it is in a picture (none of the pages behind it), and the photo as it lies.
+    ink: (c) => { _flipFile++; try { paintFrame(c, frame().strokes); } finally { _flipFile--; } },
+    photo: (c, a) => { const had = photoOpacity; photoOpacity = had * a; try { drawPhoto(c); } finally { photoOpacity = had; } },
+    may: () => { if (held()) return false; if (playing) stop(); return true; },
     leaves: (to) => {
-      if (held()) return false;
-      if (to !== 'bloob') return true;
-      if (playing) stop();
+      if (to !== 'bloob') return;
       if (previewingLoop) stopLoopPreview();
       if (moveMode) commitMove();      // (where the page's drawing was dragged to is where it is, as Done has it)
       if (reposMode) { reposMode = false; syncPhotoUI(); }
       if (tuneIsOpen()) setTune(false);
       bloob.side(true);
-      return true;
     },
     turning: () => updateToolState(),      // (Play is lit where there is something to play on the side that is coming)
     turned: (to) => { if (to !== 'bloob') bloob.side(false); },

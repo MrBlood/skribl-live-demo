@@ -40,6 +40,7 @@ import urllib.request
 import wave
 
 from assertions import make_check
+import waits  # noqa: E402
 import browsing
 
 try:
@@ -476,7 +477,7 @@ with sync_playwright() as p:
         # REPLAY SPEED IN CANVAS SETTINGS (owner's pick 2): the speed at rest,
         # on a phone and a desk alike, under Pauses. (Kept after the replay,
         # #386, the line sat over the frame's edge on the owner's iPhone.)
-        pg.click("#tuneBtn"); pg.wait_for_timeout(600)
+        waits.tune(pg); pg.wait_for_timeout(600)
         pg.evaluate("() => document.getElementById('tuneSpeedRow').scrollIntoView({ block: 'center' })"); pg.wait_for_timeout(200)
         rw = pg.evaluate("""() => { const b = document.querySelector('#tuneSpeed .rl-speed'), r = b.getBoundingClientRect();
             const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
@@ -501,7 +502,7 @@ with sync_playwright() as p:
               pg.evaluate("""() => [localStorage.getItem('skribl_replay_rate'), document.querySelector('#tuneSpeed .rl-speed').textContent,
                   document.querySelector('#padLine .rl-speed').textContent, document.querySelector('#padSpeed .rl-speed').textContent,
                   document.querySelector('#tuneSpeed .rl-chips').hidden]""") == ["16", "16×", "16×", "16×", True])
-        pg.click("#tuneBtn"); pg.wait_for_timeout(400)
+        waits.tune(pg); pg.wait_for_timeout(400)
         if label == "desk":
             # THE SPEED BESIDE PLAY (owner's D1): on a desk, also in the Play pill.
             sp = pg.locator("#padSpeed .rl-speed")
@@ -1001,7 +1002,7 @@ with sync_playwright() as p:
         rest = pg.evaluate("""() => { const add = document.querySelector('.addcol'), sp = document.getElementById('flipSpeeds');
             return { add: !!add && getComputedStyle(add).display !== 'none', speeds: getComputedStyle(sp).display === 'none' }; }""")
         check(f"[{label}] Stop puts the Duplicate / Blank row back", rest["add"] and rest["speeds"], str(rest))
-        pg.click("#tuneBtn"); pg.wait_for_timeout(600)
+        waits.tune(pg); pg.wait_for_timeout(600)
         row = pg.evaluate("""() => { const g = document.getElementById('watchSeg'); if (!g) return null; g.scrollIntoView({ block: 'center' });
             const on = g.querySelector('button.on'); const r = g.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
             return { on: on && on.textContent, painted: !!h && g.contains(h) }; }""")
@@ -1512,7 +1513,7 @@ with sync_playwright() as p:
     for vw in (320, 360, 375, 402, 430, 1280):
         pg = b.new_page(viewport={"width": vw, "height": 860})
         browsing.goto(pg, BASE, "/skribl-pad")
-        pg.click("#tuneBtn"); pg.wait_for_timeout(600)
+        waits.tune(pg); pg.wait_for_timeout(600)
         pg.evaluate("() => document.querySelector('#tuneSpeed .rl-speed').click()"); pg.wait_for_timeout(400)
         ok, said = ends_faces(pg, "#tuneSpeed .rl-chips")
         check(f"[{vw}] Tune's speeds: all eight inside the pill and its row, the ends as far from the edge as two speeds are apart, in each face", ok, said)
@@ -1687,7 +1688,7 @@ with sync_playwright() as p:
     ok, said = placed_faces(pg, "#padLine", 14)
     check("[320] the Pad's line: the Song choice whole, each choice on one line and on the screen, its words 12px or more, in each face", ok, said)
     pg.click("#playBtn"); pg.wait_for_timeout(300)
-    pg.click("#tuneBtn"); pg.wait_for_timeout(600)
+    waits.tune(pg); pg.wait_for_timeout(600)
     pg.evaluate("() => document.getElementById('tuneSpeedRow').scrollIntoView({block: 'center'})"); pg.wait_for_timeout(300)
     ok, said = placed_faces(pg, "#tuneSpeed", None)
     check("[320] Tune's Watching speed row: the Song choice with its speeds, whole, each choice on one line in its row, in each face", ok, said)
@@ -1701,12 +1702,12 @@ with sync_playwright() as p:
           ok and m["lit"] == ["Normal speed"], said)
     got, closed = song_pick(pg, "#padSpeed", "with")
     ml = song_open(pg, "#padLine")
-    pg.click("#tuneBtn"); pg.wait_for_timeout(600)
+    waits.tune(pg); pg.wait_for_timeout(600)
     m = song_open(pg, "#tuneSpeed")
     check("[1280] With the drawing picked there plays the song at 8x, and the line under the drawing and Tune's row say so too",
           got == 8 and ml.get("lit") == ["With the drawing"] and m.get("lit") == ["With the drawing"],
           f"song at {got}; the line lit {ml.get('lit')}; Tune lit {m.get('lit')}")
-    pg.click("#tuneBtn"); pg.wait_for_timeout(300)
+    waits.tune(pg); pg.wait_for_timeout(300)
     # This drawing, song and all, posted for the link page and the feed.
     pg.wait_for_function("() => { const f = serializeSkribl().frames[0]; return !!(f.music && typeof f.music.data === 'string'); }", timeout=20000)
     _sp = pg.evaluate("""async () => { const p = serializeSkribl(); p.title = 'Song choice'; p.visibility = 'public';

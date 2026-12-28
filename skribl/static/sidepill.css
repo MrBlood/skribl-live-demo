@@ -1,0 +1,57 @@
+/* THE PILL: which side of the paper is up, in the bar of the Pad and Flip (FUTURE.md 6az). The owner's own idea ("Maybe where it says Blooby could be a pill?",
+   Dec 28), and their pick of eight: a card of paper in a groove, long ("I like the pill (paper)"). It stands where the word blooby. stood; nothing stands on the
+   paper any more. lib/sidepill.js moves it, and the paper goes with it (lib/bloobside.js).
+   IT IS SHAPED BY LIGHT, from above and a little from the left, and drawn at three times its size and shown at a third, so that a third of a px is a whole one
+   and every edge falls the same on every screen: a wall that is dark above and lit below, its shadow on the floor, a card with a bevel that is lit above and in
+   shade below, and the shadow the card casts. No picture is fetched for it. The mock's own numbers: harness/lab/museum/way/cut.py on cal/lab-iphone-engine.
+   THE CARD IS CREAM in light and in dark and on every paper: it is a thing in the bar, not a piece of the drawing's own. */
+.side-pill { --sp-w: 144px; position: relative; flex: 0 1 var(--sp-w); width: var(--sp-w); min-width: 99px; height: 34px; margin-left: 6px; font-size: 14px; font-weight: 600; line-height: 1; letter-spacing: .005em; cursor: grab; container-type: inline-size;
+  touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  --sp-floor: linear-gradient(180deg, #dad2f0, #eae2ff); --sp-shade: rgba(158, 141, 218, .92); --sp-rim: rgba(158, 141, 218, .36);
+  --sp-wall: linear-gradient(90deg, rgba(120, 101, 190, .42), rgba(120, 101, 190, 0) 27px), linear-gradient(180deg, #7865be 9px, #b6abdc 51px, #f5f3fd 93px);
+  --sp-lip: 0 2.2px 1.6px rgba(255, 255, 255, .95), 0 -1.8px 1.6px rgba(84, 66, 150, .27); --sp-gap: rgba(58, 40, 128, .70); --sp-cast: rgba(58, 40, 128, .60);
+  --sp-word: #55459b; --sp-word-edge: 0 .5px 0 rgba(255, 255, 255, .85), 0 -.4px 0 rgba(48, 30, 120, .45); }
+:root[data-theme="dark"] .side-pill { --sp-floor: linear-gradient(180deg, #171427, #19162b); --sp-shade: rgba(3, 3, 8, .96); --sp-rim: rgba(3, 3, 8, .42);
+  --sp-wall: linear-gradient(90deg, rgba(3, 3, 8, .82), rgba(3, 3, 8, 0) 30px), linear-gradient(180deg, #020206 12px, #37314f 51px, #564e7f 93px);
+  --sp-lip: 0 2.2px 1.6px rgba(255, 255, 255, .30), 0 -1.8px 1.6px rgba(0, 0, 0, .5); --sp-gap: rgba(0, 0, 2, .88); --sp-cast: rgba(0, 0, 2, .85);
+  --sp-word: #b9afe4; --sp-word-edge: 0 .5px 0 rgba(255, 255, 255, .13), 0 -.5px 0 rgba(0, 0, 0, .9); }
+.side-pill:active { cursor: grabbing; }
+/* Three times its size, at a third. */
+.sp-art { position: absolute; left: 0; top: 0; width: 300%; height: 300%; transform: scale(calc(1 / 3)); transform-origin: 0 0; border-radius: 999px; pointer-events: none; }
+.sp-groove { background: var(--sp-wall); box-shadow: var(--sp-lip); }
+.sp-groove::before { content: ''; position: absolute; inset: 4px; border-radius: inherit; background: var(--sp-floor); box-shadow: inset 4px 9.5px 4.4px var(--sp-shade), inset 0 0 10px var(--sp-rim); }
+/* A word each side, each a whole finger tall. */
+.sp-side { position: absolute; top: 0; bottom: 0; left: 2.3px; width: calc(50% - 2.3px); margin: 0; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: var(--sp-word); text-shadow: var(--sp-word-edge); cursor: inherit; -webkit-tap-highlight-color: transparent; }
+.sp-side + .sp-side { left: 50%; }
+.sp-side::after { content: ''; position: absolute; inset: -5px 0; }
+.sp-side > span, .sp-said > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.sp-side > span > span, .sp-said > span > span { display: block; text-box: trim-both cap alphabetic; }
+.sp-side:focus-visible { outline: none; }
+.side-pill:has(:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 3px; border-radius: 17px; }
+/* The card, over the word it is on, and its shadow, which the groove's wall cuts off. The word is on the card in ink, and stays where it stands as the card goes by. */
+.sp-well { position: absolute; inset: 1.333px; border-radius: 999px; overflow: hidden; pointer-events: none; }
+.sp-card { position: absolute; left: .967px; top: .967px; bottom: .967px; width: calc(50% - .967px); }
+.sp-face { background: linear-gradient(90deg, rgba(196, 185, 164, 0) calc(100% - 27px), rgba(196, 185, 164, .5)), linear-gradient(180deg, #fffffd 9px, #dfd8c8 44px, #c4b9a4 79px); box-shadow: 0 0 6px 1.2px var(--sp-gap), 8px 4.5px 20px var(--sp-cast); }
+.sp-face::before { content: ''; position: absolute; inset: 4px; border-radius: inherit; background: linear-gradient(180deg, #fbf8f0, #f9f6ee 50%, #f6f3eb); box-shadow: 0 0 1px rgba(150, 136, 110, .55); }
+.sp-lens { position: absolute; inset: 0; border-radius: 999px; overflow: hidden; }
+.sp-said { position: absolute; left: 0; top: 0; bottom: 0; width: 200%; color: #1f1b2e; text-shadow: 0 .5px 0 rgba(255, 255, 255, .95), 0 -.3px 0 rgba(60, 45, 20, .4); }
+.sp-said > span { right: 50%; }
+.sp-said > span + span { left: 50%; right: 0; }
+@container (max-width: 119px) { .sp-side, .sp-said { font-size: 13px; } }
+/* While a take records, its timer has this side of a phone's bar (styles.css); on the words' side the pill does, since it is the way back. */
+@media (max-width: 640px) {
+  /* (At the same place in both bars, close by the way back, whose box is wider than its arrow: 40px in the Pad's, 36 in Flip's.) */
+  .compose-close + .side-pill { margin-left: -8px; }
+  .flip-lead .compose-close + .side-pill { margin-left: -4px; }
+  :root:not([data-skribl-back]) .editor-back + .side-pill { margin-left: 6px; }      /* (come to from nowhere there is no ‹, and it stands as it does with none in the page) */
+  /* (It gives up its place as the bar's other things do and comes back as they do: styles.css, THE FIRST STROKE ON A PHONE IS A FADE-THROUGH.) */
+  .side-pill { transition: opacity .25s ease; }
+  @starting-style { .side-pill { opacity: 0; } }
+  body.recording:not(.on-bloob) .side-pill { display: none; opacity: 0; transition: opacity .15s ease, display .15s allow-discrete; }
+  body.recording.on-bloob .header .rec-indicator { display: none; }
+}
+/* Where the pill at its shortest and Play still leave no room for Post's word, Post is its arrow. (In Flip: the Pad's bar has a fit of its own, app.js initBrandFit.) */
+@media (max-width: 350px) {
+  .flip-app:is(.on-bloob.bl-words, :has(#flipPlayWrap:not([hidden]))) .flip-lead:has(.side-pill) + .flip-actions .btn.post { width: 36px; padding: 0; justify-content: center; }
+  .flip-app:is(.on-bloob.bl-words, :has(#flipPlayWrap:not([hidden]))) .flip-lead:has(.side-pill) + .flip-actions .btn.post .btn-label { display: none; }
+}

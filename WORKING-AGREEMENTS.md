@@ -470,7 +470,7 @@ code they describe changes; a config check before a release) and not its maratho
 ## Start here (read order for a new session)
 
 0. **`docs/MISSION.md`**: what we're doing here, in the owner's own words:
-   the mission, the vibe, every principle, and 233 of their quotes with their
+   the mission, the vibe, every principle, and 234 of their quotes with their
    sources. Read it first, and be ready to say it back to the owner. Then the
    newest "Handoff" entry at the bottom of `DECISIONS.md`: where things stand.
 1. **`START-HERE.md`**: the session primer and the tree's current state. Its
@@ -934,6 +934,24 @@ Liberation Sans.
   a drawing is watched, and in the Pad, where it is being made. Cal had picked a
   way on the post alone; in the Pad it looked like losing the
   drawing, in one look.
+- **THE OWNER'S PHONE SETS A PAGE'S WORDS A QUARTER LARGER, AND PUSHES THEM DOWN
+  WITH IT** (an artifact, in the app; read off their own picture, Dec 28: 13px
+  drawn, 16 seen, and 4px low, since a line-height in px grows too). So a phone
+  pictured in a page holds its words to their own size
+  (`-webkit-text-size-adjust: 100% !important` on it and on all in it; the
+  page's own words may grow), and a mock IS LOOKED AT WITH THE PAGE'S TEXT AT
+  124% BEFORE IT IS SENT: Chromium as a touch phone does it
+  (`document.body.style.webkitTextSizeAdjust = '124%'`). AND NOTHING WITH WORDS
+  IN IT IS SIZED BY `zoom`: an iPhone that has been told a text size leaves the
+  words out of it, and only an iPhone says so (`[iphone-look]` in the commit's
+  message, on `cal/lab-iphone-engine`: Apple's own, its pictures back in seven
+  minutes, for nothing). A whole day's mocks had been judged so ("The words you used look a little big"; very likely "Words
+  don't fit in the tabs" too, the day before), and nothing here had shown it.
+- **A PICTURE THE OWNER SENDS IS READ FOR WHAT MAKES IT GOOD, NOT COPIED FOR WHAT
+  IT IS MADE OF.** (Dec 28: a walnut slider in a groove, sent for its detail;
+  Cal gave Blooby a walnut one: "to copy the wood? That seems weird".) Say in a
+  line what is taken from it (its light, its shape, how it moves), and make that
+  of something that is already Blooby's.
 
 ## Decluttering has a stopping condition
 

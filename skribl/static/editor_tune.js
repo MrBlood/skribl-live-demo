@@ -175,7 +175,10 @@
       if (window._skriblSyncPauseSeg) window._skriblSyncPauseSeg();
     }
   }
-  if (tuneBtnEl) tuneBtnEl.addEventListener('click', function () { setPadTune(!padTuneOpen()); });
+  // From the ⋯, which goes away as Tune comes down from the bar; and out by its own Done (_skribl_tune_head.html).
+  if (tuneBtnEl) tuneBtnEl.addEventListener('click', function () { if (typeof closeMenu === 'function') closeMenu(); setPadTune(!padTuneOpen()); });
+  var tuneDoneEl = document.getElementById('tuneDone');
+  if (tuneDoneEl) tuneDoneEl.addEventListener('click', function () { setPadTune(false); });
   // v208 (v207 review F4): let app.js close the drawer when recording starts.
   // Recording hides the Tune BUTTON (it is meaningless mid-capture), so a
   // drawer left open would have no visible opener — an expanded panel with no

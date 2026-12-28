@@ -533,7 +533,7 @@ with sync_playwright() as p:
             line_words = pg.evaluate("() => [postWrapTuneLabel.textContent.trim(), postTuneAdd.textContent.trim()]")
             pg.click("#postTuneAdd")
             f = tune_layer(pg)
-            LAYER = [".tune-lead-title", "#musicUploadBtn", ".canvas-area", "#toolBar", "#mediaTabs", "#tuneBtn", "#menuBtn"]
+            LAYER = [".tune-lead-title", "#musicUploadBtn", ".canvas-area", "#toolBar", "#mediaTabs", "#menuBtn"]
             bare = f.evaluate(PAINTED, LAYER)
             lead = f.evaluate("() => [document.querySelector('.tune-lead-title').textContent.trim(), document.querySelector('.tune-lead-sub').textContent.trim()]")
             choose_song(f, song(8), 1, 4.5)
@@ -542,7 +542,7 @@ with sync_playwright() as p:
             said = f.evaluate("""() => ({ meta: musicBtnMeta.textContent.trim(), hint: document.querySelector('#musicPanel .dz-hint').textContent.trim(),
               hear: musicHearLabel.textContent.trim(), use: postBtn.innerText.trim(), lane: musicTimeline._painted ? musicTimeline._painted.lane : null })""")
             check("Opening music is a line only with Wrapping paper, and Add a tune opens the music drawer alone: \"Opening music\""
-                  " over it, the drop and the song, no canvas, dock, tabs, menu or Tune; chosen, Hear the tune and Use this"
+                  " over it, the drop and the song, no canvas, dock, tabs or menu; chosen, Hear the tune and Use this"
                   " tune, and no switch, Play with my drawing, As long as my drawing, Restart door or drawing's lane; the row says"
                   " Plays once (what is painted, read where it is painted)",
                   not moment and all(line.values()) and line_words == ["Opening music", "Add a tune"]
@@ -1236,7 +1236,7 @@ with sync_playwright() as p:
         OPEN = """() => { const q = s => document.querySelector(s);
           const box = el => { if (!el || el.hidden || getComputedStyle(el).display === 'none') return null;
             const r = el.getBoundingClientRect(); return r.width ? r : null; };
-          const l = q('#postBtn .btn-label'), row = ['#composeCloseBtn', '#postBtn', '#tuneBtn', '#menuBtn'].map(s => box(q(s))).filter(Boolean);
+          const l = q('#postBtn .btn-label'), row = ['#composeCloseBtn', '#postBtn', '#menuBtn'].map(s => box(q(s))).filter(Boolean);
           return { words: box(l) ? l.textContent.trim() : null, mark: !!box(q('.brand > span')),
             apart: row.every((r, i) => !i || row[i - 1].right <= r.left + 0.5), spill: q('.header').scrollWidth - q('.header').clientWidth }; }"""
 

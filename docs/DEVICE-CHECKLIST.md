@@ -522,16 +522,16 @@ pen button at the bottom is in your paint's colour, not violet.
 
 ## The tab on the paper, the phone turned, and words that stay (Dec 23)
 
-Your phone, the Home Screen app, signed in. The tell for the new build: on the
-Pad and on Flip the word PAD or FLIP is on a small tab that sits on the paper's
-top edge, and is no longer beside "blooby" in the bar.
+Your phone, the Home Screen app, signed in. Since Dec 28 the small tab is only
+where the Pad draws for something else (a comment, your face, a wrapping
+paper); on the Pad and Flip themselves the pill has its place (its own
+section, at the end).
 
-- [ ] The Pad, light and dark: the tab sits on the paper with no gap and no
-      overlap, and the word is easy to read. The same on Flip. (Its size is
-      yours to come back to: "we will come back to it another time".)
-- [ ] `•••` → Save on a drawing with no name → the name's bar drops and the
-      tab fades out of its way; Save, and the tab is back. A "Saved" toast
-      that lies on the tab's place does the same.
+- [ ] Draw a comment, light and dark: the word PAD is on a small tab that sits
+      on the paper's top edge with no gap and no overlap, and is easy to read.
+      (Its size is yours to come back to: "we will come back to it another
+      time".) A "Saved" toast that lies on the tab's place has it fade out of
+      the way.
 - [ ] Turn the phone sideways on the Pad, then back → every word is the size
       it was, and nothing is cut. The same on Flip and on a shared link. If it
       "messes up", a screenshot before you close the app tells us most.
@@ -869,13 +869,13 @@ not an iPhone (`DECISIONS.md`, "The Pad's files come while the splash plays").
 
 ## The Bloob in the Pad (Dec 27; what Apple's simulator could not say)
 
-In the Blooby app: Make, Draw. Two tabs stand on the paper, Pad and Bloob.
+In the Blooby app: Make, Draw. The pill is at the top left, Pad and Bloob.
 
-- [ ] Tap **Bloob**: the paper's own tab slides over to it, its letters turning
-      dark as it passes, and your drawing moves aside. Tap **Pad**: it is there
-      as you left it. Tap Pad and draw at once: your first line is whole.
-- [ ] Tap the paper: the bar slips away and the paper goes up WITH the
-      keyboard, in one movement, nothing jumping. The tools sit on the keys.
+- [ ] Tap **Bloob**: the card slides over to it and your words come over the
+      drawing, which stays under them, pale. Tap **Pad**: it is there as you
+      left it. Tap Pad and draw at once: your first line is whole.
+- [ ] Tap the paper: the tools come up WITH the keyboard and sit on the keys,
+      in one movement, nothing jumping. The bar and the pill stay.
 - [ ] Type at your own speed: no letter comes late, and the caret is always
       right after the last one.
 - [ ] Hold a finger on a word and slide it: the magnifier shows your letters,
@@ -894,17 +894,17 @@ In the Blooby app: Make, Draw. Two tabs stand on the paper, Pad and Bloob.
 - [ ] Back to the Studio, open the piece again: your words are behind it. One
       with only words, nothing drawn, opens on them.
 - [ ] Finish a drawing with **Done** and tap **Bloob** at once, while "Saved."
-      is still up: the message is under the tabs, and Bloob turns the paper.
+      is still up: the message is clear of the pill, and Bloob turns the paper.
 - [ ] While you type, tap **Pad** once: the keyboard goes and your drawing is
       there.
 
 ## The Bloob in Flip (Dec 27; what Apple's simulator could not say)
 
-In the Blooby app: Make, Flip. Two tabs stand on the paper, Flip and Bloob.
+In the Blooby app: Make, Flip. The pill says Flip and Bloob.
 
-- [ ] Tap **Bloob**: the paper turns as the Pad's does, and your pages go off to
-      the side with the drawing. Tap **Flip**: the page you were on is there, in
-      the same place, its pages under it.
+- [ ] Tap **Bloob**: the words come as the Pad's do, over the page you are on,
+      and your pages under it fade away. Tap **Flip**: the page you were on is
+      there, in the same place, its pages under it.
 - [ ] Hold a finger on a page to move it, or press Play, then tap **Bloob**: it
       stops, and nothing about your pages has changed when you come back.
 - [ ] Tap the paper and write: the keyboard, the ✓ and the tools as in the Pad.
@@ -917,7 +917,7 @@ In the Blooby app: Make, Flip. Two tabs stand on the paper, Flip and Bloob.
 
 In the Blooby app, signed in.
 
-- [ ] The pencil, **Draw**: two tabs on the paper now, Pad and Bloob. Draw,
+- [ ] The pencil, **Draw**: the pill is beside the ✕, Pad and Bloob. Draw,
       Done, tap **Bloob**, write four or five lines at your own speed: the
       line you are on stays in sight the whole time, nothing slides away.
 - [ ] **Add** (or Post as art): under the title, "Bloob its words", Goes with
@@ -939,3 +939,39 @@ In the Blooby app, signed in.
       it goes on from the page it was on.
 - [ ] The ⋯ on your post, Edit drawing: your words are behind it. Change one,
       save, and the post has the new one.
+
+## Finding a Bloob (Dec 28; the suite has run in the iPhone's engine, not on a phone)
+
+In the Blooby app, signed in, with a post of your own that has words.
+
+- [ ] Search, and type a line of it as you remember it, no commas: under
+      "Bloobs" there is a row with your line, the words you typed lit.
+- [ ] A word with an apostrophe (don't), typed on the phone's own keyboard,
+      and once without it: found both times.
+- [ ] Tap the row: the post opens on the drawing, the paper goes over to the
+      words by itself, and the light is on the letters, not beside them.
+- [ ] Turn back to the drawing: it plays, from its start.
+- [ ] Words that are "Just for me": you find them, with "Just for you" and a
+      lock. From another account, the same search finds nothing.
+
+## The pill, in the Pad and Flip (Dec 28; Apple's simulator has it right, a finger has not tried it)
+
+In the Blooby app: Make, Draw. THE TELL for the new build: at the top left, where
+"blooby." was, a cream card in a groove, **Pad** and **Bloob**, and nothing
+standing on the paper.
+
+- [ ] Push the card with your thumb, slowly: your words come over the drawing as
+      far as you push, and go back as you push back. Let go early: nothing has
+      happened. Let go past the middle, or flick it: it goes.
+- [ ] Tap the word it is on: it moves a little, the way it goes, and comes back.
+- [ ] Push it while you write: the keyboard stays until the card has gone over.
+- [ ] Pull the page down to reload, starting on the pill: it reloads, and the
+      card has not moved.
+- [ ] Draw a line: the pill gives its place to the timer and Done, fading, and
+      is there again once you tap Done.
+- [ ] `•••` → **Tune**: the menu goes and Tune drops from the bar, as it did.
+      **Done** puts it away. The same in Flip.
+- [ ] Dark: the card is cream there too, and both words are easy to read.
+- [ ] Flip, a new one: the paper is square, as it was, and stands clear of the
+      bar. (On a phone with more room than yours a new flip may open tall now:
+      the shape that shows largest is picked, and the paper has more room.)

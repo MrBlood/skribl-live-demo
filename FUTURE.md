@@ -3340,9 +3340,9 @@ HOW IT WOULD BE BUILT (Cal's order, until the owner says otherwise), a pull requ
 4. WATCHING IT: a post, Home, BloobToob, the link page and a post somebody's own page holds, on the play bar, copied and read aloud.
    BUILT, Dec 27 (DECISIONS.md, "Reading a Bloob"): `lib/twosides.js`, `lib/linksides.js`, `lib/bloobwatch.js`. IN, Dec 28 (#1582), the owner's "All yes" (1:07 AM).
 5. SEARCH finding what a Bloob says. (No mark on a small picture, in the Gallery or anywhere: the owner's word.)
-   BUILT, Dec 28 (DECISIONS.md, "Finding a Bloob"): Skribl's `search_bloobs` and `bloob_line`, Search's Bloobs, a row that opens the post on those words. ITS PICTURES WAIT ON THE OWNER.
+   BUILT, Dec 28 (DECISIONS.md, "Finding a Bloob"): Skribl's `search_bloobs` and `bloob_line`, Search's Bloobs, a row that opens the post on those words. The owner, to its pictures: "I like the search".
 
-HOW THE TWO SIDES ARE SHOWN IS OPEN AGAIN (the owner, Dec 28, about 3:48 AM: "I'm not sure the tabs are the best looking way to show pad/bloob."): three museum ways are mocked and wait on their pick, a lamp that lights the paper from behind (Cal's),
+HOW THE TWO SIDES ARE SHOWN IS OPEN AGAIN (the owner, Dec 28, about 3:48 AM: "I'm not sure the tabs are the best looking way to show pad/bloob."): three museum ways are mocked, and at 6:06 AM they were "still not decided on the pad/bloob toggle": a lamp that lights the paper from behind (Cal's),
 a silk scroll, and a small picture that trades places with the first line (DECISIONS.md, "Skribl and Bloob, without tabs"). It comes before anything else of the Bloob that anybody sees.
 
 THE EDITOR FOR THE WORDS IS ITS OWN THING (the owner, Dec 27, 5:44 PM, while the handoff before step 3 was being written; kept on one line, as typed):
@@ -3413,6 +3413,13 @@ BEFORE THE FIRST LINE OF IT (read off the code, Dec 27, and Cal's thinking while
 - THE PAGE the owner agreed to is https://claude.ai/artifact/NXjN8YedAKKBXTsxGsBCBe; its source, and the two checks that press it in the iPhone's engine
   (`lab_places.py`, `hop.py`), are on `cal/lab-iphone-engine` under harness/lab. The glide's own rules are in it: it sets out from its first drawn
   frame, the paper on whole pixels, and lands where it will rest.
+
+THE SIGNATURE, Dec 28 (DECISIONS.md, the entries from "Skribl and Bloob, eight more ways, mocked" on). The owner, of twenty-two ways to go between a drawing and its words, all of them working: YES to the signature (the maker's own name, in the corner
+of any drawing that has words, turns its lines into them), to the first time somebody meets one, to evening, the tide, still water, the wind, the pen and the lamp as ways the words arrive once a name is touched, and to the small picture, the opera line and the seal, which open their own way. Nothing is built; what stands above the paper in the editors comes first ("The folder tab is best, but what other ways are there?": the owner's own pill, in Blooby's purple glass since they turned down its wood, six other ways and today's tabs, on "From Pad to Bloob", https://claude.ai/artifact/V18Dueuev5Rfpuyw7yz2Kv).
+THE PILL IS BUILT, the same day (their pick of the eight, "I like the pill (paper)"; DECISIONS.md, "The pill, built"): a card of paper in a groove, in the bar of the Pad and of Flip and of a post's own editor, pushed or pressed, the words coming over the drawing as far as it goes (`_skribl_side_pill.html`, `sidepill.css`, `lib/sidepill.js`, `lib/bloobside.js`);
+Tune is in the ⋯. A post, the link page and the Post sheet's little picture keep the two tabs until the signature takes their place.
+KEPT FOR ANOTHER DAY, by the owner's word ("don't totally scuttle the rest - some decent ideas we may come back too"): the flipbook, the wash, the violet light, the leaf, the scroll, the label, the note, two panels, the door, the walk. Every one of them works, on "Yes or no" (https://claude.ai/artifact/LPJW8ASs1jrZcps3QeisXr), and their source is on the branch
+`cal/lab-iphone-engine`, under harness/lab/museum: yes (all of them), pad, signed, own, more. THAT BRANCH IS NOT TO BE DELETED while they are kept.
 
 ## 6ba. What BloobToob shows, and the Gallery's eye (owner, Dec 19: "Make a note")
 
@@ -4464,6 +4471,24 @@ yet: a gift's card; a Flip's title page; the splash; a first post's hello; an em
 for small words, from his own sign ("blooby." in his handwriting: `docs/brand/wordmark-blooby.svg` has six of its letters). In
 a Flip, his o's could blink. Each is mocked before it is built, and only one at a time on a screen: he is the hero of a word,
 not a typeface for a page.
+
+## 6bl. On a desk, tabs down the side that open the drawers (owner, Dec 28: "so you can click pen or media or text, etc with ease")
+
+THE OWNER, Dec 28, about 2:10 PM, while the pill was being checked (kept as typed):
+
+"One idea I had is on desktop is there should be tabs on the side to open the drawers so you can click pen or media or text, etc with ease.  After this work now, maybe ask some probing questions and do some mocks."
+
+ITS PLACE: straight after the pill is live. A few questions first, one at a time, then mocks; nothing is built before a yes.
+
+WHAT IS THERE TODAY, off the record, so the mock starts from it (`DECISIONS.md`, "Room for the drawer" and "The drawer's tab",
+both Nov 26): on a desk a drawer opens beside the drawing, on its right, and wears one tab on its edge, a ›, the owner's own
+ask, which only puts it away. Which drawer it is, is picked in the dock under the drawing, the far corner of a wide screen from
+where the drawer opens. So the idea is a short step from what is already there: the one tab becomes a few, each saying what it opens.
+
+WHAT THE MOCK HAS TO ANSWER: which drawers have a tab, and whether the dock's own buttons stay; words, icons or both; the
+tabs with every drawer shut (on the screen's edge, or on the paper's); beside a wide drawing, where the drawer opens below;
+both editors, and the words' side of the paper, whose tools are Style, Size and Line up; and that ten things on an edge are not
+busier than the dock they help.
 
 ## 7. The honest state
 
