@@ -733,13 +733,13 @@ def _carried_media(old, payload, media_store):
 def _empty_version(row):
     """An earlier version nobody's row names: its drawing, pictures, paper
     and media let go (the sweeper collects bytes nothing else holds), the
-    row kept so its old link still finds the newest."""
+    row kept so its old link still finds the newest. (Its words have gone to
+    the newest already, or gone: replace_post.)"""
     (session().query(SkriblPostMedia)
      .filter(SkriblPostMedia.post_id == row.id)
      .delete(synchronize_session=False))
     drop_pictures(row.id)
     drop_paper(row.id)
-    drop_bloob(row.id)
     row.payload_json = {}
     row.has_audio = False
     row.line_json = None

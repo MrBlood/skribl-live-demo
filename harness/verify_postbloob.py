@@ -250,9 +250,9 @@ def _():
         return w
     line = lambda **m: [dict(copy.deepcopy(AS["lines"][0]), **m)] + copy.deepcopy(AS["lines"][1:])  # noqa: E731
     bad = {"a string": "x", "no page": but(page=None), "a page of words": but(page=["a", "b"]), "a page too big": but(page=[300, 90000]), "no capital": but(cap=0), "a capital of NaN": but(cap="NaN"), "no pace": but(pace=0),
-           "a colour that is more": but(pens=[["#1f1b2e;background:url(x)", 4, 0]]), "a pen too many": but(pens=[["#1f1b2e", 4, 0]] * 40), "no pens": but(pens=[]),
+           "a colour that is more": but(pens=[["#1f1b2e;background:url(x)", 4, 0], AS["pens"][1]]), "a pen too many": but(pens=[["#1f1b2e", 4, 0]] * 40), "no pens": but(pens=[]),
            "a letter with a word in it": but(letters=[[["x", 0, 0, 0, 0]], PEN]), "a letter cut short": but(letters=[[[0, 1, 2, 3]], PEN]), "a pen not there": but(letters=[[[7, 0, 0, 0, 100]], PEN]), "true for a number": but(letters=[[[0, True, 0, 0, 100]], PEN]),
-           "a line past the end": but(lines=line(at=[0, 400])), "a line backwards": but(lines=line(at=[22, 0])), "lines out of order": but(lines=list(reversed(copy.deepcopy(AS["lines"])))), "a letter not there": but(lines=line(put=[9, 0, 0])), "a letter and a half": but(lines=line(put=[0, 0, 0, 1], over=[0])),
+           "a line past the end": but(lines=line(at=[0, 400])[:1]), "a line backwards": but(lines=line(at=[22, 0])), "lines out of order": but(lines=list(reversed(copy.deepcopy(AS["lines"])))), "a letter not there": but(lines=line(put=[9, 0, 0], over=[0])), "a letter and a half": but(lines=line(put=[0, 0, 0, 1], over=[0])),
            "before it began": but(lines=line(put=[0, 0, -5], over=[0])), "an outline too few": but(lines=line(over=[0])), "words it does not say": but(lines=line(type=[["shouting", 0, 10]])), "no lines": but(lines=[]), "too many letters": but(letters=[PEN] * 2001),
            "too heavy": but(letters=[[[0] + [123456, -123456, 1234, 1000] * 9000 for _ in range(3)] for _ in range(4)])}
     left = {}
@@ -278,7 +278,7 @@ def edit(who, pid, body):
 def _():
     pid, sid, a = MIRA.share({"words": "First", "payload": pad(bloob=bloob())})
     s2, e = edit(MIRA, pid, {"payload": pad(bloob=bloob("Other words now"))})
-    check("changed with its drawing, the post says the new words and is edited; the old ones are nowhere", e.get("edited") is True and s2 != sid and words_of(NOBODY, s2)[1]["text"] == "Other words now" and rows(sid) == [] and HERON not in json.dumps(rows(s2)), json.dumps([e, rows(sid), rows(s2)]))
+    check("changed with its drawing, the post says the new words and is edited, and its answer that they are kept; the old ones are nowhere", e.get("edited") is True and e.get("bloob") == "all" and s2 != sid and words_of(NOBODY, s2)[1]["text"] == "Other words now" and rows(sid) == [] and HERON not in json.dumps(rows(s2)), json.dumps([e, rows(sid), rows(s2)]))
     r = NOBODY.get(ADDRESS.format(sid))
     check("...the address it had goes on to the newest, and that is not kept either", r.status_code == 302 and r.headers["Location"].endswith(ADDRESS.format(s2)) and r.headers["Cache-Control"] == "no-store", f"{r.status_code} {r.headers.get('Location')}")
     s3, e = edit(MIRA, pid, {"payload": pad()})
@@ -291,27 +291,38 @@ def _():
     check("a change that says there are none takes them away", rows(s6) == rows(s5) == [], json.dumps([rows(s6), rows(s5)]))
     s7, e = edit(MIRA, pid, {"payload": pad(bloob=bloob("z" * 5001))})
     check("one that is refused changes nothing", s7 == s6 and e.get("error") == "rejected" and "5,001" in e.get("message", ""), json.dumps(e))
-    # A DRAW-BACK KEEPS THE DRAWING IT ANSWERED, whole, and none of its words.
-    pid, sid, a = MIRA.share({"words": "Answer me", "payload": pad(bloob=bloob())})
-    back = JUNO.share({"words": "Back", "draw_back": pid, "payload": pad()})
-    held = OWN.connect().execute("select drawn_on_skribl_id from social_posts where public_id = ?", (back[0],)).fetchone()
-    s2, e = edit(MIRA, pid, {"payload": pad(bloob=bloob("Taken back, and said better"))})
-    there = OWN.connect().execute("select payload_json from skribl_posts where public_id = ?", (sid,)).fetchone()[0]
-    check("the version a draw-back keeps because it answered it keeps its drawing and none of the words its maker has changed", back[2].get("ok") and (held[0] in (None, sid)) and rows(sid) == [] and words_of(MIRA, s2)[1]["text"].startswith("Taken back") and (held[0] is None or "strokes" in str(there)), json.dumps([back[2], held[0], rows(sid)]))
+    # A DRAW-BACK KEEPS THE DRAWING IT ANSWERED, whole, and none of its words (the site's two hands, the owner's switch).
+    app.config["SKRIBL_SOCIAL_TWO_HANDS"] = "1"
+    try:
+        for said in (bloob("Taken back, and said better"), "nothing"):
+            pid, sid, a = MIRA.share({"words": "Answer me", "payload": pad(bloob=bloob())})
+            back = JUNO.share({"words": "Back", "draw_back": pid, "payload": pad(bloob=bloob())})
+            s2, e = edit(MIRA, pid, {"payload": pad(**({} if said == "nothing" else {"bloob": said}))})
+            there = OWN.connect().execute("select payload_json from skribl_posts where public_id = ?", (sid,)).fetchone()[0]
+            check(f"the version a draw-back answered keeps its drawing and none of its words, once its maker has changed it, {'saying new ones' if said != 'nothing' else 'saying nothing of them'}",
+                  back[2].get("ok") and rows(back[1]) == [] and "strokes" in str(there) and rows(sid) == [] and words_of(MIRA, s2)[1]["text"] == (TEXT if said == "nothing" else said["text"]), json.dumps([back[2], rows(sid), rows(s2)]))
+    finally:
+        app.config.pop("SKRIBL_SOCIAL_TWO_HANDS")
     # Skribl's own Edit, with a drawing's own key, for somebody with no account.
     made = NOBODY.post("/api/skribls", pad(bloob=bloob())).get_json()
     r = NOBODY.send("put", f"/api/skribls/{made['id']}", {"payload": pad(), "deleteToken": made["deleteToken"]})
     n = r.get_json()["id"]
-    check("Skribl's own Edit, by a drawing's own key, leaves them too where it says nothing of them", r.status_code == 200 and rows(n) == [(TEXT, 0)] and rows(made["id"]) == [], json.dumps([r.get_json(), rows(n)]))
+    check("Skribl's own Edit, by a drawing's own key, leaves them too where it says nothing of them", r.status_code == 200 and r.get_json().get("bloob") == "all" and rows(n) == [(TEXT, 0)] and rows(made["id"]) == [], json.dumps([r.get_json(), rows(n)]))
+    r = NOBODY.send("put", f"/api/skribls/{n}", {"payload": pad(bloob=bloob("Said better")), "deleteToken": made["deleteToken"]})
+    check("...and takes new ones", r.status_code == 200 and rows(r.get_json()["id"]) == [("Said better", 0)] and rows(n) == [], json.dumps([r.get_json(), rows(n)]))
 
 
 @part(5)
 def _():
     pid, sid, a = MIRA.share({"words": "To go", "payload": pad(bloob=bloob())})
     edit(MIRA, pid, {"payload": pad(bloob=bloob("Second"))})
-    s2, n = sid_of(pid), len(rows())
+    s2, n, told = sid_of(pid), len(rows()), []
+    with app.app_context():
+        engine = db.engine
+    sa.event.listen(engine, "before_cursor_execute", lambda conn, cur, statement, *a: told.append(statement))
     r = MIRA.post(f"/p/{pid}/delete", {})
-    check("deleted with its post, every version of it", r.status_code == 200 and rows(s2) == rows(sid) == [] and len(rows()) == n - 1 and words_of(MIRA, s2)[0] == 404, json.dumps([r.status_code, rows(s2), n, len(rows())]))
+    check("deleted with its post, every version of it, and by being told to, not by a database that may not be asked to (a file whose links are off)", r.status_code == 200 and rows(s2) == rows(sid) == [] and len(rows()) == n - 1 and words_of(MIRA, s2)[0] == 404
+          and any(t.lstrip().upper().startswith("DELETE") and "skribl_post_bloobs" in t for t in told), json.dumps([r.status_code, rows(s2), n, len(rows())]))
     for who in ("all", "me"):
         ZED.share({"words": "Zed's", "payload": pad(bloob=bloob("Zed wrote this, for " + who, who=who))})
     ZED.post("/api/skribls", pad(bloob=bloob("Zed wrote this, and it is in no post")))

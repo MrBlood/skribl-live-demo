@@ -2375,7 +2375,8 @@ def register_routes(bp, *, index_route=False):
         except SkriblNotFound as exc:
             return jsonify({"error": exc.message}), 404
         # Flushed, not committed: the host's teardown commits, as for a post.
-        return jsonify({"id": made.public_id, "was": public_id,
+        # (`bloob`: who its words are for, where it has some kept, as a post's answer says it: _as_shown.)
+        return jsonify({"id": made.public_id, "was": public_id, **({"bloob": made.bloob} if made.bloob else {}),
                         "url": url_for(".skribl_player", public_id=made.public_id, _external=True)})
 
     @bp.put("/api/skribls/<public_id>/wrap")

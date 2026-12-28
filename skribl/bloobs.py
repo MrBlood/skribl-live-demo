@@ -218,8 +218,6 @@ def _writing(way, text):
                 return None
             kept["type"] = [[_whole(q[0]), q[1], q[2]] for q in typed]
         out.append(kept)
-    if sum(len(k["put"]) for k in out) > 3 * MAX_TEXT:
-        return None
     return {"page": page, "cap": cap, "pace": pace, "pens": [[_color(p[0]), p[1], p[2]] for p in pens],
             "letters": letters, "lines": out}
 

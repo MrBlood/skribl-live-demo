@@ -1576,10 +1576,11 @@ def register(bp, skribl_blueprint="skribl"):
         from .drawback import drawable
         undrawable = "hands" if (quoting or {}).get("two_hands") else drawable(drawing)
         # ITS OWN WORDS, its Bloob (FUTURE.md 6az; Skribl's, skribl/bloobs.py):
-        # a post's drawing takes them, for everybody or just for its maker. A
-        # draw-back does not, to begin with: its drawing is two people's.
+        # a post's drawing takes them, for everybody or just for its maker. (A
+        # draw-back has none, to begin with: its drawing is two people's, made
+        # of their lines and nothing else, drawback.join.)
         try:
-            made = create_post(drawing, author_id=me.public_id, bloob=not (quoting or {}).get("is_drawback"))
+            made = create_post(drawing, author_id=me.public_id, bloob=True)
         except SkriblRejected as exc:
             return _json_error("rejected", exc.status if 400 <= exc.status < 500 else 400,
                                message=exc.message)
@@ -2181,7 +2182,7 @@ def register(bp, skribl_blueprint="skribl"):
                 from .mentions import rewrite_post
                 sess.flush()
                 rewrite_post(row)
-        payload = body.get("payload")
+        payload, kept_words = body.get("payload"), None
         if payload is not None:
             if not isinstance(payload, dict) or not row.skribl_id:
                 return _json_error("no_drawing", 400)
@@ -2209,6 +2210,7 @@ def register(bp, skribl_blueprint="skribl"):
                 return _json_error("drawing_gone", 404)
             row.skribl_id = made.public_id
             row.undrawable = drawable(drawing)
+            kept_words = made.bloob
             changed = True
         elif row.is_art and title != row.title:
             # An art post's title is its drawing's, kept in Skribl: it
@@ -2220,7 +2222,7 @@ def register(bp, skribl_blueprint="skribl"):
         if changed:
             row.edited_at = utcnow()
         sess.flush()
-        return jsonify({"ok": True, "post": row.public_id, "edited": changed,
+        return jsonify({"ok": True, "post": row.public_id, "edited": changed, **({"bloob": kept_words} if kept_words else {}),
                         "go": url_for("social.post_page", public_id=row.public_id)})
 
     def _eye_asked(key="gallery"):
