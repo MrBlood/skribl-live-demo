@@ -179,7 +179,8 @@ def _writing(way, text):
     if not (isinstance(page, list) and len(page) == 2 and all(_num(v, 1, MAX_CANVAS_EDGE) for v in page)
             and _num(cap, 1, MAX_CANVAS_EDGE) and _num(pace, 0.1, 64)):
         return None
-    if not (isinstance(pens, list) and 1 <= len(pens) <= 12
+    # (A pen is a colour and a width, and Blooby's own letters are drawn with a width of its own for nearly every line: 121 of them for a poem.)
+    if not (isinstance(pens, list) and 1 <= len(pens) <= 2000
             and all(isinstance(p, list) and len(p) == 3 and _color(p[0]) and _num(p[1], 0, 2000) and _num(p[2], 0, 2000)
                     for p in pens)):
         return None
