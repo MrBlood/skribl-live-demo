@@ -136,7 +136,7 @@ WATCH = "document.addEventListener('securitypolicyviolation', (e) => (window.__c
 # A row as it is painted.
 ROWS = """() => [...document.querySelectorAll('.fb-row')].map((e) => { const r = (q) => { const x = e.querySelector(q); if (!x) return null; const b = x.getBoundingClientRect(), c = getComputedStyle(x); return { l: b.left, t: b.top, w: b.width, h: b.height, size: c.fontSize, color: c.color, back: c.backgroundColor, text: x.innerText }; };
   const a = e.querySelector('a').getBoundingClientRect(), m = e.querySelector('mark'), ml = m && m.getClientRects()[0], line = e.querySelector('.fb-line').getBoundingClientRect(), plate = e.querySelector('.gal-plate').getBoundingClientRect(), mid = document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2);
-  return { row: [a.left, a.top, a.width, a.height], line: r('.fb-line'), by: r('.fb-by'), mine: r('.fb-mine'), pic: r('.fb-pic'), plate: [plate.width, plate.height], mark: r('mark'), seen: !m || ml.top >= line.top - 2 && ml.bottom <= line.bottom + 3, on: !!mid && e.contains(mid),
+  return { row: [a.left, a.top, a.width, a.height], line: r('.fb-line'), by: r('.fb-by'), title: r('.fb-by > i'), mine: r('.fb-mine'), pic: r('.fb-pic'), plate: [plate.width, plate.height], mark: r('mark'), seen: !m || ml.top >= line.top - 2 && ml.bottom <= line.bottom + 3, on: !!mid && e.contains(mid),
     label: e.querySelector('a').getAttribute('aria-label'), links: e.querySelectorAll('a, button').length, img: e.querySelector('img').getAttribute('alt') }; })"""
 # Where a post's words are and what is lit of them.
 AT = "const T = document.querySelector('.post-page [data-skribl-two]'), E = T && T.nextElementSibling, W = T && T._two && T._two.words(), P = W && W.player;"
@@ -147,6 +147,11 @@ STATE = "() => { " + AT + """ if (!T) return null; const v = W && W.view.getBoun
 INK = "([x, y, w, h]) => { " + AT + """ const c = W.box.querySelector('canvas'), k = c.width / c.getBoundingClientRect().width, top = c.getBoundingClientRect().top - W.view.getBoundingClientRect().top, g = document.createElement('canvas'); g.width = c.width; g.height = Math.round(h * k);
   const q = g.getContext('2d', { willReadFrequently: true }); q.drawImage(c, 0, -Math.round((y - top) * k)); const d = q.getImageData(0, 0, g.width, g.height).data, col = (i) => { for (let j = 0; j < g.height; j++) { const n = (j * g.width + i) * 4; if (Math.abs(d[n] - 246) + Math.abs(d[n + 1] - 242) + Math.abs(d[n + 2] - 234) > 150) return true; } return false; };
   let a = null, b = null; for (let i = Math.max(0, Math.round(x * k)); i < Math.min(g.width, (x + w) * k); i++) if (col(i)) { if (a === null) a = i; b = i; } return a === null ? null : [a / k, b / k]; }"""
+
+
+def units(t):
+    """How long a text is to a browser."""
+    return len(t.encode("utf-16-le")) // 2
 
 
 class See:
@@ -176,8 +181,8 @@ class See:
         return self
 
     def open(self, pid, text, find, wait=True):
-        a = text.index(find)
-        self.pg.goto(BASE + f"/p/{pid}?bloob={a}-{a + len(find)}", wait_until="load")
+        a = units(text[:text.index(find)])
+        self.pg.goto(BASE + f"/p/{pid}?bloob={a}-{a + units(find)}", wait_until="load")
         return self.turned() if wait else self
 
     def turned(self, side="bloob"):
@@ -239,7 +244,7 @@ with sync_playwright() as pw:
     def _():
         post(write(STORY, LOOKS["print"]), words="A long one")
         post_as(juno, {"words": "A kingfisher, and a kettle on the stove."})
-        post({**write("The kingfisher and I\nkeep it between us", LOOKS["skribl"])}, "me", by=juno, title="Between us")
+        post({**write("The kingfisher and I\nkeep it between us", LOOKS["skribl"])}, "me", by=juno, title="Between us, and nobody else in the whole of this long town")
         for name, kw in (("a phone", {}), ("a desk", DESK), ("the narrowest phone", {"viewport": {"width": 320, "height": 640}, "is_mobile": True, "has_touch": True, "device_scale_factor": 2})):
             for th in ("light", "dark") if name != "the narrowest phone" else ("light",):
                 s = See(b, juno, color_scheme=th, **kw).search("kingfisher")
@@ -248,9 +253,9 @@ with sync_playwright() as pw:
                 z = s.pg.evaluate("() => { const t = (q) => { const e = document.querySelector(q); return e ? Math.round(e.getBoundingClientRect().top) : null; }; return { posts: t('#spPosts'), bloobs: t('#fbBloobs'), wide: document.documentElement.scrollWidth - innerWidth, page: getComputedStyle(document.body).backgroundColor, name: getComputedStyle(document.querySelector('#fbBloobs')).font === getComputedStyle(document.querySelector('#spPosts')).font }; }")
                 at = f"{name} in {th}"
                 check(f"on {at}: Bloobs under Posts in the same heading, a row each, newest first, and nothing past the page's side", z["posts"] < z["bloobs"] < rows[0]["row"][1] < rows[1]["row"][1] and z["name"] and z["wide"] <= 0 and len(rows) == 2 and rows[0]["mine"] is not None and rows[1]["mine"] is None, json.dumps([z, [r["row"] for r in rows]]))
-                check(f"...each one link, the whole row, 76px or more to a finger, its picture whole at its start on {at}", all(r["links"] == 1 and r["on"] and r["row"][3] >= 75.5 and near(r["pic"]["w"], 72) and near(r["pic"]["h"], 72 * 486 / 650) and r["plate"][0] <= r["pic"]["w"] + .5 and r["plate"][1] <= r["pic"]["h"] + .5 and near(max(r["plate"][0] / r["pic"]["w"], r["plate"][1] / r["pic"]["h"]), 1, .03) for r in rows), json.dumps([[r["row"], r["pic"], r["plate"]] for r in rows])[:500])
+                check(f"...each one link, the whole row, 76px or more to a finger, its picture whole at its start on {at}", all(r["links"] == 1 and r["on"] and r["row"][3] >= 75.5 and near(r["pic"]["w"], 72) and near(r["pic"]["h"], 72 * 486 / 650) and r["plate"][0] <= r["pic"]["w"] + .5 and r["plate"][1] <= r["pic"]["h"] + .5 and near(max(r["plate"][0] / r["pic"]["w"], r["plate"][1] / r["pic"]["h"]), 1, .03) and all(r[k]["l"] + r[k]["w"] <= r["row"][0] + r["row"][2] + .5 for k in ("line", "by")) for r in rows), json.dumps([[r["row"], r["pic"], r["plate"]] for r in rows])[:500])
                 check(f"...the line at a name's size, two lines of it at most, with what was found in sight; whose it is on one line under it, on {at}", all(r["line"]["size"] == "17px" and r["line"]["h"] <= 47 and r["seen"] and r["mark"]["text"] == "kingfisher" and r["by"]["size"] == "15px" and r["by"]["h"] <= 21 and r["by"]["t"] >= r["line"]["t"] + r["line"]["h"] - 1 for r in rows) and rows[1]["line"]["h"] > 30, json.dumps([[r["line"], r["by"], r["seen"]] for r in rows])[:600])
-                check(f"...hers says it is just for her, a lock before it, on one line, on {at}", rows[0]["by"]["text"].replace("\n", " ").endswith("Just for you") and near(rows[0]["mine"]["h"], rows[1]["by"]["h"], 6) and rows[0]["label"].endswith("Just for you") and rows[1]["label"] == "\u201c\u2026down the hill to the kingfisher and asked the river for a drink, and it gave her one, and she drank it standing up.\u201d, on the back of Mira Lopez\u2019s drawing", json.dumps([r["label"] for r in rows]))
+                check(f"...hers says it is just for her, a lock before it, on one line, on {at}", rows[0]["mine"]["text"].strip() == "Just for you" and near(rows[0]["mine"]["h"], rows[1]["by"]["h"], 6) and rows[0]["mine"]["l"] + rows[0]["mine"]["w"] <= rows[0]["row"][0] + rows[0]["row"][2] + .5 and rows[0]["mine"]["w"] > 90 and rows[0]["title"]["l"] + rows[0]["title"]["w"] <= rows[0]["mine"]["l"] and rows[0]["label"].endswith("Just for you") and rows[1]["label"] == "\u201c\u2026down the hill to the kingfisher and asked the river for a drink, and it gave her one, and she drank it standing up.\u201d, on the back of Mira Lopez\u2019s drawing", json.dumps([[r["label"] for r in rows], rows[0]["title"], rows[0]["mine"], rows[0]["row"]]))
                 page, r = rgb(z["page"]), rows[1]
                 said = [round(contrast(rgb(r["line"]["color"]), page), 1), round(contrast(rgb(r["mark"]["color"]), rgb(r["mark"]["back"])), 1), round(contrast(rgb(r["by"]["color"]), page), 1), round(contrast(rgb(r["mark"]["back"]), page), 2)]
                 check(f"...every word clear of its ground, and what is lit clear of the page, on {at}", said[0] >= 7 and said[1] >= 7 and said[2] >= 4.5 and said[3] >= 1.3, json.dumps(said))
@@ -298,6 +303,21 @@ with sync_playwright() as pw:
             pad = [round(inside[0] - x, 1), round(x + w - inside[1], 1)]
             check(f"the word that was found is lit where its ink is, to a pixel or two either side ({name})", len(z["lit"]) == 1 and all(.4 <= p <= 5 for p in pad) and (left or right) and (not left or x - left[1] > .8) and (not right or right[0] - x - w > .8) and h < 45, json.dumps([pad, z["lit"], inside, left, right]))
             s.close()
+        # A part of a word, and one after what no hand has a letter for.
+        text = "Caf\u00e9 \u2615\U0001f33f\u2615 and moss"
+        pid = post(write(text, LOOKS["print"]), words="Coffee")
+        box = {}
+        for find in ("moss", "oss", "mos", "os", "and"):
+            s = See(b, juno).open(pid, text, find)
+            s.pg.wait_for_timeout(350)
+            l, t, w, h = s.state()["lit"][0]
+            box[find] = [round(l, 1), round(l + w, 1)]
+            if find == "moss":
+                ink = s.pg.evaluate(INK, [l, t, w, h])
+            s.close()
+        m = box["moss"]
+        check("part of a word is lit and no more of it, counted past letters no hand has as a browser counts them", .4 <= ink[0] - m[0] <= 5 and .4 <= m[1] - ink[1] <= 5 and box["oss"][0] > m[0] + 8 and near(box["oss"][1], m[1]) and near(box["mos"][0], m[0]) and box["mos"][1] < m[1] - 5
+              and near(box["os"][0], box["oss"][0]) and near(box["os"][1], box["mos"][1]) and box["and"][1] < m[0], json.dumps([box, ink]))
         s = See(b, juno).open(H, POEM, "never locked.\nShe hears")
         s.pg.wait_for_timeout(500)
         z = s.state()
@@ -393,6 +413,13 @@ with sync_playwright() as pw:
         s.tab("skribl")
         s.pg.wait_for_function("() => { " + AT + " return E._skriblInline.state().state === 'playing'; }")
         check("words that do not come say so on their paper, and the drawing is there, and plays", z["said"].startswith("The words didn\u2019t reach us.") and z["lit"] == [], json.dumps(z))
+        s.close()
+        s = See(b, juno)
+        s.pg.goto(BASE + f"/p/{H}", wait_until="load")
+        s.pg.wait_for_function("() => { " + AT + " return !!(T && T._two) && E._skriblInline.state().state === 'playing'; }")
+        s.pg.wait_for_timeout(900)
+        z = s.state()
+        check("a post opened as any other opens on its drawing, which plays", z["side"] == "skribl" and z["drawing"] == "playing" and z["lit"] == [], json.dumps(z))
         s.close()
         pid = post(poem, "me", words="Kept")
         s = See(b, juno).open(pid, POEM, "moss", wait=False)

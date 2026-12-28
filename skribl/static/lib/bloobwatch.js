@@ -93,7 +93,6 @@
     var out = [], pen = as.pens.reduce(function (m, p) { return Math.max(m, (p[1] + p[2]) / 2); }, 0);
     as.lines.forEach(function (r) {
       var s = text.slice(r.at[0], r.at[1]), run = (r.type || []).map(function (q) { return { x: q[1], n: q[0].length, l: 0, r: q[2] }; }), a = Infinity, b = -Infinity, c = 0, i;
-      if (r.at[1] <= from || r.at[0] >= to) return;
       for (i = 0; i < r.put.length; i += 3) {
         var one = { x: r.put[i + 1], n: 1, l: Infinity, r: -Infinity };
         as.letters[r.put[i]].forEach(function (l) { for (var k = 1, x = 0; k < l.length; k += 4) { x += l[k]; one.l = Math.min(one.l, x); one.r = Math.max(one.r, x); } });

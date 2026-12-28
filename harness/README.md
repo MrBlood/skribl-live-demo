@@ -2245,6 +2245,16 @@ stays a sleep.
   a tap does where the drawing was at rest and where it has been played, the
   paper on whole pixels at three densities, a page held up, their files not
   come. BLOOBREAD_ONLY=<n>[,<m>]; BLOOBREAD_ENGINE=webkit where there is one.
+  AND FINDING ONE, two of them. `verify_findbloob.py`, in process and in the
+  merge gate, takes seconds: who finds what (words just for their maker: every
+  address that searches, asked as a friend, an admin and somebody signed out,
+  answers to the letter as for words nobody wrote), how the words are read,
+  the line that is shown, See all, and a host's own search.
+  FINDBLOOB_ONLY=<n>[,<m>]. `verify_socialbloobs.py`, the site in a browser:
+  the rows on a phone, a desk and the narrowest phone, light and dark; the post
+  a row opens, its words lit where their ink is in every style, for how long,
+  and what is in the way of it (a wrapped drawing, words that do not come).
+  SOCIALBLOOBS_ONLY=<n>[,<m>].
 
 ## Where a suite's rationale lives
 

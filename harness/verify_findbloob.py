@@ -167,10 +167,10 @@ def _():
     check("words that go with their drawing are found by what they say: by a friend, by an admin, signed out, and by their maker, the same row on the page, as it is typed and in See all",
           all(w.finds("heron") == [line] for w in (juno, ada, nobody, mira)), str([w.finds("heron") for w in (juno, nobody, mira)]))
     page = juno.get("/search?q=heron").get_data(as_text=True)
-    check("...the line that was found, those letters lit, and whose drawing it is under it", lines(page) == [("The ", "heron", " stood")] and re.search(r'<span class="fb-by">Mira</span>', page) is not None, str(lines(page)))
+    check("...the line that was found, those letters lit, and whose drawing it is under it", lines(page) == [("The ", "heron", " stood")] and '<span class="fb-by"><span>Mira</span></span>' in page, str(lines(page)))
     art, _s = mira.share("A bittern in the reeds", art=True, title="Reeds")
     page = juno.get("/search?q=bittern").get_data(as_text=True)
-    check("...of art, its title and its artist", rows(page) == [(f"/p/{art}?bloob=2-9", "\u201cA bittern in the reeds\u201d, on the back of Reeds, art by Mira")] and '<span class="fb-by"><i>Reeds</i> · Mira</span>' in page, str(rows(page)))
+    check("...of art, its title and its artist", rows(page) == [(f"/p/{art}?bloob=2-9", "\u201cA bittern in the reeds\u201d, on the back of Reeds, art by Mira")] and '<span class="fb-by"><i>Reeds</i><span class="fb-mid">·</span><span>Mira</span></span>' in page, str(rows(page)))
 
     # Just for its maker.
     pid, sid = mira.share("Nobody knows about the cormorant", "me", words="A quiet one")
