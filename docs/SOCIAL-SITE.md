@@ -8696,4 +8696,8 @@ back of a drawing in the Pad or Flip can go in its post.
 THE SWITCH. On. `SKRIBL_SOCIAL_BLOOBS=0` in the site's settings (`compose.py`
 takes_bloobs) puts it away with no deploy: the editors are as they were and the
 Pad's own sheet says that the words stay; what posts have already is read as
-before. (`harness/verify_bloobpost.py`, `harness/verify_bloobread.py`.)
+before. Nor are they offered where Skribl is not told who the site's people are
+(SKRIBL_CSRF_PROTECT off): words just for their maker could be read by nobody.
+(`harness/verify_bloobpost.py`, `harness/verify_bloobread.py`; what a phone does
+with them, `cal/lab-iphone-engine` harness/lab/iphone; the deploy,
+`harness/tools/rehearse.py`.)

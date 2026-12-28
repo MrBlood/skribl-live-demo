@@ -2076,7 +2076,13 @@ same player with its own line under them ("Written in 16 sec"), and still words:
 chosen, copied as they were typed, and read aloud. What that takes (three small
 files and a sheet) is linked and fetched for such a box alone; a page of drawings
 without words pays nothing. It wants the drawing's line (`line=True`), and a
-drawing you build yourself (`api`) has none.
+drawing you build yourself (`api`) has none. A tall drawing's box is at least as
+wide as its two tabs and a round corner each side (195px); where you give the
+box a height it must keep, say `min-width: 0`, and its tabs are smaller instead.
+
+**Skribl has to know who is asking** (`current_user_id`): words just for their
+maker are read at Skribl's own address, and where it is told of nobody they
+could never be read again. A host that does not tell it should not say `bloob`.
 
 `skribl:turned` comes from the box, bubbling, as it lands on its other side,
 `detail.side` `"bloob"` or `"skribl"`; `player.up()` is the player of the side
