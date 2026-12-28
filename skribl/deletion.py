@@ -104,6 +104,7 @@ import hmac
 
 from .models import (SkriblPost, SkriblPostMedia, SkriblReport, normalise_user_id,
                      session, visibility_held, visibility_values)
+from .bloobs import drop_bloob
 from .papers import drop_paper
 from .pictures import drop_pictures
 
@@ -276,9 +277,11 @@ def _drop_row(post):
     # Its pictures too (pictures.py), and its wrapping paper (papers.py): the
     # picture IS the drawing, and the paper the artist's own drawing, so a row
     # left behind is the drawing kept after "delete". The FK says CASCADE;
-    # the note above says why that is not relied on.
+    # the note above says why that is not relied on. And its words (bloobs.py):
+    # what somebody wrote is gone when they say it is.
     drop_pictures(post.id)
     drop_paper(post.id)
+    drop_bloob(post.id)
     s.delete(post)
     s.flush()
 

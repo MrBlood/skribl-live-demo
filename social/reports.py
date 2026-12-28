@@ -69,8 +69,9 @@ def queue():
     Each card: kind, target, who (the person it is about, or None), what
     (the post or drawing, or None), reasons [(words, count)], count, notes
     [(who wrote it or None, the note)], reporters (names, or "somebody signed
-    out" / "somebody through Skribl's own report"), child, latest."""
-    from skribl import describe_posts, list_reports
+    out" / "somebody through Skribl's own report"), child, latest; and of a post
+    or a drawing, bloob: what the back of its paper says, or None (_bloob)."""
+    from skribl import describe_posts, list_reports, read_bloob
     sess = site().session()
     cards = {}
 
@@ -146,6 +147,7 @@ def queue():
             # A quote of words alone (reposts) has no drawing: its words, and whose.
             c["poster"] = url_for(site_bp() + ".skribl_poster", public_id=p.skribl_id) if p and p.skribl_id else None
             c["url"] = url_for("social.post_page", public_id=p.public_id) if p else None
+            c["bloob"] = _bloob(read_bloob, p.skribl_id if p else None)
         elif c["kind"] == "comment":
             # A COMMENT'S CARD (phase 2): its words, whose it is, and a link to
             # it on its page: its post's, or its drawing's.
@@ -168,6 +170,7 @@ def queue():
             c["who"] = people.get(str(sk.get("user_id") or ""))
             c["what"] = sk or None
             c["poster"] = url_for(site_bp() + ".skribl_poster", public_id=c["target"])
+            c["bloob"] = _bloob(read_bloob, c["target"])
             c["url"] = (url_for("social.bloob_page", skribl_id=c["target"])
                         if str(sk.get("user_id") or "").startswith(PERSON_PREFIX) else
                         url_for(site_bp() + ".skribl_player", public_id=c["target"]))
@@ -175,6 +178,15 @@ def queue():
     from .models import as_utc
     out.sort(key=lambda c: (not c["child"], -(as_utc(c["latest"]).timestamp() if c["latest"] else 0)))
     return out
+
+
+def _bloob(read, skribl_id):
+    """What the back of a reported drawing's paper says, whole, where everybody
+    who sees it can read it (Skribl's read_bloob, asked as somebody signed
+    out): words can hurt, and whoever answers a report reads them. None where
+    there are none, and one just for its maker is as none: nobody else has
+    seen it."""
+    return ((read(skribl_id) or {}).get("text") if skribl_id else None) or None
 
 
 def site_bp():

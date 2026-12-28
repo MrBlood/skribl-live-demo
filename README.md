@@ -157,6 +157,7 @@ harness/                   Browser test suites (Playwright) + release tooling
 | `/manifest.webmanifest` | The web app manifest a Home Screen install reads: name, icons, colours and where it opens. |
 | `GET /media/<key>` | Serve a content-addressed blob. |
 | `/s/<id>` | The public player a shared link opens. |
+| `/s/<id>/bloob.json` | The words on the back of a post's paper, its Bloob (bloobs.py), for whoever turns it over. |
 | `/s/<id>/card.png` | The share-card image link unfurls use. |
 | `/s/<id>/paper` | The drawing's wrapping paper alone (skribl/papers.py), which the link page lays over the drawing until Play. |
 | `/s/<id>/paper.json` | The recording one of the artist's own papers draws itself from (Wrap, step 3, Before Play; skribl/papers.py), which the link page plays into the paper when it first comes into view. |
