@@ -819,6 +819,16 @@ with sync_playwright() as pw:
             lay.append(p.pg.evaluate("() => { const t = document.getElementById('flipChip').getBoundingClientRect(), s = document.getElementById('modeTab').getBoundingClientRect(), m = document.querySelector('.mode-side[data-side=\"bloob\"]').getBoundingClientRect(), at = document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2); return [Math.max(t.top - s.bottom, s.top - t.bottom), document.getElementById('modeTab').classList.contains('away'), !!at && !!at.closest('.mode-side'), t.width > 40]; }"))
             p.turn()
             p.ctx.close()
+        # BEFORE IT IS EVER SEEN: put there a frame late, it hopped out from under them on a busy phone, and a press on its Undo fell on Bloob, where Undo had been.
+        first = []
+        for kw in (PHONE, DESK):
+            p = Flip(b, **kw)
+            p.pg.wait_for_timeout(400)
+            first.append(p.pg.evaluate("""() => { const q = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; const at = () => { const t = document.getElementById('flipChip').getBoundingClientRect(), s = document.getElementById('modeTab').getBoundingClientRect();
+              return Math.max(t.top - s.bottom, s.top - t.bottom); }, soon = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = ok; c.port2.postMessage(0); });
+              chip('New. Undo?'); return soon().then(() => { const one = at(); chip('Said over it'); return soon().then(() => { window.requestAnimationFrame = q; return [one, at()]; }); }); }"""))
+            p.ctx.close()
+        check("...and it is there from the first, before a frame is painted, and so is one said over another", all(v >= -6.1 for f in first for v in f), json.dumps(first))
         # ...nor is a hint: the first visit's "New here?" hung over half of Bloob on a phone, and one said in the middle of a desk is where the tabs are.
         for kw, say in ((PHONE, None), (DESK, "SkriblHints.show('a hint of this row', 'Drag anywhere to move the drawing. The faint page beneath is your reference.')")):
             c = b.new_context(**kw)

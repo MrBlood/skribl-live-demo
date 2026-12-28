@@ -80705,3 +80705,13 @@ empty, the 2 in a hundred): "Yes".
 
 AGAINST THE PILLARS: powerful, a flip can have words too, in the same five hands; playful, the pages run off with the cat and come back with her; simple, the same two tabs in the same place, and nothing
 new to learn; kind, no page is ever touched by the words, and nothing written is lost. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes, as in the Pad: what they made move, and what it meant.
+
+## After v331 -- What is said stands under the two tabs before it is ever seen (Dec 27, 7:05 to 7:15 PM)
+
+THE WHOLE RUN OF THE BLOOB IN FLIP, asked for before it went in, had one red of twenty-nine: `verify_twotabs2`, New undone in Flip, the copy set aside still there at the next visit. It read as something lost by New's
+Undo. It was a press that missed. With two tabs on Flip's paper what is said is moved out from under them (`lib/modetab.js` under), and it was moved A FRAME AFTER IT APPEARED: "New... Undo" stood on the tabs first
+and then 26px lower. The check read where Undo was and pressed there; on a machine whose frame was late, Bloob was there by then, and the paper turned over.
+
+MADE TO HAPPEN before its mend, the page's frames held up a tenth of a second: Undo at 89, then at 115. A PERSON WOULD HAVE SEEN IT TOO, on a phone with a lot to do: words that hop as they come. And it was the Pad's as
+much as Flip's, live since this afternoon. It is moved in the same moment it is said now, before anything is painted. A row each in `verify_flipbloob` and `verify_padbloob`, in a page whose next frame never comes: red
+without it (24px onto the tabs), green with it, for what is said and for one said over another. The check that went red is as it was.
