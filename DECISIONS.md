@@ -81073,3 +81073,26 @@ NOT TESTED: on a phone. How smooth each is on the owner's own is theirs to say. 
 WHAT IT WOULD DO TO THE PAD AND FLIP: the same for both, from the one module. A flip has a drawing on every page: whose lines become the words (the page one is on, most likely) is to be drawn before it is said.
 AGAINST THE PILLARS: powerful, one ink in two shapes; playful, a line to pull, paint to brush; simple, a name to touch; kind, nothing covers the drawing, and it comes back line by line. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? The first of them more than any: what they drew and what they meant are the same lines, under their own name.
 NOTHING IS BUILT. The tabs stay until the owner says.
+
+## After v331 -- Skribl and Bloob, signed, and five more, mocked (Dec 28, 7:45 to 8:20 AM; waiting on the owner)
+
+THE OWNER, Dec 28, about 7:40 AM, to the five in their own ink (kept on one line, as typed): "I like them all.  I still want more and also do several drawings in the signature style so I can see how it looks with other drawings"
+SO TWO THINGS, on one page: the signature on seven other drawings, and five more ways. "Skribl and Bloob, signed": https://claude.ai/artifact/1xpqXokrpEw1YwZHJBYGNf (the owner's alone), with pictures of the sixteen kept, each leading back to its page. Its source: `cal/lab-iphone-engine`, harness/lab/museum/signed.
+
+THE SIGNATURE, ON SEVEN OF HOW IT WORKS' OWN DRAWINGS, recorded in the real Pad, picked to be hard on it: the snail (one single line, so one line writes the words), the cat (three whiskers a side), the jellyfish (watercolour, on a tall paper), the pug (a brushed coat), the skull (solid black), the butterfly (Mirror) and the footballer
+(fifty-three short lines). Each has words and a name of its own, in the hands the Pad writes with. Then all of them ON A HOME THAT SCROLLS, in the owner's own phone frame, any name to be touched.
+WHAT THE SEVEN SAID, before anybody had to wonder: it holds for all of them. PAINT HAS NO LINE TO LIFT: a wash fades to a breath of itself and the ink over it becomes the words (what a photo would do too). A FILL IS A SCRIBBLE, so it unwinds. A drawing's colour goes with its lines and turns to the words' own ink as they land. What is drawn finely has to be
+followed finely: a long line given to a short word was a polygon the moment it moved, so a thread is as fine as the finer of the two asks.
+FIVE MORE, on the house, so they can be compared:
+14. THE COLOURS OF AN EVENING, CAL'S PICK OF THE FIVE. The stars are there all day and nobody can see them. A finger across, or the first star touched, and the sky goes through its evening, the drawing becomes a silhouette, and the words come out as stars do, each letter written from its own star. AGAINST IT: starlight, whatever ink the words were in.
+15. STILL WATER. Touched anywhere, rings go out from the finger and the drawing is the words when the water is calm. The only one with nothing at all to look for. AGAINST IT: a touch on a post pauses the drawing today.
+16. THE TIDE. A line of water breathes at the paper's foot; touched or pulled up it comes in over the drawing, and goes out from the words. AGAINST IT: it covers the very foot of a drawing, and something always moves.
+17. THE FLIPBOOK. A few pages under the drawing, a corner to flick, and the lines change a page at a time, each page drawn again by hand. It is the signature's own idea as Flip would do it.
+18. THE WIND. Now and then every line leans and stands up again; brushed the way it blows, they let go, stream, and settle as words. The signature's ink, moving another way.
+MEASURED, the thing to touch, then the words at their hardest: a signature 5.9, and 12.4 in dark ink, 6.0 in violet; evening 4.8, 6.2; tide 4.3, 15.0; wind 4.8, 15.0; water and flipbook 15.0. The tabs: 6.7, 15.0.
+CAL'S PICK OF THE TWENTY-ONE IS STILL THE SIGNATURE, and more so for having been tried on the seven.
+FOUND BY LOOKING AT THE PICTURES, AND NOT BY THE CHECK: a name touched while its drawing stood quite still threw away the canvas its ink moves on, so the words were simply there; every row of the check had passed, since it asked where things were. It asks now how much is painted in the air half way (0% on that version, red six times in seven; 2 to 19% mended).
+PRESSED in the iPhone's engine before the owner saw it (WebKit on GitHub, 52323128888), light and dark: a hundred rows and none wrong.
+NOT TESTED: on a phone. NOT DRAWN YET: a flip, BloobToob, full screen, writing with the keyboard up, a photo, a very long drawing.
+AGAINST THE PILLARS: powerful, any drawing at all; playful, a pug's coat coming off like wool; simple, a name to touch; kind, every one of them can be come back from the way it was gone to. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Their own name is the way from what they drew to what they meant.
+NOTHING IS BUILT. The tabs stay until the owner says.
