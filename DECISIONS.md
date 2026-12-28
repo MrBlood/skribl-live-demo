@@ -80945,7 +80945,7 @@ are beside them. The drawing and the poem are recordings made in the real Pad on
   tried; the brand's full violet was too loud beside a drawing, so it is lilac. In the Pad a wide paper gives up 3% for its rolls.
 - THE SMALL PICTURE. The first line hangs under the drawing in its own hand, so the words are met before anything is pressed. Pressed, the two trade places, and the drawing hangs small over its words. 30px more on a post than the tabs, 26 on a card.
 - A BRASS TITLE PLATE under the paper was made too and left out: beside the others it looked like a luggage tag.
-MEASURED, on the ground each stands on: the name to press 7.6:1 in light and 9.9:1 in dark (the lilac tab: 6.7), the name you are on 15.6 and 16.5, the poem over the faint drawing 11.7.
+MEASURED, on the ground each stands on: the name to press 7.6:1 in light and 9.9:1 in dark (the lilac tab: 6.7), the name you are on 15.5 and 16.6, the poem over the faint drawing 11.8.
 WHAT IT WOULD DO TO THE PAD AND FLIP: the same for both, from the one module. ONE PLACE EACH WAY IS NOT DRAWN YET: Flip, a tall drawing, BloobToob, full screen, writing with the keyboard up. They are drawn once a way is picked.
 FOUND BY THE iPHONE'S ENGINE, before the owner saw it: pulling the silk chose the page in blue; and a drawing pressed half drawn hung over its words as an empty picture (it is whole now, there and behind the light).
 AGAINST THE PILLARS: powerful, a drawing and its words on one canvas; playful, a lamp to press, silk to pull; simple, two words say what there is; kind, what somebody drew stays under what they wrote. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes: they see what they made while they say what it meant.
