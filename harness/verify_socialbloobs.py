@@ -304,20 +304,20 @@ with sync_playwright() as pw:
             check(f"the word that was found is lit where its ink is, to a pixel or two either side ({name})", len(z["lit"]) == 1 and all(.4 <= p <= 5 for p in pad) and (left or right) and (not left or x - left[1] > .8) and (not right or right[0] - x - w > .8) and h < 45, json.dumps([pad, z["lit"], inside, left, right]))
             s.close()
         # A part of a word, and one after what no hand has a letter for.
-        text = "Caf\u00e9 \u2615\U0001f33f\u2615 and moss"
+        text = "a \u2615\U0001f33f\u2615 b moss"
         pid = post(write(text, LOOKS["print"]), words="Coffee")
-        box = {}
-        for find in ("moss", "oss", "mos", "os", "and"):
+        box, ink = {}, {}
+        for find in ("moss", "oss", "mos", "os", "b"):
             s = See(b, juno).open(pid, text, find)
             s.pg.wait_for_timeout(350)
             l, t, w, h = s.state()["lit"][0]
             box[find] = [round(l, 1), round(l + w, 1)]
-            if find == "moss":
-                ink = s.pg.evaluate(INK, [l, t, w, h])
+            if find in ("moss", "b"):
+                ink[find] = [round(v, 1) for v in s.pg.evaluate(INK, [l, t, w, h])]
             s.close()
         m = box["moss"]
-        check("part of a word is lit and no more of it, counted past letters no hand has as a browser counts them", .4 <= ink[0] - m[0] <= 5 and .4 <= m[1] - ink[1] <= 5 and box["oss"][0] > m[0] + 8 and near(box["oss"][1], m[1]) and near(box["mos"][0], m[0]) and box["mos"][1] < m[1] - 5
-              and near(box["os"][0], box["oss"][0]) and near(box["os"][1], box["mos"][1]) and box["and"][1] < m[0], json.dumps([box, ink]))
+        check("part of a word is lit and no more of it, counted past letters no hand has as a browser counts them", all(.4 <= ink[k][0] - box[k][0] <= 5 and .4 <= box[k][1] - ink[k][1] <= 5 for k in ink) and box["oss"][0] > m[0] + 8 and near(box["oss"][1], m[1]) and near(box["mos"][0], m[0]) and box["mos"][1] < m[1] - 5
+              and near(box["os"][0], box["oss"][0]) and near(box["os"][1], box["mos"][1]) and box["b"][1] < m[0], json.dumps([box, ink]))
         s = See(b, juno).open(H, POEM, "never locked.\nShe hears")
         s.pg.wait_for_timeout(500)
         z = s.state()
