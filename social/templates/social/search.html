@@ -32,12 +32,12 @@
 {% set recent_key = 'blooby.search.v1' ~ (('.' ~ me.handle|lower) if me else '') %}
 {% from 'social/_gallery.html' import gallery_tile, gallery_words with context %}
 {% from 'social/_follow.html' import follow_sheets with context %}
-{% from 'social/_people.html' import people_box, people_rows with context %}
+{% from 'social/_people.html' import people_box, people_rows, bloob_rows with context %}
 {% from 'social/_post.html' import post_card, post_sheets, post_words with context %}
 {% from 'social/_likes.html' import like_sheets with context %}
 {% from 'social/_safety.html' import safety_sheets with context %}
 {% from 'social/_mute.html' import mute_parts with context %}
-{% set who_title = {'people': 'People', 'posts': 'Posts'}.get(who, 'Search') %}
+{% set who_title = {'people': 'People', 'posts': 'Posts', 'bloobs': 'Bloobs'}.get(who, 'Search') %}
 
 {% block title %}{{ brand.page_title(who_title) }}{% endblock %}
 {% block top %}
@@ -79,6 +79,12 @@
   <p class="feed-none gal-none" data-gal-none="posts"{% if posts %} hidden{% endif %}>No posts match that. Try part of a word or a name.</p>
   <button class="btn btn-wide feed-more" type="button" data-gal-next="{{ next or '' }}"{% if not next %} hidden{% endif %}>Load more</button>
 </div>
+{% elif who == 'bloobs' %}
+<div class="gal-swap" data-gal-swap data-who="{{ who }}" data-more="{{ more_url }}" data-explore="{{ url_for('social.search') }}" data-recent-key="{{ recent_key }}">
+  <ul class="fp-list" data-gal-grid aria-label="Bloobs">{{ bloob_rows(bloobs) }}</ul>
+  <p class="feed-none gal-none" data-gal-none="bloobs"{% if bloobs %} hidden{% endif %}>No Bloob says that. Try fewer words.</p>
+  <button class="btn btn-wide feed-more" type="button" data-gal-next="{{ next or '' }}"{% if not next %} hidden{% endif %}>Load more</button>
+</div>
 {% elif who %}
 <div class="gal-swap" data-gal-swap data-who="{{ who }}" data-more="{{ more_url }}" data-explore="{{ url_for('social.search') }}" data-recent-key="{{ recent_key }}">
   <ul class="fp-list" data-gal-grid aria-label="People">{{ people_rows(people) }}</ul>
@@ -95,10 +101,10 @@
     <ul class="fp-list" data-recent-list></ul>
   </section>
   <p class="feed-none rs-none" data-recent-none hidden>Find people, posts and drawings.</p>
-  <div class="fp-box" data-fp-box>{% if q %}{{ people_box(people, people_more, q, 'social.search', posts, posts_more) }}{% endif %}</div>
+  <div class="fp-box" data-fp-box>{% if q %}{{ people_box(people, people_more, q, 'social.search', posts, posts_more, bloobs, bloobs_more, tiles|length > 0) }}{% endif %}</div>
   <div class="gal-grid" data-gal-grid>{% for t in tiles %}{{ gallery_tile(t) }}{% endfor %}</div>
-  <p class="feed-none gal-none" data-gal-none="search"{% if tiles or not q or people or posts %} hidden{% endif %}>Nothing matches that. Try part of a word or a name.</p>
-  <p class="feed-none gal-none" data-gal-none="search-people"{% if tiles or not q or not (people or posts) %} hidden{% endif %}>No drawings match that.</p>
+  <p class="feed-none gal-none" data-gal-none="search"{% if tiles or not q or people or posts or bloobs %} hidden{% endif %}>Nothing matches that. Try part of a word or a name.</p>
+  <p class="feed-none gal-none" data-gal-none="search-people"{% if tiles or not q or bloobs or not (people or posts) %} hidden{% endif %}>No drawings match that.</p>
   <button class="btn btn-wide feed-more" type="button" data-gal-next="{{ next or '' }}"{% if not next %} hidden{% endif %}>Load more</button>
 </div>
 {#  A recent search's row, for search.js to fill: words searched, and a

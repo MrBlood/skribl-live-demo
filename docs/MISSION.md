@@ -133,7 +133,7 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-233 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+234 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
 one added Dec 12 (the Studio), three Dec 13 (blooby.app only), three Dec 19
 (a drawing's words, the .bloob; tidying before a new session; a key for a
 certificate of authenticity), three Dec 20 (questions about direction:
@@ -149,8 +149,9 @@ while people watch, section 6; the question of the three days, section 7,
 5; the question of that morning, section 7, 23), one Dec 25 (a button
 tells its outcome, section 4), four Dec 26 (max effort, always, one of them
 said Dec 20, section 5; letters that are Blooby, section 3;
-the question of that evening, section 7, 24), and one Dec 27 (the words' editor
-as an art form of its own, section 1).
+the question of that evening, section 7, 24), one Dec 27 (the words' editor
+as an art form of its own, section 1), and one Dec 28 (a high class museum,
+section 3).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold. The other files are edited above their lines, so
 a `FUTURE.md:2398` or a `WORKING-AGREEMENTS.md:93` is read at the commit of
@@ -158,7 +159,7 @@ the day it was gathered (`git show 34ebff6b:FUTURE.md | sed -n 2398p`): Dec 1
 `34ebff6b`; Dec 12 `a20b6eb5`; Dec 13 `ed379353`; the Dec 19 quotes' FUTURE.md
 lines, settled Dec 20, `f7a6aa01`. Checked Dec 21: all ninety-seven such
 citations read right there. Dec 21's own name a section (`FUTURE.md` 6bc) or
-a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.md line; Dec 23's name a section (`FUTURE.md` 6aw); Dec 24's name DECISIONS.md lines; Dec 25's and Dec 26's name a DECISIONS.md entry; Dec 27's names a section (`FUTURE.md` 6az).
+a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.md line; Dec 23's name a section (`FUTURE.md` 6aw); Dec 24's name DECISIONS.md lines; Dec 25's, Dec 26's and Dec 28's name a DECISIONS.md entry; Dec 27's names a section (`FUTURE.md` 6az).
 
 ### How to read this
 
@@ -327,6 +328,7 @@ a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.m
 
 - "I want everything to pop, crisp and luxurious.. no dingy. Colorful but not cartoonish. Premium but kind and fun. Artistic, clean, and kind (like a sophisticated hippy)." — Nov 16 — `DECISIONS.md:45292` (also `WORKING-AGREEMENTS.md:243`)
   - Then: "look back at this session and the one before", and of the assessment, "d2 is what got me thinking" — Nov 16 — `DECISIONS.md:45294`
+- Of the two tabs, Pad and Bloob: "I'm not sure the tabs are the best looking way to show pad/bloob.  What other ways?  Be very creative and luxury like a high class museum?" — Dec 28, about 3:48 AM — `DECISIONS.md`, "Skribl and Bloob, without tabs"
 - "Think as an Apple engineer with a team." — (undated) — `WORKING-AGREEMENTS.md:226`
 - Of panels in a colour block: "fun and premium"; of the first, quieter mocks, "everything looks the same" (the record does not name the speaker of these three words); then "build it, menu stays neutral" — (undated; after v320) — `DECISIONS.md:13944`
   - Later, taking it out again: "I might want it back. I just don't want to bloat the app now" — (undated; after #339) — `FUTURE.md:712`

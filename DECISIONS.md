@@ -80930,3 +80930,94 @@ BRANCHES THE OWNER CAN DELETE (only they can): the older ones the last handoffs 
 in. KEEP: cal/lab-iphone-engine, cal/speed-rigs, cal/less-to-do-at-the-start.
 
 THE NEXT SESSION'S FIRST MESSAGE is in docs/NEXT-SESSION.md.
+
+## After v331 -- Skribl and Bloob, without tabs: three museum ways, mocked (Dec 28, 3:48 to 4:20 AM; waiting on the owner)
+
+THE OWNER, Dec 28, about 3:48 AM, the night the Bloob could first be posted and read (kept on one line, as typed): "I'm not sure the tabs are the best looking way to show pad/bloob.  What other ways?  Be very creative and luxury like a high class museum?"
+WHAT WOULD CHANGE: the pair of tabs on the paper's top edge (Pad and Bloob, Flip and Bloob, Skribl and Bloob on a post). They were the owner's own pick on Dec 27 ("I like the tabs, but make them good"); seen on their phone, two folder tabs crowding a title.
+
+THE MOCK, "Skribl and Bloob, without tabs": https://claude.ai/artifact/PrPeL2wDHwhTjNsZRxfKAJ (the owner's alone). Each way at full size to press, then a phone in the owner's own frame (Home, a post, the Pad), light and dark, and a post on a computer; the tabs as they
+are beside them. The drawing and the poem are recordings made in the real Pad on the practice site. Its source: `cal/lab-iphone-engine`, harness/lab/museum.
+- HELD TO THE LIGHT, CAL'S PICK. A museum's brass picture lamp over the paper, the two names at its two ends. Press Bloob and the light comes from behind: the drawing goes faint, in lilac, and its words write themselves over it. WHY: the drawing never leaves, which is the
+  owner's first word on it ("they partner on the canvas", Dec 26); it is what Draw back does already, theirs faint under your pen; nothing moves and nothing lies on the drawing at rest; it takes no more room than the tabs; and it is the least to build, since the words' paper already lies
+  over the drawing and has only to let it through. AGAINST IT: words over a picture are a little less clean than on bare paper, and a photo would have to be fainter still.
+- THE SCROLL. One long paper, as a painting and the poem about it are in the old collections: a silk roll with gold ends at the side that is still rolled up, a bare gold rod at the other. Pressed, or pulled with a finger, it rolls on. The pen's own wave is woven in the silk. Four silks were
+  tried; the brand's full violet was too loud beside a drawing, so it is lilac. In the Pad a wide paper gives up 3% for its rolls.
+- THE SMALL PICTURE. The first line hangs under the drawing in its own hand, so the words are met before anything is pressed. Pressed, the two trade places, and the drawing hangs small over its words. 30px more on a post than the tabs, 26 on a card.
+- A BRASS TITLE PLATE under the paper was made too and left out: beside the others it looked like a luggage tag.
+MEASURED, on the ground each stands on: the name to press 7.6:1 in light and 9.9:1 in dark (the lilac tab: 6.7), the name you are on 15.5 and 16.6, the poem over the faint drawing 11.8.
+WHAT IT WOULD DO TO THE PAD AND FLIP: the same for both, from the one module. ONE PLACE EACH WAY IS NOT DRAWN YET: Flip, a tall drawing, BloobToob, full screen, writing with the keyboard up. They are drawn once a way is picked.
+FOUND BY THE iPHONE'S ENGINE, before the owner saw it: pulling the silk chose the page in blue; and a drawing pressed half drawn hung over its words as an empty picture (it is whole now, there and behind the light).
+AGAINST THE PILLARS: powerful, a drawing and its words on one canvas; playful, a lamp to press, silk to pull; simple, two words say what there is; kind, what somebody drew stays under what they wrote. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes: they see what they made while they say what it meant.
+NOTHING IS BUILT. The tabs stay until the owner says.
+THE OWNER, at 6:06 AM, with the three before them: "still not decided on the pad/bloob toggle". So none is picked, and none is turned down.
+
+## After v331 -- Finding a Bloob: Search finds what a drawing says on its back (FUTURE.md 6az, step 5; Dec 28, 3:40 to 5 AM)
+
+THE OWNER, Dec 28, 6:06 AM, to its pictures and to putting it on Blooby: "I like the search". Taken as their yes, and said back to them so before it went in.
+
+THE LAST STEP OF THE FIVE. Until now somebody who remembered a line of a poem had no way back to it: Search said "No drawings match that." with four people's words in front of it.
+
+WHAT SOMEBODY MEETS. On Search, after People and Posts and right over the drawings, "Bloobs": a row each, the drawing small, THE LINE THAT WAS FOUND with the words of the search lit in lilac, and under it the title and whose it is; two of them and See all, as Posts are.
+Pressed, the post opens: its drawing first, as ever, and the paper goes over to the words by itself, whole, with the found ones lit on their own ink until they are written out. The drawing plays by itself the first time it is turned back to.
+
+NEVER ONE THAT IS JUST FOR ITS MAKER, EXCEPT FOR ITS MAKER. Hers says "Just for you", with a lock, so nobody has to wonder who else is shown it. To a friend, an admin and somebody signed out, every address that searches answers for those words, to the letter, as it does for words nobody ever wrote.
+
+WHAT WAS DECIDED ON THE WAY, each Cal's until the owner says otherwise:
+- READ AS SOMEBODY REMEMBERS THEM. Nobody types a poem's commas or knows where its lines ended; a phone's keyboard curls an apostrophe, a desk's leaves it straight, and somebody in a hurry leaves it out. All of that is put aside, in the words and in what is asked: "knocked i dont" finds
+  "knocked. / I don’t". Accents are not, yet: that is so of posts and titles too, and is one change for all of Search.
+- BY WHAT THEY SAY AND NOTHING ELSE. A name finds its person and what they drew, as before; if it found their Bloobs as well, one name would fill the page three times.
+- A SECTION OF ROWS, NOT A MARK ON A TILE. The owner's word on small pictures stands ("it looks cheap on the gallery page"), and a tile that says nothing of why it was found reads as a mistake.
+- THEY ARE DRAWINGS, so where no other is found the page neither heads an empty "Drawings" nor says there are none.
+- THE GALLERY'S BOX IS AS IT WAS: a wall of pictures, found by name. So is the Studio's own box: it looks through names. Whether it should look through your words too is a question for the owner, and a small piece.
+- NO TABLE AND NO COLUMN. The words are read where they lie. It is a small site's search; when there are thousands of them it wants a column of its own, and the seam's name and shape stay.
+
+FOUND ON THE WAY, before anybody met one: the light was measured on the unseen text over the ink and sat a hair to the left of the hand, so it is measured on the ink itself (`lib/bloobwatch.js` spot); an outlined hand's was too narrow; words that did not reach the phone had the light on the
+sentence that says so; and a long title pushed "Just for you" off the end of its line, the one thing there that must never be cut. ITS SUITE COUNTED WRONGLY TOO, in its first hour, as `verify_bloobpost` had the night before: 56 of 56 with six red rows above it. The runners have caught that since; it was read.
+
+SHOWN RED: a hundred and three breaks, each on a copy: `verify_findbloob.py` (59 rows, in the merge gate), `verify_socialbloobs.py` (55, in a browser). Fourteen stayed green at first: one was a line nothing needs, and it is out, as three others had gone before it; the rest have rows that go red without them. Both suites on PostgreSQL as well, its letters ordered as
+CI's are.
+
+THE WHOLE BATTERY ON ITS BRANCH (GitHub, 52289904463, on 686e5fcf): twenty-five jobs green and four red, over three rows. ONE WAS THIS PIECE'S: the files a drawing with words loads grew by 2,280 bytes, and their ceiling is raised with its reason (`verify_jsstrip.py`, 29,421). ONE A CHECK'S OLD RACE, in `verify_bloobpost`
+on a PostgreSQL lane: it heard the site's answer a moment before the post was written down, and asked for the words too soon; made to happen by a commit held up for a second, red with the same words, and green mended (it keeps an answer once it has gone out). ONE A LOOK HELD UP on a busy
+machine, `verify_musictall`'s glide within 400 ms ("a look held 382ms"), nothing this touches.
+
+WHAT IT DOES TO THE PAD AND FLIP: nothing in either. What they draw and write is found alike.
+AGAINST THE PILLARS: powerful, a line somebody half remembers leads back to the drawing it was written behind; playful, the paper turns over to it by itself; simple, the words you typed are lit in both places; kind, what is just for you is found by you, and says so. DOES IT HELP SOMEBODY BECOME MORE FULLY
+THEMSELVES? Yes: what they wrote to themselves can be come back to.
+
+## After v331 -- Handoff, Dec 28, before dawn: finding a Bloob; then how a drawing and its words are shown
+
+WHERE THINGS STAND. One session, opened 3:34 AM on the small hours' note, at max throughout; its conversation was shortened once.
+- THIS ENTRY CAME IN WITH #1586: finding a Bloob, the last of FUTURE.md 6az's five steps, on the owner's "I like the search", and the record of the three museum ways. Nothing else merged.
+- MAIN'S RUNS: the one before this (52269535098, #1585's) was read at 3:40 AM, every job green, and it closed the red after #1583. AFTER THIS ONE: read it first, every job.
+- THE LIVE SITE, from outside, at 3:40 AM: 235 of 235 scripts and styles were main's, `/healthz` said ok, and a stranger saw only "Coming soon.". NOT SEEN: the owner's own signed-in pages.
+- NOT SEALED since v331.
+
+WHAT THE OWNER SAID, all of it:
+- Dec 28, about 3:48 AM: "I'm not sure the tabs are the best looking way to show pad/bloob.  What other ways?  Be very creative and luxury like a high class museum?"
+- 6:06 AM, to finding's pictures, the three ways, and the offer of a fresh session: "I like the search still not decided on the pad/bloob toggle.  Should we start a new session?  I see we've compacted again.  When is good?" Told: yes, as soon as finding is in, and
+  it would be opened for them.
+THEY HAVE NOT SAID YET HOW EITHER BLOOB FEELS ON THEIR PHONE: docs/DEVICE-CHECKLIST.md, the Pad's, Flip's, "Posting a Bloob, and reading one" and "Finding a Bloob".
+
+OPEN, IN THE OWNER'S ORDER:
+1. WHAT THEY SAY OF THE BLOOB ON THEIR PHONE: mended before anything else is begun.
+2. HOW A DRAWING AND ITS WORDS ARE SHOWN, instead of the tabs: "Skribl and Bloob, without tabs", above. THEY HAVE SEEN THE THREE AND ARE "still not decided". Ask once what is missing, with the page beside the question; if none of them is it, others are drawn, and nothing is built meanwhile. Once one is picked: drawn first where it has not been (Flip, a tall drawing, BloobToob, full screen, writing with the keyboard up), pressed in the iPhone's
+   engine, shown; built after a yes. WHERE IT GOES: the tabs are cut, inked and glided by `skribl/static/lib/papertabs.js`, look as `skribl/static/papertabs.css` says, and are written once, `paper_tabs` in `_skribl_mode_tab.html`. `lib/modetab.js` stands them on an editor's paper and `lib/bloobside.js` turns
+   it over; `lib/twosides.js` is a post's and a card's, `lib/linksides.js` the link page's, `lib/postsheet.js` the Post sheet's picture. Their suites: `verify_padbloob`, `verify_flipbloob`, `verify_bloobread`, `verify_bloobpost`, `verify_socialbloobs`, `verify_jsstrip` (what a drawing with words may weigh), CI's
+   `webkit_smoke.py`, and all that WORKING-AGREEMENTS names for what stands on the paper's edge. IF IT IS THE LIGHT: the words' own box lies over the drawing already and is let through (about 85% paper in the mock); what shows under them is always the whole drawing, never the half it had got to; a dark paper keeps its colour; a
+   photo is fainter still. A row of Search that opens a post on its words goes over by the same press.
+3. TWO QUESTIONS, SMALL: whether the Studio's own box should look through your words too (it looks through names); and whether accents should be put aside, in all of Search at once.
+4. SMALL, SEEN AND NOT TOUCHED, from the last handoff: a drawing with words added to a post shows no sign of them in Make itself, only on the sheet before it; and leaving full screen on a tall drawing's own page comes back to the page's top.
+5. LATER, as before: the rest of the trimming (`cal/less-to-do-at-the-start`), and Flip asking the store again by itself (FUTURE.md 6bi 5).
+
+LEARNED, beyond the entries' own:
+- A CHECK THAT LISTENS FROM INSIDE THE SITE HEARS AN ANSWER BEFORE IT IS TRUE. `after_request` runs before the site's own commit; what it heard is kept with `resp.call_on_close`, once the answer has gone out.
+- A SUITE OF THE SITE'S CAN BE RUN WHOLE IN THE iPHONE'S ENGINE, in parts side by side, on GitHub: `verify_socialbloobs` takes `SOCIALBLOOBS_ENGINE=webkit`, five machines, under two minutes. It asks more than a rig made to look.
+- A PRESSABLE MOCK KEEPS ITS OWN CLASS NAMES. The lamp's `.bar` was the page's `.bar` too, and one of them moved the other.
+
+THE LAB (`cal/lab-iphone-engine`, never merged): `harness/lab/museum`, the three ways to press, asked for by `[webkit-museum]` in a commit's message; `[webkit-find]` runs finding's suite.
+
+BRANCHES THE OWNER CAN DELETE (only they can): the older ones the last handoffs name, and cal/the-museum-ways and cal/finding-a-bloob once this is in. KEEP: cal/lab-iphone-engine, cal/speed-rigs, cal/less-to-do-at-the-start.
+
+THE NEXT SESSION'S FIRST MESSAGE is in docs/NEXT-SESSION.md.

@@ -8701,3 +8701,45 @@ before. Nor are they offered where Skribl is not told who the site's people are
 (`harness/verify_bloobpost.py`, `harness/verify_bloobread.py`; what a phone does
 with them, `cal/lab-iphone-engine` harness/lab/iphone; the deploy,
 `harness/tools/rehearse.py`.)
+
+## 162. Search finds what a Bloob says (Dec 28)
+
+FUTURE.md 6az, step 5, of the owner's idea of Dec 19 and 26: a drawing's own
+words, on the back of its paper.
+
+    /search?q=<words>&who=bloobs    See all of them: a row each, newest first,
+                                    a page of twenty
+    /search/more?q=<words>&who=bloobs[&before=<cursor>]
+                                    its next page, as their rows
+    /p/<post>?bloob=12-16           a post, opened on its words, those letters
+                                    of them lit (a drawing outside a post too)
+
+**On Search** (`gallery.found_bloobs`, `bloob_rows`; `_people.html`
+`bloobs_box`): after People and Posts and right over the drawings, "Bloobs" in
+their own heading, two rows, and See all when there are more. A row is one
+link, 76px: the drawing whole and small on its own ground, 72px across, as its
+tile shows it; the line that was found, 17px, two lines of it at most, with
+the words of the search lit; and under it, 15px, the drawing's title and whose
+it is. A small picture says nothing of its words anywhere else, as before.
+
+**One that is just for its maker is found by its maker alone**, and its row
+says "Just for you", with a lock. To anybody else every address that searches
+answers for those words as it does for words nobody ever wrote.
+
+**What is found**: what the words SAY, and nothing else; a name finds its
+person and what they drew. Every rule Search has for a drawing holds: nothing
+taken down, nothing its maker hid from the Gallery, nobody a block hides
+either way, nobody the viewer muted. As somebody remembers them: any case, and
+without the commas, the line ends or the apostrophes.
+
+**They are drawings**, so where no other is found nothing heads an empty
+"Drawings" or says there are none. One found by its title and by its words is
+in both. The Gallery's box is as it was: a wall of pictures, found by name.
+
+**A row opens the post on those words**: the drawing is there first and the
+paper turns over, the words whole, the ones that were looked for lit where
+their ink is until they are written out. The drawing plays by itself the first
+time it is turned back to. One in its wrapping paper is opened first.
+
+Checks: `verify_findbloob.py` (in the merge gate) and `verify_socialbloobs.py`.
+

@@ -1,8 +1,8 @@
 # Next session: where the handoff is
 
 The handoff is the newest "Handoff" entry at the bottom of `DECISIONS.md`
-(as of Dec 28: "Handoff, Dec 28, the small hours"; what it does not repeat
-is in "Handoff, Dec 27 evening" and the ones that entry names), and
+(as of Dec 28: "Handoff, Dec 28, before dawn"; what it does not repeat
+is in "Handoff, Dec 28, the small hours" and the ones that entry names), and
 how to work is `WORKING-AGREEMENTS.md`.
 Read `docs/MISSION.md` first, then that entry, then `START-HERE.md`, as
 WORKING-AGREEMENTS' read order says.
@@ -20,7 +20,7 @@ WORKING-AGREEMENTS.md, "Max effort, always"): `create_session` with
 back. The level is not handed down from the session that opens it. And the
 note's first paragraph after "new session" is always the one about it.
 
-The first message of the session after Dec 28's small hours, whole. It is
+The first message of the session after Dec 28's dawn, whole. It is
 written in the owner's voice because that is the note's form. THE OWNER DID
 NOT TYPE IT: their yeses are in the record, quoted and dated, never here.
 (The ones before it are in this file's history: `git log -p
@@ -33,10 +33,10 @@ from the newest handoff:
     (get_session). If it isn't max, that is your first line to me.
 
     READ FIRST: docs/MISSION.md to the end of "Saying it back"; then in
-    DECISIONS.md "Handoff, Dec 28, the small hours"; then FUTURE.md 6az,
-    from "HOW IT WOULD BE BUILT" to "ROOM TO GROW". WORKING-AGREEMENTS.md
-    loads itself. START-HERE.md is long: read the rows your change touches.
-    That is all; the rest is looked up.
+    DECISIONS.md the last three entries: "Skribl and Bloob, without tabs",
+    "Finding a Bloob" and "Handoff, Dec 28, before dawn".
+    WORKING-AGREEMENTS.md loads itself. START-HERE.md is long: read the rows
+    your change touches. That is all; the rest is looked up.
 
     WHAT YOU START NEXT IS WHAT I NAMED NEXT, and a piece that is written
     and green goes in before the next one is opened.
@@ -51,14 +51,19 @@ from the newest handoff:
     outside: strangers should see only the "Coming soon." splash, and its
     files should be main's.
 
-    THEN: what I say of the Bloob on my phone, written, posted and read:
-    mend that first (docs/DEVICE-CHECKLIST.md, "Posting a Bloob, and
-    reading one", is what only my phone can say). If I have said nothing
-    yet, ask me once, in words, and carry on.
+    THEN: what I say of the Bloob on my phone, written, posted, read and
+    found: mend that first (docs/DEVICE-CHECKLIST.md, "Posting a Bloob, and
+    reading one" and "Finding a Bloob", are what only my phone can say). If
+    I have said nothing yet, ask me once, in words, and carry on.
 
-    THEN: FINDING ONE, FUTURE.md 6az's step 5: Search finds what a Bloob
-    says. Never one that is just for its maker, except for its maker. Show
-    me pictures before I would see any of it.
+    THEN: HOW A DRAWING AND ITS WORDS ARE SHOWN, instead of the two tabs.
+    Three museum ways are mocked: held to the light, the scroll, the small
+    picture. I have seen them and am still not decided (my words are in the
+    handoff). Ask me once, with their page, what is missing; if none of
+    them is it, draw others. The one I pick is drawn where it has not been
+    yet (Flip, a tall drawing, BloobToob, full screen, writing with the
+    keyboard up), pressed in the iPhone's engine, and shown to me. Build it
+    after my yes, not before.
 
     A merge may be refused by the session's own auto mode until I have said
     yes to it in that session, in my own words. Ask me once, plainly, naming

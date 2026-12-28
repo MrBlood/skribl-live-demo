@@ -2091,6 +2091,47 @@ there only to read). What the words' own player says (`skribl:ended`) stays with
 them: listen on the way in (`addEventListener(..., true)`) if you want it.
 (`harness/verify_bloobread.py`.)
 
+### Finding what a Bloob says
+
+Your search can look inside them. `skribl.search_bloobs(q, viewer_id=None,
+link_only=False)` is a **subquery** you join to your own posts, so your search
+stays one query on your own rows, by your own rules (your blocks, your
+takedowns), paged by your own cursor: one row per drawing whose words hold
+`q`, its public id as `skribl_id`, all its words as `text`, and `just_me`.
+
+```python
+said = skribl.search_bloobs("the moss", viewer_id=me.id, link_only=True)
+rows = db.session.execute(sa.select(Post, said.c.text, said.c.just_me)
+                          .join(said, said.c.skribl_id == Post.skribl_id)
+                          .where(Post.hidden.is_(False))
+                          .order_by(Post.created_at.desc()).limit(20)).all()
+```
+
+**Words that are just for their maker are found by their maker and by nobody
+else**: hand it `viewer_id`, the person looking, and theirs are there with
+`just_me` true, so your page can say nobody else is shown them; to anybody
+else there is no row. Of the others, the public ones. `link_only=True` has the
+link-only ones as well, and is for a join to posts of your own, where your rows
+say who is shown a post; a drawing only its link opens belongs in no list, so
+leave out one you hold no row for.
+
+They are read as somebody remembers them: `q` anywhere, in any case, whatever
+commas, dashes and line ends stand between its words, and its apostrophes and
+quotation marks put aside. (Every word of every Bloob is read for it: a small
+site's search, with no index.)
+
+`skribl.bloob_line(text, q)` is the line to show for one: `{"before", "said",
+"after"}`, which side by side are the line with what was found apart, to be
+marked (they are words somebody typed: escape them), and `"at"`, `[start, end]`,
+where that stands in the whole, counted as a browser counts. Hand it on, as
+`"12-16"`, to the page that shows the drawing, and
+`skribl_inline(..., bloob=sk.bloob, bloob_at="12-16")` opens it **on its
+words**: the drawing is there first, and the paper turns over as they come,
+whole, with those letters lit where their ink is until they are written out.
+Do not start such a page's player yourself; `skribl:turned` from the drawing's
+box (`detail.side`) says when somebody has turned back to the drawing.
+(`harness/verify_findbloob.py`, `harness/verify_socialbloobs.py`.)
+
 "Just for me" needs somebody signed in: with no `author_id` there is nobody to
 show them to again, and `create_post` raises `SkriblRejected`, so whoever has
 them goes on having them. Where the revision that adds the table has not run,

@@ -1331,7 +1331,16 @@
      draws itself and the post's own waits, since one plays at a time; any
      other comment, and the post's own plays here as always. */
   window.SocialPlayOwn = playOwn;
-  if (!(/^#c-/.test(window.location.hash || '') && doc.querySelector('[data-comments]'))) playOwn();
+  /* OPENED ON ITS WORDS (a row of Search's Bloobs; posts.letters_at): the
+     paper turns over to them, and its drawing plays by itself the first time
+     it is turned back to. */
+  var onWords = page && page.querySelector('.post-art [data-skribl-two][data-at]');
+  if (onWords) page.addEventListener('skribl:turned', function back(e) {
+    if (e.detail.side !== 'skribl') return;
+    page.removeEventListener('skribl:turned', back);
+    playOwn();
+  });
+  else if (!(/^#c-/.test(window.location.hash || '') && doc.querySelector('[data-comments]'))) playOwn();
 
   /* ---- a post's own page: THE ANSWERS LINE ON THE FOOT (the owner's "All
      yes", Dec 24, to "Your own post, after a friend draws back"; post.html

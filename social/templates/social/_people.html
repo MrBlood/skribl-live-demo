@@ -49,7 +49,39 @@
 </section>
 {%- endmacro %}
 
-{% macro people_box(people, more, q, at='social.explore', posts=none, posts_more=false) -%}
+{#  SEARCH FINDS WHAT A BLOOB SAYS (FUTURE.md 6az, step 5; gallery.py
+    found_bloobs, bloob_rows): on Search, right over the drawings, "Bloobs" in
+    People's own heading with See all at its end, and a row each: the drawing
+    it is on the back of, whole and small on its own ground, as its tile shows
+    it, and beside it THE LINE THAT WAS FOUND, the words of the search lit as
+    they are on the paper when the row opens it. Under the line, the drawing's
+    title and whose it is; one that is just its maker's says "Just for you"
+    there, with a lock, and only its maker is ever shown the row. One link,
+    the whole row. They are drawings, so where no other is found the page
+    neither heads an empty Drawings nor says there are none (people_box
+    `tiles`). #}
+{% macro bloob_row(r) -%}
+{%- from 'social/_gallery.html' import plate_frame, plate_ground, plate_fill, poster_src with context %}
+{%- import 'social/_icons.html' as ic %}
+<li class="fb-row"><a class="fb-go" href="{{ r.open }}" aria-label="{{ r.label }}">
+  <span class="gal-pic fb-pic"{{ plate_ground(r.sk) }}>{{ plate_fill(r.sk) }}<span class="gal-plate" style="{{ plate_frame(r.sk) }}"><img src="{{ poster_src(r.sk) }}" alt="" loading="lazy" decoding="async"></span></span>
+  <span class="fb-words"><span class="fb-line">{{ r.line.before }}{% if r.line.said %}<mark>{{ r.line.said }}</mark>{% endif %}{{ r.line.after }}</span>
+    <span class="fb-by">{% if r.art %}<i>{{ r.title }}</i><span class="fb-mid">·</span>{% endif %}{% if r.just_me %}<span class="fb-mine">{{ ic.lock() }}Just for you</span>{% else %}<span>{{ r.name }}</span>{% endif %}</span></span></a></li>
+{%- endmacro %}
+
+{% macro bloob_rows(rows) -%}
+{%- for r in rows %}{{ bloob_row(r) }}{% endfor -%}
+{%- endmacro %}
+
+{% macro bloobs_box(rows, more, q) -%}
+<section class="sp-box" aria-labelledby="fbBloobs">
+  <div class="sp-head"><h2 class="fp-sec" id="fbBloobs">Bloobs</h2>
+    {%- if more %}<p class="fp-all sp-all"><a href="{{ url_for('social.search', q=q, who='bloobs') }}">See all<span class="sr"> Bloobs</span><span aria-hidden="true">›</span></a></p>{% endif %}</div>
+  <ul class="fp-list">{{ bloob_rows(rows) }}</ul>
+</section>
+{%- endmacro %}
+
+{% macro people_box(people, more, q, at='social.explore', posts=none, posts_more=false, bloobs=none, bloobs_more=false, tiles=true) -%}
 {%- if people %}
 <section class="fp-people" aria-labelledby="fpPeople">
   <h2 class="fp-sec" id="fpPeople">People</h2>
@@ -61,7 +93,9 @@
 </section>
 {%- endif %}
 {%- if posts %}{{ posts_box(posts, posts_more, q) }}{% endif %}
-{%- if people or posts %}
+{%- if bloobs %}{{ bloobs_box(bloobs, bloobs_more, q) }}{% endif %}
+{%- if bloobs and not tiles %}
+{%- elif people or posts or bloobs %}
 <h2 class="fp-sec">Drawings</h2>
 {%- else %}
 <h2 class="sr">Drawings</h2>

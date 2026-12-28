@@ -70,9 +70,12 @@ ANSWERS = []
 
 @app.after_request
 def _heard(resp):
-    """What the site answered a post, kept here: a page that goes on to the post takes the browser's own copy of it with it."""
+    """What the site answered a post, kept here: a page that goes on to the post takes the browser's own copy of it with it.
+    KEPT ONCE IT HAS GONE OUT. This hears an answer before the site's own commit does (the last to ask to hear is the first that does), so a row that
+    looked at once found no post there yet: a red on one lane of Dec 28, made to happen here by a commit held up for a second."""
     if request.method == "POST" and re.search(r"/posts$|/p/[^/]+/edit$", request.path):
-        ANSWERS.append(resp.get_json(silent=True))
+        said = resp.get_json(silent=True)
+        resp.call_on_close(lambda: ANSWERS.append(said))
     return resp
 
 
