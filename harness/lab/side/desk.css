@@ -1,0 +1,56 @@
+/* A pictured desk, 1440 by 789, made of the real app's own pieces; shown at --k of its size. */
+.desk { position: relative; width: 1440px; height: 789px; overflow: hidden; transform-origin: 0 0; font: 600 12px/1 Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f7f5fc; -webkit-user-select: none; user-select: none; }
+.desk.dark { background: #0d1017; }
+.desk, .desk * { -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !important; box-sizing: border-box; }
+.desk img { position: absolute; display: block; -webkit-user-drag: none; pointer-events: none; }
+.desk .pg, .desk .col img { left: 0; top: 0; width: 1440px; height: 789px; }
+.desk .col { position: absolute; inset: 0; pointer-events: none; }
+.desk .dr { width: 400px; height: auto; opacity: 0; }
+.desk button { all: unset; box-sizing: border-box; position: absolute; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.desk button:focus-visible { outline: 3px solid #6d4cf0; outline-offset: 2px; border-radius: 12px; }
+.st { position: absolute; z-index: 2; }
+.st i { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-style: normal; letter-spacing: .005em; }
+.st svg { width: 21px; height: 21px; display: block; }
+.st svg.pen { width: 32px; height: 19px; margin: 1px 0; }
+.st b { font: inherit; text-box: trim-both cap alphabetic; display: block; }
+
+/* A: THE PILL, STOOD UP. The one in the bar, its groove and its card, on its end beside the paper. */
+.way-a .st { width: 62px; height: calc(var(--n) * 56px + 6px); --r: 23px;
+  --floor: linear-gradient(180deg, #ded6f3, #eae2ff); --shade: rgba(158, 141, 218, .8); --rim: rgba(158, 141, 218, .36);
+  --wall: linear-gradient(90deg, rgba(120, 101, 190, .42), rgba(120, 101, 190, 0) 20px), linear-gradient(180deg, #7865be 6px, #b6abdc 60px, #d8d0ef 60%, #f5f3fd 97%);
+  --lip: 0 2.2px 1.6px rgba(255, 255, 255, .95), 0 -1.8px 1.6px rgba(84, 66, 150, .22); --gap: rgba(58, 40, 128, .60); --cast: rgba(58, 40, 128, .46); --word: #55459b; }
+.dark.way-a .st { --floor: linear-gradient(180deg, #171427, #19162b); --shade: rgba(3, 3, 8, .96); --rim: rgba(3, 3, 8, .42);
+  --wall: linear-gradient(90deg, rgba(3, 3, 8, .82), rgba(3, 3, 8, 0) 24px), linear-gradient(180deg, #020206 8px, #2a2540 60px, #3c365a 60%, #564e7f 97%);
+  --lip: 0 2.2px 1.6px rgba(255, 255, 255, .26), 0 -1.8px 1.6px rgba(0, 0, 0, .5); --gap: rgba(0, 0, 2, .88); --cast: rgba(0, 0, 2, .8); --word: #b9afe4; }
+.way-a .art { position: absolute; left: 0; top: 0; width: 300%; height: 300%; transform: scale(calc(1 / 3)); transform-origin: 0 0; border-radius: calc(var(--r) * 3); }
+.way-a .groove { background: var(--wall); box-shadow: var(--lip); }
+.way-a .groove::before { content: ''; position: absolute; inset: 4px; border-radius: calc(var(--r) * 3 - 4px); background: var(--floor); box-shadow: inset 4px 9.5px 5px var(--shade), inset 0 0 10px var(--rim); }
+.way-a .st i { height: 56px; margin-top: 3px; color: var(--word); }
+.way-a .card { position: absolute; left: 2.3px; right: 2.3px; top: 2.3px; height: 57.4px; opacity: 0; transition: opacity .16s ease; --r: 21px; }
+.way-a .open .card { opacity: 1; }
+.way-a .face { background: linear-gradient(90deg, rgba(196, 185, 164, 0) calc(100% - 22px), rgba(196, 185, 164, .5)), linear-gradient(180deg, #fffffd 9px, #dfd8c8 60%, #c4b9a4 96%); box-shadow: 0 0 6px 1.2px var(--gap), 6px 6px 20px var(--cast); }
+.way-a .face::before { content: ''; position: absolute; inset: 4px; border-radius: calc(var(--r) * 3 - 4px); background: linear-gradient(180deg, #fbf8f0, #f9f6ee 50%, #f6f3eb); box-shadow: 0 0 1px rgba(150, 136, 110, .55); }
+.way-a .lens { position: absolute; inset: 0; overflow: hidden; border-radius: 21px; }
+.way-a .said { position: absolute; left: 0; right: 0; top: 0; }
+.way-a .said i { color: #1f1b2e; left: -2.3px; right: -2.3px; margin-top: .7px; }
+
+/* B: PAPER TABS on the drawing's own edge, as a sketchbook has them. The open one is one piece with its drawer. */
+.way-b .st { width: 62px; height: calc(var(--n) * 58px + 12px); --t: #e6dfff; --l: #c9c1f6; --d: #f2f0fe; --w: #4a3b93; }
+.dark.way-b .st { --t: #241d42; --l: #3d365d; --d: #171429; --w: #c3b8ee; }
+.way-b .tab { position: absolute; left: 0; width: 61px; height: 54px; border-radius: 0 14px 14px 0; background: var(--t); border: 1px solid var(--l); border-left: 0; color: var(--w); transition: background .16s ease; }
+.way-b .open .tab { border-radius: 0 0 0 0; border-right: 0; }
+.way-b .open .tab { border-radius: 0; box-shadow: inset -1px 0 0 var(--l); }
+.way-b .open .tab:first-child { border-radius: 0; }
+.way-b .tab.on, .way-b .open .tab.on { background: var(--d); color: #1f1b2e; width: 63px; box-shadow: none; z-index: 2; }
+.dark.way-b .open .tab.on { color: #f3f0ff; }
+.way-b .tab i { inset: 0; }
+
+/* C: BY THE WINDOW'S SIDE, where they never move. */
+.way-c .st { width: 64px; height: calc(var(--n) * 56px + 8px); border-radius: 20px; background: #f2f0fe; box-shadow: 0 0 0 1px #c9c1f6; }
+.dark.way-c .st { background: #171429; box-shadow: 0 0 0 1px #3d365d; }
+.way-c .st i { height: 56px; margin-top: 4px; color: #55459b; }
+.dark.way-c .st i { color: #b9afe4; }
+.way-c .card { position: absolute; left: 5px; right: 5px; top: 6px; height: 52px; border-radius: 15px; background: #ddd3ff; opacity: 0; transition: opacity .16s ease; }
+.dark.way-c .card { background: #37297a; }
+.way-c .open .card { opacity: 1; }
+.way-c .st i.on { color: #1f1b2e; } .dark.way-c .st i.on { color: #fff; }

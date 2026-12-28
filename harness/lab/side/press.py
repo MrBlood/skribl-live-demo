@@ -1,0 +1,56 @@
+"""The side-tabs page, pressed: press.py PAGE OUT [light|dark]; ENG=webkit for the iPhone's engine; PRINT=1 sends the pictures back in the log."""
+import base64, functools, http.server, io, os, sys, threading
+from PIL import Image
+from playwright.sync_api import sync_playwright
+PAGE, OUT, TH = sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "light"; ENG = os.environ.get("ENG", "chromium"); os.makedirs(OUT, exist_ok=True)
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(type("Q", (http.server.SimpleHTTPRequestHandler,), {"log_message": lambda *a: None}), directory=PAGE)); threading.Thread(target=srv.serve_forever, daemon=True).start()
+bad, n, shots = 0, 0, []
+def say(ok, what):
+    global bad, n
+    n += 1; bad += not ok; print(("  ok   " if ok else "  NOT  ") + f"{ENG} {TH} {what}", flush=True)
+def sheet(name, high):
+    ims = [Image.open(io.BytesIO(s)).convert("RGB") for s in shots]; shots.clear(); ims = [i.resize((round(i.width * high / i.height), high), Image.LANCZOS) for i in ims]; o = Image.new("RGB", (sum(i.width + 8 for i in ims), high), "#888"); x = 0
+    for i in ims: o.paste(i, (x, 0)); x += i.width + 8
+    o.save(f"{OUT}/{ENG}-{TH}-{name}.png")
+    if os.environ.get("PRINT"):
+        r = io.BytesIO(); o.save(r, "JPEG", quality=80); t = base64.b64encode(r.getvalue()).decode(); print(f"PICTURE {ENG}-{TH}-{name}"); [print("PIC|" + t[i:i + 900]) for i in range(0, len(t), 900)]
+# One desk, as it stands: which drawers show, where the paper has gone, where each tab's picture is and what a finger there meets, and where the card lies.
+AT = """(way) => { const d = document.querySelector(`.near .desk[data-way=${way}]`), k = new DOMMatrix(getComputedStyle(d).transform).a, x0 = d.getBoundingClientRect().left, X = (e) => (e.getBoundingClientRect().left - x0) / k;
+  const up = [...d.querySelectorAll('.dr')].filter((e) => +getComputedStyle(e).opacity > .98).map((e) => e.dataset.k), part = [...d.querySelectorAll('.dr')].some((e) => { const o = +getComputedStyle(e).opacity; return o > .02 && o < .98; });
+  const col = d.querySelector('.col'), card = d.querySelector('.card'), hits = {}, on = [...d.querySelectorAll('button[aria-pressed=true]')].map((e) => e.dataset.k);
+  for (const b of d.querySelectorAll('button[data-k]')) { const w = d.querySelector(`.st i[data-k=${b.dataset.k}] b`).getBoundingClientRect(), at = document.elementFromPoint(w.left + w.width / 2, w.top + w.height / 2); hits[b.dataset.k] = at === b; }
+  const word = on.length ? d.querySelector(`.st i[data-k=${on[0]}] b`).getBoundingClientRect() : null, c = card && card.getBoundingClientRect(), dr = up.length === 1 ? X(d.querySelector(`.dr[data-k=${up[0]}]`)) + 4 : null, st = d.querySelector('.st');
+  return { up, on, part, paper: Math.round(new DOMMatrix(getComputedStyle(col).transform).e), hits: Object.values(hits).every(Boolean), card: card ? (+getComputedStyle(card).opacity > .98 && word ? word.top > c.top && word.bottom < c.bottom : false) : null,
+    tabs: Math.round(X(st)), drawer: dr && Math.round(dr), clear: dr ? Math.round(way === 'c' ? X(st) - (dr + 392) : dr - (X(st) + st.offsetWidth)) : null, wide: +(d.querySelector('.st i b').getBoundingClientRect().width / k).toFixed(2) }; }"""
+GAP = {"a": 10, "b": -1, "c": 10}
+with sync_playwright() as pw:
+    b = getattr(pw, ENG).launch()
+    def fresh(w=402, h=778, phone=True, **more):
+        c = b.new_context(viewport={"width": w, "height": h}, color_scheme=TH, device_scale_factor=3 if phone else 1, **({"is_mobile": True, "has_touch": True} if phone else {}), **more); q = c.new_page(); q.errs = []
+        q.on("pageerror", lambda e: q.errs.append(str(e)[:300])); q.on("requestfailed", lambda r: q.errs.append("failed " + r.url[-60:])); q.on("response", lambda r: r.status > 399 and "favicon" not in r.url and q.errs.append(f"{r.status} {r.url[-60:]}"))
+        q.goto(f"http://127.0.0.1:{srv.server_port}/index.html"); q.wait_for_timeout(900); return c, q
+    for phone in (True, False):
+        c, q = fresh() if phone else fresh(1440, 900, False); where = "phone" if phone else "computer"; say(q.evaluate("() => document.documentElement.scrollWidth <= innerWidth"), f"{where}: the page is its own width")
+        press = (lambda l: l.tap()) if phone else (lambda l: l.click())
+        for ed in ("pad", "flip"):
+            press(q.locator(f"#ed [data-v={ed}]")); q.wait_for_timeout(500)
+            for way in "abc":
+                q.evaluate("(w) => document.querySelector(`.near .desk[data-way=${w}]`).parentElement.scrollIntoView({ block: 'center' })", way); q.wait_for_timeout(200); s0 = q.evaluate(AT, way); tab = lambda k: q.locator(f".near .desk[data-way={way}] button[data-k={k}]")
+                ok = s0["up"] == [] and s0["on"] == [] and s0["paper"] == 0 and s0["hits"]; seen = {}
+                for k in ("text", "pen", "music", "photo"):
+                    press(tab(k)); q.wait_for_timeout(70); a = q.evaluate(AT, way); q.wait_for_timeout(480); z = q.evaluate(AT, way); seen[k] = z
+                    if k == "text": moved = a["part"] and z["paper"] < a["paper"] < 0; shots.append(q.locator(f".near .desk[data-way={way}]").locator("..").screenshot())
+                    ok = ok and z["up"] == [k] and z["on"] == [k] and z["hits"] and z["card"] is not False and z["paper"] < 0 and abs(z["clear"] - GAP[way]) <= 1
+                press(tab("photo")); q.wait_for_timeout(600); z = q.evaluate(AT, way); home = z["up"] == [] and z["on"] == [] and z["paper"] == 0 and z["tabs"] == s0["tabs"]
+                still_there = len({v["tabs"] for v in seen.values()}) == 1
+                say(ok and moved and home and still_there, f"{where}, {ed}, way {way}: each tab opens its own drawer and no other, a finger on a tab meets it open and shut, the card is under the one pressed, {GAP[way]}px between the tabs and the drawer; the paper glides {seen['text']['paper']}px and home" + ("" if ok and moved and home else f" {s0} {seen} {z}"))
+                press(tab("text")); q.wait_for_timeout(500); q.locator(f".near .desk[data-way={way}] .away").click(position={"x": 30, "y": 300} if not phone else {"x": 700, "y": 200}, force=True); q.wait_for_timeout(500); say(q.evaluate(AT, way)["up"] == [], f"{where}, {ed}, way {way}: the drawing pressed puts it away")
+        if phone:
+            m = q.evaluate("() => { document.querySelector('.near .desk[data-way=a] button[data-k=pen]').click(); return new Promise(r => setTimeout(() => r([...document.querySelectorAll('.whole .desk[data-way=a] .dr')].filter(e => +getComputedStyle(e).opacity > .98).map(e => e.dataset.k)), 600)); }"); say(m == ["pen"], f"the whole screen under it follows {m}")
+            press(q.locator(f"#th [data-v={'dark' if TH == 'light' else 'light'}]")); q.wait_for_timeout(600); z = q.evaluate(AT, "a"); say(z["up"] == ["pen"], "the other theme, and what was open stays open"); press(q.locator(f"#th [data-v={TH}]")); q.wait_for_timeout(400)
+        say(q.evaluate("() => [...document.querySelectorAll('img')].every(i => i.complete && i.naturalWidth)"), f"{where}: every picture is there"); say(not q.errs, f"{where}: nothing went wrong {q.errs}")
+        q.evaluate("() => scrollTo(0, 0)"); q.wait_for_timeout(300); sheet(where + "-near", 500); shots.append(q.screenshot(full_page=True)); sheet(where + "-page", 1500 if not phone else 1900); c.close()
+    c, q = fresh(); a = q.evaluate(AT, "a")["wide"]; h = q.evaluate("() => document.querySelector('h2').getBoundingClientRect().height"); q.evaluate("() => { document.documentElement.style.webkitTextSizeAdjust = document.body.style.webkitTextSizeAdjust = '124%'; }"); q.wait_for_timeout(400); z = q.evaluate(AT, "a")["wide"]; h2 = q.evaluate("() => document.querySelector('h2').getBoundingClientRect().height")
+    say(abs(a - z) < .05, f"the page's words set a quarter larger: the pictured screen's stay as they were ({a}, {z}){'' if h2 > h else ' (THIS ENGINE MAKES NOTHING LARGER: not asked here)'}"); c.close()
+    c, q = fresh(reduced_motion="reduce"); q.locator(".near .desk[data-way=a] button[data-k=text]").tap(); q.wait_for_timeout(60); z = q.evaluate(AT, "a"); say(z["up"] == ["text"] and not z["part"], "with Reduce Motion it is there at once"); c.close(); b.close()
+print(f"{n - bad} of {n} as it should be"); sys.exit(1 if bad else 0)

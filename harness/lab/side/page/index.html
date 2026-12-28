@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tabs down the side</title>
+<meta name="claude:search" content="Three ways to put tabs beside the drawing in a drawing app on a computer, to open its Pen, Text, Photo and Music drawers in one press. Each is a working mock over the real screens, in light and dark, for a sketch pad and a flipbook editor.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#f7f5fa;--ink:#14171d;--soft:#4b5563;--line:#dcd4f3;--card:#fff;--lilac:#e2d9ff;--deep:#6d4cf0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1218;--ink:#eef1f6;--soft:#b7bfcc;--line:#3a3460;--card:#1a1730;--lilac:#3d3179;--deep:#c1b2ff}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1218;--ink:#eef1f6;--soft:#b7bfcc;--line:#3a3460;--card:#1a1730;--lilac:#3d3179;--deep:#c1b2ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:0 auto;padding:0 0 64px}
+.t{padding-left:16px;padding-right:16px}
+h1{font-size:clamp(32px,8vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;padding-top:20px;font-weight:800;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;letter-spacing:-.012em;margin:0;padding:40px 0 4px;font-weight:760}
+p{margin:0;padding:8px 0 0;text-wrap:pretty;max-width:66ch}.t>p{max-width:66ch}.lead{font-size:19px;line-height:1.4}.small{font-size:15px;color:var(--soft)}
+.pick{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0;margin-top:8px}
+.pick>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:472px;padding:0 16px}
+.seg{display:flex;background:var(--card);border-radius:23px;box-shadow:inset 0 0 0 1px var(--line);padding:3px}
+.seg button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-height:40px;border-radius:20px;font-weight:650;font-size:15px;line-height:40px;text-align:center;color:var(--soft);-webkit-tap-highlight-color:transparent}
+.seg button[aria-pressed=true]{background:var(--lilac);color:var(--ink)}
+.seg button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+.near,.whole{position:relative;overflow:hidden;margin-top:14px}
+.near .desk,.whole .desk{position:absolute;left:0;top:0}
+.whole{margin:8px 16px 0;border-radius:8px}
+@media(min-width:760px){.far{display:none}.near{margin-left:16px;margin-right:16px;border-radius:14px;box-shadow:0 0 0 1px var(--line)}}
+ul{margin:0;padding:8px 0 0 20px;max-width:64ch}li{padding:5px 0}
+/* A pictured desk, 1440 by 789, made of the real app's own pieces; shown at --k of its size. */
+.desk { position: relative; width: 1440px; height: 789px; overflow: hidden; transform-origin: 0 0; font: 600 12px/1 Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f7f5fc; -webkit-user-select: none; user-select: none; }
+.desk.dark { background: #0d1017; }
+.desk, .desk * { -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !important; box-sizing: border-box; }
+.desk img { position: absolute; display: block; -webkit-user-drag: none; pointer-events: none; }
+.desk .pg, .desk .col img { left: 0; top: 0; width: 1440px; height: 789px; }
+.desk .col { position: absolute; inset: 0; pointer-events: none; }
+.desk .dr { width: 400px; height: auto; opacity: 0; }
+.desk button { all: unset; box-sizing: border-box; position: absolute; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.desk button:focus-visible { outline: 3px solid #6d4cf0; outline-offset: 2px; border-radius: 12px; }
+.st { position: absolute; z-index: 2; }
+.st i { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-style: normal; letter-spacing: .005em; }
+.st svg { width: 21px; height: 21px; display: block; }
+.st svg.pen { width: 32px; height: 19px; margin: 1px 0; }
+.st b { font: inherit; text-box: trim-both cap alphabetic; display: block; }
+
+/* A: THE PILL, STOOD UP. The one in the bar, its groove and its card, on its end beside the paper. */
+.way-a .st { width: 62px; height: calc(var(--n) * 56px + 6px); --r: 23px;
+  --floor: linear-gradient(180deg, #ded6f3, #eae2ff); --shade: rgba(158, 141, 218, .8); --rim: rgba(158, 141, 218, .36);
+  --wall: linear-gradient(90deg, rgba(120, 101, 190, .42), rgba(120, 101, 190, 0) 20px), linear-gradient(180deg, #7865be 6px, #b6abdc 60px, #d8d0ef 60%, #f5f3fd 97%);
+  --lip: 0 2.2px 1.6px rgba(255, 255, 255, .95), 0 -1.8px 1.6px rgba(84, 66, 150, .22); --gap: rgba(58, 40, 128, .60); --cast: rgba(58, 40, 128, .46); --word: #55459b; }
+.dark.way-a .st { --floor: linear-gradient(180deg, #171427, #19162b); --shade: rgba(3, 3, 8, .96); --rim: rgba(3, 3, 8, .42);
+  --wall: linear-gradient(90deg, rgba(3, 3, 8, .82), rgba(3, 3, 8, 0) 24px), linear-gradient(180deg, #020206 8px, #2a2540 60px, #3c365a 60%, #564e7f 97%);
+  --lip: 0 2.2px 1.6px rgba(255, 255, 255, .26), 0 -1.8px 1.6px rgba(0, 0, 0, .5); --gap: rgba(0, 0, 2, .88); --cast: rgba(0, 0, 2, .8); --word: #b9afe4; }
+.way-a .art { position: absolute; left: 0; top: 0; width: 300%; height: 300%; transform: scale(calc(1 / 3)); transform-origin: 0 0; border-radius: calc(var(--r) * 3); }
+.way-a .groove { background: var(--wall); box-shadow: var(--lip); }
+.way-a .groove::before { content: ''; position: absolute; inset: 4px; border-radius: calc(var(--r) * 3 - 4px); background: var(--floor); box-shadow: inset 4px 9.5px 5px var(--shade), inset 0 0 10px var(--rim); }
+.way-a .st i { height: 56px; margin-top: 3px; color: var(--word); }
+.way-a .card { position: absolute; left: 2.3px; right: 2.3px; top: 2.3px; height: 57.4px; opacity: 0; transition: opacity .16s ease; --r: 21px; }
+.way-a .open .card { opacity: 1; }
+.way-a .face { background: linear-gradient(90deg, rgba(196, 185, 164, 0) calc(100% - 22px), rgba(196, 185, 164, .5)), linear-gradient(180deg, #fffffd 9px, #dfd8c8 60%, #c4b9a4 96%); box-shadow: 0 0 6px 1.2px var(--gap), 6px 6px 20px var(--cast); }
+.way-a .face::before { content: ''; position: absolute; inset: 4px; border-radius: calc(var(--r) * 3 - 4px); background: linear-gradient(180deg, #fbf8f0, #f9f6ee 50%, #f6f3eb); box-shadow: 0 0 1px rgba(150, 136, 110, .55); }
+.way-a .lens { position: absolute; inset: 0; overflow: hidden; border-radius: 21px; }
+.way-a .said { position: absolute; left: 0; right: 0; top: 0; }
+.way-a .said i { color: #1f1b2e; left: -2.3px; right: -2.3px; margin-top: .7px; }
+
+/* B: PAPER TABS on the drawing's own edge, as a sketchbook has them. The open one is one piece with its drawer. */
+.way-b .st { width: 62px; height: calc(var(--n) * 58px + 12px); --t: #e6dfff; --l: #c9c1f6; --d: #f2f0fe; --w: #4a3b93; }
+.dark.way-b .st { --t: #241d42; --l: #3d365d; --d: #171429; --w: #c3b8ee; }
+.way-b .tab { position: absolute; left: 0; width: 61px; height: 54px; border-radius: 0 14px 14px 0; background: var(--t); border: 1px solid var(--l); border-left: 0; color: var(--w); transition: background .16s ease; }
+.way-b .open .tab { border-radius: 0 0 0 0; border-right: 0; }
+.way-b .open .tab { border-radius: 0; box-shadow: inset -1px 0 0 var(--l); }
+.way-b .open .tab:first-child { border-radius: 0; }
+.way-b .tab.on, .way-b .open .tab.on { background: var(--d); color: #1f1b2e; width: 63px; box-shadow: none; z-index: 2; }
+.dark.way-b .open .tab.on { color: #f3f0ff; }
+.way-b .tab i { inset: 0; }
+
+/* C: BY THE WINDOW'S SIDE, where they never move. */
+.way-c .st { width: 64px; height: calc(var(--n) * 56px + 8px); border-radius: 20px; background: #f2f0fe; box-shadow: 0 0 0 1px #c9c1f6; }
+.dark.way-c .st { background: #171429; box-shadow: 0 0 0 1px #3d365d; }
+.way-c .st i { height: 56px; margin-top: 4px; color: #55459b; }
+.dark.way-c .st i { color: #b9afe4; }
+.way-c .card { position: absolute; left: 5px; right: 5px; top: 6px; height: 52px; border-radius: 15px; background: #ddd3ff; opacity: 0; transition: opacity .16s ease; }
+.dark.way-c .card { background: #37297a; }
+.way-c .open .card { opacity: 1; }
+.way-c .st i.on { color: #1f1b2e; } .dark.way-c .st i.on { color: #fff; }
+
+</style>
+</head>
+<body>
+<main>
+<div class="t"><h1>Tabs down the side</h1><p class="lead">Your idea, three ways, on the real Pad and Flip. Press a tab and its drawer opens. Press it again, or your drawing, and it goes.</p><p class="small">For a computer. Nothing’s built yet.</p></div>
+<div class="pick"><div><div class="seg" id="ed" role="group" aria-label="Which editor"><button type="button" data-v="pad">Pad</button><button type="button" data-v="flip">Flip</button></div><div class="seg" id="th" role="group" aria-label="Light or dark"><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div></div></div>
+
+<section><div class="t"><h2>1. The pill, stood up</h2><p>The same groove and paper card as Pad and Bloob. The card slides to whichever drawer’s open. <b>This is the one I’d pick.</b></p></div>
+<div class="near"><div class="desk" data-way="a"></div></div><div class="far"><p class="small t">The whole screen</p><div class="whole"><div class="desk" data-way="a" data-mirror="1"></div></div></div></section>
+<section><div class="t"><h2>2. Paper tabs</h2><p>They stick out from your drawing’s own edge, like the dividers in a sketchbook. The one you open is one piece with its drawer.</p></div>
+<div class="near"><div class="desk" data-way="b"></div></div><div class="far"><p class="small t">The whole screen</p><div class="whole"><div class="desk" data-way="b" data-mirror="1"></div></div></div></section>
+<section><div class="t"><h2>3. By the side of the window</h2><p>These stay put, even as your drawing steps aside for a drawer. On a big screen they’re a longer way from your pen.</p></div>
+<div class="near"><div class="desk" data-way="c"></div></div><div class="far"><p class="small t">The whole screen</p><div class="whole"><div class="desk" data-way="c" data-mirror="1"></div></div></div></section>
+<section class="t"><h2>What’s in them</h2><p>Pen, Text, Photo and Music: the four drawers there are on a computer. On your words they’d be Style, Size and Ink.</p><p>Text hides behind Shape today, two presses in the Pad and three in Flip. Here it’s one.</p>
+<h2>What it would change</h2><ul><li>The photo-and-music button leaves the row under your drawing, on a computer only. It’d be there twice. (It’s gone in these pictures.)</li><li>Pen, Eraser and Shape stay in that row. They’re what’s in your hand; the tabs are what’s in the drawers.</li><li>The › on a drawer goes. Its tab does that.</li><li>In a small window, with no room beside your drawing, it all stays as it is now.</li></ul></section>
+</main>
+<script>
+/* The desk: pressed, a tab opens its drawer and the paper goes left for it; pressed again, or the paper touched, it goes away. */
+(function () {
+  const IC = {
+    pen: '<path d="M -27.18 10.18 C -20.18 7.18 -16.18 13.18 -10.18 10.18" fill="none" stroke="#7c5cff" stroke-width="2.4" stroke-linecap="round"/><path d="M 2.19 -7.71 L 7.71 -2.19 L 3.18 4.31 C -0.57 7.07 -5.3 8.56 -10.18 10.18 C -8.56 5.3 -7.07 0.57 -4.31 -3.18 Z" fill="currentColor" stroke="none"/><path d="M 4.38 -10.61 L 10.61 -4.38 L 8.98 -2.76 L 2.76 -8.98 Z" fill="currentColor" stroke="none"/><path d="M -5.12 8.46 C -6.77 9.06 -8.47 9.61 -10.18 10.18 C -9.61 8.47 -9.06 6.77 -8.46 5.12 Z" fill="#7c5cff" stroke="none"/><path d="M -1.84 1.84 L -6.79 6.79" fill="none" stroke="#7c5cff" stroke-width="1.25"/><circle cx="-1.13" cy="1.13" r="1.75" fill="#7c5cff" stroke="none"/>',
+    text: '<path d="M5 7V5h14v2"/><path d="M12 5v14"/><path d="M9 19h6"/>',
+    photo: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+    music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>' };
+  const NAME = { pen: 'Pen', text: 'Text', photo: 'Photo', music: 'Music' }, KEYS = ['pen', 'text', 'photo', 'music'];
+  const PAPER = { pad: 1134, flip: 1001 }, STRIP = { pad: 0, flip: 1068 }, TOP = 76, W = 1430, EASE = 'cubic-bezier(.22,.8,.24,1)', MS = 280;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  // Where everything stands, shut and open, for each way: the tabs, the drawer, and how far the paper goes.
+  function plan(way, ed) {
+    const P = PAPER[ed], clear = (x) => Math.max(0, STRIP[ed] - x);
+    if (way === 'a') { const d = W - 16 - 392, t = d - 10 - 62, s = Math.max(P - (t - 14), clear(d - 16)); return { shut: P + 14, open: t, drawer: d, shift: Math.max(0, s), hold: Math.max(0, s) }; }
+    if (way === 'b') { const d = W - 16 - 392, s = Math.max(P - 1 - (d - 61), clear(d - 16)); return { shut: P - 1, open: d - 61, drawer: d, shift: Math.max(0, s), hold: Math.max(0, s) }; }
+    if (way === 'c') { const t = W - 16 - 64, d = t - 10 - 392; return { shut: t, open: t, drawer: d, shift: Math.max(0, P - (d - 16), clear(d - 16)) }; }
+    const d = W - 16 - 392; return { shut: 0, open: 0, drawer: d, shift: Math.max(0, P - (d - 40), clear(d - 16)) };
+  }
+  function item(k, y) { return `<i data-k="${k}" style="top:${y}px"><svg class="${k}" viewBox="${k === 'pen' ? '-28.78 -11.21 39.99 23.85' : '0 0 24 24'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg><b>${NAME[k]}</b></i>`; }
+  window.Desk = function (el, o) {
+    const keys = o.keys || KEYS, step = o.way === 'b' ? 58 : 56, p = plan(o.way, o.ed), src = (n) => `${o.base || 'img/'}${o.ed}-${n}-${o.th}.webp`;
+    el.className = `desk way-${o.way} ${o.th}`; el.style.setProperty('--n', keys.length);
+    const list = (f) => keys.map((k, i) => f(k, i * step)).join('');
+    const st = o.way === 'a' ? `<span class="art groove"></span>${list(item)}<span class="card"><span class="art face"></span><span class="lens"><span class="said">${list(item)}</span></span></span>`
+      : o.way === 'b' ? list((k, y) => `<span class="tab" data-k="${k}" style="top:${y + 18}px">${item(k, 0).replace(' style="top:0px"', '')}</span>`) : `<span class="card"></span>${list(item)}`;
+    el.innerHTML = `<img class="pg" src="${src('page')}" alt=""><div class="col"><img src="${src('col')}" alt="${o.ed === 'pad' ? 'The Pad' : 'Flip'} on a computer"></div>`
+      + `${keys.map((k) => `<img class="dr" data-k="${k}" src="${src(k)}" alt="" style="left:${p.drawer - 4}px;top:${TOP - 4}px">`).join('')}<div class="st" style="left:${p.shut}px;top:${TOP}px">${st}</div>`
+      + keys.map((k, i) => `<button type="button" data-k="${k}" aria-pressed="false" aria-label="${NAME[k]}" style="width:62px;height:${step}px;top:${TOP + i * step + (o.way === 'b' ? 16 : 3)}px;left:${p.shut}px;z-index:4"></button>`).join('')
+      + `<button type="button" class="away" aria-label="Put the drawer away" tabindex="-1" style="left:0;top:${TOP}px;width:${p.shut - 20}px;height:640px;z-index:1;cursor:default"></button>`;
+    const col = el.querySelector('.col'), tabs = el.querySelector('.st'), card = el.querySelector('.card'), said = el.querySelector('.said'), hits = [...el.querySelectorAll('button[data-k]')], drs = [...el.querySelectorAll('.dr')];
+    let on = null;
+    const go = (e, to, ms) => { e.style.transition = still.matches || !ms ? 'none' : `transform ${ms}ms ${EASE}, opacity ${ms}ms ease`; Object.assign(e.style, to); };
+    function open(k, quick) {
+      const was = on; on = k === on ? null : k; const ms = quick ? 0 : MS, x = on ? -p.shift : 0, tx = (on ? p.open : p.shut) - p.shut;
+      go(col, { transform: `translateX(${x}px)` }, ms); go(tabs, { transform: `translateX(${tx}px)` }, ms); tabs.classList.toggle('open', !!on);
+      hits.forEach((b) => { b.style.transform = `translateX(${tx}px)`; b.setAttribute('aria-pressed', String(b.dataset.k === on)); });
+      el.querySelectorAll('.tab, .way-c i, .desk.way-c i').forEach((t) => t.classList.toggle('on', t.dataset.k === on));
+      if (card && on) { const y = keys.indexOf(on) * step, m = was ? 300 : 0; go(card, { transform: `translateY(${y}px)` }, m); if (m) card.style.transition += ', opacity .16s ease'; else { void card.offsetWidth; card.style.transition = 'opacity .16s ease'; } if (said) go(said, { transform: `translateY(${-y}px)` }, m); }
+      drs.forEach((d) => { const up = d.dataset.k === on; if (up) { if (!was) { go(d, { transform: 'translateX(24px)', opacity: 0 }, 0); void d.offsetWidth; go(d, { transform: 'none', opacity: 1 }, ms); } else go(d, { transform: 'none', opacity: 1 }, 0); } else go(d, { transform: on ? 'none' : 'translateX(24px)', opacity: 0 }, on || d.dataset.k !== was ? 0 : ms * .7); });
+      if (o.said) o.said(on);
+    }
+    hits.forEach((b) => b.addEventListener('click', () => open(b.dataset.k))); el.querySelector('.away').addEventListener('click', () => { if (on) open(on); });
+    if (o.open) open(o.open, true);
+    return { open, plan: p, on: () => on };
+  };
+})();
+
+</script>
+<script>
+{ const $ = (q) => document.querySelector(q), S = { ed: 'pad', th: matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light' };
+  const all = [...document.querySelectorAll('.desk')].map((el) => ({ el, way: el.dataset.way, mirror: !!el.dataset.mirror, on: null }));
+  function show() {
+    for (const k of ['ed', 'th']) document.querySelectorAll(`#${k} button`).forEach((e) => e.setAttribute('aria-pressed', String(e.dataset.v === S[k])));
+    for (const d of all) d.api = Desk(d.el, { way: d.way, ed: S.ed, th: S.th, open: d.on, said: (on) => { d.on = on; if (d.mirror) return; const m = all.find((x) => x.mirror && x.way === d.way); if (m && m.api && m.api.on() !== on) m.api.open(on || m.api.on()); } });
+    for (const d of all) if (d.mirror) { d.el.inert = true; d.el.setAttribute('aria-hidden', 'true'); }
+  }
+  for (const k of ['ed', 'th']) $('#' + k).onclick = (e) => { const t = e.target.closest('button'); if (t) { S[k] = t.dataset.v; show(); } };
+  // On a phone, up close: the corner where the tabs are. On a computer, the whole screen.
+  function fit() {
+    const w = innerWidth, near = w < 760, k = near ? w / 560 : Math.min(1, ($('main').clientWidth - 32) / 1440);
+    document.querySelectorAll('.near').forEach((n) => { n.style.height = (near ? 440 : 789) * k + 'px'; n.firstElementChild.style.transform = `scale(${k}) translateX(${near ? -880 : 0}px)`; });
+    const v = (w - 32) / 1440; document.querySelectorAll('.whole').forEach((n) => { n.style.height = 789 * v + 'px'; n.firstElementChild.style.transform = `scale(${v})`; });
+  }
+  show(); fit(); addEventListener('resize', fit); }
+</script>
+</body>
+</html>
