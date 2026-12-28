@@ -161,10 +161,7 @@
       if (B.player.playhead().ms < 100 * B.player.rate()) v.scrollTop = 0;      // (from the first line, on a paper wiped clean: they began within the last tenth of a second)
       if (B.follow) return;
       B.follow = true;
-      var was = 0;
-      global.requestAnimationFrame(function go(now) {
-        var frames = Math.min(30, was ? (now - was) * .06 : 1);      // (since the last one, on a phone that draws sixty a second: held up, the paper has further to go)
-        was = now;
+      global.requestAnimationFrame(function go() {
         var on = B.box.classList.contains('is-playing'), at = B.player.playhead().ms, k = v.firstElementChild.clientWidth / L.page[0], n = 0, i;
         for (i = 0; i < types.length; i++) types[i].style.visibility = on && types[i]._from > at ? 'hidden' : '';
         if (!on) { B.follow = false; return; }
@@ -174,7 +171,7 @@
         var r = L.lines[n], room = v.clientHeight, foot = (r.y + 1.9 * L.cap) * k, top = (r.y - 1.9 * L.cap) * k, y = v.scrollTop, to = top < y ? top : foot > y + room ? foot - room : y;
         to = Math.max(0, Math.min(v.scrollHeight - room, to));
         // (Sixteen times as fast, the paper goes up as much faster, or the pen would be under its foot.)
-        v.scrollTop = still.matches || Math.abs(to - y) < 1 ? to : y + (to - y) * (1 - Math.pow(.84, frames * Math.max(1, B.player.rate())));
+        v.scrollTop = still.matches || Math.abs(to - y) < 1 ? to : y + (to - y) * (1 - Math.pow(.84, Math.max(1, B.player.rate())));
       });
     }
 

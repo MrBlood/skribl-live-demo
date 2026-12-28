@@ -574,7 +574,7 @@ with sync_playwright() as pw:
         s.run("() => { W.view.scrollTop = 200; }")
         check("...pushed up it stays", near(s.look()["at"], 200))
         # (Read once everything of that frame is done: what moves the paper has its turn in it too.)
-        PEN = """(held) => { window.V = []; P.setRate(16); P.play(); for (const t = performance.now(); performance.now() - t < held * .6;); requestAnimationFrame(function go() { const ms = P.state().elapsedMs, L = W.laid.lines, k = W.view.firstElementChild.clientWidth / W.laid.page[0]; let n = 0; for (let i = 0; i < L.length && L[i].from <= ms; i++) n = i;
+        PEN = """(held) => { window.V = []; P.setRate(16); P.play(); for (const t = performance.now(); performance.now() - t < held * .6;); requestAnimationFrame(() => { window.V0 = W.view.scrollTop; }); requestAnimationFrame(function go() { const ms = P.state().elapsedMs, L = W.laid.lines, k = W.view.firstElementChild.clientWidth / W.laid.page[0]; let n = 0; for (let i = 0; i < L.length && L[i].from <= ms; i++) n = i;
           setTimeout(() => V.push([ms, L[n].y * k - W.view.scrollTop, W.view.clientHeight, W.view.scrollTop]), 0); for (const t = performance.now(); performance.now() - t < held;); if (P.state().state === 'playing') requestAnimationFrame(go); }); }"""
         s.run(PEN, 0)
         s.until("P.state().state !== 'playing'", timeout=60000)
@@ -587,7 +587,7 @@ with sync_playwright() as pw:
         s.until("P.state().state !== 'playing'", timeout=60000)
         v = s.pg.evaluate("() => V")
         out = [x for x in v if not -4 <= x[1] <= x[2] + 8]
-        check("...and on a phone that draws seven a second, from the first line again and never lost", len(v) > 40 and not out and v[-1][3] > z["over"] * .8, json.dumps([len(v), out[:4], v[:2], v[-1]]))
+        check("...and on a phone that draws seven a second, from the first line again in the first of them, and never lost", len(v) > 40 and not out and v[-1][3] > z["over"] * .8 and s.pg.evaluate("() => V0") == 0, json.dumps([len(v), out[:4], v[:2], v[-1], s.pg.evaluate("() => V0")]))
         s.run("() => { P.setRate(1); P.seek(P.state().totalMs * .5); P.play(); }")
         s.pg.wait_for_timeout(400)
         low = s.look()["at"]
@@ -915,7 +915,7 @@ with sync_playwright() as pw:
         for scheme in ("light", "dark"):
             for k in (1, 2):
                 s = link(a_sid, color_scheme=scheme, **{**DESK, "device_scale_factor": k})
-                s.pg.wait_for_function("() => { const t = document.querySelector('[data-skribl-two]'); return t._two && !t.getAnimations().length && document.querySelector('.canvas-wrap').classList.contains('light-bg') && !document.querySelector('.canvas-wrap').getAnimations().length; }")
+                s.pg.wait_for_function("() => { const t = document.querySelector('[data-skribl-two]'); return t._two && !t.getAnimations().length && document.querySelector('.canvas-wrap').classList.contains('light-bg') && !document.querySelector('.canvas-wrap').getAnimations().length && !document.querySelector('.player-poster'); }")
                 s.pg.wait_for_timeout(60)
                 edge = []
                 for side in ("skribl", "bloob"):
