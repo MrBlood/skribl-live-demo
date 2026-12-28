@@ -628,11 +628,11 @@ with sync_playwright() as sp:
           _gr <= 13_642, f"{_gr:,} B parsed")
     # A DRAWING WITH WORDS ON ITS BACK (Dec 27): its two tabs, turning over, this page's controls handed to the words, and the
     # laying out of what a post keeps. Loaded for such a drawing alone (with inlineplayer.js, a post's own player, weighed in
-    # verify_inline), and by no other page's viewer. 26,613 measured.
+    # verify_inline), and by no other page's viewer. 27,141 measured.
     _tw = re.findall(r"skribl_asset\([\"']([^\"']+\.js)[\"']\)", _two)
     _twb = sum(len(strip_bytes((STATIC / f).read_bytes(), f)) for f in _tw if f != "inlineplayer.js")
     check("the modules a drawing with words on its back loads stay under their own ratchet",
-          sorted(_tw) == ["inlineplayer.js", "lib/bloobwatch.js", "lib/linksides.js", "lib/papertabs.js", "lib/twosides.js"] and _twb <= 26_613,
+          sorted(_tw) == ["inlineplayer.js", "lib/bloobwatch.js", "lib/linksides.js", "lib/papertabs.js", "lib/twosides.js"] and _twb <= 27_141,
           f"{_twb:,} B parsed: {', '.join(_tw)}")
     # START-HERE concluded from a function count that reaching 153,600 needs a
     # separate player entry point, and the v199 handoff concluded from a

@@ -29,12 +29,9 @@
  * neither pauses nor draws. The click matters as much as the press: the
  * in-post player pauses on a click, the editors and the link page on the
  * press (lib/tappause.js). A mouse has already woken them by moving there, so
- * its click is the page's. AND WHAT HAS NOT STEPPED BACK TAKES ITS FIRST PRESS
- * (`stays`, a selector: the two tabs of a drawing with words on its back). It
- * brings the rest back once it has clicked, not as it lands: an iPhone sends
- * no click where something else came into view under the finger.
+ * its click is the page's.
  *
- *   SkriblChromeFade.attach(root, { awake, ms, tapWakes, stays })
+ *   SkriblChromeFade.attach(root, { awake, ms, tapWakes })
  *     -> { start, stop, poke, asleep }
  *   start()  begin watching (full screen opened); arms the first quiet spell
  *   stop()   stop watching and wake for good (full screen closed)
@@ -74,7 +71,7 @@
       last = p;
       if (far) wake();
     }
-    function any(e) { if (e.type !== 'pointerdown' || !o.stays || !e.target.closest(o.stays)) wake(); }
+    function any() { wake(); }
     /* Registered here, ahead of start()'s own, so the press still finds them
        asleep; and a click is swallowed only just after a swallowed press, so
        a key's click never is. */
@@ -82,7 +79,7 @@
     if (o.tapWakes) {
       root.addEventListener('pointerdown', function (e) {
         swallowTill = 0;
-        if (!on || e.pointerType === 'mouse' || !root.classList.contains(ASLEEP) || o.stays && e.target.closest(o.stays)) return;
+        if (!on || e.pointerType === 'mouse' || !root.classList.contains(ASLEEP)) return;
         swallowTill = e.timeStamp + 1000;
         e.preventDefault();
         e.stopPropagation();
@@ -101,7 +98,6 @@
       last = null;
       root.addEventListener('pointermove', moved);
       root.addEventListener('pointerdown', any, true);
-      root.addEventListener('click', any, true);
       root.addEventListener('focusin', any);
       global.document.addEventListener('keydown', any, true);
       wake();
@@ -111,7 +107,6 @@
       clearTimeout(timer);
       root.removeEventListener('pointermove', moved);
       root.removeEventListener('pointerdown', any, true);
-      root.removeEventListener('click', any, true);
       root.removeEventListener('focusin', any);
       global.document.removeEventListener('keydown', any, true);
       root.classList.remove(ASLEEP);

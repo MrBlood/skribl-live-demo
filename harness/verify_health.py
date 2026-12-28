@@ -128,17 +128,18 @@ st, body, _ = ask()
 check("a revision this code does not know (a newer deploy's, or what a Render rollback leaves): 200",
       NEWER not in KNOWN and stamped() == [NEWER] and st == 200, f"stamped {stamped()}; {st} {body!r}")
 
-# A VERSION PUT BACK: the start's own command, over a database a newer version brought up, in both chains.
+# A VERSION PUT BACK: the start's own command, over a database a newer version brought up. (The site's chain, run after it,
+# has never stopped a start: verify_socialauth, "a site chain that fails".)
 db_do("update alembic_version set version_num = ?", NEWER)
 with sqlite3.connect(DB) as con:
     before_ = con.execute("select name, sql from sqlite_master order by name").fetchall()
-starts = [alembic("upgrade", "head", site=s_) for s_ in (False, True)]
+started = alembic("upgrade", "head", site=False)
 with sqlite3.connect(DB) as con:
     after_ = con.execute("select name, sql from sqlite_master order by name").fetchall()
-    at_ = [con.execute(f"select version_num from {t}").fetchall() for t in ("alembic_version", "social_alembic_version")]
-check("...and this version starts over it: the start's own `alembic upgrade head` has nothing to bring up, says so, and touches nothing, Skribl's chain and the site's",
-      [s_[0] for s_ in starts] == [0, 0] and all("a newer version brought it to" in s_[1][0] and NEWER in s_[1][0] for s_ in starts)
-      and before_ == after_ and at_ == [[(NEWER,)]] * 2, json.dumps([starts, at_]))
+    at_ = con.execute("select version_num from alembic_version").fetchall()
+check("...and this version starts over it: the start's own `alembic upgrade head` has nothing to bring up, says so, and touches nothing",
+      started[0] == 0 and "a newer version brought it to" in started[1][0] and NEWER in started[1][0]
+      and before_ == after_ and at_ == [(NEWER,)], json.dumps([started, at_]))
 others = [alembic(*a, site=False) for a in (("downgrade", "-1"), ("upgrade", "+1"), ("stamp", "head"))]
 check("...and nothing else asked of a revision nobody here knows goes through: a step back, a step on, a stamp",
       all(o[0] != 0 and NEWER in o[1][0] for o in others), json.dumps(others))

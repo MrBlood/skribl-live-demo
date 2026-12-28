@@ -657,7 +657,7 @@
 
     /* THE BAND STEPS BACK WHILE IT PLAYS, the x and the name with it
        (lib/chromefade.js; the owner's picks for every full screen). */
-    var fade = global.SkriblChromeFade ? global.SkriblChromeFade.attach(wrap, { tapWakes: true, stays: '[data-skribl-two]', awake: function () {
+    var fade = global.SkriblChromeFade ? global.SkriblChromeFade.attach(wrap, { tapWakes: true, awake: function () {
       var st = player() && player().state();
       // ...and never while a menu of its own is open (the speeds), as the
       // link page's band keeps itself up (after v326, the viewing pages'

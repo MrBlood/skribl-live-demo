@@ -246,6 +246,10 @@
     me.ground = function () { var c = global.getComputedStyle(doc.body).backgroundColor; return /, 0\)$|^transparent$/.test(c) ? null : c; };
 
     tabs.addEventListener('pointerdown', function (e) { if (!B && bloob.contains(e.target)) ask(); }, { passive: true });
+    /* IN FULL SCREEN, ITS CONTROLS STEPPED BACK (lib/chromefade.js), a finger's first tap only brings them back. The tabs have not stepped back, so
+       their press is their own; and the controls come back as the paper sets out, not under the finger: an iPhone sends no click where something else
+       came into view there. */
+    global.addEventListener('pointerdown', function (e) { if (tabs.contains(e.target) && tabs.closest('.chrome-asleep')) e.stopPropagation(); }, true);
     tabs.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('.mode-side');
       if (b) turn(b === bloob ? 1 : 0);
