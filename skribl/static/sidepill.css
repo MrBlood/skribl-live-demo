@@ -43,7 +43,11 @@
   /* (At the same place in both bars, close by the way back, whose box is wider than its arrow: 40px in the Pad's, 36 in Flip's.) */
   .compose-close + .side-pill { margin-left: -8px; }
   .flip-lead .compose-close + .side-pill { margin-left: -4px; }
-  body.recording:not(.on-bloob) .side-pill { display: none; }
+  :root:not([data-skribl-back]) .editor-back + .side-pill { margin-left: 6px; }      /* (come to from nowhere there is no ‹, and it stands as it does with none in the page) */
+  /* (It gives up its place as the bar's other things do and comes back as they do: styles.css, THE FIRST STROKE ON A PHONE IS A FADE-THROUGH.) */
+  .side-pill { transition: opacity .25s ease; }
+  @starting-style { .side-pill { opacity: 0; } }
+  body.recording:not(.on-bloob) .side-pill { display: none; opacity: 0; transition: opacity .15s ease, display .15s allow-discrete; }
   body.recording.on-bloob .header .rec-indicator { display: none; }
 }
 /* Where the pill at its shortest and Play still leave no room for Post's word, Post is its arrow. (In Flip: the Pad's bar has a fit of its own, app.js initBrandFit.) */

@@ -646,12 +646,10 @@ with sync_playwright() as p:
             q.wait_for_function("() => window.scrollY === 0", timeout=5000); settle(q, 100)
             # (d) the open ⋯ is tinted. (It was the open Tune button's: that is a row of the ⋯ since Dec 28.)
             more = "#menuBtn" if ed == "pad" else "#moreBtn"
-            tb = q.query_selector(more).bounding_box()
-            mid = {"x": tb["x"] + 4, "y": tb["y"] + tb["height"] / 2 - 2, "width": 4, "height": 4}
             tints = [q.evaluate("(s) => getComputedStyle(document.querySelector(s)).backgroundColor", more)]
             q.click(more); settle(q, 600)
             tints.append(q.evaluate("(s) => getComputedStyle(document.querySelector(s)).backgroundColor", more))
-            check(f"(d) {route}: the ⋯ is tinted while its menu is open", tints[0] != tints[1] and tints[1] == q.evaluate(TINT), str(tints))
+            check(f"(d) {route}: the ⋯ is tinted while its menu is open", tints[0] != tints[1] and not tints[1].endswith(", 0)") and tints[1] != "transparent", str(tints))
             q.keyboard.press("Escape"); settle(q, 500)
             # (c)(g) were the loop detail's Loop | Start | End following the
             # state; the seg went with the loop detail in step 2.

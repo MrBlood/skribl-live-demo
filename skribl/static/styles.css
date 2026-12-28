@@ -617,7 +617,11 @@ body.canvas-wide .app { background: transparent; border-left-color: transparent;
 /* WHERE A DRAWING HAS A BACK (FUTURE.md 6az) the pill in the bar says which side is up (sidepill.css), and nothing stands on the paper: so it starts right
    under the bar, with the room above it that the dock leaves under it, on a phone and a desk alike. The row's own padding, which both fits read. */
 :is(.canvas-area, .flip-stage).has-sides { padding-top: 8px; }
-@media (max-width: 640px) { .flip-stage.has-sides { padding-top: 13px; } }      /* (a phone's Flip has less air under its bar, and the paper keeps clear of the bar's own box) */
+@media (max-width: 640px) {
+  .flip-stage.has-sides { padding-top: 13px; }      /* (a phone's Flip has less air under its bar, and the paper keeps clear of the bar's own box) */
+  /* What opens under that bar is drawn 5px lower, so its edge clears the pill by 4px as the Pad's does. Drawn, not laid: the paper's room, and so its shape, stays what it is. */
+  .flip-app .header:has(.side-pill) ~ :is(.tune-shell, .name-shell) { position: relative; top: 5px; }
+}
 .post-bloob { margin: 0; font-size: 14px; line-height: 1.35; text-align: center; color: var(--text-secondary); }
 .post-bloob[hidden] { display: none; }
 /* The gradient the signature is inked with: accent melting to accent-2, the

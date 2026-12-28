@@ -245,11 +245,13 @@ with sync_playwright() as p:
     pad.wait_for_timeout(400)
     flip.wait_for_timeout(400)
 
-    # offsetParent, not .hidden: an author `display` beats the UA [hidden] rule,
+    # Its boxes, not .hidden: an author `display` beats the UA [hidden] rule,
     # which is how a bar stayed on screen for four versions while reporting
-    # hidden === true.
+    # hidden === true. (And not offsetParent, which a drawer beside the drawing
+    # has none of: this window is now tall enough for a tall drawing on the Pad,
+    # which leaves room for the drawer at its side.)
     shown = "() => { const e = document.getElementById('drawPanel');" \
-            " return !!e && e.offsetParent !== null; }"
+            " return !!e && e.getClientRects().length > 0; }"
     check("the draw drawer opens on both",
           pad.evaluate(shown) and flip.evaluate(shown),
           f"pad={pad.evaluate(shown)}, flip={flip.evaluate(shown)}")
@@ -1181,7 +1183,7 @@ with sync_playwright() as p:
       return { roles: items.map(i => i.role), heights: items.map(i => i.role + ':' + i.h),
                gaps: gaps, minGap: gaps.length ? Math.min(...gaps) : null,
                postLabel: lbl && getComputedStyle(lbl).display !== 'none' ? lbl.textContent.replace(/\\s+/g, ' ').trim() : null,
-               mark: [mark.left, mark.top, mark.width, mark.height].map(v => +v.toFixed(1)),
+               mark: [mark.left - h.getBoundingClientRect().left, mark.top - h.getBoundingClientRect().top, mark.width, mark.height].map(v => +v.toFixed(1)),
                pad: [Math.round(parseFloat(cs.paddingLeft)), Math.round(parseFloat(cs.paddingTop))].join('/'),
                height: Math.round(h.getBoundingClientRect().height) }; }"""
     for _w, _vp in (("1280", {"width": 1280, "height": 900}), ("390", {"width": 390, "height": 844}), ("360", {"width": 360, "height": 780})):
@@ -1201,7 +1203,7 @@ with sync_playwright() as p:
               f"pad {_ph and _ph['gaps']} flip {_fh and _fh['gaps']}")
         check(f"header at {_w}: Post carries its label on both", _ph and _fh and _ph["postLabel"] and _ph["postLabel"] == _fh["postLabel"],
               f"pad {_ph and _ph['postLabel']!r} flip {_fh and _fh['postLabel']!r}")
-        check(f"header at {_w}: the pill stands in the same place at the same size, and the card the same padding and height",
+        check(f"header at {_w}: the pill stands in the same place in it at the same size, and the card the same padding and height",
               _ph and _fh and max(abs(a - c) for a, c in zip(_ph["mark"], _fh["mark"])) <= 0.6 and _ph["pad"] == _fh["pad"] and abs(_ph["height"] - _fh["height"]) <= 1,
               f"pad pill {_ph and _ph['mark']} pad {_ph and _ph['pad']} h {_ph and _ph['height']}; flip pill {_fh and _fh['mark']} pad {_fh and _fh['pad']} h {_fh and _fh['height']}")
         _pp.close(); _fp.close()
@@ -1369,7 +1371,10 @@ with sync_playwright() as p:
             _q.evaluate("() => { if (recording) document.getElementById('recordBtn').click(); }")
         _q.wait_for_timeout(300)
         _q.evaluate("(id) => document.getElementById(id).click()", _btn)
-        _q.wait_for_timeout(150)
+        try:      # (once its colour has come: 150 ms was a guess, and a busy box read it on the way)
+            _q.wait_for_function("(id) => { const e = document.getElementById(id); return e.classList.contains('playing') && !e.getAnimations().length; }", arg=_btn, timeout=3000)
+        except Exception:  # noqa: BLE001 -- a pulse never ends: the row reads what is there
+            pass
         _d = _q.evaluate(DISC, {"btn": _btn, "wrap": _wrap})
         _bg = _d["bg"]
         _tinted = (len(_bg) == 4 and _bg[3] >= 0.1 and _bg[2] > 200 and _bg[2] > _bg[0] + 80)

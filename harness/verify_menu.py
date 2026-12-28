@@ -160,7 +160,9 @@ with sync_playwright() as p:
                           solid and max(dist(rim, out), dist(fill, out)) >= 30,
                           f"blur={e['blur']} bg={e['bg']} sheet={out} edge={rim} fill={fill}")
                 if dev == "phone" and scheme == "light":
-                    orders[name] = q.evaluate(ORDER)
+                    # (Tune's second line says what is in it, and that is not the same on both: pauses in one, the onion skin and the pages' speed in
+                    # the other. Its row is.)
+                    orders[name] = ["Tune" if re.match(r"Tune[A-Z]", w) else w for w in q.evaluate(ORDER)]
                     # 3. the switch
                     sw = q.evaluate(SWITCH)
                     other = "/flip" if name == "Pad" else "/skribl-pad"

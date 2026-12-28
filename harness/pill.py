@@ -7,9 +7,11 @@ which ask the same things of the same module. Not a suite itself.
     painted(page)         its two words' contrast on what is painted behind them
     film(page, to)        a press, read on every frame by the frames' own clock: the card, the paper, and what goes with the drawing outside it
     push(page, far, ...)  a finger on the card, taken `far` of the way (1 is all of it), and what the page is then
+    flick(page, far)      the same, quick and let go, timed by the events' own clock
     STATE                 where the card and the paper stand
 """
 import io
+import time
 
 LOOK = """() => { const p = document.getElementById('sidePill'), h = document.querySelector('.header').getBoundingClientRect(), f = document.querySelector('.canvas-wrap, .flip-wrap').getBoundingClientRect(), r = p.getBoundingClientRect(), s = [...p.querySelectorAll('.sp-side')], b = document.getElementById('postBtn').getBoundingClientRect();
   return { words: s.map((x) => x.textContent.trim()), pressed: s.map((x) => x.getAttribute('aria-pressed')), named: s.map((x) => x.getAttribute('aria-label')), group: p.getAttribute('role') + ': ' + p.getAttribute('aria-label'), box: [r.left, r.top, r.width, r.height].map((v) => +v.toFixed(2)),
@@ -109,9 +111,32 @@ def glides(m, to):
     return min(m["frames"]) >= 5 and min(m["back"]) >= -.01 and max(m["pace"]) <= .36 and m["ends"] == [end, end] and m["stray"] <= .6 and (m["pages"] is None or m["pages"] <= .02)
 
 
+GRIP = """() => { const c = document.getElementById('sideCard').getBoundingClientRect(), s = document.querySelector('.sp-side[data-side="bloob"]').getAttribute('aria-pressed') === 'true'; return [c.left + c.width / 2, c.top + c.height / 2, c.width, s ? -1 : 1]; }"""
+
+
+def flick(page, far=.3, ms=40):
+    """The card flicked: `far` of the way in `ms` and let go. HOW LONG IT TOOK IS WHAT THE EVENTS SAY, not what this box could do: on a busy one three quick steps
+    of the mouse's came 60 ms apart, and a slow push is rightly no flick. (Chromium says when each was; another engine's come as quickly as they can.)"""
+    try:
+        cdp = page.context.new_cdp_session(page)
+    except Exception:  # noqa: BLE001 -- not Chromium
+        return push(page, far, steps=3, each=6, wait=0)
+    x, y, wide, way = page.evaluate(GRIP)
+    t, all_ = time.time(), way * (wide * far + 4)
+
+    def say(kind, by, at, **k):
+        cdp.send("Input.dispatchMouseEvent", {"type": kind, "x": x + by, "y": y, "timestamp": t + at / 1000, **k})
+    say("mouseMoved", 0, 0)
+    say("mousePressed", 0, 1, button="left", buttons=1, clickCount=1)
+    for i in range(1, 5):
+        say("mouseMoved", all_ * i / 4, 1 + ms * i / 4, button="left", buttons=1)
+    say("mouseReleased", all_, 2 + ms, button="left", clickCount=1)
+    cdp.detach()
+
+
 def push(page, far, wait=140, steps=14, let_go=True, each=11, then=None):
     """A finger put down on the card and taken `far` of the way to the other side. Gives where things are while it is held; `then` is asked meanwhile."""
-    r = page.evaluate("() => { const c = document.getElementById('sideCard').getBoundingClientRect(), s = document.querySelector('.sp-side[data-side=\"bloob\"]').getAttribute('aria-pressed') === 'true'; return [c.left + c.width / 2, c.top + c.height / 2, c.width, s ? -1 : 1]; }")
+    r = page.evaluate(GRIP)
     x, y, wide, way = r
     m = page.mouse
     m.move(x, y)
@@ -121,6 +146,11 @@ def push(page, far, wait=140, steps=14, let_go=True, each=11, then=None):
         page.wait_for_timeout(each)
     page.wait_for_timeout(wait)
     got = state(page)
+    for _ in range(20 if wait else 0):      # (the paper follows the finger, softly: read once it has caught up)
+        page.wait_for_timeout(40)
+        was, got = got, state(page)
+        if was == got:
+            break
     if then:
         got["then"] = page.evaluate(then)
     if let_go:

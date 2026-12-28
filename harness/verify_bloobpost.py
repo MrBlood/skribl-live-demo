@@ -832,8 +832,8 @@ with sync_playwright() as pw:
         fr.wait_for_function("() => document.body.classList.contains('bl-typing')")
         s.pg.wait_for_timeout(500)
         up = fr.evaluate(AT)
-        check("in a post the keyboard is the page's to say, not the frame's: it comes, the bar slips away, the tools sit on the keys and the line being written is seen", up["typing"] and up["bar"] <= 0 and abs(up["tools"][1] - (812 - 336)) <= 1 and up["paper"] < rest["paper"] and up["caret"][1] < up["tools"][0]
-              and up["own"] == 812, json.dumps([rest, up]))
+        check("in a post the keyboard is the page's to say, not the frame's: it comes, the bar stays with the pill in it, the tools sit on the keys and the line being written is seen", up["typing"] and up["bar"] == rest["bar"] and abs(up["tools"][1] - (812 - 336)) <= 1 and up["paper"] >= up["bar"]
+              and up["caret"][0] >= up["bar"] and up["caret"][1] < up["tools"][0] and up["own"] == 812, json.dumps([rest, up]))
         # The page under it slid by the phone to show the field, as an iPhone does some lines on: put back, at once, and nothing of the editor's has moved.
         s.pg.evaluate("() => slid(403)")
         s.pg.wait_for_timeout(120)

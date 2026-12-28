@@ -281,7 +281,7 @@ with sync_playwright() as pw:
             waits.until(p.pg, side("bloob"), "the words, by a push")
             p.pg.wait_for_timeout(350)
             there = pill.state(p.pg)
-            pill.push(p.pg, .3, steps=3, each=6, wait=0)      # (flicked)
+            pill.flick(p.pg)
             waits.until(p.pg, side("skribl"), "the pages, by a flick")
             p.pg.wait_for_timeout(350)
             check(f"{where}: pushed a third of the way by its card, the words are a quarter there and the pages a quarter gone; let go, all is as it was; pushed past the middle it goes on, the pages gone; and flicked, it comes back to them",

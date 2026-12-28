@@ -369,9 +369,6 @@
     return { id, url: '#skribl=' + id, local: true, retryable: !!retryable, why: why || null };
   }
 
-  // Flatten bg + photo + drawing into a single opaque canvas at native size.
-  // Kept local (a few lines duplicated from export) so the delicate export IIFE
-  // stays untouched. Returns a <canvas>, or null on failure.
   // The photo as it lies on the paper, w by h, at `share` of its own opacity: for a picture of the drawing, and from under
   // its words (editor_bloob.js).
   function photoInto(octx, w, h, share) {
@@ -399,6 +396,9 @@
   }
   window.skriblPhotoInto = photoInto;
 
+  // Flatten bg + photo + drawing into a single opaque canvas at native size.
+  // Kept local (a few lines duplicated from export) so the delicate export IIFE
+  // stays untouched. Returns a <canvas>, or null on failure.
   function buildPreviewCanvas(own, whole) {
     /* THE FINISHED DRAWING, NOT THE CANVAS AS IT STANDS. A replay running or
        paused part-way has the canvas cleared and half redrawn, so a card made

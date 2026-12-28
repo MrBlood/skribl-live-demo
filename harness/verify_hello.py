@@ -1273,11 +1273,11 @@ def _site_rows(bb, at_site, at_other):
           and goes["after it"]["opacity"] == "1" and same("rest", "after it"),
           json.dumps({k: {n: v[n] for n in ("x", "y", "opacity", "mark", "recording", "play")} for k, v in goes.items()}))
     # KEPT FROM THE FIRST TOUCH ON, where the bar's own things move and are still there to be read: in a post
-    # box on a 344 phone the bar holds a close as well, and Add gives up its word once Play is in the bar, so
-    # halfway from the mark to Add is 20px further on after a take. The tab is where it stood. (The row needs
-    # the action to have moved, or it holds nothing: on the Pad's own page, since the mode left the bar, nothing
-    # in it moves for Play at any width from 320 up.)
-    n = bb.new_context(color_scheme="light", viewport={"width": 344, "height": 740}, device_scale_factor=3, is_mobile=True, has_touch=True)
+    # box the bar holds a close as well, and at 300 wide Play's coming draws it closer together, so Add is 9px
+    # further on after a take and halfway to it 2.5. The tab is where it stood. (The row needs the action to have
+    # moved, or it holds nothing: at 344, where Add gave up its word for Play, nothing in the bar moves since
+    # Tune's button left it, and Add keeps its word there and at 320.)
+    n = bb.new_context(color_scheme="light", viewport={"width": 300, "height": 740}, device_scale_factor=3, is_mobile=True, has_touch=True)
     k = n.new_page()
     k.goto(at_site + "/skribl-pad?compose=1", wait_until="load")
     k.wait_for_timeout(700)
@@ -1309,13 +1309,13 @@ def _site_rows(bb, at_site, at_other):
     # (Its foot is the paper's top edge on any part of a pixel, too: ITS FOOT, below.)
     EDGE = """() => { const t = document.getElementById('modeTab').getBoundingClientRect(), f = document.querySelector('.canvas-wrap').getBoundingClientRect();
       return { foot: Math.round(t.bottom * 1000) / 1000, paper: Math.round(f.top * 1000) / 1000, away: document.getElementById('modeTab').classList.contains('away') }; }"""
-    k.evaluate("() => { document.querySelector('.header').style.marginBottom = '7.3px'; }")
+    k.evaluate("() => { document.querySelector('.header').style.marginBottom = '7.6px'; }")      # (the bar is a part of a pixel tall here: 7.3 left the paper on almost a whole one)
     k.wait_for_timeout(500)
     part = k.evaluate(EDGE)
     n.close()
-    check("...and kept from the first touch on: in a post box on a 344 phone, where Add gives up its word once Play is in the "
-          "bar (so halfway from the mark to Add has moved), the tab is where it stood before the line",
-          narrow["after Done"]["play"] and abs(narrow["after Done"]["post"] - narrow["rest"]["post"]) > 2
+    check("...and kept from the first touch on: in a post box at 300 wide, where Play's coming moves Add along the bar "
+          "(so halfway from the mark to Add has moved), the tab is where it stood before the line",
+          narrow["after Done"]["play"] and abs(narrow["after Done"]["half"] - narrow["rest"]["half"]) > 1.5
           and abs(narrow["after Done"]["x"] - narrow["rest"]["x"]) < 0.01 and abs(narrow["rest"]["x"] - narrow["rest"]["half"]) <= 0.51,
           json.dumps(narrow))
     # The paper under the bar: lib/headerglass.js says so on the header. Said here in its place, with the bar at
@@ -1358,7 +1358,7 @@ def _site_rows(bb, at_site, at_other):
     waits.tune(q, False)
     q.wait_for_timeout(1000)
     edge["Tune shut"] = q.evaluate(EDGE)
-    edge["a 344 phone's"] = part
+    edge["at 300 wide"] = part
     check("...and its foot is the paper's top edge wherever the paper is: put on a part of a pixel (the bar's margin, 7.3px), the "
           "tab's foot is there with it, to the hundredth, and back; "
           "and with Tune open on a phone, whose drawer leaves the paper where its own height says, the same",
@@ -1697,8 +1697,8 @@ print("RESULT " + json.dumps(out))
             got[name] = json.loads(line[7:]) if line else {}
     keys = [k for k in got.get("none", {}) if not k.startswith("blooby.example")]
     differ = [k for k in keys if got["named"].get(k) != got["none"].get(k)]
-    branded = [k for k in got.get("named", {}) if k.startswith("blooby.example") and "brand-own" in got["named"][k]
-               and got["named"][k] != got["none"].get(k)]
+    branded = [k for k in got.get("named", {}) if k.startswith("blooby.example") and got["named"][k] != got["none"].get(k)      # (its mark in a composer's bar, and on their own its name)
+               and ('class="brand-own"' in got["named"][k] if "compose" in k else re.search(r"<h1[^>]*>Blooby (Pad|Flip)</h1>", got["named"][k]))]
     check("the demo's own pages, at any address but the site's, are byte for byte what the app serves with no site "
           "address named (the Pad and Flip, on their own and in a composer); at the site's, the site's brand",
           keys and not differ and len(branded) == 4, f"differ: {differ}; branded at the site's: {len(branded)} of 4")

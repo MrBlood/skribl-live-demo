@@ -28,11 +28,13 @@ def ux_open(pg, op):
     """Click a Flip opener, or reach a Pad drawer through the Pad's bar: "@pad:draw"
     is the pen tapped again, "@pad:photo" / "@pad:music" Media and its tab."""
     if op.startswith("@pad:"): browsing.pad_drawer(pg, op[5:], settle=0)
+    elif op == "tune": waits.tune(pg, True)
     else: pg.click(op)
 
 
 def ux_close(pg, op):
     if op.startswith("@pad:"): browsing.pad_drawer_close(pg, settle=0)
+    elif op == "tune": waits.tune(pg, False)
     else: pg.click(op)
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
@@ -1583,9 +1585,16 @@ with _sp204() as _p:
     # under it and covers what passes under it. So with a door open
     # ({door: true}) a control under the header's ground, or under the copy,
     # is tucked, not overlapping: only while the ground is there (its class),
-    # never the header's own controls, and never the copy itself.
+    # never the header's own controls, and never the copy itself. AND SO IS WHAT
+    # STANDS ON THE PAPER, with any drawer open below it: the paper goes up under
+    # the bar's ground, and the blank paper's four choices (Dark, Paper, White,
+    # Color) with it. (At 375 they were one pixel under Post on Flip until the
+    # paper grew by the room its two tabs had taken.)
     _AUDIT = """(o) => { const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
         let tucked = new Set();
+        const bar = document.querySelector('.header');
+        if (bar && bar.classList.contains('over-canvas'))
+          tucked = new Set([...document.querySelectorAll('.canvas-wrap button, .flip-wrap button')].filter(e => e.getBoundingClientRect().top < bar.getBoundingClientRect().bottom));
         if (o && o.door) {
           const h = document.querySelector('.header'), f = document.getElementById('musicFollow');
           if (h && h.classList.contains('over-canvas')) {
@@ -1664,14 +1673,14 @@ with _sp204() as _p:
                  overlaps: [...new Set(overlaps)].slice(0, 6), clipped: [...new Set(clipped)].slice(0, 6) }; }"""
     _AUDIT_OK = lambda r: not r["scrollX"] and not r["offRight"] and not r["offLeft"] and not r["overlaps"] and not r["clipped"]
     for pw in (375, 390):
-        for path, nm, openers in (("/skribl-pad", "Pad", ("#tuneBtn", "@pad:draw", "@pad:photo", "@pad:music")),
-                                  ("/flip", "Flip", ("#tuneBtn", "@pad:draw", "@pad:photo", "@pad:music"))):
+        for path, nm, openers in (("/skribl-pad", "Pad", ("tune", "@pad:draw", "@pad:photo", "@pad:music")),
+                                  ("/flip", "Flip", ("tune", "@pad:draw", "@pad:photo", "@pad:music"))):
             _f = _b.new_page(viewport={"width": pw, "height": 844}); _f.goto(BASE + path, wait_until="load"); waits.settle(_f, 700)
             _f.evaluate("() => { const t = document.querySelector('.skribl-hint'); if (t) t.click(); }")
             _r = _f.evaluate(_AUDIT)
             check(f"PHONE {nm}@{pw}: every control on-screen, no scroll, no overlap, no clip (base)", _AUDIT_OK(_r), str(_r))
             for op in openers:
-                if op.startswith("@pad:") or _f.locator(op).count():
+                if op.startswith("@pad:") or _f.locator("#tuneBtn").count():
                     ux_open(_f, op); _f.wait_for_timeout(350); _r = _f.evaluate(_AUDIT)
                     check(f"PHONE {nm}@{pw}: ...with {op} drawer open", _AUDIT_OK(_r), str(_r))
                     ux_close(_f, op); _f.wait_for_timeout(200)

@@ -304,7 +304,7 @@ with sync_playwright() as pw:
             back = pill.push(p.pg, .4)      # (from there, and let go early: still there)
             p.pg.wait_for_timeout(450)
             still = pill.state(p.pg)
-            pill.push(p.pg, .3, steps=3, each=6, wait=0)      # (flicked)
+            pill.flick(p.pg)
             waits.until(p.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'skribl'"), "the drawing, by a flick", 5000)
             p.pg.wait_for_timeout(350)
             check(f"{where}: ...pushed past the middle it goes on to the words; pushed back less than half way it stays with them; and flicked, it goes",
