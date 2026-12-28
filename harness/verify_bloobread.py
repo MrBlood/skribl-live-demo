@@ -427,9 +427,16 @@ with sync_playwright() as pw:
                     getattr(s, place)(thin[0])
                 z = saw[f"{name} {place}"] = s.pg.evaluate(EDGE_, s.q)
                 ok_ = min(z["left"], z["right"]) >= z["round"] - .6 and (z["big"] == 1 or z["left"] >= 9.4) if z["paper"] >= 122 else z["big"] == .6
-                if not ok_ or not -1.1 <= z["foot"] <= 1.1 or (place in ("page", "home") and not near(z["paper"] / z["tall"], TALL[0] / TALL[1], .02)):
+                if not ok_ or z["round"] < 10 or (place == "toob" and z["tall"] > max(66.5, vh - 335.5)) or not -1.1 <= z["foot"] <= 1.1 or (place in ("page", "home") and not near(z["paper"] / z["tall"], TALL[0] / TALL[1], .02)):
                     bad_[f"{name} {place}"] = z
             s.close()
+        # ...in a face wider than any here.
+        s = See(b, before=lambda x: x.pg.add_init_script("document.addEventListener('DOMContentLoaded', () => { const e = document.createElement('style'); e.textContent = '.mode-side { letter-spacing: 3px !important; }'; document.head.appendChild(e); })"), **{**PHONE, "viewport": {"width": 874, "height": 402}}).page(thin[0])
+        s.pg.wait_for_timeout(250)
+        z = saw["side page, a wide face"] = s.pg.evaluate(EDGE_, s.q)
+        if z["big"] != 1 or z["paper"] < 210 or min(z["left"], z["right"]) < z["round"] - .6:
+            bad_["wide face"] = z
+        s.close()
         check("...on a paper hardly wider than they are, they stand on the straight of its edge: it is as wide as they ask where a page lets it be, its corners no rounder than they leave them, and they are smaller where nothing else will do",
               not bad_ and saw["own link"]["big"] == 1 and saw["side page"]["big"] == 1, json.dumps(bad_ or saw))
 
