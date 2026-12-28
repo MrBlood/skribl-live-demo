@@ -1,0 +1,32 @@
+/* the paper */
+.stage{position:absolute}
+.paper{position:absolute;inset:0;border-radius:var(--r);overflow:hidden;background:#f6f2ea}
+.paper::after,.pl::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .5px var(--edge);pointer-events:none}
+.stage canvas.c0,.stage canvas.c1{position:absolute;left:0;top:0;width:100%;height:var(--h);display:block}
+:where(.stage) button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+:where(.stage) button:focus-visible{outline:2px solid #6d4cf0;outline-offset:2px;border-radius:8px}
+/* the two names, on the wall over the paper's two ends */
+.name{position:absolute;bottom:100%;height:28px;padding:0 2px 3px;display:flex;align-items:center;font:600 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:-.005em;color:var(--go);transition:color .3s ease}
+.name.l{left:2px}.name.r{right:2px}.name.on{color:var(--here)}
+button.name::after{content:'';position:absolute;inset:-10px -22px -4px}
+/* the scroll */
+.paper.sc-paper{border-radius:0}.paper.sc-paper::after{box-shadow:inset 0 .5px 0 var(--edge),inset 0 -.5px 0 var(--edge)}
+.sc-roll{position:absolute;pointer-events:none;display:block}
+.sc-dark{position:absolute;top:0;bottom:0;width:7px;pointer-events:none}
+.sc-dark.r{right:0;background:linear-gradient(to left,rgba(31,20,80,.30),rgba(31,20,80,.10) 45%,rgba(31,20,80,0))}
+.sc-dark.l{left:0;background:linear-gradient(to right,rgba(31,20,80,.30),rgba(31,20,80,.10) 45%,rgba(31,20,80,0))}
+.pull{position:absolute;top:-12px;bottom:-12px;width:36px;cursor:grab;touch-action:pan-y}.pull.l{left:-16px}.pull.r{right:-16px}.pull:active{cursor:grabbing}
+/* the panel */
+.pl{position:absolute;left:0;right:0;overflow:hidden;background:#f6f2ea}.pl.a{top:0;height:var(--h);transform-origin:50% 0}.pl::after{box-shadow:inset 0 0 0 var(--e,.5px) var(--edge)}
+.pl .mini,.lt .ghost{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0}
+.pl .rest{position:absolute;left:0;right:0;bottom:0;background:#f6f2ea}
+.pl-press{position:absolute}
+/* held to the light */
+.lt i{position:absolute;inset:0;pointer-events:none}
+.lt-back{background:radial-gradient(95% 105% at 50% 48%,#ffffff 0,#fffdf6 46%,#fff3d3 82%,#ffe6ae 112%)}
+.lamp{position:absolute;left:50%;bottom:100%;width:104px;height:28px;margin-left:-52px}
+.lamp::after{content:'';position:absolute;inset:-8px -6px -4px}
+.lamp i{position:absolute;pointer-events:none}
+.lamp .lp-arm{left:50%;width:2px;margin-left:-1px;top:13px;bottom:0;background:linear-gradient(to right,#6b480c,#f3d583 45%,#8a5f14)}
+.lamp .lp-bar{left:8px;right:8px;top:8px;height:7px;border-radius:3.5px;background:linear-gradient(to bottom,#fff1c4 0,#f0cd78 22%,#c8963a 62%,#7d5612 100%);box-shadow:0 0 0 .5px rgba(84,56,10,.55)}
+.lamp .lp-lit{left:12px;right:12px;top:15px;height:1.6px;border-radius:1px;background:#fffbe9;box-shadow:0 0 3px 1px rgba(255,236,170,.95)}

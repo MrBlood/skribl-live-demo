@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skribl and Bloob, without tabs</title>
+<meta name="claude:search" content="An interactive mock-up with three museum-like ways to go between a drawing and the words on its back: a brass lamp that lights the paper from behind, a silk hand scroll that unrolls from the picture to its poem, and a small picture that trades places with a line of handwriting. Each is pressed at full size on a drawing of a house and a handwritten poem, then tried on a life-size phone in a feed, on a post and in a drawing editor, in light and dark. Lilac, cream and gold.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="tabs.css">
+<link rel="stylesheet" href="ways.css">
+<style>
+:root{color-scheme:light;--bg:#f7f5fa;--ink:#14171d;--soft:#4b5563;--card:#fff;--line:#dcd4f3;--lilac:#e2d9ff;--here:#1f1b2e;--go:#4c31c4;--edge:#dad4ec;--deep:#6d4cf0}
+:root.dark{color-scheme:dark;--bg:#0f1218;--ink:#eef1f6;--soft:#b7bfcc;--card:#1a1730;--line:#2f2b4d;--lilac:#3d3179;--here:#eef1f6;--go:#c1b2ff;--edge:#3f3863;--deep:#c1b2ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip;transition:background .25s ease}
+main{max-width:1120px;margin:0 auto;padding:26px 16px 72px;overflow-x:clip}
+h1{font-size:clamp(31px,8vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(24px,6vw,30px);line-height:1.12;letter-spacing:-.012em;margin:0;font-weight:750}
+p{margin:0;max-width:60ch}.soft{color:var(--soft)}.small{font-size:15px;color:var(--soft)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
+.seg{display:flex;background:var(--card);border-radius:24px;box-shadow:inset 0 0 0 1px var(--line);padding:3px}
+.seg button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 15px;border-radius:21px;font-weight:650;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--soft);-webkit-tap-highlight-color:transparent}
+.seg button[aria-pressed=true]{background:var(--lilac);color:var(--ink)}
+.seg button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+.way{margin-top:44px}.way>.head{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.pick{font-size:14px;font-weight:700;line-height:1;padding:7px 11px;border-radius:15px;background:var(--lilac);color:var(--ink);white-space:nowrap}
+.hold{position:relative;margin:0 auto 0 0}.way p{margin-top:12px}.way p+p{margin-top:6px}
+.ways{display:grid;gap:0 56px}
+@media(min-width:900px){.ways{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding-inline:28px}}
+.places{margin-top:64px}
+.places .seg{flex:1 1 auto}.places .seg button{flex:1 1 auto;padding:0 10px;font-size:15px}
+.told{margin:14px 0 14px;min-height:3em}
+.try{margin-inline:-16px;display:grid;justify-content:start}
+.ph{position:relative;width:402px;height:812px;overflow:hidden;zoom:var(--fit,1);background:var(--bg)}
+.sl{position:absolute;left:0;width:402px;background-size:402px 812px;background-repeat:no-repeat;transition:opacity .28s ease}
+.ph .rail{position:absolute;left:16px;width:300px;height:18px;display:block}
+@media(min-width:900px){.try{margin-inline:0}.ph{border-radius:34px;box-shadow:0 0 0 1px var(--line)}}
+.desks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}.desks figure{margin:0}.desks img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
+figcaption{font-size:15px;color:var(--soft);margin-top:8px}
+@media(max-width:700px){.desks{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;font-size:15px;margin-top:12px;max-width:720px;width:100%}td,th{padding:9px 10px 9px 0;border-top:1px solid var(--line);vertical-align:top;text-align:left;font-weight:400}tr>:not(:first-child){font-variant-numeric:tabular-nums}thead th{border:0;font-weight:700}
+@media(prefers-reduced-motion:reduce){body,.sl{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Skribl and Bloob, without tabs</h1>
+<p>Three ways a great museum might do it. Press Bloob over the paper, then press Skribl to go back.</p>
+<div class="bar"><div class="seg" id="themes" role="group" aria-label="Light or dark"><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div></div>
+
+<div class="ways" id="ways">
+  <section class="way"><div class="head"><h2>Held to the light</h2><span class="pick">My pick</span></div>
+    <div class="hold" data-way="light"></div>
+    <p>A museum lamp over your drawing. Press Bloob and the light comes from behind the paper: your drawing goes faint, and its words write themselves over it.</p>
+    <p class="small">Your drawing never leaves. It takes no more room than the tabs do.</p></section>
+  <section class="way"><div class="head"><h2>The scroll</h2></div>
+    <div class="hold" data-way="scroll"></div>
+    <p>In the old collections, a painting and the poem about it are one long paper, rolled in silk. Press Bloob, or pull the silk, and it rolls on to the words.</p>
+    <p class="small">No more room than the tabs. In the Pad, a wide paper gives up 3%.</p></section>
+  <section class="way"><div class="head"><h2>The small picture</h2></div>
+    <div class="hold" data-way="panel"></div>
+    <p>The first line hangs under the drawing, so people meet the words before they press anything. Press it and the two trade places. Press the small picture to come back.</p>
+    <p class="small">A post stands about 30px taller than with the tabs.</p></section>
+  <section class="way"><div class="head"><h2>What you have now</h2></div>
+    <div class="hold" data-way="now"></div>
+    <p>Two tabs on the paper’s top edge.</p></section>
+</div>
+
+<section class="places">
+  <h2>In their places</h2>
+  <div class="bar"><div class="seg" id="which" role="group" aria-label="Which way">
+    <button type="button" data-way="light">Light</button><button type="button" data-way="scroll">Scroll</button><button type="button" data-way="panel">Picture</button><button type="button" data-way="now">Now</button></div>
+    <div class="seg" id="where" role="group" aria-label="Where"><button type="button" data-place="home">Home</button><button type="button" data-place="post">A post</button><button type="button" data-place="pad">The Pad</button></div></div>
+  <p class="told" id="told" aria-live="polite"></p>
+  <div class="try" id="try"><div class="ph" id="ph"></div></div>
+</section>
+
+<section class="places" id="deskPart">
+  <h2>On a computer</h2>
+  <div class="desks" id="desks"></div>
+</section>
+
+<section class="places">
+  <h2>What was measured</h2>
+  <table id="nums"></table>
+  <p class="small" style="margin-top:14px">This is a mock over the real pages, at your phone’s own size. Nothing is built. The house, the poem and the names are the practice site’s.</p>
+</section>
+</main>
+<script src="data.js"></script>
+<script src="paper.js"></script>
+<script src="tabs.js"></script>
+<script src="ways.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
