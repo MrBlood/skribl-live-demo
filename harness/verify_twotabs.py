@@ -867,6 +867,19 @@ with sync_playwright() as p:
               json.dumps(got))
         check("a full browser is asked for room as a save asks for it, and the drawing then waits; with none to be had, the newest is as it was",
               room == {"kept": 1, "whole": True, "slot": True, "asked": 1} and none["kept"] == 0 and none["slot"] and none["asked"] == 1, f"{room}, {none}")
+        # THE NEWEST IS SIGNED with the copies its writer had seen (part 7 says what for): the last dozen; and signed all the same with no room for them.
+        got = c.pg.evaluate("""() => { const K = 'two.tabs.sign', O = K + ':owner', own = () => JSON.parse(localStorage.getItem(O)), saw = {};
+          Object.keys(localStorage).filter(k => k.startsWith(K)).forEach(k => localStorage.removeItem(k));
+          for (let i = 0; i < 20; i++) saw['p' + i] = 100 + i;
+          localStorage.setItem(K, '"theirs"'); localStorage.setItem(O, JSON.stringify({ w: 'before', at: 500, saw }));
+          const s = SkriblOtherTab.slot(K); s.adopt(); s.write('"mine"');
+          const one = own(), set = Storage.prototype.setItem;
+          Storage.prototype.setItem = function (k, v) { if (k === O && v.length > 60) { const e = new Error('full'); e.name = 'QuotaExceededError'; throw e; } return set.call(this, k, v); };
+          try { s.write('"mine again"'); } finally { Storage.prototype.setItem = set; }
+          const two = own();
+          return { by: one.w === s.id, many: Object.keys(one.saw).length, last: one.saw.before, kept: one.saw.p19, gone: !('p0' in one.saw), tight: [two.w === s.id, two.saw === undefined, two.at >= one.at] }; }""")
+        check("the newest is signed with the copies its writer had seen, the last dozen of them, the one before it among them; and by whom, all the same, where there is no room for that",
+              got == {"by": True, "many": 12, "last": 500, "kept": 119, "gone": True, "tight": [True, True, True]}, json.dumps(got))
         ctx.close()
 
     b.close()

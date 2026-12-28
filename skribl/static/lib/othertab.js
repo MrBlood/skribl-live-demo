@@ -303,6 +303,7 @@
     var DONE = key + ':done';      // drawings kept elsewhere as they stood, the last dozen (done, below)
     var its = null;       // the editor's own word for what its page shows (watch)
     var wrote = 0;        // when this page last wrote its drawing down, as it signed it
+    var ran = 0;          // ...and the last of those written over unseen that it has seen to (ranOver)
     var from = null;      // the page whose drawing this one opened, while it shows it
     var opened = null;    // ...and that drawing as it was then, where that page is open too
     var adopted = null;   // the owner record of the drawing this tab opened
@@ -380,6 +381,12 @@
       if (o && o.w) out[o.w] = o.at;
       return out;
     }
+    // (Signed all the same where there is no room for the list: a slot under another's name is that one's to write over.)
+    function sign(at, o) {
+      try { ls().setItem(OWNER, JSON.stringify({ w: me, at: at, saw: seen(o) })); } catch (_) {
+        try { ls().setItem(OWNER, JSON.stringify({ w: me, at: at })); } catch (e) {}
+      }
+    }
     // This page's last copy was written over by one that had not seen it, and so moved nothing aside.
     function ranOver() {
       var o = owner();
@@ -410,7 +417,7 @@
       }
       s.setItem(key, text);
       wrote = Date.now();
-      try { s.setItem(OWNER, JSON.stringify({ w: me, at: wrote, saw: seen(o) })); } catch (_) {}
+      sign(wrote, o);
       adopted = null;
       try {
         if (away && others) s.setItem(WAIT + me, JSON.stringify({ w: me, at: wrote, data: text, let: 1 }));
@@ -424,7 +431,7 @@
       page = { done: done, heard: function () { return others; }, park: park };
       // Another tab has emptied the slot (New, Clear, a post): asked now, not only as this page goes. (With a line here
       // not saved yet, that save is on its way, and takes the copy back.) And so is a copy written over unseen.
-      global.addEventListener('storage', function (e) { if ((e.key === key && e.newValue === null) || (e.key === OWNER && ranOver())) aside(); });
+      global.addEventListener('storage', function (e) { if ((e.key === key && e.newValue === null) || (e.key === OWNER && ran !== wrote && ranOver())) aside(); });
       global.addEventListener('pagehide', function (e) { if (chan && !e.persisted) chan.postMessage({ gone: me }); });
     }
     function parsed(k) { try { return JSON.parse(ls().getItem(k)); } catch (_) { return null; } }
@@ -457,10 +464,11 @@
       // (Nor as "Open it" reloads this page: what was here is in Drafts, or waits in the other's place.)
       if (!its || frozen || !ls()) return;
       try {
-        var d = its(), there = parsed(key), had = parsed(WAIT + me), S = global.SkriblSavedDrafts;
+        var d = its(), there = parsed(key), had = parsed(WAIT + me), S = global.SkriblSavedDrafts, over = ranOver();
+        if (over) ran = wrote;      // (once is enough: the other's next save says the same)
         // (One set aside for it already goes only when all of it is there: a file opened over it may be an early version of it. Nor is a line enough
         // where whoever wrote the newest had not seen this page's last: ranOver.)
-        if (!d || (there && carries(there, d, !!had || ranOver())) || elsewhere(d) || (S && S.unchanged && S.unchanged())
+        if (!d || (there && carries(there, d, !!had || over)) || elsewhere(d) || (S && S.unchanged && S.unchanged())
             // ...or it waits already, left by a tab that had opened it and has gone. (An open tab's copy is that tab's to take away.)
             || among(beside().filter(shut), d)) {
           if (had) ls().removeItem(WAIT + me);   // one copy too many
