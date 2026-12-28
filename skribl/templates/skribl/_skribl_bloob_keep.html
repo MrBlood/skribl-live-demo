@@ -136,7 +136,7 @@ window.SkriblBloobKeep = function (ed) {
       if (making) return making;
       var b = words, late = new Promise(function (ok) { setTimeout(ok, 5000); });
       making = Promise.race([late, (window.SkriblSides ? Promise.resolve(SkriblSides) : skriblLoadSides()).then(function (S) { return S.writing(); })
-        .then(function (as) { if (as && words && said(words) === said(b)) way = { of: said(b), as: as }; })])
+        .then(function (as) { if (as) way = { of: said(b), as: as }; })])
         .catch(function (e) { console.error('[skribl] how the words are written could not be made: ' + (e && e.message)); })
         .then(function () { making = null; });
       return making;

@@ -17,6 +17,7 @@ verify_postbloob.py's; the typing is verify_bloob.py's; the Pad's own two sides 
   9. put away and come back to: a piece of only words, over a post, is there again.
  10. all of it in Flip.
  11. no page error, and nothing the page's own policy refused.
+ 12. between two things: asked for twice, slow, changed meanwhile, closed on its way, and a page's words that never came.
 
 BLOOBPOST_ONLY=<n>[,<m>] runs those parts (calibration).
 """
@@ -354,7 +355,9 @@ with sync_playwright() as pw:
         s.write()
         s.sheet()
         said = s.fr.evaluate("() => { const p = document.getElementById('postBloob'); return [!!p && !p.hidden, p && p.textContent.trim(), !!document.getElementById('postTabs')]; }")
+        made = s.fr.evaluate("async () => { let n = 0; const f = SkriblSides.writing; SkriblSides.writing = () => { n++; return f(); }; await bloob.ready(); return n; }")
         body, a = s.posted(lambda: s.fr.click("#postSubmitBtn"))
+        check("...where nothing of how they are written is worked out for nobody", made == 0, json.dumps(made))
         check("...and with the switch off there is no second tab in a post, the Pad's own sheet says its words stay, and none are sent", not off["two"] and not off["goes"] and said[0] and said[1].startswith("Your Bloob stays with you") and not said[2]
               and "bloob" not in body["payload"] and a["ok"], json.dumps([off, said, list(body["payload"])]))
         s.close()
@@ -490,6 +493,16 @@ with sync_playwright() as pw:
         with app.app_context():
             did = drafts.save_draft(mira[1], pad(bloob={"v": 1, "at": 1798000000000, "text": POEM, "look": LOOK}), kind="pad", title="No signal")["id"]
             db.session.commit()
+        s = See(b, before=lambda z: z.ctx.route(re.compile(r"/lib/bloobwatch\.js"), lambda r: r.abort()))
+        s.go("/explore").pg.evaluate("(id) => SocialComposer.draft({ id, kind: 'pad' })", did)
+        fr = s.frame("composePad")
+        fr.wait_for_function("(t) => (bloob.kept() || {}).text === t", arg=POEM)
+        s.sheet()
+        fr.click('#postTabs [data-side="bloob"]')
+        fr.wait_for_function(DOWN)
+        w = fr.evaluate("() => { const e = document.querySelector('.post-words'); return [e.textContent, getComputedStyle(e).color, getComputedStyle(document.getElementById('postPreview')).backgroundColor]; }")
+        check("...and where the file that lays them out to be watched does not, the same", w[0].strip() == POEM and contrast(rgb(w[1]), rgb(w[2])) >= 7, json.dumps(w))
+        s.ctx.close()
         s = See(b, before=lambda z: z.ctx.route(re.compile(r"/lib/bloob\.js"), lambda r: r.abort()))
         s.go("/explore").pg.evaluate("(id) => SocialComposer.draft({ id, kind: 'pad' })", did)
         fr = s.frame("composePad")
@@ -643,6 +656,21 @@ with sync_playwright() as pw:
             check("a piece released from the Studio goes, its words with it" if kept else "...and one whose words the post could not take stays in the Studio, with them", body.get("draft") == did and a["ok"] and still is not kept and (rows(sid_of(a["post"])) == [(POEM, "all")]) is kept, json.dumps([body.get("draft"), did, a, still]))
             s.close()
 
+        # ...and where posts take none at all, one with words is not even said to be released.
+        switch(False)
+        with app.app_context():
+            did = drafts.save_draft(mira[1], pad(bloob={"v": 1, "at": 1798000000000, "text": POEM, "look": LOOK}), kind="pad", title="To stay")["id"]
+            db.session.commit()
+        s = See(b)
+        own(s, f"/skribl-pad?draft={did}&release=1")
+        s.fr.wait_for_selector("#postOverlay.open")
+        s.pg.wait_for_timeout(500)
+        body, a = s.posted(lambda: s.fr.click("#postSubmitBtn"))
+        with app.app_context():
+            still = any(d["id"] == did for d in skribl.list_drafts(mira[1]))
+        check("...nor one where no post takes any: it is in the Studio still, with its words", not body.get("draft") and "bloob" not in body["payload"] and a["ok"] and still, json.dumps([body.get("draft"), a, still]))
+        s.close()
+
     @part(6)
     def _():
         MIRA, FRIEND = Asks(mira), Asks(juno)
@@ -710,6 +738,27 @@ with sync_playwright() as pw:
         body, a = s.posted(lambda: s.pg.click("[data-compose-post]"))
         check("...and posted again, the copy has them, still just for its maker", a["post"] != pid and body["payload"]["bloob"]["for"] == "me" and rows(sid_of(a["post"])) == [(POEM, "me")] and rows(sid_of(pid)) == [(POEM, "me")], json.dumps(a))
         s.close()
+
+        # HOW THEY WERE WRITTEN GOES BACK WITH THEM, where this page could not write them itself: the words' files do not come, and only the drawing is changed.
+        s = See(b)
+        fr = s.make()
+        s.line()
+        s.write()
+        kept = fr.evaluate("async () => { await bloob.ready(); return bloob.into({}).bloob; }")
+        s.close()
+        pid = MIRA.post({"words": "", "key": os.urandom(16).hex(), "payload": pad(bloob=kept), "art": True, "title": "Heron"})["post"]
+        s = See(b, before=lambda z: z.ctx.route(re.compile(r"/lib/bloob(side)?\.js"), lambda r: r.abort()))
+        edit(s, pid)
+        fr = s.frame("composePad")
+        fr.wait_for_function("(t) => (bloob.kept() || {}).text === t", arg=POEM)
+        here = fr.evaluate("() => 'as' in bloob.kept()")
+        s.line(done=False)
+        s.sheet()
+        body, a = s.posted(lambda: fr.click("#postSubmitBtn"))
+        got = MIRA.words(sid_of(pid))[1]
+        check("...changed where the words' files never came, the post has them as they were written, and this device was never told how", here is False and a["ok"] and kept["as"]["lines"] and body["payload"]["bloob"]["as"] == kept["as"] and got["as"] == kept["as"] and got["text"] == POEM, json.dumps([here, a, list(body["payload"]["bloob"])]))
+        s.ctx.close()
+        ERRS[:] = [e for e in ERRS if "bloob" not in e and "did not come" not in e]
 
     @part(7)
     def _():
@@ -827,6 +876,84 @@ with sync_playwright() as pw:
         s.sheet()
         body, a = s.posted(lambda: s.fr.click("#postSubmitBtn"))
         check("...and on Flip's own page, posted to the site", a["bloob"] == "all" and rows(sid_of(a["post"])) == [(POEM, "all")] and under, json.dumps(a))
+        s.close()
+
+    @part(12)
+    def _():
+        s = See(b, color_scheme="dark")
+        fr = s.make()
+        s.line()
+        s.write()
+        fr.evaluate("() => { window.N = 0; window.REAL = SkriblSides.writing; SkriblSides.writing = function () { N++; return REAL(); }; }")
+        n = fr.evaluate("async () => { await Promise.all([bloob.ready(), bloob.ready()]); return N; }")
+        PUT = "(t) => { const b = Object.assign({}, bloob.kept(), { text: t }); bloob.typed(b); return SkriblSides.put(b); }"
+        fr.evaluate(PUT, "Other words now")
+        none = fr.evaluate("() => bloob.written()")
+        s.sheet()
+        fr.wait_for_function("() => !!bloob.written()", timeout=6000)
+        check("how they are written is worked out once however often it is asked, and as the sheet opens, so Post has it at once", n == 1 and none is None and fr.evaluate("() => N") == 2, json.dumps([n, none, fr.evaluate("() => N")]))
+        look = fr.evaluate("""() => { const t = document.getElementById('postTabs'), S = [...t.querySelectorAll('.mode-side')], c = (e) => getComputedStyle(e), p = document.getElementById('postPreview'); return { wide: S.map((x) => x.offsetWidth), cut: S.map((x) => (x.querySelector('.ms-line').getAttribute('d') || '').length > 40),
+          ink: [c(S[0]).color, c(S[0].querySelector('.ms-join')).fill], room: [c(p).getPropertyValue('--post-wide').trim(), t.offsetWidth + 24 + 'px'] }; }""")
+        check("...the two tabs are cut alike, read on the dark page, and the picture is told how wide they are", look["wide"][0] == look["wide"][1] and look["cut"] == [True, True] and contrast(*map(rgb, look["ink"])) >= 7 and look["room"][0] == look["room"][1], json.dumps(look))
+        fr.evaluate("() => { const T = document.getElementById('postTabs'); window.MOST = 0; new MutationObserver(() => { MOST = Math.max(MOST, T.querySelectorAll('.mode-move').length); }).observe(T, { childList: true }); }")
+        ON = "() => { const t = document.getElementById('postTabs'); return [t.querySelector('.on').textContent.trim(), !document.querySelector('.post-words').hidden, t.querySelectorAll('.mode-move').length, document.querySelectorAll('.post-words canvas').length > 0, MOST]; }"
+        ends = []
+        for seq in ([1, 0, 1], [0, 1, 0], [1, 0]):
+            fr.evaluate("(seq) => { const p = document.querySelectorAll('#postTabs > .mode-side'); seq.forEach((k, i) => setTimeout(() => p[k].click(), i * 60)); }", seq)
+            s.pg.wait_for_timeout(1700)
+            ends.append(fr.evaluate(ON))
+        check("...pressed twice or three times in a tenth of a second they end on the last asked for, one glide at a time, and the words' pictures are let go of once they are turned from", ends == [["Bloob", True, 0, True, 1], ["Skribl", False, 0, False, 1], ["Skribl", False, 0, False, 1]], json.dumps(ends))
+        # Slow, and turned from, or the sheet put away, before they are here.
+        SLOW = "(ms) => { MOST = 0; SkriblSides.writing = function () { return new Promise((ok) => setTimeout(ok, ms)).then(REAL); }; }"
+        fr.evaluate(PUT, "Slow words")
+        fr.evaluate(SLOW, 700)
+        fr.evaluate("() => document.querySelector('#postTabs [data-side=\"bloob\"]').click()")
+        s.pg.wait_for_timeout(350)
+        busy = fr.evaluate("() => document.querySelector('#postTabs [data-side=\"bloob\"]').getAttribute('aria-busy')")
+        fr.evaluate("() => document.querySelector('#postTabs [data-side=\"skribl\"]').click()")
+        s.pg.wait_for_timeout(1100)
+        one = [busy, fr.evaluate("() => document.querySelector('#postTabs [data-side=\"bloob\"]').getAttribute('aria-busy')")] + fr.evaluate(ON)
+        fr.evaluate(PUT, "Slower words")
+        fr.evaluate(SLOW, 700)
+        fr.evaluate("() => { document.querySelector('#postTabs [data-side=\"bloob\"]').click(); setTimeout(() => SkriblPostSheet.current.close(), 100); }")
+        s.pg.wait_for_timeout(1700)
+        two = fr.evaluate(ON)
+        s.sheet()
+        s.pg.wait_for_timeout(900)
+        thr = fr.evaluate(ON)
+        check("...slow, their tab says so; turned from before they are here, or the sheet put away, nothing turns", one == ["true", None, "Skribl", False, 0, False, 0] and two[:4] == ["Skribl", False, 0, False] and thr[:4] == ["Skribl", False, 0, False], json.dumps([one, two, thr]))
+        # Put away in the middle of the glide.
+        fr.evaluate("() => { SkriblSides.writing = REAL; }")
+        fr.evaluate("async () => { await bloob.ready(); document.querySelector('#postTabs [data-side=\"bloob\"]').click(); await new Promise((ok) => setTimeout(ok, 170)); window.MID = document.querySelectorAll('#postTabs .mode-move').length; SkriblPostSheet.current.close(); }")
+        s.pg.wait_for_timeout(430)
+        s.sheet()
+        mid = [fr.evaluate("() => MID")] + fr.evaluate(ON)[:4]
+        check("...put away half way over, the sheet opens again on the drawing, whole", mid == [1, "Skribl", False, 0, False] and fr.evaluate("() => getComputedStyle(document.getElementById('postPreviewImg')).visibility") == "visible", json.dumps(mid))
+        # What was worked out for other words is never sent with these.
+        old = fr.evaluate("async () => { await bloob.ready(); return !!bloob.written(); }")
+        fr.evaluate(PUT, "These words, now")
+        late = fr.evaluate("""async () => { const say = console.error; console.error = () => {}; SkriblSides.writing = () => Promise.reject(new Error('no')); await bloob.ready(); const a = bloob.into({}).bloob; console.error = say;
+          SkriblSides.writing = () => new Promise(() => {}); const t = performance.now(); await bloob.ready(); const took = performance.now() - t, c = bloob.into({}).bloob; SkriblSides.writing = REAL; return [a.text, 'as' in a, took, c.text, 'as' in c]; }""")
+        check("...how other words were written is never sent with these, and a post waits five seconds for it at the most", old and late[0] == late[3] == "These words, now" and late[1] is late[4] is False and 4500 < late[2] < 7000, json.dumps([old, late]))
+        fr.evaluate("() => SkriblPostSheet.current.close()")
+        s.pg.wait_for_timeout(420)
+        fr.evaluate("() => { bloob.typed(null); return SkriblSides.put(null); }")
+        s.sheet()
+        gone = fr.evaluate("() => [document.getElementById('postTabs').hidden, document.getElementById('postItsBloob').hidden]")
+        check("...and with the words taken off there are no tabs and nothing is asked", gone == [True, True], json.dumps(gone))
+        s.close()
+        # Said for whom while it is on its way out: what was sent is what is said.
+        s = See(b, before=lambda z: z.ctx.route("**/posts", lambda r: (time.sleep(.9), r.continue_())))
+        s.pg.goto(BASE + "/skribl-pad")
+        s.fr = s.pg.main_frame
+        s.fr.wait_for_function("() => window.__skriblBoot && !document.getElementById('modeTab').hidden")
+        s.line()
+        s.write()
+        s.sheet()
+        s.fr.evaluate("() => { window.SAID = []; document.getElementById('postSubmitBtn').click(); setTimeout(() => { document.querySelector('#postItsBloobSeg [data-who=\"me\"]').click(); }, 350); setTimeout(() => { sessionStorage.setItem('said', JSON.stringify([bloob.who(), document.querySelector('#postItsBloobSeg [data-who=\"me\"]').getAttribute('aria-pressed')])); }, 700); }")
+        s.pg.wait_for_url("**/p/*")
+        said = s.pg.evaluate("() => JSON.parse(sessionStorage.getItem('said'))")
+        check("...and while it is on its way out the choice stands as it was sent", said == ["all", "false"], json.dumps(said))
         s.close()
 
     b.close()
