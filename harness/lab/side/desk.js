@@ -13,7 +13,7 @@
     const P = PAPER[ed], clear = (x) => Math.max(0, STRIP[ed] - x);
     if (way === 'a') { const d = W - 16 - 392, t = d - 10 - 62, s = Math.max(P - (t - 14), clear(d - 16)); return { shut: P + 14, open: t, drawer: d, shift: Math.max(0, s) }; }
     if (way === 'b') { const d = W - 16 - 392, s = Math.max(P - 1 - (d - 61), clear(d - 16)); const t = P - 1 - Math.max(0, s); return { shut: P - 1, open: t, drawer: d, shift: Math.max(0, s), gap: d - 61 - t }; }
-    if (way === 'c') { const t = W - 16 - 64, d = t - 10 - 392; return { shut: t, open: t, drawer: d, shift: Math.max(0, P - (d - 16), clear(d - 16)) }; }
+    if (way === 'c' || way === 'd') { const t = 1440 - (way === 'd' ? 62 : 60), d = t - 10 - 392; return { shut: t, open: t, drawer: d, shift: Math.max(0, P - (d - 16), clear(d - 16)) }; }
     const d = W - 16 - 392; return { shut: 0, open: 0, drawer: d, shift: Math.max(0, P - (d - 40), clear(d - 16)) };
   }
   function item(k, y) { return `<i data-k="${k}" style="top:${y}px"><svg class="${k}" viewBox="${k === 'pen' ? '-28.78 -11.21 39.99 23.85' : '0 0 24 24'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg><b>${NAME[k]}</b></i>`; }
@@ -21,7 +21,7 @@
     const keys = o.keys || KEYS, step = o.way === 'b' ? 58 : 56, p = plan(o.way, o.ed), src = (n) => `${o.base || 'img/'}${o.ed}-${n}-${o.th}.webp`;
     const kept = ['seen', 'close'].filter((c) => el.classList.contains(c)); el.className = ['desk', `way-${o.way}`, o.th, ...kept].join(' '); el.style.setProperty('--n', keys.length); el.style.setProperty('--gap', (p.gap || 0) + 'px');
     const list = (f) => keys.map((k, i) => f(k, i * step)).join('');
-    const st = o.way === 'a' ? `<span class="art groove"></span>${list(item)}<span class="card"><span class="art face"></span><span class="lens"><span class="said">${list(item)}</span></span></span>`
+    const st = o.way === 'a' || o.way === 'd' ? `${o.way === 'd' ? '<span class="in">' : ''}<span class="art groove"></span>${list(item)}<span class="card"><span class="art face"></span><span class="lens"><span class="said">${list(item)}</span></span></span>${o.way === 'd' ? '</span>' : ''}`
       : o.way === 'b' ? list((k, y) => `<span class="tab" data-k="${k}" style="top:${y + 18}px">${item(k, 0).replace(' style="top:0px"', '')}</span>`) : `<span class="card"></span>${list(item)}`;
     el.innerHTML = `<img class="pg" src="${src('page')}" alt=""><div class="col"><img src="${src('col')}" alt="${o.ed === 'pad' ? 'The Pad' : 'Flip'} on a computer"></div>`
       + `${keys.map((k) => `<img class="dr" data-k="${k}" src="${src(k)}" alt="" style="left:${p.drawer - 4}px;top:${TOP - 4}px">`).join('')}<div class="st" style="left:${p.shut}px;top:${TOP}px">${st}</div>`
@@ -29,10 +29,11 @@
       + `<button type="button" class="away" aria-label="Put the drawer away" tabindex="-1" style="left:0;top:${TOP}px;width:${p.shut - 20}px;height:640px;z-index:1;cursor:default"></button>`;
     const col = el.querySelector('.col'), tabs = el.querySelector('.st'), card = el.querySelector('.card'), said = el.querySelector('.said'), hits = [...el.querySelectorAll('button[data-k]')], drs = [...el.querySelectorAll('.dr')];
     let on = null;
+    const away = el.querySelector('.away'); away.style.width = PAPER[o.ed] + 'px';
     const go = (e, to, ms) => { e.style.transition = still.matches || !ms ? 'none' : `transform ${ms}ms ${EASE}, opacity ${ms}ms ease`; Object.assign(e.style, to); };
     function open(k, quick) {
       const was = on; on = k === on ? null : k; const ms = quick ? 0 : MS, x = on ? -p.shift : 0, tx = (on ? p.open : p.shut) - p.shut;
-      go(col, { transform: `translateX(${x}px)` }, ms); go(tabs, { transform: `translateX(${tx}px)` }, ms); tabs.classList.toggle('open', !!on);
+      go(col, { transform: `translateX(${x}px)` }, ms); go(tabs, { transform: `translateX(${tx}px)` }, ms); tabs.classList.toggle('open', !!on); away.style.width = PAPER[o.ed] - (on ? p.shift : 0) + 'px';
       hits.forEach((b) => { b.style.transform = `translateX(${tx}px)`; b.style.width = 62 + (on ? p.gap || 0 : 0) + 'px'; b.setAttribute('aria-pressed', String(b.dataset.k === on)); });
       el.querySelectorAll('.tab, .way-c i, .desk.way-c i').forEach((t) => t.classList.toggle('on', t.dataset.k === on));
       if (card && on) { const y = keys.indexOf(on) * step, m = was ? 300 : 0; go(card, { transform: `translateY(${y}px)` }, m); if (m) card.style.transition += ', opacity .16s ease'; else { void card.offsetWidth; card.style.transition = 'opacity .16s ease'; } if (said) go(said, { transform: `translateY(${-y}px)` }, m); }

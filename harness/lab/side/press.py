@@ -19,10 +19,10 @@ AT = """(way) => { const d = document.querySelector(`.near .desk[data-way=${way}
   const up = [...d.querySelectorAll('.dr')].filter((e) => +getComputedStyle(e).opacity > .98).map((e) => e.dataset.k), part = [...d.querySelectorAll('.dr')].some((e) => { const o = +getComputedStyle(e).opacity; return o > .02 && o < .98; });
   const col = d.querySelector('.col'), card = d.querySelector('.card'), hits = {}, on = [...d.querySelectorAll('button[aria-pressed=true]')].map((e) => e.dataset.k);
   for (const b of d.querySelectorAll('button[data-k]')) { const w = d.querySelector(`.st i[data-k=${b.dataset.k}] b`).getBoundingClientRect(), at = document.elementFromPoint(w.left + w.width / 2, w.top + w.height / 2); hits[b.dataset.k] = at === b; }
-  const word = on.length ? d.querySelector(`.st i[data-k=${on[0]}] b`).getBoundingClientRect() : null, c = card && card.getBoundingClientRect(), dr = up.length === 1 ? X(d.querySelector(`.dr[data-k=${up[0]}]`)) + 4 : null, st = d.querySelector('.st');
+  const word = on.length ? d.querySelector(`.st i[data-k=${on[0]}] b`).getBoundingClientRect() : null, c = card && card.getBoundingClientRect(), dr = up.length === 1 ? X(d.querySelector(`.dr[data-k=${up[0]}]`)) + 4 : null, bt = d.querySelector('button[data-k]');
   return { up, on, part, paper: Math.round(new DOMMatrix(getComputedStyle(col).transform).e), hits: Object.values(hits).every(Boolean), card: card ? (+getComputedStyle(card).opacity > .98 && word ? word.top > c.top && word.bottom < c.bottom : false) : null,
-    tabs: Math.round(X(st)), drawer: dr && Math.round(dr), clear: dr ? Math.round(way === 'c' ? X(st) - (dr + 392) : dr - (X(st) + st.offsetWidth)) : null, wide: +(d.querySelector('.st i b').getBoundingClientRect().width / k).toFixed(2) }; }"""
-GAP = {"a": 10, "b": -1, "c": 10}
+    tabs: Math.round(X(bt)), drawer: dr && Math.round(dr), clear: dr ? Math.round(way === 'c' || way === 'd' ? X(bt) - (dr + 392) : dr - (X(bt) + bt.offsetWidth)) : null, wide: +(d.querySelector('.st i b').getBoundingClientRect().width / k).toFixed(2) }; }"""
+GAP = {"a": 10, "b": -1, "c": 10, "d": 10}
 def settled(q, way, want):
     """Watched, by the page's own frames, until the drawer wanted is up and all is still: (as it stands, where the paper was on the way, how long it took)."""
     r = q.evaluate("""([way, want, at]) => new Promise((done) => { const f = eval(at), t0 = performance.now(), seen = []; let last = '', same = 0; const under = document.querySelector(`.near .desk[data-way=${way}] .col`).getAnimations().length;
@@ -40,7 +40,7 @@ with sync_playwright() as pw:
         press = (lambda l: l.tap()) if phone else (lambda l: l.click())
         for ed in ("pad", "flip"):
             press(q.locator(f"#ed [data-v={ed}]")); q.wait_for_timeout(500)
-            for way in "abc":
+            for way in "dcab":
                 q.evaluate("(w) => document.querySelector(`.near .desk[data-way=${w}]`).parentElement.scrollIntoView({ block: 'center' })", way); q.wait_for_timeout(200); s0 = q.evaluate(AT, way); tab = lambda k: q.locator(f".near .desk[data-way={way}] button[data-k={k}]")
                 ok = s0["up"] == [] and s0["on"] == [] and s0["paper"] == 0 and s0["hits"]; seen = {}
                 for k in ("text", "pen", "music", "photo"):
@@ -48,7 +48,7 @@ with sync_playwright() as pw:
                     if k == "text": moved = under > 0 and (ENG != "chromium" or any(z["paper"] < v < 0 for v in way_)); slow = took; shots.append(q.locator(f".near .desk[data-way={way}]").locator("..").screenshot())
                     ok = ok and z["up"] == [k] and z["on"] == [k] and z["hits"] and z["card"] is not False and z["paper"] < 0 and abs(z["clear"] - GAP[way]) <= 1
                 press(tab("photo")); z = settled(q, way, [])[0]; home = z["up"] == [] and z["on"] == [] and z["paper"] == 0 and z["tabs"] == s0["tabs"]
-                still_there = len({v["tabs"] for v in seen.values()}) == 1
+                still_there = len({v["tabs"] for v in seen.values()}) == 1 and (way in "ab" or z["tabs"] == seen["text"]["tabs"])
                 say(ok and moved and home and still_there, f"{where}, {ed}, way {way}: each tab opens its own drawer and no other, a finger on a tab meets it open and shut, the card is under the one pressed, {GAP[way]}px between the tabs and the drawer; the paper glides {seen['text']['paper']}px and home ({slow}ms)" + ("" if ok and moved and home and still_there else f" opens {ok} glides {moved} home {home} stays {still_there}: {s0} {seen} {z}"))
                 press(tab("text")); settled(q, way, ["text"]); q.locator(f".near .desk[data-way={way}] .away").click(position={"x": 30, "y": 300} if not phone else {"x": 700, "y": 200}, force=True); z = settled(q, way, [])[0]; say(z["up"] == [] and z["paper"] == 0, f"{where}, {ed}, way {way}: the drawing pressed puts it away")
         if phone:

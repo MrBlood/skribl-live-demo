@@ -1,9 +1,10 @@
 """The page: one file, with the desk's css and js in it, and the pictures beside it."""
 S = "/tmp/claude-0/s/154058375957/scratchpad/side/"
 css, js = open(S + "desk.css").read(), open(S + "desk.js").read()
-WAYS = [("a", "1. The pill, stood up", "The same groove and paper card as Pad and Bloob. The card slides to whichever drawer’s open.", "This is the one I’d pick."),
-        ("b", "2. Paper tabs", "They stick out from your drawing’s own edge, like the dividers in a sketchbook. The one you open is one piece with its drawer.", ""),
-        ("c", "3. By the side of the window", "These stay put, even as your drawing steps aside for a drawer. On a big screen they’re a longer way from your pen.", "")]
+WAYS = [("d", "1. On the edge, in the pill’s paper", "They come out of the side of your window and never move, so your hand learns where they are. The cream card goes to whichever drawer’s open, the way it does for Pad and Bloob.", "This is the one I’d pick."),
+        ("c", "2. On the edge, in the drawers’ lilac", "The same place, quieter. It’s the color the drawers are now.", ""),
+        ("a", "3. Beside your drawing", "Closer to your pen on a big screen. They step aside with your drawing when a drawer opens.", ""),
+        ("b", "4. On your drawing’s own edge", "Paper tabs, like the dividers in a sketchbook. The one you open is one piece with its drawer.", "")]
 sections = "".join(f'''
 <section><div class="t"><h2>{h}</h2><p>{p}{f' <b>{pick}</b>' if pick else ''}</p></div>
 <div class="near"><div class="desk" data-way="{w}"></div></div><div class="far"><p class="small t">The whole screen</p><div class="whole"><div class="desk" data-way="{w}" data-mirror="1"></div></div></div></section>''' for w, h, p, pick in WAYS)
@@ -12,7 +13,7 @@ html = f'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <title>Tabs down the side</title>
-<meta name="claude:search" content="Three ways to put tabs beside the drawing in a drawing app on a computer, to open its Pen, Text, Photo and Music drawers in one press. Each is a working mock over the real screens, in light and dark, for a sketch pad and a flipbook editor.">
+<meta name="claude:search" content="Four ways to put tabs at the side in a drawing app on a computer, to open its Pen, Text, Photo and Music drawers in one press. Each is a working mock over the real screens, in light and dark, for a sketch pad and a flipbook editor.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 :root{{color-scheme:light;--bg:#f7f5fa;--ink:#14171d;--soft:#4b5563;--line:#dcd4f3;--card:#fff;--lilac:#e2d9ff;--deep:#6d4cf0}}
@@ -41,7 +42,7 @@ ul{{margin:0;padding:8px 0 0 20px;max-width:64ch}}li{{padding:5px 0}}
 </head>
 <body>
 <main>
-<div class="t"><h1>Tabs down the side</h1><p class="lead">Your idea, three ways, on the real Pad and Flip. Press a tab and its drawer opens. Press it again, or your drawing, and it goes.</p><p class="small">For a computer. Nothing’s built yet.</p></div>
+<div class="t"><h1>Tabs down the side</h1><p class="lead">Your idea, on the real Pad and Flip. Press a tab and its drawer opens. Press it again, or your drawing, and it goes.</p><p class="small">For a computer. Nothing’s built yet.</p></div>
 <div class="pick"><div><div class="seg" id="ed" role="group" aria-label="Which editor"><button type="button" data-v="pad">Pad</button><button type="button" data-v="flip">Flip</button></div><div class="seg" id="th" role="group" aria-label="Light or dark"><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div></div></div>
 {sections}
 <section class="t"><h2>What’s in them</h2><p>Pen, Text, Photo and Music: the four drawers there are on a computer. On your words they’d be Style, Size and Ink.</p><p>Text hides behind Shape today, two presses in the Pad and three in Flip. Here it’s one.</p>
