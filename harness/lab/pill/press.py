@@ -14,7 +14,7 @@ def sheet(name, high):
     o.save(f"{OUT}/{ENG}-{TH}-{name}.png")
     if os.environ.get("PRINT"):
         r = io.BytesIO(); o.save(r, "JPEG", quality=82); t = base64.b64encode(r.getvalue()).decode(); print(f"PICTURE {ENG}-{TH}-{name}"); [print("PIC|" + t[i:i + 900]) for i in range(0, len(t), 900)]; print("ENDPICTURE", flush=True)
-AT = "() => { const w = document.querySelector('.sp-well').getBoundingClientRect(), c = document.querySelector('.sp-card').getBoundingClientRect(); return [Math.abs(+((c.left - w.left - .967) / c.width).toFixed(2)), +(+getComputedStyle(document.querySelector("#b")).opacity).toFixed(3), document.querySelector('.sp-side[aria-pressed=true]').textContent.trim()]; }"
+AT = """() => { const w = document.querySelector('.sp-well').getBoundingClientRect(), c = document.querySelector('.sp-card').getBoundingClientRect(); return [Math.abs(+((c.left - w.left - .967) / c.width).toFixed(2)), +(+getComputedStyle(document.querySelector('#b')).opacity).toFixed(3), document.querySelector('.sp-side[aria-pressed=true]').textContent.trim()]; }"""
 WORDS = "() => { const box = (e) => { const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(), p = document.querySelector('#sidePill').getBoundingClientRect(); return [+b.width.toFixed(1), +b.height.toFixed(1), +((b.top + b.height / 2) - (p.top + p.height / 2)).toFixed(1)]; }; return [...document.querySelectorAll('.sp-side > span > span, .sp-said > span > span')].map(box).concat([[+document.querySelector('h1').getBoundingClientRect().height.toFixed(1), 0, 0]]); }"
 with sync_playwright() as pw:
     b = getattr(pw, ENG).launch()
