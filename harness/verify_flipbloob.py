@@ -159,6 +159,19 @@ with sync_playwright() as pw:
         check("two tabs on Flip's own page, Flip the one that is up, each a button; one width, 28 tall, their feet on the paper's edge and the pair in its middle, clear of the bar's buttons, the paper on whole pixels",
               t["words"] == ["Flip", "Bloob"] and t["pressed"] == ["true", "false"] and t["named"][1].startswith("Bloob") and abs(t["wide"][0] - t["wide"][1]) < .01 and t["tall"] == 28 and abs(t["foot"]) < .02 and abs(t["mid"]) <= 1
               and t["whole"] == [0, 0] and t["bar"] >= 4, json.dumps(t))
+        # Between the bar's buttons and the tabs: each button has the 44 it is owed, down to under its foot, and each tab has the rest, to 44 of its own and no more.
+        BETWEEN = """() => { const at = (x, y) => document.elementFromPoint(x, y), out = { short: [], tabs: [], room: 0 }; let low = 0;
+          for (const b of document.querySelectorAll('.header button, .header a[href]')) { const r = b.getBoundingClientRect(), x = r.left + r.width / 2, m = (r.top + r.bottom) / 2; if (!r.width) continue; low = Math.max(low, r.bottom, m + 22); if (b.disabled || !b.contains(at(x, m))) continue; if ([r.top + 1, r.bottom - 1, m + 21].some((y) => { const e = at(x, y); return e && e.closest('.mode-side'); })) out.short.push(b.id); }
+          for (const t of document.querySelectorAll('.mode-side')) { const r = t.getBoundingClientRect(), x = r.left + r.width / 2; let n = 0; for (let y = r.bottom - .5; t.contains(at(x, y)) && n < 60; y--) n++; out.tabs.push(n); out.room = Math.min(44, 28 + Math.floor(r.top - low)); } return out; }"""
+        got = []
+        for w, h_, tall in ((402, 812, False), (390, 844, True), (375, 667, True), (1280, 860, False)):
+            q = Flip(b, **(dict(PHONE, viewport={"width": w, "height": h_}) if w < 700 else DESK))
+            q.pg.evaluate("(t) => { const s = FLIP_SIZES.find((q) => t ? q.h > q.w * 1.5 : q.w === q.h); applyCanvasSize(s.w, s.h); }", tall)
+            q.line(); q.page(); q.line(.4, .5)
+            q.pg.wait_for_timeout(400)
+            got.append(q.pg.evaluate(BETWEEN))
+            q.ctx.close()
+        check("...over their heads they take what the bar's buttons leave, a whole finger's 44 over a square flip on a phone, and nothing of a button's own: Play, Post and the rest answer to under their feet (Post's was Bloob's, under a tall one)", all(not q["short"] and min(q["tabs"]) == max(q["tabs"]) and q["room"] - 1 <= q["tabs"][0] <= 45 for q in got) and got[0]["tabs"][0] >= 43, json.dumps(got))
         q = Flip(b, **dict(DESK, viewport={"width": 1440, "height": 900}))
         air = q.pg.evaluate(TABS)["bar"]
         check("...and on a desk, where the paper is as tall as its screen allows, they have air under the bar's buttons still", air >= 10, json.dumps(air))

@@ -171,9 +171,21 @@ with sync_playwright() as pw:
                 p.pg.keyboard.press("Shift+Tab")      # (come to by the keyboard, or there is no ring)
             p.pg.keyboard.press("Tab")
             ring.append(p.pg.evaluate("() => { const e = document.activeElement, w = e.lastElementChild, c = w && getComputedStyle(w); return [e.dataset.side || e.id, c && c.outlineStyle, c && parseFloat(c.outlineWidth)]; }"))
-        check("...what a finger meets is one or the other to the middle of where they lean on each other, 37 pixels of its own on a phone (nine over its head), and under its foot the paper; and the keyboard's ring is round the word it is on",
-              meets[:2] + meets[4:] == ["skribl", "bloob", "paper"] and min(meets[2:4]) >= 37 and [r[1:] for r in ring] == [["solid", 2.0]] * 2 and ring[0][0] == "skribl" and ring[1][0] == "bloob", json.dumps([meets, ring]))
+        check("...what a finger meets is one or the other to the middle of where they lean on each other, all 28 of it and more over its head, and under its foot the paper; and the keyboard's ring is round the word it is on",
+              meets[:2] + meets[4:] == ["skribl", "bloob", "paper"] and min(meets[2:4]) >= 34 and [r[1:] for r in ring] == [["solid", 2.0]] * 2 and ring[0][0] == "skribl" and ring[1][0] == "bloob", json.dumps([meets, ring]))
         p.ctx.close()
+        # Between the bar's buttons and the tabs: each button has the 44 it is owed, down to under its foot, and each tab has the rest, to 44 of its own and no more.
+        BETWEEN = """() => { const at = (x, y) => document.elementFromPoint(x, y), out = { short: [], tabs: [], room: 0 }; let low = 0;
+          for (const b of document.querySelectorAll('.header button, .header a[href]')) { const r = b.getBoundingClientRect(), x = r.left + r.width / 2, m = (r.top + r.bottom) / 2; if (!r.width) continue; low = Math.max(low, r.bottom, m + 22); if (b.disabled || !b.contains(at(x, m))) continue; if ([r.top + 1, r.bottom - 1, m + 21].some((y) => { const e = at(x, y); return e && e.closest('.mode-side'); })) out.short.push(b.id); }
+          for (const t of document.querySelectorAll('.mode-side')) { const r = t.getBoundingClientRect(), x = r.left + r.width / 2; let n = 0; for (let y = r.bottom - .5; t.contains(at(x, y)) && n < 60; y--) n++; out.tabs.push(n); out.room = Math.min(44, 28 + Math.floor(r.top - low)); } return out; }"""
+        got = []
+        for w, h_ in ((402, 812), (375, 667), (1280, 860)):
+            p = Pad(b, **(dict(PHONE, viewport={"width": w, "height": h_}) if w < 700 else DESK))
+            p.line()
+            p.pg.wait_for_timeout(3400)      # (what Done said has gone)
+            got.append(p.pg.evaluate(BETWEEN))
+            p.ctx.close()
+        check("...and over their heads they take what the bar's buttons leave and nothing of a button's own: Play, Post and the rest answer to under their feet, drawn on, a phone, a small one and a desk", all(not q["short"] and min(q["tabs"]) == max(q["tabs"]) and q["room"] - 1 <= q["tabs"][0] <= 45 for q in got), json.dumps(got))
         # A line begun right under a tab is a line, and turns nothing over.
         p = Pad(b, **PHONE)
         under = p.pg.locator('.mode-side[data-side="bloob"]').bounding_box()

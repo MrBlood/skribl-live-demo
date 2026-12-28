@@ -100,6 +100,7 @@ body.on-bloob.bl-words .bl-time { display: inline-flex; }
   .bl-drawer.bl-going[hidden] { display: flex !important; }
   body:is(.bl-typing, .bl-tray) :is(#toolBar, .flip-tools) { overflow: visible; }      /* (the narrowest phones' bar scrolls, and would cut its cover off) */
   body:is(.bl-typing, .bl-tray) .app { overflow: clip; }      /* (nothing on its way makes the page taller than the screen) */
+  body.bl-typing .mode-side::after { top: -8px; }      /* (the bar is away, and the glass's edge is over their head) */
   /* Writing, there is nowhere for "Saved" but on the words, where the next line would go: it says nothing then. One that failed is said all the same. */
   body.bl-typing .autosave-status:not(.failed, .partial) { opacity: 0; }
   /* A tall paper goes on under the tools: the page's own ground from there down, and a line where it goes in. */

@@ -116,6 +116,8 @@
       pad.style.width = Math.round(CW * scale) + 'px';
       pad.style.height = Math.round(CH * scale) + 'px';
     }
+    {#- The paper on whole pixels from its first frame, where it can be turned over (lib/chromefit.js whole). #}
+    {% if two_sides|default(false) %}if (fit && fit.whole) fit.whole(document.querySelector('.flip-wrap'));{% endif %}
 {% else %}
     var area = document.querySelector('.canvas-area'), wrap = document.querySelector('.canvas-wrap'), canvas = document.getElementById('canvas');
     if (!area || !wrap || !canvas) return;
@@ -142,6 +144,7 @@
     var s = Math.min(aw / W, ah / H), w = Math.round(W * s), hh = Math.round(H * s);
     wrap.style.width = w + 'px'; wrap.style.height = hh + 'px';
     canvas.style.width = w + 'px'; canvas.style.height = hh + 'px'; canvas.style.minHeight = '0';
+    {% if two_sides|default(false) %}if (fit && fit.whole) fit.whole(wrap);      {# (as Flip's, above) #}{% endif %}
 {% endif %}
   } catch (e) {
     if (window.console) console.warn('[skribl] the early fit did not run:', e);

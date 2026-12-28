@@ -997,11 +997,12 @@ def _site_rows(bb, at_site, at_other):
     for dev, opts in (("phone", PHONE), ("desk", DESK)):
         for scheme in ("light", "dark"):
             c = bb.new_context(color_scheme=scheme, **opts)
-            q = c.new_page()
-            q.goto(at_site + "/skribl-pad?compose=1", wait_until="load")
-            q.wait_for_timeout(600)
-            tabs.append((dev, scheme, "Pad", "in a post box", mode_of(q, dev)))
-            q.close()
+            for route, mode in (("/skribl-pad", "Pad"), ("/flip", "Flip")):
+                q = c.new_page()
+                q.goto(at_site + route + "?compose=1", wait_until="load")
+                q.wait_for_timeout(600)
+                tabs.append((dev, scheme, mode, "in a post box", mode_of(q, dev)))
+                q.close()
             for route, mode in (("/skribl-pad", "Pad"), ("/flip", "Flip")):
                 pair = {}
                 for name, base in (("site", at_site), ("other", at_other)):
@@ -1009,7 +1010,7 @@ def _site_rows(bb, at_site, at_other):
                     q.goto(base + route, wait_until="load")
                     q.wait_for_timeout(600)
                     h = q.evaluate(HEAD)
-                    (pairs if mode == "Pad" else tabs).append((dev, scheme, mode, name, mode_of(q, dev)))
+                    pairs.append((dev, scheme, mode, name, mode_of(q, dev)))
                     if name == "site" and h["slot"]:
                         x, y, ww, hh = h["slot"]
                         dpr = q.evaluate("() => devicePixelRatio")
@@ -1124,12 +1125,12 @@ def _site_rows(bb, at_site, at_other):
         if not (m["shown"] and abs((ty + th) - round(fy)) < 0.01 and whole and straight and (round(tw), round(th)) == size
                 and not m["inFrame"] and not m["box"] and m["words"] == mode.upper()):
             bad.append(said[-1] + f"; shown {m['shown']}, in the frame {m['inFrame']}, a box left {m['box']}, says {m['words']!r}")
-    check("THE MODE ON A TAB, SITTING ON THE PAPER (the owner's pick, Dec 23: \"I picked b -on the paper\"): on Flip at both "
-          "addresses, and on the Pad where it draws for something else (a post box; its own page has two, below), FLIP and PAD "
+    check("THE MODE ON A TAB, SITTING ON THE PAPER (the owner's pick, Dec 23: \"I picked b -on the paper\"): on Flip "
+          "and on the Pad where they draw for something else (a post box; their own pages have two, below), FLIP and PAD "
           "stand on a tab whose foot is the frame's top edge, with no air under it, on whole pixels, "
           f"on the frame's straight edge clear of its corners; {tab_says}; a sibling of the "
           "frame, never in it; and no box is left beside the mark; phone and desk, light and dark",
-          len(tabs) == 12 and not bad, "; ".join(bad[:3]) or "; ".join(said[:2]))
+          len(tabs) == 8 and not bad, "; ".join(bad[:3]) or "; ".join(said[:2]))
     bad, said = [], []
     for dev, scheme, mode, name, m in tabs:
         if not m:
@@ -1173,7 +1174,7 @@ def _site_rows(bb, at_site, at_other):
           f"word slate on Paper and white on Dark, never under 4.5 to 1; 700, {word_says} (no words "
           f"at 10px or under, A11Y 20), the capitals trimmed to their own height and stood on a whole pixel ({foot_says}), "
           "the tracking's last space taken back; nothing said aloud (the lockup's name says the mode) and no tap taken "
-          "(what is under a finger there is not the tab); at both addresses",
+          "(what is under a finger there is not the tab)",
           tabs and not bad, "; ".join(bad[:2]) or "; ".join(sorted(set(x.split(": ")[1] for x in said))))
     bad, said = [], []
     for dev, scheme, mode, name, m in tabs:
@@ -1191,19 +1192,19 @@ def _site_rows(bb, at_site, at_other):
                 and abs(w["across"]) <= 0.4 and abs(w["below"] - TAB["phone"]["stands"]) <= 0.34
                 and 0.6 * TAB["phone"]["word"] <= w["tall"] <= 0.8 * TAB["phone"]["word"]):
             bad.append(said[-1])
-    check("...and as painted, on a phone (3x; both addresses, light and dark), down its flat top: one row of the screen's "
+    check("...and as painted, on a phone (3x; light and dark), down its flat top: one row of the screen's "
           "own pixels for its line, its fill every row after to its foot, no row of air, and the frame's own line one row "
           f"right under it, unbroken; its word in the middle across (0.4px), its foot {TAB['phone']['stands']}px over the tab's (to one of the "
           "screen's rows), where it is laid out, whatever the face (a browser paints a baseline on a whole pixel: laid on "
           "one, it is painted there)",
           said and not bad, "; ".join(bad[:3]) or "; ".join(said[:2]))
 
-    # TWO TABS ON THE PAD'S OWN PAGE (Dec 27, FUTURE.md 6az): its drawing and its words. How they are painted and glide, and
-    # what is behind them, is verify_padbloob's; here, that they stand on the paper as the one tab does, at both addresses.
+    # TWO TABS ON EACH EDITOR'S OWN PAGE (Dec 27, FUTURE.md 6az): its drawing and its words. How they are painted and glide, and
+    # what is behind them, is verify_padbloob's and verify_flipbloob's; here, that they stand on the paper as the one tab does, at both addresses.
     bad, said = [], []
     for dev, scheme, mode, name, m in pairs:
         if not m or not m["pair"]:
-            bad.append(f"{dev} {scheme} {name}: " + ("one tab" if m else "no tabs"))
+            bad.append(f"{dev} {scheme} {mode} {name}: " + ("one tab" if m else "no tabs"))
             continue
         tx, ty, tw, th = m["tab"]
         fx, fy, fw, fh = m["frame"]
@@ -1211,13 +1212,13 @@ def _site_rows(bb, at_site, at_other):
         ratio = contrast(ink, fill) if fill and ink else 0
         want_ink = (31, 27, 46) if scheme == "light" else (255, 255, 255)
         one, two = m["pair"]
-        said.append(f"{dev} {scheme} {name}: {tw:g} by {th:g}, {tx + tw / 2 - fx - fw / 2:+.2f}px from the paper's middle, its foot {ty + th - fy:+.2f}, {ratio:.2f}:1")
+        said.append(f"{dev} {scheme} {mode} {name}: {tw:g} by {th:g}, {tx + tw / 2 - fx - fw / 2:+.2f}px from the paper's middle, its foot {ty + th - fy:+.2f}, {ratio:.2f}:1")
         if not (m["shown"] and abs(ty + th - fy) < 0.02 and th == 28 and abs(tx - round(tx)) < 0.01 and abs(tx + tw / 2 - fx - fw / 2) <= 0.51
                 and tx >= fx + m["radius"] and tx + tw <= fx + fw - m["radius"] and one[2] == two[2] and not m["inFrame"] and not m["box"]
-                and m["words"] == "Pad Bloob" and fill == _rgb(m["ground"]) and ink == want_ink and ratio >= 4.5
+                and m["words"] == f"{mode} Bloob" and fill == _rgb(m["ground"]) and ink == want_ink and ratio >= 4.5
                 and m["size"] == 14 and m["hidden"] is None and m["taps"] == "auto" and m["hit"]):
             bad.append(said[-1] + " " + json.dumps({k: m[k] for k in ("shown", "words", "pair", "fill", "ground", "ink", "size", "hidden", "taps", "hit", "inFrame", "box")}))
-    check("TWO TABS ON THE PAD'S OWN PAGE, a drawing and its words, at both addresses, phone and desk, light and dark: Pad and Bloob, one width, "
+    check("TWO TABS ON EACH EDITOR'S OWN PAGE, a drawing and its words, at both addresses, phone and desk, light and dark: Pad and Bloob, Flip and Bloob, one width, "
           "28 tall, in the middle of the paper and on its straight edge, their foot its top edge; the one that is up in the paper's own colour as "
           "painted, its word at 4.5 to 1 or more; and they are pressed, where the one tab never was",
           len(pairs) == 8 and not bad, "; ".join(bad[:2]) or "; ".join(said[:2] + said[-2:]))

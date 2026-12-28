@@ -164,16 +164,18 @@
       if ([host, frame].some(function (e) { return e.getAnimations && e.getAnimations().length; })) rests(); else if (whole()) again();
     }, 160);
   }
-  function whole() {
-    var d = global.devicePixelRatio || 1, u = d % 1 ? d : 1, moved = false;
-    if (global.scrollY || global.getComputedStyle(host).transform !== 'none') return false;
-    ['left', 'top'].forEach(function (s) {
-      var had = parseFloat(frame.style[s]) || 0, own = frame.getBoundingClientRect()[s] - had;      // (where it would lie by itself)
-      var to = Math.round((Math.ceil(own * u - 0.5) / u - own) * 64) / 64;                         // (a page's own smallest step)
-      if (Math.abs(to) < .02) to = 0;
-      if (Math.abs(to - had) >= .01) { frame.style[s] = to ? to + 'px' : ''; moved = true; }
+  function whole() {      // (the early fit did it before the first frame: lib/chromefit.js whole)
+    return !global.scrollY && global.getComputedStyle(host).transform === 'none' && global.SkriblChromeFit.whole(frame);
+  }
+  /* OVER THEIR HEAD A FINGER HAS WHAT THE BAR'S BUTTONS LEAVE: a whole finger's 44 where there is the room, and nothing that is a button's own. It was nine
+     pixels whatever stood there, and with a tall flip on a phone the foot of Post was Bloob's: a press on it turned the paper over (Dec 27). */
+  function reach(top, h) {
+    var low = 0;
+    [].forEach.call(header.querySelectorAll('button, a[href]'), function (b) {
+      var r = b.getBoundingClientRect();
+      if (r.width) low = Math.max(low, r.bottom, (r.top + r.bottom) / 2 + 22);
     });
-    return moved;
+    tab.style.setProperty('--over', Math.max(0, Math.min(44 - h, Math.floor(top - low))) + 'px');
   }
   /* WHAT IS SAID GOES UNDER THE TWO TABS, never on them: they are pressed. Done's own line lay on both for the three seconds it is up, and Bloob could
      not be pressed the moment a drawing was finished (Apple's own iPhone, Dec 27). Here and not where a toast is placed, which is the link page's
@@ -216,7 +218,7 @@
     // placed the tab again and it stood half a pixel into the paper. So it is laid by the paper's own place
     // in the room they share (below: both are in `host`), and goes where the paper goes.
     var top = f.top - h;
-    if (pair) under(left, top, w, h);
+    if (pair) { under(left, top, w, h); reach(top, h); }
     var away = (!pair && most < least) || top < 0 || f.width === 0 || header.classList.contains('over-canvas') || saidOver(left, top, w, h);
     tab.style.left = (left - hr.left - host.clientLeft + host.scrollLeft) + 'px';
     tab.style.top = (top - hr.top - host.clientTop + host.scrollTop) + 'px';
