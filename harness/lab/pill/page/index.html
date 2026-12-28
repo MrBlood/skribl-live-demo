@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The pill, in the Pad and Flip</title>
+<meta name="claude:search" content="A working preview of a drawing app's new top-bar control: a cream paper card that slides in a lilac groove between a drawing and its written words. Push the card on a life-size phone and the drawing fades under the words. Below it, real screenshots of a blank canvas, the settings menu, writing with the keyboard up, and the same bar on a computer, in light and dark, for both editors.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#f7f5fa;--ink:#14171d;--soft:#4b5563;--line:#dcd4f3;--card:#fff;--lilac:#e2d9ff;--deep:#6d4cf0;--focus-ring:#6d4cf0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1218;--ink:#eef1f6;--soft:#b7bfcc;--line:#3a3460;--card:#1a1730;--lilac:#3d3179;--deep:#c1b2ff}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1218;--ink:#eef1f6;--soft:#b7bfcc;--line:#3a3460;--card:#1a1730;--lilac:#3d3179;--deep:#c1b2ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+main{padding-bottom:56px}
+.t{max-width:472px;margin:0 auto;padding:0 16px}
+h1{font-size:clamp(30px,8vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0;padding-top:18px;font-weight:800;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;letter-spacing:-.012em;margin:0;padding:44px 0 8px;font-weight:760}
+p{margin:0;padding:8px 0 0;text-wrap:pretty}.lead{font-size:18px;line-height:1.4}.small{font-size:15px;color:var(--soft)}
+.pick{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0}
+.pick>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:472px;margin:0 auto;padding:0 16px}
+.seg{display:flex;background:var(--card);border-radius:23px;box-shadow:inset 0 0 0 1px var(--line);padding:3px}
+.seg button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-height:40px;border-radius:20px;font-weight:650;font-size:15px;text-align:center;color:var(--soft);-webkit-tap-highlight-color:transparent}
+.seg button[aria-pressed=true]{background:var(--lilac);color:var(--ink)}
+.seg button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+/* A pictured phone, at its own size: its words are not the page's to make larger. */
+.fit{height:calc(812px*var(--fit,1) + 14px);padding-top:14px;overflow:clip}
+.ph{position:relative;left:50%;margin-left:-201px;width:402px;height:812px;transform:scale(var(--fit,1));transform-origin:50% 0;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.ph,.ph *{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
+.ph img{position:absolute;inset:0;width:402px;height:812px;display:block;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.ph .side-pill{position:absolute;margin:0;left:50px;top:27px}.ph.flip .side-pill{top:24px}
+.shot{display:block;width:100%;max-width:402px;margin:14px auto 0}
+.shot.top{max-width:402px}
+.wide{max-width:1000px;margin:0 auto;padding:0 16px}
+.wide img{display:block;width:100%;height:auto;border-radius:12px;margin-top:12px}
+.bars figure{margin:0;padding-top:14px}.bars figcaption{font-size:15px;color:var(--soft)}.bars img{margin-top:6px}
+@media(min-width:640px){.ph,.shot{border-radius:34px;box-shadow:0 0 0 1px var(--line)}.shot.top{border-radius:18px}}
+
+.side-pill { --sp-w: 144px; position: relative; flex: 0 1 var(--sp-w); width: var(--sp-w); min-width: 99px; height: 34px; margin-left: 6px; font-size: 14px; font-weight: 600; line-height: 1; letter-spacing: .005em; cursor: grab; container-type: inline-size;
+  touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  --sp-floor: linear-gradient(180deg, #dad2f0, #eae2ff); --sp-shade: rgba(158, 141, 218, .92); --sp-rim: rgba(158, 141, 218, .36);
+  --sp-wall: linear-gradient(90deg, rgba(120, 101, 190, .42), rgba(120, 101, 190, 0) 27px), linear-gradient(180deg, #7865be 9px, #b6abdc 51px, #f5f3fd 93px);
+  --sp-lip: 0 2.2px 1.6px rgba(255, 255, 255, .95), 0 -1.8px 1.6px rgba(84, 66, 150, .27); --sp-gap: rgba(58, 40, 128, .70); --sp-cast: rgba(58, 40, 128, .60);
+  --sp-word: #55459b; --sp-word-edge: 0 .5px 0 rgba(255, 255, 255, .85), 0 -.4px 0 rgba(48, 30, 120, .45); }
+.ph.dark .side-pill { --sp-floor: linear-gradient(180deg, #171427, #19162b); --sp-shade: rgba(3, 3, 8, .96); --sp-rim: rgba(3, 3, 8, .42);
+  --sp-wall: linear-gradient(90deg, rgba(3, 3, 8, .82), rgba(3, 3, 8, 0) 30px), linear-gradient(180deg, #020206 12px, #37314f 51px, #564e7f 93px);
+  --sp-lip: 0 2.2px 1.6px rgba(255, 255, 255, .30), 0 -1.8px 1.6px rgba(0, 0, 0, .5); --sp-gap: rgba(0, 0, 2, .88); --sp-cast: rgba(0, 0, 2, .85);
+  --sp-word: #b9afe4; --sp-word-edge: 0 .5px 0 rgba(255, 255, 255, .13), 0 -.5px 0 rgba(0, 0, 0, .9); }
+.side-pill:active { cursor: grabbing; }
+.sp-art { position: absolute; left: 0; top: 0; width: 300%; height: 300%; transform: scale(calc(1 / 3)); transform-origin: 0 0; border-radius: 999px; pointer-events: none; }
+.sp-groove { background: var(--sp-wall); box-shadow: var(--sp-lip); }
+.sp-groove::before { content: ''; position: absolute; inset: 4px; border-radius: inherit; background: var(--sp-floor); box-shadow: inset 4px 9.5px 4.4px var(--sp-shade), inset 0 0 10px var(--sp-rim); }
+.sp-side { position: absolute; top: 0; bottom: 0; left: 2.3px; width: calc(50% - 2.3px); margin: 0; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: var(--sp-word); text-shadow: var(--sp-word-edge); cursor: inherit; -webkit-tap-highlight-color: transparent; }
+.sp-side + .sp-side { left: 50%; }
+.sp-side::after { content: ''; position: absolute; inset: -5px 0; }
+.sp-side > span, .sp-said > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.sp-side > span > span, .sp-said > span > span { display: block; text-box: trim-both cap alphabetic; }
+.sp-side:focus-visible { outline: none; }
+.side-pill:has(:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 3px; border-radius: 17px; }
+.sp-well { position: absolute; inset: 1.333px; border-radius: 999px; overflow: hidden; pointer-events: none; }
+.sp-card { position: absolute; left: .967px; top: .967px; bottom: .967px; width: calc(50% - .967px); }
+.sp-face { background: linear-gradient(90deg, rgba(196, 185, 164, 0) calc(100% - 27px), rgba(196, 185, 164, .5)), linear-gradient(180deg, #fffffd 9px, #dfd8c8 44px, #c4b9a4 79px); box-shadow: 0 0 6px 1.2px var(--sp-gap), 8px 4.5px 20px var(--sp-cast); }
+.sp-face::before { content: ''; position: absolute; inset: 4px; border-radius: inherit; background: linear-gradient(180deg, #fbf8f0, #f9f6ee 50%, #f6f3eb); box-shadow: 0 0 1px rgba(150, 136, 110, .55); }
+.sp-lens { position: absolute; inset: 0; border-radius: 999px; overflow: hidden; }
+.sp-said { position: absolute; left: 0; top: 0; bottom: 0; width: 200%; color: #1f1b2e; text-shadow: 0 .5px 0 rgba(255, 255, 255, .95), 0 -.3px 0 rgba(60, 45, 20, .4); }
+.sp-said > span { right: 50%; }
+.sp-said > span + span { left: 50%; right: 0; }
+@container (max-width: 119px) { .sp-side, .sp-said { font-size: 13px; } }
+
+</style>
+</head>
+<body>
+<main>
+<div class="t"><h1>The pill, in your Pad and Flip</h1><p class="lead">It’s built, and these are pictures of the real thing on a practice Blooby. Nothing has changed on blooby.app yet.</p></div>
+<div class="pick"><div><div class="seg" id="ed" role="group" aria-label="Which editor"><button type="button" data-v="pad" aria-pressed="true">Pad</button><button type="button" data-v="flip" aria-pressed="false">Flip</button></div><div class="seg" id="th" role="group" aria-label="Light or dark"><button type="button" data-v="light" aria-pressed="true">Light</button><button type="button" data-v="dark" aria-pressed="false">Dark</button></div></div></div>
+<div class="t"><h2 style="padding-top:18px">Push it</h2><p>Slowly, or touch a word. Let go early and it comes back.</p><p class="small">Your drawing stays on the paper, pale under your words. Nothing slides away any more.</p></div>
+<div class="fit"><div class="ph" id="ph"><img id="a" alt="The Pad with a drawing of a cat"><img id="b" alt="" style="opacity:0"><div class="side-pill" id="sidePill" role="group" aria-label="The two sides of the paper">
+  <span class="sp-art sp-groove" aria-hidden="true"></span>
+  <button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button>
+  <button type="button" class="sp-side" data-side="bloob" aria-pressed="false" aria-label="Bloob, the words on the back of your drawing"><span><span>Bloob</span></span></button>
+  <span class="sp-well" aria-hidden="true"><span class="sp-card" id="sideCard"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span>
+</div></div></div>
+<div class="t"><h2>While you’re drawing</h2><p>The timer has that side of the bar, as it does now. The pill’s back when you tap Done.</p></div>
+<img class="shot top" data-n="pad-take" alt="The bar while drawing: the back arrow, the timer and Done" width="402" height="100">
+<div class="t"><h2>A blank canvas</h2></div>
+<img class="shot" data-n="*-blank" alt="A blank canvas, with the pill in the bar" width="402" height="812">
+<div class="t"><h2>Tune is in the ⋯ now</h2><p>Second from the top.</p></div>
+<img class="shot" data-n="*-menu" alt="The menu, with Tune second in its list" width="402" height="812">
+<div class="t"><p>Touch it and Tune comes down from the bar, just as it did. <b>Done</b> puts it away. Its button used to do that, so it needed one of its own.</p></div>
+<img class="shot" data-n="*-tune" alt="Tune open under the bar, with Done in its corner" width="402" height="812">
+<div class="t"><h2>While you write</h2><p>The bar stays up, so the way back to your drawing is always there. It costs you one line of writing.</p><p class="small">The keyboard’s a picture of one.</p></div>
+<img class="shot" data-n="*-typing" alt="Writing with the keyboard up, the bar still at the top" width="402" height="812">
+<div class="wide bars"><h2>On a computer</h2><p style="max-width:62ch">The same pill, where the word blooby. was. The word, the pill and Play don’t all fit there either, so it goes the same way as on your phone, and Tune’s in the ⋯ there too.</p>
+<figure><figcaption>Blank</figcaption><img data-n="d*-bar-0blank" alt="The bar on a computer, blank"></figure>
+<figure id="take"><figcaption>Drawing (the pill stays: there’s room)</figcaption><img data-n="dpad-bar-1take" alt="The bar on a computer, while drawing"></figure>
+<figure><figcaption>Drawn</figcaption><img data-n="d*-bar-2drawn" alt="The bar on a computer, with a drawing"></figure>
+<figure><figcaption>Its words</figcaption><img data-n="d*-bar-3words" alt="The bar on a computer, on the words"></figure>
+<p style="padding-top:26px">And the whole screen.</p>
+<img data-n="d*-drawn" alt="The whole screen on a computer, with a drawing"><img data-n="d*-words" alt="The whole screen on a computer, on its words"><img data-n="d*-menu" alt="The menu on a computer, with Tune in it"></div>
+</main>
+<script>
+{ const $ = (q) => document.querySelector(q), S = { ed: 'pad', th: matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light' };
+  const b = $('#b'), soft = (x) => x * x * (3 - 2 * x), src = (n) => `img/${n.replace('*', S.ed)}-${S.th}.webp`;
+  function show() {
+    document.querySelectorAll('[data-n]').forEach((i) => { i.src = src(i.dataset.n); }); $('#a').src = src('*-bare-0'); b.src = src('*-bare-1'); $('#take').hidden = S.ed === 'flip';
+    $('#ph').classList.toggle('dark', S.th === 'dark'); $('#ph').classList.toggle('flip', S.ed === 'flip'); document.querySelectorAll('.sp-side:first-of-type > span > span, .sp-said > span:first-child > span').forEach((e) => { e.textContent = S.ed === 'flip' ? 'Flip' : 'Pad'; });
+    for (const k of ['ed', 'th']) document.querySelectorAll(`#${k} button`).forEach((e) => e.setAttribute('aria-pressed', e.dataset.v === S[k]));
+  }
+  for (const k of ['ed', 'th']) $('#' + k).onclick = (e) => { const t = e.target.closest('button'); if (t) { S[k] = t.dataset.v; show(); } };
+  document.querySelectorAll('img[data-n]').forEach((i) => { i.loading = 'lazy'; i.decoding = 'async'; }); show();
+  const fit = () => $('.fit').style.setProperty('--fit', innerWidth < 402 ? innerWidth / 402 : 1); addEventListener('resize', fit); fit();
+  /* The paper, as the Pad turns it: one fade, as far as the card has been pushed. */
+  let side = 0, moving = false; const P = () => window.SkriblSidePill, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const run = (k, from) => { side = k; if (still) { b.style.opacity = k; return; } moving = true; const a = P().glide(b, P().MS * (.35 + .65 * Math.abs(k - from)), (e) => ({ opacity: (from + (k - from) * e).toFixed(4) })); a.onfinish = () => { b.style.opacity = k; a.cancel(); moving = false; }; };
+  window.SkriblSides = { side: () => side ? 'bloob' : 'skribl', moving: () => moving, turn: (to) => { const k = to === 'bloob' ? 1 : 0; if (k !== side) { P().to(k); run(k, side); } },
+    push: (to) => { const k = to === 'bloob' ? 1 : 0; let q = side; if (moving) return null; return { at: (x) => { q = k ? soft(x) : 1 - soft(x); b.style.opacity = q; }, go: () => run(k, q), back: () => run(1 - k, q) }; } };
+  window.skriblSide = (to) => { window.SkriblSides.turn(to); return Promise.resolve(true); }; }
+</script>
+<script>
+/* THE PILL: a card of paper in a groove, in the bar of the Pad and Flip, on the side of the paper that is up (FUTURE.md 6az; the owner's own idea and pick,
+ * Dec 28). The markup is _skribl_side_pill.html, the look sidepill.css. This file moves the card, and says which side is wanted.
+ *
+ * TWO WAYS TO MOVE IT. A word pressed is where it goes. Or the card is pushed, and THE PAPER GOES WITH IT: a third of the way across, the drawing is a third
+ * gone and the words a third there. Let go past the middle, or flicked, it goes on; short of it, it comes back, and nothing has happened. The word it is on,
+ * pressed, moves it a little and it comes back: that is the way it goes.
+ *
+ * THE PAPER IS TURNED BY lib/bloobside.js, WHICH COMES AFTER THE PAGE (_skribl_sides.html), so the card answers a finger by itself, at once, and the paper
+ * joins it when that file is there. It is asked for as a finger comes down, before it has been a press. Where it cannot come, the card goes back.
+ *
+ *   SkriblSidePill.to(k)            the card goes to side k (0 the drawing, 1 its words) from wherever it stands
+ *   SkriblSidePill.glide(e, ms, f)  an element on the same clock and by the same path as the card: f(0..1) is what it looks like on the way
+ *   SkriblSidePill.MS               how long a whole way takes
+ *
+ * AND THE PAPER LIES ON WHOLE PIXELS (rests, below), where it can be turned over. */
+(function (global) {
+  'use strict';
+  var doc = global.document, el = doc.getElementById('sidePill');
+  if (!el) return;
+  var card = el.querySelector('.sp-card'), said = el.querySelector('.sp-said'), sides = [].slice.call(el.querySelectorAll('.sp-side'));
+  var still = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  var MS = 340, STEPS = 24, at = 0, side = 0, run = null;
+
+  // As a thing let go on a smooth table comes to rest: off at once, a long soft landing, no bounce.
+  function settle(x) { return (1 - (1 + 7.5 * x) * Math.exp(-7.5 * x)) / (1 - 8.5 * Math.exp(-7.5)); }
+  function glide(e, ms, f) {
+    var list = [];
+    for (var i = 0; i <= STEPS; i++) list.push(f(settle(i / STEPS)));
+    return e.animate(list, { duration: ms, easing: 'linear', fill: 'both' });
+  }
+  // Where the card stands, and the words on it: they stay where they are as it goes by.
+  function card_(x) { return 'translateX(' + (100 * x).toFixed(3) + '%)'; }
+  function said_(x) { return 'translateX(' + (-50 * x).toFixed(3) + '%)'; }
+  function put(x) {
+    if (run) { run.all.forEach(function (a) { a.cancel(); }); run = null; }
+    at = x; card.style.transform = x ? card_(x) : ''; said.style.transform = x ? said_(x) : '';
+  }
+  function now() {      // (on its way: read off its own clock, not off its box)
+    if (!run) return at;
+    var t = run.all[0].currentTime;
+    return run.way(settle(Math.max(0, Math.min(1, (t == null ? run.ms : t) / run.ms))));
+  }
+  function move(ms, way, then) {
+    if (still.matches || !card.animate) { put(way(1)); if (then) then(); return; }
+    put(now());
+    var r = run = { ms: ms, way: way, all: [glide(card, ms, function (e) { return { transform: card_(way(e)) }; }), glide(said, ms, function (e) { return { transform: said_(way(e)) }; })] };
+    r.all[1].onfinish = function () { if (run !== r) return; put(way(1)); if (then) then(); };
+  }
+  function to(k) {
+    side = k;
+    sides.forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === k)); });
+    if (run && run.to === k) return;      // (on its way there already: a press moves it, and the paper that goes with it asks again)
+    var from = now();
+    if (Math.abs(from - k) < .001) return put(k);
+    move(MS * (.35 + .65 * Math.abs(k - from)), function (e) { return from + (k - from) * e; });
+    if (run) run.to = k;
+  }
+  // Pressed where it already is, it shows which way it goes.
+  function nudge() {
+    if (run || still.matches) return;
+    var k = side;
+    move(MS, function (e) { var d = .13 * Math.sin(Math.PI * e) * (1 - .35 * e); return k ? 1 - d : d; });
+  }
+
+  /* ---- A finger ---- */
+  var f = null, pushed = false;
+  function sidesOf() { return global.SkriblSides; }
+  function ask(k) {      // (a promise: whether the paper went)
+    to(k);
+    return Promise.resolve(global.skriblSide ? global.skriblSide(k ? 'bloob' : 'skribl') : false).then(function (went) {
+      var S = sidesOf();
+      if (went === false && side === k && !(S && S.moving())) to(S && S.side() === 'bloob' ? 1 : 0);
+      return went;
+    });
+  }
+  el.addEventListener('pointerdown', function (e) {
+    if (e.button || !e.isPrimary) return;
+    pushed = false;
+    f = { id: e.pointerId, x0: e.clientX, x: e.clientX, t: e.timeStamp, v: 0, k: side ? 0 : 1, half: card.getBoundingClientRect().width || 1, far: 0, on: null };
+    // (Asked for now, so it is on its way before the press has been one. What did not come is said by the press, not here.)
+    if (!sidesOf() && global.skriblLoadSides) global.skriblLoadSides().catch(function () { /* asked for again by the press */ });
+  });
+  el.addEventListener('pointermove', function (e) {
+    if (!f || e.pointerId !== f.id) return;
+    var way = f.k ? 1 : -1, d = (e.clientX - f.x0) * way;
+    if (!pushed) {
+      if (Math.abs(e.clientX - f.x0) < 4 || run) return;
+      pushed = true;
+      f.x0 += (d < 0 ? -4 : 4) * way; d = (e.clientX - f.x0) * way;      // (it starts from where it stands, not four px on)
+      try { el.setPointerCapture(e.pointerId); } catch (x) { /* the finger has gone */ }
+    }
+    if (e.timeStamp > f.t) f.v = .6 * (e.clientX - f.x) * way / (e.timeStamp - f.t) + .4 * f.v;
+    f.x = e.clientX; f.t = e.timeStamp;
+    f.far = Math.max(0, Math.min(1, d / f.half));
+    put(f.k ? f.far : 1 - f.far);
+    goes(f);
+  });
+  // The paper, as far as the card: as soon as there is something to turn it, and never where it may not be turned.
+  function goes(p) {
+    if (p.on) return p.on.at(p.far);
+    if (p.on === false) return;
+    var S = sidesOf();
+    if (S) { p.on = S.push(p.k ? 'bloob' : 'skribl') || false; if (p.on) p.on.at(p.far); }
+    else if (!p.asked && global.skriblLoadSides) { p.asked = true; global.skriblLoadSides().then(function () { if (f === p) goes(p); }, function () { /* the press says so */ }); }
+  }
+  function up(e, off) {
+    if (!f || e.pointerId !== f.id) return;
+    var p = f; f = null;
+    if (!pushed) return;
+    setTimeout(function () { pushed = false; }, 0);      // (after the click it ends with, which is not a press)
+    var goesOn = !off && p.on !== false && (p.far > .5 || p.v > .25);
+    if (!goesOn) { to(side); if (p.on) p.on.back(); return; }
+    if (p.on) { to(p.k); p.on.go(); } else ask(p.k);
+  }
+  el.addEventListener('pointerup', function (e) { up(e, false); });
+  el.addEventListener('pointercancel', function (e) { up(e, true); });
+  // (Pressed while somebody writes: the field keeps its focus until the press has been a press.)
+  el.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  el.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.sp-side'), k = sides.indexOf(b);
+    if (k < 0 || pushed) return;
+    var S = sidesOf();
+    if (k === side && !(S && S.moving())) return nudge();
+    ask(k);
+  });
+
+  /* THE PAPER LIES ON WHOLE PIXELS, where it can be turned over. In the middle of a phone it may come to lie on half of one (25.5 on an iPhone 17). At rest every
+     engine draws it on the nearest; as one side fades over the other an iPhone's may draw them where they are, and the drawing hopped by a third of a pixel
+     (Dec 27). ONLY ONCE IT RESTS, so a drawer that carries it is not followed frame by frame; and always the same way from where it would lie by itself, so it
+     comes back to where it was. The early fit did it before the first frame (lib/chromefit.js whole). */
+  var frame = doc.querySelector('.canvas-wrap, .flip-wrap'), host = frame && frame.parentNode, calm = 0;
+  function whole() { return !global.scrollY && global.getComputedStyle(host).transform === 'none' && global.SkriblChromeFit.whole(frame); }
+  function rests() {
+    clearTimeout(calm);
+    calm = setTimeout(function () {
+      if ([host, frame].some(function (e) { return e.getAnimations && e.getAnimations().length; })) rests(); else whole();
+    }, 160);
+  }
+  if (frame && global.SkriblChromeFit && typeof global.ResizeObserver !== 'undefined') {
+    var ro = new global.ResizeObserver(rests);
+    ro.observe(frame); ro.observe(host); ro.observe(doc.querySelector('.header'));
+    global.addEventListener('resize', rests);
+    doc.addEventListener('transitionend', function (e) { if (/^(transform|left)$/.test(e.propertyName) && e.target.contains(frame)) rests(); });
+  }
+
+  global.SkriblSidePill = { to: to, glide: glide, MS: MS, now: now, el: el };
+})(window);
+
+</script>
+</body>
+</html>
