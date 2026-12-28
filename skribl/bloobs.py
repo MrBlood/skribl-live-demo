@@ -261,7 +261,7 @@ def keep_bloob(post_id, got):
     if not got or not bloobs_ready():
         return None
     session().execute(sa.insert(SkriblPostBloob.__table__).values(
-        post_id=post_id, text=got["text"], doc_json=got["doc"], mine=got["for"] == "me"))
+        post_id=post_id, text=got["text"], doc_json=got["doc"], who=got["for"]))
     return got["for"]
 
 
@@ -271,8 +271,7 @@ def kept_for(post_id):
     them."""
     if not bloobs_ready():
         return None
-    row = session().query(SkriblPostBloob.mine).filter(SkriblPostBloob.post_id == post_id).first()
-    return None if row is None else "me" if row[0] else "all"
+    return session().query(SkriblPostBloob.who).filter(SkriblPostBloob.post_id == post_id).scalar()
 
 
 def move_bloob(old_id, new_id):
@@ -316,7 +315,8 @@ def bloob_for(public_id, viewer_id):
     post, row = (got if ready else (got, None)) if got is not None else (None, None)
     if post is None or not post.visible_to(viewer_id):
         return None, None
-    if row is None or (row.mine and not _owns(post, viewer_id)):
+    # (Anything that is not for everybody is its maker's: a word this code does not know opens nothing.)
+    if row is None or (row.who != "all" and not _owns(post, viewer_id)):
         return post, None
     doc = row.doc_json if isinstance(row.doc_json, dict) else {}
     words = {"v": doc.get("v", 1), "text": row.text}
@@ -324,7 +324,7 @@ def bloob_for(public_id, viewer_id):
         words["as"] = doc["as"]
     if _owns(post, viewer_id):
         words["look"] = doc.get("look") or {}
-        words["for"] = "me" if row.mine else "all"
+        words["for"] = row.who
     return post, words
 
 
@@ -345,5 +345,5 @@ def said_for_all(post_ids):
     if not ids or not bloobs_ready():
         return {}
     return dict(session().query(SkriblPostBloob.post_id, SkriblPostBloob.text)
-                .filter(SkriblPostBloob.post_id.in_(ids), SkriblPostBloob.mine.is_(False)).all())
+                .filter(SkriblPostBloob.post_id.in_(ids), SkriblPostBloob.who == "all").all())
 

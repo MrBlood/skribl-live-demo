@@ -1212,8 +1212,9 @@ class SkriblPostBloob(SkriblBase):
     """A drawing's own words, its Bloob, kept beside its post (FUTURE.md 6az;
     skribl/bloobs.py, the one place that knows what one is).
 
-    BESIDE IT AND NEVER IN IT: `mine` is words just for their maker, and the
-    drawing's payload is read in a dozen places that hand it on. `text` is the
+    BESIDE IT AND NEVER IN IT: `who` they are for is "all", or "me", just their
+    maker (and anything that is not "all" is read so), and the drawing's payload
+    is read in a dozen places that hand it on. `text` is the
     words as they were typed, a column of its own because they are words: to be
     read by whoever looks at a report, and one day found by a search. `doc_json`
     is the rest of it: how they are written, to be opened again, and how they
@@ -1227,7 +1228,7 @@ class SkriblPostBloob(SkriblBase):
     post_id = Column(Integer, primary_key=True, autoincrement=False)
     text = Column(Text, nullable=False)
     doc_json = Column(JSON, nullable=False)
-    mine = Column(Boolean, nullable=False)
+    who = Column(String(8), nullable=False)
     created_at = Column(DateTime(timezone=True),
                         default=lambda: datetime.now(timezone.utc), nullable=False)
 

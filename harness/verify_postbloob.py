@@ -138,8 +138,8 @@ def sid_of(pid):
 
 
 def rows(sid=None):
-    """What is kept: [(its words, whether they are its maker's alone)], of one drawing or of all."""
-    q = "select b.text, b.mine from skribl_post_bloobs b join skribl_posts p on p.id = b.post_id"
+    """What is kept: [(its words, whom they are for)], of one drawing or of all."""
+    q = "select b.text, b.who from skribl_post_bloobs b join skribl_posts p on p.id = b.post_id"
     return [tuple(r) for r in (OWN.connect().execute(q + " where p.public_id = ?", (sid,)) if sid else OWN.connect().execute(q)).fetchall()]
 
 
@@ -176,7 +176,7 @@ def _():
     # Skribl's own door, as the Pad's own page posts.
     r = MIRA.post("/api/skribls", pad(title="Hers", bloob=bloob(who="me")))
     a = r.get_json()
-    check("Skribl's own way of posting takes them the same, and says so", r.status_code == 201 and a.get("bloob") == "me" and rows(a["id"]) == [(TEXT, 1)], json.dumps(a)[:300])
+    check("Skribl's own way of posting takes them the same, and says so", r.status_code == 201 and a.get("bloob") == "me" and rows(a["id"]) == [(TEXT, "me")], json.dumps(a)[:300])
     key = {"Idempotency-Key": "a-heron-and-a-river-0001"}
     one, two = (MIRA.post("/api/skribls", pad(bloob=bloob()), **key) for _ in range(2))
     check("...one sent again because its answer was lost is told so again", (one.status_code, two.status_code) == (201, 200) and one.get_json()["id"] == two.get_json()["id"] and two.get_json().get("bloob") == "all", json.dumps([one.get_json(), two.get_json()])[:400])
@@ -221,6 +221,12 @@ def _():
     check("...nor does what a host is handed", seam[0] == [None] * 3 and seam[1] == TEXT and HERON not in json.dumps(seam[2], default=str), json.dumps(seam[0]))
     r = NOBODY.post("/api/skribls", pad(bloob=bloob(who="me")))
     check("just for somebody who is not signed in is refused, since nobody could ever read them again: whoever has them goes on having them", r.status_code == 400 and "signed in" in r.get_json()["error"], json.dumps(r.get_json()))
+    # A word for whom they are that this code does not know (a later one's) opens nothing.
+    with app.app_context():
+        db.session.execute(sa.text("update skribl_post_bloobs set who = 'friends' where post_id = (select id from skribl_posts where public_id = :s)"), {"s": sid})
+        db.session.commit()
+        left = [r for r in bloobs.said_for_all([i for (i,) in db.session.execute(sa.text("select id from skribl_posts where public_id = :s"), {"s": sid})])]
+    check("for somebody this code has not heard of, they are its maker's still", [words_of(w, sid)[0] for w in (JUNO, ADA, NOBODY, MIRA)] == [404, 404, 404, 200] and left == [], json.dumps(left))
     # A private drawing's words, for everybody who may see it: its maker.
     r = MIRA.post("/api/skribls", pad(visibility="private", bloob=bloob()))
     check("words that go with a private drawing go where it goes", words_of(MIRA, r.get_json()["id"])[0] == 200 and words_of(JUNO, r.get_json()["id"])[0] == 404 and words_of(NOBODY, r.get_json()["id"])[0] == 404)
@@ -282,11 +288,11 @@ def _():
     r = NOBODY.get(ADDRESS.format(sid))
     check("...the address it had goes on to the newest, and that is not kept either", r.status_code == 302 and r.headers["Location"].endswith(ADDRESS.format(s2)) and r.headers["Cache-Control"] == "no-store", f"{r.status_code} {r.headers.get('Location')}")
     s3, e = edit(MIRA, pid, {"payload": pad()})
-    check("a change that says nothing of them, from a page that does not know of any, leaves the post the words it has", s3 != s2 and rows(s3) == [("Other words now", 0)] and rows(s2) == [], json.dumps([rows(s3), rows(s2)]))
+    check("a change that says nothing of them, from a page that does not know of any, leaves the post the words it has", s3 != s2 and rows(s3) == [("Other words now", "all")] and rows(s2) == [], json.dumps([rows(s3), rows(s2)]))
     s4, e = edit(MIRA, pid, {"payload": pad(bloob=bloob("Mine again", who="me"))})
-    check("from everybody's to just mine: nobody else has them from then on, at the new address or any before it", rows(s4) == [("Mine again", 1)] and [words_of(JUNO, s)[0] for s in (s4, s3)] == [404, 302] and words_of(NOBODY, s4)[0] == 404 and words_of(MIRA, s4)[1]["for"] == "me", json.dumps(rows()))
+    check("from everybody's to just mine: nobody else has them from then on, at the new address or any before it", rows(s4) == [("Mine again", "me")] and [words_of(JUNO, s)[0] for s in (s4, s3)] == [404, 302] and words_of(NOBODY, s4)[0] == 404 and words_of(MIRA, s4)[1]["for"] == "me", json.dumps(rows()))
     s5, e = edit(MIRA, pid, {"payload": pad()})
-    check("...and words just mine are still just mine after a change that says nothing of them", rows(s5) == [("Mine again", 1)] and words_of(JUNO, s5)[0] == 404, json.dumps(rows(s5)))
+    check("...and words just mine are still just mine after a change that says nothing of them", rows(s5) == [("Mine again", "me")] and words_of(JUNO, s5)[0] == 404, json.dumps(rows(s5)))
     s6, e = edit(MIRA, pid, {"payload": pad(bloob=None)})
     check("a change that says there are none takes them away", rows(s6) == rows(s5) == [], json.dumps([rows(s6), rows(s5)]))
     s7, e = edit(MIRA, pid, {"payload": pad(bloob=bloob("z" * 5001))})
@@ -307,9 +313,9 @@ def _():
     made = NOBODY.post("/api/skribls", pad(bloob=bloob())).get_json()
     r = NOBODY.send("put", f"/api/skribls/{made['id']}", {"payload": pad(), "deleteToken": made["deleteToken"]})
     n = r.get_json()["id"]
-    check("Skribl's own Edit, by a drawing's own key, leaves them too where it says nothing of them", r.status_code == 200 and r.get_json().get("bloob") == "all" and rows(n) == [(TEXT, 0)] and rows(made["id"]) == [], json.dumps([r.get_json(), rows(n)]))
+    check("Skribl's own Edit, by a drawing's own key, leaves them too where it says nothing of them", r.status_code == 200 and r.get_json().get("bloob") == "all" and rows(n) == [(TEXT, "all")] and rows(made["id"]) == [], json.dumps([r.get_json(), rows(n)]))
     r = NOBODY.send("put", f"/api/skribls/{n}", {"payload": pad(bloob=bloob("Said better")), "deleteToken": made["deleteToken"]})
-    check("...and takes new ones", r.status_code == 200 and rows(r.get_json()["id"]) == [("Said better", 0)] and rows(n) == [], json.dumps([r.get_json(), rows(n)]))
+    check("...and takes new ones", r.status_code == 200 and rows(r.get_json()["id"]) == [("Said better", "all")] and rows(n) == [], json.dumps([r.get_json(), rows(n)]))
 
 
 @part(5)

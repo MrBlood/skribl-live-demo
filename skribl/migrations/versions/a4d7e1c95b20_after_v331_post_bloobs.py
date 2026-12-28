@@ -9,7 +9,8 @@ on words that are one person's (skribl/bloobs.py says all of it).
     post_id   the post (FK, cascade: they go with it)
     text      the words as they were typed
     doc_json  how they are written, and how they were
-    mine      just for its maker: never sent to anybody else
+    who       "all" where they go with the post; anything else ("me") is just
+              for its maker, and never sent to anybody else
 
 No data work: an empty table is a catalogue update (v309's lesson). Where this
 revision has not run, a post keeps no words and says so (bloobs.bloobs_ready).
@@ -32,7 +33,7 @@ def upgrade():
         sa.Column("post_id", sa.Integer(), primary_key=True, autoincrement=False),
         sa.Column("text", sa.Text(), nullable=False),
         sa.Column("doc_json", sa.JSON(), nullable=False),
-        sa.Column("mine", sa.Boolean(), nullable=False),
+        sa.Column("who", sa.String(length=8), nullable=False),
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
         sa.ForeignKeyConstraint(["post_id"], ["skribl_posts.id"],
                                 name="fk_post_bloob_post", ondelete="CASCADE"),

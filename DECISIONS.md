@@ -80637,3 +80637,33 @@ BRANCHES THE OWNER CAN DELETE (only they can): the older ones the last handoffs 
 cal/the-bloob-in-flip until it is merged, cal/lab-iphone-engine, cal/speed-rigs, cal/less-to-do-at-the-start.
 
 THE NEXT SESSION'S FIRST MESSAGE is in docs/NEXT-SESSION.md.
+
+## After v331 -- A post keeps its drawing's words, for everybody or just for its maker: the server's part (FUTURE.md 6az, step 3 b; Dec 27, 6:10 to 7 PM)
+
+THE ORDER IS THE OWNER'S ("Flip next, then posts"), and so is what it has to be: "just for me" is never sent to anybody else (the morning's page, "Yes to all"), and the words are their own thing (5:44 PM).
+NOBODY SEES ANY OF IT YET: no editor sends any words, so a post is what it was.
+
+WHAT A POST KEEPS, AND THE MEASURE UNDER IT. The strokes of a song are 5 to 8 MB. What is kept is the text, its look, and HOW IT WAS WRITTEN: each letter it used, once, as its lettering or the person's own hand
+has it, and where and when each stands. Made in the real editor and painted again from that alone, on a trial (it goes in with the editors' part): a poem of five lines is 7 to 31 KB, a song of 1,550 letters 27 to 60 (2 to
+13 on the wire), and the ink is the editor's own to the edge of a line in all five hands, an outline too, the time it takes the same to a few thousandths of a second in five minutes of writing.
+
+WHERE IT LIVES. `skribl/bloobs.py`, the one place that knows what a Bloob is, and a table of its own beside the post, as the wrapping paper has. NEVER IN THE DRAWING: that is read in a dozen places that hand it on, and words
+for one person must be in none of them. One reader, one address (`/s/<id>/bloob.json`), which says the same to anybody it says no to, whether there are none, the post is not there, or they are its maker's alone.
+
+WHAT WAS DECIDED ON THE WAY, each Cal's until the owner says otherwise:
+- THEY ARE TAKEN ONLY WHERE A CALLER SAYS SO. A draft with words can be opened over a face, a letter or a comment, and what is made there says nothing of them and takes none.
+- AN ANSWER SAYS THEY ARE KEPT ONLY ONCE THEY ARE, a post's and a change's, and one sent twice. An editor lets go of its own copy on that word and no other.
+- NOT WHEN THEY WERE WRITTEN. A draft says the moment of its first word; a post keeps no such thing of a drawing either.
+- THE WORDS ARE THE NEWEST VERSION'S. A draw-back keeps the version it answered, whole; it keeps no words its maker has changed or taken back.
+- JUST FOR ME NEEDS SOMEBODY SIGNED IN. With no account nobody could ever read them again, so they are refused, and stay where they are.
+- WHAT PLAIN LETTERS SAY IS SOME OF THE TEXT, so nothing can be shown that whoever answers a report does not read. Every other mark is a letter's own strokes, as a drawing's are.
+- WHO THEY ARE FOR IS A WORD, "all" or "me", and any other is its maker's: written so before the table went out, since a revision that has run can never be changed.
+
+FOR WHOEVER ANSWERS A REPORT, the owner's own page: "On the back of it:", and every line. It is seen first when a post with words is reported, so it is shown with the pictures of the next piece.
+
+CHECKED: `verify_postbloob.py`, 49 rows, on both databases, in the merge gate from now on. SHOWN RED: fifty breaks, each on a copy. NINE STAYED GREEN at first. Two were lines nothing needs, and they are out. ONE WAS A HOLE: a
+change's answer did not say its words were kept, so an editor would have gone on keeping them for ever. Six were rows whose wrong example was wrong for a second reason as well, so what they were about could go and they
+stayed green. The revision goes up, down and up again on PostgreSQL.
+
+WHAT IT DOES TO THE PAD AND FLIP: nothing until the next piece, and the same for both.
+DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? It is what lets them say the true thing, and choose who hears it.
