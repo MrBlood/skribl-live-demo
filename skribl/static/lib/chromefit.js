@@ -108,8 +108,22 @@
   // there, on a 12.9-inch Pro. A phone (the square never fits), a desk (no
   // finger) and a tablet on its side start as they did. Here and not in
   // app.js, which the link player loads and never needs this from.
+  //
+  // WHAT THE TWO TABS STOOD IN MAKES A DRAWING BIGGER, NEVER ANOTHER SHAPE
+  // (Dec 28; the pill in the bar, sidepill.css). The row kept 34px at its head
+  // for them and keeps 8 (a phone's Flip 13), and picked with that in it a new
+  // Pad on a 1440 by 789 window started square, 621px across, where it starts
+  // 4:3 and shows 828, and a new Flip on a big phone tall, 308 where it is 406:
+  // the pick is against the column, and the paper reaches past it. So it is
+  // picked as it was, under the 34, and the drawing alone is the bigger for it.
+  var HEAD = 34;
+  function asItWas(h) {
+    var el = global.document.querySelector('.has-sides');
+    return el ? h - Math.max(0, HEAD - (parseFloat(global.getComputedStyle(el).paddingTop) || 0)) : h;
+  }
   function startShape(col, row, h) {
     var t = global.SkriblCanvasSizes, mm = global.matchMedia;
+    h = asItWas(h);
     if (!t || !t.bestFor || !(col > 50 && h > 50)) return null;
     var sq = t.byId && t.byId('square');
     if (sq && row >= sq.w && h >= sq.h && mm && mm('(pointer: coarse) and (orientation: portrait)').matches) return sq;

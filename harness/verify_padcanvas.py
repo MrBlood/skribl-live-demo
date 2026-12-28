@@ -96,7 +96,7 @@ with sync_playwright() as p:
     SHAPE = """() => { const t = window.SkriblCanvasSizes, el = document.querySelector('.canvas-area');
         const cs = getComputedStyle(el), r = el.getBoundingClientRect();
         const aw = Math.min(r.width, SkriblChromeFit.columnWidth(el)) - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
-        const ah = r.height - parseFloat(cs.paddingTop || 0) - parseFloat(cs.paddingBottom || 0);
+        const ah = r.height - Math.max(34, parseFloat(cs.paddingTop || 0)) - parseFloat(cs.paddingBottom || 0);      // (as under the two tabs' 34px: below)
         const c = document.getElementById('canvas').getBoundingClientRect();
         return { id: t.idFor(authoredW, authoredH), bestId: t.bestFor(aw, ah).id, shown: Math.round(c.width) }; }"""
 
@@ -154,7 +154,8 @@ with sync_playwright() as p:
     FSHAPE = """() => { const st = document.querySelector('.flip-stage'), a = stageAvail(st), cs = getComputedStyle(st);
         const colW = SkriblChromeFit.columnWidth(st) - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
         const c = document.getElementById('pad').getBoundingClientRect();
-        return { id: SkriblCanvasSizes.idFor(CW, CH), bestId: SkriblCanvasSizes.bestFor(Math.min(a.w, colW), a.h).id,
+        const under = a.h - Math.max(0, 34 - parseFloat(cs.paddingTop));      // (as under the two tabs' 34px: below)
+        return { id: SkriblCanvasSizes.idFor(CW, CH), bestId: SkriblCanvasSizes.bestFor(Math.min(a.w, colW), under).id,
                  shown: Math.round(c.width) }; }"""
 
     def fresh_flip(w, h, touch):
@@ -176,6 +177,18 @@ with sync_playwright() as p:
         check(f"Flip on {label} starts as before, in the shape that shows largest in its column ({s['id']})",
               s["id"] == s["bestId"], str(s))
         ctx.close()
+    # WHAT THE TWO TABS STOOD IN MAKES A DRAWING BIGGER, NEVER ANOTHER SHAPE (Dec 28; the pill in the bar). At each of these the
+    # room it gave back would have picked another, and at most of them a smaller drawing: `was`, how wide one showed under the tabs.
+    kept = {}
+    for ed, w, h, touch, want, was in (("Pad", 1280, 633, False, "wide", 780), ("Pad", 1440, 789, False, "classic", 793),
+                                       ("Flip", 2560, 1300, False, "square", 907), ("Flip", 440, 874, True, "square", 416),
+                                       ("Flip", 320, 568, True, "wide", 296)):
+        ctx, pg = (fresh_pad if ed == "Pad" else fresh_flip)(w, h, touch)
+        s = pg.evaluate(SHAPE if ed == "Pad" else FSHAPE)
+        kept[f"{ed} {w}x{h}"] = [s["id"], want, s["shown"], was]
+        ctx.close()
+    check("a new drawing starts in the shape it did under the two tabs, where the room they left would have picked another, and shows as large or larger",
+          len(kept) == 5 and all(i == want and shown >= was + (0 if "x874" in k or "x568" in k else 20) for k, (i, want, shown, was) in kept.items()), str(kept))
     # A Flip already made keeps its shape: tall, drawn on, reloaded, still tall.
     ctx, pg = fresh_flip(1024, 1366, True)
     pg.evaluate("() => { applyCanvasSize(531, 944); sizeStage(); render(); }")
