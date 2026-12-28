@@ -16,7 +16,7 @@ for i in range(0, len(shots), 4):
     out("+".join(os.path.basename(p)[:-4] for p in shots[i:i + 4]), s, 80)
 for p in shots:      # (and the ones the owner is shown, twice as large)
     n = os.path.basename(p)[:-4]
-    if re.match(r"a(1|2|4|5|7|8|9|11|12)-", n): m = Image.open(p).convert("RGB"); out("big-" + n, m.resize((804, round(m.height * 804 / m.width)), Image.LANCZOS), 84)
+    if re.match(os.environ.get("LAB_BIG") or r"a(1|2|4|5|7|8|9|11|12)-", n): m = Image.open(p).convert("RGB"); out("big-" + n, m.resize((804, round(m.height * 804 / m.width)), Image.LANCZOS), 84)
 said = open(OUT + "said.txt", encoding="utf-8", errors="replace").read().splitlines()
 start = float(open(OUT + "film.at").read()) if os.path.exists(OUT + "film.at") else None
 for name in ("bloob", "skribl"):
