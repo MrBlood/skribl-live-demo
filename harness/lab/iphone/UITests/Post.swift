@@ -52,8 +52,9 @@ final class Post: XCTestCase {
     turn("bloob"); until("the words going") { $0.words == "playing" && $0.ms > 1500 }; tell("written: " + line()); shot("a2-writing"); expect(says()?.drawing == "paused", "the drawing is held under them: \(says()?.drawing ?? "")")
     press("paper", 0.5, 0.86); rest(0.5); let h = says(); rest(0.6); expect(h?.words == "paused" && says()?.ms == h?.ms, "a tap holds them: " + line()); shot("a3-held")
     press("paper", 0.5, 0.86); rest(0.6); expect(says()?.words == "playing", "another goes on: " + line()); until("their end", 30) { $0.words != "playing" }; rest(0.8); shot("a4-whole"); where_("whole")
-    on("line0", 0.3)?.doubleTap(); rest(1.0); let c = says(); expect((c?.sel ?? "").count > 2 && c?.words != "playing", "two taps choose a word: “\(c?.sel ?? "")”; the menu: " + menu()); shot("a5-chosen")
-    press("paper", 0.8, 0.9); rest(0.8); tell("a tap beside it after: “\(says()?.sel ?? "")” " + line())
+    on("line0", 0.12)?.press(forDuration: 1.3); rest(1.2); let c = says(); expect((c?.sel ?? "").count > 2 && c?.words != "playing", "a finger held on a word chooses it: “\(c?.sel ?? "")”; the menu: " + menu()); shot("a5-chosen")
+    if app.menuItems["Copy"].exists { app.menuItems["Copy"].tap(); rest(0.8); tell("copied: " + line()) }
+    press("paper", 0.8, 0.9); rest(0.8); tell("a tap beside it after: “\(says()?.sel ?? "")” " + line()); press("paper", 0.8, 0.9); rest(0.6); tell("and another: " + line())
     let q = says()?.drawing; turn("skribl"); rest(0.7); expect(says()?.drawing == "playing", "back on the drawing, which was \(q ?? ""), and it goes on: " + line()); shot("a6-back"); tell("errs \(says()?.errs ?? [])")
   }
   func test2Home() {
@@ -64,10 +65,10 @@ final class Post: XCTestCase {
   }
   // A song on a tall paper: more than it holds, pushed up with a finger; its full screen; its tabs there.
   func test3Song() {
-    open("/p/" + (ids["mira"] ?? "") + "?down=170"); rest(1.5); where_("a tall one"); shot("c1-tall"); turn("bloob"); rest(2.0); press("paper", 0.5, 0.9); rest(0.4); let a = says()
+    open("/p/" + (ids["mira"] ?? "") + "?down=90"); rest(1.5); where_("a tall one"); shot("c1-tall"); turn("bloob"); rest(2.0); press("paper", 0.5, 0.9); rest(0.4); let a = says()
     push("paper", 0.7, 0.3); rest(1.2); let b = says(); expect((b?.push ?? 0) > (a?.push ?? 0) + 40 && b?.y == a?.y, "a finger pushes the words, not the page: \(a?.push ?? -1) to \(b?.push ?? -1), page \(a?.y ?? -1) to \(b?.y ?? -1)"); shot("c2-pushed")
     press("full"); until("full screen") { $0.box["exit"] != nil }; rest(1.2); where_("full screen"); shot("c3-full"); press("skribl"); until("the drawing there") { $0.side == "skribl" }; rest(1.4); where_("full, the drawing"); shot("c4-full-drawing")
-    press("bloob"); until("the words there") { $0.side == "bloob" }; rest(1.0); push("paper", 0.6, 0.35); rest(0.8); tell("pushed there: " + line()); shot("c5-full-words"); press("exit"); rest(1.4); where_("left"); shot("c6-left"); tell("errs \(says()?.errs ?? [])")
+    press("bloob"); until("the words there") { $0.side == "bloob" }; rest(1.0); push("paper", 0.6, 0.35); rest(0.8); tell("pushed there: " + line()); shot("c5-full-words"); press("exit"); rest(1.2); if says()?.box["exit"] != nil && (says()?.box["paper"]?[2] ?? 0) > 390 { tell("still in it: its controls had stepped back, and the first tap brings them"); press("exit"); rest(1.4) }; where_("left"); shot("c6-left"); tell("errs \(says()?.errs ?? [])")
   }
   func test4Toob() {
     open("/watch?show=everyone&start=" + (ids["juno"] ?? "")); rest(1.5); where_("BloobToob"); shot("d1-toob"); turn("bloob"); rest(2.6); shot("d2-words"); tell("there: " + line())
@@ -75,7 +76,7 @@ final class Post: XCTestCase {
   }
   // ONE MADE: Make's Pad over the page, a line, words on its back on the phone's own keyboard, the sheet, just for me.
   func test5Make() {
-    open("/explore?make", "make"); rest(0.6); press("make"); until("the Pad over the page", 40) { $0.box["tools"] != nil && $0.box["bloob"] != nil }; rest(1.8); where_("the Pad in a post"); shot("e1-pad")
+    open("/explore?make", "make"); open("/explore?make", "make"); rest(0.6); press("make"); until("the Pad over the page", 40) { $0.box["tools"] != nil && $0.box["bloob"] != nil }; rest(1.8); where_("the Pad in a post"); shot("e1-pad")
     if let r = says()?.box["paper"] { at(r[0] + r[2] * 0.25, r[1] + r[3] * 0.35).press(forDuration: 0.05, thenDragTo: at(r[0] + r[2] * 0.75, r[1] + r[3] * 0.5)) }; rest(0.6); press("done"); rest(1.0)
     turn("bloob"); rest(0.6); shot("e2-blank"); press("paper", 0.5, 0.4); until("the keyboard") { $0.up && $0.keys > 100 }; rest(1.6); where_("typing, in a post"); tell("what moved: " + (says()?.trail ?? "")); shot("e3-keys")
     if let s = says(), let t = s.box["tools"] { expect(abs(t[1] + t[3] - Double(812 - s.keys)) <= 14, "the tools sit on the keyboard: their foot \(t[1] + t[3]), its top \(812 - s.keys)"); if let k = s.box["caret"] { expect(k[1] > 0 && k[1] + k[3] < t[1], "the caret is seen: \(k)") } }

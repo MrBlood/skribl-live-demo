@@ -2,7 +2,7 @@
 OUT.js is what the rig puts into a page: who is looking (Juno), and where the posts are."""
 import gzip, hashlib, hmac, json, os, sys
 PORT, OUT = sys.argv[1:3]
-os.environ.update(DATABASE_URL=f"sqlite:////tmp/lab-{PORT}.db", SECRET_KEY="lab", SKRIBL_ALLOW_SQLITE="1", SKRIBL_STAND_IN="0", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_SOCIAL_HOME_HOSTS="localhost", BLOOBY_LOCK="0")
+os.environ.update(DATABASE_URL=f"sqlite:////tmp/lab-{PORT}.db", SECRET_KEY="lab", SKRIBL_ALLOW_SQLITE="1", SKRIBL_STAND_IN="0", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_SOCIAL_HOME_HOSTS="localhost", BLOOBY_LOCK="0", SKRIBL_CSRF_PROTECT="1")
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.abspath(HERE + "/../../.."))
 from app import app, db  # noqa: E402
 import social.security as security  # noqa: E402
