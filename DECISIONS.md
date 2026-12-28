@@ -80665,11 +80665,13 @@ WHAT WAS DECIDED ON THE WAY, each Cal's until the owner says otherwise:
 - JUST FOR ME NEEDS SOMEBODY SIGNED IN. With no account nobody could ever read them again, so they are refused, and stay where they are.
 - WHAT PLAIN LETTERS SAY IS SOME OF THE TEXT, so nothing can be shown that whoever answers a report does not read. Every other mark is a letter's own strokes, as a drawing's are.
 - A PIECE TAKEN BACK TO THE STUDIO REMEMBERS WHO ITS WORDS WERE FOR, so what was just for its maker is not everybody's the next time it is posted, because nobody thought of it. (Found reading the change cold, before it went up.)
+- EVERY STYLE IS KEPT AS IT WAS WRITTEN. Blooby's own letters are drawn with a pen's width of its own for nearly every line, 121 of them in a poem, and twelve had been thought plenty: his words would have come
+  to a watcher in plain letters. Found building the watching of one, by looking at each style in turn.
 - WHO THEY ARE FOR IS A WORD, "all" or "me", and any other is its maker's: written so before the table went out, since a revision that has run can never be changed.
 
 FOR WHOEVER ANSWERS A REPORT, the owner's own page: "On the back of it:", and every line. It is seen first when a post with words is reported, so it is shown with the pictures of the next piece.
 
-CHECKED: `verify_postbloob.py`, 49 rows, on both databases, in the merge gate from now on. SHOWN RED: fifty breaks, each on a copy. NINE STAYED GREEN at first. Two were lines nothing needs, and they are out. ONE WAS A HOLE: a
+CHECKED: `verify_postbloob.py`, 50 rows, on both databases, in the merge gate from now on. SHOWN RED: fifty-one breaks, each on a copy. NINE STAYED GREEN at first. Two were lines nothing needs, and they are out. ONE WAS A HOLE: a
 change's answer did not say its words were kept, so an editor would have gone on keeping them for ever. Six were rows whose wrong example was wrong for a second reason as well, so what they were about could go and they
 stayed green. The revision goes up, down and up again on PostgreSQL.
 

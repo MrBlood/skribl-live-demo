@@ -268,6 +268,9 @@ def _():
         if a.get("bloob") != "all" or got.get("text") != TEXT or "as" in got:
             left[name] = [a, got.get("text") == TEXT, "as" in got]
     check(f"how they were written, unsound ({len(bad)} ways: a colour with more after it, a word it does not say, a letter that is not there), is left out, and the post and its words stay", not left, json.dumps(left)[:700])
+    many = but(pens=[["#1f1b2e", 4 + i / 100, 0] for i in range(300)])      # (Blooby's own letters ask for 121 on a poem: no style is too many)
+    _p, s, a = MIRA.share({"words": "x", "payload": pad(bloob=bloob(**{"as": many}))})
+    check("...and a style whose lines are each a width of their own (Blooby's letters: 121 pens in a poem) is kept as it was written", (words_of(NOBODY, s)[1] or {}).get("as") == many, json.dumps(a))
     more = bloob(**{"as": dict(copy.deepcopy(AS), script="<b>", lines=[dict(copy.deepcopy(AS["lines"][0]), onclick="x")] + copy.deepcopy(AS["lines"][1:]))}, extra="kept?")
     more["look"].update(style="comic", size=99, ink="red", script="<b>")
     _p, s, a = MIRA.share({"words": "x", "payload": pad(bloob=more)})
