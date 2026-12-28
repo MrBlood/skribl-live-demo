@@ -114,8 +114,15 @@
         { dpr: Math.max(.5, Math.min(Math.max(1, sharp), Math.sqrt(MOST / (w * L.tall)))) });
       box.hidden = true;
       if (B.player) { B.player.ground = me.ground; B.player.back = me; me.back = B.player; }
-      // (A drag that has chosen some of the words is no tap on the paper.)
-      box.addEventListener('click', function (e) { var s = global.getSelection && global.getSelection(); if (s && !s.isCollapsed && box.contains(s.anchorNode)) { e.stopPropagation(); e.preventDefault(); } }, true);
+      // (A drag that has chosen some of the words is no tap on the paper; and a tap with some of them chosen lets go of them, and does no more.)
+      var had = false;
+      function chosen() { var s = global.getSelection(); return !s.isCollapsed && box.contains(s.anchorNode); }
+      box.addEventListener('pointerdown', function () { had = chosen(); }, true);
+      box.addEventListener('click', function (e) {
+        if (!e.detail || !had && !chosen()) return;      // (a press that is nobody's finger is the button's own)
+        e.stopPropagation(); e.preventDefault();
+        if (had) global.getSelection().removeAllRanges();      // (a mouse has let go of them by itself; an iPhone keeps them)
+      }, true);
       ['wheel', 'touchmove'].forEach(function (k) { view.addEventListener(k, function () { B.hand = true; }, { passive: true }); });
       new global.MutationObserver(function () {
         var on = box.classList.contains('is-playing');

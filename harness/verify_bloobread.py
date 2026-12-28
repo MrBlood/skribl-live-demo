@@ -557,6 +557,25 @@ with sync_playwright() as pw:
         z = [s.pg.evaluate("() => String(getSelection())"), s.look()["state"]]
         moved_ = s.look()
         check("...a drag that chooses some is not a tap on the paper, nor a finger on the drawing under it", len(z[0]) > 5 and POEM.startswith(z[0].strip()[:6]) and z[1] == "idle" and moved_["ms"] == 0 and moved_["dms"] == 0, json.dumps([z, moved_]))
+        took = []
+        for _ in range(2):
+            s.tap(.8, .92)
+            s.pg.wait_for_timeout(150)
+            took.append([s.pg.evaluate("() => String(getSelection())"), s.look()["state"]])
+        s.run("() => P.pause()")
+        s.run("() => { const r = document.createRange(), l = W.box.querySelector('.skribl-words-line').firstChild; r.setStart(l, 0); r.setEnd(l, 4); getSelection().removeAllRanges(); getSelection().addRange(r); W.box.querySelector('.skribl-words-play').focus(); }")
+        for go in (lambda: s.pg.keyboard.press("Enter"), lambda: s.run("() => W.box.querySelector('.skribl-words-play').click()")):
+            go()
+            s.pg.wait_for_timeout(150)
+            took.append([s.pg.evaluate("() => String(getSelection())"), s.look()["state"]])
+            s.run("() => P.pause()")
+        # An iPhone's tap, which lets go of nothing by itself.
+        s.run("() => { W.box.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' })); W.box.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); }")
+        took.append([s.pg.evaluate("() => String(getSelection())"), s.look()["state"]])
+        check("...a tap with some of them chosen lets go of them and does no more, the next is a tap on the paper, and a key pressed on their button is the button's, as is a screen reader's",
+              [t_[1] for t_ in took] == ["idle", "playing", "playing", "playing", "paused"] and [bool(t_[0]) for t_ in took] == [False, False, True, True, False], json.dumps(took))
+        may = s.run("() => [W.box.querySelector('canvas'), W.box, W.box.querySelector('.skribl-words-line')].map((e) => { const c = getComputedStyle(e); return c.webkitUserSelect || c.userSelect; })")
+        check("...the words can be chosen, and the ink under them never", may == ["none", "none", "text"], json.dumps(may))
         s.pg.evaluate("() => getSelection().removeAllRanges()")
         role = s.run("() => [E.getAttribute('role'), E.getAttribute('tabindex'), E.getAttribute('aria-label'), [...E.children].filter((c) => c !== W.box).every((c) => c.inert), W.box.getAttribute('role'), W.box.getAttribute('aria-label')]")
         s.run("() => T.querySelector('[data-side=bloob]').focus()")
@@ -705,6 +724,12 @@ with sync_playwright() as pw:
             (t.tap if s.touch else t.click)()
             s.pg.wait_for_function("() => !!document.querySelector('.skribl-inline.is-immersive')")
             s.pg.wait_for_timeout(300)
+            if s.touch:
+                s.run("() => P.play()")
+                s.pg.wait_for_function("() => !!document.querySelector('.chrome-asleep')", timeout=9000)
+                s.press("skribl")      # (a finger, once)
+                s.press("bloob")
+                check("...the tabs do not step back with the controls, so a finger's first press on one turns the paper over", True)
             check("...and gone to from the words' line it opens on them, the drawing left as it was", s.look()["side"] == "bloob" and s.pg.evaluate(band)["says"].startswith("Written in") and s.look()["drawing"] != "playing", json.dumps(s.look()))
             s.close()
 

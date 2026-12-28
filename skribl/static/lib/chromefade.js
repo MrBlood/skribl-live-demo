@@ -29,9 +29,10 @@
  * neither pauses nor draws. The click matters as much as the press: the
  * in-post player pauses on a click, the editors and the link page on the
  * press (lib/tappause.js). A mouse has already woken them by moving there, so
- * its click is the page's.
+ * its click is the page's. AND WHAT HAS NOT STEPPED BACK TAKES ITS FIRST PRESS
+ * (`stays`, a selector: the two tabs of a drawing with words on its back).
  *
- *   SkriblChromeFade.attach(root, { awake, ms, tapWakes })
+ *   SkriblChromeFade.attach(root, { awake, ms, tapWakes, stays })
  *     -> { start, stop, poke, asleep }
  *   start()  begin watching (full screen opened); arms the first quiet spell
  *   stop()   stop watching and wake for good (full screen closed)
@@ -79,7 +80,7 @@
     if (o.tapWakes) {
       root.addEventListener('pointerdown', function (e) {
         swallowTill = 0;
-        if (!on || e.pointerType === 'mouse' || !root.classList.contains(ASLEEP)) return;
+        if (!on || e.pointerType === 'mouse' || !root.classList.contains(ASLEEP) || o.stays && e.target.closest(o.stays)) return;
         swallowTill = e.timeStamp + 1000;
         e.preventDefault();
         e.stopPropagation();

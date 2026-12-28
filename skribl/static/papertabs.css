@@ -59,7 +59,8 @@
 /* A post's paper has its line round it, outside (an editor's is within it): the lilac one stands on the paper, over that line, or a dark hairline showed between the two. */
 [data-skribl-two]:not(.is-in) .mode-side:not(.on) :is(.ms-body, .ms-foot) { transform: translateY(var(--edge, 1px)); }
 .skribl-inline.is-words.is-words { position: absolute; inset: 0; z-index: 9; width: 100%; height: 100%; aspect-ratio: auto; margin: 0; border: 0; border-radius: 0; box-shadow: none; background: inherit; cursor: pointer;
-  --words-chosen: rgba(124, 92, 255, .28); --words-ring: var(--accent, #7c5cff); touch-action: pan-y pinch-zoom; -webkit-touch-callout: default; }
+  --words-chosen: rgba(124, 92, 255, .28); --words-ring: var(--accent, #7c5cff); touch-action: pan-y pinch-zoom; -webkit-touch-callout: default;
+  -webkit-user-select: none; user-select: none; }      /* (the words over the ink are chosen, never the ink: a finger held on one took the whole paper, an iPhone's) */
 .skribl-inline.is-words.is-words[hidden], .skribl-inline-line[hidden] { display: none; }
 .skribl-words-view { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
 .skribl-words-view::-webkit-scrollbar { display: none; }

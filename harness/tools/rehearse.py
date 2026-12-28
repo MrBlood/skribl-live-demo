@@ -441,6 +441,9 @@ def back_open(ctx, path, boot):
 def back_post(ctx, path, boot, slot, who):
     """The piece another tab finds there, with its words, posted as art from its sheet: what it found, what the sheet asked, what the site answered."""
     pg = back_open(ctx, path, boot)
+    # (Its answer, written down before the page goes to its post: an answer is gone with its page.)
+    pg.evaluate("""() => { const f = window.fetch; window.fetch = async function (u, o) { const r = await f.apply(this, arguments);
+      if (/\\/posts$/.test(String((u && u.url) || u)) && o && o.method === 'POST') sessionStorage.setItem('answered', await r.clone().text()); return r; }; }""")
     found = back_kept(pg, slot)
     pg.evaluate("() => document.getElementById('postBtn').click()")
     pg.wait_for_selector("#postOverlay.open")
@@ -450,10 +453,9 @@ def back_post(ctx, path, boot, slot, who):
         pg.click('#postItsBloobSeg [data-who="me"]')
     pg.evaluate("() => { const b = document.querySelector('#postAs:not([hidden]) button[data-as=art]'); if (b && !b.classList.contains('on')) b.click(); }")
     pg.fill("#postTitleInput", "Rehearsed " + boot)
-    with pg.expect_response(lambda r: r.url.split("?")[0].endswith("/posts") and r.request.method == "POST") as got:
-        pg.click("#postSubmitBtn")
-    said = got.value.json()
+    pg.click("#postSubmitBtn")
     pg.wait_for_url("**/p/*", timeout=20000)
+    said = pg.evaluate("() => JSON.parse(sessionStorage.getItem('answered') || '{}')")
     pg.close()
     return found, asks, said
 
@@ -911,7 +913,7 @@ def rehearse(p):
     print("\nTHIS TREE again")
     serve(ROOT)
     for name, v in backs.items():
-        now = [back_read(v["pid"], cookies(bctx)), back_read(v["pid"], None)]
+        now = [back_read(v["pid"], cookies(ctx)), back_read(v["pid"], None)]      # (as the person is signed in now: they signed out since, and in again)
         kept_ = back_kept(v["page"], v["slot"])
         check(f"...and under this tree again the post from {name} has its words, for whom they were, and the browser has the page's own",
               now == [v["mine"], v["theirs"]] and kept_ == v["text"] + ".", f"{now}; kept {kept_!r}")
