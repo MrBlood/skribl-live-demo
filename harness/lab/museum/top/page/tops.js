@@ -15,11 +15,12 @@ class Tops {
   }
   /* Cut to the words as this face draws them; asked again whenever their size changes. */
   fit() {
-    const e = this.el; if (!e.isConnected) return; if (this.look === 'tabs') { cutTabs(e); return; } const both = [...e.querySelectorAll('button')], s = parseFloat(getComputedStyle(both[0]).fontSize);
+    const e = this.el; if (!e.isConnected) return; if (this.look === 'tabs') { cutTabs(e); e.querySelectorAll('.pt-tab').forEach((t) => { const w = parseFloat(t.style.width), h = t.offsetHeight, d = tabShape(w, h + .25), p = (q) => t.querySelector(q); p('.pt-body').setAttribute('d', d + `V${h + 1.2}H0Z`); p('.pt-ln').setAttribute('d', d); p('.pt-foot').setAttribute('d', `M0 ${h + .25}H${w}`); }); return; }      // (on this page's paper, whose line is within its edge)
+    const both = [...e.querySelectorAll('button')], s = parseFloat(getComputedStyle(both[0]).fontSize);
     if (this.look === 'two') both.forEach((b) => { const c = b.lastChild, w = Math.round(b.firstChild.getBoundingClientRect().width / this.zoom()), k = s / 17 * .29; c.width = Math.round((w + 6) * DPR); c.height = Math.round(10 * DPR); c.style.width = w + 6 + 'px'; const x = c.getContext('2d'); x.scale(DPR, DPR); x.translate((w + 6) / 2, 4.6); x.rotate(.045); x.scale(k, k); x.lineCap = 'round'; x.strokeStyle = dark ? '#9d86ff' : '#7c5cff'; penLine(x, 0, -53, w / k, 1); });
     else {
       both.forEach((b) => { b.style.width = ''; }); const w = Math.ceil(Math.max(...both.map((b) => b.offsetWidth))); both.forEach((b) => { b.style.width = w + 'px'; }); e.style.setProperty('--w', w + 'px');
-      if (this.look === 'one') { const h = both[0].offsetHeight, v = e.querySelector('svg'), d = tabShape(w, h - .25); v.setAttribute('viewBox', `0 0 ${w} ${h}`); v.setAttribute('width', w); v.setAttribute('height', h); v.querySelector('.pt-body').setAttribute('d', d + `V${h + 1.2}H0Z`);      // (over the paper's own line: they are one sheet)
+      if (this.look === 'one') { const h = both[0].offsetHeight, v = e.querySelector('svg'), d = tabShape(w, h + .25); v.setAttribute('viewBox', `0 0 ${w} ${h}`); v.setAttribute('width', w); v.setAttribute('height', h); v.querySelector('.pt-body').setAttribute('d', d + `V${h + 1.2}H0Z`);      // (over the paper's own line: they are one sheet)
       v.querySelector('.pt-ln').setAttribute('d', d); }
     }
   }
