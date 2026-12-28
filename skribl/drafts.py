@@ -36,6 +36,7 @@ from .creation import SkriblRejected
 from .deletion import SkriblNotFound
 from .describing import read_payload
 from .models import SkriblDraft, SkriblPost, normalise_user_id, session
+from .bloobs import bloob_for
 from .pictures import picture_for
 from .studiolink import page_studio
 from .validation import (MAX_AUDIO_BYTES, MAX_IMAGE_BYTES, _media_words, _payload_kind, _payload_line,
@@ -591,6 +592,14 @@ def draft_from_post(public_id, author_id):
     payload = read_payload(public_id, viewer_id=author_id, inline_media=True)
     if payload is None:
         raise SkriblNotFound()
+    # AND ITS WORDS, whoever they were for (bloobs.py): they are the piece's,
+    # and its maker's own again, as a draft keeps them; and WHO THEY WERE FOR,
+    # so words that were just for their maker are not everybody's the next time
+    # it is posted, because nobody thought of it. (Not how they were written:
+    # the editor writes them from their look.)
+    words = bloob_for(public_id, author_id)[1]
+    if words:
+        payload["bloob"] = {"v": words["v"], "text": words["text"], "look": words["look"], "for": words["for"]}
     # ITS OWN SMALL PICTURE, as the tiles show it (pictures.picture_for: the
     # one kept beside the drawing, else the payload's own), when the drafts'
     # rule for a picture allows it; else none, and the Studio plays it.

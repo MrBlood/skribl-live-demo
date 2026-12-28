@@ -2015,6 +2015,50 @@ refused there with 409 first. `GET /api/skribls/<id>?for=edit` with the key in
 `"changeWhere": "post"` for one your posts hold), so the editor says so before
 anybody draws.
 
+## A drawing's own words: its Bloob
+
+A drawing made in the Pad or in Flip can have words on the back of its paper
+(a poem, a song, what it means to its maker): its **Bloob**. A post may carry
+them, and its maker says who they are for: everybody who sees the drawing, or
+**just its maker**.
+
+The editor hands them back in the payload, `payload["bloob"]`:
+`{"v": 1, "text", "look", "as", "for"}`, `"for"` being `"all"` or `"me"`
+(`skribl/bloobs.py` says what each part is). **They are taken only where you
+say your posts take them:**
+
+```python
+made = create_post(drawing, author_id=current_user.id, bloob=True)
+made.bloob      # "all" or "me" once they are kept with the post; None: they were not
+```
+
+Tell your composer what `made.bloob` says. Until it hears that they were kept
+an editor goes on keeping them itself, and where you say nothing (`bloob` is
+`False` unless you pass it) they are left out as if they had not been sent: so
+a face, a letter or an avatar made of somebody's draft never carries words
+they had written to themselves. `replace_post` takes the same argument, and a
+change that says nothing of the words leaves the drawing the ones it has.
+
+**They are kept beside the drawing, never in it** (`skribl_post_bloobs`), so
+nothing that reads a drawing (`read_payload`, `describe_posts`, the replay)
+can hand on words that are one person's. They have an address of their own,
+`GET /s/<id>/bloob.json`, which asks who is asking: the words, where this
+viewer may see the drawing and may have them; 404 with one answer for a
+drawing that is not there, one with no words, and one whose words are just for
+its maker. It is never kept by a cache.
+
+`read_bloob(id, viewer_id=...)` is the same answer in your own code: a mapping
+of the words, or None. Its maker is handed the `look` and the `for` too, so
+your own "post it again" can hand an editor the whole of it. A drawing taken
+back as a draft (`draft_from_post`) has them; one deleted, or its author's
+account, takes them with it; and whoever answers a report reads the ones
+everybody could (`list_reports`, below).
+
+"Just for me" needs somebody signed in: with no `author_id` there is nobody to
+show them to again, and `create_post` raises `SkriblRejected`, so whoever has
+them goes on having them. Where the revision that adds the table has not run,
+a post is made as ever and `made.bloob` is None. (`harness/verify_postbloob.py`.)
+
 ## Your own reports page: list_reports and close_reports
 
 The Gallery puts Report on every tile, and a drawing's link page has one too;
@@ -2030,6 +2074,7 @@ for group in list_reports(limit=100):     # a child's safety first, then the mos
     group["id"], group["title"], group["user_id"], group["visibility"]
     group["count"], group["reasons"]      # {"spam": 2, "child_safety": 1}
     group["notes"], group["child_safety"], group["first"], group["latest"]
+    group["words"]                        # what the back of its paper says, where everybody could read it, or None
 
 close_reports(public_id)                  # looked at: its open reports closed, nothing taken down
 set_post_visibility(public_id, "withheld", require_author=False)   # taken down, a copy kept
@@ -3431,8 +3476,8 @@ is refused.
 
 ## Database and migrations
 
-Skribl ships Alembic migrations for its own eleven tables (`skribl_posts`,
-`skribl_post_media`, `skribl_post_pictures`, `skribl_post_papers`, `skribl_rate_events`, `skribl_idempotency`,
+Skribl ships Alembic migrations for its own twelve tables (`skribl_posts`,
+`skribl_post_media`, `skribl_post_pictures`, `skribl_post_papers`, `skribl_post_bloobs`, `skribl_rate_events`, `skribl_idempotency`,
 `skribl_pending_media`, `skribl_reports`, `skribl_views`, `skribl_drafts`, `skribl_papers`). Two supported
 approaches:
 

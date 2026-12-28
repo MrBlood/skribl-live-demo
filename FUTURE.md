@@ -3335,6 +3335,8 @@ HOW IT WOULD BE BUILT (Cal's order, until the owner says otherwise), a pull requ
    download, and gone with their account. "Just for me" is never sent to anybody else, not hidden on their page.
    ITS FIRST PIECE IS ONE KEEPER OF THE WORDS for both editors (Dec 27): the twenty lines that keep them are in `editor_draft.js` and again in `flip.js`, since a file of their own may not come and
    words a save does not say are lost. In the page itself, as `_skribl_vendor.html`'s loader is, they are there whenever the page is; posting adds to those same lines, and would add to them twice.
+   b. THE SERVER'S PART: BUILT, Dec 27 (`skribl/bloobs.py`; DECISIONS.md, "A post keeps its drawing's words"). No editor sends any yet, so nobody sees it.
+      (A person's own download, two lines up, is not built for anything yet: `docs/SOCIAL-SITE.md` has it. When it is, a post's words go in it, `skribl.read_bloob`.)
 4. WATCHING IT: a post, Home, BloobToob, the link page and a post somebody's own page holds, on the play bar, copied and read aloud.
 5. SEARCH finding what a Bloob says. (No mark on a small picture, in the Gallery or anywhere: the owner's word.)
 
@@ -3352,6 +3354,8 @@ and what it asks of whoever builds step 3 and after:
 - ROOM TO GROW, none of it asked for yet: a look for one word or one line, its own paper, its own music, the writing's own pace and pauses as it was written, a page of its own in Make beside Pad and Flip.
 
 POSTING IT, READ OFF THE CODE (Dec 27, evening; for whoever builds step 3, and none of it decided by the owner but what is above):
+- (THE SERVER'S SIDE OF THIS IS BUILT: b, above. What a post keeps is as Cal's pick here says, measured again: a poem 7 to 31 KB, a song of 1,550 letters 27 to 60, and painted from it the words are the editor's
+  own to the edge of a line, in every style.)
 - WHAT A POST KEEPS IS NOT THE STROKES WRITTEN OUT, as was planned below. Measured: a letter is 60 to 90 points once it is ink, so a poem of 100 letters is 6,000 to 9,000 points (0.4 MB), a song of 1,550 is
   87,000 to 137,000 (5 to 8 MB), and a full paper of 5,000 is 280,000 to 440,000 (16 to 27 MB). A whole post may hold 200,000 (`skribl/validation.py` MAX_TOTAL_POINTS). CAL'S PICK, NOT BUILT: the text, the
   look, where each line broke, and THE LETTERS IT USED, once each, as their lettering or the person's own hand has them (a lettering file is 17 to 133 KB whole). It is small, it needs no lettering file at the

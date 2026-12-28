@@ -63,6 +63,8 @@
           {% if c.url %}<a class="rep-open" href="{{ c.url }}"{% if c.child %} hidden data-veil-link{% endif %}>See it on its page</a>{% endif %}
         </div>
       </div>
+      {#- WHAT THE BACK OF ITS PAPER SAYS (its Bloob, FUTURE.md 6az), whole: it is read here, not only looked at. #}
+      {% if c.bloob %}<p class="rep-note"{% if c.child %} hidden data-veil-show{% endif %}><span>On the back of it:</span>{% for line in c.bloob.split('\n') %}<br>{{ line }}{% endfor %}</p>{% endif %}
       {% for who, said in c.notes %}<p class="rep-note"><span>{{ who or 'Somebody' }} wrote:</span> {{ said }}</p>{% endfor %}
       <p class="rep-by">Reported by {{ c.reporters|join(', ') }}</p>
       {% if c.child %}<p class="rep-law">Look before anything else. Taking it down hides it at once and keeps a copy; the lawyer will say what the law asks of you next.</p>{% endif %}

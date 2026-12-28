@@ -28,6 +28,7 @@ from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia, SkriblPostP
                      session, apply_feed_filter, author_dict, gallery_holds, sources_for, visibility_held)
 from .views import count_view, purge_views
 from .pictures import copy_pictures, picture_for, sharp_for
+from .bloobs import bloob_for, kept_for
 from .brand import APP_PARAM, keep_own_app, page_brand, page_words, shown_title
 from .posttarget import page_post_target
 from .moved import app_moving, send_on
@@ -305,8 +306,14 @@ def _as_shown(post):
     of them reads the payload.
     """
     listed = post.feed_dict()
-    return {"hasAudio": bool(post.has_audio), "canvas_w": listed["canvas_w"],
-            "canvas_h": listed["canvas_h"], "line": listed["line"]}
+    shown = {"hasAudio": bool(post.has_audio), "canvas_w": listed["canvas_w"],
+             "canvas_h": listed["canvas_h"], "line": listed["line"]}
+    # WHO ITS WORDS ARE FOR, once they are kept (bloobs.py): said to whoever
+    # made it, so their editor knows it may stop keeping them.
+    words = kept_for(post.id)
+    if words:
+        shown["bloob"] = words
+    return shown
 
 
 def register_routes(bp, *, index_route=False):
@@ -1129,6 +1136,24 @@ def register_routes(bp, *, index_route=False):
             pass
         return jsonify({"error": "No tune here."}), 404
 
+    @bp.get("/s/<public_id>/bloob.json")
+    def skribl_bloob(public_id):
+        """The words on the back of a post's paper, its Bloob (bloobs.py), for
+        whoever turns it over. AN ADDRESS OF THEIR OWN THAT ASKS WHO IS ASKING:
+        words just for their maker are 404 to anybody else, as a drawing with
+        none is and one this viewer may not see, so nobody is told there are
+        any. Never kept by a cache: they can be changed, and taken back. An
+        earlier version's are the newest's (creation.replace_post)."""
+        post = words = None
+        if _valid_public_id(public_id):
+            post, words = bloob_for(public_id, bp.skribl_current_user_id())
+        onward = _onward(post, always=True)
+        if onward is not None:
+            return onward
+        resp = jsonify(words if words is not None else {"error": "No words here."})
+        resp.headers["Cache-Control"] = "private, no-store"
+        return (resp, 200) if words is not None else (resp, 404)
+
     @bp.post("/api/skribls")
     def create_skribl():
         """Create a post."""
@@ -1227,7 +1252,8 @@ def register_routes(bp, *, index_route=False):
                                # one (SK-AUD-001; see create_post). Anonymous
                                # only; create_post ignores it for an owner.
                                delete_token=_client_capability(
-                                   request.headers.get("X-Skribl-Delete-Token")))
+                                   request.headers.get("X-Skribl-Delete-Token")),
+                               bloob=True)
         except SkriblIdempotencyRace:
             # A concurrent request committed first under this key. Resolve to
             # the winner — same fingerprint rule as the fast path, so a
@@ -2339,7 +2365,7 @@ def register_routes(bp, *, index_route=False):
             # author_id None: the key alone authorises (deletion._authorised_post).
             made = replace_post(public_id, body["payload"], author_id=None,
                                 delete_token=token if isinstance(token, str) and token else None,
-                                media_store=bp.skribl_media_store)
+                                media_store=bp.skribl_media_store, bloob=True)
         except SkriblRejected as exc:
             return jsonify({"error": exc.message}), exc.status if 400 <= exc.status < 500 else 400
         except SkriblUnavailable:
@@ -2349,7 +2375,8 @@ def register_routes(bp, *, index_route=False):
         except SkriblNotFound as exc:
             return jsonify({"error": exc.message}), 404
         # Flushed, not committed: the host's teardown commits, as for a post.
-        return jsonify({"id": made.public_id, "was": public_id,
+        # (`bloob`: who its words are for, where it has some kept, as a post's answer says it: _as_shown.)
+        return jsonify({"id": made.public_id, "was": public_id, **({"bloob": made.bloob} if made.bloob else {}),
                         "url": url_for(".skribl_player", public_id=made.public_id, _external=True)})
 
     @bp.put("/api/skribls/<public_id>/wrap")

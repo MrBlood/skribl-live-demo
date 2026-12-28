@@ -2226,6 +2226,13 @@ stays a sleep.
   FLIPBLOOB_ENGINE=webkit where there is one. What an iPhone does with them is
   `webkit_smoke.py`'s after a merge, and Apple's own simulator's before one
   (`cal/lab-iphone-engine`).
+  AND A POST THAT KEEPS THEM, `verify_postbloob.py`: in process, on a database of
+  its own, people signed in with the site's own cookie. "Just for me" asked of
+  every page and answer a friend, an admin and somebody signed out can get;
+  what is refused, what is left out and what is made plain; changed, taken
+  back, deleted, taken down, reported, back in the Studio and posted again; and
+  a site whose revision has not run. POSTBLOOB_ONLY=<n>[,<m>]. It is in the
+  merge gate: it needs neither a browser nor a server, and takes seconds.
 
 ## Where a suite's rationale lives
 
