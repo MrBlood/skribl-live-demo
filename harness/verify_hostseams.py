@@ -2276,8 +2276,15 @@ check("...signed out, its sheet is the sign-in, in the host's words, its address
       f"{_pt_out_st}")
 check("...never on a page in a host's composer: the target is not asked there",
       _pt_compose_st == 200 and "skriblPostTarget" not in _pt_compose)
+_pt_words_in = [_pt_page(dict(_pt_good, bloob=v), p)[1] for v in (True, False) for p in ("/skribl-pad", "/flip")]
+check("...a host whose posts take a drawing's own words says so, and only then does the sheet ask who they are for; the rest are told they stay",
+      ['id="postItsBloob"' in p for p in _pt_words_in + [_pt_in, _pt_flip, _pt_plain]] == [True, True] + [False] * 5
+      and ["Your Bloob stays with you" in p for p in _pt_words_in + [_pt_in, _pt_flip, _pt_plain]] == [False, False] + [True] * 5
+      and _pt_words_in[2] == _pt_in,
+      json.dumps(['id="postItsBloob"' in p for p in _pt_words_in]))
 _pt_bad = {
     "an unknown key": dict(_pt_good, extra=1),
+    "bloob not a bool": dict(_pt_good, bloob="yes"),
     "a key missing": {k: v for k, v in _pt_good.items() if k != "add_url"},
     "another site's address": dict(_pt_good, post_url="//elsewhere.example/posts"),
     "a full address": dict(_pt_good, signin_url="https://elsewhere.example/signin"),

@@ -839,6 +839,19 @@ with sync_playwright() as pw:
         check("...and where its frame stands lower on the page the tools are on the keys still", abs(low["tools"][1] + 40 - (812 - 336)) <= 1 and low["caret"][1] < low["tools"][0], json.dumps(low))
         s.pg.evaluate("() => keysUp(0)")
         s.pg.wait_for_timeout(300)
+        # ...and a tablet, on a host whose editor is smaller than its page, its keyboard up before the editor was opened: how tall it is, the page says.
+        t_ = See(b, before=lambda z: z.pg.add_init_script(KEYS), viewport={"width": 1180, "height": 820}, device_scale_factor=1, is_mobile=True, has_touch=True)
+        t_.pg.goto(BASE + "/explore")
+        t_.pg.evaluate("() => keysUp(330)")
+        t_.pg.add_style_tag(content="#composePad .facepad-frame { height: 600px !important; }")
+        g_ = t_.make()
+        t_.line()
+        t_.write(back=False)
+        g_.evaluate("() => SkriblSides.words.start()")
+        t_.pg.wait_for_timeout(700)
+        k_ = [g_.evaluate("() => [innerHeight, document.body.classList.contains('bl-typing'), (JSON.parse(localStorage.getItem('skribl.keys') || '{}')).h]"), t_.pg.evaluate("() => innerHeight")]
+        check("...in an editor smaller than its page, the keyboard up before it was opened, the keyboard is as tall as it is", k_[0][0] < k_[1] and k_[0][1:] == [True, 330], json.dumps(k_))
+        t_.close()
         # A page gone from under it is never called again.
         ears = s.pg.evaluate("() => EARS")
         s.pg.evaluate("() => { window.GONE = []; window.addEventListener('error', (e) => GONE.push(e.message)); document.querySelector('#composePad .facepad-frame').src = 'about:blank'; }")
