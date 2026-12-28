@@ -42,11 +42,11 @@
 /* B: PAPER TABS on the drawing's own edge, as a sketchbook has them. The open one is one piece with its drawer. */
 .way-b .st { width: 62px; height: calc(var(--n) * 58px + 12px); --t: #e6dfff; --l: #c9c1f6; --d: #f2f0fe; --w: #4a3b93; }
 .dark.way-b .st { --t: #241d42; --l: #3d365d; --d: #171429; --w: #c3b8ee; }
-.way-b .tab { position: absolute; left: 0; width: 61px; height: 54px; border-radius: 0 14px 14px 0; background: var(--t); border: 1px solid var(--l); border-left: 0; color: var(--w); transition: background .16s ease; }
-.way-b .open .tab { border-radius: 0 0 0 0; border-right: 0; }
-.way-b .open .tab { border-radius: 0; box-shadow: inset -1px 0 0 var(--l); }
-.way-b .open .tab:first-child { border-radius: 0; }
-.way-b .tab.on, .way-b .open .tab.on { background: var(--d); color: #1f1b2e; width: 63px; box-shadow: none; z-index: 2; }
+.way-b .st.open { width: calc(62px + var(--gap)); }
+.way-b .tab { position: absolute; left: 0; width: 61px; height: 54px; border-radius: 0 14px 14px 0; background: var(--t); border: 1px solid var(--l); border-left: 0; color: var(--w); transition: background .16s ease, width .28s cubic-bezier(.22,.8,.24,1); }
+/* (Open, they reach from the drawing to its drawer: a little longer in Flip, whose pages need the room.) */
+.way-b .open .tab { width: calc(61px + var(--gap)); border-radius: 0; border-right: 0; box-shadow: inset -1px 0 0 var(--l); }
+.way-b .tab.on, .way-b .open .tab.on { background: var(--d); color: #1f1b2e; width: calc(63px + var(--gap)); box-shadow: none; z-index: 2; }
 .dark.way-b .open .tab.on { color: #f3f0ff; }
 .way-b .tab i { inset: 0; }
 

@@ -71,11 +71,11 @@ ul{margin:0;padding:8px 0 0 20px;max-width:64ch}li{padding:5px 0}
 /* B: PAPER TABS on the drawing's own edge, as a sketchbook has them. The open one is one piece with its drawer. */
 .way-b .st { width: 62px; height: calc(var(--n) * 58px + 12px); --t: #e6dfff; --l: #c9c1f6; --d: #f2f0fe; --w: #4a3b93; }
 .dark.way-b .st { --t: #241d42; --l: #3d365d; --d: #171429; --w: #c3b8ee; }
-.way-b .tab { position: absolute; left: 0; width: 61px; height: 54px; border-radius: 0 14px 14px 0; background: var(--t); border: 1px solid var(--l); border-left: 0; color: var(--w); transition: background .16s ease; }
-.way-b .open .tab { border-radius: 0 0 0 0; border-right: 0; }
-.way-b .open .tab { border-radius: 0; box-shadow: inset -1px 0 0 var(--l); }
-.way-b .open .tab:first-child { border-radius: 0; }
-.way-b .tab.on, .way-b .open .tab.on { background: var(--d); color: #1f1b2e; width: 63px; box-shadow: none; z-index: 2; }
+.way-b .st.open { width: calc(62px + var(--gap)); }
+.way-b .tab { position: absolute; left: 0; width: 61px; height: 54px; border-radius: 0 14px 14px 0; background: var(--t); border: 1px solid var(--l); border-left: 0; color: var(--w); transition: background .16s ease, width .28s cubic-bezier(.22,.8,.24,1); }
+/* (Open, they reach from the drawing to its drawer: a little longer in Flip, whose pages need the room.) */
+.way-b .open .tab { width: calc(61px + var(--gap)); border-radius: 0; border-right: 0; box-shadow: inset -1px 0 0 var(--l); }
+.way-b .tab.on, .way-b .open .tab.on { background: var(--d); color: #1f1b2e; width: calc(63px + var(--gap)); box-shadow: none; z-index: 2; }
 .dark.way-b .open .tab.on { color: #f3f0ff; }
 .way-b .tab i { inset: 0; }
 
@@ -119,15 +119,15 @@ ul{margin:0;padding:8px 0 0 20px;max-width:64ch}li{padding:5px 0}
   // Where everything stands, shut and open, for each way: the tabs, the drawer, and how far the paper goes.
   function plan(way, ed) {
     const P = PAPER[ed], clear = (x) => Math.max(0, STRIP[ed] - x);
-    if (way === 'a') { const d = W - 16 - 392, t = d - 10 - 62, s = Math.max(P - (t - 14), clear(d - 16)); return { shut: P + 14, open: t, drawer: d, shift: Math.max(0, s), hold: Math.max(0, s) }; }
-    if (way === 'b') { const d = W - 16 - 392, s = Math.max(P - 1 - (d - 61), clear(d - 16)); return { shut: P - 1, open: d - 61, drawer: d, shift: Math.max(0, s), hold: Math.max(0, s) }; }
+    if (way === 'a') { const d = W - 16 - 392, t = d - 10 - 62, s = Math.max(P - (t - 14), clear(d - 16)); return { shut: P + 14, open: t, drawer: d, shift: Math.max(0, s) }; }
+    if (way === 'b') { const d = W - 16 - 392, s = Math.max(P - 1 - (d - 61), clear(d - 16)); const t = P - 1 - Math.max(0, s); return { shut: P - 1, open: t, drawer: d, shift: Math.max(0, s), gap: d - 61 - t }; }
     if (way === 'c') { const t = W - 16 - 64, d = t - 10 - 392; return { shut: t, open: t, drawer: d, shift: Math.max(0, P - (d - 16), clear(d - 16)) }; }
     const d = W - 16 - 392; return { shut: 0, open: 0, drawer: d, shift: Math.max(0, P - (d - 40), clear(d - 16)) };
   }
   function item(k, y) { return `<i data-k="${k}" style="top:${y}px"><svg class="${k}" viewBox="${k === 'pen' ? '-28.78 -11.21 39.99 23.85' : '0 0 24 24'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg><b>${NAME[k]}</b></i>`; }
   window.Desk = function (el, o) {
     const keys = o.keys || KEYS, step = o.way === 'b' ? 58 : 56, p = plan(o.way, o.ed), src = (n) => `${o.base || 'img/'}${o.ed}-${n}-${o.th}.webp`;
-    const kept = ['seen', 'close'].filter((c) => el.classList.contains(c)); el.className = ['desk', `way-${o.way}`, o.th, ...kept].join(' '); el.style.setProperty('--n', keys.length);
+    const kept = ['seen', 'close'].filter((c) => el.classList.contains(c)); el.className = ['desk', `way-${o.way}`, o.th, ...kept].join(' '); el.style.setProperty('--n', keys.length); el.style.setProperty('--gap', (p.gap || 0) + 'px');
     const list = (f) => keys.map((k, i) => f(k, i * step)).join('');
     const st = o.way === 'a' ? `<span class="art groove"></span>${list(item)}<span class="card"><span class="art face"></span><span class="lens"><span class="said">${list(item)}</span></span></span>`
       : o.way === 'b' ? list((k, y) => `<span class="tab" data-k="${k}" style="top:${y + 18}px">${item(k, 0).replace(' style="top:0px"', '')}</span>`) : `<span class="card"></span>${list(item)}`;
@@ -141,7 +141,7 @@ ul{margin:0;padding:8px 0 0 20px;max-width:64ch}li{padding:5px 0}
     function open(k, quick) {
       const was = on; on = k === on ? null : k; const ms = quick ? 0 : MS, x = on ? -p.shift : 0, tx = (on ? p.open : p.shut) - p.shut;
       go(col, { transform: `translateX(${x}px)` }, ms); go(tabs, { transform: `translateX(${tx}px)` }, ms); tabs.classList.toggle('open', !!on);
-      hits.forEach((b) => { b.style.transform = `translateX(${tx}px)`; b.setAttribute('aria-pressed', String(b.dataset.k === on)); });
+      hits.forEach((b) => { b.style.transform = `translateX(${tx}px)`; b.style.width = 62 + (on ? p.gap || 0 : 0) + 'px'; b.setAttribute('aria-pressed', String(b.dataset.k === on)); });
       el.querySelectorAll('.tab, .way-c i, .desk.way-c i').forEach((t) => t.classList.toggle('on', t.dataset.k === on));
       if (card && on) { const y = keys.indexOf(on) * step, m = was ? 300 : 0; go(card, { transform: `translateY(${y}px)` }, m); if (m) card.style.transition += ', opacity .16s ease'; else { void card.offsetWidth; card.style.transition = 'opacity .16s ease'; } if (said) go(said, { transform: `translateY(${-y}px)` }, m); }
       drs.forEach((d) => { const up = d.dataset.k === on; if (up) { if (!was) { go(d, { transform: 'translateX(24px)', opacity: 0 }, 0); void d.offsetWidth; go(d, { transform: 'none', opacity: 1 }, ms); } else go(d, { transform: 'none', opacity: 1 }, 0); } else go(d, { transform: on ? 'none' : 'translateX(24px)', opacity: 0 }, on || d.dataset.k !== was ? 0 : ms * .7); });
