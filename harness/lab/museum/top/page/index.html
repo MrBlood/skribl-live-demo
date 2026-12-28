@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Above the paper</title>
+<meta name="claude:search" content="A side-by-side mock-up of the small control above the drawing paper in a drawing app, which goes between the drawing and its words. Two small words with a pen stroke, one paper tab that slides, a small switch, and today's folder tabs, all live. A slider sets the size of the words, and a full phone with a working keyboard shows the chosen one in use, with a computer view below. In light and dark.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="pad.css">
+<style>
+:root{color-scheme:light;--s:14px;--bg:#f7f5fa;--page:#f8f5fb;--ink:#14171d;--soft:#4b5563;--card:#fff;--line:#dcd4f3;--lilac:#e2d9ff;--go:#4c31c4;--edge:#dad4ec;--deep:#6d4cf0;--hit:rgba(30,18,80,.16);--bar:#101014;--track:#ebe5fc;--thumb:#cfc3fb;--onthumb:#2a1a78}
+:root.dark{color-scheme:dark;--bg:#0f1218;--page:#0e1218;--ink:#eef1f6;--soft:#b7bfcc;--card:#1a1730;--line:#3a3460;--lilac:#3d3179;--go:#c1b2ff;--edge:#3f3863;--deep:#c1b2ff;--hit:rgba(255,255,255,.2);--bar:#f4f4f6;--track:#231d42;--thumb:#44378a;--onthumb:#f1edff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+main{max-width:960px;margin:0 auto;padding:24px 16px 70px;overflow-x:clip}
+h1{font-size:clamp(33px,8.4vw,46px);line-height:1.04;letter-spacing:-.022em;margin:0 0 10px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(26px,6.6vw,32px);line-height:1.1;letter-spacing:-.016em;margin:0 0 8px;font-weight:780}
+h3{font-size:20px;line-height:1.2;letter-spacing:-.01em;margin:0;font-weight:740}
+p{margin:0;max-width:56ch;text-wrap:pretty}.small{font-size:15px;color:var(--soft)}
+main button:focus-visible,input:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+.row_{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:flex;width:max-content;max-width:100%;background:var(--card);border-radius:24px;box-shadow:inset 0 0 0 1px var(--line);padding:3px}
+.seg button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 16px;border-radius:21px;font-weight:650;font-size:15px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--soft);white-space:nowrap;-webkit-tap-highlight-color:transparent}.seg button[aria-pressed=true]{background:var(--lilac);color:var(--ink)}
+.size{position:sticky;top:0;z-index:20;margin:22px -16px 0;padding:10px 16px 12px;background:var(--bg);display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;font-weight:650;font-size:16px;border-bottom:1px solid var(--line)}
+.size output{font-variant-numeric:tabular-nums;font-size:20px;font-weight:760;min-width:2.4ch;text-align:right}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--lilac)}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:#5f3fe6;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--lilac)}input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#5f3fe6;border:3px solid var(--card)}
+#four{display:grid;gap:30px;margin-top:22px}@media(min-width:860px){#four{grid-template-columns:repeat(2,402px);gap:34px 48px}main{padding-inline:32px}.size{margin-inline:0;padding-inline:0}}
+.head_{display:flex;align-items:center;gap:10px;min-height:44px}.head_ h3{flex:1}.tag_{font-size:13px;font-weight:700;padding:5px 10px;border-radius:13px;background:var(--lilac)}
+.this{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 18px;border-radius:22px;font-weight:680;font-size:15px;display:inline-flex;align-items:center;box-shadow:inset 0 0 0 1.5px var(--line);background:var(--card);white-space:nowrap}.this[aria-pressed=true]{background:#5f3fe6;color:#fff;box-shadow:none}
+.cut{position:relative;height:172px;overflow:hidden;overflow:clip;margin:8px -16px 10px;border-block:1px solid var(--line)}.cut>.in{position:absolute;left:0;top:0;width:402px;height:172px;zoom:var(--fit,1);background:var(--page)}@media(min-width:860px){.cut{margin-inline:0;border:0;border-radius:18px;box-shadow:0 0 0 1px var(--line)}}
+.in .leafy{position:absolute;left:26px;top:98px;width:350px;height:200px;border-radius:22px;background:#f6f2ea;box-shadow:inset 0 0 0 .5px var(--edge)}
+/* over the paper */
+.tops,.tops-at{position:absolute;left:0;right:0;height:0}.tops{z-index:3;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-user-select:none;user-select:none}
+.tops-in{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex}
+.tops button{all:unset;box-sizing:border-box;position:relative;cursor:pointer;white-space:nowrap;text-align:center;font-weight:640;font-size:var(--s);line-height:1;color:var(--go);transition:color .2s ease;-webkit-tap-highlight-color:transparent}.tops button.is-on{color:var(--ink);cursor:default}.tops button:focus-visible{outline:2px solid var(--deep);outline-offset:4px;border-radius:6px}
+.is-two .tops-in{gap:calc(var(--s)*1.45);bottom:13px}.is-two button{letter-spacing:-.006em}.is-two button::after{content:'';position:absolute;inset:-20px -11px -14px}
+.pen_{position:absolute;left:-3px;top:calc(100% + 1px);height:10px;clip-path:inset(0 100% 0 0);transition:clip-path .16s ease}.is-on .pen_{clip-path:inset(0 0 0 0);transition:clip-path .3s cubic-bezier(.5,0,.3,1)}
+.is-one button{height:28px;padding:0 25px;display:grid;place-items:center}.is-one button+button{margin-left:-13px}.is-one button.is-on{color:#1f1b2e}.is-one button::after{content:'';position:absolute;inset:-10px 6.5px 0}
+.own{position:absolute;left:0;top:0;height:28px;transition:transform .42s cubic-bezier(.25,.8,.25,1)}.over .own{transform:translateX(calc(var(--w) - 13px))}.own svg{display:block;overflow:visible}.own .pt-body{fill:#f6f2ea}.own .pt-ln{stroke:var(--edge);stroke-width:.6;fill:none}
+.is-pill .tops-in{bottom:8px;height:calc(var(--s) + 13px);border-radius:30px;background:var(--track);padding:2px}.is-pill button{padding:0 13px;display:grid;place-items:center;font-size:calc(var(--s) - .5px)}.is-pill button.is-on{color:var(--onthumb)}.is-pill button::after{content:'';position:absolute;inset:-14px 0 -8px}
+.thumb{position:absolute;left:2px;top:2px;bottom:2px;width:var(--w);border-radius:30px;background:var(--thumb);transition:transform .34s cubic-bezier(.25,.8,.25,1)}.over .thumb{transform:translateX(var(--w))}
+.is-tabs .pt-tab{all:unset;box-sizing:border-box;position:relative;height:28px;padding:1px 25px 0;font-weight:650;font-size:14px;line-height:27px;color:#4527c4;cursor:pointer;text-align:center;white-space:nowrap}.is-tabs .pt-tab+.pt-tab{margin-left:-13px}.is-tabs .pt-tab.pt-on{color:#1f1b2e;z-index:1}.is-tabs .pt-tab::after{content:'';position:absolute;inset:-10px 6px 0}
+.try{margin:18px -16px 0;display:grid;justify-content:start}.ph{border-block:1px solid var(--line)}@media(min-width:860px){.try{margin-inline:0}.ph{border:0;border-radius:34px;box-shadow:0 0 0 1px var(--line)}}
+.part{margin-top:64px}#which{width:100%}#which button{flex:1 1 auto;padding:0 4px;font-size:14.5px}@media(min-width:860px){#which{width:max-content}#which button{padding:0 18px}}
+.desk_{position:relative;width:560px;height:250px;zoom:var(--fitd,1);overflow:hidden;background-size:560px 250px}.deskat{margin:16px -16px 0;overflow:hidden}@media(min-width:860px){.deskat{margin-inline:0}.desk_{border-radius:18px;box-shadow:0 0 0 1px var(--line)}}
+table{border-collapse:collapse;font-size:15px;line-height:1.35;max-width:560px;width:100%;margin-top:14px}td,th{padding:10px 12px 10px 0;border-top:1px solid var(--line);text-align:left;font-weight:400}thead th{border:0;font-weight:700;padding-top:0}tbody th{font-weight:620}.num{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){.tops button,.pen_,.is-on .pen_,.own,.thumb{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Above the paper</h1>
+<p>You’re right, they were too big. Today’s tabs say it at 14, and mine were 17, the biggest words up there. Here they are at 14, with two other ways to do it. Touch them, they all work.</p>
+<div class="seg" id="themes" role="group" aria-label="Light or dark" style="margin-top:18px"><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div>
+
+<section>
+<div class="size"><label for="size">Size</label><input type="range" id="size" min="12" max="17" step="0.5" value="14" aria-label="Size of the words"><output id="sizenow" for="size">14</output></div>
+<p class="small" style="margin-top:10px">Slide it to where it looks right to you. Today’s tabs stay at their own size, so you can compare.</p>
+<div id="four"></div>
+</section>
+
+<section class="part">
+  <h2>In use</h2>
+  <p>The same one, in the whole Pad. Touch Bloob, type, touch the ✓, then your name.</p>
+  <div class="row_" style="margin-top:16px"><div class="seg" id="which" role="group" aria-label="Which one"></div></div>
+  <div class="row_" style="margin-top:10px"><div class="seg" id="kinds" role="group" aria-label="Which paper"><button type="button" data-kind="tall">Tall paper</button><button type="button" data-kind="wide">Wide paper</button><button type="button" data-kind="flip">Flip</button></div></div>
+  <div class="try"><div class="ph" id="phone"></div></div>
+</section>
+
+<section class="part">
+  <h2>On a computer</h2>
+  <p>The same one again, over a real Pad.</p>
+  <div class="deskat"><div class="desk_" id="desk"><div class="tops-at" style="top:102px"></div></div></div>
+</section>
+
+<section class="part">
+  <h2>What was measured</h2>
+  <p class="small">How big, and how clearly each stands on its ground. 4.5 is the least a small word should have.</p>
+  <table id="nums"></table>
+  <p class="small" style="margin-top:14px">This is a mock over the real Pad, at your phone’s own size. Nothing is built.</p>
+</section>
+</main>
+<script src="fonts.js"></script>
+<script src="textwrite.js"></script>
+<script src="seven.js"></script>
+<script src="wave.js"></script>
+<script src="juno.js"></script>
+<script src="paper.js"></script>
+<script src="ink.js"></script>
+<script src="hand.js"></script>
+<script src="ways.js"></script>
+<script src="tabs.js"></script>
+<script src="leaf.js"></script>
+<script src="tops.js"></script>
+<script src="phone.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
