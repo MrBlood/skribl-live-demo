@@ -275,7 +275,8 @@ with sync_playwright() as sp:
     ctx.close()
 
     print("\nPAD — a draft opened over a drawing never played paints its strokes once")
-    ALPHA = "([x, y]) => { const d = window.devicePixelRatio || 1; return ctx.getImageData(Math.round(x * d), Math.round(y * d), 1, 1).data[3]; }"
+    # (In the bitmap's own pixels, whatever size the paper is shown at: it is a little over the drawing's own at this window since it has the tabs' room.)
+    ALPHA = "([x, y]) => { const d = ctx.canvas.width / authoredW; return ctx.getImageData(Math.round(x * d), Math.round(y * d), 1, 1).data[3]; }"
     ctx, pg, errs = page_on(b)
     pg.evaluate("() => { const s = document.getElementById('opacitySlider'); s.value = 50; s.dispatchEvent(new Event('input')); }")
     stroke(pg, [(100, 200), (400, 200)], steps=30)

@@ -13,6 +13,8 @@ which ask the same things of the same module. Not a suite itself.
 import io
 import time
 
+import waits
+
 LOOK = """() => { const p = document.getElementById('sidePill'), h = document.querySelector('.header').getBoundingClientRect(), f = document.querySelector('.canvas-wrap, .flip-wrap').getBoundingClientRect(), r = p.getBoundingClientRect(), s = [...p.querySelectorAll('.sp-side')], b = document.getElementById('postBtn').getBoundingClientRect();
   return { words: s.map((x) => x.textContent.trim()), pressed: s.map((x) => x.getAttribute('aria-pressed')), named: s.map((x) => x.getAttribute('aria-label')), group: p.getAttribute('role') + ': ' + p.getAttribute('aria-label'), box: [r.left, r.top, r.width, r.height].map((v) => +v.toFixed(2)),
     level: +((r.top + r.bottom) / 2 - (b.top + b.bottom) / 2).toFixed(2), under: +(f.top - h.bottom).toFixed(2), whole: [f.left % 1, f.top % 1], onPaper: document.querySelectorAll('#modeTab, .mode-pair:not([data-skribl-two])').length, brand: document.querySelectorAll('.header .brand, .header .flip-word').length,
@@ -34,6 +36,18 @@ def meets(page):
     return page.evaluate(MEETS)
 
 
+def ringed(page):
+    """[the first word, the second]: whether the keyboard's ring is painted over the head of each, read off the screen."""
+    from PIL import Image
+    r = page.evaluate("""() => { const c = document.createElement('i'); c.style.color = 'var(--focus-ring)'; document.body.appendChild(c); const ink = getComputedStyle(c).color.match(/[\\d.]+/g).slice(0, 3).map(Number); c.remove();
+      return [ink, [...document.querySelectorAll('.sp-side')].map((b) => { const q = b.getBoundingClientRect(); return { x: q.left + q.width / 2 - 2, y: q.top - 5, width: 4, height: 5 }; })]; }""")
+    out = []
+    for box in r[1]:
+        im = Image.open(io.BytesIO(page.screenshot(clip=box))).convert("RGB")
+        out.append(any(sum(abs(a - z) for a, z in zip(im.getpixel((x, y)), r[0])) < 40 for x in range(im.width) for y in range(im.height)))
+    return out
+
+
 ROOM = """() => { const seen = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 1 && c.visibility !== 'hidden' && c.display !== 'none' && !e.closest('[hidden]'); };
   const l = [...document.querySelectorAll('.header #sidePill, .header #recIndicator, .header .play-wrap, .header #wetDrop, .header #postBtn, .header #menuBtn, .header #moreBtn')].filter(seen).map((e) => { const r = e.getBoundingClientRect(); return [e.id || e.className, r.left, r.right]; }).sort((a, b) => a[1] - b[1]);
   const p = document.getElementById('sidePill'), h = document.querySelector('.header').getBoundingClientRect();
@@ -45,8 +59,8 @@ def room(page):
 
 
 def roomy(r):
-    """Nothing over anything, nothing off the edge, and each word clear of its half's ends."""
-    return min(r["air"] or [9]) >= 4 and r["foot"] >= 0 and r["wide"] <= 0 and min(r["spare"] or [9]) >= 9 and (r["pill"] is None or 98.9 <= r["pill"] <= 144.1)
+    """Nothing over anything, nothing off the edge, and each word clear of its half's ends, by 4px each side."""
+    return min(r["air"] or [9]) >= 4 and r["foot"] >= 0 and r["wide"] <= 0 and min(r["spare"] or [9]) >= 8 and (r["pill"] is None or 98.9 <= r["pill"] <= 144.1)
 
 
 def lum(c):
@@ -80,6 +94,19 @@ STATE = """() => { const w = document.querySelector('.sp-well').getBoundingClien
 
 def state(page):
     return page.evaluate(STATE)
+
+
+# How far the paper lies from whole pixels, across and down: nothing, once it has come to rest.
+PART = "() => { const r = document.querySelector('.canvas-wrap, .flip-wrap').getBoundingClientRect(); return [r.left, r.top].map((v) => +(v - Math.round(v)).toFixed(3)); }"
+
+
+def resized(page, wide=1301):
+    """The window made an odd number of pixels wide, which would leave a paper in its middle on half of one: where it is before, and once it rests."""
+    was, tall = page.evaluate(PART), page.viewport_size["height"]
+    page.set_viewport_size({"width": wide, "height": tall})
+    waits.sized(page, wide, tall)
+    page.wait_for_timeout(600)
+    return [was, page.evaluate(PART)]
 
 
 # Read by the clock of the animations themselves, frame by frame: a step is judged by the time its frame says has gone.
@@ -146,11 +173,11 @@ def push(page, far, wait=140, steps=14, let_go=True, each=11, then=None):
         page.wait_for_timeout(each)
     page.wait_for_timeout(wait)
     got = state(page)
-    for _ in range(20 if wait else 0):      # (the paper follows the finger, softly: read once it has caught up)
-        page.wait_for_timeout(40)
-        was, got = got, state(page)
-        if was == got:
+    for _ in range(40 if wait else 0):      # (the paper follows the finger, softly: read once it is where the card says, or has not come in two seconds)
+        if abs(got["paper"] - got["card"] ** 2 * (3 - 2 * got["card"])) <= .02:
             break
+        page.wait_for_timeout(50)
+        got = state(page)
     if then:
         got["then"] = page.evaluate(then)
     if let_go:

@@ -4250,10 +4250,12 @@ function drawThumb(cv,f,keptOnly){
 // drawer all the same (lib/wetsign.js update's room). Since the mode's box
 // (Dec 19), wider than the written "flip" by about 13px, that is a phone
 // narrower than about 410, the owner's 402 among them (their pick: the box
-// as picked, the drop on the tile there).
+// as picked, the drop on the tile there). THE PILL GIVES WAY FOR IT (Dec 28;
+// sidepill.css), down to its shortest and no further: so what is asked is
+// whether it fits beside that, and a 360 phone's drop is on its tile still.
 let _wetSaid = '';
 function _wetFits(){
-  const word = document.querySelector('.flip-word'), acts = document.getElementById('actions'), d = document.getElementById('wetDrop');
+  const pill = document.getElementById('sidePill'), word = pill || document.querySelector('.flip-word'), acts = document.getElementById('actions'), d = document.getElementById('wetDrop');
   if(!word || !acts || !d) return true;
   const gap = parseFloat(getComputedStyle(acts).columnGap) || 0, need = 16 + 12 + gap;
   const first = [...acts.children].find(e => e !== d && !e.hidden && e.getBoundingClientRect().width);
@@ -4261,7 +4263,8 @@ function _wetFits(){
   // its room now, if it shows (measured when it says something new, so open or folded, not between)
   const now = d.hidden ? 0 : d.getBoundingClientRect().width + parseFloat(getComputedStyle(d).marginLeft) + parseFloat(getComputedStyle(d).marginRight) + gap;
   const left = Math.min(first.getBoundingClientRect().left, d.hidden ? Infinity : d.getBoundingClientRect().left);
-  return left + now - word.getBoundingClientRect().right >= need + 8;
+  const at = word.getBoundingClientRect(), end = pill ? at.left + parseFloat(getComputedStyle(pill).minWidth) : at.right;
+  return left + now - end >= need + 8;
 }
 // (THE MODE'S BOX was put away here where it would not fit beside Play on a
 // 360 phone, found by verify_letitdry, Dec 19. The mode is on a tab on the page

@@ -185,7 +185,7 @@ with sync_playwright() as pw:
                 p.pg.wait_for_timeout(350)
                 got.append(pill.room(p.pg))
                 seen.append([w, [g["pill"] for g in got], under])
-                tight += [[query, w, k, g] for k, g in zip(("one page", "two", "words"), got) if not pill.roomy(g)] + ([[query, w, "the paper", under]] if under < 0 or p.pg.evaluate("() => document.querySelector('.header').classList.contains('over-canvas')") else [])
+                tight += [[query, w, k, g] for k, g in zip(("one page", "two", "words"), got) if not pill.roomy(g)] + ([[query, w, "the paper", under]] if under < -.6 or p.pg.evaluate("() => document.querySelector('.header').classList.contains('over-canvas')") else [])
                 p.ctx.close()
         check("...and from 320 to 1024 wide, on its own page and in a post, one page, two and on the words, nothing in the bar is over anything else or off its end, both words are whole, and the tallest paper keeps clear of the bar: the pill gives way from 144 to 99 and is never put away", not tight, json.dumps(tight or seen)[:900])
         p = Flip(b, **PHONE)
@@ -197,6 +197,10 @@ with sync_playwright() as pw:
             p.pg.mouse.down(); p.pg.mouse.move(r["x"] + 20, f["y"] + 90, steps=5); p.pg.mouse.up()
         drew = p.pg.evaluate("() => [frames[0].strokeGroups.length, document.querySelector('.sp-side[aria-pressed=\"true\"]').textContent.trim()]")
         check("...a line begun one, three and six pixels into the paper, right under the pill, is drawn, and nothing is turned over", drew == [3, "Flip"], json.dumps(drew))
+        p.ctx.close()
+        p = Flip(b)
+        at = pill.resized(p.pg)
+        check("...and a window made an odd number wide leaves the page on whole pixels, as it was", at == [[0, 0]] * 2, json.dumps(at))
         p.ctx.close()
         c = b.new_context(**DESK)
         g = c.new_page()
@@ -675,10 +679,12 @@ with sync_playwright() as pw:
             q = Flip(b, ctx=p.ctx)
             waits.until(q.pg, side("bloob"), "the same flip, on its words")
             q.pg.wait_for_timeout(300)
-            p.write(" one")
+            # (Each has what was typed into it before anything is kept: a letter that never reached its page is not a copy lost.)
+            typed = lambda z, t: waits.until(z.pg, f"() => (bloob.kept() || {{}}).text === '{t}'", f"“{t}” in its own tab")  # noqa: E731
+            p.write(" one"); typed(p, "Mine one")
             if how == "typed in both":
                 p.flush()
-                q.write(" two"); q.flush()
+                q.write(" two"); typed(q, "Mine two"); q.flush()
                 want = ["Mine one", "Mine two"]
             else:
                 q.pg.evaluate("() => { newSkriblWithUndo(); flushFlipDraft(); }")

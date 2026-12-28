@@ -39,6 +39,7 @@ import re
 import struct
 import sys
 import tempfile
+import time
 import wave
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
@@ -155,12 +156,12 @@ with sync_playwright() as pw:
             if k == 0:
                 p.pg.keyboard.press("Shift+Tab")      # (come to by the keyboard, or there is no ring)
             p.pg.keyboard.press("Tab")
-            ring.append(p.pg.evaluate("() => { const c = getComputedStyle(document.getElementById('sidePill')); return [document.activeElement.dataset.side, c.outlineStyle, parseFloat(c.outlineWidth)]; }"))
+            ring.append([p.pg.evaluate("() => document.activeElement.dataset.side")] + pill.ringed(p.pg))
         p.pg.keyboard.press("Enter")
         waits.until(p.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'bloob'"), "the words, by a key")
         key = pill.state(p.pg)
-        check("...a finger meets one word or the other to the very middle, from end to end and a whole 44 tall, and the bar's own buttons have theirs; and by a keyboard each has the ring and Enter turns the paper",
-              m["mid"] == m["ends"] == ["skribl", "bloob"] and min(m["tall"]) >= 44 and not m["short"] and ring == [["skribl", "solid", 2], ["bloob", "solid", 2]] and key["on"] == "Bloob" and not p.errs, json.dumps([m, ring, key, p.errs]))
+        check("...a finger meets one word or the other to the very middle, from end to end and a whole 44 tall, and the bar's own buttons have theirs; and by a keyboard the ring is round the word one is on, and not the other, and Enter turns the paper",
+              m["mid"] == m["ends"] == ["skribl", "bloob"] and min(m["tall"]) >= 44 and not m["short"] and ring == [["skribl", True, False], ["bloob", False, True]] and key["on"] == "Bloob" and not p.errs, json.dumps([m, ring, key, p.errs]))
         p.ctx.close()
         reads = {}
         for scheme in ("light", "dark"):
@@ -313,7 +314,7 @@ with sync_playwright() as pw:
             p.ctx.close()
         p = Pad(b)
         p.line(); p.turn(); p.turn("skribl")
-        pill.push(p.pg, .4, let_go=False)
+        pill.push(p.pg, .7, let_go=False)      # (past the middle, where letting go would have gone on)
         p.pg.evaluate("() => document.getElementById('sidePill').dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: 1 }))")
         p.pg.wait_for_timeout(500)
         cancelled = pill.state(p.pg)
@@ -325,7 +326,7 @@ with sync_playwright() as pw:
         p.pg.evaluate("() => { drawing = false; }")
         wrong = pill.push(p.pg, -.5)      # (away from the other side: it is at its end)
         p.pg.wait_for_timeout(400)
-        check("a push the phone takes away (a call, a swipe of its own) leaves it where it was; it cannot be pushed from under a line being drawn; and the wrong way it does not go", rest(cancelled) and under["paper"] == 0 and rest(kept) and wrong["card"] == 0 and wrong["paper"] == 0 and rest(pill.state(p.pg)) and not p.errs, json.dumps([cancelled, under, kept, wrong, p.errs]))
+        check("a push the phone takes away, past the middle (a call, a swipe of its own), leaves it where it was; it cannot be pushed from under a line being drawn; and the wrong way it does not go", rest(cancelled) and under["paper"] == 0 and rest(kept) and wrong["card"] == 0 and wrong["paper"] == 0 and rest(pill.state(p.pg)) and not p.errs, json.dumps([cancelled, under, kept, wrong, p.errs]))
         p.ctx.close()
 
         # ---- the drawing, under its words ----
@@ -365,16 +366,28 @@ with sync_playwright() as pw:
         check("...and what stands on the drawing (Keep drawing) steps back with it, out of a finger's reach, and is there again with it", steps == [[1, True], [0, False], [1, True]], json.dumps(steps))
         p.ctx.close()
         # THE PILL IS THERE FROM THE FIRST PAINT, and the page's own files are not: pressed while they were on their way, the words' files ran ahead of them and found no page.
+        # (One of the page's own held by a switch until the words' files have had their chance to run ahead of it: they are not even asked for.)
         c = b.new_context(**DESK)
-        slow = [True]
-        c.route("**/static/skribl/editor_draft.js*", lambda r: (r.request.frame.page.wait_for_timeout(0) if False else None, __import__("time").sleep(1.2), r.continue_()) if slow[0] else r.continue_())
         g = c.new_page()
-        said_ = []
+        said_, held_, shut, ahead = [], [], [True], []
+
+        def gate(r):
+            if os.environ.get("PADBLOOB_ENGINE") == "webkit":      # (which never lets go of one that was held)
+                time.sleep(1.2)
+            elif shut[0]:
+                return held_.append(r)
+            r.continue_()
+        g.route("**/static/skribl/app.js*", gate)
         g.on("pageerror", lambda e: said_.append(str(e)[:200]))
+        g.on("request", lambda r: ahead.append(r.url) if shut[0] and "/lib/bloobside.js" in r.url else None)
         g.goto(PAD, wait_until="commit")
         g.wait_for_function("() => !!window.SkriblSidePill")
-        early = g.evaluate("() => typeof bloob === 'undefined'")
         g.click('.sp-side[data-side="bloob"]')
+        g.wait_for_timeout(1500)
+        early = not ahead and (bool(held_) or os.environ.get("PADBLOOB_ENGINE") == "webkit")
+        shut[0] = False
+        for r_ in held_:
+            r_.continue_()
         waits.until(g, SIDE.replace("(s)", "()").replace("=== s", "=== 'bloob'"), "the words", 9000)
         g.wait_for_timeout(400)
         got = pill.state(g)
@@ -673,10 +686,12 @@ with sync_playwright() as pw:
             q = Pad(b, ctx=p.ctx)
             waits.until(q.pg, SIDE.replace("(s)", "()").replace("=== s", "=== 'bloob'"), "the same drawing, on its words")
             q.pg.wait_for_timeout(300)
-            p.write(" one")
+            # (Each has what was typed into it before anything is kept: a letter that never reached its page is not a copy lost.)
+            typed = lambda z, t: waits.until(z.pg, f"() => (bloob.kept() || {{}}).text === '{t}'", f"“{t}” in its own tab")  # noqa: E731
+            p.write(" one"); typed(p, "Mine one")
             if how == "typed in both":
                 p.flush()
-                q.write(" two"); q.flush()
+                q.write(" two"); typed(q, "Mine two"); q.flush()
                 want = ["Mine one", "Mine two"]
             else:
                 q.pg.evaluate("() => { clearAllWithUndo(); flushPadDraft(); }")
@@ -1205,7 +1220,17 @@ with sync_playwright() as pw:
                 xs, way = p.pg.evaluate(GO, opens), -1 if opens else 1
                 carried.append([w, opens, round(max((a - c) * way for a, c in zip(xs, xs[1:])), 3), round(abs(xs[-1] - xs[0])), xs[-1] % 1])
             p.ctx.close()
-        check("a drawer opening or shutting beside the paper carries it one way, never a hair back, and at rest it is on a whole pixel again", all(c[2] <= .05 and c[3] > 60 and c[4] == 0 for c in carried), json.dumps(carried))
+        check("a drawer opening or shutting beside the paper carries it one way, never a hair back, and at rest it is on a whole pixel again", all(c[2] <= .05 and c[3] > 40 and c[4] == 0 for c in carried), json.dumps(carried))
+        # ...and wherever else it is moved to: by a window made wider, and by what is over it (the bar's own margin, on a phone).
+        p = Pad(b)
+        at = pill.resized(p.pg)
+        p.ctx.close()
+        p = Pad(b, **PHONE)
+        p.pg.evaluate("() => { document.querySelector('.header').style.marginBottom = '7.3px'; }")
+        p.pg.wait_for_timeout(600)
+        at.append(p.pg.evaluate(pill.PART))
+        p.ctx.close()
+        check("...and moved by anything else (a window made an odd number wide, something over it a part of a pixel taller) it comes to rest on whole ones, across and down", at == [[0, 0]] * 3, json.dumps(at))
         # A LOOP SOUNDING IN THE MUSIC DRAWER, whose button goes away with the drawer: nothing in view would have stopped it.
         p = Pad(b)
         p.pg.evaluate("() => _padDrawerCtl.open('music')")

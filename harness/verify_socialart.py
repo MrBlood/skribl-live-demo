@@ -2561,7 +2561,7 @@ with sync_playwright() as p:
                   if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; }
               }
               return { size: [c.width, c.height], purple, blush, white, ink: x1 < 0 ? null : [x0, y0, x1, y1],
-                       wears: !!document.querySelector('.brand-own > svg') };
+                       wears: !!document.querySelector('.brand-own > svg') || !!document.getElementById('ownMark') };
             }"""
 
             def strip14(base, path):

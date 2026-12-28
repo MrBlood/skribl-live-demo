@@ -9,10 +9,15 @@
    the paper says which editor it is (_skribl_mode_tab.html).
 
    THE WORDS ARE WRITTEN TWICE: in the groove, where they are pressed and read
-   aloud, and on the card, in ink, where nothing hears them. #}
+   aloud, and on the card, in ink, where nothing hears them.
+
+   A HOST'S OWN MARK IS KEPT FOR WHAT DRAWS WITH IT, though the bar does not
+   show it: the card a post's link wears is painted with it
+   (lib/postedcard.js hostMark). #}
 <div class="side-pill" id="sidePill" role="group" aria-label="The two sides of the paper">
   <span class="sp-art sp-groove" aria-hidden="true"></span>
   <button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>{{ mode_word }}</span></span></button>
   <button type="button" class="sp-side" data-side="bloob" aria-pressed="false" aria-label="Bloob, the words on the back of your drawing"><span><span>Bloob</span></span></button>
   <span class="sp-well" aria-hidden="true"><span class="sp-card" id="sideCard"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>{{ mode_word }}</span></span><span><span>Bloob</span></span></span></span></span></span>
-</div>
+</div>{% if skribl_brand and skribl_brand.mark %}
+<template id="ownMark">{{ skribl_brand.mark }}</template>{% endif %}

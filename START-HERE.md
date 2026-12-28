@@ -1044,7 +1044,7 @@ rather than a shared rule.
 | `menupages.js` | Pad+Flip | The ⋯ menu's pages: the main page, New Skribl and Settings, one sheet (templates/skribl/_skribl_menu.html; owner, after v323, from the menu mock). |
 | `mirror.js` | Pad+Flip | Mirror drawing — reflect each point across the canvas centre, shared by both. |
 | `modalfocus.js` | Pad+Flip+library+gallery+host gallery | Focus for surfaces that declare aria-modal="true". |
-| `modetab.js` | Pad+Flip | The mode's word on a tab that sits on the paper (the Pad and Flip). |
+| `modetab.js` | Pad+Flip | The mode's word on a tab that sits on the paper (the Pad and Flip), WHERE THE PAPER HAS ONE SIDE: a comment's drawing, a face, a wrapping paper, Your hand, one already posted. |
 | `moving.js` | Pad+Flip | THE OLD APP'S NOTE (_skribl_moving.html; skribl/moved.py, skribl/moving.py; the owner's yes, Dec 13: the old Skribl icon shows one note, once, saying where Skribl lives now, and on it "Bring my drawings"). |
 | `mp4export.js` | Pad+Flip | MP4 export through WebCodecs + the vendored mp4-muxer: one encoder pipeline for both editors (SK312-003, v315). |
 | `musicdrawer.js` | Pad+Flip | THE MUSIC DRAWER'S CONTROLS, one copy for the Pad and for Flip. |
@@ -1104,6 +1104,7 @@ rather than a shared rule.
 | `shapes.js` | Pad+Flip | Shapes — line, rectangle and ellipse, expressed as ordinary stroke points. |
 | `sharecard.js` | Pad+Flip+library+face | /s/<id>/card.png: WHERE THE DRAWING SITS INSIDE IT. |
 | `sheetswipe.js` | Pad+Flip+library+gallery+host gallery | Sheets that go away — one swipe, every bottom sheet. |
+| `sidepill.js` | Pad+Flip | THE PILL: a card of paper in a groove, in the bar of the Pad and Flip, on the side of the paper that is up (FUTURE.md 6az; the owner's own idea and pick, Dec 28). |
 | `sizeclass.js` | Flip | One size decision, made once, for the whole app. |
 | `slidernudge.js` | Pad+Flip | - and + beside a range slider, for exact steps a slider alone cannot land on with a finger. |
 | `smartfade.js` | Pad+Flip+player+library+gallery+in-post+host gallery | The smart fade: one reading of a drawing for every bar that lies over it. |

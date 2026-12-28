@@ -10,7 +10,11 @@
   --sp-floor: linear-gradient(180deg, #dad2f0, #eae2ff); --sp-shade: rgba(158, 141, 218, .92); --sp-rim: rgba(158, 141, 218, .36);
   --sp-wall: linear-gradient(90deg, rgba(120, 101, 190, .42), rgba(120, 101, 190, 0) 27px), linear-gradient(180deg, #7865be 9px, #b6abdc 51px, #f5f3fd 93px);
   --sp-lip: 0 2.2px 1.6px rgba(255, 255, 255, .95), 0 -1.8px 1.6px rgba(84, 66, 150, .27); --sp-gap: rgba(58, 40, 128, .70); --sp-cast: rgba(58, 40, 128, .60);
-  --sp-word: #55459b; --sp-word-edge: 0 .5px 0 rgba(255, 255, 255, .85), 0 -.4px 0 rgba(48, 30, 120, .45); }
+  --sp-word: #55459b; --sp-word-edge: 0 .5px 0 rgba(255, 255, 255, .85), 0 -.4px 0 rgba(48, 30, 120, .45);
+  /* The card, the same in both themes: its bevel, its top, the line between them, and the ink on it. */
+  --sp-bevel: linear-gradient(90deg, rgba(196, 185, 164, 0) calc(100% - 27px), rgba(196, 185, 164, .5)), linear-gradient(180deg, #fffffd 9px, #dfd8c8 44px, #c4b9a4 79px);
+  --sp-top: linear-gradient(180deg, #fbf8f0, #f9f6ee 50%, #f6f3eb); --sp-top-edge: rgba(150, 136, 110, .55);
+  --sp-ink: #1f1b2e; --sp-ink-edge: 0 .5px 0 rgba(255, 255, 255, .95), 0 -.3px 0 rgba(60, 45, 20, .4); }
 :root[data-theme="dark"] .side-pill { --sp-floor: linear-gradient(180deg, #171427, #19162b); --sp-shade: rgba(3, 3, 8, .96); --sp-rim: rgba(3, 3, 8, .42);
   --sp-wall: linear-gradient(90deg, rgba(3, 3, 8, .82), rgba(3, 3, 8, 0) 30px), linear-gradient(180deg, #020206 12px, #37314f 51px, #564e7f 93px);
   --sp-lip: 0 2.2px 1.6px rgba(255, 255, 255, .30), 0 -1.8px 1.6px rgba(0, 0, 0, .5); --sp-gap: rgba(0, 0, 2, .88); --sp-cast: rgba(0, 0, 2, .85);
@@ -26,18 +30,21 @@
 .sp-side::after { content: ''; position: absolute; inset: -5px 0; }
 .sp-side > span, .sp-said > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 .sp-side > span > span, .sp-said > span > span { display: block; text-box: trim-both cap alphabetic; }
-.sp-side:focus-visible { outline: none; }
-.side-pill:has(:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 3px; border-radius: 17px; }
+/* A keyboard's ring is round the word it is on, over the card and not under it. (The outline is for a page whose colours are the system's own, which shows it.) */
+.sp-side:focus-visible { outline: 2px solid transparent; }
+.sp-side:focus-visible::before { content: ''; position: absolute; z-index: 1; inset: -4px -1px -4px -5.3px; border: 2px solid var(--focus-ring); border-radius: 21px; }
+.sp-side + .sp-side:focus-visible::before { inset: -4px -3px -4px -1px; }
 /* The card, over the word it is on, and its shadow, which the groove's wall cuts off. The word is on the card in ink, and stays where it stands as the card goes by. */
 .sp-well { position: absolute; inset: 1.333px; border-radius: 999px; overflow: hidden; pointer-events: none; }
 .sp-card { position: absolute; left: .967px; top: .967px; bottom: .967px; width: calc(50% - .967px); }
-.sp-face { background: linear-gradient(90deg, rgba(196, 185, 164, 0) calc(100% - 27px), rgba(196, 185, 164, .5)), linear-gradient(180deg, #fffffd 9px, #dfd8c8 44px, #c4b9a4 79px); box-shadow: 0 0 6px 1.2px var(--sp-gap), 8px 4.5px 20px var(--sp-cast); }
-.sp-face::before { content: ''; position: absolute; inset: 4px; border-radius: inherit; background: linear-gradient(180deg, #fbf8f0, #f9f6ee 50%, #f6f3eb); box-shadow: 0 0 1px rgba(150, 136, 110, .55); }
+.sp-face { background: var(--sp-bevel); box-shadow: 0 0 6px 1.2px var(--sp-gap), 8px 4.5px 20px var(--sp-cast); }
+.sp-face::before { content: ''; position: absolute; inset: 4px; border-radius: inherit; background: var(--sp-top); box-shadow: 0 0 1px var(--sp-top-edge); }
 .sp-lens { position: absolute; inset: 0; border-radius: 999px; overflow: hidden; }
-.sp-said { position: absolute; left: 0; top: 0; bottom: 0; width: 200%; color: #1f1b2e; text-shadow: 0 .5px 0 rgba(255, 255, 255, .95), 0 -.3px 0 rgba(60, 45, 20, .4); }
+.sp-said { position: absolute; left: 0; top: 0; bottom: 0; width: 200%; color: var(--sp-ink); text-shadow: var(--sp-ink-edge); }
 .sp-said > span { right: 50%; }
 .sp-said > span + span { left: 50%; right: 0; }
 @container (max-width: 119px) { .sp-side, .sp-said { font-size: 13px; } }
+@container (max-width: 107px) { .sp-side, .sp-said { font-size: 12px; } }      /* (the narrowest phones, in the widest letters: Bloob keeps 4px clear of the card's ends) */
 /* While a take records, its timer has this side of a phone's bar (styles.css); on the words' side the pill does, since it is the way back. */
 @media (max-width: 640px) {
   /* (At the same place in both bars, close by the way back, whose box is wider than its arrow: 40px in the Pad's, 36 in Flip's.) */
