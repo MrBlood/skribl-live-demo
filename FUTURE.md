@@ -3330,7 +3330,7 @@ HOW IT WOULD BE BUILT (Cal's order, until the owner says otherwise), a pull requ
    BUILT AND IN, Dec 27, the owner's "Yes to all" on its pictures (#1572; DECISIONS.md, "The Bloob in the Pad"): `lib/bloobside.js`, `editor_bloob.js`, `_skribl_sides.html`, the words in `editor_draft.js`.
 2. THE SAME IN FLIP, one for the whole flip, from the one module.
    BUILT, Dec 27 (DECISIONS.md, "The Bloob in Flip"): `flip_bloob.js`, the words in `flip.js` (THE BLOOB), its pages gliding with the drawing (`lib/bloobside.js` `along`). Apple's
-   iPhone was asked before the owner; how it looks was theirs to say.
+   iPhone was asked before the owner, and how it looks was theirs to say: "Yes" (5:59 PM).
 3. POSTING IT: kept with the post, the Post sheet's choice, changed after ("edited"), taken down and reported with its post, in a person's own
    download, and gone with their account. "Just for me" is never sent to anybody else, not hidden on their page.
    a. ONE KEEPER OF THE WORDS for both editors: BUILT, Dec 27 (`_skribl_bloob_keep.html`; DECISIONS.md, "One keeper of the words"). In the page itself, so they are there whenever the page is.
