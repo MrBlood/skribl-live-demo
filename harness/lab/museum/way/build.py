@@ -15,8 +15,9 @@ def sub(a, b, n=1):
     assert s.count(a) == n, (s.count(a), a[:110]); s = s.replace(a, b)
 sub("    this.tops = new Tops(this.look, this.names); q('.tops-at').append(this.tops.el); this.tops.fit();\n", "")
 sub("this.carry(); this.set(); this.sign();", "this.tops = new OVER[this.look](this); this.carry(); this.set(); this.sign();")
-sub("if (this.look === 'corner' && this.kind === 'tall') Object.assign(g, { x: 18, y: 71, w: 366, h: 651 });", "if ((this.look === 'hold' || this.look === 'fold') && this.kind === 'tall') Object.assign(g, { x: 18, y: 71, w: 366, h: 651 }); if (this.look === 'sheet' && this.kind === 'tall') Object.assign(g, { y: 97 });")
-sub("this.look === 'corner' ? 12 : 39", "this.look === 'hold' || this.look === 'fold' ? 12 : 39", 2)
+sub("if (this.look === 'corner' && this.kind === 'tall') Object.assign(g, { x: 18, y: 71, w: 366, h: 651 });", "if (['hold', 'fold', 'pill'].includes(this.look) && this.kind === 'tall') Object.assign(g, { x: 18, y: 71, w: 366, h: 651 }); if (this.look === 'sheet' && this.kind === 'tall') Object.assign(g, { y: 97 });")
+sub("this.look === 'corner' ? 12 : 39", "this.look === 'pill' ? 71 : this.look === 'hold' || this.look === 'fold' ? 12 : 39", 2)
+sub("${img('bar')}", "${img(this.look === 'pill' ? 'barp' : 'bar')}")
 sub("this.side = to; this.seeing = false; this.typing = !!to && !this.text.trim(); this.set(); L.quick(to, !!to, () => this.sign(), this.look === 'tabs'); }", "if (this.tops.pull && !still && !this.tops.from) return this.tops.pull(() => this.go(to)); this.side = to; this.seeing = false; const write = !!to && !this.text.trim(); if (!this.tops.over || still) { this.typing = write; this.set(); if (this.tops.glide && !still) this.tops.glide(to); return L.quick(to, !!to, () => this.sign(), this.look === 'tabs'); }\n    this.typing = false; const was = L.moving; L.moving = true; this.el.classList.toggle('typing', false); this.quietly = true; this.set(); L.moving = was; this.tops.over(to, () => { this.quietly = false; L.moving = false; this.tops.go(this.side); this.typing = write; this.set(); this.sign(); }); if (this.look !== 'word') L.moving = true; }      // (the paper goes over first, and the keyboard comes after)")
 sub("    this.tops.go(this.side);\n", "    if (!this.quietly) this.tops.go(this.side);\n")
 sub("const none = !this.text && this.side === 1 && !this.seeing;", "const none = !this.text && this.side === 1 && !this.seeing && !this.quietly;")
@@ -34,11 +35,12 @@ def dsub(a, c):
 cut("/* ---- A finger's own ink, and what was signed", "/* ---- The bar over it all ---- */")
 dsub("KEY = 'blooby-yes-no'", "KEY = 'blooby-over'"); dsub("; if (was.name) { ME.own = was.name; ME.name = asName(was.name, 11); }", ";")
 cut("function intro(same) {", "function list(same) {", """function intro(same) {
-  at = -1; turnTo(`<h1>From Pad to Bloob</h1><p class="lead">Your folder tab’s the one to beat. Here are six other ways, each one a different idea, in the whole Pad. Your tabs are last, to compare.</p><p>Touch them, write something, come back. Then say yes or no.</p><div class="row_"><button type="button" class="big" id="start">${begin()}</button></div>`, same ? null : -1); $('#start').onclick = () => { const i = IDEAS.findIndex((x) => !said[x.id]); show(i < 0 ? N : i, 1); }; marks();
+  at = -1; turnTo(`<h1>From Pad to Bloob</h1><p class="lead">Your pill’s first, where the bar says blooby. Then six other ways, each one a different idea. Today’s tabs are last, to compare.</p><p>They all work, in the whole Pad. Touch them, write something, come back. Then say yes or no.</p><div class="row_"><button type="button" class="big" id="start">${begin()}</button></div>`, same ? null : -1); $('#start').onclick = () => { const i = IDEAS.findIndex((x) => !said[x.id]); show(i < 0 ? N : i, 1); }; marks();
 }
 """)
 cut("const room = () =>", "/* ---- Getting about ---- */", open("way/show.js").read())
 dsub("if (at >= 0 && at < N) lay_(); }\nnew MutationObserver", "if (at >= 0 && at < N) lay_(); }\nnew MutationObserver"); dsub("&& !IDEAS[at].phone) lay_();", "&& Math.abs(innerWidth - wide) > 400) lay_();")
-dsub("['bar', 'bg', 'dock0', 'dock1', 'keys', 'strip', 'flipdock', 'home']", "['bar', 'bg', 'dock0', 'dock1', 'keys', 'strip', 'flipdock']"); dsub("ME, IDEAS, on: (d) => { on = d; lay_(); } };", "ME, IDEAS };")
+dsub("['bar', 'bg', 'dock0', 'dock1', 'keys', 'strip', 'flipdock', 'home']", "['bar', 'bg', 'dock0', 'dock1', 'keys', 'strip', 'flipdock', 'barp']"); dsub("ME, IDEAS, on: (d) => { on = d; lay_(); } };", "ME, IDEAS };")
 dsub("${GROUPS.map((g, k) => `<h2>${g}</h2>${IDEAS.map((x) => x.g !== k ? '' : `", "${['Above the paper'].map(() => `${IDEAS.map((x) => `"); dsub("""alt=""><span>${x.name}${x.n ? `<small>${x.n}</small>` : ''}</span>""", """alt=""><span>${x.name}</span>""")
+dsub("number: x.n || '', at:", "number: x.n || '', ...(id === 'pill' ? { of: PILL.of } : {}), at:")
 open(P + "deck.js", "w").write(d); print("built")

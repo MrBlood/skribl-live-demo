@@ -102,4 +102,27 @@ class Today extends Way_ {
   made() { this.e = make('div', 'tops is-tabs', tabs(this.p.names, 0)); this.at.append(this.e); cutTabs(this.e); this.e.querySelectorAll('.pt-tab').forEach((t) => { const w = parseFloat(t.style.width), h = t.offsetHeight, d = tabShape(w, h + .25), q = (s) => t.querySelector(s); q('.pt-body').setAttribute('d', d + `V${h + 1.2}H0Z`); q('.pt-ln').setAttribute('d', d); q('.pt-foot').setAttribute('d', `M0 ${h + .25}H${w}`); }); }
   go(side) { tabOn(this.e, side); }
 }
-const OVER = { sheet: Sheet, folder: Folder, fold: Corner, cord: Cord, hold: Hold, word: Word, tabs: Today };
+/* ---- The pill: where the bar says blooby. The owner's own idea, and their picture of one: a piece of walnut in a groove, pushed from one word to the other ---- */
+const PILL = { of: 'walnut', x: 50, w: 99 };      // (between the way back and the play button, as they stand on a phone)
+class Pill extends Way_ {
+  made() {
+    const p = this.p, two = p.names.map((n) => `<span>${n}</span>`).join(''); p.el.classList.add('is-pill'); this.e = make('div', 'pill', `<div class="in" aria-hidden="true">${two}</div><i class="peg"></i><div class="in on" aria-hidden="true">${two}</div><button type="button" data-side="0"></button><button type="button" data-side="1"></button>`, `left:${PILL.x}px;width:${PILL.w}px`); this.e.dataset.of = PILL.of; this.e.setAttribute('role', 'group'); p.el.append(this.e);
+    this.half = (PILL.w - 4) / 2; this.peg = this.e.querySelector('.peg'); this.on = this.e.querySelector('.on'); this.b = [...this.e.querySelectorAll('button')]; this.b.forEach((b, i) => { b.setAttribute('aria-label', i ? 'Bloob, its words' : p.names[0] + ', the drawing'); }); this.x = 0; this.to = null; let id = null, x0 = 0, last = 0, when = 0, v = 0, far = 0;
+    this.e.addEventListener('pointerdown', (e) => { if (p.leaf.moving) return; id = e.pointerId; x0 = last = e.clientX; when = e.timeStamp; v = far = 0; this.pushed = false; });
+    this.e.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== id) return; const k = p.el.getBoundingClientRect().width / 402, to = p.side ? 0 : 1, d = (e.clientX - x0) / k * (to ? 1 : -1); far = Math.max(far, Math.abs(d)); if (far < 4) return; if (!this.pushed) { this.pushed = true; try { this.e.setPointerCapture(id); } catch (x) {} this.token = null; this.lay(to); p.ask.style.opacity = 0; }
+      v = (e.clientX - last) / k * (to ? 1 : -1) / Math.max(1, e.timeStamp - when); last = e.clientX; when = e.timeStamp; this.x = Math.max(0, Math.min(1, d / this.half)); this.step(this.x);
+    });
+    const up = (e) => { if (e.pointerId !== id) return; id = null; if (!this.pushed) return; setTimeout(() => { this.pushed = false; }, 0); const to = this.to; if (this.x > .45 || v > .25) { p.leaf.moving = false; p.go(to); return; } const x = this.x; this.x = 0; run(still ? 1 : 180, (t) => { if (!this.e.isConnected) return false; this.step(x * (1 - t) ** 2); }, () => { this.land(false); p.set(); }); }; this.e.addEventListener('pointerup', up); this.e.addEventListener('pointercancel', up);
+    this.e.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !this.pushed && !p.leaf.moving && +b.dataset.side === p.side && !p.seeing && !still) this.nudge(); });      // (the word you are on, touched: it shows which way it goes)
+  }
+  stand(q) { this.q = q; const l = 2 + this.half * q; this.peg.style.transform = `translateX(${l.toFixed(2)}px)`; this.on.style.clipPath = this.on.style.webkitClipPath = `inset(2px ${(PILL.w - l - this.half).toFixed(2)}px 2px ${l.toFixed(2)}px round 14px)`; }
+  go(side) { this.b.forEach((b, i) => b.setAttribute('aria-pressed', i === side)); if (this.q == null || still || this.q === side) return this.stand(side); const a = this.q, t = this.token = {}; run(260, (x) => { if (!this.e.isConnected || this.token !== t) return false; this.stand(mix(a, side, 1 - (1 - x) ** 3)); }); }
+  nudge() { const s = this.p.side, t = this.token = {}; run(320, (x) => { if (!this.e.isConnected || this.token !== t) return false; const d = .13 * Math.sin(Math.PI * x) * (1 - x * .35); this.stand(s ? 1 - d : d); }, () => this.stand(this.p.side)); }
+  /* The paper goes with it: the other side is laid down unseen, and comes as far as the wood has been pushed. */
+  lay(to) { if (this.to === to) return; const L = this.p.leaf; this.to = to; L.moving = true; L.fly.width = L.cw; L.fly.height = L.ch; L.fly.style.opacity = 0; const c = L.ctx(L.fly); if (to) L.writing(c); else lines(c, L.pic(), L.upto()); this.t = +L.trace.style.opacity; this.l = +L.sigs[1].style.opacity || 0; }
+  step(x) { const L = this.p.leaf, q = smooth(x); this.stand(this.to ? x : 1 - x); L.base.style.opacity = 1 - q; L.fly.style.opacity = q; L.trace.style.opacity = mix(this.t, this.to ? 1 : 0, q); L.lit(this.l * (1 - q)); }
+  land(yes) { const L = this.p.leaf; if (yes) { L.side = L.s = this.to; L.plain = !!this.to; L.v = null; } this.to = null; this.x = 0; L.moving = false; L.rest(); }
+  over(to, done) { const a = this.x; this.token = null; this.lay(to); run(90 + 210 * (1 - a), (t) => { if (!this.e.isConnected) return false; this.step(a + (1 - a) * (1 - (1 - t) ** 3)); }, () => { this.land(true); done(); }); }
+}
+const OVER = { pill: Pill, sheet: Sheet, folder: Folder, fold: Corner, cord: Cord, hold: Hold, word: Word, tabs: Today };

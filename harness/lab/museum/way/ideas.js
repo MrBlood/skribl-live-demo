@@ -1,6 +1,7 @@
 const DOCS = {}; SEVEN.forEach((d) => { DOCS[d.id] = { drawn: d.drawn }; });
 const ME = { name: { s: SIGN.name.map((s) => s.map(([x, y]) => [x + 118, y - 30])), wide: 237 }, drawn: null, place: null, low: 66 };      // (the drawing stands high on the paper here, where it can be seen under the words)
 const IDEAS = [
+  { id: 'pill', pic: 'pill', name: 'The pill', go: 'Push it across, or touch a word.', what: 'Your idea, in the bar where it says blooby. The drawing fades under your finger as you push. Nothing stands above the paper, so the paper’s a little bigger.', but: 'While you’re drawing, the timer takes that side of the bar, as it does now. Press Done, and the pill’s back.' },
   { id: 'sheet', pic: 'sheet', name: 'The sheet behind', go: 'Touch Bloob, on the sheet behind.', what: 'Two sheets of paper. The one at the back is the other side, and it comes to the front when you touch it.', but: 'While you’re drawing, nothing says “Pad”.' },
   { id: 'folder', pic: 'folder', name: 'A real folder', go: 'Touch Bloob.', what: 'Your folder tab, made more like a folder. It stands at the corner, one with the paper’s edge, and you can see the other half behind it.', but: 'It’s the closest to what you have.' },
   { id: 'fold', pic: 'fold', name: 'The turned corner', go: 'Touch the corner.', what: 'A corner of the paper is folded over, with Bloob on its back. Touch it, and the whole sheet peels away. Nothing stands above the paper, so the paper’s a little bigger.', but: 'It sits in a corner of your drawing, so it would lie flat while your pen’s down.' },

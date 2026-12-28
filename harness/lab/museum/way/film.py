@@ -10,7 +10,7 @@ with sync_playwright() as pw:
     for d in ONLY:
         q.evaluate("(d) => { MOCK.show(MOCK.IDEAS.findIndex(x => x.id === d), 1); }", d); q.wait_for_function("() => MOCK.live.phone", timeout=5000); q.wait_for_timeout(500); q.evaluate("() => { const p = MOCK.live.phone; p.text = 'She likes the door.'; Object.assign(p.leaf.d, p.lay(), { text: p.text }); const r = document.querySelector('.ph').getBoundingClientRect(); scrollTo(0, r.top + scrollY); }"); q.wait_for_timeout(200)
         for way in ((1, 0) if BACK else (1,)):
-            ms = {"sheet": 56, "fold": 78, "word": 64, "cord": 60, "folder": 40, "hold": 40, "tabs": 40}[d]; S = []; q.evaluate("(s) => { HOLD(true); [...document.querySelectorAll(`.ph [data-side='${s}']`)].find(e => e.getBoundingClientRect().width && !e.closest('.keys')).click(); FRAME(0); }", way)
+            ms = {"pill": 30, "sheet": 56, "fold": 78, "word": 64, "cord": 60, "folder": 40, "hold": 40, "tabs": 40}[d]; S = []; q.evaluate("(s) => { HOLD(true); [...document.querySelectorAll(`.ph [data-side='${s}']`)].find(e => e.getBoundingClientRect().width && !e.closest('.keys')).click(); FRAME(0); }", way)
             for n in range(12): S.append(Image.open(io.BytesIO(q.locator(".ph").screenshot())).convert("RGB").crop((0, 60, 804, 1300)).resize((268, 413), Image.LANCZOS)); q.evaluate("(ms) => { FRAME(ms); }", ms)
             q.evaluate("() => HOLD(false)"); q.wait_for_timeout(1400); rows.append(S)
     o = Image.new("RGB", (12 * 274 - 6, len(rows) * 419 - 6), "#777")
