@@ -82,9 +82,11 @@
 body.has-two .app { padding-top: 46px; }
 @media (max-width: 640px) { body.has-two.has-home .app { padding-top: calc(env(safe-area-inset-top, 0px) + 80px); } }
 @media (max-height: 480px) { body.has-two .app { padding-top: 36px; } }
+/* (What lies on the paper stays under the tab that is up, which lies over the paper's line.) */
+body.has-two .canvas-wrap { isolation: isolate; }
 .two-line { display: contents; }
 .two-line[hidden] { display: none; }
-.canvas-wrap > .skribl-inline.is-words.is-words { inset: auto; left: 50%; top: 50%; width: var(--dw, 100%); height: var(--dh, 100%); transform: translate(-50%, -50%); z-index: 2; display: block; overflow: hidden; background: inherit; border-radius: inherit; box-shadow: inherit; }
+.canvas-wrap > .skribl-inline.is-words.is-words { inset: 0; margin: auto; width: var(--dw, 100%); height: var(--dh, 100%); z-index: 2; display: block; overflow: hidden; background: inherit; border-radius: inherit; box-shadow: inherit; }
 /* (The frame's line is within it, so the words' paper has it too, over them.) */
 .canvas-wrap > .is-words::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inherit; pointer-events: none; }
 .canvas-wrap > .skribl-inline.is-words.is-words[hidden] { display: none; }

@@ -179,8 +179,8 @@ class See:
         if who:
             self.ctx.add_cookies([{"name": security.COOKIE, "value": cookie(who), "url": BASE}])
         self.pg = self.ctx.new_page()
-        self.asked = []
-        self.pg.on("request", lambda r: self.asked.append(r.url.split(BASE)[-1]) if "bloob.json" in r.url else None)
+        self.asked, self.files = [], []
+        self.pg.on("request", lambda r: self.asked.append(r.url.split(BASE)[-1]) if "bloob.json" in r.url else self.files.append(r.url.split("/")[-1].split("?")[0]) if r.resource_type in ("script", "stylesheet") else None)
         self.pg.on("pageerror", lambda e: ERRS.append(f"{e} @ {self.pg.url}"[:300]))
         self.pg.on("console", lambda m: ERRS.append(f"console: {m.text[:200]} @ {self.pg.url}") if m.type == "error" and "Failed to load resource" not in m.text else None)
         if before:
@@ -331,14 +331,24 @@ with sync_playwright() as pw:
         g = s.run("""() => { const r = T.getBoundingClientRect(), f = E.getBoundingClientRect(), S = [...T.children].filter((c) => c.matches('.mode-side')), c = (e) => getComputedStyle(e);
           return { tab: [r.left, r.right, r.bottom], paper: [f.left, f.right, f.top], words: S.map((x) => x.textContent.trim()), wide: S.map((x) => x.offsetWidth), pressed: S.map((x) => x.getAttribute('aria-pressed')), names: S.map((x) => x.getAttribute('aria-label')),
             ink: S.map((x) => c(x).color), on: c(S[0].querySelector('.ms-join')).fill, off: c(S[1].querySelector('.ms-body')).fill, ground: c(E).backgroundColor,
-            over: S.map((x) => { const q = x.getBoundingClientRect(); return document.elementFromPoint(q.left + q.width / 2, q.top - 6) === x; }), line: T.closest('.post-card').querySelector('.post-words, .post-head').getBoundingClientRect().bottom, whole: f.top }; }""")
+            comes: c(T).animationName, over: S.map((x) => { const q = x.getBoundingClientRect(); return document.elementFromPoint(q.left + q.width / 2, q.top - 6) === x; }), line: T.closest('.post-card').querySelector('.post-words, .post-head').getBoundingClientRect().bottom, whole: f.top }; }""")
         r2 = [contrast(rgb(g["ink"][0]), rgb(g["on"])), contrast(rgb(g["ink"][1]), rgb(g["off"]))]
         check("Skribl and Bloob, one width, in the paper's middle; the drawing's is up, in the paper's own colour, and both words read (7 and 4.5 to 1 or more)",
               g["words"] == ["Skribl", "Bloob"] and g["wide"][0] == g["wide"][1] and near(sum(g["tab"][:2]), sum(g["paper"][:2]), 1.5) and 0 <= g["paper"][2] - g["tab"][2] <= 1 and g["on"] == g["ground"] and g["pressed"] == ["true", "false"]
               and r2[0] >= 7 and r2[1] >= 4.5, json.dumps([g, r2]))
-        check("...a finger has them from eight pixels over their heads, and the words of the post over them are clear of them", all(g["over"]) and g["tab"][2] - 28 >= g["line"] - .5, json.dumps(g))
+        check("...a finger has them from eight pixels over their heads, the words of the post over them are clear of them, and they come up gently", all(g["over"]) and g["tab"][2] - 28 >= g["line"] - .5 and g["comes"] == "two-come", json.dumps(g))
         high = [s.pg.evaluate("(q) => document.querySelector(q).getBoundingClientRect().height", f'.post-card[data-post="{p}"]') for p in (A, N)]
         s.close()
+        s = See(b)
+        s.pg.goto(BASE + "/p/" + N)
+        s.pg.wait_for_function("() => { const p = document.querySelector('.post-page [data-skribl-inline]')._skriblInline; return p && p.state().elapsedMs > 0; }")
+        mine = {"papertabs.css", "papertabs.js", "twosides.js", "bloobwatch.js", "linksides.js"}
+        none = sorted(mine & set(s.files))
+        s.close()
+        s = See(b).page(A)
+        some = sorted(mine & set(s.files))
+        s.close()
+        check("a page of drawings with nothing on their backs is asked for nothing of it", none == [] and some == ["bloobwatch.js", "papertabs.css", "papertabs.js", "twosides.js"], json.dumps([none, some]))
         tops = []
         for js in (True, False):
             for p in (A, N):
@@ -360,11 +370,14 @@ with sync_playwright() as pw:
         was, asked = s.look(), len(s.asked)
         s.pg.evaluate("""(q) => { const T = document.querySelector(q + ' [data-skribl-two]'); window.G = []; new MutationObserver(() => { const m = T.querySelector('.mode-move'); if (!m || window.G.length) return; window.G.push(0);
           requestAnimationFrame(() => requestAnimationFrame(() => { const w = T._two.words(); window.G = [m.getAnimations().length, w.box.getAnimations().length, T.nextElementSibling.firstElementChild.getAnimations().length]; })); }).observe(T, { childList: true }); }""", s.q)
+        s.pg.evaluate("(q) => { const t = document.querySelector(q + ' [data-skribl-two] > [data-side=bloob]'); t.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); }", s.q)
+        s.pg.wait_for_timeout(80)
+        ahead = len(s.asked)
         s.press("bloob")
         now, moved, whole = s.look(), s.pg.evaluate("() => window.G"), s.ink()
-        check("on Home the words are asked for once somebody presses, and never before", asked == 0 and len(s.asked) == 1 and s.asked[0].endswith(f"/s/{a_sid}/bloob.json"), json.dumps(s.asked))
+        check("on Home the words are asked for as a finger comes down on their tab, once, and never before", asked == 0 and ahead == 1 and len(s.asked) == 1 and s.asked[0].endswith(f"/s/{a_sid}/bloob.json"), json.dumps(s.asked))
         check("...the paper's own tab glides to the word pressed, the drawing going aside with it and the words coming, all under way two frames on", moved == [1, 1, 1], json.dumps(moved))
-        check("...and there they are, whole and still, as the drawing was: the card the height it was, its post not opened", now["words"] and now["state"] == "idle" and whole > 900 and now["card"] == was["card"] and now["top"] == was["top"] and now["url"] == "/" and now["says"] is None, json.dumps([was, now, whole]))
+        check("...and there they are, whole and still, as the drawing was: the card the height it was, its post not opened", now["words"] and now["state"] == "idle" and whole > 900 and now["card"] == was["card"] and now["top"] == was["top"] and now["url"] == "/" and now["says"] is None and now["over"] == 0, json.dumps([was, now, whole]))
         on = s.run("() => { const r = E.getBoundingClientRect(), hit = [[.5, .93], [.5, .5], [.1, .1], [.9, .9]].map(([x, y]) => document.elementFromPoint(r.left + r.width * x, r.top + r.height * y)); return hit.map((e) => !!e.closest('.is-words') && !e.closest('button')); }")
         check("...nothing lies on them: no Play, where a drawing has its own", on == [True] * 4, json.dumps(on))
         s.tap()
@@ -397,14 +410,14 @@ with sync_playwright() as pw:
         s.pg.evaluate("() => { window.H = []; document.addEventListener('skribl:ended', (e) => H.push(e.target.className)); document.addEventListener('skribl:turned', (e) => H.push(e.detail.side)); }")
         s.pg.wait_for_timeout(900)
         n, ahead = plays(), len(s.asked)
-        s.pg.evaluate("(q) => { " + AT + " window.F = []; T.addEventListener('click', () => { requestAnimationFrame(function go() { const w = T._two.words(); if (w && !w.box.hidden) F.push([T._two.side(), Math.round(w.player.state().elapsedMs), w.player.state().state]); if (F.length < 45) requestAnimationFrame(go); }); }); }", s.q)
+        s.pg.evaluate("(q) => { " + AT + " window.F = []; T.addEventListener('click', () => { requestAnimationFrame(function go() { const w = T._two.words(); if (w && !w.box.hidden) F.push([T._two.side(), Math.round(w.player.state().elapsedMs), w.player.state().state, w.row.getAnimations().length]); if (F.length < 45) requestAnimationFrame(go); }); }); }", s.q)
         s.press("bloob")
         first = s.ink()
         s.until("P.state().state === 'playing' && P.state().elapsedMs > 1200")
         frames, half = s.pg.evaluate("() => F"), s.ink()
         coming = [f for f in frames if f[0] == "skribl"]
         check("where a drawing draws itself, its words write themselves: asked for ahead of the press, the paper comes clean, and they begin once it is there",
-              ahead == 1 and len(s.asked) == 1 and len(coming) > 5 and all(f[1] == 0 for f in coming) and first < half and s.look()["state"] == "playing", json.dumps([ahead, frames[:3], frames[-2:], first, half]))
+              ahead == 1 and len(s.asked) == 1 and len(coming) > 5 and all(f[1] == 0 for f in coming) and first < half and s.look()["state"] == "playing" and coming[2][3] == 1, json.dumps([ahead, frames[:3], frames[-2:], first, half]))
         check("...said under the paper as a drawing's is", re.match(r"Written in \d+ sec ?· ?watching at 1×$", s.look()["says"] or ""), json.dumps(s.look()))
         s.run("() => P.setRate(16)")
         s.until("P.state().state !== 'playing'")
@@ -456,7 +469,8 @@ with sync_playwright() as pw:
         s.pg.mouse.up()
         s.pg.wait_for_timeout(120)
         z = [s.pg.evaluate("() => String(getSelection())"), s.look()["state"]]
-        check("...a drag that chooses some is not a tap on the paper", len(z[0]) > 5 and POEM.startswith(z[0].strip()[:6]) and z[1] == "idle", json.dumps(z))
+        moved_ = s.look()
+        check("...a drag that chooses some is not a tap on the paper, nor a finger on the drawing under it", len(z[0]) > 5 and POEM.startswith(z[0].strip()[:6]) and z[1] == "idle" and moved_["ms"] == 0 and moved_["dms"] == 0, json.dumps([z, moved_]))
         s.pg.evaluate("() => getSelection().removeAllRanges()")
         role = s.run("() => [E.getAttribute('role'), E.getAttribute('tabindex'), E.getAttribute('aria-label'), [...E.children].filter((c) => c !== W.box).every((c) => c.inert), W.box.getAttribute('role'), W.box.getAttribute('aria-label')]")
         s.run("() => T.querySelector('[data-side=bloob]').focus()")
@@ -481,8 +495,8 @@ with sync_playwright() as pw:
         s = See(b, **PHONE).home(L)
         s.press("bloob")
         z = s.look()
-        c = s.run("() => [P.el.querySelector('canvas').width * P.el.querySelector('canvas').height, W.laid.strokes.reduce((n, x) => n + x.pts.length, 0), W.box.querySelectorAll('.skribl-words-line').length]")
-        check("a song is all there, from its first line, the rest under the paper's foot to push up, in a picture a phone will draw", z["over"] > 300 and z["at"] == 0 and c[0] <= 12.1e6 and c[2] >= 40 and c[1] < 40 * len(SONG), json.dumps([z, c]))
+        c = s.run("() => [P.el.querySelector('canvas').width * P.el.querySelector('canvas').height, W.laid.strokes.reduce((n, x) => n + x.pts.length, 0), W.box.querySelectorAll('.skribl-words-line').length, P.state().copies]")
+        check("a song is all there, from its first line, the rest under the paper's foot to push up, in a picture a phone will draw", z["over"] > 300 and z["at"] == 0 and c[0] <= 12.1e6 and c[2] >= 40 and c[1] < 40 * len(SONG) and c[3] == 0, json.dumps([z, c]))
         s.run("() => { W.view.scrollTop = 200; }")
         check("...pushed up it stays", near(s.look()["at"], 200))
         s.run("""() => { window.V = []; P.setRate(16); P.play(); requestAnimationFrame(function go() { const ms = P.state().elapsedMs, L = W.laid.lines, k = W.view.firstElementChild.clientWidth / W.laid.page[0]; let n = 0; for (let i = 0; i < L.length && L[i].from <= ms; i++) n = i;
@@ -499,6 +513,24 @@ with sync_playwright() as pw:
         s.pg.wait_for_timeout(1300)
         z = s.look()
         check("...and a hand that has pushed it is not fought: it stays where it was put while they are written on", z["state"] == "playing" and z["at"] == 0, json.dumps([z, r]))
+        s.close()
+        F, f_sid = post("Nearly all a paper holds.", write("\n".join([SONG] * 4)[:4900], {"style": "print"}, TALL), size=TALL)
+        s = See(b, **{**PHONE, "device_scale_factor": 3}).home(F)
+        s.press("bloob")
+        c = s.run("() => { const c = P.el.querySelector('canvas'); return [c.width * c.height, W.view.scrollHeight / W.view.clientHeight]; }")
+        check("a paper written nearly full is in one picture still, no bigger than a phone will draw at all", 9e6 < c[0] <= 12.1e6 and c[1] > 10, json.dumps(c))
+        s.close()
+        E_, e_sid = post("A cat.", write("First line\nMoss \U0001f408 is here", {"style": "print"}))
+        s = See(b).home(E_)
+        s.press("bloob")
+        z = s.run("() => [...W.box.querySelectorAll('.skribl-words-type')].map((e) => { const r = e.getBoundingClientRect(), f = E.getBoundingClientRect(); return [e.textContent, getComputedStyle(e).visibility, getComputedStyle(e).color, r.left > f.left && r.right < f.right && r.top > f.top && r.bottom < f.bottom, r.width > 6]; })")
+        s.run("() => { P.play(); }")
+        s.until("P.state().elapsedMs > 150")
+        h = s.run("() => [getComputedStyle(W.box.querySelector('.skribl-words-type')).visibility, W.laid.lines[1].from, P.state().elapsedMs]")
+        s.until("P.state().state !== 'playing'", timeout=30000)
+        s.pg.wait_for_timeout(80)
+        d = s.run("() => getComputedStyle(W.box.querySelector('.skribl-words-type')).visibility")
+        check("a character no lettering has is there in the phone's own face, where it was typed, and comes with its line as they are written", len(z) == 1 and z[0][0] == "\U0001f408" and z[0][1] == "visible" and not z[0][2].endswith(", 0)") and z[0][3] and z[0][4] and h[0] == "hidden" and h[2] < h[1] and d == "visible", json.dumps([z, h, d]))
         s.close()
 
     @part(7)
@@ -541,7 +573,8 @@ with sync_playwright() as pw:
             band = "() => { const q = document.querySelector('.player-bar'), v = (e) => { const r = e.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (e === h || e.contains(h)); }; return { play: q.querySelector('.primary').getAttribute('aria-label'), seen: v(q.querySelector('.primary')), says: q.querySelector('.rl-text').textContent.replace(/long pauses skipped.*/, '').replace(/\\s+/g, ' ').trim(), dur: q.querySelector('.player-time > span:last-child').textContent, ink: getComputedStyle(q.querySelector('.player-time > span')).color, n: q.querySelectorAll('.player-progress').length }; }"
             p = s.pg.evaluate(band)
             total = s.look()["total"]
-            check("...turned over there its own controls are the words': over them, in ink that reads on the ground it is on, and pressed they hold them", p["play"] == "Pause" and p["seen"] and p["says"].startswith("Written in") and p["n"] == 1 and near(sum(int(v) * m for v, m in zip(p["dur"].split(":"), (60, 1))), total / 1000, 1.01)
+            g["ground"] = s.run("() => getComputedStyle(E.parentNode).backgroundColor")
+            check("...turned over there its own controls are the words': over them, in ink that reads on the ground it is on, and pressed they hold them", g["ground"] == g["page"] and p["play"] == "Pause" and p["seen"] and p["says"].startswith("Written in") and p["n"] == 1 and near(sum(int(v) * m for v, m in zip(p["dur"].split(":"), (60, 1))), total / 1000, 1.01)
                   and contrast(rgb(p["ink"]), rgb(g["own"] if s.touch else g["ground"])) >= 4.5, json.dumps([p, total, g["ground"]]))
             s.pg.locator(".player-bar .primary").click()
             s.pg.wait_for_timeout(150)
@@ -599,6 +632,12 @@ with sync_playwright() as pw:
         s.pg.wait_for_timeout(350)
         g = s.run("() => { const f = E.getBoundingClientRect(); return [...E.querySelectorAll('.db-end button')].map((x) => { const r = x.getBoundingClientRect(); return [r.left - f.left, f.right - r.right, f.bottom - r.bottom, r.top - f.top]; }); }")
         check("...and a tall drawing, narrower for them, has what is said at its end whole inside it", len(g) == 2 and all(min(x) >= 4 for x in g), json.dumps(g))
+        fits = "() => { const c = T.closest('.post-card').getBoundingClientRect(), f = E.getBoundingClientRect(), h = T.closest('.post-card').querySelector('.post-head').getBoundingClientRect(), k = document.querySelector('[data-wt-chip]').getBoundingClientRect(); return [T.getBoundingClientRect().top - k.bottom, h.top - f.bottom, f.width / f.height]; }"
+        one = s.run(fits)
+        s.pg.evaluate("(q) => { const d = document.createElement('div'); d.className = 'db-peek'; d.style.height = '44px'; document.querySelector(q).append(d); }", s.q)
+        s.pg.wait_for_timeout(200)
+        two = s.run(fits)
+        check("...and stands whole between what is over it and whose it is, with friends' answers under its words or without", all(x[0] >= -.5 and x[1] >= 0 and near(x[2], TALL[0] / TALL[1], .01) for x in (one, two)), json.dumps([one, two]))
         s.close()
 
     @part(10)
@@ -703,6 +742,30 @@ with sync_playwright() as pw:
                 tops.append([z["paper"][1], z["tall"], z["tab"] and round(z["paper"][1] - z["tab"][3], 1), z["tab"] and round(sum(z["tab"][::2]) - sum(z["paper"][::2]), 1), z["tab"] and round(z["tab"][1] - home, 1)])
                 s.close()
         check("...the tabs stand on the paper's edge in its middle, in room of their own over it, and the page is no taller than its screen", all(x[0] - y[0] >= 10 for x, y in zip(tops[:2], tops[2:])) and all(x[1] <= 0 for x in tops) and all(x[2] == 0 and abs(x[3]) <= 1 for x in tops[:2]) and tops[0][4] >= 0, json.dumps(tops))
+        # Nothing between a tab and its paper, and the paper's own line round it, whichever side is up.
+        off = {}
+        for scheme in ("light", "dark"):
+            for k in (1, 2):
+                s = link(a_sid, color_scheme=scheme, **{**DESK, "device_scale_factor": k})
+                s.pg.wait_for_function("() => { const t = document.querySelector('[data-skribl-two]'); return t._two && !t.getAnimations().length && document.querySelector('.canvas-wrap').classList.contains('light-bg') && !document.querySelector('.canvas-wrap').getAnimations().length; }")
+                s.pg.wait_for_timeout(60)
+                edge = []
+                for side in ("skribl", "bloob"):
+                    if side == "bloob":
+                        s.press("bloob")
+                        s.pg.wait_for_timeout(150)
+                    r = s.pg.evaluate("() => { const f = document.querySelector('.canvas-wrap').getBoundingClientRect(); return [f.left, f.top, f.height, [...document.querySelectorAll('[data-skribl-two] > .mode-side')].map((c) => { const q = c.getBoundingClientRect(); return [q.left + q.width / 2 - 20, c.classList.contains('on')]; })]; }")
+                    im = s.shot()
+                    for x, on in r[3]:
+                        col = [im.getpixel((int(x * k), round(r[1] * k) + d)) for d in range(int(-4 * k), int(4 * k))]
+                        bad_ = [c for c in col if (sum(abs(c[j] - col[-1][j]) for j in range(3)) > 14 if on else sum(c) < min(sum(col[0]), sum(col[-1])) - 150)]
+                        if bad_:
+                            off[f"{scheme} {k} {side} {'on' if on else 'off'}"] = bad_[:3]
+                    edge.append(im.getpixel((round(r[0] * k), round((r[1] + r[2] / 2) * k))))
+                if sum(abs(p - q) for p, q in zip(*edge)) > 12:
+                    off[f"{scheme} {k} edge"] = edge
+                s.close()
+        check("...with nothing between a tab and its paper, and the paper's own line round it whichever side is up", not off, json.dumps(off))
         s = link(a_sid)
         s.pg.wait_for_function("() => document.querySelector('[data-skribl-two]')._two")
         s.press("bloob")
@@ -712,6 +775,7 @@ with sync_playwright() as pw:
         s.pg.click("#playerPlayBtn")
         s.until("P.state().elapsedMs > 600")
         a = s.pg.evaluate(LINK)
+        a["pen"] = s.run("() => { const n = W.box.querySelector('.skribl-inline-nib'), c = getComputedStyle(n), r = n.getBoundingClientRect(), f = document.querySelector('.canvas-wrap').getBoundingClientRect(); return [c.position, +c.opacity > 0, r.width > 3, r.left > f.left && r.right < f.right && r.top > f.top && r.bottom < f.bottom]; }")
         s.pg.click("#playerPlayBtn")
         s.pg.wait_for_timeout(200)
         h = s.pg.evaluate(LINK)
@@ -721,7 +785,7 @@ with sync_playwright() as pw:
         s.pg.click("#playerLoopBtn")
         s.pg.wait_for_timeout(80)
         lp = s.pg.evaluate(LINK)
-        check("...the page's own Play writes them and holds them, Restart begins them again, and Loop is theirs", a["play"] == "Pause" and a["words"]["state"] == "playing" and h["play"] == "Play" and h["words"]["state"] == "paused" and g["words"]["state"] == "playing" and g["words"]["ms"] < h["words"]["ms"] and lp["words"]["loop"] and lp["loop"] == "true", json.dumps([a, h, g, lp]))
+        check("...the page's own Play writes them, the pen's dot at the line, and holds them, Restart begins them again, and Loop is theirs", a["pen"] == ["absolute", True, True, True] and a["play"] == "Pause" and a["words"]["state"] == "playing" and h["play"] == "Play" and h["words"]["state"] == "paused" and g["words"]["state"] == "playing" and g["words"]["ms"] < h["words"]["ms"] and lp["words"]["loop"] and lp["loop"] == "true", json.dumps([a, h, g, lp]))
         r = s.pg.locator(".two-line .player-progress:visible").bounding_box()
         s.pg.mouse.click(r["x"] + r["width"] * .5, r["y"] + r["height"] / 2)
         s.pg.wait_for_timeout(200)

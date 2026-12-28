@@ -36,18 +36,19 @@
     var T = global.SkriblPaperTabs, bloob = tabs.querySelector('[data-side="bloob"]'), stays = o && o.stays || [];
     if (!T || !line || tabs._two) return;
     tabs.classList.toggle('is-in', !!(o && o.inside));
-    var up = 0, want = 0, going = false, B = null, coming = null, seen = false, ran = [false, false], fill, ink, fit = null;
+    var up = 0, want = 0, going = false, B = null, coming = null, seen = false, ran = [false, false], fill, ink, edge, fit = null;
     tabs._two = { side: function () { return up ? 'bloob' : 'skribl'; }, words: function () { return B; } };
 
     /* ---- Where they stand: on the paper's edge, in its middle, and in its colour ---- */
     function dress() {
-      var cs = global.getComputedStyle(el), c = rgb(cs.backgroundColor), ring = /rgba?\([^)]+\)/.exec(cs.boxShadow), s = tabs.style;
+      var cs = global.getComputedStyle(el), c = rgb(cs.backgroundColor), line = /rgba?\([^)]+\)/.exec(edge = cs.boxShadow), wide = /0px 0px 0px ([\d.]+)px/.exec(edge), s = tabs.style;
       if (!s.getPropertyValue('--tab-fill') && c) s.setProperty('--tab-fill', 'rgb(' + c.slice(1).join(', ') + ')');
       c = rgb(global.getComputedStyle(tabs.querySelector('.ms-join')).fill) || [0, 246, 242, 234];
       fill = 'rgb(' + [c[1], c[2], c[3]].join(', ') + ')';
       ink = T.ink([+c[1], +c[2], +c[3]]);
       s.setProperty('--tab-ink', ink);
-      s.setProperty('--tab-line', ring ? ring[0] : cs.borderTopColor);
+      s.setProperty('--tab-line', line ? line[0] : cs.borderTopColor);
+      T.cut(tabs, wide ? +wide[1] : 0);      // (the one that is up lies over the paper's own line: a hair on a post, a whole pixel round light paper on the link page)
     }
     /* ON A WHOLE PIXEL (the page's own, so on any screen's): a card's paper stands where its words end, on a fraction of one. There a tab and its
        paper are each rounded their own way, and a dark hairline stood between them; and an iPhone draws a picture that moves up to a pixel from
@@ -58,14 +59,17 @@
       var f = el.getBoundingClientRect(), y = f.top + global.pageYOffset, off = Math.round(y) - y;
       if (!on || !f.width) return;
       if (Math.abs(off) > .01) el.style.top = off.toFixed(3) + 'px';
-      var h = on.getBoundingClientRect(), edge = o && o.inside ? 0 : parseFloat(global.getComputedStyle(tabs.querySelector('.ms-line')).strokeWidth) || 1;
+      var h = on.getBoundingClientRect(), out = o && o.inside ? 0 : parseFloat(global.getComputedStyle(tabs.querySelector('.ms-line')).strokeWidth) || 1;
       tabs.style.left = Math.round(f.left + f.width / 2 - tabs.offsetWidth / 2) - h.left - on.clientLeft + on.scrollLeft + 'px';
-      tabs.style.top = f.top + off - tabs.offsetHeight - edge - h.top - on.clientTop + on.scrollTop + 'px';
+      tabs.style.top = f.top + off - tabs.offsetHeight - out - h.top - on.clientTop + on.scrollTop + 'px';
     }
     // (A wrapped one shows its paper first, and nothing of what is on its back: they come once it is opened.)
     function show() {
-      if (tabs.hidden && !el.classList.contains('is-wrapped')) { tabs.hidden = false; dress(); T.cut(tabs); }
-      if (!tabs.hidden) place();
+      if (tabs.hidden && el.classList.contains('is-wrapped')) return;
+      var first = tabs.hidden;
+      tabs.hidden = false;
+      if (first || edge !== global.getComputedStyle(el).boxShadow) dress();
+      place();
     }
 
     /* ---- The words ---- */
@@ -132,7 +136,7 @@
         return e;
       }
       L.lines.forEach(function (r) {
-        var e = span('skribl-words-line', text.slice(r.at[0], r.at[1]).replace(/\s+$/, '') || '\u200b', r.x, r, '');
+        var e = span('skribl-words-line', text.slice(r.at[0], r.at[1]).replace(/\s+$/, ''), r.x, r, '');
         e._at = r.at[0]; e._wide = r.wide;
         at.push(e);
         r.type.forEach(function (q) { span('skribl-words-type', q[0], r.x + q[1] / 1000 * L.cap, r, ';color:' + L.ink)._from = r.from; });
@@ -196,7 +200,7 @@
           if (fit) fit();
         }
         lineTo(k);
-        T.glide({ tabs: tabs, frame: el, sides: [el.querySelector('canvas') || el.firstElementChild, B.box], stays: stays, still: still.matches }, up, k, function () {
+        T.glide({ tabs: tabs, frame: el, sides: [el.querySelector('canvas') || el.firstElementChild, B.box], still: still.matches }, up, k, function () {
           going = false; up = k;
           T.set(tabs, k);
           reach(k);
@@ -246,9 +250,9 @@
     }
     watched();
     new global.MutationObserver(watched).observe(el, { attributes: true, attributeFilter: ['class'] });
+    el.addEventListener('transitionend', function (e) { if (e.target === el) show(); });      // (its line may change as its drawing comes: the link page's)
     if (global.ResizeObserver) { var ro = new global.ResizeObserver(function () { show(); if (up && fit) fit(); }); ro.observe(el); ro.observe(el.parentNode); }
-    function again() { if (!tabs.hidden) { dress(); T.cut(tabs); place(); } }
-    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(again);
+    function again() { if (!tabs.hidden) { dress(); place(); } }
     global.addEventListener('resize', again);
     // The page's other light: the paper's line is another.
     new global.MutationObserver(again).observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });

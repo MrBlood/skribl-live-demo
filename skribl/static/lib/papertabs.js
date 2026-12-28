@@ -3,13 +3,13 @@
  * (lib/modetab.js stands them on the frame, lib/bloobside.js turns it over) and the Post sheet's picture (lib/postsheet.js).
  * What they look like is styles.css's (TWO TABS).
  *
- *   SkriblPaperTabs.cut(tabs)       each `.mode-side` in `tabs` as wide as the wider word asks, and its shape cut to it
+ *   SkriblPaperTabs.cut(tabs, deep) each `.mode-side` in `tabs` as wide as the wider word asks, and its shape cut to it; `deep`: how wide the paper's own
+ *                                   line is, in px, where that is more than the tabs' (light paper on the link page)
  *   SkriblPaperTabs.ink([r, g, b])  the word's colour on that paper
  *   SkriblPaperTabs.glide(o, from, to, done) -> end()   from side `from` (0, 1) to side `to`; `end()` lands it now, null where it has landed
  *       o.tabs, o.frame       the tabs, and the paper they stand on
  *       o.sides               [the drawing's layer, the words'], each over the whole of the paper
  *       o.along               what belongs to the drawing outside the paper (Flip's pages): it goes as the drawing goes, fading
- *       o.stays               what lies on the paper and is not the drawing's (the link page's own x)
  *       o.still               no motion is wanted
  */
 (function (global) {
@@ -40,7 +40,7 @@
   // the next, a soft line over a crisp one). So the shape goes down half a line: its top line is the tab's first row, and its foot lands in the
   // middle of the paper's edge line, which lies just inside the paper. The one you are on is laid over that line, so nothing stands
   // between it and its paper; the other ends above it.
-  function cut(tabs) {
+  function cut(tabs, deep) {
     var pair = both(tabs);
     pair.forEach(function (b) { b.style.width = ''; });
     // (As laid out: a sheet on its way up is drawn a little small.)
@@ -54,7 +54,7 @@
       v.setAttribute('viewBox', '0 0 ' + w + ' ' + h); v.setAttribute('width', w); v.setAttribute('height', h);
       at('.ms-body').setAttribute('d', d + 'Z');
       // (Over the paper's own edge and a little more: laid just on it, an iPhone's engine left a sixth of the line showing across the foot, now and then.)
-      at('.ms-join').setAttribute('d', d + 'V' + (h + e) + 'H0Z'); at('.ms-join').setAttribute('transform', half);
+      at('.ms-join').setAttribute('d', d + 'V' + (h + Math.max(e, deep || 0)) + 'H0Z'); at('.ms-join').setAttribute('transform', half);
       at('.ms-line').setAttribute('d', d); at('.ms-line').setAttribute('transform', half);
       at('.ms-light').setAttribute('d', 'M' + h * .75 + ' ' + (Math.round(1.1 / e) + .5) * e + 'H' + (w - h * .75));
       at('.ms-foot').setAttribute('d', 'M0 ' + (h - e / 2) + 'H' + w);
@@ -70,7 +70,7 @@
    * motion wanted it is simply the other side. */
   function glide(o, from, to, done) {
     var pair = both(o.tabs), w = pair[0].offsetWidth, at = pair.map(function (b) { return b.offsetLeft; }), way = to ? -1 : 1;
-    var layer = o.sides[0], words = o.sides[1], along = o.along || [], stays = o.stays || [];
+    var layer = o.sides[0], words = o.sides[1], along = o.along || [];
     if (o.still || !words.animate || !w) { done(); return null; }
     [layer].concat(along).forEach(function (c) { c.style.visibility = ''; });
     // The paper's own tab, on its way: its letters stay where they are, and are ink only inside it.
@@ -100,7 +100,7 @@
     ];
     // What stands on the drawing goes with it (Keep drawing, the magnifier's card): it blinked out where it stood, over a drawing already leaving.
     [].forEach.call(o.frame.children, function (c) {
-      if (c !== words && c !== layer && stays.indexOf(c) < 0 && c.getClientRects().length) runs.push(go(c, function (e) { return { translate: px(to ? way * e * far : -way * (1 - e) * far) }; }));
+      if (c !== words && c !== layer && c.getClientRects().length) runs.push(go(c, function (e) { return { translate: px(to ? way * e * far : -way * (1 - e) * far) }; }));
     });
     // ...and so does what is its own outside the frame, fading, since there is no edge there for it to go behind.
     along.forEach(function (c) {
