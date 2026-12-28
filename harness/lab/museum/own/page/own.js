@@ -47,7 +47,7 @@ const WAYS = {
       p.c[0].style.opacity = 1 - clamp(s * 1.5); $1(p.stage, '.trace').style.opacity = clamp(s * 1.6); $1(p.stage, '.lt-back').style.opacity = s; p.c[1].style.opacity = p.side === 1 ? clamp(s * 1.6 - .5) : s < 1 ? 0 : 1;
       this.nib(p, s); toggle(p, $1(p.stage, '.waits'), s);
     },
-    nib(p, s) { const [x, y] = this.spot(p, s), k = p.w / U; $1(p.stage, '.nib').style.transform = `translate(${(x * k).toFixed(2)}px,${(y * k).toFixed(2)}px)`; $1(p.stage, '.waits').style.transform = `translate(${(x * k).toFixed(2)}px,${(y * k).toFixed(2)}px)`; },
+    nib(p, s) { const [x, y] = this.spot(p, s), k = p.w / U; $1(p.stage, '.nib').style.opacity = p.typed && s === 1 ? 0 : 1; $1(p.stage, '.nib').style.transform = `translate(${(x * k).toFixed(2)}px,${(y * k).toFixed(2)}px)`; $1(p.stage, '.waits').style.transform = `translate(${(x * k).toFixed(2)}px,${(y * k).toFixed(2)}px)`; },
     tick(p) { this.nib(p, p.s); } },
 
   /* ---- 12. A line goes for a walk ---- */
@@ -61,7 +61,7 @@ const WAYS = {
     } },
 
   /* ---- 13. A wash of colour ---- */
-  wash: { ms: 1500, ease: (x) => mix(x, sine(x), .7), whole: true, paints: true,
+  wash: { ms: 1500, ease: (x) => mix(x, sine(x), .7), whole: true, paints: true, leave(p) { if (!p.side && p.under !== p.at[0]) { p.under = p.at[0]; this.paint(p, 1); } },
     html: (p) => `<div class="paper">${full(p, 'c0')}${full(p, 'fly')}</div><button type="button" class="dab" data-side="1">${cv(p, 'db', 44, 44)}</button>`,
     made(p) {
       const mk = () => { const e = document.createElement('canvas'); e.width = p.cw; e.height = p.ch; return e; }; p.look = mk(); p.body = mk(); p.c[1] = mk(); p.hand = [];
@@ -71,7 +71,7 @@ const WAYS = {
       if (!k) return paintSide(p.c[0], DRAWN, p.at[0], null, 0);
       const c = at816(p, p.look), g = c.createLinearGradient(0, 120, U, 470); g.addColorStop(0, '#6a47ec'); g.addColorStop(.5, '#6f4df0'); g.addColorStop(1, '#5f3ce0'); c.fillStyle = g; c.fillRect(0, 0, U, V);
       c.lineWidth = 2.6; c.lineCap = 'round'; for (const q of p.path) for (let h = 0; h < HAIRS; h += 1) { const d = NOISE[(h * 7 + q.n * 13) % 64] - .5; if (Math.abs(d) < .2) continue; c.strokeStyle = d > 0 ? 'rgba(255,255,255,.085)' : 'rgba(38,8,130,.16)'; hair(c, q, h, q.x0 - 60, q.x1 + 60); c.stroke(); }
-      paintOver(c, recolour(DRAWN, { '#7c5cff': '#7d5ef4', '#ff6f91': '#9a55d8' }, '#4b2cc0'), Infinity); paintOver(c, recolour(WRITTEN, {}, '#fffdf8'), wrote(p)); if (p.typed) caret(c, '#e2d9ff'); if (p.s) this.set(p, p.s);
+      paintOver(c, recolour(DRAWN, { '#7c5cff': '#7d5ef4', '#ff6f91': '#9a55d8' }, '#4b2cc0'), p.under == null ? Infinity : p.under); paintOver(c, recolour(WRITTEN, {}, '#fffdf8'), wrote(p)); if (p.typed) caret(c, '#e2d9ff'); if (p.s) this.set(p, p.s);
     },
     set(p, s) {
       const f = $1(p.stage, '.fly'), any = s > 0 || p.hand.length > 1; show(f, any); toggle(p, $1(p.stage, '.dab'), s); if (!any) return;
@@ -97,7 +97,7 @@ const DOOR = { x: 380.2, y: 372.5, z: 35.5 }, INNER = [[369.4, 353.2], [390.9, 3
 function lit(c, v, s, a) { if (a <= 0) return; c.globalAlpha = a; c.fillStyle = shade(GLOW[0], GLOW[1], s); c.beginPath(); INNER.forEach(([x, y], i) => { const X = (x - v.tx) * v.z + v.sx, Y = (y - v.ty) * v.z + v.sy; if (i) c.lineTo(X, Y); else c.moveTo(X, Y); }); c.closePath(); c.fill(); c.globalAlpha = 1; }
 function inside(c, p, s) {
   const z = Math.pow(DOOR.z, s), f = (z - 1) / (DOOR.z - 1), g = mix(s, f, .5), v = { z, tx: DOOR.x, ty: DOOR.y, sx: mix(DOOR.x, U / 2, g), sy: mix(DOOR.y, V / 2, g) };
-  c.fillStyle = PAPER; c.fillRect(0, 0, U, V); lit(c, v, smooth(part(s, .3, 1)), 1); near(c, DRAWN, Infinity, v, U, V);
+  c.fillStyle = PAPER; c.fillRect(0, 0, U, V); lit(c, v, smooth(part(s, .3, 1)), part(p.at[0], 6100, 7000)); near(c, DRAWN, p.at[0], v, U, V);
   if (z > 3 && p.at[1] > 0) { const k = z / DOOR.z; near(c, WRITTEN, p.at[1], { z: k, tx: 346, ty: 303, sx: v.sx, sy: v.sy }, U, V); if (p.typed && s === 1) { c.save(); c.translate(U / 2 - 346, V / 2 - 303); caret(c, '#7c5cff'); c.restore(); } }
 }
 

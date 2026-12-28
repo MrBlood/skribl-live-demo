@@ -9,7 +9,7 @@ class Piece {
   constructor(box, way, o) {
     Object.assign(this, { way, W: WAYS[way], told: () => {}, dark, still }, o); const W = this.W;
     this.dpr = this.desk ? Math.min(DPR, 2) : DPR; this.cw = Math.round(this.w * this.dpr); this.ch = Math.round(this.h * this.dpr); this.s = this.side = 0; this.moving = false; this.painted = [-1, -1];
-    const plays = this.plays = !!(this.plays == null ? W.plays : this.plays) && !this.desk && !this.typed; this.at = [plays && !still ? (W.goes ? END[0] - 5200 : 0) : END[0], still || W.whole ? END[1] : this.typed ? 7100 : 0]; if (this.typed) this.at[1] = 7100; this.on = plays && !still;
+    const plays = this.plays = !!(this.plays == null ? W.plays : this.plays) && !this.desk && !this.typed; this.at = [plays && !still ? END[0] - (this.box ? 7400 : 5200) : END[0], still || W.whole ? END[1] : this.typed ? 7100 : 0]; if (this.typed) this.at[1] = 7100; this.on = plays && !still;
     const e = document.createElement('div'); e.className = 'stage way-' + way; this.stage = e; e.style.cssText = `left:${this.left}px;top:${this.top}px;width:${this.w}px;height:${this.h}px;--h:${this.h}px;--r:${this.r}px`; e.innerHTML = W.html(this); box.append(e); this.c = [$('.c0', e), $('.c1', e)];
     if (W.made) W.made(this); [[this.c[0], 'A house on a hill, a tree and a small sun'], [this.c[1], WORDS]].forEach(([c, t]) => { if (c && c.isConnected) { c.setAttribute('role', 'img'); c.setAttribute('aria-label', t); } });
     this.paint(); W.set(this, 0); if (W.tick) W.tick(this); if (W.slide || W.paints) this.finger();
@@ -40,7 +40,7 @@ class Piece {
     e.addEventListener('pointermove', (v_) => {
       if (v_.pointerId !== id) return; const d = v_.clientX - x0; far = Math.max(far, Math.abs(d)); if (far < 8) return; if (this.stir) { cancelAnimationFrame(this.stir); this.stir = 0; this.put(0); } if (!e.hasPointerCapture(id)) try { e.setPointerCapture(id); } catch (x) {}
       v = v_.clientX - last; last = v_.clientX; this.on = false;
-      if (W.paints) { if (this.side) return; const [x, y] = at(v_), l = Math.hypot(x - px, y - py), n = Math.ceil(l / 9); for (let i = 1; i <= n; i++) this.hand.push([mix(px, x, i / n), mix(py, y, i / n)]); px = x; py = y; W.set(this, 0); return; }
+      if (W.paints) { if (this.side) return; if (!this.hand.length) W.leave(this); const [x, y] = at(v_), l = Math.hypot(x - px, y - py), n = Math.ceil(l / 9); for (let i = 1; i <= n; i++) this.hand.push([mix(px, x, i / n), mix(py, y, i / n)]); px = x; py = y; W.set(this, 0); return; }
       const s = clamp(s0 + W.slide.dir * d / (e.getBoundingClientRect().width * W.slide.span)); if (s > 0 && this.s === 0 && W.leave) W.leave(this); this.put(s);
     });
     const up = (v_) => {
@@ -85,7 +85,7 @@ function seeks(cv, who) { let id = null; const at = (e) => { const r = cv.getBou
 /* ---- In their places ---- */
 const PLACES = {
   home: { left: 72, top: 246, w: 314, h: 236, r: 14, cut: 488, foot: 713, plays: false, said: 'Going by on Home.' },
-  post: { left: 16, top: 142, w: 370, h: 278, r: 16, cut: 424, foot: 645, rail: 436.5, say: 462, plays: true, said: 'On a post, while the drawing draws itself.' },
+  post: { left: 16, top: 142, w: 370, h: 278, r: 16, cut: 424, foot: 645, rail: 436.5, say: 462, plays: true, said: 'On a post, as the drawing finishes drawing itself.' },
   pad: { left: 12, top: 268, w: 378, h: 284, r: 24, typed: true, pad: true, said: 'In the Pad, half way through writing.' },
   desk: { desk: true, left: 272, top: 66, w: 756, h: 567, r: 20, said: 'A post on a computer.' }
 };
@@ -111,7 +111,7 @@ function setPlace() {
       + `<div class="slab" style="top:${q.foot + m}px;height:${-m}px;${img(S.place)};background-size:402px ${812 * 40}px;background-position:0 ${-(q.foot - 2) * 40}px"></div><div class="slab" style="top:${q.foot}px;height:${812 - q.foot}px;${img(S.place)};background-position:0 ${-q.foot}px"></div>`;
   }
   const other = $('.other', el), bar = $('.rail', el);
-  there = new Piece(el, S.way, { ...at, r: q.r, names: [q.pad ? 'Pad' : 'Skribl', 'Bloob'], plays: q.plays == null ? false : q.plays, typed: q.typed, desk: q.desk, told(to) { const k = to == null ? this.side : to; if (other) other.style.opacity = k; if (bar) { if (pen) rail2(bar, this); else rail(bar, k, this.at[k] / END[k]); } } });
+  there = new Piece(el, S.way, { box: true, ...at, r: q.r, names: [q.pad ? 'Pad' : 'Skribl', 'Bloob'], plays: q.plays == null ? false : q.plays, typed: q.typed, desk: q.desk, told(to) { const k = to == null ? this.side : to; if (other) other.style.opacity = k; if (bar) { if (pen) rail2(bar, this); else rail(bar, k, this.at[k] / END[k]); } } });
   there.el = el; there.told(); if (pen && bar) { bar.style.touchAction = 'none'; bar.style.cursor = 'pointer'; seeks(bar, () => there); } eye.observe(el); fit(); $('#told').textContent = pen && S.place === 'post' ? 'On a post, one play bar for both. Slide along it.' : q.said;
   $$('#which button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.way === S.way)); $$('#where button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.place === S.place));
 }
