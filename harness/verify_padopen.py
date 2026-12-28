@@ -370,9 +370,11 @@ with sync_playwright() as p:
                                                        ("Flip, its pages the late ones", "/flip", "#moreBtn", "#miInfo", "flip", "help/pages/how-flip.js")):
                 c = b.new_context(**PHONE)
                 pg = c.new_page()
-                errs, held = [], []
+                errs, held, shut = [], [], [True]
                 pg.on("pageerror", lambda e: errs.append(str(e)))
-                pg.route(f"**/{late}*", lambda r: held.append(r))
+                # (Held until it is let go, and nothing after: the file is asked for as the page goes idle, again by the press, and again as it is put in
+                # the page. Let go once, whichever of them came a moment later was held for good: main red after #1575, one shard of twenty-six.)
+                pg.route(f"**/{late}*", lambda r, _q=None, held=held, shut=shut: held.append(r) if shut[0] else r.continue_())
                 pg.goto(BASE + path, wait_until="commit")
                 pg.wait_for_function(f"() => !!(window.__skriblBoot && window.__skriblBoot.{ready})", timeout=30000)
                 pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
@@ -382,7 +384,8 @@ with sync_playwright() as p:
                 pg.evaluate("(r) => document.querySelector(r).click()", row)
                 pg.wait_for_timeout(600)
                 waits = pg.evaluate("() => ({ hidden: document.getElementById('helpDrawer').hidden, ready: !!window.SkriblHelpReady })")
-                for r in held:
+                shut[0] = False
+                for r in list(held):
                     r.continue_()
                 try:
                     pg.wait_for_function("() => !document.getElementById('helpDrawer').hidden && document.getElementById('helpDrawer').classList.contains('open')", timeout=15000)
