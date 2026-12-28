@@ -158,7 +158,7 @@
     function follow() {
       var L = B.laid, v = B.view, types = B.box.querySelectorAll('.skribl-words-type');
       B.hand = false;
-      if (B.player.playhead().ms < 60) v.scrollTop = 0;      // (from the first line, on a paper wiped clean)
+      if (B.player.playhead().ms < 100 * B.player.rate()) v.scrollTop = 0;      // (from the first line, on a paper wiped clean: they began within the last tenth of a second)
       if (B.follow) return;
       B.follow = true;
       global.requestAnimationFrame(function go() {

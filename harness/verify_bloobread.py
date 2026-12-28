@@ -529,7 +529,7 @@ with sync_playwright() as pw:
         s = See(b).home(A)
         s.press("bloob")
         got = s.run("""() => { const into = W.box.querySelector('.skribl-words-lines'), L = [...into.querySelectorAll('.skribl-words-line')], copy = (a, i, b, j) => { getSelection().setBaseAndExtent(a.firstChild, i, b.firstChild, j); const d = new DataTransfer(), e = new ClipboardEvent('copy', { clipboardData: d, bubbles: true, cancelable: true }); into.dispatchEvent(e); return [d.getData('text/plain'), e.defaultPrevented]; };
-          const last = L[L.length - 1]; const all = copy(L[0], 0, last, last.textContent.length), some = copy(L[0], 5, L[1], 4), back = copy(L[1], 4, L[0], 5); getSelection().removeAllRanges(); return { all, some, back, lines: L.map((e) => e.textContent), seen: getComputedStyle(L[0]).color, pick: getComputedStyle(L[0]).userSelect, hidden: into.getAttribute('aria-hidden'), said: W.box.querySelector('.bw-said').textContent }; }""")
+          const last = L[L.length - 1]; const all = copy(L[0], 0, last, last.textContent.length), some = copy(L[0], 5, L[1], 4), back = copy(L[1], 4, L[0], 5); getSelection().removeAllRanges(); return { all, some, back, lines: L.map((e) => e.textContent), seen: getComputedStyle(L[0]).color, pick: getComputedStyle(L[0]).webkitUserSelect, hidden: into.getAttribute('aria-hidden'), said: W.box.querySelector('.bw-said').textContent }; }""")
         n = POEM.index(got["lines"][1])
         check("chosen and copied they are what was typed, its own line breaks and none where a line only ran out of paper, whichever end the choosing began", got["all"] == [POEM, True] and got["some"] == [POEM[5:n + 4], True] and got["back"] == got["some"] and len(got["lines"]) >= 4 and got["pick"] == "text", json.dumps(got))
         check("...said once, whole, to whoever hears the page, and the copy laid over the ink is neither seen nor said again", got["said"] == POEM and got["hidden"] == "true" and got["seen"].endswith(", 0)"), json.dumps(got))
@@ -573,13 +573,21 @@ with sync_playwright() as pw:
         check("a song is all there, from its first line, the rest under the paper's foot to push up, in a picture a phone will draw", z["over"] > 300 and z["at"] == 0 and c[0] <= 12.1e6 and c[2] >= 40 and c[1] < 40 * len(SONG) and c[3] == 0, json.dumps([z, c]))
         s.run("() => { W.view.scrollTop = 200; }")
         check("...pushed up it stays", near(s.look()["at"], 200))
-        s.run("""() => { window.V = []; P.setRate(16); P.play(); requestAnimationFrame(function go() { const ms = P.state().elapsedMs, L = W.laid.lines, k = W.view.firstElementChild.clientWidth / W.laid.page[0]; let n = 0; for (let i = 0; i < L.length && L[i].from <= ms; i++) n = i;
-          V.push([ms, L[n].y * k - W.view.scrollTop, W.view.clientHeight, W.view.scrollTop]); if (P.state().state === 'playing') requestAnimationFrame(go); }); }""")
+        # (Read once everything of that frame is done: what moves the paper has its turn in it too.)
+        PEN = """(held) => { window.V = []; P.setRate(16); P.play(); for (const t = performance.now(); performance.now() - t < held * .6;); requestAnimationFrame(() => { window.V0 = W.view.scrollTop; }); requestAnimationFrame(function go() { const ms = P.state().elapsedMs, L = W.laid.lines, k = W.view.firstElementChild.clientWidth / W.laid.page[0]; let n = 0; for (let i = 0; i < L.length && L[i].from <= ms; i++) n = i;
+          setTimeout(() => V.push([ms, L[n].y * k - W.view.scrollTop, W.view.clientHeight, W.view.scrollTop]), 0); for (const t = performance.now(); performance.now() - t < held;); if (P.state().state === 'playing') requestAnimationFrame(go); }); }"""
+        s.run(PEN, 0)
         s.until("P.state().state !== 'playing'", timeout=60000)
         v = s.pg.evaluate("() => V")
         out = [x for x in v if not -4 <= x[1] <= x[2] + 8]
         hops = max((abs(q[3] - p[3]) for p, q in zip(v[3:], v[4:]) if q[0] > p[0]), default=0)
         check("written, it begins at the first line and the one being written is always in view, the paper going up under it with no hop, at sixteen times the pace", len(v) > 40 and not out and v[-1][3] > z["over"] * .8 and hops < v[0][2] * .5, json.dumps([len(v), out[:3], hops, v[-1]]))
+        s.run("() => { W.view.scrollTop = 200; }")
+        s.run(PEN, 130)
+        s.until("P.state().state !== 'playing'", timeout=60000)
+        v = s.pg.evaluate("() => V")
+        out = [x for x in v if not -4 <= x[1] <= x[2] + 8]
+        check("...and on a phone that draws seven a second, from the first line again in the first of them, and never lost", len(v) > 40 and not out and v[-1][3] > z["over"] * .8 and s.pg.evaluate("() => V0") == 0, json.dumps([len(v), out[:4], v[:2], v[-1], s.pg.evaluate("() => V0")]))
         s.run("() => { P.setRate(1); P.seek(P.state().totalMs * .5); P.play(); }")
         s.pg.wait_for_timeout(400)
         low = s.look()["at"]
@@ -907,7 +915,7 @@ with sync_playwright() as pw:
         for scheme in ("light", "dark"):
             for k in (1, 2):
                 s = link(a_sid, color_scheme=scheme, **{**DESK, "device_scale_factor": k})
-                s.pg.wait_for_function("() => { const t = document.querySelector('[data-skribl-two]'); return t._two && !t.getAnimations().length && document.querySelector('.canvas-wrap').classList.contains('light-bg') && !document.querySelector('.canvas-wrap').getAnimations().length; }")
+                s.pg.wait_for_function("() => { const t = document.querySelector('[data-skribl-two]'); return t._two && !t.getAnimations().length && document.querySelector('.canvas-wrap').classList.contains('light-bg') && !document.querySelector('.canvas-wrap').getAnimations().length && !document.querySelector('.player-poster'); }")
                 s.pg.wait_for_timeout(60)
                 edge = []
                 for side in ("skribl", "bloob"):
@@ -992,11 +1000,14 @@ with sync_playwright() as pw:
             z = s.pg.evaluate(LINK)
             w, h_ = z["paper"][2], z["paper"][3]
             hit = s.pg.evaluate("() => { const r = document.getElementById('playerFullExit').getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && !!e.closest('#playerFullExit') && !e.closest('[inert]'); }")
+            im, k_, mid_ = s.shot(), kw["device_scale_factor"], (z["box"][1] + z["box"][3]) / 2
+            line_ = [im.getpixel((int(z["box"][0] * k_) + d, int(mid_ * k_))) for d in (1, 12)]
             s.pg.click("#playerFullExit")
             s.pg.wait_for_timeout(600)
             y = s.pg.evaluate(LINK)
             check(f"in {name}'s full screen the words are as big as the screen lets the drawing be, being written still, the controls theirs, and the way out is not under them; left, the tabs are on the paper", z["words"]["state"] == "playing" and z["play"] == "Pause" and hit
                   and near((z["box"][2] - z["box"][0]) / (z["box"][3] - z["box"][1]), WIDE[0] / WIDE[1], .02) and (near(z["box"][2] - z["box"][0], w, 1.5) or near(z["box"][3] - z["box"][1], h_, 1.5)) and y["side"] == "bloob" and y["box"] == y["paper"] and y["tab"][3] == y["paper"][1], json.dumps([z, y, hit]))
+            check(f"...with no line down its side in {name}'s, as a drawing has none there", sum(abs(p - q) for p, q in zip(*line_)) <= 6, json.dumps(line_))
             s.close()
         # Wrapped in paper: the page says so of a post that is, and is told so here of one that is not, since what is asked then is when the tabs come.
         wrap_, wrap_sid = post("Wrapped.", poem)

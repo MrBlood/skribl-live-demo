@@ -39,7 +39,7 @@
 /* ---- Read, or watched (lib/bloobwatch.js) ---- */
 .bw-view { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-tap-highlight-color: transparent; }
 .bw-view::-webkit-scrollbar { display: none; }
-.bw-page { position: relative; min-height: 100%; }
+.bw-page { position: relative; min-height: 100%; overflow: hidden; }
 .bw-tile { position: absolute; left: 0; pointer-events: none; }
 .bw-said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: pre-wrap; }
 .bw-plain { box-sizing: border-box; margin: 0; padding: 24px 8%; font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: break-word; }
@@ -83,9 +83,10 @@ body.has-two .app { padding-top: 46px; }
 /* (What lies on the paper stays under the tab that is up, which lies over the paper's line.) */
 body.has-two .canvas-wrap { isolation: isolate; }
 .two-line { display: contents; }
-.canvas-wrap > .skribl-inline.is-words.is-words { inset: 0; margin: auto; width: var(--dw, 100%); height: var(--dh, 100%); z-index: 2; display: block; overflow: hidden; background: inherit; border-radius: inherit; box-shadow: inherit; }
+.canvas-wrap > .skribl-inline.is-words.is-words { inset: 0; margin: auto; width: var(--dw, 100%); height: var(--dh, 100%); z-index: 2; display: block; overflow: hidden; background: inherit; border-radius: inherit; }
 /* (The frame's line is within it, so the words' paper has it too, over them.) */
-.canvas-wrap > .is-words::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inherit; pointer-events: none; }
+.canvas-wrap > .is-words::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--canvas-ring); pointer-events: none; }
+.canvas-wrap:is(:fullscreen, .is-immersive-page) > .is-words::after { content: none; }
 .canvas-wrap > .skribl-inline.is-words.is-words[hidden] { display: none; }
 .canvas-wrap > .is-words .skribl-inline-canvas { position: absolute; display: block; }
 .canvas-wrap > .is-words .skribl-inline-canvas[hidden] { display: none; }

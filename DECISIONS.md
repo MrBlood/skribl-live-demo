@@ -80770,3 +80770,73 @@ MENDED ON THE WAY: a flip of only words over somebody's post (a draft of them, o
 SHOWN RED: thirty-two breaks of the keeper and its answers, each on a server of its own. SEVEN STAYED GREEN at first. One was a guard nothing needs any more (every page has the keeper), and it is out. Six were rows that had
 never been asked: a look changed on a phone with nobody writing, a word written in the middle of a take, a drawing's own small picture under its words, a page opened to post, words with a photo in the Pad, and what is no
 Bloob at all in a file.
+
+## After v331 -- Posting a Bloob: the second tab in a post's Pad and Flip, and who its words are for (FUTURE.md 6az, step 3 c; Dec 27, evening)
+
+THE OWNER, Dec 27: "Flip next, then posts", and of its look, that morning, "Yes to all" (the agreed page's Post sheet, "Goes with it" or "Just for me"). At 3:30 PM, the Pad open inside a post on their phone, its one tab:
+"Should there be another tab?" This is that tab.
+
+WHAT SOMEBODY MEETS. Make's Pad and Flip have the paper's two tabs, from the first frame. The words are written there as on the editors' own pages, and kept the same way until they are posted. On the Post sheet, under the
+title, "Bloob, its words: Goes with it / Just for me", the first chosen, and a line that says what it means: "Anyone who can see the drawing can read it.", "Only you can read it. Nobody else is told it's there." The
+sheet's picture has the two tabs as well, so what is going can be read over as it will be. A drawing with nothing on its back is asked nothing. The editors' own pages at blooby.app ask the same; a comment, a letter, a
+draw-back, a face, a wrapping paper, a gift's tune and Your hand have the one tab they had.
+
+CHANGED AFTER: Edit drawing opens on the drawing with its words behind it, as they looked and for whom they were. Where only the post's own line is changed, the drawing's words are left alone; taken out in the editor, they
+are taken out of the post. Post again makes a copy with them, for whom they were.
+
+NOTHING IS LOST TO IT. This device lets go of the words only when the answer says that the post has them. A post that could not take them leaves them here, whole, and a piece released from the Studio stays there. Where the
+words' own files do not come (a weak signal) they are read over and posted in plain letters.
+
+WHAT WAS DECIDED ON THE WAY, each Cal's until the owner says otherwise:
+- THE CHOICE IS THE PIECE'S, and goes to the Studio as it is made. Chosen on a phone and posted from a desk, words that were just for somebody are not everybody's.
+- NOT UNDER THE TITLE'S OWN LINE, NOR AT THE FOOT: under the title and over the rest, in view over Post on a phone.
+- "MAKE YOURS" from inside a post opens Your hand over the editor, as Text's does there, instead of leaving the page.
+- HOW THEY WERE WRITTEN IS WORKED OUT AS THE SHEET OPENS, while the title is typed, so Post is no slower for it; and a post waits five seconds for it at the most.
+- ON, WITH ONE WORD THAT PUTS IT AWAY: `SKRIBL_SOCIAL_BLOOBS=0` in the site's settings, no deploy. What posts have already is read as before.
+- HOW IT WORKS says it, in a post and on the editors' own pages: it had said "A post doesn't carry them yet, so nobody sees them but you", which was about to stop being true.
+
+IN A POST THE EDITOR IS A FRAME, and a frame is not told of a phone's keyboard: its own window says that nothing has changed. So the keyboard is asked of the page it is over (`lib/textwrite.js` outer), the frame's own place
+on that page counted, and that page is let go of as the editor closes.
+
+SHOWN RED: `verify_bloobpost.py`, twelve parts, sixty-nine breaks, each on a copy. THIRTY STAYED GREEN at first, nearly half: the suite walked the way a careful person goes and never the ways between. Two were lines nothing
+needs, and they are out. For the rest it has a part of its own now, "between two things": the words asked for twice, slow, changed meanwhile, the sheet put away half way through the glide, pressed three times in a tenth of
+a second, posted the moment the sheet is up, chosen again while it is on its way out, a file that never comes. AND IT COUNTED WRONGLY ALL THE WHILE: its tally read the row's words where it should have read whether the row
+was true, so it said 49 of 49 whatever happened. A suite that prints a red row and ends as if it had none is red now in both runners (`harness/run_parallel.py`, `harness/run_harness.sh`; `verify_runreport` holds it), and
+the logs of twenty-nine jobs of the day before were read for one that had: none.
+
+WHAT IT DOES TO THE PAD AND FLIP: the same for both, from the one keeper, the one sheet and the one module.
+AGAINST THE PILLARS: powerful, a post can say what a drawing cannot; playful, the paper turns over in the sheet as well; simple, one question, asked only of a drawing that has something on its back, already answered; kind,
+nothing written is lost, and nobody is told that something was kept from them. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? It is the piece that does: to make something, say what it was, and choose who hears.
+
+## After v331 -- Reading a Bloob: a post, Home, BloobToob, full screen and the page a link opens (FUTURE.md 6az, step 4; Dec 27, evening)
+
+A DRAWING WHOSE MAKER LET ITS WORDS GO WITH IT has the paper's two tabs wherever it is watched, for whoever may read them: Skribl and Bloob, on the paper's edge, in its own color. A press turns the paper over the way it
+turns in the Pad. Words that are just for their maker show their maker the two tabs, and nobody else that there is anything there. A small picture says nothing of them anywhere (the owner, of the Gallery: "it looks cheap").
+
+WHAT THE DRAWING WAS DOING, THE WORDS DO. On Home, where a drawing waits for a tap, they are there, whole, and a tap writes them out. Where a drawing plays by itself (its own page, BloobToob, a link) they write themselves.
+Turned back, the drawing goes on from where it was; turned over again, so do they. With no motion wanted they are simply there. The line under the paper is the side's that is up: "Written in 18 sec · watching at 1×", the bar,
+the speeds, full screen.
+
+THEY ARE TEXT AS WELL AS INK: chosen with a finger, copied as they were typed, read aloud whole, once. A song longer than its paper goes on under its foot, to be pushed up; written, the line under the pen is kept in view.
+
+WHAT WAS DECIDED ON THE WAY, each Cal's until the owner says otherwise:
+- THE PAGE ROUND THEM GIVES THEM ROOM: a card on Home is 26px taller for its tabs, a post's drawing stands 22px lower on a phone, before any script, so nothing moves as they come.
+- IN FULL SCREEN A PAPER WITH TWO SIDES IS STILL A PAPER, its tabs on its edge, on the page's own ground; a drawing with nothing on its back runs its ground out to the screen's edge as it did.
+- NOBODY'S COUNT CHANGES: reading the words is not a play of the drawing, and their end is not its end.
+- THEY COST A PAGE WITH NONE NOTHING: their four files come only where a drawing has some.
+
+FOUND BY LOOKING, AND BY TRYING IT AS A PERSON WOULD:
+- A DARK LINE BETWEEN THE TAB AND ITS PAPER, one hair thick, on Home. A paper under a line of words stands on a fraction of a pixel. It is put on a whole one, and the tab that is up covers the line.
+- A SONG TOOK 1.8 SECONDS TO TURN OVER on a slow phone. It takes under four tenths: points nobody could see are left out (the ink differs by 2 in ten thousand), and nothing is made ready for a bar nobody has touched.
+- IN FULL SCREEN THE WORDS LAY OVER THE CONTROLS, whose drawing it is lay over the tabs, and on a dark ground the time could not be read.
+- IN BLOOBTOOB "SWIPE UP FOR THE NEXT" STAYED ON THE WORDS, a tall drawing's end cut what is said there, and the pace somebody had chosen did not come along.
+- A SONG WRITTEN AT SIXTEEN TIMES THE PACE ran out from under its paper; the paper goes up as much faster now.
+- A DRAWING TURNED OVER WENT BACK TO ITS START. The site lets one post play at a time, and starts of another put the rest back to rest; its own words counted as another. Every row about it had turned the paper over a second
+  time, when the words were already written and nothing started. It was found by a rig for the iPhone, tried here first on a real drawing: the first thing it said was "idle" where it should have said "paused". One paper is one
+  post (`inlineplayer.js` `back`), and there are rows for the first turn and for turning to and fro while each side is going.
+
+SHOWN RED: `verify_bloobread.py`, thirteen parts, a hundred and sixty-four breaks, each on a copy. FORTY-FOUR STAYED GREEN at first: seven were lines nothing needs, and they are out; the rest have rows that go red without them.
+
+WHAT IT DOES TO THE PAD AND FLIP: nothing in either editor. What they draw is watched so, both alike.
+AGAINST THE PILLARS: powerful, a drawing and its words in one paper; playful, the paper turns over and the words write themselves; simple, two tabs that say what they are; kind, what is just for its maker is not even hinted
+at. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes: it is where somebody else meets them.

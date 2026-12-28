@@ -140,7 +140,7 @@
       if (!laid || !w || w / laid.page[0] === k) return;
       k = w / laid.page[0];
       Object.keys(tiles).forEach(function (j) { tiles[j].remove(); delete tiles[j]; });
-      page.style.height = laid.tall * k + 'px';
+      page.style.height = laid.tall > laid.page[1] + .5 ? laid.tall * k + 'px' : '100%';      // (all of it on its paper: nothing to push, whatever a half pixel says)
       draw();
     }
     view.addEventListener('scroll', draw, { passive: true });
