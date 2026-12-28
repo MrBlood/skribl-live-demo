@@ -564,11 +564,16 @@ with sync_playwright() as pw:
             took.append([s.pg.evaluate("() => String(getSelection())"), s.look()["state"]])
         s.run("() => P.pause()")
         s.run("() => { const r = document.createRange(), l = W.box.querySelector('.skribl-words-line').firstChild; r.setStart(l, 0); r.setEnd(l, 4); getSelection().removeAllRanges(); getSelection().addRange(r); W.box.querySelector('.skribl-words-play').focus(); }")
-        s.pg.keyboard.press("Enter")
-        s.pg.wait_for_timeout(150)
+        for go in (lambda: s.pg.keyboard.press("Enter"), lambda: s.run("() => W.box.querySelector('.skribl-words-play').click()")):
+            go()
+            s.pg.wait_for_timeout(150)
+            took.append([s.pg.evaluate("() => String(getSelection())"), s.look()["state"]])
+            s.run("() => P.pause()")
+        # An iPhone's tap, which lets go of nothing by itself.
+        s.run("() => { W.box.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' })); W.box.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); }")
         took.append([s.pg.evaluate("() => String(getSelection())"), s.look()["state"]])
-        s.run("() => { P.pause(); getSelection().removeAllRanges(); }")
-        check("...a tap with some of them chosen lets go of them and does no more, the next is a tap on the paper, and a key pressed on their button is the button's", [t_[1] for t_ in took] == ["idle", "playing", "playing"] and took[0][0] == took[1][0] == "" and took[2][0], json.dumps(took))
+        check("...a tap with some of them chosen lets go of them and does no more, the next is a tap on the paper, and a key pressed on their button is the button's, as is a screen reader's",
+              [t_[1] for t_ in took] == ["idle", "playing", "playing", "playing", "paused"] and [bool(t_[0]) for t_ in took] == [False, False, True, True, False], json.dumps(took))
         may = s.run("() => [W.box.querySelector('canvas'), W.box, W.box.querySelector('.skribl-words-line')].map((e) => { const c = getComputedStyle(e); return c.webkitUserSelect || c.userSelect; })")
         check("...the words can be chosen, and the ink under them never", may == ["none", "none", "text"], json.dumps(may))
         s.pg.evaluate("() => getSelection().removeAllRanges()")

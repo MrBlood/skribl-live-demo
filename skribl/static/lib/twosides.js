@@ -119,10 +119,9 @@
       function chosen() { var s = global.getSelection(); return !s.isCollapsed && box.contains(s.anchorNode); }
       box.addEventListener('pointerdown', function () { had = chosen(); }, true);
       box.addEventListener('click', function (e) {
-        if (!e.detail || !had && !chosen()) return;      // (a key's is the button's own)
+        if (!e.detail || !had && !chosen()) return;      // (a press that is nobody's finger is the button's own)
         e.stopPropagation(); e.preventDefault();
-        if (had) global.getSelection().removeAllRanges();
-        had = false;
+        if (had) global.getSelection().removeAllRanges();      // (a mouse has let go of them by itself; an iPhone keeps them)
       }, true);
       ['wheel', 'touchmove'].forEach(function (k) { view.addEventListener(k, function () { B.hand = true; }, { passive: true }); });
       new global.MutationObserver(function () {
