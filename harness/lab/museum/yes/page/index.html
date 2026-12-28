@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Yes or no</title>
+<meta name="claude:search" content="A deck of twenty-two working ideas for how a drawing can show its handwritten words, one to a screen, each with a Yes and a No button. Sign your name, touch it, and watch the lines turn into writing, an evening sky, a tide, rings in water, wind, a flipbook, a brush of paint, a lamp, a scroll, a folded note and more. Answers are saved, with a list to review them. In light and dark.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="pad.css">
+<link rel="stylesheet" href="old.css">
+<style>
+:root{color-scheme:light;--bg:#f7f5fa;--page:#f8f5fb;--ink:#14171d;--soft:#4b5563;--card:#fff;--line:#dcd4f3;--lilac:#e2d9ff;--here:#1f1b2e;--go:#4c31c4;--edge:#dad4ec;--rim:#d3c8ee;--dot:#5a35e0;--deep:#6d4cf0;--hit:rgba(30,18,80,.16);--bar:#101014;--tip:#fff;--tipline:#dcd4f3;--noink:#fff}
+:root.dark{color-scheme:dark;--bg:#0f1218;--page:#0e1218;--ink:#eef1f6;--soft:#b7bfcc;--card:#1a1730;--line:#3a3460;--lilac:#3d3179;--here:#eef1f6;--go:#c1b2ff;--edge:#3f3863;--rim:#8d80bd;--dot:#d9ceff;--deep:#c1b2ff;--hit:rgba(255,255,255,.2);--bar:#f4f4f6;--tip:#1f1b38;--tipline:#453c78;--noink:#14171d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+main{max-width:472px;margin:0 auto;padding:10px 16px 40px;overflow-x:clip}@media(min-width:760px){main{padding-top:26px}}
+h1{font-size:clamp(31px,8.2vw,40px);line-height:1.04;letter-spacing:-.022em;margin:0 0 8px;font-weight:800;text-wrap:balance}
+h2{font-size:21px;line-height:1.2;letter-spacing:-.01em;margin:30px 0 10px;font-weight:750}
+p{margin:0 0 10px;text-wrap:pretty}.lead{font-size:18px;line-height:1.38}.small{font-size:15px;color:var(--soft)}.where{font-size:15px;font-weight:620;color:var(--go);margin-bottom:4px}
+main button{-webkit-tap-highlight-color:transparent}main button:focus-visible,textarea:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+header{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin:0 -8px 12px}
+#back,#all{all:unset;box-sizing:border-box;cursor:pointer;min-width:44px;height:44px;display:grid;place-items:center;border-radius:22px;font-weight:680;font-size:16px;color:var(--go)}#all{padding:0 10px}#back svg{display:block}
+.mid{display:grid;gap:7px;justify-items:center}#nth{font-size:14px;font-weight:620;color:var(--soft);line-height:1}
+#prog{display:flex;gap:3px;width:100%}#prog i{flex:1;height:5px;border-radius:2.5px;background:var(--line)}#prog .yes{background:#7c5cff}#prog .no{background:var(--soft)}#prog .here{box-shadow:0 0 0 1.5px var(--bg),0 0 0 3px var(--deep)}
+@keyframes on{from{opacity:0;transform:translateX(26px)}}@keyframes off{from{opacity:0;transform:translateX(-26px)}}
+.bench{position:relative;margin:12px auto 12px}.bench.full{width:auto;margin-inline:-16px}
+.which{display:flex;gap:8px;justify-content:center;margin:0 0 12px}.which button{all:unset;cursor:pointer;padding:3px;border-radius:11px}.which canvas{display:block;width:56px;height:42px;border-radius:8px;box-shadow:0 0 0 .5px var(--edge)}.which [aria-pressed=true]{background:var(--lilac);box-shadow:0 0 0 2px var(--deep)}
+.say{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 16px}
+.say button{all:unset;box-sizing:border-box;cursor:pointer;height:60px;border-radius:30px;display:grid;place-items:center;font-size:20px;font-weight:740;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);transition:background .16s ease,color .16s ease}
+.say [data-say=yes][aria-pressed=true]{background:#5f3fe6;color:#fff;box-shadow:none}.say [data-say=no][aria-pressed=true]{background:var(--ink);color:var(--noink);box-shadow:none}
+.last{display:flex;align-items:center;justify-content:space-between;margin-top:12px;min-height:46px}
+.big,.quiet{all:unset;box-sizing:border-box;cursor:pointer;min-height:46px;padding:0 20px;border-radius:23px;font-weight:680;font-size:16px;display:inline-flex;align-items:center;white-space:nowrap;background:#5f3fe6;color:#fff}.quiet{background:var(--lilac);color:var(--ink)}
+.row_{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.row_.top{padding-inline:16px;margin-top:0}
+.sheet{position:relative;border-radius:16px;background:#f6f2ea;box-shadow:inset 0 0 0 .5px var(--edge);overflow:hidden}#sign{display:block;width:100%;height:150px;touch-action:none;cursor:crosshair}.sheet span{position:absolute;pointer-events:none;color:#686073;left:22px;right:22px;bottom:30px;padding-bottom:6px;border-bottom:1.5px solid #cbbff0}
+.fit{display:grid;justify-content:center;border-block:1px solid var(--line)}.home{height:392px;padding-top:16px}@media(min-width:760px){.fit{border:0}.ph,.home{border-radius:34px;box-shadow:0 0 0 1px var(--line)}}.tip::before{right:var(--at,26px)}.bench.full .row_{padding-inline:16px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 54px 54px;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.open{all:unset;cursor:pointer;display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;font-weight:620;font-size:16px;line-height:1.2;border-radius:10px}.open img{display:block;width:72px;height:54px;object-fit:cover;border-radius:8px;box-shadow:0 0 0 1px var(--line)}.open small{display:block;font-size:14px;font-weight:500;color:var(--soft);margin-top:2px}
+.yn{all:unset;box-sizing:border-box;cursor:pointer;height:44px;border-radius:22px;display:grid;place-items:center;font-size:15px;font-weight:680;color:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}.yn[data-say=yes][aria-pressed=true]{background:#5f3fe6;color:#fff;box-shadow:none}.yn[data-say=no][aria-pressed=true]{background:var(--ink);color:var(--noink);box-shadow:none}
+textarea{display:block;width:100%;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;resize:vertical}textarea::placeholder{color:var(--soft);opacity:1}
+@media(prefers-reduced-motion:reduce){.say button{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header><button type="button" id="back" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2.5 10 10 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="mid"><span id="nth"></span><div id="prog" aria-hidden="true"></div></div><button type="button" id="all">See all</button></header>
+<section id="card"></section>
+</main>
+<script src="data.js"></script>
+<script src="fonts.js"></script>
+<script src="textwrite.js"></script>
+<script src="seven.js"></script>
+<script src="wave.js"></script>
+<script src="juno.js"></script>
+<script src="paper.js"></script>
+<script src="ink.js"></script>
+<script src="hand.js"></script>
+<script src="ways.js"></script>
+<script src="tabs.js"></script>
+<script src="leaf.js"></script>
+<script src="phone.js"></script>
+<script src="old.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>
