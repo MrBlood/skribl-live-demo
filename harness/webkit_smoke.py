@@ -768,9 +768,9 @@ with sync_playwright() as p:
         stop = [True]
         pg.route("**/lib/bloob.js*", lambda r: r.abort() if stop[0] else r.continue_())
         browsing.goto(pg, BASE, path)
-        pg.wait_for_function("() => !document.getElementById('modeTab').hidden && document.querySelectorAll('.mode-side').length === 2")
-        up = "(s) => !!window.SkriblSides && SkriblSides.side() === s && !SkriblSides.moving() && !document.querySelector('.mode-move')"
-        bloob, pad = (pg.locator(f'.mode-side[data-side="{s}"]') for s in ("bloob", "skribl"))
+        pg.wait_for_function("() => document.querySelectorAll('#sidePill .sp-side').length === 2 && !!window.SkriblSidePill")
+        up = "(s) => !!window.SkriblSides && SkriblSides.side() === s && !SkriblSides.moving()"
+        bloob, pad = (pg.locator(f'#sidePill .sp-side[data-side="{s}"]') for s in ("bloob", "skribl"))
         bloob.tap()
         pg.wait_for_function("(id) => /Bloob/.test(document.getElementById(id).textContent)", arg=say, timeout=15000)
         stop[0] = False

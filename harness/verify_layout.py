@@ -241,7 +241,7 @@ HEADER_GEOMETRY = """() => {
   if (!h || !a) return null;
   const cs = getComputedStyle(h);
   const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-  const brand = h.querySelector('.brand');
+  const brand = h.querySelector('.side-pill, .brand');
   const brandW = (brand && brand.offsetParent) ? brand.getBoundingClientRect().width : 0;
   return {
     height: +h.getBoundingClientRect().height.toFixed(1),

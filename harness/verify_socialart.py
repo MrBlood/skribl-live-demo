@@ -1974,7 +1974,7 @@ with sync_playwright() as p:
             LEAD11 = r"""() => { const r = e => { if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect();
                 return [Math.round(b.left * 10) / 10, Math.round(b.top * 10) / 10, Math.round(b.width * 10) / 10, Math.round(b.height * 10) / 10]; };
               const btn = document.getElementById('editorBackBtn') || document.getElementById('composeCloseBtn');
-              const name = document.querySelector('.header .brand') || document.querySelector('.header .flip-word');
+              const name = document.querySelector('.header .side-pill, .header .brand, .header .flip-word');     // (the pill, since Dec 28: the paper has its two sides in Make too)
               return { btn: r(btn), name: r(name), marked: document.documentElement.hasAttribute('data-skribl-back'),
                        inPage: !!document.getElementById('editorBackBtn') }; }"""
 
@@ -2003,14 +2003,14 @@ with sync_playwright() as p:
                              and near(v["own"]["name"], v["make"]["name"])
                              and (k.endswith("flip") or v["own"]["btn"][2] == want_size[k.split()[0]] == v["own"]["btn"][3]))]
             check("the Pad's and Flip's own pages, come to from the site, lead with a ‹ in Make's ✕'s place at its size"
-                  " (the Pad's 40px on a phone, 44 on a desk), the name beside it where it stands in Make: one header, in"
+                  " (the Pad's 40px on a phone, 44 on a desk), the pill beside it where it stands in Make: one header, in"
                   " Make or not", not bad11, json.dumps({k: lead11[k] for k in (bad11 or list(lead11))}))
 
-            # 1b. LAID OUT ONCE (kind transitions, never jumpy): read on every frame from the page's first, the name
+            # 1b. LAID OUT ONCE (kind transitions, never jumpy): read on every frame from the page's first, the pill
             # never moves, and the ‹ is there from the frame it is first seen (decided in the head, not by a script
             # that comes after the first paint), the Pad and Flip.
             FRAMES11 = r"""(() => { const seen = window.__lead11 = [];
-              const f = () => { const n = document.querySelector('.header .brand') || document.querySelector('.header .flip-word');
+              const f = () => { const n = document.querySelector('.header .side-pill, .header .brand, .header .flip-word');
                 const b = document.getElementById('editorBackBtn');
                 if (n && n.getClientRects().length) seen.push([Math.round(n.getBoundingClientRect().left * 10) / 10,
                                                               !!(b && b.getClientRects().length)]);
@@ -2025,12 +2025,12 @@ with sync_playwright() as p:
                 seen = pg.evaluate("() => window.__lead11 || []")
                 close_ctx(ctx, pg)
                 once11[kind] = {"frames": len(seen), "places": sorted({x for x, _ in seen}), "back": sorted({b_ for _, b_ in seen})}
-            check("the header is laid out once: read on every frame from the first, the name never moves and the ‹ is there"
+            check("the header is laid out once: read on every frame from the first, the pill never moves and the ‹ is there"
                   " from the first frame it could be seen, the Pad and Flip",
                   all(v["frames"] >= 20 and len(v["places"]) == 1 and v["back"] == [True] for v in once11.values()),
                   json.dumps(once11))
 
-            # 2. ITS INK: the header's own (Tune's), 4.5:1 and more on what is painted behind it, light and dark.
+            # 2. ITS INK: the header's own (the ⋯'s), 4.5:1 and more on what is painted behind it, light and dark.
             INK11 = r"""() => { const rgba = c => { const m = c.match(/[\d.]+/g).map(Number); return [m[0], m[1], m[2], m.length > 3 ? m[3] : 1]; };
               const lum = c => { const [r, g, b] = rgba(c).slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
                 return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
@@ -2039,10 +2039,10 @@ with sync_playwright() as p:
                 if (c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c)) { st.push(c); if (rgba(c)[3] >= 1) break; } }
                 let g = getComputedStyle(document.body).backgroundColor; if (!g || rgba(g)[3] < 1) g = 'rgb(255, 255, 255)';
                 for (let i = st.length - 1; i >= 0; i--) g = over(st[i], g); return g; };
-              const btn = document.getElementById('editorBackBtn'), tune = document.getElementById('tuneBtn');
+              const btn = document.getElementById('editorBackBtn'), more = document.getElementById('menuBtn');
               if (!btn) return null; const g = ground(btn), ink = over(getComputedStyle(btn).color, g);
               const x = lum(ink), y = lum(g);
-              return { ink: getComputedStyle(btn).color, tune: tune ? getComputedStyle(tune).color : null,
+              return { ink: getComputedStyle(btn).color, more: more ? getComputedStyle(more).color : null,
                        ratio: Math.round(100 * (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)) / 100 }; }"""
             ink11 = {}
             for scheme in ("light", "dark"):
@@ -2050,8 +2050,8 @@ with sync_playwright() as p:
                 own11(pg, "/skribl-pad")
                 ink11[scheme] = pg.evaluate(INK11)
                 close_ctx(ctx, pg)
-            check("its ink is the header's own (Tune's), 4.5:1 and more on what is painted behind it, light and dark",
-                  all(v and v["ink"] == v["tune"] and v["ratio"] >= 4.5 for v in ink11.values()), json.dumps(ink11))
+            check("its ink is the header's own (the ⋯'s), 4.5:1 and more on what is painted behind it, light and dark",
+                  all(v and v["ink"] == v["more"] and v["ratio"] >= 4.5 for v in ink11.values()), json.dumps(ink11))
 
             # 3. NOTHING BEFORE, NO ‹: opened fresh at the site's address, in a browser and in Skribl's own app
             # there (the site's too since Dec 13); the name where it stands at the demo's own name, the header as
@@ -2068,7 +2068,7 @@ with sync_playwright() as p:
                 own11(pg, path, base=BASE)
                 fresh11[f"{kind} at the demo's name"] = pg.evaluate(LEAD11)
                 close_ctx(ctx, pg)
-            check("with nothing before (opened fresh) there is no ‹ and no lead, the name where it stands at the demo's own"
+            check("with nothing before (opened fresh) there is no ‹ and no lead, the pill where it stands at the demo's own"
                   " name, in a browser and in Skribl's own app at the site's address alike; at the demo's own name, none"
                   " in the page",
                   all(not fresh11[f"{k} {w}"]["marked"] and fresh11[f"{k} {w}"]["btn"] is None

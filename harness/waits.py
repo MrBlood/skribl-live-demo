@@ -360,6 +360,11 @@ def settle(page, ms):
         page.wait_for_timeout(min(25, max(1, left)))
 
 
+# An editor's page is up: its own files have run, and it says which side of its paper is up, in the bar (the pill, where the paper has two), or on the
+# paper's one tab where it has one. For `wait_for_function`, a page's or a frame's.
+EDITOR_UP = "() => !!window.__skriblBoot && (!!document.getElementById('sidePill') || !(document.getElementById('modeTab') || { hidden: true }).hidden)"
+
+
 def tune(page, open=None):
     """Tune, opened from the ⋯ it is in (since Dec 28, when the pill took its button's room in the bar) or shut by its own Done: whichever it is not, or what
     `open` says. Back once it has come to rest."""

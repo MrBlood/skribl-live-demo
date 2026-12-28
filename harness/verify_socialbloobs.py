@@ -32,6 +32,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "harness")]
 
 from assertions import make_check  # noqa: E402
+import waits  # noqa: E402
 import owndb  # noqa: E402
 
 try:
@@ -223,7 +224,7 @@ with sync_playwright() as pw:
     # WRITTEN BY THE PAD ITSELF, each of them.
     pen = See(b, mira, **DESK)
     pen.pg.goto(BASE + "/skribl-pad")
-    pen.pg.wait_for_function("() => window.__skriblBoot && !document.getElementById('modeTab').hidden")
+    pen.pg.wait_for_function(waits.EDITOR_UP)
 
     def write(text, look=None):
         pen.pg.evaluate("(p) => { window.skriblSide && skriblSide('skribl', true); loadSkribl(p); }", drawing())

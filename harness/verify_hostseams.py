@@ -1062,12 +1062,17 @@ _hello_only = _brand_host(_for_host({"label": "Example", "hello": "/static/examp
                                      "hello_key": "example.hello.v1"}))
 _EDITORS = (("/skribl-pad", "Pad", "101"), ("/flip", "Flip", "95"))
 _plainp = {r: _page(_plain, r) for r, _, _ in _EDITORS}
+# WHERE THE MARK STANDS, since Dec 28: in the bar of the pages that draw something for something else (a post box, below); on the Pad's and Flip's own the
+# pill that turns the paper over has its place (_skribl_side_pill.html), and the page's heading, its title and its words say whose it is.
+_BOX = "?compose=1"
+_boxed = {r: _page(_plain, r + _BOX) for r, _, _ in _EDITORS}
 _plain_sent = {r: _page(_plain, r, whole=False) for r, _, _ in _EDITORS}     # ...the page alone, as sent
-check("(setup) the Pad and Flip render in a throwaway host, with Skribl's own mark and hello",
-      all(st == 200 and f'id="skink-m{sw}"' in h and "getItem('skribl.hello.v2')" in h and "brand-own" not in h
-          for r, _, sw in _EDITORS for st, h in [_plainp[r]]),
+check("(setup) the Pad and Flip render in a throwaway host, with Skribl's own hello, the pill in their bar and no mark, and Skribl's own mark in a post box's",
+      all(st == 200 and 'id="sidePill"' in h and f'id="skink-m{sw}"' not in h and "getItem('skribl.hello.v2')" in h and "brand-own" not in h
+          and sb == 200 and f'id="skink-m{sw}"' in hb and 'id="sidePill"' not in hb and "brand-own" not in hb
+          for r, _, sw in _EDITORS for st, h in [_plainp[r]] for sb, hb in [_boxed[r]]),
       "; ".join(f"{r}: {_plainp[r][0]}" for r, _, _ in _EDITORS))
-_same = {name: all(_page(app, r, host) == _page(_plain, r, host) for r, _, _ in _EDITORS)
+_same = {name: all(_page(app, r + q, host) == _page(_plain, r + q, host) for r, _, _ in _EDITORS for q in ("", _BOX))
          for name, app, host in (("answering None", _quiet, "brand.example"),
                                  ("answering an empty mapping", _empty, "brand.example"),
                                  ("answering for another address", _brand, "other.example"))}
@@ -1075,23 +1080,25 @@ check("no brand, an answer of None, an empty answer, or an answer for another ad
       "are Skribl's, byte for byte", all(_same.values()), str(_same))
 for _route, _mode, _sw in _EDITORS:
     _st, _h = _page(_brand, _route)
-    _slot = _re.search(r'<span class="brand-own" style="--brand-own-units: ([\d.]+)">(.*?)</span>', _h, _re.S)
-    _header = _h.split('<div class="header">', 1)[-1].split("</div>", 1)[0] if '<div class="header">' in _h else ""
-    check(f"{_mode}, at the host's address: its mark stands where the signature stood, its markup as given, "
+    _sb, _hb = _page(_brand, _route + _BOX)
+    _slot = _re.search(r'<span class="brand-own" style="--brand-own-units: ([\d.]+)">(.*?)</span>', _hb, _re.S)
+    check(f"{_mode} in a post box, at the host's address: its mark stands where the signature stood, its markup as given, "
           "the box's height in the hand's units read from its viewBox (34), in the header before its controls; the signature "
           "is not in the header, and no mode stands beside the mark (it is on a tab on the paper)",
-          _st == 200 and _slot is not None and _slot.group(1) == "34" and _slot.group(2) == _HM
-          and f'id="skink-m{_sw}"' not in _h and _h.find('<div class="header">') < _slot.start() < _h.find('id="actions"')
-          and "brand-tag" not in _h,
-          f"{_st}; slot {_slot.group(1) if _slot else None}; Skribl's signature in the page: {f'skink-m{_sw}' in _h}")
+          _sb == 200 and _slot is not None and _slot.group(1) == "34" and _slot.group(2) == _HM
+          and f'id="skink-m{_sw}"' not in _hb and _hb.find('<div class="header">') < _slot.start() < _hb.find('id="actions"')
+          and "brand-tag" not in _hb,
+          f"{_sb}; slot {_slot.group(1) if _slot else None}; Skribl's signature in the page: {f'skink-m{_sw}' in _hb}")
     # The lockup and the heading name it; so, since the owner's "all yes"
     # (Nov 12), do the page's other words that name the app you are in (the
     # next row). The drawing tool's own words stay Skribl's.
-    check(f"{_mode}: the lockup and the page's one heading name it: 'Example {_mode}'",
-          f'aria-label="Example {_mode}" title="Example {_mode}"' in _h
-          and _re.findall(r'<h1[^>]*>([^<]*)</h1>', _h) == [f"Example {_mode}"]
-          and f'aria-label="Skribl {_mode}" title=' not in _h,
-          f"heading {_re.findall(r'<h1[^>]*>([^<]*)</h1>', _h)}")
+    _heads = [_re.findall(r'<h1[^>]*>([^<]*)</h1>', x) for x in (_h, _hb)]
+    check(f"{_mode}: the lockup in a post box and each page's one heading name it: 'Example {_mode}'; on its own page, where the pill has the mark's place, "
+          "no lockup is there to say anybody else's",
+          f'aria-label="Example {_mode}" title="Example {_mode}"' in _hb and _heads == [[f"Example {_mode}"]] * 2
+          and not any(f'aria-label="Skribl {_mode}" title=' in x for x in (_h, _hb))
+          and 'id="sidePill"' in _h and "brand-own-units" not in _h.split('<div class="header">', 1)[-1].split('id="actions"', 1)[0],
+          f"headings {_heads}")
     # THE WORDS THAT NAME THE APP YOU ARE IN follow it too (the owner's "all
     # yes", Nov 12: "Post to Skribl", the tab's title, How it works): the
     # tab, Post's long words, the post sheet's line and button, How it works'
@@ -1132,17 +1139,18 @@ check("'made with' under the Pad's player wears the host's mark, named, in place
       '<span class="brand-own-foot" role="img" aria-label="Example" style="--brand-own-units: 34">' + _HM in _pad
       and 'id="skink-m65"' not in _pad,
       "the foot's mark: " + ("the host's" if 'class="brand-own-foot"' in _pad else "Skribl's"))
-_tp = _page(_tpl, "/flip")[1]
+_tp, _town = _page(_tpl, "/flip" + _BOX)[1], _page(_tpl, "/flip")[1]
 check("a mark by a template the host names: rendered in the request, in the slot, at the hand's height when "
       "its box is the hand's (30)",
       '<span class="brand-own" style="--brand-own-units: 30"><svg class="host-tmpl"' in _tp
       and "<!-- rendered in brand.example -->" in _tp and 'aria-label="Example Flip"' in _tp
-      and "getItem('skribl.hello.v2')" in _tp, "a brand with no hello keeps Skribl's")
+      and "getItem('skribl.hello.v2')" in _town, "a brand with no hello keeps Skribl's")
 _mo, _ho = _page(_mark_only, "/skribl-pad")[1], _page(_hello_only, "/skribl-pad")[1]
+_mob, _hob = _page(_mark_only, "/skribl-pad" + _BOX)[1], _page(_hello_only, "/skribl-pad" + _BOX)[1]
 check("a brand of a mark alone keeps Skribl's hello and key; of a hello alone, Skribl's mark and name",
-      "brand-own" in _mo and "getItem('skribl.hello.v2')" in _mo and "brand/hello.json" in _mo
+      "brand-own" in _mob and "getItem('skribl.hello.v2')" in _mo and "brand/hello.json" in _mo
       and "data-hello-key" not in _mo
-      and "brand-own" not in _ho and 'id="skink-m101"' in _ho and 'aria-label="Skribl Pad"' in _ho
+      and "brand-own" not in _hob and 'id="skink-m101"' in _hob and 'aria-label="Skribl Pad"' in _hob
       and "getItem('example.hello.v1')" in _ho and 'aria-label="Example\'s signature"' in _ho)
 
 # A HOST'S OWN PLACES (brand.py `back`, `library` and `gallery`; the
@@ -1212,9 +1220,9 @@ check("a drawing's link: `home` leads it with the way home to the host, `make` s
       " own place in the host's words (the editors' own kept for the way back to yours), and `gallery` names its ⋯'s"
       " gallery; in Skribl's own app, and with no answer, Skribl's own",
       all(_link_said.values()), json.dumps(_link_said))
-_po = _page(_places_only, "/skribl-pad")[1]
+_po, _pob = _page(_places_only, "/skribl-pad")[1], _page(_places_only, "/skribl-pad" + _BOX)[1]
 check("...places alone need no label: the mark, the name and the hello stay Skribl's, the way back and the rows the host's",
-      'id="skink-m101"' in _po and 'aria-label="Skribl Pad"' in _po and "getItem('skribl.hello.v2')" in _po
+      'id="skink-m101"' in _pob and 'aria-label="Skribl Pad"' in _pob and "getItem('skribl.hello.v2')" in _po
       and 'id="editorBackBtn"' in _po and "<span>Your page</span>" in _po, "")
 
 # A WRONG ANSWER FAILS LOUDLY, on the first page that asks, naming what is

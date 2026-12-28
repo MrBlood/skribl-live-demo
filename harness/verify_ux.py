@@ -246,7 +246,9 @@ with sync_playwright() as _p:
     check("no JS errors dismissing the menu", not _errs, "; ".join(_errs[:2]))
     _b.close()
 
-print("\nWORDMARK — the fullest label that fits, at every width")
+print("\nWHICH EDITOR THIS IS — said in the bar at every width")
+# THE PILL SAYS IT since Dec 28 (Flip on a card, Bloob beside it); the wordmark
+# below is where Flip draws for something else, and has its row after this one.
 # "FM" appeared below 440px, tuned for a header that ALSO held fps, onion,
 # grid, draw-on and more inline. Those moved into the settings button and the
 # abbreviation was never revisited, so a phone with 104px of free header space
@@ -260,24 +262,21 @@ with sync_playwright() as _p:
     # room that is not there; that is how the first pass concluded FLIPMODE
     # needed 440px when it actually clears at 360.
     # The three text tiers (FLIPMODE/FLIP/FM) were replaced by a single
-    # ~28px fanned-stack mark, smaller than the smallest tier was. The tier
-    # assertion's INTENT survives: at every width the tiers used to cover,
-    # exactly one visible mark, carrying the word for assistive tech.
-    for _w in (1000, 430, 393, 375, 360, 340, 300):
+    # ~28px fanned-stack mark, smaller than the smallest tier was, and that by
+    # the pill's own word. The tier assertion's INTENT survives: at every width
+    # the tiers used to cover, one word that says it, painted whole.
+    for _w in (1000, 430, 393, 375, 360, 340, 320):
         _pg = _b.new_page(viewport={"width": _w, "height": 844})
         _pg.goto(f"{BASE}/flip", wait_until="load")
         waits.settle(_pg, 1200)
-        _shown = _pg.evaluate("""() => { const w = document.querySelector('.flip-word');
-          const m = w && w.querySelector('.brand-mark');
-          const r = m ? m.getBoundingClientRect() : {width: 0, height: 0};
-          return { visible: !!m && r.width > 10 && r.height > 10,
-                   label: (w && w.getAttribute('aria-label')) || '' }; }""")
-        # The unified lockup — the shared SKRIBL sticker plus a mode tag —
-        # labels this surface "Skribl Flip" (was "Flipmode" back when each mode
-        # wore its own sticker).
-        check(f"at {_w}px the mark is visible and labelled",
-              _shown["visible"] and _shown["label"].lower() == "skribl flip",
-              f"{_shown!r} — exactly one visible mark, aria-label carries the word")
+        _shown = _pg.evaluate("""() => { const b = document.querySelector('#sidePill .sp-side[aria-pressed="true"]'), w = b && b.querySelector('span > span');
+          if (!w) return { word: null };
+          const r = w.getBoundingClientRect(), q = b.getBoundingClientRect(), at = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+          return { word: w.textContent.trim(), whole: r.left >= q.left + 4 && r.right <= q.right - 4 && r.height > 8, painted: !!at && document.getElementById('sidePill').contains(at),
+                   heading: document.querySelector('h1').textContent.trim() }; }""")
+        check(f"at {_w}px the bar says Flip, whole, and the page's heading says whose",
+              _shown.get("word") == "Flip" and _shown["whole"] and _shown["painted"] and _shown["heading"].lower() == "skribl flip",
+              f"{_shown!r}")
 
         # Real overflow, not arithmetic. A wordmark that "fits" by squeezing
         # the controls or spilling past the edge is not fitting.
@@ -547,7 +546,7 @@ with sync_playwright() as _p:
         _pg.close()
     _b.close()
 
-print("\nWORDMARK WEIGHT — the phone is not a thinner brand")
+print("\nWORDMARK WEIGHT — the phone is not a thinner brand (where Flip draws for something else: a post box)")
 # Was a font-size parity check on the text tiers, then (v220.x) exact height
 # parity at every width. The 36px signature (owner's spec) DELIBERATELY
 # SUPERSEDES exact parity: at 36px the mark is ~78px wide, and holding that
@@ -564,7 +563,7 @@ with sync_playwright() as _p:
     _sizes = {}
     for _w in (375, 393, 430, 1000):
         _pg = _b.new_page(viewport={"width": _w, "height": 844})
-        _pg.goto(f"{BASE}/flip", wait_until="load")
+        _pg.goto(f"{BASE}/flip?compose=1", wait_until="load")
         waits.settle(_pg, 1150)
         _sizes[_w] = _pg.evaluate("""() => { const m = document.querySelector('.flip-word .brand-mark');
           const h = document.querySelector('.header');
@@ -1565,7 +1564,8 @@ with _sp204() as _p:
     # a right-edge + same-row check, and it slept through two real bugs:
     #  - the header cluster painting OVER the wordmark: .brand is not a button,
     #    so it was never in the set, and its 34px mark vs the 40px button failed
-    #    the |height diff| < 12 "sameRow" heuristic, so nothing was compared;
+    #    the |height diff| < 12 "sameRow" heuristic, so nothing was compared
+    #    (the pill stands there now, and is in the set whole, its groove too);
     #  - the onion tint 4px from an overflow:hidden ancestor (.tune-clip): the
     #    audit checked the viewport edge, not clipping ancestors.
     # Now: the brand is in the set; overlap is a true 2-D rectangle
@@ -1591,10 +1591,10 @@ with _sp204() as _p:
           if (h && h.classList.contains('over-canvas')) {
             let lid = h.getBoundingClientRect().bottom;
             if (f && f.classList.contains('on')) lid = Math.max(lid, f.getBoundingClientRect().bottom);
-            tucked = new Set([...document.querySelectorAll('button, a[href], input[type=range], [role=switch], .color-dot, .brand')]
+            tucked = new Set([...document.querySelectorAll('button, a[href], input[type=range], [role=switch], .color-dot, .brand, .side-pill')]
               .filter(e => !h.contains(e) && e !== f && !(f && f.contains(e)) && e.getBoundingClientRect().top < lid)); } }
         const CLEAR = 6;   // px a control must keep from any clipping ancestor's edge
-        const els = [...document.querySelectorAll('button, a[href], input[type=range], [role=switch], .color-dot, .brand')]
+        const els = [...document.querySelectorAll('button, a[href], input[type=range], [role=switch], .color-dot, .brand, .side-pill')]
           .filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; });
         const rects = els.map(e => ({ id: e.id || String(e.className).split(' ')[0] || e.tagName, r: e.getBoundingClientRect() }));
         const offRight = rects.filter(x => x.r.right > vw + 1).map(x => x.id);
@@ -1613,8 +1613,6 @@ with _sp204() as _p:
             if (isGhost(j) || isToast(j)) continue;
             if (els[i].contains(els[j]) || els[j].contains(els[i])) continue;
             if (tucked.has(els[i]) || tucked.has(els[j])) continue;
-            // The paper's two tabs lean on one another at the foot, as a folder's do; what each takes of a press is cut between them (verify_padbloob).
-            if (els[i].classList.contains('mode-side') && els[j].classList.contains('mode-side')) continue;
             const a = rects[i].r, b = rects[j].r;
             const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
             const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
@@ -1683,26 +1681,16 @@ with _sp204() as _p:
             _r = _f.evaluate(_AUDIT, {"door": True})
             check(f"PHONE {nm}@{pw}: ...with music loaded and its tallest door open", _AUDIT_OK(_r), str(_r))
             _f.close()
-    # The header brand vs the control cluster, both states, three widths.
-    # State 1 (first load): the wordmark shows and the cluster must clear it —
-    # or the wordmark must collapse. State 2 (take saved): the wordmark is
-    # hidden by CSS and the cluster must still keep a real gap from the MARK,
-    # not snug against it (owner's iPhone screenshot). Real click on the real
+    # What the bar begins with vs the control cluster, both states, four widths:
+    # the wordmark until Dec 28, the pill since. State 1 (first load) and state 2
+    # (take saved, Play in the bar): the cluster keeps a real gap from it, not
+    # snug against it (owner's iPhone screenshot). Real click on the real
     # button; the visual audit above cannot see a "gap that is too small".
-    _HDR = """() => { const brand = document.querySelector('.brand');
-        // The brand used to be icon+wordmark; the icon was removed when the
-        // wordmark reduced to PAD (the host site is branded, the header names
-        // the mode). Measure whatever brand content is VISIBLE — with nothing
-        // visible (fully collapsed) the gap is taken from the brand box's own
-        // left edge, i.e. the cluster merely has to stay inside the header.
-        const mark = brand.querySelector('svg');
-        const words = [...brand.querySelectorAll(':scope > span')].filter(w => getComputedStyle(w).display !== 'none' && w.getBoundingClientRect().width > 0);
-        const edges = words.map(w => w.getBoundingClientRect().right);
-        if (mark) edges.push(mark.getBoundingClientRect().right);
-        const brandRight = edges.length ? Math.max(...edges) : brand.getBoundingClientRect().left;
+    _HDR = """() => { const p = document.getElementById('sidePill').getBoundingClientRect();
+        const words = [...document.querySelectorAll('#sidePill .sp-side')].filter(w => w.getBoundingClientRect().width > 0);
         const ctrls = [...document.querySelectorAll('.header .actions button')].filter(b => !b.hidden && b.getBoundingClientRect().width > 0);
         const first = Math.min(...ctrls.map(b => b.getBoundingClientRect().left));
-        return { wordsShown: words.length, gap: Math.round(first - brandRight) }; }"""
+        return { wordsShown: words.length, wide: Math.round(p.width), gap: Math.round(first - p.right) }; }"""
     # Floors are MEASURED, not aspirational: 8px is what the collapsed cluster
     # clears the mark by at 375/390 (and 430 keeps Post's word at exactly 8);
     # 320-class phones run the 36px tier and clear it visually with the mark
@@ -1713,39 +1701,28 @@ with _sp204() as _p:
         _floor = 4 if pw <= 340 else 8
         _h = _b.new_page(viewport={"width": pw, "height": 844}); _h.goto(BASE + "/skribl-pad", wait_until="load"); waits.settle(_h, 700)
         _g = _h.evaluate(_HDR)
-        check(f"V210 header@{pw}: on first load the cluster clears the brand (or the wordmark collapsed)",
+        check(f"V210 header@{pw}: on first load the cluster clears the pill",
               _g["gap"] >= _floor, f"gap {_g['gap']}px (floor {_floor}), words shown {_g['wordsShown']}")
         # take saved: draw a stroke, stop.
         _bx = _h.evaluate("() => { const r = document.getElementById('canvas').getBoundingClientRect(); return {x: r.x, y: r.y}; }")
         _h.mouse.move(_bx["x"] + 40, _bx["y"] + 60); _h.mouse.down(); _h.mouse.move(_bx["x"] + 160, _bx["y"] + 120, steps=6); _h.mouse.up()
         _h.wait_for_timeout(300); _h.click("#recordBtn"); _h.wait_for_timeout(600)
         _g = _h.evaluate(_HDR)
-        check(f"V210 header@{pw}: with a take saved the cluster still clears the mark",
+        check(f"V210 header@{pw}: with a take saved the cluster still clears the pill",
               _g["gap"] >= _floor - 6 if pw <= 340 else _g["gap"] >= _floor,
               f"gap {_g['gap']}px (floor {_floor}), words shown {_g['wordsShown']}")
         # v223 REGRESSION PIN — the reported iPhone bug: the mark vanished when
         # recording started (intended) and never came back when it stopped.
-        # This state IS record→stop, so the assertion below is the repro.
+        # This state IS record→stop, so the assertion below is the repro, of
+        # the pill now: it gives its place to the take's readout on a phone, and
+        # with it gone there would be no way over to the words.
         #
-        # The gap check above could not catch it and never will: with the mark
-        # hidden the probe measures from the brand box's own left edge, so a
-        # missing mark makes the gap LARGER and the assertion greener. Measure
-        # the mark itself. The brand is logo-only — there is no wordmark behind
-        # it — so a hidden mark leaves nothing naming the surface.
-        # The mark is an <img class="brand-mark"> (cached static SVG), so
-        # probe the class, not the svg element.
-        _mk = _h.evaluate("() => { const s = document.querySelector('.brand > span .brand-mark');"
-                          " if (!s) return 0; const r = s.getBoundingClientRect();"
-                          " return r.width > 0 && r.height > 0 ? Math.round(r.width) : 0; }")
-        # v269 CHANGED THE ARITHMETIC AGAIN, in the mark's favour: the brand is
-        # now the ~43px one-stroke signature, a third the old sticker's width,
-        # and it fits EVERY width this loop drives — including the 320px safety
-        # net where the old mark genuinely could not. The "stays shed" branch
-        # is retired with the width problem it described.
-        check(f"v223 header@{pw}: after record→stop the MARK IS BACK",
-              _mk > 0,
-              f"mark {_mk}px — the signature fits at every width; nothing "
-              f"should be hiding it")
+        # The gap check above cannot catch it: with nothing there the probe
+        # measures from the bar's own left edge, so the gap is LARGER and the
+        # assertion greener. Measure the pill itself.
+        check(f"v223 header@{pw}: after record→stop the pill IS BACK, both its words",
+              _g["wide"] >= 99 and _g["wordsShown"] == 2,
+              f"the pill {_g['wide']}px, {_g['wordsShown']} words: it gives way from 144 to 99 and is never put away")
         # And Post keeps its word wherever the arithmetic allows.
         #
         # v219 CHANGED THE ARITHMETIC, and the old pin's own reason is what says
@@ -2785,15 +2762,15 @@ with _sp204() as _pc:
               r = document.getElementById('recIndicator').getBoundingClientRect();
               return { left: Math.round(r.left - h.left), right: Math.round(h.right - r.right), inside: r.left >= h.left && r.right <= h.right }; }""")
         _pcp.click("#recordBtn"); _pcp.wait_for_timeout(600)
-        _m["after"] = _pcp.evaluate("""() => ({ brand: getComputedStyle(document.querySelector('.header > .brand')).display,
+        _m["after"] = _pcp.evaluate("""() => ({ pill: getComputedStyle(document.getElementById('sidePill')).display,
               actions: getComputedStyle(document.getElementById('actions')).display })""")
         _pcr[_w] = _m
         _pcx.close()
     _pcb.close()
 check("PHONE RECORDING HEADER: the readout and Done sit centred in the header (320 and 390)",
       all(m["inside"] and abs(m["left"] - m["right"]) <= 2 for m in _pcr.values()), str(_pcr))
-check("PHONE RECORDING HEADER: after Done, the mark and the controls are back",
-      all(m["after"]["brand"] != "none" and m["after"]["actions"] != "none" for m in _pcr.values()), str(_pcr))
+check("PHONE RECORDING HEADER: after Done, the pill and the controls are back",
+      all(m["after"]["pill"] != "none" and m["after"]["actions"] != "none" for m in _pcr.values()), str(_pcr))
 
 print("\nSEG PILLS — every visible segmented control shows its selection, on both editors")
 # The tune drawer's Mirror, Pauses and Preview speed (and Flip's Mirror and

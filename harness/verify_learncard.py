@@ -441,7 +441,7 @@ with sync_playwright() as p:
             c, q = fresh(b, PHONE, route)
             missing, seen = [], []
             for sel in ("#penToolBtn", "#eraserToolBtn", "#shapeToolBtn", "#toolMoreBtn", "#mediaOpenBtn",
-                        "#postBtn", "#tuneBtn", "#menuBtn", "#moreBtn"):
+                        "#postBtn", "#menuBtn", "#moreBtn"):
                 if not q.evaluate("(s) => { const e = document.querySelector(s); return !!e && !!e.getClientRects().length; }", sel):
                     continue
                 seen.append(sel)

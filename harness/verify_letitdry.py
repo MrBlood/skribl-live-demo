@@ -615,15 +615,15 @@ with sync_playwright() as pw:
             line(pg, 0.4, sel="#pad", n=10)
             pg.wait_for_timeout(100)
             fits[w] = pg.evaluate("""() => { const d = document.getElementById('wetDrop'), r = d.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-              // the wordmark and every control, left to right: each on the screen, none over the one before
-              const boxes = ['.flip-word', '#play', '#wetDrop', '#postBtn', '#tuneBtn', '#moreBtn'].map(s => document.querySelector(s))
+              // the pill and every control, left to right: each on the screen, none over the one before
+              const boxes = ['#sidePill', '#play', '#wetDrop', '#postBtn', '#moreBtn'].map(s => document.querySelector(s))
                 .filter(x => x && x.offsetParent && x.getBoundingClientRect().width).map(x => { const q = x.getBoundingClientRect(); return [Math.round(q.left), Math.round(q.right)]; })
                 .sort((a, z) => a[0] - z[0]);
               const on = boxes.every(q => q[0] >= 0 && q[1] <= innerWidth), apart = boxes.every((q, i) => !i || q[0] >= boxes[i - 1][1]);
               const m = document.querySelector('#strip > .frame.on .tilewet');
-              return { on, apart, box: !!document.querySelector('.flip-word .brand-tag'), painted: !d.hidden && (e === d || d.contains(e)), letDry: !document.getElementById('wcLetDry').disabled, tile: m ? m.dataset.state : '', boxes }; }""")
+              return { on, apart, painted: !d.hidden && (e === d || d.contains(e)), letDry: !document.getElementById('wcLetDry').disabled, tile: m ? m.dataset.state : '', boxes }; }""")
             ctx.close()
-        check("Flip's header keeps its room on a phone: the wordmark and every control on the screen and none over another (360, 375, 402,"
+        check("Flip's header keeps its room on a phone: the pill and every control on the screen and none over another (360, 375, 402,"
               " 440); the drop beside Play where it fits (375, 402 and 440: at 375 and 402 again since the mode's word left the bar"
               " for its tab on the page, the owner's pick of Dec 23; the box of Dec 19 had taken that room), and where it does not"
               " (360) the page's tile carries it, Let it dry lit all the same; no mode beside the mark at any of them",

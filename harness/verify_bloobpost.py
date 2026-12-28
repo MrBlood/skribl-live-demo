@@ -37,6 +37,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "harness")]
 
 from assertions import make_check  # noqa: E402
+import waits  # noqa: E402
 import owndb  # noqa: E402
 
 try:
@@ -136,7 +137,7 @@ QUIET = "try { localStorage.setItem('skribl.hello.v1', '1'); sessionStorage.setI
 WATCH = "document.addEventListener('securitypolicyviolation', (e) => (window.__csp = window.__csp || []).push(e.violatedDirective + ' ' + e.blockedURI));"
 POEM = "Nobody asked the heron.\nShe came with the river"
 LONG = "\n".join(f"Line {i} of a song that goes on" for i in range(1, 41))
-TURNED = "(to) => !!window.SkriblSides && SkriblSides.side() === to && !SkriblSides.moving() && !document.querySelector('#modeTab .mode-move')"
+TURNED = "(to) => !!window.SkriblSides && SkriblSides.side() === to && !SkriblSides.moving()"
 
 
 class See:
@@ -165,7 +166,7 @@ class See:
         """The editor over the page, once it is up."""
         self.pg.wait_for_selector(f"#{box}.is-open.is-ready", timeout=40000)
         self.fr = self.pg.query_selector(f"#{box} .facepad-frame").content_frame()
-        self.fr.wait_for_function("() => window.__skriblBoot && !document.getElementById('modeTab').hidden")
+        self.fr.wait_for_function(waits.EDITOR_UP)
         return self.fr
 
     def make(self, kind="pad", path=None):
@@ -188,7 +189,7 @@ class See:
             self.fr.click("#recordBtn")
 
     def turn(self, to="bloob"):
-        self.fr.click(f'#modeTab [data-side="{to}"]')
+        self.fr.click(f'#sidePill [data-side="{to}"]')
         self.fr.wait_for_function(TURNED, arg=to)
 
     def write(self, text=POEM, back=True):
@@ -273,7 +274,7 @@ def pad(**more):
 
 
 LOOK = {"style": "print", "size": 0.06, "weight": 4, "speed": 8, "ink": None, "align": "center", "his": {"line": None, "edge": None}, "rim": {"line": None, "edge": None}}
-TABS = """() => { const t = document.getElementById('modeTab'); return { two: t.classList.contains('mode-pair'), words: [...t.querySelectorAll('.mode-side')].map((x) => x.textContent.trim()),
+TABS = """() => { const t = document.getElementById('sidePill') || document.getElementById('modeTab'); return { two: t.id === 'sidePill', words: [...t.querySelectorAll('.sp-side')].map((x) => x.textContent.trim()),
   goes: bloob.goes, keeps: !!document.getElementById('postItsBloob'), at: location.search }; }"""
 
 
@@ -343,7 +344,7 @@ with sync_playwright() as pw:
             c = b.new_context(**DESK)
             g = c.new_page()
             g.goto(BASE + "/skribl-pad" + q)
-            g.wait_for_function("() => window.__skriblBoot && !document.getElementById('modeTab').hidden")
+            g.wait_for_function(waits.EDITOR_UP)
             one[what] = g.evaluate(TABS)
             c.close()
         check("...a draw-back, a comment, a letter, a face, a wrapping paper and a tune have the one tab, and take none, even where they are asked to", all(not v["two"] and not v["goes"] and not v["keeps"] for v in one.values()) and "bloob" not in one["a draw-back"]["at"], json.dumps(one))
@@ -359,7 +360,7 @@ with sync_playwright() as pw:
         switch(True)
         for path in ("/skribl-pad", "/flip"):
             s.pg.goto(BASE + path)
-            s.pg.wait_for_function("() => window.__skriblBoot && !document.getElementById('modeTab').hidden")
+            s.pg.wait_for_function(waits.EDITOR_UP)
             how.append(s.pg.main_frame.evaluate(HOW))
         for kind in ("pad", "flip"):
             t_ = See(b)
@@ -375,12 +376,12 @@ with sync_playwright() as pw:
         check("...nor where Skribl is not told who is asking, since words just for their maker could be read by nobody there", not untold["two"] and not untold["goes"], json.dumps(untold))
         switch(False)
         s.pg.goto(BASE + "/skribl-pad")
-        s.pg.wait_for_function("() => window.__skriblBoot && !document.getElementById('modeTab').hidden")
+        s.pg.wait_for_function(waits.EDITOR_UP)
         how.append(s.pg.main_frame.evaluate(HOW))
         check("How it works says what a post here does with them, in a post and on the editors' own pages, and nothing where there are none", how == [None, [True, False, True], [True, False, True], [True, False, False], [True, False, False], [False, True, True]], json.dumps(how))
         s.pg.goto(BASE + "/skribl-pad")
         s.fr = s.pg.main_frame
-        s.fr.wait_for_function("() => window.__skriblBoot && !document.getElementById('modeTab').hidden")
+        s.fr.wait_for_function(waits.EDITOR_UP)
         s.line()
         s.write()
         s.sheet()
@@ -430,7 +431,7 @@ with sync_playwright() as pw:
         s = See(b)
         s.pg.goto(BASE + "/skribl-pad")
         s.fr = s.pg.main_frame
-        s.fr.wait_for_function("() => window.__skriblBoot && !document.getElementById('modeTab').hidden")
+        s.fr.wait_for_function(waits.EDITOR_UP)
         s.line()
         s.write()
         s.sheet()
@@ -592,7 +593,7 @@ with sync_playwright() as pw:
         s.pg.click("[data-compose-edit]")
         s.pg.wait_for_selector("#composePad.is-open.is-ready")
         fr.wait_for_function("(t) => (bloob.kept() || {}).text === t", arg=POEM)
-        again = fr.evaluate("() => [bloob.who(), bloob.kept().as === undefined, document.querySelector('#modeTab .on').textContent.trim()]")
+        again = fr.evaluate("""() => [bloob.who(), bloob.kept().as === undefined, document.querySelector('#sidePill [aria-pressed="true"]').textContent.trim()]""")
         s.sheet()
         fr.click('#postAs [data-as="post"]')
         fr.click("#postSubmitBtn")
@@ -640,7 +641,7 @@ with sync_playwright() as pw:
         def own(s, path="/skribl-pad"):
             s.pg.goto(BASE + path)
             s.fr = s.pg.main_frame
-            s.fr.wait_for_function("() => window.__skriblBoot && !document.getElementById('modeTab').hidden")
+            s.fr.wait_for_function(waits.EDITOR_UP)
         for kept in (True, False):
             s = See(b)
             own(s)
@@ -961,7 +962,7 @@ with sync_playwright() as pw:
         s = See(b)
         s.pg.goto(BASE + "/flip")
         s.fr = s.pg.main_frame
-        s.fr.wait_for_function("() => window.__skriblBoot && !document.getElementById('modeTab').hidden")
+        s.fr.wait_for_function(waits.EDITOR_UP)
         s.line()
         s.write()
         under = s.fr.evaluate("() => { const u = serializeFlip({ media: false }); return 'bloob' in u; }")
@@ -1054,7 +1055,7 @@ with sync_playwright() as pw:
         s = See(b, before=lambda z: z.ctx.route("**/posts", lambda r: (time.sleep(.9), r.continue_())))
         s.pg.goto(BASE + "/skribl-pad")
         s.fr = s.pg.main_frame
-        s.fr.wait_for_function("() => window.__skriblBoot && !document.getElementById('modeTab').hidden")
+        s.fr.wait_for_function(waits.EDITOR_UP)
         s.line()
         s.write()
         s.sheet()

@@ -1177,11 +1177,11 @@ with sync_playwright() as p:
         .sort((a, b) => a.x - b.x);
       const gaps = items.slice(1).map((it, i) => Math.round(it.x - (items[i].x + items[i].w)));
       const post = document.getElementById('postBtn'); const lbl = post && post.querySelector('.btn-label');
-      const mark = h.querySelector('.brand-mark'); const cs = getComputedStyle(h);
+      const mark = document.getElementById('sidePill').getBoundingClientRect(); const cs = getComputedStyle(h);
       return { roles: items.map(i => i.role), heights: items.map(i => i.role + ':' + i.h),
                gaps: gaps, minGap: gaps.length ? Math.min(...gaps) : null,
                postLabel: lbl && getComputedStyle(lbl).display !== 'none' ? lbl.textContent.replace(/\\s+/g, ' ').trim() : null,
-               mark: mark ? Math.round(mark.getBoundingClientRect().height) : null,
+               mark: [mark.left, mark.top, mark.width, mark.height].map(v => +v.toFixed(1)),
                pad: [Math.round(parseFloat(cs.paddingLeft)), Math.round(parseFloat(cs.paddingTop))].join('/'),
                height: Math.round(h.getBoundingClientRect().height) }; }"""
     for _w, _vp in (("1280", {"width": 1280, "height": 900}), ("390", {"width": 390, "height": 844}), ("360", {"width": 360, "height": 780})):
@@ -1193,17 +1193,17 @@ with sync_playwright() as p:
               f"pad {_ph and _ph['roles']} flip {_fh and _fh['roles']}")
         check(f"header at {_w}: every item is the same height on both", _ph and _fh and _ph["heights"] == _fh["heights"],
               f"pad {_ph and _ph['heights']} flip {_fh and _fh['heights']}")
-        # The FIRST gap is the free space after the wordmark, and the two words
-        # are different widths by nature ("pad" against "flip"); the gaps that
+        # The FIRST gap is the free space after the pill, whatever the controls leave
+        # (Flip's Play is on its bar before there is anything to play); the gaps that
         # are design are the ones between the controls.
         check(f"header at {_w}: the gaps between the controls match (within 1px)",
               _ph and _fh and len(_ph["gaps"]) == len(_fh["gaps"]) and all(abs(a - c) <= 1 for a, c in zip(_ph["gaps"][1:], _fh["gaps"][1:])),
               f"pad {_ph and _ph['gaps']} flip {_fh and _fh['gaps']}")
         check(f"header at {_w}: Post carries its label on both", _ph and _fh and _ph["postLabel"] and _ph["postLabel"] == _fh["postLabel"],
               f"pad {_ph and _ph['postLabel']!r} flip {_fh and _fh['postLabel']!r}")
-        check(f"header at {_w}: the wordmark is the same height, and the card the same padding and height",
-              _ph and _fh and _ph["mark"] == _fh["mark"] and _ph["pad"] == _fh["pad"] and abs(_ph["height"] - _fh["height"]) <= 1,
-              f"pad mark {_ph and _ph['mark']} pad {_ph and _ph['pad']} h {_ph and _ph['height']}; flip mark {_fh and _fh['mark']} pad {_fh and _fh['pad']} h {_fh and _fh['height']}")
+        check(f"header at {_w}: the pill stands in the same place at the same size, and the card the same padding and height",
+              _ph and _fh and max(abs(a - c) for a, c in zip(_ph["mark"], _fh["mark"])) <= 0.6 and _ph["pad"] == _fh["pad"] and abs(_ph["height"] - _fh["height"]) <= 1,
+              f"pad pill {_ph and _ph['mark']} pad {_ph and _ph['pad']} h {_ph and _ph['height']}; flip pill {_fh and _fh['mark']} pad {_fh and _fh['pad']} h {_fh and _fh['height']}")
         _pp.close(); _fp.close()
 
     # ---- paint target: one module now, driven on each editor --------------

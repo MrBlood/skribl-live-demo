@@ -1209,9 +1209,6 @@ with sync_playwright() as p:
         // edge (Flip at 390 lays its body 10px wider than the html box, and the
         // body's overflow-x:hidden propagates to the viewport). Nothing there
         // can be tapped, so nothing there is dead space.
-        // THE PAPER'S TWO TABS stand between the bar and the paper (_skribl_mode_tab.html, Dec 27): under their foot a line may begin, and over
-        // their head is the bar, so the rest of a finger's 44 is not theirs to take. What they do take of it is verify_padbloob's and verify_flipbloob's.
-        if (e && el.classList.contains('mode-side') && e.closest('.canvas-wrap, .flip-wrap, .header')) return 'neighbour';
         return e ? (isCtrl(e) ? 'neighbour' : 'dead') : 'edge'; };
       const dead = [], floor = [];
       // THE ONE TIER THAT RECORDS A SMALLER BOX. Below 360px Flip's tool bar
@@ -1239,8 +1236,8 @@ with sync_playwright() as p:
         if (under.length) floor.push(name + ' (' + under.join('') + ')');
       }
       return { dead, floor }; }"""
-    _states = (("/skribl-pad", "Pad", None), ("/skribl-pad", "Pad, tune drawer open", "#tuneBtn"),
-               ("/flip", "Flip", None), ("/flip", "Flip, tune drawer open", "#tuneBtn"),
+    _states = (("/skribl-pad", "Pad", None), ("/skribl-pad", "Pad, tune drawer open", "tune"),
+               ("/flip", "Flip", None), ("/flip", "Flip, tune drawer open", "tune"),
                ("/library", "the library", None), ("/feed", "the host feed", None),
                ("/gallery", "the gallery", None),
                ("/s/" + _pid, "the player", None))
@@ -1256,7 +1253,7 @@ with sync_playwright() as p:
             _pg.goto(BASE + _path, wait_until="load")
             waits.settle(_pg, 1000)
             if _open:
-                _pg.click(_open)
+                waits.tune(_pg)
                 _pg.wait_for_timeout(600)
             # The intro toast is not a page control and sits over the canvas's
             # own buttons until it dismisses; measure the page, not the toast.
@@ -1427,7 +1424,7 @@ with sync_playwright() as p:
         out.push((e.id ? '#' + e.id : e.tagName.toLowerCase() + '.' + [...e.classList].slice(0, 2).join('.')) + ' in ' + cs.fontFamily.split(',')[0]); }
       return out; }"""
     _faces = {}
-    for _path, _name, _opens, _least in (("/skribl-pad", "Pad", ("draw", "#tuneBtn", "#menuBtn"), 30),
+    for _path, _name, _opens, _least in (("/skribl-pad", "Pad", ("draw", "tune", "#menuBtn"), 30),
                                          ("/flip", "Flip", ("move", "#toolMoreBtn", "#moreBtn"), 30),
                                          ("/s/" + _pid, "the player", (), 3),
                                          ("/library", "the library", (), 3),
@@ -1442,6 +1439,8 @@ with sync_playwright() as p:
                     browsing.pad_drawer(_pg, "draw")
                 elif _open == "move":
                     _pg.evaluate("() => setTool('artmove')")
+                elif _open == "tune":
+                    waits.tune(_pg)
                 elif _open:
                     _pg.click(_open)
                 _pg.wait_for_timeout(600)
@@ -1485,7 +1484,7 @@ with sync_playwright() as p:
         out.fields++; if (eff(e) === 'none') out.odd.push('field ' + name(e)); }
       return out; }"""
     _held = {}
-    for _path, _name, _opens, _least in (("/skribl-pad", "Pad", ("draw", "text", "#tuneBtn", "#menuBtn"), 40),
+    for _path, _name, _opens, _least in (("/skribl-pad", "Pad", ("draw", "text", "tune", "#menuBtn"), 40),
                                          ("/flip", "Flip", ("move", "text", "#toolMoreBtn", "#moreBtn"), 40),
                                          ("/s/" + _pid, "the player", (), 3),
                                          ("/library", "the library", (), 3),
@@ -1500,6 +1499,8 @@ with sync_playwright() as p:
                     browsing.pad_drawer(_pg, "draw")
                 elif _open == "move":
                     _pg.evaluate("() => setTool('artmove')")
+                elif _open == "tune":
+                    waits.tune(_pg)
                 elif _open == "text":
                     _pg.evaluate("() => { window.SkriblHints && SkriblHints.hide(); document.querySelector('#shapeSeg [data-shape=\"text\"]').click(); }")
                 elif _open:

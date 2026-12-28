@@ -4470,6 +4470,24 @@ for small words, from his own sign ("blooby." in his handwriting: `docs/brand/wo
 a Flip, his o's could blink. Each is mocked before it is built, and only one at a time on a screen: he is the hero of a word,
 not a typeface for a page.
 
+## 6bl. On a desk, tabs down the side that open the drawers (owner, Dec 28: "so you can click pen or media or text, etc with ease")
+
+THE OWNER, Dec 28, about 2:10 PM, while the pill was being checked (kept as typed):
+
+"One idea I had is on desktop is there should be tabs on the side to open the drawers so you can click pen or media or text, etc with ease.  After this work now, maybe ask some probing questions and do some mocks."
+
+ITS PLACE: straight after the pill is live. A few questions first, one at a time, then mocks; nothing is built before a yes.
+
+WHAT IS THERE TODAY, off the record, so the mock starts from it (`DECISIONS.md`, "Room for the drawer" and "The drawer's tab",
+both Nov 26): on a desk a drawer opens beside the drawing, on its right, and wears one tab on its edge, a ›, the owner's own
+ask, which only puts it away. Which drawer it is, is picked in the dock under the drawing, the far corner of a wide screen from
+where the drawer opens. So the idea is a short step from what is already there: the one tab becomes a few, each saying what it opens.
+
+WHAT THE MOCK HAS TO ANSWER: which drawers have a tab, and whether the dock's own buttons stay; words, icons or both; the
+tabs with every drawer shut (on the screen's edge, or on the paper's); beside a wide drawing, where the drawer opens below;
+both editors, and the words' side of the paper, whose tools are Style, Size and Line up; and that ten things on an edge are not
+busier than the dock they help.
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough
