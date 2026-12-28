@@ -80644,3 +80644,14 @@ THE NEXT SESSION'S FIRST MESSAGE is in docs/NEXT-SESSION.md.
 while they were on their way. The iPhone's engine says such a request was cancelled; nobody was waiting for it. MADE TO HAPPEN before its mend, in that engine, on a server slow for just that file
 (`cal/lab-iphone-engine`, harness/lab/pad/putaway.sh): 41 of 42 every time, and 42 of 42 mended, the same server. (Chromium says nothing of a request that went with its frame, so it could not be shown here.)
 A request that was cancelled AND whose page has gone is not counted; one that failed any other way is, and so is one cancelled on a page that is still there. The check's alone; nothing on Blooby.
+
+## After v331 -- A version put back over a newer database starts (Dec 27, 11 PM to midnight)
+
+FOUND BY REHEARSING A DEPLOY that brings a table with it (`harness/tools/rehearse.py`: the version before, this one in its place, the version before put back). PUT BACK, IT DID NOT START. A start brings the tables up first
+(`alembic upgrade head`), and Alembic stops at a revision it has never heard of: "Can't locate revision identified by ...". So the way back from any change with a new table was shut, though the health check was written to
+welcome a version put back ("a Render rollback's", Nov 29), and had never been asked with the start's own command before it. Nobody has met it: nothing on Blooby has had to be put back.
+
+There is nothing to bring up then, so it says so in the log and starts over the database as it is, which is what the version before does in every deploy already, serving on over tables its successor has just brought up. Only
+for that one ask: a step back or a stamp from a revision nobody here knows still stops (`skribl/putback.py`, asked by both chains' `env.py`).
+
+IT HELPS FROM THE VERSION THAT HAS IT ON, so it goes in before the next table does. SHOWN RED: `verify_health.py`, three rows more, five breaks. A deploy that goes forward is as it was.
