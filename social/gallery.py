@@ -398,8 +398,6 @@ def found_bloobs(viewer, q, before=None, limit=None):
 
     By what they SAY and nothing else: a name finds its person, and what they
     drew, as ever."""
-    if not q:
-        return [], None
     from skribl import search_bloobs
     from .posts import PAGE as HOME_PAGE
     said = search_bloobs(q, viewer_id=viewer.public_id if viewer else None, link_only=True)
@@ -826,7 +824,7 @@ def _more(at):
         html = render_template("social/_post_cards.html", cards=cards(found, me), me=me)
         return jsonify({"html": html, "next": nxt, "q": q, "who": "posts"})
     if who == "bloobs":
-        said, nxt = found_bloobs(me, q, "?" if before and len(before) > 200 else before)
+        said, nxt = found_bloobs(me, q, before)
         html = render_template("social/_bloob_rows.html", rows=bloob_rows(said, me, q))
         return jsonify({"html": html, "next": nxt, "q": q, "who": "bloobs"})
     if who:
@@ -838,7 +836,8 @@ def _more(at):
     if before and len(before) > 200:
         before = "?"
     entries, nxt = page(me, show, sort, q, before, art=at != "social.search")
-    html = render_template("social/_gallery_tiles.html", tiles=tiles(entries, me))
+    shown = tiles(entries, me)
+    html = render_template("social/_gallery_tiles.html", tiles=shown)
     out = {"html": html, "next": nxt, "show": show, "sort": sort, "q": q}
     if not before:
         people, more = find(me, q, SECTION) if q else ([], None)
@@ -847,7 +846,7 @@ def _more(at):
         out["people"] = render_template("social/_people_box.html", people=people, people_more=more is not None,
                                         q=q, at=at, posts=cards(found, me) if found else [],
                                         posts_more=found_next is not None, bloobs=bloob_rows(said, me, q),
-                                        bloobs_more=said_next is not None)
+                                        bloobs_more=said_next is not None, any_tiles=bool(shown))
     return jsonify(out)
 
 

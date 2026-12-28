@@ -404,9 +404,10 @@ def search_bloobs(q, *, viewer_id=None, link_only=False):
                 JOINS THEM TO POSTS OF ITS OWN, whose rows say who is shown a
                 post. In no list otherwise: that is what link-only is.
 
-    What is private, or a host holds back, is its maker's alone, and a drawing
-    that was changed is its newest version. describe_posts, for the ones a
-    host shows, applies the visibility policy as every read does.
+    What is private, or a host holds back, is its maker's alone. (A drawing
+    that was changed has its words on its newest version: move_bloob.)
+    describe_posts, for the ones a host shows, applies the visibility policy
+    as every read does.
 
     HOW IT READS THEM: as somebody remembers them. `q` anywhere, in any case,
     whatever commas, dashes and line ends there are between its words, its
@@ -436,8 +437,7 @@ def search_bloobs(q, *, viewer_id=None, link_only=False):
     listed = p.visibility.in_(("public", "unlisted") if link_only else ("public",))
     return (sa.select(p.public_id.label("skribl_id"), b.text.label("text"), (b.who != "all").label("just_me"))
             .join(b, b.post_id == p.id)
-            .where(p.replaced_by.is_(None), flat.ilike(f"%{like}%", escape="\\"),
-                   sa.or_(own, sa.and_(b.who == "all", listed)))
+            .where(flat.ilike(f"%{like}%", escape="\\"), sa.or_(own, sa.and_(b.who == "all", listed)))
             .subquery("skribl_bloobs_found"))
 
 
@@ -455,7 +455,7 @@ def bloob_line(text, q):
     {"before", "said", "after"}, which side by side are the line, `said` the
     words as they were written, and "at": [start, end], where those stand in
     the whole, counted as a browser counts (UTF-16), so the page that shows
-    the drawing can light them (skribl_inline's `data-find`).
+    the drawing can light them (skribl_inline's `bloob_at`).
 
     A long line (a story has no lines to break it) is shown from a few words
     before what was found, "\u2026" for the rest; and what was found across

@@ -94,7 +94,7 @@
     function lay(d) {
       var t = tabs.querySelector('template').content.cloneNode(true), box = t.querySelector('.is-words'), row = t.querySelector('.skribl-inline-line');
       var view = box.querySelector('.skribl-words-view'), page = box.querySelector('.skribl-words-page'), press = box.querySelector('.skribl-words-play'), W = global.SkriblBloobWatch, L = d.as && W ? W.lay(d.as, .11) : null;      // (a point every tenth of a capital: a letter is some two dozen, a frame's worth or two at a time as it is written)
-      B = { box: box, row: row, view: view, not: !!d.not, player: null, laid: L };
+      B = { box: box, row: row, view: view, not: !!d.not, player: null, laid: L, as: d.as, text: d.text };
       box.hidden = row.hidden = true;
       box.querySelector('.bw-said').textContent = d.text || d.not;
       el.appendChild(box);
@@ -172,20 +172,20 @@
       };
     }
 
-    /* WHAT A SEARCH FOUND OF THEM, lit where it stands and in view, for as long as they are all there to be read. */
+    /* WHAT A SEARCH FOUND OF THEM, lit where its ink is and in view, for as long as they are all there to be read. */
     function light(i, j) {
-      var page = B.view.firstElementChild, all = page.getBoundingClientRect(), first = null;
-      [].forEach.call(page.querySelectorAll('.skribl-words-line, .bw-plain'), function (e) {
-        var n = e.firstChild, a = Math.max(0, i - (e._at || 0)), b = Math.min(n ? n.length : 0, j - (e._at || 0)), r = doc.createRange();
-        if (a >= b) return;
-        r.setStart(n, a); r.setEnd(n, b);
-        [].forEach.call(r.getClientRects(), function (c) {
-          var m = make('i', 'skribl-words-lit', page);
-          m.style.cssText = 'left:' + (c.left - all.left) / all.width * 100 + '%;top:' + (c.top - all.top) / all.height * 100 + '%;width:' + c.width / all.width * 100 + '%;height:' + c.height / all.height * 100 + '%';
-          first = first || m;
-        });
+      var page = B.view.firstElementChild, L = B.laid, all = page.getBoundingClientRect(), at = [];
+      if (L) at = global.SkriblBloobWatch.spot(B.as, B.text, i, j).map(function (q) { return [q.x - .2 * L.cap, q.y - 1.4 * L.cap, q.wide + .4 * L.cap, 1.95 * L.cap].map(function (v, k) { return v / (k % 2 ? L.tall : L.page[0]); }); });
+      else {      // (in plain letters: where the page has put them)
+        var r = doc.createRange(), n = page.lastChild.firstChild;
+        r.setStart(n, Math.min(i, n.length)); r.setEnd(n, Math.min(j, n.length));
+        at = i < j ? [].map.call(r.getClientRects(), function (c) { return [(c.left - all.left) / all.width, (c.top - all.top) / all.height, c.width / all.width, c.height / all.height]; }) : [];
+      }
+      at.forEach(function (q) {
+        var m = make('i', 'skribl-words-lit', page);
+        ['left', 'top', 'width', 'height'].forEach(function (n, k) { m.style[n] = (q[k] * 100).toFixed(3) + '%'; });
       });
-      if (first) B.view.scrollTop = first.offsetTop - B.view.clientHeight / 3;
+      if (at[0]) B.view.scrollTop = at[0][1] * page.offsetHeight - B.view.clientHeight / 3;
     }
     function dark() { [].forEach.call(B.view.querySelectorAll('.skribl-words-lit'), function (e) { e.remove(); }); }
 

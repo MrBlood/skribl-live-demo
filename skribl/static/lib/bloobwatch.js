@@ -6,6 +6,8 @@
  *                                                                              and its lines, each with where it stands, how wide its ink is, and when. `far`: how
  *                                                                              far apart two points of a line may be, in capitals, and then no more of them
  *                                                                              than its shape asks for (0.035, and all there are, where none is said)
+ *   SkriblBloobWatch.spot(as, text, from, to) -> [{ x, y, wide }, ...]   where the ink of some of the words' letters is, a piece for each line it is on, in
+ *                                                                the paper's own units, y its baseline
  *   SkriblBloobWatch.paint(context, laid, from, to, top, foot)   what is written between two moments, in ms (to: Infinity, all of it), of what lies
  *                                                                between two heights of the paper (none said: all of it)
  *   SkriblBloobWatch.on(box, { text, as }, o) -> { fit(), off() }   the words on a paper: `box` lies over it and is its size, and the paper's own colour
@@ -86,6 +88,26 @@
     var first = lines[0], last = lines[lines.length - 1];
     return { page: as.page, cap: cap, ink: as.pens[0] && as.pens[0][0], strokes: all, lines: lines, ms: T0, tall: Math.max(H, last.y + DOWN * cap + Math.max(0, first.y - UP * cap)) };
   }
+  // (A line's letters are kept in the order of its text, a space none of them, and what no style has a letter for a run of its own: told apart by where each stands.)
+  function spot(as, text, from, to) {
+    var out = [];
+    as.lines.forEach(function (r) {
+      var s = text.slice(r.at[0], r.at[1]), run = (r.type || []).map(function (q) { return { x: q[1], n: q[0].length, l: 0, r: q[2] }; }), a = Infinity, b = -Infinity, c = 0, i;
+      if (r.at[1] <= from || r.at[0] >= to) return;
+      for (i = 0; i < r.put.length; i += 3) {
+        var one = { x: r.put[i + 1], n: 1, l: Infinity, r: -Infinity };
+        as.letters[r.put[i]].forEach(function (l) { for (var k = 1, x = 0; k < l.length; k += 4) { x += l[k]; one.l = Math.min(one.l, x); one.r = Math.max(one.r, x); } });
+        run.push(one);
+      }
+      run.sort(function (p, q) { return p.x - q.x; }).forEach(function (q) {
+        while (/\s/.test(s[c] || '')) c++;
+        if (r.at[0] + c < to && r.at[0] + c + q.n > from) { a = Math.min(a, q.x + q.l); b = Math.max(b, q.x + q.r); }
+        c += q.n;
+      });
+      if (b > a) out.push({ x: r.x + a / 1000 * as.cap, y: r.y, wide: (b - a) / 1000 * as.cap });
+    });
+    return out;
+  }
   function paint(c, laid, from, to, top, foot) {
     var cap = laid.cap;
     function out(y) { return top != null && (y + cap < top || y - 1.6 * cap > foot); }
@@ -149,5 +171,5 @@
     fit();
     return { fit: fit, off: function () { if (watch) watch.disconnect(); box.textContent = ''; } };
   }
-  window.SkriblBloobWatch = { lay: lay, paint: paint, on: on };
+  window.SkriblBloobWatch = { lay: lay, spot: spot, paint: paint, on: on };
 })();
