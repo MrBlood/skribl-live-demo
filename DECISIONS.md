@@ -80870,6 +80870,7 @@ FOUND BY REHEARSING A DEPLOY that brings a table with it (`harness/tools/rehears
 welcome a version put back ("a Render rollback's", Nov 29), and had never been asked with the start's own command before it. Nobody has met it: nothing on Blooby has had to be put back.
 
 There is nothing to bring up then, so it says so in the log and starts over the database as it is, which is what the version before does in every deploy already, serving on over tables its successor has just brought up. Only
-for that one ask: a step back or a stamp from a revision nobody here knows still stops (`skribl/putback.py`, asked by both chains' `env.py`).
+for that one ask: a step back or a stamp from a revision nobody here knows still stops (`skribl/putback.py`, asked by the chain's own `env.py`). The site's own chain is as it was: it has never stopped a start (what it cannot
+do is logged, and the site is served on). It had been given the same at first, and the whole battery said why not: the site may not reach into Skribl for it, and a chain that cannot run must go on saying so.
 
-IT HELPS FROM THE VERSION THAT HAS IT ON, so it goes in before the next table does. SHOWN RED: `verify_health.py`, three rows more, five breaks. A deploy that goes forward is as it was.
+IT HELPS FROM THE VERSION THAT HAS IT ON, so it goes in before the next table does. SHOWN RED: `verify_health.py`, three rows more, four breaks. A deploy that goes forward is as it was.

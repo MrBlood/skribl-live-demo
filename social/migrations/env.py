@@ -12,7 +12,6 @@ import os
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-from skribl.putback import newer
 from social.models import SocialBase
 
 #: The site's stamp. Skribl's is alembic_version; the two never share one.
@@ -84,8 +83,6 @@ def run_migrations_online():
         poolclass=pool.NullPool,
     )
     with connectable.connect() as connection:
-        if newer(context, connection, VERSION_TABLE):      # (as Skribl's own chain: skribl/putback.py)
-            return
         context.configure(
             connection=connection,
             target_metadata=target_metadata,
