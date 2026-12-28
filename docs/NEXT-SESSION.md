@@ -43,10 +43,9 @@ from the newest handoff:
     WHAT YOU START NEXT IS WHAT I NAMED NEXT, and a piece that is written
     and green goes in before the next one is opened.
 
-    MY USAGE resets Tuesday Dec 29 at 4 PM. Until then use few turns:
-    chain machine work in one command that needs nobody, do not look in on
-    a run every few minutes, and do not send "still running" notes. Start
-    no helper unless I say so.
+    I HAVE PLENTY OF USAGE (my words, Dec 28). Still: chain machine work in
+    one command that needs nobody, and do not send "still running" notes.
+    Start no helper unless I say so.
 
     BEFORE ANYTHING: `git fetch origin main` (this box opens with an older
     one). Read main's newest run, every job. Look at blooby.app from
@@ -58,7 +57,9 @@ from the newest handoff:
     morning and have not said; do not ask again, just listen for it.
 
     THEN: THE PILL, IN PAPER, LONG, in the Pad and Flip, in place of the two
-    tabs. I picked it on "From Pad to Bloob", and MY GO TO BUILD IT IS NOT IN THIS NOTE YET (I was asked on Dec 28 at 1:10 PM): ask me first.
+    tabs. I picked it on "From Pad to Bloob", and I SAID GO (Dec 28,
+    1:13 PM, asked whether to merge the notes and open a session to build it:
+    "I have plenty of usage.  Merge then start a new session at max!").
     Draw it first where I have not seen it: on a computer, on a blank
     canvas, and the ⋯ with Tune in it. Show me those, all at once, with
     every word at the size my phone gives it (WORKING-AGREEMENTS), then
