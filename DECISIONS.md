@@ -80794,6 +80794,8 @@ WHAT WAS DECIDED ON THE WAY, each Cal's until the owner says otherwise:
 - HOW THEY WERE WRITTEN IS WORKED OUT AS THE SHEET OPENS, while the title is typed, so Post is no slower for it; and a post waits five seconds for it at the most.
 - ON, WITH ONE WORD THAT PUTS IT AWAY: `SKRIBL_SOCIAL_BLOOBS=0` in the site's settings, no deploy. What posts have already is read as before.
 - HOW IT WORKS says it, in a post and on the editors' own pages: it had said "A post doesn't carry them yet, so nobody sees them but you", which was about to stop being true.
+- NOT OFFERED WHERE SKRIBL IS NOT TOLD WHO IS ASKING (the site's people are Skribl's only with SKRIBL_CSRF_PROTECT on, as blooby.app has it). Words just for their maker would be kept there, let go of by the editor, and read
+  by nobody ever again. A lab's own server was set up so, and said "There's nothing on the back anymore" to the person who had just written them.
 
 IN A POST THE EDITOR IS A FRAME, and a frame is not told of a phone's keyboard: its own window says that nothing has changed. So the keyboard is asked of the page it is over (`lib/textwrite.js` outer), the frame's own place
 on that page counted, and that page is let go of as the editor closes.
@@ -80802,7 +80804,10 @@ FOUND BY APPLE'S OWN iPHONE, which was handed a post to make: A FEW LINES INTO A
 the page the editor is over, though nothing on it can be scrolled; on the Pad's own page that is put back before it is painted (step 1), and in a frame it is the other page that moves, which nobody was putting back. It is
 now, to where it stood (`lib/bloob.js` hold). Nothing here had shown it: a browser with no phone's keyboard slides nothing. There is a stand-in for the slide in the suite now, and each piece of the mend goes red without it.
 
-SHOWN RED: `verify_bloobpost.py`, twelve parts, sixty-nine breaks, each on a copy. THIRTY STAYED GREEN at first, nearly half: the suite walked the way a careful person goes and never the ways between. Two were lines nothing
+REHEARSED (`harness/tools/rehearse.py`, 50 of 50): words written behind a drawing on the Pad and on Flip of the version before, both pages left open; under this one those pages write on, another tab opens on the words and posts
+them, the Pad's just for their maker, Flip's for everybody; the version before put back, and this one again, and they are there, for whom they were.
+
+SHOWN RED: `verify_bloobpost.py`, twelve parts, eighty-two breaks, each on a copy. THIRTY STAYED GREEN at first, more than a third: the suite walked the way a careful person goes and never the ways between. Two were lines nothing
 needs, and they are out. For the rest it has a part of its own now, "between two things": the words asked for twice, slow, changed meanwhile, the sheet put away half way through the glide, pressed three times in a tenth of
 a second, posted the moment the sheet is up, chosen again while it is on its way out, a file that never comes. AND IT COUNTED WRONGLY ALL THE WHILE: its tally read the row's words where it should have read whether the row
 was true, so it said 49 of 49 whatever happened. A suite that prints a red row and ends as if it had none is red now in both runners (`harness/run_parallel.py`, `harness/run_harness.sh`; `verify_runreport` holds it), and
@@ -80843,8 +80848,16 @@ FOUND BY LOOKING, AND BY TRYING IT AS A PERSON WOULD:
   count of points, and a Flip has none. It goes on from the page it was on; at the very end of its bar it shows its last page, where it had shown its first, blank if that one draws itself (`app.js`; `verify_loop`, read off the
   paint). Found asking whether a Flip's words are read as a drawing's are, which no row had.
 - THE LINK'S PAGE DREW THE PAPER'S LINE TWICE round the words in the iPhone's engine, and once here.
+- A TALL DRAWING'S PAPER CAN BE NARROWER THAN ITS TWO TABS, on a small phone or one on its side, and on the owner's own phone a link's was wide enough by a pixel too few: a hair of the tab's foot hung past its round corner, seen
+  in dark. On a post and on Home the paper is as wide as they ask; its corners are no rounder than they leave; and where neither will do the tabs are smaller.
 
-SHOWN RED: `verify_bloobread.py`, fourteen parts, a hundred and seventy breaks, each on a copy. FORTY-FOUR STAYED GREEN at first: seven were lines nothing needs, and they are out; the rest have rows that go red without them.
+AND BY APPLE'S OWN iPHONE, with a finger on it (`cal/lab-iphone-engine`, harness/lab/iphone, Post.swift):
+- A FINGER HELD ON A WORD TOOK THE WHOLE PAPER, the ink with the text over it. The words are chosen now and the ink never: "Moss", "world", "warm", each lit where it is written, and Copy under it.
+- A TAP DID NOT LET GO OF WHAT WAS CHOSEN, and every tap on the paper after it did nothing. The first lets go, and the next is a tap on the paper.
+- IN FULL SCREEN, THE CONTROLS HAVING STEPPED BACK, A TAB'S FIRST PRESS WAS TAKEN to bring them back, as any tap is there. The tabs never step back, so their press is their own; and it brings the controls back after it, not under
+  it, since an iPhone sends no click where something else came into view under the finger.
+
+SHOWN RED: `verify_bloobread.py`, fourteen parts, a hundred and eighty-nine breaks, each on a copy. FORTY-FOUR STAYED GREEN at first: seven were lines nothing needs, and they are out; the rest have rows that go red without them.
 
 WHAT IT DOES TO THE PAD AND FLIP: nothing in either editor. What they draw is watched so, both alike.
 AGAINST THE PILLARS: powerful, a drawing and its words in one paper; playful, the paper turns over and the words write themselves; simple, two tabs that say what they are; kind, what is just for its maker is not even hinted
