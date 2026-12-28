@@ -80638,6 +80638,13 @@ cal/the-bloob-in-flip until it is merged, cal/lab-iphone-engine, cal/speed-rigs,
 
 THE NEXT SESSION'S FIRST MESSAGE is in docs/NEXT-SESSION.md.
 
+## After v331 -- Main red after #1578, one job of thirty: a page put away with something still on its way (Dec 27, 5:55 to 6:30 PM)
+
+`webkit_smoke`, "no request to Skribl or to Blooby failed": since #1575 a post's Pad asks for How it works' pages as it goes idle, by `fetch()`, and on that runner the drawing was added, and the Pad closed,
+while they were on their way. The iPhone's engine says such a request was cancelled; nobody was waiting for it. MADE TO HAPPEN before its mend, in that engine, on a server slow for just that file
+(`cal/lab-iphone-engine`, harness/lab/pad/putaway.sh): 41 of 42 every time, and 42 of 42 mended, the same server. (Chromium says nothing of a request that went with its frame, so it could not be shown here.)
+A request that was cancelled AND whose page has gone is not counted; one that failed any other way is, and so is one cancelled on a page that is still there. The check's alone; nothing on Blooby.
+
 ## After v331 -- The Bloob in Flip: one for the whole flip, its pages stepping aside with the drawing (FUTURE.md 6az, step 2; Dec 27, afternoon and evening)
 
 THE LOOK WAS AGREED with the Pad's ("Yes to all", Dec 27, the morning's page, Flip among its pictures). At 3:30 PM, their phone showing the Pad opened from inside a post with its one tab, the owner
