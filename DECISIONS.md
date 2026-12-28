@@ -80598,6 +80598,8 @@ FOUND BY LOOKING:
   afternoon has it.
 - PLAY STAYED GREY WHILE THE PAPER SLID, then went black: read off Apple's film of the glide. It is the coming side's from the first frame.
 - A SIXTH OF THE PAPER'S EDGE UNDER THE TAB THAT IS UP, now and then, in the iPhone's engine: the tab was laid just on that line, and covers it and a little more now.
+- "SAVED" LAY ON THE WORDS while they were written, on a phone, where the fourth line of a poem goes, every few seconds: with the keyboard up there is nowhere else for it. It says nothing then; a save
+  that failed is said there all the same. The Pad's as much as Flip's, and seen in the first picture for the owner that was looked at close to.
 
 FOUND BY A BREAK THAT STAYED GREEN, and it was the Pad's as much as Flip's: the row about keys pressed an arrow to the right and one to the left, and ended on the page it began on. Asked key by key,
 and with a sheet open over the words, two things were wrong on Blooby that day: CTRL+Z WITH THE ⋯ OPEN took a line off the drawing behind the words, which nobody could see (and with that stopped, the
@@ -80606,4 +80608,16 @@ words' side a key is the words' or nobody's (`lib/bloobside.js`), for both edito
 
 WHAT IS A LITTLE DIFFERENT on Flip, said to the owner with the pictures: the two tabs ask 12px more over the paper than the one did, as in the Pad, so a flip as tall as its screen allows is 2 in a
 hundred smaller (676 by 507 on a desk, for 692 by 519); on the owner's phone a square flip is the size it was.
+
+SHOWN RED: `verify_flipbloob.py`, fourteen parts, and eighty-five breaks, each on a copy with a server of its own. ELEVEN STAYED GREEN at first. Three were lines that nothing needs, and they are out (the
+color picker goes with its drawer, a page's menu with the press outside it, a tool's ring as the pointer leaves). Eight were rows that asked too little: the arrows; a sheet over the words; a piece of only
+words opened over its own copy here; whether a flip is read through again for nothing; the last words kept on the way to Your hand by a phone that does not say it is going; paper all across half way
+through the glide; the magnifier's card; the air over the tabs on a desk. Each is red without its line now, and the Pad's half of the same is in `verify_padbloob`.
+ASKED OF THE iPHONE'S ENGINE, every part, green (what a box says there twice in one frame can be a thousandth of a second apart, so a glide read off boxes is not the glide: its pieces begin at one moment,
+`cal/lab-iphone-engine` harness/lab/pad/starts.py), and of Apple's own iPhone 17, light and dark: six tests, no fault, the words back after the app was swiped away. Main asks that engine about Flip after
+every merge now (`webkit_smoke.py`).
+NOT TESTED HERE: a real iPhone, a real finger, dictation, Windows.
+
+AGAINST THE PILLARS: powerful, a flip can have words too, in the same five hands; playful, the pages run off with the cat and come back with her; simple, the same two tabs in the same place, and nothing
+new to learn; kind, no page is ever touched by the words, and nothing written is lost. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes, as in the Pad: what they made move, and what it meant.
 
