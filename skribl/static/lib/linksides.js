@@ -82,7 +82,6 @@
   // Whether the drawing is being watched, as a post's box says it of itself; and one wrapped in paper has its tabs once it is opened.
   if (tabs.hasAttribute('data-wrapped')) wrap.classList.add('is-wrapped');
   new MutationObserver(function () {
-    if (up) return;
     wrap.classList.toggle('is-playing', plays());
     if (plays()) wrap.classList.remove('is-wrapped');
   }).observe(play, { attributes: true, attributeFilter: ['aria-label'] });

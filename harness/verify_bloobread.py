@@ -21,6 +21,7 @@ person would have written. How they get into a post is verify_bloobpost.py's; wh
 
 BLOOBREAD_ONLY=<n>[,<m>] runs those parts (calibration). BLOOBREAD_ENGINE=webkit asks another engine.
 """
+import base64
 import hashlib
 import hmac
 import io
@@ -29,8 +30,10 @@ import os
 import pathlib
 import re
 import sys
+import struct
 import tempfile
 import threading
+import wave
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "harness")]
@@ -130,9 +133,21 @@ MIRA, JUNO, NOBODY = Asks(mira), Asks(juno), Asks()
 WIDE, TALL = (816, 612), (531, 944)
 
 
-def drawing(size=WIDE, ground="#f6f2ea"):
+def tone(secs=1.0, rate=8000):
+    b_ = io.BytesIO()
+    with wave.open(b_, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(b"".join(struct.pack("<h", 6000 if i // 20 % 2 else -6000) for i in range(int(secs * rate))))
+    return "data:audio/wav;base64," + base64.b64encode(b_.getvalue()).decode()
+
+
+def drawing(size=WIDE, ground="#f6f2ea", song=False):
     w, h = size
     under = {"background": {"color": ground}} if ground else {}
+    if song:
+        under["music"] = {"data": tone(), "name": "a.wav", "start": 0, "end": 1, "duration": 1}
     pts = [{"x": w * (.2 + .012 * i), "y": h * (.5 + .25 * (-1) ** j * (i / 50 - .5) ** 2 * 4), "t": j * 700 + i * 12, "p": .6, "color": "#7c5cff", "size": 6, "start": not i} for j in (0, 1) for i in range(50)]
     return {"frames": [{"strokes": pts, "strokeGroups": [50, 50], **under}], **under,
             "canvasSize": {"cssWidth": w, "cssHeight": h}, "playbackMode": "replay", "version": 2, "schemaVersion": 2}
@@ -481,7 +496,10 @@ with sync_playwright() as pw:
         s.pg.wait_for_timeout(300)
         at = s.run("() => { const r = E.querySelector('.db-end button').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }")
         s.press("bloob")
-        check("what a drawing says at its end is not over its words", s.run("(x, y) => { const h = document.elementFromPoint(x, y); return !!h.closest('.is-words') && !h.closest('.db-end'); }", *at), json.dumps(at))
+        s.pg.wait_for_timeout(60)
+        im = s.shot()
+        pill = [im.getpixel((int(at[0] + d), int(at[1]) + e)) for d in range(-50, 51, 5) for e in (-14, 0, 14)]
+        check("what a drawing says at its end is not over its words", not [c for c in pill if min(c) > 250], json.dumps([at, pill[:6]]))
         s.run("() => P.pause()")
         r = s.run("() => { const q = W.row.querySelector('.skribl-inline-scrub').getBoundingClientRect(); return [q.left, q.top, q.width, q.height]; }")
         s.pg.mouse.click(r[0] + r[2] * .5, r[1] + r[3] / 2)
@@ -856,16 +874,18 @@ with sync_playwright() as pw:
             s.pg.wait_for_function("() => document.body.classList.contains('player-ready')")
             s.q = "body"
             return s
-        tops = []
+        tops, laid = [], []
         for sid in (a_sid, n_sid):
             for kw in (PHONE, DESK):
                 s = link(sid, **kw)
                 s.pg.wait_for_timeout(300)
                 z = s.pg.evaluate(LINK)
+                laid.append(s.pg.evaluate("() => { const r = (q) => document.querySelector(q).getBoundingClientRect(), a = r('#playerProgress'), b = r('.player-time'), c = r('#playerLine'), d = r('.player-controls'); return [a.width, b.top - a.top, c.top - a.top, d.top - a.top].map((v) => +v.toFixed(1)); }"))
                 home = s.pg.evaluate("() => { const h = document.querySelector('.player-home'); return h ? h.getBoundingClientRect().bottom : 0; }")
                 tops.append([z["paper"][1], z["tall"], z["tab"] and round(z["paper"][1] - z["tab"][3], 1), z["tab"] and round(sum(z["tab"][::2]) - sum(z["paper"][::2]), 1), z["tab"] and round(z["tab"][1] - home, 1)])
                 s.close()
         check("...the tabs stand on the paper's edge in its middle, in room of their own over it, and the page is no taller than its screen", all(x[0] - y[0] >= 10 for x, y in zip(tops[:2], tops[2:])) and all(x[1] <= 0 for x in tops) and all(x[2] == 0 and abs(x[3]) <= 1 for x in tops[:2]) and tops[0][4] >= 0, json.dumps(tops))
+        check("...what is under the paper stands as it does on any drawing's page", laid[:2] == laid[2:], json.dumps(laid))
         # Nothing between a tab and its paper, and the paper's own line round it, whichever side is up.
         off = {}
         for scheme in ("light", "dark"):
@@ -899,17 +919,19 @@ with sync_playwright() as pw:
         s.pg.click("#playerPlayBtn")
         s.until("P.state().elapsedMs > 600")
         a = s.pg.evaluate(LINK)
+        a["icon"] = s.pg.evaluate("() => document.querySelectorAll('#playerPlayBtn rect').length")
         a["pen"] = s.run("() => { const n = W.box.querySelector('.skribl-inline-nib'), c = getComputedStyle(n), r = n.getBoundingClientRect(), f = document.querySelector('.canvas-wrap').getBoundingClientRect(); return [c.position, +c.opacity > 0, r.width > 3, r.left > f.left && r.right < f.right && r.top > f.top && r.bottom < f.bottom]; }")
         s.pg.click("#playerPlayBtn")
         s.pg.wait_for_timeout(200)
         h = s.pg.evaluate(LINK)
+        a["held"] = s.pg.evaluate("() => document.querySelectorAll('#playerPlayBtn rect').length")
         s.pg.click("#playerRestartBtn")
         s.pg.wait_for_timeout(200)
         g = s.pg.evaluate(LINK)
         s.pg.click("#playerLoopBtn")
         s.pg.wait_for_timeout(80)
         lp = s.pg.evaluate(LINK)
-        check("...the page's own Play writes them, the pen's dot at the line, and holds them, Restart begins them again, and Loop is theirs", a["pen"] == ["absolute", True, True, True] and a["play"] == "Pause" and a["words"]["state"] == "playing" and h["play"] == "Play" and h["words"]["state"] == "paused" and g["words"]["state"] == "playing" and g["words"]["ms"] < h["words"]["ms"] and lp["words"]["loop"] and lp["loop"] == "true", json.dumps([a, h, g, lp]))
+        check("...the page's own Play writes them, the pen's dot at the line, and holds them, Restart begins them again, and Loop is theirs", a["pen"] == ["absolute", True, True, True] and [a["icon"], a["held"]] == [2, 0] and a["play"] == "Pause" and a["words"]["state"] == "playing" and h["play"] == "Play" and h["words"]["state"] == "paused" and g["words"]["state"] == "playing" and g["words"]["ms"] < h["words"]["ms"] and lp["words"]["loop"] and lp["loop"] == "true", json.dumps([a, h, g, lp]))
         r = s.pg.locator(".two-line .player-progress:visible").bounding_box()
         s.pg.mouse.click(r["x"] + r["width"] * .5, r["y"] + r["height"] / 2)
         s.pg.wait_for_timeout(200)
@@ -918,16 +940,31 @@ with sync_playwright() as pw:
         s.pg.wait_for_timeout(120)
         d = s.pg.evaluate(LINK)
         check("...as is the bar; and turned back every one of them is the drawing's again, as it was", .4 < c["words"]["ms"] / c["words"]["total"] < .62 and d["bars"] == ["playerProgress"] and d["says"][0].startswith("Drawn in") and d["loop"] == "false" and d["play"] == "Play" and d["box"] is None and d["off"] == [False] * 3, json.dumps([c, d]))
+        s.close()
+        s = link(a_sid)
+        s.pg.wait_for_function("() => document.querySelector('[data-skribl-two]')._two")
+        far = "() => parseFloat(document.getElementById('playerProgressFill').style.width)"
         s.pg.click("#playerPlayBtn")
-        s.pg.wait_for_timeout(350)
+        s.pg.wait_for_timeout(250)
         one = s.pg.evaluate(LINK)
         s.press("bloob")
-        s.pg.wait_for_timeout(250)
-        two = s.pg.evaluate(LINK)
+        f1 = s.pg.evaluate(far)
+        s.pg.wait_for_timeout(300)
+        two, f2 = s.pg.evaluate(LINK), s.pg.evaluate(far)
         s.press("skribl")
         s.pg.wait_for_timeout(200)
         thr = s.pg.evaluate(LINK)
-        check("turned over while the drawing plays, it is held, and goes on once it is turned back", one["play"] == "Pause" and two["side"] == "bloob" and two["words"]["state"] != "idle" and thr["side"] == "skribl" and (thr["play"] == "Pause" or thr["times"][0][0] == thr["times"][0][1]), json.dumps([one, two, thr]))
+        check("turned over while the drawing plays, it is held and the words write themselves; turned back it goes on", one["play"] == "Pause" and two["side"] == "bloob" and two["words"]["state"] == "playing" and f1 == f2 and 0 < f1 < 95 and thr["side"] == "skribl" and (thr["play"] == "Pause" or s.pg.evaluate(far) > f2), json.dumps([one, two, thr, f1, f2]))
+        s.close()
+        Q, q_sid = post("With a song.", poem, song=True)
+        s = link(q_sid)
+        s.pg.wait_for_function("() => document.querySelector('[data-skribl-two]')._two")
+        quiet = "() => document.getElementById('playerMuteBtn').getClientRects().length > 0"
+        m = [s.pg.evaluate(quiet)]
+        for side in ("bloob", "skribl"):
+            s.press(side)
+            m.append(s.pg.evaluate(quiet))
+        check("...a drawing's song has its button, and its words, which have none, have not", m == [True, False, True], json.dumps(m))
         s.close()
         for name, kw in (("a phone", PHONE), ("a desk", DESK)):
             s = link(a_sid, **kw)
@@ -945,7 +982,14 @@ with sync_playwright() as pw:
             check(f"in {name}'s full screen the words are as big as the screen lets the drawing be, being written still, the controls theirs, and the way out is not under them; left, the tabs are on the paper", z["words"]["state"] == "playing" and z["play"] == "Pause" and hit
                   and near((z["box"][2] - z["box"][0]) / (z["box"][3] - z["box"][1]), WIDE[0] / WIDE[1], .02) and (near(z["box"][2] - z["box"][0], w, 1.5) or near(z["box"][3] - z["box"][1], h_, 1.5)) and y["side"] == "bloob" and y["box"] == y["paper"] and y["tab"][3] == y["paper"][1], json.dumps([z, y, hit]))
             s.close()
-        # Wrapped in paper (the page says so of a post that is; here it is told so of one that is not, since what is asked is when the tabs come).
+        # Wrapped in paper: the page says so of a post that is, and is told so here of one that is not, since what is asked then is when the tabs come.
+        wrap_, wrap_sid = post("Wrapped.", poem)
+        with app.app_context():
+            from skribl.models import SkriblPost, SkriblPostPaper
+            db.session.add(SkriblPostPaper(post_id=db.session.query(SkriblPost.id).filter_by(public_id=wrap_sid).scalar(), picture="data:image/png;base64,iVBORw0KGgo="))
+            db.session.commit()
+        says = [" data-wrapped" in page(None, x).get_data(as_text=True) for x in (wrap_sid, a_sid)]
+        check("the page of a drawing wrapped in paper says so to what stands its tabs", says == [True, False], json.dumps(says))
         def wrapped(x):
             def go(route):
                 r = route.fetch()
@@ -966,9 +1010,10 @@ with sync_playwright() as pw:
         z = [s.pg.evaluate(LINK), s.run("() => W.box.textContent.includes('Check your connection')")]
         down["on"] = False
         s.press("skribl")
+        z.append(s.pg.evaluate(LINK)["off"])
         s.press("bloob")
         y = s.pg.evaluate(LINK)
-        check("...and where what plays them does not come it says so on the paper, with nothing to press for nothing, and the next press asks again", z[1] and z[0]["off"] == [True] * 3 and y["words"] and y["off"] == [False] * 3 and y["says"][0].startswith("Written in"), json.dumps([z, y]))
+        check("...and where what plays them does not come it says so on the paper, with nothing to press for nothing, and the next press asks again", z[1] and z[0]["off"] == [True] * 3 and z[2] == [False] * 3 and y["words"] and y["off"] == [False] * 3 and y["says"][0].startswith("Written in"), json.dumps([z, y]))
         s.close()
 
     pen.close()

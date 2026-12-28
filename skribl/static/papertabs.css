@@ -83,7 +83,6 @@ body.has-two .app { padding-top: 46px; }
 /* (What lies on the paper stays under the tab that is up, which lies over the paper's line.) */
 body.has-two .canvas-wrap { isolation: isolate; }
 .two-line { display: contents; }
-.two-line[hidden] { display: none; }
 .canvas-wrap > .skribl-inline.is-words.is-words { inset: 0; margin: auto; width: var(--dw, 100%); height: var(--dh, 100%); z-index: 2; display: block; overflow: hidden; background: inherit; border-radius: inherit; box-shadow: inherit; }
 /* (The frame's line is within it, so the words' paper has it too, over them.) */
 .canvas-wrap > .is-words::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inherit; pointer-events: none; }
