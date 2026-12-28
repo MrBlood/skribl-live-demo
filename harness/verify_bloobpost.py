@@ -653,6 +653,9 @@ with sync_playwright() as pw:
                 bloobs.bloobs_ready = real
             with app.app_context():
                 still = any(d["id"] == did for d in skribl.list_drafts(mira[1]))
+            if kept:
+                w_ = body["payload"]["bloob"].get("as") or {}
+                check("...as they are written, though nobody turned the paper over here", [len(x["put"]) > 9 for x in w_.get("lines", [])] == [True, True] and w_["page"] == [300, 200], json.dumps([w_.get("page"), [x["at"] for x in w_.get("lines", [])]]))
             check("a piece released from the Studio goes, its words with it" if kept else "...and one whose words the post could not take stays in the Studio, with them", body.get("draft") == did and a["ok"] and still is not kept and (rows(sid_of(a["post"])) == [(POEM, "all")]) is kept, json.dumps([body.get("draft"), did, a, still]))
             s.close()
 
@@ -762,27 +765,29 @@ with sync_playwright() as pw:
 
     @part(7)
     def _():
-        s = See(b)
-        fr = s.make()
-        s.line()
-        s.write(back=False)
-        at = fr.url
-        fr.click("#blStyleBtn")
-        fr.click('#blStyles [data-style="yours"]')
-        s.pg.wait_for_timeout(600)
-        up = fr.evaluate("() => [SkriblHandOver.isOpen(), location.href, !!document.querySelector('#handOver iframe')]")
-        fr.wait_for_selector("#handOver.is-ready")
-        fr.evaluate("() => SkriblHandOver.close()")
-        fr.wait_for_function("() => document.getElementById('handOver').hidden")
-        back = fr.evaluate("() => [SkriblSides.side(), bloob.kept().text, strokes.length > 0, sessionStorage.getItem('skribl.bloob.hand')]")
-        check("“Make yours” from the words in a post opens Your hand over the editor, which stays: closed, the words are there, on their side, and so is the drawing", up == [True, at, True] and back == ["bloob", POEM, True, None], json.dumps([at, up, back]))
-        s.close()
+        for kind in ("pad", "flip"):
+            s = See(b)
+            fr = s.make(kind)
+            s.line()
+            s.write(back=False)
+            at = fr.url
+            fr.click("#blStyleBtn")
+            fr.click('#blStyles [data-style="yours"]')
+            s.pg.wait_for_timeout(600)
+            up = fr.evaluate("() => [SkriblHandOver.isOpen(), location.href, !!document.querySelector('#handOver iframe')]")
+            fr.wait_for_selector("#handOver.is-ready")
+            fr.evaluate("() => SkriblHandOver.close()")
+            fr.wait_for_function("() => document.getElementById('handOver').hidden")
+            back = fr.evaluate("() => [SkriblSides.side(), bloob.kept().text, (typeof frames !== 'undefined' && frames[0] && frames[0].strokes ? frames[0].strokes : strokes).length > 0, sessionStorage.getItem('skribl.bloob.hand')]")
+            check(f"“Make yours” from the words in a post opens Your hand over the {kind.title()}, which stays: closed, the words are there, on their side, and so is the drawing", up == [True, at, True] and back == ["bloob", POEM, True, None], json.dumps([at, up, back]))
+            s.close()
 
     @part(8)
     def _():
         # A keyboard stood in on the page the frame is over, as an iPhone has it: that page's visual viewport is shorter, and the frame's own says nothing.
         KEYS = """(() => { if (window !== window.top) return; const v = window.visualViewport, h = Object.getOwnPropertyDescriptor(VisualViewport.prototype, 'height').get; window.KB = 0; Object.defineProperty(v, 'height', { get: () => h.call(v) - window.KB });
-          window.keysUp = (n) => { window.KB = n; v.dispatchEvent(new Event('resize')); }; })()"""
+          window.keysUp = (n) => { window.KB = n; v.dispatchEvent(new Event('resize')); };
+          window.EARS = 0; const on = v.addEventListener, off = v.removeEventListener; v.addEventListener = function () { EARS++; return on.apply(v, arguments); }; v.removeEventListener = function () { EARS--; return off.apply(v, arguments); }; })()"""
         s = See(b, before=lambda z: z.pg.add_init_script(KEYS), **PHONE)
         fr = s.make()
         s.line()
@@ -805,11 +810,23 @@ with sync_playwright() as pw:
             if was == down and not down["typing"]:
                 break
         check("...and goes, and everything is where it was", not down["typing"] and down["tools"] == rest["tools"] and down["paper"] == rest["paper"] and down["bar"] == rest["bar"], json.dumps([rest, down]))
+        # A host whose editor stands lower on its page, and is moved there after it opened: measured from where the frame is now.
+        s.pg.evaluate("() => { const f = document.querySelector('#composePad .facepad-frame'); f.style.position = 'relative'; f.style.top = '40px'; }")
+        fr.evaluate("() => SkriblSides.words.start()")
+        s.pg.evaluate("() => keysUp(336)")
+        fr.wait_for_function("() => document.body.classList.contains('bl-typing')")
+        s.pg.wait_for_timeout(500)
+        low = fr.evaluate(AT)
+        check("...and where its frame stands lower on the page the tools are on the keys still", abs(low["tools"][1] + 40 - (812 - 336)) <= 1 and low["caret"][1] < low["tools"][0], json.dumps(low))
+        s.pg.evaluate("() => keysUp(0)")
+        s.pg.wait_for_timeout(300)
         # A page gone from under it is never called again.
+        ears = s.pg.evaluate("() => EARS")
         s.pg.evaluate("() => { window.GONE = []; window.addEventListener('error', (e) => GONE.push(e.message)); document.querySelector('#composePad .facepad-frame').src = 'about:blank'; }")
         s.pg.wait_for_timeout(300)
         s.pg.evaluate("() => { keysUp(300); keysUp(0); }")
-        check("...and once the editor has gone, the page's keyboard asks nothing of it", s.pg.evaluate("() => GONE") == [], json.dumps(s.pg.evaluate("() => GONE")))
+        gone = s.pg.evaluate("() => [GONE, EARS]")
+        check("...and once the editor has gone, the page's keyboard asks nothing of it", gone[0] == [] and gone[1] == ears - 2, json.dumps([ears, gone]))
         s.close()
 
     @part(9)
@@ -882,19 +899,22 @@ with sync_playwright() as pw:
     def _():
         s = See(b, color_scheme="dark")
         fr = s.make()
-        s.line()
+        fr.evaluate("(p) => loadSkribl(p)", pad())      # (light paper, on the dark page)
         s.write()
         fr.evaluate("() => { window.N = 0; window.REAL = SkriblSides.writing; SkriblSides.writing = function () { N++; return REAL(); }; }")
         n = fr.evaluate("async () => { await Promise.all([bloob.ready(), bloob.ready()]); return N; }")
+        away = fr.evaluate("() => { const p = document.querySelector('.bl-paper'); return [p.hidden, p.style.visibility]; }")
+        check("(...laid out unseen, and put away again as it was)", away == [True, ""], json.dumps(away))
         PUT = "(t) => { const b = Object.assign({}, bloob.kept(), { text: t }); bloob.typed(b); return SkriblSides.put(b); }"
         fr.evaluate(PUT, "Other words now")
         none = fr.evaluate("() => bloob.written()")
         s.sheet()
         fr.wait_for_function("() => !!bloob.written()", timeout=6000)
         check("how they are written is worked out once however often it is asked, and as the sheet opens, so Post has it at once", n == 1 and none is None and fr.evaluate("() => N") == 2, json.dumps([n, none, fr.evaluate("() => N")]))
+        dark = fr.evaluate("() => { const c = getComputedStyle(document.getElementById('postTitleInput')); return [document.documentElement.getAttribute('data-theme'), c.color, getComputedStyle(document.getElementById('postTabs')).color]; }")
         look = fr.evaluate("""() => { const t = document.getElementById('postTabs'), S = [...t.querySelectorAll('.mode-side')], c = (e) => getComputedStyle(e), p = document.getElementById('postPreview'); return { wide: S.map((x) => x.offsetWidth), cut: S.map((x) => (x.querySelector('.ms-line').getAttribute('d') || '').length > 40),
           ink: [c(S[0]).color, c(S[0].querySelector('.ms-join')).fill], room: [c(p).getPropertyValue('--post-wide').trim(), t.offsetWidth + 24 + 'px'] }; }""")
-        check("...the two tabs are cut alike, read on the dark page, and the picture is told how wide they are", look["wide"][0] == look["wide"][1] and look["cut"] == [True, True] and contrast(*map(rgb, look["ink"])) >= 7 and look["room"][0] == look["room"][1], json.dumps(look))
+        check("...the two tabs are cut alike, read on the dark page, and the picture is told how wide they are", look["wide"][0] == look["wide"][1] and look["cut"] == [True, True] and contrast(*map(rgb, look["ink"])) >= 7 and look["room"][0] == look["room"][1], json.dumps([look, dark]))
         fr.evaluate("() => { const T = document.getElementById('postTabs'); window.MOST = 0; new MutationObserver(() => { MOST = Math.max(MOST, T.querySelectorAll('.mode-move').length); }).observe(T, { childList: true }); }")
         ON = "() => { const t = document.getElementById('postTabs'); return [t.querySelector('.on').textContent.trim(), !document.querySelector('.post-words').hidden, t.querySelectorAll('.mode-move').length, document.querySelectorAll('.post-words canvas').length > 0, MOST]; }"
         ends = []
@@ -942,6 +962,19 @@ with sync_playwright() as pw:
         gone = fr.evaluate("() => [document.getElementById('postTabs').hidden, document.getElementById('postItsBloob').hidden]")
         check("...and with the words taken off there are no tabs and nothing is asked", gone == [True, True], json.dumps(gone))
         s.close()
+        # Posted the moment the sheet is up, before what is made ahead has been: they are as they were written all the same, in both editors.
+        for kind in ("pad", "flip"):
+            s = See(b)
+            fr = s.make(kind)
+            s.line()
+            s.write()
+            fr.evaluate(PUT, "Written a moment ago")
+            fr.evaluate("() => document.getElementById('postBtn').click()")
+            fr.wait_for_selector("#postOverlay.open")
+            body, a = s.posted(lambda: fr.evaluate("() => document.getElementById('postSubmitBtn').click()"))
+            g_ = body["payload"]["bloob"]
+            check(f"...posted from the {kind.title()} the moment its sheet is up, they go as they were written", g_["text"] == "Written a moment ago" and len((g_.get("as") or {}).get("lines", [])) == 1, json.dumps([g_["text"], "as" in g_]))
+            s.close()
         # Said for whom while it is on its way out: what was sent is what is said.
         s = See(b, before=lambda z: z.ctx.route("**/posts", lambda r: (time.sleep(.9), r.continue_())))
         s.pg.goto(BASE + "/skribl-pad")

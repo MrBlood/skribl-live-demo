@@ -801,7 +801,7 @@
       }
       if (!two) {
         previewFrame.parentNode.insertBefore(tabsTpl.content.cloneNode(true), previewFrame);
-        two = { tabs: $('postTabs'), box: document.createElement('div'), up: 0, want: 0, going: false, end: null, on: null };
+        two = { tabs: $('postTabs'), box: document.createElement('div'), up: 0, want: 0, going: false, on: null };
         two.box.className = 'post-words';
         two.box.hidden = true;
         previewFrame.appendChild(two.box);
@@ -822,7 +822,6 @@
     }
     function sideNow() {
       two.want = 0;
-      if (two.end) two.end();
       if (two.up) sideUp(0);
     }
     function sideUp(k) {
@@ -853,8 +852,7 @@
         if (two.want !== k || overlay.hidden) { two.going = false; if (two.want !== two.up && !overlay.hidden) sideTo(two.want); return; }
         if (k) sideWords();
         previewImg.style.visibility = '';
-        two.end = window.SkriblPaperTabs.glide({ tabs: two.tabs, frame: previewFrame, sides: [previewImg, two.box], still: still() }, two.up, k, function () {
-          two.end = null;
+        window.SkriblPaperTabs.glide({ tabs: two.tabs, frame: previewFrame, sides: [previewImg, two.box], still: still() }, two.up, k, function () {
           two.going = false;
           sideUp(k);
           if (two.want !== k) sideTo(two.want);
