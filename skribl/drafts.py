@@ -593,11 +593,13 @@ def draft_from_post(public_id, author_id):
     if payload is None:
         raise SkriblNotFound()
     # AND ITS WORDS, whoever they were for (bloobs.py): they are the piece's,
-    # and its maker's own again, as a draft keeps them. (Not how they were
-    # written: the editor writes them from their look.)
+    # and its maker's own again, as a draft keeps them; and WHO THEY WERE FOR,
+    # so words that were just for their maker are not everybody's the next time
+    # it is posted, because nobody thought of it. (Not how they were written:
+    # the editor writes them from their look.)
     words = bloob_for(public_id, author_id)[1]
     if words:
-        payload["bloob"] = {"v": words["v"], "text": words["text"], "look": words["look"]}
+        payload["bloob"] = {"v": words["v"], "text": words["text"], "look": words["look"], "for": words["for"]}
     # ITS OWN SMALL PICTURE, as the tiles show it (pictures.picture_for: the
     # one kept beside the drawing, else the payload's own), when the drafts'
     # rule for a picture allows it; else none, and the Studio plays it.

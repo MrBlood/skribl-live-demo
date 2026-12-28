@@ -3332,6 +3332,7 @@ HOW IT WOULD BE BUILT (Cal's order, until the owner says otherwise), a pull requ
 3. POSTING IT: kept with the post, the Post sheet's choice, changed after ("edited"), taken down and reported with its post, in a person's own
    download, and gone with their account. "Just for me" is never sent to anybody else, not hidden on their page.
    b. THE SERVER'S PART: BUILT, Dec 27 (`skribl/bloobs.py`; DECISIONS.md, "A post keeps its drawing's words"). No editor sends any yet, so nobody sees it.
+      (A person's own download, two lines up, is not built for anything yet: `docs/SOCIAL-SITE.md` has it. When it is, a post's words go in it, `skribl.read_bloob`.)
 4. WATCHING IT: a post, Home, BloobToob, the link page and a post somebody's own page holds, on the play bar, copied and read aloud.
 5. SEARCH finding what a Bloob says. (No mark on a small picture, in the Gallery or anywhere: the owner's word.)
 

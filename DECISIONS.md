@@ -80664,6 +80664,7 @@ WHAT WAS DECIDED ON THE WAY, each Cal's until the owner says otherwise:
 - THE WORDS ARE THE NEWEST VERSION'S. A draw-back keeps the version it answered, whole; it keeps no words its maker has changed or taken back.
 - JUST FOR ME NEEDS SOMEBODY SIGNED IN. With no account nobody could ever read them again, so they are refused, and stay where they are.
 - WHAT PLAIN LETTERS SAY IS SOME OF THE TEXT, so nothing can be shown that whoever answers a report does not read. Every other mark is a letter's own strokes, as a drawing's are.
+- A PIECE TAKEN BACK TO THE STUDIO REMEMBERS WHO ITS WORDS WERE FOR, so what was just for its maker is not everybody's the next time it is posted, because nobody thought of it. (Found reading the change cold, before it went up.)
 - WHO THEY ARE FOR IS A WORD, "all" or "me", and any other is its maker's: written so before the table went out, since a revision that has run can never be changed.
 
 FOR WHOEVER ANSWERS A REPORT, the owner's own page: "On the back of it:", and every line. It is seen first when a post with words is reported, so it is shown with the pictures of the next piece.
