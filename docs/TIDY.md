@@ -94,6 +94,10 @@ Ordered by how much the Dec 19 tidy found in each place.
    And a doc that is replaced takes its line numbers with it: replacing
    NEXT-SESSION.md broke two of MISSION.md's sources (it cites `file:line`)
    and a suite's comment, until each was pointed at the version it meant.
+   And an entry is ADDED, so what a branch does to the old ones is nothing:
+   `git diff --numstat origin/main...HEAD -- DECISIONS.md` takes out no line
+   (Dec 28: a link put in for the word ADDRESS, over the whole file, had
+   changed 27 old lines, and it was seen only at the merge).
 5. **Outside the tree.** Branches on GitHub (merged ones are the owner's to
    delete, Y6). Scheduled tasks. Temporary databases and suite folders in
    /tmp. `__pycache__`. The scratchpad. These are small, but they tell the

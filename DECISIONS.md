@@ -29178,7 +29178,7 @@ controls, a refresh is still how new plays arrive); powerful and playful
 The review's 5 and 14 (FUTURE 6ad), the owner's "all yes" on Nov 3 to a
 small sign-in page and Sign out as a button, and the look shown first.
 
-- THE KEY IS POSTED, NEVER IN THE https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU. /demo-login?key=... put the key
+- THE KEY IS POSTED, NEVER IN THE ADDRESS. /demo-login?key=... put the key
   in browser history, proxy and server logs and referrers. /demo-login is
   now a page: the Home Screen icon, the skribl signature, one field ("Your
   key", type password, so the browser can remember it) and a Sign in
@@ -34085,7 +34085,7 @@ console error found while building profiles.
   either's. In a burst it can refuse a try the limit had room for (tries
   count each other before the extra ones take theirs back); that errs toward
   the limit, and a try a moment later passes.
-- A PASSKEY'S https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU (social/passkeys.py, rp()). A passkey was made at, and
+- A PASSKEY'S ADDRESS (social/passkeys.py, rp()). A passkey was made at, and
   asked for, each request's own address. SKRIBL_SOCIAL_HOSTS now names the
   site's own (comma-separated). With it set, a request at any other address
   begins no ceremony, and the page says "Passkeys work only at Skribl's own
@@ -37365,7 +37365,7 @@ gallerysection.css. Explore's and the profile's templates are untouched.
 
 THE SITE (app.py, _site_cards, beside _site_brand) sets it for its own pages
 (the site's blueprint: Explore, a profile's Skribls, and the first visit's
-newest under Blooby's card): /social/b/<id>. ONE https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU FOR EVERY CARD, so
+newest under Blooby's card): /social/b/<id>. ONE ADDRESS FOR EVERY CARD, so
 that page learned two things (social/posts.py, bloob_page):
 - A post's drawing goes on to the post (302 to /social/p/<public id>) for
   anybody who may see the post, signed in or not, by the post's own page's
@@ -39028,7 +39028,7 @@ WHAT CHANGED.
   it; the chosen tab in the first ink with the bar's own pen line under it
   (`ic.underline()`, 44 x 8, 4px off the tab's foot, the pen's purple), the
   others in the second ink: the mock's CSS, value for value.
-- EACH TAB IS A LINK WITH ITS OWN https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU: `/social/@<handle>` (Posts), then
+- EACH TAB IS A LINK WITH ITS OWN ADDRESS: `/social/@<handle>` (Posts), then
   `/gallery`, `/likes`, `/drafts`. A tap stays on the page: the pen line
   glides under the tab (its place is the tab's, `--at` of `--n`, written on
   the strip, so it is right before any script runs), the tab takes the first
@@ -39122,7 +39122,7 @@ Follow are as built (#897).
 
 JUDGMENT CALLS, said so they read true:
 
-- THE https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcUES: Posts is the profile's own address, which opens first; the
+- THE ADDRESSES: Posts is the profile's own address, which opens first; the
   other tabs sit under it (three routes, each named in the docs). Somebody
   else at your `/likes` or `/drafts`, signed out too, lands on your page
   (302): the address says nothing of what is there, and the page they meet
@@ -48490,7 +48490,7 @@ THE FIX (`lib/handover.js`, `editor_letters.js`, `handover.css`):
 - Every keydown in the editor's page stops at the layer while it is up.
 - Focus goes back where the trip began, as it already did: Text is chosen
   again and its words hold focus.
-BY ITSELF, AT ITS OWN https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU, YOUR HAND IS AS IT WAS: a page, and Escape no
+BY ITSELF, AT ITS OWN ADDRESS, YOUR HAND IS AS IT WAS: a page, and Escape no
 key of its.
 
 A CHOICE TAKEN WITHOUT A MOCK: Escape closing Your hand. Nothing on any
@@ -49831,7 +49831,7 @@ OWNER'S TO CHANGE:
   said "opened from Settings". It is opened from your profile's own button;
   the check found it (the path it tried from Settings had no such link).
   Its arrow goes where you were either way.
-- THE WRONG https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU'S KIND PAGE IS NOT IN THIS PULL REQUEST. A missing post
+- THE WRONG ADDRESS'S KIND PAGE IS NOT IN THIS PULL REQUEST. A missing post
   has its page because its own view answers; any other wrong address is
   answered by the app, outside the site's views, where the site's person
   and its page's frame are not loaded. Doing that well is its own small
@@ -61030,7 +61030,7 @@ blooby.app runs it, a 402 by 874 touch phone and a desk, light and dark, now
 beside each change, the changes laid onto the real screens from parts the
 site and Skribl already have.
 
-2. AT BLOOBY'S https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU, SKRIBL'S PAGES USE BLOOBY'S. The Pad's own page (and
+2. AT BLOOBY'S ADDRESS, SKRIBL'S PAGES USE BLOOBY'S. The Pad's own page (and
    Flip's) leads with a ‹ in Make's ✕ place and size (40px, 16px in, the
    name at 58px, the header's middle line at 44 as in Make's Pad; 9.0:1
    light, 9.9:1 dark, Tune's ink), going where you came from, absent where
@@ -61047,7 +61047,7 @@ site and Skribl already have.
    picker's five lines, the rules' "Skribls gallery", and the link page's
    "Make your own Skribl" at Blooby's address; "Skribl on your Home Screen"
    and Skribl's own address keep their words.
-5. A SKRIBL LINK AT BLOOBY'S https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU: Skribl's own "‹ Blooby" pill (built
+5. A SKRIBL LINK AT BLOOBY'S ADDRESS: Skribl's own "‹ Blooby" pill (built
    for a host, never on here; 95 by 36, 16.7:1 light, 17.5:1 dark off the
    paint), the page under it 18px lower, "✶ Make your own" opening Make.
 
@@ -67449,7 +67449,7 @@ picks:
 
 1. WHAT A VISITOR SEES: B, the splash with "Coming soon.".
 2. WHO GETS IN: the owner, signed in as themselves (the site's admin).
-3. THE RENDER https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU: it sends everyone to blooby.app.
+3. THE RENDER ADDRESS: it sends everyone to blooby.app.
 4. WHEN IT TURNS ON: by itself once deployed, nothing to set on Render;
    opening the site again later is one setting on Render or one merge.
 
@@ -67465,7 +67465,7 @@ BUILT as mocked:
   in for a lost passkey (a one-time link's page and ceremony, and the
   sign-in page's ask), signing out, the files (pictures and code), both
   apps' manifests and service workers, and /healthz.
-- THE RENDER https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU: every GET goes to the same path and query at
+- THE RENDER ADDRESS: every GET goes to the same path and query at
   blooby.app (302), the owner's too (their passkey works only there); a post
   is refused; /healthz answers there, as Render asks it of every deploy.
 - THE STAND-IN at /host, an app of its own the main app's checks never see,
@@ -67622,7 +67622,7 @@ BUILT:
   homepage's were (og:type, site_name, title, description, url; the
   twitter card), and Blooby's icon. A link to it in a message reads the
   same. Still no-store, and still nothing of anybody's.
-- EVERY OTHER https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU stays out (noindex, the name alone), as the lock was
+- EVERY OTHER ADDRESS stays out (noindex, the name alone), as the lock was
   said yes to: "this undoes one line of the lock, for the front page only".
 - BLOOBY AT /favicon.ico (app.py _site_favicon), said in the same answer:
   it answered the splash page while locked (and a missing page before);
@@ -71080,14 +71080,14 @@ HOW (docs/SOCIAL-SITE.md section 146; social/addresses.py):
 - THE SITE'S OWN FILES STAY IN /social/ (static/, its service worker, its
   manifest): the top has Skribl's own of each; a phone's nudges are held under
   the worker's folder; an app on a Home Screen is known by the manifest's id.
-- EVERY OTHER https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU THERE GOES ON to where the page is, what it was asked
+- EVERY OTHER ADDRESS THERE GOES ON to where the page is, what it was asked
   with kept, a post sent on whole (302, and 307 where something is sent).
 - FOR NOW, NEVER KEPT BY A BROWSER (no-store). A permanent redirect is
   remembered for good, and were this deploy ever put back, whose top sends
   people to /social/, a browser that remembered the other way would go round
   and round. It can be made permanent once this has lived a while.
 - Home's next page is /home/more: at the top, /feed is Skribl's own page.
-- BLOOBTOOB'S https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU IS A VALUE OF ITS OWN (social/brand.py
+- BLOOBTOOB'S ADDRESS IS A VALUE OF ITS OWN (social/brand.py
   `flows_preview_address`), in force with the name, so the one line that takes
   the name back takes the address back; /flows and /watch land on it.
 
@@ -71110,12 +71110,12 @@ FOUND ON THE WAY, each of which would have broken quietly:
   which was the Pad's page and is now somebody's own Home. It does not keep it,
   and lets go of one kept before; of that page alone, since a second Skribl at
   the address keeps its own in the same cache (the cold read).
-- AND IT STOOD BEHIND THE WHOLE https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU, so in the Home Screen app every page of
+- AND IT STOOD BEHIND THE WHOLE ADDRESS, so in the Home Screen app every page of
   Blooby's would have woken it for nothing. Measured in Chromium, slowed as a
   phone, that is about ten milliseconds a page; not measured on an iPhone, which
   is slower to wake one. It stands behind the Pad, Flip and the Library alone,
   and the one from before takes itself away.
-- SOMEBODY WHOSE PASSKEY IS THE RENDER https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU'S would have been sent, once the
+- SOMEBODY WHOSE PASSKEY IS THE RENDER ADDRESS'S would have been sent, once the
   lock is off, from the Home they are signed in to there to one at blooby.app
   they are not (the cold read). Theirs stays.
 - THE LOCK would have shut the owner out of their own bookmark: only the pages
@@ -71295,7 +71295,7 @@ ASKED FIRST NEXT, one question at a time, defaults first, in plain words:
    Redirect Rule (Rules, Redirect Rule; any plan has them).
 3. THE TWO DEVELOPER DEMOS at blooby.app/feed and /host/ (6bd). Cal's
    default: both go on to Home there, before the lock comes off.
-4. THE GALLERY'S https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU, /explore (6bd). Cal's default: leave it until the
+4. THE GALLERY'S ADDRESS, /explore (6bd). Cal's default: leave it until the
    name is settled.
 TO MEND WITHOUT ASKING, a fix: a drawing being made in the Pad over a page
 is lost when that page goes (6bd). Mock it first only if words appear.
@@ -71448,7 +71448,7 @@ the few taps. THE TELL: Make, Draw, a few lines, swipe the app away, open it,
 Make, Draw: they are there.
 
 LEARNED:
-- AN IFRAME WHOSE https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU CHANGES ONLY AFTER ITS # IS NOT LOADED AGAIN.
+- AN IFRAME WHOSE ADDRESS CHANGES ONLY AFTER ITS # IS NOT LOADED AGAIN.
 - A CHECK THAT WALKS ONE DOOR AFTER ANOTHER ON ONE PAGE finds what a check of
   each door on a fresh page cannot.
 - WORDS IN A STARTER ARE CAL'S. "Nothing should be lost" was written by the last
@@ -71839,7 +71839,7 @@ yes until it is said):
    https://blooby.app/bloobtoob, temporary (the evening handoff has how).
 4. THE TWO DEVELOPER DEMOS, blooby.app/feed and /host/ (6bd). Default: both go
    on to Home there, before the lock comes off.
-5. THE GALLERY'S https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU, /explore (6bd). Default: leave it until the name is
+5. THE GALLERY'S ADDRESS, /explore (6bd). Default: leave it until the name is
    settled.
 6. FROM "LOOK HARDER": a piece opened from the Studio saves itself as it is
    changed, as a new drawing does (today it asks at the way out). Default: yes.
@@ -72269,7 +72269,7 @@ WAITING FOR THE OWNER, one at a time, in plain words, the default first (none is
 until it is said):
 1. THE TWO DEVELOPER DEMOS, blooby.app/feed and /host/ (FUTURE.md 6bd). Default: both
    go on to Home there, before the lock comes off.
-2. THE GALLERY'S https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU, /explore (6bd). Default: leave it until the name is settled.
+2. THE GALLERY'S ADDRESS, /explore (6bd). Default: leave it until the name is settled.
 3. FROM "LOOK HARDER": a piece opened from the Studio saves itself as it is changed,
    as a new drawing does (today it asks at the way out). Default: yes.
 BLOOBTOOB.COM IS BOUGHT, at Cloudflare as blooby.app is, and is NOT to be pointed
@@ -72930,7 +72930,7 @@ said):
    Nothing of today has been on a real iPhone, in Safari or on the owner's Windows machine.
 3. THE TWO DEVELOPER DEMOS, blooby.app/feed and /host/ (FUTURE.md 6bd). Default: both go on to Home,
    before the lock comes off.
-4. THE GALLERY'S https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU, /explore (6bd). Default: leave it until the name is settled.
+4. THE GALLERY'S ADDRESS, /explore (6bd). Default: leave it until the name is settled.
 5. A PIECE OPENED FROM THE STUDIO saves itself as it is changed, as a new drawing does (today it asks
    at the way out). Default: yes.
 6. Small, whenever: Flip's Loops on the video's own page, where its length is seen. Default: yes, with
@@ -73197,7 +73197,7 @@ The brief's "With me" list has them; the first five are the evening handoff's ow
    Dec 22 has been on a real iPhone, in Safari or on the owner's Windows machine.
 3. THE TWO DEVELOPER DEMOS, blooby.app/feed and /host/. Default: both go on to Home, before the lock comes
    off.
-4. THE GALLERY'S https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU, /explore. Default: leave it until the name is settled.
+4. THE GALLERY'S ADDRESS, /explore. Default: leave it until the name is settled.
 5. FLIP'S LOOPS on the video's own page. Default: yes, with a picture first. (And the little water drop.)
 6. THE FIRST STEPS' HEADING: it counts who is there, built as a fix. Keep it, or the auditor's "Watch a
    drawing come alive."? Default: keep the count.
@@ -73972,7 +73972,7 @@ the site makes a post's address at random, and the row stood on which two it hap
 
 THE FAULT, in the site since reposts came to Home (Nov 14). A page made of two reads (Home's posts and
 reposts; a person's; the Gallery's posts and its drawings shown outside a post, by New and by Hot) was put
-in order again in Python, by time and then by https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU. Python orders letters by their bytes (B before a).
+in order again in Python, by time and then by ADDRESS. Python orders letters by their bytes (B before a).
 PostgreSQL's own order, in CI and on the live site, is a dictionary's (a before B). The next page is asked
 of the database, "after this card's address": so at a tie across a page's end, where the two orders put the
 pair opposite ways, the card the database held to be before the cursor's was the one Python had left for
@@ -74108,7 +74108,7 @@ BUILT NOW, and neither is the cure:
   scale): as it starts, when any of it changes, when the phone turns, and in its heading. Left short of
   the window or set off in it, with nothing pinched and no field holding the keyboard, the line is
   marked. One Copy log from the owner's phone, taken while it is locked, says whether this is November's
-  fault. THE OWNER WAS GIVEN THE https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU (blooby.app/skribl-pad?inputlog, in Safari) at about 2:55 PM.
+  fault. THE OWNER WAS GIVEN THE ADDRESS (blooby.app/skribl-pad?inputlog, in Safari) at about 2:55 PM.
   WHAT IT CANNOT DO YET: be turned on inside the Home Screen app, where the fault lives and no address
   can be typed. For the way out's picture.
 
@@ -74879,7 +74879,7 @@ stranded" is theirs (Nov 20). It was said in #1502's entry as the next mend, and
 evening.
 
 WHAT IT DOES NOW (Skribl's lib/pullrefresh.js; one rule for any host):
-- THE PAGE'S MARK MAY NAME AN https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU TO ASK (`data-pull-ask`). Far enough and let go, the ring turns and the
+- THE PAGE'S MARK MAY NAME AN ADDRESS TO ASK (`data-pull-ask`). Far enough and let go, the ring turns and the
   gap rests at 64 as before, and the address is asked (a HEAD, nothing cached). A yes (2xx) within five seconds,
   and the page reloads, after the ring's beat at the least. No answer, any other answer, or five seconds gone,
   and NOTHING RELOADS: the gap glides shut, the ring turning on as it goes (stopped there it would snap back
@@ -74892,7 +74892,7 @@ WHAT IT DOES NOW (Skribl's lib/pullrefresh.js; one rule for any host):
   come back either. A host with no such address gets no `data-pull-ask`, and reloads without asking, as before.
   On `skribl:pull-no` the site's toast says the sentence it already had for this ("That didn't reach us. Check
   your connection and try again."): no new words.
-- THE PAD AND FLIP NAME NO https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU, on purpose: opened once, they come back from the phone's own copy (their
+- THE PAD AND FLIP NAME NO ADDRESS, on purpose: opened once, they come back from the phone's own copy (their
   worker's), signal or none, as their Reload row always has.
 
 CHECKS (harness/verify_pull.py, its part 2: four rows more, two changed; the suite 83 rows)
@@ -79812,7 +79812,7 @@ THREE THINGS OF THE RIG'S OWN, each of which would have been told to the owner a
 - A hand that strokes every half second reads two trees a tenth of a second apart the wrong way round.
 
 THE FIRST PIECE (FUTURE.md 6ay 18b, the owner's order): How it works' pages, two fifths of the Pad's page, are a file of their
-own (`skribl/helppages.py`), named by what it says, asked for once the page is up. IN THE STATIC FOLDER'S https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcUES, so the
+own (`skribl/helppages.py`), named by what it says, asked for once the page is up. IN THE STATIC FOLDER'S ADDRESSES, so the
 service worker already on a phone keeps it with no signal and had nothing to learn. The page itself is packed at gzip 4 now.
 Before and after, main and this in turns (the last two by a finger that goes down as the editor is ready):
 
