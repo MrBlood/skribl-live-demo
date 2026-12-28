@@ -458,8 +458,11 @@ with sync_playwright() as pw:
         s.pg.evaluate("(q) => { " + AT + " window.F = []; T.addEventListener('click', () => { requestAnimationFrame(function go() { const w = T._two.words(); if (w && !w.box.hidden) F.push([T._two.side(), Math.round(w.player.state().elapsedMs), w.player.state().state, w.row.getAnimations().length]); if (w && !w.box.hidden && window.CAME === undefined) { const c = w.box.querySelector('canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 16) if (d[i] < 120) n++; window.CAME = n; } if (F.length < 45) requestAnimationFrame(go); }); }); }", s.q)
         s.press("bloob")
         first = s.ink()
+        put = s.look()["dms"]
         s.until("P.state().state === 'playing' && P.state().elapsedMs > 1200")
         frames, half = s.pg.evaluate("() => F"), s.ink()
+        z = s.look()
+        check("the drawing waits where it was as its words are written for the first time", z["drawing"] == "paused" and z["dms"] == put > 200, json.dumps([put, z]))
         coming = [f for f in frames if f[0] == "skribl"]
         came = s.pg.evaluate("() => CAME")      # (one pixel in four: the first touch of the pen is all there may be of them)
         check("where a drawing draws itself, its words write themselves: asked for ahead of the press, the paper comes clean, and they begin once it is there",
@@ -481,6 +484,19 @@ with sync_playwright() as pw:
         s.pg.wait_for_timeout(250)
         again = s.look()
         check("...and goes on from there, since it was playing", again["drawing"] == "playing" and again["dms"] >= left["dms"], json.dumps([left, again]))
+        # Turned from side to side while each is going on: neither loses its place to the other, however often.
+        s.run("() => { P.setRate(1); P.seek(3000); }")
+        s.press("bloob")
+        s.run("() => P.play()")
+        s.pg.wait_for_timeout(300)
+        went = []
+        for side in ("skribl", "bloob", "skribl", "bloob"):
+            before_ = s.look()
+            s.press(side)
+            s.pg.wait_for_timeout(250)
+            z = s.look()
+            went.append([side, near(z["dms"], before_["dms"], 260), z["dms"] >= before_["dms"], 3000 < before_["ms"] <= z["ms"] < before_["ms"] + 700, z["drawing"], z["state"]])
+        check("...and turned to and fro while each is going, neither loses its place", all(w[1:4] == [True] * 3 and w[4:] == (["playing", "paused"] if w[0] == "skribl" else ["paused", "playing"]) for w in went), json.dumps(went))
         ends = []
         s.pg.evaluate("(q) => { const T = document.querySelector(q + ' [data-skribl-two]'); window.MOST = 0; new MutationObserver(() => { MOST = Math.max(MOST, T.querySelectorAll('.mode-move').length); }).observe(T, { childList: true }); }", s.q)
         for seq in ([1, 0, 1], [0, 1, 0], [1, 0]):
