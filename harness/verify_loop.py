@@ -162,6 +162,8 @@ with sync_playwright() as p:
         check("/s/ pointed at on its bar: on from there", len(stood) == 1 and stood[0] > 4 and seq[0] in (stood[0], stood[0] + 1) and seq == sorted(seq), str([stood, seq]))
         stood, seq, said = held_s(plain_id, 0, point=1)
         check("/s/ pointed at its very end, Play is from the beginning", stood == [9] and 0 in seq and said == "Pause", str([stood, seq, said]))
+        stood, seq, _s = held_s(fid, 0, point=1)
+        check("/s/ forever, pointed at the end of its bar: a page of the stretch still, never the one after it, and on from there", len(stood) == 1 and 1 <= stood[0] <= 8 and len(seq) > 2 and all(1 <= k <= 8 for k in seq), str([stood, seq]))
         stood, seq, _s = held_s(plain_id, 2300, loops=True)
         check("/s/ held on its second time round, with Loop on: on from the page it was on", len(stood) == 1 and stood[0] < 9 and seq[0] in (stood[0], stood[0] + 1), str([stood, seq]))
 
