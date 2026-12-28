@@ -112,7 +112,7 @@ const WAYS = {
     } },
 
   /* ---- 5. The maker's own seal, and the words written in the picture itself ---- */
-  seal: { up: 22, more: -22, ms: 420, ease: smooth, pace: 1.7,
+  seal: { up: 22, more: -22, ms: 420, ease: smooth, pace: 1.7, together: true,
     html: (p) => `<div class="paper"><canvas class="c0" width="${p.cw}" height="${p.ch}"></canvas><canvas class="c1" width="${p.cw}" height="${p.ch}"></canvas></div><button type="button" class="seal" data-side="1" aria-label="Bloob, its words">${cv(p, 'mark', 40, 40)}</button>`,
     made(p) { const b = $1(p.stage, '.seal'), z = p.w > 500 ? 1.35 : 1; b.style.transform = `scale(${z})`; },
     paint(p) {      // written small, in the sky the drawing left open
@@ -125,7 +125,7 @@ const WAYS = {
     } },
 
   /* ---- 6. A note, folded and tucked behind the paper ---- */
-  note: { up: 0, more: 0, ms: 1050, ease: (x) => x,
+  note: { up: 0, more: 0, ms: 1050, ease: (x) => x, together: true,
     html: (p) => `<div class="paper"><canvas class="c0" width="${p.cw}" height="${p.ch}"></canvas></div>${cv(p, 'over', p.w + 60, p.h + 80)}<canvas class="c1 on-note" width="${p.cw}" height="${p.ch}"></canvas>${name(p, 0)}<button type="button" class="name r nt-go" data-side="1">Bloob</button>`,
     made(p) { const o = $1(p.stage, '.over'); o.style.cssText = `left:-30px;top:-56px;width:${p.w + 60}px;height:${p.h + 80}px`; p.k = p.w / 370; $1(p.stage, '.c1').style.transform = `rotate(-1.3deg) translateX(${(27 * p.k).toFixed(1)}px)`; },
     set(p, s) {

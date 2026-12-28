@@ -33,13 +33,17 @@ class Piece {
   put(s) { this.s = s; this.W.set(this, s); }
   turn(to, let_go) {
     if (this.moving || to === this.side && this.s === to) return;
-    const from = this.s, was = this.side, W = this.W, ms = W.ms * Math.max(.35, Math.abs(to - from)), ease = let_go ? smooth : W.ease; this.on = false; if (W.leave && to && !from) W.leave(this);
+    if (to && !this.side) this.going = this.on; const from = this.s, was = this.side, W = this.W, ms = W.ms * Math.max(.35, Math.abs(to - from)), ease = let_go ? smooth : W.ease; this.on = false; if (W.leave && to && !from) W.leave(this);
     const land = () => { this.moving = false; this.side = to; this.put(to); this.told(); this.on = !still && !this.typed && !this.desk && (to ? this.at[1] < END[1] : this.plays && this.at[0] < END[0]); if (this.desk && to && !still) this.on = this.at[1] < END[1]; };
     this.moving = true; if (to !== was) this.told(to); if (still || from === to) return land();
     let t0 = 0; const go = (now) => { if (!this.stage.isConnected) return; t0 = t0 || now; const x = Math.min(1, (now - t0) / ms); if (x < 1) { this.put(from + (to - from) * ease(x)); requestAnimationFrame(go); } else land(); };
     requestAnimationFrame(go);
   }
-  tick(d) { if (!this.on || this.moving || this.beam) return; const k = this.side; this.at[k] = Math.min(END[k], this.at[k] + d * (k && this.W.pace || 1)); this.paint(); this.told(); if (this.W.tick) this.W.tick(this); if (this.at[k] >= END[k]) this.on = false; }
+  tick(d) {
+    if (this.beam) return; const k = this.side, W = this.W;
+    if (W.together && k && this.going && this.at[0] < END[0] && !this.moving) { this.at[0] = Math.min(END[0], this.at[0] + d); this.paint(); }      // (the drawing can still be seen, so it goes on drawing itself)
+    if (!this.on || this.moving) return; this.at[k] = Math.min(END[k], this.at[k] + d * (k && W.pace || 1)); this.paint(); this.told(); if (W.tick) W.tick(this); if (this.at[k] >= END[k]) this.on = false;
+  }
 }
 
 /* ---- Each way, at full size: made as it is come to, put away once it is far behind ---- */
@@ -63,7 +67,7 @@ const PLACES = {
   pad: { left: 12, top: 268, w: 378, h: 284, r: 24, typed: true, pad: true, said: 'In the Pad, half way through writing.' },
   desk: { desk: true, left: 272, top: 66, w: 756, h: 567, r: 20, said: 'A post on a computer.' }
 };
-const S = { way: 'label', place: 'post' };
+const S = { way: 'violet', place: 'post' };
 let there = null;
 const BARS = SIDES.map((s, k) => { const b = new Array(60).fill(0); for (const [, p] of s) for (let i = 4; i < p.length; i += 4) b[Math.min(59, Math.floor(p[i + 3] / END[k] * 60))] += Math.hypot(p[i] - p[i - 4], p[i + 1] - p[i - 3]); const m = Math.max(...b); return b.map((v) => 5 + 8 * Math.sqrt(v / m)); });
 function rail(cv, side, f) {
