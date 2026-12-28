@@ -912,3 +912,30 @@ In the Blooby app: Make, Flip. Two tabs stand on the paper, Flip and Bloob.
       there, and that is the side that comes up.
 - [ ] Post the flip: the sheet says your words stay with you. They are still
       behind it after.
+
+## Posting a Bloob, and reading one (Dec 28; what Apple's simulator could not say)
+
+In the Blooby app, signed in.
+
+- [ ] The pencil, **Draw**: two tabs on the paper now, Pad and Bloob. Draw,
+      Done, tap **Bloob**, write four or five lines at your own speed: the
+      line you are on stays in sight the whole time, nothing slides away.
+- [ ] **Add** (or Post as art): under the title, "Bloob its words", Goes with
+      it or Just for me. Tap **Bloob** over the little picture: your words, as
+      they will be read. Tap **Just for me**, then Post as art.
+- [ ] On the post, tap **Bloob**: they write themselves. Tap the paper, they
+      hold; again, they go on. Tap **Skribl**: the drawing goes on from where
+      it was, not from its start.
+- [ ] From another account, or signed out: that post has no tabs at all.
+- [ ] The same with "Goes with it": anybody has the tabs. On Home the words
+      are there whole, and a tap writes them.
+- [ ] Hold a finger on one of the words: that word lights up, by itself, with
+      Copy under it. A tap beside it lets go.
+- [ ] A song longer than its paper: push it up with a finger; the page stays.
+- [ ] Full screen: wait until the controls fade, then tap a tab once: the
+      paper turns at that first tap.
+- [ ] Send yourself the post's link and open it in Safari: the two tabs, and
+      Play writes the words. A Flip there: hold it with Pause, Play again, and
+      it goes on from the page it was on.
+- [ ] The ⋯ on your post, Edit drawing: your words are behind it. Change one,
+      save, and the post has the new one.

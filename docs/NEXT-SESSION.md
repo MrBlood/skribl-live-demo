@@ -1,8 +1,8 @@
 # Next session: where the handoff is
 
 The handoff is the newest "Handoff" entry at the bottom of `DECISIONS.md`
-(as of Dec 27, evening: "Handoff, Dec 27 evening"; what it does not repeat
-is in "Handoff, Dec 27 afternoon" and the ones that entry names), and
+(as of Dec 28: "Handoff, Dec 28, the small hours"; what it does not repeat
+is in "Handoff, Dec 27 evening" and the ones that entry names), and
 how to work is `WORKING-AGREEMENTS.md`.
 Read `docs/MISSION.md` first, then that entry, then `START-HERE.md`, as
 WORKING-AGREEMENTS' read order says.
@@ -20,7 +20,7 @@ WORKING-AGREEMENTS.md, "Max effort, always"): `create_session` with
 back. The level is not handed down from the session that opens it. And the
 note's first paragraph after "new session" is always the one about it.
 
-The first message of the session after Dec 27's evening, whole. It is
+The first message of the session after Dec 28's small hours, whole. It is
 written in the owner's voice because that is the note's form. THE OWNER DID
 NOT TYPE IT: their yeses are in the record, quoted and dated, never here.
 (The ones before it are in this file's history: `git log -p
@@ -33,10 +33,10 @@ from the newest handoff:
     (get_session). If it isn't max, that is your first line to me.
 
     READ FIRST: docs/MISSION.md to the end of "Saying it back"; then in
-    DECISIONS.md "Handoff, Dec 27 evening"; then FUTURE.md 6az, from "HOW IT
-    WOULD BE BUILT" to the end of "POSTING IT, READ OFF THE CODE".
-    WORKING-AGREEMENTS.md loads itself. START-HERE.md is long: read the
-    rows your change touches. That is all; the rest is looked up.
+    DECISIONS.md "Handoff, Dec 28, the small hours"; then FUTURE.md 6az,
+    from "HOW IT WOULD BE BUILT" to "ROOM TO GROW". WORKING-AGREEMENTS.md
+    loads itself. START-HERE.md is long: read the rows your change touches.
+    That is all; the rest is looked up.
 
     WHAT YOU START NEXT IS WHAT I NAMED NEXT, and a piece that is written
     and green goes in before the next one is opened.
@@ -47,26 +47,22 @@ from the newest handoff:
     no helper unless I say so.
 
     BEFORE ANYTHING: `git fetch origin main` (this box opens with an older
-    one). Read main's newest run, every job. Read the whole battery on
-    cal/the-bloob-in-flip, every job. Look at blooby.app from outside:
-    strangers should see only the "Coming soon." splash, and its files
-    should be main's.
+    one). Read main's newest run, every job. Look at blooby.app from
+    outside: strangers should see only the "Coming soon." splash, and its
+    files should be main's.
 
-    THEN: THE BLOOB IN FLIP, #1577, built and up. It goes in on two things:
-    my plain yes to its pictures (I have them; if I have not answered, ask
-    me once, in words, and carry on), and that battery green. Read its own
-    entry at the bottom of DECISIONS.md on its branch first. If I want
-    something different, change it and show me again.
+    THEN: what I say of the Bloob on my phone, written, posted and read:
+    mend that first (docs/DEVICE-CHECKLIST.md, "Posting a Bloob, and
+    reading one", is what only my phone can say). If I have said nothing
+    yet, ask me once, in words, and carry on.
 
-    THEN: what I say of either Bloob on my phone: mend that first.
+    THEN: FINDING ONE, FUTURE.md 6az's step 5: Search finds what a Bloob
+    says. Never one that is just for its maker, except for its maker. Show
+    me pictures before I would see any of it.
 
-    THEN: POSTING A BLOOB, FUTURE.md 6az's step 3, which is what I named
-    next ("Flip next, then posts"). AS ITS OWN THING: I said the words'
-    editor needs to be its own thing, so it can be its own art form one
-    day. The map is written there, and what was measured. First one keeper
-    of the words for both editors, then the server's part, then the second
-    tab in a post and the Post sheet's choice. "Just for me" is never sent
-    to anybody else. Show me pictures before I would see any of it.
+    A merge may be refused by the session's own auto mode until I have said
+    yes to it in that session, in my own words. Ask me once, plainly, naming
+    what goes in, and do not look for a way round.
 
     Nothing anybody makes is ever lost to it. Fixes merge on green;
     anything I would see differently, show me first.
