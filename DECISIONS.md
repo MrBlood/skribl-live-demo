@@ -80700,5 +80700,8 @@ ASKED OF THE iPHONE'S ENGINE, every part, green (what a box says there twice in 
 every merge now (`webkit_smoke.py`).
 NOT TESTED HERE: a real iPhone, a real finger, dictation, Windows.
 
+THE OWNER'S YES, Dec 27, 5:59 PM, to "Is Flip's Bloob OK to go in, as pictured?", under the pictures and what differs (the tabs, one Bloob for the whole flip, the pages sliding off and their place staying
+empty, the 2 in a hundred): "Yes".
+
 AGAINST THE PILLARS: powerful, a flip can have words too, in the same five hands; playful, the pages run off with the cat and come back with her; simple, the same two tabs in the same place, and nothing
 new to learn; kind, no page is ever touched by the words, and nothing written is lost. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes, as in the Pad: what they made move, and what it meant.
