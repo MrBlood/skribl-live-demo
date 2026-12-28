@@ -1000,11 +1000,14 @@ with sync_playwright() as pw:
             z = s.pg.evaluate(LINK)
             w, h_ = z["paper"][2], z["paper"][3]
             hit = s.pg.evaluate("() => { const r = document.getElementById('playerFullExit').getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && !!e.closest('#playerFullExit') && !e.closest('[inert]'); }")
+            im, k_, mid_ = s.shot(), kw["device_scale_factor"], (z["box"][1] + z["box"][3]) / 2
+            line_ = [im.getpixel((int(z["box"][0] * k_) + d, int(mid_ * k_))) for d in (1, 12)]
             s.pg.click("#playerFullExit")
             s.pg.wait_for_timeout(600)
             y = s.pg.evaluate(LINK)
             check(f"in {name}'s full screen the words are as big as the screen lets the drawing be, being written still, the controls theirs, and the way out is not under them; left, the tabs are on the paper", z["words"]["state"] == "playing" and z["play"] == "Pause" and hit
                   and near((z["box"][2] - z["box"][0]) / (z["box"][3] - z["box"][1]), WIDE[0] / WIDE[1], .02) and (near(z["box"][2] - z["box"][0], w, 1.5) or near(z["box"][3] - z["box"][1], h_, 1.5)) and y["side"] == "bloob" and y["box"] == y["paper"] and y["tab"][3] == y["paper"][1], json.dumps([z, y, hit]))
+            check(f"...with no line down its side in {name}'s, as a drawing has none there", sum(abs(p - q) for p, q in zip(*line_)) <= 6, json.dumps(line_))
             s.close()
         # Wrapped in paper: the page says so of a post that is, and is told so here of one that is not, since what is asked then is when the tabs come.
         wrap_, wrap_sid = post("Wrapped.", poem)
