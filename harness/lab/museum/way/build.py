@@ -9,6 +9,9 @@ import subprocess, sys; subprocess.run([sys.executable, "way/bar.py"], check=Tru
 l = open(P + "leaf.js").read(); a = "let t0 = 0;\n    const go = (now) => { if (!this.stage.isConnected) return; t0 = t0 || now;"; assert l.count(a) == 1
 open(P + "leaf.js", "w").write(l.replace(a, "let t0 = 0; if (glide) this.fly.style.transform = `translateX(${(to ? 1 : -1) * 104}%)`; else this.fly.style.opacity = 0;      // (its first step at once: laid down now and faded from the next frame on, both sides stood there for one frame)\n    const go = (now) => { if (!this.stage.isConnected) return; t0 = t0 || now;"))
 I = json.load(open("way/icons.json")); open(P + "icons.js", "w").write("/* The Pad's own tools, as they are drawn on a phone, on both sides of the paper. */\nconst ICONS = " + json.dumps({k: [{"id": i["id"], "svg": i["svg"]} for i in v] for k, v in I.items()}, separators=(",", ":")) + ";\n")
+import re
+for n in ("pad", "over"):      # (--tz: show.js, fair)
+    c = open(P + n + ".css").read(); c = re.sub(r"(font-size|line-height):(\d+(?:\.\d+)?)px", r"\1:calc(\2px*var(--tz,1))", c); c = re.sub(r"(font:\s*\d+ )(\d+(?:\.\d+)?)px/(\d+(?:\.\d+)?)px", r"\1calc(\2px*var(--tz,1))/calc(\3px*var(--tz,1))", c); open(P + n + ".css", "w").write(c)
 s = open(P + "phone.js").read()
 def sub(a, b, n=1):
     global s
@@ -17,7 +20,7 @@ sub("    this.tops = new Tops(this.look, this.names); q('.tops-at').append(this.
 sub("this.carry(); this.set(); this.sign();", "this.tops = new OVER[this.look](this); this.carry(); this.set(); this.sign();")
 sub("if (this.look === 'corner' && this.kind === 'tall') Object.assign(g, { x: 18, y: 71, w: 366, h: 651 });", "if (['hold', 'fold', 'pill'].includes(this.look) && this.kind === 'tall') Object.assign(g, { x: 18, y: 71, w: 366, h: 651 }); if (this.look === 'sheet' && this.kind === 'tall') Object.assign(g, { y: 97 });")
 sub("this.look === 'corner' ? 12 : 39", "this.look === 'pill' ? 71 : this.look === 'hold' || this.look === 'fold' ? 12 : 39", 2)
-sub("${img('bar')}", "${img(this.look === 'pill' ? 'barp' : 'bar')}")
+sub("${img('bar')}", "${img(this.look === 'pill' ? (PILL.len === 'long' ? 'barl' : 'barp') : 'bar')}")
 sub("this.side = to; this.seeing = false; this.typing = !!to && !this.text.trim(); this.set(); L.quick(to, !!to, () => this.sign(), this.look === 'tabs'); }", "if (this.tops.pull && !still && !this.tops.from) return this.tops.pull(() => this.go(to)); this.side = to; this.seeing = false; const write = !!to && !this.text.trim(); if (!this.tops.over || still) { this.typing = write; this.set(); if (this.tops.glide && !still) this.tops.glide(to); return L.quick(to, !!to, () => this.sign(), this.look === 'tabs'); }\n    this.typing = false; const was = L.moving; L.moving = true; this.el.classList.toggle('typing', false); this.quietly = true; this.set(); L.moving = was; this.tops.over(to, () => { this.quietly = false; L.moving = false; this.tops.go(this.side); this.typing = write; this.set(); this.sign(); }); if (this.look !== 'word') L.moving = true; }      // (the paper goes over first, and the keyboard comes after)")
 sub("    this.tops.go(this.side);\n", "    if (!this.quietly) this.tops.go(this.side);\n")
 sub("const none = !this.text && this.side === 1 && !this.seeing;", "const none = !this.text && this.side === 1 && !this.seeing && !this.quietly;")
@@ -40,7 +43,7 @@ cut("function intro(same) {", "function list(same) {", """function intro(same) {
 """)
 cut("const room = () =>", "/* ---- Getting about ---- */", open("way/show.js").read())
 dsub("if (at >= 0 && at < N) lay_(); }\nnew MutationObserver", "if (at >= 0 && at < N) lay_(); }\nnew MutationObserver"); dsub("&& !IDEAS[at].phone) lay_();", "&& Math.abs(innerWidth - wide) > 400) lay_();")
-dsub("['bar', 'bg', 'dock0', 'dock1', 'keys', 'strip', 'flipdock', 'home']", "['bar', 'bg', 'dock0', 'dock1', 'keys', 'strip', 'flipdock', 'barp']"); dsub("ME, IDEAS, on: (d) => { on = d; lay_(); } };", "ME, IDEAS };")
+dsub("['bar', 'bg', 'dock0', 'dock1', 'keys', 'strip', 'flipdock', 'home']", "['bar', 'bg', 'dock0', 'dock1', 'keys', 'strip', 'flipdock', 'barl']"); dsub("ME, IDEAS, on: (d) => { on = d; lay_(); } };", "ME, IDEAS };")
 dsub("${GROUPS.map((g, k) => `<h2>${g}</h2>${IDEAS.map((x) => x.g !== k ? '' : `", "${['Above the paper'].map(() => `${IDEAS.map((x) => `"); dsub("""alt=""><span>${x.name}${x.n ? `<small>${x.n}</small>` : ''}</span>""", """alt=""><span>${x.name}</span>""")
-dsub("number: x.n || '', at:", "number: x.n || '', ...(id === 'pill' ? { of: PILL.of } : {}), at:")
+dsub("number: x.n || '', at:", "number: x.n || '', ...(id === 'pill' ? { of: PILL.of, len: PILL.len } : {}), at:")
 open(P + "deck.js", "w").write(d); print("built")
