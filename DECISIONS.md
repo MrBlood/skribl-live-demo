@@ -80849,3 +80849,14 @@ SHOWN RED: `verify_bloobread.py`, fourteen parts, a hundred and seventy breaks, 
 WHAT IT DOES TO THE PAD AND FLIP: nothing in either editor. What they draw is watched so, both alike.
 AGAINST THE PILLARS: powerful, a drawing and its words in one paper; playful, the paper turns over and the words write themselves; simple, two tabs that say what they are; kind, what is just for its maker is not even hinted
 at. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes: it is where somebody else meets them.
+
+## After v331 -- A version put back over a newer database starts (Dec 27, 11 PM to midnight)
+
+FOUND BY REHEARSING A DEPLOY that brings a table with it (`harness/tools/rehearse.py`: the version before, this one in its place, the version before put back). PUT BACK, IT DID NOT START. A start brings the tables up first
+(`alembic upgrade head`), and Alembic stops at a revision it has never heard of: "Can't locate revision identified by ...". So the way back from any change with a new table was shut, though the health check was written to
+welcome a version put back ("a Render rollback's", Nov 29), and had never been asked with the start's own command before it. Nobody has met it: nothing on Blooby has had to be put back.
+
+There is nothing to bring up then, so it says so in the log and starts over the database as it is, which is what the version before does in every deploy already, serving on over tables its successor has just brought up. Only
+for that one ask: a step back or a stamp from a revision nobody here knows still stops (`skribl/putback.py`, asked by both chains' `env.py`).
+
+IT HELPS FROM THE VERSION THAT HAS IT ON, so it goes in before the next table does. SHOWN RED: `verify_health.py`, three rows more, five breaks. A deploy that goes forward is as it was.
