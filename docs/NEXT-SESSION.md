@@ -58,10 +58,11 @@ from the newest handoff:
 
     THEN: HOW A DRAWING AND ITS WORDS ARE SHOWN, instead of the two tabs.
     Three museum ways are mocked: held to the light, the scroll, the small
-    picture. Which one I picked is in the handoff; if it is not there, ask
-    me once, with their page. Draw it where it has not been drawn yet
-    (Flip, a tall drawing, BloobToob, full screen, writing with the
-    keyboard up), press it in the iPhone's engine, and show me. Build it
+    picture. I have seen them and am still not decided (my words are in the
+    handoff). Ask me once, with their page, what is missing; if none of
+    them is it, draw others. The one I pick is drawn where it has not been
+    yet (Flip, a tall drawing, BloobToob, full screen, writing with the
+    keyboard up), pressed in the iPhone's engine, and shown to me. Build it
     after my yes, not before.
 
     A merge may be refused by the session's own auto mode until I have said

@@ -3340,9 +3340,9 @@ HOW IT WOULD BE BUILT (Cal's order, until the owner says otherwise), a pull requ
 4. WATCHING IT: a post, Home, BloobToob, the link page and a post somebody's own page holds, on the play bar, copied and read aloud.
    BUILT, Dec 27 (DECISIONS.md, "Reading a Bloob"): `lib/twosides.js`, `lib/linksides.js`, `lib/bloobwatch.js`. IN, Dec 28 (#1582), the owner's "All yes" (1:07 AM).
 5. SEARCH finding what a Bloob says. (No mark on a small picture, in the Gallery or anywhere: the owner's word.)
-   BUILT, Dec 28 (DECISIONS.md, "Finding a Bloob"): Skribl's `search_bloobs` and `bloob_line`, Search's Bloobs, a row that opens the post on those words. ITS PICTURES WAIT ON THE OWNER.
+   BUILT, Dec 28 (DECISIONS.md, "Finding a Bloob"): Skribl's `search_bloobs` and `bloob_line`, Search's Bloobs, a row that opens the post on those words. The owner, to its pictures: "I like the search".
 
-HOW THE TWO SIDES ARE SHOWN IS OPEN AGAIN (the owner, Dec 28, about 3:48 AM: "I'm not sure the tabs are the best looking way to show pad/bloob."): three museum ways are mocked and wait on their pick, a lamp that lights the paper from behind (Cal's),
+HOW THE TWO SIDES ARE SHOWN IS OPEN AGAIN (the owner, Dec 28, about 3:48 AM: "I'm not sure the tabs are the best looking way to show pad/bloob."): three museum ways are mocked, and at 6:06 AM they were "still not decided on the pad/bloob toggle": a lamp that lights the paper from behind (Cal's),
 a silk scroll, and a small picture that trades places with the first line (DECISIONS.md, "Skribl and Bloob, without tabs"). It comes before anything else of the Bloob that anybody sees.
 
 THE EDITOR FOR THE WORDS IS ITS OWN THING (the owner, Dec 27, 5:44 PM, while the handoff before step 3 was being written; kept on one line, as typed):

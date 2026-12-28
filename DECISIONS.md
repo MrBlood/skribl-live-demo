@@ -80950,8 +80950,11 @@ WHAT IT WOULD DO TO THE PAD AND FLIP: the same for both, from the one module. ON
 FOUND BY THE iPHONE'S ENGINE, before the owner saw it: pulling the silk chose the page in blue; and a drawing pressed half drawn hung over its words as an empty picture (it is whole now, there and behind the light).
 AGAINST THE PILLARS: powerful, a drawing and its words on one canvas; playful, a lamp to press, silk to pull; simple, two words say what there is; kind, what somebody drew stays under what they wrote. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes: they see what they made while they say what it meant.
 NOTHING IS BUILT. The tabs stay until the owner says.
+THE OWNER, at 6:06 AM, with the three before them: "still not decided on the pad/bloob toggle". So none is picked, and none is turned down.
 
 ## After v331 -- Finding a Bloob: Search finds what a drawing says on its back (FUTURE.md 6az, step 5; Dec 28, 3:40 to 5 AM)
+
+THE OWNER, Dec 28, 6:06 AM, to its pictures and to putting it on Blooby: "I like the search". Taken as their yes, and said back to them so before it went in.
 
 THE LAST STEP OF THE FIVE. Until now somebody who remembered a line of a poem had no way back to it: Search said "No drawings match that." with four people's words in front of it.
 
@@ -80986,18 +80989,20 @@ THEMSELVES? Yes: what they wrote to themselves can be come back to.
 ## After v331 -- Handoff, Dec 28, before dawn: finding a Bloob; then how a drawing and its words are shown
 
 WHERE THINGS STAND. One session, opened 3:34 AM on the small hours' note, at max throughout; its conversation was shortened once.
-- THIS ENTRY CAME IN WITH #1586: finding a Bloob, the last of FUTURE.md 6az's five steps, and the record of the three museum ways. Nothing else merged.
+- THIS ENTRY CAME IN WITH #1586: finding a Bloob, the last of FUTURE.md 6az's five steps, on the owner's "I like the search", and the record of the three museum ways. Nothing else merged.
 - MAIN'S RUNS: the one before this (52269535098, #1585's) was read at 3:40 AM, every job green, and it closed the red after #1583. AFTER THIS ONE: read it first, every job.
 - THE LIVE SITE, from outside, at 3:40 AM: 235 of 235 scripts and styles were main's, `/healthz` said ok, and a stranger saw only "Coming soon.". NOT SEEN: the owner's own signed-in pages.
 - NOT SEALED since v331.
 
 WHAT THE OWNER SAID, all of it:
 - Dec 28, about 3:48 AM: "I'm not sure the tabs are the best looking way to show pad/bloob.  What other ways?  Be very creative and luxury like a high class museum?"
+- 6:06 AM, to finding's pictures, the three ways, and the offer of a fresh session: "I like the search still not decided on the pad/bloob toggle.  Should we start a new session?  I see we've compacted again.  When is good?" Told: yes, as soon as finding is in, and
+  it would be opened for them.
 THEY HAVE NOT SAID YET HOW EITHER BLOOB FEELS ON THEIR PHONE: docs/DEVICE-CHECKLIST.md, the Pad's, Flip's, "Posting a Bloob, and reading one" and "Finding a Bloob".
 
 OPEN, IN THE OWNER'S ORDER:
 1. WHAT THEY SAY OF THE BLOOB ON THEIR PHONE: mended before anything else is begun.
-2. HOW A DRAWING AND ITS WORDS ARE SHOWN, instead of the tabs: "Skribl and Bloob, without tabs", above. THEIR PICK OF THE THREE HAS NOT BEEN SAID. Once it is: drawn first where it has not been (Flip, a tall drawing, BloobToob, full screen, writing with the keyboard up), pressed in the iPhone's
+2. HOW A DRAWING AND ITS WORDS ARE SHOWN, instead of the tabs: "Skribl and Bloob, without tabs", above. THEY HAVE SEEN THE THREE AND ARE "still not decided". Ask once what is missing, with the page beside the question; if none of them is it, others are drawn, and nothing is built meanwhile. Once one is picked: drawn first where it has not been (Flip, a tall drawing, BloobToob, full screen, writing with the keyboard up), pressed in the iPhone's
    engine, shown; built after a yes. WHERE IT GOES: the tabs are cut, inked and glided by `skribl/static/lib/papertabs.js`, look as `skribl/static/papertabs.css` says, and are written once, `paper_tabs` in `_skribl_mode_tab.html`. `lib/modetab.js` stands them on an editor's paper and `lib/bloobside.js` turns
    it over; `lib/twosides.js` is a post's and a card's, `lib/linksides.js` the link page's, `lib/postsheet.js` the Post sheet's picture. Their suites: `verify_padbloob`, `verify_flipbloob`, `verify_bloobread`, `verify_bloobpost`, `verify_socialbloobs`, `verify_jsstrip` (what a drawing with words may weigh), CI's
    `webkit_smoke.py`, and all that WORKING-AGREEMENTS names for what stands on the paper's edge. IF IT IS THE LIGHT: the words' own box lies over the drawing already and is let through (about 85% paper in the mock); what shows under them is always the whole drawing, never the half it had got to; a dark paper keeps its colour; a
