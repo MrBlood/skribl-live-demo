@@ -2233,6 +2233,12 @@ stays a sleep.
   back, deleted, taken down, reported, back in the Studio and posted again; and
   a site whose revision has not run. POSTBLOOB_ONLY=<n>[,<m>]. It is in the
   merge gate: it needs neither a browser nor a server, and takes seconds.
+  AND THE WAY THERE, `verify_bloobpost.py`: the site itself in a browser, its
+  switch for them on: the second tab in Make's Pad and Flip and nowhere a
+  drawing is made for something else, the Post sheet's "Goes with it" or "Just
+  for me", the words read over on its picture, posted both ways, changed after,
+  and nothing let go of here until the answer says they are kept.
+  BLOOBPOST_ONLY=<n>[,<m>]; BLOOBPOST_ENGINE=webkit where there is one.
 
 ## Where a suite's rationale lives
 

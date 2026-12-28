@@ -746,8 +746,8 @@ function wordsWaiting() {
    (A page from just before may have no keeper, or an older one, its files the new ones already: what it has not is said plainly here, and what a copy
    brought is said again.) */
 const bloob = ((ed, b = null) => Object.assign({ goes: false, kept: () => b, laid: (x) => { b = x || null; }, typed: (x) => { b = x; ed.save(); }, real: (x) => x || null,
-  said: () => (b ? { bloob: b } : {}), always: (d) => d, small: () => null, rests() {}, side() {}, again() {}, ready: () => Promise.resolve(), into: (p) => p, posted() {},
-  only() { return !!this.kept(); }, stays() { return !!this.kept(); } }, window.SkriblBloobKeep && window.SkriblBloobKeep(ed)))({
+  said: () => (b ? { bloob: b } : {}), always: (d) => d, small: () => null, rests() {}, side() {}, again() {}, ready: () => Promise.resolve(), into: (p) => p,
+  stays() { return !!this.kept(); } }, window.SkriblBloobKeep && window.SkriblBloobKeep(ed)))({
   save: () => scheduleAutosave(),
   soon: () => { if (durableRev !== draftRev) autosaveWhenLifted(); },
   blank: () => !hasContent && !strokes.length && !_mediaPresent(),
@@ -1182,8 +1182,8 @@ function autosaveWhenLifted() {
 
 function clearAutosave() {
   clearTimeout(autosaveTimer);
-  // ITS WORDS ARE IN NO POST (THE BLOOB): the copy that has them stays, written as it stands. (New takes them first; a post that has them says so.)
-  if (bloob.only() && !PAD_DRAFT_OFF && !window.SkriblKeep) { writeAutosave(); return; }
+  // ITS WORDS ARE IN NO POST, where the posts made here take none (THE BLOOB): the copy that has them stays, written as it stands. (New takes them first.)
+  if (bloob.stays() && !PAD_DRAFT_OFF && !window.SkriblKeep) { writeAutosave(); return; }
   if (window.SkriblKeep) { window.SkriblKeep.changed(); window.SkriblKeep.save(); }
   if (PAD_DRAFT_OFF) durableRev = draftRev;
   else try { slotRemove(); durableRev = draftRev; } catch (e) {}

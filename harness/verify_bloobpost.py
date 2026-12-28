@@ -30,6 +30,7 @@ import re
 import sys
 import tempfile
 import threading
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "harness")]
@@ -235,7 +236,13 @@ def sid_of(pid):
 
 
 def rows(sid):
-    return [tuple(r) for r in OWN.connect().execute("select b.text, b.who from skribl_post_bloobs b join skribl_posts p on p.id = b.post_id where p.public_id = ?", (sid,)).fetchall()]
+    """The words kept with a drawing, and whom they are for. (An answer goes out a moment before what it did is written down: none are asked for again, for a second.)"""
+    for _ in range(20):
+        got = [tuple(r) for r in OWN.connect().execute("select b.text, b.who from skribl_post_bloobs b join skribl_posts p on p.id = b.post_id where p.public_id = ?", (sid,)).fetchall()]
+        if got:
+            break
+        time.sleep(.05)
+    return got
 
 
 class Asks:
@@ -421,10 +428,11 @@ with sync_playwright() as pw:
         check("the sheet's picture has the paper's own two tabs, standing on its edge in its middle, the drawing's up and in the paper's colour", a["up"] == "Skribl" and a["pressed"] == ["true", "false"] and not a["words"] and a["art"] == "visible" and -1.6 <= a["foot"] <= 0 and abs(a["mid"]) <= .6 and rgb(fill[0]) == rgb(fill[1]), json.dumps([a, fill]))
         # Whether it is under way is asked two frames after it began, in a page that reads nothing meanwhile.
         way = fr.evaluate("""() => new Promise((ok) => { document.querySelector('#postTabs [data-side="bloob"]').click(); const look = () => { const m = document.querySelector('#postTabs .mode-move'); if (!m) return requestAnimationFrame(look);
-          requestAnimationFrame(() => requestAnimationFrame(() => { const on = document.getElementById('postSheet').getAnimations({ subtree: true }).filter((x) => x.effect && x.effect.getTiming().duration === 480); ok([on.length, on.every((x) => x.playState === 'running' && x.currentTime > 0)]); })); }; look(); })""")
+          let n = 0; const read = () => { const on = document.getElementById('postSheet').getAnimations({ subtree: true }).filter((x) => x.effect && x.effect.getTiming().duration === 480), going = on.length > 0 && on.every((x) => x.playState === 'running' && x.currentTime > 0);
+            if (!going && n++ < 12 && document.querySelector('#postTabs .mode-move')) return requestAnimationFrame(read); ok([on.length, going, new Set(on.map((x) => Math.round(x.startTime))).size]); }; requestAnimationFrame(() => requestAnimationFrame(read)); }; look(); })""")
         fr.wait_for_function(DOWN)
         c = fr.evaluate(SEEN)
-        check("...pressed, the words come the way the paper turns in the editor (its own tab, both sides, one motion), and are there: written, the drawing put aside, and said to whoever hears them", way[0] >= 6 and way[1] and c["up"] == "Bloob" and c["pressed"] == ["false", "true"] and c["words"]
+        check("...pressed, the words come the way the paper turns in the editor (its own tab, both sides, one motion), and are there: written, the drawing put aside, and said to whoever hears them", way[0] >= 6 and way[1:] == [True, 1] and c["over"] == 0 and c["up"] == "Bloob" and c["pressed"] == ["false", "true"] and c["words"]
               and c["ink"] > 400 and c["art"] == "hidden" and c["said"] == POEM, json.dumps([way, c]))
         # THE INK IS WHAT A POST WILL SHOW, and it is the editor's own: the two laid over one another at one size.
         diff = fr.evaluate("""async () => { await bloob.ready(); const as = bloob.written(), W = 600, H = Math.round(W * as.page[1] / as.page[0]), of = (draw) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); draw(x); return x.getImageData(0, 0, W, H).data; };
@@ -482,7 +490,7 @@ with sync_playwright() as pw:
         with app.app_context():
             did = drafts.save_draft(mira[1], pad(bloob={"v": 1, "at": 1798000000000, "text": POEM, "look": LOOK}), kind="pad", title="No signal")["id"]
             db.session.commit()
-        s = See(b, before=lambda z: z.ctx.route(re.compile(r"/lib/bloobwatch\.js"), lambda r: r.abort()))
+        s = See(b, before=lambda z: z.ctx.route(re.compile(r"/lib/bloob\.js"), lambda r: r.abort()))
         s.go("/explore").pg.evaluate("(id) => SocialComposer.draft({ id, kind: 'pad' })", did)
         fr = s.frame("composePad")
         fr.wait_for_function("(t) => (bloob.kept() || {}).text === t", arg=POEM)
@@ -582,7 +590,7 @@ with sync_playwright() as pw:
 
     @part(5)
     def _():
-        SLOT = "() => { const d = JSON.parse(localStorage.getItem('skribl_autosave_v1') || 'null'); return d && d.bloob ? d.bloob.text : d && 'a drawing'; }"
+        SLOT = "() => { const d = JSON.parse(localStorage.getItem('skribl_autosave_v1') || 'null'); return [d && d.bloob ? d.bloob.text : d && 'a drawing', sessionStorage.getItem('let go')]; }"
 
         def own(s, path="/skribl-pad"):
             s.pg.goto(BASE + path)
@@ -596,6 +604,7 @@ with sync_playwright() as pw:
             s.write()
             s.sheet()
             s.choose("me")
+            s.fr.evaluate("() => { const go = clearAutosave; clearAutosave = function () { sessionStorage.setItem('let go', '1'); go(); }; }")
             real = bloobs.bloobs_ready
             if not kept:
                 bloobs.bloobs_ready = lambda: False
@@ -605,10 +614,11 @@ with sync_playwright() as pw:
                 bloobs.bloobs_ready = real
             s.pg.wait_for_url("**/p/*")
             sid, left = sid_of(a["post"]), s.pg.evaluate(SLOT)
+            # (A page keeps what is on it as it goes, a drawing just posted and its words alike: a step back finds it.)
             if kept:
-                check("on the Pad's own page the same: the choice on its sheet, the words in the post it makes, and once it has them this device's copy goes", t["goes"] and a["bloob"] == "me" and rows(sid) == [(POEM, "me")] and left is None, json.dumps([t, a, left]))
+                check("on the Pad's own page the same: the choice on its sheet, the words in the post it makes, and this page then lets its copy go as it does a drawing with none", t["goes"] and a["bloob"] == "me" and rows(sid) == [(POEM, "me")] and left == [POEM, "1"], json.dumps([t, a, left]))
             else:
-                check("...and where the answer does not say it has them, the copy here stays with them", "bloob" not in a and rows(sid) == [] and left == POEM, json.dumps([a, left]))
+                check("...and where the answer does not say it has them, the copy with them is never let go of", "bloob" not in a and rows(sid) == [] and left == [POEM, None], json.dumps([a, left]))
             s.close()
         # RELEASED FROM THE STUDIO: the piece goes with its post only if the post has its words.
         for kept in (True, False):
@@ -715,8 +725,6 @@ with sync_playwright() as pw:
         fr.wait_for_function("() => document.getElementById('handOver').hidden")
         back = fr.evaluate("() => [SkriblSides.side(), bloob.kept().text, strokes.length > 0, sessionStorage.getItem('skribl.bloob.hand')]")
         check("“Make yours” from the words in a post opens Your hand over the editor, which stays: closed, the words are there, on their side, and so is the drawing", up == [True, at, True] and back == ["bloob", POEM, True, None], json.dumps([at, up, back]))
-        # With a hand made there, the words are in it at once.
-        fr.evaluate("""() => { const T = SkriblText, letters = {}; 'NobdyaskethrnScmwiv.'.split('').forEach((c) => { letters[c] = 1; }); window.HAND = Object.keys(letters).length; }""")
         s.close()
 
     @part(8)
@@ -739,8 +747,12 @@ with sync_playwright() as pw:
               and up["own"] == 812, json.dumps([rest, up]))
         s.pg.evaluate("() => keysUp(0)")
         fr.evaluate("() => document.activeElement.blur()")
-        s.pg.wait_for_timeout(600)
-        down = fr.evaluate(AT)
+        down = None
+        for _ in range(40):      # (once it has come to rest)
+            s.pg.wait_for_timeout(120)
+            was, down = down, fr.evaluate(AT)
+            if was == down and not down["typing"]:
+                break
         check("...and goes, and everything is where it was", not down["typing"] and down["tools"] == rest["tools"] and down["paper"] == rest["paper"] and down["bar"] == rest["bar"], json.dumps([rest, down]))
         # A page gone from under it is never called again.
         s.pg.evaluate("() => { window.GONE = []; window.addEventListener('error', (e) => GONE.push(e.message)); document.querySelector('#composePad .facepad-frame').src = 'about:blank'; }")

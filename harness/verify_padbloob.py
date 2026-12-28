@@ -436,13 +436,8 @@ with sync_playwright() as pw:
             check(f"typed and closed at once, both are there again, on the side they were left on: {'words and a drawing' if drawn else 'words alone, before a line is drawn'}", now == [POEM, born, POEM, drawn, "bloob"] and not q.errs, json.dumps([now, q.errs]))
             if drawn:      # ...but never under a hand that has gone on: its files held back, a line begun, and they come
                 slow = p.ctx.new_page()
-                shut = [True]
-
-                def held(r):
-                    while shut[0]:
-                        slow.wait_for_timeout(50)
-                    r.continue_()
-                slow.route("**/lib/bloobside.js*", held)
+                shut, kept = [True], []      # (held by a switch and let go by turning it, never by a loop in the handler: the file is asked for twice, and on a busy box the second asking was stuck in the first's)
+                slow.route("**/lib/bloobside.js*", lambda r: kept.append(r) if shut[0] else r.continue_())
                 slow.goto(PAD)
                 waits.until(slow, "() => window.__skriblBoot && __skriblBoot.pad && !document.getElementById('modeTab').hidden", "the Pad again")
                 slow.wait_for_timeout(300)
@@ -450,6 +445,8 @@ with sync_playwright() as pw:
                 r = slow.locator(".canvas-wrap").bounding_box()
                 slow.mouse.move(r["x"] + 60, r["y"] + 60); slow.mouse.down(); slow.mouse.move(r["x"] + 160, r["y"] + 90, steps=4); slow.mouse.up()
                 shut[0] = False
+                for r_ in kept:
+                    r_.continue_()
                 waits.until(slow, "() => !!window.SkriblSides", "the files")
                 slow.wait_for_timeout(500)
                 check("...and never under a hand that has gone on: a line begun while they were on their way, and the drawing is still the side that is up, its words behind it", slow.evaluate("() => [SkriblSides.side(), strokeGroups.length, bloob.kept().text]") == ["skribl", 2, POEM], json.dumps(slow.evaluate("() => [SkriblSides.side(), strokeGroups.length]")))

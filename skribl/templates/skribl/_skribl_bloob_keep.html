@@ -28,10 +28,11 @@
    everybody who sees the drawing, or just for them, and that is never sent to
    anybody else (skribl/bloobs.py). NEVER IN A LINK, NOR IN WHAT ANYTHING ELSE
    IS HANDED: only `into` puts them in a payload, and only a post asks it.
-   THEY LEAVE HERE ONCE A POST HAS THEM, and says so (posted), never before: the
-   copy here stays while it has some that no post has (only, clearAutosave), and
-   where a post here takes none, a piece released from the Studio stays there
-   with them (stays; lib/savedrafts.js releasing).
+   THEY LEAVE HERE ONLY WHERE A POST SAYS IT HAS THEM (lib/posttarget.js; a
+   host's own page, social/static/compose.js has). Where a post here takes none
+   (stays), the copy that has them is not let go of by posting (clearAutosave),
+   and a piece released from the Studio stays there with them
+   (lib/savedrafts.js releasing).
    A PAGE THAT CANNOT SHOW THEM KEEPS THEM ALL THE SAME: a draft opened over a
    host's page is saved with the words it came with. So every editor page has
    this, its two tabs or not.
@@ -56,8 +57,7 @@
                        are none, so a posted drawing whose words were taken out
                        has none. `as`, how they are written, where ready had it
        written()       ...that alone, for the sheet's own picture of them
-       posted(b)       a post has `b`, as it was handed (into)
-       only(), stays() they are in no post; a post made here would leave them
+       stays()         there are some, and a post made here would leave them
      ed.save()    it changed: the editor's own save, after its pause
      ed.soon()    ...a save now, if one is owed and no line is under a finger
      ed.blank()   nothing is drawn: no line, no photo, no song
@@ -67,7 +67,7 @@
 window.SkriblBloobKeep = function (ed) {
   var GOES = {{ (bloob_goes|default(false))|tojson }};
   var words = null, mine = false, up = false, due = 0, sent = true;
-  var way = null, making = null, there = '';      {# how they are written, and of which; being made; and the ones a post has #}
+  var way = null, making = null;      {# how they are written, and of which; and being made #}
   function real(b) { return b && typeof b === 'object' && typeof b.text === 'string' && b.text.trim() ? b : null; }
   function said(b) { return JSON.stringify([b.text, b.look]); }
   function plus(b, more) { b = Object.assign({}, b, more); Object.keys(more).forEach(function (k) { if (more[k] === undefined) delete b[k]; }); return b; }
@@ -146,8 +146,6 @@ window.SkriblBloobKeep = function (ed) {
       if (GOES) p.bloob = words ? Object.assign({ v: 1, text: words.text, look: words.look, for: this.who() }, this.written() ? { as: way.as } : {}) : null;
       return p;
     },
-    posted: function (b) { if (b) there = said(b); },
-    only: function () { return !!words && said(words) !== there; },
     stays: function () { return !!words && !GOES; }
   };
 };

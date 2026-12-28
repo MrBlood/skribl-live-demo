@@ -101,10 +101,11 @@
       Object.keys(tiles).forEach(function (j) { if (!here[j]) { tiles[j].remove(); delete tiles[j]; } });
       Object.keys(here).forEach(function (j) {
         if (tiles[j]) return;
-        var t = tiles[j] = el('canvas', 'bw-tile', page), c = t.getContext('2d'), y = j * th;
+        // (The last one ends where the paper does, or what hung under its foot would be there to scroll to.)
+        var t = tiles[j] = el('canvas', 'bw-tile', page), c = t.getContext('2d'), y = j * th, high = Math.max(1, Math.min(TILE, Math.floor(laid.tall * k - j * TILE)));
         t.setAttribute('aria-hidden', 'true');
-        t.width = Math.round(laid.page[0] * k * d); t.height = Math.round(TILE * d);
-        t.style.cssText = 'top:' + j * TILE + 'px;width:' + laid.page[0] * k + 'px;height:' + TILE + 'px';
+        t.width = Math.round(laid.page[0] * k * d); t.height = Math.round(high * d);
+        t.style.cssText = 'top:' + j * TILE + 'px;width:' + laid.page[0] * k + 'px;height:' + high + 'px';
         c.setTransform(d * k, 0, 0, d * k, 0, -y * d * k);
         paint(c, laid, 0, Infinity, y, y + th);
       });
