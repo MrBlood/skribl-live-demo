@@ -34,6 +34,10 @@ buttons a person presses:
   5. WITH ITS PHOTO (the Pad): it waits naming its own photo's key, the next
      page's tidying leaves those bytes, and it comes back over its photo.
   6. THE RULE ITSELF, asked of the module with copies made for it.
+  7. TOLD LATE (Dec 28). What one tab saves another is told a moment after, and a
+     tab closed inside that moment closes as if the newest copy were still its
+     own: it wrote its older drawing over the other's. A line, or a word, saved
+     in the other just before is kept beside it, at once, and is offered.
 
 TWO FILES, so each stays well inside the ten minutes a suite is given: this one
 runs the Pad and the rule (5 and 6), verify_twotabs2.py the same sections on
@@ -87,6 +91,13 @@ SLEEPER = """(() => { const add = EventTarget.prototype.addEventListener;
     return add.call(this, type, function (e) { if (!window.__asleep) return fn.call(this, e); }, o); };
   const d = Object.getOwnPropertyDescriptor(BroadcastChannel.prototype, 'onmessage');
   Object.defineProperty(BroadcastChannel.prototype, 'onmessage', { configurable: true, get: d.get, set(fn) { d.set.call(this, (e) => { if (!window.__asleep) fn.call(this, e); }); } }); })()"""
+# A TAB THAT HAS NOT BEEN TOLD YET: it goes on reading the newest copy, and who wrote it, as they were when this was asked, until it writes them itself.
+LATE = """(k) => { const was = { [k]: localStorage.getItem(k), [k + ':owner']: localStorage.getItem(k + ':owner') }, S = Storage.prototype, get = S.getItem, set = S.setItem;
+  S.getItem = function (n) { return n in was ? was[n] : get.call(this, n); };
+  S.setItem = function (n, v) { if (n in was) was[n] = String(v); return set.call(this, n, v); }; }"""
+# ...and the words on the back of each copy, the newest first.
+WORDS = """(k) => { const said = (t) => { const d = JSON.parse(t); return d && d.bloob ? d.bloob.text : null; };
+  return [said(localStorage.getItem(k))].concat(Object.keys(localStorage).filter(x => x.startsWith(k + ':waiting:')).sort().map(x => said(JSON.parse(localStorage.getItem(x)).data))); }"""
 OWNER = "(k) => { try { return JSON.parse(localStorage.getItem(k + ':owner')).w; } catch (e) { return null; } }"
 BAR = "() => [...document.querySelectorAll('.othertab')].some(b => !b.hidden)"
 
@@ -638,6 +649,65 @@ with sync_playwright() as p:
                 ctx.close()
             check(f"{ed}: every line undone in the other tab and another drawn, kept or posted, the first heard from or not: it is kept, whole",
                   all(v == [[], 1, True] for v in got.values()), json.dumps(got))
+
+    for ed in ED:
+        if WHICH != ed or not part(7):
+            continue
+        print(f"\nTWO TABS 7 -- {ed}: a tab closed before it has been told of the other's save")
+        ctx, a, t, d = shared(b, ed)
+        a.line(-40, -80).done().kept()
+        mine = a.lines()
+        a.pg.evaluate(LATE, a.e["key"])
+        t.line(80).done().kept()
+        e = t.lines()
+        a.close()
+        t.pg.wait_for_timeout(250)
+        st = t.copies()
+        check(f"{ed}: the first closes a moment after the second has saved a line, not told of it yet, and leaves its own as the newest: the"
+              " second, still open, keeps its own beside it at once", len(e) == 3 and mine != e and st["slot"] == mine and e in st["waiting"], f"the first's {mine}, the second's {e}; kept {st}")
+        t.close()
+        c = visit(ctx, ed)
+        asked = c.asked
+        if asked:
+            open_it(c)
+        check(f"{ed}: ...the next visit offers it, and Open it brings that line back", asked and c.lines() == e and not (a.errs or t.errs or c.errs), f"asked {asked}; {c.lines()}; {c.copies()}")
+        ctx.close()
+        # The same for the words on its back, whose lines are the same in both: closed later, with nothing new, and heard from no storage event at all.
+        ctx, a, t, d = shared(b, ed)
+        for tab, text in ((a, "Mine"), (t, "Hers")):
+            tab.pg.evaluate("() => skriblSide('bloob')")
+            until(tab.pg, "() => !!window.SkriblSides && SkriblSides.side() === 'bloob' && !SkriblSides.moving()")
+            tab.pg.evaluate("() => SkriblSides.words.start()")
+            if tab is t:
+                a.pg.evaluate(LATE, a.e["key"])
+                sleep(t)      # (its own ears shut until it is closed itself: what it asks as it goes is enough)
+            tab.pg.keyboard.type(text)
+            until(tab.pg, "(w) => (bloob.kept() || {}).text === w", arg=text)
+            tab.pg.evaluate("() => { (window.flushPadDraft || flushFlipDraft)(); }")
+        a.close()
+        t.pg.wait_for_timeout(150)
+        ran = t.pg.evaluate(WORDS, t.e["key"])
+        sleep(t, False)
+        t.close()
+        c = Tab(ctx, ed)
+        said = c.pg.evaluate(WORDS, c.e["key"])
+        check(f"{ed}: ...and words typed on its back a moment before the other tab closed are there at the next visit, the lines the same in both",
+              ran[0] == "Mine" and {"Mine", "Hers"} <= set(said), f"as the first closed {ran}; at the next visit {said}")
+        # NOTHING IS ASKED WHERE IT WAS TOLD: the other drew on with what this one had just saved, knowing it.
+        ctx.close()
+        ctx, a, t, d = shared(b, ed)
+        a.line(-40, -80).done().kept()
+        t.line(80).done().kept()
+        a.line(-90, 60).done().kept()
+        n = Tab(ctx, ed)      # (a third opens the first's, and goes on with it)
+        until(n.pg, f"(n) => ({n.e['lines']})().length === n", arg=4)
+        n.pg.wait_for_timeout(350)
+        n.line(120, 90).done().kept()
+        a.close()
+        n.pg.wait_for_timeout(250)
+        st = n.copies()
+        check(f"{ed}: a tab whose last save was opened in another and drawn on there is not kept a second time", st["slot"] == n.lines() and len(n.lines()) == 5 and st["waiting"] == [t.lines()], f"{st}; the second's {t.lines()}")
+        ctx.close()
 
     if part(5) and WHICH == "Pad":
         print("\nTWO TABS 5 -- Pad: with its photo")
