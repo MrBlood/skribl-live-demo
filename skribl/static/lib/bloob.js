@@ -509,6 +509,71 @@
       });
     }
 
+    /* ---- What a post keeps of them ----
+     * THE LETTERS THEY WERE WRITTEN WITH, ONCE EACH, AND WHERE AND WHEN EACH OF THEM STANDS, so whoever watches needs no lettering file, a look never
+     * changes under a post, and of somebody's own hand only the letters they wrote with are in it. (The strokes written out are five to eight
+     * megabytes for a song: measured, Dec 27.) lib/bloobwatch.js writes them out again; skribl/bloobs.py checks them.
+     *   { page: [w, h]      the paper, in the drawing's own units, which cap, x, y and a pen's widths are in
+     *     cap, pace         a capital's height; how many times the hand's own pace they are written at (all times here are at one time)
+     *     pens              [[color, wide, more], ...]: a line is `wide` by the hand's pressure, and `more` wider whatever that was (an outline)
+     *     letters           [letter, ...], a letter its lines, a line [pen, x, y, t, w, dx, dy, dt, dw, ...]: thousandths of a capital, y up from the
+     *                       baseline, ms from the letter's start, and the pressure in hundredths; each point after the first said from the one before
+     *     lines             [{ at: [a, b], x, y, put, over, type }, ...]: which of the text it is; where it stands, y its baseline; [letter, x, t, ...],
+     *                       x in thousandths of a capital from the line's start; when each is written in the outline first, where there is one
+     *                       (pens[1]); and [[characters, x, wide], ...] no style has a letter for } */
+    function writing() {
+      if (!face || !field.value.trim()) return null;
+      var pens = [], letters = [], had = {}, P = T.PACE, dress = { pen: { color: inkNow(), size: look.weight }, paper: hooks.paper && hooks.paper() };
+      var own = face.font.own ? face.font.own(dress, cap) : null, rim = !own && hooks.rim ? hooks.rim() : null;
+      function near(v, by) { return Math.round(v * by); }
+      function pen(color, wide, more) {
+        var p = [color, near(wide, 100) / 100, near(more || 0, 100) / 100], s = p.join(), i = pens.map(function (q) { return q.join(); }).indexOf(s);
+        return i < 0 ? pens.push(p) - 1 : i;
+      }
+      if (!own) { pen(dress.pen.color, look.weight); if (rim) pens.push([rim.color, near(look.weight, 100) / 100, near(2 * rim.wide, 100) / 100]); }
+      function letter(c, n) {
+        var k = c + n, m = had[k];
+        if (m) return m;
+        var end = 0, lines = [];
+        face.letters[c].tries[n].forEach(function (g, i) {
+          var one = T.timed(g, i ? end + P.next : 0);
+          end = one.end;
+          one.lines.forEach(function (l) {
+            var as = own && l.as ? own(l) : null, out = [as ? pen(as.color, as.size) : 0], was = [0, 0, 0, 0];
+            l.forEach(function (p) { [near(p[0], 1000), near(p[1], 1000), Math.round(p[2]), near(p[3], 100)].forEach(function (v, j) { out.push(v - was[j]); was[j] = v; }); });
+            lines.push(out);
+          });
+        });
+        return (had[k] = { id: letters.push(lines) - 1, took: end });
+      }
+      var lines = rows.map(function (r) {
+        var s = field.value.slice(r.a, r.b), at = r.one.at, seen = {}, t = 0, word = 0, put = [], marks = [], i, c, l, n, m, wide;
+        for (i = 0; i < s.length; i++) {
+          c = s[i]; l = face.letters[c];
+          if (!l) continue;
+          if (!l.tries) { t += P.word - P.next; word++; continue; }
+          n = seen[c] || 0; seen[c] = n + 1; m = letter(c, n % 2);
+          wide = face.bare ? at[i + 1] - at[i] : l.wide;
+          put.push([m.id, near(at[i] + (wide - l.wide) / 2, 1000), t]);
+          marks.push([{ x: 0, y: 0, t: t, w: 1 }, { x: 0, y: 0, t: t + m.took, w: 1 }]); marks[marks.length - 1].word = word;
+          t += m.took + P.next;
+        }
+        var out = { at: [r.a, r.b], x: near(r.x, 100) / 100, y: near(r.y, 100) / 100, put: [] };
+        if (rim && put.length) {      // (which letter is written when is the outline's own to say: lib/textlook.js lay)
+          out.over = []; n = 0;
+          var laid = rim.lay(marks, look.weight, dress.pen.color);
+          for (i = 0; i < put.length;) {
+            for (m = i; m < put.length && marks[m].word === marks[i].word; m++);
+            for (c = i; c < m; c++) out.over.push(Math.round(laid[n++][0].t));
+            for (; i < m; i++) put[i][2] = laid[n++][0].t;
+          }
+        }
+        put.forEach(function (p) { out.put.push(p[0], p[1], Math.round(p[2])); });
+        if (r.one.type.length) out.type = r.one.type.map(function (q) { return [q.s, near(q.x, 1000), near(at[q.b] - at[q.b - q.s.length], 1000)]; });
+        return out;
+      });
+      return { page: [W, H], cap: near(cap, 100) / 100, pace: T.SPEEDS[look.speed] || 1, pens: pens, letters: letters, lines: lines };
+    }
     // How long the words take to write themselves, in ms: each line its own time, and a breath between two.
     function length() {
       if (!face) return 0;
@@ -516,7 +581,7 @@
     }
     return {
       field: field, view: view, fit: fit, play: play, stop: stop, start: start, isPlaying: function () { return !!job; }, length: length, ink: inkNow,
-      get: function () { return { text: field.value, look: JSON.parse(JSON.stringify(look)) }; },
+      get: function () { return { text: field.value, look: JSON.parse(JSON.stringify(look)) }; }, writing: writing,
       put: function (b) { stop(); wear(b && b.look); field.value = b && b.text || ''; past = []; ahead = []; lastWhy = ''; last = state(); if (view.scrollTop) view.scrollTop = 0; return refresh('put'); },
       look: function (more, run) { if (!more) return look; var was = state(); Object.assign(look, more); return looked(was, run); },
       // The same for a change made on the look itself (an outline's colour or its width: lib/textlook.js).
