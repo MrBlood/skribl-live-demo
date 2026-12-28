@@ -62,7 +62,7 @@ ul{{margin:0;padding:8px 0 0 20px;max-width:64ch}}li{{padding:5px 0}}
   // On a phone, up close: the corner where the tabs are. On a computer, the whole screen.
   function fit() {{
     const w = innerWidth, near = w < 760, k = near ? w / 560 : Math.min(1, ($('main').clientWidth - 32) / 1440);
-    document.querySelectorAll('.near').forEach((n) => {{ n.style.height = (near ? 440 : 789) * k + 'px'; n.firstElementChild.style.transform = `scale(${{k}}) translateX(${{near ? -880 : 0}}px)`; }});
+    document.querySelectorAll('.near').forEach((n) => {{ n.style.height = (near ? 440 : 789) * k + 'px'; n.firstElementChild.style.transform = `scale(${{k}}) translateX(${{near ? -880 : 0}}px)`; n.firstElementChild.classList.toggle('close', near); }});
     const v = (w - 32) / 1440; document.querySelectorAll('.whole').forEach((n) => {{ n.style.height = 789 * v + 'px'; n.firstElementChild.style.transform = `scale(${{v}})`; }});
   }}
   show(); fit(); addEventListener('resize', fit); }}

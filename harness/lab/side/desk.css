@@ -6,6 +6,9 @@
 .desk .pg, .desk .col img { left: 0; top: 0; width: 1440px; height: 789px; }
 .desk .col { position: absolute; inset: 0; pointer-events: none; }
 .desk .dr { width: 400px; height: auto; opacity: 0; }
+/* Up close, on a phone, only the corner that shows is moved: a fifth of the picture. */
+.desk.close .col { inset: 0 auto auto 880px; width: 560px; height: 440px; overflow: hidden; }
+.desk.close .col img { left: -880px; }
 /* What moves is made ready while its desk is in view, so the first press is as quick as the next. */
 .desk.seen :is(.col, .st, .dr, .card, .said) { will-change: transform, opacity; }
 .desk button { all: unset; box-sizing: border-box; position: absolute; cursor: pointer; -webkit-tap-highlight-color: transparent; }
