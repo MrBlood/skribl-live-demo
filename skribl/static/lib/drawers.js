@@ -157,9 +157,13 @@
    * Drawer mock). Where the drawing doesn't fit whole beside a drawer by
    * sliding alone (a wide 16:9 drawing fills a desk's width), it gets a
    * little smaller as well, the least it needs and never past SIDE_MIN of
-   * its width, a quarter off at most: past that (a narrow window) a drawer
-   * opens below as before. In a maximised desk window a wide drawing gives
-   * up 4 to 15%; in full screen on a 16:10 desk, about 22. The room is taken out of the drawing's row as
+   * its width: past that (a narrow window) a drawer opens below as before.
+   * In a maximised desk window a wide drawing gives up 4 to 17%; in full
+   * screen on a 16:10 desk, about 26. (THE LEAST IT MAY BE WAS THREE QUARTERS
+   * until Dec 28, when the paper was given the 26px its two tabs had stood
+   * in: on that desk the same drawing beside the same drawer is three
+   * quarters of its size less a hair, and its drawer had gone below. What it
+   * comes to on the screen is what it was.) The room is taken out of the drawing's row as
    * padding, half each side (side.row; each editor's own fit takes its row's
    * padding off the room it has), so the drawing stays centred over its dock
    * as both slide, and the editor fits it again at once (side.fit). The
@@ -167,7 +171,7 @@
    * transform it has), and closing the drawer gives the room back the same
    * way. Measured in the mock: a wide drawing 88% of its width on a
    * 1366x768 desk, 92% on 1920x1080, 58% and 73% of it on screen before. */
-  var SIDE_MIN = 0.75;
+  var SIDE_MIN = 0.72;
   var room = 0, roomPad = null, glidingTill = 0, glideSize = '';
   function rowOf(side) { return side.row ? document.querySelector(side.row) : null; }
   function setRoom(side, px) {
@@ -184,6 +188,8 @@
     }
     room = px;
     if (side.fit) side.fit();
+    // (On whole pixels before it glides there: put on them once it had landed, a wide drawing hopped half a pixel.)
+    if (window.SkriblSidePill) window.SkriblSidePill.whole();
   }
   // The px to take out of the drawing's row so that it sits beside a drawer,
   // read with none taken: 0 where it fits as it is, null where it would give
@@ -537,15 +543,17 @@
    * Phones only -- 640px and under, lib/sizeclass.js's compact boundary,
    * asked of the media query because the Pad does not load that lib -- since
    * a short desktop window can legitimately scroll. "Nothing open" means no drawer in any machine,
-   * no visible modal or menu, and no text field being typed in, whose
-   * keyboard moves the page on purpose. Never during a touch: it waits for
+   * no visible modal or menu, no Tune (Dec 28: on a phone under 700px tall its
+   * last rows are under the fold, and Onion skin, scrolled to, slid away again
+   * a quarter of a second after the finger left), and no text field being
+   * typed in, whose keyboard moves the page on purpose. Never during a touch: it waits for
    * the scroll to stop, so it cannot fight a finger or a bounce. */
   var touches = 0, settle = null;
   function somethingOpen() {
     for (var i = 0; i < machines.length; i++) if (machines[i].current() != null) return true;
     var a = document.activeElement;
     if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return true;
-    var shown = document.querySelectorAll('[aria-modal="true"], .menu-overlay.open, .flip-menu');
+    var shown = document.querySelectorAll('[aria-modal="true"], .menu-overlay.open, .flip-menu, .tune-shell.open');
     for (var j = 0; j < shown.length; j++) {
       var el = shown[j];
       if (!el.hidden && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden') return true;

@@ -84,7 +84,8 @@
   function hostMark() {
     try {
       if (typeof document === 'undefined') return null;
-      var svg = document.querySelector('.brand-own > svg');
+      var kept = document.getElementById('ownMark');      /* (where the pill has the mark's place in the bar: _skribl_side_pill.html) */
+      var svg = document.querySelector('.brand-own > svg') || (kept && kept.content.querySelector('svg'));
       var vb = svg && svg.viewBox && svg.viewBox.baseVal;
       if (!vb || !(vb.width > 0) || !(vb.height > 0)) return null;
       var all = svg.getElementsByTagName('*'), paths = [];

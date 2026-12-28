@@ -52,11 +52,11 @@ Drawer mock, after "why is the drawer opening on the bottom?"):
   A WIDE DRAWING MAKES A LITTLE ROOM: a 16:9 drawing, which fills a desk's
   width, on 1366x768, 1440x900 and 1920x1080: the drawer opens beside it
   all the same, the drawing a little smaller (the least it needs, never past
-  three quarters of its width), its shape kept, whole on the screen, the
+  0.72 of its width: SIDE_MIN), its shape kept, whole on the screen, the
   drawer level with its top and its tab 16px clear of it, the dock under
   its middle; closed, its own size again where it was. It glides there and
   back with the slide, over many frames, never more than a third of the way
-  in one. Where it would give up more than a quarter (1024x640) the drawer
+  in one. Where it would give up more than that (1024x640) the drawer
   opens below, as before.
   FLIP'S STRIP UNDER THE DRAWING (the owner, Dec 10, taking back Nov 26's
   strip under the drawer): with any drawer beside, the drawing, the page
@@ -150,7 +150,9 @@ ED = {
     "Flip": {"route": "/flip", "cv": "pad", "ctl": "_flipDrawerCtl", "move": [".strip-wrap", ".flip-tools"], "doc": BALL,
              "load": "d => applyFlipDraftObject(d)", "ready": "() => typeof applyFlipDraftObject === 'function' && typeof _flipDrawerCtl !== 'undefined'"},
 }
-DESKS = ((1440, 900), (1536, 864), (1920, 1080))
+# (1440 by 900 until Dec 28: the paper has the room its tabs had stood in since, and the Pad's 4:3 there is 12px too wide to stand beside a drawer at its own
+# size; it gives them up, as ROOM FOR THE DRAWER says, below. A window 26px shorter has the paper it had.)
+DESKS = ((1440, 874), (1536, 864), (1920, 1080))
 SIDE_W, EDGE, TAB = 392, 16, 24       # the drawer's width, its gap, and its tab (lib/drawers.js SIDE_TAB)
 
 # The drawing, the open drawer, the header and what slides, as they are now.
@@ -505,7 +507,7 @@ with sync_playwright() as pw:
         ok = (g["beside"] and g["side"] and d is not None and abs(d[2] - SIDE_W) <= 1 and abs(d[0] + d[2] - (R - EDGE)) <= 1
               and abs(d[1] - cv[1]) <= 1 and cv[0] >= EDGE - 1 and abs(d[0] - TAB - (cv[0] + cv[2]) - EDGE) <= 1.5
               and cv[1] >= 0 and cv[1] + cv[3] <= H and g["scrollY"] == 0
-              and cr[2] > most and most - 6 <= cv[2] <= most + 1 and cv[2] >= 0.75 * cr[2]
+              and cr[2] > most and most - 6 <= cv[2] <= most + 1 and cv[2] >= 0.72 * cr[2]
               and abs(cv[2] / cv[3] - cr[2] / cr[3]) < 0.01 and abs((dock[0] + dock[2] / 2) - (cv[0] + cv[2] / 2)) <= 2
               and not back["beside"] and all(abs(x - y) <= 0.5 for x, y in zip(back["canvas"], cr)))
         check(f"Pad {size[0]}x{size[1]}, a 16:9 drawing too wide to sit beside a drawer ({cr[2]}px, the most beside one {most}px):"

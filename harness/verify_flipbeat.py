@@ -258,13 +258,13 @@ def song(q, f=BEAT, listen=True):
 
 def tune(q):
     if not q.evaluate("() => document.getElementById('tuneShell').classList.contains('open')"):
-        q.click("#tuneBtn")
+        waits.tune(q)
     waits.settle(q, 600)
 
 
 def untune(q):
     if q.evaluate("() => document.getElementById('tuneShell').classList.contains('open')"):
-        q.click("#tuneBtn")
+        waits.tune(q)
     waits.settle(q, 400)
 
 

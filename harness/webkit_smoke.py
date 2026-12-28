@@ -768,9 +768,9 @@ with sync_playwright() as p:
         stop = [True]
         pg.route("**/lib/bloob.js*", lambda r: r.abort() if stop[0] else r.continue_())
         browsing.goto(pg, BASE, path)
-        pg.wait_for_function("() => !document.getElementById('modeTab').hidden && document.querySelectorAll('.mode-side').length === 2")
-        up = "(s) => !!window.SkriblSides && SkriblSides.side() === s && !SkriblSides.moving() && !document.querySelector('.mode-move')"
-        bloob, pad = (pg.locator(f'.mode-side[data-side="{s}"]') for s in ("bloob", "skribl"))
+        pg.wait_for_function("() => document.querySelectorAll('#sidePill .sp-side').length === 2 && !!window.SkriblSidePill")
+        up = "(s) => !!window.SkriblSides && SkriblSides.side() === s && !SkriblSides.moving()"
+        bloob, pad = (pg.locator(f'#sidePill .sp-side[data-side="{s}"]') for s in ("bloob", "skribl"))
         bloob.tap()
         pg.wait_for_function("(id) => /Bloob/.test(document.getElementById(id).textContent)", arg=say, timeout=15000)
         stop[0] = False
@@ -783,8 +783,9 @@ with sync_playwright() as p:
               pg.evaluate("(id) => document.getElementById(id).textContent", say))
         pg.evaluate("() => SkriblSides.words.start()")
         pg.keyboard.type("Nobody asked her")
-        # The keyboard up, as a phone says it; then Pad, once, and the keyboard gone as it goes.
-        pg.evaluate("""() => { const v = visualViewport, h = v.height; let k = 396; Object.defineProperty(v, 'height', { get: () => h - k }); window.keysGone = () => { k = 0; v.dispatchEvent(new Event('resize')); }; v.dispatchEvent(new Event('resize')); }""")
+        # The keyboard up, as a phone says it (this one's page in Safari is 659 tall, and some 377 of it are left over an iPhone 15's keyboard and its bar);
+        # then Pad, once, and the keyboard gone as it goes.
+        pg.evaluate("""() => { const v = visualViewport, h = v.height; let k = 282; Object.defineProperty(v, 'height', { get: () => h - k }); window.keysGone = () => { k = 0; v.dispatchEvent(new Event('resize')); }; v.dispatchEvent(new Event('resize')); }""")
         pg.wait_for_timeout(700)
         writing = pg.evaluate("() => document.body.classList.contains('bl-typing')")
         pad.click()
@@ -797,7 +798,7 @@ with sync_playwright() as p:
         end = pg.evaluate("""(f) => [SkriblSides.side(), document.body.classList.contains('bl-typing'), bloob.kept() && bloob.kept().text, Math.round(document.querySelector(f).getBoundingClientRect().top - document.querySelector('.header').getBoundingClientRect().bottom),
           [...document.querySelectorAll('.strip-wrap')].map((e) => [e.inert, getComputedStyle(e).visibility, getComputedStyle(e).opacity])]""", frame)
         check(f"{first} pressed once while somebody writes: the drawing is up, the paper under the bar again, and the words are kept" + (", and the pages are there to press" if path == "/flip" else ""),
-              writing and end[:3] == ["skribl", False, "Nobody asked her"] and end[3] > 0 and end[4] == ([[False, "visible", "1"]] if path == "/flip" else []) and not thrown, f"{writing} {end} {thrown[:2]}")
+              writing and end[:3] == ["skribl", False, "Nobody asked her"] and end[3] >= 0 and end[4] == ([[False, "visible", "1"]] if path == "/flip" else []) and not thrown, f"{writing} {end} {thrown[:2]}")
         c.close()
 
     print("\nTHE BLOOB IN THE PAD, AND IN FLIP")

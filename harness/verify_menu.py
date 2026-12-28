@@ -160,7 +160,9 @@ with sync_playwright() as p:
                           solid and max(dist(rim, out), dist(fill, out)) >= 30,
                           f"blur={e['blur']} bg={e['bg']} sheet={out} edge={rim} fill={fill}")
                 if dev == "phone" and scheme == "light":
-                    orders[name] = q.evaluate(ORDER)
+                    # (Tune's second line says what is in it, and that is not the same on both: pauses in one, the onion skin and the pages' speed in
+                    # the other. Its row is.)
+                    orders[name] = ["Tune" if re.match(r"Tune[A-Z]", w) else w for w in q.evaluate(ORDER)]
                     # 3. the switch
                     sw = q.evaluate(SWITCH)
                     other = "/flip" if name == "Pad" else "/skribl-pad"
@@ -259,9 +261,9 @@ with sync_playwright() as p:
         def icons():
             ic = q.evaluate("""() => ({ gear: document.querySelector('#menuSettingsItem > svg').innerHTML,
               tune: document.querySelector('#tuneBtn svg').innerHTML,
-              name: document.getElementById('tuneBtn').getAttribute('aria-label'),
+              name: document.querySelector('#tuneBtn .menu-item-text').firstChild.textContent.trim(),
               title: document.querySelector('#tunePanel .tune-title').textContent.trim() })""")
-            check(f"{name}: Settings in the menu and the header's sliders wear different icons; the sliders are named Tune",
+            check(f"{name}: Settings and Tune, two rows of the menu, wear different icons, a gear and sliders; the sliders' row says Tune, as its drawer does",
                   ic["gear"] != ic["tune"] and "circle" in ic["gear"] and ic["name"] == "Tune" and ic["title"] == "Tune",
                   f"same icon: {ic['gear'] == ic['tune']}, name {ic['name']!r}, title {ic['title']!r}")
 

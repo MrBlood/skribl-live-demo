@@ -59,6 +59,7 @@ import sys
 import wave
 
 from assertions import make_check
+import waits  # noqa: E402
 import browsing
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
@@ -781,7 +782,7 @@ def surfaces(name, ids, q, canvas, btn):
         q.click("#askAnswer .ask-show"); q.wait_for_timeout(1500)
 
     def tune():
-        q.click("#tuneBtn"); q.wait_for_timeout(700)
+        waits.tune(q); q.wait_for_timeout(700)
 
     # Flip's Tune with Beat as the speed (Match the beat): its button lit and
     # the round's choices open under Speed, with the line saying what the
@@ -1646,10 +1647,11 @@ check(f"no dinge (the owner's \"All yes\", Nov 16): every tip, second button and
 # knob you drag keeps its tiny shadow, a replay's pen its light. `CRISP_KEPT`
 # is what keeps its own, by the thing's own class, and it only shrinks: a thing
 # on it that no surface paints soft any more must come off it (the canvas's
-# inner shade did, Dec 21: "Is the canvas shadow too strong?"). (A desk's tooltip, a hover's on a timer, floats like the rest
+# inner shade did, Dec 21: "Is the canvas shadow too strong?"). AND THE PILL IN THE BAR (Dec 28), a card in a groove that is made of its shadows: the
+# owner's pick of eight, as it is ("I like the pill (paper)", then "Yes to all" to the real one). (A desk's tooltip, a hover's on a timer, floats like the rest
 # now, so it needs no place of its own.)
 print("\nCRISP, THE EDITORS")
-CRISP_KEPT = ("mt-tl-grip", "layer-toggle-knob", "mt-rv-dot", "skribl-inline-nib")
+CRISP_KEPT = ("mt-tl-grip", "layer-toggle-knob", "mt-rv-dot", "skribl-inline-nib", "sp-face", "sp-groove")
 FLOAT = ["out", 0, 12, 22, -12]
 
 
@@ -1666,7 +1668,7 @@ _cseen = {_left(x["el"]) for _, x in _csoft if _left(x["el"])}
 _cgone = sorted(set(CRISP_KEPT) - _cseen)
 check(f"crisp, the editors (the owner's \"All yes\", Nov 20 and Nov 22): on every surface of the Pad and Flip, {THEMES}, "
       f"phone and desk, nothing painted casts a soft shadow (over 2.5px of blur) but what floats, its one close "
-      f"shadow, and what the owner kept (a knob's tiny shadow, a replay pen's light), a list "
+      f"shadow, and what the owner kept (a knob's tiny shadow, a replay pen's light, the pill's card in its groove), a list "
       f"that only shrinks ({len(_cread)} surfaces read, {len(_csoft)} soft things, {len(_cseen & set(CRISP_KEPT))} kinds kept)",
       bool(_cread) and len(_cread) == len(crisp) and not _cnew and (bool(ONLY) or not _cgone),
       f"new {_cnew[:6]}; on the list and soft nowhere now {_cgone}; unread {[k for k, v in crisp.items() if 'unread' in v][:3]}")

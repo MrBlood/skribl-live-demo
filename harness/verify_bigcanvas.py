@@ -103,11 +103,10 @@ ROW = {"Pad": ".canvas-area", "Flip": ".flip-stage"}
 DOCK = {"Pad": "#toolBar", "Flip": ".flip-tools"}
 # Measured on the mock (the owner's yes was to these): the demo drawings at
 # their own sizes, on the two screens' browser windows.
-# (The Pad's were the mock's 1017 by 763 and 1491 by 1118 until its paper had two tabs, Dec 27: they stand 28 tall where one stood 17, and the paper gives
-# them twelve pixels. Said to the owner with the pictures: "Yes to all". Flip's were 752 by 564 and 1225 by 919 until the evening of that day, for the same
-# reason, said with its own.)
-SHOWN = {("Pad", 1920): (1001, 751), ("Pad", 2560): (1475, 1106),
-         ("Flip", 1920): (736, 552), ("Flip", 2560): (1208, 907)}
+# (The Pad's were the mock's 1017 by 763 and 1491 by 1118, and Flip's 752 by 564 and 1225 by 919; for a day, Dec 27, two tabs stood on the paper and it gave them
+# twelve pixels. SINCE DEC 28 NOTHING STANDS ON IT, the pill being in the bar, and it has their room and the one tab's: fourteen taller than the mock's.)
+SHOWN = {("Pad", 1920): (1036, 777), ("Pad", 2560): (1509, 1132),
+         ("Flip", 1920): (771, 578), ("Flip", 2560): (1242, 933)}
 WINDOWS = {1920: (1920, 945), 2560: (2560, 1300)}
 # Flip at 1920 has no room past 1:1 (its page bar and strip stay under the
 # canvas), so it shows smaller than drawn; the growth rows ask the 2560.
@@ -339,7 +338,8 @@ with sync_playwright() as sp:
               f"{crisp} of {len(got)} lines crisp (pixels dark, darkest: {got[:2]} ... {got[len(got) // 2]}); "
               f"bitmap {m['bitmap'][0]}x{m['bitmap'][1]}, {m['inner'][0]:.2f}x{m['inner'][1]:.2f} inside the frame; lines kept {still}")
         c.close()
-    for name, w, h, dpr in (("Pad", 640, 600, 2), ("Pad", 1440, 900, 1.25), ("Flip", 1000, 800, 1.25)):
+    # (1440 by 870: under the Pad's ceiling, three times its own size, which a window 30px taller now shows a drawing this small past.)
+    for name, w, h, dpr in (("Pad", 640, 600, 2), ("Pad", 1440, 870, 1.25), ("Flip", 1000, 800, 1.25)):
         if name not in eds("pixels"):
             continue
         c, pg, errs = editor(b, name, w, h, demo=False, device_scale_factor=dpr)
@@ -352,9 +352,9 @@ with sync_playwright() as sp:
     # Laid through the transform, a layer is stretched only where CW*RS runs
     # half a pixel or more past its whole pixels (under that the browser lays
     # it one for one anyway), so these rows ask a ratio that does, both ways:
-    # 400x300 at 1.25x on a 1000x800 window, 691.67 by 518.75.
+    # 400x300 at 1.25x on a 1000x774 window, 691.67 by 518.75.
     if "Flip" in eds("pixels"):
-        c, pg, errs = editor(b, "Flip", 1000, 800, demo=False, device_scale_factor=1.25)
+        c, pg, errs = editor(b, "Flip", 1000, 774, demo=False, device_scale_factor=1.25)
         small(pg, "Flip")
         r = pg.evaluate(LAID)
         check("Flip: grown, a page is laid on the pad pixel for pixel: the pad is the page's own layer over the ground",

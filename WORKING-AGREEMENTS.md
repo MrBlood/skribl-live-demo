@@ -610,10 +610,17 @@ that local run is what justifies CI's PR-side trim.
 - **WHAT STANDS ON THE PAPER'S EDGE, OR CHANGES THE PAPER'S SIZE, RUNS WHAT ELSE
   OPENS THERE**: `verify_replayspeed`, `verify_drawerside`, `verify_musicdoors`,
   `verify_visual`, `verify_tips`, `verify_hello`, `verify_layout`, `verify_a11y`,
-  `verify_identity` and `verify_bigcanvas`, on both editors. And it is
+  `verify_identity`, `verify_bigcanvas`, `verify_padcanvas`, `verify_padedges`
+  and `verify_drawfull`, on both editors. And it is
   looked at with everything that opens from the bar open, a hint too: some hide
   from a browser that is automated. (Main red after #1572, seven shards: the
-  two tabs lay over a desk's watching speeds, live for two hours.)
+  two tabs lay over a desk's watching speeds, live for two hours.) AND THE
+  SHAPE A NEW DRAWING STARTS IN IS READ BESIDE THE LIVE ONE'S, on phones,
+  tablets and desks: 26px more to stand in had tipped it at nine windows of
+  forty-eight, nearly always into one that shows smaller, and no suite said so.
+- **WHAT TAKES THE MARK'S PLACE IN THE BAR RUNS `verify_socialart`**: a post's
+  link picture reads the host's mark off the editor's page (`lib/postedcard.js`
+  `hostMark`), and with the pill there it signed itself "Skribl Pad".
 - **A NEW CONTROL IN A DRAWER OR A BAR RUNS `verify_helpclaims`**: it reads the
   name of every one of them and asks that How it works describes it. (#1463,
   caught here with three.)
@@ -717,6 +724,7 @@ that local run is what justifies CI's PR-side trim.
   the job's log has what was said and the pictures (`read.py` puts them back
   together). Its first day it found four faults nothing here could show. It is
   slow (a key a second) and has no finger, no dictation and no owner's eye.
+  AND A LAB JOB'S "SUCCESS" IS ITS LAST COMMAND'S: its count is read in its log.
 - **WHAT ONE PAGE KEEPS FOR ANOTHER IS ASKED OF THE iPHONE'S ENGINE, IN THE
   APP, WITH ITS WORKERS THERE, before a word of it is said to the owner.**
   WebKit keeps three sets of copies (for a page with a service worker behind

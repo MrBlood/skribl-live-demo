@@ -614,9 +614,14 @@ body.canvas-wide .app { background: transparent; border-left-color: transparent;
   .mode-tab { width: 78px; height: 19px; }
   .mode-tab-word { font-size: 12px; padding-bottom: 5px; }
 }
-/* TWO TABS, WHERE A DRAWING HAS A BACK (FUTURE.md 6az): they are papertabs.css's. The paper starts 12px lower for them, on a phone and a desk alike: the
-   row's own padding, which both fits read. */
-:is(.canvas-area, .flip-stage).has-pair { padding-top: 34px; }
+/* WHERE A DRAWING HAS A BACK (FUTURE.md 6az) the pill in the bar says which side is up (sidepill.css), and nothing stands on the paper: so it starts right
+   under the bar, with the room above it that the dock leaves under it, on a phone and a desk alike. The row's own padding, which both fits read. */
+:is(.canvas-area, .flip-stage).has-sides { padding-top: 8px; }
+@media (max-width: 640px) {
+  .flip-stage.has-sides { padding-top: 13px; }      /* (a phone's Flip has less air under its bar, and the paper keeps clear of the bar's own box) */
+  /* What opens under that bar is drawn 5px lower, so its edge clears the pill by 4px as the Pad's does. Drawn, not laid: the paper's room, and so its shape, stays what it is. */
+  .flip-app .header:has(.side-pill) ~ :is(.tune-shell, .name-shell) { position: relative; top: 5px; }
+}
 .post-bloob { margin: 0; font-size: 14px; line-height: 1.35; text-align: center; color: var(--text-secondary); }
 .post-bloob[hidden] { display: none; }
 /* The gradient the signature is inked with: accent melting to accent-2, the
@@ -815,7 +820,13 @@ body.canvas-wide .app { background: transparent; border-left-color: transparent;
    Desktop only: a phone header has no 10px to spare -- at 360 in compose
    mode it tipped the header-fit into shedding Post's word -- and there the
    fit logic (initBrandFit) owns the spacing. Pad and Flip both. */
-@media (min-width: 641px) { .header .actions > #tuneBtn { margin-left: 10px; } }
+@media (min-width: 641px) { .header .actions > :is(#menuBtn, #moreBtn) { margin-left: 10px; } }
+/* WITH THE PILL IN THE BAR (sidepill.css) the buttons keep their room and the pill gives way, from 144px down to 99; what is left for the fit after
+   that is what it always put away first (initBrandFit). */
+.header:has(.side-pill) { gap: 9px; }
+.header:has(.side-pill) .actions { flex: none; margin-left: 0; }
+.flip-app .header:has(.side-pill) .actions { margin-left: auto; }
+.header:has(.side-pill) :is(.compose-lead, .flip-lead) { flex: 0 1 auto; min-width: 0; }
 
 .btn.play {
   background: rgba(var(--wash-rgb), 0.045);
@@ -5017,7 +5028,7 @@ body.player-mode #canvasEmptyHint { display: none !important; }
    drawing's (Pad, Flip, New, Save, Export, Your drafts), and the cross is
    the way back to it. The heading sits in the tabs' place in the card, so
    its words line up with the drawer's. */
-body.tune-mode :is(.canvas-area, #toolBar, #mediaTabs, #tuneBtn, #menuBtn, #musicToggle, #musicPlayBtn, #matchDrawingBtn,
+body.tune-mode :is(.canvas-area, #toolBar, #mediaTabs, #menuBtn, #musicToggle, #musicPlayBtn, #matchDrawingBtn,
   #musicDoors .dp-tile[data-dp="restart"]) { display: none !important; }
 body.tune-mode #musicDoors .dp-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 body.tune-mode .mt-lengths { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -7308,14 +7319,10 @@ body.player-mode .player-shell { position: static; }
   }
   .duration-badge { display: none !important; }
 
-  /* A — while recording, hide ⋯ and canvas-settings so the timer/stop never
-     overflow the header. They return the moment recording stops. Magnifier
-     stays. The tune (canvas-settings) button is in this set because it adds
-     ~40px to the header and is meaningless mid-record — you do not adjust the
-     grid while capturing — and its width pushed the record indicator onto the
-     wordmark at ~600px. Help left the header for the ⋯ menu, so it is not
-     here: #menuBtn hides the row it now lives in. */
-  body.recording #tuneBtn,
+  /* A — while recording, hide ⋯ so the timer/stop never overflow the header.
+     It returns the moment recording stops. Magnifier stays. Help and Tune are
+     rows of the ⋯ menu, so hiding it puts them away too: you do not adjust the
+     grid while capturing. */
   body.recording #menuBtn { display: none; }
 }
 
@@ -8437,7 +8444,10 @@ html:not([data-skribl-back]) .editor-back { display: none; }
    doors), and its rows are parted by the menu's rule: Tune is the menu's
    paper (the drawers mock), and it wore small capitals and the grey line the
    menu's sheets do not (the drawers' census, after #630: "all yes"). */
-.tune-title { font-size: 14px; font-weight: 600; color: var(--text-secondary); padding: 8px 0 4px; }
+.tune-head { display: flex; align-items: center; justify-content: space-between; min-height: 40px; }
+.tune-title { font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+.tune-done { position: relative; height: 34px; padding: 0 16px; border: 0; border-radius: 17px; background: var(--btn2-bg); color: var(--text-primary); font-size: 14px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tune-done::before { content: ''; position: absolute; inset: -5px; }
 .tune-row { display: flex; align-items: center; gap: 14px; padding: 8px 0; }
 .tune-row + .tune-row { border-top: 1px solid var(--menu-card-rule); }
 /* margin-right:auto clusters each row's controls on the RIGHT edge (label left,
@@ -8447,7 +8457,6 @@ html:not([data-skribl-back]) .editor-back { display: none; }
 .tune-label { display: flex; flex-direction: column; gap: 1px; flex: 0 0 auto; width: 150px; margin-right: auto; }
 .tune-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
 .tune-hint { font-size: 12px; color: var(--text-muted); }
-.tune-tool.open { color: var(--seg-on-ink); background: var(--seg-on-fill); }
 .flip-grid { position: absolute; top: 0; left: 0; pointer-events: none; display: none; z-index: 5; }
 .flip-grid.on { display: block; }
 body.playing .flip-grid { display: none; }
@@ -8602,7 +8611,7 @@ body.playing .flip-grid { display: none; }
   .tune-label { width: auto; flex: 1 1 140px; min-width: 0; }
   .tune-hint { white-space: normal; }
   /* The cluster keeps its own gap and never touches the clip edge. */
-  #onionGroup, .tune-row > .seg, .tune-row > .tune-tool { margin-right: 4px; }
+  #onionGroup, .tune-row > .seg { margin-right: 4px; }
 }
 /* THE GRID ROW ON ONE LINE (owner, from the mock: "A on the grid"). With the
    grid on, Coarse / Medium / Fine dropped under "Grid" on a 402px phone: the
@@ -10041,44 +10050,40 @@ body.replaying .media-card { pointer-events: none; }
 .tune-row .seg button:first-of-type::before { left: -5px; }   /* of-type: lib/segslider.js puts its highlight first */
 .tune-row .seg button:last-of-type::before  { right: -5px; }
 
-/* ---------- the header is a 36px row, and tune/... have no box ----------
-   Pad and Flip draw the same two controls, so they look the same: bare glyphs,
-   not 44px bordered tiles with a fill. A bordered tile on a bare header is a
+/* ---------- the header is a 36px row, and ... has no box ----------
+   Pad and Flip draw the same control, so it looks the same: a bare glyph,
+   not a 44px bordered tile with a fill. A bordered tile on a bare header is a
    frame around nothing -- `.icon-btn`'s border and fill are the "bordered
    action" tier, which earns its place while the header sits in a tray. The
-   class keeps its border everywhere else; only the header's two openers drop it.
+   class keeps its border everywhere else; only the header's opener drops it.
+   (Tune's stood beside it until Dec 28: it is in the ... now.)
 
-   36, not 44, across the whole row -- tune, ..., Record, Play, Post. The 44px
+   36, not 44, across the whole row -- ..., Record, Play, Post. The 44px
    TAP band is not given up: it moves to the ::before, the --tap-grow mechanism
    .color-dot and .toolbar .undo-btn already use.
 
    Placed LAST so it beats the per-tier .icon-btn rules above. Those tiers exist
    to keep the row uniform at each width; the row is uniform at 36 now, so one
    late rule is simpler than editing four. */
-.header #tuneBtn, .header #menuBtn {
+.header #menuBtn {
   width: 36px; height: 36px;
   border: none; background: none;
   position: relative; z-index: 1; --tap-grow: 4px;   /* 36 visual -> 44 tap */
 }
-.header #tuneBtn::before, .header #menuBtn::before {
+.header #menuBtn::before {
   content: ""; position: absolute; inset: calc(-1 * var(--tap-grow, 4px));
   background: transparent; border-radius: inherit;
 }
-.header #tuneBtn svg, .header #menuBtn svg { width: 22px; height: 22px; }
+.header #menuBtn svg { width: 22px; height: 22px; }
 /* Hover keeps a hint of surface so the control still answers the pointer --
    without it a borderless glyph gives no feedback at all. */
 @media (hover: hover) {
-  .header #tuneBtn:hover, .header #menuBtn:hover { background: rgba(var(--wash-rgb), 0.05); }
+  .header #menuBtn:hover { background: rgba(var(--wash-rgb), 0.05); }
 }
-/* ...and the OPEN Tune button keeps the tint .tune-tool.open gives it. The
-   `background: none` above carries an id, so it beat that class rule and the
-   open state lost its fill, keeping only the ring and the ink. After the
-   hover rule, so the open state holds under a pointer too. */
-.header #tuneBtn.open { background: var(--seg-on-fill); }
 /* ...and the Pad's ⋯ lights while its menu is open, as Flip's always has
-   (#moreBtn.on, flip.css) and as the settings button beside it does (the
-   owner's pick, "all yes"). Here, after `background: none`, for the same
-   reason as the line above. */
+   (#moreBtn.on, flip.css; the owner's pick, "all yes"). Here, after
+   `background: none`, which carries an id, and after the hover rule, so the
+   open state holds under a pointer too. */
 .header #menuBtn[aria-expanded="true"] { color: var(--seg-on-ink); background: var(--seg-on-fill); }
 /* Record, Play and Post come down to meet them. */
 .header .actions .btn { height: 36px; padding: 0 16px; }

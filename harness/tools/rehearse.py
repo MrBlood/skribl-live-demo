@@ -417,7 +417,7 @@ def back_write(pg, text, slot, first=False):
     """Typed on the back of the paper, and kept."""
     pg.bring_to_front()
     if first:
-        pg.click('#modeTab [data-side="bloob"]')
+        pg.click('#sidePill [data-side="bloob"], #modeTab [data-side="bloob"]')      # (the pill in the bar; two tabs on the paper before it)
     pg.wait_for_function("() => !!window.SkriblSides && SkriblSides.side() === 'bloob' && !SkriblSides.moving()", timeout=20000)
     pg.evaluate("() => { SkriblSides.words.start(); const f = SkriblSides.words.field; f.setSelectionRange(f.value.length, f.value.length); }")
     pg.keyboard.insert_text(text)
@@ -865,7 +865,7 @@ def rehearse(p):
         v["page"].bring_to_front()
         v["still"] = back_write(v["page"], ".", v["slot"])
         check(f"put back, a post with words from {name} opens as a post does there, the editor opens, and the page left open since before writes on",
-              p_[0] == 200 and v["text"].split(chr(10))[0] not in p_[2] and v["still"] and q.evaluate("() => !!document.getElementById('modeTab')"), f"{p_[0]} {v['still']}")
+              p_[0] == 200 and v["text"].split(chr(10))[0] not in p_[2] and v["still"] and q.evaluate("() => !!document.querySelector('#sidePill, #modeTab')"), f"{p_[0]} {v['still']}")
         q.close()
     flip_back = flip_again(flipped)
     line(flipped, 240, 380, canvas="#pad")          # ...and drawn on there

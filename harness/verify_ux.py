@@ -28,11 +28,13 @@ def ux_open(pg, op):
     """Click a Flip opener, or reach a Pad drawer through the Pad's bar: "@pad:draw"
     is the pen tapped again, "@pad:photo" / "@pad:music" Media and its tab."""
     if op.startswith("@pad:"): browsing.pad_drawer(pg, op[5:], settle=0)
+    elif op == "tune": waits.tune(pg, True)
     else: pg.click(op)
 
 
 def ux_close(pg, op):
     if op.startswith("@pad:"): browsing.pad_drawer_close(pg, settle=0)
+    elif op == "tune": waits.tune(pg, False)
     else: pg.click(op)
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
@@ -246,7 +248,9 @@ with sync_playwright() as _p:
     check("no JS errors dismissing the menu", not _errs, "; ".join(_errs[:2]))
     _b.close()
 
-print("\nWORDMARK — the fullest label that fits, at every width")
+print("\nWHICH EDITOR THIS IS — said in the bar at every width")
+# THE PILL SAYS IT since Dec 28 (Flip on a card, Bloob beside it); the wordmark
+# below is where Flip draws for something else, and has its row after this one.
 # "FM" appeared below 440px, tuned for a header that ALSO held fps, onion,
 # grid, draw-on and more inline. Those moved into the settings button and the
 # abbreviation was never revisited, so a phone with 104px of free header space
@@ -260,24 +264,21 @@ with sync_playwright() as _p:
     # room that is not there; that is how the first pass concluded FLIPMODE
     # needed 440px when it actually clears at 360.
     # The three text tiers (FLIPMODE/FLIP/FM) were replaced by a single
-    # ~28px fanned-stack mark, smaller than the smallest tier was. The tier
-    # assertion's INTENT survives: at every width the tiers used to cover,
-    # exactly one visible mark, carrying the word for assistive tech.
-    for _w in (1000, 430, 393, 375, 360, 340, 300):
+    # ~28px fanned-stack mark, smaller than the smallest tier was, and that by
+    # the pill's own word. The tier assertion's INTENT survives: at every width
+    # the tiers used to cover, one word that says it, painted whole.
+    for _w in (1000, 430, 393, 375, 360, 340, 320):
         _pg = _b.new_page(viewport={"width": _w, "height": 844})
         _pg.goto(f"{BASE}/flip", wait_until="load")
         waits.settle(_pg, 1200)
-        _shown = _pg.evaluate("""() => { const w = document.querySelector('.flip-word');
-          const m = w && w.querySelector('.brand-mark');
-          const r = m ? m.getBoundingClientRect() : {width: 0, height: 0};
-          return { visible: !!m && r.width > 10 && r.height > 10,
-                   label: (w && w.getAttribute('aria-label')) || '' }; }""")
-        # The unified lockup — the shared SKRIBL sticker plus a mode tag —
-        # labels this surface "Skribl Flip" (was "Flipmode" back when each mode
-        # wore its own sticker).
-        check(f"at {_w}px the mark is visible and labelled",
-              _shown["visible"] and _shown["label"].lower() == "skribl flip",
-              f"{_shown!r} — exactly one visible mark, aria-label carries the word")
+        _shown = _pg.evaluate("""() => { const b = document.querySelector('#sidePill .sp-side[aria-pressed="true"]'), w = b && b.querySelector('span > span');
+          if (!w) return { word: null };
+          const r = w.getBoundingClientRect(), q = b.getBoundingClientRect(), at = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+          return { word: w.textContent.trim(), whole: r.left >= q.left + 4 && r.right <= q.right - 4 && r.height > 8, painted: !!at && document.getElementById('sidePill').contains(at),
+                   heading: document.querySelector('h1').textContent.trim() }; }""")
+        check(f"at {_w}px the bar says Flip, whole, and the page's heading says whose",
+              _shown.get("word") == "Flip" and _shown["whole"] and _shown["painted"] and _shown["heading"].lower() == "skribl flip",
+              f"{_shown!r}")
 
         # Real overflow, not arithmetic. A wordmark that "fits" by squeezing
         # the controls or spilling past the edge is not fitting.
@@ -547,7 +548,7 @@ with sync_playwright() as _p:
         _pg.close()
     _b.close()
 
-print("\nWORDMARK WEIGHT — the phone is not a thinner brand")
+print("\nWORDMARK WEIGHT — the phone is not a thinner brand (where Flip draws for something else: a post box)")
 # Was a font-size parity check on the text tiers, then (v220.x) exact height
 # parity at every width. The 36px signature (owner's spec) DELIBERATELY
 # SUPERSEDES exact parity: at 36px the mark is ~78px wide, and holding that
@@ -564,7 +565,7 @@ with sync_playwright() as _p:
     _sizes = {}
     for _w in (375, 393, 430, 1000):
         _pg = _b.new_page(viewport={"width": _w, "height": 844})
-        _pg.goto(f"{BASE}/flip", wait_until="load")
+        _pg.goto(f"{BASE}/flip?compose=1", wait_until="load")
         waits.settle(_pg, 1150)
         _sizes[_w] = _pg.evaluate("""() => { const m = document.querySelector('.flip-word .brand-mark');
           const h = document.querySelector('.header');
@@ -751,7 +752,7 @@ with sync_playwright() as _p:
     _pg = _b.new_page(viewport={"width": 1000, "height": 900})
     _pg.goto(f"{BASE}/flip", wait_until="load")
     waits.settle(_pg, 1300)
-    _pg.click("#tuneBtn")
+    waits.tune(_pg)
     _pg.wait_for_timeout(400)
 
     _m = _pg.evaluate("""() => {
@@ -774,13 +775,14 @@ with sync_playwright() as _p:
           f"{_m['tint']['w']}x{_m['tint']['h']} — wider than tall reads as a box")
 
     # The header too: .tool-open is 44x44 and .onion-tool overrode it to 34,
-    # but .tune-tool did not — so the settings button stood 8px taller than
-    # everything beside it. Measured as a SPREAD across the row, which is the
-    # check that finds the next one of these rather than this one again.
+    # and a control that stands taller than everything beside it is found by a
+    # SPREAD across the row, which is the check that finds the next one of these.
+    # (The settings button was one; since Dec 28 it is a row of the ⋯, and the
+    # pill stands in the bar.)
     _hdr = _pg.evaluate("""() => {
       // 'onion' left the header for the tune drawer's Onion row (v207) — it is
       // an in-drawer 32px toggle now, not a header control.
-      const ids = ['tuneBtn', 'postBtn', 'moreBtn'];
+      const ids = ['sidePill', 'postBtn', 'moreBtn'];
       const hs = ids.map(i => { const e = document.getElementById(i);
         return e ? Math.round(e.getBoundingClientRect().height) : null; })
         .filter(h => h !== null);
@@ -872,15 +874,14 @@ with _sp204() as _p:
     browsing.goto(pg, BASE, "/skribl-pad")
     check("V204: Pad has a tune button (new drawer)",
           pg.locator("#tuneBtn").count() == 1)
-    check("V204-fix: the Pad tune button is in the header actions, not the toolbar",
-          pg.evaluate("() => !!document.querySelector('.header #tuneBtn')"
-                      " && !document.querySelector('#toolBar #tuneBtn')"))
+    # IN THE ⋯ SINCE DEC 28: the pill took the room its button had in the bar (the owner's pick: "Long moves the settings button into the ⋯"), and there is
+    # one of it, a row among the menu's own, on both editors and wherever the Pad draws for something else.
+    check("Tune is a row of the ⋯, and nowhere in the bar or the dock",
+          pg.evaluate("() => !!document.querySelector('#menuSheet .menu-list > #tuneBtn.menu-item')"
+                      " && !document.querySelector('.header #tuneBtn, #toolBar #tuneBtn') && document.querySelectorAll('#tuneBtn').length === 1"))
 
-    # v205-fix: the tune button must match its header neighbours (flipBtn, menuBtn)
-    # in size — it was a larger .tool-open (44px) dropped among 36px .icon-btns,
-    # which read as inconsistent. It is now an .icon-btn like them.
     sizes = pg.evaluate("""() => {
-        const ids = ['tuneBtn', 'menuBtn'];
+        const ids = ['menuBtn'];
         const r = {};
         for (const id of ids) {
             const el = document.getElementById(id);
@@ -888,19 +889,16 @@ with _sp204() as _p:
         }
         return r;
     }""")
-    check("V205-fix: the tune button matches the menu button's size",
-          sizes.get("tuneBtn") == sizes.get("menuBtn"),
-          f"tune {sizes.get('tuneBtn')} vs menu {sizes.get('menuBtn')}")
     # The header row is 36, not 44 — Flip's size, adopted on Pad so the two
     # headers stop reading as two design systems. The 44px TAP band is not given
     # up; it moved to the ::before via --tap-grow, so assert BOTH: the painted
     # box is 36 and the hit box is still at least 44. Pinning only the visual
     # size is how a shrink quietly costs a tap target.
     check("V225: header buttons are the 36px row size",
-          sizes.get("tuneBtn") == [36, 36],
-          f"tuneBtn {sizes.get('tuneBtn')}")
+          sizes.get("menuBtn") == [36, 36],
+          f"menuBtn {sizes.get('menuBtn')}")
     _tap = pg.evaluate("""() => {
-        const el = document.getElementById('tuneBtn');
+        const el = document.getElementById('menuBtn');
         const grow = parseFloat(getComputedStyle(el).getPropertyValue('--tap-grow')) || 0;
         const r = el.getBoundingClientRect();
         return { w: Math.round(r.width + grow * 2), h: Math.round(r.height + grow * 2), grow };
@@ -912,7 +910,7 @@ with _sp204() as _p:
     # outside the button, over the header, and without a stacking context the
     # header takes the tap (the trap the --tap-grow block in styles.css records).
     _hit = pg.evaluate("""() => {
-        const el = document.getElementById('tuneBtn'), r = el.getBoundingClientRect();
+        const el = document.getElementById('menuBtn'), r = el.getBoundingClientRect();
         const hit = document.elementFromPoint(r.left - 3, r.top + r.height / 2);
         return !!(hit && (hit === el || el.contains(hit) || hit.parentElement === el));
       }""")
@@ -940,7 +938,7 @@ with _sp204() as _p:
     # region. Prove it: click 5px OUTSIDE the grid toggle's 32px visual box (in
     # the expanded zone) and the toggle must still fire. That is the entire
     # point of the tap-area rule; a rule that only exists in CSS is not proof.
-    pg.click("#tuneBtn"); pg.wait_for_timeout(350)
+    waits.tune(pg); pg.wait_for_timeout(350)
     r = pg.evaluate("() => { const b = document.getElementById('gridBtn').getBoundingClientRect(); return {x:b.left, y:b.top, w:b.width, h:b.height}; }")
     # visual should be 32; the ::before extends 6px each side -> 44 hit box
     check("V205-fix: the grid toggle's VISUAL stays 32px (layout untouched)",
@@ -963,12 +961,12 @@ with _sp204() as _p:
     # (which expect the drawer closed on this same page) are unaffected.
     if after == "true":
         pg.click("#gridBtn"); pg.wait_for_timeout(150)
-    pg.click("#tuneBtn"); pg.wait_for_timeout(350)
+    waits.tune(pg); pg.wait_for_timeout(350)
 
     # v208 (v207 review F4): starting recording with the Tune drawer OPEN must
-    # close it and sync ARIA — recording hides the Tune button, so an open
+    # close it and sync ARIA — recording hides the ⋯ Tune is in, so an open
     # drawer would have no visible opener. And stopping must NOT reopen it.
-    pg.click("#tuneBtn"); pg.wait_for_timeout(300)
+    waits.tune(pg); pg.wait_for_timeout(300)
     check("F4 setup: tune drawer is open before the take", pg.evaluate("() => document.getElementById('tuneShell').classList.contains('open')"))
     # No idle Record button. This page already holds a finished take (the
     # V205 block above), so the canvas is locked and the way to start another
@@ -997,7 +995,7 @@ with _sp204() as _p:
     fg = _b.new_page(viewport={"width": 1280, "height": 900})
     fg.goto(BASE + "/flip", wait_until="load"); waits.settle(fg, 700)
     fg.evaluate("() => { const t = document.querySelector('.skribl-hint'); if (t) t.click(); }")
-    fg.click("#tuneBtn"); fg.wait_for_timeout(350)
+    waits.tune(fg); fg.wait_for_timeout(350)
     for bid, nm in (("gridBtn", "grid"), ("arcGuideBtn", "motion guides"), ("onionTintBtn", "onion tint")):
         fg.click("#" + bid); fg.wait_for_timeout(200)
         lit = fg.evaluate(f"() => document.getElementById('{bid}').classList.contains('active')")
@@ -1105,7 +1103,7 @@ with _sp204() as _p:
             check(f"V205-fix: {nm} fits at {pw}px — no horizontal overflow, nothing clipped",
                   not f1["scrollX"] and not f1["over"], f"scrollX={f1['scrollX']} over={f1['over']}")
             if ph.locator("#tuneBtn").count():
-                ph.click("#tuneBtn"); ph.wait_for_timeout(350)
+                waits.tune(ph); ph.wait_for_timeout(350)
                 f2 = _fit(ph)
                 check(f"V205-fix: {nm} at {pw}px with tune drawer open still fits",
                       not f2["scrollX"] and not f2["over"], f"scrollX={f2['scrollX']} over={f2['over']}")
@@ -1122,7 +1120,6 @@ with _sp204() as _p:
     # #tuneBtn's; after the move it measured [0, 0] against [44, 44] and failed.
     # That is the pin reporting a DESIGN CHANGE, not a defect, and the fix is to
     # assert the new arrangement rather than to loosen the old one:
-    #   * the header pair (tune, •••) must still match each other exactly,
     #   * #flipBtn must still EXIST and still carry an <svg> book glyph — the
     #     v219 note is explicit that the original glyph was kept and that it
     #     stays an <a href> so open-in-new-tab and the navigation guard survive,
@@ -1132,19 +1129,15 @@ with _sp204() as _p:
     sizes = pg.evaluate("""() => {
         const box = el => { const r = el.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; };
         const svg = el => { const s = el.querySelector('svg'); const r = s.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; };
-        const tune = document.getElementById('tuneBtn');
         const menu = document.getElementById('menuBtn');
         const flip = document.getElementById('flipBtn');
-        return { tuneBox: box(tune), menuBox: box(menu),
-                 tuneSvg: svg(tune), menuSvg: svg(menu),
+        return { menuBox: box(menu), menuSvg: svg(menu),
                  flipExists: !!flip, flipIsLink: !!flip && flip.tagName === 'A',
                  flipHasSvg: !!flip && !!flip.querySelector('svg'),
                  flipBoxClosed: box(flip) };
     }""")
-    check("V205-fix: the ⋯ menu button matches the tune button box",
-          sizes["menuBox"] == sizes["tuneBox"], str(sizes))
-    check("V205-fix: the ⋯ glyph matches the tune glyph size",
-          sizes["menuSvg"] == sizes["tuneSvg"], str(sizes))
+    check("V205-fix: the ⋯ menu button is the row's 36, its glyph 22",
+          sizes["menuBox"] == [36, 36] and sizes["menuSvg"] == [22, 22], str(sizes))
     check("V219: Flip Mode survived the move into the ⋯ menu as a real <a> with its book glyph",
           sizes["flipExists"] and sizes["flipIsLink"] and sizes["flipHasSvg"], str(sizes))
     pg.click("#menuBtn"); pg.wait_for_timeout(350)
@@ -1162,37 +1155,35 @@ with _sp204() as _p:
           "page by page" in _fl["text"] and "separate draft" in _fl["text"], str(_fl))
     pg.keyboard.press("Escape"); pg.wait_for_timeout(250)
 
-    # v204-fix: at ~600px, recording must not let the tune button crowd the
-    # record indicator onto the wordmark, and the wordmark must recover after
-    # stop. Reproduces the reported 600px overlap + stuck-brand bug.
+    # v204-fix: at ~600px, recording must not let the bar's buttons crowd the
+    # record indicator onto what stands at its head, and that must be there
+    # again after stop: the wordmark then, the pill since Dec 28.
     narrow = _b.new_page(viewport={"width": 600, "height": 800})
     browsing.goto(narrow, BASE, "/skribl-pad")
     narrow.evaluate("() => { if (!recording) beginRecording(false); }")   # v288: no idle Record button
     narrow.wait_for_timeout(400)
-    check("V204-fix: the tune button is hidden while recording (reclaims width)",
-          narrow.evaluate("() => { const t = document.getElementById('tuneBtn');"
-                          " return t && getComputedStyle(t).display === 'none'; }"))
+    check("V204-fix: the ⋯ and the pill are put away while recording (reclaims width)",
+          narrow.evaluate("() => ['menuBtn', 'sidePill'].every((i) => getComputedStyle(document.getElementById(i)).display === 'none' || !document.getElementById(i).getClientRects().length)"))
     # Record indicator and brand must not horizontally overlap.
     overlap = narrow.evaluate("""() => {
-        const b = document.querySelector('.brand');
+        const b = document.getElementById('sidePill');
         const r = document.getElementById('recIndicator');
         if (!b || !r || r.hidden) return false;
         const br = b.getBoundingClientRect(), rr = r.getBoundingClientRect();
-        // brand is collapsed (wordmark hidden — there is no logo any more);
-        // whatever remains of its box must still clear the indicator
+        // the pill has given its place to the readout; whatever remained of
+        // its box would still have to clear it
         return br.right > rr.left + 1;
     }""")
-    check("V204-fix: the record indicator does not overlap the brand at 600px",
+    check("V204-fix: the record indicator does not overlap the pill at 600px",
           not overlap)
     narrow.evaluate("() => document.getElementById('recordBtn').click()")  # stop
     narrow.wait_for_timeout(500)
-    check("V204-fix: the tune button returns after recording stops",
-          narrow.evaluate("() => { const t = document.getElementById('tuneBtn');"
-                          " return t && getComputedStyle(t).display !== 'none'; }"))
+    check("V204-fix: the ⋯ and the pill return after recording stops",
+          narrow.evaluate("() => ['menuBtn', 'sidePill'].every((i) => document.getElementById(i).getBoundingClientRect().width > 30)"))
     narrow.close()
     check("V204: Pad's tune drawer starts closed",
           not pg.evaluate("() => document.getElementById('tuneShell').classList.contains('open')"))
-    pg.click("#tuneBtn"); pg.wait_for_timeout(350)
+    waits.tune(pg); pg.wait_for_timeout(350)
     check("V204: clicking the tune button opens it",
           pg.evaluate("() => document.getElementById('tuneShell').classList.contains('open')"))
     check("V204: Grid lives in the tune drawer, not the draw drawer",
@@ -1487,7 +1478,7 @@ with _sp204() as _p:
     _o.evaluate("() => { const t = document.querySelector('.skribl-hint'); if (t) t.click(); }")
     check("V207: the onion toggle is no longer in the header",
           _o.evaluate("() => !document.querySelector('.header #onion')"))
-    _o.click("#tuneBtn"); _o.wait_for_timeout(350)
+    waits.tune(_o); _o.wait_for_timeout(350)
     check("V207: the onion toggle lives in the tune drawer's Onion row",
           _o.evaluate("() => !!document.querySelector('#tuneOnionRow #onion')"))
     _on0 = _o.evaluate("() => onion")
@@ -1575,7 +1566,8 @@ with _sp204() as _p:
     # a right-edge + same-row check, and it slept through two real bugs:
     #  - the header cluster painting OVER the wordmark: .brand is not a button,
     #    so it was never in the set, and its 34px mark vs the 40px button failed
-    #    the |height diff| < 12 "sameRow" heuristic, so nothing was compared;
+    #    the |height diff| < 12 "sameRow" heuristic, so nothing was compared
+    #    (the pill stands there now, and is in the set whole, its groove too);
     #  - the onion tint 4px from an overflow:hidden ancestor (.tune-clip): the
     #    audit checked the viewport edge, not clipping ancestors.
     # Now: the brand is in the set; overlap is a true 2-D rectangle
@@ -1593,18 +1585,25 @@ with _sp204() as _p:
     # under it and covers what passes under it. So with a door open
     # ({door: true}) a control under the header's ground, or under the copy,
     # is tucked, not overlapping: only while the ground is there (its class),
-    # never the header's own controls, and never the copy itself.
+    # never the header's own controls, and never the copy itself. AND SO IS WHAT
+    # STANDS ON THE PAPER, with any drawer open below it: the paper goes up under
+    # the bar's ground, and the blank paper's four choices (Dark, Paper, White,
+    # Color) with it. (At 375 they were one pixel under Post on Flip until the
+    # paper grew by the room its two tabs had taken.)
     _AUDIT = """(o) => { const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
         let tucked = new Set();
+        const bar = document.querySelector('.header');
+        if (bar && bar.classList.contains('over-canvas'))
+          tucked = new Set([...document.querySelectorAll('.canvas-wrap button, .flip-wrap button')].filter(e => e.getBoundingClientRect().top < bar.getBoundingClientRect().bottom));
         if (o && o.door) {
           const h = document.querySelector('.header'), f = document.getElementById('musicFollow');
           if (h && h.classList.contains('over-canvas')) {
             let lid = h.getBoundingClientRect().bottom;
             if (f && f.classList.contains('on')) lid = Math.max(lid, f.getBoundingClientRect().bottom);
-            tucked = new Set([...document.querySelectorAll('button, a[href], input[type=range], [role=switch], .color-dot, .brand')]
+            tucked = new Set([...document.querySelectorAll('button, a[href], input[type=range], [role=switch], .color-dot, .brand, .side-pill')]
               .filter(e => !h.contains(e) && e !== f && !(f && f.contains(e)) && e.getBoundingClientRect().top < lid)); } }
         const CLEAR = 6;   // px a control must keep from any clipping ancestor's edge
-        const els = [...document.querySelectorAll('button, a[href], input[type=range], [role=switch], .color-dot, .brand')]
+        const els = [...document.querySelectorAll('button, a[href], input[type=range], [role=switch], .color-dot, .brand, .side-pill')]
           .filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; });
         const rects = els.map(e => ({ id: e.id || String(e.className).split(' ')[0] || e.tagName, r: e.getBoundingClientRect() }));
         const offRight = rects.filter(x => x.r.right > vw + 1).map(x => x.id);
@@ -1623,8 +1622,6 @@ with _sp204() as _p:
             if (isGhost(j) || isToast(j)) continue;
             if (els[i].contains(els[j]) || els[j].contains(els[i])) continue;
             if (tucked.has(els[i]) || tucked.has(els[j])) continue;
-            // The paper's two tabs lean on one another at the foot, as a folder's do; what each takes of a press is cut between them (verify_padbloob).
-            if (els[i].classList.contains('mode-side') && els[j].classList.contains('mode-side')) continue;
             const a = rects[i].r, b = rects[j].r;
             const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
             const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
@@ -1676,14 +1673,14 @@ with _sp204() as _p:
                  overlaps: [...new Set(overlaps)].slice(0, 6), clipped: [...new Set(clipped)].slice(0, 6) }; }"""
     _AUDIT_OK = lambda r: not r["scrollX"] and not r["offRight"] and not r["offLeft"] and not r["overlaps"] and not r["clipped"]
     for pw in (375, 390):
-        for path, nm, openers in (("/skribl-pad", "Pad", ("#tuneBtn", "@pad:draw", "@pad:photo", "@pad:music")),
-                                  ("/flip", "Flip", ("#tuneBtn", "@pad:draw", "@pad:photo", "@pad:music"))):
+        for path, nm, openers in (("/skribl-pad", "Pad", ("tune", "@pad:draw", "@pad:photo", "@pad:music")),
+                                  ("/flip", "Flip", ("tune", "@pad:draw", "@pad:photo", "@pad:music"))):
             _f = _b.new_page(viewport={"width": pw, "height": 844}); _f.goto(BASE + path, wait_until="load"); waits.settle(_f, 700)
             _f.evaluate("() => { const t = document.querySelector('.skribl-hint'); if (t) t.click(); }")
             _r = _f.evaluate(_AUDIT)
             check(f"PHONE {nm}@{pw}: every control on-screen, no scroll, no overlap, no clip (base)", _AUDIT_OK(_r), str(_r))
             for op in openers:
-                if op.startswith("@pad:") or _f.locator(op).count():
+                if op.startswith("@pad:") or _f.locator("#tuneBtn").count():
                     ux_open(_f, op); _f.wait_for_timeout(350); _r = _f.evaluate(_AUDIT)
                     check(f"PHONE {nm}@{pw}: ...with {op} drawer open", _AUDIT_OK(_r), str(_r))
                     ux_close(_f, op); _f.wait_for_timeout(200)
@@ -1693,26 +1690,16 @@ with _sp204() as _p:
             _r = _f.evaluate(_AUDIT, {"door": True})
             check(f"PHONE {nm}@{pw}: ...with music loaded and its tallest door open", _AUDIT_OK(_r), str(_r))
             _f.close()
-    # The header brand vs the control cluster, both states, three widths.
-    # State 1 (first load): the wordmark shows and the cluster must clear it —
-    # or the wordmark must collapse. State 2 (take saved): the wordmark is
-    # hidden by CSS and the cluster must still keep a real gap from the MARK,
-    # not snug against it (owner's iPhone screenshot). Real click on the real
+    # What the bar begins with vs the control cluster, both states, four widths:
+    # the wordmark until Dec 28, the pill since. State 1 (first load) and state 2
+    # (take saved, Play in the bar): the cluster keeps a real gap from it, not
+    # snug against it (owner's iPhone screenshot). Real click on the real
     # button; the visual audit above cannot see a "gap that is too small".
-    _HDR = """() => { const brand = document.querySelector('.brand');
-        // The brand used to be icon+wordmark; the icon was removed when the
-        // wordmark reduced to PAD (the host site is branded, the header names
-        // the mode). Measure whatever brand content is VISIBLE — with nothing
-        // visible (fully collapsed) the gap is taken from the brand box's own
-        // left edge, i.e. the cluster merely has to stay inside the header.
-        const mark = brand.querySelector('svg');
-        const words = [...brand.querySelectorAll(':scope > span')].filter(w => getComputedStyle(w).display !== 'none' && w.getBoundingClientRect().width > 0);
-        const edges = words.map(w => w.getBoundingClientRect().right);
-        if (mark) edges.push(mark.getBoundingClientRect().right);
-        const brandRight = edges.length ? Math.max(...edges) : brand.getBoundingClientRect().left;
+    _HDR = """() => { const p = document.getElementById('sidePill').getBoundingClientRect();
+        const words = [...document.querySelectorAll('#sidePill .sp-side')].filter(w => w.getBoundingClientRect().width > 0);
         const ctrls = [...document.querySelectorAll('.header .actions button')].filter(b => !b.hidden && b.getBoundingClientRect().width > 0);
         const first = Math.min(...ctrls.map(b => b.getBoundingClientRect().left));
-        return { wordsShown: words.length, gap: Math.round(first - brandRight) }; }"""
+        return { wordsShown: words.length, wide: Math.round(p.width), gap: Math.round(first - p.right) }; }"""
     # Floors are MEASURED, not aspirational: 8px is what the collapsed cluster
     # clears the mark by at 375/390 (and 430 keeps Post's word at exactly 8);
     # 320-class phones run the 36px tier and clear it visually with the mark
@@ -1723,39 +1710,28 @@ with _sp204() as _p:
         _floor = 4 if pw <= 340 else 8
         _h = _b.new_page(viewport={"width": pw, "height": 844}); _h.goto(BASE + "/skribl-pad", wait_until="load"); waits.settle(_h, 700)
         _g = _h.evaluate(_HDR)
-        check(f"V210 header@{pw}: on first load the cluster clears the brand (or the wordmark collapsed)",
+        check(f"V210 header@{pw}: on first load the cluster clears the pill",
               _g["gap"] >= _floor, f"gap {_g['gap']}px (floor {_floor}), words shown {_g['wordsShown']}")
         # take saved: draw a stroke, stop.
         _bx = _h.evaluate("() => { const r = document.getElementById('canvas').getBoundingClientRect(); return {x: r.x, y: r.y}; }")
         _h.mouse.move(_bx["x"] + 40, _bx["y"] + 60); _h.mouse.down(); _h.mouse.move(_bx["x"] + 160, _bx["y"] + 120, steps=6); _h.mouse.up()
         _h.wait_for_timeout(300); _h.click("#recordBtn"); _h.wait_for_timeout(600)
         _g = _h.evaluate(_HDR)
-        check(f"V210 header@{pw}: with a take saved the cluster still clears the mark",
+        check(f"V210 header@{pw}: with a take saved the cluster still clears the pill",
               _g["gap"] >= _floor - 6 if pw <= 340 else _g["gap"] >= _floor,
               f"gap {_g['gap']}px (floor {_floor}), words shown {_g['wordsShown']}")
         # v223 REGRESSION PIN — the reported iPhone bug: the mark vanished when
         # recording started (intended) and never came back when it stopped.
-        # This state IS record→stop, so the assertion below is the repro.
+        # This state IS record→stop, so the assertion below is the repro, of
+        # the pill now: it gives its place to the take's readout on a phone, and
+        # with it gone there would be no way over to the words.
         #
-        # The gap check above could not catch it and never will: with the mark
-        # hidden the probe measures from the brand box's own left edge, so a
-        # missing mark makes the gap LARGER and the assertion greener. Measure
-        # the mark itself. The brand is logo-only — there is no wordmark behind
-        # it — so a hidden mark leaves nothing naming the surface.
-        # The mark is an <img class="brand-mark"> (cached static SVG), so
-        # probe the class, not the svg element.
-        _mk = _h.evaluate("() => { const s = document.querySelector('.brand > span .brand-mark');"
-                          " if (!s) return 0; const r = s.getBoundingClientRect();"
-                          " return r.width > 0 && r.height > 0 ? Math.round(r.width) : 0; }")
-        # v269 CHANGED THE ARITHMETIC AGAIN, in the mark's favour: the brand is
-        # now the ~43px one-stroke signature, a third the old sticker's width,
-        # and it fits EVERY width this loop drives — including the 320px safety
-        # net where the old mark genuinely could not. The "stays shed" branch
-        # is retired with the width problem it described.
-        check(f"v223 header@{pw}: after record→stop the MARK IS BACK",
-              _mk > 0,
-              f"mark {_mk}px — the signature fits at every width; nothing "
-              f"should be hiding it")
+        # The gap check above cannot catch it: with nothing there the probe
+        # measures from the bar's own left edge, so the gap is LARGER and the
+        # assertion greener. Measure the pill itself.
+        check(f"v223 header@{pw}: after record→stop the pill IS BACK, both its words",
+              _g["wide"] >= 99 and _g["wordsShown"] == 2,
+              f"the pill {_g['wide']}px, {_g['wordsShown']} words: it gives way from 144 to 99 and is never put away")
         # And Post keeps its word wherever the arithmetic allows.
         #
         # v219 CHANGED THE ARITHMETIC, and the old pin's own reason is what says
@@ -2771,13 +2747,13 @@ check("HEADER: while recording, Done sits inside the readout, just right of the 
       _rec["inReadout"] == "recIndicator" and 0 <= _rec["doneRight"] <= 140, str(_rec))
 check("HEADER: while the pen is down, Done recedes with the header (the readout around it stays lit)",
       _pen["done"] < 0.5, str(_pen))
-check("HEADER: after the take, Record goes home and the header reads Play, Post, settings, menu",
-      _take["home"] == "actions" and _take["order"] == ["playWrap", "postBtn", "tuneBtn", "menuBtn"], str(_take))
+check("HEADER: after the take, Record goes home and the header reads Play, Post, menu",
+      _take["home"] == "actions" and _take["order"] == ["playWrap", "postBtn", "menuBtn"], str(_take))
 check("DOCK LABELS: each wears the hard 1px edge (owner's row 3)",
       len(_lab) >= 3 and all(t and t != "none" and "0px 1px 0px" in t for t in _lab), str(_lab))
 
 print("\nPHONE RECORDING HEADER — the take is centred, and the header comes back after Done")
-# On a phone, recording puts away the mark, settings and the menu, so the
+# On a phone, recording puts away the pill and the menu, so the
 # readout and Done are the whole header. They sat against the left edge;
 # owner: "if you're removing the branding, then center it". Measured as the
 # space either side of the readout inside the header, at two phone widths.
@@ -2795,15 +2771,15 @@ with _sp204() as _pc:
               r = document.getElementById('recIndicator').getBoundingClientRect();
               return { left: Math.round(r.left - h.left), right: Math.round(h.right - r.right), inside: r.left >= h.left && r.right <= h.right }; }""")
         _pcp.click("#recordBtn"); _pcp.wait_for_timeout(600)
-        _m["after"] = _pcp.evaluate("""() => ({ brand: getComputedStyle(document.querySelector('.header > .brand')).display,
+        _m["after"] = _pcp.evaluate("""() => ({ pill: getComputedStyle(document.getElementById('sidePill')).display,
               actions: getComputedStyle(document.getElementById('actions')).display })""")
         _pcr[_w] = _m
         _pcx.close()
     _pcb.close()
 check("PHONE RECORDING HEADER: the readout and Done sit centred in the header (320 and 390)",
       all(m["inside"] and abs(m["left"] - m["right"]) <= 2 for m in _pcr.values()), str(_pcr))
-check("PHONE RECORDING HEADER: after Done, the mark and the controls are back",
-      all(m["after"]["brand"] != "none" and m["after"]["actions"] != "none" for m in _pcr.values()), str(_pcr))
+check("PHONE RECORDING HEADER: after Done, the pill and the controls are back",
+      all(m["after"]["pill"] != "none" and m["after"]["actions"] != "none" for m in _pcr.values()), str(_pcr))
 
 print("\nSEG PILLS — every visible segmented control shows its selection, on both editors")
 # The tune drawer's Mirror, Pauses and Preview speed (and Flip's Mirror and
@@ -3210,7 +3186,7 @@ with _sp() as _cp:
     _fp = _cb.new_page(viewport={"width": 1100, "height": 900})
     browsing.goto(_fp, BASE, "/flip")
     waits.settle(_fp, 600)
-    _fp.click("#tuneBtn"); _fp.wait_for_timeout(300)
+    waits.tune(_fp); _fp.wait_for_timeout(300)
     _words = _fp.evaluate("""() => {
       const out = [];
       const hiddenUp = el => { for (let e = el; e && e !== document.body; e = e.parentElement) { if (e.hidden || e.id === 'helpDrawer' || getComputedStyle(e).display === 'none') return true; } return false; };
@@ -3295,7 +3271,7 @@ with sync_playwright() as _pp_:
 # only while the drawing is under it -- the pinned phone header once the Pen
 # drawer scrolls the page (lib/headerglass.js marks .over-canvas). Asked of
 # what is PAINTED where it matters: at rest the header's own fill and shadow
-# are gone; over the drawing, the point under the Tune button belongs to the
+# are gone; over the drawing, the point under the pill belongs to the
 # header and the header's fill is opaque, so the controls are not on the ink.
 print("\nNO CONTAINER — the header and dock at rest; the header's ground over the drawing")
 import math as _m, struct as _st
@@ -3304,8 +3280,8 @@ _body = b"".join(_st.pack("<h", int(9000 * _m.sin(2 * _m.pi * 440 * i / 22050)))
 _WAV = (b"RIFF" + _st.pack("<I", 36 + len(_body)) + b"WAVEfmt " + _st.pack("<IHHIIHH", 16, 1, 1, 22050, 44100, 2, 16)
         + b"data" + _st.pack("<I", len(_body)) + _body)
 _GROUND = """(dock) => { const h = document.querySelector('.header'), t = document.querySelector(dock);
-    const hc = getComputedStyle(h), tc = getComputedStyle(t), b = document.getElementById('tuneBtn').getBoundingClientRect();
-    const at = document.elementFromPoint(b.left + 3, b.top + b.height / 2);
+    const hc = getComputedStyle(h), tc = getComputedStyle(t), b = document.getElementById('sidePill').getBoundingClientRect();
+    const at = document.elementFromPoint(b.left + 6, b.top + b.height / 2);
     const a = (c) => { const m = c.match(/[\\d.]+/g); return !m ? 0 : (m.length > 3 ? +m[3] : 1); };
     // A shadow PAINTS only if one of its colours does: at rest the header
     // already carries its band's two shadows, transparent, so the band can
@@ -3391,18 +3367,18 @@ with sync_playwright() as _gp:
         _f = _fc.new_page()
         browsing.goto(_f, BASE, "/flip"); waits.settle(_f, 900)
         _f.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
-        _f.click("#tuneBtn"); _f.wait_for_timeout(500)
+        waits.tune(_f); _f.wait_for_timeout(500)
         browsing.wait_scroll_still(_f, 3000)
         # With no drawer open, lib/drawers.js brings the page home once a scroll
         # settles, and in Chromium that wins at once; on the owner's iPhone the
         # page stayed scrolled. So the header is read while the scroll stands:
         # a few frames after it, before the page settles home. The colour fades
         # in over 0.25s, so the class is what is asked here, and the point under
-        # Tune; the fill itself is pinned by the drawer checks above.
+        # the pill; the fill itself is pinned by the drawer checks above.
         _s, _below = _f.evaluate("""(dock) => new Promise(done => { window.scrollTo(0, 80);
             requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => {
-              const h = document.querySelector('.header'), b = document.getElementById('tuneBtn').getBoundingClientRect();
-              const at = document.elementFromPoint(b.left + 3, b.top + b.height / 2);
+              const h = document.querySelector('.header'), b = document.getElementById('sidePill').getBoundingClientRect();
+              const at = document.elementFromPoint(b.left + 6, b.top + b.height / 2);
               done([{ over: h.classList.contains('over-canvas'), scrolled: Math.round(scrollY), tuneOnHeader: !!at && h.contains(at) },
                     document.getElementById('pad').getBoundingClientRect().top > h.getBoundingClientRect().bottom]); }))); })""", ".flip-tools")
         check(f"/flip {_theme}: Playback settings open and scrolled, with the drawing still below the header",

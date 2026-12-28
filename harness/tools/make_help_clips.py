@@ -661,14 +661,13 @@ def clip_smear(page, rec):
 def clip_onion(page, rec):
     import artdraw
     logical = flip_ready(page)
+    page.evaluate("() => setOnion(false)")      # (its switch too: Flip starts with it on, and it is turned on here)
     flip_draw(page, [ground(), ball(260, 240)], logical)
     page.click("#addblank"); page.wait_for_timeout(500)
     page.evaluate("() => window.__fingerHide && window.__fingerHide()")
     rec.start(); page.wait_for_timeout(500)
     # Turn it on: the page before shows through, faintly.
-    tap(page, "#tuneBtn", after=500, frm=(-90, 30))
-    tap(page, "#onion", after=600, frm=(-120, 20))
-    tap(page, "#tuneBtn", after=700, frm=(-90, 30))
+    tune(page, "#onion")
     # Then the next pose, drawn over the ghost of the first.
     artdraw.draw(page, [ground(), ball(400, 300)], canvas="#pad", logical=logical, tempo=1.5, pause_tempo=2.0,
                  set_ink=lambda pg, c, s: pg.evaluate("([c, s]) => { color = c; size = s; }", [c, s]))
@@ -694,9 +693,7 @@ def clip_hold(page, rec):
 def clip_guides(page, rec):
     flip_example(page)
     rec.start(); page.wait_for_timeout(500)
-    tap(page, "#tuneBtn", after=500, frm=(-90, 30))
-    tap(page, "#arcGuideBtn", after=600, frm=(-120, 20))
-    tap(page, "#tuneBtn", after=900, frm=(-90, 30))
+    tune(page, "#arcGuideBtn", after=900)
     # The dotted path: close dots where the ball is slow, wide where it is fast.
     for i in (2, 4):
         tap(page, strip_frame(page, i), before=420, after=800)
@@ -1025,12 +1022,24 @@ def clip_feel(page, rec):
 # speeds on Flip, the Pad's Pauses on the Pad. Mirror is a drawing (make_art.py
 # mirror) and the Pad's Watching speed plays Speed's clip, the same setting
 # under the replay.
-def tune(page, *sels):
-    """Tune opened, each control in it tapped, and Tune closed."""
-    tap(page, "#tuneBtn", after=650, frm=(-90, 30))
+def tune(page, *sels, after=700):
+    """Tune opened from the ⋯ it is in (since Dec 28; it had a button in the bar), each control in it tapped, and put away by its Done.
+    A row under the foot of the screen is scrolled to, and the page back up to Done, as a finger does it (a press off the screen is no press:
+    Onion skin, Flip's last row, was filmed never turned on, and nothing said so: so the row says, after, that it changed)."""
+    tap(page, "#menuBtn, #moreBtn", after=520, frm=(-90, 30))
+    tap(page, "#tuneBtn", after=650, frm=(-60, -30))
+    went, on = 0, "(s) => { const e = document.querySelector(s); return e.className + e.getAttribute('aria-checked') + e.getAttribute('aria-pressed'); }"
     for sel in sels:
+        b, was = page.locator(sel).bounding_box(), page.evaluate(on, sel)
+        low = round(b["y"] + b["height"] + 44 - page.viewport_size["height"])
+        if low > 0:
+            swipe_up(page, 200, 470, low, ms=520); went += low
         tap(page, sel, after=650, frm=(-110, 24))
-    tap(page, "#tuneBtn", after=700, frm=(-90, 30))
+        if page.evaluate(on, sel) == was:
+            raise SystemExit(f"tune: {sel} was pressed, and did not change")
+    if went:
+        swipe_up(page, 200, 330, -went, ms=520)
+    tap(page, "#tuneDone", after=after, frm=(-70, 30))
 
 
 def on_flip(page, strokes, logical, tempo=2.2):

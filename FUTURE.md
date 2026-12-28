@@ -3416,6 +3416,10 @@ BEFORE THE FIRST LINE OF IT (read off the code, Dec 27, and Cal's thinking while
 
 THE SIGNATURE, Dec 28 (DECISIONS.md, the entries from "Skribl and Bloob, eight more ways, mocked" on). The owner, of twenty-two ways to go between a drawing and its words, all of them working: YES to the signature (the maker's own name, in the corner
 of any drawing that has words, turns its lines into them), to the first time somebody meets one, to evening, the tide, still water, the wind, the pen and the lamp as ways the words arrive once a name is touched, and to the small picture, the opera line and the seal, which open their own way. Nothing is built; what stands above the paper in the editors comes first ("The folder tab is best, but what other ways are there?": the owner's own pill, in Blooby's purple glass since they turned down its wood, six other ways and today's tabs, on "From Pad to Bloob", https://claude.ai/artifact/V18Dueuev5Rfpuyw7yz2Kv).
+THE PILL IS BUILT, the same day (their pick of the eight, "I like the pill (paper)"; DECISIONS.md, "The pill, built"): a card of paper in a groove, in the bar of the Pad and of Flip and of a post's own editor, pushed or pressed, the words coming over the drawing as far as it goes (`_skribl_side_pill.html`, `sidepill.css`, `lib/sidepill.js`, `lib/bloobside.js`);
+Tune is in the ⋯. A post, the link page and the Post sheet's little picture keep the two tabs until the signature takes their place.
+LEFT OF IT: the clips in How it works that do not open Tune still show the old bar (skribl pad written in it, and Tune's button). They teach what they taught. `SKRIBL_BASE=http://localhost:<a practice Blooby's port> python3 harness/tools/make_help_clips.py <names>` films them again, about a minute each with nothing else
+running on the box, and each is looked at before it goes in; the music drawer's want their song.
 KEPT FOR ANOTHER DAY, by the owner's word ("don't totally scuttle the rest - some decent ideas we may come back too"): the flipbook, the wash, the violet light, the leaf, the scroll, the label, the note, two panels, the door, the walk. Every one of them works, on "Yes or no" (https://claude.ai/artifact/LPJW8ASs1jrZcps3QeisXr), and their source is on the branch
 `cal/lab-iphone-engine`, under harness/lab/museum: yes (all of them), pad, signed, own, more. THAT BRANCH IS NOT TO BE DELETED while they are kept.
 
@@ -4469,6 +4473,24 @@ yet: a gift's card; a Flip's title page; the splash; a first post's hello; an em
 for small words, from his own sign ("blooby." in his handwriting: `docs/brand/wordmark-blooby.svg` has six of its letters). In
 a Flip, his o's could blink. Each is mocked before it is built, and only one at a time on a screen: he is the hero of a word,
 not a typeface for a page.
+
+## 6bl. On a desk, tabs down the side that open the drawers (owner, Dec 28: "so you can click pen or media or text, etc with ease")
+
+THE OWNER, Dec 28, about 2:10 PM, while the pill was being checked (kept as typed):
+
+"One idea I had is on desktop is there should be tabs on the side to open the drawers so you can click pen or media or text, etc with ease.  After this work now, maybe ask some probing questions and do some mocks."
+
+ITS PLACE: straight after the pill is live. A few questions first, one at a time, then mocks; nothing is built before a yes.
+
+WHAT IS THERE TODAY, off the record, so the mock starts from it (`DECISIONS.md`, "Room for the drawer" and "The drawer's tab",
+both Nov 26): on a desk a drawer opens beside the drawing, on its right, and wears one tab on its edge, a ›, the owner's own
+ask, which only puts it away. Which drawer it is, is picked in the dock under the drawing, the far corner of a wide screen from
+where the drawer opens. So the idea is a short step from what is already there: the one tab becomes a few, each saying what it opens.
+
+WHAT THE MOCK HAS TO ANSWER: which drawers have a tab, and whether the dock's own buttons stay; words, icons or both; the
+tabs with every drawer shut (on the screen's edge, or on the paper's); beside a wide drawing, where the drawer opens below;
+both editors, and the words' side of the paper, whose tools are Style, Size and Line up; and that ten things on an edge are not
+busier than the dock they help.
 
 ## 7. The honest state
 

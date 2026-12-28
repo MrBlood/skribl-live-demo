@@ -250,7 +250,10 @@ lane runs everything and asks each run whether a listed suite still puts
 nothing there (`shard.py --same-check`); `verify_docs` holds the rest. A new
 suite is not listed, so it runs on both until its count says otherwise.
 
-**Wait for a state, not a number of seconds.** `harness/waits.py` has two:
+**Wait for a state, not a number of seconds.** (And two words for the
+editors: `waits.tune(page)` opens Tune from the ⋯ it is in, or shuts it by its
+Done; `waits.EDITOR_UP` is an editor's page up, its pill or its one tab there.)
+`harness/waits.py` has two:
 `until(page, js, name, window=ms)` waits for the app's own signal (a saved
 draft, music back after a reload) and then settles the rest of the old sleep;
 `settle(page, ms)` stands in for a sleep after a load, a click or a reload, on
@@ -2211,15 +2214,17 @@ stays a sleep.
   coming and going with a colour. LETTERS_PART and LETTERS_ED run some of it.
 - **A DRAWING'S WORDS, ITS BLOOB** (Dec 27): `verify_bloob.py`, the typing (each
   letter of the field read off the paint against its ink; BLOOB_ONLY runs some
-  of it), and `verify_padbloob.py`, the words in the Pad: the two tabs, the
-  glide by its frames' own clock and by its first and last frame held, the
-  drawing left as it is, the tools, a phone's keyboard and drawers, the take's
+  of it), and `verify_padbloob.py`, the words in the Pad: the pill in the bar
+  (`pill.py`, what is asked of it on both editors: where it stands and what a
+  finger meets, pressed, PUSHED and flicked, its glide by its frames' own clock
+  and by its first and last frame held), the drawing left as it is and pale
+  under the words, the tools, a phone's keyboard and drawers, the take's
   clock, Play and the keys; and, for most of it, THAT NOTHING WRITTEN IS EVER
   LOST: closed at once, New and its Undo, a file, a draft, another tab, two
   tabs on one drawing (and both closed in one breath), a post, a piece released, and each of the five files
   that bring the words' side held back in turn. PADBLOOB_ONLY=<n>[,<m>] runs
   those parts. AND `verify_flipbloob.py`, the same in Flip, where it is Flip's
-  own: one for the whole flip and its pages gliding away with the drawing, a
+  own: one for the whole flip and its pages fading as the words come, a
   flip kept word for word wherever a flip is kept, what is under way as the
   paper is turned (a line, a pinch, a drag, a loop, a photo being placed), and
   each of its files held back in turn. FLIPBLOOB_ONLY=<n>[,<m>];

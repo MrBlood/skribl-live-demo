@@ -369,6 +369,33 @@
     return { id, url: '#skribl=' + id, local: true, retryable: !!retryable, why: why || null };
   }
 
+  // The photo as it lies on the paper, w by h, at `share` of its own opacity: for a picture of the drawing, and from under
+  // its words (editor_bloob.js).
+  function photoInto(octx, w, h, share) {
+    if (!photoBgImg || photoBgImg.style.display === 'none' || !photoBgImg.src) return;
+    octx.save();
+    octx.globalAlpha = share * (photoOpacityVal_ != null ? photoOpacityVal_ : 1);
+    const iw = photoBgImg.naturalWidth || w, ih = photoBgImg.naturalHeight || h;
+    let r;
+    if (photoFit === 'stretch') {
+      r = { x: 0, y: 0, w: w, h: h };
+    } else {
+      let scale = photoFit === 'contain' ? Math.min(w/iw, h/ih) : Math.max(w/iw, h/ih);
+      if (photoFit === 'cover') scale *= photoZoom;
+      const dw = iw * scale, dh = ih * scale;
+      const fx = photoFit === 'cover' ? photoOffsetX : 0.5;
+      const fy = photoFit === 'cover' ? photoOffsetY : 0.5;
+      r = { x: (w-dw)*fx, y: (h-dh)*fy, w: dw, h: dh };
+    }
+    // Softened in the drawing's own pixels, w / authoredW of this
+    // picture's to one of them, with no rim (lib/photoblur.js).
+    const PB = window.SkriblPhotoBlur;
+    if (PB) PB.paint(octx, photoBgImg, r, photoBlur_, w / (authoredW || w), w, h);
+    else octx.drawImage(photoBgImg, r.x, r.y, r.w, r.h);
+    octx.restore();
+  }
+  window.skriblPhotoInto = photoInto;
+
   // Flatten bg + photo + drawing into a single opaque canvas at native size.
   // Kept local (a few lines duplicated from export) so the delicate export IIFE
   // stays untouched. Returns a <canvas>, or null on failure.
@@ -398,28 +425,7 @@
       grainInto(octx, 'under', w, h);   // its paper (the papers, A; app.js)
       /* A FACE'S PHOTO IS A GUIDE (after v330, editor_face.js): its card is
          the lines on the paper, never the photo traced. */
-      if (!window.SKRIBL_FACE && photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg.src) {
-        octx.save();
-        octx.globalAlpha = photoOpacityVal_ != null ? photoOpacityVal_ : 1;
-        const iw = photoBgImg.naturalWidth || w, ih = photoBgImg.naturalHeight || h;
-        let r;
-        if (photoFit === 'stretch') {
-          r = { x: 0, y: 0, w: w, h: h };
-        } else {
-          let scale = photoFit === 'contain' ? Math.min(w/iw, h/ih) : Math.max(w/iw, h/ih);
-          if (photoFit === 'cover') scale *= photoZoom;
-          const dw = iw * scale, dh = ih * scale;
-          const fx = photoFit === 'cover' ? photoOffsetX : 0.5;
-          const fy = photoFit === 'cover' ? photoOffsetY : 0.5;
-          r = { x: (w-dw)*fx, y: (h-dh)*fy, w: dw, h: dh };
-        }
-        // Softened in the drawing's own pixels, w / authoredW of this
-        // picture's to one of them, with no rim (lib/photoblur.js).
-        const PB = window.SkriblPhotoBlur;
-        if (PB) PB.paint(octx, photoBgImg, r, photoBlur_, w / (authoredW || w), w, h);
-        else octx.drawImage(photoBgImg, r.x, r.y, r.w, r.h);
-        octx.restore();
-      }
+      if (!window.SKRIBL_FACE) photoInto(octx, w, h, 1);
       /* DRAWING BACK (lib/drawback.js): her drawing under his lines, as the
          site posts the two, so the picture a draw-back rests on is both.
          `own`: his lines alone on her paper, the picture a draw-back kept

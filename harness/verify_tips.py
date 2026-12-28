@@ -21,6 +21,7 @@ dismissed them, which is a setting that lies.
 import os
 import sys
 from assertions import make_check
+import waits  # noqa: E402
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 results = []
@@ -413,7 +414,7 @@ with sync_playwright() as p:
         tp2.goto(f"{BASE}/flip", wait_until="load")
         tp2.wait_for_timeout(1300)
         _up = tp2.evaluate(_TIP_UP)
-        tp2.click("#tuneBtn")
+        waits.tune(tp2)
         tp2.wait_for_timeout(450)
         _hits = tp2.evaluate(_SPEEDS)
         check(f"Flip at {_w}px: the intro was up, Tune opens, and every Speed button takes the press",
@@ -424,7 +425,7 @@ with sync_playwright() as p:
     # put up by hand under Pad's header steps aside the same way, for Tune and
     # for the menu. And the rule's other half: a tip shown while a drawer is
     # already open is ABOUT that drawer, and stays.
-    for _btn in ("#tuneBtn", "#menuBtn"):
+    for _btn in ("Tune", "#menuBtn"):
         pp2 = b.new_page(viewport={"width": 390, "height": 844})
         pp2.goto(f"{BASE}/skribl-pad", wait_until="load")
         pp2.wait_for_timeout(1300)
@@ -433,7 +434,7 @@ with sync_playwright() as p:
                      " action: { label: 'More', onClick: function () {} } }); }")
         pp2.wait_for_timeout(400)
         _before = pp2.evaluate(_TIP_UP)
-        pp2.click(_btn)
+        waits.tune(pp2) if _btn == "Tune" else pp2.click(_btn)
         pp2.wait_for_timeout(450)
         _after = pp2.evaluate(_TIP_UP)
         check(f"Pad: a tip that was up steps aside when {_btn} opens",
@@ -442,7 +443,7 @@ with sync_playwright() as p:
     pp3 = b.new_page(viewport={"width": 390, "height": 844})
     pp3.goto(f"{BASE}/skribl-pad", wait_until="load")
     pp3.wait_for_timeout(1300)
-    pp3.click("#tuneBtn")
+    waits.tune(pp3)
     pp3.wait_for_timeout(450)
     pp3.evaluate("() => { window.SkriblHints.reset(); window.SkriblHints.show('cal-tip2',"
                  " 'A tip about the open drawer'); }")

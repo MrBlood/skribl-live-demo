@@ -434,18 +434,18 @@ with sync_playwright() as pw:
         q.evaluate(PAGES, {"n": 8})
         add(q, "waltz")
         browsing.pad_drawer_close(q)
-        q.click("#tuneBtn"); waits.settle(q, 600)
+        waits.tune(q); waits.settle(q, 600)
         q.click("#fpsBeat"); waits.settle(q, 500)
         s3 = q.evaluate(ST)
         b3 = 3 * 60000 / s3["bpm"] if s3["bpm"] else 0
         check("Flip: with a waltz, Beat's rounds are 1 and 2 bars, and a round of 8 pages lasts exactly three beats",
               s3["rounds"] == [1, 2] and s3["bars"] == 1 and b3 and abs(s3["round"] - b3) < 0.5 and "in 1 bar" in s3["say"],
               f"rounds {s3['rounds']}, round {s3['round']:.1f}ms against a bar of three {b3:.1f}ms; {s3['say']!r}")
-        q.click("#tuneBtn"); waits.settle(q, 400)
+        waits.tune(q); waits.settle(q, 400)
         browsing.pad_drawer(q, "music")
         tap_bar(q, 4)
         browsing.pad_drawer_close(q)
-        q.click("#tuneBtn"); waits.settle(q, 600)
+        waits.tune(q); waits.settle(q, 600)
         s4 = q.evaluate(ST)
         b4 = 4 * 60000 / s4["bpm"] if s4["bpm"] else 0
         check("Flip: the bar set to four, the four rounds are back and the round is four beats",
