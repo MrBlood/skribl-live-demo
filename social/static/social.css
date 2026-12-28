@@ -4855,7 +4855,7 @@ body.watching .main > .col { max-width: none; padding: 0; margin: 0; }
 /* A DRAWING WITH WORDS ON ITS BACK HERE (Skribl's papertabs.css; the owner's "Yes to all" to it drawn, Dec 27): its two tabs
    stand on it in the same room, so a tall drawing is 26px shorter (5% on the owner's phone) and a wide one the size it was.
    They stay as the rest goes quiet: they are the paper's own edge. */
-.wt-slide .post-art > [data-skribl-two] + .skribl-inline { margin-top: 26px;
+.wt-slide .post-art > [data-skribl-two] + .skribl-inline { min-width: 0; margin-top: 26px;
   width: min(100%, calc((100dvh - 336px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * var(--skribl-ar, 1.333))); }
 .wt-slide > .post-card:has(> .db-peek) .post-art > [data-skribl-two] + .skribl-inline {
   width: min(100%, calc((100dvh - 388px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * var(--skribl-ar, 1.333))); }

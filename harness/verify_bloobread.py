@@ -411,6 +411,28 @@ with sync_playwright() as pw:
         check("a card on Home is 26px taller for them and a post's drawing 22 lower on a phone, as they were drawn; and that room is there before any script, so nothing moves when they come",
               near(high[0] - high[1], 26) and near(tops[0] - tops[1], 22) and near(tops[2], tops[0], .75) and near(tops[3], tops[1], .75), json.dumps([high, tops]))
 
+        # ON A PAPER HARDLY WIDER THAN THEY ARE: a tall drawing on a phone on its side, a small phone, and the owner's own on a link's page.
+        thin, bad_ = post("A tall one.", write(POEM, {"style": "print"}, TALL), size=TALL), {}
+        EDGE_ = "(q) => { const t = [...document.querySelectorAll(q + ' [data-skribl-two]')].filter((e) => e.getClientRects().length)[0], e = t.nextElementSibling, a = t.getBoundingClientRect(), f = e.getBoundingClientRect(), r = parseFloat(getComputedStyle(e).borderTopLeftRadius); return { paper: +f.width.toFixed(1), tall: +f.height.toFixed(1), left: +(a.left - f.left).toFixed(1), right: +(f.right - a.right).toFixed(1), round: r, big: +(a.width / t.offsetWidth).toFixed(3), foot: +(f.top - a.bottom).toFixed(1), all: innerHeight }; }"
+        saw = {}
+        for name, (vw, vh) in (("side", (874, 402)), ("small", (320, 568)), ("own", (402, 812))):
+            s = See(b, **{**PHONE, "viewport": {"width": vw, "height": vh}})
+            for place in ("page", "home", "toob", "link"):
+                if place == "link":
+                    s.pg.goto(BASE + "/s/" + thin[1])
+                    s.q = "body"
+                    s.pg.wait_for_function("() => { const t = document.querySelector('[data-skribl-two]'); return t && t._two && !t.hidden && !t.getAnimations().length; }")
+                    s.pg.wait_for_timeout(250)
+                else:
+                    getattr(s, place)(thin[0])
+                z = saw[f"{name} {place}"] = s.pg.evaluate(EDGE_, s.q)
+                ok_ = min(z["left"], z["right"]) >= z["round"] - .6 and (z["big"] == 1 or z["left"] >= 9.4) if z["paper"] >= 122 else z["big"] == .6
+                if not ok_ or not -1.1 <= z["foot"] <= 1.1 or (place in ("page", "home") and not near(z["paper"] / z["tall"], TALL[0] / TALL[1], .02)):
+                    bad_[f"{name} {place}"] = z
+            s.close()
+        check("...on a paper hardly wider than they are, they stand on the straight of its edge: it is as wide as they ask where a page lets it be, its corners no rounder than they leave them, and they are smaller where nothing else will do",
+              not bad_ and saw["own link"]["big"] == 1 and saw["side page"]["big"] == 1, json.dumps(bad_ or saw))
+
     @part(3)
     def _():
         s = See(b, **PHONE).home(A)
