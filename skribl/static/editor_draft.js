@@ -581,7 +581,7 @@ function padAdoptLoadedMedia(data) {
 if (typeof resetAll === 'function') {
   const _resetAll = resetAll;
   resetAll = function () {   // eslint-disable-line no-global-assign
-    bloobLaid(null);         // ...and the words on its back, which its Undo's snapshot has (first: clearAutosave asks)
+    bloob.laid(null);        // ...and the words on its back, which its Undo's snapshot has (first: clearAutosave asks)
     const r = _resetAll.apply(this, arguments);
     try { padAdoptLoadedMedia({}); } catch (e) { console.error('[skribl] ' + _errName(e)); }
     if (window.SkriblWrapPaper) window.SkriblWrapPaper.none(); else padWrap.forget();   // a new drawing starts unwrapped
@@ -639,7 +639,7 @@ if (typeof loadSkribl === 'function') {
       // Undo's snapshot opens wrapped as it was saved; one with none, unwrapped.
       if (window.SkriblWrapPaper) window.SkriblWrapPaper.restore(data && data.wrap && data.wrap.paper);
       padWrap.forget();   // ...and the paper kept for the drawing that made way is not this one's (above)
-      bloobLaid(data && data.bloob, bloobAlone());   // ...and the words on its back, or none
+      bloob.laid(data && data.bloob, true);   // ...and the words on its back, or none
     }
     return r;
   };
@@ -677,7 +677,7 @@ bindEl('draftInput', 'change', (e) => {
       // down first, as Save as a file writes it, and laid back if the load
       // stops; its Undo's history is the one thing that does not come back.
       let was = null;
-      try { if (hasContent || strokes.length || _mediaPresent() || _bloob) was = serializeSkribl({ draft: true }); } catch (err) { was = null; }
+      try { if (hasContent || strokes.length || _mediaPresent() || bloob.kept()) was = serializeSkribl({ draft: true }); } catch (err) { was = null; }
       let opened = false;
       try { loadSkribl(data, 'Opened your file'); opened = true; }
       catch (err) {
@@ -741,51 +741,17 @@ function wordsBack(d) {
 function wordsWaiting() {
   return !!(window.SkriblText && window.SkriblText.words && window.SkriblText.words());
 }
-/* THE BLOOB: A DRAWING'S OWN WORDS, ON THE BACK OF ITS PAPER (FUTURE.md 6az; the owner's idea, Dec 19 and 26).
-   KEPT HERE, AND TYPED SOMEWHERE ELSE. The typing and its tools come after the page and may not come at all (a weak
-   signal, the first open after an update: _skribl_sides.html), so the words are not theirs to keep. They are this file's:
-   what a copy, a draft or a file brought is said again at every save, as it was, until somebody changes it.
-     { v: 1, at, text, look }   the words as typed, lines and all; `at`, the moment the first was written, which is the
-                                piece's own as its first take's is (lib/savedrafts.js took, wrote); `look`, how they are
-                                written (lib/bloobside.js). The strokes are made from these, and are never kept.
-   WHERE THEY GO: this device's copy, the person's drafts, their files, New's Undo, and one kept over a host's page.
-   WHERE THEY DO NOT: a post, a link, a drawing handed to a host (serializeSkribl without `draft`), until posting them is
-   built. So a post never takes them away: the copy here stays while it has some (clearAutosave), and a piece released
-   from the Studio stays there with them (lib/savedrafts.js releasing).
-   A PAGE THAT CANNOT SHOW THEM KEEPS THEM ALL THE SAME: a draft opened over a host's page is saved with the words it
-   came with. */
-let _bloob = null, _bloobUp = false;      // the words, or null; and whether their side is the one that is up
-function bloobOf(b) { return b && typeof b === 'object' && typeof b.text === 'string' && b.text.trim() ? b : null; }
-function bloobKept() { return _bloob; }
-// (A save waits for a pause of a second, and somebody writing may not make one: so while they write there is one every few seconds all the same.)
-let _bloobDue = 0, _bloobSent = true;
-function bloobTyped(b) {
-  _bloob = b; scheduleAutosave();
-  if (_bloobSent) { _bloobSent = false; if (window.SkriblSavedDrafts) window.SkriblSavedDrafts.owe(); }
-  if (!_bloobDue) _bloobDue = setTimeout(() => { _bloobDue = 0; if (durableRev !== draftRev) autosaveWhenLifted(); }, 4000);
-}
-// Another document is here, with words of its own or none: the drawing is the side it is met on. BUT ONE THAT IS ONLY WORDS OPENS ON THEM (`alone`, below):
-// a piece kept before a line was drawn came up as an empty drawing, its words behind a tab, and looked as if they had gone.
-function bloobLaid(b, alone) {
-  _bloob = bloobOf(b);
-  const on = !!(_bloob && alone);
-  if (window.SkriblSides) { SkriblSides.put(_bloob); SkriblSides.turn(on ? 'bloob' : 'skribl'); } else if (window.skriblSide) skriblSide(on ? 'bloob' : 'skribl', true);
-}
-// Words, and nothing drawn: no line, no photo, no song. And their small picture then, for where one is kept (the drafts, the Studio): the
-// drawing's is a blank paper.
-function bloobAlone() { return !hasContent && !strokes.length && !_mediaPresent(); }
-function bloobSmall() { return _bloob && bloobAlone() && window.SkriblSides ? SkriblSides.picture(640) : null; }
-// WHAT IS WRITTEN GOES TO THE STUDIO AS A DRAWING DOES AT DONE (lib/savedrafts.js keepSelf), and has no Done: so it goes when the writing stops (the field is
-// left, a sheet opens over it: New is in one) and when the paper is turned back. Until it has gone the piece is owed (bloobTyped), so words typed as the
-// app was swiped away are sent the next time it opens. A take still going on is not sent for them: its Done takes both.
-function bloobRests() {
-  if (_bloobSent || recording || !window.SkriblSavedDrafts) return;
-  _bloobSent = true;
-  window.SkriblSavedDrafts.keepSelf(true);
-}
-function bloobSide(up) { _bloobUp = up; if (!up) bloobRests(); }
-// The words' side could not come: said where the person who pressed is looking.
-window.skriblSidesLate = () => showToast('Your Bloob didn\u2019t reach us. Check your connection and try again.', null);
+/* THE BLOOB: A DRAWING'S OWN WORDS, ON THE BACK OF ITS PAPER (FUTURE.md 6az). ONE KEEPER FOR BOTH EDITORS, in the page itself: what they are,
+   where they go and where they do not are said there (_skribl_bloob_keep.html). Here is only what the Pad knows.
+   (...or a plain one, for a page from just before there was a keeper, its files the new ones already: what a copy brought is said again.) */
+const bloob = (window.SkriblBloobKeep || ((ed, b = null) => ({ kept: () => b, laid: (x) => { b = x || null; }, typed: (x) => { b = x; ed.save(); }, real: (x) => x || null,
+  said: () => (b ? { bloob: b } : {}), always: (d) => d, small: () => null, rests() {}, side() {}, again() {}, sheet() {} })))({
+  save: () => scheduleAutosave(),
+  soon: () => { if (durableRev !== draftRev) autosaveWhenLifted(); },
+  blank: () => !hasContent && !strokes.length && !_mediaPresent(),
+  busy: () => recording,
+  say: (words) => showToast(words, null)
+});
 function serializeAutosave() {
   let baseSnapshot = null;
   try {
@@ -883,9 +849,7 @@ function serializeAutosave() {
     wrap: wrapKept(),
     post: (padSheet() && padSheet().words()) || undefined,
     text: (window.SkriblText && window.SkriblText.words()) || undefined,   // ...and those in Text's box, not yet written
-    // ...and the words on its back, with the side it was left on.
-    bloob: _bloob || undefined,
-    side: _bloob && _bloobUp ? 'bloob' : undefined
+    ...bloob.said(true)   // ...and the words on its back, with the side it was left on
   });
 }
 
@@ -1068,7 +1032,7 @@ function writeAutosave() {
   // stale save. (Keep it when redo is pending, so undoing to blank then reloading
   // can still redo the undone strokes.) Words waiting in Text's box are
   // something on their way to it (wordsWaiting, above).
-  if (!hasContent && strokes.length === 0 && redoStack.length === 0 && !_mediaPresent() && !wordsWaiting() && !_bloob) {
+  if (!hasContent && strokes.length === 0 && redoStack.length === 0 && !_mediaPresent() && !wordsWaiting() && !bloob.kept()) {
     try {
       // Two fences before an empty state may clear the slot:
       //   1. OWNERSHIP — this session must have written real work here first.
@@ -1217,7 +1181,7 @@ function autosaveWhenLifted() {
 function clearAutosave() {
   clearTimeout(autosaveTimer);
   // ITS WORDS ARE IN NO POST YET (THE BLOOB): the copy that has them stays, written as it stands. (New takes them first.)
-  if (_bloob && !PAD_DRAFT_OFF && !window.SkriblKeep) { writeAutosave(); return; }
+  if (bloob.kept() && !PAD_DRAFT_OFF && !window.SkriblKeep) { writeAutosave(); return; }
   if (window.SkriblKeep) { window.SkriblKeep.changed(); window.SkriblKeep.save(); }
   if (PAD_DRAFT_OFF) durableRev = draftRev;
   else try { slotRemove(); durableRev = draftRev; } catch (e) {}
@@ -1259,7 +1223,7 @@ function readAutosave() {
     // undoing everything and reloading lost what one Undo fewer kept.
     const hasUndone = Array.isArray(data.redoStrokes) && data.redoStrokes.length > 0;
     // ...or the words on its back, written before a line was drawn.
-    return (hasDrawing || hasMedia || hasWords || hasUndone || bloobOf(data.bloob)) ? data : null;
+    return (hasDrawing || hasMedia || hasWords || hasUndone || bloob.real(data.bloob)) ? data : null;
   } catch (e) {
     // Not silent: a draft that will not read is a drawing the person cannot
     // see. It is not adopted, so it is moved aside, never written over (above).
@@ -1709,7 +1673,7 @@ function restoreAutosave(data) {
   // The wrap, and the words typed for it, now that its lines and its name are in.
   bringWrapBack(data.wrap);
   wordsBack(data);
-  bloobLaid(data.bloob);
+  bloob.laid(data.bloob);
 
   // The bytes are asked for next (reAddMediaFromStore, below). The route amber
   // is shown by the store lookup when it MISSES, not here: shown at this
@@ -1750,7 +1714,7 @@ function keptAsSkribl(text, media) {
 }
 if (window.SkriblKeep) window.SkriblKeep.attach({
   editor: 'pad',
-  empty: () => !hasContent && !strokes.length && !redoStack.length && !_mediaPresent() && !wordsWaiting() && !_bloob,
+  empty: () => !hasContent && !strokes.length && !redoStack.length && !_mediaPresent() && !wordsWaiting() && !bloob.kept(),
   busy: () => mediaBusy > 0,
   first: () => {
     // The lines undone too, to Redo: they are the drawing's (redoStack[0] is it with every one of them).
@@ -1833,10 +1797,7 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
     reAddMediaFromStore('music', 'musicInput', saved.musicMeta);
     // Write a fresh autosave reflecting the restored state.
     setTimeout(writeAutosave, 200);
-    // LEFT ON ITS WORDS, IT IS COME BACK TO THERE: a phone puts an app away in the middle of a poem, and a blank drawing
-    // is not where it was left. The paper turns over, which says so. Not where the page was opened for something else (a
-    // draft, a post, Text: their own addresses say), and where the words' side cannot come the drawing stands, its words kept.
-    if (_bloob && window.skriblSide && (/[?&]draft=/.test(location.search) ? bloobAlone() : saved.side === 'bloob' && !/[?&](post|text)=/.test(location.search))) window.skriblSide('bloob', true);
+    bloob.again(saved.side);   // left on its words, it is come back to there
   }
   // A shape noted with no drawing to bring back (one left behind) is dropped,
   // so the next open lays out a new drawing's shape. A post box and the letter
@@ -1871,11 +1832,11 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
   // ...and nothing is said of a copy that brought back only lines to Redo:
   // the canvas is blank, as it was left, and "Draft restored" over it would
   // say there was something to see.
-  const onlyUndone = !!saved && !hasContent && !strokes.length && !_mediaPresent() && !wordsWaiting() && !_bloob;
+  const onlyUndone = !!saved && !hasContent && !strokes.length && !_mediaPresent() && !wordsWaiting() && !bloob.kept();
   // ...a photo or a track alone is a drawing begun too (the audit's
   // seventh: "Open it" over a photo with no line yet kept nothing of it,
   // and its bytes stayed in the store with nothing to open them).
-  const shownNow = () => (hasContent || strokes.length || redoStack.length || wordsWaiting() || _mediaPresent() || _bloob) ? serializeAutosave() : null;
+  const shownNow = () => (hasContent || strokes.length || redoStack.length || wordsWaiting() || _mediaPresent() || bloob.kept()) ? serializeAutosave() : null;
   if (padSlot) padSlot.watch(shownNow);
   if (padSlot) padSlot.offer({
     restored: !!saved && !draftAsked && !onlyUndone,
@@ -2449,7 +2410,7 @@ function serializeSkribl(opts) {
     // them; a post's server counts them and keeps only what they add up to.
     ...((k) => k.length ? { takes: k } : {})(liveTakes()),
     // THE WORDS ON ITS BACK, in the person's own copies alone (THE BLOOB): never in a post, a link or a host's hands.
-    ...(opts && opts.draft && _bloob ? { bloob: _bloob } : {}),
+    ...(opts && opts.draft ? bloob.said() : {}),
     fps: null,              // replay Skribls don't use fps
     // The same rule Flip writes through — lib/pointwrite.js, so the two
     // surfaces cannot drift on how a point is spelled.

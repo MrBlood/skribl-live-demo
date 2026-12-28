@@ -167,7 +167,7 @@ function clearAllWithUndo(again) {
     const work = hasContent || recorded || (typeof _mediaPresent === 'function' && _mediaPresent())
       || (window.SkriblCanvasGround && bgColor !== window.SkriblCanvasGround.start()) || !!bgGrain
       || !!(window.SkriblText && window.SkriblText.words && window.SkriblText.words())
-      || !!(typeof bloobKept === 'function' && bloobKept());      // ...and the words on its back
+      || !!(typeof bloob !== 'undefined' && bloob.kept());      // ...and the words on its back
     // Redo after an Undo is this Start again, the shape it picked included.
     // It kept the old drawing's shape, so a Redo was not the new drawing.
     const again = () => {
@@ -358,10 +358,7 @@ document.addEventListener('DOMContentLoaded', function () {
     serialize: function () {
       var d = serializeSkribl({ draft: true }), w = padSheet() && padSheet().words();
       if (w) d.post = w;
-      // A SAVE ALWAYS SAYS WHAT IS ON THE BACK OF THE PAPER, none said as none: a save that says nothing of it (a page from
-      // before there was one) leaves a draft's words as they are (skribl/drafts.py), where one that could not show them would lose them.
-      if (!d.bloob && document.querySelector('.mode-pair')) d.bloob = null;
-      return d;
+      return bloob.always(d);   // (and what is on the back of the paper, none said as none)
     },
     load: function (d) {
       loadSkribl(d);
@@ -378,7 +375,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 || (typeof photoAttached === 'function' && photoAttached())
                 || (audioEl && audioEl._fileName)
                 || (typeof _mediaPresent === 'function' && _mediaPresent())
-                || (typeof bloobKept === 'function' && bloobKept())      // (words on its back, before a line is drawn)
+                || (typeof bloob !== 'undefined' && bloob.kept())      // (words on its back, before a line is drawn)
                 || (typeof _inFlight !== 'undefined' && _inFlight.photo)
                 || (typeof _restoring !== 'undefined' && (_restoring.photo || _restoring.music)));
     },
@@ -407,9 +404,9 @@ document.addEventListener('DOMContentLoaded', function () {
     // The store has answered, and has no paper of this drawing's (editor_draft.js _none).
     gone: function () { return typeof _none !== 'undefined' && _none.wrap; },
     paperOwed: function () { return wrapOwed(); },
-    // Something of the piece is in no post: its words (editor_draft.js, THE BLOOB). Released, it stays in the Studio too.
-    unposted: function () { return typeof bloobKept === 'function' && !!bloobKept(); },
-    thumbnail: function () { return bloobSmall() || (window.skriblPreviewCanvas ? window.skriblPreviewCanvas() : document.getElementById('canvas')); },
+    // Something of the piece is in no post: its words (_skribl_bloob_keep.html). Released, it stays in the Studio too.
+    unposted: function () { return typeof bloob !== 'undefined' && !!bloob.kept(); },
+    thumbnail: function () { return bloob.small() || (window.skriblPreviewCanvas ? window.skriblPreviewCanvas() : document.getElementById('canvas')); },
     otherUrl: function () { var a = document.getElementById('flipBtn'); return a ? a.getAttribute('href') : null; },
     closeMenu: function () { if (typeof closeMenu === 'function') closeMenu(true); },
     toast: function (m) { showToast(m, document.getElementById('menuBtn')); }

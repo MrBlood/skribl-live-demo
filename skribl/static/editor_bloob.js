@@ -1,6 +1,6 @@
 // Editor-only: the Pad's half of the paper's back (lib/bloobside.js has the other; Flip's half is flip_bloob.js).
-// What only the Pad knows: its paper and its layer, its drawers, its Play, its take's clock, and where the words are kept
-// (editor_draft.js, THE BLOOB). It comes after the page, with the rest of the words' side (_skribl_sides.html).
+// What only the Pad knows: its paper and its layer, its drawers, its Play and its take's clock. The words are kept by the page
+// itself (_skribl_bloob_keep.html). It comes after the page, with the rest of the words' side (_skribl_sides.html).
 //
 // THE TAKE STANDS STILL WHILE THE WORDS ARE WRITTEN. Bloob pressed in the middle of a take leaves it recording, as putting
 // the pen down does; but the time spent on the words is not the drawing's, and with Pauses on Keep it would be a hole in its
@@ -40,17 +40,17 @@
       if (pickingColor) stopPicking();
       if (typeof exitReposition === 'function') exitReposition();
       if (window._skriblClosePadTune) window._skriblClosePadTune();
-      bloobSide(true);
+      bloob.side(true);
       hold(true);
       return true;
     },
-    turned: (to) => { if (to !== 'bloob') bloobSide(false); },
-    changed: (b) => bloobTyped(b),
-    rests: () => bloobRests(),
+    turned: (to) => { if (to !== 'bloob') bloob.side(false); },
+    changed: (b) => bloob.typed(b),
+    rests: () => bloob.rests(),
     full: (n) => showToast('A Bloob holds ' + n.toLocaleString() + ' letters, and this one is full.', null),
     hand: () => { flushPadDraft(); window.location.href = document.getElementById('txSheet').getAttribute('data-hand'); },
     free: (t) => !!(window.SkriblCanvasZoom && window.SkriblCanvasZoom.ownsSpace(t))
   });
-  SkriblSides.put(bloobKept());
-  document.addEventListener('skribl:opened', () => bloobRests());
+  SkriblSides.put(bloob.kept());
+  document.addEventListener('skribl:opened', () => bloob.rests());
 })();
