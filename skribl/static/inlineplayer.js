@@ -964,7 +964,7 @@
      * must not undo. */
     var choice = 1, picked = false, songPick = null;
     var RL = global.SkriblReplayLine, lineUI = null, scrubUI = null, bar = null, sayEl = null, lent = null;
-    var info = null, pagesN = 0, shapeCols = null, drawnMs = null, follows = false, held = false, pendingF = null;
+    var info = null, wrote, pagesN = 0, shapeCols = null, drawnMs = null, follows = false, held = false, pendingF = null;
     /* UNDER A WHOLE SONG (its `follow`'s ms, lib/holdtiming.js lay): how long
      * the song is, on the replay's clock; 0 when the drawing's end is the
      * song's. A Pad's replay is as long, so the two end together; a Flip's
@@ -1672,7 +1672,7 @@
            * from a copy at or before `at`, or from nothing as it always did. */
           var SC = global.SkriblSeekCache;
           // (Words shown whole take no copies: a song's paper is tall, and copying it seven times over was most of the wait for it. The first jump does.)
-          if (SC && !seekCache && timeline.length && !(state === 'idle' && info && info.wrote)) seekCache = SC.make(canvas, timeline, { source: seekSource, put: seekPut });
+          if (SC && !seekCache && timeline.length && !(wrote && state === 'idle')) seekCache = SC.make(canvas, timeline, { source: seekSource, put: seekPut });
           var s = seekCache && seekCache.start(seekCache.indexAt(at), jump && drawn > 0 ? drawn : null, ctx);
           if (s) drawn = s.index;   // put() rebuilt the compositor if it restored a copy
           else { clear(); drawn = seekCache && timeline.turns ? global.SkriblHold.turnAt(timeline, seekCache.indexAt(at)) : 0; comp = makeCompositor(ctx, canvas, timeline, pixelRatio); }
@@ -2410,6 +2410,7 @@
      * bars under the thumb do not change at the first tap. */
     try { info = JSON.parse(el.getAttribute('data-skribl-line') || 'null'); } catch (e) { info = null; }
     if (!info || typeof info !== 'object') info = null;
+    wrote = info && info.wrote;      // a drawing's own words, its Bloob (lib/twosides.js)
     /* A PAPER THAT PLAYS THE GIFT'S TUNE: its module now, the tune's own
      * bytes once the box is in view with the sound on (want()); and a sound
      * switch on its box, music of its own or none, since the tune is sound
@@ -2432,7 +2433,7 @@
      * words: text, never markup. */
     var brief = RL && info && !(info.pages > 1) && info.drawn > 0 ? RL.words(info.drawn) : '';
     var ps = brief && Array.isArray(info.parts) ? info.parts : [];
-    var hands = info && info.wrote ? brief : ps.length < 2 ? '' : ps.length > 3 ? brief + (info.people > 1 ? ' by ' + info.people + ' people' : '') : ps.map(RL.words).join(' + ');
+    var hands = wrote ? brief : ps.length < 2 ? '' : ps.length > 3 ? brief + (info.people > 1 ? ' by ' + info.people + ' people' : '') : ps.map(RL.words).join(' + ');
     var says = (!line || waits) && RL && info && playEl && (info.pages > 1 ? info.pages + ' pages' : brief ? (info.by ? info.by + ' \u00b7 ' : 'drawn in ') + brief : '');
     /* OVER 3 WEEKS (the Studio's sittings, Dec 12): made across days, it
      * says so after its time, and a Flip after its pages (M4, Dec 19), which
@@ -2575,7 +2576,7 @@
          * and the click either ends with is not a tap. The box keeps up and
          * down for the page's scroll and a pinch for its zoom, and a long press
          * opens no menu (inlineplayer.css: touch-action, touch-callout). */
-        scrubUI.drag(el, function () { return !(info && info.wrote) && (!me.up || me.up() === me); });   // (words are pushed up and down, and chosen to be copied)
+        scrubUI.drag(el, function () { return !wrote && (!me.up || me.up() === me); });   // (words are pushed up and down, and chosen to be copied)
         if (global.ResizeObserver) new global.ResizeObserver(function () { paintLine(); }).observe(bar);
       }
       if (sayEl) {
@@ -2597,7 +2598,7 @@
           lead: function () {
             var n = flipFrames ? flipFrames.length : payload ? 0 : pagesN;
             return n > 1 ? '<b>' + n + ' pages</b><span class="rl-m"> · </span>'
-              : hands ? '<span class="rl-m">' + (info.wrote ? 'Written' : 'Drawn') + ' in </span><b>' + hands + '</b><span class="rl-m"> · </span>' : '';
+              : hands ? '<span class="rl-m">' + (wrote ? 'Written' : 'Drawn') + ' in </span><b>' + hands + '</b><span class="rl-m"> · </span>' : '';
           }
         });
         var fit0 = sayEl.querySelector('[data-r="fit"]');

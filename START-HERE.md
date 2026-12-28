@@ -976,7 +976,7 @@ rather than a shared rule.
 | `autosavepill.js` | Pad+Flip | lib/autosavepill.js — the autosave pill: one owner for its five states and, when media is missing, the way out. |
 | `bloob.js` | Pad+Flip | THE BLOOB: a drawing's words, typed on the back of its paper, for the Pad and Flip alike (FUTURE.md 6az; the owner's idea, Dec 19 and 26; their yes to it drawn, Dec 27). |
 | `bloobside.js` | Pad+Flip | THE PAPER'S BACK, IN AN EDITOR (FUTURE.md 6az; the owner's idea, Dec 19 and 26, and "Yes to all" to it drawn, Dec 27). |
-| `bloobwatch.js` | Pad+Flip | A BLOOB, WATCHED: a drawing's words written out again from what its post keeps of them (lib/bloob.js writing; skribl/bloobs.py checks it), for whoever has no lettering file, and never sees the hand it was written in but for the letters it used. |
+| `bloobwatch.js` | Pad+Flip+in-post | A BLOOB, WATCHED: a drawing's words written out again from what its post keeps of them (lib/bloob.js writing; skribl/bloobs.py checks it), for whoever has no lettering file, and never sees the hand it was written in but for the letters it used. |
 | `book.js` | Pad+Flip | The little book: what Ask's "New here?" opens (owner, after v323: the little book mock, "Yes to all as long as it's kind"; piece three of the help in four layers, FUTURE.md 6p). |
 | `bringpad.js` | — | THE PAD'S FILES, HERE BEFORE THE PAD IS ASKED FOR (the owner's idea, Dec 26: "Can it be loading that when splash is running?"). |
 | `brushes.js` | Pad+Flip | Brushes — presets expressed entirely through per-point size and colour. |
@@ -1062,7 +1062,7 @@ rather than a shared rule.
 | `palette.js` | Pad+Flip | The pen palette — one list, both editors. |
 | `paperdraws.js` | player+in-post | A PAPER THAT DRAWS ITSELF (Wrap, step 3, Before Play; DECISIONS.md, "Wrap, mocked", answer 6), on the link page and on a card (the in-post player). |
 | `paperpick.js` | Pad+Flip | The papers on a new drawing's empty canvas, said: a tap is the draw drawer's own pick, and a stroke that starts on one is a stroke (THE PAPER, SAID: the owner's B, Dec 11; DECISIONS.md, "The paper, said"). |
-| `papertabs.js` | Pad+Flip | THE TWO TABS OF A PAPER: a drawing on one side, its words, its Bloob, on the other (FUTURE.md 6az; the owner's yes to them drawn, Dec 27). |
+| `papertabs.js` | Pad+Flip+in-post | THE TWO TABS OF A PAPER: a drawing on one side, its words, its Bloob, on the other (FUTURE.md 6az; the owner's yes to them drawn, Dec 27). |
 | `pendingcards.js` | Pad+Flip | The file rows of the Photo and Music drawers -- the drop area until a file is added, then the file itself and its bin -- with the "re-add your file" cards and the tab dots that hint media is waiting: one implementation for both editors. |
 | `penswoosh.js` | Pad+Flip | The pen SWOOSH — the pen button drawn as the stroke it will make. |
 | `photoblur.js` | Pad+Flip+player+library+in-post | A background photo's blur, in the drawing's own pixels and with no rim at its edges, wherever it shows. |
@@ -1115,6 +1115,7 @@ rather than a shared rule.
 | `toolshelf.js` | Pad+Flip | Tool shelf + overflow tray — shared by Pad and Flip. |
 | `tooltip.js` | Pad+Flip+library+gallery+host gallery | Styled tooltips, replacing the browser's. |
 | `tostudio.js` | Pad+Flip | WHAT THE STUDIO IS OWED, KEPT WHOLE UNTIL IT HAS IT (Dec 26; both editors). |
+| `twosides.js` | in-post | A POST'S PAPER, TURNED OVER TO ITS WORDS (FUTURE.md 6az, step 4; the owner's "Yes to all" to it drawn, Dec 27). |
 | `videopage.js` | Pad+Flip | YOUR VIDEO: the page of the Export sheet a video is seen on before it is made. |
 | `videorecord.js` | Pad+Flip | The video both editors make where WebCodecs cannot make an MP4: ONE exporter. |
 | `watchfull.js` | Pad+Flip | Full screen in the editors: the drawing as big as the screen goes, while it plays. |

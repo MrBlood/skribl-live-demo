@@ -46,20 +46,20 @@
 /* ---- On a post (lib/twosides.js): they stand on its drawing's box, in the room its margin leaves them from the first paint ---- */
 [data-skribl-two] { z-index: 2; animation: two-come .2s ease-out; }
 /* (Its words lie over all that is the drawing's own, and under nothing else: a full screen's controls stand over both.) */
-[data-skribl-two] + .skribl-inline { margin-top: 26px; isolation: isolate; }
+[data-skribl-two] + .skribl-inline { --paper-ground: var(--bg-elev, #0b0d12); margin-top: 26px; isolation: isolate; }
 @keyframes two-come { from { opacity: 0; } }
 /* In full screen the paper is a paper still, as big as the screen lets it be with its tabs over it, and in the screen's middle wherever there is the
    room (under it, where the drawing alone stands). */
 [data-skribl-two] + .skribl-inline.is-immersive { --over: calc(40px + env(safe-area-inset-top)); --tall: min(calc(100vw / var(--skribl-ar, 1.7778)), calc(100dvh - var(--over)));
   width: calc(var(--tall) * var(--skribl-ar, 1.7778)); height: auto; margin: var(--over) auto min(var(--over), calc(100dvh - var(--tall) - var(--over)));
-  border-radius: var(--radius, 16px); background: var(--bg-elev, #0b0d12); }
+  border-radius: var(--radius, 16px); background: var(--paper-ground); }
 /* (On a phone whose drawing it is stands in the corner over them; a tall drawing there is as wide as the screen all the same.) */
 @media (max-width: 600px) { [data-skribl-two] + .skribl-inline.is-immersive { --over: calc(92px + env(safe-area-inset-top)); } }
 [data-skribl-two] .mode-side::after { inset: -8px 6.5px 0; }
 /* A post's paper has its line round it, outside (an editor's is within it): the lilac one stands on the paper, over that line, or a dark hairline showed between the two. */
 [data-skribl-two] .mode-side:not(.on) :is(.ms-body, .ms-foot) { transform: translateY(var(--edge, 1px)); }
 .skribl-inline .skribl-inline.is-words { position: absolute; inset: 0; z-index: 9; width: 100%; height: 100%; aspect-ratio: auto; margin: 0; border: 0; border-radius: 0; box-shadow: none; background: inherit; cursor: pointer;
-  touch-action: pan-y pinch-zoom; -webkit-touch-callout: default; }
+  --words-chosen: rgba(124, 92, 255, .28); --words-ring: var(--accent, #7c5cff); touch-action: pan-y pinch-zoom; -webkit-touch-callout: default; }
 .skribl-inline .skribl-inline.is-words[hidden], .skribl-inline-line[hidden] { display: none; }
 .skribl-words-view { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
 .skribl-words-view::-webkit-scrollbar { display: none; }
@@ -70,9 +70,9 @@
 .skribl-words-lines { position: absolute; inset: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; font-weight: 400; line-height: 1.3; color: transparent; -webkit-user-select: text; user-select: text; }
 .skribl-words-line, .skribl-words-type { position: absolute; white-space: pre; transform-origin: 0 50%; transform: translateY(-1em); }
 .skribl-words-type { pointer-events: none; -webkit-user-select: none; user-select: none; }
-.skribl-words-lines ::selection { background: rgba(124, 92, 255, .28); }
+.skribl-words-lines ::selection { background: var(--words-chosen); }
 .skribl-words-play { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
-.skribl-inline.is-words:has(.skribl-words-play:focus-visible) { outline: 2px solid var(--accent, #7c5cff); outline-offset: -4px; }
+.skribl-inline.is-words:has(.skribl-words-play:focus-visible) { outline: 2px solid var(--words-ring); outline-offset: -4px; }
 .skribl-inline.is-plain-words { cursor: default; }
 .skribl-inline-line.is-empty { visibility: hidden; min-height: 54px; }
 @media (prefers-reduced-motion: reduce) { [data-skribl-two] { animation: none; } }
