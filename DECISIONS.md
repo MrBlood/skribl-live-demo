@@ -81474,3 +81474,26 @@ CHECKED. `verify_signed.py`, 87 rows, a site of its own in a browser, light and 
 SPEED: a touch is answered in about 60 ms here, and in half a second on a machine six times slower with the two-hour oak.
 NOT TESTED: the owner's own phone; an iPhone at all but for the page they were sent (the same code, pressed in its engine and looked at on Apple's simulator) and the site's own walk in that engine, which is green.
 WHAT WAITS ON THE OWNER: whether it may be merged behind that switch; the six questions on the page.
+
+## After v331 -- Signing it, once, with a finger; and the first name anybody meets (Dec 28, 10 PM to midnight; NOT MERGED, waiting on the owner's yes to the first piece)
+
+THE SECOND AND THIRD OF THE FOUR PIECES, behind the same switch as the first: the owner alone has names, so the owner alone is asked to sign, and nobody else's page has a word of it.
+
+SIGNING. The first drawing of somebody's with words for everybody goes to its own page as any post does, and the page asks: "Sign it". A strip of a drawing's own paper, a brush pen, Start over. Signed, the name goes from the strip to the drawing's corner as one thing; "I'll sign later", and the drawing draws itself, and nobody asks again. IT IS POSTED ALREADY, and waits on nothing.
+In Edit profile, any day: Your signature, as it stands on their drawings; Sign it yourself, or again; "That's on all of them now. Put the old one back". (Cal's picks for `ask` and `every`, until the owner says: asked once; and signed again, every drawing of theirs has the new one.)
+WHAT IS KEPT is every line as it was written, how wide the pen was and how quick: a real stroke, never tidied. What a page draws of it is made from that on the site, on its own baseline, a tail hanging under it, a small one not magnified past what a pen is.
+
+WHOSE IT IS. One a person, in a table of its own (`social_signatures`); read for a whole page at once. A report's card shows the name its person signed, and an admin can take that off alone: kept, shown to nobody, and the person is told so where they sign, and can sign another. Somebody who leaves takes every one of theirs with them, and the page that deletes an account says so.
+
+A HAND IS NOT NEAT, and each of these was red before it was right:
+- THE TAP AFTER A FLOURISH. A name that ends with a flick is a flick to Chrome on a phone, which keeps the next tap for itself: "Use this one", pressed at once, did nothing. The strip says the touch is its own now, as the Pad's canvas does (the Pad and Flip were asked the same: right already).
+- OFF THE PAPER. A line that runs off its edge ends there and begins there again; kept as far as the finger went it was more than a name may be, and all of it was refused.
+- A LIFT NOBODY HEARS (the owner's iPhone, in the Pad, once): the pen would have waited for that finger for ever. Cal's first mend of it did not work, and the check that said it did was not deaf enough: a browser may give the next finger the last one's number.
+- A SLIP: a sheet put away by a tap beside it has the name on it still when it comes up again; the first time, it is no answer, and the next drawing asks. PUT AWAY WHILE IT WAS ON ITS WAY: what was kept is said, and what did not go brings the strip up again, the name on it. A PHONE TURNED with a name on the strip: all of it stays on the paper.
+
+THE FIRST NAME ANYBODY MEETS (the owner's yes to "the first time"): on Home, in front of somebody who has stopped to look, the first drawing with a name does it by itself, once: its lines become its words, stand to be read, go back; under it, in the TV tip's own card, "Touch a name to read what's written". The first touch, key or scroll is theirs. Never over the splash, a sheet or the TV's own tip; somebody who has touched one already is told nothing; with no motion wanted, the line alone.
+
+CHECKED. `verify_signing.py`, 74 rows: with a real finger and with a mouse, on both databases, its table made and unmade on PostgreSQL. FORTY-NINE BREAKS, each one thing taken away: five got past, and their rows were made stricter until all were red.
+AND ONE FOUND IN THE FIRST PIECE while a later one was being looked at: on the page a link opens, the paper's four corners went BLACK while the ink flew, in every Chrome. Two rounded cuts, one inside the other, as in the mock. 87 rows had not asked. There is a row now, on a post, Home, BloobToob and a link, red without the mend; an iPhone does not do it, and the page the owner was sent has none.
+AGAINST THE PILLARS: powerful, your own hand on every drawing you make; playful, it flies to its corner; simple, one strip and one question, once; kind, nothing you wrote is lost to a slip. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? It is their name, in their hand, on what they made.
+NOT TESTED: a real finger on a real phone.
