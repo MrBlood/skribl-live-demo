@@ -2946,7 +2946,8 @@ sizing) up to 17, then, from Dec 20, by what matters (the owner's "What
 order should we do things?", below); the owner reorders at will. A fix
 merges on green; everything else is mocked first (light and dark, a phone
 and a desk, now beside it) and built only on the owner's OK of its mock.
-The next is the first item marked neither BUILT nor SHELVED.
+The next is the first item marked neither BUILT nor SHELVED. WHAT IS LEFT OF IT, and of every other section here, in one list on
+Dec 29: DECISIONS.md, "Handoff, Dec 29, evening", THE SHELF, WHOLE.
 
 Fixes
 1. B04 Everyone in your people lists. BUILT Dec 17 (DECISIONS.md,
@@ -3421,6 +3422,8 @@ Tune is in the ⋯. A post, the link page and the Post sheet's little picture ke
 THE SIGNATURE IS LIVE, FOR THE OWNER ALONE (Dec 29, on their yes). ITS FIRST PIECE (Dec 28, evening; DECISIONS.md, "The signature on posts, built: its first piece"): the name on a post, on Home, in BloobToob, in full screen and on the page a link opens, in the Skribl hand, for the owner alone, who picks it in Settings. AND THE SECOND AND THIRD (the same night; "Signing it, once, with a finger; and the first name anybody meets"): behind the same switch. EVENING, the first of the six ways, with the place a maker picks one, is live the same way ("Evening, the first of the ways the words can come"). THE TIDE, the second, since Dec 29 too ("The tide, the second of the ways the words can come"); still water, the wind, the pen and the lamp are to come, one at a time. AND SLIDING IT WHEN IT IS POSTED ("Your name, slid where you like as you post"). NEXT: the tabs go, once the owner has seen the real thing and said so. THE DAY IT IS EVERYBODY'S, with the tabs' going and not after it: Privacy's "What we keep" says the signature (and its date moves: `social/rules.py`), the words written behind a drawing with it if they are not there by then; How it works says what a name does and how to sign one; `signature.trying`, the row in Settings and the cookie go; the first name's tip is anybody's; and a person who has posted words already is asked to sign at their next one, not all at once.
 THE CLIPS IN HOW IT WORKS SHOW TODAY'S BAR, all of them, since Dec 29 (`SKRIBL_BASE=http://localhost:<a practice Blooby's port> python3
 harness/tools/make_help_clips.py <names>`, with nothing else running on the box, and each looked at before it goes in).
+THE COMES BUTTON, its word and its mark (the owner, Dec 29, 2:33 PM, with a close-up of it: "Next session, let's take a look at the  "comes" icon and text.  What does it do (text) and what icon would be better?"): to be drawn first thing
+in the session after. Cal's first thoughts are in that day's evening handoff.
 KEPT FOR ANOTHER DAY, by the owner's word ("don't totally scuttle the rest - some decent ideas we may come back too"): the flipbook, the wash, the violet light, the leaf, the scroll, the label, the note, two panels, the door, the walk. Every one of them works, on "Yes or no" (https://claude.ai/artifact/LPJW8ASs1jrZcps3QeisXr), and their source is on the branch
 `cal/lab-iphone-engine`, under harness/lab/museum: yes (all of them), pad, signed, own, more. THAT BRANCH IS NOT TO BE DELETED while they are kept.
 
@@ -4499,7 +4502,7 @@ DRAWING IS LOST BY IT: the lines are kept apart from the canvas, so what would b
 FIRST, look up what WebKit does and says (which events, since when), and ask the lab's iPhone: the Pad with a drawing on it, the app put away for minutes, and
 back. Then, if it is so: the drawing laid in again from its lines as it comes back.
 
-## 6bn. The big menus, clustered (owner, Dec 29: "Some of the menus are huge, can they be more manageable?") — QUEUED for the next session, to be mocked first
+## 6bn. The big menus, clustered (owner, Dec 29: "Some of the menus are huge, can they be more manageable?") — BUILT Dec 29 (DECISIONS.md, "The big menus, made small" and "The Post sheet, five buttons, built")
 
 THE OWNER, about 8:10 AM: "Some of the menus are huge, can they be more manageable?  Like menu with submenu categories, so it more organized and things are more easily reachable.  Make sense?  If not, don't change, but if you can cluster things it might help.  Take your time and queue the idea according to whether it should occur down the road (in a new session)".
 CAL'S VIEW, SAID BACK TO THEM: it makes sense, and it is drawn before anything is built.

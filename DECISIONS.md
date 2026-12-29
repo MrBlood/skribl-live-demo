@@ -81737,3 +81737,84 @@ CHECKED: verify_postchoices, new, 15 rows, on the owner's own phone frame, their
 AND THE PLAYER'S BUDGET, again: a line for the lit button in the shared forced-colours block went to the player whole, 50 bytes over. It is said on the button instead, as an outline nobody sees until colours are forced.
 WHOLE, ON GITHUB, with Settings' mends under it (52626989169): 23 jobs green, six red on three rows, the same on both databases and all of them checks that looked for "Viewers start at" standing open on the sheet (`verify_gallery`, `verify_composer`, `verify_socialposts`): they look for Speed's button now, and are green whole here (234, 62, 86). `verify_gallery` was on Cal's own list of the suites that read the sheet and had not been run. Nothing but those checks changed after that run.
 NOT TESTED: the owner's own phone and Windows; Segoe UI.
+
+## After v331 -- Handoff, Dec 29, evening: the tide and both small menus are live; a clean table, and everything on the shelf in one list
+
+THE OWNER ASKED FOR IT, about 12:50 PM: "Once you finish all these jobs can you tidy up, white glove and start a new session?  Clean up all other sessions first and make sure the tree is clean and do a very comprehensive handoff so we can get to a clean tidy place to address anything that has been shelved or requires a new session to think about". So this one is longer than the ones before it: THE SHELF, below, is everything that was shelved, half-decided or never answered, read out of FUTURE.md, the handoffs, the audits and the device list on Dec 29, with what turned out to be built already taken off.
+
+WHERE THINGS STAND. One session, opened Dec 29 at 11:04 AM, at max throughout; its conversation was shortened once.
+- LIVE, FOR THE OWNER ALONE: the tide, the second of the six ways the words can come (#1608, 12:39 PM), and with it the tip that stands on the name.
+- LIVE FOR EVERYBODY: SETTINGS IS A LIST OF PLACES (#1609, 4:11 PM) and THE POST SHEET'S FIVE BUTTONS, on the Pad and Flip (#1610, 4:28 PM; both on blooby.app at 4:30).
+- MAIN'S WHOLE RUNS: 1385f8e7 (the tide) green, every job. 7ffe547a (Settings) was still going and 9e08b648 (the Post sheet) waiting behind it when this was written: THE NEXT SESSION READS THEM FIRST, every job. (The same two changes were run whole together on GitHub just before, 52626989169: 23 jobs green, six red on three rows, all three checks that looked for "Viewers start at" standing open; mended, and green whole here.)
+- NO PULL REQUEST IS OPEN. NOT SEALED since v331.
+
+WHAT THE OWNER SAID, in order (as typed).
+- ~11:11 AM: "Did you put the tide in?"; ~11:13: "Yes" (to it and the small mend going in for their account only).
+- ~12:25 PM: "If I say an and b to the first two choices, what do I need to still decide?"; ~12:41: "Yes you are right about a and b.  Then I like your pick of 5 buttons".
+- ~12:50 PM: the ask above.
+- ~2:33 PM, with a close-up of the Post sheet's Comes button: "Next session, let's take a look at the  "comes" icon and text.  What does it do (text) and what icon would be better?" Answered the same minute what it does. THE FIRST THING OF THE NEXT SESSION (below).
+Nothing asked of them is unanswered but whether the old branches may go (11 on the shelf), asked with this note.
+
+THE NEXT SESSION'S FIRST JOBS, in this order.
+0. What the owner says of the signature, the tide, evening, Settings or the Post sheet on their own phone: that first, always.
+1. READ MAIN'S RUNS after #1609, #1610 and this note, every job.
+2. THE COMES BUTTON, its word and its mark, drawn beside today's (their phone and their computer, light and dark). WHAT IT DOES: picks how your words come out when your name is touched. WHY IT FAILS: "Comes" is half of "How it comes", and the mark is a star over a wave, all three ways at once and so none. CAL'S FIRST THOUGHTS, said to them, not picked: the mark follows what is picked (a pen stroke for Ink, a star for Evening, a wave for Tide); the word "Appear", or "Magic". Not "Reveal": Flip has a tool of that name. The row's own title, "How it comes when your name is touched", is said again with it. Only the owner has the button so far.
+3. Then the shelf, with the owner, one thing at a time.
+
+THE SHELF, WHOLE. The page they have of it, in plain words and numbered the same: https://claude.ai/artifact/5CNa78zhKgxcrhfKgjNk3q (Yes, Later or No on each, kept on their device, and one button that copies the answers for the new session)
+
+A. WAITING ON THE OWNER'S WORD (a line is enough for each).
+ 1. The Comes button (above).
+ 2. The signature for everybody: once they have lived with it. The two old tabs come off that day, and what goes with them (FUTURE 6az, Privacy's words among it).
+ 3. DRAW TO IT: the song plays while you draw, and the Pad keeps where in it each line fell. "I like this idea, but we need to refine it" (Dec 22): five questions, 6bf.
+ 4. DRAW LIVE: "Important feature!" (Dec 22): seven questions, 6bg, and what a line held open to each watcher costs, estimated first.
+ 5. What BloobToob shows beside the Gallery's eye: A to D, or somebody drawing now (6ba; waits on 4).
+ 6. REAL PEOPLE FIRST: three to five friends with their invites (6ay 21). Before it: the ten-minute device check (docs/DEVICE-CHECKLIST.md) and backups in a second place (money, held Dec 6).
+ 7. How a drawing's impact is known on a profile's tiles, in Search and on the Studio's released pieces (6ao). They have ideas of their own: ask for them first.
+ 8. Blooby as an App Store app (6bh; Apple's yearly fee).
+ 9. Signing in by a code by email (6bj): parked by them; an email service costs.
+10. Small and theirs: bloobtoob.com sent on to blooby.app/bloobtoob where the name was bought; whether /feed and /host/, two developer demos, may show once the lock is off; the Gallery's address, /explore.
+11. The old branches on GitHub, some 250, all of merged work: deleted by them, or by Cal on their yes. KEEP cal/lab-iphone-engine (the ways kept for another day, and the iPhone's engine), cal/speed-rigs, cal/lab-names, cal/less-to-do-at-the-start.
+
+B. NEEDS A FRESH THINK, then a drawing of it.
+12. BECOMING (6bc): "Draw from here", a new draft from a moment of an old replay; and "What stayed with you?", theirs goes and a blank paper is left.
+13. THE WORDS AS AN ART FORM OF THEIR OWN (6az): a Bloob with no drawing behind it, one file for both or a file each, a page of its own in Make; lyrics in time with the replay.
+14. Selling a Skribl, numbered editions and a certificate of authenticity (6ag, 6bb): a lawyer first, then money.
+15. Draw Together (6an) and the compatibility profile (6ap), weighed with "no psychological profiling" (6bc).
+16. Blooby, more himself (6am): scratch to watch, words in your hand, drawn reactions, pass the page, your year in drawings, the daily doodle.
+17. The sticker tray (6ay 17), shelved whole: the Pad's half drawn again first.
+18. The big tools: two layers (6d), several loops in one Flip (6k), a smudge that carries ink (6f), a clip or a video to draw over (section 4).
+19. The Colour block (6j): shelved; the nib on violet undecided. A name to own (6aj): shelved.
+
+C. SAID YES TO, OR A PLAIN NEXT STEP; each drawn before it is built.
+20. Still water, the wind, the pen, the lamp: one at a time. Then the small picture, the opera line and the seal.
+21. Describe a drawing, for somebody who cannot see it (B07; its Bloob is not that).
+22. A moving glimpse when a drawing's link is shared (N3).  23. Draw along with anyone (X5).
+24. Your numbers in the Studio, off to start (B14, I21).  25. Download everything of yours (B12), words and all.
+26. An ordered series on your page, then the portfolio (B15, I26).  27. Be the first to draw back (B11).
+28. Flip letters (X1), typed words in a letter (B16), a wax seal on one (6av).
+29. Two hands finished, so its switch can go on (X4), then the conversation as one film (I02).
+30. A faster first open, what is left (18b: music, posting, export, watercolor, Text, recolor, the card on a button; Flip's own files while the splash plays).
+31. Blooby peeking from the empty places (X6); little touches (N6); moving profile pictures (I10).
+32. Everybody in a chain hears of it; a person's page, what they started and what they drew back (6ar).
+33. More Draw along drawings, one a tool (6p).
+
+D. SMALL THINGS SEEN, AND NOT TOUCHED.
+34. Leaving full screen on a tall drawing's page goes back to the page's top (since Dec 28).
+35. What an iPhone does with a canvas it lets go of (6bm): to look up.
+36. The WebM export: the Dec 24 audit's three-page flip at 4 fps wrote one block and said it had succeeded; not seen again, not tried here.
+37. How it works' strip of examples, with a screen reader; what Hot costs once there are many plays.
+38. verify_socialapp2 22, a click that timed out once, never explained. (verify_bloobread's "resting", twice in CI: the rig's SQLite and two writers in one instant; the maker of its posts asks again since #1610.)
+39. Two switches of Watching pressed within a tenth of a second can leave Settings' row without one of them until the next page.
+
+THE FOUR PILLARS, of this list: it is long because nothing said was let go. None of it is owed. The owner names what is next.
+
+BRANCHES AND SESSIONS, tidied. 62 old sessions of this repository are archived, on the owner's word; each was read first, and any can be brought back. Six of them said they held something unpushed: it was commits that had gone into main squashed (each one's last handoff and pull requests are in main). Three sessions about other things are the owner's own, and were left. No scheduled task is on. This session's worktrees, servers, practice sites and temporary files are gone. GitHub holds 262 branches, today's three among them (`cal/tide`, `cal/settings-places`, `cal/post-five`).
+STALENESS, CHECKED: what still described Settings as one page, or the Post sheet's rows as all in view, says what is there now; `docs/COLOR-TOKENS.md` made again; the site's sheet has no class that nothing draws; FUTURE's 6bn marked built.
+
+LEARNED.
+- A WAY BACK IS PRESSED UNTIL YOU ARE OUT. Settings' arrow went round and round between two pages, under green suites and a green battery, because every row pressed it once. A cold reader found it in the code in a quarter of an hour.
+- A ROW THAT WAS ALWAYS IN VIEW HAS DOORS TO IT ELSEWHERE. The Post sheet's rows, put behind buttons, broke "Viewers start at · Change" under a draw-back; the suites of the pages that open the sheet found it, not the sheet's own.
+- A PHONE IN A CHECK HAS ITS HOME BAR (harness/tools/ownphone.py): without it the sheet's new check was 34px kinder than the owner's phone.
+- TWO CHANGES THAT WAIT ON THE SAME MACHINES GO THROUGH ONE WHOLE RUN, the second branch holding the first; each still merges by itself.
+- THIS SESSION WAS THE EIGHTH IN A ROW opened one by the other, and the app allows eight: the owner opens the next one, and the count starts again.

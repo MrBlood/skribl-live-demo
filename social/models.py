@@ -1414,7 +1414,7 @@ class PushSubscription(SocialBase):
 
 class SignIn(SocialBase):
     """One sign-in, on one phone or computer (N7, your signed-in devices: the
-    owner's "Yes to all", Dec 20, to its mock): what Settings' Signing out
+    owner's "Yes to all", Dec 20, to its mock): what Settings' Signed in
     lists, and what lets a person sign one of them out from another.
 
     WHAT IT KEEPS, AND ALL IT KEEPS (the mock's third answer): the kind of

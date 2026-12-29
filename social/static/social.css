@@ -1593,8 +1593,9 @@ button.set-row { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 /* NUDGES (push notifications; Blooby's Nudges, the owner's "All yes", Nov
    18), in the mock's own sizes: Activity's card, asked once, and Settings'
-   "Notifications on this phone". Both are cards (.panel) the page sends
-   hidden; push.js shows the one this device needs.
+   own place for them, "On this phone". Both are cards (.panel). Activity's
+   comes hidden, and push.js shows it where this device needs asking;
+   Settings' is there from the first, and push.js fills it.
    THEY GLIDE OPEN, the comments' fold (.cm-fold) in the same timing: the
    room opens (0.32s) while the card fades in, so the list under it slides
    down rather than jumps, and closing is the same in reverse. Its edges clip

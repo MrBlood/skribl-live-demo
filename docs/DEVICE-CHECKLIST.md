@@ -996,3 +996,22 @@ the row under the drawing.
 - [ ] Make the window narrow: the tabs go and the button is in the row again.
       Make it wide: they are back.
 - [ ] Flip, the same, with its pages under the drawing.
+
+## Settings as a list, and the Post sheet's five buttons (Dec 29)
+
+- [ ] **The list.** Your page → the gear → Settings is one short list; each row
+      says what it is set to. Tap Watching → it opens on a page of its own; its
+      arrow comes back to the list, and the list's arrow to your page.
+- [ ] **After a change.** Settings → Passkeys → Rename one → Save name → it says
+      "Renamed." The arrow, once → the list; the arrow again → your page. Never
+      back into Passkeys.
+- [ ] **Notifications' row.** With them on, it names what you are told ("Replies,
+      mentions and letters"). Send me a test nudge, lock the phone, tap the nudge
+      → Notifications opens; its arrow is the list.
+- [ ] **The five buttons.** The Pad, a drawing with words → Post → Words, Comes,
+      Wrap, Speed, Plays under the drawing. Tap each → the row under them changes,
+      nothing over them moves, and its last line stands clear of the Post button.
+- [ ] **By voice.** VoiceOver on: swipe through the five → each says its name, what
+      is picked, "tab", and which is selected.
+- [ ] **A Change.** Draw back on somebody's drawing → Done → "Viewers start at ·
+      Change" → the sheet opens with Speed lit.

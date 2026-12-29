@@ -1834,8 +1834,8 @@
     }
     /* ...AND OPENED ON THE PAPERS: a host's "Wrapping paper" line asks for
      * the sheet with the Wrap row on Wrapping paper and its shelf showing,
-     * as a tap on it would (the Wrap row leads the sheet, so the shelf is in
-     * view as it rises). Already on a paper, it stays on that paper. */
+     * as a tap on it would (its button lit first: lib/postchoices.js at(), from
+     * editor_compose.js, so the shelf is in view as it rises). Already on a paper, it stays on that paper. */
     function onPaper() {
       var b = wrapMode && wrapMode.querySelector('[data-mode="paper"]');
       if (b && !b.classList.contains('on') && !b.disabled && !(wrapRow && wrapRow.hidden)) b.click();

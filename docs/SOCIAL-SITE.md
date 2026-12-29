@@ -2951,8 +2951,8 @@ again (the comments' fold); under Reduce Motion it is put there and taken
 away at once. Opening Activity also clears the number on the icon and the
 nudges already shown: everything in them is seen.
 
-**Settings: you choose each kind.** "Notifications on this phone" under
-Theme, "What may nudge you when Blooby isn't open.", then a row a kind with
+**Settings: you choose each kind.** "On this phone", in Notifications (a
+place of its own since section 166; it stood under Theme), "What may nudge you when Blooby isn't open.", then a row a kind with
 Theme's own switch (On, Off): Replies and comments, Mentions, Likes, New
 followers, Reposts and quotes, and The number on the icon, the dot's rule
 pressed. The choices are this device's, as the permission is. Before it is
@@ -7726,8 +7726,8 @@ Mocked on the real Settings page (phone and desk, light and dark, now beside
 each), and the owner's "All yes, build it" to its three picks (DECISIONS.md,
 "Watching, your own replay settings").
 
-- **The panel**, on Settings under Moving on your page and above Your
-  passkeys (`you.html`, `[data-watching]`): Watching, three rows in Moving's own
+- **The panel**, on Settings (a place of its own since section 166; it stood
+  under Moving on your page; `you.html`, `[data-watching]`): Watching, three rows in Moving's own
   pieces, each a head with its icon (`_icons.html` `speed`, `sound`,
   `play`), the one pill and a line that says what it does. A tap is the
   change (`you.js`, WATCHING); a refused tap puts the pill back and says
@@ -7814,7 +7814,7 @@ A, B and C; https://claude.ai/artifact/3QdJJzaW5XG8qm8mGbiGAJ), and the
 owner's "Yes to all" to its four answers (DECISIONS.md, "Your signed-in
 devices, built").
 
-- **Where: Settings' Signing out** (the mock's A; `you.html`, `#outTitle`).
+- **Where: Settings' Signing out**, called Signed in since section 166 (the mock's A; `you.html`, `#outTitle`).
   Each phone and computer you're signed in on, in Your passkeys' own rows
   (`.keys`/`.key`, the list marked `.devices`): an icon's tile (a phone, a
   tablet or a computer, `_icons.html`), its name, and a quieter line. This

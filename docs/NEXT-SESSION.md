@@ -1,9 +1,8 @@
 # Next session: where the handoff is
 
 The handoff is the newest "Handoff" entry at the bottom of `DECISIONS.md`
-(as of Dec 29: "Handoff, Dec 29"; what it does not repeat is in "Handoff,
-Dec 28, evening" and the ones that entry names), and
-how to work is `WORKING-AGREEMENTS.md`.
+(as of Dec 29's evening: "Handoff, Dec 29, evening", which has everything on
+the shelf in one list), and how to work is `WORKING-AGREEMENTS.md`.
 Read `docs/MISSION.md` first, then that entry, then `START-HERE.md`, as
 WORKING-AGREEMENTS' read order says.
 
@@ -20,12 +19,19 @@ WORKING-AGREEMENTS.md, "Max effort, always"): `create_session` with
 back. The level is not handed down from the session that opens it. And the
 note's first paragraph after "new session" is always the one about it.
 
-The first message of the session after Dec 29's morning, whole. It is
-written in the owner's voice because that is the note's form. THE OWNER DID
-NOT TYPE IT: their yeses are in the record, quoted and dated, never here.
-(The ones before it are in this file's history: `git log -p
-docs/NEXT-SESSION.md`.) For a later one, keep its shape and take its list
-from the newest handoff:
+THE OWNER OPENS THE NEXT ONE. The session of Dec 29 was the eighth in a row
+opened one by the other, and the app allows eight, so the count starts again
+with one they open themselves. They were given this to paste, on this
+repository, with the effort at max:
+
+    Hi Cal, new session. Max effort. Read docs/NEXT-SESSION.md on main and do
+    what it says.
+
+What it says, whole. It is written in the owner's voice because that is the
+note's form. THE OWNER DID NOT TYPE IT: their yeses are in the record, quoted
+and dated, never here. (The ones before it are in this file's history: `git
+log -p docs/NEXT-SESSION.md`.) For a later one, keep its shape and take its
+list from the newest handoff:
 
     Hi Cal, new session. We're building Skribl and Bloob.
 
@@ -34,48 +40,38 @@ from the newest handoff:
     first line to me.
 
     READ FIRST: docs/MISSION.md to the end of "Saying it back"; then in
-    DECISIONS.md "Handoff, Dec 29", and in FUTURE.md 6bn, the menus.
-    WORKING-AGREEMENTS.md loads itself. START-HERE.md is long: read the rows
-    your change touches. That is all; the rest is looked up.
+    DECISIONS.md "Handoff, Dec 29, evening", whole. WORKING-AGREEMENTS.md
+    loads itself. START-HERE.md is long: read the rows your change touches.
+    That is all; the rest is looked up.
+
+    BEFORE ANYTHING: `git fetch origin main` (this box opens with an older
+    one). Read main's newest runs, every job. Look at blooby.app from outside:
+    strangers should see only the "Coming soon." splash, and its files should
+    be main's.
+
+    THEN: what I say of my name on my posts, the tide, evening, Settings or
+    the Post sheet, on my phone or my computer: mend that first. Do not ask
+    for it, just listen.
+
+    THEN: THE COMES BUTTON. I said, Dec 29: "Next session, let's take a look
+    at the  "comes" icon and text.  What does it do (text) and what icon
+    would be better?" Draw me two or three, today's beside them, as I would
+    see them on my phone and my computer, light and dark, and say your pick
+    and why. Build it once I have said yes.
+
+    THEN: THE SHELF, in that handoff: everything we ever put aside, in four
+    lists. This is the session to think about it. Go through what waits on me
+    one thing at a time, each standing on its own with your pick and why, the
+    next only after I have answered; let me say "not now" to any of it. What
+    I say yes to gets a place in the order, and is drawn before it is built.
+    Do not start on two.
 
     WHAT YOU START NEXT IS WHAT I NAMED NEXT, and a piece that is written
     and green goes in before the next one is opened.
 
-    I HAVE PLENTY OF USAGE (my words, Dec 28). Still: chain machine work in
-    one command that needs nobody, and do not send "still running" notes.
-    Start no helper unless I say so.
-
-    BEFORE ANYTHING: `git fetch origin main` (this box opens with an older
-    one). Read main's newest runs, every job: two were still going when this
-    was written (6f56eed4 and 819511ad), and whatever came after them. Look
-    at blooby.app from outside: strangers should see only the "Coming soon."
-    splash, and its files should be main's.
-
-    THEN: what I say of the signature on my posts, of evening, or of sliding
-    my name, on my phone or my computer: mend that first. Do not ask for it,
-    just listen. (Settings, Watching, "Drawings with words: A name".)
-
-    THEN: THE MENUS. I said, Dec 29: "Some of the menus are huge, can they be
-    more manageable?  Like menu with submenu categories, so it more organized
-    and things are more easily reachable.  Make sense?  If not, don't change,
-    but if you can cluster things it might help.  Take your time". You
-    measured them: Settings is four screens long, and the Post sheet runs off
-    the bottom of mine when a drawing has words. Those two, unless I have
-    named others. Draw them first, as I would see them: my phone and a desk,
-    light and dark, "now" beside each, every word at the size my phone gives
-    it, and pressed in the iPhone's engine before I see it. Two or three ways,
-    your pick and why. Nothing I can do there now is taken away. Then ask, and
-    build it once I have said yes.
-
-    THE TIDE, beside it: the second of the six ways the words can come. It is
-    written, on cal/tide, and its film was sent to me with the question. If I
-    have said yes, bring it onto the day's main, run it whole, and put it in
-    behind my switch as evening was. If I have not, ask me once, in words,
-    with the film. After it: still water, the wind, the pen, the lamp, one at
-    a time.
-
-    The old tabs stay for everybody until I have lived with the signature and
-    said so.
+    Chain machine work in one command that needs nobody, and do not send
+    "still running" notes. A cold read is worth its helper where addresses or
+    the way back change; otherwise start none unless I say so.
 
     A merge may be refused by the session's own auto mode until I have said
     yes to it in that session, in my own words. Ask me once, plainly, naming
