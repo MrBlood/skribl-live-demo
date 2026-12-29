@@ -1146,7 +1146,7 @@ const flipPhoto = flipFile(flipKeeps('flip:photo', 'photo'));
 const flipSong = flipFile(flipKeeps('flip:music', 'song'));
 const flipWrap = (window.SkriblWrapBytes ? window.SkriblWrapBytes.keeper : paperStand)(Object.assign(flipKeeps('flip:wrap', 'paper'), {
   sweep: () => flipSweepSoon(),
-  note: () => flipBytes && flipBytes.note(), asked: () => {}, back: () => flipKept(),
+  note: () => flipBytes && flipBytes.note(), asked: () => {}, back: () => {},
   missed: (none) => { _storeSaid = none; showAutosaveStatus('saved-no-media'); askLater(); },
   // One a copy names with no key: as it stood in the whole flip the code before this kept, else among the papers kept.
   places: () => Promise.all([flipOldWhole(), flipBytes.places('flip:wrap')]).then(([old, list]) =>
