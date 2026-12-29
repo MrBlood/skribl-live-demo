@@ -81553,3 +81553,15 @@ THE STUDIO'S BOX, "Find a piece by its name or words": what is in progress and w
 SKRIBL'S OWN OLD LIST (`/api/skribls?q=`) is as it was: nothing new is built for it.
 AGAINST THE PILLARS: powerful, what you wrote is a way back to what you drew; playful, not touched; simple, type what you remember; kind, nobody has to know how it was spelled. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Their own words, found again when they need them.
 CHECKED: `verify_findbloob.py` 9 and 10, on SQLite and on PostgreSQL.
+
+## After v331 -- Report a problem, and it arrives (Dec 29, morning; THE OWNER: "When I hit report a problem, then copy info, where do I report the problem?", "Just that dead end", and "Yes" to it as in the pictures)
+
+NOWHERE, WAS THE ANSWER. The Pad's sheet copied what the page says of itself and said to send it, and never where. It was written before there was a site to send it to.
+AS IN THE PICTURES: one question, "What happened?", a row that opens on everything that goes with it, and Send. It lands on the admins' Reports, with who sent it and a way to write to them. Anybody may, signed out too (not getting in is a problem to have), ten a day each; and it is at the foot of Settings and of the page somebody joins on, and in the menu of a drawing's link.
+WHAT GOES IS WHAT IS SHOWN, word for word, and never a drawing, its title or its sound; Privacy says so, and that one is deleted a month after it is done. With its teller's account it goes at once.
+NO TOKEN, AND WHY: only that the page is the site's own is asked. What it writes is a line that admins read, and a page a phone has kept for no signal has an old token on the one day it is needed most.
+SKRIBL BY ITSELF COPIES, AS IT ALWAYS HAS: it has nobody to send one to. A host says where (`set_problem_url`, docs/INTEGRATION.md), and the sheet is this one.
+READ THROUGH AGAIN BY CAL before it went up, five things put right: the sheet stood behind an iPhone's keyboard with Send under it (it stands on the keyboard now, by the Post sheet's own way, moved to `lib/sheetswipe.js` so that there is one); one that nobody answered said "Sending" for good (twenty seconds, then it says so); one that did not go, closed and opened again, no longer said that it had not; a form with no script lost its words where it was not taken; and "deleted a month after" was true only if somebody marked another one done.
+AGAINST THE PILLARS: powerful, it reaches somebody who can mend it; playful, not touched; simple, one question; kind, nothing typed is lost and nobody has to know what a browser is. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? No, and it need not: it is what lets somebody say that something is in the way.
+FLIP: the same sheet, one file.
+CHECKED: `verify_problem.py`, 33 rows, on SQLite and on PostgreSQL. The keyboard in it is stood in for. NOT TESTED: a phone.

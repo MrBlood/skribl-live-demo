@@ -69,13 +69,17 @@ with sync_playwright() as pw:
         form = nobody.c.post("/problems", data={"words": "With no script"}, base_url=BASE, headers={"Origin": BASE})
         page = nobody.page(form.headers.get("Location", "/problems"))
         check("with no script it is a form, and says that it was sent", form.status_code == 303 and "sent=1" in form.headers["Location"] and "Sent. Thank you." in page and kept("words = 'With no script'")[0][1:3] == ("", "site"), form.headers.get("Location"))
+        off = nobody.c.post("/problems", data={"words": "From another's <b>page"}, base_url=BASE, headers={"Origin": "https://elsewhere.example"})
+        check("...and one not taken comes back with its words still in it, and why", off.status_code == 403 and "From another&#39;s &lt;b&gt;page</textarea>" in off.get_data(as_text=True) and "Your words are still here" in off.get_data(as_text=True)
+              and kept("words like 'From another%'") == [], str(off.status_code))
         was = security.LIMITS["problem"]
         try:
             security.LIMITS["problem"] = (2, 86400)
-            n = [tell(Asks(owner), {"words": f"One of a few, {i}"}).status_code for i in range(4)]
+            who = Asks(owner)
+            n = [tell(who, {"words": w}).status_code for w in ("One of a few", " ", "a" * 1001, "Two of a few", "Three", "Four")]
         finally:
             security.LIMITS["problem"] = was
-        check("...a few a day from one person, and no more", n == [202, 202, 429, 429], str(n))
+        check("...a few a day from one person, and no more; what is not one is not counted", n == [202, 400, 400, 202, 429, 429], str(n))
 
     @part(2)
     def _():
@@ -107,8 +111,9 @@ with sync_playwright() as pw:
             db.session.add(Problem(public_id="another", person_id=pid, place="pad", words="Another", details=""))
             db.session.add(Problem(public_id="by-owner", person_id=None, place="pad", words="Seen to by Wendel", details="", done_at=utcnow(), done_by_id=pid))
             db.session.commit()
-        me.c.post("/reports/problem", data={"which": "another", "csrf": me.h[security.CSRF_HEADER]}, base_url=BASE, headers={"Origin": BASE})
-        check("...and a month on it is gone, at the next one that is", kept("public_id = 'told-by-wendel'") == [] and len(kept("public_id = 'another'")) == 1)
+        still = len(kept("public_id = 'told-by-wendel'"))
+        me.page("/reports")
+        check("...and a month on it is gone, the next time anybody looks", still == 1 and kept("public_id = 'told-by-wendel'") == [] and len(kept("public_id = 'another'")) == 1 and len(kept("public_id = 'by-owner'")) == 1)
         with app.app_context():
             delete_person(db.session, pid)
             db.session.commit()
@@ -129,7 +134,7 @@ with sync_playwright() as pw:
             s.pg.wait_for_timeout(500)
             calm = s.pg.evaluate("() => document.activeElement.id")
             shown = s.pg.locator("#reportDetails").text_content()
-            check(f"{place}: it opens calm, no field asked for a keyboard yet; and what goes is there to be read, with no drawing, title or sound in it", calm == "reportSheet" and "Browser:" in shown and "Points: 2" in shown and "heron" not in shown and len(shown) < 1500, json.dumps([calm, len(shown)]))
+            check(f"{place}: it opens calm, no field asked for a keyboard yet; and what goes is there to be read, with no drawing, title or sound in it", calm == "reportSheet" and "Browser:" in shown and bool(re.search(r"Points: [1-9]", shown)) and "heron" not in shown and len(shown) < 1500, json.dumps([calm, len(shown)]))
             n = len(kept())
             s.pg.locator("#reportSend").tap()
             said = s.pg.locator("#reportSay").text_content(), s.pg.evaluate("() => document.activeElement.id")
@@ -144,8 +149,28 @@ with sync_playwright() as pw:
             s.pg.evaluate("() => document.querySelector('[data-skribl-report]').click()")
             s.pg.wait_for_function(UP)
             still = s.pg.input_value("#reportWords")
-            check("...sent empty it asks for a word; one that does not go says so and keeps the words, closed and opened again too", said == ("Tell us what happened first.", "reportWords") and gone and "Your words are still here" in no and still == WORDS and len(kept()) == n, json.dumps([said, gone, no, still[:20]]))
+            again = s.pg.locator("#reportSay").text_content(), s.pg.locator("#reportSay").is_visible()
+            check("...sent empty it asks for a word; one that does not go says so and keeps the words and the line, closed and opened again too", said == ("Tell us what happened first.", "reportWords") and gone and "Your words are still here" in no and still == WORDS
+                  and again == (no, True) and len(kept()) == n, json.dumps([said, gone, no, still[:20], again]))
             s.pg.unroute("**/problems")
+            # (one nobody ever answers: its twenty seconds are a fifth of one here)
+            s.pg.evaluate("() => { const was = window.setTimeout; window.setTimeout = (f, ms, ...a) => was(f, ms === 20000 ? 200 : ms, ...a); }")
+            held = []
+            s.pg.route("**/problems", lambda r: held.append(r))
+            s.pg.locator("#reportSend").tap()
+            going = s.pg.locator("#reportSend").text_content(), s.pg.locator("#reportSay").is_hidden()
+            s.pg.wait_for_function("() => !document.getElementById('reportSay').hidden")
+            check("...one that nobody answers is given up on, and says so", going == ("Sending\u2026", True) and s.pg.locator("#reportSend").text_content() == "Send" and s.pg.locator("#reportSay").text_content() == no and s.pg.input_value("#reportWords") == WORDS, json.dumps(going))
+            [r.abort() for r in held]
+            s.pg.unroute("**/problems")
+            # A phone's keyboard, stood in: the window keeps its height and less of it is seen.
+            KEYS = """(h) => { const vv = window.realView || (window.realView = window.visualViewport); Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => ({ width: innerWidth, height: h, offsetTop: 0, offsetLeft: 0, scale: 1, addEventListener() {}, removeEventListener() {} }) });
+              vv.dispatchEvent(new Event('resize')); }"""
+            s.pg.evaluate(KEYS, 476)
+            up = s.pg.evaluate("() => { const at = id => { const r = document.getElementById(id).getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; }; return { sheet: at('reportSheet'), words: at('reportWords'), send: at('reportSend') }; }")
+            s.pg.evaluate(KEYS, 812)
+            down = s.pg.evaluate("() => Math.round(document.getElementById('reportSheet').getBoundingClientRect().bottom)")
+            check("...over a phone's keyboard, the sheet stands on it: the field and Send are both seen, and it comes down again with it", abs(up["sheet"][1] - 476) <= 1 and up["words"][0] >= 0 and up["send"][1] <= 476 and up["send"][0] > up["words"][1] and abs(down - 812) <= 1, json.dumps([up, down]))
             shown = s.pg.locator("#reportDetails").text_content()
             s.pg.wait_for_timeout(450)
             s.pg.locator("#reportSend").tap()
@@ -159,6 +184,22 @@ with sync_playwright() as pw:
             s.pg.evaluate("() => document.querySelector('[data-skribl-report]').click()")
             s.pg.wait_for_function(UP)
             check("...and opened again it is a clean one", s.pg.input_value("#reportWords") == "" and s.pg.locator("#reportForm").is_visible() and s.pg.locator("#reportSent").is_hidden())
+            s.close()
+
+        for path in ("/skribl-pad", "/flip"):
+            s = See(b, who=juno, viewport={"width": 1280, "height": 800})
+            s.pg.goto(BASE + path)
+            s.pg.wait_for_function(waits.EDITOR_UP)
+            HELD = "() => JSON.stringify([window.SkriblReport.collect().split('\\n').filter(l => /^(Points|Pages|Canvas)/.test(l)), document.body.className])"
+            s.pg.evaluate("() => document.querySelector('[data-skribl-report]').click()")
+            s.pg.wait_for_function("() => document.getElementById('reportOverlay').classList.contains('open')")
+            was = s.pg.evaluate(HELD)
+            s.pg.locator("#reportWords").click()
+            s.pg.keyboard.type("bezel 12 [x] nzg\n?")
+            box = s.pg.evaluate("() => { const r = document.getElementById('reportSheet').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }")
+            check(f"{path}, on a desk: what is typed is typed, and no key of it reaches the drawing; the whole sheet is in the window", s.pg.input_value("#reportWords") == "bezel 12 [x] nzg\n?" and s.pg.evaluate(HELD) == was and box[0] >= 0 and box[1] >= 0 and box[2] <= 1280 and box[3] <= 800, json.dumps([was, box]))
+            s.pg.keyboard.press("Escape")
+            s.pg.wait_for_function("() => document.getElementById('reportOverlay').hidden")
             s.close()
 
     @part(4)

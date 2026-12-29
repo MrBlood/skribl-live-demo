@@ -1500,7 +1500,8 @@ with sync_playwright() as p_:
                 "social_answer_tiles",                   # the answers line's tiles (Draw-backs on Home, Nov 29)
                 "social_way_back_asks",                  # a way back in for a lost passkey (B02, Dec 16)
                 "social_signins",                        # your signed-in devices (N7, Dec 20)
-                "social_signatures"}                     # your name as you signed it (the signature, Dec 28)
+                "social_signatures",                     # your name as you signed it (the signature, Dec 28)
+                "social_problems"}                       # a problem somebody told us about (Dec 29)
         want_idx = {"ix_social_people_public_id", "ix_social_people_handle_key", "ix_social_people_user_handle",
                     "ix_social_passkeys_credential_id", "ix_social_passkeys_public_id", "ix_social_passkeys_person_id",
                     "ix_social_invites_code_hash", "ix_social_invites_public_id", "ix_social_invites_expires_at",
@@ -1573,8 +1574,11 @@ with sync_playwright() as p_:
                     # your signed-in devices (N7, Dec 20): a sign-in's own id, its mark, a person's
                     "ix_social_signins_public_id", "ix_social_signins_mark", "ix_social_signins_person_id",
                     # a name as somebody signed it (Dec 28): somebody's, the newest last
-                    "ix_social_signatures_person"}
-        check("on an empty SQLite file the site's chain builds its twenty-five tables with every index, stamps its own"
+                    "ix_social_signatures_person",
+                    # a problem told (Dec 29): its own id, what is open, whose it is and who saw to it
+                    "ix_social_problems_public_id", "ix_social_problems_open", "ix_social_problems_person_id",
+                    "ix_social_problems_done_by_id"}
+        check("on an empty SQLite file the site's chain builds its twenty-six tables with every index, stamps its own"
               " version table (social_alembic_version) at its head, and touches nothing of Skribl's",
               r1.returncode == 0 and names == want | {"social_alembic_version"} and want_idx <= idx
               and stamps == {"social_alembic_version": [heads]},

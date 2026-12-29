@@ -32,7 +32,7 @@
  * what it landed on already, so a press on a button that fell on something
  * else is there to read.
  *
- * IT SENDS NOTHING, as "Report a problem" sends nothing (lib/report.js): Copy
+ * IT SENDS NOTHING, as "Report a problem" sends nothing by itself (lib/report.js): Copy
  * puts the log on the clipboard, and the person pastes it where they choose.
  *
  * IT CHANGES NOTHING IT WATCHES. Every listener is passive and on the window,

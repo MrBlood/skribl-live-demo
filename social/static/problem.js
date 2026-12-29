@@ -18,6 +18,7 @@
       'Connection: ' + (navigator.onLine === false ? 'none' : 'on')].join('\n');
   }
   pre.textContent = details(); box.hidden = false;
+  if (/Mobi/.test(navigator.userAgent)) form.querySelector('[data-what]').textContent = 'Your phone';
   var SAYS = { nothing: 'Tell us what happened first.', long: 'That’s a little long: 1,000 letters at most.', limited: 'That’s a few today already. Try again tomorrow?',
     no: 'That didn’t go. Your words are still here; try again in a moment.' };
   function tell(why) { say.textContent = SAYS[why] || SAYS.no; say.hidden = false; }
@@ -27,8 +28,9 @@
     if (send.disabled) return;
     if (!words.value.trim()) { tell('nothing'); words.focus(); return; }
     send.disabled = true; send.textContent = 'Sending…'; say.hidden = true;
-    var done = function () { send.disabled = false; send.textContent = 'Send'; };
-    fetch(form.action, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ words: words.value, details: pre.textContent, place: 'site' }) })
+    var stop = window.AbortController ? new AbortController() : null, late = setTimeout(function () { if (stop) stop.abort(); }, 20000);
+    var done = function () { send.disabled = false; send.textContent = 'Send'; clearTimeout(late); };
+    fetch(form.action, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, signal: stop ? stop.signal : undefined, body: JSON.stringify({ words: words.value, details: pre.textContent, place: 'site' }) })
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (d) { done(); if (!d.ok) return tell(d.error); form.hidden = true; sent.hidden = false; sent.focus(); }, function () { done(); tell('no'); });
   });

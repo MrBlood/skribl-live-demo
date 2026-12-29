@@ -2295,6 +2295,12 @@ stays a sleep.
   what reads over what; in full screen, on a link; and the Post sheet, where it
   is picked. WAYS_ONLY=<n>[,<m>]. The site, the people and the flights these
   two and `verify_signed.py` lean on are `harness/namesite.py`.
+- **Report a problem, and it arrives**, `verify_problem.py`: who may tell one
+  and how many a day, what is kept and for how long, who sees it; the sheet in
+  the Pad and in Flip and the site's own page, pressed; and a host that has said
+  nowhere, whose sheet copies as it always has (`verify_report.py`, which reads
+  what the details hold and leave out). PROBLEM_ONLY=<n>[,<m>];
+  PROBLEM_ENGINE=webkit where there is one.
 
 ## Where a suite's rationale lives
 

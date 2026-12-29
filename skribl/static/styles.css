@@ -8215,8 +8215,9 @@ body:not(.player-mode) :is(.toolbar, .flip-tools) {
 .report-more summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 7px 14px; box-sizing: border-box; list-style: none; cursor: pointer; font-size: 15px; color: var(--text-primary); }
 .report-more summary::-webkit-details-marker { display: none; }
 .report-more summary > span { flex: 1; min-width: 0; }
+.report-more summary > span > span { display: block; }
 .report-more b { display: block; font-weight: 600; line-height: 1.25; }
-.report-more summary span span { display: block; font-size: 13px; line-height: 1.35; color: var(--text-secondary); }
+.report-more summary span span { font-size: 13px; line-height: 1.35; color: var(--text-secondary); }
 .report-more svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--text-secondary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .report-more[open] svg { transform: rotate(180deg); }
 .report-more .report-details { max-height: 150px; margin: 0 14px; padding: 10px 0 12px; border-top: 1px solid var(--menu-card-line); border-radius: 0; background: none; box-shadow: none; }

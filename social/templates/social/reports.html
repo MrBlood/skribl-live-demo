@@ -107,7 +107,7 @@
           <p class="rep-words rep-told">{{ p.words }}</p>
         </div>
       </div>
-      {% if p.details %}<details class="with-it"><summary><span><b>What their page said</b></span>{{ ic.down() }}</summary><pre>{{ p.details }}</pre></details>{% endif %}
+      {% if p.details %}<details class="with-it"><summary><span><b>What their {{ 'phone' if 'Mobi' in p.details else 'computer' }} says</b></span>{{ ic.down() }}</summary><pre>{{ p.details }}</pre></details>{% endif %}
       <div class="rep-acts">
         {% if who and who.id != me.id %}<a class="btn" href="{{ url_for('social.letters_with', handle=who.handle) }}">Write to {{ who.display_name.split(' ')[0] }}</a>{% endif %}
         <form method="post" action="{{ url_for('social.problem_done') }}">
