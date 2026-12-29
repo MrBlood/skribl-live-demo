@@ -618,7 +618,9 @@ stays a sleep.
   anything of this drawing in that copy; is all of it). A tab asleep is
   emulated: none of its page's listeners is called. TWOTABS_PART=<n> runs
   sections, TWOTABS_ED=Pad or Flip an editor.
-- `verify_twotabs2.py` — the same file's first four sections on Flip
+  And (7) TOLD LATE: a tab closed before it has been told of the other's save,
+  made to happen by leaving it with what it last read.
+- `verify_twotabs2.py` — the same file's first four sections and the seventh on Flip
   (TWOTABS_HALF=Flip).
 - `verify_padedges.py` — the Pad's edges a review found after v326, each
   driven on the real page and each red on the code before its fix: the photo
