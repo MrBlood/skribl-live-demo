@@ -38,6 +38,8 @@ no page holds and no copy names is swept by the one keeper both use (lib/otherta
      is taken with nothing done.
  15. a store that would not answer as Flip opened is asked again (Dec 29; the Pad's own, verify_ownbytes 19): what it owed is back by itself; not
      with the pen down; not by itself where it has none; and an older tab that asks does not make its flip the newest.
+ 16. a long drawing kept packed (lib/pointpack.js FROM), in the Pad and in Flip: from where, the same point for point; and a visit the packer's
+     own file does not come to: said, with Try again; drawn on, nothing is lost.
 
 FLIPBYTES_ONLY=<n>[,<m>] runs those rows (calibration).
 """
@@ -861,6 +863,72 @@ with sync_playwright() as p:
         two.ask("() => { document.dispatchEvent(new CustomEvent('skribl:opened')); }")
         check("...a drawer opened to see about it asks at once", gone is False and two.until("() => !!bgImage && !pendingPhotoMeta", 4000), json.dumps(gone))
         end("15, two tabs", ctx, t, two)
+
+    if row(16):
+        # So many points of ordinary strokes, laid on the page as if drawn.
+        LONG = """(n) => { let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, P = [], G = []; let t = 0;
+          while (P.length < n) { const k = Math.min(n - P.length, 30 + Math.floor(r() * 90)); let x = r() * 300, y = r() * 300; G.push(k);
+            for (let i = 0; i < k; i++) { x += r() * 6 - 3; y += r() * 6 - 3; t += 9; const p = { x: x, y: y, t: t, size: 4, color: '#7c5cff' }; if (!i) p.start = true; P.push(p); } t += 300; }
+          return [P, G]; }"""
+        LAY = {"pad": "(n) => { [strokes, strokeGroups] = (" + LONG + ")(n); draftRev++; writeAutosave(); }",
+               "flip": "(n) => { [frames[0].strokes, frames[0].strokeGroups] = (" + LONG + ")(n); _flipDirty = true; saveNow(); }"}
+        KEY = {"pad": PAD, "flip": K}
+        PACKED = "(k) => { const d = JSON.parse(localStorage.getItem(k)); return !!(d.packed || (d.frames || []).some(f => f.packed)); }"
+        THERE = {"pad": "() => [strokes.length, Math.round(strokes.reduce((a, p) => a + p.x + p.y + p.t, 0))]",
+                 "flip": "() => [frames[0].strokes.length, Math.round(frames[0].strokes.reduce((a, p) => a + p.x + p.y + p.t, 0))]"}
+        SAID = "() => [...document.querySelectorAll('.toast, #flipChip')].filter(e => !e.hidden && (e.classList.contains('show') || getComputedStyle(e).opacity > .5)).map(e => e.textContent)"
+        WAITING = "(k) => Object.keys(localStorage).filter(x => x.indexOf(k + ':waiting:') === 0).length"
+        for which in ("pad", "flip"):
+            ctx = browser()
+            pg, errs = ctx.new_page(), []
+            pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+            pg.set_viewport_size({"width": 1100, "height": 860})
+
+            def there(*missing):
+                pg.unroute_all(behavior="ignoreErrors")
+                for f in missing:
+                    pg.route("**/" + f + "*", lambda r: r.abort())
+                pg.goto(BASE + {"pad": "/skribl-pad", "flip": "/flip"}[which], wait_until="load")
+                pg.wait_for_function("() => typeof " + {"pad": "writeAutosave", "flip": "saveNow"}[which] + " === 'function' && !!window.SkriblSavedDrafts", timeout=20000)
+                pg.wait_for_timeout(700)
+            there()
+            most = pg.evaluate("() => SkriblPointPack.FROM")
+            pg.evaluate(LAY[which], most - 1)
+            under = pg.evaluate(PACKED, KEY[which])
+            pg.evaluate(LAY[which], most)
+            over, was = pg.evaluate(PACKED, KEY[which]), pg.evaluate(THERE[which])
+            there()
+            back = pg.evaluate(THERE[which])
+            check(f"{which}: a drawing of {most} points is kept packed, and one a point shorter as it always was; opened again it is the same, point for point", most == 4000 and under is False and over is True
+                  and back[0] == was[0] == most and abs(back[1] - was[1]) < most / 50, json.dumps([most, under, over, was, back]))
+            there("pointpack.js")
+            none, said, kept = pg.evaluate(THERE[which])[0], pg.evaluate(SAID), pg.evaluate(PACKED, KEY[which])
+            pg.unroute_all(behavior="ignoreErrors")
+            pg.locator(".toast-action", has_text="Try again").first.click()
+            pg.wait_for_function("() => typeof SkriblPointPack === 'object'", timeout=20000)
+            pg.wait_for_timeout(900)
+            again = pg.evaluate(THERE[which])
+            check("...what unpacks it does not come, one visit: it says that the drawing is safe and could not be opened, and Try again opens it", none == 0 and kept is True and len(said) == 1
+                  and "is safe. It couldn\u2019t be opened just now." in said[0] and again == back, json.dumps([none, said, kept, again]))
+            there("pointpack.js")
+            sel = {"pad": "#canvas", "flip": "#pad"}[which]
+            bx = pg.locator(sel).bounding_box()
+            pg.mouse.move(bx["x"] + 90, bx["y"] + 90)
+            pg.mouse.down()
+            for k in range(14):
+                pg.mouse.move(bx["x"] + 90 + k * 6, bx["y"] + 90 + k % 4 * 3)
+            pg.mouse.up()
+            pg.wait_for_timeout(1900)
+            waits_ = pg.evaluate(WAITING, KEY[which])
+            there()
+            new = pg.evaluate(THERE[which])[0]
+            asked = pg.evaluate("() => [...document.querySelectorAll('.othertab')].filter(b => !b.hidden).length")
+            pg.locator(".othertab:not([hidden]) .othertab-open").first.click()
+            pg.wait_for_timeout(1800)
+            opened = pg.evaluate(THERE[which])
+            check("...drawn on that visit, it waits, and is offered at the next: the new line and the long drawing are both there", waits_ == 1 and 0 < new < 60 and asked == 1 and opened == back, json.dumps([waits_, new, asked, opened]))
+            check(f"row 16, {which}: no page errors", not errs, str(errs[:3]))
+            ctx.close()
     b.close()
 
 bad = [r for r in results if not r[0]]

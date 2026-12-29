@@ -1016,7 +1016,7 @@ function serializeFlip(opts){
    Pad's, and a point written by the rule is about 64 characters, so about
    78,000 points of real strokes filled it: a hundred detailed pages, or a few
    generated pages drawn on after they were made (a recipe stores none of its
-   points, an edited one stores all of them). Past PACK_FROM points every page's
+   points, an edited one stores all of them). Past SkriblPointPack.FROM points every page's
    strokes are kept packed, about four characters a point, lossless against the
    rule; under it the record is the plain JSON it always was, key for key.
 
@@ -1026,13 +1026,12 @@ function serializeFlip(opts){
 
    A page pack() cannot describe stays plain, and a recipe has no points to
    pack. Every reader of a packed record goes through unpackFrames(). */
-const PACK_FROM = 20000;
 function packFrames(doc){
   const P = window.SkriblPointPack;
   if(!P || !Array.isArray(doc.frames)) return doc;
   let n = 0;
   for(const f of doc.frames) if(f && Array.isArray(f.strokes)) n += f.strokes.length;
-  if(n < PACK_FROM) return doc;
+  if(!(n >= P.FROM)) return doc;
   doc.frames = doc.frames.map(f => {
     if(!f || !Array.isArray(f.strokes) || !f.strokes.length) return f;
     const pk = P.pack(f.strokes, Array.isArray(f.strokeGroups) ? f.strokeGroups : []);
@@ -1670,7 +1669,12 @@ function tryRestore(){
     // Before anything else is taken from it: a record that will not read
     // restores nothing, and leaves the slot alone (the session owns nothing).
     try { unpackFrames(d); }
-    catch (e) { console.error('[skribl] the saved animation could not be read:', e); return false; }
+    catch (e) {
+      console.error('[skribl] the saved animation could not be read:', e);
+      // (Kept, and what unpacks it did not come: said, as the Pad says it, editor_draft.js.)
+      if (!window.SkriblPointPack) setTimeout(() => chip('Your last Flip is safe. It couldn\u2019t be opened just now.', { label: 'Try again', onClick: () => location.reload() }));
+      return false;
+    }
     // A draft of words alone, waiting in Text's box, is one brought back too
     // (wordsWaiting): owned, said, and on the paper and the shape it had.
     const ok = applyPayload(d, true) || !!(d.text && window.SkriblText) || !!bloob.kept();
@@ -13697,7 +13701,7 @@ function mediaBytesAtRisk(){
 
 /* ---- kept while it is drawn, over a host's page (lib/composekeep.js) ----
    Loaded in compose mode alone, and the Pad's rule (editor_draft.js): written
-   as the autosave writes it, packed past PACK_FROM points, and laid in as a
+   as the autosave writes it, packed past SkriblPointPack.FROM points, and laid in as a
    host lays one in (applyFlipDraftObject). While drawing back the picture and
    the song under it are hers, laid again with her pages (dbConform), so his
    are never kept as his. */
