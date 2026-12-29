@@ -10,6 +10,8 @@ Nov 12): what people reported, for the site's admins, and their two answers.
     /reports/keep        Keep it: its reports closed, nothing hidden (a form).
     /reports/unsign      Take their signature off: the name of whoever a card is
                          about, as they signed it, and nothing else (a form).
+    /reports/problem     Mark it done: a problem somebody told us about
+                         (problems.py), which has its card here too (a form).
 
 ONE QUEUE FROM TWO. The site's own reports (social_reports: somebody, a post,
 a drawing shown outside a post, a comment) and Skribl's (what people reported on
@@ -51,7 +53,7 @@ WORDS = {k: w for kind in REASONS.values() for k, w in kind}
 WORDS.setdefault("other", "Something else")
 
 #: The notes the page says once, on the way back (?note=).
-NOTES = ("down", "kept", "gone", "unsigned")
+NOTES = ("down", "kept", "gone", "unsigned", "done")
 
 
 def _admin():
@@ -64,9 +66,11 @@ def _admin():
 
 
 def open_count():
-    """How many things wait in the queue, the site's and Skribl's."""
+    """How many things wait in the queue, the site's and Skribl's, and the
+    problems somebody has told us about (problems.py)."""
+    from .problems import count
     try:
-        return len(queue())
+        return len(queue()) + count()
     except sa.exc.SQLAlchemyError:
         return 0
 
@@ -287,9 +291,10 @@ def register(bp, skribl_blueprint="skribl"):
     @_rests()
     def reports():
         """The open reports, for an admin."""
+        from .problems import PLACES, open_ones
         me = _admin()
         note = request.args.get("note")
-        return _page("reports.html", here="reports", me=me, cards=queue(), token=csrf_token(),
+        return _page("reports.html", here="reports", me=me, cards=queue(), problems=open_ones(), places=PLACES, token=csrf_token(),
                      note=note if note in NOTES else None)
 
     def _answer(down):

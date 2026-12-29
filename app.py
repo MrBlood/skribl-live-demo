@@ -981,6 +981,11 @@ def _site_post_target(app):
 
     skribl.set_post_target(target, app=app)
 
+    # ...AND WHERE THEY SAY THAT SOMETHING WENT WRONG (social/problems.py):
+    # the sheet in the Pad and Flip sends to the site, at the site's address.
+    from flask import url_for
+    skribl.set_problem_url(lambda: url_for("social.problems") if _at_home(request.host, homes) else None, app=app)
+
 
 def _site_studio(app):
     """THE PAD'S WAY INTO THE STUDIO (the owner's "Yes", Dec 12: "The Pad's

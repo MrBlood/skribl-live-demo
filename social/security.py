@@ -490,6 +490,7 @@ LIMITS = {
     "signature": (40, 3600),       # a name signed, put back, or not now, per person (signature): somebody tries a few before one is right
     "post": (40, 3600),            # posts made, per person (piece 4): each one is a skribl
     "report": (30, 3600),          # reports sent, per person, or per address signed out (piece 5)
+    "problem": (10, 86400),        # problems told, per person, or per address signed out (problems): a bad day has a few
     "block": (60, 3600),           # blocks and unblocks, per person (piece 5)
     "comment": (60, 3600),         # comments and answers sent, per person (phase 2)
     "like": (120, 3600),           # likes and unlikes, per person (phase 2: the same tap does both)

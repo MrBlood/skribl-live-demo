@@ -55,7 +55,7 @@ from .describing import author_skribls
 from .moderation import close_reports, list_reports
 from .models import (NO_SESSION, SkriblBase, bind_session, create_all,
                      session, set_card_url, set_gallery_source, set_signature_resolver, set_visibility_policy, visibility_held)
-from .posttarget import set_post_target
+from .posttarget import problem_url, set_post_target, set_problem_url
 from .moved import set_moved
 from .moving import claim as moving_claim
 from .moving import read as moving_read
@@ -193,6 +193,11 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # docs/INTEGRATION.md "Posting from Skribl's own pages"). Also
            # init_skribl's post_target=.
            "set_post_target",
+           # Where Report a problem sends, on the Pad's and Flip's sheet and
+           # in the menu of Skribl's other pages; without it the sheet copies
+           # the details (skribl/posttarget.py, docs/INTEGRATION.md "Report a
+           # problem"). Also init_skribl's problem_url=.
+           "set_problem_url",
            # Where a person's Studio is, per request, on the Pad's and Flip's
            # own pages (in Skribl's own app too): the ☰'s Library tile goes
            # there (skribl/studiolink.py, docs/INTEGRATION.md "Your Studio on
@@ -610,6 +615,7 @@ def create_blueprint(session=None, url_prefix=None,
         from .core import MAX_CAPTION_CHARS, MAX_TITLE_CHARS, THEME_GROUND
         from .wrapping import READY_PAPERS
         return {"skribl_asset": lambda filename: asset_url(bp, filename),
+                "skribl_problem_url": problem_url,
                 # The ready-made wrapping papers, name: words, in the shelf's
                 # order (the Post sheet's tiles; wrapping.py).
                 "skribl_papers": READY_PAPERS,
@@ -709,6 +715,8 @@ def init_skribl(app, **kwargs):
     # Where a host's people post from Skribl's own editor pages, per request
     # (posttarget.set_post_target): app-local, as a brand is.
     _post_target = kwargs.pop("post_target", None)
+    # Where a problem somebody tells of is sent (posttarget.set_problem_url).
+    _problem_url = kwargs.pop("problem_url", None)
     bp = create_blueprint(**kwargs)
     # THE FIRST NAME SKRIBL PUTS IN THE HOST'S JINJA ENVIRONMENT, and it is here
     # because the in-post player needs it. _skribl_inline_player.html's macros
@@ -778,6 +786,8 @@ def init_skribl(app, **kwargs):
         set_gallery_source(_gallery, app=app)
     if _post_target is not None:
         set_post_target(_post_target, app=app)
+    if _problem_url is not None:
+        set_problem_url(_problem_url, app=app)
     # Store the session factory PER APPLICATION. A module-level global meant the
     # most recently initialised app won for the whole process; see
     # skribl.models.session().

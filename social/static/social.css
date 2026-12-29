@@ -1876,6 +1876,7 @@ body.focus .top { justify-content: center; }
   background: var(--field); color: var(--ink); font: 17px/1.45 var(--font); resize: vertical;
 }
 .field textarea[aria-invalid="true"] { border-color: var(--danger-ink); box-shadow: none; }
+.field textarea::placeholder { color: var(--ink-2); opacity: 1; }
 .opt { margin-left: 4px; color: var(--ink-2); font-size: 14px; font-weight: 400; }
 
 /* DRAW YOUR FACE: the Pad over the page (lib/composehost.js runs it). A
@@ -4526,6 +4527,26 @@ button.fo-n {
 .rep-acts form[hidden] { display: none; }
 .rep-acts .btn { flex: 1; min-height: 48px; }
 .rep-acts .btn[hidden] { display: none; }
+/* REPORT A PROBLEM (problem.html, and its card on Reports): what goes with the words, folded under one row, to be read whole; and
+   that it was sent, where the form was. */
+.rep-told { white-space: pre-line; }
+.with-it { border-radius: 14px; box-shadow: 0 0 0 var(--edge) var(--field-line); }
+.rep .with-it { margin: 0 0 12px; }
+.with-it summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 14px; color: var(--ink); font-size: 15px; line-height: 1.35; list-style: none; cursor: pointer; }
+.with-it summary::-webkit-details-marker { display: none; }
+.with-it summary > span { flex: 1; min-width: 0; }
+.with-it summary b { display: block; font-weight: 600; }
+.with-it summary span span { color: var(--ink-2); font-size: 14px; }
+.with-it summary .ic { flex: none; width: 18px; height: 18px; color: var(--ink-2); transition: transform .2s ease; }
+.with-it[open] summary .ic { transform: rotate(180deg); }
+.with-it pre { max-height: 260px; margin: 0 14px; padding: 10px 0 14px; overflow-y: auto; border-top: 1px solid var(--rule); color: var(--ink); font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.told { padding-block: 28px; text-align: center; }
+:is(.told, form.panel)[hidden] { display: none; }
+.told:focus { outline: none; }
+.told-ok { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%; background: var(--fill); color: #fff; }
+.told-ok .ic { width: 30px; height: 30px; }
+.told-title { margin: 0 0 6px; color: var(--ink); font-size: 21px; font-weight: 750; }
+@media (prefers-reduced-motion: reduce) { .with-it summary .ic { transition: none; } }
 /* THE RULES (piece 5): Terms, Privacy and Community rules, the pills between
    them and the draft note, as the Safety mock has them; and their links at the
    foot of Settings. */

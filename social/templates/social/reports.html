@@ -30,11 +30,12 @@
 <div class="acct reps">
   <div class="page-head in-top">
     <h1 class="page-title">Reports</h1>
-    <p class="page-sub">{% if cards %}{{ cards|length }} open. Who reported something is seen only here.{% else %}Nothing waiting. When somebody reports something, it shows here.{% endif %}</p>
+    <p class="page-sub">{% if cards or problems %}{{ cards|length + problems|length }} open. Who reported something is seen only here.{% else %}Nothing waiting. When somebody reports something, it shows here.{% endif %}</p>
   </div>
   {% if note == 'down' %}<p class="note" role="status">Taken down. It’s hidden for everybody, and a copy is kept.</p>
   {% elif note == 'kept' %}<p class="note" role="status">Kept. Its reports are closed.</p>
   {% elif note == 'unsigned' %}<p class="note" role="status">Their signature is off. Their name is in Skribl’s hand now, and a copy is kept.</p>
+  {% elif note == 'done' %}<p class="note" role="status">Done. It’s off this list.</p>
   {% elif note == 'gone' %}<p class="note" role="status">That one isn’t there anymore.</p>{% endif %}
 
   <ul class="rep-list">
@@ -90,6 +91,28 @@
         <form method="post" action="{{ url_for('social.reports_down') }}">
           <input type="hidden" name="csrf" value="{{ token }}"><input type="hidden" name="kind" value="{{ c.kind }}"><input type="hidden" name="target" value="{{ c.target }}">
           <button class="btn btn-danger" type="submit">Take it down</button>
+        </form>
+      </div>
+    </li>
+    {% endfor %}
+    {#- A PROBLEM SOMEBODY TOLD US ABOUT (problems.py): who, where they were, their words, and folded under them what their page
+        said of itself. Write to them, and Mark it done. After what somebody reported: that can be hurting somebody. #}
+    {% for p, who in problems %}
+    <li class="rep" data-problem-card>
+      <p class="rep-top"><span class="rep-why">A problem</span><span class="rep-meta"><time datetime="{{ when_iso(p.created_at) }}" data-when="ago">{{ when_day(p.created_at) }}</time></span></p>
+      <div class="rep-what">
+        {% if who %}<span class="rep-face">{{ face(who) }}</span>{% endif %}
+        <div class="rep-said">
+          <p class="rep-who">{% if who %}<b>{{ who.display_name }}</b> <span>@{{ who.handle }} · {{ places[p.place] or places['site'] }}</span>{% else %}<b>Somebody signed out</b> <span>{{ places[p.place] or places['site'] }}</span>{% endif %}</p>
+          <p class="rep-words rep-told">{{ p.words }}</p>
+        </div>
+      </div>
+      {% if p.details %}<details class="with-it"><summary><span><b>What their page said</b></span>{{ ic.down() }}</summary><pre>{{ p.details }}</pre></details>{% endif %}
+      <div class="rep-acts">
+        {% if who and who.id != me.id %}<a class="btn" href="{{ url_for('social.letters_with', handle=who.handle) }}">Write to {{ who.display_name.split(' ')[0] }}</a>{% endif %}
+        <form method="post" action="{{ url_for('social.problem_done') }}">
+          <input type="hidden" name="csrf" value="{{ token }}"><input type="hidden" name="which" value="{{ p.public_id }}">
+          <button class="btn btn-primary" type="submit">Mark it done</button>
         </form>
       </div>
     </li>

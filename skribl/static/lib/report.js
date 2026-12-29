@@ -6,11 +6,12 @@
  * what browser, what canvas, how many pages, did a draft restore — is
  * answerable by the page itself.
  *
- * IT SENDS NOTHING. There is no endpoint, and adding one would mean an
- * unauthenticated write path, storage, and someone reading it. This puts the
- * details on the clipboard so a tester can paste them into whatever they were
- * already going to message you on. Honest about that in the UI: a button
- * labelled "Send" that only copies would be a lie.
+ * WHERE A HOST SAYS A PROBLEM GOES (skribl.set_problem_url; Dec 29), the sheet
+ * asks what happened and sends it there, with these details beside it, as they
+ * are shown. SKRIBL ALONE SENDS NOTHING: it has no endpoint, and nobody to
+ * read one. There it puts the details on the clipboard, for somebody to paste
+ * into whatever they were going to say it on, and says so: a button labelled
+ * "Send" that only copies would be a lie.
  *
  * PRIVACY. Titles, captions, drawings and audio are deliberately NOT included.
  * A bug report should not quietly carry someone's unpublished work, and the
@@ -204,12 +205,42 @@
     var openers = [].slice.call(document.querySelectorAll('[data-skribl-report]'));
     if (!overlay || !body) return null;
 
+    /* SENT TO THE HOST. What is sent is what is shown. Sent, the sheet says so where it was pressed; not sent, the words stay where they are, and are
+       still there the next time the sheet is opened, until they have gone. */
+    var form = document.getElementById('reportForm'), words = document.getElementById('reportWords'), say = document.getElementById('reportSay'),
+        sendBtn = document.getElementById('reportSend'), sent = document.getElementById('reportSent'), going = false;
+    var SAYS = { nothing: 'Tell us what happened first.', limited: 'That\u2019s a few today already. Try again tomorrow?', no: 'That didn\u2019t go. Your words are still here; try again in a moment.' };
+    function tell(why) { say.textContent = SAYS[why] || SAYS.no; say.hidden = false; }
+    if (form) {
+      words.addEventListener('input', function () { say.hidden = true; });
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (going) return;
+        if (!words.value.trim()) { tell('nothing'); words.focus(); return; }
+        going = true; say.hidden = true; sendBtn.textContent = 'Sending\u2026';
+        var done = function () { going = false; sendBtn.textContent = 'Send'; };
+        fetch(sheet.getAttribute('data-tell'), { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ words: words.value, details: body.textContent, place: global.SKRIBL_MODE === 'flip' ? 'flip' : 'pad' }) })
+          .then(function (r) { return r.json().catch(function () { return {}; }); })
+          .then(function (d) {
+            done();
+            if (!d.ok) return tell(d.error);
+            words.value = ''; form.hidden = true; sent.hidden = false;
+            var named = sent.querySelector('[data-named]'); if (named) named.hidden = !d.named;
+            sent.focus();
+          }, function () { done(); tell('no'); });
+      });
+      document.getElementById('reportDone').addEventListener('click', close);
+    }
+
     function open() {
       body.textContent = collect();
+      if (form) { form.hidden = false; sent.hidden = true; say.hidden = true; }
       if (sheet && window.SkriblSheetSwipe) window.SkriblSheetSwipe.cancelSlide(sheet);
       overlay.hidden = false;
       overlay.classList.add('open');
       if (window.SkriblModal) window.SkriblModal.open(sheet);
+      if (form) sheet.focus({ preventScroll: true });      // (calm: a phone's keyboard comes when the field is touched, not before)
     }
     function close() {
       // The dim fades as .open goes; the sheet eases down, then hides
@@ -227,7 +258,7 @@
     if (closeBtn) closeBtn.addEventListener('click', close);
     overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
     // A phone's bottom sheet swipes down like every other (lib/sheetswipe.js).
-    if (sheet && window.SkriblSheetSwipe) window.SkriblSheetSwipe.attach(sheet, { close: close });
+    if (sheet && window.SkriblSheetSwipe) window.SkriblSheetSwipe.attach(sheet, { handle: sheet.querySelector('.menu-handle'), close: close });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !overlay.hidden) close();
     });
