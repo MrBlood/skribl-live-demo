@@ -8768,7 +8768,7 @@ post does, and the page asks: signed, the name goes from the strip to the drawin
 corner; "I'll sign later", and the drawing draws itself, and nobody asks again. In
 Edit profile, any day: Your signature, Sign it yourself, or again, and Put the old
 one back. What is kept is every line as it was written, how wide the pen was and how
-quick (`social_signatures`, `signature.check`); what a page draws of it is made on
+quick (`POST /you/signature`, `social_signatures`, `signature.check`); what a page draws of it is made on
 the site and can be made again, better. A new one is on every drawing of theirs from
 the next page on, the old ones too.
 
