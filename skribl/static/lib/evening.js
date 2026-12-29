@@ -17,7 +17,7 @@
   // The hours: how far along, and the sky over the paper's head, past its middle, and at its foot. It begins as light with no colour in it, which changes nothing.
   var HOURS = [[0, [255, 255, 255], [255, 255, 255], [255, 255, 255]], [0.26, [239, 230, 255], [255, 228, 226], [255, 234, 204]], [0.5, [146, 125, 246], [247, 158, 203], [255, 199, 150]],
                [0.72, [62, 43, 164], [130, 83, 214], [217, 138, 200]], [1, [21, 15, 62], [36, 24, 100], [59, 38, 150]]];
-  var STAR = [250, 244, 255], SOME = 44, DUSK = 0.62, WRITES = 0.55;      // (how many stars that are nobody's letter; by when it is night; and from when the words are written)
+  var NIGHT = [59, 38, 150], STAR = [250, 244, 255], SOME = 44, DUSK = 0.62, WRITES = 0.55;      // (how many stars that are nobody's letter; by when it is night; and from when the words are written)
 
   // The same stars every time, and nobody's idea of a pattern.
   function any(i) { var v = Math.sin((i % 256) * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); }
@@ -138,7 +138,9 @@
   }
 
   global.SkriblWays = global.SkriblWays || {};
-  /* ms, back, stir, ease and dress are lib/inklift.js's; `ink` is what the words are written in there, and `ground` what lies under them: the night's own, at
-     its lightest (10 to 1). `from`: how far along the sky is dark enough that a name on it is a light one. `at`: the moment that is its small picture. beyond(host, ground, s, photo) is above. */
-  global.SkriblWays.evening = { ms: 3100, back: 0.6, stir: 0.17, ease: function (x) { return x; }, dress: dress, ink: '#f8f3ff', ground: [59, 38, 150], from: 0.46, at: 0.74, beyond: beyond };
+  /* ms, back, stir, ease and dress are lib/inklift.js's; `ink` is what the words are written in there, or their own. over(s, y, h): what lies over the
+     paper by then, `y` px down the `h` of it there is to see, for a name to be read on and, at 1, the words: here the night's own at its lightest (10 to 1),
+     once it is dark enough; null, and it is the paper.
+     `at`: the moment that is its small picture. beyond(host, ground, s, photo) is above. */
+  global.SkriblWays.evening = { ms: 3100, back: 0.6, stir: 0.17, ease: function (x) { return x; }, dress: dress, ink: '#f8f3ff', over: function (s) { return s > 0.46 ? NIGHT : null; }, at: 0.74, beyond: beyond };
 })(window);
