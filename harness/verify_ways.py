@@ -360,8 +360,10 @@ with sync_playwright() as pw:
     def _():
         payload = {k: v for k, v in drawing(HOUSE).items() if not k.startswith("thumb")}
         kept = {k: v for k, v in poem.items() if k != "as"}
+        # (What is said once has been: the tip that the name slides nudges it 22px and back, and a slow engine reads it on its way.)
+        told = lambda s: s.ctx.add_init_script("try { localStorage.setItem('skribl_hints_off_v1', '1'); } catch (e) {}")  # noqa: E731
         for where, path in (("the Pad", "/skribl-pad"), ("Flip", "/flip")):
-            s = See(b, **PHONE)
+            s = See(b, before=told, **PHONE)
             s.pg.goto(BASE + path)
             s.pg.wait_for_function(waits.EDITOR_UP)
             if where == "Flip":
