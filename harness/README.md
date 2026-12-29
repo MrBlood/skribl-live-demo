@@ -2257,7 +2257,8 @@ stays a sleep.
   second tab in Make's Pad and Flip and nowhere a
   drawing is made for something else, the Post sheet's "Goes with it" or "Just
   for me", the words read over on its picture, posted both ways, changed after,
-  and nothing let go of here until the answer says they are kept.
+  and nothing let go of here until the answer says they are kept; and Make's own
+  line for them (part 13).
   BLOOBPOST_ONLY=<n>[,<m>]; BLOOBPOST_ENGINE=webkit where there is one.
   AND READING THEM, `verify_bloobread.py`: on a post, Home, BloobToob, in full
   screen and on the page a link opens: who has the second tab at all, the ink

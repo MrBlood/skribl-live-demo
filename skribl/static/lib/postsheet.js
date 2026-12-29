@@ -1852,12 +1852,23 @@
       if (b && !b.classList.contains('on') && !b.disabled && !(wrapRow && wrapRow.hidden)) b.click();
     }
 
+    // ...or at who its words are for (a host's line for them, "Its words go with it · Change"): that row in sight, the keys on what is chosen.
+    function onWords() {
+      requestAnimationFrame(function () { requestAnimationFrame(function () {      // (after the sheet's own first focus)
+        if (overlay.hidden || !forRow || forRow.hidden) return;
+        forRow.scrollIntoView({ block: 'nearest' });
+        var b = forSeg.querySelector('button.on');
+        if (b) b.focus({ preventScroll: true });
+      }); });
+    }
+
     var handle = {
       open: open,
       press: press,
       straight: straight,
       lines: lines,
       onPaper: onPaper,
+      onWords: onWords,
       close: close,
       setState: setState,
       refuse: refuse,
