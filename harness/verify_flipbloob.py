@@ -43,6 +43,7 @@ import wave
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from assertions import make_check  # noqa: E402
+import browsing  # noqa: E402
 import pill  # noqa: E402
 import waits  # noqa: E402
 
@@ -833,7 +834,7 @@ with sync_playwright() as pw:
             s = stands[0]
             check("...a drawer comes in the keyboard's place, the bar and the pill where they were, the tools on the drawer standing still from one to the next, and the page never moves", s["bar"] == rest["bar"] and s["pressed"] == [True, True] and s["paper"][0] >= s["bar"][1] and not s["over"] and s["tray"][0] >= s["dock"][1] and s["tray"][1] <= 812 and all(x["page"] == [0, 402] for x in stands)
                   and max(x["dock"][0] for x in stands) - min(x["dock"][0] for x in stands) < 6, json.dumps(stands))
-            p.pg.click("#blInkBtn")
+            p.pg.click(browsing.way_in(p.pg, "blink"))
             waits.settle(p.pg, 700)
             check("...shut, everything is where it was", p.pg.evaluate(WHERE) == rest, json.dumps([rest, p.pg.evaluate(WHERE)]))
             said.append(p.pg.evaluate(PILL, "saved"))
@@ -1068,7 +1069,7 @@ with sync_playwright() as pw:
     def _():
         p = Flip(b)
         p.line(); p.page(); p.turn(); p.write()
-        p.pg.click("#blStyleBtn")
+        p.pg.click(browsing.way_in(p.pg, "blstyle"))
         waits.until(p.pg, "() => document.querySelector('#blStyles [data-style=\"yours\"]').getClientRects().length", "the styles")
         p.pg.click('#blStyles [data-style="yours"]')
         p.pg.wait_for_url("**letters=1**", timeout=15000)
@@ -1085,7 +1086,7 @@ with sync_playwright() as pw:
         # ...and where nothing tells the page that it is going (a phone may not), they are kept before it goes all the same.
         p = Flip(b, before=lambda g: g.add_init_script("for (const k of ['pagehide', 'visibilitychange', 'beforeunload', 'freeze']) addEventListener(k, (e) => e.stopImmediatePropagation(), true);"))
         p.turn(); p.write("Kept")
-        p.pg.click("#blStyleBtn")
+        p.pg.click(browsing.way_in(p.pg, "blstyle"))
         waits.until(p.pg, "() => document.querySelector('#blStyles [data-style=\"yours\"]').getClientRects().length", "the styles")
         p.pg.evaluate("() => { bloob.typed({ ...bloob.kept(), text: 'Kept on the way' }); document.querySelector('#blStyles [data-style=\"yours\"]').click(); }")
         p.pg.wait_for_url("**letters=1**", timeout=15000)

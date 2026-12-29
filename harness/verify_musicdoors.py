@@ -509,7 +509,7 @@ with sync_playwright() as pw:
         browsing.pad_drawer_close(pg); browsing.pad_drawer(pg, "music")
         reopened = pg.evaluate(WHERE)
         set_door(pg, "beat")
-        pg.click("#mediaTabPhoto"); pg.wait_for_timeout(300); pg.click("#mediaTabMusic"); pg.wait_for_timeout(300)
+        browsing.pad_drawer(pg, "photo"); browsing.pad_drawer(pg, "music")
         back = pg.evaluate(WHERE)
         shut = [None, "none", "0000"]
         check(f"{_n}: the doors start shut every time: on a load, the old remembered key too; the drawer opened again; Photo and back",
