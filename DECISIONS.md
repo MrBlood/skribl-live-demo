@@ -81652,3 +81652,27 @@ LEARNED.
 - THE BOX FILMS IN REAL TIME: a clip is filmed with nothing heavier beside it than a browser at `nice -n 15`.
 - A TEST THAT SAYS NO IN ANOTHER ENGINE (WORKING-AGREEMENTS, "A red in another engine is a fault"): sliding went in over one, and was wrong on every computer for an hour.
 - SQUASHED PIECES AND A BRANCH THAT HELD THEM ALL do not merge back by themselves: the last one's own difference is laid on main as it is (`git diff <where it left main> <its last own commit>`, `git apply -3`), and committed with both parents.
+
+## After v331 -- The tide, the second of the ways the words can come (Dec 29, written 2 to 3 AM; merged that day on the owner's yes, behind the same switch as evening)
+
+THE OWNER'S YES to the tide was given on "Yes or no" (Dec 28), one of six, "one at a time", evening first. It was made while the pieces before it were run whole and waited on their yes: it is shown after evening is, and not with it. ON DEC 29, about 11:11 AM, they asked "Did you put the tide in?": it was not in, and had not been asked for in that session; they were sent its film, ten seconds, and asked whether it might go in for their account only, with one small mend beside it (below). "Yes", a minute or two later.
+
+WHAT IT IS. Their name touched, the water comes in over the drawing from the foot of the paper to its head, two waves, the far one paler, each with a white edge; and goes out again from the words, which are on a paper washed clean, in their own ink. Touched again it comes in over them, and goes out from the drawing. Under three seconds each way. As the drawing is signed, one small wave laps at its foot.
+WHAT CHANGED FROM THE MOCK:
+- IT IS LAID OVER THE PICTURE, as evening is, so a photo has it: a coffee with a little boat in it goes under.
+- ONE SEA. In full screen it is the glass's, and not the paper's: painted once behind the paper and once on it, from one corner, so there is no seam where they meet.
+- NO DINGE. On dark paper the wet shine it leaves was grey; it is violet.
+- THE NAME'S INK TURNS AS THE WATER PASSES IT, and as quickly: at the pace of evening's it wore a violet haze on bare paper for a third of a second.
+WHAT A WAY SAYS OF ITSELF is one thing more general for it: what lies over the paper at each moment (`over(s, y, h)`), and nothing at the end, where evening has its night.
+FOUND BY IT, in evening: in full screen on a computer the controls' own fade lay over the night as a pale haze (mended there).
+
+CHECKED. `verify_tide.py`, twenty rows, on browsers at 2, 3 and 1.25 dots. SIXTEEN BREAKS, every one red; two got past at first, one because no motion had been asked by its end alone, one because what it broke could not be seen.
+AGAINST THE PILLARS: powerful, any drawing has a sea; playful, a wave; simple, one thing to touch; kind, it washes nothing away: the drawing is there when it goes out. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? One more way for their words to be theirs.
+IN THE iPHONE'S ENGINE (WebKit on GitHub): every row, at the first asking. WHOLE, ON GITHUB (52502470960, 7593014): 27 jobs green, every suite of the ways on both databases, and two rows elsewhere that a busy machine trips (evening's entry, above).
+RUN AGAIN ON THE DAY'S MAIN before it went in: its rows, the ways' and the rest are in its pull request.
+
+## After v331 -- The tip about sliding your name stands on the name (Dec 29, morning; the owner's "Yes", with the tide; for the owner alone)
+
+MAIN'S RUN AFTER #1603 (52574229986, 6f56eed4) WAS RED ON ONE ROW, `verify_nameplace` 6: on a computer the arrow of "Slide your name anywhere on it." stood 3px off the name. A GUESS MADE TO HAPPEN: the Post sheet comes up from 0.97 of its size there, and the tip waited for two frames that found the name in one place. On a machine held up as the sheet rose, two did, half way: held so on purpose, the arrow was 3, 9 and 11px off, and stayed there.
+MENDED: it asks the sheet itself whether it has stopped (`lib/postname.js` tell). A row of its own, on a computer and on a phone, the rise held half a second half way: red without the mend. (A phone's sheet only slides up, and the tip goes up with it.)
+FLIP: shared, the one Post sheet.

@@ -42,7 +42,7 @@
         if (B && B.of === of) return B;
         var as = K.written(), L = as && W ? W.lay(as, 0.11) : null, hue = N.laid(L), paper = N.dress();
         if (B && B.on) B.on.off();
-        box.hidden = false; box.textContent = ''; box.style.background = 'rgb(' + (hue ? global.SkriblWays[K.comes()].ground : paper).join() + ')';
+        box.hidden = false; box.textContent = ''; box.style.background = 'rgb(' + (hue ? global.SkriblWays[K.comes()].over(1) : paper).join() + ')';
         B = { of: of, box: box, laid: L, as: as, text: d.text, player: { state: me.state }, on: W ? W.on(box, { text: d.text, as: as }, { ink: global.SkriblPaperTabs && global.SkriblPaperTabs.ink(paper), wears: hue }) : null };
         B.view = box.querySelector('.bw-view');
         if (!W) { box.textContent = d.text; }
@@ -170,16 +170,18 @@
       });
     }
     // THAT IT SLIDES IS SAID ONCE, EVER (lib/hints.js), its arrow on the name, when the sheet has stopped rising: and the name slides a little and back, to
-    // show what is meant. Whatever is pressed next, it has been read.
+    // show what is meant. Whatever is pressed next, it has been read. (Stopped is asked of the sheet itself: on a machine held up as it rose, two frames
+    // found the name in one place half way, and the arrow stayed up to 11px off it.)
     var TIP = 'name-slides';
     function untell() { if (global.SkriblHints) global.SkriblHints.hide(TIP); }
     function tell() {
-      var last = null, H = global.SkriblHints;
+      var last = null, H = global.SkriblHints, sheet = name.closest('.menu-sheet');
+      function rising() { return !!(sheet && sheet.getAnimations && sheet.getAnimations().some(function (a) { return a.playState !== 'finished'; })); }
       if (H) (function look() {
         var r = name.getBoundingClientRect(), at = r.left + ' ' + r.top;
         if (name.hidden || !r.width || hold || want || N.flying()) return;
-        if (at !== last) { last = at; return void global.requestAnimationFrame(look); }
-        if (!H.show(TIP, 'Slide your name anywhere on it.', { under: name, into: name.closest('.menu-sheet') })) return;
+        if (at !== last || rising()) { last = at; return void global.requestAnimationFrame(look); }
+        if (!H.show(TIP, 'Slide your name anywhere on it.', { under: name, into: sheet })) return;
         doc.addEventListener('pointerdown', untell, { capture: true, once: true });
         var f = frame.getBoundingClientRect(), by = (r.left + r.width / 2 > f.left + f.width / 2 ? -22 : 22) + 'px ' + (r.top + r.height / 2 > f.top + f.height / 2 ? -7 : 7) + 'px';
         if (name.animate && !global.matchMedia('(prefers-reduced-motion: reduce)').matches) name.animate({ translate: ['0 0', by, by, '0 0'], offset: [0, .4, .55, 1] }, { duration: 1100, delay: 350, easing: 'ease-in-out' });

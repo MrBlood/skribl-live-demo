@@ -1,4 +1,4 @@
-"""A SITE OF ITS OWN, AND SOMEBODY ON IT IN A BROWSER, for the suites about a maker's name and the words behind it (verify_signed.py, verify_ways.py):
+"""A SITE OF ITS OWN, AND SOMEBODY ON IT IN A BROWSER, for the suites about a maker's name and the words behind it (verify_signed.py, verify_ways.py, verify_tide.py):
 two people, drawings made to be looked at, words written by the Pad itself, a page whose frames can be held, and a flight heard at each of them.
 
   Rows(prefix, suite)      its parts and its rows;  .part(n), .check, .end(n)
@@ -397,6 +397,24 @@ class Pen:
 
     def close(self):
         self.see.close()
+
+
+# How light a picture is all over; and a flight held by the page's own clock, `ms` on from where it was.
+light = lambda im: round(sum(im.convert("L").histogram()[k] * k for k in range(256)) / (im.width * im.height), 1)  # noqa: E731
+
+
+def held(s, ms):
+    """The page's frames held from here, a flight begun, and it `ms` on."""
+    s.pg.evaluate("() => { HOLD = true; }")
+    s.press()
+    s.until("!!E.querySelector('.skribl-lift')")
+    return on(s, ms)
+
+
+def on(s, ms):
+    s.pg.evaluate("(ms) => { for (let t = 0; t < ms; t += 16) frame(16); }", ms)
+    s.pg.wait_for_timeout(60)
+    return s
 
 
 def landing(s, there, by=60):
