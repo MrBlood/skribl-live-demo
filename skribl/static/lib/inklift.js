@@ -255,7 +255,7 @@
   function make(o) {
     var W = o.size[0], H = o.size[1], box = o.box, wide = o.wide || box.clientWidth, high = wide * H / W, dpr = Math.min(3, global.devicePixelRatio || 1), way = o.way || INK;
     dpr = Math.min(dpr, Math.sqrt(2.6e6 / (wide * high)));
-    var px = Math.round(wide * dpr), py = Math.round(high * dpr), s = 0, want = 0, clock = 0, raf = 0, last = 0, done = null, stage = null, now = null;
+    var px = Math.round(wide * dpr), py = Math.round(high * dpr), s = 0, want = 0, clock = 0, raf = 0, last = 0, before = 0, done = null, stage = null, now = null;
 
     function dress(aside) {
       stage = doc.createElement('div');
@@ -286,7 +286,9 @@
     function lost() { if (box.isConnected) return false; stirs = false; land(); return true; }
     function go(t) {
       if (lost()) return;
-      var d = Math.min(48, last ? t - last : 16); last = t;
+      // (One long frame is a hiccup, and is no jump: it is let go by. A machine that is slow all along is not, or a second would be five on it.)
+      var d = last ? t - last : 16, most = Math.max(48, before * 1.5);
+      last = t; before = d; d = Math.min(d, most);
       clock = clamp(clock + (want ? d : -d / way.back) / way.ms);
       if (clock === want) return land();
       put(way.ease(clock));
@@ -301,7 +303,7 @@
         if (raf && !stirs) return;
         if (stirs) { global.cancelAnimationFrame(raf); stirs = false; clock = when(s); }
         else { dress(); put(clock = 1 - side); }
-        last = 0;
+        last = before = 0;
         raf = global.requestAnimationFrame(go);
       },
       stir: function () {

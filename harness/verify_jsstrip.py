@@ -643,11 +643,11 @@ with sync_playwright() as sp:
           f"{_twb:,} B parsed: {', '.join(_tw)}")
     # ...AND ONE WITH ITS MAKER'S NAME ON IT (the signature, Dec 28): where the name stands and its ink, and the drawing's own
     # lines become its words; and, +426 B, that it is another one from the moment somebody signs it, its page still up. Loaded for
-    # such a drawing alone, and nobody pays for it who has the tabs. 24,068 measured.
+    # such a drawing alone, and nobody pays for it who has the tabs. 24,145 measured.
     _nm = re.findall(r"skribl_asset\([\"']([^\"']+\.js)[\"']\)", _named)
     _nmb = sum(len(strip_bytes((STATIC / f).read_bytes(), f)) for f in _nm)
     check("the modules a maker's name brings stay under their own ratchet",
-          sorted(_nm) == ["lib/inklift.js", "lib/signedname.js"] and _nmb <= 24_068,
+          sorted(_nm) == ["lib/inklift.js", "lib/signedname.js"] and _nmb <= 24_145,
           f"{_nmb:,} B parsed: {', '.join(_nm)}")
     # START-HERE concluded from a function count that reaching 153,600 needs a
     # separate player entry point, and the v199 handoff concluded from a

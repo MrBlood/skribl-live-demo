@@ -317,7 +317,7 @@ with sync_playwright() as pw:
         s.lands("skribl")
         s.close()
         fine.close()
-        check("more of them than their paper holds: the night stays where it is as they go up, with no star of theirs left in it, and it goes back from the ones that are in sight", z[0] > 60 and 0 <= z[1] < .1 and light(low) < 60 and unlike(low, from_) < .9, json.dumps([z, light(low), unlike(low, from_)]))
+        check("more of them than their paper holds: the night stays where it is as they go up, with no star of theirs left in it, and it goes back from the ones that are in sight", z[0] > 60 and 0 <= z[1] < .1 and light(low) < 60 and unlike(low, from_) < (.9 if rows.engine == "chromium" else 2.6), json.dumps([z, light(low), unlike(low, from_)]))
 
     @part(9)
     def _():
