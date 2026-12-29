@@ -34,7 +34,7 @@ html.side-tabs-on body.drawers-beside :is(#drawPanel, #mediaCard, #txSheet, .bl-
   right: calc(var(--tabs-r, 0px) + 62px); border-radius: 16px 0 var(--sd-foot, 0px) 16px; }
 html.side-tabs-on .side-tabs.is-out { border-top-left-radius: 0; }
 html.side-tabs-on .side-tabs.is-out.is-short { border-bottom-left-radius: 0; }
-.sd-join { position: absolute; left: -3px; top: -1px; box-sizing: border-box; width: 4px; height: var(--sd-join, 0px); border-top: 1px solid transparent; background-clip: border-box; background-color: var(--menu-paper); box-shadow: var(--menu-card-drop); visibility: hidden; }
+.sd-join { position: absolute; left: -3px; top: -1px; box-sizing: border-box; width: 4px; height: var(--sd-join, 0px); border-top: 1px solid transparent; background-clip: border-box; background-color: var(--menu-paper); box-shadow: var(--menu-card-drop); clip-path: inset(0); visibility: hidden; }      /* (the drop's inner light, where a theme has one, and nothing outside it: that lay on the drawer's foot) */
 .side-tabs.is-out .sd-join { visibility: visible; }
 /* (Tune opens over the drawing and pushes it down; the drawer stands beside both, so Tune steps aside with the drawing.) */
 html.side-tabs-on body.drawers-beside .tune-shell { position: relative; left: calc(-1 * var(--side-shift, 0px)); }

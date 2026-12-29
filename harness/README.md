@@ -1245,6 +1245,17 @@ stays a sleep.
   `DRAWERSTAYS_ONLY=pad,flip,fade,pick` runs a part. Eleven breaks, each red
   by its own rows; the pick's rows also red on a phone without the page
   going on to show the drawer whole.
+- `verify_sidetabs.py` — the tabs down a computer's side (DECISIONS.md, "The
+  side tabs, built"; lib/sidetabs.js), on the Pad and on Flip: in which windows
+  they stand, and that everything is where it was in the others; a press each
+  for Pen, Text, Photo and Music, and for the words' own three; one piece with
+  the drawer that is out, read off the screen dot by dot; the row's own colors;
+  that they never move, not for Tune; the edge of the window beside them; what is
+  in the hand after; their dots; how they recede; a window made narrower with
+  one out; every frame of the first second, and a press before their script has
+  come; their help. `SIDETABS_PART=1,2` runs a part. AND A SUITE THAT OPENS A
+  DRAWER BY ITS BUTTON asks `browsing.way_in(page, "photo")` which one this
+  window has, or lets `browsing.pad_drawer` press it.
 - `verify_drawfull.py` — draw in full screen, on a desk (the owner's A, "All
   yes", built on B; lib/drawfull.js), on both editors. On a 1920x945 window,
   light and dark, the dock ends with the button, after Magnify, drawn at

@@ -61,9 +61,10 @@
     }
     ctl.open(name);
   }
-  // The tab level with a press in the strip by the window's side, or null.
+  // The tab level with a press in the strip by the window's side, or null. (The strip is the page's own ground: the root where a scrollbar's room is kept,
+  // and whatever row of the page reaches there where none is, as on a tablet.)
   function level(e) {
-    if (e.target !== root || !shown()) return null;
+    if (e.clientX < global.innerWidth - 16 || !shown() || (e.target !== root && e.target.closest && e.target.closest('button, a, input, canvas, .side-tabs, [role="dialog"], [role="region"]'))) return null;
     var r = el.getBoundingClientRect();
     if (e.clientX < r.right || e.clientY < r.top || e.clientY > r.bottom) return null;
     return tabs.filter(function (t) { var b = t.getBoundingClientRect(); return getComputedStyle(t.parentNode).visibility !== 'hidden' && e.clientY >= b.top - 1 && e.clientY <= b.bottom + 1; })[0] || null;
@@ -88,13 +89,13 @@
   function attach(o) {
     if (ctl || !o || !o.ctl || !o.ctl.watch) return;
     ctl = o.ctl;
-    if (global.ResizeObserver) seen = new ResizeObserver(measure);
+    if (global.ResizeObserver) { seen = new ResizeObserver(measure); seen.observe(el); }      // (themselves too: three tabs are shorter than four, and come to it by a glide)
     ctl.watch(told);
     el.addEventListener('click', function (e) { var t = e.target.closest('.sd-tab'); if (t) press(t); });
     // (As the tab's own click, so what holds a tab back hears it: a draw-back's Photo and Music, lib/drawback.js.)
     doc.addEventListener('click', function (e) { var t = level(e); if (t) t.click(); });
     // (And the hand says so there, as it does on the tab.)
-    root.addEventListener('pointermove', function (e) { var on = e.target === root && !!level(e); if (on !== (root.style.cursor === 'pointer')) root.style.cursor = on ? 'pointer' : ''; }, { passive: true });
+    root.addEventListener('pointermove', function (e) { var on = !!level(e); if (on !== (root.style.cursor === 'pointer')) root.style.cursor = on ? 'pointer' : ''; }, { passive: true });
     [].forEach.call(el.querySelectorAll('[data-mirrors]'), mirror);
     new MutationObserver(function () { if (doc.body.classList.contains('on-bloob')) icons(); }).observe(doc.body, { attributes: true, attributeFilter: ['class'] });
     // (A press from before this file came, once the rest of the page's have: Text's is one of them.)

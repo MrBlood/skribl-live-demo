@@ -13,13 +13,20 @@ drawer opens below as before, and phones don't change.
 
 On the Pad (How it works' cat) and Flip (its bouncing ball):
 
+  THE TABS DOWN THE SIDE (lib/sidetabs.js, the owner's own idea, Dec 28)
+  stand in a computer's window since: there a drawer is flush with them and
+  has no tab of its own. What they are and do is verify_sidetabs.py's; here
+  a drawer's place is read off whichever is at its right (flank, below), and
+  THE DRAWER'S TAB is asked for in a window with no room for them.
+
   BESIDE: each drawer opened is a column at the drawing's right, 392px,
-  ending 16px in from where a drawer held to the screen can end (the page
-  keeps a scrollbar's gutter at each edge), its top level with the
+  flush with the tabs, or, where there are none, ending 16px in from where a
+  drawer held to the screen can end (the page keeps a scrollbar's gutter at
+  each edge), its top level with the
   drawing's; the drawing whole on the screen at its own size, 16px clear of
-  the drawer's tab at least (24px out of it); the page not scrolled.
+  it at least, or of its tab (24px out of it); the page not scrolled.
   ONLY AS FAR AS NEEDED: the drawing slides left until it ends 16px from the
-  drawer's tab, and no further (none where there is room: Flip at 1920px);
+  drawer (or its tab), and no further (none where there is room: Flip at 1920px);
   the header stays; what sits under the drawing (the Pad's dock; Flip's page
   strip and dock) slides with it, by as much; the pen's drawer closed, all
   of it is back where it was.
@@ -71,7 +78,8 @@ Drawer mock, after "why is the drawer opening on the bottom?"):
 
 THE DRAWER'S TAB (the owner's "All yes on A", Nov 26, to the Drawer Tab
 mock, after "Put a tab on the drawer in addition to clicking pen again (and
-other drawers)"), the Pad and Flip on a 1366x768 desk:
+other drawers)"), the Pad and Flip in a 1000x500 window, which is too short
+for the tabs down the side (a computer's on Dec 28; until then, 1366x768):
 
   ON ITS EDGE: with Pen, Photo, Music or Text beside the drawing, the drawer
   wears a tab on its edge facing the drawing, 22px below its top, 24x56,
@@ -107,9 +115,10 @@ Elsewhere:
   a phone held sideways (874x402), each with touch, open it beside, the
   drawing whole and nothing scrolled; the tab is 44px to a finger (its
   band reaching 20px toward the drawing), and a tap at its band's far
-  end closes the drawer.
-  A RESIZE DECIDES AGAIN: open beside, the window narrowed: below, the tab
-  gone; widened again: beside, the tab back.
+  end closes the drawer. (The first two have the tabs down the side now,
+  each 44px or more to a finger, and a tap on the open one's closes it.)
+  A RESIZE DECIDES AGAIN: open beside, the window narrowed: below, no tab of
+  either kind; widened again: beside, the tabs down the side back.
   THE TOOLS TRAY stays as it is: never beside, no tab, the page never moved.
 
 Every row was shown red by breaking one part and green as built: DECISIONS.md,
@@ -154,6 +163,12 @@ ED = {
 # size; it gives them up, as ROOM FOR THE DRAWER says, below. A window 26px shorter has the paper it had.)
 DESKS = ((1440, 874), (1536, 864), (1920, 1080))
 SIDE_W, EDGE, TAB = 392, 16, 24       # the drawer's width, its gap, and its tab (lib/drawers.js SIDE_TAB)
+SMALL = (1000, 500)                   # beside, and no room for the tabs down the side (they ask for 520): the drawer has its own
+
+
+def flank(g):
+    """What a drawer beside has at its right, and at its left: the tabs down the side and nothing, or its own gap and its own tab."""
+    return (g["R"] - g["tabs"][0], 0) if g["tabs"] else (EDGE, TAB)
 
 # The drawing, the open drawer, the header and what slides, as they are now.
 LOOK = """([cv, move]) => {
@@ -163,6 +178,7 @@ LOOK = """([cv, move]) => {
            side: open ? open.classList.contains('drawer-side') : false, scrollY: scrollY, W: document.documentElement.clientWidth, H: innerHeight,
            R: (() => { const p = document.createElement('div'); p.style.cssText = 'position:fixed;top:0;right:0;width:0;height:0';
                        document.body.appendChild(p); const x = p.getBoundingClientRect().left; p.remove(); return x; })(),
+           tabs: document.documentElement.classList.contains('side-tabs-on') ? r(document.getElementById('sideTabs')) : null,
            header: r(document.querySelector('.header')), moved: move.map(s => r(document.querySelector(s))) }; }"""
 
 
@@ -278,38 +294,40 @@ with sync_playwright() as pw:
                     back = look(q, ed)
             c.close()
             cr, W, H, R = rest["canvas"], rest["W"], rest["H"], rest["R"]
-            # The drawer ends EDGE in from where a drawer held to the screen
-            # can end (R: the page keeps a scrollbar's gutter at each edge);
-            # its tab stands TAB out of it, and the drawing EDGE clear of that.
-            want = max(0, SIDE_W + TAB + 2 * EDGE - (R - (cr[0] + cr[2])))
+            # The drawer ends at the tabs, or EDGE in from where a drawer held
+            # to the screen can end (R: the page keeps a scrollbar's gutter at
+            # each edge); there its tab stands TAB out of it; and the drawing
+            # is EDGE clear of what is at its left.
+            right, own = flank(rest)
+            want = max(0, right + SIDE_W + own + EDGE - (R - (cr[0] + cr[2])))
             # IN FLIP THE PAGES ARE IN THE COLUMN TOO (the owner, Dec 10; FLIP'S STRIP UNDER THE DRAWING, below): it slides until the strip as well ends
             # EDGE short of the drawer, and where the strip is the wider of the two, the strip decides (1536x864 since the paper has two tabs, Dec 27).
             st0 = rest["moved"][0] if ed == "Flip" else None
-            strip = max(0, SIDE_W + 2 * EDGE - (R - (st0[0] + st0[2]))) if st0 else 0
+            strip = max(0, right + SIDE_W + EDGE - (R - (st0[0] + st0[2]))) if st0 else 0
             decides, want = strip > want + 1.5, max(want, strip)
 
             def placed(g):
                 cv, d = g["canvas"], g["drawer"]
                 return (g["beside"] and g["side"] and d is not None and abs(d[2] - SIDE_W) <= 1
-                        and d[0] >= cv[0] + cv[2] + TAB + EDGE - 1 and abs(d[0] + d[2] - (R - EDGE)) <= 1 and abs(d[1] - cv[1]) <= 1
-                        and d[1] + d[3] <= H + 1 and cv[0] >= 0 and cv[0] + cv[2] <= W and cv[1] >= 0 and cv[1] + cv[3] <= H
+                        and d[0] >= cv[0] + cv[2] + own + EDGE - 1 and abs(d[0] + d[2] - (R - right)) <= 1 and abs(d[1] - cv[1]) <= 1
+                        and g["tabs"] == rest["tabs"] and d[1] + d[3] <= H + 1 and cv[0] >= 0 and cv[0] + cv[2] <= W and cv[1] >= 0 and cv[1] + cv[3] <= H
                         and abs(cv[2] - cr[2]) <= 1 and abs(cv[3] - cr[3]) <= 1 and g["scrollY"] == 0)
             check(f"{ed} {size[0]}x{size[1]}: Pen, Photo, Music and Text each open beside the drawing, 392px at its right, its top"
-                  " level with the drawing's, inside the screen; the drawing whole on the screen at its own size; the page not scrolled",
+                  " level with the drawing's, inside the screen; the drawing whole on the screen at its own size; the page not scrolled; the tabs down the side where they were",
                   all(placed(g) for g in got.values()),
                   json.dumps({"rest": cr, **{k: [g["beside"], g["canvas"], g["drawer"], g["scrollY"]] for k, g in got.items()}})[:700])
             g = got["draw"]
             slid = cr[0] - g["canvas"][0]
             # Only as far as needed: slid, the drawing ends EDGE from the
-            # drawer's tab; not slid, it already ended that far from it or more.
-            gap = g["drawer"][0] - TAB - (g["canvas"][0] + g["canvas"][2]) if g["drawer"] else None
+            # drawer (or its tab); not slid, it already ended that far from it or more.
+            gap = g["drawer"][0] - own - (g["canvas"][0] + g["canvas"][2]) if g["drawer"] else None
             far = gap is not None and ((slid > 0.5 and (gap >= EDGE - 1.5 if decides else abs(gap - EDGE) <= 1.5)) or (abs(slid) <= 0.5 and gap >= EDGE - 1))
             if decides:
                 short = g["drawer"][0] - (g["moved"][0][0] + g["moved"][0][2])
                 far = far and abs(short - EDGE) <= 1.5
             moved_ok = all(m0 and m1 and abs((m0[0] - m1[0]) - slid) <= 1 for m0, m1 in zip(rest["moved"], g["moved"]))
             same = lambda u, v: u is not None and v is not None and all(abs(x - y) <= 0.5 for x, y in zip(u, v))
-            ends = f"the strip under it ends {EDGE}px from the drawer" if decides else f"it ends {EDGE}px from the drawer's tab" if want else f"it has {EDGE}px or more already"
+            ends = f"the strip under it ends {EDGE}px from the drawer" if decides else f"it ends {EDGE}px from the drawer" if want else f"it has {EDGE}px or more already"
             check(f"{ed} {size[0]}x{size[1]}: the drawing slides left only as far as the drawer needs ({want:.0f}px here: {ends}),"
                   " what sits under it with it by as much; the header stays; closed, everything is back",
                   far and abs(slid - want) <= 1.5 and moved_ok and rest["header"] == g["header"] and back is not None
@@ -502,17 +520,18 @@ with sync_playwright() as pw:
         back = look(q, "Pad")
         c.close()
         cr, cv, d, R, H = rest["canvas"], g["canvas"], g["drawer"], rest["R"], rest["H"]
-        most = R - SIDE_W - TAB - 3 * EDGE                # the widest a drawing beside a drawer (and its tab) can be
+        right, own = flank(rest)
+        most = R - right - SIDE_W - own - 2 * EDGE        # the widest a drawing beside a drawer (and the tabs, or its own) can be
         dock = g["moved"][0]
-        ok = (g["beside"] and g["side"] and d is not None and abs(d[2] - SIDE_W) <= 1 and abs(d[0] + d[2] - (R - EDGE)) <= 1
-              and abs(d[1] - cv[1]) <= 1 and cv[0] >= EDGE - 1 and abs(d[0] - TAB - (cv[0] + cv[2]) - EDGE) <= 1.5
+        ok = (g["beside"] and g["side"] and d is not None and abs(d[2] - SIDE_W) <= 1 and abs(d[0] + d[2] - (R - right)) <= 1 and flank(g) == (right, own)
+              and abs(d[1] - (g["tabs"][1] if own == 0 else cv[1])) <= 1 and cv[0] >= EDGE - 1 and abs(d[0] - own - (cv[0] + cv[2]) - EDGE) <= 1.5
               and cv[1] >= 0 and cv[1] + cv[3] <= H and g["scrollY"] == 0
               and cr[2] > most and most - 6 <= cv[2] <= most + 1 and cv[2] >= 0.72 * cr[2]
               and abs(cv[2] / cv[3] - cr[2] / cr[3]) < 0.01 and abs((dock[0] + dock[2] / 2) - (cv[0] + cv[2] / 2)) <= 2
               and not back["beside"] and all(abs(x - y) <= 0.5 for x, y in zip(back["canvas"], cr)))
         check(f"Pad {size[0]}x{size[1]}, a 16:9 drawing too wide to sit beside a drawer ({cr[2]}px, the most beside one {most}px):"
               " the drawer opens beside it all the same, the drawing a little smaller, the least it needs and never past three"
-              " quarters, its shape kept, whole on the screen, the drawer level with its top, its tab 16px clear of it, the dock"
+              " quarters, its shape kept, whole on the screen, the drawer level with its top (or with the tabs down the side), 16px clear of it or of its tab, the dock"
               " under its middle; closed, the drawing is its own size again where it was",
               ok, json.dumps({"rest": cr, "open": [g["beside"], cv, d, dock, g["scrollY"]], "most": most, "back": back["canvas"]})[:700])
     c, q = boot(b, "Pad", (1366, 768), load=False, shape=WIDE)
@@ -642,7 +661,7 @@ with sync_playwright() as pw:
         t, d = q.evaluate(TABLOOK), look(q, ed)["drawer"]
         return t.get("tab") or ([d[0] - TAB, d[1] + 22, TAB, 56] if d else [EDGE, EDGE, 1, 1])
     for ed in ED:
-        c, q = boot(b, ed, (1366, 768))
+        c, q = boot(b, ed, SMALL)
         rest = look(q, ed)
         got = {}
         for name in ("draw", "photo", "music", "text"):
@@ -662,7 +681,7 @@ with sync_playwright() as pw:
                     and abs(t["tab"][2] - TAB) <= 0.5 and abs(t["tab"][3] - 56) <= 0.5
                     and abs(t["tab"][0] + t["tab"][2] - t["drawer"][0]) <= 0.5 and abs(t["tab"][1] - (t["drawer"][1] + 22)) <= 0.5
                     and (abs(gap - EDGE) <= 1.5 or slid_on) and abs(cv[2] - rest["canvas"][2]) <= 1)
-        check(f"{ed} 1366x768: with Pen, Photo, Music or Text beside the drawing, the drawer wears a tab on its edge facing the"
+        check(f"{ed} 1000x500: with Pen, Photo, Music or Text beside the drawing, the drawer wears a tab on its edge facing the"
               " drawing, 22px below its top, 24x56, ending where the drawer begins: a button named \"Close the drawer\", painted,"
               " just before the drawer in the page's order; the drawing, its own size, slides on to end 16px from the tab"
               + (", or further where its strip must end 16px short of the drawer" if ed == "Flip" else ""),
@@ -676,13 +695,13 @@ with sync_playwright() as pw:
     from PIL import Image
     for ed in ED:
         for scheme in ("dark", "light"):
-            cx = b.new_context(viewport={"width": 1366, "height": 768}, device_scale_factor=2, color_scheme=scheme)
+            cx = b.new_context(viewport={"width": SMALL[0], "height": SMALL[1]}, device_scale_factor=2, color_scheme=scheme)
             q = cx.new_page()
             browsing.goto(q, BASE, ED[ed]["route"])
             q.wait_for_function(ED[ed]["ready"], timeout=20000)
             q.evaluate("() => { window.SkriblHints && SkriblHints.hide && SkriblHints.hide(); }")
             open_(q, ed, "draw")
-            q.mouse.move(5, 760)
+            q.mouse.move(5, 490)
             q.wait_for_timeout(300)
             t = q.evaluate(TABLOOK)
             im = Image.open(BytesIO(q.screenshot())).convert("RGB")
@@ -744,7 +763,7 @@ with sync_playwright() as pw:
     AFTER = """() => ({ leaving: !!document.querySelector('.drawer-leaving'), inert: [...document.querySelectorAll('#drawPanel, #mediaCard, #txSheet, .drawer-tab')].some(e => e.inert),
                        styled: [...document.querySelectorAll('#drawPanel, #mediaCard, #txSheet, #photoPanel, #musicPanel')].some(e => e.style.display || e.style.height) })"""
     for ed in ED:
-        c, q = boot(b, ed, (1366, 768))
+        c, q = boot(b, ed, SMALL)
         rest = look(q, ed)["canvas"]
         open_(q, ed, "draw")
         tb = where_tab(q, ed)
@@ -785,7 +804,7 @@ with sync_playwright() as pw:
               and gone and not aft["leaving"] and not aft["inert"] and not aft["styled"],
               json.dumps({"clock": clk, "frames": [[round(f["t"]), f["drawn"], round(f["op"], 3), round(f["x"], 1), f["tab"]] for f in fr[:16]],
                           "gone": gone, "after": aft})[:1100])
-        c, q = boot(b, ed, (1366, 768), reduce=True)
+        c, q = boot(b, ed, SMALL, reduce=True)
         open_(q, ed, "draw")
         tb = where_tab(q, ed)
         q.evaluate(EXIT, [ED[ed]["cv"], 200])
@@ -804,7 +823,7 @@ with sync_playwright() as pw:
       const f = [...d.querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])')].find(e => !e.disabled && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
       f.focus(); return document.activeElement === f; }"""
     for ed in ED:
-        c, q = boot(b, ed, (1366, 768))
+        c, q = boot(b, ed, SMALL)
         keys = {}
         for name, own in (("draw", "penToolBtn"), ("music", "mediaOpenBtn")):
             open_(q, ed, name)
@@ -823,16 +842,16 @@ with sync_playwright() as pw:
     # Under the mouse the tab takes a paper control's highlight, solid (it covers the drawer's line where they meet).
     HOVERBG = "() => { const t = document.querySelector('.drawer-tab'); return t ? getComputedStyle(t, '::before').backgroundColor : null; }"
     for ed in ED:
-        c, q = boot(b, ed, (1366, 768))
+        c, q = boot(b, ed, SMALL)
         open_(q, ed, "draw")
-        q.mouse.move(5, 760)
+        q.mouse.move(5, 490)
         q.wait_for_timeout(300)
         at_rest = q.evaluate(HOVERBG)
         tb = where_tab(q, ed)
         q.mouse.move(tb[0] + tb[2] / 2, tb[1] + tb[3] / 2)
         q.wait_for_timeout(400)
         lit = q.evaluate(HOVERBG)
-        q.mouse.move(5, 760)
+        q.mouse.move(5, 490)
         q.wait_for_timeout(400)
         again = q.evaluate(HOVERBG)
         c.close()
@@ -852,7 +871,7 @@ with sync_playwright() as pw:
       return { on: document.body.classList.contains(cls), shown: !!t && !t.hidden, clicks: t ? getComputedStyle(t).pointerEvents : null,
                dim: m ? +getComputedStyle(m).opacity : null, rest: +getComputedStyle(document.body).getPropertyValue('--drawer-rest') }; }"""
     for ed in ED:
-        c, q = boot(b, ed, (1366, 768))
+        c, q = boot(b, ed, SMALL)
         open_(q, ed, "draw")
         before = q.evaluate(RESTING, PLAY[ed][1])
         q.click(PLAY[ed][0])
@@ -870,6 +889,12 @@ with sync_playwright() as pw:
     TABBAND = """() => { const t = document.querySelector('.drawer-tab'); if (!t || t.hidden || !t.getClientRects().length) return null;
       const r = t.getBoundingClientRect(), y = r.top + r.height / 2, at = (x) => { const e = document.elementFromPoint(x, y); return !!e && (e === t || t.contains(e)); };
       return { w: Math.round(r.width), far: at(r.left - 18), beyond: at(r.left - 26), x: r.left - 18, y }; }"""
+    SIDEBAND = """() => { const t = document.querySelector('#sideTabs .sd-tab[aria-expanded="true"]'); if (!t || !t.getClientRects().length) return null;
+      const r = t.getBoundingClientRect(), s = t.parentNode.parentNode.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const at = (a, b) => { const e = document.elementFromPoint(a, b); return !!e && (e === t || t.contains(e)); };
+      let up = 0, down = 0; while (at(x, y - up - 1)) up++; while (at(x, y + down + 1)) down++;
+      let left = 0, right = 0; while (at(x - left - 1, y)) left++; while (at(x + right + 1, y)) right++;
+      return { w: left + right + 1, h: up + down + 1, x: r.left + 3, y: r.top + 3 }; }"""
     for label, size, kw in (("the Surface held as a tablet (1368x912, a finger)", (1368, 912), {"touch": True}),
                             ("a tablet held sideways (1180x820, a finger)", (1180, 820), {"touch": True}),
                             ("a phone held sideways (874x402)", (874, 402), {"phone": True})):
@@ -877,11 +902,12 @@ with sync_playwright() as pw:
             c, q = boot(b, ed, size, **kw)
             open_(q, ed, "draw")
             g = look(q, ed)
-            band = q.evaluate(TABBAND)
+            tabbed = bool(g["tabs"])
+            band = q.evaluate(SIDEBAND if tabbed else TABBAND)
             whole = bool(g["canvas"]) and g["canvas"][0] >= 0 and g["canvas"][1] >= 0 and g["canvas"][0] + g["canvas"][2] <= g["W"] + 0.5 \
                 and g["canvas"][1] + g["canvas"][3] <= g["H"] + 0.5
             closed = None
-            if band and band["far"]:
+            if band and band.get("far", tabbed):
                 q.touchscreen.tap(band["x"], band["y"])
                 q.wait_for_timeout(700)
                 closed = not look(q, ed)["beside"] and q.evaluate(TABHIDDEN)
@@ -889,6 +915,10 @@ with sync_playwright() as pw:
             check(f"{ed}, {label}: the drawer opens beside the drawing, the drawing whole on the screen and nothing scrolled",
                   g["beside"] and g["side"] and whole and g["scrollY"] == 0,
                   json.dumps({"beside": g["beside"], "canvas": g["canvas"], "drawer": g["drawer"], "scrolled": g["scrollY"], "W": g["W"], "H": g["H"]}))
+            if tabbed:
+                check(f"{ed}, {label}: the drawer's tab down the side is 44px or more to a finger, both ways, and a tap at its corner closes the drawer",
+                      bool(band) and band["w"] >= 44 and band["h"] >= 44 and closed is True, json.dumps({"band": band, "closed": closed}))
+                continue
             check(f"{ed}, {label}: the tab is 44px to a finger (its band 20px toward the drawing, no further) and a tap at its far end closes the drawer",
                   bool(band) and band["far"] and not band["beyond"] and closed is True,
                   json.dumps({"band": band, "closed": closed}))
@@ -908,7 +938,7 @@ with sync_playwright() as pw:
     for ed in ED:
         c, q = boot(b, ed, (1440, 900))
         open_(q, ed, "draw")
-        a = look(q, ed)["beside"]
+        a = look(q, ed)
         q.set_viewport_size({"width": 800, "height": 800})
         q.wait_for_timeout(900)
         g = look(q, ed)
@@ -924,10 +954,10 @@ with sync_playwright() as pw:
         tray = q.evaluate("() => { const t = document.getElementById('toolTray'); return !!t && !t.hidden && getComputedStyle(t).position; }")
         tabs.append(q.evaluate(TABHIDDEN))
         c.close()
-        check(f"{ed}: opened beside, the window narrowed to 800 puts the drawer below, its tab gone; widened again, beside, the tab back",
-              a and not g["beside"] and g["drawer"] is not None and g["drawer"][1] > g["canvas"][1] + g["canvas"][3] - 1 and z["beside"]
-              and tabs[0] and not tabs[1],
-              json.dumps({"wide": a, "narrow": [g["beside"], g["canvas"], g["drawer"]], "again": z["beside"], "tab hidden": tabs[:2]}))
+        check(f"{ed}: opened beside, the window narrowed to 800 puts the drawer below and the tabs down the side away; widened again, beside, the tabs back where they were",
+              a["beside"] and a["tabs"] and not g["beside"] and g["tabs"] is None and g["drawer"] is not None and g["drawer"][1] > g["canvas"][1] + g["canvas"][3] - 1
+              and z["beside"] and z["tabs"] == a["tabs"] and tabs[0] and tabs[1],
+              json.dumps({"wide": [a["beside"], a["tabs"]], "narrow": [g["beside"], g["tabs"], g["canvas"], g["drawer"]], "again": [z["beside"], z["tabs"]], "tab hidden": tabs[:2]}))
         check(f"{ed}: the tools tray is never beside, has no tab, and opens with the page where it was",
               not t["beside"] and tray and tray != "fixed" and t["scrollY"] == 0 and tabs[2],
               json.dumps({"tray": tray, "beside": t["beside"], "y": t["scrollY"], "tab hidden": tabs[2]}))

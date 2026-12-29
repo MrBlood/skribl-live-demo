@@ -161,23 +161,24 @@
    *   ASKED OF WHERE THE TWO ARE LAID OUT, never of where a glide has the paper this moment: asked mid-glide, of a paper still small, a narrow window's
    * drawer closed and the tabs came. And one answer for one window: a pixel's rounding does not take them away as a drawer opens.
    *   WHERE: 10px from the window's own side, which is what the page keeps there for a scrollbar where it keeps it (and a px short of that strip, which cuts
-   * off what is painted past it: their own line); and at the header's foot, where the paper's top is, so they stand still when Tune opens between the two and the
-   * drawing goes down. */
+   * off what is painted past it: their own line); and level with the top the paper has in its row when nothing is open over it, so they stand still when Tune
+   * opens there, or a name is being changed, and the drawing goes down. */
   var SIDE = { drawer: 392, tabs: 62, air: 10, gap: 16, least: 0.72 }, asked = null;
   function tabs(paper, row, off) {
     var root = global.document.documentElement, W = root.getBoundingClientRect().right, on = false;
     if (global.document.getElementById('sideTabs') && paper && row && paper.offsetWidth) {
-      var r = row.getBoundingClientRect(), left = r.left + (off || 0), w = paper.offsetWidth, x = 0, y = 0;
-      for (var e = paper; e && e !== row && row.contains(e); e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+      var r = row.getBoundingClientRect(), left = r.left + (off || 0), w = paper.offsetWidth, x = 0;
+      for (var e = paper; e && e !== row && row.contains(e); e = e.offsetParent) x += e.offsetLeft;
       var air = Math.max(1, SIDE.air - (global.innerWidth - W)), edge = W - air - SIDE.tabs, right = left + x + w;
       on = global.innerWidth >= 900 && global.innerHeight >= 520 && right + SIDE.gap <= edge && edge - SIDE.drawer - 2 * SIDE.gap >= SIDE.least * w;
       var win = global.innerWidth + 'x' + global.innerHeight;
       if (asked && asked.win === win && Math.abs(asked.w - w) <= 2 && Math.abs(asked.right - right) <= 2) on = asked.on;
       asked = { win: win, w: w, right: right, on: on };
       if (on) {
-        var head = global.document.querySelector('.header'), foot = head ? head.getBoundingClientRect().bottom + (global.pageYOffset || 0) : r.top + (global.pageYOffset || 0) + y;
+        var top = r.top + (global.pageYOffset || 0) + (parseFloat(global.getComputedStyle(row).paddingTop) || 0);
+        for (var s = row.previousElementSibling; s && !s.matches('.header'); s = s.previousElementSibling) if (/^(static|relative)$/.test(global.getComputedStyle(s).position)) top -= s.getBoundingClientRect().height;
         root.style.setProperty('--tabs-r', air + 'px');
-        root.style.setProperty('--tabs-top', Math.round(foot) + 'px');
+        root.style.setProperty('--tabs-top', Math.round(top) + 'px');
       }
     }
     root.classList.toggle('side-tabs-on', on);
