@@ -29,17 +29,10 @@ import sys
 
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 
-from namesite import (app, Asks, BASE, contrast, cookie, db, DESK, drawing, HOUSE, Image, INK, juno, line, near, new_person_id, NIGHT, OWN, owner, PAPER, Pen, Person, PHONE, photo, POEM, post, RED, rgb, Rows, security, See, signature, SQUARE, still, sync_playwright, TALL, unlike, url, utcnow, VIOLET, waits, WIDE)  # noqa: E402
+from namesite import (app, Asks, BASE, contrast, cookie, db, DESK, drawing, HOUSE, Image, INK, juno, line, near, new_person_id, NIGHT, OWN, owner, PAPER, Pen, Person, PHONE, photo, POEM, post, RED, rgb, Rows, security, See, signature, SQUARE, STAND, still, sync_playwright, TALL, unlike, url, utcnow, VIOLET, waits, WIDE)  # noqa: E402
 
 rows = Rows("SIGNED", __file__)
 part, check = rows.part, rows.check
-
-# Where the name is, and all it could be in the way of; `hit`, what a finger in the middle of it, and at each end of it, comes down on.
-STAND = """() => { const n = T.querySelector('svg').getBoundingClientRect(), f = E.getBoundingClientRect(), a = getComputedStyle(T, '::after'), r = T.getBoundingClientRect(), v = (e) => { const c = e && e.getClientRects()[0]; return c && c.width && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > .05 ? c : null; };
-  const veil = E.querySelector('.skribl-inline-veil'), pill = E.classList.contains('is-says') && v(veil && (veil.querySelector('.skribl-inline-play') || veil.firstElementChild)), ends = [...E.querySelectorAll('.db-end.is-up button')].map(v).filter(Boolean);
-  const over = (c) => c && Math.min(c.right, n.right) - Math.max(c.left, n.left) > 0 && Math.min(c.bottom, n.bottom) - Math.max(c.top, n.top) > 0, hit = (x) => T.contains(document.elementFromPoint(n.left + n.width * x, n.top + n.height * .5));
-  return { in: [n.left - f.left, f.right - n.right, n.top - f.top, f.bottom - n.bottom].map((x) => +x.toFixed(1)), wide: +(n.width / f.width).toFixed(3), high: +n.height.toFixed(1), reach: [r.width - parseFloat(a.left) - parseFloat(a.right), r.height - parseFloat(a.top) - parseFloat(a.bottom)].map(Math.round),
-    pill: pill && [pill.left, pill.right].map((x) => Math.round(x - f.left)), clash: !!over(pill) || ends.some(over), ends: ends.length, hit: [.15, .5, .85].map(hit), up: T._two.side() }; }"""
 
 # How much ink is in the air where each of the writing's own dots goes.
 DOTS = """() => { const o = LIFTS[LIFTS.length - 1], c = E.querySelector('.skribl-lift').lastElementChild, k = c.width / o.size[0], g = c.getContext('2d');

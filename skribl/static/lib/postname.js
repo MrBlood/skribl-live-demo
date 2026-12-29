@@ -91,6 +91,8 @@
     }
     name.addEventListener('pointerup', let_); name.addEventListener('pointercancel', let_);
     name.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
+    // (A mouse that goes along over a picture is a browser's way of carrying the picture off, and it would take the name's hold with it.)
+    frame.addEventListener('dragstart', function (e) { if (hold) e.preventDefault(); });
     // And by the arrow keys, a little at a time.
     name.addEventListener('keydown', function (e) {
       var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], p;

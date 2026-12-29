@@ -268,7 +268,7 @@ def place_of(kept):
         x, y = (float(v) for v in kept.split(" "))
     except (AttributeError, ValueError):
         return None
-    return [x, y] if 0 <= x <= 1 and 0 <= y <= 1 else None
+    return [int(v) if v in (0, 1) else v for v in (x, y)] if 0 <= x <= 1 and 0 <= y <= 1 else None
 
 
 def check_bloob(said):
