@@ -255,7 +255,7 @@ def signed_as(person_id):
 
 
 def drop(person_id, down=False, sess=None):
-    """Their name goes, and they are written in the Skribl hand; `down`, the ones taken down too: they are leaving."""
+    """Their name goes, the one before it with it, and they are written in the Skribl hand; `down`, the ones taken down too: they are leaving."""
     import sqlalchemy as sa
     from .models import Signature
     from .security import site
@@ -265,13 +265,21 @@ def drop(person_id, down=False, sess=None):
 
 
 def keep(person_id, kept):
-    """`kept` (check's) is their name now: the one before it goes."""
+    """`kept` (check's) is their name now, and the one there was, or None, is handed back. It stays beside the new one until the next, shown to nobody: an
+    answer that is lost on its way is asked for by sending the same name again, and what can be put back then is still the one before it."""
+    import sqlalchemy as sa
     from .models import Signature
     from .security import site
-    drop(person_id)
-    site().session().add(Signature(person_id=person_id, lines=kept))
-    site().session().flush()
+    sess, t = site().session(), Signature.__table__
+    had = sess.execute(sa.select(t.c.id, t.c.lines).where(t.c.person_id == person_id, t.c.taken_down_at.is_(None)).order_by(t.c.id.desc())).all()
+    if had and had[0].lines == kept:
+        return had[1].lines if len(had) > 1 else None
+    if len(had) > 1:
+        sess.execute(sa.delete(Signature).where(Signature.id.in_([r.id for r in had[1:]])))
+    sess.add(Signature(person_id=person_id, lines=kept))
+    sess.flush()
     _seen()[person_id] = kept
+    return had[0].lines if had else None
 
 
 def put_down(person_id):

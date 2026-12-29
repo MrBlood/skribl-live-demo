@@ -299,11 +299,11 @@ class Signature(SocialBase):
     (signature.py, which says what `lines` holds, and is its one reader and
     its one writer).
 
-    THE NEWEST THAT NOBODY TOOK DOWN IS THEIRS. Signed again, the one before
-    goes: a drawing wears its maker's name as it is now, never as it was. One
-    an admin took down (Your Reports) is kept, as anything taken down is, and
-    shown to nobody: they are written in the Skribl hand again, and can sign
-    another.
+    THE NEWEST THAT NOBODY TOOK DOWN IS THEIRS: a drawing wears its maker's
+    name as it is now, never as it was. The one before it stays beside it
+    until the next, shown to nobody, so that it can be put back. One an admin
+    took down (Your Reports) is kept, as anything taken down is, and shown to
+    nobody: they are written in the Skribl hand again, and can sign another.
 
     DELETING IS REAL AND SAID IN CODE (accounts.delete_person); the ON DELETE
     CASCADE is the net under it."""
@@ -313,7 +313,7 @@ class Signature(SocialBase):
     #: Whose it is.
     person_id = sa.Column(BigId, sa.ForeignKey("social_people.id", ondelete="CASCADE"), nullable=False)
     #: The lines as they were drawn, each point with where, how wide the pen was
-    #: and when (signature.py pack).
+    #: and when (signature.py says what each number is).
     lines = sa.Column(sa.Text(), nullable=False)
     made_at = sa.Column(sa.DateTime(timezone=True), nullable=False, default=utcnow)
     #: TAKEN DOWN by an admin: when. None until then.

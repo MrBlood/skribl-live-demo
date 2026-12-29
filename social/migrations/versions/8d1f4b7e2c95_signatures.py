@@ -6,7 +6,8 @@ or altered.
 
   social_signatures              a person's name as their finger drew it: its
                                  lines, when, and when an admin took it down;
-                                 the newest nobody took down is theirs
+                                 the newest nobody took down is theirs, and
+                                 the one before it can be put back
   ix_social_signatures_person    somebody's, the newest last
   social_people
     sign_asked_at                when they were asked to sign it, once; null is
