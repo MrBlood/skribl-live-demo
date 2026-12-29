@@ -71,7 +71,8 @@
     /* SLID, by whatever has hold of it: a few px on, a press is a slide and no touch of the name; it goes where the finger goes, its own hold on it kept, and
        no further than the paper. The sheet under it neither scrolls nor goes down (its touch is its own), and while a flight is on, the name stays. */
     var hold = null, slid = false, SLOP = 5;
-    function at(e) { var R = N.room(), f = frame.getBoundingClientRect(); return [[e.clientX - hold.dx - f.left, R[0], R[2]], [e.clientY - hold.dy - f.top, R[1], R[3]]].map(function (q) { return q[2] ? Math.round(Math.max(0, Math.min(1, (q[0] - q[1]) / q[2])) * 1e4) / 1e4 : 1; }); }
+    function put(at) { if (at) name.setAttribute('data-place', at.join(' ')); else name.removeAttribute('data-place'); N.place(); }
+    function at(e) { var R = N.free(), f = frame.getBoundingClientRect(); return [[e.clientX - hold.dx - f.left, R[0], R[2]], [e.clientY - hold.dy - f.top, R[1], R[3]]].map(function (q) { return q[2] ? Math.round(Math.max(0, Math.min(1, (q[0] - q[1]) / q[2])) * 1e4) / 1e4 : 1; }); }
     name.addEventListener('pointerdown', function (e) {
       if (e.button > 0 || hold || N.flying()) return;
       var r = name.getBoundingClientRect();
@@ -82,7 +83,7 @@
       if (!hold || e.pointerId !== hold.id) return;
       if (!slid && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) <= SLOP) return;
       if (!slid) { slid = true; name.classList.add('is-held'); }
-      N.put(hold.at = at(e));
+      put(hold.at = at(e));
     });
     function lifted(e) {
       if (!hold || e.pointerId !== hold.id) return;
@@ -103,7 +104,7 @@
       if (!d || N.flying()) return;
       e.preventDefault();
       p = (name.getAttribute('data-place') || '1 1').split(' ').map(function (v, i) { return Math.round(Math.max(0, Math.min(1, +v + d[i] * 0.04)) * 1e4) / 1e4; });
-      N.put(p); o.keep().put(p); N.shade();
+      put(p); o.keep().put(p); N.shade();
     });
 
     /* THE QUIETEST CORNER: how much there is in each, of the drawing and of its words, in the name's own size. The bottom right is where a name is looked for,
@@ -117,7 +118,7 @@
       return n / Math.max(1, lights.length);
     }
     function quietest() {
-      var f = frame.getBoundingClientRect(), q = me.now(), as = o.keep().written(), w = WIDE, h = Math.round(WIDE * f.height / f.width), c = doc.createElement('canvas'), g, d, L, R = N.room(), W = name.offsetWidth, H = name.offsetHeight, k = w / f.width, best = 0, all;
+      var f = frame.getBoundingClientRect(), q = me.now(), as = o.keep().written(), w = WIDE, h = Math.round(WIDE * f.height / f.width), c = doc.createElement('canvas'), g, d, L, R = N.free(), W = name.offsetWidth, H = name.offsetHeight, k = w / f.width, best = 0, all;
       if (!q.picture || !f.width || !h) return null;
       c.width = w; c.height = h; g = c.getContext('2d', { willReadFrequently: true });
       try {
@@ -134,14 +135,14 @@
     }
     function stand() {
       var K = o.keep(), by = K.place(), to;
-      N.put(by);
+      put(by);
       K.lean(null);
       if (by) return;
       K.ready().then(function () {
         if (name.hidden || hold || K.place()) return;
         if (!(to = quietest())) return tell();
         K.lean(to);
-        name.classList.add('is-going'); N.put(to); N.shade();      // (it is seen to go there)
+        name.classList.add('is-going'); put(to); N.shade();      // (it is seen to go there)
         global.setTimeout(function () { name.classList.remove('is-going'); tell(); }, 420);
       });
     }

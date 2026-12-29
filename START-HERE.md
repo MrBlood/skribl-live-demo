@@ -1087,7 +1087,7 @@ rather than a shared rule.
 | `postedcard.js` | Pad+Flip+face | Compositing /s/<id>/card.png — the post-time half of lib/sharecard.js. |
 | `postedui.js` | library+gallery+host gallery | Your Skribls — rendering. |
 | `postfull.js` | in-post | A post's full screen: the button at the end of a post's line opens the link page's full screen around the post's own player. |
-| `postname.js` | Pad+Flip | THEIR NAME ON THE POST SHEET'S PICTURE, where it will stand on the post (slid there by a finger, or in the quietest corner), and touched, the drawing becomes its words there and goes back: what whoever meets it will see, before it goes (FUTURE.md 6az; the signature). |
+| `postname.js` | Pad+Flip | THEIR NAME ON THE POST SHEET'S PICTURE, in the corner it will have on the post, and touched, the drawing becomes its words there and goes back: what whoever meets it will see, before it goes (FUTURE.md 6az; the signature). |
 | `postsheet.js` | Pad+Flip | The Post sheet — shared by Pad and Flip (skribl/_skribl_post.html). |
 | `posttarget.js` | Pad+Flip | WHERE A HOST'S PEOPLE POST, ON THE PAGE (skribl/posttarget.py, a host's post_target; first for the Skribl site's own app, docs/SOCIAL-SITE.md section 86: round nine's mock, the owner's "I'll say yes to all", Dec 8). |
 | `pressure.js` | Pad+Flip | Stylus pressure — the curve, the floor, and the on/off, shared by both editors. |
