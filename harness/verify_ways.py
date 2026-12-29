@@ -145,6 +145,8 @@ with sync_playwright() as pw:
         s.until("!!E.querySelector('.skribl-lift')")
         on(s, 3060)
         s.pg.evaluate("() => { for (let i = 0; i < 6; i++) frame(16); }")
+        s.until("T._two.side() === 'bloob'")      # (it has landed, and what flew is still going from over it: a picture a frame too soon has its last word half written)
+        s.pg.wait_for_timeout(20)
         dips = []
         for _k in range(5):
             dips.append(unlike(there, s.shot(), 60))
