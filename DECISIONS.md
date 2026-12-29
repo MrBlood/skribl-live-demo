@@ -81497,3 +81497,22 @@ CHECKED. `verify_signing.py`, 74 rows: with a real finger and with a mouse, on b
 AND ONE FOUND IN THE FIRST PIECE while a later one was being looked at: on the page a link opens, the paper's four corners went BLACK while the ink flew, in every Chrome. Two rounded cuts, one inside the other, as in the mock. 87 rows had not asked. There is a row now, on a post, Home, BloobToob and a link, red without the mend; an iPhone does not do it, and the page the owner was sent has none.
 AGAINST THE PILLARS: powerful, your own hand on every drawing you make; playful, it flies to its corner; simple, one strip and one question, once; kind, nothing you wrote is lost to a slip. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? It is their name, in their hand, on what they made.
 NOT TESTED: a real finger on a real phone.
+
+## After v331 -- Evening, the first of the ways the words can come; and where one is picked (Dec 28, 10:50 PM to 1 AM; NOT MERGED, NOT SHOWN YET)
+
+THE OWNER'S YES to evening was given on "Yes or no" (Dec 28); "evening first" is the order they were told. Nothing here has been seen by them, and where a way is picked is Cal's own drawing: it is shown before it goes anywhere.
+
+WHAT IT IS. Their name touched, the sky goes through its colours over the drawing, which is a silhouette against it; the stars come out, one for each line of the writing, and each goes out as its letter is written from it. It is night while the words are up. Touched again the words go back to being stars, and it is morning. Three seconds there, two back.
+WHAT CHANGED FROM THE MOCK, which drew a drawing's own lines on a painted sky:
+- IT IS LAID OVER THE PICTURE, as light is, and asks nothing of its lines: so a photo, a painting, water and a paper of any colour have their evening too, and it begins as the very picture that was there, to the pixel. Leo's oak (4,785 lines) costs no more than a snail.
+- WHAT IS DRAWN KEEPS ITS SHAPE AT NIGHT, in the night's own colours; dark ink is black against the sky, light ink on dark paper pale. A photo has moonlight, or a cat's face was gone.
+- THE STARS GO OUT AS THEY ARE WRITTEN FROM. They stayed, at first, under their letters: with more words than the paper holds the words went up and their stars did not.
+- IN FULL SCREEN THE WHOLE GLASS GOES DARK, on a post and on a link, with no edge at the paper's, and what stands on it turns light.
+WHERE IT IS PICKED: the Post sheet, which has the drawing on it already. Its picture has the maker's own name in its corner, in place of the two little tabs: touched, it shows what whoever meets it will see. Under it, "How it comes, when your name is touched": each way a small picture of that very drawing and those words, painted by the way itself; pressed, it plays on the big one, and goes with the post. Kept beside who the words are for (`comes`), so a draft has it, and told to whoever may read them.
+WHAT MAKES IT: `lib/inklift.js` is the clock of all of them now, and a way says how it is dressed, one moment of it, what stays under the words, and what they are written in (`lib/evening.js`; the next five are a file each); `lib/postname.js`, the Post sheet's.
+
+FOUND ON THE WAY: as it landed its words dimmed for a tenth of a second (what stays under them was painted on the very canvas that was still showing them). And a fault that was not one: at its first frame the drawing seemed to move by half a pixel, on a browser told to imitate a phone; on one that is itself at that scale it does not. The repository's own rule, met again.
+CHECKED. `verify_ways.py`, on browsers at 2, 3 and 1.25 dots to a pixel. TWENTY-SIX BREAKS: three got past, and their rows were given finer eyes. The words read at 5.1 to 1 at the least of it, over a red line 40 thick.
+SPEED: 60 frames a second here, 30 on a machine four times slower with no graphics chip; it starts within 30 ms.
+AGAINST THE PILLARS: powerful, any drawing has a night; playful, your letters were stars; simple, one thing to press and it shows you; kind, nothing is taken off the drawing. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? They choose how their words are met.
+NOT TESTED: an iPhone's engine; a phone.
