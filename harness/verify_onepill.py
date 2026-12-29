@@ -421,6 +421,9 @@ with sync_playwright() as p:
             q.evaluate("() => { if (recording) endRecordingTake(); document.getElementById('postBtn').click(); }")
             settle(q, 900)
             yield "post sheet"
+            for key in ("speed", "plays"):      # (a row at a time since Dec 29: lib/postchoices.js)
+                browsing.post_row(q, key); settle(q, 300)
+                yield f"post sheet, {key}"
 
     def page_states(q, name):
         yield "page"
