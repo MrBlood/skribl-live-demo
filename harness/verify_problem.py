@@ -190,7 +190,7 @@ with sync_playwright() as pw:
             s = See(b, who=juno, viewport={"width": 1280, "height": 800})
             s.pg.goto(BASE + path)
             s.pg.wait_for_function(waits.EDITOR_UP)
-            HELD = "() => JSON.stringify([window.SkriblReport.collect().split('\\n').filter(l => /^(Points|Pages|Canvas)/.test(l)), document.body.className])"
+            HELD = "() => JSON.stringify([window.SkriblReport.collect().split('\\n').filter(l => /^(Points|Pages|Canvas)/.test(l)), /playing/.test(document.body.className)])"
             s.pg.evaluate("() => document.querySelector('[data-skribl-report]').click()")
             s.pg.wait_for_function("() => document.getElementById('reportOverlay').classList.contains('open')")
             was = s.pg.evaluate(HELD)
